@@ -666,7 +666,7 @@
   },
   {
    "key": "shard-20",
-   "title": "shard-20: checks 43, datacube 42, ui 4, corpora 3",
+   "title": "shard-20: checks 43, datacube 42, ui 4, corpora 2",
    "stage": "early",
    "noc": false,
    "est_s": 249,
@@ -675,7 +675,7 @@
     "checks": 43,
     "datacube": 42,
     "ui": 4,
-    "corpora": 3
+    "corpora": 2
    },
    "targets": [
     "//core:query_capture_test",
@@ -768,7 +768,6 @@
     "//tools/guards:planned_sql_test",
     "//tools/iq-oracle:tools_build_test",
     "//tools/junit:pins_test",
-    "//tools/python:requirements.test",
     "//warehouse:update_reachability_metadata_test"
    ]
   },
@@ -867,7 +866,7 @@
     "//tools/guards:workflows_test",
     "//tools/js:lock_matches_package_json_test",
     "//tools/junit:runner_test",
-    "//tools/python:lock_matches_requirements",
+    "//tools/python:lock_matches_pyproject",
     "//tools/teavm:data_offsets_test"
    ]
   },
@@ -1631,7 +1630,7 @@
    "//tools/junit:runner_test",
    "//tools/junit:tools_build_test",
    "//tools/neo4j-oracle:tools_build_test",
-   "//tools/python:lock_matches_requirements",
+   "//tools/python:lock_matches_pyproject",
    "//tools/teavm:data_offsets_test",
    "//warehouse:update_reachability_metadata_test"
   ],
@@ -1740,8 +1739,7 @@
    "//tools/engine-runner:update_pure_v1_oracle_1_test",
    "//tools/engine-runner:update_pure_v1_oracle_2_test",
    "//tools/engine-runner:update_pure_v1_oracle_3_test",
-   "//tools/engine-runner:update_pure_v1_oracle_4_test",
-   "//tools/python:requirements.test"
+   "//tools/engine-runner:update_pure_v1_oracle_4_test"
   ],
   "corpus_duckdb": [
    "//spec:corpus_duckdb_verdict",

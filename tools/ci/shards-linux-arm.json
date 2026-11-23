@@ -382,7 +382,7 @@
     "//tools/junit:runner_test",
     "//tools/junit:tools_build_test",
     "//tools/neo4j-oracle:tools_build_test",
-    "//tools/python:lock_matches_requirements",
+    "//tools/python:lock_matches_pyproject",
     "//tools/teavm:data_offsets_test",
     "//warehouse:update_reachability_metadata_test"
    ]
@@ -1187,7 +1187,7 @@
    "//tools/junit:runner_test",
    "//tools/junit:tools_build_test",
    "//tools/neo4j-oracle:tools_build_test",
-   "//tools/python:lock_matches_requirements",
+   "//tools/python:lock_matches_pyproject",
    "//tools/teavm:data_offsets_test",
    "//warehouse:update_reachability_metadata_test"
   ],

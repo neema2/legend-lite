@@ -278,7 +278,7 @@ test_suite(
         "//tools/junit:tools_build_test",
         # the #Cypher{}# island's oracle (tools/neo4j-oracle/README.md): built here, run by hand where a Neo4j runs
         "//tools/neo4j-oracle:tools_build_test",
-        "//tools/python:lock_matches_requirements",
+        "//tools/python:lock_matches_pyproject",
         # the WebAssembly modules' data segment offsets re-encoded after TeaVM writes them (PARK-40, 2026-10-26)
         "//tools/teavm:data_offsets_test",
     ],
@@ -642,8 +642,7 @@ test_suite(
 )
 
 # the corpora and the oracles: the corpus's door parity, the reference lane, the manifest world's and the grammar's
-# census floors, the warehouse corpus's verdict (it builds the GraalVM server), legend-engine re-asked, the Python lock
-# re-resolved
+# census floors, the warehouse corpus's verdict (it builds the GraalVM server), legend-engine re-asked
 test_suite(
     name = "corpora",
     tags = ["manual"],
@@ -666,8 +665,8 @@ test_suite(
         # the pure/v1 golden requests planned and run by legend-engine 4.145.0, its answers and how each golden differs
         # from them pinned
         "//tools/engine-runner:pure_v1_oracle_test",
-        # the Python lock re-resolved against PyPI (rules_python's requirements-network test)
-        "//tools/python:requirements.test",
+        # //tools/python:requirements.test went with pip-compile's lock (2026-11-23: the Python lock is uv's, //:uv.lock,
+        # and rules_python's uv rule makes no test; the per-push check is //tools/python:lock_matches_pyproject)
     ],
 )
 
