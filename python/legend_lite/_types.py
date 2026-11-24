@@ -79,3 +79,8 @@ def is_date_time(name: str) -> bool:
 def is_date(name: str) -> bool:
     """A Date: a StrictDate or a DateTime."""
     return plain_type(name) == "Date"
+
+
+def is_variant(name: str) -> bool:
+    """A Variant: a semi-structured value (a frame's JSON or nested column), carried as its JSON text."""
+    return plain_type(name) == "Variant"

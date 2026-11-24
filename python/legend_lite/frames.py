@@ -113,7 +113,13 @@ def _arrow(frame: Any) -> pa.Table:
 
 class Table:
     """A registered frame: its Legend model and the queries over it. Unusable once its name is registered
-    again or unregistered."""
+    again or unregistered.
+
+    A DATAFRAME TOO (``_dataframe.py``): a name it does not define -- ``filter``, ``select``, ``order_by``,
+    ``limit``, a column -- is a dataframe operation on it, and ``.execute()`` on what that answers runs it as
+    ``execute`` below runs a query, answering the same Arrow table. Its own names are as they were (``columns`` is the
+    compiler's columns), so a column named as one of them is read ``table["name"]``. As a dataframe it is no
+    container: ``"qty" in table`` asks for a column by its name, and it is not iterated."""
 
     def __init__(self, frames: Frames, name: str, read: Callable[[], Any], live: bool, given: Any = None) -> None:
         self._frames = frames
@@ -290,6 +296,47 @@ class Table:
         with self._frames._lock:
             self._ready()
             return self._frames.run(self._model().plan(self._tree(query), self.runtime), params)
+
+    def _reread(self) -> bool:
+        """A frame read at each query, read as it is now, as a query reads it; whether its columns changed. Asked by
+        the dataframe's door for a name that is none of its columns as they were last read: the frame may have gained
+        it since."""
+        if self._closed or not self.live:
+            return False
+        before = self.columns
+        with self._frames._lock:
+            self._ready()
+        return self.columns != before
+
+    # THE DATAFRAME'S DOOR. Python asks ``__getattr__`` only for a name the Table does not have, so every
+    # name above answers as it did. A private name is never handed on (what copies, pickles or displays an object asks
+    # for several, and none is a dataframe's), nor is any name of a Table not yet made (what copies one asks before its
+    # attributes are set); and Ibis is imported here, when a dataframe is first asked for, so importing this module
+    # costs what it did.
+    def __getattr__(self, name: str) -> Any:
+        if name.startswith("_") or "columns" not in vars(self):
+            raise AttributeError(f"{type(self).__name__!r} object has no attribute {name!r}")
+        from . import _dataframe
+
+        return _dataframe.attribute(self, name)
+
+    def __getitem__(self, key: Any) -> Any:
+        from . import _dataframe
+
+        return _dataframe.item(self, key)
+
+    def __contains__(self, name: Any) -> bool:
+        from . import _dataframe
+
+        return _dataframe.holds(self, name)
+
+    # not iterated, as a dataframe is not: without this, Python would iterate anything that answers ``table[0]``
+    __iter__ = None
+
+    def __dir__(self) -> list[str]:
+        from . import _dataframe
+
+        return sorted({*super().__dir__(), *_dataframe.names(self)})
 
 
 @dataclass

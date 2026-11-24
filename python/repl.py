@@ -2,7 +2,8 @@
 
     bazel run //python:repl
 
-It is the repository's own Python and pinned packages (duckdb, pyarrow, pandas, polars, mini-racer), with the compiler's
+It is the repository's own Python and pinned packages (duckdb, pyarrow, Ibis, pandas, polars, mini-racer), with the
+compiler's
 native library, DataCube's built pages, its headless bundle and DuckDB's httpfs found in this binary's runfiles, as the
 wheel carries them beside the package -- nothing is installed and nothing of the machine's is used. So a page's files,
 examples and remote files open, and grid.view() and grid.to_pandas() answer, as with `legend-lite[datacube]`. `ll`

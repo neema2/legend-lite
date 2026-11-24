@@ -53,6 +53,80 @@ out. Frames never replaces a table it did not make, and it sets the connection's
 planner's SQL expects (UTC), on a connection it opens or one it is given. A pandas frame's index is
 not a column (`reset_index()` keeps it as one).
 
+### The dataframe API
+
+A registered table is a dataframe too: a query can be built from operations instead of written as text.
+
+```python
+big = trades.filter(trades.qty > 5).order_by(trades.qty.desc()).select("id", "desk").limit(10)
+big.execute()  # the same pyarrow.Table, typed by the plan, that trades.execute(text) answers
+
+by_desk = trades.group_by("desk").aggregate(total=trades.qty.sum(), rows=trades.count())
+by_desk.execute()
+
+print(ll.compiler.print_tree(big.compile()))  # the query the compiler is given
+```
+
+The operations and their names are [Ibis](https://ibis-project.org/reference/expression-tables)'s (installed by
+the `datacube` extra), so its reference describes them. legend-lite uses no Ibis backend: Ibis writes the
+expression as Postgres SQL, and that SQL is given to legend-lite's compiler as a `#SQL{...}#` query, which it
+reads and plans as it plans Pure. The SQL a database runs is still the planner's, and the database computes
+every value.
+
+What works is what the compiler's `#SQL{...}#` reads: filters, computed columns, `group_by` and aggregates,
+`order_by` and `limit`, window functions, and a table joined, stacked or compared with itself. What it does not
+read yet is the compiler's refusal, by name and with the SQL it was given. Today that includes `strip`, a float
+rounded to decimal places (`round(2)`), `%` of a float, a float as text, `re_search`, `truncate` of a date and
+`sample`; the list the tests hold is `UNREAD` in `tests/test_dataframe.py`.
+
+A few expressions are refused before any SQL is written, because they would be, or may be, answered wrongly
+(`REFUSED` in the same file):
+
+- a filter on a window function: name it as a column first (`mutate`), then filter on that column;
+- three that wait on corrections in the compiler:
+  - `identical_to`, and `intersect` or `difference` where a column of either table is computed (both lean on
+    an equality in which two missing values are the same, which the compiler has only between stored columns);
+  - `isin` over a list that mixes kinds of number (`[1, 2.0]`);
+  - `-0.0` written in a query, which would be answered `0.0`.
+
+- **An operation means what Postgres means by it**, on every database: that is the rule of the compiler's
+  `#SQL{...}#`, which answers it. A comparison that reads a missing value is neither true nor false, so `filter`
+  drops the row, and `~` of it drops the row too (`== None` is Ibis's `isnull()`). Sorting puts missing values
+  last, ascending or descending, unless asked first (`trades.qty.desc(nulls_first=True)`). A float's tie rounds
+  to the even number (`round()` of 10.5 is 10), and a date plus an interval is a moment.
+- **One registered table per query, for now.** A table joined with itself runs; a join of two registered
+  tables is refused by name. Another registered table is given to an operation as itself
+  (`trades.join(desks, ...)`), or as `desks.as_table()` inside a longer chain.
+- **The table's own names come first.** `trades.name`, `trades.columns`, `trades.model`, `trades.source`,
+  `trades.execute(query)` and its other names are the table's, as before. A column named as one of them is
+  read `trades["name"]`. Written `trades.name`, it is the table's own value: `trades.name == "x"` is Python's
+  `False` before any query is built. Where a condition chooses rows (`filter`, a join's condition, an
+  aggregate's `where=`) such a constant is refused. In a computed column, a sort or a group it cannot be told
+  from a constant that was meant, and neither can a join's only condition that is `True` (Ibis's own way of
+  writing a join with no condition), so read such a column in brackets. The whole table as a dataframe is
+  `trades.to_pyarrow()`.
+- **Answers are Arrow, typed by the plan.** `execute()` answers a `pyarrow.Table`, for a column or a single
+  value too (one column; one row). `to_pyarrow()` answers as Ibis's does: a table, a column's array, a single
+  value's scalar. An expression's `to_pandas()` answers the Arrow table too; pandas is Arrow's own conversion
+  of it, `big.execute().to_pandas()`. An expression's `schema()` is Ibis's reading of its types, and a few
+  answers differ from it (a decimal times a float, and the mean of a decimal, are floats). An operation for
+  which Ibis runs a query of its own and expects pandas back does not work: `pivot_wider` needs its `names`.
+- **Values written in a query** are Python's: a whole number, a float (a float to the database too, so
+  `trades.id * 0.1` is float arithmetic, and the float written is the float the database is given), text,
+  `True`, a `datetime.date`, a `datetime.datetime` without a time zone, a `Decimal`. A value given at the run
+  is Ibis's parameter: `p = ibis.param("float64")`, then
+  `trades.filter(trades.qty > p).execute(params={p: 5.0})`.
+- **An expression runs through the table it starts from.** It reads the frame's rows as they are when it runs.
+  Once a table's name is registered again, an expression that names the old table anywhere is refused as the
+  old table is.
+- **A frame read at each query** (`live`) is a dataframe of its columns as they were last read, which is at its
+  last query. A column it has gained since is found when it is first asked for (`trades.new`,
+  `trades.select("new")`); `trades.schema()` and `"new" in trades` show it after that. An expression reads the
+  frame's rows as they are when it runs, over the columns the frame had when it was built: once a column is
+  gained, lost, renamed, moved or of another type, the expression is refused by name and is built again. (A
+  type here is the dataframe's: a column that goes from 64 bits to 8 is a whole number still, and the
+  expression runs as one built again would.)
+
 ## DataCube on a dataframe
 
 ```python
@@ -74,7 +148,8 @@ IDE's Stop); one that opened none (`browser=False`, or no browser to open: a tes
 
 **Install it** (into PyCharm's environment, a virtualenv, anywhere; Python 3.12 and up, on macOS 14 and up, Linux, or
 Windows on x86-64). One package, two things: the wheel alone is **the compiler**, on Python's standard library; its
-`datacube` extra is **DataCube**, with everything DataCube needs -- duckdb and pyarrow for the frames, and mini-racer's
+`datacube` extra is **DataCube**, with everything DataCube needs -- duckdb and pyarrow for the frames, Ibis for their
+dataframe API, and mini-racer's
 V8, which runs DataCube's own code (its rules, a chart's among them, are asked of it, never copied into Python). Without
 the extra, `show`, `Page`, `Frames` and the engine each say, in one sentence, to install it.
 `bazel build //python:wheel`, then `pip install 'bazel-bin/python/legend_lite-0.1.0-<platform>.whl[datacube,pandas]'`

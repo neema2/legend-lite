@@ -437,6 +437,8 @@ test_suite(
         # the compiler as a native shared library (//native:compiler, built here as the warehouse's image is), through
         # its Python bindings: the planner differential corpus, the bindings' own suite, the frames and the engine
         "//python:bindings_test",
+        # the dataframe API on a frame's Table: each expression's rows as stated, through the compiler's SQL island
+        "//python:dataframe_test",
         # the edge's Python tests, the one target that takes //python:edge (legend-engine's routes on); found in no lane by
         # CI's lane guard on PR #118 (PR #118 fix round, 2026-11-18)
         "//python:edge_test",

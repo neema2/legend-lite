@@ -394,8 +394,17 @@ class Label(unittest.TestCase):
             [],
             "the wheel alone requires nothing",
         )
+        # 2026-11-23 (the dataframe API): ibis-framework, the expression a frame's dataframe query is built as, wherever
+        # a frame is -- the extras', never the wheel's own; 2026-11-24: and packaging, which Ibis's SQL compilers
+        # import and Ibis requires only with a backend's extra
         for extra in ("datacube", "notebook"):
-            for requirement in ("duckdb>=1.5.5", "mini-racer>=0.14.1", "pyarrow>=23.0.1"):
+            for requirement in (
+                "duckdb>=1.5.5",
+                "ibis-framework>=12.0.0",
+                "mini-racer>=0.14.1",
+                "packaging>=21.3",
+                "pyarrow>=23.0.1",
+            ):
                 self.assertIn(f"Requires-Dist: {requirement}; extra == '{extra}'", metadata)
         self.assertIn("Requires-Dist: anywidget>=0.11.0; extra == 'notebook'", metadata)
 

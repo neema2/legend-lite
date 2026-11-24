@@ -5,8 +5,8 @@
     plan(model_text, tree, "trades::RT").sql
 
 One package, two things: the compiler, on Python's standard library alone (``pip install legend-lite``), and DataCube
-with everything it needs (``pip install 'legend-lite[datacube]'``: duckdb, pyarrow and mini-racer's V8, which runs
-DataCube's own code). DataCube on a dataframe -- ``show(df)``, in ``legend_lite.datacube`` -- the dataframes as Legend
+with everything it needs (``pip install 'legend-lite[datacube]'``: duckdb, pyarrow, Ibis and mini-racer's V8, which
+runs DataCube's own code). DataCube on a dataframe -- ``show(df)``, in ``legend_lite.datacube`` -- the dataframes as Legend
 tables under it (``Frames``, in ``legend_lite.frames``) and the engine that serves them to DataCube (``Engine``, in
 ``legend_lite.engine``) are DataCube's, each loaded when first used, and without the extra each says to install it. In a
 notebook, the cube under the cell (``DataCube``, in ``legend_lite.notebook``) also needs anywidget:
