@@ -186,10 +186,14 @@ test_suite(
         "//projects:tests",
         "//python:host_sql_test",
         "//python:planned_guard_test",
+        # Python's linter and type checker over legend-lite's package (2026-11-23): Ruff's default rules and ty, each with
+        # nothing to say (Linux and macOS; tools/lint)
+        "//python:ruff_test",
         # Python's plan/exec split, a plain dependency rule (C5-P, 2026-11-15: it replaced the run wall's Python half,
         # //python:run_wall_test, in this suite since the final audit of 9af16fbe58's P1, 2026-11-14); TypeScript's, the
         # layers' rule (C5-T, 2026-11-15: //tools/deps:layers_alone and //tools/deps:ts_layering_test, in the checks above)
         "//python:run_closure_test",
+        "//python:ty_test",
         "//scripts/corpus:changed_test",
         "//scripts/corpus:density_gate",
         "//scripts/corpus:executed_gate",
@@ -245,6 +249,8 @@ test_suite(
         "//tools/deps:warehouse_closure_test",
         # the tab's planner module is a product root: its closure holds no edge (the user's K2 ruling, 2026-11-18)
         "//tools/deps:wasm_planner_closure_test",
+        # Python's formatter over legend-lite's package (2026-11-23): Ruff's format, with nothing to say (Linux and macOS)
+        "//tools/format:format_test",
         # the #TS{...}# island's gs-quant oracle (tools/gs-quant-oracle/README.md): built here, run by hand (snap.sh installs
         # the pin, tools/gs-quant-oracle/pins.env)
         "//tools/gs-quant-oracle:tools_build_test",

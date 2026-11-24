@@ -243,13 +243,13 @@
   },
   {
    "key": "shard-06",
-   "title": "shard-06: checks 98, datacube 77, ui 6, pct_duckdb 1",
+   "title": "shard-06: checks 99, datacube 77, ui 6, pct_duckdb 1",
    "stage": "early",
    "noc": false,
    "est_s": 592,
    "waits_for": [],
    "lanes": {
-    "checks": 98,
+    "checks": 99,
     "datacube": 77,
     "ui": 6,
     "pct_duckdb": 1
@@ -423,6 +423,7 @@
     "//tools/deps:ts_layering_test",
     "//tools/deps:warehouse_closure_test",
     "//tools/engine-runner:update_vocab_test",
+    "//tools/format:format_test_Python_with_ruff",
     "//tools/gs-quant-oracle:update_generated_0_test",
     "//tools/gs-quant-oracle:update_generated_1_test",
     "//tools/guards:ci_scripts_test",
@@ -653,7 +654,7 @@
   },
   {
    "key": "shard-09",
-   "title": "shard-09: checks 4, ui 1",
+   "title": "shard-09: checks 6, ui 1",
    "stage": "late",
    "noc": false,
    "est_s": 417,
@@ -671,12 +672,14 @@
     "product"
    ],
    "lanes": {
-    "checks": 4,
+    "checks": 6,
     "ui": 1
    },
    "targets": [
     "//core:guardrails_edge",
     "//engine-client:plan_runner_test",
+    "//python:ruff_test",
+    "//python:ty_test",
     "//tools/ci:shards_test",
     "//tools/guards:classpath_test",
     "//tools/guards:markdown_inputs_test"
@@ -1125,7 +1128,9 @@
    "//projects:valuation-core_test",
    "//python:host_sql_test",
    "//python:planned_guard_test",
+   "//python:ruff_test",
    "//python:run_closure_test",
+   "//python:ty_test",
    "//python:update_generated_0_test",
    "//python:update_generated_1_test",
    "//python:update_generated_2_test",
@@ -1173,6 +1178,7 @@
    "//tools/deps:warehouse_closure_test",
    "//tools/deps:wasm_planner_closure_test",
    "//tools/engine-runner:update_vocab_test",
+   "//tools/format:format_test_Python_with_ruff",
    "//tools/gs-quant-oracle:tools_build_test",
    "//tools/gs-quant-oracle:update_generated_0_test",
    "//tools/gs-quant-oracle:update_generated_1_test",
@@ -1713,8 +1719,11 @@
  "unmeasured": [
   "//core:arrow_scorecard_heap_test",
   "//core:arrow_scorecard_test",
+  "//python:ruff_test",
+  "//python:ty_test",
   "//tools/ci:audit_test",
   "//tools/compile-bench:tools_build_test",
+  "//tools/format:format_test_Python_with_ruff",
   "//tools/guards:classpath_test",
   "//tools/guards:markdown_inputs_test"
  ]

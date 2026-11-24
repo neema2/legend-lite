@@ -773,13 +773,13 @@
   },
   {
    "key": "shard-21",
-   "title": "shard-21: checks 43, datacube 32, corpora 3, ui 2, browser 1, pct_duckdb 1",
+   "title": "shard-21: checks 44, datacube 32, corpora 3, ui 2, browser 1, pct_duckdb 1",
    "stage": "early",
    "noc": false,
    "est_s": 249,
    "waits_for": [],
    "lanes": {
-    "checks": 43,
+    "checks": 44,
     "datacube": 32,
     "corpora": 3,
     "ui": 2,
@@ -861,6 +861,7 @@
     "//tools/engine-runner:update_batteries_1_test",
     "//tools/engine-runner:update_pure_v1_oracle_1_test",
     "//tools/engine-runner:update_vocab_test",
+    "//tools/format:format_test_Python_with_ruff",
     "//tools/gs-quant-oracle:update_generated_2_test",
     "//tools/guards:shrink_only_test",
     "//tools/guards:workflows_test",
@@ -1003,7 +1004,7 @@
   },
   {
    "key": "shard-25",
-   "title": "shard-25: checks 6, datacube 2, browser 1, corpora 1",
+   "title": "shard-25: checks 8, datacube 2, browser 1, corpora 1",
    "stage": "late",
    "noc": false,
    "est_s": 492,
@@ -1021,7 +1022,7 @@
     "product"
    ],
    "lanes": {
-    "checks": 6,
+    "checks": 8,
     "datacube": 2,
     "browser": 1,
     "corpora": 1
@@ -1033,6 +1034,8 @@
     "//datacube:verify_class_test",
     "//docs:update_dialect_capability_test",
     "//docs:update_generated_1_test",
+    "//python:ruff_test",
+    "//python:ty_test",
     "//spec:corpus_warehouse_verdict",
     "//tools/ci:shards_test",
     "//tools/guards:classpath_test",
@@ -1559,7 +1562,9 @@
    "//projects:valuation-core_test",
    "//python:host_sql_test",
    "//python:planned_guard_test",
+   "//python:ruff_test",
    "//python:run_closure_test",
+   "//python:ty_test",
    "//python:update_generated_0_test",
    "//python:update_generated_1_test",
    "//python:update_generated_2_test",
@@ -1607,6 +1612,7 @@
    "//tools/deps:warehouse_closure_test",
    "//tools/deps:wasm_planner_closure_test",
    "//tools/engine-runner:update_vocab_test",
+   "//tools/format:format_test_Python_with_ruff",
    "//tools/gs-quant-oracle:tools_build_test",
    "//tools/gs-quant-oracle:update_generated_0_test",
    "//tools/gs-quant-oracle:update_generated_1_test",
@@ -2247,6 +2253,9 @@
  "unmeasured": [
   "//core:arrow_scorecard_heap_test",
   "//core:arrow_scorecard_test",
+  "//python:ruff_test",
+  "//python:ty_test",
+  "//tools/format:format_test_Python_with_ruff",
   "//tools/guards:classpath_test"
  ]
 }
