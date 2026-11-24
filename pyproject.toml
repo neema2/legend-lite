@@ -13,6 +13,12 @@ dependencies = [
     # legend_lite's frames (//python): duckdb-python at the warehouse's DuckDB (tools/deps/jars_table.bzl:
     # duckdb_jdbc_warehouse 1.5.5), and pyarrow above
     "duckdb==1.5.5",
+    # legend_lite's dataframe API (legend_lite/_dataframe.py; the wheel's `datacube` and `notebook` extras): Ibis is
+    # the expression a query is built as, and writes it as the Postgres SQL legend-lite's own compiler reads and plans
+    # (its SQL island). No Ibis backend is used, and no SQL of Ibis's reaches a database
+    "ibis-framework==12.0.0",
+    # Ibis's SQL compilers import it, and Ibis requires it only with a backend's extra
+    "packaging==26.3",
     # the frames' tests only: the two dataframe libraries a frame comes from
     "pandas==3.0.6",
     "polars==2.0.0",
