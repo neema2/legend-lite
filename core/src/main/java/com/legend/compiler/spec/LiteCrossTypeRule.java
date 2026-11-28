@@ -166,8 +166,10 @@ public final class LiteCrossTypeRule implements CrossTypeRule {
                 return read;
             }
         }
-        if (marked.fixedByTheCall() && !EqualityClasses.declaredOpen(call.args().get(0).info().type())
-                && !EqualityClasses.declaredOpen(call.args().get(1).info().type())) {
+        if (marked.fixedByTheCall() && (c.left() == com.legend.compiler.element.type.Type.Primitive.DATE
+                || c.right() == com.legend.compiler.element.type.Type.Primitive.DATE
+                || !EqualityClasses.declaredOpen(call.args().get(0).info().type())
+                && !EqualityClasses.declaredOpen(call.args().get(1).info().type()))) {
             // the caller's own columns, a type variable's values: this call makes the function compare two types,
             // which is the mistake a comparison written in the query is -- refused here, where the types are known
             throw crossing.refusalAtTheCall(marked.function());

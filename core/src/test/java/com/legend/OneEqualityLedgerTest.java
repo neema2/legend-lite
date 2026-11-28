@@ -70,7 +70,10 @@ class OneEqualityLedgerTest {
     // SAID PLAINLY, what this number does not show: the compatibility doors' own rules are not deleted, they are
     // one file of their own, counted below (DOORS_RULES_LINES). Slice 7 moved the CHOICE and the doors' rules out of
     // lite's; it deleted no second statement of lite's own rule.
-    private static final int LINES = 13_645;
+    // 13,645 -> 13,644, 2026-11-28, the first fix of the port's step 1 (a date against a type that is no date is two
+    // types: a written year is typed the abstract Date): seven lines in the type rule, paid for by the registry's
+    // dead method (Comparisons.aDoors, no caller in main since slice 7) and the sentence that described it.
+    private static final int LINES = 13_644;
 
     /** The lines of the compatibility doors' comparison rules ({@code lowering/AsWritten.java}) and of the relation
      *  they compare by ({@code lowering/KindFamilies.java}): every line of comparison code that is not lite's own

@@ -201,7 +201,10 @@ public final class EqualityClasses {
         Optional<Type> lc = of(l);
         Optional<Type> rc = of(r);
         if (lc.isEmpty() || rc.isEmpty() || lc.get().equals(rc.get())) {
-            return Optional.empty();
+            // any date against a type that is no date (a written year is typed the abstract Date): two types still
+            Type open = lc.isEmpty() ? l : r;
+            return open == Type.Primitive.DATE && of(lc.isEmpty() ? r : l).filter(o -> o != Type.Primitive.STRICT_DATE
+                    && o != Type.Primitive.DATE_TIME).isPresent() ? Optional.of(new Type[] {l, r}) : Optional.empty();
         }
         if (l instanceof Type.ClassType lt && r instanceof Type.ClassType rt && related(lt.fqn(), rt.fqn(), ctx)) {
             return Optional.empty();
