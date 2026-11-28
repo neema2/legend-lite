@@ -77,8 +77,12 @@ class OneEqualityLedgerTest {
      *  (the user, 2026-11-28: "Why does scalars have any compatibility code in it at all? Feels like we don't have
      *  the proper guards"). Counted apart so that neither number hides in the other; exact, and up only on the
      *  user's word, as {@link #LINES}. First set with the file, the same day: no earlier number to compare with (the
-     *  rules were spread through {@code Scalars} and {@code Equalities}, uncounted and counted). */
-    private static final int DOORS_RULES_LINES = 215;
+     *  rules were spread through {@code Scalars} and {@code Equalities}, uncounted and counted). 215 with the
+     *  comparison families' rules; 314 with the doors' tie rules too (where equal numbers of different types land in
+     *  a sort and in max, min, greatest and least: three rules and their four ties flags, moved here from
+     *  {@code Scalars} before the file first landed, on the user's "Yes fix the other comparisons" of the same day;
+     *  {@code Scalars} is no file of the ledger, so no counted line became uncounted). */
+    private static final int DOORS_RULES_LINES = 314;
 
     /** The whole-side comparison's own forms ({@code SideEqualities.Pair.Form}): seven second implementations of
      *  "what is this kind compared by". The finish line is none: every kind reduced in one place. */

@@ -1179,10 +1179,10 @@ final class Scalars {
         // A TO-ONE argument (sum(7), average of one value) is the IDENTITY —
         // the list encodings choke on scalars.
         for (com.legend.model.FunctionId f : com.legend.model.FunctionId.all(Pure.AT_DATE_MIN, Pure.AT_MATH_MIN, Pure.AT_COLLECTION_MIN)) {
-            RULES.put(f, (n, args) -> leastOf(n, args, false));
+            RULES.put(f, (n, args) -> leastOf(n, args, TieRule.LEAST_TYPE));
         }
         for (com.legend.model.FunctionId f : com.legend.model.FunctionId.all(Pure.AT_DATE_MAX, Pure.AT_MATH_MAX, Pure.AT_COLLECTION_MAX)) {
-            RULES.put(f, (n, args) -> greatestOf(n, args, false));
+            RULES.put(f, (n, args) -> greatestOf(n, args, TieRule.GREATEST_TYPE));
         }
         // THE SINGLETON-LIST-LITERAL RULE (burn slice 2 closed the CLASS,
         // not the instance): a TO-ONE argument is its own reduction, but a
@@ -1208,10 +1208,10 @@ final class Scalars {
         // like min/max/sum, a to-one argument is the identity and a list reduces
         // with the list encoding — SQL's variadic GREATEST/LEAST never applies.
         for (com.legend.model.FunctionId f : Pure.AT_COLLECTION_GREATEST) {
-            RULES.put(f, (n, args) -> greatestElement(n, args, false));
+            RULES.put(f, (n, args) -> greatestElement(n, args, TieRule.GREATEST_TYPE));
         }
         for (com.legend.model.FunctionId f : Pure.AT_COLLECTION_LEAST) {
-            RULES.put(f, (n, args) -> leastElement(n, args, false));
+            RULES.put(f, (n, args) -> leastElement(n, args, TieRule.LEAST_TYPE));
         }
         for (com.legend.model.FunctionId f : Pure.AT_MATH_MODE) {
             RULES.put(f, (n, args) -> {
@@ -3940,86 +3940,6 @@ final class Scalars {
                 : SqlExpr.Call.of(SqlFn.COALESCE, in.apply(n, args), new SqlExpr.BoolLit(false));
     }
 
-    /** {@link NamedRule#SORT_TIES_AS_WRITTEN}: a mixed list's plain sort with equal numbers of different types in
-     *  the written order; any other sort by its own rule. */
-    static SqlExpr sortTiesAsWritten(TypedNativeCall n, List<SqlExpr> args) {
-        if (n.args().size() == 1 && !Stamps.atMostOne(n.args().get(0))) {
-            SqlExpr.TaggedList mixed = asTaggedList(n.args().get(0), args.get(0));
-            if (mixed != null) {
-                return TaggedLists.sort(mixed, "_tls", TaggedLists.Ties.AS_WRITTEN);
-            }
-        }
-        return ownRule(n).apply(n, args);
-    }
-
-    /** {@link NamedRule#EXTREME_KEEPS_THE_FOLDS_TIE}: the call's own extreme with a tie kept as upstream's fold
-     *  keeps it. */
-    static SqlExpr extremeKeepingTheFoldsTie(TypedNativeCall n, List<SqlExpr> args) {
-        com.legend.model.FunctionId id = n.callee().id();
-        if (Pure.AT_COLLECTION_GREATEST.contains(id)) {
-            return greatestElement(n, args, true);
-        }
-        if (Pure.AT_COLLECTION_LEAST.contains(id)) {
-            return leastElement(n, args, true);
-        }
-        if (com.legend.model.FunctionId.all(Pure.AT_DATE_MIN, Pure.AT_MATH_MIN, Pure.AT_COLLECTION_MIN).contains(id)) {
-            return leastOf(n, args, true);
-        }
-        if (com.legend.model.FunctionId.all(Pure.AT_DATE_MAX, Pure.AT_MATH_MAX, Pure.AT_COLLECTION_MAX).contains(id)) {
-            return greatestOf(n, args, true);
-        }
-        throw new IllegalStateException("no extreme's rule for " + id + ": an edition's row named one");
-    }
-
-    /** {@link NamedRule#EXTREME_OF_TWO_IN_THE_DATABASES_TYPE}: {@code max} or {@code min} of an Integer and a Float
-     *  as legend-engine's own CASE over the two, the Integer converted to a Float -- a Float whichever wins, the type
-     *  the database gives that CASE over two columns. Any other call: the rule that keeps a tie's own element
-     *  ({@link #extremeKeepingTheFoldsTie}). */
-    static SqlExpr extremeOfTwoInTheDatabasesType(TypedNativeCall n, List<SqlExpr> args) {
-        if (args.size() != 2 || n.args().size() != 2) {
-            return extremeKeepingTheFoldsTie(n, args);
-        }
-        Type left = SideEqualities.typedClass(n.args().get(0).info().type());
-        Type right = SideEqualities.typedClass(n.args().get(1).info().type());
-        boolean wholeFirst = left == Type.Primitive.INTEGER && right == Type.Primitive.FLOAT;
-        boolean wholeSecond = left == Type.Primitive.FLOAT && right == Type.Primitive.INTEGER;
-        if (!wholeFirst && !wholeSecond) {
-            return extremeKeepingTheFoldsTie(n, args);
-        }
-        if (writtenNumber(n.args().get(0)) && writtenNumber(n.args().get(1))) {
-            // two WRITTEN values: legend-engine's CASE over two literals answers the winner in its own type inside a
-            // store query too (run on legend-engine's H2 2026-11-27: max(3, 3.0) there is 3, max(3.0, 3) is 3.0,
-            // min(2, 2.5) is 2 -- the database folds the CASE to the literal it picks), which is the other rule's answer
-            return extremeKeepingTheFoldsTie(n, args);
-        }
-        SqlExpr first = wholeFirst ? new SqlExpr.Cast(args.get(0), SqlType.Scalar.DOUBLE, SqlExpr.Reason.OPERATOR)
-                : args.get(0);
-        SqlExpr second = wholeSecond ? new SqlExpr.Cast(args.get(1), SqlType.Scalar.DOUBLE, SqlExpr.Reason.OPERATOR)
-                : args.get(1);
-        // the CASE legend-engine writes (max: case when l < r then r else l end; min: case when r < l then r else l
-        // end), so a NULL argument answers on every database what legend-engine's own statement answers there -- a
-        // database's GREATEST and LEAST do not agree on one (the third review of 2026-11-27, L6: NULL on MySQL,
-        // MariaDB and Snowflake, the other argument on DuckDB and Postgres)
-        SqlExpr picksSecond = Pure.AT_MATH_MAX.contains(n.callee().id())
-                ? SqlExpr.Call.of(SqlFn.LESS, first, second) : SqlExpr.Call.of(SqlFn.LESS, second, first);
-        return new SqlExpr.Case(List.of(new SqlExpr.Case.When(picksSecond, second)), first, SqlExpr.Reason.OPERATOR);
-    }
-
-    private static boolean writtenNumber(TypedSpec side) {
-        return side instanceof com.legend.compiler.spec.typed.TypedCInteger
-                || side instanceof com.legend.compiler.spec.typed.TypedCFloat;
-    }
-
-    /** Whether upstream writes {@code n}'s {@code min} as a FOLD over the list (the Number and the date overloads:
-     *  {@code fold({n, m | min($n, $m)}, at(0))}, which keeps the LATER element of a tie) and not as the generic
-     *  {@code sort()->first()} (the FIRST written, the sort being stable): read in the pinned sources and run on all
-     *  three upstream runtimes, 2026-11-26 ({@code [3, 3.0]->min()} is the Float, {@code [3, 3.0]->least()} and
-     *  {@code [3, 3.0, 'a']->min()} the Integer; docs/records/edition-homework/upstream-step6/answers.md, group E).
-     *  Their {@code max} keeps the last written either way. */
-    private static boolean aFold(TypedNativeCall n) {
-        return !Pure.AT_COLLECTION_MIN.contains(n.callee().id());
-    }
-
     /** {@code hasSameElements} over sides that read the row or the element it stands in: refused by name
      *  (Pure.Lite.HAS_SAME_ELEMENTS). Two whole sides are two statements' rows ({@code planner.RootComparison}); per row
      *  they would be two list values, which not every database holds (the lists-inside-an-expression follow-up). */
@@ -4027,12 +3947,6 @@ final class Scalars {
         return new com.legend.error.NotImplementedException("hasSameElements over values of the row or element it stands"
                 + " in: it compares two whole sides (lists or tables computed apart from that row) -- compute the two"
                 + " sides with let, outside the lambda, then compare them");
-    }
-
-    /** The product's own rule for {@code n}, which a door's named rule falls back to for the calls it does not
-     *  rewrite. */
-    private static Rule ownRule(TypedNativeCall n) {
-        return ruleOf(n.callee().id());
     }
 
     /** The rule registered for the function {@code id}. */
@@ -4044,23 +3958,29 @@ final class Scalars {
         return rule;
     }
 
-    /** min: the least of a list, of several arguments, or by a comparator. {@code upstreamTies}: on a tie keep upstream's
-     *  element (MixedEncoding.TiePick), not lite's. */
-    static SqlExpr leastOf(TypedNativeCall n, List<SqlExpr> args, boolean upstreamTies) {
+    /** Which element an extreme keeps of several that hold the winning value: of a list whose elements each carry
+     *  their kind, at the end of a mixed list's sort, and of several arguments. */
+    record TieRule(MixedEncoding.TiePick ofAList, TaggedLists.Ties sorted, MixedEncoding.TiePick ofArguments) {
+        /** Lite's own, by the order of types: the least of equal numbers an exact one. */
+        static final TieRule LEAST_TYPE = new TieRule(MixedEncoding.TiePick.LEAST_TYPE, TaggedLists.Ties.BY_TYPE,
+                MixedEncoding.TiePick.LEAST_TYPE);
+        /** Lite's own, by the order of types: the greatest of equal numbers a Float. */
+        static final TieRule GREATEST_TYPE = new TieRule(MixedEncoding.TiePick.GREATEST_TYPE,
+                TaggedLists.Ties.BY_TYPE, MixedEncoding.TiePick.GREATEST_TYPE);
+    }
+
+    /** min: the least of a list, of several arguments, or by a comparator; a tie kept as {@code ties} says. */
+    static SqlExpr leastOf(TypedNativeCall n, List<SqlExpr> args, TieRule ties) {
         MixedEncoding.MixedElems mx = args.size() == 1 ? MixedEncoding.mixedElems(n.args().get(0), args.get(0)) : null;
         if (mx != null) {
             refuseRealTies(n.args().get(0), "least element");
-            return mx.tagged(SqlExpr.Call.of(SqlFn.LIST_MIN, mx.valList()),
-                    !upstreamTies ? MixedEncoding.TiePick.LEAST_TYPE
-                            : aFold(n) ? MixedEncoding.TiePick.LAST_WRITTEN : MixedEncoding.TiePick.FIRST_WRITTEN);
+            return mx.tagged(SqlExpr.Call.of(SqlFn.LIST_MIN, mx.valList()), ties.ofAList());
         }
         // a MIXED list's extreme: an end of its sort, by kind, then value (E-R4; O2's D2, 2026-11-13)
         SqlExpr.TaggedList mixedList = args.size() == 1 ? asTaggedList(n.args().get(0), args.get(0)) : null;
         if (mixedList != null && !isToOne(n.args().get(0))) {
             refuseRealTies(n.args().get(0), "least element");
-            return TaggedLists.first(TaggedLists.sort(mixedList, "_tlx",
-                    !upstreamTies ? TaggedLists.Ties.BY_TYPE
-                            : aFold(n) ? TaggedLists.Ties.LAST_WRITTEN_FIRST : TaggedLists.Ties.AS_WRITTEN));
+            return TaggedLists.first(TaggedLists.sort(mixedList, "_tlx", ties.sorted()));
         }
         if (args.size() == 2 && args.get(1) instanceof SqlExpr.Lambda cmp) {
             // a TO-ONE collection is its own extreme — but a
@@ -4076,8 +3996,7 @@ final class Scalars {
                 refuseRealTies(n.args(), "least element");
             }
             return ma != null
-                    ? ma.tagged(SqlExpr.Call.of(SqlFn.LIST_MIN, ma.valList()),
-                            upstreamTies ? MixedEncoding.TiePick.FIRST_WRITTEN : MixedEncoding.TiePick.LEAST_TYPE)
+                    ? ma.tagged(SqlExpr.Call.of(SqlFn.LIST_MIN, ma.valList()), ties.ofArguments())
                     : new SqlExpr.Call(SqlFn.LEAST, args);
         }
         SqlExpr fused = reducedOverRelation(args.get(0), SqlAgg.Fn.MIN);
@@ -4090,21 +4009,18 @@ final class Scalars {
     
     }
 
-    /** max: the greatest of a list, of several arguments, or by a comparator. {@code upstreamTies}: on a tie keep upstream's
-     *  element (MixedEncoding.TiePick), not lite's. */
-    static SqlExpr greatestOf(TypedNativeCall n, List<SqlExpr> args, boolean upstreamTies) {
+    /** max: the greatest of a list, of several arguments, or by a comparator; a tie kept as {@code ties} says. */
+    static SqlExpr greatestOf(TypedNativeCall n, List<SqlExpr> args, TieRule ties) {
         MixedEncoding.MixedElems mx = args.size() == 1 ? MixedEncoding.mixedElems(n.args().get(0), args.get(0)) : null;
         if (mx != null) {
             refuseRealTies(n.args().get(0), "greatest element");
-            return mx.tagged(SqlExpr.Call.of(SqlFn.LIST_MAX, mx.valList()),
-                    upstreamTies ? MixedEncoding.TiePick.LAST_WRITTEN : MixedEncoding.TiePick.GREATEST_TYPE);
+            return mx.tagged(SqlExpr.Call.of(SqlFn.LIST_MAX, mx.valList()), ties.ofAList());
         }
         // a MIXED list's extreme: an end of its sort, by kind, then value (E-R4; O2's D2, 2026-11-13)
         SqlExpr.TaggedList mixedList = args.size() == 1 ? asTaggedList(n.args().get(0), args.get(0)) : null;
         if (mixedList != null && !isToOne(n.args().get(0))) {
             refuseRealTies(n.args().get(0), "greatest element");
-            return TaggedLists.last(TaggedLists.sort(mixedList, "_tlx",
-                    upstreamTies ? TaggedLists.Ties.AS_WRITTEN : TaggedLists.Ties.BY_TYPE));
+            return TaggedLists.last(TaggedLists.sort(mixedList, "_tlx", ties.sorted()));
         }
         if (args.size() == 2 && args.get(1) instanceof SqlExpr.Lambda cmp) {
             // (same singleton-list-literal guard as min)
@@ -4118,8 +4034,7 @@ final class Scalars {
                 refuseRealTies(n.args(), "greatest element");
             }
             return ma != null
-                    ? ma.tagged(SqlExpr.Call.of(SqlFn.LIST_MAX, ma.valList()),
-                            upstreamTies ? MixedEncoding.TiePick.FIRST_WRITTEN : MixedEncoding.TiePick.GREATEST_TYPE)
+                    ? ma.tagged(SqlExpr.Call.of(SqlFn.LIST_MAX, ma.valList()), ties.ofArguments())
                     : new SqlExpr.Call(SqlFn.GREATEST, args);
         }
         SqlExpr fused = reducedOverRelation(args.get(0), SqlAgg.Fn.MAX);
@@ -4132,21 +4047,18 @@ final class Scalars {
     
     }
 
-    /** greatest: the greatest element of ONE collection. {@code upstreamTies}: on a tie keep upstream's
-     *  element (MixedEncoding.TiePick), not lite's. */
-    static SqlExpr greatestElement(TypedNativeCall n, List<SqlExpr> args, boolean upstreamTies) {
+    /** greatest: the greatest element of ONE collection; a tie kept as {@code ties} says. */
+    static SqlExpr greatestElement(TypedNativeCall n, List<SqlExpr> args, TieRule ties) {
         MixedEncoding.MixedElems mx = MixedEncoding.mixedElems(n.args().get(0), args.get(0));
         if (mx != null) {
             refuseRealTies(n.args().get(0), "greatest element");
-            return mx.tagged(SqlExpr.Call.of(SqlFn.LIST_MAX, mx.valList()),
-                    upstreamTies ? MixedEncoding.TiePick.LAST_WRITTEN : MixedEncoding.TiePick.GREATEST_TYPE);
+            return mx.tagged(SqlExpr.Call.of(SqlFn.LIST_MAX, mx.valList()), ties.ofAList());
         }
         // a MIXED list's extreme: an end of its sort, by kind, then value (E-R4; O2's D2, 2026-11-13)
         SqlExpr.TaggedList mixedList = asTaggedList(n.args().get(0), args.get(0));
         if (mixedList != null && !isToOne(n.args().get(0))) {
             refuseRealTies(n.args().get(0), "greatest element");
-            return TaggedLists.last(TaggedLists.sort(mixedList, "_tlx",
-                    upstreamTies ? TaggedLists.Ties.AS_WRITTEN : TaggedLists.Ties.BY_TYPE));
+            return TaggedLists.last(TaggedLists.sort(mixedList, "_tlx", ties.sorted()));
         }
         return isToOne(n.args().get(0))
                 ? args.get(0)
@@ -4154,21 +4066,18 @@ final class Scalars {
     
     }
 
-    /** least: the least element of ONE collection. {@code upstreamTies}: on a tie keep upstream's
-     *  element (MixedEncoding.TiePick), not lite's. */
-    static SqlExpr leastElement(TypedNativeCall n, List<SqlExpr> args, boolean upstreamTies) {
+    /** least: the least element of ONE collection; a tie kept as {@code ties} says. */
+    static SqlExpr leastElement(TypedNativeCall n, List<SqlExpr> args, TieRule ties) {
         MixedEncoding.MixedElems mx = MixedEncoding.mixedElems(n.args().get(0), args.get(0));
         if (mx != null) {
             refuseRealTies(n.args().get(0), "least element");
-            return mx.tagged(SqlExpr.Call.of(SqlFn.LIST_MIN, mx.valList()),
-                    upstreamTies ? MixedEncoding.TiePick.FIRST_WRITTEN : MixedEncoding.TiePick.LEAST_TYPE);
+            return mx.tagged(SqlExpr.Call.of(SqlFn.LIST_MIN, mx.valList()), ties.ofAList());
         }
         // a MIXED list's extreme: an end of its sort, by kind, then value (E-R4; O2's D2, 2026-11-13)
         SqlExpr.TaggedList mixedList = asTaggedList(n.args().get(0), args.get(0));
         if (mixedList != null && !isToOne(n.args().get(0))) {
             refuseRealTies(n.args().get(0), "least element");
-            return TaggedLists.first(TaggedLists.sort(mixedList, "_tlx",
-                    upstreamTies ? TaggedLists.Ties.AS_WRITTEN : TaggedLists.Ties.BY_TYPE));
+            return TaggedLists.first(TaggedLists.sort(mixedList, "_tlx", ties.sorted()));
         }
         return isToOne(n.args().get(0))
                 ? args.get(0)

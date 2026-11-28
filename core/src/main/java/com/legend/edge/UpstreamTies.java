@@ -42,7 +42,7 @@ final class UpstreamTies {
     }
 
     /** Each function to the rule that lowers it at a compatibility door. The extremes' ids are the number and
-     *  generic ones the rule accepts ({@code lowering.Scalars.extremeKeepingTheFoldsTie}); a lookup table, never iterated,
+     *  generic ones the rule accepts ({@code lowering.AsWritten.extreme}); a lookup table, never iterated,
      *  unmodifiable in declaration order all the same. */
     private static final Map<FunctionId, NamedRule> RULES;
 

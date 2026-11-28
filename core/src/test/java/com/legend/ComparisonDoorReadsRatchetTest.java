@@ -71,7 +71,10 @@ class ComparisonDoorReadsRatchetTest {
     private static final java.util.List<String> ONLY_IN_THE_DOORS_FILE = java.util.List.of(
             "KindFamilies\\.EACH_TYPE",
             "Comparisons\\.(doors|lites|aDoors|asWritten|asWrittenInPlace|readByADoor)\\(",
-            "builtToTheHourOrMinute\\(");
+            "builtToTheHourOrMinute\\(",
+            // the doors' tie rules (where equal numbers of different types land in a sort and an extreme): lite's
+            // own rules are handed a tie rule and name none of upstream's
+            "TiePick\\.(FIRST|LAST)_WRITTEN", "Ties\\.AS_WRITTEN");
 
     private static final String THE_DOORS_FILE = "lowering/AsWritten.java";
 

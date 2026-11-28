@@ -370,7 +370,10 @@ class SqlFnSortedTest {
             // (LENGTH: both sides' no more, 2026-11-25, a shrink -- edge.RelationTextLowering, which wrote it,
             // went with stage B's B2b S5c (a TDS's csv refused by name in the product until the user's ruling of 2026-11-25, S405, a last step's printed by the doors' Java
             // printer); the product's writers keep theirs)
+            // LESS: + lowering.AsWritten (2026-11-28, step 6B's slice 7, as EQUAL above): legend-engine's CASE over
+            // max's and min's two numbers, moved with the doors' tie rules from Scalars as it stood
             Map.entry("LESS", Set.of(
+                    "com.legend.lowering.AsWritten",
                     "com.legend.lowering.DateCtorRule", "com.legend.lowering.KeyedCounts",
                     "com.legend.lowering.Lowerer", "com.legend.lowering.RelationPredicates",
                     "com.legend.lowering.Scalars", "com.legend.lowering.TaggedLists",
