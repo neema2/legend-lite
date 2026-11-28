@@ -474,3 +474,243 @@ git checkout -q -- core && git clean -fdq core
 git checkout -q claude/slice7-research-twins >> $LOG 2>&1
 echo "back on $(git rev-parse --abbrev-ref HEAD) $(git rev-parse --short HEAD), dirty $(git status --short | wc -l)" >> $LOG
 echo DIAGDONE >> $LOG
+
+====================================================================================================
+ADDED 2026-11-28, late (the plan's section 11.6). USE THESE; the earlier run_spike.sh, measure_at.sh,
+core_tests_at.sh and diag19.sh above check out and clean the tree they run in and hold the research container's paths.
+====================================================================================================
+
+----------------------------------------------------------------------------------------------------
+measure.sh
+----------------------------------------------------------------------------------------------------
+#!/bin/bash
+# Every suite of the slice 7 measurement on the tree you are standing in, the SQL recorder's files gathered.
+# usage (from the repository's root, the recorder 5eb918dc already in the tree):  measure.sh <label> <out dir>
+# It runs Bazel in the current tree and writes only under <out dir>. It never checks out, cleans or commits.
+# One Bazel at a time: about 45 minutes. Compare two labels with cmp_digests.py <out>/<label a> <out>/<label b>.
+set -u
+L=${1:?a label}; OUT=${2:?an output directory}; mkdir -p "$OUT/logs" "$OUT/$L"
+OUT=$(cd "$OUT" && pwd)
+[ -f core/src/main/java/com/legend/exec/S7Sql.java ] || { echo "the SQL recorder is not in this tree (cherry-pick 5eb918dc)"; exit 2; }
+for lane in duckdb h2; do
+  mkdir -p "$OUT/$L/corpus-$lane"
+  S7PROBE_DIR="$OUT/$L/corpus-$lane" bazel run //spec:corpus_one -- $lane host > "$OUT/logs/$L-corpus-$lane.log" 2>&1
+  echo "exit $?" >> "$OUT/logs/$L-corpus-$lane.log"
+done
+TT=""
+for s in essential grammar relation standard unclassified; do
+  TT="$TT //pct:pct_duckdb_$s //pct:pct_duckdb_lite_$s //pct:pct_channel_b_$s //pct:pct_channel_b_lite_$s //pct:pct_h2_$s"
+done
+bazel test --keep_going --jobs=3 --local_test_jobs=2 --cache_test_results=no --test_timeout=3600 \
+  $TT //pct:pct_channel_b_h2_relation //core:core_tests //core:equality_positions_pin_test > "$OUT/logs/$L-tests.log" 2>&1
+echo "exit $?" >> "$OUT/logs/$L-tests.log"
+for d in $(find -L bazel-testlogs/pct bazel-testlogs/core -name "test.outputs" -type d); do
+  t=$(echo $d | sed 's#bazel-testlogs/##; s#/test.outputs##; s#/#_#g')
+  if ls $d/s7probe-* >/dev/null 2>&1; then mkdir -p "$OUT/$L/tests/$t" && cp $d/s7probe-* "$OUT/$L/tests/$t/"; fi
+done
+# the edge net and the engine lane are build actions: unsandboxed, so the recorder can write its files
+E=""
+for i in 0 1 2 3 4 5 6; do E="$E //pct:update_engine_lane_duckdb_${i}_test"; done
+for i in 0 1 2 3 4; do E="$E //pct:update_engine_lane_h2_${i}_test"; done
+mkdir -p "$OUT/$L/edge-net"
+S7PROBE_DIR="$OUT/$L/edge-net" bazel test --keep_going --jobs=3 --local_test_jobs=2 --spawn_strategy=local \
+  --action_env=S7PROBE_DIR --test_env=S7PROBE_DIR --test_timeout=3600 //gates:edge_net $E > "$OUT/logs/$L-edge-net.log" 2>&1
+echo "exit $?" >> "$OUT/logs/$L-edge-net.log"
+bazel test --keep_going --jobs=3 --local_test_jobs=2 //core:guardrails //core:guardrails_edge //core:census > "$OUT/logs/$L-guards.log" 2>&1
+echo "exit $?" >> "$OUT/logs/$L-guards.log"
+grep -ah '^//' "$OUT"/logs/$L-*.log | awk '{print $2}' | sort | uniq -c
+echo "failed targets:"; grep -ah '^//.*FAILED' "$OUT"/logs/$L-*.log | awk '{print "  "$1}'
+
+----------------------------------------------------------------------------------------------------
+cmp_digests.py
+----------------------------------------------------------------------------------------------------
+#!/usr/bin/env python3
+"""Compare the per-test SQL digests of two probe runs.  usage: cmp_digests.py <base dir> <new dir>
+Files are matched by their relative folder; inside a folder the rows of all files are pooled (a process's pid is in the
+file's name and differs between runs)."""
+import sys, os, glob, collections
+
+def load(root):
+    by = collections.defaultdict(list)
+    for f in sorted(set(glob.glob(os.path.join(root, '**', 's7probe-sql-*.tsv'), recursive=True)) | set(glob.glob(os.path.join(root, '*.tsv')))):
+        rel = os.path.relpath(os.path.dirname(f), root)
+        for line in open(f):
+            p = line.rstrip('\n').split('\t')
+            if len(p) == 4:
+                by[rel].append(tuple(p))
+            elif len(p) == 5 and not line.startswith('#'):
+                # a gathered table (slice-7-baseline-digests): the folder is its first column
+                by[os.path.join(rel, p[0]) if p[0] else rel].append(tuple(p[1:]))
+    return by
+
+a, b = load(sys.argv[1]), load(sys.argv[2])
+total = same = 0
+for rel in sorted(set(a) | set(b)):
+    ra, rb = collections.Counter(a.get(rel, [])), collections.Counter(b.get(rel, []))
+    na, nb = sum(ra.values()), sum(rb.values())
+    only_a, only_b = ra - rb, rb - ra
+    total += max(na, nb)
+    same += sum((ra & rb).values())
+    st = sum(int(k[1]) * v for k, v in ra.items()); sb = sum(int(k[1]) * v for k, v in rb.items())
+    ca = sum(int(k[2]) * v for k, v in ra.items()); cb = sum(int(k[2]) * v for k, v in rb.items())
+    print('%-40s rows %5d / %5d   statements %7d / %7d   characters %10d / %10d   differing rows %d' % (
+        rel, na, nb, st, sb, ca, cb, sum(only_a.values()) + sum(only_b.values())))
+    names_a = {k[0]: k for k in only_a}
+    names_b = {k[0]: k for k in only_b}
+    shown = 0
+    for name in sorted(set(names_a) | set(names_b)):
+        if shown >= 25:
+            print('      ...'); break
+        print('      DIFF %s   base %s   new %s' % (name, names_a.get(name, ('', '-', '-', ''))[1:3], names_b.get(name, ('', '-', '-', ''))[1:3]))
+        shown += 1
+print('TOTAL rows %d, identical %d' % (total, same))
+
+----------------------------------------------------------------------------------------------------
+family_step_t1.py
+----------------------------------------------------------------------------------------------------
+#!/usr/bin/env python3
+"""SLICE T1, mechanically (the recognisers alone; builtin/Comparisons must exist first): every recogniser of a comparison asks the family (builtin/Comparisons) and not lite's
+own id list or name.  usage: family_step.py <repo root>"""
+import re, sys, os
+root = os.path.join(sys.argv[1], 'core/src/main/java/com/legend')
+C = 'com.legend.builtin.Comparisons.'
+FAMILY = [('AT_BOOLEAN_EQUAL', 'EQUAL'), ('AT_BOOLEAN_EQ', 'EQ'), ('AT_BOOLEAN_LESS_THAN_EQUAL', 'LESS_THAN_EQUAL'),
+          ('AT_BOOLEAN_LESS_THAN', 'LESS_THAN'), ('AT_BOOLEAN_GREATER_THAN_EQUAL', 'GREATER_THAN_EQUAL'),
+          ('AT_BOOLEAN_GREATER_THAN', 'GREATER_THAN'), ('AT_COLLECTION_CONTAINS', 'CONTAINS'),
+          ('AT_COLLECTION_IN', 'IN'), ('AT_COLLECTION_INDEX_OF', 'INDEX_OF'),
+          ('AT_COLLECTION_REMOVE_DUPLICATES', 'REMOVE_DUPLICATES')]
+report = []
+def load(f):
+    return open(os.path.join(root, f)).read()
+def save(f, s):
+    open(os.path.join(root, f), 'w').write(s)
+def wholesale(f):
+    s = load(f); n = 0
+    for at, fam in FAMILY:
+        s, k = re.subn(r'(?:com\.legend\.builtin\.)?Pure\.' + at + r'\b', C + fam, s); n += k
+    assert n > 0, f
+    save(f, s); report.append('%-44s %2d id-list recognisers -> family' % (f, n))
+def exact(f, old, new, count=1):
+    s = load(f)
+    assert s.count(old) == count, (f, old, s.count(old))
+    save(f, s.replace(old, new)); report.append('%-44s %2d x  %s' % (f, count, old.strip()[:70]))
+
+for f in ['compiler/spec/LiteralUnroll.java', 'compiler/spec/OrderedAsserts.java', 'compiler/spec/typed/HeldValues.java',
+          'resolver/ChainNormalizer.java', 'resolver/ClassWrites.java', 'resolver/ForeignKeyIdentity.java',
+          'resolver/InnerDemand.java', 'resolver/Substitution.java', 'lowering/LambdaBinding.java',
+          'lowering/ValueCollectionOps.java']:
+    wholesale(f)
+
+N = 'com.legend.builtin.Comparisons.name('
+# recognisers by qualified name: the name asked is the family's
+exact('compiler/spec/LiteralUnroll.java', '&& c.callee().qualifiedName().equals("meta::pure::functions::collection::contains")',
+      '&& ' + N + 'c.callee().qualifiedName()).equals("meta::pure::functions::collection::contains")')
+exact('compiler/spec/NormalizeFolds.java', 'String fqn = nc.callee().qualifiedName();', 'String fqn = ' + N + 'nc.callee().qualifiedName());')
+exact('compiler/spec/VerdictQueries.java', '(eq.callee().qualifiedName().equals("meta::pure::functions::boolean::equal")',
+      '(' + N + 'eq.callee().qualifiedName()).equals("meta::pure::functions::boolean::equal")')
+exact('compiler/spec/VerdictQueries.java', '|| eq.callee().qualifiedName().equals("meta::pure::functions::boolean::eq"))',
+      '|| ' + N + 'eq.callee().qualifiedName()).equals("meta::pure::functions::boolean::eq"))')
+exact('edge/AggAwareActivities.java', '''&& "meta::pure::functions::boolean::equal"
+                            .equals(c.callee().qualifiedName()) -> {''',
+      '''&& "meta::pure::functions::boolean::equal"
+                            .equals(''' + N + '''c.callee().qualifiedName())) -> {''')
+exact('edge/EnginePlans.java', '''&& "meta::pure::functions::collection::in"
+                        .equals(nc.callee().qualifiedName());''',
+      '''&& "meta::pure::functions::collection::in"
+                        .equals(''' + N + '''nc.callee().qualifiedName()));''')
+exact('edge/SqlTextVerdicts.java', '''&& nc.callee().qualifiedName().equals(
+                            com.legend.builtin.Pure.IN__ANY_1__ANY_MANY''',
+      '''&& ''' + N + '''nc.callee().qualifiedName()).equals(
+                            com.legend.builtin.Pure.IN__ANY_1__ANY_MANY''')
+exact('testplan/AssertVerdicts.java', '''&& "meta::pure::functions::collection::contains"
+                        .equals(cont.callee().qualifiedName())''',
+      '''&& "meta::pure::functions::collection::contains"
+                        .equals(''' + N + '''cont.callee().qualifiedName()))''')
+exact('resolver/CorrelatedSubselects.java', 'String q = c.callee().qualifiedName();', 'String q = ' + N + 'c.callee().qualifiedName());', 2)
+exact('resolver/CorrelatedSubselects.java', 'String q = nc.callee().qualifiedName();', 'String q = ' + N + 'nc.callee().qualifiedName());')
+exact('resolver/LiteralFolds.java', '(EQUAL_FQN.equals(c.callee().qualifiedName())', '(EQUAL_FQN.equals(' + N + 'c.callee().qualifiedName()))')
+exact('resolver/LiteralFolds.java', '|| EQ_FQN.equals(c.callee().qualifiedName())) -> {', '|| EQ_FQN.equals(' + N + 'c.callee().qualifiedName()))) -> {')
+exact('resolver/Pipelines.java', '''|| c.callee().qualifiedName().equals(
+                                "meta::pure::functions::collection::removeDuplicates"));''',
+      '''|| ''' + N + '''c.callee().qualifiedName()).equals(
+                                "meta::pure::functions::collection::removeDuplicates"));''')
+exact('lowering/Scalars.java', 'String fqn = cc.callee().qualifiedName();\n        if (!fqn.equals("meta::pure::functions::boolean::eq")',
+      'String fqn = ' + N + 'cc.callee().qualifiedName());\n        if (!fqn.equals("meta::pure::functions::boolean::eq")')
+exact('lowering/Dedup.java', '''&& c.callee().qualifiedName()
+                        .equals("meta::pure::functions::collection::removeDuplicates") ? 1 : 0;''',
+      '''&& ''' + N + '''c.callee().qualifiedName())
+                        .equals("meta::pure::functions::collection::removeDuplicates") ? 1 : 0;''')
+exact('lowering/ValueCollectionOps.java', '''return "meta::pure::functions::collection::removeDuplicates"
+                        .equals(n.callee().qualifiedName())''',
+      '''return "meta::pure::functions::collection::removeDuplicates"
+                        .equals(''' + N + '''n.callee().qualifiedName()))''')
+exact('lowering/InstanceEquality.java', 'String callee = n.callee().qualifiedName();', 'String callee = ' + N + 'n.callee().qualifiedName());', 2)
+# the lowering's three structure recognisers (Lowerer): the positive conditions, the empty-side test, the arm for
+# two sides that can never be the same instance
+exact('lowering/Lowerer.java', """            if (isFamily(n, Pure.AT_BOOLEAN_EQUAL) && n.args().size() == 2) {
+                out.computeIfAbsent(n, k -> new int[1])[0]++;""", """            if (isFamily(n, com.legend.builtin.Comparisons.EQUAL) && n.args().size() == 2) {
+                out.computeIfAbsent(n, k -> new int[1])[0]++;""")
+exact('lowering/Lowerer.java', """        return isFamily(call, Pure.AT_BOOLEAN_EQUAL) && call.args().size() == 2
+                && styled().edition().emptySideIsFalse(call)""", """        return isFamily(call, com.legend.builtin.Comparisons.EQUAL) && call.args().size() == 2
+                && styled().edition().emptySideIsFalse(call)""")
+exact('lowering/Lowerer.java', """            case TypedNativeCall n when (isFamily(n, Pure.AT_BOOLEAN_EQUAL) || isFamily(n, Pure.AT_BOOLEAN_EQ))
+                    && InstanceEquality.staticallyDisjoint(n.args())""", """            case TypedNativeCall n when (isFamily(n, com.legend.builtin.Comparisons.EQUAL)
+                    || isFamily(n, com.legend.builtin.Comparisons.EQ))
+                    && InstanceEquality.staticallyDisjoint(n.args())""")
+print('\n'.join(report))
+
+----------------------------------------------------------------------------------------------------
+gen_twins.py
+----------------------------------------------------------------------------------------------------
+#!/usr/bin/env python3
+"""Adds the doors' comparison functions to builtin/Pure.java: one beside each overload of the ten comparison families
+(the same signature under lite's own package, its name suffixed AsWritten), and legend-engine's equality.
+usage: gen_twins.py <path to Pure.java>"""
+import re, sys
+path = sys.argv[1]
+src = open(path).read().split('\n')
+FAMS = {  # fqn -> (AT list of lite's overloads, the twin's AT list)
+    'meta::pure::functions::boolean::equal': 'AT_BOOLEAN_EQUAL',
+    'meta::pure::functions::boolean::eq': 'AT_BOOLEAN_EQ',
+    'meta::pure::functions::boolean::lessThan': 'AT_BOOLEAN_LESS_THAN',
+    'meta::pure::functions::boolean::lessThanEqual': 'AT_BOOLEAN_LESS_THAN_EQUAL',
+    'meta::pure::functions::boolean::greaterThan': 'AT_BOOLEAN_GREATER_THAN',
+    'meta::pure::functions::boolean::greaterThanEqual': 'AT_BOOLEAN_GREATER_THAN_EQUAL',
+    'meta::pure::functions::collection::contains': 'AT_COLLECTION_CONTAINS',
+    'meta::pure::functions::collection::in': 'AT_COLLECTION_IN',
+    'meta::pure::functions::collection::indexOf': 'AT_COLLECTION_INDEX_OF',
+    'meta::pure::functions::collection::removeDuplicates': 'AT_COLLECTION_REMOVE_DUPLICATES',
+}
+decl = re.compile(r'^    public static final NativeFunctionDefinition (\w+) = signature\("native function ([\w:]+)([<(].*)$')
+twins, by_const = [], {}
+for line in src:
+    m = decl.match(line)
+    if m and m.group(2) in FAMS:
+        const, fqn, rest = m.groups()
+        name = fqn.rsplit('::', 1)[1]
+        twin_const = 'AS_WRITTEN_' + const
+        twins.append('    public static final NativeFunctionDefinition %s = signature("native function meta::legend::lite::%sAsWritten%s' % (twin_const, name, rest))
+        by_const[const] = twin_const
+assert len(twins) == 74, len(twins)
+twins.append('    public static final NativeFunctionDefinition AS_WRITTEN_IN_PLACE_EQUAL__ANY_MANY__ANY_MANY = signature("native function meta::legend::lite::equalAsWrittenInPlace(left:meta::pure::metamodel::type::Any[*], right:meta::pure::metamodel::type::Any[*]):meta::pure::metamodel::type::Boolean[1];");')
+at = re.compile(r'^    public static final List<com\.legend\.model\.FunctionId> (AT_\w+) = com\.legend\.model\.FunctionId\.ofAll\((.*)\);$')
+lists = []
+first_at = None
+for i, line in enumerate(src):
+    m = at.match(line)
+    if not m:
+        continue
+    if first_at is None:
+        first_at = i
+    if m.group(1) in FAMS.values():
+        consts = [c.strip() for c in m.group(2).split(',')]
+        lists.append('    public static final List<com.legend.model.FunctionId> %s_AS_WRITTEN = com.legend.model.FunctionId.ofAll(%s);'
+                     % (m.group(1), ', '.join(by_const[c] for c in consts)))
+assert len(lists) == 10, len(lists)
+lists.append('    public static final List<com.legend.model.FunctionId> AT_BOOLEAN_EQUAL_AS_WRITTEN_IN_PLACE = com.legend.model.FunctionId.ofAll(AS_WRITTEN_IN_PLACE_EQUAL__ANY_MANY__ANY_MANY);')
+head = ['    // SPIKE (slice 7, twins): the doors\' comparisons as functions of their own -- one beside each overload of the ten',
+        '    // comparison families, the same signature, named for what it compares by (three number types, a date\'s written',
+        '    // precision), and legend-engine\'s equality, whose empty side is answered by where the call runs']
+out = src[:first_at] + head + twins + lists + src[first_at:]
+open(path, 'w').write('\n'.join(out))
+print('twins', len(twins), 'lists', len(lists), 'inserted before line', first_at + 1)
