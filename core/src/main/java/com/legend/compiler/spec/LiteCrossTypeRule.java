@@ -166,8 +166,7 @@ public final class LiteCrossTypeRule implements CrossTypeRule {
                 return read;
             }
         }
-        if (marked.fixedByTheCall() && (EqualityClasses.declaredOpen(c.left())
-                || EqualityClasses.declaredOpen(c.right())
+        if (marked.fixedByTheCall() && (EqualityClasses.crossing(call.callee(), call.args(), ctx).isPresent()
                 || !EqualityClasses.declaredOpen(call.args().get(0).info().type())
                 && !EqualityClasses.declaredOpen(call.args().get(1).info().type()))) {
             // the caller's own columns, a type variable's values: this call makes the function compare two types,

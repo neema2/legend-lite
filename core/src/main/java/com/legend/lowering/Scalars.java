@@ -3471,6 +3471,10 @@ final class Scalars {
         if (arg instanceof TypedCDate d) {
             return d.value().precision();
         }
+        if (arg instanceof com.legend.compiler.spec.typed.TypedCast up && !up.wire()
+                && up.target() == Type.Primitive.DATE) {
+            return datePrecision(up.source());   // an upcast the author wrote: the date it was
+        }
         // A date() CONSTRUCTOR call's precision is its ARITY — the static
         // return type says DateTime for every arity (audit: hasMinute of
         // date(y,mo,d,h) answered true).
@@ -3790,7 +3794,8 @@ final class Scalars {
     /** {@code in} over a MIXED list (track L, 2026-10-29), by {@code families}; null where the list is none. */
     static @com.legend.base.Nullable SqlExpr inMixed(TypedNativeCall n, List<SqlExpr> args, SqlExpr raw,
             KindFamilies families) {
-        SqlExpr.TaggedList tl = asTaggedList(n.args().get(1), args.get(1));
+        SqlExpr.TaggedList tl = args.get(1) instanceof SqlExpr.Tagged one ? EqFunctions.listOfOne(one)
+                : asTaggedList(n.args().get(1), args.get(1));
         if (tl != null) {
             return raw instanceof SqlExpr.Tagged needleT
                     ? TaggedLists.containsElement(tl, needleT, families)
