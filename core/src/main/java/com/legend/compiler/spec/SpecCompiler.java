@@ -339,7 +339,7 @@ public final class SpecCompiler {
      *  before (the door's table lowered such a call by its id); {@link #comparedAsInAQuery} asks both. Itself where
      *  it is no comparison of the ten families, the query is lite's own, or it is null. The store resolver does not
      *  ask this: what it builds is the store's own. */
-    public TypedSpec asThisQueryCompares(@com.legend.base.Nullable TypedSpec call) {
+    public @com.legend.base.Nullable TypedSpec asThisQueryCompares(@com.legend.base.Nullable TypedSpec call) {
         return call == null ? null : typer.doorsOwn(call);
     }
 
