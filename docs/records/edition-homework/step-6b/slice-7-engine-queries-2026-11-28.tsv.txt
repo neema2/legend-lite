@@ -1,0 +1,16 @@
+A1	|p::Person.all()->filter(p|$p.events.at->contains(%2015-04-16T14:00:00))->project([p|$p.name],['name'])->from(p::M, p::H2RT)
+A2	|p::Person.all()->filter(p|$p.events.at->contains(%2015-04-16T14))->project([p|$p.name],['name'])->from(p::M, p::H2RT)
+A3	|p::Person.all()->filter(p|$p.events.at->contains(date(2015,4,16,14)))->project([p|$p.name],['name'])->from(p::M, p::H2RT)
+A4	|p::Person.all()->filter(p|$p.events.at->contains(%2015-04-16T14:00:00.000+0000))->project([p|$p.name],['name'])->from(p::M, p::H2RT)
+A5	|p::Person.all()->filter(p|$p.events.at->contains(%2015-04-16))->project([p|$p.name],['name'])->from(p::M, p::H2RT)
+A6	|p::Person.all()->filter(p|%2015-04-16T14->in($p.events.at))->project([p|$p.name],['name'])->from(p::M, p::H2RT)
+D1	|p::Prod.all(%2015-04-16T14:00:00)->project([p|$p.name],['name'])->from(p::M, p::H2RT)
+D2	|p::Prod.all(%2015-04-16T14)->project([p|$p.name],['name'])->from(p::M, p::H2RT)
+D3	|p::Prod.all(date(2015,4,16,14))->project([p|$p.name],['name'])->from(p::M, p::H2RT)
+D4	|p::Prod.all(%2015-04-16T14:00:00.000+0000)->project([p|$p.name],['name'])->from(p::M, p::H2RT)
+D5	|p::Prod.all(%2015-04-16)->project([p|$p.name],['name'])->from(p::M, p::H2RT)
+C1	|p::Thing.all()->filter(t|$t->objectReferenceIn('ASOR:MDAxOjAxMDowMDAwMDAwMDEwOlJlbGF0aW9uYWw6MDAwMDAwMDAwNDpwOjpNOjAwMDAwMDAwMDc6cF9UaGluZzowMDAwMDAwMDA3OnBfVGhpbmc6MDAwMDAwMDIyNzp7Il90eXBlIjoiUmVsYXRpb25hbERhdGFiYXNlQ29ubmVjdGlvbiIsImF1dGhlbnRpY2F0aW9uU3RyYXRlZ3kiOnsiX3R5cGUiOiJoMkRlZmF1bHQifSwiZGF0YXNvdXJjZVNwZWNpZmljYXRpb24iOnsiX3R5cGUiOiJoMkxvY2FsIn0sImVsZW1lbnQiOiIiLCJwb3N0UHJvY2Vzc29yV2l0aFBhcmFtZXRlciI6W10sInBvc3RQcm9jZXNzb3JzIjpbXSwidGltZVpvbmUiOiJHTVQiLCJ0eXBlIjoiSDIifTowMDAwMDAwMDIxOnsicGskXzAiOjEsInBrJF8xIjoyfQ=='))->project([t|$t.label],['label'])->from(p::M, p::H2RT)
+C2	|p::Thing.all()->filter(t|!$t->objectReferenceIn('ASOR:MDAxOjAxMDowMDAwMDAwMDEwOlJlbGF0aW9uYWw6MDAwMDAwMDAwNDpwOjpNOjAwMDAwMDAwMDc6cF9UaGluZzowMDAwMDAwMDA3OnBfVGhpbmc6MDAwMDAwMDIyNzp7Il90eXBlIjoiUmVsYXRpb25hbERhdGFiYXNlQ29ubmVjdGlvbiIsImF1dGhlbnRpY2F0aW9uU3RyYXRlZ3kiOnsiX3R5cGUiOiJoMkRlZmF1bHQifSwiZGF0YXNvdXJjZVNwZWNpZmljYXRpb24iOnsiX3R5cGUiOiJoMkxvY2FsIn0sImVsZW1lbnQiOiIiLCJwb3N0UHJvY2Vzc29yV2l0aFBhcmFtZXRlciI6W10sInBvc3RQcm9jZXNzb3JzIjpbXSwidGltZVpvbmUiOiJHTVQiLCJ0eXBlIjoiSDIifTowMDAwMDAwMDIxOnsicGskXzAiOjEsInBrJF8xIjoyfQ=='))->project([t|$t.label],['label'])->from(p::M, p::H2RT)
+C3	|p::Thing.all()->project([t|$t.label, t|$t->objectReferenceIn('ASOR:MDAxOjAxMDowMDAwMDAwMDEwOlJlbGF0aW9uYWw6MDAwMDAwMDAwNDpwOjpNOjAwMDAwMDAwMDc6cF9UaGluZzowMDAwMDAwMDA3OnBfVGhpbmc6MDAwMDAwMDIyNzp7Il90eXBlIjoiUmVsYXRpb25hbERhdGFiYXNlQ29ubmVjdGlvbiIsImF1dGhlbnRpY2F0aW9uU3RyYXRlZ3kiOnsiX3R5cGUiOiJoMkRlZmF1bHQifSwiZGF0YXNvdXJjZVNwZWNpZmljYXRpb24iOnsiX3R5cGUiOiJoMkxvY2FsIn0sImVsZW1lbnQiOiIiLCJwb3N0UHJvY2Vzc29yV2l0aFBhcmFtZXRlciI6W10sInBvc3RQcm9jZXNzb3JzIjpbXSwidGltZVpvbmUiOiJHTVQiLCJ0eXBlIjoiSDIifTowMDAwMDAwMDIxOnsicGskXzAiOjEsInBrJF8xIjoyfQ==')],['label','isIn'])->from(p::M, p::H2RT)
+D6	|let d = date(2015,4,16,14); p::Prod.all($d)->project([p|$p.name],['name'])->from(p::M, p::H2RT);
+D7	|let d = %2015-04-16T14; p::Prod.all($d)->project([p|$p.name],['name'])->from(p::M, p::H2RT);

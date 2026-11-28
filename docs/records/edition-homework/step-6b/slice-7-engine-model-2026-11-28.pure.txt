@@ -1,0 +1,65 @@
+// slice 7 engine probe model (2026-11-28): three small H2 stores' worth of tables in one database.
+// A: a to-many property mapped through a join to a TIMESTAMP column (a membership over it).
+// D: a table milestoned by a business snapshot date held in a TIMESTAMP column.
+// C: a class whose mapping's primary key is two columns that may be empty (objectReferenceIn).
+Class p::Person { name: String[1]; events: p::Event[*]; }
+Class p::Event { at: DateTime[1]; }
+Class <<meta::pure::profiles::temporal.businesstemporal>> p::Prod { id: Integer[1]; name: String[1]; }
+Class p::Thing { k1: Integer[0..1]; k2: Integer[0..1]; label: String[1]; }
+
+###Relational
+Database p::DB
+(
+  Table P ( ID INTEGER PRIMARY KEY, NAME VARCHAR(100) )
+  Table E ( ID INTEGER PRIMARY KEY, PID INTEGER, AT TIMESTAMP )
+  Table PROD
+  (
+    milestoning( business(BUS_SNAPSHOT_DATE = SNAP) )
+    ID INTEGER PRIMARY KEY, NAME VARCHAR(100), SNAP TIMESTAMP
+  )
+  Table TH ( K1 INTEGER, K2 INTEGER, LABEL VARCHAR(100) )
+  Join PE ( P.ID = E.PID )
+)
+
+###Mapping
+Mapping p::M
+(
+  p::Person: Relational { ~mainTable [p::DB]P name: [p::DB]P.NAME, events: [p::DB]@PE }
+  p::Event: Relational { ~mainTable [p::DB]E at: [p::DB]E.AT }
+  p::Prod: Relational { ~mainTable [p::DB]PROD id: [p::DB]PROD.ID, name: [p::DB]PROD.NAME }
+  p::Thing: Relational
+  {
+    ~primaryKey ( [p::DB]TH.K1, [p::DB]TH.K2 )
+    ~mainTable [p::DB]TH
+    k1: [p::DB]TH.K1, k2: [p::DB]TH.K2, label: [p::DB]TH.LABEL
+  }
+)
+
+###Connection
+RelationalDatabaseConnection p::H2Conn
+{
+  store: p::DB;
+  type: H2;
+  specification: LocalH2
+  {
+    testDataSetupSqls: [
+      'DROP TABLE IF EXISTS P;', 'DROP TABLE IF EXISTS E;', 'DROP TABLE IF EXISTS PROD;', 'DROP TABLE IF EXISTS TH;',
+      'CREATE TABLE P (ID INTEGER PRIMARY KEY, NAME VARCHAR(100));',
+      'CREATE TABLE E (ID INTEGER PRIMARY KEY, PID INTEGER, AT TIMESTAMP);',
+      'CREATE TABLE PROD (ID INTEGER PRIMARY KEY, NAME VARCHAR(100), SNAP TIMESTAMP);',
+      'CREATE TABLE TH (K1 INTEGER, K2 INTEGER, LABEL VARCHAR(100));',
+      'INSERT INTO P VALUES (1, \'at14\'), (2, \'midnight\'), (3, \'at1530\');',
+      'INSERT INTO E VALUES (1, 1, TIMESTAMP \'2015-04-16 14:00:00\'), (2, 2, TIMESTAMP \'2015-04-16 00:00:00\'), (3, 3, TIMESTAMP \'2015-04-16 15:30:00\');',
+      'INSERT INTO PROD VALUES (1, \'at14\', TIMESTAMP \'2015-04-16 14:00:00\'), (2, \'midnight\', TIMESTAMP \'2015-04-16 00:00:00\'), (3, \'at1530\', TIMESTAMP \'2015-04-16 15:30:00\');',
+      'INSERT INTO TH VALUES (1, 2, \'k_1_2\'), (1, 3, \'k_1_3\'), (NULL, 2, \'k_null_2\'), (5, NULL, \'k_5_null\');'
+    ];
+  };
+  auth: DefaultH2;
+}
+
+###Runtime
+Runtime p::H2RT
+{
+  mappings: [ p::M ];
+  connections: [ p::DB: [ c1: p::H2Conn ] ];
+}

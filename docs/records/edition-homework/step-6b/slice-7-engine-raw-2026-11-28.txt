@@ -1,0 +1,77 @@
+
+[A1] query=|p::Person.all()->filter(p|$p.events.at->contains(%2015-04-16T14:00:00))->project([p|$p.name],['name'])->from(p::M, p::H2RT)
+[A1] root node=RelationalTdsInstantiationExecutionNode (_type relationalTdsInstantiation) resultType={"_type":"tds","tdsColumns":[{"enumMapping":{},"name":"name","relationalType":"VARCHAR(100)","type":"String"}]}
+[A1] sql=select "root".NAME as "name" from P as "root" where exists (select 1 from E as "e_0" where "e_0".AT = TIMESTAMP'2015-04-16 14:00:00' and "root".ID = "e_0".PID)
+[A1] execute DEFAULT result="result" : {"columns" : ["name"], "rows" : [{"values": ["at14"]}]}}
+
+[A2] query=|p::Person.all()->filter(p|$p.events.at->contains(%2015-04-16T14))->project([p|$p.name],['name'])->from(p::M, p::H2RT)
+[A2] root node=RelationalTdsInstantiationExecutionNode (_type relationalTdsInstantiation) resultType={"_type":"tds","tdsColumns":[{"enumMapping":{},"name":"name","relationalType":"VARCHAR(100)","type":"String"}]}
+[A2] sql=select "root".NAME as "name" from P as "root" where exists (select 1 from E as "e_0" where "e_0".AT = TIMESTAMP'2015-04-16' and "root".ID = "e_0".PID)
+[A2] execute DEFAULT result="result" : {"columns" : ["name"], "rows" : [{"values": ["midnight"]}]}}
+
+[A3] query=|p::Person.all()->filter(p|$p.events.at->contains(date(2015,4,16,14)))->project([p|$p.name],['name'])->from(p::M, p::H2RT)
+[A3] refused: Assert failure at (resource:/platform/pure/essential/tests/assert.pure line:26 column:5), "No SQL translation exists for the PURE function 'date_Integer_1__Integer_1__Integer_1__Integer_1__DateTime_1_'.
+If you would like to add a SQL translation for the function then follow the step-by-step guide on the PURE wiki."
+
+[A4] query=|p::Person.all()->filter(p|$p.events.at->contains(%2015-04-16T14:00:00.000+0000))->project([p|$p.name],['name'])->from(p::M, p::H2RT)
+[A4] root node=RelationalTdsInstantiationExecutionNode (_type relationalTdsInstantiation) resultType={"_type":"tds","tdsColumns":[{"enumMapping":{},"name":"name","relationalType":"VARCHAR(100)","type":"String"}]}
+[A4] sql=select "root".NAME as "name" from P as "root" where exists (select 1 from E as "e_0" where "e_0".AT = TIMESTAMP'2015-04-16 14:00:00.000' and "root".ID = "e_0".PID)
+[A4] execute DEFAULT result="result" : {"columns" : ["name"], "rows" : [{"values": ["at14"]}]}}
+
+[A5] query=|p::Person.all()->filter(p|$p.events.at->contains(%2015-04-16))->project([p|$p.name],['name'])->from(p::M, p::H2RT)
+[A5] root node=RelationalTdsInstantiationExecutionNode (_type relationalTdsInstantiation) resultType={"_type":"tds","tdsColumns":[{"enumMapping":{},"name":"name","relationalType":"VARCHAR(100)","type":"String"}]}
+[A5] sql=select "root".NAME as "name" from P as "root" where exists (select 1 from E as "e_0" where "e_0".AT = DATE'2015-04-16' and "root".ID = "e_0".PID)
+[A5] execute DEFAULT result="result" : {"columns" : ["name"], "rows" : [{"values": ["midnight"]}]}}
+
+[A6] query=|p::Person.all()->filter(p|%2015-04-16T14->in($p.events.at))->project([p|$p.name],['name'])->from(p::M, p::H2RT)
+[A6] root node=RelationalTdsInstantiationExecutionNode (_type relationalTdsInstantiation) resultType={"_type":"tds","tdsColumns":[{"enumMapping":{},"name":"name","relationalType":"VARCHAR(100)","type":"String"}]}
+[A6] sql=select "root".NAME as "name" from P as "root" where exists (select 1 from E as "e_0" where "e_0".AT = TIMESTAMP'2015-04-16' and "root".ID = "e_0".PID)
+[A6] execute DEFAULT result="result" : {"columns" : ["name"], "rows" : [{"values": ["midnight"]}]}}
+
+[D1] query=|p::Prod.all(%2015-04-16T14:00:00)->project([p|$p.name],['name'])->from(p::M, p::H2RT)
+[D1] root node=RelationalTdsInstantiationExecutionNode (_type relationalTdsInstantiation) resultType={"_type":"tds","tdsColumns":[{"enumMapping":{},"name":"name","relationalType":"VARCHAR(100)","type":"String"}]}
+[D1] sql=select "root".NAME as "name" from PROD as "root" where "root".SNAP = TIMESTAMP'2015-04-16 14:00:00'
+[D1] execute DEFAULT result="result" : {"columns" : ["name"], "rows" : [{"values": ["at14"]}]}}
+
+[D2] query=|p::Prod.all(%2015-04-16T14)->project([p|$p.name],['name'])->from(p::M, p::H2RT)
+[D2] root node=RelationalTdsInstantiationExecutionNode (_type relationalTdsInstantiation) resultType={"_type":"tds","tdsColumns":[{"enumMapping":{},"name":"name","relationalType":"VARCHAR(100)","type":"String"}]}
+[D2] sql=select "root".NAME as "name" from PROD as "root" where "root".SNAP = TIMESTAMP'2015-04-16'
+[D2] execute DEFAULT result="result" : {"columns" : ["name"], "rows" : [{"values": ["midnight"]}]}}
+
+[D3] query=|p::Prod.all(date(2015,4,16,14))->project([p|$p.name],['name'])->from(p::M, p::H2RT)
+[D3] refused: org.finos.legend.engine.shared.core.operational.errorManagement.EngineException: Can't find property 'all' in class 'meta::pure::metamodel::type::Class'
+
+[D4] query=|p::Prod.all(%2015-04-16T14:00:00.000+0000)->project([p|$p.name],['name'])->from(p::M, p::H2RT)
+[D4] root node=RelationalTdsInstantiationExecutionNode (_type relationalTdsInstantiation) resultType={"_type":"tds","tdsColumns":[{"enumMapping":{},"name":"name","relationalType":"VARCHAR(100)","type":"String"}]}
+[D4] sql=select "root".NAME as "name" from PROD as "root" where "root".SNAP = TIMESTAMP'2015-04-16 14:00:00.000'
+[D4] execute DEFAULT result="result" : {"columns" : ["name"], "rows" : [{"values": ["at14"]}]}}
+
+[D5] query=|p::Prod.all(%2015-04-16)->project([p|$p.name],['name'])->from(p::M, p::H2RT)
+[D5] root node=RelationalTdsInstantiationExecutionNode (_type relationalTdsInstantiation) resultType={"_type":"tds","tdsColumns":[{"enumMapping":{},"name":"name","relationalType":"VARCHAR(100)","type":"String"}]}
+[D5] sql=select "root".NAME as "name" from PROD as "root" where "root".SNAP = DATE'2015-04-16'
+[D5] execute DEFAULT result="result" : {"columns" : ["name"], "rows" : [{"values": ["midnight"]}]}}
+
+[C1] query=|p::Thing.all()->filter(t|$t->objectReferenceIn('ASOR:MDAxOjAxMDowMDAwMDAwMDEwOlJlbGF0aW9uYWw6MDAwMDAwMDAwNDpwOjpNOjAwMDAwMDAwMDc6cF9UaGluZzowMDAwMDAwMDA3OnBfVGhpbmc6MDAwMDAwMDIyNzp7Il90eXBlIjoiUmVsYXRpb25hbERhdGFiYXNlQ29ubmVjdGlvbiIsImF1dGhlbnRpY2F0aW9uU3RyYXRlZ3kiOnsiX3R5cGUiOiJoMkRlZmF1bHQifSwiZGF0YXNvdXJjZVNwZWNpZmljYXRpb24iOnsiX3R5cGUiOiJoMkxvY2FsIn0sImVsZW1lbnQiOiIiLCJwb3N0UHJvY2Vzc29yV2l0aFBhcmFtZXRlciI6W10sInBvc3RQcm9jZXNzb3JzIjpbXSwidGltZVpvbmUiOiJHTVQiLCJ0eXBlIjoiSDIifTowMDAwMDAwMDIxOnsicGskXzAiOjEsInBrJF8xIjoyfQ=='))->project([t|$t.label],['label'])->from(p::M, p::H2RT)
+[C1] root node=RelationalTdsInstantiationExecutionNode (_type relationalTdsInstantiation) resultType={"_type":"tds","tdsColumns":[{"enumMapping":{},"name":"label","relationalType":"VARCHAR(100)","type":"String"}]}
+[C1] sql=select "root".LABEL as "label" from TH as "root" where concat("root".K1, ',', "root".K2) in ('1,2')
+[C1] execute DEFAULT result="result" : {"columns" : ["label"], "rows" : [{"values": ["k_1_2"]}]}}
+
+[C2] query=|p::Thing.all()->filter(t|!$t->objectReferenceIn('ASOR:MDAxOjAxMDowMDAwMDAwMDEwOlJlbGF0aW9uYWw6MDAwMDAwMDAwNDpwOjpNOjAwMDAwMDAwMDc6cF9UaGluZzowMDAwMDAwMDA3OnBfVGhpbmc6MDAwMDAwMDIyNzp7Il90eXBlIjoiUmVsYXRpb25hbERhdGFiYXNlQ29ubmVjdGlvbiIsImF1dGhlbnRpY2F0aW9uU3RyYXRlZ3kiOnsiX3R5cGUiOiJoMkRlZmF1bHQifSwiZGF0YXNvdXJjZVNwZWNpZmljYXRpb24iOnsiX3R5cGUiOiJoMkxvY2FsIn0sImVsZW1lbnQiOiIiLCJwb3N0UHJvY2Vzc29yV2l0aFBhcmFtZXRlciI6W10sInBvc3RQcm9jZXNzb3JzIjpbXSwidGltZVpvbmUiOiJHTVQiLCJ0eXBlIjoiSDIifTowMDAwMDAwMDIxOnsicGskXzAiOjEsInBrJF8xIjoyfQ=='))->project([t|$t.label],['label'])->from(p::M, p::H2RT)
+[C2] root node=RelationalTdsInstantiationExecutionNode (_type relationalTdsInstantiation) resultType={"_type":"tds","tdsColumns":[{"enumMapping":{},"name":"label","relationalType":"VARCHAR(100)","type":"String"}]}
+[C2] sql=select "root".LABEL as "label" from TH as "root" where not concat("root".K1, ',', "root".K2) in ('1,2') or concat("root".K1, ',', "root".K2) is null
+[C2] execute DEFAULT result="result" : {"columns" : ["label"], "rows" : [{"values": ["k_1_3"]},{"values": ["k_null_2"]},{"values": ["k_5_null"]}]}}
+
+[C3] query=|p::Thing.all()->project([t|$t.label, t|$t->objectReferenceIn('ASOR:MDAxOjAxMDowMDAwMDAwMDEwOlJlbGF0aW9uYWw6MDAwMDAwMDAwNDpwOjpNOjAwMDAwMDAwMDc6cF9UaGluZzowMDAwMDAwMDA3OnBfVGhpbmc6MDAwMDAwMDIyNzp7Il90eXBlIjoiUmVsYXRpb25hbERhdGFiYXNlQ29ubmVjdGlvbiIsImF1dGhlbnRpY2F0aW9uU3RyYXRlZ3kiOnsiX3R5cGUiOiJoMkRlZmF1bHQifSwiZGF0YXNvdXJjZVNwZWNpZmljYXRpb24iOnsiX3R5cGUiOiJoMkxvY2FsIn0sImVsZW1lbnQiOiIiLCJwb3N0UHJvY2Vzc29yV2l0aFBhcmFtZXRlciI6W10sInBvc3RQcm9jZXNzb3JzIjpbXSwidGltZVpvbmUiOiJHTVQiLCJ0eXBlIjoiSDIifTowMDAwMDAwMDIxOnsicGskXzAiOjEsInBrJF8xIjoyfQ==')],['label','isIn'])->from(p::M, p::H2RT)
+[C3] root node=RelationalTdsInstantiationExecutionNode (_type relationalTdsInstantiation) resultType={"_type":"tds","tdsColumns":[{"enumMapping":{},"name":"label","relationalType":"VARCHAR(100)","type":"String"},{"enumMapping":{},"name":"isIn","relationalType":"BIT","type":"Boolean"}]}
+[C3] sql=select "root".LABEL as "label", ('ASOR:MDAxOjAxMDowMDAwMDAwMDEwOlJlbGF0aW9uYWw6MDAwMDAwMDAwNDpwOjpNOjAwMDAwMDAwMDc6cF9UaGluZzowMDAwMDAwMDA3OnBfVGhpbmc6MDAwMDAwMDIyNzp7Il90eXBlIjoiUmVsYXRpb25hbERhdGFiYXNlQ29ubmVjdGlvbiIsImF1dGhlbnRpY2F0aW9uU3RyYXRlZ3kiOnsiX3R5cGUiOiJoMkRlZmF1bHQifSwiZGF0YXNvdXJjZVNwZWNpZmljYXRpb24iOnsiX3R5cGUiOiJoMkxvY2FsIn0sImVsZW1lbnQiOiIiLCJwb3N0UHJvY2Vzc29yV2l0aFBhcmFtZXRlciI6W10sInBvc3RQcm9jZXNzb3JzIjpbXSwidGltZVpvbmUiOiJHTVQiLCJ0eXBlIjoiSDIifTowMDAwMDAwMDIxOnsicGskXzAiOjEsInBrJF8xIjoyfQ==') in ('1,2') as "isIn" from TH as "root"
+[C3] execute DEFAULT result="result" : {"columns" : ["label","isIn"], "rows" : [{"values": ["k_1_2",false]},{"values": ["k_1_3",false]},{"values": ["k_null_2",false]},{"values": ["k_5_null",false]}]}}
+
+[D6] query=|let d = date(2015,4,16,14); p::Prod.all($d)->project([p|$p.name],['name'])->from(p::M, p::H2RT);
+[D6] root node=RelationalTdsInstantiationExecutionNode (_type relationalTdsInstantiation) resultType={"_type":"tds","tdsColumns":[{"enumMapping":{},"name":"name","relationalType":"VARCHAR(100)","type":"String"}]}
+[D6] sql=select "root".NAME as "name" from PROD as "root" where "root".SNAP = TIMESTAMP'2015-04-16'
+[D6] execute DEFAULT result="result" : {"columns" : ["name"], "rows" : [{"values": ["midnight"]}]}}
+
+[D7] query=|let d = %2015-04-16T14; p::Prod.all($d)->project([p|$p.name],['name'])->from(p::M, p::H2RT);
+[D7] root node=RelationalTdsInstantiationExecutionNode (_type relationalTdsInstantiation) resultType={"_type":"tds","tdsColumns":[{"enumMapping":{},"name":"name","relationalType":"VARCHAR(100)","type":"String"}]}
+[D7] sql=select "root".NAME as "name" from PROD as "root" where "root".SNAP = TIMESTAMP'2015-04-16'
+[D7] execute DEFAULT result="result" : {"columns" : ["name"], "rows" : [{"values": ["midnight"]}]}}
