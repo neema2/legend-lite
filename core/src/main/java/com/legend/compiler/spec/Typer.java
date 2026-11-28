@@ -312,6 +312,10 @@ final class Typer {
 
     /** SPIKE (slice 7, twins): {@code call} as a call of the function its door compares by, where it is one of
      *  lite's overloads of the ten comparison families; itself otherwise. */
+    TypedSpec doorsOwn(TypedSpec call) {
+        return doorsOwn(call, crossTypes.comparing());
+    }
+
     private TypedSpec doorsOwn(TypedSpec call, CrossTypeRule.Comparing how) {
         if (how == CrossTypeRule.Comparing.LITES
                 || !(call instanceof com.legend.compiler.spec.typed.TypedNativeCall c)

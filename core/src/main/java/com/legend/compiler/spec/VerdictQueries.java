@@ -479,14 +479,17 @@ public final class VerdictQueries {
             return native1(ctx, "meta::pure::functions::boolean::not", a.get(0), Type.Primitive.BOOLEAN);
         }
         if (fqn.equals(com.legend.compiler.element.type.PlatformTypes.ASSERT_EQUALS) && a.size() >= 2) {
-            return native2(ctx, "meta::pure::functions::boolean::equal", a.get(0), a.get(1), Type.Primitive.BOOLEAN);
+            TypedSpec same = native2(ctx, "meta::pure::functions::boolean::equal", a.get(0), a.get(1),
+                    Type.Primitive.BOOLEAN);
+            return same == null ? null : specs.asThisQueryCompares(same);
         }
         if (fqn.equals("meta::pure::functions::asserts::assertEqWithinTolerance") && a.size() >= 3) {
             // abs(a - b) <= t — the operator run is the parser's one-collection carrier
             TypedSpec diff = minus(ctx, a.get(0), a.get(1));
             TypedSpec abs = diff == null ? null : native1(ctx, "meta::pure::functions::math::abs", diff, Type.Primitive.NUMBER);
-            return abs == null ? null
+            TypedSpec within = abs == null ? null
                     : native2(ctx, "meta::pure::functions::boolean::lessThanEqual", abs, a.get(2), Type.Primitive.BOOLEAN);
+            return within == null ? null : specs.asThisQueryCompares(within);
         }
         return null;
     }

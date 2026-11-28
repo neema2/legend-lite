@@ -91,7 +91,7 @@ public final class Comparisons {
             names.put(Pure.Lite.PKG + name.substring(name.lastIndexOf(':') + 1) + "AsWritten", name);
         }
         lites.put(Pure.AT_BOOLEAN_EQUAL_AS_WRITTEN_EMPTY_BY_PLACE.get(0), Pure.AT_BOOLEAN_EQUAL.get(0));
-        names.put(Pure.Lite.PKG + "equalAsWrittenEmptyByPlace", "meta::pure::functions::boolean::equal");
+        names.put(Pure.Lite.PKG + "equalAsWrittenInPlace", "meta::pure::functions::boolean::equal");
         LITES = java.util.Collections.unmodifiableMap(lites);
         AS_WRITTEN = java.util.Collections.unmodifiableMap(written);
         LITES_NAME = java.util.Collections.unmodifiableMap(names);

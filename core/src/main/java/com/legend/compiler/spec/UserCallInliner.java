@@ -1039,7 +1039,7 @@ public final class UserCallInliner {
                         && rb.isMany()) {
             return walked;
         }
-        String fn = c.callee().qualifiedName();
+        String fn = com.legend.builtin.Comparisons.name(c.callee().qualifiedName());
         int cut = fn.lastIndexOf("::");
         String simple = cut < 0 ? fn : fn.substring(cut + 2);
         if (!(specs.ctx().findProperty(classFqn, simple).orElse(null)
