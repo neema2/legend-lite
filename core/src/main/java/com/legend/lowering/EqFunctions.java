@@ -239,6 +239,55 @@ public final class EqFunctions {
                 : new SqlExpr.ArrayLit(List.of(form(value, side.info().type(), keysOf, sqlTypeOf)));
     }
 
+    /** THE COMPARING FUNCTIONS OVER FORMS: {@code n} -- in, contains, indexOf, removeDuplicates, distinct or
+     *  isDistinct -- over a list of containers that have a form of their own, each a sentence over "the same form".
+     *  Null where {@code n} is none of them, or its elements are their own form (the database's comparison is the
+     *  rule there). */
+    static @com.legend.base.Nullable SqlExpr overForms(com.legend.compiler.spec.typed.TypedNativeCall n,
+            java.util.function.Function<TypedSpec, SqlExpr> scalar,
+            java.util.function.Function<Type, com.legend.compiler.element.@com.legend.base.Nullable EqualityKeys> keysOf,
+            java.util.function.Function<Type, com.legend.sql.SqlType> sqlTypeOf) {
+        String callee = com.legend.builtin.Comparisons.name(n.callee().qualifiedName());
+        boolean in = "meta::pure::functions::collection::in".equals(callee);
+        if (n.args().size() == 2 && (in || "meta::pure::functions::collection::contains".equals(callee)
+                || "meta::pure::functions::collection::indexOf".equals(callee))) {
+            TypedSpec list = n.args().get(in ? 1 : 0);
+            TypedSpec sought = n.args().get(in ? 0 : 1);
+            if (!containerWithAForm(list) || !containerWithAForm(sought) || Stamps.isMany(sought)) {
+                return null;
+            }
+            SqlExpr at = SqlExpr.Call.of(SqlFn.COALESCE, SqlExpr.Call.of(SqlFn.LIST_POSITION,
+                    listOfForms(list, scalar.apply(list), keysOf, sqlTypeOf),
+                    form(scalar.apply(sought), sought.info().type(), keysOf, sqlTypeOf)), new SqlExpr.IntLit(0));
+            return "meta::pure::functions::collection::indexOf".equals(callee)
+                    ? SqlExpr.Call.of(SqlFn.MINUS, at, new SqlExpr.IntLit(1))
+                    : SqlExpr.Call.of(SqlFn.GREATER, at, new SqlExpr.IntLit(0));
+        }
+        if (n.args().size() != 1 || !containerWithAForm(n.args().get(0)) || !Stamps.isMany(n.args().get(0))) {
+            return null;
+        }
+        TypedSpec list = n.args().get(0);
+        SqlExpr values = scalar.apply(list);
+        SqlExpr forms = forms(values, stated(values), list.info().type(), keysOf, sqlTypeOf, 0);
+        if ("meta::pure::functions::collection::isDistinct".equals(callee)) {
+            return SqlExpr.Call.of(SqlFn.EQUAL,
+                    SqlExpr.Call.of(SqlFn.COALESCE, SqlExpr.Call.of(SqlFn.LIST_LENGTH,
+                            SqlExpr.Call.of(SqlFn.LIST_DISTINCT, forms)), new SqlExpr.IntLit(0)),
+                    SqlExpr.Call.of(SqlFn.COALESCE, SqlExpr.Call.of(SqlFn.LIST_LENGTH, forms), new SqlExpr.IntLit(0)));
+        }
+        if ("meta::pure::functions::collection::removeDuplicates".equals(callee)
+                || "meta::pure::functions::collection::distinct".equals(callee)) {
+            // the elements whose form is met there first
+            String e = ELEMENT + "d";
+            String i = ELEMENT + "i";
+            return SqlExpr.Call.of(SqlFn.LIST_FILTER, values, new SqlExpr.Lambda(List.of(e, i),
+                    SqlExpr.Call.of(SqlFn.EQUAL, SqlExpr.Call.of(SqlFn.LIST_POSITION, forms,
+                            SqlExpr.Call.of(SqlFn.LIST_GET, forms, SqlExpr.Column.derived(null, i))),
+                            SqlExpr.Column.derived(null, i))));
+        }
+        return null;
+    }
+
     /** THE COMPARABLE FORM of a value of type {@code t} (the design's table): an object of a keyed class its
      *  run-time class and its keys, of a keyless class its identity; a Pair the forms of its two values; a list the
      *  forms of its elements; a map its entries' forms in one order; any other value itself. Two values are the

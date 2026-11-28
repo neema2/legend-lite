@@ -550,6 +550,13 @@ public final class AssertVerdicts {
                 if (args.size() < 2) {
                     yield null;
                 }
+                if (com.legend.lowering.EqFunctions.containerHoldingAnObject(args.get(0))
+                        || com.legend.lowering.EqFunctions.containerHoldingAnObject(args.get(1))) {
+                    // containers that hold an object: the assert is the comparison it means, answered by the database
+                    yield DatabaseJudge.databaseCondition(name, com.legend.compiler.spec.VerdictQueries.sameElements(
+                            args.get(0), args.get(1), specs), true, letPrefix, specs, env, hook,
+                            com.legend.error.AssertKind.condition(true, null));
+                }
                 // D3 — rendered-text sides (a sep-joined grid string
                 // vs its golden): the token/line multiset judges
                 TypedSide rse = renderedArm(name, true, args,
@@ -959,6 +966,12 @@ public final class AssertVerdicts {
                 if (args.size() < 2) {
                     yield null;
                 }
+                if (com.legend.lowering.EqFunctions.containerHoldingAnObject(args.get(0))
+                        || com.legend.lowering.EqFunctions.containerHoldingAnObject(args.get(1))) {
+                    // containers that hold an object: the assert is the comparison it means, the product's own
+                    yield HostJudge.planCondition(name, com.legend.compiler.spec.VerdictQueries.sameElements(
+                            args.get(0), args.get(1), specs), true, hook);
+                }
                 HostSides.Check rendered = renderedPlan(name, true, args, letPrefix, hook, false);
                 if (rendered != null) {
                     yield rendered;
@@ -976,6 +989,11 @@ public final class AssertVerdicts {
                     ? null : HostJudge.planJsonStringsEqual(args, letPrefix, hook);
             // the value exactly one by its multiplicity, so the judgment never meets a collection (S3)
             case ASSERT_CONTAINS -> args.size() < 2 || !exactlyOneValue(args.get(1)) ? null
+                    : com.legend.lowering.EqFunctions.containerHoldingAnObject(args.get(0))
+                            || com.legend.lowering.EqFunctions.containerHoldingAnObject(args.get(1))
+                    // (containers that hold an object: the membership it means, the product's own)
+                    ? HostJudge.planCondition(name, com.legend.compiler.spec.VerdictQueries.contained(args.get(0),
+                            args.get(1), specs), true, hook)
                     : HostJudge.planContains(args, env, hook);
             case ASSERT_EQ -> args.size() < 2 ? null : HostJudge.planEq(args, letPrefix, env, hook);
             case ASSERT_EQ_WITHIN_TOLERANCE -> args.size() < 3 ? null : HostJudge.planTolerance(args, hook);

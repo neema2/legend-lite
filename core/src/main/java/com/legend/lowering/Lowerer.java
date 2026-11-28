@@ -4752,6 +4752,10 @@ public final class Lowerer {
                     && Stamps.isMany(n.args().get(0)) == Stamps.isMany(n.args().get(1)) ->
                 EqFunctions.sameByForm(n.args().get(0), scalar(n.args().get(0), columns), n.args().get(1),
                         scalar(n.args().get(1), columns), instanceKeysOf, this::sqlTypeOf);
+            // the comparing functions over a list of containers that have a form of their own (maps, Pairs or lists
+            // holding one): each a sentence over the same form (EqFunctions.overForms; the clean equality)
+            case TypedNativeCall n when instanceKeysOf != null && EqFunctions.overForms(n, s -> scalar(s, columns),
+                    instanceKeysOf, this::sqlTypeOf) instanceof SqlExpr same -> same;
             case TypedNativeCall n when instanceKeysOf != null
                     && InstanceEquality.claims(n) -> {
                 SqlExpr ie = InstanceEquality.lower(n, instanceKeysOf,
