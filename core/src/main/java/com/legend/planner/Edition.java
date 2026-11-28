@@ -47,6 +47,34 @@ public interface Edition {
      *  (register S130: the meaning is chosen by the door, never by a setting in the query). */
     java.util.Set<com.legend.platform.Feature> writtenFlagsRead();
 
+    /** The comparison setting this edition's door types its code under ({@code TypedQuery.comparing}): what a query
+     *  planned in this edition's style must have been typed with ({@link #refuseAnothersSetting}), and what a
+     *  harness that plans in the style types its query under. The product's: lite's own. */
+    com.legend.compiler.spec.CrossTypeRule setting();
+
+    /**
+     * REFUSES A QUERY TYPED UNDER ONE DOOR'S COMPARISON SETTING AND PLANNED IN ANOTHER'S STYLE (step 6B's slice 7;
+     * the user's ruling, 2026-11-28: "Slice 2 yes refuse"). A door's comparison is a function the type-checker
+     * calls where it types the query ({@code builtin.Comparisons}), so a query typed under lite's setting and
+     * planned in a compatibility door's style would be answered by lite's comparisons under the door's table for
+     * everything else, and the reverse likewise: one program read two ways. Every door types the query under its
+     * own setting ({@code TypedQuery.comparing}) and plans it in its own style; this holds a harness to the same.
+     */
+    static void refuseAnothersSetting(com.legend.compiler.spec.SpecCompiler specs,
+            com.legend.database.PlanStyle style) {
+        com.legend.compiler.spec.CrossTypeRule.Comparing styles = settingOf(style).comparing();
+        if (specs.comparing() != styles) {
+            throw new IllegalStateException("a query typed under one door's comparison setting ("
+                    + specs.comparing() + ") is planned in another's style (" + styles + "): type it under the"
+                    + " setting of the style it is planned in (TypedQuery.comparing), as the door does");
+        }
+    }
+
+    /** The comparison setting of the door whose style {@code style} is ({@link #setting}). */
+    static com.legend.compiler.spec.CrossTypeRule settingOf(com.legend.database.PlanStyle style) {
+        return style.twoForm(Edition.class, LiteEdition.INSTANCE).setting();
+    }
+
     /** Whether this edition's rows depend on the database a statement runs on. Where they do not, the planner makes
      *  the table without deciding the runtime's database. */
     boolean rowsByDatabase();

@@ -127,6 +127,7 @@ public final class ProductStatements {
             boolean frame, com.legend.database.PlanStyle style) {
         ModelContext ctx = query.context();
         SpecCompiler specs = query.specs();
+        Edition.refuseAnothersSetting(specs, style);
         // no dialect: nothing on this road writes a statement (its caller renders in the runtime's dialect), so the
         // runtime is decided after the resolver, as the product always decided it, and every refusal keeps its order
         ProgramFrames.StatementRows rows = frames.statementRows();

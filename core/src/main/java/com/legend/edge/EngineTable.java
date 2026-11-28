@@ -316,6 +316,11 @@ final class EngineTable implements EditionTable, Edition {
         return Set.of(Feature.CORRECT_SQL_SUBSTRING_INDEXING);
     }
 
+    @Override
+    public com.legend.compiler.spec.CrossTypeRule setting() {
+        return EngineComparisons.RULE;
+    }
+
     /** Each row's answer is the database's own function's, checked per database. */
     @Override
     public boolean rowsByDatabase() {

@@ -310,6 +310,11 @@ final class Typer {
         return compared == Compared.QUERY ? answer : EqualityClasses.notTheQuerys(answer);
     }
 
+    /** The functions this type-checker's code compares by: its setting's. */
+    CrossTypeRule.Comparing comparingBy() {
+        return crossTypes.comparing();
+    }
+
     /** {@code call} as a call of the function its door compares by ({@link CrossTypeRule#comparing}), where it is
      *  one of lite's overloads of the ten comparison families ({@code builtin.Comparisons}); itself otherwise. */
     TypedSpec doorsOwn(TypedSpec call) {

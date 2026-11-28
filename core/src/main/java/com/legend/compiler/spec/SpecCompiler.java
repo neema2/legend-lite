@@ -341,6 +341,11 @@ public final class SpecCompiler {
         return typer.comparing(Typer.Compared.QUERY, () -> typer.compared(call, call.callee(), call.args(), call.pos()));
     }
 
+    /** The functions this compiler's code compares by: its comparison setting's ({@link CrossTypeRule#comparing}). */
+    public CrossTypeRule.Comparing comparing() {
+        return typer.comparingBy();
+    }
+
     /** {@code comparison}, one written in a function between values whose types the caller gives, answered by the
      *  door's comparison setting now that the function stands in the query ({@link CrossTypeRule#atTheCall}). */
     TypedSpec atTheCall(com.legend.compiler.spec.typed.TypedRunTimeComparison comparison) {
