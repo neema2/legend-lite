@@ -143,6 +143,17 @@ final class EqFunctions {
                 List.of(new SqlExpr.Tagged.Candidate(channel.kind(), channel.type(), plain)));
     }
 
+    /** Two maps are the same when their entries are, in any order: each map as the list of its (key, value)
+     *  entries, the two lists compared by the "same values in any order" instruction. */
+    static SqlExpr sameMaps(SqlExpr left, SqlExpr right) {
+        return SqlExpr.Call.of(SqlFn.SAME_IN_ANY_ORDER, entries(left), entries(right));
+    }
+
+    private static SqlExpr entries(SqlExpr map) {
+        return SqlExpr.Call.of(SqlFn.LIST_ZIP, SqlExpr.Call.of(SqlFn.MAP_KEYS, map),
+                SqlExpr.Call.of(SqlFn.MAP_VALUES, map));
+    }
+
     /** A value typed when the query runs as the list of that one element: each of its candidates a channel of one
      *  value. What a list function is handed where a one-element written list stood as its element. */
     static SqlExpr.TaggedList listOfOne(SqlExpr.Tagged value) {

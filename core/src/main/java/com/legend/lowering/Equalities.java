@@ -228,6 +228,10 @@ final class Equalities {
         // subtype navigations [0..0] that still read real
         // columns (the gate-4 mapping-family regression
         // pinned that narrowing at burn slice 4).
+        if (PlatformTypes.isMapCarrier(n.args().get(0).info().type())
+                && PlatformTypes.isMapCarrier(n.args().get(1).info().type())) {
+            return EqFunctions.sameMaps(args.get(0), args.get(1));
+        }
         boolean le = writtenEmpty(n.args().get(0));
         boolean re = writtenEmpty(n.args().get(1));
         // A side whose TYPE is Nil and that is no written [] (the empty list through a filter or a map; step 6B,

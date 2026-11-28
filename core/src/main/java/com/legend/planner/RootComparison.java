@@ -187,12 +187,20 @@ final class RootComparison {
         return new WholeComparisons() {
             @Override
             public @Nullable SqlQuery asTheStatement(TypedNativeCall comparison, boolean negated) {
+                if (comparison.args().size() == 2 && comparison.args().stream().allMatch(side ->
+                        PlatformTypes.isMapCarrier(side.info().type()))) {
+                    return null;   // (two maps: compared as the values they are, as inside an expression, below)
+                }
                 return plan(lets, comparison, negated, seededLets, parameters, lowered, ctx);
             }
 
             @Override
             public @Nullable SqlQuery insideAnExpression(TypedNativeCall comparison) {
-                if (comparison.args().size() != 2) {
+                if (comparison.args().size() != 2 || comparison.args().stream().allMatch(side ->
+                        PlatformTypes.isMapCarrier(side.info().type()))) {
+                    // (two maps inside an expression are compared as the values they are, their entries in any
+                    // order -- lowering.EqFunctions.sameMaps: no statement of its own, so the comparison stands in
+                    // a list's function and reads the row it stands in; the clean equality, 2026-11-28)
                     return null;
                 }
                 boolean anyOrder = Pure.AT_LEGEND_LITE_HAS_SAME_ELEMENTS.contains(comparison.callee().id());
