@@ -93,6 +93,56 @@ final class EqFunctions {
                 || t == Type.Primitive.DATE_TIME;
     }
 
+    /** A DAY the database holds against a date carried as its text (a computed year, year-month or day typed the
+     *  abstract Date): the same where the text is that day's own -- a year's or a date-time's text never is, so a
+     *  day is never the same as a year or an instant. Null where the two sides are not held so. */
+    static @com.legend.base.Nullable SqlExpr dayAgainstText(List<TypedSpec> specs, List<SqlExpr> sides) {
+        for (int held = 0; held < 2; held++) {
+            SqlExpr text = sides.get(1 - held);
+            if (!Equalities.carriedAs(text, com.legend.sql.SqlType.Scalar.TEMPORAL_TEXT)) {
+                continue;
+            }
+            if (Equalities.carriedAs(sides.get(held), com.legend.sql.SqlType.Scalar.DATE)) {
+                return SqlExpr.Call.of(SqlFn.EQUAL, new SqlExpr.Cast(sides.get(held),
+                        com.legend.sql.SqlType.Scalar.VARCHAR, SqlExpr.Reason.OPERATOR), text);
+            }
+            // an INSTANT the database holds against a text declared the abstract Date: the text's instant where it
+            // is written with a time, and no instant -- so not the same -- where it is a year, a month or a day
+            if (Equalities.carriedAs(sides.get(held), com.legend.sql.SqlType.Scalar.TIMESTAMP)
+                    && specs.get(1 - held).info().type() == Type.Primitive.DATE) {
+                return SqlExpr.Call.of(SqlFn.COALESCE, SqlExpr.Call.of(SqlFn.EQUAL, sides.get(held),
+                        SideEqualities.instantOfTextOrNone(text)), new SqlExpr.BoolLit(false));
+            }
+        }
+        return null;
+    }
+
+    /** A value its author upcast to {@code Any}, {@code Number} or the abstract {@code Date}, as the value typed
+     *  when the query runs that it is: its one kind (what it was before the upcast) and its value. So a statement's
+     *  answer and an assert's side carry {@code 1.0D->cast(@Any)} as a Decimal, where the variant a value of no
+     *  kind is written as loses which number it was. Null where {@code side} is no such upcast or its kind has no
+     *  channel. */
+    static SqlExpr.@com.legend.base.Nullable Tagged byItsKind(TypedSpec side, SqlExpr value) {
+        TypedSpec was = held(side);
+        if (was == side || value instanceof SqlExpr.Tagged || value instanceof SqlExpr.TaggedList) {
+            return null;
+        }
+        SqlExpr plain = MixedEncoding.unwrapVariant(value);
+        com.legend.sql.SqlType own = plain.type() instanceof com.legend.sql.TypeFact.Typed t ? t.type() : null;
+        Type kind = was.info().type();
+        if (kind instanceof Type.EnumType) {
+            return null;   // (an enumeration's value has no column the test checker's typed rows hold: as before)
+        }
+        if ((kind == Type.Primitive.DECIMAL || kind instanceof Type.PrecisionDecimal)
+                && !(own instanceof com.legend.sql.SqlType.Decimal)) {
+            return null;
+        }
+        com.legend.sql.SqlType.Tagged.Slot channel = MixedEncoding.columnChannel(kind, own);
+        SqlExpr rank = channel == null ? null : MixedEncoding.rankedComparableOf(kind, was, plain);
+        return channel == null || rank == null ? null : new SqlExpr.Tagged(new SqlExpr.IntLit(1), rank,
+                List.of(new SqlExpr.Tagged.Candidate(channel.kind(), channel.type(), plain)));
+    }
+
     /** A value typed when the query runs as the list of that one element: each of its candidates a channel of one
      *  value. What a list function is handed where a one-element written list stood as its element. */
     static SqlExpr.TaggedList listOfOne(SqlExpr.Tagged value) {

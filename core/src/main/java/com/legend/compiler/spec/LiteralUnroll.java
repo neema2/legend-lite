@@ -316,6 +316,9 @@ final class LiteralUnroll {
                     .or(() -> unspelledDefault(pa, ctx)).orElse(n);
             case TypedCast tc -> literal(tc.source())
                     .filter(lit -> tc.target() instanceof Type.ClassType target
+                            // (nor a written value upcast to Any, for the reason below: sameT(1->cast(@Any),
+                            // 1.5->cast(@Any)) is two values of one declared type, compared when the query runs)
+                            && !(lit instanceof Scalar && com.legend.compiler.element.type.PlatformTypes.isAny(target))
                             && accepts(ctx, lit.cls(), target.fqn())
                             // a spelled SCALAR cast to its own primitive (or a
                             // supertype of it): `$lit.value->cast(@String)`

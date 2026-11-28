@@ -203,7 +203,9 @@ public final class EqualityClasses {
         if (lc.isEmpty() || rc.isEmpty() || lc.get().equals(rc.get())) {
             // a family against a type outside it -- any date against what is no date (a written year is typed the
             // abstract Date), any number against what is no number: two types still, however the side came by its
-            return outside(l, rc) || outside(r, lc) ? Optional.of(new Type[] {l, r}) : Optional.empty();
+            return outside(l, rc) || outside(r, lc) || l != r && (l == Type.Primitive.NUMBER || l == Type.Primitive.DATE)
+                    && (r == Type.Primitive.NUMBER || r == Type.Primitive.DATE)
+                    ? Optional.of(new Type[] {l, r}) : Optional.empty();
         }
         if (l instanceof Type.ClassType lt && r instanceof Type.ClassType rt && related(lt.fqn(), rt.fqn(), ctx)) {
             return Optional.empty();

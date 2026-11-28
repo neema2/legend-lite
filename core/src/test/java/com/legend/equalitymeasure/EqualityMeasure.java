@@ -523,8 +523,11 @@ public final class EqualityMeasure {
                             // that can never be equal, a compile error however the side came by its type)
                             boolean outside = source.typedAs() != null && !source.typedAs().equals("Any")
                                     && !holds(source.typedAs(), written);
-                            out.add(new Sides(name, !outside && (partial || read || source.typedAs() != null) ? "F"
-                                    : "N",
+                            // (read: false where the literal stands against the value; through a let or a
+                            // lambda's element it is a value of its own type and the two are a compile error -- two
+                            // right answers by place, which one expected answer cannot say: "?")
+                            out.add(new Sides(name, read ? "?" : !outside && (partial || source.typedAs() != null)
+                                    ? "F" : "N",
                                     typedFirst ? t : written.a(),
                                     typedFirst ? written.a() : t));
                         }

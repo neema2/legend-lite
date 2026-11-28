@@ -280,6 +280,9 @@ final class Equalities {
                     : List.of(PureSql.asList(args.get(0), false), args.get(1)));
         }
         SqlExpr partial = partialDates(n, args);
+        if (partial == null) {
+            partial = EqFunctions.dayAgainstText(n.args(), args);
+        }
         if (partial != null) {
             return partial;
         }

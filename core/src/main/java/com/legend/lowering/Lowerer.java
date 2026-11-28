@@ -1132,6 +1132,10 @@ public final class Lowerer {
         // authority, the judge is gone from this site)
         com.legend.sql.TypeFact rootJudge = e.type();
         // (a tagged value -- a mixed selection's winner -- is projected as its tag and slots below, never boxed: O2's D2)
+        SqlExpr.Tagged known = Stamps.isMany(spec) ? null : EqFunctions.byItsKind(spec, e);
+        if (known != null) {
+            e = known;   // an upcast its author wrote: the value by the kind it holds, never a variant
+        }
         if (anyStamp && !Stamps.isMany(spec) && !(e instanceof SqlExpr.Tagged)
                 && rootJudge instanceof com.legend.sql.TypeFact.Typed t
                 && t.type() != SqlType.Scalar.JSON) {
