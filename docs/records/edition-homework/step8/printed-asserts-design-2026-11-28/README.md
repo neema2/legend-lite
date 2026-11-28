@@ -305,3 +305,51 @@ printer's signatures; that compatibility runs the host judge alone; that `valueA
 nothing on the side's road reorders or regroups the rows relative to the pre-read (no batched cell for an assert with
 a literal golden; `ScanOrder.stabilize` touches only joins with no ORDER BY; `inBranchOrder` only an unsorted union);
 that `OrderedAsserts` will not refuse a `printedAs` typed `String[1]`; that the lean-SQL pins exclude verdict steps.
+
+## 11. Print at the side, not at the assert (the user's question, 2026-11-28, later)
+
+**The user:** "1A - im confused? Doesn't the host judge in the product already do every assert kind under the sun?"
+
+It does (`HostJudgment` has a kind for every assert), and the question shows that sections 2.2 and 2.3 put the print
+in the wrong place. They made the printed assert a KIND OF JUDGMENT (the edge's, `EdgeJudged`), so the edge would have
+had to compare, and only `assertEquals` was covered. The print belongs to the SIDE:
+
+- **Read:** every assert's every side is planned in one place (`testplan/JudgePlans.plannedSide` >
+  `BodyDriver.planHostSide`) and shaped for the judge in one place (`testexec/HostSideShapes.shapedBase` >
+  `SideShapes.shape(shape, rows)`), each side with its own shape record in the plan (`testexecutionplan/SideShape`).
+- **Proposed, replacing 2.2 and 2.3:**
+  1. The door marks the printed expression wherever it is an assert's own argument (with its tail of the closed set),
+     whatever the assert.
+  2. Where a side is planned, a side whose root is the marker is planned as its operand's plain rows, and its shape
+     in the plan says "printed by the edge", holding the edge's record (which print, which tail).
+  3. Where sides are shaped for the judge, such a side's rows go to the edge, which prints them and applies the tail;
+     what comes back is the side: one String (or the Integer or Boolean a tail's last step answers), or the text's
+     lines where the door asked for lines.
+  4. The judge then judges the assert it was given, by its ordinary rule. No judgment is the edge's; the edge
+     compares nothing (tenet 5 of the six: the host judge is the one Java comparison).
+- **An unordered printed table** stays what it is today: the door rewrites that `assertEquals` to
+  `assertSameElements` of the golden's lines and the side's lines (the side marked "as lines"). So the 111 and 103
+  recorded kinds of 3.4 do NOT move: the prediction there is withdrawn. The cut of a golden whose rows a `replace`
+  joined is made at the door from the table's column count (known there) where today it is made from the printed
+  lines' cell counts; the two agree unless a cell holds the separator. To be confirmed by the re-recording.
+- **What this covers:** every assert whose argument is the print: `assertEquals`, `assertEq`, `assertNotEquals`,
+  `assertSameElements`, `assertContains`, `assertIs` and the rest. Not covered, lite's text as before: a print inside
+  a condition the database computes (`assert($t->toCSV() == 'x')`), inside a lambda, or under a call outside the
+  closed set: the middle of a chain (tenet 1 of the six).
+- **Still two hook members** (the edge's record where the side is planned; the print where the side is shaped), and
+  still nothing new in the product's judgments.
+- **Not verified:** that every assert kind's planner reaches `plannedSide` with the marker still at the side's root
+  (some pick a canonical or an identity fetch, fold a side or batch single values first); the probe fetched the table
+  with the plain value ask only. The build's first slice checks each kind with a test.
+
+**The user's rulings of the same message ("Everything else I'm good with"),** on the questions put to them just
+before: delete the product's rendered-text path with step 8, measured first; the four H2 tests are investigated and
+fixed in lite's H2 dialect (H2 has arrays); the tenet "where a test compares a text upstream printed, Java writes
+that text at the edge, and a closed set of basic string functions applied to that text with literal arguments, whose
+Java meaning is legend-pure's own, is applied in Java too" stands, with the seven members built, `+` with literals
+under it, a Float's `toString()` as an assert's argument kept, and the `format` lift dropped and recorded (reversing
+D7 for `%s` and `%r`); a DateTime's text inside a store query at legend-engine's door is the database's plain cast on
+every database legend-engine has; `trim` is one function per meaning through the doors (Pure's on lite's and
+legend-pure's doors, spaces only for the Postgres and IQ front-ends, the database's own inside a store query at
+legend-engine's door, as a row); the guards are on the tenets (nothing run in order to print; one printer per
+format), with the recordings and a one-off count; the Snowflake six-digit fix waits for step 7's landing.
