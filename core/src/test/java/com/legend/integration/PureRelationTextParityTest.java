@@ -159,7 +159,9 @@ class PureRelationTextParityTest {
      *  style, printed by the Java printer. */
     private static String lifted(String model, String query, Connection c) throws Exception {
         com.legend.edge.PrintedRelations.Lifted lifted = com.legend.edge.PrintedRelations.lift(
-                com.legend.Compiler.query(com.legend.Compiler.compileModel(LaneFloor.model(model, c)), query), true);
+                // typed under the setting of the style it is run in (step 6B's slice 7: the door does the same)
+                com.legend.Compiler.query(com.legend.Compiler.compileModel(LaneFloor.model(model, c)), query)
+                        .comparing(Lean.settingOf(PureText.UPSTREAM)), true);
         org.junit.jupiter.api.Assertions.assertNotNull(lifted, query);
         List<String> text = new ArrayList<>();
         com.legend.Execution.run(lifted.relation().withOptions(Lean.TEST_OPTIONS), StorelessRuntime.RUNTIME,
