@@ -335,7 +335,25 @@ single-valued rows: nothing is in a list, an empty needle included).
 | Host: `assertSameElements` over Lists (`list([1, 1])`) | "unjudged: sort over ArrayList" | matched in any order, as maps and instances are (`Equality.sameElements`) |
 | Database: `assertSameElements` over lists of maps or of Lists that hold objects | unjudged | the product's `hasSameElements` of the two, each side bound once |
 
+**Later the same afternoon, from the three-database run** (1,596 comparisons on H2, DuckDB and SQLite in two and a
+half minutes with four workers):
+- Both checkers refuse a map KEYED BY OBJECTS by name, as the product does (`JudgmentFacts.refuseObjectKeys`): the
+  host had compared the keys' texts and called two such maps different.
+- H2 refuses a list's and a map's TYPE and the map functions by name (`H2.arrayTypeName`, `mapTypeName`, the
+  `MAP_*` arms): a checker's statement had cast a side's absent value to `BIGINT[]` or called `map_from_entries`,
+  and the run was H2's own syntax error -- about 120 of the grid's rows on H2.
+- A null check with no Bazel (`na.sh` in the session's scratchpad: plain javac with Error Prone's NullAway and the
+  build's flags) reads the changed files; it cannot see the annotations of classes it reads from jars, so only its
+  reports of other kinds are signal. One was taken (`EqualityClasses.family`).
+
 **Open, not mixed lists:**
+- SQLITE, date-times written at two precisions (`%2020-01-01T10:00:00.000 == %2020-01-01T10:00:00`): false, in the
+  product and both checkers, wherever a date-time stands (about 40 rows). SQLite holds a date-time as its text and
+  the two texts differ. Older than part 2. Reading every date-time as an instant there is a long expression per
+  value; writing the literals in one form changes what a literal matches in a table. Left for a session with
+  SQLite's own lane beside it.
+- SQLite: two 38-digit Decimals that differ are "equal" (its numbers are doubles); `removeDuplicates` over Pairs
+  that hold an Integer and a Decimal of one value keeps both.
 - The host checker cannot read a list that holds a child and a parent object (the list's layout is the parent's,
   the database's value has the child's extra field): an internal error from `exec.JdbcDecode`. A layout question,
   not an equality one; two grid rows.

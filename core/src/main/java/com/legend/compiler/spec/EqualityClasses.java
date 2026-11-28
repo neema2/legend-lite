@@ -328,7 +328,7 @@ public final class EqualityClasses {
             return switch (p) {
                 case NUMBER, INTEGER, FLOAT, DECIMAL -> "a number";
                 case DATE, STRICT_DATE, DATE_TIME, LATEST_DATE -> "a date";
-                case STRING, BOOLEAN, BYTE, STRICT_TIME -> p.name();
+                case STRING, BOOLEAN, BYTE, STRICT_TIME -> t.typeName();
             };
         }
         if (t instanceof Type.EnumType e) {
