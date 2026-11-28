@@ -3902,6 +3902,10 @@ junit_test(
         "-Dequality.positions.baseline=$(rlocationpath //tools/equality-measure:positions-baseline.tsv)",
         "-Dequality.positions.model=$(rlocationpath //tools/equality-measure:positions-model.txt)",
         "-Dequality.positions.store_model=$(rlocationpath //tools/equality-measure:positions-store-model.txt)",
+        # four workers, each keeping one session for its storeless runs: the same answers line for line as a
+        # database opened per query (measured 2026-11-28), in a third of the time -- the grid is 1,648 comparisons now
+        "-Dmeasure.threads=4",
+        "-Dmeasure.reuse=true",
     ],
     select = ["--select-class=com.legend.equalitymeasure.EqualityPositionsPinTest"],
     runtime_deps = [":drivers"],
