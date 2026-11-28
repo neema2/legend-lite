@@ -74,7 +74,13 @@ class ComparisonDoorReadsRatchetTest {
             "builtToTheHourOrMinute\\(",
             // the doors' tie rules (where equal numbers of different types land in a sort and an extreme): lite's
             // own rules are handed a tie rule and name none of upstream's
-            "TiePick\\.(FIRST|LAST)_WRITTEN", "Ties\\.AS_WRITTEN");
+            "TiePick\\.(FIRST|LAST)_WRITTEN", "Ties\\.AS_WRITTEN", "TaggedLists\\.Ties\\.LAST_WRITTEN_FIRST",
+            // a door's function named by its catalogue id or its declaration (the third audit of slice 7,
+            // 2026-11-28: the shortest way round this guard was `Pure.AT_LEGEND_LITE_EQUAL_AS_WRITTEN.contains(id)`)
+            "AT_LEGEND_LITE_\\w*AS_WRITTEN", "Pure\\.\\w+_AS_WRITTEN(_IN_PLACE)?__");
+    // SAID PLAINLY (the same audit): this holds drift, not an adversary. A relation of kinds written as its own
+    // lambda (`KindFamilies x = MixedEncoding::family`) says the doors' three types without naming them, and no
+    // pattern here reads it.
 
     private static final String THE_DOORS_FILE = "lowering/AsWritten.java";
 
@@ -104,7 +110,8 @@ class ComparisonDoorReadsRatchetTest {
 
     private static final java.util.List<String> AFTER_THE_TYPE_CHECKER = java.util.List.of(
             "core/src/main/java/com/legend/lowering", "core/src/main/java/com/legend/planner",
-            "core/src/main/java/com/legend/testplan", "core/src/main/java/com/legend/sql");
+            "core/src/main/java/com/legend/testplan", "core/src/main/java/com/legend/sql",
+            "core/src/main/java/com/legend/resolver");
 
     @Test
     void theLoweringsReadsOfTheDoorForAComparisonOnlyShrink() throws IOException {

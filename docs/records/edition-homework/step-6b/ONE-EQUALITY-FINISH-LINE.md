@@ -134,10 +134,13 @@ the other databases' list forms.
   - it is 15 to 17 more declarations (the Number and generic overloads of `max` and `min`, `greatest`, `least`,
     the plain `sort`, and legend-engine's `max` and `min` of two), so the registry and the catalogue pins rise
     again, which is the user's word to give;
-  - `max` and `min` are recognised by their own ids as aggregates and reducers in about eight files
-    (`compiler/element/Reducers`, `lowering/Aggregates`, `HeldValues`, `LambdaBinding`, `ValueCollectionOps`,
-    `EqualityClasses`, `TdsDesugars`): each must come to treat a family alike, as the 59 recognisers of T1 did,
-    and an aggregate that stops being recognised at a door is an answer moved across the corpus;
+  - `max` and `min` are recognised by their own ids as aggregates and reducers (`compiler/element/Reducers` and
+    its users, `lowering/Aggregates`, `Lowerer`, `Scalars`, `compiler/spec/EqualityClasses`), and the plain `sort`
+    by its own in others (`HeldValues`, `LambdaBinding`, `ValueCollectionOps`, `TdsDesugars`): each must come to
+    treat a family alike, as the 59 recognisers of T1 did, and an aggregate that stops being recognised at a door
+    is an answer moved across the corpus. (The first draft of this line said "about eight files" and named three
+    that never mention `max` or `min`; corrected by the third audit, which also could not reproduce the snapshot
+    paragraph's "about 25 construction sites in 8 files" by grep: read that number as an estimate.)
   - legend-engine's `max` and `min` of two numbers depends on whether the DOOR stamps its calls (its API and its
     own tests do; its PCT run stamps nothing and keeps the fold's tie), which a function chosen by the
     type-checker's setting cannot say today: the two engine doors share one setting.

@@ -82,7 +82,8 @@ class OneEqualityLedgerTest {
      *  a sort and in max, min, greatest and least: three rules and their four ties flags, moved here from
      *  {@code Scalars} before the file first landed, on the user's "Yes fix the other comparisons" of the same day;
      *  {@code Scalars} is no file of the ledger, so no counted line became uncounted). The number was put to the
-     *  user as a new pin needing confirmation, twice, 2026-11-28; the answer: "Let's land this". */
+     *  user as a new pin needing confirmation, twice, 2026-11-28; the answer: "Let's land this" -- a go for the
+     *  landing, not a yes to the number, which is put to the user again by name in the landing report. */
     private static final int DOORS_RULES_LINES = 314;
 
     /** The whole-side comparison's own forms ({@code SideEqualities.Pair.Form}): seven second implementations of
