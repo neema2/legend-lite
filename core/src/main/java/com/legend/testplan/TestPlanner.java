@@ -34,7 +34,6 @@ public final class TestPlanner {
      *  {@link #plan(TypedQuery, String, SqlDialect, PlanningOptions)}. */
     public static TestPlan plan(TypedQuery typed, @Nullable String given, PlanningOptions options) {
         refuseTheDatabaseJudgeInCompatibility(options);
-        com.legend.planner.Edition.refuseAnothersSetting(typed.specs(), options.style());
         if (options.judgeMode() == PlanningOptions.JudgeMode.BOTH) {
             // both judges ISOLATED (the user's judge model, 2026-11-17): each plans the body alone, and their verdicts and
             // messages agree. Lite's own rules alone: BOTH under a compatibility style is refused above (A4 of the
@@ -152,6 +151,10 @@ public final class TestPlanner {
             BodyDriver.ExecEnv bodyEnv = runtimeFqn == null ? null
                     : BodyDriver.bodyEnv(typed, runtimeFqn, dialect, options);
             BodyDriver.ExecEnv env = bodyEnv;
+            if (bodyEnv != null) {
+                // (a body typed under one door's comparison setting is planned in that door's style, or refused)
+                bodyEnv.plan().refuseAnothersSetting(typed.specs());
+            }
             textAppeals = bodyEnv == null ? null : bodyEnv.appeals();
             if (systemRouted) {
                 BodyDriver.ExecEnv on = java.util.Objects.requireNonNull(bodyEnv);

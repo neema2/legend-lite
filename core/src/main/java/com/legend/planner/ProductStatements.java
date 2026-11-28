@@ -127,13 +127,13 @@ public final class ProductStatements {
             boolean frame, com.legend.database.PlanStyle style) {
         ModelContext ctx = query.context();
         SpecCompiler specs = query.specs();
-        Edition.refuseAnothersSetting(specs, style);
         // no dialect: nothing on this road writes a statement (its caller renders in the runtime's dialect), so the
         // runtime is decided after the resolver, as the product always decided it, and every refusal keeps its order
         ProgramFrames.StatementRows rows = frames.statementRows();
         // the query's own planning options (TypedQuery.withOptions), its lowering's
         PlanEnv made = runtimeRenames.isEmpty() ? env(ctx, runtime, features, rows, style).withOptions(query.options())
                 : env(ctx, runtime, features, rows, style).withTableReplace(runtimeRenames).withOptions(query.options());
+        made.refuseAnothersSetting(specs);
         // the door's edition (the edition program's step 2): what it stamps, and which of the flags the statements
         // themselves carry it reads (withFeatureFlags, legend-engine's second carrier). legend-engine's door reads the
         // one its table has a row for; lite's own never read any, and do not. Read here as written, because the

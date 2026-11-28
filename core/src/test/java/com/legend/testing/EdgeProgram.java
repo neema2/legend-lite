@@ -43,11 +43,14 @@ public final class EdgeProgram {
 
     /** {@code body} run on the edge's door: typed, then admitted by the edge's test-body door (upstream's reading of a
      *  body, {@code edge.UpstreamTestBodies}: B3 step 2, 2026-11-24), planned under the compatibility rules'
-     *  {@code options} and heard by the edge's run. */
+     *  {@code options} and heard by the edge's run. Admitted as LEGEND-PURE's own tests read it, since the style it
+     *  is planned in is legend-pure's door's ({@code PureText.UPSTREAM}): until step 6B's slice 7 it was admitted as
+     *  legend-engine's runners read it and planned in legend-pure's style, a mix that is refused now
+     *  ({@code planner.PlanEnv.refuseAnothersSetting}). */
     public static Program.Report run(String model, String body, @com.legend.base.Nullable String runtime,
             java.sql.Connection c, ExecuteOptions options) {
         return Program.run(model, body, runtime, c, upstream(options), com.legend.edge.AppealRun.with(null),
-                com.legend.edge.UpstreamTestBodies::admitted);
+                com.legend.edge.UpstreamTestBodies::admittedForPure);
     }
 
     /** {@code options} if they plan in upstream's style, else refused by name: a body the edge's door admitted is
@@ -71,7 +74,7 @@ public final class EdgeProgram {
     public static Program.Report runFresh(String model, String body, @com.legend.base.Nullable String runtime,
             ExecuteOptions options) {
         return Program.runFresh(model, body, runtime, upstream(options), com.legend.edge.AppealRun.with(null),
-                com.legend.edge.UpstreamTestBodies::admitted);
+                com.legend.edge.UpstreamTestBodies::admittedForPure);
     }
 
     /** {@link #run} under {@link #compat()}. */

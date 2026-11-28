@@ -3659,7 +3659,11 @@ final class ArchitectureTest {
             "com.legend.planner.ProductStatements transformsOutsideStore",
             "com.legend.planner.ProductStatements writtenFlagsRead",
             "com.legend.planner.PlanEnv rowsByDatabase",
-            "com.legend.planner.PlanEnv table");
+            "com.legend.planner.PlanEnv table",
+            // + 2026-11-28, step 6B's slice 7 (the user's ruling that day, "Slice 2 yes refuse"): the comparison
+            // setting of the door whose style a query is planned in, read to REFUSE a query typed under another's
+            // (PlanEnv.refuseAnothersSetting); nothing is chosen by it
+            "com.legend.planner.PlanEnv setting");
 
     /** The rule of {@link #thePlannersReadsOfTheEditionAreItsListedOnes}. */
     static final com.tngtech.archunit.lang.ArchRule EDITION_READS_ARE_LISTED = noClasses()
