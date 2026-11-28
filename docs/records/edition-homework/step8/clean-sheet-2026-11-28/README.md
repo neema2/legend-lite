@@ -173,7 +173,7 @@ door's mark on the side, the plan's data, Java's print and compare stay).
   set passed, the five recordings re-run with no file moved) and this record.
 - `claude/step-8-edit` (scratch, NOT built, NOT for merge) holds drafts written before the stop: the second review's
   three fixes to the pre-read's guards; a last-step `format` lift; `+` in the print's tail; a `trim` that strips
-  Pure's white space; the `TDSNull` row; register rows S437 to S440. Two outside audits of them are beside this file.
+  Pure's white space; the `TDSNull` row; register rows S439 to S440. Two outside audits of them are beside this file.
   Under the tenets the pre-read goes, so the three guard fixes go with it; the format lift and `+` serve no real test
   (3.1); the `trim` fix is a product fix apart from printing, and its audit found it would also change `trim` inside
   the Postgres and IQ SQL islands (`protocol/sql/PostgresFunctions.java`:64-78, `IqFunctions.java`:4509).

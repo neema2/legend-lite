@@ -73,17 +73,22 @@ class LiteralUnrollLedgerTest {
         // generated overload GROUPS (`is(c, Pure.AT_COLLECTION_SIZE)`), never a
         // spelling; the pinned set stays the bare names, read off the group's
         // own declarations — through the catalog, never a second spelling
-        Matcher m = Pattern.compile("is\\(\\w+, ((?:Pure\\.AT_\\w+(?:, )?)+)\\)").matcher(src);
+        // since step 6B's slice 7 (2026-11-28) a fold of a comparison names its FAMILY (`is(c, Comparisons.EQUAL)`,
+        // builtin.Comparisons): lite's function and the compatibility doors' beside it, read here by the name the
+        // family goes by (Comparisons.name), so a door's function is the comparison it stands for and no new name
+        Matcher m = Pattern.compile("is\\(\\w+, ((?:(?:Pure\\.AT_|Comparisons\\.)\\w+(?:, )?)+)\\)").matcher(src);
         Set<String> found = new TreeSet<>();
         while (m.find()) {
             for (String group : m.group(1).split(", ")) {
+                Class<?> owner = group.startsWith("Pure.") ? com.legend.builtin.Pure.class
+                        : com.legend.builtin.Comparisons.class;
                 @SuppressWarnings("unchecked")
-                java.util.List<com.legend.model.FunctionId> ids =
-                        (java.util.List<com.legend.model.FunctionId>)
-                                com.legend.builtin.Pure.class.getField(group.substring("Pure.".length())).get(null);
+                java.util.List<com.legend.model.FunctionId> ids = (java.util.List<com.legend.model.FunctionId>)
+                        owner.getField(group.substring(group.indexOf('.') + 1)).get(null);
                 for (var id : ids) {
                     var d = java.util.Objects.requireNonNull(com.legend.builtin.Pure.nativeFunctionById(id.qualified()));
-                    found.add(d.qualifiedName().substring(d.qualifiedName().lastIndexOf(':') + 1));
+                    String name = com.legend.builtin.Comparisons.name(d.qualifiedName());
+                    found.add(name.substring(name.lastIndexOf(':') + 1));
                 }
             }
         }

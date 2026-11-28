@@ -218,8 +218,8 @@ public final class VerdictQueries {
      * (the toSQLString dialect-table idiom's outer wrapper). */
     public static TypedSpec distinctTrueWrapper(TypedSpec bare) {
         if (bare instanceof TypedNativeCall eq
-                && (eq.callee().qualifiedName().equals("meta::pure::functions::boolean::equal")
-                        || eq.callee().qualifiedName().equals("meta::pure::functions::boolean::eq"))
+                && (com.legend.builtin.Comparisons.name(eq.callee().qualifiedName()).equals("meta::pure::functions::boolean::equal")
+                        || com.legend.builtin.Comparisons.name(eq.callee().qualifiedName()).equals("meta::pure::functions::boolean::eq"))
                 && eq.args().size() == 2
                 && eq.args().get(1) instanceof com.legend.compiler.spec.typed.TypedCollection tc
                 && tc.elements().size() == 1
@@ -479,14 +479,15 @@ public final class VerdictQueries {
             return native1(ctx, "meta::pure::functions::boolean::not", a.get(0), Type.Primitive.BOOLEAN);
         }
         if (fqn.equals(com.legend.compiler.element.type.PlatformTypes.ASSERT_EQUALS) && a.size() >= 2) {
-            return native2(ctx, "meta::pure::functions::boolean::equal", a.get(0), a.get(1), Type.Primitive.BOOLEAN);
+            return specs.asThisQueryCompares(native2(ctx, "meta::pure::functions::boolean::equal", a.get(0), a.get(1),
+                    Type.Primitive.BOOLEAN));
         }
         if (fqn.equals("meta::pure::functions::asserts::assertEqWithinTolerance") && a.size() >= 3) {
             // abs(a - b) <= t — the operator run is the parser's one-collection carrier
             TypedSpec diff = minus(ctx, a.get(0), a.get(1));
             TypedSpec abs = diff == null ? null : native1(ctx, "meta::pure::functions::math::abs", diff, Type.Primitive.NUMBER);
-            return abs == null ? null
-                    : native2(ctx, "meta::pure::functions::boolean::lessThanEqual", abs, a.get(2), Type.Primitive.BOOLEAN);
+            return abs == null ? null : specs.asThisQueryCompares(
+                    native2(ctx, "meta::pure::functions::boolean::lessThanEqual", abs, a.get(2), Type.Primitive.BOOLEAN));
         }
         return null;
     }
@@ -518,6 +519,43 @@ public final class VerdictQueries {
                 Type.Primitive.BOOLEAN));
         return want ? same : declared(specs, com.legend.builtin.Pure.NOT__BOOLEAN_1, List.of(same),
                 Type.Primitive.BOOLEAN);
+    }
+
+    /** {@code actual == expected} over the two sides AS THEY ARE TYPED (step 6B, slice 6): the comparison an
+     *  {@code assertEquals} means, its sides the assert's own arguments -- their typed trees kept, so what the
+     *  equality reads off the text (a kind under an upcast, a written literal) is read as for a {@code ==} written
+     *  in a query -- answered by the door's comparison setting as such a one is
+     *  ({@link SpecCompiler#comparedAsInAQuery}). */
+    public static TypedSpec sameSides(TypedSpec expected, TypedSpec actual, SpecCompiler specs) {
+        return specs.comparedAsInAQuery(declared(specs, com.legend.builtin.Pure.EQUAL__ANY_MANY__ANY_MANY,
+                List.of(actual, expected), Type.Primitive.BOOLEAN));
+    }
+
+    /** {@code hasSameElements(actual, expected)} over the two sides as they are typed: the comparison an
+     *  {@code assertSameElements} means ({@link #sameSides}'s, in any order). */
+    public static TypedSpec sameElements(TypedSpec expected, TypedSpec actual, SpecCompiler specs) {
+        return specs.comparedAsInAQuery(declared(specs, com.legend.builtin.Pure.HAS_SAME_ELEMENTS__ANY_MANY__ANY_MANY,
+                List.of(actual, expected), Type.Primitive.BOOLEAN));
+    }
+
+    /** {@code side}, declared to hold exactly ONE value, shown as holding AT MOST one (the same expression, the
+     *  same type): an assert's side is bound to a column that holds no value where the side yields none, and the
+     *  product's rule for a side that may be empty then answers two-valued (step 6B, slice 6; here because a typed
+     *  node is made by the compiler's layers alone, invariant 7). Any other side as it is. */
+    public static TypedSpec atMostOne(TypedSpec side) {
+        return side.info().multiplicity() instanceof com.legend.compiler.element.type.Multiplicity.Bounded b
+                && b.lower() >= 1 && b.upper() != null && b.upper() <= 1
+                ? new com.legend.compiler.spec.typed.TypedCast(side, side.info().type(),
+                        new com.legend.compiler.element.type.ExprType(side.info().type(),
+                                com.legend.compiler.element.type.Multiplicity.Bounded.ZERO_ONE), false)
+                : side;
+    }
+
+    /** {@code collection->contains(value)} over the two sides as they are typed: the membership an
+     *  {@code assertContains} means, answered by the door's comparison setting as one written in a query is. */
+    public static TypedSpec containsOf(TypedSpec collection, TypedSpec value, SpecCompiler specs) {
+        return specs.comparedAsInAQuery(declared(specs, com.legend.builtin.Pure.CONTAINS__ANY_MANY__ANY_1,
+                List.of(collection, value), Type.Primitive.BOOLEAN));
     }
 
     /** A call of exactly {@code declaration}, a function the platform declares, by its identity: never absent, never

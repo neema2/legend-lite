@@ -453,10 +453,10 @@ final class MixedEncoding {
     /** The channels of a tagged list that hold values of {@code kind}'s family (a needle's static kind), in channel
      *  order: a family with no channel is a member of nothing in the list. Several where the list holds Decimals at
      *  two scales or date-times at two written precisions (one channel per slot). */
-    static List<Integer> channelsOf(SqlExpr.TaggedList tl, String kind, NumberFamilies numbers) {
+    static List<Integer> channelsOf(SqlExpr.TaggedList tl, String kind, KindFamilies families) {
         List<Integer> out = new ArrayList<>();
         for (int k = 0; k < tl.channels().size(); k++) {
-            if (numbers.canEqual(tl.channels().get(k).kind(), kind)) {
+            if (families.canEqual(tl.channels().get(k).kind(), kind)) {
                 out.add(k);
             }
         }
@@ -540,7 +540,9 @@ final class MixedEncoding {
     /** The kind of the value {@code spec} holds where the query's own TEXT names it: its static kind
      *  ({@link #kindOf}); under an UPCAST to {@code Number}, {@code Any} or the abstract {@code Date}, the kind of
      *  what the upcast is written over ({@code 1->cast(@Number)} is the Integer, {@code [1D]->cast(@Number)} holds
-     *  Decimals); and through a {@code filter}, which keeps what its source holds. Null for anything else of such a
+     *  Decimals); through what keeps or reorders the values it is given ({@code filter}, {@code sort}, a
+     *  deduplication, {@code take}, {@code drop}, {@code slice}); and through {@code toOne}, {@code first},
+     *  {@code last}, {@code at} and {@code head}, which answer one of its values. Null for anything else of such a
      *  type -- a column (its type is its column's: {@link #kindOfValue}), a conditional, arithmetic, a parameter:
      *  the SQL type there is a promotion of several kinds or unknown, never the value's own, and no caller reads it
      *  as one (review 5 of step 6B's slice 3, blocker 1). */
@@ -555,12 +557,40 @@ final class MixedEncoding {
         if (!open) {
             return null;
         }
-        if (spec instanceof com.legend.compiler.spec.typed.TypedFilter filtered) {
-            return kindThroughUpcasts(filtered.source());
+        // (what keeps, reorders or picks among the values it is given holds what its source holds: a filter, a sort,
+        // a take, a deduplication, toOne, first, at -- the one list of them is the type-checker's,
+        // EqualityClasses.valuesOf; step 6B, slice 5: read past a sort, [2, 1]->cast(@Number)->sort() against Floats
+        // was the database's own = and answered true)
+        TypedSpec of = com.legend.compiler.spec.typed.HeldValues.valuesOf(spec);
+        if (of != null) {
+            return kindOfElements(of);
         }
         return spec instanceof com.legend.compiler.spec.typed.TypedCast c && !c.wire()
                 && c.target().equals(t) && (CastPolicy.isWidening(c.source().info().type(), t)
                         || t instanceof Type.ClassType) ? kindThroughUpcasts(c.source()) : null;
+    }
+
+    /** The ONE kind the elements of the list {@code list} hold where the query's text names it: the list's own
+     *  ({@link #kindThroughUpcasts}), or, for a list written in the query, the kind every element names, all of one
+     *  family. Null where the text names none, or the elements are of several families (a mixed list: its own
+     *  comparisons). What a membership test reads of its list (step 6B, slice 5). */
+    static @com.legend.base.Nullable String kindOfElements(TypedSpec list) {
+        String whole = kindThroughUpcasts(list);
+        if (whole != null || !(list instanceof com.legend.compiler.spec.typed.TypedCollection written)
+                || written.elements().isEmpty()) {
+            return whole;
+        }
+        String first = kindThroughUpcasts(written.elements().get(0));
+        if (first == null) {
+            return null;
+        }
+        for (TypedSpec element : written.elements()) {
+            String kind = kindThroughUpcasts(element);
+            if (kind == null || !family(kind).equals(family(first))) {
+                return null;
+            }
+        }
+        return first;
     }
 
     /** The tagged kind a primitive names, of the seven a channel carries; null for any other. */

@@ -591,3 +591,118 @@ works well we can revisit"; the orchestrator agreed).
   `SideEqualities.values` from two statements), the planner's statement for every other kind
   (`RootComparison` over `SideEqualities.pair`), and the test checker's own gatekeeping (`DatabaseJudge`,
   `AssertVerdicts`). Those are slices 4, 6, 7 and 8.
+### 2026-11-28, about 04:35 UTC: slice 5 reviewed and corrected; the design for slice 6, written before it is built
+
+- **Slice 5** (`claude/step-6b-slice-5`, `ac1d204ef`): the independent review (`review-9-of-slice-5.md`) found six
+  things, two serious (`hasSameElements` refused on rows databases for written lists that are no exact numbers; the
+  held type not read through `take`, `drop`, `slice`, `sortBy`). All fixed and each example run. Next: the measure
+  on the final commit as its baseline, the Bazel round (after slice 3's), the lanes.
+- **Slice 6, the design (from reading `testplan/DatabaseJudge.databaseVerdict`, `lowering/SideEqualities.values`,
+  `lowering/VerdictSql.typedOverValues`, `planner/SidePlanner.over`; nothing built).**
+  - What exists: `assertSize` is already "the comparison it means" (`VerdictSql.typedOverValues`: each side's ONE
+    value bound once to a column, the verdict lowered BY THE PRODUCT from the Pure condition over those columns,
+    `SidePlanner.over`, the same columns riding the failure's record). `assertEquals` and `assertSameElements` of
+    plain kinds bind each side once too (`SideEqualities.values`: rows, then one list a side) and write the product's
+    instruction, but DECIDE for themselves how the two are read (instants by kind, exact numbers beside Decimals,
+    "same only where both are empty"): the second set of decisions, beside `Equalities`'.
+  - The step: `typedOverValues`' way for a side of many values. Each side bound ONCE (its rows, its one list), and
+    the verdict is the product's own lowering of `e == a` (or `hasSameElements(e, a)`, `c->contains(v)`) in which
+    each side's typed node is BOUND to its column: the lowering, meeting that node, writes the column instead of
+    computing the side again (`Lowerer`: a map from a side's typed node, by identity, to its bound value; the rows
+    the instruction needs are the bound rows). The sides keep their typed trees, so every decision `Equalities`
+    reads off the query's text (the kinds under an upcast, a written literal) is read as it is for `==`. Bound to
+    VARIABLES instead, those would be lost: `assertEquals(1->cast(@Number), 1.0->cast(@Number))` would be the
+    database's `=`.
+  - Then `SideEqualities.values` and its helpers have one caller fewer at each kind moved, and go when none is
+    left; `DatabaseJudge.databaseVerdict`'s kind gate and "no typed form" refusals become the product's own
+    refusals. Order: exact numbers and Strings, then the other plain kinds, then dates held as texts; each checked
+    by the measure's two assert places and core's tests under both checkers.
+  - Not moved by this: grids (their own family), instances, mixed lists (part 2), tolerance and JSON asserts
+    (meanings of their own, the plan's 2.4).
+
+### 2026-11-28, about 04:55 UTC: where each slice stands, for a session that resumes here
+
+| Slice | Branch and commit | State |
+|---|---|---|
+| 1 | `claude/compat-b3-nufdlk` (the program branch) `c77deac20` | landed |
+| 2 | the pull request's branch `claude/modest-galileo-h6swr4` `c529b4599` | pushed; CI 52 of 55, the three red are the two `checks` jobs at analysis on the MariaDB mirror and the roll-up; slice 3's push runs them again |
+| 3 | `claude/step-6-numbers` `c7babd506` (code `4b77dadaf`), worktree `/home/user/ll-num` | five independent reviews; the round on `4b77dadaf` (build tree, `scratchpad/batch114.sh`) passed every guard and pin (`guardrails`, `census`, `lean_sql_baseline_test`, `query_capture_test`, `cast_case_census_test`, `equality_positions_pin_test`), its only failures the known root-container ones; lanes sent to all seven sessions at 04:45 (the Postgres lane also runs the measure on Postgres). **Next: one push of `c7babd506` to the pull request's branch when the round ends, then the lanes' reports.** |
+| 5 | `claude/step-6b-slice-5` `6f33e9206`, worktree `/home/user/ll-s5`, stacked on 3 | two independent reviews and an audit of the last arms running; measured by the no-Bazel loop (DuckDB 187 right of 229, none wrong; H2 162, none wrong; SQLite 169); baseline committed. **Next: its Bazel round (`batch114.sh claude/step-6b-slice-5`, after slice 3's ends; the SQL size pins must not rise: the mapped list's compaction, the door row for `indexOf` and the null-safe enumeration pair are the changes that could move one), lanes, push.** |
+| 6 | `claude/step-6b-slice-6`, worktree `/home/user/ll-s6`, stacked on 5 | step A built and measured (`slice-6-half-page.md`): `assertEquals`, `assertNotEquals` and `assertSameElements` (two lists) of plain values are the product's own comparison over sides bound once. In the tree, not committed: days and date-times through the same path (to be measured after slice 5's date-time arm). Not reviewed, not Bazel-built. |
+| 4, 7, 8, part 2 | not started | 4: tables already ride the one instruction (`SideEqualities.grids`); what is left is structural (the planner standing aside wherever the value form answers, then `SideEqualities.values` deleted with slice 6). 7 needs the edition package. |
+
+What waits for the user's word is one page: `for-the-user-2026-11-28.md`.
+
+Found building slice 6 and fixed in slice 5: two single date-times each BUILT to another precision
+(`date(2020, 1, 1, 10) == date(2020, 1, 1, 10, 0)`) compared their texts and answered false. In the landed code
+too (it is as old as the date-time text carrier); the measure asked only written ones.
+
+### 2026-11-28, 05:05 UTC
+
+- **Slice 3 is pushed to the pull request** (`c7babd506`, 05:04 UTC; code `4b77dadaf`). Its local round ended 340
+  pass, 1 skipped, 13 failed, the 13 being the known root-container tests (twelve Postgres-backed tests and
+  `//core:is_numeric_probe_test`). The Bazel-built measure equals the committed baseline (the build tree stayed
+  clean). Lanes on `4b77dadaf`: SQLite+MongoDB, BigQuery, Databricks, the heavy lane (lite's own PCT, channel B on
+  H2, channel B twice) and MariaDB+MySQL+ClickHouse report no outcome that differs (MariaDB channel B's list-order
+  flake as always, re-run by the lane); Postgres+Trino (with the measure on Postgres) and Snowflake still to
+  report. CI on the push covers slice 2's two `checks` jobs too. **When CI is green and the two lanes are in: move
+  the program branch `claude/compat-b3-nufdlk` to `c7babd506`.**
+- **Slice 5's round** started 05:04 on `76f80f4fc` (`scratchpad/batch114.sh claude/step-6b-slice-5`, output
+  `scratchpad/b117.out`). After it: check `b114-baseline.tsv` against the committed baseline, the SQL size pins,
+  then lanes, then one push.
+- **Slice 6** (`claude/step-6b-slice-6`, `d6c3db450`): reviewed (`review-10-of-slice-6.md`), its seven findings
+  answered by narrowing the path to two sides of one plain type each held as that type; to re-measure on slice
+  5's jars once the round's build step is done.
+- **Passing to refusing, counted for the user** (their question, 04:57): `for-the-user-2026-11-28.md`, section E.
+
+### 2026-11-28, 05:30 UTC
+
+- **Slice 3** (`c7babd506` on the pull request since 05:04): CI running, nothing red at 05:21 (`linux / checks`,
+  which failed on the download outage for slice 2, passed). Lanes: six of seven report no outcome that differs
+  (Postgres+Trino in at 05:08); Snowflake to report. The Postgres lane also ran the measure on Postgres for the
+  first time: `postgres-measure-2026-11-28.md` (two wrong answers and several failures there, none from slice 3:
+  Postgres has no writing of its own for the instruction over two list values -- task 32 -- and an older lowering
+  compares two tables where they stand by sorted rows).
+- **Slice 5** (`claude/step-6b-slice-5`, `568c12139`). Its first Bazel round failed two size pins; two more short
+  rounds (`scratchpad/pins.sh <branch>`: the six pin and guard tests alone, about three minutes) narrowed it to one
+  thing: the fix for a `map` over a list built with empty slots adds a list filter to one of core's pinned
+  statements. Taken out (the user's word is needed for a size pin: task 33, `for-the-user-2026-11-28.md` C2); the
+  measure keeps the row as a known wrong answer. On `568c12139` all six pass with no pin moved: the SQL size pin,
+  the query capture, the cast/case census, the census, the guardrails (two lookup sets made ordered), the measure
+  pin. **Its full round started 05:26** (`scratchpad/b118.out`). After it: the lanes (the Postgres lane is already
+  running the measure alone on this commit, with each failing place's error text), then one push.
+- **Slice 6** (`claude/step-6b-slice-6`, `2d741b207` with slice 5's latest merged): reviewed and audited
+  (`review-10-of-slice-6.md`); the path takes two sides of one plain type each held as that type, a single side
+  shown to the product as "at most one value". To re-measure on slice 5's final jars (queued behind the round's
+  build step), then its Bazel round after slice 5's.
+
+### 2026-11-28, about 06:25 UTC: the user's rulings of the morning, and the plan to close 6B today
+
+**Rulings (the user, 2026-11-28, about 05:55 and 06:40 UTC), verbatim:**
+- "I will say it's okay to bump small char SQL pins to fix bugs like map()"; then "Small can be even up to 1000 chars
+  if it's the right fix". Each rise is named in its commit and listed to the user.
+- "Yes fix all map family": the map over a list built with gaps (task 33), the map over one value that holds nothing
+  (task 26), the type-checker's count for a map whose function may answer nothing (task 29).
+- "Okay to literal recommend": a whole-number literal against a value typed at run time keeps adapting; a literal
+  read through a `let` stays the compile error; a literal the query itself upcasts (`1.0->cast(@Number)`) is false
+  against an Integer wherever it is written (it was true through a `let`).
+- "Yes to legend pure fixes": the two door movements of slice 5 (`for-the-user-2026-11-28.md`, A1 and A2).
+- Slice 7 stays in 6B: "I thought part of this was fixing the doors to be passed in and nothing knowing or guessing
+  about which mode/door was?" The author's suggestion to move it to the edition step is withdrawn.
+- "Let's try to close out 6b today for sure".
+
+**The order worked to:** (1) slices 5 and 6 as ONE landing (one local round, one CI run, one round on the database
+sessions), with the three map fixes, `assertContains` and the empty-list asserts; (2) slice 7, the doors; (3) the
+guards. Not expected today: the test checker's comparison code for class instances, tables and mixed lists (part 2),
+Postgres beyond its list writing, the low-priority databases.
+
+**Slice 5's first full local round** (on `568c12139`, stopped at 290 of 354 once every failure was read): one defect
+(a membership written in a function's body, called with a literal of the other family: fixed, `05052caf8`); two
+expectations the slice moves on purpose (`RootComparisonTest`: refused to answered; `AssertBarTest`: on H2 only,
+passing to refused by name, on the user's page with the choice); the generated list of natives' readers
+(`native-claims.tsv`, re-recorded); the known root-container failures. Nothing else.
+
+**Built since, on `claude/step-6b-slice-6` (the no-Bazel loop):** an assert against a side that holds nothing, and
+`assertContains` of one plain type, are the product's own comparison over sides bound once (a membership carries its
+list side's rows for a database with no list membership); found and fixed in the product,
+`[]->cast(@Integer) == [1, 2]->filter(x | $x > 5)` answered false; the three map fixes.

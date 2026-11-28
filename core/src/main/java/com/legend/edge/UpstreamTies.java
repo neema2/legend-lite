@@ -42,7 +42,7 @@ final class UpstreamTies {
     }
 
     /** Each function to the rule that lowers it at a compatibility door. The extremes' ids are the number and
-     *  generic ones the rule accepts ({@code lowering.Scalars.extremeKeepingTheFoldsTie}); a lookup table, never iterated,
+     *  generic ones the rule accepts ({@code lowering.AsWritten.extreme}); a lookup table, never iterated,
      *  unmodifiable in declaration order all the same. */
     private static final Map<FunctionId, NamedRule> RULES;
 
@@ -65,12 +65,12 @@ final class UpstreamTies {
         // (answers.md, group A); compiled legend-pure and legend-engine differ from it on some, as recorded (S127).
         // The orderings carry the row too: a value typed only when the query runs is the database's comparison at a
         // door, where the product refuses an exact number's column against a Float's (lowering.HeldKinds)
-        for (FunctionId compared : FunctionId.all(Pure.AT_BOOLEAN_EQUAL, Pure.AT_BOOLEAN_EQ,
-                Pure.AT_COLLECTION_CONTAINS, Pure.AT_COLLECTION_REMOVE_DUPLICATES, Pure.AT_COLLECTION_IN,
-                Pure.AT_BOOLEAN_LESS_THAN, Pure.AT_BOOLEAN_LESS_THAN_EQUAL, Pure.AT_BOOLEAN_GREATER_THAN,
-                Pure.AT_BOOLEAN_GREATER_THAN_EQUAL)) {
-            rules.put(compared, NamedRule.THREE_NUMBER_TYPES_AND_WRITTEN_DATE_PRECISION);
-        }
+        // (a list's indexOf too, since step 6B's slice 5: the product's reads its list and its value by the one
+        // equality -- kinds the text names, date-times by their instants -- and a door keeps the database's own
+        // position, as it keeps the database's own membership for contains)
+        // (the comparisons have no row since step 6B's slice 7, 2026-11-28: a door's comparison is a function of
+        // its own, Pure.Lite.EQUAL_AS_WRITTEN and its siblings, called where the type-checker types it, with its
+        // own rule in the lowering -- until then ten rows here named a rule for lite's functions)
         RULES = java.util.Collections.unmodifiableMap(rules);
     }
 

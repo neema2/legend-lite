@@ -57,6 +57,11 @@ public final class PureComparisons implements CrossTypeRule {
     }
 
     @Override
+    public Comparing comparing() {
+        return Comparing.BY_WRITTEN_FORM;
+    }
+
+    @Override
     public TypedSpec inQuery(TypedCrossTypeComparison crossing) {
         return answer(crossing);
     }

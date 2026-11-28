@@ -3590,12 +3590,12 @@ public final class StoreResolver {
             // callees still ride (objectReferenceIn in a nested predicate)
             return new NestedScope(new Substitution.Registries(Map.of(),
                     Set.of(), Map.of(), Map.of(), Map.of(), callees.isNotEmpty(),
-                    callees.equal(), List.of(), callees.in(), callees.bool("and"),
+                    callees.equalities(), List.of(), callees.in(), callees.bool("and"),
                     callees.bool("or"), callees.fail()), targetPipe, row);
         }
         return new NestedScope(
                 new Substitution.Registries(nestedAssocs, Set.of(), nested,
-                        Map.of(), Map.of(), callees.isNotEmpty(), callees.equal(),
+                        Map.of(), Map.of(), callees.isNotEmpty(), callees.equalities(),
                         List.of(), callees.in()),
                 pipe, Type.requireRelationSchema(pipe.info().type()));
         } finally {
@@ -3645,7 +3645,7 @@ public final class StoreResolver {
                         temporal.milestoneColumnsOf(cs.pipeline(),
                                 cs.classFqn()), cs.castGate()),
                 new Substitution.Registries(assocs, assocEnds, existsSubs,
-                        aggReads, inQueryReads, callees.isNotEmpty(), callees.equal(),
+                        aggReads, inQueryReads, callees.isNotEmpty(), callees.equalities(),
                         RelationalRootForm.primaryKeyColumns(cs.classFqn(),
                                 m.pipeline(), cs.mappingFqn(), ctx),
                         callees.in(), callees.bool("and"), callees.bool("or"),

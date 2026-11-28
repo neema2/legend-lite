@@ -1007,7 +1007,8 @@ junit_test(
 
 test_suite(
     name = "core_tests",
-    tests = [":core_tests_" + p for p in _CORE_TEST_PACKAGES + ["root"]] + [":core_edge_tests"],
+    tests = [":core_tests_" + p for p in _CORE_TEST_PACKAGES + ["root"]] +
+            [":core_edge_tests", ":core_edge_tests_as_legend_engine"],
     visibility = ["//gates:__pkg__"],
 )
 
@@ -1098,6 +1099,25 @@ junit_test(
     select = edge_test_classes() + ["--exclude-classname=.*CorpusDifferentialTest"] +
              ["--exclude-classname=" + c for p in _CORE_MANUAL_PROBES for c in _CORE_MANUAL_PROBES[p]],
     exclude_tags = _CORE_TEST_EXCLUDED_TAGS,
+    tags = ["edge_test"],
+    runtime_deps = [
+        ":core_edge_tests_lib",
+        ":drivers",
+    ],
+)
+
+# THE EDGE'S TESTS AT LEGEND-ENGINE'S OWN TESTS' DOOR (step 6B's slice 7, 2026-11-28; the user: "Shouldn't we run it
+# in both modes then?"): the same classes with the edge's test helper admitting and planning a body as legend-engine's
+# runners do (testing/EdgeProgram, -Dlegend.edge.program.door=engine), where :core_edge_tests runs them as legend-pure's
+# own tests' door. Only the helper reads the flag: a test that goes through no helper runs the same twice.
+junit_test(
+    name = "core_edge_tests_as_legend_engine",
+    memory_mb = 1024,
+    size = "large",
+    select = edge_test_classes() + ["--exclude-classname=.*CorpusDifferentialTest"] +
+             ["--exclude-classname=" + c for p in _CORE_MANUAL_PROBES for c in _CORE_MANUAL_PROBES[p]],
+    exclude_tags = _CORE_TEST_EXCLUDED_TAGS,
+    jvm_flags = ["-Dlegend.edge.program.door=engine"],
     tags = ["edge_test"],
     runtime_deps = [
         ":core_edge_tests_lib",
@@ -3902,6 +3922,10 @@ junit_test(
         "-Dequality.positions.baseline=$(rlocationpath //tools/equality-measure:positions-baseline.tsv)",
         "-Dequality.positions.model=$(rlocationpath //tools/equality-measure:positions-model.txt)",
         "-Dequality.positions.store_model=$(rlocationpath //tools/equality-measure:positions-store-model.txt)",
+        # four workers, each keeping one session for its storeless runs: the same answers line for line as a
+        # database opened per query (measured 2026-11-28), in a third of the time -- the grid is 1,648 comparisons now
+        "-Dmeasure.threads=4",
+        "-Dmeasure.reuse=true",
     ],
     select = ["--select-class=com.legend.equalitymeasure.EqualityPositionsPinTest"],
     runtime_deps = [":drivers"],

@@ -50,6 +50,11 @@ public final class EngineComparisons implements CrossTypeRule {
     }
 
     @Override
+    public Comparing comparing() {
+        return Comparing.BY_WRITTEN_FORM_IN_PLACE;
+    }
+
+    @Override
     public TypedSpec inQuery(TypedCrossTypeComparison crossing) {
         return crossing.comparison();
     }

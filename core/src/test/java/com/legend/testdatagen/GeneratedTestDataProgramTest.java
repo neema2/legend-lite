@@ -568,7 +568,8 @@ class GeneratedTestDataProgramTest {
         ModelContext ctx = Compiler.compileModel(model(backend));
         com.legend.testexecutionplan.TestPlan plan = TestExecution.planBody(typed(ctx, "{|" + LETS
                 + "t::assertTestData('" + pure(SLICE) + "', $testData.dataCsvString, t::DB);\n"
-                + "t::loadAndTestExecution($query, [], $mapping, $runtime, $testData.dataCsvString, t::DB);}"), "t::RT",
+                + "t::loadAndTestExecution($query, [], $mapping, $runtime, $testData.dataCsvString, t::DB);}",
+                com.legend.edge.PureText.UPSTREAM), "t::RT",
                 // the edge's style: the generator's body binds legend-engine's plan handle (as run's, 2026-11-16)
                 ExecuteOptions.NONE.withJudgeMode(judge).withStyle(com.legend.edge.PureText.UPSTREAM));
         org.junit.jupiter.api.Assertions.assertNull(com.legend.testexecutionplan.TestPlanJson.roundTripDifference(plan),
@@ -627,7 +628,7 @@ class GeneratedTestDataProgramTest {
             }
         };
         try {
-            TestExecution.runProgram(typed(ctx, body), "t::RT", new com.legend.exec.SessionSource.Fresh(seeded),
+            TestExecution.runProgram(typed(ctx, body, style), "t::RT", new com.legend.exec.SessionSource.Fresh(seeded),
                     // the run's hook goes with its style (census C1, the orchestrator's ruling of 2026-11-17)
                     listener, style == com.legend.database.PlanStyle.PRODUCT ? com.legend.testexec.NoEdgeRun.NONE
                             : com.legend.edge.AppealRun.with(null), ExecuteOptions.NONE.withJudgeMode(judge).withStyle(style));
@@ -649,6 +650,15 @@ class GeneratedTestDataProgramTest {
                 parsed instanceof LambdaFunction lf && lf.parameters().isEmpty() ? lf.body() : List.of(parsed);
         return Compiler.queryResolved(ctx, Compiler.resolveQuery(statements,
                 new com.legend.model.ImportScope(List.of()), ctx));
+    }
+
+    /** {@link #typed(ModelContext, String)} under the comparison setting of the door whose style {@code style} is,
+     *  as that door types a body: one typed under one setting and planned in another's style is refused
+     *  ({@code planner.PlanEnv.refuseAnothersSetting}; step 6B's slice 7). */
+    static com.legend.TypedQuery typed(ModelContext ctx, String body, com.legend.database.PlanStyle style) {
+        com.legend.compiler.spec.CrossTypeRule setting = com.legend.testing.Lean.settingOf(style);
+        com.legend.TypedQuery typed = typed(ctx, body);
+        return setting == com.legend.compiler.spec.LiteCrossTypeRule.INSTANCE ? typed : typed.comparing(setting);
     }
 
     /** {@code text} as a Pure string literal's body. */

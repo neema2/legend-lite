@@ -323,6 +323,14 @@ public final class SpecCompiler {
         return typer.typeBody(expr, env, Expected.infer());
     }
 
+    /** {@code call}, a comparison a planner builds for this query after it was typed (an assert's condition written
+     *  as the comparison it means, {@code VerdictQueries.assertAsPredicate}), as a call of the function this query's
+     *  code compares by: the type-checker's choice, asked of it. Itself where it is no comparison of the
+     *  families ({@code builtin.Comparisons}), where the query is lite's own, and for no call at all. */
+    public @com.legend.base.Nullable TypedSpec asThisQueryCompares(@com.legend.base.Nullable TypedSpec call) {
+        return call == null ? null : typer.doorsOwn(call);
+    }
+
     /** {@code call}, a comparison a planner built over typed sides (an assert as the condition it means, over its
      *  sides as named values; the equality program's first slice, 2026-11-26), answered by the door's comparison
      *  setting as a comparison written in a query is ({@link CrossTypeRule#inQuery}): itself where its sides are of
@@ -331,6 +339,11 @@ public final class SpecCompiler {
     public TypedSpec comparedAsInAQuery(com.legend.compiler.spec.typed.TypedNativeCall call) {
         com.legend.base.RunScope.planning("type a spec");
         return typer.comparing(Typer.Compared.QUERY, () -> typer.compared(call, call.callee(), call.args(), call.pos()));
+    }
+
+    /** The functions this compiler's code compares by: its comparison setting's ({@link CrossTypeRule#comparing}). */
+    public CrossTypeRule.Comparing comparing() {
+        return typer.comparingBy();
     }
 
     /** {@code comparison}, one written in a function between values whose types the caller gives, answered by the

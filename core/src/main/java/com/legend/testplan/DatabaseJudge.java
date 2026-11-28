@@ -190,6 +190,54 @@ public final class DatabaseJudge {
         // kind and its instant, S399)
         JudgmentFacts.TypedPair tp = JudgmentFacts.typedPair(eSpec, re.kinds().get(ie), java.util.Objects.requireNonNull(we)
                 .plan(), aSpec, ra.kinds().get(ia), java.util.Objects.requireNonNull(wa).plan(), env.ctx());
+        // THE COMPARISON THE ASSERT MEANS (step 6B, slice 6): two sides of plain values compared in order are the
+        // product's own == of the two, lowered as a == written in a query is, with each side BOUND ONCE -- its typed
+        // node standing for the column that already holds its value -- so the verdict is no judge's reading of the
+        // pair, and the lists the failure records are the lists compared. Any other pair as before.
+        // In any order (assertSameElements) it is the product's hasSameElements of the two, which compares two
+        // LISTS: one value against a list stays with the judge's member.
+        // (the pairs the typed member below took, no other: a pair that rides the literal channel only where its two
+        // plans hold one typed scalar each)
+        // (a side the types say holds nothing -- the written empty list, a list typed Nil -- against plain values or
+        // another such side: the product answers that pair by whether the other side holds anything, each side still
+        // evaluated (Equalities.equal, asSameElements), so it is the product's comparison too)
+        boolean nilPair = anyNil && nilOrPlain(eSpec.info().type()) && nilOrPlain(aSpec.info().type());
+        if (tp != null && !anyAny && (nilPair || !anyNil && (tp.plainValues() || tp.dates())
+                && (tp.dates() || !literal(re, ra, anyNil, anyAny) || tp.kindsDiffer()
+                        || tp.oneScalar(eSpec, we.plan(), aSpec, wa.plan(), env.ctx()))
+                && plainValues(eSpec.info().type()) && eSpec.info().type().equals(aSpec.info().type()))
+                && (!canonicalOrder || nilPair || !atMostOne(eSpec) && !atMostOne(aSpec))) {
+            // (a side declared to hold ONE value is bound to a column that holds no value where the side yields none
+            // -- a NULL under a [1] property, a function declared [1] the database answers no value for: the product
+            // is shown each such side as holding AT MOST one, so its own rule for an empty side answers, two-valued,
+            // as the member that compared the two as lists did. The view is the side itself, the same type: every
+            // reading off the query's text passes through it. The audit of slice 6's fixes, finding 1)
+            TypedSpec expected = atMostOneView(eSpec);
+            TypedSpec actual = atMostOneView(aSpec);
+            TypedSpec same = canonicalOrder
+                    ? com.legend.compiler.spec.VerdictQueries.sameElements(expected, actual, specs)
+                    : com.legend.compiler.spec.VerdictQueries.sameSides(expected, actual, specs);
+            com.legend.lowering.SideEqualities.Compared compared = com.legend.lowering.SideEqualities.boundOnce(
+                    we.plan(), re.kinds().get(ie), atMostOne(expected), wa.plan(), ra.kinds().get(ia),
+                    atMostOne(actual), (e, a) -> {
+                        java.util.IdentityHashMap<TypedSpec, com.legend.sql.SqlExpr> values =
+                                new java.util.IdentityHashMap<>();
+                        values.put(expected, e.value());
+                        values.put(actual, a.value());
+                        java.util.IdentityHashMap<TypedSpec, com.legend.sql.SqlQuery> rows =
+                                new java.util.IdentityHashMap<>();
+                        rows.put(expected, e.rows());
+                        rows.put(actual, a.rows());
+                        return com.legend.planner.SidePlanner.overSides(same, values, rows, env.plan());
+                    });
+            com.legend.lowering.VerdictSql.TypedRow typed = com.legend.lowering.VerdictSql.typed(compared, wantEqual,
+                    true);
+            if (typed != null) {
+                return runTyped(name, typed, new com.legend.testexecutionplan.RootLoop.Report(
+                        tp.family(canonicalOrder, name), wantEqual, JudgmentFacts.sideFacts(eSpec),
+                        JudgmentFacts.sideFacts(aSpec), null, -1), runOn);
+            }
+        }
         if (tp != null && (tp.dates() || tp.tagged() || !literal(re, ra, anyNil, anyAny)
                 || tp.instanceTexts() || tp.kindsDiffer()
                 || tp.oneScalar(eSpec, we.plan(), aSpec, wa.plan(), env.ctx()))) {
@@ -203,6 +251,43 @@ public final class DatabaseJudge {
         // no typed form: refused by name (item 3's S4, the sentence rows' deletion, 2026-11-22)
         return unjudged(name, "a pair with no typed form (" + re.kinds().get(ie).typeName() + " against "
                 + ra.kinds().get(ia).typeName() + ")");
+    }
+
+    /** Whether {@code type} is a plain value's: a whole number, a Decimal, a Float, a String, a Boolean, a day or a
+     *  date-time -- the kinds whose asserts are the product's own comparison since step 6B's slice 6. */
+    /** Whether {@code type} is a plain value's that is no day and no date-time: a whole number, a Decimal, a Float,
+     *  a String or a Boolean. */
+    private static boolean countedValues(com.legend.compiler.element.type.Type type) {
+        return plainValues(type) && type != com.legend.compiler.element.type.Type.Primitive.STRICT_DATE
+                && type != com.legend.compiler.element.type.Type.Primitive.DATE_TIME;
+    }
+
+    /** Whether {@code type} is Nil's (a side the types say holds nothing) or a plain value's ({@link #plainValues}). */
+    private static boolean nilOrPlain(com.legend.compiler.element.type.Type type) {
+        return com.legend.compiler.element.type.PlatformTypes.isNil(type) || plainValues(type);
+    }
+
+    private static boolean plainValues(com.legend.compiler.element.type.Type type) {
+        return type == com.legend.compiler.element.type.Type.Primitive.INTEGER
+                || type == com.legend.compiler.element.type.Type.Primitive.DECIMAL
+                || type == com.legend.compiler.element.type.Type.Primitive.FLOAT
+                || type == com.legend.compiler.element.type.Type.Primitive.STRING
+                || type == com.legend.compiler.element.type.Type.Primitive.BOOLEAN
+                || type == com.legend.compiler.element.type.Type.Primitive.STRICT_DATE
+                || type == com.legend.compiler.element.type.Type.Primitive.DATE_TIME;
+    }
+
+    /** {@code side}, where it is declared to hold exactly one value, as the same value declared to hold at most
+     *  one: a view of its own type over it (never lowered: the side is bound, {@code Lowerer.overSides}); any other
+     *  side as it is. */
+    private static TypedSpec atMostOneView(TypedSpec side) {
+        return com.legend.compiler.spec.VerdictQueries.atMostOne(side);
+    }
+
+    /** Whether {@code side} is declared to hold at most one value. */
+    private static boolean atMostOne(TypedSpec side) {
+        return side.info().multiplicity() instanceof com.legend.compiler.element.type.Multiplicity.Bounded b
+                && b.upper() != null && b.upper() <= 1;
     }
 
     /** A one-column grid against a list (item 3's S4, the last families): the grid's column as a side of its declared
@@ -518,6 +603,36 @@ public final class DatabaseJudge {
         boolean literal = cr.literalOnly() || vr.literalOnly();
         if (literal && (cr.literalIndex() < 0 || vr.literalIndex() < 0)) {
             return unjudged(name, "no literal channel");
+        }
+        // THE MEMBERSHIP THE ASSERT MEANS (step 6B, slice 6): a collection and a value of one plain type are the
+        // product's own contains of the two, lowered as one written in a query is, each side BOUND ONCE -- so the
+        // verdict is no reading of the judge's own, and the lists the failure records are the values compared. A
+        // database with no list membership reads the needle among the collection's bound rows. Days and date-times
+        // stay with the member below until the rows' reading of an instant rides too; any other pair as before
+        com.legend.compiler.element.type.Type cKind = oneKind(cr);
+        com.legend.compiler.element.type.Type vKind = oneKind(vr);
+        if (!cr.tdsWrapped() && cKind != null && vKind != null && countedValues(coll.info().type())
+                && coll.info().type().equals(val.info().type()) && c.side() != null && v.side() != null) {
+            TypedSpec among = com.legend.compiler.spec.VerdictQueries.containsOf(coll, val, specs);
+            com.legend.lowering.SideEqualities.Compared compared = com.legend.lowering.SideEqualities.boundOnce(
+                    c.side().plan(), cKind, atMostOne(coll), v.side().plan(), vKind, atMostOne(val), (list, one) -> {
+                        java.util.IdentityHashMap<TypedSpec, com.legend.sql.SqlExpr> values =
+                                new java.util.IdentityHashMap<>();
+                        values.put(coll, list.value());
+                        values.put(val, one.value());
+                        java.util.IdentityHashMap<TypedSpec, com.legend.sql.SqlQuery> rows =
+                                new java.util.IdentityHashMap<>();
+                        rows.put(coll, list.rows());
+                        rows.put(val, one.rows());
+                        return com.legend.planner.SidePlanner.overSides(among, values, rows, env.plan());
+                    });
+            com.legend.lowering.VerdictSql.TypedRow bound = com.legend.lowering.VerdictSql.typed(compared, !negated,
+                    true);
+            if (bound != null) {
+                return runTyped(name, bound, new com.legend.testexecutionplan.RootLoop.Report(
+                        com.legend.testexecutionplan.RootLoop.Family.CONTAINS, !negated, JudgmentFacts.sideFacts(coll),
+                        JudgmentFacts.sideFacts(val), null, -1), c.on(env));
+            }
         }
         // TYPED (item 3's S4): some element of the collection IS NOT DISTINCT FROM the value, both of one kind, or
         // instances of one class each read as its typed leaves (as equality reads them)

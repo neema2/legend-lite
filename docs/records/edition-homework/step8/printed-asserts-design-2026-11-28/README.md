@@ -66,7 +66,7 @@ rewrite there, replacing the harnesses' second call:
 - **Where:** a statement that is an `assertEquals` whose one side is a golden text written as literals and whose other
   side, where it stands or through the let it is bound to, is a print the edge writes followed only by `replace` calls
   with literal arguments. Nowhere else: a print inside a lambda, under another call, or compared with a computed text
-  stays as written and prints lite's text (tenet 3; register S434 and S435 say so).
+  stays as written and prints lite's text (tenet 3; register S436 and S437 say so).
 - **What:** the printed side becomes `meta::legend::lite::test::printedAs(rows, print, replaces, anyOrder)`:
   - `rows`: the print's operand as written (it reads the body's own lets; nothing is inlined, no frame is rebound);
   - `print`: one of the printer's forms (`toString`, `toCSV`, `toCSV with TDSNull`, a TDS's `csv`);
@@ -219,7 +219,7 @@ the first thing the build looks at (a time-boxed slice 0); if it is not small it
 | A new member on `testexec/EdgeHearing` (run) and one on `testexecutionplan/Edge` (planning) | `HookRulingTest.RULED` (each needs the product's refusal listed), `HookRulingsAgreeTest`; the implementations are `NoEdgeRun`, `NoEdge` and the edge harness's `Appeals` and `CompatEdge` (`core/src/edge_harness`) | the user's ruling |
 | A new compiler-own native `printedAs` | `Pure.COMPILER_OWN` and its ids; `INTERNAL_DESUGAR` holds 40 names against a ceiling of 40 (`NativeCatalogGovernanceTest`), so the ceiling moves or the native is not listed there; `everyLiteInternalNativeIsNamedAndVerified`; `LITE_INVENTION_CENSUS.md` gains a row | dated justifications |
 | The edge's new record | the edge's codec (`EdgeCodec`), `NamedExtensions`' list of records | none beyond the code |
-| Register rows S434 and S435 | they rule a Float's and a computed DateTime's `toString()` "at an assert's own argument" with a six-function tail, read before the body. The design drops both (no real test has one, 3.2) | amended rows, with open decision 3 below |
+| Register rows S436 and S437 | they rule a Float's and a computed DateTime's `toString()` "at an assert's own argument" with a six-function tail, read before the body. The design drops both (no real test has one, 3.2) | amended rows, with open decision 3 below |
 | The audience's `read` member | `core/src/main/.../test/Audience.java`:33-41 (and its product implementation), `PureTestRunner.java`:356-358, beside the two harnesses | deleted |
 | Recordings | section 3.4 | named in the commit |
 | The product's SQL size pins | none expected: no product SQL changes | - |
@@ -291,7 +291,7 @@ files named. Its findings, and what was done with each:
 
 | # | Finding | Done |
 |---|---|---|
-| 10.1 | The design narrows today's behaviour (the positions covered; the value prints S434 and S435 rule) while saying nothing moves, and the probe measured only `assertEquals` against a literal golden | Section 9 says what is no longer covered and what the measurement does and does not support; section 5 lists S434 and S435 |
+| 10.1 | The design narrows today's behaviour (the positions covered; the value prints S436 and S437 rule) while saying nothing moves, and the probe measured only `assertEquals` against a literal golden | Section 9 says what is no longer covered and what the measurement does and does not support; section 5 lists S436 and S437 |
 | 10.2 | A new `HostJudgment.Printed` would put upstream's print names into the product's closed plan type, reversing the move that took the engine-text judgment out of it (census C3); `EdgeJudged` with the edge's own record is the closer precedent. `EdgeHearing.judged` takes sides without slot or precision, so a raw-rows path is needed either way | Adopted: section 2.2 and 2.3 |
 | 10.3 | The native's precedent was wrong (`hasSameElements` is user surface); the compiler-own natives are the fit, and a product query needs its own refusal; the catalog's ceiling of 40 is full | Adopted: section 2.2 and 5 |
 | 10.4 | Section 5 understated what a new judgment record trips (three exhaustive switches, the `permits` clause, a round-trip test, a shrink-only pin on `HostJudgments.java`) | Moot with 10.2: no new record. The hook's guards are listed in section 5 |

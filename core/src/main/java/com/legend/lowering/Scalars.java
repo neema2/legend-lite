@@ -1,5 +1,6 @@
 package com.legend.lowering;
 
+import com.legend.builtin.Comparisons;
 import com.legend.builtin.Pure;
 import com.legend.compiler.element.type.Multiplicity;
 import com.legend.compiler.element.type.PlatformTypes;
@@ -1178,10 +1179,10 @@ final class Scalars {
         // A TO-ONE argument (sum(7), average of one value) is the IDENTITY —
         // the list encodings choke on scalars.
         for (com.legend.model.FunctionId f : com.legend.model.FunctionId.all(Pure.AT_DATE_MIN, Pure.AT_MATH_MIN, Pure.AT_COLLECTION_MIN)) {
-            RULES.put(f, (n, args) -> leastOf(n, args, false));
+            RULES.put(f, (n, args) -> leastOf(n, args, TieRule.LEAST_TYPE));
         }
         for (com.legend.model.FunctionId f : com.legend.model.FunctionId.all(Pure.AT_DATE_MAX, Pure.AT_MATH_MAX, Pure.AT_COLLECTION_MAX)) {
-            RULES.put(f, (n, args) -> greatestOf(n, args, false));
+            RULES.put(f, (n, args) -> greatestOf(n, args, TieRule.GREATEST_TYPE));
         }
         // THE SINGLETON-LIST-LITERAL RULE (burn slice 2 closed the CLASS,
         // not the instance): a TO-ONE argument is its own reduction, but a
@@ -1207,10 +1208,10 @@ final class Scalars {
         // like min/max/sum, a to-one argument is the identity and a list reduces
         // with the list encoding — SQL's variadic GREATEST/LEAST never applies.
         for (com.legend.model.FunctionId f : Pure.AT_COLLECTION_GREATEST) {
-            RULES.put(f, (n, args) -> greatestElement(n, args, false));
+            RULES.put(f, (n, args) -> greatestElement(n, args, TieRule.GREATEST_TYPE));
         }
         for (com.legend.model.FunctionId f : Pure.AT_COLLECTION_LEAST) {
-            RULES.put(f, (n, args) -> leastElement(n, args, false));
+            RULES.put(f, (n, args) -> leastElement(n, args, TieRule.LEAST_TYPE));
         }
         for (com.legend.model.FunctionId f : Pure.AT_MATH_MODE) {
             RULES.put(f, (n, args) -> {
@@ -1321,73 +1322,7 @@ final class Scalars {
             RULES.put(f, FeatureRules.PURE_SUBSTRING);
         }
         for (com.legend.model.FunctionId f : com.legend.model.FunctionId.all(Pure.AT_STRING_INDEX_OF, Pure.AT_COLLECTION_INDEX_OF)) {
-            RULES.put(f, (n, args) -> {
-                // Dispatch on the RESOLVED CALLEE's declared param: a [*]
-                // set is the LIST search (collection::indexOf), a [1]
-                // string the SUBSTRING search — never the operand's SQL
-                // shape (C1: scalar-stamped singletons lower scalar; the
-                // old type+ArrayLit sniff sent ['a']->indexOf to strpos).
-                boolean listCallee = !(n.callee().parameters().get(0)
-                        .multiplicity() instanceof Multiplicity.Bounded pb
-                        && pb.upper() != null && pb.upper() <= 1);
-                if (listCallee || n.args().get(0).info().type() != Type.Primitive.STRING) {
-                    // a Variant's position: among Variants only identity decides (register S401), refused by name;
-                    // among values of other types alone it is never found
-                    if (com.legend.compiler.spec.typed.VariantEquality.between(n.args().get(0), n.args().get(1))
-                            == com.legend.compiler.spec.typed.VariantEquality.Verdict.DISJOINT) {
-                        return new SqlExpr.IntLit(-1);
-                    }
-                    // LIST indexOf: 0-based, -1 on a miss; the operand
-                    // conforms to the list contract by stamp (asList)
-                    // and COMPACTS on the value lane (§5 positional
-                    // consumer — R1 instrument).
-                    return new SqlExpr.Call(SqlFn.MINUS, List.of(
-                            new SqlExpr.Call(SqlFn.COALESCE, List.of(
-                                    new SqlExpr.Call(SqlFn.LIST_POSITION,
-                                            List.of(CollectionLanes
-                                                    .compactIfValueLane(
-                                                            n.args().get(0),
-                                                    PureSql.asList(args.get(0),
-                                                    !isToOne(n.args().get(0)))),
-                                                    args.get(1))),
-                                    new SqlExpr.IntLit(0))),
-                            new SqlExpr.IntLit(1)));
-                }
-                if (args.size() == 3) {
-                    // PURE's indexOf(s, sub, from) (A3, piece 2; register S134): Java's String.indexOf(sub, from) --
-                    // a 0-based from clamped to [0, the length] (a from past the end finds the empty text at the
-                    // length, and nothing else), a 0-based hit, -1 on a miss. Search the suffix that starts at from,
-                    // re-base a hit. The upper clamp is the database's (the text's length) and only an empty search
-                    // can tell it: it is folded away for a from no literal above 0 and for a non-empty literal search
-                    // (facts of the program's constants; the A3 review's P2-S2, 2026-11-20)
-                    SqlExpr from = args.get(2);
-                    Long f0 = from instanceof SqlExpr.IntLit il ? il.value() : null;
-                    boolean clampAtLength = (f0 == null || f0 > 0)
-                            && !(args.get(1) instanceof SqlExpr.StringLit sl && !sl.value().isEmpty());
-                    SqlExpr from0 = f0 != null
-                            ? new SqlExpr.IntLit(Math.max(f0, 0))
-                            : SqlExpr.Call.of(SqlFn.GREATEST, from, new SqlExpr.IntLit(0));
-                    if (clampAtLength) {
-                        from0 = SqlExpr.Call.of(SqlFn.LEAST, from0, SqlExpr.Call.of(SqlFn.LENGTH, args.get(0)));
-                    }
-                    SqlExpr from1 = from0 instanceof SqlExpr.IntLit il0
-                            ? new SqlExpr.IntLit(il0.value() + 1)
-                            : SqlExpr.Call.of(SqlFn.PLUS, from0, new SqlExpr.IntLit(1));
-                    SqlExpr suffix = new SqlExpr.Call(SqlFn.SUBSTRING, List.of(args.get(0), from1));
-                    SqlExpr k = new SqlExpr.Call(SqlFn.STRPOS, List.of(suffix, args.get(1)));
-                    return new SqlExpr.Case(List.of(new SqlExpr.Case.When(
-                            SqlExpr.Call.of(SqlFn.GREATER, k, new SqlExpr.IntLit(0)),
-                            SqlExpr.Call.of(SqlFn.MINUS, SqlExpr.Call.of(SqlFn.PLUS, k, from0),
-                                    new SqlExpr.IntLit(1)))),
-                            new SqlExpr.IntLit(-1), SqlExpr.Reason.OPERATOR);
-                }
-                // PURE's indexOf(s, sub) (A3 of the compatibility program, piece 2, 2026-11-19; the user's D1; register
-                // S134): Java's String.indexOf -- 0-based, -1 on a miss. STRPOS is 1-based with 0 on a miss, so minus
-                // one is exact for both. legend-engine's 1-based locate is what the islands and the ###Relational
-                // dynaFunctions say by name (sqlPosition, above); the legend-engine door marks or refuses a store-routed
-                // call
-                return SqlExpr.Call.of(SqlFn.MINUS, new SqlExpr.Call(SqlFn.STRPOS, args), new SqlExpr.IntLit(1));
-            });
+            RULES.put(f, Scalars::indexOf);
         }
         for (com.legend.model.FunctionId f : Pure.AT_COLLECTION_AT) {
             // at(x, 0) over a TO-ONE value is the IDENTITY — the list encoding
@@ -1465,7 +1400,7 @@ final class Scalars {
         // singleton-wrapped elements (the accumulator IS the kept list), the
         // candidate dropped when any KEPT element satisfies eq(kept, candidate).
         for (com.legend.model.FunctionId f : Pure.AT_COLLECTION_REMOVE_DUPLICATES) {
-            RULES.put(f, removeDuplicatesRule(NumberFamilies.TWO_FAMILIES));
+            RULES.put(f, removeDuplicatesRule(KindFamilies.EXACT_TOGETHER));
         }
         // lite's isKind(variant, 'kind'): the database's JSON kind test, the kind a literal named as Cypher
         // names them (a kind of no such name, or not a literal, is the translator's bug: loud)
@@ -1998,7 +1933,7 @@ final class Scalars {
         }
         StringPredicates.register(RULES);   // isAlphaNumeric (character-class predicates)
         for (com.legend.model.FunctionId f : com.legend.model.FunctionId.all(Pure.AT_COLLECTION_CONTAINS, Pure.AT_STRING_CONTAINS)) {
-            RULES.put(f, containsRule(NumberFamilies.TWO_FAMILIES));
+            RULES.put(f, Scalars::contains);
         }
         // format('%s...', [args]) -> printf(fmt, args...): the array spreads.
         // Two directives printf cannot honor rewrite to %s over a literal
@@ -2324,8 +2259,12 @@ final class Scalars {
         // the optional-needle overload is FALSE for the empty needle
         // (COALESCE — a NULL needle must never say NULL).
         RULES.put(com.legend.model.FunctionId.of(Pure.IN__ANY_0_1__ANY_MANY),
-                inOfOptionalRule(NumberFamilies.TWO_FAMILIES));
-        RULES.put(com.legend.model.FunctionId.of(Pure.IN__ANY_1__ANY_MANY), inRule(NumberFamilies.TWO_FAMILIES));
+                inOfOptionalRule(Scalars::in));
+        RULES.put(com.legend.model.FunctionId.of(Pure.IN__ANY_1__ANY_MANY), Scalars::in);
+        // a compatibility door's comparison is a function of its own with its own rule, in its own file (step 6B,
+        // slice 7, 2026-11-28; until then both doors' tables named one rule for lite's functions, and the lowering
+        // asked the table)
+        AsWritten.register(RULES);
     }
 
     private static void castFamily(Type target, List<com.legend.model.FunctionId> ids) {
@@ -2389,16 +2328,13 @@ final class Scalars {
     /**
      * THE LOWERING'S ONE QUESTION TO THE DOOR ABOUT A CALL (the edition program's step 5: "the lowering's side is one
      * lookup"): the rule the door's table names for {@code call}, or null where it names none and the call is lowered
-     * by the product's own rule. One piece of code, asked where a call's rule is picked: {@link #lower} for every
-     * scalar native, and the {@code Lowerer} for a comparison of two whole sides, whose own rule is the planner's
-     * statement ({@link WholeComparisons}).
+     * by the product's own rule. One piece of code, asked where a call's rule is picked: {@link #lower}, for every
+     * scalar native.
      *
-     * <p>A ROW REPLACES THE CALL'S OWN RULE. (Beside it the lowering asks the door one more thing where an equality
-     * is written: how its audience answers an empty side, {@link EditionTable#emptySideIsFalse}.) For {@code ==} the
-     * product's own rule is more than its SQL
-     * operator: the whole-side statement for two computed lists, maps or tables ({@link WholeComparisons}), and the
-     * refusal of two column types that can never be equal ({@link HeldKinds}). A door that names a rule for
-     * {@code ==} ({@link NamedRule#THREE_NUMBER_TYPES_AND_WRITTEN_DATE_PRECISION}) gets neither; nothing else decides that.
+     * <p>A ROW REPLACES THE CALL'S OWN RULE. No row names a comparison (step 6B's slice 7, 2026-11-28): a door's
+     * comparison is a function of its own with its own rule ({@link AsWritten}),
+     * which the type-checker calls; what the table still names is no comparison (a substring, a rounding, a cast, a
+     * sort's ties, the extremes).
      */
     static @com.legend.base.Nullable NamedRule doorsRule(TypedNativeCall call, Set<Feature> features, Styled styled) {
         return styled.edition().lowersAs(call, features);
@@ -3092,7 +3028,7 @@ final class Scalars {
                 || cc.args().size() != 2) {
             return false;
         }
-        String fqn = cc.callee().qualifiedName();
+        String fqn = Comparisons.name(cc.callee().qualifiedName());
         if (!fqn.equals("meta::pure::functions::boolean::eq")
                 && !fqn.equals("meta::pure::functions::boolean::equal")) {
             return false;
@@ -3576,9 +3512,9 @@ final class Scalars {
         RULES.seal();
     }
 
-    /** {@code removeDuplicates}' rule, with how numbers of different types compare inside a mixed list
-     *  ({@link NumberFamilies}: the product's, or the one a compatibility door's table names). */
-    static Rule removeDuplicatesRule(NumberFamilies numbers) {
+    /** {@code removeDuplicates}' rule, with which kinds can be equal inside a mixed list ({@link KindFamilies}: the
+     *  relation the comparison compares by, which its rule passes). */
+    static Rule removeDuplicatesRule(KindFamilies families) {
         return (n, args) -> {
                 // a TO-ONE value is its own dedup — but the output is
                 // [*]-typed, so it must stay LIST-shaPED for consumers
@@ -3600,7 +3536,7 @@ final class Scalars {
                 if (mixed != null) {
                     int depth = Dedup.countDedups(n.args().get(n.args().size() - 1));
                     if (args.size() < 2 || isEqualityComparator(n.args().get(n.args().size() - 1))) {
-                        return TaggedLists.dedup(mixed, depth, (p, q) -> TaggedLists.sameElement(mixed, p, q, numbers));
+                        return TaggedLists.dedup(mixed, depth, (p, q) -> TaggedLists.sameElement(mixed, p, q, families));
                     }
                     if (!(args.get(args.size() - 1) instanceof SqlExpr.Lambda eq) || eq.params().size() != 2) {
                         throw new IllegalStateException("removeDuplicates comparator must be a 2-parameter function");
@@ -3643,332 +3579,366 @@ final class Scalars {
             };
     }
 
-    /** {@code contains}' rule (a collection's and a String's), with how numbers of different types compare inside
-     *  a mixed list ({@link NumberFamilies}). */
-    static Rule containsRule(NumberFamilies numbers) {
-        return (n, args) -> {
-                // dispatch by the RESOLVED CALLEE's param mult (C1
-                // indexOf pattern) — string::contains keeps the scalar.
-                // The COLLECTION callee over a to-one value (a [0..1]
-                // column, a c1-collapsed literal) is membership in a list
-                // of at most one: it boxes, so the SQL is list membership
-                // (`$x.qty->contains(1)` wrote list_contains(t0.qty, 1),
-                // which DuckDB refuses). A [0..1] STRING source no longer
-                // reaches this callee: it resolves to engine's
-                // contains(String[0..1], String[1]) (stringExtension.pure:21).
-                boolean collCallee = !(n.callee().parameters().get(0)
-                        .multiplicity() instanceof Multiplicity.Bounded pb0
-                        && pb0.upper() != null && pb0.upper() <= 1);
-                if (collCallee && args.size() == 2 && com.legend.compiler.spec.typed.VariantEquality.between(n.args().get(0),
-                        n.args().get(1)) == com.legend.compiler.spec.typed.VariantEquality.Verdict.DISJOINT) {
-                    // a Variant's membership by equality: among Variants only identity decides (register S401),
-                    // refused by name (VariantEquality.between); among values of other types alone, never a member
-                    return new SqlExpr.BoolLit(false);
-                }
-                if (collCallee) {
-                    args = new java.util.ArrayList<>(args);
-                    args.set(0, PureSql.asList(args.get(0),
-                            !isToOne(n.args().get(0))));
-                }
-                // contains(coll, val, comparator): filter by the comparator
-                // against the needle, then non-empty. SQL lambdas are
-                // positional and list_filter is 1-param — the needle
-                // parameter closes over by SUBSTITUTION.
-                if (args.size() == 3 && args.get(2) instanceof SqlExpr.Lambda comp
-                        && comp.params().size() == 2 && args.get(0) instanceof SqlExpr.TaggedList tlc) {
-                    // a mixed list (track L): the comparator over the needle and the element at each position
-                    return TaggedLists.containsBy(tlc, args.get(1), comp);
-                }
-                if (args.size() == 3 && args.get(2) instanceof SqlExpr.Lambda comp
-                        && comp.params().size() == 2) {
-                    // pure contains.pure: exists(x | $comparator->eval($value, $x))
-                    // — the FIRST comparator param binds the NEEDLE, the
-                    // second each element (C1.5b; the reversed binding sent
-                    // [1,2,3]->contains(5, {v,e|$v>$e}) the wrong way)
-                    SqlExpr needle = args.get(1);
-                    SqlExpr body = substituteRef(comp.body(), comp.params().get(0), needle);
-                    return new SqlExpr.Call(SqlFn.GREATER, List.of(
-                            SqlExpr.Call.of(SqlFn.LIST_LENGTH,
-                                    SqlExpr.Call.of(SqlFn.LIST_FILTER, args.get(0),
-                                            new SqlExpr.Lambda(
-                                                    List.of(comp.params().get(1)), body))),
-                            new SqlExpr.IntLit(0)));
-                }
-                // TO-ONE singleton-literal needle (['ISIN2']) unwraps
-                if (args.get(1) instanceof SqlExpr.ArrayLit al
-                        && al.elements().size() == 1
-                        && isToOne(n.args().get(1))) {
-                    args = List.of(args.get(0), al.elements().get(0));
-                }
-                Type elem = n.args().get(0).info().type();
-                Type val = n.args().get(1).info().type();
-                // a ^TDSNull()-TYPED needle (TDSNull is DATA): membership
-                // of the null cell is an IS NULL scan — the ctor lowers
-                // to the SQL NULL literal, and list containment of NULL
-                // is never true under three-valued equality (resolver-bug
-                // burn follow-on: the right-outer-join goldens assert
-                // contains(^TDSNull()) over the null-fanned key column)
-                if (val instanceof Type.ClassType nc0
-                        && PlatformTypes.TDS_NULL_FQN.equals(nc0.fqn())) {
-                    return CollectionLanes.nullMembership(args.get(0));
-                }
-                // the TDSNull sentinel (^TDSNull() travels as the literal
-                // string 'TDSNull' on the wire) probes for a NULL cell —
-                // against a NON-string element list the string could never
-                // match anyway (today it dies as a cross-type comparison)
-                if (args.get(1) instanceof SqlExpr.StringLit snl
-                        && "TDSNull".equals(snl.value())
-                        && elem != Type.Primitive.STRING) {
-                    return CollectionLanes.nullMembership(args.get(0));
-                }
-                if (!collCallee) {
-                    // string::contains, [1] or engine's [0..1] overload
-                    // (stringExtension.pure:21: isNotEmpty && contains) —
-                    // same guard as startsWith/endsWith; STRPOS' accidental
-                    // NULL>0 was filter-equivalent but NULL != false in value
-                    // position
-                    return NullSemantics.optionalOperandGuards(n, args,
-                            new SqlExpr.Call(SqlFn.GREATER, List.of(
-                                    new SqlExpr.Call(SqlFn.STRPOS, args),
-                                    new SqlExpr.IntLit(0))));
-                }
-                // a MIXED list (track L, 2026-10-29; an Any-LUB literal, or a Number-LUB literal mix read as one):
-                // membership by the needle's kind's channel, a tagged needle by element; a kind the list has no
-                // channel for (an instance, another kind) is a member of nothing
-                SqlExpr.TaggedList mixedColl = asTaggedList(n.args().get(0), args.get(0));
-                if (mixedColl != null) {
-                    return args.get(1) instanceof SqlExpr.Tagged needleT
-                            ? TaggedLists.containsElement(mixedColl, needleT, numbers)
-                            : TaggedLists.contains(mixedColl,
-                                    MixedEncoding.kindOfValue(n.args().get(1), args.get(1)), args.get(1),
-                                    n.args().get(1).info().type(), numbers);
-                }
-                // A heterogeneous (Any) list is variant-wrapped — wrap the
-                // needle the same way so containment compares JSON to JSON.
-                // This MUST precede the cross-kind rule: an Any list can
-                // legitimately contain an instance (audit: class-in-mixed-list
-                // containment was constant FALSE).
-                if (PlatformTypes.isAny(elem)) {
-                    return new SqlExpr.Membership(
-                            SqlExpr.Call.of(SqlFn.TO_VARIANT, args.get(1)),
-                            args.get(0));
-                }
-                // Pure equality never relates an instance to a primitive —
-                // CONCRETE cross-kind containment is statically FALSE (SQL
-                // list_contains would refuse to even type it).
-                if (isClassish(elem) != isClassish(val)) {
-                    return new SqlExpr.BoolLit(false);
-                }
-                // NULL-safe: containment in a NULL list (toMany over JSON
-                // null) is pure's empty-collection FALSE, not SQL NULL.
-                return SqlExpr.Call.of(SqlFn.COALESCE,
-                        new SqlExpr.Membership(args.get(1), args.get(0)),
-                        new SqlExpr.BoolLit(false));
-            };
+    /** A membership's two sides after its rule's first steps: the answer, where one of those steps gave it; else
+     *  the list and the value sought, as the remaining steps take them. */
+    record Sides(@com.legend.base.Nullable SqlExpr answer, List<SqlExpr> args) {
     }
 
-    /** {@code in}'s rule, with how numbers of different types compare inside a mixed list
-     *  ({@link NumberFamilies}). */
-    static Rule inRule(NumberFamilies numbers) {
-        return (n, args) -> {
-            // a Variant's membership: among Variants only identity decides (register S401), refused by name; among
-            // values of other types alone, never a member
-            if (com.legend.compiler.spec.typed.VariantEquality.between(n.args().get(0), n.args().get(1))
-                    == com.legend.compiler.spec.typed.VariantEquality.Verdict.DISJOINT) {
-                return new SqlExpr.BoolLit(false);
-            }
-            // TYPE-aware membership: a kind-mismatched needle is never a
-            // member — static FALSE, not a DB error.
-            if (MixedEncoding.kindMismatch(n.args().get(0).info().type(),
-                    n.args().get(1).info().type())) {
-                return new SqlExpr.BoolLit(false);
-            }
-            // in(x, []) is FALSE in pure; empty lowers to NULL and
-            // `x IN (NULL)` would drop rows under negation (audit).
-            if (args.get(1) instanceof SqlExpr.NullLit) {
-                return new SqlExpr.BoolLit(false);
-            }
-            // Any-collection variant wrap decided by LOWERED shape
-            // (ListShapes rule): plain-lowered literal lists compare plain.
-            boolean collVariant = PlatformTypes.isAny(
-                    n.args().get(1).info().type())
-                    && !(args.get(1) instanceof SqlExpr.ArrayLit al
-                            && al.elements().stream().noneMatch(
-                                    MixedEncoding::variantWrapped))
-                    // a SCALAR-STAMPED RHS compares PLAIN — one element,
-                    // no variant harmonization (to_json(needle) IN
-                    // ('John') did not bind). Stamp-read (burn-to-zero;
-                    // was wrap-by-proof).
-                    && !isToOne(n.args().get(1));
-            SqlExpr raw = CastPolicy.comparisonWireOperand(n.args().get(0), args.get(0),
-                    n.args().get(1));
-            // a MIXED list (track L, 2026-10-29): membership by the needle's kind's channel
-            SqlExpr.TaggedList tl = asTaggedList(n.args().get(1), args.get(1));
-            if (tl != null) {
-                return raw instanceof SqlExpr.Tagged needleT
-                        ? TaggedLists.containsElement(tl, needleT, numbers)
-                        : TaggedLists.contains(tl, MixedEncoding.kindOfValue(n.args().get(0), raw), raw,
-                                n.args().get(0).info().type(), numbers);
-            }
-            SqlExpr needle = collVariant
-                    ? SqlExpr.Call.of(SqlFn.TO_VARIANT, raw) : raw;
-            // A RELATION-shaped collection = LIST-aggregated subquery;
-            // membership is list containment (NULL list = empty = FALSE).
-            if (Type.relationValued(n.args().get(1).info())) {
-                return SqlExpr.Call.of(SqlFn.COALESCE,
-                        new SqlExpr.Membership(needle, args.get(1)),
-                        new SqlExpr.BoolLit(false));
-            }
-            // a COLLECTION-VALUED expression RHS (split(...) etc.) is
-            // MEMBERSHIP, never a 2-element literal list — the flat IN
-            // collapsed to '=' downstream (ledger cluster 35: silent
-            // wrong rows, 'LEGALNAME = string_split(...)')
-            if (!(args.get(1) instanceof SqlExpr.ArrayLit)
-                    && !(args.get(1) instanceof SqlExpr.PlanParam)
-                    && n.args().get(1).info().multiplicity().isMany()) {
-                return SqlExpr.Call.of(SqlFn.COALESCE,
-                        new SqlExpr.Membership(needle, args.get(1)),
-                        new SqlExpr.BoolLit(false));
-            }
-            List<SqlExpr> flat = new ArrayList<>();
-            flat.add(needle);
-            if (args.get(1) instanceof SqlExpr.ArrayLit arr) {
-                flat.addAll(arr.elements());
-            } else {
-                flat.add(args.get(1));
-            }
-            // pure in() is TOTAL (Boolean[1] — false over an empty needle,
-            // never empty): coalesce the SQL three-valued NULL to false so
-            // a [0..1] read's in() projects pure's false, not TDSNull.
-            // (not(in) stays correct: not(coalesce(NULL->false)) = true =
-            // the engine's processNotIn 'OR IS NULL' outcome.)
+    /** {@code contains} (a collection's and a String's), lite's own: its first steps, the list and the value read
+     *  by the one equality ({@link Equalities#member}: two kinds the query's text names that can never be equal are
+     *  no member, both sides still evaluated; a date-time written as its text meets held ones by their instants;
+     *  step 6B, slice 5), then its last steps. */
+    static SqlExpr contains(TypedNativeCall n, List<SqlExpr> args) {
+        Sides sides = containsHead(n, args, KindFamilies.EXACT_TOGETHER);
+        if (sides.answer() != null) {
+            return sides.answer();
+        }
+        Equalities.Member member = Equalities.member(n, n.args().get(0), sides.args().get(0), n.args().get(1),
+                sides.args().get(1));
+        return member.never() != null ? member.never() : containsTail(n, List.of(member.list(), member.needle()));
+    }
+
+    /** {@code contains}' first steps, shared by every function of the family: the forms that answer by themselves
+     *  (a Variant, a comparator, the TDS null, a String's own contains, a mixed list by {@code families}), and the
+     *  list boxed. */
+    static Sides containsHead(TypedNativeCall n, List<SqlExpr> args, KindFamilies families) {
+        // dispatch by the RESOLVED CALLEE's param mult (C1
+        // indexOf pattern) — string::contains keeps the scalar.
+        // The COLLECTION callee over a to-one value (a [0..1]
+        // column, a c1-collapsed literal) is membership in a list
+        // of at most one: it boxes, so the SQL is list membership
+        // (`$x.qty->contains(1)` wrote list_contains(t0.qty, 1),
+        // which DuckDB refuses). A [0..1] STRING source no longer
+        // reaches this callee: it resolves to engine's
+        // contains(String[0..1], String[1]) (stringExtension.pure:21).
+        boolean collCallee = !(n.callee().parameters().get(0)
+                .multiplicity() instanceof Multiplicity.Bounded pb0
+                && pb0.upper() != null && pb0.upper() <= 1);
+        if (collCallee && args.size() == 2 && com.legend.compiler.spec.typed.VariantEquality.between(n.args().get(0),
+                n.args().get(1)) == com.legend.compiler.spec.typed.VariantEquality.Verdict.DISJOINT) {
+            // a Variant's membership by equality: among Variants only identity decides (register S401),
+            // refused by name (VariantEquality.between); among values of other types alone, never a member
+            return new Sides(new SqlExpr.BoolLit(false), args);
+        }
+        if (collCallee) {
+            args = new java.util.ArrayList<>(args);
+            args.set(0, PureSql.asList(args.get(0),
+                    !isToOne(n.args().get(0))));
+        }
+        // contains(coll, val, comparator): filter by the comparator
+        // against the needle, then non-empty. SQL lambdas are
+        // positional and list_filter is 1-param — the needle
+        // parameter closes over by SUBSTITUTION.
+        if (args.size() == 3 && args.get(2) instanceof SqlExpr.Lambda comp
+                && comp.params().size() == 2 && args.get(0) instanceof SqlExpr.TaggedList tlc) {
+            // a mixed list (track L): the comparator over the needle and the element at each position
+            return new Sides(TaggedLists.containsBy(tlc, args.get(1), comp), args);
+        }
+        if (args.size() == 3 && args.get(2) instanceof SqlExpr.Lambda comp
+                && comp.params().size() == 2) {
+            // pure contains.pure: exists(x | $comparator->eval($value, $x))
+            // — the FIRST comparator param binds the NEEDLE, the
+            // second each element (C1.5b; the reversed binding sent
+            // [1,2,3]->contains(5, {v,e|$v>$e}) the wrong way)
+            SqlExpr needle = args.get(1);
+            SqlExpr body = substituteRef(comp.body(), comp.params().get(0), needle);
+            return new Sides(new SqlExpr.Call(SqlFn.GREATER, List.of(
+                    SqlExpr.Call.of(SqlFn.LIST_LENGTH,
+                            SqlExpr.Call.of(SqlFn.LIST_FILTER, args.get(0),
+                                    new SqlExpr.Lambda(
+                                            List.of(comp.params().get(1)), body))),
+                    new SqlExpr.IntLit(0))), args);
+        }
+        // TO-ONE singleton-literal needle (['ISIN2']) unwraps
+        if (args.get(1) instanceof SqlExpr.ArrayLit al
+                && al.elements().size() == 1
+                && isToOne(n.args().get(1))) {
+            args = List.of(args.get(0), al.elements().get(0));
+        }
+        Type elem = n.args().get(0).info().type();
+        Type val = n.args().get(1).info().type();
+        // a ^TDSNull()-TYPED needle (TDSNull is DATA): membership
+        // of the null cell is an IS NULL scan — the ctor lowers
+        // to the SQL NULL literal, and list containment of NULL
+        // is never true under three-valued equality (resolver-bug
+        // burn follow-on: the right-outer-join goldens assert
+        // contains(^TDSNull()) over the null-fanned key column)
+        if (val instanceof Type.ClassType nc0
+                && PlatformTypes.TDS_NULL_FQN.equals(nc0.fqn())) {
+            return new Sides(CollectionLanes.nullMembership(args.get(0)), args);
+        }
+        // the TDSNull sentinel (^TDSNull() travels as the literal
+        // string 'TDSNull' on the wire) probes for a NULL cell —
+        // against a NON-string element list the string could never
+        // match anyway (today it dies as a cross-type comparison)
+        if (args.get(1) instanceof SqlExpr.StringLit snl
+                && "TDSNull".equals(snl.value())
+                && elem != Type.Primitive.STRING) {
+            return new Sides(CollectionLanes.nullMembership(args.get(0)), args);
+        }
+        if (!collCallee) {
+            // string::contains, [1] or engine's [0..1] overload
+            // (stringExtension.pure:21: isNotEmpty && contains) —
+            // same guard as startsWith/endsWith; STRPOS' accidental
+            // NULL>0 was filter-equivalent but NULL != false in value
+            // position
+            return new Sides(NullSemantics.optionalOperandGuards(n, args,
+                    new SqlExpr.Call(SqlFn.GREATER, List.of(
+                            new SqlExpr.Call(SqlFn.STRPOS, args),
+                            new SqlExpr.IntLit(0)))), args);
+        }
+        // a MIXED list (track L, 2026-10-29; an Any-LUB literal, or a Number-LUB literal mix read as one):
+        // membership by the needle's kind's channel, a tagged needle by element; a kind the list has no
+        // channel for (an instance, another kind) is a member of nothing
+        SqlExpr.TaggedList mixedColl = asTaggedList(n.args().get(0), args.get(0));
+        if (mixedColl != null) {
+            return new Sides(args.get(1) instanceof SqlExpr.Tagged needleT
+                    ? TaggedLists.containsElement(mixedColl, needleT, families)
+                    : TaggedLists.contains(mixedColl,
+                            MixedEncoding.kindOfValue(n.args().get(1), args.get(1)), args.get(1),
+                            n.args().get(1).info().type(), families), args);
+        }
+        return new Sides(null, args);
+    }
+
+    /** {@code contains}' last steps over the list and the value sought as its rule read them. */
+    static SqlExpr containsTail(TypedNativeCall n, List<SqlExpr> args) {
+        Type elem = n.args().get(0).info().type();
+        Type val = n.args().get(1).info().type();
+        // A heterogeneous (Any) list is variant-wrapped — wrap the
+        // needle the same way so containment compares JSON to JSON.
+        // This MUST precede the cross-kind rule: an Any list can
+        // legitimately contain an instance (audit: class-in-mixed-list
+        // containment was constant FALSE).
+        if (PlatformTypes.isAny(elem)) {
+            return new SqlExpr.Membership(
+                    SqlExpr.Call.of(SqlFn.TO_VARIANT, args.get(1)),
+                    args.get(0));
+        }
+        // Pure equality never relates an instance to a primitive —
+        // CONCRETE cross-kind containment is statically FALSE (SQL
+        // list_contains would refuse to even type it).
+        if (isClassish(elem) != isClassish(val)) {
+            return new SqlExpr.BoolLit(false);
+        }
+        // NULL-safe: containment in a NULL list (toMany over JSON
+        // null) is pure's empty-collection FALSE, not SQL NULL.
+        return SqlExpr.Call.of(SqlFn.COALESCE,
+                new SqlExpr.Membership(args.get(1), args.get(0)),
+                new SqlExpr.BoolLit(false));
+    }
+
+    /** {@code in}, lite's own: its first steps, the value and the list read by the one equality as contains'
+     *  ({@link Equalities#member}; step 6B, slice 5), then its last steps. */
+    static SqlExpr in(TypedNativeCall n, List<SqlExpr> args) {
+        SqlExpr early = inEarly(n, args);
+        if (early != null) {
+            return early;
+        }
+        SqlExpr raw = inSought(n, args);
+        SqlExpr mixed = inMixed(n, args, raw, KindFamilies.EXACT_TOGETHER);
+        if (mixed != null) {
+            return mixed;
+        }
+        Equalities.Member member = Equalities.member(n, n.args().get(1), args.get(1), n.args().get(0), raw);
+        if (member.never() != null) {
+            return member.never();
+        }
+        if (member.list() != args.get(1) || member.needle() != raw) {
+            // (a list of one the SQL writes as its one value is compared with the needle)
+            return SqlExpr.Call.of(SqlFn.COALESCE, Equalities.aList(member.list())
+                    ? new SqlExpr.Membership(member.needle(), member.list())
+                    : SqlExpr.Call.of(SqlFn.EQUAL, member.needle(), member.list()), new SqlExpr.BoolLit(false));
+        }
+        return inTail(n, args, raw);
+    }
+
+    /** {@code in}'s answers by the two sides' types and shapes alone, shared by every function of the family; null
+     *  where none of them answers. */
+    static @com.legend.base.Nullable SqlExpr inEarly(TypedNativeCall n, List<SqlExpr> args) {
+        // a Variant's membership: among Variants only identity decides (register S401), refused by name; among
+        // values of other types alone, never a member
+        if (com.legend.compiler.spec.typed.VariantEquality.between(n.args().get(0), n.args().get(1))
+                == com.legend.compiler.spec.typed.VariantEquality.Verdict.DISJOINT) {
+            return new SqlExpr.BoolLit(false);
+        }
+        // TYPE-aware membership: a kind-mismatched needle is never a
+        // member — static FALSE, not a DB error.
+        if (MixedEncoding.kindMismatch(n.args().get(0).info().type(),
+                n.args().get(1).info().type())) {
+            return new SqlExpr.BoolLit(false);
+        }
+        // in(x, []) is FALSE in pure; empty lowers to NULL and
+        // `x IN (NULL)` would drop rows under negation (audit).
+        if (args.get(1) instanceof SqlExpr.NullLit) {
+            return new SqlExpr.BoolLit(false);
+        }
+        return null;
+    }
+
+    /** The value sought, on the wire type the list gives it. */
+    static SqlExpr inSought(TypedNativeCall n, List<SqlExpr> args) {
+        return CastPolicy.comparisonWireOperand(n.args().get(0), args.get(0), n.args().get(1));
+    }
+
+    /** {@code in} over a MIXED list (track L, 2026-10-29), by {@code families}; null where the list is none. */
+    static @com.legend.base.Nullable SqlExpr inMixed(TypedNativeCall n, List<SqlExpr> args, SqlExpr raw,
+            KindFamilies families) {
+        SqlExpr.TaggedList tl = asTaggedList(n.args().get(1), args.get(1));
+        if (tl != null) {
+            return raw instanceof SqlExpr.Tagged needleT
+                    ? TaggedLists.containsElement(tl, needleT, families)
+                    : TaggedLists.contains(tl, MixedEncoding.kindOfValue(n.args().get(0), raw), raw,
+                            n.args().get(0).info().type(), families);
+        }
+        return null;
+    }
+
+    /** {@code in}'s last steps over the value sought as its rule read it. */
+    static SqlExpr inTail(TypedNativeCall n, List<SqlExpr> args, SqlExpr raw) {
+        // Any-collection variant wrap decided by LOWERED shape
+        // (ListShapes rule): plain-lowered literal lists compare plain.
+        boolean collVariant = PlatformTypes.isAny(
+                n.args().get(1).info().type())
+                && !(args.get(1) instanceof SqlExpr.ArrayLit al
+                        && al.elements().stream().noneMatch(
+                                MixedEncoding::variantWrapped))
+                // a SCALAR-STAMPED RHS compares PLAIN — one element,
+                // no variant harmonization (to_json(needle) IN
+                // ('John') did not bind). Stamp-read (burn-to-zero;
+                // was wrap-by-proof).
+                && !isToOne(n.args().get(1));
+        SqlExpr needle = collVariant
+                ? SqlExpr.Call.of(SqlFn.TO_VARIANT, raw) : raw;
+        // A RELATION-shaped collection = LIST-aggregated subquery;
+        // membership is list containment (NULL list = empty = FALSE).
+        if (Type.relationValued(n.args().get(1).info())) {
             return SqlExpr.Call.of(SqlFn.COALESCE,
-                    new SqlExpr.Call(SqlFn.IN, flat),
+                    new SqlExpr.Membership(needle, args.get(1)),
                     new SqlExpr.BoolLit(false));
-        };
+        }
+        // a COLLECTION-VALUED expression RHS (split(...) etc.) is
+        // MEMBERSHIP, never a 2-element literal list — the flat IN
+        // collapsed to '=' downstream (ledger cluster 35: silent
+        // wrong rows, 'LEGALNAME = string_split(...)')
+        if (!(args.get(1) instanceof SqlExpr.ArrayLit)
+                && !(args.get(1) instanceof SqlExpr.PlanParam)
+                && n.args().get(1).info().multiplicity().isMany()) {
+            return SqlExpr.Call.of(SqlFn.COALESCE,
+                    new SqlExpr.Membership(needle, args.get(1)),
+                    new SqlExpr.BoolLit(false));
+        }
+        List<SqlExpr> flat = new ArrayList<>();
+        flat.add(needle);
+        if (args.get(1) instanceof SqlExpr.ArrayLit arr) {
+            flat.addAll(arr.elements());
+        } else {
+            flat.add(args.get(1));
+        }
+        // pure in() is TOTAL (Boolean[1] — false over an empty needle,
+        // never empty): coalesce the SQL three-valued NULL to false so
+        // a [0..1] read's in() projects pure's false, not TDSNull.
+        // (not(in) stays correct: not(coalesce(NULL->false)) = true =
+        // the engine's processNotIn 'OR IS NULL' outcome.)
+        return SqlExpr.Call.of(SqlFn.COALESCE,
+                new SqlExpr.Call(SqlFn.IN, flat),
+                new SqlExpr.BoolLit(false));
     }
 
-    /** The optional-needle {@code in}: false for the empty needle, else {@link #inRule}'s answer, never NULL. */
-    static Rule inOfOptionalRule(NumberFamilies numbers) {
-        return (n, args) -> args.get(0) instanceof SqlExpr.NullLit ? new SqlExpr.BoolLit(false)
-                : SqlExpr.Call.of(SqlFn.COALESCE, inRule(numbers).apply(n, args), new SqlExpr.BoolLit(false));
+    /** {@code indexOf}, lite's own: a list's (0-based, -1 on a miss) or a String's, by the resolved callee; the list
+     *  and the value read by the one equality as contains' ({@link Equalities#member}; step 6B, slice 5: two kinds
+     *  that can never be equal are found nowhere, both sides still evaluated). */
+    static SqlExpr indexOf(TypedNativeCall n, List<SqlExpr> args) {
+        if (!indexOfAList(n)) {
+            return indexOfText(args);
+        }
+        if (indexOfNothing(n)) {
+            return new SqlExpr.IntLit(-1);
+        }
+        Equalities.Member member = Equalities.member(n, n.args().get(0), indexOfsList(n, args), n.args().get(1),
+                args.get(1));
+        if (member.never() != null) {
+            return new SqlExpr.Case(List.of(new SqlExpr.Case.When(member.never(), new SqlExpr.IntLit(0))),
+                    new SqlExpr.IntLit(-1), SqlExpr.Reason.OPERATOR);
+        }
+        return positionIn(member.list(), member.needle());
     }
 
-    /** {@link NamedRule#THREE_NUMBER_TYPES_AND_WRITTEN_DATE_PRECISION}: the call's own rule with an Integer, a Float and a Decimal three
-     *  types -- never equal inside a mixed list, and, where their types are known only when the query runs, compared
-     *  by the database with nothing refused. A call that meets neither is written exactly as its own rule writes
-     *  it. */
-    static SqlExpr threeNumberTypesAndWrittenDatePrecision(TypedNativeCall n, List<SqlExpr> args) {
-        com.legend.model.FunctionId id = n.callee().id();
-        NumberFamilies three = NumberFamilies.THREE_TYPES;
-        if (id.equals(com.legend.model.FunctionId.of(Pure.IN__ANY_0_1__ANY_MANY))) {
-            return inOfOptionalRule(three).apply(n, args);
-        }
-        if (com.legend.model.FunctionId.all(Pure.AT_BOOLEAN_LESS_THAN, Pure.AT_BOOLEAN_LESS_THAN_EQUAL,
-                Pure.AT_BOOLEAN_GREATER_THAN, Pure.AT_BOOLEAN_GREATER_THAN_EQUAL).contains(id)) {
-            return ownRule(n).apply(n, args);
-        }
-        if (com.legend.model.FunctionId.all(Pure.AT_BOOLEAN_EQUAL, Pure.AT_BOOLEAN_EQ).contains(id)) {
-            // upstream's equality of two dates reads a date's WRITTEN PRECISION as part of its value: a date built
-            // to the hour or the minute is never equal to a full date-time (run 2026-11-27 on interpreted and
-            // compiled legend-pure and legend-engine's own Java, all three false:
-            // docs/records/edition-homework/upstream-step6/answers-request-3-2026-11-27.md, group D). The product's
-            // own rule compares the two by their instant (register S399), which the shared equality below would
-            // answer here too -- and did, from step 6's instant arm until its closing batch (true at both doors,
-            // where it had been a database error before)
-            SqlExpr byPrecision = Equalities.upstreamsPartialDateTime(n, args);
-            return byPrecision != null ? byPrecision : Equalities.equal(n, args, three);
-        }
-        if (Pure.AT_COLLECTION_CONTAINS.contains(id)) {
-            return containsRule(three).apply(n, args);
-        }
-        if (id.equals(com.legend.model.FunctionId.of(Pure.IN__ANY_1__ANY_MANY))) {
-            return inRule(three).apply(n, args);
-        }
-        if (Pure.AT_COLLECTION_REMOVE_DUPLICATES.contains(id)) {
-            return removeDuplicatesRule(three).apply(n, args);
-        }
-        throw new IllegalStateException("no rule of three number types for " + id + ": an edition's row named one");
+    /** Whether {@code indexOf}'s call is the LIST search: by the RESOLVED CALLEE's declared param -- a [*] set is
+     *  the list search (collection::indexOf), a [1] string the substring search -- never the operand's SQL shape
+     *  (C1: scalar-stamped singletons lower scalar; the old type+ArrayLit sniff sent ['a']->indexOf to strpos). */
+    static boolean indexOfAList(TypedNativeCall n) {
+        boolean listCallee = !(n.callee().parameters().get(0)
+                .multiplicity() instanceof Multiplicity.Bounded pb
+                && pb.upper() != null && pb.upper() <= 1);
+        return listCallee || n.args().get(0).info().type() != Type.Primitive.STRING;
     }
 
-    /** {@link NamedRule#SORT_TIES_AS_WRITTEN}: a mixed list's plain sort with equal numbers of different types in
-     *  the written order; any other sort by its own rule. */
-    static SqlExpr sortTiesAsWritten(TypedNativeCall n, List<SqlExpr> args) {
-        if (n.args().size() == 1 && !Stamps.atMostOne(n.args().get(0))) {
-            SqlExpr.TaggedList mixed = asTaggedList(n.args().get(0), args.get(0));
-            if (mixed != null) {
-                return TaggedLists.sort(mixed, "_tls", TaggedLists.Ties.AS_WRITTEN);
+    /** A Variant's position: among Variants only identity decides (register S401), refused by name; among values
+     *  of other types alone it is never found. */
+    static boolean indexOfNothing(TypedNativeCall n) {
+        return com.legend.compiler.spec.typed.VariantEquality.between(n.args().get(0), n.args().get(1))
+                == com.legend.compiler.spec.typed.VariantEquality.Verdict.DISJOINT;
+    }
+
+    /** The list a list's {@code indexOf} searches: the operand conforms to the list contract by stamp (asList) and
+     *  COMPACTS on the value lane (§5 positional consumer — R1 instrument). */
+    static SqlExpr indexOfsList(TypedNativeCall n, List<SqlExpr> args) {
+        return CollectionLanes.compactIfValueLane(n.args().get(0),
+                PureSql.asList(args.get(0), !isToOne(n.args().get(0))));
+    }
+
+    /** The 0-based place of {@code needle} in {@code list} by the database's own position, -1 on a miss. */
+    static SqlExpr positionIn(SqlExpr list, SqlExpr needle) {
+        return new SqlExpr.Call(SqlFn.MINUS, List.of(
+                new SqlExpr.Call(SqlFn.COALESCE, List.of(
+                        new SqlExpr.Call(SqlFn.LIST_POSITION, List.of(list, needle)),
+                        new SqlExpr.IntLit(0))),
+                new SqlExpr.IntLit(1)));
+    }
+
+    /** A String's {@code indexOf}: the substring search, with and without a start. */
+    static SqlExpr indexOfText(List<SqlExpr> args) {
+        if (args.size() == 3) {
+            // PURE's indexOf(s, sub, from) (A3, piece 2; register S134): Java's String.indexOf(sub, from) --
+            // a 0-based from clamped to [0, the length] (a from past the end finds the empty text at the
+            // length, and nothing else), a 0-based hit, -1 on a miss. Search the suffix that starts at from,
+            // re-base a hit. The upper clamp is the database's (the text's length) and only an empty search
+            // can tell it: it is folded away for a from no literal above 0 and for a non-empty literal search
+            // (facts of the program's constants; the A3 review's P2-S2, 2026-11-20)
+            SqlExpr from = args.get(2);
+            Long f0 = from instanceof SqlExpr.IntLit il ? il.value() : null;
+            boolean clampAtLength = (f0 == null || f0 > 0)
+                    && !(args.get(1) instanceof SqlExpr.StringLit sl && !sl.value().isEmpty());
+            SqlExpr from0 = f0 != null
+                    ? new SqlExpr.IntLit(Math.max(f0, 0))
+                    : SqlExpr.Call.of(SqlFn.GREATEST, from, new SqlExpr.IntLit(0));
+            if (clampAtLength) {
+                from0 = SqlExpr.Call.of(SqlFn.LEAST, from0, SqlExpr.Call.of(SqlFn.LENGTH, args.get(0)));
             }
+            SqlExpr from1 = from0 instanceof SqlExpr.IntLit il0
+                    ? new SqlExpr.IntLit(il0.value() + 1)
+                    : SqlExpr.Call.of(SqlFn.PLUS, from0, new SqlExpr.IntLit(1));
+            SqlExpr suffix = new SqlExpr.Call(SqlFn.SUBSTRING, List.of(args.get(0), from1));
+            SqlExpr k = new SqlExpr.Call(SqlFn.STRPOS, List.of(suffix, args.get(1)));
+            return new SqlExpr.Case(List.of(new SqlExpr.Case.When(
+                    SqlExpr.Call.of(SqlFn.GREATER, k, new SqlExpr.IntLit(0)),
+                    SqlExpr.Call.of(SqlFn.MINUS, SqlExpr.Call.of(SqlFn.PLUS, k, from0),
+                            new SqlExpr.IntLit(1)))),
+                    new SqlExpr.IntLit(-1), SqlExpr.Reason.OPERATOR);
         }
-        return ownRule(n).apply(n, args);
+        // PURE's indexOf(s, sub) (A3 of the compatibility program, piece 2, 2026-11-19; the user's D1; register
+        // S134): Java's String.indexOf -- 0-based, -1 on a miss. STRPOS is 1-based with 0 on a miss, so minus
+        // one is exact for both. legend-engine's 1-based locate is what the islands and the ###Relational
+        // dynaFunctions say by name (sqlPosition, above); the legend-engine door marks or refuses a store-routed
+        // call
+        return SqlExpr.Call.of(SqlFn.MINUS, new SqlExpr.Call(SqlFn.STRPOS, args), new SqlExpr.IntLit(1));
     }
 
-    /** {@link NamedRule#EXTREME_KEEPS_THE_FOLDS_TIE}: the call's own extreme with a tie kept as upstream's fold
-     *  keeps it. */
-    static SqlExpr extremeKeepingTheFoldsTie(TypedNativeCall n, List<SqlExpr> args) {
-        com.legend.model.FunctionId id = n.callee().id();
-        if (Pure.AT_COLLECTION_GREATEST.contains(id)) {
-            return greatestElement(n, args, true);
-        }
-        if (Pure.AT_COLLECTION_LEAST.contains(id)) {
-            return leastElement(n, args, true);
-        }
-        if (com.legend.model.FunctionId.all(Pure.AT_DATE_MIN, Pure.AT_MATH_MIN, Pure.AT_COLLECTION_MIN).contains(id)) {
-            return leastOf(n, args, true);
-        }
-        if (com.legend.model.FunctionId.all(Pure.AT_DATE_MAX, Pure.AT_MATH_MAX, Pure.AT_COLLECTION_MAX).contains(id)) {
-            return greatestOf(n, args, true);
-        }
-        throw new IllegalStateException("no extreme's rule for " + id + ": an edition's row named one");
-    }
-
-    /** {@link NamedRule#EXTREME_OF_TWO_IN_THE_DATABASES_TYPE}: {@code max} or {@code min} of an Integer and a Float
-     *  as legend-engine's own CASE over the two, the Integer converted to a Float -- a Float whichever wins, the type
-     *  the database gives that CASE over two columns. Any other call: the rule that keeps a tie's own element
-     *  ({@link #extremeKeepingTheFoldsTie}). */
-    static SqlExpr extremeOfTwoInTheDatabasesType(TypedNativeCall n, List<SqlExpr> args) {
-        if (args.size() != 2 || n.args().size() != 2) {
-            return extremeKeepingTheFoldsTie(n, args);
-        }
-        Type left = SideEqualities.typedClass(n.args().get(0).info().type());
-        Type right = SideEqualities.typedClass(n.args().get(1).info().type());
-        boolean wholeFirst = left == Type.Primitive.INTEGER && right == Type.Primitive.FLOAT;
-        boolean wholeSecond = left == Type.Primitive.FLOAT && right == Type.Primitive.INTEGER;
-        if (!wholeFirst && !wholeSecond) {
-            return extremeKeepingTheFoldsTie(n, args);
-        }
-        if (writtenNumber(n.args().get(0)) && writtenNumber(n.args().get(1))) {
-            // two WRITTEN values: legend-engine's CASE over two literals answers the winner in its own type inside a
-            // store query too (run on legend-engine's H2 2026-11-27: max(3, 3.0) there is 3, max(3.0, 3) is 3.0,
-            // min(2, 2.5) is 2 -- the database folds the CASE to the literal it picks), which is the other rule's answer
-            return extremeKeepingTheFoldsTie(n, args);
-        }
-        SqlExpr first = wholeFirst ? new SqlExpr.Cast(args.get(0), SqlType.Scalar.DOUBLE, SqlExpr.Reason.OPERATOR)
-                : args.get(0);
-        SqlExpr second = wholeSecond ? new SqlExpr.Cast(args.get(1), SqlType.Scalar.DOUBLE, SqlExpr.Reason.OPERATOR)
-                : args.get(1);
-        // the CASE legend-engine writes (max: case when l < r then r else l end; min: case when r < l then r else l
-        // end), so a NULL argument answers on every database what legend-engine's own statement answers there -- a
-        // database's GREATEST and LEAST do not agree on one (the third review of 2026-11-27, L6: NULL on MySQL,
-        // MariaDB and Snowflake, the other argument on DuckDB and Postgres)
-        SqlExpr picksSecond = Pure.AT_MATH_MAX.contains(n.callee().id())
-                ? SqlExpr.Call.of(SqlFn.LESS, first, second) : SqlExpr.Call.of(SqlFn.LESS, second, first);
-        return new SqlExpr.Case(List.of(new SqlExpr.Case.When(picksSecond, second)), first, SqlExpr.Reason.OPERATOR);
-    }
-
-    private static boolean writtenNumber(TypedSpec side) {
-        return side instanceof com.legend.compiler.spec.typed.TypedCInteger
-                || side instanceof com.legend.compiler.spec.typed.TypedCFloat;
-    }
-
-    /** Whether upstream writes {@code n}'s {@code min} as a FOLD over the list (the Number and the date overloads:
-     *  {@code fold({n, m | min($n, $m)}, at(0))}, which keeps the LATER element of a tie) and not as the generic
-     *  {@code sort()->first()} (the FIRST written, the sort being stable): read in the pinned sources and run on all
-     *  three upstream runtimes, 2026-11-26 ({@code [3, 3.0]->min()} is the Float, {@code [3, 3.0]->least()} and
-     *  {@code [3, 3.0, 'a']->min()} the Integer; docs/records/edition-homework/upstream-step6/answers.md, group E).
-     *  Their {@code max} keeps the last written either way. */
-    private static boolean aFold(TypedNativeCall n) {
-        return !Pure.AT_COLLECTION_MIN.contains(n.callee().id());
+    /** The optional-needle {@code in}: false for the empty needle, else {@code in}'s answer, never NULL. */
+    static Rule inOfOptionalRule(Rule in) {
+        return (n, args) -> args.get(0) instanceof SqlExpr.NullLit ? new SqlExpr.BoolLit(false)
+                : SqlExpr.Call.of(SqlFn.COALESCE, in.apply(n, args), new SqlExpr.BoolLit(false));
     }
 
     /** {@code hasSameElements} over sides that read the row or the element it stands in: refused by name
@@ -3980,32 +3950,38 @@ final class Scalars {
                 + " sides with let, outside the lambda, then compare them");
     }
 
-    /** The product's own rule for {@code n}, which a named rule falls back to for the calls it does not rewrite. */
-    private static Rule ownRule(TypedNativeCall n) {
-        Rule rule = RULES.get(n.callee().id());
+    /** The rule registered for the function {@code id}. */
+    static Rule ruleOf(com.legend.model.FunctionId id) {
+        Rule rule = RULES.get(id);
         if (rule == null) {
-            throw new IllegalStateException("no rule for " + n.callee().id() + ": an edition's row named one");
+            throw new IllegalStateException("no rule is registered for " + id);
         }
         return rule;
     }
 
-    /** min: the least of a list, of several arguments, or by a comparator. {@code upstreamTies}: on a tie keep upstream's
-     *  element (MixedEncoding.TiePick), not lite's. */
-    static SqlExpr leastOf(TypedNativeCall n, List<SqlExpr> args, boolean upstreamTies) {
+    /** Which element an extreme keeps of several that hold the winning value: of a list whose elements each carry
+     *  their kind, at the end of a mixed list's sort, and of several arguments. */
+    record TieRule(MixedEncoding.TiePick ofAList, TaggedLists.Ties sorted, MixedEncoding.TiePick ofArguments) {
+        /** Lite's own, by the order of types: the least of equal numbers an exact one. */
+        static final TieRule LEAST_TYPE = new TieRule(MixedEncoding.TiePick.LEAST_TYPE, TaggedLists.Ties.BY_TYPE,
+                MixedEncoding.TiePick.LEAST_TYPE);
+        /** Lite's own, by the order of types: the greatest of equal numbers a Float. */
+        static final TieRule GREATEST_TYPE = new TieRule(MixedEncoding.TiePick.GREATEST_TYPE,
+                TaggedLists.Ties.BY_TYPE, MixedEncoding.TiePick.GREATEST_TYPE);
+    }
+
+    /** min: the least of a list, of several arguments, or by a comparator; a tie kept as {@code ties} says. */
+    static SqlExpr leastOf(TypedNativeCall n, List<SqlExpr> args, TieRule ties) {
         MixedEncoding.MixedElems mx = args.size() == 1 ? MixedEncoding.mixedElems(n.args().get(0), args.get(0)) : null;
         if (mx != null) {
             refuseRealTies(n.args().get(0), "least element");
-            return mx.tagged(SqlExpr.Call.of(SqlFn.LIST_MIN, mx.valList()),
-                    !upstreamTies ? MixedEncoding.TiePick.LEAST_TYPE
-                            : aFold(n) ? MixedEncoding.TiePick.LAST_WRITTEN : MixedEncoding.TiePick.FIRST_WRITTEN);
+            return mx.tagged(SqlExpr.Call.of(SqlFn.LIST_MIN, mx.valList()), ties.ofAList());
         }
         // a MIXED list's extreme: an end of its sort, by kind, then value (E-R4; O2's D2, 2026-11-13)
         SqlExpr.TaggedList mixedList = args.size() == 1 ? asTaggedList(n.args().get(0), args.get(0)) : null;
         if (mixedList != null && !isToOne(n.args().get(0))) {
             refuseRealTies(n.args().get(0), "least element");
-            return TaggedLists.first(TaggedLists.sort(mixedList, "_tlx",
-                    !upstreamTies ? TaggedLists.Ties.BY_TYPE
-                            : aFold(n) ? TaggedLists.Ties.LAST_WRITTEN_FIRST : TaggedLists.Ties.AS_WRITTEN));
+            return TaggedLists.first(TaggedLists.sort(mixedList, "_tlx", ties.sorted()));
         }
         if (args.size() == 2 && args.get(1) instanceof SqlExpr.Lambda cmp) {
             // a TO-ONE collection is its own extreme — but a
@@ -4021,8 +3997,7 @@ final class Scalars {
                 refuseRealTies(n.args(), "least element");
             }
             return ma != null
-                    ? ma.tagged(SqlExpr.Call.of(SqlFn.LIST_MIN, ma.valList()),
-                            upstreamTies ? MixedEncoding.TiePick.FIRST_WRITTEN : MixedEncoding.TiePick.LEAST_TYPE)
+                    ? ma.tagged(SqlExpr.Call.of(SqlFn.LIST_MIN, ma.valList()), ties.ofArguments())
                     : new SqlExpr.Call(SqlFn.LEAST, args);
         }
         SqlExpr fused = reducedOverRelation(args.get(0), SqlAgg.Fn.MIN);
@@ -4035,21 +4010,18 @@ final class Scalars {
     
     }
 
-    /** max: the greatest of a list, of several arguments, or by a comparator. {@code upstreamTies}: on a tie keep upstream's
-     *  element (MixedEncoding.TiePick), not lite's. */
-    static SqlExpr greatestOf(TypedNativeCall n, List<SqlExpr> args, boolean upstreamTies) {
+    /** max: the greatest of a list, of several arguments, or by a comparator; a tie kept as {@code ties} says. */
+    static SqlExpr greatestOf(TypedNativeCall n, List<SqlExpr> args, TieRule ties) {
         MixedEncoding.MixedElems mx = args.size() == 1 ? MixedEncoding.mixedElems(n.args().get(0), args.get(0)) : null;
         if (mx != null) {
             refuseRealTies(n.args().get(0), "greatest element");
-            return mx.tagged(SqlExpr.Call.of(SqlFn.LIST_MAX, mx.valList()),
-                    upstreamTies ? MixedEncoding.TiePick.LAST_WRITTEN : MixedEncoding.TiePick.GREATEST_TYPE);
+            return mx.tagged(SqlExpr.Call.of(SqlFn.LIST_MAX, mx.valList()), ties.ofAList());
         }
         // a MIXED list's extreme: an end of its sort, by kind, then value (E-R4; O2's D2, 2026-11-13)
         SqlExpr.TaggedList mixedList = args.size() == 1 ? asTaggedList(n.args().get(0), args.get(0)) : null;
         if (mixedList != null && !isToOne(n.args().get(0))) {
             refuseRealTies(n.args().get(0), "greatest element");
-            return TaggedLists.last(TaggedLists.sort(mixedList, "_tlx",
-                    upstreamTies ? TaggedLists.Ties.AS_WRITTEN : TaggedLists.Ties.BY_TYPE));
+            return TaggedLists.last(TaggedLists.sort(mixedList, "_tlx", ties.sorted()));
         }
         if (args.size() == 2 && args.get(1) instanceof SqlExpr.Lambda cmp) {
             // (same singleton-list-literal guard as min)
@@ -4063,8 +4035,7 @@ final class Scalars {
                 refuseRealTies(n.args(), "greatest element");
             }
             return ma != null
-                    ? ma.tagged(SqlExpr.Call.of(SqlFn.LIST_MAX, ma.valList()),
-                            upstreamTies ? MixedEncoding.TiePick.FIRST_WRITTEN : MixedEncoding.TiePick.GREATEST_TYPE)
+                    ? ma.tagged(SqlExpr.Call.of(SqlFn.LIST_MAX, ma.valList()), ties.ofArguments())
                     : new SqlExpr.Call(SqlFn.GREATEST, args);
         }
         SqlExpr fused = reducedOverRelation(args.get(0), SqlAgg.Fn.MAX);
@@ -4077,21 +4048,18 @@ final class Scalars {
     
     }
 
-    /** greatest: the greatest element of ONE collection. {@code upstreamTies}: on a tie keep upstream's
-     *  element (MixedEncoding.TiePick), not lite's. */
-    static SqlExpr greatestElement(TypedNativeCall n, List<SqlExpr> args, boolean upstreamTies) {
+    /** greatest: the greatest element of ONE collection; a tie kept as {@code ties} says. */
+    static SqlExpr greatestElement(TypedNativeCall n, List<SqlExpr> args, TieRule ties) {
         MixedEncoding.MixedElems mx = MixedEncoding.mixedElems(n.args().get(0), args.get(0));
         if (mx != null) {
             refuseRealTies(n.args().get(0), "greatest element");
-            return mx.tagged(SqlExpr.Call.of(SqlFn.LIST_MAX, mx.valList()),
-                    upstreamTies ? MixedEncoding.TiePick.LAST_WRITTEN : MixedEncoding.TiePick.GREATEST_TYPE);
+            return mx.tagged(SqlExpr.Call.of(SqlFn.LIST_MAX, mx.valList()), ties.ofAList());
         }
         // a MIXED list's extreme: an end of its sort, by kind, then value (E-R4; O2's D2, 2026-11-13)
         SqlExpr.TaggedList mixedList = asTaggedList(n.args().get(0), args.get(0));
         if (mixedList != null && !isToOne(n.args().get(0))) {
             refuseRealTies(n.args().get(0), "greatest element");
-            return TaggedLists.last(TaggedLists.sort(mixedList, "_tlx",
-                    upstreamTies ? TaggedLists.Ties.AS_WRITTEN : TaggedLists.Ties.BY_TYPE));
+            return TaggedLists.last(TaggedLists.sort(mixedList, "_tlx", ties.sorted()));
         }
         return isToOne(n.args().get(0))
                 ? args.get(0)
@@ -4099,21 +4067,18 @@ final class Scalars {
     
     }
 
-    /** least: the least element of ONE collection. {@code upstreamTies}: on a tie keep upstream's
-     *  element (MixedEncoding.TiePick), not lite's. */
-    static SqlExpr leastElement(TypedNativeCall n, List<SqlExpr> args, boolean upstreamTies) {
+    /** least: the least element of ONE collection; a tie kept as {@code ties} says. */
+    static SqlExpr leastElement(TypedNativeCall n, List<SqlExpr> args, TieRule ties) {
         MixedEncoding.MixedElems mx = MixedEncoding.mixedElems(n.args().get(0), args.get(0));
         if (mx != null) {
             refuseRealTies(n.args().get(0), "least element");
-            return mx.tagged(SqlExpr.Call.of(SqlFn.LIST_MIN, mx.valList()),
-                    upstreamTies ? MixedEncoding.TiePick.FIRST_WRITTEN : MixedEncoding.TiePick.LEAST_TYPE);
+            return mx.tagged(SqlExpr.Call.of(SqlFn.LIST_MIN, mx.valList()), ties.ofAList());
         }
         // a MIXED list's extreme: an end of its sort, by kind, then value (E-R4; O2's D2, 2026-11-13)
         SqlExpr.TaggedList mixedList = asTaggedList(n.args().get(0), args.get(0));
         if (mixedList != null && !isToOne(n.args().get(0))) {
             refuseRealTies(n.args().get(0), "least element");
-            return TaggedLists.first(TaggedLists.sort(mixedList, "_tlx",
-                    upstreamTies ? TaggedLists.Ties.AS_WRITTEN : TaggedLists.Ties.BY_TYPE));
+            return TaggedLists.first(TaggedLists.sort(mixedList, "_tlx", ties.sorted()));
         }
         return isToOne(n.args().get(0))
                 ? args.get(0)

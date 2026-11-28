@@ -157,6 +157,117 @@ public final class SideEqualities {
                 bothEmptyOnly ? sameOnlyWhereBothEmpty(ctes, eRows, aRows) : null);
     }
 
+    /** A side bound once: the expression that holds its value where the comparison is written (its one list, or
+     *  its one value), and its typed rows, for a database that compares rows. */
+    public record Bound(SqlExpr value, SqlQuery rows) {
+    }
+
+    private static final String SINGLE = "__v";
+
+    /** A side's typed rows ({@code cte}) as its one value: {@code __v}, the least of its values (a one-valued side's
+     *  value; NULL where it has none). */
+    static SqlQuery single(String cte, SqlQuery rows) {
+        OutputCol o = new OutputCol(SINGLE, rows.outputs().get(0).type(), true);
+        return new SqlSelect(List.of(new SqlSelect.Projection(new SqlAgg.Reducer(SqlAgg.Fn.MIN,
+                List.of(SqlExpr.Column.of(cte, rows.outputs(), O)), false, List.of()), SINGLE, o)), false,
+                new SqlSource.Table(cte, cte, rows.outputs(), false, java.util.Map.of(), com.legend.sql.NameQuoting.BARE),
+                null, List.of(), null, null, List.of(), null, null, List.of(o));
+    }
+
+    /** Whether a value of {@code kind} carried as {@code held} is carried as that kind's own SQL type (a whole
+     *  number, a Decimal, a Float, a String, a Boolean, a day as the database's DATE), or, a date-time, as the
+     *  database's TIMESTAMP or its written text: the carriers the product's comparison of two values reads by
+     *  their Pure type alone. */
+    private static boolean heldAsItsKind(Type kind, SqlType held) {
+        if (kind == Type.Primitive.DATE_TIME) {
+            return held == SqlType.Scalar.TIMESTAMP || held == SqlType.Scalar.TEMPORAL_TEXT;
+        }
+        return (kind == Type.Primitive.INTEGER || kind == Type.Primitive.DECIMAL || kind == Type.Primitive.FLOAT
+                || kind == Type.Primitive.STRING || kind == Type.Primitive.BOOLEAN
+                || kind == Type.Primitive.STRICT_DATE) && kind.equals(Type.kindOfSqlType(held));
+    }
+
+    /** {@code list}, a side's folded list ({@link #listed}: no list where the side has no row), as a list always:
+     *  the empty list of its type where it is none. */
+    private static SqlExpr orTheEmptyList(SqlExpr list, SqlQuery listed) {
+        return SqlExpr.Call.of(SqlFn.COALESCE, list, new SqlExpr.Cast(CanonicalRenderSql.emptyArray(),
+                listed.outputs().get(0).type(), SqlExpr.Reason.OPERATOR));
+    }
+
+    /** {@link #listed} with the side's one value beside its list ({@code __v}, as {@link #single} reads it): one
+     *  read of the rows for both. */
+    private static SqlQuery listedWithItsOne(String cte, SqlQuery rows) {
+        SqlSelect list = (SqlSelect) listed(cte, rows);
+        SqlSelect one = (SqlSelect) single(cte, rows);
+        List<SqlSelect.Projection> both = new ArrayList<>(list.projections());
+        both.addAll(one.projections());
+        List<OutputCol> outs = new ArrayList<>(list.outputs());
+        outs.addAll(one.outputs());
+        return new SqlSelect(both, false, list.from(), null, List.of(), null, null, List.of(), null, null, outs);
+    }
+
+    /**
+     * AN ASSERT OF TWO SIDES AS THE PRODUCT'S OWN COMPARISON OF THEM, EACH SIDE BOUND ONCE (step 6B, slice 6): each
+     * side's values as its plan types them ({@link #valueRows}), computed once as a common table; its one list read
+     * from it ({@link #listed}), and, for a side that holds at most one value, that value ({@link #single});
+     * {@code same}, the PRODUCT'S lowering of the comparison over the two bound sides, is the verdict -- no reading
+     * of the two is decided here (until this slice {@link #values} decided for itself how a date, an exact number
+     * beside a Decimal and two kinds never equal are read: a second set of the decisions {@code Equalities} makes).
+     * Each side's list rides the failure's record, as {@link #values} records it. Null where a side's value has no
+     * type the row can carry.
+     *
+     * @param eOne whether the expected side holds at most one value: bound as that value, as the product lowers
+     *             such a side
+     * @param aOne the same of the actual side
+     */
+    public static @com.legend.base.Nullable Compared boundOnce(SqlQuery eWrapped, Type eKind, boolean eOne,
+            SqlQuery aWrapped, Type aKind, boolean aOne, java.util.function.BiFunction<Bound, Bound, SqlExpr> same) {
+        SqlQuery eRows = valueRows(eWrapped);
+        SqlQuery aRows = valueRows(aWrapped);
+        // (each side held as its own kind's SQL type, the two of ONE kind: a Decimal a store read carries as its
+        // text, a JSON-carried value, a day carried as a text, an Integer beside a Decimal are read by the member
+        // that reads them, values -- the product's comparison of two expressions reads their Pure types, and a
+        // carrier that is another type would meet it as that type; the review of slice 6, findings 1, 3, 5 and 7)
+        // (a side of kind Nil holds no value whatever it is carried as: the product reads only whether the OTHER
+        // side holds anything, so the two kinds need not be one and the Nil side's carrier is not read)
+        boolean nil = PlatformTypes.isNil(eKind) || PlatformTypes.isNil(aKind);
+        if (eRows == null || aRows == null || !nil && !eKind.equals(aKind)
+                || !PlatformTypes.isNil(eKind) && !heldAsItsKind(eKind, eRows.outputs().get(0).type())
+                || !PlatformTypes.isNil(aKind) && !heldAsItsKind(aKind, aRows.outputs().get(0).type())) {
+            return null;
+        }
+        // (a side of at most one value: its one value read beside its list, by the one read of its rows)
+        // (a side of at most one value is read as that ONE value alone where the other side is too: its list would
+        // be the list of it, and the record lists the value -- one aggregate for the side, where the member this
+        // replaces wrote a list's; beside a many-valued side its list is read too, for the pairing below)
+        boolean bothOne = eOne && aOne;
+        SqlQuery eList = bothOne ? single("__e", eRows) : eOne ? listedWithItsOne("__e", eRows) : listed("__e", eRows);
+        SqlQuery aList = bothOne ? single("__a", aRows) : aOne ? listedWithItsOne("__a", aRows) : listed("__a", aRows);
+        // (the expected side is read before the actual, as values reads them)
+        SqlSource from = cross(new SqlSource.Subselect(aList, "a", null), new SqlSource.Subselect(eList, "e", null));
+        SqlExpr eValue = SqlExpr.Column.of("e", eList.outputs(), eOne ? SINGLE : LISTED);
+        SqlExpr aValue = SqlExpr.Column.of("a", aList.outputs(), aOne ? SINGLE : LISTED);
+        // (ONE value against a list: the product writes the one value as the list of it, the empty list where it
+        // holds none -- and a side's list folded from no rows is no list at all, which is the empty list here: the
+        // two must be one thing. Two folded lists need nothing: both none is both the same. Measured, the no-Bazel
+        // loop: an empty optional value against an empty computed list failed its assert)
+        // (never beside a Nil side: the product reads the other side's emptiness by its length, for which no list
+        // is no element already; and the empty list of a type is no SQL H2 has -- measured 2026-11-28, a syntax
+        // error there)
+        if (eOne != aOne && !nil) {
+            if (aOne) {
+                eValue = orTheEmptyList(eValue, eList);
+            } else {
+                aValue = orTheEmptyList(aValue, aList);
+            }
+        }
+        SqlExpr holds = same.apply(new Bound(eValue, cteRows("__e", eRows)), new Bound(aValue, cteRows("__a", aRows)));
+        return new Compared(List.of(new SqlWith.Cte("__e", eRows), new SqlWith.Cte("__a", aRows)), from, holds,
+                bothOne ? List.of(new Held(eValue, eList.outputs().get(0).type(), eKind, false),
+                        new Held(aValue, aList.outputs().get(0).type(), aKind, false))
+                        : List.of(held("e", eList, eKind), held("a", aList, aKind)));
+    }
+
     /**
      * TWO SIDES NEVER EQUAL UNLESS BOTH ARE EMPTY, EVERY VALUE OF BOTH STILL READ: a query's answer for two sides of
      * two kinds (the edition program's step 6, its closing batch; the user, 2026-11-27: "Build 3"). Pure evaluates
@@ -1129,6 +1240,17 @@ public final class SideEqualities {
         return new SqlExpr.Cast(written, SqlType.Scalar.TIMESTAMP, SqlExpr.Reason.JUDGE);
     }
 
+    /** {@code v}, a date carried as its written text, as the instant it writes where it is written with a time
+     *  ({@link #instantOfText}); no value for a year, a year-month or a day: none is an instant, so none equals a
+     *  date-time. What a list declared the abstract {@code Date} is read by beside held date-times (step 6B, slice 5:
+     *  read as an instant whatever it was, a year in such a list failed the query where the answer is false). */
+    static SqlExpr instantOfTextOrNone(SqlExpr v) {
+        return new SqlExpr.Case(List.of(new SqlExpr.Case.When(
+                SqlExpr.Call.of(SqlFn.GREATER, SqlExpr.Call.of(SqlFn.STRPOS, v, new SqlExpr.StringLit("T")),
+                        new SqlExpr.IntLit(0)),
+                instantOfText(v))), new SqlExpr.NullLit(), SqlExpr.Reason.JUDGE);
+    }
+
     /** Whether a side's typed rows CTE ({@code cte}) holds no row: emptiness by the rows, never by the list (a database's
      *  list of no rows is NULL on one and {@code []} on another: SQLite's json_group_array; batch 2's audit, HIGH 1). */
     static SqlExpr noRows(String cte, SqlQuery rows) {
@@ -1169,7 +1291,7 @@ public final class SideEqualities {
     /** Whether {@code left} and {@code right}, the two sides of a comparison of numbers one of which is declared
      *  {@code Number}, each hold values of ONE kind the query's own text names -- the kind of the value under each
      *  side's upcast ({@code MixedEncoding.kindThroughUpcasts}) -- and the two kinds can be equal by the product's
-     *  number rule ({@code NumberFamilies.TWO_FAMILIES}): an Integer side against a Decimal side, two Float sides.
+     *  number rule ({@code KindFamilies.EXACT_TOGETHER}): an Integer side against a Decimal side, two Float sides.
      *  One reading for a side lowered as a value ({@code Equalities.heldAsOneKind}) and for the planner
      *  ({@code planner.RootComparison}), so the two cannot disagree. False for a side whose kind the text does not
      *  name (a column, a conditional, arithmetic: what it holds is its value's to say), and for sides declared the
@@ -1183,7 +1305,7 @@ public final class SideEqualities {
         }
         String l = MixedEncoding.kindThroughUpcasts(left);
         String r = MixedEncoding.kindThroughUpcasts(right);
-        return l != null && r != null && NumberFamilies.TWO_FAMILIES.canEqual(l, r);
+        return l != null && r != null && KindFamilies.EXACT_TOGETHER.canEqual(l, r);
     }
 
     private static boolean number(Type t) {

@@ -283,7 +283,16 @@
 >   (`Lowerer.asCondition`); everywhere else -- a kept value, an operand, a window's or an aggregate's input, anything
 >   under `!` or a `forAll` -- the equality answers for its empty side where it is written (`Lowerer.written`,
 >   `lowering.Equalities.emptySidesAsPure`). On lite's route and at legend-pure's door; legend-engine's door answers
->   as legend-engine does, by where the comparison runs (`EditionTable.emptySideIsFalse`).
+>   as legend-engine does, by where the comparison runs (legend-engine's equality is a function of its own,
+>   `Pure.Lite.EQUAL_AS_WRITTEN_IN_PLACE`, read with the call's stamp in `Lowerer.written`; step 6B's slice 7,
+>   2026-11-28: until then the lowering asked the door's table, `EditionTable.emptySideIsFalse`).
+> - **NOT ONE EQUALITY YET, and how it is measured** (the user, 2026-11-28: "Each time I ask the bad code somehow
+>   keeps going up ... How do we make this actually real one equality for real?"): the code that compares two values
+>   was 12,556 lines before step 6B and 13,470 when its slices 1 to 6 landed; the answers converged, the code did
+>   not. The finish line is numbers, in `docs/records/edition-homework/step-6b/ONE-EQUALITY-FINISH-LINE.md`, and
+>   `OneEqualityLedgerTest` holds them: the comparison code only shrinks; its pins move up on the user's own word
+>   alone, never by a dated note; a step is done when its deletion is done and its independent audit is in; every
+>   report leads with the ledger.
 > - **Two codes still, until step 6B** (the architecture audit of step 6's closing batch, 2026-11-27; the user:
 >   "let's do A and then fast follow with B"): two WHOLE sides are compared by one code wherever they stand
 >   (`planner.RootComparison` over `lowering.SideEqualities`, which the test checkers call too); two SINGLE values
@@ -671,6 +680,7 @@ otherwise, which is how it drifted:
 
 | Doc | What it is |
 |---|---|
+| `docs/records/edition-wrap-up-plan-2026-11-28.md` | **How the edition program is wrapped up** (the user, 2026-11-28): where each step stands, what is true today and what may not be claimed yet, the order of what is left (land 6B's slices, the doors, part 2, step 8 re-specified, step 9, step 10, `main`), and what makes a step done |
 | `docs/records/edition-program-START-HERE-2026-11-25.md` | **Start here for the edition program** (the user's rulings of 2026-11-25; branches `claude/compat-b3-nufdlk` and `claude/compat-b2-nufdlk`): every piece of code carries an edition (`lite`, `pure`, `engine`) read only by the typer; the whole context for a session with none -- background, every approach tried and why it was rejected, the rulings verbatim, the measurements, the open decisions, the phases E0c-E7 step by step, how to run every check, the traps. The design is `docs/records/edition-design-2026-11-25.md`, the census `docs/records/edition-census-2026-11-25.md` |
 | `docs/records/database-recheck-2026-11-26/START_HERE.md` | **Start here for lean SQL on every database** (the follow-up to Stage B; the user, 2026-11-26: "we should write down all the research and all the context and any artifacts so we can do it next as a follow up right after B is done"): researched, nothing built. Where each database's SQL blows up and why (a list written more than once per operation; ClickHouse's settings on every statement), fourteen fixes ranked with estimates, every "this database cannot" of ours checked against the vendor and the database, versions against the latest, the defects found, the probe programs, the rules a slice is held to |
 | `docs/TOTAL_WALL_START_HERE_2026_11_11.md` | **Start here for the total-wall program** (branch `claude/total-wall`, the user's go of 2026-11-11): total plan/exec separation, phases A-F, then ONE PR. The orchestrator's handoff: every ruling, the state, what remains in order, the runbook (fast loop, lane rounds, audits, checkpoints), the sessions, and the templates for a fresh worker, lane round and audit |

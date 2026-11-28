@@ -188,6 +188,23 @@ public record PlanEnv(ModelContext ctx, @Nullable String runtimeFqn,
         return style.twoForm(Edition.class, LiteEdition.INSTANCE);
     }
 
+    /**
+     * REFUSES A QUERY TYPED UNDER ONE DOOR'S COMPARISON SETTING AND PLANNED IN ANOTHER'S STYLE (step 6B's slice 7;
+     * the user's ruling, 2026-11-28: "Slice 2 yes refuse"). A door's comparison is a function the type-checker
+     * calls where it types the query ({@code builtin.Comparisons}), so a query typed under lite's setting and
+     * planned in a compatibility door's style would be answered by lite's comparisons under the door's table for
+     * everything else, and the reverse likewise: one program read two ways. Every door types the query under its
+     * own setting ({@code TypedQuery.comparing}) and plans it in its own style; this holds a harness to the same.
+     */
+    public void refuseAnothersSetting(com.legend.compiler.spec.SpecCompiler specs) {
+        com.legend.compiler.spec.CrossTypeRule.Comparing styles = edition().setting().comparing();
+        if (specs.comparing() != styles) {
+            throw new IllegalStateException("a query typed under one door's comparison setting ("
+                    + specs.comparing() + ") is planned in another's style (" + styles + "): type it under the"
+                    + " setting of the style it is planned in (TypedQuery.comparing), as the door does");
+        }
+    }
+
     /** The edition's table for this environment's statements: made for the database they run on, as the runtime's
      *  connections declare it ({@code Compiler.executesOn}), where the edition's rows depend on it. A runtime that
      *  binds model data alone declares none (it runs on the platform's own engine, register S27, which is no database

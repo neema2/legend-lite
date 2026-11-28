@@ -403,7 +403,7 @@ public final class Lowerer {
      *  times it is so reached. */
     private void countPositive(TypedSpec condition, java.util.IdentityHashMap<TypedSpec, int[]> out) {
         if (condition instanceof TypedNativeCall n) {
-            if (isFamily(n, Pure.AT_BOOLEAN_EQUAL) && n.args().size() == 2) {
+            if (isFamily(n, com.legend.builtin.Comparisons.EQUAL) && n.args().size() == 2) {
                 out.computeIfAbsent(n, k -> new int[1])[0]++;
             } else if (isFamily(n, Pure.AT_BOOLEAN_AND) || isFamily(n, Pure.AT_BOOLEAN_OR)) {
                 n.args().forEach(a -> countPositive(a, out));
@@ -431,7 +431,13 @@ public final class Lowerer {
      * {@code call} WRITTEN by its rule over its lowered arguments: the one place the lowering picks a scalar native's
      * rule ({@link Scalars#lower}). Then, for an equality: the mapping's own definition and legend-engine's
      * null-unsafe mode keep the plain {@code =} ({@link NullSemantics#verbatim}); any other is answered for its empty
-     * sides as its audience answers ({@link EditionTable#emptySideIsFalse}, {@link Equalities#emptySidesAsPure}).
+     * sides as Pure answers ({@link Equalities#emptySidesAsPure}), but legend-engine's own equality
+     * ({@code Pure.Lite.EQUAL_AS_WRITTEN_IN_PLACE}) where its call runs inside a store query. That one is by where it
+     * runs (run 2026-11-27 on legend-engine 4.145.0,
+     * {@code docs/records/edition-homework/upstream-step6/answers-request-3-2026-11-27.md}): OUTSIDE any store query
+     * legend-engine's own Java answers as Pure does; INSIDE one it writes the database's comparison -- two plain
+     * nullable columns null-safe, a computed side a plain {@code =} -- which is what the rule writes with no guard
+     * ({@code Equalities.nullArms}, {@code NullSemantics.negate}).
      * Here, because every position passes here: a window's column and a reducer's input never pass {@link #scalar}.
      */
     private SqlExpr written(TypedNativeCall call, List<SqlExpr> args) {
@@ -439,15 +445,25 @@ public final class Lowerer {
         if (verbatimEquality || legacyNullUnsafeEquals) {
             return NullSemantics.verbatim(true, e);
         }
-        if (isFamily(call, Pure.AT_BOOLEAN_EQUAL) && call.args().size() == 2
-                && Scalars.doorsRule(call, features, styled()) == null) {
+        if (isFamily(call, Pure.AT_BOOLEAN_EQUAL) && call.args().size() == 2) {
             // the product's own == of two lists of one compared kind: the one "same values" instruction over the
             // two side values (step 6B, slice 1); a door's rule keeps its own writing
             WholeComparisons planner = wholeComparisons;
-            e = Equalities.asSameValues(call, e, side -> planner == null ? null : planner.sideRows(side));
+            e = Equalities.asSameValues(call, e, side -> planner == null ? null : planner.sideRows(side),
+                    boundSides != null);
         }
-        return isFamily(call, Pure.AT_BOOLEAN_EQUAL) && call.args().size() == 2
-                && styled().edition().emptySideIsFalse(call)
+        if (boundSides != null && wholeComparisons != null && Equalities.membershipList(call) instanceof TypedSpec list
+                && wholeComparisons.sideRows(list) instanceof SqlQuery rows) {
+            // the product's own contains or in over a list side BOUND ONCE (an assert as the membership it means):
+            // the bound rows ride the membership, for a database that has no list membership to read
+            e = Equalities.amongRows(e, rows);
+        }
+        // every equality answers for its empty sides as Pure does, but legend-engine's own inside a store query,
+        // where its statement leaves the database's answer: the FUNCTION says so (Pure.Lite
+        // .EQUAL_AS_WRITTEN_IN_PLACE) and the stamp says where the call runs. Until step 6B's slice 7 the door's
+        // table was asked (EditionTable.emptySideIsFalse)
+        return isFamily(call, com.legend.builtin.Comparisons.EQUAL) && call.args().size() == 2
+                && (!com.legend.builtin.Comparisons.emptySideByPlace(call.callee().id()) || call.outsideStore())
                 ? Equalities.emptySidesAsPure(call, e, positiveConditions.contains(call)) : e;
     }
 
@@ -475,17 +491,42 @@ public final class Lowerer {
      *  it ({@link WholeComparisons}; the edition program's step 6, 2026-11-27): as the body's last statement that
      *  statement is the statement ({@link #wholeAnswer}); inside an expression it is read as one value
      *  ({@link #wholeSides}); so the comparison answers the same wherever it stands. The planner is asked only for
-     *  a comparison the door's table named no rule for ({@link Scalars#doorsRule}): it knows nothing of doors. */
+     *  lite's own comparison (a compatibility door's is a function of its own, lowered by its own rule): it knows
+     *  nothing of doors. */
     public Lowerer withWholeComparisons(WholeComparisons planner) {
         this.wholeComparisons = planner;
         return this;
     }
 
+    /** {@code hasSameElements} of two sides that are list VALUES of one compared kind, as the instruction over the
+     *  two values ({@link Equalities#asSameElements}); null for any other pair (a table has no value, and is never
+     *  lowered as one here: the types say first). */
+    private @com.legend.base.Nullable SqlExpr sameElementsOfTwoValues(TypedNativeCall n, ColumnResolver columns) {
+        if (n.args().size() != 2) {
+            return null;
+        }
+        TypedSpec left = n.args().get(0);
+        TypedSpec right = n.args().get(1);
+        // (a side the types say holds nothing, the written empty list: the two hold the same elements only where
+        // the other is empty too -- Equalities.asSameElements answers it over the two values, with no statement of
+        // its own)
+        boolean nil = PlatformTypes.isNil(left.info().type()) || PlatformTypes.isNil(right.info().type());
+        if (Type.isRelation(left.info().type()) || Type.isRelation(right.info().type())
+                || !(nil || SideEqualities.comparedAsValues(left.info().type(), right.info().type())
+                        || SideEqualities.heldInOneKind(left, right))) {
+            return null;
+        }
+        WholeComparisons planner = wholeComparisons;
+        return Equalities.asSameElements(n, List.of(scalar(left, columns), scalar(right, columns)),
+                side -> planner == null ? null : planner.sideRows(side));
+    }
+
     /** {@code n}, met inside an expression, as the planner's statement for a comparison of two whole sides, one
-     *  value; null where the door named a rule for the call (it is lowered by that rule), or the planner has no
-     *  statement for it. */
+     *  value; null where the planner has no statement for it. */
     private @com.legend.base.Nullable SqlExpr wholeSides(TypedNativeCall n) {
-        if (wholeComparisons == null || Scalars.doorsRule(n, features, styled()) != null) {
+        // (asked only for lite's own == and hasSameElements, each named where this is called: a compatibility
+        // door's comparison is another function, lowered by its own rule, and never reaches here)
+        if (wholeComparisons == null) {
             return null;
         }
         @com.legend.base.Nullable SqlQuery planned = wholeComparisons.insideAnExpression(n);
@@ -509,8 +550,7 @@ public final class Lowerer {
         }
         if (!(root instanceof TypedNativeCall comparison) || comparison.args().size() != 2
                 || !isFamily(comparison, Pure.AT_BOOLEAN_EQUAL)
-                        && !Pure.AT_LEGEND_LITE_HAS_SAME_ELEMENTS.contains(comparison.callee().id())
-                || Scalars.doorsRule(comparison, features, styled()) != null) {
+                        && !Pure.AT_LEGEND_LITE_HAS_SAME_ELEMENTS.contains(comparison.callee().id())) {
             return null;
         }
         return wholeComparisons.asTheStatement(comparison, negated);
@@ -1151,7 +1191,7 @@ public final class Lowerer {
                     && bt.type() != SqlType.Scalar.JSON) {
                 e = PureSql.asList(e, false);
             }
-            e = SqlExpr.Call.of(SqlFn.UNNEST, new SqlExpr.CompactList(e));
+            e = SqlExpr.Call.of(SqlFn.UNNEST, e instanceof SqlExpr.CompactList ? e : new SqlExpr.CompactList(e));
         }
         return new SqlSelect(
                 List.of(new SqlSelect.Projection(e, "value",
@@ -3803,7 +3843,69 @@ public final class Lowerer {
         });
     }
 
+    /** Sides bound once ({@link #overSides}): a typed node met here is written as the value it is bound to, never
+     *  lowered again; null outside such a condition. */
+    private java.util.@com.legend.base.Nullable IdentityHashMap<TypedSpec, SqlExpr> boundSides;
+
+    /**
+     * A COMPARISON OVER SIDES BOUND ONCE (step 6B, slice 6): an assert as the comparison it means, lowered as any
+     * expression is, with each SIDE -- the typed node itself, by identity -- standing for the SQL expression that
+     * already holds its value (a column of the statement the caller composes) and for the rows a database that
+     * compares rows reads ({@code rows}; {@link WholeComparisons#sideRows}). The sides keep their typed trees, so
+     * every decision the equality reads off the query's text (the kind under an upcast, a written literal, a side
+     * that may hold no value) is read exactly as it is for {@code ==} written in a query; bound to named values
+     * ({@link #over}) those would be lost. Anything of the condition that is no bound side and reads a name is
+     * refused: the condition reads its sides alone.
+     */
+    public SqlExpr overSides(TypedSpec condition, java.util.IdentityHashMap<TypedSpec, SqlExpr> values,
+            java.util.IdentityHashMap<TypedSpec, com.legend.sql.SqlQuery> rows) {
+        if (boundSides != null) {
+            throw new IllegalStateException("a condition over bound sides inside another");
+        }
+        // (the planner's statements are for sides it plans itself: here each side is bound already, so the only
+        // thing asked of a planner is a bound side's rows)
+        WholeComparisons planners = wholeComparisons;
+        boundSides = values;
+        wholeComparisons = new WholeComparisons() {
+            @Override
+            public com.legend.sql.@com.legend.base.Nullable SqlQuery asTheStatement(TypedNativeCall comparison,
+                    boolean negated) {
+                return null;
+            }
+
+            @Override
+            public com.legend.sql.@com.legend.base.Nullable SqlQuery insideAnExpression(TypedNativeCall comparison) {
+                return null;
+            }
+
+            @Override
+            public com.legend.sql.@com.legend.base.Nullable SqlQuery everyValueRead(TypedSpec side) {
+                return null;
+            }
+
+            @Override
+            public com.legend.sql.@com.legend.base.Nullable SqlQuery sideRows(TypedSpec side) {
+                return rows.get(side);
+            }
+        };
+        try {
+            return scalar(condition, (var, property) -> {
+                throw new IllegalStateException("a condition over bound sides reads $" + var
+                        + (property == null ? "" : "." + property) + ", which is no side of it");
+            });
+        } finally {
+            boundSides = null;
+            wholeComparisons = planners;
+        }
+    }
+
     SqlExpr scalar(TypedSpec spec, ColumnResolver columns) {
+        if (boundSides != null) {
+            SqlExpr bound = boundSides.get(spec);
+            if (bound != null) {
+                return bound;
+            }
+        }
         SqlExpr r = scalarInner(spec, columns);
         // stamp-vs-shape INVARIANT (throws; LL_STAMP_COUNT=1 = census mode)
         StampCensus.check(spec, r);
@@ -3866,13 +3968,26 @@ public final class Lowerer {
         // is declared many and is ONE value a row (Equalities.oneValue). The final review of the closing batch, X1:
         // asked for a list's length, a number was "empty" on SQLite (its JSON length is 0) and a database error on
         // DuckDB and H2
-        return Equalities.oneValue(where) ? Equalities.isNone(where) : Scalars.emptiness(side, where);
+        return Equalities.oneValue(where) ? Equalities.isNone(where) : Scalars.emptiness(side, withoutEmptySlots(side, where));
+    }
+
+    /** {@code where}, the list value {@code side} lowers to, with its empty slots dropped where it may hold one: a
+     *  slot is no element, so a list of them alone holds nothing (step 6B, slice 5: counted as it stood, an empty
+     *  optional value through a filter was "some", and two sides that both held nothing were not the same). */
+    private static SqlExpr withoutEmptySlots(TypedSpec side, SqlExpr where) {
+        // (a mixed list keeps its own size: its positions are its elements, and a wrapper would hide it from the rule
+        // that counts them -- the audit of slice 5's last fixes, finding 2)
+        // (only where the query's text shows the list is built with such slots: this is a count, no comparison of
+        // two list values, and a filter written on suspicion grew two of core's statements -- the SQL size pin)
+        return Equalities.aList(where) && !(where instanceof SqlExpr.TaggedList || where instanceof SqlExpr.CompactList)
+                && CollectionLanes.buildsEmptySlots(side) ? new SqlExpr.CompactList(where) : where;
     }
 
     /** {@code side}, declared many and read by no statement of its own, evaluated where it stands: the one value
      *  the SQL carries it as, or "none, or some" of the list it is. */
     private static SqlExpr readWhereItStands(TypedSpec side, SqlExpr where) {
-        return Equalities.oneValue(where) ? where : Equalities.noneOrSome(Scalars.emptiness(side, where));
+        return Equalities.oneValue(where) ? where
+                : Equalities.noneOrSome(Scalars.emptiness(side, withoutEmptySlots(side, where)));
     }
 
     /** Every value of {@code side}, a computed list, READ by the planner's statement that folds them to one
@@ -3904,6 +4019,13 @@ public final class Lowerer {
     }
 
     private SqlExpr scalarInner(TypedSpec spec, ColumnResolver columns) {
+        if (boundSides != null) {
+            // (a rule that lowers a side itself, past scalar: a comparison answered by its types reads each side)
+            SqlExpr bound = boundSides.get(spec);
+            if (bound != null) {
+                return bound;
+            }
+        }
         return switch (spec) {
             // a RAW GRID's column names or row-major cells (the planner-driver seam program's S3c, 2026-10-30): the
             // grid's report, written per column its result reports (the keyed plan reads them first, D76); nothing
@@ -4403,7 +4525,8 @@ public final class Lowerer {
             // pure — unrecoverable here (serialization erases identity;
             // PCT inlines captured instances by value): instances keep
             // struct comparison, identity tests ledgered.
-            case TypedNativeCall n when (isFamily(n, Pure.AT_BOOLEAN_EQUAL) || isFamily(n, Pure.AT_BOOLEAN_EQ))
+            case TypedNativeCall n when (isFamily(n, com.legend.builtin.Comparisons.EQUAL)
+                    || isFamily(n, com.legend.builtin.Comparisons.EQ))
                     && InstanceEquality.staticallyDisjoint(n.args()) -> InstanceEquality.disjointAnswer(n.args(),
                             a -> scalar(a, columns));
 
@@ -4584,6 +4707,13 @@ public final class Lowerer {
             // planner's statement for them read as one value (planner.RootComparison.inside); over sides that read
             // the row it stands in it is refused by name, before a side is lowered as a value (a table has none)
             case TypedNativeCall n when Pure.AT_LEGEND_LITE_HAS_SAME_ELEMENTS.contains(n.callee().id()) -> {
+                // two list values of one compared kind: the "same values" instruction in any order over the two
+                // values, as == of two such lists is the instruction in order (step 6B, slice 5) -- wherever it
+                // stands, a list's function too, where no statement of its own can be read
+                SqlExpr values = sameElementsOfTwoValues(n, columns);
+                if (values != null) {
+                    yield values;
+                }
                 SqlExpr planned = wholeSides(n);
                 if (planned == null) {
                     throw Scalars.hasSameElementsInsideAnExpression();
@@ -4606,7 +4736,8 @@ public final class Lowerer {
                         this::sqlTypeOf, s -> scalar(s, columns),
                         () -> "_iq" + aliasCounter++);
                 if (ie == null) {
-                    throw new com.legend.error.NotImplementedException(n.callee().qualifiedName() + " over objects of "
+                    throw new com.legend.error.NotImplementedException(
+                            com.legend.builtin.Comparisons.name(n.callee().qualifiedName()) + " over objects of "
                             + n.args().stream().map(a -> a.info().type().typeName()).toList()
                             + " that carry no identity here: they are compared by their keys or their identity,"
                             + " never as structs (docs/OBJECT_IDENTITY_2026_10_20.md §3.3)");

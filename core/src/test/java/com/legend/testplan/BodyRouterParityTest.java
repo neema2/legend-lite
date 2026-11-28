@@ -1864,7 +1864,8 @@ class BodyRouterParityTest {
             Sessions.Session session = Sessions.borrowed(c);
             // the engine-text natives' answer is the compatibility edge's (S309, RULED by the user 2026-11-14: the
             // product refuses it by name), so the golden is read through the edge's style
-            Execution.run(typed(ctx, query), runtime, com.legend.exec.SessionSource.given(session),
+            Execution.run(typed(ctx, query).comparing(com.legend.testing.Lean.settingOf(com.legend.edge.PureText.UPSTREAM)),
+                    runtime, com.legend.exec.SessionSource.given(session),
                     com.legend.exec.PlanSessions.of(session), com.legend.exec.ProductRun.Establish.AS_GIVEN,
                     java.util.Set.of(), com.legend.edge.PureText.UPSTREAM, new com.legend.result.Output.Rows(capture),
                     com.legend.result.Batcher.DEFAULT_CAPACITY);
@@ -2169,7 +2170,6 @@ class BodyRouterParityTest {
                     st.execute(sql);
                 }
             }
-            TypedQuery q = typed(ctx, body);
             RawLedger.Recorder recorder = new RawLedger.Recorder();
             // a run under the compatibility rules is handed the edge, which records the ledger; lite's own records
             // none (the plan-as-data design's step 8, 2026-11-08: an edge implies the compatibility rules)
@@ -2185,6 +2185,9 @@ class BodyRouterParityTest {
                             || body.contains("meta::legend::executeLegendQuery(")
                             ? ExecuteOptions.NONE.withStyle(com.legend.edge.PureText.UPSTREAM)
                             : ExecuteOptions.NONE).withJudgeMode(judgeFor(body, mode));
+            // (typed under the setting of the door whose style the options plan in, as that door types a body: one
+            // typed under one setting and planned in another's style is refused since step 6B's slice 7)
+            TypedQuery q = com.legend.testing.Program.asItsStylesDoorTypes(options).apply(typed(ctx, body));
             Capture capture = new Capture();
             // every statement the body sends, recorded on the connection it is handed (2026-11-09: the product's
             // process-wide observer is gone)

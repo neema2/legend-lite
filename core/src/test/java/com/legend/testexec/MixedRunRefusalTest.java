@@ -28,7 +28,9 @@ class MixedRunRefusalTest {
     private static void run(ExecuteOptions options, EdgeRun hook) throws Exception {
         try (Connection c = TestBackends.platform().open()) {
             var ctx = Compiler.compileModel(StorelessRuntime.with(MODEL, Databases.PLATFORM));
-            TestExecution.runProgram(Compiler.query(ctx, BODY), StorelessRuntime.RUNTIME,
+            TestExecution.runProgram(
+                    com.legend.testing.Program.asItsStylesDoorTypes(options).apply(Compiler.query(ctx, BODY)),
+                    StorelessRuntime.RUNTIME,
                     com.legend.exec.SessionSource.given(com.legend.testbackend.TestSessions.over(c)), null, hook,
                     options);
         }

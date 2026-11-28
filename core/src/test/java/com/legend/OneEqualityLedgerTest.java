@@ -1,0 +1,142 @@
+// Copyright 2026 Legend Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package com.legend;
+
+import com.legend.testing.SourceFiles;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * ONE EQUALITY IS MEASURED BY WHAT IS DELETED (the user, 2026-11-28: "Each time I ask the bad code somehow keeps
+ * going up and you keep telling me it's still not merged even though that is the stated goal. How do we make this
+ * actually real one equality for real?"). Step 6B's plan of record asked for the second comparison code to be
+ * deleted; every slice was accepted on its answers instead, and the comparison code GREW: 12,556 lines before step
+ * 6B, 13,470 when its slices 1 to 6 landed (this base), 15,020 on the scratch branch of part 2, which is parked for
+ * that reason ({@code claude/step-6b-next}). From here the code that compares may only shrink, and each of the
+ * second paths is counted until it is zero
+ * ({@code docs/records/edition-homework/step-6b/ONE-EQUALITY-FINISH-LINE.md} holds the finish line and each step's
+ * target).
+ *
+ * <p>These pins are NOT the kind a dated note moves. A pin here goes UP only on the user's own word, quoted beside
+ * it; a change that needs more lines in these files first deletes as many. A pin that can go down must go down in
+ * the same change (the test is exact), so the number in this file is always the true one.
+ */
+@Tag("guardrail")
+class OneEqualityLedgerTest {
+
+    private static final String ROOT = "core/src/main/java/com/legend";
+
+    /** Every file whose subject is comparing two values: the type rule, the two lowerings (single values, whole
+     *  sides), the reductions, the mixed lists, the planner's comparison, the test checker's planning of an assert,
+     *  and the dialects' forms of the one instruction. A new file that compares is added here in the change that
+     *  adds it; one that is deleted leaves. */
+    private static final List<String> COMPARISON_CODE = List.of(
+            "lowering/SideEqualities.java", "lowering/Equalities.java",
+            "lowering/InstanceEquality.java", "lowering/MixedEncoding.java", "lowering/TaggedLists.java",
+            "lowering/HeldKinds.java", "lowering/VerdictSql.java", "planner/RootComparison.java",
+            "planner/SidePlanner.java", "testplan/DatabaseJudge.java", "testplan/JudgmentFacts.java",
+            "testplan/AssertVerdicts.java", "compiler/spec/EqualityClasses.java",
+            "compiler/spec/LiteCrossTypeRule.java", "compiler/spec/VerdictQueries.java",
+            "sql/dialect/SameValuesForm.java",
+            // the comparison families (step 6B, slice 7, T1, 2026-11-28): which functions are comparisons
+            "builtin/Comparisons.java");
+
+    /** The lines of {@link #COMPARISON_CODE}, all of them (comments are part of what a reader must hold). 13,470 on
+     *  2026-11-28, the landed slices 1 to 6 of step 6B. The finish line is under the 12,556 it started from, and is
+     *  lowered at each step by what the step removed. */
+    // 13,470 -> 13,517, 2026-11-28, slice 7's T1: the family registry, builtin/Comparisons (47 lines), is counted
+    // here and paid for by the pin, on the user's word: "Bump the pin for registry - let's not get sidetracked on
+    // the small things we have huge mountains to climb right now". The other 16 files did not grow (the 59
+    // recognisers were edited in place).
+    // 13,517 -> 13,622, the same day, T2: the registry with the doors' functions beside lite's (152 lines), on the
+    // same word. The other 16 files are still 13,470 lines.
+    // 13,622 -> 13,645, the same day, T3 (the flag NumberFamilies deleted) and the registry's last entries: the 16
+    // files are 13,423 lines, 47 fewer than 13,470 -- lite's equality is one whole rule with no "is this the product's"
+    // branch, and the door-only step that stood in lite's equality file (a built date's written precision) left it
+    // -- and the registry is 222 lines with legend-engine's memberships, tdsContains, relation::in and the equality a
+    // membership is defined by (the plan's 11.2 and the research's closing note; on the user's words "Registry we
+    // just bumped pin" and "Bump the ledger pin for the registry's growth from this fix").
+    // SAID PLAINLY, what this number does not show: the compatibility doors' own rules are not deleted, they are
+    // one file of their own, counted below (DOORS_RULES_LINES). Slice 7 moved the CHOICE and the doors' rules out of
+    // lite's; it deleted no second statement of lite's own rule.
+    private static final int LINES = 13_645;
+
+    /** The lines of the compatibility doors' comparison rules ({@code lowering/AsWritten.java}) and of the relation
+     *  they compare by ({@code lowering/KindFamilies.java}): every line of comparison code that is not lite's own
+     *  (the user, 2026-11-28: "Why does scalars have any compatibility code in it at all? Feels like we don't have
+     *  the proper guards"). Counted apart so that neither number hides in the other; exact, and up only on the
+     *  user's word, as {@link #LINES}. First set with the file, the same day: no earlier number to compare with (the
+     *  rules were spread through {@code Scalars} and {@code Equalities}, uncounted and counted). 215 with the
+     *  comparison families' rules; 314 with the doors' tie rules too (where equal numbers of different types land in
+     *  a sort and in max, min, greatest and least: three rules and their four ties flags, moved here from
+     *  {@code Scalars} before the file first landed, on the user's "Yes fix the other comparisons" of the same day;
+     *  {@code Scalars} is no file of the ledger, so no counted line became uncounted). The number was put to the
+     *  user as a new pin needing confirmation, twice, 2026-11-28; the answer: "Let's land this" -- a go for the
+     *  landing, not a yes to the number, which is put to the user again by name in the landing report. */
+    private static final int DOORS_RULES_LINES = 314;
+
+    /** The whole-side comparison's own forms ({@code SideEqualities.Pair.Form}): seven second implementations of
+     *  "what is this kind compared by". The finish line is none: every kind reduced in one place. */
+    private static final int WHOLE_SIDE_FORMS = 7;
+
+    /** The test checker's old judging path, beside the product's comparison ({@code tp.row(} in
+     *  {@code DatabaseJudge}): the finish line is zero, an assert is the comparison it means. */
+    private static final int CHECKERS_OWN_COMPARISONS = 2;
+
+    @Test
+    void theCodeThatComparesOnlyShrinks() throws IOException {
+        int lines = 0;
+        for (String file : COMPARISON_CODE) {
+            lines += Files.readAllLines(source(file)).size();
+        }
+        assertTrue(lines <= LINES, "the code that compares two values is " + lines + " lines, over its ceiling of "
+                + LINES + ": one equality is reached by deleting the second implementations, never by adding beside"
+                + " them -- delete as much as this change adds, or bring the change to the user"
+                + " (docs/records/edition-homework/step-6b/ONE-EQUALITY-FINISH-LINE.md)");
+        assertEquals(LINES, lines, "the code that compares shrank to " + lines + ": lower the pin in this change, so"
+                + " the ledger says what is true");
+        long doors = Files.readAllLines(source("lowering/AsWritten.java")).size()
+                + Files.readAllLines(source("lowering/KindFamilies.java")).size();
+        assertTrue(doors <= DOORS_RULES_LINES, "the compatibility doors' comparison rules are " + doors + " lines,"
+                + " over their ceiling of " + DOORS_RULES_LINES + ": up only on the user's own word, quoted beside it");
+        assertEquals(DOORS_RULES_LINES, doors, "the doors' comparison rules shrank to " + doors
+                + ": lower the pin in this change");
+    }
+
+    @Test
+    void theSecondPathsOnlyShrink() throws IOException {
+        String sides = Files.readString(source("lowering/SideEqualities.java"));
+        Matcher forms = Pattern.compile("public enum Form \\{([^}]*)}").matcher(sides);
+        assertTrue(forms.find(), "SideEqualities.Pair.Form is gone: delete its pin here, and say so in the finish"
+                + " line's record");
+        assertEquals(WHOLE_SIDE_FORMS, forms.group(1).split(",").length, "the whole-side comparison's own forms"
+                + " (the pin moves down with each form deleted; a new form is a new second implementation)");
+        Matcher own = Pattern.compile("tp\\.row\\(").matcher(Files.readString(source("testplan/DatabaseJudge.java")));
+        int n = 0;
+        while (own.find()) {
+            n++;
+        }
+        assertEquals(CHECKERS_OWN_COMPARISONS, n, "the test checker's own judging path beside the product's"
+                + " comparison (the pin moves down as each kind moves to the product's comparison)");
+    }
+
+    private static Path source(String file) {
+        for (Path p : SourceFiles.under(ROOT)) {
+            if (p.toString().replace('\\', '/').endsWith(ROOT + "/" + file)) {
+                return p;
+            }
+        }
+        throw new IllegalStateException("the guard did not find " + file + ": it is not looking at the tree");
+    }
+}

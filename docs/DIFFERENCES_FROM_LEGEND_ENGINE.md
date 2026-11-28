@@ -548,7 +548,7 @@ legend-engine writes no check for these, so the database answers. Lite raises Pu
   tables are equal there, where legend-pure says they are not.
 - Register row S430.
 
-### 29. A Float's text used further in a program is lite's own (the edition program's step 8, 2026-11-26)
+### 30. A Float's text used further in a program is lite's own (the edition program's step 8, 2026-11-26)
 - **You write** a Float's `toString()`, or `format` with `%s`, `%f` or `%r`, or `toRepresentation()`, and go on
   computing with the text (join it, put it in a list, compare it).
 - **legend-pure and legend-engine's own Java write** every digit of the double: `0.30000000000000004` for
@@ -571,9 +571,9 @@ legend-engine writes no check for these, so the database answers. Lite raises Pu
   okay after that you came up with"; "agreed on float/date text for engine".
 - **Measured:** no recorded PCT, corpus, pure/v1 or edge-case answer moves on DuckDB, H2 or SQLite
   (`docs/records/edition-homework/step8/slice3-float-text-deletion.md`).
-- **Register:** S434.
+- **Register:** S436.
 
-### 30. A date-time's text: the database's at legend-engine's door, lite's own in the middle of a program (the edition program's step 8, 2026-11-26)
+### 31. A date-time's text: the database's at legend-engine's door, lite's own in the middle of a program (the edition program's step 8, 2026-11-26)
 - **You write** a DateTime's `toString()`.
 - **Inside a query sent to the database, at legend-engine's door,** lite answers legend-engine's: the database's own
   cast of the timestamp, `2014-01-01 10:20:30.25` on DuckDB and H2 (a space, the fraction the value holds, no zone),
@@ -598,7 +598,7 @@ legend-engine writes no check for these, so the database answers. Lite raises Pu
 - **Measured:** every recorded answer that depended on the edge's date-time text was a literal's
   (`docs/records/edition-homework/step8/moves-if-date-text-is-lites.md`); run on DuckDB, H2 and SQLite. Not measured:
   the cast's text on Postgres, Trino, Snowflake, ClickHouse, Databricks and BigQuery beside legend-engine's.
-- **Register:** S435.
+- **Register:** S437.
 
 ## Gaps lite has today (not differences by design)
 
@@ -700,3 +700,21 @@ legend-engine writes no check for these, so the database answers. Lite raises Pu
 - **What changed for lite's own answers:** a comparison kept as a value (a column, an operand, a window's column, a
   counted value, a list lambda's result) no longer answers "no value"; `filter(r | !($r.nick == 'a' || $r.id == 7))`
   keeps the row whose `nick` is empty; a `forAll` over rows no longer passes a row whose comparison had no value.
+
+### 29. A date to the hour, compared with a date-time inside a query sent to the database (step 6B's slice 7, 2026-11-28)
+- **You write** a date to the hour or the minute where a query sent to the database compares it with a date-time
+  column: as a milestoned class's snapshot date (`Prod.all($d)`), or sought among the values of a to-many property
+  or of a table (`$p.events.at->contains(...)`, `in`, `tdsContains`).
+- **legend-engine** (run 2026-11-28 on 4.145.0 over H2) writes such a date without its hour, a literal
+  (`%2015-04-16T14`) and one built by `date(2015, 4, 16, 14)` and held in a variable alike: the column is compared
+  with midnight of that day. `date(2015, 4, 16, 14)` written directly inside `contains` is refused: it has no SQL
+  translation. The midnight is a defect of how legend-engine prints a date into SQL, read in its source: its one
+  format covers "day, second, and sub-second precision", and for a date to the hour the time part is dropped.
+- **Lite, on its own route,** reads a date to the hour as that hour (as Pure does): the comparison is by the
+  instant.
+- **Lite at the compatibility doors:** a literal is compared by the instant too (register S432), and so is a
+  snapshot date. Where `date(2015, 4, 16, 14)` itself stands as the value sought in a `contains`, `in` or
+  `tdsContains`, the doors answer "never equal", the meaning they give that comparison outside a query: a built
+  date's written precision is part of its value. None of these is legend-engine's midnight.
+- **What to do:** write the date-time in full (`%2015-04-16T14:00:00`); every door and legend-engine then agree.
+- Register S434 (the snapshot) and S435 (the memberships).

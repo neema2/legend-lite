@@ -144,7 +144,10 @@ class EngineTablePlacementTest {
 
     /** {@code query} planned in the door's style with no row: every call by its own rule. */
     private static String asWritten(ModelContext c, String query, String runtime) {
-        return PureV1Routes.asLegendEngine(Compiler.query(c, query)).plan(runtime, AS_WRITTEN).sql();
+        // (its comparisons the product's own functions, none across types checked, as the style's edition is the
+        // product's: a query typed under legend-engine's setting and planned with the product's edition is refused
+        // since step 6B's slice 7)
+        return UpstreamTiesTest.asWrittenWithNoRow(Compiler.query(c, query)).plan(runtime, AS_WRITTEN).sql();
     }
 
     private static String asWritten(String query) {
