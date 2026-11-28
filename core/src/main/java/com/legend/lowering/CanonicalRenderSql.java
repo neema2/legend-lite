@@ -970,7 +970,9 @@ public final class CanonicalRenderSql {
             return jsonSlotCanon(v, k.objectOnly());
         }
         Type kind = t == null ? null : Type.kindOfSqlType(t);
-        SqlExpr lit = kind == null ? null : literalCanon(v, kind);
+        // (a Decimal key by its NUMBER, at one scale, as taggedLeaf's: 1.0D and 1.00D are one key)
+        SqlExpr lit = kind == null ? null : literalCanon(kind == Type.Primitive.DECIMAL ? new SqlExpr.Cast(v,
+                new SqlType.Decimal(38, 18), SqlExpr.Reason.OPERATOR) : v, kind);
         if (lit == null) {
             return new SqlExpr.StringLit(TREE_MARKER);
         }

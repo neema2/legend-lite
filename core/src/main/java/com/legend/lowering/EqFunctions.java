@@ -183,7 +183,7 @@ public final class EqFunctions {
     }
 
     /** Whether {@code side} is a container compared by its form ({@link #hasOwnForm}): not an object itself. */
-    static boolean containerWithAForm(TypedSpec side) {
+    public static boolean containerWithAForm(TypedSpec side) {
         Type t = side.info().type();
         return hasOwnForm(t) && !InstanceEquality.userClass(t);
     }

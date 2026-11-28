@@ -195,7 +195,7 @@ final class RootComparison {
             @Override
             public @Nullable SqlQuery asTheStatement(TypedNativeCall comparison, boolean negated) {
                 if (comparison.args().size() == 2 && comparison.args().stream().allMatch(
-                        com.legend.lowering.EqFunctions::oneMap)) {
+                        com.legend.lowering.EqFunctions::containerWithAForm)) {
                     return null;   // (two maps: compared as the values they are, as inside an expression, below)
                 }
                 return plan(lets, comparison, negated, seededLets, parameters, lowered, ctx);
@@ -208,7 +208,7 @@ final class RootComparison {
                     return null;
                 }
                 if (comparison.args().size() != 2 || comparison.args().stream().allMatch(
-                        com.legend.lowering.EqFunctions::oneMap)) {
+                        com.legend.lowering.EqFunctions::containerWithAForm)) {
                     // (two maps inside an expression are compared as the values they are, their entries in any
                     // order -- lowering.EqFunctions.sameMaps: no statement of its own, so the comparison stands in
                     // a list's function and reads the row it stands in; the clean equality, 2026-11-28)
