@@ -200,3 +200,277 @@ for rel in sorted(set(a) | set(b)):
         print('      DIFF %s   base %s   new %s' % (name, names_a.get(name, ('', '-', '-', ''))[1:3], names_b.get(name, ('', '-', '-', ''))[1:3]))
         shown += 1
 print('TOTAL rows %d, identical %d' % (total, same))
+
+====================================================================================================
+ADDED 2026-11-28, evening (the plan's section 10.7): the scripts of the function spike and of its measurement.
+Paths inside them are the research container's; change them to yours.
+====================================================================================================
+
+----------------------------------------------------------------------------------------------------
+gen_twins.py
+----------------------------------------------------------------------------------------------------
+#!/usr/bin/env python3
+"""Adds the doors' comparison functions to builtin/Pure.java: one beside each overload of the ten comparison families
+(the same signature under lite's own package, its name suffixed AsWritten), and legend-engine's equality.
+usage: gen_twins.py <path to Pure.java>"""
+import re, sys
+path = sys.argv[1]
+src = open(path).read().split('\n')
+FAMS = {  # fqn -> (AT list of lite's overloads, the twin's AT list)
+    'meta::pure::functions::boolean::equal': 'AT_BOOLEAN_EQUAL',
+    'meta::pure::functions::boolean::eq': 'AT_BOOLEAN_EQ',
+    'meta::pure::functions::boolean::lessThan': 'AT_BOOLEAN_LESS_THAN',
+    'meta::pure::functions::boolean::lessThanEqual': 'AT_BOOLEAN_LESS_THAN_EQUAL',
+    'meta::pure::functions::boolean::greaterThan': 'AT_BOOLEAN_GREATER_THAN',
+    'meta::pure::functions::boolean::greaterThanEqual': 'AT_BOOLEAN_GREATER_THAN_EQUAL',
+    'meta::pure::functions::collection::contains': 'AT_COLLECTION_CONTAINS',
+    'meta::pure::functions::collection::in': 'AT_COLLECTION_IN',
+    'meta::pure::functions::collection::indexOf': 'AT_COLLECTION_INDEX_OF',
+    'meta::pure::functions::collection::removeDuplicates': 'AT_COLLECTION_REMOVE_DUPLICATES',
+}
+decl = re.compile(r'^    public static final NativeFunctionDefinition (\w+) = signature\("native function ([\w:]+)([<(].*)$')
+twins, by_const = [], {}
+for line in src:
+    m = decl.match(line)
+    if m and m.group(2) in FAMS:
+        const, fqn, rest = m.groups()
+        name = fqn.rsplit('::', 1)[1]
+        twin_const = 'AS_WRITTEN_' + const
+        twins.append('    public static final NativeFunctionDefinition %s = signature("native function meta::legend::lite::%sAsWritten%s' % (twin_const, name, rest))
+        by_const[const] = twin_const
+assert len(twins) == 74, len(twins)
+twins.append('    public static final NativeFunctionDefinition AS_WRITTEN_EMPTY_BY_PLACE_EQUAL__ANY_MANY__ANY_MANY = signature("native function meta::legend::lite::equalAsWrittenEmptyByPlace(left:meta::pure::metamodel::type::Any[*], right:meta::pure::metamodel::type::Any[*]):meta::pure::metamodel::type::Boolean[1];");')
+at = re.compile(r'^    public static final List<com\.legend\.model\.FunctionId> (AT_\w+) = com\.legend\.model\.FunctionId\.ofAll\((.*)\);$')
+lists = []
+first_at = None
+for i, line in enumerate(src):
+    m = at.match(line)
+    if not m:
+        continue
+    if first_at is None:
+        first_at = i
+    if m.group(1) in FAMS.values():
+        consts = [c.strip() for c in m.group(2).split(',')]
+        lists.append('    public static final List<com.legend.model.FunctionId> %s_AS_WRITTEN = com.legend.model.FunctionId.ofAll(%s);'
+                     % (m.group(1), ', '.join(by_const[c] for c in consts)))
+assert len(lists) == 10, len(lists)
+lists.append('    public static final List<com.legend.model.FunctionId> AT_BOOLEAN_EQUAL_AS_WRITTEN_EMPTY_BY_PLACE = com.legend.model.FunctionId.ofAll(AS_WRITTEN_EMPTY_BY_PLACE_EQUAL__ANY_MANY__ANY_MANY);')
+head = ['    // SPIKE (slice 7, twins): the doors\' comparisons as functions of their own -- one beside each overload of the ten',
+        '    // comparison families, the same signature, named for what it compares by (three number types, a date\'s written',
+        '    // precision), and legend-engine\'s equality, whose empty side is answered by where the call runs']
+out = src[:first_at] + head + twins + lists + src[first_at:]
+open(path, 'w').write('\n'.join(out))
+print('twins', len(twins), 'lists', len(lists), 'inserted before line', first_at + 1)
+
+----------------------------------------------------------------------------------------------------
+family_step.py
+----------------------------------------------------------------------------------------------------
+#!/usr/bin/env python3
+"""The family step, mechanically: every recogniser of a comparison asks the family (builtin/Comparisons) and not lite's
+own id list or name.  usage: family_step.py <repo root>"""
+import re, sys, os
+root = os.path.join(sys.argv[1], 'core/src/main/java/com/legend')
+C = 'com.legend.builtin.Comparisons.'
+FAMILY = [('AT_BOOLEAN_EQUAL', 'EQUAL'), ('AT_BOOLEAN_EQ', 'EQ'), ('AT_BOOLEAN_LESS_THAN_EQUAL', 'LESS_THAN_EQUAL'),
+          ('AT_BOOLEAN_LESS_THAN', 'LESS_THAN'), ('AT_BOOLEAN_GREATER_THAN_EQUAL', 'GREATER_THAN_EQUAL'),
+          ('AT_BOOLEAN_GREATER_THAN', 'GREATER_THAN'), ('AT_COLLECTION_CONTAINS', 'CONTAINS'),
+          ('AT_COLLECTION_IN', 'IN'), ('AT_COLLECTION_INDEX_OF', 'INDEX_OF'),
+          ('AT_COLLECTION_REMOVE_DUPLICATES', 'REMOVE_DUPLICATES')]
+report = []
+def load(f):
+    return open(os.path.join(root, f)).read()
+def save(f, s):
+    open(os.path.join(root, f), 'w').write(s)
+def wholesale(f):
+    s = load(f); n = 0
+    for at, fam in FAMILY:
+        s, k = re.subn(r'(?:com\.legend\.builtin\.)?Pure\.' + at + r'\b', C + fam, s); n += k
+    assert n > 0, f
+    save(f, s); report.append('%-44s %2d id-list recognisers -> family' % (f, n))
+def exact(f, old, new, count=1):
+    s = load(f)
+    assert s.count(old) == count, (f, old, s.count(old))
+    save(f, s.replace(old, new)); report.append('%-44s %2d x  %s' % (f, count, old.strip()[:70]))
+
+for f in ['compiler/spec/LiteralUnroll.java', 'compiler/spec/OrderedAsserts.java', 'compiler/spec/typed/HeldValues.java',
+          'resolver/ChainNormalizer.java', 'resolver/ClassWrites.java', 'resolver/ForeignKeyIdentity.java',
+          'resolver/InnerDemand.java', 'resolver/Substitution.java', 'lowering/LambdaBinding.java',
+          'lowering/ValueCollectionOps.java']:
+    wholesale(f)
+
+N = 'com.legend.builtin.Comparisons.name('
+# recognisers by qualified name: the name asked is the family's
+exact('compiler/spec/LiteralUnroll.java', '&& c.callee().qualifiedName().equals("meta::pure::functions::collection::contains")',
+      '&& ' + N + 'c.callee().qualifiedName()).equals("meta::pure::functions::collection::contains")')
+exact('compiler/spec/NormalizeFolds.java', 'String fqn = nc.callee().qualifiedName();', 'String fqn = ' + N + 'nc.callee().qualifiedName());')
+exact('compiler/spec/VerdictQueries.java', '(eq.callee().qualifiedName().equals("meta::pure::functions::boolean::equal")',
+      '(' + N + 'eq.callee().qualifiedName()).equals("meta::pure::functions::boolean::equal")')
+exact('compiler/spec/VerdictQueries.java', '|| eq.callee().qualifiedName().equals("meta::pure::functions::boolean::eq"))',
+      '|| ' + N + 'eq.callee().qualifiedName()).equals("meta::pure::functions::boolean::eq"))')
+exact('edge/AggAwareActivities.java', '''&& "meta::pure::functions::boolean::equal"
+                            .equals(c.callee().qualifiedName()) -> {''',
+      '''&& "meta::pure::functions::boolean::equal"
+                            .equals(''' + N + '''c.callee().qualifiedName())) -> {''')
+exact('edge/EnginePlans.java', '''&& "meta::pure::functions::collection::in"
+                        .equals(nc.callee().qualifiedName());''',
+      '''&& "meta::pure::functions::collection::in"
+                        .equals(''' + N + '''nc.callee().qualifiedName()));''')
+exact('edge/SqlTextVerdicts.java', '''&& nc.callee().qualifiedName().equals(
+                            com.legend.builtin.Pure.IN__ANY_1__ANY_MANY''',
+      '''&& ''' + N + '''nc.callee().qualifiedName()).equals(
+                            com.legend.builtin.Pure.IN__ANY_1__ANY_MANY''')
+exact('testplan/AssertVerdicts.java', '''&& "meta::pure::functions::collection::contains"
+                        .equals(cont.callee().qualifiedName())''',
+      '''&& "meta::pure::functions::collection::contains"
+                        .equals(''' + N + '''cont.callee().qualifiedName()))''')
+exact('resolver/CorrelatedSubselects.java', 'String q = c.callee().qualifiedName();', 'String q = ' + N + 'c.callee().qualifiedName());', 2)
+exact('resolver/CorrelatedSubselects.java', 'String q = nc.callee().qualifiedName();', 'String q = ' + N + 'nc.callee().qualifiedName());')
+exact('resolver/LiteralFolds.java', '(EQUAL_FQN.equals(c.callee().qualifiedName())', '(EQUAL_FQN.equals(' + N + 'c.callee().qualifiedName()))')
+exact('resolver/LiteralFolds.java', '|| EQ_FQN.equals(c.callee().qualifiedName())) -> {', '|| EQ_FQN.equals(' + N + 'c.callee().qualifiedName()))) -> {')
+exact('resolver/Pipelines.java', '''|| c.callee().qualifiedName().equals(
+                                "meta::pure::functions::collection::removeDuplicates"));''',
+      '''|| ''' + N + '''c.callee().qualifiedName()).equals(
+                                "meta::pure::functions::collection::removeDuplicates"));''')
+exact('lowering/Scalars.java', 'String fqn = cc.callee().qualifiedName();\n        if (!fqn.equals("meta::pure::functions::boolean::eq")',
+      'String fqn = ' + N + 'cc.callee().qualifiedName());\n        if (!fqn.equals("meta::pure::functions::boolean::eq")')
+exact('lowering/Dedup.java', '''&& c.callee().qualifiedName()
+                        .equals("meta::pure::functions::collection::removeDuplicates") ? 1 : 0;''',
+      '''&& ''' + N + '''c.callee().qualifiedName())
+                        .equals("meta::pure::functions::collection::removeDuplicates") ? 1 : 0;''')
+exact('lowering/ValueCollectionOps.java', '''return "meta::pure::functions::collection::removeDuplicates"
+                        .equals(n.callee().qualifiedName())''',
+      '''return "meta::pure::functions::collection::removeDuplicates"
+                        .equals(''' + N + '''n.callee().qualifiedName()))''')
+exact('lowering/InstanceEquality.java', 'String callee = n.callee().qualifiedName();', 'String callee = ' + N + 'n.callee().qualifiedName());', 2)
+# the type-checker's own registry: a door's function is read as the lite overload it stands beside
+exact('compiler/spec/EqualityClasses.java', 'COMPARISONS.get(c.callee().id())', 'COMPARISONS.get(com.legend.builtin.Comparisons.lites(c.callee().id()))')
+exact('compiler/spec/EqualityClasses.java', 'COMPARISONS.get(chosen.id())', 'COMPARISONS.get(com.legend.builtin.Comparisons.lites(chosen.id()))', 3)
+print('\n'.join(report))
+
+----------------------------------------------------------------------------------------------------
+run_spike.sh
+----------------------------------------------------------------------------------------------------
+#!/bin/bash
+# the spike's runs: the corpus on both databases, PCT and the edge tests, the edge net and the engine lane, the guards
+export PATH=/root/.local/bin:$PATH
+SP=/tmp/claude-0/-home-user-legend-lite/f511dc83-ba98-5612-8dbd-4de13605e643/scratchpad
+T=${1:-spike}
+cd /home/user/legend-lite
+for lane in duckdb h2; do
+  mkdir -p /tmp/s7probe/$T-corpus-$lane
+  date > $SP/logs/$T-corpus-$lane.log
+  S7PROBE_DIR=/tmp/s7probe/$T-corpus-$lane bazel run //spec:corpus_one -- $lane host >> $SP/logs/$T-corpus-$lane.log 2>&1
+  echo "exit $?" >> $SP/logs/$T-corpus-$lane.log; date >> $SP/logs/$T-corpus-$lane.log
+done
+S="essential grammar relation standard unclassified"
+TT=""
+for s in $S; do TT="$TT //pct:pct_duckdb_$s //pct:pct_duckdb_lite_$s //pct:pct_channel_b_$s //pct:pct_channel_b_lite_$s //pct:pct_h2_$s"; done
+date > $SP/logs/$T-t1.log
+bazel test --keep_going --jobs=3 --local_test_jobs=2 --cache_test_results=no --test_timeout=3600 \
+  $TT //pct:pct_channel_b_h2_relation //core:core_edge_tests //core:equality_positions_pin_test >> $SP/logs/$T-t1.log 2>&1
+echo "exit $?" >> $SP/logs/$T-t1.log; date >> $SP/logs/$T-t1.log
+mkdir -p /tmp/s7probe/$T-t1
+for d in $(find -L bazel-testlogs/pct bazel-testlogs/core -name "test.outputs" -type d); do
+  t=$(echo $d | sed 's#bazel-testlogs/##; s#/test.outputs##; s#/#_#g')
+  if ls $d/s7probe-* >/dev/null 2>&1; then mkdir -p /tmp/s7probe/$T-t1/$t && cp $d/s7probe-* /tmp/s7probe/$T-t1/$t/; fi
+done
+mkdir -p /tmp/s7probe/$T-t2 && rm -f /tmp/s7probe/s7probe-*.tsv
+date > $SP/logs/$T-t2.log
+E=""
+for i in 0 1 2 3 4 5 6; do E="$E //pct:update_engine_lane_duckdb_${i}_test"; done
+for i in 0 1 2 3 4; do E="$E //pct:update_engine_lane_h2_${i}_test"; done
+bazel test --keep_going --jobs=3 --local_test_jobs=2 --spawn_strategy=local --test_timeout=3600 //gates:edge_net $E >> $SP/logs/$T-t2.log 2>&1
+echo "exit $?" >> $SP/logs/$T-t2.log; date >> $SP/logs/$T-t2.log
+mv /tmp/s7probe/s7probe-*.tsv /tmp/s7probe/$T-t2/ 2>/dev/null
+date > $SP/logs/$T-guards.log
+bazel test --keep_going --jobs=3 --local_test_jobs=2 //core:guardrails //core:guardrails_edge //core:census >> $SP/logs/$T-guards.log 2>&1
+echo "exit $?" >> $SP/logs/$T-guards.log; date >> $SP/logs/$T-guards.log
+echo ALLDONE >> $SP/logs/$T-guards.log
+
+----------------------------------------------------------------------------------------------------
+measure_at.sh
+----------------------------------------------------------------------------------------------------
+#!/bin/bash
+# usage: measure_at.sh <label> <commit that holds the code and the SQL recorder> [<clean commit for the guards>]
+# checks the commit out detached in the build tree, runs the full measurement (run_spike.sh), then, where a clean
+# commit is given, the guards and the edge tests on it; leaves the tree on claude/slice7-research-twins
+export PATH=/root/.local/bin:$PATH
+SP=/tmp/claude-0/-home-user-legend-lite/f511dc83-ba98-5612-8dbd-4de13605e643/scratchpad
+L=$1; C=$2; CLEAN=$3
+cd /home/user/legend-lite
+LOG=$SP/logs/$L-wrapper.log; date > $LOG
+if [ "$C" = "HEADBASE" ]; then
+  git checkout -q --detach origin/claude/step-6b-next >> $LOG 2>&1 && git -c user.name=probe -c user.email=probe@local cherry-pick 5eb918dc >> $LOG 2>&1
+else
+  git checkout -q --detach $C >> $LOG 2>&1
+fi
+echo "measuring $(git rev-parse --short HEAD) on top of $(git rev-parse --short HEAD~1), dirty $(git status --short | wc -l)" >> $LOG
+bash $SP/tools/run_spike.sh $L
+if [ -n "$CLEAN" ]; then
+  git checkout -q --detach $CLEAN >> $LOG 2>&1
+  echo "clean guards at $(git rev-parse --short HEAD)" >> $LOG
+  bazel test --keep_going --jobs=3 --local_test_jobs=2 //core:guardrails //core:guardrails_edge //core:census //core:core_edge_tests //core:equality_positions_pin_test > $SP/logs/$L-clean-tests.log 2>&1
+  echo "clean tests exit $?" >> $LOG
+  for t in census guardrails guardrails_edge core_edge_tests; do
+    TL=bazel-testlogs/core/$t/test.log
+    echo "== $t: $(grep -a 'tests successful\|tests failed' $TL | tr -s ' ' | tr '\n' ' ')" >> $LOG
+    grep -a "MethodSource \[className" $TL | sed "s/.*className = '\([^']*\)', methodName = '\([^']*\)'.*/\1#\2/" | sort -u >> $LOG
+    cp $TL $SP/logs/$L-clean-$t.test.log 2>/dev/null
+  done
+fi
+git checkout -q claude/slice7-research-twins >> $LOG 2>&1
+echo "back on $(git rev-parse --abbrev-ref HEAD), dirty $(git status --short | wc -l)" >> $LOG
+date >> $LOG; echo WRAPPERDONE >> $LOG
+
+----------------------------------------------------------------------------------------------------
+core_tests_at.sh
+----------------------------------------------------------------------------------------------------
+#!/bin/bash
+# usage: core_tests_at.sh <label> <commit>: lite's main test suite (//core:core_tests) at a commit, its failing tests listed
+export PATH=/root/.local/bin:$PATH
+SP=/tmp/claude-0/-home-user-legend-lite/f511dc83-ba98-5612-8dbd-4de13605e643/scratchpad
+L=$1; C=$2
+cd /home/user/legend-lite
+LOG=$SP/logs/$L-coretests-summary.log; date > $LOG
+git checkout -q --detach $C >> $LOG 2>&1
+echo "at $(git rev-parse --short HEAD), dirty $(git status --short | wc -l)" >> $LOG
+bazel test --keep_going --jobs=3 --local_test_jobs=2 --test_timeout=3600 //core:core_tests > $SP/logs/$L-coretests.log 2>&1
+echo "exit $?" >> $LOG
+grep -a '^//' $SP/logs/$L-coretests.log | awk '{print $2}' | sort | uniq -c | tr '\n' ' ' >> $LOG; echo >> $LOG
+for t in $(grep -a '^//.*FAILED' $SP/logs/$L-coretests.log | awk '{print $1}' | sed 's|^//||; s|:|/|'); do
+  TL=bazel-testlogs/$t/test.log
+  echo "== $t: $(grep -a 'tests successful\|tests failed' $TL | tr -s ' ' | tr '\n' ' ')" >> $LOG
+  grep -a "MethodSource \[className" $TL | sed "s/.*className = '\([^']*\)', methodName = '\([^']*\)'.*/\1#\2/" | sort -u >> $LOG
+  mkdir -p $SP/logs/$L-coretests-logs && cp $TL $SP/logs/$L-coretests-logs/$(echo $t | tr '/' '_').log 2>/dev/null
+done
+git checkout -q claude/slice7-research-twins >> $LOG 2>&1
+date >> $LOG; echo CORETESTSDONE >> $LOG
+
+----------------------------------------------------------------------------------------------------
+diag19.sh
+----------------------------------------------------------------------------------------------------
+#!/bin/bash
+# the full SQL of one of the 19 corpus tests whose digest moved, on the twin tree and on the baseline (probe on both)
+export PATH=/root/.local/bin:$PATH
+SP=/tmp/claude-0/-home-user-legend-lite/f511dc83-ba98-5612-8dbd-4de13605e643/scratchpad
+T1=meta::relational::tests::mapping::relation::testAutoInferPKThroughFilter
+T2=meta::relational::tests::mapping::relation::testAutoInferPKEmptyForNonAccessorLeaf
+cd /home/user/legend-lite
+LOG=$SP/logs/diag19.log; date > $LOG
+run() {  # $1 label
+  for t in $T1 $T2; do
+    n=$(echo $t | sed 's/.*:://')
+    mkdir -p /tmp/s7probe/diag-$1-$n
+    S7PROBE_SQL_FULL=1 S7PROBE_DIR=/tmp/s7probe/diag-$1-$n bazel run //spec:corpus_one -- duckdb host $t >> $LOG 2>&1
+    echo "$1 $n exit $?" >> $LOG
+  done
+}
+echo "twin tree: $(git rev-parse --short HEAD) dirty $(git status --short | wc -l)" >> $LOG
+run twin
+git checkout -q --detach 4be6626b >> $LOG 2>&1 && git cherry-pick -n 5eb918dc >> $LOG 2>&1 && git reset -q >> $LOG 2>&1
+echo "base tree: $(git rev-parse --short HEAD) dirty $(git status --short | wc -l)" >> $LOG
+run base
+git checkout -q -- core && git clean -fdq core
+git checkout -q claude/slice7-research-twins >> $LOG 2>&1
+echo "back on $(git rev-parse --abbrev-ref HEAD) $(git rev-parse --short HEAD), dirty $(git status --short | wc -l)" >> $LOG
+echo DIAGDONE >> $LOG
