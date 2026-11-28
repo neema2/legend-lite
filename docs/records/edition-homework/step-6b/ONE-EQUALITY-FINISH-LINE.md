@@ -122,3 +122,18 @@ the records, and no product change. The ledger on this base:
 1. This branch: the grid re-baselined on this base, so it says what is wrong today.
 2. The doors (the research's T1, T2, T3), its audit's seven findings settled in the slices.
 3. The deletions, one kind at a time, each bringing part 2's answers for that kind back INSIDE the one reduction.
+
+## The cadence (the user, 2026-11-28, evening)
+
+"Don't need independent audit after every small change - batch tests and audits up into steps/milestones that make
+sense so we can have a decent pace with decently fast dev loop - run tests in much lower setting like opus medium?
+And audit can be opus high?" Agreed, and it replaces "one build round and an independent audit per step" above:
+
+- A small change: the fast loop in the working session (compile, the null check, the grid, one targeted test).
+- A MILESTONE: one full measurement against the baseline and one independent audit (Opus, high), then the report,
+  ledger first. The milestones: slice 7 whole (T1, T2 and T3 together; bisected only if the measurement shows more
+  than T2's named movement); slice R; then the deletions in two or three groups.
+- The measurement and the heavy lanes run in a worker session (Opus, medium), baseline and candidate on its own
+  machine. Slice 7's alone stays in the working session, whose baseline was already being taken there.
+- The registry: `builtin/Comparisons` is counted in the ledger and paid for by the pin, on the user's word ("Bump the
+  pin for registry - let's not get sidetracked on the small things").
