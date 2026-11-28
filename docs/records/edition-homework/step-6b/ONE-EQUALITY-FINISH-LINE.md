@@ -118,16 +118,21 @@ the other databases' list forms.
   comparisons mean two things by position, and a function of their own would change no answer; and any pass that
   rebuilds a resolved tree (`lowering/SharedRelations` shares sub-queries by node identity). So what a comparison is
   at legend-engine's door inside a store is still read off the planner's stamp (`TypedNativeCall.outsideStore`).
-- **Still asked in the lowering, and counted from here:** `Lowerer` asks twice whether a call is a door's function
-  (`Comparisons.aDoors` where lite's whole-side plan stands aside; `Comparisons.emptySideByPlace` with the stamp).
-  The first goes with step 2's deletion of the whole-side forms; the second stays until the empty-side step is
-  inside each function's own rule.
+- **Still asked in the lowering, and counted from here:** `Lowerer` asks once whether a call is legend-engine's
+  equality (`Comparisons.emptySideByPlace`, with the planner's stamp); it stays until the empty-side step is
+  inside each function's own rule. (Its lite-only steps name lite's own functions where they are called, and a
+  door's function never reaches them: the check `Comparisons.aDoors` in `wholeSides` was dead and is removed. This
+  is the plan's "is lite's ==" form rather than "not a door's function"; the functions it names include
+  `hasSameElements`, the case the plan's trap was about.)
 - **The edge's tests run at both compatibility doors** (`//core:core_edge_tests`,
   `//core:core_edge_tests_as_legend_engine`): the shared helper was neither door before (it typed as legend-engine
   and planned in legend-pure's style).
 - **Recorded, not built:** register S434 (a milestoning snapshot with a date built to the hour) and S435 (the
   memberships' older difference from legend-engine), from legend-engine's own answers
   (`slice-7-engine-answers-2026-11-28.md` on the research's branch).
+- **What moved at a door, RUN** (`slice-7-door-shapes-run-2026-11-28.md`, the landed base against the slice at
+  three doors): one statement, S434's snapshot. The key membership (`objectReferenceIn`) under `!` and kept as a
+  value, the memberships with a built date, and an hour literal in a store are the same before and after.
 
 ## Part 2 is parked; the work restarts from the landed commit (2026-11-28, evening)
 
