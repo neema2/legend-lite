@@ -2048,6 +2048,10 @@ final class Scalars {
                 }
                 // Variants compared by equality: only identity decides (register S401), refused by name
                 com.legend.compiler.spec.typed.VariantEquality.refuseAmong(n.args().get(0));
+                SqlExpr.TaggedList mixed = asTaggedList(n.args().get(0), args.get(0));
+                if (mixed != null) {
+                    return EqFunctions.isDistinct(mixed, Dedup.countDedups(n.args().get(0)));
+                }
                 return SqlExpr.Call.of(SqlFn.ALL_DISTINCT, PureSql.asList(args.get(0),
                         !CollectionLanes.c1Literal(n.args().get(0))));
             });
@@ -3373,6 +3377,9 @@ final class Scalars {
         if (lowered instanceof SqlExpr.TaggedList tl) {
             return tl;
         }
+        if (lowered instanceof SqlExpr.Tagged one && !isToOne(spec)) {
+            return EqFunctions.listOfOne(one);
+        }
         SqlExpr.TaggedList numbers = MixedEncoding.mixedNumericLiteral(spec, lowered);
         if (numbers != null) {
             return numbers;
@@ -3710,8 +3717,8 @@ final class Scalars {
         // legitimately contain an instance (audit: class-in-mixed-list
         // containment was constant FALSE).
         if (PlatformTypes.isAny(elem)) {
-            return new SqlExpr.Membership(
-                    SqlExpr.Call.of(SqlFn.TO_VARIANT, args.get(1)),
+            return new SqlExpr.Membership(args.get(1) instanceof SqlExpr.Tagged t ? EqFunctions.asVariant(t)
+                    : SqlExpr.Call.of(SqlFn.TO_VARIANT, args.get(1)),
                     args.get(0));
         }
         // Pure equality never relates an instance to a primitive —
@@ -3853,6 +3860,10 @@ final class Scalars {
         }
         if (indexOfNothing(n)) {
             return new SqlExpr.IntLit(-1);
+        }
+        SqlExpr.TaggedList mixed = asTaggedList(n.args().get(0), args.get(0));
+        if (mixed != null) {
+            return EqFunctions.indexOf(mixed, n.args().get(1), args.get(1));
         }
         Equalities.Member member = Equalities.member(n, n.args().get(0), indexOfsList(n, args), n.args().get(1),
                 args.get(1));

@@ -1,0 +1,102 @@
+// Copyright 2026 Legend Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package com.legend.lowering;
+
+import com.legend.compiler.element.type.Type;
+import com.legend.compiler.spec.typed.TypedSpec;
+import com.legend.sql.SqlExpr;
+import com.legend.sql.SqlFn;
+import java.util.List;
+
+/**
+ * THE COMPARING FUNCTIONS, EACH A SENTENCE OVER "THE SAME ELEMENT" (the clean equality, step 1: single values;
+ * {@code docs/records/edition-homework/step-6b/CLEAN-EQUALITY-DESIGN-2026-11-28.md}; the user, 2026-11-28: "build/port
+ * the comparison rules from scratch in a clean set of classes"). What is here first is what the old rules refused: a
+ * value typed only when the query runs ({@code Any}, {@code Number}, the abstract {@code Date}) met by
+ * {@code isDistinct}, {@code contains}, {@code in} and {@code indexOf}. Two elements are the same when their kinds
+ * can be equal (an Integer and a Decimal are one family, a Float another) and their values are; nothing here is told
+ * which door asked.
+ */
+final class EqFunctions {
+
+    private EqFunctions() {
+    }
+
+    /** The element a lambda over a list ranges over. */
+    private static final String ELEMENT = "_eqe";
+
+    /** {@code isDistinct} of a list whose elements carry their kinds: removing duplicates leaves every element. */
+    static SqlExpr isDistinct(SqlExpr.TaggedList list, int depth) {
+        SqlExpr.TaggedList kept = TaggedLists.dedup(list, depth,
+                (p, q) -> TaggedLists.sameElement(list, p, q, KindFamilies.EXACT_TOGETHER));
+        return SqlExpr.Call.of(SqlFn.EQUAL, TaggedLists.size(kept), TaggedLists.size(list));
+    }
+
+    /** The 0-based place of the first element of a list whose elements carry their kinds that is the same as
+     *  {@code needle}; -1 where none is. */
+    static SqlExpr indexOf(SqlExpr.TaggedList list, TypedSpec needleSpec, SqlExpr needle) {
+        SqlExpr at = SqlExpr.Column.derived(null, ELEMENT);
+        SqlExpr first = SqlExpr.Call.of(SqlFn.LIST_GET, SqlExpr.Call.of(SqlFn.LIST_FILTER, list.positions(),
+                new SqlExpr.Lambda(List.of(ELEMENT), sameAt(list, at, needleSpec, needle))), new SqlExpr.IntLit(1));
+        return SqlExpr.Call.of(SqlFn.MINUS, SqlExpr.Call.of(SqlFn.COALESCE,
+                SqlExpr.Call.of(SqlFn.LIST_POSITION, list.positions(), first), new SqlExpr.IntLit(0)),
+                new SqlExpr.IntLit(1));
+    }
+
+    /** Whether the element of {@code list} at {@code position} is the same as {@code needle}: a value typed when
+     *  the query runs by its own kind, a value of a kind the query's text names by that kind's channels. */
+    private static SqlExpr sameAt(SqlExpr.TaggedList list, SqlExpr position, TypedSpec needleSpec, SqlExpr needle) {
+        if (needle instanceof SqlExpr.Tagged tagged) {
+            return TaggedLists.sameElement(list.element(position), tagged, KindFamilies.EXACT_TOGETHER);
+        }
+        String kind = MixedEncoding.kindOfValue(needleSpec, needle);
+        if (kind == null) {
+            throw new com.legend.error.NotImplementedException("the place in a mixed list of a value of type "
+                    + needleSpec.info().type() + ", whose kind only its runtime value names: not lowered");
+        }
+        SqlExpr hit = new SqlExpr.BoolLit(false);
+        for (int k : MixedEncoding.channelsOf(list, kind, KindFamilies.EXACT_TOGETHER)) {
+            hit = SqlExpr.Call.of(SqlFn.OR, hit, SqlExpr.Call.of(SqlFn.AND,
+                    SqlExpr.Call.of(SqlFn.EQUAL, list.tagAt(position), new SqlExpr.IntLit(k + 1)),
+                    SqlExpr.Call.of(SqlFn.EQUAL, list.channelAt(k, position), needle)));
+        }
+        return SqlExpr.Call.of(SqlFn.COALESCE, hit, new SqlExpr.BoolLit(false));
+    }
+
+    /** A value typed when the query runs as the list of that one element: each of its candidates a channel of one
+     *  value. What a list function is handed where a one-element written list stood as its element. */
+    static SqlExpr.TaggedList listOfOne(SqlExpr.Tagged value) {
+        List<SqlExpr.TaggedList.Channel> channels = new java.util.ArrayList<>(value.candidates().size());
+        for (SqlExpr.Tagged.Candidate c : value.candidates()) {
+            channels.add(new SqlExpr.TaggedList.Channel(c.kind(), c.slot(), new SqlExpr.Cast(
+                    new SqlExpr.ArrayLit(List.of(c.value())), new com.legend.sql.SqlType.Array(c.slot()),
+                    SqlExpr.Reason.CARRIER)));
+        }
+        return new SqlExpr.TaggedList(new SqlExpr.ArrayLit(List.of(new SqlExpr.IntLit(1))),
+                new SqlExpr.ArrayLit(List.of(value.tag())), new SqlExpr.ArrayLit(List.of(value.comparable())),
+                channels);
+    }
+
+    /** A value typed when the query runs as the variant a list of no static kind holds its elements as. */
+    static SqlExpr asVariant(SqlExpr.Tagged value) {
+        List<SqlExpr.Case.When> whens = new java.util.ArrayList<>(value.candidates().size());
+        for (int i = 0; i < value.candidates().size(); i++) {
+            whens.add(new SqlExpr.Case.When(SqlExpr.Call.of(SqlFn.EQUAL, value.tag(), new SqlExpr.IntLit(i + 1)),
+                    SqlExpr.Call.of(SqlFn.TO_VARIANT, value.candidates().get(i).value())));
+        }
+        return new SqlExpr.Case(whens, null, SqlExpr.Reason.CARRIER);
+    }
+
+    /** Whether a list of ONE kind holds a value typed when the query runs: some element is the same as it. */
+    static SqlExpr among(SqlExpr list, String kind, Type elementType, SqlExpr.Tagged needle) {
+        SqlExpr same = TaggedLists.sameElement(needle, kind, SqlExpr.Column.derived(null, ELEMENT), elementType,
+                KindFamilies.EXACT_TOGETHER);
+        return SqlExpr.Call.of(SqlFn.COALESCE,
+                SqlExpr.Call.of(SqlFn.GREATER,
+                        SqlExpr.Call.of(SqlFn.LIST_LENGTH, SqlExpr.Call.of(SqlFn.LIST_FILTER, list,
+                                new SqlExpr.Lambda(List.of(ELEMENT), same))),
+                        new SqlExpr.IntLit(0)),
+                new SqlExpr.BoolLit(false));
+    }
+}

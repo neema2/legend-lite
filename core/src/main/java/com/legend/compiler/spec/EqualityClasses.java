@@ -201,15 +201,20 @@ public final class EqualityClasses {
         Optional<Type> lc = of(l);
         Optional<Type> rc = of(r);
         if (lc.isEmpty() || rc.isEmpty() || lc.get().equals(rc.get())) {
-            // any date against a type that is no date (a written year is typed the abstract Date): two types still
-            Type open = lc.isEmpty() ? l : r;
-            return open == Type.Primitive.DATE && of(lc.isEmpty() ? r : l).filter(o -> o != Type.Primitive.STRICT_DATE
-                    && o != Type.Primitive.DATE_TIME).isPresent() ? Optional.of(new Type[] {l, r}) : Optional.empty();
+            // a family against a type outside it -- any date against what is no date (a written year is typed the
+            // abstract Date), any number against what is no number: two types still, however the side came by its
+            return outside(l, rc) || outside(r, lc) ? Optional.of(new Type[] {l, r}) : Optional.empty();
         }
         if (l instanceof Type.ClassType lt && r instanceof Type.ClassType rt && related(lt.fqn(), rt.fqn(), ctx)) {
             return Optional.empty();
         }
         return Optional.of(new Type[] {lc.get(), rc.get()});
+    }
+
+    private static boolean outside(Type family, Optional<Type> other) {
+        return other.isPresent() && (family == Type.Primitive.DATE && other.get() != Type.Primitive.STRICT_DATE
+                && other.get() != Type.Primitive.DATE_TIME || family == Type.Primitive.NUMBER
+                && !exactNumber(other.get()) && other.get() != Type.Primitive.FLOAT);
     }
 
     private static boolean exactNumber(Type t) {

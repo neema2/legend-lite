@@ -4535,7 +4535,8 @@ public final class Lowerer {
             // C1: a scalar-stamped source conforms by EMISSION (asList).
             case TypedFilter f when !Type.relationValued(f.source().info()) -> {
                 SqlExpr src = scalar(f.source(), columns);
-                SqlExpr.TaggedList mixed = Scalars.asTaggedList(f.source(), src);
+                SqlExpr.TaggedList mixed = src instanceof SqlExpr.Tagged one ? EqFunctions.listOfOne(one)
+                        : Scalars.asTaggedList(f.source(), src);
                 if (mixed != null && f.predicate().parameters().size() == 1) {
                     // a mixed list (track L; the L2 audit, 2026-10-29): the predicate over the element at each
                     // position, its parameter the element there (LambdaBinding.mapElemResolver)

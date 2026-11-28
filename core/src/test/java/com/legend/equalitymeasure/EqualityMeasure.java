@@ -519,7 +519,12 @@ public final class EqualityMeasure {
                             boolean read = source.typedAs() == null && (written.name().equals("Integer")
                                     && typed.name().equals("Float") || written.name().equals("Float")
                                     && typed.name().equals("Decimal"));
-                            out.add(new Sides(name, partial || read || source.typedAs() != null ? "F" : "N",
+                            // (a side typed Number or Date against a kind outside that family: two types
+                            // that can never be equal, a compile error however the side came by its type)
+                            boolean outside = source.typedAs() != null && !source.typedAs().equals("Any")
+                                    && !holds(source.typedAs(), written);
+                            out.add(new Sides(name, !outside && (partial || read || source.typedAs() != null) ? "F"
+                                    : "N",
                                     typedFirst ? t : written.a(),
                                     typedFirst ? written.a() : t));
                         }

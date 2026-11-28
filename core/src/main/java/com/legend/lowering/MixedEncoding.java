@@ -177,6 +177,11 @@ final class MixedEncoding {
             String kind;
             SqlType slot;
             Type t = e.info().type();
+            if (x instanceof SqlExpr.Tagged one && one.candidates().size() == 1) {
+                // a value typed when the query runs whose one kind the text names (1->cast(@Any)): that kind's
+                x = one.candidates().get(0).value();
+                t = kindType(one.candidates().get(0).kind());
+            }
             if (e instanceof com.legend.compiler.spec.typed.TypedTypeRef
                     || e instanceof com.legend.compiler.spec.typed.TypedPackageableRef) {
                 kind = "String";
