@@ -3025,7 +3025,7 @@ final class Scalars {
                 || cc.args().size() != 2) {
             return false;
         }
-        String fqn = cc.callee().qualifiedName();
+        String fqn = com.legend.builtin.Comparisons.name(cc.callee().qualifiedName());
         if (!fqn.equals("meta::pure::functions::boolean::eq")
                 && !fqn.equals("meta::pure::functions::boolean::equal")) {
             return false;

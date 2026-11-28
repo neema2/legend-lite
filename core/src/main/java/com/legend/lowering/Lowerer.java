@@ -403,7 +403,7 @@ public final class Lowerer {
      *  times it is so reached. */
     private void countPositive(TypedSpec condition, java.util.IdentityHashMap<TypedSpec, int[]> out) {
         if (condition instanceof TypedNativeCall n) {
-            if (isFamily(n, Pure.AT_BOOLEAN_EQUAL) && n.args().size() == 2) {
+            if (isFamily(n, com.legend.builtin.Comparisons.EQUAL) && n.args().size() == 2) {
                 out.computeIfAbsent(n, k -> new int[1])[0]++;
             } else if (isFamily(n, Pure.AT_BOOLEAN_AND) || isFamily(n, Pure.AT_BOOLEAN_OR)) {
                 n.args().forEach(a -> countPositive(a, out));
@@ -454,7 +454,7 @@ public final class Lowerer {
             // the bound rows ride the membership, for a database that has no list membership to read
             e = Equalities.amongRows(e, rows);
         }
-        return isFamily(call, Pure.AT_BOOLEAN_EQUAL) && call.args().size() == 2
+        return isFamily(call, com.legend.builtin.Comparisons.EQUAL) && call.args().size() == 2
                 && styled().edition().emptySideIsFalse(call)
                 ? Equalities.emptySidesAsPure(call, e, positiveConditions.contains(call)) : e;
     }
@@ -4516,7 +4516,8 @@ public final class Lowerer {
             // pure — unrecoverable here (serialization erases identity;
             // PCT inlines captured instances by value): instances keep
             // struct comparison, identity tests ledgered.
-            case TypedNativeCall n when (isFamily(n, Pure.AT_BOOLEAN_EQUAL) || isFamily(n, Pure.AT_BOOLEAN_EQ))
+            case TypedNativeCall n when (isFamily(n, com.legend.builtin.Comparisons.EQUAL)
+                    || isFamily(n, com.legend.builtin.Comparisons.EQ))
                     && InstanceEquality.staticallyDisjoint(n.args()) -> InstanceEquality.disjointAnswer(n.args(),
                             a -> scalar(a, columns));
 
