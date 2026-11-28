@@ -261,19 +261,7 @@ public final class StoreResolver {
             }
             assertNoStoreOnlyEscapees(stmt);
         }
-        // SPIKE (slice 7): the comparisons this resolver built with lite's functions (a join's key, a milestoning
-        // range, an element's row by its key, a membership rewritten to EXISTS) become the functions the query
-        // compares by, asked of the type-checker that typed it (the audit's finding 1). A comparison the program
-        // wrote is already one; lite's own query is untouched
-        for (int i = 0; i < out.size(); i++) {
-            out.set(i, asTheQueryCompares(out.get(i)));
-        }
         return out;
-    }
-
-    private TypedSpec asTheQueryCompares(TypedSpec n) {
-        TypedSpec walked = n.mapChildren(this::asTheQueryCompares);
-        return walked instanceof TypedNativeCall ? specs.asThisQueryCompares(walked) : walked;
     }
 
     /** ENGINE ON-FORM post-pass (memory milestoning-onclause-seam): a
