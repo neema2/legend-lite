@@ -19,13 +19,13 @@ interface KindFamilies {
     /** The product's own (the user's ruling of 2026-11-27, "Yes I like the rule": exact with exact by value, a Float
      *  only with a Float): an Integer and a Decimal are one family, equal by their value whichever type holds it,
      *  and an exact number never equals a Float. */
-    KindFamilies EXACT_TOGETHER =
+    static final KindFamilies EXACT_TOGETHER =
             kind -> MixedEncoding.exactNumber(kind) ? "exact number" : MixedEncoding.family(kind);
 
     /** An Integer, a Float and a Decimal three types never equal to one another: interpreted legend-pure's answer on
      *  every pair, which the compatibility doors' comparisons keep ({@code Scalars.threeNumberTypesAndWrittenDatePrecision}; the ruling:
      *  "legend-pure's and legend-engine's modes keep their own behaviour"). */
-    KindFamilies EACH_TYPE = MixedEncoding::family;
+    static final KindFamilies EACH_TYPE = MixedEncoding::family;
 
     /** The family {@code kind} is compared as. */
     String of(String kind);

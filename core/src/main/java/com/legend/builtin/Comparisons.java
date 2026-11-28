@@ -49,66 +49,79 @@ public final class Comparisons {
             FunctionId.all(Pure.AT_COLLECTION_REMOVE_DUPLICATES, Pure.AT_LEGEND_LITE_REMOVE_DUPLICATES_AS_WRITTEN);
 
     /** A door's function -> lite's overload it stands beside. */
-    private static final Map<FunctionId, FunctionId> LITES = new LinkedHashMap<>();
+    private static final Map<FunctionId, FunctionId> LITES;
     /** Lite's overload -> the {@code ...AsWritten} function beside it. */
-    private static final Map<FunctionId, FunctionId> AS_WRITTEN = new LinkedHashMap<>();
+    private static final Map<FunctionId, FunctionId> AS_WRITTEN;
     /** A door's function's qualified name -> lite's, each read off its declaration. */
-    private static final Map<String, String> LITES_NAME = new LinkedHashMap<>();
+    private static final Map<String, String> LITES_NAME;
     /** Lite's overload -> legend-engine's own function beside it ({@code ...AsWrittenInPlace}): its equality, and
      *  the two memberships that equality defines. */
-    private static final Map<FunctionId, FunctionId> IN_PLACE = new LinkedHashMap<>();
+    private static final Map<FunctionId, FunctionId> IN_PLACE;
     private static final FunctionId EQUAL_IN_PLACE = FunctionId.of(Pure.EQUAL_AS_WRITTEN_IN_PLACE__ANY_MANY__ANY_MANY);
 
     static {
-        beside(Pure.EQUAL_AS_WRITTEN__ANY_MANY__ANY_MANY, Pure.EQUAL__ANY_MANY__ANY_MANY);
-        beside(Pure.EQ_AS_WRITTEN__ANY_1__ANY_1, Pure.EQ__ANY_1__ANY_1);
-        beside(Pure.CONTAINS_AS_WRITTEN__ANY_MANY__ANY_1, Pure.CONTAINS__ANY_MANY__ANY_1);
-        beside(Pure.CONTAINS_AS_WRITTEN__Z_MANY__Z_1__FUNCTION_1, Pure.CONTAINS__Z_MANY__Z_1__FUNCTION_1);
-        beside(Pure.IN_AS_WRITTEN__ANY_1__ANY_MANY, Pure.IN__ANY_1__ANY_MANY);
-        beside(Pure.IN_AS_WRITTEN__ANY_0_1__ANY_MANY, Pure.IN__ANY_0_1__ANY_MANY);
-        beside(Pure.INDEX_OF_AS_WRITTEN__T_MANY__T_1, Pure.INDEX_OF__T_MANY__T_1);
-        beside(Pure.REMOVE_DUPLICATES_AS_WRITTEN__T_MANY, Pure.REMOVE_DUPLICATES__T_MANY);
-        beside(Pure.REMOVE_DUPLICATES_AS_WRITTEN__T_MANY__FUNCTION_0_1__FUNCTION_0_1,
+        Pairs p = new Pairs();
+        p.beside(Pure.EQUAL_AS_WRITTEN__ANY_MANY__ANY_MANY, Pure.EQUAL__ANY_MANY__ANY_MANY);
+        p.beside(Pure.EQ_AS_WRITTEN__ANY_1__ANY_1, Pure.EQ__ANY_1__ANY_1);
+        p.beside(Pure.CONTAINS_AS_WRITTEN__ANY_MANY__ANY_1, Pure.CONTAINS__ANY_MANY__ANY_1);
+        p.beside(Pure.CONTAINS_AS_WRITTEN__Z_MANY__Z_1__FUNCTION_1, Pure.CONTAINS__Z_MANY__Z_1__FUNCTION_1);
+        p.beside(Pure.IN_AS_WRITTEN__ANY_1__ANY_MANY, Pure.IN__ANY_1__ANY_MANY);
+        p.beside(Pure.IN_AS_WRITTEN__ANY_0_1__ANY_MANY, Pure.IN__ANY_0_1__ANY_MANY);
+        p.beside(Pure.INDEX_OF_AS_WRITTEN__T_MANY__T_1, Pure.INDEX_OF__T_MANY__T_1);
+        p.beside(Pure.REMOVE_DUPLICATES_AS_WRITTEN__T_MANY, Pure.REMOVE_DUPLICATES__T_MANY);
+        p.beside(Pure.REMOVE_DUPLICATES_AS_WRITTEN__T_MANY__FUNCTION_0_1__FUNCTION_0_1,
                 Pure.REMOVE_DUPLICATES__T_MANY__FUNCTION_0_1__FUNCTION_0_1);
-        beside(Pure.REMOVE_DUPLICATES_AS_WRITTEN__T_MANY__FUNCTION_1, Pure.REMOVE_DUPLICATES__T_MANY__FUNCTION_1);
-        besideInPlace(Pure.EQUAL_AS_WRITTEN_IN_PLACE__ANY_MANY__ANY_MANY, Pure.EQUAL__ANY_MANY__ANY_MANY);
-        besideInPlace(Pure.CONTAINS_AS_WRITTEN_IN_PLACE__ANY_MANY__ANY_1, Pure.CONTAINS__ANY_MANY__ANY_1);
-        besideInPlace(Pure.CONTAINS_AS_WRITTEN_IN_PLACE__Z_MANY__Z_1__FUNCTION_1,
+        p.beside(Pure.REMOVE_DUPLICATES_AS_WRITTEN__T_MANY__FUNCTION_1, Pure.REMOVE_DUPLICATES__T_MANY__FUNCTION_1);
+        p.besideInPlace(Pure.EQUAL_AS_WRITTEN_IN_PLACE__ANY_MANY__ANY_MANY, Pure.EQUAL__ANY_MANY__ANY_MANY);
+        p.besideInPlace(Pure.CONTAINS_AS_WRITTEN_IN_PLACE__ANY_MANY__ANY_1, Pure.CONTAINS__ANY_MANY__ANY_1);
+        p.besideInPlace(Pure.CONTAINS_AS_WRITTEN_IN_PLACE__Z_MANY__Z_1__FUNCTION_1,
                 Pure.CONTAINS__Z_MANY__Z_1__FUNCTION_1);
-        besideInPlace(Pure.IN_AS_WRITTEN_IN_PLACE__ANY_1__ANY_MANY, Pure.IN__ANY_1__ANY_MANY);
-        besideInPlace(Pure.IN_AS_WRITTEN_IN_PLACE__ANY_0_1__ANY_MANY, Pure.IN__ANY_0_1__ANY_MANY);
-        ordering(Pure.LESS_THAN_AS_WRITTEN__ANY_0_1__ANY_0_1, Pure.LESS_THAN__DATE_0_1__DATE_0_1,
+        p.besideInPlace(Pure.IN_AS_WRITTEN_IN_PLACE__ANY_1__ANY_MANY, Pure.IN__ANY_1__ANY_MANY);
+        p.besideInPlace(Pure.IN_AS_WRITTEN_IN_PLACE__ANY_0_1__ANY_MANY, Pure.IN__ANY_0_1__ANY_MANY);
+        p.ordering(Pure.LESS_THAN_AS_WRITTEN__ANY_0_1__ANY_0_1, Pure.LESS_THAN__DATE_0_1__DATE_0_1,
                 Pure.AT_BOOLEAN_LESS_THAN);
-        ordering(Pure.LESS_THAN_EQUAL_AS_WRITTEN__ANY_0_1__ANY_0_1, Pure.LESS_THAN_EQUAL__DATE_0_1__DATE_0_1,
+        p.ordering(Pure.LESS_THAN_EQUAL_AS_WRITTEN__ANY_0_1__ANY_0_1, Pure.LESS_THAN_EQUAL__DATE_0_1__DATE_0_1,
                 Pure.AT_BOOLEAN_LESS_THAN_EQUAL);
-        ordering(Pure.GREATER_THAN_AS_WRITTEN__ANY_0_1__ANY_0_1, Pure.GREATER_THAN__DATE_0_1__DATE_0_1,
+        p.ordering(Pure.GREATER_THAN_AS_WRITTEN__ANY_0_1__ANY_0_1, Pure.GREATER_THAN__DATE_0_1__DATE_0_1,
                 Pure.AT_BOOLEAN_GREATER_THAN);
-        ordering(Pure.GREATER_THAN_EQUAL_AS_WRITTEN__ANY_0_1__ANY_0_1, Pure.GREATER_THAN_EQUAL__DATE_0_1__DATE_0_1,
+        p.ordering(Pure.GREATER_THAN_EQUAL_AS_WRITTEN__ANY_0_1__ANY_0_1, Pure.GREATER_THAN_EQUAL__DATE_0_1__DATE_0_1,
                 Pure.AT_BOOLEAN_GREATER_THAN_EQUAL);
+        LITES = java.util.Collections.unmodifiableMap(p.lites);
+        AS_WRITTEN = java.util.Collections.unmodifiableMap(p.asWritten);
+        LITES_NAME = java.util.Collections.unmodifiableMap(p.names);
+        IN_PLACE = java.util.Collections.unmodifiableMap(p.inPlace);
     }
 
-    private static void beside(NativeFunctionDefinition doors, NativeFunctionDefinition lites) {
-        LITES.put(FunctionId.of(doors), FunctionId.of(lites));
-        AS_WRITTEN.put(FunctionId.of(lites), FunctionId.of(doors));
-        LITES_NAME.put(doors.qualifiedName(), lites.qualifiedName());
-    }
+    /** The pairs as they are read off the declarations, before they are the registry's constants. */
+    private static final class Pairs {
+        final Map<FunctionId, FunctionId> lites = new LinkedHashMap<>();
+        final Map<FunctionId, FunctionId> asWritten = new LinkedHashMap<>();
+        final Map<String, String> names = new LinkedHashMap<>();
+        final Map<FunctionId, FunctionId> inPlace = new LinkedHashMap<>();
 
-    private static void besideInPlace(NativeFunctionDefinition engines, NativeFunctionDefinition lites) {
-        LITES.put(FunctionId.of(engines), FunctionId.of(lites));
-        IN_PLACE.put(FunctionId.of(lites), FunctionId.of(engines));
-        LITES_NAME.put(engines.qualifiedName(), lites.qualifiedName());
-    }
-
-    /** An ordering has ONE door's function, typed {@code Any}, beside every overload of lite's ({@code family});
-     *  read as one of lite's it is {@code first}, the family's first overload. */
-    private static void ordering(NativeFunctionDefinition doors, NativeFunctionDefinition first,
-            List<FunctionId> family) {
-        if (!family.get(0).equals(FunctionId.of(first))) {
-            throw new IllegalStateException(first.qualifiedName() + " is not the first overload of its family");
+        void beside(NativeFunctionDefinition doors, NativeFunctionDefinition own) {
+            lites.put(FunctionId.of(doors), FunctionId.of(own));
+            asWritten.put(FunctionId.of(own), FunctionId.of(doors));
+            names.put(doors.qualifiedName(), own.qualifiedName());
         }
-        LITES.put(FunctionId.of(doors), FunctionId.of(first));
-        family.forEach(own -> AS_WRITTEN.put(own, FunctionId.of(doors)));
-        LITES_NAME.put(doors.qualifiedName(), first.qualifiedName());
+
+        void besideInPlace(NativeFunctionDefinition engines, NativeFunctionDefinition own) {
+            lites.put(FunctionId.of(engines), FunctionId.of(own));
+            inPlace.put(FunctionId.of(own), FunctionId.of(engines));
+            names.put(engines.qualifiedName(), own.qualifiedName());
+        }
+
+        /** An ordering has ONE door's function, typed {@code Any}, beside every overload of lite's ({@code family});
+         *  read as one of lite's it is {@code first}, the family's first overload. */
+        void ordering(NativeFunctionDefinition doors, NativeFunctionDefinition first,
+                List<FunctionId> family) {
+            if (!family.get(0).equals(FunctionId.of(first))) {
+                throw new IllegalStateException(first.qualifiedName() + " is not the first overload of its family");
+            }
+            lites.put(FunctionId.of(doors), FunctionId.of(first));
+            family.forEach(each -> asWritten.put(each, FunctionId.of(doors)));
+            names.put(doors.qualifiedName(), first.qualifiedName());
+        }
     }
 
     /** Whether {@code id} is one of lite's own overloads of the ten families: a comparison a door reads its own
