@@ -29,12 +29,17 @@ import java.util.Objects;
  * @param listCarrier      a VALUES side whose type is a list carrier (a List instance holds its list as one value)
  *                         (its refusal of no rows under a required bound is the run's record, worded by each audience
  *                         after the run: stage B's B1, 2026-11-20, errors as records; until then {@code sizeWords}, worded at planning)
+ * @param printed          the side is one a compatibility door took a print off (AGENTS.md, "the print rule",
+ *                         2026-11-28): the edge's own note of which print, a code and its literal arguments made and
+ *                         read by the edge alone ({@code edge.PrintedSides}); the run hands the side's rows and this
+ *                         note to its edge before the rows are shaped. Null for every other side, and always under
+ *                         lite's own rules
  */
 public record SideShape(Kind kind, String typeName, List<Column> columns, List<Column> templates, boolean oneCarrier,
         boolean scalar, long lower, String multiplicity, boolean tdsNullRoot, boolean nullableRoot,
         boolean listCarrier, @Nullable String printed) {
 
-    /** A side that is no print (SPIKE, step 8: {@code printed} is the edge's note of the print a door took off). */
+    /** A side that is no print. */
     public SideShape(Kind kind, String typeName, List<Column> columns, List<Column> templates, boolean oneCarrier,
             boolean scalar, long lower, String multiplicity, boolean tdsNullRoot, boolean nullableRoot,
             boolean listCarrier) {

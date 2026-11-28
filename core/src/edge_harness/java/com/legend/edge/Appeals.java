@@ -96,7 +96,7 @@ final class Appeals implements com.legend.testexec.EdgeHearing {
     @Override
     public Object printed(String print, List<com.legend.executionplan.ExecutionPlan.Column> columns,
             List<List<Object>> rows) {
-        // SPIKE (step 8, the print rule): the edge's one printer over the side's own typed rows
+        // the edge's one printer over the side's own typed rows (the print rule, 2026-11-28)
         return PrintedSides.print(print, columns, rows);
     }
 

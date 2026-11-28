@@ -9,8 +9,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * SPIKE (the edition program's step 8, the print rule; AGENTS.md): THE NOTE A DOOR LEAVES WHERE IT TOOK A PRINT OFF A
- * TEST BODY'S SIDE, AND THE PRINT OF THAT SIDE'S TYPED ROWS. The door ({@link UpstreamPrints#marked}) writes the note
+ * THE NOTE A DOOR LEAVES WHERE IT TOOK A PRINT OFF A TEST BODY'S SIDE, AND THE PRINT OF THAT SIDE'S TYPED ROWS (the
+ * edition program's step 8, 2026-11-28; AGENTS.md, "the print rule"). The door ({@link UpstreamPrints#marked}) writes the note
  * -- which print, which string functions after it, text or lines -- as one opaque text the core carries unread from the
  * typed body to the side's shape in the plan; where the run shapes the side for the host judge it hands the rows and
  * the note back here, and this writes upstream's text with the edge's one printer. Nothing is compared here.

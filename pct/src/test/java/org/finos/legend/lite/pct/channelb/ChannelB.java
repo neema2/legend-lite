@@ -277,7 +277,7 @@ public final class ChannelB {
             if (measuresJudgeSql()) {
                 judgeSql(ctx, resolved);
             }
-            TestExecution.runProgram(typed(ctx, resolved, conn),
+            TestExecution.runProgram(typed(ctx, resolved),
                     com.legend.testbackend.StorelessRuntime.RUNTIME, com.legend.exec.SessionSource.given(com.legend.testbackend.TestSessions.over(conn)), null, referee(),
                     OPTIONS);
             return new Outcome(fqn, Status.PASS, "");
@@ -404,23 +404,14 @@ public final class ChannelB {
     }
 
     /** {@code resolved} typed over {@code ctx}, as the run's audience reads a body: under the compatibility rules the
-     *  edge's test-body door admits it (upstream's reading, {@code edge.UpstreamTestBodies}: B3 step 2, 2026-11-24 --
-     *  until then the test planner asked the plan style's two-form); under lite's own rules the body itself. */
+     *  edge's test-body door admits it (upstream's reading, {@code edge.UpstreamTestBodies}: B3 step 2, 2026-11-24)
+     *  and takes each print off an assert's argument ({@code edge.UpstreamPrints.marked}: the print rule, 2026-11-28
+     *  -- until then each printed text was read on the connection before the body and pasted back); under lite's own
+     *  rules the body itself. */
     private static com.legend.TypedQuery typed(ModelContext ctx, ValueSpecification resolved) {
         com.legend.TypedQuery typed = com.legend.Compiler.queryResolved(ctx, resolved);
-        return lite() ? typed : com.legend.edge.UpstreamTestBodies.admittedForPure(typed);
-    }
-
-    /** {@link #typed(ModelContext, ValueSpecification)} with, under the compatibility rules, each relation's printed
-     *  text read on {@code conn} before the body and substituted (B3 step 2b, {@code edge.UpstreamPrints}): the read
-     *  planned and run through the public test door, as the body is. */
-    private static com.legend.TypedQuery typed(ModelContext ctx, ValueSpecification resolved, Connection conn) {
-        com.legend.TypedQuery typed = typed(ctx, resolved);
-        return lite() ? typed : com.legend.edge.UpstreamPrints.read(typed, TestExecution.facts(typed).effects(),
-                (query, answer) -> TestExecution.runProgram(
-                query, com.legend.testbackend.StorelessRuntime.RUNTIME,
-                com.legend.exec.SessionSource.given(com.legend.testbackend.TestSessions.over(conn)), null, referee(),
-                OPTIONS, answer));
+        return lite() ? typed : com.legend.edge.UpstreamPrints.marked(
+                com.legend.edge.UpstreamTestBodies.admittedForPure(typed));
     }
 
     /** The run hook: the compatibility edge's appeals (COMPAT), or none -- lite's own runs hear no appeal (LITE). */
@@ -491,7 +482,7 @@ public final class ChannelB {
      *  2026-11-24). */
     private static String plannedAsRun(ModelContext ctx, ValueSpecification resolved) {
         try (Connection conn = org.finos.legend.lite.pct.extension.PctBackend.connect()) {
-            return com.legend.testexecutionplan.TestPlanJson.write(TestExecution.planBody(typed(ctx, resolved, conn),
+            return com.legend.testexecutionplan.TestPlanJson.write(TestExecution.planBody(typed(ctx, resolved),
                     com.legend.testbackend.StorelessRuntime.RUNTIME, OPTIONS));
         } catch (java.sql.SQLException e) {
             throw new IllegalStateException("the twice guard could not open its lane's database", e);
@@ -525,7 +516,7 @@ public final class ChannelB {
         com.legend.testexecutionplan.AssertListener listener = (name, pass, detail) ->
                 told.add(name + (pass ? " pass" : " FAIL " + detail));
         try (Connection conn = org.finos.legend.lite.pct.extension.PctBackend.connect()) {
-            TestExecution.runProgram(typed(ctx, resolved, conn),
+            TestExecution.runProgram(typed(ctx, resolved),
                     com.legend.testbackend.StorelessRuntime.RUNTIME,
                     com.legend.exec.SessionSource.given(com.legend.testbackend.TestSessions.over(conn)), listener, referee(),
                     OPTIONS);

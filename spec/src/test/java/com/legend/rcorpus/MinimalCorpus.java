@@ -624,15 +624,10 @@ public final class MinimalCorpus {
 
                 @Override
                 public com.legend.TypedQuery admitted(com.legend.TypedQuery typed) {
-                    // legend-engine's tests read as its runner reads them: the edge's test-body door (B3 step 2)
-                    return com.legend.edge.UpstreamTestBodies.admitted(typed);
-                }
-
-                @Override
-                public com.legend.TypedQuery read(com.legend.TypedQuery typed,
-                        com.legend.testexecutionplan.BodyFacts facts, Reads reads) {
-                    // a relation's printed text, legend-pure's, read before the body (B3 step 2b)
-                    return com.legend.edge.UpstreamPrints.read(typed, facts.effects(), reads::read);
+                    // legend-engine's tests read as its runner reads them: the edge's test-body door (B3 step 2), and
+                    // each print that is an assert's argument taken off (the print rule, 2026-11-28: the side's own
+                    // statement fetches its rows and the edge prints them where the judge is handed them)
+                    return com.legend.edge.UpstreamPrints.marked(com.legend.edge.UpstreamTestBodies.admitted(typed));
                 }
             };
         }
