@@ -180,7 +180,8 @@ discarded; the log lines are. Run with `bazel run //spec:update_edge_corpus` and
 reached a dialect without a list encoding`, raised while the side's statement is written (`JudgePlans.tabularPlanned` >
 `rowsPlan` > `PlanMaker.sql`; the trace is in the session's scratchpad). Each projects a class instance written in the
 test with a to-many property. Read: the side's query tree holds the instance's list as a list read by position over a
-transform of a literal list, which H2 cannot write; the same table as a program's answer reaches H2's pass
+transform of a literal list, which lite's H2 dialect does not write (H2 itself has arrays and reads one by position:
+run, `docs/records/database-recheck-2026-11-26/h2-arrays-run-2026-11-28.md`); the same table as a program's answer reaches H2's pass
 `ConstantLateralsAsRows` as a constant list and passes (`Test_LegendLite_H2_RelationFunctions_PCT`, note of
 2026-10-20). Binding the side's lets at the door did not change it (run). Lite's own text fails the same way there
 (clean-sheet record 3.2; channel B's `ledger.tsv`, the note of 2026-11-24: these four pass only because the pre-read

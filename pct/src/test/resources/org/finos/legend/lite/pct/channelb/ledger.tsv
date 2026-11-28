@@ -86,7 +86,7 @@ trino	Essential	meta::pure::functions::date::tests::testAdjustByHoursBigNumber	'
 # database, so Trino no longer makes its tables a session's own -- the lane round at 0b9bae2 measured it passing)
 
 # h2: measured by its lane session at fb8ee3da (2026-11-03, round 14)
-# H2 has no list encoding (a list operation on a cell, a list-valued aggregate), no LATERAL and no UNNEST placement: 21 fail on channel A too (its ledger), 16 pass there where the interpreter computes the list in Java (true wire bugs pinned since 2026-10-20)
+# lite's H2 dialect writes no list operation yet (on a cell, or a list-valued aggregate), and H2 has no LATERAL and no UNNEST of a row's own array (comment corrected 2026-11-28: H2 HAS arrays, run on 2.5.252; the gap is ours, database-recheck D7): 21 fail on channel A too (its ledger), 16 pass there where the interpreter computes the list in Java (true wire bugs pinned since 2026-10-20)
 h2	Relation	meta::pure::functions::relation::tests::joinStrings::testJoinStrings_GroupBy_Unordered	DialectCapability: collection reduction 'STRING_AGG' reached a dialect without a list encoding
 # (h2 Relation's testSimpleProject, testSimpleProjectList, testSimpleProjectWithEmpty and composition::testFilterPostProject left 2026-11-24, B3 step 2b, an up move: their printed tables are read before the body and printed in Java by the edge's printer (the lift), where the edge's SQL text needed a list function H2 has no encoding for, LIST_GET)
 h2	Relation	meta::pure::functions::relation::tests::filter::testVariantColumn_filterOutputFromLambda	DialectCapability: LIST_FILTER reached a dialect without a list encoding

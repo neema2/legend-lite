@@ -48,7 +48,7 @@ of the recorded files is `pre-read-off-recordings.diff.txt`.
 |---|---|---|
 | PCT channel B, DuckDB | 34 of about 1,250 (essential 1, relation 30, standard 3, grammar 0, unclassified 0) | 33: a date-time cell in a printed table (`2024-01-29T00:32:34.000+0000` against lite's text): `asOfJoin` 4, `over::testRangeInterval_*` 26, `max::testExtendMaxDate`, `min::testExtendMinDate`, `date::testDayOfWeek_Relation`. 1: `toString::testFloatToStringWithNegativeExponent` (`0.000000013421` against `0.0`) |
 | PCT channel B, SQLite | the same 34 | the same |
-| PCT channel B, H2 (relation only) | 34 | the 30 above, and 4 that fail as `LIST_GET reached a dialect without a list encoding` (H2 cannot print the table in SQL) |
+| PCT channel B, H2 (relation only) | 34 | the 30 above, and 4 that fail as `LIST_GET reached a dialect without a list encoding` (lite's H2 dialect does not write the list read the printed table needs; H2 itself has arrays) |
 | The corpus, DuckDB | 18 of 2,412 | row order of an unsorted printed table; an empty cell's and an empty table's text (`"name,firm\n\n"` against `"name,firm\n"`); the validation showcase's messages |
 | The corpus, H2 | 28 of 2,266 | the same, plus Float text (`1E+1` against `10.0`, `3` against `3.0`, `0.258999999999999991` against `0.259`) |
 
