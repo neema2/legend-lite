@@ -145,6 +145,23 @@ public final class EqualityMeasure {
             }
             System.exit(0);
         }
+        if (args.length >= 2 && args[0].equals("--store-assert-run")) {
+            // one test body over the store matrix's model (class t::R on table R), under each checker, per database
+            String text = Files.readString(workspaceFile("positions-store-model.txt"), StandardCharsets.UTF_8);
+            for (DatabaseType db : DATABASES) {
+                for (JudgeMode judge : JUDGES) {
+                    Outcome o;
+                    try {
+                        o = run(Compiler.compileModel(text.replace("%s", db.name())), args[1], List.of(), "t::RT", db,
+                                judge);
+                    } catch (RuntimeException e) {
+                        o = new Outcome("MODEL", e.getClass().getSimpleName() + ": " + e.getMessage());
+                    }
+                    System.out.println("@@ " + db.name() + " " + judge.name() + " " + o.kind() + " " + o.detail());
+                }
+            }
+            System.exit(0);
+        }
         if (args.length >= 2 && args[0].equals("--store-sql")) {
             // the product's SQL for one body over the store matrix's model (class t::R on table R), per database
             String text = Files.readString(workspaceFile("positions-store-model.txt"), StandardCharsets.UTF_8);
@@ -303,7 +320,7 @@ public final class EqualityMeasure {
                         ModelContext ctx = Compiler.compileModel(m);
                         TypedQuery typed = typed(ctx, "{|" + e + "}", List.of());
                         TestExecution.runProgram(typed, StorelessRuntime.RUNTIME,
-                                new SessionSource.Fresh(TestBackends.of(db)::open), null, NoEdgeRun.NONE,
+                                sessions(db, StorelessRuntime.RUNTIME), null, NoEdgeRun.NONE,
                                 ExecuteOptions.NONE.withJudgeMode(JudgeMode.HOST), new Output.JsonRows(answer));
                         return new Outcome("ANSWER", answer.toString());
                     });
@@ -325,6 +342,307 @@ public final class EqualityMeasure {
      *  a function over one type variable, whose call gives it two types -- AGENTS.md, "Inside a function whose
      *  types the caller gives"), and its two sides, as Pure text. */
     private record Sides(String id, String expected, String left, String right) {
+    }
+
+    /** One KIND of value the grid asks ({@link #grid}): two writings of one value ({@code a}, {@code same}: equal,
+     *  though written apart where the kind allows), and another value ({@code other}); {@code same} null where the
+     *  kind has no second writing of one value (an object with no key is itself alone). */
+    private record Kind(String name, String a, @com.legend.base.Nullable String same, String other) {
+    }
+
+    /** One CONTAINER the grid holds a value in: its name, whether what it builds is one value (so the other
+     *  comparing functions are asked too), and the expression over a value's text. */
+    private record Holder(String name, boolean single, java.util.function.UnaryOperator<String> of) {
+    }
+
+    private static final List<Kind> KINDS = List.of(
+            new Kind("Integer", "1", "1", "2"),
+            new Kind("Decimal", "1.0D", "1.00D", "1.5D"),
+            new Kind("Float", "1.5", "1.5", "2.5"),
+            new Kind("String", "'a'", "'a'", "'b'"),
+            new Kind("Boolean", "true", "true", "false"),
+            new Kind("enum", "t::E.A", "t::E.A", "t::E.B"),
+            new Kind("day", "%2020-01-01", "%2020-01-01", "%2020-01-02"),
+            new Kind("date-time", "%2020-01-01T10:00:00.000", "%2020-01-01T10:00:00", "%2020-01-01T10:00:01"),
+            new Kind("year", "%2020", "%2020", "%2021"),
+            new Kind("keyed object", "^t::Q(id=1, amt=1.0D, note='x')", "^t::Q(id=1, amt=1.00D, note='y')",
+                    "^t::Q(id=2, amt=1.0D)"),
+            new Kind("object with no key", "^t::K(id=1)", null, "^t::K(id=1)"),
+            new Kind("child under its parent's type", "^t::Q2(id=1, extra='x')->cast(@t::Q)",
+                    "^t::Q2(id=1, extra='y')->cast(@t::Q)", "^t::Q(id=1)"),
+            new Kind("Pair", "pair(1, 1.0D)", "pair(1, 1.00D)", "pair(1, 1.5D)"),
+            new Kind("object keyed by an object", "^t::N(q=^t::Q(id=1, amt=1.0D, note='x'), tag='t', note='a')",
+                    "^t::N(q=^t::Q(id=1, amt=1.00D, note='y'), tag='t', note='b')",
+                    "^t::N(q=^t::Q(id=2), tag='t')"),
+            new Kind("object keyed by a date-time", "^t::D(on=%2020-01-01T10:00:00.000, note='a')",
+                    "^t::D(on=%2020-01-01T10:00:00, note='b')", "^t::D(on=%2020-01-01T10:00:01)"));
+
+    private static final List<Holder> HOLDERS = List.of(
+            new Holder("a Pair's first", true, v -> "pair(" + v + ", 'k')"),
+            new Holder("a Pair's second", true, v -> "pair('k', " + v + ")"),
+            new Holder("a Pair in a Pair", true, v -> "pair(pair('j', " + v + "), 'k')"),
+            new Holder("a map's value", true, v -> "newMap([pair('k', " + v + ")])"),
+            new Holder("a map's key", true, v -> "newMap([pair(" + v + ", 'k')])"),
+            new Holder("a list in a list", true, v -> "list([" + v + ", " + v + "])"),
+            new Holder("a computed list", false, v -> "[" + v + ", " + v + "]->filter(e | true)"),
+            new Holder("a computed list of Pairs", false, v -> "[pair(" + v + ", 'k'), pair(" + v
+                    + ", 'j')]->filter(e | true)"));
+
+    /** How a single value reaches the comparison ({@link #types}): its name and the expression over the value as
+     *  written. {@code typedAs}: the type the source declares it, where that is filled in only when the query runs
+     *  ({@code Number}, {@code Date}, {@code Any}); null where the value keeps its own type. */
+    private record Source(String name, @com.legend.base.Nullable String typedAs,
+            java.util.function.UnaryOperator<String> of) {
+    }
+
+    private static final List<Source> SOURCES = List.of(
+            new Source("written", null, v -> v),
+            new Source("computed", null, v -> "[" + v + "]->filter(z | true)->toOne()"),
+            new Source("as Number", "Number", v -> v + "->cast(@Number)"),
+            new Source("as Date", "Date", v -> v + "->cast(@Date)"),
+            new Source("as Any", "Any", v -> v + "->cast(@Any)"));
+
+    private static final java.util.Set<String> NUMBERS = java.util.Set.of("Integer", "Decimal", "Float");
+    private static final java.util.Set<String> DATES = java.util.Set.of("day", "date-time", "year");
+
+    /**
+     * EVERY KIND OF SINGLE VALUE AGAINST EVERY KIND (step 6B part 2; the user, 2026-11-28: "Like even just for every
+     * single-valued type/primitive not even in containers ... in product and judges and for every compare? Like is
+     * that even guaranteed clean right now?" -- it was not: the single-valued rows were picked by hand). The nine
+     * plain kinds of {@link #KINDS}, each ordered pair of them, from each {@link #SOURCES source}, with the answer
+     * the rule gives:
+     * <ul>
+     *   <li>one kind: two writings of one value are equal, two values are not;</li>
+     *   <li>a whole number and a Decimal: by their value;</li>
+     *   <li>a year against a day or a date-time: never equal, an answer (a year is typed the abstract Date);</li>
+     *   <li>any other two kinds: a compile error where the two types are written, false where a type is known
+     *       only when the query runs ({@code N}); typed {@code Number}, {@code Date} or {@code Any}: false, and a
+     *       compile error inside a function over one type variable.</li>
+     * </ul>
+     * Then ORDERING, as comparisons of an ordering's answer with a written Boolean, so every place asks it: for each
+     * kind that has an order, {@code <}, {@code <=}, {@code >}, {@code >=} of a smaller and a larger value and of
+     * two writings of one; a whole number against a Decimal by value; any other two kinds a compile error in every
+     * place ({@code C}).
+     */
+    private static void types(List<Sides> out) {
+        List<Kind> plain = KINDS.subList(0, 9);
+        for (Source source : SOURCES) {
+            for (Kind l : plain) {
+                for (Kind r : plain) {
+                    if (source.typedAs() != null && !(holds(source.typedAs(), l) && holds(source.typedAs(), r))) {
+                        continue;
+                    }
+                    String name = "types: " + l.name() + " and " + r.name() + ", " + source.name();
+                    boolean one = l.name().equals(r.name());
+                    boolean exact = !one && !l.name().equals("Float") && !r.name().equals("Float")
+                            && NUMBERS.contains(l.name()) && NUMBERS.contains(r.name());
+                    boolean partial = !one && DATES.contains(l.name()) && DATES.contains(r.name())
+                            && (l.name().equals("year") || r.name().equals("year"));
+                    if (one || exact) {
+                        // (a whole number against a Decimal: 1 and 1.0D are one value, 1 and 1.5D two)
+                        String same = one ? java.util.Objects.requireNonNull(r.same()) : r.a();
+                        out.add(new Sides(name + ", the same", "T", source.of().apply(l.a()),
+                                source.of().apply(same)));
+                        out.add(new Sides(name + ", another", "F", source.of().apply(l.a()),
+                                source.of().apply(r.other())));
+                    } else {
+                        // (two kinds under Any are still a compile error inside a function over one type variable
+                        // -- to become "compared when the query runs", the user's ruling of 2026-11-28, not built;
+                        // under Number or Date the function's type variable is that one type, and the answer false)
+                        // (a year against a kind that is no date: the year is typed the abstract Date, a family
+                        // the other kind is not of -- a compile error, as a day against that kind is; the user,
+                        // 2026-11-28: "For lite/product, the earlier issues caught the better I think")
+                        out.add(new Sides(name, partial ? "F" : source.typedAs() == null ? "N"
+                                : "F",
+                                source.of().apply(l.a()), source.of().apply(r.a())));
+                    }
+                }
+            }
+        }
+        // ordering: the smaller, a second writing of it, the larger
+        List<Kind> ordered = List.of(new Kind("Integer", "1", "1", "2"), new Kind("Decimal", "1.0D", "1.00D", "1.5D"),
+                new Kind("Float", "1.5", "1.5", "2.5"), new Kind("String", "'a'", "'a'", "'b'"),
+                new Kind("Boolean", "false", "false", "true"), new Kind("day", "%2020-01-01", "%2020-01-01",
+                        "%2020-01-02"),
+                new Kind("date-time", "%2020-01-01T10:00:00.000", "%2020-01-01T10:00:00", "%2020-01-01T10:00:01"));
+        for (Kind k : ordered) {
+            String name = "order: " + k.name() + ", ";
+            String lo = k.a();
+            String same = java.util.Objects.requireNonNull(k.same());
+            String hi = k.other();
+            out.add(new Sides(name + "smaller < larger", "T", "(" + lo + " < " + hi + ")", "true"));
+            out.add(new Sides(name + "larger < smaller", "F", "(" + hi + " < " + lo + ")", "true"));
+            out.add(new Sides(name + "one value < itself", "F", "(" + lo + " < " + same + ")", "true"));
+            out.add(new Sides(name + "one value <= itself", "T", "(" + lo + " <= " + same + ")", "true"));
+            out.add(new Sides(name + "larger > smaller", "T", "(" + hi + " > " + lo + ")", "true"));
+            out.add(new Sides(name + "smaller >= larger", "F", "(" + lo + " >= " + hi + ")", "true"));
+            out.add(new Sides(name + "the larger is the max", "T", "[" + lo + ", " + hi + "]->max() == " + hi,
+                    "true"));
+            out.add(new Sides(name + "sorted, the smaller first", "T", "[" + hi + ", " + lo + "]->sort()->at(0) == "
+                    + lo, "true"));
+            out.add(new Sides(name + "the smaller is the min", "T", "[" + hi + ", " + lo + "]->min() == " + lo,
+                    "true"));
+        }
+        for (int i = 0; i < ordered.size(); i++) {
+            for (int j = 0; j < ordered.size(); j++) {
+                if (i == j) {
+                    continue;
+                }
+                Kind l = ordered.get(i);
+                Kind r = ordered.get(j);
+                boolean exact = !l.name().equals("Float") && !r.name().equals("Float")
+                        && NUMBERS.contains(l.name()) && NUMBERS.contains(r.name());
+                // (a whole number against a Decimal by value: 1 < 1.5D; any other two kinds have no order)
+                out.add(new Sides("order: " + l.name() + " < " + r.name(), exact ? "T" : "C",
+                        "(" + l.a() + " < " + r.other() + ")", "true"));
+            }
+        }
+    }
+
+    /**
+     * OBJECTS, ONE VALUE EACH (step 6B part 2; the user, 2026-11-28: "Do we have similar thing for objects and
+     * tables too in fast version? Should we build that up more"): every kind of object of {@link #KINDS} by itself
+     * -- two writings of one, and another -- so the other comparing functions and the asserts are asked of each;
+     * a key that holds many values; an object that is itself, read twice through a let; {@code eq}, which is
+     * identity whatever keys a class declares; and, for every kind of value, a side that holds NO value: two empty
+     * sides are equal, an empty side and a value are not.
+     */
+    private static void objects(List<Sides> out) {
+        for (Kind k : KINDS.subList(9, KINDS.size())) {
+            if (k.same() != null) {
+                out.add(new Sides("objects: " + k.name() + ", the same", "T", k.a(), k.same()));
+            }
+            out.add(new Sides("objects: " + k.name() + ", another", "F", k.a(), k.other()));
+        }
+        out.add(new Sides("objects: a key of many values, the same", "T", "^t::M(ids=[1, 2], note='a')",
+                "^t::M(ids=[1, 2], note='b')"));
+        out.add(new Sides("objects: a key of many values, another order", "F", "^t::M(ids=[1, 2])",
+                "^t::M(ids=[2, 1])"));
+        out.add(new Sides("objects: a key of many values, one more", "F", "^t::M(ids=[1, 2])", "^t::M(ids=[1, 2, 3])"));
+        out.add(new Sides("objects: eq of two keyed objects written alike", "F",
+                "eq(^t::Q(id=1), ^t::Q(id=1))", "true"));
+        out.add(new Sides("objects: eq of two whole numbers", "T", "eq(1, 1)", "true"));
+        out.add(new Sides("objects: eq of a whole number and a Decimal", "T", "eq(1, 1.0D)", "true"));
+        out.add(new Sides("objects: eq of two Strings that differ", "F", "eq('a', 'b')", "true"));
+    }
+
+    /** Each kind with no value on a side: two empty sides are equal, an empty side and a value are not (the empty-side
+     *  rule). After the single-valued rows: nothing is in a list, an empty needle included, so {@code in} and {@code
+     *  contains} are not asked of them. */
+    private static void empties(List<Sides> out) {
+        for (Kind k : KINDS) {
+            String none = "[" + k.a() + "]->filter(z | false)->first()";
+            out.add(new Sides("empty: " + k.name() + ", two sides with no value", "T", none, none));
+            out.add(new Sides("empty: " + k.name() + ", no value and a value", "F", none,
+                    "[" + k.a() + "]->filter(z | true)->first()"));
+        }
+        // EMPTY CONTAINERS: a List or a map that holds nothing, and a computed list of no object, map or Pair
+        String noInts = "list([]->cast(@Integer))";
+        String noEntries = "newMap([]->cast(@Pair<String, Integer>))";
+        out.add(new Sides("empty: two Lists that hold nothing", "T", noInts, noInts));
+        out.add(new Sides("empty: a List that holds nothing and one that holds a value", "F", noInts, "list([1])"));
+        out.add(new Sides("empty: two maps of no entry", "T", noEntries, noEntries));
+        out.add(new Sides("empty: a map of no entry and a map of one", "F", noEntries, "newMap([pair('k', 1)])"));
+        for (String[] held : new String[][] {{"objects", "^t::Q(id=1)"}, {"maps", "newMap([pair('k', 1)])"},
+                {"Pairs", "pair(1, 'a')"}, {"Lists", "list([1])"}}) {
+            String none = "[" + held[1] + "]->filter(z | false)";
+            out.add(new Sides("empty: two computed lists of no " + held[0], "T", none, none));
+            out.add(new Sides("empty: a computed list of no " + held[0] + " and a list of one", "F", none,
+                    "[" + held[1] + "]->filter(z | true)"));
+            out.add(new Sides("empty: no " + held[0] + ", all distinct", "T", none + "->isDistinct()", "true"));
+            out.add(new Sides("empty: no " + held[0] + ", none left without duplicates", "T",
+                    none + "->removeDuplicates()->size()", "0"));
+            out.add(new Sides("empty: no " + held[0] + ", the same elements as none", "T",
+                    "hasSameElements(" + none + ", " + none + ")", "true"));
+        }
+    }
+
+    /** A table of one typed column {@code v} beside {@code id}, its rows the cells given. */
+    private static String table(String type, String... cells) {
+        StringBuilder t = new StringBuilder("#TDS\n id:Integer, v:" + type + "\n");
+        for (int i = 0; i < cells.length; i++) {
+            t.append(" ").append(i + 1).append(", ").append(cells[i]).append("\n");
+        }
+        return t.append("#").toString();
+    }
+
+    /**
+     * TABLES (step 6B part 2, the same question): {@code ==} of two tables compares their columns by name and their
+     * rows in order; {@code hasSameElements} their rows in any order. Each kind of cell -- two writings of one
+     * value, and another; an empty cell; then the table's shape: one more row, rows in another order, a row
+     * twice, columns written in another order, a column's name, a whole-number column against a Decimal one (by
+     * value) and against a Float or a String one (two types: refused where the comparison is compiled).
+     */
+    private static void tables(List<Sides> out) {
+        String[][] cells = {{"Integer", "1", "1", "2"}, {"Decimal", "1.0", "1.00", "1.5"}, {"Float", "1.5", "1.5", "2.5"},
+                {"String", "a", "a", "b"}, {"Boolean", "true", "true", "false"},
+                {"StrictDate", "2020-01-01", "2020-01-01", "2020-01-02"},
+                {"DateTime", "2020-01-01T10:00:00.000", "2020-01-01T10:00:00", "2020-01-01T10:00:01"}};
+        for (String[] c : cells) {
+            String name = "tables: a " + c[0] + " cell, ";
+            out.add(new Sides(name + "the same", "T", table(c[0], c[1], c[3]), table(c[0], c[2], c[3])));
+            out.add(new Sides(name + "another", "F", table(c[0], c[1], c[3]), table(c[0], c[3], c[3])));
+            out.add(new Sides(name + "empty on both sides", "T", table(c[0], c[1], "null"), table(c[0], c[2], "null")));
+            out.add(new Sides(name + "empty on one side", "F", table(c[0], c[1], "null"), table(c[0], c[1], c[3])));
+            out.add(new Sides(name + "any order", "T", "hasSameElements(" + table(c[0], c[1], c[3]) + ", "
+                    + table(c[0], c[3], c[2]).replace(" 1, ", " 9, ").replace(" 2, ", " 1, ").replace(" 9, ", " 2, ")
+                    + ")", "true"));
+        }
+        String ab = "#TDS\n id, s\n 1, x\n 2, y\n#";
+        out.add(new Sides("tables: one more row", "F", ab, "#TDS\n id, s\n 1, x\n 2, y\n 3, z\n#"));
+        out.add(new Sides("tables: a row twice, on both sides", "T", "#TDS\n id, s\n 1, x\n 1, x\n#",
+                "#TDS\n id, s\n 1, x\n 1, x\n#"));
+        out.add(new Sides("tables: a row twice against once", "F", "#TDS\n id, s\n 1, x\n 1, x\n#",
+                "#TDS\n id, s\n 1, x\n#"));
+        out.add(new Sides("tables: columns written in another order", "?", ab, "#TDS\n s, id\n x, 1\n y, 2\n#"));
+        out.add(new Sides("tables: rows in another order, any order asked", "T", "hasSameElements(" + ab
+                + ", #TDS\n id, s\n 2, y\n 1, x\n#)", "true"));
+        out.add(new Sides("tables: a cell differs, any order asked", "F", "hasSameElements(" + ab
+                + ", #TDS\n id, s\n 2, z\n 1, x\n#)", "true"));
+        out.add(new Sides("tables: a row twice against once, any order asked", "F",
+                "hasSameElements(#TDS\n id, s\n 1, x\n 1, x\n#, #TDS\n id, s\n 1, x\n#)", "true"));
+        out.add(new Sides("tables: a whole-number column and a Decimal column", "T", table("Integer", "1", "2"),
+                table("Decimal", "1.0", "2.00")));
+        out.add(new Sides("tables: a whole-number column and a Float column", "N", table("Integer", "1", "2"),
+                table("Float", "1.0", "2.0")));
+        out.add(new Sides("tables: a whole-number column and a String column", "N", table("Integer", "1", "2"),
+                table("String", "1", "2")));
+        out.add(new Sides("tables: a day column and a date-time column", "N", table("StrictDate", "2020-01-01"),
+                table("DateTime", "2020-01-01T00:00:00")));
+        out.add(new Sides("tables: computed, sorted, the same", "T", ab + "->sort(~id->ascending())", ab));
+        out.add(new Sides("tables: computed, filtered to one row", "T", ab + "->filter(r | $r.id == 1)",
+                "#TDS\n id, s\n 1, x\n#"));
+    }
+
+    /** Whether the declared type {@code typedAs} holds values of {@code kind}. */
+    private static boolean holds(String typedAs, Kind kind) {
+        return typedAs.equals("Any") || typedAs.equals("Number") && NUMBERS.contains(kind.name())
+                || typedAs.equals("Date") && DATES.contains(kind.name());
+    }
+
+    /**
+     * THE GRID (step 6B part 2; the user, 2026-11-28: "Do we have a full matrix of types and container types that we
+     * should check each combination?"): every {@link #KINDS kind} of value in every {@link #HOLDERS container}, as
+     * two comparisons -- two writings of one value, which are equal, and two values, which are not. Until it the
+     * measure's rows were added as problems were found, and each bug of that day (a Pair holding an object, a child
+     * among a list typed its parent's, {@code indexOf} at two scales) was a row nobody had written. A combination
+     * the language does not type is refused where it is compiled, in every place: listed, and no failure.
+     *
+     * @param single the containers that build ONE value (asked of the other comparing functions too), or the lists
+     */
+    private static void grid(List<Sides> out, boolean single) {
+        for (Holder h : HOLDERS) {
+            if (h.single() != single) {
+                continue;
+            }
+            for (Kind k : KINDS) {
+                String name = "grid: " + k.name() + " in " + h.name();
+                if (k.same() != null) {
+                    out.add(new Sides(name + ", the same", "T", h.of().apply(k.a()), h.of().apply(k.same())));
+                }
+                out.add(new Sides(name + ", another", "F", h.of().apply(k.a()), h.of().apply(k.other())));
+            }
+        }
     }
 
     /** A file of {@code tools/equality-measure} in the workspace ({@code bazel run} names it:
@@ -376,6 +694,7 @@ public final class EqualityMeasure {
                 new Position("table-column", false, false,
                         (l, r) -> "{|" + ONE_ROW + "->extend(~same: row | " + eq.apply(l, r) + ")->select(~same)}"),
                 new Position("assertEquals", false, true, (l, r) -> "{|assertEquals(" + l + ", " + r + ")}"),
+                new Position("assertNotEquals", true, true, (l, r) -> "{|assertNotEquals(" + l + ", " + r + ")}"),
                 new Position("assert", false, true, (l, r) -> "{|assert(" + eq.apply(l, r) + ")}"));
     }
 
@@ -405,6 +724,23 @@ public final class EqualityMeasure {
         out.add(new Sides("day differ", "F", "%2020-01-01", "%2020-01-02"));
         out.add(new Sides("date-time a millisecond apart", "F", "%2020-01-01T10:00:00.001", "%2020-01-01T10:00:00.002"));
         out.add(new Sides("pairs differ", "F", "pair(1, 'a')", "pair(1, 'b')"));
+        // step 6B part 2, objects: a Pair by its two values, a keyed class by its keys (a Decimal key by its number,
+        // an empty key the same as an empty key) -- single values, so the other comparing functions are asked too
+        out.add(new Sides("pairs, Integer and Decimal", "T", "pair(1, 1D)", "pair(1, 1.0D)"));
+        out.add(new Sides("keyed instances, a key written at two scales", "T", "^t::Q(id=1, amt=1.0D, note='x')",
+                "^t::Q(id=1, amt=1.00D)"));
+        out.add(new Sides("keyed instances, an empty key", "T", "^t::Q(id=2, note='x')", "^t::Q(id=2)"));
+        out.add(new Sides("keyed instances, a key differs", "F", "^t::Q(id=1, amt=1.0D)", "^t::Q(id=1, amt=1.5D)"));
+        out.add(new Sides("keyed instances, a key differs at two scales", "F", "^t::Q(id=1, amt=1.25D)",
+                "^t::Q(id=1, amt=1.3D)"));
+        // the class an instance actually is, under the class it is declared: a child is never its parent's equal,
+        // and is another child's with its keys (the user, 2026-11-28: "Does it work for polymorphic at runtime too?")
+        out.add(new Sides("a child under its parent's type, and a parent", "F", "^t::Q2(id=1)->cast(@t::Q)",
+                "^t::Q(id=1)"));
+        out.add(new Sides("two children under their parent's type", "T", "^t::Q2(id=1, extra='x')->cast(@t::Q)",
+                "^t::Q2(id=1, extra='y')->cast(@t::Q)"));
+        out.add(new Sides("a child under its parent's type, and the child", "T", "^t::Q2(id=1)->cast(@t::Q)",
+                "^t::Q2(id=1, extra='y')"));
         // exact numbers of two types and two scales
         out.add(new Sides("int and decimal", "T", "1", "1D"));
         out.add(new Sides("decimal two scales", "T", "1.0D", "1.00D"));
@@ -435,8 +771,8 @@ public final class EqualityMeasure {
         out.add(new Sides("Number int and float", "F", "1->cast(@Number)", "1.0->cast(@Number)"));
         out.add(new Sides("Number int and decimal", "T", "1->cast(@Number)", "1D->cast(@Number)"));
         out.add(new Sides("Any same", "T", "1->cast(@Any)", "1->cast(@Any)"));
-        out.add(new Sides("Any int and string", "F;generic=R", "1->cast(@Any)", "'1'->cast(@Any)"));
-        out.add(new Sides("Any day and date-time", "F;generic=R", "%2020-01-01->cast(@Any)", "%2020-01-01T00:00:00->cast(@Any)"));
+        out.add(new Sides("Any int and string", "F", "1->cast(@Any)", "'1'->cast(@Any)"));
+        out.add(new Sides("Any day and date-time", "F", "%2020-01-01->cast(@Any)", "%2020-01-01T00:00:00->cast(@Any)"));
         // (as "Number int and float" above: the query's own upcast, compared when the query runs)
         out.add(new Sides("Date day and date-time", "F", "%2020-01-01->cast(@Date)", "%2020-01-01T00:00:00->cast(@Date)"));
         out.add(new Sides("max of a mixed list", "T", "[1, 2.0]->max()", "2.0"));
@@ -457,12 +793,12 @@ public final class EqualityMeasure {
         // abstract Date, which the rule lists among the types known only then)
         out.add(new Sides("year and string through Any", "F", "%2020->cast(@Any)", "'2020'->cast(@Any)"));
         // the literal rule against a computed value
-        out.add(new Sides("computed Float and whole literal", "T@F;generic=R", "1.5 + 0.5", "2"));
-        out.add(new Sides("computed Decimal and Float literal", "T@F;generic=R", "0.1D + 0.2D", "0.3"));
+        out.add(new Sides("computed Float and whole literal", "T@F;moved=R;generic=R", "1.5 + 0.5", "2"));
+        out.add(new Sides("computed Decimal and Float literal", "T@F;moved=R;generic=R", "0.1D + 0.2D", "0.3"));
         out.add(new Sides("computed Integer and fraction literal", "N", "1 + 1", "2.5"));
         out.add(new Sides("computed Float and Decimal literal", "N", "1.5 + 0.5", "2D"));
         out.add(new Sides("Integer literal past 2^53 against a Float", "N", "0.5 + 0.5", "9007199254740993"));
-        out.add(new Sides("signed literal", "T@F;generic=R", "1 - 2", "-1.0"));
+        out.add(new Sides("signed literal", "T@F;moved=R;generic=R", "1 - 2", "-1.0"));
         out.add(new Sides("Decimal arithmetic with a Float literal", "T", "1.0D * 0.1", "0.1D"));
         // types inside pairs and lists; dates
         out.add(new Sides("pairs, Integer and Float", "N", "pair(1, 'a')", "pair(1.0, 'a')"));
@@ -477,7 +813,12 @@ public final class EqualityMeasure {
         out.add(new Sides("38-digit Decimals differ", "F", "99999999999999999999999999999999999999D",
                 "99999999999999999999999999999999999998D"));
         out.add(new Sides("a toOne over many", "E", "[1, 2]->toOne()", "1"));
+        grid(out, true);
+        types(out);
+        objects(out);
         singleValued = out.size();
+        tables(out);
+        empties(out);
         // -- the same record's rows of lists and whole sides --
         // (a side that may hold NO value: not asked of in and contains, whose answer for an empty needle is their
         // own -- nothing is in a list -- and not =='s)
@@ -605,11 +946,25 @@ public final class EqualityMeasure {
         out.add(new Sides("list of pairs computed", "T", "[pair(1, 'a'), pair(2, 'b')]->filter(p | true)",
                 "[pair(1, 'a'), pair(2, 'b')]"));
         out.add(new Sides("instances written alike", "F", "^t::K(id=1, name='a')", "^t::K(id=1, name='a')"));
+        // step 6B part 2, objects: a keyed class by its keys (a Decimal key by its number, an empty key the same as
+        // an empty key), lists of them, lists of Pairs by value
+        out.add(new Sides("lists of keyed instances", "T",
+                "[^t::Q(id=1, amt=1.0D, note='x'), ^t::Q(id=2, note='y')]->filter(q | true)",
+                "[^t::Q(id=1, amt=1.00D), ^t::Q(id=2)]"));
+        out.add(new Sides("lists of keyed instances, other order", "F",
+                "[^t::Q(id=1, amt=1.0D), ^t::Q(id=2)]->filter(q | true)", "[^t::Q(id=2), ^t::Q(id=1, amt=1.0D)]"));
+        out.add(new Sides("lists of a child and a parent, against two parents", "F",
+                "[^t::Q2(id=1), ^t::Q(id=2)]->filter(q | true)", "[^t::Q(id=1), ^t::Q(id=2)]"));
+        out.add(new Sides("lists of a child and a parent, the same", "T",
+                "[^t::Q2(id=1), ^t::Q(id=2)]->filter(q | true)", "[^t::Q2(id=1, extra='z'), ^t::Q(id=2)]"));
+        out.add(new Sides("lists of pairs, Integer and Decimal", "T", "[pair(1, 1D), pair(2, 2.00D)]->filter(p | true)",
+                "[pair(1, 1), pair(2, 2)]"));
         // tables
         out.add(new Sides("tables same", "T", ab, ab));
         out.add(new Sides("tables rows other order", "F", ab, "#TDS\n id, s\n 2, y\n 1, x\n#"));
         out.add(new Sides("tables a cell differs", "F", ab, "#TDS\n id, s\n 1, x\n 2, z\n#"));
-        out.add(new Sides("tables a column's name differs", "F", "#TDS\n id\n 1\n#", "#TDS\n ix\n 1\n#"));
+        grid(out, false);
+        out.add(new Sides("tables a column's name differs", "F;generic=R", "#TDS\n id\n 1\n#", "#TDS\n ix\n 1\n#"));
         return out;
     }
 
@@ -662,6 +1017,16 @@ public final class EqualityMeasure {
                         (l, r) -> "{|[" + r + ", " + r + "]->indexOf(" + l + ") >= 0}"),
                 new Position("in-inside-a-list-function", false, false,
                         (l, r) -> "{|[0]->map(x | (" + l + ")->in([" + r + "]))->at(0)}"),
+                // (step 6B part 2, the grid: the other operations built on the one equality -- two values are one
+                // after a deduplication, and not distinct, exactly where they are equal; two lists of them hold the
+                // same elements exactly where they are equal)
+                new Position("removeDuplicates", false, false,
+                        (l, r) -> "{|[(" + r + "), (" + l + ")]->removeDuplicates()->size() == 1}"),
+                new Position("isDistinct", true, false, (l, r) -> "{|[(" + r + "), (" + l + ")]->isDistinct()}"),
+                new Position("hasSameElements", false, false, (l, r) -> "{|hasSameElements([(" + l + "), (" + l
+                        + ")], [(" + r + "), (" + r + ")])}"),
+                new Position("assertSameElements", false, true, (l, r) -> "{|assertSameElements([(" + l + "), (" + l
+                        + ")], [(" + r + "), (" + r + ")])}"),
                 new Position("assertContains", false, true,
                         (l, r) -> "{|assertContains([" + r + ", " + r + "], " + l + ")}"));
     }
@@ -672,10 +1037,8 @@ public final class EqualityMeasure {
      *  the comparison's own. */
     private static void functionPositions(Path out, ExecutorService[] pool, String model,
             @com.legend.base.Nullable Pattern only) throws IOException {
-        Map<DatabaseType, ModelContext> contexts = new HashMap<>();
-        for (DatabaseType db : DATABASES) {
-            contexts.put(db, Compiler.compileModel(TestBackends.of(db).withStorelessRuntime(model)));
-        }
+        Contexts contexts = new Contexts(db -> TestBackends.of(db).withStorelessRuntime(model));
+        Batch batch = new Batch();
         long t0 = System.nanoTime();
         int runs = 0;
         List<Sides> all = sidesList();
@@ -689,20 +1052,20 @@ public final class EqualityMeasure {
                 for (Position p : functionPositionList()) {
                     String body = p.body().apply(s.left(), s.right());
                     for (DatabaseType db : DATABASES) {
-                        ModelContext ctx = java.util.Objects.requireNonNull(contexts.get(db));
                         for (JudgeMode judge : p.asserted() ? JUDGES : List.of(JudgeMode.HOST)) {
-                            Outcome o = timed(pool, () -> p.asserted()
-                                    ? run(ctx, body, List.of(), StorelessRuntime.RUNTIME, db, judge)
-                                    : answer(ctx, body, db));
-                            w.println(String.join("\t", s.id(), s.expected(), clean(s.left()), clean(s.right()), p.id(),
+                            batch.ask(() -> {
+                                ModelContext ctx = contexts.of(db);
+                                return p.asserted() ? run(ctx, body, List.of(), StorelessRuntime.RUNTIME, db, judge)
+                                        : answer(ctx, body, db);
+                            }, o -> String.join("\t", s.id(), s.expected(), clean(s.left()), clean(s.right()), p.id(),
                                     String.valueOf(p.negated()), db.name(), p.asserted() ? judge.name() : "-",
                                     o.kind(), clean(o.detail())));
                             runs++;
                         }
                     }
                 }
-                w.flush();
             }
+            batch.writeTo(w);
         }
         System.err.printf("function positions: %d runs in %.0f s%n", runs, (System.nanoTime() - t0) / 1e9);
     }
@@ -710,10 +1073,8 @@ public final class EqualityMeasure {
     private static void valuePositions(Path out, ExecutorService[] pool, String model,
             @com.legend.base.Nullable Pattern only) throws IOException {
         Files.createDirectories(out);
-        Map<DatabaseType, ModelContext> contexts = new HashMap<>();
-        for (DatabaseType db : DATABASES) {
-            contexts.put(db, Compiler.compileModel(TestBackends.of(db).withStorelessRuntime(model)));
-        }
+        Contexts contexts = new Contexts(db -> TestBackends.of(db).withStorelessRuntime(model));
+        Batch batch = new Batch();
         long t0 = System.nanoTime();
         int runs = 0;
         try (PrintWriter w = new PrintWriter(Files.newBufferedWriter(out.resolve("positions.tsv"),
@@ -726,20 +1087,20 @@ public final class EqualityMeasure {
                 for (Position p : positionList()) {
                     String body = p.body().apply(s.left(), s.right());
                     for (DatabaseType db : DATABASES) {
-                        ModelContext ctx = java.util.Objects.requireNonNull(contexts.get(db));
                         for (JudgeMode judge : p.asserted() ? JUDGES : List.of(JudgeMode.HOST)) {
-                            Outcome o = timed(pool, () -> p.asserted()
-                                    ? run(ctx, body, List.of(), StorelessRuntime.RUNTIME, db, judge)
-                                    : answer(ctx, body, db));
-                            w.println(String.join("\t", s.id(), s.expected(), clean(s.left()), clean(s.right()), p.id(),
+                            batch.ask(() -> {
+                                ModelContext ctx = contexts.of(db);
+                                return p.asserted() ? run(ctx, body, List.of(), StorelessRuntime.RUNTIME, db, judge)
+                                        : answer(ctx, body, db);
+                            }, o -> String.join("\t", s.id(), s.expected(), clean(s.left()), clean(s.right()), p.id(),
                                     String.valueOf(p.negated()), db.name(), p.asserted() ? judge.name() : "-",
                                     o.kind(), clean(o.detail())));
                             runs++;
                         }
                     }
                 }
-                w.flush();
             }
+            batch.writeTo(w);
         }
         System.err.printf("positions: %d runs in %.0f s%n", runs, (System.nanoTime() - t0) / 1e9);
     }
@@ -761,7 +1122,7 @@ public final class EqualityMeasure {
         // the rows (positions-store-model.txt): 1 = (i 1, i2 1, d 1.00, f 1.0, s a, s2 a, day 2020-01-01, at that
         // midnight); 2 = (1, 2, 1.50, 1.5, a, b, 2020-01-01, 10:00 that day); 3 = (none, 1, 1.00, none, none, a,
         // none, none); 4 = (1, none, none, 1.0, a, none, 2020-01-02, none); 5 = every value none
-        return List.of(
+        List<StoreSides> out = new ArrayList<>(List.of(
                 new StoreSides("two integer columns", "1,5", "$r.i", "$r.i2"),
                 new StoreSides("integer column and literal", "1,2,4", "$r.i", "1"),
                 new StoreSides("integer and decimal columns", "1,5", "$r.i", "$r.d"),
@@ -785,7 +1146,65 @@ public final class EqualityMeasure {
                 new StoreSides("computed column value and literal", "1,2,4", "$r.i->map(x | $x + 1)", "2"),
                 // (review 5 of slice 3, blocker 1: a conditional's SQL type is a promotion of its branches', not
                 // the kind of the value it holds: the Integer 1 it answers here equals the Integer column)
-                new StoreSides("conditional number and integer column", "1,2,4", "if($r.id > 0, |1, |2.5)", "$r.i"));
+                new StoreSides("conditional number and integer column", "1,2,4", "if($r.id > 0, |1, |2.5)", "$r.i")));
+        storeColumnPairs(out);
+        // a column's value sought in a written list, asked as "the membership is true" so every place asks it: by
+        // value within a family (a whole-number column among Decimals, a Decimal column among whole numbers or
+        // Decimals at another scale), a date-time by its instant; a row whose column holds nothing is in no list
+        out.add(new StoreSides("member: integer column in whole numbers", "1,2,4", "$r.i->in([1, 5])", "true"));
+        out.add(new StoreSides("member: integer column in Decimals", "1,2,4", "$r.i->in([1.0D, 5.0D])", "true"));
+        out.add(new StoreSides("member: decimal column in whole numbers", "1,3", "$r.d->in([1, 5])", "true"));
+        out.add(new StoreSides("member: decimal column in Decimals at another scale", "2", "$r.d->in([1.5D, 7D])",
+                "true"));
+        out.add(new StoreSides("member: float column in Floats", "1,4", "$r.f->in([1.0, 2.0])", "true"));
+        out.add(new StoreSides("member: string column in Strings", "1,2,4", "$r.s->in(['a', 'z'])", "true"));
+        out.add(new StoreSides("member: day column in days", "1,2", "$r.day->in([%2020-01-01, %2019-01-01])",
+                "true"));
+        out.add(new StoreSides("member: date-time column in date-times", "2",
+                "$r.at->in([%2020-01-01T10:00:00, %2019-01-01T10:00:00])", "true"));
+        out.add(new StoreSides("member: date-time column in date-times written to the hour", "2",
+                "$r.at->in([%2020-01-01T10, %2019-01-01T10])", "true"));
+        out.add(new StoreSides("member: a column in a list of a column and a literal", "1,2,4",
+                "$r.i->in([$r.id, 1])", "true"));
+        return out;
+    }
+
+    /**
+     * EVERY PAIR OF COLUMN KINDS (step 6B part 2, the store's grid): a whole-number, a Decimal, a Float, a String, a
+     * day and a date-time column, each against each other. A whole number against a Decimal is by value; any other
+     * two kinds are a compile error where the columns are written against one another, and inside a function whose
+     * parameters are {@code Any} never equal -- but for the rows where both hold nothing, which are. The rows each
+     * pair is true for are computed from the table's five rows (positions-store-model.txt).
+     */
+    private static void storeColumnPairs(List<StoreSides> out) {
+        String[] names = {"i", "d", "f", "s", "day", "at"};
+        String[] kinds = {"Integer", "Decimal", "Float", "String", "day", "date-time"};
+        // (each column's five values, as numbers or texts that are equal where the values are; null: none)
+        String[][] rows = {
+                {"1", "1", null, "1", null}, {"1", "1.5", "1", null, null}, {"1", "1.5", null, "1", null},
+                {"a", "a", null, "a", null}, {"d1", "d1", null, "d2", null}, {"t0", "t10", null, null, null}};
+        for (int a = 0; a < names.length; a++) {
+            for (int b = 0; b < names.length; b++) {
+                if (a == b) {
+                    continue;
+                }
+                boolean exact = a < 2 && b < 2;
+                List<String> same = new ArrayList<>();
+                List<String> bothNone = new ArrayList<>();
+                for (int row = 0; row < 5; row++) {
+                    String l = rows[a][row];
+                    String r = rows[b][row];
+                    if (l == null && r == null) {
+                        bothNone.add(String.valueOf(row + 1));
+                        same.add(String.valueOf(row + 1));
+                    } else if (l != null && l.equals(r)) {
+                        same.add(String.valueOf(row + 1));
+                    }
+                }
+                out.add(new StoreSides("columns: " + kinds[a] + " and " + kinds[b], exact ? String.join(",", same)
+                        : "N@" + String.join(",", bothNone), "$r." + names[a], "$r." + names[b]));
+            }
+        }
     }
 
     private static List<StorePosition> storePositionList() {
@@ -821,6 +1240,8 @@ public final class EqualityMeasure {
             @com.legend.base.Nullable Pattern only) throws IOException {
         long t0 = System.nanoTime();
         int runs = 0;
+        Contexts contexts = new Contexts(db -> text.replace("%s", db.name()));
+        Batch batch = new Batch();
         try (PrintWriter w = new PrintWriter(Files.newBufferedWriter(out.resolve("positions-store.tsv"),
                 StandardCharsets.UTF_8))) {
             w.println("comparison\texpected\tleft\tright\tposition\tnegated\tdatabase\toutcome\tanswer");
@@ -830,21 +1251,20 @@ public final class EqualityMeasure {
                             + " in-process way)");
                     continue;
                 }
-                ModelContext ctx = Compiler.compileModel(text.replace("%s", db.name()));
                 for (StoreSides s : storeSidesList()) {
                     if (only != null && !only.matcher(s.id()).find()) {
                         continue;
                     }
                     for (StorePosition p : storePositionList()) {
                         String body = p.body().apply(s.left(), s.right());
-                        Outcome o = timed(pool, () -> answer(ctx, body, db, "t::RT"));
-                        w.println(String.join("\t", s.id(), s.expected(), clean(s.left()), clean(s.right()), p.id(),
-                                String.valueOf(p.negated()), db.name(), o.kind(), clean(o.detail())));
+                        batch.ask(() -> answer(contexts.of(db), body, db, "t::RT"),
+                                o -> String.join("\t", s.id(), s.expected(), clean(s.left()), clean(s.right()), p.id(),
+                                        String.valueOf(p.negated()), db.name(), o.kind(), clean(o.detail())));
                         runs++;
                     }
                 }
-                w.flush();
             }
+            batch.writeTo(w);
         }
         System.err.printf("store positions: %d runs in %.0f s%n", runs, (System.nanoTime() - t0) / 1e9);
     }
@@ -865,7 +1285,7 @@ public final class EqualityMeasure {
         }
         StringWriter answer = new StringWriter();
         try {
-            TestExecution.runProgram(typed, runtime, new SessionSource.Fresh(TestBackends.of(db)::open),
+            TestExecution.runProgram(typed, runtime, sessions(db, runtime),
                     null, NoEdgeRun.NONE, ExecuteOptions.NONE.withJudgeMode(JudgeMode.HOST),
                     new Output.JsonRows(answer));
         } catch (Throwable t) {
@@ -915,7 +1335,7 @@ public final class EqualityMeasure {
         }
         int[] verdicts = {0, 0};
         try {
-            TestExecution.runProgram(typed, runtime, new SessionSource.Fresh(TestBackends.of(db)::open),
+            TestExecution.runProgram(typed, runtime, sessions(db, runtime),
                     new com.legend.testexecutionplan.AssertListener() {
                         @Override
                         public void verdict(String name, boolean pass, @com.legend.base.Nullable String detail) {
@@ -943,6 +1363,73 @@ public final class EqualityMeasure {
                     : new Outcome("FAIL", String.valueOf(f.getMessage()));
         }
         return new Outcome(otherwise, t.getClass().getSimpleName() + ": " + t.getMessage());
+    }
+
+    /** Whether a worker keeps ONE session for each database across its runs ({@code -Dmeasure.reuse=true}; the fast
+     *  run): a storeless body loads nothing and leaves nothing, and opening a database for every run was most of a
+     *  run's time (sampled 2026-11-28: the workers stood in DuckDB's start-up). A body that reads a store's tables
+     *  always gets a database of its own. */
+    private static final boolean REUSE = Boolean.getBoolean("measure.reuse");
+    private static final ThreadLocal<Map<DatabaseType, com.legend.exec.Sessions.Session>> HELD =
+            ThreadLocal.withInitial(HashMap::new);
+
+    private static SessionSource sessions(DatabaseType db, String runtime) {
+        return REUSE && runtime.equals(StorelessRuntime.RUNTIME)
+                ? SessionSource.given(HELD.get().computeIfAbsent(db,
+                        d -> com.legend.exec.Sessions.open(TestBackends.of(d)::open)))
+                : new SessionSource.Fresh(TestBackends.of(db)::open);
+    }
+
+    /** How many runs go at once ({@code -Dmeasure.threads}; one unless said): with {@code -Dmeasure.backends=DuckDB}
+     *  the fast run -- one database, every worker busy (the user, 2026-11-28: "Can we build a super fast one that
+     *  runs in seconds against duckdb?"). The outcomes are written in the order they were asked, whatever the
+     *  number of workers. */
+    private static final int THREADS = Integer.getInteger("measure.threads", 1);
+
+    /** A model compiled once for each database AND each worker: a compiled model is one worker's own. */
+    private static final class Contexts {
+        private final java.util.function.Function<DatabaseType, String> text;
+        private final ThreadLocal<Map<DatabaseType, ModelContext>> mine = ThreadLocal.withInitial(HashMap::new);
+
+        Contexts(java.util.function.Function<DatabaseType, String> text) {
+            this.text = text;
+        }
+
+        ModelContext of(DatabaseType db) {
+            return mine.get().computeIfAbsent(db, d -> Compiler.compileModel(text.apply(d)));
+        }
+    }
+
+    /** Runs asked in an order and written in it, each under the one limit, {@link #THREADS} at a time. */
+    private static final class Batch {
+        private final ExecutorService workers = Executors.newFixedThreadPool(THREADS, daemon());
+        private final List<Future<Outcome>> asked = new ArrayList<>();
+        private final List<java.util.function.Function<Outcome, String>> lines = new ArrayList<>();
+
+        void ask(java.util.concurrent.Callable<Outcome> work, java.util.function.Function<Outcome, String> line) {
+            asked.add(workers.submit(work));
+            lines.add(line);
+        }
+
+        void writeTo(PrintWriter w) {
+            for (int i = 0; i < asked.size(); i++) {
+                Outcome o;
+                try {
+                    o = asked.get(i).get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
+                } catch (TimeoutException e) {
+                    asked.get(i).cancel(true);
+                    o = new Outcome("TIMEOUT", TIMEOUT_SECONDS + " s");
+                } catch (java.util.concurrent.ExecutionException e) {
+                    o = outcomeOf(e.getCause(), "ERROR");
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    o = new Outcome("ERROR", "interrupted");
+                }
+                w.println(lines.get(i).apply(o));
+            }
+            w.flush();
+            workers.shutdownNow();
+        }
     }
 
     private static Outcome timed(ExecutorService[] pool, java.util.concurrent.Callable<Outcome> work) {

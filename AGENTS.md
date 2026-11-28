@@ -251,6 +251,13 @@
 >   under `!` or a `forAll` -- the equality answers for its empty side where it is written (`Lowerer.written`,
 >   `lowering.Equalities.emptySidesAsPure`). On lite's route and at legend-pure's door; legend-engine's door answers
 >   as legend-engine does, by where the comparison runs (`EditionTable.emptySideIsFalse`).
+> - **NOT ONE EQUALITY YET, and how it is measured** (the user, 2026-11-28: "Each time I ask the bad code somehow
+>   keeps going up ... How do we make this actually real one equality for real?"): the code that compares two values
+>   was 12,556 lines before step 6B and 13,470 when its slices 1 to 6 landed; the answers converged, the code did
+>   not. The finish line is numbers, in `docs/records/edition-homework/step-6b/ONE-EQUALITY-FINISH-LINE.md`, and
+>   `OneEqualityLedgerTest` holds them: the comparison code only shrinks; its pins move up on the user's own word
+>   alone, never by a dated note; a step is done when its deletion is done and its independent audit is in; every
+>   report leads with the ledger.
 > - **Two codes still, until step 6B** (the architecture audit of step 6's closing batch, 2026-11-27; the user:
 >   "let's do A and then fast follow with B"): two WHOLE sides are compared by one code wherever they stand
 >   (`planner.RootComparison` over `lowering.SideEqualities`, which the test checkers call too); two SINGLE values

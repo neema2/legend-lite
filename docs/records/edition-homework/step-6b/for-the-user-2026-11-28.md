@@ -94,3 +94,26 @@ characters in a statement, for a fix of a wrong answer, each rise listed to the 
   morning ("the checker file is 85 lines longer").
 - **Point B4 is now half-moved:** a literal upcast to `Number` or `Date` is compared when the query runs inside a
   function over one type variable; the same under `Any` is still refused at the call. One rule for both is owed.
+
+## G. Part 2, everything that is not a mixed list (2026-11-28, afternoon; none of it run under the full build yet)
+
+Answers that MOVED, each for the user's eye at the full round (tests that move with them are listed then):
+
+- **From "false" to a compile error:** a value declared `Number` or the abstract `Date` (a year) against a type of
+  another family (`1 == %2020`, `1->cast(@Number) == 'a'`; the user's ruling of the morning); two tables whose
+  columns of one name are of two types (`v:Integer` against `v:Float` or `v:String`).
+- **From a compile error to "compared when the query runs":** two kinds each given as `Any` to a function over one
+  type variable (point B4, ruled "Compared when query runs"; now one rule for `Number`, `Date` and `Any`).
+- **From a database's error to an answer:** a date-time or a day against a year (false); a list that holds a
+  date-time built to the hour beside a written one; `removeDuplicates`, `isDistinct` and `hasSameElements` over maps
+  and over Lists that hold objects (by keys or identity, a map by its entries whatever order they were written in).
+- **From a database's error to a refusal by name, on H2:** a list's or a map's type, and the map functions.
+- **In the test checkers:** the host compares a map's exact-number keys by value and matches Lists in any order;
+  both refuse a map keyed by objects by name (the host had called two such maps different).
+
+Decisions asked of the user:
+1. **Two tables whose columns are written in another order** (`id, s` against `s, id`, the same rows): equal, or
+   not? Today "not" everywhere. The design line of part 2 says a row is compared by its columns matched by name.
+2. **The one full Bazel round and an independent audit**, on the user's word, then the push.
+3. **SQLite, date-times written at two precisions** are "not equal" there (older than part 2): now, or with
+   SQLite's own lane beside it.

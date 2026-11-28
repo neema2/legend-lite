@@ -1,0 +1,105 @@
+// Copyright 2026 Legend Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package com.legend;
+
+import com.legend.testing.SourceFiles;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * ONE EQUALITY IS MEASURED BY WHAT IS DELETED (the user, 2026-11-28: "Each time I ask the bad code somehow keeps
+ * going up and you keep telling me it's still not merged even though that is the stated goal. How do we make this
+ * actually real one equality for real?"). Step 6B's plan of record asked for the second comparison code to be
+ * deleted; every slice was accepted on its answers instead, and the comparison code GREW: 12,556 lines before step
+ * 6B, 13,470 when its slices 1 to 6 landed (this base), 15,020 on the scratch branch of part 2, which is parked for
+ * that reason ({@code claude/step-6b-next}). From here the code that compares may only shrink, and each of the
+ * second paths is counted until it is zero
+ * ({@code docs/records/edition-homework/step-6b/ONE-EQUALITY-FINISH-LINE.md} holds the finish line and each step's
+ * target).
+ *
+ * <p>These pins are NOT the kind a dated note moves. A pin here goes UP only on the user's own word, quoted beside
+ * it; a change that needs more lines in these files first deletes as many. A pin that can go down must go down in
+ * the same change (the test is exact), so the number in this file is always the true one.
+ */
+@Tag("guardrail")
+class OneEqualityLedgerTest {
+
+    private static final String ROOT = "core/src/main/java/com/legend";
+
+    /** Every file whose subject is comparing two values: the type rule, the two lowerings (single values, whole
+     *  sides), the reductions, the mixed lists, the planner's comparison, the test checker's planning of an assert,
+     *  and the dialects' forms of the one instruction. A new file that compares is added here in the change that
+     *  adds it; one that is deleted leaves. */
+    private static final List<String> COMPARISON_CODE = List.of(
+            "lowering/SideEqualities.java", "lowering/Equalities.java",
+            "lowering/InstanceEquality.java", "lowering/MixedEncoding.java", "lowering/TaggedLists.java",
+            "lowering/HeldKinds.java", "lowering/VerdictSql.java", "planner/RootComparison.java",
+            "planner/SidePlanner.java", "testplan/DatabaseJudge.java", "testplan/JudgmentFacts.java",
+            "testplan/AssertVerdicts.java", "compiler/spec/EqualityClasses.java",
+            "compiler/spec/LiteCrossTypeRule.java", "compiler/spec/VerdictQueries.java",
+            "sql/dialect/SameValuesForm.java");
+
+    /** The lines of {@link #COMPARISON_CODE}, all of them (comments are part of what a reader must hold). 13,470 on
+     *  2026-11-28, the landed slices 1 to 6 of step 6B. The finish line is under the 12,556 it started from, and is
+     *  lowered at each step by what the step removed. */
+    private static final int LINES = 13_470;
+
+    /** The whole-side comparison's own forms ({@code SideEqualities.Pair.Form}): seven second implementations of
+     *  "what is this kind compared by". The finish line is none: every kind reduced in one place. */
+    private static final int WHOLE_SIDE_FORMS = 7;
+
+    /** The test checker's old judging path, beside the product's comparison ({@code tp.row(} in
+     *  {@code DatabaseJudge}): the finish line is zero, an assert is the comparison it means. */
+    private static final int CHECKERS_OWN_COMPARISONS = 2;
+
+    @Test
+    void theCodeThatComparesOnlyShrinks() throws IOException {
+        int lines = 0;
+        for (String file : COMPARISON_CODE) {
+            lines += Files.readAllLines(source(file)).size();
+        }
+        assertTrue(lines <= LINES, "the code that compares two values is " + lines + " lines, over its ceiling of "
+                + LINES + ": one equality is reached by deleting the second implementations, never by adding beside"
+                + " them -- delete as much as this change adds, or bring the change to the user"
+                + " (docs/records/edition-homework/step-6b/ONE-EQUALITY-FINISH-LINE.md)");
+        assertEquals(LINES, lines, "the code that compares shrank to " + lines + ": lower the pin in this change, so"
+                + " the ledger says what is true");
+    }
+
+    @Test
+    void theSecondPathsOnlyShrink() throws IOException {
+        String sides = Files.readString(source("lowering/SideEqualities.java"));
+        Matcher forms = Pattern.compile("public enum Form \\{([^}]*)}").matcher(sides);
+        assertTrue(forms.find(), "SideEqualities.Pair.Form is gone: delete its pin here, and say so in the finish"
+                + " line's record");
+        assertEquals(WHOLE_SIDE_FORMS, forms.group(1).split(",").length, "the whole-side comparison's own forms"
+                + " (the pin moves down with each form deleted; a new form is a new second implementation)");
+        Matcher own = Pattern.compile("tp\\.row\\(").matcher(Files.readString(source("testplan/DatabaseJudge.java")));
+        int n = 0;
+        while (own.find()) {
+            n++;
+        }
+        assertEquals(CHECKERS_OWN_COMPARISONS, n, "the test checker's own judging path beside the product's"
+                + " comparison (the pin moves down as each kind moves to the product's comparison)");
+    }
+
+    private static Path source(String file) {
+        for (Path p : SourceFiles.under(ROOT)) {
+            if (p.toString().replace('\\', '/').endsWith(ROOT + "/" + file)) {
+                return p;
+            }
+        }
+        throw new IllegalStateException("the guard did not find " + file + ": it is not looking at the tree");
+    }
+}
