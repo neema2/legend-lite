@@ -517,7 +517,10 @@ public final class Lowerer {
      *  value; null where the door named a rule for the call (it is lowered by that rule), or the planner has no
      *  statement for it. */
     private @com.legend.base.Nullable SqlExpr wholeSides(TypedNativeCall n) {
-        if (wholeComparisons == null || !isFamily(n, Pure.AT_BOOLEAN_EQUAL)) {
+        // (a door's function is lowered by its own rule; every other comparison met here is lite's own: its ==, and
+        // hasSameElements, which has no door's function beside it -- the first cut of the spike tested for lite's ==
+        // alone and refused hasSameElements inside an expression, found by lite's main suite, RootComparisonTest)
+        if (wholeComparisons == null || com.legend.builtin.Comparisons.aDoors(n.callee().id())) {
             return null;
         }
         @com.legend.base.Nullable SqlQuery planned = wholeComparisons.insideAnExpression(n);
