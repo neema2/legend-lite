@@ -24,7 +24,7 @@ class ExecuteInDbDuckDbEdgeTest {
 
     /** The compatibility edge's road. */
     private static final com.legend.ExecuteOptions EDGE =
-            com.legend.ExecuteOptions.NONE.withStyle(com.legend.edge.PureText.UPSTREAM);
+            com.legend.ExecuteOptions.NONE.withStyle(com.legend.testing.EdgeProgram.style());
 
     private Connection conn;
 
