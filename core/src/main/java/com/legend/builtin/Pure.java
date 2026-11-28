@@ -680,19 +680,28 @@ public final class Pure {
         }
     }
 
+    /** The compatibility doors' comparisons by name (step 6B, slice 7, 2026-11-28; see {@link Lite#EQUAL_AS_WRITTEN}):
+     *  the catalogue's named set for them (NativeCatalogGovernanceTest), each the compiler's own. */
+    public static final java.util.Set<String> DOORS_COMPARISONS = java.util.Set.of(
+            Lite.EQUAL_AS_WRITTEN, Lite.EQUAL_AS_WRITTEN_IN_PLACE, Lite.EQ_AS_WRITTEN, Lite.CONTAINS_AS_WRITTEN,
+            Lite.IN_AS_WRITTEN, Lite.INDEX_OF_AS_WRITTEN, Lite.REMOVE_DUPLICATES_AS_WRITTEN,
+            Lite.LESS_THAN_AS_WRITTEN, Lite.LESS_THAN_EQUAL_AS_WRITTEN, Lite.GREATER_THAN_AS_WRITTEN,
+            Lite.GREATER_THAN_EQUAL_AS_WRITTEN);
+
     /** The compiler's own natives, which only the compiler writes (PR #118 fix round, 2026-11-18, N1; the edge
      *  follow-ups' F32): a call born with its record after the name resolver ({@code compiler.spec.Calls}) -- the type
      *  check's raise, a TDS cell's text and an in-body assert's default message. A user's call to any of the three, by
      *  any name, is refused where the user's names are resolved ({@code compiler.NameResolver}). (The legend-engine
      *  door's two substitutes for {@code substring} were among them until 2026-11-26: they are rules the door's table
      *  names now, {@code lowering.NamedRule}, and no functions.) */
-    public static final java.util.Set<String> COMPILER_OWN = java.util.Set.of(Lite.TYPE_RAISE, Lite.CELL_TEXT,
-            Lite.ASSERT_RAISE,
-            // the doors' comparisons (step 6B, slice 7): only the type-checker calls them
-            Lite.EQUAL_AS_WRITTEN, Lite.EQUAL_AS_WRITTEN_IN_PLACE, Lite.EQ_AS_WRITTEN, Lite.CONTAINS_AS_WRITTEN,
-            Lite.IN_AS_WRITTEN, Lite.INDEX_OF_AS_WRITTEN, Lite.REMOVE_DUPLICATES_AS_WRITTEN,
-            Lite.LESS_THAN_AS_WRITTEN, Lite.LESS_THAN_EQUAL_AS_WRITTEN, Lite.GREATER_THAN_AS_WRITTEN,
-            Lite.GREATER_THAN_EQUAL_AS_WRITTEN);
+    public static final java.util.Set<String> COMPILER_OWN = compilerOwn();
+
+    private static java.util.Set<String> compilerOwn() {
+        java.util.Set<String> own = new java.util.LinkedHashSet<>(
+                List.of(Lite.TYPE_RAISE, Lite.CELL_TEXT, Lite.ASSERT_RAISE));
+        own.addAll(DOORS_COMPARISONS);
+        return java.util.Collections.unmodifiableSet(own);
+    }
 
     private static String liteLocalName(String fqn) {
         return fqn.substring(Lite.PKG.length());

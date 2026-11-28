@@ -257,7 +257,15 @@ class CatalogUpstreamDiffTest {
     // or two tables' rows the same in any order, the comparison assertSameElements is judged by, as a value; upstream has
     // the assert alone (docs/SEMANTICS_REGISTER.md S430). The pin's move confirmed by the user the same day ("Two pins
     // fine"); named hasSameElements on their word ("Should it be hasSameElements?")
-    private static final int NOT_UPSTREAM_MAX = 77;
+    // 77 -> 92 (2026-11-28, step 6B's slice 7; the user's words that day, in the slice's plan,
+    // docs/records/edition-homework/step-6b/slice-7-PLAN-2026-11-28.md 10.1: "Yes to carrier", "As many functions as
+    // needed to make it correct and exact is fine", "Catalog pins are fine"): the compatibility doors' comparisons,
+    // fifteen overloads under eleven names of meta::legend::lite (equalAsWritten, equalAsWrittenInPlace, eqAsWritten,
+    // containsAsWritten 2, inAsWritten 2, indexOfAsWritten, removeDuplicatesAsWritten 3, and the four orderings typed
+    // Any), lite-INTERNAL and the compiler's own -- a comparison in legend-pure's or legend-engine's code is a function
+    // of its own that the type-checker calls, where the lowering asked the door at each comparison; upstream has the
+    // meaning (it is upstream's own equal and ordering) and no such name
+    private static final int NOT_UPSTREAM_MAX = 92;
     private static final int MISSING_MAX = 191;
     private static final int UNREADABLE_MAX = 16;
 

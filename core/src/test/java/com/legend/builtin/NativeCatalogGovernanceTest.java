@@ -32,7 +32,8 @@ class NativeCatalogGovernanceTest {
                 .map(q -> q.substring(q.lastIndexOf("::") + 2))
                 .filter(bare -> !Pure.INTERNAL_DESUGAR.contains(bare)
                         && !Pure.ENGINE_VOCAB_SHIMS.contains(bare)
-                        && !Pure.LITE_SURFACE.contains(bare))
+                        && !Pure.LITE_SURFACE.contains(bare)
+                        && !Pure.DOORS_COMPARISONS.contains(Pure.Lite.PKG + bare))
                 .sorted().distinct().toList();
         assertEquals(List.of(), unaccounted,
                 "lite-internal natives outside the verified sets — a new"
@@ -243,6 +244,33 @@ class NativeCatalogGovernanceTest {
         // hasSameElements?")
         assertTrue(Pure.LITE_SURFACE.size() <= 10,
                 "LITE_SURFACE grew: " + Pure.LITE_SURFACE);
+        // a fourth set, 11 names (2026-11-28, step 6B's slice 7; the user's words that day, in the slice's plan,
+        // docs/records/edition-homework/step-6b/slice-7-PLAN-2026-11-28.md 10.1: "Yes to carrier", "You pick the
+        // names", "As many functions as needed to make it correct and exact is fine", "Catalog pins are fine"): the
+        // compatibility doors' comparisons -- a comparison in legend-pure's or legend-engine's code is a function of
+        // its own, which the type-checker calls and the lowering has one rule for, where the lowering asked the door
+        // at each comparison. Fifteen overloads under eleven names; each the compiler's own (below)
+        assertTrue(Pure.DOORS_COMPARISONS.size() <= 11,
+                "DOORS_COMPARISONS grew: " + Pure.DOORS_COMPARISONS);
+    }
+
+    @Test
+    void theDoorsComparisonsAreTheCompilersOwnAndTheRegistrysDoors() {
+        // every name of the set is one no query or model may write, and every overload of it is a door's function
+        // of the comparisons' registry (and nothing else in the catalogue is)
+        var registrys = new TreeSet<String>();
+        for (var doors : com.legend.builtin.Comparisons.doors()) {
+            registrys.add(doors.qualified());
+        }
+        var catalogues = new TreeSet<String>();
+        for (String name : Pure.DOORS_COMPARISONS) {
+            assertTrue(Pure.COMPILER_OWN.contains(name), name + " is not the compiler's own");
+            for (var def : Pure.nativeFunctionsAt(name)) {
+                catalogues.add(com.legend.model.SignatureMangle.mangle(def));
+            }
+        }
+        assertEquals(registrys, catalogues,
+                "the catalogue's doors' comparisons and the registry's (builtin.Comparisons.doors) differ");
     }
 
     @Test

@@ -381,16 +381,19 @@ class UpstreamTiesTest {
     }
 
     /**
-     * EVERY FUNCTION THE PRODUCT'S REFUSAL READS HAS A ROW AT THE DOORS (the final review of the closing batch, X2:
-     * the test above runs eight written comparisons and never read the product's list, so a function added to it
-     * with no row at a door stayed green). The list is the product's own, {@code lowering.HeldKinds.READ}, read
-     * here by reflection (a private table of the lowering's, which no product code outside it may read); each of
-     * its functions must have a row in the one table both doors ask ({@link UpstreamTies#rule}). A function added to
-     * the refusal with no row fails here, and so does the table renamed or reshaped.
+     * EVERY FUNCTION THE PRODUCT'S REFUSAL READS HAS A DOOR'S FUNCTION BESIDE IT (the final review of step 6's closing
+     * batch, X2: the test above runs eight written comparisons and never read the product's list, so a function added
+     * to it and still lite's own at a door stayed green). The list is the product's own, {@code
+     * lowering.HeldKinds.READ}, read here by reflection (a private table of the lowering's, which no product code
+     * outside it may read). Each of its functions must be one a door reads its own way ({@code
+     * builtin.Comparisons.readByADoor}): the type-checker then calls the door's function for it in a door's code, and
+     * the refusal, which reads lite's functions alone, never meets it. Until step 6B's slice 7 (2026-11-28) the same
+     * was held by a row in the table both doors asked ({@code UpstreamTies.rule}); the rows are gone, a door's
+     * comparison being a function of its own. A function added to the refusal with none beside it fails here.
      */
     @Test
-    @DisplayName("every function lite's column-type refusal reads has a row at both compatibility doors")
-    void everyFunctionTheProductsRefusalReadsHasARowAtTheDoors() throws Exception {
+    @DisplayName("every function lite's column-type refusal reads has a door's function beside it")
+    void everyFunctionTheProductsRefusalReadsHasADoorsFunctionBesideIt() throws Exception {
         java.lang.reflect.Field read = Class.forName("com.legend.lowering.HeldKinds").getDeclaredField("READ");
         read.setAccessible(true);
         Map<?, ?> functions = (Map<?, ?>) read.get(null);
@@ -398,12 +401,17 @@ class UpstreamTiesTest {
                 + functions.keySet());
         List<String> without = new ArrayList<>();
         for (Object function : functions.keySet()) {
-            if (UpstreamTies.rule((com.legend.model.FunctionId) function) == null) {
+            com.legend.model.FunctionId id = (com.legend.model.FunctionId) function;
+            if (!com.legend.builtin.Comparisons.readByADoor(id)
+                    || !com.legend.builtin.Comparisons.aDoors(com.legend.builtin.Comparisons.asWritten(id))
+                    || UpstreamTies.rule(com.legend.builtin.Comparisons.asWritten(id)) != null) {
                 without.add(String.valueOf(function));
             }
         }
-        assertEquals(List.of(), without, "a function lite refuses over two columns' types has no row at the doors:"
-                + " there the product's refusal would run for legend-pure's and legend-engine's code");
+        assertEquals(List.of(), without, "a function lite refuses over two columns' types has no door's function"
+                + " beside it (or the doors' table names a rule for that function, which the lowering would take in"
+                + " place of the function's own): there the product's refusal would run for legend-pure's and"
+                + " legend-engine's code");
     }
 
     @Test

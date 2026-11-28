@@ -1439,13 +1439,10 @@ final class ArchitectureTest {
             // database's type for the two, as legend-engine's own CASE there does -- legend-engine's door alone, and
             // only where it tells inside a store query from outside, so its table names the rule itself
             "lowering.NamedRule#EXTREME_OF_TWO_IN_THE_DATABASES_TYPE", "com.legend.edge.EngineTable",
-            // 2026-11-27 (the edition program's step 6; the user's ruling of that day: lite's numbers are of two
-            // families, and "legend-pure's and legend-engine's modes keep their own behaviour"): the rule under which
-            // an Integer, a Float and a Decimal stay three types, named in the same class for both doors' tables
-            // NamedRule#NUMBERS_OF_THREE_TYPES -> #THREE_NUMBER_TYPES_AND_WRITTEN_DATE_PRECISION (2026-11-27, the closing
-            // batch of step 6, the user's word on the rename): the same entry, renamed -- the rule also carries the
-            // doors' date rule and replaces the product's whole rule for the call, which its first name did not say
-            "lowering.NamedRule#THREE_NUMBER_TYPES_AND_WRITTEN_DATE_PRECISION", "com.legend.edge.UpstreamTies",
+            // (lowering.NamedRule#THREE_NUMBER_TYPES_AND_WRITTEN_DATE_PRECISION from UpstreamTies, the rule under which
+            // an Integer, a Float and a Decimal stay three types at both doors, 2026-11-27: gone 2026-11-28 with
+            // step 6B's slice 7 -- a compatibility door's comparison is a function of its own, builtin.Comparisons,
+            // with its own rule in the lowering, and the doors' tables name no rule for a comparison)
             "lowering.NamedRule#SORT_TIES_AS_WRITTEN", "com.legend.edge.UpstreamTies",
             // ExistsSites#zones() -> #keysWhere() (2026-11-18, F's L10 61e5205d1: the WHERE merges' key-subselect writer in
             // place of the resolver zones, legend-engine's zone order the edge's EngineWhereZones; the same entry, renamed)

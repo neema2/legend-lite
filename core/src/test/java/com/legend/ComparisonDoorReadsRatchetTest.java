@@ -37,11 +37,15 @@ class ComparisonDoorReadsRatchetTest {
 
     private static Map<String, Integer> pins() {
         Map<String, Integer> pins = new LinkedHashMap<>();
-        // the lookup's declaration, its one use in Scalars.lower and four in Lowerer (==, membership's rows, the two
-        // whole-side entries)
-        pins.put("doorsRule\\(", 6);
-        // Lowerer.written, the one call
-        pins.put("\\.emptySideIsFalse\\(", 1);
+        // the lookup's declaration and its one use in Scalars.lower: what is left of the door's table, which names
+        // rules for functions that are no comparison (a sort's ties, the extremes, legend-engine's own substitutes)
+        // 6 -> 2, 2026-11-28, step 6B's slice 7 (T2): a door's comparison is a function of its own, so the four
+        // reads in Lowerer (==, a membership's rows, the two whole-side entries) are gone -- its lite-only steps ask
+        // whether the call is a door's function (builtin.Comparisons.aDoors), which reads the call and no table
+        pins.put("doorsRule\\(", 2);
+        // 1 -> 0, the same slice: legend-engine's equality is its own function (Pure.Lite.EQUAL_AS_WRITTEN_IN_PLACE)
+        // and Lowerer.written reads the function and the call's stamp; EditionTable.emptySideIsFalse is deleted
+        pins.put("\\.emptySideIsFalse\\(", 0);
         // Scalars 9, Equalities 9, SideEqualities 2, HeldKinds 1, TaggedLists 1
         pins.put("NumberFamilies\\.(TWO_FAMILIES|THREE_TYPES)", 22);
         return pins;
