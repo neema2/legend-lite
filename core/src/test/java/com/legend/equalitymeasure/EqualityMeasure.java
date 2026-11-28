@@ -353,7 +353,12 @@ public final class EqualityMeasure {
             new Kind("object with no key", "^t::K(id=1)", null, "^t::K(id=1)"),
             new Kind("child under its parent's type", "^t::Q2(id=1, extra='x')->cast(@t::Q)",
                     "^t::Q2(id=1, extra='y')->cast(@t::Q)", "^t::Q(id=1)"),
-            new Kind("Pair", "pair(1, 1.0D)", "pair(1, 1.00D)", "pair(1, 1.5D)"));
+            new Kind("Pair", "pair(1, 1.0D)", "pair(1, 1.00D)", "pair(1, 1.5D)"),
+            new Kind("object keyed by an object", "^t::N(q=^t::Q(id=1, amt=1.0D, note='x'), tag='t', note='a')",
+                    "^t::N(q=^t::Q(id=1, amt=1.00D, note='y'), tag='t', note='b')",
+                    "^t::N(q=^t::Q(id=2), tag='t')"),
+            new Kind("object keyed by a date-time", "^t::D(on=%2020-01-01T10:00:00.000, note='a')",
+                    "^t::D(on=%2020-01-01T10:00:00, note='b')", "^t::D(on=%2020-01-01T10:00:01)"));
 
     private static final List<Holder> HOLDERS = List.of(
             new Holder("a Pair's first", true, v -> "pair(" + v + ", 'k')"),
@@ -458,6 +463,8 @@ public final class EqualityMeasure {
                     "true"));
             out.add(new Sides(name + "sorted, the smaller first", "T", "[" + hi + ", " + lo + "]->sort()->at(0) == "
                     + lo, "true"));
+            out.add(new Sides(name + "the smaller is the min", "T", "[" + hi + ", " + lo + "]->min() == " + lo,
+                    "true"));
         }
         for (int i = 0; i < ordered.size(); i++) {
             for (int j = 0; j < ordered.size(); j++) {
@@ -473,6 +480,102 @@ public final class EqualityMeasure {
                         "(" + l.a() + " < " + r.other() + ")", "true"));
             }
         }
+    }
+
+    /**
+     * OBJECTS, ONE VALUE EACH (step 6B part 2; the user, 2026-11-28: "Do we have similar thing for objects and
+     * tables too in fast version? Should we build that up more"): every kind of object of {@link #KINDS} by itself
+     * -- two writings of one, and another -- so the other comparing functions and the asserts are asked of each;
+     * a key that holds many values; an object that is itself, read twice through a let; {@code eq}, which is
+     * identity whatever keys a class declares; and, for every kind of value, a side that holds NO value: two empty
+     * sides are equal, an empty side and a value are not.
+     */
+    private static void objects(List<Sides> out) {
+        for (Kind k : KINDS.subList(9, KINDS.size())) {
+            if (k.same() != null) {
+                out.add(new Sides("objects: " + k.name() + ", the same", "T", k.a(), k.same()));
+            }
+            out.add(new Sides("objects: " + k.name() + ", another", "F", k.a(), k.other()));
+        }
+        out.add(new Sides("objects: a key of many values, the same", "T", "^t::M(ids=[1, 2], note='a')",
+                "^t::M(ids=[1, 2], note='b')"));
+        out.add(new Sides("objects: a key of many values, another order", "F", "^t::M(ids=[1, 2])",
+                "^t::M(ids=[2, 1])"));
+        out.add(new Sides("objects: a key of many values, one more", "F", "^t::M(ids=[1, 2])", "^t::M(ids=[1, 2, 3])"));
+        out.add(new Sides("objects: eq of two keyed objects written alike", "F",
+                "eq(^t::Q(id=1), ^t::Q(id=1))", "true"));
+        out.add(new Sides("objects: eq of two whole numbers", "T", "eq(1, 1)", "true"));
+        out.add(new Sides("objects: eq of a whole number and a Decimal", "T", "eq(1, 1.0D)", "true"));
+        out.add(new Sides("objects: eq of two Strings that differ", "F", "eq('a', 'b')", "true"));
+    }
+
+    /** Each kind with no value on a side: two empty sides are equal, an empty side and a value are not (the empty-side
+     *  rule). After the single-valued rows: nothing is in a list, an empty needle included, so {@code in} and {@code
+     *  contains} are not asked of them. */
+    private static void empties(List<Sides> out) {
+        for (Kind k : KINDS) {
+            String none = "[" + k.a() + "]->filter(z | false)->first()";
+            out.add(new Sides("empty: " + k.name() + ", two sides with no value", "T", none, none));
+            out.add(new Sides("empty: " + k.name() + ", no value and a value", "F", none,
+                    "[" + k.a() + "]->filter(z | true)->first()"));
+        }
+    }
+
+    /** A table of one typed column {@code v} beside {@code id}, its rows the cells given. */
+    private static String table(String type, String... cells) {
+        StringBuilder t = new StringBuilder("#TDS\n id:Integer, v:" + type + "\n");
+        for (int i = 0; i < cells.length; i++) {
+            t.append(" ").append(i + 1).append(", ").append(cells[i]).append("\n");
+        }
+        return t.append("#").toString();
+    }
+
+    /**
+     * TABLES (step 6B part 2, the same question): {@code ==} of two tables compares their columns by name and their
+     * rows in order; {@code hasSameElements} their rows in any order. Each kind of cell -- two writings of one
+     * value, and another; an empty cell; then the table's shape: one more row, rows in another order, a row
+     * twice, columns written in another order, a column's name, a whole-number column against a Decimal one (by
+     * value) and against a Float or a String one (two types: refused where the comparison is compiled).
+     */
+    private static void tables(List<Sides> out) {
+        String[][] cells = {{"Integer", "1", "1", "2"}, {"Decimal", "1.0", "1.00", "1.5"}, {"Float", "1.5", "1.5", "2.5"},
+                {"String", "a", "a", "b"}, {"Boolean", "true", "true", "false"},
+                {"StrictDate", "2020-01-01", "2020-01-01", "2020-01-02"},
+                {"DateTime", "2020-01-01T10:00:00.000", "2020-01-01T10:00:00", "2020-01-01T10:00:01"}};
+        for (String[] c : cells) {
+            String name = "tables: a " + c[0] + " cell, ";
+            out.add(new Sides(name + "the same", "T", table(c[0], c[1], c[3]), table(c[0], c[2], c[3])));
+            out.add(new Sides(name + "another", "F", table(c[0], c[1], c[3]), table(c[0], c[3], c[3])));
+            out.add(new Sides(name + "empty on both sides", "T", table(c[0], c[1], "null"), table(c[0], c[2], "null")));
+            out.add(new Sides(name + "empty on one side", "F", table(c[0], c[1], "null"), table(c[0], c[1], c[3])));
+            out.add(new Sides(name + "any order", "T", "hasSameElements(" + table(c[0], c[1], c[3]) + ", "
+                    + table(c[0], c[3], c[2]).replace(" 1, ", " 9, ").replace(" 2, ", " 1, ").replace(" 9, ", " 2, ")
+                    + ")", "true"));
+        }
+        String ab = "#TDS\n id, s\n 1, x\n 2, y\n#";
+        out.add(new Sides("tables: one more row", "F", ab, "#TDS\n id, s\n 1, x\n 2, y\n 3, z\n#"));
+        out.add(new Sides("tables: a row twice, on both sides", "T", "#TDS\n id, s\n 1, x\n 1, x\n#",
+                "#TDS\n id, s\n 1, x\n 1, x\n#"));
+        out.add(new Sides("tables: a row twice against once", "F", "#TDS\n id, s\n 1, x\n 1, x\n#",
+                "#TDS\n id, s\n 1, x\n#"));
+        out.add(new Sides("tables: columns written in another order", "?", ab, "#TDS\n s, id\n x, 1\n y, 2\n#"));
+        out.add(new Sides("tables: rows in another order, any order asked", "T", "hasSameElements(" + ab
+                + ", #TDS\n id, s\n 2, y\n 1, x\n#)", "true"));
+        out.add(new Sides("tables: a cell differs, any order asked", "F", "hasSameElements(" + ab
+                + ", #TDS\n id, s\n 2, z\n 1, x\n#)", "true"));
+        out.add(new Sides("tables: a row twice against once, any order asked", "F",
+                "hasSameElements(#TDS\n id, s\n 1, x\n 1, x\n#, #TDS\n id, s\n 1, x\n#)", "true"));
+        out.add(new Sides("tables: a whole-number column and a Decimal column", "T", table("Integer", "1", "2"),
+                table("Decimal", "1.0", "2.00")));
+        out.add(new Sides("tables: a whole-number column and a Float column", "N", table("Integer", "1", "2"),
+                table("Float", "1.0", "2.0")));
+        out.add(new Sides("tables: a whole-number column and a String column", "N", table("Integer", "1", "2"),
+                table("String", "1", "2")));
+        out.add(new Sides("tables: a day column and a date-time column", "N", table("StrictDate", "2020-01-01"),
+                table("DateTime", "2020-01-01T00:00:00")));
+        out.add(new Sides("tables: computed, sorted, the same", "T", ab + "->sort(~id->ascending())", ab));
+        out.add(new Sides("tables: computed, filtered to one row", "T", ab + "->filter(r | $r.id == 1)",
+                "#TDS\n id, s\n 1, x\n#"));
     }
 
     /** Whether the declared type {@code typedAs} holds values of {@code kind}. */
@@ -555,6 +658,7 @@ public final class EqualityMeasure {
                 new Position("table-column", false, false,
                         (l, r) -> "{|" + ONE_ROW + "->extend(~same: row | " + eq.apply(l, r) + ")->select(~same)}"),
                 new Position("assertEquals", false, true, (l, r) -> "{|assertEquals(" + l + ", " + r + ")}"),
+                new Position("assertNotEquals", true, true, (l, r) -> "{|assertNotEquals(" + l + ", " + r + ")}"),
                 new Position("assert", false, true, (l, r) -> "{|assert(" + eq.apply(l, r) + ")}"));
     }
 
@@ -675,7 +779,10 @@ public final class EqualityMeasure {
         out.add(new Sides("a toOne over many", "E", "[1, 2]->toOne()", "1"));
         grid(out, true);
         types(out);
+        objects(out);
         singleValued = out.size();
+        tables(out);
+        empties(out);
         // -- the same record's rows of lists and whole sides --
         // (a side that may hold NO value: not asked of in and contains, whose answer for an empty needle is their
         // own -- nothing is in a list -- and not =='s)

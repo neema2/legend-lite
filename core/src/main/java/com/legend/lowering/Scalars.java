@@ -3488,7 +3488,9 @@ final class Scalars {
         if (t == Type.Primitive.STRICT_DATE) {
             return PureDateLiteral.Precision.DAY;
         }
-        throw new IllegalStateException("a date-precision predicate over the"
+        // valid Pure this lowering does not answer: a refusal by name, never an internal error (step 6B part 2,
+        // 2026-11-28: the equality grid read it as a failure of the product)
+        throw new com.legend.error.NotImplementedException("a date-precision predicate over the"
                 + " abstract Date type is not statically decidable — declare"
                 + " the value StrictDate or DateTime");
     }
