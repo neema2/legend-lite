@@ -126,3 +126,66 @@ reference, until a database's answer matches it.
    "absent").
 3. The pin's first allowance: 900 lines for step 1 (forms for single values, "the same", the functions, the
    expression carrier), against the deletion of the single-value chain in `lowering/Equalities`.
+
+## Revision 2: what the first independent review changed (2026-11-28)
+
+The review (`review-1` of this design, an independent reader against the code; its file and line evidence is kept
+with the session's records) said: the direction is sound, do not code from the page above yet. What it changed:
+
+1. **A form is decided by two things, not one: the value's kind AND how the database holds it.** A date-time is
+   held as a timestamp or as its written text; a Decimal sometimes as text; a mapped enumeration by its source
+   value; a list as a native list, as JSON, or as rows riding beside the value. So `Form` is a small closed set of
+   DESCRIPTORS computed when the query is planned from (the Pure type, the SQL type that holds it): exact number,
+   approximate number, text, Boolean, enumeration (with its source), day, instant (as held), partial date, a value
+   typed at run time, keyed object, identity, sequence, bag, table, JSON. `Same` is ONE exhaustive switch over a
+   pair of descriptors, writing the typed SQL data that exists today; step 1 needs no new kind of it.
+2. **The carriers take the facts about a SIDE that today's code reads**, named once: whether it is written or
+   computed (an untyped literal, a written `[]`), whether it may hold no value, whether it must still be evaluated
+   though the answer is known, whether it stands as a positive condition, whether its order is defined, and what
+   the database can hold. These change the SQL that is written, or refuse; they never change the answer.
+3. **There are more than two carriers.** Beside "inside an expression" and "two whole sides": a value with its
+   rows riding (the dialect picks), a relation's rows (distinct, group, join, partition keys), a membership the
+   store resolver writes out, a failed assert's record of both sides, and the host judge. Each is listed with the
+   step that moves it.
+4. **`eq` is identity for objects**, keyed classes included. The first draft said otherwise and was wrong.
+5. **Ordering has its own key**, which is not the equality form: the group, the value, the type's place (an exact
+   number before a Float), the written position. `3` and `3.0` are two forms that tie by value. `max` and `min`
+   keep the tie their own rule names. The new package owns this; today it lives in files the ledger never counted.
+6. **Kinds the table forgot**, each to be placed before its step: time of day, bytes, a text of a declared length,
+   a packageable element (by its path), a metamodel instance, a function value, a row's cell; a Float's NaN and
+   negative zero; a text's collation on MySQL and MariaDB; a list mixing days and date-times (refused today);
+   partial dates (equal only at one precision). An object read from a store has no identity rule yet.
+7. **Lean SQL is kept and is a gate:** two values of one known kind are the bare `=`; only a value typed at run
+   time, or a date carried as text, pays more. Each step is held to the SQL size pins.
+8. **The packaging:** a subpackage built in the lowering's own Bazel target (a separate target would form a
+   cycle), with the architecture guard extended to it and a short pinned list of the lowering's internals it may
+   call. The planner's and the test planner's parts stay where they are and call it.
+9. **The guard, said so it can be checked:** only `Same` builds the equality, the null-safe equality, the
+   "same values" forms and a membership over two Pure values. An `=` that is plumbing (a position, a row number,
+   a CASE arm) is not a comparison of two values and is not held.
+10. **The loop:** DuckDB alone for single values; H2 joins the inner loop from the first step that touches a list,
+    because DuckDB compares lists itself and never runs the rows-riding path.
+11. **The size, corrected:** the review's estimate is 1,200 to 1,600 lines for step 1 and 4,000 to 5,500 for the
+    whole (the replaced files hold about 8,800 lines that are not comments; ordering, the records and the host
+    side were not in the first estimate). Comparison code that lives today in files the ledger does not count
+    (membership, de-duplication, extremes and sort in `Scalars`; the canonical text) is replaced too: the new
+    package's count therefore includes code that was never counted, and each step's report lists what it deleted
+    there.
+12. **Not true yet, and said so:** the database judge still has a path of its own (two reads); it goes in its step.
+
+### To rule (replaces the list above)
+
+- **A. The doors and step 1.** The doors' file calls nine steps of lite's old equality and eleven of its
+  membership by name. Step 1 cannot delete those while the doors stay unchanged. Proposed: the steps the doors
+  still need move, as they stand, into a file of the doors' own, counted under the doors' pin (which rises by what
+  moves, on the user's word), and are deleted by the follow-up that re-says the doors over the new classes. Lite's
+  old files then go to zero without waiting for the doors.
+- **B. Variants.** Register row S401 (ruled 2026-11-23) REFUSES `==` of two whole variants, in both judges. The
+  plan here amends it, in two parts: first the reference in Java and the benchmark of every database against it,
+  with the product still refusing; then, read from the benchmark, the product's rule per database -- the
+  database's own equality where it matches the reference, a canonical form where that is cheap, the refusal by
+  name where neither. To rule with it: whether a number inside a variant is compared by its number (`1` the same
+  as `1.0`, as JSON has one number type) or by lite's two families.
+- **C. The first allowance:** 1,500 lines for step 1.
+- **D. The finish number.** "Under 12,556" was set for the old files. With a new package of 4,000 to 5,500 lines
+  and the old files at zero comparisons, the finish is restated after step 1 gives a real number.
