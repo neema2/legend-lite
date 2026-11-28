@@ -1284,7 +1284,8 @@ public final class SideEqualities {
         // database's typed list of each compares its values, a date-time by its instant; and a side the types say
         // holds nothing, the written empty list, against a list of any of these kinds)
         return exactNumber(left) && exactNumber(right)
-                || left.equals(right) && plainKind(left)
+                || left.equals(right) && (plainKind(left) || left instanceof Type.EnumType
+                        || left == Type.Primitive.DATE)
                 || PlatformTypes.isNil(left) && plainKind(right) || PlatformTypes.isNil(right) && plainKind(left);
     }
 
