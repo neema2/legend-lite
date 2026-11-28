@@ -40,6 +40,19 @@ public record TypedNativeCall(TypedFunction callee, List<TypedSpec> args, ExprTy
         implements TypedSpec {
     public TypedNativeCall {
         args = List.copyOf(args);
+        S7Probe.made(this, callee);
+    }
+
+    /** PROBE: the stamp read without the rebuild trace. */
+    boolean outsideStoreField() {
+        return outsideStore;
+    }
+
+    /** PROBE: a hand rebuild reads the stamp of the call it was given right before it constructs. */
+    @Override
+    public boolean outsideStore() {
+        S7Probe.LAST.set(this);
+        return outsideStore;
     }
 
     /** A call inside a store query, or one no door asked to stamp: every call the typer and the passes make. */
@@ -55,7 +68,7 @@ public record TypedNativeCall(TypedFunction callee, List<TypedSpec> args, ExprTy
 
     /** This call stamped as outside any store query, or not. */
     public TypedNativeCall stampedOutsideStore(boolean outside) {
-        return outside == outsideStore ? this : new TypedNativeCall(callee, args, info, pos, outside);
+        return outside == outsideStore ? this : S7Probe.inherit(this, new TypedNativeCall(callee, args, info, pos, outside));
     }
 
     /** {@code n} with every native call in it stamped as outside any store query: code the planner knows whole to be
@@ -71,7 +84,7 @@ public record TypedNativeCall(TypedFunction callee, List<TypedSpec> args, ExprTy
                 && callee.equals(other.callee())
                 && args.equals(other.args())
                 && info.equals(other.info())
-                && outsideStore == other.outsideStore();
+                && outsideStore == other.outsideStore;
     }
 
     /** An unstamped call hashes as it did before the stamp existed, so nothing keyed on a call moves for the
@@ -103,10 +116,10 @@ public record TypedNativeCall(TypedFunction callee, List<TypedSpec> args, ExprTy
 
     @Override
     public TypedSpec withChildren(java.util.List<TypedSpec> kids) {
-        return new TypedNativeCall(callee, kids, info, pos, outsideStore);
+        return S7Probe.inherit(this, new TypedNativeCall(callee, kids, info, pos, outsideStore));
     }
     @Override
     public TypedSpec withInfo(ExprType info) {
-        return new TypedNativeCall(callee, args, info, pos, outsideStore);
+        return S7Probe.inherit(this, new TypedNativeCall(callee, args, info, pos, outsideStore));
     }
 }

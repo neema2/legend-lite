@@ -176,6 +176,7 @@ final class CastPolicy {
      *  scalar is a no-op, the value itself (pureToSQLQuery.pure:3160-3183 at legend-engine 230c1591). A cast is its
      *  own node, no call: it carries no stamp. */
     private static SqlExpr impossible(SqlExpr raise, SqlExpr value, EditionTable edition) {
+        com.legend.compiler.spec.typed.S7Probe.count("CHECK\t" + Lowerer.s7door(edition) + "\tCAST_IMPOSSIBLE\t(no call)\t-\t-\t-\t-\t" + (edition.checks(com.legend.sql.RaiseKind.CAST_IMPOSSIBLE, null) ? "checked" : "PLAIN"));
         return edition.checks(com.legend.sql.RaiseKind.CAST_IMPOSSIBLE, null) ? raise : value;
     }
 
