@@ -304,7 +304,9 @@ final class PositionReport {
         }
         if (expected.equals("N")) {
             if (atRunTime) {
-                return v.equals(store ? "" : "F") ? "right" : isAnswer(v, store) ? "wrong" : "failed";
+                // (a refusal by name is a refusal there too: two kinds in one list under isDistinct)
+                return v.equals(store ? "" : "F") ? "right" : isAnswer(v, store) ? "wrong"
+                        : BY_NAME.contains(v) ? "refused" : "failed";
             }
             return v.equals("refused ModelException") ? "right" : isAnswer(v, store) ? "wrong" : "failed";
         }

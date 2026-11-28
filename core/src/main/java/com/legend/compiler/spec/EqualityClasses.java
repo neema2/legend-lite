@@ -198,6 +198,16 @@ public final class EqualityClasses {
             }
             return exactOnly;
         }
+        // a side declared Number, or the abstract Date, holds a value of that FAMILY alone: against a type of another
+        // family the two can never be equal, which is known where the comparison is compiled -- refused there, as a
+        // day against a whole number is (the user, 2026-11-28: "For lite/product, the earlier issues caught the
+        // better I think"). Until then `1 == %2020` (a year is typed Date) and `1->cast(@Number) == 'a'` answered
+        // false when the query ran. A side declared Any holds anything, and is compared when the query runs still
+        String lf = family(l);
+        String rf = family(r);
+        if (lf != null && rf != null && !lf.equals(rf) && (openFamily(l) || openFamily(r))) {
+            return Optional.of(new Type[] {l, r});
+        }
         Optional<Type> lc = of(l);
         Optional<Type> rc = of(r);
         if (lc.isEmpty() || rc.isEmpty() || lc.get().equals(rc.get())) {
@@ -211,6 +221,39 @@ public final class EqualityClasses {
 
     private static boolean exactNumber(Type t) {
         return t == Type.Primitive.INTEGER || t == Type.Primitive.DECIMAL;
+    }
+
+    /** Whether values of {@code l} and of {@code r} are of two families of types, so never equal whatever each
+     *  holds when the query runs ({@link #family}): a date against a number, a number against a String. */
+    static boolean acrossFamilies(Type l, Type r) {
+        String lf = family(l);
+        String rf = family(r);
+        return lf != null && rf != null && !lf.equals(rf);
+    }
+
+    /** Whether {@code t} is declared a whole family of types: any number, any date. */
+    private static boolean openFamily(Type t) {
+        return t == Type.Primitive.NUMBER || t == Type.Primitive.DATE;
+    }
+
+    /** The family of types a value of {@code t} is of, values of two families never equal: the numbers, the dates,
+     *  or the type itself (a String, a Boolean, a time, an enumeration, a model class); null where {@code t} says
+     *  none (Any, a type variable, a container, a relation). */
+    private static @com.legend.base.Nullable String family(Type t) {
+        if (t instanceof Type.PrecisionDecimal) {
+            return "a number";
+        }
+        if (t instanceof Type.Primitive p) {
+            return switch (p) {
+                case NUMBER, INTEGER, FLOAT, DECIMAL -> "a number";
+                case DATE, STRICT_DATE, DATE_TIME, LATEST_DATE -> "a date";
+                case STRING, BOOLEAN, BYTE, STRICT_TIME -> p.name();
+            };
+        }
+        if (t instanceof Type.EnumType e) {
+            return "an enumeration";
+        }
+        return t instanceof Type.ClassType && of(t).isPresent() ? "an object" : null;
     }
 
     /** The two types by which values of {@code l} and of {@code r} can never be equal under the product's rule, or

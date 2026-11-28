@@ -206,6 +206,14 @@
 >   (below); a day and a date-time; an enumeration and a String; two unrelated
 >   classes. `==`, `!=`, `in`, `contains`, `indexOf`, the deduplications, joins and
 >   ordering (`<`, `max`, `min`, `sort`) all hold to it.
+> - **A whole family against another family** (the user, 2026-11-28, asked whether `1 == %2020` and
+>   `1->cast(@Number) == 'a'` should stay "false": "For lite/product, the earlier issues caught the better I think"): a
+>   value declared `Number`, or the abstract `Date` (a year is one), holds a value of that family alone, so compared with
+>   a type of another family (a number against a String, a date against a number, either against a Boolean or an
+>   enumeration) it is a compile error, as a day against a whole number is; inside a function whose types the caller
+>   gives, that call's compile error. Within one family (a `Number` against a Float, a `Date` against a day) and for
+>   `Any`, which holds anything, the comparison is still made when the query runs (`compiler.spec.EqualityClasses
+>   .family`). `[CONVENTION until the part 2 landing's round]`
 > - **Numbers are of two families** (the user, 2026-11-27: "Yes I like the rule, keep
 >   ordering strict"; the rule is the user's own, "exact with exact (int and decimal
 >   when fits) vs approx (float) only and let untyped literals only when lossless"):

@@ -63,8 +63,11 @@ final class InstanceEquality {
         String callee = n.callee().qualifiedName();
         if (n.args().size() == 1 && (REMOVE_DUPLICATES.equals(callee) || DISTINCT.equals(callee)
                 || IS_DISTINCT.equals(callee))) {
-            // each element whose equal() value is new: a keyed class's keys, a keyless class's identity
-            return isMany(n.args().get(0)) && classInstanceFqn(n.args().get(0).info().type()) != null;
+            // each element whose equal() value is new: a keyed class's keys, a keyless class's identity; a Pair
+            // that holds an object likewise, the object by its keys or its identity (never by every field)
+            return isMany(n.args().get(0)) && (classInstanceFqn(n.args().get(0).info().type()) != null
+                    || SideEqualities.holdsAnObjectInASlot(n.args().get(0).info().type())
+                    && PlatformTypes.isPairCarrier(n.args().get(0).info().type()));
         }
         if (n.args().size() != 2) {
             return false;
@@ -296,7 +299,7 @@ final class InstanceEquality {
             Function<TypedSpec, SqlExpr> scalar,
             Supplier<String> freshVar) {
         TypedSpec coll = n.args().get(0);
-        String cf = Objects.requireNonNull(classInstanceFqn(coll.info().type()));
+        String cf = Objects.requireNonNull(EqualityKeys.fqnOf(coll.info().type()));
         SqlType et = sqlTypeOf.apply(coll.info().type());
         Function<SqlExpr, SqlExpr> valueOf = equalValue(cf, coll.info().type(), et, keysOf, "removeDuplicates");
         if (valueOf == null) {
@@ -320,7 +323,7 @@ final class InstanceEquality {
             Function<TypedSpec, SqlExpr> scalar,
             Supplier<String> freshVar) {
         TypedSpec coll = n.args().get(0);
-        String cf = Objects.requireNonNull(classInstanceFqn(coll.info().type()));
+        String cf = Objects.requireNonNull(EqualityKeys.fqnOf(coll.info().type()));
         SqlType et = sqlTypeOf.apply(coll.info().type());
         Function<SqlExpr, SqlExpr> valueOf = equalValue(cf, coll.info().type(), et, keysOf, "isDistinct");
         if (valueOf == null) {

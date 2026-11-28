@@ -427,12 +427,12 @@ public final class EqualityMeasure {
                         // (two kinds under Any are still a compile error inside a function over one type variable
                         // -- to become "compared when the query runs", the user's ruling of 2026-11-28, not built;
                         // under Number or Date the function's type variable is that one type, and the answer false)
-                        // (a year against a kind that is no date: the year is typed the abstract Date, so the pair
-                        // is answered false where a day against that kind is a compile error -- "?", for the user)
-                        boolean year = !partial && (l.name().equals("year") || r.name().equals("year"));
-                        out.add(new Sides(name, partial ? "F" : year && source.typedAs() == null ? "?"
-                                : source.typedAs() == null ? "N" : source.typedAs().equals("Any") ? "F;generic=R"
-                                : "F", source.of().apply(l.a()), source.of().apply(r.a())));
+                        // (a year against a kind that is no date: the year is typed the abstract Date, a family
+                        // the other kind is not of -- a compile error, as a day against that kind is; the user,
+                        // 2026-11-28: "For lite/product, the earlier issues caught the better I think")
+                        out.add(new Sides(name, partial ? "F" : source.typedAs() == null ? "N"
+                                : source.typedAs().equals("Any") ? "F;generic=R" : "F",
+                                source.of().apply(l.a()), source.of().apply(r.a())));
                     }
                 }
             }
