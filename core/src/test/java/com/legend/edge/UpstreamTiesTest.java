@@ -435,6 +435,55 @@ class UpstreamTiesTest {
         assertFalse(never.apply(Door.LITE, full));
     }
 
+    /** A class whose to-many property is mapped through a join to a date-time column. */
+    private static final ModelContext MAPPED = Compiler.compileModel("""
+            ###Pure
+            Class m::Person { name: String[1]; events: m::Event[*]; }
+            Class m::Event { at: DateTime[1]; }
+            ###Relational
+            Database m::DB (
+                Table P ( ID INTEGER PRIMARY KEY, NAME VARCHAR(100) )
+                Table E ( ID INTEGER PRIMARY KEY, PID INTEGER, AT TIMESTAMP )
+                Join PE ( P.ID = E.PID )
+            )
+            ###Mapping
+            Mapping m::M (
+                m::Person: Relational { name: [m::DB]P.NAME, events: [m::DB]@PE }
+                m::Event: Relational { at: [m::DB]E.AT }
+            )
+            ###Connection
+            RelationalDatabaseConnection m::Conn
+            {
+                store: m::DB;
+                type: %s;
+                specification: LocalH2 { };
+                auth: DefaultH2;
+            }
+            ###Runtime
+            Runtime m::RT { mappings: [ m::M ]; connections: [ m::DB: [ c1: m::Conn ] ]; }
+            """.formatted(Databases.PLATFORM.name()));
+
+    @Test
+    @DisplayName("a membership the store resolver writes out as an EXISTS keeps the equality it is defined by: a date"
+            + " built to the hour is never among full date-times at the doors, and is by its instant at lite's")
+    void aMembershipOverAMappedColumnKeepsItsDoorsEquality() {
+        // slice 7 research, 2026-11-28 (the adversarial audit's first finding): the resolver built the equality of
+        // such an EXISTS with lite's function; once a door's comparison is a function of its own, that equality was
+        // lite's at every door, and compared the date built to the hour by its instant
+        String query = "|m::Person.all()->filter(p | $p.events.at->contains(date(2015, 4, 16, 14)))"
+                + "->project([p | $p.name], ['name'])";
+        java.util.function.Function<Door, String> sql = door ->
+                door.admitted(Compiler.query(MAPPED, query)).plan("m::RT", door.style).sql();
+        for (Door door : List.of(Door.LEGEND_PURE, Door.LEGEND_ENGINE)) {
+            String text = sql.apply(door).toLowerCase(java.util.Locale.ROOT);
+            assertTrue(text.contains("exists"), door + ": the membership is an EXISTS: " + text);
+            assertTrue(text.contains("concat('l'") && text.contains("concat('r'"),
+                    door + ": never equal, both sides read, inside the EXISTS: " + text);
+        }
+        String lites = sql.apply(Door.LITE).toLowerCase(java.util.Locale.ROOT);
+        assertFalse(lites.contains("concat('l'"), "lite's own: by the instant: " + lites);
+    }
+
     // ---- the rows add nothing where no two number types meet ------------------------------------------------------
 
     /** {@code base} with the product's edition in its own's place: the same door's plan with no row at all. What a

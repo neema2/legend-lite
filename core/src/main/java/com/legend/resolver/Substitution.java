@@ -1106,7 +1106,7 @@ final class Substitution {
                                     new IllegalStateException("resolver bug:"
                                             + " in-subquery column '"
                                             + q.column() + "' missing"));
-                    TypedSpec eq = new TypedNativeCall(eqCallee(),
+                    TypedSpec eq = new TypedNativeCall(eqCalleeOf(mkey),
                             List.of(new TypedPropertyAccess(
                                             new TypedVariable(qv, new ExprType(
                                                     qRow, Multiplicity.Bounded.ONE)),
@@ -1135,7 +1135,7 @@ final class Substitution {
                         && target.existsSubs().containsKey(cp.get(0))
                         && target.existsSubs().get(cp.get(0)).toMany()) {
                     return rewriteMembershipExists(
-                            target.existsSubs().get(cp.get(0)), cp.get(1), needle);
+                            target.existsSubs().get(cp.get(0)), cp.get(1), needle, mkey);
                 }
                 // audit 23: a DEEPER to-many membership path must not fall
                 // to the generic walk (bare join = duplicated parents
@@ -1905,6 +1905,19 @@ final class Substitution {
                                 : target.regs().orCallee(),
                         r.failCallee() != null ? r.failCallee()
                                 : target.regs().failCallee());
+    }
+
+    /** SPIKE (slice 7): the equality the membership {@code membership} is defined by, as a callee
+     *  ({@code builtin.Comparisons.equalityOf}): lite's for lite's own, a door's for a door's. A door's equality has
+     *  lite's signature (it was declared from it), so the callee is lite's with the door's declaration. A SHORTCUT:
+     *  the real slice takes the function from the model, through the registries this class is given. */
+    private com.legend.compiler.element.TypedFunction eqCalleeOf(com.legend.model.FunctionId membership) {
+        com.legend.compiler.element.TypedFunction lites = eqCallee();
+        com.legend.model.NativeFunctionDefinition equality = com.legend.builtin.Comparisons.equalityOf(membership);
+        return com.legend.model.FunctionId.of(equality).equals(lites.id()) ? lites
+                : new com.legend.compiler.element.TypedFunction(equality.qualifiedName(), lites.typeParameters(),
+                        lites.multiplicityParameters(), lites.parameters(), lites.returnType(),
+                        lites.returnMultiplicity(), lites.body(), lites.isNative(), equality);
     }
 
     private com.legend.compiler.element.TypedFunction eqCallee() {
@@ -2828,7 +2841,7 @@ final class Substitution {
     }
 
     private TypedSpec rewriteMembershipExists(ExistsSub ex, String leaf,
-            TypedSpec needle) {
+            TypedSpec needle, com.legend.model.FunctionId membership) {
         TypedLambda cond = ex.orientedCond();
         String pVar = cond.parameters().get(0);
         String tVar = cond.parameters().get(1);
@@ -2861,7 +2874,7 @@ final class Substitution {
                     + "' has no binding in mapping '" + target.mappingFqn()
                     + "' (membership crossing leaf)", ex.targetClassFqn());
         }
-        TypedSpec eq = new TypedNativeCall(eqCallee(),
+        TypedSpec eq = new TypedNativeCall(eqCalleeOf(membership),
                 List.of(leafBinding, rewrite(singletonNeedle(needle))),
                 new ExprType(Type.Primitive.BOOLEAN, Multiplicity.Bounded.ONE));
         TypedLambda memberPred = new TypedLambda(List.of(ex.targetRowVar()),

@@ -36,9 +36,10 @@ public final class Comparisons {
             FunctionId.all(Pure.AT_BOOLEAN_GREATER_THAN, Pure.AT_BOOLEAN_GREATER_THAN_AS_WRITTEN);
     public static final List<FunctionId> GREATER_THAN_EQUAL =
             FunctionId.all(Pure.AT_BOOLEAN_GREATER_THAN_EQUAL, Pure.AT_BOOLEAN_GREATER_THAN_EQUAL_AS_WRITTEN);
-    public static final List<FunctionId> CONTAINS =
-            FunctionId.all(Pure.AT_COLLECTION_CONTAINS, Pure.AT_COLLECTION_CONTAINS_AS_WRITTEN);
-    public static final List<FunctionId> IN = FunctionId.all(Pure.AT_COLLECTION_IN, Pure.AT_COLLECTION_IN_AS_WRITTEN);
+    public static final List<FunctionId> CONTAINS = FunctionId.all(Pure.AT_COLLECTION_CONTAINS,
+            Pure.AT_COLLECTION_CONTAINS_AS_WRITTEN, Pure.AT_COLLECTION_CONTAINS_AS_WRITTEN_IN_PLACE);
+    public static final List<FunctionId> IN = FunctionId.all(Pure.AT_COLLECTION_IN, Pure.AT_COLLECTION_IN_AS_WRITTEN,
+            Pure.AT_COLLECTION_IN_AS_WRITTEN_IN_PLACE);
     public static final List<FunctionId> INDEX_OF =
             FunctionId.all(Pure.AT_COLLECTION_INDEX_OF, Pure.AT_COLLECTION_INDEX_OF_AS_WRITTEN);
     public static final List<FunctionId> REMOVE_DUPLICATES =
@@ -92,6 +93,15 @@ public final class Comparisons {
         }
         lites.put(Pure.AT_BOOLEAN_EQUAL_AS_WRITTEN_IN_PLACE.get(0), Pure.AT_BOOLEAN_EQUAL.get(0));
         names.put(Pure.Lite.PKG + "equalAsWrittenInPlace", "meta::pure::functions::boolean::equal");
+        // legend-engine's memberships, defined by legend-engine's equality (the same overloads in the same order)
+        for (int i = 0; i < Pure.AT_COLLECTION_CONTAINS.size(); i++) {
+            lites.put(Pure.AT_COLLECTION_CONTAINS_AS_WRITTEN_IN_PLACE.get(i), Pure.AT_COLLECTION_CONTAINS.get(i));
+        }
+        for (int i = 0; i < Pure.AT_COLLECTION_IN.size(); i++) {
+            lites.put(Pure.AT_COLLECTION_IN_AS_WRITTEN_IN_PLACE.get(i), Pure.AT_COLLECTION_IN.get(i));
+        }
+        names.put(Pure.Lite.PKG + "containsAsWrittenInPlace", "meta::pure::functions::collection::contains");
+        names.put(Pure.Lite.PKG + "inAsWrittenInPlace", "meta::pure::functions::collection::in");
         LITES = java.util.Collections.unmodifiableMap(lites);
         AS_WRITTEN = java.util.Collections.unmodifiableMap(written);
         LITES_NAME = java.util.Collections.unmodifiableMap(names);
@@ -128,10 +138,40 @@ public final class Comparisons {
         return door;
     }
 
-    /** As {@link #asWritten}; for the equality, legend-engine's (the empty side by where the call runs). */
+    /** As {@link #asWritten}; for the equality and the two memberships, which are defined by it, legend-engine's
+     *  (an empty side answered by where the call runs). */
     public static FunctionId asWrittenInPlace(FunctionId lites) {
-        return Pure.AT_BOOLEAN_EQUAL.contains(lites) ? Pure.AT_BOOLEAN_EQUAL_AS_WRITTEN_IN_PLACE.get(0)
-                : asWritten(lites);
+        if (Pure.AT_BOOLEAN_EQUAL.contains(lites)) {
+            return Pure.AT_BOOLEAN_EQUAL_AS_WRITTEN_IN_PLACE.get(0);
+        }
+        int contains = Pure.AT_COLLECTION_CONTAINS.indexOf(lites);
+        if (contains >= 0) {
+            return Pure.AT_COLLECTION_CONTAINS_AS_WRITTEN_IN_PLACE.get(contains);
+        }
+        int in = Pure.AT_COLLECTION_IN.indexOf(lites);
+        return in >= 0 ? Pure.AT_COLLECTION_IN_AS_WRITTEN_IN_PLACE.get(in) : asWritten(lites);
+    }
+
+    /** THE EQUALITY A MEMBERSHIP IS DEFINED BY: {@code contains(list, x)} is "some element equals x", and the
+     *  equality in that sentence is the membership's own -- lite's for lite's {@code contains} and {@code in} (and
+     *  for a function that is no door's), {@code equalAsWritten} for the functions that compare as written,
+     *  {@code equalAsWrittenInPlace} for legend-engine's. What the store resolver asks when it writes a membership
+     *  out as an EXISTS over a table: it is told no door, it reads the function. A door's function of a family
+     *  whose equality this cannot name is refused, never guessed. */
+    public static com.legend.model.NativeFunctionDefinition equalityOf(FunctionId membership) {
+        if (!LITES.containsKey(membership)) {
+            return Pure.EQUAL__ANY_MANY__ANY_MANY;
+        }
+        if (Pure.AT_COLLECTION_CONTAINS_AS_WRITTEN_IN_PLACE.contains(membership)
+                || Pure.AT_COLLECTION_IN_AS_WRITTEN_IN_PLACE.contains(membership)) {
+            return Pure.AS_WRITTEN_IN_PLACE_EQUAL__ANY_MANY__ANY_MANY;
+        }
+        if (Pure.AT_COLLECTION_CONTAINS_AS_WRITTEN.contains(membership)
+                || Pure.AT_COLLECTION_IN_AS_WRITTEN.contains(membership)) {
+            return Pure.AS_WRITTEN_EQUAL__ANY_MANY__ANY_MANY;
+        }
+        throw new IllegalStateException("no equality is known for the door's function " + membership
+                + ": a comparison derived from it cannot be given its meaning");
     }
 
     /** The qualified name a pass that recognises a comparison by its name compares against: lite's, for a door's

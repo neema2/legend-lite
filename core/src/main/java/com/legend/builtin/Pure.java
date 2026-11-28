@@ -670,6 +670,7 @@ public final class Pure {
             // name here; a real slice adds each overload's id to COMPILER_OWN_IDS too
             Lite.PKG + "equalAsWritten", Lite.PKG + "equalAsWrittenInPlace", Lite.PKG + "eqAsWritten",
             Lite.PKG + "containsAsWritten", Lite.PKG + "inAsWritten", Lite.PKG + "indexOfAsWritten",
+            Lite.PKG + "containsAsWrittenInPlace", Lite.PKG + "inAsWrittenInPlace",
             Lite.PKG + "removeDuplicatesAsWritten", Lite.PKG + "lessThanAsWritten",
             Lite.PKG + "lessThanEqualAsWritten", Lite.PKG + "greaterThanAsWritten",
             Lite.PKG + "greaterThanEqualAsWritten");
@@ -2643,6 +2644,12 @@ public final class Pure {
     public static final List<com.legend.model.FunctionId> AT_COLLECTION_IN_AS_WRITTEN = com.legend.model.FunctionId.ofAll(AS_WRITTEN_IN__ANY_1__ANY_MANY, AS_WRITTEN_IN__ANY_0_1__ANY_MANY);
     public static final List<com.legend.model.FunctionId> AT_COLLECTION_INDEX_OF_AS_WRITTEN = com.legend.model.FunctionId.ofAll(AS_WRITTEN_INDEX_OF__T_MANY__T_1);
     public static final List<com.legend.model.FunctionId> AT_COLLECTION_REMOVE_DUPLICATES_AS_WRITTEN = com.legend.model.FunctionId.ofAll(AS_WRITTEN_REMOVE_DUPLICATES__T_MANY, AS_WRITTEN_REMOVE_DUPLICATES__T_MANY__FUNCTION_0_1__FUNCTION_0_1, AS_WRITTEN_REMOVE_DUPLICATES__T_MANY__FUNCTION_1);
+    public static final NativeFunctionDefinition AS_WRITTEN_IN_PLACE_CONTAINS__ANY_MANY__ANY_1 = signature("native function meta::legend::lite::containsAsWrittenInPlace(collection:meta::pure::metamodel::type::Any[*], value:meta::pure::metamodel::type::Any[1]):meta::pure::metamodel::type::Boolean[1];");
+    public static final NativeFunctionDefinition AS_WRITTEN_IN_PLACE_CONTAINS__Z_MANY__Z_1__FUNCTION_1 = signature("native function meta::legend::lite::containsAsWrittenInPlace<Z>(collection:Z[*], value:Z[1], comparator:meta::pure::metamodel::function::Function<{Z[1],Z[1]->meta::pure::metamodel::type::Boolean[1]}>[1]):meta::pure::metamodel::type::Boolean[1];");
+    public static final NativeFunctionDefinition AS_WRITTEN_IN_PLACE_IN__ANY_1__ANY_MANY = signature("native function meta::legend::lite::inAsWrittenInPlace(value:meta::pure::metamodel::type::Any[1], collection:meta::pure::metamodel::type::Any[*]):meta::pure::metamodel::type::Boolean[1];");
+    public static final NativeFunctionDefinition AS_WRITTEN_IN_PLACE_IN__ANY_0_1__ANY_MANY = signature("native function meta::legend::lite::inAsWrittenInPlace(value:meta::pure::metamodel::type::Any[0..1], collection:meta::pure::metamodel::type::Any[*]):meta::pure::metamodel::type::Boolean[1];");
+    public static final List<com.legend.model.FunctionId> AT_COLLECTION_CONTAINS_AS_WRITTEN_IN_PLACE = com.legend.model.FunctionId.ofAll(AS_WRITTEN_IN_PLACE_CONTAINS__ANY_MANY__ANY_1, AS_WRITTEN_IN_PLACE_CONTAINS__Z_MANY__Z_1__FUNCTION_1);
+    public static final List<com.legend.model.FunctionId> AT_COLLECTION_IN_AS_WRITTEN_IN_PLACE = com.legend.model.FunctionId.ofAll(AS_WRITTEN_IN_PLACE_IN__ANY_1__ANY_MANY, AS_WRITTEN_IN_PLACE_IN__ANY_0_1__ANY_MANY);
     public static final List<com.legend.model.FunctionId> AT_BOOLEAN_EQUAL_AS_WRITTEN_IN_PLACE = com.legend.model.FunctionId.ofAll(AS_WRITTEN_IN_PLACE_EQUAL__ANY_MANY__ANY_MANY);
     public static final List<com.legend.model.FunctionId> AT_ALLOY_OBJECT_REFERENCE_DECODE_OBJECT_REFERENCES_AND_GET_PK_MAP = com.legend.model.FunctionId.ofAll(DECODE_OBJECT_REFERENCES__3);
     public static final List<com.legend.model.FunctionId> AT_ALLOY_OBJECT_REFERENCE_GENERATE_OBJECT_REFERENCES = com.legend.model.FunctionId.ofAll(GENERATE_OBJECT_REFERENCES__6);
