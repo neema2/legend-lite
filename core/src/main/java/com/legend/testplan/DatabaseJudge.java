@@ -85,8 +85,12 @@ public final class DatabaseJudge {
             // a class / generic side's static class is a declaration, not
             // the value's kind (a supertype stamp over equal instances):
             // leg 3.2's instance canon decides; unjudged until then
-            return unjudged(name, "kind-gate: non-primitive", " ("
-                    + AssertVerdicts.typeName(eSpec) + " vs " + AssertVerdicts.typeName(aSpec) + ")");
+            // (two classes: the product's own comparison of the two sides reads each value's run-time class, so it
+            // is judged as a condition is -- the clean equality, 2026-11-28; unjudged until then)
+            return databaseCondition(name, canonicalOrder
+                    ? com.legend.compiler.spec.VerdictQueries.sameElements(eSpec, aSpec, specs)
+                    : com.legend.compiler.spec.VerdictQueries.sameSides(eSpec, aSpec, specs), wantEqual, letPrefix,
+                    specs, env, hook, com.legend.error.AssertKind.condition(wantEqual, null));
         }
         // the riders plan WITHOUT the canon-text sort: the statement orders
         // (string_agg ORDER BY __c for a multiset form) and a grid's value

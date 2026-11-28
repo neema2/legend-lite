@@ -863,7 +863,11 @@ public final class CanonicalRenderSql {
         if (kind == null) {
             return null;
         }
-        SqlExpr lit = literalCanon(field, kind);
+        // (a Decimal key by its NUMBER, at one scale, so two writings of one value are one key: 1.0D and 1.00D --
+        // the equality rule; until 2026-11-28 the key was its text at its own scale, and two lists of such objects
+        // were never equal)
+        SqlExpr lit = literalCanon(kind == Type.Primitive.DECIMAL ? new SqlExpr.Cast(field, new SqlType.Decimal(38, 18),
+                SqlExpr.Reason.OPERATOR) : field, kind);
         // a NULL field canons NULL like a JSON-carried one (the caller's
         // coalesce spells both '[]'): DuckDB's concat swallows a NULL
         // operand, so an unguarded String spelling read '' — the NULL
