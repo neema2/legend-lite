@@ -536,7 +536,7 @@ public final class Lowerer {
         String place = verbatimEquality ? "verbatim" : legacyNullUnsafeEquals ? "legacyNullUnsafe"
                 : positiveConditions.contains(call) ? "positive" : "value";
         com.legend.model.FunctionId id = call.callee().id();
-        String whose = com.legend.builtin.Comparisons.emptySideByPlace(id) ? "DOOR'S (legend-engine's equality)"
+        String whose = com.legend.builtin.Comparisons.inPlace(id) ? "DOOR'S (legend-engine's equality)"
                 : com.legend.builtin.Comparisons.aDoors(id) ? "DOOR'S" : "lite's";
         com.legend.compiler.spec.typed.S7Probe.count("CALL\t" + s7door(styled().edition()) + "\t"
                 + com.legend.compiler.spec.typed.S7Probe.describe(call) + "\t" + whose + "\t"
