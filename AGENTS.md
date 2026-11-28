@@ -195,6 +195,39 @@
 > raised error's record is lite's typed output, so compatibility may word
 > upstream's sentence in Java from it (tenet 3).
 >
+> **The print rule — how compatibility writes upstream's text (the user, 2026-11-28: "we strip toString and toCSV off
+> the end of everything and then plan exactly like lite would plan nothing different and then get typed results back
+> to the host java judge that would then print all the presentation stuff in java"; and, of this rule being lost and
+> re-derived more than once: "why do we keep losing this plan?") `[CONVENTION until step 8's guards]`.** It is tenet 1
+> of the six made concrete. Do not re-derive it; do not replace it with a mechanism of your own.
+> 1. **Strip.** At a compatibility door, a print at the END of what is answered or compared (a relation's
+>    `toString()`, `toCSV(...)`, a TDS's `csv`, a Float's `toString()`) is taken off by the door, however the test
+>    wrote it: as an assert's argument, through a `let`, after an `execute(...)`'s `.values`.
+> 2. **Plan as lite plans.** What is left (the table, the value) is planned exactly as lite plans it. No second
+>    program, no second run, nothing in the planner that knows a door. The door leaves only a note of which print it
+>    took off.
+> 3. **Typed results back to Java.** A query's answer comes back to the door; an assert's side comes back to the HOST
+>    judge. Java at the edge prints upstream's text from the typed rows with the edge's one printer per format
+>    (`edge/PureRelationText`, `PureValueText`). The host judge then judges the assert it was given: it already has
+>    every assert kind, and the edge compares nothing.
+> 4. **Basic string functions after the print are Java too:** a closed list whose Java meaning is legend-pure's own,
+>    with literal arguments (`replace`, `length`, `trim`, `startsWith`, `endsWith`, `contains`, `indexOf`; `+` with
+>    literals), applied to that text at the edge (`edge/PrintTail`).
+> 5. **The one recorded difference:** a print in the MIDDLE of a computation (its text is computed with further by
+>    the database: per row, inside a lambda, under any function outside the list) is lite's own text, a row of the
+>    register.
+> 6. **The product's SQL never imitates upstream's text.** What legend-engine itself sends to the database inside a
+>    store query (its plain casts to text, its `TDSNull` word, its `trim`) is MEANING, a row of the door's table, not
+>    printing.
+>
+> Never: run anything in order to print (a pre-read, a query of its own); make the print a special kind of assert or
+> judgment; add a printing special case that none of 1 to 6 covers. State on 2026-11-28: a query's answer works this
+> way (`edge/PrintedRelations.lift`); a test body's printed sides are still read BEFORE the body by
+> `edge/UpstreamPrints`, which this rule replaces. The measurement that it holds for every printed assert of the
+> corpus and of PCT's channel B, and the design, are
+> `docs/records/edition-homework/step8/printed-asserts-design-2026-11-28/README.md` (section 11) and the five tenets
+> in `docs/records/edition-homework/step8/clean-sheet-2026-11-28/README.md`.
+>
 > **The equality rule — strict typing (ruled by the user, 2026-11-24: "Love it";
 > `docs/records/compat-stage-b-plan-2026-11-24.md`) `[CONVENTION until B3 step 3]`.**
 > Two values are equal only when they have the same type and the same value; a
