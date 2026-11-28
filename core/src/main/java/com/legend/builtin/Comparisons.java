@@ -13,7 +13,8 @@ import java.util.Map;
 /**
  * THE COMPARISON FAMILIES (step 6B, slice 7; the plan is
  * {@code docs/records/edition-homework/step-6b/slice-7-PLAN-2026-11-28.md}, sections 10 to 12). A comparison is one of ten
- * families: an equality, an identity, four orderings, two memberships, a position, a de-duplication. Each family
+ * families: an equality, an identity, four orderings, two memberships, a position, a de-duplication (and an
+ * eleventh that writes no comparison itself, a membership over a table's rows: {@link #TDS_CONTAINS}). Each family
  * holds lite's own overloads and, beside them, the compatibility doors' functions ({@code Pure.Lite
  * .EQUAL_AS_WRITTEN} and its siblings), which compare a number by its written type and a date by its written
  * precision.
@@ -43,6 +44,11 @@ public final class Comparisons {
             Pure.AT_LEGEND_LITE_CONTAINS_AS_WRITTEN, Pure.AT_LEGEND_LITE_CONTAINS_AS_WRITTEN_IN_PLACE);
     public static final List<FunctionId> IN = FunctionId.all(Pure.AT_COLLECTION_IN, Pure.AT_LEGEND_LITE_IN_AS_WRITTEN,
             Pure.AT_LEGEND_LITE_IN_AS_WRITTEN_IN_PLACE);
+    /** {@code tdsContains}: a membership over a table's rows. No comparison of two values is written by its rule
+     *  (the store resolver writes it out as an EXISTS), so it is a family for the equality that EXISTS takes
+     *  ({@link #equalityOf}) and for the passes that recognise the call. */
+    public static final List<FunctionId> TDS_CONTAINS = FunctionId.all(Pure.AT_TDS_TDS_CONTAINS,
+            Pure.AT_LEGEND_LITE_TDS_CONTAINS_AS_WRITTEN, Pure.AT_LEGEND_LITE_TDS_CONTAINS_AS_WRITTEN_IN_PLACE);
     public static final List<FunctionId> INDEX_OF =
             FunctionId.all(Pure.AT_COLLECTION_INDEX_OF, Pure.AT_LEGEND_LITE_INDEX_OF_AS_WRITTEN);
     public static final List<FunctionId> REMOVE_DUPLICATES =
@@ -78,6 +84,13 @@ public final class Comparisons {
                 Pure.CONTAINS__Z_MANY__Z_1__FUNCTION_1);
         p.besideInPlace(Pure.IN_AS_WRITTEN_IN_PLACE__ANY_1__ANY_MANY, Pure.IN__ANY_1__ANY_MANY);
         p.besideInPlace(Pure.IN_AS_WRITTEN_IN_PLACE__ANY_0_1__ANY_MANY, Pure.IN__ANY_0_1__ANY_MANY);
+        p.beside(Pure.TDS_CONTAINS_AS_WRITTEN__T_1__FUNCTION_MANY__TDS_1, Pure.TDS_CONTAINS__T_1__FUNCTION_MANY__TDS_1);
+        p.beside(Pure.TDS_CONTAINS_AS_WRITTEN__T_1__FUNCTION_MANY__STRING_MANY__TDS_1__FUNCTION_1,
+                Pure.TDS_CONTAINS__T_1__FUNCTION_MANY__STRING_MANY__TDS_1__FUNCTION_1);
+        p.besideInPlace(Pure.TDS_CONTAINS_AS_WRITTEN_IN_PLACE__T_1__FUNCTION_MANY__TDS_1,
+                Pure.TDS_CONTAINS__T_1__FUNCTION_MANY__TDS_1);
+        p.besideInPlace(Pure.TDS_CONTAINS_AS_WRITTEN_IN_PLACE__T_1__FUNCTION_MANY__STRING_MANY__TDS_1__FUNCTION_1,
+                Pure.TDS_CONTAINS__T_1__FUNCTION_MANY__STRING_MANY__TDS_1__FUNCTION_1);
         p.ordering(Pure.LESS_THAN_AS_WRITTEN__ANY_0_1__ANY_0_1, Pure.LESS_THAN__DATE_0_1__DATE_0_1,
                 Pure.AT_BOOLEAN_LESS_THAN);
         p.ordering(Pure.LESS_THAN_EQUAL_AS_WRITTEN__ANY_0_1__ANY_0_1, Pure.LESS_THAN_EQUAL__DATE_0_1__DATE_0_1,
@@ -169,16 +182,16 @@ public final class Comparisons {
     }
 
     /** THE EQUALITY A MEMBERSHIP IS DEFINED BY: {@code contains(list, x)} is "some element equals x", and the
-     *  equality in that sentence is the membership's own -- lite's for lite's {@code contains} and {@code in} (and
-     *  for a function that is no door's), {@code equalAsWritten} for the two that compare as written,
-     *  {@code equalAsWrittenInPlace} for legend-engine's. What the store resolver asks where it writes a membership
+     *  equality in that sentence is the membership's own -- lite's for lite's {@code contains}, {@code in} and
+     *  {@code tdsContains} (and for a function that is no door's), {@code equalAsWritten} for the ones that compare
+     *  as written, {@code equalAsWrittenInPlace} for legend-engine's. What the store resolver asks where it writes a membership
      *  out as an EXISTS over a table ({@code resolver.Substitution}): it is told no door, it reads the function. A
      *  door's function that is no membership is refused, never guessed. */
     public static FunctionId equalityOf(FunctionId membership) {
         if (!LITES.containsKey(membership)) {
             return FunctionId.of(Pure.EQUAL__ANY_MANY__ANY_MANY);
         }
-        if (!CONTAINS.contains(membership) && !IN.contains(membership)) {
+        if (!CONTAINS.contains(membership) && !IN.contains(membership) && !TDS_CONTAINS.contains(membership)) {
             throw new IllegalStateException("no equality is known for the door's function " + membership
                     + ": a comparison derived from it cannot be given its meaning");
         }

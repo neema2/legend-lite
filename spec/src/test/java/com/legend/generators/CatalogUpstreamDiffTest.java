@@ -269,7 +269,10 @@ class CatalogUpstreamDiffTest {
     // functions to be exact for sure"): legend-engine's own memberships, containsAsWrittenInPlace and
     // inAsWrittenInPlace, two overloads each -- defined by legend-engine's equality, which a membership written out
     // as an EXISTS over a table must compare by
-    private static final int NOT_UPSTREAM_MAX = 96;
+    // 96 -> 100 the same day (the user's ruling in the research's closing note: "Yes to the door functions this
+    // needs: 19, plus tdsContains's"): tdsContainsAsWritten and tdsContainsAsWrittenInPlace, two overloads each --
+    // the equality the store resolver derives from a program's tdsContains is the function's own
+    private static final int NOT_UPSTREAM_MAX = 100;
     private static final int MISSING_MAX = 191;
     private static final int UNREADABLE_MAX = 16;
 

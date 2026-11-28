@@ -593,7 +593,8 @@ final class Substitution {
                     fl.body().get(fl.body().size() - 1));
             Type.Column tc0 = tRow.columns().get(0);
             String tv = "_tc";
-            TypedSpec eqT = new TypedNativeCall(eqCallee(),
+            // (the equality tdsContains is defined by: the function's own -- lite's, or a door's)
+            TypedSpec eqT = new TypedNativeCall(eqCalleeOf(call.callee().id()),
                     List.of(outer,
                             new TypedPropertyAccess(
                                     new TypedVariable(tv, new ExprType(
@@ -1048,7 +1049,7 @@ final class Substitution {
                             + " flavor is golden-witnessed)");
                 }
             }
-            if (com.legend.builtin.NativeFn.ResolverForm.of(call.callee().id()).orElse(null) == com.legend.builtin.NativeFn.ResolverForm.TDS_CONTAINS) {
+            if (com.legend.builtin.NativeFn.ResolverForm.of(Comparisons.lites(call.callee().id())).orElse(null) == com.legend.builtin.NativeFn.ResolverForm.TDS_CONTAINS) {
                 return rewriteTdsContains(call, n);
             }
             if (isEmptinessFamily(call)) {

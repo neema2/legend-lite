@@ -34,7 +34,7 @@ compares. It is reached when ALL of these read as below, and not before:
 | Lines of the comparison code (`OneEqualityLedgerTest.LINES`) | 15,020 | under 12,556, the number it started from |
 | The whole-side comparison's own forms (`SideEqualities.Pair.Form`) | 7 | 0 |
 | The test checker's own judging path (`tp.row(` in `DatabaseJudge`) | 2 | 0 |
-| The lowering's reads of the door for a comparison (`ComparisonDoorReadsRatchetTest`) | 3 + 1 + 22 | 0 |
+| The lowering's reads of the door for a comparison (`ComparisonDoorReadsRatchetTest`) | 3 + 1 + 22 (6 + 1 + 22 as first pinned; 2 + 0 + 0 after slice 7, below) | 0 |
 | Classes that write the comparison of two values (a guard, to be written with step 1) | several | 1 |
 | The grid (`tools/equality-measure`) | as measured | no row worse than today, at every step |
 
@@ -91,6 +91,43 @@ doors come BEFORE the single values, not last.
 
 Not in this list, each its own piece: objects read from a database (identity by primary key); SQLite's date-times;
 the other databases' list forms.
+
+## Step 1 (the doors) as built: slice 7, 2026-11-28 (NOT LANDED; on `claude/one-equality`)
+
+| Counted by | Before slice 7 | After |
+|---|---|---|
+| Lines of the comparison code | 13,470 | **13,464 in the 16 files; the registry `builtin/Comparisons` beside them**, counted by the ledger on the user's word ("Bump the pin for registry", "Bump the ledger pin for the registry's growth from this fix") |
+| The whole-side comparison's own forms | 7 | 7 |
+| The test checker's own judging path | 2 | 2 |
+| The lowering's reads of the door for a comparison | 6 + 1 + 22 | **2 + 0 + 0** (the two are the table's lookup for functions that are no comparison) |
+
+- **What was built.** T1: the registry of comparison families, 59 recognisers asking it. T2: a compatibility
+  door's comparison is a function of its own (23 declarations under 15 names: the ten families, legend-engine's
+  equality and memberships, and `tdsContains`), called by the type-checker; the doors' tables hold no comparison
+  row; a comparison the store resolver DERIVES from a program's `contains`, `in` or `tdsContains` takes the equality
+  of its own function (`Comparisons.equalityOf`); a query typed under one door's setting and planned in another's
+  style is refused (`planner.PlanEnv.refuseAnothersSetting`). T3: the flag `NumberFamilies` deleted, lite's equality
+  one whole rule.
+- **Said plainly: T3 deleted nothing net.** The independent audit of the build counted it: the 16 files went down 6
+  lines, and beside them stand the compatibility doors' own equality (`Scalars.equalAsWritten`, 28 lines), the
+  reading a membership's rule is handed (`Scalars.Reading` and `asGiven`, 12 lines) and the kinds relation
+  (`lowering/KindFamilies`, 37 lines, where `NumberFamilies` was 30), in files the ledger does not count. Slice 7
+  moved the CHOICE out of lite's rule, which is what lets steps 2 and 3 be deletions; it is not itself one. Whether
+  those files are counted is the user's to say.
+- **Dropped, by the user's rulings in the research's closing note:** the resolver slice (R) -- the store's own
+  comparisons mean two things by position, and a function of their own would change no answer; and any pass that
+  rebuilds a resolved tree (`lowering/SharedRelations` shares sub-queries by node identity). So what a comparison is
+  at legend-engine's door inside a store is still read off the planner's stamp (`TypedNativeCall.outsideStore`).
+- **Still asked in the lowering, and counted from here:** `Lowerer` asks twice whether a call is a door's function
+  (`Comparisons.aDoors` where lite's whole-side plan stands aside; `Comparisons.emptySideByPlace` with the stamp).
+  The first goes with step 2's deletion of the whole-side forms; the second stays until the empty-side step is
+  inside each function's own rule.
+- **The edge's tests run at both compatibility doors** (`//core:core_edge_tests`,
+  `//core:core_edge_tests_as_legend_engine`): the shared helper was neither door before (it typed as legend-engine
+  and planned in legend-pure's style).
+- **Recorded, not built:** register S434 (a milestoning snapshot with a date built to the hour) and S435 (the
+  memberships' older difference from legend-engine), from legend-engine's own answers
+  (`slice-7-engine-answers-2026-11-28.md` on the research's branch).
 
 ## Part 2 is parked; the work restarts from the landed commit (2026-11-28, evening)
 

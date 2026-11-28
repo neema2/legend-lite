@@ -255,7 +255,12 @@ class NativeCatalogGovernanceTest {
         // inAsWrittenInPlace (two overloads each; nineteen in all) -- a membership the store resolver writes out as
         // an EXISTS takes the equality of its own function, and legend-engine's equality is not legend-pure's
         // (run: UpstreamTiesTest.aMembershipOverAMappedColumnKeepsItsDoorsEquality failed without them)
-        assertTrue(Pure.DOORS_COMPARISONS.size() <= 13,
+        // 13 -> 15 the same day (the user's ruling in the research's closing note: "Yes to the door functions this
+        // needs: 19, plus tdsContains's"): tdsContainsAsWritten and tdsContainsAsWrittenInPlace, two overloads each
+        // (twenty-three in all) -- the same hole in a third place: the equality the resolver derives from a program's
+        // tdsContains was lite's at every door (run: UpstreamTiesTest
+        // .aTdsContainsOverAMappedColumnKeepsItsDoorsEquality failed without them)
+        assertTrue(Pure.DOORS_COMPARISONS.size() <= 15,
                 "DOORS_COMPARISONS grew: " + Pure.DOORS_COMPARISONS);
     }
 

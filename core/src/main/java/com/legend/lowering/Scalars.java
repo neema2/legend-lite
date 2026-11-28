@@ -2263,8 +2263,11 @@ final class Scalars {
                 inRule(KindFamilies.EXACT_TOGETHER, Equalities::member));
         // a compatibility door's comparison is a function of its own with ONE rule (step 6B, slice 7, 2026-11-28;
         // until then both doors' tables named this rule for lite's functions, and the lowering asked the table)
+        // (tdsContains has no rule here at any door: the store resolver writes it out, Comparisons.TDS_CONTAINS)
         for (com.legend.model.FunctionId doors : Comparisons.doors()) {
-            RULES.put(doors, Scalars::threeNumberTypesAndWrittenDatePrecision);
+            if (!Comparisons.TDS_CONTAINS.contains(doors)) {
+                RULES.put(doors, Scalars::threeNumberTypesAndWrittenDatePrecision);
+            }
         }
     }
 

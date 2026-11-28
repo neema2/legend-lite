@@ -250,7 +250,9 @@
 >   (`Lowerer.asCondition`); everywhere else -- a kept value, an operand, a window's or an aggregate's input, anything
 >   under `!` or a `forAll` -- the equality answers for its empty side where it is written (`Lowerer.written`,
 >   `lowering.Equalities.emptySidesAsPure`). On lite's route and at legend-pure's door; legend-engine's door answers
->   as legend-engine does, by where the comparison runs (`EditionTable.emptySideIsFalse`).
+>   as legend-engine does, by where the comparison runs (legend-engine's equality is a function of its own,
+>   `Pure.Lite.EQUAL_AS_WRITTEN_IN_PLACE`, read with the call's stamp in `Lowerer.written`; step 6B's slice 7,
+>   2026-11-28: until then the lowering asked the door's table, `EditionTable.emptySideIsFalse`).
 > - **NOT ONE EQUALITY YET, and how it is measured** (the user, 2026-11-28: "Each time I ask the bad code somehow
 >   keeps going up ... How do we make this actually real one equality for real?"): the code that compares two values
 >   was 12,556 lines before step 6B and 13,470 when its slices 1 to 6 landed; the answers converged, the code did

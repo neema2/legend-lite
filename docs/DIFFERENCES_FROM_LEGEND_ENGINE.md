@@ -648,3 +648,19 @@ legend-engine writes no check for these, so the database answers. Lite raises Pu
 - **What changed for lite's own answers:** a comparison kept as a value (a column, an operand, a window's column, a
   counted value, a list lambda's result) no longer answers "no value"; `filter(r | !($r.nick == 'a' || $r.id == 7))`
   keeps the row whose `nick` is empty; a `forAll` over rows no longer passes a row whose comparison had no value.
+
+### 29. A date written to the hour, compared with a date-time inside a query sent to the database (step 6B's slice 7, 2026-11-28)
+- **You write** a date to the hour or the minute (`%2015-04-16T14`, or `date(2015, 4, 16, 14)` held in a variable)
+  where a query sent to the database compares it with a date-time column: as a milestoned class's snapshot date
+  (`Prod.all(%2015-04-16T14)`), or sought among a to-many property's values (`$p.events.at->contains(...)`).
+- **legend-engine** (run 2026-11-28 on 4.145.0 over H2) writes the date without its hour, so the column is compared
+  with midnight of that day. `date(2015, 4, 16, 14)` written directly inside `contains` is refused: it has no SQL
+  translation.
+- **Lite, on its own route,** reads a date written to the hour as that hour (as Pure does): the comparison is by
+  the instant.
+- **Lite at the compatibility doors:** a snapshot date is compared by the instant too. A `contains`, `in` or
+  `tdsContains` there answers "never equal", the meaning those doors give such a comparison outside a query: a
+  date's written precision is part of its value. Neither is legend-engine's midnight.
+- **What to do:** write the date-time in full (`%2015-04-16T14:00:00`); every door and legend-engine then agree.
+- Register S434 (the snapshot) and S435 (the memberships).
+

@@ -719,7 +719,7 @@ final class InnerDemand {
             java.util.function.BiConsumer<com.legend.compiler.spec.typed
                     .TypedSpec, String> each) {
         if (!(n instanceof com.legend.compiler.spec.typed.TypedNativeCall tdc)
-                || !com.legend.builtin.Pure.AT_TDS_TDS_CONTAINS.contains(tdc.callee().id())
+                || !com.legend.builtin.Comparisons.TDS_CONTAINS.contains(tdc.callee().id())
                 || tdc.args().size() < 2
                 || !(tdc.args().get(0) instanceof
                         com.legend.compiler.spec.typed.TypedVariable ov)
@@ -762,7 +762,7 @@ final class InnerDemand {
             java.util.Map<com.legend.compiler.spec.typed.TypedSpec,
                     Substitution.InQueryRead> out) {
         if (n instanceof com.legend.compiler.spec.typed.TypedNativeCall tc
-                && com.legend.builtin.Pure.AT_TDS_TDS_CONTAINS.contains(tc.callee().id())
+                && com.legend.builtin.Comparisons.TDS_CONTAINS.contains(tc.callee().id())
                 && tc.args().size() >= 3) {
             // tdsContains: the TDS arg is a relation CHAIN (project over
             // a class extent) — resolve it like the in-subquery colls;
