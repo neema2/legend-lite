@@ -677,6 +677,13 @@ public final class DatabaseJudge {
                         JudgmentFacts.sideFacts(coll), JudgmentFacts.sideFacts(val), null, -1), c.on(env));
             }
         }
+        if (!literal && (com.legend.lowering.EqFunctions.containerWithAForm(coll)
+                || com.legend.lowering.EqFunctions.containerWithAForm(val))) {
+            // a membership among containers no typed rows carry (maps, Pairs or lists holding one): the assert is
+            // the membership it means, the product's own, answered by the database (the clean equality, 2026-11-28)
+            return databaseCondition(name, com.legend.compiler.spec.VerdictQueries.contained(coll, val, specs), !negated,
+                    letPrefix, specs, env, hook, com.legend.error.AssertKind.condition(!negated, null));
+        }
         // no typed form: refused by name (item 3's S4, the sentence rows' deletion, 2026-11-22)
         return unjudged(name, literal ? "a literal channel's membership: no typed form"
                 : "a membership with no typed form (" + cr.kinds() + " against " + vr.kinds() + ")");

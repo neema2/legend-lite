@@ -215,6 +215,22 @@ public final class EqFunctions {
                         : form(r, right.info().type(), keysOf, sqlTypeOf));
     }
 
+    /** hasSameElements of two sides of containers that have a form: the same forms, in any order, duplicates
+     *  counted. A side of one value is the list of it. */
+    static SqlExpr sameElementsByForm(TypedSpec left, SqlExpr l, TypedSpec right, SqlExpr r,
+            java.util.function.Function<Type, com.legend.compiler.element.@com.legend.base.Nullable EqualityKeys> keysOf,
+            java.util.function.Function<Type, com.legend.sql.SqlType> sqlTypeOf) {
+        return SqlExpr.Call.of(SqlFn.SAME_IN_ANY_ORDER, listOfForms(left, l, keysOf, sqlTypeOf),
+                listOfForms(right, r, keysOf, sqlTypeOf));
+    }
+
+    private static SqlExpr listOfForms(TypedSpec side, SqlExpr value,
+            java.util.function.Function<Type, com.legend.compiler.element.@com.legend.base.Nullable EqualityKeys> keysOf,
+            java.util.function.Function<Type, com.legend.sql.SqlType> sqlTypeOf) {
+        return Stamps.isMany(side) ? forms(value, stated(value), side.info().type(), keysOf, sqlTypeOf, 0)
+                : new SqlExpr.ArrayLit(List.of(form(value, side.info().type(), keysOf, sqlTypeOf)));
+    }
+
     /** THE COMPARABLE FORM of a value of type {@code t} (the design's table): an object of a keyed class its
      *  run-time class and its keys, of a keyless class its identity; a Pair the forms of its two values; a list the
      *  forms of its elements; a map its entries' forms in one order; any other value itself. Two values are the

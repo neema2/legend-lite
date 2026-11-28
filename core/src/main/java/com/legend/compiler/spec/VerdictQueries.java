@@ -538,6 +538,13 @@ public final class VerdictQueries {
                 List.of(actual, expected), Type.Primitive.BOOLEAN));
     }
 
+    /** {@code contains(collection, value)} over the two sides as they are typed: the membership an
+     *  {@code assertContains} means ({@link #sameSides}'s, for one value among many). */
+    public static TypedSpec contained(TypedSpec collection, TypedSpec value, SpecCompiler specs) {
+        return specs.comparedAsInAQuery(declared(specs, com.legend.builtin.Pure.CONTAINS__ANY_MANY__ANY_1,
+                List.of(collection, value), Type.Primitive.BOOLEAN));
+    }
+
     /** {@code side}, declared to hold exactly ONE value, shown as holding AT MOST one (the same expression, the
      *  same type): an assert's side is bound to a column that holds no value where the side yields none, and the
      *  product's rule for a side that may be empty then answers two-valued (step 6B, slice 6; here because a typed
