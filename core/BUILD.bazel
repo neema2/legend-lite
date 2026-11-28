@@ -1024,19 +1024,43 @@ junit_test(
     ],
 )
 
-# SPIKE A: the tests that need the test runner, selected by class, so a product test never runs here
-junit_test(
-    name = "core_runner_tests",
+# SPIKE A: the tests that need the test runner, one target per package, each selected by class, so a product test
+# never runs here
+_RUNNER_TEST_CLASSES = [src[len("src/test/java/"):-len(".java")].replace("/", ".")
+                        for src in TEST_RUNNER_TEST_SRCS if src.endswith("Test.java")]
+
+_RUNNER_TEST_PACKAGES = ["testplan", "testexec", "exec", "integration", "ladder", "planner", "test", "resolver",
+                         "lowering", "executionplan", "compiler"]
+
+[junit_test(
+    name = "core_runner_tests_" + p,
     memory_mb = 1024,
     size = "large",
-    select = ["--select-class=" + src[len("src/test/java/"):-len(".java")].replace("/", ".")
-              for src in TEST_RUNNER_TEST_SRCS if src.endswith("Test.java")] +
-             ["--exclude-classname=" + c for p in _CORE_MANUAL_PROBES for c in _CORE_MANUAL_PROBES[p]],
+    select = ["--select-class=" + c for c in _RUNNER_TEST_CLASSES if c.startswith("com.legend." + p + ".")] +
+             ["--exclude-classname=" + c for q in _CORE_MANUAL_PROBES for c in _CORE_MANUAL_PROBES[q]],
     exclude_tags = _CORE_TEST_EXCLUDED_TAGS,
     runtime_deps = [
         ":core_runner_tests_lib",
         ":drivers",
     ],
+) for p in _RUNNER_TEST_PACKAGES]
+
+junit_test(
+    name = "core_runner_tests_root",
+    memory_mb = 1024,
+    size = "large",
+    select = ["--select-class=" + c for c in _RUNNER_TEST_CLASSES if c.count(".") == 2] +
+             ["--exclude-classname=" + c for q in _CORE_MANUAL_PROBES for c in _CORE_MANUAL_PROBES[q]],
+    exclude_tags = _CORE_TEST_EXCLUDED_TAGS,
+    runtime_deps = [
+        ":core_runner_tests_lib",
+        ":drivers",
+    ],
+)
+
+test_suite(
+    name = "core_runner_tests",
+    tests = [":core_runner_tests_" + p for p in _RUNNER_TEST_PACKAGES + ["root"]],
 )
 
 test_suite(
