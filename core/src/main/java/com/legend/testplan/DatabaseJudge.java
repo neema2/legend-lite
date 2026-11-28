@@ -248,9 +248,12 @@ public final class DatabaseJudge {
                         JudgmentFacts.sideFacts(eSpec), JudgmentFacts.sideFacts(aSpec), null, -1), runOn);
             }
         }
-        // no typed form: refused by name (item 3's S4, the sentence rows' deletion, 2026-11-22)
-        return unjudged(name, "a pair with no typed form (" + re.kinds().get(ie).typeName() + " against "
-                + ra.kinds().get(ia).typeName() + ")");
+        // no typed form of the judge's own: an assert is the comparison it means, so the product's own comparison of
+        // the two sides is judged as a condition is, by its one Boolean (the clean equality, 2026-11-28)
+        return databaseCondition(name, canonicalOrder
+                ? com.legend.compiler.spec.VerdictQueries.sameElements(eSpec, aSpec, specs)
+                : com.legend.compiler.spec.VerdictQueries.sameSides(eSpec, aSpec, specs), wantEqual, letPrefix, specs,
+                env, hook, com.legend.error.AssertKind.condition(wantEqual, null));
     }
 
     /** Whether {@code type} is a plain value's: a whole number, a Decimal, a Float, a String, a Boolean, a day or a
