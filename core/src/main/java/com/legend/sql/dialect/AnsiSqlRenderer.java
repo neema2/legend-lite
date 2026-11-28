@@ -1033,7 +1033,7 @@ public abstract class AnsiSqlRenderer implements SqlDialect {
                 yield writer.append(")");
             }
             case SqlExpr.InSubquery i -> {
-                writer.expr(i.value(), 4).append(" IN (");
+                writer.expr(i.value(), PREDICATE_OPERAND).append(" IN (");
                 inline(writer, i.subquery());
                 yield writer.append(")");
             }
@@ -1171,6 +1171,13 @@ public abstract class AnsiSqlRenderer implements SqlDialect {
     // implement, the switch decides; none is reached unless a dialect names it)
 
     /** An infix operator (OR, AND, the comparisons, {@code + - *}), ANSI-spelled, parenthesized by precedence. */
+    /** The precedence an operand of {@code IN}, {@code IS [NOT] NULL} and {@code IS [NOT] DISTINCT FROM} is written
+     *  at: above a comparison's (4), so a comparison there is parenthesized. Those predicates bind tighter than
+     *  {@code <} and {@code =}: written bare, {@code 1.0 < 1.5 IN (TRUE)} is {@code 1.0 < (1.5 IN (TRUE))}, a
+     *  database error (found by the equality measure's type grid, 2026-11-28: an ordering's answer sought in a
+     *  list of Booleans; a comparison of whole numbers had been folded before it reached here). */
+    protected static final int PREDICATE_OPERAND = 5;
+
     protected final SqlWriter infix(SqlWriter writer, SqlExpr.Call c, int parentPrec) {
         Infix infix = java.util.Objects.requireNonNull(INFIX.get(c.fn()), () -> c.fn() + " is no infix operator");
         // NON-COMMUTATIVE ops (-): trailing SAME-precedence operands
@@ -1356,12 +1363,12 @@ public abstract class AnsiSqlRenderer implements SqlDialect {
 
     /** {@code x IS NULL}. */
     protected final SqlWriter isNullTest(SqlWriter writer, List<SqlExpr> a) {
-        return writer.expr(a.get(0), 4).append(" IS NULL");
+        return writer.expr(a.get(0), PREDICATE_OPERAND).append(" IS NULL");
     }
 
     /** {@code x IS NOT NULL}. */
     protected final SqlWriter isNotNullTest(SqlWriter writer, List<SqlExpr> a) {
-        return writer.expr(a.get(0), 4).append(" IS NOT NULL");
+        return writer.expr(a.get(0), PREDICATE_OPERAND).append(" IS NOT NULL");
     }
 
     /** {@code x IN (a, b, ...)}; a plan parameter as the WHOLE list is one array, bound once ({@link #anyOf}). */
@@ -1369,12 +1376,13 @@ public abstract class AnsiSqlRenderer implements SqlDialect {
         if (a.size() == 2 && a.get(1) instanceof SqlExpr.PlanParam p) {
             return anyOf(writer, a.get(0), p, parentPrec);
         }
-        return writer.expr(a.get(0), 4).append(" IN (").list(a.subList(1, a.size())).append(")");
+        return writer.expr(a.get(0), PREDICATE_OPERAND).append(" IN (").list(a.subList(1, a.size())).append(")");
     }
 
     /** {@code (x IS DISTINCT FROM y)}: the null-safe inequality (the engine's nullSafeNotEqual DynaFunction). */
     protected final SqlWriter distinctFrom(SqlWriter writer, List<SqlExpr> a) {
-        return writer.append("(").expr(a.get(0), 4).append(" IS DISTINCT FROM ").expr(a.get(1), 4).append(")");
+        return writer.append("(").expr(a.get(0), PREDICATE_OPERAND).append(" IS DISTINCT FROM ")
+                .expr(a.get(1), PREDICATE_OPERAND).append(")");
     }
 
     /** The null-safe comparisons as ANSI spells them, one arm for the dialects that do (item 3's S4, 2026-11-22):
@@ -1439,7 +1447,8 @@ public abstract class AnsiSqlRenderer implements SqlDialect {
 
     /** {@code (x IS NOT DISTINCT FROM y)}: the null-safe equality (the engine's nullSafeEqual DynaFunction). */
     protected final SqlWriter notDistinctFrom(SqlWriter writer, List<SqlExpr> a) {
-        return writer.append("(").expr(a.get(0), 4).append(" IS NOT DISTINCT FROM ").expr(a.get(1), 4).append(")");
+        return writer.append("(").expr(a.get(0), PREDICATE_OPERAND).append(" IS NOT DISTINCT FROM ")
+                .expr(a.get(1), PREDICATE_OPERAND).append(")");
     }
 
     /**

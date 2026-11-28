@@ -366,6 +366,121 @@ public final class EqualityMeasure {
             new Holder("a computed list of Pairs", false, v -> "[pair(" + v + ", 'k'), pair(" + v
                     + ", 'j')]->filter(e | true)"));
 
+    /** How a single value reaches the comparison ({@link #types}): its name and the expression over the value as
+     *  written. {@code typedAs}: the type the source declares it, where that is filled in only when the query runs
+     *  ({@code Number}, {@code Date}, {@code Any}); null where the value keeps its own type. */
+    private record Source(String name, @com.legend.base.Nullable String typedAs,
+            java.util.function.UnaryOperator<String> of) {
+    }
+
+    private static final List<Source> SOURCES = List.of(
+            new Source("written", null, v -> v),
+            new Source("computed", null, v -> "[" + v + "]->filter(z | true)->toOne()"),
+            new Source("as Number", "Number", v -> v + "->cast(@Number)"),
+            new Source("as Date", "Date", v -> v + "->cast(@Date)"),
+            new Source("as Any", "Any", v -> v + "->cast(@Any)"));
+
+    private static final java.util.Set<String> NUMBERS = java.util.Set.of("Integer", "Decimal", "Float");
+    private static final java.util.Set<String> DATES = java.util.Set.of("day", "date-time", "year");
+
+    /**
+     * EVERY KIND OF SINGLE VALUE AGAINST EVERY KIND (step 6B part 2; the user, 2026-11-28: "Like even just for every
+     * single-valued type/primitive not even in containers ... in product and judges and for every compare? Like is
+     * that even guaranteed clean right now?" -- it was not: the single-valued rows were picked by hand). The nine
+     * plain kinds of {@link #KINDS}, each ordered pair of them, from each {@link #SOURCES source}, with the answer
+     * the rule gives:
+     * <ul>
+     *   <li>one kind: two writings of one value are equal, two values are not;</li>
+     *   <li>a whole number and a Decimal: by their value;</li>
+     *   <li>a year against a day or a date-time: never equal, an answer (a year is typed the abstract Date);</li>
+     *   <li>any other two kinds: a compile error where the two types are written, false where a type is known
+     *       only when the query runs ({@code N}); typed {@code Number}, {@code Date} or {@code Any}: false, and a
+     *       compile error inside a function over one type variable.</li>
+     * </ul>
+     * Then ORDERING, as comparisons of an ordering's answer with a written Boolean, so every place asks it: for each
+     * kind that has an order, {@code <}, {@code <=}, {@code >}, {@code >=} of a smaller and a larger value and of
+     * two writings of one; a whole number against a Decimal by value; any other two kinds a compile error in every
+     * place ({@code C}).
+     */
+    private static void types(List<Sides> out) {
+        List<Kind> plain = KINDS.subList(0, 9);
+        for (Source source : SOURCES) {
+            for (Kind l : plain) {
+                for (Kind r : plain) {
+                    if (source.typedAs() != null && !(holds(source.typedAs(), l) && holds(source.typedAs(), r))) {
+                        continue;
+                    }
+                    String name = "types: " + l.name() + " and " + r.name() + ", " + source.name();
+                    boolean one = l.name().equals(r.name());
+                    boolean exact = !one && !l.name().equals("Float") && !r.name().equals("Float")
+                            && NUMBERS.contains(l.name()) && NUMBERS.contains(r.name());
+                    boolean partial = !one && DATES.contains(l.name()) && DATES.contains(r.name())
+                            && (l.name().equals("year") || r.name().equals("year"));
+                    if (one || exact) {
+                        // (a whole number against a Decimal: 1 and 1.0D are one value, 1 and 1.5D two)
+                        String same = one ? java.util.Objects.requireNonNull(r.same()) : r.a();
+                        out.add(new Sides(name + ", the same", "T", source.of().apply(l.a()),
+                                source.of().apply(same)));
+                        out.add(new Sides(name + ", another", "F", source.of().apply(l.a()),
+                                source.of().apply(r.other())));
+                    } else {
+                        // (two kinds under Any are still a compile error inside a function over one type variable
+                        // -- to become "compared when the query runs", the user's ruling of 2026-11-28, not built;
+                        // under Number or Date the function's type variable is that one type, and the answer false)
+                        // (a year against a kind that is no date: the year is typed the abstract Date, so the pair
+                        // is answered false where a day against that kind is a compile error -- "?", for the user)
+                        boolean year = !partial && (l.name().equals("year") || r.name().equals("year"));
+                        out.add(new Sides(name, partial ? "F" : year && source.typedAs() == null ? "?"
+                                : source.typedAs() == null ? "N" : source.typedAs().equals("Any") ? "F;generic=R"
+                                : "F", source.of().apply(l.a()), source.of().apply(r.a())));
+                    }
+                }
+            }
+        }
+        // ordering: the smaller, a second writing of it, the larger
+        List<Kind> ordered = List.of(new Kind("Integer", "1", "1", "2"), new Kind("Decimal", "1.0D", "1.00D", "1.5D"),
+                new Kind("Float", "1.5", "1.5", "2.5"), new Kind("String", "'a'", "'a'", "'b'"),
+                new Kind("Boolean", "false", "false", "true"), new Kind("day", "%2020-01-01", "%2020-01-01",
+                        "%2020-01-02"),
+                new Kind("date-time", "%2020-01-01T10:00:00.000", "%2020-01-01T10:00:00", "%2020-01-01T10:00:01"));
+        for (Kind k : ordered) {
+            String name = "order: " + k.name() + ", ";
+            String lo = k.a();
+            String same = java.util.Objects.requireNonNull(k.same());
+            String hi = k.other();
+            out.add(new Sides(name + "smaller < larger", "T", "(" + lo + " < " + hi + ")", "true"));
+            out.add(new Sides(name + "larger < smaller", "F", "(" + hi + " < " + lo + ")", "true"));
+            out.add(new Sides(name + "one value < itself", "F", "(" + lo + " < " + same + ")", "true"));
+            out.add(new Sides(name + "one value <= itself", "T", "(" + lo + " <= " + same + ")", "true"));
+            out.add(new Sides(name + "larger > smaller", "T", "(" + hi + " > " + lo + ")", "true"));
+            out.add(new Sides(name + "smaller >= larger", "F", "(" + lo + " >= " + hi + ")", "true"));
+            out.add(new Sides(name + "the larger is the max", "T", "[" + lo + ", " + hi + "]->max() == " + hi,
+                    "true"));
+            out.add(new Sides(name + "sorted, the smaller first", "T", "[" + hi + ", " + lo + "]->sort()->at(0) == "
+                    + lo, "true"));
+        }
+        for (int i = 0; i < ordered.size(); i++) {
+            for (int j = 0; j < ordered.size(); j++) {
+                if (i == j) {
+                    continue;
+                }
+                Kind l = ordered.get(i);
+                Kind r = ordered.get(j);
+                boolean exact = !l.name().equals("Float") && !r.name().equals("Float")
+                        && NUMBERS.contains(l.name()) && NUMBERS.contains(r.name());
+                // (a whole number against a Decimal by value: 1 < 1.5D; any other two kinds have no order)
+                out.add(new Sides("order: " + l.name() + " < " + r.name(), exact ? "T" : "C",
+                        "(" + l.a() + " < " + r.other() + ")", "true"));
+            }
+        }
+    }
+
+    /** Whether the declared type {@code typedAs} holds values of {@code kind}. */
+    private static boolean holds(String typedAs, Kind kind) {
+        return typedAs.equals("Any") || typedAs.equals("Number") && NUMBERS.contains(kind.name())
+                || typedAs.equals("Date") && DATES.contains(kind.name());
+    }
+
     /**
      * THE GRID (step 6B part 2; the user, 2026-11-28: "Do we have a full matrix of types and container types that we
      * should check each combination?"): every {@link #KINDS kind} of value in every {@link #HOLDERS container}, as
@@ -559,6 +674,7 @@ public final class EqualityMeasure {
                 "99999999999999999999999999999999999998D"));
         out.add(new Sides("a toOne over many", "E", "[1, 2]->toOne()", "1"));
         grid(out, true);
+        types(out);
         singleValued = out.size();
         // -- the same record's rows of lists and whole sides --
         // (a side that may hold NO value: not asked of in and contains, whose answer for an empty needle is their
@@ -778,10 +894,8 @@ public final class EqualityMeasure {
      *  the comparison's own. */
     private static void functionPositions(Path out, ExecutorService[] pool, String model,
             @com.legend.base.Nullable Pattern only) throws IOException {
-        Map<DatabaseType, ModelContext> contexts = new HashMap<>();
-        for (DatabaseType db : DATABASES) {
-            contexts.put(db, Compiler.compileModel(TestBackends.of(db).withStorelessRuntime(model)));
-        }
+        Contexts contexts = new Contexts(db -> TestBackends.of(db).withStorelessRuntime(model));
+        Batch batch = new Batch();
         long t0 = System.nanoTime();
         int runs = 0;
         List<Sides> all = sidesList();
@@ -795,20 +909,20 @@ public final class EqualityMeasure {
                 for (Position p : functionPositionList()) {
                     String body = p.body().apply(s.left(), s.right());
                     for (DatabaseType db : DATABASES) {
-                        ModelContext ctx = java.util.Objects.requireNonNull(contexts.get(db));
                         for (JudgeMode judge : p.asserted() ? JUDGES : List.of(JudgeMode.HOST)) {
-                            Outcome o = timed(pool, () -> p.asserted()
-                                    ? run(ctx, body, List.of(), StorelessRuntime.RUNTIME, db, judge)
-                                    : answer(ctx, body, db));
-                            w.println(String.join("\t", s.id(), s.expected(), clean(s.left()), clean(s.right()), p.id(),
+                            batch.ask(() -> {
+                                ModelContext ctx = contexts.of(db);
+                                return p.asserted() ? run(ctx, body, List.of(), StorelessRuntime.RUNTIME, db, judge)
+                                        : answer(ctx, body, db);
+                            }, o -> String.join("\t", s.id(), s.expected(), clean(s.left()), clean(s.right()), p.id(),
                                     String.valueOf(p.negated()), db.name(), p.asserted() ? judge.name() : "-",
                                     o.kind(), clean(o.detail())));
                             runs++;
                         }
                     }
                 }
-                w.flush();
             }
+            batch.writeTo(w);
         }
         System.err.printf("function positions: %d runs in %.0f s%n", runs, (System.nanoTime() - t0) / 1e9);
     }
@@ -816,10 +930,8 @@ public final class EqualityMeasure {
     private static void valuePositions(Path out, ExecutorService[] pool, String model,
             @com.legend.base.Nullable Pattern only) throws IOException {
         Files.createDirectories(out);
-        Map<DatabaseType, ModelContext> contexts = new HashMap<>();
-        for (DatabaseType db : DATABASES) {
-            contexts.put(db, Compiler.compileModel(TestBackends.of(db).withStorelessRuntime(model)));
-        }
+        Contexts contexts = new Contexts(db -> TestBackends.of(db).withStorelessRuntime(model));
+        Batch batch = new Batch();
         long t0 = System.nanoTime();
         int runs = 0;
         try (PrintWriter w = new PrintWriter(Files.newBufferedWriter(out.resolve("positions.tsv"),
@@ -832,20 +944,20 @@ public final class EqualityMeasure {
                 for (Position p : positionList()) {
                     String body = p.body().apply(s.left(), s.right());
                     for (DatabaseType db : DATABASES) {
-                        ModelContext ctx = java.util.Objects.requireNonNull(contexts.get(db));
                         for (JudgeMode judge : p.asserted() ? JUDGES : List.of(JudgeMode.HOST)) {
-                            Outcome o = timed(pool, () -> p.asserted()
-                                    ? run(ctx, body, List.of(), StorelessRuntime.RUNTIME, db, judge)
-                                    : answer(ctx, body, db));
-                            w.println(String.join("\t", s.id(), s.expected(), clean(s.left()), clean(s.right()), p.id(),
+                            batch.ask(() -> {
+                                ModelContext ctx = contexts.of(db);
+                                return p.asserted() ? run(ctx, body, List.of(), StorelessRuntime.RUNTIME, db, judge)
+                                        : answer(ctx, body, db);
+                            }, o -> String.join("\t", s.id(), s.expected(), clean(s.left()), clean(s.right()), p.id(),
                                     String.valueOf(p.negated()), db.name(), p.asserted() ? judge.name() : "-",
                                     o.kind(), clean(o.detail())));
                             runs++;
                         }
                     }
                 }
-                w.flush();
             }
+            batch.writeTo(w);
         }
         System.err.printf("positions: %d runs in %.0f s%n", runs, (System.nanoTime() - t0) / 1e9);
     }
@@ -927,6 +1039,8 @@ public final class EqualityMeasure {
             @com.legend.base.Nullable Pattern only) throws IOException {
         long t0 = System.nanoTime();
         int runs = 0;
+        Contexts contexts = new Contexts(db -> text.replace("%s", db.name()));
+        Batch batch = new Batch();
         try (PrintWriter w = new PrintWriter(Files.newBufferedWriter(out.resolve("positions-store.tsv"),
                 StandardCharsets.UTF_8))) {
             w.println("comparison\texpected\tleft\tright\tposition\tnegated\tdatabase\toutcome\tanswer");
@@ -936,21 +1050,20 @@ public final class EqualityMeasure {
                             + " in-process way)");
                     continue;
                 }
-                ModelContext ctx = Compiler.compileModel(text.replace("%s", db.name()));
                 for (StoreSides s : storeSidesList()) {
                     if (only != null && !only.matcher(s.id()).find()) {
                         continue;
                     }
                     for (StorePosition p : storePositionList()) {
                         String body = p.body().apply(s.left(), s.right());
-                        Outcome o = timed(pool, () -> answer(ctx, body, db, "t::RT"));
-                        w.println(String.join("\t", s.id(), s.expected(), clean(s.left()), clean(s.right()), p.id(),
-                                String.valueOf(p.negated()), db.name(), o.kind(), clean(o.detail())));
+                        batch.ask(() -> answer(contexts.of(db), body, db, "t::RT"),
+                                o -> String.join("\t", s.id(), s.expected(), clean(s.left()), clean(s.right()), p.id(),
+                                        String.valueOf(p.negated()), db.name(), o.kind(), clean(o.detail())));
                         runs++;
                     }
                 }
-                w.flush();
             }
+            batch.writeTo(w);
         }
         System.err.printf("store positions: %d runs in %.0f s%n", runs, (System.nanoTime() - t0) / 1e9);
     }
@@ -1049,6 +1162,58 @@ public final class EqualityMeasure {
                     : new Outcome("FAIL", String.valueOf(f.getMessage()));
         }
         return new Outcome(otherwise, t.getClass().getSimpleName() + ": " + t.getMessage());
+    }
+
+    /** How many runs go at once ({@code -Dmeasure.threads}; one unless said): with {@code -Dmeasure.backends=DuckDB}
+     *  the fast run -- one database, every worker busy (the user, 2026-11-28: "Can we build a super fast one that
+     *  runs in seconds against duckdb?"). The outcomes are written in the order they were asked, whatever the
+     *  number of workers. */
+    private static final int THREADS = Integer.getInteger("measure.threads", 1);
+
+    /** A model compiled once for each database AND each worker: a compiled model is one worker's own. */
+    private static final class Contexts {
+        private final java.util.function.Function<DatabaseType, String> text;
+        private final ThreadLocal<Map<DatabaseType, ModelContext>> mine = ThreadLocal.withInitial(HashMap::new);
+
+        Contexts(java.util.function.Function<DatabaseType, String> text) {
+            this.text = text;
+        }
+
+        ModelContext of(DatabaseType db) {
+            return mine.get().computeIfAbsent(db, d -> Compiler.compileModel(text.apply(d)));
+        }
+    }
+
+    /** Runs asked in an order and written in it, each under the one limit, {@link #THREADS} at a time. */
+    private static final class Batch {
+        private final ExecutorService workers = Executors.newFixedThreadPool(THREADS, daemon());
+        private final List<Future<Outcome>> asked = new ArrayList<>();
+        private final List<java.util.function.Function<Outcome, String>> lines = new ArrayList<>();
+
+        void ask(java.util.concurrent.Callable<Outcome> work, java.util.function.Function<Outcome, String> line) {
+            asked.add(workers.submit(work));
+            lines.add(line);
+        }
+
+        void writeTo(PrintWriter w) {
+            for (int i = 0; i < asked.size(); i++) {
+                Outcome o;
+                try {
+                    o = asked.get(i).get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
+                } catch (TimeoutException e) {
+                    asked.get(i).cancel(true);
+                    o = new Outcome("TIMEOUT", TIMEOUT_SECONDS + " s");
+                } catch (java.util.concurrent.ExecutionException e) {
+                    o = outcomeOf(e.getCause(), "ERROR");
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    o = new Outcome("ERROR", "interrupted");
+                }
+                w.println(lines.get(i).apply(o));
+            }
+            w.flush();
+            workers.shutdownNow();
+        }
     }
 
     private static Outcome timed(ExecutorService[] pool, java.util.concurrent.Callable<Outcome> work) {

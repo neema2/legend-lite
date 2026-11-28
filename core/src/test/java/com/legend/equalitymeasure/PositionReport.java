@@ -48,7 +48,10 @@ final class PositionReport {
      *  failure. */
     private static final Set<String> BY_NAME = Set.of("refused ModelException", "refused DialectCapability",
             "refused NotImplementedException", "refused TypeInferenceException", "unjudged");
-    private static final Set<String> RUN_TIME_PLACES = Set.of("function-any", "filter-function-any");
+    // (a deduplication and a distinctness test are over ONE written list: two kinds in it make a mixed list, no
+    // comparison of two written types, so the rule answers there as it does where types are known at run time)
+    private static final Set<String> RUN_TIME_PLACES = Set.of("function-any", "filter-function-any",
+            "removeDuplicates", "isDistinct");
     private static final Set<Integer> ALL_ROWS = Set.of(1, 2, 3, 4, 5);
     /** The exact shapes of an answer (the JSON rows a run writes): one row of one Boolean; rows of an id; rows of an
      *  id and a two-valued "same". */
@@ -286,6 +289,11 @@ final class PositionReport {
         if (expected.equals("R")) {
             // a compile error inside a function over one type variable whose call gives it two types (two tables
             // of two column lists: the type variable has no one type, the type-checker's own error)
+            return v.equals("refused ModelException") || v.equals("refused TypeInferenceException") ? "right"
+                    : isAnswer(v, store) ? "wrong" : "failed";
+        }
+        if (expected.equals("C")) {
+            // a compile error wherever it stands (an ordering of two kinds that have no order between them)
             return v.equals("refused ModelException") || v.equals("refused TypeInferenceException") ? "right"
                     : isAnswer(v, store) ? "wrong" : "failed";
         }
