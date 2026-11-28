@@ -1322,7 +1322,7 @@ final class Scalars {
             RULES.put(f, FeatureRules.PURE_SUBSTRING);
         }
         for (com.legend.model.FunctionId f : com.legend.model.FunctionId.all(Pure.AT_STRING_INDEX_OF, Pure.AT_COLLECTION_INDEX_OF)) {
-            RULES.put(f, indexOfRule(NumberFamilies.TWO_FAMILIES));
+            RULES.put(f, indexOfRule(Equalities::member));
         }
         for (com.legend.model.FunctionId f : Pure.AT_COLLECTION_AT) {
             // at(x, 0) over a TO-ONE value is the IDENTITY — the list encoding
@@ -1400,7 +1400,7 @@ final class Scalars {
         // singleton-wrapped elements (the accumulator IS the kept list), the
         // candidate dropped when any KEPT element satisfies eq(kept, candidate).
         for (com.legend.model.FunctionId f : Pure.AT_COLLECTION_REMOVE_DUPLICATES) {
-            RULES.put(f, removeDuplicatesRule(NumberFamilies.TWO_FAMILIES));
+            RULES.put(f, removeDuplicatesRule(KindFamilies.EXACT_TOGETHER));
         }
         // lite's isKind(variant, 'kind'): the database's JSON kind test, the kind a literal named as Cypher
         // names them (a kind of no such name, or not a literal, is the translator's bug: loud)
@@ -1933,7 +1933,7 @@ final class Scalars {
         }
         StringPredicates.register(RULES);   // isAlphaNumeric (character-class predicates)
         for (com.legend.model.FunctionId f : com.legend.model.FunctionId.all(Pure.AT_COLLECTION_CONTAINS, Pure.AT_STRING_CONTAINS)) {
-            RULES.put(f, containsRule(NumberFamilies.TWO_FAMILIES));
+            RULES.put(f, containsRule(KindFamilies.EXACT_TOGETHER, Equalities::member));
         }
         // format('%s...', [args]) -> printf(fmt, args...): the array spreads.
         // Two directives printf cannot honor rewrite to %s over a literal
@@ -2258,8 +2258,9 @@ final class Scalars {
         // the optional-needle overload is FALSE for the empty needle
         // (COALESCE — a NULL needle must never say NULL).
         RULES.put(com.legend.model.FunctionId.of(Pure.IN__ANY_0_1__ANY_MANY),
-                inOfOptionalRule(NumberFamilies.TWO_FAMILIES));
-        RULES.put(com.legend.model.FunctionId.of(Pure.IN__ANY_1__ANY_MANY), inRule(NumberFamilies.TWO_FAMILIES));
+                inOfOptionalRule(inRule(KindFamilies.EXACT_TOGETHER, Equalities::member)));
+        RULES.put(com.legend.model.FunctionId.of(Pure.IN__ANY_1__ANY_MANY),
+                inRule(KindFamilies.EXACT_TOGETHER, Equalities::member));
         // a compatibility door's comparison is a function of its own with ONE rule (step 6B, slice 7, 2026-11-28;
         // until then both doors' tables named this rule for lite's functions, and the lowering asked the table)
         for (com.legend.model.FunctionId doors : Comparisons.doors()) {
@@ -3515,9 +3516,9 @@ final class Scalars {
         RULES.seal();
     }
 
-    /** {@code removeDuplicates}' rule, with how numbers of different types compare inside a mixed list
-     *  ({@link NumberFamilies}: the product's, or the one a compatibility door's table names). */
-    static Rule removeDuplicatesRule(NumberFamilies numbers) {
+    /** {@code removeDuplicates}' rule, with which kinds can be equal inside a mixed list ({@link KindFamilies}: the
+     *  relation the comparison compares by, which its rule passes). */
+    static Rule removeDuplicatesRule(KindFamilies families) {
         return (n, args) -> {
                 // a TO-ONE value is its own dedup — but the output is
                 // [*]-typed, so it must stay LIST-shaPED for consumers
@@ -3539,7 +3540,7 @@ final class Scalars {
                 if (mixed != null) {
                     int depth = Dedup.countDedups(n.args().get(n.args().size() - 1));
                     if (args.size() < 2 || isEqualityComparator(n.args().get(n.args().size() - 1))) {
-                        return TaggedLists.dedup(mixed, depth, (p, q) -> TaggedLists.sameElement(mixed, p, q, numbers));
+                        return TaggedLists.dedup(mixed, depth, (p, q) -> TaggedLists.sameElement(mixed, p, q, families));
                     }
                     if (!(args.get(args.size() - 1) instanceof SqlExpr.Lambda eq) || eq.params().size() != 2) {
                         throw new IllegalStateException("removeDuplicates comparator must be a 2-parameter function");
@@ -3582,9 +3583,22 @@ final class Scalars {
             };
     }
 
-    /** {@code contains}' rule (a collection's and a String's), with how numbers of different types compare inside
-     *  a mixed list ({@link NumberFamilies}). */
-    static Rule containsRule(NumberFamilies numbers) {
+    /** HOW A LIST AND A VALUE SOUGHT IN IT ARE READ before the database compares them, which a membership's rule
+     *  passes: the product's one equality's reading ({@link Equalities#member}), or the two as given
+     *  ({@link #asGiven}: a compatibility door's membership is the database's own). */
+    @FunctionalInterface
+    interface Reading {
+        Equalities.Member of(TypedNativeCall n, TypedSpec listSpec, SqlExpr list, TypedSpec soughtSpec, SqlExpr sought);
+    }
+
+    private static Equalities.Member asGiven(TypedNativeCall n, TypedSpec listSpec, SqlExpr list, TypedSpec soughtSpec,
+            SqlExpr sought) {
+        return new Equalities.Member(null, list, sought);
+    }
+
+    /** {@code contains}' rule (a collection's and a String's), with which kinds can be equal inside a mixed list
+     *  ({@link KindFamilies}) and how a list of one kind and the value are read ({@link Reading}). */
+    static Rule containsRule(KindFamilies families, Reading reading) {
         return (n, args) -> {
                 // dispatch by the RESOLVED CALLEE's param mult (C1
                 // indexOf pattern) — string::contains keeps the scalar.
@@ -3677,22 +3691,19 @@ final class Scalars {
                 SqlExpr.TaggedList mixedColl = asTaggedList(n.args().get(0), args.get(0));
                 if (mixedColl != null) {
                     return args.get(1) instanceof SqlExpr.Tagged needleT
-                            ? TaggedLists.containsElement(mixedColl, needleT, numbers)
+                            ? TaggedLists.containsElement(mixedColl, needleT, families)
                             : TaggedLists.contains(mixedColl,
                                     MixedEncoding.kindOfValue(n.args().get(1), args.get(1)), args.get(1),
-                                    n.args().get(1).info().type(), numbers);
+                                    n.args().get(1).info().type(), families);
                 }
-                // THE ONE EQUALITY'S READING of the list and the needle (step 6B, slice 5; the product's rule alone):
-                // two kinds the query's text names that can never be equal are no member, both sides still
-                // evaluated; a date-time written as its text meets held ones by their instants
-                if (numbers == NumberFamilies.TWO_FAMILIES) {
-                    Equalities.Member member = Equalities.member(n, n.args().get(0), args.get(0), n.args().get(1),
-                            args.get(1));
-                    if (member.never() != null) {
-                        return member.never();
-                    }
-                    args = List.of(member.list(), member.needle());
+                // THE READING of the list and the needle (step 6B, slice 5): by the product's one equality, two kinds
+                // the query's text names that can never be equal are no member, both sides still evaluated, and a
+                // date-time written as its text meets held ones by their instants
+                Equalities.Member member = reading.of(n, n.args().get(0), args.get(0), n.args().get(1), args.get(1));
+                if (member.never() != null) {
+                    return member.never();
                 }
+                args = List.of(member.list(), member.needle());
                 // A heterogeneous (Any) list is variant-wrapped — wrap the
                 // needle the same way so containment compares JSON to JSON.
                 // This MUST precede the cross-kind rule: an Any list can
@@ -3717,9 +3728,9 @@ final class Scalars {
             };
     }
 
-    /** {@code in}'s rule, with how numbers of different types compare inside a mixed list
-     *  ({@link NumberFamilies}). */
-    static Rule inRule(NumberFamilies numbers) {
+    /** {@code in}'s rule, with which kinds can be equal inside a mixed list ({@link KindFamilies}) and how the
+     *  value and a list of one kind are read ({@link Reading}). */
+    static Rule inRule(KindFamilies families, Reading reading) {
         return (n, args) -> {
             // a Variant's membership: among Variants only identity decides (register S401), refused by name; among
             // values of other types alone, never a member
@@ -3756,24 +3767,22 @@ final class Scalars {
             SqlExpr.TaggedList tl = asTaggedList(n.args().get(1), args.get(1));
             if (tl != null) {
                 return raw instanceof SqlExpr.Tagged needleT
-                        ? TaggedLists.containsElement(tl, needleT, numbers)
+                        ? TaggedLists.containsElement(tl, needleT, families)
                         : TaggedLists.contains(tl, MixedEncoding.kindOfValue(n.args().get(0), raw), raw,
-                                n.args().get(0).info().type(), numbers);
+                                n.args().get(0).info().type(), families);
             }
-            // THE ONE EQUALITY'S READING of the needle and the list, as contains' (step 6B, slice 5; the product's
-            // rule alone): two kinds that can never be equal are no member, both sides still evaluated; a date-time
-            // written as its text meets held ones by their instants, as a list's membership
-            if (numbers == NumberFamilies.TWO_FAMILIES) {
-                Equalities.Member member = Equalities.member(n, n.args().get(1), args.get(1), n.args().get(0), raw);
-                if (member.never() != null) {
-                    return member.never();
-                }
-                if (member.list() != args.get(1) || member.needle() != raw) {
-                    // (a list of one the SQL writes as its one value is compared with the needle)
-                    return SqlExpr.Call.of(SqlFn.COALESCE, Equalities.aList(member.list())
-                            ? new SqlExpr.Membership(member.needle(), member.list())
-                            : SqlExpr.Call.of(SqlFn.EQUAL, member.needle(), member.list()), new SqlExpr.BoolLit(false));
-                }
+            // THE READING of the needle and the list, as contains' (step 6B, slice 5): by the product's one equality,
+            // two kinds that can never be equal are no member, both sides still evaluated, and a date-time written
+            // as its text meets held ones by their instants, as a list's membership
+            Equalities.Member member = reading.of(n, n.args().get(1), args.get(1), n.args().get(0), raw);
+            if (member.never() != null) {
+                return member.never();
+            }
+            if (member.list() != args.get(1) || member.needle() != raw) {
+                // (a list of one the SQL writes as its one value is compared with the needle)
+                return SqlExpr.Call.of(SqlFn.COALESCE, Equalities.aList(member.list())
+                        ? new SqlExpr.Membership(member.needle(), member.list())
+                        : SqlExpr.Call.of(SqlFn.EQUAL, member.needle(), member.list()), new SqlExpr.BoolLit(false));
             }
             SqlExpr needle = collVariant
                     ? SqlExpr.Call.of(SqlFn.TO_VARIANT, raw) : raw;
@@ -3813,11 +3822,10 @@ final class Scalars {
         };
     }
 
-    /** {@code indexOf}: a list's (0-based, -1 on a miss) or a String's, by the resolved callee. Under the product's
-     *  own rule ({@link NumberFamilies#TWO_FAMILIES}) the list and the value are read by the one equality
-     *  ({@link Equalities#member}); a door's row keeps the database's own position
-     *  ({@link #threeNumberTypesAndWrittenDatePrecision}). */
-    static Rule indexOfRule(NumberFamilies numbers) {
+    /** {@code indexOf}: a list's (0-based, -1 on a miss) or a String's, by the resolved callee, the list and the
+     *  value read as the rule passes ({@link Reading}): the product's by the one equality ({@link Equalities#member});
+     *  a compatibility door's keeps the database's own position ({@link #threeNumberTypesAndWrittenDatePrecision}). */
+    static Rule indexOfRule(Reading reading) {
         return (n, args) -> {
             // Dispatch on the RESOLVED CALLEE's declared param: a [*]
             // set is the LIST search (collection::indexOf), a [1]
@@ -3842,11 +3850,7 @@ final class Scalars {
                         PureSql.asList(args.get(0), !isToOne(n.args().get(0))));
                 // the one equality's reading of the list and the needle, as contains' (step 6B, slice 5): two
                 // kinds that can never be equal are found nowhere, both sides still evaluated
-                // (the product's rule alone: a door keeps the database's own position, as its contains keeps its own
-                // membership -- the review of slice 5, finding 3)
-                Equalities.Member member = numbers == NumberFamilies.TWO_FAMILIES
-                        ? Equalities.member(n, n.args().get(0), list, n.args().get(1), args.get(1))
-                        : new Equalities.Member(null, list, args.get(1));
+                Equalities.Member member = reading.of(n, n.args().get(0), list, n.args().get(1), args.get(1));
                 if (member.never() != null) {
                     return new SqlExpr.Case(List.of(new SqlExpr.Case.When(member.never(), new SqlExpr.IntLit(0))),
                             new SqlExpr.IntLit(-1), SqlExpr.Reason.OPERATOR);
@@ -3894,10 +3898,10 @@ final class Scalars {
         };
     }
 
-    /** The optional-needle {@code in}: false for the empty needle, else {@link #inRule}'s answer, never NULL. */
-    static Rule inOfOptionalRule(NumberFamilies numbers) {
+    /** The optional-needle {@code in}: false for the empty needle, else {@code in}'s answer, never NULL. */
+    static Rule inOfOptionalRule(Rule in) {
         return (n, args) -> args.get(0) instanceof SqlExpr.NullLit ? new SqlExpr.BoolLit(false)
-                : SqlExpr.Call.of(SqlFn.COALESCE, inRule(numbers).apply(n, args), new SqlExpr.BoolLit(false));
+                : SqlExpr.Call.of(SqlFn.COALESCE, in.apply(n, args), new SqlExpr.BoolLit(false));
     }
 
     /** THE COMPATIBILITY DOORS' COMPARISON ({@code Pure.Lite.EQUAL_AS_WRITTEN} and its siblings, {@code
@@ -3913,9 +3917,9 @@ final class Scalars {
      *  named for lite's functions, {@code NamedRule.THREE_NUMBER_TYPES_AND_WRITTEN_DATE_PRECISION}.) */
     static SqlExpr threeNumberTypesAndWrittenDatePrecision(TypedNativeCall n, List<SqlExpr> args) {
         com.legend.model.FunctionId id = Comparisons.lites(n.callee().id());
-        NumberFamilies three = NumberFamilies.THREE_TYPES;
+        KindFamilies three = KindFamilies.EACH_TYPE;
         if (id.equals(com.legend.model.FunctionId.of(Pure.IN__ANY_0_1__ANY_MANY))) {
-            return inOfOptionalRule(three).apply(n, args);
+            return inOfOptionalRule(inRule(three, Scalars::asGiven)).apply(n, args);
         }
         if (com.legend.model.FunctionId.all(Pure.AT_BOOLEAN_LESS_THAN, Pure.AT_BOOLEAN_LESS_THAN_EQUAL,
                 Pure.AT_BOOLEAN_GREATER_THAN, Pure.AT_BOOLEAN_GREATER_THAN_EQUAL).contains(id)) {
@@ -3930,21 +3934,50 @@ final class Scalars {
             // answer here too -- and did, from step 6's instant arm until its closing batch (true at both doors,
             // where it had been a database error before)
             SqlExpr byPrecision = Equalities.upstreamsPartialDateTime(n, args);
-            return byPrecision != null ? byPrecision : Equalities.equal(n, args, three);
+            return byPrecision != null ? byPrecision : equalAsWritten(n, args);
         }
         if (Pure.AT_COLLECTION_CONTAINS.contains(id)) {
-            return containsRule(three).apply(n, args);
+            return containsRule(three, Scalars::asGiven).apply(n, args);
         }
         if (id.equals(com.legend.model.FunctionId.of(Pure.IN__ANY_1__ANY_MANY))) {
-            return inRule(three).apply(n, args);
+            return inRule(three, Scalars::asGiven).apply(n, args);
         }
         if (Pure.AT_COLLECTION_REMOVE_DUPLICATES.contains(id)) {
             return removeDuplicatesRule(three).apply(n, args);
         }
         if (Pure.AT_COLLECTION_INDEX_OF.contains(id)) {
-            return indexOfRule(three).apply(n, args);
+            return indexOfRule(Scalars::asGiven).apply(n, args);
         }
         throw new IllegalStateException("no rule of three number types for " + id + ": an edition's row named one");
+    }
+
+    /** A compatibility door's equality past its dates' written precision, WHOLE: the shared steps of lite's own
+     *  ({@link Equalities#equal}) in their order, with an Integer, a Float and a Decimal three types inside a mixed
+     *  list -- and none of what is the product's alone: {@code []} read as a type, a list typed Nil, a computed
+     *  list's emptiness by its length, lists of dates as instants, two types held apart at run time. */
+    private static SqlExpr equalAsWritten(TypedNativeCall n, List<SqlExpr> args) {
+        TypedSpec l = n.args().get(0);
+        TypedSpec r = n.args().get(1);
+        boolean le = l instanceof TypedCollection lc && lc.elements().isEmpty();
+        boolean re = r instanceof TypedCollection rc && rc.elements().isEmpty();
+        if (le || re) {
+            // equal to the written [] where it holds nothing: a list by its emptiness, any other value by its absence
+            SqlExpr other = args.get(le ? 1 : 0);
+            return le && re ? new SqlExpr.BoolLit(true) : other instanceof SqlExpr.TaggedList || Equalities.aList(other)
+                    ? emptiness(le ? r : l, other) : SqlExpr.Call.of(SqlFn.IS_NULL, other);
+        }
+        SqlExpr tagged = Equalities.taggedEquality(l, args.get(0), r, args.get(1), KindFamilies.EACH_TYPE);
+        if (tagged != null) {
+            return tagged;
+        }
+        SqlExpr partial = Equalities.partialDates(n, args);
+        if (partial != null) {
+            return partial;
+        }
+        List<SqlExpr> instants = Equalities.textAgainstHeld(args);
+        List<SqlExpr> sides = Equalities.wired(n, instants == null ? args : instants);
+        SqlExpr inv = EnumSourceValues.decodeInvert(l, r, sides.get(0), sides.get(1));
+        return inv != null ? inv : Equalities.nullArms(n, Equalities.oneValueAsItsList(n, sides));
     }
 
     /** {@link NamedRule#SORT_TIES_AS_WRITTEN}: a mixed list's plain sort with equal numbers of different types in

@@ -453,10 +453,10 @@ final class MixedEncoding {
     /** The channels of a tagged list that hold values of {@code kind}'s family (a needle's static kind), in channel
      *  order: a family with no channel is a member of nothing in the list. Several where the list holds Decimals at
      *  two scales or date-times at two written precisions (one channel per slot). */
-    static List<Integer> channelsOf(SqlExpr.TaggedList tl, String kind, NumberFamilies numbers) {
+    static List<Integer> channelsOf(SqlExpr.TaggedList tl, String kind, KindFamilies families) {
         List<Integer> out = new ArrayList<>();
         for (int k = 0; k < tl.channels().size(); k++) {
-            if (numbers.canEqual(tl.channels().get(k).kind(), kind)) {
+            if (families.canEqual(tl.channels().get(k).kind(), kind)) {
                 out.add(k);
             }
         }

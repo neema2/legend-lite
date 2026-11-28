@@ -117,7 +117,7 @@ final class HeldKinds {
         }
         String lk = MixedEncoding.kindOfValue(l, args.get(0));
         String rk = MixedEncoding.kindOfValue(r, args.get(1));
-        if (lk == null || rk == null || NumberFamilies.TWO_FAMILIES.canEqual(lk, rk)) {
+        if (lk == null || rk == null || KindFamilies.EXACT_TOGETHER.canEqual(lk, rk)) {
             return;
         }
         boolean numbers = MixedEncoding.numberTypePlace(lk) >= 0 && MixedEncoding.numberTypePlace(rk) >= 0;

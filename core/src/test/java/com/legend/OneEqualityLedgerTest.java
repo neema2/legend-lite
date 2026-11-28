@@ -61,7 +61,12 @@ class OneEqualityLedgerTest {
     // recognisers were edited in place).
     // 13,517 -> 13,622, the same day, T2: the registry with the doors' functions beside lite's (152 lines), on the
     // same word. The other 16 files are still 13,470 lines.
-    private static final int LINES = 13_622;
+    // 13,622 -> 13,615, the same day, T3 (the flag NumberFamilies deleted): the 16 files are 13,463 lines, 8 fewer --
+    // lite's equality is one whole rule with no "is this the product's" branch. Said plainly: the compatibility
+    // doors' equality, 27 lines that call the same shared steps, is in lowering/Scalars beside the doors' other
+    // rules (Scalars.equalAsWritten), a file this ledger never counted; it is a door's function's rule, not a
+    // second way lite compares.
+    private static final int LINES = 13_615;
 
     /** The whole-side comparison's own forms ({@code SideEqualities.Pair.Form}): seven second implementations of
      *  "what is this kind compared by". The finish line is none: every kind reduced in one place. */

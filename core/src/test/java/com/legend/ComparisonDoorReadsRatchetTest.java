@@ -24,8 +24,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * ({@code Scalars.doorsRule}), asks it whether an empty side is false ({@code EditionTable.emptySideIsFalse}), and
  * carries one "two families or three types" argument it branches on ({@code NumberFamilies}). Step 6B's slice 7
  * removes all three: a door's comparison becomes its own function, chosen before the lowering, and the lowering has
- * one rule per function. Until it lands these counts are a ceiling: a new read fails here, a removed one asks for
- * the pin to be tightened. A pin moves UP only with a dated note naming the task (AGENTS.md, "Guard files are
+ * one rule per function (T2 and T3, 2026-11-28: what is left is the table's lookup for functions that are no
+ * comparison). These counts are a ceiling: a new read fails here, a removed one asks for the pin to be tightened. A pin moves UP only with a dated note naming the task (AGENTS.md, "Guard files are
  * load-bearing").
  */
 @Tag("guardrail")
@@ -46,8 +46,13 @@ class ComparisonDoorReadsRatchetTest {
         // 1 -> 0, the same slice: legend-engine's equality is its own function (Pure.Lite.EQUAL_AS_WRITTEN_IN_PLACE)
         // and Lowerer.written reads the function and the call's stamp; EditionTable.emptySideIsFalse is deleted
         pins.put("\\.emptySideIsFalse\\(", 0);
-        // Scalars 9, Equalities 9, SideEqualities 2, HeldKinds 1, TaggedLists 1
-        pins.put("NumberFamilies\\.(TWO_FAMILIES|THREE_TYPES)", 22);
+        // 22 -> 0, 2026-11-28, step 6B's slice 7 (T3): the flag is deleted. Each comparison is a whole rule (lite's
+        // Equalities.equal and the membership rules with lite's reading; a door's, Scalars.equalAsWritten and the
+        // same rules with the two sides as given), and what the tagged-list code needed of the flag, "which kinds can
+        // be equal", is a relation each rule passes (lowering.KindFamilies)
+        pins.put("NumberFamilies\\.(TWO_FAMILIES|THREE_TYPES)", 0);
+        // ... and nothing asks which relation it was handed (the flag's nine branches were that question)
+        pins.put("[!=]=\\s*KindFamilies\\.|KindFamilies\\.\\w+\\s*[!=]=", 0);
         return pins;
     }
 
