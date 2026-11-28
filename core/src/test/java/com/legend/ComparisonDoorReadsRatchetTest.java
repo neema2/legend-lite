@@ -89,7 +89,7 @@ class ComparisonDoorReadsRatchetTest {
         boolean found = false;
         for (String pattern : ONLY_IN_THE_DOORS_FILE) {
             Pattern p = Pattern.compile(pattern);
-            for (String root : AFTER_THE_TYPE_CHECKER) {
+            for (String root : AND_THE_RESOLVER) {
                 for (Path f : SourceFiles.under(root)) {
                     String at = f.toString().replace('\\', '/');
                     if (!at.endsWith(".java")) {
@@ -110,8 +110,14 @@ class ComparisonDoorReadsRatchetTest {
 
     private static final java.util.List<String> AFTER_THE_TYPE_CHECKER = java.util.List.of(
             "core/src/main/java/com/legend/lowering", "core/src/main/java/com/legend/planner",
-            "core/src/main/java/com/legend/testplan", "core/src/main/java/com/legend/sql",
-            "core/src/main/java/com/legend/resolver");
+            "core/src/main/java/com/legend/testplan", "core/src/main/java/com/legend/sql");
+
+    /** The doors' file's rule reads the store resolver too (the third audit of slice 7, 2026-11-28: it runs after
+     *  the type-checker and was not scanned). The pins above do not: the resolver CARRIES the planner's stamp from
+     *  node to node (nine sites) and reads it for no comparison. */
+    private static final java.util.List<String> AND_THE_RESOLVER = java.util.stream.Stream.concat(
+            AFTER_THE_TYPE_CHECKER.stream(), java.util.stream.Stream.of("core/src/main/java/com/legend/resolver"))
+            .toList();
 
     @Test
     void theLoweringsReadsOfTheDoorForAComparisonOnlyShrink() throws IOException {
