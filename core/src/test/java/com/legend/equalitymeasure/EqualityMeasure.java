@@ -375,7 +375,11 @@ public final class EqualityMeasure {
                     "^t::N(q=^t::Q(id=1, amt=1.00D, note='y'), tag='t', note='b')",
                     "^t::N(q=^t::Q(id=2), tag='t')"),
             new Kind("object keyed by a date-time", "^t::D(on=%2020-01-01T10:00:00.000, note='a')",
-                    "^t::D(on=%2020-01-01T10:00:00, note='b')", "^t::D(on=%2020-01-01T10:00:01)"));
+                    "^t::D(on=%2020-01-01T10:00:00, note='b')", "^t::D(on=%2020-01-01T10:00:01)"),
+            // (2026-11-28: a key that is itself a list, in every container -- asked alone until now, "objects: a
+            // key of many values")
+            new Kind("object keyed by a list", "^t::M(ids=[1, 2], note='a')", "^t::M(ids=[1, 2], note='b')",
+                    "^t::M(ids=[2, 1])"));
 
     private static final List<Holder> HOLDERS = List.of(
             new Holder("a Pair's first", true, v -> "pair(" + v + ", 'k')"),
