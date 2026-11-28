@@ -788,7 +788,8 @@ public enum BodyClass {
                     || !consumedBinding && StatementEffects.reaches(framesAndHandlesAsTheirQueries(statement),
                             n -> sideKind(n, systemClasses, ctx, systemRouted) != null, query.specs(), memo)) {
                 assertRefusal(i, !assertRoot && !kinds.isEmpty() ? "kinds " + kinds + " ("
-                        + (statement instanceof TypedNativeCall nc ? "native " + nc.callee().qualifiedName()
+                        + (statement instanceof TypedNativeCall nc
+                                ? "native " + com.legend.builtin.Comparisons.name(nc.callee().qualifiedName())
                                 : statement instanceof com.legend.compiler.spec.typed.TypedUserCall uc
                                         ? "user call " + uc.callee().qualifiedName()
                                         : statement.getClass().getSimpleName())

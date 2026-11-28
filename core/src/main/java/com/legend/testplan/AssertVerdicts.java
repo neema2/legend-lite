@@ -319,11 +319,11 @@ public final class AssertVerdicts {
                 && NativeFn.Verdict.of(com.legend.compiler.spec.typed.Calls.calleeIdOf(bare)).isEmpty();
     }
 
-    /** The name an assert is reported under: its callee's full name ({@code assertError}'s too, which
-     *  {@link #calleeFqn} keeps off the verdict routes), else its shape. */
+    /** The name an assert is reported under: its callee's full name as the program wrote it, a door's comparison
+     *  by its family's ({@code assertError}'s too, off the verdict routes by {@link #calleeFqn}), else its shape. */
     static String listenerName(TypedSpec bare) {
         String fqn = com.legend.compiler.spec.typed.Calls.calleeOf(bare);
-        return fqn != null ? fqn
+        return fqn != null ? com.legend.builtin.Comparisons.name(fqn)
                 : bare instanceof com.legend.compiler.spec.typed.TypedMap
                         ? "quantified-assert" : bare.getClass().getSimpleName();
     }
