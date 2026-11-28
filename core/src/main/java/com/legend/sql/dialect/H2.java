@@ -137,6 +137,20 @@ public class H2 extends AnsiSqlRenderer {
         throw new DialectCapability("a STRUCT type reached a dialect without struct support");
     }
 
+    /** H2 holds no list here: a list's type is refused by name, never written (step 6B part 2, 2026-11-28: a test
+     *  checker's statement cast a side's absent value to {@code BIGINT[]}, which H2 does not parse -- a database's
+     *  syntax error where every other list on H2 is a named refusal). */
+    @Override
+    protected String arrayTypeName(String element) {
+        throw new DialectCapability("a list's type reached a dialect without a list encoding");
+    }
+
+    /** Nor a map: {@code MAP(K, V)} is no type of H2's. */
+    @Override
+    protected String mapTypeName(String key, String value) {
+        throw new DialectCapability("a map's type reached a dialect without a map encoding");
+    }
+
     /** The base passes plus the lateral explode (H2 2.1 has no LATERAL;
      * see LateralExplodeToUnion). */
     @Override
@@ -754,12 +768,10 @@ public class H2 extends AnsiSqlRenderer {
             case TANH -> writer.function("tanh", c.args());
             case REGEXP_EXTRACT_ALL -> writer.function("regexp_extract_all", c.args());
             case REGEXP_REPLACE -> writer.function("regexp_replace", c.args());
-            case MAP_FROM_LISTS -> writer.function("map", c.args());
-            case MAP_FROM_ENTRIES -> writer.function("map_from_entries", c.args());
-            case MAP_EXTRACT -> writer.function("map_extract", c.args());
-            case MAP_KEYS -> writer.function("map_keys", c.args());
-            case MAP_VALUES -> writer.function("map_values", c.args());
-            case MAP_CONCAT -> writer.function("map_concat", c.args());
+            // (H2 has no map and none of these functions: refused by name. Until step 6B part 2 each was written as
+            // a function H2 does not know, and the query was the database's "Function not found")
+            case MAP_FROM_LISTS, MAP_FROM_ENTRIES, MAP_EXTRACT, MAP_KEYS, MAP_VALUES, MAP_CONCAT ->
+                    throw new DialectCapability(c.fn() + " reached a dialect without a map encoding");
             case SUBSTRING, SUBSTRING_AS_GIVEN -> writer.function("substr", c.args());
             case MATCHES -> writer.function("regexp_like", c.args());
             case LEFT -> writer.function("left", c.args());
