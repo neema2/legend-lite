@@ -96,14 +96,14 @@ the other databases' list forms.
 
 | Counted by | Before slice 7 | After |
 |---|---|---|
-| Lines of the comparison code | 13,470 | **13,464 in the 16 files; the registry `builtin/Comparisons` beside them**, counted by the ledger on the user's word ("Bump the pin for registry", "Bump the ledger pin for the registry's growth from this fix") |
+| Lines of the comparison code | 13,470 | **13,423 in the 16 files; the registry `builtin/Comparisons` (222) beside them**, counted by the ledger on the user's word ("Bump the pin for registry", "Bump the ledger pin for the registry's growth from this fix") |
 | The whole-side comparison's own forms | 7 | 7 |
 | The test checker's own judging path | 2 | 2 |
 | The lowering's reads of the door for a comparison | 6 + 1 + 22 | **2 + 0 + 0** (the two are the table's lookup for functions that are no comparison) |
 
 - **What was built.** T1: the registry of comparison families, 59 recognisers asking it. T2: a compatibility
-  door's comparison is a function of its own (23 declarations under 15 names: the ten families, legend-engine's
-  equality and memberships, and `tdsContains`), called by the type-checker; the doors' tables hold no comparison
+  door's comparison is a function of its own (25 declarations under 17 names: the ten families, legend-engine's
+  equality and memberships, `tdsContains` and `relation::in`), called by the type-checker; the doors' tables hold no comparison
   row; a comparison the store resolver DERIVES from a program's `contains`, `in` or `tdsContains` takes the equality
   of its own function (`Comparisons.equalityOf`); a query typed under one door's setting and planned in another's
   style is refused (`planner.PlanEnv.refuseAnothersSetting`). T3: the flag `NumberFamilies` deleted, lite's equality
@@ -112,8 +112,9 @@ the other databases' list forms.
   and the compatibility doors' rules out of lite's files, which is what lets steps 2 and 3 be deletions. The 16
   files are 13,423 lines, 47 fewer than 13,470, because the door-only step that stood in lite's equality file left
   it; the doors' rules are not gone, they are one file, `lowering/AsWritten.java`, with the relation they compare
-  by (`lowering/KindFamilies.java`): 215 lines, counted by the ledger under their own number
-  (`OneEqualityLedgerTest.DOORS_RULES_LINES`).
+  by (`lowering/KindFamilies.java`): 314 lines, counted by the ledger under their own number
+  (`OneEqualityLedgerTest.DOORS_RULES_LINES`; 215 for the comparison families' rules, 99 for the tie rules
+  below).
 - **The layering, and its guard** (the user, 2026-11-28: "Why does scalars have any compatibility code in it at
   all? Feels like we don't have the proper guards and we don't have the right design/architecture layering?"):
   lite's own rules (`Equalities`, `Scalars`) hold no step for a door; a door's rule is whole in `AsWritten` and
@@ -122,6 +123,24 @@ the other databases' list forms.
   in another shape, and removed. `ComparisonDoorReadsRatchetTest.theDoorsComparisonRulesAreOneFile` fails the
   build where any other file after the type-checker names a door's function or the doors' relation of kinds; the
   same guard pins the two readers of the planner's stamp.
+- **The doors' tie rules are in that file too** (the user, 2026-11-28: "Yes fix the other comparisons"): where
+  equal numbers of different types land in a sort and in `max`, `min`, `greatest` and `least`
+  (`AsWritten.sortTies`, `extreme`, `extremeOfTwoInTheDatabasesType`). Lite's four extreme rules in `Scalars` took
+  a flag, "upstream's ties"; they take a tie rule now (`Scalars.TieRule`: lite's two are named there, the doors'
+  three in `AsWritten`), and the guard above fails the build where another file names one of upstream's.
+  **Only the rules moved. Their CHOICE is still the doors' table** (`edge/UpstreamTies`, a row per function, asked
+  by the lowering once a call), not a function of the door's own. Read in the code before deciding, and why it is
+  its own step, with the rest of the table:
+  - it is 15 to 17 more declarations (the Number and generic overloads of `max` and `min`, `greatest`, `least`,
+    the plain `sort`, and legend-engine's `max` and `min` of two), so the registry and the catalogue pins rise
+    again, which is the user's word to give;
+  - `max` and `min` are recognised by their own ids as aggregates and reducers in about eight files
+    (`compiler/element/Reducers`, `lowering/Aggregates`, `HeldValues`, `LambdaBinding`, `ValueCollectionOps`,
+    `EqualityClasses`, `TdsDesugars`): each must come to treat a family alike, as the 59 recognisers of T1 did,
+    and an aggregate that stops being recognised at a door is an answer moved across the corpus;
+  - legend-engine's `max` and `min` of two numbers depends on whether the DOOR stamps its calls (its API and its
+    own tests do; its PCT run stamps nothing and keeps the fold's tie), which a function chosen by the
+    type-checker's setting cannot say today: the two engine doors share one setting.
 - **Dropped, by the user's rulings in the research's closing note:** the resolver slice (R) -- the store's own
   comparisons mean two things by position, and a function of their own would change no answer; and any pass that
   rebuilds a resolved tree (`lowering/SharedRelations` shares sub-queries by node identity). So what a comparison is
@@ -137,7 +156,17 @@ the other databases' list forms.
   and planned in legend-pure's style).
 - **Recorded, not built:** register S434 (a milestoning snapshot with a date built to the hour) and S435 (the
   memberships' older difference from legend-engine), from legend-engine's own answers
-  (`slice-7-engine-answers-2026-11-28.md` on the research's branch).
+  (`slice-7-engine-answers-2026-11-28.md` on the research's branch). Legend-engine's "midnight" for a date to the
+  hour is a defect of how it prints a date into SQL, READ in its pinned source (`extensionDefaults.pure`,
+  `convertDateToSqlString`: one format, for "day, second, and sub-second precision"; the user, 2026-11-28: "Maybe
+  the midnight thing is a bug?"), so no door of lite's copies it.
+  **The snapshot (S434) was looked at again and is still not built.** The fix would be for the class fetch to
+  carry the equality its date filter is defined by, as a membership does. Read in the code: a milestoning date
+  does not stay on the fetch. It travels through the resolver's temporal context to every navigation from the
+  fetch (`resolver/TemporalContext`, `TemporalSpec`, the milestoned property accesses: about 25 construction sites
+  in 8 files, all ending at `TemporalFrame.stampWithBlock`), so the equality would have to travel with it. That is
+  the resolver slice the user dropped, and what it would restore at the two compatibility doors is "no row", which
+  is neither legend-engine's answer (midnight, the defect) nor legend-pure's (it has no store).
 - **What moved at a door, RUN** (`slice-7-door-shapes-run-2026-11-28.md`, the landed base against the slice at
   three doors): one statement, S434's snapshot. The key membership (`objectReferenceIn`) under `!` and kept as a
   value, the memberships with a built date, and an hour literal in a store are the same before and after.
