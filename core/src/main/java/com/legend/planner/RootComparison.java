@@ -182,6 +182,13 @@ final class RootComparison {
             lambdaBound(body.get(body.size() - 1), bound);
         }
         readable.removeAll(bound);
+        // the comparisons that stand inside a list's function: compared where they stand, as the values they are (no
+        // statement of its own can be read there on a database whose list functions run no sub-query, and one
+        // equality answers the same in both -- lowering.EqFunctions; the clean equality, 2026-11-28)
+        java.util.Set<TypedSpec> inAListFunction = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        for (TypedSpec statement : body) {
+            insideLambdas(statement, false, inAListFunction);
+        }
         java.util.Map<String, TypedSpec> seededLets =
                 java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(seeded));
         return new WholeComparisons() {
@@ -196,6 +203,10 @@ final class RootComparison {
 
             @Override
             public @Nullable SqlQuery insideAnExpression(TypedNativeCall comparison) {
+                if (inAListFunction.contains(comparison) && comparison.args().stream().noneMatch(side ->
+                        com.legend.compiler.element.type.Type.isRelation(side.info().type()))) {
+                    return null;
+                }
                 if (comparison.args().size() != 2 || comparison.args().stream().allMatch(
                         com.legend.lowering.EqFunctions::oneMap)) {
                     // (two maps inside an expression are compared as the values they are, their entries in any
@@ -259,6 +270,17 @@ final class RootComparison {
             }
         }
         return false;
+    }
+
+    /** Every call beneath {@code n} that stands inside a lambda, into {@code out}. */
+    private static void insideLambdas(TypedSpec n, boolean inside, java.util.Set<TypedSpec> out) {
+        if (inside && n instanceof TypedNativeCall) {
+            out.add(n);
+        }
+        boolean beneath = inside || n instanceof com.legend.compiler.spec.typed.TypedLambda;
+        for (TypedSpec c : n.children()) {
+            insideLambdas(c, beneath, out);
+        }
     }
 
     /** Every name a lambda or a match beneath {@code n} binds. */
