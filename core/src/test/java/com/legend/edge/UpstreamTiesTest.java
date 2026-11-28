@@ -499,6 +499,26 @@ class UpstreamTiesTest {
         assertFalse(lites.contains("concat('l'"), "lite's own: by the instant: " + lites);
     }
 
+    @Test
+    @DisplayName("tdsContains, which the store resolver writes out as an EXISTS too, keeps the equality it is defined"
+            + " by: a date built to the hour is never among full date-times at the doors, and is by its instant at"
+            + " lite's")
+    void aTdsContainsOverAMappedColumnKeepsItsDoorsEquality() {
+        // the same hole in a third place (the research's note of 2026-11-28, item 3): the equality derived from a
+        // program's tdsContains was built with lite's function at every door
+        String query = "|m::Event.all()->filter(e | $e->tdsContains([e | date(2015, 4, 16, 14)],"
+                + " m::Event.all()->project([y | $y.at], ['at'])))->project([e | $e.at], ['at'])";
+        java.util.function.Function<Door, String> sql = door ->
+                door.admitted(Compiler.query(MAPPED, query)).plan("m::RT", door.style).sql();
+        for (Door door : List.of(Door.LEGEND_PURE, Door.LEGEND_ENGINE)) {
+            String text = sql.apply(door).toLowerCase(java.util.Locale.ROOT);
+            assertTrue(text.contains("concat('l'") && text.contains("concat('r'"),
+                    door + ": never equal, both sides read, inside tdsContains' sub-query: " + text);
+        }
+        String lites = sql.apply(Door.LITE).toLowerCase(java.util.Locale.ROOT);
+        assertFalse(lites.contains("concat('l'"), "lite's own: by the instant: " + lites);
+    }
+
     // ---- the rows add nothing where no two number types meet ------------------------------------------------------
 
     /** {@code base} with the product's edition in its own's place: the same door's plan with no row at all. What a
