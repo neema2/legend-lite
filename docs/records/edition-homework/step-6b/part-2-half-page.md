@@ -303,3 +303,50 @@ was no measurement).
 
 Most of the open items are the family the user put last (several types in one list, a type known only when the query
 runs): with the mixed lists, after the step 7 research.
+
+## Everything that is not a mixed list (2026-11-28, afternoon)
+
+**The user:** "Let's fix everything that is not mixed list? Do we have similar thing for objects and tables too in
+fast version? Should we build that up more. What are we missing?"
+
+**The grid grew** to 1,596 comparisons (60 seconds on DuckDB): objects kind by kind (`EqualityMeasure.objects`: keyed,
+keyless, a child under its parent's type, a key that is an object, a key of many values, `eq`), tables
+(`tables`: each kind of cell, an empty cell, one more row, rows in another order, a row twice, a column's name, a
+column of another type, `hasSameElements`), and every kind with no value on a side (`empties`, after the
+single-valued rows: nothing is in a list, an empty needle included).
+
+**Fixed, each found by the grid and confirmed by a re-run:**
+
+| What | Before | Now |
+|---|---|---|
+| A table's whole-number column against a Float's or a String's of the same name | false when the query ran | a compile error, as the two values are anywhere (`EqualityClasses.differing`, the table arm) |
+| `removeDuplicates`, `distinct`, `isDistinct` over maps, and over Lists or maps that hold objects | by the order a map's entries were written in; an object by every field | by the one reduction (`ComparedBy.withoutDuplicates`) |
+| `hasSameElements` over lists of maps, or of Lists that hold objects | refused by name | the "same values" instruction in any order over the reduced lists (`ComparedBy.sameMany`); the planner stands aside |
+| A written list of a date-time built to the hour and a written one | a database error on DuckDB wherever it stood | one list of written texts, compared by their instants (`LiteralSpelling.dateTimesInOneCarrier`); beside a COMPUTED date-time it is refused by name |
+| A date-time or a day against a year, computed, under `Date`, in a list, inside a function | a database error ("invalid timestamp field format") | false, both sides evaluated (`Equalities.equal` skips the instant reading where the text says two kinds; `MixedEncoding.kindThroughUpcasts` reads a cast to the same type through; `EqualityClasses.aPartialDateAgainstAFullOne` at the call) |
+| Two kinds each given as `Any` to a function over one type variable | that call's compile error (literals), or refused by this morning's family rule (computed) | compared when the query runs: false (the user's ruling, B4). The family rule reads the types the caller DECLARED (`LiteCrossTypeRule.atTheCall`); the caller's upcast over a written value is kept into the function (`UserCallInliner.givenAsAny`) |
+| A date-precision question over the abstract `Date` | an internal error | refused by name |
+
+**The checkers:**
+
+| What | Before | Now |
+|---|---|---|
+| Host: a map whose keys are Decimals written at two scales | "not equal" (the keys' texts were compared) | by value; planning says the keys are exact numbers (`SideFacts.exactKeys`), the host compares each by its number and still writes it as its text (`HostJudgments.ExactKey`) |
+| Host: `assertSameElements` over Lists (`list([1, 1])`) | "unjudged: sort over ArrayList" | matched in any order, as maps and instances are (`Equality.sameElements`) |
+| Database: `assertSameElements` over lists of maps or of Lists that hold objects | unjudged | the product's `hasSameElements` of the two, each side bound once |
+
+**Open, not mixed lists:**
+- The host checker cannot read a list that holds a child and a parent object (the list's layout is the parent's,
+  the database's value has the child's extra field): an internal error from `exec.JdbcDecode`. A layout question,
+  not an equality one; two grid rows.
+- The database checker leaves unjudged: a membership under the abstract `Date`, and objects whose key holds many
+  values (the product answers both).
+- A table passed to a function over one type variable is a type-inference refusal (a table is no `T[*]`).
+- A date-time held by the database against a date typed `Date` whose kind the text does not name (a computed year)
+  is still read as an instant.
+- **For the user: two tables whose columns are written in another order** answer false everywhere today (the
+  product and both checkers; `SideEqualities.columnsDiffer` is by position). This record's design line says "a row
+  compared by its columns matched by name"; the checker's comment cites the ruling of 2026-11-03 for "in order". The
+  grid's expectation is `?` until the user rules.
+- Nothing here has run under the full build (the null checker included), the guards, core's tests, PCT or the
+  corpora: the one full round is owed, on the user's word.

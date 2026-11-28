@@ -213,7 +213,13 @@
 >   enumeration) it is a compile error, as a day against a whole number is; inside a function whose types the caller
 >   gives, that call's compile error. Within one family (a `Number` against a Float, a `Date` against a day) and for
 >   `Any`, which holds anything, the comparison is still made when the query runs (`compiler.spec.EqualityClasses
->   .family`). `[CONVENTION until the part 2 landing's round]`
+>   .family`). A value the caller gives a function AS `Any` (`t::same(1->cast(@Any), 'a'->cast(@Any))` over one type
+>   variable) is of no stated type, so the function's comparison of it is made when the query runs too (the user,
+>   2026-11-28: "Compared when query runs"; `compiler.spec.UserCallInliner.givenAsAny`). A written year or year-month
+>   against a day or a date-time is never equal, wherever it stands: a year is neither (`EqualityClasses
+>   .aPartialDateAgainstAFullOne`, `lowering.Equalities.apartByTheText`). Two tables whose columns of one name are of
+>   two types are compared as those two types are: a compile error for a whole-number column against a Float's or a
+>   String's. `[CONVENTION until the part 2 landing's round]`
 > - **Numbers are of two families** (the user, 2026-11-27: "Yes I like the rule, keep
 >   ordering strict"; the rule is the user's own, "exact with exact (int and decimal
 >   when fits) vs approx (float) only and let untyped literals only when lossless"):
