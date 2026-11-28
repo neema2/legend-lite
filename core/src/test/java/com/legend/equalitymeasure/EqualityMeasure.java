@@ -1370,14 +1370,20 @@ public final class EqualityMeasure {
      *  run's time (sampled 2026-11-28: the workers stood in DuckDB's start-up). A body that reads a store's tables
      *  always gets a database of its own. */
     private static final boolean REUSE = Boolean.getBoolean("measure.reuse");
-    private static final ThreadLocal<Map<DatabaseType, com.legend.exec.Sessions.Session>> HELD =
-            ThreadLocal.withInitial(HashMap::new);
+    private static final ThreadLocal<Map<DatabaseType, com.legend.exec.Sessions.Session>> HELD = new ThreadLocal<>();
 
     private static SessionSource sessions(DatabaseType db, String runtime) {
-        return REUSE && runtime.equals(StorelessRuntime.RUNTIME)
-                ? SessionSource.given(HELD.get().computeIfAbsent(db,
-                        d -> com.legend.exec.Sessions.open(TestBackends.of(d)::open)))
-                : new SessionSource.Fresh(TestBackends.of(db)::open);
+        if (!REUSE || !runtime.equals(StorelessRuntime.RUNTIME)) {
+            return new SessionSource.Fresh(TestBackends.of(db)::open);
+        }
+        // (each worker's own map, made at its first run; the sessions live as long as the measure's process)
+        Map<DatabaseType, com.legend.exec.Sessions.Session> held = HELD.get();
+        if (held == null) {
+            held = new HashMap<>();
+            HELD.set(held);
+        }
+        return SessionSource.given(held.computeIfAbsent(db,
+                d -> com.legend.exec.Sessions.open(TestBackends.of(d)::open)));
     }
 
     /** How many runs go at once ({@code -Dmeasure.threads}; one unless said): with {@code -Dmeasure.backends=DuckDB}
