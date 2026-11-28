@@ -160,6 +160,61 @@ public final class EqualityClasses {
         return of == null ? t : held(of);
     }
 
+    /** The expression whose values {@code side}'s are, read as {@link #held} reads a side's type: under an upcast,
+     *  and through what only keeps, reorders or picks among the values it is given. */
+    private static TypedSpec heldBy(TypedSpec side) {
+        Type t = side.info().type();
+        if (side instanceof com.legend.compiler.spec.typed.TypedCast c && !c.wire() && c.target().equals(t)
+                && declaredOpen(t)) {
+            return heldBy(c.source());
+        }
+        TypedSpec of = declaredOpen(t) ? valuesOf(side) : null;
+        return of == null ? side : heldBy(of);
+    }
+
+    /**
+     * Whether one of {@code l} and {@code r} holds a WRITTEN year or year-month and the other a day or a date-time
+     * (step 6B part 2, 2026-11-28): a year is typed the abstract {@code Date}, the family a day is of, so the types
+     * say nothing -- but a year is no day and no instant, and the two are never equal. What a comparison inside a
+     * function is answered by where its call gives such two sides ({@code LiteCrossTypeRule.atTheCall}); the same
+     * comparison written in the query is answered by the lowering's reading of the text ({@code
+     * lowering.Equalities.apartByTheText}). Until this the database was handed the day against the year's text.
+     */
+    static boolean aPartialDateAgainstAFullOne(TypedSpec l, TypedSpec r) {
+        return writtenPartial(l) && fullDate(r) || writtenPartial(r) && fullDate(l);
+    }
+
+    private static boolean writtenPartial(TypedSpec side) {
+        TypedSpec by = heldBy(side);
+        if (by instanceof com.legend.compiler.spec.typed.TypedCollection list) {
+            return !list.elements().isEmpty() && list.elements().stream().allMatch(e -> partial(heldBy(e)));
+        }
+        return partial(by);
+    }
+
+    private static boolean partial(TypedSpec written) {
+        return written instanceof com.legend.compiler.spec.typed.TypedCDate d
+                && !d.value().precision().atLeast(com.legend.values.PureDateLiteral.Precision.DAY);
+    }
+
+    private static boolean fullDate(TypedSpec side) {
+        Type t = held(side);
+        if (t == Type.Primitive.STRICT_DATE || t == Type.Primitive.DATE_TIME) {
+            return true;
+        }
+        TypedSpec by = heldBy(side);
+        if (by instanceof com.legend.compiler.spec.typed.TypedCollection list) {
+            return !list.elements().isEmpty() && list.elements().stream().allMatch(e -> full(heldBy(e)));
+        }
+        return full(by);
+    }
+
+    private static boolean full(TypedSpec written) {
+        return written.info().type() == Type.Primitive.STRICT_DATE || written.info().type() == Type.Primitive.DATE_TIME
+                || written instanceof com.legend.compiler.spec.typed.TypedCDate d
+                && d.value().precision().atLeast(com.legend.values.PureDateLiteral.Precision.DAY);
+    }
+
     /** {@link com.legend.compiler.spec.typed.HeldValues#valuesOf}: what a side's values are values of. */
     public static @com.legend.base.Nullable TypedSpec valuesOf(TypedSpec side) {
         return com.legend.compiler.spec.typed.HeldValues.valuesOf(side);
@@ -182,6 +237,32 @@ public final class EqualityClasses {
      * other pair differs.
      */
     private static Optional<Type[]> differing(Type l, Type r, ModelContext ctx) {
+        Type.RelationType ltab = Type.schemaView(l);
+        Type.RelationType rtab = Type.schemaView(r);
+        if (ltab != null && rtab != null) {
+            // two TABLES are compared column by column, matched by name (step 6B part 2, 2026-11-28): a column of
+            // whole numbers against one of Floats, or of Strings, is two types as the same two values are anywhere.
+            // Until then the tables' comparison read each cell as its own column's type and answered false when the
+            // query ran. Columns the two do not share, and columns that exist only when the query runs, are not this
+            // rule's: two tables of other columns are never equal, a fact answered by their names
+            if (ltab.isLateBound() || rtab.isLateBound()) {
+                return Optional.empty();
+            }
+            Optional<Type[]> exactOnly = Optional.empty();
+            for (Type.Column lc : ltab.columns()) {
+                for (Type.Column rc : rtab.columns()) {
+                    if (!lc.name().equals(rc.name())) {
+                        continue;
+                    }
+                    Optional<Type[]> inside = differing(lc.type(), rc.type(), ctx);
+                    if (inside.isPresent() && !(exactNumber(inside.get()[0]) && exactNumber(inside.get()[1]))) {
+                        return inside;
+                    }
+                    exactOnly = inside.isPresent() ? inside : exactOnly;
+                }
+            }
+            return exactOnly;
+        }
         if (l instanceof Type.GenericType gl && r instanceof Type.GenericType gr) {
             if (!(PlatformTypes.isPairCarrier(l) && PlatformTypes.isPairCarrier(r)
                     || PlatformTypes.isListCarrier(l) && PlatformTypes.isListCarrier(r)

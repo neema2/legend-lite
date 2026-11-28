@@ -152,7 +152,10 @@ public final class LiteCrossTypeRule implements CrossTypeRule {
         java.util.Optional<EqualityClasses.Crossing> known = EqualityClasses.heldCrossing(call.callee(), call.args(),
                 ctx);
         if (known.isEmpty()) {
-            return call;
+            // (one type by the types -- but a written year against a day or a date-time is never equal: a year is
+            // typed the abstract Date, and is neither)
+            return EqualityClasses.aPartialDateAgainstAFullOne(call.args().get(0), call.args().get(1))
+                    ? neverEqual(marked, call, call) : call;
         }
         EqualityClasses.Crossing c = known.get();
         TypedCrossTypeComparison crossing = new TypedCrossTypeComparison(call, c.kind(), c.operator(), c.left(),
@@ -167,15 +170,27 @@ public final class LiteCrossTypeRule implements CrossTypeRule {
             }
         }
         // (a side the caller gives as a whole family -- any number, any date -- against a type of another family is
-        // the call's mistake too: the two are never equal whatever each holds; the user, 2026-11-28)
-        if (marked.fixedByTheCall() && (!EqualityClasses.declaredOpen(call.args().get(0).info().type())
-                && !EqualityClasses.declaredOpen(call.args().get(1).info().type())
-                || EqualityClasses.acrossFamilies(c.left(), c.right()))) {
+        // the call's mistake too: the two are never equal whatever each holds; the user, 2026-11-28. By the types
+        // the caller DECLARED: a side given as Any is of no family and holds anything, so it is compared when the
+        // query runs -- read by the types the values hold, as it first was, a whole number and a String each given
+        // as Any were refused here, against the user's ruling of the same day, "Compared when query runs")
+        com.legend.compiler.element.type.Type left = call.args().get(0).info().type();
+        com.legend.compiler.element.type.Type right = call.args().get(1).info().type();
+        if (marked.fixedByTheCall() && (!EqualityClasses.declaredOpen(left) && !EqualityClasses.declaredOpen(right)
+                || EqualityClasses.acrossFamilies(left, right))) {
             // the caller's own columns, a type variable's values: this call makes the function compare two types,
             // which is the mistake a comparison written in the query is -- refused here, where the types are known
             throw crossing.refusalAtTheCall(marked.function());
         }
-        return switch (c.kind()) {
+        return neverEqual(marked, call, c.kind() == TypedCrossTypeComparison.Kind.ORDERING
+                ? byValueThenType(call, c, ctx) : call);
+    }
+
+    /** {@code call}, a comparison whose two sides are never equal, ANSWERED: false (an index: -1), each side still
+     *  evaluated where it may raise; {@code ordered} for an ordering, and the call itself for an assert. */
+    private static TypedSpec neverEqual(com.legend.compiler.spec.typed.TypedRunTimeComparison marked,
+            com.legend.compiler.spec.typed.TypedNativeCall call, TypedSpec ordered) {
+        return switch (marked.kind()) {
             // (the constant only where no side is a computation that may raise: Pure evaluates both sides before it
             // compares them, so [1, 2]->at(5)->cast(@Number) == 1.0 raises there -- the false that still evaluates
             // its sides otherwise; the user, 2026-11-27, "agreed". A side that is a computed LIST too, since the
@@ -195,7 +210,7 @@ public final class LiteCrossTypeRule implements CrossTypeRule {
                     ? new com.legend.compiler.spec.typed.TypedCBoolean(false, call.info()) : marked.answeredNeverEqual();
             case INDEX -> unevaluatedIsHarmless(call)
                     ? new com.legend.compiler.spec.typed.TypedCInteger(-1L, call.info()) : marked.answeredNeverEqual();
-            case ORDERING -> byValueThenType(call, c, ctx);
+            case ORDERING -> ordered;
             case ASSERT -> call;
         };
     }

@@ -329,6 +329,15 @@ final class Equalities {
                         ? List.of(args.get(0), PureSql.asList(args.get(1), false))
                         : List.of(PureSql.asList(args.get(0), false), args.get(1)));
             }
+            // the other side typed the abstract Date and HELD as a day or a date-time (a day under an upcast to
+            // Date): a year or a year-month is neither, so the two are never equal -- both still evaluated. The
+            // product's rule; until step 6B part 2 the database was handed the day against the year's text and
+            // refused it ("invalid date field format"; found by the type grid, 2026-11-28)
+            if (numbers == NumberFamilies.TWO_FAMILIES && other == Type.Primitive.DATE && (p0 == null || p1 == null)
+                    && (carriedAs(args.get(o), SqlType.Scalar.DATE)
+                            || carriedAs(args.get(o), SqlType.Scalar.TIMESTAMP))) {
+                return neverEqualButEvaluated(args.get(0), args.get(1));
+            }
             // Covers both a full-precision opposite side AND a
             // different-precision partial (whose static type is
             // also Date) — never equal.
@@ -351,7 +360,11 @@ final class Equalities {
         // where it stands alone)
         // (the lists for the product's rule alone: at a door the written precision is part of the value, and a list
         // of such texts was, and stays, the database's to refuse -- review 4 of slice 3a, finding 5)
-        List<SqlExpr> instants = asInstants(n, args, numbers == NumberFamilies.TWO_FAMILIES);
+        // (never where the query's own text says the two sides hold two kinds -- a date-time against a year: those
+        // are answered "never equal" below, each side evaluated as it is; read as an instant first, the year's text
+        // was a database's conversion error -- step 6B part 2, found by the type grid, 2026-11-28)
+        List<SqlExpr> instants = numbers == NumberFamilies.TWO_FAMILIES && apartByTheText(n) ? null
+                : asInstants(n, args, numbers == NumberFamilies.TWO_FAMILIES);
         List<SqlExpr> sides = instants == null ? args : instants;
         List<SqlExpr> cargs = List.of(
                 CastPolicy.comparisonWireOperand(n.args().get(0),

@@ -598,6 +598,21 @@ public final class Lowerer {
                 this::sqlTypeOf, instanceKeysOf, () -> "_cb" + aliasCounter++);
     }
 
+    /** {@code n}, a {@code removeDuplicates}, a {@code distinct} or an {@code isDistinct} over such containers
+     *  ({@link ComparedBy#withoutDuplicates}); null for any other call, and where the door named a rule for it. */
+    private @com.legend.base.Nullable SqlExpr distinctContainers(TypedNativeCall n, ColumnResolver columns) {
+        String callee = n.callee().qualifiedName();
+        boolean distinct = "meta::pure::functions::collection::isDistinct".equals(callee);
+        if (instanceKeysOf == null || n.args().size() != 1 || !(distinct
+                || "meta::pure::functions::collection::removeDuplicates".equals(callee)
+                || "meta::pure::functions::collection::distinct".equals(callee))
+                || !ComparedBy.container(n.args().get(0).info().type()) || !productsOwn(n)) {
+            return null;
+        }
+        return ComparedBy.withoutDuplicates(n.args().get(0), scalar(n.args().get(0), columns), distinct,
+                this::sqlTypeOf, instanceKeysOf, () -> "_cb" + aliasCounter++);
+    }
+
     /** {@code n}'s two sides, each ONE map, compared as values ({@link Equalities#sameMaps}); null for any other
      *  pair, and where the door named a rule for the call. */
     private @com.legend.base.Nullable SqlExpr sameMaps(TypedNativeCall n, ColumnResolver columns) {
@@ -4308,7 +4323,7 @@ public final class Lowerer {
                 if (ValueCollections.c1Singleton(c)) {
                     yield scalar(c.elements().get(0), columns);
                 }
-                SqlExpr arr = listLiteral(c, e -> scalar(e, columns));
+                SqlExpr arr = LiteralSpelling.dateTimesInOneCarrier(c, listLiteral(c, e -> scalar(e, columns)));
                 // pure LITERAL FLATTENING at CONSTRUCTION (audit-of-R1:
                 // consumer-site compaction was whack-a-mole — head/tail/
                 // drop/take/makeString all read raw slots): an element
@@ -4875,6 +4890,8 @@ public final class Lowerer {
                     && containers(n, columns, true) instanceof SqlExpr same -> same;
             // contains, in, indexOf over maps or over Lists that hold maps or objects: by the same reduction
             case TypedNativeCall n when amongContainers(n, columns) instanceof SqlExpr among -> among;
+            // removeDuplicates, distinct, isDistinct over them: each element by the same reduction
+            case TypedNativeCall n when distinctContainers(n, columns) instanceof SqlExpr kept -> kept;
             // F13c — every operation built on equal() over objects (docs/OBJECT_IDENTITY_2026_10_20.md §3.3): ONE
             // owner of the relation — the same canon the verdict layer byte-judges with. eq = identity (__id
             // compare); equal = key-tree canon (keyed) or identity (keyless). A claimed shape it cannot lower is

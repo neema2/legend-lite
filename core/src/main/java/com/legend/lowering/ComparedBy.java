@@ -212,6 +212,45 @@ final class ComparedBy {
                 : SqlExpr.Call.of(SqlFn.COALESCE, new SqlExpr.Membership(sought, reduced), new SqlExpr.BoolLit(false));
     }
 
+    /**
+     * {@code removeDuplicates}, {@code distinct} AND {@code isDistinct} OVER SUCH CONTAINERS (found by the grid,
+     * 2026-11-28): the deduplications hold to the one equality rule, so two maps that hold the same keyed object are
+     * one element. Each element reduced; {@code isDistinct} asks whether the reduced values are all distinct, and a
+     * deduplication keeps an element where the first whose reduced value is its own is itself ({@code
+     * Equalities.dateTimesByInstant}'s form). Until this the database deduplicated the containers as it holds them:
+     * a map by the order its entries were written in, an object inside by every field. Null where the elements are
+     * no such containers; refused by name where they have no typed comparison.
+     *
+     * @param distinct whether the call asks if the elements are all distinct, rather than for the list without its
+     *                 duplicates
+     */
+    static @com.legend.base.Nullable SqlExpr withoutDuplicates(com.legend.compiler.spec.typed.TypedSpec list,
+            SqlExpr listValue, boolean distinct, Function<Type, SqlType> sqlTypeOf,
+            Function<Type, @com.legend.base.Nullable EqualityKeys> keysOf, Supplier<String> fresh) {
+        if (!container(list.info().type()) || !list.info().multiplicity().isMany()) {
+            return null;
+        }
+        SqlType held = heldAs(list, listValue, true, sqlTypeOf);
+        Reduction each = of(list.info().type(), held, keysOf, fresh);
+        if (each == null) {
+            throw noTypedComparison(distinct ? "isDistinct" : "a deduplication", list, list);
+        }
+        if (each.asIs()) {
+            return null;
+        }
+        SqlExpr values = CollectionLanes.compacted(list, PureSql.asList(listValue, true));
+        SqlExpr reduced = each(values, held, each, fresh);
+        if (distinct) {
+            return SqlExpr.Call.of(SqlFn.ALL_DISTINCT, reduced);
+        }
+        String x = fresh.get();
+        String i = fresh.get();
+        return SqlExpr.Call.of(SqlFn.LIST_FILTER, values, new SqlExpr.Lambda(List.of(x, i),
+                SqlExpr.Call.of(SqlFn.EQUAL, SqlExpr.Call.of(SqlFn.LIST_POSITION, reduced,
+                        each.by().apply(SqlExpr.Column.of(null, x, held, true,
+                                com.legend.sql.OutputCol.Origin.DERIVED))), SqlExpr.Column.derived(null, i))));
+    }
+
     /** A whole number and a Decimal are one shape, two exact numbers compared by their value. */
     private static String exactOr(@com.legend.base.Nullable String leafClass) {
         return "Integer".equals(leafClass) || "Decimal".equals(leafClass) ? "exact number"

@@ -780,6 +780,25 @@ public final class UserCallInliner {
     // (the five original entries and every walled prelude body now live in
     // WalledBodies.REASONS — ONE list with reasons, batch 173)
 
+    /**
+     * {@code rewritten}, the argument {@code written} of a call of a function over type variables, with the upcast
+     * to {@code Any} the caller wrote over a written value KEPT (the user's ruling of 2026-11-28, "Compared when
+     * query runs"): the upcast is the caller's word that the value is of no stated type, so a comparison the
+     * function makes of it is answered by the type it holds when the query runs. The literal fold reads a written
+     * value under an upcast to a class as the value ({@code LiteralUnroll.fold}), and with the upcast gone the
+     * function was typed over a whole number and a String: {@code t::sameT(1->cast(@Any), '1'->cast(@Any))} was that
+     * call's compile error, where the same two computed were compared. Any other argument is as it was rewritten.
+     */
+    private static TypedSpec givenAsAny(TypedSpec written, TypedSpec rewritten, TypedUserCall call) {
+        return !call.callee().typeParameters().isEmpty() && rewritten != written
+                && written instanceof com.legend.compiler.spec.typed.TypedCast cast && !cast.wire()
+                && cast.target() instanceof com.legend.compiler.element.type.Type.ClassType any
+                && com.legend.compiler.element.type.PlatformTypes.isAny(any)
+                && LiteralUnroll.literal(rewritten).filter(l -> l instanceof LiteralUnroll.Scalar).isPresent()
+                ? new com.legend.compiler.spec.typed.TypedCast(rewritten, cast.target(), cast.info(), false)
+                : rewritten;
+    }
+
     private TypedSpec inlineCall(TypedUserCall call) {
         // THE PICK (untangle step 4a): the implementation table says what runs
         // this declaration. A rule or a form: the call stands as a NATIVE call
@@ -815,7 +834,7 @@ public final class UserCallInliner {
         }
         List<TypedSpec> args = new ArrayList<>(call.args().size());
         for (TypedSpec a : call.args()) {
-            args.add(rewrite(a));
+            args.add(givenAsAny(a, rewrite(a), call));
         }
         if (configMode || isStoreElementIdentity(call.callee().qualifiedName(), args)) {
             return (TypedUserCall) call.withChildren(args);

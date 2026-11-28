@@ -436,7 +436,7 @@ public final class EqualityMeasure {
                         // the other kind is not of -- a compile error, as a day against that kind is; the user,
                         // 2026-11-28: "For lite/product, the earlier issues caught the better I think")
                         out.add(new Sides(name, partial ? "F" : source.typedAs() == null ? "N"
-                                : source.typedAs().equals("Any") ? "F;generic=R" : "F",
+                                : "F",
                                 source.of().apply(l.a()), source.of().apply(r.a())));
                     }
                 }
@@ -735,8 +735,8 @@ public final class EqualityMeasure {
         out.add(new Sides("Number int and float", "F", "1->cast(@Number)", "1.0->cast(@Number)"));
         out.add(new Sides("Number int and decimal", "T", "1->cast(@Number)", "1D->cast(@Number)"));
         out.add(new Sides("Any same", "T", "1->cast(@Any)", "1->cast(@Any)"));
-        out.add(new Sides("Any int and string", "F;generic=R", "1->cast(@Any)", "'1'->cast(@Any)"));
-        out.add(new Sides("Any day and date-time", "F;generic=R", "%2020-01-01->cast(@Any)", "%2020-01-01T00:00:00->cast(@Any)"));
+        out.add(new Sides("Any int and string", "F", "1->cast(@Any)", "'1'->cast(@Any)"));
+        out.add(new Sides("Any day and date-time", "F", "%2020-01-01->cast(@Any)", "%2020-01-01T00:00:00->cast(@Any)"));
         // (as "Number int and float" above: the query's own upcast, compared when the query runs)
         out.add(new Sides("Date day and date-time", "F", "%2020-01-01->cast(@Date)", "%2020-01-01T00:00:00->cast(@Date)"));
         out.add(new Sides("max of a mixed list", "T", "[1, 2.0]->max()", "2.0"));

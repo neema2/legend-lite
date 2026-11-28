@@ -380,6 +380,47 @@ public final class LiteralSpelling {
         return null;
     }
 
+    /**
+     * A WRITTEN LIST OF DATE-TIMES, ITS ELEMENTS IN ONE CARRIER (step 6B part 2, found by the type grid, 2026-11-28):
+     * a date-time built to the hour or the minute is carried as its written text (it keeps how it prints), a written
+     * one as the TIMESTAMP it is, and a database that types its lists cannot hold the two in one list ({@code
+     * [date(2015, 4, 16, 14), %2015-04-16T14:00:00]} was a binder error on DuckDB wherever it stood). Where a list
+     * declared DateTime holds both, each WRITTEN date-time is spelled as its written text too ({@link
+     * #staticTemporalText}, the carrier a list of written date-times already takes on the value lanes), so the list
+     * is one of texts, which the comparisons read by their instants. A date-time the database COMPUTES beside one
+     * carried as its text has no written text: refused by name. Any other list is as it was built.
+     */
+    static SqlExpr dateTimesInOneCarrier(com.legend.compiler.spec.typed.TypedCollection c, SqlExpr built) {
+        if (c.info().type() != com.legend.compiler.element.type.Type.Primitive.DATE_TIME
+                || !(built instanceof SqlExpr.ArrayLit list)) {
+            return built;
+        }
+        boolean texts = list.elements().stream().anyMatch(e -> carried(e, SqlType.Scalar.TEMPORAL_TEXT));
+        boolean held = list.elements().stream().anyMatch(e -> carried(e, SqlType.Scalar.TIMESTAMP));
+        if (!texts || !held) {
+            return built;
+        }
+        List<SqlExpr> out = new java.util.ArrayList<>(list.elements().size());
+        for (SqlExpr e : list.elements()) {
+            if (!carried(e, SqlType.Scalar.TIMESTAMP)) {
+                out.add(e);
+                continue;
+            }
+            SqlExpr text = staticTemporalText(e, true);
+            if (text == null) {
+                throw new com.legend.error.NotImplementedException("a list of date-times that holds one built to the"
+                        + " hour or the minute beside one the database computes: the two are carried in two forms,"
+                        + " and no list holds both; not supported yet (build both with date(...), or write both)");
+            }
+            out.add(new SqlExpr.Cast(text, SqlType.Scalar.TEMPORAL_TEXT, SqlExpr.Reason.PRINT));
+        }
+        return new SqlExpr.ArrayLit(out);
+    }
+
+    private static boolean carried(SqlExpr e, SqlType type) {
+        return e.type() instanceof com.legend.sql.TypeFact.Typed t && t.type() == type;
+    }
+
     /** {@code text}, a Decimal's text, without the value lane's D-suffixed carrier's mark ({@code 1D} -> {@code 1}; a
      *  database's own text never ends in D): over the value's printed text, {@link #decimalCanon}'s. */
     static SqlExpr withoutDecimalMark(SqlExpr text) {

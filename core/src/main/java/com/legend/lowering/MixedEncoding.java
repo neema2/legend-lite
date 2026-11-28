@@ -565,8 +565,11 @@ final class MixedEncoding {
         if (of != null) {
             return kindOfElements(of);
         }
+        // (a cast to the type its value already has is the value too: %2020->cast(@Date) is the year -- step 6B
+        // part 2: read as "no kind named", a day against it was handed to the database, which refused the year)
         return spec instanceof com.legend.compiler.spec.typed.TypedCast c && !c.wire()
                 && c.target().equals(t) && (CastPolicy.isWidening(c.source().info().type(), t)
+                        || c.source().info().type().equals(t)
                         || t instanceof Type.ClassType) ? kindThroughUpcasts(c.source()) : null;
     }
 
