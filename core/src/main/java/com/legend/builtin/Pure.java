@@ -665,7 +665,14 @@ public final class Pure {
      *  door's two substitutes for {@code substring} were among them until 2026-11-26: they are rules the door's table
      *  names now, {@code lowering.NamedRule}, and no functions.) */
     public static final java.util.Set<String> COMPILER_OWN = java.util.Set.of(Lite.TYPE_RAISE, Lite.CELL_TEXT,
-            Lite.ASSERT_RAISE);
+            Lite.ASSERT_RAISE,
+            // SPIKE (slice 7): the doors' comparisons, which only the type-checker calls (builtin.Comparisons). By
+            // name here; a real slice adds each overload's id to COMPILER_OWN_IDS too
+            Lite.PKG + "equalAsWritten", Lite.PKG + "equalAsWrittenInPlace", Lite.PKG + "eqAsWritten",
+            Lite.PKG + "containsAsWritten", Lite.PKG + "inAsWritten", Lite.PKG + "indexOfAsWritten",
+            Lite.PKG + "removeDuplicatesAsWritten", Lite.PKG + "lessThanAsWritten",
+            Lite.PKG + "lessThanEqualAsWritten", Lite.PKG + "greaterThanAsWritten",
+            Lite.PKG + "greaterThanEqualAsWritten");
 
     private static String liteLocalName(String fqn) {
         return fqn.substring(Lite.PKG.length());
@@ -2619,7 +2626,7 @@ public final class Pure {
     public static final NativeFunctionDefinition AS_WRITTEN_REMOVE_DUPLICATES__T_MANY = signature("native function meta::legend::lite::removeDuplicatesAsWritten<T>(col:T[*]):T[*];");
     public static final NativeFunctionDefinition AS_WRITTEN_REMOVE_DUPLICATES__T_MANY__FUNCTION_0_1__FUNCTION_0_1 = signature("native function meta::legend::lite::removeDuplicatesAsWritten<T,V>(col:T[*], key:meta::pure::metamodel::function::Function<{T[1]->V[1]}>[0..1], eql:meta::pure::metamodel::function::Function<{V[1],V[1]->meta::pure::metamodel::type::Boolean[1]}>[0..1]):T[*];");
     public static final NativeFunctionDefinition AS_WRITTEN_REMOVE_DUPLICATES__T_MANY__FUNCTION_1 = signature("native function meta::legend::lite::removeDuplicatesAsWritten<T>(col:T[*], eql:meta::pure::metamodel::function::Function<{T[1],T[1]->meta::pure::metamodel::type::Boolean[1]}>[1]):T[*];");
-    public static final NativeFunctionDefinition AS_WRITTEN_EMPTY_BY_PLACE_EQUAL__ANY_MANY__ANY_MANY = signature("native function meta::legend::lite::equalAsWrittenEmptyByPlace(left:meta::pure::metamodel::type::Any[*], right:meta::pure::metamodel::type::Any[*]):meta::pure::metamodel::type::Boolean[1];");
+    public static final NativeFunctionDefinition AS_WRITTEN_EMPTY_BY_PLACE_EQUAL__ANY_MANY__ANY_MANY = signature("native function meta::legend::lite::equalAsWrittenInPlace(left:meta::pure::metamodel::type::Any[*], right:meta::pure::metamodel::type::Any[*]):meta::pure::metamodel::type::Boolean[1];");
     // the four orderings: ONE function each, typed Any as lite's own engine-vocabulary orderings are (Lite.LESS_THAN_ANY):
     // the rule reads the operands as typed, never the callee's declared parameters
     public static final NativeFunctionDefinition AS_WRITTEN_LESS_THAN__ANY_0_1__ANY_0_1 = signature("native function meta::legend::lite::lessThanAsWritten(left:meta::pure::metamodel::type::Any[0..1], right:meta::pure::metamodel::type::Any[0..1]):meta::pure::metamodel::type::Boolean[1];");
