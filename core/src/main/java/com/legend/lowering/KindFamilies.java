@@ -11,7 +11,8 @@ package com.legend.lowering;
  * way; the relation only says whether it may.
  *
  * <p>Until step 6B's slice 7 (T3, 2026-11-28) this was a flag, {@code NumberFamilies}, which the shared equality
- * also read as "is this the product's rule" in nine places; each comparison is a whole rule of its own now.
+ * also read as "is this the product's rule" in nine places; each comparison is a whole rule of its own now, lite's in
+ * its own files and a compatibility door's in {@link AsWritten}, which alone names {@link #EACH_TYPE}.
  */
 @FunctionalInterface
 interface KindFamilies {
@@ -23,7 +24,7 @@ interface KindFamilies {
             kind -> MixedEncoding.exactNumber(kind) ? "exact number" : MixedEncoding.family(kind);
 
     /** An Integer, a Float and a Decimal three types never equal to one another: interpreted legend-pure's answer on
-     *  every pair, which the compatibility doors' comparisons keep ({@code Scalars.threeNumberTypesAndWrittenDatePrecision}; the ruling:
+     *  every pair, which the compatibility doors' comparisons keep ({@link AsWritten}; the ruling:
      *  "legend-pure's and legend-engine's modes keep their own behaviour"). */
     static final KindFamilies EACH_TYPE = MixedEncoding::family;
 

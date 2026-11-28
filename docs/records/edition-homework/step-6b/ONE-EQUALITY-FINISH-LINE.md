@@ -108,12 +108,20 @@ the other databases' list forms.
   of its own function (`Comparisons.equalityOf`); a query typed under one door's setting and planned in another's
   style is refused (`planner.PlanEnv.refuseAnothersSetting`). T3: the flag `NumberFamilies` deleted, lite's equality
   one whole rule.
-- **Said plainly: T3 deleted nothing net.** The independent audit of the build counted it: the 16 files went down 6
-  lines, and beside them stand the compatibility doors' own equality (`Scalars.equalAsWritten`, 28 lines), the
-  reading a membership's rule is handed (`Scalars.Reading` and `asGiven`, 12 lines) and the kinds relation
-  (`lowering/KindFamilies`, 37 lines, where `NumberFamilies` was 30), in files the ledger does not count. Slice 7
-  moved the CHOICE out of lite's rule, which is what lets steps 2 and 3 be deletions; it is not itself one. Whether
-  those files are counted is the user's to say.
+- **Said plainly: slice 7 deleted no second statement of lite's own rule.** It moved the CHOICE out of lite's rule
+  and the compatibility doors' rules out of lite's files, which is what lets steps 2 and 3 be deletions. The 16
+  files are 13,423 lines, 47 fewer than 13,470, because the door-only step that stood in lite's equality file left
+  it; the doors' rules are not gone, they are one file, `lowering/AsWritten.java`, with the relation they compare
+  by (`lowering/KindFamilies.java`): 215 lines, counted by the ledger under their own number
+  (`OneEqualityLedgerTest.DOORS_RULES_LINES`).
+- **The layering, and its guard** (the user, 2026-11-28: "Why does scalars have any compatibility code in it at
+  all? Feels like we don't have the proper guards and we don't have the right design/architecture layering?"):
+  lite's own rules (`Equalities`, `Scalars`) hold no step for a door; a door's rule is whole in `AsWritten` and
+  calls by name the steps of lite's rule that it shares; no rule is handed "which door". The first cut passed
+  lite's reading of a membership into one shared rule body as a value (`Scalars.Reading`): the old flag's branch
+  in another shape, and removed. `ComparisonDoorReadsRatchetTest.theDoorsComparisonRulesAreOneFile` fails the
+  build where any other file after the type-checker names a door's function or the doors' relation of kinds; the
+  same guard pins the two readers of the planner's stamp.
 - **Dropped, by the user's rulings in the research's closing note:** the resolver slice (R) -- the store's own
   comparisons mean two things by position, and a function of their own would change no answer; and any pass that
   rebuilds a resolved tree (`lowering/SharedRelations` shares sub-queries by node identity). So what a comparison is

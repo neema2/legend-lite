@@ -45,7 +45,7 @@ import java.util.Map;
  * mapping's translation, a milestoning filter) is no mistake of theirs, and one written in a function's body is the
  * function's ({@code compiler.spec.EqualityClasses.notTheQuerys}: its author declared the side open, the word that
  * the values are compared when the query runs, and a library may refuse such a pair itself). And the product's own rule alone: a
- * compatibility door's comparison is a function of its own with its own rule ({@code Scalars.threeNumberTypesAndWrittenDatePrecision}), under
+ * compatibility door's comparison is a function of its own with its own rule ({@code lowering.AsWritten}), under
  * which such a comparison is the database's, as it was.
  */
 final class HeldKinds {

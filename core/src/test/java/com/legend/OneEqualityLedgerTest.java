@@ -61,17 +61,24 @@ class OneEqualityLedgerTest {
     // recognisers were edited in place).
     // 13,517 -> 13,622, the same day, T2: the registry with the doors' functions beside lite's (152 lines), on the
     // same word. The other 16 files are still 13,470 lines.
-    // 13,622 -> 13,673, the same day, T3 (the flag NumberFamilies deleted) and the registry's last entries: the 16
-    // files are 13,464 lines, 6 fewer than 13,470 -- lite's equality is one whole rule with no "is this the
-    // product's" branch -- and the registry is 209 lines with legend-engine's memberships, tdsContains and the equality
-    // a membership is defined by (the plan's 11.2 and the research's closing note; on the user's words "Registry we
+    // 13,622 -> 13,645, the same day, T3 (the flag NumberFamilies deleted) and the registry's last entries: the 16
+    // files are 13,423 lines, 47 fewer than 13,470 -- lite's equality is one whole rule with no "is this the product's"
+    // branch, and the door-only step that stood in lite's equality file (a built date's written precision) left it
+    // -- and the registry is 222 lines with legend-engine's memberships, tdsContains, relation::in and the equality a
+    // membership is defined by (the plan's 11.2 and the research's closing note; on the user's words "Registry we
     // just bumped pin" and "Bump the ledger pin for the registry's growth from this fix").
-    // SAID PLAINLY, what this number does not show (the independent audit of the slice, 2026-11-28): T3 deleted
-    // nothing net. The compatibility doors' own equality (Scalars.equalAsWritten, 28 lines) and the reading a
-    // membership's rule is handed (Scalars.Reading and asGiven, 12 lines) are in lowering/Scalars, and the kinds
-    // relation is lowering/KindFamilies (37 lines, where NumberFamilies was 30): files this ledger never counted.
-    // Whether they are counted here is the user's to say.
-    private static final int LINES = 13_673;
+    // SAID PLAINLY, what this number does not show: the compatibility doors' own rules are not deleted, they are
+    // one file of their own, counted below (DOORS_RULES_LINES). Slice 7 moved the CHOICE and the doors' rules out of
+    // lite's; it deleted no second statement of lite's own rule.
+    private static final int LINES = 13_645;
+
+    /** The lines of the compatibility doors' comparison rules ({@code lowering/AsWritten.java}) and of the relation
+     *  they compare by ({@code lowering/KindFamilies.java}): every line of comparison code that is not lite's own
+     *  (the user, 2026-11-28: "Why does scalars have any compatibility code in it at all? Feels like we don't have
+     *  the proper guards"). Counted apart so that neither number hides in the other; exact, and up only on the
+     *  user's word, as {@link #LINES}. First set with the file, the same day: no earlier number to compare with (the
+     *  rules were spread through {@code Scalars} and {@code Equalities}, uncounted and counted). */
+    private static final int DOORS_RULES_LINES = 215;
 
     /** The whole-side comparison's own forms ({@code SideEqualities.Pair.Form}): seven second implementations of
      *  "what is this kind compared by". The finish line is none: every kind reduced in one place. */
@@ -93,6 +100,12 @@ class OneEqualityLedgerTest {
                 + " (docs/records/edition-homework/step-6b/ONE-EQUALITY-FINISH-LINE.md)");
         assertEquals(LINES, lines, "the code that compares shrank to " + lines + ": lower the pin in this change, so"
                 + " the ledger says what is true");
+        long doors = Files.readAllLines(source("lowering/AsWritten.java")).size()
+                + Files.readAllLines(source("lowering/KindFamilies.java")).size();
+        assertTrue(doors <= DOORS_RULES_LINES, "the compatibility doors' comparison rules are " + doors + " lines,"
+                + " over their ceiling of " + DOORS_RULES_LINES + ": up only on the user's own word, quoted beside it");
+        assertEquals(DOORS_RULES_LINES, doors, "the doors' comparison rules shrank to " + doors
+                + ": lower the pin in this change");
     }
 
     @Test
