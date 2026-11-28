@@ -16,7 +16,8 @@ probe's whole output (`slice-7-engine-raw-2026-11-28.txt`). One line was READ in
    this shape slice 7 moves lite to legend-engine's answer. Nothing to preserve.
 2. **A milestoning snapshot fetched with a date built to the hour: legend-engine drops the hour and compares with
    midnight of that day.** The base answered "never equal" at the doors; after slice 7 lite compares by the instant
-   at every door. None of the three is another's answer. This one needs the user's ruling.
+   at every door. None of the three is another's answer. **Ruled by the user, 2026-11-28 ("Yes"): recorded as a register row,
+   not built.**
 3. **A membership over a mapped date-time column with a date built to the hour** (what slice 2's fix is about):
    legend-engine refuses `date(...)` in a store query, and for an hour LITERAL it again compares with midnight. So
    the base's "never equal" there was never legend-engine's answer; the fix keeps the base's answer, which is the
@@ -81,9 +82,9 @@ it compares the reference's text, not the row's key.
 |---|---|---|---|---|
 | `objectReferenceIn` under `!`, a key column empty | **read, not run:** legend-engine's door could drop the row (a bare `=`); lite's and legend-pure's kept it | **read, not run:** every door keeps it | keeps it (C2, run) | nothing: the new answer is legend-engine's |
 | The same kept as a value | not run here | not run here | `false` for every row (C3), its defect | not slice 7's; lite's answer there was not examined |
-| A snapshot fetched with `date(y,m,d,h)`, the column a TIMESTAMP | never equal: no row | by the instant: the row at that hour | compares with midnight (D6) | **the user's ruling and a register row**, or the door's equality carried to the snapshot filter |
+| A snapshot fetched with `date(y,m,d,h)`, the column a TIMESTAMP | never equal: no row | by the instant: the row at that hour | compares with midnight (D6) | a register row, no code (ruled by the user, 2026-11-28) |
 | A membership (`contains`, `in`) with `date(y,m,d,h)` | never equal | never equal, with the fix of the build specification's rule 6 | refuses `date(...)` (A3); an hour literal compares with midnight (A2) | the fix; the difference from legend-engine is older than slice 7 |
-| `tdsContains` with `date(y,m,d,h)` | never equal | by the instant, unless it gets the same fix | not run (the same generator as A) | the same fix, or the user's ruling |
+| `tdsContains` with `date(y,m,d,h)` | never equal | by the instant, unless it gets the same fix | not run (the same generator as A) | the same fix (ruled by the user, 2026-11-28: fixed now) |
 
 **Not run:** `tdsContains`; any database but H2; legend-pure (it has no store execution of its own to ask); what
 lite's doors answer for an hour LITERAL (`%2015-04-16T14`) inside a store query, which the record of 2026-11-27

@@ -29,21 +29,18 @@ rule a function and is told no door. The three pins of `ComparisonDoorReadsRatch
 | The order | T1, T2, T3 ("What's the real decision about order? Like why asking if obvious?") |
 | The base | "Other account says they going to roll back all their changes so we can start on whatever PR head you did measurements on": `4be6626b`, whose product sources `claude/one-equality` has file for file |
 
-**Waiting for the user (do not decide these in a slice):**
+**Ruled by the user on 2026-11-28, night: "Yes"**, to these five as they were put to them one by one:
 
-1. **Legend-engine's memberships as functions of their own** (`containsAsWrittenInPlace`, `inAsWrittenInPlace`; two
-   overloads each; 19 door functions, not 15). Ruled in the afternoon ("Four more functions to be exact for sure"),
-   questioned when it was framed as a signal to the resolver, re-argued on other grounds (section 3, rule 6) and
-   asked about once more ("Why is the 4 function thing not a hack?"). The corrected reference builds them, and
-   without them legend-engine's door changes an answer (section 5). Not confirmed since.
-2. **Slice R (a function of their own for the store's comparisons): recommended against** by the research and by
-   this session (section 8). The user's earlier ruling was to build it after T2; reversing that is theirs.
-3. **Three shapes whose answer at a door can differ from the base's after slice 7** (section 8): each needs the
-   user's word and a register row, or a run on the engine runner that says the base's answer was never upstream's.
-4. **The line ledger at T2.** **run** (line counts of `OneEqualityLedgerTest.COMPARISON_CODE`'s 17 files): 13,470
-   on `4be6626b`, 13,517 on `claude/one-equality` (the pin), 13,653 on the corrected reference. The 136 lines over
-   are all `builtin/Comparisons` (183 lines there, 47 in T1): the pairing of each door's function with lite's, and
-   `equalityOf`. The other 16 files are line for line the base's total. The pin goes up on the user's own word alone.
+1. **The door functions the fix needs: 19, plus `tdsContains`'s.** Legend-engine's memberships are functions of
+   their own (`containsAsWrittenInPlace`, `inAsWrittenInPlace`; two overloads each).
+2. **The line ledger's pin goes up for the registry's growth from the fix.** **run** (line counts of
+   `OneEqualityLedgerTest.COMPARISON_CODE`'s 17 files): 13,470 on `4be6626b`, 13,517 on `claude/one-equality` at T1.
+   On `claude/one-equality` at `343d95eaf` the registry is 143 lines; the membership half of the fix written onto it
+   (unbuilt, `claude/slice7-research-on-one-equality-fix`) makes it 197. `tdsContains` adds more.
+3. **The resolver slice (R) is dropped** (section 8).
+4. **`tdsContains` is fixed now,** in the same change as the memberships: door functions for it, its derived
+   equality from the registry.
+5. **The milestoning snapshot shape is recorded, not built** (section 8): a register row, no code.
 
 ## 3. The design, as rules
 
@@ -203,7 +200,14 @@ hold a content id (`fn:<hash>:<length>`, from `resolver/FunctionBodyRows.scopeId
 changes with the callee's name. Anything else is a finding to bring to the user, not a reason to add a pass.
 
 **The corrected reference `0064e9e8`:** the guards and the edge tests are run (section 5). Every suite with the
-recorder was running when this was written; the result is added to this section when it ends.
+recorder was NOT run on it: that run was stopped when the program's own T2 and T3 arrived, to check those instead.
+
+**The program's branch, `claude/one-equality` at `343d95eaf` (T1 to T3 as its author built them; run here with the
+recorder on it, `claude/slice7-research-on-one-equality-measured`):** the membership test of section 5 **fails** (18
+pass, 1 fails: 15 functions, and `resolver/Substitution` still builds the derived equality with lite's function).
+Both corpora pass; against the baseline the SQL differs in 20 of 2,433 tests on DuckDB and 19 of 2,305 on H2, the
+tests named above and no other, 119 and 127 characters fewer. PCT, the edge tests, the edge net, the guards and
+lite's main suite were not run there by this research.
 
 **Mapping code is reached by the swap** (**run**, the origin probe, DuckDB corpus, legend-engine's door): of 23,212
 comparisons in relational mapping code, 22,659 are a door's function; the other 553 are the mapping language's own
@@ -249,17 +253,15 @@ verbatim, a plain `=` (`lowering/NullSemantics.verbatim`; a union's join-back de
 true); elsewhere they take lite's rule (null-safe between two nullable columns). So one function with one meaning
 cannot replace them, and a function of their own would change no answer. **Recommendation: do not build slice R.**
 
-After slice 7 with rule 6, three shapes can answer differently at a door from the base. No run meets any of them:
+After slice 7 with rule 6, three shapes could answer differently at a door from the base. Legend-engine was asked
+(**run**, 4.145.0 over H2, `slice-7-engine-answers-2026-11-28.md` beside this file) and the user ruled (section 2):
 
-1. the equality derived from `tdsContains` (no comparison family, so no door's function): a needle that is a date
-   built to the hour or the minute against a date-time column; two sides that may both be empty;
-2. `objectReferenceIn` over several key columns, under `!` or kept as a value, with a key column that may be empty
-   (legend-engine's a bare `=`, the others `COALESCE(..., FALSE)`);
-3. a milestoning snapshot's equality (`resolver/TemporalFrame.stampWithBlock`) where the program's fetch date is
-   built to the hour or the minute and the snapshot column is no `DATE`.
+| Shape | The base, at the doors | After slice 7 | Legend-engine | Closed by |
+|---|---|---|---|---|
+| The equality derived from `tdsContains` | the door's rule | lite's, unless fixed | not run (the same generator as a membership) | **the fix:** door functions for `tdsContains` (ruling 4) |
+| `objectReferenceIn` over several key columns, under `!`, a key column empty | legend-engine's door could drop the row (**read**) | every door keeps it (**read**) | keeps it (**run**) | nothing: the new answer is legend-engine's |
+| A milestoning snapshot (`resolver/TemporalFrame.stampWithBlock`) fetched with a date built to the hour, the column a date-time | never equal | by the instant | drops the hour and compares with midnight (**run**) | **a register row, no code** (ruling 5) |
 
-**Not known:** whether the base's answers for these were ever upstream's. The doors' rule "a date built to the hour
-is never equal to a full date-time" was run on legend-pure and on legend-engine's own Java, never on a query
-legend-engine sends to a database. The base applied it to the store's side only because its table matched every
-`equal` by id. A run on the engine runner (`docs/result-boundary-homework/README.md` section 7) decides each; until
-then each is open and is the user's.
+For a membership with `date(y,m,d,h)` legend-engine refuses `date(...)` inside a store query and compares an hour
+literal with midnight (**run**). The fix keeps the base's "never equal", the meaning the door gives the comparison
+outside a store; that difference from legend-engine is older than slice 7 and needs its register row if it has none.
