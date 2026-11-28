@@ -241,10 +241,18 @@ public final class Equality {
      *  {@code 1.5D} and {@code 1.50D}, sorted apart by their text and failed a pair the database judge holds). */
     public static boolean sameElements(List<Typed> e, List<Typed> a, HostRules rules) {
         List<Typed> es = sorted(e, rules), as = sorted(a, rules);
-        int k = (int) es.stream().takeWhile(t -> !(t.value() instanceof Map<?, ?>)).count();
-        return e.size() == a.size() && k == as.stream().takeWhile(t -> !(t.value() instanceof Map<?, ?>)).count()
+        // (a List inside the list -- list([1, 2]) -- has no value order either: matched as the instances and maps
+        // are. Until step 6B part 2 the sort refused it, "sort over java.util.ArrayList", and the host judged no
+        // assertSameElements over Lists, where the database's judge does; found by the grid, 2026-11-28)
+        int k = (int) es.stream().takeWhile(t -> !unordered(t.value())).count();
+        return e.size() == a.size() && k == as.stream().takeWhile(t -> !unordered(t.value())).count()
                 && ordered(es.subList(0, k), as.subList(0, k), rules)
                 && rowMultiset(es.subList(k, es.size()), as.subList(k, as.size()), 1, rules);
+    }
+
+    /** Whether {@code v} is a value with no order of its own: an instance or a map, or a List. */
+    private static boolean unordered(@com.legend.base.Nullable Object v) {
+        return v instanceof Map<?, ?> || v instanceof List<?>;
     }
 
     /** A grid's flat cells paired with their COLUMN kinds (cycling per
@@ -313,6 +321,7 @@ public final class Equality {
             case Boolean b -> 3;
             case com.legend.values.PureDateLiteral d -> 4;
             case Map<?, ?> m -> 5;
+            case List<?> l -> 5;
             case LiteWords.Kinded k -> 6;   // a Variant's JSON, an enumeration's value (S401, S169)
             default -> throw new Unjudged("sort over " + v.getClass().getName());
         };

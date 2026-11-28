@@ -156,17 +156,18 @@ final class ComparedBy {
     }
 
     /**
-     * TWO LISTS OF CONTAINERS THE SAME, IN ORDER ({@code ==} where a side holds many): the one "same values"
-     * instruction over the two lists, each container reduced. Null where the elements are no such containers.
+     * TWO LISTS OF CONTAINERS THE SAME, IN ORDER ({@code ==} where a side holds many) OR IN ANY ORDER ({@code
+     * hasSameElements}, {@code anyOrder}): the one "same values" instruction over the two lists, each container
+     * reduced. Null where the elements are no such containers.
      */
     static @com.legend.base.Nullable SqlExpr sameMany(com.legend.compiler.spec.typed.TypedNativeCall n,
-            List<SqlExpr> sides, Function<Type, SqlType> sqlTypeOf,
+            List<SqlExpr> sides, boolean anyOrder, Function<Type, SqlType> sqlTypeOf,
             Function<Type, @com.legend.base.Nullable EqualityKeys> keysOf, Supplier<String> fresh) {
         com.legend.compiler.spec.typed.TypedSpec l = n.args().get(0);
         com.legend.compiler.spec.typed.TypedSpec r = n.args().get(1);
         boolean lMany = l.info().multiplicity().isMany();
         boolean rMany = r.info().multiplicity().isMany();
-        if (!(container(l.info().type()) && container(r.info().type())) || !(lMany || rMany)) {
+        if (!(container(l.info().type()) && container(r.info().type())) || !(anyOrder || lMany || rMany)) {
             return null;
         }
         SqlType lHeld = heldAs(l, sides.get(0), lMany, sqlTypeOf);
@@ -174,9 +175,9 @@ final class ComparedBy {
         Reduction lBy = of(l.info().type(), lHeld, keysOf, fresh);
         Reduction rBy = of(r.info().type(), rHeld, keysOf, fresh);
         if (lBy == null || rBy == null || !lBy.shape().equals(rBy.shape())) {
-            throw noTypedComparison("==", l, r);
+            throw noTypedComparison(anyOrder ? "hasSameElements" : "==", l, r);
         }
-        return SqlExpr.Call.of(SqlFn.SAME_IN_ORDER,
+        return SqlExpr.Call.of(anyOrder ? SqlFn.SAME_IN_ANY_ORDER : SqlFn.SAME_IN_ORDER,
                 each(CollectionLanes.compacted(l, PureSql.asList(sides.get(0), lMany)), lHeld, lBy, fresh),
                 each(CollectionLanes.compacted(r, PureSql.asList(sides.get(1), rMany)), rHeld, rBy, fresh));
     }

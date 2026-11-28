@@ -548,7 +548,8 @@ public final class Lowerer {
             return null;
         }
         List<SqlExpr> sides = List.of(scalar(n.args().get(0), columns), scalar(n.args().get(1), columns));
-        return many ? ComparedBy.sameMany(n, sides, this::sqlTypeOf, instanceKeysOf, () -> "_cb" + aliasCounter++)
+        return many ? ComparedBy.sameMany(n, sides, false, this::sqlTypeOf, instanceKeysOf,
+                () -> "_cb" + aliasCounter++)
                 : ComparedBy.sameOnes(n, sides, this::sqlTypeOf, instanceKeysOf, () -> "_cb" + aliasCounter++);
     }
 
@@ -4862,6 +4863,18 @@ public final class Lowerer {
                 SqlExpr instances = sameInstances(n, true, columns);
                 if (instances != null) {
                     yield instances;
+                }
+                // two lists of containers (maps, Lists that hold maps or objects): each reduced to what it is
+                // compared by, the instruction in any order over the two (step 6B part 2; == of them is in order)
+                if (instanceKeysOf != null && n.args().size() == 2
+                        && ComparedBy.container(n.args().get(0).info().type())
+                        && ComparedBy.container(n.args().get(1).info().type()) && productsOwn(n)) {
+                    SqlExpr held = ComparedBy.sameMany(n, List.of(scalar(n.args().get(0), columns),
+                            scalar(n.args().get(1), columns)), true, this::sqlTypeOf, instanceKeysOf,
+                            () -> "_cb" + aliasCounter++);
+                    if (held != null) {
+                        yield held;
+                    }
                 }
                 SqlExpr planned = wholeSides(n);
                 if (planned == null) {

@@ -128,7 +128,15 @@ final class JudgmentFacts {
     static HostJudgment.SideFacts sideFacts(TypedSpec s) {
         Type t = sideType(s);
         return new HostJudgment.SideFacts(EqualityKeys.fqnOf(t), kindOf(t), AssertVerdicts.isAnyStamped(s),
-                PlatformTypes.isNil(t), PlatformTypes.isMapCarrier(t), AssertVerdicts.typeName(s), t.typeName());
+                PlatformTypes.isNil(t), PlatformTypes.isMapCarrier(t), exactKeys(t), AssertVerdicts.typeName(s),
+                t.typeName());
+    }
+
+    /** Whether {@code t} is a map keyed by exact numbers: whole numbers or Decimals. */
+    private static boolean exactKeys(Type t) {
+        return PlatformTypes.isMapCarrier(t) && t instanceof Type.GenericType g && g.arguments().size() == 2
+                && (g.arguments().get(0) == Type.Primitive.INTEGER || g.arguments().get(0) == Type.Primitive.DECIMAL
+                        || g.arguments().get(0) instanceof Type.PrecisionDecimal);
     }
 
     /** A side's type for the judges: its own, or where it is declared Any and is a cast of a Variant (written

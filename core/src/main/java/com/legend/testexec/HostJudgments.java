@@ -327,14 +327,68 @@ final class HostJudgments {
                 : judge(j, sides.get(), message, run);
     }
 
+    /**
+     * {@code side}'s maps with their keys by VALUE, where planning says they are exact numbers ({@code
+     * SideFacts.exactKeys}): a map's keys reach the host as their texts, and {@code 1.0} and {@code 1.00} are one
+     * Decimal, {@code 1} and {@code 1.0} one exact number -- each key compared by its number and still written as
+     * its text ({@link ExactKey}). Until step 6B
+     * part 2 the texts were compared, and two maps the database's judge and the product call the same failed here
+     * (found by the grid, 2026-11-28). A key that is no number's text is left as it is (it then matches nothing).
+     */
+    /** A map's key that is an exact number: the same key as another by its {@code value}, written in a record as
+     *  the text it arrived in ({@code written}). */
+    private record ExactKey(java.math.BigDecimal value, String written) {
+
+        @Override
+        public boolean equals(@com.legend.base.Nullable Object other) {
+            return other instanceof ExactKey k && value.compareTo(k.value) == 0;
+        }
+
+        @Override
+        public int hashCode() {
+            return value.hashCode();   // (trailing zeros stripped where it is made: one value, one hash)
+        }
+
+        @Override
+        public String toString() {
+            return written;
+        }
+    }
+
+    private static List<Object> keysByValue(HostJudgment.SideFacts facts, List<Object> side) {
+        if (!facts.exactKeys()) {
+            return side;
+        }
+        List<Object> out = new ArrayList<>(side.size());
+        for (Object v : side) {
+            if (!(v instanceof java.util.Map<?, ?> m)) {
+                out.add(v);
+                continue;
+            }
+            java.util.Map<Object, Object> byValue = new java.util.LinkedHashMap<>();
+            for (java.util.Map.Entry<?, ?> entry : m.entrySet()) {
+                Object key = entry.getKey();
+                try {
+                    key = new ExactKey(new java.math.BigDecimal(String.valueOf(key)).stripTrailingZeros(),
+                            String.valueOf(key));
+                } catch (NumberFormatException notANumber) {
+                    // left as it is
+                }
+                byValue.put(key, entry.getValue());
+            }
+            out.add(byValue);
+        }
+        return out;
+    }
+
     /** Two sides as upstream's {@code equal} sees them (X5; {@code EqualityUtilities}): a class-kind side's JSON text
      *  decoded to its structure, then a keyed class's instances restricted to their classifier and keys, any other's
      *  whole (its identity read with it) -- the one rule assertEquals, assertSameElements and assertContains judge by. */
     static List<List<Object>> asEqualSees(HostJudgment.Keys keys, HostJudgment.SideFacts ef, HostJudgment.SideFacts af,
             List<Object> eRaw, List<Object> aRaw) {
         // (a Variant cast to Any is a Variant in its facts, read at planning: JudgmentFacts.sideType)
-        List<Object> e = LiteWords.enumNames(ef, af, structuredSide(ef, eRaw));
-        List<Object> a = LiteWords.enumNames(af, ef, structuredSide(af, aRaw));
+        List<Object> e = keysByValue(ef, LiteWords.enumNames(ef, af, structuredSide(ef, eRaw)));
+        List<Object> a = keysByValue(af, LiteWords.enumNames(af, ef, structuredSide(af, aRaw)));
         if (LIST.equals(ef.classFqn()) && LIST.equals(af.classFqn()) && !keys.byClass().isEmpty()) {
             // (two Lists that hold keyed objects: a List's values on the wire are its elements, each restricted to
             // its own class's keys -- never to the List's own "keys", its values)

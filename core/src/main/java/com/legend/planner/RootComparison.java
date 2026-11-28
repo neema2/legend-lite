@@ -161,6 +161,14 @@ final class RootComparison {
                     + " comparison here (" + left.info().type().typeName() + " and " + right.info().type().typeName()
                     + "): not supported yet -- write their values in one type");
         }
+        if (compared == null && anyOrder && SideEqualities.container(valueType(left))
+                && SideEqualities.container(valueType(right))) {
+            // two lists of containers in any order (maps, Lists that hold maps or objects; step 6B part 2): no
+            // statement of their own -- the lowering reduces each container to what it is compared by and writes
+            // the one "same values" instruction in any order over the two, or refuses the pair by name
+            // (ComparedBy.sameMany). Until this hasSameElements of them was refused here, where == of them answers
+            return null;
+        }
         return compared == null ? unplanned(anyOrder, "its sides (" + valueType(left).typeName() + " and "
                 + valueType(right).typeName() + ") have no typed comparison") : answer(compared, negated);
     }

@@ -687,6 +687,7 @@ final class HostJson {
         o.put("anyStamped", x.anyStamped());
         o.put("nil", x.nil());
         o.put("mapCarrier", x.mapCarrier());
+        o.put("exactKeys", x.exactKeys());
         o.put("typeName", x.typeName());
         o.put("declared", x.declared());
         return o;
@@ -698,9 +699,11 @@ final class HostJson {
         boolean v_anyStamped = bool(field(o, "anyStamped", "SideFacts"));
         boolean v_nil = bool(field(o, "nil", "SideFacts"));
         boolean v_mapCarrier = bool(field(o, "mapCarrier", "SideFacts"));
+        boolean v_exactKeys = bool(field(o, "exactKeys", "SideFacts"));
         String v_typeName = str(field(o, "typeName", "SideFacts"));
         String v_declared = str(field(o, "declared", "SideFacts"));
-        return new HostJudgment.SideFacts(v_classFqn, v_kind, v_anyStamped, v_nil, v_mapCarrier, v_typeName, v_declared);
+        return new HostJudgment.SideFacts(v_classFqn, v_kind, v_anyStamped, v_nil, v_mapCarrier, v_exactKeys, v_typeName,
+                v_declared);
     }
 
     static Map<String, Object> wKeys(HostJudgment.Keys x) {

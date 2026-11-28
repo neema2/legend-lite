@@ -30,10 +30,12 @@ public sealed interface HostJudgment permits HostJudgment.AllRows, HostJudgment.
         HostJudgment.Negated {
 
     /** The static facts of one side's typed argument the equality arms read: the keyed class it declares (null for a
-     *  non-class side), its kind class, whether it is Any-stamped, Nil-typed, a map carrier; its type's name for the
-     *  census, and the declared type's name its values are judged by. */
+     *  non-class side), its kind class, whether it is Any-stamped, Nil-typed, a map carrier; whether it is a map
+     *  keyed by EXACT numbers (whole numbers or Decimals: a map's keys reach the host as their texts, and two exact
+     *  numbers are one key by their value, {@code 1.0D} and {@code 1.00D} -- step 6B part 2, 2026-11-28); its type's
+     *  name for the census, and the declared type's name its values are judged by. */
     record SideFacts(@Nullable String classFqn, @Nullable KindClass kind, boolean anyStamped, boolean nil,
-            boolean mapCarrier, String typeName, String declared) {
+            boolean mapCarrier, boolean exactKeys, String typeName, String declared) {
     }
 
     /**

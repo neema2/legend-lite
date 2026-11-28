@@ -191,12 +191,18 @@ public final class DatabaseJudge {
         // host reads it are compared as typed values, their failure recorded by the host's builders from the values
         // the pair's typed kinds (JudgmentFacts.typedPair: two number kinds unequal unless empty, S127; a date by its
         // kind and its instant, S399)
-        if (!anyAny && !canonicalOrder && com.legend.lowering.SideEqualities.containerOrList(eSpec.info().type())
-                && com.legend.lowering.SideEqualities.containerOrList(aSpec.info().type())) {
+        // (in any order -- assertSameElements -- for the containers the product reduces alone: the product's
+        // hasSameElements of the two; a List of plain values in any order stays with the judge's member)
+        if (!anyAny && (canonicalOrder ? com.legend.lowering.SideEqualities.container(eSpec.info().type())
+                && com.legend.lowering.SideEqualities.container(aSpec.info().type())
+                : com.legend.lowering.SideEqualities.containerOrList(eSpec.info().type())
+                && com.legend.lowering.SideEqualities.containerOrList(aSpec.info().type()))) {
             // two sides of containers (maps, Lists that hold maps or objects; step 6B part 2): the product's own
             // comparison of the two, each side bound once -- lowering.ComparedBy reduces each to what it is compared
             // by, in a query and here. Where the product has no typed comparison it refuses by name: unjudged
-            TypedSpec same = com.legend.compiler.spec.VerdictQueries.sameSides(eSpec, aSpec, specs, env.assertAt());
+            TypedSpec same = canonicalOrder
+                    ? com.legend.compiler.spec.VerdictQueries.sameElements(eSpec, aSpec, specs, env.assertAt())
+                    : com.legend.compiler.spec.VerdictQueries.sameSides(eSpec, aSpec, specs, env.assertAt());
             TypedSpec eSide = eSpec;
             TypedSpec aSide = aSpec;
             com.legend.lowering.VerdictSql.TypedRow typed;
@@ -210,7 +216,7 @@ public final class DatabaseJudge {
             }
             if (typed != null) {
                 return runTyped(name, typed, new com.legend.testexecutionplan.RootLoop.Report(
-                        com.legend.testexecutionplan.RootLoop.Family.equality(false, false), wantEqual,
+                        com.legend.testexecutionplan.RootLoop.Family.equality(canonicalOrder, false), wantEqual,
                         JudgmentFacts.sideFacts(eSpec), JudgmentFacts.sideFacts(aSpec), null, -1), runOn);
             }
         }
