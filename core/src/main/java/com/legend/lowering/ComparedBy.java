@@ -213,8 +213,9 @@ final class ComparedBy {
     }
 
     /** A whole number and a Decimal are one shape, two exact numbers compared by their value. */
-    private static @com.legend.base.Nullable String exactOr(@com.legend.base.Nullable String leafClass) {
-        return "Integer".equals(leafClass) || "Decimal".equals(leafClass) ? "exact number" : leafClass;
+    private static String exactOr(@com.legend.base.Nullable String leafClass) {
+        return "Integer".equals(leafClass) || "Decimal".equals(leafClass) ? "exact number"
+                : leafClass == null ? "a value with no typed class" : leafClass;
     }
 
     /** Whether a value of type {@code t} is a CONTAINER whose own comparison a database gets wrong: a map (its

@@ -381,8 +381,10 @@ final class HostJudgments {
      *  restricted to its classifier and its keys ({@link #restrictOne}); a map or a list on the way is walked. */
     private static Object insideRestricted(Object v, HostJudgment.Keys keys) {
         if (v instanceof java.util.Map<?, ?> m) {
-            if (m.get(com.legend.sql.SqlExpr.SYNTHETIC_TYPE) instanceof String own && keys.byClass().get(own) != null) {
-                return restrictOne(m, keys.byClass().get(own), keys);
+            var ownKeys = m.get(com.legend.sql.SqlExpr.SYNTHETIC_TYPE) instanceof String own
+                    ? keys.byClass().get(own) : null;
+            if (ownKeys != null) {
+                return restrictOne(m, ownKeys, keys);
             }
             java.util.Map<Object, Object> walked = new java.util.LinkedHashMap<>();
             for (java.util.Map.Entry<?, ?> entry : m.entrySet()) {

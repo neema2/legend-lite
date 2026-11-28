@@ -210,9 +210,10 @@ final class SameValuesForm {
      *  how its value is built), anything else by the type it states. */
     private static @com.legend.base.Nullable String built(SqlExpr element) {
         if (element instanceof SqlExpr.StructLit struct) {
-            List<String> fields = new ArrayList<>();
+            List<@com.legend.base.Nullable String> fields = new ArrayList<>();
             for (SqlExpr.StructLit.Field f : struct.fields()) {
-                fields.add(f.declared() != null ? scaleOf(f.declared()) : built(f.value()));
+                SqlType declared = f.declared();
+                fields.add(declared != null ? scaleOf(declared) : built(f.value()));
             }
             return joined(fields);
         }
@@ -224,7 +225,7 @@ final class SameValuesForm {
     private static @com.legend.base.Nullable String joined(List<@com.legend.base.Nullable String> places) {
         StringBuilder scales = new StringBuilder();
         boolean any = false;
-        for (String one : places) {
+        for (@com.legend.base.Nullable String one : places) {
             any |= one != null;
             scales.append(scales.isEmpty() ? "" : ", ").append(one == null ? "-" : one);
         }
@@ -239,10 +240,17 @@ final class SameValuesForm {
             return scaleOf(list.element());
         }
         if (of instanceof SqlType.Struct struct) {
-            return joined(struct.fields().stream().map(f -> scaleOf(f.type())).toList());
+            List<@com.legend.base.Nullable String> fields = new ArrayList<>();
+            for (SqlType.Struct.Field f : struct.fields()) {
+                fields.add(scaleOf(f.type()));
+            }
+            return joined(fields);
         }
         if (of instanceof SqlType.Map map) {
-            return joined(java.util.Arrays.asList(scaleOf(map.key()), scaleOf(map.value())));
+            List<@com.legend.base.Nullable String> entry = new ArrayList<>();
+            entry.add(scaleOf(map.key()));
+            entry.add(scaleOf(map.value()));
+            return joined(entry);
         }
         return of == SqlType.Scalar.INTEGER || of == SqlType.Scalar.BIGINT || of == SqlType.Scalar.HUGEINT ? "0" : null;
     }
