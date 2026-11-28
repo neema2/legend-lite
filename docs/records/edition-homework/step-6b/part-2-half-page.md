@@ -417,8 +417,21 @@ holds nothing; a computed list of no object, map, Pair or List under `==`, `isDi
   `exec.JdbcDecode`): the list is declared the parent's class and built with the child's extra field, so its
   declared layout and its value disagree. It is a list that holds two KINDS of thing -- the question the mixed
   lists ask of a list's carrier, for classes -- and goes with them.
-- Objects read from a database table cannot be compared as values at all (`$r == $r` in a filter, `==` of two
-  extents): refused by name, a boundary of the product, not of its equality.
+- **Objects read from a database table** (the user, the same evening: "Why don't values and objects from database
+  work?"). VALUES do: every pair of column kinds, a column in a list, and whole sides read through a class
+  (`t::R.all()->sortBy(...)->map(r | $r.id) == [1, 2, 3]`, `contains`, `hasSameElements`, two projected tables) are
+  planned by the product and judged by both checkers; what refused them was the measure's own road, which asks a
+  bare value as a test body's last line, and the test planner admits no such line through a class's extent
+  (`testplan.BodyClass`, "a value through a user class's extent"). The author had read that refusal as the
+  product's. OBJECTS do not, and it is no part of what part 2 built: an object read whole from a store travels as
+  the JSON of its mapped columns and carries NO identity (`docs/OBJECT_IDENTITY_2026_10_20.md`, section 3, case 2:
+  "a later phase, measured against the engine first" -- legend-engine gives each row's object the mapping's primary
+  key). Measured on DuckDB, 2026-11-28: `==` of two sorted lists of them, `hasSameElements` and `removeDuplicates`
+  answer, by the text of every mapped column (not by keys, not by identity); `contains` is a database error
+  (`list_contains(VARCHAR, VARCHAR)`); two single objects (`...->toOne() == ...->toOne()`) are refused with the
+  message for an unordered list; `$r == $r` inside a filter is refused ("object-space use of the instance
+  variable"); the database checker leaves every such assert unjudged ("keyless-instance"), the host compares every
+  field. Its own piece: the identity of a row's object (the primary key), upstream's answers run first.
 - The database checker leaves objects whose key holds many values unjudged (the host and the product answer).
 - On a failing `assertEquals(list([]), list([1]))` the two checkers' records write the actual side differently
   (`[[1]]` and `[1]`); the verdicts agree.

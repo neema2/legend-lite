@@ -315,7 +315,7 @@ public final class SideEqualities {
         SqlQuery eRows = valueRows(eWrapped);
         SqlQuery aRows = valueRows(aWrapped);
         return eRows == null || aRows == null ? null
-                : bound(eRows, eKind, eOne, false, aRows, aKind, aOne, false, false, same);
+                : bound(eRows, eKind, eOne, false, aRows, aKind, aOne, false, false, true, same);
     }
 
     /** Whether a value of type {@code t} is a container whose comparison the product makes by a reduction
@@ -333,6 +333,17 @@ public final class SideEqualities {
     /** {@link #boundOnce}'s statement over two sides' typed rows. */
     private static Compared bound(SqlQuery eRows, Type eKind, boolean eOne, boolean eTracked, SqlQuery aRows,
             Type aKind, boolean aOne, boolean aTracked, boolean nil,
+            java.util.function.BiFunction<Bound, Bound, SqlExpr> same) {
+        return bound(eRows, eKind, eOne, eTracked, aRows, aKind, aOne, aTracked, nil, false, same);
+    }
+
+    /** {@link #bound}; {@code listsNeverNone}: a many-valued side's list folded from no rows is bound as the EMPTY
+     *  list, never as no list -- for sides of containers, whose comparison the product may write as the database's
+     *  own {@code =} of two list values (two lists of Lists), which is "unknown" for a list that is none (found by
+     *  the grid's empty containers, 2026-11-28: an assert of two computed lists of no Lists failed with "a failed
+     *  typed row's verdict is false, not null"). */
+    private static Compared bound(SqlQuery eRows, Type eKind, boolean eOne, boolean eTracked, SqlQuery aRows,
+            Type aKind, boolean aOne, boolean aTracked, boolean nil, boolean listsNeverNone,
             java.util.function.BiFunction<Bound, Bound, SqlExpr> same) {
         // (a side of at most one value: its one value read beside its list, by the one read of its rows)
         // (a side of at most one value is read as that ONE value alone where the other side is too: its list would
@@ -358,6 +369,9 @@ public final class SideEqualities {
             } else {
                 aValue = orTheEmptyList(aValue, aList);
             }
+        } else if (listsNeverNone && !eOne && !aOne) {
+            eValue = orTheEmptyList(eValue, eList);
+            aValue = orTheEmptyList(aValue, aList);
         }
         SqlExpr holds = same.apply(new Bound(eValue, cteRows("__e", eRows), eTracked),
                 new Bound(aValue, cteRows("__a", aRows), aTracked));
