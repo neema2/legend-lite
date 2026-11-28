@@ -39,9 +39,10 @@ public final class Comparisons {
             FunctionId.all(Pure.AT_BOOLEAN_GREATER_THAN, Pure.AT_LEGEND_LITE_GREATER_THAN_AS_WRITTEN);
     public static final List<FunctionId> GREATER_THAN_EQUAL =
             FunctionId.all(Pure.AT_BOOLEAN_GREATER_THAN_EQUAL, Pure.AT_LEGEND_LITE_GREATER_THAN_EQUAL_AS_WRITTEN);
-    public static final List<FunctionId> CONTAINS =
-            FunctionId.all(Pure.AT_COLLECTION_CONTAINS, Pure.AT_LEGEND_LITE_CONTAINS_AS_WRITTEN);
-    public static final List<FunctionId> IN = FunctionId.all(Pure.AT_COLLECTION_IN, Pure.AT_LEGEND_LITE_IN_AS_WRITTEN);
+    public static final List<FunctionId> CONTAINS = FunctionId.all(Pure.AT_COLLECTION_CONTAINS,
+            Pure.AT_LEGEND_LITE_CONTAINS_AS_WRITTEN, Pure.AT_LEGEND_LITE_CONTAINS_AS_WRITTEN_IN_PLACE);
+    public static final List<FunctionId> IN = FunctionId.all(Pure.AT_COLLECTION_IN,
+            Pure.AT_LEGEND_LITE_IN_AS_WRITTEN, Pure.AT_LEGEND_LITE_IN_AS_WRITTEN_IN_PLACE);
     public static final List<FunctionId> INDEX_OF =
             FunctionId.all(Pure.AT_COLLECTION_INDEX_OF, Pure.AT_LEGEND_LITE_INDEX_OF_AS_WRITTEN);
     public static final List<FunctionId> REMOVE_DUPLICATES =
@@ -55,6 +56,11 @@ public final class Comparisons {
     private static final Map<String, String> LITES_NAME = new LinkedHashMap<>();
     /** Legend-engine's equality, which is no {@code ...AsWritten} of lite's but stands beside the same overload. */
     private static final FunctionId EQUAL_IN_PLACE = FunctionId.of(Pure.EQUAL_AS_WRITTEN_IN_PLACE__ANY_MANY__ANY_MANY);
+    /** Lite's overload -> legend-engine's function beside it, where legend-engine has one of its own: its equality
+     *  and the two memberships that are defined by it. */
+    private static final Map<FunctionId, FunctionId> IN_PLACE = new LinkedHashMap<>();
+    /** A door's membership -> the equality it is defined by ({@link #equalityOf}). */
+    private static final Map<FunctionId, NativeFunctionDefinition> EQUALITY_OF = new LinkedHashMap<>();
 
     static {
         beside(Pure.EQUAL_AS_WRITTEN__ANY_MANY__ANY_MANY, Pure.EQUAL__ANY_MANY__ANY_MANY);
@@ -68,9 +74,21 @@ public final class Comparisons {
         beside(Pure.REMOVE_DUPLICATES_AS_WRITTEN__T_MANY__FUNCTION_0_1__FUNCTION_0_1,
                 Pure.REMOVE_DUPLICATES__T_MANY__FUNCTION_0_1__FUNCTION_0_1);
         beside(Pure.REMOVE_DUPLICATES_AS_WRITTEN__T_MANY__FUNCTION_1, Pure.REMOVE_DUPLICATES__T_MANY__FUNCTION_1);
-        LITES.put(EQUAL_IN_PLACE, FunctionId.of(Pure.EQUAL__ANY_MANY__ANY_MANY));
-        LITES_NAME.put(Pure.EQUAL_AS_WRITTEN_IN_PLACE__ANY_MANY__ANY_MANY.qualifiedName(),
-                Pure.EQUAL__ANY_MANY__ANY_MANY.qualifiedName());
+        inPlace(Pure.EQUAL_AS_WRITTEN_IN_PLACE__ANY_MANY__ANY_MANY, Pure.EQUAL__ANY_MANY__ANY_MANY);
+        inPlace(Pure.CONTAINS_AS_WRITTEN_IN_PLACE__ANY_MANY__ANY_1, Pure.CONTAINS__ANY_MANY__ANY_1);
+        inPlace(Pure.CONTAINS_AS_WRITTEN_IN_PLACE__Z_MANY__Z_1__FUNCTION_1, Pure.CONTAINS__Z_MANY__Z_1__FUNCTION_1);
+        inPlace(Pure.IN_AS_WRITTEN_IN_PLACE__ANY_1__ANY_MANY, Pure.IN__ANY_1__ANY_MANY);
+        inPlace(Pure.IN_AS_WRITTEN_IN_PLACE__ANY_0_1__ANY_MANY, Pure.IN__ANY_0_1__ANY_MANY);
+        for (NativeFunctionDefinition membership : List.of(Pure.CONTAINS_AS_WRITTEN__ANY_MANY__ANY_1,
+                Pure.CONTAINS_AS_WRITTEN__Z_MANY__Z_1__FUNCTION_1, Pure.IN_AS_WRITTEN__ANY_1__ANY_MANY,
+                Pure.IN_AS_WRITTEN__ANY_0_1__ANY_MANY)) {
+            EQUALITY_OF.put(FunctionId.of(membership), Pure.EQUAL_AS_WRITTEN__ANY_MANY__ANY_MANY);
+        }
+        for (NativeFunctionDefinition membership : List.of(Pure.CONTAINS_AS_WRITTEN_IN_PLACE__ANY_MANY__ANY_1,
+                Pure.CONTAINS_AS_WRITTEN_IN_PLACE__Z_MANY__Z_1__FUNCTION_1, Pure.IN_AS_WRITTEN_IN_PLACE__ANY_1__ANY_MANY,
+                Pure.IN_AS_WRITTEN_IN_PLACE__ANY_0_1__ANY_MANY)) {
+            EQUALITY_OF.put(FunctionId.of(membership), Pure.EQUAL_AS_WRITTEN_IN_PLACE__ANY_MANY__ANY_MANY);
+        }
         ordering(Pure.LESS_THAN_AS_WRITTEN__ANY_0_1__ANY_0_1, Pure.LESS_THAN__DATE_0_1__DATE_0_1,
                 Pure.AT_BOOLEAN_LESS_THAN);
         ordering(Pure.LESS_THAN_EQUAL_AS_WRITTEN__ANY_0_1__ANY_0_1, Pure.LESS_THAN_EQUAL__DATE_0_1__DATE_0_1,
@@ -84,6 +102,13 @@ public final class Comparisons {
     private static void beside(NativeFunctionDefinition doors, NativeFunctionDefinition lites) {
         LITES.put(FunctionId.of(doors), FunctionId.of(lites));
         AS_WRITTEN.put(FunctionId.of(lites), FunctionId.of(doors));
+        LITES_NAME.put(doors.qualifiedName(), lites.qualifiedName());
+    }
+
+    /** Legend-engine's own function {@code doors} beside lite's overload {@code lites}. */
+    private static void inPlace(NativeFunctionDefinition doors, NativeFunctionDefinition lites) {
+        LITES.put(FunctionId.of(doors), FunctionId.of(lites));
+        IN_PLACE.put(FunctionId.of(lites), FunctionId.of(doors));
         LITES_NAME.put(doors.qualifiedName(), lites.qualifiedName());
     }
 
@@ -136,10 +161,30 @@ public final class Comparisons {
         return doors;
     }
 
-    /** Legend-engine's meaning of lite's overload {@code lites}: {@link #asWritten}, and for the equality the one
-     *  whose empty side is answered by where the call runs. */
+    /** Legend-engine's meaning of lite's overload {@code lites}: {@link #asWritten}; for the equality the one whose
+     *  empty side is answered by where the call runs, and for the two memberships, which are defined by that
+     *  equality, their own. */
     public static FunctionId asWrittenInPlace(FunctionId lites) {
-        return lites.equals(LITES.get(EQUAL_IN_PLACE)) ? EQUAL_IN_PLACE : asWritten(lites);
+        FunctionId doors = IN_PLACE.get(lites);
+        return doors == null ? asWritten(lites) : doors;
+    }
+
+    /** THE EQUALITY A MEMBERSHIP IS DEFINED BY (slice 7 research, 2026-11-28): {@code contains(list, x)} is "some
+     *  element equals x", and the equality in that sentence is the membership's own -- lite's for lite's {@code
+     *  contains} and {@code in} and for a function of no family, {@code equalAsWritten} for the functions that
+     *  compare as written, {@code equalAsWrittenInPlace} for legend-engine's. What the store resolver asks where it
+     *  writes a membership over a mapped to-many property out as an EXISTS: it is told no door, it reads the
+     *  function. A door's function whose equality is not known here is refused, never guessed. */
+    public static NativeFunctionDefinition equalityOf(FunctionId membership) {
+        if (!LITES.containsKey(membership)) {
+            return Pure.EQUAL__ANY_MANY__ANY_MANY;
+        }
+        NativeFunctionDefinition equality = EQUALITY_OF.get(membership);
+        if (equality == null) {
+            throw new IllegalStateException("no equality is known for the door's function " + membership
+                    + ": a comparison derived from it cannot be given its meaning");
+        }
+        return equality;
     }
 
     /** The qualified name a pass that recognises a comparison by its NAME compares against: the name of lite's
