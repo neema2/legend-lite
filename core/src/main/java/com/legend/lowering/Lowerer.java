@@ -4735,27 +4735,15 @@ public final class Lowerer {
             // owner of the relation — the same canon the verdict layer byte-judges with. eq = identity (__id
             // compare); equal = key-tree canon (keyed) or identity (keyless). A claimed shape it cannot lower is
             // refused by name, never compared as a struct (AGENTS.md invariant 4); the claim is type-only.
-            // two maps whose keys or values hold an object: their entries in any order, each by its comparable form
+            // two containers that hold a map or an object (a Pair, a list, a map, at any depth): the same where
+            // their comparable forms are -- a map by its entries in one order, an object by its class and keys,
+            // never as the record it is carried as (EqFunctions.form; the clean equality, 2026-11-28)
             case TypedNativeCall n when instanceKeysOf != null && isFamily(n, Pure.AT_BOOLEAN_EQUAL)
-                    && n.args().size() == 2 && PlatformTypes.isMapCarrier(n.args().get(0).info().type())
-                    && PlatformTypes.isMapCarrier(n.args().get(1).info().type())
-                    && n.args().get(0).info().type() instanceof Type.GenericType map
-                    && map.arguments().stream().anyMatch(EqFunctions::holdsAnObject) ->
-                EqFunctions.sameMaps(scalar(n.args().get(0), columns), scalar(n.args().get(1), columns), map,
-                        instanceKeysOf, this::sqlTypeOf);
-            // two Pairs that hold an object: the same where their comparable forms are -- each object by its class
-            // and keys, never as the record it is carried as (EqFunctions.form; the clean equality, 2026-11-28)
-            case TypedNativeCall n when instanceKeysOf != null && isFamily(n, Pure.AT_BOOLEAN_EQUAL)
-                    && n.args().size() == 2 && PlatformTypes.isPairCarrier(n.args().get(0).info().type())
-                    && PlatformTypes.isPairCarrier(n.args().get(1).info().type())
-                    && !Stamps.isMany(n.args().get(0)) && !Stamps.isMany(n.args().get(1))
-                    && (EqFunctions.holdsAnObject(n.args().get(0).info().type())
-                            || EqFunctions.holdsAnObject(n.args().get(1).info().type())) ->
-                SqlExpr.Call.of(SqlFn.NULL_SAFE_EQUAL,
-                        EqFunctions.form(scalar(n.args().get(0), columns), n.args().get(0).info().type(),
-                                instanceKeysOf, this::sqlTypeOf),
-                        EqFunctions.form(scalar(n.args().get(1), columns), n.args().get(1).info().type(),
-                                instanceKeysOf, this::sqlTypeOf));
+                    && n.args().size() == 2 && EqFunctions.containerWithAForm(n.args().get(0))
+                    && EqFunctions.containerWithAForm(n.args().get(1))
+                    && Stamps.isMany(n.args().get(0)) == Stamps.isMany(n.args().get(1)) ->
+                EqFunctions.sameByForm(n.args().get(0), scalar(n.args().get(0), columns), n.args().get(1),
+                        scalar(n.args().get(1), columns), instanceKeysOf, this::sqlTypeOf);
             case TypedNativeCall n when instanceKeysOf != null
                     && InstanceEquality.claims(n) -> {
                 SqlExpr ie = InstanceEquality.lower(n, instanceKeysOf,

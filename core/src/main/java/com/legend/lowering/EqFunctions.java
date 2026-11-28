@@ -18,7 +18,7 @@ import java.util.List;
  * can be equal (an Integer and a Decimal are one family, a Float another) and their values are; nothing here is told
  * which door asked.
  */
-final class EqFunctions {
+public final class EqFunctions {
 
     private EqFunctions() {
     }
@@ -124,8 +124,9 @@ final class EqFunctions {
      *  channel. */
     static SqlExpr.@com.legend.base.Nullable Tagged byItsKind(TypedSpec side, SqlExpr value) {
         TypedSpec was = held(side);
-        if (was == side || value instanceof SqlExpr.Tagged || value instanceof SqlExpr.TaggedList) {
-            return null;
+        if (was == side || !Stamps.toOne(side) || value instanceof SqlExpr.Tagged
+                || value instanceof SqlExpr.TaggedList) {
+            return null;   // (a value that may be absent has no kind to carry when it is)
         }
         SqlExpr plain = MixedEncoding.unwrapVariant(value);
         com.legend.sql.SqlType own = plain.type() instanceof com.legend.sql.TypeFact.Typed t ? t.type() : null;
@@ -143,28 +144,18 @@ final class EqFunctions {
                 List.of(new SqlExpr.Tagged.Candidate(channel.kind(), channel.type(), plain)));
     }
 
-    /** {@link #sameMaps(SqlExpr, SqlExpr)} of two maps of type {@code map} whose keys or values hold objects: each
-     *  key and each value by its comparable form. */
-    static SqlExpr sameMaps(SqlExpr left, SqlExpr right, Type.GenericType map,
-            java.util.function.Function<Type, com.legend.compiler.element.@com.legend.base.Nullable EqualityKeys> keysOf,
-            java.util.function.Function<Type, com.legend.sql.SqlType> sqlTypeOf) {
-        java.util.function.UnaryOperator<SqlExpr> entries = m -> SqlExpr.Call.of(SqlFn.LIST_ZIP,
-                forms(SqlExpr.Call.of(SqlFn.MAP_KEYS, m), map.arguments().get(0), keysOf, sqlTypeOf),
-                forms(SqlExpr.Call.of(SqlFn.MAP_VALUES, m), map.arguments().get(1), keysOf, sqlTypeOf));
-        return SqlExpr.Call.of(SqlFn.SAME_IN_ANY_ORDER, entries.apply(left), entries.apply(right));
-    }
-
     /** A list's elements, each as its comparable form; the list itself where its elements are their own form. */
     private static SqlExpr forms(SqlExpr list, Type element,
             java.util.function.Function<Type, com.legend.compiler.element.@com.legend.base.Nullable EqualityKeys> keysOf,
-            java.util.function.Function<Type, com.legend.sql.SqlType> sqlTypeOf) {
-        if (!holdsAnObject(element)) {
+            java.util.function.Function<Type, com.legend.sql.SqlType> sqlTypeOf, int depth) {
+        if (!hasOwnForm(element)) {
             return list;
         }
-        SqlExpr each = SqlExpr.Column.of(null, ELEMENT, sqlTypeOf.apply(element), true,
+        String name = ELEMENT + depth;
+        SqlExpr each = SqlExpr.Column.of(null, name, sqlTypeOf.apply(element), true,
                 com.legend.sql.OutputCol.Origin.DERIVED);
-        return SqlExpr.Call.of(SqlFn.LIST_TRANSFORM, list, new SqlExpr.Lambda(List.of(ELEMENT),
-                form(each, element, keysOf, sqlTypeOf)));
+        return SqlExpr.Call.of(SqlFn.LIST_TRANSFORM, list, new SqlExpr.Lambda(List.of(name),
+                form(each, element, keysOf, sqlTypeOf, depth + 1)));
     }
 
     /** Whether a value of type {@code t} is an object or a Pair that holds one, at any depth. */
@@ -173,21 +164,63 @@ final class EqFunctions {
                 && t instanceof Type.GenericType pair && pair.arguments().stream().anyMatch(EqFunctions::holdsAnObject);
     }
 
+    /** Whether a value of type {@code t} is compared by a form of its own, never by the database's comparison of
+     *  the value as it is held: an object, a map, or a Pair, a list or a map that holds one. */
+    static boolean hasOwnForm(Type t) {
+        return InstanceEquality.userClass(t) || com.legend.compiler.element.type.PlatformTypes.isMapCarrier(t)
+                || (com.legend.compiler.element.type.PlatformTypes.isPairCarrier(t)
+                        || com.legend.compiler.element.type.PlatformTypes.isListCarrier(t))
+                && t instanceof Type.GenericType holder && holder.arguments().stream().anyMatch(EqFunctions::hasOwnForm);
+    }
+
+    /** Whether {@code side} is a container compared by its form ({@link #hasOwnForm}): not an object itself. */
+    static boolean containerWithAForm(TypedSpec side) {
+        Type t = side.info().type();
+        return hasOwnForm(t) && !InstanceEquality.userClass(t);
+    }
+
+    /** Two sides of one shape, the same where their forms are: one value each, or each a list compared in order. */
+    static SqlExpr sameByForm(TypedSpec left, SqlExpr l, TypedSpec right, SqlExpr r,
+            java.util.function.Function<Type, com.legend.compiler.element.@com.legend.base.Nullable EqualityKeys> keysOf,
+            java.util.function.Function<Type, com.legend.sql.SqlType> sqlTypeOf) {
+        boolean many = Stamps.isMany(left);
+        return SqlExpr.Call.of(SqlFn.NULL_SAFE_EQUAL,
+                many ? forms(l, left.info().type(), keysOf, sqlTypeOf, 0) : form(l, left.info().type(), keysOf, sqlTypeOf),
+                many ? forms(r, right.info().type(), keysOf, sqlTypeOf, 0)
+                        : form(r, right.info().type(), keysOf, sqlTypeOf));
+    }
+
     /** THE COMPARABLE FORM of a value of type {@code t} (the design's table): an object of a keyed class its
-     *  run-time class and its keys, of a keyless class its identity; a Pair the forms of its two values; any other
-     *  value itself. Two values are the same where their forms are. */
+     *  run-time class and its keys, of a keyless class its identity; a Pair the forms of its two values; a list the
+     *  forms of its elements; a map its entries' forms in one order; any other value itself. Two values are the
+     *  same where their forms are. */
     static SqlExpr form(SqlExpr value, Type t,
             java.util.function.Function<Type, com.legend.compiler.element.@com.legend.base.Nullable EqualityKeys> keysOf,
             java.util.function.Function<Type, com.legend.sql.SqlType> sqlTypeOf) {
+        return form(value, t, keysOf, sqlTypeOf, 1);
+    }
+
+    private static SqlExpr form(SqlExpr value, Type t,
+            java.util.function.Function<Type, com.legend.compiler.element.@com.legend.base.Nullable EqualityKeys> keysOf,
+            java.util.function.Function<Type, com.legend.sql.SqlType> sqlTypeOf, int depth) {
+        if (!hasOwnForm(t)) {
+            return value;
+        }
         if (com.legend.compiler.element.type.PlatformTypes.isPairCarrier(t) && t instanceof Type.GenericType pair) {
             return new SqlExpr.StructLit(List.of(
                     new SqlExpr.StructLit.Field("first", form(new SqlExpr.StructGet(value, "first"),
-                            pair.arguments().get(0), keysOf, sqlTypeOf)),
+                            pair.arguments().get(0), keysOf, sqlTypeOf, depth)),
                     new SqlExpr.StructLit.Field("second", form(new SqlExpr.StructGet(value, "second"),
-                            pair.arguments().get(1), keysOf, sqlTypeOf))));
+                            pair.arguments().get(1), keysOf, sqlTypeOf, depth))));
         }
-        if (!InstanceEquality.userClass(t)) {
-            return value;
+        if (com.legend.compiler.element.type.PlatformTypes.isListCarrier(t) && t instanceof Type.GenericType list) {
+            return forms(value, list.arguments().get(0), keysOf, sqlTypeOf, depth);
+        }
+        if (com.legend.compiler.element.type.PlatformTypes.isMapCarrier(t) && t instanceof Type.GenericType map) {
+            return SqlExpr.Call.of(SqlFn.LIST_SORT, SqlExpr.Call.of(SqlFn.LIST_ZIP,
+                    forms(SqlExpr.Call.of(SqlFn.MAP_KEYS, value), map.arguments().get(0), keysOf, sqlTypeOf, depth),
+                    forms(SqlExpr.Call.of(SqlFn.MAP_VALUES, value), map.arguments().get(1), keysOf, sqlTypeOf,
+                            depth)));
         }
         com.legend.compiler.element.EqualityKeys keys = keysOf.apply(t);
         return keys == null ? CanonicalRenderSql.trackedId(value) : byItsClass(value,
@@ -205,6 +238,14 @@ final class EqFunctions {
                 com.legend.compiler.element.ClassLayouts.SYNTHETIC_TYPE), com.legend.sql.SqlType.Scalar.VARCHAR,
                 SqlExpr.Reason.OPERATOR), new SqlExpr.Cast(keys, com.legend.sql.SqlType.Scalar.VARCHAR,
                         SqlExpr.Reason.OPERATOR));
+    }
+
+    /** Whether {@code side} is ONE map (at most one value, typed a map): what is compared as the value it is. A
+     *  list of maps is a list. */
+    public static boolean oneMap(TypedSpec side) {
+        return com.legend.compiler.element.type.PlatformTypes.isMapCarrier(side.info().type())
+                && side.info().multiplicity() instanceof com.legend.compiler.element.type.Multiplicity.Bounded b
+                && b.upper() != null && b.upper() <= 1;
     }
 
     /** Two maps are the same when their entries are, in any order: each map as the list of its (key, value)

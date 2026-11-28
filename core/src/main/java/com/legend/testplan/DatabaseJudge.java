@@ -136,6 +136,13 @@ public final class DatabaseJudge {
                 : !we.target().equals(wa.target()) && !we.storeFree() && !wa.storeFree()
                         ? "sides on different databases"
                 : null;
+        if (we != null && wa != null && (re.declined() != null || ra.declined() != null)) {
+            // a side whose shape has no typed rows (a map, a Pair holding one): the assert is the comparison it
+            // means, so the database answers the product's own
+            return databaseCondition(name, canonicalOrder ? com.legend.compiler.spec.VerdictQueries.sameElements(eSpec,
+                    aSpec, specs) : com.legend.compiler.spec.VerdictQueries.sameSides(eSpec, aSpec, specs), wantEqual,
+                    letPrefix, specs, env, hook, com.legend.error.AssertKind.condition(wantEqual, null));
+        }
         // a GRID side (the tabular wrap): two grids compared as typed rows; a grid against a list as the list the
         // product reads it as; any other pair refused by name (item 3's S4, the sentence rows' deletion, 2026-11-22)
         if (why == null && re.tdsWrapped() != ra.tdsWrapped()) {

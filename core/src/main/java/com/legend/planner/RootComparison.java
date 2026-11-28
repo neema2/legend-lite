@@ -187,8 +187,8 @@ final class RootComparison {
         return new WholeComparisons() {
             @Override
             public @Nullable SqlQuery asTheStatement(TypedNativeCall comparison, boolean negated) {
-                if (comparison.args().size() == 2 && comparison.args().stream().allMatch(side ->
-                        PlatformTypes.isMapCarrier(side.info().type()))) {
+                if (comparison.args().size() == 2 && comparison.args().stream().allMatch(
+                        com.legend.lowering.EqFunctions::oneMap)) {
                     return null;   // (two maps: compared as the values they are, as inside an expression, below)
                 }
                 return plan(lets, comparison, negated, seededLets, parameters, lowered, ctx);
@@ -196,8 +196,8 @@ final class RootComparison {
 
             @Override
             public @Nullable SqlQuery insideAnExpression(TypedNativeCall comparison) {
-                if (comparison.args().size() != 2 || comparison.args().stream().allMatch(side ->
-                        PlatformTypes.isMapCarrier(side.info().type()))) {
+                if (comparison.args().size() != 2 || comparison.args().stream().allMatch(
+                        com.legend.lowering.EqFunctions::oneMap)) {
                     // (two maps inside an expression are compared as the values they are, their entries in any
                     // order -- lowering.EqFunctions.sameMaps: no statement of its own, so the comparison stands in
                     // a list's function and reads the row it stands in; the clean equality, 2026-11-28)
@@ -215,13 +215,6 @@ final class RootComparison {
                     // row refused okay"; the fix is the database follow-up's row D8). A relation-typed side is NOT
                     // refused: a row's cell, a frame's values and a navigation's rows are typed so and are compared
                     // rightly where they stand (refused with the maps for one run, it stopped two such tests)
-                    if (!anyOrder && comparison.args().stream().anyMatch(side ->
-                            PlatformTypes.isMapCarrier(side.info().type()))) {
-                        throw new com.legend.error.NotImplementedException("== over a map read from the row or the"
-                                + " element it stands in: only a database's own comparison could answer it there,"
-                                + " which is not Pure's (a map's entries in any order); not supported yet -- compare"
-                                + " them as a query's answer, or in a let the comparison reads");
-                    }
                     return null;
                 }
                 return plan(lets, comparison, false, seededLets, parameters, lowered, ctx);
