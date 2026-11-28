@@ -325,10 +325,11 @@ public final class EqualityClasses {
             return "a number";
         }
         if (t instanceof Type.Primitive p) {
+            String own = p.name();
             return switch (p) {
                 case NUMBER, INTEGER, FLOAT, DECIMAL -> "a number";
                 case DATE, STRICT_DATE, DATE_TIME, LATEST_DATE -> "a date";
-                case STRING, BOOLEAN, BYTE, STRICT_TIME -> p.name();
+                case STRING, BOOLEAN, BYTE, STRICT_TIME -> own;
             };
         }
         if (t instanceof Type.EnumType e) {

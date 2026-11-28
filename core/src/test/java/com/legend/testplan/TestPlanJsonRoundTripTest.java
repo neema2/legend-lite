@@ -147,8 +147,8 @@ class TestPlanJsonRoundTripTest {
 
     private static List<HostJudgment> judgments() {
         HostJudgment.SideFacts e = new HostJudgment.SideFacts("my::C", new KindClass.Instance("my::C"), true, false,
-                false, "C", "C");
-        HostJudgment.SideFacts a = new HostJudgment.SideFacts(null, KindClass.Primitive.NUMERIC, false, true, true,
+                false, false, "C", "C");
+        HostJudgment.SideFacts a = new HostJudgment.SideFacts(null, KindClass.Primitive.NUMERIC, false, true, true, false,
                 "Integer", "Number");
         KeyTree nested = new KeyTree("my::D", List.of(new KeyTree.Key("id", false, null, false, null)));
         KeyTree tree = new KeyTree("my::C", List.of(new KeyTree.Key("d", true, nested, true, "my::D")));
@@ -167,7 +167,7 @@ class TestPlanJsonRoundTripTest {
                 new HostJudgment.GridPair("grid", true, false),
                 new HostJudgment.Size(false),
                 new HostJudgment.Contains(e, new HostJudgment.SideFacts(null, new KindClass.Enum("my::E"), false,
-                        false, false, "E", "E"), keys),
+                        false, false, false, "E", "E"), keys),
                 new HostJudgment.Tolerance(),
                 new HostJudgment.Condition("condition", false),
                 new HostJudgment.Subset("subset", true),
@@ -179,7 +179,7 @@ class TestPlanJsonRoundTripTest {
                 new HostJudgment.Decided(false, com.legend.error.AssertKind.EQUALS.record(
                         java.util.Map.of("expected", "a::A", "actual", "a::B"))),
                 new HostJudgment.SameElements(e, new HostJudgment.SideFacts("my::F", new KindClass.Element("my::F"),
-                        false, false, false, "F", "F"), true, keys),
+                        false, false, false, false, "F", "F"), true, keys),
                 new HostJudgment.Equals("equals", true, true, e, a, keys,
                         new HostJudgment.FlatFacts(true, false, false, true)),
                 new HostJudgment.Json(true),
