@@ -386,7 +386,23 @@ public final class EqualityMeasure {
             new Holder("a list in a list", true, v -> "list([" + v + ", " + v + "])"),
             new Holder("a computed list", false, v -> "[" + v + ", " + v + "]->filter(e | true)"),
             new Holder("a computed list of Pairs", false, v -> "[pair(" + v + ", 'k'), pair(" + v
-                    + ", 'j')]->filter(e | true)"));
+                    + ", 'j')]->filter(e | true)"),
+            // CONTAINERS IN CONTAINERS (2026-11-28, before the whole-side forms are deleted; the user: "beef up
+            // grid for all container stuff"): until these rows a value was asked one container deep, and two deep
+            // only as a Pair in a Pair and a list in a list
+            new Holder("a list in a list in a list", true, v -> "list([list([" + v + ", " + v + "])])"),
+            new Holder("a list in a Pair", true, v -> "pair(list([" + v + ", " + v + "]), 'k')"),
+            new Holder("a list as a map's value", true, v -> "newMap([pair('k', list([" + v + ", " + v + "]))])"),
+            new Holder("a Pair as a map's value", true, v -> "newMap([pair('k', pair('j', " + v + "))])"),
+            new Holder("a map in a map", true, v -> "newMap([pair('k', newMap([pair('j', " + v + ")]))])"),
+            new Holder("a map in a Pair", true, v -> "pair(newMap([pair('j', " + v + ")]), 'k')"),
+            new Holder("a written list", false, v -> "[" + v + ", " + v + "]"),
+            new Holder("a computed list of lists", false, v -> "[list([" + v + "]), list([" + v + ", " + v
+                    + "])]->filter(e | true)"),
+            new Holder("a computed list of maps", false, v -> "[newMap([pair('k', " + v + ")]), newMap([pair('j', "
+                    + v + ")])]->filter(e | true)"),
+            new Holder("a mixed list", false, v -> "[" + v + ", 'zz', 7]->filter(e | true)"),
+            new Holder("a list typed Any", false, v -> "[" + v + ", " + v + "]->cast(@Any)"));
 
     /** How a single value reaches the comparison ({@link #types}): its name and the expression over the value as
      *  written. {@code typedAs}: the type the source declares it, where that is filled in only when the query runs
