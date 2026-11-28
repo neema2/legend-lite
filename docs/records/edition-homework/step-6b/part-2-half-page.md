@@ -388,3 +388,39 @@ and `contains`.) On DuckDB every product row still wrong or failing is a dedupli
 KINDS in one list, or two exact numbers typed `Any` -- the family left for last -- and three rows that pass a table
 to a function over one type variable. The whole of core compiles under the null checker run without Bazel (1,232
 files, no report).
+
+## Before the one full round (2026-11-28, evening)
+
+**The user:** SQLite's date-times "later". Of two tables whose columns are written in another order: "what do
+people usually expect?" -- told: order matters by default and ignoring it is an opt-in (SQL's set operations match
+by position, `UNION BY NAME` is the opt-in; pandas' and Polars' frame equality is false for another column order,
+their test helpers have a flag to ignore it; from memory of those tools, not re-read; legend-pure's own answer not
+read). The author's earlier recommendation ("equal, matched by name") is withdrawn: today's answer stays, no code
+changed, the grid's row stays `?` until the user says otherwise. And: "Yes go for bazel but should we fix all the
+non-mixed list stuff outstanding first?" -- yes: the fast loop compiles against the jars a Bazel run rebuilds, so
+nothing can be built beside the round.
+
+**The grid grew again** (1,660 comparisons): every ordered pair of the store's six column kinds (a whole number
+against a Decimal by value; any other two a compile error where written, and inside a function of `Any` equal only
+where both hold nothing), memberships of a column in a written list, and empty containers (a List or a map that
+holds nothing; a computed list of no object, map, Pair or List under `==`, `isDistinct`, `removeDuplicates`,
+`hasSameElements`). All of the store's new rows and the product's empty-container rows were right as built.
+
+**Fixed from it:**
+- The database checker failed `assertEquals(list([]), list([]))` with an internal error ("a failed typed row's
+  verdict is false, not null"): a written `list([])` is no value, and the two bound sides were compared by a plain
+  `=`. Its container sides are shown to the product as holding at most one, as its plain sides are.
+- The database checker judges a membership of date-times typed the abstract `Date` (it left it unjudged).
+
+**Left, and why:**
+- **A list that holds a child and a parent object** read by the host checker (an internal error in
+  `exec.JdbcDecode`): the list is declared the parent's class and built with the child's extra field, so its
+  declared layout and its value disagree. It is a list that holds two KINDS of thing -- the question the mixed
+  lists ask of a list's carrier, for classes -- and goes with them.
+- Objects read from a database table cannot be compared as values at all (`$r == $r` in a filter, `==` of two
+  extents): refused by name, a boundary of the product, not of its equality.
+- The database checker leaves objects whose key holds many values unjudged (the host and the product answer).
+- On a failing `assertEquals(list([]), list([1]))` the two checkers' records write the actual side differently
+  (`[[1]]` and `[1]`); the verdicts agree.
+- A date-time the database holds against a date typed `Date` whose kind the text does not name is still read as an
+  instant (a year built by `date(2020)` is caught by its constructor; one from another computation is not).
