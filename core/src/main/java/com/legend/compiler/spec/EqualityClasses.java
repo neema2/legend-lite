@@ -182,6 +182,20 @@ public final class EqualityClasses {
      * other pair differs.
      */
     private static Optional<Type[]> differing(Type l, Type r, ModelContext ctx) {
+        if (Type.isRelation(l) && Type.isRelation(r)) {
+            // two tables: by the types of the columns they share a name for (an exact number's column against a
+            // Float's or a String's is two types, as two values of them are)
+            for (Type.Column c : Type.requireRelationSchema(l).columns()) {
+                for (Type.Column d : Type.requireRelationSchema(r).columns()) {
+                    Optional<Type[]> inside = c.name().equals(d.name()) ? differing(c.type(), d.type(), ctx)
+                            : Optional.empty();
+                    if (inside.isPresent() && !(exactNumber(inside.get()[0]) && exactNumber(inside.get()[1]))) {
+                        return inside;
+                    }
+                }
+            }
+            return Optional.empty();
+        }
         if (l instanceof Type.GenericType gl && r instanceof Type.GenericType gr) {
             if (!(PlatformTypes.isPairCarrier(l) && PlatformTypes.isPairCarrier(r)
                     || PlatformTypes.isListCarrier(l) && PlatformTypes.isListCarrier(r)
