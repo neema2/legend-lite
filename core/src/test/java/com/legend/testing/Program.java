@@ -151,7 +151,7 @@ public final class Program {
      *  ({@link Lean#settingOf}); itself under the product's style. A body typed under one door's setting and planned
      *  in another's style is refused ({@code planner.PlanEnv.refuseAnothersSetting}; step 6B's slice 7), so a
      *  harness with no door of its own types as its style's door does. */
-    static java.util.function.UnaryOperator<com.legend.TypedQuery> asItsStylesDoorTypes(ExecuteOptions options) {
+    public static java.util.function.UnaryOperator<com.legend.TypedQuery> asItsStylesDoorTypes(ExecuteOptions options) {
         com.legend.compiler.spec.CrossTypeRule setting = Lean.settingOf(options.planning().style());
         return setting == com.legend.compiler.spec.LiteCrossTypeRule.INSTANCE
                 ? java.util.function.UnaryOperator.identity() : typed -> typed.comparing(setting);

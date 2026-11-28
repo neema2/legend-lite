@@ -125,7 +125,8 @@ class PureRelationTextParityTest {
             throws Exception {
         List<Object> text = new ArrayList<>();
         com.legend.Execution.run(com.legend.Compiler.query(com.legend.Compiler.compileModel(LaneFloor.model(model, c)),
-                                "|" + rel).withOptions(Lean.TEST_OPTIONS), StorelessRuntime.RUNTIME,
+                                "|" + rel).comparing(Lean.settingOf(PureText.UPSTREAM)).withOptions(Lean.TEST_OPTIONS),
+                StorelessRuntime.RUNTIME,
                 com.legend.exec.SessionSource.given(com.legend.testbackend.TestSessions.over(c)),
                 com.legend.exec.PlanSessions.of(com.legend.testbackend.TestSessions.over(c)),
                 com.legend.exec.ProductRun.Establish.DECLARED_SETUP, java.util.Set.of(), PureText.UPSTREAM,

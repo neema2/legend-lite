@@ -32,6 +32,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class PureV1ApiTest {
 
+    /** The shipped pure/v1 runner ({@code edge.EdgeServer.runner}: the product's door planned in legend-engine's
+     *  style), every file readable. Until step 6B's slice 7 these tests handed the route the server's OTHER runner
+     *  ({@code ConnectionResolver.RUNNER}, lite's own style): a query the route types under legend-engine's
+     *  comparison setting, planned in lite's style, which is refused now ({@code planner.PlanEnv.refuseAnothersSetting}). */
+    private static final LiteV1Api.Runner SHIPPED = com.legend.edge.EdgeServer.runner(null);
+
     /** A runner for a route that must not run anything. */
     private static final LiteV1Api.Runner NO_RUN = (query, runtime, output) -> {
         throw new AssertionError("nothing is run here");
@@ -47,7 +53,7 @@ class PureV1ApiTest {
 
     /** E8 through the server's driver, as {@code LegendHttpServer} runs it. */
     private static LiteV1Api.Answer execute(String body) {
-        return com.legend.edge.PureV1Routes.execute(body, ConnectionResolver.RUNNER);
+        return com.legend.edge.PureV1Routes.execute(body, SHIPPED);
     }
 
     /**
@@ -522,7 +528,7 @@ class PureV1ApiTest {
                 + ",\"model\":" + textModel()
                 + ",\"context\":{\"_type\":\"BaseExecutionContext\"}}";
         LiteV1Api.Answer a = com.legend.edge.PureV1Routes.route("/api/pure/v1/execution/execute", "serializationFormat=ARROW_IPC",
-                request, ConnectionResolver.RUNNER);
+                request, SHIPPED);
         assertEquals(200, a.status(), a.json());
         assertEquals("application/json", a.contentType());
         assertEquals("FormatNotSet", a.headers().get("x-legend-response-format"));
@@ -554,7 +560,7 @@ class PureV1ApiTest {
         String fetch = com.legend.edge.PureV1Routes.grammarToJsonLambda("|demo::trading::Trade.all()->graphFetch(#{demo::trading::Trade{tradeId}}#)"
                 + "->serialize(#{demo::trading::Trade{tradeId}}#)->from(demo::trading::TradingMapping, demo::trading::H2Runtime)", false).json();
         LiteV1Api.Answer graph = com.legend.edge.PureV1Routes.executeArrow("{\"function\":" + fetch + ",\"model\":"
-                + Json.toCompact(Map.of("_type", "text", "code", trading)) + "}", ConnectionResolver.RUNNER,
+                + Json.toCompact(Map.of("_type", "text", "code", trading)) + "}", SHIPPED,
                 LiteV1Api.Models.COMPILED);
         assertEquals(500, graph.status(), graph.json());
         assertTrue(Json.parseObject(graph.json()).getString("message").contains("graph fetch"), graph.json());

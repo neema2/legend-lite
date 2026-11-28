@@ -86,6 +86,7 @@ class PureMeaningEngineTest {
      *  door's plan is not. */
     private static String puresPlan(String model, String query) {
         return com.legend.Compiler.query(com.legend.Compiler.compileModel(model), query)
+                .comparing(com.legend.testing.Lean.settingOf(PureText.UPSTREAM))
                 .plan("t::RT", PureText.UPSTREAM).sql().toLowerCase(java.util.Locale.ROOT);
     }
 

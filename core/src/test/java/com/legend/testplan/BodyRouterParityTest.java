@@ -2169,7 +2169,6 @@ class BodyRouterParityTest {
                     st.execute(sql);
                 }
             }
-            TypedQuery q = typed(ctx, body);
             RawLedger.Recorder recorder = new RawLedger.Recorder();
             // a run under the compatibility rules is handed the edge, which records the ledger; lite's own records
             // none (the plan-as-data design's step 8, 2026-11-08: an edge implies the compatibility rules)
@@ -2185,6 +2184,9 @@ class BodyRouterParityTest {
                             || body.contains("meta::legend::executeLegendQuery(")
                             ? ExecuteOptions.NONE.withStyle(com.legend.edge.PureText.UPSTREAM)
                             : ExecuteOptions.NONE).withJudgeMode(judgeFor(body, mode));
+            // (typed under the setting of the door whose style the options plan in, as that door types a body: one
+            // typed under one setting and planned in another's style is refused since step 6B's slice 7)
+            TypedQuery q = com.legend.testing.Program.asItsStylesDoorTypes(options).apply(typed(ctx, body));
             Capture capture = new Capture();
             // every statement the body sends, recorded on the connection it is handed (2026-11-09: the product's
             // process-wide observer is gone)

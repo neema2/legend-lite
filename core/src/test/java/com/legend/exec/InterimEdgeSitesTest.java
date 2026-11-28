@@ -53,6 +53,7 @@ class InterimEdgeSitesTest {
                 Runtime s::RT { mappings: []; connections: [ s::DB: [ c1: s::Conn ] ]; }
                 """;
         return com.legend.Compiler.query(com.legend.Compiler.compileModel(model), query)
+                .comparing(com.legend.testing.Lean.settingOf(com.legend.edge.PureText.UPSTREAM))
                 .executionPlan("s::RT", java.util.Set.of(), com.legend.edge.PureText.UPSTREAM);
     }
 

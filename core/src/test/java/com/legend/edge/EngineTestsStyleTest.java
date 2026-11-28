@@ -57,7 +57,12 @@ class EngineTestsStyleTest {
 
     /** {@code body}'s plan under {@code style}, as text: the body admitted as legend-engine's runners read it. */
     private static String planned(String body, PlanStyle style) {
-        TypedQuery typed = UpstreamTestBodies.admitted(Compiler.query(Compiler.compileModel(MODEL), body));
+        // (admitted as the style's own door admits a body: legend-pure's tests' reading under legend-pure's style,
+        // legend-engine's runners' under legend-engine's tests' -- one typed under one door's setting and planned in
+        // another's style is refused since step 6B's slice 7)
+        TypedQuery given = Compiler.query(Compiler.compileModel(MODEL), body);
+        TypedQuery typed = style == PureText.UPSTREAM ? UpstreamTestBodies.admittedForPure(given)
+                : UpstreamTestBodies.admitted(given);
         return TestPlanJson.write(TestExecution.planBody(typed, "x::RT",
                 ExecuteOptions.NONE.withStyle(style).withJudgeMode(PlanningOptions.JudgeMode.HOST)));
     }
