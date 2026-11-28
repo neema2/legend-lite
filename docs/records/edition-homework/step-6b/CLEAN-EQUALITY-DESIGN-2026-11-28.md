@@ -94,8 +94,17 @@ reference, until a database's answer matches it.
   nested containers; mixed lists; variants. For each: every function above, every place, both judges; and the edge
   cases -- an optional or empty side, an untyped literal, a database column, a side typed only at run time, a
   subclass instance under its parent's type.
-- **Each step is three things together:** the shape built in the new classes, every caller of that shape switched,
-  the old code for that shape deleted. A step is not done until its deletion is in and the grid is no worse.
+- **Each step opens with the grid, before any code** (the user, 2026-11-28: "is there a step for each bucket that
+  is something like 'does the grid have examples/tests for large swath of examples that we can test with'"). The
+  step's bucket is written as a table -- its kinds, by how each side arrives (written, computed, an untyped
+  literal, a database column, typed `Number`, `Date` or `Any`, optional or empty, a subclass under its parent's
+  type), by each comparing function, by each place -- and the grid's rows are counted cell by cell. A cell with no
+  row gets one; the two sides arriving DIFFERENT ways is a cell too. Today's answers for the new rows are recorded
+  as the baseline, wrong ones included, in a commit of their own. Only then is the step's code written, and the
+  step's report says how many of its bucket's rows are right everywhere, before and after.
+- **Each step is then three things together:** the shape built in the new classes, every caller of that shape
+  switched, the old code for that shape deleted. A step is not done until its deletion is in and the grid is no
+  worse.
 - **The loop:** DuckDB alone while a step is being written (the grid's runner takes the database's name); H2 and
   SQLite before the step's commit; the full round, the lanes and an independent audit before it lands.
 - **The doors:** unchanged while this is built; their tests are the gate. A follow-up re-says each door's function
