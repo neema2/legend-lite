@@ -325,7 +325,7 @@ class UpstreamTiesTest {
     private static String planned(String body, PlanStyle style) {
         TypedQuery given = Compiler.query(CONTEXT, body);
         TypedQuery typed = switch (com.legend.testing.Lean.settingOf(style).comparing()) {
-            case LITES -> given;
+            case LITES -> asWrittenWithNoRow(given);
             case BY_WRITTEN_FORM -> UpstreamTestBodies.admittedForPure(given);
             case BY_WRITTEN_FORM_IN_PLACE -> UpstreamTestBodies.admitted(given);
         };
@@ -547,14 +547,22 @@ class UpstreamTiesTest {
         };
     }
 
+    /** {@code typed} as the side a row's effect is read against: its comparisons lite's own functions, and no
+     *  comparison across types checked ({@code CrossTypeRule.AS_WRITTEN}), so that code a compatibility door admits
+     *  ({@code max(3, 3.0)}) is admitted here too. */
+    static TypedQuery asWrittenWithNoRow(TypedQuery typed) {
+        return typed.comparing(com.legend.compiler.spec.CrossTypeRule.AS_WRITTEN);
+    }
+
     private static String sql(Door door, PlanStyle style, String query) {
-        // (a style with the product's edition in the door's place, withNoRow, plans a query typed the product's way:
-        // a query typed under one door's setting and planned in another's style is refused since step 6B's slice 7,
-        // and "no row at all" is the product's own reading throughout)
+        // (a style with the product's edition in the door's place, withNoRow, plans a query that compares the
+        // product's way, typed with no check so that the door's code is admitted: asWrittenWithNoRow. A query typed
+        // under one door's setting and planned in another's style is refused since step 6B's slice 7, and "no row
+        // at all" is the product's own reading throughout)
         TypedQuery typed = Compiler.query(CONTEXT, query);
         boolean productsEdition = com.legend.testing.Lean.settingOf(style)
                 == com.legend.compiler.spec.LiteCrossTypeRule.INSTANCE;
-        return (productsEdition ? typed : door.admitted(typed)).plan("s::RT", style).sql();
+        return (productsEdition ? asWrittenWithNoRow(typed) : door.admitted(typed)).plan("s::RT", style).sql();
     }
 
     /** Calls of the rows' functions where no two number types meet: a list of one number type, a sort of texts, a
@@ -693,7 +701,8 @@ class UpstreamTiesTest {
             TypedQuery admitted = PureV1Routes.asLegendEngine(Compiler.query(unchecked, query));
             // planned in the door's style: a refusal would be raised here, while the statement is planned; and the
             // row applied, the statement is not the one written with no row (the product's own reading throughout)
-            assertNotEquals(Compiler.query(unchecked, query).plan("t::RT", withNoRow(PureText.PURE_V1)).sql(),
+            assertNotEquals(asWrittenWithNoRow(Compiler.query(unchecked, query))
+                            .plan("t::RT", withNoRow(PureText.PURE_V1)).sql(),
                     admitted.plan("t::RT", PureText.PURE_V1).sql(), query);
         }
     }
