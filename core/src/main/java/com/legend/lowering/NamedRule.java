@@ -108,29 +108,5 @@ public enum NamedRule {
      *  type there: run 2026-11-27), it writes {@link #EXTREME_KEEPS_THE_FOLDS_TIE}'s rule (an Integer against a
      *  Decimal inside a store query was not run upstream, so it is not guessed). The user, 2026-11-27: "great to match engine but only if not too
      *  complex and costly". */
-    EXTREME_OF_TWO_IN_THE_DATABASES_TYPE,
-
-    /** A comparison ({@code ==}, {@code eq}, {@code contains}, {@code in}, {@code removeDuplicates}, {@code <},
-     *  {@code <=}, {@code >}, {@code >=}) with numbers of THREE TYPES and a date's WRITTEN PRECISION part of its
-     *  value: what both compatibility doors' tables name. It was named for the numbers alone until 2026-11-27
-     *  ({@code NUMBERS_OF_THREE_TYPES}; the architecture audit of step 6's closing batch: the name hid the rest; the
-     *  user's word on the rename that day), and for one commit for who asks for it, which this type's own contract
-     *  forbids (a rule is named by what it writes). It is three things: (1) numbers, below; (2) two dates, the last
-     *  paragraph; (3) a
-     *  door's row REPLACES the product's whole rule for the call ({@code EditionTable.lowersAs}), so the product's
-     *  plan of two whole sides ({@code WholeComparisons}) and its refusal of two column types that are never equal
-     *  ({@code HeldKinds}) do not run at a door. Splitting the three is step 6B's.
-     *
-     *  <p>Numbers: an Integer, a Float and a Decimal are THREE TYPES. Inside a mixed list
-     *  they are never equal to one another: {@code [3, 'a']->contains(3D)} is false and
-     *  {@code [3, 3D]->removeDuplicates()} keeps both. Where the two sides' types are known only when the query runs
-     *  (a {@code Number}, an {@code Any}) the comparison is the database's, and nothing is refused. Not the
-     *  product's, which calls an Integer and a Decimal of one value equal (two exact numbers; the user's ruling of
-     *  2026-11-27) and refuses a comparison of an exact number's column with a Float's ({@code HeldKinds}). A call
-     *  that meets neither is written by its own rule, unchanged.
-     *
-     *  <p>Upstream's equality of two DATES goes with it: a date's written precision is part of its value, so one
-     *  built to the hour or the minute is never equal to a full date-time (run 2026-11-27), where the product
-     *  compares the two by their instant (register S399). */
-    THREE_NUMBER_TYPES_AND_WRITTEN_DATE_PRECISION
+    EXTREME_OF_TWO_IN_THE_DATABASES_TYPE
 }

@@ -52,6 +52,23 @@ public interface CrossTypeRule {
     };
 
 
+    /** Which functions the comparisons of a setting's code are (step 6B, slice 7, 2026-11-28: a compatibility
+     *  door's comparison is a function of its own, {@code builtin.Comparisons}). */
+    enum Comparing {
+        /** lite's own: the one equality */
+        LITES,
+        /** legend-pure's: a number by its written type, a date by its written precision ({@code ...AsWritten}) */
+        AS_WRITTEN,
+        /** legend-engine's: the same, and an equality's empty side answered by where the call runs */
+        AS_WRITTEN_IN_PLACE
+    }
+
+    /** Which functions this setting's code compares by; the type-checker calls them where it types a comparison
+     *  ({@code Typer.compared}), so nothing after it asks which door admitted the code. */
+    default Comparing comparing() {
+        return Comparing.LITES;
+    }
+
     /** A comparison across types written in the query or test body the door receives. */
     TypedSpec inQuery(TypedCrossTypeComparison crossing);
 

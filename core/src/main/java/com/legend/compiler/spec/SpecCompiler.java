@@ -328,6 +328,14 @@ public final class SpecCompiler {
      *  setting as a comparison written in a query is ({@link CrossTypeRule#inQuery}): itself where its sides are of
      *  one type, else the setting's answer -- lite's the marker its planner refuses. The one way a call built after
      *  the typer meets the setting; {@link #typeQueryBodyMarked} is the body's. */
+    /** {@code call}, a comparison a planner builds for this query after it was typed (an assert's condition written
+     *  as the comparison it means, {@code VerdictQueries.assertAsPredicate}), as a call of the function this query's
+     *  code compares by: the type-checker's choice, asked of it. Itself where it is no comparison of the ten
+     *  families ({@code builtin.Comparisons}), where the query is lite's own, and for no call at all. */
+    public @com.legend.base.Nullable TypedSpec asThisQueryCompares(@com.legend.base.Nullable TypedSpec call) {
+        return call == null ? null : typer.doorsOwn(call);
+    }
+
     public TypedSpec comparedAsInAQuery(com.legend.compiler.spec.typed.TypedNativeCall call) {
         com.legend.base.RunScope.planning("type a spec");
         return typer.comparing(Typer.Compared.QUERY, () -> typer.compared(call, call.callee(), call.args(), call.pos()));

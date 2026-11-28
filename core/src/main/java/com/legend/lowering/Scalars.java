@@ -2260,6 +2260,11 @@ final class Scalars {
         RULES.put(com.legend.model.FunctionId.of(Pure.IN__ANY_0_1__ANY_MANY),
                 inOfOptionalRule(NumberFamilies.TWO_FAMILIES));
         RULES.put(com.legend.model.FunctionId.of(Pure.IN__ANY_1__ANY_MANY), inRule(NumberFamilies.TWO_FAMILIES));
+        // a compatibility door's comparison is a function of its own with ONE rule (step 6B, slice 7, 2026-11-28;
+        // until then both doors' tables named this rule for lite's functions, and the lowering asked the table)
+        for (com.legend.model.FunctionId doors : Comparisons.doors()) {
+            RULES.put(doors, Scalars::threeNumberTypesAndWrittenDatePrecision);
+        }
     }
 
     private static void castFamily(Type target, List<com.legend.model.FunctionId> ids) {
@@ -2332,7 +2337,7 @@ final class Scalars {
      * product's own rule is more than its SQL
      * operator: the whole-side statement for two computed lists, maps or tables ({@link WholeComparisons}), and the
      * refusal of two column types that can never be equal ({@link HeldKinds}). A door that names a rule for
-     * {@code ==} ({@link NamedRule#THREE_NUMBER_TYPES_AND_WRITTEN_DATE_PRECISION}) gets neither; nothing else decides that.
+     * {@code ==} ({@link #threeNumberTypesAndWrittenDatePrecision}) gets neither; nothing else decides that.
      */
     static @com.legend.base.Nullable NamedRule doorsRule(TypedNativeCall call, Set<Feature> features, Styled styled) {
         return styled.edition().lowersAs(call, features);
@@ -3895,12 +3900,19 @@ final class Scalars {
                 : SqlExpr.Call.of(SqlFn.COALESCE, inRule(numbers).apply(n, args), new SqlExpr.BoolLit(false));
     }
 
-    /** {@link NamedRule#THREE_NUMBER_TYPES_AND_WRITTEN_DATE_PRECISION}: the call's own rule with an Integer, a Float and a Decimal three
-     *  types -- never equal inside a mixed list, and, where their types are known only when the query runs, compared
-     *  by the database with nothing refused. A call that meets neither is written exactly as its own rule writes
-     *  it. */
+    /** THE COMPATIBILITY DOORS' COMPARISON ({@code Pure.Lite.EQUAL_AS_WRITTEN} and its siblings, {@code
+     *  builtin.Comparisons.doors}): the rule of lite's overload the function stands beside, with an Integer, a Float
+     *  and a Decimal THREE TYPES -- never equal inside a mixed list ({@code [3, 'a']->contains(3D)} is false, {@code
+     *  [3, 3D]->removeDuplicates()} keeps both) and, where their types are known only when the query runs, compared
+     *  by the database with nothing refused -- and a date's WRITTEN PRECISION part of its value (one built to the
+     *  hour or the minute is never equal to a full date-time: run upstream 2026-11-27; the product compares the two
+     *  by their instant, register S399). Not the product's rule, which calls an Integer and a Decimal of one value
+     *  equal and refuses an exact number's column against a Float's ({@code HeldKinds}); the product's plan of two
+     *  whole sides does not run for it either ({@code Lowerer.wholeSides}). A call that meets none of this is
+     *  written exactly as lite's own rule writes it. (Until step 6B's slice 7 this was a rule both doors' tables
+     *  named for lite's functions, {@code NamedRule.THREE_NUMBER_TYPES_AND_WRITTEN_DATE_PRECISION}.) */
     static SqlExpr threeNumberTypesAndWrittenDatePrecision(TypedNativeCall n, List<SqlExpr> args) {
-        com.legend.model.FunctionId id = n.callee().id();
+        com.legend.model.FunctionId id = Comparisons.lites(n.callee().id());
         NumberFamilies three = NumberFamilies.THREE_TYPES;
         if (id.equals(com.legend.model.FunctionId.of(Pure.IN__ANY_0_1__ANY_MANY))) {
             return inOfOptionalRule(three).apply(n, args);
@@ -4024,9 +4036,10 @@ final class Scalars {
                 + " sides with let, outside the lambda, then compare them");
     }
 
-    /** The product's own rule for {@code n}, which a named rule falls back to for the calls it does not rewrite. */
+    /** The product's own rule for {@code n} (for a door's comparison: of lite's overload it stands beside), which a
+     *  door's rule falls back to for the calls it does not rewrite. */
     private static Rule ownRule(TypedNativeCall n) {
-        Rule rule = RULES.get(n.callee().id());
+        Rule rule = RULES.get(Comparisons.lites(n.callee().id()));
         if (rule == null) {
             throw new IllegalStateException("no rule for " + n.callee().id() + ": an edition's row named one");
         }

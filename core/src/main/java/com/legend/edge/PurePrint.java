@@ -78,7 +78,7 @@ public final class PurePrint {
     }
 
     private static String simpleName(TypedNativeCall nc) {
-        String fqn = nc.callee().qualifiedName();
+        String fqn = com.legend.builtin.Comparisons.name(nc.callee().qualifiedName());
         return fqn.substring(fqn.lastIndexOf(':') + 1);
     }
 }

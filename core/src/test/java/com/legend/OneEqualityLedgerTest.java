@@ -59,7 +59,9 @@ class OneEqualityLedgerTest {
     // here and paid for by the pin, on the user's word: "Bump the pin for registry - let's not get sidetracked on
     // the small things we have huge mountains to climb right now". The other 16 files did not grow (the 59
     // recognisers were edited in place).
-    private static final int LINES = 13_517;
+    // 13,517 -> 13,622, the same day, T2: the registry with the doors' functions beside lite's (152 lines), on the
+    // same word. The other 16 files are still 13,470 lines.
+    private static final int LINES = 13_622;
 
     /** The whole-side comparison's own forms ({@code SideEqualities.Pair.Form}): seven second implementations of
      *  "what is this kind compared by". The finish line is none: every kind reduced in one place. */
