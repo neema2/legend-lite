@@ -49,26 +49,45 @@ compares. It is reached when ALL of these read as below, and not before:
    arm, unless it is fixed inside the one place.
 4. **Every report to the user leads with the ledger's numbers**, before anything about answers.
 
-## The order (PROPOSED 2026-11-28; the user rules it)
+## The order (PROPOSED 2026-11-28, revised the same evening after reading the slice 7 research; the user rules it)
 
-Each step is a deletion; the grid is the safety net that the answers did not move.
+*The user: "is this the right order? ... you have to tell me the right order to get it". And: "Why doesn't the
+comparison code go to zero?"*
 
-1. **Plain values and dates, whole sides.** The planner already stands aside for them and the lowering writes the
-   one instruction. Delete the forms that now have no caller (`VALUES`, `DATES`, `EMPTY_ONLY`), and the members of
-   `VerdictSql` only they used. Forms 7 to 4.
-2. **Objects.** `INSTANCES`, `INSTANCE_TEXTS`, `COLLECTIONS` go: every caller asks `ComparedBy`. The test checker's
-   instance branches become the one bound call. Forms 4 to 1; the checker's own path 2 to 1.
-3. **Tables.** A table is a list of rows, a row its cells by column: through the same instruction. `grids` goes as a
-   comparison of its own (its two compile-time checks stay as checks).
-4. **Single values.** `Equalities.equal`'s chain of arms becomes "reduce each side, one instruction" too: one value
-   is a list of one. The duplicate rules found on the way (a year against a day lives in two places today) become
-   one.
-5. **The test checker's old path deleted.** The checker's own path 1 to 0; `DatabaseJudge` under the 1,088 lines it
-   had before step 6B.
-6. **Mixed lists** (after the step 7 research, the user's order): the tagged list's comparisons through the same
-   reduction; `TAGGED` goes. Forms 1 to 0.
-7. **The doors** (slice 7): a door's meaning is its own function chosen before the lowering. Door reads to 0.
-8. **Lock:** the guard "one class writes a comparison"; every pin at its finish number.
+**Why not zero.** Something has to say the rule once: what each kind is compared by (the reduction), the compile
+errors for two types (the type rule), how each database writes the one instruction (the dialect), and how a failed
+assert writes its record. That stays, and is the "one" in one equality. What goes to zero is every SECOND statement
+of the rule: the seven whole-side forms, the test checker's own judging path, the door's flag inside lite's rule,
+the long chain of special arms for single values. The line count is the direction check, the zero counts are the
+goal. "Under 12,556" is only the number that can be defended today; the author's estimate is that about half of
+today's 15,020 lines is second statements, and the target is lowered at each step by what that step really removed.
+
+**What the slice 7 research says** (`origin/claude/slice-7-doors-research-bufdvi`,
+`slice-7-PLAN-2026-11-28.md`, sections 0 and 9; built and measured there on scratch branches, not product code):
+a door's comparison becomes a FUNCTION OF ITS OWN, picked by the type-checker, with one lowering rule; the door's
+flag that is threaded through nine of the ten branches of lite's equality (`NumberFamilies`, 22 reads) is deleted,
+and the doors' tables lose their comparison rows. Run on every suite: the answers hold, the SQL is the same size.
+Its independent audit left seven findings to settle in the real slices (comparisons the resolver derives, the
+harnesses that type under one setting and plan in another's style, the new functions' names).
+
+**Why that decides the order.** While the door's flag runs through lite's equality, the single-value rule cannot be
+collapsed into "reduce each side, one instruction": every branch must go on answering three ways. Once the doors
+are functions of their own, everything left in those files means one thing, and collapsing it is a deletion. So the
+doors come BEFORE the single values, not last.
+
+0. **Land what is verified, under its true name** ("one set of answers"), with `OneEqualityLedgerTest` in it: from
+   that commit the count can only fall.
+1. **The doors out of lite's rule** (the research's T1, T2, T3: the families, the doors' functions, the flag
+   deleted). Door reads 3 + 1 + 22 to 2 + 0 + 0 (the two left are the door's table for things that are not
+   comparisons).
+2. **The whole-side forms** deleted, one kind at a time, each caller moved to the one reduction first: plain values
+   and dates, objects, then tables as lists of rows. Forms 7 to 1 (the mixed list's).
+3. **Single values:** `Equalities.equal`'s chain becomes the same reduction (one value is a list of one); the rules
+   that live twice become one.
+4. **The test checker's old path deleted.** Its own path 2 to 0; `DatabaseJudge` under the 1,088 lines it had.
+5. **Mixed lists** through the same reduction (the user's order: after the doors). Forms 1 to 0.
+6. **Lock:** the guard "one class writes a comparison"; every pin at its finish number; the line target fixed at
+   what steps 1 to 5 left.
 
 Not in this list, each its own piece: objects read from a database (identity by primary key); SQLite's date-times;
 the other databases' list forms.
