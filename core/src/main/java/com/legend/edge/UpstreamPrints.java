@@ -247,12 +247,12 @@ public final class UpstreamPrints {
                     return null;
                 }
                 List<String> cells = List.of(golden.split(",", -1));
-                if (cells.size() % width != 1 || !cells.get(cells.size() - 1).isEmpty()) {
+                if ((cells.size() - 1) % width != 0 || !cells.get(cells.size() - 1).isEmpty()) {
                     System.err.println("SPIKE8 LEFT\tCUT\tcells=" + cells.size() + "\twidth=" + width);
                     return null;
                 }
                 List<String> cut = new ArrayList<>();
-                for (int i = 0; i + width <= cells.size(); i += width) {
+                for (int i = 0; i + width < cells.size(); i += width) {
                     cut.add(String.join(",", cells.subList(i, i + width)));
                 }
                 cut.add("");
