@@ -2333,12 +2333,10 @@ final class Scalars {
      * scalar native, and the {@code Lowerer} for a comparison of two whole sides, whose own rule is the planner's
      * statement ({@link WholeComparisons}).
      *
-     * <p>A ROW REPLACES THE CALL'S OWN RULE. (Beside it the lowering asks the door one more thing where an equality
-     * is written: how its audience answers an empty side, {@link EditionTable#emptySideIsFalse}.) For {@code ==} the
-     * product's own rule is more than its SQL
-     * operator: the whole-side statement for two computed lists, maps or tables ({@link WholeComparisons}), and the
-     * refusal of two column types that can never be equal ({@link HeldKinds}). A door that names a rule for
-     * {@code ==} ({@link #threeNumberTypesAndWrittenDatePrecision}) gets neither; nothing else decides that.
+     * <p>A ROW REPLACES THE CALL'S OWN RULE. No row names a comparison (step 6B's slice 7, 2026-11-28): a door's
+     * comparison is a function of its own with its own rule ({@link #threeNumberTypesAndWrittenDatePrecision}),
+     * which the type-checker calls; what the table still names is no comparison (a substring, a rounding, a cast, a
+     * sort's ties, the extremes).
      */
     static @com.legend.base.Nullable NamedRule doorsRule(TypedNativeCall call, Set<Feature> features, Styled styled) {
         return styled.edition().lowersAs(call, features);
