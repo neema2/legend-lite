@@ -330,7 +330,12 @@ public final class SpecCompiler {
      *  the typer meets the setting; {@link #typeQueryBodyMarked} is the body's. */
     public TypedSpec comparedAsInAQuery(com.legend.compiler.spec.typed.TypedNativeCall call) {
         com.legend.base.RunScope.planning("type a spec");
-        return typer.comparing(Typer.Compared.QUERY, () -> typer.compared(call, call.callee(), call.args(), call.pos()));
+        typer.s7PlannerBuilt = true;
+        try {
+            return typer.comparing(Typer.Compared.QUERY, () -> typer.compared(call, call.callee(), call.args(), call.pos()));
+        } finally {
+            typer.s7PlannerBuilt = false;
+        }
     }
 
     /** SPIKE (slice 7): {@code call}, a comparison a test planner built with lite's function (an assert's condition

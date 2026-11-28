@@ -273,6 +273,7 @@ final class ListEncodings {
                 onePlus(lo), hi);
         // the product's guard, or the database's own slice of inverted bounds where the door's table writes no check
         // for it (EditionTable.checks; B7). A slice is its own node, no call: it carries no stamp
+        com.legend.compiler.spec.typed.S7Probe.count("CHECK\t" + Lowerer.s7door(edition) + "\tSLICE_BOUNDS_INVERTED\t(no call)\t-\t-\t-\t-\t" + (edition.checks(com.legend.sql.RaiseKind.SLICE_BOUNDS_INVERTED, null) ? "checked" : "PLAIN"));
         if (!edition.checks(com.legend.sql.RaiseKind.SLICE_BOUNDS_INVERTED, null)) {
             return sliced;
         }

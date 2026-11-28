@@ -188,6 +188,9 @@ final class Typer {
     /** The door's comparison setting for everything this typer types. */
     private final CrossTypeRule crossTypes;
 
+    /** PROBE: the hook is being asked about a call a planner built (comparedAsInAQuery). */
+    boolean s7PlannerBuilt;
+
     /** Whose code is being typed now. */
     private Compared compared = Compared.UNREAD;
 
@@ -296,6 +299,9 @@ final class Typer {
         // typed -- in the query, a body, a mapping's code and a planner's own call alike -- before anything wraps or
         // keeps the call
         call = doorsOwn(call, rule.comparing());
+        com.legend.compiler.spec.typed.S7Probe.typed(call, (s7PlannerBuilt ? "PLANNER>" : "") + compared.name()
+                + "/" + rule.getClass().getSimpleName().replace("CrossTypeRule", "").replace("Comparisons", "")
+                + (rule.getClass().getSimpleName().isEmpty() ? "AS_WRITTEN" : ""));
         if (compared == Compared.UNREAD && rule.readsBodies()) {
             // code the setting is never asked about (an island's translation, a planner's own frame) is not the
             // query's own either: its comparison without the position the planning-time refusal reads

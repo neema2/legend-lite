@@ -350,7 +350,7 @@ final class Scalars {
                             args.get(1));
                     // the product's bound, or the database's own shift where the door's table writes no check for it
                     // (EditionTable.checks; B7)
-                    if (!styled.edition().checks(com.legend.sql.RaiseKind.SHIFT_OUT_OF_RANGE, n)) {
+                    if (!s7checks(styled.edition(), com.legend.sql.RaiseKind.SHIFT_OUT_OF_RANGE, n)) {
                         return shifted;
                     }
                     SqlExpr boundError = SqlExpr.Call.of(SqlFn.ERROR,
@@ -1672,7 +1672,7 @@ final class Scalars {
                             List.of(new SqlExpr.StringLit(label), args.get(0)));
                     // checked, the function alone (its argument is within the domain); plain, the function with its
                     // dialect's own answer outside the domain
-                    return styled.edition().checks(words.kind(), n)
+                    return s7checks(styled.edition(), words.kind(), n)
                             ? guarded(SqlExpr.Call.of(SqlFn.GREATER, SqlExpr.Call.of(SqlFn.ABS, x),
                                     new SqlExpr.IntLit(1)), words, SqlExpr.Call.of(inDomain, args.get(0)))
                             : SqlExpr.Call.of(fn, args.get(0));
@@ -2345,6 +2345,15 @@ final class Scalars {
      * refusal of two column types that can never be equal ({@link HeldKinds}). A door that names a rule for
      * {@code ==} ({@link NamedRule#THREE_NUMBER_TYPES_AND_WRITTEN_DATE_PRECISION}) gets neither; nothing else decides that.
      */
+    /** PROBE: a check consulted of the door's table, counted. */
+    static boolean s7checks(EditionTable edition, com.legend.sql.RaiseKind kind, TypedNativeCall n) {
+        boolean answer = edition.checks(kind, n);
+        com.legend.compiler.spec.typed.S7Probe.count("CHECK\t" + Lowerer.s7door(edition) + "\t" + kind + "\t"
+                + n.callee().qualifiedName().substring(n.callee().qualifiedName().lastIndexOf(':') + 1) + "\t"
+                + com.legend.compiler.spec.typed.S7Probe.describe(n) + "\t" + (answer ? "checked" : "PLAIN"));
+        return answer;
+    }
+
     static @com.legend.base.Nullable NamedRule doorsRule(TypedNativeCall call, Set<Feature> features, Styled styled) {
         return styled.edition().lowersAs(call, features);
     }
@@ -2698,7 +2707,7 @@ final class Scalars {
      *  {@code LoweringForms.raise}, which knew the kind and not the call): a check the audience does not write is the
      *  operation alone, the database's own error passing through. {@code n}: the call the check belongs to. */
     static SqlExpr guarded(TypedNativeCall n, SqlExpr cond, SqlExpr.RaiseText msg, SqlExpr value, Styled styled) {
-        return styled.edition().checks(msg.kind(), n) ? guarded(cond, msg, value) : value;
+        return s7checks(styled.edition(), msg.kind(), n) ? guarded(cond, msg, value) : value;
     }
 
     /** {@code CASE WHEN cond THEN error(msg) ELSE value END} — a DATABASE-raised guard. */
