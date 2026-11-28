@@ -368,3 +368,23 @@ half minutes with four workers):
   grid's expectation is `?` until the user rules.
 - Nothing here has run under the full build (the null checker included), the guards, core's tests, PCT or the
   corpora: the one full round is owed, on the user's word.
+
+**Measured at the end of the afternoon** (1,584 comparisons with an expectation; "clean" is right in every place it
+is asked, "refused" is a refusal by name in some place and right in the others):
+
+| | clean | refused somewhere | fails somewhere | wrong somewhere |
+|---|---|---|---|---|
+| Product, DuckDB, at noon | 1,073 | 443 | 51 | 47 |
+| Product, DuckDB, now | 1,111 | 443 | 16 | 14 |
+| Checkers, DuckDB, at noon | 1,379 | 178 | 37 | 20 |
+| Checkers, DuckDB, now | 1,425 | 151 | 2 | 6 |
+| Product, H2, now | 1,079 | 492 | 9 | 4 |
+| Checkers, H2, now | 1,011 | 564 | 4 | 5 |
+| Product, SQLite, now | 971 | 548 | 9 | 56 |
+| Checkers, SQLite, now | 1,302 | 251 | 8 | 23 |
+
+(Noon's "wrong" and "fails" counted 30 rows that were the measure's own mistake: the empty-side rows asked of `in`
+and `contains`.) On DuckDB every product row still wrong or failing is a deduplication or a membership over TWO
+KINDS in one list, or two exact numbers typed `Any` -- the family left for last -- and three rows that pass a table
+to a function over one type variable. The whole of core compiles under the null checker run without Bazel (1,232
+files, no report).
