@@ -878,12 +878,12 @@ public final class EqualityMeasure {
                 // after a deduplication, and not distinct, exactly where they are equal; two lists of them hold the
                 // same elements exactly where they are equal)
                 new Position("removeDuplicates", false, false,
-                        (l, r) -> "{|[" + r + ", " + l + "]->removeDuplicates()->size() == 1}"),
-                new Position("isDistinct", true, false, (l, r) -> "{|[" + r + ", " + l + "]->isDistinct()}"),
-                new Position("hasSameElements", false, false,
-                        (l, r) -> "{|hasSameElements([" + l + ", " + l + "], [" + r + ", " + r + "])}"),
-                new Position("assertSameElements", false, true,
-                        (l, r) -> "{|assertSameElements([" + l + ", " + l + "], [" + r + ", " + r + "])}"),
+                        (l, r) -> "{|[(" + r + "), (" + l + ")]->removeDuplicates()->size() == 1}"),
+                new Position("isDistinct", true, false, (l, r) -> "{|[(" + r + "), (" + l + ")]->isDistinct()}"),
+                new Position("hasSameElements", false, false, (l, r) -> "{|hasSameElements([(" + l + "), (" + l
+                        + ")], [(" + r + "), (" + r + ")])}"),
+                new Position("assertSameElements", false, true, (l, r) -> "{|assertSameElements([(" + l + "), (" + l
+                        + ")], [(" + r + "), (" + r + ")])}"),
                 new Position("assertContains", false, true,
                         (l, r) -> "{|assertContains([" + r + ", " + r + "], " + l + ")}"));
     }
