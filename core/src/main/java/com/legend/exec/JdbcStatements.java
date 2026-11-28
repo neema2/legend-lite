@@ -618,6 +618,7 @@ final class JdbcStatements implements Statements {
      */
     private static <T, X extends Exception> T send(Connection c, PlannedSql statement, Send how, Bind bind,
             Answer<T, X> answer) throws SQLException, X {
+        S7Sql.sent(statement.text());
         if (how == Send.TEXT_QUERY || how == Send.TEXT_EXECUTE) {
             try (Statement st = c.createStatement()) {
                 if (how == Send.TEXT_EXECUTE) {
