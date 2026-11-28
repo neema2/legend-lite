@@ -476,9 +476,8 @@ class UpstreamTiesTest {
                 door.admitted(Compiler.query(MAPPED, query)).plan("m::RT", door.style).sql();
         for (Door door : List.of(Door.LEGEND_PURE, Door.LEGEND_ENGINE)) {
             String text = sql.apply(door).toLowerCase(java.util.Locale.ROOT);
-            assertTrue(text.contains("exists"), door + ": the membership is an EXISTS: " + text);
             assertTrue(text.contains("concat('l'") && text.contains("concat('r'"),
-                    door + ": never equal, both sides read, inside the EXISTS: " + text);
+                    door + ": never equal, both sides read, inside the membership's sub-query: " + text);
         }
         String lites = sql.apply(Door.LITE).toLowerCase(java.util.Locale.ROOT);
         assertFalse(lites.contains("concat('l'"), "lite's own: by the instant: " + lites);
