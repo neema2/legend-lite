@@ -1369,10 +1369,14 @@ public class Snowflake extends AnsiSqlRenderer {
         if (target == SqlType.Scalar.VARCHAR && isDouble(v)) {
             return floatText(writer, v);
         }
-        // DuckDB's timestamp text: the seconds' fraction to its last nonzero digit, none when zero (measured form)
+        // DuckDB's timestamp text: the seconds' fraction to its last nonzero digit, none when zero (measured form).
+        // NINE digits asked for, then trimmed: a TIMESTAMP_NTZ holds nine and lite sends a literal's nine whole
+        // (S181), so six here dropped digits seven to nine of the text (.123456789 printed .123456; found and run on
+        // the Snowflake lane 2026-11-28, docs/records/edition-homework/step8/probe-engine-date-time-cast-on-a-lane.md:
+        // with FF9 the same value prints whole, and .25 and a whole second print as before)
         if (target == SqlType.Scalar.VARCHAR && isTimestamp(v)) {
             return writer.append("REGEXP_REPLACE(TO_CHAR(").expr(v, 0)
-                    .append(", 'YYYY-MM-DD HH24:MI:SS.FF6'), '\\\\.?0+$', '')");
+                    .append(", 'YYYY-MM-DD HH24:MI:SS.FF9'), '\\\\.?0+$', '')");
         }
         return super.variantAwareCast(writer, c);
     }
