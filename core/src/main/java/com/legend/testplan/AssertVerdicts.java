@@ -967,8 +967,11 @@ public final class AssertVerdicts {
                     yield null;
                 }
                 if (com.legend.lowering.EqFunctions.containerHoldingAnObject(args.get(0))
-                        || com.legend.lowering.EqFunctions.containerHoldingAnObject(args.get(1))) {
-                    // containers that hold an object: the assert is the comparison it means, the product's own
+                        || com.legend.lowering.EqFunctions.containerHoldingAnObject(args.get(1))
+                        || com.legend.compiler.element.type.PlatformTypes.isListCarrier(args.get(0).info().type())
+                        || com.legend.compiler.element.type.PlatformTypes.isListCarrier(args.get(1).info().type())) {
+                    // containers that hold an object, and Lists (the host's rows have no order over a List): the
+                    // assert is the comparison it means, the product's own
                     yield HostJudge.planCondition(name, com.legend.compiler.spec.VerdictQueries.sameElements(
                             args.get(0), args.get(1), specs), true, hook);
                 }
