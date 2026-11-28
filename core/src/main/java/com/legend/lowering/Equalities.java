@@ -307,14 +307,14 @@ final class Equalities {
      *  the two sides' precisions or kinds give it; null where neither side is one, or the other side is typed only
      *  when the query runs. */
     static @com.legend.base.Nullable SqlExpr partialDates(TypedNativeCall n, List<SqlExpr> args) {
-        Integer p0 = Scalars.partialPrecision(n.args().get(0));
-        Integer p1 = Scalars.partialPrecision(n.args().get(1));
+        Integer p0 = Scalars.partialPrecision(EqFunctions.held(n.args().get(0)));
+        Integer p1 = Scalars.partialPrecision(EqFunctions.held(n.args().get(1)));
         if (p0 != null || p1 != null) {
             if (Objects.equals(p0, p1)) {
                 return new SqlExpr.Call(SqlFn.EQUAL, args);
             }
             int o = p0 != null ? 1 : 0;
-            Type other = n.args().get(o).info().type();
+            Type other = EqFunctions.held(n.args().get(o)).info().type();
             // a year or a year-month COMPUTED (date(1973), a partial's datePart, a partial moved by years or by
             // months) is typed the abstract Date and carried, as the literal is, as the text it prints
             // (TEMPORAL_TEXT): the two texts are compared, equal at the same precision and value alone. Until the
@@ -466,6 +466,10 @@ final class Equalities {
     static Member member(TypedNativeCall n, TypedSpec listSpec, SqlExpr list, TypedSpec needleSpec, SqlExpr needle) {
         // (two WRITTEN sides that reach here in two kinds are two the type-checker met as values typed at run time,
         // their upcasts gone: heldApart's own reading)
+        if (EqFunctions.apartByPrecision(listSpec, needleSpec)) {
+            return new Member(neverAmongButEvaluated(List.of(aList(list) ? Scalars.noElements(list) : list, needle),
+                    false), list, needle);
+        }
         boolean bothWritten = literal(listSpec) && literal(needleSpec);
         // (only a membership the QUERY's author wrote, as heldApart reads == : one in a function's body is the
         // function's, its literals read against the caller's value by the literal rule where the call is typed --

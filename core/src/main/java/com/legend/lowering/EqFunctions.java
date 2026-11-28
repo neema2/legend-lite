@@ -64,6 +64,35 @@ final class EqFunctions {
         return SqlExpr.Call.of(SqlFn.COALESCE, hit, new SqlExpr.BoolLit(false));
     }
 
+    /** What a side IS under an upcast its author wrote over it ({@code %2020->cast(@Date)} is the year,
+     *  {@code 1->cast(@Any)} the Integer): the value compared, whatever type it was declared. */
+    static TypedSpec held(TypedSpec side) {
+        return side instanceof com.legend.compiler.spec.typed.TypedCast up && !up.wire()
+                && (up.target() == Type.Primitive.DATE || up.target() == Type.Primitive.NUMBER
+                        || up.target() instanceof Type.ClassType c && com.legend.compiler.element.type.PlatformTypes.isAny(c))
+                ? held(up.source()) : side;
+    }
+
+    /** Whether no element of a written list can be the same as {@code needle} because one is a year or a
+     *  year-month and the other a day, an instant or a partial date of another precision: a partial date is its own
+     *  kind (the equality rule), read through any upcast its author wrote. */
+    static boolean apartByPrecision(TypedSpec listSpec, TypedSpec needleSpec) {
+        if (!(held(listSpec) instanceof com.legend.compiler.spec.typed.TypedCollection list)
+                || list.elements().isEmpty() || !aDate(needleSpec)) {
+            return false;
+        }
+        Integer sought = Scalars.partialPrecision(held(needleSpec));
+        return list.elements().stream().allMatch(e -> aDate(e)
+                && !java.util.Objects.equals(sought, Scalars.partialPrecision(held(e))));
+    }
+
+    /** Whether {@code side} is a written date or a day or an instant, under any upcast. */
+    private static boolean aDate(TypedSpec side) {
+        Type t = held(side).info().type();
+        return held(side) instanceof com.legend.compiler.spec.typed.TypedCDate || t == Type.Primitive.STRICT_DATE
+                || t == Type.Primitive.DATE_TIME;
+    }
+
     /** A value typed when the query runs as the list of that one element: each of its candidates a channel of one
      *  value. What a list function is handed where a one-element written list stood as its element. */
     static SqlExpr.TaggedList listOfOne(SqlExpr.Tagged value) {

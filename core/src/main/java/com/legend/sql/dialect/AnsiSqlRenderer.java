@@ -1033,7 +1033,7 @@ public abstract class AnsiSqlRenderer implements SqlDialect {
                 yield writer.append(")");
             }
             case SqlExpr.InSubquery i -> {
-                writer.expr(i.value(), 4).append(" IN (");
+                writer.expr(i.value(), 5).append(" IN (");
                 inline(writer, i.subquery());
                 yield writer.append(")");
             }
@@ -1369,7 +1369,9 @@ public abstract class AnsiSqlRenderer implements SqlDialect {
         if (a.size() == 2 && a.get(1) instanceof SqlExpr.PlanParam p) {
             return anyOf(writer, a.get(0), p, parentPrec);
         }
-        return writer.expr(a.get(0), 4).append(" IN (").list(a.subList(1, a.size())).append(")");
+        // (IN binds tighter than a comparison: `1.0 < 1.5 IN (TRUE)` is read as 1.0 < (1.5 IN (TRUE)), so a
+        // comparison as the value sought is parenthesised -- the grid's order rows, 2026-11-28)
+        return writer.expr(a.get(0), 5).append(" IN (").list(a.subList(1, a.size())).append(")");
     }
 
     /** {@code (x IS DISTINCT FROM y)}: the null-safe inequality (the engine's nullSafeNotEqual DynaFunction). */
