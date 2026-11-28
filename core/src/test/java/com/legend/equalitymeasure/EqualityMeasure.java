@@ -56,8 +56,13 @@ public final class EqualityMeasure {
      *  this JVM starts), so the value matrix runs on any of them; the store matrix's rows are loaded the in-process
      *  way, so it runs on those alone. */
     private static final List<com.legend.testbackend.TestBackend> BACKENDS = backends();
+    /** The databases asked: all of them, or those named in {@code EQUALITY_DATABASES} (a comma-separated list) --
+     *  the inner loop of a step being written (the user, 2026-11-28: "just do quick iteration on duckdb only then
+     *  we can add more backends"). The pin test names none, so it asks all. */
     private static final List<DatabaseType> DATABASES = BACKENDS.stream()
-            .map(com.legend.testbackend.TestBackend::type).toList();
+            .map(com.legend.testbackend.TestBackend::type)
+            .filter(t -> System.getenv("EQUALITY_DATABASES") == null
+                    || List.of(System.getenv("EQUALITY_DATABASES").split(",")).contains(t.name())).toList();
 
     private static List<com.legend.testbackend.TestBackend> backends() {
         String named = System.getProperty("measure.backends");
@@ -475,6 +480,49 @@ public final class EqualityMeasure {
                         out.add(new Sides(name, partial ? "F" : source.typedAs() == null ? "N"
                                 : "F",
                                 source.of().apply(l.a()), source.of().apply(r.a())));
+                    }
+                }
+            }
+        }
+        // THE TWO SIDES ARRIVING DIFFERENT WAYS (2026-11-28, the clean equality's step 1 opens with the grid: until
+        // these rows both sides of every comparison above came the same way). One side written, the other from
+        // each other source that holds its kind, in both orders -- so a side typed Number or Date also meets every
+        // kind outside its family. Two kinds: a compile error where both types are known (N; a number literal
+        // against a computed number of the other family reads as that family or is refused), and false where one
+        // side's type is known only when the query runs (F: an upcast the query writes is compared by what it
+        // holds, the user's ruling of 2026-11-28, "false ... wherever it is written").
+        for (Source source : SOURCES.subList(1, SOURCES.size())) {
+            for (Kind typed : plain) {
+                if (source.typedAs() != null && !holds(source.typedAs(), typed)) {
+                    continue;
+                }
+                for (Kind written : plain) {
+                    boolean one = typed.name().equals(written.name());
+                    boolean exact = !one && !typed.name().equals("Float") && !written.name().equals("Float")
+                            && NUMBERS.contains(typed.name()) && NUMBERS.contains(written.name());
+                    boolean partial = !one && DATES.contains(typed.name()) && DATES.contains(written.name())
+                            && (typed.name().equals("year") || written.name().equals("year"));
+                    for (boolean typedFirst : new boolean[] {true, false}) {
+                        String name = "sources: " + (typedFirst ? typed.name() + " " + source.name() + " and "
+                                + written.name() + " written" : written.name() + " written and " + typed.name()
+                                + " " + source.name());
+                        String t = source.of().apply(typed.a());
+                        if (one || exact) {
+                            String same = one ? java.util.Objects.requireNonNull(written.same()) : written.a();
+                            out.add(new Sides(name + ", the same", "T", typedFirst ? t : same, typedFirst ? same : t));
+                            out.add(new Sides(name + ", another", "F", typedFirst ? t : written.other(),
+                                    typedFirst ? written.other() : t));
+                        } else {
+                            // (a whole-number literal against a computed Float, a literal with a point
+                            // against a computed Decimal: the literal reads as the other side's type, exactly,
+                            // so the two are compared and differ -- the literal rule, AGENTS.md)
+                            boolean read = source.typedAs() == null && (written.name().equals("Integer")
+                                    && typed.name().equals("Float") || written.name().equals("Float")
+                                    && typed.name().equals("Decimal"));
+                            out.add(new Sides(name, partial || read || source.typedAs() != null ? "F" : "N",
+                                    typedFirst ? t : written.a(),
+                                    typedFirst ? written.a() : t));
+                        }
                     }
                 }
             }

@@ -189,3 +189,11 @@ with the session's records) said: the direction is sound, do not code from the p
 - **C. The first allowance:** 1,500 lines for step 1.
 - **D. The finish number.** "Under 12,556" was set for the old files. With a new package of 4,000 to 5,500 lines
   and the old files at zero comparisons, the finish is restated after step 1 gives a real number.
+
+### Ruled (the user, 2026-11-28, on A to D above: "Good on A, C, D - for B variant I guess we don't have much choice for numbers so we can start there")
+
+- **A:** the steps of lite's old code that the doors still call move, as they stand, into a file of the doors' own,
+  counted under the doors' pin, which rises by what moves; the doors' follow-up deletes them.
+- **B:** variants in the two parts above; a number inside a variant is compared by its number.
+- **C:** 1,500 lines for the new package in step 1.
+- **D:** the finish number is restated after step 1.
