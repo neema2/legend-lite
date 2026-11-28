@@ -32,7 +32,8 @@ class NativeCatalogGovernanceTest {
                 .map(q -> q.substring(q.lastIndexOf("::") + 2))
                 .filter(bare -> !Pure.INTERNAL_DESUGAR.contains(bare)
                         && !Pure.ENGINE_VOCAB_SHIMS.contains(bare)
-                        && !Pure.LITE_SURFACE.contains(bare))
+                        && !Pure.LITE_SURFACE.contains(bare)
+                        && !Pure.DOORS_COMPARISONS.contains(Pure.Lite.PKG + bare))
                 .sorted().distinct().toList();
         assertEquals(List.of(), unaccounted,
                 "lite-internal natives outside the verified sets — a new"
@@ -243,6 +244,49 @@ class NativeCatalogGovernanceTest {
         // hasSameElements?")
         assertTrue(Pure.LITE_SURFACE.size() <= 10,
                 "LITE_SURFACE grew: " + Pure.LITE_SURFACE);
+        // a fourth set, 11 names (2026-11-28, step 6B's slice 7; the user's words that day, in the slice's plan,
+        // docs/records/edition-homework/step-6b/slice-7-PLAN-2026-11-28.md 10.1: "Yes to carrier", "You pick the
+        // names", "As many functions as needed to make it correct and exact is fine", "Catalog pins are fine"): the
+        // compatibility doors' comparisons -- a comparison in legend-pure's or legend-engine's code is a function of
+        // its own, which the type-checker calls and the lowering has one rule for, where the lowering asked the door
+        // at each comparison. Fifteen overloads under eleven names; each the compiler's own (below)
+        // 11 -> 13 the same day (the plan's sections 11.2 and 12.1; the user's word in the research session, "Four
+        // more functions to be exact for sure"): legend-engine's own memberships, containsAsWrittenInPlace and
+        // inAsWrittenInPlace (two overloads each; nineteen in all) -- a membership the store resolver writes out as
+        // an EXISTS takes the equality of its own function, and legend-engine's equality is not legend-pure's
+        // (run: UpstreamTiesTest.aMembershipOverAMappedColumnKeepsItsDoorsEquality failed without them)
+        // 13 -> 15 the same day (the user's ruling in the research's closing note: "Yes to the door functions this
+        // needs: 19, plus tdsContains's"): tdsContainsAsWritten and tdsContainsAsWrittenInPlace, two overloads each
+        // (twenty-three in all) -- the same hole in a third place: the equality the resolver derives from a program's
+        // tdsContains was lite's at every door (run: UpstreamTiesTest
+        // .aTdsContainsOverAMappedColumnKeepsItsDoorsEquality failed without them)
+        // 15 -> 17 the same day (the second independent audit of the slice, H-B: the same hole in a FOURTH place):
+        // inRelationAsWritten and inRelationAsWrittenInPlace, one overload each (twenty-five in all) -- relation::in
+        // is rewritten by the same in-query EXISTS code, and its derived equality was lite's at every door. On the
+        // user's general words for this design's catalogue (above: "As many functions as needed to make it correct
+        // and exact is fine", "Catalog pins are fine"); the count is past the one their closing note names ("19, plus
+        // tdsContains's"), so this move is FLAGGED in the slice's report for their confirmation
+        assertTrue(Pure.DOORS_COMPARISONS.size() <= 17,
+                "DOORS_COMPARISONS grew: " + Pure.DOORS_COMPARISONS);
+    }
+
+    @Test
+    void theDoorsComparisonsAreTheCompilersOwnAndTheRegistrysDoors() {
+        // every name of the set is one no query or model may write, and every overload of it is a door's function
+        // of the comparisons' registry (and nothing else in the catalogue is)
+        var registrys = new TreeSet<String>();
+        for (var doors : com.legend.builtin.Comparisons.doors()) {
+            registrys.add(doors.qualified());
+        }
+        var catalogues = new TreeSet<String>();
+        for (String name : Pure.DOORS_COMPARISONS) {
+            assertTrue(Pure.COMPILER_OWN.contains(name), name + " is not the compiler's own");
+            for (var def : Pure.nativeFunctionsAt(name)) {
+                catalogues.add(com.legend.model.SignatureMangle.mangle(def));
+            }
+        }
+        assertEquals(registrys, catalogues,
+                "the catalogue's doors' comparisons and the registry's (builtin.Comparisons.doors) differ");
     }
 
     @Test

@@ -403,7 +403,7 @@ public final class Lowerer {
      *  times it is so reached. */
     private void countPositive(TypedSpec condition, java.util.IdentityHashMap<TypedSpec, int[]> out) {
         if (condition instanceof TypedNativeCall n) {
-            if (isFamily(n, Pure.AT_BOOLEAN_EQUAL) && n.args().size() == 2) {
+            if (isFamily(n, com.legend.builtin.Comparisons.EQUAL) && n.args().size() == 2) {
                 out.computeIfAbsent(n, k -> new int[1])[0]++;
             } else if (isFamily(n, Pure.AT_BOOLEAN_AND) || isFamily(n, Pure.AT_BOOLEAN_OR)) {
                 n.args().forEach(a -> countPositive(a, out));
@@ -431,7 +431,13 @@ public final class Lowerer {
      * {@code call} WRITTEN by its rule over its lowered arguments: the one place the lowering picks a scalar native's
      * rule ({@link Scalars#lower}). Then, for an equality: the mapping's own definition and legend-engine's
      * null-unsafe mode keep the plain {@code =} ({@link NullSemantics#verbatim}); any other is answered for its empty
-     * sides as its audience answers ({@link EditionTable#emptySideIsFalse}, {@link Equalities#emptySidesAsPure}).
+     * sides as Pure answers ({@link Equalities#emptySidesAsPure}), but legend-engine's own equality
+     * ({@code Pure.Lite.EQUAL_AS_WRITTEN_IN_PLACE}) where its call runs inside a store query. That one is by where it
+     * runs (run 2026-11-27 on legend-engine 4.145.0,
+     * {@code docs/records/edition-homework/upstream-step6/answers-request-3-2026-11-27.md}): OUTSIDE any store query
+     * legend-engine's own Java answers as Pure does; INSIDE one it writes the database's comparison -- two plain
+     * nullable columns null-safe, a computed side a plain {@code =} -- which is what the rule writes with no guard
+     * ({@code Equalities.nullArms}, {@code NullSemantics.negate}).
      * Here, because every position passes here: a window's column and a reducer's input never pass {@link #scalar}.
      */
     private SqlExpr written(TypedNativeCall call, List<SqlExpr> args) {
@@ -439,8 +445,7 @@ public final class Lowerer {
         if (verbatimEquality || legacyNullUnsafeEquals) {
             return NullSemantics.verbatim(true, e);
         }
-        if (isFamily(call, Pure.AT_BOOLEAN_EQUAL) && call.args().size() == 2
-                && Scalars.doorsRule(call, features, styled()) == null) {
+        if (isFamily(call, Pure.AT_BOOLEAN_EQUAL) && call.args().size() == 2) {
             // the product's own == of two lists of one compared kind: the one "same values" instruction over the
             // two side values (step 6B, slice 1); a door's rule keeps its own writing
             WholeComparisons planner = wholeComparisons;
@@ -448,14 +453,17 @@ public final class Lowerer {
                     boundSides != null);
         }
         if (boundSides != null && wholeComparisons != null && Equalities.membershipList(call) instanceof TypedSpec list
-                && Scalars.doorsRule(call, features, styled()) == null
                 && wholeComparisons.sideRows(list) instanceof SqlQuery rows) {
             // the product's own contains or in over a list side BOUND ONCE (an assert as the membership it means):
             // the bound rows ride the membership, for a database that has no list membership to read
             e = Equalities.amongRows(e, rows);
         }
-        return isFamily(call, Pure.AT_BOOLEAN_EQUAL) && call.args().size() == 2
-                && styled().edition().emptySideIsFalse(call)
+        // every equality answers for its empty sides as Pure does, but legend-engine's own inside a store query,
+        // where its statement leaves the database's answer: the FUNCTION says so (Pure.Lite
+        // .EQUAL_AS_WRITTEN_IN_PLACE) and the stamp says where the call runs. Until step 6B's slice 7 the door's
+        // table was asked (EditionTable.emptySideIsFalse)
+        return isFamily(call, com.legend.builtin.Comparisons.EQUAL) && call.args().size() == 2
+                && (!com.legend.builtin.Comparisons.emptySideByPlace(call.callee().id()) || call.outsideStore())
                 ? Equalities.emptySidesAsPure(call, e, positiveConditions.contains(call)) : e;
     }
 
@@ -483,7 +491,8 @@ public final class Lowerer {
      *  it ({@link WholeComparisons}; the edition program's step 6, 2026-11-27): as the body's last statement that
      *  statement is the statement ({@link #wholeAnswer}); inside an expression it is read as one value
      *  ({@link #wholeSides}); so the comparison answers the same wherever it stands. The planner is asked only for
-     *  a comparison the door's table named no rule for ({@link Scalars#doorsRule}): it knows nothing of doors. */
+     *  lite's own comparison (a compatibility door's is a function of its own, lowered by its own rule): it knows
+     *  nothing of doors. */
     public Lowerer withWholeComparisons(WholeComparisons planner) {
         this.wholeComparisons = planner;
         return this;
@@ -513,10 +522,11 @@ public final class Lowerer {
     }
 
     /** {@code n}, met inside an expression, as the planner's statement for a comparison of two whole sides, one
-     *  value; null where the door named a rule for the call (it is lowered by that rule), or the planner has no
-     *  statement for it. */
+     *  value; null where the planner has no statement for it. */
     private @com.legend.base.Nullable SqlExpr wholeSides(TypedNativeCall n) {
-        if (wholeComparisons == null || Scalars.doorsRule(n, features, styled()) != null) {
+        // (asked only for lite's own == and hasSameElements, each named where this is called: a compatibility
+        // door's comparison is another function, lowered by its own rule, and never reaches here)
+        if (wholeComparisons == null) {
             return null;
         }
         @com.legend.base.Nullable SqlQuery planned = wholeComparisons.insideAnExpression(n);
@@ -540,8 +550,7 @@ public final class Lowerer {
         }
         if (!(root instanceof TypedNativeCall comparison) || comparison.args().size() != 2
                 || !isFamily(comparison, Pure.AT_BOOLEAN_EQUAL)
-                        && !Pure.AT_LEGEND_LITE_HAS_SAME_ELEMENTS.contains(comparison.callee().id())
-                || Scalars.doorsRule(comparison, features, styled()) != null) {
+                        && !Pure.AT_LEGEND_LITE_HAS_SAME_ELEMENTS.contains(comparison.callee().id())) {
             return null;
         }
         return wholeComparisons.asTheStatement(comparison, negated);
@@ -4516,7 +4525,8 @@ public final class Lowerer {
             // pure — unrecoverable here (serialization erases identity;
             // PCT inlines captured instances by value): instances keep
             // struct comparison, identity tests ledgered.
-            case TypedNativeCall n when (isFamily(n, Pure.AT_BOOLEAN_EQUAL) || isFamily(n, Pure.AT_BOOLEAN_EQ))
+            case TypedNativeCall n when (isFamily(n, com.legend.builtin.Comparisons.EQUAL)
+                    || isFamily(n, com.legend.builtin.Comparisons.EQ))
                     && InstanceEquality.staticallyDisjoint(n.args()) -> InstanceEquality.disjointAnswer(n.args(),
                             a -> scalar(a, columns));
 
@@ -4726,7 +4736,8 @@ public final class Lowerer {
                         this::sqlTypeOf, s -> scalar(s, columns),
                         () -> "_iq" + aliasCounter++);
                 if (ie == null) {
-                    throw new com.legend.error.NotImplementedException(n.callee().qualifiedName() + " over objects of "
+                    throw new com.legend.error.NotImplementedException(
+                            com.legend.builtin.Comparisons.name(n.callee().qualifiedName()) + " over objects of "
                             + n.args().stream().map(a -> a.info().type().typeName()).toList()
                             + " that carry no identity here: they are compared by their keys or their identity,"
                             + " never as structs (docs/OBJECT_IDENTITY_2026_10_20.md §3.3)");

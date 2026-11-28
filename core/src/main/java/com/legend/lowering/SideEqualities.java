@@ -1291,7 +1291,7 @@ public final class SideEqualities {
     /** Whether {@code left} and {@code right}, the two sides of a comparison of numbers one of which is declared
      *  {@code Number}, each hold values of ONE kind the query's own text names -- the kind of the value under each
      *  side's upcast ({@code MixedEncoding.kindThroughUpcasts}) -- and the two kinds can be equal by the product's
-     *  number rule ({@code NumberFamilies.TWO_FAMILIES}): an Integer side against a Decimal side, two Float sides.
+     *  number rule ({@code KindFamilies.EXACT_TOGETHER}): an Integer side against a Decimal side, two Float sides.
      *  One reading for a side lowered as a value ({@code Equalities.heldAsOneKind}) and for the planner
      *  ({@code planner.RootComparison}), so the two cannot disagree. False for a side whose kind the text does not
      *  name (a column, a conditional, arithmetic: what it holds is its value's to say), and for sides declared the
@@ -1305,7 +1305,7 @@ public final class SideEqualities {
         }
         String l = MixedEncoding.kindThroughUpcasts(left);
         String r = MixedEncoding.kindThroughUpcasts(right);
-        return l != null && r != null && NumberFamilies.TWO_FAMILIES.canEqual(l, r);
+        return l != null && r != null && KindFamilies.EXACT_TOGETHER.canEqual(l, r);
     }
 
     private static boolean number(Type t) {

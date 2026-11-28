@@ -47,6 +47,11 @@ public interface Edition {
      *  (register S130: the meaning is chosen by the door, never by a setting in the query). */
     java.util.Set<com.legend.platform.Feature> writtenFlagsRead();
 
+    /** The comparison setting this edition's door types its code under ({@code TypedQuery.comparing}): what a query
+     *  planned in this edition's style must have been typed with ({@code PlanEnv.refuseAnothersSetting}), and what a
+     *  harness that plans in the style types its query under. The product's: lite's own. */
+    com.legend.compiler.spec.CrossTypeRule setting();
+
     /** Whether this edition's rows depend on the database a statement runs on. Where they do not, the planner makes
      *  the table without deciding the runtime's database. */
     boolean rowsByDatabase();

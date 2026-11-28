@@ -48,12 +48,42 @@ class OneEqualityLedgerTest {
             "planner/SidePlanner.java", "testplan/DatabaseJudge.java", "testplan/JudgmentFacts.java",
             "testplan/AssertVerdicts.java", "compiler/spec/EqualityClasses.java",
             "compiler/spec/LiteCrossTypeRule.java", "compiler/spec/VerdictQueries.java",
-            "sql/dialect/SameValuesForm.java");
+            "sql/dialect/SameValuesForm.java",
+            // the comparison families (step 6B, slice 7, T1, 2026-11-28): which functions are comparisons
+            "builtin/Comparisons.java");
 
     /** The lines of {@link #COMPARISON_CODE}, all of them (comments are part of what a reader must hold). 13,470 on
      *  2026-11-28, the landed slices 1 to 6 of step 6B. The finish line is under the 12,556 it started from, and is
      *  lowered at each step by what the step removed. */
-    private static final int LINES = 13_470;
+    // 13,470 -> 13,517, 2026-11-28, slice 7's T1: the family registry, builtin/Comparisons (47 lines), is counted
+    // here and paid for by the pin, on the user's word: "Bump the pin for registry - let's not get sidetracked on
+    // the small things we have huge mountains to climb right now". The other 16 files did not grow (the 59
+    // recognisers were edited in place).
+    // 13,517 -> 13,622, the same day, T2: the registry with the doors' functions beside lite's (152 lines), on the
+    // same word. The other 16 files are still 13,470 lines.
+    // 13,622 -> 13,645, the same day, T3 (the flag NumberFamilies deleted) and the registry's last entries: the 16
+    // files are 13,423 lines, 47 fewer than 13,470 -- lite's equality is one whole rule with no "is this the product's"
+    // branch, and the door-only step that stood in lite's equality file (a built date's written precision) left it
+    // -- and the registry is 222 lines with legend-engine's memberships, tdsContains, relation::in and the equality a
+    // membership is defined by (the plan's 11.2 and the research's closing note; on the user's words "Registry we
+    // just bumped pin" and "Bump the ledger pin for the registry's growth from this fix").
+    // SAID PLAINLY, what this number does not show: the compatibility doors' own rules are not deleted, they are
+    // one file of their own, counted below (DOORS_RULES_LINES). Slice 7 moved the CHOICE and the doors' rules out of
+    // lite's; it deleted no second statement of lite's own rule.
+    private static final int LINES = 13_645;
+
+    /** The lines of the compatibility doors' comparison rules ({@code lowering/AsWritten.java}) and of the relation
+     *  they compare by ({@code lowering/KindFamilies.java}): every line of comparison code that is not lite's own
+     *  (the user, 2026-11-28: "Why does scalars have any compatibility code in it at all? Feels like we don't have
+     *  the proper guards"). Counted apart so that neither number hides in the other; exact, and up only on the
+     *  user's word, as {@link #LINES}. First set with the file, the same day: no earlier number to compare with (the
+     *  rules were spread through {@code Scalars} and {@code Equalities}, uncounted and counted). 215 with the
+     *  comparison families' rules; 314 with the doors' tie rules too (where equal numbers of different types land in
+     *  a sort and in max, min, greatest and least: three rules and their four ties flags, moved here from
+     *  {@code Scalars} before the file first landed, on the user's "Yes fix the other comparisons" of the same day;
+     *  {@code Scalars} is no file of the ledger, so no counted line became uncounted). The number was put to the
+     *  user as a new pin needing confirmation, twice, 2026-11-28; the answer: "Let's land this". */
+    private static final int DOORS_RULES_LINES = 314;
 
     /** The whole-side comparison's own forms ({@code SideEqualities.Pair.Form}): seven second implementations of
      *  "what is this kind compared by". The finish line is none: every kind reduced in one place. */
@@ -75,6 +105,12 @@ class OneEqualityLedgerTest {
                 + " (docs/records/edition-homework/step-6b/ONE-EQUALITY-FINISH-LINE.md)");
         assertEquals(LINES, lines, "the code that compares shrank to " + lines + ": lower the pin in this change, so"
                 + " the ledger says what is true");
+        long doors = Files.readAllLines(source("lowering/AsWritten.java")).size()
+                + Files.readAllLines(source("lowering/KindFamilies.java")).size();
+        assertTrue(doors <= DOORS_RULES_LINES, "the compatibility doors' comparison rules are " + doors + " lines,"
+                + " over their ceiling of " + DOORS_RULES_LINES + ": up only on the user's own word, quoted beside it");
+        assertEquals(DOORS_RULES_LINES, doors, "the doors' comparison rules shrank to " + doors
+                + ": lower the pin in this change");
     }
 
     @Test

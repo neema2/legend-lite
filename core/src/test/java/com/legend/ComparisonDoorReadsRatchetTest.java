@@ -19,13 +19,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * THE LOWERING'S READS OF THE DOOR FOR A COMPARISON ONLY SHRINK (step 6B, 2026-11-28; the user: "I thought part of
- * this was fixing the doors to be passed in and nothing knowing or guessing about which mode/door was?"). Today the
- * code that turns a comparison into SQL still asks the door's table which rule a comparison takes
- * ({@code Scalars.doorsRule}), asks it whether an empty side is false ({@code EditionTable.emptySideIsFalse}), and
- * carries one "two families or three types" argument it branches on ({@code NumberFamilies}). Step 6B's slice 7
+ * this was fixing the doors to be passed in and nothing knowing or guessing about which mode/door was?"). When this
+ * guard was written the code that turns a comparison into SQL asked the door's table which rule a comparison takes
+ * ({@code Scalars.doorsRule}), asked it whether an empty side is false ({@code EditionTable.emptySideIsFalse}), and
+ * carried one "two families or three types" argument it branched on ({@code NumberFamilies}). Step 6B's slice 7
  * removes all three: a door's comparison becomes its own function, chosen before the lowering, and the lowering has
- * one rule per function. Until it lands these counts are a ceiling: a new read fails here, a removed one asks for
- * the pin to be tightened. A pin moves UP only with a dated note naming the task (AGENTS.md, "Guard files are
+ * one rule per function (T2 and T3, 2026-11-28: what is left is the table's lookup for functions that are no
+ * comparison). These counts are a ceiling: a new read fails here, a removed one asks for the pin to be tightened. A pin moves UP only with a dated note naming the task (AGENTS.md, "Guard files are
  * load-bearing").
  */
 @Tag("guardrail")
@@ -37,14 +37,69 @@ class ComparisonDoorReadsRatchetTest {
 
     private static Map<String, Integer> pins() {
         Map<String, Integer> pins = new LinkedHashMap<>();
-        // the lookup's declaration, its one use in Scalars.lower and four in Lowerer (==, membership's rows, the two
-        // whole-side entries)
-        pins.put("doorsRule\\(", 6);
-        // Lowerer.written, the one call
-        pins.put("\\.emptySideIsFalse\\(", 1);
-        // Scalars 9, Equalities 9, SideEqualities 2, HeldKinds 1, TaggedLists 1
-        pins.put("NumberFamilies\\.(TWO_FAMILIES|THREE_TYPES)", 22);
+        // the lookup's declaration and its one use in Scalars.lower: what is left of the door's table, which names
+        // rules for functions that are no comparison (a sort's ties, the extremes, legend-engine's own substitutes)
+        // 6 -> 2, 2026-11-28, step 6B's slice 7 (T2): a door's comparison is a function of its own, so the four
+        // reads in Lowerer (==, a membership's rows, the two whole-side entries) are gone -- its lite-only steps ask
+        // whether the call is a door's function (builtin.Comparisons.aDoors), which reads the call and no table
+        pins.put("doorsRule\\(", 2);
+        // 1 -> 0, the same slice: legend-engine's equality is its own function (Pure.Lite.EQUAL_AS_WRITTEN_IN_PLACE)
+        // and Lowerer.written reads the function and the call's stamp; EditionTable.emptySideIsFalse is deleted
+        pins.put("\\.emptySideIsFalse\\(", 0);
+        // 22 -> 0, 2026-11-28, step 6B's slice 7 (T3): the flag is deleted. Each comparison is a whole rule (lite's in
+        // Equalities and Scalars; a compatibility door's in lowering.AsWritten, calling the steps it shares by name),
+        // and what the tagged-list code needed of the flag, "which kinds can be equal", is a relation each rule
+        // passes (lowering.KindFamilies)
+        pins.put("NumberFamilies\\.(TWO_FAMILIES|THREE_TYPES)", 0);
+        // ... and nothing asks which relation it was handed (the flag's nine branches were that question)
+        pins.put("[!=]=\\s*KindFamilies\\.|KindFamilies\\.\\w+\\s*[!=]=", 0);
+        // THE STAMP (the planner's "this call runs outside any store query", TypedNativeCall.outsideStore), read
+        // after the type-checker in two places and no more: Lowerer.written, for legend-engine's own equality (its
+        // empty side is answered by where the call runs), and DateShifts, which carries it onto a call it rebuilds.
+        // Pinned 2026-11-28 with slice 7 (the user: "Why is outside any store stamp okay and not part of this
+        // plan?"): legend-engine answers two ways by position, so the stamp stays, and its readers are counted
+        pins.put("\\.outsideStore\\(\\)", 2);
+        pins.put("Comparisons\\.emptySideByPlace\\(", 1);
         return pins;
+    }
+
+    /** THE LAYERING (step 6B's slice 7, 2026-11-28; the user: "Why does scalars have any compatibility code in it at
+     *  all? Feels like we don't have the proper guards and we don't have the right design/architecture layering?"):
+     *  the compatibility doors' comparison rules are ONE file, {@code lowering/AsWritten.java}, and nothing else
+     *  after the type-checker names a door's function, asks whether a call is one, or names the doors' relation of
+     *  kinds. Each pattern counted over every other file: zero, and not a ceiling to raise. */
+    private static final java.util.List<String> ONLY_IN_THE_DOORS_FILE = java.util.List.of(
+            "KindFamilies\\.EACH_TYPE",
+            "Comparisons\\.(doors|lites|aDoors|asWritten|asWrittenInPlace|readByADoor)\\(",
+            "builtToTheHourOrMinute\\(",
+            // the doors' tie rules (where equal numbers of different types land in a sort and an extreme): lite's
+            // own rules are handed a tie rule and name none of upstream's
+            "TiePick\\.(FIRST|LAST)_WRITTEN", "Ties\\.AS_WRITTEN");
+
+    private static final String THE_DOORS_FILE = "lowering/AsWritten.java";
+
+    @Test
+    void theDoorsComparisonRulesAreOneFile() throws IOException {
+        boolean found = false;
+        for (String pattern : ONLY_IN_THE_DOORS_FILE) {
+            Pattern p = Pattern.compile(pattern);
+            for (String root : AFTER_THE_TYPE_CHECKER) {
+                for (Path f : SourceFiles.under(root)) {
+                    String at = f.toString().replace('\\', '/');
+                    if (!at.endsWith(".java")) {
+                        continue;
+                    }
+                    if (at.endsWith(THE_DOORS_FILE)) {
+                        found = true;
+                        continue;
+                    }
+                    assertTrue(!p.matcher(Files.readString(f)).find(), at + " names what only the compatibility"
+                            + " doors' rules may (" + pattern + "): a door's rule is whole in " + THE_DOORS_FILE
+                            + ", and lite's own rules hold no step for a door");
+                }
+            }
+        }
+        assertTrue(found, "the guard did not find " + THE_DOORS_FILE + ": it is not looking at the tree");
     }
 
     private static final java.util.List<String> AFTER_THE_TYPE_CHECKER = java.util.List.of(

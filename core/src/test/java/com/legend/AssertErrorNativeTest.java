@@ -48,7 +48,7 @@ class AssertErrorNativeTest {
         // legend-pure's own assertError.pure, ported: its messages are legend-pure's, the edge's run's -- its style and
         // its hook together (census C1, the orchestrator's ruling of 2026-11-17: one choice per run)
         return com.legend.testing.EdgeProgram.last(StorelessRuntime.with("", Databases.PLATFORM), query,
-                StorelessRuntime.RUNTIME, conn, com.legend.ExecuteOptions.NONE.withStyle(com.legend.edge.PureText.UPSTREAM));
+                StorelessRuntime.RUNTIME, conn, com.legend.ExecuteOptions.NONE.withStyle(com.legend.testing.EdgeProgram.style()));
     }
 
     /** {@code query} under the COMPATIBILITY RULES, heard by the edge's run (K10b of the edge audit, 2026-11-17):

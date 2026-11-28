@@ -5,6 +5,7 @@ package com.legend.edge;
 
 import com.legend.Compiler;
 import com.legend.TypedQuery;
+import com.legend.builtin.Pure;
 import com.legend.compiler.element.ModelContext;
 import com.legend.database.Databases;
 import com.legend.database.PlanStyle;
@@ -318,9 +319,17 @@ class UpstreamTiesTest {
 
     // ---- legend-engine's own tests' door (the relational corpus) --------------------------------------------------
 
-    /** {@code body}'s plan under {@code style}, as text: the body admitted as legend-engine's runners read it. */
+    /** {@code body}'s plan under {@code style}, as text: the body admitted as the door whose style it is admits one
+     *  (legend-engine's runners' reading, legend-pure's tests', or the product's own where the style's edition is
+     *  the product's: a body typed under one door's setting and planned in another's style is refused since step
+     *  6B's slice 7). */
     private static String planned(String body, PlanStyle style) {
-        TypedQuery typed = UpstreamTestBodies.admitted(Compiler.query(CONTEXT, body));
+        TypedQuery given = Compiler.query(CONTEXT, body);
+        TypedQuery typed = switch (com.legend.testing.Lean.settingOf(style).comparing()) {
+            case LITES -> asWrittenWithNoRow(given);
+            case BY_WRITTEN_FORM -> UpstreamTestBodies.admittedForPure(given);
+            case BY_WRITTEN_FORM_IN_PLACE -> UpstreamTestBodies.admitted(given);
+        };
         return com.legend.testexecutionplan.TestPlanJson.write(com.legend.TestExecution.planBody(typed, "s::RT",
                 com.legend.ExecuteOptions.NONE.withStyle(style)
                         .withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.HOST)));
@@ -381,16 +390,19 @@ class UpstreamTiesTest {
     }
 
     /**
-     * EVERY FUNCTION THE PRODUCT'S REFUSAL READS HAS A ROW AT THE DOORS (the final review of the closing batch, X2:
-     * the test above runs eight written comparisons and never read the product's list, so a function added to it
-     * with no row at a door stayed green). The list is the product's own, {@code lowering.HeldKinds.READ}, read
-     * here by reflection (a private table of the lowering's, which no product code outside it may read); each of
-     * its functions must have a row in the one table both doors ask ({@link UpstreamTies#rule}). A function added to
-     * the refusal with no row fails here, and so does the table renamed or reshaped.
+     * EVERY FUNCTION THE PRODUCT'S REFUSAL READS HAS A DOOR'S FUNCTION BESIDE IT (the final review of step 6's closing
+     * batch, X2: the test above runs eight written comparisons and never read the product's list, so a function added
+     * to it and still lite's own at a door stayed green). The list is the product's own, {@code
+     * lowering.HeldKinds.READ}, read here by reflection (a private table of the lowering's, which no product code
+     * outside it may read). Each of its functions must be one a door reads its own way ({@code
+     * builtin.Comparisons.readByADoor}): the type-checker then calls the door's function for it in a door's code, and
+     * the refusal, which reads lite's functions alone, never meets it. Until step 6B's slice 7 (2026-11-28) the same
+     * was held by a row in the table both doors asked ({@code UpstreamTies.rule}); the rows are gone, a door's
+     * comparison being a function of its own. A function added to the refusal with none beside it fails here.
      */
     @Test
-    @DisplayName("every function lite's column-type refusal reads has a row at both compatibility doors")
-    void everyFunctionTheProductsRefusalReadsHasARowAtTheDoors() throws Exception {
+    @DisplayName("every function lite's column-type refusal reads has a door's function beside it")
+    void everyFunctionTheProductsRefusalReadsHasADoorsFunctionBesideIt() throws Exception {
         java.lang.reflect.Field read = Class.forName("com.legend.lowering.HeldKinds").getDeclaredField("READ");
         read.setAccessible(true);
         Map<?, ?> functions = (Map<?, ?>) read.get(null);
@@ -398,12 +410,17 @@ class UpstreamTiesTest {
                 + functions.keySet());
         List<String> without = new ArrayList<>();
         for (Object function : functions.keySet()) {
-            if (UpstreamTies.rule((com.legend.model.FunctionId) function) == null) {
+            com.legend.model.FunctionId id = (com.legend.model.FunctionId) function;
+            if (!com.legend.builtin.Comparisons.readByADoor(id)
+                    || !com.legend.builtin.Comparisons.aDoors(com.legend.builtin.Comparisons.asWritten(id))
+                    || UpstreamTies.rule(com.legend.builtin.Comparisons.asWritten(id)) != null) {
                 without.add(String.valueOf(function));
             }
         }
-        assertEquals(List.of(), without, "a function lite refuses over two columns' types has no row at the doors:"
-                + " there the product's refusal would run for legend-pure's and legend-engine's code");
+        assertEquals(List.of(), without, "a function lite refuses over two columns' types has no door's function"
+                + " beside it (or the doors' table names a rule for that function, which the lowering would take in"
+                + " place of the function's own): there the product's refusal would run for legend-pure's and"
+                + " legend-engine's code");
     }
 
     @Test
@@ -433,6 +450,173 @@ class UpstreamTiesTest {
         }
         // lite's own rule: by the instant (register S399), no mark of never-equal
         assertFalse(never.apply(Door.LITE, full));
+    }
+
+    /** A class whose to-many property is mapped through a join to a date-time column; a class milestoned by a
+     *  business snapshot date held in a date-time column; and a class whose mapping's primary key is a column that
+     *  may be empty (after the model legend-engine was asked these questions over, 2026-11-28:
+     *  docs/records/edition-homework/step-6b/slice-7-engine-answers-2026-11-28.md on the research's branch; lite
+     *  refuses a key of two columns by name at every door, so the key here is one). */
+    private static final ModelContext MAPPED = Compiler.compileModel("""
+            ###Pure
+            Class m::Person { name: String[1]; events: m::Event[*]; }
+            Class m::Event { at: DateTime[1]; }
+            Class <<meta::pure::profiles::temporal.businesstemporal>> m::Prod { id: Integer[1]; name: String[1]; }
+            Class m::One { k1: Integer[0..1]; label: String[1]; }
+            ###Relational
+            Database m::DB (
+                Table P ( ID INTEGER PRIMARY KEY, NAME VARCHAR(100) )
+                Table E ( ID INTEGER PRIMARY KEY, PID INTEGER, AT TIMESTAMP )
+                Table PROD ( milestoning( business(BUS_SNAPSHOT_DATE = SNAP) )
+                    ID INTEGER PRIMARY KEY, NAME VARCHAR(100), SNAP TIMESTAMP )
+                Table TH ( K1 INTEGER, K2 INTEGER, LABEL VARCHAR(100) )
+                Join PE ( P.ID = E.PID )
+            )
+            ###Mapping
+            Mapping m::M (
+                m::Person: Relational { name: [m::DB]P.NAME, events: [m::DB]@PE }
+                m::Event: Relational { at: [m::DB]E.AT }
+                m::Prod: Relational { ~mainTable [m::DB]PROD id: [m::DB]PROD.ID, name: [m::DB]PROD.NAME }
+                m::One: Relational { ~primaryKey ( [m::DB]TH.K1 ) ~mainTable [m::DB]TH
+                    k1: [m::DB]TH.K1, label: [m::DB]TH.LABEL }
+            )
+            ###Connection
+            RelationalDatabaseConnection m::Conn
+            {
+                store: m::DB;
+                type: %s;
+                specification: LocalH2 { };
+                auth: DefaultH2;
+            }
+            ###Runtime
+            Runtime m::RT { mappings: [ m::M ]; connections: [ m::DB: [ c1: m::Conn ] ]; }
+            """.formatted(Databases.PLATFORM.name()));
+
+    @Test
+    @DisplayName("a membership the store resolver writes out as an EXISTS keeps the equality it is defined by: a date"
+            + " built to the hour is never among full date-times at the doors, and is by its instant at lite's")
+    void aMembershipOverAMappedColumnKeepsItsDoorsEquality() {
+        // slice 7 research, 2026-11-28 (the adversarial audit's first finding): the resolver built the equality of
+        // such an EXISTS with lite's function; once a door's comparison is a function of its own, that equality was
+        // lite's at every door, and compared the date built to the hour by its instant
+        String query = "|m::Person.all()->filter(p | $p.events.at->contains(date(2015, 4, 16, 14)))"
+                + "->project([p | $p.name], ['name'])";
+        java.util.function.Function<Door, String> sql = door ->
+                door.admitted(Compiler.query(MAPPED, query)).plan("m::RT", door.style).sql();
+        for (Door door : List.of(Door.LEGEND_PURE, Door.LEGEND_ENGINE)) {
+            String text = sql.apply(door).toLowerCase(java.util.Locale.ROOT);
+            assertTrue(text.contains("concat('l'") && text.contains("concat('r'"),
+                    door + ": never equal, both sides read, inside the membership's sub-query: " + text);
+        }
+        String lites = sql.apply(Door.LITE).toLowerCase(java.util.Locale.ROOT);
+        assertFalse(lites.contains("concat('l'"), "lite's own: by the instant: " + lites);
+    }
+
+    @Test
+    @DisplayName("tdsContains, which the store resolver writes out as an EXISTS too, keeps the equality it is defined"
+            + " by: a date built to the hour is never among full date-times at the doors, and is by its instant at"
+            + " lite's")
+    void aTdsContainsOverAMappedColumnKeepsItsDoorsEquality() {
+        // the same hole in a third place (the research's note of 2026-11-28, item 3): the equality derived from a
+        // program's tdsContains was built with lite's function at every door
+        String query = "|m::Event.all()->filter(e | $e->tdsContains([e | date(2015, 4, 16, 14)],"
+                + " m::Event.all()->project([y | $y.at], ['at'])))->project([e | $e.at], ['at'])";
+        java.util.function.Function<Door, String> sql = door ->
+                door.admitted(Compiler.query(MAPPED, query)).plan("m::RT", door.style).sql();
+        for (Door door : List.of(Door.LEGEND_PURE, Door.LEGEND_ENGINE)) {
+            String text = sql.apply(door).toLowerCase(java.util.Locale.ROOT);
+            assertTrue(text.contains("concat('l'") && text.contains("concat('r'"),
+                    door + ": never equal, both sides read, inside tdsContains' sub-query: " + text);
+        }
+        String lites = sql.apply(Door.LITE).toLowerCase(java.util.Locale.ROOT);
+        assertFalse(lites.contains("concat('l'"), "lite's own: by the instant: " + lites);
+    }
+
+    /** {@code query} over {@link #MAPPED}, planned at {@code door}: its statement in lower case. */
+    private static String mapped(Door door, String query) {
+        return door.admitted(Compiler.query(MAPPED, query)).plan("m::RT", door.style).sql()
+                .toLowerCase(java.util.Locale.ROOT);
+    }
+
+    @Test
+    @DisplayName("a milestoning snapshot fetched with a date built to the hour is compared by its instant at every"
+            + " door (register S434: until step 6B's slice 7 the compatibility doors answered 'never equal')")
+    void aSnapshotFetchedWithADateBuiltToTheHourIsComparedByItsInstantAtEveryDoor() {
+        // the store builds this equality for itself, with lite's own function at every door; RUN on the landed base
+        // and on the slice, 2026-11-28 (docs/records/edition-homework/step-6b/slice-7-door-shapes-run-2026-11-28.md):
+        // the one statement of those asked that moved at a door. legend-engine compares with midnight
+        String built = "{|let d = date(2015, 4, 16, 14); m::Prod.all($d)->project([p | $p.name], ['name']);}";
+        String literal = "|m::Prod.all(%2015-04-16T14)->project([p | $p.name], ['name'])";
+        for (Door door : List.of(Door.LITE, Door.LEGEND_PURE, Door.LEGEND_ENGINE)) {
+            assertFalse(mapped(door, built).contains("concat('l'"), door + ": by the instant: " + mapped(door, built));
+            assertTrue(mapped(door, literal).contains("snap = timestamp '2015-04-16t14:00:00'"),
+                    door + ": the hour literal is that hour: " + mapped(door, literal));
+        }
+    }
+
+    @Test
+    @DisplayName("an hour literal sought in a store is compared by its instant at every door (legend-engine: midnight)")
+    void anHourLiteralSoughtInAStoreIsComparedByItsInstantAtEveryDoor() {
+        // listed since 2026-11-27 as to be checked; RUN 2026-11-28, the same on the landed base and on the slice
+        for (String query : List.of(
+                "|m::Person.all()->filter(p | $p.events.at->contains(%2015-04-16T14))->project([p | $p.name], ['name'])",
+                "|m::Person.all()->filter(p | %2015-04-16T14->in($p.events.at))->project([p | $p.name], ['name'])")) {
+            for (Door door : List.of(Door.LITE, Door.LEGEND_PURE, Door.LEGEND_ENGINE)) {
+                assertTrue(mapped(door, query).contains("= timestamp '2015-04-16t14:00:00'"),
+                        door + " " + query + ": " + mapped(door, query));
+            }
+        }
+    }
+
+    /** An object reference to the instance of {@code m::One} whose key is 1 (legend-engine's framed text, as its
+     *  relational object references are written). */
+    private static final String ONES_REFERENCE = "ASOR:MDAxOjAxMDowMDAwMDAwMDEwOlJlbGF0aW9uYWw6MDAwMDAwMDAwNDptOjpNOjAwMDAwMDAwMDU6bV9PbmU6MDAwMDAwMDAwNTptX09uZTowMDAwMDAwMjI3OnsiX3R5cGUiOiJSZWxhdGlvbmFsRGF0YWJhc2VDb25uZWN0aW9uIiwiYXV0aGVudGljYXRpb25TdHJhdGVneSI6eyJfdHlwZSI6ImgyRGVmYXVsdCJ9LCJkYXRhc291cmNlU3BlY2lmaWNhdGlvbiI6eyJfdHlwZSI6ImgyTG9jYWwifSwiZWxlbWVudCI6IiIsInBvc3RQcm9jZXNzb3JXaXRoUGFyYW1ldGVyIjpbXSwicG9zdFByb2Nlc3NvcnMiOltdLCJ0aW1lWm9uZSI6IkdNVCIsInR5cGUiOiJIMiJ9OjAwMDAwMDAwMTE6eyJwayRfMCI6MX0=";
+
+    @Test
+    @DisplayName("objectReferenceIn keeps a row whose key is empty under !, and answers as a value, the same at"
+            + " every door")
+    void aKeyMembershipKeepsARowWhoseKeyIsEmptyAtEveryDoor() {
+        // read in lite's code as a shape slice 7 might move at legend-engine's door; RUN 2026-11-28 on the landed
+        // base and on the slice: one statement at every door, before and after. legend-engine keeps the row too
+        // (its answers' C2); kept as a value it answers false for every row, its own defect (C3), which lite does not
+        // share
+        String negated = "|m::One.all()->filter(t | !$t->objectReferenceIn('" + ONES_REFERENCE + "'))"
+                + "->project([t | $t.label], ['label'])";
+        String asAValue = "|m::One.all()->project([t | $t.label, t | $t->objectReferenceIn('" + ONES_REFERENCE
+                + "')], ['label', 'isIn'])";
+        for (Door door : List.of(Door.LITE, Door.LEGEND_PURE, Door.LEGEND_ENGINE)) {
+            assertTrue(mapped(door, negated).contains("where not coalesce(t0.k1 in (1), false)"),
+                    door + ": " + mapped(door, negated));
+            assertTrue(mapped(door, asAValue).contains("coalesce(t0.k1 in (1), false) as isin"),
+                    door + ": " + mapped(door, asAValue));
+        }
+    }
+
+    @Test
+    @DisplayName("the equality a membership is defined by is its own function's: lite's for lite's, a door's for a"
+            + " door's, and no answer for a function that is no membership")
+    void theEqualityAMembershipIsDefinedByIsItsOwnFunctions() {
+        var comparisons = com.legend.builtin.Comparisons.class;
+        com.legend.model.FunctionId lites = com.legend.model.FunctionId.of(Pure.EQUAL__ANY_MANY__ANY_MANY);
+        com.legend.model.FunctionId written = com.legend.model.FunctionId.of(Pure.EQUAL_AS_WRITTEN__ANY_MANY__ANY_MANY);
+        com.legend.model.FunctionId inPlace =
+                com.legend.model.FunctionId.of(Pure.EQUAL_AS_WRITTEN_IN_PLACE__ANY_MANY__ANY_MANY);
+        // every membership the store resolver writes out as an EXISTS: contains, in, tdsContains, relation::in (the
+        // last has no shape lite plans through that code today, so it is held here: the second audit's H-B)
+        for (List<com.legend.model.FunctionId> family : List.of(com.legend.builtin.Comparisons.CONTAINS,
+                com.legend.builtin.Comparisons.IN, com.legend.builtin.Comparisons.TDS_CONTAINS,
+                com.legend.builtin.Comparisons.IN_RELATION)) {
+            for (com.legend.model.FunctionId member : family) {
+                com.legend.model.FunctionId own = com.legend.builtin.Comparisons.lites(member);
+                com.legend.model.FunctionId expected = own.equals(member) ? lites
+                        : member.equals(com.legend.builtin.Comparisons.asWrittenInPlace(own))
+                                && !member.equals(com.legend.builtin.Comparisons.asWritten(own)) ? inPlace : written;
+                assertEquals(expected, com.legend.builtin.Comparisons.equalityOf(member), member.qualified());
+            }
+        }
+        assertEquals(lites, com.legend.builtin.Comparisons.equalityOf(Pure.AT_STRING_CONTAINS.get(0)));
+        assertThrows(IllegalStateException.class,
+                () -> com.legend.builtin.Comparisons.equalityOf(Pure.AT_COLLECTION_SIZE.get(0)), comparisons.getName());
     }
 
     // ---- the rows add nothing where no two number types meet ------------------------------------------------------
@@ -483,8 +667,25 @@ class UpstreamTiesTest {
         };
     }
 
+    /** {@code typed} as the side a row's effect is read against: its comparisons lite's own functions, and no
+     *  comparison across types checked ({@code CrossTypeRule.AS_WRITTEN}), so that code a compatibility door admits
+     *  ({@code max(3, 3.0)}) is admitted here too. The two sides of such a check then differ in their comparison
+     *  functions as well as in the row (the door's side calls the door's): it isolates the row only where a
+     *  comparison in the query is one both functions write alike, as the plain ones in these tests' queries are
+     *  (the second audit of slice 7, M-D). */
+    static TypedQuery asWrittenWithNoRow(TypedQuery typed) {
+        return typed.comparing(com.legend.compiler.spec.CrossTypeRule.AS_WRITTEN);
+    }
+
     private static String sql(Door door, PlanStyle style, String query) {
-        return door.admitted(Compiler.query(CONTEXT, query)).plan("s::RT", style).sql();
+        // (a style with the product's edition in the door's place, withNoRow, plans a query that compares the
+        // product's way, typed with no check so that the door's code is admitted: asWrittenWithNoRow. A query typed
+        // under one door's setting and planned in another's style is refused since step 6B's slice 7, and "no row
+        // at all" is the product's own reading throughout)
+        TypedQuery typed = Compiler.query(CONTEXT, query);
+        boolean productsEdition = com.legend.testing.Lean.settingOf(style)
+                == com.legend.compiler.spec.LiteCrossTypeRule.INSTANCE;
+        return (productsEdition ? asWrittenWithNoRow(typed) : door.admitted(typed)).plan("s::RT", style).sql();
     }
 
     /** Calls of the rows' functions where no two number types meet: a list of one number type, a sort of texts, a
@@ -622,8 +823,9 @@ class UpstreamTiesTest {
                         + "->from(t::RT)")) {
             TypedQuery admitted = PureV1Routes.asLegendEngine(Compiler.query(unchecked, query));
             // planned in the door's style: a refusal would be raised here, while the statement is planned; and the
-            // row applied, the statement is not the one the door writes with no row
-            assertNotEquals(admitted.plan("t::RT", withNoRow(PureText.PURE_V1)).sql(),
+            // row applied, the statement is not the one written with no row (the product's own reading throughout)
+            assertNotEquals(asWrittenWithNoRow(Compiler.query(unchecked, query))
+                            .plan("t::RT", withNoRow(PureText.PURE_V1)).sql(),
                     admitted.plan("t::RT", PureText.PURE_V1).sql(), query);
         }
     }

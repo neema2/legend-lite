@@ -51,7 +51,9 @@ class EdgeLiveSourceTest {
                 DataStores.none()).withStyle(com.legend.edge.PureText.UPSTREAM);
         try (Connection c = DataDeliveryMatrixTest.session(PLATFORM)) {
             Collector edged = new Collector();
-            TestExecution.runProgram(Compiler.queryResolved(ctx, resolved), "x::RT",
+            TestExecution.runProgram(
+                    com.legend.testing.Program.asItsStylesDoorTypes(options).apply(Compiler.queryResolved(ctx, resolved)),
+                    "x::RT",
                     SessionSource.given(TestSessions.over(c)), (name, pass, detail) -> { }, com.legend.edge.AppealRun.with(null), options,
                     new Output.Rows(edged));
             assertEquals(DataDeliveryMatrixTest.ROWS, DataDeliveryMatrixTest.strings(edged));

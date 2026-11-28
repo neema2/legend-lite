@@ -28,7 +28,12 @@ class InternalNativeCallTest {
             Pure.Lite.TYPE_RAISE + "('CAST_IMPOSSIBLE', 'a', 'b')",
             Pure.Lite.CELL_TEXT + "('x')",
             // the in-body assert's raise (N2, the same day; assertFailedText until item 3's S6, 2026-11-23): the compiler's
-            Pure.Lite.ASSERT_RAISE + "('ASSERT_TRUE')");
+            Pure.Lite.ASSERT_RAISE + "('ASSERT_TRUE')",
+            // the compatibility doors' comparisons (step 6B, slice 7, 2026-11-28): the type-checker's alone, one of
+            // each kind here -- an equality, legend-engine's, an ordering, a membership
+            Pure.Lite.EQUAL_AS_WRITTEN + "(1, 1)", Pure.Lite.EQUAL_AS_WRITTEN_IN_PLACE + "(1, 1)",
+            Pure.Lite.LESS_THAN_AS_WRITTEN + "(1, 2)", Pure.Lite.IN_AS_WRITTEN + "(1, [1, 2])",
+            Pure.Lite.CONTAINS_AS_WRITTEN_IN_PLACE + "([1, 2], 1)");
 
     @Test
     void aQueryCallingAnInternalNativeByItsFullNameIsRefusedByName() {
@@ -60,6 +65,14 @@ class InternalNativeCallTest {
         // its declaration here would be refused by name and reachable by its id)
         assertTrue(new java.util.HashSet<>(Pure.COMPILER_OWN_IDS.values()).equals(Pure.COMPILER_OWN),
                 Pure.COMPILER_OWN_IDS + " vs " + Pure.COMPILER_OWN);
+        // ... and EVERY overload of each (step 6B's slice 7, 2026-11-28: several of the doors' comparisons have two
+        // or three overloads, and a name present by one id alone would leave the others reachable by theirs)
+        for (String own : Pure.COMPILER_OWN) {
+            for (var overload : Pure.nativeFunctionsAt(own)) {
+                String id = com.legend.model.SignatureMangle.mangle(overload);
+                assertTrue(own.equals(Pure.COMPILER_OWN_IDS.get(id)), id + " of " + own + " is not refused by its id");
+            }
+        }
     }
 
     @Test

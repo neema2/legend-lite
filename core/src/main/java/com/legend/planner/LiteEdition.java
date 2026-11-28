@@ -47,6 +47,11 @@ public final class LiteEdition implements Edition {
     }
 
     @Override
+    public com.legend.compiler.spec.CrossTypeRule setting() {
+        return com.legend.compiler.spec.LiteCrossTypeRule.INSTANCE;
+    }
+
+    @Override
     public boolean rowsByDatabase() {
         return false;
     }

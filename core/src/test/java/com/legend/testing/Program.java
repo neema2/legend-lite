@@ -93,7 +93,7 @@ public final class Program {
      *  {@code NoEdgeRun.NONE}, or the edge's run for a test of the compatibility rules (an edge test, census C1's K14). */
     public static Report run(String model, String body, @com.legend.base.Nullable String runtime, Connection c,
             ExecuteOptions options, com.legend.testexec.EdgeRun edgeRun) {
-        return run(model, body, runtime, c, options, edgeRun, java.util.function.UnaryOperator.identity());
+        return run(model, body, runtime, c, options, edgeRun, asItsStylesDoorTypes(options));
     }
 
     /** {@link #run(String, String, String, Connection, ExecuteOptions, com.legend.testexec.EdgeRun)} with the body
@@ -132,7 +132,7 @@ public final class Program {
             com.legend.testexec.EdgeRun edgeRun) {
         return run(Compiler.compileModel(model), body, runtime,
                 new com.legend.exec.SessionSource.Fresh(com.legend.testbackend.TestBackends.of(database)::open), options,
-                edgeRun, java.util.function.UnaryOperator.identity());
+                edgeRun, asItsStylesDoorTypes(options));
     }
 
     /** {@code body} PLANNED over {@code model}, typed as {@link #run} types it, never run: the test plan, its data. */
@@ -143,8 +143,18 @@ public final class Program {
         List<com.legend.protocol.spec.ValueSpecification> statements =
                 parsed instanceof com.legend.protocol.spec.LambdaFunction lf && lf.parameters().isEmpty()
                         ? lf.body() : List.of(parsed);
-        return TestExecution.planBody(Compiler.queryResolved(ctx, Compiler.resolveQuery(statements,
-                new com.legend.model.ImportScope(List.of()), ctx)), runtime, options);
+        return TestExecution.planBody(asItsStylesDoorTypes(options).apply(Compiler.queryResolved(ctx,
+                Compiler.resolveQuery(statements, new com.legend.model.ImportScope(List.of()), ctx))), runtime, options);
+    }
+
+    /** A typed body, typed again under the comparison setting of the door whose style {@code options} plan in
+     *  ({@link Lean#settingOf}); itself under the product's style. A body typed under one door's setting and planned
+     *  in another's style is refused ({@code planner.PlanEnv.refuseAnothersSetting}; step 6B's slice 7), so a
+     *  harness with no door of its own types as its style's door does. */
+    public static java.util.function.UnaryOperator<com.legend.TypedQuery> asItsStylesDoorTypes(ExecuteOptions options) {
+        com.legend.compiler.spec.CrossTypeRule setting = Lean.settingOf(options.planning().style());
+        return setting == com.legend.compiler.spec.LiteCrossTypeRule.INSTANCE
+                ? java.util.function.UnaryOperator.identity() : typed -> typed.comparing(setting);
     }
 
     private static Report run(ModelContext ctx, String body, @com.legend.base.Nullable String runtime,

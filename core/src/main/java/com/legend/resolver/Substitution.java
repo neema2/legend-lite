@@ -1,6 +1,7 @@
 package com.legend.resolver;
 import com.legend.model.AsorRef;
 
+import com.legend.builtin.Comparisons;
 import com.legend.builtin.Pure;
 import com.legend.compiler.element.TypedFunction;
 import com.legend.compiler.element.type.ExprType;
@@ -95,7 +96,7 @@ final class Substitution {
                       Map<TypedSpec, AggRead> aggReads,
                       Map<TypedSpec, InQueryRead> inQueryReads,
                       @com.legend.base.Nullable TypedFunction isNotEmptyCallee,
-                      @com.legend.base.Nullable TypedFunction equalCallee,
+                      Callees.@com.legend.base.Nullable Equal equalCallee,
                       List<String> pkColumns,
                       @com.legend.base.Nullable TypedFunction inCallee,
                       @com.legend.base.Nullable TypedFunction andCallee,
@@ -112,7 +113,7 @@ final class Substitution {
                    Map<TypedSpec, AggRead> aggReads,
                    Map<TypedSpec, InQueryRead> inQueryReads,
                    @com.legend.base.Nullable TypedFunction isNotEmptyCallee,
-                   @com.legend.base.Nullable TypedFunction equalCallee,
+                   Callees.@com.legend.base.Nullable Equal equalCallee,
                    List<String> pkColumns,
                    @com.legend.base.Nullable TypedFunction inCallee,
                    @com.legend.base.Nullable TypedFunction andCallee,
@@ -128,7 +129,7 @@ final class Substitution {
                    Map<TypedSpec, AggRead> aggReads,
                    Map<TypedSpec, InQueryRead> inQueryReads,
                    @com.legend.base.Nullable TypedFunction isNotEmptyCallee,
-                   @com.legend.base.Nullable TypedFunction equalCallee,
+                   Callees.@com.legend.base.Nullable Equal equalCallee,
                    List<String> pkColumns,
                    @com.legend.base.Nullable TypedFunction inCallee,
                    @com.legend.base.Nullable TypedFunction andCallee,
@@ -143,7 +144,7 @@ final class Substitution {
                    Map<TypedSpec, AggRead> aggReads,
                    Map<TypedSpec, InQueryRead> inQueryReads,
                    @com.legend.base.Nullable TypedFunction isNotEmptyCallee,
-                   @com.legend.base.Nullable TypedFunction equalCallee) {
+                   Callees.@com.legend.base.Nullable Equal equalCallee) {
             this(assocs, assocEnds, existsSubs, aggReads, inQueryReads,
                     isNotEmptyCallee, equalCallee, List.of(), null, null,
                     null);
@@ -154,7 +155,7 @@ final class Substitution {
                    Map<TypedSpec, AggRead> aggReads,
                    Map<TypedSpec, InQueryRead> inQueryReads,
                    @com.legend.base.Nullable TypedFunction isNotEmptyCallee,
-                   @com.legend.base.Nullable TypedFunction equalCallee,
+                   Callees.@com.legend.base.Nullable Equal equalCallee,
                    List<String> pkColumns,
                    @com.legend.base.Nullable TypedFunction inCallee) {
             this(assocs, assocEnds, existsSubs, aggReads, inQueryReads,
@@ -166,7 +167,7 @@ final class Substitution {
                    Map<String, ExistsSub> existsSubs,
                    Map<TypedSpec, AggRead> aggReads,
                    @com.legend.base.Nullable TypedFunction isNotEmptyCallee,
-                   @com.legend.base.Nullable TypedFunction equalCallee) {
+                   Callees.@com.legend.base.Nullable Equal equalCallee) {
             this(assocs, assocEnds, existsSubs, aggReads, Map.of(),
                     isNotEmptyCallee, equalCallee);
         }
@@ -292,7 +293,7 @@ final class Substitution {
             return regs.isNotEmptyCallee();
         }
 
-        @com.legend.base.Nullable TypedFunction equalCallee() {
+        Callees.@com.legend.base.Nullable Equal equalCallee() {
             return regs.equalCallee();
         }
 
@@ -592,7 +593,8 @@ final class Substitution {
                     fl.body().get(fl.body().size() - 1));
             Type.Column tc0 = tRow.columns().get(0);
             String tv = "_tc";
-            TypedSpec eqT = new TypedNativeCall(eqCallee(),
+            // (the equality tdsContains is defined by: the function's own -- lite's, or a door's)
+            TypedSpec eqT = new TypedNativeCall(eqCalleeOf(call.callee().id()),
                     List.of(outer,
                             new TypedPropertyAccess(
                                     new TypedVariable(tv, new ExprType(
@@ -1086,8 +1088,8 @@ final class Substitution {
         if (n instanceof TypedNativeCall mc && mc.args().size() == 2
                 && target.equalCallee() != null) {
             com.legend.model.FunctionId mkey = mc.callee().id();
-            boolean isContains = (Pure.AT_COLLECTION_CONTAINS.contains(mkey) || Pure.AT_STRING_CONTAINS.contains(mkey));
-            boolean isIn = (Pure.AT_COLLECTION_IN.contains(mkey) || Pure.AT_RELATION_IN.contains(mkey));
+            boolean isContains = (Comparisons.CONTAINS.contains(mkey) || Pure.AT_STRING_CONTAINS.contains(mkey));
+            boolean isIn = (Comparisons.IN.contains(mkey) || Comparisons.IN_RELATION.contains(mkey));
             if (isContains || isIn) {
                 TypedSpec coll = isContains ? mc.args().get(0) : mc.args().get(1);
                 TypedSpec needle = isContains ? mc.args().get(1) : mc.args().get(0);
@@ -1106,7 +1108,7 @@ final class Substitution {
                                     new IllegalStateException("resolver bug:"
                                             + " in-subquery column '"
                                             + q.column() + "' missing"));
-                    TypedSpec eq = new TypedNativeCall(eqCallee(),
+                    TypedSpec eq = new TypedNativeCall(eqCalleeOf(mkey),
                             List.of(new TypedPropertyAccess(
                                             new TypedVariable(qv, new ExprType(
                                                     qRow, Multiplicity.Bounded.ONE)),
@@ -1135,7 +1137,7 @@ final class Substitution {
                         && target.existsSubs().containsKey(cp.get(0))
                         && target.existsSubs().get(cp.get(0)).toMany()) {
                     return rewriteMembershipExists(
-                            target.existsSubs().get(cp.get(0)), cp.get(1), needle);
+                            target.existsSubs().get(cp.get(0)), cp.get(1), needle, mkey);
                 }
                 // audit 23: a DEEPER to-many membership path must not fall
                 // to the generic walk (bare join = duplicated parents
@@ -1181,23 +1183,23 @@ final class Substitution {
                 // compensated family; other operators are loud until
                 // their engine emission is transcribed.
                 if (!(lc.args().get(0) instanceof TypedNativeCall innerCmp
-                        && (Pure.AT_BOOLEAN_EQUAL.contains(innerCmp.callee().id())
-                                || (Pure.AT_COLLECTION_IN.contains(innerCmp.callee().id()) || Pure.AT_RELATION_IN.contains(innerCmp.callee().id()))
-                                || (Pure.AT_COLLECTION_CONTAINS.contains(innerCmp.callee().id()) || Pure.AT_STRING_CONTAINS.contains(innerCmp.callee().id()))))) {
+                        && (Comparisons.EQUAL.contains(innerCmp.callee().id())
+                                || (Comparisons.IN.contains(innerCmp.callee().id()) || Comparisons.IN_RELATION.contains(innerCmp.callee().id()))
+                                || (Comparisons.CONTAINS.contains(innerCmp.callee().id()) || Pure.AT_STRING_CONTAINS.contains(innerCmp.callee().id()))))) {
                     // ORDERING comparisons keep the engine's THREE-VALUED
                     // semantics: no processNotLessThan exists — the
                     // emission is a plain not() over the joined read and
                     // NULL rows DROP (no pass-constant compensation)
                     if (lc.args().get(0) instanceof TypedNativeCall oc2
-                            && (Pure.AT_BOOLEAN_LESS_THAN.contains(oc2.callee().id())
-                                    || Pure.AT_BOOLEAN_LESS_THAN_EQUAL.contains(oc2.callee().id())
-                                    || Pure.AT_BOOLEAN_GREATER_THAN.contains(oc2.callee().id())
-                                    || Pure.AT_BOOLEAN_GREATER_THAN_EQUAL.contains(oc2.callee().id()))) {
+                            && (Comparisons.LESS_THAN.contains(oc2.callee().id())
+                                    || Comparisons.LESS_THAN_EQUAL.contains(oc2.callee().id())
+                                    || Comparisons.GREATER_THAN.contains(oc2.callee().id())
+                                    || Comparisons.GREATER_THAN_EQUAL.contains(oc2.callee().id()))) {
                         return lc.withChildren(rewriteAll(lc.args()));
                     }
                     throw new NotImplementedException("negated '"
                             + (lc.args().get(0) instanceof TypedNativeCall ic
-                                    ? ic.callee().qualifiedName()
+                                    ? Comparisons.name(ic.callee().qualifiedName())
                                     : lc.args().get(0).getClass().getSimpleName())
                             + "' over a to-many crossing — the engine"
                             + " null-compensates only equal/in; this"
@@ -1909,7 +1911,15 @@ final class Substitution {
 
     private com.legend.compiler.element.TypedFunction eqCallee() {
         return java.util.Objects.requireNonNull(target.equalCallee(),
-                "registries built without an equal callee");
+                "registries built without an equal callee").lites();
+    }
+
+    /** The equality the membership {@code membership} is defined by, which a membership written out as an EXISTS
+     *  compares by ({@code builtin.Comparisons.equalityOf}): lite's own for lite's {@code contains} and
+     *  {@code in}, a compatibility door's for a door's -- read off the function, no door told (step 6B, slice 7). */
+    private com.legend.compiler.element.TypedFunction eqCalleeOf(com.legend.model.FunctionId membership) {
+        return java.util.Objects.requireNonNull(target.equalCallee(),
+                "registries built without an equal callee").of().apply(membership);
     }
 
     /** The grouped-subselect read a registered aggregate node becomes —
@@ -2828,7 +2838,7 @@ final class Substitution {
     }
 
     private TypedSpec rewriteMembershipExists(ExistsSub ex, String leaf,
-            TypedSpec needle) {
+            TypedSpec needle, com.legend.model.FunctionId membership) {
         TypedLambda cond = ex.orientedCond();
         String pVar = cond.parameters().get(0);
         String tVar = cond.parameters().get(1);
@@ -2861,7 +2871,7 @@ final class Substitution {
                     + "' has no binding in mapping '" + target.mappingFqn()
                     + "' (membership crossing leaf)", ex.targetClassFqn());
         }
-        TypedSpec eq = new TypedNativeCall(eqCallee(),
+        TypedSpec eq = new TypedNativeCall(eqCalleeOf(membership),
                 List.of(leafBinding, rewrite(singletonNeedle(needle))),
                 new ExprType(Type.Primitive.BOOLEAN, Multiplicity.Bounded.ONE));
         TypedLambda memberPred = new TypedLambda(List.of(ex.targetRowVar()),

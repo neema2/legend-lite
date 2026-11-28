@@ -276,7 +276,12 @@ class SqlFnSortedTest {
             // with no cased letter, lower(s) = upper(s), moved from the edge's forms into the lowering's named rules
             // + lowering.Equalities (2026-11-27, the edition program's step 6, slice 6.4a): the product's == has one owner; the
             // rule's body and the null-safe decision moved there from Scalars and NullSemantics as they stood (no SQL changes)
+            // + lowering.AsWritten (2026-11-28, step 6B's slice 7; the user that day: "Why does scalars have any
+            // compatibility code in it at all? ... we don't have the right design/architecture layering?"): the
+            // compatibility doors' comparison rules are one file; the equality a built date's written precision
+            // writes (a text against a literal's text) moved there from Equalities as it stood, no SQL changed
             Map.entry("EQUAL", Set.of(
+                    "com.legend.lowering.AsWritten",
                     "com.legend.lowering.SideEqualities",   // 2026-11-27, the edition program's step 6: the judge's comparison of two sides is the product's equality, moved from VerdictSql as it stood
                     "com.legend.lowering.Equalities",
                     "com.legend.lowering.NamedRules",
@@ -345,7 +350,10 @@ class SqlFnSortedTest {
                     "com.legend.sql.dialect.LateralExplodeToUnion", "com.legend.testdatagen.TestDataPlanner")),
             // IS_NULL: + lowering.Equalities (2026-11-27, the edition program's step 6): a literal [] against a value that
             // is no list is the other side's null check, moved with the == rule from Scalars as it stood
+            // IS_NULL: + lowering.AsWritten (2026-11-28, step 6B's slice 7, as EQUAL above): a door's equality against
+            // the written [] is the other side's absence, a line that stood in the shared equality rule
             Map.entry("IS_NULL", Set.of(
+                    "com.legend.lowering.AsWritten",
                     "com.legend.lowering.Equalities",
                     "com.legend.lowering.SideEqualities",   // 2026-11-27, the edition program's step 6: the judge's comparison of two sides is the product's equality, moved from VerdictSql as it stood
                     "com.legend.lowering.ProductRelationText",   // 2026-11-25, B2b S5a: lite's relation toString
@@ -362,7 +370,10 @@ class SqlFnSortedTest {
             // (LENGTH: both sides' no more, 2026-11-25, a shrink -- edge.RelationTextLowering, which wrote it,
             // went with stage B's B2b S5c (a TDS's csv refused by name in the product until the user's ruling of 2026-11-25, S405, a last step's printed by the doors' Java
             // printer); the product's writers keep theirs)
+            // LESS: + lowering.AsWritten (2026-11-28, step 6B's slice 7, as EQUAL above): legend-engine's CASE over
+            // max's and min's two numbers, moved with the doors' tie rules from Scalars as it stood
             Map.entry("LESS", Set.of(
+                    "com.legend.lowering.AsWritten",
                     "com.legend.lowering.DateCtorRule", "com.legend.lowering.KeyedCounts",
                     "com.legend.lowering.Lowerer", "com.legend.lowering.RelationPredicates",
                     "com.legend.lowering.Scalars", "com.legend.lowering.TaggedLists",

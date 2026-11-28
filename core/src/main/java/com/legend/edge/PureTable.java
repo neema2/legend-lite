@@ -75,6 +75,11 @@ final class PureTable implements EditionTable, Edition {
     }
 
     @Override
+    public com.legend.compiler.spec.CrossTypeRule setting() {
+        return PureComparisons.RULE;
+    }
+
+    @Override
     public boolean rowsByDatabase() {
         return false;
     }

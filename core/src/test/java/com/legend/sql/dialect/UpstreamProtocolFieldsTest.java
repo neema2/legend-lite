@@ -245,7 +245,8 @@ class UpstreamProtocolFieldsTest {
             List<String> ran = new ArrayList<>();
             LiteV1Api.Answer a = com.legend.edge.PureV1Routes.route("/api/pure/v1/" + path, null, body, (query, runtime, output) ->
                     ran.addAll(InjectionFuzzTest.statements(com.legend.executionplan.PlanJson.write(
-                            query.executionPlan(runtime)))));
+                            // (in the route's own style, as the shipped runner plans it: edge.EdgeServer.runner)
+                            query.executionPlan(runtime, java.util.Set.of(), com.legend.edge.PureText.PURE_V1)))));
             List<String> all = new ArrayList<>(statements(a.json()));
             all.addAll(ran);
             return new Outcome(a.status(), a.json(), all);

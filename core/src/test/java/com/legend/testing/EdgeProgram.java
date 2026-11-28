@@ -15,12 +15,34 @@ public final class EdgeProgram {
     private EdgeProgram() {
     }
 
-    /** The platform's default options in the compatibility edge's plan style ({@code edge.PureText.UPSTREAM}): a body
+    /** WHICH COMPATIBILITY DOOR THIS RUN OF THE EDGE'S TESTS IS (the user, 2026-11-28, of the choice between the two:
+     *  "Shouldn't we run it in both modes then?"): legend-pure's own tests' door by default -- a body admitted as
+     *  legend-pure's tests read it and planned in legend-pure's style, as PCT's legend-pure run does -- and
+     *  legend-engine's own tests' door under {@code -Dlegend.edge.program.door=engine} -- admitted as legend-engine's
+     *  runners read it and planned in legend-engine's tests' style, as the relational corpus does. The edge's tests
+     *  run under each ({@code //core:core_edge_tests}, {@code //core:core_edge_tests_as_legend_engine}); a test that
+     *  holds at one door alone says so. Until step 6B's slice 7 this helper was neither: it admitted as
+     *  legend-engine and planned in legend-pure's style, which is refused now
+     *  ({@code planner.PlanEnv.refuseAnothersSetting}). */
+    private static final boolean LEGEND_ENGINES = "engine".equals(System.getProperty("legend.edge.program.door"));
+
+    /** The plan style of the door this run is ({@link #LEGEND_ENGINES}). */
+    public static com.legend.database.PlanStyle style() {
+        return LEGEND_ENGINES ? com.legend.edge.PureText.ENGINE_TESTS : com.legend.edge.PureText.UPSTREAM;
+    }
+
+    /** A typed body admitted as the door this run is admits one. */
+    private static com.legend.TypedQuery admitted(com.legend.TypedQuery typed) {
+        return LEGEND_ENGINES ? com.legend.edge.UpstreamTestBodies.admitted(typed)
+                : com.legend.edge.UpstreamTestBodies.admittedForPure(typed);
+    }
+
+    /** The platform's default options in the plan style of the door this run is ({@link #style}): a body
      *  whose answer is legend-pure's or legend-engine's exact text -- the engine-text natives ({@code toSQLString},
      *  {@code planToString}, the DDL generators), an activity's SQL -- which the product's style refuses by name
      *  (phase D's O3, 2026-11-13: legend-engine's text is the edge's). */
     public static ExecuteOptions upstream() {
-        return Program.defaults().withStyle(com.legend.edge.PureText.UPSTREAM);
+        return Program.defaults().withStyle(style());
     }
 
     /** The compatibility rules' options under {@code mode} (census C1's K14, the orchestrator's ruling of 2026-11-17: a
@@ -31,7 +53,7 @@ public final class EdgeProgram {
         // ruling of 2026-11-17)
         return ExecuteOptions.recording(new com.legend.edge.CompatEdge(new com.legend.edge.RawLedger.Recorder(),
                 com.legend.executionplan.DataStores.none()), com.legend.executionplan.DataStores.none())
-                .withJudgeMode(mode).withStyle(com.legend.edge.PureText.UPSTREAM);
+                .withJudgeMode(mode).withStyle(style());
     }
 
     /** {@link #compat(com.legend.testplan.PlanningOptions.JudgeMode)} under the host judge, the only judge in
@@ -43,19 +65,20 @@ public final class EdgeProgram {
 
     /** {@code body} run on the edge's door: typed, then admitted by the edge's test-body door (upstream's reading of a
      *  body, {@code edge.UpstreamTestBodies}: B3 step 2, 2026-11-24), planned under the compatibility rules'
-     *  {@code options} and heard by the edge's run. */
+     *  {@code options} and heard by the edge's run: admitted and planned as the door this run is ({@link #style}). */
     public static Program.Report run(String model, String body, @com.legend.base.Nullable String runtime,
             java.sql.Connection c, ExecuteOptions options) {
         return Program.run(model, body, runtime, c, upstream(options), com.legend.edge.AppealRun.with(null),
-                com.legend.edge.UpstreamTestBodies::admitted);
+                EdgeProgram::admitted);
     }
 
     /** {@code options} if they plan in upstream's style, else refused by name: a body the edge's door admitted is
      *  upstream's reading, never planned by the product's rules (the review of B3 step 2's M1, 2026-11-24). */
     private static ExecuteOptions upstream(ExecuteOptions options) {
-        if (options.planning().style() != com.legend.edge.PureText.UPSTREAM) {
+        if (options.planning().style() != style()) {
             throw new IllegalArgumentException("the edge's door admits a body for upstream's reading; its options plan"
-                    + " in " + options.planning().style() + ", not upstream's style (EdgeProgram.compat or upstream)");
+                    + " in " + options.planning().style() + ", not the style of the door this run is (EdgeProgram.compat,"
+                    + " upstream or style)");
         }
         return options;
     }
@@ -71,7 +94,7 @@ public final class EdgeProgram {
     public static Program.Report runFresh(String model, String body, @com.legend.base.Nullable String runtime,
             ExecuteOptions options) {
         return Program.runFresh(model, body, runtime, upstream(options), com.legend.edge.AppealRun.with(null),
-                com.legend.edge.UpstreamTestBodies::admitted);
+                EdgeProgram::admitted);
     }
 
     /** {@link #run} under {@link #compat()}. */
