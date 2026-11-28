@@ -88,7 +88,12 @@ final class HostJudge {
         // instance by its identity -- read on the identity lane, a keyless class's alone (the audit of 3f2fe452: a
         // keyed literal's classifier met a store read that carries none)
         HostJudgment.Keys keys = JudgmentFacts.keys(args.get(0), args.get(1), env.ctx());
-        boolean identity = (instance(args.get(0)) || instance(args.get(1))) && keys.e() == null && keys.a() == null;
+        // (a Pair, a List or a map that holds an object in a slot is read on the identity lane too: an object with
+        // no key inside it is its identity, and a child its own class -- on the value lane neither rides, and a Pair
+        // holding another object written alike was "contained"; step 6B part 2, found by the grid)
+        boolean identity = (instance(args.get(0)) || instance(args.get(1))) && keys.e() == null && keys.a() == null
+                || com.legend.lowering.SideEqualities.holdsAnObjectInASlot(args.get(0).info().type())
+                && com.legend.lowering.SideEqualities.holdsAnObjectInASlot(args.get(1).info().type());
         return new HostSides.Check(List.of(identity ? identityAsk(args.get(0), hook) : valueAsk(args.get(0), hook),
                 identity ? identityAsk(args.get(1), hook) : valueAsk(args.get(1), hook)),
                 new HostJudgment.Contains(facts(args.get(0)), facts(args.get(1)), keys));
