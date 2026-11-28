@@ -435,6 +435,110 @@ public final class Lowerer {
      * Here, because every position passes here: a window's column and a reducer's input never pass {@link #scalar}.
      */
     private SqlExpr written(TypedNativeCall call, List<SqlExpr> args) {
+        SqlExpr result;
+        try {
+            result = written0(call, args);
+        } catch (RuntimeException x) {
+            try {
+                s7threw(call, args, x);
+            } catch (Throwable t) {
+                com.legend.compiler.spec.typed.S7Probe.count("PROBE-ERROR\tthrew\t" + t.getClass().getSimpleName());
+            }
+            throw x;
+        }
+        try {
+            s7probe(call, args, result);
+        } catch (Throwable t) {
+            com.legend.compiler.spec.typed.S7Probe.count("PROBE-ERROR\t" + t.getClass().getSimpleName() + "\t"
+                    + com.legend.compiler.spec.typed.S7Probe.clip(String.valueOf(t.getMessage()), 160));
+        }
+        return result;
+    }
+
+    // ---- PROBE (slice 7 research; never committed) ------------------------------------------------------------------
+
+    private static final java.util.Set<String> S7_FAMILIES = java.util.Set.of(
+            "meta::pure::functions::boolean::equal", "meta::pure::functions::boolean::eq",
+            "meta::pure::functions::boolean::lessThan", "meta::pure::functions::boolean::lessThanEqual",
+            "meta::pure::functions::boolean::greaterThan", "meta::pure::functions::boolean::greaterThanEqual",
+            "meta::pure::functions::collection::in", "meta::pure::functions::collection::contains",
+            "meta::pure::functions::collection::indexOf", "meta::pure::functions::collection::removeDuplicates",
+            Pure.Lite.LESS_THAN_ANY, Pure.Lite.LESS_THAN_EQUAL_ANY, Pure.Lite.GREATER_THAN_ANY,
+            Pure.Lite.GREATER_THAN_EQUAL_ANY, Pure.Lite.HAS_SAME_ELEMENTS);
+
+    static String s7door(EditionTable table) {
+        String name = table.getClass().getSimpleName();
+        if (!name.equals("EngineTable")) {
+            return name;
+        }
+        try {
+            java.lang.reflect.Field stamps = table.getClass().getDeclaredField("stamps");
+            java.lang.reflect.Field tests = table.getClass().getDeclaredField("testBodies");
+            stamps.setAccessible(true);
+            tests.setAccessible(true);
+            boolean s = stamps.getBoolean(table);
+            boolean t = tests.getBoolean(table);
+            return "EngineTable." + (s && t ? "TESTS" : s ? "DOOR" : t ? "?" : "PCT");
+        } catch (ReflectiveOperationException e) {
+            return name + "?";
+        }
+    }
+
+    private static String s7sides(TypedNativeCall call) {
+        StringBuilder b = new StringBuilder();
+        for (TypedSpec a : call.args()) {
+            if (b.length() > 0) {
+                b.append(',');
+            }
+            String t = a.info().type().typeName();
+            b.append(t.substring(t.lastIndexOf(':') + 1)).append(a.info().multiplicity());
+        }
+        return b.toString();
+    }
+
+    /** PROBE: the rule that lowered {@code call} threw. */
+    private void s7threw(TypedNativeCall call, List<SqlExpr> args, RuntimeException x) {
+        String q = com.legend.builtin.Comparisons.name(call.callee().qualifiedName());
+        if (!S7_FAMILIES.contains(q)) {
+            return;
+        }
+        EditionTable table = styled().edition();
+        String would = "-";
+        com.legend.compiler.spec.typed.S7Probe.Origin o = com.legend.compiler.spec.typed.S7Probe.of(call);
+        String typer = o == null ? "?" : o.typer;
+        if (table instanceof LiteEditionTable && (typer.endsWith("/Engine") || typer.endsWith("/Pure"))
+                && !q.startsWith("meta::legend::lite::")) {
+            try {
+                Scalars.threeNumberTypesAndWrittenDatePrecision(call, args);
+                would = "UPSTREAM-RULE-WOULD-NOT-THROW";
+            } catch (RuntimeException y) {
+                would = "upstream-rule-throws-too";
+            }
+        }
+        String key = "THREW\t" + s7door(table) + "\t" + q.substring(q.lastIndexOf(':') + 1) + "/" + call.args().size()
+                + "\t" + x.getClass().getSimpleName() + "\t" + com.legend.compiler.spec.typed.S7Probe.describe(call)
+                + "\t" + would;
+        com.legend.compiler.spec.typed.S7Probe.count(key);
+        com.legend.compiler.spec.typed.S7Probe.detail(key, 4, com.legend.compiler.spec.typed.S7Probe.clip(
+                String.valueOf(x.getMessage()), 300));
+    }
+
+    private void s7probe(TypedNativeCall call, List<SqlExpr> args, SqlExpr actual) {
+        String q = com.legend.builtin.Comparisons.name(call.callee().qualifiedName());
+        if (!S7_FAMILIES.contains(q)) {
+            return;
+        }
+        String place = verbatimEquality ? "verbatim" : legacyNullUnsafeEquals ? "legacyNullUnsafe"
+                : positiveConditions.contains(call) ? "positive" : "value";
+        com.legend.model.FunctionId id = call.callee().id();
+        String whose = com.legend.builtin.Comparisons.emptySideByPlace(id) ? "DOOR'S (legend-engine's equality)"
+                : com.legend.builtin.Comparisons.aDoors(id) ? "DOOR'S" : "lite's";
+        com.legend.compiler.spec.typed.S7Probe.count("CALL\t" + s7door(styled().edition()) + "\t"
+                + com.legend.compiler.spec.typed.S7Probe.describe(call) + "\t" + whose + "\t"
+                + (call.outsideStore() ? "outside a store" : "not stamped outside") + "\t" + place);
+    }
+
+    private SqlExpr written0(TypedNativeCall call, List<SqlExpr> args) {
         SqlExpr e = Scalars.lower(call, args, features, implementations, styled());
         if (verbatimEquality || legacyNullUnsafeEquals) {
             return NullSemantics.verbatim(true, e);
