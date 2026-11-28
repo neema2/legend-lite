@@ -188,6 +188,23 @@ final class JudgmentFacts {
         }
     }
 
+    /** A side that is, or holds, a MAP KEYED BY OBJECTS has no comparison in the host: a map's keys reach it as
+     *  their texts, an object's text is every field of it, and an object is compared by its keys or its identity.
+     *  Refused by name, as the product refuses the pair ({@code lowering.ComparedBy}); until step 6B part 2 the
+     *  texts were compared, and two maps keyed by the same keyed object "differed" (found by the grid, 2026-11-28). */
+    private static void refuseObjectKeys(Type t) {
+        if (!(t instanceof Type.GenericType g)) {
+            return;
+        }
+        if (PlatformTypes.isMapCarrier(t) && g.arguments().size() == 2
+                && g.arguments().get(0) instanceof Type.ClassType key && EqualityKeys.fqnOf(key) != null
+                && !PlatformTypes.isAny(key) && !PlatformTypes.isVariant(key) && !PlatformTypes.isNil(key)) {
+            throw new com.legend.error.NotImplementedException("a map keyed by objects (" + t.typeName()
+                    + ") has no comparison here: an object as a map's key; not supported yet");
+        }
+        g.arguments().forEach(JudgmentFacts::refuseObjectKeys);
+    }
+
     static @Nullable KeyTree keyTree(@Nullable EqualityKeys k) {
         if (k == null) {
             return null;
@@ -208,6 +225,8 @@ final class JudgmentFacts {
     static HostJudgment.Keys keys(TypedSpec eSpec, TypedSpec aSpec, ModelContext ctx) {
         // the host's comparison families (equals, contains, sameElements) all read their two sides' facts here
         com.legend.lowering.SideEqualities.refuseIdentityOnly(eSpec, aSpec);
+        refuseObjectKeys(eSpec.info().type());
+        refuseObjectKeys(aSpec.info().type());
         String ef = EqualityKeys.fqnOf(eSpec.info().type());
         String af = EqualityKeys.fqnOf(aSpec.info().type());
         boolean eSubA = false;
