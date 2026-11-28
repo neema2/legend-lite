@@ -488,6 +488,14 @@ public final class AssertVerdicts {
                     yield null;
                 }
                 boolean wantEqual = fn == NativeFn.Verdict.ASSERT_EQUALS;
+                if (com.legend.lowering.EqFunctions.containerHoldingAnObject(args.get(0))
+                        || com.legend.lowering.EqFunctions.containerHoldingAnObject(args.get(1))) {
+                    // a container that holds an object: no typed rows carry it, so the assert is the comparison it
+                    // means -- the product's own, answered by the database (the clean equality, 2026-11-28)
+                    yield DatabaseJudge.databaseCondition(name, com.legend.compiler.spec.VerdictQueries.sameSides(
+                            args.get(0), args.get(1), specs), wantEqual, letPrefix, specs, env, hook,
+                            com.legend.error.AssertKind.condition(wantEqual, null));
+                }
                 // (the SQL-TEXT arm, SQLTEXT charter slice 3a, asked of the style's facet: deleted from the database
                 // judge with its appeal path, A4 of the compatibility program, stage A ratified by the user 2026-11-19)
                 // D3 — the RENDERED-TEXT arm: exactly one side is a
@@ -903,6 +911,13 @@ public final class AssertVerdicts {
                 boolean wantEqual = fn == NativeFn.Verdict.ASSERT_EQUALS;
                 if (args.size() < 2) {
                     yield null;
+                }
+                if (com.legend.lowering.EqFunctions.containerHoldingAnObject(args.get(0))
+                        || com.legend.lowering.EqFunctions.containerHoldingAnObject(args.get(1))) {
+                    // a container that holds an object: no typed rows carry it, so the assert is the comparison it
+                    // means -- the product's own (the clean equality, 2026-11-28)
+                    yield HostJudge.planCondition(name, com.legend.compiler.spec.VerdictQueries.sameSides(args.get(0),
+                            args.get(1), specs), wantEqual, hook);
                 }
                 // the engine-text arm declining is no decline of the assert: the generic path below plans most such
                 // shapes (a plan handle's Boolean, M10c item 8's gate); the census names it on a final decline alone

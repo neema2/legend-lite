@@ -144,18 +144,27 @@ public final class EqFunctions {
                 List.of(new SqlExpr.Tagged.Candidate(channel.kind(), channel.type(), plain)));
     }
 
-    /** A list's elements, each as its comparable form; the list itself where its elements are their own form. */
-    private static SqlExpr forms(SqlExpr list, Type element,
+    /** The SQL type {@code e} states for itself; null where it states none. */
+    private static com.legend.sql.@com.legend.base.Nullable SqlType stated(SqlExpr e) {
+        return e.type() instanceof com.legend.sql.TypeFact.Typed t ? t.type() : null;
+    }
+
+    /** A list's elements, each as its comparable form; the list itself where its elements are their own form.
+     *  {@code listType} is the list's SQL type where the caller knows it (a literal's layout is its expression's,
+     *  never a declared class's), else null and the declared type's is asked. */
+    private static SqlExpr forms(SqlExpr list, com.legend.sql.@com.legend.base.Nullable SqlType listType,
+            Type element,
             java.util.function.Function<Type, com.legend.compiler.element.@com.legend.base.Nullable EqualityKeys> keysOf,
             java.util.function.Function<Type, com.legend.sql.SqlType> sqlTypeOf, int depth) {
         if (!hasOwnForm(element)) {
             return list;
         }
         String name = ELEMENT + depth;
-        SqlExpr each = SqlExpr.Column.of(null, name, sqlTypeOf.apply(element), true,
-                com.legend.sql.OutputCol.Origin.DERIVED);
+        com.legend.sql.SqlType own = listType instanceof com.legend.sql.SqlType.Array a ? a.element()
+                : stated(list) instanceof com.legend.sql.SqlType.Array a ? a.element() : sqlTypeOf.apply(element);
+        SqlExpr each = SqlExpr.Column.of(null, name, own, true, com.legend.sql.OutputCol.Origin.DERIVED);
         return SqlExpr.Call.of(SqlFn.LIST_TRANSFORM, list, new SqlExpr.Lambda(List.of(name),
-                form(each, element, keysOf, sqlTypeOf, depth + 1)));
+                form(each, own, element, keysOf, sqlTypeOf, depth + 1)));
     }
 
     /** Whether a value of type {@code t} is an object or a Pair that holds one, at any depth. */
@@ -179,14 +188,30 @@ public final class EqFunctions {
         return hasOwnForm(t) && !InstanceEquality.userClass(t);
     }
 
+    /** Whether {@code side} is a container (a Pair, a list, a map) that holds an object at some depth: a value no
+     *  typed rows carry, so a test's assert over it is the comparison it means. */
+    public static boolean containerHoldingAnObject(TypedSpec side) {
+        Type t = side.info().type();
+        return !InstanceEquality.userClass(t) && holdsAUserClass(t);
+    }
+
+    private static boolean holdsAUserClass(Type t) {
+        return InstanceEquality.userClass(t) || t instanceof Type.GenericType holder
+                && (com.legend.compiler.element.type.PlatformTypes.isPairCarrier(t)
+                        || com.legend.compiler.element.type.PlatformTypes.isListCarrier(t)
+                        || com.legend.compiler.element.type.PlatformTypes.isMapCarrier(t))
+                && holder.arguments().stream().anyMatch(EqFunctions::holdsAUserClass);
+    }
+
     /** Two sides of one shape, the same where their forms are: one value each, or each a list compared in order. */
     static SqlExpr sameByForm(TypedSpec left, SqlExpr l, TypedSpec right, SqlExpr r,
             java.util.function.Function<Type, com.legend.compiler.element.@com.legend.base.Nullable EqualityKeys> keysOf,
             java.util.function.Function<Type, com.legend.sql.SqlType> sqlTypeOf) {
         boolean many = Stamps.isMany(left);
         return SqlExpr.Call.of(SqlFn.NULL_SAFE_EQUAL,
-                many ? forms(l, left.info().type(), keysOf, sqlTypeOf, 0) : form(l, left.info().type(), keysOf, sqlTypeOf),
-                many ? forms(r, right.info().type(), keysOf, sqlTypeOf, 0)
+                many ? forms(l, stated(l), left.info().type(), keysOf, sqlTypeOf, 0)
+                        : form(l, left.info().type(), keysOf, sqlTypeOf),
+                many ? forms(r, stated(r), right.info().type(), keysOf, sqlTypeOf, 0)
                         : form(r, right.info().type(), keysOf, sqlTypeOf));
     }
 
@@ -197,34 +222,44 @@ public final class EqFunctions {
     static SqlExpr form(SqlExpr value, Type t,
             java.util.function.Function<Type, com.legend.compiler.element.@com.legend.base.Nullable EqualityKeys> keysOf,
             java.util.function.Function<Type, com.legend.sql.SqlType> sqlTypeOf) {
-        return form(value, t, keysOf, sqlTypeOf, 1);
+        return form(value, stated(value), t, keysOf, sqlTypeOf, 1);
     }
 
-    private static SqlExpr form(SqlExpr value, Type t,
+    private static SqlExpr form(SqlExpr value, com.legend.sql.@com.legend.base.Nullable SqlType own, Type t,
             java.util.function.Function<Type, com.legend.compiler.element.@com.legend.base.Nullable EqualityKeys> keysOf,
             java.util.function.Function<Type, com.legend.sql.SqlType> sqlTypeOf, int depth) {
         if (!hasOwnForm(t)) {
             return value;
         }
         if (com.legend.compiler.element.type.PlatformTypes.isPairCarrier(t) && t instanceof Type.GenericType pair) {
-            return new SqlExpr.StructLit(List.of(
-                    new SqlExpr.StructLit.Field("first", form(new SqlExpr.StructGet(value, "first"),
-                            pair.arguments().get(0), keysOf, sqlTypeOf, depth)),
-                    new SqlExpr.StructLit.Field("second", form(new SqlExpr.StructGet(value, "second"),
-                            pair.arguments().get(1), keysOf, sqlTypeOf, depth))));
+            List<SqlExpr.StructLit.Field> fields = new java.util.ArrayList<>(2);
+            for (int i = 0; i < 2; i++) {
+                String field = i == 0 ? "first" : "second";
+                com.legend.sql.SqlType fieldType = own instanceof com.legend.sql.SqlType.Struct st ? st.fields().stream()
+                        .filter(f -> f.name().equals(field)).map(com.legend.sql.SqlType.Struct.Field::type).findFirst()
+                        .orElse(null) : null;
+                fields.add(new SqlExpr.StructLit.Field(field, form(new SqlExpr.StructGet(value, field), fieldType,
+                        pair.arguments().get(i), keysOf, sqlTypeOf, depth)));
+            }
+            return new SqlExpr.StructLit(fields);
         }
         if (com.legend.compiler.element.type.PlatformTypes.isListCarrier(t) && t instanceof Type.GenericType list) {
-            return forms(value, list.arguments().get(0), keysOf, sqlTypeOf, depth);
+            return forms(value, own, list.arguments().get(0), keysOf, sqlTypeOf, depth);
         }
         if (com.legend.compiler.element.type.PlatformTypes.isMapCarrier(t) && t instanceof Type.GenericType map) {
+            com.legend.sql.SqlType.Map layout = own instanceof com.legend.sql.SqlType.Map m ? m : null;
             return SqlExpr.Call.of(SqlFn.LIST_SORT, SqlExpr.Call.of(SqlFn.LIST_ZIP,
-                    forms(SqlExpr.Call.of(SqlFn.MAP_KEYS, value), map.arguments().get(0), keysOf, sqlTypeOf, depth),
-                    forms(SqlExpr.Call.of(SqlFn.MAP_VALUES, value), map.arguments().get(1), keysOf, sqlTypeOf,
-                            depth)));
+                    forms(SqlExpr.Call.of(SqlFn.MAP_KEYS, value), layout == null ? null
+                            : new com.legend.sql.SqlType.Array(layout.key()), map.arguments().get(0), keysOf, sqlTypeOf,
+                            depth),
+                    forms(SqlExpr.Call.of(SqlFn.MAP_VALUES, value), layout == null ? null
+                            : new com.legend.sql.SqlType.Array(layout.value()), map.arguments().get(1), keysOf,
+                            sqlTypeOf, depth)));
         }
         com.legend.compiler.element.EqualityKeys keys = keysOf.apply(t);
         return keys == null ? CanonicalRenderSql.trackedId(value) : byItsClass(value,
-                CanonicalRenderSql.instanceEqualityCanon(value, keys, keys.classFqn(), sqlTypeOf.apply(t)));
+                CanonicalRenderSql.instanceEqualityCanon(value, keys, keys.classFqn(),
+                        own != null ? own : sqlTypeOf.apply(t)));
     }
 
     /** An object's equality value among objects of several classes: the class it IS (its run-time class, whatever
