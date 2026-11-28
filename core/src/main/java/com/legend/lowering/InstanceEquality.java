@@ -51,21 +51,12 @@ final class InstanceEquality {
     private InstanceEquality() {
     }
 
-    private static final String REMOVE_DUPLICATES = "meta::pure::functions::collection::removeDuplicates";
-    private static final String DISTINCT = "meta::pure::functions::collection::distinct";
-    private static final String IS_DISTINCT = "meta::pure::functions::collection::isDistinct";
-    private static final String INDEX_OF = "meta::pure::functions::collection::indexOf";
     private static final String EQUAL = "meta::pure::functions::boolean::equal";
 
     /** Type-only claim gate over the owned natives: every operation built on equal() over objects
      *  (docs/OBJECT_IDENTITY_2026_10_20.md §3.3; the engine's distinct, isDistinct and union are removeDuplicates'). */
     static boolean claims(TypedNativeCall n) {
         String callee = com.legend.builtin.Comparisons.name(n.callee().qualifiedName());
-        if (n.args().size() == 1 && (REMOVE_DUPLICATES.equals(callee) || DISTINCT.equals(callee)
-                || IS_DISTINCT.equals(callee))) {
-            // each element whose equal() value is new: a keyed class's keys, a keyless class's identity
-            return isMany(n.args().get(0)) && classInstanceFqn(n.args().get(0).info().type()) != null;
-        }
         if (n.args().size() != 2) {
             return false;
         }
@@ -78,16 +69,6 @@ final class InstanceEquality {
             case "meta::pure::functions::boolean::eq" ->
                     instanceFqn(n.args().get(0)) != null
                             && instanceFqn(n.args().get(1)) != null;
-            case INDEX_OF -> isMany(n.args().get(0)) && instanceFqn(n.args().get(1)) != null
-                    && classInstanceFqn(n.args().get(0).info().type()) != null;
-            case "meta::pure::functions::collection::contains" ->
-                    instanceFqn(n.args().get(1)) != null
-                            && classInstanceFqn(
-                                    n.args().get(0).info().type()) != null;
-            case "meta::pure::functions::collection::in" ->
-                    instanceFqn(n.args().get(0)) != null
-                            && classInstanceFqn(
-                                    n.args().get(1).info().type()) != null;
             default -> false;
         };
     }
@@ -110,17 +91,11 @@ final class InstanceEquality {
             return collectionsEqual(n, keysOf, sqlTypeOf, scalar, freshVar);
         }
         return switch (callee) {
-            case REMOVE_DUPLICATES, DISTINCT -> removeDuplicates(n, keysOf, sqlTypeOf, scalar, freshVar);
-            case IS_DISTINCT -> isDistinct(n, keysOf, sqlTypeOf, scalar, freshVar);
-            case INDEX_OF -> indexOf(n, keysOf, sqlTypeOf, scalar, freshVar);
             case "meta::pure::functions::boolean::eq",
                     EQUAL ->
                     equality(n, "meta::pure::functions::boolean::eq"
                             .equals(callee), keysOf, sqlTypeOf, scalar);
-            default -> contains(n,
-                    "meta::pure::functions::collection::contains"
-                            .equals(callee),
-                    keysOf, sqlTypeOf, scalar, freshVar);
+            default -> null;
         };
     }
 
@@ -186,52 +161,6 @@ final class InstanceEquality {
                 new SqlExpr.Cast(cb, SqlType.Scalar.VARCHAR, SqlExpr.Reason.OPERATOR));
     }
 
-    private static @com.legend.base.Nullable SqlExpr contains(TypedNativeCall n,
-            boolean isContains,
-            Function<Type, com.legend.compiler.element
-                    .@com.legend.base.Nullable EqualityKeys> keysOf,
-            Function<Type, SqlType> sqlTypeOf,
-            Function<TypedSpec, SqlExpr> scalar,
-            Supplier<String> freshVar) {
-        TypedSpec coll = n.args().get(isContains ? 0 : 1);
-        TypedSpec needle = n.args().get(isContains ? 1 : 0);
-        String cf = Objects.requireNonNull(
-                classInstanceFqn(coll.info().type()));
-        String nf = Objects.requireNonNull(instanceFqn(needle));
-        SqlType lt = sqlTypeOf.apply(needle.info().type());
-        if (!cf.equals(nf)) {
-            // engine equal(): classifiers must match — statically FALSE
-            // where the shapes are witnessed static-exact (identity
-            // lane); unclaimed on the value lane (D91 — see equality())
-            return hasIdentityField(lt)
-                    ? new SqlExpr.BoolLit(false) : null;
-        }
-        EqualityKeys keys = keysOf.apply(needle.info().type());
-        if (keys == null && !hasIdentityField(lt)) {
-            // keyless membership = per-element identity — needs __id
-            return null;
-        }
-        String elemVar = freshVar.get();
-        // the element typed as the collection's (a dialect carrying a struct as JSON reads its fields by their types)
-        SqlType et = sqlTypeOf.apply(coll.info().type());
-        SqlExpr elemCanon = CanonicalRenderSql.instanceEqualityCanon(
-                SqlExpr.Column.of(null, elemVar, et, true, com.legend.sql.OutputCol.Origin.DERIVED), keys, cf, et);
-        SqlExpr needleCanon = CanonicalRenderSql.instanceEqualityCanon(
-                scalar.apply(needle), keys, cf, lt);
-        if (elemCanon == null || needleCanon == null) {
-            return null;
-        }
-        SqlExpr collE = PureSql.asList(scalar.apply(coll), isMany(coll));
-        SqlExpr mapped = SqlExpr.Call.of(SqlFn.LIST_TRANSFORM, collE,
-                new SqlExpr.Lambda(List.of(elemVar),
-                        new SqlExpr.Cast(elemCanon, SqlType.Scalar.VARCHAR, SqlExpr.Reason.OPERATOR)));
-        return SqlExpr.Call.of(SqlFn.COALESCE,
-                new SqlExpr.Membership(
-                        new SqlExpr.Cast(needleCanon, SqlType.Scalar.VARCHAR, SqlExpr.Reason.OPERATOR),
-                        mapped),
-                new SqlExpr.BoolLit(false));
-    }
-
     /** An object's equal() value, as text: a keyed class's key canon, a keyless class's {@code __id}; null where the
      *  struct carries no identity field (a lane whose objects carry none keeps the generic rule). */
     private static @com.legend.base.Nullable Function<SqlExpr, SqlExpr> equalValue(String cf, Type t, SqlType et,
@@ -261,78 +190,6 @@ final class InstanceEquality {
         String y = freshVar.get();
         return SqlExpr.Call.of(SqlFn.LIST_TRANSFORM, xs, new SqlExpr.Lambda(List.of(y),
                 valueOf.apply(SqlExpr.Column.of(null, y, et, true, com.legend.sql.OutputCol.Origin.DERIVED))));
-    }
-
-    /** {@code removeDuplicates} (and {@code distinct}, the engine's synonym) over objects: an element is kept where the
-     *  first element with its equal() value is itself ({@code removeDuplicatesBy}'s form). */
-    private static @com.legend.base.Nullable SqlExpr removeDuplicates(TypedNativeCall n,
-            Function<Type, com.legend.compiler.element
-                    .@com.legend.base.Nullable EqualityKeys> keysOf,
-            Function<Type, SqlType> sqlTypeOf,
-            Function<TypedSpec, SqlExpr> scalar,
-            Supplier<String> freshVar) {
-        TypedSpec coll = n.args().get(0);
-        String cf = Objects.requireNonNull(classInstanceFqn(coll.info().type()));
-        SqlType et = sqlTypeOf.apply(coll.info().type());
-        Function<SqlExpr, SqlExpr> valueOf = equalValue(cf, coll.info().type(), et, keysOf, "removeDuplicates");
-        if (valueOf == null) {
-            return null;
-        }
-        String x = freshVar.get();
-        String i = freshVar.get();
-        SqlExpr xs = PureSql.asList(scalar.apply(coll), true);
-        SqlExpr values = equalValues(xs, et, valueOf, freshVar);
-        return SqlExpr.Call.of(SqlFn.LIST_FILTER, xs, new SqlExpr.Lambda(List.of(x, i),
-                SqlExpr.Call.of(SqlFn.EQUAL, SqlExpr.Call.of(SqlFn.LIST_POSITION, values,
-                        valueOf.apply(SqlExpr.Column.of(null, x, et, true, com.legend.sql.OutputCol.Origin.DERIVED))),
-                        SqlExpr.Column.derived(null, i))));
-    }
-
-    /** {@code isDistinct} over objects: no two elements equal() (the engine's: removeDuplicates' size is the size). */
-    private static @com.legend.base.Nullable SqlExpr isDistinct(TypedNativeCall n,
-            Function<Type, com.legend.compiler.element
-                    .@com.legend.base.Nullable EqualityKeys> keysOf,
-            Function<Type, SqlType> sqlTypeOf,
-            Function<TypedSpec, SqlExpr> scalar,
-            Supplier<String> freshVar) {
-        TypedSpec coll = n.args().get(0);
-        String cf = Objects.requireNonNull(classInstanceFqn(coll.info().type()));
-        SqlType et = sqlTypeOf.apply(coll.info().type());
-        Function<SqlExpr, SqlExpr> valueOf = equalValue(cf, coll.info().type(), et, keysOf, "isDistinct");
-        if (valueOf == null) {
-            return null;
-        }
-        return SqlExpr.Call.of(SqlFn.ALL_DISTINCT,
-                equalValues(PureSql.asList(scalar.apply(coll), true), et, valueOf, freshVar));
-    }
-
-    /** {@code indexOf} over objects: the 0-based place of the first element equal() to the value, -1 where none is. */
-    private static @com.legend.base.Nullable SqlExpr indexOf(TypedNativeCall n,
-            Function<Type, com.legend.compiler.element
-                    .@com.legend.base.Nullable EqualityKeys> keysOf,
-            Function<Type, SqlType> sqlTypeOf,
-            Function<TypedSpec, SqlExpr> scalar,
-            Supplier<String> freshVar) {
-        TypedSpec coll = n.args().get(0);
-        TypedSpec value = n.args().get(1);
-        String cf = Objects.requireNonNull(classInstanceFqn(coll.info().type()));
-        String vf = Objects.requireNonNull(instanceFqn(value));
-        SqlType et = sqlTypeOf.apply(coll.info().type());
-        SqlType vt = sqlTypeOf.apply(value.info().type());
-        Function<SqlExpr, SqlExpr> valueOf = equalValue(cf, coll.info().type(), et, keysOf, "indexOf");
-        Function<SqlExpr, SqlExpr> needleOf = equalValue(vf, value.info().type(), vt, keysOf, "indexOf");
-        if (valueOf == null || needleOf == null) {
-            return null;
-        }
-        if (!cf.equals(vf)) {
-            // equal(): classifiers must match, so no element is the value
-            return new SqlExpr.IntLit(-1);
-        }
-        return SqlExpr.Call.of(SqlFn.MINUS, SqlExpr.Call.of(SqlFn.COALESCE,
-                SqlExpr.Call.of(SqlFn.LIST_POSITION,
-                        equalValues(PureSql.asList(scalar.apply(coll), true), et, valueOf, freshVar),
-                        needleOf.apply(scalar.apply(value))),
-                new SqlExpr.IntLit(0)), new SqlExpr.IntLit(1));
     }
 
     /** {@code equal} over collections of objects: the same size and each pair equal(), in order (a null operand the

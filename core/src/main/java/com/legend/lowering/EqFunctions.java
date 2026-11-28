@@ -206,10 +206,10 @@ public final class EqFunctions {
     }
 
     /** Whether a list function over {@code side} needs the forms: its elements have a form of their own, or are
-     *  Lists (a written list of Lists is no list of their elements). Any other container is compared by the
+     *  objects, or are Lists (a written list of Lists is no list of their elements). Any other container is compared by the
      *  database as it is held, by the function's own rule. */
     private static boolean needsForms(TypedSpec side) {
-        return containerWithAForm(side)
+        return containerWithAForm(side) || anObject(side.info().type())
                 || com.legend.compiler.element.type.PlatformTypes.isListCarrier(side.info().type());
     }
 
@@ -353,6 +353,8 @@ public final class EqFunctions {
                             sqlTypeOf, depth)));
         }
         com.legend.compiler.element.EqualityKeys keys = keysOf.apply(t);
+        // (a key declared Variant: comparing two such objects compares their Variants, register S401, refused by name)
+        com.legend.compiler.spec.typed.VariantEquality.refuseVariantKeys(keys);
         return keys == null ? CanonicalRenderSql.trackedId(value) : byItsClass(value,
                 CanonicalRenderSql.instanceEqualityCanon(value, keys, keys.classFqn(),
                         own != null ? own : sqlTypeOf.apply(t)));
