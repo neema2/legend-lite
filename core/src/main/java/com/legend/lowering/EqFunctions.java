@@ -181,7 +181,7 @@ public final class EqFunctions {
     /** Whether a value of type {@code t} is compared by a form of its own, never by the database's comparison of
      *  the value as it is held: an object, a map, or a Pair, a list or a map that holds one. */
     static boolean hasOwnForm(Type t) {
-        return InstanceEquality.userClass(t) || com.legend.compiler.element.type.PlatformTypes.isMapCarrier(t)
+        return anObject(t) || com.legend.compiler.element.type.PlatformTypes.isMapCarrier(t)
                 || (com.legend.compiler.element.type.PlatformTypes.isPairCarrier(t)
                         || com.legend.compiler.element.type.PlatformTypes.isListCarrier(t))
                 && t instanceof Type.GenericType holder && holder.arguments().stream().anyMatch(EqFunctions::hasOwnForm);
@@ -197,24 +197,37 @@ public final class EqFunctions {
 
     /** Whether {@code side} is compared by its form: a container, or an object. */
     public static boolean comparedByForm(TypedSpec side) {
-        return aContainer(side) || InstanceEquality.userClass(side.info().type());
+        return aContainer(side) || anObject(side.info().type());
+    }
+
+    /** Whether {@code t} is a class of objects: a user's class, never a table's type. */
+    private static boolean anObject(Type t) {
+        return InstanceEquality.userClass(t) && !Type.isRelation(t);
+    }
+
+    /** Whether a list function over {@code side} needs the forms: its elements have a form of their own, or are
+     *  Lists (a written list of Lists is no list of their elements). Any other container is compared by the
+     *  database as it is held, by the function's own rule. */
+    private static boolean needsForms(TypedSpec side) {
+        return containerWithAForm(side)
+                || com.legend.compiler.element.type.PlatformTypes.isListCarrier(side.info().type());
     }
 
     /** Whether {@code side} is a container compared by its form ({@link #hasOwnForm}): not an object itself. */
     public static boolean containerWithAForm(TypedSpec side) {
         Type t = side.info().type();
-        return hasOwnForm(t) && !InstanceEquality.userClass(t);
+        return hasOwnForm(t) && !InstanceEquality.userClass(t) && !Type.isRelation(t);
     }
 
     /** Whether {@code side} is a container (a Pair, a list, a map) that holds an object at some depth: a value no
      *  typed rows carry, so a test's assert over it is the comparison it means. */
     public static boolean containerHoldingAnObject(TypedSpec side) {
         Type t = side.info().type();
-        return !InstanceEquality.userClass(t) && holdsAUserClass(t);
+        return !InstanceEquality.userClass(t) && !Type.isRelation(t) && holdsAUserClass(t);
     }
 
     private static boolean holdsAUserClass(Type t) {
-        return InstanceEquality.userClass(t) || t instanceof Type.GenericType holder
+        return anObject(t) || t instanceof Type.GenericType holder
                 && (com.legend.compiler.element.type.PlatformTypes.isPairCarrier(t)
                         || com.legend.compiler.element.type.PlatformTypes.isListCarrier(t)
                         || com.legend.compiler.element.type.PlatformTypes.isMapCarrier(t))
@@ -263,7 +276,7 @@ public final class EqFunctions {
                 || "meta::pure::functions::collection::indexOf".equals(callee))) {
             TypedSpec list = n.args().get(in ? 1 : 0);
             TypedSpec sought = n.args().get(in ? 0 : 1);
-            if (!aContainer(list) || !aContainer(sought) || Stamps.isMany(sought)) {
+            if (!needsForms(list) || !needsForms(sought) || Stamps.isMany(sought)) {
                 return null;
             }
             SqlExpr at = SqlExpr.Call.of(SqlFn.COALESCE, SqlExpr.Call.of(SqlFn.LIST_POSITION,
@@ -273,7 +286,7 @@ public final class EqFunctions {
                     ? SqlExpr.Call.of(SqlFn.MINUS, at, new SqlExpr.IntLit(1))
                     : SqlExpr.Call.of(SqlFn.GREATER, at, new SqlExpr.IntLit(0));
         }
-        if (n.args().size() != 1 || !aContainer(n.args().get(0)) || !Stamps.isMany(n.args().get(0))) {
+        if (n.args().size() != 1 || !needsForms(n.args().get(0)) || !Stamps.isMany(n.args().get(0))) {
             return null;
         }
         TypedSpec list = n.args().get(0);
