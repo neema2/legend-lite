@@ -303,7 +303,7 @@ public final class EqualityMeasure {
                         ModelContext ctx = Compiler.compileModel(m);
                         TypedQuery typed = typed(ctx, "{|" + e + "}", List.of());
                         TestExecution.runProgram(typed, StorelessRuntime.RUNTIME,
-                                new SessionSource.Fresh(TestBackends.of(db)::open), null, NoEdgeRun.NONE,
+                                sessions(db, StorelessRuntime.RUNTIME), null, NoEdgeRun.NONE,
                                 ExecuteOptions.NONE.withJudgeMode(JudgeMode.HOST), new Output.JsonRows(answer));
                         return new Outcome("ANSWER", answer.toString());
                     });
@@ -1084,7 +1084,7 @@ public final class EqualityMeasure {
         }
         StringWriter answer = new StringWriter();
         try {
-            TestExecution.runProgram(typed, runtime, new SessionSource.Fresh(TestBackends.of(db)::open),
+            TestExecution.runProgram(typed, runtime, sessions(db, runtime),
                     null, NoEdgeRun.NONE, ExecuteOptions.NONE.withJudgeMode(JudgeMode.HOST),
                     new Output.JsonRows(answer));
         } catch (Throwable t) {
@@ -1134,7 +1134,7 @@ public final class EqualityMeasure {
         }
         int[] verdicts = {0, 0};
         try {
-            TestExecution.runProgram(typed, runtime, new SessionSource.Fresh(TestBackends.of(db)::open),
+            TestExecution.runProgram(typed, runtime, sessions(db, runtime),
                     new com.legend.testexecutionplan.AssertListener() {
                         @Override
                         public void verdict(String name, boolean pass, @com.legend.base.Nullable String detail) {
@@ -1162,6 +1162,21 @@ public final class EqualityMeasure {
                     : new Outcome("FAIL", String.valueOf(f.getMessage()));
         }
         return new Outcome(otherwise, t.getClass().getSimpleName() + ": " + t.getMessage());
+    }
+
+    /** Whether a worker keeps ONE session for each database across its runs ({@code -Dmeasure.reuse=true}; the fast
+     *  run): a storeless body loads nothing and leaves nothing, and opening a database for every run was most of a
+     *  run's time (sampled 2026-11-28: the workers stood in DuckDB's start-up). A body that reads a store's tables
+     *  always gets a database of its own. */
+    private static final boolean REUSE = Boolean.getBoolean("measure.reuse");
+    private static final ThreadLocal<Map<DatabaseType, com.legend.exec.Sessions.Session>> HELD =
+            ThreadLocal.withInitial(HashMap::new);
+
+    private static SessionSource sessions(DatabaseType db, String runtime) {
+        return REUSE && runtime.equals(StorelessRuntime.RUNTIME)
+                ? SessionSource.given(HELD.get().computeIfAbsent(db,
+                        d -> com.legend.exec.Sessions.open(TestBackends.of(d)::open)))
+                : new SessionSource.Fresh(TestBackends.of(db)::open);
     }
 
     /** How many runs go at once ({@code -Dmeasure.threads}; one unless said): with {@code -Dmeasure.backends=DuckDB}

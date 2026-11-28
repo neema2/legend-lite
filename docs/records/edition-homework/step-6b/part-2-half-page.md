@@ -260,3 +260,46 @@ DuckDB; a database that carries composites as JSON text refuses them by name (`S
 - `in` over a written list holding ONE `list(...)` (a written list of one value is that value);
 - a year inside a Pair or a map under the database checker (dates of several precisions: with the mixed lists);
 - H2 holds no list: a `list(...)` or a map there is refused by name.
+
+## The type grid, the fast run, and what they found (2026-11-28, afternoon)
+
+**The user:** "Do we have this as a comprehensive grid? Like even just for every single-valued type/primitive not even
+in containers ... in product and judges and for every compare? Like is that even guaranteed clean right now?" It was
+not: the 73 single-valued rows were picked by hand. And: "Can we build a super fast one that runs in seconds against
+duckdb?"
+
+**Built (`EqualityMeasure.types`):** the nine plain kinds (Integer, Decimal, Float, String, Boolean, an enumeration,
+a day, a date-time, a year), every ordered pair, from five sources (written; computed; typed `Number`, `Date`,
+`Any`), with the answer the rule gives; and ORDERING, as comparisons of an ordering's answer with a written Boolean
+so every place asks it (`<`, `<=`, `>`, `>=`, `max`, `sort` for each kind that has an order; a whole number against a
+Decimal by value; two kinds with no order a compile error in every place, expectation `C`). The comparing-function
+places gained `removeDuplicates`, `isDistinct`, `hasSameElements` and `assertSameElements`. The measure is 1,400
+comparisons.
+
+**The fast run:** `-Dmeasure.backends=duckdb -Dmeasure.threads=4 -Dmeasure.reuse=true` (through the no-Bazel loop:
+`fast2.sh <tree> --jvm_flag=-D... --positions <dir>`): one database, four workers, each keeping ONE session for its
+storeless runs. 24,000 queries in about 45 seconds, the same answers line for line as the run that opens a database
+per query (which took 142 seconds: sampled, the workers stood in DuckDB's start-up). A full run of the 600
+comparisons before the type grid on three databases was about 4.5 minutes (the "25 minutes" said earlier in the day
+was no measurement).
+
+**What the type grid found on DuckDB:**
+- **Fixed:** an ordering's answer sought in a list (`(1.0D < 1.5D)->in([true])`) was a database error on every
+  database: `1.0 < 1.5 IN (TRUE)` is `1.0 < (1.5 IN (TRUE))`. A comparison that is the operand of `IN`,
+  `IS [NOT] NULL` or `IS [NOT] DISTINCT FROM` is parenthesized (`AnsiSqlRenderer.PREDICATE_OPERAND`). All 196
+  ordering comparisons are right in every place.
+- **Fixed:** `removeDuplicates`, `distinct` and `isDistinct` over date-times carried as their written texts go by
+  their instants (`Equalities.dateTimesByInstant`).
+- **Open, the deduplications do not hold to the equality rule:** a whole number and a Decimal of one value are
+  "distinct" (`[1, 1.0D]->isDistinct()`); a whole number and a Float under `Number` are one after
+  `removeDuplicates`; a day and a date-time are "not distinct"; two kinds in one list: `isDistinct` refused by name.
+- **Open, values typed `Any`:** a whole number against a Decimal of one value is "not equal" in `contains` (one
+  direction), `removeDuplicates`, `isDistinct`, `hasSameElements` and in both checkers; `==` is right.
+- **Open, years:** a computed year against a date-time is a database error; a written list of a built date-time and
+  a written one cannot be built on DuckDB.
+- **For the user:** a year, or a value typed `Number`, against a kind it can never be (`1 == %2020`,
+  `1->cast(@Number) == 'a'`) answers false, where a day against a whole number is a compile error.
+- The checkers leave about 110 of these comparisons unjudged or refused (typed `Any`, typed `Date`).
+
+Most of the open items are the family the user put last (several types in one list, a type known only when the query
+runs): with the mixed lists, after the step 7 research.
