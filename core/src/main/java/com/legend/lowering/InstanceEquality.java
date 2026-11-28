@@ -351,7 +351,19 @@ final class InstanceEquality {
         SqlType rt = sqlTypeOf.apply(r.info().type());
         Function<SqlExpr, SqlExpr> lv = equalValue(lf, l.info().type(), lt, keysOf, "equal");
         Function<SqlExpr, SqlExpr> rv = equalValue(rf, r.info().type(), rt, keysOf, "equal");
-        if (lv == null || rv == null || !lf.equals(rf)) {
+        if (lv != null && rv != null && !lf.equals(rf)) {
+            // two classes with the same keys (a child under its parent's type against a parent): each element by the
+            // class it IS, then the keys read by ONE class's, so two elements are the same only where their run-time
+            // classes and their keys are (EqFunctions.byItsClass; the clean equality, 2026-11-28)
+            EqualityKeys lk = keysOf.apply(l.info().type());
+            EqualityKeys rk = keysOf.apply(r.info().type());
+            if (lk == null || rk == null || !lk.keys().equals(rk.keys())) {
+                return null;
+            }
+            lv = ref -> EqFunctions.byItsClass(ref, CanonicalRenderSql.instanceEqualityCanon(ref, lk, lf, lt));
+            rv = ref -> EqFunctions.byItsClass(ref, CanonicalRenderSql.instanceEqualityCanon(ref, lk, lf, rt));
+        }
+        if (lv == null || rv == null) {
             return null;
         }
         SqlExpr empty = new SqlExpr.Cast(CanonicalRenderSql.emptyArray(), new SqlType.Array(SqlType.Scalar.VARCHAR), SqlExpr.Reason.OPERATOR);

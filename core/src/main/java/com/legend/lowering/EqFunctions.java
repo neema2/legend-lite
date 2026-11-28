@@ -143,6 +143,19 @@ final class EqFunctions {
                 List.of(new SqlExpr.Tagged.Candidate(channel.kind(), channel.type(), plain)));
     }
 
+    /** An object's equality value among objects of several classes: the class it IS (its run-time class, whatever
+     *  type it is declared), then its keys' value. */
+    static SqlExpr byItsClass(SqlExpr object, @com.legend.base.Nullable SqlExpr keys) {
+        if (keys == null) {
+            throw new com.legend.error.NotImplementedException("equal over objects of two classes whose key has no"
+                    + " canonical form here");
+        }
+        return SqlExpr.Call.of(SqlFn.CONCAT, new SqlExpr.Cast(new SqlExpr.StructGet(object,
+                com.legend.compiler.element.ClassLayouts.SYNTHETIC_TYPE), com.legend.sql.SqlType.Scalar.VARCHAR,
+                SqlExpr.Reason.OPERATOR), new SqlExpr.Cast(keys, com.legend.sql.SqlType.Scalar.VARCHAR,
+                        SqlExpr.Reason.OPERATOR));
+    }
+
     /** Two maps are the same when their entries are, in any order: each map as the list of its (key, value)
      *  entries, the two lists compared by the "same values in any order" instruction. */
     static SqlExpr sameMaps(SqlExpr left, SqlExpr right) {
