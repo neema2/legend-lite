@@ -2262,7 +2262,7 @@ final class Scalars {
         // SPIKE (slice 7, twins): a door's comparison is a function of its own with a rule of its own -- three number
         // types and a date's written precision (the doors' tables named this rule for lite's functions until now)
         for (com.legend.model.FunctionId door : com.legend.model.FunctionId.all(
-                Pure.AT_BOOLEAN_EQUAL_AS_WRITTEN, Pure.AT_BOOLEAN_EQUAL_AS_WRITTEN_EMPTY_BY_PLACE,
+                Pure.AT_BOOLEAN_EQUAL_AS_WRITTEN, Pure.AT_BOOLEAN_EQUAL_AS_WRITTEN_IN_PLACE,
                 Pure.AT_BOOLEAN_EQ_AS_WRITTEN, Pure.AT_BOOLEAN_LESS_THAN_AS_WRITTEN,
                 Pure.AT_BOOLEAN_LESS_THAN_EQUAL_AS_WRITTEN, Pure.AT_BOOLEAN_GREATER_THAN_AS_WRITTEN,
                 Pure.AT_BOOLEAN_GREATER_THAN_EQUAL_AS_WRITTEN, Pure.AT_COLLECTION_CONTAINS_AS_WRITTEN,
@@ -2337,8 +2337,8 @@ final class Scalars {
      * scalar native, and the {@code Lowerer} for a comparison of two whole sides, whose own rule is the planner's
      * statement ({@link WholeComparisons}).
      *
-     * <p>A ROW REPLACES THE CALL'S OWN RULE. (Beside it the lowering asks the door one more thing where an equality
-     * is written: how its audience answers an empty side, {@link EditionTable#emptySideIsFalse}.) For {@code ==} the
+     * <p>A ROW REPLACES THE CALL'S OWN RULE. (A comparison has no row: a door's comparison is a function of its own,
+     * {@code builtin.Comparisons}, with its own rule here.) For {@code ==} the
      * product's own rule is more than its SQL
      * operator: the whole-side statement for two computed lists, maps or tables ({@link WholeComparisons}), and the
      * refusal of two column types that can never be equal ({@link HeldKinds}). A door that names a rule for

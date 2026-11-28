@@ -431,7 +431,12 @@ public final class Lowerer {
      * {@code call} WRITTEN by its rule over its lowered arguments: the one place the lowering picks a scalar native's
      * rule ({@link Scalars#lower}). Then, for an equality: the mapping's own definition and legend-engine's
      * null-unsafe mode keep the plain {@code =} ({@link NullSemantics#verbatim}); any other is answered for its empty
-     * sides as its audience answers ({@link EditionTable#emptySideIsFalse}, {@link Equalities#emptySidesAsPure}).
+     * sides as Pure answers ({@link Equalities#emptySidesAsPure}), but legend-engine's own equality
+     * ({@code equalAsWrittenInPlace}) where its call runs inside a store query. That one is by where it runs (run
+     * 2026-11-27 on legend-engine 4.145.0, docs/records/edition-homework/upstream-step6/answers-request-3-2026-11-27.md):
+     * OUTSIDE any store query legend-engine's own Java answers as Pure does; INSIDE one it writes the database's
+     * comparison -- two plain nullable columns null-safe, a computed side a plain {@code =} -- which is what the
+     * rule writes with no guard ({@code Equalities.nullArms}).
      * Here, because every position passes here: a window's column and a reducer's input never pass {@link #scalar}.
      */
     private SqlExpr written(TypedNativeCall call, List<SqlExpr> args) {
@@ -456,7 +461,7 @@ public final class Lowerer {
         // inside a store query, where its statement leaves the database's answer (the function says so; the stamp
         // says where the call runs)
         return isFamily(call, com.legend.builtin.Comparisons.EQUAL) && call.args().size() == 2
-                && (!com.legend.builtin.Comparisons.emptySideByPlace(call.callee().id()) || call.outsideStore())
+                && (!com.legend.builtin.Comparisons.inPlace(call.callee().id()) || call.outsideStore())
                 ? Equalities.emptySidesAsPure(call, e, positiveConditions.contains(call)) : e;
     }
 

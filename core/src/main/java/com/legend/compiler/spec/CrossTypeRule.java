@@ -59,7 +59,7 @@ public interface CrossTypeRule {
         /** by three number types and a date's written precision ({@code ...AsWritten}) */
         AS_WRITTEN,
         /** the same, and an equality's empty side answered by where the call runs */
-        AS_WRITTEN_EMPTY_SIDE_BY_PLACE
+        AS_WRITTEN_IN_PLACE
     }
 
     /** SPIKE (slice 7, twins): which functions this setting's code compares by; the type-checker calls them where it

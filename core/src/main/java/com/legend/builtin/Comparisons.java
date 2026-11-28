@@ -26,7 +26,7 @@ public final class Comparisons {
     }
 
     public static final List<FunctionId> EQUAL = FunctionId.all(Pure.AT_BOOLEAN_EQUAL,
-            Pure.AT_BOOLEAN_EQUAL_AS_WRITTEN, Pure.AT_BOOLEAN_EQUAL_AS_WRITTEN_EMPTY_BY_PLACE);
+            Pure.AT_BOOLEAN_EQUAL_AS_WRITTEN, Pure.AT_BOOLEAN_EQUAL_AS_WRITTEN_IN_PLACE);
     public static final List<FunctionId> EQ = FunctionId.all(Pure.AT_BOOLEAN_EQ, Pure.AT_BOOLEAN_EQ_AS_WRITTEN);
     public static final List<FunctionId> LESS_THAN =
             FunctionId.all(Pure.AT_BOOLEAN_LESS_THAN, Pure.AT_BOOLEAN_LESS_THAN_AS_WRITTEN);
@@ -90,7 +90,7 @@ public final class Comparisons {
             String name = ownNames.get(f);
             names.put(Pure.Lite.PKG + name.substring(name.lastIndexOf(':') + 1) + "AsWritten", name);
         }
-        lites.put(Pure.AT_BOOLEAN_EQUAL_AS_WRITTEN_EMPTY_BY_PLACE.get(0), Pure.AT_BOOLEAN_EQUAL.get(0));
+        lites.put(Pure.AT_BOOLEAN_EQUAL_AS_WRITTEN_IN_PLACE.get(0), Pure.AT_BOOLEAN_EQUAL.get(0));
         names.put(Pure.Lite.PKG + "equalAsWrittenInPlace", "meta::pure::functions::boolean::equal");
         LITES = java.util.Collections.unmodifiableMap(lites);
         AS_WRITTEN = java.util.Collections.unmodifiableMap(written);
@@ -108,8 +108,8 @@ public final class Comparisons {
     }
 
     /** Whether {@code id} is legend-engine's equality: its empty side is answered by where the call runs. */
-    public static boolean emptySideByPlace(FunctionId id) {
-        return Pure.AT_BOOLEAN_EQUAL_AS_WRITTEN_EMPTY_BY_PLACE.contains(id);
+    public static boolean inPlace(FunctionId id) {
+        return Pure.AT_BOOLEAN_EQUAL_AS_WRITTEN_IN_PLACE.contains(id);
     }
 
     /** Lite's overload {@code id} stands beside; {@code id} itself where it is not a door's function. */
@@ -129,8 +129,8 @@ public final class Comparisons {
     }
 
     /** As {@link #asWritten}; for the equality, legend-engine's (the empty side by where the call runs). */
-    public static FunctionId asWrittenEmptySideByPlace(FunctionId lites) {
-        return Pure.AT_BOOLEAN_EQUAL.contains(lites) ? Pure.AT_BOOLEAN_EQUAL_AS_WRITTEN_EMPTY_BY_PLACE.get(0)
+    public static FunctionId asWrittenInPlace(FunctionId lites) {
+        return Pure.AT_BOOLEAN_EQUAL.contains(lites) ? Pure.AT_BOOLEAN_EQUAL_AS_WRITTEN_IN_PLACE.get(0)
                 : asWritten(lites);
     }
 

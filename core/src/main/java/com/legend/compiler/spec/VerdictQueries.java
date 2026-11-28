@@ -479,17 +479,14 @@ public final class VerdictQueries {
             return native1(ctx, "meta::pure::functions::boolean::not", a.get(0), Type.Primitive.BOOLEAN);
         }
         if (fqn.equals(com.legend.compiler.element.type.PlatformTypes.ASSERT_EQUALS) && a.size() >= 2) {
-            TypedSpec same = native2(ctx, "meta::pure::functions::boolean::equal", a.get(0), a.get(1),
-                    Type.Primitive.BOOLEAN);
-            return same == null ? null : specs.asThisQueryCompares(same);
+            return native2(specs, "meta::pure::functions::boolean::equal", a.get(0), a.get(1), Type.Primitive.BOOLEAN);
         }
         if (fqn.equals("meta::pure::functions::asserts::assertEqWithinTolerance") && a.size() >= 3) {
             // abs(a - b) <= t — the operator run is the parser's one-collection carrier
             TypedSpec diff = minus(ctx, a.get(0), a.get(1));
             TypedSpec abs = diff == null ? null : native1(ctx, "meta::pure::functions::math::abs", diff, Type.Primitive.NUMBER);
-            TypedSpec within = abs == null ? null
-                    : native2(ctx, "meta::pure::functions::boolean::lessThanEqual", abs, a.get(2), Type.Primitive.BOOLEAN);
-            return within == null ? null : specs.asThisQueryCompares(within);
+            return abs == null ? null
+                    : native2(specs, "meta::pure::functions::boolean::lessThanEqual", abs, a.get(2), Type.Primitive.BOOLEAN);
         }
         return null;
     }
@@ -596,10 +593,10 @@ public final class VerdictQueries {
                 .map(f -> (TypedSpec) built(f, List.of(x), out)).orElse(null);
     }
 
-    private static @com.legend.base.Nullable TypedSpec native2(com.legend.compiler.element.ModelContext ctx,
+    private static @com.legend.base.Nullable TypedSpec native2(SpecCompiler specs,
             String fqn, TypedSpec x, TypedSpec y, Type out) {
-        return ctx.findFunction(fqn).stream().filter(f -> f.parameters().size() == 2).findFirst()
-                .map(f -> (TypedSpec) built(f, List.of(x, y), out)).orElse(null);
+        return specs.asThisQueryCompares(specs.ctx().findFunction(fqn).stream().filter(f -> f.parameters().size() == 2)
+                .findFirst().map(f -> (TypedSpec) built(f, List.of(x, y), out)).orElse(null));
     }
 
     /** The literal {@code 0} — assertTdsEquivalent's absent time delta. */

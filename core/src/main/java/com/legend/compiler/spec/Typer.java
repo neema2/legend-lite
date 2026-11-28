@@ -325,7 +325,7 @@ final class Typer {
         }
         com.legend.model.FunctionId door = how == CrossTypeRule.Comparing.AS_WRITTEN
                 ? com.legend.builtin.Comparisons.asWritten(c.callee().id())
-                : com.legend.builtin.Comparisons.asWrittenEmptySideByPlace(c.callee().id());
+                : com.legend.builtin.Comparisons.asWrittenInPlace(c.callee().id());
         List<com.legend.compiler.element.TypedFunction> found = ctx.findFunctionById(door.qualified());
         if (found.size() != 1) {
             throw new IllegalStateException("the door's comparison " + door + " is declared " + found.size()
