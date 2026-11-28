@@ -552,6 +552,32 @@ public final class Lowerer {
                 : ComparedBy.sameOnes(n, sides, this::sqlTypeOf, instanceKeysOf, () -> "_cb" + aliasCounter++);
     }
 
+    /**
+     * {@code n}, a {@code contains} or an {@code in} whose collection is ONE List and whose value is a List (step 6B
+     * part 2, found by the grid): a written list of one value is that value, so {@code list([1, 1])->in([list([1,
+     * 1])])} arrives with the one List as its collection -- which holds that List, never the List's elements. The
+     * value is among it where the two Lists are the same. Until this the List was sought among the other's
+     * elements: a database error on one database, false on another. Null for any other call.
+     */
+    private @com.legend.base.Nullable SqlExpr oneListAmongItself(TypedNativeCall n, ColumnResolver columns) {
+        TypedSpec list = Equalities.membershipList(n);
+        if (list == null || instanceKeysOf == null) {
+            return null;
+        }
+        TypedSpec needle = n.args().get(list == n.args().get(0) ? 1 : 0);
+        if (list.info().multiplicity().isMany() || needle.info().multiplicity().isMany()
+                || !PlatformTypes.isListCarrier(list.info().type())
+                || !PlatformTypes.isListCarrier(needle.info().type()) || !productsOwn(n)) {
+            return null;
+        }
+        SqlExpr held = scalar(list, columns);
+        SqlExpr sought = scalar(needle, columns);
+        SqlExpr reduced = ComparedBy.sameOnes(list, held, needle, sought, this::sqlTypeOf, instanceKeysOf,
+                () -> "_cb" + aliasCounter++);
+        return SqlExpr.Call.of(SqlFn.COALESCE, reduced != null ? reduced
+                : SqlExpr.Call.of(SqlFn.NULL_SAFE_EQUAL, held, sought), new SqlExpr.BoolLit(false));
+    }
+
     /** {@code n}, a {@code contains}, an {@code in} or an {@code indexOf} over such containers
      *  ({@link ComparedBy#among}); null for any other call, and where the door named a rule for it. */
     private @com.legend.base.Nullable SqlExpr amongContainers(TypedNativeCall n, ColumnResolver columns) {
@@ -4853,6 +4879,8 @@ public final class Lowerer {
             // owner of the relation — the same canon the verdict layer byte-judges with. eq = identity (__id
             // compare); equal = key-tree canon (keyed) or identity (keyless). A claimed shape it cannot lower is
             // refused by name, never compared as a struct (AGENTS.md invariant 4); the claim is type-only.
+            // a List sought in a written list of ONE List (which is that List): the two compared
+            case TypedNativeCall n when oneListAmongItself(n, columns) instanceof SqlExpr same -> same;
             // an instance among instances of its class (contains, in): the value and each instance reduced to what
             // an instance is compared by (step 6B part 2, objects)
             case TypedNativeCall n when memberInstances(n, columns) instanceof SqlExpr member -> member;

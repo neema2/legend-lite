@@ -135,18 +135,24 @@ final class ComparedBy {
     static @com.legend.base.Nullable SqlExpr sameOnes(com.legend.compiler.spec.typed.TypedNativeCall n,
             List<SqlExpr> sides, Function<Type, SqlType> sqlTypeOf,
             Function<Type, @com.legend.base.Nullable EqualityKeys> keysOf, Supplier<String> fresh) {
-        com.legend.compiler.spec.typed.TypedSpec l = n.args().get(0);
-        com.legend.compiler.spec.typed.TypedSpec r = n.args().get(1);
+        return sameOnes(n.args().get(0), sides.get(0), n.args().get(1), sides.get(1), sqlTypeOf, keysOf, fresh);
+    }
+
+    /** {@link #sameOnes(com.legend.compiler.spec.typed.TypedNativeCall, List, Function, Function, Supplier)} over
+     *  two sides and their lowered values. */
+    static @com.legend.base.Nullable SqlExpr sameOnes(com.legend.compiler.spec.typed.TypedSpec l, SqlExpr lv,
+            com.legend.compiler.spec.typed.TypedSpec r, SqlExpr rv, Function<Type, SqlType> sqlTypeOf,
+            Function<Type, @com.legend.base.Nullable EqualityKeys> keysOf, Supplier<String> fresh) {
         if (!(container(l.info().type()) && container(r.info().type())) || l.info().multiplicity().isMany()
                 || r.info().multiplicity().isMany()) {
             return null;
         }
-        Reduction lBy = of(l.info().type(), heldAs(l, sides.get(0), false, sqlTypeOf), keysOf, fresh);
-        Reduction rBy = of(r.info().type(), heldAs(r, sides.get(1), false, sqlTypeOf), keysOf, fresh);
+        Reduction lBy = of(l.info().type(), heldAs(l, lv, false, sqlTypeOf), keysOf, fresh);
+        Reduction rBy = of(r.info().type(), heldAs(r, rv, false, sqlTypeOf), keysOf, fresh);
         if (lBy == null || rBy == null || !lBy.shape().equals(rBy.shape())) {
             throw noTypedComparison("==", l, r);
         }
-        return SqlExpr.Call.of(SqlFn.NULL_SAFE_EQUAL, lBy.by().apply(sides.get(0)), rBy.by().apply(sides.get(1)));
+        return SqlExpr.Call.of(SqlFn.NULL_SAFE_EQUAL, lBy.by().apply(lv), rBy.by().apply(rv));
     }
 
     /**
