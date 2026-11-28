@@ -656,7 +656,8 @@ legend-engine writes no check for these, so the database answers. Lite raises Pu
 - **legend-engine** (run 2026-11-28 on 4.145.0 over H2) writes such a date without its hour, a literal
   (`%2015-04-16T14`) and one built by `date(2015, 4, 16, 14)` and held in a variable alike: the column is compared
   with midnight of that day. `date(2015, 4, 16, 14)` written directly inside `contains` is refused: it has no SQL
-  translation.
+  translation. The midnight is a defect of how legend-engine prints a date into SQL, read in its source: its one
+  format covers "day, second, and sub-second precision", and for a date to the hour the time part is dropped.
 - **Lite, on its own route,** reads a date to the hour as that hour (as Pure does): the comparison is by the
   instant.
 - **Lite at the compatibility doors:** a literal is compared by the instant too (register S432), and so is a
