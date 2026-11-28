@@ -197,7 +197,7 @@ final class RootComparison {
                 if (comparison.args().size() == 2 && (comparison.args().stream().allMatch(
                         com.legend.lowering.EqFunctions::containerWithAForm)
                         || Pure.AT_LEGEND_LITE_HAS_SAME_ELEMENTS.contains(comparison.callee().id())
-                                && comparison.args().stream().allMatch(com.legend.lowering.EqFunctions::aContainer))) {
+                                && comparison.args().stream().allMatch(com.legend.lowering.EqFunctions::comparedByForm))) {
                     return null;   // (two maps: compared as the values they are, as inside an expression, below)
                 }
                 return plan(lets, comparison, negated, seededLets, parameters, lowered, ctx);
@@ -212,7 +212,7 @@ final class RootComparison {
                 if (comparison.args().size() != 2 || comparison.args().stream().allMatch(
                         com.legend.lowering.EqFunctions::containerWithAForm)
                         || Pure.AT_LEGEND_LITE_HAS_SAME_ELEMENTS.contains(comparison.callee().id())
-                                && comparison.args().stream().allMatch(com.legend.lowering.EqFunctions::aContainer)) {
+                                && comparison.args().stream().allMatch(com.legend.lowering.EqFunctions::comparedByForm)) {
                     // (two maps inside an expression are compared as the values they are, their entries in any
                     // order -- lowering.EqFunctions.sameMaps: no statement of its own, so the comparison stands in
                     // a list's function and reads the row it stands in; the clean equality, 2026-11-28)

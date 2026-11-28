@@ -159,6 +159,11 @@ public final class EqFunctions {
         if (!hasOwnForm(element)) {
             return list;
         }
+        if (listType == null && stated(list) == null && list instanceof SqlExpr.ArrayLit written) {
+            // a written list whose elements state two layouts (a Decimal at two scales): each by its own
+            return new SqlExpr.ArrayLit(written.elements().stream().map(e -> form(e, stated(e), element, keysOf,
+                    sqlTypeOf, depth)).toList());
+        }
         String name = ELEMENT + depth;
         com.legend.sql.SqlType own = listType instanceof com.legend.sql.SqlType.Array a ? a.element()
                 : stated(list) instanceof com.legend.sql.SqlType.Array a ? a.element() : sqlTypeOf.apply(element);
@@ -188,6 +193,11 @@ public final class EqFunctions {
         return com.legend.compiler.element.type.PlatformTypes.isPairCarrier(t)
                 || com.legend.compiler.element.type.PlatformTypes.isListCarrier(t)
                 || com.legend.compiler.element.type.PlatformTypes.isMapCarrier(t);
+    }
+
+    /** Whether {@code side} is compared by its form: a container, or an object. */
+    public static boolean comparedByForm(TypedSpec side) {
+        return aContainer(side) || InstanceEquality.userClass(side.info().type());
     }
 
     /** Whether {@code side} is a container compared by its form ({@link #hasOwnForm}): not an object itself. */
@@ -253,7 +263,7 @@ public final class EqFunctions {
                 || "meta::pure::functions::collection::indexOf".equals(callee))) {
             TypedSpec list = n.args().get(in ? 1 : 0);
             TypedSpec sought = n.args().get(in ? 0 : 1);
-            if (!containerWithAForm(list) || !containerWithAForm(sought) || Stamps.isMany(sought)) {
+            if (!aContainer(list) || !aContainer(sought) || Stamps.isMany(sought)) {
                 return null;
             }
             SqlExpr at = SqlExpr.Call.of(SqlFn.COALESCE, SqlExpr.Call.of(SqlFn.LIST_POSITION,
@@ -263,7 +273,7 @@ public final class EqFunctions {
                     ? SqlExpr.Call.of(SqlFn.MINUS, at, new SqlExpr.IntLit(1))
                     : SqlExpr.Call.of(SqlFn.GREATER, at, new SqlExpr.IntLit(0));
         }
-        if (n.args().size() != 1 || !containerWithAForm(n.args().get(0)) || !Stamps.isMany(n.args().get(0))) {
+        if (n.args().size() != 1 || !aContainer(n.args().get(0)) || !Stamps.isMany(n.args().get(0))) {
             return null;
         }
         TypedSpec list = n.args().get(0);
