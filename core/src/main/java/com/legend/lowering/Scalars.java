@@ -1,5 +1,6 @@
 package com.legend.lowering;
 
+import com.legend.builtin.Comparisons;
 import com.legend.builtin.Pure;
 import com.legend.compiler.element.type.Multiplicity;
 import com.legend.compiler.element.type.PlatformTypes;
@@ -3025,7 +3026,7 @@ final class Scalars {
                 || cc.args().size() != 2) {
             return false;
         }
-        String fqn = cc.callee().qualifiedName();
+        String fqn = Comparisons.name(cc.callee().qualifiedName());
         if (!fqn.equals("meta::pure::functions::boolean::eq")
                 && !fqn.equals("meta::pure::functions::boolean::equal")) {
             return false;

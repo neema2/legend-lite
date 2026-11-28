@@ -48,12 +48,18 @@ class OneEqualityLedgerTest {
             "planner/SidePlanner.java", "testplan/DatabaseJudge.java", "testplan/JudgmentFacts.java",
             "testplan/AssertVerdicts.java", "compiler/spec/EqualityClasses.java",
             "compiler/spec/LiteCrossTypeRule.java", "compiler/spec/VerdictQueries.java",
-            "sql/dialect/SameValuesForm.java");
+            "sql/dialect/SameValuesForm.java",
+            // the comparison families (step 6B, slice 7, T1, 2026-11-28): which functions are comparisons
+            "builtin/Comparisons.java");
 
     /** The lines of {@link #COMPARISON_CODE}, all of them (comments are part of what a reader must hold). 13,470 on
      *  2026-11-28, the landed slices 1 to 6 of step 6B. The finish line is under the 12,556 it started from, and is
      *  lowered at each step by what the step removed. */
-    private static final int LINES = 13_470;
+    // 13,470 -> 13,517, 2026-11-28, slice 7's T1: the family registry, builtin/Comparisons (47 lines), is counted
+    // here and paid for by the pin, on the user's word: "Bump the pin for registry - let's not get sidetracked on
+    // the small things we have huge mountains to climb right now". The other 16 files did not grow (the 59
+    // recognisers were edited in place).
+    private static final int LINES = 13_517;
 
     /** The whole-side comparison's own forms ({@code SideEqualities.Pair.Form}): seven second implementations of
      *  "what is this kind compared by". The finish line is none: every kind reduced in one place. */

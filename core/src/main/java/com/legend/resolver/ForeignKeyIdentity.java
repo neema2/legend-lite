@@ -3,6 +3,7 @@
 
 package com.legend.resolver;
 
+import com.legend.builtin.Comparisons;
 import com.legend.builtin.Pure;
 import com.legend.compiler.spec.typed.TypedLambda;
 import com.legend.compiler.spec.typed.TypedNativeCall;
@@ -66,7 +67,7 @@ final class ForeignKeyIdentity {
         }
         TypedSpec body = cond.body().get(cond.body().size() - 1);
         if (!(body instanceof TypedNativeCall c) || c.args().size() != 2
-                || !Pure.AT_BOOLEAN_EQUAL.contains(c.callee().id())) {
+                || !Comparisons.EQUAL.contains(c.callee().id())) {
             return null;
         }
         String row = cond.parameters().get(0);

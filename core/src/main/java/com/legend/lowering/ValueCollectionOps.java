@@ -3,6 +3,7 @@
 
 package com.legend.lowering;
 
+import com.legend.builtin.Comparisons;
 import com.legend.builtin.Pure;
 import com.legend.compiler.element.type.Type;
 import com.legend.compiler.spec.typed.TypedDistinct;
@@ -49,7 +50,7 @@ final class ValueCollectionOps {
     static @com.legend.base.Nullable com.legend.compiler.spec.typed.TypedDistinct
             relationDistinct(TypedNativeCall n) {
         return "meta::pure::functions::collection::removeDuplicates"
-                        .equals(n.callee().qualifiedName())
+                        .equals(Comparisons.name(n.callee().qualifiedName()))
                 && n.args().size() == 1
                 && com.legend.compiler.element.type.Type
                         .schemaView(n.args().get(0).info().type())
@@ -70,7 +71,7 @@ final class ValueCollectionOps {
             return null;
         }
         com.legend.model.FunctionId key = n.callee().id();
-        if (Pure.AT_COLLECTION_REMOVE_DUPLICATES.contains(key)) {
+        if (Comparisons.REMOVE_DUPLICATES.contains(key)) {
             return new TypedDistinct(n.args().get(0),
                     List.of(rt.columns().get(0).name()),
                     n.args().get(0).info());
