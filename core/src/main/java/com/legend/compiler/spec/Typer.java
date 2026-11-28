@@ -316,7 +316,7 @@ final class Typer {
     }
 
     /** {@code call} as a call of the function its door compares by ({@link CrossTypeRule#comparing}), where it is
-     *  one of lite's overloads of the ten comparison families ({@code builtin.Comparisons}); itself otherwise. */
+     *  one of lite's overloads of the comparison families ({@code builtin.Comparisons}); itself otherwise. */
     TypedSpec doorsOwn(TypedSpec call) {
         return doorsOwn(call, crossTypes.comparing());
     }

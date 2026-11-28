@@ -672,7 +672,7 @@ final class LiteralUnroll {
             }
             return c;
         }
-        if (is(c, Comparisons.IN, Pure.AT_RELATION_IN) && a.size() == 2 && a.get(1) instanceof TypedCollection coll
+        if (is(c, Comparisons.IN, Comparisons.IN_RELATION) && a.size() == 2 && a.get(1) instanceof TypedCollection coll
                 && coll.elements().stream().allMatch(e -> scalar(e).isPresent())) {
             return inFold(c, a.get(0), coll);
         }

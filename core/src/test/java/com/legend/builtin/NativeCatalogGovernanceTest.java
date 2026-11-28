@@ -260,7 +260,13 @@ class NativeCatalogGovernanceTest {
         // (twenty-three in all) -- the same hole in a third place: the equality the resolver derives from a program's
         // tdsContains was lite's at every door (run: UpstreamTiesTest
         // .aTdsContainsOverAMappedColumnKeepsItsDoorsEquality failed without them)
-        assertTrue(Pure.DOORS_COMPARISONS.size() <= 15,
+        // 15 -> 17 the same day (the second independent audit of the slice, H-B: the same hole in a FOURTH place):
+        // inRelationAsWritten and inRelationAsWrittenInPlace, one overload each (twenty-five in all) -- relation::in
+        // is rewritten by the same in-query EXISTS code, and its derived equality was lite's at every door. On the
+        // user's general words for this design's catalogue (above: "As many functions as needed to make it correct
+        // and exact is fine", "Catalog pins are fine"); the count is past the one their closing note names ("19, plus
+        // tdsContains's"), so this move is FLAGGED in the slice's report for their confirmation
+        assertTrue(Pure.DOORS_COMPARISONS.size() <= 17,
                 "DOORS_COMPARISONS grew: " + Pure.DOORS_COMPARISONS);
     }
 

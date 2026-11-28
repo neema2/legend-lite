@@ -2263,9 +2263,10 @@ final class Scalars {
                 inRule(KindFamilies.EXACT_TOGETHER, Equalities::member));
         // a compatibility door's comparison is a function of its own with ONE rule (step 6B, slice 7, 2026-11-28;
         // until then both doors' tables named this rule for lite's functions, and the lowering asked the table)
-        // (tdsContains has no rule here at any door: the store resolver writes it out, Comparisons.TDS_CONTAINS)
+        // (the two memberships over a table's rows have no rule here at any door: the store resolver writes one out,
+        // the relation quantifiers' lowering the other -- Comparisons.TDS_CONTAINS, IN_RELATION)
         for (com.legend.model.FunctionId doors : Comparisons.doors()) {
-            if (!Comparisons.TDS_CONTAINS.contains(doors)) {
+            if (!Comparisons.TDS_CONTAINS.contains(doors) && !Comparisons.IN_RELATION.contains(doors)) {
                 RULES.put(doors, Scalars::threeNumberTypesAndWrittenDatePrecision);
             }
         }
@@ -4075,7 +4076,7 @@ final class Scalars {
     private static Rule ownRule(TypedNativeCall n) {
         Rule rule = RULES.get(Comparisons.lites(n.callee().id()));
         if (rule == null) {
-            throw new IllegalStateException("no rule for " + n.callee().id() + ": a door's rule fell back to it");
+            throw new IllegalStateException("no rule for " + n.callee().id() + ": lite's overload a door's function stands beside");
         }
         return rule;
     }

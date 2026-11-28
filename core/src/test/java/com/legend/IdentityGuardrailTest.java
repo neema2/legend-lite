@@ -90,12 +90,8 @@ class IdentityGuardrailTest {
         // (2026-09-26, step 2: a family asked by the callee's IDENTITY —
         // `X.of(nc.callee().id())`, `X.of(Calls.calleeIdOf(n))` — is the
         // declared dispatch, not a lookup by name text, and is not counted)
-        // (2026-11-28, step 6B's slice 7: the same identity read through the comparisons' registry --
-        // `X.of(Comparisons.lites(call.callee().id()))`, lite's overload a compatibility door's function stands
-        // beside -- is the declared dispatch too, no name's text, and is not counted: the store resolver's one site
-        // for tdsContains, whose door functions it must recognise as it recognises lite's)
         SHAPES.put("FAMILY_LOOKUP_BY_NAME", Pattern.compile(
-                "NativeFn\\s*\\.\\s*[A-Z][A-Za-z]*\\s*\\.\\s*of(Lifted|Derived)?\\((?!\\s*(?:(?:Comparisons\\.lites\\()?[\\w.]+\\.callee\\(\\)\\.id\\(\\)|(?:com\\.legend\\.compiler\\.spec\\.typed\\.)?Calls\\.calleeIdOf\\(|[a-z]\\w*\\.id\\(\\)))|\\bCoreFn\\s*\\.\\s*of\\("
+                "NativeFn\\s*\\.\\s*[A-Z][A-Za-z]*\\s*\\.\\s*of(Lifted|Derived)?\\((?!\\s*(?:[\\w.]+\\.callee\\(\\)\\.id\\(\\)|(?:com\\.legend\\.compiler\\.spec\\.typed\\.)?Calls\\.calleeIdOf\\(|[a-z]\\w*\\.id\\(\\)))|\\bCoreFn\\s*\\.\\s*of\\("
                         + "|\\.matches\\(\\s*[a-z]+\\s*\\.\\s*function\\(\\)\\s*\\)|RowGetter\\s*\\.\\s*of\\("));
         // a function's CATEGORY asked: compensation for a gap in the generic path
         // (2026-09-26, step 2: a METHOD-REFERENCE spelling, `X::isStatementOnly`,

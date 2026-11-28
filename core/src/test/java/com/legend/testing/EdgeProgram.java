@@ -37,7 +37,7 @@ public final class EdgeProgram {
                 : com.legend.edge.UpstreamTestBodies.admittedForPure(typed);
     }
 
-    /** The platform's default options in the compatibility edge's plan style ({@code edge.PureText.UPSTREAM}): a body
+    /** The platform's default options in the plan style of the door this run is ({@link #style}): a body
      *  whose answer is legend-pure's or legend-engine's exact text -- the engine-text natives ({@code toSQLString},
      *  {@code planToString}, the DDL generators), an activity's SQL -- which the product's style refuses by name
      *  (phase D's O3, 2026-11-13: legend-engine's text is the edge's). */
@@ -77,7 +77,8 @@ public final class EdgeProgram {
     private static ExecuteOptions upstream(ExecuteOptions options) {
         if (options.planning().style() != style()) {
             throw new IllegalArgumentException("the edge's door admits a body for upstream's reading; its options plan"
-                    + " in " + options.planning().style() + ", not upstream's style (EdgeProgram.compat or upstream)");
+                    + " in " + options.planning().style() + ", not the style of the door this run is (EdgeProgram.compat,"
+                    + " upstream or style)");
         }
         return options;
     }

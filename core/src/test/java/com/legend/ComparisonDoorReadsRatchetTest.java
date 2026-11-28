@@ -19,10 +19,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * THE LOWERING'S READS OF THE DOOR FOR A COMPARISON ONLY SHRINK (step 6B, 2026-11-28; the user: "I thought part of
- * this was fixing the doors to be passed in and nothing knowing or guessing about which mode/door was?"). Today the
- * code that turns a comparison into SQL still asks the door's table which rule a comparison takes
- * ({@code Scalars.doorsRule}), asks it whether an empty side is false ({@code EditionTable.emptySideIsFalse}), and
- * carries one "two families or three types" argument it branches on ({@code NumberFamilies}). Step 6B's slice 7
+ * this was fixing the doors to be passed in and nothing knowing or guessing about which mode/door was?"). When this
+ * guard was written the code that turns a comparison into SQL asked the door's table which rule a comparison takes
+ * ({@code Scalars.doorsRule}), asked it whether an empty side is false ({@code EditionTable.emptySideIsFalse}), and
+ * carried one "two families or three types" argument it branched on ({@code NumberFamilies}). Step 6B's slice 7
  * removes all three: a door's comparison becomes its own function, chosen before the lowering, and the lowering has
  * one rule per function (T2 and T3, 2026-11-28: what is left is the table's lookup for functions that are no
  * comparison). These counts are a ceiling: a new read fails here, a removed one asks for the pin to be tightened. A pin moves UP only with a dated note naming the task (AGENTS.md, "Guard files are

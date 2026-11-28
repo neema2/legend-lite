@@ -450,7 +450,9 @@ public final class NativeFn {
      *  processRelationQuantifiedComparison, processRelationIn, processRelationExists). */
     public enum RelationQuantifier implements Member {
         EXISTS("meta::pure::functions::relation::exists", Pure.EXISTS__RELATION_1__FUNCTION_1),
-        IN("meta::pure::functions::relation::in", Pure.IN__U_0_1__RELATION_1),
+        // (with the compatibility doors' functions beside lite's, builtin.Comparisons.IN_RELATION)
+        IN("meta::pure::functions::relation::in", Pure.IN__U_0_1__RELATION_1,
+                Pure.IN_RELATION_AS_WRITTEN__U_0_1__RELATION_1, Pure.IN_RELATION_AS_WRITTEN_IN_PLACE__U_0_1__RELATION_1),
         EQUAL_ANY("meta::pure::functions::relation::equalAny", Pure.EQUAL_ANY__U_0_1__RELATION_1),
         EQUAL_ALL("meta::pure::functions::relation::equalAll", Pure.EQUAL_ALL__U_0_1__RELATION_1),
         GREATER_THAN_ANY("meta::pure::functions::relation::greaterThanAny",
@@ -639,8 +641,14 @@ public final class NativeFn {
 
     /** forms single resolver / checker sites rewrite: tdsContains (EXISTS), variant get, alloyConfig, the from() mapping markers, the relational-mapper post-processor. */
     public enum ResolverForm implements Member {
+        // (with the compatibility doors' functions beside lite's, builtin.Comparisons.TDS_CONTAINS: the resolver
+        // rewrites each as it rewrites lite's)
         TDS_CONTAINS("meta::pure::tds::tdsContains",
-                Pure.TDS_CONTAINS__T_1__FUNCTION_MANY__TDS_1, Pure.TDS_CONTAINS__T_1__FUNCTION_MANY__STRING_MANY__TDS_1__FUNCTION_1),
+                Pure.TDS_CONTAINS__T_1__FUNCTION_MANY__TDS_1, Pure.TDS_CONTAINS__T_1__FUNCTION_MANY__STRING_MANY__TDS_1__FUNCTION_1,
+                Pure.TDS_CONTAINS_AS_WRITTEN__T_1__FUNCTION_MANY__TDS_1,
+                Pure.TDS_CONTAINS_AS_WRITTEN__T_1__FUNCTION_MANY__STRING_MANY__TDS_1__FUNCTION_1,
+                Pure.TDS_CONTAINS_AS_WRITTEN_IN_PLACE__T_1__FUNCTION_MANY__TDS_1,
+                Pure.TDS_CONTAINS_AS_WRITTEN_IN_PLACE__T_1__FUNCTION_MANY__STRING_MANY__TDS_1__FUNCTION_1),
         VARIANT_GET("meta::pure::functions::variant::navigation::get",
                 Pure.GET__VARIANT_0_1__STRING_1, Pure.GET__VARIANT_0_1__INTEGER_1),
         ALLOY_CONFIG("meta::pure::graphFetch::execution::alloyConfig",

@@ -1049,7 +1049,7 @@ final class Substitution {
                             + " flavor is golden-witnessed)");
                 }
             }
-            if (com.legend.builtin.NativeFn.ResolverForm.of(Comparisons.lites(call.callee().id())).orElse(null) == com.legend.builtin.NativeFn.ResolverForm.TDS_CONTAINS) {
+            if (com.legend.builtin.NativeFn.ResolverForm.of(call.callee().id()).orElse(null) == com.legend.builtin.NativeFn.ResolverForm.TDS_CONTAINS) {
                 return rewriteTdsContains(call, n);
             }
             if (isEmptinessFamily(call)) {
@@ -1089,7 +1089,7 @@ final class Substitution {
                 && target.equalCallee() != null) {
             com.legend.model.FunctionId mkey = mc.callee().id();
             boolean isContains = (Comparisons.CONTAINS.contains(mkey) || Pure.AT_STRING_CONTAINS.contains(mkey));
-            boolean isIn = (Comparisons.IN.contains(mkey) || Pure.AT_RELATION_IN.contains(mkey));
+            boolean isIn = (Comparisons.IN.contains(mkey) || Comparisons.IN_RELATION.contains(mkey));
             if (isContains || isIn) {
                 TypedSpec coll = isContains ? mc.args().get(0) : mc.args().get(1);
                 TypedSpec needle = isContains ? mc.args().get(1) : mc.args().get(0);
@@ -1184,7 +1184,7 @@ final class Substitution {
                 // their engine emission is transcribed.
                 if (!(lc.args().get(0) instanceof TypedNativeCall innerCmp
                         && (Comparisons.EQUAL.contains(innerCmp.callee().id())
-                                || (Comparisons.IN.contains(innerCmp.callee().id()) || Pure.AT_RELATION_IN.contains(innerCmp.callee().id()))
+                                || (Comparisons.IN.contains(innerCmp.callee().id()) || Comparisons.IN_RELATION.contains(innerCmp.callee().id()))
                                 || (Comparisons.CONTAINS.contains(innerCmp.callee().id()) || Pure.AT_STRING_CONTAINS.contains(innerCmp.callee().id()))))) {
                     // ORDERING comparisons keep the engine's THREE-VALUED
                     // semantics: no processNotLessThan exists — the

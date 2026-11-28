@@ -680,6 +680,10 @@ public final class Pure {
          *  legend-pure's, and legend-engine's. */
         public static final String TDS_CONTAINS_AS_WRITTEN = PKG + "tdsContainsAsWritten";
         public static final String TDS_CONTAINS_AS_WRITTEN_IN_PLACE = PKG + "tdsContainsAsWrittenInPlace";
+        /** {@code in} over a relation's rows at the compatibility doors ({@code meta::pure::functions::relation::in}):
+         *  the fourth membership the store resolver writes out as an EXISTS with a derived equality. */
+        public static final String IN_RELATION_AS_WRITTEN = PKG + "inRelationAsWritten";
+        public static final String IN_RELATION_AS_WRITTEN_IN_PLACE = PKG + "inRelationAsWrittenInPlace";
         public static final String INDEX_OF_AS_WRITTEN = PKG + "indexOfAsWritten";
         public static final String REMOVE_DUPLICATES_AS_WRITTEN = PKG + "removeDuplicatesAsWritten";
         public static final String LESS_THAN_AS_WRITTEN = PKG + "lessThanAsWritten";
@@ -697,6 +701,7 @@ public final class Pure {
             Lite.EQUAL_AS_WRITTEN, Lite.EQUAL_AS_WRITTEN_IN_PLACE, Lite.EQ_AS_WRITTEN, Lite.CONTAINS_AS_WRITTEN,
             Lite.CONTAINS_AS_WRITTEN_IN_PLACE, Lite.IN_AS_WRITTEN, Lite.IN_AS_WRITTEN_IN_PLACE,
             Lite.TDS_CONTAINS_AS_WRITTEN, Lite.TDS_CONTAINS_AS_WRITTEN_IN_PLACE,
+            Lite.IN_RELATION_AS_WRITTEN, Lite.IN_RELATION_AS_WRITTEN_IN_PLACE,
             Lite.INDEX_OF_AS_WRITTEN, Lite.REMOVE_DUPLICATES_AS_WRITTEN,
             Lite.LESS_THAN_AS_WRITTEN, Lite.LESS_THAN_EQUAL_AS_WRITTEN, Lite.GREATER_THAN_AS_WRITTEN,
             Lite.GREATER_THAN_EQUAL_AS_WRITTEN);
@@ -1085,6 +1090,8 @@ public final class Pure {
     public static final NativeFunctionDefinition TDS_CONTAINS_AS_WRITTEN__T_1__FUNCTION_MANY__STRING_MANY__TDS_1__FUNCTION_1 = signature("native function meta::legend::lite::tdsContainsAsWritten<T>(object:T[1], functions:meta::pure::metamodel::function::Function<{T[1]->meta::pure::metamodel::type::Any[0..1]}>[*], ids:meta::pure::metamodel::type::String[*], tds:meta::pure::tds::TabularDataSet[1], crossOperation:meta::pure::metamodel::function::Function<{meta::pure::tds::TDSRow[1],meta::pure::tds::TDSRow[1]->meta::pure::metamodel::type::Boolean[1]}>[1]):meta::pure::metamodel::type::Boolean[1];");
     public static final NativeFunctionDefinition TDS_CONTAINS_AS_WRITTEN_IN_PLACE__T_1__FUNCTION_MANY__TDS_1 = signature("native function meta::legend::lite::tdsContainsAsWrittenInPlace<T>(object:T[1], functions:meta::pure::metamodel::function::Function<{T[1]->meta::pure::metamodel::type::Any[0..1]}>[*], tds:meta::pure::tds::TabularDataSet[1]):meta::pure::metamodel::type::Boolean[1];");
     public static final NativeFunctionDefinition TDS_CONTAINS_AS_WRITTEN_IN_PLACE__T_1__FUNCTION_MANY__STRING_MANY__TDS_1__FUNCTION_1 = signature("native function meta::legend::lite::tdsContainsAsWrittenInPlace<T>(object:T[1], functions:meta::pure::metamodel::function::Function<{T[1]->meta::pure::metamodel::type::Any[0..1]}>[*], ids:meta::pure::metamodel::type::String[*], tds:meta::pure::tds::TabularDataSet[1], crossOperation:meta::pure::metamodel::function::Function<{meta::pure::tds::TDSRow[1],meta::pure::tds::TDSRow[1]->meta::pure::metamodel::type::Boolean[1]}>[1]):meta::pure::metamodel::type::Boolean[1];");
+    public static final NativeFunctionDefinition IN_RELATION_AS_WRITTEN__U_0_1__RELATION_1 = signature("native function meta::legend::lite::inRelationAsWritten<U,Z>(value:U[0..1], rel:meta::pure::metamodel::relation::Relation<Z=(?:U)>[1]):meta::pure::metamodel::type::Boolean[1];");
+    public static final NativeFunctionDefinition IN_RELATION_AS_WRITTEN_IN_PLACE__U_0_1__RELATION_1 = signature("native function meta::legend::lite::inRelationAsWrittenInPlace<U,Z>(value:U[0..1], rel:meta::pure::metamodel::relation::Relation<Z=(?:U)>[1]):meta::pure::metamodel::type::Boolean[1];");
     public static final NativeFunctionDefinition INDEX_OF_AS_WRITTEN__T_MANY__T_1 = signature("native function meta::legend::lite::indexOfAsWritten<T>(set:T[*], value:T[1]):meta::pure::metamodel::type::Integer[1];");
     public static final NativeFunctionDefinition REMOVE_DUPLICATES_AS_WRITTEN__T_MANY = signature("native function meta::legend::lite::removeDuplicatesAsWritten<T>(col:T[*]):T[*];");
     public static final NativeFunctionDefinition REMOVE_DUPLICATES_AS_WRITTEN__T_MANY__FUNCTION_0_1__FUNCTION_0_1 = signature("native function meta::legend::lite::removeDuplicatesAsWritten<T,V>(col:T[*], key:meta::pure::metamodel::function::Function<{T[1]->V[1]}>[0..1], eql:meta::pure::metamodel::function::Function<{V[1],V[1]->meta::pure::metamodel::type::Boolean[1]}>[0..1]):T[*];");
@@ -1113,6 +1120,7 @@ public final class Pure {
                 TDS_CONTAINS_AS_WRITTEN__T_1__FUNCTION_MANY__STRING_MANY__TDS_1__FUNCTION_1,
                 TDS_CONTAINS_AS_WRITTEN_IN_PLACE__T_1__FUNCTION_MANY__TDS_1,
                 TDS_CONTAINS_AS_WRITTEN_IN_PLACE__T_1__FUNCTION_MANY__STRING_MANY__TDS_1__FUNCTION_1,
+                IN_RELATION_AS_WRITTEN__U_0_1__RELATION_1, IN_RELATION_AS_WRITTEN_IN_PLACE__U_0_1__RELATION_1,
                 INDEX_OF_AS_WRITTEN__T_MANY__T_1,
                 REMOVE_DUPLICATES_AS_WRITTEN__T_MANY,
                 REMOVE_DUPLICATES_AS_WRITTEN__T_MANY__FUNCTION_0_1__FUNCTION_0_1,
@@ -2749,6 +2757,8 @@ public final class Pure {
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_HAS_SAME_ELEMENTS = com.legend.model.FunctionId.ofAll(HAS_SAME_ELEMENTS__ANY_MANY__ANY_MANY);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_IN_AS_WRITTEN = com.legend.model.FunctionId.ofAll(IN_AS_WRITTEN__ANY_1__ANY_MANY, IN_AS_WRITTEN__ANY_0_1__ANY_MANY);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_IN_AS_WRITTEN_IN_PLACE = com.legend.model.FunctionId.ofAll(IN_AS_WRITTEN_IN_PLACE__ANY_1__ANY_MANY, IN_AS_WRITTEN_IN_PLACE__ANY_0_1__ANY_MANY);
+    public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_IN_RELATION_AS_WRITTEN = com.legend.model.FunctionId.ofAll(IN_RELATION_AS_WRITTEN__U_0_1__RELATION_1);
+    public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_IN_RELATION_AS_WRITTEN_IN_PLACE = com.legend.model.FunctionId.ofAll(IN_RELATION_AS_WRITTEN_IN_PLACE__U_0_1__RELATION_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_INDEX_OF_AS_WRITTEN = com.legend.model.FunctionId.ofAll(INDEX_OF_AS_WRITTEN__T_MANY__T_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_INLINE_VIEW = com.legend.model.FunctionId.ofAll(INLINE_VIEW__RELATION_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_INSTANT_IN = com.legend.model.FunctionId.ofAll(INSTANT_IN__DATE_1__STRING_1);

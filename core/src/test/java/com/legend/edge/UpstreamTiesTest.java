@@ -451,21 +451,32 @@ class UpstreamTiesTest {
         assertFalse(never.apply(Door.LITE, full));
     }
 
-    /** A class whose to-many property is mapped through a join to a date-time column. */
+    /** A class whose to-many property is mapped through a join to a date-time column; a class milestoned by a
+     *  business snapshot date held in a date-time column; and a class whose mapping's primary key is two columns that
+     *  may be empty (the model legend-engine was asked the same questions over, 2026-11-28:
+     *  docs/records/edition-homework/step-6b/slice-7-engine-answers-2026-11-28.md on the research's branch). */
     private static final ModelContext MAPPED = Compiler.compileModel("""
             ###Pure
             Class m::Person { name: String[1]; events: m::Event[*]; }
             Class m::Event { at: DateTime[1]; }
+            Class <<meta::pure::profiles::temporal.businesstemporal>> m::Prod { id: Integer[1]; name: String[1]; }
+            Class m::Thing { k1: Integer[0..1]; k2: Integer[0..1]; label: String[1]; }
             ###Relational
             Database m::DB (
                 Table P ( ID INTEGER PRIMARY KEY, NAME VARCHAR(100) )
                 Table E ( ID INTEGER PRIMARY KEY, PID INTEGER, AT TIMESTAMP )
+                Table PROD ( milestoning( business(BUS_SNAPSHOT_DATE = SNAP) )
+                    ID INTEGER PRIMARY KEY, NAME VARCHAR(100), SNAP TIMESTAMP )
+                Table TH ( K1 INTEGER, K2 INTEGER, LABEL VARCHAR(100) )
                 Join PE ( P.ID = E.PID )
             )
             ###Mapping
             Mapping m::M (
                 m::Person: Relational { name: [m::DB]P.NAME, events: [m::DB]@PE }
                 m::Event: Relational { at: [m::DB]E.AT }
+                m::Prod: Relational { ~mainTable [m::DB]PROD id: [m::DB]PROD.ID, name: [m::DB]PROD.NAME }
+                m::Thing: Relational { ~primaryKey ( [m::DB]TH.K1, [m::DB]TH.K2 ) ~mainTable [m::DB]TH
+                    k1: [m::DB]TH.K1, k2: [m::DB]TH.K2, label: [m::DB]TH.LABEL }
             )
             ###Connection
             RelationalDatabaseConnection m::Conn
@@ -569,7 +580,10 @@ class UpstreamTiesTest {
 
     /** {@code typed} as the side a row's effect is read against: its comparisons lite's own functions, and no
      *  comparison across types checked ({@code CrossTypeRule.AS_WRITTEN}), so that code a compatibility door admits
-     *  ({@code max(3, 3.0)}) is admitted here too. */
+     *  ({@code max(3, 3.0)}) is admitted here too. The two sides of such a check then differ in their comparison
+     *  functions as well as in the row (the door's side calls the door's): it isolates the row only where a
+     *  comparison in the query is one both functions write alike, as the plain ones in these tests' queries are
+     *  (the second audit of slice 7, M-D). */
     static TypedQuery asWrittenWithNoRow(TypedQuery typed) {
         return typed.comparing(com.legend.compiler.spec.CrossTypeRule.AS_WRITTEN);
     }

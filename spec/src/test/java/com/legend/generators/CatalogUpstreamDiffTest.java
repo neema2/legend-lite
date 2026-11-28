@@ -272,7 +272,12 @@ class CatalogUpstreamDiffTest {
     // 96 -> 100 the same day (the user's ruling in the research's closing note: "Yes to the door functions this
     // needs: 19, plus tdsContains's"): tdsContainsAsWritten and tdsContainsAsWrittenInPlace, two overloads each --
     // the equality the store resolver derives from a program's tdsContains is the function's own
-    private static final int NOT_UPSTREAM_MAX = 100;
+    // 100 -> 102 the same day (the second independent audit of the slice, H-B: the same hole in a fourth place):
+    // inRelationAsWritten and inRelationAsWrittenInPlace, one overload each -- relation::in is written out as an
+    // EXISTS by the same code. On the user's general words above ("As many functions as needed to make it correct and
+    // exact is fine", "Catalog pins are fine"); past the count their closing note names, so FLAGGED in the slice's
+    // report for their confirmation
+    private static final int NOT_UPSTREAM_MAX = 102;
     private static final int MISSING_MAX = 191;
     private static final int UNREADABLE_MAX = 16;
 

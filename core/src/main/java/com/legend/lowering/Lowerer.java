@@ -522,13 +522,11 @@ public final class Lowerer {
     }
 
     /** {@code n}, met inside an expression, as the planner's statement for a comparison of two whole sides, one
-     *  value; null for a compatibility door's function (it is lowered by its own rule), or where the planner has no
-     *  statement for it. */
+     *  value; null where the planner has no statement for it. */
     private @com.legend.base.Nullable SqlExpr wholeSides(TypedNativeCall n) {
-        // (a door's function is lowered by its own rule; every other comparison met here is lite's own: its ==, and
-        // hasSameElements, which has no door's function beside it -- the first cut of the spike tested for lite's ==
-        // alone and refused hasSameElements inside an expression, found by lite's main suite, RootComparisonTest)
-        if (wholeComparisons == null || com.legend.builtin.Comparisons.aDoors(n.callee().id())) {
+        // (asked only for lite's own == and hasSameElements, each named where this is called: a compatibility
+        // door's comparison is another function, lowered by its own rule, and never reaches here)
+        if (wholeComparisons == null) {
             return null;
         }
         @com.legend.base.Nullable SqlQuery planned = wholeComparisons.insideAnExpression(n);
