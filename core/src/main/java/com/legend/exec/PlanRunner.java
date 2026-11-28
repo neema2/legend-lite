@@ -135,13 +135,17 @@ public final class PlanRunner {
             }
             case ExecutionPlan.Keyed keyed -> keyed(keyed, checked, sessions, new KeyedStream(sink, capacity));
             case ExecutionPlan.Sequence sequence -> {
-                Held held = new Held();
-                sequence(sequence, checked, sessions, held);
-                Streamed streamed = new Streamed(held.columns, sink, capacity);
-                for (List<Object> row : held.rows) {
-                    streamed.row(row);
+                if (Boolean.getBoolean("legend.spike.twoWalkers")) {
+                    Held held = new Held();
+                    sequence(sequence, checked, sessions, held);
+                    Streamed streamed = new Streamed(held.columns, sink, capacity);
+                    for (List<Object> row : held.rows) {
+                        streamed.row(row);
+                    }
+                    streamed.end();
+                } else {
+                    ProgramRunner.sequenceAsProgram(plan.parameters(), sequence, values, sessions, sink);
                 }
-                streamed.end();
             }
             case ExecutionPlan.Constant constant -> {
                 // a value the program wrote: answered with nothing sent, no session opened

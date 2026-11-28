@@ -160,6 +160,67 @@ public final class ProgramRunner {
         }
     }
 
+    /** SPIKE B's count, printed once as the JVM ends: how many product sequences this walker ran. */
+    private static final class SPIKE_B {
+        static final java.util.concurrent.atomic.AtomicInteger walked = new java.util.concurrent.atomic.AtomicInteger();
+
+        static {
+            Runtime.getRuntime().addShutdownHook(new Thread(() -> System.err.println(
+                    "SPIKE-B product sequences walked by ProgramRunner: " + walked.get())));
+        }
+    }
+
+    /** SPIKE B: a product plan's sequence as a program of nodes with no callback: the one walker. */
+    static void sequenceAsProgram(List<ExecutionPlan.Parameter> parameters, ExecutionPlan.Sequence sequence,
+            Map<String, ?> values, PlanSessions.Source sessions, com.legend.result.ResultSink sink)
+            throws IOException {
+        SPIKE_B.walked.incrementAndGet();
+        List<Step> steps = new ArrayList<>();
+        for (ExecutionPlan.Node n : sequence.steps()) {
+            steps.add(new Node(n, null));
+        }
+        ProgramSink through = new ProgramSink() {
+            @Override
+            public void answers(ExecutionPlan.TdsResult.Shape shape) {
+                sink.answers(shape);
+            }
+
+            @Override
+            public void execution(java.util.UUID id) {
+                sink.execution(id);
+            }
+
+            @Override
+            public void planned(ExecutionPlan plan) {
+                sink.planned(plan);
+            }
+
+            @Override
+            public boolean needsAPlan() {
+                return sink.needsAPlan();
+            }
+
+            @Override
+            public void columns(List<ExecutionPlan.Column> columns) throws IOException {
+                sink.columns(columns);
+            }
+
+            @Override
+            public void batch(com.legend.result.Batch batch) throws IOException {
+                sink.batch(batch);
+            }
+
+            @Override
+            public void end() throws IOException {
+                sink.end();
+            }
+        };
+        programRun(new Program(parameters, steps), values, sessions, com.legend.executionplan.DataStores.none(),
+                (id, open) -> {
+                    throw new IllegalStateException("a product sequence holds no callback");
+                }, through);
+    }
+
     private static void programRun(Program program, Map<String, ?> values, PlanSessions.Source sessions,
             com.legend.executionplan.DataStores stores, Callbacks callbacks, ProgramSink sink) throws IOException {
         // every live source the program's statements read, admitted once at its entry (A5): each step's path finds it

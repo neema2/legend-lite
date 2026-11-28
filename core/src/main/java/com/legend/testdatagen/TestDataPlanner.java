@@ -462,7 +462,7 @@ public final class TestDataPlanner {
      * plan records it, as upstream's is.
      */
     public static final class NoRowIdentifiers extends RuntimeException
-            implements com.legend.testexecutionplan.Failure.Kinded {
+            implements com.legend.error.RecordedAsAFailedAssert {
         private static final long serialVersionUID = 1L;
         private final String database;
         private final String schema;
@@ -504,11 +504,6 @@ public final class TestDataPlanner {
             return keys;
         }
 
-        /** Recorded in a test plan as a failed assert, as upstream's refusal is one. */
-        @Override
-        public com.legend.testexecutionplan.Failure.Kind failureKind() {
-            return com.legend.testexecutionplan.Failure.Kind.ASSERT_FAILED;
-        }
     }
 
     /**
@@ -521,7 +516,7 @@ public final class TestDataPlanner {
      * upstream's is.
      */
     public static final class RowIdentifiersRepeated extends RuntimeException
-            implements com.legend.testexecutionplan.Failure.Kinded {
+            implements com.legend.error.RecordedAsAFailedAssert {
         private static final long serialVersionUID = 1L;
         private final String schema;
         private final String table;
@@ -541,11 +536,6 @@ public final class TestDataPlanner {
             return table;
         }
 
-        /** Recorded in a test plan as a failed assert, as upstream's refusal is one. */
-        @Override
-        public com.legend.testexecutionplan.Failure.Kind failureKind() {
-            return com.legend.testexecutionplan.Failure.Kind.ASSERT_FAILED;
-        }
     }
 
     /** The facts of {@code table} (of {@code loc}, read from {@code db}) with no identifiers ({@link NoRowIdentifiers}). */
