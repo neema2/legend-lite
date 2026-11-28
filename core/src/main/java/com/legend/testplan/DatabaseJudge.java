@@ -200,11 +200,15 @@ public final class DatabaseJudge {
             // two sides of containers (maps, Lists that hold maps or objects; step 6B part 2): the product's own
             // comparison of the two, each side bound once -- lowering.ComparedBy reduces each to what it is compared
             // by, in a query and here. Where the product has no typed comparison it refuses by name: unjudged
+            // (a side declared ONE List is bound to a column that holds no value where the List holds nothing --
+            // a written list([]) is no value: shown to the product as holding at most one, so two such sides are
+            // the same and its comparison is never "unknown". Found by the grid's empty containers, 2026-11-28:
+            // assertEquals(list([]), list([])) failed here with "a failed typed row's verdict is false, not null")
+            TypedSpec eSide = atMostOneView(eSpec);
+            TypedSpec aSide = atMostOneView(aSpec);
             TypedSpec same = canonicalOrder
-                    ? com.legend.compiler.spec.VerdictQueries.sameElements(eSpec, aSpec, specs, env.assertAt())
-                    : com.legend.compiler.spec.VerdictQueries.sameSides(eSpec, aSpec, specs, env.assertAt());
-            TypedSpec eSide = eSpec;
-            TypedSpec aSide = aSpec;
+                    ? com.legend.compiler.spec.VerdictQueries.sameElements(eSide, aSide, specs, env.assertAt())
+                    : com.legend.compiler.spec.VerdictQueries.sameSides(eSide, aSide, specs, env.assertAt());
             com.legend.lowering.VerdictSql.TypedRow typed;
             try {
                 typed = com.legend.lowering.VerdictSql.typed(com.legend.lowering.SideEqualities.boundContainers(
@@ -767,9 +771,7 @@ public final class DatabaseJudge {
         com.legend.compiler.element.type.Type vDate = v.side() == null ? null : dateKindOf(val, v.side().plan());
         boolean datesAtRunTime = cDate != null && vDate != null
                 && (coll.info().type() == com.legend.compiler.element.type.Type.Primitive.DATE
-                        || val.info().type() == com.legend.compiler.element.type.Type.Primitive.DATE)
-                && !(cDate == com.legend.compiler.element.type.Type.Primitive.DATE_TIME
-                        && vDate == com.legend.compiler.element.type.Type.Primitive.DATE_TIME);
+                        || val.info().type() == com.legend.compiler.element.type.Type.Primitive.DATE);
         if (datesAtRunTime) {
             cKind = cDate;
             vKind = vDate;

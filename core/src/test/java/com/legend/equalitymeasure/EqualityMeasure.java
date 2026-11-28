@@ -519,6 +519,25 @@ public final class EqualityMeasure {
             out.add(new Sides("empty: " + k.name() + ", no value and a value", "F", none,
                     "[" + k.a() + "]->filter(z | true)->first()"));
         }
+        // EMPTY CONTAINERS: a List or a map that holds nothing, and a computed list of no object, map or Pair
+        String noInts = "list([]->cast(@Integer))";
+        String noEntries = "newMap([]->cast(@Pair<String, Integer>))";
+        out.add(new Sides("empty: two Lists that hold nothing", "T", noInts, noInts));
+        out.add(new Sides("empty: a List that holds nothing and one that holds a value", "F", noInts, "list([1])"));
+        out.add(new Sides("empty: two maps of no entry", "T", noEntries, noEntries));
+        out.add(new Sides("empty: a map of no entry and a map of one", "F", noEntries, "newMap([pair('k', 1)])"));
+        for (String[] held : new String[][] {{"objects", "^t::Q(id=1)"}, {"maps", "newMap([pair('k', 1)])"},
+                {"Pairs", "pair(1, 'a')"}, {"Lists", "list([1])"}}) {
+            String none = "[" + held[1] + "]->filter(z | false)";
+            out.add(new Sides("empty: two computed lists of no " + held[0], "T", none, none));
+            out.add(new Sides("empty: a computed list of no " + held[0] + " and a list of one", "F", none,
+                    "[" + held[1] + "]->filter(z | true)"));
+            out.add(new Sides("empty: no " + held[0] + ", all distinct", "T", none + "->isDistinct()", "true"));
+            out.add(new Sides("empty: no " + held[0] + ", none left without duplicates", "T",
+                    none + "->removeDuplicates()->size()", "0"));
+            out.add(new Sides("empty: no " + held[0] + ", the same elements as none", "T",
+                    "hasSameElements(" + none + ", " + none + ")", "true"));
+        }
     }
 
     /** A table of one typed column {@code v} beside {@code id}, its rows the cells given. */
@@ -1086,7 +1105,7 @@ public final class EqualityMeasure {
         // the rows (positions-store-model.txt): 1 = (i 1, i2 1, d 1.00, f 1.0, s a, s2 a, day 2020-01-01, at that
         // midnight); 2 = (1, 2, 1.50, 1.5, a, b, 2020-01-01, 10:00 that day); 3 = (none, 1, 1.00, none, none, a,
         // none, none); 4 = (1, none, none, 1.0, a, none, 2020-01-02, none); 5 = every value none
-        return List.of(
+        List<StoreSides> out = new ArrayList<>(List.of(
                 new StoreSides("two integer columns", "1,5", "$r.i", "$r.i2"),
                 new StoreSides("integer column and literal", "1,2,4", "$r.i", "1"),
                 new StoreSides("integer and decimal columns", "1,5", "$r.i", "$r.d"),
@@ -1110,7 +1129,65 @@ public final class EqualityMeasure {
                 new StoreSides("computed column value and literal", "1,2,4", "$r.i->map(x | $x + 1)", "2"),
                 // (review 5 of slice 3, blocker 1: a conditional's SQL type is a promotion of its branches', not
                 // the kind of the value it holds: the Integer 1 it answers here equals the Integer column)
-                new StoreSides("conditional number and integer column", "1,2,4", "if($r.id > 0, |1, |2.5)", "$r.i"));
+                new StoreSides("conditional number and integer column", "1,2,4", "if($r.id > 0, |1, |2.5)", "$r.i")));
+        storeColumnPairs(out);
+        // a column's value sought in a written list, asked as "the membership is true" so every place asks it: by
+        // value within a family (a whole-number column among Decimals, a Decimal column among whole numbers or
+        // Decimals at another scale), a date-time by its instant; a row whose column holds nothing is in no list
+        out.add(new StoreSides("member: integer column in whole numbers", "1,2,4", "$r.i->in([1, 5])", "true"));
+        out.add(new StoreSides("member: integer column in Decimals", "1,2,4", "$r.i->in([1.0D, 5.0D])", "true"));
+        out.add(new StoreSides("member: decimal column in whole numbers", "1,3", "$r.d->in([1, 5])", "true"));
+        out.add(new StoreSides("member: decimal column in Decimals at another scale", "2", "$r.d->in([1.5D, 7D])",
+                "true"));
+        out.add(new StoreSides("member: float column in Floats", "1,4", "$r.f->in([1.0, 2.0])", "true"));
+        out.add(new StoreSides("member: string column in Strings", "1,2,4", "$r.s->in(['a', 'z'])", "true"));
+        out.add(new StoreSides("member: day column in days", "1,2", "$r.day->in([%2020-01-01, %2019-01-01])",
+                "true"));
+        out.add(new StoreSides("member: date-time column in date-times", "2",
+                "$r.at->in([%2020-01-01T10:00:00, %2019-01-01T10:00:00])", "true"));
+        out.add(new StoreSides("member: date-time column in date-times written to the hour", "2",
+                "$r.at->in([%2020-01-01T10, %2019-01-01T10])", "true"));
+        out.add(new StoreSides("member: a column in a list of a column and a literal", "1,2,4",
+                "$r.i->in([$r.id, 1])", "true"));
+        return out;
+    }
+
+    /**
+     * EVERY PAIR OF COLUMN KINDS (step 6B part 2, the store's grid): a whole-number, a Decimal, a Float, a String, a
+     * day and a date-time column, each against each other. A whole number against a Decimal is by value; any other
+     * two kinds are a compile error where the columns are written against one another, and inside a function whose
+     * parameters are {@code Any} never equal -- but for the rows where both hold nothing, which are. The rows each
+     * pair is true for are computed from the table's five rows (positions-store-model.txt).
+     */
+    private static void storeColumnPairs(List<StoreSides> out) {
+        String[] names = {"i", "d", "f", "s", "day", "at"};
+        String[] kinds = {"Integer", "Decimal", "Float", "String", "day", "date-time"};
+        // (each column's five values, as numbers or texts that are equal where the values are; null: none)
+        String[][] rows = {
+                {"1", "1", null, "1", null}, {"1", "1.5", "1", null, null}, {"1", "1.5", null, "1", null},
+                {"a", "a", null, "a", null}, {"d1", "d1", null, "d2", null}, {"t0", "t10", null, null, null}};
+        for (int a = 0; a < names.length; a++) {
+            for (int b = 0; b < names.length; b++) {
+                if (a == b) {
+                    continue;
+                }
+                boolean exact = a < 2 && b < 2;
+                List<String> same = new ArrayList<>();
+                List<String> bothNone = new ArrayList<>();
+                for (int row = 0; row < 5; row++) {
+                    String l = rows[a][row];
+                    String r = rows[b][row];
+                    if (l == null && r == null) {
+                        bothNone.add(String.valueOf(row + 1));
+                        same.add(String.valueOf(row + 1));
+                    } else if (l != null && l.equals(r)) {
+                        same.add(String.valueOf(row + 1));
+                    }
+                }
+                out.add(new StoreSides("columns: " + kinds[a] + " and " + kinds[b], exact ? String.join(",", same)
+                        : "N@" + String.join(",", bothNone), "$r." + names[a], "$r." + names[b]));
+            }
+        }
     }
 
     private static List<StorePosition> storePositionList() {
