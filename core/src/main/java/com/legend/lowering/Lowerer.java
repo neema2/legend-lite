@@ -4879,6 +4879,10 @@ public final class Lowerer {
             // owner of the relation — the same canon the verdict layer byte-judges with. eq = identity (__id
             // compare); equal = key-tree canon (keyed) or identity (keyless). A claimed shape it cannot lower is
             // refused by name, never compared as a struct (AGENTS.md invariant 4); the claim is type-only.
+            // removeDuplicates, distinct, isDistinct over date-times carried as their texts: by their instants
+            case TypedNativeCall n when n.args().size() == 1 && n.args().get(0).info().type() == Type.Primitive.DATE_TIME
+                    && productsOwn(n) && Equalities.dateTimesByInstant(n, scalar(n.args().get(0), columns),
+                            () -> "_dt" + aliasCounter++) instanceof SqlExpr byInstant -> byInstant;
             // a List sought in a written list of ONE List (which is that List): the two compared
             case TypedNativeCall n when oneListAmongItself(n, columns) instanceof SqlExpr same -> same;
             // an instance among instances of its class (contains, in): the value and each instance reduced to what

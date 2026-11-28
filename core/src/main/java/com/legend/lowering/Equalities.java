@@ -724,6 +724,36 @@ final class Equalities {
         return InstanceEquality.equalValues(texts, SqlType.Scalar.VARCHAR, SideEqualities::instantOfText, () -> "_dtx");
     }
 
+    /**
+     * {@code removeDuplicates}, {@code distinct} AND {@code isDistinct} OVER DATE-TIMES CARRIED AS THEIR WRITTEN
+     * TEXTS, BY THEIR INSTANTS (step 6B part 2, found by the measure's type grid): the deduplications hold to the
+     * one equality rule (AGENTS.md), by which a date-time is its instant, not how it was written. Until this the
+     * texts were deduplicated: {@code [date(2020, 1, 1, 10), date(2020, 1, 1, 10, 0)]->removeDuplicates()} kept
+     * both, and {@code isDistinct} called them distinct. An element is kept where the first with its instant is
+     * itself ({@code InstanceEquality.removeDuplicates}' form). Null for any other call or list: the plain rule.
+     */
+    static @com.legend.base.Nullable SqlExpr dateTimesByInstant(TypedNativeCall n, SqlExpr list,
+            java.util.function.Supplier<String> fresh) {
+        String callee = n.callee().qualifiedName();
+        boolean distinct = "meta::pure::functions::collection::isDistinct".equals(callee);
+        if (n.args().size() != 1 || n.args().get(0).info().type() != Type.Primitive.DATE_TIME
+                || !listOf(list, SqlType.Scalar.TEMPORAL_TEXT)
+                || !(distinct || "meta::pure::functions::collection::removeDuplicates".equals(callee)
+                        || "meta::pure::functions::collection::distinct".equals(callee))) {
+            return null;
+        }
+        SqlExpr instants = instantsOfTexts(list);
+        if (distinct) {
+            return SqlExpr.Call.of(SqlFn.ALL_DISTINCT, instants);
+        }
+        String x = fresh.get();
+        String i = fresh.get();
+        return SqlExpr.Call.of(SqlFn.LIST_FILTER, list, new SqlExpr.Lambda(List.of(x, i),
+                SqlExpr.Call.of(SqlFn.EQUAL, SqlExpr.Call.of(SqlFn.LIST_POSITION, instants,
+                        SideEqualities.instantOfText(SqlExpr.Column.of(null, x, SqlType.Scalar.VARCHAR, true,
+                                com.legend.sql.OutputCol.Origin.DERIVED))), SqlExpr.Column.derived(null, i))));
+    }
+
     /** A list of dates carried as their written texts, each read as the instant it writes where it is written with
      *  a time and as no value otherwise ({@link SideEqualities#instantOfTextOrNone}). */
     private static SqlExpr instantsWhereWritten(SqlExpr texts) {
