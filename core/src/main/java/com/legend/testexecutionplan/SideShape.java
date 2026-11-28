@@ -32,7 +32,15 @@ import java.util.Objects;
  */
 public record SideShape(Kind kind, String typeName, List<Column> columns, List<Column> templates, boolean oneCarrier,
         boolean scalar, long lower, String multiplicity, boolean tdsNullRoot, boolean nullableRoot,
-        boolean listCarrier) {
+        boolean listCarrier, @Nullable String printed) {
+
+    /** A side that is no print (SPIKE, step 8: {@code printed} is the edge's note of the print a door took off). */
+    public SideShape(Kind kind, String typeName, List<Column> columns, List<Column> templates, boolean oneCarrier,
+            boolean scalar, long lower, String multiplicity, boolean tdsNullRoot, boolean nullableRoot,
+            boolean listCarrier) {
+        this(kind, typeName, columns, templates, oneCarrier, scalar, lower, multiplicity, tdsNullRoot, nullableRoot,
+                listCarrier, null);
+    }
 
     public SideShape {
         Objects.requireNonNull(kind, "kind");

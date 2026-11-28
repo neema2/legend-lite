@@ -108,7 +108,170 @@ public final class UpstreamPrints {
     /** {@code typed} with each printed side read, printed and substituted (above); the query itself where nothing is,
      *  or where the body {@code writes} (its facts' effects, the caller's: the test door states them). */
     public static com.legend.TypedQuery read(com.legend.TypedQuery typed, boolean writes, Reads reads) {
-        return read(typed, writes, reads, PRINTER);
+        // SPIKE (step 8, the print rule): nothing is read before the body; the door takes each print off and leaves
+        // its note, and the run's edge prints the side's own typed rows where the host judge is handed them
+        return marked(typed);
+    }
+
+    /** SPIKE (step 8, the print rule; AGENTS.md): {@code typed} with each print that is an assert's own argument --
+     *  where it stands or through the let it is bound to, with the string functions after it -- taken off: the
+     *  argument becomes the print's operand under the edge's note of the print ({@link PrintedSides#note}), typed as
+     *  the text it stands for. A literal's print is written here, a fact of the program. An {@code assertEquals} of a
+     *  golden text and a printed table whose row order the program does not define becomes {@code assertSameElements}
+     *  of the two texts' lines, as before. Anything else is left as written: lite's own text. */
+    public static com.legend.TypedQuery marked(com.legend.TypedQuery typed) {
+        List<TypedSpec> body = typed.body();
+        if (!anyPrinted(body)) {
+            return typed;
+        }
+        List<TypedSpec> out = new ArrayList<>(body.size());
+        List<TypedSpec> lets = new ArrayList<>();
+        boolean changed = false;
+        for (TypedSpec statement : body) {
+            TypedSpec r = markedStatement(statement, typed, lets);
+            changed |= r != statement;
+            out.add(r);
+            if (r instanceof TypedLet) {
+                lets.add(r);
+            }
+        }
+        return changed ? typed.withBody(out) : typed;
+    }
+
+    private static TypedSpec markedStatement(TypedSpec n, com.legend.TypedQuery typed, List<TypedSpec> lets) {
+        if (!isAssert(n)) {
+            return n;
+        }
+        TypedNativeCall call = (TypedNativeCall) n;
+        TypedSpec u = unorderedMarked(call, typed, lets);
+        if (u != null) {
+            return u;
+        }
+        List<TypedSpec> rebuilt = new ArrayList<>(call.args().size());
+        boolean changed = false;
+        for (TypedSpec k : call.args()) {
+            PrintedRelations.Side p = side(com.legend.compiler.spec.typed.Lets.bound(k, lets), true, lets);
+            if (p == null) {
+                rebuilt.add(k);
+            } else if (p.written() != null) {
+                rebuilt.add(literal(p.answer(p.written()), k.info()));
+                changed = true;
+            } else if (!PrintTail.answers(p.tail()).equals("String") || incidental(p, lets)
+                    || !readable(p.relation(), lets)) {
+                // SPIKE: a tail that answers an Integer or a Boolean is not carried yet; an unordered table outside
+                // the assertEquals above prints in the database's order: each left as written
+                System.err.println("SPIKE8 LEFT\t" + p.form() + "\ttail=" + PrintTail.answers(p.tail())
+                        + "\tincidental=" + incidental(p, lets));
+                rebuilt.add(k);
+            } else {
+                rebuilt.add(marker(typed, p, false, call));
+                changed = true;
+                System.err.println("SPIKE8 MARKED\t" + p.form() + "\tTEXT\ttail=" + p.tail().size() + "\t"
+                        + com.legend.compiler.spec.typed.Calls.calleeIdOf(n));
+            }
+        }
+        return changed ? n.withChildren(rebuilt) : n;
+    }
+
+    /** The print's operand under the edge's note, typed as the text (or the lines) it stands for. */
+    private static TypedSpec marker(com.legend.TypedQuery typed, PrintedRelations.Side p, boolean lines,
+            TypedNativeCall at) {
+        TypedSpec m = typed.specs().typeExpression(markerCall(p, lines, at),
+                java.util.Map.of("printedRows8", p.relation().info()));
+        return swapped(m, p.relation());
+    }
+
+    private static com.legend.protocol.spec.ValueSpecification markerCall(PrintedRelations.Side p, boolean lines,
+            TypedNativeCall at) {
+        return new com.legend.protocol.spec.AppliedFunction(
+                lines ? com.legend.builtin.Pure.Lite.PRINTED_LINES : com.legend.builtin.Pure.Lite.PRINTED_TEXT,
+                List.of(new com.legend.protocol.spec.Variable("printedRows8", null, null, null),
+                        new com.legend.protocol.spec.CString(PrintedSides.note(p, lines))),
+                List.of(), at.pos(), false, false, false);
+    }
+
+    private static TypedSpec swapped(TypedSpec e, TypedSpec operand) {
+        if (e instanceof com.legend.compiler.spec.typed.TypedVariable v && v.name().equals("printedRows8")) {
+            return operand;
+        }
+        List<TypedSpec> kids = e.children();
+        List<TypedSpec> rebuilt = new ArrayList<>(kids.size());
+        boolean changed = false;
+        for (TypedSpec k : kids) {
+            TypedSpec r = swapped(k, operand);
+            changed |= r != k;
+            rebuilt.add(r);
+        }
+        return changed ? e.withChildren(rebuilt) : e;
+    }
+
+    /** {@link #unordered}, with nothing read: the golden's lines against the side's lines, the side printed by the
+     *  run. A golden whose rows a literal {@code replace} joined on one line is cut at the door by the table's column
+     *  count (SPIKE: where a cell holds the separator the cut does not hold and the assert is left as written). */
+    private static @com.legend.base.Nullable TypedSpec unorderedMarked(TypedNativeCall call,
+            com.legend.TypedQuery typed, List<TypedSpec> lets) {
+        if (com.legend.builtin.NativeFn.Verdict.of(com.legend.compiler.spec.typed.Calls.calleeIdOf(call))
+                .orElse(null) != com.legend.builtin.NativeFn.Verdict.ASSERT_EQUALS || call.args().size() != 2) {
+            return null;
+        }
+        for (int side = 0; side < 2; side++) {
+            PrintedRelations.Side p = side(
+                    com.legend.compiler.spec.typed.Lets.bound(call.args().get(side), lets), false, lets);
+            String golden = UpstreamTestBodies.literalText(
+                    com.legend.compiler.spec.typed.Lets.bound(call.args().get(1 - side), lets));
+            if (p == null || golden == null || p.written() != null || !readable(p.relation(), lets)
+                    || !incidental(p, lets)
+                    || !p.tail().stream().allMatch(t -> t instanceof PrintTail.Replace)) {
+                continue;
+            }
+            List<PrintTail.Replace> rs = p.tail().stream().map(t -> (PrintTail.Replace) t).toList();
+            int joining = -1;
+            for (int i = 0; i < rs.size(); i++) {
+                if (rs.get(i).target().equals("\n")) {
+                    joining = i;
+                }
+            }
+            List<String> goldenLines;
+            PrintedRelations.Side printed;
+            if (joining < 0) {
+                goldenLines = List.of(golden.split("\n", -1));
+                printed = p;
+            } else {
+                String sep = rs.get(joining).replacement();
+                int width = com.legend.compiler.element.type.Type.relationSchema(p.relation().info().type())
+                        instanceof com.legend.compiler.element.type.Type.RelationType schema
+                        ? schema.columns().size() : -1;
+                if (joining != rs.size() - 1 || !sep.equals(",") || width < 1
+                        || p.form() == PureRelationTextWriter.Form.TO_STRING) {
+                    System.err.println("SPIKE8 LEFT\tJOINED\tsep=" + sep + "\twidth=" + width + "\t" + p.form());
+                    return null;
+                }
+                List<String> cells = List.of(golden.split(",", -1));
+                if (cells.size() % width != 1 || !cells.get(cells.size() - 1).isEmpty()) {
+                    System.err.println("SPIKE8 LEFT\tCUT\tcells=" + cells.size() + "\twidth=" + width);
+                    return null;
+                }
+                List<String> cut = new ArrayList<>();
+                for (int i = 0; i + width <= cells.size(); i += width) {
+                    cut.add(String.join(",", cells.subList(i, i + width)));
+                }
+                cut.add("");
+                goldenLines = cut;
+                printed = new PrintedRelations.Side(p.relation(), p.form(),
+                        List.<PrintTail>copyOf(rs.subList(0, joining)));
+            }
+            com.legend.protocol.spec.ValueSpecification g = new com.legend.protocol.spec.PureCollection(
+                    literals(goldenLines));
+            com.legend.protocol.spec.ValueSpecification m = markerCall(printed, true, call);
+            TypedSpec same = typed.specs().typeExpression(new com.legend.protocol.spec.AppliedFunction(
+                    com.legend.builtin.NativeFn.Verdict.ASSERT_SAME_ELEMENTS.fqn(),
+                    side == 0 ? List.of(m, g) : List.of(g, m), List.of(), call.pos(), false, false, false),
+                    java.util.Map.of("printedRows8", printed.relation().info()));
+            System.err.println("SPIKE8 MARKED\t" + p.form() + "\tLINES\ttail=" + p.tail().size() + "\tjoined="
+                    + (joining >= 0));
+            return swapped(same, printed.relation());
+        }
+        return null;
     }
 
     /** {@link #read(com.legend.TypedQuery, Reads)} with {@code printer}. */

@@ -46,6 +46,11 @@ public interface EdgeHearing {
     // assertSameElements of its lines, edge.UpstreamPrints; the two texts are the verdict on every route, S131 and
     // S132's tolerant comparison gone)
 
+    /** SPIKE (step 8, the print rule): the text upstream prints for a side's typed {@code rows}, by the edge's note
+     *  {@code print} (which print, which string functions after it): a String, or its lines as a list. The product's
+     *  hearing refuses it by name. */
+    Object printed(String print, List<com.legend.executionplan.ExecutionPlan.Column> columns, List<List<Object>> rows);
+
     /** The host judge's behaviours (census C1's step 2c, 2026-11-17): the product's {@link LiteHostForms#STRICT},
      *  compiled legend-pure's at the edge. */
     HostForms hostForms();

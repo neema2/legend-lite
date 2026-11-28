@@ -653,6 +653,13 @@ public final class Pure {
          *  checked against upstream's. Upstream has the assert alone. Answered as a query's last statement
          *  ({@code planner.RootComparison}); inside an expression it is refused by name. */
         public static final String HAS_SAME_ELEMENTS = PKG + "hasSameElements";
+        /** SPIKE (step 8, the print rule): a side a compatibility door took a print off -- its operand is planned as
+         *  lite plans any side, and Java at the edge prints its typed rows where the side is shaped for the host judge.
+         *  {@code print} is the edge's own note of which print (and which string functions after it): unread by the
+         *  core. Never lowered: a judged side, not SQL. */
+        public static final String PRINTED_TEXT = PKG + "printedText";
+        /** {@link #PRINTED_TEXT} as the text's lines (a printed table whose row order the program does not define). */
+        public static final String PRINTED_LINES = PKG + "printedLines";
 
         /** THE COMPATIBILITY DOORS' COMPARISONS (step 6B, slice 7, 2026-11-28; the user: "Yes to carrier", "You pick
          *  the names", "As many functions as needed to make it correct and exact is fine"). Code admitted by
@@ -2511,6 +2518,8 @@ public final class Pure {
     public static final NativeFunctionDefinition RTRIM__STRING_1 = signature("native function meta::pure::functions::string::rtrim(str:meta::pure::metamodel::type::String[1]):meta::pure::metamodel::type::String[1];");
     // hasSameElements (Lite.HAS_SAME_ELEMENTS, lite surface, 2026-11-27): two lists' elements or two tables' rows, the same in any order
     public static final NativeFunctionDefinition HAS_SAME_ELEMENTS__ANY_MANY__ANY_MANY = signature("native function meta::legend::lite::hasSameElements(left:meta::pure::metamodel::type::Any[*], right:meta::pure::metamodel::type::Any[*]):meta::pure::metamodel::type::Boolean[1];");
+    public static final NativeFunctionDefinition PRINTED_TEXT__ANY_MANY__STRING_1 = signature("native function meta::legend::lite::printedText(rows:meta::pure::metamodel::type::Any[*], print:meta::pure::metamodel::type::String[1]):meta::pure::metamodel::type::String[1];");
+    public static final NativeFunctionDefinition PRINTED_LINES__ANY_MANY__STRING_1 = signature("native function meta::legend::lite::printedLines(rows:meta::pure::metamodel::type::Any[*], print:meta::pure::metamodel::type::String[1]):meta::pure::metamodel::type::String[*];");
     public static final NativeFunctionDefinition SECOND__DATE_1 = signature("native function meta::pure::functions::date::second(d:meta::pure::metamodel::type::Date[1]):meta::pure::metamodel::type::Integer[1];");
     public static final NativeFunctionDefinition SELECT__RELATION_1 = signature("native function meta::pure::functions::relation::select<T>(r:meta::pure::metamodel::relation::Relation<T>[1]):meta::pure::metamodel::relation::Relation<T>[1];");
     public static final NativeFunctionDefinition SELECT__RELATION_1__COL_SPEC_1 = signature("native function meta::pure::functions::relation::select<T,Z>(r:meta::pure::metamodel::relation::Relation<T>[1], cols:meta::pure::metamodel::relation::ColSpec<Z⊆T>[1]):meta::pure::metamodel::relation::Relation<Z>[1];");
@@ -2760,6 +2769,7 @@ public final class Pure {
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_IN_RELATION_AS_WRITTEN = com.legend.model.FunctionId.ofAll(IN_RELATION_AS_WRITTEN__U_0_1__RELATION_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_IN_RELATION_AS_WRITTEN_IN_PLACE = com.legend.model.FunctionId.ofAll(IN_RELATION_AS_WRITTEN_IN_PLACE__U_0_1__RELATION_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_INDEX_OF_AS_WRITTEN = com.legend.model.FunctionId.ofAll(INDEX_OF_AS_WRITTEN__T_MANY__T_1);
+    public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_PRINTED = com.legend.model.FunctionId.ofAll(PRINTED_TEXT__ANY_MANY__STRING_1, PRINTED_LINES__ANY_MANY__STRING_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_INLINE_VIEW = com.legend.model.FunctionId.ofAll(INLINE_VIEW__RELATION_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_INSTANT_IN = com.legend.model.FunctionId.ofAll(INSTANT_IN__DATE_1__STRING_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_IS_DISTINCT_FROM = com.legend.model.FunctionId.ofAll(IS_DISTINCT_FROM__ANY_1__ANY_1);
