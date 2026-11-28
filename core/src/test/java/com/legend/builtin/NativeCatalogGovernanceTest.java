@@ -250,7 +250,12 @@ class NativeCatalogGovernanceTest {
         // compatibility doors' comparisons -- a comparison in legend-pure's or legend-engine's code is a function of
         // its own, which the type-checker calls and the lowering has one rule for, where the lowering asked the door
         // at each comparison. Fifteen overloads under eleven names; each the compiler's own (below)
-        assertTrue(Pure.DOORS_COMPARISONS.size() <= 11,
+        // 11 -> 13 the same day (the plan's sections 11.2 and 12.1; the user's word in the research session, "Four
+        // more functions to be exact for sure"): legend-engine's own memberships, containsAsWrittenInPlace and
+        // inAsWrittenInPlace (two overloads each; nineteen in all) -- a membership the store resolver writes out as
+        // an EXISTS takes the equality of its own function, and legend-engine's equality is not legend-pure's
+        // (run: UpstreamTiesTest.aMembershipOverAMappedColumnKeepsItsDoorsEquality failed without them)
+        assertTrue(Pure.DOORS_COMPARISONS.size() <= 13,
                 "DOORS_COMPARISONS grew: " + Pure.DOORS_COMPARISONS);
     }
 

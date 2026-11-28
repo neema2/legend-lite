@@ -58,7 +58,7 @@ public final class PureComparisons implements CrossTypeRule {
 
     @Override
     public Comparing comparing() {
-        return Comparing.AS_WRITTEN;
+        return Comparing.BY_WRITTEN_FORM;
     }
 
     @Override

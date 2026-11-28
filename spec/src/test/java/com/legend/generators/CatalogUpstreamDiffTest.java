@@ -265,7 +265,11 @@ class CatalogUpstreamDiffTest {
     // Any), lite-INTERNAL and the compiler's own -- a comparison in legend-pure's or legend-engine's code is a function
     // of its own that the type-checker calls, where the lowering asked the door at each comparison; upstream has the
     // meaning (it is upstream's own equal and ordering) and no such name
-    private static final int NOT_UPSTREAM_MAX = 92;
+    // 92 -> 96 the same day (the plan's sections 11.2 and 12.1; the user's word in the research session, "Four more
+    // functions to be exact for sure"): legend-engine's own memberships, containsAsWrittenInPlace and
+    // inAsWrittenInPlace, two overloads each -- defined by legend-engine's equality, which a membership written out
+    // as an EXISTS over a table must compare by
+    private static final int NOT_UPSTREAM_MAX = 96;
     private static final int MISSING_MAX = 191;
     private static final int UNREADABLE_MAX = 16;
 

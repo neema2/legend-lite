@@ -431,7 +431,13 @@ public final class Lowerer {
      * {@code call} WRITTEN by its rule over its lowered arguments: the one place the lowering picks a scalar native's
      * rule ({@link Scalars#lower}). Then, for an equality: the mapping's own definition and legend-engine's
      * null-unsafe mode keep the plain {@code =} ({@link NullSemantics#verbatim}); any other is answered for its empty
-     * sides as its function answers ({@code Comparisons.emptySideByPlace}, {@link Equalities#emptySidesAsPure}).
+     * sides as Pure answers ({@link Equalities#emptySidesAsPure}), but legend-engine's own equality
+     * ({@code Pure.Lite.EQUAL_AS_WRITTEN_IN_PLACE}) where its call runs inside a store query. That one is by where it
+     * runs (run 2026-11-27 on legend-engine 4.145.0,
+     * {@code docs/records/edition-homework/upstream-step6/answers-request-3-2026-11-27.md}): OUTSIDE any store query
+     * legend-engine's own Java answers as Pure does; INSIDE one it writes the database's comparison -- two plain
+     * nullable columns null-safe, a computed side a plain {@code =} -- which is what the rule writes with no guard
+     * ({@code Equalities.nullArms}, {@code NullSemantics.negate}).
      * Here, because every position passes here: a window's column and a reducer's input never pass {@link #scalar}.
      */
     private SqlExpr written(TypedNativeCall call, List<SqlExpr> args) {
@@ -485,7 +491,8 @@ public final class Lowerer {
      *  it ({@link WholeComparisons}; the edition program's step 6, 2026-11-27): as the body's last statement that
      *  statement is the statement ({@link #wholeAnswer}); inside an expression it is read as one value
      *  ({@link #wholeSides}); so the comparison answers the same wherever it stands. The planner is asked only for
-     *  a comparison the door's table named no rule for ({@link Scalars#doorsRule}): it knows nothing of doors. */
+     *  lite's own comparison (a compatibility door's is a function of its own, lowered by its own rule): it knows
+     *  nothing of doors. */
     public Lowerer withWholeComparisons(WholeComparisons planner) {
         this.wholeComparisons = planner;
         return this;
@@ -515,7 +522,7 @@ public final class Lowerer {
     }
 
     /** {@code n}, met inside an expression, as the planner's statement for a comparison of two whole sides, one
-     *  value; null where the door named a rule for the call (it is lowered by that rule), or the planner has no
+     *  value; null for a compatibility door's function (it is lowered by its own rule), or where the planner has no
      *  statement for it. */
     private @com.legend.base.Nullable SqlExpr wholeSides(TypedNativeCall n) {
         // (a door's function is lowered by its own rule; every other comparison met here is lite's own: its ==, and
@@ -4731,7 +4738,8 @@ public final class Lowerer {
                         this::sqlTypeOf, s -> scalar(s, columns),
                         () -> "_iq" + aliasCounter++);
                 if (ie == null) {
-                    throw new com.legend.error.NotImplementedException(n.callee().qualifiedName() + " over objects of "
+                    throw new com.legend.error.NotImplementedException(
+                            com.legend.builtin.Comparisons.name(n.callee().qualifiedName()) + " over objects of "
                             + n.args().stream().map(a -> a.info().type().typeName()).toList()
                             + " that carry no identity here: they are compared by their keys or their identity,"
                             + " never as structs (docs/OBJECT_IDENTITY_2026_10_20.md §3.3)");

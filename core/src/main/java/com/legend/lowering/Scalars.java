@@ -2329,9 +2329,8 @@ final class Scalars {
     /**
      * THE LOWERING'S ONE QUESTION TO THE DOOR ABOUT A CALL (the edition program's step 5: "the lowering's side is one
      * lookup"): the rule the door's table names for {@code call}, or null where it names none and the call is lowered
-     * by the product's own rule. One piece of code, asked where a call's rule is picked: {@link #lower} for every
-     * scalar native, and the {@code Lowerer} for a comparison of two whole sides, whose own rule is the planner's
-     * statement ({@link WholeComparisons}).
+     * by the product's own rule. One piece of code, asked where a call's rule is picked: {@link #lower}, for every
+     * scalar native.
      *
      * <p>A ROW REPLACES THE CALL'S OWN RULE. No row names a comparison (step 6B's slice 7, 2026-11-28): a door's
      * comparison is a function of its own with its own rule ({@link #threeNumberTypesAndWrittenDatePrecision}),
@@ -3946,13 +3945,14 @@ final class Scalars {
         if (Pure.AT_COLLECTION_INDEX_OF.contains(id)) {
             return indexOfRule(Scalars::asGiven).apply(n, args);
         }
-        throw new IllegalStateException("no rule of three number types for " + id + ": an edition's row named one");
+        throw new IllegalStateException("no rule of three number types for " + id + ": a door's function of no family");
     }
 
     /** A compatibility door's equality past its dates' written precision, WHOLE: the shared steps of lite's own
      *  ({@link Equalities#equal}) in their order, with an Integer, a Float and a Decimal three types inside a mixed
      *  list -- and none of what is the product's alone: {@code []} read as a type, a list typed Nil, a computed
-     *  list's emptiness by its length, lists of dates as instants, two types held apart at run time. */
+     *  list's emptiness by its length, a written year against a list of years, lists of dates as instants, two types
+     *  held apart at run time. */
     private static SqlExpr equalAsWritten(TypedNativeCall n, List<SqlExpr> args) {
         TypedSpec l = n.args().get(0);
         TypedSpec r = n.args().get(1);
@@ -4072,7 +4072,7 @@ final class Scalars {
     private static Rule ownRule(TypedNativeCall n) {
         Rule rule = RULES.get(Comparisons.lites(n.callee().id()));
         if (rule == null) {
-            throw new IllegalStateException("no rule for " + n.callee().id() + ": an edition's row named one");
+            throw new IllegalStateException("no rule for " + n.callee().id() + ": a door's rule fell back to it");
         }
         return rule;
     }

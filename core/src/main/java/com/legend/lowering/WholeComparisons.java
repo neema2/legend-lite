@@ -14,9 +14,9 @@ import com.legend.sql.SqlQuery;
  * assert of them -- and a statement is the planner's to make ({@code planner.RootComparison}). The planner hands the
  * lowering this, with no condition on who is asking.
  *
- * <p>The LOWERING decides, at the call, by the one lookup it has ({@link Scalars#doorsRule}, the door's table): a
- * rule the door named for the call replaces the call's own rule, this statement with it; where the door named none,
- * the comparison is the product's own and the lowering asks here. The planner knows nothing of doors (the user,
+ * <p>The LOWERING decides, at the call, by the call's function: a compatibility door's comparison is a function of
+ * its own with its own rule ({@code builtin.Comparisons}; step 6B's slice 7), and this statement is not asked for
+ * it; lite's own comparison asks here. The planner knows nothing of doors (the user,
  * 2026-11-27: "We shouldn't land with the planner knowing editions"; until then the planner read which number rule
  * the door's table had named and inferred the door from it).
  *

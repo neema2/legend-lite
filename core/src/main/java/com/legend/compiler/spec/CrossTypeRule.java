@@ -58,9 +58,9 @@ public interface CrossTypeRule {
         /** lite's own: the one equality */
         LITES,
         /** legend-pure's: a number by its written type, a date by its written precision ({@code ...AsWritten}) */
-        AS_WRITTEN,
+        BY_WRITTEN_FORM,
         /** legend-engine's: the same, and an equality's empty side answered by where the call runs */
-        AS_WRITTEN_IN_PLACE
+        BY_WRITTEN_FORM_IN_PLACE
     }
 
     /** Which functions this setting's code compares by; the type-checker calls them where it types a comparison

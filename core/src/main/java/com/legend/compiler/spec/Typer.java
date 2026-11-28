@@ -323,7 +323,7 @@ final class Typer {
                 || !com.legend.builtin.Comparisons.readByADoor(c.callee().id())) {
             return call;
         }
-        com.legend.model.FunctionId door = how == CrossTypeRule.Comparing.AS_WRITTEN
+        com.legend.model.FunctionId door = how == CrossTypeRule.Comparing.BY_WRITTEN_FORM
                 ? com.legend.builtin.Comparisons.asWritten(c.callee().id())
                 : com.legend.builtin.Comparisons.asWrittenInPlace(c.callee().id());
         List<com.legend.compiler.element.TypedFunction> found = ctx.findFunctionById(door.qualified());

@@ -51,7 +51,7 @@ public final class EngineComparisons implements CrossTypeRule {
 
     @Override
     public Comparing comparing() {
-        return Comparing.AS_WRITTEN_IN_PLACE;
+        return Comparing.BY_WRITTEN_FORM_IN_PLACE;
     }
 
     @Override
