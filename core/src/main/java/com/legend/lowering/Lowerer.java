@@ -4712,10 +4712,11 @@ public final class Lowerer {
             // planner's statement for them read as one value (planner.RootComparison.inside); over sides that read
             // the row it stands in it is refused by name, before a side is lowered as a value (a table has none)
             case TypedNativeCall n when Pure.AT_LEGEND_LITE_HAS_SAME_ELEMENTS.contains(n.callee().id()) -> {
-                if (instanceKeysOf != null && n.args().size() == 2 && EqFunctions.containerWithAForm(n.args().get(0))
-                        && EqFunctions.containerWithAForm(n.args().get(1))) {
-                    // containers that have a form of their own (maps, Pairs or lists holding one): their forms in
-                    // any order (EqFunctions.form; the clean equality, 2026-11-28)
+                if (instanceKeysOf != null && n.args().size() == 2 && EqFunctions.aContainer(n.args().get(0))
+                        && EqFunctions.aContainer(n.args().get(1))) {
+                    // containers (Pairs, Lists, maps): their comparable forms in any order -- a map by its entries,
+                    // an object held by its class and keys, any other value itself (EqFunctions.form; the clean
+                    // equality, 2026-11-28)
                     yield EqFunctions.sameElementsByForm(n.args().get(0), scalar(n.args().get(0), columns),
                             n.args().get(1), scalar(n.args().get(1), columns), instanceKeysOf, this::sqlTypeOf);
                 }
