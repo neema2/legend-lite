@@ -393,12 +393,6 @@ public final class DatabaseJudge {
         return !anyNil && (anyAny || re.literalOnly() || ra.literalOnly());
     }
 
-    /** A grid's declared kinds, column by column. */
-    private static List<com.legend.compiler.element.type.Type> kinds(
-            com.legend.compiler.element.type.Type.RelationType schema) {
-        return schema.columns().stream().map(c -> c.type()).toList();
-    }
-
     /** {@code message}, a caller's failure text, planned as the verdict carries it -- a constant the compiler folds (a
      *  literal, a join of literals), else the one-row relation the database computes -- with the session its row reads
      *  (the body's where it reads no store). */
@@ -738,26 +732,29 @@ public final class DatabaseJudge {
         var r2 = java.util.Objects.requireNonNull(two.rider());
         var w1 = java.util.Objects.requireNonNull(one.side());
         var w2 = java.util.Objects.requireNonNull(two.side());
-        var s1 = com.legend.compiler.element.type.Type.schemaView(w1.shapeInfo().type());
-        var s2 = com.legend.compiler.element.type.Type.schemaView(w2.shapeInfo().type());
+        // (each column by the kind its plan's output decides where its declaration leaves it open)
+        var s1 = AssertVerdicts.effectiveSchema(w1);
+        var s2 = AssertVerdicts.effectiveSchema(w2);
         if (!r1.tdsWrapped() || !r2.tdsWrapped() || s1 == null || s2 == null) {
             return unjudged(name, "tdsEquivalent: a side is not a grid");
         }
-        List<com.legend.compiler.element.type.Type> kinds = kinds(s1);
-        // the cells by each grid's own kinds (toleranceCells); no grid-against-peer leniency reads its Float columns
-        var g1 = new com.legend.lowering.SideEqualities.GridSide(w1.plan(), s1.columns().size());
-        var g2 = new com.legend.lowering.SideEqualities.GridSide(w2.plan(), s2.columns().size());
         SideRows delta = planSide(targs.get(2), false, letPrefix, specs, env, hook);
         SideRows timeDelta = planSide(targs.size() == 4 ? targs.get(3)
                 : com.legend.compiler.spec.VerdictQueries.zeroLiteral(), false, letPrefix, specs, env, hook);
-        if (delta.why() != null || timeDelta.why() != null) {
-            return unjudged(name, "tdsEquivalent delta: "
-                    + (delta.why() != null ? delta.why() : timeDelta.why()));
+        com.legend.compiler.element.type.Type dk = numberKind(delta);
+        com.legend.compiler.element.type.Type tk = numberKind(timeDelta);
+        if (delta.why() != null || timeDelta.why() != null || dk == null || tk == null) {
+            return unjudged(name, "tdsEquivalent delta: " + (delta.why() != null ? delta.why()
+                    : timeDelta.why() != null ? timeDelta.why() : "a tolerance that is no one number"));
         }
-        // TYPED (item 3's S4, tables): the verdict over the typed cells, each grid's rows riding a failure for the
-        // host's record (until then the row's sentence, and a sentence of its own where the columns differ)
-        var typed = com.legend.lowering.VerdictSql.typedTdsEquivalent(g1, g2, kinds, kinds(s2), delta.rows(),
-                timeDelta.rows(), com.legend.lowering.SideEqualities.columnsDiffer(s1, s2), s1, s2);
+        // THE CONDITION EACH COLUMN MEANS (legend-pure's own definition; the user, 2026-11-29): two numbers within
+        // the tolerance, two dates within the seconds, any other two the same -- the product's, lowered over the
+        // two cells; the verdict joins the rows by position, and each table's rows ride a failure for the record
+        var typed = com.legend.lowering.VerdictSql.typedTdsEquivalent(w1.plan(), s1, w2.plan(), s2,
+                java.util.Objects.requireNonNull(delta.side()).plan(),
+                java.util.Objects.requireNonNull(timeDelta.side()).plan(),
+                (ek, ak, bound) -> com.legend.planner.SidePlanner.over(com.legend.compiler.spec.VerdictQueries
+                        .cellsAlike(ek, ak, dk, tk, twoTypes(ek, ak, env.ctx()), specs), bound, env.plan()));
         return typed == null ? unjudged(name, "tdsEquivalent: a grid whose plan names no cells") : runTyped(name,
                 typed, new com.legend.testexecutionplan.RootLoop.Report(
                 com.legend.testexecutionplan.RootLoop.Family.TDS_EQUIVALENT, true, null, null, null, -1),

@@ -201,8 +201,9 @@ class SqlFnSortedTest {
             // (DateCtorRule joins 2026-11-21, the BE audit 2's S2: a date()'s fractional second kept unsigned, as
             // legend-pure's CoreHelper.newDate keeps it)
             Map.entry("ABS", Set.of(
+                    // (2026-11-29, a shrink: VerdictSql writes no ABS -- a table's cells within a tolerance are the product's condition, VerdictQueries.cellsAlike)
                     "com.legend.lowering.DateCtorRule", "com.legend.lowering.MixedEncoding",
-                    "com.legend.lowering.Scalars", "com.legend.lowering.VerdictSql",
+                    "com.legend.lowering.Scalars",
                     "com.legend.sql.dialect.FloatShortestText")),
             // re-measured 2026-11-18 on d-int10 5f83349087: the EXISTS decomposition's writer is sql.ExistsJoins, not
             // lowering.ExistsJoinForm (F's J19, a3b8f3f3: ClickHouse decomposes the EXISTS it cannot correlate at render)
@@ -399,8 +400,9 @@ class SqlFnSortedTest {
             // (DateCtorRule joins 2026-11-21, the BE audit 2's S2: a fractional second's whole part below 0 is -1 or less)
             Map.entry("LESS_EQUAL", Set.of(
                     "com.legend.lowering.CalendarAgg", "com.legend.lowering.DateCtorRule", "com.legend.lowering.KeyedCounts",
+                    // (2026-11-29, a shrink: VerdictSql writes no LESS_EQUAL -- as ABS above)
                     "com.legend.lowering.Lowerer", "com.legend.lowering.RelationPredicates",
-                    "com.legend.lowering.Scalars", "com.legend.lowering.VerdictSql",
+                    "com.legend.lowering.Scalars",
                     "com.legend.sql.dialect.CarrierStrategies",
                     "com.legend.sql.dialect.WindowAggregatesAsCorrelated", "com.legend.testdatagen.TestDataPlanner")),
             Map.entry("LIST_TRANSFORM", Set.of(

@@ -326,52 +326,50 @@ public final class SideEqualities {
      *  exact at the column's own precision (the second audit's H-1, 2026-11-29: the text was cast back, and its
      *  {@code D} failed the cast when the statement ran). Any other side as it is. */
     private static SqlQuery unprinted(SqlQuery wrapped) {
-        if (!(wrapped instanceof SqlSelect ws) || ws.projections().isEmpty()
-                || !(ws.projections().get(0).out() instanceof OutputCol out)
-                || out.type() != SqlType.Scalar.DECIMAL_TEXT) {
-            return wrapped;
+        return unprinted(wrapped, 0);
+    }
+
+    /** {@link #unprinted(SqlQuery)} of the side's {@code column}th output: a table's column, where a table's cells
+     *  are read as numbers ({@link #valueCells}). */
+    static SqlQuery unprinted(SqlQuery wrapped, int column) {
+        return wrapped instanceof SqlSelect ws && ws.projections().size() > column
+                && unprintedColumn(ws, column) instanceof SqlSelect read ? read : wrapped;
+    }
+
+    /** {@code ws} with its {@code column}th output the Decimal its print was of: the print its own, or the one its
+     *  source's rows carry, however many selects below. Null where the column is no print of a Decimal. */
+    private static @com.legend.base.Nullable SqlSelect unprintedColumn(SqlSelect ws, int column) {
+        SqlSelect.Projection p = ws.projections().get(column);
+        if (!(p.out() instanceof OutputCol out) || out.type() != SqlType.Scalar.DECIMAL_TEXT) {
+            return null;
         }
-        // (the root itself prints: a store's rows mapped to the one value each)
-        if (LiteralSpelling.printedDecimal(ws.projections().get(0).expr()) instanceof SqlExpr own
-                && own.type() instanceof com.legend.sql.TypeFact.Typed ot && heldAsItsKind(Type.Primitive.DECIMAL, ot.type())) {
-            OutputCol root = new OutputCol(out.name(), ot.type(), out.nullable());
-            List<SqlSelect.Projection> rs = new ArrayList<>(ws.projections());
-            rs.set(0, new SqlSelect.Projection(own, ws.projections().get(0).alias(), root));
-            List<OutputCol> routs = new ArrayList<>(ws.outputs());
-            routs.set(0, root);
-            return new SqlSelect(rs, ws.distinct(), ws.from(), ws.where(), ws.groupBy(), ws.having(), ws.qualify(),
-                    ws.orderBy(), ws.limit(), ws.offset(), routs);
-        }
-        // (the root reads a column its source prints)
-        if (!(ws.projections().get(0).expr() instanceof SqlExpr.Column read)
-                || !(ws.from() instanceof SqlSource.Subselect sub) || !(sub.inner() instanceof SqlSelect in)) {
-            return wrapped;
-        }
-        for (int i = 0; i < in.projections().size(); i++) {
-            SqlSelect.Projection p = in.projections().get(i);
-            if (!read.name().equals(p.alias()) || p.out() == null
-                    || !(LiteralSpelling.printedDecimal(p.expr()) instanceof SqlExpr number)
-                    || !(number.type() instanceof com.legend.sql.TypeFact.Typed t)
-                    || !heldAsItsKind(Type.Primitive.DECIMAL, t.type())) {
-                continue;
+        SqlExpr number = null;
+        SqlSource from = ws.from();
+        if (LiteralSpelling.printedDecimal(p.expr()) instanceof SqlExpr own) {
+            // (the select itself prints: a store's rows mapped to the one value each)
+            number = own;
+        } else if (p.expr() instanceof SqlExpr.Column read && from instanceof SqlSource.Subselect sub
+                && sub.inner() instanceof SqlSelect in) {
+            // (the select reads a column its source prints)
+            for (int i = 0; number == null && i < in.projections().size(); i++) {
+                if (read.name().equals(in.projections().get(i).alias())
+                        && unprintedColumn(in, i) instanceof SqlSelect inner) {
+                    number = SqlExpr.Column.of(sub.alias(), inner.outputs(), inner.outputs().get(i).name());
+                    from = new SqlSource.Subselect(inner, sub.alias(), sub.frameName());
+                }
             }
-            OutputCol held = new OutputCol(p.out().name(), t.type(), p.out().nullable());
-            List<SqlSelect.Projection> ps = new ArrayList<>(in.projections());
-            ps.set(i, new SqlSelect.Projection(number, p.alias(), held));
-            List<OutputCol> outs = new ArrayList<>(in.outputs());
-            outs.set(i, held);
-            SqlSelect inner = new SqlSelect(ps, in.distinct(), in.from(), in.where(), in.groupBy(), in.having(),
-                    in.qualify(), in.orderBy(), in.limit(), in.offset(), outs);
-            OutputCol root = new OutputCol(out.name(), t.type(), out.nullable());
-            List<SqlSelect.Projection> rs = new ArrayList<>(ws.projections());
-            rs.set(0, new SqlSelect.Projection(SqlExpr.Column.of(sub.alias(), outs, held.name()),
-                    ws.projections().get(0).alias(), root));
-            List<OutputCol> routs = new ArrayList<>(ws.outputs());
-            routs.set(0, root);
-            return new SqlSelect(rs, ws.distinct(), new SqlSource.Subselect(inner, sub.alias(), sub.frameName()),
-                    ws.where(), ws.groupBy(), ws.having(), ws.qualify(), ws.orderBy(), ws.limit(), ws.offset(), routs);
         }
-        return wrapped;
+        if (number == null || !(number.type() instanceof com.legend.sql.TypeFact.Typed t)
+                || !heldAsItsKind(Type.Primitive.DECIMAL, t.type())) {
+            return null;
+        }
+        OutputCol held = new OutputCol(out.name(), t.type(), out.nullable());
+        List<SqlSelect.Projection> ps = new ArrayList<>(ws.projections());
+        ps.set(column, new SqlSelect.Projection(number, p.alias(), held));
+        List<OutputCol> outs = new ArrayList<>(ws.outputs());
+        outs.set(column, held);
+        return new SqlSelect(ps, ws.distinct(), from, ws.where(), ws.groupBy(), ws.having(), ws.qualify(),
+                ws.orderBy(), ws.limit(), ws.offset(), outs);
     }
 
     /** The columns a side's typed rows carry: its value's, and a tagged value's slots beside its tag. */
@@ -1140,6 +1138,30 @@ public final class SideEqualities {
     static SqlExpr typedCell(GridSide grid, SqlSelect.Projection p) {
         return SqlExpr.Column.of("w", grid.wrapped().outputs(),
                 java.util.Objects.requireNonNull(p.alias(), "a grid's data column with no name"));
+    }
+
+    /** A grid whose cells are read as the VALUES they are, for arithmetic over them: a store-read Decimal the grid
+     *  prints as its text is read before the print ({@link #unprinted}). {@code grid} itself where it prints none. */
+    static GridSide unprintedGrid(GridSide grid) {
+        SqlQuery read = grid.wrapped();
+        for (int i = 0; i < grid.width(); i++) {
+            read = unprinted(read, i);
+        }
+        return read == grid.wrapped() ? grid : new GridSide(read, grid.width());
+    }
+
+    /** {@link #typedCells} of {@code grid}, a date or a date-time its plan carries as a text read as a date-time. */
+    static SqlQuery valueCells(GridSide grid, String named, List<Type> kinds) {
+        List<@com.legend.base.Nullable SqlType> carried = new ArrayList<>();
+        for (int i = 0; i < grid.width(); i++) {
+            SqlType held = cellType(grid, i);
+            Type kind = i < kinds.size() ? kinds.get(i) : null;
+            boolean temporal = kind == Type.Primitive.DATE_TIME || kind == Type.Primitive.STRICT_DATE
+                    || kind == Type.Primitive.DATE;
+            carried.add(temporal && held != SqlType.Scalar.TIMESTAMP && held != SqlType.Scalar.TIMESTAMPTZ
+                    && held != SqlType.Scalar.DATE ? SqlType.Scalar.TIMESTAMP : null);
+        }
+        return typedCells(grid, named, kinds, null, carried);
     }
 
     /**

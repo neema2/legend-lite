@@ -162,7 +162,11 @@ class OneEqualityLedgerTest {
     // "Go" of that day), typed by the type-checker and lowered by the product -- the judge's own subtraction,
     // ordering and choice of a number type deleted; an assert of two tables takes the one entry the product's
     // == of two tables takes; assertEmpty reads its side once.
-    private static final int LINES = 12_387;
+    // 12,387 -> 12,322 (2026-11-29, the same ruling, assertTdsEquivalent): each pair of cells is judged by the
+    // product's condition for its column, as legend-pure defines the assert (two numbers abs($e - $a) - abs($t)
+    // <= 0, two dates by dateDiff in seconds, any other two the same) -- the judge's own arithmetic over every
+    // cell cast to a Float, its own reading of a date's text and its one-row-per-cell form of a table, deleted.
+    private static final int LINES = 12_322;
 
     /** The ceiling of the CLEAN equality's own classes ({@link #CLEAN_EQUALITY}), counted apart from the
      *  old code (the user, 2026-11-28: "Yes own pin for new classes"; the ceiling ruled the same day with the design,
