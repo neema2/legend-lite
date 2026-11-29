@@ -573,8 +573,8 @@ public final class EqFunctions {
         if (left.info().type() != Type.Primitive.NUMBER && right.info().type() != Type.Primitive.NUMBER) {
             return null;
         }
-        String l = MixedEncoding.kindThroughUpcasts(left);
-        String r = MixedEncoding.kindThroughUpcasts(right);
+        String l = MixedEncoding.kindOfElements(left);
+        String r = MixedEncoding.kindOfElements(right);
         return l == null || r == null || MixedEncoding.numberTypePlace(l) < 0 || MixedEncoding.numberTypePlace(r) < 0
                 ? null : KindFamilies.EXACT_TOGETHER.canEqual(l, r);
     }
@@ -628,7 +628,18 @@ public final class EqFunctions {
         }
         com.legend.sql.SqlSelect cells = ValueCollections.cells(new com.legend.sql.SqlSource.Table(cte, cte,
                 rows.outputs(), false, java.util.Map.of(), com.legend.sql.NameQuoting.BARE),
-                cell.apply(rows.outputs().get(rows.outputs().size() - 1).name()), whens, kinds, values, channelOf, slots);
+                cell.apply(rows.outputs().get(rows.outputs().size() - 1).name()), whens, kinds, values, channelOf, slots,
+                // (a date typed the abstract Date, held as its text: ranked by its instant where it is one -- a
+                // year or a year and month has none; a bound side is compared, never sorted, so the rank orders
+                // nothing here)
+                (kind, value) -> kind != Type.Primitive.DATE ? MixedEncoding.rankedComparableOf(kind, null, value)
+                        : new SqlExpr.StructLit(List.of(
+                                new SqlExpr.StructLit.Field("g", new SqlExpr.IntLit(1)),
+                                new SqlExpr.StructLit.Field("n", new SqlExpr.NullLit(), com.legend.sql.SqlType.Scalar.DOUBLE),
+                                new SqlExpr.StructLit.Field("d", SideEqualities.instantOfTextOrNone(value),
+                                        com.legend.sql.SqlType.Scalar.TIMESTAMP),
+                                new SqlExpr.StructLit.Field("s", new SqlExpr.NullLit(), com.legend.sql.SqlType.Scalar.VARCHAR),
+                                new SqlExpr.StructLit.Field("p", new SqlExpr.NullLit(), com.legend.sql.SqlType.Scalar.BIGINT))));
         if (cells == null) {
             return null;
         }

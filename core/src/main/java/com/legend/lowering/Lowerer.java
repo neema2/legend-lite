@@ -518,6 +518,12 @@ public final class Lowerer {
         if (Type.isRelation(left.info().type()) || Type.isRelation(right.info().type())) {
             return null;
         }
+        if (!nil && !Stamps.isMany(left) && !Stamps.isMany(right)) {
+            // two sides that each hold at most ONE value: the rule's own answer for them (Scalars' rule: the one
+            // equality of two single values)
+            return Scalars.lower(n, List.of(scalar(left, columns), scalar(right, columns)), features,
+                    implementations, styled());
+        }
         if (!(nil || SideEqualities.comparedAsValues(left.info().type(), right.info().type())
                 || SideEqualities.heldInOneKind(left, right)
                 || Equalities.datesReadByTheirForms(left.info().type(), right.info().type()))) {
@@ -526,6 +532,15 @@ public final class Lowerer {
             // now only a statement of its own answered this, the whole-side form TAGGED's reading of them)
             SqlExpr l = scalar(left, columns);
             SqlExpr r = scalar(right, columns);
+            if (Boolean.FALSE.equals(EqFunctions.numbersOfOneFamily(left, right))
+                    // (a Variant against values of other types alone, register S401: never the same value)
+                    || com.legend.compiler.spec.typed.VariantEquality.between(left, right)
+                            == com.legend.compiler.spec.typed.VariantEquality.Verdict.DISJOINT) {
+                // two lists of numbers whose kinds the query's text names and that can never be equal (an exact
+                // kind and a Float): the same only where both hold nothing, each side still evaluated
+                return Equalities.sameOnlyWhereBothEmpty(Equalities.holdsNothing(left, l),
+                        Equalities.holdsNothing(right, r));
+            }
             SqlExpr.TaggedList la = Scalars.asTaggedList(left, l);
             SqlExpr.TaggedList lb = Scalars.asTaggedList(right, r);
             if (la != null && lb != null) {

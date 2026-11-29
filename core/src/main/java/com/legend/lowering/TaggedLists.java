@@ -252,10 +252,15 @@ final class TaggedLists {
                 SqlExpr.Call.of(SqlFn.GREATER_EQUAL, index, size),
                 SqlExpr.Call.of(SqlFn.LESS, index, new SqlExpr.IntLit(0)));
         SqlExpr position = SqlExpr.Call.of(SqlFn.LIST_GET, tl.positions(), plusOne(index));
-        return Scalars.guarded(oob,
+        // (the guard rides the element's TAG, which every reader of the element reads first: the element stays the
+        // tagged value it is, so a comparison, a membership or a root reads it as one -- 2026-11-29: wrapped whole
+        // in the guard it was a CASE no reader knew, and `$mixed->at(i) == x` inside a list's function met the
+        // renderer)
+        SqlExpr.Tagged element = tl.element(position);
+        return new SqlExpr.Tagged(Scalars.guarded(oob,
                 new SqlExpr.RaiseText(com.legend.sql.RaiseKind.INDEX_OUT_OF_BOUNDS,
                         List.of(index, Scalars.statedSize(list, size))),
-                tl.element(position), pos);
+                element.tag(), pos), element.comparable(), element.candidates());
     }
 
     /** The first element (NULL over an empty list). */

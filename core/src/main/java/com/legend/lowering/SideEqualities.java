@@ -197,7 +197,12 @@ public final class SideEqualities {
             return held == SqlType.Scalar.TIMESTAMP || held == SqlType.Scalar.TEMPORAL_TEXT;
         }
         if (kind instanceof Type.PrecisionDecimal) {
-            return held instanceof SqlType.Decimal;
+            // (a Decimal of no fraction digit a database holds as its widest whole number: its value all the same)
+            return held instanceof SqlType.Decimal || held == SqlType.Scalar.HUGEINT;
+        }
+        if (PlatformTypes.isVariant(kind) || PlatformTypes.isAny(kind)) {
+            // (a Variant, or a value of no kind the plan names, carried as the JSON it is: read as that)
+            return held == SqlType.Scalar.JSON;
         }
         if (kind instanceof Type.EnumType) {
             return held == SqlType.Scalar.VARCHAR;
@@ -1080,8 +1085,9 @@ public final class SideEqualities {
         if (lt != Type.Primitive.NUMBER && rt != Type.Primitive.NUMBER || !number(lt) || !number(rt)) {
             return false;
         }
-        String l = MixedEncoding.kindThroughUpcasts(left);
-        String r = MixedEncoding.kindThroughUpcasts(right);
+        // (a list written in the query whose every element names one family too: kindOfElements)
+        String l = MixedEncoding.kindOfElements(left);
+        String r = MixedEncoding.kindOfElements(right);
         return l != null && r != null && KindFamilies.EXACT_TOGETHER.canEqual(l, r);
     }
 

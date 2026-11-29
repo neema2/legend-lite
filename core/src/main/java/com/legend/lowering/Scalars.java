@@ -2030,8 +2030,15 @@ final class Scalars {
         }
         // hasSameElements: answered as a query's last statement (planner.RootComparison); its rule here is the refusal
         // every other position gets (the lowering refuses it before its sides are lowered, Lowerer.scalarInner)
+        // (two sides that each hold at most ONE value: "the same elements in any order" is "the two are the same",
+        // the one rule for two single values, two that hold nothing the same -- 2026-11-29)
         for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_HAS_SAME_ELEMENTS) {
             RULES.put(f, (n, args) -> {
+                if (args.size() == 2 && !Stamps.isMany(n.args().get(0)) && !Stamps.isMany(n.args().get(1))
+                        && !Type.isRelation(n.args().get(0).info().type())
+                        && !Type.isRelation(n.args().get(1).info().type())) {
+                    return Equalities.emptySidesAsPure(n, Equalities.equal(n, args), false);
+                }
                 throw hasSameElementsInsideAnExpression();
             });
         }

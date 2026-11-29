@@ -93,7 +93,11 @@ class OneEqualityLedgerTest {
     // 13,502 -> 13,499, 2026-11-29: assertContains over a side typed when the query runs and any-order asserts with
     // a single-valued side are the product's own (DatabaseJudge.theProductsMembership), the checker's older
     // same-type membership block and its helper deleted.
-    private static final int LINES = 13_499;
+    // 13,499 -> 13,431, 2026-11-29: a query's comparison of two sides that are no table has no statement of its own
+    // (RootComparison: 99 lines of whole-side planning deleted; the lowering compares them where they stand); the
+    // checker's last residues are the product's comparison too (lists typed Number, a Variant against another
+    // type, a value carried as JSON, two-type memberships).
+    private static final int LINES = 13_431;
 
     /** The ceiling of the CLEAN equality's own classes ({@code lowering/EqFunctions.java}), counted apart from the
      *  old code (the user, 2026-11-28: "Yes own pin for new classes"; the ceiling ruled the same day with the design,

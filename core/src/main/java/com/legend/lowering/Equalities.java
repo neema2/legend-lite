@@ -468,7 +468,7 @@ final class Equalities {
      *  (a NULL list none), a tagged list by its size, any other value by its absence -- chosen by what the SQL
      *  holds, never by the side's declared multiplicity (a to-many navigation's column is one value a row; review 4
      *  of slice 3a, note 6). */
-    private static SqlExpr holdsNothing(TypedSpec side, SqlExpr lowered) {
+    static SqlExpr holdsNothing(TypedSpec side, SqlExpr lowered) {
         if (lowered instanceof SqlExpr.TaggedList) {
             return Scalars.emptiness(side, lowered);
         }

@@ -200,13 +200,22 @@ final class ValueCollections {
      */
     static @com.legend.base.Nullable SqlSelect cells(SqlSource from, SqlExpr pos, List<SqlExpr> whens, List<Type> kinds,
             List<SqlExpr> values, List<Integer> channelOf, List<SqlType.Tagged.Slot> channels) {
+        return cells(from, pos, whens, kinds, values, channelOf, channels,
+                (kind, value) -> MixedEncoding.rankedComparableOf(kind, null, value));
+    }
+
+    /** {@link #cells}, each element's rank by {@code rankOf} (a side bound to its rows ranks a date held as its
+     *  text by its instant where it is one: {@code EqFunctions.listOverRows}). */
+    static @com.legend.base.Nullable SqlSelect cells(SqlSource from, SqlExpr pos, List<SqlExpr> whens, List<Type> kinds,
+            List<SqlExpr> values, List<Integer> channelOf, List<SqlType.Tagged.Slot> channels,
+            java.util.function.BiFunction<Type, SqlExpr, SqlExpr> rankOf) {
         int w = whens.size();
         List<SqlExpr.Case.When> tagArms = new ArrayList<>(w);
         List<SqlExpr> ranks = new ArrayList<>(w);
         java.util.Set<Integer> groups = new java.util.HashSet<>();
         for (int k = 0; k < w; k++) {
             tagArms.add(new SqlExpr.Case.When(whens.get(k), new SqlExpr.IntLit(channelOf.get(k) + 1)));
-            SqlExpr rank = MixedEncoding.rankedComparableOf(kinds.get(k), null, values.get(k));
+            SqlExpr rank = rankOf.apply(kinds.get(k), values.get(k));
             if (rank == null) {
                 return null;
             }
