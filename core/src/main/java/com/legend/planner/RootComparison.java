@@ -133,6 +133,14 @@ final class RootComparison {
         SideEqualities.Pair pair = SideEqualities.pair(left, kind(left, leftPlan), leftPlan, right,
                 kind(right, rightPlan), rightPlan, ctx);
         SideEqualities.Compared compared = pair == null ? null : pair.compared(leftPlan, rightPlan, anyOrder);
+        if (compared == null && com.legend.lowering.EqFunctions.comparedByForm(left)
+                && com.legend.lowering.EqFunctions.comparedByForm(right)) {
+            // containers and objects with no typed rows to compare here (a map's values carried as two SQL types, a
+            // list of maps, an object keyed by a list): no statement of its own -- the lowering compares them where
+            // they stand, by their comparable forms (lowering.EqFunctions; the clean equality, 2026-11-29). The
+            // planner's statement stays the first answer wherever it has one: it runs on every database.
+            return null;
+        }
         if (compared == null && !anyOrder && (PlatformTypes.isMapCarrier(left.info().type())
                 || PlatformTypes.isMapCarrier(right.info().type()))) {
             // two MAPS with no typed comparison here (their values carried as two SQL types: Decimals written at
@@ -194,11 +202,8 @@ final class RootComparison {
         return new WholeComparisons() {
             @Override
             public @Nullable SqlQuery asTheStatement(TypedNativeCall comparison, boolean negated) {
-                if (comparison.args().size() == 2 && (comparison.args().stream().allMatch(
-                        com.legend.lowering.EqFunctions::containerWithAForm)
-                        || Pure.AT_LEGEND_LITE_HAS_SAME_ELEMENTS.contains(comparison.callee().id())
-                                && comparison.args().stream().allMatch(com.legend.lowering.EqFunctions::comparedByForm))) {
-                    return null;   // (two maps: compared as the values they are, as inside an expression, below)
+                if (holdsAnObjectInAContainer(comparison)) {
+                    return null;
                 }
                 return plan(lets, comparison, negated, seededLets, parameters, lowered, ctx);
             }
@@ -209,13 +214,7 @@ final class RootComparison {
                         com.legend.compiler.element.type.Type.isRelation(side.info().type()))) {
                     return null;
                 }
-                if (comparison.args().size() != 2 || comparison.args().stream().allMatch(
-                        com.legend.lowering.EqFunctions::containerWithAForm)
-                        || Pure.AT_LEGEND_LITE_HAS_SAME_ELEMENTS.contains(comparison.callee().id())
-                                && comparison.args().stream().allMatch(com.legend.lowering.EqFunctions::comparedByForm)) {
-                    // (two maps inside an expression are compared as the values they are, their entries in any
-                    // order -- lowering.EqFunctions.sameMaps: no statement of its own, so the comparison stands in
-                    // a list's function and reads the row it stands in; the clean equality, 2026-11-28)
+                if (comparison.args().size() != 2 || holdsAnObjectInAContainer(comparison)) {
                     return null;
                 }
                 boolean anyOrder = Pure.AT_LEGEND_LITE_HAS_SAME_ELEMENTS.contains(comparison.callee().id());
@@ -276,14 +275,24 @@ final class RootComparison {
         return false;
     }
 
-    /** Every call beneath {@code n} that stands inside a lambda, into {@code out}. */
+    /** Whether a side of {@code comparison} is a container holding an object (a Pair, a list or a map of them): the
+     *  rows this class plans carry such a value as its record, never by its class and keys, so it has no statement
+     *  for the comparison and the lowering compares the sides where they stand, by their comparable forms. */
+    private static boolean holdsAnObjectInAContainer(TypedNativeCall comparison) {
+        return comparison.args().stream().anyMatch(com.legend.lowering.EqFunctions::containerHoldingAnObject);
+    }
+
+    /** Every call beneath {@code n} that stands inside the lambda of a LIST's function (a relation's filter or
+     *  extend runs a statement of its own as any query does), into {@code out}. */
     private static void insideLambdas(TypedSpec n, boolean inside, java.util.Set<TypedSpec> out) {
         if (inside && n instanceof TypedNativeCall) {
             out.add(n);
         }
-        boolean beneath = inside || n instanceof com.legend.compiler.spec.typed.TypedLambda;
+        boolean overARelation = n.children().stream().anyMatch(c -> !(c instanceof
+                com.legend.compiler.spec.typed.TypedLambda) && com.legend.compiler.element.type.Type.isRelation(
+                        c.info().type()));
         for (TypedSpec c : n.children()) {
-            insideLambdas(c, beneath, out);
+            insideLambdas(c, inside || c instanceof com.legend.compiler.spec.typed.TypedLambda && !overARelation, out);
         }
     }
 

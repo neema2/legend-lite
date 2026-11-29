@@ -4733,8 +4733,13 @@ public final class Lowerer {
                     // containers (Pairs, Lists, maps): their comparable forms in any order -- a map by its entries,
                     // an object held by its class and keys, any other value itself (EqFunctions.form; the clean
                     // equality, 2026-11-28)
-                    yield EqFunctions.sameElementsByForm(n.args().get(0), scalar(n.args().get(0), columns),
-                            n.args().get(1), scalar(n.args().get(1), columns), instanceKeysOf, this::sqlTypeOf);
+                    // the planner's statement first, wherever it has one (it runs on every database); never for
+                    // a container holding an object, which its rows carry as a record
+                    SqlExpr planned = EqFunctions.containerHoldingAnObject(n.args().get(0))
+                            || EqFunctions.containerHoldingAnObject(n.args().get(1)) ? null : wholeSides(n);
+                    yield planned != null ? planned : EqFunctions.sameElementsByForm(n.args().get(0),
+                            scalar(n.args().get(0), columns), n.args().get(1), scalar(n.args().get(1), columns),
+                            instanceKeysOf, this::sqlTypeOf);
                 }
                 // two list values of one compared kind: the "same values" instruction in any order over the two
                 // values, as == of two such lists is the instruction in order (step 6B, slice 5) -- wherever it
