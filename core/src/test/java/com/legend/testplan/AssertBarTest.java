@@ -648,7 +648,7 @@ class AssertBarTest {
                 "{|assertIsNot(4, [1, 2.0, 3]->max())}");
         // NAMED GAPS, by database and body: what the database checker answers, then what a both-judges run does,
         // where the two are not the host checker's outcome (2026-11-29).
-        // H2 HOLDS NO LIST, until phase 4 (the user: "yes"; theLastFamiliesAreTypedOrRefusedByName's h2NoList says
+        // H2 HOLDS NO LIST, until phase 4 (the user: "yes"; theLastFamiliesAreTypedOrRefusedByName's noListThere says
         // why): refused by name where the host checker answers.
         // SQLITE IS OUT OF THE EQUALITY WORK (the user: "we can skip sqllite for this whole thing"): recorded as it
         // answers, not worked -- hasSameElements over rows refused by name, and three WRONG VERDICTS, a date-time
@@ -832,12 +832,12 @@ class AssertBarTest {
         String m2 = "p::M2->meta::pure::mapping::rootClassMappingByClass";
         java.util.Map<String, String> want = new java.util.LinkedHashMap<>();
         // (H2 holds no list: the product compares the two sides' documents as a list, refused by name by H2's
-        // dialect under the database checker -- the named gap until phase 4, as the last families' h2NoList)
-        String h2NoList = "|H2/DATABASE=DialectCapability: LIST_TRANSFORM|H2/BOTH=DialectCapability: LIST_TRANSFORM";
+        // dialect under the database checker -- the named gap until phase 4, as the last families' noListThere)
+        String noListThere = "|H2/DATABASE=DialectCapability: LIST_TRANSFORM|H2/BOTH=DialectCapability: LIST_TRANSFORM";
         want.put("{|assertEquals(" + m + "(ext::A)->concatenate(" + m + "(ext::B)), " + m + "(ext::A)->concatenate(" + m
-                + "(ext::B)))}", "pass" + h2NoList);
+                + "(ext::B)))}", "pass" + noListThere);
         want.put("{|assertEquals(" + m + "(ext::A)->concatenate(" + m + "(ext::B)), " + m2 + "(ext::A)->concatenate("
-                + m2 + "(ext::B)))}", "AssertFailed" + h2NoList);
+                + m2 + "(ext::B)))}", "AssertFailed" + noListThere);
         List<String> wrong = new ArrayList<>();
         for (var backend : TestBackends.inProcess()) {
             var database = backend.type();
@@ -1010,10 +1010,10 @@ class AssertBarTest {
         // where its database checker moved with step 6B's deletions it is RECORDED AS IT ANSWERS, not worked --
         // hasSameElements over rows refused by name, a Pair's Decimal compared by its JSON text. To the user in
         // phase 0's report.
-        String sqliteRows = "|SQLite/DATABASE=DialectCapability: hasSameElements|SQLite/BOTH=DialectCapability: hasSameElements";
+        String overRowsThere = "|SQLite/DATABASE=DialectCapability: hasSameElements|SQLite/BOTH=DialectCapability: hasSameElements";
         want.put("{|assertSameElements([" + k1 + ", ^p::K(id=2, at=%2020-01-01T10:00:00, note='c')], [^p::K(id=2,"
                 + " at=%2020-01-01T10:00:00.000, note='d'), " + k1 + "])}", "pass|H2=DialectCapability: LIST_GET"
-                + sqliteRows);
+                + overRowsThere);
         want.put("{|let x = ^p::P(id=1, d=1.5D); assertEquals($x, $x);}", "pass|H2=DialectCapability: LIST_GET");
         want.put("{|assertEquals(^p::P(id=1, d=1.5D), ^p::P(id=1, d=1.5D))}", "AssertFailed|H2=DialectCapability: LIST_GET");
         want.put("{|assertEquals(pair(1, 'a'), pair(1, 'a'))}", "pass");
@@ -1028,10 +1028,10 @@ class AssertBarTest {
         want.put("{|assertEquals(pair(1, 1.50D), pair(1, 1.5D))}", "pass|H2/DATABASE=" + byItsText
                 + "|H2/BOTH=JudgesDisagree|SQLite/DATABASE=" + byItsText + "|SQLite/BOTH=JudgesDisagree");
         want.put("{|assertEquals(pair(pair(1, 'a'), 2), pair(pair(1, 'b'), 2))}", "AssertFailed");
-        // (H2 holds no list: the same named gap as the last families' h2NoList, until phase 4)
+        // (H2 holds no list: the same named gap as the last families' noListThere, until phase 4)
         want.put("{|assertSameElements([pair(1, 'a'), pair(2, 'b')], [pair(2, 'b'), pair(1, 'a')])}", "pass"
                 + "|H2/DATABASE=DialectCapability: hasSameElements|H2/BOTH=DialectCapability: hasSameElements"
-                + sqliteRows);
+                + overRowsThere);
         List<String> wrong = new ArrayList<>();
         for (var backend : TestBackends.inProcess()) {
             var database = backend.type();
@@ -1070,11 +1070,11 @@ class AssertBarTest {
         // encoding for: the database checker refuses by name, the host checker answers as before. Until the
         // whole-side forms were deleted the checker's own second comparison answered these on H2
         // (docs/records/edition-homework/step-6b/ONE-EQUALITY-BURNDOWN.md, A4: H2's arrays).
-        String h2NoList = "|H2/DATABASE=DialectCapability: LIST_FILTER|H2/BOTH=DialectCapability: LIST_FILTER";
+        String noListThere = "|H2/DATABASE=DialectCapability: LIST_FILTER|H2/BOTH=DialectCapability: LIST_FILTER";
         // Any: a JSON-carried side against a typed or a tagged one
-        want.put("{|assertEquals([1, 'a'], [1, 'a']->cast(@Any))}", "pass" + h2NoList);
-        want.put("{|assertEquals([1, 'a'], [1, 'b']->cast(@Any))}", "AssertFailed" + h2NoList);
-        want.put("{|assertEquals([1, 'a'], [1.0, 'a']->cast(@Any))}", "AssertFailed" + h2NoList);
+        want.put("{|assertEquals([1, 'a'], [1, 'a']->cast(@Any))}", "pass" + noListThere);
+        want.put("{|assertEquals([1, 'a'], [1, 'b']->cast(@Any))}", "AssertFailed" + noListThere);
+        want.put("{|assertEquals([1, 'a'], [1.0, 'a']->cast(@Any))}", "AssertFailed" + noListThere);
         // register S401 (ruled by the user 2026-11-23, "Okay"): legend-pure compares two Variants by identity, which a
         // database cannot compute, so an equality between two whole Variants -- or a Variant and an Any the plan cannot
         // see -- is refused by name, under every judge and in the product's == and membership alike; a Variant against a
@@ -1262,8 +1262,8 @@ class AssertBarTest {
         want.put("{|assertEquals(%2020-01-01T10:00:00.123456, %2020-01-01T10:00:00.123456->adjust(789,"
                 + " DurationUnit.NANOSECONDS))}", "AssertFailed|H2=DialectCapability|SQLite=DialectCapability");
         // the audit of 946d16f2: bodies that passed at its base, typed now
-        want.put("{|assertContains([1, 2.5], 2.5)}", "pass" + h2NoList);
-        want.put("{|assertContains([1, 2.5], 2)}", "AssertFailed" + h2NoList);
+        want.put("{|assertContains([1, 2.5], 2.5)}", "pass" + noListThere);
+        want.put("{|assertContains([1, 2.5], 2)}", "AssertFailed" + noListThere);
         // (SQLite holds no exact decimal: its Decimal arithmetic refused, never approximated)
         want.put("{|assertEqWithinTolerance(1.0D, 1.05D, 0.1D)}",
                 "pass|SQLite/DATABASE=DialectCapability|SQLite/BOTH=DialectCapability");
@@ -1274,8 +1274,8 @@ class AssertBarTest {
         // a wider table against a list: its cells row-major, each of its column's kind (the product's flatten)
         String grid = "execute(|p::Q.all()->project([x | $x.id, x | $x.id->toString()], ['id', 's'])->sort('id'), p::M,"
                 + " p::RT.runtimeValue, []).values";
-        want.put("{|assertEquals([1, '1', 2, '2'], " + grid + ")}", "pass" + h2NoList);
-        want.put("{|assertEquals([1, '1', 2, '3'], " + grid + ")}", "AssertFailed" + h2NoList);
+        want.put("{|assertEquals([1, '1', 2, '2'], " + grid + ")}", "pass" + noListThere);
+        want.put("{|assertEquals([1, '1', 2, '3'], " + grid + ")}", "AssertFailed" + noListThere);
         // a table's values counted (the audit of the next batch, 2026-11-26, S1): a table is a relation, which
         // upstream counts as ONE value, so lite refuses its size assert by name under every judge (register S137) --
         // assertNotSize too, since the same day: it had missed the rule, the host judge refused it as a table, the
@@ -1308,8 +1308,8 @@ class AssertBarTest {
         // against a Decimal literal refused by name, never its text joined against a number
         String desc = "execute(|p::Q.all()->project([x | $x.id, x | $x.id->toString()], ['id', 's'])->sort(descending('id')),"
                 + " p::M, p::RT.runtimeValue, []).values";
-        want.put("{|assertEquals([2, '2', 1, '1'], " + desc + ")}", "pass" + h2NoList);
-        want.put("{|assertEquals([1, '1', 2, '2'], " + desc + ")}", "AssertFailed" + h2NoList);
+        want.put("{|assertEquals([2, '2', 1, '1'], " + desc + ")}", "pass" + noListThere);
+        want.put("{|assertEquals([1, '1', 2, '2'], " + desc + ")}", "AssertFailed" + noListThere);
         want.put("{|assertEquals(p::Q, p::Q->cast(@Class<Any>))}", "pass");
         want.put("{|assertNotEquals(p::Q, p::Q->cast(@Class<Any>))}", "AssertFailed");
         // (answered since 2026-11-29: the bound comparison reads the Decimal a store's rows hold, never its print,
