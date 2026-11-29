@@ -557,8 +557,13 @@ legend-engine writes no check for these, so the database answers. Lite raises Pu
   keeping one (`0.3`, `0.0`).
 - **Unchanged:**
   - a `toString` that is the program's last step, or is followed only by `replace`, `length`, `trim`, `startsWith`,
-    `endsWith`, `contains` or `indexOf` with literal arguments, is legend-pure's text at legend-pure's door (PCT, the
-    corpus's test code), written in Java from the value;
+    `endsWith`, `contains`, `indexOf` or `split` with literal arguments, or by a `+` with literal texts, is
+    legend-pure's text at legend-pure's door (PCT, the corpus's test code), written in Java from the value. In a
+    test, the last step is an assert's own side (2026-11-29: where it stands, through the `let` it is bound to, or
+    under an `assert` of `==`), and each cell of a row's text a test writes for a table
+    (`$r.values->makeString(',')`) is printed the same way;
+  - not that: `format`'s `%s` and `%r` of a computed Float, even as a last step, is lite's text (the user's ruling
+    of 2026-11-29, "drop the format lift and record it");
   - a `toString` inside a query sent to the database at legend-engine's door is the database's cast, as legend-engine
     writes it, on every database legend-engine has.
 - **At legend-engine's door, also lite's text:**
