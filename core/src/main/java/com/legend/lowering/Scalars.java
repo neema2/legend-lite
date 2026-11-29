@@ -2979,7 +2979,7 @@ final class Scalars {
      * across an expression tree (a 2-param comparator closing over the
      * needle in a 1-param SQL lambda); rebinding lambdas SHADOW. */
     /** A comparator whose body is bare eq/equal over its two parameters. */
-    private static boolean isEqualityComparator(TypedSpec spec) {
+    static boolean isEqualityComparator(TypedSpec spec) {
         if (!(spec instanceof TypedLambda cmp)
                 || cmp.parameters().size() != 2 || cmp.body().size() != 1
                 || !(cmp.body().get(0) instanceof TypedNativeCall cc)

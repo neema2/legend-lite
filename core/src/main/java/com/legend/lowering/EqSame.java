@@ -32,6 +32,8 @@ public final class EqSame {
     static final String REMOVE_DUPLICATES = "meta::pure::functions::collection::removeDuplicates";
 
     static final String DISTINCT = "meta::pure::functions::collection::distinct";
+    /** {@code removeDuplicatesBy}: each key's first element. */
+    static final String REMOVE_DUPLICATES_BY = "meta::pure::functions::collection::removeDuplicatesBy";
 
     /** Two sides of one shape, the same where their forms are: one value each, or each a list compared in order. */
     static SqlExpr sameByForm(TypedSpec left, SqlExpr l, TypedSpec right, SqlExpr r,
@@ -236,8 +238,21 @@ public final class EqSame {
         boolean distinct = IS_DISTINCT.equals(callee);
         boolean dedup = REMOVE_DUPLICATES.equals(callee)
                 || DISTINCT.equals(callee);
+        // removeDuplicatesBy by the element itself is removeDuplicates: legend-pure compares the keys of
+        // removeDuplicatesBy by equal, as it does the elements of removeDuplicates (read from its sources,
+        // 2026-11-29: pure-equality-definitions) -- a keyed object by its keys, never every field of its record
+        boolean byItself = REMOVE_DUPLICATES_BY.equals(callee) && n.args().size() == 2
+                && n.args().get(1) instanceof com.legend.compiler.spec.typed.TypedLambda key
+                && key.parameters().size() == 1 && key.body().size() == 1
+                && key.body().get(0) instanceof com.legend.compiler.spec.typed.TypedVariable itself
+                && itself.name().equals(key.parameters().get(0));
         // (the function first: nothing is lowered for a call that is none of these -- the audit of 2026-11-29, H1)
-        if (!distinct && !dedup || n.args().size() != 1 || !EqForm.needsForms(n.args().get(0))
+        // (removeDuplicates with the comparing function {a, b | $a == $b} is removeDuplicates: the function is the
+        // rule's own equality, so the elements are compared as the one-argument form compares them -- until
+        // 2026-11-29 it fell to the plain rule, which compared an object's whole record)
+        boolean byEquality = dedup && n.args().size() == 2 && Scalars.isEqualityComparator(n.args().get(1));
+        if (!(byItself || byEquality || (distinct || dedup) && n.args().size() == 1)
+                || !EqForm.needsForms(n.args().get(0))
                 || !Stamps.isMany(n.args().get(0))) {
             return null;
         }

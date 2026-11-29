@@ -6147,14 +6147,14 @@ DuckDB	functions	pairs, Integer and Decimal	  T [right]: in, in-of-two, contains
 DuckDB	functions	pairs, Integer and Decimal	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	pairs, Integer and Decimal	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	keyed instances, a key written at two scales	CONTRADICTS
-DuckDB	functions	keyed instances, a key written at two scales	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, union, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	keyed instances, a key written at two scales	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, assertNotContains (host), assertNotContains (database)
 DuckDB	functions	keyed instances, a key written at two scales	  F [right]: eq
-DuckDB	functions	keyed instances, a key written at two scales	  F [wrong]: removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one, assertEq (host)
+DuckDB	functions	keyed instances, a key written at two scales	  F [wrong]: map-key-found, map-keys-are-one, assertEq (host)
 DuckDB	functions	keyed instances, a key written at two scales	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	keyed instances, an empty key	CONTRADICTS
-DuckDB	functions	keyed instances, an empty key	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, union, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	keyed instances, an empty key	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, assertNotContains (host), assertNotContains (database)
 DuckDB	functions	keyed instances, an empty key	  F [right]: eq
-DuckDB	functions	keyed instances, an empty key	  F [wrong]: removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one, assertEq (host)
+DuckDB	functions	keyed instances, an empty key	  F [wrong]: map-key-found, map-keys-are-one, assertEq (host)
 DuckDB	functions	keyed instances, an empty key	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	keyed instances, a key differs	ANSWERED ONLY IN SOME PLACES
 DuckDB	functions	keyed instances, a key differs	  F [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, map-key-found, map-keys-are-one, assertEq (host), assertNotContains (host), assertNotContains (database)
@@ -6167,14 +6167,14 @@ DuckDB	functions	a child under its parent's type, and a parent	  F [right]: in, 
 DuckDB	functions	a child under its parent's type, and a parent	  unjudged [refused]: assertSameElements (database)
 DuckDB	functions	a child under its parent's type, and a parent	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	two children under their parent's type	CONTRADICTS
-DuckDB	functions	two children under their parent's type	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, union, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	two children under their parent's type	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, assertNotContains (host), assertNotContains (database)
 DuckDB	functions	two children under their parent's type	  F [right]: eq
-DuckDB	functions	two children under their parent's type	  F [wrong]: removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one, assertEq (host)
+DuckDB	functions	two children under their parent's type	  F [wrong]: map-key-found, map-keys-are-one, assertEq (host)
 DuckDB	functions	two children under their parent's type	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	a child under its parent's type, and the child	CONTRADICTS
-DuckDB	functions	a child under its parent's type, and the child	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, union, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	a child under its parent's type, and the child	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, assertNotContains (host), assertNotContains (database)
 DuckDB	functions	a child under its parent's type, and the child	  F [right]: eq
-DuckDB	functions	a child under its parent's type, and the child	  F [wrong]: removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one, assertEq (host)
+DuckDB	functions	a child under its parent's type, and the child	  F [wrong]: map-key-found, map-keys-are-one, assertEq (host)
 DuckDB	functions	a child under its parent's type, and the child	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	int and decimal	CONTRADICTS
 DuckDB	functions	int and decimal	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, removeDuplicates-by-a-function, union, map-key-found, assertEq (host), assertEq (database), assertNotContains (host), assertNotContains (database)
@@ -6396,9 +6396,9 @@ DuckDB	functions	grid: year in a Pair's first, another	  F [right]: in, in-of-tw
 DuckDB	functions	grid: year in a Pair's first, another	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: year in a Pair's first, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: keyed object in a Pair's first, the same	CONTRADICTS
-DuckDB	functions	grid: keyed object in a Pair's first, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, union, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	grid: keyed object in a Pair's first, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, assertNotContains (host), assertNotContains (database)
 DuckDB	functions	grid: keyed object in a Pair's first, the same	  F [right]: eq
-DuckDB	functions	grid: keyed object in a Pair's first, the same	  F [wrong]: removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one
+DuckDB	functions	grid: keyed object in a Pair's first, the same	  F [wrong]: map-key-found, map-keys-are-one
 DuckDB	functions	grid: keyed object in a Pair's first, the same	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: keyed object in a Pair's first, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: keyed object in a Pair's first, another	FAILS SOMEWHERE
@@ -6411,9 +6411,9 @@ DuckDB	functions	grid: object with no key in a Pair's first, another	  error Not
 DuckDB	functions	grid: object with no key in a Pair's first, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object with no key in a Pair's first, another	  T [wrong]: assertNotContains (host)
 DuckDB	functions	grid: child under its parent's type in a Pair's first, the same	CONTRADICTS
-DuckDB	functions	grid: child under its parent's type in a Pair's first, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, union, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	grid: child under its parent's type in a Pair's first, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, assertNotContains (host), assertNotContains (database)
 DuckDB	functions	grid: child under its parent's type in a Pair's first, the same	  F [right]: eq
-DuckDB	functions	grid: child under its parent's type in a Pair's first, the same	  F [wrong]: removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one
+DuckDB	functions	grid: child under its parent's type in a Pair's first, the same	  F [wrong]: map-key-found, map-keys-are-one
 DuckDB	functions	grid: child under its parent's type in a Pair's first, the same	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: child under its parent's type in a Pair's first, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: child under its parent's type in a Pair's first, another	CONTRADICTS
@@ -6430,9 +6430,9 @@ DuckDB	functions	grid: Pair in a Pair's first, another	  F [right]: in, in-of-tw
 DuckDB	functions	grid: Pair in a Pair's first, another	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: Pair in a Pair's first, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by an object in a Pair's first, the same	CONTRADICTS
-DuckDB	functions	grid: object keyed by an object in a Pair's first, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, union, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	grid: object keyed by an object in a Pair's first, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, assertNotContains (host), assertNotContains (database)
 DuckDB	functions	grid: object keyed by an object in a Pair's first, the same	  F [right]: eq
-DuckDB	functions	grid: object keyed by an object in a Pair's first, the same	  F [wrong]: removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one
+DuckDB	functions	grid: object keyed by an object in a Pair's first, the same	  F [wrong]: map-key-found, map-keys-are-one
 DuckDB	functions	grid: object keyed by an object in a Pair's first, the same	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object keyed by an object in a Pair's first, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by an object in a Pair's first, another	FAILS SOMEWHERE
@@ -6440,9 +6440,9 @@ DuckDB	functions	grid: object keyed by an object in a Pair's first, another	  F 
 DuckDB	functions	grid: object keyed by an object in a Pair's first, another	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object keyed by an object in a Pair's first, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by a date-time in a Pair's first, the same	CONTRADICTS
-DuckDB	functions	grid: object keyed by a date-time in a Pair's first, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, union, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	grid: object keyed by a date-time in a Pair's first, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, assertNotContains (host), assertNotContains (database)
 DuckDB	functions	grid: object keyed by a date-time in a Pair's first, the same	  F [right]: eq
-DuckDB	functions	grid: object keyed by a date-time in a Pair's first, the same	  F [wrong]: removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one
+DuckDB	functions	grid: object keyed by a date-time in a Pair's first, the same	  F [wrong]: map-key-found, map-keys-are-one
 DuckDB	functions	grid: object keyed by a date-time in a Pair's first, the same	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object keyed by a date-time in a Pair's first, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by a date-time in a Pair's first, another	FAILS SOMEWHERE
@@ -6450,9 +6450,9 @@ DuckDB	functions	grid: object keyed by a date-time in a Pair's first, another	  
 DuckDB	functions	grid: object keyed by a date-time in a Pair's first, another	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object keyed by a date-time in a Pair's first, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by a list in a Pair's first, the same	CONTRADICTS
-DuckDB	functions	grid: object keyed by a list in a Pair's first, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, union, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	grid: object keyed by a list in a Pair's first, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, assertNotContains (host), assertNotContains (database)
 DuckDB	functions	grid: object keyed by a list in a Pair's first, the same	  F [right]: eq
-DuckDB	functions	grid: object keyed by a list in a Pair's first, the same	  F [wrong]: removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one
+DuckDB	functions	grid: object keyed by a list in a Pair's first, the same	  F [wrong]: map-key-found, map-keys-are-one
 DuckDB	functions	grid: object keyed by a list in a Pair's first, the same	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object keyed by a list in a Pair's first, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by a list in a Pair's first, another	FAILS SOMEWHERE
@@ -6532,9 +6532,9 @@ DuckDB	functions	grid: year in a Pair's second, another	  F [right]: in, in-of-t
 DuckDB	functions	grid: year in a Pair's second, another	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: year in a Pair's second, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: keyed object in a Pair's second, the same	CONTRADICTS
-DuckDB	functions	grid: keyed object in a Pair's second, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, union, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	grid: keyed object in a Pair's second, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, assertNotContains (host), assertNotContains (database)
 DuckDB	functions	grid: keyed object in a Pair's second, the same	  F [right]: eq
-DuckDB	functions	grid: keyed object in a Pair's second, the same	  F [wrong]: removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one
+DuckDB	functions	grid: keyed object in a Pair's second, the same	  F [wrong]: map-key-found, map-keys-are-one
 DuckDB	functions	grid: keyed object in a Pair's second, the same	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: keyed object in a Pair's second, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: keyed object in a Pair's second, another	FAILS SOMEWHERE
@@ -6547,9 +6547,9 @@ DuckDB	functions	grid: object with no key in a Pair's second, another	  error No
 DuckDB	functions	grid: object with no key in a Pair's second, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object with no key in a Pair's second, another	  T [wrong]: assertNotContains (host)
 DuckDB	functions	grid: child under its parent's type in a Pair's second, the same	CONTRADICTS
-DuckDB	functions	grid: child under its parent's type in a Pair's second, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, union, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	grid: child under its parent's type in a Pair's second, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, assertNotContains (host), assertNotContains (database)
 DuckDB	functions	grid: child under its parent's type in a Pair's second, the same	  F [right]: eq
-DuckDB	functions	grid: child under its parent's type in a Pair's second, the same	  F [wrong]: removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one
+DuckDB	functions	grid: child under its parent's type in a Pair's second, the same	  F [wrong]: map-key-found, map-keys-are-one
 DuckDB	functions	grid: child under its parent's type in a Pair's second, the same	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: child under its parent's type in a Pair's second, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: child under its parent's type in a Pair's second, another	CONTRADICTS
@@ -6566,9 +6566,9 @@ DuckDB	functions	grid: Pair in a Pair's second, another	  F [right]: in, in-of-t
 DuckDB	functions	grid: Pair in a Pair's second, another	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: Pair in a Pair's second, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by an object in a Pair's second, the same	CONTRADICTS
-DuckDB	functions	grid: object keyed by an object in a Pair's second, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, union, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	grid: object keyed by an object in a Pair's second, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, assertNotContains (host), assertNotContains (database)
 DuckDB	functions	grid: object keyed by an object in a Pair's second, the same	  F [right]: eq
-DuckDB	functions	grid: object keyed by an object in a Pair's second, the same	  F [wrong]: removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one
+DuckDB	functions	grid: object keyed by an object in a Pair's second, the same	  F [wrong]: map-key-found, map-keys-are-one
 DuckDB	functions	grid: object keyed by an object in a Pair's second, the same	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object keyed by an object in a Pair's second, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by an object in a Pair's second, another	FAILS SOMEWHERE
@@ -6576,9 +6576,9 @@ DuckDB	functions	grid: object keyed by an object in a Pair's second, another	  F
 DuckDB	functions	grid: object keyed by an object in a Pair's second, another	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object keyed by an object in a Pair's second, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by a date-time in a Pair's second, the same	CONTRADICTS
-DuckDB	functions	grid: object keyed by a date-time in a Pair's second, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, union, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	grid: object keyed by a date-time in a Pair's second, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, assertNotContains (host), assertNotContains (database)
 DuckDB	functions	grid: object keyed by a date-time in a Pair's second, the same	  F [right]: eq
-DuckDB	functions	grid: object keyed by a date-time in a Pair's second, the same	  F [wrong]: removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one
+DuckDB	functions	grid: object keyed by a date-time in a Pair's second, the same	  F [wrong]: map-key-found, map-keys-are-one
 DuckDB	functions	grid: object keyed by a date-time in a Pair's second, the same	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object keyed by a date-time in a Pair's second, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by a date-time in a Pair's second, another	FAILS SOMEWHERE
@@ -6586,9 +6586,9 @@ DuckDB	functions	grid: object keyed by a date-time in a Pair's second, another	 
 DuckDB	functions	grid: object keyed by a date-time in a Pair's second, another	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object keyed by a date-time in a Pair's second, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by a list in a Pair's second, the same	CONTRADICTS
-DuckDB	functions	grid: object keyed by a list in a Pair's second, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, union, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	grid: object keyed by a list in a Pair's second, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, assertNotContains (host), assertNotContains (database)
 DuckDB	functions	grid: object keyed by a list in a Pair's second, the same	  F [right]: eq
-DuckDB	functions	grid: object keyed by a list in a Pair's second, the same	  F [wrong]: removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one
+DuckDB	functions	grid: object keyed by a list in a Pair's second, the same	  F [wrong]: map-key-found, map-keys-are-one
 DuckDB	functions	grid: object keyed by a list in a Pair's second, the same	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object keyed by a list in a Pair's second, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by a list in a Pair's second, another	FAILS SOMEWHERE
@@ -6668,9 +6668,9 @@ DuckDB	functions	grid: year in a Pair in a Pair, another	  F [right]: in, in-of-
 DuckDB	functions	grid: year in a Pair in a Pair, another	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: year in a Pair in a Pair, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: keyed object in a Pair in a Pair, the same	CONTRADICTS
-DuckDB	functions	grid: keyed object in a Pair in a Pair, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, union, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	grid: keyed object in a Pair in a Pair, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, assertNotContains (host), assertNotContains (database)
 DuckDB	functions	grid: keyed object in a Pair in a Pair, the same	  F [right]: eq
-DuckDB	functions	grid: keyed object in a Pair in a Pair, the same	  F [wrong]: removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one
+DuckDB	functions	grid: keyed object in a Pair in a Pair, the same	  F [wrong]: map-key-found, map-keys-are-one
 DuckDB	functions	grid: keyed object in a Pair in a Pair, the same	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: keyed object in a Pair in a Pair, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: keyed object in a Pair in a Pair, another	FAILS SOMEWHERE
@@ -6683,9 +6683,9 @@ DuckDB	functions	grid: object with no key in a Pair in a Pair, another	  error N
 DuckDB	functions	grid: object with no key in a Pair in a Pair, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object with no key in a Pair in a Pair, another	  T [wrong]: assertNotContains (host)
 DuckDB	functions	grid: child under its parent's type in a Pair in a Pair, the same	CONTRADICTS
-DuckDB	functions	grid: child under its parent's type in a Pair in a Pair, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, union, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	grid: child under its parent's type in a Pair in a Pair, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, assertNotContains (host), assertNotContains (database)
 DuckDB	functions	grid: child under its parent's type in a Pair in a Pair, the same	  F [right]: eq
-DuckDB	functions	grid: child under its parent's type in a Pair in a Pair, the same	  F [wrong]: removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one
+DuckDB	functions	grid: child under its parent's type in a Pair in a Pair, the same	  F [wrong]: map-key-found, map-keys-are-one
 DuckDB	functions	grid: child under its parent's type in a Pair in a Pair, the same	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: child under its parent's type in a Pair in a Pair, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: child under its parent's type in a Pair in a Pair, another	CONTRADICTS
@@ -6702,9 +6702,9 @@ DuckDB	functions	grid: Pair in a Pair in a Pair, another	  F [right]: in, in-of-
 DuckDB	functions	grid: Pair in a Pair in a Pair, another	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: Pair in a Pair in a Pair, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by an object in a Pair in a Pair, the same	CONTRADICTS
-DuckDB	functions	grid: object keyed by an object in a Pair in a Pair, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, union, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	grid: object keyed by an object in a Pair in a Pair, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, assertNotContains (host), assertNotContains (database)
 DuckDB	functions	grid: object keyed by an object in a Pair in a Pair, the same	  F [right]: eq
-DuckDB	functions	grid: object keyed by an object in a Pair in a Pair, the same	  F [wrong]: removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one
+DuckDB	functions	grid: object keyed by an object in a Pair in a Pair, the same	  F [wrong]: map-key-found, map-keys-are-one
 DuckDB	functions	grid: object keyed by an object in a Pair in a Pair, the same	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object keyed by an object in a Pair in a Pair, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by an object in a Pair in a Pair, another	FAILS SOMEWHERE
@@ -6712,9 +6712,9 @@ DuckDB	functions	grid: object keyed by an object in a Pair in a Pair, another	  
 DuckDB	functions	grid: object keyed by an object in a Pair in a Pair, another	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object keyed by an object in a Pair in a Pair, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by a date-time in a Pair in a Pair, the same	CONTRADICTS
-DuckDB	functions	grid: object keyed by a date-time in a Pair in a Pair, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, union, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	grid: object keyed by a date-time in a Pair in a Pair, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, assertNotContains (host), assertNotContains (database)
 DuckDB	functions	grid: object keyed by a date-time in a Pair in a Pair, the same	  F [right]: eq
-DuckDB	functions	grid: object keyed by a date-time in a Pair in a Pair, the same	  F [wrong]: removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one
+DuckDB	functions	grid: object keyed by a date-time in a Pair in a Pair, the same	  F [wrong]: map-key-found, map-keys-are-one
 DuckDB	functions	grid: object keyed by a date-time in a Pair in a Pair, the same	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object keyed by a date-time in a Pair in a Pair, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by a date-time in a Pair in a Pair, another	FAILS SOMEWHERE
@@ -6722,9 +6722,9 @@ DuckDB	functions	grid: object keyed by a date-time in a Pair in a Pair, another	
 DuckDB	functions	grid: object keyed by a date-time in a Pair in a Pair, another	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object keyed by a date-time in a Pair in a Pair, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by a list in a Pair in a Pair, the same	CONTRADICTS
-DuckDB	functions	grid: object keyed by a list in a Pair in a Pair, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, union, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	grid: object keyed by a list in a Pair in a Pair, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, assertNotContains (host), assertNotContains (database)
 DuckDB	functions	grid: object keyed by a list in a Pair in a Pair, the same	  F [right]: eq
-DuckDB	functions	grid: object keyed by a list in a Pair in a Pair, the same	  F [wrong]: removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one
+DuckDB	functions	grid: object keyed by a list in a Pair in a Pair, the same	  F [wrong]: map-key-found, map-keys-are-one
 DuckDB	functions	grid: object keyed by a list in a Pair in a Pair, the same	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object keyed by a list in a Pair in a Pair, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by a list in a Pair in a Pair, another	FAILS SOMEWHERE
@@ -6804,10 +6804,10 @@ DuckDB	functions	grid: year in a map's value, another	  F [right]: in, in-of-two
 DuckDB	functions	grid: year in a map's value, another	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: year in a map's value, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: keyed object in a map's value, the same	CONTRADICTS
-DuckDB	functions	grid: keyed object in a map's value, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	grid: keyed object in a map's value, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, assertNotContains (host), assertNotContains (database)
 DuckDB	functions	grid: keyed object in a map's value, the same	  F [right]: eq
-DuckDB	functions	grid: keyed object in a map's value, the same	  F [wrong]: removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one
 DuckDB	functions	grid: keyed object in a map's value, the same	  refused IllegalStateException [failed]: union
+DuckDB	functions	grid: keyed object in a map's value, the same	  F [wrong]: map-key-found, map-keys-are-one
 DuckDB	functions	grid: keyed object in a map's value, the same	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: keyed object in a map's value, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: keyed object in a map's value, another	FAILS SOMEWHERE
@@ -6819,9 +6819,9 @@ DuckDB	functions	grid: object with no key in a map's value, another	  F [right]:
 DuckDB	functions	grid: object with no key in a map's value, another	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object with no key in a map's value, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: child under its parent's type in a map's value, the same	CONTRADICTS
-DuckDB	functions	grid: child under its parent's type in a map's value, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, union, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	grid: child under its parent's type in a map's value, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, assertNotContains (host), assertNotContains (database)
 DuckDB	functions	grid: child under its parent's type in a map's value, the same	  F [right]: eq
-DuckDB	functions	grid: child under its parent's type in a map's value, the same	  F [wrong]: removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one
+DuckDB	functions	grid: child under its parent's type in a map's value, the same	  F [wrong]: map-key-found, map-keys-are-one
 DuckDB	functions	grid: child under its parent's type in a map's value, the same	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: child under its parent's type in a map's value, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: child under its parent's type in a map's value, another	FAILS SOMEWHERE
@@ -6838,10 +6838,10 @@ DuckDB	functions	grid: Pair in a map's value, another	  F [right]: in, in-of-two
 DuckDB	functions	grid: Pair in a map's value, another	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: Pair in a map's value, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by an object in a map's value, the same	CONTRADICTS
-DuckDB	functions	grid: object keyed by an object in a map's value, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	grid: object keyed by an object in a map's value, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, assertNotContains (host), assertNotContains (database)
 DuckDB	functions	grid: object keyed by an object in a map's value, the same	  F [right]: eq
-DuckDB	functions	grid: object keyed by an object in a map's value, the same	  F [wrong]: removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one
 DuckDB	functions	grid: object keyed by an object in a map's value, the same	  refused IllegalStateException [failed]: union
+DuckDB	functions	grid: object keyed by an object in a map's value, the same	  F [wrong]: map-key-found, map-keys-are-one
 DuckDB	functions	grid: object keyed by an object in a map's value, the same	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object keyed by an object in a map's value, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by an object in a map's value, another	FAILS SOMEWHERE
@@ -6850,9 +6850,9 @@ DuckDB	functions	grid: object keyed by an object in a map's value, another	  ref
 DuckDB	functions	grid: object keyed by an object in a map's value, another	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object keyed by an object in a map's value, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by a date-time in a map's value, the same	CONTRADICTS
-DuckDB	functions	grid: object keyed by a date-time in a map's value, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, union, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	grid: object keyed by a date-time in a map's value, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, assertNotContains (host), assertNotContains (database)
 DuckDB	functions	grid: object keyed by a date-time in a map's value, the same	  F [right]: eq
-DuckDB	functions	grid: object keyed by a date-time in a map's value, the same	  F [wrong]: removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one
+DuckDB	functions	grid: object keyed by a date-time in a map's value, the same	  F [wrong]: map-key-found, map-keys-are-one
 DuckDB	functions	grid: object keyed by a date-time in a map's value, the same	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object keyed by a date-time in a map's value, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by a date-time in a map's value, another	FAILS SOMEWHERE
@@ -6860,9 +6860,9 @@ DuckDB	functions	grid: object keyed by a date-time in a map's value, another	  F
 DuckDB	functions	grid: object keyed by a date-time in a map's value, another	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object keyed by a date-time in a map's value, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by a list in a map's value, the same	CONTRADICTS
-DuckDB	functions	grid: object keyed by a list in a map's value, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, union, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	grid: object keyed by a list in a map's value, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, assertNotContains (host), assertNotContains (database)
 DuckDB	functions	grid: object keyed by a list in a map's value, the same	  F [right]: eq
-DuckDB	functions	grid: object keyed by a list in a map's value, the same	  F [wrong]: removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one
+DuckDB	functions	grid: object keyed by a list in a map's value, the same	  F [wrong]: map-key-found, map-keys-are-one
 DuckDB	functions	grid: object keyed by a list in a map's value, the same	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object keyed by a list in a map's value, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by a list in a map's value, another	FAILS SOMEWHERE
@@ -6943,10 +6943,10 @@ DuckDB	functions	grid: year in a map's key, another	  F [right]: in, in-of-two, 
 DuckDB	functions	grid: year in a map's key, another	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: year in a map's key, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: keyed object in a map's key, the same	CONTRADICTS
-DuckDB	functions	grid: keyed object in a map's key, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, assertNotContains (database)
+DuckDB	functions	grid: keyed object in a map's key, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, assertNotContains (database)
 DuckDB	functions	grid: keyed object in a map's key, the same	  F [right]: eq
-DuckDB	functions	grid: keyed object in a map's key, the same	  F [wrong]: removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one, assertNotContains (host)
 DuckDB	functions	grid: keyed object in a map's key, the same	  refused IllegalStateException [failed]: union
+DuckDB	functions	grid: keyed object in a map's key, the same	  F [wrong]: map-key-found, map-keys-are-one, assertNotContains (host)
 DuckDB	functions	grid: keyed object in a map's key, the same	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: keyed object in a map's key, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: keyed object in a map's key, another	FAILS SOMEWHERE
@@ -6958,9 +6958,9 @@ DuckDB	functions	grid: object with no key in a map's key, another	  F [right]: i
 DuckDB	functions	grid: object with no key in a map's key, another	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object with no key in a map's key, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: child under its parent's type in a map's key, the same	CONTRADICTS
-DuckDB	functions	grid: child under its parent's type in a map's key, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, union, assertNotContains (database)
+DuckDB	functions	grid: child under its parent's type in a map's key, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, assertNotContains (database)
 DuckDB	functions	grid: child under its parent's type in a map's key, the same	  F [right]: eq
-DuckDB	functions	grid: child under its parent's type in a map's key, the same	  F [wrong]: removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one, assertNotContains (host)
+DuckDB	functions	grid: child under its parent's type in a map's key, the same	  F [wrong]: map-key-found, map-keys-are-one, assertNotContains (host)
 DuckDB	functions	grid: child under its parent's type in a map's key, the same	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: child under its parent's type in a map's key, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: child under its parent's type in a map's key, another	FAILS SOMEWHERE
@@ -6978,10 +6978,10 @@ DuckDB	functions	grid: Pair in a map's key, another	  F [right]: in, in-of-two, 
 DuckDB	functions	grid: Pair in a map's key, another	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: Pair in a map's key, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by an object in a map's key, the same	CONTRADICTS
-DuckDB	functions	grid: object keyed by an object in a map's key, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, assertNotContains (database)
+DuckDB	functions	grid: object keyed by an object in a map's key, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, assertNotContains (database)
 DuckDB	functions	grid: object keyed by an object in a map's key, the same	  F [right]: eq
-DuckDB	functions	grid: object keyed by an object in a map's key, the same	  F [wrong]: removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one, assertNotContains (host)
 DuckDB	functions	grid: object keyed by an object in a map's key, the same	  refused IllegalStateException [failed]: union
+DuckDB	functions	grid: object keyed by an object in a map's key, the same	  F [wrong]: map-key-found, map-keys-are-one, assertNotContains (host)
 DuckDB	functions	grid: object keyed by an object in a map's key, the same	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object keyed by an object in a map's key, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by an object in a map's key, another	FAILS SOMEWHERE
@@ -6990,9 +6990,9 @@ DuckDB	functions	grid: object keyed by an object in a map's key, another	  refus
 DuckDB	functions	grid: object keyed by an object in a map's key, another	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object keyed by an object in a map's key, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by a date-time in a map's key, the same	CONTRADICTS
-DuckDB	functions	grid: object keyed by a date-time in a map's key, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, union, assertNotContains (database)
+DuckDB	functions	grid: object keyed by a date-time in a map's key, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, assertNotContains (database)
 DuckDB	functions	grid: object keyed by a date-time in a map's key, the same	  F [right]: eq
-DuckDB	functions	grid: object keyed by a date-time in a map's key, the same	  F [wrong]: removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one, assertNotContains (host)
+DuckDB	functions	grid: object keyed by a date-time in a map's key, the same	  F [wrong]: map-key-found, map-keys-are-one, assertNotContains (host)
 DuckDB	functions	grid: object keyed by a date-time in a map's key, the same	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object keyed by a date-time in a map's key, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by a date-time in a map's key, another	FAILS SOMEWHERE
@@ -7000,9 +7000,9 @@ DuckDB	functions	grid: object keyed by a date-time in a map's key, another	  F [
 DuckDB	functions	grid: object keyed by a date-time in a map's key, another	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object keyed by a date-time in a map's key, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by a list in a map's key, the same	CONTRADICTS
-DuckDB	functions	grid: object keyed by a list in a map's key, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, union, assertNotContains (database)
+DuckDB	functions	grid: object keyed by a list in a map's key, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, assertNotContains (database)
 DuckDB	functions	grid: object keyed by a list in a map's key, the same	  F [right]: eq
-DuckDB	functions	grid: object keyed by a list in a map's key, the same	  F [wrong]: removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one, assertNotContains (host)
+DuckDB	functions	grid: object keyed by a list in a map's key, the same	  F [wrong]: map-key-found, map-keys-are-one, assertNotContains (host)
 DuckDB	functions	grid: object keyed by a list in a map's key, the same	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object keyed by a list in a map's key, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by a list in a map's key, another	FAILS SOMEWHERE
@@ -7082,10 +7082,10 @@ DuckDB	functions	grid: year in a list in a list, another	  F [right]: in, in-of-
 DuckDB	functions	grid: year in a list in a list, another	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: year in a list in a list, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: keyed object in a list in a list, the same	CONTRADICTS
-DuckDB	functions	grid: keyed object in a list in a list, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, assertNotContains (database)
+DuckDB	functions	grid: keyed object in a list in a list, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, assertNotContains (database)
 DuckDB	functions	grid: keyed object in a list in a list, the same	  F [right]: eq
-DuckDB	functions	grid: keyed object in a list in a list, the same	  F [wrong]: removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one, assertNotContains (host)
 DuckDB	functions	grid: keyed object in a list in a list, the same	  refused IllegalStateException [failed]: union
+DuckDB	functions	grid: keyed object in a list in a list, the same	  F [wrong]: map-key-found, map-keys-are-one, assertNotContains (host)
 DuckDB	functions	grid: keyed object in a list in a list, the same	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: keyed object in a list in a list, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: keyed object in a list in a list, another	FAILS SOMEWHERE
@@ -7098,9 +7098,9 @@ DuckDB	functions	grid: object with no key in a list in a list, another	  error N
 DuckDB	functions	grid: object with no key in a list in a list, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object with no key in a list in a list, another	  T [wrong]: assertNotContains (host)
 DuckDB	functions	grid: child under its parent's type in a list in a list, the same	CONTRADICTS
-DuckDB	functions	grid: child under its parent's type in a list in a list, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, union, assertNotContains (database)
+DuckDB	functions	grid: child under its parent's type in a list in a list, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, assertNotContains (database)
 DuckDB	functions	grid: child under its parent's type in a list in a list, the same	  F [right]: eq
-DuckDB	functions	grid: child under its parent's type in a list in a list, the same	  F [wrong]: removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one, assertNotContains (host)
+DuckDB	functions	grid: child under its parent's type in a list in a list, the same	  F [wrong]: map-key-found, map-keys-are-one, assertNotContains (host)
 DuckDB	functions	grid: child under its parent's type in a list in a list, the same	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: child under its parent's type in a list in a list, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: child under its parent's type in a list in a list, another	FAILS SOMEWHERE
@@ -7117,10 +7117,10 @@ DuckDB	functions	grid: Pair in a list in a list, another	  F [right]: in, in-of-
 DuckDB	functions	grid: Pair in a list in a list, another	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: Pair in a list in a list, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by an object in a list in a list, the same	CONTRADICTS
-DuckDB	functions	grid: object keyed by an object in a list in a list, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, assertNotContains (database)
+DuckDB	functions	grid: object keyed by an object in a list in a list, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, assertNotContains (database)
 DuckDB	functions	grid: object keyed by an object in a list in a list, the same	  F [right]: eq
-DuckDB	functions	grid: object keyed by an object in a list in a list, the same	  F [wrong]: removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one, assertNotContains (host)
 DuckDB	functions	grid: object keyed by an object in a list in a list, the same	  refused IllegalStateException [failed]: union
+DuckDB	functions	grid: object keyed by an object in a list in a list, the same	  F [wrong]: map-key-found, map-keys-are-one, assertNotContains (host)
 DuckDB	functions	grid: object keyed by an object in a list in a list, the same	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object keyed by an object in a list in a list, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by an object in a list in a list, another	FAILS SOMEWHERE
@@ -7129,9 +7129,9 @@ DuckDB	functions	grid: object keyed by an object in a list in a list, another	  
 DuckDB	functions	grid: object keyed by an object in a list in a list, another	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object keyed by an object in a list in a list, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by a date-time in a list in a list, the same	CONTRADICTS
-DuckDB	functions	grid: object keyed by a date-time in a list in a list, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, union, assertNotContains (database)
+DuckDB	functions	grid: object keyed by a date-time in a list in a list, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, assertNotContains (database)
 DuckDB	functions	grid: object keyed by a date-time in a list in a list, the same	  F [right]: eq
-DuckDB	functions	grid: object keyed by a date-time in a list in a list, the same	  F [wrong]: removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one, assertNotContains (host)
+DuckDB	functions	grid: object keyed by a date-time in a list in a list, the same	  F [wrong]: map-key-found, map-keys-are-one, assertNotContains (host)
 DuckDB	functions	grid: object keyed by a date-time in a list in a list, the same	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object keyed by a date-time in a list in a list, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by a date-time in a list in a list, another	FAILS SOMEWHERE
@@ -7139,9 +7139,9 @@ DuckDB	functions	grid: object keyed by a date-time in a list in a list, another	
 DuckDB	functions	grid: object keyed by a date-time in a list in a list, another	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object keyed by a date-time in a list in a list, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by a list in a list in a list, the same	CONTRADICTS
-DuckDB	functions	grid: object keyed by a list in a list in a list, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, union, assertNotContains (database)
+DuckDB	functions	grid: object keyed by a list in a list in a list, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, assertNotContains (database)
 DuckDB	functions	grid: object keyed by a list in a list in a list, the same	  F [right]: eq
-DuckDB	functions	grid: object keyed by a list in a list in a list, the same	  F [wrong]: removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one, assertNotContains (host)
+DuckDB	functions	grid: object keyed by a list in a list in a list, the same	  F [wrong]: map-key-found, map-keys-are-one, assertNotContains (host)
 DuckDB	functions	grid: object keyed by a list in a list in a list, the same	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object keyed by a list in a list in a list, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by a list in a list in a list, another	FAILS SOMEWHERE
@@ -7221,10 +7221,10 @@ DuckDB	functions	grid: year in a list in a list in a list, another	  F [right]: 
 DuckDB	functions	grid: year in a list in a list in a list, another	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: year in a list in a list in a list, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: keyed object in a list in a list in a list, the same	CONTRADICTS
-DuckDB	functions	grid: keyed object in a list in a list in a list, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, assertNotContains (database)
+DuckDB	functions	grid: keyed object in a list in a list in a list, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, assertNotContains (database)
 DuckDB	functions	grid: keyed object in a list in a list in a list, the same	  F [right]: eq
-DuckDB	functions	grid: keyed object in a list in a list in a list, the same	  F [wrong]: removeDuplicatesBy, map-key-found, map-keys-are-one, assertNotContains (host)
-DuckDB	functions	grid: keyed object in a list in a list in a list, the same	  refused IllegalStateException [failed]: removeDuplicates-by-a-function, union
+DuckDB	functions	grid: keyed object in a list in a list in a list, the same	  refused IllegalStateException [failed]: union
+DuckDB	functions	grid: keyed object in a list in a list in a list, the same	  F [wrong]: map-key-found, map-keys-are-one, assertNotContains (host)
 DuckDB	functions	grid: keyed object in a list in a list in a list, the same	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: keyed object in a list in a list in a list, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: keyed object in a list in a list in a list, another	FAILS SOMEWHERE
@@ -7237,14 +7237,14 @@ DuckDB	functions	grid: object with no key in a list in a list in a list, another
 DuckDB	functions	grid: object with no key in a list in a list in a list, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object with no key in a list in a list in a list, another	  T [wrong]: assertNotContains (host)
 DuckDB	functions	grid: child under its parent's type in a list in a list in a list, the same	CONTRADICTS
-DuckDB	functions	grid: child under its parent's type in a list in a list in a list, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, union, assertNotContains (database)
+DuckDB	functions	grid: child under its parent's type in a list in a list in a list, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, assertNotContains (database)
 DuckDB	functions	grid: child under its parent's type in a list in a list in a list, the same	  F [right]: eq
-DuckDB	functions	grid: child under its parent's type in a list in a list in a list, the same	  F [wrong]: removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one, assertNotContains (host)
+DuckDB	functions	grid: child under its parent's type in a list in a list in a list, the same	  F [wrong]: map-key-found, map-keys-are-one, assertNotContains (host)
 DuckDB	functions	grid: child under its parent's type in a list in a list in a list, the same	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: child under its parent's type in a list in a list in a list, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: child under its parent's type in a list in a list in a list, another	FAILS SOMEWHERE
-DuckDB	functions	grid: child under its parent's type in a list in a list in a list, another	  F [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, distinct, removeDuplicatesBy, map-key-found, map-keys-are-one, assertNotContains (host), assertNotContains (database)
-DuckDB	functions	grid: child under its parent's type in a list in a list in a list, another	  refused IllegalStateException [failed]: removeDuplicates-by-a-function, union
+DuckDB	functions	grid: child under its parent's type in a list in a list in a list, another	  F [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, distinct, removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	grid: child under its parent's type in a list in a list in a list, another	  refused IllegalStateException [failed]: union
 DuckDB	functions	grid: child under its parent's type in a list in a list in a list, another	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: child under its parent's type in a list in a list in a list, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: Pair in a list in a list in a list, the same	FAILS SOMEWHERE
@@ -7256,21 +7256,21 @@ DuckDB	functions	grid: Pair in a list in a list in a list, another	  F [right]: 
 DuckDB	functions	grid: Pair in a list in a list in a list, another	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: Pair in a list in a list in a list, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by an object in a list in a list in a list, the same	CONTRADICTS
-DuckDB	functions	grid: object keyed by an object in a list in a list in a list, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, assertNotContains (database)
+DuckDB	functions	grid: object keyed by an object in a list in a list in a list, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, assertNotContains (database)
 DuckDB	functions	grid: object keyed by an object in a list in a list in a list, the same	  F [right]: eq
-DuckDB	functions	grid: object keyed by an object in a list in a list in a list, the same	  F [wrong]: removeDuplicatesBy, map-key-found, map-keys-are-one, assertNotContains (host)
-DuckDB	functions	grid: object keyed by an object in a list in a list in a list, the same	  refused IllegalStateException [failed]: removeDuplicates-by-a-function, union
+DuckDB	functions	grid: object keyed by an object in a list in a list in a list, the same	  refused IllegalStateException [failed]: union
+DuckDB	functions	grid: object keyed by an object in a list in a list in a list, the same	  F [wrong]: map-key-found, map-keys-are-one, assertNotContains (host)
 DuckDB	functions	grid: object keyed by an object in a list in a list in a list, the same	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object keyed by an object in a list in a list in a list, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by an object in a list in a list in a list, another	FAILS SOMEWHERE
-DuckDB	functions	grid: object keyed by an object in a list in a list in a list, another	  F [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, distinct, removeDuplicatesBy, map-key-found, map-keys-are-one, assertNotContains (host), assertNotContains (database)
-DuckDB	functions	grid: object keyed by an object in a list in a list in a list, another	  refused IllegalStateException [failed]: removeDuplicates-by-a-function, union
+DuckDB	functions	grid: object keyed by an object in a list in a list in a list, another	  F [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, distinct, removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	grid: object keyed by an object in a list in a list in a list, another	  refused IllegalStateException [failed]: union
 DuckDB	functions	grid: object keyed by an object in a list in a list in a list, another	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object keyed by an object in a list in a list in a list, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by a date-time in a list in a list in a list, the same	CONTRADICTS
-DuckDB	functions	grid: object keyed by a date-time in a list in a list in a list, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, union, assertNotContains (database)
+DuckDB	functions	grid: object keyed by a date-time in a list in a list in a list, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, assertNotContains (database)
 DuckDB	functions	grid: object keyed by a date-time in a list in a list in a list, the same	  F [right]: eq
-DuckDB	functions	grid: object keyed by a date-time in a list in a list in a list, the same	  F [wrong]: removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one, assertNotContains (host)
+DuckDB	functions	grid: object keyed by a date-time in a list in a list in a list, the same	  F [wrong]: map-key-found, map-keys-are-one, assertNotContains (host)
 DuckDB	functions	grid: object keyed by a date-time in a list in a list in a list, the same	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object keyed by a date-time in a list in a list in a list, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by a date-time in a list in a list in a list, another	FAILS SOMEWHERE
@@ -7278,9 +7278,9 @@ DuckDB	functions	grid: object keyed by a date-time in a list in a list in a list
 DuckDB	functions	grid: object keyed by a date-time in a list in a list in a list, another	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object keyed by a date-time in a list in a list in a list, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by a list in a list in a list in a list, the same	CONTRADICTS
-DuckDB	functions	grid: object keyed by a list in a list in a list in a list, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, union, assertNotContains (database)
+DuckDB	functions	grid: object keyed by a list in a list in a list in a list, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, assertNotContains (database)
 DuckDB	functions	grid: object keyed by a list in a list in a list in a list, the same	  F [right]: eq
-DuckDB	functions	grid: object keyed by a list in a list in a list in a list, the same	  F [wrong]: removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one, assertNotContains (host)
+DuckDB	functions	grid: object keyed by a list in a list in a list in a list, the same	  F [wrong]: map-key-found, map-keys-are-one, assertNotContains (host)
 DuckDB	functions	grid: object keyed by a list in a list in a list in a list, the same	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object keyed by a list in a list in a list in a list, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by a list in a list in a list in a list, another	FAILS SOMEWHERE
@@ -7360,10 +7360,10 @@ DuckDB	functions	grid: year in a list in a Pair, another	  F [right]: in, in-of-
 DuckDB	functions	grid: year in a list in a Pair, another	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: year in a list in a Pair, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: keyed object in a list in a Pair, the same	CONTRADICTS
-DuckDB	functions	grid: keyed object in a list in a Pair, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	grid: keyed object in a list in a Pair, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, assertNotContains (host), assertNotContains (database)
 DuckDB	functions	grid: keyed object in a list in a Pair, the same	  F [right]: eq
-DuckDB	functions	grid: keyed object in a list in a Pair, the same	  F [wrong]: removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one
 DuckDB	functions	grid: keyed object in a list in a Pair, the same	  error DataError [failed]: union
+DuckDB	functions	grid: keyed object in a list in a Pair, the same	  F [wrong]: map-key-found, map-keys-are-one
 DuckDB	functions	grid: keyed object in a list in a Pair, the same	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: keyed object in a list in a Pair, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: keyed object in a list in a Pair, another	CONTRADICTS
@@ -7377,9 +7377,9 @@ DuckDB	functions	grid: object with no key in a list in a Pair, another	  error N
 DuckDB	functions	grid: object with no key in a list in a Pair, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object with no key in a list in a Pair, another	  T [wrong]: assertNotContains (host)
 DuckDB	functions	grid: child under its parent's type in a list in a Pair, the same	CONTRADICTS
-DuckDB	functions	grid: child under its parent's type in a list in a Pair, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, union, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	grid: child under its parent's type in a list in a Pair, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, assertNotContains (host), assertNotContains (database)
 DuckDB	functions	grid: child under its parent's type in a list in a Pair, the same	  F [right]: eq
-DuckDB	functions	grid: child under its parent's type in a list in a Pair, the same	  F [wrong]: removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one
+DuckDB	functions	grid: child under its parent's type in a list in a Pair, the same	  F [wrong]: map-key-found, map-keys-are-one
 DuckDB	functions	grid: child under its parent's type in a list in a Pair, the same	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: child under its parent's type in a list in a Pair, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: child under its parent's type in a list in a Pair, another	CONTRADICTS
@@ -7398,10 +7398,10 @@ DuckDB	functions	grid: Pair in a list in a Pair, another	  error NotImplementedE
 DuckDB	functions	grid: Pair in a list in a Pair, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: Pair in a list in a Pair, another	  T [wrong]: assertNotContains (host)
 DuckDB	functions	grid: object keyed by an object in a list in a Pair, the same	CONTRADICTS
-DuckDB	functions	grid: object keyed by an object in a list in a Pair, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	grid: object keyed by an object in a list in a Pair, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, assertNotContains (host), assertNotContains (database)
 DuckDB	functions	grid: object keyed by an object in a list in a Pair, the same	  F [right]: eq
-DuckDB	functions	grid: object keyed by an object in a list in a Pair, the same	  F [wrong]: removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one
 DuckDB	functions	grid: object keyed by an object in a list in a Pair, the same	  error DataError [failed]: union
+DuckDB	functions	grid: object keyed by an object in a list in a Pair, the same	  F [wrong]: map-key-found, map-keys-are-one
 DuckDB	functions	grid: object keyed by an object in a list in a Pair, the same	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object keyed by an object in a list in a Pair, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by an object in a list in a Pair, another	CONTRADICTS
@@ -7411,9 +7411,9 @@ DuckDB	functions	grid: object keyed by an object in a list in a Pair, another	  
 DuckDB	functions	grid: object keyed by an object in a list in a Pair, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by an object in a list in a Pair, another	  T [wrong]: assertNotContains (host)
 DuckDB	functions	grid: object keyed by a date-time in a list in a Pair, the same	CONTRADICTS
-DuckDB	functions	grid: object keyed by a date-time in a list in a Pair, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, union, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	grid: object keyed by a date-time in a list in a Pair, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, assertNotContains (host), assertNotContains (database)
 DuckDB	functions	grid: object keyed by a date-time in a list in a Pair, the same	  F [right]: eq
-DuckDB	functions	grid: object keyed by a date-time in a list in a Pair, the same	  F [wrong]: removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one
+DuckDB	functions	grid: object keyed by a date-time in a list in a Pair, the same	  F [wrong]: map-key-found, map-keys-are-one
 DuckDB	functions	grid: object keyed by a date-time in a list in a Pair, the same	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object keyed by a date-time in a list in a Pair, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by a date-time in a list in a Pair, another	CONTRADICTS
@@ -7422,9 +7422,9 @@ DuckDB	functions	grid: object keyed by a date-time in a list in a Pair, another	
 DuckDB	functions	grid: object keyed by a date-time in a list in a Pair, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by a date-time in a list in a Pair, another	  T [wrong]: assertNotContains (host)
 DuckDB	functions	grid: object keyed by a list in a list in a Pair, the same	CONTRADICTS
-DuckDB	functions	grid: object keyed by a list in a list in a Pair, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, union, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	grid: object keyed by a list in a list in a Pair, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, assertNotContains (host), assertNotContains (database)
 DuckDB	functions	grid: object keyed by a list in a list in a Pair, the same	  F [right]: eq
-DuckDB	functions	grid: object keyed by a list in a list in a Pair, the same	  F [wrong]: removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one
+DuckDB	functions	grid: object keyed by a list in a list in a Pair, the same	  F [wrong]: map-key-found, map-keys-are-one
 DuckDB	functions	grid: object keyed by a list in a list in a Pair, the same	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object keyed by a list in a list in a Pair, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by a list in a list in a Pair, another	CONTRADICTS
@@ -7505,10 +7505,10 @@ DuckDB	functions	grid: year in a list as a map's value, another	  F [right]: in,
 DuckDB	functions	grid: year in a list as a map's value, another	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: year in a list as a map's value, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: keyed object in a list as a map's value, the same	CONTRADICTS
-DuckDB	functions	grid: keyed object in a list as a map's value, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	grid: keyed object in a list as a map's value, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, assertNotContains (host), assertNotContains (database)
 DuckDB	functions	grid: keyed object in a list as a map's value, the same	  F [right]: eq
-DuckDB	functions	grid: keyed object in a list as a map's value, the same	  F [wrong]: removeDuplicatesBy, map-key-found, map-keys-are-one
-DuckDB	functions	grid: keyed object in a list as a map's value, the same	  refused IllegalStateException [failed]: removeDuplicates-by-a-function, union
+DuckDB	functions	grid: keyed object in a list as a map's value, the same	  refused IllegalStateException [failed]: union
+DuckDB	functions	grid: keyed object in a list as a map's value, the same	  F [wrong]: map-key-found, map-keys-are-one
 DuckDB	functions	grid: keyed object in a list as a map's value, the same	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: keyed object in a list as a map's value, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: keyed object in a list as a map's value, another	FAILS SOMEWHERE
@@ -7520,14 +7520,14 @@ DuckDB	functions	grid: object with no key in a list as a map's value, another	  
 DuckDB	functions	grid: object with no key in a list as a map's value, another	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object with no key in a list as a map's value, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: child under its parent's type in a list as a map's value, the same	CONTRADICTS
-DuckDB	functions	grid: child under its parent's type in a list as a map's value, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, union, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	grid: child under its parent's type in a list as a map's value, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, assertNotContains (host), assertNotContains (database)
 DuckDB	functions	grid: child under its parent's type in a list as a map's value, the same	  F [right]: eq
-DuckDB	functions	grid: child under its parent's type in a list as a map's value, the same	  F [wrong]: removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one
+DuckDB	functions	grid: child under its parent's type in a list as a map's value, the same	  F [wrong]: map-key-found, map-keys-are-one
 DuckDB	functions	grid: child under its parent's type in a list as a map's value, the same	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: child under its parent's type in a list as a map's value, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: child under its parent's type in a list as a map's value, another	FAILS SOMEWHERE
-DuckDB	functions	grid: child under its parent's type in a list as a map's value, another	  F [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, distinct, removeDuplicatesBy, map-key-found, map-keys-are-one, assertNotContains (host), assertNotContains (database)
-DuckDB	functions	grid: child under its parent's type in a list as a map's value, another	  refused IllegalStateException [failed]: removeDuplicates-by-a-function, union
+DuckDB	functions	grid: child under its parent's type in a list as a map's value, another	  F [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, distinct, removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	grid: child under its parent's type in a list as a map's value, another	  refused IllegalStateException [failed]: union
 DuckDB	functions	grid: child under its parent's type in a list as a map's value, another	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: child under its parent's type in a list as a map's value, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: Pair in a list as a map's value, the same	FAILS SOMEWHERE
@@ -7539,21 +7539,21 @@ DuckDB	functions	grid: Pair in a list as a map's value, another	  F [right]: in,
 DuckDB	functions	grid: Pair in a list as a map's value, another	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: Pair in a list as a map's value, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by an object in a list as a map's value, the same	CONTRADICTS
-DuckDB	functions	grid: object keyed by an object in a list as a map's value, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	grid: object keyed by an object in a list as a map's value, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, assertNotContains (host), assertNotContains (database)
 DuckDB	functions	grid: object keyed by an object in a list as a map's value, the same	  F [right]: eq
-DuckDB	functions	grid: object keyed by an object in a list as a map's value, the same	  F [wrong]: removeDuplicatesBy, map-key-found, map-keys-are-one
-DuckDB	functions	grid: object keyed by an object in a list as a map's value, the same	  refused IllegalStateException [failed]: removeDuplicates-by-a-function, union
+DuckDB	functions	grid: object keyed by an object in a list as a map's value, the same	  refused IllegalStateException [failed]: union
+DuckDB	functions	grid: object keyed by an object in a list as a map's value, the same	  F [wrong]: map-key-found, map-keys-are-one
 DuckDB	functions	grid: object keyed by an object in a list as a map's value, the same	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object keyed by an object in a list as a map's value, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by an object in a list as a map's value, another	FAILS SOMEWHERE
-DuckDB	functions	grid: object keyed by an object in a list as a map's value, another	  F [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, distinct, removeDuplicatesBy, map-key-found, map-keys-are-one, assertNotContains (host), assertNotContains (database)
-DuckDB	functions	grid: object keyed by an object in a list as a map's value, another	  refused IllegalStateException [failed]: removeDuplicates-by-a-function, union
+DuckDB	functions	grid: object keyed by an object in a list as a map's value, another	  F [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, distinct, removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	grid: object keyed by an object in a list as a map's value, another	  refused IllegalStateException [failed]: union
 DuckDB	functions	grid: object keyed by an object in a list as a map's value, another	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object keyed by an object in a list as a map's value, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by a date-time in a list as a map's value, the same	CONTRADICTS
-DuckDB	functions	grid: object keyed by a date-time in a list as a map's value, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, union, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	grid: object keyed by a date-time in a list as a map's value, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, assertNotContains (host), assertNotContains (database)
 DuckDB	functions	grid: object keyed by a date-time in a list as a map's value, the same	  F [right]: eq
-DuckDB	functions	grid: object keyed by a date-time in a list as a map's value, the same	  F [wrong]: removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one
+DuckDB	functions	grid: object keyed by a date-time in a list as a map's value, the same	  F [wrong]: map-key-found, map-keys-are-one
 DuckDB	functions	grid: object keyed by a date-time in a list as a map's value, the same	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object keyed by a date-time in a list as a map's value, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by a date-time in a list as a map's value, another	FAILS SOMEWHERE
@@ -7561,9 +7561,9 @@ DuckDB	functions	grid: object keyed by a date-time in a list as a map's value, a
 DuckDB	functions	grid: object keyed by a date-time in a list as a map's value, another	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object keyed by a date-time in a list as a map's value, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by a list in a list as a map's value, the same	CONTRADICTS
-DuckDB	functions	grid: object keyed by a list in a list as a map's value, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, union, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	grid: object keyed by a list in a list as a map's value, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, assertNotContains (host), assertNotContains (database)
 DuckDB	functions	grid: object keyed by a list in a list as a map's value, the same	  F [right]: eq
-DuckDB	functions	grid: object keyed by a list in a list as a map's value, the same	  F [wrong]: removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one
+DuckDB	functions	grid: object keyed by a list in a list as a map's value, the same	  F [wrong]: map-key-found, map-keys-are-one
 DuckDB	functions	grid: object keyed by a list in a list as a map's value, the same	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object keyed by a list in a list as a map's value, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by a list in a list as a map's value, another	FAILS SOMEWHERE
@@ -7643,10 +7643,10 @@ DuckDB	functions	grid: year in a Pair as a map's value, another	  F [right]: in,
 DuckDB	functions	grid: year in a Pair as a map's value, another	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: year in a Pair as a map's value, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: keyed object in a Pair as a map's value, the same	CONTRADICTS
-DuckDB	functions	grid: keyed object in a Pair as a map's value, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	grid: keyed object in a Pair as a map's value, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, assertNotContains (host), assertNotContains (database)
 DuckDB	functions	grid: keyed object in a Pair as a map's value, the same	  F [right]: eq
-DuckDB	functions	grid: keyed object in a Pair as a map's value, the same	  F [wrong]: removeDuplicatesBy, map-key-found, map-keys-are-one
-DuckDB	functions	grid: keyed object in a Pair as a map's value, the same	  refused IllegalStateException [failed]: removeDuplicates-by-a-function, union
+DuckDB	functions	grid: keyed object in a Pair as a map's value, the same	  refused IllegalStateException [failed]: union
+DuckDB	functions	grid: keyed object in a Pair as a map's value, the same	  F [wrong]: map-key-found, map-keys-are-one
 DuckDB	functions	grid: keyed object in a Pair as a map's value, the same	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: keyed object in a Pair as a map's value, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: keyed object in a Pair as a map's value, another	FAILS SOMEWHERE
@@ -7658,14 +7658,14 @@ DuckDB	functions	grid: object with no key in a Pair as a map's value, another	  
 DuckDB	functions	grid: object with no key in a Pair as a map's value, another	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object with no key in a Pair as a map's value, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: child under its parent's type in a Pair as a map's value, the same	CONTRADICTS
-DuckDB	functions	grid: child under its parent's type in a Pair as a map's value, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, union, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	grid: child under its parent's type in a Pair as a map's value, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, assertNotContains (host), assertNotContains (database)
 DuckDB	functions	grid: child under its parent's type in a Pair as a map's value, the same	  F [right]: eq
-DuckDB	functions	grid: child under its parent's type in a Pair as a map's value, the same	  F [wrong]: removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one
+DuckDB	functions	grid: child under its parent's type in a Pair as a map's value, the same	  F [wrong]: map-key-found, map-keys-are-one
 DuckDB	functions	grid: child under its parent's type in a Pair as a map's value, the same	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: child under its parent's type in a Pair as a map's value, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: child under its parent's type in a Pair as a map's value, another	FAILS SOMEWHERE
-DuckDB	functions	grid: child under its parent's type in a Pair as a map's value, another	  F [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, distinct, removeDuplicatesBy, map-key-found, map-keys-are-one, assertNotContains (host), assertNotContains (database)
-DuckDB	functions	grid: child under its parent's type in a Pair as a map's value, another	  refused IllegalStateException [failed]: removeDuplicates-by-a-function, union
+DuckDB	functions	grid: child under its parent's type in a Pair as a map's value, another	  F [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, distinct, removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	grid: child under its parent's type in a Pair as a map's value, another	  refused IllegalStateException [failed]: union
 DuckDB	functions	grid: child under its parent's type in a Pair as a map's value, another	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: child under its parent's type in a Pair as a map's value, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: Pair in a Pair as a map's value, the same	FAILS SOMEWHERE
@@ -7677,21 +7677,21 @@ DuckDB	functions	grid: Pair in a Pair as a map's value, another	  F [right]: in,
 DuckDB	functions	grid: Pair in a Pair as a map's value, another	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: Pair in a Pair as a map's value, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by an object in a Pair as a map's value, the same	CONTRADICTS
-DuckDB	functions	grid: object keyed by an object in a Pair as a map's value, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	grid: object keyed by an object in a Pair as a map's value, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, assertNotContains (host), assertNotContains (database)
 DuckDB	functions	grid: object keyed by an object in a Pair as a map's value, the same	  F [right]: eq
-DuckDB	functions	grid: object keyed by an object in a Pair as a map's value, the same	  F [wrong]: removeDuplicatesBy, map-key-found, map-keys-are-one
-DuckDB	functions	grid: object keyed by an object in a Pair as a map's value, the same	  refused IllegalStateException [failed]: removeDuplicates-by-a-function, union
+DuckDB	functions	grid: object keyed by an object in a Pair as a map's value, the same	  refused IllegalStateException [failed]: union
+DuckDB	functions	grid: object keyed by an object in a Pair as a map's value, the same	  F [wrong]: map-key-found, map-keys-are-one
 DuckDB	functions	grid: object keyed by an object in a Pair as a map's value, the same	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object keyed by an object in a Pair as a map's value, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by an object in a Pair as a map's value, another	FAILS SOMEWHERE
-DuckDB	functions	grid: object keyed by an object in a Pair as a map's value, another	  F [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, distinct, removeDuplicatesBy, map-key-found, map-keys-are-one, assertNotContains (host), assertNotContains (database)
-DuckDB	functions	grid: object keyed by an object in a Pair as a map's value, another	  refused IllegalStateException [failed]: removeDuplicates-by-a-function, union
+DuckDB	functions	grid: object keyed by an object in a Pair as a map's value, another	  F [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, distinct, removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	grid: object keyed by an object in a Pair as a map's value, another	  refused IllegalStateException [failed]: union
 DuckDB	functions	grid: object keyed by an object in a Pair as a map's value, another	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object keyed by an object in a Pair as a map's value, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by a date-time in a Pair as a map's value, the same	CONTRADICTS
-DuckDB	functions	grid: object keyed by a date-time in a Pair as a map's value, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, union, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	grid: object keyed by a date-time in a Pair as a map's value, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, assertNotContains (host), assertNotContains (database)
 DuckDB	functions	grid: object keyed by a date-time in a Pair as a map's value, the same	  F [right]: eq
-DuckDB	functions	grid: object keyed by a date-time in a Pair as a map's value, the same	  F [wrong]: removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one
+DuckDB	functions	grid: object keyed by a date-time in a Pair as a map's value, the same	  F [wrong]: map-key-found, map-keys-are-one
 DuckDB	functions	grid: object keyed by a date-time in a Pair as a map's value, the same	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object keyed by a date-time in a Pair as a map's value, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by a date-time in a Pair as a map's value, another	FAILS SOMEWHERE
@@ -7699,9 +7699,9 @@ DuckDB	functions	grid: object keyed by a date-time in a Pair as a map's value, a
 DuckDB	functions	grid: object keyed by a date-time in a Pair as a map's value, another	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object keyed by a date-time in a Pair as a map's value, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by a list in a Pair as a map's value, the same	CONTRADICTS
-DuckDB	functions	grid: object keyed by a list in a Pair as a map's value, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, union, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	grid: object keyed by a list in a Pair as a map's value, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, assertNotContains (host), assertNotContains (database)
 DuckDB	functions	grid: object keyed by a list in a Pair as a map's value, the same	  F [right]: eq
-DuckDB	functions	grid: object keyed by a list in a Pair as a map's value, the same	  F [wrong]: removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one
+DuckDB	functions	grid: object keyed by a list in a Pair as a map's value, the same	  F [wrong]: map-key-found, map-keys-are-one
 DuckDB	functions	grid: object keyed by a list in a Pair as a map's value, the same	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object keyed by a list in a Pair as a map's value, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by a list in a Pair as a map's value, another	FAILS SOMEWHERE
@@ -7781,10 +7781,10 @@ DuckDB	functions	grid: year in a map in a map, another	  F [right]: in, in-of-tw
 DuckDB	functions	grid: year in a map in a map, another	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: year in a map in a map, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: keyed object in a map in a map, the same	CONTRADICTS
-DuckDB	functions	grid: keyed object in a map in a map, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	grid: keyed object in a map in a map, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, assertNotContains (host), assertNotContains (database)
 DuckDB	functions	grid: keyed object in a map in a map, the same	  F [right]: eq
-DuckDB	functions	grid: keyed object in a map in a map, the same	  F [wrong]: removeDuplicatesBy, map-key-found, map-keys-are-one
-DuckDB	functions	grid: keyed object in a map in a map, the same	  refused IllegalStateException [failed]: removeDuplicates-by-a-function, union
+DuckDB	functions	grid: keyed object in a map in a map, the same	  refused IllegalStateException [failed]: union
+DuckDB	functions	grid: keyed object in a map in a map, the same	  F [wrong]: map-key-found, map-keys-are-one
 DuckDB	functions	grid: keyed object in a map in a map, the same	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: keyed object in a map in a map, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: keyed object in a map in a map, another	FAILS SOMEWHERE
@@ -7796,14 +7796,14 @@ DuckDB	functions	grid: object with no key in a map in a map, another	  F [right]
 DuckDB	functions	grid: object with no key in a map in a map, another	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object with no key in a map in a map, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: child under its parent's type in a map in a map, the same	CONTRADICTS
-DuckDB	functions	grid: child under its parent's type in a map in a map, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, union, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	grid: child under its parent's type in a map in a map, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, assertNotContains (host), assertNotContains (database)
 DuckDB	functions	grid: child under its parent's type in a map in a map, the same	  F [right]: eq
-DuckDB	functions	grid: child under its parent's type in a map in a map, the same	  F [wrong]: removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one
+DuckDB	functions	grid: child under its parent's type in a map in a map, the same	  F [wrong]: map-key-found, map-keys-are-one
 DuckDB	functions	grid: child under its parent's type in a map in a map, the same	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: child under its parent's type in a map in a map, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: child under its parent's type in a map in a map, another	FAILS SOMEWHERE
-DuckDB	functions	grid: child under its parent's type in a map in a map, another	  F [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, distinct, removeDuplicatesBy, map-key-found, map-keys-are-one, assertNotContains (host), assertNotContains (database)
-DuckDB	functions	grid: child under its parent's type in a map in a map, another	  refused IllegalStateException [failed]: removeDuplicates-by-a-function, union
+DuckDB	functions	grid: child under its parent's type in a map in a map, another	  F [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, distinct, removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	grid: child under its parent's type in a map in a map, another	  refused IllegalStateException [failed]: union
 DuckDB	functions	grid: child under its parent's type in a map in a map, another	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: child under its parent's type in a map in a map, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: Pair in a map in a map, the same	FAILS SOMEWHERE
@@ -7815,21 +7815,21 @@ DuckDB	functions	grid: Pair in a map in a map, another	  F [right]: in, in-of-tw
 DuckDB	functions	grid: Pair in a map in a map, another	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: Pair in a map in a map, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by an object in a map in a map, the same	CONTRADICTS
-DuckDB	functions	grid: object keyed by an object in a map in a map, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	grid: object keyed by an object in a map in a map, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, assertNotContains (host), assertNotContains (database)
 DuckDB	functions	grid: object keyed by an object in a map in a map, the same	  F [right]: eq
-DuckDB	functions	grid: object keyed by an object in a map in a map, the same	  F [wrong]: removeDuplicatesBy, map-key-found, map-keys-are-one
-DuckDB	functions	grid: object keyed by an object in a map in a map, the same	  refused IllegalStateException [failed]: removeDuplicates-by-a-function, union
+DuckDB	functions	grid: object keyed by an object in a map in a map, the same	  refused IllegalStateException [failed]: union
+DuckDB	functions	grid: object keyed by an object in a map in a map, the same	  F [wrong]: map-key-found, map-keys-are-one
 DuckDB	functions	grid: object keyed by an object in a map in a map, the same	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object keyed by an object in a map in a map, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by an object in a map in a map, another	FAILS SOMEWHERE
-DuckDB	functions	grid: object keyed by an object in a map in a map, another	  F [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, distinct, removeDuplicatesBy, map-key-found, map-keys-are-one, assertNotContains (host), assertNotContains (database)
-DuckDB	functions	grid: object keyed by an object in a map in a map, another	  refused IllegalStateException [failed]: removeDuplicates-by-a-function, union
+DuckDB	functions	grid: object keyed by an object in a map in a map, another	  F [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, distinct, removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	grid: object keyed by an object in a map in a map, another	  refused IllegalStateException [failed]: union
 DuckDB	functions	grid: object keyed by an object in a map in a map, another	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object keyed by an object in a map in a map, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by a date-time in a map in a map, the same	CONTRADICTS
-DuckDB	functions	grid: object keyed by a date-time in a map in a map, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, union, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	grid: object keyed by a date-time in a map in a map, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, assertNotContains (host), assertNotContains (database)
 DuckDB	functions	grid: object keyed by a date-time in a map in a map, the same	  F [right]: eq
-DuckDB	functions	grid: object keyed by a date-time in a map in a map, the same	  F [wrong]: removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one
+DuckDB	functions	grid: object keyed by a date-time in a map in a map, the same	  F [wrong]: map-key-found, map-keys-are-one
 DuckDB	functions	grid: object keyed by a date-time in a map in a map, the same	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object keyed by a date-time in a map in a map, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by a date-time in a map in a map, another	FAILS SOMEWHERE
@@ -7837,9 +7837,9 @@ DuckDB	functions	grid: object keyed by a date-time in a map in a map, another	  
 DuckDB	functions	grid: object keyed by a date-time in a map in a map, another	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object keyed by a date-time in a map in a map, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by a list in a map in a map, the same	CONTRADICTS
-DuckDB	functions	grid: object keyed by a list in a map in a map, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, union, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	grid: object keyed by a list in a map in a map, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, assertNotContains (host), assertNotContains (database)
 DuckDB	functions	grid: object keyed by a list in a map in a map, the same	  F [right]: eq
-DuckDB	functions	grid: object keyed by a list in a map in a map, the same	  F [wrong]: removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one
+DuckDB	functions	grid: object keyed by a list in a map in a map, the same	  F [wrong]: map-key-found, map-keys-are-one
 DuckDB	functions	grid: object keyed by a list in a map in a map, the same	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object keyed by a list in a map in a map, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by a list in a map in a map, another	FAILS SOMEWHERE
@@ -7920,10 +7920,10 @@ DuckDB	functions	grid: year in a map in a Pair, another	  F [right]: in, in-of-t
 DuckDB	functions	grid: year in a map in a Pair, another	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: year in a map in a Pair, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: keyed object in a map in a Pair, the same	CONTRADICTS
-DuckDB	functions	grid: keyed object in a map in a Pair, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, assertNotContains (database)
+DuckDB	functions	grid: keyed object in a map in a Pair, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, assertNotContains (database)
 DuckDB	functions	grid: keyed object in a map in a Pair, the same	  F [right]: eq
-DuckDB	functions	grid: keyed object in a map in a Pair, the same	  F [wrong]: removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one, assertNotContains (host)
 DuckDB	functions	grid: keyed object in a map in a Pair, the same	  error DataError [failed]: union
+DuckDB	functions	grid: keyed object in a map in a Pair, the same	  F [wrong]: map-key-found, map-keys-are-one, assertNotContains (host)
 DuckDB	functions	grid: keyed object in a map in a Pair, the same	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: keyed object in a map in a Pair, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: keyed object in a map in a Pair, another	FAILS SOMEWHERE
@@ -7935,9 +7935,9 @@ DuckDB	functions	grid: object with no key in a map in a Pair, another	  F [right
 DuckDB	functions	grid: object with no key in a map in a Pair, another	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object with no key in a map in a Pair, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: child under its parent's type in a map in a Pair, the same	CONTRADICTS
-DuckDB	functions	grid: child under its parent's type in a map in a Pair, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, union, assertNotContains (database)
+DuckDB	functions	grid: child under its parent's type in a map in a Pair, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, assertNotContains (database)
 DuckDB	functions	grid: child under its parent's type in a map in a Pair, the same	  F [right]: eq
-DuckDB	functions	grid: child under its parent's type in a map in a Pair, the same	  F [wrong]: removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one, assertNotContains (host)
+DuckDB	functions	grid: child under its parent's type in a map in a Pair, the same	  F [wrong]: map-key-found, map-keys-are-one, assertNotContains (host)
 DuckDB	functions	grid: child under its parent's type in a map in a Pair, the same	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: child under its parent's type in a map in a Pair, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: child under its parent's type in a map in a Pair, another	FAILS SOMEWHERE
@@ -7955,10 +7955,10 @@ DuckDB	functions	grid: Pair in a map in a Pair, another	  F [right]: in, in-of-t
 DuckDB	functions	grid: Pair in a map in a Pair, another	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: Pair in a map in a Pair, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by an object in a map in a Pair, the same	CONTRADICTS
-DuckDB	functions	grid: object keyed by an object in a map in a Pair, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, assertNotContains (database)
+DuckDB	functions	grid: object keyed by an object in a map in a Pair, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, assertNotContains (database)
 DuckDB	functions	grid: object keyed by an object in a map in a Pair, the same	  F [right]: eq
-DuckDB	functions	grid: object keyed by an object in a map in a Pair, the same	  F [wrong]: removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one, assertNotContains (host)
 DuckDB	functions	grid: object keyed by an object in a map in a Pair, the same	  error DataError [failed]: union
+DuckDB	functions	grid: object keyed by an object in a map in a Pair, the same	  F [wrong]: map-key-found, map-keys-are-one, assertNotContains (host)
 DuckDB	functions	grid: object keyed by an object in a map in a Pair, the same	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object keyed by an object in a map in a Pair, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by an object in a map in a Pair, another	FAILS SOMEWHERE
@@ -7967,9 +7967,9 @@ DuckDB	functions	grid: object keyed by an object in a map in a Pair, another	  e
 DuckDB	functions	grid: object keyed by an object in a map in a Pair, another	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object keyed by an object in a map in a Pair, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by a date-time in a map in a Pair, the same	CONTRADICTS
-DuckDB	functions	grid: object keyed by a date-time in a map in a Pair, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, union, assertNotContains (database)
+DuckDB	functions	grid: object keyed by a date-time in a map in a Pair, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, assertNotContains (database)
 DuckDB	functions	grid: object keyed by a date-time in a map in a Pair, the same	  F [right]: eq
-DuckDB	functions	grid: object keyed by a date-time in a map in a Pair, the same	  F [wrong]: removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one, assertNotContains (host)
+DuckDB	functions	grid: object keyed by a date-time in a map in a Pair, the same	  F [wrong]: map-key-found, map-keys-are-one, assertNotContains (host)
 DuckDB	functions	grid: object keyed by a date-time in a map in a Pair, the same	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object keyed by a date-time in a map in a Pair, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by a date-time in a map in a Pair, another	FAILS SOMEWHERE
@@ -7977,9 +7977,9 @@ DuckDB	functions	grid: object keyed by a date-time in a map in a Pair, another	 
 DuckDB	functions	grid: object keyed by a date-time in a map in a Pair, another	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object keyed by a date-time in a map in a Pair, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by a list in a map in a Pair, the same	CONTRADICTS
-DuckDB	functions	grid: object keyed by a list in a map in a Pair, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, union, assertNotContains (database)
+DuckDB	functions	grid: object keyed by a list in a map in a Pair, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, assertNotContains (database)
 DuckDB	functions	grid: object keyed by a list in a map in a Pair, the same	  F [right]: eq
-DuckDB	functions	grid: object keyed by a list in a map in a Pair, the same	  F [wrong]: removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one, assertNotContains (host)
+DuckDB	functions	grid: object keyed by a list in a map in a Pair, the same	  F [wrong]: map-key-found, map-keys-are-one, assertNotContains (host)
 DuckDB	functions	grid: object keyed by a list in a map in a Pair, the same	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object keyed by a list in a map in a Pair, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	grid: object keyed by a list in a map in a Pair, another	FAILS SOMEWHERE
@@ -10848,9 +10848,9 @@ DuckDB	functions	sources: year written and year as Any, another	  F [right]: in,
 DuckDB	functions	sources: year written and year as Any, another	  refused NotImplementedException [refused]: contains-computed
 DuckDB	functions	sources: year written and year as Any, another	  refused DialectCapability [refused]: distinct, removeDuplicatesBy
 DuckDB	functions	objects: keyed object, the same	CONTRADICTS
-DuckDB	functions	objects: keyed object, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, union, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	objects: keyed object, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, assertNotContains (host), assertNotContains (database)
 DuckDB	functions	objects: keyed object, the same	  F [right]: eq
-DuckDB	functions	objects: keyed object, the same	  F [wrong]: removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one, assertEq (host)
+DuckDB	functions	objects: keyed object, the same	  F [wrong]: map-key-found, map-keys-are-one, assertEq (host)
 DuckDB	functions	objects: keyed object, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	objects: keyed object, another	ANSWERED ONLY IN SOME PLACES
 DuckDB	functions	objects: keyed object, another	  F [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, map-key-found, map-keys-are-one, assertEq (host), assertNotContains (host), assertNotContains (database)
@@ -10859,9 +10859,9 @@ DuckDB	functions	objects: object with no key, another	ANSWERED ONLY IN SOME PLAC
 DuckDB	functions	objects: object with no key, another	  F [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, map-key-found, map-keys-are-one, assertEq (host), assertEq (database), assertNotContains (host), assertNotContains (database)
 DuckDB	functions	objects: object with no key, another	  refused NotImplementedException [refused]: assertNotEq (host), assertNotEq (database)
 DuckDB	functions	objects: child under its parent's type, the same	CONTRADICTS
-DuckDB	functions	objects: child under its parent's type, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, union, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	objects: child under its parent's type, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, assertNotContains (host), assertNotContains (database)
 DuckDB	functions	objects: child under its parent's type, the same	  F [right]: eq
-DuckDB	functions	objects: child under its parent's type, the same	  F [wrong]: removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one, assertEq (host)
+DuckDB	functions	objects: child under its parent's type, the same	  F [wrong]: map-key-found, map-keys-are-one, assertEq (host)
 DuckDB	functions	objects: child under its parent's type, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	objects: child under its parent's type, another	ANSWERED ONLY IN SOME PLACES
 DuckDB	functions	objects: child under its parent's type, another	  F [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertContains (host), assertContains (database), eq, distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, map-key-found, map-keys-are-one, assertEq (host), assertNotContains (host), assertNotContains (database)
@@ -10876,33 +10876,33 @@ DuckDB	functions	objects: Pair, another	  F [right]: in, in-of-two, contains, no
 DuckDB	functions	objects: Pair, another	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	objects: Pair, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	objects: object keyed by an object, the same	CONTRADICTS
-DuckDB	functions	objects: object keyed by an object, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, union, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	objects: object keyed by an object, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, assertNotContains (host), assertNotContains (database)
 DuckDB	functions	objects: object keyed by an object, the same	  F [right]: eq
-DuckDB	functions	objects: object keyed by an object, the same	  F [wrong]: removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one, assertEq (host)
+DuckDB	functions	objects: object keyed by an object, the same	  F [wrong]: map-key-found, map-keys-are-one, assertEq (host)
 DuckDB	functions	objects: object keyed by an object, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	objects: object keyed by an object, another	ANSWERED ONLY IN SOME PLACES
 DuckDB	functions	objects: object keyed by an object, another	  F [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, map-key-found, map-keys-are-one, assertEq (host), assertNotContains (host), assertNotContains (database)
 DuckDB	functions	objects: object keyed by an object, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	objects: object keyed by a date-time, the same	CONTRADICTS
-DuckDB	functions	objects: object keyed by a date-time, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, union, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	objects: object keyed by a date-time, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, assertNotContains (host), assertNotContains (database)
 DuckDB	functions	objects: object keyed by a date-time, the same	  F [right]: eq
-DuckDB	functions	objects: object keyed by a date-time, the same	  F [wrong]: removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one, assertEq (host)
+DuckDB	functions	objects: object keyed by a date-time, the same	  F [wrong]: map-key-found, map-keys-are-one, assertEq (host)
 DuckDB	functions	objects: object keyed by a date-time, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	objects: object keyed by a date-time, another	ANSWERED ONLY IN SOME PLACES
 DuckDB	functions	objects: object keyed by a date-time, another	  F [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, map-key-found, map-keys-are-one, assertEq (host), assertNotContains (host), assertNotContains (database)
 DuckDB	functions	objects: object keyed by a date-time, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	objects: object keyed by a list, the same	CONTRADICTS
-DuckDB	functions	objects: object keyed by a list, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, union, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	objects: object keyed by a list, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, assertNotContains (host), assertNotContains (database)
 DuckDB	functions	objects: object keyed by a list, the same	  F [right]: eq
-DuckDB	functions	objects: object keyed by a list, the same	  F [wrong]: removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one, assertEq (host)
+DuckDB	functions	objects: object keyed by a list, the same	  F [wrong]: map-key-found, map-keys-are-one, assertEq (host)
 DuckDB	functions	objects: object keyed by a list, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	objects: object keyed by a list, another	ANSWERED ONLY IN SOME PLACES
 DuckDB	functions	objects: object keyed by a list, another	  F [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, map-key-found, map-keys-are-one, assertEq (host), assertNotContains (host), assertNotContains (database)
 DuckDB	functions	objects: object keyed by a list, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	objects: a key of many values, the same	CONTRADICTS
-DuckDB	functions	objects: a key of many values, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, union, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	objects: a key of many values, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, assertNotContains (host), assertNotContains (database)
 DuckDB	functions	objects: a key of many values, the same	  F [right]: eq
-DuckDB	functions	objects: a key of many values, the same	  F [wrong]: removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found, map-keys-are-one, assertEq (host)
+DuckDB	functions	objects: a key of many values, the same	  F [wrong]: map-key-found, map-keys-are-one, assertEq (host)
 DuckDB	functions	objects: a key of many values, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	objects: a key of many values, another order	ANSWERED ONLY IN SOME PLACES
 DuckDB	functions	objects: a key of many values, another order	  F [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, map-key-found, map-keys-are-one, assertEq (host), assertNotContains (host), assertNotContains (database)
