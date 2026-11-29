@@ -321,6 +321,7 @@ class SqlFnSortedTest {
                     "com.legend.sql.dialect.FloatShortestText")),
             Map.entry("FLOAT_TO_TEXT", Set.of("com.legend.lowering.LiteralSpelling")),
             Map.entry("GREATER", Set.of(
+                    // (2026-11-29, a shrink: VerdictSql writes no GREATER -- assertNotEmpty over a graph reads the product's isEmpty, the checker's count of root objects deleted)
                     "com.legend.lowering.EqMember",   // 2026-11-29, phase 3: contains, in and indexOf moved whole from Scalars to the equality classes
                     "com.legend.lowering.EqTagged",   // 2026-11-29, the clean equality (lowering/Eq*): the product's one comparison rule's own classes write it -- the plan of that day, phase 0; the old writers leave as phases 2 and 3 delete them
                     "com.legend.lowering.SideEqualities",   // 2026-11-27, the edition program's step 6: the judge's comparison of two sides is the product's equality, moved from VerdictSql as it stood
@@ -331,8 +332,7 @@ class SqlFnSortedTest {
                     "com.legend.lowering.ListEncodings",
                     "com.legend.lowering.LiteralSpelling", "com.legend.lowering.Lowerer",
                     "com.legend.lowering.MixedEncoding", "com.legend.lowering.RelationPredicates",
-                    "com.legend.lowering.Scalars", "com.legend.lowering.TaggedLists",
-                    "com.legend.lowering.VerdictSql", "com.legend.sql.dialect.CarrierStrategies",
+                    "com.legend.lowering.Scalars", "com.legend.lowering.TaggedLists", "com.legend.sql.dialect.CarrierStrategies",
                     "com.legend.sql.dialect.FloatShortestText", "com.legend.sql.dialect.FrameGuard",
                     "com.legend.testdatagen.TestDataPlanner")),
             Map.entry("GREATER_EQUAL", Set.of(
@@ -756,7 +756,7 @@ class SqlFnSortedTest {
             // VerdictSql into the dialect, which owns it)
             Map.entry("COUNT", Set.of(
                     "com.legend.lowering.EqOverRows",   // 2026-11-29, the clean equality: a bound side's rows are counted once for its positions (EqOverRows.listOverRows)
-                    "com.legend.lowering.SideEqualities",   // 2026-11-27, the edition program's step 6: the judge's comparison of two sides is the product's equality, moved from VerdictSql as it stood
+                    // (2026-11-29, a shrink: SideEqualities writes no COUNT -- the test checker's own compare mode, which counted a side's kinds, was deleted that day)
                     "com.legend.lowering.Aggregates", "com.legend.lowering.CollectionLanes",
                     "com.legend.lowering.GraphAggDecorrelate", "com.legend.lowering.HostSideBatch",
                     "com.legend.lowering.KeyedCounts", "com.legend.lowering.KeyedPivot",

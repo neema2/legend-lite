@@ -841,16 +841,6 @@ public final class SideEqualities {
                 instantOfText(v))), new SqlExpr.NullLit(), SqlExpr.Reason.JUDGE);
     }
 
-    /** Whether a side's typed rows CTE ({@code cte}) holds no row: emptiness by the rows, never by the list (a database's
-     *  list of no rows is NULL on one and {@code []} on another: SQLite's json_group_array; batch 2's audit, HIGH 1). */
-    static SqlExpr noRows(String cte, SqlQuery rows) {
-        OutputCol one = new OutputCol("__one", SqlType.Scalar.BIGINT, false);
-        return SqlExpr.Call.of(SqlFn.NOT, new SqlExpr.Exists(new SqlSelect(List.of(new SqlSelect.Projection(
-                new SqlExpr.IntLit(1), "__one", one)), false, new SqlSource.Table(cte, cte, rows.outputs(), false,
-                java.util.Map.of(), com.legend.sql.NameQuoting.BARE), null, List.of(), null, null, List.of(), null,
-                null, List.of(one))));
-    }
-
     /** Whether two sides' typed rows carry their values alike: a Decimal the root writes as its text (a store-read
      *  Decimal's {@code DECIMAL_TEXT}, the value lane's egress) against a decimal value does not compare -- no typed
      *  member for the pair (the caller refuses it by name). */
@@ -907,14 +897,6 @@ public final class SideEqualities {
                 || kind == Type.Primitive.DATE_TIME;
     }
 
-    /** Whether {@code kind} is an exact number's: an Integer's or a Decimal's (the two are equal by their value). */
-
-    /** Whether values of kind {@code a} and of kind {@code b} are compared by their value: one kind, or two exact
-     *  numbers' (an Integer's and a Decimal's; the user's ruling of 2026-11-27). Any other two kinds are never equal. */
-    public static boolean oneValueKind(Type a, @com.legend.base.Nullable Type b) {
-        return a.equals(b) || b != null && EqualityFacts.exactNumber(a) && EqualityFacts.exactNumber(b);
-    }
-
     private static boolean wholeNumber(SqlType t) {
         return t == SqlType.Scalar.INTEGER || t == SqlType.Scalar.BIGINT;
     }
@@ -927,30 +909,28 @@ public final class SideEqualities {
     }
 
     /**
-     * A quantified equality judged element by element, TYPED (item 3's S4): {@code pairs}' rows, each element's two
-     * operands one {@code {first, second}} struct in the source's order; each element's verdict its two typed operands
-     * not distinct ({@code neverEqual}: kinds lite never calls equal, S127); the verdict that none fails, and where one
-     * does, the FIRST failing element's zero-based index and its two operands ride the failure. Null where the pairs'
-     * struct states no field types.
+     * A quantified equality judged element by element, TYPED (item 3's S4): {@code judged}'s rows, each element one
+     * {@code {first, second}} struct in the source's order -- {@code first} the PRODUCT's answer whether the
+     * element's two operands are the same ({@code VerdictQueries.judgedPairs}; nothing is compared here), {@code second}
+     * the two operands, a {@code {first, second}} struct. The verdict that none fails, and where one does, the FIRST
+     * failing element's zero-based index and its two operands ride the failure. Null where the struct states no
+     * field types.
      */
-    public static @com.legend.base.Nullable Compared perElement(SqlQuery pairs, Type expectedKind,
-            Type actualKind, boolean neverEqual) {
+    public static @com.legend.base.Nullable Compared perElement(SqlQuery pairs, Type expectedKind, Type actualKind) {
         OutputCol valueOut = pairs.outputs().get(0);
-        if (!(valueOut.type() instanceof SqlType.Struct st) || st.fields().size() != 2) {
+        if (!(valueOut.type() instanceof SqlType.Struct js) || !(fieldOf(js, "second") instanceof SqlType.Struct st)) {
             return null;
         }
-        SqlType ft = st.fields().stream().filter(f -> f.name().equals("first")).map(SqlType.Struct.Field::type)
-                .findFirst().orElse(null);
-        SqlType sdt = st.fields().stream().filter(f -> f.name().equals("second")).map(SqlType.Struct.Field::type)
-                .findFirst().orElse(null);
+        SqlType ft = fieldOf(st, "first");
+        SqlType sdt = fieldOf(st, "second");
         if (ft == null || sdt == null) {
             return null;
         }
         SqlQuery numbered = SideOrdinal.withOrdinal(pairs);
         SqlExpr value = SqlExpr.Column.of("__s", numbered.outputs(), valueOut.name());
-        SqlExpr first = SqlExpr.StructGet.of(value, "first");
-        SqlExpr second = SqlExpr.StructGet.of(value, "second");
-        SqlExpr ok = neverEqual ? new SqlExpr.BoolLit(false) : SqlExpr.Call.of(SqlFn.NULL_SAFE_EQUAL, first, second);
+        SqlExpr first = SqlExpr.StructGet.of(SqlExpr.StructGet.of(value, "second"), "first");
+        SqlExpr second = SqlExpr.StructGet.of(SqlExpr.StructGet.of(value, "second"), "second");
+        SqlExpr ok = SqlExpr.StructGet.of(value, "first");
         OutputCol okOut = new OutputCol("__ok", SqlType.Scalar.BOOLEAN, false);
         OutputCol fOut = new OutputCol("__f", ft, true);
         OutputCol sOut = new OutputCol("__x", sdt, true);
@@ -986,13 +966,18 @@ public final class SideEqualities {
                                 SqlType.Scalar.BIGINT, Type.Primitive.INTEGER, false)));
     }
 
+    private static @com.legend.base.Nullable SqlType fieldOf(SqlType.Struct struct, String name) {
+        return struct.fields().stream().filter(f -> f.name().equals(name)).map(SqlType.Struct.Field::type).findFirst()
+                .orElse(null);
+    }
+
     static SqlSource cross(SqlSource left, SqlSource right) {
         return new SqlSource.Join(left, right, SqlSource.Join.Kind.CROSS, null);
     }
 
     /** A side's typed rows ({@code cte}: {@code __o}, {@code __rn}) folded to one row: {@code __l}, its values in its own
      *  order -- the LIST reducer, which each database carries as it carries a list (H2: a JSON array) and exec decodes
-     *  as any list result. The list rides the failure's record; no verdict reads it (emptiness is the rows', noRows). */
+     *  as any list result. The list rides the failure's record; no verdict reads it (emptiness is the product's isEmpty). */
     static SqlQuery listed(String cte, SqlQuery rows) {
         OutputCol o = rows.outputs().get(0);
         OutputCol l = new OutputCol(LISTED, new SqlType.Array(o.type()), true);

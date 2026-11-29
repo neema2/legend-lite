@@ -142,6 +142,23 @@ public final class VerdictQueries {
         return new TypedMap(source, pairLam, new ExprType(pairType.type(), Multiplicity.Bounded.ZERO_MANY));
     }
 
+    /** {@code pairs} ({@link #pairsVector}'s), each element's pair beside the PRODUCT's answer whether its two operands
+     *  are the same: {@code pairs->map(p | pair(<the comparison an assertEquals means, of $p.first and $p.second>,
+     *  $p))}, each operand read once. The test checker reads that answer and compares nothing itself (the user,
+     *  2026-11-29: a test reflects what the product does). {@code twoTypes}: {@link #sameOnlyWhereBothEmpty}. */
+    public static TypedMap judgedPairs(TypedMap pairs, boolean twoTypes, SpecCompiler specs) {
+        TypedNativeCall paired = (TypedNativeCall) pairs.mapper().body().get(0);
+        ExprType pair = paired.info();
+        var p = new com.legend.compiler.spec.typed.TypedVariable("__p", pair);
+        TypedSpec expected = new TypedPropertyAccess(p, "first", paired.args().get(0).info());
+        TypedSpec actual = new TypedPropertyAccess(p, "second", paired.args().get(1).info());
+        ExprType judged = new ExprType(new Type.GenericType(PlatformTypes.PAIR,
+                List.of(Type.Primitive.BOOLEAN, pair.type()), List.of()), Multiplicity.Bounded.ONE);
+        TypedSpec same = twoTypes ? sameOnlyWhereBothEmpty(expected, actual, specs) : sameSides(expected, actual, specs);
+        return new TypedMap(pairs, new TypedLambda(List.of("__p"), List.of(paired.withChildren(List.of(same, p))
+                .withInfo(judged)), pairs.mapper().info()), new ExprType(judged.type(), Multiplicity.Bounded.ZERO_MANY));
+    }
+
     private static boolean one(TypedSpec n) {
         return n.info().multiplicity() instanceof Multiplicity.Bounded b && b.lower() == 1 && b.upper() != null
                 && b.upper() == 1;
@@ -530,8 +547,9 @@ public final class VerdictQueries {
                 holdsNothing(actual, specs)), Type.Primitive.BOOLEAN);
     }
 
-    /** {@code isEmpty(side)}, by the declaration its multiplicity takes. */
-    private static TypedSpec holdsNothing(TypedSpec side, SpecCompiler specs) {
+    /** {@code isEmpty(side)}, by the declaration its multiplicity takes: the condition an {@code assertEmpty}
+     *  means too, the product's own (the user, 2026-11-29: a test reflects what the product does). */
+    public static TypedSpec holdsNothing(TypedSpec side, SpecCompiler specs) {
         boolean one = side.info().multiplicity() instanceof Multiplicity.Bounded b && b.upper() != null && b.upper() <= 1;
         return declared(specs, one ? com.legend.builtin.Pure.IS_EMPTY__ANY_0_1 : com.legend.builtin.Pure.IS_EMPTY__T_MANY,
                 List.of(side), Type.Primitive.BOOLEAN);
@@ -549,6 +567,14 @@ public final class VerdictQueries {
     public static TypedSpec contained(TypedSpec collection, TypedSpec value, SpecCompiler specs) {
         return specs.comparedAsInAQuery(declared(specs, com.legend.builtin.Pure.CONTAINS__ANY_MANY__ANY_1,
                 List.of(collection, value), Type.Primitive.BOOLEAN));
+    }
+
+    /** A side an assert binds once, as a named value of {@code type} (one at most, or {@code many}): it stands for
+     *  the bound value in the condition the assert means, and tells the comparison nothing but its type (never
+     *  lowered: the planner binds it by identity). */
+    public static TypedSpec boundSide(String name, Type type, boolean many) {
+        return new com.legend.compiler.spec.typed.TypedVariable(name, new ExprType(type,
+                many ? Multiplicity.Bounded.ZERO_MANY : Multiplicity.Bounded.ZERO_ONE));
     }
 
     /** {@code side}, declared to hold exactly ONE value, shown as holding AT MOST one (the same expression, the

@@ -3,6 +3,7 @@
 package com.legend.testplan;
 
 
+import com.legend.testexecutionplan.RootLoop.Family;
 import com.legend.testexecutionplan.Verdicts;
 import com.legend.testexecutionplan.JsonGrammar;
 import com.legend.testexecutionplan.JudgeJson;
@@ -309,17 +310,9 @@ public final class DatabaseJudge {
                 ? com.legend.compiler.spec.VerdictQueries.sameElements(expected, actual, specs)
                 : com.legend.compiler.spec.VerdictQueries.sameSides(expected, actual, specs);
         com.legend.lowering.SideEqualities.Compared compared = com.legend.lowering.SideEqualities.boundOnce(
-                ePlan, eKind, atMostOne(expected), aPlan, aKind, atMostOne(actual), (e, a) -> {
-                    java.util.IdentityHashMap<TypedSpec, com.legend.sql.SqlExpr> values =
-                            new java.util.IdentityHashMap<>();
-                    values.put(expected, e.value());
-                    values.put(actual, a.value());
-                    java.util.IdentityHashMap<TypedSpec, com.legend.sql.SqlQuery> rows =
-                            new java.util.IdentityHashMap<>();
-                    rows.put(expected, e.rows());
-                    rows.put(actual, a.rows());
-                    return com.legend.planner.SidePlanner.overSides(same, values, rows, env.plan());
-                }, keysOfObjects(eSpec, env), keysOfObjects(aSpec, env));
+                ePlan, eKind, atMostOne(expected), aPlan, aKind, atMostOne(actual),
+                (e, a) -> overBound(same, expected, e, actual, a, env), keysOfObjects(eSpec, env),
+                keysOfObjects(aSpec, env));
         com.legend.lowering.VerdictSql.TypedRow typed = com.legend.lowering.VerdictSql.typed(compared, wantEqual,
                 true);
         // (a container holding an object: its record lists each keyed instance by its class and keys, as the host
@@ -329,6 +322,19 @@ public final class DatabaseJudge {
                 com.legend.lowering.EqForm.eitherHoldsAnObject(eSpec, aSpec)
                         || com.legend.lowering.EqForm.anObject(eSpec) && com.legend.lowering.EqForm.anObject(aSpec)
                         ? JudgmentFacts.keys(eSpec, aSpec, env.ctx()) : null), runOn);
+    }
+
+    /** {@code same}, the product's comparison of {@code expected} and {@code actual}, lowered by the product over the
+     *  two sides as they are bound: each typed node standing for its bound value and rows. */
+    private static com.legend.sql.SqlExpr overBound(TypedSpec same, TypedSpec expected,
+            com.legend.lowering.SideEqualities.Bound e, TypedSpec actual, com.legend.lowering.SideEqualities.Bound a,
+            BodyDriver.ExecEnv env) {
+        // (by identity: two sides written alike are two typed nodes that are equal as values)
+        var values = new java.util.IdentityHashMap<TypedSpec, com.legend.sql.SqlExpr>(java.util.Map.of(expected, e.value()));
+        var rows = new java.util.IdentityHashMap<TypedSpec, com.legend.sql.SqlQuery>(java.util.Map.of(expected, e.rows()));
+        values.put(actual, a.value());
+        rows.put(actual, a.rows());
+        return com.legend.planner.SidePlanner.overSides(same, values, rows, env.plan());
     }
 
     /** The keys a side of objects is recorded by (its class's, where it is a keyed class's), else null. */
@@ -589,42 +595,31 @@ public final class DatabaseJudge {
             return unjudged(name, side.why());
         }
         var sw = java.util.Objects.requireNonNull(side.side());
-        // the elements recorded by their kind where the side's canon names one primitive kind
+        // THE CONDITION THE ASSERT MEANS, isEmpty(c): the product's own answer, planned by the product's road (the
+        // user, 2026-11-29: a test reflects what the product does; until then the judge counted the side's rows or a
+        // graph's root objects itself). The side was planned above for the values an assertEmpty's failure lists
+        SideRows empty = planSide(com.legend.compiler.spec.VerdictQueries.holdsNothing(arg, specs), false, letPrefix,
+                specs, env, hook);
+        BodyDriver.WrappedSide answered = empty.side();
+        if (empty.why() != null || answered == null) {
+            return unjudged(name, "the side's emptiness: " + (empty.why() != null ? empty.why() : "no value"));
+        }
         com.legend.lowering.CanonRider r = side.rider();
+        boolean graphSide = sw.shape() == com.legend.plan.ResultShape.GRAPH;
         // (a side the types say is empty -- Nil, an empty literal's kind on its literal channel alone -- its own kind)
-        if (sw.shape() != com.legend.plan.ResultShape.GRAPH && r != null && !r.tdsWrapped() && com.legend.lowering.SideEqualities.emptyKind(
-                r.kinds().isEmpty() ? arg.info().type() : r.kinds().stream().allMatch(
-                com.legend.compiler.element.type.PlatformTypes::isNil) ? r.kinds().get(0) : oneKind(r), sw.plan())
-                instanceof com.legend.compiler.element.type.Type rk) {
-            // TYPED (item 3's S4): the side's values as one list, its emptiness the verdict, the list its failure's
-            com.legend.lowering.VerdictSql.TypedRow typed = com.legend.lowering.VerdictSql.typedEmpty(sw.plan(),
-                    rk, wantEmpty);
-            if (typed != null) {
-                return runTyped(name, typed, new com.legend.testexecutionplan.RootLoop.Report(
-                        com.legend.testexecutionplan.RootLoop.Family.EMPTY, wantEmpty, null, null, null, -1),
-                        side.on(env));
-            }
-        }
-        // TYPED (item 3's S4, the last families): a graph's count of root objects; assertEmpty's failure its root
-        // objects, assertNotEmpty's none (so it reads no element: every database spells it)
-        if (sw.shape() != com.legend.plan.ResultShape.GRAPH && !sw.plan().outputs().isEmpty()
-                && sw.plan().outputs().get(0).type() instanceof com.legend.sql.SqlType.Tagged) {
-            // TYPED (the audit of 946d16f2): a tagged side's rows, its values each its kind and its value
-            com.legend.lowering.VerdictSql.TypedRow tagged = com.legend.lowering.VerdictSql.typedEmptyTagged(sw.plan(),
-                    arg.info().type(), wantEmpty);
-            if (tagged != null) {
-                return runTyped(name, tagged, new com.legend.testexecutionplan.RootLoop.Report(
-                        com.legend.testexecutionplan.RootLoop.Family.EMPTY_TAGGED, wantEmpty, null, null, null, -1),
-                        side.on(env));
-            }
-        }
-        com.legend.lowering.VerdictSql.TypedRow graph = sw.shape() != com.legend.plan.ResultShape.GRAPH ? null
-                : wantEmpty ? com.legend.lowering.VerdictSql.typedEmptyGraph(sw.plan(), arg.info().type())
-                : com.legend.lowering.VerdictSql.typedNotEmptyGraph(sw.plan());
-        if (graph != null) {
-            return runTyped(name, graph, new com.legend.testexecutionplan.RootLoop.Report(wantEmpty
-                    ? com.legend.testexecutionplan.RootLoop.Family.EMPTY_GRAPH
-                    : com.legend.testexecutionplan.RootLoop.Family.EMPTY, wantEmpty, null, null, null, -1), side.on(env));
+        com.legend.compiler.element.type.Type rk = graphSide || r == null || r.tdsWrapped() ? null
+                : com.legend.lowering.SideEqualities.emptyKind(r.kinds().isEmpty() ? arg.info().type()
+                        : r.kinds().stream().allMatch(com.legend.compiler.element.type.PlatformTypes::isNil)
+                        ? r.kinds().get(0) : oneKind(r), sw.plan());
+        Family shape = graphSide ? Family.EMPTY_GRAPH : rk != null ? Family.EMPTY : !sw.plan().outputs().isEmpty()
+                && sw.plan().outputs().get(0).type() instanceof com.legend.sql.SqlType.Tagged ? Family.EMPTY_TAGGED
+                : null;
+        com.legend.lowering.VerdictSql.TypedRow typed = shape == null ? null : com.legend.lowering.VerdictSql
+                .typedEmpty(answered.plan(), sw.plan(), rk != null ? rk : arg.info().type(), wantEmpty, shape);
+        if (typed != null) {
+            // (an assertNotEmpty's failure names no value: the plain family's record reads none)
+            return runTyped(name, typed, new com.legend.testexecutionplan.RootLoop.Report(
+                    !wantEmpty && graphSide ? Family.EMPTY : java.util.Objects.requireNonNull(shape), wantEmpty, null, null, null, -1), side.on(env));
         }
         // no typed form: refused by name (item 3's S4, the sentence rows' deletion, 2026-11-22)
         return unjudged(name, sw.shape() == com.legend.plan.ResultShape.GRAPH
@@ -1016,7 +1011,9 @@ public final class DatabaseJudge {
                 @com.legend.base.Nullable AssertVerdicts.SpliceHook hook) {
             // the operand pairs planned as any side the database computes (no canon over the pair itself: each
             // operand is spelled by its own kind inside the verdict); one statement, the first failing element's words
-            SideRows vector = planSide(pairs, false, false, letPrefix, specs, env, hook);
+            SideRows vector = planSide(com.legend.compiler.spec.VerdictQueries.judgedPairs(
+                    (com.legend.compiler.spec.typed.TypedMap) pairs, twoTypes(expected.type(), actual.type(),
+                            env.ctx()), specs), false, false, letPrefix, specs, env, hook);
             if (vector.side() == null) {
                 return unjudged(name, java.util.Objects.requireNonNull(vector.why()));
             }
@@ -1026,7 +1023,7 @@ public final class DatabaseJudge {
                 // TYPED (item 3's S4): each element's two operands as their kinds type them, the first failing one's
                 // index and operands riding the failure; its record the host's row arm's
                 com.legend.lowering.VerdictSql.TypedRow typed = com.legend.lowering.VerdictSql.typedPerElement(
-                        vector.side().plan(), pe, pa, !com.legend.lowering.SideEqualities.oneValueKind(pe, pa));
+                        vector.side().plan(), pe, pa);
                 if (typed != null) {
                     return runTyped(name, typed, new com.legend.testexecutionplan.RootLoop.Report(
                             com.legend.testexecutionplan.RootLoop.Family.PER_ELEMENT, true, null, null, null, -1),
@@ -1217,12 +1214,20 @@ public final class DatabaseJudge {
             return unjudged(name, "json side: " + (je.why() != null ? je.why() : ja.why() != null ? ja.why() : jw.why()));
         }
         BodyDriver.WrappedSide r = jr == null ? null : jr.side();
-        com.legend.lowering.VerdictSql.TypedRow typed = r == null ? null
-                : com.legend.lowering.VerdictSql.typedJson(e.plan(), a.plan(), w.plan(), goldenText, r.plan());
-        if (r == null) {
-            // an ordered root, or a golden that is no array: the canonical documents compared whole
-            typed = com.legend.lowering.VerdictSql.typedJson(e.plan(), a.plan(), w.plan(), goldenText, null);
-        }
+        // THE COMPARISON IS THE PRODUCT'S (the user, 2026-11-29): the two canonical texts by its == of two Strings;
+        // an unordered root's elements by its hasSameElements of two lists of Strings. An ordered root, or a golden
+        // that is no array: the canonical documents compared whole
+        TypedSpec eNode = com.legend.compiler.spec.VerdictQueries.boundSide(
+                com.legend.compiler.spec.VerdictQueries.EXPECTED,
+                com.legend.compiler.element.type.Type.Primitive.STRING, r != null);
+        TypedSpec aNode = com.legend.compiler.spec.VerdictQueries.boundSide(
+                com.legend.compiler.spec.VerdictQueries.ACTUAL,
+                com.legend.compiler.element.type.Type.Primitive.STRING, r != null);
+        TypedSpec same = r != null ? com.legend.compiler.spec.VerdictQueries.sameElements(eNode, aNode, specs)
+                : com.legend.compiler.spec.VerdictQueries.sameSides(eNode, aNode, specs);
+        com.legend.lowering.VerdictSql.TypedRow typed = com.legend.lowering.VerdictSql.typedJson(e.plan(), a.plan(),
+                w.plan(), goldenText, r == null ? null : r.plan(),
+                (es, as) -> overBound(same, eNode, es, aNode, as, env));
         // (a dialect that cannot place the root's element rows refuses the body by name where it renders the row: no
         // whole-document comparison stands in for the multiset, the audit of 946d16f2)
         if (typed == null) {

@@ -151,7 +151,13 @@ class OneEqualityLedgerTest {
     // deleted -- its own comparison of two values, row against row. The assert is a condition like any other and
     // the product's forAll and contains answer it (on H2, which has no list functions, the database checker
     // refuses it by name and the host judges: the user's rule of that day for a gap that is H2's own).
-    private static final int LINES = 12_441;
+    // 12,441 -> 12,407 (2026-11-29, every assert's verdict from the product, the user's goal of that day: "the
+    // tests actually reflect and TEST what the product/platform actually does not its own implementation of what
+    // the product does"): the per-element assert reads the product's == of each element's two operands (its own
+    // IS NOT DISTINCT FROM and its "kinds never equal" rule deleted); assertEmpty and assertNotEmpty read the
+    // product's isEmpty (the checker's count of a side's rows and its count of a graph's root objects deleted);
+    // assertJsonStringsEqual's two comparisons are the product's == of two Strings and its hasSameElements.
+    private static final int LINES = 12_407;
 
     /** The ceiling of the CLEAN equality's own classes ({@link #CLEAN_EQUALITY}), counted apart from the
      *  old code (the user, 2026-11-28: "Yes own pin for new classes"; the ceiling ruled the same day with the design,

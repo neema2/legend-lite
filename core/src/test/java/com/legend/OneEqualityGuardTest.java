@@ -143,7 +143,9 @@ class OneEqualityGuardTest {
             // its own is found by EqSame.overMapKeys)
             Map.entry("lowering/Scalars.java", 13),
             // (the census: the user's values 5, the plan's own 18)
-            Map.entry("lowering/SideEqualities.java", 22),
+            // 22 -> 11 (2026-11-29, every assert's verdict from the product: the checker's own compare mode, its
+            // subset fold and its per-element comparison deleted; what is left is named by method, CHECKER below)
+            Map.entry("lowering/SideEqualities.java", 11),
             // (the census: the plan's own 1)
             Map.entry("lowering/SnapshotEnvelope.java", 1),
             // (the census: the plan's own 1)
@@ -155,7 +157,10 @@ class OneEqualityGuardTest {
             // (the census: the plan's own 1)
             Map.entry("lowering/ValueCollections.java", 1),
             // (the census: the user's values 6, the plan's own 9, reads a comparison 1)
-            Map.entry("lowering/VerdictSql.java", 17),
+            // 17 -> 14 (2026-11-29, every assert's verdict from the product: the emptiness asserts read the
+            // product's isEmpty, the JSON assert the product's == and hasSameElements; what is left is named by
+            // method, CHECKER below)
+            Map.entry("lowering/VerdictSql.java", 14),
             // (the census: the user's values 1, the plan's own 13, the store's language 4)
             Map.entry("testdatagen/TestDataPlanner.java", 15));
 
@@ -191,6 +196,69 @@ class OneEqualityGuardTest {
             Map.entry("sql/dialect/Snowflake.java", 1),
             Map.entry("sql/dialect/WholePartitionOrderedSets.java", 1),
             Map.entry("sql/dialect/WindowAggregatesAsCorrelated.java", 1));
+
+    /**
+     * THE TEST CHECKER COMPARES NOTHING OF ITS OWN (the user, 2026-11-29: "the tests actually reflect and TEST what
+     * the product/platform actually does not its own implementation of what the product does (except the java host
+     * which is exactly explicitly that carved out exception as a check on the product)"). An assert's verdict under
+     * the database checker is the product's own function: the condition the assert means, lowered by the product
+     * over the assert's sides ({@code planner.SidePlanner.over}, {@code overSides}) or planned as a side whose one
+     * Boolean the checker reads. So in the checker's SQL a comparing instruction stands only in the methods named
+     * here, each with what it compares -- default deny: a method not named that writes one fails this test.
+     * Two are comparisons of the user's values the checker still makes itself, named exceptions: TABLES (two
+     * tables' cells and rows) and assertError's match of the raised error. {@code assertEqWithinTolerance}'s
+     * arithmetic ({@code VerdictSql.typedTolerance}: a subtraction and an ordering, no instruction of this guard's)
+     * is the third, recorded in docs/records/edition-homework/step-6b/ONE-EQUALITY-BURNDOWN.md.
+     */
+    private static final Map<String, Map<String, String>> CHECKER = Map.of(
+            "lowering/VerdictSql.java", Map.of(
+                    "answered", "reads the product's one Boolean as the assert wants it",
+                    "typedInstanceOfHeld", "reads the product's one Boolean (instanceOf, planned as a side)",
+                    "typedAllOf", "reads the product's Booleans: none is otherwise than wanted",
+                    "comparesSides", "reads whether the product's lowering compared whole sides: writes nothing",
+                    "pick", "the plan's own: the cell at a row's position",
+                    "typedTdsEquivalent", "EXCEPTION, tables: two tables' cells within a tolerance, row by row",
+                    "assertError", "EXCEPTION, assertError: the raised error's text, line and column"),
+            "lowering/SideEqualities.java", Map.of(
+                    "whereNoList", "the plan's own: whether a side typed when the query runs holds nothing",
+                    "writtenKindIs", "the plan's own: which kind of Date a written text is, for the record",
+                    "unsignedYear", "the plan's own: a written Date's sign, for the record",
+                    "instantOfText", "the plan's own: whether a written Date has a time, for the record",
+                    "kindedRows", "the plan's own: a tagged value's kind picked by its tag, for the record",
+                    "grids", "EXCEPTION, tables: two tables' rows in order or in any order"));
+
+    /** A method's declaration in the checker's files: at the class's own indent, its name before its parameters. */
+    private static final Pattern METHOD = Pattern.compile("^ {4}(?! )(?:(?:public|private|protected|static|final)\\s+)*"
+            + "(?:@[\\w.]+\\s+)*[\\w.<>\\[\\], ?@]+?\\s+(\\w+)\\s*\\(");
+
+    @Test
+    void theTestCheckerComparesNothingOfItsOwn_onlyTheNamedMethodsWriteAComparison() throws IOException {
+        List<String> wrong = new ArrayList<>();
+        for (Map.Entry<String, Map<String, String>> file : CHECKER.entrySet()) {
+            String method = null;
+            java.util.Set<String> seen = new java.util.TreeSet<>();
+            for (String line : Files.readAllLines(SourceFiles.file(ROOT + "/" + file.getKey()))) {
+                Matcher d = METHOD.matcher(line);
+                if (d.find()) {
+                    method = d.group(1);
+                }
+                if (MENTIONS.matcher(line).find()) {
+                    seen.add(String.valueOf(method));
+                    if (!file.getValue().containsKey(method)) {
+                        wrong.add(file.getKey() + ": " + method + " writes a comparison: " + line.trim());
+                    }
+                }
+            }
+            for (String named : file.getValue().keySet()) {
+                if (!seen.contains(named)) {
+                    wrong.add(file.getKey() + ": " + named + " writes no comparison now: take it off the list");
+                }
+            }
+        }
+        assertTrue(wrong.isEmpty(), "the test checker compares nothing of its own: an assert's verdict is the product's"
+                + " own function over the assert's sides (VerdictQueries builds the condition, SidePlanner lowers it)."
+                + " Not on the named list:\n  " + String.join("\n  ", wrong));
+    }
 
     @Test
     void onlyTheEqualityClassesWriteAComparison_everyOtherPlaceIsPinnedAndOnlyShrinks() throws IOException {

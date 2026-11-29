@@ -534,3 +534,52 @@ compile error for a date against another type, as on DuckDB), 7,850 that did not
 (built next: G1 only the equality classes emit a comparison; G2 the deleted paths stay deleted -- in
 `OneEqualityLedgerTest` since `7fec4f174`; G3 the grid's counts as a ratchet, wrong answers and contradictions at
 zero; G4 the two checkers agree but for a named list; G5 the test planner reaches the lowering one way)
+
+## 6. Every assert's verdict from the product (2026-11-29)
+
+The user's goal, that day: "The main thing I wanted was the tests not to have special logic outside of the project -
+so the tests actually reflect and TEST what the product/platform actually does not its own implementation of what the
+product does (except the java host which is exactly explicitly that carved out exception as a check on the product)".
+And the rule for what a move exposes: a wrong answer or an error on DuckDB is a product bug and is fixed in the
+product; a refusal that is H2's own (no list functions) is accepted, recorded, and the Java host judges there.
+
+Under the database checker an assert's verdict is now the product's own function: the Pure condition the assert
+means is built by `compiler.spec.VerdictQueries` and lowered by the product (`planner.SidePlanner.over`,
+`overSides`), or planned as a side whose one Boolean the checker reads. The checker still builds the row that
+carries the failure's values; it decides nothing.
+
+| Assert | Its verdict is | Since |
+|---|---|---|
+| `assert`, `assertFalse` | the condition, planned by the product | before step 6 |
+| `assertEquals`, `assertNotEquals`, `assertEq`, `assertNotEq` | the product's `==` over the two sides bound once | step 6B, slice 6 |
+| `assertSameElements` | the product's `hasSameElements` | step 6B, slice 6 |
+| `assertContains`, `assertNotContains` | the product's `contains` | 2026-11-29 |
+| `assertSize` | the product's `size` and `==` | 2026-11-26 |
+| `assertInstanceOf`, `assertIs` | the product's `instanceOf` (its static answer, or its native planned as a side) | before step 6 |
+| a `forAll` over `contains` (the subset idiom) | the product's `forAll` and `contains` (the checker's own fold deleted) | 2026-11-29 |
+| an `assertEquals` inside a `forAll`, element by element | the product's `==` of each element's two operands (`VerdictQueries.judgedPairs`) | 2026-11-29 |
+| `assertEmpty`, `assertNotEmpty` | the product's `isEmpty` (the checker's count of rows and of a graph's root objects deleted) | 2026-11-29 |
+| `assertJsonStringsEqual` | the product's `==` of the two canonical texts; an unordered root by its `hasSameElements` | 2026-11-29 |
+
+Each move was probed before and after under both checkers on DuckDB and H2 (46 test bodies in all): every outcome
+and every failure message is the same. The grid is unchanged.
+
+**Named exceptions** (the guard `OneEqualityGuardTest.theTestCheckerComparesNothingOfItsOwn...` lists the methods
+that may write a comparing instruction in the checker's SQL, default deny):
+
+| What | Why it is still the checker's own |
+|---|---|
+| Tables: `assertEquals` of two tables, `assertTdsEquivalent`-style checks (`SideEqualities.grids`, `VerdictSql.typedTdsEquivalent`) | tables are the named exception of the whole program (N2): one comparison shared by a query and the checker, with its own cell rule |
+| `assertError` | test only: matches the raised error's text, line and column; the product has no such function |
+| `assertEqWithinTolerance` | OPEN, the user's decision (below) |
+| The canonical form of `assertJsonStringsEqual` (keys sorted, compact) | the assert's own definition; the product has no "same JSON document" function. The comparison of the two canonical texts is the product's |
+
+**Open for the user: `assertEqWithinTolerance`.** Today the checker computes `|expected - actual| <= tolerance` in
+one number type (all three whole numbers: BIGINT; a Float among them: DOUBLE; else DECIMAL; the ruling of
+2026-11-03), which is Pure's answer. Written as the product's own `abs($expected - $actual) <= $tolerance` over
+values declared `Number`, lite's ordering rule of 2026-11-27 applies: an exact number and a Float of the same value
+are ordered by family, the exact one first. So where the difference is a Float and equals a whole-number tolerance
+exactly, the product answers false and Pure true: `assertEqWithinTolerance(1.5, 2.5, 1)` would fail (probed:
+`abs(1.5 - 2.5)->cast(@Number) <= 1->cast(@Number)` is false on DuckDB). Not built; it changes an answer away from
+Pure, so it is the user's to rule. Recommended: keep it as it is (a named exception: it is arithmetic and an
+ordering, no equality, and its answer is Pure's).
