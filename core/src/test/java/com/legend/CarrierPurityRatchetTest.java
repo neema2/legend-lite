@@ -130,7 +130,12 @@ class   CarrierPurityRatchetTest {
             // 4 -> 3 (2026-11-06, the corpus's strictdate::testProject): a list over its rows has ONE construction
             // (ValueCollections.overCells: every array one ordered aggregate over the cells, the rank struct's too),
             // the row-major flatten's and the sort's over its renumbered cells (TaggedLists.sortRows).
-            "new SqlExpr\\.OrderedListAgg\\(", 3,
+            // 3 -> 4 (2026-11-29, the one-equality plan's phase 0, a temporary ceiling at the measured count, the
+            // user: "Pins are okay"): a list bound as rows and compared whole is gathered channel by channel,
+            // each one ordered aggregate over its cells (EqOverRows.listOverRows), as ValueCollections.overCells
+            // gathers a list; phase 3's one rule reads rows through one adapter and the final number goes back to
+            // the user then.
+            "new SqlExpr\\.OrderedListAgg\\(", 4,
             // 136→137 (2026-08-19): ListEncodings.map's LIST_GET — the
             // map SEMANTIC NODE's wire-shape rule (a to-one result
             // unwraps from its singleton transform; Phase 4 channel B),
@@ -231,7 +236,13 @@ class   CarrierPurityRatchetTest {
             // net of the old object comparison's five deleted functions (InstanceEquality 497 -> 307 lines). The
             // dialects' own writing of these (H2 and the others with no list functions refuse them by name) is the
             // scale-out step. To the user at landing.
-            "SqlFn\\.LIST_", 182,
+            // 182 -> 195 (2026-11-29, the one-equality plan's phase 0, a temporary ceiling at the measured count,
+            // the user: "Pins are okay"): after the two reverts the clean classes hold EqForm 4, EqSame 8 (an
+            // object's typed leaves, list by list), EqTagged 15 (a mixed list's elements compared in place; a
+            // one-kind list read as variants beside a variant list), InstanceEquality 5 -> 1. Phase 3's one rule
+            // asks the dialect for an element's key, so these sites go to the dialects; the final number goes back
+            // to the user at the end of phase 3.
+            "SqlFn\\.LIST_", 195,
             // 12→13 (disagree-9 burn 2026-08-31): staticTemporalText
             // SEE-THROUGH pattern-MATCHES the existing literal-list
             // egress (UNNEST/LIST_FILTER wrappers) to restore written

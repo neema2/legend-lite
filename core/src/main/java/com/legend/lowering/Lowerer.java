@@ -654,8 +654,8 @@ public final class Lowerer {
                     && !PlatformTypes.isVariant(ct) && !PlatformTypes.isNil(ct) && classLayout.apply(ct).isEmpty()
                     && c.elements().stream().anyMatch(this::comparedByMoreThanItsJson)
                     && EqSame.objectsUnderAny(side) == null) {
-                throw new NotImplementedException(callee.substring(callee.lastIndexOf(':') + 1) + " over a list that"
-                        + " holds an object or a container beside values of other types: no rule compares it yet"
+                throw new NotImplementedException(callee + " over a list that holds an object or a container beside"
+                        + " values of other types: no rule compares it yet"
                         + " (each element is carried as its JSON, which is not what an object is compared by) --"
                         + " compare the objects and the other values apart");
             }
