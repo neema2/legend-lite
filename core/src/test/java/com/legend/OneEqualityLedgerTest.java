@@ -157,11 +157,12 @@ class OneEqualityLedgerTest {
     // IS NOT DISTINCT FROM and its "kinds never equal" rule deleted); assertEmpty and assertNotEmpty read the
     // product's isEmpty (the checker's count of a side's rows and its count of a graph's root objects deleted);
     // assertJsonStringsEqual's two comparisons are the product's == of two Strings and its hasSameElements.
-    // 12,407 -> 12,400 (2026-11-29, the user: "You need to move all the asserts - including tolerance tables"):
-    // assertEqWithinTolerance is the Pure condition it means, typed by the type-checker and lowered by the product
-    // (the judge's own subtraction, ordering and choice of a number type deleted); an assert of two tables takes
-    // the one entry the product's == of two tables takes; assertEmpty reads its side once.
-    private static final int LINES = 12_400;
+    // 12,407 -> 12,387 (2026-11-29, the user: "You need to move all the asserts - including tolerance tables"):
+    // assertEqWithinTolerance is the Pure condition it means, abs($e - $a) - $t <= 0 (no kind cast: the user's
+    // "Go" of that day), typed by the type-checker and lowered by the product -- the judge's own subtraction,
+    // ordering and choice of a number type deleted; an assert of two tables takes the one entry the product's
+    // == of two tables takes; assertEmpty reads its side once.
+    private static final int LINES = 12_387;
 
     /** The ceiling of the CLEAN equality's own classes ({@link #CLEAN_EQUALITY}), counted apart from the
      *  old code (the user, 2026-11-28: "Yes own pin for new classes"; the ceiling ruled the same day with the design,

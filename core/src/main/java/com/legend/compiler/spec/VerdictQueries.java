@@ -503,32 +503,23 @@ public final class VerdictQueries {
     /** The name {@code assertEqWithinTolerance}'s tolerance stands under in the condition it means. */
     public static final String TOLERANCE = "t";
 
-    /** {@code abs($e - $a) <= $t}: the condition an {@code assertEqWithinTolerance} means, written as Pure and typed
-     *  by the type-checker over the three sides as named values ({@link SpecCompiler#typeConditionAsInAQuery}), so
-     *  its arithmetic and its ordering are the product's (the user, 2026-11-29). A tolerance written as a number
-     *  literal stands as that literal, which reads as the type it is written against (1 is a Float beside 1.5 and
-     *  2.5); any other ordering across the two number families is lite's refusal, or a door's own function. */
-    public static TypedSpec withinTolerance(TypedSpec expected, TypedSpec actual, TypedSpec tolerance,
-            SpecCompiler specs) {
-        com.legend.protocol.spec.ValueSpecification t = tolerance instanceof com.legend.compiler.spec.typed.TypedCInteger i
-                ? new com.legend.protocol.spec.CInteger(i.value())
-                : tolerance instanceof com.legend.compiler.spec.typed.TypedCFloat f
-                ? new com.legend.protocol.spec.CFloat(f.value(), f.exact(), null)
-                : tolerance instanceof com.legend.compiler.spec.typed.TypedCDecimal d
-                ? new com.legend.protocol.spec.CDecimal(d.value()) : new com.legend.protocol.spec.Variable(TOLERANCE);
-        var abs = new com.legend.protocol.spec.AppliedFunction(com.legend.builtin.Pure.ABS__NUMBER_1.qualifiedName(), List.of(
-                com.legend.protocol.spec.AppliedFunction.infixRun(PlatformTypes.MINUS, List.of(new com.legend.protocol
-                        .spec.Variable(EXPECTED), new com.legend.protocol.spec.Variable(ACTUAL)))), List.of());
+    /** {@code abs($e - $a) - $t <= 0}: the condition an {@code assertEqWithinTolerance} means (legend-pure's
+     *  {@code abs($e - $a) <= $t}, the tolerance taken to the left), written as Pure and typed by the type-checker
+     *  over the three numbers as named values of their kinds ({@link SpecCompiler#typeConditionAsInAQuery}): its
+     *  arithmetic and its ordering are the product's (the user, 2026-11-29: "Go"). The subtraction mixes number
+     *  kinds as any arithmetic does and the written 0 reads as the kind it stands against, so no kind is cast and
+     *  no ordering crosses the two number families: whole numbers stay whole, Decimals exact. */
+    public static TypedSpec withinTolerance(Type expected, Type actual, Type tolerance, SpecCompiler specs) {
+        java.util.function.BinaryOperator<com.legend.protocol.spec.ValueSpecification> less = (l, r) ->
+                com.legend.protocol.spec.AppliedFunction.infixRun(PlatformTypes.MINUS, List.of(l, r));
+        var abs = new com.legend.protocol.spec.AppliedFunction(com.legend.builtin.Pure.ABS__NUMBER_1.qualifiedName(),
+                List.of(less.apply(new com.legend.protocol.spec.Variable(EXPECTED),
+                        new com.legend.protocol.spec.Variable(ACTUAL))), List.of());
         return specs.typeConditionAsInAQuery(new com.legend.protocol.spec.AppliedFunction(
-                com.legend.builtin.Pure.LESS_THAN_EQUAL__NUMBER_1__NUMBER_1.qualifiedName(), List.of(abs, t), List.of(),
-                null, false, false, true),
-                java.util.Map.of(EXPECTED, expected.info(), ACTUAL, actual.info(), TOLERANCE, tolerance.info()));
-    }
-
-    /** {@code args} once {@link #withinTolerance} is typed and lite's comparison across types in it refused. */
-    public static List<TypedSpec> toleranceTyped(List<TypedSpec> args, SpecCompiler specs) {
-        CrossTypeComparisons.refuse(List.of(withinTolerance(args.get(0), args.get(1), args.get(2), specs)));
-        return args;
+                com.legend.builtin.Pure.LESS_THAN_EQUAL__NUMBER_1__NUMBER_1.qualifiedName(), List.of(less.apply(abs,
+                        new com.legend.protocol.spec.Variable(TOLERANCE)), new com.legend.protocol.spec.CInteger(0L)),
+                List.of(), null, false, false, true), java.util.Map.of(EXPECTED, scalar(expected), ACTUAL,
+                        scalar(actual), TOLERANCE, scalar(tolerance)));
     }
 
     /** The name an assert's EXPECTED side stands under in the condition it means ({@link #sameValue}). */

@@ -804,10 +804,9 @@ public final class DatabaseJudge {
         com.legend.compiler.element.type.Type ak = numberKind(a);
         com.legend.compiler.element.type.Type tk = numberKind(t);
         if (ek != null && ak != null && tk != null) {
-            // THE CONDITION THE ASSERT MEANS, abs($e - $a) <= $t (the user, 2026-11-29): typed by the type-checker
+            // THE CONDITION THE ASSERT MEANS, abs($e - $a) - $t <= 0 (the user, 2026-11-29): typed by the type-checker
             // and lowered by the product over the three sides, each read once; a side that holds no value fails
-            TypedSpec within = com.legend.compiler.spec.VerdictQueries.withinTolerance(args.get(0), args.get(1),
-                    args.get(2), specs);
+            TypedSpec within = com.legend.compiler.spec.VerdictQueries.withinTolerance(ek, ak, tk, specs);
             com.legend.lowering.VerdictSql.TypedRow typed = com.legend.lowering.VerdictSql.typedOverValues(List.of(
                     new com.legend.lowering.VerdictSql.ValueSide(com.legend.compiler.spec.VerdictQueries.EXPECTED,
                             com.legend.lowering.VerdictSql.TYPED_EXPECTED,

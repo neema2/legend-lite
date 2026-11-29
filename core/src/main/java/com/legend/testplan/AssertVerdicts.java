@@ -969,10 +969,7 @@ public final class AssertVerdicts {
             // (an Integer beside a Decimal is never eq, whatever the two values: the user's ruling of 2026-11-29)
             case ASSERT_EQ -> args.size() < 2 ? null : com.legend.lowering.EqSame.ofTwoExactTypes(args.get(0),
                     args.get(1)) ? HostJudge.planNeverEq(args, hook) : HostJudge.planEq(args, letPrefix, env, hook);
-            // (the condition the assert means is typed under either checker: an ordering across the two number
-            // families is the body's compile error at lite's door, whoever judges it)
-            case ASSERT_EQ_WITHIN_TOLERANCE -> args.size() < 3 ? null : HostJudge.planTolerance(
-                    com.legend.compiler.spec.VerdictQueries.toleranceTyped(args, specs), hook);
+            case ASSERT_EQ_WITHIN_TOLERANCE -> args.size() < 3 ? null : HostJudge.planTolerance(args, hook);
             case ASSERT, ASSERT_FALSE -> args.isEmpty() ? null
                     : HostJudge.planCondition(name, args.get(0), fn == NativeFn.Verdict.ASSERT, hook);
             // the type named by a reference, so the judgment never meets a computed type (S3)
