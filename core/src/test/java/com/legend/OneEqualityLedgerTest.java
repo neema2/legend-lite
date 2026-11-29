@@ -73,7 +73,17 @@ class OneEqualityLedgerTest {
     // 13,645 -> 13,644, 2026-11-28, the first fix of the port's step 1 (a date against a type that is no date is two
     // types: a written year is typed the abstract Date): seven lines in the type rule, paid for by the registry's
     // dead method (Comparisons.aDoors, no caller in main since slice 7) and the sentence that described it.
-    private static final int LINES = 13_644;
+    // 13,644 -> 13,585, 2026-11-29, the clean equality's first deletions: the old object comparison's list functions
+    // (contains, removeDuplicates, isDistinct, indexOf, the comparison of two lists of objects: InstanceEquality 497
+    // -> 307 lines) are the form functions' now (lowering/EqFunctions, counted apart below); the other counted
+    // files grew by 130 lines of callers and of the judges' "an assert is the comparison it means".
+    private static final int LINES = 13_585;
+
+    /** The ceiling of the CLEAN equality's own classes ({@code lowering/EqFunctions.java}), counted apart from the
+     *  old code (the user, 2026-11-28: "Yes own pin for new classes"; the ceiling ruled the same day with the design,
+     *  its ruling C: 1,500 lines for the first step). The old code only shrinks; the clean classes may grow to this
+     *  and no further without the user's word. */
+    private static final int CLEAN_EQUALITY_CEILING = 1_500;
 
     /** The lines of the compatibility doors' comparison rules ({@code lowering/AsWritten.java}) and of the relation
      *  they compare by ({@code lowering/KindFamilies.java}): every line of comparison code that is not lite's own
@@ -109,6 +119,9 @@ class OneEqualityLedgerTest {
                 + " (docs/records/edition-homework/step-6b/ONE-EQUALITY-FINISH-LINE.md)");
         assertEquals(LINES, lines, "the code that compares shrank to " + lines + ": lower the pin in this change, so"
                 + " the ledger says what is true");
+        int clean = Files.readAllLines(source("lowering/EqFunctions.java")).size();
+        assertTrue(clean <= CLEAN_EQUALITY_CEILING, "the clean equality's classes are " + clean + " lines, over their"
+                + " ceiling of " + CLEAN_EQUALITY_CEILING + ": up only on the user's own word, quoted beside it");
         long doors = Files.readAllLines(source("lowering/AsWritten.java")).size()
                 + Files.readAllLines(source("lowering/KindFamilies.java")).size();
         assertTrue(doors <= DOORS_RULES_LINES, "the compatibility doors' comparison rules are " + doors + " lines,"
