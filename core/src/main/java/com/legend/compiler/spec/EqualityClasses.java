@@ -150,7 +150,7 @@ public final class EqualityClasses {
     private static Type held(TypedSpec side) {
         Type t = side.info().type();
         if (side instanceof com.legend.compiler.spec.typed.TypedCast c && !c.wire() && c.target().equals(t)
-                && EqualityFacts.declaredOpen(t)) {
+                && EqualityFacts.declaredOpen(t) && EqualityFacts.castNeverFails(c.source().info().type(), t)) {
             // (a cast DOWN from Any names no held type either: its source's is Any, which has no class here)
             return held(c.source());
         }

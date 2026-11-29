@@ -92,6 +92,61 @@ ruled. NOT yet done: folding the old equality code (`Equalities`, `TaggedLists`,
 `InstanceEquality`) into the equality classes and unifying what is inside them -- the rule is in one fenced place
 now, but still written once for each way a value is carried.
 
+**PHASE 4, THE WRONG ANSWERS ON DUCKDB (2026-11-29, branch `claude/one-equality-p2`).** Judged by the grid, cell by
+cell against the commit before (no cell newly wrong; every cell that stopped answering named below), the guards and
+the size pins. Pure's side of every row is read from the pinned sources
+(`pure-equality-definitions-2026-11-29.md`).
+
+| What was wrong | Why | The fix, and where it lives |
+|---|---|---|
+| `removeDuplicatesBy(x\|$x)` and `removeDuplicates` with `{a, b \| $a == $b}` kept two keyed objects of one key | they compared the whole record | both are `removeDuplicates`: `EqSame.overForms` |
+| A map kept two keys for two keyed objects of one key, and did not find a value by a third | the database compares a key as the record it holds | `EqSame.overMapKeys`: `get` and `keys` by the keys' forms, the last entry of a key its value |
+| `[1->cast(@Number), 1.0->cast(@Number)]` was one element under `removeDuplicates`, `isDistinct`, `distinct`, `union` | a list of upcast literals was the database's one promoted type | a mixed list reads every element through the upcast its author wrote (`EqForm.held`) |
+| `distinct` over a mixed list was refused, or compared JSON text | it was a copy of `removeDuplicates`' rule without its mixed-list reading | `distinct` IS `removeDuplicates`' rule; the copy is deleted |
+| Dates built at two precisions (to the hour, to the minute) stayed two under the dedup functions | their texts were compared | by their forms, as `==` and `contains` compare them: `EqForm.formsOfDates`, `EqForm.firstOfEach` |
+| `1 == %2020-01-01->cast(@Number)` answered false | the type-checker read through any cast to an abstract type | one fact for the type-checker and the lowering: `EqualityFacts.castNeverFails`; a cast that can fail keeps its raise |
+| A written map's lookup did not find `%10:00:00` under `%10:00:00.000` | the compiler compared two written keys by their text | the fold rule: the compiler answers only the certain pairs (the same token; two types never equal), the last entry of a key; any other lookup is the database's (`LiteralUnroll.spelledLookup`) |
+| `removeDuplicates` and `isDistinct` raised an internal error over a computed date beside a written one | a mixed list could not name the computed date's kind | it declines, and the list is compared by its dates' forms |
+| The test checker's `assertNotContains` compared printed records where a container holds an object | only `assertContains` asked the product's membership there | one arm for both asserts (`AssertVerdicts`) |
+| The grid expected `assertEq` of two keyed objects to pass | `eq` is identity | the grid's expected answer for `assertEq` is `eq`'s |
+
+Measured on the grid (3,426 comparisons, 80,124 outcomes a database), this step against the commit before:
+
+| | DuckDB | H2 |
+|---|---|---|
+| Places with a wrong answer | 365 -> 123, none new | 420 -> 402, 2 new |
+| Places that fail | 1,139 -> 952, none new | 1,276 -> 1,247, none new |
+| Places refused by name | 3,960 -> 3,148 | 20,773 -> 20,812 |
+| The pin: comparisons not right in every place, wrong lines, contradictions | 1,259 / 144 / 118 -> 1,228 / 44 / 21 | 2,303 / 57 / 37 -> 2,304 / 49 / 29 |
+
+About 800 places on DuckDB that were refused (`distinct` and `union` over a mixed list) now answer, and answer
+right. The ledger: the old comparison code 12,732 -> 12,731; the clean classes 1,273 lines (ceiling 1,500). No
+lean-SQL baseline moved. One ceiling rose with a dated note, for the user at the end: the list instructions written
+in the lowering, 193 -> 198 (a map's lookup by its keys' forms). The guard now sees a map's lookup too
+(`MAP_EXTRACT`; its two existing sites pinned).
+
+**What this step cost on H2, by name.** (1) Two places newly wrong: the test checker's `assertNotContains` over a
+Decimal, or a Pair, in a list in a Pair now asks the product's membership, as `assertContains` did already, and H2's
+answer for a list it holds as text is wrong there (H2's lists: deferred by the user). (2) Five written-map lookups
+that the compiler used to answer are refused by name on H2 (`LIST_GET reached a dialect without a list encoding`):
+two Floats, two times, two date-times of other written values, and a date-time a millisecond apart. The compiler
+compared their written tokens, which the fold rule forbids for these kinds; on DuckDB the database answers them.
+That is the pin's first number on H2 rising by one, which is the user's to confirm.
+
+**Still wrong on DuckDB after this step (123 places), by cause.** A computed number beside a literal of the other
+family in one list under the dedup functions and `union` (the list is the database's one promoted type: six
+comparisons); a time beside its own text in a list of `Any` (the mixed list has no kind for a time, so the JSON
+texts are compared); `union` of two one-element lists of two number families; a map's keys typed `Any` holding 1
+and 1.0D, and dates built at two precisions as a map's keys; the test checker reading a Decimal column as 2, and an
+enumeration and the String of its name through `Any` as the same; and the 32 table places (`in` and `equalAny`
+over a table, united columns), which are named exceptions until ruled. Found beside it, not an equality:
+`[1, 1.5]->map(x|$x + 1)` fails on DuckDB (a mixed Number list is carried as JSON and the addition has no type).
+
+**The real build of the step before (`967a5280a`, the worker's round 17):** the build, ErrorProne and NullAway
+clean; the local gate green but for one guard, a pin that had to follow the membership rules from `Scalars` to
+`EqMember` (`CompatConstantPoolTest`, moved here with a dated note); the pin tests 10 of 10; PCT on DuckDB, H2 and
+channel B 25 of 25, every size ratchet holding.
+
 **Corrections to section 0.** B3: most asserts are already on the one road -- `assertEquals`, `assertNotEquals`,
 `assertSameElements`, `assertEq`, `assertNotEq`, `assertIs` on enumerations, `assertContains`, `assertNotContains`
 and an `assert` of a condition (read in `DatabaseJudge.ARM`); the grid does not ask them, which is a column each. The

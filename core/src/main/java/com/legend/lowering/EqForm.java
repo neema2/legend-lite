@@ -28,22 +28,8 @@ public final class EqForm {
      *  {@code 1->cast(@Any)} the Integer): the value compared, whatever type it was declared. */
     public static TypedSpec held(TypedSpec side) {
         return side instanceof com.legend.compiler.spec.typed.TypedCast up && !up.wire()
-                && neverFails(up.source().info().type(), up.target()) ? held(up.source()) : side;
-    }
-
-    /** Whether a cast from {@code from} to the abstract {@code to} can never fail: an upcast (any value to Any, a
-     *  number to Number, a date to Date), or a source typed only when the query runs (Any), which lite's cast reads
-     *  as it is. A cast that CAN fail (a day to Number) is no upcast: it keeps its raise and is never read through
-     *  (the second audit's M-7, 2026-11-29: an assert over one passed where the cast raises). */
-    private static boolean neverFails(Type from, Type to) {
-        if (to instanceof Type.ClassType c && com.legend.compiler.element.type.PlatformTypes.isAny(c)
-                || from instanceof Type.ClassType f && com.legend.compiler.element.type.PlatformTypes.isAny(f)) {
-            return to instanceof Type.ClassType || to == Type.Primitive.NUMBER || to == Type.Primitive.DATE;
-        }
-        return to == Type.Primitive.NUMBER && (from instanceof Type.PrecisionDecimal
-                        || from instanceof Type.Primitive p && p.isNumeric())
-                || to == Type.Primitive.DATE && (from == Type.Primitive.DATE || from == Type.Primitive.STRICT_DATE
-                        || from == Type.Primitive.DATE_TIME);
+                && com.legend.compiler.element.type.EqualityFacts.castNeverFails(up.source().info().type(), up.target())
+                ? held(up.source()) : side;
     }
 
     /** {@code sides}, each what it IS under an upcast its author wrote ({@link #held}): what a test's assert
@@ -352,5 +338,29 @@ public final class EqForm {
         return com.legend.compiler.element.type.PlatformTypes.isMapCarrier(side.info().type())
                 && side.info().multiplicity() instanceof com.legend.compiler.element.type.Multiplicity.Bounded b
                 && b.upper() != null && b.upper() <= 1;
+    }
+
+    /** THE FORMS A LIST OF DATES IS COMPARED BY where the database's own comparison of its holding is not the rule:
+     *  dates carried as their written texts (a date built to the hour beside one built to the minute are one
+     *  instant and two texts), each as {@link #dateForm} reads it -- what {@code ==}, {@code contains} and
+     *  {@code in} compare two such by. Null for any other list: days and date-times the database holds are compared
+     *  by the database, which is the rule there. Until 2026-11-29 removeDuplicates, distinct and isDistinct compared
+     *  the texts. */
+    static @com.legend.base.Nullable SqlExpr formsOfDates(TypedSpec list, SqlExpr values) {
+        Type t = list.info().type();
+        return (t == Type.Primitive.DATE || t == Type.Primitive.DATE_TIME)
+                && stated(values) instanceof com.legend.sql.SqlType.Array held
+                && held.element() == com.legend.sql.SqlType.Scalar.TEMPORAL_TEXT ? dateForms(values) : null;
+    }
+
+    /** The elements of {@code values} that are the FIRST of their value there, in the order they stand: by
+     *  {@code forms} (one for each element, in order) where the elements have a form of their own, by the elements
+     *  themselves where {@code forms} is null (the database's comparison is the rule). */
+    static SqlExpr firstOfEach(SqlExpr values, @com.legend.base.Nullable SqlExpr forms) {
+        SqlExpr at = SqlExpr.Column.derived(null, "_ddi");
+        return SqlExpr.Call.of(SqlFn.LIST_FILTER, values, new SqlExpr.Lambda(List.of("_ddx", "_ddi"),
+                SqlExpr.Call.of(SqlFn.EQUAL, SqlExpr.Call.of(SqlFn.LIST_POSITION, forms == null ? values : forms,
+                        forms == null ? SqlExpr.Column.derived(null, "_ddx") : SqlExpr.Call.of(SqlFn.LIST_GET, forms, at)),
+                        at)));
     }
 }

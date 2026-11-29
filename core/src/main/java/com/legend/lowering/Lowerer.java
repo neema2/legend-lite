@@ -659,7 +659,8 @@ public final class Lowerer {
             return EqSame.sameByForm(n.args().get(0), scalar(n.args().get(0), columns), n.args().get(1),
                     scalar(n.args().get(1), columns), keysOf, this::sqlTypeOf);
         }
-        return EqSame.overForms(n, s -> scalar(s, columns), keysOf, this::sqlTypeOf);
+        SqlExpr keyed = EqSame.overMapKeys(n, s -> scalar(s, columns), keysOf, this::sqlTypeOf);
+        return keyed != null ? keyed : EqSame.overForms(n, s -> scalar(s, columns), keysOf, this::sqlTypeOf);
     }
 
     /** {@code n}, met inside an expression, as the planner's statement for a comparison of two whole sides, one

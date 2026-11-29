@@ -244,7 +244,13 @@ class   CarrierPurityRatchetTest {
             // to the user at the end of phase 3.
             // 195 -> 193 (2026-11-29, the same phase, a shrink: isDistinct over objects is the one all-distinct
             // instruction every dialect writes, no list function of its own)
-            "SqlFn\\.LIST_", 193,
+            // 193 -> 198 (2026-11-29, the one-equality plan's phase 4, the same temporary ceiling at the measured
+            // count, the user: "Pins are okay"): a map's keys are compared as == compares (legend-pure: by equal),
+            // so a lookup finds the LAST entry of a key among the keys' forms (EqSame.overMapKeys: the position from
+            // the end, four list instructions), and "the first of each value" is one helper for the elements and
+            // for their forms (EqForm.firstOfEach, three where the plain filter had two). With the rest of this
+            // ceiling, the final number goes back to the user.
+            "SqlFn\\.LIST_", 198,
             // 12→13 (disagree-9 burn 2026-08-31): staticTemporalText
             // SEE-THROUGH pattern-MATCHES the existing literal-list
             // egress (UNNEST/LIST_FILTER wrappers) to restore written

@@ -89,13 +89,26 @@ class EqualityPositionsPinTest {
      */
     private static final java.util.Map<String, int[]> BURN_DOWN = java.util.Map.of(
             // {not right in every place, wrong-answer lines, contradicting comparisons}
-            "DuckDB", new int[] {1_259, 144, 118},
+            // DuckDB {1,259, 144, 118} -> {1,228, 44, 21} (2026-11-29, the one-equality plan's phase 4): a map's keys
+            // compared by equal, upcast literals read as what they are in a mixed list, distinct and
+            // removeDuplicatesBy-by-itself as removeDuplicates' one rule, dates built at two precisions by their
+            // forms under the dedup functions, a failing cast keeping its raise, the map lookup's fold held to the
+            // fold rule, assertNotContains asking the product's membership where assertContains does. No place newly
+            // wrong; 242 wrong places gone (365 -> 123)
+            "DuckDB", new int[] {1_228, 44, 21},
             // H2 {2,303, 97, 54} -> {2,303, 57, 37} (2026-11-29): the expected answer under eq follows legend-pure's
             // definition, read from its pinned sources that day -- eq is IDENTITY for an instance, so two keyed
             // objects written apart are not eq, which is what lite answers (PositionReport.expectedOf). No answer
             // moved. On DuckDB the same comparisons stay wrong in the other places of their lines
             // (removeDuplicatesBy, a map's keys), which must compare by keys and do not yet
-            "H2", new int[] {2_303, 57, 37});
+            // H2 {2,303, 57, 37} -> {2,304, 49, 29} (2026-11-29, the same step). The wrong lines and the
+            // contradictions fall. THE FIRST NUMBER RISES BY ONE, to the user: a written map's lookup by a Float key
+            // of another written value ("float differ", "Float and Float, written, another") was answered by the
+            // compiler comparing the two written tokens, which the fold rule forbids for a Float; it is the
+            // database's lookup now, and H2 refuses a map's lookup by name (its lists and maps are deferred: the
+            // user, 2026-11-29, "Defer h2 arrays, focus on big ticket items first to close out this program" --
+            // H2's target for this program is no wrong answer, no contradiction, every non-answer a refusal by name)
+            "H2", new int[] {2_304, 49, 29});
 
     @Test
     void theBurnDownOnlyGoesDown() throws Exception {

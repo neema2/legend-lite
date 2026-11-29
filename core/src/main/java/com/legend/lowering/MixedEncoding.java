@@ -172,7 +172,7 @@ final class MixedEncoding {
         List<SqlExpr> ranks = new ArrayList<>(n);
         java.util.Set<SqlExpr> computedIntegers = new java.util.LinkedHashSet<>();
         for (int i = 0; i < n; i++) {
-            TypedSpec e = c.elements().get(i);
+            TypedSpec e = EqForm.held(c.elements().get(i));   // (what it is under an upcast its author wrote)
             SqlExpr x = unwrapVariant(lowered.get(i));
             String kind;
             SqlType slot;
@@ -181,7 +181,6 @@ final class MixedEncoding {
                 // a value typed when the query runs whose one kind the text names (1->cast(@Any)): that kind's
                 x = one.candidates().get(0).value();
                 t = kindType(one.candidates().get(0).kind());
-                e = EqForm.held(e);   // (what it is under the upcast: a date's written precision is read there)
             }
             if (e instanceof com.legend.compiler.spec.typed.TypedTypeRef
                     || e instanceof com.legend.compiler.spec.typed.TypedPackageableRef) {
@@ -216,7 +215,7 @@ final class MixedEncoding {
                         ? "DateTime(" + d.subsecond().length() + ")" : "DateTime";
                 slot = SqlType.Scalar.TIMESTAMP;
             } else if (t == Type.Primitive.DATE) {
-                if (partialComparable(e, x) == null) {
+                if (Scalars.datePrecisionOrUnknown(e) == null || partialComparable(e, x) == null) {
                     return null;
                 }
                 kind = "Date";
@@ -308,7 +307,7 @@ final class MixedEncoding {
         }
         Set<Type> kinds = new HashSet<>();
         for (int i = 0; i < c.elements().size(); i++) {
-            Type t = c.elements().get(i).info().type();
+            Type t = EqForm.held(c.elements().get(i)).info().type();
             Type kind = t instanceof Type.PrecisionDecimal ? Type.Primitive.DECIMAL : t;
             if ((kind != Type.Primitive.INTEGER && kind != Type.Primitive.FLOAT && kind != Type.Primitive.DECIMAL)
                     || !isNumericLiteral(unwrapVariant(la.elements().get(i)))) {

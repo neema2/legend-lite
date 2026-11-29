@@ -69,9 +69,12 @@ class CompatConstantPoolTest {
             Map.entry("com.legend.compiler.spec.TdsDesugars | TDSNull", BORROWED_TDS_NULL_FQN),
             Map.entry("com.legend.compiler.spec.VerdictQueries | TDSNull", BORROWED_TDS_NULL_FQN),
             Map.entry("com.legend.lowering.CollectionLanes | TDSNull", BORROWED_TDS_NULL_FQN),
+            // (EqMember since 2026-11-29, the one-equality plan's phase 3: the membership rules, which name the
+            // constant for a ^TDSNull()-typed needle, moved there whole from Scalars, whose pin went with them --
+            // measured by the real build of 967a5280a)
+            Map.entry("com.legend.lowering.EqMember | TDSNull", BORROWED_TDS_NULL_FQN),
             Map.entry("com.legend.lowering.InstanceEquality | TDSNull", BORROWED_TDS_NULL_FQN),
             Map.entry("com.legend.lowering.Lowerer | TDSNull", BORROWED_TDS_NULL_FQN),
-            Map.entry("com.legend.lowering.Scalars | TDSNull", BORROWED_TDS_NULL_FQN),
             Map.entry("com.legend.testplan.JudgePlans | TDSNull", BORROWED_TDS_NULL_FQN),
             // H2's session statement folded with its own list: "SET NON_KEYWORDS " + NON_KEYWORDS, one constant no
             // single literal holds -- the spelling the register's RULED row counts (S5, 2026-11-16: the user's ruling

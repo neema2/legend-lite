@@ -50,7 +50,9 @@ class OneEqualityGuardTest {
     private static final String ROOT = "core/src/main/java/com/legend";
 
     private static final String INSTRUCTIONS = "EQUAL|NOT_EQUAL|NULL_SAFE_EQUAL|NULL_SAFE_NOT_EQUAL|IS_DISTINCT_FROM"
-            + "|IN|LIST_POSITION|LIST_DISTINCT|ALL_DISTINCT|SAME_IN_ORDER|SAME_IN_ANY_ORDER|LIST_MODE";
+            + "|IN|LIST_POSITION|LIST_DISTINCT|ALL_DISTINCT|SAME_IN_ORDER|SAME_IN_ANY_ORDER|LIST_MODE"
+            // (a map's lookup compares the sought key with the map's: seen since 2026-11-29, phase 4)
+            + "|MAP_EXTRACT";
     private static final String NODES = "new SqlExpr\\.(?:Membership|InSubquery|Quantified)\\(";
     private static final Pattern MENTIONS = Pattern.compile("SqlFn\\.(?:" + INSTRUCTIONS + ")\\b|" + NODES);
     private static final Pattern BUILDS =
@@ -83,7 +85,9 @@ class OneEqualityGuardTest {
             // (the census: the user's values 2, the plan's own 3)
             Map.entry("lowering/CalendarAgg.java", 5),
             // (the census: the plan's own 2)
-            Map.entry("lowering/CanonicalRenderSql.java", 2),
+            // 2 -> 3 (2026-11-29: the guard now sees a map's lookup, MAP_EXTRACT; no site is new -- a printed
+            // record's field read by its name, the plan's own)
+            Map.entry("lowering/CanonicalRenderSql.java", 3),
             // (the census: the user's values 1, the plan's own 3)
             Map.entry("lowering/CollectionLanes.java", 3),
             // (the census: the plan's own 1)
@@ -134,7 +138,10 @@ class OneEqualityGuardTest {
             // 26 -> 18 (2026-11-29: contains, in and indexOf moved whole to the equality classes, EqMember)
             // 18 -> 12 (2026-11-29: mode, removeDuplicatesBy, isDistinct, uniqueValueOnly, the dedup filter moved to EqDistinct)
             // (the census: the user's values 13, the plan's own 11, the store's language 2)
-            Map.entry("lowering/Scalars.java", 12),
+            // 12 -> 13 (2026-11-29: the guard now sees a map's lookup, MAP_EXTRACT; no site is new -- the lookup of
+            // a map whose keys are their own form, where the database's comparison is the rule; a key with a form of
+            // its own is found by EqSame.overMapKeys)
+            Map.entry("lowering/Scalars.java", 13),
             // (the census: the user's values 5, the plan's own 18)
             Map.entry("lowering/SideEqualities.java", 22),
             // (the census: the plan's own 1)

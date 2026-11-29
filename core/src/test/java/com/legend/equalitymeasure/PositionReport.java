@@ -313,7 +313,10 @@ final class PositionReport {
      *  {@code eq} in Pure either; lite holds no identity for those and answers by their values: for the user to rule
      *  ({@code ?}). */
     private static String expectedOf(Asked a, String place) {
-        if (place.split(" ")[0].equals("eq") && (a.expected().startsWith("T") || a.expected().startsWith("F"))) {
+        // (assertEq is the assert of eq: the same identity)
+        String asked = place.split(" ")[0];
+        if ((asked.equals("eq") || asked.equals("assertEq"))
+                && (a.expected().startsWith("T") || a.expected().startsWith("F"))) {
             String sides = a.left() + " " + a.right();
             if (sides.contains("^t::")) {
                 return "F";

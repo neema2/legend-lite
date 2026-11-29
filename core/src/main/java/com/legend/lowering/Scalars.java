@@ -1404,21 +1404,11 @@ final class Scalars {
                 default -> throw new IllegalStateException("isKind: no JSON kind named " + lit.value());
             };
         });
-        // collection::distinct = removeDuplicates (real distinct.pure) —
-        // registered by the EXACT collection overload key.
+        // collection::distinct IS removeDuplicates (legend-engine's distinct.pure is defined over it): ONE rule, so
+        // a mixed list's elements are compared by kind and value under both (until 2026-11-29 this was a copy of
+        // removeDuplicates' rule without its mixed-list reading, and [1, 1D]->distinct() held two elements)
         RULES.put(com.legend.model.FunctionId.of(Pure.DISTINCT__T_MANY),
-                // audit §4: the same to-one guard its synonym
-                // removeDuplicates always had (a [0..1] value hit the
-                // list-lambda binder)
-                (n, args) -> {
-                    if (isToOne(n.args().get(0))) {
-                        return new SqlExpr.ArrayLit(List.of(args.get(0)));
-                    }
-                    // Variants deduplicated by equality (union too, desugared to it): only identity decides
-                    // (register S401), refused by name
-                    com.legend.compiler.spec.typed.VariantEquality.refuseAmong(n.args().get(0));
-                    return ListEncodings.orderedDedup(args.get(0));
-                });
+                removeDuplicatesRule(KindFamilies.EXACT_TOGETHER));
         // print/println inside an expression (map(r|println(...))): the
         // NO-OP doctrine (BodyDriver's print arm) — the value is
         // the Nil[0] cell, NULL; the argument is pure SQL computation and
@@ -2549,7 +2539,7 @@ final class Scalars {
     }
 
     /** datePrecision, or null where the abstract Date makes it undecidable. */
-    private static PureDateLiteral.@com.legend.base.Nullable Precision datePrecisionOrUnknown(TypedSpec arg) {
+    static PureDateLiteral.@com.legend.base.Nullable Precision datePrecisionOrUnknown(TypedSpec arg) {
         try {
             return datePrecision(arg);
         } catch (IllegalStateException undecidable) {
@@ -3345,7 +3335,7 @@ final class Scalars {
         if (spec instanceof TypedCollection c && lowered instanceof SqlExpr.ArrayLit la
                 && c.info().type() == Type.Primitive.DATE && c.elements().size() >= 2
                 && la.elements().size() == c.elements().size()
-                && c.elements().stream().map(e -> e.info().type()).distinct().count() > 1) {
+                && c.elements().stream().map(e -> EqForm.held(e).info().type()).distinct().count() > 1) {
             return MixedEncoding.taggedList(c, la.elements());
         }
         return null;
@@ -3514,7 +3504,9 @@ final class Scalars {
                             eq.params().get(1), key.apply(cand)));
                 }
                 if (args.size() < 2 || isEqualityComparator(n.args().get(n.args().size() - 1))) {
-                    return ListEncodings.orderedDedup(args.get(0));
+                    SqlExpr dates = EqForm.formsOfDates(n.args().get(0), args.get(0));
+                    return dates != null ? EqForm.firstOfEach(args.get(0), dates)
+                            : ListEncodings.orderedDedup(args.get(0));
                 }
                 if (!(args.get(args.size() - 1) instanceof SqlExpr.Lambda eq)
                         || eq.params().size() != 2) {

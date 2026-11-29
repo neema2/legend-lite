@@ -277,6 +277,50 @@ public final class EqSame {
                         SqlExpr.Column.derived(null, i))));
     }
 
+    /** A MAP'S KEYS ARE COMPARED AS {@code ==} COMPARES (legend-pure: a map's keys by {@code equal} and its hash --
+     *  two separate instances of a keyed class with equal keys are ONE key; read from its pinned sources,
+     *  2026-11-29, {@code pure-equality-definitions}). The database's map compares a key as the record it is held
+     *  as, every field of it, so where a key has a comparable form of its own (an object, a container that holds
+     *  one) {@code get} finds the value by the keys' forms -- the LAST entry of that key's, as a later put replaces
+     *  an earlier -- and {@code keys} answers each key once, the first met. Null for any other call, and for a map
+     *  whose keys are their own form (the database's comparison is the rule there). The map is carried as it was. */
+    static @com.legend.base.Nullable SqlExpr overMapKeys(com.legend.compiler.spec.typed.TypedNativeCall n,
+            java.util.function.Function<TypedSpec, SqlExpr> scalar,
+            java.util.function.Function<Type, com.legend.compiler.element.@com.legend.base.Nullable EqualityKeys> keysOf,
+            java.util.function.Function<Type, com.legend.sql.SqlType> sqlTypeOf) {
+        boolean get = n.args().size() == 2 && com.legend.model.FunctionId.of(
+                com.legend.builtin.Pure.MAP_GET__MAP_1__U_1).equals(n.callee().id());
+        boolean keys = n.args().size() == 1 && com.legend.builtin.Pure.AT_COLLECTION_KEYS.contains(n.callee().id());
+        if (!get && !keys || !(n.args().get(0).info().type() instanceof Type.GenericType mapOf)
+                || !com.legend.compiler.element.type.PlatformTypes.isMapCarrier(mapOf)
+                || mapOf.arguments().isEmpty() || !EqForm.hasOwnForm(mapOf.arguments().get(0))) {
+            return null;
+        }
+        Type key = mapOf.arguments().get(0);
+        SqlExpr map = scalar.apply(n.args().get(0));
+        SqlExpr held = SqlExpr.Call.of(SqlFn.MAP_KEYS, map);
+        // (a WRITTEN map's keys are its written entries' firsts, in the order the map holds them: each key's form
+        // by its own layout -- one key written at two Decimal scales states no one layout for the keys' list)
+        SqlExpr read = map instanceof SqlExpr.Call made && made.fn() == SqlFn.MAP_FROM_ENTRIES
+                && made.args().size() == 1 && made.args().get(0) instanceof SqlExpr.ArrayLit entries
+                && !entries.elements().isEmpty()
+                && entries.elements().stream().allMatch(e -> e instanceof SqlExpr.StructLit)
+                ? new SqlExpr.ArrayLit(entries.elements().stream().map(e -> SqlExpr.StructGet.of(e, "first")).toList())
+                : held;
+        SqlExpr forms = EqForm.forms(read, null, key, keysOf, sqlTypeOf, 0);
+        if (keys) {
+            return EqForm.firstOfEach(held, forms);
+        }
+        SqlExpr its = EqForm.form(scalar.apply(n.args().get(1)), n.args().get(1).info().type(), keysOf, sqlTypeOf);
+        // (the last entry of the key: its place from the end of the keys, turned about; a key that is not there
+        // has no place, and the read past the values answers no value)
+        SqlExpr fromTheEnd = SqlExpr.Call.of(SqlFn.COALESCE, SqlExpr.Call.of(SqlFn.LIST_POSITION,
+                SqlExpr.Call.of(SqlFn.LIST_REVERSE, forms), its), new SqlExpr.IntLit(0));
+        return SqlExpr.Call.of(SqlFn.LIST_GET, SqlExpr.Call.of(SqlFn.MAP_VALUES, map),
+                SqlExpr.Call.of(SqlFn.MINUS, SqlExpr.Call.of(SqlFn.PLUS, SqlExpr.Call.of(SqlFn.LIST_LENGTH, forms),
+                        new SqlExpr.IntLit(1)), fromTheEnd));
+    }
+
     /** Two maps are the same when their entries are, in any order: each map as the list of its (key, value)
      *  entries, the two lists compared by the "same values in any order" instruction. */
     static SqlExpr sameMaps(SqlExpr left, SqlExpr right) {

@@ -128,7 +128,10 @@ class OneEqualityLedgerTest {
     // number's place, a date, a type declared open -- are stated once, in EqualityFacts, and the eight copies in the
     // type-checker, the lowering and the planner are deleted).
     // (12,734 -> 12,732: two imports the step left unused in HeldKinds)
-    private static final int LINES = 12_732;
+    // 12,732 -> 12,731 (the same day, phase 4: a mixed list reads every element through the upcast its author wrote
+    // -- one line where two did -- and the new rules of that step, a map's keys by equal and a list of dates by
+    // their forms, are written in the clean classes)
+    private static final int LINES = 12_731;
 
     /** The ceiling of the CLEAN equality's own classes ({@link #CLEAN_EQUALITY}), counted apart from the
      *  old code (the user, 2026-11-28: "Yes own pin for new classes"; the ceiling ruled the same day with the design,

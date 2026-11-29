@@ -988,12 +988,14 @@ public final class AssertVerdicts {
             case ASSERT_JSON_STRINGS_EQUAL -> args.size() != 2 || !oneString(args.get(0)) || !oneString(args.get(1))
                     ? null : HostJudge.planJsonStringsEqual(args, letPrefix, hook);
             // the value exactly one by its multiplicity, so the judgment never meets a collection (S3)
-            case ASSERT_CONTAINS -> args.size() < 2 || !exactlyOneValue(args.get(1)) ? null
-                    : HostJudge.containsGap(args.get(0), args.get(1))
-                    // (containers that hold an object: the membership it means, the product's own)
-                    ? HostJudge.planCondition(name, com.legend.compiler.spec.VerdictQueries.contained(args.get(0),
-                            args.get(1), specs), true, hook)
-                    : HostJudge.planContains(args, env, hook);
+            // (containers that hold an object: the membership it means, the product's own -- under both asserts:
+            // until 2026-11-29 only the positive one asked it, and assertNotContains compared the printed records)
+            case ASSERT_CONTAINS, ASSERT_NOT_CONTAINS -> args.size() < 2 || !exactlyOneValue(args.get(1)) ? null
+                    : HostJudge.containsGap(args.get(0), args.get(1)) ? HostJudge.planCondition(name,
+                            com.legend.compiler.spec.VerdictQueries.contained(args.get(0), args.get(1), specs),
+                            fn == NativeFn.Verdict.ASSERT_CONTAINS, hook)
+                    : fn == NativeFn.Verdict.ASSERT_CONTAINS ? HostJudge.planContains(args, env, hook)
+                    : HostJudge.negated(HostJudge.planContains(args, env, hook), "NOT_CONTAINS");
             case ASSERT_EQ -> args.size() < 2 ? null : HostJudge.planEq(args, letPrefix, env, hook);
             case ASSERT_EQ_WITHIN_TOLERANCE -> args.size() < 3 ? null : HostJudge.planTolerance(args, hook);
             case ASSERT, ASSERT_FALSE -> args.isEmpty() ? null
@@ -1022,8 +1024,6 @@ public final class AssertVerdicts {
             case ASSERT_NOT_EQ, ASSERT_IS_NOT -> args.size() != 2 || !primitivePair(args.get(0), args.get(1)) ? null
                     : HostJudge.negated(HostJudge.planEq(args, letPrefix, env, hook),
                             fn == NativeFn.Verdict.ASSERT_NOT_EQ ? "NOT_EQ" : "IS_NOT");
-            case ASSERT_NOT_CONTAINS -> args.size() < 2 || !exactlyOneValue(args.get(1)) ? null
-                    : HostJudge.negated(HostJudge.planContains(args, env, hook), "NOT_CONTAINS");
             case ASSERT_NOT_SIZE -> args.size() < 2 ? null
                     : HostJudge.negated(HostJudge.planSize(args, letPrefix, hook), "NOT_SIZE");
         };

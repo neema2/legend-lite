@@ -527,6 +527,47 @@ final class LiteralUnroll {
                 || (s instanceof TypedNativeCall c && c.args().isEmpty() && is(c, Pure.AT_RELATIONAL_FUNCTIONS_SQL_QUERY_TO_STRING_SQL_NULL));
     }
 
+    /** THE FOLD RULE AT A WRITTEN MAP'S LOOKUP (the one-equality plan's phase 4, 2026-11-29): the compiler answers
+     *  the lookup only where every written key is CERTAIN against the sought one. The same key: written as the same
+     *  token of the same kind. Never the same: two tokens of a kind whose token IS the value
+     *  ({@link #comparedHere}) that differ, or two types that can never be equal (a fact of the types, the
+     *  type-checker's own: {@link EqualityClasses#neverEqual}), or two written dates of which one is coarser than the
+     *  hour (a year, a year-month and a day are each their own writing: one token a value, and never a date-time).
+     *  Any other pair -- two Decimals at two scales, a time
+     *  or a date-time written at two precisions, an Integer beside a Decimal -- is the database's to compare, which
+     *  knows what each denotes, and the whole lookup with it: until this date the fold compared any two written
+     *  keys by their text, and {@code %10:00:00} was not found under {@code %10:00:00.000}. The LAST entry of a key
+     *  is its value (a later put replaces an earlier); the fold had answered the first. Null where the lookup is
+     *  not the compiler's. */
+    private static @com.legend.base.Nullable TypedSpec spelledLookup(TypedNativeCall c, TypedNativeCall nm, TypedSpec sought,
+            ModelContext ctx) {
+        Optional<Literal> key = literal(sought).filter(l -> l instanceof Scalar);
+        if (key.isEmpty()) {
+            return null;
+        }
+        Scalar k = (Scalar) key.get();
+        TypedSpec found = new TypedCollection(List.of(), c.info());
+        for (TypedSpec p : elements(nm.args().get(0))) {
+            Optional<TypedSpec> written = field(p, "first");
+            Optional<TypedSpec> value = field(p, "second");
+            if (written.isEmpty() || value.isEmpty()
+                    || !(literal(written.get()).orElse(null) instanceof Scalar ps)) {
+                return null;
+            }
+            if (ps.cls().equals(k.cls()) && ps.value().equals(k.value())) {
+                found = value.get();
+            } else if (!(comparedHere(sought) && spelledAlike(sought, written.get()))
+                    && !(sought instanceof com.legend.compiler.spec.typed.TypedCDate a
+                            && written.get() instanceof com.legend.compiler.spec.typed.TypedCDate b
+                            && !(a.value().precision().atLeast(com.legend.values.PureDateLiteral.Precision.HOUR)
+                                    && b.value().precision().atLeast(com.legend.values.PureDateLiteral.Precision.HOUR)))
+                    && EqualityClasses.neverEqual(written.get().info().type(), sought.info().type(), ctx).isEmpty()) {
+                return null;
+            }
+        }
+        return found;
+    }
+
     private static TypedSpec nativeFold(TypedNativeCall c, ModelContext ctx) {
         List<TypedSpec> a = c.args();
         // SPELLED-INTEGER compares (WORLD_MAP §4: "size() == 1" and kin) —
@@ -625,19 +666,9 @@ final class LiteralUnroll {
         }
         if (is(c, Pure.AT_VARIANT_NAVIGATION_GET, Pure.AT_COLLECTION_GET) && a.size() == 2 && a.get(0) instanceof TypedNativeCall nm
                 && is(nm, Pure.AT_COLLECTION_NEW_MAP) && nm.args().size() == 1 && spelledKeys(nm.args().get(0))) {
-            Optional<Literal> key = literal(a.get(1)).filter(l -> l instanceof Scalar);
-            if (key.isPresent()) {
-                Scalar k = (Scalar) key.get();
-                for (TypedSpec p : elements(nm.args().get(0))) {
-                    Optional<Literal> pk = field(p, "first").flatMap(LiteralUnroll::literal);
-                    if (pk.isEmpty() || !(pk.get() instanceof Scalar ps)) {
-                        return c;   // an unspelled key: the database's lookup
-                    }
-                    if (ps.cls().equals(k.cls()) && ps.value().equals(k.value())) {
-                        return field(p, "second").orElse(c);
-                    }
-                }
-                return new TypedCollection(List.of(), c.info());
+            TypedSpec found = spelledLookup(c, nm, a.get(1), ctx);
+            if (found != null) {
+                return found;
             }
         }
         if (is(c, Pure.AT_META_INSTANCE_OF) && a.size() == 2) {

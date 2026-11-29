@@ -307,7 +307,7 @@ final class ListEncodings {
                     List.of(), null, null, List.of(), null, null, List.of());
             return new SqlExpr.ScalarSubquery(new com.legend.sql.SqlSelect(
                     List.of(new com.legend.sql.SqlSelect.Projection(
-                            EqDistinct.dedupFilter(l), "v",
+                            EqForm.firstOfEach(l, null), "v",
                             new com.legend.sql.OutputCol("v", t.type(),
                                     t.nullable()))),
                     false, new com.legend.sql.SqlSource.Subselect(carry,
@@ -315,7 +315,7 @@ final class ListEncodings {
                     null, List.of(), null, null, List.of(), null, null,
                     List.of()));
         }
-        return EqDistinct.dedupFilter(list);
+        return EqForm.firstOfEach(list, null);
     }
 
     private static boolean hasSubquery(SqlExpr e) {

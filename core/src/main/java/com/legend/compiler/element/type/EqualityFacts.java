@@ -36,4 +36,21 @@ public final class EqualityFacts {
     public static boolean declaredOpen(Type t) {
         return t == Type.Primitive.NUMBER || t == Type.Primitive.DATE || PlatformTypes.isAny(t);
     }
+
+    /** Whether a cast from {@code from} to the abstract {@code to} can never fail: an upcast (any value to Any, a
+     *  number to Number, a date to Date), or a source typed only when the query runs (Any), which lite's cast reads
+     *  as it is. Only such a cast is read through to the value it was written over ({@code 1->cast(@Number)} is the
+     *  Integer). A cast that CAN fail (a day to Number) is no upcast: it keeps its raise and is never read through --
+     *  by the type-checker either, which until 2026-11-29 read through any cast to an abstract type and answered
+     *  {@code 1 == %2020-01-01->cast(@Number)} false where the cast raises. */
+    public static boolean castNeverFails(Type from, Type to) {
+        if (to instanceof Type.ClassType c && PlatformTypes.isAny(c)
+                || from instanceof Type.ClassType f && PlatformTypes.isAny(f)) {
+            return to instanceof Type.ClassType || to == Type.Primitive.NUMBER || to == Type.Primitive.DATE;
+        }
+        return to == Type.Primitive.NUMBER && (from instanceof Type.PrecisionDecimal
+                        || from instanceof Type.Primitive p && p.isNumeric())
+                || to == Type.Primitive.DATE && (from == Type.Primitive.DATE || from == Type.Primitive.STRICT_DATE
+                        || from == Type.Primitive.DATE_TIME);
+    }
 }

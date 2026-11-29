@@ -53,6 +53,11 @@ final class EqDistinct {
             // Variant keys compared by equality: only identity decides (register S401), refused by name
             com.legend.compiler.spec.typed.VariantEquality.refuseAmong(k.body().get(k.body().size() - 1));
         }
+        if (key.body() instanceof SqlExpr.Column itself && itself.table() == null
+                && itself.name().equals(key.params().get(0))) {
+            // by the element itself it is removeDuplicates (legend-pure compares the keys by equal): ONE rule
+            return Scalars.removeDuplicatesRule(KindFamilies.EXACT_TOGETHER).apply(n, List.of(args.get(0)));
+        }
         SqlExpr.TaggedList mixed = Scalars.asTaggedList(n.args().get(0), args.get(0));
         if (mixed != null) {
             return TaggedLists.dedupBy(mixed, key);   // track L: the key over the element at each position
@@ -78,6 +83,10 @@ final class EqDistinct {
         if (mixed != null) {
             return EqTagged.isDistinct(mixed, Dedup.countDedups(n.args().get(0)));
         }
+        SqlExpr dates = EqForm.formsOfDates(n.args().get(0), args.get(0));
+        if (dates != null) {
+            return SqlExpr.Call.of(SqlFn.ALL_DISTINCT, dates);
+        }
         return SqlExpr.Call.of(SqlFn.ALL_DISTINCT, PureSql.asList(args.get(0),
                 !CollectionLanes.c1Literal(n.args().get(0))));
     }
@@ -97,14 +106,5 @@ final class EqDistinct {
                         SqlExpr.Call.of(SqlFn.LIST_GET, args.get(0),
                                 new SqlExpr.IntLit(1)))),
                 args.size() == 2 ? args.get(1) : new SqlExpr.NullLit(), SqlExpr.Reason.OPERATOR);
-    }
-
-    static SqlExpr dedupFilter(SqlExpr list) {
-        return new SqlExpr.Call(SqlFn.LIST_FILTER, List.of(list,
-                new SqlExpr.Lambda(List.of("_ddx", "_ddi"),
-                        new SqlExpr.Call(SqlFn.EQUAL, List.of(
-                                SqlExpr.Call.of(SqlFn.LIST_POSITION, list,
-                                        SqlExpr.Column.derived(null, "_ddx")),
-                                SqlExpr.Column.derived(null, "_ddi"))))));
     }
 }
