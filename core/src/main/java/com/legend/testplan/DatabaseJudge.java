@@ -204,11 +204,17 @@ public final class DatabaseJudge {
         // BUCKET 1, single values (the clean equality, 2026-11-29): two sides of ONE value each, an enumeration's or
         // two exact numbers (an Integer, a Decimal at any scale), are the product's own comparison of the two --
         // whatever channel their riders named. Until now the checker's own typed pair read them (tp.row below).
+        // Two plain values of two types (an Integer and a Float, an enumeration's value and a String, a day and a
+        // date-time) are the same only where both hold nothing: the verdict is that, with neither value compared, and
+        // the record the two values.
+        boolean twoTypes = plainValue(eSpec.info().type()) && plainValue(aSpec.info().type())
+                && !valuesOfOneRule(eSpec.info().type(), aSpec.info().type())
+                && !eSpec.info().type().equals(aSpec.info().type());
         if (atMostOne(eSpec) && atMostOne(aSpec) && !canonicalOrder
-                && valuesOfOneRule(eSpec.info().type(), aSpec.info().type())) {
+                && (twoTypes || valuesOfOneRule(eSpec.info().type(), aSpec.info().type()))) {
             TypedSide meant = theProductsComparison(name, wantEqual, eSpec, eSpec.info().type(), aSpec,
                     aSpec.info().type(), we, wa, false, com.legend.testexecutionplan.RootLoop.Family.EQUALS, specs, env,
-                    runOn);
+                    runOn, twoTypes);
             if (meant != null) {
                 return meant;
             }
@@ -225,7 +231,7 @@ public final class DatabaseJudge {
             // as the member that compared the two as lists did. The view is the side itself, the same type: every
             // reading off the query's text passes through it. The audit of slice 6's fixes, finding 1)
             TypedSide meant = theProductsComparison(name, wantEqual, eSpec, re.kinds().get(ie), aSpec, ra.kinds().get(ia),
-                    we, wa, canonicalOrder, tp.family(canonicalOrder, name), specs, env, runOn);
+                    we, wa, canonicalOrder, tp.family(canonicalOrder, name), specs, env, runOn, false);
             if (meant != null) {
                 return meant;
             }
@@ -284,6 +290,12 @@ public final class DatabaseJudge {
                 || exactNumber(e) && exactNumber(a);
     }
 
+    /** Whether {@code t} is a plain value's type, an enumeration's or a Decimal's at a scale among them. */
+    private static boolean plainValue(com.legend.compiler.element.type.Type t) {
+        return plainValues(t) || t instanceof com.legend.compiler.element.type.Type.EnumType
+                || t instanceof com.legend.compiler.element.type.Type.PrecisionDecimal;
+    }
+
     private static boolean exactNumber(com.legend.compiler.element.type.Type t) {
         return t == com.legend.compiler.element.type.Type.Primitive.INTEGER
                 || t == com.legend.compiler.element.type.Type.Primitive.DECIMAL
@@ -298,10 +310,11 @@ public final class DatabaseJudge {
             TypedSpec eSpec, com.legend.compiler.element.type.Type eKind, TypedSpec aSpec,
             com.legend.compiler.element.type.Type aKind, BodyDriver.WrappedSide we, BodyDriver.WrappedSide wa,
             boolean canonicalOrder, com.legend.testexecutionplan.RootLoop.Family family, SpecCompiler specs,
-            BodyDriver.ExecEnv env, BodyDriver.ExecEnv runOn) {
+            BodyDriver.ExecEnv env, BodyDriver.ExecEnv runOn, boolean twoTypes) {
         TypedSpec expected = atMostOneView(eSpec);
         TypedSpec actual = atMostOneView(aSpec);
-        TypedSpec same = canonicalOrder
+        TypedSpec same = twoTypes ? com.legend.compiler.spec.VerdictQueries.sameOnlyWhereBothEmpty(expected, actual,
+                specs) : canonicalOrder
                 ? com.legend.compiler.spec.VerdictQueries.sameElements(expected, actual, specs)
                 : com.legend.compiler.spec.VerdictQueries.sameSides(expected, actual, specs);
         com.legend.lowering.SideEqualities.Compared compared = com.legend.lowering.SideEqualities.boundOnce(

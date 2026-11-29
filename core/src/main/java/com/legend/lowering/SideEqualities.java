@@ -242,7 +242,9 @@ public final class SideEqualities {
         // (a side of kind Nil holds no value whatever it is carried as: the product reads only whether the OTHER
         // side holds anything, so the two kinds need not be one and the Nil side's carrier is not read)
         boolean nil = PlatformTypes.isNil(eKind) || PlatformTypes.isNil(aKind);
-        if (eRows == null || aRows == null || !nil && !eKind.equals(aKind) && !(exact(eKind) && exact(aKind))
+        // (two kinds, each held as its own: the caller's comparison of them is the rule's "never the same", which
+        // reads neither -- each is bound for the record alone)
+        if (eRows == null || aRows == null
                 || !PlatformTypes.isNil(eKind) && !heldAsItsKind(eKind, eRows.outputs().get(0).type())
                 || !PlatformTypes.isNil(aKind) && !heldAsItsKind(aKind, aRows.outputs().get(0).type())) {
             return null;
