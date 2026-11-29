@@ -1929,6 +1929,42 @@ final class ArchitectureTest {
             .check(CORE_AND_EDGE_CLASSES);
     }
 
+    /**
+     * NOTHING IS RUN IN ORDER TO PRINT (AGENTS.md, "the print rule": "Never: run anything in order to print (a
+     * pre-read, a query of its own)"; the edition program's step 8, its guard A10 (a), 2026-11-29). Until 2026-11-28
+     * the test-body door READ each printed side before the body -- a second program planned and run on the body's own
+     * session -- and pasted the text back; it needed a guard for every way that second reading could differ from the
+     * body's own, and ran each printed table twice. The door now only rewrites a typed body ({@code edge
+     * .UpstreamPrints}), the note it leaves is data ({@code edge.PrintedSides}), and the printers write text from
+     * typed rows they are handed ({@code edge.PureRelationText}, {@code PureValueText}, the tail {@code PrintTail}).
+     * So none of those classes may depend on anything that plans, lowers, runs or opens a session, nor on a door of
+     * the product; and of {@code com.legend.TypedQuery}, which also plans, the door calls only the three methods that
+     * read and rebuild a body.
+     *
+     * <p>What it holds: a direct dependency of the compiled classes. A helper class of the edge that planned for
+     * them would be a new class, the reviewer's to see; that a marked body sends no more statements than the body as
+     * written is measured where it runs ({@code edge.UpstreamPrintsTest.aMarkedBodySendsNoMoreStatements}).
+     */
+    @Test
+    void thePrintDoorPlansAndRunsNothing() {
+        java.util.Set<String> reads = java.util.Set.of("body", "specs", "withBody");
+        noClasses()
+            .that().haveNameMatching("com\\.legend\\.edge\\.(UpstreamPrints|PrintedSides|PrintTail|PureRelationText"
+                    + "|PureValueText)(\\$.*)?")
+            .should().dependOnClassesThat().resideInAnyPackage("com.legend.exec..", "com.legend.planner..",
+                    "com.legend.testplan..", "com.legend.testexec..", "com.legend.lowering..", "com.legend.resolver..",
+                    "java.sql..")
+            .orShould().dependOnClassesThat()
+            .haveNameMatching("com\\.legend\\.(Execution|TestExecution|ExecuteOptions)(\\$.*)?")
+            .orShould().callMethodWhere(com.tngtech.archunit.base.DescribedPredicate.describe(
+                    "a method of com.legend.TypedQuery other than body, specs and withBody",
+                    call -> call.getTargetOwner().getFullName().equals("com.legend.TypedQuery")
+                            && !reads.contains(call.getTarget().getName())))
+            .as("the door that takes a print off a test body's side, its note and its printers plan nothing and run"
+                    + " nothing (AGENTS.md, the print rule): the side's own statement fetches the rows they print")
+            .check(CORE_AND_EDGE_CLASSES);
+    }
+
     @Test
     void javaSqlIsFunnelledToTheCharteredSeam() {
         noClasses()
