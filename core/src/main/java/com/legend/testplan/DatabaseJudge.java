@@ -293,6 +293,11 @@ public final class DatabaseJudge {
         if (tp != null && (tp.dates() || tp.tagged() || !literal(re, ra, anyNil, anyAny)
                 || tp.instanceTexts() || tp.kindsDiffer()
                 || tp.oneScalar(eSpec, we.plan(), aSpec, wa.plan(), env.ctx()))) {
+            if (!Boolean.getBoolean("oldpath.allowed")) {
+                return unjudged(name, "OLD-PATH tp.row form=" + tp.pair().form() + " " + eSpec.info().type().typeName() + " / "
+                        + aSpec.info().type().typeName() + " held " + we.plan().outputs().get(0).type() + " / "
+                        + wa.plan().outputs().get(0).type());
+            }
             com.legend.lowering.VerdictSql.TypedRow typed = tp.row(we.plan(), wa.plan(), canonicalOrder, wantEqual);
             if (typed != null) {
                 return runTyped(name, typed, new com.legend.testexecutionplan.RootLoop.Report(tp.family(canonicalOrder,
@@ -441,6 +446,10 @@ public final class DatabaseJudge {
         com.legend.sql.SqlQuery ap = gridE ? wa.plan() : column;
         JudgmentFacts.TypedPair tp = JudgmentFacts.typedPair(eSpec, gridE ? ck : pk, ep, aSpec, gridE ? pk : ck, ap,
                 env.ctx());
+        if (tp != null) {
+            System.err.println("OLD-PATH-GRIDLIST " + name + " form=" + tp.pair().form() + " " + eSpec.info().type().typeName()
+                    + " / " + aSpec.info().type().typeName() + " held " + ep.outputs().get(0).type() + " / " + ap.outputs().get(0).type());
+        }
         com.legend.lowering.VerdictSql.TypedRow typed = tp == null ? null : tp.row(ep, ap, canonicalOrder, wantEqual);
         return tp == null || typed == null ? null : runTyped(name, typed, new com.legend.testexecutionplan.RootLoop.Report(
                 tp.family(canonicalOrder, name), wantEqual, JudgmentFacts.sideFacts(eSpec), JudgmentFacts.sideFacts(aSpec),
@@ -762,6 +771,11 @@ public final class DatabaseJudge {
         boolean literal = cr.literalOnly() || vr.literalOnly();
         if (literal && (cr.literalIndex() < 0 || vr.literalIndex() < 0)) {
             return unjudged(name, "no literal channel");
+        }
+        if (!Boolean.getBoolean("oldpath.allowed")) {
+            return unjudged(name, "OLD-PATH contains " + coll.info().type().typeName() + " / " + val.info().type().typeName()
+                    + " literal=" + literal + " held " + java.util.Objects.requireNonNull(c.side()).plan().outputs().get(0).type()
+                    + " / " + java.util.Objects.requireNonNull(v.side()).plan().outputs().get(0).type());
         }
         // TYPED (item 3's S4): some element of the collection IS NOT DISTINCT FROM the value, both of one kind
         // (objects of one class are the product's own membership above; their typed-leaves member deleted 2026-11-29)
