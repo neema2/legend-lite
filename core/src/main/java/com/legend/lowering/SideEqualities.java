@@ -193,6 +193,12 @@ public final class SideEqualities {
         if (kind instanceof Type.EnumType) {
             return held == SqlType.Scalar.VARCHAR;
         }
+        if (kind == Type.Primitive.DATE) {
+            // (a date typed the abstract Date: as its text, which keeps its precision, or as the day or the instant
+            // it is)
+            return held == SqlType.Scalar.TEMPORAL_TEXT || held == SqlType.Scalar.DATE
+                    || held == SqlType.Scalar.TIMESTAMP;
+        }
         return (kind == Type.Primitive.INTEGER || kind == Type.Primitive.DECIMAL || kind == Type.Primitive.FLOAT
                 || kind == Type.Primitive.STRING || kind == Type.Primitive.BOOLEAN
                 || kind == Type.Primitive.STRICT_DATE) && kind.equals(Type.kindOfSqlType(held));

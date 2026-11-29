@@ -205,9 +205,10 @@ public final class DatabaseJudge {
         // two exact numbers (an Integer, a Decimal at any scale), are the product's own comparison of the two --
         // whatever channel their riders named. Until now the checker's own typed pair read them (tp.row below).
         // Two plain values of two types (an Integer and a Float, an enumeration's value and a String, a day and a
-        // date-time) are the same only where both hold nothing: the verdict is that, with neither value compared, and
+        // date-time, a date of any precision and a value that is no date) are the same only where both hold nothing: the verdict is that, with neither value compared, and
         // the record the two values.
-        boolean twoTypes = plainValue(eSpec.info().type()) && plainValue(aSpec.info().type())
+        boolean twoTypes = (plainValue(eSpec.info().type()) || abstractDate(eSpec.info().type()))
+                && (plainValue(aSpec.info().type()) || abstractDate(aSpec.info().type()))
                 && !valuesOfOneRule(eSpec.info().type(), aSpec.info().type())
                 && !eSpec.info().type().equals(aSpec.info().type());
         if (atMostOne(eSpec) && atMostOne(aSpec) && !canonicalOrder
@@ -283,11 +284,22 @@ public final class DatabaseJudge {
     }
 
     /** Whether two sides of these types are single values the product's comparison reads as they are held: two of
-     *  one enumeration, or two exact numbers (an Integer, a Decimal at any scale: equal by their value). */
+     *  one enumeration, two exact numbers (an Integer, a Decimal at any scale: equal by their value), or two dates
+     *  of which one is typed the abstract Date (the product reads each by its written precision and its instant). */
     private static boolean valuesOfOneRule(com.legend.compiler.element.type.Type e,
             com.legend.compiler.element.type.Type a) {
         return e instanceof com.legend.compiler.element.type.Type.EnumType && e.equals(a)
-                || exactNumber(e) && exactNumber(a);
+                || exactNumber(e) && exactNumber(a) || aDate(e) && aDate(a) && (abstractDate(e) || abstractDate(a));
+    }
+
+    /** A date typed the abstract Date (a year, a year-month, a date built to the hour: its precision is its value's). */
+    private static boolean abstractDate(com.legend.compiler.element.type.Type t) {
+        return t == com.legend.compiler.element.type.Type.Primitive.DATE;
+    }
+
+    private static boolean aDate(com.legend.compiler.element.type.Type t) {
+        return abstractDate(t) || t == com.legend.compiler.element.type.Type.Primitive.STRICT_DATE
+                || t == com.legend.compiler.element.type.Type.Primitive.DATE_TIME;
     }
 
     /** Whether {@code t} is a plain value's type, an enumeration's or a Decimal's at a scale among them. */
