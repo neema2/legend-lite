@@ -274,3 +274,34 @@ measured; the real figure comes from one `--positions` run per step.
   - whether `inlineRows` writes list cells;
   - how the database judge's canon spells an H2 ARRAY;
   - whether a ROW-array JDBC read (a JdbcResultSet element) is worth a decoder arm against JSON objects.
+
+## Added 2026-11-29 (phase 4): H2's wrong answers are one cause, and H2 has the function that fixes it
+
+Measured on the grid at `0a067fd92`: H2 answers wrong in 402 places (49 lines). All but about 40 of them are 17
+comparisons in about 22 places each, and every one is a Decimal inside a container H2 holds as JSON text: a Pair, a
+Pair in a Pair, a list in a Pair, a list in a list. H2 writes
+
+    JSON_OBJECT('first': 1.0, 'second': 'a') IS NOT DISTINCT FROM JSON_OBJECT('first': 1.00, 'second': 'a')
+
+and compares two texts, so one Decimal at two scales is two values, and so is an Integer beside a Decimal. (The rest:
+28 places are a table's columns of two families united, the same named exception as on DuckDB; 3 are the test
+checker's enumeration and String through `Any`; 8 are computed lists of Pairs.)
+
+Asked of H2 2.5.252 itself (the JDBC shell, `jdbc:h2:mem:`):
+
+| Statement | H2's answer |
+|---|---|
+| `JSON_OBJECT('first': 1.00) IS NOT DISTINCT FROM JSON_OBJECT('first': 1.0)` | FALSE |
+| the same with each number `CAST(... AS DECFLOAT)` | TRUE |
+| `JSON_OBJECT('f': CAST(1 AS DECFLOAT)) IS NOT DISTINCT FROM JSON_OBJECT('f': CAST(1.0 AS DECFLOAT))` | TRUE |
+| `JSON_OBJECT('f': CAST(100 AS DECFLOAT))` | `{"f":1E2}` |
+| `JSON_OBJECT('f': CAST(12345678901234567890.5000 AS DECFLOAT))` | `{"f":12345678901234567890.5}` |
+| `JSON_ARRAY(CAST(1.50 AS DECFLOAT), 2)` | `[1.5,2]` |
+
+So H2's decimal-float type writes an exact number without its scale, and an Integer and a Decimal of one value the
+same way. It cannot be the CARRIER (a whole number would read back as `1E2`, and a Decimal would lose the scale it
+prints with). It is the comparable FORM of an exact number inside a text-held container: written where two such
+containers are compared, by the H2 dialect, for containers written in the query; a container already bound as text
+(a let, a column) has lost the type and would be refused by name. A Float is written `1.0`, `100.0`, `1.0E20`, never
+the same text as an exact number's, which is the rule (an exact number and a Float are never equal). Not built: it is
+H2's containers, deferred with its arrays by the user's ruling of 2026-11-29.
