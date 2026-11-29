@@ -285,6 +285,7 @@ class SqlFnSortedTest {
             // compatibility doors' comparison rules are one file; the equality a built date's written precision
             // writes (a text against a literal's text) moved there from Equalities as it stood, no SQL changed
             Map.entry("EQUAL", Set.of(
+                    "com.legend.lowering.EqEnum",   // 2026-11-29, phase 3: moved to the equality classes (EqEnum from EnumSourceValues; hasSameElements of run-time-typed lists to EqTagged)
                     "com.legend.lowering.EqDistinct",   // 2026-11-29, phase 3: the list rules that decide which values are the same one moved to the equality classes
                     "com.legend.lowering.EqNot",   // 2026-11-29, phase 3: != and not(==) moved whole from NullSemantics to the equality classes
                     "com.legend.lowering.EqMember",   // 2026-11-29, phase 3: contains, in and indexOf moved whole from Scalars to the equality classes
@@ -299,8 +300,7 @@ class SqlFnSortedTest {
                     "com.legend.lowering.AsorReaders", "com.legend.lowering.CalendarAgg",
                     "com.legend.lowering.CanonicalRenderSql", "com.legend.lowering.CollectionLanes",
                     "com.legend.lowering.CollectionRelations", "com.legend.lowering.DateShifts",
-                    "com.legend.lowering.DecimalKindRules", "com.legend.lowering.Dedup",
-                    "com.legend.lowering.EnumSourceValues", "com.legend.sql.ExistsJoins",
+                    "com.legend.lowering.DecimalKindRules", "com.legend.lowering.Dedup", "com.legend.sql.ExistsJoins",
                     "com.legend.lowering.Fold", "com.legend.lowering.GraphAggDecorrelate",
                     "com.legend.lowering.InstanceEquality", "com.legend.lowering.KeyedCounts",
                     "com.legend.lowering.KeyedPivot",
@@ -442,12 +442,12 @@ class SqlFnSortedTest {
                     "com.legend.lowering.CollectionLanes", "com.legend.lowering.DateCtorRule", "com.legend.lowering.Scalars", "com.legend.sql.EnumValueTables",
                     "com.legend.testdatagen.TestDataPlanner")),
             Map.entry("OR", Set.of(
+                    "com.legend.lowering.EqEnum",   // 2026-11-29, phase 3: moved to the equality classes (EqEnum from EnumSourceValues; hasSameElements of run-time-typed lists to EqTagged)
                     "com.legend.lowering.EqNot",   // 2026-11-29, phase 3: != and not(==) moved whole from NullSemantics to the equality classes
                     "com.legend.lowering.EqTagged",   // 2026-11-29, the clean equality (lowering/Eq*): the product's one comparison rule's own classes write it -- the plan of that day, phase 0; the old writers leave as phases 2 and 3 delete them
                     "com.legend.lowering.SideEqualities",   // 2026-11-27, the edition program's step 6: the judge's comparison of two sides is the product's equality, moved from VerdictSql as it stood
                     "com.legend.lowering.ProductRelationText",   // 2026-11-25, B2b S5a: lite's relation toString
-                    "com.legend.lowering.CanonicalRenderSql", "com.legend.lowering.DateCtorRule",
-                    "com.legend.lowering.EnumSourceValues", "com.legend.lowering.MixedEncoding", "com.legend.lowering.Scalars",
+                    "com.legend.lowering.CanonicalRenderSql", "com.legend.lowering.DateCtorRule", "com.legend.lowering.MixedEncoding", "com.legend.lowering.Scalars",
                     "com.legend.lowering.TaggedLists", "com.legend.lowering.VerdictSql",
                     "com.legend.sql.DecodeShapes", "com.legend.sql.dialect.AsOfAsPick",
                     "com.legend.sql.dialect.CarrierStrategies", "com.legend.sql.dialect.FrameGuard",

@@ -341,7 +341,7 @@ final class Equalities {
         }
         List<SqlExpr> instants = asInstants(n, args);
         List<SqlExpr> cargs = wired(n, instants == null ? args : instants);
-        SqlExpr inv = EnumSourceValues.decodeInvert(n.args().get(0), n.args().get(1), cargs.get(0), cargs.get(1));
+        SqlExpr inv = EqEnum.decodeInvert(n.args().get(0), n.args().get(1), cargs.get(0), cargs.get(1));
         if (inv != null) {
             return inv;
         }

@@ -357,4 +357,58 @@ public final class EqTagged {
         return new SqlExpr.Case(whens, null, SqlExpr.Reason.CARRIER);
     }
 
+    /** {@code hasSameElements} of two lists typed when the query runs -- mixed lists, two of them or one beside a
+     *  list of one kind, and lists on the variant carrier (a row's untyped cells): every element as many times in
+     *  the one as in the other. {@code l} and {@code r} are the two sides as lowered. Null where neither side is
+     *  such a list. Moved from the main lowering file, where it was a comparison written outside the equality
+     *  classes (the one-equality plan's phase 3, 2026-11-29). */
+    static @com.legend.base.Nullable SqlExpr sameElementsTypedAtRunTime(TypedSpec left, SqlExpr l, TypedSpec right,
+            SqlExpr r) {
+        if (Boolean.FALSE.equals(EqTagged.numbersOfOneFamily(left, right))
+                // (a Variant against values of other types alone, register S401: never the same value)
+                || com.legend.compiler.spec.typed.VariantEquality.between(left, right)
+                        == com.legend.compiler.spec.typed.VariantEquality.Verdict.DISJOINT) {
+            // two lists of numbers whose kinds the query's text names and that can never be equal (an exact
+            // kind and a Float): the same only where both hold nothing, each side still evaluated
+            return Equalities.sameOnlyWhereBothEmpty(Equalities.holdsNothing(left, l),
+                    Equalities.holdsNothing(right, r));
+        }
+        SqlExpr.TaggedList la = Scalars.asTaggedList(left, l);
+        SqlExpr.TaggedList lb = Scalars.asTaggedList(right, r);
+        if (la != null && lb != null) {
+            return EqTagged.sameMixedInAnyOrder(la, lb, null, null);
+        }
+        if (la == null && lb == null && Equalities.variantList(l) != Equalities.variantList(r)) {
+            // a written list of ONE kind beside a list on the variant carrier (a one-column grid's untyped
+            // cells): the written list's elements each on that carrier (EqTagged.asVariants) -- core's
+            // TaggedListTest, [2, 11] against a grid of 10 and 2, refused since the whole-side statement for
+            // it was deleted
+            // (only a kind whose variant IS its value, and a side of one value as the list of it: the audit of
+            // phase 0, H2 and M2 -- a Decimal's variant is its written text, so [2D, 10D] beside the cells 10
+            // and 2 answered false; a written Decimal list is refused by name again, below)
+            if (Equalities.variantList(l) && EqTagged.asVariants(right, r) instanceof SqlExpr vr) {
+                r = vr;
+            } else if (Equalities.variantList(r) && EqTagged.asVariants(left, l) instanceof SqlExpr vl) {
+                l = vl;
+            }
+        }
+        if (la == null && lb == null && Equalities.variantList(l) && Equalities.variantList(r)) {
+            // two lists on the variant carrier (a row's cells, values of no kind the plan names): as == compares
+            // them, in any order
+            return SqlExpr.Call.of(SqlFn.SAME_IN_ANY_ORDER, l, r);
+        }
+        if ((la == null) != (lb == null) && Equalities.variantList(la != null ? r : l)) {
+            // a written list of mixed kinds beside a list on the variant carrier (a grid's untyped cells, which
+            // are read on that lane and no other): the written list as the variants it holds, the two in any
+            // order, as two variant lists are compared. Until 2026-11-29 only the planner's whole-side statement
+            // read this pair; with that statement gone it was refused (core's TaggedListTest, three bodies)
+            return SqlExpr.Call.of(SqlFn.SAME_IN_ANY_ORDER, la != null ? TaggedLists.asVariantList(la) : l,
+                    lb != null ? TaggedLists.asVariantList(lb) : r);
+        }
+        String kind = la == null && lb == null ? null : EqTagged.oneKindOf(la != null ? right : left);
+        SqlExpr other = la != null ? r : l;
+        return kind == null || !Equalities.aList(other) ? null
+                : EqTagged.sameMixedInAnyOrder(java.util.Objects.requireNonNull(la != null ? la : lb), null,
+                        kind, other);
+    }
 }

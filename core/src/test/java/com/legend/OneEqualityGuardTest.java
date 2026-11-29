@@ -52,7 +52,7 @@ class OneEqualityGuardTest {
     /** The equality classes: where a comparison of the user's values belongs. */
     private static final Set<String> EQUALITY_CLASSES = Set.of("lowering/EqForm.java", "lowering/EqSame.java",
             "lowering/EqTagged.java", "lowering/EqOverRows.java", "lowering/EqMember.java",
-            "lowering/EqNot.java", "lowering/EqDistinct.java");
+            "lowering/EqNot.java", "lowering/EqDistinct.java", "lowering/EqEnum.java");
 
     /** Every other file outside {@code sql/} that mentions a comparing instruction, and how often (2026-11-29: 220
      *  in 43 files). Shrink-only: a number moves up on the user's own word alone. */
@@ -74,7 +74,7 @@ class OneEqualityGuardTest {
             Map.entry("lowering/DateShifts.java", 1),
             Map.entry("lowering/DecimalKindRules.java", 1),
             Map.entry("lowering/Dedup.java", 1),
-            Map.entry("lowering/EnumSourceValues.java", 4),
+            // (lowering/EnumSourceValues.java 4 -> gone, 2026-11-29: moved whole to the equality classes, EqEnum)
             Map.entry("lowering/Equalities.java", 22),
             Map.entry("lowering/Fold.java", 1),
             Map.entry("lowering/GraphAggDecorrelate.java", 2),
@@ -85,7 +85,8 @@ class OneEqualityGuardTest {
             // (lowering/ListEncodings.java 2 -> 0, 2026-11-29: its comparisons moved to the equality classes, EqDistinct)
             Map.entry("lowering/ListRules.java", 1),
             Map.entry("lowering/LiteralSpelling.java", 1),
-            Map.entry("lowering/Lowerer.java", 9),
+            // 9 -> 7 (2026-11-29: hasSameElements over lists typed at run time moved to EqTagged)
+            Map.entry("lowering/Lowerer.java", 7),
             Map.entry("lowering/MixedEncoding.java", 2),
             Map.entry("lowering/NamedRules.java", 1),
             // (lowering/NullSemantics.java 7 -> 0, 2026-11-29: != and not(==) moved whole to the equality classes, EqNot)
@@ -103,6 +104,13 @@ class OneEqualityGuardTest {
             Map.entry("lowering/ValueCollections.java", 1),
             Map.entry("lowering/VerdictSql.java", 17),
             Map.entry("testdatagen/TestDataPlanner.java", 15));
+
+    /** The passes over the built SQL ({@code sql/}, the dialects apart) that BUILD a comparison: each re-homes an
+     *  equality the lowering wrote (the census: an enumeration's value table, an EXISTS turned into a join). */
+    private static final Map<String, Integer> PASSES = Map.ofEntries(
+            Map.entry("sql/EnumValueTables.java", 1),
+            Map.entry("sql/ExistsJoins.java", 1),
+            Map.entry("sql/SqlRewriter.java", 3));
 
     /** The dialect files that BUILD a comparison of their own, and how often (2026-11-29: 28 in 15 files). */
     private static final Map<String, Integer> DIALECTS = Map.ofEntries(
@@ -135,15 +143,18 @@ class OneEqualityGuardTest {
             String rel = SourceFiles.rel(ROOT, f);
             rel = rel.startsWith("/") ? rel.substring(1) : rel;
             boolean dialect = rel.startsWith("sql/dialect/");
-            if (EQUALITY_CLASSES.contains(rel) || rel.startsWith("sql/") && !dialect) {
+            // (sql/ itself declares the instructions and rebuilds nodes it copies: there, as in the dialects, only
+            // a construction counts)
+            boolean pass = rel.startsWith("sql/") && !dialect;
+            if (EQUALITY_CLASSES.contains(rel)) {
                 continue;
             }
             int n = 0;
-            Matcher m = (dialect ? BUILDS : MENTIONS).matcher(Files.readString(f));
+            Matcher m = (dialect || pass ? BUILDS : MENTIONS).matcher(Files.readString(f));
             while (m.find()) {
                 n++;
             }
-            int pin = (dialect ? DIALECTS : OUTSIDE).getOrDefault(rel, 0);
+            int pin = (dialect ? DIALECTS : pass ? PASSES : OUTSIDE).getOrDefault(rel, 0);
             if (n > pin) {
                 over.add(rel + ": " + n + " (pin " + pin + ")");
             } else if (n < pin) {

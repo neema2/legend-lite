@@ -110,7 +110,7 @@ final class AsWritten {
         }
         List<SqlExpr> instants = Equalities.textAgainstHeld(args);
         List<SqlExpr> sides = Equalities.wired(n, instants == null ? args : instants);
-        SqlExpr inv = EnumSourceValues.decodeInvert(l, r, sides.get(0), sides.get(1));
+        SqlExpr inv = EqEnum.decodeInvert(l, r, sides.get(0), sides.get(1));
         return inv != null ? inv : Equalities.nullArms(n, Equalities.oneValueAsItsList(n, sides));
     }
 

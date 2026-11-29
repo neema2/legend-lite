@@ -196,7 +196,10 @@ class OneEqualityLedgerTest {
             "lowering/EqNot.java", 145,
             // mode, removeDuplicatesBy, isDistinct (lowering/Scalars.java), uniqueValueOnly (DateShifts), the dedup
             // filter (ListEncodings), 2026-11-29
-            "lowering/EqDistinct.java", 110);
+            "lowering/EqDistinct.java", 110,
+            // an enumeration mapped from a column compared by its source values, from lowering/EnumSourceValues.java
+            // (deleted), 2026-11-29
+            "lowering/EqEnum.java", 112);
 
     @Test
     void whatMovedIntoTheEqualityClassesOnlyShrinks() throws IOException {

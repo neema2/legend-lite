@@ -12,7 +12,7 @@ import com.legend.compiler.spec.typed.TypedSpec;
  * LEGEND-ENGINE'S COMPARISONS ACROSS TYPES (B3 step 5, the one equality; the user's ruling of 2026-11-24, "Love it":
  * strict typing is lite's alone). legend-engine sends a comparison to the database as written, so {@code 1 == 1.0} is
  * the database's {@code 1 = 1.0} (true) and an enumeration column against a String compares the column's stored value
- * (the lowering's {@code EnumSourceValues}). This is legend-engine's door's comparison setting
+ * (the lowering's {@code EqEnum}). This is legend-engine's door's comparison setting
  * ({@link CrossTypeRule}; the edition program's step 2b, 2026-11-26): the type-checker asks it wherever it types a
  * comparison across types, in the query and in every body the query reaches, and the answer is that comparison
  * again, the database's -- the call the typer typed, unchanged. Until step 2b the door rewrote the typed query's
