@@ -608,7 +608,7 @@ public final class Lowerer {
         }
         refuseVariantsHoldingAnObject(n);
         try {
-            return byForms(n, columns);
+            return byForms(n, columns, instanceKeysOf);
         } catch (EqForm.NoForm none) {
             // (an object whose key has no canonical text: the call's own rule, as before the forms stood -- the
             // landed behaviour, which six corpus tests of the SQL printer's own model pass by; phase 0 of the plan
@@ -661,10 +661,11 @@ public final class Lowerer {
                 && instanceKeysOf.apply(element.info().type()) != null;
     }
 
-    private @com.legend.base.Nullable SqlExpr byForms(TypedNativeCall n, ColumnResolver columns) {
+    private @com.legend.base.Nullable SqlExpr byForms(TypedNativeCall n, ColumnResolver columns,
+            java.util.function.Function<Type, com.legend.compiler.element.@com.legend.base.Nullable EqualityKeys> keysOf) {
         if (objectsUnderAny(n)) {
             return EqSame.sameObjectLists(n.args().get(0), scalar(n.args().get(0), columns), n.args().get(1),
-                    scalar(n.args().get(1), columns), instanceKeysOf, this::sqlTypeOf);
+                    scalar(n.args().get(1), columns), keysOf, this::sqlTypeOf);
         }
         // (two objects of which one may hold nothing -- an optional property's, a first(): each by the class it is
         // and its keys, two that hold nothing the same; until 2026-11-29 only two sides declared to hold exactly
@@ -676,10 +677,10 @@ public final class Lowerer {
                 && !(Stamps.exactlyOne(n.args().get(0)) && Stamps.exactlyOne(n.args().get(1)))
                 // (a class with no key is compared by its identity, which only the lanes that track it can read:
                 // as before, the rule below)
-                && instanceKeysOf.apply(n.args().get(0).info().type()) != null
-                && instanceKeysOf.apply(n.args().get(1).info().type()) != null) {
+                && keysOf.apply(n.args().get(0).info().type()) != null
+                && keysOf.apply(n.args().get(1).info().type()) != null) {
             return EqSame.sameByForm(n.args().get(0), scalar(n.args().get(0), columns), n.args().get(1),
-                    scalar(n.args().get(1), columns), instanceKeysOf, this::sqlTypeOf);
+                    scalar(n.args().get(1), columns), keysOf, this::sqlTypeOf);
         }
         // (every two containers of one shape, a plain one too: two sides that hold nothing are the same, which the
         // forms' comparison answers and a plain = of two lists that are no list does not)
@@ -687,9 +688,9 @@ public final class Lowerer {
                 && EqForm.aContainer(n.args().get(0)) && EqForm.aContainer(n.args().get(1))
                 && Stamps.isMany(n.args().get(0)) == Stamps.isMany(n.args().get(1))) {
             return EqSame.sameByForm(n.args().get(0), scalar(n.args().get(0), columns), n.args().get(1),
-                    scalar(n.args().get(1), columns), instanceKeysOf, this::sqlTypeOf);
+                    scalar(n.args().get(1), columns), keysOf, this::sqlTypeOf);
         }
-        return EqSame.overForms(n, s -> scalar(s, columns), instanceKeysOf, this::sqlTypeOf);
+        return EqSame.overForms(n, s -> scalar(s, columns), keysOf, this::sqlTypeOf);
     }
 
     /** {@code n}, met inside an expression, as the planner's statement for a comparison of two whole sides, one

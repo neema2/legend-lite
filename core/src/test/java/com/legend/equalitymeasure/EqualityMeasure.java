@@ -56,13 +56,14 @@ public final class EqualityMeasure {
      *  this JVM starts), so the value matrix runs on any of them; the store matrix's rows are loaded the in-process
      *  way, so it runs on those alone. */
     private static final List<com.legend.testbackend.TestBackend> BACKENDS = backends();
-    /** The databases asked: all of them, or those named in {@code EQUALITY_DATABASES} (a comma-separated list) --
-     *  the inner loop of a step being written (the user, 2026-11-28: "just do quick iteration on duckdb only then
-     *  we can add more backends"). The pin test names none, so it asks all. */
+    /** The databases asked: those named in {@code EQUALITY_DATABASES} (a comma-separated list) -- the inner loop of
+     *  a step being written (the user, 2026-11-28: "just do quick iteration on duckdb only then we can add more
+     *  backends") -- or, where none is named (the pin test), every one but SQLite, which is out of the equality
+     *  work (the user, 2026-11-29: "we can skip sqllite for this whole thing"; its PCT lane still runs). */
     private static final List<DatabaseType> DATABASES = BACKENDS.stream()
             .map(com.legend.testbackend.TestBackend::type)
-            .filter(t -> System.getenv("EQUALITY_DATABASES") == null
-                    || List.of(System.getenv("EQUALITY_DATABASES").split(",")).contains(t.name())).toList();
+            .filter(t -> System.getenv("EQUALITY_DATABASES") == null ? !t.name().equals("SQLite")
+                    : List.of(System.getenv("EQUALITY_DATABASES").split(",")).contains(t.name())).toList();
 
     private static List<com.legend.testbackend.TestBackend> backends() {
         String named = System.getProperty("measure.backends");
