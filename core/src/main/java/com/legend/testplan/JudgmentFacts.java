@@ -56,13 +56,9 @@ final class JudgmentFacts {
             return pair.kindsDiffer();
         }
 
-        /** The family whose record the host's builders write: an instance's identity assert ({@code assertEq},
-         *  {@code assertIs}) names it by its class and identity, as the host's does; else the equality's. */
+        /** The family whose record the host's builders write. */
         com.legend.testexecutionplan.RootLoop.Family family(boolean multiset, String name) {
-            return pair.form() == com.legend.lowering.SideEqualities.Pair.Form.INSTANCES
-                    && (name.equals("assertEq") || name.equals("assertIs"))
-                    ? com.legend.testexecutionplan.RootLoop.Family.EQ
-                    : instanceTexts() && !multiset ? com.legend.testexecutionplan.RootLoop.Family.EQUALS_DOCUMENTS
+            return instanceTexts() && !multiset ? com.legend.testexecutionplan.RootLoop.Family.EQUALS_DOCUMENTS
                     : com.legend.testexecutionplan.RootLoop.Family.equality(multiset, tagged());
         }
 

@@ -78,7 +78,13 @@ class OneEqualityLedgerTest {
     // indexOf, the comparison of two lists of objects: InstanceEquality 497 -> 307 lines) are the form functions'
     // now (lowering/EqFunctions, counted apart below); the other counted files grew by 140 lines of callers and of
     // the judges' "an assert is the comparison it means".
-    private static final int LINES = 13_566;
+    // 13,566 -> 13,522, 2026-11-29, buckets 1 to 5 and assertContains of the test checker moved onto the product's
+    // own comparison (single values, lists, Pairs, maps, containers, objects: DatabaseJudge.theProductsComparison and
+    // theProductsMembership), and the whole-side forms they made unused deleted: SideEqualities' INSTANCES and
+    // COLLECTIONS forms (instances, collections, leafRows, tracked, entryRows, containsInstances: 251 lines) and the
+    // checker's typedContainsInstances. Lists, maps, Pairs and objects are compared in one place now, by their
+    // comparable forms (lowering/EqFunctions). Still one step from the landed 13,644: nothing between has landed.
+    private static final int LINES = 13_522;
 
     /** The ceiling of the CLEAN equality's own classes ({@code lowering/EqFunctions.java}), counted apart from the
      *  old code (the user, 2026-11-28: "Yes own pin for new classes"; the ceiling ruled the same day with the design,
@@ -102,7 +108,8 @@ class OneEqualityLedgerTest {
 
     /** The whole-side comparison's own forms ({@code SideEqualities.Pair.Form}): seven second implementations of
      *  "what is this kind compared by". The finish line is none: every kind reduced in one place. */
-    private static final int WHOLE_SIDE_FORMS = 7;
+    // 7 -> 5, 2026-11-29: INSTANCES and COLLECTIONS deleted (objects, Pairs, lists and maps are EqFunctions' forms).
+    private static final int WHOLE_SIDE_FORMS = 5;
 
     /** The test checker's old judging path, beside the product's comparison ({@code tp.row(} in
      *  {@code DatabaseJudge}): the finish line is zero, an assert is the comparison it means. */

@@ -561,6 +561,21 @@ public final class Lowerer {
             return EqFunctions.sameObjectLists(n.args().get(0), scalar(n.args().get(0), columns), n.args().get(1),
                     scalar(n.args().get(1), columns), instanceKeysOf, this::sqlTypeOf);
         }
+        // (two objects of which one may hold nothing -- an optional property's, a first(): each by the class it is
+        // and its keys, two that hold nothing the same; until 2026-11-29 only two sides declared to hold exactly
+        // one were compared so, and an optional one was compared as the record it is carried as, its other fields
+        // read too)
+        if (isFamily(n, Pure.AT_BOOLEAN_EQUAL) && n.args().size() == 2
+                && EqFunctions.anObject(n.args().get(0)) && EqFunctions.anObject(n.args().get(1))
+                && !Stamps.isMany(n.args().get(0)) && !Stamps.isMany(n.args().get(1))
+                && !(Stamps.exactlyOne(n.args().get(0)) && Stamps.exactlyOne(n.args().get(1)))
+                // (a class with no key is compared by its identity, which only the lanes that track it can read:
+                // as before, the rule below)
+                && instanceKeysOf.apply(n.args().get(0).info().type()) != null
+                && instanceKeysOf.apply(n.args().get(1).info().type()) != null) {
+            return EqFunctions.sameByForm(n.args().get(0), scalar(n.args().get(0), columns), n.args().get(1),
+                    scalar(n.args().get(1), columns), instanceKeysOf, this::sqlTypeOf);
+        }
         // (every two containers of one shape, a plain one too: two sides that hold nothing are the same, which the
         // forms' comparison answers and a plain = of two lists that are no list does not)
         if (isFamily(n, Pure.AT_BOOLEAN_EQUAL) && n.args().size() == 2

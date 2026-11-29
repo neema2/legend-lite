@@ -525,6 +525,18 @@ final class Equalities {
                         needle), false), list, needle);
             }
         }
+        // two dates of which one is typed the abstract Date: by their forms, as == and hasSameElements read two such
+        // (datesByTheirForms; until 2026-11-29 a membership read them as they were held, and a day's text met a
+        // date-time the database holds)
+        if (datesReadByTheirForms(listSpec.info().type(), needleSpec.info().type())) {
+            SqlExpr forms = EqFunctions.dateForms(list);
+            SqlExpr form = EqFunctions.dateFormOf(needle);
+            if (forms != null && form != null) {
+                // (stated a list of texts: what reads the membership asks whether its list is one)
+                return new Member(null, new SqlExpr.Cast(forms, new SqlType.Array(SqlType.Scalar.VARCHAR),
+                        SqlExpr.Reason.OPERATOR), form);
+            }
+        }
         // a date-time carried as its written text against ones the database holds: by their instants, as == reads
         // them (asInstants)
         if (carriedAs(needle, SqlType.Scalar.TEMPORAL_TEXT) && listOf(list, SqlType.Scalar.TIMESTAMP)) {

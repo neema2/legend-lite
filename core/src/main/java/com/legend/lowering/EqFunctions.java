@@ -101,6 +101,11 @@ public final class EqFunctions {
                 ? new SqlExpr.Cast(value, com.legend.sql.SqlType.Scalar.VARCHAR, SqlExpr.Reason.OPERATOR) : null;
     }
 
+    /** {@link #dateForm} of {@code value} by the holding it states; null where it states none of them. */
+    static @com.legend.base.Nullable SqlExpr dateFormOf(SqlExpr value) {
+        return dateForm(value, stated(value));
+    }
+
     /** {@code side}, a date typed the abstract Date or a list of them, as the list of its forms ({@link #dateForm});
      *  null where its holding states no form. */
     static @com.legend.base.Nullable SqlExpr dateForms(SqlExpr side) {
@@ -256,6 +261,11 @@ public final class EqFunctions {
     /** Whether {@code side} is compared by its form: a container, or an object. */
     public static boolean comparedByForm(TypedSpec side) {
         return aContainer(side) || anObject(side.info().type());
+    }
+
+    /** Whether {@code side} is typed a class of objects (one, or a list of them). */
+    public static boolean anObject(TypedSpec side) {
+        return anObject(side.info().type());
     }
 
     /** Whether {@code t} is a class of objects: a user's class, never a table's type. */
