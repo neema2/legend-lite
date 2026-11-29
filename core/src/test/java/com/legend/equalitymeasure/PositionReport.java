@@ -116,6 +116,10 @@ final class PositionReport {
             section(md, totals, kinds, "tables", "Table operations: two columns compared by a join, a membership, a"
                     + " group, a distinct, a partition or a rank", read(out.resolve("positions-tables.tsv")), true);
         }
+        if (Files.exists(out.resolve("positions-mapped.tsv"))) {
+            section(md, totals, kinds, "mapped", "The comparisons a mapping writes: a join's and a filter's over two"
+                    + " columns", read(out.resolve("positions-mapped.tsv")), true);
+        }
         Files.writeString(out.resolve("positions.md"), md, StandardCharsets.UTF_8);
         // the counts, for a status line: 'right everywhere' should only rise, every other column only fall
         List<String> columns = new ArrayList<>(KINDS);

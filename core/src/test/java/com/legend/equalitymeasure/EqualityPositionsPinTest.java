@@ -74,11 +74,23 @@ class EqualityPositionsPinTest {
      * with no decimal places by the host checker, and a comparison that answers where the cast beside it raises.
      * H2 1,767 -> 1,777 and 39 -> 40: the same new comparisons. SQLite left the measure (the user, 2026-11-29: "we
      * can skip sqllite for this whole thing"): it has no number here and no baseline lines.
+     *
+     * <p><b>Moved 2026-11-29, the plan's phase 1</b> (the user, to the plan whose phase 1 is "Widen the grid on
+     * DuckDB and H2 (test code only) ... each measured and ratcheted": "Go"; and the same day, "What about phase 1?
+     * Shouldn't that be an easy one to stack on 0 and get done"). The numbers rise because the grid ASKS MORE, not
+     * because an answer moved: every one of the 58,476 outcomes pinned before is the same, on both databases, and
+     * 21,648 outcomes are new on each. The new questions: ten more places for every comparison of two single
+     * values ({@code eq}, {@code distinct}, {@code removeDuplicatesBy}, {@code removeDuplicates} by a function,
+     * {@code union}, a map's key found and two equal keys, {@code assertEq}, {@code assertNotEq}, {@code
+     * assertNotContains}); 67 ordering rows; a time of day and a type as a value; the sized column types and mapped
+     * enumerations; the table operations over two columns; a mapping's joins and filters. DuckDB 167 -> 1,259, wrong
+     * lines 15 -> 144, contradictions 10 -> 118; H2 1,777 -> 2,303, 40 -> 97, 29 -> 54. What each is made of:
+     * {@code ONE-EQUALITY-BURNDOWN.md}, "PHASE 1".
      */
     private static final java.util.Map<String, int[]> BURN_DOWN = java.util.Map.of(
             // {not right in every place, wrong-answer lines, contradicting comparisons}
-            "DuckDB", new int[] {167, 15, 10},
-            "H2", new int[] {1_777, 40, 29});
+            "DuckDB", new int[] {1_259, 144, 118},
+            "H2", new int[] {2_303, 97, 54});
 
     @Test
     void theBurnDownOnlyGoesDown() throws Exception {

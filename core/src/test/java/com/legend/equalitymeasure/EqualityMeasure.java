@@ -828,6 +828,19 @@ public final class EqualityMeasure {
         out.add(new Sides("float sum not exact", "F", "0.1 + 0.2", "0.3"));
         out.add(new Sides("float differ", "F", "1.5", "2.5"));
         out.add(new Sides("integers past 2^53 differ", "F", "9007199254740993", "9007199254740992"));
+        // (phase 1, 2026-11-29: the kinds never asked -- a time of day, and a type as a value. A byte has no
+        // writing in lite, a unit of measure no lowering, and a query's own parameter no road through this
+        // measure: recorded in the burn-down record as not asked)
+        out.add(new Sides("time same", "T", "%10:00:00", "%10:00:00"));
+        out.add(new Sides("time written to another precision", "T", "%10:00:00", "%10:00:00.000"));
+        out.add(new Sides("time differ", "F", "%10:00:00", "%10:00:01"));
+        out.add(new Sides("time and date-time", "N", "%10:00:00", "%2020-01-01T10:00:00"));
+        out.add(new Sides("time and string", "N", "%10:00:00", "'10:00:00'"));
+        out.add(new Sides("type same", "T", "Integer", "Integer"));
+        out.add(new Sides("type differ", "F", "Integer", "String"));
+        out.add(new Sides("class as a value, same", "T", "t::Q", "t::Q"));
+        out.add(new Sides("class as a value, differ", "F", "t::Q", "t::K"));
+        out.add(new Sides("enumeration as a value, same", "T", "t::E", "t::E"));
         out.add(new Sides("int and decimal differ", "F", "1", "1.5D"));
         out.add(new Sides("decimal differ", "F", "1.0D", "1.5D"));
         out.add(new Sides("decimal sum exact", "T", "0.1D + 0.2D", "0.3D"));
@@ -1123,7 +1136,7 @@ public final class EqualityMeasure {
             valuePositions(out, pool, Files.readString(model, StandardCharsets.UTF_8), only);
             functionPositions(out, pool, Files.readString(model, StandardCharsets.UTF_8), only);
             storePositions(out, pool, Files.readString(storeModel, StandardCharsets.UTF_8), only);
-            tablePositions(out, pool, Files.readString(storeModel, StandardCharsets.UTF_8), only);
+            tablePositions(out, Files.readString(storeModel, StandardCharsets.UTF_8), only);
         } finally {
             pool[0].shutdownNow();
         }
@@ -1304,6 +1317,25 @@ public final class EqualityMeasure {
                 // the kind of the value it holds: the Integer 1 it answers here equals the Integer column)
                 new StoreSides("conditional number and integer column", "1,2,4", "if($r.id > 0, |1, |2.5)", "$r.i")));
         storeColumnPairs(out);
+        // (phase 1, 2026-11-29: the sized column types -- TI TINYINT 1, 2, none, 1, none; F4 REAL 1.0, 2.5, none,
+        // 1.0, none; C5 CHAR(5) a, b, none, a, none; N4 NUMERIC(12, 4) 1.0000, 1.5001, 1.0000, none, none. A CHAR's
+        // value is its characters as written or as the database pads them: not plain from the rule, to rule)
+        out.add(new StoreSides("sized: tinyint and integer columns", "1,3,4,5", "$r.ti", "$r.i"));
+        out.add(new StoreSides("sized: tinyint column and literal", "1,4", "$r.ti", "1"));
+        out.add(new StoreSides("sized: real and double columns", "1,3,4,5", "$r.f4", "$r.f"));
+        out.add(new StoreSides("sized: real column and literal", "1,4", "$r.f4", "1.0"));
+        out.add(new StoreSides("sized: numeric columns of two scales", "1,3,4,5", "$r.n4", "$r.d"));
+        out.add(new StoreSides("sized: numeric column and literal at another scale", "1,3", "$r.n4", "1D"));
+        out.add(new StoreSides("sized: tinyint and numeric columns", "1,5", "$r.ti", "$r.n4"));
+        out.add(new StoreSides("sized: char and varchar columns", "?", "$r.c5", "$r.s"));
+        out.add(new StoreSides("sized: char column and literal", "?", "$r.c5", "'a'"));
+        // (the same day: an enumeration mapped from a column's values, compared with the enumeration's value --
+        // the mapping writes the match of the column against the source values 1 and 2, or 'a' and 'b'. An
+        // Integer source value against a Float column is the mapping's own comparison: to rule)
+        out.add(new StoreSides("mapped enumeration over an integer column", "1,2,4", "$r.e_i", "t::Num.ONE"));
+        out.add(new StoreSides("mapped enumeration over a decimal column", "1,3", "$r.e_d", "t::Num.ONE"));
+        out.add(new StoreSides("mapped enumeration over a string column", "1,2,4", "$r.e_s", "t::Num.ONE"));
+        out.add(new StoreSides("mapped enumeration over a float column", "?", "$r.e_f", "t::Num.ONE"));
         // a column's value sought in a written list, asked as "the membership is true" so every place asks it: by
         // value within a family (a whole-number column among Decimals, a Decimal column among whole numbers or
         // Decimals at another scale), a date-time by its instant; a row whose column holds nothing is in no list
@@ -1492,24 +1524,57 @@ public final class EqualityMeasure {
                         + "->extend(over(~id, ~v->ascending()), ~k:{p,w,r|$p->denseRank($w,$r)})" + ranked));
     }
 
-    private static void tablePositions(Path out, ExecutorService[] pool, String text,
-            @com.legend.base.Nullable Pattern only) throws IOException {
+    /**
+     * THE COMPARISONS A MAPPING WRITES (phase 1, 2026-11-29; the burn-down list's B5): a mapping's join and a
+     * mapping's filter over two columns of the store's table, written in the store's own language ({@code R.I =
+     * R.F}), each asked as the ids of the rows it holds for. Two columns of one kind, or an Integer and a Decimal:
+     * the rows the equality is true for, less those where both hold nothing (the database's own comparison). Two
+     * kinds that are never equal by the rule are the mapping author's comparison in the database's language: not
+     * plain from the rule, to rule. Not asked: a milestoned class's date filter, a graph fetch's parent-to-child
+     * match and an object compared by its primary key (each needs a store of its own).
+     */
+    private static List<StoreSides> mappedSidesList() {
+        String[][] pairs = {{"i_i2", "two Integer columns", "1"}, {"i_d", "an Integer and a Decimal column", "1"},
+                {"s_s2", "two String columns", "1"}, {"i_f", "an Integer and a Float column", "?"},
+                {"day_at", "a day and a date-time column", "?"}};
+        String[] filtered = {"Fii", "Fid", "Fss", "Fif", "Fda"};
+        List<StoreSides> out = new ArrayList<>();
+        for (int i = 0; i < pairs.length; i++) {
+            out.add(new StoreSides("mapping join: " + pairs[i][1], pairs[i][2], "{|t::R.all()->filter(r | $r.j_"
+                    + pairs[i][0] + "->isNotEmpty())->project([r | $r.id], ['id'])}", ""));
+            out.add(new StoreSides("mapping filter: " + pairs[i][1], pairs[i][2], "{|t::" + filtered[i]
+                    + ".all()->project([r | $r.id], ['id'])}", ""));
+        }
+        return out;
+    }
+
+    private static void tablePositions(Path out, String text, @com.legend.base.Nullable Pattern only)
+            throws IOException {
         long t0 = System.nanoTime();
         int runs = 0;
         Contexts contexts = new Contexts(db -> text.replace("%s", db.name()));
+        runs += storeSection(out.resolve("positions-tables.tsv"), contexts, tableSidesList(), tablePositionList(),
+                only);
+        runs += storeSection(out.resolve("positions-mapped.tsv"), contexts, mappedSidesList(),
+                List.of(new StorePosition("mapped", false, (l, r) -> l)), only);
+        System.err.printf("table and mapped positions: %d runs in %.0f s%n", runs, (System.nanoTime() - t0) / 1e9);
+    }
+
+    private static int storeSection(Path file, Contexts contexts, List<StoreSides> sides,
+            List<StorePosition> positions, @com.legend.base.Nullable Pattern only) throws IOException {
+        int runs = 0;
         Batch batch = new Batch();
-        try (PrintWriter w = new PrintWriter(Files.newBufferedWriter(out.resolve("positions-tables.tsv"),
-                StandardCharsets.UTF_8))) {
+        try (PrintWriter w = new PrintWriter(Files.newBufferedWriter(file, StandardCharsets.UTF_8))) {
             w.println("comparison\texpected\tleft\tright\tposition\tnegated\tdatabase\toutcome\tanswer");
             for (DatabaseType db : DATABASES) {
                 if (!TestBackends.of(db).inProcess()) {
                     continue;
                 }
-                for (StoreSides s : tableSidesList()) {
+                for (StoreSides s : sides) {
                     if (only != null && !only.matcher(s.id()).find()) {
                         continue;
                     }
-                    for (StorePosition p : tablePositionList()) {
+                    for (StorePosition p : positions) {
                         String body = p.body().apply(s.left(), s.right());
                         batch.ask(() -> answer(contexts.of(db), body, db, "t::RT"),
                                 o -> String.join("\t", s.id(), s.expected(), clean(s.left()), clean(s.right()), p.id(),
@@ -1520,7 +1585,7 @@ public final class EqualityMeasure {
             }
             batch.writeTo(w);
         }
-        System.err.printf("table positions: %d runs in %.0f s%n", runs, (System.nanoTime() - t0) / 1e9);
+        return runs;
     }
 
     /** {@code body}'s answer on {@code db}: a body with no assert, which the test planner plans as a product query

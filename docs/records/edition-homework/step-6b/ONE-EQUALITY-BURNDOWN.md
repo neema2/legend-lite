@@ -180,9 +180,46 @@ refused nearly everywhere (1,290); `assertEq` 1,544 right, 248 failing, 836 refu
 1,392 refused; `assertNotContains` 1,451 right, 12 wrong, 174 failing, 991 refused. The places over a list are left
 out on H2, which holds none.
 
-Still to add in this phase: the table operations (B2), what lite writes on the user's behalf (B5), the kinds never
-asked (B6), then the ratchet (the baseline and the burn-down numbers regenerated from one final run, in the commit
-that brings phase 1 onto the phase-0 head).
+**Third batch, the table operations (B2, N5): two columns of a store's table compared by an operation over
+tables.** 32 pairs of columns, ten places, the same on DuckDB and H2:
+
+| Place | What was measured |
+|---|---|
+| A join's and an asOfJoin's condition | Right for every pair: a compile error for two kinds, by value for an Integer and a Decimal, two empty values equal |
+| `in` and `equalAny` over a table | NO TYPES ARE CHECKED. An Integer in a Float's table, a Decimal in a Float's, a day in a date-time's: answered by the database's own comparison (6 wrong comparisons). Every other pair of two kinds raises IN THE DATABASE ("cannot compare INTEGER and VARCHAR") where the rule says a compile error (22 comparisons fail) |
+| `tdsContains` over the row's own table | Refused for every pair (`UnfoldableRef`): a place left out on both databases |
+| Group keys, `distinct`, a window's partition, rank and dense-rank ties, over the two columns united by `concatenate` | `concatenate` unites an Integer or a Decimal column with a Float's, and then 1 and 1.0 are one key, one row, one partition, one rank (the 6 wrong comparisons above are these too). Every other pair of two kinds is refused by `concatenate` by name |
+
+A pivot's keys are not asked (its answer's columns are data).
+
+**Fourth batch, what a mapping writes (B5).** A mapping's join and a mapping's filter over two columns, and an
+enumeration mapped from a column's values: right on both databases for two columns of one kind and for an Integer
+with a Decimal. For an Integer against a Float column and a day against a date-time column the mapping's `=` is
+the database's own (1 = 1.0 is true; a day equals its midnight): marked "to rule", since the mapping's author
+wrote the comparison in the store's language, not in Pure. Not asked: a milestoned class's date filter, a graph
+fetch's parent-to-child match, an object compared by its primary key (each needs a store of its own).
+
+**Fifth batch, the kinds never asked (B6).** The sized column types (TINYINT, REAL, CHAR(5), NUMERIC(12, 4)) against
+the plain ones, and a mapped enumeration: right in all nine store places on both databases (a CHAR column against
+a VARCHAR is "to rule": both databases answer that 'a' padded equals 'a'). A type as a value (`Integer ==
+Integer`, a class, an enumeration): right wherever the product compares; four assert shapes refuse by name. A time
+of day: `==` is right in every product place, but NO ASSERT CAN JUDGE A TIME (the host checker raises, the
+database checker declines); the deduplication functions call a time and the String of it ONE element; and a time
+written to another precision is not found as a map's key. Not askable: a byte (lite has no way to write one), a
+unit of measure (no lowering), a query's own parameter (this measure has no road for one).
+
+**Phase 1's whole run (2026-11-29, on the phase-0 head `1749b17b2`), and the ratchet.** Every one of the 58,476
+outcomes pinned at the end of phase 0 is unchanged on both databases; 21,648 outcomes are new on each. The grid is
+now 3,426 comparisons:
+
+| | Right everywhere | Refused by name everywhere | Answered only in some places | Fails somewhere | A wrong answer somewhere | Contradicts |
+|---|---|---|---|---|---|---|
+| DuckDB | 2,169 | 2 | 417 | 697 | 23 | 118 |
+| H2 | 1,126 | 601 | 1,140 | 466 | 39 | 54 |
+
+"Right everywhere" is lower than at the end of phase 0 (3,050 and 1,442) because each comparison is now asked in
+ten more places, and a comparison counts only when it is right in all of them; no answer moved. The burn-down pins
+(`EqualityPositionsPinTest`): DuckDB {1,259, 144, 118}, H2 {2,303, 97, 54}. Phase 4 burns these down.
 
 ## 0. THE WHOLE LIST (2026-11-29)
 
