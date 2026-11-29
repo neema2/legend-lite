@@ -1,0 +1,56 @@
+# EXPERIMENT (never landed): the edge's tests run for a PRODUCT-shaped audience -- a run hook that answers the
+# compatibility host forms and hears no appeal -- where they run with the harness's appeals hook today.
+# -Dlegend.spike.productAudience=true selects it, so one build runs both.
+p = 'core/src/main/java/com/legend/testexec/NoEdgeRun.java'
+s = open(p, encoding='utf-8').read()
+a = '''    private NoEdgeRun() {
+    }
+'''
+assert s.count(a) == 1
+s = s.replace(a, '''    private final HostForms forms;
+
+    private NoEdgeRun() {
+        this(LiteHostForms.STRICT);
+    }
+
+    private NoEdgeRun(HostForms forms) {
+        this.forms = forms;
+    }
+
+    /** SPIKE: a run that hears no appeal and judges by {@code forms} (a compatibility door's, for a user's tests). */
+    public static NoEdgeRun with(HostForms forms) {
+        return new NoEdgeRun(forms);
+    }
+''')
+a = '''        return new Hearing(callers);
+    }'''
+assert s.count(a) == 1
+s = s.replace(a, '''        return new Hearing(callers, forms);
+    }''')
+a = '''    private record Hearing(@Nullable AssertListener listener) implements EdgeHearing {'''
+assert s.count(a) == 1
+s = s.replace(a, '''    private record Hearing(@Nullable AssertListener listener, HostForms forms) implements EdgeHearing {''')
+a = '''            return LiteHostForms.STRICT;
+        }'''
+assert s.count(a) == 1
+s = s.replace(a, '''            return forms;
+        }''')
+open(p, 'w', encoding='utf-8').write(s)
+
+p = 'core/src/test/java/com/legend/testing/EdgeProgram.java'
+s = open(p, encoding='utf-8').read()
+n = s.count('com.legend.edge.AppealRun.with(null)')
+assert n >= 1, n
+s = s.replace('com.legend.edge.AppealRun.with(null)', 'hook()')
+i = s.rindex('}')
+s = s[:i] + '''
+    /** SPIKE: the run hook -- the harness's appeals with no referee, as today, or the product-shaped one. */
+    private static com.legend.testexec.EdgeRun hook() {
+        return Boolean.getBoolean("legend.spike.productAudience")
+                ? com.legend.testexec.NoEdgeRun.with(com.legend.edge.CompiledPureHostForms.INSTANCE)
+                : com.legend.edge.AppealRun.with(null);
+    }
+}
+'''
+open(p, 'w', encoding='utf-8').write(s)
+print('ok, replaced', n)
