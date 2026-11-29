@@ -120,9 +120,8 @@ public final class VerdictSql {
         return answered(rows, wantTrue, List.of(), null, List.of());
     }
 
-    /** A verdict that is the PRODUCT's own answer: {@code rows}, the one Boolean the product computed for the
-     *  condition the assert means, read as {@code want} wants it -- nothing is decided here. {@code list} (alias
-     *  {@code a}) and {@code values}: what rides the failure's record. */
+    /** A verdict that is the PRODUCT's own answer: {@code rows}, the one Boolean it computed for the condition the
+     *  assert means, read as {@code want} wants it. {@code list} (alias {@code a}), {@code values}: the record's. */
     private static TypedRow answered(SqlQuery rows, boolean want, List<SqlWith.Cte> ctes,
             @com.legend.base.Nullable SqlQuery list, List<Valued> values) {
         SqlQuery one = SideEqualities.single("__c", rows);
@@ -132,6 +131,11 @@ public final class VerdictSql {
         return typedRow(all, list == null ? read : SideEqualities.cross(new SqlSource.Subselect(list, "a", null), read),
                 SqlExpr.Call.of(SqlFn.NULL_SAFE_EQUAL, SqlExpr.Column.of("c", one.outputs(), SINGLE),
                         new SqlExpr.BoolLit(want)), values);
+    }
+
+    /** {@code holds}, the product's Boolean, false where a side held no value (its NULL). */
+    public static SqlExpr falseWhereNoValue(SqlExpr holds) {
+        return SqlExpr.Call.of(SqlFn.COALESCE, holds, new SqlExpr.BoolLit(false));
     }
 
     /** One side of an assert planned as the condition it means ({@link #typedOverValues}): the name it stands under
@@ -189,11 +193,10 @@ public final class VerdictSql {
                 new SqlType.Array(SqlType.Scalar.VARCHAR), kind, true);
     }
 
-    /** {@code assertEmpty} / {@code assertNotEmpty}, TYPED: the verdict is the PRODUCT's {@code isEmpty} (until
-     *  2026-11-29 the judge counted the side's rows or a graph's root objects). An {@code assertEmpty} of values
-     *  reads the side once: its list rides the failure and {@code emptyOf}, the product's {@code isEmpty} lowered
-     *  over that list, is the verdict. An {@code assertNotEmpty} (its failure names no value), a side of no type
-     *  and a {@code graph} read {@code isEmpty}, the product's plan of {@code isEmpty(side)}. Null: no typed reading. */
+    /** {@code assertEmpty} / {@code assertNotEmpty}, TYPED: the verdict is the PRODUCT's {@code isEmpty}. An
+     *  {@code assertEmpty} of values reads the side once: its list rides the failure and {@code emptyOf}, the
+     *  product's {@code isEmpty} lowered over that list, is the verdict. An {@code assertNotEmpty}, a side of no
+     *  type and a {@code graph} read {@code isEmpty}, the product's plan of {@code isEmpty(side)}. */
     public static @com.legend.base.Nullable TypedRow typedEmpty(@com.legend.base.Nullable SqlQuery isEmpty,
             SqlQuery wrapped, Type kind, boolean wantEmpty, boolean graph, boolean plain,
             java.util.function.UnaryOperator<SqlExpr> emptyOf) {
@@ -210,9 +213,10 @@ public final class VerdictSql {
                 return null;
             }
             if (rows == null) {
-                // (an answer the product gave when it planned -- isEmpty of a written empty list is a constant --
-                // is read here: no statement asks for it again)
-                return isEmpty instanceof SqlSelect s && s.from() instanceof SqlSource.Dual && s.where() == null
+                // (an answer the product gave when it planned, isEmpty of a written empty list, is read here)
+                SqlQuery asked = isEmpty instanceof SqlSelect w && w.where() == null
+                        && w.from() instanceof SqlSource.Subselect read ? read.inner() : isEmpty;
+                return asked instanceof SqlSelect s && s.from() instanceof SqlSource.Dual && s.where() == null
                         && s.projections().size() == 1 && s.projections().get(0).expr() instanceof SqlExpr.BoolLit b
                         ? typedRow(List.of(), new SqlSource.Dual(), new SqlExpr.BoolLit(b.value() == wantEmpty),
                                 List.of(noValues(kind)))

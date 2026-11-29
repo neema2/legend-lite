@@ -504,22 +504,19 @@ public final class VerdictQueries {
     public static final String TOLERANCE = "t";
 
     /** {@code abs($e - $a) - $t <= 0}: the condition an {@code assertEqWithinTolerance} means (legend-pure's
-     *  {@code abs($e - $a) <= $t}, the tolerance taken to the left), written as Pure and typed by the type-checker
-     *  over the three numbers as named values of their kinds ({@link SpecCompiler#typeConditionAsInAQuery}): its
-     *  arithmetic and its ordering are the product's (the user, 2026-11-29: "Go"). The subtraction mixes number
-     *  kinds as any arithmetic does and the written 0 reads as the kind it stands against, so no kind is cast and
-     *  no ordering crosses the two number families: whole numbers stay whole, Decimals exact. */
+     *  {@code abs($e - $a) <= $t}, the tolerance taken to the left), over the three numbers as named values, built
+     *  of the product's own {@code minus}, {@code abs} and {@code lessThanEqual} (the user, 2026-11-29: "Go"). No
+     *  kind is cast and no ordering crosses the two number families: whole numbers stay whole, Decimals exact. */
     public static TypedSpec withinTolerance(Type expected, Type actual, Type tolerance, SpecCompiler specs) {
-        java.util.function.BinaryOperator<com.legend.protocol.spec.ValueSpecification> less = (l, r) ->
-                com.legend.protocol.spec.AppliedFunction.infixRun(PlatformTypes.MINUS, List.of(l, r));
-        var abs = new com.legend.protocol.spec.AppliedFunction(com.legend.builtin.Pure.ABS__NUMBER_1.qualifiedName(),
-                List.of(less.apply(new com.legend.protocol.spec.Variable(EXPECTED),
-                        new com.legend.protocol.spec.Variable(ACTUAL))), List.of());
-        return specs.typeConditionAsInAQuery(new com.legend.protocol.spec.AppliedFunction(
-                com.legend.builtin.Pure.LESS_THAN_EQUAL__NUMBER_1__NUMBER_1.qualifiedName(), List.of(less.apply(abs,
-                        new com.legend.protocol.spec.Variable(TOLERANCE)), new com.legend.protocol.spec.CInteger(0L)),
-                List.of(), null, false, false, true), java.util.Map.of(EXPECTED, scalar(expected), ACTUAL,
-                        scalar(actual), TOLERANCE, scalar(tolerance)));
+        TypedSpec difference = java.util.Objects.requireNonNull(minus(specs.ctx(),
+                new com.legend.compiler.spec.typed.TypedVariable(EXPECTED, scalar(expected)),
+                new com.legend.compiler.spec.typed.TypedVariable(ACTUAL, scalar(actual))), "minus over Numbers");
+        TypedSpec over = java.util.Objects.requireNonNull(minus(specs.ctx(), declared(specs,
+                com.legend.builtin.Pure.ABS__NUMBER_1, List.of(difference), Type.Primitive.NUMBER),
+                new com.legend.compiler.spec.typed.TypedVariable(TOLERANCE, scalar(tolerance))), "minus over Numbers");
+        return java.util.Objects.requireNonNull(specs.asThisQueryCompares(declared(specs,
+                com.legend.builtin.Pure.LESS_THAN_EQUAL__NUMBER_1__NUMBER_1, List.of(over, zeroLiteral()),
+                Type.Primitive.BOOLEAN)));
     }
 
     /** The name an assert's EXPECTED side stands under in the condition it means ({@link #sameValue}). */

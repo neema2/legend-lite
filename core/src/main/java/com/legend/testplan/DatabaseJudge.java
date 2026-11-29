@@ -816,9 +816,8 @@ public final class DatabaseJudge {
                             java.util.Objects.requireNonNull(a.side()).plan(), ak),
                     new com.legend.lowering.VerdictSql.ValueSide(com.legend.compiler.spec.VerdictQueries.TOLERANCE,
                             "__t", java.util.Objects.requireNonNull(t.side()).plan(), tk)),
-                    bound -> com.legend.sql.SqlExpr.Call.of(com.legend.sql.SqlFn.COALESCE,
-                            com.legend.planner.SidePlanner.over(within, bound, env.plan()),
-                            new com.legend.sql.SqlExpr.BoolLit(false)));
+                    bound -> com.legend.lowering.VerdictSql.falseWhereNoValue(
+                            com.legend.planner.SidePlanner.over(within, bound, env.plan())));
             if (typed != null) {
                 return runTyped(name, typed, new com.legend.testexecutionplan.RootLoop.Report(
                         com.legend.testexecutionplan.RootLoop.Family.TOLERANCE, true, null, null, null, -1), a.on(env));

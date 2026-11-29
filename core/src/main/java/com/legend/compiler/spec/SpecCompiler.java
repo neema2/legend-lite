@@ -323,16 +323,6 @@ public final class SpecCompiler {
         return typer.typeBody(expr, env, Expected.infer());
     }
 
-    /** {@code condition}, Pure a planner writes over named values of this query (an assert as the condition it
-     *  means: {@code assertEqWithinTolerance}'s {@code abs($e - $a) <= $t}), typed as code written in the query is:
-     *  its arithmetic by the typed promotion, a written number literal read as the type it is written against, its
-     *  comparison answered by the door's comparison setting ({@link CrossTypeRule#inQuery}: lite's across types the
-     *  marker its planner refuses, a compatibility door's the door's own function). */
-    public TypedSpec typeConditionAsInAQuery(ValueSpecification condition,
-            java.util.Map<String, com.legend.compiler.element.type.ExprType> bindings) {
-        return typer.comparing(Typer.Compared.QUERY, () -> typeExpression(condition, bindings));
-    }
-
     /** {@code call}, a comparison a planner builds for this query after it was typed (an assert's condition written
      *  as the comparison it means, {@code VerdictQueries.assertAsPredicate}), as a call of the function this query's
      *  code compares by: the type-checker's choice, asked of it. Itself where it is no comparison of the
