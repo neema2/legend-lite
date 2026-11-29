@@ -50,6 +50,18 @@ out of the equality work ("we can skip sqllite for this whole thing"): no ratche
 runs with the others. Postgres PCT runs with the other server lanes at each phase's end, and in CI on every push
 ("it can be done with the other servers").
 
+**The user's ruling of 2026-11-29, the afternoon: "Defer h2 arrays, focus on big ticket items first to close out
+this program".** H2's arrays leave the program: lite's H2 dialect holds no list, a list comparison on H2 is REFUSED
+BY NAME, and that is within "one answer everywhere, or refused by name". Phase 4's H2 target becomes: no wrong
+answer, no contradiction, and every non-answer a refusal by name. The scope of H2's arrays is written for the
+follow-up (`h2-arrays-scope-2026-11-29.md`: no LATERAL on H2, an index walk, six steps). The two assert families
+the test checker answers with SQL of its own (every element equals, is a subset) do not wait for it: they compare
+one element with another, two single values, which the product's rule answers on H2 -- the checker keeps its rows
+and calls the product's comparison for each pair (to be built and measured; said to the user as a reading of the
+code, not yet a result). The order to close out: phase 0 and 1 onto #141; phase 3 (the one rule, the old statements
+deleted) once the user has ruled its design; the guard; phase 2's remainder; wrong answers and contradictions to
+zero; the other databases' wrong answers; landing.
+
 **Corrections to section 0.** B3: most asserts are already on the one road -- `assertEquals`, `assertNotEquals`,
 `assertSameElements`, `assertEq`, `assertNotEq`, `assertIs` on enumerations, `assertContains`, `assertNotContains`
 and an `assert` of a condition (read in `DatabaseJudge.ARM`); the grid does not ask them, which is a column each. The
