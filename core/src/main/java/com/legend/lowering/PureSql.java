@@ -188,7 +188,7 @@ final class PureSql {
     static com.legend.sql.SqlExpr asList(com.legend.sql.SqlExpr e,
             boolean many) {
         if (!many && e instanceof com.legend.sql.SqlExpr.Tagged tagged) {
-            return EqFunctions.listOfOne(tagged);   // a value typed when the query runs, as the list of it
+            return EqTagged.listOfOne(tagged);   // a value typed when the query runs, as the list of it
         }
         return many || e instanceof com.legend.sql.SqlExpr.NullLit
                 ? e : new com.legend.sql.SqlExpr.ArrayLit(

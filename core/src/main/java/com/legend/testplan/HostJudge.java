@@ -113,7 +113,7 @@ final class HostJudge {
 
     /** {@link #readerGap}, or containers holding an object: what {@code assertContains} does not find in the host. */
     static boolean containsGap(TypedSpec one, TypedSpec other) {
-        return readerGap(one, other) || com.legend.lowering.EqFunctions.eitherHoldsAnObject(one, other);
+        return readerGap(one, other) || com.legend.lowering.EqForm.eitherHoldsAnObject(one, other);
     }
 
     private static boolean readerGap(com.legend.compiler.element.type.Type t) {

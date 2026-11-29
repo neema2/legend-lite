@@ -2057,7 +2057,7 @@ final class Scalars {
                 com.legend.compiler.spec.typed.VariantEquality.refuseAmong(n.args().get(0));
                 SqlExpr.TaggedList mixed = asTaggedList(n.args().get(0), args.get(0));
                 if (mixed != null) {
-                    return EqFunctions.isDistinct(mixed, Dedup.countDedups(n.args().get(0)));
+                    return EqTagged.isDistinct(mixed, Dedup.countDedups(n.args().get(0)));
                 }
                 return SqlExpr.Call.of(SqlFn.ALL_DISTINCT, PureSql.asList(args.get(0),
                         !CollectionLanes.c1Literal(n.args().get(0))));
@@ -3385,7 +3385,7 @@ final class Scalars {
             return tl;
         }
         if (lowered instanceof SqlExpr.Tagged one && !isToOne(spec)) {
-            return EqFunctions.listOfOne(one);
+            return EqTagged.listOfOne(one);
         }
         SqlExpr.TaggedList numbers = MixedEncoding.mixedNumericLiteral(spec, lowered);
         if (numbers != null) {
@@ -3716,9 +3716,9 @@ final class Scalars {
                             n.args().get(1).info().type(), families), args);
         }
         if (collCallee && args.get(1) instanceof SqlExpr.Tagged sought
-                && EqFunctions.oneKindOf(n.args().get(0)) instanceof String kind) {
+                && EqTagged.oneKindOf(n.args().get(0)) instanceof String kind) {
             // a value typed when the query runs, sought in a list of one kind
-            return new Sides(EqFunctions.taggedAmong(sought, kind, args.get(0), families), args);
+            return new Sides(EqTagged.taggedAmong(sought, kind, args.get(0), families), args);
         }
         return new Sides(null, args);
     }
@@ -3730,7 +3730,7 @@ final class Scalars {
         if (!PlatformTypes.isAny(elem) && MixedEncoding.unwrapVariant(args.get(1)) instanceof SqlExpr.Tagged known
                 && known.candidates().size() == 1) {
             // the value sought is of ONE kind under its author's upcast (1->cast(@Any)): sought as that kind, so a
-            // list of another kind holds it nowhere (EqFunctions.byItsKind; the clean equality, 2026-11-28)
+            // list of another kind holds it nowhere (EqTagged.byItsKind; the clean equality, 2026-11-28)
             val = MixedEncoding.kindType(known.candidates().get(0).kind());
             args = List.of(args.get(0), known.candidates().get(0).value());
         }
@@ -3741,7 +3741,7 @@ final class Scalars {
         // containment was constant FALSE).
         if (PlatformTypes.isAny(elem)) {
             return new SqlExpr.Membership(MixedEncoding.unwrapVariant(args.get(1)) instanceof SqlExpr.Tagged t
-                    ? EqFunctions.asVariant(t) : SqlExpr.Call.of(SqlFn.TO_VARIANT, args.get(1)),
+                    ? EqTagged.asVariant(t) : SqlExpr.Call.of(SqlFn.TO_VARIANT, args.get(1)),
                     args.get(0));
         }
         // Pure equality never relates an instance to a primitive —
@@ -3813,7 +3813,7 @@ final class Scalars {
     /** {@code in} over a MIXED list (track L, 2026-10-29), by {@code families}; null where the list is none. */
     static @com.legend.base.Nullable SqlExpr inMixed(TypedNativeCall n, List<SqlExpr> args, SqlExpr raw,
             KindFamilies families) {
-        SqlExpr.TaggedList tl = args.get(1) instanceof SqlExpr.Tagged one ? EqFunctions.listOfOne(one)
+        SqlExpr.TaggedList tl = args.get(1) instanceof SqlExpr.Tagged one ? EqTagged.listOfOne(one)
                 : asTaggedList(n.args().get(1), args.get(1));
         if (tl != null) {
             return raw instanceof SqlExpr.Tagged needleT
@@ -3821,9 +3821,9 @@ final class Scalars {
                     : TaggedLists.contains(tl, MixedEncoding.kindOfValue(n.args().get(0), raw), raw,
                             n.args().get(0).info().type(), families);
         }
-        if (args.get(0) instanceof SqlExpr.Tagged sought && EqFunctions.oneKindOf(n.args().get(1)) instanceof String kind) {
+        if (args.get(0) instanceof SqlExpr.Tagged sought && EqTagged.oneKindOf(n.args().get(1)) instanceof String kind) {
             // a value typed when the query runs, sought in a list of one kind
-            return EqFunctions.taggedAmong(sought, kind, args.get(1), families);
+            return EqTagged.taggedAmong(sought, kind, args.get(1), families);
         }
         return null;
     }
@@ -3893,12 +3893,12 @@ final class Scalars {
         if (mixed != null && (args.get(1) instanceof SqlExpr.Tagged
                 || MixedEncoding.kindOfValue(n.args().get(1), args.get(1)) != null)) {
             // (a value whose kind only its runtime value names keeps the membership's own rule, below)
-            return EqFunctions.indexOf(mixed, n.args().get(1), args.get(1));
+            return EqTagged.indexOf(mixed, n.args().get(1), args.get(1));
         }
         if (mixed == null && args.get(1) instanceof SqlExpr.Tagged sought
-                && EqFunctions.oneKindOf(n.args().get(0)) instanceof String kind) {
+                && EqTagged.oneKindOf(n.args().get(0)) instanceof String kind) {
             // a value typed when the query runs, sought in a list of one kind
-            return EqFunctions.taggedPlaceIn(sought, kind, indexOfsList(n, args), KindFamilies.EXACT_TOGETHER);
+            return EqTagged.taggedPlaceIn(sought, kind, indexOfsList(n, args), KindFamilies.EXACT_TOGETHER);
         }
         Equalities.Member member = Equalities.member(n, n.args().get(0), indexOfsList(n, args), n.args().get(1),
                 args.get(1));

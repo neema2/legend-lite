@@ -467,7 +467,7 @@ public final class AssertVerdicts {
         String name = fn.bareName();
         com.legend.diagnostics.VerdictCensus.sqlFamily(name);   // leg 3.0 census
         // (each side what it IS under an upcast its author wrote: 1->cast(@Any) is judged as the Integer)
-        List<TypedSpec> args = com.legend.lowering.EqFunctions.held(
+        List<TypedSpec> args = com.legend.lowering.EqForm.held(
                 com.legend.compiler.spec.ExecuteChainAssembly.narrowSideStamps(
                         (bare instanceof TypedUserCall u) ? u.args() : ((TypedNativeCall) bare).args(),
                         letPrefix, specs));
@@ -906,7 +906,7 @@ public final class AssertVerdicts {
             List<TypedSpec> letPrefix, SpecCompiler specs, BodyDriver.ExecEnv env,
             @com.legend.base.Nullable SpliceHook hook) {
         List<TypedSpec> raw = (bare instanceof TypedUserCall u) ? u.args() : ((TypedNativeCall) bare).args();
-        List<TypedSpec> args = com.legend.lowering.EqFunctions.held(
+        List<TypedSpec> args = com.legend.lowering.EqForm.held(
                 com.legend.compiler.spec.ExecuteChainAssembly.narrowSideStamps(raw, letPrefix, specs));
         return switch (fn) {
             // the grids relations by their types, so the judgment never meets a side that is not a grid (S3)

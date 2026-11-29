@@ -287,7 +287,7 @@ public final class SideEqualities {
         // (never where a side's one value is itself a list: the record lists a side's values, and a list written as
         // the side would be read as the values of it -- such a side's list is read beside its one value)
         // A SIDE TYPED WHEN THE QUERY RUNS (a mixed list, a Number's value; 2026-11-29): the product compares it as
-        // the list over its rows that it is (EqFunctions.listOverRows: its kinds' channels, each an aggregate of
+        // the list over its rows that it is (EqOverRows.listOverRows: its kinds' channels, each an aggregate of
         // the bound rows), and the record lists each value with its kind -- of both sides, so the record reads
         // one shape (kinded). Until now such a pair was the whole-side form TAGGED's, a second reading of them.
         boolean eTagged = eRows.outputs().get(0).type() instanceof SqlType.Tagged;
@@ -345,14 +345,14 @@ public final class SideEqualities {
     }
 
     /** {@link #boundOnce} where a side is typed when the query runs: that side the list over its rows
-     *  ({@code EqFunctions.listOverRows}; its first element where the side holds at most one), the other its list
+     *  ({@code EqOverRows.listOverRows}; its first element where the side holds at most one), the other its list
      *  or its one value as ever; each side's record its values with their kinds ({@link #kinded}). Null where a
      *  kind has no channel the list can hold it in. */
     private static @com.legend.base.Nullable Compared boundWithKinds(SqlQuery eRows, Type eKind, boolean eOne,
             boolean eTagged, SqlQuery aRows, Type aKind, boolean aOne, boolean aTagged,
             java.util.function.BiFunction<Bound, Bound, SqlExpr> same) {
-        EqFunctions.ListOverRows eOver = eTagged ? EqFunctions.listOverRows("__e", eRows, "le") : null;
-        EqFunctions.ListOverRows aOver = aTagged ? EqFunctions.listOverRows("__a", aRows, "la") : null;
+        EqOverRows.ListOverRows eOver = eTagged ? EqOverRows.listOverRows("__e", eRows, "le") : null;
+        EqOverRows.ListOverRows aOver = aTagged ? EqOverRows.listOverRows("__a", aRows, "la") : null;
         if (eTagged && eOver == null || aTagged && aOver == null) {
             return null;
         }
@@ -1991,7 +1991,7 @@ public final class SideEqualities {
             return new Pair(eKind, eKind, Pair.Form.VALUES);
         }
         // (lists, maps, Pairs and objects have no whole-side form: each is compared where it stands by its
-        // comparable form, lowering.EqFunctions -- the forms INSTANCES and COLLECTIONS deleted 2026-11-29)
+        // comparable form, lowering.EqForm and EqSame -- the forms INSTANCES and COLLECTIONS deleted 2026-11-29)
         return null;
     }
 

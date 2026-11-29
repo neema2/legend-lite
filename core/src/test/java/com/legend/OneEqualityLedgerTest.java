@@ -76,17 +76,17 @@ class OneEqualityLedgerTest {
     // 13,644 -> 13,566, 2026-11-29, the clean equality's first deletions (one step from the landed number: nothing
     // between the two landed): the old object comparison's list functions (contains, removeDuplicates, isDistinct,
     // indexOf, the comparison of two lists of objects: InstanceEquality 497 -> 307 lines) are the form functions'
-    // now (lowering/EqFunctions, counted apart below); the other counted files grew by 140 lines of callers and of
+    // now (lowering/Eq*, counted apart below); the other counted files grew by 140 lines of callers and of
     // the judges' "an assert is the comparison it means".
     // 13,566 -> 13,522, 2026-11-29, buckets 1 to 5 and assertContains of the test checker moved onto the product's
     // own comparison (single values, lists, Pairs, maps, containers, objects: DatabaseJudge.theProductsComparison and
     // theProductsMembership), and the whole-side forms they made unused deleted: SideEqualities' INSTANCES and
     // COLLECTIONS forms (instances, collections, leafRows, tracked, entryRows, containsInstances: 251 lines) and the
     // checker's typedContainsInstances. Lists, maps, Pairs and objects are compared in one place now, by their
-    // comparable forms (lowering/EqFunctions). Still one step from the landed 13,644: nothing between has landed.
+    // comparable forms (lowering/Eq*). Still one step from the landed 13,644: nothing between has landed.
     // 13,522 -> 13,502, 2026-11-29, the mixed lists: a test's assert over values typed when the query runs is the
     // product's own comparison too, each such side bound once as the list over its rows the product compares
-    // (SideEqualities.boundWithKinds, 91 lines; EqFunctions.listOverRows), in order and in any order; a query's
+    // (SideEqualities.boundWithKinds, 91 lines; EqOverRows.listOverRows), in order and in any order; a query's
     // comparison of two such lists in order has no statement of its own any more (RootComparison). Paid for by the
     // typed-leaves copy of the single-object rule (SideEqualities.sameInstance, pairedLeaves, leaves, leafOf,
     // leafClass: 122 lines; an object is compared by its form everywhere now).
@@ -99,11 +99,17 @@ class OneEqualityLedgerTest {
     // type, a value carried as JSON, two-type memberships).
     private static final int LINES = 13_431;
 
-    /** The ceiling of the CLEAN equality's own classes ({@code lowering/EqFunctions.java}), counted apart from the
+    /** The ceiling of the CLEAN equality's own classes ({@link #CLEAN_EQUALITY}), counted apart from the
      *  old code (the user, 2026-11-28: "Yes own pin for new classes"; the ceiling ruled the same day with the design,
      *  its ruling C: 1,500 lines for the first step). The old code only shrinks; the clean classes may grow to this
      *  and no further without the user's word. */
     private static final int CLEAN_EQUALITY_CEILING = 1_500;
+
+    /** The clean equality's classes, one job each (the design's table; split from the first, single class
+     *  {@code EqFunctions} on 2026-11-29): the comparable form of each kind, "the same" and the functions over it,
+     *  the values typed when the query runs, and a side bound to its rows. */
+    private static final List<String> CLEAN_EQUALITY = List.of("lowering/EqForm.java", "lowering/EqSame.java",
+            "lowering/EqTagged.java", "lowering/EqOverRows.java");
 
     /** The lines of the compatibility doors' comparison rules ({@code lowering/AsWritten.java}) and of the relation
      *  they compare by ({@code lowering/KindFamilies.java}): every line of comparison code that is not lite's own
@@ -140,7 +146,10 @@ class OneEqualityLedgerTest {
                 + " (docs/records/edition-homework/step-6b/ONE-EQUALITY-FINISH-LINE.md)");
         assertEquals(LINES, lines, "the code that compares shrank to " + lines + ": lower the pin in this change, so"
                 + " the ledger says what is true");
-        int clean = Files.readAllLines(source("lowering/EqFunctions.java")).size();
+        int clean = 0;
+        for (String file : CLEAN_EQUALITY) {
+            clean += Files.readAllLines(source(file)).size();
+        }
         assertTrue(clean <= CLEAN_EQUALITY_CEILING, "the clean equality's classes are " + clean + " lines, over their"
                 + " ceiling of " + CLEAN_EQUALITY_CEILING + ": up only on the user's own word, quoted beside it");
         long doors = Files.readAllLines(source("lowering/AsWritten.java")).size()

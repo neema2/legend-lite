@@ -107,7 +107,7 @@ final class RootComparison {
         }
         // EVERY COMPARISON OF TWO SIDES THAT ARE NO TABLE HAS NO STATEMENT OF ITS OWN (2026-11-29): the lowering
         // compares them where they stand, by the one rule (lowering.Equalities for single values and plain lists,
-        // lowering.EqFunctions for objects, containers and lists typed when the query runs). Until now a side held
+        // lowering.EqForm and EqSame for objects, containers and lists typed when the query runs). Until now a side held
         // another way (a date as its text, a value typed when the query runs, an empty side, an instance carried as
         // a document) was the whole-side forms' (SideEqualities.pair), a second reading of every kind. Measured,
         // DuckDB, the whole grid: every == the same; hasSameElements of two single values, which only the forms
@@ -153,7 +153,7 @@ final class RootComparison {
         readable.removeAll(bound);
         // the comparisons that stand inside a list's function: compared where they stand, as the values they are (no
         // statement of its own can be read there on a database whose list functions run no sub-query, and one
-        // equality answers the same in both -- lowering.EqFunctions; the clean equality, 2026-11-28)
+        // equality answers the same in both -- lowering.EqForm and EqSame; the clean equality, 2026-11-28)
         java.util.Set<TypedSpec> inAListFunction = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
         for (TypedSpec statement : body) {
             insideLambdas(statement, false, inAListFunction);
@@ -240,7 +240,7 @@ final class RootComparison {
      *  rows this class plans carry such a value as its record, never by its class and keys, so it has no statement
      *  for the comparison and the lowering compares the sides where they stand, by their comparable forms. */
     private static boolean holdsAnObjectInAContainer(TypedNativeCall comparison) {
-        return comparison.args().stream().anyMatch(com.legend.lowering.EqFunctions::containerHoldingAnObject);
+        return comparison.args().stream().anyMatch(com.legend.lowering.EqForm::containerHoldingAnObject);
     }
 
     /** Every call beneath {@code n} that stands inside the lambda of a LIST's function (a relation's filter or

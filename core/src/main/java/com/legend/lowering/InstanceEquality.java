@@ -88,8 +88,8 @@ final class InstanceEquality {
         };
         String callee = com.legend.builtin.Comparisons.name(n.callee().qualifiedName());
         if (EQUAL.equals(callee) && (instanceFqn(n.args().get(0)) == null || instanceFqn(n.args().get(1)) == null)) {
-            // two lists of objects: the same forms in order (EqFunctions.form: each by the class it IS and its keys)
-            return EqFunctions.sameObjectLists(n.args().get(0), scalar.apply(n.args().get(0)), n.args().get(1),
+            // two lists of objects: the same forms in order (EqForm.form: each by the class it IS and its keys)
+            return EqSame.sameObjectLists(n.args().get(0), scalar.apply(n.args().get(0)), n.args().get(1),
                     scalar.apply(n.args().get(1)), keysOf, sqlTypeOf);
         }
         return switch (callee) {
@@ -142,7 +142,7 @@ final class InstanceEquality {
         }
         SqlExpr la = scalar.apply(l);
         SqlExpr ra = scalar.apply(r);
-        // (by the comparable form of each: the class it is and its keys' values, EqFunctions.form's own text -- the
+        // (by the comparable form of each: the class it is and its keys' values, EqForm.form's own text -- the
         // typed-leaves reading that stood before it, a second statement of the same rule, deleted 2026-11-29)
         SqlExpr ca = CanonicalRenderSql.instanceEqualityCanon(
                 la, keys, lf, lt);

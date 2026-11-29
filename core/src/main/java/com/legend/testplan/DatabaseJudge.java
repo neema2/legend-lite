@@ -184,10 +184,10 @@ public final class DatabaseJudge {
         // BUCKET 5, objects (one, or a list of them): the product's own comparison too -- an object by the class it
         // is and its keys (until 2026-11-29 the checker read each side's instances as texts of its own making,
         // tp.instanceTexts below). An identity assert (assertEq, assertIs) keeps its own record's family.
-        boolean objects = com.legend.lowering.EqFunctions.anObject(eSpec) && com.legend.lowering.EqFunctions.anObject(aSpec);
+        boolean objects = com.legend.lowering.EqForm.anObject(eSpec) && com.legend.lowering.EqForm.anObject(aSpec);
         if (we != null && wa != null && (why == null || re.declined() != null || ra.declined() != null)
-                && (objects || com.legend.lowering.EqFunctions.aContainer(eSpec)
-                        && com.legend.lowering.EqFunctions.aContainer(aSpec))) {
+                && (objects || com.legend.lowering.EqForm.aContainer(eSpec)
+                        && com.legend.lowering.EqForm.aContainer(aSpec))) {
             // BUCKETS 3 AND 4 AND THE CONTAINERS AFTER THEM (Pairs, Lists, maps, holding anything): the assert is the
             // product's own comparison of the two, each bound once, its record the two values the row returns (no
             // typed pair of the checker's own reads a container: until 2026-11-29 these declined by name)
@@ -247,7 +247,7 @@ public final class DatabaseJudge {
         // (numbers of which a side is typed Number, each side's kind named by the query's text: the product's
         // comparison of the two where the kinds can be equal, "the same only where both hold nothing" where they
         // never can -- an exact kind and a Float)
-        Boolean oneFamily = com.legend.lowering.EqFunctions.numbersOfOneFamily(eSpec, aSpec);
+        Boolean oneFamily = com.legend.lowering.EqTagged.numbersOfOneFamily(eSpec, aSpec);
         if (oneFamily != null && tp != null && tp.plainValues()) {
             TypedSide meant = theProductsComparison(name, wantEqual, eSpec, re.kinds().get(ie), aSpec, ra.kinds().get(ia),
                     we, wa, canonicalOrder, canonicalOrder ? com.legend.testexecutionplan.RootLoop.Family.SAME_ELEMENTS
@@ -391,15 +391,15 @@ public final class DatabaseJudge {
         // judge's does -- the facts that restriction reads ride the report)
         return typed == null ? null : runTyped(name, typed, new com.legend.testexecutionplan.RootLoop.Report(family,
                 wantEqual, JudgmentFacts.sideFacts(eSpec), JudgmentFacts.sideFacts(aSpec), null, -1,
-                com.legend.lowering.EqFunctions.eitherHoldsAnObject(eSpec, aSpec)
-                        || com.legend.lowering.EqFunctions.anObject(eSpec) && com.legend.lowering.EqFunctions.anObject(aSpec)
+                com.legend.lowering.EqForm.eitherHoldsAnObject(eSpec, aSpec)
+                        || com.legend.lowering.EqForm.anObject(eSpec) && com.legend.lowering.EqForm.anObject(aSpec)
                         ? JudgmentFacts.keys(eSpec, aSpec, env.ctx()) : null), runOn);
     }
 
     /** The keys a side of objects is recorded by (its class's, where it is a keyed class's), else null. */
     private static com.legend.compiler.element.@com.legend.base.Nullable EqualityKeys keysOfObjects(TypedSpec side,
             BodyDriver.ExecEnv env) {
-        return com.legend.lowering.EqFunctions.anObject(side)
+        return com.legend.lowering.EqForm.anObject(side)
                 ? com.legend.compiler.element.EqualityKeys.resolve(env.ctx(), side.info().type()) : null;
     }
 
@@ -731,14 +731,14 @@ public final class DatabaseJudge {
             // (numbers of which a side is typed Number, each side's kind named by the query's text: bound as the
             // kinds they are held as; two plain types, or two such kinds that can never be equal: no member, both
             // sides still evaluated)
-            Boolean oneFamily = com.legend.lowering.EqFunctions.numbersOfOneFamily(coll, val);
+            Boolean oneFamily = com.legend.lowering.EqTagged.numbersOfOneFamily(coll, val);
             boolean twoTypes = Boolean.FALSE.equals(oneFamily) || oneFamily == null && (plainValue(ct) || abstractDate(ct))
                     && (plainValue(vt) || abstractDate(vt)) && !valuesOfOneRule(ct, vt) && !ct.equals(vt);
             if (value.side() != null && (kinds || oneFamily != null || twoTypes || plainValue(ct) && ct.equals(vt)
                     || valuesOfOneRule(ct, vt)
-                    || com.legend.lowering.EqFunctions.anObject(coll) && com.legend.lowering.EqFunctions.anObject(val)
-                    || com.legend.lowering.EqFunctions.aContainer(coll)
-                            && com.legend.lowering.EqFunctions.aContainer(val))) {
+                    || com.legend.lowering.EqForm.anObject(coll) && com.legend.lowering.EqForm.anObject(val)
+                    || com.legend.lowering.EqForm.aContainer(coll)
+                            && com.legend.lowering.EqForm.aContainer(val))) {
                 com.legend.compiler.element.type.Type ck = oneFamily == null ? null : oneKind(c.rider());
                 com.legend.compiler.element.type.Type vk = oneFamily == null ? null
                         : oneKind(java.util.Objects.requireNonNull(value.rider()));

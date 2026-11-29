@@ -195,7 +195,7 @@ final class ValueCollections {
      * {@code pos}; and, by which of {@code whens} holds for the row (arm {@code k}: the element is of {@code kinds[k]},
      * its value {@code values[k]}, held in channel {@code channelOf[k]}), its tag, its comparable
      * ({@link MixedEncoding#rankedComparableOf}) and every channel's value. Shared by the row-major flatten (an arm
-     * per column) and a side bound to its typed rows (an arm per kind: {@code EqFunctions.listOverRows}). Null where
+     * per column) and a side bound to its typed rows (an arm per kind: {@code EqOverRows.listOverRows}). Null where
      * a kind has no rank.
      */
     static @com.legend.base.Nullable SqlSelect cells(SqlSource from, SqlExpr pos, List<SqlExpr> whens, List<Type> kinds,
@@ -205,7 +205,7 @@ final class ValueCollections {
     }
 
     /** {@link #cells}, each element's rank by {@code rankOf} (a side bound to its rows ranks a date held as its
-     *  text by its instant where it is one: {@code EqFunctions.listOverRows}). */
+     *  text by its instant where it is one: {@code EqOverRows.listOverRows}). */
     static @com.legend.base.Nullable SqlSelect cells(SqlSource from, SqlExpr pos, List<SqlExpr> whens, List<Type> kinds,
             List<SqlExpr> values, List<Integer> channelOf, List<SqlType.Tagged.Slot> channels,
             java.util.function.BiFunction<Type, SqlExpr, SqlExpr> rankOf) {

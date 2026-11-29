@@ -113,7 +113,7 @@ class   CarrierPurityRatchetTest {
             // (TaggedLists.nullChannel).
             // 45 -> 42 (track L's L2, 2026-10-29): the LITERAL spelling carrier's emissions deleted
             // (LiteralSpelling.mixedNumericArray, printedFormatSlots, the sort's spelled ids).
-            // 42 -> 48 (2026-11-29, the clean equality, lowering/EqFunctions): a written list's elements each as
+            // 42 -> 48 (2026-11-29, the clean equality, lowering/Eq*): a written list's elements each as
             // its comparable form where it is written (no list function: a database with none answers it), a side
             // of one value as the list of it under hasSameElements and the list functions, the one-element tagged
             // list of a value carried with its kind (three arrays: positions, tags, comparables), and a written
@@ -225,7 +225,7 @@ class   CarrierPurityRatchetTest {
             // (TaggedLists.presentPositions) and membership of a tagged value (containsElement).
             // 173 -> 172 (2026-11-22, item 3's S4 step 4, a shrink under the user's standing word for cleanups: the
             // database judge's sentence rows deleted)
-            // 172 -> 182 (2026-11-29, the clean equality, lowering/EqFunctions): THE COMPARABLE FORM is written with
+            // 172 -> 182 (2026-11-29, the clean equality, lowering/Eq*): THE COMPARABLE FORM is written with
             // the list instructions -- a list's elements each transformed to its form, a map's entries zipped and
             // sorted into one order, a position found among forms, a list filtered to the first of each form --
             // net of the old object comparison's five deleted functions (InstanceEquality 497 -> 307 lines). The

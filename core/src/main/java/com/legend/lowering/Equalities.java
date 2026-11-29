@@ -159,7 +159,7 @@ final class Equalities {
     }
 
     /** Whether two sides of these types are dates of which one at least is typed the abstract Date: compared by the
-     *  forms of their holdings ({@link EqFunctions#dateForm}). */
+     *  forms of their holdings ({@link EqForm#dateForm}). */
     static boolean datesReadByTheirForms(Type lt, Type rt) {
         return aDate(lt) && aDate(rt) && (lt == Type.Primitive.DATE || rt == Type.Primitive.DATE);
     }
@@ -169,7 +169,7 @@ final class Equalities {
     }
 
     /** {@code n}'s two sides, both typed the abstract Date, compared by {@code same} over the lists of their forms
-     *  ({@link EqFunctions#dateForms}); null where a side is no such date or its holding states no form. */
+     *  ({@link EqForm#dateForms}); null where a side is no such date or its holding states no form. */
     private static @com.legend.base.Nullable SqlExpr datesByTheirForms(TypedNativeCall n, List<SqlExpr> sides, SqlFn same) {
         Type lt = n.args().get(0).info().type();
         Type rt = n.args().get(1).info().type();
@@ -178,8 +178,8 @@ final class Equalities {
         if (!datesReadByTheirForms(lt, rt)) {
             return null;
         }
-        SqlExpr l = EqFunctions.dateForms(sides.get(0));
-        SqlExpr r = EqFunctions.dateForms(sides.get(1));
+        SqlExpr l = EqForm.dateForms(sides.get(0));
+        SqlExpr r = EqForm.dateForms(sides.get(1));
         return l == null || r == null ? null : new SqlExpr.Call(same, List.of(l, r));
     }
 
@@ -257,10 +257,10 @@ final class Equalities {
         // subtype navigations [0..0] that still read real
         // columns (the gate-4 mapping-family regression
         // pinned that narrowing at burn slice 4).
-        if (EqFunctions.oneMap(n.args().get(0)) && EqFunctions.oneMap(n.args().get(1))) {
-            return EqFunctions.sameMaps(args.get(0), args.get(1));
+        if (EqForm.oneMap(n.args().get(0)) && EqForm.oneMap(n.args().get(1))) {
+            return EqSame.sameMaps(args.get(0), args.get(1));
         }
-        if (EqFunctions.anEnumAgainstAnotherType(n.args().get(0), n.args().get(1))) {
+        if (EqTagged.anEnumAgainstAnotherType(n.args().get(0), n.args().get(1))) {
             return neverEqualButEvaluated(args.get(0), args.get(1));
         }
         boolean le = writtenEmpty(n.args().get(0));
@@ -303,7 +303,7 @@ final class Equalities {
             return taggedEq;
         }
         // two dates typed the abstract Date where a side is a LIST (a year passed through a filter, a list of days):
-        // the two lists of their comparable forms (EqFunctions.dateForm: one reading for every holding -- a text, a
+        // the two lists of their comparable forms (EqForm.dateForm: one reading for every holding -- a text, a
         // day, an instant), in order
         if (aList(args.get(0)) || aList(args.get(1))) {
             SqlExpr dates = datesByTheirForms(n, args, SqlFn.EQUAL);
@@ -313,7 +313,7 @@ final class Equalities {
         }
         SqlExpr partial = partialDates(n, args);
         if (partial == null) {
-            partial = EqFunctions.dayAgainstText(n.args(), args);
+            partial = EqTagged.dayAgainstText(n.args(), args);
         }
         if (partial != null) {
             return partial;
@@ -342,14 +342,14 @@ final class Equalities {
      *  the two sides' precisions or kinds give it; null where neither side is one, or the other side is typed only
      *  when the query runs. */
     static @com.legend.base.Nullable SqlExpr partialDates(TypedNativeCall n, List<SqlExpr> args) {
-        Integer p0 = Scalars.partialPrecision(EqFunctions.held(n.args().get(0)));
-        Integer p1 = Scalars.partialPrecision(EqFunctions.held(n.args().get(1)));
+        Integer p0 = Scalars.partialPrecision(EqForm.held(n.args().get(0)));
+        Integer p1 = Scalars.partialPrecision(EqForm.held(n.args().get(1)));
         if (p0 != null || p1 != null) {
             if (Objects.equals(p0, p1)) {
                 return new SqlExpr.Call(SqlFn.EQUAL, args);
             }
             int o = p0 != null ? 1 : 0;
-            Type other = EqFunctions.held(n.args().get(o)).info().type();
+            Type other = EqForm.held(n.args().get(o)).info().type();
             // a year or a year-month COMPUTED (date(1973), a partial's datePart, a partial moved by years or by
             // months) is typed the abstract Date and carried, as the literal is, as the text it prints
             // (TEMPORAL_TEXT): the two texts are compared, equal at the same precision and value alone. Until the
@@ -501,7 +501,7 @@ final class Equalities {
     static Member member(TypedNativeCall n, TypedSpec listSpec, SqlExpr list, TypedSpec needleSpec, SqlExpr needle) {
         // (two WRITTEN sides that reach here in two kinds are two the type-checker met as values typed at run time,
         // their upcasts gone: heldApart's own reading)
-        if (EqFunctions.apartByPrecision(listSpec, needleSpec)) {
+        if (EqTagged.apartByPrecision(listSpec, needleSpec)) {
             return new Member(neverAmongButEvaluated(List.of(aList(list) ? Scalars.noElements(list) : list, needle),
                     false), list, needle);
         }
@@ -529,8 +529,8 @@ final class Equalities {
         // (datesByTheirForms; until 2026-11-29 a membership read them as they were held, and a day's text met a
         // date-time the database holds)
         if (datesReadByTheirForms(listSpec.info().type(), needleSpec.info().type())) {
-            SqlExpr forms = EqFunctions.dateForms(list);
-            SqlExpr form = EqFunctions.dateFormOf(needle);
+            SqlExpr forms = EqForm.dateForms(list);
+            SqlExpr form = EqForm.dateFormOf(needle);
             if (forms != null && form != null) {
                 // (stated a list of texts: what reads the membership asks whether its list is one)
                 return new Member(null, new SqlExpr.Cast(forms, new SqlType.Array(SqlType.Scalar.VARCHAR),
@@ -641,7 +641,7 @@ final class Equalities {
      */
     /** {@code side} as one value a text can be made of: a value carried with its kind, by its variant. */
     private static SqlExpr read(SqlExpr side) {
-        return MixedEncoding.unwrapVariant(side) instanceof SqlExpr.Tagged t ? EqFunctions.asVariant(t) : side;
+        return MixedEncoding.unwrapVariant(side) instanceof SqlExpr.Tagged t ? EqTagged.asVariant(t) : side;
     }
 
     static SqlExpr neverEqualButEvaluated(SqlExpr left, SqlExpr right) {
