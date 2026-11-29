@@ -258,3 +258,30 @@ a baseline tree at ec4e388b3 with today's grid.
 - DuckDB now: value places 1,691 of 1,770 rows right in every place, 6 with a wrong answer (5: an object inside a
   mixed list `[^Q(...), 'zz', 7]`, item 3; 1: two empty optionals of two kinds via Any under the database's assert);
   function places 1,097 of 1,364, 11 with a wrong answer.
+
+## Hardening, 2026-11-29 (the user: "Harden, then continue")
+
+Rulings of the day:
+- **Two tables whose same-named columns are of two types answer false** (the user: "false because the container types
+  match"). A compile error for it was built and undone; the three grid rows expect `F`.
+- **The host judge stays independent** (the user: "I agree on independence for sure"). The wide fallback (a host
+  assert judging the product's own comparison for any container holding an object or a map) is gone. The host reads
+  those values itself -- a root's layout is read from its expression -- and compares an object, wherever it is held,
+  by the class it is and its keys (`testexec.Equality.firstDiff`). What is left is a NAMED list of two reader gaps
+  (`testplan.HostJudge.readerGap`): a map whose keys are not Strings (the row carries their texts), and a List
+  inside a Pair; plus `assertContains` among containers holding an object. On those shapes alone a host assert
+  judges the product's comparison. The list is to burn down, never to grow.
+
+What the real suites said (a measure-only session, commit abc366bc8): the real build clean; PCT on DuckDB (both
+channels) and the relational corpus on DuckDB and H2 green; four groups of core tests red, all passing on the landed
+commit: (1) the tables rule above -- undone; (2) an upcast query answer's shape -- the kind is carried at a root only
+on a test's side now (`Lowerer.withKindAtTheRoot`, set by `SidePlanner`); (3) two tests that pinned a refusal that is
+now a right answer (`RootComparisonTest.hasSameElementsRefusesTwoTypesAndAnyPlaceButTheAnswer`: a Pair read from the
+element under `hasSameElements`; `aMapNoStatementComparesIsRefusedByName`: two maps read from the element) -- their
+expectations are changed on this branch to "the right answer, or refused by name", FOR THE USER TO APPROVE; (4) H2:
+an enumeration's value upcast to Any equal to the String of its name (fixed: `EqFunctions.anEnumAgainstAnotherType`),
+and an internal error where an upcast value is compared with a Variant under the database's assert (open).
+
+The ledger at bdea2dd2c: the counted comparison files 13,585 lines (landed 13,645); `EqFunctions` 498 lines, no pin
+yet. The grid: DuckDB 2,929 of 3,193 comparisons right in every place (landed code: 1,286), H2 1,641 (1,178), SQLite
+2,351 (1,301); rows with a wrong answer somewhere: DuckDB 5 (361), H2 8 (266), SQLite 32 (379).
