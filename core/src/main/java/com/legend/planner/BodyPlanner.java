@@ -29,7 +29,6 @@ import com.legend.compiler.spec.typed.TypedSpec;
 import com.legend.compiler.spec.typed.TypedTableReference;
 import com.legend.error.NotImplementedException;
 import com.legend.lowering.Lowerer;
-import com.legend.lowering.SeedableLets;
 import com.legend.lowering.SqlPostProcessors;
 import com.legend.plan.PlanRows;
 import com.legend.platform.Feature;
@@ -128,9 +127,11 @@ public final class BodyPlanner {
             List<TypedSpec> body, PlanEnv env, ModelContext ctx,
             SqlDialect dialect, boolean identity, boolean named) {
         Lowerer lowerer = lowererFor(body, env, ctx, identity);
-        SqlQuery plan =
-                lowerer.lower(SeedableLets
-                        .withSeedableLetPrefix(body, env.queryLets(), ctx));
+        // the lets the body still READS, the statements' own rule (ProductStatements.seeded): until 2026-11-29 an
+        // assert's side was handed every let of the test's body, read or not, and each was lowered whole on trial
+        // (SeedableLets) for every side -- 3.5 s of a relational corpus run, most of it walking a Database's or a
+        // Schema's layouts to learn the class has no SQL type (docs/records/corpus-speed-2026-11-29.md)
+        SqlQuery plan = lowerer.lower(ProductStatements.seeded(body, env, ctx));
         // post-process; a dynamic pivot stays dynamic: its plan is keyed where it is planned (JudgePlans, PlanMaker.keyed:
         // its keys read when the plan runs), never staticized by a read at planning (the seam program's S3a, 2026-10-31)
         plan = SqlPostProcessors.applyRecorded(plan,

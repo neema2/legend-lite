@@ -285,8 +285,9 @@ final class RootComparison {
     static com.legend.lowering.Lowerer asking(com.legend.lowering.Lowerer lowerer, List<TypedSpec> body, PlanEnv env,
             ModelContext ctx, boolean identity) {
         return lowerer.withWholeComparisons(over(body, env.queryLets(), java.util.Set.of(),
+                // (each side after the lets it still reads, as a statement is: ProductStatements.seeded)
                 side -> BodyPlanner.lowererFor(side, env, ctx, identity).lower(
-                        com.legend.lowering.SeedableLets.withSeedableLetPrefix(side, env.queryLets(), ctx)), ctx));
+                        ProductStatements.seeded(side, env, ctx)), ctx));
     }
 
     /**
