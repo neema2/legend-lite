@@ -704,6 +704,16 @@ public final class CanonicalRenderSql {
         return SqlExpr.Column.of(null, "__e", type, true, com.legend.sql.OutputCol.Origin.DERIVED);
     }
 
+    /** The class an object IS, where its record carries it (the object layouts' own field: an object declared its
+     *  parent's class is the class it was built as); the class it is declared where its record carries none (an
+     *  object read from a store). The run-time class is part of the value (the equality rule). */
+    private static SqlExpr classItIs(SqlExpr v, com.legend.compiler.element.EqualityKeys keys, SqlType layout) {
+        return layout instanceof SqlType.Struct st && st.fields().stream().anyMatch(f ->
+                com.legend.compiler.element.ClassLayouts.SYNTHETIC_TYPE.equals(f.name()))
+                ? SqlExpr.StructGet.of(v, com.legend.compiler.element.ClassLayouts.SYNTHETIC_TYPE)
+                : new SqlExpr.StringLit(keys.classFqn());
+    }
+
     static @com.legend.base.Nullable SqlExpr instanceCanon(SqlExpr v,
             com.legend.compiler.element.EqualityKeys keys, SqlType layout) {
         // the BARE-ARRAY carrier (List<T>): the SQL value IS the one
@@ -747,7 +757,7 @@ public final class CanonicalRenderSql {
         // equality over the element texts.
         List<SqlExpr> kv = new java.util.ArrayList<>();
         kv.add(new SqlExpr.StringLit("_type"));
-        kv.add(new SqlExpr.StringLit(keys.classFqn()));
+        kv.add(classItIs(v, keys, layout));
         for (var k : keys.keys()) {
             SqlType ft = st.fields().stream()
                     .filter(f -> f.name().equals(k.name()))

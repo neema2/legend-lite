@@ -193,9 +193,10 @@ public final class EqFunctions {
         if (!hasOwnForm(element)) {
             return list;
         }
-        if (list instanceof SqlExpr.ArrayLit written) {
-            // a written list: each element's form where it is written -- no list function (a database with none
-            // answers it), and each by its own layout (two elements may state two: a Decimal at two scales)
+        if (listType == null && stated(list) == null && list instanceof SqlExpr.ArrayLit written) {
+            // a written list that states no one layout (two elements state two: a Decimal at two scales): each
+            // element's form by its own. Any other list's form is written ONCE, in the list's function (lean SQL:
+            // unrolled, each element's literal was written three and four times -- measured 2026-11-29)
             return new SqlExpr.ArrayLit(written.elements().stream().map(e -> form(e, stated(e), element, keysOf,
                     sqlTypeOf, depth)).toList());
         }
@@ -382,9 +383,13 @@ public final class EqFunctions {
         // the elements whose form is met there first
         String e = ELEMENT + "d";
         String i = ELEMENT + "i";
+        com.legend.sql.SqlType own = stated(values) instanceof com.legend.sql.SqlType.Array a ? a.element() : null;
+        // (the element's own form where the list states its layout; else the form already made for its position)
+        SqlExpr its = own == null ? SqlExpr.Call.of(SqlFn.LIST_GET, forms, SqlExpr.Column.derived(null, i))
+                : form(SqlExpr.Column.of(null, e, own, true, com.legend.sql.OutputCol.Origin.DERIVED), own,
+                        list.info().type(), keysOf, sqlTypeOf, 1);
         return SqlExpr.Call.of(SqlFn.LIST_FILTER, values, new SqlExpr.Lambda(List.of(e, i),
-                SqlExpr.Call.of(SqlFn.EQUAL, SqlExpr.Call.of(SqlFn.LIST_POSITION, forms,
-                        SqlExpr.Call.of(SqlFn.LIST_GET, forms, SqlExpr.Column.derived(null, i))),
+                SqlExpr.Call.of(SqlFn.EQUAL, SqlExpr.Call.of(SqlFn.LIST_POSITION, forms, its),
                         SqlExpr.Column.derived(null, i))));
     }
 
@@ -435,26 +440,15 @@ public final class EqFunctions {
         if (keys == null) {
             return CanonicalRenderSql.trackedId(value);
         }
-        // the keys' text names no class of its own: the class an object IS stands before it (byItsClass), so an
-        // object declared its parent's class is the same as itself declared its own (the audit of 2026-11-29, H2:
-        // the declared class in the text made [^Dog(id=1)]->cast(@Animal) differ from [^Dog(id=1)])
-        com.legend.compiler.element.EqualityKeys classless = new com.legend.compiler.element.EqualityKeys("",
-                keys.keys());
-        return byItsClass(value, CanonicalRenderSql.instanceEqualityCanon(value, classless, "",
-                own != null ? own : sqlTypeOf.apply(t)));
-    }
-
-    /** An object's equality value among objects of several classes: the class it IS (its run-time class, whatever
-     *  type it is declared), then its keys' value. */
-    static SqlExpr byItsClass(SqlExpr object, @com.legend.base.Nullable SqlExpr keys) {
-        if (keys == null) {
-            throw new com.legend.error.NotImplementedException("equal over objects of two classes whose key has no"
-                    + " canonical form here");
+        // the keys' text, which carries the class the object IS (CanonicalRenderSql.classItIs): an object declared
+        // its parent's class is the same as itself declared its own (the audit of 2026-11-29, H2)
+        SqlExpr text = CanonicalRenderSql.instanceEqualityCanon(value, keys, keys.classFqn(),
+                own != null ? own : sqlTypeOf.apply(t));
+        if (text == null) {
+            throw new com.legend.error.NotImplementedException("equal over objects whose key has no canonical form"
+                    + " here");
         }
-        return SqlExpr.Call.of(SqlFn.CONCAT, new SqlExpr.Cast(new SqlExpr.StructGet(object,
-                com.legend.compiler.element.ClassLayouts.SYNTHETIC_TYPE), com.legend.sql.SqlType.Scalar.VARCHAR,
-                SqlExpr.Reason.OPERATOR), new SqlExpr.Cast(keys, com.legend.sql.SqlType.Scalar.VARCHAR,
-                        SqlExpr.Reason.OPERATOR));
+        return new SqlExpr.Cast(text, com.legend.sql.SqlType.Scalar.VARCHAR, SqlExpr.Reason.OPERATOR);
     }
 
     /** Whether {@code side} is ONE map (at most one value, typed a map): what is compared as the value it is. A

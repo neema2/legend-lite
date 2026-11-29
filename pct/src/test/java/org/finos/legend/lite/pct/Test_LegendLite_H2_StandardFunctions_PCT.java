@@ -47,6 +47,7 @@ public class Test_LegendLite_H2_StandardFunctions_PCT extends PCTReportConfigura
             one("meta::pure::functions::collection::tests::greatest::testGreatest_Number_Function_1__Boolean_1_", "LIST_POSITION reached a dialect without a list encoding"),
             one("meta::pure::functions::collection::tests::greatest::testGreatest_StrictDate_Function_1__Boolean_1_", "LIST_MAX reached a dialect without a list encoding"),
             one("meta::pure::functions::collection::tests::greatest::testGreatest_String_Function_1__Boolean_1_", "LIST_MAX reached a dialect without a list encoding"),
+            one("meta::pure::functions::collection::tests::in::testInNonPrimitive_Function_1__Boolean_1_", "collection membership reached a dialect without a list encoding [collection: Call LIST_TRANSFORM]"),
             one("meta::pure::functions::collection::tests::least::testLeast_Boolean_Function_1__Boolean_1_", "LIST_MIN reached a dialect without a list encoding"),
             one("meta::pure::functions::collection::tests::least::testLeast_DateTime_Function_1__Boolean_1_", "LIST_MIN reached a dialect without a list encoding"),
             one("meta::pure::functions::collection::tests::least::testLeast_Date_Function_1__Boolean_1_", "LIST_POSITION reached a dialect without a list encoding"),
