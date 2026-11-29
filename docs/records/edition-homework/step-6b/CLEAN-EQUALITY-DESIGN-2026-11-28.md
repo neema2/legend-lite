@@ -309,3 +309,36 @@ yet. The grid: DuckDB 2,929 of 3,193 comparisons right in every place (landed co
 
 The grid at this point: DuckDB 2,958 of 3,199 comparisons right in every place, 5 with a wrong answer somewhere;
 H2 1,661 right (the landed code: 1,178).
+
+### For the user at landing: every answer that moved, every pin that moves (kept current)
+
+Tests whose expectation changed on this branch:
+1. `RootComparisonTest.hasSameElementsRefusesTwoTypesAndAnyPlaceButTheAnswer`: `[1, 2]->map(x |
+   hasSameElements([pair($x, 1)], [pair(1, 1)]))` was refused by name; it answers `[true, false]`.
+2. `RootComparisonTest.aMapNoStatementComparesIsRefusedByName`: two maps compared inside a list's function were
+   refused by name; the test accepts the right answer (`[true, false]`) or a refusal by name, never another answer.
+3. PCT on H2, two expected errors that now pass and left the list: `contains::testContainsNonPrimitive`,
+   `in::testInNonPrimitive` (membership among objects needs no list function where the list is written).
+
+Pins and guards that move (exact numbers from the measure session's last run; each needs its dated note):
+- `OneEqualityLedgerTest`: the old code 13,644 -> 13,585 (down); a new ceiling of 1,500 for `EqFunctions` (the
+  user's "Yes own pin for new classes" and ruling C).
+- `CarrierPurityRatchetTest`: array literals written before the dialect, 42 -> 47 or 48 (five in `EqFunctions`: a
+  written list's forms, a one-value list).
+- `JavaEvalLedgerTest`: the judges' files grew (the fallbacks and the host's object rule): `DatabaseJudge`,
+  `AssertVerdicts`, `HostJudge`, `testexec/Equality`. Shrink-only pins: the user's word is needed.
+- `IdentityGuardrailTest` (names compared as text), `ValueTextCensusTest`, `CodeShapeGuardrailTest`: addressed in
+  code after the run that reported them; to be re-read on the final commit.
+- `SqlFnSortedTest`: `EqFunctions` is a new writer of AND, CONCAT, EQUAL, LIST_TRANSFORM, OR, COALESCE.
+- The SQL size and cast-count pins SHRANK (`lean_sql_baseline_test`, `query_capture_test`, `cast_case_census_test`):
+  re-pinned down.
+- `equality_positions_pin_test`: the grid's baseline regenerated (this branch's whole point).
+- `native-claims.tsv`: regenerated.
+
+Open, known:
+- A failing assert over a shape the database judge answers by the product's comparison (a container holding an
+  object, a map) carries the condition's record ("Assert failed"), where the host's own judgment carries "expected
+  ..., actual ...": under BOTH judges that is a disagreement of sentences on a FAILING assert (the verdicts agree).
+- An enumeration against a year, both under an author's upcast, in the database's `assertEquals`: the product's
+  compile error where the assert should fail (4 grid cells).
+- H2 and the other databases with no list functions refuse the forms by name (the scale-out step).
