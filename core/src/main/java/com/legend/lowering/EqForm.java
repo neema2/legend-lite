@@ -22,7 +22,7 @@ public final class EqForm {
     }
 
     /** The element a lambda over a list ranges over. */
-    static final String ELEMENT = "_eqe";
+    static final String ELEMENT = "_q";
 
     /** What a side IS under an upcast its author wrote over it ({@code %2020->cast(@Date)} is the year,
      *  {@code 1->cast(@Any)} the Integer): the value compared, whatever type it was declared. */
@@ -66,6 +66,16 @@ public final class EqForm {
                 ? new SqlExpr.Cast(value, com.legend.sql.SqlType.Scalar.VARCHAR, SqlExpr.Reason.OPERATOR) : null;
     }
 
+    /** Whether {@code list} and {@code value} state ONE typed holding of a date: a list of the database's days
+     *  beside a day, or of its instants beside an instant. The database's own comparison of the two IS the
+     *  comparison of their forms there, so no form is written (typed wherever the database can: a Cypher list of
+     *  dates searched for a date was cast to texts, element by element, measured 2026-11-29). */
+    static boolean heldAlike(SqlExpr list, SqlExpr value) {
+        com.legend.sql.SqlType held = stated(value);
+        return (held == com.legend.sql.SqlType.Scalar.DATE || held == com.legend.sql.SqlType.Scalar.TIMESTAMP)
+                && stated(list) instanceof com.legend.sql.SqlType.Array of && of.element() == held;
+    }
+
     /** {@link #dateForm} of {@code value} by the holding it states; null where it states none of them. */
     static @com.legend.base.Nullable SqlExpr dateFormOf(SqlExpr value) {
         return dateForm(value, stated(value));
@@ -100,19 +110,78 @@ public final class EqForm {
         if (!hasOwnForm(element)) {
             return list;
         }
-        if (listType == null && stated(list) == null && list instanceof SqlExpr.ArrayLit written) {
-            // a written list that states no one layout (two elements state two: a Decimal at two scales): each
-            // element's form by its own. Any other list's form is written ONCE, in the list's function (lean SQL:
-            // unrolled, each element's literal was written three and four times -- measured 2026-11-29)
-            return new SqlExpr.ArrayLit(written.elements().stream().map(e -> form(e, stated(e), element, keysOf,
-                    sqlTypeOf, depth)).toList());
+        com.legend.sql.SqlType one = null;
+        if (list instanceof SqlExpr.ArrayLit written && !written.elements().isEmpty()) {
+            // A WRITTEN LIST. Where it states no one layout and its elements state two (a Decimal at two scales):
+            // each element's form by its own. Where every element's form is itself a written value (an object with
+            // no key is its identity, written with it): the list of those, no function over the list. Any other
+            // list of one layout has its form written ONCE, in the list's function (lean SQL: unrolled, each
+            // element's literal was written three and four times -- measured 2026-11-29)
+            List<com.legend.sql.SqlType> layouts = written.elements().stream().map(EqForm::stated).distinct().toList();
+            boolean unstated = listType == null && stated(list) == null;
+            boolean two = unstated && (layouts.size() != 1 || layouts.get(0) == null);
+            if (two || anObject(element) && keysOf.apply(element) == null) {
+                List<SqlExpr> each = written.elements().stream().map(e -> form(e, stated(e), element, keysOf,
+                        sqlTypeOf, depth)).toList();
+                if (two || each.stream().allMatch(f -> f instanceof SqlExpr.StringLit)) {
+                    return new SqlExpr.ArrayLit(each);
+                }
+            }
+            one = unstated ? layouts.get(0) : null;
         }
         String name = ELEMENT + depth;
-        com.legend.sql.SqlType own = listType instanceof com.legend.sql.SqlType.Array a ? a.element()
+        com.legend.sql.SqlType own = one != null ? one : listType instanceof com.legend.sql.SqlType.Array a ? a.element()
                 : stated(list) instanceof com.legend.sql.SqlType.Array a ? a.element() : sqlTypeOf.apply(element);
         SqlExpr each = SqlExpr.Column.of(null, name, own, true, com.legend.sql.OutputCol.Origin.DERIVED);
         return SqlExpr.Call.of(SqlFn.LIST_TRANSFORM, list, new SqlExpr.Lambda(List.of(name),
-                form(each, own, element, keysOf, sqlTypeOf, depth + 1)));
+                elementForm(list, each, own, element, keysOf, sqlTypeOf, depth + 1)));
+    }
+
+    /** THE IDENTITY AN OBJECT IS COMPARED BY ({@link CanonicalRenderSql#trackedId}: an object that carries none
+     *  raises by name where it is read). A WRITTEN object's is written with it, so it is read where it stands with
+     *  nothing to guard (lean SQL, 2026-11-29); an object that carries none is written with a NULL there, and keeps
+     *  the guard. Only where two objects are compared: a statement that prints an identity is as it was. */
+    static SqlExpr identity(SqlExpr object) {
+        return SqlExpr.StructGet.of(object, com.legend.compiler.element.ClassLayouts.SYNTHETIC_ID)
+                instanceof SqlExpr.StringLit written ? written : CanonicalRenderSql.trackedId(object);
+    }
+
+    /** The form of {@code each}, an element of {@code list} read where a function over the list stands. A list
+     *  whose objects are all WRITTEN as one class -- a written list's, or a function's that writes each: the class
+     *  each IS is that class, a fact of the written tokens, so its name is written where the element's own would
+     *  be read (lean SQL, 2026-11-29). */
+    static SqlExpr elementForm(SqlExpr list, SqlExpr each, com.legend.sql.@com.legend.base.Nullable SqlType own,
+            Type element,
+            java.util.function.Function<Type, com.legend.compiler.element.@com.legend.base.Nullable EqualityKeys> keysOf,
+            java.util.function.Function<Type, com.legend.sql.SqlType> sqlTypeOf, int depth) {
+        SqlExpr form = form(each, own, element, keysOf, sqlTypeOf, depth);
+        String written = oneWrittenClass(list);
+        return written == null ? form : with(form, SqlExpr.StructGet.of(each,
+                com.legend.compiler.element.ClassLayouts.SYNTHETIC_TYPE), new SqlExpr.StringLit(written));
+    }
+
+    /** The class every object of {@code list} is written as, where they are all written as one; else null. */
+    private static @com.legend.base.Nullable String oneWrittenClass(SqlExpr list) {
+        List<SqlExpr> objects = list instanceof SqlExpr.ArrayLit written ? written.elements()
+                : list instanceof SqlExpr.Call made && made.fn() == SqlFn.LIST_TRANSFORM && made.args().size() == 2
+                        && made.args().get(1) instanceof SqlExpr.Lambda writes ? List.of(writes.body()) : List.of();
+        String one = null;
+        for (SqlExpr e : objects) {
+            String its = e instanceof SqlExpr.StructLit object ? object.fields().stream()
+                    .filter(f -> com.legend.compiler.element.ClassLayouts.SYNTHETIC_TYPE.equals(f.name())
+                            && f.value() instanceof SqlExpr.StringLit)
+                    .map(f -> ((SqlExpr.StringLit) f.value()).value()).findFirst().orElse(null) : null;
+            if (its == null || one != null && !one.equals(its)) {
+                return null;
+            }
+            one = its;
+        }
+        return one;
+    }
+
+    /** {@code e} with every {@code what} in it replaced by {@code by}. */
+    private static SqlExpr with(SqlExpr e, SqlExpr what, SqlExpr by) {
+        return e.equals(what) ? by : e.mapChildren(c -> with(c, what, by));
     }
 
     /** Whether a value of type {@code t} is compared by a form of its own, never by the database's comparison of
@@ -188,7 +257,15 @@ public final class EqForm {
     static SqlExpr form(SqlExpr value, Type t,
             java.util.function.Function<Type, com.legend.compiler.element.@com.legend.base.Nullable EqualityKeys> keysOf,
             java.util.function.Function<Type, com.legend.sql.SqlType> sqlTypeOf) {
-        return form(value, stated(value), t, keysOf, sqlTypeOf, 1);
+        SqlExpr form = form(value, stated(value), t, keysOf, sqlTypeOf, 1);
+        // (a WRITTEN object: each property its form reads is the value written for it, read where it is written
+        // -- the object's literal was written once for each read, three and four times; lean SQL, 2026-11-29)
+        return value instanceof SqlExpr.StructLit ? readWhereWritten(form, value) : form;
+    }
+
+    private static SqlExpr readWhereWritten(SqlExpr e, SqlExpr object) {
+        return e instanceof SqlExpr.StructGet read && read.source().equals(object)
+                ? SqlExpr.StructGet.of(object, read.field()) : e.mapChildren(c -> readWhereWritten(c, object));
     }
 
     static SqlExpr form(SqlExpr value, com.legend.sql.@com.legend.base.Nullable SqlType own, Type t,
@@ -229,7 +306,7 @@ public final class EqForm {
         // (a key declared Variant: comparing two such objects compares their Variants, register S401, refused by name)
         com.legend.compiler.spec.typed.VariantEquality.refuseVariantKeys(keys);
         if (keys == null) {
-            return CanonicalRenderSql.trackedId(value);
+            return identity(value);
         }
         // the keys' text, which carries the class the object IS (CanonicalRenderSql.classItIs): an object declared
         // its parent's class is the same as itself declared its own (the audit of 2026-11-29, H2)

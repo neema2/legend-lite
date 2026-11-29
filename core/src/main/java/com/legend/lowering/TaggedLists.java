@@ -673,7 +673,7 @@ final class TaggedLists {
     static SqlExpr sameList(SqlExpr.TaggedList a, SqlExpr.TaggedList b, KindFamilies families) {
         String p = "_tlp";
         String i = "_tli";
-        SqlExpr.Tagged other = b.element(SqlExpr.Call.of(SqlFn.LIST_GET, b.positions(), SqlExpr.Column.derived(null, i)));
+        SqlExpr.Tagged other = b.element(EqTagged.positionAt(b, SqlExpr.Column.derived(null, i)));
         SqlExpr differing = SqlExpr.Call.of(SqlFn.LIST_FILTER, a.positions(),
                 new SqlExpr.Lambda(List.of(p, i), SqlExpr.Call.of(SqlFn.NOT,
                         sameElement(a.element(SqlExpr.Column.derived(null, p)), other, families))));

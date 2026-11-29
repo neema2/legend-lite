@@ -80,13 +80,27 @@ Better than before on H2 and SQLite, their exceptions removed: `assertContains` 
 (was refused on every database), a List and a Map under SQLite's database checker, a List under H2's,
 `assertEquals([], 'null'->fromJson())` one record on H2.
 
-**One statement larger than on the landed code, not fixed in phase 0.** PCT's
-`[1, 2, '1', '3', 1, 3, '3', 2]->removeDuplicates()->sort() == [1, 2, 3, '1', '3']`: 3,321 -> 4,126 characters
-(its row `core equal_Any_MANY` 9,102 -> 9,205). The landed code gave a query's LAST statement a form of its own
-that bound each side once; that form was a second reading of every kind and is deleted, so the root is now the
-comparison every other place already had (`TaggedLists.sameList`), which writes a computed side twice: once for
-its length, once for its elements. Bound the way an assert binds its sides it is 7,087 characters. The fix is
-phase 3's: one reference to a computed side wherever a comparison stands. To the user: the row's pin.
+**The product's SQL against the landed code (2026-11-29, measured here on every statement of the lean-SQL sets
+and by CI's own pin test, which now run without Bazel in under a minute).** The worker's round 14 found 67 pinned
+rows above the landed size, not the one first reported. Seven causes, each fixed where it was written:
+
+| What was larger | Why | Now |
+|---|---|---|
+| A computed mixed list compared with another (PCT's `[...]->removeDuplicates()->sort() == [...]`: +780 characters on DuckDB, +7,400 on Postgres, +29,000 on Snowflake) | A query's last statement had a form of its own that bound each side once; it was a second reading of every kind and is deleted, and the comparison every other place already had wrote the sorted list twice, once for its length and once for its elements | The comparison stands over the sort's own one row and reads its column (`EqTagged.positionsOnce`): 3,346 -> 2,485 on DuckDB, 16,740 -> about 8,500 on Snowflake |
+| The same comparison read a written list's `[1, 2, ..]` at every arm | A written list holds each position at its own index | The index is read (`EqTagged.positionAt`) |
+| Every list function over objects: +8 | The clean classes' lambda names were one character longer than the landed code's | Shorter than the landed code's |
+| `contains`, `in`, `indexOf` of one written object: +100 | Its comparable text was written with the object's literal inside it three times | The list of it, so the text reads it once |
+| `isDistinct` over objects: a new subselect, +6,500 of plan | Written as two lengths over the list's texts | The one "all distinct" instruction every dialect already writes |
+| A Cypher list of dates searched for a date: +85 | Both cast to text to be compared | Two values held as the database's own date are compared by it (`EqForm.heldAlike`) |
+| `indexOf` over objects with no key: +765; every statement with a written object's identity | The guard that raises where an identity is not tracked was written around identities that are written in the query | A written object's identity is read where it is written, in comparisons only (`EqForm.identity`) |
+| The class an object IS, read from the object where the landed code wrote the declared class: +19 an object | Right (the run-time class is part of the value), and kept | Where every object of the list is written as one class, that class's name is written |
+
+After them: no statement of either set is larger than on the landed code on any of the eleven databases measured;
+DuckDB's are 47,000 characters smaller in all, SQLite's 59,000, MySQL's 20,000, Snowflake's 8,000. Every statement
+that differs from the landed code's compares something (89 on DuckDB, read one by one by their query text). CI's
+pin test shows 22 rows up, all one thing: six queries refused that the landed code answered, a year compared or
+ordered against a String, an Integer or a Float -- the compile error the equality rule says it is, built on this
+branch before the user ruled it (decision F1).
 
 **More found on the way.** Phase 1 (the grid): its `contains-computed` place writes a list inside a list for a
 list-valued side (DuckDB fails the statement; seen on the new Decimal-column rows); a Decimal property over an

@@ -242,7 +242,9 @@ class   CarrierPurityRatchetTest {
             // one-kind list read as variants beside a variant list), InstanceEquality 5 -> 1. Phase 3's one rule
             // asks the dialect for an element's key, so these sites go to the dialects; the final number goes back
             // to the user at the end of phase 3.
-            "SqlFn\\.LIST_", 195,
+            // 195 -> 193 (2026-11-29, the same phase, a shrink: isDistinct over objects is the one all-distinct
+            // instruction every dialect writes, no list function of its own)
+            "SqlFn\\.LIST_", 193,
             // 12→13 (disagree-9 burn 2026-08-31): staticTemporalText
             // SEE-THROUGH pattern-MATCHES the existing literal-list
             // egress (UNNEST/LIST_FILTER wrappers) to restore written

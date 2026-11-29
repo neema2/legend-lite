@@ -552,7 +552,7 @@ final class Equalities {
         // two dates of which one is typed the abstract Date: by their forms, as == and hasSameElements read two such
         // (datesByTheirForms; until 2026-11-29 a membership read them as they were held, and a day's text met a
         // date-time the database holds)
-        if (datesReadByTheirForms(listSpec.info().type(), needleSpec.info().type())) {
+        if (datesReadByTheirForms(listSpec.info().type(), needleSpec.info().type()) && !EqForm.heldAlike(list, needle)) {
             SqlExpr forms = EqForm.dateForms(list);
             SqlExpr form = EqForm.dateFormOf(needle);
             if (forms != null && form != null) {
@@ -895,7 +895,7 @@ final class Equalities {
                 }
             }
             if (kind != null) {
-                return TaggedLists.sameListOfKind(tl, kind, other, families);
+                return EqTagged.sameListOfKind(tl, kind, other, families);
             }
             if (variantList(other)) {
                 // against a list on the VARIANT carrier (a row's cells read in a lambda, an Any value): the mixed
@@ -923,7 +923,7 @@ final class Equalities {
             }
         }
         return la.identityPositions() && lb.identityPositions() && TaggedLists.oneChannelPerFamily(families, la, lb)
-                ? TaggedLists.sameListByKinds(la, lb) : TaggedLists.sameList(la, lb, families);
+                ? TaggedLists.sameListByKinds(la, lb) : EqTagged.sameLists(la, lb, families);
     }
 
     /** Whether the SQL carries {@code e} as a list of plain typed values: an array whose elements are a scalar type

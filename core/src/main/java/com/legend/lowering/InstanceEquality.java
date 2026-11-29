@@ -122,8 +122,8 @@ final class InstanceEquality {
                 return null;
             }
             return SqlExpr.Call.of(SqlFn.EQUAL,
-                    CanonicalRenderSql.trackedId(scalar.apply(l)),
-                    CanonicalRenderSql.trackedId(scalar.apply(r)));
+                    EqForm.identity(scalar.apply(l)),
+                    EqForm.identity(scalar.apply(r)));
         }
         if (!lf.equals(rf)) {
             // the engine's exact-classifier FALSE fold — witnessed

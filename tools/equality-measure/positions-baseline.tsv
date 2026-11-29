@@ -2426,8 +2426,9 @@ H2	values	grid: keyed object in a list in a list, the same	refused by name every
 H2	values	grid: keyed object in a list in a list, the same	  refused DialectCapability [refused]: statement, not, if, and, or, not-equal, lets, list-filter, function-any, function-generic, table-filter, table-column, assertEquals (host), assertEquals (database), assertNotEquals (host), assertNotEquals (database), assert (host), assert (database)
 H2	values	grid: keyed object in a list in a list, another	refused by name everywhere
 H2	values	grid: keyed object in a list in a list, another	  refused DialectCapability [refused]: statement, not, if, and, or, not-equal, lets, list-filter, function-any, function-generic, table-filter, table-column, assertEquals (host), assertEquals (database), assertNotEquals (host), assertNotEquals (database), assert (host), assert (database)
-H2	values	grid: object with no key in a list in a list, another	refused by name everywhere
-H2	values	grid: object with no key in a list in a list, another	  refused DialectCapability [refused]: statement, not, if, and, or, not-equal, lets, list-filter, function-any, function-generic, table-filter, table-column, assertEquals (host), assertEquals (database), assertNotEquals (host), assertNotEquals (database), assert (host), assert (database)
+H2	values	grid: object with no key in a list in a list, another	ANSWERED ONLY IN SOME PLACES
+H2	values	grid: object with no key in a list in a list, another	  F [right]: statement, not, if, and, or, not-equal, lets, list-filter, function-any, function-generic, table-filter, table-column
+H2	values	grid: object with no key in a list in a list, another	  refused DialectCapability [refused]: assertEquals (host), assertEquals (database), assertNotEquals (host), assertNotEquals (database), assert (host), assert (database)
 H2	values	grid: child under its parent's type in a list in a list, the same	refused by name everywhere
 H2	values	grid: child under its parent's type in a list in a list, the same	  refused DialectCapability [refused]: statement, not, if, and, or, not-equal, lets, list-filter, function-any, function-generic, table-filter, table-column, assertEquals (host), assertEquals (database), assertNotEquals (host), assertNotEquals (database), assert (host), assert (database)
 H2	values	grid: child under its parent's type in a list in a list, another	refused by name everywhere
@@ -4127,8 +4128,9 @@ H2	values	grid: keyed object in a written list, the same	refused by name everywh
 H2	values	grid: keyed object in a written list, the same	  refused DialectCapability [refused]: statement, not, if, and, or, not-equal, lets, list-filter, function-any, function-generic, table-filter, table-column, assertEquals (host), assertEquals (database), assertNotEquals (host), assertNotEquals (database), assert (host), assert (database)
 H2	values	grid: keyed object in a written list, another	refused by name everywhere
 H2	values	grid: keyed object in a written list, another	  refused DialectCapability [refused]: statement, not, if, and, or, not-equal, lets, list-filter, function-any, function-generic, table-filter, table-column, assertEquals (host), assertEquals (database), assertNotEquals (host), assertNotEquals (database), assert (host), assert (database)
-H2	values	grid: object with no key in a written list, another	refused by name everywhere
-H2	values	grid: object with no key in a written list, another	  refused DialectCapability [refused]: statement, not, if, and, or, not-equal, lets, list-filter, function-any, function-generic, table-filter, table-column, assertEquals (host), assertEquals (database), assertNotEquals (host), assertNotEquals (database), assert (host), assert (database)
+H2	values	grid: object with no key in a written list, another	ANSWERED ONLY IN SOME PLACES
+H2	values	grid: object with no key in a written list, another	  F [right]: statement, not, if, and, or, not-equal, lets, list-filter, function-any, function-generic, table-filter, table-column
+H2	values	grid: object with no key in a written list, another	  refused DialectCapability [refused]: assertEquals (host), assertEquals (database), assertNotEquals (host), assertNotEquals (database), assert (host), assert (database)
 H2	values	grid: child under its parent's type in a written list, the same	refused by name everywhere
 H2	values	grid: child under its parent's type in a written list, the same	  refused DialectCapability [refused]: statement, not, if, and, or, not-equal, lets, list-filter, function-any, function-generic, table-filter, table-column, assertEquals (host), assertEquals (database), assertNotEquals (host), assertNotEquals (database), assert (host), assert (database)
 H2	values	grid: child under its parent's type in a written list, another	refused by name everywhere
@@ -4443,8 +4445,9 @@ H2	values	grid: keyed object in a list typed Any, the same	refused by name every
 H2	values	grid: keyed object in a list typed Any, the same	  refused DialectCapability [refused]: statement, not, if, and, or, not-equal, lets, list-filter, function-any, function-generic, table-filter, table-column, assertEquals (host), assertEquals (database), assertNotEquals (host), assertNotEquals (database), assert (host), assert (database)
 H2	values	grid: keyed object in a list typed Any, another	refused by name everywhere
 H2	values	grid: keyed object in a list typed Any, another	  refused DialectCapability [refused]: statement, not, if, and, or, not-equal, lets, list-filter, function-any, function-generic, table-filter, table-column, assertEquals (host), assertEquals (database), assertNotEquals (host), assertNotEquals (database), assert (host), assert (database)
-H2	values	grid: object with no key in a list typed Any, another	refused by name everywhere
-H2	values	grid: object with no key in a list typed Any, another	  refused DialectCapability [refused]: statement, not, if, and, or, not-equal, lets, list-filter, function-any, function-generic, table-filter, table-column, assertEquals (host), assertEquals (database), assertNotEquals (host), assertNotEquals (database), assert (host), assert (database)
+H2	values	grid: object with no key in a list typed Any, another	ANSWERED ONLY IN SOME PLACES
+H2	values	grid: object with no key in a list typed Any, another	  F [right]: statement, not, if, and, or, not-equal, lets, list-filter, function-any, function-generic, table-filter, table-column
+H2	values	grid: object with no key in a list typed Any, another	  refused DialectCapability [refused]: assertEquals (host), assertEquals (database), assertNotEquals (host), assertNotEquals (database), assert (host), assert (database)
 H2	values	grid: child under its parent's type in a list typed Any, the same	refused by name everywhere
 H2	values	grid: child under its parent's type in a list typed Any, the same	  refused DialectCapability [refused]: statement, not, if, and, or, not-equal, lets, list-filter, function-any, function-generic, table-filter, table-column, assertEquals (host), assertEquals (database), assertNotEquals (host), assertNotEquals (database), assert (host), assert (database)
 H2	values	grid: child under its parent's type in a list typed Any, another	refused by name everywhere
@@ -6159,8 +6162,8 @@ H2	functions	built to the hour and literal	ANSWERED ONLY IN SOME PLACES
 H2	functions	built to the hour and literal	  T [right]: in
 H2	functions	built to the hour and literal	  refused DialectCapability [refused]: in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database)
 H2	functions	day computed	ANSWERED ONLY IN SOME PLACES
-H2	functions	day computed	  refused DialectCapability [refused]: in, in-of-two, contains, not-contains, hasSameElements, assertSameElements (database)
-H2	functions	day computed	  T [right]: assertSameElements (host), assertContains (host), assertContains (database)
+H2	functions	day computed	  refused DialectCapability [refused]: in, hasSameElements, assertSameElements (database)
+H2	functions	day computed	  T [right]: in-of-two, contains, not-contains, assertSameElements (host), assertContains (host), assertContains (database)
 H2	functions	Any same	ANSWERED ONLY IN SOME PLACES
 H2	functions	Any same	  refused DialectCapability [refused]: in, assertSameElements (database), assertContains (database)
 H2	functions	Any same	  T [right]: in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertContains (host)
@@ -6735,8 +6738,9 @@ H2	functions	grid: keyed object in a list in a list, the same	refused by name ev
 H2	functions	grid: keyed object in a list in a list, the same	  refused DialectCapability [refused]: in, in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database)
 H2	functions	grid: keyed object in a list in a list, another	refused by name everywhere
 H2	functions	grid: keyed object in a list in a list, another	  refused DialectCapability [refused]: in, in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database)
-H2	functions	grid: object with no key in a list in a list, another	refused by name everywhere
-H2	functions	grid: object with no key in a list in a list, another	  refused DialectCapability [refused]: in, in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database)
+H2	functions	grid: object with no key in a list in a list, another	ANSWERED ONLY IN SOME PLACES
+H2	functions	grid: object with no key in a list in a list, another	  F [right]: in
+H2	functions	grid: object with no key in a list in a list, another	  refused DialectCapability [refused]: in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database)
 H2	functions	grid: child under its parent's type in a list in a list, the same	refused by name everywhere
 H2	functions	grid: child under its parent's type in a list in a list, the same	  refused DialectCapability [refused]: in, in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database)
 H2	functions	grid: child under its parent's type in a list in a list, another	refused by name everywhere
@@ -7348,11 +7352,11 @@ H2	functions	types: year and year, computed, the same	  refused DialectCapabilit
 H2	functions	types: year and year, computed, another	refused by name everywhere
 H2	functions	types: year and year, computed, another	  refused DialectCapability [refused]: in, in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database)
 H2	functions	types: day and day, as Date, the same	ANSWERED ONLY IN SOME PLACES
-H2	functions	types: day and day, as Date, the same	  refused DialectCapability [refused]: in, in-of-two, contains, not-contains, hasSameElements, assertSameElements (database)
-H2	functions	types: day and day, as Date, the same	  T [right]: assertSameElements (host), assertContains (host), assertContains (database)
+H2	functions	types: day and day, as Date, the same	  refused DialectCapability [refused]: in, hasSameElements, assertSameElements (database)
+H2	functions	types: day and day, as Date, the same	  T [right]: in-of-two, contains, not-contains, assertSameElements (host), assertContains (host), assertContains (database)
 H2	functions	types: day and day, as Date, another	ANSWERED ONLY IN SOME PLACES
-H2	functions	types: day and day, as Date, another	  refused DialectCapability [refused]: in, in-of-two, contains, not-contains, hasSameElements, assertSameElements (database)
-H2	functions	types: day and day, as Date, another	  F [right]: assertSameElements (host), assertContains (host), assertContains (database)
+H2	functions	types: day and day, as Date, another	  refused DialectCapability [refused]: in, hasSameElements, assertSameElements (database)
+H2	functions	types: day and day, as Date, another	  F [right]: in-of-two, contains, not-contains, assertSameElements (host), assertContains (host), assertContains (database)
 H2	functions	types: day and date-time, as Date	ANSWERED ONLY IN SOME PLACES
 H2	functions	types: day and date-time, as Date	  F [right]: in, in-of-two, contains, not-contains
 H2	functions	types: day and date-time, as Date	  refused DialectCapability [refused]: hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database)
@@ -7363,10 +7367,12 @@ H2	functions	types: date-time and day, as Date	FAILS SOMEWHERE
 H2	functions	types: date-time and day, as Date	  F [right]: in, in-of-two, contains, not-contains, assertContains (host)
 H2	functions	types: date-time and day, as Date	  refused DialectCapability [refused]: hasSameElements, assertSameElements (host), assertSameElements (database)
 H2	functions	types: date-time and day, as Date	  error DataError [failed]: assertContains (database)
-H2	functions	types: date-time and date-time, as Date, the same	refused by name everywhere
-H2	functions	types: date-time and date-time, as Date, the same	  refused DialectCapability [refused]: in, in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database)
-H2	functions	types: date-time and date-time, as Date, another	refused by name everywhere
-H2	functions	types: date-time and date-time, as Date, another	  refused DialectCapability [refused]: in, in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database)
+H2	functions	types: date-time and date-time, as Date, the same	ANSWERED ONLY IN SOME PLACES
+H2	functions	types: date-time and date-time, as Date, the same	  refused DialectCapability [refused]: in, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database)
+H2	functions	types: date-time and date-time, as Date, the same	  T [right]: in-of-two, contains, not-contains
+H2	functions	types: date-time and date-time, as Date, another	ANSWERED ONLY IN SOME PLACES
+H2	functions	types: date-time and date-time, as Date, another	  refused DialectCapability [refused]: in, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database)
+H2	functions	types: date-time and date-time, as Date, another	  F [right]: in-of-two, contains, not-contains
 H2	functions	types: date-time and year, as Date	ANSWERED ONLY IN SOME PLACES
 H2	functions	types: date-time and year, as Date	  F [right]: in, in-of-two, contains, not-contains, assertContains (host), assertContains (database)
 H2	functions	types: date-time and year, as Date	  refused DialectCapability [refused]: hasSameElements, assertSameElements (host), assertSameElements (database)
@@ -7777,17 +7783,17 @@ H2	functions	sources: year written and year computed, the same	  refused Dialect
 H2	functions	sources: year written and year computed, another	refused by name everywhere
 H2	functions	sources: year written and year computed, another	  refused DialectCapability [refused]: in, in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database)
 H2	functions	sources: day as Date and day written, the same	ANSWERED ONLY IN SOME PLACES
-H2	functions	sources: day as Date and day written, the same	  refused DialectCapability [refused]: in, in-of-two, contains, not-contains, hasSameElements, assertSameElements (database)
-H2	functions	sources: day as Date and day written, the same	  T [right]: assertSameElements (host), assertContains (host), assertContains (database)
+H2	functions	sources: day as Date and day written, the same	  refused DialectCapability [refused]: in, hasSameElements, assertSameElements (database)
+H2	functions	sources: day as Date and day written, the same	  T [right]: in-of-two, contains, not-contains, assertSameElements (host), assertContains (host), assertContains (database)
 H2	functions	sources: day as Date and day written, another	ANSWERED ONLY IN SOME PLACES
-H2	functions	sources: day as Date and day written, another	  refused DialectCapability [refused]: in, in-of-two, contains, not-contains, hasSameElements, assertSameElements (database)
-H2	functions	sources: day as Date and day written, another	  F [right]: assertSameElements (host), assertContains (host), assertContains (database)
+H2	functions	sources: day as Date and day written, another	  refused DialectCapability [refused]: in, hasSameElements, assertSameElements (database)
+H2	functions	sources: day as Date and day written, another	  F [right]: in-of-two, contains, not-contains, assertSameElements (host), assertContains (host), assertContains (database)
 H2	functions	sources: day written and day as Date, the same	ANSWERED ONLY IN SOME PLACES
-H2	functions	sources: day written and day as Date, the same	  refused DialectCapability [refused]: in, in-of-two, contains, not-contains, hasSameElements, assertSameElements (database)
-H2	functions	sources: day written and day as Date, the same	  T [right]: assertSameElements (host), assertContains (host), assertContains (database)
+H2	functions	sources: day written and day as Date, the same	  refused DialectCapability [refused]: in, hasSameElements, assertSameElements (database)
+H2	functions	sources: day written and day as Date, the same	  T [right]: in-of-two, contains, not-contains, assertSameElements (host), assertContains (host), assertContains (database)
 H2	functions	sources: day written and day as Date, another	ANSWERED ONLY IN SOME PLACES
-H2	functions	sources: day written and day as Date, another	  refused DialectCapability [refused]: in, in-of-two, contains, not-contains, hasSameElements, assertSameElements (database)
-H2	functions	sources: day written and day as Date, another	  F [right]: assertSameElements (host), assertContains (host), assertContains (database)
+H2	functions	sources: day written and day as Date, another	  refused DialectCapability [refused]: in, hasSameElements, assertSameElements (database)
+H2	functions	sources: day written and day as Date, another	  F [right]: in-of-two, contains, not-contains, assertSameElements (host), assertContains (host), assertContains (database)
 H2	functions	sources: day as Date and date-time written	ANSWERED ONLY IN SOME PLACES
 H2	functions	sources: day as Date and date-time written	  F [right]: in, in-of-two, contains, not-contains, indexOf
 H2	functions	sources: day as Date and date-time written	  refused DialectCapability [refused]: hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database)
@@ -7807,14 +7813,18 @@ H2	functions	sources: date-time as Date and day written	  refused DialectCapabil
 H2	functions	sources: day written and date-time as Date	ANSWERED ONLY IN SOME PLACES
 H2	functions	sources: day written and date-time as Date	  F [right]: in, in-of-two, contains, not-contains
 H2	functions	sources: day written and date-time as Date	  refused DialectCapability [refused]: hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database)
-H2	functions	sources: date-time as Date and date-time written, the same	refused by name everywhere
-H2	functions	sources: date-time as Date and date-time written, the same	  refused DialectCapability [refused]: in, in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database)
-H2	functions	sources: date-time as Date and date-time written, another	refused by name everywhere
-H2	functions	sources: date-time as Date and date-time written, another	  refused DialectCapability [refused]: in, in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database)
-H2	functions	sources: date-time written and date-time as Date, the same	refused by name everywhere
-H2	functions	sources: date-time written and date-time as Date, the same	  refused DialectCapability [refused]: in, in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database)
-H2	functions	sources: date-time written and date-time as Date, another	refused by name everywhere
-H2	functions	sources: date-time written and date-time as Date, another	  refused DialectCapability [refused]: in, in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database)
+H2	functions	sources: date-time as Date and date-time written, the same	ANSWERED ONLY IN SOME PLACES
+H2	functions	sources: date-time as Date and date-time written, the same	  refused DialectCapability [refused]: in, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database)
+H2	functions	sources: date-time as Date and date-time written, the same	  T [right]: in-of-two, contains, not-contains
+H2	functions	sources: date-time as Date and date-time written, another	ANSWERED ONLY IN SOME PLACES
+H2	functions	sources: date-time as Date and date-time written, another	  refused DialectCapability [refused]: in, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database)
+H2	functions	sources: date-time as Date and date-time written, another	  F [right]: in-of-two, contains, not-contains
+H2	functions	sources: date-time written and date-time as Date, the same	ANSWERED ONLY IN SOME PLACES
+H2	functions	sources: date-time written and date-time as Date, the same	  refused DialectCapability [refused]: in, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database)
+H2	functions	sources: date-time written and date-time as Date, the same	  T [right]: in-of-two, contains, not-contains
+H2	functions	sources: date-time written and date-time as Date, another	ANSWERED ONLY IN SOME PLACES
+H2	functions	sources: date-time written and date-time as Date, another	  refused DialectCapability [refused]: in, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database)
+H2	functions	sources: date-time written and date-time as Date, another	  F [right]: in-of-two, contains, not-contains
 H2	functions	sources: date-time as Date and year written	ANSWERED ONLY IN SOME PLACES
 H2	functions	sources: date-time as Date and year written	  F [right]: in, in-of-two, contains, not-contains, assertContains (host), assertContains (database)
 H2	functions	sources: date-time as Date and year written	  refused DialectCapability [refused]: hasSameElements, assertSameElements (host), assertSameElements (database)
@@ -8446,8 +8456,8 @@ H2	functions	objects: keyed object, another	ANSWERED ONLY IN SOME PLACES
 H2	functions	objects: keyed object, another	  F [right]: in
 H2	functions	objects: keyed object, another	  refused DialectCapability [refused]: in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database)
 H2	functions	objects: object with no key, another	ANSWERED ONLY IN SOME PLACES
-H2	functions	objects: object with no key, another	  F [right]: in
-H2	functions	objects: object with no key, another	  refused DialectCapability [refused]: in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database)
+H2	functions	objects: object with no key, another	  F [right]: in, in-of-two, contains, not-contains
+H2	functions	objects: object with no key, another	  refused DialectCapability [refused]: hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database)
 H2	functions	objects: child under its parent's type, the same	ANSWERED ONLY IN SOME PLACES
 H2	functions	objects: child under its parent's type, the same	  T [right]: in
 H2	functions	objects: child under its parent's type, the same	  refused DialectCapability [refused]: in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database)
@@ -8468,11 +8478,11 @@ H2	functions	objects: object keyed by an object, the same	  refused DialectCapab
 H2	functions	objects: object keyed by an object, another	ANSWERED ONLY IN SOME PLACES
 H2	functions	objects: object keyed by an object, another	  F [right]: in
 H2	functions	objects: object keyed by an object, another	  refused DialectCapability [refused]: in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database)
-H2	functions	objects: object keyed by a date-time, the same	FAILS SOMEWHERE
-H2	functions	objects: object keyed by a date-time, the same	  error DataError [failed]: in
+H2	functions	objects: object keyed by a date-time, the same	ANSWERED ONLY IN SOME PLACES
+H2	functions	objects: object keyed by a date-time, the same	  T [right]: in
 H2	functions	objects: object keyed by a date-time, the same	  refused DialectCapability [refused]: in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database)
-H2	functions	objects: object keyed by a date-time, another	FAILS SOMEWHERE
-H2	functions	objects: object keyed by a date-time, another	  error DataError [failed]: in
+H2	functions	objects: object keyed by a date-time, another	ANSWERED ONLY IN SOME PLACES
+H2	functions	objects: object keyed by a date-time, another	  F [right]: in
 H2	functions	objects: object keyed by a date-time, another	  refused DialectCapability [refused]: in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database)
 H2	functions	objects: object keyed by a list, the same	refused by name everywhere
 H2	functions	objects: object keyed by a list, the same	  refused DialectCapability [refused]: in, in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database)

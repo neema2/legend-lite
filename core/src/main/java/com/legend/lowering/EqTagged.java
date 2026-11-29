@@ -20,6 +20,62 @@ public final class EqTagged {
     private EqTagged() {
     }
 
+    /** {@code compared} over two lists, A COMPUTED LIST'S POSITIONS READ ONCE (lean SQL, 2026-11-29): a sorted
+     *  list's positions are a subquery, and a comparison that reads the positions for their length and again for
+     *  their elements wrote that subquery each time (a query's last statement had a form of its own that bound each
+     *  side, deleted with the whole-side forms: PCT's {@code [...]->removeDuplicates()->sort() == [...]} grew by 780
+     *  characters on DuckDB and by 29,000 on Snowflake). The comparison stands over each such subquery's own one
+     *  row instead -- the two side by side, never one inside the other -- its positions that row's column. A
+     *  written list's positions are read as they are, and the statement is as it was. */
+    static SqlExpr positionsOnce(SqlExpr.TaggedList a, SqlExpr.@com.legend.base.Nullable TaggedList b,
+            java.util.function.BiFunction<SqlExpr.TaggedList, SqlExpr.TaggedList, SqlExpr> compared) {
+        List<com.legend.sql.SqlSource> rows = new java.util.ArrayList<>();
+        SqlExpr.TaggedList x = overItsRow(a, "_tla", rows);
+        SqlExpr.TaggedList y = b == null ? null : overItsRow(b, "_tlb", rows);
+        SqlExpr same = compared.apply(x, y);
+        if (rows.isEmpty()) {
+            return same;
+        }
+        com.legend.sql.OutputCol out = new com.legend.sql.OutputCol("v", com.legend.sql.SqlType.Scalar.BOOLEAN, true);
+        return new SqlExpr.ScalarSubquery(new com.legend.sql.SqlSelect(
+                List.of(new com.legend.sql.SqlSelect.Projection(same, "v", out)), false,
+                rows.size() == 1 ? rows.get(0) : SideEqualities.cross(rows.get(0), rows.get(1)), null, List.of(), null,
+                null, List.of(), null, null, List.of(out)));
+    }
+
+    /** {@code list} with its positions read from its subquery's row ({@code alias}, added to {@code rows}); the
+     *  list itself where its positions are no subquery of one column. */
+    private static SqlExpr.TaggedList overItsRow(SqlExpr.TaggedList list, String alias,
+            List<com.legend.sql.SqlSource> rows) {
+        if (list.rows() != null || !(list.positions() instanceof SqlExpr.ScalarSubquery sq)
+                || !(sq.subquery() instanceof com.legend.sql.SqlSelect one) || one.projections().size() != 1
+                || !(sq.type() instanceof com.legend.sql.TypeFact.Typed held)
+                || !(one.projections().get(0).alias() instanceof String column)) {
+            return list;
+        }
+        rows.add(new com.legend.sql.SqlSource.Subselect(one, alias, null));
+        return list.withPositions(SqlExpr.Column.of(alias, column, held.type(), true,
+                com.legend.sql.OutputCol.Origin.DERIVED)).withOrder(list.order());
+    }
+
+    /** The position {@code list} holds at {@code index} (1-based). A list in its own written order holds each
+     *  position at its own index, so the index is the position and no list of positions is written to be read (lean
+     *  SQL, 2026-11-29: the written list's {@code [1, 2, ..]} was read at every arm of every comparison; ClickHouse
+     *  guards each read). An index past the list reads no element either way. */
+    static SqlExpr positionAt(SqlExpr.TaggedList list, SqlExpr index) {
+        return list.identityPositions() ? index : SqlExpr.Call.of(SqlFn.LIST_GET, list.positions(), index);
+    }
+
+    /** Two mixed lists are the same list, element by element, each computed side's positions read once. */
+    static SqlExpr sameLists(SqlExpr.TaggedList a, SqlExpr.TaggedList b, KindFamilies families) {
+        return positionsOnce(a, b, (x, y) -> TaggedLists.sameList(x, y, families));
+    }
+
+    /** A mixed list is the same as a list of one {@code kind}, the mixed list's computed positions read once. */
+    static SqlExpr sameListOfKind(SqlExpr.TaggedList list, String kind, SqlExpr other, KindFamilies families) {
+        return positionsOnce(list, null, (x, none) -> TaggedLists.sameListOfKind(x, kind, other, families));
+    }
+
     /** {@code isDistinct} of a list whose elements carry their kinds: removing duplicates leaves every element. */
     static SqlExpr isDistinct(SqlExpr.TaggedList list, int depth) {
         SqlExpr.TaggedList kept = TaggedLists.dedup(list, depth,
@@ -184,8 +240,8 @@ public final class EqTagged {
      *  side is a list of one kind. */
     static SqlExpr sameMixedInAnyOrder(SqlExpr.TaggedList a, SqlExpr.@com.legend.base.Nullable TaggedList b,
             @com.legend.base.Nullable String kind, @com.legend.base.Nullable SqlExpr other) {
-        String p = "_eqp";
-        String q = "_eqq";
+        String p = "_qp";
+        String q = "_qq";
         SqlExpr.Tagged x = a.element(SqlExpr.Column.derived(null, p));
         java.util.function.BiFunction<SqlExpr, SqlExpr, SqlExpr> count = (list, same) -> SqlExpr.Call.of(SqlFn.COALESCE,
                 SqlExpr.Call.of(SqlFn.LIST_LENGTH, SqlExpr.Call.of(SqlFn.LIST_FILTER, list,
@@ -256,7 +312,7 @@ public final class EqTagged {
     static SqlExpr asVariants(SqlExpr list) {
         com.legend.sql.SqlType element = list.type() instanceof com.legend.sql.TypeFact.Typed t
                 && t.type() instanceof com.legend.sql.SqlType.Array a ? a.element() : null;
-        String e = "_eqv";
+        String e = "_qv";
         SqlExpr each = element == null ? SqlExpr.Column.derived(null, e)
                 : SqlExpr.Column.of(null, e, element, true, com.legend.sql.OutputCol.Origin.DERIVED);
         return SqlExpr.Call.of(SqlFn.LIST_TRANSFORM, list, new SqlExpr.Lambda(List.of(e),

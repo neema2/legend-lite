@@ -86,7 +86,7 @@ public final class EqSame {
         }
         String last = leaf.path().get(leaf.path().size() - 1);
         return last.equals(com.legend.compiler.element.ClassLayouts.SYNTHETIC_ID)
-                ? new SqlExpr.Cast(CanonicalRenderSql.trackedId(((SqlExpr.StructGet) v).source()),
+                ? new SqlExpr.Cast(EqForm.identity(((SqlExpr.StructGet) v).source()),
                         com.legend.sql.SqlType.Scalar.VARCHAR, SqlExpr.Reason.JUDGE)
                 : new SqlExpr.Cast(v, leaf.type(), SqlExpr.Reason.JUDGE);
     }
@@ -245,10 +245,9 @@ public final class EqSame {
         SqlExpr values = scalar.apply(list);
         SqlExpr forms = EqForm.forms(values, EqForm.stated(values), list.info().type(), keysOf, sqlTypeOf, 0);
         if (distinct) {
-            return SqlExpr.Call.of(SqlFn.EQUAL,
-                    SqlExpr.Call.of(SqlFn.COALESCE, SqlExpr.Call.of(SqlFn.LIST_LENGTH,
-                            SqlExpr.Call.of(SqlFn.LIST_DISTINCT, forms)), new SqlExpr.IntLit(0)),
-                    SqlExpr.Call.of(SqlFn.COALESCE, SqlExpr.Call.of(SqlFn.LIST_LENGTH, forms), new SqlExpr.IntLit(0)));
+            // (the one instruction every dialect writes for "no two the same", over the forms: the product's
+            // isDistinct of plain values is the same instruction over the values)
+            return SqlExpr.Call.of(SqlFn.ALL_DISTINCT, forms);
         }
         // the elements whose form is met there first
         String e = EqForm.ELEMENT + "d";
@@ -256,8 +255,8 @@ public final class EqSame {
         com.legend.sql.SqlType own = EqForm.stated(values) instanceof com.legend.sql.SqlType.Array a ? a.element() : null;
         // (the element's own form where the list states its layout; else the form already made for its position)
         SqlExpr its = own == null ? SqlExpr.Call.of(SqlFn.LIST_GET, forms, SqlExpr.Column.derived(null, i))
-                : EqForm.form(SqlExpr.Column.of(null, e, own, true, com.legend.sql.OutputCol.Origin.DERIVED), own,
-                        list.info().type(), keysOf, sqlTypeOf, 1);
+                : EqForm.elementForm(values, SqlExpr.Column.of(null, e, own, true,
+                        com.legend.sql.OutputCol.Origin.DERIVED), own, list.info().type(), keysOf, sqlTypeOf, 1);
         return SqlExpr.Call.of(SqlFn.LIST_FILTER, values, new SqlExpr.Lambda(List.of(e, i),
                 SqlExpr.Call.of(SqlFn.EQUAL, SqlExpr.Call.of(SqlFn.LIST_POSITION, forms, its),
                         SqlExpr.Column.derived(null, i))));
