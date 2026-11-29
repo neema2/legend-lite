@@ -4,7 +4,6 @@
 package com.legend.exec;
 
 import com.legend.testing.Lean;
-import com.legend.testing.Program;
 import com.legend.database.Databases;
 import com.legend.testbackend.TestBackends;
 import com.legend.testbackend.StorelessRuntime;
@@ -56,7 +55,7 @@ class AuditTier1PipelineTest {
     @Test
     @DisplayName("B: a NULL grid cell through ->toString() is EMPTY, not the text \"null\"")
     void nullCellToStringIsEmpty() throws Exception {
-        Lean.Result r = Program.last(StorelessRuntime.with("", Databases.PLATFORM), CONN_LET
+        Lean.Result r = com.legend.testing.Lean.run(StorelessRuntime.with("", Databases.PLATFORM), CONN_LET
                 + "meta::relational::metamodel::execute::executeInDb("
                 + "'select null as X', $c, 0, 1000)"
                 + ".rows->at(0).value('X')->toString();}", StorelessRuntime.RUNTIME, conn);
@@ -68,7 +67,7 @@ class AuditTier1PipelineTest {
     @Test
     @DisplayName("B control: a real cell through ->toString() still reads its text")
     void realCellToStringReads() throws Exception {
-        Lean.Result r = Program.last(StorelessRuntime.with("", Databases.PLATFORM), CONN_LET
+        Lean.Result r = com.legend.testing.Lean.run(StorelessRuntime.with("", Databases.PLATFORM), CONN_LET
                 + "meta::relational::metamodel::execute::executeInDb("
                 + "'select \\'hi\\' as X', $c, 0, 1000)"
                 + ".rows->at(0).value('X')->toString();}", StorelessRuntime.RUNTIME, conn);
@@ -82,7 +81,7 @@ class AuditTier1PipelineTest {
         // in the emitted SQL (tenet #1 — the database raises, with
         // pure's own message), replacing the old egress-side wall.
         Exception e = assertThrows(Exception.class,
-                () -> Program.last(StorelessRuntime.with("", Databases.PLATFORM),
+                () -> com.legend.testing.Lean.run(StorelessRuntime.with("", Databases.PLATFORM),
                         "{|[1, 2, 3]->filter(x | $x > 10)->toOneMany();}", StorelessRuntime.RUNTIME,
                         conn));
         assertTrue(String.valueOf(e.getMessage())
@@ -94,7 +93,7 @@ class AuditTier1PipelineTest {
     @Test
     @DisplayName("F control: a satisfied [1..*] collection still flows")
     void satisfiedLowerBoundFlows() throws Exception {
-        Lean.Result r = Program.last(StorelessRuntime.with("", Databases.PLATFORM),
+        Lean.Result r = com.legend.testing.Lean.run(StorelessRuntime.with("", Databases.PLATFORM),
                 "{|[1, 2, 3]->filter(x | $x > 2)->toOneMany();}", StorelessRuntime.RUNTIME, conn);
         java.util.List<Object> values = r.values();
         assertEquals(1, values.size());

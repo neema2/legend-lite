@@ -3,7 +3,6 @@
 
 package com.legend.resolver;
 
-import com.legend.testing.Program;
 
 import com.legend.testbackend.TestBackends;
 import com.legend.parser.SpecParser;
@@ -109,7 +108,7 @@ class ResolveDeepEmptinessProbeTest {
                 + " $result.values.legalName->removeDuplicates()->sort();}";
         Object r;
         try {
-            r = Program.last(MODEL, query, "e::RT", conn);
+            r = com.legend.testing.Lean.run(MODEL, query, "e::RT", conn);
         } catch (com.legend.error.DataError e) {
             // the seam: database failures arrive as DataError now
             System.out.println("[class-frame-read-FULL-ERR] " + e.getMessage());

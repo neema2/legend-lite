@@ -3,7 +3,6 @@ package com.legend.integration;
 import com.legend.testing.LaneFloor;
 
 import com.legend.testing.Lean;
-import com.legend.testing.Program;
 import com.legend.testbackend.StorelessRuntime;
 
 import com.legend.Compiler;
@@ -88,7 +87,7 @@ class MetamodelMappingStoreTest {
     }
 
     private Lean.Result run(String query) throws SQLException {
-        return Program.last(StorelessRuntime.with(MODEL, LaneFloor.backend().type()), query, StorelessRuntime.RUNTIME, connection);
+        return com.legend.testing.Lean.run(StorelessRuntime.with(MODEL, LaneFloor.backend().type()), query, StorelessRuntime.RUNTIME, connection);
     }
 
     private List<Object> values(String query) throws SQLException {
@@ -256,7 +255,7 @@ class MetamodelMappingStoreTest {
     @DisplayName("a user class with no execution context keeps the loud wall (D1 boundary)")
     void userClassWithoutContextStillWalls() {
         var ex = assertThrows(com.legend.error.MappingResolutionException.class,
-                () -> Program.last(MODEL, "ext::A.all()->size()", null, connection));
+                () -> com.legend.testing.Lean.run(MODEL, "ext::A.all()->size()", null, connection));
         assertEquals(Compiler.NO_RUNTIME, ex.getMessage());
     }
 }

@@ -4,7 +4,6 @@
 package com.legend.exec;
 
 import com.legend.testing.Lean;
-import com.legend.testing.Program;
 import com.legend.database.Databases;
 import com.legend.testbackend.TestBackends;
 import com.legend.testbackend.StorelessRuntime;
@@ -83,7 +82,7 @@ class ExecuteInDbProbeCountTest {
 
     private static Lean.Result run(String tail) throws Exception {
         executed = new ArrayList<>();
-        return Program.last(StorelessRuntime.with("", Databases.PLATFORM), CONN_LET + tail, StorelessRuntime.RUNTIME, counting(real));
+        return com.legend.testing.Lean.run(StorelessRuntime.with("", Databases.PLATFORM), CONN_LET + tail, StorelessRuntime.RUNTIME, counting(real));
     }
 
     @Test

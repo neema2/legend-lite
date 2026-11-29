@@ -4,7 +4,6 @@
 package com.legend.exec;
 
 import com.legend.testing.Lean;
-import com.legend.testing.Program;
 import com.legend.database.Databases;
 import com.legend.testbackend.TestBackends;
 import com.legend.testbackend.StorelessRuntime;
@@ -60,7 +59,7 @@ class Phase1AuditTest {
     @Test
     @DisplayName("Pin 1: bare .rows = real Row objects, real cells, NULL-first-column included")
     void bareRowsAreRealRows() throws Exception {
-        Lean.Result r = Program.last(StorelessRuntime.with("", Databases.PLATFORM), CONN_LET
+        Lean.Result r = com.legend.testing.Lean.run(StorelessRuntime.with("", Databases.PLATFORM), CONN_LET
                 + "meta::relational::metamodel::execute::executeInDb("
                 + "'select null as A, 7 as B union all"
                 + " select null, 8 order by 2', $c, 0, 1000).rows;}", StorelessRuntime.RUNTIME, conn);
@@ -82,7 +81,7 @@ class Phase1AuditTest {
         // the tripwire's contract fulfilled: `.rows` types as a
         // relation (the splice arm -> TypedRawSqlRelation -> the one
         // Lowerer -> COUNT in the database); no recognizer vocabulary
-        Lean.Result r = Program.last(StorelessRuntime.with("", Databases.PLATFORM), CONN_LET
+        Lean.Result r = com.legend.testing.Lean.run(StorelessRuntime.with("", Databases.PLATFORM), CONN_LET
                 + "meta::relational::metamodel::execute::executeInDb("
                 + "'select 1 as A union all select 2', $c, 0, 1000)"
                 + ".rows->size();}", StorelessRuntime.RUNTIME, conn);
@@ -101,7 +100,7 @@ class Phase1AuditTest {
     @Test
     @DisplayName("slice 3: .columnNames is a probed SCHEMA FACT through the ordinary pipeline")
     void columnNamesIsASchemaFact() throws Exception {
-        Lean.Result r = Program.last(StorelessRuntime.with("", Databases.PLATFORM), CONN_LET
+        Lean.Result r = com.legend.testing.Lean.run(StorelessRuntime.with("", Databases.PLATFORM), CONN_LET
                 + "meta::relational::metamodel::execute::executeInDb("
                 + "'select 1 as A, 2 as B', $c, 0, 1000).columnNames;}", StorelessRuntime.RUNTIME,
                 conn);
@@ -115,7 +114,7 @@ class Phase1AuditTest {
         try (var st = conn.createStatement()) {
             st.execute("CREATE TABLE PHASE1_T(X INT)");
         }
-        Lean.Result r = Program.last(StorelessRuntime.with("", Databases.PLATFORM), CONN_LET
+        Lean.Result r = com.legend.testing.Lean.run(StorelessRuntime.with("", Databases.PLATFORM), CONN_LET
                 + "meta::relational::metamodel::execute::fetchDbTablesMetaData("
                 + "$c, [], 'PHASE1_T').rows->size();}", StorelessRuntime.RUNTIME, conn);
         assertEquals(1L, ((Number) r.one())
@@ -125,7 +124,7 @@ class Phase1AuditTest {
     @Test
     @DisplayName("tripwire #2 FLIPPED (slice 2): filter via the SPEC accessor value('A') composes")
     void filterViaSpecAccessorComposes() throws Exception {
-        Lean.Result r = Program.last(StorelessRuntime.with("", Databases.PLATFORM), CONN_LET
+        Lean.Result r = com.legend.testing.Lean.run(StorelessRuntime.with("", Databases.PLATFORM), CONN_LET
                 + "meta::relational::metamodel::execute::executeInDb("
                 + "'select 1 as A union all select 2 union all select 3',"
                 + " $c, 0, 1000)"

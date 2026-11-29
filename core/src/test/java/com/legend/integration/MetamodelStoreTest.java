@@ -3,7 +3,6 @@ package com.legend.integration;
 import com.legend.testing.LaneFloor;
 
 import com.legend.testing.Lean;
-import com.legend.testing.Program;
 import com.legend.testbackend.StorelessRuntime;
 
 import com.legend.Compiler;
@@ -53,7 +52,7 @@ class MetamodelStoreTest {
     }
 
     private Lean.Result run(String query) throws SQLException {
-        return Program.last(StorelessRuntime.with(MODEL, LaneFloor.backend().type()), query, StorelessRuntime.RUNTIME, connection);
+        return com.legend.testing.Lean.run(StorelessRuntime.with(MODEL, LaneFloor.backend().type()), query, StorelessRuntime.RUNTIME, connection);
     }
 
     @Test
@@ -96,7 +95,7 @@ class MetamodelStoreTest {
     void userClassWithoutContextStillWalls() {
         var ex = org.junit.jupiter.api.Assertions.assertThrows(
                 com.legend.error.MappingResolutionException.class,
-                () -> Program.last(MODEL, "test::Person.all()->size()", null, connection));
+                () -> com.legend.testing.Lean.run(MODEL, "test::Person.all()->size()", null, connection));
         // no runtime: where it would execute is undeclared, refused before anything runs
         assertEquals(Compiler.NO_RUNTIME, ex.getMessage());
     }
@@ -107,7 +106,7 @@ class MetamodelStoreTest {
         var r1 = run(METACLASS
                 + ".all()->filter(c | $c.name == 'Trade')->size()");
         assertEquals(0L, ((Number) r1.one()).longValue());
-        var r2 = Program.last(StorelessRuntime.with(MODEL + "Class test::Trade { id: Integer[1]; }\n", LaneFloor.backend().type()),
+        var r2 = com.legend.testing.Lean.run(StorelessRuntime.with(MODEL + "Class test::Trade { id: Integer[1]; }\n", LaneFloor.backend().type()),
                 METACLASS + ".all()->filter(c | $c.name == 'Trade')->size()", StorelessRuntime.RUNTIME,
                 connection);
         assertEquals(1L, ((Number) r2.one()).longValue(),
@@ -122,12 +121,12 @@ class MetamodelStoreTest {
         // another sees none of the other's classes, and a model run twice sees its own once
         String trade = MODEL + "Class test::Trade { id: Integer[1]; }\n";
         String count = METACLASS + ".all()->filter(c | $c.name == 'Trade')->size()";
-        var withTrade = Program.last(StorelessRuntime.with(trade, LaneFloor.backend().type()), count,
+        var withTrade = com.legend.testing.Lean.run(StorelessRuntime.with(trade, LaneFloor.backend().type()), count,
                 StorelessRuntime.RUNTIME, connection);
         assertEquals(1L, ((Number) withTrade.one()).longValue());
         var after = run(count);
         assertEquals(0L, ((Number) after.one()).longValue(), "the other model's class was rolled back with its run");
-        var again = Program.last(StorelessRuntime.with(trade, LaneFloor.backend().type()), count,
+        var again = com.legend.testing.Lean.run(StorelessRuntime.with(trade, LaneFloor.backend().type()), count,
                 StorelessRuntime.RUNTIME, connection);
         assertEquals(1L, ((Number) again.one()).longValue(), "registered once more, never twice");
         var platform = run(METACLASS + ".all()->filter(c | $c.name == 'Any')->size()");

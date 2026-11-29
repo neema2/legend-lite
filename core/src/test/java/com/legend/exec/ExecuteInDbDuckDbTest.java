@@ -4,7 +4,6 @@
 package com.legend.exec;
 
 import com.legend.testing.Lean;
-import com.legend.testing.Program;
 import com.legend.model.ConnectionDefinition.DatabaseType;
 import com.legend.testbackend.StorelessRuntime;
 
@@ -70,7 +69,7 @@ class ExecuteInDbDuckDbTest {
                 + "'Create Table kTest(id INT, default VARCHAR(20));"
                 + " Insert into kTest (id, default) values (7, \\'x\\');', $c, 0, 1000);}";
         assertThrows(RuntimeException.class,
-                () -> Program.last(StorelessRuntime.with("", SESSION), blob, StorelessRuntime.RUNTIME, conn));
+                () -> com.legend.testing.Lean.run(StorelessRuntime.with("", SESSION), blob, StorelessRuntime.RUNTIME, conn));
     }
 
     @Test
@@ -78,10 +77,10 @@ class ExecuteInDbDuckDbTest {
     void ownDatabaseTextRunsAsWritten() throws Exception {
         // the product's road runs a raw statement as written: DuckDB's FLOAT, a 4-byte REAL, whichever database the
         // connection declares (the edge's H2 translation to DOUBLE: ExecuteInDbDuckDbEdgeTest)
-        Program.last(StorelessRuntime.with("", SESSION), OWN_CONN_LET
+        com.legend.testing.Lean.run(StorelessRuntime.with("", SESSION), OWN_CONN_LET
                 + "meta::relational::metamodel::execute::executeInDb('Create Table fOwn(f FLOAT);', $c, 0, 1000);}",
                 StorelessRuntime.RUNTIME, conn);
-        Program.last(StorelessRuntime.with("", SESSION), CONN_LET
+        com.legend.testing.Lean.run(StorelessRuntime.with("", SESSION), CONN_LET
                 + "meta::relational::metamodel::execute::executeInDb('Create Table fLite(f FLOAT);', $c, 0, 1000);}",
                 StorelessRuntime.RUNTIME, conn);
         try (Statement st = conn.createStatement();
@@ -99,7 +98,7 @@ class ExecuteInDbDuckDbTest {
     @Test
     @DisplayName("executeInDb: the sql argument is a Pure EXPRESSION, evaluated through the pipeline")
     void sqlArgumentEvaluatedThroughPipeline() throws Exception {
-        Program.last(StorelessRuntime.with("", SESSION), CONN_LET
+        com.legend.testing.Lean.run(StorelessRuntime.with("", SESSION), CONN_LET
                 + "let tbl = 'kExpr';\n"
                 + "meta::relational::metamodel::execute::executeInDb("
                 + "'Create Table ' + $tbl + '(id INT); Insert into ' + $tbl"
@@ -144,7 +143,7 @@ class ExecuteInDbDuckDbTest {
     void effectfulSetupFunctionSequences() throws Exception {
         // one statement-position call fans out: create + nested fill (a
         // parameterized callee — the arg travels through the frame)
-        Lean.Result r = Program.last(StorelessRuntime.with(SETUP_MODEL, SESSION),
+        Lean.Result r = com.legend.testing.Lean.run(StorelessRuntime.with(SETUP_MODEL, SESSION),
                 "{| my::s::createAndFill();}", StorelessRuntime.RUNTIME, conn);
         assertEquals(true, r.one(),
                 "the sequence's value is its LAST statement");
@@ -161,7 +160,7 @@ class ExecuteInDbDuckDbTest {
     void effectfulLetExecutesOnce() throws Exception {
         // corpus shape (embedded createTimeStamKeysTableAndFill): the let
         // binds an opaque ResultSet handle as a smoke check, never read
-        Lean.Result r = Program.last(StorelessRuntime.with(SETUP_MODEL, SESSION), CONN_LET
+        Lean.Result r = com.legend.testing.Lean.run(StorelessRuntime.with(SETUP_MODEL, SESSION), CONN_LET
                 + "let rs = meta::relational::metamodel::execute::executeInDb("
                 + "'Create Table kDrop(id INT);', $c, 0, 1000);\ntrue;}", StorelessRuntime.RUNTIME, conn);
         assertEquals(true, r.one());
@@ -177,7 +176,7 @@ class ExecuteInDbDuckDbTest {
         // an opaque execute-once handle). A query shape is a VALUE now
         // (the typed-relation channel) — pinned green below.
         IllegalStateException ex = assertThrows(IllegalStateException.class,
-                () -> Program.last(StorelessRuntime.with(SETUP_MODEL, SESSION), CONN_LET
+                () -> com.legend.testing.Lean.run(StorelessRuntime.with(SETUP_MODEL, SESSION), CONN_LET
                         + "let rs = meta::relational::metamodel::execute::executeInDb("
                         + "'create table EFFECT_LET_T(x int);', $c, 0, 1000);\n"
                         + "let n = $rs;\ntrue;}", StorelessRuntime.RUNTIME, conn));
@@ -188,7 +187,7 @@ class ExecuteInDbDuckDbTest {
     @Test
     @DisplayName("Phase 1c FLIP: a QUERY-shaped executeInDb binding is a VALUE — it reads back")
     void queryShapedLetReadsBack() throws Exception {
-        Lean.Result r = Program.last(StorelessRuntime.with(SETUP_MODEL, SESSION), CONN_LET
+        Lean.Result r = com.legend.testing.Lean.run(StorelessRuntime.with(SETUP_MODEL, SESSION), CONN_LET
                 + "let rs = meta::relational::metamodel::execute::executeInDb("
                 + "'select 1 as A;', $c, 0, 1000);\n"
                 + "$rs.rows->size();}", StorelessRuntime.RUNTIME, conn);
@@ -209,14 +208,14 @@ class ExecuteInDbDuckDbTest {
         String call = CONN_LET
                 + "meta::relational::functions::toDDL::dropAndCreateTableInDb("
                 + "my::store::DB, 'kDdlTable', $c);}";
-        Lean.Result r = Program.last(StorelessRuntime.with(model, SESSION), call, StorelessRuntime.RUNTIME, conn);
+        Lean.Result r = com.legend.testing.Lean.run(StorelessRuntime.with(model, SESSION), call, StorelessRuntime.RUNTIME, conn);
         assertEquals(true, r.one());
         try (Statement st = conn.createStatement()) {
             st.execute("Insert into kDdlTable (id, name) values (1, 'a')");
         }
         // drop+create again: the table comes back EMPTY (no constraints —
         // engine-harness parity: milestoned seeds repeat ids)
-        Program.last(StorelessRuntime.with(model, SESSION), call, StorelessRuntime.RUNTIME, conn);
+        com.legend.testing.Lean.run(StorelessRuntime.with(model, SESSION), call, StorelessRuntime.RUNTIME, conn);
         try (Statement st = conn.createStatement();
                 ResultSet rs = st.executeQuery("select count(*) from kDdlTable")) {
             assertTrue(rs.next());
@@ -227,7 +226,7 @@ class ExecuteInDbDuckDbTest {
     @Test
     @DisplayName("executeInDb: a broken statement fails loudly, never silently")
     void brokenStatementFailsLoudly() {
-        assertThrows(com.legend.error.DataError.class, () -> Program.last(StorelessRuntime.with("", SESSION), CONN_LET
+        assertThrows(com.legend.error.DataError.class, () -> com.legend.testing.Lean.run(StorelessRuntime.with("", SESSION), CONN_LET
                 + "meta::relational::metamodel::execute::executeInDb("
                 + "'Insert into noSuchTable (id) values (1);', $c, 0, 1000);}", StorelessRuntime.RUNTIME, conn));
     }
@@ -256,7 +255,7 @@ class ExecuteInDbDuckDbTest {
         // value spliced into the text): a text hole, which lite does not have -- the user's ruling, 2026-11-04, the
         // core program; a computed value is written with a store write. Refused by name at planning: nothing runs.
         com.legend.error.NotImplementedException e = org.junit.jupiter.api.Assertions.assertThrows(
-                com.legend.error.NotImplementedException.class, () -> Program.last(model, CONN_LET
+                com.legend.error.NotImplementedException.class, () -> com.legend.testing.Lean.run(model, CONN_LET
                         + "let names = t9::P.all()->map(p|$p.name)->makeString('_');\n"
                         + "let x = meta::relational::metamodel::execute::executeInDb("
                         + "'Create Table T9OUT(v VARCHAR); Insert into T9OUT (v)"

@@ -4,7 +4,6 @@
 package com.legend.exec;
 
 import com.legend.testing.Lean;
-import com.legend.testing.Program;
 import com.legend.testbackend.TestBackends;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -65,7 +64,7 @@ class ExecuteFrameTest {
     }
 
     private static Lean.Result run(String query) throws SQLException {
-        return Program.last(MODEL, query, "m::RT", conn);
+        return com.legend.testing.Lean.run(MODEL, query, "m::RT", conn);
     }
 
     @Test

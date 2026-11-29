@@ -5,7 +5,6 @@ package com.legend.integration;
 import com.legend.testing.LaneFloor;
 
 import com.legend.testing.Lean;
-import com.legend.testing.Program;
 import com.legend.testbackend.StorelessRuntime;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -58,7 +57,7 @@ class MetamodelStoreSubstitutionTest {
     }
 
     private List<Object> values(String query) throws SQLException {
-        Lean.Result r = Program.last(StorelessRuntime.with(MODEL, LaneFloor.backend().type()), query, StorelessRuntime.RUNTIME, connection);
+        Lean.Result r = com.legend.testing.Lean.run(StorelessRuntime.with(MODEL, LaneFloor.backend().type()), query, StorelessRuntime.RUNTIME, connection);
         return r.values();
     }
 
@@ -87,7 +86,7 @@ class MetamodelStoreSubstitutionTest {
                 """;
         var e = org.junit.jupiter.api.Assertions.assertThrows(
                 com.legend.error.LegendCompileException.class,
-                () -> Program.last(StorelessRuntime.with(cyclic, LaneFloor.backend().type()), "ss::c1->meta::pure::mapping::resolveStore(ss::db).name", StorelessRuntime.RUNTIME, connection));
+                () -> com.legend.testing.Lean.run(StorelessRuntime.with(cyclic, LaneFloor.backend().type()), "ss::c1->meta::pure::mapping::resolveStore(ss::db).name", StorelessRuntime.RUNTIME, connection));
         org.junit.jupiter.api.Assertions.assertTrue(
                 String.valueOf(e.getMessage()).contains("mapping include cycle")
                         && e.getMessage().contains("ss::c1") && e.getMessage().contains("ss::c2"),

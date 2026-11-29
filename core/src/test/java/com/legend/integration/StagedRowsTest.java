@@ -6,7 +6,6 @@ package com.legend.integration;
 import com.legend.testing.LaneFloor;
 
 import com.legend.testing.Lean;
-import com.legend.testing.Program;
 import com.legend.testbackend.TestBackend;
 import org.junit.jupiter.api.Test;
 
@@ -84,7 +83,7 @@ class StagedRowsTest {
     }
 
     private static Lean.Result execute(Connection c, String query) {
-        return Program.last(MODEL.formatted(BACKEND.connectionBody()), query, "w::RT", c);
+        return com.legend.testing.Lean.run(MODEL.formatted(BACKEND.connectionBody()), query, "w::RT", c);
     }
 
     private static List<String> cells(Lean.Result r) {
