@@ -230,6 +230,9 @@
 > is `docs/records/edition-homework/step8/print-rule-spike-2026-11-28.md`; the design is
 > `docs/records/edition-homework/step8/printed-asserts-design-2026-11-28/README.md` (section 11); the five tenets are
 > in `docs/records/edition-homework/step8/clean-sheet-2026-11-28/README.md`.
+> **What is left of step 8 is ONE list: `docs/records/edition-homework/step8/BURNDOWN.md`** (the user, 2026-11-29: "Do
+> we have all of these follow ups written down on a list somewhere to burn down all of them?"). A follow-up is added
+> there in the commit that finds it and leaves only by being done or by the user's word.
 >
 > **The equality rule — strict typing (ruled by the user, 2026-11-24: "Love it";
 > `docs/records/compat-stage-b-plan-2026-11-24.md`) `[CONVENTION until B3 step 3]`.**
