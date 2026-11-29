@@ -29,7 +29,19 @@ public final class NoEdgeRun implements EdgeRun {
     private static final String WHY = "needs the compatibility edge's run (com.legend.edge): lite's own rules hear no"
             + " appeal and judge no engine text";
 
+    private final HostForms forms;
+
     private NoEdgeRun() {
+        this(LiteHostForms.STRICT);
+    }
+
+    private NoEdgeRun(HostForms forms) {
+        this.forms = forms;
+    }
+
+    /** SPIKE: a run that hears no appeal and judges by {@code forms} (a compatibility door's, for a user's tests). */
+    public static NoEdgeRun with(HostForms forms) {
+        return new NoEdgeRun(forms);
     }
 
     @Override
@@ -37,11 +49,11 @@ public final class NoEdgeRun implements EdgeRun {
         if (!plan.extensionsByVerdict().isEmpty()) {
             throw new NotImplementedException("a test plan naming the compatibility edge's appeals " + WHY);
         }
-        return new Hearing(callers);
+        return new Hearing(callers, forms);
     }
 
     /** A run that hears no appeal: the caller's listener as it is. */
-    private record Hearing(@Nullable AssertListener listener) implements EdgeHearing {
+    private record Hearing(@Nullable AssertListener listener, HostForms forms) implements EdgeHearing {
 
         @Override
         public TypedSide judged(HostJudgment.EdgeJudged j, List<TypedSide> sides, boolean messaged) {
@@ -51,7 +63,7 @@ public final class NoEdgeRun implements EdgeRun {
         @Override
         public HostForms hostForms() {
             // lite's own runs: a Float compared exactly (S15), a caught error in lite's words
-            return LiteHostForms.STRICT;
+            return forms;
         }
 
         @Override

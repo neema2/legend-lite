@@ -68,7 +68,7 @@ public final class EdgeProgram {
      *  {@code options} and heard by the edge's run: admitted and planned as the door this run is ({@link #style}). */
     public static Program.Report run(String model, String body, @com.legend.base.Nullable String runtime,
             java.sql.Connection c, ExecuteOptions options) {
-        return Program.run(model, body, runtime, c, upstream(options), com.legend.edge.AppealRun.with(null),
+        return Program.run(model, body, runtime, c, upstream(options), hook(),
                 EdgeProgram::admitted);
     }
 
@@ -93,7 +93,7 @@ public final class EdgeProgram {
     /** {@code body} run on the edge's door with a session of its own per use ({@link Program#runFresh}). */
     public static Program.Report runFresh(String model, String body, @com.legend.base.Nullable String runtime,
             ExecuteOptions options) {
-        return Program.runFresh(model, body, runtime, upstream(options), com.legend.edge.AppealRun.with(null),
+        return Program.runFresh(model, body, runtime, upstream(options), hook(),
                 EdgeProgram::admitted);
     }
 
@@ -101,5 +101,12 @@ public final class EdgeProgram {
     public static Program.Report run(String model, String body, @com.legend.base.Nullable String runtime,
             java.sql.Connection c) {
         return run(model, body, runtime, c, compat());
+    }
+
+    /** SPIKE: the run hook -- the harness's appeals with no referee, as today, or the product-shaped one. */
+    private static com.legend.testexec.EdgeRun hook() {
+        return Boolean.getBoolean("legend.spike.productAudience")
+                ? com.legend.testexec.NoEdgeRun.with(com.legend.edge.CompiledPureHostForms.INSTANCE)
+                : com.legend.edge.AppealRun.with(null);
     }
 }
