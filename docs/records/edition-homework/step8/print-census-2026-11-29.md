@@ -85,12 +85,13 @@ relation's `toString` against a literal golden, 6 an unordered one, 14 a literal
 
 | Text (`edge/EdgePureOnlyTexts`) | Corpus | PCT channel B | PCT channel A |
 |---|---|---|---|
-| `format`'s zero padding (`formatPadded`) | 0 | 1 test: `format::testFormatIntegerWithZeroPadding` | CHANNEL_A_PADDED |
-| `format`'s `%r` (`formatR`) | 0 | 1 test: `format::testFormatRepr` (a String and a DateTime) | CHANNEL_A_R |
-| an instance's `toString` (`instanceText`) | 0 | 1 test: `toString::testPersonToString` | CHANNEL_A_INSTANCE |
-| `toRepresentation` of a value (`representationOf`) | 0 | 0 | CHANNEL_A_REPR_OF |
-| a user's `toRepresentation` (`representation`) | 0 | 0 | CHANNEL_A_REPR |
+| `format`'s zero padding (`formatPadded`) | 0 | 1 test: `format::testFormatIntegerWithZeroPadding` | reached (2 statements) |
+| `format`'s `%r` (`formatR`) | 0 | 1 test: `format::testFormatRepr` (a String and a DateTime) | reached (a String and a DateTime) |
+| an instance's `toString` (`instanceText`) | 0 | 1 test: `toString::testPersonToString` | reached (1 statement) |
+| `toRepresentation` of a value (`representationOf`) | 0 | 0 | 0 |
+| a user's `toRepresentation` (`representation`) | 0 | 0 | 0 |
 
-Three tests in all of channel B reach them. By the text rule the user proposed and this record's answer to it (the
+Three tests in all of channel B reach them, and channel A reaches the same three texts (its lines carry no test's
+name). Two of the five, a value's and a user's `toRepresentation`, were composed by no corpus or PCT test on DuckDB. By the text rule the user proposed and this record's answer to it (the
 burn-down list's D1), all five are formats the function itself defines and stay in SQL; none prints a Float as Java
 does (a Float inside `%r` or `toRepresentation` has been lite's own text since 2026-11-26).
