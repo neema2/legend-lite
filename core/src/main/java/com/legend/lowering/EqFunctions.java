@@ -147,9 +147,6 @@ public final class EqFunctions {
         SqlExpr plain = MixedEncoding.unwrapVariant(value);
         com.legend.sql.SqlType own = plain.type() instanceof com.legend.sql.TypeFact.Typed t ? t.type() : null;
         Type kind = was.info().type();
-        if (kind instanceof Type.EnumType) {
-            return null;   // (an enumeration's value has no column the test checker's typed rows hold: as before)
-        }
         if ((kind == Type.Primitive.DECIMAL || kind instanceof Type.PrecisionDecimal)
                 && !(own instanceof com.legend.sql.SqlType.Decimal)) {
             return null;
@@ -354,29 +351,30 @@ public final class EqFunctions {
                             among, its), new SqlExpr.IntLit(0)), new SqlExpr.IntLit(1))
                     : SqlExpr.Call.of(SqlFn.COALESCE, new SqlExpr.Membership(its, among), new SqlExpr.BoolLit(false));
         }
-        if (n.args().size() != 1 || !needsForms(n.args().get(0)) || !Stamps.isMany(n.args().get(0))) {
+        boolean distinct = "meta::pure::functions::collection::isDistinct".equals(callee);
+        boolean dedup = "meta::pure::functions::collection::removeDuplicates".equals(callee)
+                || "meta::pure::functions::collection::distinct".equals(callee);
+        // (the function first: nothing is lowered for a call that is none of these -- the audit of 2026-11-29, H1)
+        if (!distinct && !dedup || n.args().size() != 1 || !needsForms(n.args().get(0))
+                || !Stamps.isMany(n.args().get(0))) {
             return null;
         }
         TypedSpec list = n.args().get(0);
         SqlExpr values = scalar.apply(list);
         SqlExpr forms = forms(values, stated(values), list.info().type(), keysOf, sqlTypeOf, 0);
-        if ("meta::pure::functions::collection::isDistinct".equals(callee)) {
+        if (distinct) {
             return SqlExpr.Call.of(SqlFn.EQUAL,
                     SqlExpr.Call.of(SqlFn.COALESCE, SqlExpr.Call.of(SqlFn.LIST_LENGTH,
                             SqlExpr.Call.of(SqlFn.LIST_DISTINCT, forms)), new SqlExpr.IntLit(0)),
                     SqlExpr.Call.of(SqlFn.COALESCE, SqlExpr.Call.of(SqlFn.LIST_LENGTH, forms), new SqlExpr.IntLit(0)));
         }
-        if ("meta::pure::functions::collection::removeDuplicates".equals(callee)
-                || "meta::pure::functions::collection::distinct".equals(callee)) {
-            // the elements whose form is met there first
-            String e = ELEMENT + "d";
-            String i = ELEMENT + "i";
-            return SqlExpr.Call.of(SqlFn.LIST_FILTER, values, new SqlExpr.Lambda(List.of(e, i),
-                    SqlExpr.Call.of(SqlFn.EQUAL, SqlExpr.Call.of(SqlFn.LIST_POSITION, forms,
-                            SqlExpr.Call.of(SqlFn.LIST_GET, forms, SqlExpr.Column.derived(null, i))),
-                            SqlExpr.Column.derived(null, i))));
-        }
-        return null;
+        // the elements whose form is met there first
+        String e = ELEMENT + "d";
+        String i = ELEMENT + "i";
+        return SqlExpr.Call.of(SqlFn.LIST_FILTER, values, new SqlExpr.Lambda(List.of(e, i),
+                SqlExpr.Call.of(SqlFn.EQUAL, SqlExpr.Call.of(SqlFn.LIST_POSITION, forms,
+                        SqlExpr.Call.of(SqlFn.LIST_GET, forms, SqlExpr.Column.derived(null, i))),
+                        SqlExpr.Column.derived(null, i))));
     }
 
     /** THE COMPARABLE FORM of a value of type {@code t} (the design's table): an object of a keyed class its
@@ -423,9 +421,16 @@ public final class EqFunctions {
         com.legend.compiler.element.EqualityKeys keys = keysOf.apply(t);
         // (a key declared Variant: comparing two such objects compares their Variants, register S401, refused by name)
         com.legend.compiler.spec.typed.VariantEquality.refuseVariantKeys(keys);
-        return keys == null ? CanonicalRenderSql.trackedId(value) : byItsClass(value,
-                CanonicalRenderSql.instanceEqualityCanon(value, keys, keys.classFqn(),
-                        own != null ? own : sqlTypeOf.apply(t)));
+        if (keys == null) {
+            return CanonicalRenderSql.trackedId(value);
+        }
+        // the keys' text names no class of its own: the class an object IS stands before it (byItsClass), so an
+        // object declared its parent's class is the same as itself declared its own (the audit of 2026-11-29, H2:
+        // the declared class in the text made [^Dog(id=1)]->cast(@Animal) differ from [^Dog(id=1)])
+        com.legend.compiler.element.EqualityKeys classless = new com.legend.compiler.element.EqualityKeys("",
+                keys.keys());
+        return byItsClass(value, CanonicalRenderSql.instanceEqualityCanon(value, classless, "",
+                own != null ? own : sqlTypeOf.apply(t)));
     }
 
     /** An object's equality value among objects of several classes: the class it IS (its run-time class, whatever

@@ -868,6 +868,12 @@ public final class EqualityMeasure {
         // (inside a function over one type variable: false too, when the query runs -- a year's own type is the
         // abstract Date, which the rule lists among the types known only then)
         out.add(new Sides("year and string through Any", "F", "%2020->cast(@Any)", "'2020'->cast(@Any)"));
+        // an enumeration's value under Any against the String of its name: two types, never equal (found by
+        // AssertBarTest on H2, 2026-11-29: the database's assert passed)
+        out.add(new Sides("enum through Any and the String of its name", "F", "t::E.A->cast(@Any)", "'A'"));
+        out.add(new Sides("the String of an enum's name and the enum through Any", "F", "'A'", "t::E.A->cast(@Any)"));
+        out.add(new Sides("enum and the String of its name, both through Any", "F", "t::E.A->cast(@Any)",
+                "'A'->cast(@Any)"));
         // the literal rule against a computed value
         out.add(new Sides("computed Float and whole literal", "T@F;moved=R;generic=R", "1.5 + 0.5", "2"));
         out.add(new Sides("computed Decimal and Float literal", "T@F;moved=R;generic=R", "0.1D + 0.2D", "0.3"));
@@ -1031,6 +1037,11 @@ public final class EqualityMeasure {
                 "[^t::Q(id=1, amt=1.0D), ^t::Q(id=2)]->filter(q | true)", "[^t::Q(id=2), ^t::Q(id=1, amt=1.0D)]"));
         out.add(new Sides("lists of a child and a parent, against two parents", "F",
                 "[^t::Q2(id=1), ^t::Q(id=2)]->filter(q | true)", "[^t::Q(id=1), ^t::Q(id=2)]"));
+        // the class an object IS, whatever it is declared (the audit of 2026-11-29, H2)
+        out.add(new Sides("a list of a child declared its parent's type, and the child declared its own", "T",
+                "[^t::Q2(id=1, extra='x')]->cast(@t::Q)->filter(q | true)", "[^t::Q2(id=1, extra='y')]"));
+        out.add(new Sides("a Pair holding a child declared its parent's type, and its own", "T",
+                "pair('k', ^t::Q2(id=1, extra='x')->cast(@t::Q))", "pair('k', ^t::Q2(id=1, extra='y'))"));
         out.add(new Sides("lists of a child and a parent, the same", "T",
                 "[^t::Q2(id=1), ^t::Q(id=2)]->filter(q | true)", "[^t::Q2(id=1, extra='z'), ^t::Q(id=2)]"));
         out.add(new Sides("lists of pairs, Integer and Decimal", "T", "[pair(1, 1D), pair(2, 2.00D)]->filter(p | true)",
