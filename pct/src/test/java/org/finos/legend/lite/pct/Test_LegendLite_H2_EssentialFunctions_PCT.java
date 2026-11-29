@@ -43,7 +43,6 @@ public class Test_LegendLite_H2_EssentialFunctions_PCT extends PCTReportConfigur
             one("meta::pure::functions::collection::tests::add::testAdd_Function_1__Boolean_1_", "UNNEST reached a dialect without an unnest placement"),
             one("meta::pure::functions::collection::tests::at::testAtError_Function_1__Boolean_1_", "LIST_FILTER reached a dialect without a list encoding"),
             one("meta::pure::functions::collection::tests::at::testAtOtherScenario_Function_1__Boolean_1_", "LIST_FILTER reached a dialect without a list encoding"),
-            one("meta::pure::functions::collection::tests::contains::testContainsNonPrimitive_Function_1__Boolean_1_", "collection membership reached a dialect without a list encoding [collection: Call LIST_TRANSFORM]"),
             one("meta::pure::functions::collection::tests::drop::testDropNegativeOnEmptyList_Function_1__Boolean_1_", "UNNEST reached a dialect without an unnest placement"),
             one("meta::pure::functions::collection::tests::drop::testDropNegativeOnNonEmptyList_Function_1__Boolean_1_", "UNNEST reached a dialect without an unnest placement"),
             one("meta::pure::functions::collection::tests::exists::testExistsInSelect_Function_1__Boolean_1_", "UNNEST reached a dialect without an unnest placement"),
