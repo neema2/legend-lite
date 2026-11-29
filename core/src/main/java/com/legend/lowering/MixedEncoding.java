@@ -252,8 +252,8 @@ final class MixedEncoding {
                 return null;
             }
             // (an element compared by its form ranks after every value of the eight kinds, by its form's text)
-            SqlExpr rank = ANY.equals(kind) ? formRank(java.util.Objects.requireNonNull(forms).get(i))
-                    : rankedComparableOf(t, e, x);
+            SqlExpr rank = ANY.equals(kind) ? formRank(java.util.Objects.requireNonNull(
+                    java.util.Objects.requireNonNull(forms).get(i))) : rankedComparableOf(t, e, x);
             if (rank == null) {
                 return null;
             }

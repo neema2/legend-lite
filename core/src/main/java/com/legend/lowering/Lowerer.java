@@ -4215,7 +4215,8 @@ public final class Lowerer {
                     // element in its own channel, the kinds as types, nothing spelled; a one-element collection
                     // the tagged value itself
                     java.util.List<SqlExpr> lowered = new java.util.ArrayList<>(c.elements().size());
-                    java.util.List<SqlExpr> forms = new java.util.ArrayList<>(c.elements().size());
+                    java.util.List<@com.legend.base.Nullable SqlExpr> forms =
+                            new java.util.ArrayList<>(c.elements().size());
                     for (TypedSpec el : c.elements()) {
                         SqlExpr value = EqTagged.withItsKind(el, scalar(el, columns));
                         lowered.add(value);
