@@ -3596,6 +3596,12 @@ final class Scalars {
             };
     }
 
+    /** Whether {@code e} is the null cell's sentinel as it travels: the literal string a written {@code ^TDSNull()}
+     *  is on the wire (the membership rules' needle test, {@link EqMember}). */
+    static boolean nullCellSentinel(SqlExpr e) {
+        return e instanceof SqlExpr.StringLit s && "TDSNull".equals(s.value());
+    }
+
     /** A String's {@code indexOf}: the substring search, with and without a start. */
     static SqlExpr indexOfText(List<SqlExpr> args) {
         if (args.size() == 3) {

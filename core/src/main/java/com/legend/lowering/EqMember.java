@@ -116,9 +116,7 @@ final class EqMember {
         // string 'TDSNull' on the wire) probes for a NULL cell —
         // against a NON-string element list the string could never
         // match anyway (today it dies as a cross-type comparison)
-        if (args.get(1) instanceof SqlExpr.StringLit snl
-                && "TDSNull".equals(snl.value())
-                && elem != Type.Primitive.STRING) {
+        if (Scalars.nullCellSentinel(args.get(1)) && elem != Type.Primitive.STRING) {
             return new Sides(CollectionLanes.nullMembership(args.get(0)), args);
         }
         if (!collCallee) {
