@@ -137,7 +137,16 @@ class OneEqualityLedgerTest {
     // 12,730 -> 12,720 (the same day, the same ruling after the real build of its first cut: assertEq of an Integer
     // beside a Decimal is the checkers' own assertEq again, told the two are two types -- it keeps assertEq's
     // message -- and the call of the product's eq the first cut added to the checker's queries is gone)
-    private static final int LINES = 12_720;
+    // 12,720 -> 12,503 (the same day, THE MERGE; the user: "focus only on the merge"). Under the 12,556 it started
+    // from, for the first time. What went: the test checker's own compare mode in the kinded rows (its statement of
+    // which kinds are one -- exact numbers together, a date by its written kind, a JSON value by its kind -- which
+    // nothing called once an assert was planned as the product's comparison: SideEqualities.kindsOf and kindedRows
+    // record a failure's values and compare nothing now; writtenDateValue, the JSON kinds, fitted, stated, heldType
+    // deleted with it, 172 lines); "two kinds are never the same" stated once for == and for a membership
+    // (Equalities.kindsApart); a mixed list's two positions compared by the tagged-value comparison they repeated
+    // (TaggedLists.sameElement); the tagged equality's one-kind loop and SideEqualities.heldInOneKind read
+    // EqTagged's. No answer moved on the grid.
+    private static final int LINES = 12_503;
 
     /** The ceiling of the CLEAN equality's own classes ({@link #CLEAN_EQUALITY}), counted apart from the
      *  old code (the user, 2026-11-28: "Yes own pin for new classes"; the ceiling ruled the same day with the design,

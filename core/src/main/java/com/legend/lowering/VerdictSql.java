@@ -114,7 +114,6 @@ public final class VerdictSql {
         return typed(SideEqualities.grids(e, eKinds, a, aKinds, multiset, schemasDiffer, eRows, aRows), wantEqual);
     }
 
-
     private static final String K = SideEqualities.K;
 
     /** {@code assert} / {@code assertFalse}'s TYPED member (item 3's S4): the condition's one Boolean as the side's plan
@@ -287,7 +286,7 @@ public final class VerdictSql {
      *  ({@code Family.EMPTY_TAGGED}). Null where the side has no kinded reading. */
     public static @com.legend.base.Nullable TypedRow typedEmptyTagged(SqlQuery wrapped, Type kind, boolean wantEmpty) {
         java.util.TreeMap<String, SqlType> held = new java.util.TreeMap<>();
-        SqlQuery h = SideEqualities.kindsOf(wrapped, kind, held, true) ? SideEqualities.kindedRows(wrapped, kind, held, true) : null;
+        SqlQuery h = SideEqualities.kindsOf(wrapped, kind, held) ? SideEqualities.kindedRows(wrapped, kind, held) : null;
         if (h == null) {
             return null;
         }
@@ -449,7 +448,7 @@ public final class VerdictSql {
         SqlQuery vList;
         if (valWrapped.outputs().get(0).type() instanceof SqlType.Tagged) {
             java.util.TreeMap<String, SqlType> held = new java.util.TreeMap<>();
-            SqlQuery h = SideEqualities.kindsOf(valWrapped, kind, held, true) ? SideEqualities.kindedRows(valWrapped, kind, held, true) : null;
+            SqlQuery h = SideEqualities.kindsOf(valWrapped, kind, held) ? SideEqualities.kindedRows(valWrapped, kind, held) : null;
             if (h == null) {
                 return null;
             }
@@ -1251,7 +1250,6 @@ public final class VerdictSql {
         return e instanceof SqlExpr.Cast c && c.target() == SqlType.Scalar.VARCHAR ? e
                 : new SqlExpr.Cast(e, SqlType.Scalar.VARCHAR, SqlExpr.Reason.JUDGE);
     }
-
 
     private static SqlQuery canonRows(Side s) {
         SqlSelect ws = (SqlSelect) s.wrapped();

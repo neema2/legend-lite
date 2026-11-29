@@ -546,47 +546,35 @@ public final class SideEqualities {
     }
 
     /** Whether a tagged side ({@code wrapped}'s first column a {@link SqlType.Tagged}) or a side of one typed class
-     *  states its kinds, each with the SQL type that holds it, into {@code into}, keyed by {@link #kindKey}. */
-    static boolean kindsOf(SqlQuery wrapped, Type kind, java.util.Map<String, SqlType> into, boolean byType) {
+     *  states its kinds, each with the SQL type that holds it, into {@code into}, keyed by {@link #kindKey}: the
+     *  columns of a failure's RECORD, each value as it is held. (The same rows once had a compare mode, the test
+     *  checker's own statement of which kinds are one -- exact numbers together, a date by its written kind, a JSON
+     *  value by its kind; nothing called it once an assert was planned as the product's comparison, and it was
+     *  deleted 2026-11-29: the one-equality plan's merge.) */
+    static boolean kindsOf(SqlQuery wrapped, Type kind, java.util.Map<String, SqlType> into) {
         if (wrapped.outputs().isEmpty() || wrapped.outputs().get(0).type() == SqlType.Scalar.DECIMAL_TEXT) {
             // (a Decimal the root writes as its text has no typed reading against a tagged side's values: oneCarrier's
             // rule, the audit of 3f2fe452 -- its text was joined against a number)
             return false;
         }
-        if (wrapped.outputs().get(0).type() instanceof SqlType.Tagged tg) {
+        SqlType carried = wrapped.outputs().get(0).type();
+        if (carried instanceof SqlType.Tagged tg) {
             for (SqlType.Tagged.Slot slot : tg.slots()) {
                 if (MixedEncoding.enumerationKind(slot.kind()) != null) {
                     return false;
                 }
-                if (!byType && slot.kind().equals("Date")) {
-                    // a Date slot holds its value written: each one of the four date kinds, as a written side's
-                    for (java.util.Map.Entry<String, SqlType> k : DATE_KINDS.entrySet()) {
-                        into.putIfAbsent(kindKey(k.getKey(), k.getValue(), false), k.getValue());
-                    }
-                    continue;
-                }
-                // a DateTime compared at the judge's instant (S399): its compare column a TIMESTAMP whatever its slot
-                stated(into, kindKey(slot.kind(), slot.type(), byType), !byType && instant(slot.kind())
-                        ? SqlType.Scalar.TIMESTAMP : slot.type());
+                into.putIfAbsent(kindKey(slot.kind(), slot.type()), slot.type());
             }
             return true;
         }
-        if (wrapped.outputs().get(0).type() == SqlType.Scalar.JSON) {
-            // a value carried as JSON (an Any): each value its JSON kind's -- a String, an Integer, a Float, a Boolean --
-            // as the product reads a Variant (CastPolicy), compared as that kind's value; recorded as carried
-            if (byType) {
-                into.putIfAbsent(kindKey("Any", SqlType.Scalar.JSON, true), SqlType.Scalar.JSON);
-            } else {
-                JSON_KINDS.forEach((k, t) -> stated(into, kindKey(k, t, false), t));
-            }
+        if (carried == SqlType.Scalar.JSON) {
+            into.putIfAbsent(kindKey("Any", SqlType.Scalar.JSON), SqlType.Scalar.JSON);   // (an Any: as carried)
             return true;
         }
         if (writtenDate(kind, wrapped)) {
-            // a Date written as its text: each value one of the four date kinds, as its text says (S399), compared as
-            // its kind's value and recorded as it is written
-            SqlType carried = wrapped.outputs().get(0).type();
-            for (java.util.Map.Entry<String, SqlType> k : DATE_KINDS.entrySet()) {
-                into.putIfAbsent(writtenKey(k.getKey(), carried, byType), byType ? carried : k.getValue());
+            // a Date written as its text: each value one of the four date kinds, as its text says (S399)
+            for (String k : DATE_KINDS) {
+                into.putIfAbsent(kindKey(k, carried), carried);
             }
             return true;
         }
@@ -594,45 +582,12 @@ public final class SideEqualities {
         if (t == null || t instanceof Type.EnumType || PlatformTypes.isNil(t)) {
             return false;
         }
-        SqlType held = byType ? wrapped.outputs().get(0).type() : heldType(wrapped, t);
-        stated(into, kindKey(kindText(t), held, byType), held);
+        into.putIfAbsent(kindKey(kindText(t), carried), carried);
         return true;
     }
 
-    /** The kinds a Date written as its text may be, each with the SQL type its value is compared in (S399): a year and
-     *  a year-month by their components, typed as integers (a year itself; a year-month its year times twelve plus its
-     *  month), a day the database's DATE, a date-time the judge's instant (the precision audit's H1, 2026-11-22: a
-     *  year's and a year-month's text were compared as text). */
-    static final java.util.Map<String, SqlType> DATE_KINDS = java.util.Map.of("Year", SqlType.Scalar.BIGINT,
-            "YearMonth", SqlType.Scalar.BIGINT, "StrictDate", SqlType.Scalar.DATE, "DateTime", SqlType.Scalar.TIMESTAMP);
-
-    /** The kinds a value carried as JSON may be, each with the SQL type its value is compared in. */
-    static final java.util.Map<String, SqlType> JSON_KINDS = java.util.Map.of("String", SqlType.Scalar.VARCHAR,
-            "Integer", SqlType.Scalar.BIGINT, "Float", SqlType.Scalar.DOUBLE, "Boolean", SqlType.Scalar.BOOLEAN);
-
-    /** A JSON value's kind's name ({@link #JSON_KINDS}) where {@code jsonType} (its JSON_TYPE) answers it. */
-    static SqlExpr jsonKindIs(String kind, SqlExpr jsonType) {
-        return switch (kind) {
-            case "String" -> SqlExpr.Call.of(SqlFn.EQUAL, jsonType, new SqlExpr.JsonKindLit(com.legend.sql.JsonKind.STRING));
-            case "Integer" -> SqlExpr.Call.of(SqlFn.OR,
-                    SqlExpr.Call.of(SqlFn.EQUAL, jsonType, new SqlExpr.JsonKindLit(com.legend.sql.JsonKind.INTEGER)),
-                    SqlExpr.Call.of(SqlFn.EQUAL, jsonType,
-                            new SqlExpr.JsonKindLit(com.legend.sql.JsonKind.UNSIGNED_INTEGER)));
-            case "Float" -> SqlExpr.Call.of(SqlFn.EQUAL, jsonType, new SqlExpr.JsonKindLit(com.legend.sql.JsonKind.FLOAT));
-            case "Boolean" -> SqlExpr.Call.of(SqlFn.EQUAL, jsonType,
-                    new SqlExpr.JsonKindLit(com.legend.sql.JsonKind.BOOLEAN));
-            default -> throw new IllegalArgumentException("no JSON kind is " + kind);
-        };
-    }
-
-    /** A JSON value of {@code kind} read as that kind's value, as the product reads a Variant ({@code CastPolicy}): a
-     *  String its root's text, a number or a Boolean its cast. */
-    static SqlExpr jsonValue(String kind, SqlExpr v) {
-        return kind.equals("String")
-                ? new SqlExpr.Cast(SqlExpr.Call.of(SqlFn.VARIANT_GET, v, new SqlExpr.StringLit("$")),
-                        SqlType.Scalar.VARCHAR, SqlExpr.Reason.JUDGE)
-                : new SqlExpr.Cast(v, java.util.Objects.requireNonNull(JSON_KINDS.get(kind)), SqlExpr.Reason.JUDGE);
-    }
+    /** The kinds a Date written as its text may be ({@link #writtenKindIs}). */
+    static final List<String> DATE_KINDS = List.of("DateTime", "Year", "YearMonth", "StrictDate");
 
     /** Whether a side is a {@code Date} carried as its written text ({@code JudgmentFacts}' the same rule). */
     static boolean writtenDate(Type kind, SqlQuery wrapped) {
@@ -684,71 +639,17 @@ public final class SideEqualities {
                 SqlExpr.Call.of(SqlFn.SUBSTRING, text, new SqlExpr.IntLit(2)))), text, SqlExpr.Reason.JUDGE);
     }
 
-    /** A Date's written {@code text} of {@code kind} as the value it is compared as ({@link #DATE_KINDS}): a year its
-     *  number; a year-month its year times twelve plus its month; a day the database's DATE; a date-time the judge's
-     *  instant (an hour's text read at its minute). */
-    static SqlExpr writtenDateValue(String kind, SqlExpr text) {
-        return switch (kind) {
-            case "Year" -> new SqlExpr.Cast(text, SqlType.Scalar.BIGINT, SqlExpr.Reason.JUDGE);
-            case "YearMonth" -> {
-                SqlExpr body = unsignedYear(text);
-                SqlExpr dash = SqlExpr.Call.of(SqlFn.STRPOS, body, new SqlExpr.StringLit("-"));
-                // the year with its sign: the text up to the dash that ends it
-                SqlExpr year = SqlExpr.Call.of(SqlFn.SUBSTRING, text, new SqlExpr.IntLit(1), SqlExpr.Call.of(
-                        SqlFn.MINUS, SqlExpr.Call.of(SqlFn.PLUS, SqlExpr.Call.of(SqlFn.MINUS, SqlExpr.Call.of(
-                                SqlFn.LENGTH, text), SqlExpr.Call.of(SqlFn.LENGTH, body)), dash), new SqlExpr.IntLit(1)));
-                SqlExpr month = SqlExpr.Call.of(SqlFn.SUBSTRING, body, SqlExpr.Call.of(SqlFn.PLUS, dash,
-                        new SqlExpr.IntLit(1)));
-                yield SqlExpr.Call.of(SqlFn.PLUS, SqlExpr.Call.of(SqlFn.TIMES,
-                        new SqlExpr.Cast(year, SqlType.Scalar.BIGINT, SqlExpr.Reason.JUDGE), new SqlExpr.IntLit(12)),
-                        new SqlExpr.Cast(month, SqlType.Scalar.BIGINT, SqlExpr.Reason.JUDGE));
-            }
-            case "StrictDate" -> new SqlExpr.Cast(text, SqlType.Scalar.DATE, SqlExpr.Reason.JUDGE);
-            case "DateTime" -> new SqlExpr.Cast(new SqlExpr.Case(List.of(new SqlExpr.Case.When(
-                    SqlExpr.Call.of(SqlFn.EQUAL, SqlExpr.Call.of(SqlFn.STRPOS, text, new SqlExpr.StringLit(":")),
-                            new SqlExpr.IntLit(0)),
-                    SqlExpr.Call.of(SqlFn.CONCAT, text, new SqlExpr.StringLit(":00")))), text, SqlExpr.Reason.JUDGE),
-                    SqlType.Scalar.TIMESTAMP, SqlExpr.Reason.JUDGE);
-            default -> throw new IllegalArgumentException("no written date's kind is " + kind);
-        };
+    /** A kind's column key in a failure's record: its name (a DateTime of any written precision one kind, register
+     *  S399) and the SQL type that holds it. */
+    static String kindKey(String slotKind, SqlType type) {
+        return (MixedEncoding.writtenDigits(slotKind) != null ? "DateTime" : slotKind) + "|" + type;
     }
-
-    /** The SQL type a typed side's values are compared in: a date's the database's DATE or TIMESTAMP ({@link #instants}
-     *  reads a written one), any other its column's. */
-    static SqlType heldType(SqlQuery wrapped, Type t) {
-        return t == Type.Primitive.DATE_TIME ? SqlType.Scalar.TIMESTAMP
-                : t == Type.Primitive.STRICT_DATE ? SqlType.Scalar.DATE : wrapped.outputs().get(0).type();
-    }
-
-    /** Whether a slot's kind is a DateTime's (of any written precision), compared at the judge's instant. */
-    static boolean instant(String slotKind) {
-        return MixedEncoding.writtenDigits(slotKind) != null || slotKind.equals("DateTime");
-    }
-
-    /** A written Date's kind's column key: its compared kind's ({@link #DATE_KINDS}), and where the column is the
-     *  record's, the text it is written in. */
-    static String writtenKey(String kind, SqlType carried, boolean byType) {
-        return kindKey(kind, byType ? carried : java.util.Objects.requireNonNull(DATE_KINDS.get(kind)), byType);
-    }
-
-    /** A kind's column key: its name (a DateTime of any written precision one kind, register S399), and where the
-     *  column is the record's ({@code byType}) its SQL type too. */
-    static String kindKey(String slotKind, SqlType type, boolean byType) {
-        String kind = MixedEncoding.writtenDigits(slotKind) != null ? "DateTime" : slotKind;
-        // compared, an Integer and a Decimal are one kind: two exact numbers are equal by their value (the user's
-        // ruling of 2026-11-27), so the two share a compare column; recorded, each is its own
-        return byType ? kind + "|" + type
-                : MixedEncoding.exactNumber(kind) ? EXACT : kind;
-    }
-
-    /** The compare column's key that an Integer's and a Decimal's values share ({@link #kindKey}). */
-    private static final String EXACT = "Exact number";
 
     /** A side's values as kinded rows ({@link #tagged}): {@code k}, the index of its kind's key in
      *  {@code columns}, then {@code v0..vn} one per key, then {@code __rn}, numbered in the side's own order. A tagged
      *  side's tag names its slot; a typed side's every value is its one kind's. */
     static @com.legend.base.Nullable SqlQuery kindedRows(SqlQuery wrapped, Type kind,
-            java.util.SortedMap<String, SqlType> columns, boolean byType) {
+            java.util.SortedMap<String, SqlType> columns) {
         List<String> order = new ArrayList<>(columns.keySet());
         List<SqlSelect.Projection> ps = new ArrayList<>();
         List<OutputCol> outs = new ArrayList<>();
@@ -776,42 +677,17 @@ public final class SideEqualities {
             List<SqlExpr.Case.When> ks = new ArrayList<>();
             for (int i = 0; i < tg.slots().size(); i++) {
                 SqlType.Tagged.Slot slot = tg.slots().get(i);
-                SqlExpr at = SqlExpr.Call.of(SqlFn.EQUAL, tag, new SqlExpr.IntLit(i));
-                if (!byType && slot.kind().equals("Date")) {
-                    // a Date slot's kind is its written value's (dateKindOfText)
-                    SqlExpr text = SqlExpr.Column.of("r", r.outputs(), "__s" + (i + 1));
-                    for (String k : List.of("DateTime", "Year", "YearMonth", "StrictDate")) {
-                        ks.add(new SqlExpr.Case.When(SqlExpr.Call.of(SqlFn.AND, at, writtenKindIs(k, text)),
-                                new SqlExpr.IntLit(order.indexOf(kindKey(k, java.util.Objects.requireNonNull(
-                                        DATE_KINDS.get(k)), false)))));
-                    }
-                    continue;
-                }
-                ks.add(new SqlExpr.Case.When(at,
-                        new SqlExpr.IntLit(order.indexOf(kindKey(slot.kind(), slot.type(), byType)))));
+                ks.add(new SqlExpr.Case.When(SqlExpr.Call.of(SqlFn.EQUAL, tag, new SqlExpr.IntLit(i)),
+                        new SqlExpr.IntLit(order.indexOf(kindKey(slot.kind(), slot.type())))));
             }
             kOf = new SqlExpr.Case(ks, null, SqlExpr.Reason.JUDGE);
             valueOf = key -> {
                 List<SqlExpr.Case.When> vs = new ArrayList<>();
                 for (int i = 0; i < tg.slots().size(); i++) {
                     SqlType.Tagged.Slot slot = tg.slots().get(i);
-                    if (!byType && slot.kind().equals("Date")) {
-                        for (String k : DATE_KINDS.keySet()) {
-                            if (kindKey(k, java.util.Objects.requireNonNull(DATE_KINDS.get(k)), false).equals(key)) {
-                                SqlExpr text = SqlExpr.Column.of("r", r.outputs(), "__s" + (i + 1));
-                                vs.add(new SqlExpr.Case.When(SqlExpr.Call.of(SqlFn.AND, SqlExpr.Call.of(SqlFn.EQUAL,
-                                        tag, new SqlExpr.IntLit(i)), writtenKindIs(k, text)),
-                                        writtenDateValue(k, text)));
-                            }
-                        }
-                        continue;
-                    }
-                    if (kindKey(slot.kind(), slot.type(), byType).equals(key)) {
-                        SqlExpr held = SqlExpr.Column.of("r", r.outputs(), "__s" + (i + 1));
+                    if (kindKey(slot.kind(), slot.type()).equals(key)) {
                         vs.add(new SqlExpr.Case.When(SqlExpr.Call.of(SqlFn.EQUAL, tag, new SqlExpr.IntLit(i)),
-                                !byType && instant(slot.kind()) ? new SqlExpr.Cast(held, SqlType.Scalar.TIMESTAMP,
-                                        SqlExpr.Reason.JUDGE) : byType ? held : fitted(held, slot.type(),
-                                        java.util.Objects.requireNonNull(columns.get(key), "a kind's SQL type"))));
+                                SqlExpr.Column.of("r", r.outputs(), "__s" + (i + 1))));
                     }
                 }
                 return vs.isEmpty() ? null : new SqlExpr.Case(vs, nullOf(java.util.Objects.requireNonNull(
@@ -822,70 +698,40 @@ public final class SideEqualities {
             if (rows == null) {
                 return null;
             }
-            SqlQuery r = rows;
-            SqlExpr v = SqlExpr.Column.of("r", r.outputs(), O);
-            if (byType) {
-                // recorded as carried: the JSON value itself
-                kOf = new SqlExpr.IntLit(order.indexOf(kindKey("Any", SqlType.Scalar.JSON, true)));
-                valueOf = key -> key.equals(kindKey("Any", SqlType.Scalar.JSON, true)) ? v : null;
-            } else {
-                SqlExpr jt = SqlExpr.Call.of(SqlFn.JSON_TYPE, v);
-                List<SqlExpr.Case.When> ks = new ArrayList<>();
-                ks.add(new SqlExpr.Case.When(SqlExpr.Call.of(SqlFn.EQUAL, jt,
-                        new SqlExpr.JsonKindLit(com.legend.sql.JsonKind.NULL)), new SqlExpr.NullLit()));
-                for (String k : JSON_KINDS.keySet()) {
-                    ks.add(new SqlExpr.Case.When(jsonKindIs(k, jt), new SqlExpr.IntLit(order.indexOf(kindKey(k,
-                            java.util.Objects.requireNonNull(JSON_KINDS.get(k)), false)))));
-                }
-                // an object or an array: no typed value here, refused by name
-                kOf = new SqlExpr.Case(ks, SqlExpr.Call.of(SqlFn.ERROR, new SqlExpr.RaiseText(
-                        com.legend.sql.RaiseKind.JUDGED_TREE_NOT_TYPED, List.of())), SqlExpr.Reason.JUDGE);
-                valueOf = key -> {
-                    for (String k : JSON_KINDS.keySet()) {
-                        if (kindKey(k, java.util.Objects.requireNonNull(JSON_KINDS.get(k)), false).equals(key)) {
-                            SqlType column = java.util.Objects.requireNonNull(columns.get(key), "a kind's SQL type");
-                            return new SqlExpr.Case(List.of(new SqlExpr.Case.When(jsonKindIs(k, jt), fitted(jsonValue(k,
-                                    v), java.util.Objects.requireNonNull(JSON_KINDS.get(k)), column))), nullOf(column),
-                                    SqlExpr.Reason.JUDGE);
-                        }
-                    }
-                    return null;
-                };
-            }
+            SqlExpr v = SqlExpr.Column.of("r", rows.outputs(), O);
+            // recorded as carried: the JSON value itself
+            String any = kindKey("Any", SqlType.Scalar.JSON);
+            kOf = new SqlExpr.IntLit(order.indexOf(any));
+            valueOf = key -> key.equals(any) ? v : null;
         } else if (writtenDate(kind, wrapped)) {
             rows = valueRows(wrapped);
             if (rows == null) {
                 return null;
             }
-            SqlQuery r = rows;
-            SqlExpr text = SqlExpr.Column.of("r", r.outputs(), O);
-            SqlType carried = r.outputs().get(0).type();
-            kOf = dateKindOfText(text, name -> order.indexOf(writtenKey(name, carried, byType)));
+            SqlExpr text = SqlExpr.Column.of("r", rows.outputs(), O);
+            SqlType carried = rows.outputs().get(0).type();
+            kOf = dateKindOfText(text, name -> order.indexOf(kindKey(name, carried)));
             valueOf = key -> {
-                for (String k : DATE_KINDS.keySet()) {
-                    if (writtenKey(k, carried, byType).equals(key)) {
-                        // compared as its kind's value; recorded as it is written
-                        return new SqlExpr.Case(List.of(new SqlExpr.Case.When(writtenKindIs(k, text),
-                                byType ? text : writtenDateValue(k, text))), nullOf(java.util.Objects.requireNonNull(
-                                columns.get(key), "a kind's SQL type")), SqlExpr.Reason.JUDGE);
+                for (String k : DATE_KINDS) {
+                    if (kindKey(k, carried).equals(key)) {
+                        // recorded as it is written
+                        return new SqlExpr.Case(List.of(new SqlExpr.Case.When(writtenKindIs(k, text), text)),
+                                nullOf(java.util.Objects.requireNonNull(columns.get(key), "a kind's SQL type")),
+                                SqlExpr.Reason.JUDGE);
                     }
                 }
                 return null;
             };
         } else {
             Type t = java.util.Objects.requireNonNull(typedClass(kind), "a typed side's class");
-            // compared at the judge's instant; recorded as it is held (the precision audit's M4)
-            rows = byType ? valueRows(wrapped) : instants(valueRows(wrapped), t);
+            rows = valueRows(wrapped);   // recorded as it is held (the precision audit's M4)
             if (rows == null) {
                 return null;
             }
             SqlQuery r = rows;
-            String own = kindKey(kindText(t), byType ? wrapped.outputs().get(0).type() : heldType(wrapped, t),
-                    byType);
+            String own = kindKey(kindText(t), wrapped.outputs().get(0).type());
             kOf = new SqlExpr.IntLit(order.indexOf(own));
-            valueOf = key -> key.equals(own) ? byType ? SqlExpr.Column.of("r", r.outputs(), O) : fitted(
-                    SqlExpr.Column.of("r", r.outputs(), O), r.outputs().get(0).type(), java.util.Objects.requireNonNull(
-                            columns.get(key), "a kind's SQL type")) : null;
+            valueOf = key -> key.equals(own) ? SqlExpr.Column.of("r", r.outputs(), O) : null;
         }
         ps.add(new SqlSelect.Projection(kOf, "k", kOut));
         outs.add(kOut);
@@ -1044,15 +890,9 @@ public final class SideEqualities {
      *  abstract {@code Date}: a date's list may be carried as texts the value form does not read, so those stay
      *  the planner's statement (review 5 of step 6B's slice 3, blocker 3). */
     public static boolean heldInOneKind(TypedSpec left, TypedSpec right) {
-        Type lt = left.info().type();
-        Type rt = right.info().type();
-        if (lt != Type.Primitive.NUMBER && rt != Type.Primitive.NUMBER || !number(lt) || !number(rt)) {
-            return false;
-        }
-        // (a list written in the query whose every element names one family too: kindOfElements)
-        String l = MixedEncoding.kindOfElements(left);
-        String r = MixedEncoding.kindOfElements(right);
-        return l != null && r != null && KindFamilies.EXACT_TOGETHER.canEqual(l, r);
+        // (the kinds the text names, and whether they are of one family: EqTagged.numbersOfOneFamily's one reading)
+        return number(left.info().type()) && number(right.info().type())
+                && Boolean.TRUE.equals(EqTagged.numbersOfOneFamily(left, right));
     }
 
     private static boolean number(Type t) {
@@ -1084,24 +924,6 @@ public final class SideEqualities {
      *  Integer too large for it is the database's overflow error, never a wrong answer). */
     static SqlType.Decimal wideEnough(SqlType.Decimal d) {
         return new SqlType.Decimal(Math.min(38, Math.max(d.precision(), 19 + d.scale())), d.scale());
-    }
-
-    /** {@code value}, held in {@code own}, as its compare column {@code column} holds it: an Integer read as the
-     *  column's Decimal where the column holds both exact kinds ({@link #stated}); any other as it is. */
-    private static SqlExpr fitted(SqlExpr value, SqlType own, SqlType column) {
-        return wholeNumber(own) && column instanceof SqlType.Decimal ? new SqlExpr.Cast(value, column,
-                SqlExpr.Reason.JUDGE) : value;
-    }
-
-    /** A kind's compare column stated into {@code into}: the first type stated for its key, but where the key is the
-     *  exact numbers' and both an Integer and a Decimal are stated, a Decimal that holds both ({@link #wideEnough}). */
-    private static void stated(java.util.Map<String, SqlType> into, String key, SqlType type) {
-        SqlType had = into.putIfAbsent(key, type);
-        if (had != null && wholeNumber(had) && type instanceof SqlType.Decimal d) {
-            into.put(key, wideEnough(d));
-        } else if (had instanceof SqlType.Decimal d && wholeNumber(type)) {
-            into.put(key, wideEnough(d));
-        }
     }
 
     /** The {@code $need->forAll(n | $have->contains($n))} subset fold of a condition, TYPED (item 3's S4): no needed

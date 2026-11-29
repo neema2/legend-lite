@@ -621,19 +621,7 @@ final class TaggedLists {
      *  written precision) that is the same channel, read once. */
     static SqlExpr sameElement(SqlExpr.TaggedList tl, SqlExpr p, SqlExpr q, KindFamilies families) {
         if (!oneChannelPerFamily(families, tl)) {
-            List<SqlExpr> arms = new ArrayList<>();
-            for (int k = 0; k < tl.channels().size(); k++) {
-                for (int j = 0; j < tl.channels().size(); j++) {
-                    if (families.canEqual(tl.channels().get(k).kind(), tl.channels().get(j).kind())) {
-                        arms.add(SqlExpr.Call.of(SqlFn.AND,
-                                SqlExpr.Call.of(SqlFn.AND,
-                                        SqlExpr.Call.of(SqlFn.EQUAL, tl.tagAt(p), new SqlExpr.IntLit(k + 1)),
-                                        SqlExpr.Call.of(SqlFn.EQUAL, tl.tagAt(q), new SqlExpr.IntLit(j + 1))),
-                                SqlExpr.Call.of(SqlFn.EQUAL, tl.channelAt(k, p), tl.channelAt(j, q))));
-                    }
-                }
-            }
-            return anyOf(arms);
+            return sameElement(tl.element(p), tl.element(q), families);   // (the two elements as two tagged values)
         }
         List<SqlExpr.Case.When> whens = new ArrayList<>(tl.channels().size());
         for (int k = 0; k < tl.channels().size(); k++) {

@@ -410,6 +410,27 @@ final class Equalities {
                 ? List.of(PureSql.asList(sides.get(0), list0), PureSql.asList(sides.get(1), list1)) : sides;
     }
 
+    /** Whether {@code l} and {@code r} are of two kinds that are never the same value, where the QUERY's author wrote
+     *  their comparison ({@code n.pos()}: one lite writes itself -- a mapping's translation, a milestoning filter, a
+     *  function's body -- is not read so). A side is typed only when the query runs, or both are written (two
+     *  written values that reach here in two types are two the type-checker met as values typed at run time: a
+     *  let's cast is gone once the let is read where it is used, probed 2026-11-28); the query's text names both
+     *  kinds ({@code lk}, {@code rk}: a column's kind is its column's, {@link HeldKinds}' to refuse; a conditional's
+     *  or arithmetic's SQL type is a promotion, never read as one); the two are of two families; and no number
+     *  literal reads as the other's family (the literal rule, {@link HeldKinds#readsAs}; two literals never do).
+     *  THE ONE STATEMENT of it, for {@code ==} ({@link #heldApart}) and for a membership ({@link #member}): until
+     *  2026-11-29 each wrote it out. */
+    private static boolean kindsApart(TypedNativeCall n, TypedSpec l, @com.legend.base.Nullable String lk, TypedSpec r,
+            @com.legend.base.Nullable String rk) {
+        boolean bothWritten = literal(l) && literal(r);
+        if (n.pos() == null || lk == null || rk == null || KindFamilies.EXACT_TOGETHER.canEqual(lk, rk) || !bothWritten
+                && !EqualityFacts.declaredOpen(l.info().type()) && !EqualityFacts.declaredOpen(r.info().type())) {
+            return false;
+        }
+        return bothWritten || !(MixedEncoding.numberTypePlace(lk) >= 0 && MixedEncoding.numberTypePlace(rk) >= 0
+                && (HeldKinds.readsAs(l, rk) || HeldKinds.readsAs(r, lk)));
+    }
+
     /**
      * TWO VALUES TYPED ONLY WHEN THE QUERY RUNS, HELD IN TWO TYPES THAT ARE NEVER EQUAL (step 6B, ahead of slice 3,
      * 2026-11-28): a side declared {@code Number}, {@code Any} or the abstract {@code Date} is compared by the type
@@ -426,34 +447,9 @@ final class Equalities {
      * type (JSON, a date as its text, a tagged value: their own comparisons).
      */
     private static @com.legend.base.Nullable SqlExpr heldApart(TypedNativeCall n, List<SqlExpr> sides) {
-        if (n.pos() == null) {
-            return null;   // a comparison lite writes itself (a mapping's translation, a milestoning filter): as HeldKinds
-        }
         TypedSpec l = n.args().get(0);
         TypedSpec r = n.args().get(1);
-        // two WRITTEN values that reach here in two types are two the type-checker met as values typed at run time:
-        // a let's cast is gone once the let is read where it is used (probed 2026-11-28: `let a = 1->cast(@Number);
-        // let b = 1.0->cast(@Number); $a == $b` arrives as the literals 1 and 1.0, and no record of the comparison
-        // having been kept for its types). A value read through such a let against a COLUMN is not caught here: the
-        // literal rule below reads it as the column's type (review 4 of slice 3a, note 9: open)
-        boolean bothWritten = literal(l) && literal(r);
-        if (!bothWritten && !(EqualityFacts.declaredOpen(l.info().type()) || EqualityFacts.declaredOpen(r.info().type()))) {
-            return null;
-        }
-        // each side's kind where the query's own TEXT names it (MixedEncoding.kindThroughUpcasts: its Pure type, the
-        // value under an upcast, through a filter), and whether two kinds can be equal by the product's number rule.
-        // A column's kind is its column's, and two columns are HeldKinds' to refuse, not this rule's to answer; a
-        // conditional's or arithmetic's SQL type is a promotion of several kinds, never read as one (review 5 of
-        // slice 3, blocker 1 and note 6). No kind named: the comparison as it was
-        String left = MixedEncoding.kindThroughUpcasts(l);
-        String right = MixedEncoding.kindThroughUpcasts(r);
-        if (left == null || right == null || KindFamilies.EXACT_TOGETHER.canEqual(left, right)) {
-            return null;
-        }
-        // a NUMBER literal the query writes against a value of the other number family reads as that family where
-        // it is exact there (the literal rule, HeldKinds.readsAs); two literals never do
-        if (!bothWritten && MixedEncoding.numberTypePlace(left) >= 0 && MixedEncoding.numberTypePlace(right) >= 0
-                && (HeldKinds.readsAs(l, right) || HeldKinds.readsAs(r, left))) {
+        if (!kindsApart(n, l, MixedEncoding.kindThroughUpcasts(l), r, MixedEncoding.kindThroughUpcasts(r))) {
             return null;
         }
         if (aList(sides.get(0)) || aList(sides.get(1))) {
@@ -519,25 +515,14 @@ final class Equalities {
             return new Member(neverAmongButEvaluated(List.of(aList(list) ? Scalars.noElements(list) : list, needle),
                     false), list, needle);
         }
-        boolean bothWritten = literal(listSpec) && literal(needleSpec);
-        // (only a membership the QUERY's author wrote, as heldApart reads == : one in a function's body is the
-        // function's, its literals read against the caller's value by the literal rule where the call is typed --
-        // `f(v: Float[1]) { $v->in([0, 1]) }` called as f(1.0) arrives here as two literals of two families, the
-        // whole numbers left as written because every database reads them as the Float exactly. Read as "two kinds
-        // named by the text" it answered false; LiteralRuleAnswersTest, the first full round of slice 5)
-        if (n.pos() != null && (bothWritten || EqualityFacts.declaredOpen(listSpec.info().type()) || EqualityFacts.declaredOpen(needleSpec.info().type()))) {
-            String elements = MixedEncoding.kindOfElements(listSpec);
-            String sought = MixedEncoding.kindThroughUpcasts(needleSpec);
-            boolean numbers = elements != null && sought != null && MixedEncoding.numberTypePlace(elements) >= 0
-                    && MixedEncoding.numberTypePlace(sought) >= 0;
-            if (elements != null && sought != null && !KindFamilies.EXACT_TOGETHER.canEqual(elements, sought)
-                    && (bothWritten || !(numbers && (HeldKinds.readsAs(needleSpec, elements)
-                            || HeldKinds.readsAs(listSpec, sought))))) {
-                // (false, the list and the needle still evaluated: the list by its emptiness, never as a text --
-                // not every database casts a list to one; the review of slice 5, finding 4)
-                return new Member(neverAmongButEvaluated(List.of(aList(list) ? Scalars.noElements(list) : list,
-                        needle), false), list, needle);
-            }
+        // (`f(v: Float[1]) { $v->in([0, 1]) }` called as f(1.0) arrives here as two literals of two families: a
+        // function's body, not the query's author's, so not read as "two kinds" -- LiteralRuleAnswersTest)
+        if (kindsApart(n, listSpec, MixedEncoding.kindOfElements(listSpec), needleSpec,
+                MixedEncoding.kindThroughUpcasts(needleSpec))) {
+            // (false, the list and the needle still evaluated: the list by its emptiness, never as a text --
+            // not every database casts a list to one; the review of slice 5, finding 4)
+            return new Member(neverAmongButEvaluated(List.of(aList(list) ? Scalars.noElements(list) : list,
+                    needle), false), list, needle);
         }
         // two dates of which one is typed the abstract Date: by their forms, as == and hasSameElements read two such
         // (datesByTheirForms; until 2026-11-29 a membership read them as they were held, and a day's text met a
@@ -851,28 +836,18 @@ final class Equalities {
             SqlExpr.TaggedList tl = java.util.Objects.requireNonNull(la != null ? la : lb);
             TypedSpec otherSpec = la != null ? s1 : s0;
             SqlExpr other = la != null ? b : a;
-            // a list of ONE declared kind that is not a literal collection (a String[*] variable, a map's result):
-            // its kind is its element type's (the L1 audit, 2026-10-29)
-            String kind = otherSpec instanceof TypedCollection ? null : MixedEncoding.kindOf(otherSpec);
-            if (otherSpec instanceof TypedCollection oc && !oc.elements().isEmpty()) {
+            if (otherSpec instanceof TypedCollection oc && !oc.elements().isEmpty()
+                    && other instanceof SqlExpr.ArrayLit oal && oal.elements().size() == oc.elements().size()) {
                 // a row's cells (the Typer's rowCells collection, on the variant carrier for its NULL cells) are a
                 // literal collection of static kinds: read as a tagged list, the two compare kind by kind
-                if (other instanceof SqlExpr.ArrayLit oal && oal.elements().size() == oc.elements().size()) {
-                    SqlExpr.TaggedList ot = MixedEncoding.taggedList(oc, oal.elements());
-                    if (ot != null) {
-                        return sameTaggedLists(la != null ? s0 : s1, tl, otherSpec, ot, families);
-                    }
-                }
-                // a list of ONE static kind (one family: a date-time at any written precision is a DateTime)
-                for (TypedSpec el : oc.elements()) {
-                    String k = MixedEncoding.kindOf(el);
-                    if (k == null || (kind != null && !kind.equals(MixedEncoding.family(k)))) {
-                        kind = null;
-                        break;
-                    }
-                    kind = MixedEncoding.family(k);
+                SqlExpr.TaggedList ot = MixedEncoding.taggedList(oc, oal.elements());
+                if (ot != null) {
+                    return sameTaggedLists(la != null ? s0 : s1, tl, otherSpec, ot, families);
                 }
             }
+            // a list of ONE kind: a written list's elements' one family, any other list's element type's (a String[*]
+            // variable, a map's result -- the L1 audit, 2026-10-29)
+            String kind = EqTagged.oneKindOf(otherSpec);
             if (kind != null) {
                 return EqTagged.sameListOfKind(tl, kind, other, families);
             }
