@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * THE MODEL'S ROWS, REGISTERED ONCE FOR THE TEST BODIES THAT SHARE THEM ({@link SystemDatabase.Leases#registering},
+ * THE MODEL'S ROWS, REGISTERED ONCE FOR THE TEST BODIES THAT SHARE THEM ({@link SystemDatabase#leases(java.util.Set)},
  * 2026-11-29): a test body that reads the metamodel registers its model's rows in the process's catalog; the next
  * body of the SAME model finds them in place and sends nothing; a body of another model, or one that fails, starts
  * from the platform's rows alone, as every body did until this. Measured on the relational corpus on DuckDB, where

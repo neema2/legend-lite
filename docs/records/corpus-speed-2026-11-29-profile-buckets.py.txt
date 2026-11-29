@@ -1,0 +1,87 @@
+"""Bucket a flight recording's samples by what the thread was doing.
+
+Reads `jfr print --events jdk.ExecutionSample,jdk.NativeMethodSample --stack-depth 64 <file>` on stdin.
+Each sample is put in the FIRST bucket any of its frames matches, scanning from the top of the stack
+down, so "inside DuckDB" wins over "lite's code that called it".
+"""
+import collections
+import re
+import sys
+
+BUCKETS = [
+    ("DuckDB (its JDBC driver and native code)", re.compile(r"\borg\.duckdb\.")),
+    ("H2 (the referee's own H2 and the system store)", re.compile(r"\borg\.h2\.")),
+    ("lite: SQL text (dialects, rewriters, the scan-order pass)", re.compile(r"\bcom\.legend\.(sql\.|edge\.StableScanOrder|edge\.PureText)")),
+    ("lite: lowering", re.compile(r"\bcom\.legend\.lowering\.")),
+    ("lite: resolver", re.compile(r"\bcom\.legend\.resolver\.")),
+    ("lite: type-checker and compiler", re.compile(r"\bcom\.legend\.compiler\.")),
+    ("lite: parser, lexer, normalizer", re.compile(r"\bcom\.legend\.(parser|lexer|normalizer)\.")),
+    ("lite: test planner", re.compile(r"\bcom\.legend\.(testplan|planner)\.")),
+    ("lite: plan as JSON", re.compile(r"\bcom\.legend\.(testexecutionplan|executionplan|json)\.")),
+    ("lite: run (exec, test run, judges)", re.compile(r"\bcom\.legend\.(exec|testexec|judge|result)\.")),
+    ("lite: the edge", re.compile(r"\bcom\.legend\.edge\.")),
+    ("the corpus harness", re.compile(r"\bcom\.legend\.(rcorpus|harness|testbackend|test)\.")),
+    ("lite: other", re.compile(r"\bcom\.legend\.")),
+]
+
+
+INCLUSIVE = [
+    ("the replay referee (anywhere on the stack)", re.compile(r"ReplayReferee|RefereeLoad|SqlReplayReferee|EngineH2Referee")),
+    ("seeding a database (anywhere on the stack)", re.compile(r"[Ss]eed|LoadSteps|DataDelivery|[Mm]irror")),
+    ("planning a body (TestPlanner anywhere)", re.compile(r"com\.legend\.testplan\.TestPlanner")),
+    ("running a plan (TestRunner or PlanRunner anywhere)", re.compile(r"com\.legend\.(testexec\.TestRunner|exec\.PlanRunner)")),
+    ("building the model (PureModelContext, ModelBuilder anywhere)", re.compile(r"PureModelContext|ModelBuilder|Compiler\.compileModel|buildModule")),
+    ("the test plan as JSON (anywhere)", re.compile(r"TestPlanJson|HostJson|MirJson|PlanJson")),
+    ("the scan-order pass (anywhere)", re.compile(r"StableScanOrder|ScanOrder")),
+    ("opening or resetting a session (anywhere)", re.compile(r"Sessions|SessionSource|JdbcStatements\.(open|reset|verify)")),
+]
+inclusive = collections.Counter()
+
+
+def main():
+    counts = collections.Counter()
+    by_top = collections.Counter()
+    kinds = collections.Counter()
+    sample = None
+    kind = None
+    for line in sys.stdin:
+        if line.startswith("jdk.ExecutionSample") or line.startswith("jdk.NativeMethodSample"):
+            if sample is not None:
+                tally(sample, kind, counts, by_top, kinds)
+            sample = []
+            kind = line.split()[0]
+        elif sample is not None and "line:" in line:
+            sample.append(line.strip())
+    if sample is not None:
+        tally(sample, kind, counts, by_top, kinds)
+    total = sum(counts.values())
+    print("samples:", total, dict(kinds))
+    for name, n in counts.most_common():
+        print("%6.1f%%  %s" % (100.0 * n / total, name))
+    print("\nanywhere on the stack (these overlap):")
+    for name, n in inclusive.most_common():
+        print("%6.1f%%  %s" % (100.0 * n / total, name))
+    print("\nthe frames most often on top:")
+    for frame, n in by_top.most_common(25):
+        print("%6.1f%%  %s" % (100.0 * n / total, frame[:150]))
+
+
+def tally(frames, kind, counts, by_top, kinds):
+    kinds[kind] += 1
+    if not frames:
+        counts["(no stack)"] += 1
+        return
+    by_top[frames[0].split("line:")[0].strip()] += 1
+    text = "\n".join(frames)
+    for name, pattern in INCLUSIVE:
+        if pattern.search(text):
+            inclusive[name] += 1
+    for frame in frames:
+        for name, pattern in BUCKETS:
+            if pattern.search(frame):
+                counts[name] += 1
+                return
+    counts["JDK and others (no lite, DuckDB or H2 frame)"] += 1
+
+
+main()

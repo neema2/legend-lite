@@ -60,7 +60,7 @@ public final class SystemDatabase {
         boolean broken;
         /** Guarded by {@link #turn}: the last run's turn was LEFT OPEN -- its transaction not rolled back, its
          *  registrations (the model's rows) in place -- for the next run that names exactly the same registrations;
-         *  any other run rolls it back before its own turn begins ({@link Leases#registering}). */
+         *  any other run rolls it back before its own turn begins ({@link #leases(java.util.Set)}). */
         boolean kept;
 
         Held(String key, Sessions.Session session) {
@@ -72,9 +72,21 @@ public final class SystemDatabase {
     private SystemDatabase() {
     }
 
-    /** A run's leases of the system databases its plan names; closed when the run ends. */
+    /** A run's leases of the system databases its plan names; closed when the run ends. The run does not say which
+     *  registrations it makes, so its turn is rolled back when it ends, and it reads no other run's rows. */
     public static Leases leases() {
-        return new Leases();
+        return new Leases(null);
+    }
+
+    /** {@link #leases()} for a run that says which registrations its plan makes on the catalog ({@code identities}:
+     *  the plan's loads on the system database, {@code TestPlan.catalogRegistrations}): its rows may be left in place
+     *  for the next run that names the same ({@link Leases}). */
+    public static Leases leases(java.util.Set<String> identities) {
+        java.util.Set<Record> keys = new java.util.LinkedHashSet<>();
+        for (String identity : identities) {
+            keys.add(PlanRunner.memoKey(identity));
+        }
+        return new Leases(java.util.Collections.unmodifiableSet(keys));
     }
 
     /** One run's leases: its turns on the catalogs its steps reach, held until {@link #close} and rolled back then. */
@@ -83,13 +95,11 @@ public final class SystemDatabase {
         /** The turns of {@link #turns} whose target runs a load of the run's own as the turn begins
          *  (PER_ACQUISITION): never left open, their load would run again over its own rows. */
         private final java.util.Set<Held> ownLoads = new java.util.HashSet<>();
-        /** The registrations the run's plan makes on the catalog, as memo keys; null where the run does not say. */
-        private java.util.@com.legend.base.Nullable Set<Record> registering;
+        /** The registrations the run's plan makes on the catalog, as memo keys; null where the run does not say
+         *  ({@link #leases()}). Told once, before the run takes any turn. */
+        private final java.util.@com.legend.base.Nullable Set<Record> registering;
 
-        private Leases() {
-        }
-
-        /**
+        /*
          * THE MODEL'S ROWS, REGISTERED ONCE FOR THE RUNS THAT SHARE THEM (the user, 2026-11-29, of the relational
          * corpus on DuckDB: 226 of its 2,613 tests took 82% of the lane's nine minutes, each registering the same
          * model's rows in the catalog and rolling them back -- 9,746 statements; "Take it now on own branch"). A run
@@ -97,20 +107,16 @@ public final class SystemDatabase {
          * {@code TestPlan.catalogRegistrations}) lets the catalog leave its turn OPEN when it ends -- the rows in
          * place, nothing rolled back -- and lets the next run that names exactly the same registrations read them
          * where they are: its registration steps find the session's memo and send nothing
-         * ({@code PlanRunner.seed}). A run that names others, or none, or does not say, rolls the open turn back
-         * before its own begins, as every run did until this.
+         * ({@code PlanRunner.seed}). A run that names others, or none, or does not say ({@link #leases()}), rolls the
+         * open turn back before its own begins, as every run did until this.
          *
          * <p>What keeps it sound: the comparison is by the loads' identities, which are their content's; a run only
          * reads the catalog (a query's constructed instances ride the query); a statement that fails in a turn rolls
          * the transaction back at once and the memo forgets ({@code SessionState.inTurn}), so a turn is left open only
          * where the memo still holds exactly what the run named; one run holds the turn at a time, as before.
          */
-        public void registering(java.util.Set<String> identities) {
-            java.util.Set<Record> keys = new java.util.HashSet<>();
-            for (String identity : identities) {
-                keys.add(PlanRunner.memoKey(identity));
-            }
-            this.registering = keys;
+        private Leases(java.util.@com.legend.base.Nullable Set<Record> registering) {
+            this.registering = registering;
         }
 
         /**
