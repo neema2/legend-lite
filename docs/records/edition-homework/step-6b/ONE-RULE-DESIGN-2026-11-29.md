@@ -79,21 +79,40 @@ for it: `key(element)`. DuckDB and Postgres hold a record there, so the key is t
 holds no record inside a list gets the key as canonical text, written by that dialect from the same table. The
 lowering never chooses text.
 
-## 5. What is deleted, and the numbers
+## 5. What is stated where today, and what is deleted
 
-To be filled from the inventory (running, scratchpad `inventory-one-rule.md`): for each of the 15 facts of the
-rule, every place it is stated today. The design is done when each fact has ONE place, and the files that held the
-others lose those lines. Expected, to be confirmed by that inventory before review:
+From the inventory (`inventory-one-rule-2026-11-29.md`, an independent read of 26 files at `3e65aee3e`, every
+line cited there). Its own estimate: about 2,700 lines state the rule's facts and about 4,900 carry values.
 
-- `Equalities`' chain of special arms for two single values becomes the first two bullets of section 4.
-- `TaggedLists`' element comparison and `MixedEncoding`'s families become the third bullet; the mixed list's
+| What the inventory found | Count |
+|---|---|
+| Places that decide "Integer and Decimal are one family, a Float is another" | about 20, across the type-checker, the lowering, the planner and the test checker |
+| Copies of "is this an exact number" | 6 (four over types, two over kind names) |
+| Copies each of "is this a date", "is this typed only when the query runs", "is this a written literal" | 4 to 7 |
+| Statements of "a date-time by its instant" | 7 arms in one method, then three more methods; one copy differs (no length test) |
+| Ways a keyed object is compared | 3: typed leaves, the text of its keys, a text stamped when it is built |
+| Ways a map is compared in any entry order | 3 |
+| Lists of "which functions compare" | 7; `removeDuplicates`, `distinct`, `isDistinct` are missing from the type-checker's, `indexOf` from the column reader's |
+| The rule for a number literal read as its neighbour's type | 2 copies with different exactness tests |
+
+**Where the code departs from the rule today** (each goes to phase 4 with its grid row): the lowering lets an
+enumeration's value meet a String where the type-checker does not; `eq` takes the rule but neither of `==`'s two
+after-steps (the same-values instruction, the empty side); `distinct` has no branch for a mixed list where
+`removeDuplicates` has one; "a String exactly" is stated nowhere (it rests on each database's default).
+
+**What the build deletes.** Each fact gets one row of the table (section 3) and every other statement of it goes:
+
+- `Equalities`' ladder for two single values (about 400 lines of facts) becomes the first two bullets of section 4.
+- `TaggedLists`' element comparison and the families (about 150 and 170) become the third bullet; the mixed list's
   carrier (tags and typed slots, which the result writers read) stays as it is.
-- `InstanceEquality` and the object half of `EqForm` become the fourth bullet.
-- The five copies of "is this an exact number", the three of "is this a date", and the type decision made in five
-  places become the table's "Meets" column.
-- The test checker asks `same` over two bound sides and writes its record (phase 2 leaves it there).
+- `InstanceEquality` and the object half of `EqForm` (about 110 and 120) become the fourth bullet; of the three
+  ways an object is compared, typed leaves and one key text for lists remain, generated from one walk.
+- The copies of the helper tests and the seven lists of comparing functions become the table's "Meets" column and
+  the one registry (`builtin/Comparisons`).
+- The test checker's own decisions about a pair (about 60 lines of facts) are phase 2's.
 
-The ledger's target is set from the inventory's counts, not guessed here.
+A first target, to be confirmed at review: the roughly 2,700 lines that state facts come down to under 1,000 (the
+table, `same`, `key`, and each dialect's writing). The plumbing is counted apart and shrinks in phase 2, not here.
 
 ## 6. The budget (gates for the build)
 
