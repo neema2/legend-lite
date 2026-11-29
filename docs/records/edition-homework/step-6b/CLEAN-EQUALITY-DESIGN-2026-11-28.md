@@ -197,3 +197,51 @@ with the session's records) said: the direction is sound, do not code from the p
 - **B:** variants in the two parts above; a number inside a variant is compared by its number.
 - **C:** 1,500 lines for the new package in step 1.
 - **D:** the finish number is restated after step 1.
+
+## Status, 2026-11-29 (scratch branch `claude/one-equality-grid`, nothing landed)
+
+Measured with today's grid (3,193 comparisons, every place), the landed code (ec4e388b3) against this branch:
+
+| Database | Landed: right everywhere / a wrong answer somewhere | This branch |
+|---|---|---|
+| DuckDB | 1,286 / 361 | 2,904 / 10 (before the last three commits) |
+| H2 | 1,178 / 266 | 1,640 / 5 |
+| SQLite | 1,301 / 379 | 2,300 / 36 |
+
+DuckDB by bucket, rows right in every place (value places; function places): single values 968/973; 821/957 --
+single-type lists 163/166; 79/81 -- pairs 93/93; 91/91 -- maps 56/57; 53/54 -- classes 25/25; 18/24 -- tables 0/52
+(right everywhere except inside a list's function, where DuckDB runs no sub-query) -- containers of classes 156/158;
+84/132 (the 48 are a deduplicated list of such containers RETURNED, a result limit, not a comparison) -- nested
+containers 120/122; 22/24 -- mixed lists 44/68 -- empties 48/56.
+
+What was built (all in `lowering/EqFunctions.java`, 445 lines, the clean class):
+- THE COMPARABLE FORM (`form`, `forms`): an object by the class it IS and its keys (a keyless one by its identity); a
+  Pair by its two forms; a List by its elements' forms; a map by its entries' forms in one order; any other value
+  itself. A layout is read from the SQL expression, never from a declared class.
+- `==` of two containers that hold a map or an object, single or lists, where they stand (`sameByForm`,
+  `sameObjectLists`); `hasSameElements` (`sameElementsByForm`); in, contains, indexOf, removeDuplicates, distinct,
+  isDistinct (`overForms`).
+- A comparison inside a list's function is compared where it stands (`planner.RootComparison`).
+- A test's assert over a value no typed rows carry (a container holding a map or an object, a container in a
+  container) judges the product's own comparison, on both judges. NOTE for the user: this makes the host judge not
+  independent for those shapes (tenet 5); before, they were refused or wrong.
+- A Decimal key by its number in both object canons.
+Deleted: `InstanceEquality`'s contains, removeDuplicates, isDistinct, indexOf, collectionsEqual (509 -> 307 lines).
+The counted comparison files are about 13,580 lines (landed: 13,645).
+
+Left, in order:
+1. H2 (and every database with no list functions): `LIST_TRANSFORM`, `LIST_POSITION`, `LIST_FILTER` with an index,
+   `LIST_SORT`, `LIST_ZIP`, `MAP_KEYS` are refused by the dialect, so about 1,250 cells that answered (often wrongly)
+   now refuse by name. The dialects' work, the scale-out step.
+2. Values typed when the query runs inside the list functions (an author's `->cast(@Any)`, a mixed pair): 136 rows,
+   30 with a wrong answer. Carrying the upcast's kind everywhere (a one-candidate tagged value at the cast) was tried
+   and reverted: it fixed 22 wrong rows and broke more consumers than it fixed ("a tagged value reached the renderer").
+3. Objects inside a mixed list or a list typed Any: 24 rows, 10 wrong (compared as records, or refused when run).
+4. Two tables compared inside a list's function on DuckDB: hoist the statement out of the function where it reads
+   nothing of the element.
+5. Variants (ruling B): the Java reference and the per-database benchmark first.
+6. The ledger: a pin of its own for `EqFunctions`; the doors' shared steps to the doors' file (ruling A).
+
+Tools (scratchpad of the session that built this): `whole.sh <label>` (the whole grid on DuckDB, about 3 minutes),
+`tally.py` / `tally2.py` (by bucket, value and function places), `cmpbase.py` (cell by cell against another run),
+a baseline tree at ec4e388b3 with today's grid.
