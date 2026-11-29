@@ -26,6 +26,7 @@ them, and they move no pin.
 | `spike-b/b_full.patch.txt` | Everything, both spikes and the scratch test, as `git diff` from the plan's first commit to the scratch branch's head (`claude/step9-plan-spike-xm1q5`) |
 | `SpikeThirdSeamProbeTest.java.txt` | The scratch test of section 6 |
 | `logs/` | The summary lines of each Bazel run named below, and the per-target test counts of the three full rounds |
+| `logs/product-door-swap.txt` | Section 6: which product-feature tests the product's door answers |
 
 ## 0. Bazel in the container
 
@@ -176,7 +177,25 @@ database) four queries over a model with a one-expression function and a two-sta
 answers (`logs/third-seam-probe.txt`): 8, 8, 9, and the rows 4, 6, 8. The product's door answers a call to a
 function of two statements without the rewrites. Not asked: a callee that writes or asserts, and `validate(...)`.
 
-## 6. The first draft's source graphs
+## 6. Which of the moved tests test the product (the user's rule of 2026-11-29; plan section 0c.2)
+
+Seventeen of the 64 moved files test a product feature and reach the test runner only through the test door's
+helper, `testing/Program`. In the eleven that name nothing else of the test runner, every `Program.last(` was
+replaced by `com.legend.testing.Lean.run(` (the product door's helper: same arguments, same result type), the files
+were taken off the moved list, and
+
+```
+bazel test //core:core_tests_compiler //core:core_tests_exec //core:core_tests_integration //core:core_tests_resolver \
+    --test_filter='PctFunctionSuppressionTest|AuditTier1PipelineTest|ExecuteFrameTest|ExecuteInDbDuckDbTest|ExecuteInDbProbeCountTest|Phase1AuditTest|MetamodelMappingStoreTest|MetamodelStoreSubstitutionTest|MetamodelStoreTest|StagedRowsTest|ResolveDeepEmptinessProbeTest'
+```
+
+was run on the scratch branch (`claude/step9-plan-spike-xm1q5` at `aaef4de77`). `logs/product-door-swap.txt` is
+its result, class by class, with the first words of each kind of failure: 32 of the 65 tests pass through the
+product's door; 33 are refused by it by name, because their body holds a statement only a test may write (an
+`executeInDb`'s SQL, an effect, a let-bound `execute(...)`, an assert). The six files that pass an option or read a
+report only the test door's helper has were not tried.
+
+## 7. The first draft's source graphs
 
 The plan's section 1 was measured before Bazel was set up, by scripts over the source text (comments stripped, fully
 qualified names matched): which package names which (section 1.6's table), and the judge split (`judge-split.txt`).
