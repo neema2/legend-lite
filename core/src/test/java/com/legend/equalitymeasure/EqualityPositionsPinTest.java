@@ -62,12 +62,23 @@ class EqualityPositionsPinTest {
      * what each is made of. First set 2026-11-29 at {@code e8112783a}: on H2 the first number is 589 more than on
      * the landed code (1,178 -> 1,767 minus what got better: the whole-side forms' deletion left H2, whose dialect
      * has no list encoding, refusing what they answered -- the list's entry H1, the user's order "DuckDB first").
+     *
+     * <p><b>Moved 2026-11-29, the plan's phase 0</b> (the user, to the plan whose phase 0 puts "the two features that
+     * broke the real suites back to their landed behaviour": "Go"). No comparison pinned before answers worse but
+     * the twelve of the reverted feature. DuckDB 141 -> 167: fourteen are seven comparisons the grid did not ask
+     * before, each counted among the values and among the functions (a table's Decimal column, four; a List inside
+     * a mixed list, two; a day cast to Number beside an Integer), and twelve are an object, or a Pair, inside a
+     * mixed list, refused by name again where the reverted feature answered (the landed code answered false for
+     * every one; phase 4 builds it without changing the carrier). The wrong lines 12 -> 15 and the contradictions
+     * 8 -> 10 are all in the new comparisons, and all older than this branch: a table literal's Decimal column read
+     * with no decimal places by the host checker, and a comparison that answers where the cast beside it raises.
+     * H2 1,767 -> 1,777 and 39 -> 40: the same new comparisons. SQLite left the measure (the user, 2026-11-29: "we
+     * can skip sqllite for this whole thing"): it has no number here and no baseline lines.
      */
     private static final java.util.Map<String, int[]> BURN_DOWN = java.util.Map.of(
             // {not right in every place, wrong-answer lines, contradicting comparisons}
-            "DuckDB", new int[] {141, 12, 8},
-            "H2", new int[] {1_767, 39, 29},
-            "SQLite", new int[] {1_009, 135, 103});
+            "DuckDB", new int[] {167, 15, 10},
+            "H2", new int[] {1_777, 40, 29});
 
     @Test
     void theBurnDownOnlyGoesDown() throws Exception {
