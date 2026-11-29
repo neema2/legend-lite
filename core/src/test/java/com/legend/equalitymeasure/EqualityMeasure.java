@@ -28,6 +28,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -1122,6 +1123,7 @@ public final class EqualityMeasure {
             valuePositions(out, pool, Files.readString(model, StandardCharsets.UTF_8), only);
             functionPositions(out, pool, Files.readString(model, StandardCharsets.UTF_8), only);
             storePositions(out, pool, Files.readString(storeModel, StandardCharsets.UTF_8), only);
+            tablePositions(out, pool, Files.readString(storeModel, StandardCharsets.UTF_8), only);
         } finally {
             pool[0].shutdownNow();
         }
@@ -1331,6 +1333,13 @@ public final class EqualityMeasure {
      * pair is true for are computed from the table's five rows (positions-store-model.txt).
      */
     private static void storeColumnPairs(List<StoreSides> out) {
+        storeColumnPairs(out, false);
+    }
+
+    /** {@code member}: the pair's sides are the two columns' names, and an exact pair's expected rows carry {@code
+     *  ;member=} and the rows a MEMBERSHIP is true for (the equality's, less the rows where both hold nothing: a
+     *  value that is not there is in no table). */
+    private static void storeColumnPairs(List<StoreSides> out, boolean member) {
         String[] names = {"i", "d", "f", "s", "day", "at"};
         String[] kinds = {"Integer", "Decimal", "Float", "String", "day", "date-time"};
         // (each column's five values, as numbers or texts that are equal where the values are; null: none)
@@ -1355,8 +1364,12 @@ public final class EqualityMeasure {
                         same.add(String.valueOf(row + 1));
                     }
                 }
-                out.add(new StoreSides("columns: " + kinds[a] + " and " + kinds[b], exact ? String.join(",", same)
-                        : "N@" + String.join(",", bothNone), "$r." + names[a], "$r." + names[b]));
+                List<String> held = new ArrayList<>(same);
+                held.removeAll(bothNone);
+                String expected = exact ? String.join(",", same) + (member ? ";member=" + String.join(",", held) : "")
+                        : "N@" + String.join(",", bothNone);
+                out.add(new StoreSides("columns: " + kinds[a] + " and " + kinds[b], expected,
+                        member ? names[a] : "$r." + names[a], member ? names[b] : "$r." + names[b]));
             }
         }
     }
@@ -1421,6 +1434,93 @@ public final class EqualityMeasure {
             batch.writeTo(w);
         }
         System.err.printf("store positions: %d runs in %.0f s%n", runs, (System.nanoTime() - t0) / 1e9);
+    }
+
+    /**
+     * THE TABLE OPERATIONS (phase 1, 2026-11-29; the burn-down list's B2 and N5): two COLUMNS of the store's table
+     * compared by an operation over tables, each body answering the ids of the rows the two columns are the same
+     * in. Three kinds of place: a comparison WRITTEN over two tables' rows (a join's and an asOfJoin's condition); a
+     * MEMBERSHIP of one column's value in the other's table ({@code in}, {@code equalAny}, {@code tdsContains} --
+     * true for the same rows, less those where both hold nothing); and the two columns UNITED into one
+     * ({@code concatenate}) and then grouped, deduplicated, partitioned or ranked, where the rule answers as it
+     * does for values typed when the query runs. A pivot's keys are not asked: its answer's columns are data.
+     */
+    private static List<StoreSides> tableSidesList() {
+        List<StoreSides> out = new ArrayList<>(List.of(
+                new StoreSides("columns: two Integers", "1,5;member=1", "i", "i2"),
+                new StoreSides("columns: two Strings", "1,5;member=1", "s", "s2")));
+        storeColumnPairs(out, true);
+        return out;
+    }
+
+    private static List<StorePosition> tablePositionList() {
+        java.util.function.UnaryOperator<String> left = l -> "t::R.all()->project(~[id: r|$r.id, l: r|$r." + l + "])";
+        java.util.function.UnaryOperator<String> right =
+                r -> "t::R.all()->project(~[id2: r|$r.id, r: r|$r." + r + "])";
+        java.util.function.BinaryOperator<String> united = (l, r) -> "t::R.all()->project(~[id: r|$r.id, v: r|$r." + l
+                + "])->concatenate(t::R.all()->project(~[id: r|$r.id, v: r|$r." + r + "]))";
+        java.util.function.BinaryOperator<String> ofItsRow =
+                (r, column) -> right.apply(r) + "->filter(b|$b.id2 == $a.id)->select(~" + column + ")";
+        String on = "{a, b | ($a.id == $b.id2) && ($a.l == $b.r)}";
+        String ranked = "->groupBy(~id, ~m: x|$x.k : y|$y->max())->filter(x|$x.m == 1)->select(~id)}";
+        return List.of(
+                new StorePosition("table-join", false, (l, r) -> "{|" + left.apply(l) + "->join(" + right.apply(r)
+                        + ", JoinKind.INNER, " + on + ")->select(~id)}"),
+                // (over the table itself: a class's query under an asOfJoin is refused by name)
+                new StorePosition("table-asof-join", false, (l, r) -> "{|#>{t::DB.R}#->select(~[ID, "
+                        + l.toUpperCase(Locale.ROOT) + "])->rename(~ID, ~id)->rename(~" + l.toUpperCase(Locale.ROOT)
+                        + ", ~l)->asOfJoin(#>{t::DB.R}#->select(~[ID, " + r.toUpperCase(Locale.ROOT)
+                        + "])->rename(~ID, ~id2)->rename(~" + r.toUpperCase(Locale.ROOT) + ", ~r), {a, b | $a.id >= $b.id2}, "
+                        + on + ")->filter(x | $x.id2->isNotEmpty())->select(~id)}"),
+                new StorePosition("table-in", false, (l, r) -> "{|" + left.apply(l) + "->filter(a | $a.l->in("
+                        + ofItsRow.apply(r, "r") + "))->select(~id)}"),
+                new StorePosition("table-equalAny", false, (l, r) -> "{|" + left.apply(l)
+                        + "->filter(a | $a.l->equalAny(" + ofItsRow.apply(r, "r") + "))->select(~id)}"),
+                new StorePosition("table-tdsContains", false, (l, r) -> "{|t::R.all()->filter(r | $r->tdsContains([r | $r."
+                        + l + "], t::R.all()->filter(x | $x.id == $r.id)->project([x|$x." + r
+                        + "],['v'])))->project([r|$r.id],['id'])}"),
+                new StorePosition("table-group-key", false, (l, r) -> "{|" + united.apply(l, r)
+                        + "->groupBy(~[id, v], ~n: x|$x.id : y|$y->count())->filter(x|$x.n == 2)->select(~id)}"),
+                new StorePosition("table-distinct", false, (l, r) -> "{|" + united.apply(l, r)
+                        + "->distinct()->groupBy(~id, ~n: x|$x.id : y|$y->count())->filter(x|$x.n == 1)->select(~id)}"),
+                new StorePosition("table-partition", false, (l, r) -> "{|" + united.apply(l, r)
+                        + "->extend(over(~[id, v]), ~n:{p,w,r|$r.id}:y|$y->count())->filter(x|$x.n == 2)->select(~id)"
+                        + "->distinct()}"),
+                new StorePosition("table-rank-tie", false, (l, r) -> "{|" + united.apply(l, r)
+                        + "->extend(over(~id, ~v->ascending()), ~k:{p,w,r|$p->rank($w,$r)})" + ranked),
+                new StorePosition("table-dense-rank-tie", false, (l, r) -> "{|" + united.apply(l, r)
+                        + "->extend(over(~id, ~v->ascending()), ~k:{p,w,r|$p->denseRank($w,$r)})" + ranked));
+    }
+
+    private static void tablePositions(Path out, ExecutorService[] pool, String text,
+            @com.legend.base.Nullable Pattern only) throws IOException {
+        long t0 = System.nanoTime();
+        int runs = 0;
+        Contexts contexts = new Contexts(db -> text.replace("%s", db.name()));
+        Batch batch = new Batch();
+        try (PrintWriter w = new PrintWriter(Files.newBufferedWriter(out.resolve("positions-tables.tsv"),
+                StandardCharsets.UTF_8))) {
+            w.println("comparison\texpected\tleft\tright\tposition\tnegated\tdatabase\toutcome\tanswer");
+            for (DatabaseType db : DATABASES) {
+                if (!TestBackends.of(db).inProcess()) {
+                    continue;
+                }
+                for (StoreSides s : tableSidesList()) {
+                    if (only != null && !only.matcher(s.id()).find()) {
+                        continue;
+                    }
+                    for (StorePosition p : tablePositionList()) {
+                        String body = p.body().apply(s.left(), s.right());
+                        batch.ask(() -> answer(contexts.of(db), body, db, "t::RT"),
+                                o -> String.join("\t", s.id(), s.expected(), clean(s.left()), clean(s.right()), p.id(),
+                                        String.valueOf(p.negated()), db.name(), o.kind(), clean(o.detail())));
+                        runs++;
+                    }
+                }
+            }
+            batch.writeTo(w);
+        }
+        System.err.printf("table positions: %d runs in %.0f s%n", runs, (System.nanoTime() - t0) / 1e9);
     }
 
     /** {@code body}'s answer on {@code db}: a body with no assert, which the test planner plans as a product query

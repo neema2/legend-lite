@@ -54,7 +54,13 @@ final class PositionReport {
     // type variable takes both types -- the rule answers there when the query runs, as it does for the two above)
     private static final Set<String> RUN_TIME_PLACES = Set.of("function-any", "filter-function-any",
             "removeDuplicates", "isDistinct", "distinct", "removeDuplicatesBy", "removeDuplicates-by-a-function",
-            "union", "map-key-found", "map-keys-are-one");
+            "union", "map-key-found", "map-keys-are-one",
+            // (the table operations over two columns united into one: the column's type is the two kinds' common
+            // one, so the rule answers when the query runs)
+            "table-group-key", "table-distinct", "table-partition", "table-rank-tie", "table-dense-rank-tie");
+    /** A membership of one column's value in another's table: true for the rows an equality is true for, less the
+     *  rows where both hold nothing ({@code x;member=y}). */
+    private static final Set<String> MEMBER_PLACES = Set.of("table-in", "table-equalAny", "table-tdsContains");
     private static final Set<Integer> ALL_ROWS = Set.of(1, 2, 3, 4, 5);
     /** The exact shapes of an answer (the JSON rows a run writes): one row of one Boolean; rows of an id; rows of an
      *  id and a two-valued "same". */
@@ -105,6 +111,10 @@ final class PositionReport {
         if (Files.exists(out.resolve("positions-store.tsv"))) {
             section(md, totals, kinds, "store", "A store's rows: a comparison that reads the row it stands in",
                     read(out.resolve("positions-store.tsv")), true);
+        }
+        if (Files.exists(out.resolve("positions-tables.tsv"))) {
+            section(md, totals, kinds, "tables", "Table operations: two columns compared by a join, a membership, a"
+                    + " group, a distinct, a partition or a rank", read(out.resolve("positions-tables.tsv")), true);
         }
         Files.writeString(out.resolve("positions.md"), md, StandardCharsets.UTF_8);
         // the counts, for a status line: 'right everywhere' should only rise, every other column only fall
@@ -276,6 +286,13 @@ final class PositionReport {
                 return "R";
             }
             expected = expected.replace(";generic=R", "");
+        }
+        int member = expected.indexOf(";member=");
+        if (member >= 0) {
+            if (MEMBER_PLACES.contains(place.split(" ")[0])) {
+                return expected.substring(member + ";member=".length());
+            }
+            expected = expected.substring(0, member);
         }
         int at = expected.indexOf('@');
         if (at >= 0) {
