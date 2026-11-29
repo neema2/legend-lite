@@ -3,6 +3,7 @@
 
 package com.legend.lowering;
 
+import com.legend.compiler.element.type.EqualityFacts;
 import com.legend.compiler.element.type.PlatformTypes;
 import com.legend.compiler.element.type.Type;
 import com.legend.compiler.spec.typed.TypedCollection;
@@ -165,11 +166,7 @@ final class Equalities {
     /** Whether two sides of these types are dates of which one at least is typed the abstract Date: compared by the
      *  forms of their holdings ({@link EqForm#dateForm}). */
     static boolean datesReadByTheirForms(Type lt, Type rt) {
-        return aDate(lt) && aDate(rt) && (lt == Type.Primitive.DATE || rt == Type.Primitive.DATE);
-    }
-
-    private static boolean aDate(Type t) {
-        return t == Type.Primitive.DATE || t == Type.Primitive.STRICT_DATE || t == Type.Primitive.DATE_TIME;
+        return EqualityFacts.aDate(lt) && EqualityFacts.aDate(rt) && (lt == Type.Primitive.DATE || rt == Type.Primitive.DATE);
     }
 
     /** {@code n}'s two sides, both typed the abstract Date, compared by {@code same} over the lists of their forms
@@ -221,7 +218,7 @@ final class Equalities {
         // of slice 5, finding 1: without them two written lists of Strings under hasSameElements, which the
         // planner's statement answered until then, were refused on every such database)
         boolean rows = boundSides || same == SqlFn.SAME_IN_ANY_ORDER || !written
-                || SideEqualities.exactNumber(valueType(n.args().get(0)));
+                || EqualityFacts.exactNumber(valueType(n.args().get(0)));
         // (each side's rows read as its VALUE is compared: a day or a date-time by its instant, a text carried as
         // written parsed, a held one in the database's one form -- SideEqualities.instants, the reading the planner's
         // own statement gave these sides; review 4 of slice 3a, blocker 1: the raw rows met a text against a
@@ -380,7 +377,7 @@ final class Equalities {
             // Covers both a full-precision opposite side AND a
             // different-precision partial (whose static type is
             // also Date) — never equal.
-            if (isFullPrecisionDate(other)) {
+            if (EqualityFacts.aDate(other)) {
                 return new SqlExpr.BoolLit(false);
             }
             // A Date is never equal to a NON-date kind — the
@@ -440,7 +437,7 @@ final class Equalities {
         // having been kept for its types). A value read through such a let against a COLUMN is not caught here: the
         // literal rule below reads it as the column's type (review 4 of slice 3a, note 9: open)
         boolean bothWritten = literal(l) && literal(r);
-        if (!bothWritten && !(typedAtRunTime(l) || typedAtRunTime(r))) {
+        if (!bothWritten && !(EqualityFacts.declaredOpen(l.info().type()) || EqualityFacts.declaredOpen(r.info().type()))) {
             return null;
         }
         // each side's kind where the query's own TEXT names it (MixedEncoding.kindThroughUpcasts: its Pure type, the
@@ -528,7 +525,7 @@ final class Equalities {
         // `f(v: Float[1]) { $v->in([0, 1]) }` called as f(1.0) arrives here as two literals of two families, the
         // whole numbers left as written because every database reads them as the Float exactly. Read as "two kinds
         // named by the text" it answered false; LiteralRuleAnswersTest, the first full round of slice 5)
-        if (n.pos() != null && (bothWritten || typedAtRunTime(listSpec) || typedAtRunTime(needleSpec))) {
+        if (n.pos() != null && (bothWritten || EqualityFacts.declaredOpen(listSpec.info().type()) || EqualityFacts.declaredOpen(needleSpec.info().type()))) {
             String elements = MixedEncoding.kindOfElements(listSpec);
             String sought = MixedEncoding.kindThroughUpcasts(needleSpec);
             boolean numbers = elements != null && sought != null && MixedEncoding.numberTypePlace(elements) >= 0
@@ -614,11 +611,6 @@ final class Equalities {
                     new SqlExpr.ScalarSubquery(rows)), guard.args().get(1));
         }
         return lowered;
-    }
-
-    private static boolean typedAtRunTime(TypedSpec side) {
-        Type t = side.info().type();
-        return t == Type.Primitive.NUMBER || t == Type.Primitive.DATE || PlatformTypes.isAny(t);
     }
 
     private static boolean literal(TypedSpec side) {
@@ -834,12 +826,6 @@ final class Equalities {
     /** Whether {@code e}'s SQL type is known to be {@code type}. */
     static boolean carriedAs(SqlExpr e, SqlType type) {
         return e.type() instanceof com.legend.sql.TypeFact.Typed t && t.type() == type;
-    }
-
-    /** A date type whose VALUES are always full-precision (columns, full literals). */
-    private static boolean isFullPrecisionDate(Type t) {
-        return t == Type.Primitive.STRICT_DATE || t == Type.Primitive.DATE_TIME
-                || t == Type.Primitive.DATE;
     }
 
     /** Equality where a side is a tagged value or a tagged list (track L); null where neither is. */

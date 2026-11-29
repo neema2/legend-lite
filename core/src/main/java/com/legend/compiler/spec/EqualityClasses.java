@@ -6,6 +6,7 @@ package com.legend.compiler.spec;
 import com.legend.builtin.Pure;
 import com.legend.compiler.element.ModelContext;
 import com.legend.compiler.element.TypedFunction;
+import com.legend.compiler.element.type.EqualityFacts;
 import com.legend.compiler.element.type.PlatformTypes;
 import com.legend.compiler.element.type.Type;
 import com.legend.compiler.spec.typed.TypedCrossTypeComparison;
@@ -149,14 +150,14 @@ public final class EqualityClasses {
     private static Type held(TypedSpec side) {
         Type t = side.info().type();
         if (side instanceof com.legend.compiler.spec.typed.TypedCast c && !c.wire() && c.target().equals(t)
-                && declaredOpen(t)) {
+                && EqualityFacts.declaredOpen(t)) {
             // (a cast DOWN from Any names no held type either: its source's is Any, which has no class here)
             return held(c.source());
         }
         // (what only keeps, reorders or picks among the values it is given holds what they hold -- step 6B, slice 5:
         // read at the upcast alone, [2, 1]->cast(@Number)->sort()->at(0) against a Float inside a function of Any
         // was the database's own = and answered true, where the same written in the query answered false)
-        TypedSpec of = declaredOpen(t) ? valuesOf(side) : null;
+        TypedSpec of = EqualityFacts.declaredOpen(t) ? valuesOf(side) : null;
         return of == null ? t : held(of);
     }
 
@@ -191,7 +192,7 @@ public final class EqualityClasses {
             Optional<Type[]> exactOnly = Optional.empty();
             for (int i = 0; i < gl.arguments().size(); i++) {
                 Optional<Type[]> inside = differing(gl.arguments().get(i), gr.arguments().get(i), ctx);
-                if (inside.isPresent() && !(exactNumber(inside.get()[0]) && exactNumber(inside.get()[1]))) {
+                if (inside.isPresent() && !(EqualityFacts.exactNumber(inside.get()[0]) && EqualityFacts.exactNumber(inside.get()[1]))) {
                     return inside;
                 }
                 exactOnly = inside.isPresent() ? inside : exactOnly;
@@ -216,11 +217,7 @@ public final class EqualityClasses {
     private static boolean outside(Type family, Optional<Type> other) {
         return other.isPresent() && (family == Type.Primitive.DATE && other.get() != Type.Primitive.STRICT_DATE
                 && other.get() != Type.Primitive.DATE_TIME || family == Type.Primitive.NUMBER
-                && !exactNumber(other.get()) && other.get() != Type.Primitive.FLOAT);
-    }
-
-    private static boolean exactNumber(Type t) {
-        return t == Type.Primitive.INTEGER || t == Type.Primitive.DECIMAL;
+                && !EqualityFacts.exactNumber(other.get()) && other.get() != Type.Primitive.FLOAT);
     }
 
     /** The two types by which values of {@code l} and of {@code r} can never be equal under the product's rule, or
@@ -228,7 +225,7 @@ public final class EqualityClasses {
      *  question the rule asks of a comparison it reads, for a caller that compares two sides it plans itself
      *  ({@code hasSameElements}, {@code planner.RootComparison}). */
     public static Optional<Type[]> neverEqual(Type l, Type r, ModelContext ctx) {
-        return differing(l, r, ctx).filter(d -> !(exactNumber(d[0]) && exactNumber(d[1])));
+        return differing(l, r, ctx).filter(d -> !(EqualityFacts.exactNumber(d[0]) && EqualityFacts.exactNumber(d[1])));
     }
 
     /** {@code call}, the application of {@code chosen} to {@code args}, as a comparison whose sides' types are known
@@ -247,19 +244,11 @@ public final class EqualityClasses {
         // sides are a type variable's values, which each call fixes
         return Optional.of(new com.legend.compiler.spec.typed.TypedRunTimeComparison(call, comparison.kind(),
                 comparison.operator(), NumberLiterals.written(args.get(0)), NumberLiterals.written(args.get(1)),
-                !declaredOpen(args.get(0).info().type()) && !declaredOpen(args.get(1).info().type()), null));
-    }
-
-    /** Whether {@code t} is a type its author declared open: any number, any date, anything -- values compared by
-     *  the types they hold when the query runs. */
-    static boolean declaredOpen(Type t) {
-        return t == Type.Primitive.NUMBER || t == Type.Primitive.DATE
-                || t instanceof Type.ClassType c && PlatformTypes.isAny(c);
+                !EqualityFacts.declaredOpen(args.get(0).info().type()) && !EqualityFacts.declaredOpen(args.get(1).info().type()), null));
     }
 
     private static boolean filledAtTheCall(Type t) {
-        return t == Type.Primitive.NUMBER || t == Type.Primitive.DATE || t instanceof Type.TypeVar
-                || t instanceof Type.ClassType c && PlatformTypes.isAny(c);
+        return EqualityFacts.declaredOpen(t) || t instanceof Type.TypeVar;
     }
 
     /** Whether one value can be of both classes: one is the other's subtype, or they share a subclass (B3 step 5a's

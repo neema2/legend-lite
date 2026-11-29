@@ -4,8 +4,7 @@
 package com.legend.lowering;
 
 import com.legend.builtin.Pure;
-import com.legend.compiler.element.type.PlatformTypes;
-import com.legend.compiler.element.type.Type;
+import com.legend.compiler.element.type.EqualityFacts;
 import com.legend.compiler.spec.typed.TypedCDecimal;
 import com.legend.compiler.spec.typed.TypedCFloat;
 import com.legend.compiler.spec.typed.TypedCInteger;
@@ -126,7 +125,7 @@ final class HeldKinds {
             return;   // (kinds this rule does not read: a text against a number through an Any, a partial date)
         }
         boolean aColumn = args.get(0) instanceof SqlExpr.Column || args.get(1) instanceof SqlExpr.Column;
-        if (!open(l.info().type()) && !open(r.info().type()) && !(dates && aColumn)) {
+        if (!EqualityFacts.declaredOpen(l.info().type()) && !EqualityFacts.declaredOpen(r.info().type()) && !(dates && aColumn)) {
             // two declared types: the typer's rule answered it. (A day against a date-time is read here even so
             // where a side is a COLUMN: a property declared the abstract Date reaches the lowering typed as its
             // column -- the store's resolution gives it the day or the date-time its column holds. Two written
@@ -150,12 +149,7 @@ final class HeldKinds {
      *  without the cast). */
     private static boolean upcast(TypedSpec side) {
         return side instanceof com.legend.compiler.spec.typed.TypedCast c && !c.wire()
-                && !open(c.source().info().type());
-    }
-
-    private static boolean open(Type t) {
-        return t == Type.Primitive.NUMBER || t == Type.Primitive.DATE
-                || t instanceof Type.ClassType c && PlatformTypes.isAny(c);
+                && !EqualityFacts.declaredOpen(c.source().info().type());
     }
 
     /** Whether {@code kind} is a day's or a date-time's (at any written precision). */

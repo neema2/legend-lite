@@ -124,7 +124,10 @@ class OneEqualityLedgerTest {
     // 12,793 -> 12,773 (the same day, phase 2's second deletion: the test checker's own statement of which two plain
     // types can never be the same -- its families of exact numbers and of dates -- is the type-checker's answer,
     // EqualityClasses.neverEqual, asked in the three places it decided).
-    private static final int LINES = 12_773;
+    // 12,773 -> 12,734 (the same day, phase 3's first step: the rule's facts about types -- an exact number, a
+    // number's place, a date, a type declared open -- are stated once, in EqualityFacts, and the eight copies in the
+    // type-checker, the lowering and the planner are deleted).
+    private static final int LINES = 12_734;
 
     /** The ceiling of the CLEAN equality's own classes ({@link #CLEAN_EQUALITY}), counted apart from the
      *  old code (the user, 2026-11-28: "Yes own pin for new classes"; the ceiling ruled the same day with the design,
@@ -136,7 +139,10 @@ class OneEqualityLedgerTest {
      *  {@code EqFunctions} on 2026-11-29): the comparable form of each kind, "the same" and the functions over it,
      *  the values typed when the query runs, and a side bound to its rows. */
     private static final List<String> CLEAN_EQUALITY = List.of("lowering/EqForm.java", "lowering/EqSame.java",
-            "lowering/EqTagged.java", "lowering/EqOverRows.java");
+            "lowering/EqTagged.java", "lowering/EqOverRows.java",
+            // (phase 3, 2026-11-29: the rule's facts about types, stated once -- counted with the clean classes so
+            // that what moves out of the old code is still counted)
+            "compiler/element/type/EqualityFacts.java");
 
     /** The lines of the compatibility doors' comparison rules ({@code lowering/AsWritten.java}) and of the relation
      *  they compare by ({@code lowering/KindFamilies.java}): every line of comparison code that is not lite's own

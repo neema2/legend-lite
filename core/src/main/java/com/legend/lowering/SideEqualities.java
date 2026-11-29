@@ -5,6 +5,7 @@ package com.legend.lowering;
 
 import com.legend.compiler.element.EqualityKeys;
 import com.legend.compiler.element.ModelContext;
+import com.legend.compiler.element.type.EqualityFacts;
 import com.legend.compiler.element.type.PlatformTypes;
 import com.legend.compiler.element.type.Type;
 import com.legend.compiler.spec.typed.TypedSpec;
@@ -1027,7 +1028,7 @@ public final class SideEqualities {
         // (slice 3's first kinds, 2026-11-28: a Boolean, a Float, a day and a date-time on both sides -- a
         // database's typed list of each compares its values, a date-time by its instant; and a side the types say
         // holds nothing, the written empty list, against a list of any of these kinds)
-        return exactNumber(left) && exactNumber(right)
+        return EqualityFacts.exactNumber(left) && EqualityFacts.exactNumber(right)
                 || left.equals(right) && (plainKind(left) || left instanceof Type.EnumType
                         || left == Type.Primitive.DATE)
                 || PlatformTypes.isNil(left) && plainKind(right) || PlatformTypes.isNil(right) && plainKind(left);
@@ -1061,20 +1062,17 @@ public final class SideEqualities {
 
     /** A kind whose values a database's typed list holds as the values themselves. */
     private static boolean plainKind(Type kind) {
-        return exactNumber(kind) || kind == Type.Primitive.STRING || kind == Type.Primitive.BOOLEAN
+        return EqualityFacts.exactNumber(kind) || kind == Type.Primitive.STRING || kind == Type.Primitive.BOOLEAN
                 || kind == Type.Primitive.FLOAT || kind == Type.Primitive.STRICT_DATE
                 || kind == Type.Primitive.DATE_TIME;
     }
 
     /** Whether {@code kind} is an exact number's: an Integer's or a Decimal's (the two are equal by their value). */
-    public static boolean exactNumber(Type kind) {
-        return kind == Type.Primitive.INTEGER || kind == Type.Primitive.DECIMAL || kind instanceof Type.PrecisionDecimal;
-    }
 
     /** Whether values of kind {@code a} and of kind {@code b} are compared by their value: one kind, or two exact
      *  numbers' (an Integer's and a Decimal's; the user's ruling of 2026-11-27). Any other two kinds are never equal. */
     public static boolean oneValueKind(Type a, @com.legend.base.Nullable Type b) {
-        return a.equals(b) || b != null && exactNumber(a) && exactNumber(b);
+        return a.equals(b) || b != null && EqualityFacts.exactNumber(a) && EqualityFacts.exactNumber(b);
     }
 
     private static boolean wholeNumber(SqlType t) {
@@ -1392,7 +1390,7 @@ public final class SideEqualities {
             boolean both = !schemasDiffer && i < aKinds.size();
             boolean twoKinds = both
                     && !java.util.Objects.equals(typedClass(eKinds.get(i)), typedClass(aKinds.get(i)));
-            boolean bothExact = both && exactNumber(eKinds.get(i)) && exactNumber(aKinds.get(i));
+            boolean bothExact = both && EqualityFacts.exactNumber(eKinds.get(i)) && EqualityFacts.exactNumber(aKinds.get(i));
             boolean exact = twoKinds && bothExact;
             tagged.add(twoKinds && !exact);
             // carried as one type: an Integer column beside a Decimal one (two exact numbers), and two Decimal

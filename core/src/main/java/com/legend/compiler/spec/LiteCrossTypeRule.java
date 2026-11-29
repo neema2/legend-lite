@@ -3,6 +3,7 @@
 
 package com.legend.compiler.spec;
 
+import com.legend.compiler.element.type.EqualityFacts;
 import com.legend.compiler.spec.typed.TypedCrossTypeComparison;
 import com.legend.compiler.spec.typed.TypedSpec;
 
@@ -51,7 +52,7 @@ public final class LiteCrossTypeRule implements CrossTypeRule {
      *  error, as before, and a written literal still reads as the other side's type where nothing is lost). Such a
      *  comparison is the comparison itself: the database compares the two values exactly. */
     private static boolean exact(TypedCrossTypeComparison crossing) {
-        if (!exactNumber(crossing.left()) || !exactNumber(crossing.right())) {
+        if (!EqualityFacts.exactNumber(crossing.left()) || !EqualityFacts.exactNumber(crossing.right())) {
             return false;
         }
         if (crossing.comparison() instanceof com.legend.compiler.spec.typed.TypedNativeCall call
@@ -65,11 +66,6 @@ public final class LiteCrossTypeRule implements CrossTypeRule {
             }
         }
         return true;
-    }
-
-    private static boolean exactNumber(com.legend.compiler.element.type.Type t) {
-        return t == com.legend.compiler.element.type.Type.Primitive.INTEGER
-                || t == com.legend.compiler.element.type.Type.Primitive.DECIMAL;
     }
 
     @Override
@@ -167,8 +163,8 @@ public final class LiteCrossTypeRule implements CrossTypeRule {
             }
         }
         if (marked.fixedByTheCall() && (EqualityClasses.crossing(call.callee(), call.args(), ctx).isPresent()
-                || !EqualityClasses.declaredOpen(call.args().get(0).info().type())
-                && !EqualityClasses.declaredOpen(call.args().get(1).info().type()))) {
+                || !EqualityFacts.declaredOpen(call.args().get(0).info().type())
+                && !EqualityFacts.declaredOpen(call.args().get(1).info().type()))) {
             // the caller's own columns, a type variable's values: this call makes the function compare two types,
             // which is the mistake a comparison written in the query is -- refused here, where the types are known
             throw crossing.refusalAtTheCall(marked.function());
@@ -218,7 +214,7 @@ public final class LiteCrossTypeRule implements CrossTypeRule {
                     .allMatch(LiteCrossTypeRule::harmless);
             // (an upcast, or the compiler's own conformance cast: a cast DOWN can fail, so it is evaluated)
             case com.legend.compiler.spec.typed.TypedCast cast -> (cast.wire()
-                    || EqualityClasses.declaredOpen(cast.target())) && harmless(cast.source());
+                    || EqualityFacts.declaredOpen(cast.target())) && harmless(cast.source());
             case com.legend.compiler.spec.typed.TypedCollection list -> list.elements().stream()
                     .allMatch(LiteCrossTypeRule::harmless);
             default -> false;
@@ -236,15 +232,10 @@ public final class LiteCrossTypeRule implements CrossTypeRule {
         return false;
     }
 
-    /** A number type's place among equal values: an exact number before a Float; -1 for a type that is no number. */
-    private static int place(com.legend.compiler.element.type.Type t) {
-        return exactNumber(t) ? 0 : t == com.legend.compiler.element.type.Type.Primitive.FLOAT ? 1 : -1;
-    }
-
     private static TypedSpec byValueThenType(com.legend.compiler.spec.typed.TypedNativeCall call,
             EqualityClasses.Crossing c, com.legend.compiler.element.ModelContext ctx) {
-        int left = place(c.left());
-        int right = place(c.right());
+        int left = EqualityFacts.numberPlace(c.left());
+        int right = EqualityFacts.numberPlace(c.right());
         boolean less = c.operator().equals("<") || c.operator().equals("<=");
         boolean greater = c.operator().equals(">") || c.operator().equals(">=");
         if (left < 0 || right < 0 || !less && !greater) {

@@ -6,6 +6,7 @@ package com.legend.planner;
 import com.legend.base.Nullable;
 import com.legend.builtin.Pure;
 import com.legend.compiler.element.ModelContext;
+import com.legend.compiler.element.type.EqualityFacts;
 import com.legend.compiler.element.type.PlatformTypes;
 import com.legend.compiler.element.type.Type;
 import com.legend.compiler.spec.typed.TypedNativeCall;
@@ -89,8 +90,8 @@ final class RootComparison {
                 && !java.util.Objects.equals(SideEqualities.typedClass(valueType(left)),
                         SideEqualities.typedClass(valueType(right)))
                 // (an Integer side against a Decimal side is one comparison, by value: two exact numbers)
-                && !(SideEqualities.exactNumber(valueType(left))
-                        && SideEqualities.exactNumber(valueType(right)))) {
+                && !(EqualityFacts.exactNumber(valueType(left))
+                        && EqualityFacts.exactNumber(valueType(right)))) {
             // two known types: == is whatever the door that admitted the code made of it (refused on lite's own, the
             // database's by value on legend-engine's), which stands as it is lowered. hasSameElements of two known
             // types is refused where it is typed, at every door (EqualityClasses.litesOwn); one that reached here
