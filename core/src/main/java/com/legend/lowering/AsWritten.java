@@ -117,28 +117,28 @@ final class AsWritten {
     /** A door's {@code contains}: the family's first and last steps, the list and the value as given between them
      *  (the database's own membership). */
     static SqlExpr contains(TypedNativeCall n, List<SqlExpr> args) {
-        Scalars.Sides sides = Scalars.containsHead(n, args, KindFamilies.EACH_TYPE);
-        return sides.answer() != null ? sides.answer() : Scalars.containsTail(n, sides.args());
+        EqMember.Sides sides = EqMember.containsHead(n, args, KindFamilies.EACH_TYPE);
+        return sides.answer() != null ? sides.answer() : EqMember.containsTail(n, sides.args());
     }
 
     /** A door's {@code in}: the family's steps, the value as given (the database's own membership). */
     static SqlExpr in(TypedNativeCall n, List<SqlExpr> args) {
-        SqlExpr early = Scalars.inEarly(n, args);
+        SqlExpr early = EqMember.inEarly(n, args);
         if (early != null) {
             return early;
         }
-        SqlExpr raw = Scalars.inSought(n, args);
-        SqlExpr mixed = Scalars.inMixed(n, args, raw, KindFamilies.EACH_TYPE);
-        return mixed != null ? mixed : Scalars.inTail(n, args, raw);
+        SqlExpr raw = EqMember.inSought(n, args);
+        SqlExpr mixed = EqMember.inMixed(n, args, raw, KindFamilies.EACH_TYPE);
+        return mixed != null ? mixed : EqMember.inTail(n, args, raw);
     }
 
     /** A door's {@code indexOf}: the database's own position in the list, or a String's search. */
     static SqlExpr indexOf(TypedNativeCall n, List<SqlExpr> args) {
-        if (!Scalars.indexOfAList(n)) {
+        if (!EqMember.indexOfAList(n)) {
             return Scalars.indexOfText(args);
         }
-        return Scalars.indexOfNothing(n) ? new SqlExpr.IntLit(-1)
-                : Scalars.positionIn(Scalars.indexOfsList(n, args), args.get(1));
+        return EqMember.indexOfNothing(n) ? new SqlExpr.IntLit(-1)
+                : EqMember.positionIn(EqMember.indexOfsList(n, args), args.get(1));
     }
 
     /**

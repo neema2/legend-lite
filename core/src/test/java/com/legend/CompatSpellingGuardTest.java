@@ -429,7 +429,10 @@ class CompatSpellingGuardTest {
             "compiler/spec/Typer.java | TDSNull | 4 | STAYS",
             // 1 -> 2 (2026-11-17, census C5's step C, C-2): the #TDS literal's null-cell token, read as INPUT, names its
             // literal where it read TDS_NULL_CELL (the constant gone)
-            "lowering/Scalars.java | TDSNull | 2 | STAYS"
+            // 2 -> 1 here and 1 in EqMember (2026-11-29, the one-equality plan's phase 3): contains, in and indexOf moved
+            // whole from Scalars to the equality classes, and the membership's TDSNull needle with them
+            "lowering/EqMember.java | TDSNull | 1 | STAYS",
+            "lowering/Scalars.java | TDSNull | 1 | STAYS"
             // TDSNull as the judges' text (E-Java, Phase 4b: census B10/C5)
             // 5 -> 4, D1.9 -> STAYS (2026-11-17, census C5's step C, C-2): an expected ^TDSNull(), a written 'TDSNull'
             // cell and a golden's null cell are a typed TypedNullCell; what stays reads that written text as INPUT

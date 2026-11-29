@@ -127,7 +127,8 @@ class OneEqualityLedgerTest {
     // 12,773 -> 12,734 (the same day, phase 3's first step: the rule's facts about types -- an exact number, a
     // number's place, a date, a type declared open -- are stated once, in EqualityFacts, and the eight copies in the
     // type-checker, the lowering and the planner are deleted).
-    private static final int LINES = 12_734;
+    // (12,734 -> 12,732: two imports the step left unused in HeldKinds)
+    private static final int LINES = 12_732;
 
     /** The ceiling of the CLEAN equality's own classes ({@link #CLEAN_EQUALITY}), counted apart from the
      *  old code (the user, 2026-11-28: "Yes own pin for new classes"; the ceiling ruled the same day with the design,
@@ -182,6 +183,23 @@ class OneEqualityLedgerTest {
                 + " over their ceiling of " + DOORS_RULES_LINES + ": up only on the user's own word, quoted beside it");
         assertEquals(DOORS_RULES_LINES, doors, "the doors' comparison rules shrank to " + doors
                 + ": lower the pin in this change");
+    }
+
+    /** Comparison code MOVED INTO the equality classes from files this ledger never counted (the native rules' file,
+     *  the null rules, the list encodings: the census of 2026-11-29 found it there). Newly counted, each at the
+     *  lines it arrived with, so the move is seen and what arrived only shrinks; it is no growth of the comparison
+     *  code, which left the file it came from by as much. A number moves up on the user's own word alone. */
+    private static final java.util.Map<String, Integer> MOVED_IN = java.util.Map.of(
+            // contains, in and indexOf, from lowering/Scalars.java (2026-11-29)
+            "lowering/EqMember.java", 372);
+
+    @Test
+    void whatMovedIntoTheEqualityClassesOnlyShrinks() throws IOException {
+        for (java.util.Map.Entry<String, Integer> moved : MOVED_IN.entrySet()) {
+            assertEquals(moved.getValue(), Files.readAllLines(source(moved.getKey())).size(), moved.getKey()
+                    + ": the lines of comparison code moved into the equality classes. Lower the pin where it"
+                    + " shrank; it grows on the user's word alone.");
+        }
     }
 
     @Test

@@ -51,7 +51,7 @@ class OneEqualityGuardTest {
 
     /** The equality classes: where a comparison of the user's values belongs. */
     private static final Set<String> EQUALITY_CLASSES = Set.of("lowering/EqForm.java", "lowering/EqSame.java",
-            "lowering/EqTagged.java", "lowering/EqOverRows.java");
+            "lowering/EqTagged.java", "lowering/EqOverRows.java", "lowering/EqMember.java");
 
     /** Every other file outside {@code sql/} that mentions a comparing instruction, and how often (2026-11-29: 220
      *  in 43 files). Shrink-only: a number moves up on the user's own word alone. */
@@ -90,7 +90,8 @@ class OneEqualityGuardTest {
             Map.entry("lowering/Pivots.java", 1),
             Map.entry("lowering/ProductRelationText.java", 1),
             Map.entry("lowering/RelationPredicates.java", 4),
-            Map.entry("lowering/Scalars.java", 26),
+            // 26 -> 18 (2026-11-29: contains, in and indexOf moved whole to the equality classes, EqMember)
+            Map.entry("lowering/Scalars.java", 18),
             Map.entry("lowering/SideEqualities.java", 22),
             Map.entry("lowering/SnapshotEnvelope.java", 1),
             Map.entry("lowering/SqlPostProcessors.java", 1),
