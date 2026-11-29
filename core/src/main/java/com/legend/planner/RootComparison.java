@@ -132,6 +132,14 @@ final class RootComparison {
         }
         SideEqualities.Pair pair = SideEqualities.pair(left, kind(left, leftPlan), leftPlan, right,
                 kind(right, rightPlan), rightPlan, ctx);
+        if (pair != null && pair.form() == SideEqualities.Pair.Form.TAGGED && !anyOrder) {
+            // values typed when the query runs (a mixed list, a Number's value), in order: no statement of their
+            // own -- the lowering compares them where they stand, by the one rule for two such lists
+            // (Equalities' tagged arm, TaggedLists.sameList). Measured 2026-11-29, DuckDB, the whole grid: every
+            // answer the same, 169 more answered. In any order they keep the statement below until the lowering
+            // has that rule.
+            return null;
+        }
         SideEqualities.Compared compared = pair == null ? null : pair.compared(leftPlan, rightPlan, anyOrder);
         if (compared == null && com.legend.lowering.EqFunctions.comparedByForm(left)
                 && com.legend.lowering.EqFunctions.comparedByForm(right)) {

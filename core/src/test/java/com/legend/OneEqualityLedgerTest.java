@@ -84,7 +84,13 @@ class OneEqualityLedgerTest {
     // COLLECTIONS forms (instances, collections, leafRows, tracked, entryRows, containsInstances: 251 lines) and the
     // checker's typedContainsInstances. Lists, maps, Pairs and objects are compared in one place now, by their
     // comparable forms (lowering/EqFunctions). Still one step from the landed 13,644: nothing between has landed.
-    private static final int LINES = 13_522;
+    // 13,522 -> 13,502, 2026-11-29, the mixed lists: a test's assert over values typed when the query runs is the
+    // product's own comparison too, each such side bound once as the list over its rows the product compares
+    // (SideEqualities.boundWithKinds, 91 lines; EqFunctions.listOverRows), in order and in any order; a query's
+    // comparison of two such lists in order has no statement of its own any more (RootComparison). Paid for by the
+    // typed-leaves copy of the single-object rule (SideEqualities.sameInstance, pairedLeaves, leaves, leafOf,
+    // leafClass: 122 lines; an object is compared by its form everywhere now).
+    private static final int LINES = 13_502;
 
     /** The ceiling of the CLEAN equality's own classes ({@code lowering/EqFunctions.java}), counted apart from the
      *  old code (the user, 2026-11-28: "Yes own pin for new classes"; the ceiling ruled the same day with the design,

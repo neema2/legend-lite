@@ -187,6 +187,9 @@ public final class SideEqualities {
         if (PlatformTypes.isPairCarrier(kind) || PlatformTypes.isListCarrier(kind) || PlatformTypes.isMapCarrier(kind)) {
             return true;   // (a container is held as the value it is: the product reads it by its comparable form)
         }
+        if (held instanceof SqlType.Tagged) {
+            return true;   // (a value typed when the query runs: read by the kind each value is)
+        }
         if (InstanceEquality.userClass(kind) && !Type.isRelation(kind)) {
             return held instanceof SqlType.Struct;   // (an object as the record it is: read by its class and keys)
         }
@@ -255,8 +258,9 @@ public final class SideEqualities {
             SqlQuery aWrapped, Type aKind, boolean aOne, java.util.function.BiFunction<Bound, Bound, SqlExpr> same,
             com.legend.compiler.element.@com.legend.base.Nullable EqualityKeys eKeys,
             com.legend.compiler.element.@com.legend.base.Nullable EqualityKeys aKeys) {
-        SqlQuery eRows = valueRows(eWrapped);
-        SqlQuery aRows = valueRows(aWrapped);
+        // (a side typed when the query runs -- a mixed list, a Number's value: its tag and one column per kind)
+        SqlQuery eRows = valueRows(eWrapped, width(eWrapped));
+        SqlQuery aRows = valueRows(aWrapped, width(aWrapped));
         // (each side held as its own kind's SQL type, the two of ONE kind: a Decimal a store read carries as its
         // text, a JSON-carried value, a day carried as a text, an Integer beside a Decimal are read by the member
         // that reads them, values -- the product's comparison of two expressions reads their Pure types, and a
@@ -277,6 +281,15 @@ public final class SideEqualities {
         // replaces wrote a list's; beside a many-valued side its list is read too, for the pairing below)
         // (never where a side's one value is itself a list: the record lists a side's values, and a list written as
         // the side would be read as the values of it -- such a side's list is read beside its one value)
+        // A SIDE TYPED WHEN THE QUERY RUNS (a mixed list, a Number's value; 2026-11-29): the product compares it as
+        // the list over its rows that it is (EqFunctions.listOverRows: its kinds' channels, each an aggregate of
+        // the bound rows), and the record lists each value with its kind -- of both sides, so the record reads
+        // one shape (kinded). Until now such a pair was the whole-side form TAGGED's, a second reading of them.
+        boolean eTagged = eRows.outputs().get(0).type() instanceof SqlType.Tagged;
+        boolean aTagged = aRows.outputs().get(0).type() instanceof SqlType.Tagged;
+        if (eTagged || aTagged) {
+            return boundWithKinds(eRows, eKind, eOne, eTagged, aRows, aKind, aOne, aTagged, same);
+        }
         boolean bothOne = eOne && aOne && !(eRows.outputs().get(0).type() instanceof SqlType.Array)
                 && !(aRows.outputs().get(0).type() instanceof SqlType.Array);
         SqlQuery eList = bothOne ? single("__e", eRows) : eOne ? listedWithItsOne("__e", eRows) : listed("__e", eRows);
@@ -318,6 +331,84 @@ public final class SideEqualities {
             aHeld = held("ra", list, aKind);
         }
         return new Compared(ctes, from, holds, List.of(eHeld, aHeld));
+    }
+
+    /** The columns a side's typed rows carry: its value's, and a tagged value's slots beside its tag. */
+    private static int width(SqlQuery wrapped) {
+        return !wrapped.outputs().isEmpty() && wrapped.outputs().get(0).type() instanceof SqlType.Tagged t
+                ? 1 + t.slots().size() : 1;
+    }
+
+    /** {@link #boundOnce} where a side is typed when the query runs: that side the list over its rows
+     *  ({@code EqFunctions.listOverRows}; its first element where the side holds at most one), the other its list
+     *  or its one value as ever; each side's record its values with their kinds ({@link #kinded}). Null where a
+     *  kind has no channel the list can hold it in. */
+    private static @com.legend.base.Nullable Compared boundWithKinds(SqlQuery eRows, Type eKind, boolean eOne,
+            boolean eTagged, SqlQuery aRows, Type aKind, boolean aOne, boolean aTagged,
+            java.util.function.BiFunction<Bound, Bound, SqlExpr> same) {
+        EqFunctions.ListOverRows eOver = eTagged ? EqFunctions.listOverRows("__e", eRows, "le") : null;
+        EqFunctions.ListOverRows aOver = aTagged ? EqFunctions.listOverRows("__a", aRows, "la") : null;
+        if (eTagged && eOver == null || aTagged && aOver == null) {
+            return null;
+        }
+        SqlExpr.TaggedList eMixed = eOver == null ? null : eOver.list();
+        SqlExpr.TaggedList aMixed = aOver == null ? null : aOver.list();
+        List<SqlWith.Cte> ctes = new ArrayList<>(List.of(new SqlWith.Cte("__e", eRows), new SqlWith.Cte("__a", aRows)));
+        SqlQuery eHeld = structRows(kinded("__e", eRows, eTagged));
+        SqlQuery aHeld = structRows(kinded("__a", aRows, aTagged));
+        ctes.add(new SqlWith.Cte("__he", eHeld));
+        ctes.add(new SqlWith.Cte("__ha", aHeld));
+        SqlQuery eList = listed("__he", eHeld);
+        SqlQuery aList = listed("__ha", aHeld);
+        SqlSource from = cross(new SqlSource.Subselect(aList, "a", null), new SqlSource.Subselect(eList, "e", null));
+        if (eOver != null) {
+            from = cross(from, new SqlSource.Subselect(eOver.arrays(), "le", null));
+        }
+        if (aOver != null) {
+            from = cross(from, new SqlSource.Subselect(aOver.arrays(), "la", null));
+        }
+        // (a plain side beside one typed when the query runs: its one value, or its list -- the empty list where it
+        // holds none -- read once from its bound rows)
+        SqlExpr eValue = eMixed != null ? eOne ? TaggedLists.first(eMixed) : eMixed : null;
+        if (eValue == null) {
+            SqlQuery read = eOne ? single("__e", eRows) : listed("__e", eRows);
+            from = cross(from, new SqlSource.Subselect(read, "pe", null));
+            eValue = SqlExpr.Column.of("pe", read.outputs(), eOne ? SINGLE : LISTED);
+            eValue = eOne ? eValue : orTheEmptyList(eValue, read);
+        }
+        SqlExpr aValue = aMixed != null ? aOne ? TaggedLists.first(aMixed) : aMixed : null;
+        if (aValue == null) {
+            SqlQuery read = aOne ? single("__a", aRows) : listed("__a", aRows);
+            from = cross(from, new SqlSource.Subselect(read, "pa", null));
+            aValue = SqlExpr.Column.of("pa", read.outputs(), aOne ? SINGLE : LISTED);
+            aValue = aOne ? aValue : orTheEmptyList(aValue, read);
+        }
+        SqlExpr holds = same.apply(new Bound(eValue, cteRows("__e", eRows)), new Bound(aValue, cteRows("__a", aRows)));
+        return new Compared(ctes, from, holds, List.of(held("e", eList, eKind), held("a", aList, aKind)));
+    }
+
+    /** A side's typed rows ({@code cte}) each with its kind, for a failure's record: {@code k}, the index of its
+     *  kind among the side's own, and one column per kind ({@code v0, v1, ...}: the value in its kind's column);
+     *  a side of one typed class is its one kind. */
+    private static SqlQuery kinded(String cte, SqlQuery rows, boolean tagged) {
+        var cell = SqlExpr.Column.lookup(cte, rows.outputs());
+        List<SqlSelect.Projection> ps = new ArrayList<>();
+        List<OutputCol> outs = new ArrayList<>();
+        OutputCol k = new OutputCol("k", SqlType.Scalar.INTEGER, false);
+        ps.add(new SqlSelect.Projection(tagged ? new SqlExpr.Cast(cell.apply(O), SqlType.Scalar.INTEGER,
+                SqlExpr.Reason.CARRIER) : new SqlExpr.IntLit(0), "k", k));
+        outs.add(k);
+        for (int i = tagged ? 1 : 0; i < rows.outputs().size() - 1; i++) {
+            OutputCol o = rows.outputs().get(i);
+            OutputCol v = new OutputCol("v" + (tagged ? i - 1 : 0), o.type(), true);
+            ps.add(new SqlSelect.Projection(cell.apply(o.name()), v.name(), v));
+            outs.add(v);
+        }
+        OutputCol rn = new OutputCol(RN, SqlType.Scalar.BIGINT, false);
+        ps.add(new SqlSelect.Projection(cell.apply(RN), RN, rn));
+        outs.add(rn);
+        return new SqlSelect(ps, false, new SqlSource.Table(cte, cte, rows.outputs(), false, java.util.Map.of(),
+                com.legend.sql.NameQuoting.BARE), null, List.of(), null, null, List.of(), null, null, outs);
     }
 
     /**
@@ -441,64 +532,6 @@ public final class SideEqualities {
                         same, List.of()));
     }
 
-    /**
-     * Two instances of one declared class the same, INSIDE AN EXPRESSION (the edition program's step 6, the one
-     * equality): each one's typed leaves as {@link #instances} reads a side's -- the class it actually is
-     * ({@code __type}), then each key property (a nested keyed instance's leaves in its place), or its identity for a
-     * class with no key -- every pair of leaves not distinct. So a Decimal key is compared by its number and a
-     * date-time key by its instant, where a text of the keys kept how each was written, and two instances of two
-     * classes are never the same whatever type they are declared under. Null where a leaf has no typed reading here
-     * (a to-many key, a key slot of a polymorphic or Any class, a JSON field, a keyless class with no identity).
-     */
-    static @com.legend.base.Nullable SqlExpr sameInstance(SqlExpr e, SqlType.Struct es, SqlExpr a, SqlType.Struct as,
-            com.legend.compiler.element.@com.legend.base.Nullable EqualityKeys keys) {
-        List<List<Leaf>> both = pairedLeaves(es, as, keys);
-        if (both == null) {
-            return null;
-        }
-        SqlExpr same = null;
-        for (int i = 0; i < both.get(0).size(); i++) {
-            SqlExpr one = SqlExpr.Call.of(SqlFn.NULL_SAFE_EQUAL, leafOf(e, both.get(0).get(i)),
-                    leafOf(a, both.get(1).get(i)));
-            same = same == null ? one : SqlExpr.Call.of(SqlFn.AND, same, one);
-        }
-        return same;
-    }
-
-    /** One leaf of {@code instance}, read as {@link #leafRows} reads it: the field down its path, cast to its
-     *  layout's type; an identity behind the guard that raises where the product does not track it. */
-    private static SqlExpr leafOf(SqlExpr instance, Leaf leaf) {
-        SqlExpr v = instance;
-        for (String step : leaf.path()) {
-            v = new SqlExpr.StructGet(v, step);
-        }
-        String last = leaf.path().get(leaf.path().size() - 1);
-        return last.equals(com.legend.compiler.element.ClassLayouts.SYNTHETIC_ID)
-                ? new SqlExpr.Cast(CanonicalRenderSql.trackedId(((SqlExpr.StructGet) v).source()),
-                        SqlType.Scalar.VARCHAR, SqlExpr.Reason.JUDGE)
-                : new SqlExpr.Cast(v, leaf.type(), SqlExpr.Reason.JUDGE);
-    }
-
-    /** Two layouts' leaves as the host restricts them, path by path of one kind ({@link #leaves}); null where a leaf
-     *  has no typed reading or the two differ. */
-    static @com.legend.base.Nullable List<List<Leaf>> pairedLeaves(SqlType.Struct es, SqlType.Struct as,
-            com.legend.compiler.element.@com.legend.base.Nullable EqualityKeys keys) {
-        List<Leaf> eLeaves = new ArrayList<>();
-        List<Leaf> aLeaves = new ArrayList<>();
-        if (!leaves(es, keys, List.of(), eLeaves) || !leaves(as, keys, List.of(), aLeaves)
-                || eLeaves.size() != aLeaves.size() || eLeaves.isEmpty()) {
-            return null;
-        }
-        for (int i = 0; i < eLeaves.size(); i++) {
-            Leaf el = eLeaves.get(i);
-            Leaf al = aLeaves.get(i);
-            if (!el.path().equals(al.path()) || !java.util.Objects.equals(leafClass(el.type()), leafClass(al.type()))) {
-                return null;
-            }
-        }
-        return List.of(eLeaves, aLeaves);
-    }
-
     /** A side's keyed instances ({@code rows}, read as {@code cte}) each restricted to its classifier and its keys, a
      *  nested keyed instance restricted in its place -- the value the host's record writes
      *  ({@code HostJudgments.restrictOne}). */
@@ -535,64 +568,6 @@ public final class SideEqualities {
         return new SqlExpr.StructLit(fields);
     }
 
-    /** One typed leaf of an instance: the field path from the instance down to it, and its layout's SQL type. */
-    record Leaf(List<String> path, SqlType type) {
-    }
-
-    /** The leaves of a struct of layout {@code st} as the host restricts it, into {@code out} (path-prefixed by
-     *  {@code at}); false where one has no typed reading. */
-    static boolean leaves(SqlType.Struct st, com.legend.compiler.element.@com.legend.base.Nullable EqualityKeys
-            keys, List<String> at, List<Leaf> out) {
-        SqlType type = fieldType(st, com.legend.compiler.element.ClassLayouts.SYNTHETIC_TYPE);
-        if (type != null) {
-            out.add(new Leaf(append(at, com.legend.compiler.element.ClassLayouts.SYNTHETIC_TYPE), type));
-        }
-        if (keys == null) {
-            // a keyless class: its identity, tracked where the product tracks it (S111)
-            SqlType id = fieldType(st, com.legend.compiler.element.ClassLayouts.SYNTHETIC_ID);
-            if (id == null || type == null) {
-                return false;
-            }
-            out.add(new Leaf(append(at, com.legend.compiler.element.ClassLayouts.SYNTHETIC_ID), id));
-            return true;
-        }
-        for (com.legend.compiler.element.EqualityKeys.Key k : keys.keys()) {
-            SqlType ft = fieldType(st, k.name());
-            if (ft == null || k.many()) {
-                return false;
-            }
-            if (ft instanceof SqlType.Struct nested) {
-                // a nested keyed instance's own leaves; a slot whose class is keyless, polymorphic or Any has none here
-                if (k.nested() == null || !leaves(nested, k.nested(), append(at, k.name()), out)) {
-                    return false;
-                }
-            } else if (leafClass(ft) == null) {
-                return false;
-            } else {
-                out.add(new Leaf(append(at, k.name()), ft));
-            }
-        }
-        return true;
-    }
-
-    /** The kind a leaf's SQL type holds, as the host reads it, or null where it has no typed reading here (a JSON
-     *  value, a list, a map, a struct). Two leaves compare only where their classes agree. */
-    static @com.legend.base.Nullable String leafClass(SqlType t) {
-        return switch (t) {
-            case SqlType.Decimal d -> "Decimal";
-            case SqlType.Scalar sc -> switch (sc) {
-                case BOOLEAN -> "Boolean";
-                case INTEGER, BIGINT, HUGEINT -> "Integer";
-                case DOUBLE -> "Float";
-                case VARCHAR -> "String";
-                case DATE -> "StrictDate";
-                case TIMESTAMP -> "DateTime";
-                default -> null;
-            };
-            default -> null;
-        };
-    }
-
     static @com.legend.base.Nullable SqlType fieldType(SqlType.Struct st, String name) {
         for (SqlType.Struct.Field f : st.fields()) {
             if (f.name().equals(name)) {
@@ -600,12 +575,6 @@ public final class SideEqualities {
             }
         }
         return null;
-    }
-
-    static List<String> append(List<String> at, String name) {
-        List<String> out = new ArrayList<>(at);
-        out.add(name);
-        return out;
     }
 
     /** Whether a tagged side ({@code wrapped}'s first column a {@link SqlType.Tagged}) or a side of one typed class

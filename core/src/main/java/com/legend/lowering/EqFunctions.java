@@ -508,6 +508,130 @@ public final class EqFunctions {
                 SqlExpr.Call.of(SqlFn.MAP_VALUES, map));
     }
 
+    /** TWO MIXED LISTS HOLD THE SAME ELEMENTS IN ANY ORDER, duplicates counted: the same size, and every element of
+     *  {@code a} as many times in {@code b} as in {@code a} -- each two elements by the one rule for two such
+     *  ({@link TaggedLists#sameElement}). {@code other} with its {@code kind} in place of {@code b} where the second
+     *  side is a list of one kind. */
+    static SqlExpr sameMixedInAnyOrder(SqlExpr.TaggedList a, SqlExpr.@com.legend.base.Nullable TaggedList b,
+            @com.legend.base.Nullable String kind, @com.legend.base.Nullable SqlExpr other) {
+        String p = "_eqp";
+        String q = "_eqq";
+        SqlExpr.Tagged x = a.element(SqlExpr.Column.derived(null, p));
+        java.util.function.BiFunction<SqlExpr, SqlExpr, SqlExpr> count = (list, same) -> SqlExpr.Call.of(SqlFn.COALESCE,
+                SqlExpr.Call.of(SqlFn.LIST_LENGTH, SqlExpr.Call.of(SqlFn.LIST_FILTER, list,
+                        new SqlExpr.Lambda(List.of(q), same))), new SqlExpr.IntLit(0));
+        SqlExpr inA = count.apply(a.positions(), TaggedLists.sameElement(x, a.element(SqlExpr.Column.derived(null, q)),
+                KindFamilies.EXACT_TOGETHER));
+        SqlExpr inB = b != null ? count.apply(b.positions(), TaggedLists.sameElement(x,
+                b.element(SqlExpr.Column.derived(null, q)), KindFamilies.EXACT_TOGETHER))
+                : count.apply(java.util.Objects.requireNonNull(other), TaggedLists.sameElement(x, kind,
+                        SqlExpr.Column.derived(null, q), MixedEncoding.kindType(java.util.Objects.requireNonNull(kind)),
+                        KindFamilies.EXACT_TOGETHER));
+        SqlExpr differing = SqlExpr.Call.of(SqlFn.LIST_FILTER, a.positions(), new SqlExpr.Lambda(List.of(p),
+                SqlExpr.Call.of(SqlFn.NOT, SqlExpr.Call.of(SqlFn.EQUAL, inA, inB))));
+        SqlExpr size = b != null ? TaggedLists.size(b) : SqlExpr.Call.of(SqlFn.COALESCE,
+                SqlExpr.Call.of(SqlFn.LIST_LENGTH, java.util.Objects.requireNonNull(other)), new SqlExpr.IntLit(0));
+        return SqlExpr.Call.of(SqlFn.AND, SqlExpr.Call.of(SqlFn.EQUAL, TaggedLists.size(a), size),
+                SqlExpr.Call.of(SqlFn.EQUAL, SqlExpr.Call.of(SqlFn.COALESCE, SqlExpr.Call.of(SqlFn.LIST_LENGTH, differing),
+                        new SqlExpr.IntLit(0)), new SqlExpr.IntLit(0)));
+    }
+
+    /** The one kind every element of the list {@code side} is of (its family's: a date-time at any written
+     *  precision is a DateTime), or null where its elements are of more than one or of none the types state. */
+    static @com.legend.base.Nullable String oneKindOf(TypedSpec side) {
+        if (!(side instanceof com.legend.compiler.spec.typed.TypedCollection written)) {
+            return MixedEncoding.kindOf(side);
+        }
+        String kind = null;
+        for (TypedSpec element : written.elements()) {
+            String k = MixedEncoding.kindOf(element);
+            if (k == null || kind != null && !kind.equals(MixedEncoding.family(k))) {
+                return null;
+            }
+            kind = MixedEncoding.family(k);
+        }
+        return kind;
+    }
+
+    /** A side typed when the query runs, bound once ({@link #listOverRows}): {@code arrays}, the one row that holds
+     *  the list's arrays, to be read as {@code alias} where the comparison stands, and the list over them. */
+    record ListOverRows(com.legend.sql.SqlSelect arrays, SqlExpr.TaggedList list) {
+    }
+
+    /** A SIDE TYPED WHEN THE QUERY RUNS, BOUND ONCE, AS THE LIST THE PRODUCT COMPARES: {@code rows} (the common
+     *  table {@code cte}: {@code __o} the index of each value's kind among the side's slots, {@code __s1, ...} one
+     *  column per slot, {@code __rn} its place) as the list of its kinds' channels -- its tags, its comparable and
+     *  each channel an ordered aggregate of the rows' cells ({@link ValueCollections#cells}), computed ONCE in one
+     *  row read as {@code alias} (a list function's lambda reads a column, never a sub-query). So an assert's side
+     *  is the same list a query's is, and one rule compares both. Null where the side states no slots or a kind has
+     *  no rank. */
+    static @com.legend.base.Nullable ListOverRows listOverRows(String cte, com.legend.sql.SqlQuery rows, String alias) {
+        if (!(rows.outputs().get(0).type() instanceof com.legend.sql.SqlType.Tagged carrier)) {
+            return null;
+        }
+        List<com.legend.sql.SqlType.Tagged.Slot> slots = carrier.slots();
+        var cell = SqlExpr.Column.lookup(cte, rows.outputs());
+        SqlExpr tag = new SqlExpr.Cast(cell.apply(rows.outputs().get(0).name()), com.legend.sql.SqlType.Scalar.INTEGER,
+                SqlExpr.Reason.CARRIER);
+        List<SqlExpr> whens = new java.util.ArrayList<>(slots.size());
+        List<Type> kinds = new java.util.ArrayList<>(slots.size());
+        List<SqlExpr> values = new java.util.ArrayList<>(slots.size());
+        List<Integer> channelOf = new java.util.ArrayList<>(slots.size());
+        for (int k = 0; k < slots.size(); k++) {
+            whens.add(SqlExpr.Call.of(SqlFn.EQUAL, tag, new SqlExpr.IntLit(k)));
+            kinds.add(MixedEncoding.kindType(slots.get(k).kind()));
+            values.add(cell.apply(rows.outputs().get(k + 1).name()));
+            channelOf.add(k);
+        }
+        com.legend.sql.SqlSelect cells = ValueCollections.cells(new com.legend.sql.SqlSource.Table(cte, cte,
+                rows.outputs(), false, java.util.Map.of(), com.legend.sql.NameQuoting.BARE),
+                cell.apply(rows.outputs().get(rows.outputs().size() - 1).name()), whens, kinds, values, channelOf, slots);
+        if (cells == null) {
+            return null;
+        }
+        String c = cte + "c";
+        var of = SqlExpr.Column.lookup(c, cells.outputs());
+        SqlExpr pos = of.apply(SqlExpr.TaggedList.ROW_POSITION);
+        List<com.legend.sql.SqlSelect.Projection> ps = new java.util.ArrayList<>();
+        List<com.legend.sql.OutputCol> outs = new java.util.ArrayList<>();
+        java.util.function.BiConsumer<String, SqlExpr> array = (name, value) -> {
+            SqlExpr listed = new SqlExpr.OrderedListAgg(value, pos);
+            com.legend.sql.OutputCol o = new com.legend.sql.OutputCol(name, listed.type()
+                    instanceof com.legend.sql.TypeFact.Typed t ? t.type() : new com.legend.sql.SqlType.Array(
+                            com.legend.sql.SqlType.Scalar.VARCHAR), true);
+            ps.add(new com.legend.sql.SqlSelect.Projection(listed, name, o));
+            outs.add(o);
+        };
+        array.accept("__tags", of.apply(SqlExpr.TaggedList.ROW_TAG));
+        // (the rank across kinds: its fields the cells' __cmp_<field> columns, as ValueCollections.overCells reads them)
+        String rank = SqlExpr.TaggedList.ROW_COMPARABLE + "_";
+        List<SqlExpr.StructLit.Field> fields = new java.util.ArrayList<>(5);
+        for (com.legend.sql.OutputCol o : cells.outputs()) {
+            if (o.name().startsWith(rank)) {
+                fields.add(new SqlExpr.StructLit.Field(o.name().substring(rank.length()), of.apply(o.name()), o.type()));
+            }
+        }
+        array.accept("__cmp", fields.isEmpty() ? of.apply(SqlExpr.TaggedList.ROW_COMPARABLE) : new SqlExpr.StructLit(fields));
+        for (int k = 0; k < slots.size(); k++) {
+            array.accept("__ch" + k, of.apply(SqlExpr.TaggedList.ROW_CHANNEL(k)));
+        }
+        com.legend.sql.OutputCol positions = new com.legend.sql.OutputCol("__pos", new com.legend.sql.SqlType.Array(
+                com.legend.sql.SqlType.Scalar.BIGINT), false);
+        ps.add(new com.legend.sql.SqlSelect.Projection(SqlExpr.Call.of(SqlFn.RANGE_FN, new SqlExpr.IntLit(1),
+                SqlExpr.Call.of(SqlFn.PLUS, new com.legend.sql.SqlAgg.Reducer(com.legend.sql.SqlAgg.Fn.COUNT, List.of(),
+                        false, List.of()), new SqlExpr.IntLit(1))), "__pos", positions));
+        outs.add(positions);
+        com.legend.sql.SqlSelect arrays = new com.legend.sql.SqlSelect(ps, false, new com.legend.sql.SqlSource.Subselect(
+                cells, c, null), null, List.of(), null, null, List.of(), null, null, outs);
+        var read = SqlExpr.Column.lookup(alias, outs);
+        List<SqlExpr.TaggedList.Channel> channels = new java.util.ArrayList<>(slots.size());
+        for (int k = 0; k < slots.size(); k++) {
+            channels.add(new SqlExpr.TaggedList.Channel(slots.get(k).kind(), slots.get(k).type(), read.apply("__ch" + k)));
+        }
+        return new ListOverRows(arrays, new SqlExpr.TaggedList(read.apply("__pos"), read.apply("__tags"),
+                read.apply("__cmp"), channels));
+    }
+
     /** A value typed when the query runs as the list of that one element: each of its candidates a channel of one
      *  value. What a list function is handed where a one-element written list stood as its element. */
     static SqlExpr.TaggedList listOfOne(SqlExpr.Tagged value) {

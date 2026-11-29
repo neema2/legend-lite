@@ -262,6 +262,16 @@ public final class DatabaseJudge {
                 return meant;
             }
         }
+        // THE LAST BUCKET BUT ONE, values typed when the query runs (a mixed list, a Number's value; 2026-11-29): the
+        // product's own comparison too -- each such side bound once as the list over its rows the product compares
+        // (SideEqualities.boundOnce), its record each value with its kind.
+        if (tp != null && tp.tagged()) {
+            TypedSide meant = theProductsComparison(name, wantEqual, eSpec, re.kinds().get(ie), aSpec, ra.kinds().get(ia),
+                    we, wa, canonicalOrder, tp.family(canonicalOrder, name), specs, env, runOn, false);
+            if (meant != null) {
+                return meant;
+            }
+        }
         if (tp != null && (tp.dates() || tp.tagged() || !literal(re, ra, anyNil, anyAny)
                 || tp.instanceTexts() || tp.kindsDiffer()
                 || tp.oneScalar(eSpec, we.plan(), aSpec, wa.plan(), env.ctx()))) {

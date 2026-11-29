@@ -142,15 +142,8 @@ final class InstanceEquality {
         }
         SqlExpr la = scalar.apply(l);
         SqlExpr ra = scalar.apply(r);
-        if (lt instanceof SqlType.Struct ls && rt instanceof SqlType.Struct rs) {
-            // by their typed leaves, as a comparison of two whole sides reads them: the class each actually is, then
-            // its keys by value or its identity (the edition program's step 6); a leaf with no typed reading (a
-            // to-many key) keeps the text of the keys below
-            SqlExpr typed = SideEqualities.sameInstance(la, ls, ra, rs, keys);
-            if (typed != null) {
-                return typed;
-            }
-        }
+        // (by the comparable form of each: the class it is and its keys' values, EqFunctions.form's own text -- the
+        // typed-leaves reading that stood before it, a second statement of the same rule, deleted 2026-11-29)
         SqlExpr ca = CanonicalRenderSql.instanceEqualityCanon(
                 la, keys, lf, lt);
         SqlExpr cb = CanonicalRenderSql.instanceEqualityCanon(

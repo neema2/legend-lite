@@ -360,3 +360,82 @@ DECISION FOR THE USER: to have the database judge ANSWER those asserts (containe
 nested containers), one of: (a) its failure record built from the two sides' values, as the typed paths build
 theirs (the sides are bound once already; real work in the judge), or (b) a ruling that under both judges such an
 assert is compared by its verdict alone. Until then they decline by name.
+
+## The buckets, moved one by one (2026-11-29; the user: "GET THESE UNIFIED", "move bucket by bucket")
+
+The decision above is closed by the user's word: **an assert is always the product's own comparison**. Option (a)
+was built: the database test checker binds each side once, the product's `==` (or `hasSameElements`, `contains`)
+over the two bound sides is the verdict, and the failure's record is built from the two sides' values the row
+returns -- so both checkers word one failure one way. DuckDB only, by the user's order ("Let's first get everything
+working on duckdb in fast dev loop").
+
+| Bucket | The checker's asserts | Old code deleted |
+|---|---|---|
+| 1 single values | product's `==` (enumerations, exact numbers at any scale, dates with one typed `Date`; two types: the same only where both hold nothing) | -- |
+| 2 lists of plain values | product's `==` in order, `hasSameElements` in any order | the written-year-against-a-list case |
+| 3, 4 Pairs, maps, containers (holding anything) | product's `==` / `hasSameElements` by the comparable forms | `SideEqualities` form COLLECTIONS (`collections`, `entryRows`) |
+| 5 objects (one, a list) | product's `==` by the class each is and its keys | `SideEqualities` form INSTANCES (`instances`, `leafRows`, `tracked`) |
+| assertContains (plain values, objects, containers) | product's `contains` | `containsInstances`, `typedContainsInstances` |
+| mixed lists, values typed when the query runs | in progress: each side bound as the list over its rows the product compares (`EqFunctions.listOverRows`) | to delete: form TAGGED (`tagged`, `kindedRows`, `kindsOf`) |
+
+Gaps in the PRODUCT's own rule the moves exposed, fixed in the rule (never parked on the old path; the user: "fix
+the gaps that's why we are doing this"):
+- two optional objects of a keyed class (`$a.optional == $b.optional`, a `first()`) were compared as the records
+  they are carried as, their other fields read too: now by class and keys, two that hold nothing the same;
+- two empty lists of plain Pairs answered no value: two containers of one shape are compared by their forms;
+- `contains` / `in` over dates with one typed the abstract `Date` read them as held: now by their forms, as `==`;
+- `hasSameElements` of two mixed lists had no answer inside an expression: the two sorted in lite's own order are
+  compared by the one rule for two such lists.
+
+The record a failing assert carries: a keyed object inside a container is listed by its class and keys (the key
+facts ride the report, `RootLoop.Report.keys`, and `AssertRecords` applies the host's one rule,
+`HostJudgments.asEqualSees`); a bare object's side is written restricted by the database (`restrictedRows`); a
+side whose one value is itself a list is recorded as the list of it; `assertContains` lists objects whole, as the
+host does.
+
+Measured, DuckDB, the whole grid (3,199 comparisons in about 20 places each):
+
+| | landed `ec4e388b3` | `2395fb17e` (buckets 1, 2) | `49ab2b1d8` (3, 4) | `e230cd97a` (5, contains, deletion) |
+|---|---|---|---|---|
+| right in every place | 1,286 | 2,507 | 2,807 | 2,981 |
+| a wrong answer somewhere | 361 | 5 | 5 | 5 |
+| assert cells where the two checkers agree | -- | -- | 5,764 | 5,959 |
+| failing asserts worded differently | -- | -- | 6 | 6 (5 tables with a Decimal cell, 1 `assertContains`: older) |
+
+The ledger (`OneEqualityLedgerTest`): comparison code 13,522 lines (13,644 landed); whole-side forms 5 (7 landed);
+the checker's own comparisons (`tp.row`) 2, zero when the mixed lists have moved.
+
+Known, open:
+- **Other databases.** Lists, maps, Pairs and objects have no whole-side statement any more: on a database with no
+  list functions (H2, SQLite, ...) these comparisons are refused by name until the forms are scaled out (forms
+  over a side's bound rows, as plain lists already are). Nothing but DuckDB has been run since the deletion.
+- 5 wrong answers: an object in a mixed list, inside a list function's lambda (the design piece: a mixed list's
+  channel for an object, compared by its form).
+- Tables inside a list function's lambda are refused by name on DuckDB (52 rows, 5 places each): a comparison that
+  needs a statement of its own cannot stand in a lambda there.
+- Every pin other than the ledger's (the carrier ratchets, the judge files' Java-evaluation pins, the SQL size
+  pins) is to be re-measured on the final head by the real build; none has been set from the no-Bazel loop.
+
+### Later the same day: the mixed lists, and the single object
+
+- **Mixed lists (values typed when the query runs), in order and in any order:** a test's assert over them is the
+  product's own comparison. Each such side is bound once as the list over its rows that the product compares
+  (`EqFunctions.listOverRows`: its tags, its comparable and each kind's channel one ordered aggregate of the bound
+  rows, in one row, so a list function's lambda reads a column); its record lists each value with its kind. A
+  query's `==` of two such lists has no statement of its own any more (`RootComparison`): the lowering compares
+  them where they stand. Measured, DuckDB, the whole grid: every answer the same, 169 more cells answered.
+- **A product gap fixed:** `hasSameElements` of two mixed lists (or of one beside a list of one kind) had no answer
+  inside an expression: every element is counted in both (`EqFunctions.sameMixedInAnyOrder`), each two elements by
+  the one rule for two such.
+- **The single object:** `==` of two objects of a keyed class was compared by typed leaves, a second statement of
+  the rule the form states (class and keys). Deleted (`SideEqualities.sameInstance` and its helpers, 122 lines);
+  every one of the grid's 58,224 DuckDB cells is unchanged.
+
+Still on the checker's old path (`tp.row`): an Any side carried as JSON (an object or a Pair in a mixed list: the
+design piece), values typed `Number` compared in any order, a mixed list of dates typed `Date` in any order, a
+Variant against another type. Found, not fixed: the HOST checker passes `assertSameElements` of an enumeration's
+value and the String of its name (two types; the database checker fails it, rightly, and `assertEquals` fails on
+both).
+
+Measured after these: 2,983 right in every place; the two checkers agree on 6,028 assert cells; the database
+checker declines 83 (140 before the mixed lists moved).

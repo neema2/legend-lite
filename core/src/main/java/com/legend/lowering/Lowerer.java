@@ -515,11 +515,27 @@ public final class Lowerer {
         // the other is empty too -- Equalities.asSameElements answers it over the two values, with no statement of
         // its own)
         boolean nil = PlatformTypes.isNil(left.info().type()) || PlatformTypes.isNil(right.info().type());
-        if (Type.isRelation(left.info().type()) || Type.isRelation(right.info().type())
-                || !(nil || SideEqualities.comparedAsValues(left.info().type(), right.info().type())
-                        || SideEqualities.heldInOneKind(left, right)
-                        || Equalities.datesReadByTheirForms(left.info().type(), right.info().type()))) {
+        if (Type.isRelation(left.info().type()) || Type.isRelation(right.info().type())) {
             return null;
+        }
+        if (!(nil || SideEqualities.comparedAsValues(left.info().type(), right.info().type())
+                || SideEqualities.heldInOneKind(left, right)
+                || Equalities.datesReadByTheirForms(left.info().type(), right.info().type()))) {
+            // lists typed when the query runs (mixed lists), two of them or one beside a list of one kind: every
+            // element as many times in the one as in the other (EqFunctions.sameMixedInAnyOrder; 2026-11-29: until
+            // now only a statement of its own answered this, the whole-side form TAGGED's reading of them)
+            SqlExpr l = scalar(left, columns);
+            SqlExpr r = scalar(right, columns);
+            SqlExpr.TaggedList la = Scalars.asTaggedList(left, l);
+            SqlExpr.TaggedList lb = Scalars.asTaggedList(right, r);
+            if (la != null && lb != null) {
+                return EqFunctions.sameMixedInAnyOrder(la, lb, null, null);
+            }
+            String kind = la == null && lb == null ? null : EqFunctions.oneKindOf(la != null ? right : left);
+            SqlExpr other = la != null ? r : l;
+            return kind == null || !Equalities.aList(other) ? null
+                    : EqFunctions.sameMixedInAnyOrder(java.util.Objects.requireNonNull(la != null ? la : lb), null,
+                            kind, other);
         }
         WholeComparisons planner = wholeComparisons;
         return Equalities.asSameElements(n, List.of(scalar(left, columns), scalar(right, columns)),
