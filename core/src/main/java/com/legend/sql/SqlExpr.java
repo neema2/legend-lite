@@ -1046,6 +1046,13 @@ public sealed interface SqlExpr
          *  (a literal's, read from the plan: VerdictSql.nanos): the judge's instant read to the nanosecond, refused by
          *  name where the database holds no such instant (register S399; S181 and the user's rule of 2026-11-22). */
         JUDGE_NANOS("judge_nanos"),
+        /** A value's text AS THE DATABASE WRITES IT, asked for as that: legend-engine's {@code cast(%s as varchar)}
+         *  inside a store query, a row of its door's table ({@code lowering.NamedRule}'s {@code ..._BY_CAST} rules;
+         *  the user's ruling of 2026-11-29 on decision D10 of the edition program's step 8: "why can't we just do a
+         *  cheap format on each database that matches what engine does?"). The plain cast on every dialect: none
+         *  writes its own text for it ({@code AnsiSqlRenderer.databaseText}). Never the product's: the product's
+         *  text of a value is one spelling a type (AGENTS.md, the text rule). */
+        DATABASE_TEXT("database_text"),
         /** A fused verdict row's UNUSED slot (E-5c; 2026-11-15, ClickHouse's round 53): another member's column, held
          *  by this member's row as a placeholder of that column's type and never read. A NULL where the database can
          *  hold one; the type's own default where it cannot (ClickHouse's Map and Tuple). */

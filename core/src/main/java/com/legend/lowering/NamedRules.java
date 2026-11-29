@@ -42,7 +42,7 @@ final class NamedRules {
             case FLOAT_TEXT_BY_CAST -> floatTextByCast(args.get(0), false);
             case FLOAT_TEXT_BY_CAST_OF_A_DOUBLE -> floatTextByCast(args.get(0), true);
             case DATE_TIME_TEXT_BY_CAST -> new SqlExpr.Cast(args.get(0), com.legend.sql.SqlType.Scalar.VARCHAR,
-                    SqlExpr.Reason.USER);
+                    SqlExpr.Reason.DATABASE_TEXT);
             case SORT_TIES_AS_WRITTEN -> AsWritten.sortTies(call, args);
             case EXTREME_KEEPS_THE_FOLDS_TIE -> AsWritten.extreme(call, args);
             case EXTREME_OF_TWO_IN_THE_DATABASES_TYPE -> AsWritten.extremeOfTwoInTheDatabasesType(call, args);
@@ -60,7 +60,7 @@ final class NamedRules {
             operand = asDouble ? new SqlExpr.Cast(digits, com.legend.sql.SqlType.Scalar.DOUBLE, SqlExpr.Reason.DECLARED)
                     : digits;
         }
-        return new SqlExpr.Cast(operand, com.legend.sql.SqlType.Scalar.VARCHAR, SqlExpr.Reason.USER);
+        return new SqlExpr.Cast(operand, com.legend.sql.SqlType.Scalar.VARCHAR, SqlExpr.Reason.DATABASE_TEXT);
     }
 
     /** A finite double's shortest digits that read back as the same double ({@code Double.toString}'s), as an exact

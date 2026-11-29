@@ -873,6 +873,21 @@ public abstract class AnsiSqlRenderer implements SqlDialect {
     }
 
     /**
+     * A VALUE'S TEXT AS THE DATABASE WRITES IT ({@link SqlExpr.Reason#DATABASE_TEXT}): the plain cast to this
+     * database's text type, as legend-engine writes {@code cast(%s as varchar)} inside a store query. Final: a dialect
+     * that wrote its own text here (Snowflake's and BigQuery's formatted date-time, their Float text) would answer
+     * lite's text where legend-engine's door promises the database's (measured on the lanes, 2026-11-28:
+     * docs/records/edition-homework/step8/probe-engine-date-time-cast-on-a-lane.md).
+     */
+    protected final SqlWriter databaseText(SqlWriter writer, SqlExpr.Cast c) {
+        if (c.target() != com.legend.sql.SqlType.Scalar.VARCHAR) {
+            throw new IllegalStateException("a value's text as the database writes it is a cast to text, not to "
+                    + c.target());
+        }
+        return writer.append("CAST(").expr(c.value(), 0).append(" AS ").append(castTypeName(c.target())).append(")");
+    }
+
+    /**
      * THE FLOAT CARRIER (Phase 8, 2026-11-16, the edge program's §7): a Float carried as text that must read back as
      * the same double -- a carrier's cast, never a print (a print is the edge's, in Java). A database whose own cast of
      * a double to text reads back writes that cast (the default: DuckDB's and Postgres's, measured); a database whose
@@ -1065,6 +1080,7 @@ public abstract class AnsiSqlRenderer implements SqlDialect {
             case SqlExpr.Cast c -> c.target() instanceof com.legend.sql.SqlType.Tagged
                     ? writer.expr(c.value(), parentPrec)
                     : judgesAsHeld(c) ? writer.append("(").expr(c.value(), 0).append(")")
+                    : c.reason() == SqlExpr.Reason.DATABASE_TEXT ? databaseText(writer, c)
                     : carriesFloatAsText(c) ? exactFloatText(writer, c) : variantAwareCast(writer, c);
             case SqlExpr.FoldCall f -> foldCall(writer, f);
             case SqlExpr.JsonObject j -> jsonObject(writer, j);
