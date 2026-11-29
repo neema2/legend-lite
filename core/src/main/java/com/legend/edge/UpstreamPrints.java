@@ -83,6 +83,24 @@ public final class UpstreamPrints {
         };
     }
 
+    /** The body as it is rebuilt: the statements so far, the lets among them in order, and each let's place. */
+    private static final class Rebuilt {
+        final List<TypedSpec> out = new ArrayList<>();
+        final List<TypedSpec> lets = new ArrayList<>();
+        final List<Integer> letAt = new ArrayList<>();
+        final Set<String> names = new java.util.HashSet<>();
+        boolean changed;
+        int fresh;
+
+        void add(TypedSpec statement) {
+            out.add(statement);
+            if (statement instanceof TypedLet) {
+                lets.add(statement);
+                letAt.add(out.size() - 1);
+            }
+        }
+    }
+
     /** {@code typed} with each print that is an assert's own argument taken off (above); the query itself where
      *  there is none. */
     public static com.legend.TypedQuery marked(com.legend.TypedQuery typed) {
@@ -90,18 +108,18 @@ public final class UpstreamPrints {
         if (!anyPrinted(body)) {
             return typed;
         }
-        List<TypedSpec> out = new ArrayList<>(body.size());
-        List<TypedSpec> lets = new ArrayList<>();
-        boolean changed = false;
+        Rebuilt b = new Rebuilt();
         for (TypedSpec statement : body) {
-            TypedSpec r = markedStatement(statement, typed, lets);
-            changed |= r != statement;
-            out.add(r);
-            if (r instanceof TypedLet) {
-                lets.add(r);
+            if (statement instanceof TypedLet let) {
+                b.names.add(let.name());
             }
         }
-        return changed ? typed.withBody(out) : typed;
+        for (TypedSpec statement : body) {
+            TypedSpec r = markedStatement(statement, typed, b);
+            b.changed |= r != statement;
+            b.add(r);
+        }
+        return b.changed ? typed.withBody(b.out) : typed;
     }
 
     /** Whether any statement of {@code body} holds a print (a value's counted wherever it stands: the walk that
@@ -120,43 +138,131 @@ public final class UpstreamPrints {
         return false;
     }
 
-    /** {@code n}, a statement after {@code lets}: an assert with each argument that is a print marked. */
-    private static TypedSpec markedStatement(TypedSpec n, com.legend.TypedQuery typed, List<TypedSpec> lets) {
+    /** The sides of an assert of {@code verdict}: its first arguments, the ones a judge compares. What follows is the
+     *  caller's message and its values, read only where the assert fails and never printed here. */
+    private static int sidesOf(com.legend.builtin.NativeFn.Verdict verdict) {
+        return switch (verdict) {
+            // no assert: its relation is printed by the product's own rule
+            case TO_CSV -> 0;
+            case ASSERT, ASSERT_FALSE, ASSERT_EMPTY, ASSERT_NOT_EMPTY -> 1;
+            case ASSERT_EQUALS, ASSERT_NOT_EQUALS, ASSERT_SAME_ELEMENTS, ASSERT_SIZE, ASSERT_JSON_STRINGS_EQUAL,
+                    ASSERT_CONTAINS, ASSERT_EQ, ASSERT_EQ_WITHIN_TOLERANCE, ASSERT_INSTANCE_OF, ASSERT_IS,
+                    ASSERT_NOT_EQ, ASSERT_IS_NOT, ASSERT_NOT_CONTAINS, ASSERT_NOT_SIZE, ASSERT_TDS_EQUIVALENT -> 2;
+        };
+    }
+
+    /** One argument of an assert read as a print: the print, the lets in scope WHERE THE PRINT STANDS, and the let it
+     *  was reached through (-1 where it stands in the assert itself). */
+    private record Reached(PrintedRelations.@com.legend.base.Nullable Side print, List<TypedSpec> scope, int through) {
+    }
+
+    /** {@code arg} read as a print, where it stands or through the lets it is bound to. A print reached through a
+     *  let is read with the lets BEFORE that let: a name bound again later is another value (the independent audit
+     *  of 2026-11-29: read with every let before the assert, a re-bound name gave the print other rows). */
+    private static Reached reached(TypedSpec arg, boolean values, List<TypedSpec> lets) {
+        TypedSpec cur = arg;
+        int from = lets.size() - 1;
+        int through = -1;
+        while (cur instanceof com.legend.compiler.spec.typed.TypedVariable v) {
+            int i = from;
+            while (i >= 0 && !((TypedLet) lets.get(i)).name().equals(v.name())) {
+                i--;
+            }
+            if (i < 0) {
+                break;
+            }
+            through = i;
+            cur = ((TypedLet) lets.get(i)).value();
+            from = i - 1;
+        }
+        List<TypedSpec> scope = through < 0 ? lets : lets.subList(0, through);
+        return new Reached(side(cur, values, scope), scope, through);
+    }
+
+    /** The operand of {@code r}'s print as the assert reads it. Where the print stands in the assert, or no name it
+     *  reads is bound again between its let and the assert, the operand itself, read in place. Else the operand
+     *  bound under a name of its own right before the print's let, where its names mean what they meant, and that
+     *  name. */
+    private static TypedSpec operandAt(Reached r, Rebuilt b) {
+        TypedSpec operand = java.util.Objects.requireNonNull(r.print()).relation();
+        if (r.through() < 0) {
+            return operand;
+        }
+        boolean same = true;
+        for (String name : com.legend.compiler.spec.typed.FreeVars.of(operand)) {
+            same &= lastBinding(name, b.lets, r.through()) == lastBinding(name, b.lets, b.lets.size());
+        }
+        if (same) {
+            return operand;
+        }
+        String name;
+        do {
+            name = "printedOperand" + b.fresh++;
+        } while (!b.names.add(name));
+        TypedLet let = new TypedLet(name, operand, operand.info());
+        int at = b.letAt.get(r.through());
+        b.out.add(at, let);
+        for (int i = r.through(); i < b.letAt.size(); i++) {
+            b.letAt.set(i, b.letAt.get(i) + 1);
+        }
+        b.lets.add(r.through(), let);
+        b.letAt.add(r.through(), at);
+        b.changed = true;
+        return new com.legend.compiler.spec.typed.TypedVariable(name, operand.info());
+    }
+
+    /** The place among {@code lets} of the last one before {@code before} that binds {@code name}, or -1. */
+    private static int lastBinding(String name, List<TypedSpec> lets, int before) {
+        for (int i = before - 1; i >= 0; i--) {
+            if (((TypedLet) lets.get(i)).name().equals(name)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /** {@code n}, a statement after the lets of {@code b}: an assert with each side that is a print marked. */
+    private static TypedSpec markedStatement(TypedSpec n, com.legend.TypedQuery typed, Rebuilt b) {
         if (!isAssert(n)) {
             return n;
         }
         TypedNativeCall call = (TypedNativeCall) n;
-        TypedSpec lines = unordered(call, typed, lets);
+        TypedSpec lines = unordered(call, typed, b);
         if (lines != null) {
             return lines;
         }
+        int sides = sidesOf(com.legend.builtin.NativeFn.Verdict.of(
+                com.legend.compiler.spec.typed.Calls.calleeIdOf(n)).orElseThrow());
         List<TypedSpec> rebuilt = new ArrayList<>(call.args().size());
         boolean changed = false;
-        for (TypedSpec k : call.args()) {
-            PrintedRelations.Side p = side(com.legend.compiler.spec.typed.Lets.bound(k, lets), true, lets);
-            if (p == null) {
+        for (int i = 0; i < call.args().size(); i++) {
+            TypedSpec k = call.args().get(i);
+            Reached r = i < sides ? reached(k, true, b.lets) : null;
+            PrintedRelations.Side p = r == null ? null : r.print();
+            if (r == null || p == null) {
                 rebuilt.add(k);
             } else if (p.written() != null) {
                 rebuilt.add(literal(p.answer(p.written()), k.info()));
                 changed = true;
-            } else if (incidental(p, lets) || !readable(p.relation(), lets)) {
+            } else if (incidental(p, r.scope()) || !readable(p.relation(), r.scope())) {
                 // a table in the database's order outside the assertEquals above, or an operand that reads a name no
                 // earlier let binds: left as written
                 rebuilt.add(k);
             } else {
-                rebuilt.add(marker(typed, p, false, call));
+                rebuilt.add(marker(typed, p, false, call, operandAt(r, b)));
                 changed = true;
             }
         }
         return changed ? n.withChildren(rebuilt) : n;
     }
 
-    /** The print's operand under the edge's note, typed as what the print (and its tail) answers. */
+    /** {@code operand}, the print's operand as the assert reads it ({@link #operandAt}), under the edge's note, typed
+     *  as what the print (and its tail) answers. */
     private static TypedSpec marker(com.legend.TypedQuery typed, PrintedRelations.Side p, boolean lines,
-            TypedNativeCall at) {
+            TypedNativeCall at, TypedSpec operand) {
         TypedSpec m = typed.specs().typeExpression(markerCall(p, lines, at),
                 java.util.Map.of(OPERAND, p.relation().info()));
-        return operandPlaced(m, p.relation());
+        return operandPlaced(m, operand);
     }
 
     /** The marker's call over a name the operand is typed under ({@link #OPERAND}): the function by what the side
@@ -206,7 +312,8 @@ public final class UpstreamPrints {
      *  into the same rows by the table's column count ({@link #rowsOf}) -- rows compared, never cells; a golden the
      *  count does not divide (a cell that holds the separator) or another separator leaves the assert as written. Upstream compared such a text's lines as a multiset (register S131). */
     private static @com.legend.base.Nullable TypedSpec unordered(TypedNativeCall call, com.legend.TypedQuery typed,
-            List<TypedSpec> lets) {
+            Rebuilt b) {
+        List<TypedSpec> lets = b.lets;
         if (com.legend.builtin.NativeFn.Verdict.of(com.legend.compiler.spec.typed.Calls.calleeIdOf(call))
                 .orElse(null) != com.legend.builtin.NativeFn.Verdict.ASSERT_EQUALS || call.args().size() != 2) {
             return null;
@@ -214,12 +321,12 @@ public final class UpstreamPrints {
         for (int side = 0; side < 2; side++) {
             // each side where it stands or through the let it is bound to; a relation's print alone: a value's has
             // no row order
-            PrintedRelations.Side p = side(
-                    com.legend.compiler.spec.typed.Lets.bound(call.args().get(side), lets), false, lets);
+            Reached r = reached(call.args().get(side), false, lets);
+            PrintedRelations.Side p = r.print();
             String golden = UpstreamTestBodies.literalText(
                     com.legend.compiler.spec.typed.Lets.bound(call.args().get(1 - side), lets));
-            if (p == null || golden == null || p.written() != null || !readable(p.relation(), lets)
-                    || !incidental(p, lets)
+            if (p == null || golden == null || p.written() != null || !readable(p.relation(), r.scope())
+                    || !incidental(p, r.scope())
                     // lines are cut from a text: a tail that holds a step other than a replace is left as written
                     || !p.tail().stream().allMatch(t -> t instanceof PrintTail.Replace)) {
                 continue;
@@ -259,7 +366,7 @@ public final class UpstreamPrints {
                     com.legend.builtin.NativeFn.Verdict.ASSERT_SAME_ELEMENTS.fqn(),
                     side == 0 ? List.of(m, g) : List.of(g, m), List.of(), call.pos(), false, false, false),
                     java.util.Map.of(OPERAND, printed.relation().info()));
-            return operandPlaced(same, printed.relation());
+            return operandPlaced(same, operandAt(r, b));
         }
         return null;
     }

@@ -24,6 +24,13 @@ final class NoRule {
     static RuntimeException explain(TypedNativeCall call, ImplementationTable implementations) {
         // (a compatibility door's function is named as the function it stands for: no query can write its own name)
         String fqn = com.legend.builtin.Comparisons.name(call.callee().qualifiedName());
+        if (com.legend.builtin.NativeFn.DoorsPrint.of(call.callee().id()).isPresent()) {
+            // (the edition program's step 8, "the print rule": the host judge's planner plans a marker's operand in
+            // its place; here it stood where no judge's side stands)
+            return new NotImplementedException("a side a compatibility door took a print off (" + fqn + ") is judged"
+                    + " by the host judge from its typed rows and is never lowered: it stands only as an assert's own"
+                    + " argument, under the compatibility rules");
+        }
         Implementation row = call.callee().definition() == null ? null
                 : implementations.rowOf(call.callee().definition());
         return switch (row) {

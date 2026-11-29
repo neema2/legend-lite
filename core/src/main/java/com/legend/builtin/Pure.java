@@ -717,13 +717,6 @@ public final class Pure {
     public static final java.util.Set<String> DOORS_PRINTS = java.util.Set.of(
             Lite.PRINTED_TEXT, Lite.PRINTED_LINES, Lite.PRINTED_INTEGER, Lite.PRINTED_BOOLEAN);
 
-    /** Whether {@code id} is one of the doors' print markers ({@link #DOORS_PRINTS}): a side whose operand the test
-     *  planner plans in the marker's place ({@code testplan.JudgePlans.plannedSide}). */
-    public static boolean doorsPrint(com.legend.model.FunctionId id) {
-        return AT_LEGEND_LITE_PRINTED_TEXT.contains(id) || AT_LEGEND_LITE_PRINTED_LINES.contains(id)
-                || AT_LEGEND_LITE_PRINTED_INTEGER.contains(id) || AT_LEGEND_LITE_PRINTED_BOOLEAN.contains(id);
-    }
-
     /** The compatibility doors' comparisons by name (step 6B, slice 7, 2026-11-28; see {@link Lite#EQUAL_AS_WRITTEN}):
      *  the catalogue's named set for them (NativeCatalogGovernanceTest), each the compiler's own. */
     public static final java.util.Set<String> DOORS_COMPARISONS = java.util.Set.of(

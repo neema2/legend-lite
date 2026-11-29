@@ -46,13 +46,16 @@ class NativeCatalogGovernanceTest {
 
     @Test
     void theDoorsPrintMarkersAreTheCompilersOwn() {
-        // every marker is one no query or model may write, and each of its overloads is one the planner plans as a
-        // side in the marker's place (Pure.doorsPrint, read by testplan.JudgePlans.plannedSide)
+        // every marker is one no query or model may write, and the set is exactly the family the planner reads
+        // (NativeFn.DoorsPrint: the functions whose operand testplan.JudgePlans.plannedSide plans in their place)
+        var family = new TreeSet<String>();
+        for (var member : com.legend.builtin.NativeFn.DoorsPrint.values()) {
+            family.add(member.fqn());
+            assertEquals(Pure.nativeFunctionsAt(member.fqn()), member.overloads(), member + ": every overload");
+        }
+        assertEquals(new TreeSet<>(Pure.DOORS_PRINTS), family, "the markers' set and their family differ");
         for (String name : Pure.DOORS_PRINTS) {
             assertTrue(Pure.COMPILER_OWN.contains(name), name + " is not the compiler's own");
-            var overloads = Pure.nativeFunctionsAt(name);
-            assertEquals(1, overloads.size(), name + " has one signature");
-            assertTrue(Pure.doorsPrint(com.legend.model.FunctionId.of(overloads.get(0))), name);
         }
         assertEquals(4, Pure.DOORS_PRINTS.size(), "a text, its lines, an Integer, a Boolean: a fifth needs a ruling");
     }

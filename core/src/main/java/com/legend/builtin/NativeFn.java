@@ -114,6 +114,7 @@ public final class NativeFn {
         out.put("SubtypeForm", List.of(SubtypeForm.values()));
         out.put("ResolverForm", List.of(ResolverForm.values()));
         out.put("LiteDesugar", List.of(LiteDesugar.values()));
+        out.put("DoorsPrint", List.of(DoorsPrint.values()));
         out.put("TyperForm", List.of(TyperForm.values()));
         out.put("JavaRoutine", List.of(JavaRoutine.values()));
         out.put("Handle", List.of(Handle.values()));
@@ -736,6 +737,43 @@ public final class NativeFn {
 
         /** The member whose overloads include the declaration {@code id}, or empty. */
         public static Optional<LiteDesugar> of(@com.legend.base.Nullable com.legend.model.FunctionId id) {
+            return id == null ? Optional.empty() : Optional.ofNullable(BY_ID.get(id));
+        }
+    }
+
+    /** A SIDE A COMPATIBILITY DOOR TOOK A PRINT OFF (the edition program's step 8, 2026-11-29; AGENTS.md, "the print
+     *  rule"; {@code Pure.Lite.PRINTED_TEXT}): the markers, by what the side answers. The test planner plans a
+     *  marker's operand as a side in the marker's place ({@code testplan.JudgePlans.plannedSide}) and the run's edge
+     *  prints the side's rows; nothing lowers one (refused by name, {@code lowering.NoRule}). Only a door writes one
+     *  ({@code Pure.DOORS_PRINTS}, the compiler's own). */
+    public enum DoorsPrint implements Member {
+        TEXT(Pure.Lite.PRINTED_TEXT, Pure.PRINTED_TEXT__ANY_MANY__STRING_1),
+        LINES(Pure.Lite.PRINTED_LINES, Pure.PRINTED_LINES__ANY_MANY__STRING_1),
+        INTEGER(Pure.Lite.PRINTED_INTEGER, Pure.PRINTED_INTEGER__ANY_MANY__STRING_1),
+        BOOLEAN(Pure.Lite.PRINTED_BOOLEAN, Pure.PRINTED_BOOLEAN__ANY_MANY__STRING_1);
+
+        private final String fqn;
+        private final List<NativeFunctionDefinition> overloads;
+
+        DoorsPrint(String fqn, NativeFunctionDefinition... overloads) {
+            this.fqn = fqn;
+            this.overloads = List.of(overloads);
+        }
+
+        @Override
+        public String fqn() {
+            return fqn;
+        }
+
+        @Override
+        public List<NativeFunctionDefinition> overloads() {
+            return overloads;
+        }
+
+        private static final Map<com.legend.model.FunctionId, DoorsPrint> BY_ID = indexById(values());
+
+        /** The member whose overloads include the declaration {@code id}, or empty. */
+        public static Optional<DoorsPrint> of(@com.legend.base.Nullable com.legend.model.FunctionId id) {
             return id == null ? Optional.empty() : Optional.ofNullable(BY_ID.get(id));
         }
     }

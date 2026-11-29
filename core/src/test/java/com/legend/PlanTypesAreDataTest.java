@@ -274,9 +274,11 @@ class PlanTypesAreDataTest {
                     "HostJudgment$Rendered.eForm", "HostJudgment$Rendered.form",
                     "HostJudgment$RowArg$Literal.carrier", "HostJudgment$SideFacts.declared",
                     // (SideShape.printed, 2026-11-28, the edition program's step 8, "the print rule": the edge's note
-                    // of a print a door took off the side -- the print's form by name and the literal arguments of
-                    // the string functions the program wrote after it, joined by a separator; a code with its
-                    // values, made and read by edge.PrintedSides alone, never a sentence)
+                    // of a print a door took off the side -- the print's form by name, and the literal arguments
+                    // of the string functions the PROGRAM wrote after it, as written (a replace's two texts, a
+                    // startsWith's prefix: the program's own values, whatever words they hold), joined by a
+                    // separator; made and read by edge.PrintedSides alone. A code with its values: no sentence of
+                    // lite's)
                     "SideShape$Column.type", "SideShape.multiplicity", "SideShape.printed", "SideShape.typeName",
                     "SqlDdl$ColumnType$Scaled.kind", "SqlDdl$ColumnType$Sized.kind", "SqlExpr$Tagged$Candidate.kind",
                     "SqlExpr$TaggedList$Channel.kind", "SqlExpr$WindowCall$Frame$Bound$IntervalFollowing.unit",

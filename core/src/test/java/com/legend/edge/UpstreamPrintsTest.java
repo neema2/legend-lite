@@ -76,7 +76,7 @@ class UpstreamPrintsTest {
         while (!work.isEmpty()) {
             TypedSpec n = work.pop();
             if (n instanceof TypedNativeCall c
-                    && com.legend.builtin.Pure.doorsPrint(c.callee().id())) {
+                    && com.legend.builtin.NativeFn.DoorsPrint.of(c.callee().id()).isPresent()) {
                 out.add(c);
             }
             work.addAll(n.children());
@@ -134,6 +134,42 @@ class UpstreamPrintsTest {
         assertEquals(1, ms.size());
         assertTrue(ms.get(0).args().get(0) instanceof com.legend.compiler.spec.typed.TypedVariable v
                 && v.name().equals("r"), "the let's own operand: " + ms.get(0).args().get(0));
+    }
+
+    @Test
+    @DisplayName("a name bound again between the print and its assert: the print's operand is bound under a name of"
+            + " its own where the print stands, so the assert prints the rows the print read, not the later ones")
+    void aNameBoundAgainLater() throws Exception {
+        com.legend.compiler.element.ModelContext ctx = ctx();
+        String body = "|let r = " + REL + "; let s = $r->toString(); let r = $r->filter(x | $x.id == 1);"
+                + " assertEquals('#TDS\n   id,name\n   1,A\n   2,B\n#', $s);";
+        com.legend.TypedQuery typed = typed(ctx, body);
+        com.legend.TypedQuery marked = UpstreamPrints.marked(typed);
+        assertEquals(typed.body().size() + 1, marked.body().size(), "one let more: the operand's own name");
+        assertTrue(marked.body().get(1) instanceof TypedLet own && own.name().startsWith("printedOperand"),
+                "bound right before the print's let: " + marked.body().get(1));
+        assertSame(typed.body().get(1), marked.body().get(2), "the print's let as written");
+        assertTrue(markers(marked).get(0).args().get(0) instanceof com.legend.compiler.spec.typed.TypedVariable v
+                && v.name().startsWith("printedOperand"));
+        try (java.sql.Connection c = com.legend.testbackend.TestBackends.platform().open()) {
+            // both rows: the table as it was where the print stands, not the one filtered after it
+            run(marked, c);
+        }
+        // no name bound again: the operand is read in place and no let is added
+        com.legend.TypedQuery plain = typed(ctx, "|let r = " + REL + "; let s = $r->toString(); let q = 1;"
+                + " assertEquals('x', $s);");
+        assertEquals(plain.body().size(), UpstreamPrints.marked(plain).body().size());
+    }
+
+    @Test
+    @DisplayName("only an assert's sides are marked: a print that is the caller's message is left as written")
+    void theMessageIsNoSide() {
+        com.legend.compiler.element.ModelContext ctx = ctx();
+        com.legend.TypedQuery typed = typed(ctx,
+                "|let r = " + REL + "; assertEquals('x', 'x', $r->toString());");
+        assertSame(typed, UpstreamPrints.marked(typed));
+        com.legend.TypedQuery one = typed(ctx, "|let r = " + REL + "; assert(true, $r->toString());");
+        assertSame(one, UpstreamPrints.marked(one));
     }
 
     @Test
@@ -267,6 +303,28 @@ class UpstreamPrintsTest {
                     com.legend.exec.SessionSource.given(com.legend.testbackend.TestSessions.over(c)), null,
                     com.legend.testexec.NoEdgeRun.NONE, com.legend.ExecuteOptions.NONE));
             assertTrue(String.valueOf(e.getMessage()).contains("printed at the compatibility edge"), e.toString());
+            // and a marker that stands where no judge's side stands (here a body's answer) is refused by name where
+            // it would be lowered
+            TypedSpec marker = markers(marked).get(0);
+            com.legend.TypedQuery answered = marked.withBody(List.of(marked.body().get(0), marker));
+            RuntimeException lowered = assertThrows(RuntimeException.class, () -> com.legend.TestExecution.runProgram(
+                    answered, com.legend.testbackend.StorelessRuntime.RUNTIME,
+                    com.legend.exec.SessionSource.given(com.legend.testbackend.TestSessions.over(c)), null,
+                    com.legend.testexec.NoEdgeRun.NONE, com.legend.ExecuteOptions.NONE,
+                    new com.legend.result.Output.Rows(new com.legend.result.ResultSink() {
+                        @Override
+                        public void columns(List<com.legend.executionplan.ExecutionPlan.Column> columns) {
+                        }
+
+                        @Override
+                        public void batch(com.legend.result.Batch batch) {
+                        }
+
+                        @Override
+                        public void end() {
+                        }
+                    })));
+            assertTrue(String.valueOf(lowered.getMessage()).contains("never lowered"), lowered.toString());
         }
     }
 }

@@ -2176,13 +2176,14 @@ class JavaEvalLedgerTest {
                             // 2026-11-24: the golden's literal pieces cut at a literal separator, the typer choosing the
                             // overload); a typed tree rewritten
                             "UpstreamTestBodies.java",
-                            // the lift (B3 step 2b, 2026-11-24, the user's option (B), "Great let's do it!"): a test
-                            // body's printed relation side read before the body through the public test door, printed
-                            // by the edge's printer (PureRelationTextWriter: the database's typed cells in, legend-pure's
-                            // text out) and substituted as a String literal; an unordered printed table's assertEquals
-                            // made an explicit assertSameElements of its lines, or of its rows where the table is
-                            // printed on one line (step 4, 2026-11-24) -- a typed tree rewritten, the text split at a
-                            // literal separator, nothing computed
+                            // the print rule at a test body's door (the edition program's step 8, 2026-11-29; AGENTS.md,
+                            // "the print rule"): each print that is an assert's own side is taken off the typed body and
+                            // its operand left under the edge's note (a marker call typed as the text it stands for); an
+                            // unordered printed table's assertEquals is made an explicit assertSameElements of the
+                            // golden's lines and the side's lines, the golden's text cut at a literal separator -- a
+                            // typed tree rewritten, nothing run, nothing computed. (Until that day, B3 step 2b's lift:
+                            // the side read BEFORE the body through the public test door and pasted back as a literal;
+                            // deleted)
                             "UpstreamPrints.java",
                             // the one equality's doors (B3 step 5, the user's ruling of 2026-11-24, "Love it"): each
                             // comparison across types answered -- legend-engine's the call itself (the database's

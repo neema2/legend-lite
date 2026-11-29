@@ -371,7 +371,22 @@ public final class TestRunner {
                 if (print == null) {
                     continue;
                 }
-                Object text = run.hearing().printed(print, read.get(i).columns(), read.get(i).rows());
+                com.legend.testexecutionplan.SideShape planned = shapes.get(i);
+                List<List<Object>> fetched = read.get(i).rows();
+                if (planned.kind() == com.legend.testexecutionplan.SideShape.Kind.VALUES && planned.scalar()
+                        && (fetched.isEmpty() || fetched.get(0).get(0) == null)) {
+                    // a value's print whose operand holds no value: nothing to print. The side stays what it is, an
+                    // empty side where one value is declared, and the shaping and the judge answer it as they answer
+                    // any (a refusal by its record, or an assert that does not hold)
+                    read.set(i, new PlanRunner.Rows(List.of(new com.legend.executionplan.ExecutionPlan.Column("value",
+                            "String", new com.legend.executionplan.ExecutionPlan.Multiplicity(1, 1), null, null,
+                            null)), fetched));
+                    shapes.set(i, new com.legend.testexecutionplan.SideShape(
+                            com.legend.testexecutionplan.SideShape.Kind.VALUES, "String", List.of(), List.of(), false,
+                            true, 1, "[1]", false, false, false));
+                    continue;
+                }
+                Object text = run.hearing().printed(print, read.get(i).columns(), fetched);
                 boolean lines = text instanceof List<?>;
                 List<List<Object>> cells = new java.util.ArrayList<>();
                 if (text instanceof List<?> ls) {
