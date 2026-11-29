@@ -295,6 +295,9 @@ legend_java_binary(
         "-Duser.language=en",
         "-Duser.country=US",
         "-Dfile.encoding=UTF-8",
+        # G11's round-trip gate, as the lane's own pass has it (tools/java_run/defs.bzl): a plan the lane refuses is
+        # refused here too, so a failure of the lane's is reproduced by this runner
+        "-Dlegend.plan.roundtrip=true",
         # the larger lane's heap (H2's pass)
         "-Xmx4096m",
     ],

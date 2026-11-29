@@ -277,7 +277,7 @@ public final class TypedQuery {
             if (seen != null) {
                 seen.planned(this, runtime);   // a test harness's observer (E-1): none in the product
             }
-            if (Boolean.getBoolean("legend.plan.roundtrip")) {
+            if (com.legend.executionplan.PlanJson.roundTripAsked()) {
                 com.legend.executionplan.PlanJson.requireRoundTrip(plan);
             }
             return plan;

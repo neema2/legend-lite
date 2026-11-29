@@ -101,6 +101,17 @@ class TestPlanJsonRoundTripTest {
                 () -> com.legend.testexecutionplan.TestPlanJson.read(one));
     }
 
+    /** The round trip is a GATE since 2026-11-29 ({@code TestPlanner.proved}; the product's query door's since slice
+     *  5): a test body's plan is written and read back only where the process asks. Every test lane asks -- a JUnit
+     *  test JVM by tools/junit/defs.bzl, a lane that is a build action by tools/java_run/defs.bzl -- and this fails
+     *  the day a lane's flag is dropped, where otherwise nothing would turn red and G11 would be proved nowhere. */
+    @Test
+    void theRoundTripGateIsOnInATestLane() {
+        org.junit.jupiter.api.Assertions.assertTrue(com.legend.executionplan.PlanJson.roundTripAsked(),
+                "-Dlegend.plan.roundtrip=true is not set in this test JVM: no plan made here is proved to survive"
+                        + " its JSON (G11)");
+    }
+
     @Test
     void everyRecordReadsBackEqual() {
         List<HostJudgment> judgments = judgments();

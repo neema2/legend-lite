@@ -60,11 +60,7 @@ def _pass_flags(golden):
         # DuckDB's JDBC driver loads its library: allowed, so the JDK prints no warning on the build's console
         "--enable-native-access=ALL-UNNAMED",
         _SCAN_ORDER,
-        # G11's round-trip gate (the goals of record, 2026-11-07): every plan a pass makes survives its JSON. The
-        # test planner ran the check for every plan until 2026-11-29; it is a gate now (testplan.TestPlanner
-        # .roundTripGate, Q1 of the plan and result model), which each pass turns on, as tools/junit/defs.bzl does
-        # for every JUnit test JVM
-        "-Dlegend.plan.roundtrip=true",
+        # (G11's round-trip gate is on in every pass, as in every lane that is a build action: tools/java_run/defs.bzl)
     ] + (["-Drcorpus.measured.out={OUT_DIR}"] if golden else [])
 
 def corpus_lane(

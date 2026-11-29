@@ -88,6 +88,12 @@ def _java_run_impl(ctx):
         "-Duser.country=US",
         "-Dfile.encoding=UTF-8",
         "-Djava.io.tmpdir=" + scratch.path,
+        # G11's round-trip gate (the goals of record, 2026-11-07), as tools/junit/defs.bzl sets it for every JUnit
+        # test JVM: every plan a lane makes survives its JSON (executionplan.PlanJson.roundTripAsked). The test
+        # planner ran the check for every plan, whoever asked, until 2026-11-29; it is a gate since, so every lane
+        # that is a build action turns it on here, in one place (the corpus's passes, PCT's edge lanes, the engine
+        # lanes, the batteries): none is a product process. Unread by a run that plans nothing.
+        "-Dlegend.plan.roundtrip=true",
     ]
     memory = ctx.attr.memory_mb
     if memory and memory not in _RESOURCE_SETS:

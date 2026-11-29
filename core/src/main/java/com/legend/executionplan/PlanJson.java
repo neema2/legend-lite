@@ -226,6 +226,19 @@ public final class PlanJson {
                 : "read back with different JSON";
     }
 
+    /**
+     * Whether this process proves G11 for the plans it makes: every plan written to its JSON and read back, and
+     * refused where it is not the same. The round-trip GATE of the plan and result model (Q1: "No plan JSON on the
+     * in-process path ... JSON is rendered only when a caller asks for the plan itself (the plan endpoints, a test's
+     * pin, the round-trip gate)"): on in every test lane -- each JUnit test JVM (tools/junit/defs.bzl), each lane
+     * that is a build action (tools/java_run/defs.bzl) and the corpus's narrow runner -- and off in a product
+     * process, which makes a plan and runs it. The one reader of the property: the product's query door
+     * ({@code TypedQuery}) and the test door ({@code testplan.TestPlanner}) both ask here.
+     */
+    public static boolean roundTripAsked() {
+        return Boolean.getBoolean("legend.plan.roundtrip");
+    }
+
     /** G11's guard: {@code plan} survives its JSON, or the planner made a plan that is not portable data -- refused by
      *  name, never run. */
     public static void requireRoundTrip(ExecutionPlan plan) {
