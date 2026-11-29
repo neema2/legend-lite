@@ -32,3 +32,24 @@ a date-time under `in` when typed Date; a time or date-time as a map's key; the 
 2. With every run failing, the report said "Trino 3312 right everywhere, 49 places left out": when the simplest
    comparison fails in EVERY place, every place is "left out" and every comparison is vacuously right. A database
    whose places are all left out must be reported as not measured, never as right.
+
+## MariaDB, MySQL, ClickHouse (lane session_0195rQEigyKL3ACNcgNh4dMG; out dirs in its scratchpad: grid/mariadb, grid/mysql_bigpool, grid/clickhouse)
+Full grid on each (40,920 + 39,204 runs; values and functions). Columns: right everywhere | refused by name
+everywhere | answered only in some places | fails somewhere | a wrong answer somewhere | contradicts.
+
+| Database | Counts | Time | What is its own (not also wrong on DuckDB in the same places) |
+|---|---|---|---|
+| MariaDB | 1,740 / 6 / 781 / 272 / 35 / 478 | 425 s | 448 of 513 flagged: a Decimal or a Pair nested in a Pair or a map's value reads false where the host says true (20 places each); a map's key holding an object reads true for "another" (22 places each); a String with a trailing space equal under the database checker |
+| MySQL | 1,844 / 6 / 753 / 378 / 17 / 314 | 221 s | 250 of 331: trailing spaces equal (PAD SPACE) in the database checker and in list functions; lists of keyed instances and of pairs false in 17-18 places; `reads-element` misreads table and list comparisons |
+| ClickHouse | 1,574 / 9 / 149 / 1,111 / 31 / 438 | 286 s | 374 of 469: `0.1 + 0.2 == 0.3` TRUE in every place (float sum exact there); date-times built to the hour; empty sides (2,266 runs fail "Cannot convert NULL to a non-nullable type", 1,519 "tupleElement must be Tuple"); `map-keys-are-one` false for every same-value comparison |
+
+Top no-answer causes shared by MariaDB and MySQL: the ordering rows' compile errors (1,666); hasSameElements where
+it stands (1,268); the program road refusing an assert (827); a tagged list (811) and a tagged value (688) reaching
+the renderer.
+
+## TWO MORE DEFECTS OF THE HARNESS (found by this lane)
+3. The same vacuous "right everywhere" as on Trino when no server root or driver is given (every run errors, every
+   place is left out, the counts read like a pass).
+4. The embedded MySQL starts with a 64M InnoDB buffer pool (`EmbeddedMySql.java:160`): with 4 threads the pool runs
+   out about 5,600 runs into the function matrix and every later connect is refused (22,069 of 39,204 runs). The
+   lane reran with the pool raised to 1G at run time (no code change): clean. Raise the pool, or find what fills it.
