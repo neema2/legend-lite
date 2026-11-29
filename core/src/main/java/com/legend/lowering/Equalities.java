@@ -598,10 +598,15 @@ final class Equalities {
      * computing them; a side that holds no value makes the comparison NULL, which is false too. A constant false
      * here would let the database, and lite, leave a side unevaluated, and an error it raises unraised.
      */
+    /** {@code side} as one value a text can be made of: a value carried with its kind, by its variant. */
+    private static SqlExpr read(SqlExpr side) {
+        return MixedEncoding.unwrapVariant(side) instanceof SqlExpr.Tagged t ? EqFunctions.asVariant(t) : side;
+    }
+
     static SqlExpr neverEqualButEvaluated(SqlExpr left, SqlExpr right) {
-        SqlExpr l = SqlExpr.Call.of(SqlFn.CONCAT, new SqlExpr.StringLit("l"), new SqlExpr.Cast(left,
+        SqlExpr l = SqlExpr.Call.of(SqlFn.CONCAT, new SqlExpr.StringLit("l"), new SqlExpr.Cast(read(left),
                 SqlType.Scalar.VARCHAR, SqlExpr.Reason.OPERATOR));
-        SqlExpr r = SqlExpr.Call.of(SqlFn.CONCAT, new SqlExpr.StringLit("r"), new SqlExpr.Cast(right,
+        SqlExpr r = SqlExpr.Call.of(SqlFn.CONCAT, new SqlExpr.StringLit("r"), new SqlExpr.Cast(read(right),
                 SqlType.Scalar.VARCHAR, SqlExpr.Reason.OPERATOR));
         return SqlExpr.Call.of(SqlFn.COALESCE, SqlExpr.Call.of(SqlFn.EQUAL, l, r), new SqlExpr.BoolLit(false));
     }
@@ -635,7 +640,7 @@ final class Equalities {
     static SqlExpr neverAmongButEvaluated(List<SqlExpr> singles, boolean index) {
         SqlExpr read = new SqlExpr.StringLit("l");
         for (SqlExpr single : singles) {
-            read = SqlExpr.Call.of(SqlFn.CONCAT, read, new SqlExpr.Cast(single, SqlType.Scalar.VARCHAR,
+            read = SqlExpr.Call.of(SqlFn.CONCAT, read, new SqlExpr.Cast(read(single), SqlType.Scalar.VARCHAR,
                     SqlExpr.Reason.OPERATOR));
         }
         SqlExpr never = SqlExpr.Call.of(SqlFn.COALESCE, SqlExpr.Call.of(SqlFn.EQUAL, read, new SqlExpr.StringLit("r")),

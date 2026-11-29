@@ -3715,14 +3715,21 @@ final class Scalars {
     static SqlExpr containsTail(TypedNativeCall n, List<SqlExpr> args) {
         Type elem = n.args().get(0).info().type();
         Type val = n.args().get(1).info().type();
+        if (!PlatformTypes.isAny(elem) && MixedEncoding.unwrapVariant(args.get(1)) instanceof SqlExpr.Tagged known
+                && known.candidates().size() == 1) {
+            // the value sought is of ONE kind under its author's upcast (1->cast(@Any)): sought as that kind, so a
+            // list of another kind holds it nowhere (EqFunctions.byItsKind; the clean equality, 2026-11-28)
+            val = MixedEncoding.kindType(known.candidates().get(0).kind());
+            args = List.of(args.get(0), known.candidates().get(0).value());
+        }
         // A heterogeneous (Any) list is variant-wrapped — wrap the
         // needle the same way so containment compares JSON to JSON.
         // This MUST precede the cross-kind rule: an Any list can
         // legitimately contain an instance (audit: class-in-mixed-list
         // containment was constant FALSE).
         if (PlatformTypes.isAny(elem)) {
-            return new SqlExpr.Membership(args.get(1) instanceof SqlExpr.Tagged t ? EqFunctions.asVariant(t)
-                    : SqlExpr.Call.of(SqlFn.TO_VARIANT, args.get(1)),
+            return new SqlExpr.Membership(MixedEncoding.unwrapVariant(args.get(1)) instanceof SqlExpr.Tagged t
+                    ? EqFunctions.asVariant(t) : SqlExpr.Call.of(SqlFn.TO_VARIANT, args.get(1)),
                     args.get(0));
         }
         // Pure equality never relates an instance to a primitive —
