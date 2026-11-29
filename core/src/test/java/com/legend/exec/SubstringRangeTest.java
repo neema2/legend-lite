@@ -6,11 +6,9 @@ package com.legend.exec;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import com.legend.ExecuteOptions;
 import com.legend.platform.Feature;
 import com.legend.testbackend.TestBackends;
 import com.legend.testing.Lean;
-import com.legend.testing.Program;
 
 import java.sql.Connection;
 import java.util.List;
@@ -72,8 +70,7 @@ class SubstringRangeTest {
         }
     }
 
-    private static final ExecuteOptions FLAGGED =
-            ExecuteOptions.NONE.withFeatures(Set.of(Feature.CORRECT_SQL_SUBSTRING_INDEXING));
+    private static final Set<Feature> FLAGGED = Set.of(Feature.CORRECT_SQL_SUBSTRING_INDEXING);
 
     /** The four out-of-range calls: a start below 0; an end past the length (8); an end before the start; the
      *  1-argument form past the end. */
@@ -93,7 +90,7 @@ class SubstringRangeTest {
                 }
                 // substring under CORRECT_SQL_SUBSTRING_INDEXING: the flag selects the same rule
                 try (Connection c = backend.open()) {
-                    var e = assertThrows(com.legend.error.DataError.class, () -> Program.last(model,
+                    var e = assertThrows(com.legend.error.DataError.class, () -> Lean.run(model,
                             "|'Meridian'->substring" + range, "p::RT", c, FLAGGED),
                             backend.type() + ": flagged substring" + range);
                     assertEquals(com.legend.error.ErrorKind.SUBSTRING_OUT_OF_RANGE, e.kind(),
@@ -101,7 +98,7 @@ class SubstringRangeTest {
                 }
             }
             try (Connection c = backend.open()) {
-                assertEquals("eri", Program.last(model, "|'Meridian'->substring(1, 4)", "p::RT", c, FLAGGED).one(),
+                assertEquals("eri", Lean.run(model, "|'Meridian'->substring(1, 4)", "p::RT", c, FLAGGED).one(),
                         String.valueOf(backend.type()));
             }
         }
