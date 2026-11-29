@@ -888,6 +888,18 @@ public final class EqualityMeasure {
         out.add(new Sides("Decimal arithmetic with a Float literal", "T", "1.0D * 0.1", "0.1D"));
         // types inside pairs and lists; dates
         out.add(new Sides("pairs, Integer and Float", "N", "pair(1, 'a')", "pair(1.0, 'a')"));
+        // the second audit's findings (2026-11-29), each a comparison the matrix did not ask: a Decimal a table's
+        // column holds (its root prints it as a text; t::decimalColumn, t::decimalCell in the model), a List of
+        // plain values held in a mixed list, a cast that raises
+        out.add(new Sides("a table's Decimal column, the same value", "T", "1.5D", "t::decimalCell()"));
+        out.add(new Sides("a table's Decimal column, another value", "F", "1.7D", "t::decimalCell()"));
+        out.add(new Sides("a table's Decimal column as a list, the same", "T", "[1.5D, 2D]", "t::decimalColumn()"));
+        out.add(new Sides("a table's Decimal column as a list, another", "F", "[1.5D, 2.1D]", "t::decimalColumn()"));
+        out.add(new Sides("a List of a String and of an Integer, each in a mixed list", "F", "[list(['1']), 'x']",
+                "[list([1]), 'x']"));
+        out.add(new Sides("a List of one Decimal at two scales, each in a mixed list", "T", "[list([1.0D]), 7]",
+                "[list([1.00D]), 7]"));
+        out.add(new Sides("a day cast to Number, and an Integer", "E", "1", "%2020-01-01->cast(@Number)"));
         out.add(new Sides("built to the hour, sides swapped", "T", "%2015-04-16T14:00:00", "date(2015, 4, 16, 14)"));
         out.add(new Sides("year and day", "F", "%2020", "%2020-01-01"));
         out.add(new Sides("date-time with a time zone", "T", "%2020-01-01T10:00:00+0100", "%2020-01-01T09:00:00"));
