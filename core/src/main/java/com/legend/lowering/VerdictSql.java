@@ -602,14 +602,6 @@ public final class VerdictSql {
                 SqlExpr.Reason.JUDGE);
     }
 
-    // ── the ONE-LINE families (leg 3.1c): size / empty / contains / a boolean
-    // condition / the tolerance assert / the forAll-contains subset — each a
-    // predicate over the same row sources, returned in the same verdict row.
-
-    /** {@code assertSize}: the side's row count against {@code n} (the size
-     * side's one canon text as a BIGINT); {@code envelope} = the read is a
-     * relation-rooted execute's {@code .values}, which holds ONE TDS. */
-
     /** A GRAPH-shaped side (a class collection serialized as ONE JSON
      * document): its size is the number of ROOT ROWS the fold aggregates —
      * the host rule ({@code p instanceof List ? size : 1}) read off the
@@ -648,13 +640,6 @@ public final class VerdictSql {
         return new SqlSelect(ps2, ps.distinct(), ps.from(), ps.where(), ps.groupBy(), ps.having(),
                 ps.qualify(), ps.orderBy(), ps.limit(), ps.offset(), root.outputs());
     }
-
-    /** {@code assertEmpty} / {@code assertNotEmpty}: the side's row count. {@code written}: the rows carry each element
-     *  as the failure message writes it ({@link #writtenRows}), else the message names the count alone. */
-
-    /** {@code assertContains}: some element's canon equals the value's. {@code valueWritten}: the value's message
-     *  (its kind and the planning style), where the collection's rows are {@link #writtenRows} and the message writes
-     *  both; null, the canons'. */
 
     /**
      * {@code assertTdsEquivalent}'s TYPED member: the two tables' rows joined by position, and no pair of cells that
@@ -1014,15 +999,16 @@ public final class VerdictSql {
     /**
      * ASSERTERROR'S VERDICT ROW, TYPED (the user's ruling S135, 2026-11-05: the host catches, the database judges; item
      * 3's S4, the last families): what the function raised ({@code raised}, read once through a one-row derived table)
-     * compared with the expected message, line and column BY THE DATABASE -- nothing raised holds only where the assert
-     * expects upstream's own "nothing was raised" text ({@code passesUnraised}, decided at planning; item 3's S8, Q-B);
-     * else the message, then the line, then the column, each only where it is expected, an expected position over a
-     * raise that carried none failing, as upstream's {@code si.line->toOne()} does -- the row its verdict and the three
-     * raised values ({@link #errorSchema}), the run's record the host's builders' ({@code AssertErrorRuns}). No word is
-     * in the statement.
+     * judged BY THE DATABASE -- nothing raised holds only where the assert expects upstream's own "nothing was raised"
+     * text ({@code passesUnraised}, decided at planning; item 3's S8, Q-B); else {@code matches}, the PRODUCT's
+     * condition over the raised message, line and column by their names (the assert as legend-pure defines it,
+     * {@code VerdictQueries.raisedAs}; until 2026-11-29 the judge's own {@code =} of each), an expected position
+     * ({@code position}) over a raise that carried none failing, as upstream's {@code si.line->toOne()} does -- the row
+     * its verdict and the three raised values ({@link #errorSchema}), the run's record the host's builders'
+     * ({@code AssertErrorRuns}). No word is in the statement.
      */
-    public static SqlQuery assertError(String expected, @com.legend.base.Nullable Long line,
-            @com.legend.base.Nullable Long column, Raised raised, boolean passesUnraised) {
+    public static SqlQuery assertError(boolean position, Raised raised, boolean passesUnraised,
+            java.util.function.Function<java.util.Map<String, SqlExpr>, SqlExpr> matches) {
         OutputCol mOut = new OutputCol("m", SqlType.Scalar.VARCHAR, true);
         OutputCol lOut = new OutputCol("l", SqlType.Scalar.BIGINT, true);
         OutputCol cOut = new OutputCol("c", SqlType.Scalar.BIGINT, true);
@@ -1033,17 +1019,13 @@ public final class VerdictSql {
         SqlExpr m = SqlExpr.Column.of("o", mOut);
         SqlExpr l = SqlExpr.Column.of("o", lOut);
         SqlExpr c = SqlExpr.Column.of("o", cOut);
-        SqlExpr matched = SqlExpr.Call.of(SqlFn.EQUAL, m, new SqlExpr.StringLit(expected));
-        if (line != null || column != null) {
+        SqlExpr matched = matches.apply(java.util.Map.of(com.legend.compiler.spec.VerdictQueries.RAISED_MESSAGE, m,
+                com.legend.compiler.spec.VerdictQueries.RAISED_LINE, l,
+                com.legend.compiler.spec.VerdictQueries.RAISED_COLUMN, c));
+        if (position) {
             // a position is its line and its column, both carried (AssertRecords.errorFailure reads the two)
             matched = SqlExpr.Call.of(SqlFn.AND, matched, SqlExpr.Call.of(SqlFn.AND, SqlExpr.Call.of(SqlFn.IS_NOT_NULL, l),
                     SqlExpr.Call.of(SqlFn.IS_NOT_NULL, c)));
-        }
-        if (line != null) {
-            matched = SqlExpr.Call.of(SqlFn.AND, matched, SqlExpr.Call.of(SqlFn.EQUAL, l, new SqlExpr.IntLit(line)));
-        }
-        if (column != null) {
-            matched = SqlExpr.Call.of(SqlFn.AND, matched, SqlExpr.Call.of(SqlFn.EQUAL, c, new SqlExpr.IntLit(column)));
         }
         SqlExpr holds = new SqlExpr.Case(List.of(new SqlExpr.Case.When(SqlExpr.Call.of(SqlFn.IS_NULL, m),
                 new SqlExpr.BoolLit(passesUnraised))), SqlExpr.Call.of(SqlFn.COALESCE, matched,

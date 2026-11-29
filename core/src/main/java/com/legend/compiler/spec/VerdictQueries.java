@@ -34,12 +34,6 @@ public final class VerdictQueries {
     private VerdictQueries() {
     }
 
-    /** The SQL-TEXT arm's OUR-ROWS query (SQLTEXT charter §3.5c —
-     * Appendix A): the producer's own query lambda body wrapped in
-     * {@code from(<the producer's mapping>)}, runtime left to the
-     * executing env. SqlTextVerdicts fetches and judges; the mint is
-     * compiler emission (Invariant 7). */
-
     /** {@code assertEquals(expected, actual)} as a typed call — the meaning
      * of a dual-golden assert once its golden is chosen (the verdict arm
      * adjudicates it as the plain verdict). Null when the catalog has no
@@ -702,6 +696,29 @@ public final class VerdictQueries {
             String fqn, TypedSpec x, TypedSpec y, Type out) {
         return ctx.findFunction(fqn).stream().filter(f -> f.parameters().size() == 2).findFirst()
                 .map(f -> (TypedSpec) built(f, List.of(x, y), out)).orElse(null);
+    }
+
+    /** The names what an {@code assertError}'s function raised stands under in {@link #raisedAs}: its message,
+     *  its line and its column. */
+    public static final String RAISED_MESSAGE = "m", RAISED_LINE = "l", RAISED_COLUMN = "c";
+
+    /** The condition an {@code assertError} means over what its function raised, as legend-pure defines the assert
+     *  (read in its pinned assertError.pure, 2026-11-29: {@code assertEquals($message, $msg)}, then the line's and
+     *  the column's where each is expected): the product's {@code ==} of two Strings and of two Integers. */
+    public static TypedSpec raisedAs(String message, @com.legend.base.Nullable Long line,
+            @com.legend.base.Nullable Long column, SpecCompiler specs) {
+        TypedSpec all = sameSides(new TypedCString(message, scalar(Type.Primitive.STRING)),
+                new com.legend.compiler.spec.typed.TypedVariable(RAISED_MESSAGE, scalar(Type.Primitive.STRING)), specs);
+        all = line == null ? all : andAt(all, RAISED_LINE, line, specs);
+        return column == null ? all : andAt(all, RAISED_COLUMN, column, specs);
+    }
+
+    /** {@code all && $name == expected}, a raised position's line or column an Integer. */
+    private static TypedSpec andAt(TypedSpec all, String name, long expected, SpecCompiler specs) {
+        return declared(specs, com.legend.builtin.Pure.AND__BOOLEAN_1__BOOLEAN_1, List.of(all, sameSides(
+                new com.legend.compiler.spec.typed.TypedCInteger(expected, scalar(Type.Primitive.INTEGER)),
+                new com.legend.compiler.spec.typed.TypedVariable(name, scalar(Type.Primitive.INTEGER)), specs)),
+                Type.Primitive.BOOLEAN);
     }
 
     /** The literal {@code 0} — assertTdsEquivalent's absent time delta. */

@@ -166,7 +166,10 @@ class OneEqualityLedgerTest {
     // product's condition for its column, as legend-pure defines the assert (two numbers abs($e - $a) - abs($t)
     // <= 0, two dates by dateDiff in seconds, any other two the same) -- the judge's own arithmetic over every
     // cell cast to a Float, its own reading of a date's text and its one-row-per-cell form of a table, deleted.
-    private static final int LINES = 12_322;
+    // 12,322 -> 12,321 (2026-11-29, the same ruling, assertError): what the function raised is matched by the
+    // product's == of the two messages, lines and columns (legend-pure's own definition of the assert), the
+    // judge's own = of each deleted; the comments of members already gone, deleted.
+    private static final int LINES = 12_321;
 
     /** The ceiling of the CLEAN equality's own classes ({@link #CLEAN_EQUALITY}), counted apart from the
      *  old code (the user, 2026-11-28: "Yes own pin for new classes"; the ceiling ruled the same day with the design,

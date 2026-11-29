@@ -282,8 +282,10 @@
 >   (`planner.SidePlanner.over`, `overSides`) or planned as a side whose one Boolean the checker reads; the
 >   checker builds the failure's record and decides nothing. A move that exposes a wrong answer or an error on a
 >   database with lists is a product bug, fixed in the product; a refusal that is H2's own (no list functions) is
->   accepted and recorded, and the Java host judges there (the user, the same day). Named exceptions: tables,
->   `assertError`, `assertEqWithinTolerance` (open). Guard:
+>   accepted and recorded, and the Java host judges there (the user, the same day). Every assert is moved: two
+>   tables take the product's own table comparison (the one `==` of two tables takes), `assertEqWithinTolerance`
+>   and `assertTdsEquivalent` are the conditions legend-pure defines with no kind cast (`abs($e - $a) - $t <= 0`;
+>   the user, "Go"), and `assertError`'s match of what was raised is the product's `==`. Guard:
 >   `OneEqualityGuardTest.theTestCheckerComparesNothingOfItsOwn_onlyTheNamedMethodsWriteAComparison`; the list is
 >   section 6 of `docs/records/edition-homework/step-6b/ONE-EQUALITY-BURNDOWN.md`.
 > - **A number literal reads as the type of the value it is written against** (the

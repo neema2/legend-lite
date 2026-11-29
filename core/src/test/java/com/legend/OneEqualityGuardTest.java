@@ -205,12 +205,12 @@ class OneEqualityGuardTest {
      * over the assert's sides ({@code planner.SidePlanner.over}, {@code overSides}) or planned as a side whose one
      * Boolean the checker reads. So in the checker's SQL a comparing instruction stands only in the methods named
      * here, each with what it compares -- default deny: a method not named that writes one fails this test.
-     * ONE comparison of the user's values is still the checker's own, a named exception: assertError's match of the
-     * raised error (test-only: the product has no such function). Two tables are compared by the product's own
-     * table comparison ({@code SideEqualities.grids}, which {@code ==} and {@code hasSameElements} of two tables
-     * plan through {@code planner.RootComparison}); {@code assertEqWithinTolerance} and each column of
-     * {@code assertTdsEquivalent} by the product's condition ({@code VerdictQueries.withinTolerance},
-     * {@code cellsWithin}; the user, 2026-11-29: "Go"), recorded in
+     * NO comparison of the user's values is the checker's own. Two tables are compared by the product's own table
+     * comparison ({@code SideEqualities.grids}, which {@code ==} and {@code hasSameElements} of two tables plan
+     * through {@code planner.RootComparison}); {@code assertEqWithinTolerance}, each column of
+     * {@code assertTdsEquivalent} and what an {@code assertError}'s function raised by the product's condition
+     * ({@code VerdictQueries.withinTolerance}, {@code cellsAlike}, {@code raisedAs}; the user, 2026-11-29: "You need
+     * to move all the asserts", then "Go"), recorded in
      * docs/records/edition-homework/step-6b/ONE-EQUALITY-BURNDOWN.md.
      */
     private static final Map<String, Map<String, String>> CHECKER = Map.of(
@@ -220,8 +220,7 @@ class OneEqualityGuardTest {
                     "typedAllOf", "reads the product's Booleans: none is otherwise than wanted",
                     "comparesSides", "reads whether the product's lowering compared whole sides: writes nothing",
                     "typedTdsEquivalent", "the plan's own: two tables' rows joined by position and counted, two "
-                            + "cells that both hold nothing alike; each pair of cells is the product's condition",
-                    "assertError", "EXCEPTION, assertError: the raised error's text, line and column"),
+                            + "cells that both hold nothing alike; each pair of cells is the product's condition"),
             "lowering/SideEqualities.java", Map.of(
                     "whereNoList", "the plan's own: whether a side typed when the query runs holds nothing",
                     "writtenKindIs", "the plan's own: which kind of Date a written text is, for the record",
