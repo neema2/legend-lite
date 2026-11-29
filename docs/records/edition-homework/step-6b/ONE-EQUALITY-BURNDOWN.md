@@ -140,9 +140,19 @@ own classes (a list function over one written list decides at run time, as `remo
 | `assertNotEq` (both checkers) | 1,092 | 0 | 0 | 1,170 | Half the comparisons are not planned at all ("the program road does not plan this body"): an enumeration's two values, to begin with |
 | `assertNotContains` (both checkers) | 2,214 | 39 | 0 | 9 | The two older bugs: a table literal's Decimal column read by the host checker (23), the host's leniency for an enumeration against its name (16) |
 
-Every row above goes to phase 4 with its count; nothing is fixed in phase 1. Still to add in this phase: the table
-operations (B2), ordering (B4), what lite writes on the user's behalf (B5), the kinds never asked (B6), then H2,
-then the ratchet.
+Every row above goes to phase 4 with its count; nothing is fixed in phase 1.
+
+**Second batch, ordering (B4).** The grid already asked `<`, `<=`, `>`, `>=`, `max`, `min` and `sort` for seven
+kinds and `<` across each two kinds (105 comparisons). Added: `compare` (negative, positive, zero for one value in
+two writings), `>=` and `>` of one value in two writings, `greatest`, `least`, a descending `sort` by a comparing
+function, `sortBy`, and an Integer against a Decimal of one value (neither before the other, compare zero): 67
+more. All 172 are right in every place on DuckDB. On H2: none wrong, none failing; 100 refused everywhere and 74
+answered only in some places, every one of them the list H2 does not hold (`max`, `min`, `sort`, `greatest`,
+`least` over a list: A4). So B4 holds on DuckDB as measured, and the law "two equal values never order apart" has
+rows.
+
+Still to add in this phase: the table operations (B2), what lite writes on the user's behalf (B5), the kinds never
+asked (B6), then the whole grid on H2 with the new places, then the ratchet.
 
 ## 0. THE WHOLE LIST (2026-11-29)
 

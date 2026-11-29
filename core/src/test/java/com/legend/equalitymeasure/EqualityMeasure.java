@@ -560,7 +560,38 @@ public final class EqualityMeasure {
                     + lo, "true"));
             out.add(new Sides(name + "the smaller is the min", "T", "[" + hi + ", " + lo + "]->min() == " + lo,
                     "true"));
+            // PHASE 1 of the plan of 2026-11-29 (the record's B4): the ordering functions the matrix never asked,
+            // and the law that two EQUAL values never order apart (one value in two writings: neither is before
+            // the other, each is at most and at least the other, their comparison is zero)
+            out.add(new Sides(name + "compare, smaller against larger, is negative", "T", "(" + lo + "->compare(" + hi
+                    + ") < 0)", "true"));
+            out.add(new Sides(name + "compare, larger against smaller, is positive", "T", "(" + hi + "->compare(" + lo
+                    + ") > 0)", "true"));
+            out.add(new Sides(name + "compare of one value in two writings is zero", "T", "(" + lo + "->compare("
+                    + same + ") == 0)", "true"));
+            out.add(new Sides(name + "one value >= itself in another writing", "T", "(" + lo + " >= " + same + ")",
+                    "true"));
+            out.add(new Sides(name + "one value > itself in another writing", "F", "(" + lo + " > " + same + ")",
+                    "true"));
+            out.add(new Sides(name + "the larger is the greatest", "T", "greatest([" + lo + ", " + hi + "]) == " + hi,
+                    "true"));
+            out.add(new Sides(name + "the smaller is the least", "T", "least([" + hi + ", " + lo + "]) == " + lo,
+                    "true"));
+            out.add(new Sides(name + "sorted descending, the larger first", "T", "[" + lo + ", " + hi
+                    + "]->sort({a, b | $b->compare($a)})->at(0) == " + hi, "true"));
+            out.add(new Sides(name + "sortBy, the smaller first", "T", "[" + hi + ", " + lo
+                    + "]->sortBy(x | $x)->at(0) == " + lo, "true"));
         }
+        // (an Integer and a Decimal of one value are equal, so they never order apart; either orders against a
+        // larger one of the other type by value)
+        out.add(new Sides("order: Integer and Decimal of one value, at most each other", "T",
+                "((1 <= 1.0D) && (1.0D <= 1))", "true"));
+        out.add(new Sides("order: Integer and Decimal of one value, neither before the other", "F",
+                "((1 < 1.0D) || (1.0D < 1))", "true"));
+        out.add(new Sides("order: Integer and Decimal of one value, compare is zero", "T", "(1->compare(1.0D) == 0)",
+                "true"));
+        out.add(new Sides("order: the max of an Integer and a larger Decimal", "T", "[1, 1.5D]->max() == 1.5D",
+                "true"));
         for (int i = 0; i < ordered.size(); i++) {
             for (int j = 0; j < ordered.size(); j++) {
                 if (i == j) {
