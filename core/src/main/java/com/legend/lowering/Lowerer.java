@@ -516,7 +516,12 @@ public final class Lowerer {
         // the other is empty too -- Equalities.asSameElements answers it over the two values, with no statement of
         // its own)
         boolean nil = PlatformTypes.isNil(left.info().type()) || PlatformTypes.isNil(right.info().type());
-        if (Type.isRelation(left.info().type()) || Type.isRelation(right.info().type())) {
+        // (a table has no value. A store's rows read as values -- a relation of one column and many rows -- are the
+        // list of that column's values, Equalities.valueType: until the planner's whole-side statement for them was
+        // deleted, 2026-11-29, it answered hasSameElements over such a side)
+        Type lt = Equalities.valueType(left);
+        Type rt = Equalities.valueType(right);
+        if (Type.isRelation(lt) || Type.isRelation(rt)) {
             return null;
         }
         if (!nil && !Stamps.isMany(left) && !Stamps.isMany(right)) {
@@ -524,9 +529,9 @@ public final class Lowerer {
             // equality of two single values)
             return written(n, List.of(scalar(left, columns), scalar(right, columns)));
         }
-        if (!(nil || SideEqualities.comparedAsValues(left.info().type(), right.info().type())
+        if (!(nil || SideEqualities.comparedAsValues(lt, rt)
                 || SideEqualities.heldInOneKind(left, right)
-                || Equalities.datesReadByTheirForms(left.info().type(), right.info().type()))) {
+                || Equalities.datesReadByTheirForms(lt, rt))) {
             // lists typed when the query runs (mixed lists), two of them or one beside a list of one kind: every
             // element as many times in the one as in the other (EqTagged.sameMixedInAnyOrder; 2026-11-29: until
             // now only a statement of its own answered this, the whole-side form TAGGED's reading of them)
@@ -636,7 +641,7 @@ public final class Lowerer {
             }
             if (at instanceof TypedCollection c && c.info().type() instanceof Type.ClassType ct
                     && !PlatformTypes.isVariant(ct) && !PlatformTypes.isNil(ct) && classLayout.apply(ct).isEmpty()
-                    && c.elements().stream().anyMatch(EqForm::comparedByForm)
+                    && c.elements().stream().anyMatch(this::comparedByMoreThanItsJson)
                     && EqSame.objectsUnderAny(side) == null) {
                 throw new NotImplementedException(callee.substring(callee.lastIndexOf(':') + 1) + " over a list that"
                         + " holds an object or a container beside values of other types: no rule compares it yet"
@@ -644,6 +649,16 @@ public final class Lowerer {
                         + " compare the objects and the other values apart");
             }
         }
+    }
+
+    /** Whether an element carried as its JSON is compared by something its JSON does not say: a container (its
+     *  elements each by their own rule), or an object of a KEYED class (its class and keys, where its JSON holds its
+     *  other fields and its identity too). An object of a class with no key is compared by its identity, which its
+     *  JSON carries: two such are the same exactly where their JSON is (core's StructValueTest: an object IS found
+     *  in a list of mixed kinds, another built alike is not it). */
+    private boolean comparedByMoreThanItsJson(TypedSpec element) {
+        return EqForm.aContainer(element) || EqForm.anObject(element) && instanceKeysOf != null
+                && instanceKeysOf.apply(element.info().type()) != null;
     }
 
     private @com.legend.base.Nullable SqlExpr byForms(TypedNativeCall n, ColumnResolver columns) {

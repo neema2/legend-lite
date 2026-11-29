@@ -138,7 +138,7 @@ final class Equalities {
         }
         // a side whose type says it holds nothing (the written empty list, a list typed Nil): the two hold the same
         // elements only where the other is empty too, each side still evaluated -- as == answers such a pair
-        if (PlatformTypes.isNil(n.args().get(0).info().type()) || PlatformTypes.isNil(n.args().get(1).info().type())) {
+        if (PlatformTypes.isNil(valueType(n.args().get(0))) || PlatformTypes.isNil(valueType(n.args().get(1)))) {
             return sameOnlyWhereBothEmpty(holdsNothing(n.args().get(0), sides.get(0)),
                     holdsNothing(n.args().get(1), sides.get(1)));
         }
@@ -151,12 +151,15 @@ final class Equalities {
         // (a list of days or of date-times held any other way than the value form reads it -- a text column, a day
         // column under a property declared DateTime: the planner's statement reads each row as its instant, which
         // this form does not; RootComparison.heldAsTheValueFormReads asks the same of ==)
-        if (!heldAsItsDateKind(n.args().get(0).info().type(), values.get(0))
-                || !heldAsItsDateKind(n.args().get(1).info().type(), values.get(1))) {
+        // (one value beside a list -- a written [3] the SQL writes as its one value: the list of it, as == reads it;
+        // read so BEFORE the holding is asked: a written list of one day was no list of days by its SQL type, and
+        // assertSameElements([two days], [one day]) was refused -- core's AssertBarTest, 2026-11-29)
+        List<SqlExpr> lists = oneValueAsItsList(n, values);
+        if (!heldAsItsDateKind(valueType(n.args().get(0)), lists.get(0))
+                || !heldAsItsDateKind(valueType(n.args().get(1)), lists.get(1))) {
             return null;
         }
-        // (one value beside a list -- a written [3] the SQL writes as its one value: the list of it, as == reads it)
-        return sameValues(n, oneValueAsItsList(n, values), sideRows, SqlFn.SAME_IN_ANY_ORDER, false);
+        return sameValues(n, lists, sideRows, SqlFn.SAME_IN_ANY_ORDER, false);
     }
 
     /** Whether two sides of these types are dates of which one at least is typed the abstract Date: compared by the
@@ -172,8 +175,8 @@ final class Equalities {
     /** {@code n}'s two sides, both typed the abstract Date, compared by {@code same} over the lists of their forms
      *  ({@link EqForm#dateForms}); null where a side is no such date or its holding states no form. */
     private static @com.legend.base.Nullable SqlExpr datesByTheirForms(TypedNativeCall n, List<SqlExpr> sides, SqlFn same) {
-        Type lt = n.args().get(0).info().type();
-        Type rt = n.args().get(1).info().type();
+        Type lt = valueType(n.args().get(0));
+        Type rt = valueType(n.args().get(1));
         // (two dates of which one at least is typed the abstract Date: a day's or a date-time's side beside it is
         // read by the same form)
         if (!datesReadByTheirForms(lt, rt)) {
@@ -196,8 +199,15 @@ final class Equalities {
     private static @com.legend.base.Nullable SqlExpr sameValues(TypedNativeCall n, List<SqlExpr> values,
             java.util.function.Function<TypedSpec, com.legend.sql.@com.legend.base.Nullable SqlQuery> sideRows,
             SqlFn same, boolean boundSides) {
-        if (!plainList(values.get(0)) || !plainList(values.get(1))
-                || !(SideEqualities.comparedAsValues(n.args().get(0).info().type(), n.args().get(1).info().type())
+        // (in any order, a side whose SQL type the lowering does not state -- a list read from a store through a
+        // sub-query -- is taken on its Pure type's word, as == over the same two values is left as written
+        // (asSameValues): until the planner's whole-side statement for it was deleted, 2026-11-29, that statement
+        // answered hasSameElements over such a side, and without it the call was refused -- core's
+        // RootComparisonTest.anUnsortedListIsRefusedUnderEquals)
+        boolean anyOrder = same == SqlFn.SAME_IN_ANY_ORDER;
+        if (!(plainList(values.get(0)) || anyOrder && unstated(values.get(0)))
+                || !(plainList(values.get(1)) || anyOrder && unstated(values.get(1)))
+                || !(SideEqualities.comparedAsValues(valueType(n.args().get(0)), valueType(n.args().get(1)))
                         || heldAsOneKind(n, values))) {
             return null;
         }
@@ -211,15 +221,15 @@ final class Equalities {
         // of slice 5, finding 1: without them two written lists of Strings under hasSameElements, which the
         // planner's statement answered until then, were refused on every such database)
         boolean rows = boundSides || same == SqlFn.SAME_IN_ANY_ORDER || !written
-                || SideEqualities.exactNumber(n.args().get(0).info().type());
+                || SideEqualities.exactNumber(valueType(n.args().get(0)));
         // (each side's rows read as its VALUE is compared: a day or a date-time by its instant, a text carried as
         // written parsed, a held one in the database's one form -- SideEqualities.instants, the reading the planner's
         // own statement gave these sides; review 4 of slice 3a, blocker 1: the raw rows met a text against a
         // TIMESTAMP on a database that compares rows)
         com.legend.sql.SqlQuery left = rows
-                ? SideEqualities.instants(sideRows.apply(n.args().get(0)), n.args().get(0).info().type()) : null;
+                ? SideEqualities.instants(sideRows.apply(n.args().get(0)), valueType(n.args().get(0))) : null;
         com.legend.sql.SqlQuery right = left == null ? null
-                : SideEqualities.instants(sideRows.apply(n.args().get(1)), n.args().get(1).info().type());
+                : SideEqualities.instants(sideRows.apply(n.args().get(1)), valueType(n.args().get(1)));
         // (the two VALUES with their empty slots dropped: a list's SQL value holds a NULL where an element was empty,
         // which is no element of the Pure list -- the rows that ride have dropped them already, SideEqualities
         // .valueRows; review 6 of slice 3, and slice 1's own miss)
@@ -910,6 +920,21 @@ final class Equalities {
                 && (a.element() instanceof SqlType.Decimal || a.element() instanceof SqlType.Scalar s
                         && s != SqlType.Scalar.JSON && s != SqlType.Scalar.DECIMAL_TEXT
                         && s != SqlType.Scalar.TEMPORAL_TEXT);
+    }
+
+    /** The type of {@code side}'s VALUES: its own; or, where it is ROWS READ AS VALUES, their one column's. A store's
+     *  rows mapped to one value each ({@code p::Party.all()->map(p | $p.name)}) reach the lowering, once the store
+     *  is resolved, as a relation of one column and many rows: a list of that column's values, no table (the
+     *  planner's reading, {@code RootComparison.valueType}). */
+    static Type valueType(TypedSpec side) {
+        Type t = side.info().type();
+        return side.info().multiplicity().isMany() && Type.schemaView(t) instanceof Type.RelationType rows
+                && rows.columns().size() == 1 ? rows.columns().get(0).type() : t;
+    }
+
+    /** Whether the lowering states no SQL type for {@code e} (a sub-query's value). */
+    private static boolean unstated(SqlExpr e) {
+        return !(e.type() instanceof com.legend.sql.TypeFact.Typed);
     }
 
     /** Whether the SQL carries {@code e} as a list: its type says an array. */

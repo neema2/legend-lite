@@ -328,8 +328,22 @@ public final class SideEqualities {
     private static SqlQuery unprinted(SqlQuery wrapped) {
         if (!(wrapped instanceof SqlSelect ws) || ws.projections().isEmpty()
                 || !(ws.projections().get(0).out() instanceof OutputCol out)
-                || out.type() != SqlType.Scalar.DECIMAL_TEXT
-                || !(ws.projections().get(0).expr() instanceof SqlExpr.Column read)
+                || out.type() != SqlType.Scalar.DECIMAL_TEXT) {
+            return wrapped;
+        }
+        // (the root itself prints: a store's rows mapped to the one value each)
+        if (LiteralSpelling.printedDecimal(ws.projections().get(0).expr()) instanceof SqlExpr own
+                && own.type() instanceof com.legend.sql.TypeFact.Typed ot && ot.type() instanceof SqlType.Decimal) {
+            OutputCol root = new OutputCol(out.name(), ot.type(), out.nullable());
+            List<SqlSelect.Projection> rs = new ArrayList<>(ws.projections());
+            rs.set(0, new SqlSelect.Projection(own, ws.projections().get(0).alias(), root));
+            List<OutputCol> routs = new ArrayList<>(ws.outputs());
+            routs.set(0, root);
+            return new SqlSelect(rs, ws.distinct(), ws.from(), ws.where(), ws.groupBy(), ws.having(), ws.qualify(),
+                    ws.orderBy(), ws.limit(), ws.offset(), routs);
+        }
+        // (the root reads a column its source prints)
+        if (!(ws.projections().get(0).expr() instanceof SqlExpr.Column read)
                 || !(ws.from() instanceof SqlSource.Subselect sub) || !(sub.inner() instanceof SqlSelect in)) {
             return wrapped;
         }
@@ -1002,7 +1016,8 @@ public final class SideEqualities {
     /** A side's typed rows ({@link #valueRows}: {@code __o} each value as its plan types it, {@code __rn} its place
      *  in the side's own order), for a reader outside this package ({@code planner.RootComparison}). */
     public static @com.legend.base.Nullable SqlQuery typedRows(SqlQuery wrapped) {
-        return valueRows(wrapped);
+        // (a Decimal its root prints is read before its print, as a bound side is: unprinted)
+        return valueRows(unprinted(wrapped));
     }
 
     /** Whether two sides whose values are of these types are compared by the one "same values" instruction over the
