@@ -147,6 +147,13 @@ public final class EqFunctions {
         return null;
     }
 
+    /** {@code value}, or where {@code side} is one value under its author's upcast ({@code 1->cast(@Any)}), the
+     *  value with the kind it is ({@link #byItsKind}): what a written list's element is. */
+    static SqlExpr withItsKind(TypedSpec side, SqlExpr value) {
+        SqlExpr.Tagged known = Stamps.isMany(side) ? null : byItsKind(side, value);
+        return known != null ? known : value;
+    }
+
     /** A value its author upcast to {@code Any}, {@code Number} or the abstract {@code Date}, as the value typed
      *  when the query runs that it is: its one kind (what it was before the upcast) and its value. So a statement's
      *  answer and an assert's side carry {@code 1.0D->cast(@Any)} as a Decimal, where the variant a value of no

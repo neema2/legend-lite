@@ -390,7 +390,7 @@ public final class Equality {
      *  holds the mark anywhere. */
     private static boolean marked(@com.legend.base.Nullable Object keys) {
         return switch (keys) {
-            case CharSequence text -> text.toString().contains(NO_COMPARABLE_TEXT);
+            case String text -> text.contains(NO_COMPARABLE_TEXT);
             case Map<?, ?> tree -> tree.values().stream().anyMatch(Equality::marked);
             case List<?> list -> list.stream().anyMatch(Equality::marked);
             case null, default -> false;
