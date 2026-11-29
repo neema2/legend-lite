@@ -348,8 +348,9 @@ public final class UpstreamPrints {
             } else if (p.written() != null) {
                 rebuilt.add(literal(p.answer(p.written()), k.info()));
                 changed = true;
-            } else if (!readable(p.relation(), r.scope())) {
-                // an operand that reads a name no earlier let binds: left as written
+            } else if (!readable(p.relation(), r.scope()) || readsASortsTies(p, r.scope(), call)) {
+                // an operand that reads a name no earlier let binds, or a row's text whose order is a sort's ties:
+                // left as written
                 rebuilt.add(k);
             } else {
                 rebuilt.add(marker(typed, p, false, call, operandAt(r, b)));
@@ -372,6 +373,13 @@ public final class UpstreamPrints {
      *  answers -- its lines, or by its tail's last step a text, an Integer or a Boolean. */
     private static com.legend.protocol.spec.ValueSpecification markerCall(PrintedRelations.Side p, boolean lines,
             TypedNativeCall at) {
+        return markerCall(p, lines, at, OPERAND);
+    }
+
+    /** {@link #markerCall(PrintedRelations.Side, boolean, TypedNativeCall)} with its operand typed under
+     *  {@code name}: an assert with two marked sides names each. */
+    private static com.legend.protocol.spec.ValueSpecification markerCall(PrintedRelations.Side p, boolean lines,
+            TypedNativeCall at, String name) {
         String function = lines ? com.legend.builtin.Pure.Lite.PRINTED_LINES : switch (p.answers()) {
             case "String" -> com.legend.builtin.Pure.Lite.PRINTED_TEXT;
             case PrintTail.STRINGS -> com.legend.builtin.Pure.Lite.PRINTED_LINES;
@@ -381,7 +389,7 @@ public final class UpstreamPrints {
                     + " a Boolean");
         };
         return new com.legend.protocol.spec.AppliedFunction(function,
-                List.of(new com.legend.protocol.spec.Variable(OPERAND, null, null, null),
+                List.of(new com.legend.protocol.spec.Variable(name, null, null, null),
                         new com.legend.protocol.spec.CString(PrintedSides.note(p, lines))),
                 List.of(), at.pos(), false, false, false);
     }
@@ -400,6 +408,22 @@ public final class UpstreamPrints {
             rebuilt.add(r);
         }
         return changed ? e.withChildren(rebuilt) : e;
+    }
+
+    /** Whether {@code side} is a table's rows each printed by a text the test wrote, where the PROGRAM SORTS the table
+     *  and the assert reads the rows' order (any assert but an {@code assertSameElements} of the rows' texts, and any
+     *  where the rows' texts are joined into one). Read as a list, as the test wrote it, the rows a sort ties keep
+     *  the order they were listed in; the side's own TABLE statement carries the sort's keys alone, and the database
+     *  orders the ties (measured 2026-11-29 on DuckDB, tdsConcatenate::testConcatenateWithJoin: {@code ORDER BY
+     *  lhs_lastName} where the list statement orders by the key and then by each row's place). So such a side is left
+     *  as written, the list's statement, until a side's table carries that order (the burn-down list, A12). */
+    private static boolean readsASortsTies(PrintedRelations.Side side, List<TypedSpec> lets, TypedNativeCall at) {
+        return side.form() == PureRelationTextWriter.Form.ROW_TEXTS
+                && (side.rowsJoinedBy() != null || com.legend.builtin.NativeFn.Verdict.of(
+                        com.legend.compiler.spec.typed.Calls.calleeIdOf(at)).orElse(null)
+                        != com.legend.builtin.NativeFn.Verdict.ASSERT_SAME_ELEMENTS)
+                && com.legend.compiler.spec.OrderView.of(side.relation(), lets)
+                        == com.legend.compiler.spec.OrderView.SORTED;
     }
 
     private static boolean incidental(PrintedRelations.Side side, List<TypedSpec> lets) {
@@ -422,6 +446,28 @@ public final class UpstreamPrints {
         if (com.legend.builtin.NativeFn.Verdict.of(com.legend.compiler.spec.typed.Calls.calleeIdOf(call))
                 .orElse(null) != com.legend.builtin.NativeFn.Verdict.ASSERT_EQUALS || call.args().size() < 2) {
             return null;
+        }
+        // TWO PRINTED TABLES, the same print with nothing after it, one at least in no defined order: their lines as a
+        // multiset, each side printed by the run from its own rows (S131 names a rendered text's lines; the corpus
+        // compares two executions of one query so, cteExtraction::testCorrelatedSubQueryIsolationStrategy, whose two
+        // statements return their rows in different orders on DuckDB)
+        Reached first = reached(call.args().get(0), false, lets);
+        Reached second = reached(call.args().get(1), false, lets);
+        PrintedRelations.Side pf = first.print();
+        PrintedRelations.Side ps = second.print();
+        if (pf != null && ps != null && pf.written() == null && ps.written() == null && pf.form() == ps.form()
+                && pf.form() != PureRelationTextWriter.Form.ROW_TEXTS && pf.tail().isEmpty() && ps.tail().isEmpty()
+                && readable(pf.relation(), first.scope()) && readable(ps.relation(), second.scope())
+                && (incidental(pf, first.scope()) || incidental(ps, second.scope()))) {
+            // the side reached through the later let first: binding an operand of its own before a let moves the
+            // places of the lets after it
+            boolean laterFirst = first.through() >= second.through();
+            TypedSpec one = operandAt(laterFirst ? first : second, b);
+            TypedSpec other = operandAt(laterFirst ? second : first, b);
+            return withSides(typed, call, com.legend.builtin.NativeFn.Verdict.ASSERT_SAME_ELEMENTS, 2,
+                    markerCall(pf, true, call, OPERAND + "First"), markerCall(ps, true, call, OPERAND + "Second"),
+                    java.util.Map.of(OPERAND + "First", laterFirst ? one : other,
+                            OPERAND + "Second", laterFirst ? other : one));
         }
         for (int side = 0; side < 2; side++) {
             // each side where it stands or through the let it is bound to; a relation's print alone: a value's has

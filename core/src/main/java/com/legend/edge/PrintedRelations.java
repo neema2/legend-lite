@@ -307,7 +307,7 @@ public final class PrintedRelations {
      *  {@code +} of these; or the row's values joined ({@code $r.values->makeString(sep)}, with a prefix and a suffix
      *  where the call gives them). */
     private static boolean rowParts(TypedSpec e, String row, com.legend.compiler.element.type.Type.RelationType schema,
-            List<PureRelationText.RowPart> parts) {
+            List<PureRelationText.RowPart> parts, CellRead bare) {
         if (e instanceof TypedCString literal) {
             parts.add(new PureRelationText.RowPart.Literal(literal.value()));
             return true;
@@ -330,7 +330,7 @@ public final class PrintedRelations {
             if (com.legend.builtin.Pure.AT_STRING_PLUS.contains(c.callee().id()) && c.args().size() == 1
                     && c.args().get(0) instanceof com.legend.compiler.spec.typed.TypedCollection run) {
                 for (TypedSpec element : run.elements()) {
-                    if (!rowParts(element, row, schema, parts)) {
+                    if (!rowParts(element, row, schema, parts, CellRead.IN_A_RUN)) {
                         return false;
                     }
                 }
@@ -368,14 +368,31 @@ public final class PrintedRelations {
             }
             return false;
         }
-        // a String cell read by a typed getter is its own text
-        if (cellOf(e, row, schema) instanceof String column && e.info().type()
-                == com.legend.compiler.element.type.Type.Primitive.STRING) {
+        // a cell with no print of its own is a VALUE, and a text only where the test goes on to print it:
+        if (bare == CellRead.NO_PRINT || !(cellOf(e, row, schema) instanceof String column)) {
+            return false;
+        }
+        if (bare == CellRead.JOINED) {
+            // the join prints each value by its toString, an empty cell the TDSNull a TDS holds there
+            // ($tds->columnValues('gsn')->makeString(',') is '987123,TDSNull', testEnumerationMapping). The
+            // type-checker writes get, getString and columnValues' read as one node, so a typed getter's cell is
+            // read so too: upstream's cast of an empty one fails, and no golden holds what it would print
+            parts.add(new PureRelationText.RowPart.Cell(column, true));
+            return true;
+        }
+        // one part of a + run: a String a getter read is its own text; an empty one is refused where it is printed
+        // (upstream's cast of it fails)
+        if (e != s && e.info().type() == com.legend.compiler.element.type.Type.Primitive.STRING) {
             parts.add(new PureRelationText.RowPart.Cell(column, false));
             return true;
         }
         return false;
     }
+
+    /** Where a cell with no print of its own stands in a row's text: the whole text of rows nothing joins (a list of
+     *  VALUES, no print: {@code rows->map(r | $r.getNullableString('c'))} drops its empty cells, and is the
+     *  database's), the whole text of rows a join prints, or one part of a {@code +} run. */
+    private enum CellRead { NO_PRINT, JOINED, IN_A_RUN }
 
     /** {@code e} read as {@code <table>.rows->map(r | <a text built for r>)}: the table and the text's parts
      *  ({@link #rowParts}), or null. */
@@ -392,7 +409,8 @@ public final class PrintedRelations {
             return null;
         }
         List<PureRelationText.RowPart> parts = new ArrayList<>();
-        if (!rowParts(map.mapper().body().get(0), map.mapper().parameters().get(0), schema, parts)
+        if (!rowParts(map.mapper().body().get(0), map.mapper().parameters().get(0), schema, parts,
+                joinedBy == null ? CellRead.NO_PRINT : CellRead.JOINED)
                 || parts.stream().noneMatch(PureRelationText.RowPart.Cell.class::isInstance)) {
             return null;
         }
