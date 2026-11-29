@@ -124,10 +124,10 @@ and a native one every 20 ms, so time inside DuckDB was under-weighted by half. 
 | Seconds | What |
 |---|---|
 | 23 | inside DuckDB for the tests' own bodies (preparing statements 10, executing 13) |
-| 22 | inside DuckDB re-running each test's package setups (the lane gives every test its own workspace) |
+| 22 | inside DuckDB running the packages' setups: once for each of the 313 packages (and again for a test that seeds inline data and takes a workspace of its own), 124,244 statements in all, about 0.18 ms each |
 | 1.5 | opening and detaching workspaces |
 | 29 | lite planning the tests' own bodies: 22 of it the asserts' sides, 7 the statements |
-| 6 | lite planning each test's package setups again |
+| 6 | lite planning those setups, the same programs planned again for each package |
 | 4 | building the corpus's model, once |
 | 3.5 | running the bodies, Java side: sending, reading rows, judging, the referee |
 | 3.5 | the runner and the harness |
@@ -149,6 +149,41 @@ Small, local: `TypedNewInstance.children()` copies its list on every call (0.7 s
 `LiteralUnroll.is` looks a function up in lists (0.6 s); `UserCallInliner.liveArms` scans every class's ancestors
 per arm (0.5 s); `Compiler.executesOn` re-reads all of a runtime's bindings per statement (0.4 s);
 `Pipelines.closeOverConditions` has the shape `SlotOrder` had (a handful of samples).
+
+CORRECTION, the same day: an earlier wording of the two setup rows said "for each test". Setups run once per
+package; the first test of a package costs 141 ms on average, the others 25 ms. Nothing new was found inside DuckDB,
+and nothing in the lane's own records says this part regressed.
+
+## The trial lowering behind the class types (fixed), and two caches tried and taken back
+
+A second recording, with full stacks, showed where the class-type unfolding was asked from: 292 of its 309 samples
+stood inside `lowering.SeedableLets`, a trial lowering that asks "can this let seed?" by lowering each let whole with
+a new `Lowerer`, throwing the tree away and reading any failure as "no". The statements' road hands it only the lets a
+statement still reads (`ProductStatements.seeded`, its reasons written there); the assert sides' road handed it every
+let of the test's body (`BodyPlanner.lowerAndPrepare`, `RootComparison.asking`). So each let was lowered on trial for
+every side, read by it or not, and a let holding a `Database` or a `Schema` walked 25,024 or 4,792 nodes of class
+layouts to be told the class has no SQL type (`TableAlias`, deep inside, has none), 3,100 times a run.
+
+What was done first, and reverted: the unfolded type held with the model, then the refusal held too (commits
+8db7ad405 and e480132d1, reverted by 571e94f34). The user: "Did you cache the refusal? Didn't we explicitly say not to
+cache?" Both were caches over the trial lowering, and the second was written after it had been found.
+
+What was done instead (the user, asked whether it was structural: "Do it"): the assert sides' two call sites call
+`ProductStatements.seeded`, the statements' own rule. Nothing in the inliner, or in how a let is reduced, changed.
+
+| Samples of about 5,000 | Before | After |
+|---|---|---|
+| the trial lowering | 368 | 1 |
+| the class-type unfolding | 309 | 6 |
+| all lowering | 773 | 376 |
+| planning the asserts' sides | 2,187 | 1,809 |
+
+**The lane, no profiler, nothing else on the machine: 102 s, 98 s, 98 s** (before it, the same day: 109, 102, 110,
+106). 2,280 pass and 277 fail in every run, every failure's message and every side report of the lane the same as
+before the fix.
+
+The trial lowering itself stands for a let a side does read: it lowers the value twice where the answer is yes and
+uses a failure as the answer where it is no.
 
 ## What is not done
 
