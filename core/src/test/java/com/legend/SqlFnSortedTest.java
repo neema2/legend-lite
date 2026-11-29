@@ -284,6 +284,7 @@ class SqlFnSortedTest {
             // compatibility doors' comparison rules are one file; the equality a built date's written precision
             // writes (a text against a literal's text) moved there from Equalities as it stood, no SQL changed
             Map.entry("EQUAL", Set.of(
+                    "com.legend.lowering.EqForm",   // 2026-11-29: two dates bound for an assert, by their forms (sameBoundDates), moved from Equalities
                     "com.legend.lowering.EqOverRows", "com.legend.lowering.EqSame", "com.legend.lowering.EqTagged",   // 2026-11-29, the clean equality (lowering/Eq*): the product's one comparison rule's own classes write it -- the plan of that day, phase 0; the old writers leave as phases 2 and 3 delete them
                     "com.legend.lowering.AsWritten",
                     "com.legend.lowering.SideEqualities",   // 2026-11-27, the edition program's step 6: the judge's comparison of two sides is the product's equality, moved from VerdictSql as it stood

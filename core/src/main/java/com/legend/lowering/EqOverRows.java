@@ -117,8 +117,10 @@ public final class EqOverRows {
     /**
      * ONE VALUE AGAINST A LIST, each bound from its side's rows: {@code same} over the two as they are bound, the
      * list read as a list always. A side's list folded from no rows is no list at all, where the product's own list
-     * of no elements is the empty list. For a list of anything but Decimals the empty list of the list's stated
-     * type stands in for it, as it always did. A list of Decimals is not read at its stated type: a table literal's
+     * of no elements is the empty list. For a list that holds no Decimal the empty list of the list's stated
+     * type stands in for it, as it always did. A list that holds one ANYWHERE -- its elements, or a Pair's or an
+     * object's member (the audit of this phase, H1: a Pair of a Decimal was still rounded) -- is not read at its
+     * stated type: a table literal's
      * Decimal column is stated at no decimal places while it holds fractions, and the empty list of that type made
      * the database read the REAL list at it, rounded ({@code assertEquals(1.7D, a column holding 1.5)} passed,
      * measured 2026-11-29); there the two are the same, where the list side has no row, exactly where the one side
@@ -133,8 +135,7 @@ public final class EqOverRows {
             return same.apply(e, a);
         }
         SqlExpr list = listIsExpected ? e : a;
-        if (EqForm.stated(list) instanceof com.legend.sql.SqlType.Array of
-                && !(of.element() instanceof com.legend.sql.SqlType.Decimal)) {
+        if (EqForm.stated(list) instanceof com.legend.sql.SqlType.Array of && !holdsADecimal(of.element())) {
             SqlExpr always = SqlExpr.Call.of(com.legend.sql.SqlFn.COALESCE, list, new SqlExpr.Cast(
                     CanonicalRenderSql.emptyArray(), of, SqlExpr.Reason.OPERATOR));
             return listIsExpected ? same.apply(always, a) : same.apply(e, always);
@@ -142,5 +143,17 @@ public final class EqOverRows {
         return new SqlExpr.Case(List.of(new SqlExpr.Case.When(SqlExpr.Call.of(com.legend.sql.SqlFn.IS_NULL, list),
                 SqlExpr.Call.of(com.legend.sql.SqlFn.IS_NULL, listIsExpected ? a : e))), same.apply(e, a),
                 SqlExpr.Reason.JUDGE);
+    }
+
+    /** Whether a value of {@code type} holds a Decimal: itself, an element, a member, a key or a value. */
+    private static boolean holdsADecimal(com.legend.sql.SqlType type) {
+        return switch (type) {
+            case com.legend.sql.SqlType.Decimal d -> true;
+            case com.legend.sql.SqlType.Array list -> holdsADecimal(list.element());
+            case com.legend.sql.SqlType.Struct record -> record.fields().stream().anyMatch(f -> holdsADecimal(f.type()));
+            case com.legend.sql.SqlType.Map map -> holdsADecimal(map.key()) || holdsADecimal(map.value());
+            case com.legend.sql.SqlType.Tagged kinds -> kinds.slots().stream().anyMatch(k -> holdsADecimal(k.type()));
+            case com.legend.sql.SqlType.Scalar plain -> false;
+        };
     }
 }

@@ -47,15 +47,31 @@ public final class EqTagged {
      *  list itself where its positions are no subquery of one column. */
     private static SqlExpr.TaggedList overItsRow(SqlExpr.TaggedList list, String alias,
             List<com.legend.sql.SqlSource> rows) {
-        if (list.rows() != null || !(list.positions() instanceof SqlExpr.ScalarSubquery sq)
-                || !(sq.subquery() instanceof com.legend.sql.SqlSelect one) || one.projections().size() != 1
+        // (the subquery wherever it stands in the positions: a sorted list reversed is a list function over it,
+        // which no database runs a subquery inside -- the audit of phase 0, M1)
+        SqlExpr.ScalarSubquery sq = list.rows() != null ? null : subqueryIn(list.positions());
+        if (sq == null || !(sq.subquery() instanceof com.legend.sql.SqlSelect one) || one.projections().size() != 1
                 || !(sq.type() instanceof com.legend.sql.TypeFact.Typed held)
                 || !(one.projections().get(0).alias() instanceof String column)) {
             return list;
         }
         rows.add(new com.legend.sql.SqlSource.Subselect(one, alias, null));
-        return list.withPositions(SqlExpr.Column.of(alias, column, held.type(), true,
-                com.legend.sql.OutputCol.Origin.DERIVED)).withOrder(list.order());
+        SqlExpr read = SqlExpr.Column.of(alias, column, held.type(), true, com.legend.sql.OutputCol.Origin.DERIVED);
+        return list.withPositions(with(list.positions(), sq, read)).withOrder(list.order());
+    }
+
+    /** The one subquery {@code e} holds, itself or under list functions; null where it holds none or more. */
+    private static SqlExpr.@com.legend.base.Nullable ScalarSubquery subqueryIn(SqlExpr e) {
+        if (e instanceof SqlExpr.ScalarSubquery itself) {
+            return itself;
+        }
+        List<SqlExpr.ScalarSubquery> found = e instanceof SqlExpr.Call ? e.children().stream()
+                .map(EqTagged::subqueryIn).filter(java.util.Objects::nonNull).toList() : List.of();
+        return found.size() == 1 ? found.get(0) : null;
+    }
+
+    private static SqlExpr with(SqlExpr e, SqlExpr what, SqlExpr by) {
+        return e == what ? by : e.mapChildren(c -> with(c, what, by));
     }
 
     /** The position {@code list} holds at {@code index} (1-based). A list in its own written order holds each
@@ -305,6 +321,18 @@ public final class EqTagged {
         return new SqlExpr.TaggedList(new SqlExpr.ArrayLit(List.of(new SqlExpr.IntLit(1))),
                 new SqlExpr.ArrayLit(List.of(value.tag())), new SqlExpr.ArrayLit(List.of(value.comparable())),
                 channels);
+    }
+
+    /** {@code side}, a written side of ONE plain kind beside a list of no stated kind (a grid's untyped cells), as
+     *  the list of variants it holds ({@link #asVariants(SqlExpr)}); a side of one value as the list of it. Only
+     *  for a kind whose variant IS its value -- an Integer, a Float, a String, a Boolean. Null for any other: a
+     *  Decimal's variant is its written text ({@code 2D} beside the cell 2 would answer false), a date's its
+     *  text, and no rule compares those there yet. */
+    static @com.legend.base.Nullable SqlExpr asVariants(TypedSpec side, SqlExpr value) {
+        Type kind = Equalities.valueType(side);
+        boolean itsOwnVariant = kind == Type.Primitive.INTEGER || kind == Type.Primitive.FLOAT
+                || kind == Type.Primitive.STRING || kind == Type.Primitive.BOOLEAN;
+        return itsOwnVariant ? asVariants(PureSql.asList(value, Stamps.isMany(side))) : null;
     }
 
     /** {@code list}, a list of ONE plain kind the SQL states, as the list of variants it holds: each element on the

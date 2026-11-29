@@ -66,6 +66,26 @@ public final class EqForm {
                 ? new SqlExpr.Cast(value, com.legend.sql.SqlType.Scalar.VARCHAR, SqlExpr.Reason.OPERATOR) : null;
     }
 
+    /** {@code n}, an equality of TWO SINGLE DATES BOUND FOR AN ASSERT (each a column of its side's bound rows), one
+     *  at least typed the abstract Date and both carried as their written texts: the same where their forms are
+     *  ({@link #dateForm}: the instant's text where the text is one) -- bound, '...T10:00:00.5' and
+     *  '...T10:00:00.500' were compared as the texts they are (core's
+     *  AssertBarTest.aDateTimeIsComparedAtEveryDigitItCarries, 2026-11-29). Null for any other two: above all a
+     *  product's own {@code ==} of two such dates, which is lowered as it was (the audit of phase 0, H3: taken here
+     *  too, it raised on H2, which folds the form's cast over a written constant, and moved a product answer). */
+    static @com.legend.base.Nullable SqlExpr sameBoundDates(com.legend.compiler.spec.typed.TypedNativeCall n,
+            List<SqlExpr> sides) {
+        if (!(sides.get(0) instanceof SqlExpr.Column) || !(sides.get(1) instanceof SqlExpr.Column)
+                || stated(sides.get(0)) != com.legend.sql.SqlType.Scalar.TEMPORAL_TEXT
+                || stated(sides.get(1)) != com.legend.sql.SqlType.Scalar.TEMPORAL_TEXT
+                || !Equalities.datesReadByTheirForms(n.args().get(0).info().type(), n.args().get(1).info().type())) {
+            return null;
+        }
+        SqlExpr l = dateFormOf(sides.get(0));
+        SqlExpr r = dateFormOf(sides.get(1));
+        return l == null || r == null ? null : SqlExpr.Call.of(SqlFn.EQUAL, l, r);
+    }
+
     /** Whether {@code list} and {@code value} state ONE typed holding of a date: a list of the database's days
      *  beside a day, or of its instants beside an instant. The database's own comparison of the two IS the
      *  comparison of their forms there, so no form is written (typed wherever the database can: a Cypher list of

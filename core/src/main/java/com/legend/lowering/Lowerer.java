@@ -556,10 +556,13 @@ public final class Lowerer {
                 // cells): the written list's elements each on that carrier (EqTagged.asVariants) -- core's
                 // TaggedListTest, [2, 11] against a grid of 10 and 2, refused since the whole-side statement for
                 // it was deleted
-                if (Equalities.variantList(l) && Equalities.aList(r)) {
-                    r = EqTagged.asVariants(r);
-                } else if (Equalities.variantList(r) && Equalities.aList(l)) {
-                    l = EqTagged.asVariants(l);
+                // (only a kind whose variant IS its value, and a side of one value as the list of it: the audit of
+                // phase 0, H2 and M2 -- a Decimal's variant is its written text, so [2D, 10D] beside the cells 10
+                // and 2 answered false; a written Decimal list is refused by name again, below)
+                if (Equalities.variantList(l) && EqTagged.asVariants(right, r) instanceof SqlExpr vr) {
+                    r = vr;
+                } else if (Equalities.variantList(r) && EqTagged.asVariants(left, l) instanceof SqlExpr vl) {
+                    l = vl;
                 }
             }
             if (la == null && lb == null && Equalities.variantList(l) && Equalities.variantList(r)) {

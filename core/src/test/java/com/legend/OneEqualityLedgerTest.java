@@ -107,9 +107,17 @@ class OneEqualityLedgerTest {
     // they used: 276 lines), and the channel for an object in a mixed list is taken back out (MixedEncoding.ANY,
     // the user's "Def fix forward": a comparison never changes how a value is carried). Net of the phase's
     // checker fixes (a Decimal a root prints read as its number, a date-time's digits kept, the documents' family).
-    // 12,958 -> 12,953, 2026-11-29, the plan's phase 0, a shrink: how one value against a list bound from rows is
-    // read moved from SideEqualities.boundOnce to the clean class (EqOverRows.oneBesideAList).
-    private static final int LINES = 12_953;
+    // 12,958 -> 12,953, 2026-11-29, the plan's phase 0: how one value against a list bound from rows is read moved
+    // from SideEqualities.boundOnce to the clean class (EqOverRows.oneBesideAList).
+    // 12,953 -> 12,946, the same day, the fixes of the phase's independent audit: two dates bound for an assert are
+    // compared in the clean class (EqForm.sameBoundDates), out of Equalities.equal.
+    // THE PHASE, AS ITS AUDIT MEASURED IT (finding M3), so that the notes above mislead nobody: the counted code was
+    // 12,923 lines at 3e65aee3e, the phase's base, where this pin -- then 13,134 -- was out of date. It is 12,946 at
+    // the phase's end: 23 MORE, DatabaseJudge +18 (the checker's own decisions for two plain kinds of two types and
+    // for two documents) and Equalities +6, SideEqualities -1. The pins above only went down because the first was
+    // stale; against the landed code (13,644) the count is down 698. The 23 are in the phase's report to the user;
+    // the checker's own decisions are phase 2's deletion.
+    private static final int LINES = 12_946;
 
     /** The ceiling of the CLEAN equality's own classes ({@link #CLEAN_EQUALITY}), counted apart from the
      *  old code (the user, 2026-11-28: "Yes own pin for new classes"; the ceiling ruled the same day with the design,
