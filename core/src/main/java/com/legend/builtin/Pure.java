@@ -711,6 +711,19 @@ public final class Pure {
         }
     }
 
+    /** The compatibility doors' print markers by name (the edition program's step 8, 2026-11-28; see
+     *  {@link Lite#PRINTED_TEXT}): the catalogue's named set for them (NativeCatalogGovernanceTest), each the
+     *  compiler's own -- only a door writes one, where it takes a print off an assert's argument. */
+    public static final java.util.Set<String> DOORS_PRINTS = java.util.Set.of(
+            Lite.PRINTED_TEXT, Lite.PRINTED_LINES, Lite.PRINTED_INTEGER, Lite.PRINTED_BOOLEAN);
+
+    /** Whether {@code id} is one of the doors' print markers ({@link #DOORS_PRINTS}): a side whose operand the test
+     *  planner plans in the marker's place ({@code testplan.JudgePlans.plannedSide}). */
+    public static boolean doorsPrint(com.legend.model.FunctionId id) {
+        return AT_LEGEND_LITE_PRINTED_TEXT.contains(id) || AT_LEGEND_LITE_PRINTED_LINES.contains(id)
+                || AT_LEGEND_LITE_PRINTED_INTEGER.contains(id) || AT_LEGEND_LITE_PRINTED_BOOLEAN.contains(id);
+    }
+
     /** The compatibility doors' comparisons by name (step 6B, slice 7, 2026-11-28; see {@link Lite#EQUAL_AS_WRITTEN}):
      *  the catalogue's named set for them (NativeCatalogGovernanceTest), each the compiler's own. */
     public static final java.util.Set<String> DOORS_COMPARISONS = java.util.Set.of(
@@ -734,6 +747,7 @@ public final class Pure {
         java.util.Set<String> own = new java.util.LinkedHashSet<>(
                 List.of(Lite.TYPE_RAISE, Lite.CELL_TEXT, Lite.ASSERT_RAISE));
         own.addAll(DOORS_COMPARISONS);
+        own.addAll(DOORS_PRINTS);
         return java.util.Collections.unmodifiableSet(own);
     }
 
@@ -1116,6 +1130,12 @@ public final class Pure {
     public static final NativeFunctionDefinition LESS_THAN_EQUAL_AS_WRITTEN__ANY_0_1__ANY_0_1 = signature("native function meta::legend::lite::lessThanEqualAsWritten(left:meta::pure::metamodel::type::Any[0..1], right:meta::pure::metamodel::type::Any[0..1]):meta::pure::metamodel::type::Boolean[1];");
     public static final NativeFunctionDefinition GREATER_THAN_AS_WRITTEN__ANY_0_1__ANY_0_1 = signature("native function meta::legend::lite::greaterThanAsWritten(left:meta::pure::metamodel::type::Any[0..1], right:meta::pure::metamodel::type::Any[0..1]):meta::pure::metamodel::type::Boolean[1];");
     public static final NativeFunctionDefinition GREATER_THAN_EQUAL_AS_WRITTEN__ANY_0_1__ANY_0_1 = signature("native function meta::legend::lite::greaterThanEqualAsWritten(left:meta::pure::metamodel::type::Any[0..1], right:meta::pure::metamodel::type::Any[0..1]):meta::pure::metamodel::type::Boolean[1];");
+    /** The doors' print markers (see {@link Lite#PRINTED_TEXT}): declared before the compiler's own ids below, which
+     *  list them. */
+    public static final NativeFunctionDefinition PRINTED_TEXT__ANY_MANY__STRING_1 = signature("native function meta::legend::lite::printedText(rows:meta::pure::metamodel::type::Any[*], print:meta::pure::metamodel::type::String[1]):meta::pure::metamodel::type::String[1];");
+    public static final NativeFunctionDefinition PRINTED_LINES__ANY_MANY__STRING_1 = signature("native function meta::legend::lite::printedLines(rows:meta::pure::metamodel::type::Any[*], print:meta::pure::metamodel::type::String[1]):meta::pure::metamodel::type::String[*];");
+    public static final NativeFunctionDefinition PRINTED_INTEGER__ANY_MANY__STRING_1 = signature("native function meta::legend::lite::printedInteger(rows:meta::pure::metamodel::type::Any[*], print:meta::pure::metamodel::type::String[1]):meta::pure::metamodel::type::Integer[1];");
+    public static final NativeFunctionDefinition PRINTED_BOOLEAN__ANY_MANY__STRING_1 = signature("native function meta::legend::lite::printedBoolean(rows:meta::pure::metamodel::type::Any[*], print:meta::pure::metamodel::type::String[1]):meta::pure::metamodel::type::Boolean[1];");
     /** The engine id of every overload of the compiler's own natives ({@link #COMPILER_OWN}), each to its function's
      *  name -- a lookup table only, beside the declarations it is read off ({@code SignatureMangle.mangle}): the name
      *  resolver refuses a call or a reference by a signature id by it, never by cutting the user's name
@@ -1126,6 +1146,9 @@ public final class Pure {
         java.util.Map<String, String> ids = new java.util.LinkedHashMap<>();
         for (NativeFunctionDefinition own : List.of(TYPE_RAISE__STRING_1__STRING_1__STRING_1, CELL_TEXT__STRING_0_1,
                 ASSERT_RAISE__STRING_1,
+                // the doors' print markers (the edition program's step 8, the print rule)
+                PRINTED_TEXT__ANY_MANY__STRING_1, PRINTED_LINES__ANY_MANY__STRING_1,
+                PRINTED_INTEGER__ANY_MANY__STRING_1, PRINTED_BOOLEAN__ANY_MANY__STRING_1,
                 // the doors' comparisons, every overload (step 6B, slice 7)
                 EQUAL_AS_WRITTEN__ANY_MANY__ANY_MANY, EQUAL_AS_WRITTEN_IN_PLACE__ANY_MANY__ANY_MANY,
                 EQ_AS_WRITTEN__ANY_1__ANY_1, CONTAINS_AS_WRITTEN__ANY_MANY__ANY_1,
@@ -2527,10 +2550,6 @@ public final class Pure {
     public static final NativeFunctionDefinition RTRIM__STRING_1 = signature("native function meta::pure::functions::string::rtrim(str:meta::pure::metamodel::type::String[1]):meta::pure::metamodel::type::String[1];");
     // hasSameElements (Lite.HAS_SAME_ELEMENTS, lite surface, 2026-11-27): two lists' elements or two tables' rows, the same in any order
     public static final NativeFunctionDefinition HAS_SAME_ELEMENTS__ANY_MANY__ANY_MANY = signature("native function meta::legend::lite::hasSameElements(left:meta::pure::metamodel::type::Any[*], right:meta::pure::metamodel::type::Any[*]):meta::pure::metamodel::type::Boolean[1];");
-    public static final NativeFunctionDefinition PRINTED_TEXT__ANY_MANY__STRING_1 = signature("native function meta::legend::lite::printedText(rows:meta::pure::metamodel::type::Any[*], print:meta::pure::metamodel::type::String[1]):meta::pure::metamodel::type::String[1];");
-    public static final NativeFunctionDefinition PRINTED_LINES__ANY_MANY__STRING_1 = signature("native function meta::legend::lite::printedLines(rows:meta::pure::metamodel::type::Any[*], print:meta::pure::metamodel::type::String[1]):meta::pure::metamodel::type::String[*];");
-    public static final NativeFunctionDefinition PRINTED_INTEGER__ANY_MANY__STRING_1 = signature("native function meta::legend::lite::printedInteger(rows:meta::pure::metamodel::type::Any[*], print:meta::pure::metamodel::type::String[1]):meta::pure::metamodel::type::Integer[1];");
-    public static final NativeFunctionDefinition PRINTED_BOOLEAN__ANY_MANY__STRING_1 = signature("native function meta::legend::lite::printedBoolean(rows:meta::pure::metamodel::type::Any[*], print:meta::pure::metamodel::type::String[1]):meta::pure::metamodel::type::Boolean[1];");
     public static final NativeFunctionDefinition SECOND__DATE_1 = signature("native function meta::pure::functions::date::second(d:meta::pure::metamodel::type::Date[1]):meta::pure::metamodel::type::Integer[1];");
     public static final NativeFunctionDefinition SELECT__RELATION_1 = signature("native function meta::pure::functions::relation::select<T>(r:meta::pure::metamodel::relation::Relation<T>[1]):meta::pure::metamodel::relation::Relation<T>[1];");
     public static final NativeFunctionDefinition SELECT__RELATION_1__COL_SPEC_1 = signature("native function meta::pure::functions::relation::select<T,Z>(r:meta::pure::metamodel::relation::Relation<T>[1], cols:meta::pure::metamodel::relation::ColSpec<Z⊆T>[1]):meta::pure::metamodel::relation::Relation<Z>[1];");
@@ -2780,7 +2799,6 @@ public final class Pure {
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_IN_RELATION_AS_WRITTEN = com.legend.model.FunctionId.ofAll(IN_RELATION_AS_WRITTEN__U_0_1__RELATION_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_IN_RELATION_AS_WRITTEN_IN_PLACE = com.legend.model.FunctionId.ofAll(IN_RELATION_AS_WRITTEN_IN_PLACE__U_0_1__RELATION_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_INDEX_OF_AS_WRITTEN = com.legend.model.FunctionId.ofAll(INDEX_OF_AS_WRITTEN__T_MANY__T_1);
-    public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_PRINTED = com.legend.model.FunctionId.ofAll(PRINTED_TEXT__ANY_MANY__STRING_1, PRINTED_LINES__ANY_MANY__STRING_1, PRINTED_INTEGER__ANY_MANY__STRING_1, PRINTED_BOOLEAN__ANY_MANY__STRING_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_INLINE_VIEW = com.legend.model.FunctionId.ofAll(INLINE_VIEW__RELATION_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_INSTANT_IN = com.legend.model.FunctionId.ofAll(INSTANT_IN__DATE_1__STRING_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_IS_DISTINCT_FROM = com.legend.model.FunctionId.ofAll(IS_DISTINCT_FROM__ANY_1__ANY_1);
@@ -2805,6 +2823,10 @@ public final class Pure {
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_NOT_EQUAL_ANSI = com.legend.model.FunctionId.ofAll(NOT_EQUAL_ANSI__ANY_1__ANY_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_OTHERWISE = com.legend.model.FunctionId.ofAll(OTHERWISE__T_1__T_0_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_PARSE_DATE_FORMAT = com.legend.model.FunctionId.ofAll(PARSE_DATE_FORMAT__STRING_0_1__STRING_1);
+    public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_PRINTED_BOOLEAN = com.legend.model.FunctionId.ofAll(PRINTED_BOOLEAN__ANY_MANY__STRING_1);
+    public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_PRINTED_INTEGER = com.legend.model.FunctionId.ofAll(PRINTED_INTEGER__ANY_MANY__STRING_1);
+    public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_PRINTED_LINES = com.legend.model.FunctionId.ofAll(PRINTED_LINES__ANY_MANY__STRING_1);
+    public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_PRINTED_TEXT = com.legend.model.FunctionId.ofAll(PRINTED_TEXT__ANY_MANY__STRING_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_QUOTIENT = com.legend.model.FunctionId.ofAll(QUOTIENT__INTEGER_1__INTEGER_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_READ = com.legend.model.FunctionId.ofAll(READ__T_1__COL_SPEC_1, READ__T_1__COL_SPEC_ARRAY_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_RECURSE = com.legend.model.FunctionId.ofAll(RECURSE__RELATION_1__FUNCTION_1);

@@ -2076,6 +2076,15 @@ class JavaEvalLedgerTest {
                             // exception were ruled by the user, 2026-11-26 ~13:57: "yes should add guard"; pinned by
                             // edge.PrintTailTest
                             "PrintTail.java",
+                            // the note a door leaves where it took a print off a test body's side, and the print of
+                            // that side's typed rows (the edition program's step 8, 2026-11-28; AGENTS.md, "the print
+                            // rule", the user: "get typed results back to the host java judge that would then print
+                            // all the presentation stuff in java"). It WRITES upstream's text of rows the side's own
+                            // statement fetched (PureRelationText, PureValueText: presentation, tenet 3 of the six)
+                            // and applies the print's tail to that text (PrintTail.java above, the registered class
+                            // that computes); it compares nothing and decides nothing about a value. It replaces the
+                            // read before the body (UpstreamPrints until that day), which ran each printed table twice
+                            "PrintedSides.java",
                             // legend-engine's scan order for the corpus lanes (W6 of docs/records/d-plan-2026-11-16.md,
                             // 2026-11-16, moved from com.legend.sql.dialect): a rewrite of the statement's tree that adds
                             // an ORDER BY the engine's insertion order implies -- a node for a node, no value met

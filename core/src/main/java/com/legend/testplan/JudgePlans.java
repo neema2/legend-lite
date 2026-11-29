@@ -236,7 +236,7 @@ public final class JudgePlans {
         // is; the edge's note of the print rides on the planned side to its shape, where the run hands the side's rows
         // to the edge to print. Nothing here knows which door, or which print
         if (value instanceof com.legend.compiler.spec.typed.TypedNativeCall marked
-                && com.legend.builtin.Pure.AT_LEGEND_LITE_PRINTED.contains(marked.callee().id())) {
+                && com.legend.builtin.Pure.doorsPrint(marked.callee().id())) {
             if (!(marked.args().get(1) instanceof com.legend.compiler.spec.typed.TypedCString note)) {
                 throw new IllegalStateException("a printed side's note is a literal the door wrote");
             }

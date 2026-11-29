@@ -76,7 +76,7 @@ class UpstreamPrintsTest {
         while (!work.isEmpty()) {
             TypedSpec n = work.pop();
             if (n instanceof TypedNativeCall c
-                    && com.legend.builtin.Pure.AT_LEGEND_LITE_PRINTED.contains(c.callee().id())) {
+                    && com.legend.builtin.Pure.doorsPrint(c.callee().id())) {
                 out.add(c);
             }
             work.addAll(n.children());
