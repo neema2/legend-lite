@@ -257,6 +257,21 @@ public final class EqFunctions {
                                 || com.legend.compiler.element.type.PlatformTypes.isListCarrier(a));
     }
 
+    /** Whether either side is a container holding an object ({@link #containerHoldingAnObject}). */
+    public static boolean eitherHoldsAnObject(TypedSpec one, TypedSpec other) {
+        return containerHoldingAnObject(one) || containerHoldingAnObject(other);
+    }
+
+    /** Whether either side is beyond the typed rows ({@link #beyondTypedRows}). */
+    public static boolean eitherBeyondTypedRows(TypedSpec one, TypedSpec other) {
+        return beyondTypedRows(one) || beyondTypedRows(other);
+    }
+
+    /** Whether either side is a container ({@link #aContainer}). */
+    public static boolean eitherAContainer(TypedSpec one, TypedSpec other) {
+        return aContainer(one) || aContainer(other);
+    }
+
     private static boolean holdsAUserClass(Type t) {
         return anObject(t) || t instanceof Type.GenericType holder
                 && (com.legend.compiler.element.type.PlatformTypes.isPairCarrier(t)

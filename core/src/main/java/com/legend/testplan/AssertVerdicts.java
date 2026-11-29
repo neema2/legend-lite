@@ -490,10 +490,7 @@ public final class AssertVerdicts {
                     yield null;
                 }
                 boolean wantEqual = fn == NativeFn.Verdict.ASSERT_EQUALS;
-                if (com.legend.lowering.EqFunctions.containerHoldingAnObject(args.get(0))
-                        || com.legend.lowering.EqFunctions.containerHoldingAnObject(args.get(1))
-                        || com.legend.lowering.EqFunctions.objectsUnderAny(args.get(0)) != null
-                        && com.legend.lowering.EqFunctions.objectsUnderAny(args.get(1)) != null) {
+                if (com.legend.lowering.EqFunctions.eitherHoldsAnObject(args.get(0), args.get(1))) {
                     // a container that holds an object, objects upcast to Any: no typed rows carry them, so the
                     // assert is the comparison it means -- the product's own, answered by the database
                     yield DatabaseJudge.databaseCondition(name, com.legend.compiler.spec.VerdictQueries.sameSides(
@@ -554,8 +551,7 @@ public final class AssertVerdicts {
                 if (args.size() < 2) {
                     yield null;
                 }
-                if (com.legend.lowering.EqFunctions.containerHoldingAnObject(args.get(0))
-                        || com.legend.lowering.EqFunctions.containerHoldingAnObject(args.get(1))) {
+                if (com.legend.lowering.EqFunctions.eitherHoldsAnObject(args.get(0), args.get(1))) {
                     // containers that hold an object: the assert is the comparison it means, answered by the database
                     yield DatabaseJudge.databaseCondition(name, com.legend.compiler.spec.VerdictQueries.sameElements(
                             args.get(0), args.get(1), specs), true, letPrefix, specs, env, hook,
@@ -924,8 +920,7 @@ public final class AssertVerdicts {
                 if (args.size() < 2) {
                     yield null;
                 }
-                if (HostJudge.readerGap(args.get(0))
-                        || HostJudge.readerGap(args.get(1))) {
+                if (HostJudge.readerGap(args.get(0), args.get(1))) {
                     // a shape the host's rows do not carry (HostJudge.readerGap): the assert is the comparison it
                     // means -- the product's own (the clean equality, 2026-11-28)
                     yield HostJudge.planCondition(name, com.legend.compiler.spec.VerdictQueries.sameSides(args.get(0),
@@ -971,10 +966,7 @@ public final class AssertVerdicts {
                 if (args.size() < 2) {
                     yield null;
                 }
-                if (HostJudge.readerGap(args.get(0))
-                        || HostJudge.readerGap(args.get(1))
-                        || com.legend.compiler.element.type.PlatformTypes.isListCarrier(args.get(0).info().type())
-                        || com.legend.compiler.element.type.PlatformTypes.isListCarrier(args.get(1).info().type())) {
+                if (HostJudge.sameElementsGap(args.get(0), args.get(1))) {
                     // containers that hold an object, and Lists (the host's rows have no order over a List): the
                     // assert is the comparison it means, the product's own
                     yield HostJudge.planCondition(name, com.legend.compiler.spec.VerdictQueries.sameElements(
@@ -997,9 +989,7 @@ public final class AssertVerdicts {
                     ? null : HostJudge.planJsonStringsEqual(args, letPrefix, hook);
             // the value exactly one by its multiplicity, so the judgment never meets a collection (S3)
             case ASSERT_CONTAINS -> args.size() < 2 || !exactlyOneValue(args.get(1)) ? null
-                    : HostJudge.readerGap(args.get(0)) || HostJudge.readerGap(args.get(1))
-                            || com.legend.lowering.EqFunctions.containerHoldingAnObject(args.get(0))
-                            || com.legend.lowering.EqFunctions.containerHoldingAnObject(args.get(1))
+                    : HostJudge.containsGap(args.get(0), args.get(1))
                     // (containers that hold an object: the membership it means, the product's own)
                     ? HostJudge.planCondition(name, com.legend.compiler.spec.VerdictQueries.contained(args.get(0),
                             args.get(1), specs), true, hook)

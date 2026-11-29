@@ -73,12 +73,12 @@ class OneEqualityLedgerTest {
     // 13,645 -> 13,644, 2026-11-28, the first fix of the port's step 1 (a date against a type that is no date is two
     // types: a written year is typed the abstract Date): seven lines in the type rule, paid for by the registry's
     // dead method (Comparisons.aDoors, no caller in main since slice 7) and the sentence that described it.
-    // 13,644 -> 13,597, 2026-11-29, the clean equality's first deletions (one step from the landed number: nothing
+    // 13,644 -> 13,585, 2026-11-29, the clean equality's first deletions (one step from the landed number: nothing
     // between the two landed): the old object comparison's list functions (contains, removeDuplicates, isDistinct,
     // indexOf, the comparison of two lists of objects: InstanceEquality 497 -> 307 lines) are the form functions'
     // now (lowering/EqFunctions, counted apart below); the other counted files grew by 140 lines of callers and of
     // the judges' "an assert is the comparison it means".
-    private static final int LINES = 13_597;
+    private static final int LINES = 13_585;
 
     /** The ceiling of the CLEAN equality's own classes ({@code lowering/EqFunctions.java}), counted apart from the
      *  old code (the user, 2026-11-28: "Yes own pin for new classes"; the ceiling ruled the same day with the design,

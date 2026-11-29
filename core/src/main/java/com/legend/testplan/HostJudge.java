@@ -101,8 +101,19 @@ final class HostJudge {
      *  holding an object. An assert over any of these judges the product's own comparison, so on these shapes alone
      *  the host is no second, independent judge. Every other value the host reads and compares by its own rules ({@code testexec.Equality}:
      *  an object, wherever it is held, by the class it is and its keys). */
-    static boolean readerGap(TypedSpec side) {
-        return readerGap(side.info().type());
+    static boolean readerGap(TypedSpec one, TypedSpec other) {
+        return readerGap(one.info().type()) || readerGap(other.info().type());
+    }
+
+    /** {@link #readerGap}, or a side typed a List: what {@code assertSameElements} does not sort in the host. */
+    static boolean sameElementsGap(TypedSpec one, TypedSpec other) {
+        return readerGap(one, other) || com.legend.compiler.element.type.PlatformTypes.isListCarrier(one.info().type())
+                || com.legend.compiler.element.type.PlatformTypes.isListCarrier(other.info().type());
+    }
+
+    /** {@link #readerGap}, or containers holding an object: what {@code assertContains} does not find in the host. */
+    static boolean containsGap(TypedSpec one, TypedSpec other) {
+        return readerGap(one, other) || com.legend.lowering.EqFunctions.eitherHoldsAnObject(one, other);
     }
 
     private static boolean readerGap(com.legend.compiler.element.type.Type t) {

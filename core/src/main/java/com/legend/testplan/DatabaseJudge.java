@@ -604,8 +604,7 @@ public final class DatabaseJudge {
             // c2217801, 2026-11-23: a scalar Variant's membership compared the JSON texts)
             return unjudged(name, "a Variant membership: no typed form");
         }
-        if (com.legend.lowering.EqFunctions.beyondTypedRows(coll)
-                || com.legend.lowering.EqFunctions.beyondTypedRows(val)) {
+        if (com.legend.lowering.EqFunctions.eitherBeyondTypedRows(coll, val)) {
             // a membership among containers no typed rows carry (maps, Pairs or lists holding one): the assert is
             // the membership it means, the product's own, answered by the database (the clean equality, 2026-11-28)
             return databaseCondition(name, com.legend.compiler.spec.VerdictQueries.contained(coll, val, specs), !negated,
@@ -684,8 +683,7 @@ public final class DatabaseJudge {
                         JudgmentFacts.sideFacts(coll), JudgmentFacts.sideFacts(val), null, -1), c.on(env));
             }
         }
-        if (!literal && (com.legend.lowering.EqFunctions.aContainer(coll)
-                || com.legend.lowering.EqFunctions.aContainer(val))) {
+        if (!literal && com.legend.lowering.EqFunctions.eitherAContainer(coll, val)) {
             // containers with no typed membership here: the assert is the membership it means, the product's own
             return databaseCondition(name, com.legend.compiler.spec.VerdictQueries.contained(coll, val, specs), !negated,
                     letPrefix, specs, env, hook, com.legend.error.AssertKind.condition(!negated, null));
