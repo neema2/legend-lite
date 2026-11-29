@@ -85,12 +85,8 @@ public final class DatabaseJudge {
             // a class / generic side's static class is a declaration, not
             // the value's kind (a supertype stamp over equal instances):
             // leg 3.2's instance canon decides; unjudged until then
-            // (two classes: the product's own comparison of the two sides reads each value's run-time class, so it
-            // is judged as a condition is -- the clean equality, 2026-11-28; unjudged until then)
-            return databaseCondition(name, canonicalOrder
-                    ? com.legend.compiler.spec.VerdictQueries.sameElements(eSpec, aSpec, specs)
-                    : com.legend.compiler.spec.VerdictQueries.sameSides(eSpec, aSpec, specs), wantEqual, letPrefix,
-                    specs, env, hook, com.legend.error.AssertKind.condition(wantEqual, null));
+            return unjudged(name, "kind-gate: non-primitive", " ("
+                    + AssertVerdicts.typeName(eSpec) + " vs " + AssertVerdicts.typeName(aSpec) + ")");
         }
         // the riders plan WITHOUT the canon-text sort: the statement orders
         // (string_agg ORDER BY __c for a multiset form) and a grid's value
@@ -136,13 +132,6 @@ public final class DatabaseJudge {
                 : !we.target().equals(wa.target()) && !we.storeFree() && !wa.storeFree()
                         ? "sides on different databases"
                 : null;
-        if (we != null && wa != null && (re.declined() != null || ra.declined() != null)) {
-            // a side whose shape has no typed rows (a map, a Pair holding one): the assert is the comparison it
-            // means, so the database answers the product's own
-            return databaseCondition(name, canonicalOrder ? com.legend.compiler.spec.VerdictQueries.sameElements(eSpec,
-                    aSpec, specs) : com.legend.compiler.spec.VerdictQueries.sameSides(eSpec, aSpec, specs), wantEqual,
-                    letPrefix, specs, env, hook, com.legend.error.AssertKind.condition(wantEqual, null));
-        }
         // a GRID side (the tabular wrap): two grids compared as typed rows; a grid against a list as the list the
         // product reads it as; any other pair refused by name (item 3's S4, the sentence rows' deletion, 2026-11-22)
         if (why == null && re.tdsWrapped() != ra.tdsWrapped()) {
@@ -259,12 +248,9 @@ public final class DatabaseJudge {
                         JudgmentFacts.sideFacts(eSpec), JudgmentFacts.sideFacts(aSpec), null, -1), runOn);
             }
         }
-        // no typed form of the judge's own: an assert is the comparison it means, so the product's own comparison of
-        // the two sides is judged as a condition is, by its one Boolean (the clean equality, 2026-11-28)
-        return databaseCondition(name, canonicalOrder
-                ? com.legend.compiler.spec.VerdictQueries.sameElements(eSpec, aSpec, specs)
-                : com.legend.compiler.spec.VerdictQueries.sameSides(eSpec, aSpec, specs), wantEqual, letPrefix, specs,
-                env, hook, com.legend.error.AssertKind.condition(wantEqual, null));
+        // no typed form: refused by name (item 3's S4, the sentence rows' deletion, 2026-11-22)
+        return unjudged(name, "a pair with no typed form (" + re.kinds().get(ie).typeName() + " against "
+                + ra.kinds().get(ia).typeName() + ")");
     }
 
     /** Whether {@code type} is a plain value's: a whole number, a Decimal, a Float, a String, a Boolean, a day or a
@@ -604,9 +590,9 @@ public final class DatabaseJudge {
             // c2217801, 2026-11-23: a scalar Variant's membership compared the JSON texts)
             return unjudged(name, "a Variant membership: no typed form");
         }
-        if (com.legend.lowering.EqFunctions.eitherBeyondTypedRows(coll, val)) {
-            // a membership among containers no typed rows carry (maps, Pairs or lists holding one): the assert is
-            // the membership it means, the product's own, answered by the database (the clean equality, 2026-11-28)
+        if (HostJudge.containsGap(coll, val)) {
+            // a membership the host answers by the product's own (HostJudge.containsGap): the database's is the
+            // same, so the two judges agree on the verdict and on its record
             return databaseCondition(name, com.legend.compiler.spec.VerdictQueries.contained(coll, val, specs), !negated,
                     letPrefix, specs, env, hook, com.legend.error.AssertKind.condition(!negated, null));
         }
@@ -682,11 +668,6 @@ public final class DatabaseJudge {
                         com.legend.testexecutionplan.RootLoop.Family.CONTAINS_TAGGED, !negated,
                         JudgmentFacts.sideFacts(coll), JudgmentFacts.sideFacts(val), null, -1), c.on(env));
             }
-        }
-        if (!literal && com.legend.lowering.EqFunctions.eitherAContainer(coll, val)) {
-            // containers with no typed membership here: the assert is the membership it means, the product's own
-            return databaseCondition(name, com.legend.compiler.spec.VerdictQueries.contained(coll, val, specs), !negated,
-                    letPrefix, specs, env, hook, com.legend.error.AssertKind.condition(!negated, null));
         }
         // no typed form: refused by name (item 3's S4, the sentence rows' deletion, 2026-11-22)
         return unjudged(name, literal ? "a literal channel's membership: no typed form"

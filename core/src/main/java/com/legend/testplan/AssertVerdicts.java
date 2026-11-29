@@ -490,9 +490,9 @@ public final class AssertVerdicts {
                     yield null;
                 }
                 boolean wantEqual = fn == NativeFn.Verdict.ASSERT_EQUALS;
-                if (com.legend.lowering.EqFunctions.eitherHoldsAnObject(args.get(0), args.get(1))) {
-                    // a container that holds an object, objects upcast to Any: no typed rows carry them, so the
-                    // assert is the comparison it means -- the product's own, answered by the database
+                if (HostJudge.readerGap(args.get(0), args.get(1))) {
+                    // a shape the host answers by the product's own comparison (HostJudge.readerGap): the database's
+                    // is the same, so the two judges agree on the verdict and on its record
                     yield DatabaseJudge.databaseCondition(name, com.legend.compiler.spec.VerdictQueries.sameSides(
                             args.get(0), args.get(1), specs), wantEqual, letPrefix, specs, env, hook,
                             com.legend.error.AssertKind.condition(wantEqual, null));
@@ -551,8 +551,8 @@ public final class AssertVerdicts {
                 if (args.size() < 2) {
                     yield null;
                 }
-                if (com.legend.lowering.EqFunctions.eitherHoldsAnObject(args.get(0), args.get(1))) {
-                    // containers that hold an object: the assert is the comparison it means, answered by the database
+                if (HostJudge.sameElementsGap(args.get(0), args.get(1))) {
+                    // (as the host: HostJudge.sameElementsGap)
                     yield DatabaseJudge.databaseCondition(name, com.legend.compiler.spec.VerdictQueries.sameElements(
                             args.get(0), args.get(1), specs), true, letPrefix, specs, env, hook,
                             com.legend.error.AssertKind.condition(true, null));

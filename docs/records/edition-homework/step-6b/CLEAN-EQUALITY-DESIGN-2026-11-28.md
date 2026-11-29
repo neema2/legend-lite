@@ -342,3 +342,21 @@ Open, known:
 - An enumeration against a year, both under an author's upcast, in the database's `assertEquals`: the product's
   compile error where the assert should fail (4 grid cells).
 - H2 and the other databases with no list functions refuse the forms by name (the scale-out step).
+
+### The two judges agree on the record too (2026-11-29, after the suites' last failing test)
+
+`AssertBarTest.everyFailureIsItsRecordsSentence` failed under BOTH judges on `assertEquals(execute(...).values,
+[1, 3])`: the host said "expected: [1, 2], actual: [1, 3]", the database "Assert failed". Cause: wherever the
+database judge had been made to answer by the product's comparison instead of declining by name, a FAILING assert
+carried the condition's bare record, never the equality's. Rule taken: **the database judge answers by the product's
+own comparison exactly on the shapes where the host does** (`HostJudge.readerGap`, `sameElementsGap`,
+`containsGap`), so the two agree on the verdict and on its record; everywhere else it is as it was on the landed
+code: typed, or declined by name. The product's own answers are unchanged.
+
+Cost, measured: 816 database-assert cells on DuckDB are "declined by name" again (as on the landed code), so the
+grid's "right in every place" reads 2,501 of 3,199 on DuckDB where it read 2,967 with those cells answered.
+
+DECISION FOR THE USER: to have the database judge ANSWER those asserts (containers holding an object or a map,
+nested containers), one of: (a) its failure record built from the two sides' values, as the typed paths build
+theirs (the sides are bound once already; real work in the judge), or (b) a ruling that under both judges such an
+assert is compared by its verdict alone. Until then they decline by name.
