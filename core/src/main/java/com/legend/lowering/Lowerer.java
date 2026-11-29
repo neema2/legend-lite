@@ -561,8 +561,10 @@ public final class Lowerer {
             return EqFunctions.sameObjectLists(n.args().get(0), scalar(n.args().get(0), columns), n.args().get(1),
                     scalar(n.args().get(1), columns), instanceKeysOf, this::sqlTypeOf);
         }
+        // (every two containers of one shape, a plain one too: two sides that hold nothing are the same, which the
+        // forms' comparison answers and a plain = of two lists that are no list does not)
         if (isFamily(n, Pure.AT_BOOLEAN_EQUAL) && n.args().size() == 2
-                && EqFunctions.containerWithAForm(n.args().get(0)) && EqFunctions.containerWithAForm(n.args().get(1))
+                && EqFunctions.aContainer(n.args().get(0)) && EqFunctions.aContainer(n.args().get(1))
                 && Stamps.isMany(n.args().get(0)) == Stamps.isMany(n.args().get(1))) {
             return EqFunctions.sameByForm(n.args().get(0), scalar(n.args().get(0), columns), n.args().get(1),
                     scalar(n.args().get(1), columns), instanceKeysOf, this::sqlTypeOf);

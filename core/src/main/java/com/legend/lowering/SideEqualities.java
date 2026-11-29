@@ -184,6 +184,9 @@ public final class SideEqualities {
     }
 
     private static boolean heldAsItsKind(Type kind, SqlType held) {
+        if (PlatformTypes.isPairCarrier(kind) || PlatformTypes.isListCarrier(kind) || PlatformTypes.isMapCarrier(kind)) {
+            return true;   // (a container is held as the value it is: the product reads it by its comparable form)
+        }
         if (kind == Type.Primitive.DATE_TIME) {
             return held == SqlType.Scalar.TIMESTAMP || held == SqlType.Scalar.TEMPORAL_TEXT;
         }
@@ -259,7 +262,10 @@ public final class SideEqualities {
         // (a side of at most one value is read as that ONE value alone where the other side is too: its list would
         // be the list of it, and the record lists the value -- one aggregate for the side, where the member this
         // replaces wrote a list's; beside a many-valued side its list is read too, for the pairing below)
-        boolean bothOne = eOne && aOne;
+        // (never where a side's one value is itself a list: the record lists a side's values, and a list written as
+        // the side would be read as the values of it -- such a side's list is read beside its one value)
+        boolean bothOne = eOne && aOne && !(eRows.outputs().get(0).type() instanceof SqlType.Array)
+                && !(aRows.outputs().get(0).type() instanceof SqlType.Array);
         SqlQuery eList = bothOne ? single("__e", eRows) : eOne ? listedWithItsOne("__e", eRows) : listed("__e", eRows);
         SqlQuery aList = bothOne ? single("__a", aRows) : aOne ? listedWithItsOne("__a", aRows) : listed("__a", aRows);
         // (the expected side is read before the actual, as values reads them)

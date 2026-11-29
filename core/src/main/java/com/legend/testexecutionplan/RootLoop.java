@@ -140,9 +140,13 @@ public record RootLoop(List<Root> roots, Map<String, String> fragments) {
      * @param a      the actual side's
      * @param fixed  the failure's record where planning fixes it (a caller's literal message), else null
      * @param index  an unrolled quantifier's element the failure is framed at ({@code FrameKind.AT_INDEX}), else -1
+     * @param keys   the keyed-class facts the two sides' record restricts its instances by, as the host judge's own
+     *               record does ({@code HostJudgments.asEqualSees}: a keyed instance listed by its class and keys), or
+     *               null where the sides hold no instance the row writes whole
      */
     public record Report(Family family, boolean want, HostJudgment.@Nullable SideFacts e,
-            HostJudgment.@Nullable SideFacts a, com.legend.error.@Nullable ErrorRecord fixed, int index) {
+            HostJudgment.@Nullable SideFacts a, com.legend.error.@Nullable ErrorRecord fixed, int index,
+            HostJudgment.@Nullable Keys keys) {
         public Report {
             Objects.requireNonNull(family, "family");
             if (fixed != null && !(fixed.code() instanceof com.legend.error.AssertKind)) {
@@ -153,14 +157,20 @@ public record RootLoop(List<Root> roots, Map<String, String> fragments) {
             }
         }
 
+        /** A report whose record restricts no instance. */
+        public Report(Family family, boolean want, HostJudgment.@Nullable SideFacts e,
+                HostJudgment.@Nullable SideFacts a, com.legend.error.@Nullable ErrorRecord fixed, int index) {
+            this(family, want, e, a, fixed, index, null);
+        }
+
         /** This report framed at an unrolled quantifier's element {@code at}. */
         public Report atElement(int at) {
-            return new Report(family, want, e, a, fixed, at);
+            return new Report(family, want, e, a, fixed, at, keys);
         }
 
         /** This report with the caller's literal message as its failure. */
         public Report withFixed(com.legend.error.ErrorRecord failure) {
-            return new Report(family, want, e, a, failure, index);
+            return new Report(family, want, e, a, failure, index, keys);
         }
     }
 

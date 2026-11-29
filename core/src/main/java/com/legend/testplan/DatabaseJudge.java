@@ -181,6 +181,19 @@ public final class DatabaseJudge {
                 why = "unrefined-number: multi-candidate side";
             }
         }
+        if (we != null && wa != null && (why == null || re.declined() != null || ra.declined() != null)
+                && com.legend.lowering.EqFunctions.aContainer(eSpec) && com.legend.lowering.EqFunctions.aContainer(aSpec)) {
+            // BUCKETS 3 AND 4 AND THE CONTAINERS AFTER THEM (Pairs, Lists, maps, holding anything): the assert is the
+            // product's own comparison of the two, each bound once, its record the two values the row returns (no
+            // typed pair of the checker's own reads a container: until 2026-11-29 these declined by name)
+            TypedSide meant = theProductsComparison(name, wantEqual, eSpec, eSpec.info().type(), aSpec,
+                    aSpec.info().type(), we, wa, canonicalOrder, canonicalOrder
+                            ? com.legend.testexecutionplan.RootLoop.Family.SAME_ELEMENTS
+                            : com.legend.testexecutionplan.RootLoop.Family.EQUALS, specs, env, runOn, false);
+            if (meant != null) {
+                return meant;
+            }
+        }
         if (why != null) {
             return unjudged(name, why);
         }
@@ -348,8 +361,12 @@ public final class DatabaseJudge {
                 });
         com.legend.lowering.VerdictSql.TypedRow typed = com.legend.lowering.VerdictSql.typed(compared, wantEqual,
                 true);
+        // (a container holding an object: its record lists each keyed instance by its class and keys, as the host
+        // judge's does -- the facts that restriction reads ride the report)
         return typed == null ? null : runTyped(name, typed, new com.legend.testexecutionplan.RootLoop.Report(family,
-                wantEqual, JudgmentFacts.sideFacts(eSpec), JudgmentFacts.sideFacts(aSpec), null, -1), runOn);
+                wantEqual, JudgmentFacts.sideFacts(eSpec), JudgmentFacts.sideFacts(aSpec), null, -1,
+                com.legend.lowering.EqFunctions.eitherHoldsAnObject(eSpec, aSpec)
+                        ? JudgmentFacts.keys(eSpec, aSpec, env.ctx()) : null), runOn);
     }
 
     /** Whether {@code side} is declared to hold at most one value. */

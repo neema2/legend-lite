@@ -887,6 +887,7 @@ final class HostJson {
         o.put("a", x.a() == null ? null : wSideFacts(x.a()));
         o.put("fixed", x.fixed() == null ? null : wRecord(x.fixed()));
         o.put("index", x.index());
+        o.put("keys", x.keys() == null ? null : wKeys(x.keys()));
         return o;
     }
 
@@ -898,7 +899,8 @@ final class HostJson {
         com.legend.error.@Nullable ErrorRecord v_fixed = absent(o, "fixed", "Report") ? null
                 : rRecord(obj(o.get("fixed")));
         int v_index = Math.toIntExact(num(field(o, "index", "Report")));
-        return new RootLoop.Report(v_family, v_want, v_e, v_a, v_fixed, v_index);
+        HostJudgment.@Nullable Keys v_keys = absent(o, "keys", "Report") ? null : rKeys(obj(o.get("keys")));
+        return new RootLoop.Report(v_family, v_want, v_e, v_a, v_fixed, v_index, v_keys);
     }
 
     static Map<String, Object> wRsDecided(RootLoop.Decided x) {

@@ -91,6 +91,12 @@ final class AssertRecords {
         }
         List<Object> e = row.size() > 1 ? typedSide(row.get(1)) : List.of();
         List<Object> a = row.size() > 2 ? typedSide(row.get(2)) : List.of();
+        if (report.keys() != null && report.e() != null && report.a() != null) {
+            // (the sides as the host judge's record lists them: a keyed instance by its class and keys)
+            List<List<Object>> both = HostJudgments.asEqualSees(report.keys(), report.e(), report.a(), e, a);
+            e = both.get(0);
+            a = both.get(1);
+        }
         @Nullable String eClass = report.e() == null ? null : report.e().classFqn();
         @Nullable String aClass = report.a() == null ? null : report.a().classFqn();
         ErrorRecord failure = report.fixed() != null ? report.fixed() : switch (report.family()) {
