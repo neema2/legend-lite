@@ -151,8 +151,16 @@ answered only in some places, every one of them the list H2 does not hold (`max`
 `least` over a list: A4). So B4 holds on DuckDB as measured, and the law "two equal values never order apart" has
 rows.
 
+**The whole grid with both batches, DuckDB and H2 (run `p1d`, 2026-11-29; not yet the pinned baseline).** Right in
+every place: DuckDB 2,134, H2 1,090 (before the new places: 3,050 and 1,442 -- the fall is the new places' open
+rows, no old cell moved). H2 on the new places: `eq` 935 right, 55 wrong, 291 refused, 33 failing; a map's key
+refused nearly everywhere (1,290); `assertEq` 1,544 right, 248 failing, 836 refused; `assertNotEq` 1,232 right,
+1,392 refused; `assertNotContains` 1,451 right, 12 wrong, 174 failing, 991 refused. The places over a list are left
+out on H2, which holds none.
+
 Still to add in this phase: the table operations (B2), what lite writes on the user's behalf (B5), the kinds never
-asked (B6), then the whole grid on H2 with the new places, then the ratchet.
+asked (B6), then the ratchet (the baseline and the burn-down numbers regenerated from one final run, in the commit
+that brings phase 1 onto the phase-0 head).
 
 ## 0. THE WHOLE LIST (2026-11-29)
 
