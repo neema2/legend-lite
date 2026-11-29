@@ -103,9 +103,16 @@ public final class EqOverRows {
         }
         com.legend.sql.OutputCol positions = new com.legend.sql.OutputCol("__pos", new com.legend.sql.SqlType.Array(
                 com.legend.sql.SqlType.Scalar.BIGINT), false);
+        // (the count a statement of its own over the side's rows, as ValueCollections.overCells counts its cells: a
+        // database that writes a range as a recursive query -- SQLite -- takes no aggregate of this row inside it)
+        com.legend.sql.OutputCol counted = new com.legend.sql.OutputCol("__n", com.legend.sql.SqlType.Scalar.BIGINT, false);
+        SqlExpr count = new SqlExpr.ScalarSubquery(new com.legend.sql.SqlSelect(List.of(
+                new com.legend.sql.SqlSelect.Projection(new com.legend.sql.SqlAgg.Reducer(com.legend.sql.SqlAgg.Fn.COUNT,
+                        List.of(), false, List.of()), "__n", counted)), false, new com.legend.sql.SqlSource.Table(cte,
+                cte + "n", rows.outputs(), false, java.util.Map.of(), com.legend.sql.NameQuoting.BARE), null, List.of(),
+                null, null, List.of(), null, null, List.of(counted)));
         ps.add(new com.legend.sql.SqlSelect.Projection(SqlExpr.Call.of(SqlFn.RANGE_FN, new SqlExpr.IntLit(1),
-                SqlExpr.Call.of(SqlFn.PLUS, new com.legend.sql.SqlAgg.Reducer(com.legend.sql.SqlAgg.Fn.COUNT, List.of(),
-                        false, List.of()), new SqlExpr.IntLit(1))), "__pos", positions));
+                SqlExpr.Call.of(SqlFn.PLUS, count, new SqlExpr.IntLit(1))), "__pos", positions));
         outs.add(positions);
         com.legend.sql.SqlSelect arrays = new com.legend.sql.SqlSelect(ps, false, new com.legend.sql.SqlSource.Subselect(
                 cells, c, null), null, List.of(), null, null, List.of(), null, null, outs);

@@ -11,6 +11,118 @@ Measured at `7fec4f174` (scratch branch `claude/one-equality-grid`) with the equ
 asked in about 20 places (a query's statement, `if`, `!`, a list function's lambda, a filter, the list functions, a
 test's asserts under each checker). Tools: `tools/equality-measure`; `burn.py` groups a run by cause.
 
+## 0. THE WHOLE LIST (2026-11-29)
+
+The user: "What is the full list of things we need to do to get to real provable one equality? Very clearly in plain
+English. All of the things, not your next best guess that every round leaves out bunch of things until we ask again."
+
+"One equality" is five statements. It is real when all five are true and proven, and not before:
+
+1. **One rule.** What makes two values equal is written once.
+2. **One road.** Every comparison, whoever wrote it and wherever it stands, goes through that one place.
+3. **Nothing else.** No other code decides whether two of the user's values are the same.
+4. **One answer.** The same comparison answers the same in every place and on every database, or is refused by name.
+5. **Proven.** A guard fails the build the day any of the four stops being true.
+
+Today none of the five is fully true. The ledger: 13,134 lines of old comparison code in 17 files (landed: 13,644),
+842 lines in the four clean classes. The grid: of 3,199 comparisons, right in every place on DuckDB 3,062, on SQLite
+2,481, on H2 1,438. Everything below must be done; an item marked UNKNOWN has never been measured, so its size is
+not known.
+
+### Part A. Answers the grid already shows are wrong or missing (measured; sections 1 to 3 hold the counts)
+
+| # | What |
+|---|---|
+| A1 | DuckDB, wrong answers: `removeDuplicates` and `isDistinct` use the database's own "distinct", not the rule (12 comparisons: an Integer and a Float, a day and a date-time, a pair holding each, two date-times of one instant built to different precision) -- D4, D5 |
+| A2 | DuckDB, wrong answer in the database test checker: a date-time's digits past the microsecond are lost in a mixed list -- D13 |
+| A3 | DuckDB, refused or failing where it should answer: a comparison that needs a statement of its own inside a list function, two tables above all (D1, D8); the two dedup functions over dates of mixed precision (D2, D3); `contains` over a computed list and four shapes of `hasSameElements` (D6); a computed Float beside a written whole number (D7); the test checker on a child declared as its parent, and a list of a child and a parent (D9, D10); the max of a mixed list (D11); an optional object with no key (D12) |
+| A4 | H2 has no list at all in lite: a list is carried as JSON text and every list function is refused. H2 has a real array type; the dialect must use it (H1, H2: 1,736 comparisons). About 2,360 cells that answered on the landed code are refused now, because the code that answered them was a second path and is deleted |
+| A5 | H2, the rest: maps (H3), a statement H2 cannot parse (H4), a date-time read as JSON text (H5), mixed-precision dates (H6), small ones (H7), and 10 wrong answers and 29 contradictions to list row by row (H8) |
+| A6 | SQLite: `hasSameElements` where it stands (S1), an unnest in a select list (S3), no exact decimal (S4), two scales in a list (S5), mixed-precision dates (S6), small ones (S7), and 33 wrong answers and 103 contradictions to list row by row (S8). S2 (the `COUNT` refusal this branch introduced) is fixed: 2,194 -> 2,481 right |
+| A7 | The two test checkers disagree on 2 verdicts (the host passes an enumeration's value against the String of its name) and 7 failure messages |
+
+### Part B. Comparisons the grid does not ask (UNKNOWN until asked: each is added to the grid, then burned down)
+
+The grid asks `==`, `!=`, `in`, `contains`, `indexOf`, `removeDuplicates`, `isDistinct`, `hasSameElements` and four
+asserts, in 31 places, on three databases. It does not ask:
+
+| # | What is not asked |
+|---|---|
+| B1 | Other functions that decide "are these two the same": `eq`, `is`; a list's `distinct`, `removeDuplicatesBy`, `removeDuplicates` given a comparing function, `union`, `uniqueValueOnly`, `mode`, a list's `groupBy`; a map's key (`get`, `put`, `keys`, two equal keys in `newMap`); `objectReferenceIn` |
+| B2 | Table operations: `distinct`, the keys of `groupBy`, a `join`'s and an `asOfJoin`'s condition over two columns of different types, `pivot`'s keys, a window's partition, the ties of `rank` and `denseRank`, `in` and `tdsContains` over a table, `equalAny` / `equalAll` (N5) |
+| B3 | The other asserts: `assertEq`, `assertNotEq`, `assertIs`, `assertIsNot`, `assertNotContains`, `assertEqWithinTolerance`, `assertTdsEquivalent`, `assertJsonStringsEqual`, `assertError`'s message; and the test checker's two other SQL families, "every element equals" and "is a subset" (N4) |
+| B4 | Ordering: `<`, `<=`, `>`, `>=`, `max`, `min`, `greatest`, `least`, `sort`, `sortBy`, `compare`. The rule says ordering refuses the same pairs equality refuses and that two equal values never order apart; nothing checks the two agree |
+| B5 | Comparisons lite writes on the user's behalf: a mapping's joins and filters, a milestoning date filter, an enumeration mapping's source values, the parent-to-child match of a graph fetch, an object read from a database compared by its primary key |
+| B6 | Kinds of value: `StrictTime`, units of measure, bytes, the sized column types (`TinyInt`, `Float4`, `Varchar(n)`, `Numeric(p, s)`), a type or a function as a value, a query's run-time parameter |
+| B7 | Edge values: not-a-number, infinity, negative zero, a whole number past 64 bits, two Strings that differ by case or by a trailing space (some databases call them equal by default), a date-time with a time zone |
+| B8 | Places: a constraint, a derived property, a mapping's expression, an aggregation's lambda, a join's condition, more than the two table places the grid has |
+| B9 | The two compatibility doors (legend-pure's, legend-engine's): the grid has never been run there with each door's expected answers |
+| B10 | Nine databases: Postgres, MariaDB, MySQL, Trino, ClickHouse, Snowflake, Databricks, BigQuery, MongoDB. The grid has not run on any of them on this code |
+
+### Part C. The code is not one yet (statements 1 to 3)
+
+| # | What |
+|---|---|
+| C1 | The rule is still written several times, once for each way a value is carried: single values (`Equalities`, 990 lines), mixed lists (`TaggedLists`, `MixedEncoding`), objects and containers by their text (`EqForm`, `CanonicalRenderSql`, `InstanceEquality`), a table's cells (`SideEqualities`), and each database's own form (`SameValuesForm`). "Exact numbers by value", "two types are never equal", "a date-time by its instant" must each be written once and called by all (N1) |
+| C2 | The single-value rule and the mixed-list rule are not in the clean classes; move them in and delete the old (N3). The clean classes' ceiling of 1,500 lines must rise for the move: the user's word |
+| C3 | `SideEqualities` (1,888 lines) still holds old helpers and the tables' comparison; tables move to the clean classes, the rest is deleted (N2) |
+| C4 | The database test checker is 5,887 lines in five files (`AssertVerdicts`, `VerdictSql`, `DatabaseJudge`, `VerdictQueries`, `JudgmentFacts`), nearly half the ledger. It must come down to: bind the two sides, call the product's comparison, write the failure record |
+| C5 | The "may these two types be compared at all" decision is made in five places (the type-checker's `LiteCrossTypeRule` and `EqualityClasses`, the planner's `RootComparison`, the lowering's `HeldKinds`, the test checker's own test of two types): one place |
+| C6 | 231 places in 49 files outside the dialects write an equality, a membership or a distinct into SQL; 20 of them are in the clean classes. Nobody has sorted the other 211 into "compares the user's values" (must call the one rule) and "compares the plan's own bookkeeping, a tag or a position" (allowed, by name) |
+| C7 | Each of the 12 dialects writes the one instruction its own way (77 places). Each must mean the same; only three are measured |
+| C8 | The doors' comparison rules are one file by design (314 lines), but which tie rule applies is still chosen from the doors' table, and the lowering still asks once whether a call is legend-engine's equality |
+| C9 | Java that compares values by design, each to be named in the guard and shown to agree with the rule: the host test checker (`testexec/`, 5,770 lines, the independent second judge: its own rule must be one place too), the compiler's comparison of written tokens (`LiteralUnroll.comparedHere`), and the edge's presenters and referee. Any other Java comparer found by the census is a defect |
+
+### Part D. The proof (statement 5)
+
+| # | Guard | State |
+|---|---|---|
+| D-G1 | Only the equality classes may write a comparison of the user's values; every other place is on a named list (from C6), default refuse | to build |
+| D-G2 | The deleted second paths stay deleted | built (`OneEqualityLedgerTest`) |
+| D-G3 | The grid as a ratchet: by database, the comparisons not right, the wrong answers, the contradictions; only down; finish zero | built 2026-11-29 for three databases (`EqualityPositionsPinTest`); the other nine and the doors to add |
+| D-G4 | The two test checkers agree on every assert, but for a named list | to build |
+| D-G5 | The test planner reaches the comparison one way | to build |
+| D-G6 | Every comparing function is in the one registry, and every registered function's rule is in the equality classes (a new comparing function cannot be added beside it) | to build |
+| D-G7 | The laws, checked over the grid's values: every function gives `==`'s answer; `a == b` is `b == a`; equal values never order apart; a pair `==` refuses is refused by ordering too | to build |
+| D-G8 | Every database gives the same answer to the same comparison, or refuses by name | to build |
+| D-G9 | The break test, run once at the end and recorded: break the one rule on purpose on a branch that never lands and run the grid. Every cell must change; one that does not is a second path | to run |
+| D-G10 | The ledger at its finish numbers: the old line count's target set from what is left, the clean classes' ceiling, "classes that write a comparison: one family" | open |
+
+### Part E. The real suites, the pins and the sizes
+
+| # | What |
+|---|---|
+| E1 | The real build on the head (it was red at `df7793a12` on a null check; fixed in `e8112783a`, the worker's round is running) |
+| E2 | Core's tests red when last run (`4c52a7fe4`): `AssertBarTest` 6 of 86, `RootComparisonTest` 2, `TaggedListTest` 2 |
+| E3 | Pins and listings off: the test checker's file (1,015 lines against 911), the ordered-list ratchet (4 against 3), the function listings, the PCT size ratchets |
+| E4 | **The product's SQL grew where it may only shrink**: it must come back to the landed size or under, row by row (N9) |
+| E5 | Not run on the head: PCT on any database but DuckDB, the corpus on H2, the stress suites, the warehouse, DataCube; PCT and the corpus on DuckDB were unchanged at `4c52a7fe4` |
+| E6 | The speed of the new forms (a mixed list bound for an assert, objects by their text): never measured. The design's ruling of a Java reference and a benchmark for each database is not built |
+| E7 | The independent audit (Opus, high) of this branch is running; one more at the highest setting before landing |
+| E8 | CI on the pull request on every operating system; the nine database lanes; the heavy session |
+
+### Part F. The user's decisions (nothing else can settle these)
+
+| # | Decision |
+|---|---|
+| F1 | Keep or revert the compile error for a year or a `Date` against a String, an Integer or a Float |
+| F2 | The host checker's leniency (an enumeration's value against the String of its name passes): fix the host, or rule it |
+| F3 | The host checker's named reader gaps |
+| F4 | Two changed expectations in `RootComparisonTest` |
+| F5 | The pins that went up (the carrier ratchets, the test checker's file), and slice 7's 314 / 17 / 102 |
+| F6 | The clean classes' ceiling for C2 |
+| F7 | Every answer that moved against the landed code, with its register row, in one sitting at the end |
+
+### Part G. Records made true, last
+
+`AGENTS.md`'s "NOT ONE EQUALITY YET" and "Two codes still" paragraphs, the finish-line record, the design record,
+the semantics register and the page of differences from legend-engine. They change only when Parts A to E read zero.
+
+### Part H. Landing
+
+The pull request (#141) for CI at each milestone; the program branch moves only on green; `main` only on the user's
+word. The probe branches and the superseded stash are deleted.
+
 ## 1. DuckDB: 137 of 3,199 comparisons are not right in every place (3,062 are)
 
 | # | Cells | Rows | What | Where |
