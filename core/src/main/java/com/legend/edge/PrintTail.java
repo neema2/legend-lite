@@ -145,7 +145,7 @@ public sealed interface PrintTail permits PrintTail.Replace, PrintTail.Length, P
     }
 
     /** What a tail that ends in a {@link Split} answers: the text's pieces, a list of Strings. */
-    String STRINGS = "String*";
+    static final String STRINGS = "String*";
 
     /** The Pure type a tail of {@code steps} answers over a text: the last step's, a String's where there is none
      *  ({@link #STRINGS} for a list of them). */
