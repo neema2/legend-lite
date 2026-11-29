@@ -489,9 +489,11 @@ public final class AssertVerdicts {
                 }
                 boolean wantEqual = fn == NativeFn.Verdict.ASSERT_EQUALS;
                 if (com.legend.lowering.EqFunctions.containerHoldingAnObject(args.get(0))
-                        || com.legend.lowering.EqFunctions.containerHoldingAnObject(args.get(1))) {
-                    // a container that holds an object: no typed rows carry it, so the assert is the comparison it
-                    // means -- the product's own, answered by the database (the clean equality, 2026-11-28)
+                        || com.legend.lowering.EqFunctions.containerHoldingAnObject(args.get(1))
+                        || com.legend.lowering.EqFunctions.objectsUnderAny(args.get(0)) != null
+                        && com.legend.lowering.EqFunctions.objectsUnderAny(args.get(1)) != null) {
+                    // a container that holds an object, objects upcast to Any: no typed rows carry them, so the
+                    // assert is the comparison it means -- the product's own, answered by the database
                     yield DatabaseJudge.databaseCondition(name, com.legend.compiler.spec.VerdictQueries.sameSides(
                             args.get(0), args.get(1), specs), wantEqual, letPrefix, specs, env, hook,
                             com.legend.error.AssertKind.condition(wantEqual, null));

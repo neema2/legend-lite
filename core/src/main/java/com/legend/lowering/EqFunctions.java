@@ -229,7 +229,7 @@ public final class EqFunctions {
     /** Whether {@code side} is a value the host's typed rows do not carry faithfully: a container that holds a map
      *  or an object, or a container inside a container. A test's assert over one is the comparison it means. */
     public static boolean beyondTypedRows(TypedSpec side) {
-        return containerWithAForm(side) || aContainer(side) && side.info().type() instanceof Type.GenericType holder
+        return containerWithAForm(side) || objectsUnderAny(side) != null || aContainer(side) && side.info().type() instanceof Type.GenericType holder
                 && holder.arguments().stream().anyMatch(a ->
                         com.legend.compiler.element.type.PlatformTypes.isPairCarrier(a)
                                 || com.legend.compiler.element.type.PlatformTypes.isListCarrier(a));
@@ -256,7 +256,8 @@ public final class EqFunctions {
     }
 
     /** {@code ==} of two lists of objects: the same forms in order; a side that holds nothing is the empty list, a
-     *  side of one object the list of it. */
+     *  side of one object the list of it. A side an author upcast to Any is the objects it holds
+     *  ({@link #objectsUnderAny}). */
     static SqlExpr sameObjectLists(TypedSpec left, SqlExpr l, TypedSpec right, SqlExpr r,
             java.util.function.Function<Type, com.legend.compiler.element.@com.legend.base.Nullable EqualityKeys> keysOf,
             java.util.function.Function<Type, com.legend.sql.SqlType> sqlTypeOf) {
@@ -264,10 +265,34 @@ public final class EqFunctions {
                 new com.legend.sql.SqlType.Array(com.legend.sql.SqlType.Scalar.VARCHAR), SqlExpr.Reason.OPERATOR);
         SqlExpr ls = PureSql.asList(l, Stamps.isMany(left));
         SqlExpr rs = PureSql.asList(r, Stamps.isMany(right));
+        Type lt = objectsUnderAny(left) != null ? objectsUnderAny(left) : left.info().type();
+        Type rt = objectsUnderAny(right) != null ? objectsUnderAny(right) : right.info().type();
         return SqlExpr.Call.of(SqlFn.EQUAL,
-                SqlExpr.Call.of(SqlFn.COALESCE, forms(ls, stated(ls), left.info().type(), keysOf, sqlTypeOf, 0), empty),
-                SqlExpr.Call.of(SqlFn.COALESCE, forms(rs, stated(rs), right.info().type(), keysOf, sqlTypeOf, 0),
-                        empty));
+                SqlExpr.Call.of(SqlFn.COALESCE, forms(ls, stated(ls), lt, keysOf, sqlTypeOf, 0), empty),
+                SqlExpr.Call.of(SqlFn.COALESCE, forms(rs, stated(rs), rt, keysOf, sqlTypeOf, 0), empty));
+    }
+
+    /** The class of the objects {@code side} holds where its author upcast them to Any (a filter over the upcast
+     *  keeps them): the type they are compared as. Null for any other side. */
+    public static @com.legend.base.Nullable Type objectsUnderAny(TypedSpec side) {
+        if (!com.legend.compiler.element.type.PlatformTypes.isAny(side.info().type())) {
+            return null;
+        }
+        TypedSpec at = side;
+        while (at instanceof com.legend.compiler.spec.typed.TypedFilter kept) {
+            at = kept.source();
+        }
+        if (at instanceof com.legend.compiler.spec.typed.TypedCollection written && !written.elements().isEmpty()) {
+            // (the upcast folded into the written list: its elements' one class)
+            Type first = written.elements().get(0).info().type();
+            return anObject(first) && written.elements().stream().allMatch(e -> e.info().type().equals(first))
+                    ? first : null;
+        }
+        if (!(at instanceof com.legend.compiler.spec.typed.TypedCast up) || up.wire()) {
+            return null;
+        }
+        Type was = up.source().info().type();
+        return anObject(was) ? was : objectsUnderAny(up.source());
     }
 
     /** hasSameElements of two sides of containers that have a form: the same forms, in any order, duplicates

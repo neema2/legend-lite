@@ -4733,6 +4733,12 @@ public final class Lowerer {
                 }
                 yield planned;
             }
+            // two lists of objects an author upcast to Any: the objects they hold, by their forms
+            case TypedNativeCall n when instanceKeysOf != null && isFamily(n, Pure.AT_BOOLEAN_EQUAL)
+                    && n.args().size() == 2 && EqFunctions.objectsUnderAny(n.args().get(0)) != null
+                    && EqFunctions.objectsUnderAny(n.args().get(1)) != null ->
+                EqFunctions.sameObjectLists(n.args().get(0), scalar(n.args().get(0), columns), n.args().get(1),
+                        scalar(n.args().get(1), columns), instanceKeysOf, this::sqlTypeOf);
             // == over two whole sides (computed lists, maps, tables) that read nothing of the row they stand in: the
             // statement that answers the comparison as a query's last, read as one value -- one equality wherever
             // the comparison stands (planner.RootComparison.inside)
