@@ -295,7 +295,7 @@ class TaggedListTest {
             """;
 
     private static Object stored(Connection c, String body) throws Exception {
-        return Program.last(STORE_MODEL, body, "t::RT", c).one();
+        return Lean.run(STORE_MODEL, body, "t::RT", c).one();
     }
 
     @Test

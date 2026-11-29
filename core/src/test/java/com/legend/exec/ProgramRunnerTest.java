@@ -68,7 +68,11 @@ final class ProgramRunnerTest {
             ExecutionPlan.Target systemTarget = com.legend.planner.SystemCatalog.target(
                     com.legend.Compiler.compileModel(""), com.legend.planner.ConnectionPlans.type(Databases.PLATFORM));
             // the run's leases of the system databases (2026-11-09: the leases themselves, where a function was handed)
-            try (SystemDatabase.Leases leases = SystemDatabase.leases()) {
+            // inside a run, as exec takes a lease: the first lease of a process MAKES the catalog, which sends its
+            // loads, and a statement outside a run is refused (until 2026-11-29 this test passed only where an earlier
+            // test of its JVM had made the catalog)
+            try (SystemDatabase.Leases leases = SystemDatabase.leases();
+                    var run = com.legend.base.RunScope.enter()) {
                 PlanSessions.Source source = PlanSessions.of(body, leases);
                 assertEquals(Sessions.identity(leases.sessionFor(systemTarget)),
                         Sessions.identity(source.open(systemTarget)), "the System target opens the leased session");
