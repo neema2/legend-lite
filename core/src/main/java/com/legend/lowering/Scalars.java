@@ -1214,26 +1214,7 @@ final class Scalars {
             RULES.put(f, (n, args) -> leastElement(n, args, TieRule.LEAST_TYPE));
         }
         for (com.legend.model.FunctionId f : Pure.AT_MATH_MODE) {
-            RULES.put(f, (n, args) -> {
-                MixedEncoding.MixedElems mx = MixedEncoding.mixedElems(n.args().get(0), args.get(0));
-                if (mx != null) {
-                    // real mode.pure SORTS then folds runs: the representative
-                    // is the LAST-ENCOUNTERED equal element (stable sort keeps
-                    // encounter order) — the winner's last position in vals
-                    SqlExpr winner = SqlExpr.Call.of(SqlFn.LIST_MODE, mx.valList());
-                    SqlExpr lastPos = SqlExpr.Call.of(SqlFn.MINUS,
-                            SqlExpr.Call.of(SqlFn.PLUS,
-                                    SqlExpr.Call.of(SqlFn.LIST_LENGTH, mx.valList()),
-                                    new SqlExpr.IntLit(1)),
-                            SqlExpr.Call.of(SqlFn.LIST_POSITION,
-                                    SqlExpr.Call.of(SqlFn.LIST_REVERSE, mx.valList()),
-                                    winner));
-                    return mx.taggedAt(lastPos, winner);
-                }
-                return isToOne(n.args().get(0))
-                        ? args.get(0)
-                        : new SqlExpr.Call(SqlFn.LIST_MODE, args);
-            });
+            RULES.put(f, EqDistinct::mode);
         }
         // zip(a, b) -> Pair<T,U>[*]: index over the SHORTER list (real pure
         // truncates; DuckDB's native list_zip PADS with NULL — wrong
@@ -1821,28 +1802,7 @@ final class Scalars {
         // removeDuplicatesBy(values, key): keep each key's FIRST occurrence —
         // an element survives iff the first position of its key is its own.
         for (com.legend.model.FunctionId f : Pure.AT_COLLECTION_REMOVE_DUPLICATES_BY) {
-            RULES.put(f, (n, args) -> {
-                if (!(args.get(1) instanceof SqlExpr.Lambda key && key.params().size() == 1)) {
-                    throw new IllegalStateException(
-                            "removeDuplicatesBy expects (values, key-function)");
-                }
-                if (n.args().get(1) instanceof com.legend.compiler.spec.typed.TypedLambda k && !k.body().isEmpty()) {
-                    // Variant keys compared by equality: only identity decides (register S401), refused by name
-                    com.legend.compiler.spec.typed.VariantEquality.refuseAmong(k.body().get(k.body().size() - 1));
-                }
-                SqlExpr.TaggedList mixed = asTaggedList(n.args().get(0), args.get(0));
-                if (mixed != null) {
-                    return TaggedLists.dedupBy(mixed, key);   // track L: the key over the element at each position
-                }
-                String x = key.params().get(0);
-                SqlExpr keys = SqlExpr.Call.of(SqlFn.LIST_TRANSFORM,
-                        args.get(0), SqlExpr.Lambda.bind(key, args.get(0)));
-                return SqlExpr.Call.of(SqlFn.LIST_FILTER, args.get(0),
-                        new SqlExpr.Lambda(List.of(x, "_rd_i"),
-                                SqlExpr.Call.of(SqlFn.EQUAL,
-                                        SqlExpr.Call.of(SqlFn.LIST_POSITION, keys, key.body()),
-                                        SqlExpr.Column.derived(null, "_rd_i"))));
-            });
+            RULES.put(f, EqDistinct::removeDuplicatesBy);
         }
         // corr/covarPopulation/covarSample over two LISTS: the paired-unnest
         // subquery recipe — (SELECT CORR(a, b) FROM (SELECT unnest(x) AS a,
@@ -1929,7 +1889,7 @@ final class Scalars {
         // LIST of strings — list containment, not substring search (the
         // to-one gate; audit: ['x','y']->EqMember.contains('x') hit strpos).
         for (com.legend.model.FunctionId f : Pure.AT_COLLECTION_UNIQUE_VALUE_ONLY) {
-            RULES.put(f, (n, args) -> DateShifts.uniqueValueOnly(args));
+            RULES.put(f, (n, args) -> EqDistinct.uniqueValueOnly(args));
         }
         StringPredicates.register(RULES);   // isAlphaNumeric (character-class predicates)
         for (com.legend.model.FunctionId f : com.legend.model.FunctionId.all(Pure.AT_COLLECTION_CONTAINS, Pure.AT_STRING_CONTAINS)) {
@@ -2049,19 +2009,7 @@ final class Scalars {
                     new SqlExpr.Call(SqlFn.IS_DISTINCT_FROM, args));
         }
         for (com.legend.model.FunctionId f : com.legend.model.FunctionId.ofAll(Pure.IS_DISTINCT__T_MANY)) {
-            RULES.put(f, (n, args) -> {
-                if (isToOne(n.args().get(0))) {
-                    return new SqlExpr.BoolLit(true);
-                }
-                // Variants compared by equality: only identity decides (register S401), refused by name
-                com.legend.compiler.spec.typed.VariantEquality.refuseAmong(n.args().get(0));
-                SqlExpr.TaggedList mixed = asTaggedList(n.args().get(0), args.get(0));
-                if (mixed != null) {
-                    return EqTagged.isDistinct(mixed, Dedup.countDedups(n.args().get(0)));
-                }
-                return SqlExpr.Call.of(SqlFn.ALL_DISTINCT, PureSql.asList(args.get(0),
-                        !CollectionLanes.c1Literal(n.args().get(0))));
-            });
+            RULES.put(f, EqDistinct::isDistinct);
         }
         // parseInteger is 64-BIT (PCT pins Long.MIN/MAX round-trips) —
         // the SqlFn.PARSE_INT semantic entry lets each dialect spell it:

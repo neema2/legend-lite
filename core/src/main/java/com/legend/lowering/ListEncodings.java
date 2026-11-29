@@ -307,7 +307,7 @@ final class ListEncodings {
                     List.of(), null, null, List.of(), null, null, List.of());
             return new SqlExpr.ScalarSubquery(new com.legend.sql.SqlSelect(
                     List.of(new com.legend.sql.SqlSelect.Projection(
-                            dedupFilter(l), "v",
+                            EqDistinct.dedupFilter(l), "v",
                             new com.legend.sql.OutputCol("v", t.type(),
                                     t.nullable()))),
                     false, new com.legend.sql.SqlSource.Subselect(carry,
@@ -315,16 +315,7 @@ final class ListEncodings {
                     null, List.of(), null, null, List.of(), null, null,
                     List.of()));
         }
-        return dedupFilter(list);
-    }
-
-    private static SqlExpr dedupFilter(SqlExpr list) {
-        return new SqlExpr.Call(SqlFn.LIST_FILTER, List.of(list,
-                new SqlExpr.Lambda(List.of("_ddx", "_ddi"),
-                        new SqlExpr.Call(SqlFn.EQUAL, List.of(
-                                SqlExpr.Call.of(SqlFn.LIST_POSITION, list,
-                                        SqlExpr.Column.derived(null, "_ddx")),
-                                SqlExpr.Column.derived(null, "_ddi"))))));
+        return EqDistinct.dedupFilter(list);
     }
 
     private static boolean hasSubquery(SqlExpr e) {

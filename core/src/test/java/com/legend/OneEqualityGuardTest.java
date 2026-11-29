@@ -52,7 +52,7 @@ class OneEqualityGuardTest {
     /** The equality classes: where a comparison of the user's values belongs. */
     private static final Set<String> EQUALITY_CLASSES = Set.of("lowering/EqForm.java", "lowering/EqSame.java",
             "lowering/EqTagged.java", "lowering/EqOverRows.java", "lowering/EqMember.java",
-            "lowering/EqNot.java");
+            "lowering/EqNot.java", "lowering/EqDistinct.java");
 
     /** Every other file outside {@code sql/} that mentions a comparing instruction, and how often (2026-11-29: 220
      *  in 43 files). Shrink-only: a number moves up on the user's own word alone. */
@@ -70,7 +70,8 @@ class OneEqualityGuardTest {
             Map.entry("lowering/CollectionLanes.java", 3),
             Map.entry("lowering/CollectionRelations.java", 1),
             Map.entry("lowering/DateCtorRule.java", 1),
-            Map.entry("lowering/DateShifts.java", 3),
+            // 3 -> 1 (2026-11-29: mode, removeDuplicatesBy, isDistinct, uniqueValueOnly, the dedup filter moved to EqDistinct)
+            Map.entry("lowering/DateShifts.java", 1),
             Map.entry("lowering/DecimalKindRules.java", 1),
             Map.entry("lowering/Dedup.java", 1),
             Map.entry("lowering/EnumSourceValues.java", 4),
@@ -81,7 +82,7 @@ class OneEqualityGuardTest {
             Map.entry("lowering/KeyedCounts.java", 5),
             Map.entry("lowering/KeyedPivot.java", 1),
             Map.entry("lowering/LetBinding.java", 2),
-            Map.entry("lowering/ListEncodings.java", 2),
+            // (lowering/ListEncodings.java 2 -> 0, 2026-11-29: its comparisons moved to the equality classes, EqDistinct)
             Map.entry("lowering/ListRules.java", 1),
             Map.entry("lowering/LiteralSpelling.java", 1),
             Map.entry("lowering/Lowerer.java", 9),
@@ -92,7 +93,8 @@ class OneEqualityGuardTest {
             Map.entry("lowering/ProductRelationText.java", 1),
             Map.entry("lowering/RelationPredicates.java", 4),
             // 26 -> 18 (2026-11-29: contains, in and indexOf moved whole to the equality classes, EqMember)
-            Map.entry("lowering/Scalars.java", 18),
+            // 18 -> 12 (2026-11-29: mode, removeDuplicatesBy, isDistinct, uniqueValueOnly, the dedup filter moved to EqDistinct)
+            Map.entry("lowering/Scalars.java", 12),
             Map.entry("lowering/SideEqualities.java", 22),
             Map.entry("lowering/SnapshotEnvelope.java", 1),
             Map.entry("lowering/SqlPostProcessors.java", 1),

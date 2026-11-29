@@ -285,6 +285,7 @@ class SqlFnSortedTest {
             // compatibility doors' comparison rules are one file; the equality a built date's written precision
             // writes (a text against a literal's text) moved there from Equalities as it stood, no SQL changed
             Map.entry("EQUAL", Set.of(
+                    "com.legend.lowering.EqDistinct",   // 2026-11-29, phase 3: the list rules that decide which values are the same one moved to the equality classes
                     "com.legend.lowering.EqNot",   // 2026-11-29, phase 3: != and not(==) moved whole from NullSemantics to the equality classes
                     "com.legend.lowering.EqMember",   // 2026-11-29, phase 3: contains, in and indexOf moved whole from Scalars to the equality classes
                     "com.legend.lowering.EqForm",   // 2026-11-29: two dates bound for an assert, by their forms (sameBoundDates), moved from Equalities
@@ -302,7 +303,7 @@ class SqlFnSortedTest {
                     "com.legend.lowering.EnumSourceValues", "com.legend.sql.ExistsJoins",
                     "com.legend.lowering.Fold", "com.legend.lowering.GraphAggDecorrelate",
                     "com.legend.lowering.InstanceEquality", "com.legend.lowering.KeyedCounts",
-                    "com.legend.lowering.KeyedPivot", "com.legend.lowering.ListEncodings",
+                    "com.legend.lowering.KeyedPivot",
                     "com.legend.lowering.ListRules",
                     "com.legend.lowering.LiteralSpelling", "com.legend.lowering.Lowerer",
                     "com.legend.lowering.MixedEncoding",
@@ -403,6 +404,7 @@ class SqlFnSortedTest {
                     "com.legend.sql.dialect.CarrierStrategies",
                     "com.legend.sql.dialect.WindowAggregatesAsCorrelated", "com.legend.testdatagen.TestDataPlanner")),
             Map.entry("LIST_TRANSFORM", Set.of(
+                    "com.legend.lowering.EqDistinct",   // 2026-11-29, phase 3: the list rules that decide which values are the same one moved to the equality classes
                     "com.legend.lowering.EqForm", "com.legend.lowering.EqTagged",   // 2026-11-29, the clean equality (lowering/Eq*): the product's one comparison rule's own classes write it -- the plan of that day, phase 0; the old writers leave as phases 2 and 3 delete them
                     "com.legend.lowering.CanonicalRenderSql", "com.legend.lowering.CastPolicy",
                     "com.legend.lowering.ConstructionCanon", "com.legend.lowering.Dedup",

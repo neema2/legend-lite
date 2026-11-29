@@ -193,7 +193,10 @@ class OneEqualityLedgerTest {
             // contains, in and indexOf, from lowering/Scalars.java (2026-11-29)
             "lowering/EqMember.java", 370,
             // != and not(==), from lowering/NullSemantics.java (2026-11-29)
-            "lowering/EqNot.java", 145);
+            "lowering/EqNot.java", 145,
+            // mode, removeDuplicatesBy, isDistinct (lowering/Scalars.java), uniqueValueOnly (DateShifts), the dedup
+            // filter (ListEncodings), 2026-11-29
+            "lowering/EqDistinct.java", 110);
 
     @Test
     void whatMovedIntoTheEqualityClassesOnlyShrinks() throws IOException {
