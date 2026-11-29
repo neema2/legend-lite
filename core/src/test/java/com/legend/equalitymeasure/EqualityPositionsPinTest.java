@@ -90,7 +90,12 @@ class EqualityPositionsPinTest {
     private static final java.util.Map<String, int[]> BURN_DOWN = java.util.Map.of(
             // {not right in every place, wrong-answer lines, contradicting comparisons}
             "DuckDB", new int[] {1_259, 144, 118},
-            "H2", new int[] {2_303, 97, 54});
+            // H2 {2,303, 97, 54} -> {2,303, 57, 37} (2026-11-29): the expected answer under eq follows legend-pure's
+            // definition, read from its pinned sources that day -- eq is IDENTITY for an instance, so two keyed
+            // objects written apart are not eq, which is what lite answers (PositionReport.expectedOf). No answer
+            // moved. On DuckDB the same comparisons stay wrong in the other places of their lines
+            // (removeDuplicatesBy, a map's keys), which must compare by keys and do not yet
+            "H2", new int[] {2_303, 57, 37});
 
     @Test
     void theBurnDownOnlyGoesDown() throws Exception {

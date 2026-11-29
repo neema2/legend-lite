@@ -218,10 +218,10 @@ final class PositionReport {
                         // answer in a left-out place was read by nobody)
                         return;
                     }
-                    String verdict = judge(v, a.expected(), p, store);
+                    String verdict = judge(v, expectedOf(a, p), p, store);
                     verdicts.add(verdict);
                     if (isAnswer(v, store)) {
-                        answers.computeIfAbsent(expectedAt(a.expected(), p), x -> new LinkedHashSet<>()).add(v);
+                        answers.computeIfAbsent(expectedAt(expectedOf(a, p), p), x -> new LinkedHashSet<>()).add(v);
                     }
                     groups.computeIfAbsent((v.isEmpty() ? "no row" : v) + " [" + verdict + "]", x -> new ArrayList<>())
                             .add(p);
@@ -304,6 +304,25 @@ final class PositionReport {
                     : expected.substring(0, at);
         }
         return expected;
+    }
+
+    /** {@code a}'s expected answer in {@code place}. It is the comparison's own but under {@code eq}, which is
+     *  IDENTITY for an instance (legend-pure's definition, read from its pinned sources 2026-11-29:
+     *  {@code docs/records/edition-homework/step-6b/pure-equality-definitions-2026-11-29.md}): two instances of a
+     *  class written apart are never {@code eq}, whatever their keys. A Pair, a List or a map built apart is not
+     *  {@code eq} in Pure either; lite holds no identity for those and answers by their values: for the user to rule
+     *  ({@code ?}). */
+    private static String expectedOf(Asked a, String place) {
+        if (place.split(" ")[0].equals("eq") && (a.expected().startsWith("T") || a.expected().startsWith("F"))) {
+            String sides = a.left() + " " + a.right();
+            if (sides.contains("^t::")) {
+                return "F";
+            }
+            if (sides.contains("pair(") || sides.contains("newMap(") || sides.contains("list(")) {
+                return "?";
+            }
+        }
+        return a.expected();
     }
 
     /** What one place's outcome is against the expected answer: right, wrong, refused (by name) or failed. */
