@@ -90,6 +90,11 @@ final class TaggedLists {
         if (ea == null || eb == null) {
             return null;
         }
+        // (an element compared by its form is no written value to compare position by position: the lists' forms)
+        if (ea.stream().anyMatch(c -> MixedEncoding.ANY.equals(c.kind()))
+                || eb.stream().anyMatch(c -> MixedEncoding.ANY.equals(c.kind()))) {
+            return null;
+        }
         // an answer by the types alone (the lengths, a position's two kinds) writes no element: taken only where no
         // element can raise, or its error would be lost -- else the lists compare as arrays, every element evaluated
         // (the re-check of this slice's audit, 2026-11-26: [$p.name->toOne(), 1] == ['x', 'y'])
@@ -167,6 +172,9 @@ final class TaggedLists {
         slots.addAll(a.slots());
         slots.addAll(b.slots());
         for (SqlType.Tagged.Slot slot : slots) {
+            if (MixedEncoding.ANY.equals(slot.kind())) {
+                continue;   // (compared by the forms' channel beside it, which is one of these slots too)
+            }
             SqlExpr.TaggedList.Channel ca = channelOfSlot(a, slot);
             SqlExpr.TaggedList.Channel cb = channelOfSlot(b, slot);
             SqlExpr va = ca != null ? ca.values() : nullChannel(a, slot.type());
@@ -624,12 +632,13 @@ final class TaggedLists {
             List<SqlExpr> arms = new ArrayList<>();
             for (int k = 0; k < tl.channels().size(); k++) {
                 for (int j = 0; j < tl.channels().size(); j++) {
-                    if (families.canEqual(tl.channels().get(k).kind(), tl.channels().get(j).kind())) {
+                    if (families.canEqual(tl.channels().get(k).kind(), tl.channels().get(j).kind())
+                            && !MixedEncoding.ANY_FORM.equals(tl.channels().get(k).kind())) {
                         arms.add(SqlExpr.Call.of(SqlFn.AND,
                                 SqlExpr.Call.of(SqlFn.AND,
                                         SqlExpr.Call.of(SqlFn.EQUAL, tl.tagAt(p), new SqlExpr.IntLit(k + 1)),
                                         SqlExpr.Call.of(SqlFn.EQUAL, tl.tagAt(q), new SqlExpr.IntLit(j + 1))),
-                                SqlExpr.Call.of(SqlFn.EQUAL, tl.channelAt(k, p), tl.channelAt(j, q))));
+                                SqlExpr.Call.of(SqlFn.EQUAL, EqTagged.comparedAt(tl, k, p), EqTagged.comparedAt(tl, j, q))));
                     }
                 }
             }
@@ -637,9 +646,12 @@ final class TaggedLists {
         }
         List<SqlExpr.Case.When> whens = new ArrayList<>(tl.channels().size());
         for (int k = 0; k < tl.channels().size(); k++) {
+            if (MixedEncoding.ANY_FORM.equals(tl.channels().get(k).kind())) {
+                continue;   // (no tag names the forms' channel)
+            }
             whens.add(new SqlExpr.Case.When(
                     SqlExpr.Call.of(SqlFn.EQUAL, tl.tagAt(p), new SqlExpr.IntLit(k + 1)),
-                    SqlExpr.Call.of(SqlFn.EQUAL, tl.channelAt(k, p), tl.channelAt(k, q))));
+                    SqlExpr.Call.of(SqlFn.EQUAL, EqTagged.comparedAt(tl, k, p), EqTagged.comparedAt(tl, k, q))));
         }
         return SqlExpr.Call.of(SqlFn.AND,
                 SqlExpr.Call.of(SqlFn.EQUAL, tl.tagAt(p), tl.tagAt(q)),
@@ -726,14 +738,14 @@ final class TaggedLists {
             for (int j = 0; j < y.candidates().size(); j++) {
                 SqlExpr.Tagged.Candidate a = x.candidates().get(i);
                 SqlExpr.Tagged.Candidate b = y.candidates().get(j);
-                if (!families.canEqual(a.kind(), b.kind())) {
+                if (!families.canEqual(a.kind(), b.kind()) || MixedEncoding.ANY_FORM.equals(a.kind())) {
                     continue;
                 }
                 arms.add(SqlExpr.Call.of(SqlFn.AND,
                         SqlExpr.Call.of(SqlFn.AND,
                                 SqlExpr.Call.of(SqlFn.EQUAL, x.tag(), new SqlExpr.IntLit(i + 1)),
                                 SqlExpr.Call.of(SqlFn.EQUAL, y.tag(), new SqlExpr.IntLit(j + 1))),
-                        SqlExpr.Call.of(SqlFn.EQUAL, a.value(), b.value())));
+                        SqlExpr.Call.of(SqlFn.EQUAL, EqTagged.compared(x, i), EqTagged.compared(y, j))));
             }
         }
         return anyOf(arms);

@@ -573,6 +573,14 @@ public final class VerdictQueries {
                 : side;
     }
 
+    /** {@code side}, a table an assert reads as the list of its cells, shown as that list: a view of type
+     *  {@code cells} over it (never lowered: the side is bound to those cells). */
+    public static TypedSpec valuesOf(TypedSpec side, Type cells) {
+        return new com.legend.compiler.spec.typed.TypedCast(side, cells,
+                new com.legend.compiler.element.type.ExprType(cells,
+                        com.legend.compiler.element.type.Multiplicity.Bounded.ZERO_MANY), false);
+    }
+
     /** {@code collection->contains(value)} over the two sides as they are typed: the membership an
      *  {@code assertContains} means, answered by the door's comparison setting as one written in a query is. */
     public static TypedSpec containsOf(TypedSpec collection, TypedSpec value, SpecCompiler specs) {

@@ -11,8 +11,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -97,7 +95,13 @@ class OneEqualityLedgerTest {
     // (RootComparison: 99 lines of whole-side planning deleted; the lowering compares them where they stand); the
     // checker's last residues are the product's comparison too (lists typed Number, a Variant against another
     // type, a value carried as JSON, two-type memberships).
-    private static final int LINES = 13_431;
+    // 13,431 -> 13,138, 2026-11-29: THE SECOND PATHS ARE GONE. The test checker's own typed pair
+    // (JudgmentFacts.TypedPair, tp.row) and its own membership members (VerdictSql.typedContains,
+    // typedContainsTagged), and the whole-side pair forms they and the root planner read (SideEqualities.Pair and
+    // its Form, pair, instanceTexts, containsTagged and what only they used) are deleted: every assert, and every
+    // query's comparison of two sides that are no table, is the lowering's own rule. An object or a container in a
+    // mixed list has a channel of its own, compared by its form (MixedEncoding.ANY: 44 lines there).
+    private static final int LINES = 13_138;
 
     /** The ceiling of the CLEAN equality's own classes ({@link #CLEAN_EQUALITY}), counted apart from the
      *  old code (the user, 2026-11-28: "Yes own pin for new classes"; the ceiling ruled the same day with the design,
@@ -124,15 +128,6 @@ class OneEqualityLedgerTest {
      *  user as a new pin needing confirmation, twice, 2026-11-28; the answer: "Let's land this" -- a go for the
      *  landing, not a yes to the number, which is put to the user again by name in the landing report. */
     private static final int DOORS_RULES_LINES = 314;
-
-    /** The whole-side comparison's own forms ({@code SideEqualities.Pair.Form}): seven second implementations of
-     *  "what is this kind compared by". The finish line is none: every kind reduced in one place. */
-    // 7 -> 5, 2026-11-29: INSTANCES and COLLECTIONS deleted (objects, Pairs, lists and maps are EqFunctions' forms).
-    private static final int WHOLE_SIDE_FORMS = 5;
-
-    /** The test checker's old judging path, beside the product's comparison ({@code tp.row(} in
-     *  {@code DatabaseJudge}): the finish line is zero, an assert is the comparison it means. */
-    private static final int CHECKERS_OWN_COMPARISONS = 2;
 
     @Test
     void theCodeThatComparesOnlyShrinks() throws IOException {
@@ -161,20 +156,18 @@ class OneEqualityLedgerTest {
     }
 
     @Test
-    void theSecondPathsOnlyShrink() throws IOException {
+    void theSecondPathsStayDeleted() throws IOException {
+        // (the whole-side comparison's own forms, seven second implementations of "what is this kind compared by",
+        // and the test checker's own judging path beside the product's comparison: both zero since 2026-11-29)
         String sides = Files.readString(source("lowering/SideEqualities.java"));
-        Matcher forms = Pattern.compile("public enum Form \\{([^}]*)}").matcher(sides);
-        assertTrue(forms.find(), "SideEqualities.Pair.Form is gone: delete its pin here, and say so in the finish"
-                + " line's record");
-        assertEquals(WHOLE_SIDE_FORMS, forms.group(1).split(",").length, "the whole-side comparison's own forms"
-                + " (the pin moves down with each form deleted; a new form is a new second implementation)");
-        Matcher own = Pattern.compile("tp\\.row\\(").matcher(Files.readString(source("testplan/DatabaseJudge.java")));
-        int n = 0;
-        while (own.find()) {
-            n++;
-        }
-        assertEquals(CHECKERS_OWN_COMPARISONS, n, "the test checker's own judging path beside the product's"
-                + " comparison (the pin moves down as each kind moves to the product's comparison)");
+        assertTrue(!sides.contains("enum Form") && !sides.contains("record Pair("), "SideEqualities has a pair form"
+                + " again: a kind is compared in ONE place, the lowering's rule -- never by a form of its own here");
+        String judge = Files.readString(source("testplan/DatabaseJudge.java"));
+        assertTrue(!judge.contains("tp.row(") && !judge.contains("typedPair(") && !judge.contains("typedContains"),
+                "the test checker judges a pair by something of its own again: an assert is the product's own"
+                        + " comparison of its two sides (DatabaseJudge.theProductsComparison, theProductsMembership)");
+        String facts = Files.readString(source("testplan/JudgmentFacts.java"));
+        assertTrue(!facts.contains("TypedPair"), "JudgmentFacts has a typed pair again");
     }
 
     private static Path source(String file) {

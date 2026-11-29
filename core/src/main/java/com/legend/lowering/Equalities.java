@@ -155,7 +155,8 @@ final class Equalities {
                 || !heldAsItsDateKind(n.args().get(1).info().type(), values.get(1))) {
             return null;
         }
-        return sameValues(n, values, sideRows, SqlFn.SAME_IN_ANY_ORDER, false);
+        // (one value beside a list -- a written [3] the SQL writes as its one value: the list of it, as == reads it)
+        return sameValues(n, oneValueAsItsList(n, values), sideRows, SqlFn.SAME_IN_ANY_ORDER, false);
     }
 
     /** Whether two sides of these types are dates of which one at least is typed the abstract Date: compared by the
@@ -925,7 +926,7 @@ final class Equalities {
 
     /** A list on the variant carrier: typed JSON or an array of JSON, or a literal array of variant-wrapped
      *  elements (a row's cells as the Typer synthesizes them). */
-    private static boolean variantList(SqlExpr e) {
+    static boolean variantList(SqlExpr e) {
         if (e.type() instanceof com.legend.sql.TypeFact.Typed t
                 && (t.type() == SqlType.Scalar.JSON
                         || (t.type() instanceof SqlType.Array a && a.element() == SqlType.Scalar.JSON))) {

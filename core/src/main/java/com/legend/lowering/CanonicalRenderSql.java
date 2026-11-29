@@ -1068,7 +1068,11 @@ public final class CanonicalRenderSql {
             // canons at exactly those digits, as its literal spells (the spelling carrier's identity canon kept
             // them; the TIMESTAMP's trimmed text would equate .000 with none, which Pure does not: A1)
             Integer digits = MixedEncoding.writtenDigits(slot.kind());
+            // (a value compared by its form -- an object, a container, MixedEncoding.ANY -- canons as the JSON it
+            // is carried as; the forms' slot beside it is named by no tag)
+            boolean byForm = MixedEncoding.ANY.equals(slot.kind()) || MixedEncoding.ANY_FORM.equals(slot.kind());
             SqlExpr canonOf = digits != null ? LiteralSpelling.dateTimeLiteralAt(ref, digits)
+                    : byForm ? new SqlExpr.Cast(ref, SqlType.Scalar.VARCHAR, SqlExpr.Reason.PRINT)
                     : Objects.requireNonNull(literalCanon(ref, MixedEncoding.kindType(slot.kind())));
             whens.add(new SqlExpr.Case.When(SqlExpr.Call.of(SqlFn.EQUAL, tag, new SqlExpr.IntLit(i)), canonOf));
         }

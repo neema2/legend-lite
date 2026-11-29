@@ -136,6 +136,8 @@ final class MixedEncoding {
             return new Type.EnumType(enumeration);
         }
         return switch (kind) {
+            case ANY -> new Type.ClassType(PlatformTypes.ANY);
+            case ANY_FORM -> Type.Primitive.STRING;
             case "Integer" -> Type.Primitive.INTEGER;
             case "Float" -> Type.Primitive.FLOAT;
             case "Decimal" -> Type.Primitive.DECIMAL;
@@ -162,6 +164,22 @@ final class MixedEncoding {
      * such kind (an instance, an enumeration, a variant, a computed Any): the caller keeps its lane.
      */
     static @com.legend.base.Nullable SqlExpr.TaggedList taggedList(TypedCollection c, List<SqlExpr> lowered) {
+        return taggedList(c, lowered, null);
+    }
+
+    /** The kind of an element that is no value of the eight kinds but is COMPARED BY ITS FORM (an object, a Pair, a
+     *  List, a map: {@code EqForm}): carried in the list as the variant it is, in the channel {@link #ANY}, its form's
+     *  text beside it in the channel {@link #ANY_FORM}, which no tag names and every comparison of two such elements
+     *  reads ({@code TaggedLists.comparedAt}). So {@code [^Q(id=1, note='x'), 'zz', 7]} is a list of three typed
+     *  elements, and its object equals another by its class and keys, as it does outside a list (2026-11-29: until
+     *  then such a list was one of JSON values, its objects compared field by field). */
+    static final String ANY = "Any";
+    static final String ANY_FORM = "AnyForm";
+
+    /** {@link #taggedList(TypedCollection, List)}, {@code forms} giving, for an element compared by its form, that
+     *  form's text (null for every other element, and null where no element is one). */
+    static @com.legend.base.Nullable SqlExpr.TaggedList taggedList(TypedCollection c, List<SqlExpr> lowered,
+            @com.legend.base.Nullable List<@com.legend.base.Nullable SqlExpr> forms) {
         int n = c.elements().size();
         if (n == 0 || lowered.size() != n) {
             return null;
@@ -226,10 +244,16 @@ final class MixedEncoding {
                 // to its name; the canon spells Enumeration.NAME, so it never equals the name's string)
                 kind = enumerationOf(t);
                 slot = SqlType.Scalar.VARCHAR;
+            } else if (forms != null && forms.get(i) != null) {
+                kind = ANY;
+                slot = SqlType.Scalar.JSON;
+                x = SqlExpr.Call.of(SqlFn.TO_VARIANT, x);
             } else {
                 return null;
             }
-            SqlExpr rank = rankedComparableOf(t, e, x);
+            // (an element compared by its form ranks after every value of the eight kinds, by its form's text)
+            SqlExpr rank = ANY.equals(kind) ? formRank(java.util.Objects.requireNonNull(forms).get(i))
+                    : rankedComparableOf(t, e, x);
             if (rank == null) {
                 return null;
             }
@@ -284,6 +308,15 @@ final class MixedEncoding {
             // databases, but a cast says it where the slot is the exact type, a DECIMAL(p,s) or a DATE)
             channels.add(new SqlExpr.TaggedList.Channel(s.kind(), s.type(),
                     new SqlExpr.Cast(new SqlExpr.ArrayLit(perChannel.get(k)), new SqlType.Array(s.type()), SqlExpr.Reason.CARRIER)));
+        }
+        if (kinds.contains(ANY)) {
+            List<SqlExpr> texts = new ArrayList<>(n);
+            for (int i = 0; i < n; i++) {
+                texts.add(ANY.equals(kinds.get(i)) ? java.util.Objects.requireNonNull(java.util.Objects.requireNonNull(
+                        forms).get(i)) : new SqlExpr.NullLit());
+            }
+            channels.add(new SqlExpr.TaggedList.Channel(ANY_FORM, SqlType.Scalar.VARCHAR, new SqlExpr.Cast(
+                    new SqlExpr.ArrayLit(texts), new SqlType.Array(SqlType.Scalar.VARCHAR), SqlExpr.Reason.CARRIER)));
         }
         List<SqlExpr> positions = new ArrayList<>(n);
         for (int i = 1; i <= n; i++) {
@@ -400,6 +433,17 @@ final class MixedEncoding {
                 new SqlExpr.StructLit.Field("d", d != null ? d : new SqlExpr.NullLit(), SqlType.Scalar.TIMESTAMP),
                 new SqlExpr.StructLit.Field("s", s != null ? s : new SqlExpr.NullLit(), SqlType.Scalar.VARCHAR),
                 new SqlExpr.StructLit.Field("p", p, SqlType.Scalar.BIGINT)));
+    }
+
+    /** The rank of an element compared by its form ({@link #ANY}): after every value of the eight kinds, by the
+     *  form's text. */
+    static SqlExpr formRank(SqlExpr formText) {
+        return new SqlExpr.StructLit(List.of(
+                new SqlExpr.StructLit.Field("g", new SqlExpr.IntLit(5)),
+                new SqlExpr.StructLit.Field("n", new SqlExpr.NullLit(), SqlType.Scalar.DOUBLE),
+                new SqlExpr.StructLit.Field("d", new SqlExpr.NullLit(), SqlType.Scalar.TIMESTAMP),
+                new SqlExpr.StructLit.Field("s", formText, SqlType.Scalar.VARCHAR),
+                new SqlExpr.StructLit.Field("p", new SqlExpr.NullLit(), SqlType.Scalar.BIGINT)));
     }
 
     /** A date's precision, read off its spelling where it has one (a literal, a {@code date()} call), else its type's:

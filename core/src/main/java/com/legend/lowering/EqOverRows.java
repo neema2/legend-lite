@@ -42,8 +42,15 @@ public final class EqOverRows {
         List<Type> kinds = new java.util.ArrayList<>(slots.size());
         List<SqlExpr> values = new java.util.ArrayList<>(slots.size());
         List<Integer> channelOf = new java.util.ArrayList<>(slots.size());
+        int byForm = -1;
         for (int k = 0; k < slots.size(); k++) {
-            whens.add(SqlExpr.Call.of(SqlFn.EQUAL, tag, new SqlExpr.IntLit(k)));
+            byForm = MixedEncoding.ANY.equals(slots.get(k).kind()) ? k : byForm;
+        }
+        for (int k = 0; k < slots.size(); k++) {
+            // (the forms' slot is named by no tag: its value rides the rows whose tag names the slot of the values
+            // compared by their forms, which stands before it -- that slot's arm answers the tag and the rank)
+            whens.add(SqlExpr.Call.of(SqlFn.EQUAL, tag, new SqlExpr.IntLit(
+                    MixedEncoding.ANY_FORM.equals(slots.get(k).kind()) ? byForm : k)));
             kinds.add(MixedEncoding.kindType(slots.get(k).kind()));
             values.add(cell.apply(rows.outputs().get(k + 1).name()));
             channelOf.add(k);
@@ -54,7 +61,10 @@ public final class EqOverRows {
                 // (a date typed the abstract Date, held as its text: ranked by its instant where it is one -- a
                 // year or a year and month has none; a bound side is compared, never sorted, so the rank orders
                 // nothing here)
-                (kind, value) -> kind != Type.Primitive.DATE ? MixedEncoding.rankedComparableOf(kind, null, value)
+                (kind, value) -> kind instanceof Type.ClassType ? MixedEncoding.formRank(cell.apply(rows.outputs().get(
+                        1 + slots.indexOf(new com.legend.sql.SqlType.Tagged.Slot(MixedEncoding.ANY_FORM,
+                                com.legend.sql.SqlType.Scalar.VARCHAR))).name()))
+                        : kind != Type.Primitive.DATE ? MixedEncoding.rankedComparableOf(kind, null, value)
                         : new SqlExpr.StructLit(List.of(
                                 new SqlExpr.StructLit.Field("g", new SqlExpr.IntLit(1)),
                                 new SqlExpr.StructLit.Field("n", new SqlExpr.NullLit(), com.legend.sql.SqlType.Scalar.DOUBLE),

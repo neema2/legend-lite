@@ -546,6 +546,11 @@ public final class Lowerer {
             if (la != null && lb != null) {
                 return EqTagged.sameMixedInAnyOrder(la, lb, null, null);
             }
+            if (la == null && lb == null && Equalities.variantList(l) && Equalities.variantList(r)) {
+                // two lists on the variant carrier (a row's cells, values of no kind the plan names): as == compares
+                // them, in any order
+                return SqlExpr.Call.of(SqlFn.SAME_IN_ANY_ORDER, l, r);
+            }
             String kind = la == null && lb == null ? null : EqTagged.oneKindOf(la != null ? right : left);
             SqlExpr other = la != null ? r : l;
             return kind == null || !Equalities.aList(other) ? null
@@ -4211,10 +4216,16 @@ public final class Lowerer {
                     // element in its own channel, the kinds as types, nothing spelled; a one-element collection
                     // the tagged value itself
                     java.util.List<SqlExpr> lowered = new java.util.ArrayList<>(c.elements().size());
+                    java.util.List<SqlExpr> forms = new java.util.ArrayList<>(c.elements().size());
                     for (TypedSpec el : c.elements()) {
-                        lowered.add(EqTagged.withItsKind(el, scalar(el, columns)));
+                        SqlExpr value = EqTagged.withItsKind(el, scalar(el, columns));
+                        lowered.add(value);
+                        // (an object, a Pair, a List or a map among the elements: its comparable form's text beside
+                        // it, so the list compares it as it is compared anywhere -- MixedEncoding.ANY)
+                        forms.add(instanceKeysOf != null && Stamps.exactlyOne(el) && EqForm.comparedByForm(el)
+                                ? EqForm.formText(value, el.info().type(), instanceKeysOf, this::sqlTypeOf) : null);
                     }
-                    SqlExpr.TaggedList tl = MixedEncoding.taggedList(c, lowered);
+                    SqlExpr.TaggedList tl = MixedEncoding.taggedList(c, lowered, forms);
                     if (tl != null) {
                         yield ValueCollections.c1Singleton(c) ? tl.element(new SqlExpr.IntLit(1)) : tl;
                     }

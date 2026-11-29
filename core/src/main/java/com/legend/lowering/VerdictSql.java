@@ -114,18 +114,6 @@ public final class VerdictSql {
         return typedRow(compared.ctes(), compared.from(), compared.holds(want), values, once);
     }
 
-    /** {@code assertContains}'s member where the values carry their kinds ({@link SideEqualities#containsTagged}). */
-    public static @com.legend.base.Nullable TypedRow typedContainsTagged(SqlQuery collWrapped, Type collKind,
-            SqlQuery valWrapped, Type valKind, boolean want) {
-        return typed(SideEqualities.containsTagged(collWrapped, collKind, valWrapped, valKind), want);
-    }
-
-    /** {@code assertContains}'s member over typed values ({@link SideEqualities#contains}). */
-    public static @com.legend.base.Nullable TypedRow typedContains(SqlQuery collWrapped, Type collKind,
-            SqlQuery valWrapped, Type valKind, boolean want) {
-        return typed(SideEqualities.contains(collWrapped, collKind, valWrapped, valKind), want);
-    }
-
     /** A condition's {@code $need->forAll(n | $have->contains($n))} fold ({@link SideEqualities#subset}); its record
      *  the condition's, fixed at planning. */
     public static @com.legend.base.Nullable TypedRow typedSubset(SqlQuery needWrapped, SqlQuery haveWrapped,

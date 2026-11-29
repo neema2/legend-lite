@@ -168,6 +168,21 @@ public final class EqForm {
                 && holder.arguments().stream().anyMatch(EqForm::holdsAUserClass);
     }
 
+    /** {@link #form} as ONE TEXT, for a value held among values of other kinds (a mixed list's element): a Pair by
+     *  the text of its two values as its keys' text writes them (a Decimal by its number, whatever scale it was
+     *  written at), any other form's own text. */
+    static SqlExpr formText(SqlExpr value, Type t,
+            java.util.function.Function<Type, com.legend.compiler.element.@com.legend.base.Nullable EqualityKeys> keysOf,
+            java.util.function.Function<Type, com.legend.sql.SqlType> sqlTypeOf) {
+        com.legend.compiler.element.EqualityKeys keys = com.legend.compiler.element.type.PlatformTypes.isPairCarrier(t)
+                ? keysOf.apply(t) : null;
+        com.legend.sql.SqlType layout = stated(value);
+        SqlExpr text = keys == null || layout == null ? null
+                : CanonicalRenderSql.instanceEqualityCanon(value, keys, keys.classFqn(), layout);
+        return new SqlExpr.Cast(text != null ? text : form(value, t, keysOf, sqlTypeOf),
+                com.legend.sql.SqlType.Scalar.VARCHAR, SqlExpr.Reason.OPERATOR);
+    }
+
     /** THE COMPARABLE FORM of a value of type {@code t} (the design's table): an object of a keyed class its
      *  run-time class and its keys, of a keyless class its identity; a Pair the forms of its two values; a list the
      *  forms of its elements; a map its entries' forms in one order; any other value itself. Two values are the
@@ -208,6 +223,9 @@ public final class EqForm {
                     forms(SqlExpr.Call.of(SqlFn.MAP_VALUES, value), layout == null ? null
                             : new com.legend.sql.SqlType.Array(layout.value()), map.arguments().get(1), keysOf,
                             sqlTypeOf, depth)));
+        }
+        if (own == com.legend.sql.SqlType.Scalar.VARCHAR) {
+            return value;   // (an instance carried as its document's text, an element by its path: compared by it)
         }
         com.legend.compiler.element.EqualityKeys keys = keysOf.apply(t);
         // (a key declared Variant: comparing two such objects compares their Variants, register S401, refused by name)
