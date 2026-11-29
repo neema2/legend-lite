@@ -96,11 +96,16 @@ rows above the landed size, not the one first reported. Seven causes, each fixed
 | The class an object IS, read from the object where the landed code wrote the declared class: +19 an object | Right (the run-time class is part of the value), and kept | Where every object of the list is written as one class, that class's name is written |
 
 After them: no statement of either set is larger than on the landed code on any of the eleven databases measured;
-DuckDB's are 47,000 characters smaller in all, SQLite's 59,000, MySQL's 20,000, Snowflake's 8,000. Every statement
-that differs from the landed code's compares something (89 on DuckDB, read one by one by their query text). CI's
-pin test shows 22 rows up, all one thing: six queries refused that the landed code answered, a year compared or
-ordered against a String, an Integer or a Float -- the compile error the equality rule says it is, built on this
-branch before the user ruled it (decision F1).
+DuckDB's are 52,000 characters smaller in all, SQLite's 63,000, MySQL's 21,000, Snowflake's 9,000. Every statement
+that differs from the landed code's compares something (89 on DuckDB, read one by one by their query text).
+
+**The size baselines regenerated (2026-11-29), by their own generators run here.** Of 22,542 pinned numbers 185
+went down, 22,334 stayed and 23 went up; the cast-and-case census: 22 down, none up. The 23, for the user:
+
+| Up | What it is |
+|---|---|
+| "queries refused", 2 -> 5 and 6 -> 9, two families on each of eleven databases (22 numbers) | Six queries the landed code answered are refused: a year compared or ordered against a String, an Integer or a Float (`'2014'->compare(%2014)`). It is the compile error the equality rule says it is, built on this branch before the user ruled it: decision F1, keep or revert |
+| "subselects" 0 -> 1, `contains` on DuckDB (1 number) | `[^Side(id='a', n=1)]->contains(^Side(id='a', n=2))`: 886 -> 529 characters. With each object's property reads folded to the values written, the two objects' key texts are one expression (both keys are 'a'), and the existing bind-once step binds it in a derived table, which the pin counts as a subselect |
 
 **More found on the way.** Phase 1 (the grid): its `contains-computed` place writes a list inside a list for a
 list-valued side (DuckDB fails the statement; seen on the new Decimal-column rows); a Decimal property over an
