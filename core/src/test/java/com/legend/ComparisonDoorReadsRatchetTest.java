@@ -81,6 +81,10 @@ class ComparisonDoorReadsRatchetTest {
     // SAID PLAINLY (the same audit): this holds drift, not an adversary. A relation of kinds written as its own
     // lambda (`KindFamilies x = MixedEncoding::family`) says the doors' three types without naming them, and no
     // pattern here reads it.
+    // ONE SUCH RELATION IS LITE'S OWN, and is named so (2026-11-29, EqSame.SAME_TYPE): lite's eq is the same type
+    // and the same value by the user's ruling of that day ("eq(1, 1D): Pure says false, lite says true. I recommend
+    // Pure's" -- "Yes to all decision"). It is the product's rule for eq; it names no door's function and asks
+    // nothing of one.
 
     private static final String THE_DOORS_FILE = "lowering/AsWritten.java";
 

@@ -321,6 +321,48 @@ public final class EqSame {
                         new SqlExpr.IntLit(1)), fromTheEnd));
     }
 
+    /** {@code eq}'s relation of kinds, lite's own: a value is {@code eq} only to one of its own type, so an
+     *  Integer, a Float and a Decimal are three types (the user's ruling of 2026-11-29 on {@code eq(1, 1D)}). It is
+     *  the product's rule for {@code eq}, stated here; it is no step for a compatibility door, whose own relation
+     *  ({@code KindFamilies}' other one) only {@code AsWritten} names. */
+    private static final KindFamilies SAME_TYPE = MixedEncoding::family;
+
+    /** {@code eq}: THE SAME TYPE AND THE SAME VALUE (legend-pure's definition, read from its pinned sources,
+     *  {@code pure-equality-definitions-2026-11-29}; the user, 2026-11-29, to "eq(1, 1D): Pure says false, lite says
+     *  true. I recommend Pure's": "Yes to all decision"). It is {@code ==} but for an Integer beside a Decimal,
+     *  which {@code ==} compares by value and {@code eq} never calls the same: false, both sides still evaluated,
+     *  where the two types are written; by each value's own type where the types are known only when the query runs
+     *  ({@link #SAME_TYPE}). A whole-number literal written against a Decimal VALUE still reads as a
+     *  Decimal (the literal rule: {@code eq($x.salary, 50000)}); a Decimal literal's suffix states its type, so it
+     *  reads as nothing else, and two literals are the two types they are written as. An object is its identity
+     *  under both; two Pairs or Lists built apart are compared by their values (lite holds no identity for a
+     *  written value: the register's row). */
+    static SqlExpr eq(com.legend.compiler.spec.typed.TypedNativeCall n, List<SqlExpr> args) {
+        return ofTwoExactTypes(n.args().get(0), n.args().get(1))
+                ? Equalities.neverEqualButEvaluated(args.get(0), args.get(1))
+                : Equalities.equal(n, args, SAME_TYPE);
+    }
+
+    /** Whether the two sides are an Integer and a Decimal as {@code eq} reads them: two types, never {@code eq}.
+     *  The one statement of it: {@link #eq} and a test's {@code assertEq} (which asks {@code eq} then) read it. */
+    public static boolean ofTwoExactTypes(TypedSpec left, TypedSpec right) {
+        TypedSpec l = EqForm.held(left);
+        TypedSpec r = EqForm.held(right);
+        Type lt = l.info().type();
+        Type rt = r.info().type();
+        return com.legend.compiler.element.type.EqualityFacts.exactNumber(lt)
+                && com.legend.compiler.element.type.EqualityFacts.exactNumber(rt)
+                && (lt == Type.Primitive.INTEGER) != (rt == Type.Primitive.INTEGER)
+                && !readsAsDecimal(lt == Type.Primitive.INTEGER ? l : r, lt == Type.Primitive.INTEGER ? r : l);
+    }
+
+    /** Whether {@code whole}, the Integer side, is a literal written against {@code decimal}, a Decimal value that is
+     *  no literal itself: the literal rule reads it as a Decimal there. */
+    private static boolean readsAsDecimal(TypedSpec whole, TypedSpec decimal) {
+        return whole instanceof com.legend.compiler.spec.typed.TypedCInteger
+                && !(decimal instanceof com.legend.compiler.spec.typed.TypedCDecimal);
+    }
+
     /** Two maps are the same when their entries are, in any order: each map as the list of its (key, value)
      *  entries, the two lists compared by the "same values in any order" instruction. */
     static SqlExpr sameMaps(SqlExpr left, SqlExpr right) {

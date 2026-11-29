@@ -253,7 +253,7 @@ final class Equalities {
      *  here. It takes NO optional-operand guards deliberately (T1.4): equal is a total native ({@code [] == []} is
      *  true; the guard would spell it false). The residual both-NULL divergence (SQL NULL where Pure says true) is
      *  the reference engine's own behaviour (a bare {@code =}). */
-    static SqlExpr equal(TypedNativeCall n, List<SqlExpr> args) {
+    static SqlExpr equal(TypedNativeCall n, List<SqlExpr> args, KindFamilies families) {
         // ENGINE-VERBATIM empty ladder (pureToSQLQuery.pure
         // nullSafeEqualsOperation: "a literal empty ([])
         // operand degenerates to a null check on the other
@@ -306,7 +306,7 @@ final class Equalities {
         // elements the same channel's values, an element against a value of a static kind that
         // channel's value, two lists element by element; a kind no channel holds is never equal
         SqlExpr taggedEq = taggedEquality(n.args().get(0), args.get(0), n.args().get(1), args.get(1),
-                KindFamilies.EXACT_TOGETHER);
+                families);
         if (taggedEq != null) {
             return taggedEq;
         }

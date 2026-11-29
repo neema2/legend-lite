@@ -632,7 +632,9 @@ public final class EqualityMeasure {
         out.add(new Sides("objects: eq of two keyed objects written alike", "F",
                 "eq(^t::Q(id=1), ^t::Q(id=1))", "true"));
         out.add(new Sides("objects: eq of two whole numbers", "T", "eq(1, 1)", "true"));
-        out.add(new Sides("objects: eq of a whole number and a Decimal", "T", "eq(1, 1.0D)", "true"));
+        // (false: eq is the same TYPE and the same value -- the user's ruling of 2026-11-29, "Yes to all decision";
+        // it answered true until then, and this row expected it)
+        out.add(new Sides("objects: eq of a whole number and a Decimal", "F", "eq(1, 1.0D)", "true"));
         out.add(new Sides("objects: eq of two Strings that differ", "F", "eq('a', 'b')", "true"));
     }
 

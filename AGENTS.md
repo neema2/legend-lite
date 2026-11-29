@@ -253,6 +253,11 @@
 >   as legend-engine does, by where the comparison runs (legend-engine's equality is a function of its own,
 >   `Pure.Lite.EQUAL_AS_WRITTEN_IN_PLACE`, read with the call's stamp in `Lowerer.written`; step 6B's slice 7,
 >   2026-11-28: until then the lowering asked the door's table, `EditionTable.emptySideIsFalse`).
+> - **`eq`** (the user, 2026-11-29, to the two answers put that day: "Yes to all decision"): `eq` is the same type
+>   and the same value, as legend-pure defines it -- `eq(1, 1D)` is false where `1 == 1D` is true -- and an object's
+>   identity (two instances written apart are never `eq`, whatever their keys). Two Pairs or Lists built apart,
+>   never `eq` in legend-pure, are compared by their values in lite, which holds no identity for a written value
+>   (register S436). A whole-number literal against a Decimal value still reads as a Decimal (`lowering.EqSame.eq`).
 > - **NOT ONE EQUALITY YET, and how it is measured** (the user, 2026-11-28: "Each time I ask the bad code somehow
 >   keeps going up ... How do we make this actually real one equality for real?"): the code that compares two values
 >   was 12,556 lines before step 6B and 13,470 when its slices 1 to 6 landed; the answers converged, the code did

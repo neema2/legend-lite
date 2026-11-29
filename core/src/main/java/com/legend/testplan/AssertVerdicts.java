@@ -594,34 +594,23 @@ public final class AssertVerdicts {
                 }
                 yield arm.jsonStringsEqual(name, args, letPrefix, specs, env, hook);
             }
-            case ASSERT_CONTAINS -> {
-                // real pure membership (assertContains.pure): both
-                // sides DB-computed, the lattice judges element
-                // equality; message args are failure-position only
-                if (args.size() < 2) {
-                    yield null;
-                }
-                yield arm.contains(name, args, letPrefix, specs, env, hook);
-            }
-            case ASSERT_EQ -> {
-                if (args.size() < 2) {
-                    yield null;
-                }
-                yield arm.eq(name, args, letPrefix, specs, env, hook);
-            }
+            // real pure membership (assertContains.pure): both sides DB-computed, the lattice judges element
+            // equality; message args are failure-position only
+            case ASSERT_CONTAINS -> args.size() < 2 ? null : arm.contains(name, args, letPrefix, specs, env, hook);
+            // (an Integer beside a Decimal is never eq: the product's own eq is asked -- the user, 2026-11-29)
+            case ASSERT_EQ -> args.size() < 2 ? null
+                    : !com.legend.lowering.EqSame.ofTwoExactTypes(args.get(0), args.get(1))
+                    ? arm.eq(name, args, letPrefix, specs, env, hook)
+                    : arm.condition(name, com.legend.compiler.spec.VerdictQueries.eqOf(args.get(0), args.get(1), specs),
+                            true, letPrefix, specs, env, hook);
             case ASSERT_EQ_WITHIN_TOLERANCE -> {
                 if (args.size() < 3) {
                     yield null;
                 }
                 yield arm.tolerance(name, args, letPrefix, specs, env, hook);
             }
-            case ASSERT, ASSERT_FALSE -> {
-                if (args.isEmpty()) {
-                    yield null;
-                }
-                yield arm.condition(name, args.get(0), fn == NativeFn.Verdict.ASSERT,
-                        letPrefix, specs, env, hook);
-            }
+            case ASSERT, ASSERT_FALSE -> args.isEmpty() ? null
+                    : arm.condition(name, args.get(0), fn == NativeFn.Verdict.ASSERT, letPrefix, specs, env, hook);
             case ASSERT_INSTANCE_OF -> {
                 if (args.size() < 2) {
                     yield null;
@@ -996,7 +985,10 @@ public final class AssertVerdicts {
                             fn == NativeFn.Verdict.ASSERT_CONTAINS, hook)
                     : fn == NativeFn.Verdict.ASSERT_CONTAINS ? HostJudge.planContains(args, env, hook)
                     : HostJudge.negated(HostJudge.planContains(args, env, hook), "NOT_CONTAINS");
-            case ASSERT_EQ -> args.size() < 2 ? null : HostJudge.planEq(args, letPrefix, env, hook);
+            case ASSERT_EQ -> args.size() < 2 ? null
+                    : !com.legend.lowering.EqSame.ofTwoExactTypes(args.get(0), args.get(1))
+                    ? HostJudge.planEq(args, letPrefix, env, hook) : HostJudge.planCondition(name,
+                            com.legend.compiler.spec.VerdictQueries.eqOf(args.get(0), args.get(1), specs), true, hook);
             case ASSERT_EQ_WITHIN_TOLERANCE -> args.size() < 3 ? null : HostJudge.planTolerance(args, hook);
             case ASSERT, ASSERT_FALSE -> args.isEmpty() ? null
                     : HostJudge.planCondition(name, args.get(0), fn == NativeFn.Verdict.ASSERT, hook);

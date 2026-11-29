@@ -306,26 +306,50 @@ final class PositionReport {
         return expected;
     }
 
-    /** {@code a}'s expected answer in {@code place}. It is the comparison's own but under {@code eq}, which is
-     *  IDENTITY for an instance (legend-pure's definition, read from its pinned sources 2026-11-29:
-     *  {@code docs/records/edition-homework/step-6b/pure-equality-definitions-2026-11-29.md}): two instances of a
-     *  class written apart are never {@code eq}, whatever their keys. A Pair, a List or a map built apart is not
-     *  {@code eq} in Pure either; lite holds no identity for those and answers by their values: for the user to rule
-     *  ({@code ?}). */
+    /** {@code a}'s expected answer in {@code place}. It is the comparison's own but under {@code eq} and its assert,
+     *  {@code assertEq}, which is the same TYPE and the same value, and IDENTITY for an instance (legend-pure's
+     *  definition, read from its pinned sources 2026-11-29:
+     *  {@code docs/records/edition-homework/step-6b/pure-equality-definitions-2026-11-29.md}; the user's rulings of
+     *  that day, "Yes to all decision"): two instances of a class written apart are never {@code eq}, whatever their
+     *  keys, and neither are an Integer and a Decimal, which {@code ==} compares by value. A Pair, a List or a map
+     *  built apart is compared by its values in lite, as under {@code ==} (register S436). */
     private static String expectedOf(Asked a, String place) {
-        // (assertEq is the assert of eq: the same identity)
         String asked = place.split(" ")[0];
         if ((asked.equals("eq") || asked.equals("assertEq"))
                 && (a.expected().startsWith("T") || a.expected().startsWith("F"))) {
-            String sides = a.left() + " " + a.right();
-            if (sides.contains("^t::")) {
+            if ((a.left() + " " + a.right()).contains("^t::") || twoExactTypes(a.left(), a.right())) {
                 return "F";
-            }
-            if (sides.contains("pair(") || sides.contains("newMap(") || sides.contains("list(")) {
-                return "?";
             }
         }
         return a.expected();
+    }
+
+    private static final Pattern WHOLE = Pattern.compile("-?\\d+");
+    private static final Pattern DECIMAL = Pattern.compile("-?\\d+(\\.\\d+)?D");
+
+    /** Whether the two sides, as the grid writes them, are an Integer and a Decimal that {@code eq} reads as two
+     *  types: each a literal, a literal under an upcast, or a computed value of one ({@code [1]->filter(z | true)
+     *  ->toOne()}) -- but for a whole-number literal against a computed Decimal, which reads as a Decimal (the
+     *  literal rule). */
+    private static boolean twoExactTypes(String left, String right) {
+        String[] l = numberOf(left);
+        String[] r = numberOf(right);
+        if (l == null || r == null || l[0].equals(r[0])) {
+            return false;
+        }
+        String[] whole = l[0].equals("Integer") ? l : r;
+        String[] decimal = l[0].equals("Integer") ? r : l;
+        return !(whole[1].equals("written") && decimal[1].equals("computed"));
+    }
+
+    /** {type, written or computed} of a side that is one number as the grid writes it; null for any other side. */
+    private static String @com.legend.base.Nullable [] numberOf(String side) {
+        String s = side.strip();
+        boolean computed = s.startsWith("[") && s.endsWith("]->filter(z | true)->toOne()");
+        String value = computed ? s.substring(1, s.length() - "]->filter(z | true)->toOne()".length())
+                : s.replaceFirst("->cast\\(@\\w+\\)$", "");
+        return WHOLE.matcher(value).matches() ? new String[] {"Integer", computed ? "computed" : "written"}
+                : DECIMAL.matcher(value).matches() ? new String[] {"Decimal", computed ? "computed" : "written"} : null;
     }
 
     /** What one place's outcome is against the expected answer: right, wrong, refused (by name) or failed. */

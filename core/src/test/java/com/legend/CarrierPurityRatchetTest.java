@@ -248,8 +248,8 @@ class   CarrierPurityRatchetTest {
             // count, the user: "Pins are okay"): a map's keys are compared as == compares (legend-pure: by equal),
             // so a lookup finds the LAST entry of a key among the keys' forms (EqSame.overMapKeys: the position from
             // the end, four list instructions), and "the first of each value" is one helper for the elements and
-            // for their forms (EqForm.firstOfEach, three where the plain filter had two). With the rest of this
-            // ceiling, the final number goes back to the user.
+            // for their forms (EqForm.firstOfEach, three where the plain filter had two). Put to the user with its
+            // reason the same day: "Yes to all decision".
             "SqlFn\\.LIST_", 198,
             // 12→13 (disagree-9 burn 2026-08-31): staticTemporalText
             // SEE-THROUGH pattern-MATCHES the existing literal-list

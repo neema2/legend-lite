@@ -104,8 +104,12 @@ final class Scalars {
     static {
         // equal and eq: the product's equality has one owner (Equalities, slice 6.4a of the edition program's step 6)
         {
-            for (com.legend.model.FunctionId f : com.legend.model.FunctionId.all(Pure.AT_BOOLEAN_EQUAL, Pure.AT_BOOLEAN_EQ)) {
-                RULES.put(f, Equalities::equal);
+            for (com.legend.model.FunctionId f : com.legend.model.FunctionId.all(Pure.AT_BOOLEAN_EQUAL)) {
+                RULES.put(f, (n, args) -> Equalities.equal(n, args, KindFamilies.EXACT_TOGETHER));
+            }
+            // (eq: the same TYPE and the same value -- EqSame.eq, the user's ruling of 2026-11-29)
+            for (com.legend.model.FunctionId f : com.legend.model.FunctionId.all(Pure.AT_BOOLEAN_EQ)) {
+                RULES.put(f, EqSame::eq);
             }
         }
         // Ordering comparisons PAD partial-date literals to their instant
@@ -1987,7 +1991,7 @@ final class Scalars {
                 if (args.size() == 2 && !Stamps.isMany(n.args().get(0)) && !Stamps.isMany(n.args().get(1))
                         && !Type.isRelation(n.args().get(0).info().type())
                         && !Type.isRelation(n.args().get(1).info().type())) {
-                    return Equalities.emptySidesAsPure(n, Equalities.equal(n, args), false);
+                    return Equalities.emptySidesAsPure(n, Equalities.equal(n, args, KindFamilies.EXACT_TOGETHER), false);
                 }
                 throw hasSameElementsInsideAnExpression();
             });

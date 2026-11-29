@@ -147,6 +147,22 @@ clean; the local gate green but for one guard, a pin that had to follow the memb
 `EqMember` (`CompatConstantPoolTest`, moved here with a dated note); the pin tests 10 of 10; PCT on DuckDB, H2 and
 channel B 25 of 25, every size ratchet holding.
 
+**THE USER'S RULINGS OF 2026-11-29 ("Yes to all decision", to the four put that day), and what each became.**
+
+| Put to the user | Ruled | Built |
+|---|---|---|
+| `eq(1, 1D)`: Pure says false, lite says true | Pure's | `eq` is the same type and the same value: `EqSame.eq`. False where the two types are written, both sides still evaluated; by each value's own type where the types are known only when the query runs; a whole-number literal against a Decimal value still reads as a Decimal. `assertEq` of such a pair asks the product's `eq` under both checkers (it passed after the first cut: a contradiction the grid showed). `1 == 1D` is unchanged |
+| `eq` over two Pairs or Lists built apart: Pure says false (identity), lite compares by value | lite's, recorded | register S436, the differences page's section 30, the `eq` rule in `AGENTS.md`; the grid's `eq` place expects the comparison's own answer there |
+| H2's pin, comparisons not right in every place, 2,303 -> 2,304 | confirmed | the pin's note quotes it |
+| The list instructions written in the lowering, 193 -> 198 | confirmed | the ceiling's note quotes it |
+| Push phases 2 to 4 to PR #141 once the worker's real build is green | yes | waits on round 18 |
+
+Measured on the grid against the commit before: on DuckDB nothing but the intended answers moved (wrong places
+123 -> 123, none new; the pin unchanged). On H2 the `eq` place over 14 container rows is now counted wrong where it
+was "for the user to rule": the answer did not move, it is H2's Decimal inside a container held as text, the same
+cause as its other places (wrong places 402 -> 416; the pin unchanged). The ledger: the old comparison code
+12,731 -> 12,730; the clean classes 1,315 lines. No lean-SQL baseline moved.
+
 **Corrections to section 0.** B3: most asserts are already on the one road -- `assertEquals`, `assertNotEquals`,
 `assertSameElements`, `assertEq`, `assertNotEq`, `assertIs` on enumerations, `assertContains`, `assertNotContains`
 and an `assert` of a condition (read in `DatabaseJudge.ARM`); the grid does not ask them, which is a column each. The

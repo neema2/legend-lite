@@ -1450,7 +1450,7 @@ database	matrix	comparison	what
 *	values	objects: a key of many values, one more	expected F: ^t::M(ids=[1, 2]) == ^t::M(ids=[1, 2, 3])
 *	values	objects: eq of two keyed objects written alike	expected F: eq(^t::Q(id=1), ^t::Q(id=1)) == true
 *	values	objects: eq of two whole numbers	expected T: eq(1, 1) == true
-*	values	objects: eq of a whole number and a Decimal	expected T: eq(1, 1.0D) == true
+*	values	objects: eq of a whole number and a Decimal	expected F: eq(1, 1.0D) == true
 *	values	objects: eq of two Strings that differ	expected F: eq('a', 'b') == true
 *	values	tables: a Integer cell, the same	expected T: #TDS\n id:Integer, v:Integer\n 1, 1\n 2, 2\n# == #TDS\n id:Integer, v:Integer\n 1, 1\n 2, 2\n#
 *	values	tables: a Integer cell, another	expected F: #TDS\n id:Integer, v:Integer\n 1, 1\n 2, 2\n# == #TDS\n id:Integer, v:Integer\n 1, 2\n 2, 2\n#
@@ -6072,7 +6072,7 @@ H2	values	grid: object keyed by a list in a list typed Any, another	  refused Di
 *	functions	objects: a key of many values, one more	expected F: ^t::M(ids=[1, 2]) == ^t::M(ids=[1, 2, 3])
 *	functions	objects: eq of two keyed objects written alike	expected F: eq(^t::Q(id=1), ^t::Q(id=1)) == true
 *	functions	objects: eq of two whole numbers	expected T: eq(1, 1) == true
-*	functions	objects: eq of a whole number and a Decimal	expected T: eq(1, 1.0D) == true
+*	functions	objects: eq of a whole number and a Decimal	expected F: eq(1, 1.0D) == true
 *	functions	objects: eq of two Strings that differ	expected F: eq('a', 'b') == true
 DuckDB	functions	(a place left out)	map-keys-are-one: error DataError
 DuckDB	functions	enum same	ANSWERED ONLY IN SOME PLACES
@@ -6166,7 +6166,8 @@ DuckDB	functions	a child under its parent's type, and the child	  T [right]: in,
 DuckDB	functions	a child under its parent's type, and the child	  F [right]: eq, assertEq (host)
 DuckDB	functions	a child under its parent's type, and the child	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	int and decimal	ANSWERED ONLY IN SOME PLACES
-DuckDB	functions	int and decimal	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, map-key-found, assertEq (host), assertEq (database), assertNotContains (host), assertNotContains (database)
+DuckDB	functions	int and decimal	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, map-key-found, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	int and decimal	  F [right]: eq, assertEq (host), assertEq (database)
 DuckDB	functions	int and decimal	  refused NotImplementedException [refused]: assertNotEq (host), assertNotEq (database)
 DuckDB	functions	decimal two scales	ANSWERED ONLY IN SOME PLACES
 DuckDB	functions	decimal two scales	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, map-key-found, assertEq (host), assertEq (database), assertNotContains (host), assertNotContains (database)
@@ -6184,7 +6185,8 @@ DuckDB	functions	Number int and float	CONTRADICTS
 DuckDB	functions	Number int and float	  F [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, distinct, removeDuplicatesBy, removeDuplicates-by-a-function, assertEq (host), assertEq (database), assertNotEq (host), assertNotEq (database), assertNotContains (host), assertNotContains (database)
 DuckDB	functions	Number int and float	  T [wrong]: union, map-key-found
 DuckDB	functions	Number int and decimal	ANSWERED ONLY IN SOME PLACES
-DuckDB	functions	Number int and decimal	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, map-key-found, assertEq (host), assertEq (database), assertNotContains (host), assertNotContains (database)
+DuckDB	functions	Number int and decimal	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, map-key-found, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	Number int and decimal	  F [right]: eq, assertEq (host), assertEq (database)
 DuckDB	functions	Number int and decimal	  refused NotImplementedException [refused]: assertNotEq (host), assertNotEq (database)
 DuckDB	functions	Any same	ANSWERED ONLY IN SOME PLACES
 DuckDB	functions	Any same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, distinct, removeDuplicates-by-a-function, map-key-found, assertEq (host), assertEq (database), assertNotEq (host), assertNotEq (database), assertNotContains (host), assertNotContains (database)
@@ -7876,7 +7878,8 @@ DuckDB	functions	grid: object keyed by a list in a map in a Pair, another	  F [r
 DuckDB	functions	grid: object keyed by a list in a map in a Pair, another	  error NotImplementedException [failed]: assertEq (host)
 DuckDB	functions	grid: object keyed by a list in a map in a Pair, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 DuckDB	functions	types: Integer and Decimal, written, the same	ANSWERED ONLY IN SOME PLACES
-DuckDB	functions	types: Integer and Decimal, written, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, map-key-found, assertEq (host), assertEq (database), assertNotContains (host), assertNotContains (database)
+DuckDB	functions	types: Integer and Decimal, written, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, map-key-found, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	types: Integer and Decimal, written, the same	  F [right]: eq, assertEq (host), assertEq (database)
 DuckDB	functions	types: Integer and Decimal, written, the same	  refused NotImplementedException [refused]: assertNotEq (host), assertNotEq (database)
 DuckDB	functions	types: Integer and Decimal, written, another	ANSWERED ONLY IN SOME PLACES
 DuckDB	functions	types: Integer and Decimal, written, another	  F [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, map-key-found, map-keys-are-one, assertEq (host), assertEq (database), assertNotContains (host), assertNotContains (database)
@@ -7906,7 +7909,8 @@ DuckDB	functions	types: Integer and year, written	  refused ModelException [righ
 DuckDB	functions	types: Integer and year, written	  F [right]: removeDuplicates, isDistinct, distinct, removeDuplicates-by-a-function, union, map-key-found, map-keys-are-one
 DuckDB	functions	types: Integer and year, written	  refused DialectCapability [refused]: removeDuplicatesBy
 DuckDB	functions	types: Decimal and Integer, written, the same	ANSWERED ONLY IN SOME PLACES
-DuckDB	functions	types: Decimal and Integer, written, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, map-key-found, assertEq (host), assertEq (database), assertNotContains (host), assertNotContains (database)
+DuckDB	functions	types: Decimal and Integer, written, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, map-key-found, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	types: Decimal and Integer, written, the same	  F [right]: eq, assertEq (host), assertEq (database)
 DuckDB	functions	types: Decimal and Integer, written, the same	  refused NotImplementedException [refused]: assertNotEq (host), assertNotEq (database)
 DuckDB	functions	types: Decimal and Integer, written, another	ANSWERED ONLY IN SOME PLACES
 DuckDB	functions	types: Decimal and Integer, written, another	  F [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, map-key-found, map-keys-are-one, assertEq (host), assertEq (database), assertNotContains (host), assertNotContains (database)
@@ -8152,7 +8156,8 @@ DuckDB	functions	types: year and enum, written	  refused ModelException [right]:
 DuckDB	functions	types: year and enum, written	  F [right]: removeDuplicates, isDistinct, distinct, removeDuplicates-by-a-function, union, map-key-found, map-keys-are-one
 DuckDB	functions	types: year and enum, written	  refused DialectCapability [refused]: removeDuplicatesBy
 DuckDB	functions	types: Integer and Decimal, computed, the same	ANSWERED ONLY IN SOME PLACES
-DuckDB	functions	types: Integer and Decimal, computed, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, map-key-found, assertEq (host), assertEq (database), assertNotContains (host), assertNotContains (database)
+DuckDB	functions	types: Integer and Decimal, computed, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, map-key-found, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	types: Integer and Decimal, computed, the same	  F [right]: eq, assertEq (host), assertEq (database)
 DuckDB	functions	types: Integer and Decimal, computed, the same	  refused NotImplementedException [refused]: assertNotEq (host), assertNotEq (database)
 DuckDB	functions	types: Integer and Decimal, computed, another	ANSWERED ONLY IN SOME PLACES
 DuckDB	functions	types: Integer and Decimal, computed, another	  F [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, map-key-found, map-keys-are-one, assertEq (host), assertEq (database), assertNotContains (host), assertNotContains (database)
@@ -8187,7 +8192,8 @@ DuckDB	functions	types: Integer and year, computed	  refused ModelException [rig
 DuckDB	functions	types: Integer and year, computed	  F [right]: removeDuplicates, isDistinct, distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, map-keys-are-one
 DuckDB	functions	types: Integer and year, computed	  error DataError [failed]: map-key-found
 DuckDB	functions	types: Decimal and Integer, computed, the same	ANSWERED ONLY IN SOME PLACES
-DuckDB	functions	types: Decimal and Integer, computed, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, map-key-found, assertEq (host), assertEq (database), assertNotContains (host), assertNotContains (database)
+DuckDB	functions	types: Decimal and Integer, computed, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, map-key-found, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	types: Decimal and Integer, computed, the same	  F [right]: eq, assertEq (host), assertEq (database)
 DuckDB	functions	types: Decimal and Integer, computed, the same	  refused NotImplementedException [refused]: assertNotEq (host), assertNotEq (database)
 DuckDB	functions	types: Decimal and Integer, computed, another	ANSWERED ONLY IN SOME PLACES
 DuckDB	functions	types: Decimal and Integer, computed, another	  F [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, map-key-found, map-keys-are-one, assertEq (host), assertEq (database), assertNotContains (host), assertNotContains (database)
@@ -8458,13 +8464,15 @@ DuckDB	functions	types: year and date-time, computed	FAILS SOMEWHERE
 DuckDB	functions	types: year and date-time, computed	  F [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, union, assertEq (host), assertEq (database), assertNotEq (host), assertNotEq (database), assertNotContains (host), assertNotContains (database)
 DuckDB	functions	types: year and date-time, computed	  error DataError [failed]: removeDuplicates, isDistinct, distinct, removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found
 DuckDB	functions	types: Integer and Decimal, as Number, the same	ANSWERED ONLY IN SOME PLACES
-DuckDB	functions	types: Integer and Decimal, as Number, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, map-key-found, assertEq (host), assertEq (database), assertNotContains (host), assertNotContains (database)
+DuckDB	functions	types: Integer and Decimal, as Number, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, map-key-found, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	types: Integer and Decimal, as Number, the same	  F [right]: eq, assertEq (host), assertEq (database)
 DuckDB	functions	types: Integer and Decimal, as Number, the same	  refused NotImplementedException [refused]: assertNotEq (host), assertNotEq (database)
 DuckDB	functions	types: Integer and Decimal, as Number, another	ANSWERED ONLY IN SOME PLACES
 DuckDB	functions	types: Integer and Decimal, as Number, another	  F [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, map-key-found, map-keys-are-one, assertEq (host), assertEq (database), assertNotContains (host), assertNotContains (database)
 DuckDB	functions	types: Integer and Decimal, as Number, another	  refused NotImplementedException [refused]: assertNotEq (host), assertNotEq (database)
 DuckDB	functions	types: Decimal and Integer, as Number, the same	ANSWERED ONLY IN SOME PLACES
-DuckDB	functions	types: Decimal and Integer, as Number, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, map-key-found, assertEq (host), assertEq (database), assertNotContains (host), assertNotContains (database)
+DuckDB	functions	types: Decimal and Integer, as Number, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, map-key-found, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	types: Decimal and Integer, as Number, the same	  F [right]: eq, assertEq (host), assertEq (database)
 DuckDB	functions	types: Decimal and Integer, as Number, the same	  refused NotImplementedException [refused]: assertNotEq (host), assertNotEq (database)
 DuckDB	functions	types: Decimal and Integer, as Number, another	ANSWERED ONLY IN SOME PLACES
 DuckDB	functions	types: Decimal and Integer, as Number, another	  F [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, map-key-found, map-keys-are-one, assertEq (host), assertEq (database), assertNotContains (host), assertNotContains (database)
@@ -8500,7 +8508,8 @@ DuckDB	functions	types: Integer and Integer, as Any, another	ANSWERED ONLY IN SO
 DuckDB	functions	types: Integer and Integer, as Any, another	  F [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, distinct, removeDuplicates-by-a-function, map-key-found, map-keys-are-one, assertEq (host), assertEq (database), assertNotEq (host), assertNotEq (database), assertNotContains (host), assertNotContains (database)
 DuckDB	functions	types: Integer and Integer, as Any, another	  refused DialectCapability [refused]: removeDuplicatesBy, union
 DuckDB	functions	types: Integer and Decimal, as Any, the same	CONTRADICTS
-DuckDB	functions	types: Integer and Decimal, as Any, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, distinct, removeDuplicates-by-a-function, assertEq (host), assertEq (database), assertNotContains (host), assertNotContains (database)
+DuckDB	functions	types: Integer and Decimal, as Any, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicates-by-a-function, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	types: Integer and Decimal, as Any, the same	  F [right]: eq, assertEq (host), assertEq (database)
 DuckDB	functions	types: Integer and Decimal, as Any, the same	  refused DialectCapability [refused]: removeDuplicatesBy, union
 DuckDB	functions	types: Integer and Decimal, as Any, the same	  F [wrong]: map-key-found, map-keys-are-one
 DuckDB	functions	types: Integer and Decimal, as Any, the same	  refused NotImplementedException [refused]: assertNotEq (host), assertNotEq (database)
@@ -8533,7 +8542,8 @@ DuckDB	functions	types: Integer and year, as Any	ANSWERED ONLY IN SOME PLACES
 DuckDB	functions	types: Integer and year, as Any	  F [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, distinct, removeDuplicates-by-a-function, map-key-found, map-keys-are-one, assertEq (host), assertEq (database), assertNotEq (host), assertNotEq (database), assertNotContains (host), assertNotContains (database)
 DuckDB	functions	types: Integer and year, as Any	  refused DialectCapability [refused]: removeDuplicatesBy, union
 DuckDB	functions	types: Decimal and Integer, as Any, the same	CONTRADICTS
-DuckDB	functions	types: Decimal and Integer, as Any, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, distinct, removeDuplicates-by-a-function, assertEq (host), assertEq (database), assertNotContains (host), assertNotContains (database)
+DuckDB	functions	types: Decimal and Integer, as Any, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicates-by-a-function, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	types: Decimal and Integer, as Any, the same	  F [right]: eq, assertEq (host), assertEq (database)
 DuckDB	functions	types: Decimal and Integer, as Any, the same	  refused DialectCapability [refused]: removeDuplicatesBy, union
 DuckDB	functions	types: Decimal and Integer, as Any, the same	  F [wrong]: map-key-found, map-keys-are-one
 DuckDB	functions	types: Decimal and Integer, as Any, the same	  refused NotImplementedException [refused]: assertNotEq (host), assertNotEq (database)
@@ -8829,13 +8839,15 @@ DuckDB	functions	types: year and year, as Any, another	ANSWERED ONLY IN SOME PLA
 DuckDB	functions	types: year and year, as Any, another	  F [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, distinct, removeDuplicates-by-a-function, map-key-found, map-keys-are-one, assertEq (host), assertEq (database), assertNotEq (host), assertNotEq (database), assertNotContains (host), assertNotContains (database)
 DuckDB	functions	types: year and year, as Any, another	  refused DialectCapability [refused]: removeDuplicatesBy, union
 DuckDB	functions	sources: Integer computed and Decimal written, the same	ANSWERED ONLY IN SOME PLACES
-DuckDB	functions	sources: Integer computed and Decimal written, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, map-key-found, assertEq (host), assertEq (database), assertNotContains (host), assertNotContains (database)
+DuckDB	functions	sources: Integer computed and Decimal written, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, map-key-found, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	sources: Integer computed and Decimal written, the same	  F [right]: eq, assertEq (host), assertEq (database)
 DuckDB	functions	sources: Integer computed and Decimal written, the same	  refused NotImplementedException [refused]: assertNotEq (host), assertNotEq (database)
 DuckDB	functions	sources: Integer computed and Decimal written, another	ANSWERED ONLY IN SOME PLACES
 DuckDB	functions	sources: Integer computed and Decimal written, another	  F [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, map-key-found, map-keys-are-one, assertEq (host), assertEq (database), assertNotContains (host), assertNotContains (database)
 DuckDB	functions	sources: Integer computed and Decimal written, another	  refused NotImplementedException [refused]: assertNotEq (host), assertNotEq (database)
 DuckDB	functions	sources: Decimal written and Integer computed, the same	ANSWERED ONLY IN SOME PLACES
-DuckDB	functions	sources: Decimal written and Integer computed, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, map-key-found, assertEq (host), assertEq (database), assertNotContains (host), assertNotContains (database)
+DuckDB	functions	sources: Decimal written and Integer computed, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, map-key-found, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	sources: Decimal written and Integer computed, the same	  F [right]: eq, assertEq (host), assertEq (database)
 DuckDB	functions	sources: Decimal written and Integer computed, the same	  refused NotImplementedException [refused]: assertNotEq (host), assertNotEq (database)
 DuckDB	functions	sources: Decimal written and Integer computed, another	ANSWERED ONLY IN SOME PLACES
 DuckDB	functions	sources: Decimal written and Integer computed, another	  F [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, map-key-found, map-keys-are-one, assertEq (host), assertEq (database), assertNotContains (host), assertNotContains (database)
@@ -9479,13 +9491,15 @@ DuckDB	functions	sources: date-time written and year computed	FAILS SOMEWHERE
 DuckDB	functions	sources: date-time written and year computed	  F [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, union, assertEq (host), assertEq (database), assertNotEq (host), assertNotEq (database), assertNotContains (host), assertNotContains (database)
 DuckDB	functions	sources: date-time written and year computed	  error DataError [failed]: removeDuplicates, isDistinct, distinct, removeDuplicatesBy, removeDuplicates-by-a-function, map-key-found
 DuckDB	functions	sources: Integer as Number and Decimal written, the same	ANSWERED ONLY IN SOME PLACES
-DuckDB	functions	sources: Integer as Number and Decimal written, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, map-key-found, assertEq (host), assertEq (database), assertNotContains (host), assertNotContains (database)
+DuckDB	functions	sources: Integer as Number and Decimal written, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, map-key-found, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	sources: Integer as Number and Decimal written, the same	  F [right]: eq, assertEq (host), assertEq (database)
 DuckDB	functions	sources: Integer as Number and Decimal written, the same	  refused NotImplementedException [refused]: assertNotEq (host), assertNotEq (database)
 DuckDB	functions	sources: Integer as Number and Decimal written, another	ANSWERED ONLY IN SOME PLACES
 DuckDB	functions	sources: Integer as Number and Decimal written, another	  F [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, map-key-found, map-keys-are-one, assertEq (host), assertEq (database), assertNotContains (host), assertNotContains (database)
 DuckDB	functions	sources: Integer as Number and Decimal written, another	  refused NotImplementedException [refused]: assertNotEq (host), assertNotEq (database)
 DuckDB	functions	sources: Decimal written and Integer as Number, the same	ANSWERED ONLY IN SOME PLACES
-DuckDB	functions	sources: Decimal written and Integer as Number, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, map-key-found, assertEq (host), assertEq (database), assertNotContains (host), assertNotContains (database)
+DuckDB	functions	sources: Decimal written and Integer as Number, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, map-key-found, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	sources: Decimal written and Integer as Number, the same	  F [right]: eq, assertEq (host), assertEq (database)
 DuckDB	functions	sources: Decimal written and Integer as Number, the same	  refused NotImplementedException [refused]: assertNotEq (host), assertNotEq (database)
 DuckDB	functions	sources: Decimal written and Integer as Number, another	ANSWERED ONLY IN SOME PLACES
 DuckDB	functions	sources: Decimal written and Integer as Number, another	  F [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, map-key-found, map-keys-are-one, assertEq (host), assertEq (database), assertNotContains (host), assertNotContains (database)
@@ -9550,13 +9564,15 @@ DuckDB	functions	sources: year written and Integer as Number	  F [right]: remove
 DuckDB	functions	sources: year written and Integer as Number	  refused DialectCapability [refused]: removeDuplicatesBy
 DuckDB	functions	sources: year written and Integer as Number	  error DataError [failed]: map-key-found
 DuckDB	functions	sources: Decimal as Number and Integer written, the same	ANSWERED ONLY IN SOME PLACES
-DuckDB	functions	sources: Decimal as Number and Integer written, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, map-key-found, assertEq (host), assertEq (database), assertNotContains (host), assertNotContains (database)
+DuckDB	functions	sources: Decimal as Number and Integer written, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, map-key-found, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	sources: Decimal as Number and Integer written, the same	  F [right]: eq, assertEq (host), assertEq (database)
 DuckDB	functions	sources: Decimal as Number and Integer written, the same	  refused NotImplementedException [refused]: assertNotEq (host), assertNotEq (database)
 DuckDB	functions	sources: Decimal as Number and Integer written, another	ANSWERED ONLY IN SOME PLACES
 DuckDB	functions	sources: Decimal as Number and Integer written, another	  F [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, map-key-found, map-keys-are-one, assertEq (host), assertEq (database), assertNotContains (host), assertNotContains (database)
 DuckDB	functions	sources: Decimal as Number and Integer written, another	  refused NotImplementedException [refused]: assertNotEq (host), assertNotEq (database)
 DuckDB	functions	sources: Integer written and Decimal as Number, the same	ANSWERED ONLY IN SOME PLACES
-DuckDB	functions	sources: Integer written and Decimal as Number, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, map-key-found, assertEq (host), assertEq (database), assertNotContains (host), assertNotContains (database)
+DuckDB	functions	sources: Integer written and Decimal as Number, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, map-key-found, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	sources: Integer written and Decimal as Number, the same	  F [right]: eq, assertEq (host), assertEq (database)
 DuckDB	functions	sources: Integer written and Decimal as Number, the same	  refused NotImplementedException [refused]: assertNotEq (host), assertNotEq (database)
 DuckDB	functions	sources: Integer written and Decimal as Number, another	ANSWERED ONLY IN SOME PLACES
 DuckDB	functions	sources: Integer written and Decimal as Number, another	  F [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, distinct, removeDuplicatesBy, removeDuplicates-by-a-function, union, map-key-found, map-keys-are-one, assertEq (host), assertEq (database), assertNotContains (host), assertNotContains (database)
@@ -9915,7 +9931,8 @@ DuckDB	functions	sources: Integer written and Integer as Any, another	ANSWERED O
 DuckDB	functions	sources: Integer written and Integer as Any, another	  F [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, distinct, removeDuplicates-by-a-function, union, map-key-found, map-keys-are-one, assertEq (host), assertEq (database), assertNotEq (host), assertNotEq (database), assertNotContains (host), assertNotContains (database)
 DuckDB	functions	sources: Integer written and Integer as Any, another	  refused DialectCapability [refused]: removeDuplicatesBy
 DuckDB	functions	sources: Integer as Any and Decimal written, the same	CONTRADICTS
-DuckDB	functions	sources: Integer as Any and Decimal written, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, distinct, removeDuplicates-by-a-function, assertEq (host), assertEq (database), assertNotContains (host), assertNotContains (database)
+DuckDB	functions	sources: Integer as Any and Decimal written, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicates-by-a-function, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	sources: Integer as Any and Decimal written, the same	  F [right]: eq, assertEq (host), assertEq (database)
 DuckDB	functions	sources: Integer as Any and Decimal written, the same	  refused DialectCapability [refused]: removeDuplicatesBy, union
 DuckDB	functions	sources: Integer as Any and Decimal written, the same	  F [wrong]: map-key-found, map-keys-are-one
 DuckDB	functions	sources: Integer as Any and Decimal written, the same	  refused NotImplementedException [refused]: assertNotEq (host), assertNotEq (database)
@@ -9924,7 +9941,8 @@ DuckDB	functions	sources: Integer as Any and Decimal written, another	  F [right
 DuckDB	functions	sources: Integer as Any and Decimal written, another	  refused DialectCapability [refused]: removeDuplicatesBy, union
 DuckDB	functions	sources: Integer as Any and Decimal written, another	  refused NotImplementedException [refused]: assertNotEq (host), assertNotEq (database)
 DuckDB	functions	sources: Decimal written and Integer as Any, the same	CONTRADICTS
-DuckDB	functions	sources: Decimal written and Integer as Any, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, distinct, removeDuplicates-by-a-function, union, map-key-found, assertEq (host), assertEq (database), assertNotContains (host), assertNotContains (database)
+DuckDB	functions	sources: Decimal written and Integer as Any, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicates-by-a-function, union, map-key-found, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	sources: Decimal written and Integer as Any, the same	  F [right]: eq, assertEq (host), assertEq (database)
 DuckDB	functions	sources: Decimal written and Integer as Any, the same	  refused DialectCapability [refused]: removeDuplicatesBy
 DuckDB	functions	sources: Decimal written and Integer as Any, the same	  F [wrong]: map-keys-are-one
 DuckDB	functions	sources: Decimal written and Integer as Any, the same	  refused NotImplementedException [refused]: assertNotEq (host), assertNotEq (database)
@@ -9986,7 +10004,8 @@ DuckDB	functions	sources: year written and Integer as Any	  refused NotImplement
 DuckDB	functions	sources: year written and Integer as Any	  refused DialectCapability [refused]: removeDuplicatesBy
 DuckDB	functions	sources: year written and Integer as Any	  error DataError [failed]: union, map-key-found
 DuckDB	functions	sources: Decimal as Any and Integer written, the same	CONTRADICTS
-DuckDB	functions	sources: Decimal as Any and Integer written, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, distinct, removeDuplicates-by-a-function, union, assertEq (host), assertEq (database), assertNotContains (host), assertNotContains (database)
+DuckDB	functions	sources: Decimal as Any and Integer written, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicates-by-a-function, union, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	sources: Decimal as Any and Integer written, the same	  F [right]: eq, assertEq (host), assertEq (database)
 DuckDB	functions	sources: Decimal as Any and Integer written, the same	  refused DialectCapability [refused]: removeDuplicatesBy
 DuckDB	functions	sources: Decimal as Any and Integer written, the same	  F [wrong]: map-key-found, map-keys-are-one
 DuckDB	functions	sources: Decimal as Any and Integer written, the same	  refused NotImplementedException [refused]: assertNotEq (host), assertNotEq (database)
@@ -9995,7 +10014,8 @@ DuckDB	functions	sources: Decimal as Any and Integer written, another	  F [right
 DuckDB	functions	sources: Decimal as Any and Integer written, another	  refused DialectCapability [refused]: removeDuplicatesBy
 DuckDB	functions	sources: Decimal as Any and Integer written, another	  refused NotImplementedException [refused]: assertNotEq (host), assertNotEq (database)
 DuckDB	functions	sources: Integer written and Decimal as Any, the same	CONTRADICTS
-DuckDB	functions	sources: Integer written and Decimal as Any, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, distinct, removeDuplicates-by-a-function, union, map-key-found, assertEq (host), assertEq (database), assertNotContains (host), assertNotContains (database)
+DuckDB	functions	sources: Integer written and Decimal as Any, the same	  T [right]: in, in-of-two, contains, not-contains, contains-computed, indexOf, in-inside-a-list-function, removeDuplicates, isDistinct, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), distinct, removeDuplicates-by-a-function, union, map-key-found, assertNotContains (host), assertNotContains (database)
+DuckDB	functions	sources: Integer written and Decimal as Any, the same	  F [right]: eq, assertEq (host), assertEq (database)
 DuckDB	functions	sources: Integer written and Decimal as Any, the same	  refused DialectCapability [refused]: removeDuplicatesBy
 DuckDB	functions	sources: Integer written and Decimal as Any, the same	  F [wrong]: map-keys-are-one
 DuckDB	functions	sources: Integer written and Decimal as Any, the same	  refused NotImplementedException [refused]: assertNotEq (host), assertNotEq (database)
@@ -10760,10 +10780,9 @@ H2	functions	pairs differ	  refused DialectCapability [refused]: hasSameElements
 H2	functions	pairs differ	  error NotImplementedException [failed]: assertEq (host)
 H2	functions	pairs differ	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 H2	functions	pairs, Integer and Decimal	CONTRADICTS
-H2	functions	pairs, Integer and Decimal	  F [wrong]: in, in-of-two, contains, not-contains, assertContains (database), assertNotContains (database)
+H2	functions	pairs, Integer and Decimal	  F [wrong]: in, in-of-two, contains, not-contains, assertContains (database), eq, assertNotContains (database)
 H2	functions	pairs, Integer and Decimal	  refused DialectCapability [refused]: hasSameElements, assertSameElements (database), map-key-found
 H2	functions	pairs, Integer and Decimal	  T [right]: assertSameElements (host), assertContains (host), assertNotContains (host)
-H2	functions	pairs, Integer and Decimal	  F [right]: eq
 H2	functions	pairs, Integer and Decimal	  error NotImplementedException [failed]: assertEq (host)
 H2	functions	pairs, Integer and Decimal	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 H2	functions	keyed instances, a key written at two scales	ANSWERED ONLY IN SOME PLACES
@@ -10800,7 +10819,8 @@ H2	functions	a child under its parent's type, and the child	  refused DialectCap
 H2	functions	a child under its parent's type, and the child	  F [right]: eq
 H2	functions	a child under its parent's type, and the child	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 H2	functions	int and decimal	ANSWERED ONLY IN SOME PLACES
-H2	functions	int and decimal	  T [right]: in, in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, assertEq (host), assertEq (database), assertNotContains (host), assertNotContains (database)
+H2	functions	int and decimal	  T [right]: in, in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), assertNotContains (host), assertNotContains (database)
+H2	functions	int and decimal	  F [right]: eq, assertEq (host), assertEq (database)
 H2	functions	int and decimal	  refused DialectCapability [refused]: map-key-found
 H2	functions	int and decimal	  refused NotImplementedException [refused]: assertNotEq (host), assertNotEq (database)
 H2	functions	decimal two scales	ANSWERED ONLY IN SOME PLACES
@@ -10848,7 +10868,8 @@ H2	functions	Number int and float	ANSWERED ONLY IN SOME PLACES
 H2	functions	Number int and float	  F [right]: in, in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, assertEq (host), assertEq (database), assertNotEq (host), assertNotEq (database), assertNotContains (host), assertNotContains (database)
 H2	functions	Number int and float	  refused DialectCapability [refused]: map-key-found
 H2	functions	Number int and decimal	ANSWERED ONLY IN SOME PLACES
-H2	functions	Number int and decimal	  T [right]: in, in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, assertEq (host), assertEq (database), assertNotContains (host), assertNotContains (database)
+H2	functions	Number int and decimal	  T [right]: in, in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), assertNotContains (host), assertNotContains (database)
+H2	functions	Number int and decimal	  F [right]: eq, assertEq (host), assertEq (database)
 H2	functions	Number int and decimal	  refused DialectCapability [refused]: map-key-found
 H2	functions	Number int and decimal	  refused NotImplementedException [refused]: assertNotEq (host), assertNotEq (database)
 H2	functions	Any same	ANSWERED ONLY IN SOME PLACES
@@ -10976,10 +10997,9 @@ H2	functions	grid: Integer in a Pair's first, another	  refused DialectCapabilit
 H2	functions	grid: Integer in a Pair's first, another	  error NotImplementedException [failed]: assertEq (host)
 H2	functions	grid: Integer in a Pair's first, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 H2	functions	grid: Decimal in a Pair's first, the same	CONTRADICTS
-H2	functions	grid: Decimal in a Pair's first, the same	  F [wrong]: in, in-of-two, contains, not-contains, assertContains (database), assertNotContains (database)
+H2	functions	grid: Decimal in a Pair's first, the same	  F [wrong]: in, in-of-two, contains, not-contains, assertContains (database), eq, assertNotContains (database)
 H2	functions	grid: Decimal in a Pair's first, the same	  refused DialectCapability [refused]: hasSameElements, assertSameElements (database), map-key-found
 H2	functions	grid: Decimal in a Pair's first, the same	  T [right]: assertSameElements (host), assertContains (host), assertNotContains (host)
-H2	functions	grid: Decimal in a Pair's first, the same	  F [right]: eq
 H2	functions	grid: Decimal in a Pair's first, the same	  error NotImplementedException [failed]: assertEq (host)
 H2	functions	grid: Decimal in a Pair's first, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 H2	functions	grid: Decimal in a Pair's first, another	FAILS SOMEWHERE
@@ -11080,10 +11100,9 @@ H2	functions	grid: child under its parent's type in a Pair's first, another	  F 
 H2	functions	grid: child under its parent's type in a Pair's first, another	  refused DialectCapability [refused]: in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), map-key-found, assertEq (host), assertNotContains (host), assertNotContains (database)
 H2	functions	grid: child under its parent's type in a Pair's first, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 H2	functions	grid: Pair in a Pair's first, the same	CONTRADICTS
-H2	functions	grid: Pair in a Pair's first, the same	  F [wrong]: in, in-of-two, contains, not-contains, assertContains (database), assertNotContains (database)
+H2	functions	grid: Pair in a Pair's first, the same	  F [wrong]: in, in-of-two, contains, not-contains, assertContains (database), eq, assertNotContains (database)
 H2	functions	grid: Pair in a Pair's first, the same	  refused DialectCapability [refused]: hasSameElements, assertSameElements (database), map-key-found
 H2	functions	grid: Pair in a Pair's first, the same	  T [right]: assertSameElements (host), assertContains (host), assertNotContains (host)
-H2	functions	grid: Pair in a Pair's first, the same	  F [right]: eq
 H2	functions	grid: Pair in a Pair's first, the same	  error NotImplementedException [failed]: assertEq (host)
 H2	functions	grid: Pair in a Pair's first, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 H2	functions	grid: Pair in a Pair's first, another	FAILS SOMEWHERE
@@ -11129,10 +11148,9 @@ H2	functions	grid: Integer in a Pair's second, another	  refused DialectCapabili
 H2	functions	grid: Integer in a Pair's second, another	  error NotImplementedException [failed]: assertEq (host)
 H2	functions	grid: Integer in a Pair's second, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 H2	functions	grid: Decimal in a Pair's second, the same	CONTRADICTS
-H2	functions	grid: Decimal in a Pair's second, the same	  F [wrong]: in, in-of-two, contains, not-contains, assertContains (database), assertNotContains (database)
+H2	functions	grid: Decimal in a Pair's second, the same	  F [wrong]: in, in-of-two, contains, not-contains, assertContains (database), eq, assertNotContains (database)
 H2	functions	grid: Decimal in a Pair's second, the same	  refused DialectCapability [refused]: hasSameElements, assertSameElements (database), map-key-found
 H2	functions	grid: Decimal in a Pair's second, the same	  T [right]: assertSameElements (host), assertContains (host), assertNotContains (host)
-H2	functions	grid: Decimal in a Pair's second, the same	  F [right]: eq
 H2	functions	grid: Decimal in a Pair's second, the same	  error NotImplementedException [failed]: assertEq (host)
 H2	functions	grid: Decimal in a Pair's second, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 H2	functions	grid: Decimal in a Pair's second, another	FAILS SOMEWHERE
@@ -11233,10 +11251,9 @@ H2	functions	grid: child under its parent's type in a Pair's second, another	  F
 H2	functions	grid: child under its parent's type in a Pair's second, another	  refused DialectCapability [refused]: in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), map-key-found, assertEq (host), assertNotContains (host), assertNotContains (database)
 H2	functions	grid: child under its parent's type in a Pair's second, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 H2	functions	grid: Pair in a Pair's second, the same	CONTRADICTS
-H2	functions	grid: Pair in a Pair's second, the same	  F [wrong]: in, in-of-two, contains, not-contains, assertContains (database), assertNotContains (database)
+H2	functions	grid: Pair in a Pair's second, the same	  F [wrong]: in, in-of-two, contains, not-contains, assertContains (database), eq, assertNotContains (database)
 H2	functions	grid: Pair in a Pair's second, the same	  refused DialectCapability [refused]: hasSameElements, assertSameElements (database), map-key-found
 H2	functions	grid: Pair in a Pair's second, the same	  T [right]: assertSameElements (host), assertContains (host), assertNotContains (host)
-H2	functions	grid: Pair in a Pair's second, the same	  F [right]: eq
 H2	functions	grid: Pair in a Pair's second, the same	  error NotImplementedException [failed]: assertEq (host)
 H2	functions	grid: Pair in a Pair's second, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 H2	functions	grid: Pair in a Pair's second, another	FAILS SOMEWHERE
@@ -11282,10 +11299,9 @@ H2	functions	grid: Integer in a Pair in a Pair, another	  refused DialectCapabil
 H2	functions	grid: Integer in a Pair in a Pair, another	  error NotImplementedException [failed]: assertEq (host)
 H2	functions	grid: Integer in a Pair in a Pair, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 H2	functions	grid: Decimal in a Pair in a Pair, the same	CONTRADICTS
-H2	functions	grid: Decimal in a Pair in a Pair, the same	  F [wrong]: in, in-of-two, contains, not-contains, assertContains (database), assertNotContains (database)
+H2	functions	grid: Decimal in a Pair in a Pair, the same	  F [wrong]: in, in-of-two, contains, not-contains, assertContains (database), eq, assertNotContains (database)
 H2	functions	grid: Decimal in a Pair in a Pair, the same	  refused DialectCapability [refused]: hasSameElements, assertSameElements (database), map-key-found
 H2	functions	grid: Decimal in a Pair in a Pair, the same	  T [right]: assertSameElements (host), assertContains (host), assertNotContains (host)
-H2	functions	grid: Decimal in a Pair in a Pair, the same	  F [right]: eq
 H2	functions	grid: Decimal in a Pair in a Pair, the same	  error NotImplementedException [failed]: assertEq (host)
 H2	functions	grid: Decimal in a Pair in a Pair, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 H2	functions	grid: Decimal in a Pair in a Pair, another	FAILS SOMEWHERE
@@ -11386,10 +11402,9 @@ H2	functions	grid: child under its parent's type in a Pair in a Pair, another	  
 H2	functions	grid: child under its parent's type in a Pair in a Pair, another	  refused DialectCapability [refused]: in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), map-key-found, assertEq (host), assertNotContains (host), assertNotContains (database)
 H2	functions	grid: child under its parent's type in a Pair in a Pair, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 H2	functions	grid: Pair in a Pair in a Pair, the same	CONTRADICTS
-H2	functions	grid: Pair in a Pair in a Pair, the same	  F [wrong]: in, in-of-two, contains, not-contains, assertContains (database), assertNotContains (database)
+H2	functions	grid: Pair in a Pair in a Pair, the same	  F [wrong]: in, in-of-two, contains, not-contains, assertContains (database), eq, assertNotContains (database)
 H2	functions	grid: Pair in a Pair in a Pair, the same	  refused DialectCapability [refused]: hasSameElements, assertSameElements (database), map-key-found
 H2	functions	grid: Pair in a Pair in a Pair, the same	  T [right]: assertSameElements (host), assertContains (host), assertNotContains (host)
-H2	functions	grid: Pair in a Pair in a Pair, the same	  F [right]: eq
 H2	functions	grid: Pair in a Pair in a Pair, the same	  error NotImplementedException [failed]: assertEq (host)
 H2	functions	grid: Pair in a Pair in a Pair, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 H2	functions	grid: Pair in a Pair in a Pair, another	FAILS SOMEWHERE
@@ -11661,10 +11676,9 @@ H2	functions	grid: Integer in a list in a list, another	  refused DialectCapabil
 H2	functions	grid: Integer in a list in a list, another	  error DataError [failed]: assertContains (host), assertEq (host), assertNotContains (host)
 H2	functions	grid: Integer in a list in a list, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 H2	functions	grid: Decimal in a list in a list, the same	A WRONG ANSWER SOMEWHERE
-H2	functions	grid: Decimal in a list in a list, the same	  F [wrong]: in, in-of-two, contains, not-contains
+H2	functions	grid: Decimal in a list in a list, the same	  F [wrong]: in, in-of-two, contains, not-contains, eq
 H2	functions	grid: Decimal in a list in a list, the same	  refused DialectCapability [refused]: hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (database), map-key-found, assertNotContains (database)
 H2	functions	grid: Decimal in a list in a list, the same	  error DataError [failed]: assertContains (host), assertEq (host), assertNotContains (host)
-H2	functions	grid: Decimal in a list in a list, the same	  F [right]: eq
 H2	functions	grid: Decimal in a list in a list, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 H2	functions	grid: Decimal in a list in a list, another	FAILS SOMEWHERE
 H2	functions	grid: Decimal in a list in a list, another	  F [right]: in, in-of-two, contains, not-contains, eq
@@ -11762,10 +11776,9 @@ H2	functions	grid: child under its parent's type in a list in a list, another	  
 H2	functions	grid: child under its parent's type in a list in a list, another	  F [right]: eq
 H2	functions	grid: child under its parent's type in a list in a list, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 H2	functions	grid: Pair in a list in a list, the same	CONTRADICTS
-H2	functions	grid: Pair in a list in a list, the same	  F [wrong]: in, in-of-two, contains, not-contains
+H2	functions	grid: Pair in a list in a list, the same	  F [wrong]: in, in-of-two, contains, not-contains, eq
 H2	functions	grid: Pair in a list in a list, the same	  refused DialectCapability [refused]: hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (database), map-key-found, assertNotContains (database)
 H2	functions	grid: Pair in a list in a list, the same	  T [right]: assertContains (host), assertNotContains (host)
-H2	functions	grid: Pair in a list in a list, the same	  F [right]: eq
 H2	functions	grid: Pair in a list in a list, the same	  error NotImplementedException [failed]: assertEq (host)
 H2	functions	grid: Pair in a list in a list, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 H2	functions	grid: Pair in a list in a list, another	FAILS SOMEWHERE
@@ -11808,10 +11821,9 @@ H2	functions	grid: Integer in a list in a list in a list, another	  refused Dial
 H2	functions	grid: Integer in a list in a list in a list, another	  error DataError [failed]: assertContains (host), assertEq (host), assertNotContains (host)
 H2	functions	grid: Integer in a list in a list in a list, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 H2	functions	grid: Decimal in a list in a list in a list, the same	A WRONG ANSWER SOMEWHERE
-H2	functions	grid: Decimal in a list in a list in a list, the same	  F [wrong]: in, in-of-two, contains, not-contains
+H2	functions	grid: Decimal in a list in a list in a list, the same	  F [wrong]: in, in-of-two, contains, not-contains, eq
 H2	functions	grid: Decimal in a list in a list in a list, the same	  refused DialectCapability [refused]: hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (database), map-key-found, assertNotContains (database)
 H2	functions	grid: Decimal in a list in a list in a list, the same	  error DataError [failed]: assertContains (host), assertEq (host), assertNotContains (host)
-H2	functions	grid: Decimal in a list in a list in a list, the same	  F [right]: eq
 H2	functions	grid: Decimal in a list in a list in a list, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 H2	functions	grid: Decimal in a list in a list in a list, another	FAILS SOMEWHERE
 H2	functions	grid: Decimal in a list in a list in a list, another	  F [right]: in, in-of-two, contains, not-contains, eq
@@ -11909,10 +11921,9 @@ H2	functions	grid: child under its parent's type in a list in a list in a list, 
 H2	functions	grid: child under its parent's type in a list in a list in a list, another	  F [right]: eq
 H2	functions	grid: child under its parent's type in a list in a list in a list, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 H2	functions	grid: Pair in a list in a list in a list, the same	CONTRADICTS
-H2	functions	grid: Pair in a list in a list in a list, the same	  F [wrong]: in, in-of-two, contains, not-contains
+H2	functions	grid: Pair in a list in a list in a list, the same	  F [wrong]: in, in-of-two, contains, not-contains, eq
 H2	functions	grid: Pair in a list in a list in a list, the same	  refused DialectCapability [refused]: hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (database), map-key-found, assertNotContains (database)
 H2	functions	grid: Pair in a list in a list in a list, the same	  T [right]: assertContains (host), assertNotContains (host)
-H2	functions	grid: Pair in a list in a list in a list, the same	  F [right]: eq
 H2	functions	grid: Pair in a list in a list in a list, the same	  error NotImplementedException [failed]: assertEq (host)
 H2	functions	grid: Pair in a list in a list in a list, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 H2	functions	grid: Pair in a list in a list in a list, another	FAILS SOMEWHERE
@@ -11955,9 +11966,8 @@ H2	functions	grid: Integer in a list in a Pair, another	  refused DialectCapabil
 H2	functions	grid: Integer in a list in a Pair, another	  error NotImplementedException [failed]: assertEq (host)
 H2	functions	grid: Integer in a list in a Pair, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 H2	functions	grid: Decimal in a list in a Pair, the same	A WRONG ANSWER SOMEWHERE
-H2	functions	grid: Decimal in a list in a Pair, the same	  F [wrong]: in, in-of-two, contains, not-contains, assertContains (host), assertContains (database), assertNotContains (host), assertNotContains (database)
+H2	functions	grid: Decimal in a list in a Pair, the same	  F [wrong]: in, in-of-two, contains, not-contains, assertContains (host), assertContains (database), eq, assertNotContains (host), assertNotContains (database)
 H2	functions	grid: Decimal in a list in a Pair, the same	  refused DialectCapability [refused]: hasSameElements, assertSameElements (host), assertSameElements (database), map-key-found
-H2	functions	grid: Decimal in a list in a Pair, the same	  F [right]: eq
 H2	functions	grid: Decimal in a list in a Pair, the same	  error NotImplementedException [failed]: assertEq (host)
 H2	functions	grid: Decimal in a list in a Pair, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 H2	functions	grid: Decimal in a list in a Pair, another	FAILS SOMEWHERE
@@ -12056,9 +12066,8 @@ H2	functions	grid: child under its parent's type in a list in a Pair, another	  
 H2	functions	grid: child under its parent's type in a list in a Pair, another	  F [right]: eq
 H2	functions	grid: child under its parent's type in a list in a Pair, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 H2	functions	grid: Pair in a list in a Pair, the same	A WRONG ANSWER SOMEWHERE
-H2	functions	grid: Pair in a list in a Pair, the same	  F [wrong]: in, in-of-two, contains, not-contains, assertContains (host), assertContains (database), assertNotContains (host), assertNotContains (database)
+H2	functions	grid: Pair in a list in a Pair, the same	  F [wrong]: in, in-of-two, contains, not-contains, assertContains (host), assertContains (database), eq, assertNotContains (host), assertNotContains (database)
 H2	functions	grid: Pair in a list in a Pair, the same	  refused DialectCapability [refused]: hasSameElements, assertSameElements (host), assertSameElements (database), map-key-found
-H2	functions	grid: Pair in a list in a Pair, the same	  F [right]: eq
 H2	functions	grid: Pair in a list in a Pair, the same	  error NotImplementedException [failed]: assertEq (host)
 H2	functions	grid: Pair in a list in a Pair, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 H2	functions	grid: Pair in a list in a Pair, another	FAILS SOMEWHERE
@@ -12554,7 +12563,8 @@ H2	functions	grid: object keyed by a list in a map in a Pair, another	  refused 
 H2	functions	grid: object keyed by a list in a map in a Pair, another	  error DataError [failed]: eq
 H2	functions	grid: object keyed by a list in a map in a Pair, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 H2	functions	types: Integer and Decimal, written, the same	ANSWERED ONLY IN SOME PLACES
-H2	functions	types: Integer and Decimal, written, the same	  T [right]: in, in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, assertEq (host), assertEq (database), assertNotContains (host), assertNotContains (database)
+H2	functions	types: Integer and Decimal, written, the same	  T [right]: in, in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), assertNotContains (host), assertNotContains (database)
+H2	functions	types: Integer and Decimal, written, the same	  F [right]: eq, assertEq (host), assertEq (database)
 H2	functions	types: Integer and Decimal, written, the same	  refused DialectCapability [refused]: map-key-found
 H2	functions	types: Integer and Decimal, written, the same	  refused NotImplementedException [refused]: assertNotEq (host), assertNotEq (database)
 H2	functions	types: Integer and Decimal, written, another	ANSWERED ONLY IN SOME PLACES
@@ -12562,7 +12572,8 @@ H2	functions	types: Integer and Decimal, written, another	  F [right]: in, in-of
 H2	functions	types: Integer and Decimal, written, another	  refused DialectCapability [refused]: map-key-found
 H2	functions	types: Integer and Decimal, written, another	  refused NotImplementedException [refused]: assertNotEq (host), assertNotEq (database)
 H2	functions	types: Decimal and Integer, written, the same	ANSWERED ONLY IN SOME PLACES
-H2	functions	types: Decimal and Integer, written, the same	  T [right]: in, in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, assertEq (host), assertEq (database), assertNotContains (host), assertNotContains (database)
+H2	functions	types: Decimal and Integer, written, the same	  T [right]: in, in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), assertNotContains (host), assertNotContains (database)
+H2	functions	types: Decimal and Integer, written, the same	  F [right]: eq, assertEq (host), assertEq (database)
 H2	functions	types: Decimal and Integer, written, the same	  refused DialectCapability [refused]: map-key-found
 H2	functions	types: Decimal and Integer, written, the same	  refused NotImplementedException [refused]: assertNotEq (host), assertNotEq (database)
 H2	functions	types: Decimal and Integer, written, another	ANSWERED ONLY IN SOME PLACES
@@ -12917,7 +12928,8 @@ H2	functions	types: Integer and Integer, as Number, another	ANSWERED ONLY IN SOM
 H2	functions	types: Integer and Integer, as Number, another	  F [right]: in, in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, assertEq (host), assertEq (database), assertNotEq (host), assertNotEq (database), assertNotContains (host), assertNotContains (database)
 H2	functions	types: Integer and Integer, as Number, another	  refused DialectCapability [refused]: map-key-found
 H2	functions	types: Integer and Decimal, as Number, the same	ANSWERED ONLY IN SOME PLACES
-H2	functions	types: Integer and Decimal, as Number, the same	  T [right]: in, in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, assertEq (host), assertEq (database), assertNotContains (host), assertNotContains (database)
+H2	functions	types: Integer and Decimal, as Number, the same	  T [right]: in, in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), assertNotContains (host), assertNotContains (database)
+H2	functions	types: Integer and Decimal, as Number, the same	  F [right]: eq, assertEq (host), assertEq (database)
 H2	functions	types: Integer and Decimal, as Number, the same	  refused DialectCapability [refused]: map-key-found
 H2	functions	types: Integer and Decimal, as Number, the same	  refused NotImplementedException [refused]: assertNotEq (host), assertNotEq (database)
 H2	functions	types: Integer and Decimal, as Number, another	ANSWERED ONLY IN SOME PLACES
@@ -12928,7 +12940,8 @@ H2	functions	types: Integer and Float, as Number	ANSWERED ONLY IN SOME PLACES
 H2	functions	types: Integer and Float, as Number	  F [right]: in, in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, assertEq (host), assertEq (database), assertNotEq (host), assertNotEq (database), assertNotContains (host), assertNotContains (database)
 H2	functions	types: Integer and Float, as Number	  refused DialectCapability [refused]: map-key-found
 H2	functions	types: Decimal and Integer, as Number, the same	ANSWERED ONLY IN SOME PLACES
-H2	functions	types: Decimal and Integer, as Number, the same	  T [right]: in, in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, assertEq (host), assertEq (database), assertNotContains (host), assertNotContains (database)
+H2	functions	types: Decimal and Integer, as Number, the same	  T [right]: in, in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), assertNotContains (host), assertNotContains (database)
+H2	functions	types: Decimal and Integer, as Number, the same	  F [right]: eq, assertEq (host), assertEq (database)
 H2	functions	types: Decimal and Integer, as Number, the same	  refused DialectCapability [refused]: map-key-found
 H2	functions	types: Decimal and Integer, as Number, the same	  refused NotImplementedException [refused]: assertNotEq (host), assertNotEq (database)
 H2	functions	types: Decimal and Integer, as Number, another	ANSWERED ONLY IN SOME PLACES
@@ -13005,7 +13018,8 @@ H2	functions	types: Integer and Integer, as Any, another	  refused DialectCapabi
 H2	functions	types: Integer and Integer, as Any, another	  F [right]: in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertContains (host), eq, assertEq (host), assertEq (database), assertNotEq (host), assertNotEq (database), assertNotContains (host)
 H2	functions	types: Integer and Decimal, as Any, the same	ANSWERED ONLY IN SOME PLACES
 H2	functions	types: Integer and Decimal, as Any, the same	  refused DialectCapability [refused]: in, assertSameElements (database), assertContains (database), map-key-found, assertNotContains (database)
-H2	functions	types: Integer and Decimal, as Any, the same	  T [right]: in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertContains (host), eq, assertEq (host), assertEq (database), assertNotContains (host)
+H2	functions	types: Integer and Decimal, as Any, the same	  T [right]: in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertContains (host), assertNotContains (host)
+H2	functions	types: Integer and Decimal, as Any, the same	  F [right]: eq, assertEq (host), assertEq (database)
 H2	functions	types: Integer and Decimal, as Any, the same	  refused NotImplementedException [refused]: assertNotEq (host), assertNotEq (database)
 H2	functions	types: Integer and Decimal, as Any, another	ANSWERED ONLY IN SOME PLACES
 H2	functions	types: Integer and Decimal, as Any, another	  refused DialectCapability [refused]: in, assertSameElements (database), assertContains (database), map-key-found, assertNotContains (database)
@@ -13035,7 +13049,8 @@ H2	functions	types: Integer and year, as Any	  F [right]: in, in-of-two, contain
 H2	functions	types: Integer and year, as Any	  refused DialectCapability [refused]: assertSameElements (database), assertContains (database), map-key-found, assertNotContains (database)
 H2	functions	types: Decimal and Integer, as Any, the same	ANSWERED ONLY IN SOME PLACES
 H2	functions	types: Decimal and Integer, as Any, the same	  refused DialectCapability [refused]: in, assertSameElements (database), assertContains (database), map-key-found, assertNotContains (database)
-H2	functions	types: Decimal and Integer, as Any, the same	  T [right]: in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertContains (host), eq, assertEq (host), assertEq (database), assertNotContains (host)
+H2	functions	types: Decimal and Integer, as Any, the same	  T [right]: in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertContains (host), assertNotContains (host)
+H2	functions	types: Decimal and Integer, as Any, the same	  F [right]: eq, assertEq (host), assertEq (database)
 H2	functions	types: Decimal and Integer, as Any, the same	  refused NotImplementedException [refused]: assertNotEq (host), assertNotEq (database)
 H2	functions	types: Decimal and Integer, as Any, another	ANSWERED ONLY IN SOME PLACES
 H2	functions	types: Decimal and Integer, as Any, another	  refused DialectCapability [refused]: in, assertSameElements (database), assertContains (database), map-key-found, assertNotContains (database)
@@ -13844,7 +13859,8 @@ H2	functions	sources: Integer written and Integer as Number, another	ANSWERED ON
 H2	functions	sources: Integer written and Integer as Number, another	  F [right]: in, in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, assertEq (host), assertEq (database), assertNotEq (host), assertNotEq (database), assertNotContains (host), assertNotContains (database)
 H2	functions	sources: Integer written and Integer as Number, another	  refused DialectCapability [refused]: map-key-found
 H2	functions	sources: Integer as Number and Decimal written, the same	ANSWERED ONLY IN SOME PLACES
-H2	functions	sources: Integer as Number and Decimal written, the same	  T [right]: in, in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, assertEq (host), assertEq (database), assertNotContains (host), assertNotContains (database)
+H2	functions	sources: Integer as Number and Decimal written, the same	  T [right]: in, in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), assertNotContains (host), assertNotContains (database)
+H2	functions	sources: Integer as Number and Decimal written, the same	  F [right]: eq, assertEq (host), assertEq (database)
 H2	functions	sources: Integer as Number and Decimal written, the same	  refused DialectCapability [refused]: map-key-found
 H2	functions	sources: Integer as Number and Decimal written, the same	  refused NotImplementedException [refused]: assertNotEq (host), assertNotEq (database)
 H2	functions	sources: Integer as Number and Decimal written, another	ANSWERED ONLY IN SOME PLACES
@@ -13852,7 +13868,8 @@ H2	functions	sources: Integer as Number and Decimal written, another	  F [right]
 H2	functions	sources: Integer as Number and Decimal written, another	  refused DialectCapability [refused]: map-key-found
 H2	functions	sources: Integer as Number and Decimal written, another	  refused NotImplementedException [refused]: assertNotEq (host), assertNotEq (database)
 H2	functions	sources: Decimal written and Integer as Number, the same	ANSWERED ONLY IN SOME PLACES
-H2	functions	sources: Decimal written and Integer as Number, the same	  T [right]: in, in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, assertEq (host), assertEq (database), assertNotContains (host), assertNotContains (database)
+H2	functions	sources: Decimal written and Integer as Number, the same	  T [right]: in, in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), assertNotContains (host), assertNotContains (database)
+H2	functions	sources: Decimal written and Integer as Number, the same	  F [right]: eq, assertEq (host), assertEq (database)
 H2	functions	sources: Decimal written and Integer as Number, the same	  refused DialectCapability [refused]: map-key-found
 H2	functions	sources: Decimal written and Integer as Number, the same	  refused NotImplementedException [refused]: assertNotEq (host), assertNotEq (database)
 H2	functions	sources: Decimal written and Integer as Number, another	ANSWERED ONLY IN SOME PLACES
@@ -13902,7 +13919,8 @@ H2	functions	sources: year written and Integer as Number	ANSWERED ONLY IN SOME P
 H2	functions	sources: year written and Integer as Number	  refused ModelException [right]: in, in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, assertEq (host), assertEq (database), assertNotEq (host), assertNotEq (database), assertNotContains (host), assertNotContains (database)
 H2	functions	sources: year written and Integer as Number	  refused DialectCapability [refused]: map-key-found
 H2	functions	sources: Decimal as Number and Integer written, the same	ANSWERED ONLY IN SOME PLACES
-H2	functions	sources: Decimal as Number and Integer written, the same	  T [right]: in, in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, assertEq (host), assertEq (database), assertNotContains (host), assertNotContains (database)
+H2	functions	sources: Decimal as Number and Integer written, the same	  T [right]: in, in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), assertNotContains (host), assertNotContains (database)
+H2	functions	sources: Decimal as Number and Integer written, the same	  F [right]: eq, assertEq (host), assertEq (database)
 H2	functions	sources: Decimal as Number and Integer written, the same	  refused DialectCapability [refused]: map-key-found
 H2	functions	sources: Decimal as Number and Integer written, the same	  refused NotImplementedException [refused]: assertNotEq (host), assertNotEq (database)
 H2	functions	sources: Decimal as Number and Integer written, another	ANSWERED ONLY IN SOME PLACES
@@ -13910,7 +13928,8 @@ H2	functions	sources: Decimal as Number and Integer written, another	  F [right]
 H2	functions	sources: Decimal as Number and Integer written, another	  refused DialectCapability [refused]: map-key-found
 H2	functions	sources: Decimal as Number and Integer written, another	  refused NotImplementedException [refused]: assertNotEq (host), assertNotEq (database)
 H2	functions	sources: Integer written and Decimal as Number, the same	ANSWERED ONLY IN SOME PLACES
-H2	functions	sources: Integer written and Decimal as Number, the same	  T [right]: in, in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, assertEq (host), assertEq (database), assertNotContains (host), assertNotContains (database)
+H2	functions	sources: Integer written and Decimal as Number, the same	  T [right]: in, in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), assertNotContains (host), assertNotContains (database)
+H2	functions	sources: Integer written and Decimal as Number, the same	  F [right]: eq, assertEq (host), assertEq (database)
 H2	functions	sources: Integer written and Decimal as Number, the same	  refused DialectCapability [refused]: map-key-found
 H2	functions	sources: Integer written and Decimal as Number, the same	  refused NotImplementedException [refused]: assertNotEq (host), assertNotEq (database)
 H2	functions	sources: Integer written and Decimal as Number, another	ANSWERED ONLY IN SOME PLACES
@@ -14233,8 +14252,9 @@ H2	functions	sources: Integer written and Integer as Any, another	ANSWERED ONLY 
 H2	functions	sources: Integer written and Integer as Any, another	  refused DialectCapability [refused]: in, assertSameElements (database), assertContains (database), map-key-found, assertNotContains (database)
 H2	functions	sources: Integer written and Integer as Any, another	  F [right]: in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertContains (host), eq, assertEq (host), assertEq (database), assertNotEq (host), assertNotEq (database), assertNotContains (host)
 H2	functions	sources: Integer as Any and Decimal written, the same	ANSWERED ONLY IN SOME PLACES
-H2	functions	sources: Integer as Any and Decimal written, the same	  T [right]: in, in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertContains (host), assertContains (database), eq, assertEq (host), assertEq (database), assertNotContains (host), assertNotContains (database)
+H2	functions	sources: Integer as Any and Decimal written, the same	  T [right]: in, in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertContains (host), assertContains (database), assertNotContains (host), assertNotContains (database)
 H2	functions	sources: Integer as Any and Decimal written, the same	  refused DialectCapability [refused]: assertSameElements (database), map-key-found
+H2	functions	sources: Integer as Any and Decimal written, the same	  F [right]: eq, assertEq (host), assertEq (database)
 H2	functions	sources: Integer as Any and Decimal written, the same	  refused NotImplementedException [refused]: assertNotEq (host), assertNotEq (database)
 H2	functions	sources: Integer as Any and Decimal written, another	ANSWERED ONLY IN SOME PLACES
 H2	functions	sources: Integer as Any and Decimal written, another	  F [right]: in, in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertContains (host), assertContains (database), eq, assertEq (host), assertEq (database), assertNotContains (host), assertNotContains (database)
@@ -14242,7 +14262,8 @@ H2	functions	sources: Integer as Any and Decimal written, another	  refused Dial
 H2	functions	sources: Integer as Any and Decimal written, another	  refused NotImplementedException [refused]: assertNotEq (host), assertNotEq (database)
 H2	functions	sources: Decimal written and Integer as Any, the same	ANSWERED ONLY IN SOME PLACES
 H2	functions	sources: Decimal written and Integer as Any, the same	  refused DialectCapability [refused]: in, assertSameElements (database), assertContains (database), map-key-found, assertNotContains (database)
-H2	functions	sources: Decimal written and Integer as Any, the same	  T [right]: in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertContains (host), eq, assertEq (host), assertEq (database), assertNotContains (host)
+H2	functions	sources: Decimal written and Integer as Any, the same	  T [right]: in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertContains (host), assertNotContains (host)
+H2	functions	sources: Decimal written and Integer as Any, the same	  F [right]: eq, assertEq (host), assertEq (database)
 H2	functions	sources: Decimal written and Integer as Any, the same	  refused NotImplementedException [refused]: assertNotEq (host), assertNotEq (database)
 H2	functions	sources: Decimal written and Integer as Any, another	ANSWERED ONLY IN SOME PLACES
 H2	functions	sources: Decimal written and Integer as Any, another	  refused DialectCapability [refused]: in, assertSameElements (database), assertContains (database), map-key-found, assertNotContains (database)
@@ -14293,8 +14314,9 @@ H2	functions	sources: year written and Integer as Any	ANSWERED ONLY IN SOME PLAC
 H2	functions	sources: year written and Integer as Any	  F [right]: in, in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertContains (host), eq, assertEq (host), assertEq (database), assertNotEq (host), assertNotEq (database), assertNotContains (host)
 H2	functions	sources: year written and Integer as Any	  refused DialectCapability [refused]: assertSameElements (database), assertContains (database), map-key-found, assertNotContains (database)
 H2	functions	sources: Decimal as Any and Integer written, the same	ANSWERED ONLY IN SOME PLACES
-H2	functions	sources: Decimal as Any and Integer written, the same	  T [right]: in, in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertContains (host), assertContains (database), eq, assertEq (host), assertEq (database), assertNotContains (host), assertNotContains (database)
+H2	functions	sources: Decimal as Any and Integer written, the same	  T [right]: in, in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertContains (host), assertContains (database), assertNotContains (host), assertNotContains (database)
 H2	functions	sources: Decimal as Any and Integer written, the same	  refused DialectCapability [refused]: assertSameElements (database), map-key-found
+H2	functions	sources: Decimal as Any and Integer written, the same	  F [right]: eq, assertEq (host), assertEq (database)
 H2	functions	sources: Decimal as Any and Integer written, the same	  refused NotImplementedException [refused]: assertNotEq (host), assertNotEq (database)
 H2	functions	sources: Decimal as Any and Integer written, another	ANSWERED ONLY IN SOME PLACES
 H2	functions	sources: Decimal as Any and Integer written, another	  F [right]: in, in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertContains (host), assertContains (database), eq, assertEq (host), assertEq (database), assertNotContains (host), assertNotContains (database)
@@ -14302,7 +14324,8 @@ H2	functions	sources: Decimal as Any and Integer written, another	  refused Dial
 H2	functions	sources: Decimal as Any and Integer written, another	  refused NotImplementedException [refused]: assertNotEq (host), assertNotEq (database)
 H2	functions	sources: Integer written and Decimal as Any, the same	ANSWERED ONLY IN SOME PLACES
 H2	functions	sources: Integer written and Decimal as Any, the same	  refused DialectCapability [refused]: in, assertSameElements (database), assertContains (database), map-key-found, assertNotContains (database)
-H2	functions	sources: Integer written and Decimal as Any, the same	  T [right]: in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertContains (host), eq, assertEq (host), assertEq (database), assertNotContains (host)
+H2	functions	sources: Integer written and Decimal as Any, the same	  T [right]: in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertContains (host), assertNotContains (host)
+H2	functions	sources: Integer written and Decimal as Any, the same	  F [right]: eq, assertEq (host), assertEq (database)
 H2	functions	sources: Integer written and Decimal as Any, the same	  refused NotImplementedException [refused]: assertNotEq (host), assertNotEq (database)
 H2	functions	sources: Integer written and Decimal as Any, another	ANSWERED ONLY IN SOME PLACES
 H2	functions	sources: Integer written and Decimal as Any, another	  refused DialectCapability [refused]: in, assertSameElements (database), assertContains (database), map-key-found, assertNotContains (database)
@@ -15190,10 +15213,9 @@ H2	functions	objects: child under its parent's type, another	  refused DialectCa
 H2	functions	objects: child under its parent's type, another	  unjudged [refused]: assertSameElements (database)
 H2	functions	objects: child under its parent's type, another	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 H2	functions	objects: Pair, the same	CONTRADICTS
-H2	functions	objects: Pair, the same	  F [wrong]: in, in-of-two, contains, not-contains, assertContains (database), assertNotContains (database)
+H2	functions	objects: Pair, the same	  F [wrong]: in, in-of-two, contains, not-contains, assertContains (database), eq, assertNotContains (database)
 H2	functions	objects: Pair, the same	  refused DialectCapability [refused]: hasSameElements, assertSameElements (database), map-key-found
 H2	functions	objects: Pair, the same	  T [right]: assertSameElements (host), assertContains (host), assertNotContains (host)
-H2	functions	objects: Pair, the same	  F [right]: eq
 H2	functions	objects: Pair, the same	  error NotImplementedException [failed]: assertEq (host)
 H2	functions	objects: Pair, the same	  refused NotImplementedException [refused]: assertEq (database), assertNotEq (host), assertNotEq (database)
 H2	functions	objects: Pair, another	FAILS SOMEWHERE
@@ -15243,7 +15265,7 @@ H2	functions	objects: eq of two keyed objects written alike	ANSWERED ONLY IN SOM
 H2	functions	objects: eq of two keyed objects written alike	  F [right]: in, in-of-two, contains, not-contains, hasSameElements, assertContains (host), eq, assertNotContains (host)
 H2	functions	objects: eq of two keyed objects written alike	  refused DialectCapability [refused]: assertSameElements (host), assertSameElements (database), assertContains (database), map-key-found, assertEq (host), assertEq (database), assertNotEq (host), assertNotEq (database), assertNotContains (database)
 H2	functions	objects: eq of a whole number and a Decimal	ANSWERED ONLY IN SOME PLACES
-H2	functions	objects: eq of a whole number and a Decimal	  T [right]: in, in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, assertEq (host), assertEq (database), assertNotEq (host), assertNotEq (database), assertNotContains (host), assertNotContains (database)
+H2	functions	objects: eq of a whole number and a Decimal	  F [right]: in, in-of-two, contains, not-contains, hasSameElements, assertSameElements (host), assertSameElements (database), assertContains (host), assertContains (database), eq, assertEq (host), assertEq (database), assertNotEq (host), assertNotEq (database), assertNotContains (host), assertNotContains (database)
 H2	functions	objects: eq of a whole number and a Decimal	  refused DialectCapability [refused]: map-key-found
 *	store	(places)	filter, filter-not, filter-not-equal, filter-and, filter-if, filter-function-any, value, value-not, value-if
 *	store	two integer columns	expected 1,5: $r.i == $r.i2

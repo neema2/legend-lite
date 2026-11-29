@@ -666,3 +666,12 @@ legend-engine writes no check for these, so the database answers. Lite raises Pu
   date's written precision is part of its value. None of these is legend-engine's midnight.
 - **What to do:** write the date-time in full (`%2015-04-16T14:00:00`); every door and legend-engine then agree.
 - Register S434 (the snapshot) and S435 (the memberships).
+
+### 30. `eq` of two Pairs or Lists built apart (the one-equality plan, 2026-11-29)
+- **You write** `eq(pair(1, 'a'), pair(1, 'a'))`, or `eq` of two Lists or two maps, each side built on its own.
+- **legend-pure** (read in its sources) answers false: `eq` is identity for an instance, and a Pair or a List is one.
+- **Lite** answers by the two values, as `==` does: true here. It holds no identity for a written container.
+- **The same in both:** `eq` of two objects of a class written apart is false, whatever their keys; `eq` of two
+  primitives needs the same type and the same value, so `eq(1, 1D)` is false where `1 == 1D` is true.
+- **What to do:** use `==` where you mean "the same value"; nothing in lite answers "the same Pair instance".
+- Register S436.

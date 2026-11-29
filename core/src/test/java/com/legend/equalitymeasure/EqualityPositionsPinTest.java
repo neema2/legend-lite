@@ -102,7 +102,8 @@ class EqualityPositionsPinTest {
             // moved. On DuckDB the same comparisons stay wrong in the other places of their lines
             // (removeDuplicatesBy, a map's keys), which must compare by keys and do not yet
             // H2 {2,303, 57, 37} -> {2,304, 49, 29} (2026-11-29, the same step). The wrong lines and the
-            // contradictions fall. THE FIRST NUMBER RISES BY ONE, to the user: a written map's lookup by a Float key
+            // contradictions fall. THE FIRST NUMBER RISES BY ONE, on the user's word (2026-11-29, to this pin put to
+            // them with its reason: "Yes to all decision"): a written map's lookup by a Float key
             // of another written value ("float differ", "Float and Float, written, another") was answered by the
             // compiler comparing the two written tokens, which the fold rule forbids for a Float; it is the
             // database's lookup now, and H2 refuses a map's lookup by name (its lists and maps are deferred: the

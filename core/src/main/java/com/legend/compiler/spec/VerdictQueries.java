@@ -544,6 +544,13 @@ public final class VerdictQueries {
                 List.of(actual, expected), Type.Primitive.BOOLEAN));
     }
 
+    /** {@code eq(actual, expected)} over the two sides as they are typed: what an {@code assertEq} means where
+     *  {@code eq} is not {@code ==} (an Integer beside a Decimal: the same type and the same value). */
+    public static TypedSpec eqOf(TypedSpec expected, TypedSpec actual, SpecCompiler specs) {
+        return specs.comparedAsInAQuery(declared(specs, com.legend.builtin.Pure.EQ__ANY_1__ANY_1,
+                List.of(actual, expected), Type.Primitive.BOOLEAN));
+    }
+
     /** {@code contains(collection, value)} over the two sides as they are typed: the membership an
      *  {@code assertContains} means ({@link #sameSides}'s, for one value among many). */
     public static TypedSpec contained(TypedSpec collection, TypedSpec value, SpecCompiler specs) {

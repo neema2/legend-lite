@@ -24,6 +24,7 @@ is true for both: exact with exact by value.
 **What this settles for lite.** `eq` over two keyed objects is identity: lite answers so already, and the grid's
 expected answer for the `eq` place over objects was wrong. `removeDuplicatesBy`, `removeDuplicates` with a function
 of `==`, and a map's keys must compare a keyed object by its keys: lite compares every field there today, which is
-wrong. **Open, for the user:** `eq` over two written Pairs or Lists is identity in Pure (false for two built
-apart); lite has no identity for them and answers by their values; and `eq(1, 1D)`, false in Pure, is true in lite
-(it takes `==`'s number rule).
+wrong. **Ruled by the user, 2026-11-29 ("Yes to all decision", to both put that day with a recommendation each):**
+`eq(1, 1D)` is false in lite as in Pure -- `eq` is the same type and the same value (`lowering/EqSame.eq`; `1 == 1D`
+stays true, exact with exact by value). `eq` over two written Pairs or Lists built apart stays by their values in
+lite, which holds no identity for a written value (Pure: identity, false): register S436.
