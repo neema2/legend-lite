@@ -295,45 +295,40 @@ final class MixedEncoding {
         return compacts(c) ? tl.withPositions(TaggedLists.presentPositions(tl)) : tl;
     }
 
-    /** A NUMBER-LUB literal mix ({@code [25.0, 1]}, {@code [342, 5.0, -2.0, 171, 1]}: two or more distinct numeric
-     *  kinds, every element a literal) as a tagged list, read from its variant-carried lowering; null for any other
-     *  shape (the caller keeps its lane). Elsewhere such a list keeps the variant carrier (arithmetic and the
-     *  aggregates type on it); a root, a sort or a dedup reads it as its kinds. */
-    static @com.legend.base.Nullable SqlExpr.TaggedList mixedNumericLiteral(TypedSpec spec, SqlExpr lowered) {
+    /** A written list of two or more number kinds ({@code [25.0, 1]}, {@code [$x.price * 2, 1]}: each element one
+     *  value at most, of a kind the query's text gives) as a tagged list, read from its lowering; null for any other
+     *  shape. A root, a sort, a dedup or a comparison reads it as its kinds. (Until 2026-11-29 an all-literal list
+     *  alone: a computed Float beside a whole number was one promoted array, the whole number a Float in it.) */
+    static @com.legend.base.Nullable SqlExpr.TaggedList mixedNumbers(TypedSpec spec, SqlExpr lowered) {
         if (!(spec instanceof TypedCollection c) || !(lowered instanceof SqlExpr.ArrayLit la)
                 || c.elements().size() < 2 || la.elements().size() != c.elements().size()
                 || c.info().type() != Type.Primitive.NUMBER) {
             return null;
         }
         Set<Type> kinds = new HashSet<>();
+        boolean written = true;
         for (int i = 0; i < c.elements().size(); i++) {
             Type t = EqForm.held(c.elements().get(i)).info().type();
             Type kind = t instanceof Type.PrecisionDecimal ? Type.Primitive.DECIMAL : t;
             if ((kind != Type.Primitive.INTEGER && kind != Type.Primitive.FLOAT && kind != Type.Primitive.DECIMAL)
-                    || !isNumericLiteral(unwrapVariant(la.elements().get(i)))) {
+                    || !Stamps.atMostOne(c.elements().get(i))) {
                 return null;
             }
             kinds.add(kind);
+            written &= isNumericLiteral(unwrapVariant(la.elements().get(i)));
         }
-        return kinds.size() < 2 ? null : taggedList(c, la.elements());
+        SqlExpr.TaggedList tl = kinds.size() < 2 ? null : taggedList(c, la.elements());
+        // (a computed element is read wherever the list is, by its presence, so one that raises does raise: two
+        // kinds are told apart by the kinds alone, and the error was lost; a list that compacts reads them already)
+        return tl == null || written || compacts(c) ? tl : tl.withPositions(TaggedLists.presentPositions(tl));
     }
 
-    /** A lowered element that is a number written in the query: a literal, or one negated ({@code -2.0} is Pure's
-     *  {@code minus(2.0)}, a call over a literal). */
+    /** A lowered element that is a number written in the query: a literal, or one negated ({@code -2.0}). */
     private static boolean isNumericLiteral(SqlExpr x) {
-        if (x instanceof SqlExpr.IntLit || x instanceof SqlExpr.FloatLit || x instanceof SqlExpr.DecimalLit) {
-            return true;
-        }
-        if (x instanceof SqlExpr.Cast c) {
-            return isNumericLiteral(c.value());
-        }
-        // a negated literal (-2.0 is minus(2.0)); a binary minus over literals (5 - 2) is arithmetic, not a number
-        // written in the query (the L1 audit, 2026-10-29)
-        if (x instanceof SqlExpr.Call call && call.args().size() == 1
-                && (call.fn() == SqlFn.NEGATE || call.fn() == SqlFn.MINUS)) {
-            return isNumericLiteral(call.args().get(0));
-        }
-        return false;
+        return x instanceof SqlExpr.IntLit || x instanceof SqlExpr.FloatLit || x instanceof SqlExpr.DecimalLit
+                || x instanceof SqlExpr.Cast c && isNumericLiteral(c.value())
+                || x instanceof SqlExpr.Call call && call.args().size() == 1
+                && (call.fn() == SqlFn.NEGATE || call.fn() == SqlFn.MINUS) && isNumericLiteral(call.args().get(0));
     }
 
     /** An element's rank for a mixed list's order (the engine's compare over mixed kinds: numbers, then dates,

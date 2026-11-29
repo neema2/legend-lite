@@ -3,6 +3,7 @@
 
 package com.legend.lowering;
 
+import com.legend.compiler.element.type.EqualityFacts;
 import com.legend.compiler.element.type.Type;
 import com.legend.compiler.spec.typed.TypedSpec;
 import com.legend.sql.SqlExpr;
@@ -321,6 +322,23 @@ public final class EqSame {
                         new SqlExpr.IntLit(1)), fromTheEnd));
     }
 
+    /** {@code get} of a map whose keys are their own form: the database's lookup. Where the keys' type and the
+     *  sought value's are an exact number's and a Float's, which are never equal, no key is found -- the database's
+     *  lookup would find 2 among Float keys -- and the map and the value are still evaluated. */
+    static SqlExpr mapGet(com.legend.compiler.spec.typed.TypedNativeCall n, List<SqlExpr> args) {
+        SqlExpr found = SqlExpr.Call.of(SqlFn.LIST_GET, SqlExpr.Call.of(SqlFn.MAP_EXTRACT, args.get(0), args.get(1)),
+                new SqlExpr.IntLit(1));
+        Type keys = n.args().get(0).info().type() instanceof Type.GenericType m && !m.arguments().isEmpty()
+                ? m.arguments().get(0) : null;
+        Type sought = EqForm.held(n.args().get(1)).info().type();
+        return keys != null && (EqualityFacts.exactNumber(keys) && sought == Type.Primitive.FLOAT
+                || keys == Type.Primitive.FLOAT && EqualityFacts.exactNumber(sought))
+                ? new SqlExpr.Case(List.of(new SqlExpr.Case.When(Equalities.neverEqualButEvaluated(SqlExpr.Call.of(
+                        SqlFn.LIST_LENGTH, SqlExpr.Call.of(SqlFn.MAP_KEYS, args.get(0))), args.get(1)), found)), null,
+                        SqlExpr.Reason.OPERATOR)
+                : found;
+    }
+
     /** {@code eq}'s relation of kinds, lite's own: a value is {@code eq} only to one of its own type, so an
      *  Integer, a Float and a Decimal are three types (the user's ruling of 2026-11-29 on {@code eq(1, 1D)}). It is
      *  the product's rule for {@code eq}, stated here; it is no step for a compatibility door, whose own relation
@@ -350,8 +368,8 @@ public final class EqSame {
         TypedSpec r = EqForm.held(right);
         Type lt = l.info().type();
         Type rt = r.info().type();
-        return com.legend.compiler.element.type.EqualityFacts.exactNumber(lt)
-                && com.legend.compiler.element.type.EqualityFacts.exactNumber(rt)
+        return EqualityFacts.exactNumber(lt)
+                && EqualityFacts.exactNumber(rt)
                 && (lt == Type.Primitive.INTEGER) != (rt == Type.Primitive.INTEGER)
                 && !readsAsDecimal(lt == Type.Primitive.INTEGER ? l : r, lt == Type.Primitive.INTEGER ? r : l);
     }

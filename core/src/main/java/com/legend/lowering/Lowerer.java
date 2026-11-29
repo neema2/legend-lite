@@ -1285,7 +1285,7 @@ public final class Lowerer {
         }
         // a Number-LUB literal mix at a root ([25.0, 1]) is read as its kinds: a tagged list (the DOUBLE-promoted
         // array erased Integer 1 into 1.0 here)
-        SqlExpr.TaggedList mixedNumbers = MixedEncoding.mixedNumericLiteral(spec, e);
+        SqlExpr.TaggedList mixedNumbers = MixedEncoding.mixedNumbers(spec, e);
         if (mixedNumbers != null) {
             e = mixedNumbers;
         }

@@ -939,6 +939,15 @@ public class ClickHouse extends AnsiSqlRenderer {
         return "toInt128('" + v.toPlainString() + "')";
     }
 
+    /** A Decimal holds NULL only as {@code Nullable(Decimal(p, s))}, as every scalar here does: inside a list, a
+     *  Tuple or a map's value it is spelled so too (until 2026-11-29 {@code DECIMAL(p, s)}, which holds none: a mixed
+     *  list's Decimal channel, a NULL at each position of another kind, was refused -- "Cannot convert NULL value
+     *  to non-Nullable type", measured on the lane). */
+    @Override
+    protected String decimalTypeName(SqlType.Decimal d) {
+        return "Nullable(Decimal(" + d.precision() + ", " + d.scale() + "))";
+    }
+
     @Override
     protected String arrayTypeName(String element) {
         return "Array(" + element + ")";

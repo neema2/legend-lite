@@ -2165,8 +2165,7 @@ public abstract class AnsiSqlRenderer implements SqlDialect {
     protected final String castTypeName(com.legend.sql.SqlType t) {
         return switch (t) {
             case com.legend.sql.SqlType.Scalar s -> scalarTypeName(s);
-            case com.legend.sql.SqlType.Decimal d ->
-                    "DECIMAL(" + d.precision() + ", " + d.scale() + ")";
+            case com.legend.sql.SqlType.Decimal d -> decimalTypeName(d);
             case com.legend.sql.SqlType.Array a -> arrayTypeName(castTypeName(a.element()));
             case com.legend.sql.SqlType.Map m -> mapTypeName(castTypeName(m.key()), castTypeName(m.value()));
             case com.legend.sql.SqlType.Struct st -> structTypeName(st);
@@ -2174,6 +2173,12 @@ public abstract class AnsiSqlRenderer implements SqlDialect {
                     + " or stored: its tag and slots are its query's columns"
                     + " (docs/RESULTS_AND_RENDERERS_2026_10_22.md §5a)");
         };
+    }
+
+    /** A Decimal type's spelling: {@code DECIMAL(p, s)}; a database whose types hold no NULL unless they say so
+     *  overrides (ClickHouse). */
+    protected String decimalTypeName(com.legend.sql.SqlType.Decimal d) {
+        return "DECIMAL(" + d.precision() + ", " + d.scale() + ")";
     }
 
     /** A list type's spelling, its element spelled: {@code T[]} (DuckDB, Postgres); a dialect with the

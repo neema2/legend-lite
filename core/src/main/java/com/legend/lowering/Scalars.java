@@ -1610,10 +1610,7 @@ final class Scalars {
         }
         // get: the MAP overload only — the bare-name set is shared with
         // variant get(v, key), whose rule is registered separately above.
-        RULES.put(com.legend.model.FunctionId.of(Pure.MAP_GET__MAP_1__U_1), (n, args) ->
-                SqlExpr.Call.of(SqlFn.LIST_GET,
-                        SqlExpr.Call.of(SqlFn.MAP_EXTRACT, args.get(0), args.get(1)),
-                        new SqlExpr.IntLit(1)));
+        RULES.put(com.legend.model.FunctionId.of(Pure.MAP_GET__MAP_1__U_1), EqSame::mapGet);
         ListRules.register(RULES);
         // DOMAIN guards RAISED IN SQL with real pure's messages (error()
         // runs in the database — literal AND runtime values alike).
@@ -3321,7 +3318,7 @@ final class Scalars {
     }
 
     /** {@code lowered} as a tagged list (track L, 2026-10-29): one already, or a Number-LUB literal mix read as its
-     *  kinds ({@link MixedEncoding#mixedNumericLiteral}); null otherwise. */
+     *  kinds ({@link MixedEncoding#mixedNumbers}); null otherwise. */
     static SqlExpr.@com.legend.base.Nullable TaggedList asTaggedList(TypedSpec spec, SqlExpr lowered) {
         if (lowered instanceof SqlExpr.TaggedList tl) {
             return tl;
@@ -3329,7 +3326,7 @@ final class Scalars {
         if (lowered instanceof SqlExpr.Tagged one && !isToOne(spec)) {
             return EqTagged.listOfOne(one);
         }
-        SqlExpr.TaggedList numbers = MixedEncoding.mixedNumericLiteral(spec, lowered);
+        SqlExpr.TaggedList numbers = MixedEncoding.mixedNumbers(spec, lowered);
         if (numbers != null) {
             return numbers;
         }
