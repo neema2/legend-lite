@@ -178,9 +178,20 @@ public final class SideEqualities {
      *  number, a Decimal, a Float, a String, a Boolean, a day as the database's DATE), or, a date-time, as the
      *  database's TIMESTAMP or its written text: the carriers the product's comparison of two values reads by
      *  their Pure type alone. */
+    /** Whether {@code kind} is an exact number's: an Integer, a Decimal at any scale (equal by their value). */
+    private static boolean exact(Type kind) {
+        return kind == Type.Primitive.INTEGER || kind == Type.Primitive.DECIMAL || kind instanceof Type.PrecisionDecimal;
+    }
+
     private static boolean heldAsItsKind(Type kind, SqlType held) {
         if (kind == Type.Primitive.DATE_TIME) {
             return held == SqlType.Scalar.TIMESTAMP || held == SqlType.Scalar.TEMPORAL_TEXT;
+        }
+        if (kind instanceof Type.PrecisionDecimal) {
+            return held instanceof SqlType.Decimal;
+        }
+        if (kind instanceof Type.EnumType) {
+            return held == SqlType.Scalar.VARCHAR;
         }
         return (kind == Type.Primitive.INTEGER || kind == Type.Primitive.DECIMAL || kind == Type.Primitive.FLOAT
                 || kind == Type.Primitive.STRING || kind == Type.Primitive.BOOLEAN
@@ -231,7 +242,7 @@ public final class SideEqualities {
         // (a side of kind Nil holds no value whatever it is carried as: the product reads only whether the OTHER
         // side holds anything, so the two kinds need not be one and the Nil side's carrier is not read)
         boolean nil = PlatformTypes.isNil(eKind) || PlatformTypes.isNil(aKind);
-        if (eRows == null || aRows == null || !nil && !eKind.equals(aKind)
+        if (eRows == null || aRows == null || !nil && !eKind.equals(aKind) && !(exact(eKind) && exact(aKind))
                 || !PlatformTypes.isNil(eKind) && !heldAsItsKind(eKind, eRows.outputs().get(0).type())
                 || !PlatformTypes.isNil(aKind) && !heldAsItsKind(aKind, aRows.outputs().get(0).type())) {
             return null;

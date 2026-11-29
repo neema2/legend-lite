@@ -201,6 +201,18 @@ public final class DatabaseJudge {
         // (a side the types say holds nothing -- the written empty list, a list typed Nil -- against plain values or
         // another such side: the product answers that pair by whether the other side holds anything, each side still
         // evaluated (Equalities.equal, asSameElements), so it is the product's comparison too)
+        // BUCKET 1, single values (the clean equality, 2026-11-29): two sides of ONE value each, an enumeration's or
+        // two exact numbers (an Integer, a Decimal at any scale), are the product's own comparison of the two --
+        // whatever channel their riders named. Until now the checker's own typed pair read them (tp.row below).
+        if (atMostOne(eSpec) && atMostOne(aSpec) && !canonicalOrder
+                && valuesOfOneRule(eSpec.info().type(), aSpec.info().type())) {
+            TypedSide meant = theProductsComparison(name, wantEqual, eSpec, eSpec.info().type(), aSpec,
+                    aSpec.info().type(), we, wa, false, com.legend.testexecutionplan.RootLoop.Family.EQUALS, specs, env,
+                    runOn);
+            if (meant != null) {
+                return meant;
+            }
+        }
         boolean nilPair = anyNil && nilOrPlain(eSpec.info().type()) && nilOrPlain(aSpec.info().type());
         if (tp != null && !anyAny && (nilPair || !anyNil && (tp.plainValues() || tp.dates())
                 && (tp.dates() || !literal(re, ra, anyNil, anyAny) || tp.kindsDiffer()
@@ -212,30 +224,10 @@ public final class DatabaseJudge {
             // is shown each such side as holding AT MOST one, so its own rule for an empty side answers, two-valued,
             // as the member that compared the two as lists did. The view is the side itself, the same type: every
             // reading off the query's text passes through it. The audit of slice 6's fixes, finding 1)
-            TypedSpec expected = atMostOneView(eSpec);
-            TypedSpec actual = atMostOneView(aSpec);
-            TypedSpec same = canonicalOrder
-                    ? com.legend.compiler.spec.VerdictQueries.sameElements(expected, actual, specs)
-                    : com.legend.compiler.spec.VerdictQueries.sameSides(expected, actual, specs);
-            com.legend.lowering.SideEqualities.Compared compared = com.legend.lowering.SideEqualities.boundOnce(
-                    we.plan(), re.kinds().get(ie), atMostOne(expected), wa.plan(), ra.kinds().get(ia),
-                    atMostOne(actual), (e, a) -> {
-                        java.util.IdentityHashMap<TypedSpec, com.legend.sql.SqlExpr> values =
-                                new java.util.IdentityHashMap<>();
-                        values.put(expected, e.value());
-                        values.put(actual, a.value());
-                        java.util.IdentityHashMap<TypedSpec, com.legend.sql.SqlQuery> rows =
-                                new java.util.IdentityHashMap<>();
-                        rows.put(expected, e.rows());
-                        rows.put(actual, a.rows());
-                        return com.legend.planner.SidePlanner.overSides(same, values, rows, env.plan());
-                    });
-            com.legend.lowering.VerdictSql.TypedRow typed = com.legend.lowering.VerdictSql.typed(compared, wantEqual,
-                    true);
-            if (typed != null) {
-                return runTyped(name, typed, new com.legend.testexecutionplan.RootLoop.Report(
-                        tp.family(canonicalOrder, name), wantEqual, JudgmentFacts.sideFacts(eSpec),
-                        JudgmentFacts.sideFacts(aSpec), null, -1), runOn);
+            TypedSide meant = theProductsComparison(name, wantEqual, eSpec, re.kinds().get(ie), aSpec, ra.kinds().get(ia),
+                    we, wa, canonicalOrder, tp.family(canonicalOrder, name), specs, env, runOn);
+            if (meant != null) {
+                return meant;
             }
         }
         if (tp != null && (tp.dates() || tp.tagged() || !literal(re, ra, anyNil, anyAny)
@@ -282,6 +274,52 @@ public final class DatabaseJudge {
      *  side as it is. */
     private static TypedSpec atMostOneView(TypedSpec side) {
         return com.legend.compiler.spec.VerdictQueries.atMostOne(side);
+    }
+
+    /** Whether two sides of these types are single values the product's comparison reads as they are held: two of
+     *  one enumeration, or two exact numbers (an Integer, a Decimal at any scale: equal by their value). */
+    private static boolean valuesOfOneRule(com.legend.compiler.element.type.Type e,
+            com.legend.compiler.element.type.Type a) {
+        return e instanceof com.legend.compiler.element.type.Type.EnumType && e.equals(a)
+                || exactNumber(e) && exactNumber(a);
+    }
+
+    private static boolean exactNumber(com.legend.compiler.element.type.Type t) {
+        return t == com.legend.compiler.element.type.Type.Primitive.INTEGER
+                || t == com.legend.compiler.element.type.Type.Primitive.DECIMAL
+                || t instanceof com.legend.compiler.element.type.Type.PrecisionDecimal;
+    }
+
+    /** AN ASSERT OF TWO SIDES AS THE PRODUCT'S OWN COMPARISON OF THEM (step 6B's slice 6; each bucket as it moves,
+     *  the clean equality, 2026-11-29): each side bound once, the product's {@code ==} (or {@code hasSameElements})
+     *  over the two bound sides the verdict, the two sides' values the row's and so the failure's record. Null where
+     *  a side's value has no type the row can carry. */
+    private static @com.legend.base.Nullable TypedSide theProductsComparison(String name, boolean wantEqual,
+            TypedSpec eSpec, com.legend.compiler.element.type.Type eKind, TypedSpec aSpec,
+            com.legend.compiler.element.type.Type aKind, BodyDriver.WrappedSide we, BodyDriver.WrappedSide wa,
+            boolean canonicalOrder, com.legend.testexecutionplan.RootLoop.Family family, SpecCompiler specs,
+            BodyDriver.ExecEnv env, BodyDriver.ExecEnv runOn) {
+        TypedSpec expected = atMostOneView(eSpec);
+        TypedSpec actual = atMostOneView(aSpec);
+        TypedSpec same = canonicalOrder
+                ? com.legend.compiler.spec.VerdictQueries.sameElements(expected, actual, specs)
+                : com.legend.compiler.spec.VerdictQueries.sameSides(expected, actual, specs);
+        com.legend.lowering.SideEqualities.Compared compared = com.legend.lowering.SideEqualities.boundOnce(
+                we.plan(), eKind, atMostOne(expected), wa.plan(), aKind, atMostOne(actual), (e, a) -> {
+                    java.util.IdentityHashMap<TypedSpec, com.legend.sql.SqlExpr> values =
+                            new java.util.IdentityHashMap<>();
+                    values.put(expected, e.value());
+                    values.put(actual, a.value());
+                    java.util.IdentityHashMap<TypedSpec, com.legend.sql.SqlQuery> rows =
+                            new java.util.IdentityHashMap<>();
+                    rows.put(expected, e.rows());
+                    rows.put(actual, a.rows());
+                    return com.legend.planner.SidePlanner.overSides(same, values, rows, env.plan());
+                });
+        com.legend.lowering.VerdictSql.TypedRow typed = com.legend.lowering.VerdictSql.typed(compared, wantEqual,
+                true);
+        return typed == null ? null : runTyped(name, typed, new com.legend.testexecutionplan.RootLoop.Report(family,
+                wantEqual, JudgmentFacts.sideFacts(eSpec), JudgmentFacts.sideFacts(aSpec), null, -1), runOn);
     }
 
     /** Whether {@code side} is declared to hold at most one value. */
