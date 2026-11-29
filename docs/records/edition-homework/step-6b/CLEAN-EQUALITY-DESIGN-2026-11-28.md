@@ -285,3 +285,27 @@ and an internal error where an upcast value is compared with a Variant under the
 The ledger at bdea2dd2c: the counted comparison files 13,585 lines (landed 13,645); `EqFunctions` 498 lines, no pin
 yet. The grid: DuckDB 2,929 of 3,193 comparisons right in every place (landed code: 1,286), H2 1,641 (1,178), SQLite
 2,351 (1,301); rows with a wrong answer somewhere: DuckDB 5 (361), H2 8 (266), SQLite 32 (379).
+
+### The first independent audit (2026-11-29; `clean-equality/audit-1-2026-11-29.md`), and what was done
+
+- **H1, fixed:** the form functions lowered their argument before checking which function was called, so any
+  one-argument call over a list of objects could meet an equality error. The function is checked first.
+- **H2, fixed:** an object's keys' text carried its DECLARED class, so `[^Dog(id=1)]->cast(@Animal) == [^Dog(id=1)]`
+  answered false. The text names no class; the class an object IS stands before it. Two grid rows.
+- **H3, fixed in part:** the forms had taken plain maps and `hasSameElements` over plain objects and Pairs away from
+  the planner's statement, which runs on every database. The planner is first again wherever it has a statement; the
+  form answers where it has none (a map's values of two SQL types, a list of maps, an object keyed by a list), where
+  it carries an object as a record (a container holding an object), and inside a LIST's function. What is left of H3
+  is the scale-out step: on a database with no list functions the form refuses by name.
+- **M1:** every shape on which a host assert judges the product's comparison is named in one place
+  (`HostJudge.readerGap`'s javadoc). **M2:** the host's object rule does not use a keys' text that carries the "no
+  comparable text" mark. **M3:** only a list function's lambda is "compared where it stands"; a relation's filter is
+  planned as before. **M4:** the Decimal key's cast to one scale only where the column's own type fits it with nothing
+  lost. **M6:** a mixed list's `indexOf` of a value typed only at run time keeps the membership's own rule.
+  **M5** (two lists typed the abstract Date, one of years and one of days) was run on DuckDB, H2 and SQLite: right.
+- Also found by the suites and fixed: an enumeration's value under an upcast carries its kind (the database's assert
+  passed `assertEquals(E.A->cast(@Any), 'A')`); a Variant against an upcast value under the database's assert.
+- Dead code removed: `EqFunctions.among`, `holdsAnObject`.
+
+The grid at this point: DuckDB 2,958 of 3,199 comparisons right in every place, 5 with a wrong answer somewhere;
+H2 1,661 right (the landed code: 1,178).
