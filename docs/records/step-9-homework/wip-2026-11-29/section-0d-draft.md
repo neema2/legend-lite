@@ -81,9 +81,13 @@ to its text and this node to nothing.
 | `AssertVerdictSpliceTest`, 14 tests, one of them the `^TDSNull()` golden above | Pass |
 | `compiler/spec/TdsNullTypingPinTest`, 2 tests | Pass |
 | The corpus test `meta::relational::tests::mapping::selfJoin::testSelfJoinPropertyMapping`, whose golden holds `^TDSNull()`, on DuckDB | Passes before and after |
-| The whole DuckDB corpus gate, `bazel test //spec:corpus_duckdb`, which holds every body's verdict to the committed rosters; 74 of its tests hold a `^TDSNull()` golden (`logs/tdsnull-corpus-tests.txt`) | @@NULLCELL_CORPUS@@ |
+| The whole DuckDB corpus gate, `bazel test //spec:corpus_duckdb`, which holds every body's verdict to the committed rosters; 74 of its tests hold a `^TDSNull()` golden (`logs/tdsnull-corpus-tests.txt`) | **Passes.** 2,613 bodies in 468 seconds; the verdict check and the four roster comparisons pass, so every body's verdict is the committed one (2,280 pass, 277 on the committed fail roster, 7 skipped, 49 accepted differences) |
 
-**So:** @@NULLCELL_SO@@
+**So: the node is not needed, and it is not an exception.** The first way of section 0c.4 works: the test runner
+says "a present null cell" with a node the core already has, a String literal of the marker. `TypedNullCell` and
+its thirteen arms can be deleted. Not run on the experiment: the H2 corpus lane; PCT (its channel B judges through
+the same two planners); any database lane. And no test run told apart the one difference read above (the literal
+folder folds a String literal to its text, and folded the node to nothing).
 
 The earlier objection in the code ("never the String 'TDSNull' it was spelled as") is about a different string:
 the word `TDSNull`, which a user could write. The marker is a character no golden is written with, and the node

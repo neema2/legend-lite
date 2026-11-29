@@ -65,8 +65,11 @@ branch): `AssertVerdictSpliceTest` passes, 14 tests, one of them the `^TDSNull()
 `meta::relational::tests::mapping::selfJoin::testSelfJoinPropertyMapping` passes on DuckDB before and after. (The
 second corpus command above is wrong: the corpus takes `host` only, "the host judge is the only judge in
 compatibility".) 74 corpus tests hold a `^TDSNull()` golden (`../logs/tdsnull-corpus-tests.txt`); the whole DuckDB
-corpus gate, `bazel test //spec:corpus_duckdb`, which holds every verdict to the committed rosters, is running on
-the experiment.
+corpus gate, `bazel test //spec:corpus_duckdb`, which holds every verdict to the committed rosters, PASSES on the
+experiment (**run**): 2,613 bodies in 468 seconds, 2,280 pass, 277 on the committed fail roster, 7 skipped; the
+verdict check and the four roster comparisons pass. So the node is not needed: a String literal of the marker says
+the same thing, and `TypedNullCell` with its thirteen arms can be deleted. Not run: the H2 corpus lane, PCT, any
+database lane.
 
 ## Still to run when this was written
 
