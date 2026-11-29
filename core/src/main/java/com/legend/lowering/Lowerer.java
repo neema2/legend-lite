@@ -521,6 +521,48 @@ public final class Lowerer {
                 side -> planner == null ? null : planner.sideRows(side));
     }
 
+    /** {@code hasSameElements} of two sides compared by their forms (containers, objects): the planner's statement
+     *  first, wherever it has one (it runs on every database) -- never for a container holding an object, which its
+     *  rows carry as a record -- else their comparable forms in any order ({@link EqFunctions#form}). Null for any
+     *  other sides. */
+    private @com.legend.base.Nullable SqlExpr sameElementsByForm(TypedNativeCall n, ColumnResolver columns) {
+        if (instanceKeysOf == null || n.args().size() != 2 || !EqFunctions.comparedByForm(n.args().get(0))
+                || !EqFunctions.comparedByForm(n.args().get(1))) {
+            return null;
+        }
+        SqlExpr planned = EqFunctions.containerHoldingAnObject(n.args().get(0))
+                || EqFunctions.containerHoldingAnObject(n.args().get(1)) ? null : wholeSides(n);
+        return planned != null ? planned : EqFunctions.sameElementsByForm(n.args().get(0),
+                scalar(n.args().get(0), columns), n.args().get(1), scalar(n.args().get(1), columns), instanceKeysOf,
+                this::sqlTypeOf);
+    }
+
+    /** {@code ==} of two lists of objects an author upcast to Any: the objects they hold, by their forms. Null for
+     *  any other call. */
+    private @com.legend.base.Nullable SqlExpr objectsUnderAnyCompared(TypedNativeCall n, ColumnResolver columns) {
+        return instanceKeysOf != null && isFamily(n, Pure.AT_BOOLEAN_EQUAL) && n.args().size() == 2
+                && EqFunctions.objectsUnderAny(n.args().get(0)) != null
+                && EqFunctions.objectsUnderAny(n.args().get(1)) != null
+                ? EqFunctions.sameObjectLists(n.args().get(0), scalar(n.args().get(0), columns), n.args().get(1),
+                        scalar(n.args().get(1), columns), instanceKeysOf, this::sqlTypeOf) : null;
+    }
+
+    /** {@code n} where containers are compared by their comparable forms: {@code ==} of two that hold a map or an
+     *  object (a map by its entries in one order, an object by its class and keys, never as the record it is
+     *  carried as), and the comparing functions over a list of them. Null for any other call. */
+    private @com.legend.base.Nullable SqlExpr comparedByForms(TypedNativeCall n, ColumnResolver columns) {
+        if (instanceKeysOf == null) {
+            return null;
+        }
+        if (isFamily(n, Pure.AT_BOOLEAN_EQUAL) && n.args().size() == 2
+                && EqFunctions.containerWithAForm(n.args().get(0)) && EqFunctions.containerWithAForm(n.args().get(1))
+                && Stamps.isMany(n.args().get(0)) == Stamps.isMany(n.args().get(1))) {
+            return EqFunctions.sameByForm(n.args().get(0), scalar(n.args().get(0), columns), n.args().get(1),
+                    scalar(n.args().get(1), columns), instanceKeysOf, this::sqlTypeOf);
+        }
+        return EqFunctions.overForms(n, s -> scalar(s, columns), instanceKeysOf, this::sqlTypeOf);
+    }
+
     /** {@code n}, met inside an expression, as the planner's statement for a comparison of two whole sides, one
      *  value; null where the planner has no statement for it. */
     private @com.legend.base.Nullable SqlExpr wholeSides(TypedNativeCall n) {
@@ -4715,18 +4757,9 @@ public final class Lowerer {
             // planner's statement for them read as one value (planner.RootComparison.inside); over sides that read
             // the row it stands in it is refused by name, before a side is lowered as a value (a table has none)
             case TypedNativeCall n when Pure.AT_LEGEND_LITE_HAS_SAME_ELEMENTS.contains(n.callee().id()) -> {
-                if (instanceKeysOf != null && n.args().size() == 2 && EqFunctions.comparedByForm(n.args().get(0))
-                        && EqFunctions.comparedByForm(n.args().get(1))) {
-                    // containers (Pairs, Lists, maps): their comparable forms in any order -- a map by its entries,
-                    // an object held by its class and keys, any other value itself (EqFunctions.form; the clean
-                    // equality, 2026-11-28)
-                    // the planner's statement first, wherever it has one (it runs on every database); never for
-                    // a container holding an object, which its rows carry as a record
-                    SqlExpr planned = EqFunctions.containerHoldingAnObject(n.args().get(0))
-                            || EqFunctions.containerHoldingAnObject(n.args().get(1)) ? null : wholeSides(n);
-                    yield planned != null ? planned : EqFunctions.sameElementsByForm(n.args().get(0),
-                            scalar(n.args().get(0), columns), n.args().get(1), scalar(n.args().get(1), columns),
-                            instanceKeysOf, this::sqlTypeOf);
+                SqlExpr formed = sameElementsByForm(n, columns);
+                if (formed != null) {
+                    yield formed;
                 }
                 // two list values of one compared kind: the "same values" instruction in any order over the two
                 // values, as == of two such lists is the instruction in order (step 6B, slice 5) -- wherever it
@@ -4741,12 +4774,8 @@ public final class Lowerer {
                 }
                 yield planned;
             }
-            // two lists of objects an author upcast to Any: the objects they hold, by their forms
-            case TypedNativeCall n when instanceKeysOf != null && isFamily(n, Pure.AT_BOOLEAN_EQUAL)
-                    && n.args().size() == 2 && EqFunctions.objectsUnderAny(n.args().get(0)) != null
-                    && EqFunctions.objectsUnderAny(n.args().get(1)) != null ->
-                EqFunctions.sameObjectLists(n.args().get(0), scalar(n.args().get(0), columns), n.args().get(1),
-                        scalar(n.args().get(1), columns), instanceKeysOf, this::sqlTypeOf);
+            // (two lists of objects an author upcast to Any: before any planner's statement)
+            case TypedNativeCall n when objectsUnderAnyCompared(n, columns) instanceof SqlExpr same -> same;
             // == over two whole sides (computed lists, maps, tables) that read nothing of the row they stand in: the
             // statement that answers the comparison as a query's last, read as one value -- one equality wherever
             // the comparison stands (planner.RootComparison.inside)
@@ -4757,19 +4786,9 @@ public final class Lowerer {
             // owner of the relation — the same canon the verdict layer byte-judges with. eq = identity (__id
             // compare); equal = key-tree canon (keyed) or identity (keyless). A claimed shape it cannot lower is
             // refused by name, never compared as a struct (AGENTS.md invariant 4); the claim is type-only.
-            // two containers that hold a map or an object (a Pair, a list, a map, at any depth): the same where
-            // their comparable forms are -- a map by its entries in one order, an object by its class and keys,
-            // never as the record it is carried as (EqFunctions.form; the clean equality, 2026-11-28)
-            case TypedNativeCall n when instanceKeysOf != null && isFamily(n, Pure.AT_BOOLEAN_EQUAL)
-                    && n.args().size() == 2 && EqFunctions.containerWithAForm(n.args().get(0))
-                    && EqFunctions.containerWithAForm(n.args().get(1))
-                    && Stamps.isMany(n.args().get(0)) == Stamps.isMany(n.args().get(1)) ->
-                EqFunctions.sameByForm(n.args().get(0), scalar(n.args().get(0), columns), n.args().get(1),
-                        scalar(n.args().get(1), columns), instanceKeysOf, this::sqlTypeOf);
-            // the comparing functions over a list of containers that have a form of their own (maps, Pairs or lists
-            // holding one): each a sentence over the same form (EqFunctions.overForms; the clean equality)
-            case TypedNativeCall n when instanceKeysOf != null && EqFunctions.overForms(n, s -> scalar(s, columns),
-                    instanceKeysOf, this::sqlTypeOf) instanceof SqlExpr same -> same;
+            // containers compared by their comparable forms: == of two that hold a map or an object, and the
+            // comparing functions over a list of them (EqFunctions; the clean equality, 2026-11-28)
+            case TypedNativeCall n when comparedByForms(n, columns) instanceof SqlExpr same -> same;
             case TypedNativeCall n when instanceKeysOf != null
                     && InstanceEquality.claims(n) -> {
                 SqlExpr ie = InstanceEquality.lower(n, instanceKeysOf,

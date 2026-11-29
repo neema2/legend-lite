@@ -383,7 +383,18 @@ public final class Equality {
      *  mark of a key with no comparable text in it (a value that carries the mark is compared field by field, as any
      *  row -- two equal marks are no two equal keys; the audit of 2026-11-29, M2). */
     private static boolean keyed(Map<?, ?> row) {
-        return row.containsKey(OBJECT_KEYS) && !String.valueOf(row.get(OBJECT_KEYS)).contains(NO_COMPARABLE_TEXT);
+        return row.containsKey(OBJECT_KEYS) && !marked(row.get(OBJECT_KEYS));
+    }
+
+    /** Whether {@code keys}, an object's keys' value as its row carries it (a text, or the tree it was read as),
+     *  holds the mark anywhere. */
+    private static boolean marked(@com.legend.base.Nullable Object keys) {
+        return switch (keys) {
+            case CharSequence text -> text.toString().contains(NO_COMPARABLE_TEXT);
+            case Map<?, ?> tree -> tree.values().stream().anyMatch(Equality::marked);
+            case List<?> list -> list.stream().anyMatch(Equality::marked);
+            case null, default -> false;
+        };
     }
 
     /** The mark the keys' value carries where a key has no comparable text ({@code CanonicalRenderSql.TREE_MARKER}). */
@@ -403,8 +414,7 @@ public final class Equality {
                 // part of the value, then the keys of a keyed class)
                 return java.util.Objects.equals(em.get(OBJECT_CLASS), am.get(OBJECT_CLASS))
                         && java.util.Objects.equals(em.get(OBJECT_KEYS), am.get(OBJECT_KEYS)) ? null
-                        : path + " expected the object " + abbreviate(String.valueOf(em.get(OBJECT_KEYS))) + ", got "
-                                + abbreviate(String.valueOf(am.get(OBJECT_KEYS)));
+                        : path + " expected another object (by its class and keys)";
             }
             if (!em.keySet().equals(am.keySet())) {
                 return path + " expected keys " + em.keySet() + ", got " + am.keySet();

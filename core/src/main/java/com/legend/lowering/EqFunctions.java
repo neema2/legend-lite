@@ -26,6 +26,14 @@ public final class EqFunctions {
     /** The element a lambda over a list ranges over. */
     private static final String ELEMENT = "_eqe";
 
+    // the comparing functions the forms answer, by the family name the registry gives a call (builtin.Comparisons)
+    private static final String IN = "meta::pure::functions::collection::in";
+    private static final String CONTAINS = "meta::pure::functions::collection::contains";
+    private static final String INDEX_OF = "meta::pure::functions::collection::indexOf";
+    private static final String IS_DISTINCT = "meta::pure::functions::collection::isDistinct";
+    private static final String REMOVE_DUPLICATES = "meta::pure::functions::collection::removeDuplicates";
+    private static final String DISTINCT = "meta::pure::functions::collection::distinct";
+
     /** {@code isDistinct} of a list whose elements carry their kinds: removing duplicates leaves every element. */
     static SqlExpr isDistinct(SqlExpr.TaggedList list, int depth) {
         SqlExpr.TaggedList kept = TaggedLists.dedup(list, depth,
@@ -336,9 +344,9 @@ public final class EqFunctions {
             java.util.function.Function<Type, com.legend.compiler.element.@com.legend.base.Nullable EqualityKeys> keysOf,
             java.util.function.Function<Type, com.legend.sql.SqlType> sqlTypeOf) {
         String callee = com.legend.builtin.Comparisons.name(n.callee().qualifiedName());
-        boolean in = "meta::pure::functions::collection::in".equals(callee);
-        if (n.args().size() == 2 && (in || "meta::pure::functions::collection::contains".equals(callee)
-                || "meta::pure::functions::collection::indexOf".equals(callee))) {
+        boolean in = IN.equals(callee);
+        if (n.args().size() == 2 && (in || CONTAINS.equals(callee)
+                || INDEX_OF.equals(callee))) {
             TypedSpec list = n.args().get(in ? 1 : 0);
             TypedSpec sought = n.args().get(in ? 0 : 1);
             if (!needsForms(list) || !needsForms(sought) || Stamps.isMany(sought)) {
@@ -346,14 +354,14 @@ public final class EqFunctions {
             }
             SqlExpr among = listOfForms(list, scalar.apply(list), keysOf, sqlTypeOf);
             SqlExpr its = form(scalar.apply(sought), sought.info().type(), keysOf, sqlTypeOf);
-            return "meta::pure::functions::collection::indexOf".equals(callee)
+            return INDEX_OF.equals(callee)
                     ? SqlExpr.Call.of(SqlFn.MINUS, SqlExpr.Call.of(SqlFn.COALESCE, SqlExpr.Call.of(SqlFn.LIST_POSITION,
                             among, its), new SqlExpr.IntLit(0)), new SqlExpr.IntLit(1))
                     : SqlExpr.Call.of(SqlFn.COALESCE, new SqlExpr.Membership(its, among), new SqlExpr.BoolLit(false));
         }
-        boolean distinct = "meta::pure::functions::collection::isDistinct".equals(callee);
-        boolean dedup = "meta::pure::functions::collection::removeDuplicates".equals(callee)
-                || "meta::pure::functions::collection::distinct".equals(callee);
+        boolean distinct = IS_DISTINCT.equals(callee);
+        boolean dedup = REMOVE_DUPLICATES.equals(callee)
+                || DISTINCT.equals(callee);
         // (the function first: nothing is lowered for a call that is none of these -- the audit of 2026-11-29, H1)
         if (!distinct && !dedup || n.args().size() != 1 || !needsForms(n.args().get(0))
                 || !Stamps.isMany(n.args().get(0))) {
