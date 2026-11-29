@@ -62,6 +62,12 @@ code, not yet a result). The order to close out: phase 0 and 1 onto #141; phase 
 deleted) once the user has ruled its design; the guard; phase 2's remainder; wrong answers and contradictions to
 zero; the other databases' wrong answers; landing.
 
+**The user's ruling on the SQL, 2026-11-29: "Sql does not have to be identical - has to be lean and answers have to
+be correct".** Rule 2 of this plan (SQL that compares nothing stays byte-identical) and the design's byte-identical
+gate are withdrawn. What judges a change is what `AGENTS.md` always said: the answers (the grid, cell by cell, and
+the suites) and the product's SQL size pins, which only go down. A statement may change its text; no pinned size
+may grow.
+
 **Corrections to section 0.** B3: most asserts are already on the one road -- `assertEquals`, `assertNotEquals`,
 `assertSameElements`, `assertEq`, `assertNotEq`, `assertIs` on enumerations, `assertContains`, `assertNotContains`
 and an `assert` of a condition (read in `DatabaseJudge.ARM`); the grid does not ask them, which is a column each. The

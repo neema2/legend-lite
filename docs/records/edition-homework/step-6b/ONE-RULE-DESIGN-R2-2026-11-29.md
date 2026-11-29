@@ -5,6 +5,14 @@
 revision takes every one of its points. What is unchanged from revision 1 is not repeated: the table of what each
 kind is compared by (its section 3) and what the first build got wrong (its section 1).*
 
+**Amended by the user, 2026-11-29 ("Sql does not have to be identical - has to be lean and answers have to be
+correct"), and by the author's two changes put to the user the same hour:** no step has to leave SQL byte-identical;
+each step's gates are the answers (the grid cell by cell, the suites) and the size pins, which only go down. The
+order of the build is: the facts table; THE GUARD FIRST, as a ratchet over today's sites (the census'
+exception list, which every later step shrinks); a spike of one kind (numbers) through `same`, measured in lines
+deleted against lines added; then `same` for single values, objects and Pairs, values typed when the query runs,
+and the list functions, each as a burn-down of the guard's list.
+
 ## 1. The design in six statements
 
 1. **The rule's FACTS are one table in `builtin`, in Pure types only.** One row per kind: what it is compared by,
