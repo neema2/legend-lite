@@ -106,6 +106,9 @@ public final class TestRunner {
             // (per-statement routing, 2026-11-03) -- found by the plan's target (SystemDatabase: the engine's current
             // one, leased for the run), opened when a step first asks
             try (SystemDatabase.Leases leases = SystemDatabase.leases()) {
+                // the registrations the plan makes on the catalog, told before the run takes its turn: the model's
+                // rows are left in place for the next run that names the same ones (SystemDatabase.Leases.registering)
+                leases.registering(plan.catalogRegistrations());
                 SystemDatabase.Leases systemSessions = leases;
                 Moved moved = new Moved(plan, edge, answer, early, listener, appeals);
                 PlanSessions.Source sessions = PlanSessions.marked(PlanSessions.of(session, systemSessions), origin);

@@ -109,7 +109,9 @@ public final class TestPlanner {
         TestPlan both = new TestPlan(List.of(), List.of(new TestPlan.Isolated(host, database)),
                 TestPlan.Judge.AGREEMENT, java.util.Map.of(), java.util.Map.of(), host.answersLastVerdict(),
                 host.session(), host.facts());
-        com.legend.testexecutionplan.TestPlanJson.requireRoundTrip(both);
+        if (roundTripGate()) {
+            com.legend.testexecutionplan.TestPlanJson.requireRoundTrip(both);
+        }
         return both;
     }
 
@@ -208,7 +210,8 @@ public final class TestPlanner {
         // the caller's sink for an answer a statement sends is asked for before anything is sent, as the walk asks
         // for it before its last statement runs (M5f's audit S1: a caller may refuse the shape); a constant's when the
         // program has run, as the walk answers a folded value at the body's end
-        // G11 (the goals of record, 2026-11-07): every test body's plan is portable data -- it survives its JSON
+        // G11 (the goals of record, 2026-11-07): every test body's plan is portable data -- it survives its JSON.
+        // The check is a GATE, not a step of the pipeline (roundTripGate, below)
         if (textAppeals != null) {
             // the appeals the plan's verdicts name, the plan's own data (the plan-as-data design's step 8b, 2026-11-08):
             // heard at their verdicts' steps, decided after the run from these records. Under lite's own rules the
@@ -216,18 +219,36 @@ public final class TestPlanner {
             // carry is refused (PlannedAppeals.requireCarried, the slice 2 invariant audit's D2)
             plan = plan.withExtensionsByVerdict(textAppeals.byVerdict(plan));
         }
-        com.legend.testexecutionplan.TestPlanJson.requireRoundTrip(plan);
         if (com.legend.diagnostics.Diagnostics.on("decoded-plan")) {
             // guard 3 in report mode (docs/PLAN_AS_DATA_2026_11_07.md 2.10, from the design's step 3, 2026-11-08; hard
             // from step 9): the run reads the plan READ BACK from its JSON, never the planner's objects -- a lookup by
-            // a planned object's identity, not its data, shows as a verdict that changes on the lane run so
-            plan = com.legend.testexecutionplan.TestPlanJson.read(com.legend.testexecutionplan.TestPlanJson.write(plan));
+            // a planned object's identity, not its data, shows as a verdict that changes on the lane run so. The one
+            // pass is G11's check too (the copy must equal the plan)
+            plan = com.legend.testexecutionplan.TestPlanJson.readBack(plan);
+        } else if (roundTripGate()) {
+            com.legend.testexecutionplan.TestPlanJson.requireRoundTrip(plan);
         }
         if (com.legend.diagnostics.Diagnostics.on("plan-json")) {
             // the plan as data, printed whole (the plan-as-data design, 2026-11-07: what the run reads)
             System.out.println("[plan-json] " + com.legend.testexecutionplan.TestPlanJson.write(plan));
         }
         return plan;
+    }
+
+    /**
+     * NO PLAN JSON ON THE IN-PROCESS PATH (Q1 of the plan and result model the user ratified 2026-10-18,
+     * docs/PLAN_AND_RESULT_MODEL_2026_10_18.md section 6: "The record is made and run; JSON is rendered only when a
+     * caller asks for the plan itself (the plan endpoints, a test's pin, the round-trip gate)"; the user, 2026-11-29:
+     * "why are we writing to json and reading it back? We had a tenet that in single pipeline that would be all in
+     * memory"). G11's proof -- every plan survives its JSON -- is that round-trip GATE: on where a lane turns it on,
+     * with the property the product's query door already reads ({@code TypedQuery}; every JUnit test JVM sets it,
+     * tools/junit/defs.bzl, and the corpus's passes, spec/corpus.bzl), off in a product process, where a test body's
+     * plan is made and run in memory. From the plan-as-data work (2026-11-08) until 2026-11-29 the test planner wrote
+     * and read back every plan it made, whoever asked: measured on the relational corpus on DuckDB, 9% of the lane
+     * for the write and the read, and 6% more hashing the content it read back.
+     */
+    private static boolean roundTripGate() {
+        return Boolean.getBoolean("legend.plan.roundtrip");
     }
 
     /** The body's facts as data (C5-J item 2, 2026-11-15): the planner's {@link com.legend.planner.ProgramFacts}

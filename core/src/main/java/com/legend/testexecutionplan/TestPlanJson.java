@@ -119,6 +119,22 @@ public final class TestPlanJson {
                 : "read back with different JSON";
     }
 
+    /** {@code plan} written to its JSON and read back, in one pass: the copy, which must equal the plan (G11's guard,
+     *  {@link #requireRoundTrip}'s refusal where it does not). For a lane that runs the copy and not the planner's
+     *  objects ({@code -Dlegend.diagnostics=decoded-plan}): until 2026-11-29 that lane wrote and read every plan twice,
+     *  once to check it and once to run it. */
+    public static TestPlan readBack(TestPlan plan) {
+        NamedExtensions.requireCarried(plan);
+        String json = write(plan);
+        TestPlan back = read(json);
+        if (!back.equals(plan)) {
+            throw new IllegalStateException("a test plan that is not portable data (G11): " + (write(back).equals(json)
+                    ? "read back unequal, its JSON the same (a field the JSON does not carry)"
+                    : "read back with different JSON"));
+        }
+        return back;
+    }
+
     /** G11's guard for a test body's plan: it survives its JSON, or it is refused by name, never run. */
     public static void requireRoundTrip(TestPlan plan) {
         // the plan is self-contained: every appeal its verdicts name, it carries (the slice 2 invariant audit's D2)

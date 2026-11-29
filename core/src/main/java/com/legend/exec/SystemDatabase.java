@@ -58,6 +58,10 @@ public final class SystemDatabase {
         /** Guarded by {@link #turn}: the catalog's ONCE loads ran ({@code made}), or failed part-way ({@code broken}). */
         boolean made;
         boolean broken;
+        /** Guarded by {@link #turn}: the last run's turn was LEFT OPEN -- its transaction not rolled back, its
+         *  registrations (the model's rows) in place -- for the next run that names exactly the same registrations;
+         *  any other run rolls it back before its own turn begins ({@link Leases#registering}). */
+        boolean kept;
 
         Held(String key, Sessions.Session session) {
             this.key = key;
@@ -76,8 +80,37 @@ public final class SystemDatabase {
     /** One run's leases: its turns on the catalogs its steps reach, held until {@link #close} and rolled back then. */
     public static final class Leases implements AutoCloseable {
         private final List<Held> turns = new ArrayList<>();
+        /** The turns of {@link #turns} whose target runs a load of the run's own as the turn begins
+         *  (PER_ACQUISITION): never left open, their load would run again over its own rows. */
+        private final java.util.Set<Held> ownLoads = new java.util.HashSet<>();
+        /** The registrations the run's plan makes on the catalog, as memo keys; null where the run does not say. */
+        private java.util.@com.legend.base.Nullable Set<Record> registering;
 
         private Leases() {
+        }
+
+        /**
+         * THE MODEL'S ROWS, REGISTERED ONCE FOR THE RUNS THAT SHARE THEM (the user, 2026-11-29, of the relational
+         * corpus on DuckDB: 226 of its 2,613 tests took 82% of the lane's nine minutes, each registering the same
+         * model's rows in the catalog and rolling them back -- 9,746 statements; "Take it now on own branch"). A run
+         * that says which registrations its plan makes ({@code identities}: the plan's loads on the system database,
+         * {@code TestPlan.catalogRegistrations}) lets the catalog leave its turn OPEN when it ends -- the rows in
+         * place, nothing rolled back -- and lets the next run that names exactly the same registrations read them
+         * where they are: its registration steps find the session's memo and send nothing
+         * ({@code PlanRunner.seed}). A run that names others, or none, or does not say, rolls the open turn back
+         * before its own begins, as every run did until this.
+         *
+         * <p>What keeps it sound: the comparison is by the loads' identities, which are their content's; a run only
+         * reads the catalog (a query's constructed instances ride the query); a statement that fails in a turn rolls
+         * the transaction back at once and the memo forgets ({@code SessionState.inTurn}), so a turn is left open only
+         * where the memo still holds exactly what the run named; one run holds the turn at a time, as before.
+         */
+        public void registering(java.util.Set<String> identities) {
+            java.util.Set<Record> keys = new java.util.HashSet<>();
+            for (String identity : identities) {
+                keys.add(PlanRunner.memoKey(identity));
+            }
+            this.registering = keys;
         }
 
         /**
@@ -153,8 +186,27 @@ public final class SystemDatabase {
                     catalog.broken = false;
                     catalog.made = true;
                 }
+                boolean own = target.loads().stream().anyMatch(load -> load.cadence()
+                        == com.legend.executionplan.ExecutionPlan.Load.Cadence.PER_ACQUISITION);
+                if (catalog.kept) {
+                    // the last run's turn is still open, its registrations in place: this run reads them where it
+                    // names exactly those and runs no load of its own; any other run rolls them back first
+                    catalog.kept = false;
+                    java.util.Set<Record> named = registering;
+                    if (!own && named != null && !named.isEmpty() && catalog.session.state().registeredAre(named)) {
+                        turns.add(catalog);
+                        taken = true;
+                        return;
+                    }
+                    catalog.broken = true;
+                    Sessions.endTurn(catalog.session);
+                    catalog.broken = false;
+                }
                 Sessions.beginTurn(catalog.session);
                 turns.add(catalog);
+                if (own) {
+                    ownLoads.add(catalog);
+                }
                 taken = true;
                 // the run's own loads (a product query's model registration, PER_ACQUISITION; L4's product half,
                 // 2026-11-10): inside the turn, rolled back with it -- no other run sees them
@@ -183,7 +235,28 @@ public final class SystemDatabase {
 
         @Override
         public void close() {
-            endTurns(turns, Sessions::endTurn);
+            java.util.Set<Record> named = registering;
+            endTurns(turns, session -> {
+                Held catalog = heldOf(session);
+                if (named != null && !named.isEmpty() && !ownLoads.contains(catalog)
+                        && session.state().inTurn() && session.state().registeredAre(named)) {
+                    // the run's registrations are in place and are exactly what its plan named: left for the next
+                    // run that names the same (registering); the turn's lock is released all the same
+                    catalog.kept = true;
+                    return;
+                }
+                Sessions.endTurn(session);
+            });
+            ownLoads.clear();
+        }
+
+        private Held heldOf(Sessions.Session session) {
+            for (Held h : turns) {
+                if (h.session == session) {
+                    return h;
+                }
+            }
+            throw new IllegalStateException("a turn ended on a session this run holds no turn on");
         }
     }
 
