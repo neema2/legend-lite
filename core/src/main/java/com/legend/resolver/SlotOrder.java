@@ -66,56 +66,46 @@ final class SlotOrder {
         }
         List<TypedSpec> original = new ArrayList<>(topDown);
         java.util.Collections.reverse(original);   // bottom-up: chain order
-        // each step read ONCE: its alias, the sibling steps it must follow (one walk of its own condition, and
-        // mustFollow) and its place in the first-read order
+        // each step read ONCE, before the placement (until 2026-11-29 every round of it re-read every pending step,
+        // one walk of its condition per sibling alias): its alias, the sibling steps it must follow (its own
+        // condition's, and mustFollow's) and its place in the first-read order
         int n = original.size();
         List<String> names = new ArrayList<>(n);
         for (TypedSpec s : original) {
             names.add(alias(s));
         }
         Set<String> aliases = new LinkedHashSet<>(names);
-        int[] unmet = new int[n];
+        List<Set<String>> needs = new ArrayList<>(n);
         int[] rank = new int[n];
-        Map<String, List<Integer>> waitingOn = new java.util.HashMap<>();
         for (int i = 0; i < n; i++) {
             Set<String> deps = dependencies(original.get(i), aliases);
             deps.addAll(mustFollow.getOrDefault(names.get(i), Set.of()));
             deps.retainAll(aliases);
-            unmet[i] = deps.size();
-            for (String dep : deps) {
-                waitingOn.computeIfAbsent(dep, k -> new ArrayList<>()).add(i);
-            }
+            needs.add(deps);
             int r = order.indexOf(names.get(i));
             rank[i] = r < 0 ? Integer.MAX_VALUE - 1 : r;
         }
-        // a topological order: of the steps whose dependencies are all placed, the one the query reads first comes
-        // next (a step the order does not name after every one it names, in chain order); placing a step releases
-        // the steps that waited on its alias
-        java.util.PriorityQueue<Integer> ready = new java.util.PriorityQueue<>(
-                java.util.Comparator.<Integer>comparingInt(i -> rank[i]).thenComparingInt(i -> i));
-        for (int i = 0; i < n; i++) {
-            if (unmet[i] == 0) {
-                ready.add(i);
-            }
-        }
+        // the placement: of the steps whose dependencies are all placed, the one the query reads first comes next
+        // (a step the order does not name after every one it names, in chain order)
         List<TypedSpec> placed = new ArrayList<>(n);
         Set<String> placedAliases = new LinkedHashSet<>();
+        boolean[] done = new boolean[n];
         boolean moved = false;
-        while (!ready.isEmpty()) {
-            int pick = ready.poll();
-            moved |= pick != placed.size();
-            placed.add(original.get(pick));
-            if (placedAliases.add(names.get(pick))) {
-                for (int waiter : waitingOn.getOrDefault(names.get(pick), List.of())) {
-                    if (--unmet[waiter] == 0) {
-                        ready.add(waiter);
-                    }
+        while (placed.size() < n) {
+            int pick = -1;
+            for (int i = 0; i < n; i++) {
+                if (!done[i] && placedAliases.containsAll(needs.get(i)) && (pick < 0 || rank[i] < rank[pick])) {
+                    pick = i;
                 }
             }
-        }
-        if (placed.size() < n) {
-            throw new IllegalStateException("resolver bug: step dependencies form a cycle among "
-                    + aliases);
+            if (pick < 0) {
+                throw new IllegalStateException("resolver bug: step dependencies form a cycle among "
+                        + aliases);
+            }
+            moved |= pick != placed.size();
+            done[pick] = true;
+            placed.add(original.get(pick));
+            placedAliases.add(names.get(pick));
         }
         if (!moved) {
             return pipeline;
