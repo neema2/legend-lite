@@ -41,9 +41,12 @@ import java.util.Set;
  * printed tables: upstream compared such a text's lines as a multiset, register S131). Under any other assert it is
  * left as written.
  *
+ * <p>An {@code assert} of an equality with a print on one side ({@code assert($t->toString() == '...')}) is the
+ * {@code assertEquals} it means, and is marked as one ({@link #comparisonItMeans}).
+ *
  * <p>Left as written, lite's own text (the print rule's one recorded difference): a print inside a lambda (its own
- * scope, and it may never run), and a print that is no assert's own argument -- under a call outside the closed list,
- * joined to a computed text, bound by a let something else reads.
+ * scope, and it may never run), and a print in the MIDDLE of a computation -- passed to a function the test calls,
+ * under a function outside the closed list, joined to a computed text.
  *
  * <p>Until 2026-11-28 a printed side was READ BEFORE THE BODY: a second program computed the table, Java printed it and
  * the text was pasted back as a literal (B3 step 2b). That ran each printed table twice and needed guards for every way
@@ -221,12 +224,70 @@ public final class UpstreamPrints {
         return -1;
     }
 
+    /** {@code assert(<a> == <b>)} where one side is a print, as the {@code assertEquals(<the other side>, <the print>)}
+     *  it means; null for any other call (the user, 2026-11-29: "Boolean compare as an argument to assert - that's an
+     *  'end of chain' pattern no?"). The comparison is the assert's whole meaning, so the print inside it is as much at
+     *  the end as an {@code assertEquals}'s own argument; left as written, the database would compute the equality
+     *  over lite's text. The host judge compares the two sides, as it does for any {@code assertEquals}; the edge
+     *  compares nothing. An {@code assert} with a message, and a comparison reached through a let, are left as
+     *  written. */
+    private static @com.legend.base.Nullable TypedSpec comparisonItMeans(TypedNativeCall call,
+            com.legend.TypedQuery typed, Rebuilt b) {
+        if (com.legend.builtin.NativeFn.Verdict.of(com.legend.compiler.spec.typed.Calls.calleeIdOf(call))
+                .orElse(null) != com.legend.builtin.NativeFn.Verdict.ASSERT || call.args().size() != 1
+                || !(call.args().get(0) instanceof TypedNativeCall eq) || eq.args().size() != 2
+                // a door's own equality stands for lite's (builtin.Comparisons): recognised by the name it stands for
+                || !com.legend.builtin.Pure.EQUAL__ANY_MANY__ANY_MANY.qualifiedName().equals(
+                        com.legend.builtin.Comparisons.name(eq.callee().qualifiedName()))) {
+            return null;
+        }
+        int print = -1;
+        for (int side = 0; side < 2 && print < 0; side++) {
+            PrintedRelations.Side p = reached(eq.args().get(side), true, b.lets).print();
+            if (p != null) {
+                print = side;
+            }
+        }
+        if (print < 0) {
+            return null;
+        }
+        TypedSpec expected = eq.args().get(1 - print);
+        TypedSpec actual = eq.args().get(print);
+        TypedSpec equals = typed.specs().typeExpression(new com.legend.protocol.spec.AppliedFunction(
+                com.legend.builtin.NativeFn.Verdict.ASSERT_EQUALS.fqn(),
+                List.of(new com.legend.protocol.spec.Variable(OPERAND + "Expected", null, null, null),
+                        new com.legend.protocol.spec.Variable(OPERAND + "Actual", null, null, null)),
+                List.of(), call.pos(), false, false, false),
+                java.util.Map.of(OPERAND + "Expected", expected.info(), OPERAND + "Actual", actual.info()));
+        return placed(equals, java.util.Map.of(OPERAND + "Expected", expected, OPERAND + "Actual", actual));
+    }
+
+    /** {@code e} with each name of {@code by} replaced by its expression. */
+    private static TypedSpec placed(TypedSpec e, java.util.Map<String, TypedSpec> by) {
+        if (e instanceof com.legend.compiler.spec.typed.TypedVariable v && by.containsKey(v.name())) {
+            return by.get(v.name());
+        }
+        List<TypedSpec> kids = e.children();
+        List<TypedSpec> rebuilt = new ArrayList<>(kids.size());
+        boolean changed = false;
+        for (TypedSpec k : kids) {
+            TypedSpec r = placed(k, by);
+            changed |= r != k;
+            rebuilt.add(r);
+        }
+        return changed ? e.withChildren(rebuilt) : e;
+    }
+
     /** {@code n}, a statement after the lets of {@code b}: an assert with each side that is a print marked. */
     private static TypedSpec markedStatement(TypedSpec n, com.legend.TypedQuery typed, Rebuilt b) {
         if (!isAssert(n)) {
             return n;
         }
         TypedNativeCall call = (TypedNativeCall) n;
+        TypedSpec meant = comparisonItMeans(call, typed, b);
+        if (meant != null) {
+            return markedStatement(meant, typed, b);
+        }
         TypedSpec lines = unordered(call, typed, b);
         if (lines != null) {
             return lines;
@@ -271,9 +332,11 @@ public final class UpstreamPrints {
             TypedNativeCall at) {
         String function = lines ? com.legend.builtin.Pure.Lite.PRINTED_LINES : switch (PrintTail.answers(p.tail())) {
             case "String" -> com.legend.builtin.Pure.Lite.PRINTED_TEXT;
+            case PrintTail.STRINGS -> com.legend.builtin.Pure.Lite.PRINTED_LINES;
             case "Integer" -> com.legend.builtin.Pure.Lite.PRINTED_INTEGER;
             case "Boolean" -> com.legend.builtin.Pure.Lite.PRINTED_BOOLEAN;
-            default -> throw new IllegalStateException("a print's tail answers a String, an Integer or a Boolean");
+            default -> throw new IllegalStateException("a print's tail answers a String, a list of them, an Integer or"
+                    + " a Boolean");
         };
         return new com.legend.protocol.spec.AppliedFunction(function,
                 List.of(new com.legend.protocol.spec.Variable(OPERAND, null, null, null),

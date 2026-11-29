@@ -185,6 +185,13 @@ class UpstreamPrintsTest {
                 let + "assertEquals(3, $r->toString()->length());"))).get(0).callee().qualifiedName());
         assertEquals(com.legend.builtin.Pure.Lite.PRINTED_BOOLEAN, markers(UpstreamPrints.marked(typed(ctx,
                 let + "assert($r->toString()->startsWith('#TDS'));"))).get(0).callee().qualifiedName());
+        assertEquals(com.legend.builtin.Pure.Lite.PRINTED_LINES, markers(UpstreamPrints.marked(typed(ctx,
+                let + "assertEquals(['x'], $r->toString()->split('\\n'));"))).get(0).callee().qualifiedName());
+        // an assert of an equality with a print on one side: the assertEquals it means, its print marked
+        com.legend.TypedQuery meant = UpstreamPrints.marked(typed(ctx, let + "assert($r->toString() == 'x');"));
+        assertEquals(com.legend.builtin.NativeFn.Verdict.ASSERT_EQUALS, com.legend.builtin.NativeFn.Verdict.of(
+                com.legend.compiler.spec.typed.Calls.calleeIdOf(meant.body().get(1))).orElseThrow());
+        assertEquals(1, markers(meant).size());
         // a literal Float's print: legend-pure's text, written here; nothing is fetched for it
         com.legend.TypedQuery literal = UpstreamPrints.marked(typed(ctx, "|assertEquals('x', 1.0E-7->toString());"));
         assertTrue(markers(literal).isEmpty());
@@ -238,7 +245,12 @@ class UpstreamPrintsTest {
                     let + "assert($r->toString()->startsWith('#TDS'));",
                     let + "assertEquals(" + text.indexOf("1,A") + ", $r->toString()->indexOf('1,A'));",
                     let + "let s = $r->toString(); assertEquals('" + text + "', $s);",
-                    let + "assertEq('" + text + "', $r->toString());")) {
+                    let + "assertEq('" + text + "', $r->toString());",
+                    // the text's pieces: legend-pure's split, in Java
+                    let + "assertEquals(['#TDS', '   id,name', '   1,A', '   2,B', '#'], $r->toString()->split('\n'));",
+                    // an assert of an equality is the assertEquals it means, either way round
+                    let + "assert($r->toString() == '" + text + "');",
+                    let + "assert('" + text + "' == $r->toString());")) {
                 run(UpstreamPrints.marked(typed(ctx, body)), c);
             }
             // a golden that is not the text fails, by the assert it is
@@ -246,6 +258,10 @@ class UpstreamPrintsTest {
                     let + "assertEquals('#TDS\n   id,name\n   1,A\n#', $r->toString());")), c));
             assertThrows(com.legend.error.AssertFailed.class, () -> run(UpstreamPrints.marked(typed(ctx,
                     let + "assertEquals(3, $r->toString()->length());")), c));
+            assertThrows(com.legend.error.AssertFailed.class, () -> run(UpstreamPrints.marked(typed(ctx,
+                    let + "assert($r->toString() == 'not the text');")), c));
+            assertThrows(com.legend.error.AssertFailed.class, () -> run(UpstreamPrints.marked(typed(ctx,
+                    let + "assertEquals(['#TDS'], $r->toString()->split('\n'));")), c));
         }
     }
 

@@ -53,6 +53,10 @@ public final class PrintedSides {
                     parts.add(i.part());
                     parts.add(i.from() == null ? "" : String.valueOf(i.from()));
                 }
+                case PrintTail.Split p -> {
+                    parts.add("P");
+                    parts.add(p.token());
+                }
             }
         }
         for (String p : parts) {
@@ -63,7 +67,8 @@ public final class PrintedSides {
         return String.join(SEP, parts);
     }
 
-    /** The text upstream prints for {@code rows} by {@code note}, its tail applied: a String, or its lines. */
+    /** The text upstream prints for {@code rows} by {@code note}, its tail applied: a String, its lines, the pieces
+     *  a final {@code split} cuts it into, or the Integer or Boolean the tail's last step answers. */
     public static Object print(String note, List<ExecutionPlan.Column> columns, List<List<Object>> rows) {
         String[] parts = note.split(SEP, -1);
         PureRelationTextWriter.Form form = PureRelationTextWriter.Form.valueOf(parts[0]);
@@ -99,6 +104,10 @@ public final class PrintedSides {
                     tail.add(new PrintTail.IndexOf(parts[i + 1], parts[i + 2].isEmpty() ? null
                             : Long.valueOf(parts[i + 2])));
                     i += 3;
+                }
+                case "P" -> {
+                    tail.add(new PrintTail.Split(parts[i + 1]));
+                    i += 2;
                 }
                 default -> throw new IllegalStateException("a print's note names no step: " + parts[i]);
             }

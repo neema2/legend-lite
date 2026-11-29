@@ -139,6 +139,11 @@ public final class PrintedRelations {
         if (!values && !side.tail().stream().allMatch(step -> step instanceof PrintTail.Replace)) {
             return null;
         }
+        if (PrintTail.answers(side.tail()).equals(PrintTail.STRINGS)) {
+            // a tail that ends in split answers a list: a query's door answers one value from the text, and no
+            // recorded query ends so; a test body's side is the place a list is judged (UpstreamPrints)
+            return null;
+        }
         List<TypedSpec> lifted = new ArrayList<>(body.subList(0, body.size() - 1));
         lifted.add(side.relation());
         // a literal's print is written at the door, and then NOTHING is run: so only where nothing before it would

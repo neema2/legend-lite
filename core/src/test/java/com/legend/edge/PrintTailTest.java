@@ -22,11 +22,14 @@ class PrintTailTest {
 
     /** The members, exactly: {@code replace} since 2026-11-24 (the user: "also do the replace in java too"); the rest
      *  ruled by the user on 2026-11-26 (~13:57), put to them as these seven with the guard exception they need (Java
-     *  computes a length, an index or a true/false over text the edge printed): "yes should add guard". {@code +}
-     *  with literal Strings is not a member. */
+     *  computes a length, an index or a true/false over text the edge printed): "yes should add guard". {@code split}
+     *  since 2026-11-29 (the user, of {@code toCSV()->split(...)}: "isn't that exactly the same as the replace
+     *  shape?"; it answers a list, which a test body's printed side can be since the print rule). {@code +} with
+     *  literal Strings is not a member. */
     @Test
     void theClosedSetIsExactlyThese() {
-        assertEquals(new TreeSet<>(List.of("Contains", "EndsWith", "IndexOf", "Length", "Replace", "StartsWith", "Trim")),
+        assertEquals(new TreeSet<>(List.of("Contains", "EndsWith", "IndexOf", "Length", "Replace", "Split", "StartsWith",
+                "Trim")),
                 new TreeSet<>(Arrays.stream(PrintTail.class.getPermittedSubclasses()).map(Class::getSimpleName)
                         .toList()));
     }
@@ -36,6 +39,13 @@ class PrintTailTest {
     void eachMemberIsLegendPuresJava() {
         // replace: every occurrence, left to right; an empty target inserts the replacement at every position
         assertEquals("a,b,", new PrintTail.Replace("\n", ",").applied("a\nb\n"));
+        // split is legend-pure's StringTokenizer: an empty piece is no piece, and each character of the token is a
+        // delimiter (CompiledSupport.split, read 2026-11-29)
+        assertEquals(List.of("a", "b"), new PrintTail.Split(",").applied("a,,b,"));
+        assertEquals(List.of("a", "b", "c"), new PrintTail.Split("\n,").applied("a\nb,c\n"));
+        assertEquals(List.of(), new PrintTail.Split(",").applied(",,"));
+        assertEquals(List.of("abc"), new PrintTail.Split(",").applied("abc"));
+        assertEquals(PrintTail.STRINGS, PrintTail.answers(List.of(new PrintTail.Trim(), new PrintTail.Split(","))));
         assertEquals("xax", new PrintTail.Replace("", "x").applied("a"));
         // length: UTF-16 units (a character outside the basic plane counts two, as legend-pure's String.length does)
         assertEquals(3L, new PrintTail.Length().applied("a😀"));

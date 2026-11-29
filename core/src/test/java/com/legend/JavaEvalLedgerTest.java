@@ -2069,7 +2069,8 @@ class JavaEvalLedgerTest {
                             // the tail of a lifted print (the edition program's step 8, 2026-11-26; the user's words
                             // that day, "maybe small set up string/count functions chained should all be in java", and
                             // of 2026-11-24, "also do the replace in java too"): one closed set of functions of a text
-                            // (replace, length, trim, startsWith, endsWith, contains, indexOf), each legend-pure's own
+                            // (replace, length, trim, startsWith, endsWith, contains, indexOf; split since 2026-11-29,
+                            // the user: "isn't that exactly the same as the replace shape?"), each legend-pure's own
                             // Java for it, applied to the text the edge's printer wrote -- upstream's text, which no
                             // database holds. It COMPUTES values in Java (a length, an index, a Boolean), the one
                             // class of the edge that does, and only over that text. The set's members and this

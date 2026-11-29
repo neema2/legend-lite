@@ -49,7 +49,7 @@ import java.util.List;
  * asked of it ({@code PrintedRelations.lift}).
  */
 public sealed interface PrintTail permits PrintTail.Replace, PrintTail.Length, PrintTail.Trim,
-        PrintTail.StartsWith, PrintTail.EndsWith, PrintTail.Contains, PrintTail.IndexOf {
+        PrintTail.StartsWith, PrintTail.EndsWith, PrintTail.Contains, PrintTail.IndexOf, PrintTail.Split {
 
     /** This step applied to {@code text}. */
     Object applied(String text);
@@ -120,7 +120,35 @@ public sealed interface PrintTail permits PrintTail.Replace, PrintTail.Length, P
         }
     }
 
-    /** The Pure type a tail of {@code steps} answers over a text: the last step's, a String's where there is none. */
+    /** {@code split(token)}: legend-pure's own Java for it, a {@code java.util.StringTokenizer} over the text with
+     *  {@code token} as its delimiters ({@code CompiledSupport.split}, and the interpreter's {@code Split}, read
+     *  2026-11-29 in legend-pure 5.99.0): EACH CHARACTER of the token is a delimiter, and an empty piece is no piece
+     *  (two delimiters side by side, or one at either end, give none). It answers the pieces, a list, so it is a
+     *  tail's last step. The eighth member (the user, 2026-11-29, of {@code toCSV()->split(...)}: "isn't that exactly
+     *  the same as the replace shape?"): left out on 2026-11-26 because it answers a list, which a lifted print could
+     *  not then be; a test body's side can (the print rule's lines). Not lifted at a query's door
+     *  ({@code PrintedRelations.lift}). */
+    record Split(String token) implements PrintTail {
+        public Split {
+            java.util.Objects.requireNonNull(token, "token");
+        }
+
+        @Override
+        public Object applied(String text) {
+            List<String> pieces = new java.util.ArrayList<>();
+            java.util.StringTokenizer tokenizer = new java.util.StringTokenizer(text, token);
+            while (tokenizer.hasMoreTokens()) {
+                pieces.add(tokenizer.nextToken());
+            }
+            return List.copyOf(pieces);
+        }
+    }
+
+    /** What a tail that ends in a {@link Split} answers: the text's pieces, a list of Strings. */
+    String STRINGS = "String*";
+
+    /** The Pure type a tail of {@code steps} answers over a text: the last step's, a String's where there is none
+     *  ({@link #STRINGS} for a list of them). */
     static String answers(List<PrintTail> steps) {
         if (steps.isEmpty()) {
             return "String";
@@ -133,6 +161,7 @@ public sealed interface PrintTail permits PrintTail.Replace, PrintTail.Length, P
             case StartsWith s -> "Boolean";
             case EndsWith e -> "Boolean";
             case Contains c -> "Boolean";
+            case Split s -> STRINGS;
         };
     }
 
@@ -171,6 +200,9 @@ public sealed interface PrintTail permits PrintTail.Replace, PrintTail.Length, P
             if (id.equals(Declared.INDEX_OF)) {
                 return new IndexOf(s.value(), null);
             }
+            if (id.equals(Declared.SPLIT)) {
+                return new Split(s.value());
+            }
             return null;
         }
         if (a.size() == 3 && a.get(1) instanceof TypedCString s) {
@@ -206,6 +238,8 @@ public sealed interface PrintTail permits PrintTail.Replace, PrintTail.Length, P
                 com.legend.model.FunctionId.of(com.legend.builtin.Pure.CONTAINS__STRING_1__STRING_1);
         static final com.legend.model.FunctionId INDEX_OF =
                 com.legend.model.FunctionId.of(com.legend.builtin.Pure.INDEX_OF__STRING_1__STRING_1);
+        static final com.legend.model.FunctionId SPLIT =
+                com.legend.model.FunctionId.of(com.legend.builtin.Pure.SPLIT__STRING_1__STRING_1);
         static final com.legend.model.FunctionId INDEX_OF_FROM =
                 com.legend.model.FunctionId.of(com.legend.builtin.Pure.INDEX_OF__STRING_1__STRING_1__INTEGER_1);
     }
