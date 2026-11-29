@@ -186,12 +186,6 @@ public final class EqFunctions {
                 form(each, own, element, keysOf, sqlTypeOf, depth + 1)));
     }
 
-    /** Whether a value of type {@code t} is an object or a Pair that holds one, at any depth. */
-    static boolean holdsAnObject(Type t) {
-        return InstanceEquality.userClass(t) || com.legend.compiler.element.type.PlatformTypes.isPairCarrier(t)
-                && t instanceof Type.GenericType pair && pair.arguments().stream().anyMatch(EqFunctions::holdsAnObject);
-    }
-
     /** Whether a value of type {@code t} is compared by a form of its own, never by the database's comparison of
      *  the value as it is held: an object, a map, or a Pair, a list or a map that holds one. */
     static boolean hasOwnForm(Type t) {
@@ -489,15 +483,4 @@ public final class EqFunctions {
         return new SqlExpr.Case(whens, null, SqlExpr.Reason.CARRIER);
     }
 
-    /** Whether a list of ONE kind holds a value typed when the query runs: some element is the same as it. */
-    static SqlExpr among(SqlExpr list, String kind, Type elementType, SqlExpr.Tagged needle) {
-        SqlExpr same = TaggedLists.sameElement(needle, kind, SqlExpr.Column.derived(null, ELEMENT), elementType,
-                KindFamilies.EXACT_TOGETHER);
-        return SqlExpr.Call.of(SqlFn.COALESCE,
-                SqlExpr.Call.of(SqlFn.GREATER,
-                        SqlExpr.Call.of(SqlFn.LIST_LENGTH, SqlExpr.Call.of(SqlFn.LIST_FILTER, list,
-                                new SqlExpr.Lambda(List.of(ELEMENT), same))),
-                        new SqlExpr.IntLit(0)),
-                new SqlExpr.BoolLit(false));
-    }
 }

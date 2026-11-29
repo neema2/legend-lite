@@ -866,8 +866,7 @@ public final class CanonicalRenderSql {
         // (a Decimal key by its NUMBER, at one scale, so two writings of one value are one key: 1.0D and 1.00D --
         // the equality rule; until 2026-11-28 the key was its text at its own scale, and two lists of such objects
         // were never equal)
-        SqlExpr lit = literalCanon(kind == Type.Primitive.DECIMAL ? new SqlExpr.Cast(field, new SqlType.Decimal(38, 18),
-                SqlExpr.Reason.OPERATOR) : field, kind);
+        SqlExpr lit = literalCanon(byItsNumber(field, ft, kind), kind);
         // a NULL field canons NULL like a JSON-carried one (the caller's
         // coalesce spells both '[]'): DuckDB's concat swallows a NULL
         // operand, so an unguarded String spelling read '' — the NULL
@@ -971,8 +970,7 @@ public final class CanonicalRenderSql {
         }
         Type kind = t == null ? null : Type.kindOfSqlType(t);
         // (a Decimal key by its NUMBER, at one scale, as taggedLeaf's: 1.0D and 1.00D are one key)
-        SqlExpr lit = kind == null ? null : literalCanon(kind == Type.Primitive.DECIMAL ? new SqlExpr.Cast(v,
-                new SqlType.Decimal(38, 18), SqlExpr.Reason.OPERATOR) : v, kind);
+        SqlExpr lit = kind == null ? null : literalCanon(byItsNumber(v, t, kind), kind);
         if (lit == null) {
             return new SqlExpr.StringLit(TREE_MARKER);
         }
@@ -1016,6 +1014,16 @@ public final class CanonicalRenderSql {
                         new SqlExpr.StringLit("'" + NULL_CELL_WIRE + "'"))),
                         new SqlExpr.StringLit(TREE_MARKER), SqlExpr.Reason.PRINT)
                         : anyJsonCanon(v), SqlExpr.Reason.PRINT);
+    }
+
+    /** A Decimal key by its NUMBER, at one scale, so two writings of one value are one key ({@code 1.0D},
+     *  {@code 1.00D}): where the column's own DECIMAL(p,s) fits the one scale with nothing lost (at most 18 decimal
+     *  places and 20 whole digits). A wider column keeps its own text -- never a cast that could overflow or round
+     *  (the audit of 2026-11-29, M4). Any other kind as it is. */
+    private static SqlExpr byItsNumber(SqlExpr v, @com.legend.base.Nullable SqlType held, Type kind) {
+        return kind == Type.Primitive.DECIMAL && held instanceof SqlType.Decimal d && d.scale() <= 18
+                && d.precision() - d.scale() <= 20 ? new SqlExpr.Cast(v, new SqlType.Decimal(38, 18),
+                        SqlExpr.Reason.OPERATOR) : v;
     }
 
     /** PURE'S OWN LITERAL SPELLING of a scalar (user ruling 2026-08-22

@@ -3874,7 +3874,9 @@ final class Scalars {
             return new SqlExpr.IntLit(-1);
         }
         SqlExpr.TaggedList mixed = asTaggedList(n.args().get(0), args.get(0));
-        if (mixed != null) {
+        if (mixed != null && (args.get(1) instanceof SqlExpr.Tagged
+                || MixedEncoding.kindOfValue(n.args().get(1), args.get(1)) != null)) {
+            // (a value whose kind only its runtime value names keeps the membership's own rule, below)
             return EqFunctions.indexOf(mixed, n.args().get(1), args.get(1));
         }
         Equalities.Member member = Equalities.member(n, n.args().get(0), indexOfsList(n, args), n.args().get(1),

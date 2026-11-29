@@ -96,8 +96,10 @@ final class HostJudge {
 
     /** THE SHAPES THE HOST'S ROWS DO NOT CARRY YET (measured by the equality grid, 2026-11-29; a list to burn down,
      *  never to grow): a map whose keys are not Strings (its row's keys are their texts), and a List inside a Pair.
-     *  An assert over one judges the product's own comparison, so on these shapes alone the host is no second,
-     *  independent judge. Every other value the host reads and compares by its own rules ({@code testexec.Equality}:
+     *  Two more, by the assert ({@code AssertVerdicts}'s host arms): {@code assertSameElements} over a side typed a
+     *  List (the host's rows have no order over a List to sort by), and {@code assertContains} among containers
+     *  holding an object. An assert over any of these judges the product's own comparison, so on these shapes alone
+     *  the host is no second, independent judge. Every other value the host reads and compares by its own rules ({@code testexec.Equality}:
      *  an object, wherever it is held, by the class it is and its keys). */
     static boolean readerGap(TypedSpec side) {
         return readerGap(side.info().type());

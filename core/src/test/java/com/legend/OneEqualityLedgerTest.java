@@ -77,7 +77,8 @@ class OneEqualityLedgerTest {
     // (contains, removeDuplicates, isDistinct, indexOf, the comparison of two lists of objects: InstanceEquality 497
     // -> 307 lines) are the form functions' now (lowering/EqFunctions, counted apart below); the other counted
     // files grew by 130 lines of callers and of the judges' "an assert is the comparison it means".
-    private static final int LINES = 13_585;
+    // (13,585 -> 13,594 the same day, the hardening after the first audit: the planner first, the judges' fallbacks narrowed)
+    private static final int LINES = 13_594;
 
     /** The ceiling of the CLEAN equality's own classes ({@code lowering/EqFunctions.java}), counted apart from the
      *  old code (the user, 2026-11-28: "Yes own pin for new classes"; the ceiling ruled the same day with the design,
