@@ -73,6 +73,12 @@ public final class EqFunctions {
                 ? held(up.source()) : side;
     }
 
+    /** {@code sides}, each what it IS under an upcast its author wrote ({@link #held}): what a test's assert
+     *  judges -- the value, whatever type it was declared. */
+    public static List<TypedSpec> held(List<TypedSpec> sides) {
+        return sides.stream().map(EqFunctions::held).toList();
+    }
+
     /** Whether one side is an enumeration's value under its author's upcast and the other a value of another type
      *  (a String, a number, another enumeration's): two types, never equal, whatever the upcast declared. */
     static boolean anEnumAgainstAnotherType(TypedSpec left, TypedSpec right) {

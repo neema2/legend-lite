@@ -74,7 +74,7 @@ public final class SidePlanner {
         }
         PlanEnv penv = p.env();
         SqlQuery plan = BodyPlanner.lowerAndPrepare(p.body(), penv, penv.ctx(), penv.writtenIn(),
-                hostSide ? identityLane : true, false, true);
+                hostSide ? identityLane : true);
         if (rider != null && rider.canonicalJsonKeys()) {
             plan = JsonKeyOrder.sort(plan);
         }

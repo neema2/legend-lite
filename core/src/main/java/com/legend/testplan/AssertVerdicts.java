@@ -466,9 +466,11 @@ public final class AssertVerdicts {
         }
         String name = fn.bareName();
         com.legend.diagnostics.VerdictCensus.sqlFamily(name);   // leg 3.0 census
-        List<TypedSpec> args = com.legend.compiler.spec.ExecuteChainAssembly.narrowSideStamps(
-                (bare instanceof TypedUserCall u) ? u.args() : ((TypedNativeCall) bare).args(),
-                letPrefix, specs);
+        // (each side what it IS under an upcast its author wrote: 1->cast(@Any) is judged as the Integer)
+        List<TypedSpec> args = com.legend.lowering.EqFunctions.held(
+                com.legend.compiler.spec.ExecuteChainAssembly.narrowSideStamps(
+                        (bare instanceof TypedUserCall u) ? u.args() : ((TypedNativeCall) bare).args(),
+                        letPrefix, specs));
         TypedSide adjudicated = switch (fn) {
             case ASSERT_TDS_EQUIVALENT -> {
             List<TypedSpec> targs = ((bare instanceof TypedUserCall u2)
@@ -491,12 +493,7 @@ public final class AssertVerdicts {
                 if (com.legend.lowering.EqFunctions.containerHoldingAnObject(args.get(0))
                         || com.legend.lowering.EqFunctions.containerHoldingAnObject(args.get(1))
                         || com.legend.lowering.EqFunctions.objectsUnderAny(args.get(0)) != null
-                        && com.legend.lowering.EqFunctions.objectsUnderAny(args.get(1)) != null
-                        // (a Variant against a value under its author's upcast: the upcast side is answered with
-                        // its kind, which the typed pair of a Variant and a value does not read)
-                        || JudgmentFacts.variantDisjoint(args.get(0), args.get(1))
-                        && (com.legend.lowering.EqFunctions.held(args.get(0)) != args.get(0)
-                                || com.legend.lowering.EqFunctions.held(args.get(1)) != args.get(1))) {
+                        && com.legend.lowering.EqFunctions.objectsUnderAny(args.get(1)) != null) {
                     // a container that holds an object, objects upcast to Any: no typed rows carry them, so the
                     // assert is the comparison it means -- the product's own, answered by the database
                     yield DatabaseJudge.databaseCondition(name, com.legend.compiler.spec.VerdictQueries.sameSides(
@@ -913,7 +910,8 @@ public final class AssertVerdicts {
             List<TypedSpec> letPrefix, SpecCompiler specs, BodyDriver.ExecEnv env,
             @com.legend.base.Nullable SpliceHook hook) {
         List<TypedSpec> raw = (bare instanceof TypedUserCall u) ? u.args() : ((TypedNativeCall) bare).args();
-        List<TypedSpec> args = com.legend.compiler.spec.ExecuteChainAssembly.narrowSideStamps(raw, letPrefix, specs);
+        List<TypedSpec> args = com.legend.lowering.EqFunctions.held(
+                com.legend.compiler.spec.ExecuteChainAssembly.narrowSideStamps(raw, letPrefix, specs));
         return switch (fn) {
             // the grids relations by their types, so the judgment never meets a side that is not a grid (S3)
             case ASSERT_TDS_EQUIVALENT -> raw.size() < 3 || raw.size() > 4
