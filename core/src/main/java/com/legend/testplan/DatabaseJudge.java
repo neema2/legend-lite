@@ -226,9 +226,14 @@ public final class DatabaseJudge {
         if (twoTypes || plainValue(eT) && eT.equals(aT) || valuesOfOneRule(eT, aT)) {
             // (plain values of one type, an enumeration's, exact numbers at any scale, dates of which one is typed
             // the abstract Date: bound as the types they are declared)
+            // (a side whose values are typed when the query runs is bound with its kinds, and so is the record: its
+            // family is the one that reads a record of kinds -- named EQUALS, a failure's record printed the raw
+            // kinds, found 2026-11-29 by AssertBarTest.aDateTimeIsComparedAtEveryDigitItCarries)
             TypedSide meant = theProductsComparison(name, wantEqual, eSpec, eT, aSpec, aT, we.plan(), wa.plan(),
-                    canonicalOrder, canonicalOrder ? com.legend.testexecutionplan.RootLoop.Family.SAME_ELEMENTS
-                            : com.legend.testexecutionplan.RootLoop.Family.EQUALS, specs, env, runOn, twoTypes);
+                    canonicalOrder, com.legend.testexecutionplan.RootLoop.Family.equality(canonicalOrder,
+                            !twoTypes && (we.plan().outputs().get(0).type() instanceof com.legend.sql.SqlType.Tagged
+                                    || wa.plan().outputs().get(0).type() instanceof com.legend.sql.SqlType.Tagged)),
+                    specs, env, runOn, twoTypes);
             if (meant != null) {
                 return meant;
             }
@@ -239,7 +244,15 @@ public final class DatabaseJudge {
         // the list over its rows, its record each value with its kind); a Variant against another type (register
         // S401: never the same value); an instance carried as its document's text.
         Boolean oneFamily = com.legend.lowering.EqTagged.numbersOfOneFamily(eSpec, aSpec);
-        boolean apart = Boolean.FALSE.equals(oneFamily) || JudgmentFacts.variantDisjoint(eSpec, aSpec);
+        // (two plain kinds the plans name that are two types -- a side typed Any that is a String when it runs,
+        // against an Integer: never the same, by the test of two written types above over the kinds. Left to the
+        // comparison, the database was handed an Integer against a text and failed the statement: found 2026-11-29,
+        // assertEquals(1, [1, 'a']->at(1)); the landed code's typed pair failed the assert with its record)
+        com.legend.compiler.element.type.Type ek = re.kinds().get(ie);
+        com.legend.compiler.element.type.Type ak = ra.kinds().get(ia);
+        boolean twoKinds = (plainValue(ek) || abstractDate(ek)) && (plainValue(ak) || abstractDate(ak))
+                && !valuesOfOneRule(ek, ak) && !ek.equals(ak);
+        boolean apart = Boolean.FALSE.equals(oneFamily) || twoKinds || JudgmentFacts.variantDisjoint(eSpec, aSpec);
         boolean kinded = !apart && (we.plan().outputs().get(0).type() instanceof com.legend.sql.SqlType.Tagged
                 || wa.plan().outputs().get(0).type() instanceof com.legend.sql.SqlType.Tagged);
         String ef = com.legend.compiler.element.EqualityKeys.fqnOf(eT);

@@ -274,8 +274,14 @@ final class ValueCollections {
                 }
             }
             OutputCol chOut = new OutputCol(SqlExpr.TaggedList.ROW_CHANNEL(j), ch.type(), true);
-            cells.add(new SqlSelect.Projection(new SqlExpr.Cast(new SqlExpr.Case(arms, null, SqlExpr.Reason.CARRIER), ch.type(), SqlExpr.Reason.CARRIER),
-                    chOut.name(), chOut));
+            // (a channel of date-times written past the microsecond is not narrowed to its slot's SQL type, which
+            // holds six digits where a database's plain date-time does: its values keep the type their own statement
+            // gave them. Bound for an assert, .123456789 was cut to .123456 and equalled it -- core's
+            // AssertBarTest.aDateTimeIsComparedAtEveryDigitItCarries, 2026-11-29)
+            Integer digits = MixedEncoding.writtenDigits(ch.kind());
+            SqlExpr cell = new SqlExpr.Case(arms, null, SqlExpr.Reason.CARRIER);
+            cells.add(new SqlSelect.Projection(digits != null && digits > 6 ? cell
+                    : new SqlExpr.Cast(cell, ch.type(), SqlExpr.Reason.CARRIER), chOut.name(), chOut));
             cellOuts.add(chOut);
         }
         return new SqlSelect(cells, false, from, null, List.of(), null, null, List.of(), null, null, cellOuts);
