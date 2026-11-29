@@ -620,7 +620,7 @@ public final class VerdictQueries {
 ) {
                 any = true;
                 // a present null cell, typed (C5 step C, C-2: never the String 'TDSNull' it was spelled as)
-                out.add(new com.legend.compiler.spec.typed.TypedNullCell(
+                out.add(new com.legend.compiler.spec.typed.TypedCString(com.legend.sql.SqlExpr.NULL_CELL_WIRE,
                         new com.legend.compiler.element.type.ExprType(
                                 com.legend.compiler.element.type.Type.Primitive.STRING,
                                 new com.legend.compiler.element.type.Multiplicity.Bounded(1, 1))));
