@@ -142,6 +142,10 @@ final class Equalities {
             return sameOnlyWhereBothEmpty(holdsNothing(n.args().get(0), sides.get(0)),
                     holdsNothing(n.args().get(1), sides.get(1)));
         }
+        SqlExpr dates = datesByTheirForms(n, sides, SqlFn.SAME_IN_ANY_ORDER);
+        if (dates != null) {
+            return dates;
+        }
         List<SqlExpr> instants = asInstants(n, sides);
         List<SqlExpr> values = instants == null ? sides : instants;
         // (a list of days or of date-times held any other way than the value form reads it -- a text column, a day
@@ -152,6 +156,31 @@ final class Equalities {
             return null;
         }
         return sameValues(n, values, sideRows, SqlFn.SAME_IN_ANY_ORDER, false);
+    }
+
+    /** Whether two sides of these types are dates of which one at least is typed the abstract Date: compared by the
+     *  forms of their holdings ({@link EqFunctions#dateForm}). */
+    static boolean datesReadByTheirForms(Type lt, Type rt) {
+        return aDate(lt) && aDate(rt) && (lt == Type.Primitive.DATE || rt == Type.Primitive.DATE);
+    }
+
+    private static boolean aDate(Type t) {
+        return t == Type.Primitive.DATE || t == Type.Primitive.STRICT_DATE || t == Type.Primitive.DATE_TIME;
+    }
+
+    /** {@code n}'s two sides, both typed the abstract Date, compared by {@code same} over the lists of their forms
+     *  ({@link EqFunctions#dateForms}); null where a side is no such date or its holding states no form. */
+    private static @com.legend.base.Nullable SqlExpr datesByTheirForms(TypedNativeCall n, List<SqlExpr> sides, SqlFn same) {
+        Type lt = n.args().get(0).info().type();
+        Type rt = n.args().get(1).info().type();
+        // (two dates of which one at least is typed the abstract Date: a day's or a date-time's side beside it is
+        // read by the same form)
+        if (!datesReadByTheirForms(lt, rt)) {
+            return null;
+        }
+        SqlExpr l = EqFunctions.dateForms(sides.get(0));
+        SqlExpr r = EqFunctions.dateForms(sides.get(1));
+        return l == null || r == null ? null : new SqlExpr.Call(same, List.of(l, r));
     }
 
     /** Whether the list {@code value} of {@code type} is held as the value form compares that type: days as the
@@ -273,17 +302,14 @@ final class Equalities {
         if (taggedEq != null) {
             return taggedEq;
         }
-        // a written year or year-month against a LIST of such texts, computed (a year passed through a filter): the
-        // written one as the list of it, the two lists compared (step 6B, 2026-11-28: read as "a full date" it
-        // answered false with no read, where the comparison written with no filter is true)
-        Integer p0 = Scalars.partialPrecision(n.args().get(0));
-        Integer p1 = Scalars.partialPrecision(n.args().get(1));
-        int o = p0 != null ? 1 : 0;
-        if ((p0 == null) != (p1 == null) && n.args().get(o).info().type() == Type.Primitive.DATE
-                && listOf(args.get(o), SqlType.Scalar.TEMPORAL_TEXT)) {
-            return new SqlExpr.Call(SqlFn.EQUAL, o == 0
-                    ? List.of(args.get(0), PureSql.asList(args.get(1), false))
-                    : List.of(PureSql.asList(args.get(0), false), args.get(1)));
+        // two dates typed the abstract Date where a side is a LIST (a year passed through a filter, a list of days):
+        // the two lists of their comparable forms (EqFunctions.dateForm: one reading for every holding -- a text, a
+        // day, an instant), in order
+        if (aList(args.get(0)) || aList(args.get(1))) {
+            SqlExpr dates = datesByTheirForms(n, args, SqlFn.EQUAL);
+            if (dates != null) {
+                return dates;
+            }
         }
         SqlExpr partial = partialDates(n, args);
         if (partial == null) {
@@ -654,6 +680,10 @@ final class Equalities {
 
     /** Whether {@code e}'s SQL type is known to be a list of {@code element}. */
     private static boolean listOf(SqlExpr e, SqlType element) {
+        // (through "or the empty list": a side bound once whose list may be none reads as the list it is)
+        if (e instanceof SqlExpr.Call or && or.fn() == SqlFn.COALESCE && !or.args().isEmpty()) {
+            return listOf(or.args().get(0), element);
+        }
         return e.type() instanceof com.legend.sql.TypeFact.Typed t && t.type() instanceof SqlType.Array a
                 && a.element() == element;
     }

@@ -531,14 +531,19 @@ public final class VerdictQueries {
                 List.of(actual, expected), Type.Primitive.BOOLEAN));
     }
 
-    /** The comparison of two single sides of two types, as an assert means it: the same only where BOTH hold no
-     *  value (two empty sides are equal; two values of two types never are -- the equality rule). Neither value is
+    /** The comparison of two sides of two types (two values, two lists), as an assert means it: the same only where
+     *  BOTH hold no value (two empty sides are equal; two values of two types never are -- the equality rule). Neither value is
      *  compared; the assert's row still returns each for its record. */
     public static TypedSpec sameOnlyWhereBothEmpty(TypedSpec expected, TypedSpec actual, SpecCompiler specs) {
-        return declared(specs, com.legend.builtin.Pure.AND__BOOLEAN_1__BOOLEAN_1, List.of(
-                declared(specs, com.legend.builtin.Pure.IS_EMPTY__ANY_0_1, List.of(expected), Type.Primitive.BOOLEAN),
-                declared(specs, com.legend.builtin.Pure.IS_EMPTY__ANY_0_1, List.of(actual), Type.Primitive.BOOLEAN)),
-                Type.Primitive.BOOLEAN);
+        return declared(specs, com.legend.builtin.Pure.AND__BOOLEAN_1__BOOLEAN_1, List.of(holdsNothing(expected, specs),
+                holdsNothing(actual, specs)), Type.Primitive.BOOLEAN);
+    }
+
+    /** {@code isEmpty(side)}, by the declaration its multiplicity takes. */
+    private static TypedSpec holdsNothing(TypedSpec side, SpecCompiler specs) {
+        boolean one = side.info().multiplicity() instanceof Multiplicity.Bounded b && b.upper() != null && b.upper() <= 1;
+        return declared(specs, one ? com.legend.builtin.Pure.IS_EMPTY__ANY_0_1 : com.legend.builtin.Pure.IS_EMPTY__T_MANY,
+                List.of(side), Type.Primitive.BOOLEAN);
     }
 
     /** {@code hasSameElements(actual, expected)} over the two sides as they are typed: the comparison an

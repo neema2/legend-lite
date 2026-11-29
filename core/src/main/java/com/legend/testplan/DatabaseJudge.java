@@ -211,11 +211,16 @@ public final class DatabaseJudge {
                 && (plainValue(aSpec.info().type()) || abstractDate(aSpec.info().type()))
                 && !valuesOfOneRule(eSpec.info().type(), aSpec.info().type())
                 && !eSpec.info().type().equals(aSpec.info().type());
-        if (atMostOne(eSpec) && atMostOne(aSpec) && !canonicalOrder
-                && (twoTypes || valuesOfOneRule(eSpec.info().type(), aSpec.info().type()))) {
+        // BUCKET 2, lists of such values: in order (assertEquals) the product's == of the two lists, in any order
+        // (assertSameElements) its hasSameElements -- which compares two LISTS: one value against a list stays with
+        // the checker's member below.
+        boolean plainOfOneType = plainValue(eSpec.info().type()) && eSpec.info().type().equals(aSpec.info().type());
+        if ((twoTypes || plainOfOneType || valuesOfOneRule(eSpec.info().type(), aSpec.info().type()))
+                && (!canonicalOrder || !atMostOne(eSpec) && !atMostOne(aSpec))) {
             TypedSide meant = theProductsComparison(name, wantEqual, eSpec, eSpec.info().type(), aSpec,
-                    aSpec.info().type(), we, wa, false, com.legend.testexecutionplan.RootLoop.Family.EQUALS, specs, env,
-                    runOn, twoTypes);
+                    aSpec.info().type(), we, wa, canonicalOrder, canonicalOrder
+                            ? com.legend.testexecutionplan.RootLoop.Family.SAME_ELEMENTS
+                            : com.legend.testexecutionplan.RootLoop.Family.EQUALS, specs, env, runOn, twoTypes);
             if (meant != null) {
                 return meant;
             }

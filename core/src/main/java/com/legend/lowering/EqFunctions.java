@@ -87,6 +87,34 @@ public final class EqFunctions {
         return sides.stream().map(EqFunctions::held).toList();
     }
 
+    /** THE COMPARABLE FORM OF A DATE TYPED THE ABSTRACT {@code Date}, by how the SQL holds it: one text for every
+     *  holding, so two such dates are the same where their forms are. A date written as its text (a year, a
+     *  year-month, a day; a date-time to the hour or finer) is the text of its instant where it is one, else the
+     *  text itself -- a year is its text and equals no other writing; a day the database holds is the day's text; a
+     *  date-time it holds, its instant's. Null where the holding states none of these. */
+    static @com.legend.base.Nullable SqlExpr dateForm(SqlExpr value, com.legend.sql.@com.legend.base.Nullable SqlType held) {
+        if (held == com.legend.sql.SqlType.Scalar.TEMPORAL_TEXT) {
+            return SqlExpr.Call.of(SqlFn.COALESCE, new SqlExpr.Cast(SideEqualities.instantOfTextOrNone(value),
+                    com.legend.sql.SqlType.Scalar.VARCHAR, SqlExpr.Reason.OPERATOR), value);
+        }
+        return held == com.legend.sql.SqlType.Scalar.DATE || held == com.legend.sql.SqlType.Scalar.TIMESTAMP
+                ? new SqlExpr.Cast(value, com.legend.sql.SqlType.Scalar.VARCHAR, SqlExpr.Reason.OPERATOR) : null;
+    }
+
+    /** {@code side}, a date typed the abstract Date or a list of them, as the list of its forms ({@link #dateForm});
+     *  null where its holding states no form. */
+    static @com.legend.base.Nullable SqlExpr dateForms(SqlExpr side) {
+        com.legend.sql.SqlType held = stated(side);
+        if (held instanceof com.legend.sql.SqlType.Array list) {
+            String e = ELEMENT + "t";
+            SqlExpr form = dateForm(SqlExpr.Column.of(null, e, list.element(), true,
+                    com.legend.sql.OutputCol.Origin.DERIVED), list.element());
+            return form == null ? null : SqlExpr.Call.of(SqlFn.LIST_TRANSFORM, side, new SqlExpr.Lambda(List.of(e), form));
+        }
+        SqlExpr form = dateForm(side, held);
+        return form == null ? null : PureSql.asList(form, false);
+    }
+
     /** Whether one side is an enumeration's value under its author's upcast and the other a value of another type
      *  (a String, a number, another enumeration's): two types, never equal, whatever the upcast declared. */
     static boolean anEnumAgainstAnotherType(TypedSpec left, TypedSpec right) {

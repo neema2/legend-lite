@@ -517,7 +517,8 @@ public final class Lowerer {
         boolean nil = PlatformTypes.isNil(left.info().type()) || PlatformTypes.isNil(right.info().type());
         if (Type.isRelation(left.info().type()) || Type.isRelation(right.info().type())
                 || !(nil || SideEqualities.comparedAsValues(left.info().type(), right.info().type())
-                        || SideEqualities.heldInOneKind(left, right))) {
+                        || SideEqualities.heldInOneKind(left, right)
+                        || Equalities.datesReadByTheirForms(left.info().type(), right.info().type()))) {
             return null;
         }
         WholeComparisons planner = wholeComparisons;
