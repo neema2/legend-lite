@@ -81,11 +81,32 @@ public final class TestRunner {
             com.legend.executionplan.DataStores stores, com.legend.testexecutionplan.Edge edge,
             @Nullable AssertListener callers, EdgeRun edgeRun,
             @Nullable Output answer, com.legend.exec.StatementOrigin origin, java.util.UUID execution) {
+        run(plan, session, null, stores, edge, callers, edgeRun, answer, origin, execution);
+    }
+
+    /**
+     * {@link #run(TestPlan, Sessions.Session, com.legend.executionplan.DataStores, com.legend.testexecutionplan.Edge,
+     * AssertListener, EdgeRun, Output, com.legend.exec.StatementOrigin, java.util.UUID)} on the SESSIONS ITS CALLER
+     * OWNS, the catalog's among them: {@code catalog} is the caller's hold on the process's catalog
+     * ({@code SystemDatabase.leases()}), opened by whoever owns {@code session} and closed by them -- a test runner's,
+     * for all the bodies and fixtures it runs over its model, as the package's session is its own. The run takes its
+     * turn on the catalog through it and ends nothing: what the plan registers there stays for the owner's next run,
+     * whose registration step finds it and sends nothing ({@code PlanRunner.seed}). Null: the run owns its own hold,
+     * for its own length, as a run with no owner beyond itself does.
+     *
+     * <p>(2026-11-29; docs/records/corpus-speed-2026-11-29.md. Until then every run made its own hold whoever called
+     * it, so a model's rows were registered and rolled back for every body: on the relational corpus 43 statements
+     * and 8.2 MB of text each time, 1.4 s on DuckDB, for 224 of its tests.)
+     */
+    public static void run(TestPlan plan, Sessions.Session session, SystemDatabase.@Nullable Leases catalog,
+            com.legend.executionplan.DataStores stores, com.legend.testexecutionplan.Edge edge,
+            @Nullable AssertListener callers, EdgeRun edgeRun,
+            @Nullable Output answer, com.legend.exec.StatementOrigin origin, java.util.UUID execution) {
         if (plan.steps().size() == 1 && plan.steps().get(0) instanceof TestPlan.Isolated pair) {
             // both judges isolated on the caller's own session: read-only plans alone (IsolatedRun's refusal)
             lites(answer);
-            IsolatedRun.run(pair, com.legend.exec.SessionSource.given(session), (p, s, l, a) -> run(p, s, stores, edge,
-                    l, edgeRun, a, origin, execution), callers, answer);
+            IsolatedRun.run(pair, com.legend.exec.SessionSource.given(session), (p, s, l, a) -> run(p, s, catalog,
+                    stores, edge, l, edgeRun, a, origin, execution), callers, answer);
             return;
         }
         lites(answer);
@@ -105,8 +126,9 @@ public final class TestRunner {
             // system-routed, else the second, read-only session a statement reading the system store alone runs on
             // (per-statement routing, 2026-11-03) -- found by the plan's target (SystemDatabase: the engine's current
             // one, leased for the run), opened when a step first asks
-            try (SystemDatabase.Leases leases = SystemDatabase.leases()) {
-                SystemDatabase.Leases systemSessions = leases;
+            // (the caller's hold where it gave one, never closed here; else this run's own, closed with it)
+            try (SystemDatabase.Leases own = catalog == null ? SystemDatabase.leases() : null) {
+                SystemDatabase.Leases systemSessions = own != null ? own : java.util.Objects.requireNonNull(catalog);
                 Moved moved = new Moved(plan, edge, answer, early, listener, appeals);
                 PlanSessions.Source sessions = PlanSessions.marked(PlanSessions.of(session, systemSessions), origin);
                 try {

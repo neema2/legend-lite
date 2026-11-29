@@ -158,6 +158,20 @@ public final class PureTestRunner implements AutoCloseable {
 
     // ---- SESSION + SEED ---------------------------------------------------
 
+    /**
+     * THE RUNNER'S HOLD ON THE PROCESS'S CATALOG, for every body and fixture it runs: opened with the runner, closed
+     * with it ({@link #close}), as a package's session is opened and closed by {@link #beginSession} and
+     * {@link #endSession}. The runner is made for ONE model, and the catalog's rows of a model depend on nothing
+     * else, so the hold is the runner's and not a package's: a body's plan registers the model the first time one
+     * reads the catalog, and every later body finds it there. Nothing is taken until a run first asks for the catalog
+     * ({@code SystemDatabase.Leases.sessionFor}); what was registered is rolled back when the runner closes.
+     *
+     * <p>Whoever owns a session sets it up; a run only uses it (the user, 2026-11-29: "Can we just seed the catalog
+     * same time we seed the data?"). Until then each run made and ended its own hold, so the model was registered and
+     * rolled back for every body that ran on the catalog.
+     */
+    private final com.legend.exec.SystemDatabase.Leases catalog = com.legend.exec.SystemDatabase.leases();
+
     private void beginSession(String pkg) {
         endSession();
         sessionConn = sessions.open();
@@ -184,6 +198,8 @@ public final class PureTestRunner implements AutoCloseable {
     @Override
     public void close() {
         endSession();
+        // the runner's hold on the catalog, and with it whatever its bodies registered there: rolled back
+        catalog.close();
     }
 
     /** The setups a package inherits: the shared fixture units and every
@@ -229,7 +245,7 @@ public final class PureTestRunner implements AutoCloseable {
         // a setup asserts nothing, so it hears no appeal; it is heard by the body's own hook, which goes with the run's
         // style (census C1, the orchestrator's ruling of 2026-11-17: one choice per run)
         TestExecution.runFixture(TestExecution.planBody(audience.admitted(Compiler.queryResolved(ctx, call)), runtimeFqn,
-                options), target, edgeRun, options);
+                options), target, catalog, edgeRun, options);
     }
 
     private List<String> runSetups(PureTests.TestCase t, com.legend.exec.Sessions.Session conn, boolean shared,
@@ -354,10 +370,11 @@ public final class PureTestRunner implements AutoCloseable {
                 // this session, its setups run, and substitutes the text), each a query planned and run through the
                 // public test door
                 Audience.Reads reads = (query, answer) -> TestExecution.runBody(
-                        TestExecution.planBody(query, runtimeFqn, options), conn, null, referee, options, answer);
+                        TestExecution.planBody(query, runtimeFqn, options), conn, catalog, null, referee, options,
+                        answer);
                 planned = TestExecution.planBody(audience.read(audience.admitted(Compiler.queryResolved(ctx, resolved)),
                         facts, reads), runtimeFqn, options);
-                TestExecution.runBody(planned, conn,
+                TestExecution.runBody(planned, conn, catalog,
                         new AssertListener() {
                             @Override
                             public void verdict(String name, boolean pass, @com.legend.base.Nullable String detail) {

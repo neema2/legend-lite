@@ -86,4 +86,23 @@ public final class TestExecution {
         TestRunner.run(plan, session, options.stores(), options.edge(), null, edgeRun, null, StatementOrigin.SEED,
                 java.util.UUID.randomUUID());
     }
+
+    /** {@link #runBody(TestPlan, Sessions.Session, AssertListener, EdgeRun, ExecuteOptions, Output)} on the sessions
+     *  the caller owns, the catalog's among them: {@code catalog} is its hold on the process's catalog, opened and
+     *  closed by it as {@code session} is (a test runner's, for every body and fixture it runs over its model), so
+     *  what a body registers there is in place for the next ({@code TestRunner.run}; 2026-11-29). */
+    public static void runBody(TestPlan plan, Sessions.Session session, com.legend.exec.SystemDatabase.Leases catalog,
+            @Nullable AssertListener listener, EdgeRun referee, ExecuteOptions options, @Nullable Output answer) {
+        TestRunner.run(plan, session, catalog, options.stores(), options.edge(), listener, referee, answer,
+                StatementOrigin.OTHER, java.util.UUID.randomUUID());
+    }
+
+    /** {@link #runFixture(TestPlan, Sessions.Session, EdgeRun, ExecuteOptions)} on the sessions the caller owns, the
+     *  catalog's among them ({@link #runBody(TestPlan, Sessions.Session, com.legend.exec.SystemDatabase.Leases,
+     *  AssertListener, EdgeRun, ExecuteOptions, Output)}). */
+    public static void runFixture(TestPlan plan, Sessions.Session session,
+            com.legend.exec.SystemDatabase.Leases catalog, EdgeRun edgeRun, ExecuteOptions options) {
+        TestRunner.run(plan, session, catalog, options.stores(), options.edge(), null, edgeRun, null,
+                StatementOrigin.SEED, java.util.UUID.randomUUID());
+    }
 }

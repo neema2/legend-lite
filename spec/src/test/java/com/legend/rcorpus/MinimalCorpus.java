@@ -498,8 +498,9 @@ public final class MinimalCorpus {
         return BACKEND == TestBackends.referee();
     }
 
+    /** The run's end: the runner's last package session closed, and its hold on the catalog with it. */
     public void endSession() {
-        runner.endSession();
+        runner.close();
     }
 
     /** Verdicts DECIDED BY TEXT, as the platform reported them (Phase 0.6):
