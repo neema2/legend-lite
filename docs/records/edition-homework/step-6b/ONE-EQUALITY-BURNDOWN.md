@@ -11,6 +11,60 @@ Measured at `7fec4f174` (scratch branch `claude/one-equality-grid`) with the equ
 asked in about 20 places (a query's statement, `if`, `!`, a list function's lambda, a filter, the list functions, a
 test's asserts under each checker). Tools: `tools/equality-measure`; `burn.py` groups a run by cause.
 
+## THE PLAN (2026-11-29, the user: "Go")
+
+The user, the same day: "Can you please stop running things randomly. Please let's get one credible plan together and
+make sure it's good and comprehensive enough for what we want to achieve and then we go run fast."
+
+**The goal.** One equality, proven: one rule, one road, nothing else compares, one answer everywhere, a guard for
+each (section 0's five statements). CI green on every lane throughout.
+
+**Two rules that would have prevented the breakage of 2026-11-29.**
+1. A comparison never changes how a value is carried. It reads the value as it is held and derives what it needs.
+   (The channel for objects in mixed lists changed the carrier: 17 corpus tests broke and statements that compare
+   nothing grew.)
+2. SQL that compares nothing stays byte-identical to the landed code's. The worker checks it each round.
+
+**The phases, each with one gate.**
+
+| # | Goal | Done when |
+|---|---|---|
+| 0 | A green base, no new behaviour: the two features that broke the real suites back to their landed behaviour (the object channel in mixed lists; two objects compared by a printed key), the checker regressions, the pins | The worker's round green; SQL size at or under landed; CI green on #141; every database lane run once |
+| 1 | Widen the grid on DuckDB and H2 (test code only): the functions, table operations, ordering, edge values, places and kinds it never asked (section 0, part B) | Each measured and ratcheted |
+| 2 | Delete the product-versus-test duplication: the dead members; the three assert families with SQL of their own (every element equals, is a subset, a list against a table's cells); the checker's own decision tree; tables' cells on the single-value rule | One guarded road from the test planner to the comparison |
+| 3 | Design the one rule (written while phases 0 and 1 run), reviewed independently, approved by the user; then build it and delete the old | Only the equality classes write a comparison of the user's values |
+| 4 | Answers to zero on DuckDB and H2: H2's arrays; objects in mixed lists built so the carrier does not change; the older bugs found on the way | Grid ratchets at zero wrong and zero contradictions; refusals only by name |
+| 5 | The nine other databases, and the two compatibility doors | A ratchet for each, burned down |
+| 6 | Proof and landing: the laws, the break test, the audit at the highest setting, the records, the user's decisions in one sitting | CI and every lane green on the final commit |
+
+**How a phase runs.** One backlog, worked from the top. An item: reproduce, fix inside the one place, its own
+check, next; a discovery is written here, not chased. A group of items: the DuckDB grid cell by cell here, then one
+worker round on a pushed scratch commit; nothing is done before that round says so. One push to #141 and one report
+(ledger first) for each phase. Each item its own commit. **Stop-loss:** a phase whose gate is not green after three
+rounds goes back to the user with options.
+
+**The user's rulings on the plan (2026-11-29).** "Def fix forward". The two core tests that assert mixed lists on H2
+become named gaps until phase 4 ("yes"). The six pins raised before the user's word stand as temporary ceilings at
+their measured values, each brought back with its final number at the end of phase 3 ("Pins are okay"). SQLite is
+out of the equality work ("we can skip sqllite for this whole thing"): no ratchet, no burn-down; its PCT lane still
+runs with the others. Postgres PCT runs with the other server lanes at each phase's end, and in CI on every push
+("it can be done with the other servers").
+
+**Corrections to section 0.** B3: most asserts are already on the one road -- `assertEquals`, `assertNotEquals`,
+`assertSameElements`, `assertEq`, `assertNotEq`, `assertIs` on enumerations, `assertContains`, `assertNotContains`
+and an `assert` of a condition (read in `DatabaseJudge.ARM`); the grid does not ask them, which is a column each. The
+three with comparison SQL of their own are phase 2's. `assertEqWithinTolerance`, `assertTdsEquivalent` and
+`assertJsonStringsEqual` are other relations by design. Sections 3 (SQLite) and every SQLite count: no longer worked.
+
+**Found on the way, for their phases.** Phase 4: a table literal's `d:Decimal` column is typed with no decimal
+places while it holds fractions (`compiler/spec/TdsChecker`), so the host checker reads 1.5 as 2 there and
+`assertEquals(2D, a column holding 1.5)` passed under both checkers on the landed code; `1 != a day cast to Number`
+answers where the cast raises; a computed list of variants that holds an object is compared as JSON where it stands
+(a written one is refused by name since phase 0). The second audit's open findings (scratchpad `audit-2`): M-2 (a
+JSON-carried Decimal read at 18 decimal places), M-5 (an unset list beside an empty one), M-6 (two date-time lists
+held another way under `==`), M-8 (comparison code in files the ledger does not count: `Lowerer`, `Scalars`,
+`CanonicalRenderSql`, `ValueCollections`, the host's two files), L-3 to L-8.
+
 ## 0. THE WHOLE LIST (2026-11-29)
 
 The user: "What is the full list of things we need to do to get to real provable one equality? Very clearly in plain
