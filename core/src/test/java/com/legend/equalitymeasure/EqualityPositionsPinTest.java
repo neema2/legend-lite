@@ -12,6 +12,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.fail;
 
 /**
@@ -50,5 +51,45 @@ class EqualityPositionsPinTest {
                 + "\nIf every line is a comparison that got better, regenerate the baseline in the same commit (this"
                 + " class's javadoc says how). The run's report, place by place:\n\n"
                 + Files.readString(out.resolve("positions.md"), StandardCharsets.UTF_8));
+    }
+
+    /**
+     * THE BURN-DOWN (the user, 2026-11-29: "Need to burn this all down to zero"): by database, counted from the
+     * pinned baseline -- the comparisons that are not right in every place, the lines that are a WRONG ANSWER, and
+     * the comparisons whose places CONTRADICT one another. Each number only goes down: the test is exact, so a fix
+     * lowers its number in the same commit, and a number goes UP on the user's own word alone, quoted beside it. The
+     * finish line of every one is zero; {@code docs/records/edition-homework/step-6b/ONE-EQUALITY-BURNDOWN.md} says
+     * what each is made of. First set 2026-11-29 at {@code e8112783a}: on H2 the first number is 589 more than on
+     * the landed code (1,178 -> 1,767 minus what got better: the whole-side forms' deletion left H2, whose dialect
+     * has no list encoding, refusing what they answered -- the list's entry H1, the user's order "DuckDB first").
+     */
+    private static final java.util.Map<String, int[]> BURN_DOWN = java.util.Map.of(
+            // {not right in every place, wrong-answer lines, contradicting comparisons}
+            "DuckDB", new int[] {141, 12, 8},
+            "H2", new int[] {1_767, 39, 29},
+            "SQLite", new int[] {1_009, 135, 103});
+
+    @Test
+    void theBurnDownOnlyGoesDown() throws Exception {
+        List<String> pinned = Files.readAllLines(Runfile.property("equality.positions.baseline"),
+                StandardCharsets.UTF_8);
+        for (java.util.Map.Entry<String, int[]> database : BURN_DOWN.entrySet()) {
+            java.util.Set<String> notRight = new java.util.HashSet<>();
+            int wrong = 0;
+            int contradicts = 0;
+            for (String line : pinned) {
+                String[] cells = line.split("\t", -1);
+                if (cells.length < 4 || !cells[0].equals(database.getKey())) {
+                    continue;
+                }
+                notRight.add(cells[1] + "\t" + cells[2]);
+                wrong += cells[3].contains("[wrong]") ? 1 : 0;
+                contradicts += cells[3].contains("CONTRADICTS") ? 1 : 0;
+            }
+            assertEquals(java.util.Arrays.toString(database.getValue()), java.util.Arrays.toString(new int[] {
+                    notRight.size(), wrong, contradicts}), database.getKey() + ": {comparisons not right in every"
+                    + " place, wrong-answer lines, contradicting comparisons} in the pinned baseline. Lower the"
+                    + " pin where a number went down; a number that went up is a comparison that got worse.");
+        }
     }
 }
