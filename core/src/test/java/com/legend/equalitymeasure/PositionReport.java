@@ -50,8 +50,11 @@ final class PositionReport {
             "refused NotImplementedException", "refused TypeInferenceException", "unjudged");
     // (a deduplication and a distinctness test are over ONE written list: two kinds in it make a mixed list, no
     // comparison of two written types, so the rule answers there as it does where types are known at run time)
+    // (phase 1, 2026-11-29: the other functions over one written list, or over two lists or a map's keys whose one
+    // type variable takes both types -- the rule answers there when the query runs, as it does for the two above)
     private static final Set<String> RUN_TIME_PLACES = Set.of("function-any", "filter-function-any",
-            "removeDuplicates", "isDistinct");
+            "removeDuplicates", "isDistinct", "distinct", "removeDuplicatesBy", "removeDuplicates-by-a-function",
+            "union", "map-key-found", "map-keys-are-one");
     private static final Set<Integer> ALL_ROWS = Set.of(1, 2, 3, 4, 5);
     /** The exact shapes of an answer (the JSON rows a run writes): one row of one Boolean; rows of an id; rows of an
      *  id and a two-valued "same". */

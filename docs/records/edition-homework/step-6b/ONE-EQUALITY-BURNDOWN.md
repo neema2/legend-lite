@@ -123,6 +123,27 @@ INTEGER column is a row the store grid should ask. Tools: the real test classes 
 `jt.sh`, `jtp.sh`: the build tree's test launcher with the edit tree's classes in front), so a worker round is
 confirmation, not discovery.
 
+**PHASE 1, FIRST BATCH (2026-11-29, branch `claude/one-equality-p1`, test code only; DuckDB; not yet ratcheted).**
+Ten places the grid never asked, each over the same 1,131 comparisons of two single values, judged by the report's
+own classes (a list function over one written list decides at run time, as `removeDuplicates` does):
+
+| Place | Right | Wrong | Fails | Refused by name | What the not-right ones are |
+|---|---|---|---|---|---|
+| `eq(L, R)` | 1,056 | 71 | 0 | 4 | Two keyed objects of one key: `eq` answers by identity where `==` answers by keys. Whether that is the rule for `eq` is NOT WRITTEN anywhere: a decision for the user (then the place takes its own expected answer) |
+| `[R, L]->distinct()` | 485 | 13 | 55 | 578 | No branch for a mixed list (573 refusals: the inventory's finding, measured). Wrong: a day and a date-time are ONE element (9); an Integer and a Decimal of one value are TWO (4) -- the database's own distinct, not the rule |
+| `->removeDuplicatesBy(x \| $x)` | 424 | 85 | 43 | 579 | The same refusals; keyed objects compared by identity (76); an Integer and a Float through `Number` one element (9) |
+| `->removeDuplicates({a, b \| $a == $b})` | 993 | 73 | 59 | 6 | The `==` inside the function: keyed objects by identity (65); an Integer and a Float through `Number` equal (8) |
+| `[L]->union([R])` | 651 | 13 | 112 | 355 | Mixed lists refused (352); the statement fails on two date-times built to different precision (76: "cannot concatenate lists of types") |
+| a map's key found by `get` | 674 | 102 | 350 | 5 | The statement fails for most key kinds (350: the database's map takes one key type); a keyed object is not found by an equal one (81); the key 1 is found by 1.0 through `Number` (21) |
+| two equal keys in `newMap` are one | 810 | 77 | 0 | 0 | Keyed objects: two equal keys are two entries (77) |
+| `assertEq` (both checkers) | 1,471 | 11 | 376 | 404 | Over anything that is no plain value the host checker RAISES (376) where the database checker refuses by name (396) |
+| `assertNotEq` (both checkers) | 1,092 | 0 | 0 | 1,170 | Half the comparisons are not planned at all ("the program road does not plan this body"): an enumeration's two values, to begin with |
+| `assertNotContains` (both checkers) | 2,214 | 39 | 0 | 9 | The two older bugs: a table literal's Decimal column read by the host checker (23), the host's leniency for an enumeration against its name (16) |
+
+Every row above goes to phase 4 with its count; nothing is fixed in phase 1. Still to add in this phase: the table
+operations (B2), ordering (B4), what lite writes on the user's behalf (B5), the kinds never asked (B6), then H2,
+then the ratchet.
+
 ## 0. THE WHOLE LIST (2026-11-29)
 
 The user: "What is the full list of things we need to do to get to real provable one equality? Very clearly in plain
