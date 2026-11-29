@@ -207,9 +207,8 @@ public final class DatabaseJudge {
         // Two plain values of two types (an Integer and a Float, an enumeration's value and a String, a day and a
         // date-time, a date of any precision and a value that is no date) are the same only where both hold nothing:
         // the verdict is that, with neither value compared, and the record the two values.
-        boolean twoTypes = (plainValue(eT) || abstractDate(eT)) && (plainValue(aT) || abstractDate(aT))
-                && !valuesOfOneRule(eT, aT) && !eT.equals(aT);
-        if (twoTypes || plainValue(eT) && eT.equals(aT) || valuesOfOneRule(eT, aT)) {
+        boolean twoTypes = twoTypes(eT, aT, env.ctx());
+        if (plainValue(eT) && plainValue(aT)) {
             // (plain values of one type, an enumeration's, exact numbers at any scale, dates of which one is typed
             // the abstract Date: bound as the types they are declared)
             // (a side whose values are typed when the query runs is bound with its kinds, and so is the record: its
@@ -236,8 +235,7 @@ public final class DatabaseJudge {
         // assertEquals(1, [1, 'a']->at(1)); the landed code's typed pair failed the assert with its record)
         com.legend.compiler.element.type.Type ek = re.kinds().get(ie);
         com.legend.compiler.element.type.Type ak = ra.kinds().get(ia);
-        boolean twoKinds = (plainValue(ek) || abstractDate(ek)) && (plainValue(ak) || abstractDate(ak))
-                && !valuesOfOneRule(ek, ak) && !ek.equals(ak);
+        boolean twoKinds = twoTypes(ek, ak, env.ctx());
         boolean apart = Boolean.FALSE.equals(oneFamily) || twoKinds || JudgmentFacts.variantDisjoint(eSpec, aSpec);
         boolean kinded = !apart && (we.plan().outputs().get(0).type() instanceof com.legend.sql.SqlType.Tagged
                 || wa.plan().outputs().get(0).type() instanceof com.legend.sql.SqlType.Tagged);
@@ -261,14 +259,28 @@ public final class DatabaseJudge {
                 + ra.kinds().get(ia).typeName() + ")");
     }
 
-    private static boolean plainValues(com.legend.compiler.element.type.Type type) {
-        return type == com.legend.compiler.element.type.Type.Primitive.INTEGER
-                || type == com.legend.compiler.element.type.Type.Primitive.DECIMAL
-                || type == com.legend.compiler.element.type.Type.Primitive.FLOAT
-                || type == com.legend.compiler.element.type.Type.Primitive.STRING
-                || type == com.legend.compiler.element.type.Type.Primitive.BOOLEAN
-                || type == com.legend.compiler.element.type.Type.Primitive.STRICT_DATE
-                || type == com.legend.compiler.element.type.Type.Primitive.DATE_TIME;
+    /** Whether {@code t} is a plain value's type: a primitive value's, an enumeration's, a Decimal's at a scale, or
+     *  the abstract Date (a year, a year-month, a date built to the hour: its precision is its value's). */
+    private static boolean plainValue(com.legend.compiler.element.type.Type t) {
+        return t == com.legend.compiler.element.type.Type.Primitive.INTEGER
+                || t == com.legend.compiler.element.type.Type.Primitive.DECIMAL
+                || t == com.legend.compiler.element.type.Type.Primitive.FLOAT
+                || t == com.legend.compiler.element.type.Type.Primitive.STRING
+                || t == com.legend.compiler.element.type.Type.Primitive.BOOLEAN
+                || t == com.legend.compiler.element.type.Type.Primitive.STRICT_DATE
+                || t == com.legend.compiler.element.type.Type.Primitive.DATE_TIME
+                || t == com.legend.compiler.element.type.Type.Primitive.DATE
+                || t instanceof com.legend.compiler.element.type.Type.EnumType
+                || t instanceof com.legend.compiler.element.type.Type.PrecisionDecimal;
+    }
+
+    /** Whether two plain values of these types can never be the same value: the type-checker's own answer
+     *  ({@code EqualityClasses.neverEqual}; an Integer and a Decimal are one family, a date typed the abstract Date
+     *  is read by its written precision), never a reading of the checker's own. */
+    private static boolean twoTypes(com.legend.compiler.element.type.Type e, com.legend.compiler.element.type.Type a,
+            com.legend.compiler.element.ModelContext ctx) {
+        return plainValue(e) && plainValue(a)
+                && com.legend.compiler.spec.EqualityClasses.neverEqual(e, a, ctx).isPresent();
     }
 
     /** {@code side}, where it is declared to hold exactly one value, as the same value declared to hold at most
@@ -276,37 +288,6 @@ public final class DatabaseJudge {
      *  side as it is. */
     private static TypedSpec atMostOneView(TypedSpec side) {
         return com.legend.compiler.spec.VerdictQueries.atMostOne(side);
-    }
-
-    /** Whether two sides of these types are single values the product's comparison reads as they are held: two of
-     *  one enumeration, two exact numbers (an Integer, a Decimal at any scale: equal by their value), or two dates
-     *  of which one is typed the abstract Date (the product reads each by its written precision and its instant). */
-    private static boolean valuesOfOneRule(com.legend.compiler.element.type.Type e,
-            com.legend.compiler.element.type.Type a) {
-        return e instanceof com.legend.compiler.element.type.Type.EnumType && e.equals(a)
-                || exactNumber(e) && exactNumber(a) || aDate(e) && aDate(a) && (abstractDate(e) || abstractDate(a));
-    }
-
-    /** A date typed the abstract Date (a year, a year-month, a date built to the hour: its precision is its value's). */
-    private static boolean abstractDate(com.legend.compiler.element.type.Type t) {
-        return t == com.legend.compiler.element.type.Type.Primitive.DATE;
-    }
-
-    private static boolean aDate(com.legend.compiler.element.type.Type t) {
-        return abstractDate(t) || t == com.legend.compiler.element.type.Type.Primitive.STRICT_DATE
-                || t == com.legend.compiler.element.type.Type.Primitive.DATE_TIME;
-    }
-
-    /** Whether {@code t} is a plain value's type, an enumeration's or a Decimal's at a scale among them. */
-    private static boolean plainValue(com.legend.compiler.element.type.Type t) {
-        return plainValues(t) || t instanceof com.legend.compiler.element.type.Type.EnumType
-                || t instanceof com.legend.compiler.element.type.Type.PrecisionDecimal;
-    }
-
-    private static boolean exactNumber(com.legend.compiler.element.type.Type t) {
-        return t == com.legend.compiler.element.type.Type.Primitive.INTEGER
-                || t == com.legend.compiler.element.type.Type.Primitive.DECIMAL
-                || t instanceof com.legend.compiler.element.type.Type.PrecisionDecimal;
     }
 
     /** AN ASSERT OF TWO SIDES AS THE PRODUCT'S OWN COMPARISON OF THEM (step 6B's slice 6; each bucket as it moves,
@@ -696,8 +677,7 @@ public final class DatabaseJudge {
         // they are held as; two plain types, or two such kinds that can never be equal: no member, both sides still
         // evaluated)
         Boolean oneFamily = com.legend.lowering.EqTagged.numbersOfOneFamily(coll, val);
-        boolean twoTypes = Boolean.FALSE.equals(oneFamily) || oneFamily == null && (plainValue(ct) || abstractDate(ct))
-                && (plainValue(vt) || abstractDate(vt)) && !valuesOfOneRule(ct, vt) && !ct.equals(vt);
+        boolean twoTypes = Boolean.FALSE.equals(oneFamily) || oneFamily == null && twoTypes(ct, vt, env.ctx());
         com.legend.compiler.element.type.Type ck = oneFamily == null ? null : oneKind(c.rider());
         com.legend.compiler.element.type.Type vk = oneFamily == null ? null
                 : oneKind(java.util.Objects.requireNonNull(v.rider()));

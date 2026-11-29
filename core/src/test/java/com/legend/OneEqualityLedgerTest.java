@@ -121,7 +121,10 @@ class OneEqualityLedgerTest {
     // VerdictQueries.assertMessage and csvCells, VerdictSql's second row-canons builder -- and the flags no caller
     // ever set: a checker side's canon-text order, Float value column and Decimal-by-value reading, a grid side's
     // Float columns and its toCSV empty-is-NULL reading, the literal channel of a side's rows. No statement moves).
-    private static final int LINES = 12_793;
+    // 12,793 -> 12,773 (the same day, phase 2's second deletion: the test checker's own statement of which two plain
+    // types can never be the same -- its families of exact numbers and of dates -- is the type-checker's answer,
+    // EqualityClasses.neverEqual, asked in the three places it decided).
+    private static final int LINES = 12_773;
 
     /** The ceiling of the CLEAN equality's own classes ({@link #CLEAN_EQUALITY}), counted apart from the
      *  old code (the user, 2026-11-28: "Yes own pin for new classes"; the ceiling ruled the same day with the design,
