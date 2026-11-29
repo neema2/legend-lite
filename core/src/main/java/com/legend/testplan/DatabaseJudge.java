@@ -611,15 +611,13 @@ public final class DatabaseJudge {
                 : com.legend.lowering.SideEqualities.emptyKind(r.kinds().isEmpty() ? arg.info().type()
                         : r.kinds().stream().allMatch(com.legend.compiler.element.type.PlatformTypes::isNil)
                         ? r.kinds().get(0) : oneKind(r), sw.plan());
-        Family shape = graphSide ? Family.EMPTY_GRAPH : rk != null ? Family.EMPTY : !sw.plan().outputs().isEmpty()
-                && sw.plan().outputs().get(0).type() instanceof com.legend.sql.SqlType.Tagged ? Family.EMPTY_TAGGED
-                : null;
-        com.legend.lowering.VerdictSql.TypedRow typed = shape == null ? null : com.legend.lowering.VerdictSql
-                .typedEmpty(answered.plan(), sw.plan(), rk != null ? rk : arg.info().type(), wantEmpty, shape);
+        com.legend.lowering.VerdictSql.TypedRow typed = com.legend.lowering.VerdictSql.typedEmpty(answered.plan(),
+                sw.plan(), rk != null ? rk : arg.info().type(), wantEmpty, graphSide, rk != null);
         if (typed != null) {
             // (an assertNotEmpty's failure names no value: the plain family's record reads none)
-            return runTyped(name, typed, new com.legend.testexecutionplan.RootLoop.Report(
-                    !wantEmpty && graphSide ? Family.EMPTY : java.util.Objects.requireNonNull(shape), wantEmpty, null, null, null, -1), side.on(env));
+            return runTyped(name, typed, new com.legend.testexecutionplan.RootLoop.Report(!wantEmpty || rk != null
+                    ? Family.EMPTY : graphSide ? Family.EMPTY_GRAPH : Family.EMPTY_TAGGED, wantEmpty, null, null,
+                    null, -1), side.on(env));
         }
         // no typed form: refused by name (item 3's S4, the sentence rows' deletion, 2026-11-22)
         return unjudged(name, sw.shape() == com.legend.plan.ResultShape.GRAPH

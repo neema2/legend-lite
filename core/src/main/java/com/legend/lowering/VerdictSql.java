@@ -193,20 +193,22 @@ public final class VerdictSql {
      * {@code assertEmpty} / {@code assertNotEmpty}, TYPED (item 3's S4): the verdict is the PRODUCT's {@code isEmpty}
      * of the side ({@code isEmpty}: its one Boolean, planned by the product's road -- until 2026-11-29 the judge
      * counted the side's rows, or a graph's root objects, itself). What rides an {@code assertEmpty}'s failure is the
-     * side's values: {@code shape} {@code EMPTY} its typed list, {@code EMPTY_TAGGED} each value with its kind,
-     * {@code EMPTY_GRAPH} its documents as JSON. An {@code assertNotEmpty}'s failure names no value. Null where the
+     * side's values: a {@code graph}'s documents as JSON; a {@code plain} side's typed list; else, a side typed when
+     * the query runs, each value with its kind. An {@code assertNotEmpty}'s failure names no value. Null where the
      * condition or the side's values have no typed reading.
      */
     public static @com.legend.base.Nullable TypedRow typedEmpty(SqlQuery isEmpty, SqlQuery wrapped, Type kind,
-            boolean wantEmpty, com.legend.testexecutionplan.RootLoop.Family shape) {
+            boolean wantEmpty, boolean graph, boolean plain) {
         SqlQuery answer = SideEqualities.valueRows(isEmpty);
-        if (answer == null) {
+        boolean kinded = !graph && !plain && !wrapped.outputs().isEmpty()
+                && wrapped.outputs().get(0).type() instanceof SqlType.Tagged;
+        if (answer == null || !graph && !plain && !kinded) {
             return null;
         }
         if (!wantEmpty || PlatformTypes.isNil(kind)) {
             return answered(answer, wantEmpty, List.of(), null, List.of(noValues(kind)));
         }
-        if (shape == com.legend.testexecutionplan.RootLoop.Family.EMPTY_GRAPH) {
+        if (graph) {
             SqlQuery raw = SideEqualities.documentTexts(wrapped);
             SqlQuery rows = raw == null ? null : SideEqualities.valueRows(raw);
             if (rows == null) {
@@ -217,7 +219,7 @@ public final class VerdictSql {
             return answered(answer, true, List.of(new SqlWith.Cte("__xg", rows), new SqlWith.Cte("__dg", docs)), list,
                     List.of(listValue(TYPED_ACTUAL, "a", list, kind)));
         }
-        if (shape == com.legend.testexecutionplan.RootLoop.Family.EMPTY_TAGGED) {
+        if (kinded) {
             java.util.TreeMap<String, SqlType> held = new java.util.TreeMap<>();
             SqlQuery h = SideEqualities.kindsOf(wrapped, kind, held) ? SideEqualities.kindedRows(wrapped, kind, held)
                     : null;
