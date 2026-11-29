@@ -226,6 +226,15 @@ public final class EqFunctions {
         return !InstanceEquality.userClass(t) && !Type.isRelation(t) && holdsAUserClass(t);
     }
 
+    /** Whether {@code side} is a value the host's typed rows do not carry faithfully: a container that holds a map
+     *  or an object, or a container inside a container. A test's assert over one is the comparison it means. */
+    public static boolean beyondTypedRows(TypedSpec side) {
+        return containerWithAForm(side) || aContainer(side) && side.info().type() instanceof Type.GenericType holder
+                && holder.arguments().stream().anyMatch(a ->
+                        com.legend.compiler.element.type.PlatformTypes.isPairCarrier(a)
+                                || com.legend.compiler.element.type.PlatformTypes.isListCarrier(a));
+    }
+
     private static boolean holdsAUserClass(Type t) {
         return anObject(t) || t instanceof Type.GenericType holder
                 && (com.legend.compiler.element.type.PlatformTypes.isPairCarrier(t)
