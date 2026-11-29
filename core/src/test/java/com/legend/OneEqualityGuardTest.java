@@ -1,0 +1,156 @@
+// Copyright 2026 Legend Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package com.legend;
+
+import com.legend.testing.SourceFiles;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * ONE EQUALITY, THE GUARD, AS A RATCHET (the one-equality plan's phase 3, 2026-11-29; the user: "How do we make this
+ * actually real one equality for real?"). The finish line is that ONLY the equality classes write a comparison of the
+ * user's values into SQL. This test holds the road to it: every place outside them that writes an equality, a
+ * membership, a distinct or a same-values instruction is counted, file by file, and pinned. A count may only go
+ * down; a file that is not listed may write none. So no new comparison can be written beside the rule, and each step
+ * of the build shrinks a list the build enforces.
+ *
+ * <p>The count is of the code's text and cannot tell a comparison of the user's values from one of the plan's own
+ * bookkeeping (a tag, a size, a position against a literal lite wrote): {@code
+ * docs/records/edition-homework/step-6b/comparison-sites-census-2026-11-29.tsv} sorts every site by hand (50 of the
+ * user's values outside the equality classes, in 15 files, the day this was written). The bookkeeping sites leave the
+ * list when they are written through one helper; the user's sites when they call the rule.
+ *
+ * <p>Outside {@code sql/} every mention of a comparing instruction counts; in the dialects, whose render arms name
+ * the instructions they render, only a CONSTRUCTION does ({@code Call.of(SqlFn.EQUAL, ...)}): a dialect that builds a
+ * comparison of its own is a second equality too (the census: {@code SameValuesForm}, {@code CarrierStrategies}).
+ */
+@Tag("guardrail")
+class OneEqualityGuardTest {
+
+    private static final String ROOT = "core/src/main/java/com/legend";
+
+    private static final String INSTRUCTIONS = "EQUAL|NOT_EQUAL|NULL_SAFE_EQUAL|NULL_SAFE_NOT_EQUAL|IS_DISTINCT_FROM"
+            + "|IN|LIST_POSITION|LIST_DISTINCT|ALL_DISTINCT|SAME_IN_ORDER|SAME_IN_ANY_ORDER|LIST_MODE";
+    private static final String NODES = "new SqlExpr\\.(?:Membership|InSubquery|Quantified)\\(";
+    private static final Pattern MENTIONS = Pattern.compile("SqlFn\\.(?:" + INSTRUCTIONS + ")\\b|" + NODES);
+    private static final Pattern BUILDS =
+            Pattern.compile("Call\\.of\\(\\s*SqlFn\\.(?:" + INSTRUCTIONS + ")\\b|" + NODES);
+
+    /** The equality classes: where a comparison of the user's values belongs. */
+    private static final Set<String> EQUALITY_CLASSES = Set.of("lowering/EqForm.java", "lowering/EqSame.java",
+            "lowering/EqTagged.java", "lowering/EqOverRows.java");
+
+    /** Every other file outside {@code sql/} that mentions a comparing instruction, and how often (2026-11-29: 220
+     *  in 43 files). Shrink-only: a number moves up on the user's own word alone. */
+    private static final Map<String, Integer> OUTSIDE = Map.ofEntries(
+            Map.entry("edge/EdgeLoweringForms.java", 1),
+            Map.entry("edge/InProtocol.java", 2),
+            Map.entry("edge/PlanEnumForm.java", 5),
+            Map.entry("edge/PureDateTimePrint.java", 1),
+            Map.entry("edge/TestDataFetches.java", 5),
+            Map.entry("executionplan/MirJson.java", 3),
+            Map.entry("lowering/AsWritten.java", 1),
+            Map.entry("lowering/AsorReaders.java", 1),
+            Map.entry("lowering/CalendarAgg.java", 5),
+            Map.entry("lowering/CanonicalRenderSql.java", 2),
+            Map.entry("lowering/CollectionLanes.java", 3),
+            Map.entry("lowering/CollectionRelations.java", 1),
+            Map.entry("lowering/DateCtorRule.java", 1),
+            Map.entry("lowering/DateShifts.java", 3),
+            Map.entry("lowering/DecimalKindRules.java", 1),
+            Map.entry("lowering/Dedup.java", 1),
+            Map.entry("lowering/EnumSourceValues.java", 4),
+            Map.entry("lowering/Equalities.java", 22),
+            Map.entry("lowering/Fold.java", 1),
+            Map.entry("lowering/GraphAggDecorrelate.java", 2),
+            Map.entry("lowering/InstanceEquality.java", 2),
+            Map.entry("lowering/KeyedCounts.java", 5),
+            Map.entry("lowering/KeyedPivot.java", 1),
+            Map.entry("lowering/LetBinding.java", 2),
+            Map.entry("lowering/ListEncodings.java", 2),
+            Map.entry("lowering/ListRules.java", 1),
+            Map.entry("lowering/LiteralSpelling.java", 1),
+            Map.entry("lowering/Lowerer.java", 9),
+            Map.entry("lowering/MixedEncoding.java", 2),
+            Map.entry("lowering/NamedRules.java", 1),
+            Map.entry("lowering/NullSemantics.java", 7),
+            Map.entry("lowering/Pivots.java", 1),
+            Map.entry("lowering/ProductRelationText.java", 1),
+            Map.entry("lowering/RelationPredicates.java", 4),
+            Map.entry("lowering/Scalars.java", 26),
+            Map.entry("lowering/SideEqualities.java", 22),
+            Map.entry("lowering/SnapshotEnvelope.java", 1),
+            Map.entry("lowering/SqlPostProcessors.java", 1),
+            Map.entry("lowering/TaggedLists.java", 32),
+            Map.entry("lowering/ToOneGuard.java", 1),
+            Map.entry("lowering/ValueCollections.java", 1),
+            Map.entry("lowering/VerdictSql.java", 17),
+            Map.entry("testdatagen/TestDataPlanner.java", 15));
+
+    /** The dialect files that BUILD a comparison of their own, and how often (2026-11-29: 28 in 15 files). */
+    private static final Map<String, Integer> DIALECTS = Map.ofEntries(
+            Map.entry("sql/dialect/AsOfAsPick.java", 1),
+            Map.entry("sql/dialect/CarrierStrategies.java", 5),
+            Map.entry("sql/dialect/Databricks.java", 1),
+            Map.entry("sql/dialect/DateTimeCanonText.java", 1),
+            Map.entry("sql/dialect/DuckDb.java", 1),
+            Map.entry("sql/dialect/FloatShortestText.java", 5),
+            Map.entry("sql/dialect/LateralExplodeToUnion.java", 1),
+            Map.entry("sql/dialect/MongoDbPipeline.java", 1),
+            Map.entry("sql/dialect/OuterJoinResidualsAsMatches.java", 1),
+            Map.entry("sql/dialect/PivotAsGroupBy.java", 1),
+            Map.entry("sql/dialect/SQLite.java", 1),
+            Map.entry("sql/dialect/SameValuesForm.java", 6),
+            Map.entry("sql/dialect/Snowflake.java", 1),
+            Map.entry("sql/dialect/WholePartitionOrderedSets.java", 1),
+            Map.entry("sql/dialect/WindowAggregatesAsCorrelated.java", 1));
+
+    @Test
+    void onlyTheEqualityClassesWriteAComparison_everyOtherPlaceIsPinnedAndOnlyShrinks() throws IOException {
+        List<String> over = new ArrayList<>();
+        int scanned = 0;
+        for (Path f : SourceFiles.under(ROOT)) {
+            if (!f.toString().endsWith(".java")) {
+                continue;
+            }
+            scanned++;
+            // ('/' always, and relative to the walk's root: CarrierPurityRatchetTest says why)
+            String rel = SourceFiles.rel(ROOT, f);
+            rel = rel.startsWith("/") ? rel.substring(1) : rel;
+            boolean dialect = rel.startsWith("sql/dialect/");
+            if (EQUALITY_CLASSES.contains(rel) || rel.startsWith("sql/") && !dialect) {
+                continue;
+            }
+            int n = 0;
+            Matcher m = (dialect ? BUILDS : MENTIONS).matcher(Files.readString(f));
+            while (m.find()) {
+                n++;
+            }
+            int pin = (dialect ? DIALECTS : OUTSIDE).getOrDefault(rel, 0);
+            if (n > pin) {
+                over.add(rel + ": " + n + " (pin " + pin + ")");
+            } else if (n < pin) {
+                System.out.println("[one-equality-guard] " + rel + " shrank to " + n + " (pin " + pin
+                        + "): tighten the pin");
+            }
+        }
+        GuardCoverage.assertFloor("OneEqualityGuardTest", scanned, 1_100);
+        assertTrue(over.isEmpty(), "one equality: a comparison is written outside the equality classes where none"
+                + " was pinned, or more often than pinned. A comparison of the user's values belongs to the equality"
+                + " classes (lowering/Eq*.java): call the rule there. A comparison of the plan's own bookkeeping is"
+                + " named in the census. Over their pins:\n  " + String.join("\n  ", over));
+    }
+}
