@@ -10,12 +10,16 @@ import com.legend.compiler.element.type.Type;
 import com.legend.sql.SqlType;
 import org.junit.jupiter.api.Test;
 
-import java.util.Map;
+import java.util.List;
+import java.util.Optional;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Function;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -40,14 +44,14 @@ class ClassSqlTypesTest {
                 CTX.implementations());
     }
 
-    private static Lowerer over(Map<Type, SqlType> table) {
+    private static Lowerer over(ClassSqlTypes.Table table) {
         return new Lowerer(t -> ClassLayouts.layoutOf(CTX, t), f -> CTX.findClass(f).isPresent(),
                 CTX.implementations(), table);
     }
 
     @Test
     void aClassIsUnfoldedOnce_andEveryLoweringOverTheModelReadsThatOne() {
-        Map<Type, SqlType> table = ClassSqlTypes.of(CTX).plain();
+        ClassSqlTypes.Table table = ClassSqlTypes.of(CTX).plain();
         SqlType first = over(table).sqlTypeOf(A);
         assertTrue(first instanceof SqlType.Struct, String.valueOf(first));
         // another lowering, the same model: the very type, not one unfolded again
@@ -61,7 +65,7 @@ class ClassSqlTypesTest {
 
     @Test
     void aClassMetInsideAnothersUnfoldingIsNeverTheHeldWholeOne() {
-        Map<Type, SqlType> table = new java.util.HashMap<>();
+        ClassSqlTypes.Table table = new ClassSqlTypes.Table();
         Lowerer lowerer = over(table);
         // B whole first: inside it A is unfolded, and inside that A, B is JSON
         SqlType wholeB = lowerer.sqlTypeOf(B);
@@ -75,7 +79,33 @@ class ClassSqlTypesTest {
         assertEquals(SqlType.Scalar.JSON, field(bInsideA, "a"));
         assertTrue(field(wholeB, "a") instanceof SqlType.Struct);
         // only what was asked for whole is held
-        assertEquals(java.util.Set.of(A, B), table.keySet());
+        assertEquals(java.util.Set.of(A, B), table.asked());
+    }
+
+    @Test
+    void aClassWithNoSqlTypeIsRefusedOnce_andTheRefusalRaisedAgainAsItWas() {
+        // B laid out as nothing, and no class of the model: the lowering has no type for it (PureSql.type's wall), so
+        // A, which holds a B, has none either -- found only after A's layout is walked
+        AtomicInteger layoutsRead = new AtomicInteger();
+        Function<Type, Optional<List<Type.Column>>> layout = t -> {
+            layoutsRead.incrementAndGet();
+            return t.equals(B) ? Optional.empty() : ClassLayouts.layoutOf(CTX, t);
+        };
+        ClassSqlTypes.Table table = new ClassSqlTypes.Table();
+        IllegalStateException first = assertThrows(IllegalStateException.class,
+                () -> new Lowerer(layout, f -> false, CTX.implementations(), table).sqlTypeOf(A));
+        assertTrue(first.getMessage().contains("no SQL type for Pure class x::B"), first.getMessage());
+        int read = layoutsRead.get();
+        // another lowering over the same table: refused with the same words, and no layout read again
+        IllegalStateException again = assertThrows(IllegalStateException.class,
+                () -> new Lowerer(layout, f -> false, CTX.implementations(), table).sqlTypeOf(A));
+        assertSame(first, again);
+        assertEquals(read, layoutsRead.get());
+        assertEquals(java.util.Set.of(A), table.asked());
+        // a lowering with its own table is refused the same
+        IllegalStateException alone = assertThrows(IllegalStateException.class,
+                () -> new Lowerer(layout, f -> false, CTX.implementations()).sqlTypeOf(A));
+        assertEquals(first.getMessage(), alone.getMessage());
     }
 
     @Test

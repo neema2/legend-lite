@@ -37,14 +37,14 @@ final class LayoutTypes {
     /** In-progress layout walk — the recursion cycle guard. */
     private final Set<String> walk = new HashSet<>();
 
-    /** The class types already unfolded WHOLE (asked with no walk in progress), by type: the model's own table for
-     *  this lowering's layout ({@link ClassSqlTypes}), or this lowering's alone where it was given none. A type met
-     *  inside another's unfolding is never read from it or put in it: there a class already on the walk is JSON, so
-     *  its type depends on where it is met. */
-    private final java.util.Map<Type, SqlType> whole;
+    /** The classes already unfolded WHOLE (asked with no walk in progress), each with its type or the refusal that
+     *  it has none: the model's own table for this lowering's layout ({@link ClassSqlTypes}), or this lowering's alone
+     *  where it was given none. A type met inside another's unfolding is never read from it or put in it: there a
+     *  class already on the walk is JSON, so its type depends on where it is met. */
+    private final ClassSqlTypes.Table whole;
 
     LayoutTypes(Function<Type, Optional<List<Type.Column>>> classLayout,
-            Predicate<String> classExists, java.util.Map<Type, SqlType> whole) {
+            Predicate<String> classExists, ClassSqlTypes.Table whole) {
         this.classLayout = classLayout;
         this.classExists = classExists;
         this.whole = whole;
@@ -64,7 +64,7 @@ final class LayoutTypes {
         // a class asked for whole: unfolded once for the model, not once for every lowering that asks
         boolean asWhole = walkKey != null && walk.isEmpty();
         if (asWhole) {
-            SqlType held = whole.get(t);
+            SqlType held = whole.held(t);
             if (held != null) {
                 return held;
             }
@@ -75,9 +75,16 @@ final class LayoutTypes {
         try {
             SqlType unfolded = sqlTypeOfUnguarded(t);
             if (asWhole) {
-                whole.putIfAbsent(t, unfolded);
+                whole.hold(t, unfolded);
             }
             return unfolded;
+        } catch (IllegalStateException none) {
+            // no SQL type: a class inside it has none (PureSql.type's wall, a layout's own refusal). As much a fact
+            // of the model as a type, and found only at the end of the walk
+            if (asWhole) {
+                whole.holdRefused(t, none);
+            }
+            throw none;
         } finally {
             if (walkKey != null) {
                 walk.remove(walkKey);

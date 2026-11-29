@@ -139,13 +139,13 @@ public final class Lowerer {
 
     public Lowerer(Function<Type, Optional<List<Type.Column>>> classLayout, Predicate<String> classExists,
             com.legend.platform.ImplementationTable implementations) {
-        this(classLayout, classExists, implementations, new java.util.HashMap<>());
+        this(classLayout, classExists, implementations, new ClassSqlTypes.Table());
     }
 
     /** {@code classTypes}: the SQL types of the class values {@code classLayout} lays out, already unfolded -- the
      *  model's own table for that layout ({@link ClassSqlTypes}), so a class is unfolded once for the model. */
     public Lowerer(Function<Type, Optional<List<Type.Column>>> classLayout, Predicate<String> classExists,
-            com.legend.platform.ImplementationTable implementations, java.util.Map<Type, SqlType> classTypes) {
+            com.legend.platform.ImplementationTable implementations, ClassSqlTypes.Table classTypes) {
         this.classLayout = classLayout;
         this.classExists = classExists;
         this.layoutTypes = new LayoutTypes(classLayout, classExists, classTypes);
