@@ -1132,7 +1132,26 @@ public final class EqualityMeasure {
                 new Position("assertSameElements", false, true, (l, r) -> "{|assertSameElements([(" + l + "), (" + l
                         + ")], [(" + r + "), (" + r + ")])}"),
                 new Position("assertContains", false, true,
-                        (l, r) -> "{|assertContains([" + r + ", " + r + "], " + l + ")}"));
+                        (l, r) -> "{|assertContains([" + r + ", " + r + "], " + l + ")}"),
+                // PHASE 1 of the plan of 2026-11-29: the functions the matrix never asked, each of which decides
+                // "are these two the same" and so must answer as L == R does (the record's part B: B1, B3)
+                new Position("eq", false, false, (l, r) -> "{|eq((" + l + "), (" + r + "))}"),
+                new Position("distinct", false, false,
+                        (l, r) -> "{|[(" + r + "), (" + l + ")]->distinct()->size() == 1}"),
+                new Position("removeDuplicatesBy", false, false,
+                        (l, r) -> "{|[(" + r + "), (" + l + ")]->removeDuplicatesBy(x | $x)->size() == 1}"),
+                new Position("removeDuplicates-by-a-function", false, false, (l, r) -> "{|[(" + r + "), (" + l
+                        + ")]->removeDuplicates({a, b | $a == $b})->size() == 1}"),
+                new Position("union", false, false,
+                        (l, r) -> "{|[(" + l + ")]->union([(" + r + ")])->size() == 1}"),
+                new Position("map-key-found", false, false,
+                        (l, r) -> "{|newMap([pair((" + l + "), 1)])->get((" + r + "))->isNotEmpty()}"),
+                new Position("map-keys-are-one", false, false, (l, r) -> "{|newMap([pair((" + l + "), 1), pair(("
+                        + r + "), 2)])->keys()->size() == 1}"),
+                new Position("assertEq", false, true, (l, r) -> "{|assertEq((" + l + "), (" + r + "))}"),
+                new Position("assertNotEq", true, true, (l, r) -> "{|assertNotEq((" + l + "), (" + r + "))}"),
+                new Position("assertNotContains", true, true,
+                        (l, r) -> "{|assertNotContains([" + r + ", " + r + "], " + l + ")}"));
     }
 
     /** THE POSITION MATRIX OVER THE OTHER COMPARING FUNCTIONS (step 6B's slice 5, its measure): each comparison of
