@@ -127,7 +127,18 @@ public final class BodyPlanner {
     static SqlQuery lowerAndPrepare(
             List<TypedSpec> body, PlanEnv env, ModelContext ctx,
             SqlDialect dialect, boolean identity, boolean named) {
+        return lowerAndPrepare(body, env, ctx, dialect, identity, named, false);
+    }
+
+    /** {@code aTestsSide}: the body is one side of a test's assert, which its checker reads as a typed value -- a
+     *  root under its author's upcast is answered with the kind it is ({@code Lowerer.withKindAtTheRoot}). */
+    static SqlQuery lowerAndPrepare(
+            List<TypedSpec> body, PlanEnv env, ModelContext ctx,
+            SqlDialect dialect, boolean identity, boolean named, boolean aTestsSide) {
         Lowerer lowerer = lowererFor(body, env, ctx, identity);
+        if (aTestsSide) {
+            lowerer = lowerer.withKindAtTheRoot();
+        }
         SqlQuery plan =
                 lowerer.lower(SeedableLets
                         .withSeedableLetPrefix(body, env.queryLets(), ctx));

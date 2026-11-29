@@ -593,6 +593,15 @@ public final class Lowerer {
         return this;
     }
 
+    /** Whether a root that is one value under its author's upcast ({@code 1->cast(@Any)}) is answered with the kind
+     *  it is: a test's side, which its checker reads as a typed value. A query's answer is the value as declared. */
+    private boolean kindAtTheRoot;
+
+    public Lowerer withKindAtTheRoot() {
+        this.kindAtTheRoot = true;
+        return this;
+    }
+
     /** Whether every object carries its identity and its class (the object layout,
      *  docs/OBJECT_IDENTITY_2026_10_20.md §3.1): its ids minted at {@code sites}. */
     private boolean objectIdentity;
@@ -1132,9 +1141,9 @@ public final class Lowerer {
         // authority, the judge is gone from this site)
         com.legend.sql.TypeFact rootJudge = e.type();
         // (a tagged value -- a mixed selection's winner -- is projected as its tag and slots below, never boxed: O2's D2)
-        SqlExpr.Tagged known = Stamps.isMany(spec) ? null : EqFunctions.byItsKind(spec, e);
+        SqlExpr.Tagged known = !kindAtTheRoot || Stamps.isMany(spec) ? null : EqFunctions.byItsKind(spec, e);
         if (known != null) {
-            e = known;   // an upcast its author wrote: the value by the kind it holds, never a variant
+            e = known;   // an upcast its author wrote, on a test's side: the value by the kind it holds
         }
         if (anyStamp && !Stamps.isMany(spec) && !(e instanceof SqlExpr.Tagged)
                 && rootJudge instanceof com.legend.sql.TypeFact.Typed t
