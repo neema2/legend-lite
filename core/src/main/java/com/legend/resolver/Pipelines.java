@@ -1403,6 +1403,28 @@ public final class Pipelines {
     }
 
     /**
+     * EVERY alias of {@code aliases} read as {@code $varName.alias} beneath {@code n}, added to {@code into}: the
+     * aliases for which {@link #referencesAliasOn} answers true one at a time, found in ONE walk (the same scope:
+     * one variable, shadowing lambdas stop the walk). A reader that wants to know WHICH of a set a term reads asks
+     * here, never {@code referencesAliasOn} once per alias (a walk of the term for each: {@code SlotOrder}'s until
+     * 2026-11-29).
+     */
+    static void aliasesReadOn(TypedSpec n, String varName, Set<String> aliases, Set<String> into) {
+        if (n instanceof TypedPropertyAccess pa
+                && pa.source() instanceof TypedVariable v
+                && v.name().equals(varName)
+                && aliases.contains(pa.property())) {
+            into.add(pa.property());
+        }
+        if (n instanceof TypedLambda l && l.parameters().contains(varName)) {
+            return;
+        }
+        for (TypedSpec c : n.children()) {
+            aliasesReadOn(c, varName, aliases, into);
+        }
+    }
+
+    /**
      * BARE property read over a CLASS chain in value position — the
      * auto-map sugar: {@code chain.p1.p2 ≡ chain->map(v|$v.p1.p2)}.
      * Returns the map spelling for the resolver to RE-ENTER (one value

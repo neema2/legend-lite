@@ -493,10 +493,10 @@ public enum BodyClass {
                 // seed after either would land on the other side of it (the M5 audit's B1, the item's audit F2/F3).
                 // An assert holding inline data stays refused: its planner plans an assert whose kinds are its alone
                 if (kinds.remove(QueryDoor.TestOnly.INLINE_SEEDS)) {
-                    seeded.add(Seeds.sources(statement, runtime, ctx));
+                    seeded.add(Seeds.sources(statement, runtime));
                 }
             } else if (statement instanceof TypedLet && !last && kinds.contains(QueryDoor.TestOnly.INLINE_SEEDS)
-                    && seeded.contains(Seeds.sources(statement, runtime, ctx))) {
+                    && seeded.contains(Seeds.sources(statement, runtime))) {
                 // the SAME sources a let established earlier, with no write since: the test door plans no seed step for
                 // it (TestKinds.seed's established set), so nothing lands between the asserts -- a second frame over
                 // the first's inline data (the corpus burn-down, 2026-11-06: paginate::testPaginated,

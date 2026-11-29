@@ -47,9 +47,10 @@ public record ProgramFacts(boolean effects, boolean seedsInlineCsv, boolean verd
         boolean verdicts = false;
         java.util.Set<String> stores = new java.util.LinkedHashSet<>();
         StringBuilder shape = new StringBuilder(body.size());
+        com.legend.compiler.spec.typed.Lets.Index lets = com.legend.compiler.spec.typed.Lets.index(body);
         for (int i = 0; i < body.size(); i++) {
             com.legend.compiler.spec.typed.TypedSpec s = body.get(i);
-            java.util.List<com.legend.compiler.spec.typed.TypedSpec> preceding = body.subList(0, i);
+            int preceding = i;
             boolean effect = com.legend.compiler.spec.StatementEffects.containsEffect(s, specs, memo)
                     || com.legend.compiler.spec.StatementEffects.containsTdgGenerator(s);
             boolean verdict = com.legend.compiler.spec.StatementEffects.callsVerdict(s, specs, verdictMemo);
@@ -59,10 +60,12 @@ public record ProgramFacts(boolean effects, boolean seedsInlineCsv, boolean verd
             // the ONE reader of runtime shapes: inline CSV test data anywhere
             // in the statement (a from(), an execute's runtime argument, a
             // let-bound connection copy) is a bound-context fact; values the
-            // statement names chase its preceding lets
+            // statement names chase its preceding lets. Asked alone, and each
+            // name looked up (2026-11-29: a whole context was read for it, ten
+            // walks of the statement, each variable a scan back through the body)
             seeds |= !com.legend.compiler.spec.typed.ExecutionContext.reader()
-                    .bind(v -> com.legend.compiler.spec.typed.Lets.bound(v, preceding))
-                    .read(java.util.Optional.empty(), s).csvSetups().isEmpty();
+                    .bind(v -> lets.bound(v, preceding))
+                    .csvSetups(s).isEmpty();
             verdicts |= verdict;
         }
         return new ProgramFacts(effects, seeds, verdicts, stores, shape.toString());

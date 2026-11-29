@@ -384,7 +384,7 @@ final class TestKinds implements ProgramKinds {
      */
     private void seed(ProgramState program, TypedSpec statement) {
         ModelContext ctx = program.query().context();
-        Seeds.Sources sources = Seeds.sources(statement, program.runtime(), ctx);
+        Seeds.Sources sources = Seeds.sources(statement, program.runtime());
         if (sources.namesNothing() || !established.add(sources)) {
             return;
         }
