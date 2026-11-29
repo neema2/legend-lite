@@ -45,6 +45,112 @@ public final class EqSame {
                         : EqForm.form(r, right.info().type(), keysOf, sqlTypeOf));
     }
 
+    /** One typed leaf of an object: the field path from the object down to it, and its layout's SQL type. */
+    record Leaf(List<String> path, com.legend.sql.SqlType type) {
+    }
+
+    /** TWO OBJECTS OF ONE KEYED OR KEYLESS CLASS, EACH A RECORD, THE SAME BY THEIR TYPED LEAVES: the class each is,
+     *  then each key by its value (a nested keyed object's own leaves), or the identity of a keyless one -- each
+     *  pair of leaves the database's own null-safe comparison of two values of one type, no text written. Null
+     *  where a leaf has no typed reading (a key that holds many, a JSON value, a slot of another class) or the two
+     *  layouts differ: the caller compares the texts of the keys. Restored 2026-11-29 (phase 0 of the plan of that
+     *  day): comparing every two objects by the text of their keys doubled the statement of each such comparison
+     *  (the worker's measure: 1,220 to 2,400 characters), and the product's SQL may only shrink. */
+    static @com.legend.base.Nullable SqlExpr sameByTypedLeaves(SqlExpr e, com.legend.sql.SqlType.Struct es, SqlExpr a,
+            com.legend.sql.SqlType.Struct as, com.legend.compiler.element.@com.legend.base.Nullable EqualityKeys keys) {
+        List<Leaf> eLeaves = new java.util.ArrayList<>();
+        List<Leaf> aLeaves = new java.util.ArrayList<>();
+        if (!leaves(es, keys, List.of(), eLeaves) || !leaves(as, keys, List.of(), aLeaves)
+                || eLeaves.size() != aLeaves.size() || eLeaves.isEmpty()) {
+            return null;
+        }
+        SqlExpr same = null;
+        for (int i = 0; i < eLeaves.size(); i++) {
+            Leaf el = eLeaves.get(i);
+            Leaf al = aLeaves.get(i);
+            if (!el.path().equals(al.path()) || !java.util.Objects.equals(leafClass(el.type()), leafClass(al.type()))) {
+                return null;
+            }
+            SqlExpr one = SqlExpr.Call.of(SqlFn.NULL_SAFE_EQUAL, leafOf(e, el), leafOf(a, al));
+            same = same == null ? one : SqlExpr.Call.of(SqlFn.AND, same, one);
+        }
+        return same;
+    }
+
+    /** One leaf of {@code object}: the field down its path, cast to its layout's type; an identity behind the guard
+     *  that raises where the product does not track it. */
+    private static SqlExpr leafOf(SqlExpr object, Leaf leaf) {
+        SqlExpr v = object;
+        for (String step : leaf.path()) {
+            v = new SqlExpr.StructGet(v, step);
+        }
+        String last = leaf.path().get(leaf.path().size() - 1);
+        return last.equals(com.legend.compiler.element.ClassLayouts.SYNTHETIC_ID)
+                ? new SqlExpr.Cast(CanonicalRenderSql.trackedId(((SqlExpr.StructGet) v).source()),
+                        com.legend.sql.SqlType.Scalar.VARCHAR, SqlExpr.Reason.JUDGE)
+                : new SqlExpr.Cast(v, leaf.type(), SqlExpr.Reason.JUDGE);
+    }
+
+    /** The leaves of a record of layout {@code st}, into {@code out} (path-prefixed by {@code at}); false where one
+     *  has no typed reading. */
+    private static boolean leaves(com.legend.sql.SqlType.Struct st,
+            com.legend.compiler.element.@com.legend.base.Nullable EqualityKeys keys, List<String> at, List<Leaf> out) {
+        com.legend.sql.SqlType type = SideEqualities.fieldType(st, com.legend.compiler.element.ClassLayouts.SYNTHETIC_TYPE);
+        if (type != null) {
+            out.add(new Leaf(append(at, com.legend.compiler.element.ClassLayouts.SYNTHETIC_TYPE), type));
+        }
+        if (keys == null) {
+            // a keyless class: its identity, tracked where the product tracks it (S111)
+            com.legend.sql.SqlType id = SideEqualities.fieldType(st, com.legend.compiler.element.ClassLayouts.SYNTHETIC_ID);
+            if (id == null || type == null) {
+                return false;
+            }
+            out.add(new Leaf(append(at, com.legend.compiler.element.ClassLayouts.SYNTHETIC_ID), id));
+            return true;
+        }
+        for (com.legend.compiler.element.EqualityKeys.Key k : keys.keys()) {
+            com.legend.sql.SqlType ft = SideEqualities.fieldType(st, k.name());
+            if (ft == null || k.many()) {
+                return false;
+            }
+            if (ft instanceof com.legend.sql.SqlType.Struct nested) {
+                // a nested keyed object's own leaves; a slot whose class is keyless, polymorphic or Any has none here
+                if (k.nested() == null || !leaves(nested, k.nested(), append(at, k.name()), out)) {
+                    return false;
+                }
+            } else if (leafClass(ft) == null) {
+                return false;
+            } else {
+                out.add(new Leaf(append(at, k.name()), ft));
+            }
+        }
+        return true;
+    }
+
+    /** The kind a leaf's SQL type holds, or null where it has no typed reading here (a JSON value, a list, a map,
+     *  a record). Two leaves compare only where their kinds agree. */
+    private static @com.legend.base.Nullable String leafClass(com.legend.sql.SqlType t) {
+        return switch (t) {
+            case com.legend.sql.SqlType.Decimal d -> "Decimal";
+            case com.legend.sql.SqlType.Scalar sc -> switch (sc) {
+                case BOOLEAN -> "Boolean";
+                case INTEGER, BIGINT, HUGEINT -> "Integer";
+                case DOUBLE -> "Float";
+                case VARCHAR -> "String";
+                case DATE -> "StrictDate";
+                case TIMESTAMP -> "DateTime";
+                default -> null;
+            };
+            default -> null;
+        };
+    }
+
+    private static List<String> append(List<String> at, String step) {
+        List<String> path = new java.util.ArrayList<>(at);
+        path.add(step);
+        return List.copyOf(path);
+    }
+
     /** {@code ==} of two lists of objects: the same forms in order; a side that holds nothing is the empty list, a
      *  side of one object the list of it. A side an author upcast to Any is the objects it holds
      *  ({@link #objectsUnderAny}). */

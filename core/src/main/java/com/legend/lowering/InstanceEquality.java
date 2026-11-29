@@ -142,8 +142,14 @@ final class InstanceEquality {
         }
         SqlExpr la = scalar.apply(l);
         SqlExpr ra = scalar.apply(r);
-        // (by the comparable form of each: the class it is and its keys' values, EqForm.form's own text -- the
-        // typed-leaves reading that stood before it, a second statement of the same rule, deleted 2026-11-29)
+        if (lt instanceof SqlType.Struct ls && rt instanceof SqlType.Struct rs) {
+            // by their typed leaves: the class each is, then its keys by value or its identity; a leaf with no
+            // typed reading (a key that holds many) keeps the text of the keys below (EqSame.sameByTypedLeaves)
+            SqlExpr typed = EqSame.sameByTypedLeaves(la, ls, ra, rs, keys);
+            if (typed != null) {
+                return typed;
+            }
+        }
         SqlExpr ca = CanonicalRenderSql.instanceEqualityCanon(
                 la, keys, lf, lt);
         SqlExpr cb = CanonicalRenderSql.instanceEqualityCanon(
