@@ -28,9 +28,22 @@ public final class EqForm {
      *  {@code 1->cast(@Any)} the Integer): the value compared, whatever type it was declared. */
     public static TypedSpec held(TypedSpec side) {
         return side instanceof com.legend.compiler.spec.typed.TypedCast up && !up.wire()
-                && (up.target() == Type.Primitive.DATE || up.target() == Type.Primitive.NUMBER
-                        || up.target() instanceof Type.ClassType c && com.legend.compiler.element.type.PlatformTypes.isAny(c))
-                ? held(up.source()) : side;
+                && neverFails(up.source().info().type(), up.target()) ? held(up.source()) : side;
+    }
+
+    /** Whether a cast from {@code from} to the abstract {@code to} can never fail: an upcast (any value to Any, a
+     *  number to Number, a date to Date), or a source typed only when the query runs (Any), which lite's cast reads
+     *  as it is. A cast that CAN fail (a day to Number) is no upcast: it keeps its raise and is never read through
+     *  (the second audit's M-7, 2026-11-29: an assert over one passed where the cast raises). */
+    private static boolean neverFails(Type from, Type to) {
+        if (to instanceof Type.ClassType c && com.legend.compiler.element.type.PlatformTypes.isAny(c)
+                || from instanceof Type.ClassType f && com.legend.compiler.element.type.PlatformTypes.isAny(f)) {
+            return to instanceof Type.ClassType || to == Type.Primitive.NUMBER || to == Type.Primitive.DATE;
+        }
+        return to == Type.Primitive.NUMBER && (from instanceof Type.PrecisionDecimal
+                        || from instanceof Type.Primitive p && p.isNumeric())
+                || to == Type.Primitive.DATE && (from == Type.Primitive.DATE || from == Type.Primitive.STRICT_DATE
+                        || from == Type.Primitive.DATE_TIME);
     }
 
     /** {@code sides}, each what it IS under an upcast its author wrote ({@link #held}): what a test's assert
@@ -168,6 +181,16 @@ public final class EqForm {
                 && holder.arguments().stream().anyMatch(EqForm::holdsAUserClass);
     }
 
+    /** Whether the text of {@code t}'s form says what each value it holds IS: an object's does (its class and its
+     *  keys, each key by its value); a List's or a map's only where everything it holds, at every depth, does. A
+     *  plain value's print says no type (the String {@code '1'} and the Integer {@code 1} print alike). */
+    private static boolean printsWhatItHolds(Type t) {
+        return anObject(t) || t instanceof Type.GenericType holder
+                && (com.legend.compiler.element.type.PlatformTypes.isListCarrier(t)
+                        || com.legend.compiler.element.type.PlatformTypes.isMapCarrier(t))
+                && holder.arguments().stream().allMatch(EqForm::printsWhatItHolds);
+    }
+
     /** {@link #form} as ONE TEXT, for a value held among values of other kinds (a mixed list's element): a Pair by
      *  the text of its two values as its keys' text writes them (a Decimal by its number, whatever scale it was
      *  written at), any other form's own text. */
@@ -179,6 +202,13 @@ public final class EqForm {
         com.legend.sql.SqlType layout = stated(value);
         SqlExpr text = keys == null || layout == null ? null
                 : CanonicalRenderSql.instanceEqualityCanon(value, keys, keys.classFqn(), layout);
+        if (text == null && !printsWhatItHolds(t)) {
+            // (the second audit's M-3, 2026-11-29: the database's print of a List of plain values drops their
+            // types and keeps a Decimal's scale -- [list(['1']), 'x'] == [list([1]), 'x'] answered true)
+            throw new com.legend.error.NotImplementedException("a List or a map of plain values held among values of"
+                    + " other kinds (a mixed list's element) has no comparable text yet: the database's print of it"
+                    + " says neither what type each value is nor a Decimal by its number");
+        }
         return new SqlExpr.Cast(text != null ? text : form(value, t, keysOf, sqlTypeOf),
                 com.legend.sql.SqlType.Scalar.VARCHAR, SqlExpr.Reason.OPERATOR);
     }

@@ -82,81 +82,6 @@ public final class SideEqualities {
         return new Held(SqlExpr.Column.of(alias, listed.outputs(), LISTED), listed.outputs().get(0).type(), kind, true);
     }
 
-    /**
-     * {@code assertEquals}'s and {@code assertSameElements}' TYPED member (item 3's S4, 2026-11-21, the user's Q-A: the
-     * database decides over typed values): each side's values as its plan types them ({@link #valueRows}), folded to ONE
-     * list in the side's own order; the verdict their {@code IS NOT DISTINCT FROM} -- two sorted lists where the order is
-     * incidental ({@code multiset}) -- under the assert's polarity; each side's list written only where the verdict
-     * fails, for the failure's record, which the run builds with the host judge's builders. The expected side is read
-     * before the actual, as the host's side batch reads them. Null where a side's value has no type the row can carry.
-     */
-    public static @com.legend.base.Nullable Compared values(SqlQuery eWrapped, Type eKind, SqlQuery aWrapped,
-            Type aKind, boolean multiset, boolean emptyOnly) {
-        SqlQuery eRaw = valueRows(eWrapped);
-        SqlQuery aRaw = valueRows(aWrapped);
-        // each side computed once: where its values are read as instants, the instants read its rows' table (__xe,
-        // __xa), which the record lists
-        SqlQuery eRows = readOnce("__xe", eRaw, eKind);
-        SqlQuery aRows = readOnce("__xa", aRaw, aKind);
-        // an Integer side against a Decimal side: two EXACT numbers, equal by their value (the user's ruling of
-        // 2026-11-27, "Yes I like the rule": exact with exact by value, a Float only with a Float) -- the Integer
-        // side's values read as Decimals, so the two lists hold one type and the database compares the numbers
-        boolean exactPair = !eKind.equals(aKind) && exactNumber(eKind)
-                && exactNumber(aKind);
-        boolean bothEmptyOnly = emptyOnly || !eKind.equals(aKind) && !exactPair;
-        if (!bothEmptyOnly && eRows != null && aRows != null && exactNumber(eKind) && exactNumber(aKind)) {
-            // (two Decimal sides too: one the plan types and one a store read carries as its text are compared as
-            // that text -- until the edition program's step 6 such a pair had no typed comparison)
-            SqlQuery e = besideDecimals("__xe", eRows, aRows);
-            aRows = besideDecimals("__xa", aRows, eRows);
-            eRows = e;
-        }
-        // the carriers matter only where the values are compared: two kinds lite never calls equal compare no value
-        if (eRows == null || aRows == null || !bothEmptyOnly && !oneCarrier(eRows, aRows)) {
-            return null;
-        }
-        SqlQuery eList = listed("__e", eRows);
-        SqlQuery aList = listed("__a", aRows);
-        // the comparison over the typed values themselves, ONE node each dialect writes (the user, 2026-11-22: "Yes on
-        // list compare"): over the two lists where its database compares lists, else the portable form over the rows
-        // (H2 has no list equality, no EXCEPT ALL, no FULL OUTER JOIN; M1), the dialect's (SameValuesForm)
-        SqlExpr eL = SqlExpr.Column.of("e", eList.outputs(), LISTED);
-        SqlExpr aL = SqlExpr.Column.of("a", aList.outputs(), LISTED);
-        // two kinds lite never calls equal (register S127: an exact number and a Float, the type part of the value),
-        // or an empty side's (Nil, {@code emptyOnly}): the sides are the same only where both are empty, an empty
-        // side's list NULL
-        SqlExpr holds = bothEmptyOnly
-                ? SqlExpr.Call.of(SqlFn.AND, noRows("__e", eRows), noRows("__a", aRows))
-                : SqlExpr.Call.of(multiset ? SqlFn.SAME_IN_ANY_ORDER : SqlFn.SAME_IN_ORDER, eL, aL,
-                        new SqlExpr.ScalarSubquery(cteRows("__e", eRows)), new SqlExpr.ScalarSubquery(cteRows("__a", aRows)));
-        // the record's values as each side carries them, not the instants compared (the precision audit's M4: a
-        // record of the instant named another precision than the host's; H3: a nanosecond instant shared a fused
-        // column with another assert's year past 2262)
-        List<SqlWith.Cte> ctes = new ArrayList<>();
-        SqlSource from = cross(new SqlSource.Subselect(aList, "a", null), new SqlSource.Subselect(eList, "e", null));
-        SqlQuery eHeld = eList;
-        SqlQuery aHeld = aList;
-        String eAt = "e";
-        String aAt = "a";
-        if (eRows != eRaw && eRaw != null) {
-            ctes.add(new SqlWith.Cte("__xe", eRaw));
-            eHeld = listed("__xe", eRaw);
-            eAt = "xe";
-            from = cross(from, new SqlSource.Subselect(eHeld, eAt, null));
-        }
-        if (aRows != aRaw && aRaw != null) {
-            ctes.add(new SqlWith.Cte("__xa", aRaw));
-            aHeld = listed("__xa", aRaw);
-            aAt = "xa";
-            from = cross(from, new SqlSource.Subselect(aHeld, aAt, null));
-        }
-        ctes.add(new SqlWith.Cte("__e", eRows));
-        ctes.add(new SqlWith.Cte("__a", aRows));
-        return new Compared(ctes, from, holds, List.of(
-                held(eAt, eHeld, eKind), held(aAt, aHeld, aKind)),
-                bothEmptyOnly ? sameOnlyWhereBothEmpty(ctes, eRows, aRows) : null);
-    }
-
     /** A side bound once: the expression that holds its value where the comparison is written (its one list, or
      *  its one value), and its typed rows, for a database that compares rows. */
     public record Bound(SqlExpr value, SqlQuery rows) {
@@ -223,13 +148,6 @@ public final class SideEqualities {
                 || kind == Type.Primitive.STRICT_DATE) && kind.equals(Type.kindOfSqlType(held));
     }
 
-    /** {@code list}, a side's folded list ({@link #listed}: no list where the side has no row), as a list always:
-     *  the empty list of its type where it is none. */
-    private static SqlExpr orTheEmptyList(SqlExpr list, SqlQuery listed) {
-        return SqlExpr.Call.of(SqlFn.COALESCE, list, new SqlExpr.Cast(CanonicalRenderSql.emptyArray(),
-                listed.outputs().get(0).type(), SqlExpr.Reason.OPERATOR));
-    }
-
     /** {@link #listed} with the side's one value beside its list ({@code __v}, as {@link #single} reads it): one
      *  read of the rows for both. */
     private static SqlQuery listedWithItsOne(String cte, SqlQuery rows) {
@@ -269,12 +187,14 @@ public final class SideEqualities {
             com.legend.compiler.element.@com.legend.base.Nullable EqualityKeys eKeys,
             com.legend.compiler.element.@com.legend.base.Nullable EqualityKeys aKeys) {
         // (a side typed when the query runs -- a mixed list, a Number's value: its tag and one column per kind)
-        SqlQuery eRows = valueRows(eWrapped, width(eWrapped));
-        SqlQuery aRows = valueRows(aWrapped, width(aWrapped));
-        // (each side held as its own kind's SQL type, the two of ONE kind: a Decimal a store read carries as its
-        // text, a JSON-carried value, a day carried as a text, an Integer beside a Decimal are read by the member
-        // that reads them, values -- the product's comparison of two expressions reads their Pure types, and a
-        // carrier that is another type would meet it as that type; the review of slice 6, findings 1, 3, 5 and 7)
+        SqlQuery eNumbers = unprinted(eWrapped);
+        SqlQuery aNumbers = unprinted(aWrapped);
+        SqlQuery eRows = valueRows(eNumbers, width(eWrapped));
+        SqlQuery aRows = valueRows(aNumbers, width(aWrapped));
+        // (each side held as its own kind's SQL type, the two of ONE kind: a JSON-carried value, a day carried as a
+        // text, an Integer beside a Decimal are read by the member that reads them, values -- the product's
+        // comparison of two expressions reads their Pure types, and a carrier that is another type would meet it as
+        // that type; the review of slice 6, findings 1, 3, 5 and 7)
         // (a side of kind Nil holds no value whatever it is carried as: the product reads only whether the OTHER
         // side holds anything, so the two kinds need not be one and the Nil side's carrier is not read)
         boolean nil = PlatformTypes.isNil(eKind) || PlatformTypes.isNil(aKind);
@@ -315,24 +235,38 @@ public final class SideEqualities {
         SqlSource from = cross(new SqlSource.Subselect(aList, "a", null), new SqlSource.Subselect(eList, "e", null));
         SqlExpr eValue = SqlExpr.Column.of("e", eList.outputs(), eOne ? SINGLE : LISTED);
         SqlExpr aValue = SqlExpr.Column.of("a", aList.outputs(), aOne ? SINGLE : LISTED);
-        // (ONE value against a list: the product writes the one value as the list of it, the empty list where it
-        // holds none -- and a side's list folded from no rows is no list at all, which is the empty list here: the
-        // two must be one thing. Two folded lists need nothing: both none is both the same. Measured, the no-Bazel
-        // loop: an empty optional value against an empty computed list failed its assert)
-        // (never beside a Nil side: the product reads the other side's emptiness by its length, for which no list
-        // is no element already; and the empty list of a type is no SQL H2 has -- measured 2026-11-28, a syntax
-        // error there)
-        if (eOne != aOne && !nil) {
-            if (aOne) {
-                eValue = orTheEmptyList(eValue, eList);
-            } else {
-                aValue = orTheEmptyList(aValue, aList);
-            }
-        }
         SqlExpr holds = same.apply(new Bound(eValue, cteRows("__e", eRows)), new Bound(aValue, cteRows("__a", aRows)));
+        // (ONE value against a list: a side's list folded from no rows is no list at all, where the product's own
+        // list of no elements is the empty list. So where the listed side holds no row, the two are the same exactly
+        // where the one side holds no value either -- said here, with no empty list written: one written as "the
+        // empty list of the side's stated type" made the database read the REAL list at that type, and a Decimal
+        // column stated at no decimal places -- a table literal's -- was rounded: assertEquals(1.7D, a column
+        // holding 1.5) passed, measured 2026-11-29. Never beside a Nil side, which reads the other's length alone)
+        if (eOne != aOne && !nil) {
+            holds = new SqlExpr.Case(List.of(new SqlExpr.Case.When(SqlExpr.Call.of(SqlFn.IS_NULL, aOne ? eValue : aValue),
+                    SqlExpr.Call.of(SqlFn.IS_NULL, aOne ? aValue : eValue))), holds, SqlExpr.Reason.JUDGE);
+        }
         List<SqlWith.Cte> ctes = new ArrayList<>(List.of(new SqlWith.Cte("__e", eRows), new SqlWith.Cte("__a", aRows)));
         Held eHeld = bothOne ? new Held(eValue, eList.outputs().get(0).type(), eKind, false) : held("e", eList, eKind);
         Held aHeld = bothOne ? new Held(aValue, aList.outputs().get(0).type(), aKind, false) : held("a", aList, aKind);
+        // (a side whose root prints a store-read Decimal: the comparison read the number; the record lists the
+        // print, as the side's own query shows it)
+        if (eNumbers != eWrapped) {
+            SqlQuery shown = printed("__e", eRows);
+            SqlQuery list = bothOne ? single("__pe", shown) : listed("__pe", shown);
+            ctes.add(new SqlWith.Cte("__pe", shown));
+            from = cross(from, new SqlSource.Subselect(list, "pe", null));
+            eHeld = bothOne ? new Held(SqlExpr.Column.of("pe", list.outputs(), SINGLE), list.outputs().get(0).type(),
+                    eKind, false) : held("pe", list, eKind);
+        }
+        if (aNumbers != aWrapped) {
+            SqlQuery shown = printed("__a", aRows);
+            SqlQuery list = bothOne ? single("__pa", shown) : listed("__pa", shown);
+            ctes.add(new SqlWith.Cte("__pa", shown));
+            from = cross(from, new SqlSource.Subselect(list, "pa", null));
+            aHeld = bothOne ? new Held(SqlExpr.Column.of("pa", list.outputs(), SINGLE), list.outputs().get(0).type(),
+                    aKind, false) : held("pa", list, aKind);
+        }
         if (eKeys != null && eRows.outputs().get(0).type() instanceof SqlType.Struct es) {
             SqlQuery restricted = restrictedRows("__e", eRows, es, eKeys);
             SqlQuery list = listed("__re", restricted);
@@ -351,26 +285,79 @@ public final class SideEqualities {
     }
 
     /** {@code rows}, a side's typed rows of a plain {@code kind}, with its value read as that kind's own SQL type
-     *  where the side's root wrote it in another carrier (a Decimal as its text, {@code DECIMAL_TEXT}; a value on
-     *  the variant lane, JSON); any other rows as they are. */
+     *  where the side's root wrote it on the variant lane (JSON): its scalar read as the product reads a Variant's
+     *  ({@code VARIANT_GET} of its root, a String without its JSON quotes; the second audit's M-1). Any other rows as
+     *  they are -- a Decimal its root printed is read before its print ({@link #unprinted}). */
     private static SqlQuery asItsKind(SqlQuery rows, Type kind) {
-        SqlType held = rows.outputs().get(0).type();
         SqlType own = kind == Type.Primitive.INTEGER ? SqlType.Scalar.BIGINT
                 : kind == Type.Primitive.FLOAT ? SqlType.Scalar.DOUBLE
                 : kind == Type.Primitive.STRING ? SqlType.Scalar.VARCHAR
                 : kind == Type.Primitive.BOOLEAN ? SqlType.Scalar.BOOLEAN
                 : kind == Type.Primitive.DECIMAL || kind instanceof Type.PrecisionDecimal ? new SqlType.Decimal(38, 18)
                 : null;
-        if (own == null || held != SqlType.Scalar.JSON && held != SqlType.Scalar.DECIMAL_TEXT
-                || rows.outputs().size() != 2) {
+        if (own == null || rows.outputs().get(0).type() != SqlType.Scalar.JSON || rows.outputs().size() != 2) {
             return rows;
         }
         OutputCol o = new OutputCol(O, own, rows.outputs().get(0).nullable());
         OutputCol rn = rows.outputs().get(1);
-        return new SqlSelect(List.of(new SqlSelect.Projection(new SqlExpr.Cast(SqlExpr.Column.of("k", rows.outputs(), O),
-                own, SqlExpr.Reason.JUDGE), O, o), new SqlSelect.Projection(SqlExpr.Column.of("k", rows.outputs(), RN),
-                RN, rn)), false, new SqlSource.Subselect(rows, "k", null), null, List.of(), null, null, List.of(), null,
-                null, List.of(o, rn));
+        SqlExpr scalar = SqlExpr.Call.of(SqlFn.VARIANT_GET, SqlExpr.Column.of("k", rows.outputs(), O),
+                new SqlExpr.StringLit("$"));
+        return new SqlSelect(List.of(new SqlSelect.Projection(own == SqlType.Scalar.VARCHAR ? scalar
+                : new SqlExpr.Cast(scalar, own, SqlExpr.Reason.JUDGE), O, o), new SqlSelect.Projection(
+                SqlExpr.Column.of("k", rows.outputs(), RN), RN, rn)), false, new SqlSource.Subselect(rows, "k", null),
+                null, List.of(), null, null, List.of(), null, null, List.of(o, rn));
+    }
+
+    /** {@code rows} (the common table {@code cte}: a side's Decimals, {@link #unprinted}) as their root printed
+     *  them, for the record. */
+    private static SqlQuery printed(String cte, SqlQuery rows) {
+        OutputCol o = new OutputCol(O, SqlType.Scalar.DECIMAL_TEXT, rows.outputs().get(0).nullable());
+        OutputCol rn = rows.outputs().get(rows.outputs().size() - 1);
+        return new SqlSelect(List.of(new SqlSelect.Projection(LiteralSpelling.decimalText(SqlExpr.Column.of(cte,
+                rows.outputs(), O)), O, o), new SqlSelect.Projection(SqlExpr.Column.of(cte, rows.outputs(), RN), RN, rn)),
+                false, new SqlSource.Table(cte, cte, rows.outputs(), false, java.util.Map.of(),
+                        com.legend.sql.NameQuoting.BARE), null, List.of(), null, null, List.of(), null, null,
+                List.of(o, rn));
+    }
+
+    /** {@code wrapped}, a side read through its plan's root, where that root PRINTS a store-read Decimal as its text
+     *  (the value lane's egress, {@link LiteralSpelling#decimalText}): the same side with the Decimal itself, as
+     *  the product's comparison reads an operand -- the print is presentation, and a comparison reads the number,
+     *  exact at the column's own precision (the second audit's H-1, 2026-11-29: the text was cast back, and its
+     *  {@code D} failed the cast when the statement ran). Any other side as it is. */
+    private static SqlQuery unprinted(SqlQuery wrapped) {
+        if (!(wrapped instanceof SqlSelect ws) || ws.projections().isEmpty()
+                || !(ws.projections().get(0).out() instanceof OutputCol out)
+                || out.type() != SqlType.Scalar.DECIMAL_TEXT
+                || !(ws.projections().get(0).expr() instanceof SqlExpr.Column read)
+                || !(ws.from() instanceof SqlSource.Subselect sub) || !(sub.inner() instanceof SqlSelect in)) {
+            return wrapped;
+        }
+        for (int i = 0; i < in.projections().size(); i++) {
+            SqlSelect.Projection p = in.projections().get(i);
+            if (!read.name().equals(p.alias()) || p.out() == null
+                    || !(LiteralSpelling.printedDecimal(p.expr()) instanceof SqlExpr number)
+                    || !(number.type() instanceof com.legend.sql.TypeFact.Typed t)
+                    || !(t.type() instanceof SqlType.Decimal)) {
+                continue;
+            }
+            OutputCol held = new OutputCol(p.out().name(), t.type(), p.out().nullable());
+            List<SqlSelect.Projection> ps = new ArrayList<>(in.projections());
+            ps.set(i, new SqlSelect.Projection(number, p.alias(), held));
+            List<OutputCol> outs = new ArrayList<>(in.outputs());
+            outs.set(i, held);
+            SqlSelect inner = new SqlSelect(ps, in.distinct(), in.from(), in.where(), in.groupBy(), in.having(),
+                    in.qualify(), in.orderBy(), in.limit(), in.offset(), outs);
+            OutputCol root = new OutputCol(out.name(), t.type(), out.nullable());
+            List<SqlSelect.Projection> rs = new ArrayList<>(ws.projections());
+            rs.set(0, new SqlSelect.Projection(SqlExpr.Column.of(sub.alias(), outs, held.name()),
+                    ws.projections().get(0).alias(), root));
+            List<OutputCol> routs = new ArrayList<>(ws.outputs());
+            routs.set(0, root);
+            return new SqlSelect(rs, ws.distinct(), new SqlSource.Subselect(inner, sub.alias(), sub.frameName()),
+                    ws.where(), ws.groupBy(), ws.having(), ws.qualify(), ws.orderBy(), ws.limit(), ws.offset(), routs);
+        }
+        return wrapped;
     }
 
     /** The columns a side's typed rows carry: its value's, and a tagged value's slots beside its tag. */
@@ -414,17 +401,30 @@ public final class SideEqualities {
             SqlQuery read = eOne ? single("__e", eRows) : listed("__e", eRows);
             from = cross(from, new SqlSource.Subselect(read, "pe", null));
             eValue = SqlExpr.Column.of("pe", read.outputs(), eOne ? SINGLE : LISTED);
-            eValue = eOne ? eValue : orTheEmptyList(eValue, read);
         }
         SqlExpr aValue = aMixed != null ? aOne ? TaggedLists.first(aMixed) : aMixed : null;
         if (aValue == null) {
             SqlQuery read = aOne ? single("__a", aRows) : listed("__a", aRows);
             from = cross(from, new SqlSource.Subselect(read, "pa", null));
             aValue = SqlExpr.Column.of("pa", read.outputs(), aOne ? SINGLE : LISTED);
-            aValue = aOne ? aValue : orTheEmptyList(aValue, read);
         }
         SqlExpr holds = same.apply(new Bound(eValue, cteRows("__e", eRows)), new Bound(aValue, cteRows("__a", aRows)));
+        // (a plain listed side that holds no row is no list: the same exactly where the other side, the one typed
+        // when the query runs, holds nothing -- no empty list written, for boundOnce's reason)
+        if (eMixed == null && !eOne && aMixed != null) {
+            holds = whereNoList(eValue, aMixed, holds);
+        } else if (aMixed == null && !aOne && eMixed != null) {
+            holds = whereNoList(aValue, eMixed, holds);
+        }
         return new Compared(ctes, from, holds, List.of(held("e", eList, eKind), held("a", aList, aKind)));
+    }
+
+    /** {@code same}, but where {@code list} (a plain side's folded list) is none: whether {@code other} holds
+     *  nothing either. */
+    private static SqlExpr whereNoList(SqlExpr list, SqlExpr.TaggedList other, SqlExpr same) {
+        return new SqlExpr.Case(List.of(new SqlExpr.Case.When(SqlExpr.Call.of(SqlFn.IS_NULL, list),
+                SqlExpr.Call.of(SqlFn.EQUAL, TaggedLists.size(other), new SqlExpr.IntLit(0)))), same,
+                SqlExpr.Reason.JUDGE);
     }
 
     /** A side's typed rows ({@code cte}) each with its kind, for a failure's record: {@code k}, the index of its
@@ -449,27 +449,6 @@ public final class SideEqualities {
         outs.add(rn);
         return new SqlSelect(ps, false, new SqlSource.Table(cte, cte, rows.outputs(), false, java.util.Map.of(),
                 com.legend.sql.NameQuoting.BARE), null, List.of(), null, null, List.of(), null, null, outs);
-    }
-
-    /**
-     * TWO SIDES NEVER EQUAL UNLESS BOTH ARE EMPTY, EVERY VALUE OF BOTH STILL READ: a query's answer for two sides of
-     * two kinds (the edition program's step 6, its closing batch; the user, 2026-11-27: "Build 3"). Pure evaluates
-     * both sides before it compares them, so a side whose computation fails raises, whatever the types say; the
-     * assert's form tests only whether each side has a row ({@link #noRows}: an EXISTS reads no value), which
-     * answered a quiet false for {@code [1, 2]->map(x | [1, 2]->at($x + 5))->cast(@Number) == [1.5]->cast(@Number)}
-     * (measured 2026-11-27). Here each side's values are folded by one aggregate ({@link #everyValueRead}): an
-     * aggregate reads every row; a side that holds no value folds to NULL, and two NULLs are the one case that is
-     * the same ({@code Equalities.sameOnlyWhereBothEmpty}). Each side is written once, and no text is made of a
-     * value (a side may hold an instance, a JSON value, a tagged one: the code audit of the batch, S4).
-     */
-    private static Compared sameOnlyWhereBothEmpty(List<SqlWith.Cte> ctes, SqlQuery eRows, SqlQuery aRows) {
-        SqlSelect e = everyValueRead("__e", eRows, "l");
-        SqlSelect a = everyValueRead("__a", aRows, "r");
-        SqlExpr same = Equalities.sameOnlyWhereBothEmpty(
-                Equalities.isNone(SqlExpr.Column.of("le", e.outputs(), READ)),
-                Equalities.isNone(SqlExpr.Column.of("ra", a.outputs(), READ)));
-        return new Compared(ctes, cross(new SqlSource.Subselect(a, "ra", null), new SqlSource.Subselect(e, "le", null)),
-                same, List.of());
     }
 
     private static final String READ = "__read";
@@ -497,18 +476,6 @@ public final class SideEqualities {
                 : SqlWith.prepend(List.of(new SqlWith.Cte("__e", rows)), everyValueRead("__e", rows, "v"));
     }
 
-    /** {@code raw}, a side's typed rows, as the values compared: itself, or, where {@link #instants} reads them as
-     *  the judge's instants, those instants over the rows' table {@code cte} (which the caller defines and the record
-     *  lists), so the side's plan is computed once (the precision fix's round: a second copy made the database compute
-     *  each side twice, its errors in another order). */
-    static @com.legend.base.Nullable SqlQuery readOnce(String cte,
-            @com.legend.base.Nullable SqlQuery raw, Type kind) {
-        if (raw == null || instants(raw, kind) == raw) {
-            return raw == null ? null : instants(raw, kind);
-        }
-        return instants(cteRows(cte, raw), kind);
-    }
-
     /** The rows of {@code cte}, a side's typed rows ({@code __o}, {@code __rn}), read back. */
     static SqlQuery cteRows(String cte, SqlQuery rows) {
         List<SqlSelect.Projection> ps = new ArrayList<>();
@@ -517,59 +484,6 @@ public final class SideEqualities {
         }
         return new SqlSelect(ps, false, new SqlSource.Table(cte, cte, rows.outputs(), false, java.util.Map.of(),
                 com.legend.sql.NameQuoting.BARE), null, List.of(), null, null, List.of(), null, null, rows.outputs());
-    }
-
-    /**
-     * {@code assertEquals}' and {@code assertSameElements}' TYPED member over a TAGGED side (item 3's S4, 2026-11-22):
-     * a value whose kind the database decided among candidates (a Number's max, a mixed list's elements; the plan's
-     * {@link SqlType.Tagged}: its tag and one slot per kind), against another tagged side or one of a typed class. Each
-     * value is a row of its kind's index ({@code k}, into the kinds of both sides, one order) and one typed column per
-     * kind ({@code v0, v1, ...}, the value in its kind's column, NULL in the others), compared by the one list node --
-     * two values the same only where their kinds and their values are (register S127: an exact number is never a
-     * Float, and an Integer and a Decimal are one kind here, equal by their value; S139 a Decimal by its value; S399
-     * a DateTime of any written precision one kind). Each side's rows ride the failure
-     * as structs, the record un-tagging each to its kind's value. Null where a side carries no tagged or typed value,
-     * or a kind (an enumeration's) no column holds.
-     */
-    public static @com.legend.base.Nullable Compared tagged(SqlQuery eWrapped, Type eKind, SqlQuery aWrapped,
-            Type aKind, boolean multiset) {
-        // the values compared by KIND (a Decimal of any scale by its value, S139); the values recorded by kind AND SQL
-        // type, each Decimal in a column of its own scale, so none is rescaled in the record (batch 3's audit, H1)
-        java.util.TreeMap<String, SqlType> kinds = new java.util.TreeMap<>();
-        java.util.TreeMap<String, SqlType> held = new java.util.TreeMap<>();
-        if (!kindsOf(eWrapped, eKind, kinds, false) || !kindsOf(aWrapped, aKind, kinds, false)
-                || !kindsOf(eWrapped, eKind, held, true) || !kindsOf(aWrapped, aKind, held, true)) {
-            return null;
-        }
-        SqlQuery eCells = kindedRows(eWrapped, eKind, kinds, false);
-        SqlQuery aCells = kindedRows(aWrapped, aKind, kinds, false);
-        SqlQuery eHeld = kindedRows(eWrapped, eKind, held, true);
-        SqlQuery aHeld = kindedRows(aWrapped, aKind, held, true);
-        if (eCells == null || aCells == null || eHeld == null || aHeld == null) {
-            return null;
-        }
-        SqlQuery eCmp = listed("__ke", structRows(cteRows("__ce", eCells)));
-        SqlQuery aCmp = listed("__ka", structRows(cteRows("__ca", aCells)));
-        SqlQuery eList = listed("__he", structRows(cteRows("__ge", eHeld)));
-        SqlQuery aList = listed("__ha", structRows(cteRows("__ga", aHeld)));
-        SqlExpr same = SqlExpr.Call.of(multiset ? SqlFn.SAME_IN_ANY_ORDER : SqlFn.SAME_IN_ORDER,
-                SqlExpr.Column.of("ke", eCmp.outputs(), LISTED), SqlExpr.Column.of("ka", aCmp.outputs(), LISTED),
-                new SqlExpr.ScalarSubquery(cteRows("__ce", eCells)), new SqlExpr.ScalarSubquery(cteRows("__ca", aCells)));
-        return new Compared(List.of(new SqlWith.Cte("__ce", eCells), new SqlWith.Cte("__ca", aCells),
-                        new SqlWith.Cte("__ke", structRows(cteRows("__ce", eCells))),
-                        new SqlWith.Cte("__ka", structRows(cteRows("__ca", aCells))),
-                        new SqlWith.Cte("__ge", eHeld), new SqlWith.Cte("__ga", aHeld),
-                        new SqlWith.Cte("__he", structRows(cteRows("__ge", eHeld))),
-                        new SqlWith.Cte("__ha", structRows(cteRows("__ga", aHeld)))),
-                cross(cross(cross(new SqlSource.Subselect(eCmp, "ke", null), new SqlSource.Subselect(aCmp, "ka", null)),
-                        new SqlSource.Subselect(eList, "e", null)), new SqlSource.Subselect(aList, "a", null)),
-                same, List.of(
-                        held("e", eList, eKind), held("a", aList, aKind)),
-                new Compared(List.of(new SqlWith.Cte("__ce", eCells), new SqlWith.Cte("__ca", aCells),
-                        new SqlWith.Cte("__ke", structRows(cteRows("__ce", eCells))),
-                        new SqlWith.Cte("__ka", structRows(cteRows("__ca", aCells)))),
-                        cross(new SqlSource.Subselect(eCmp, "ke", null), new SqlSource.Subselect(aCmp, "ka", null)),
-                        same, List.of()));
     }
 
     /** A side's keyed instances ({@code rows}, read as {@code cte}) each restricted to its classifier and its keys, a
@@ -1178,82 +1092,6 @@ public final class SideEqualities {
         }
     }
 
-    /** One side's typed rows of a pair of exact numbers ({@link #values}), carried as the other side carries its:
-     *  where the other side's Decimals are their canonical text (a store-read Decimal's egress,
-     *  {@code LiteralSpelling.decimalText}: no fractional trailing zero, no bare point, then {@code D}), this side's
-     *  whole numbers or typed Decimals as that text -- two such texts are the same exactly where the two numbers are;
-     *  an Integer side beside typed Decimals as Decimals at their scale ({@link #wideEnough}). Read over the side's
-     *  rows once, from {@code cte}. Any other side as it is. */
-    private static SqlQuery besideDecimals(String cte, SqlQuery rows, SqlQuery other) {
-        SqlType own = rows.outputs().get(0).type();
-        SqlType theirs = other.outputs().get(0).type();
-        boolean ownNumber = wholeNumber(own) || own instanceof SqlType.Decimal;
-        boolean theirText = theirs == SqlType.Scalar.DECIMAL_TEXT;
-        if (!(ownNumber || own == SqlType.Scalar.DECIMAL_TEXT)
-                || !(wholeNumber(theirs) || theirs instanceof SqlType.Decimal || theirText)) {
-            // a carrier this reading does not know (an Integer past 64 bits, DuckDB's HUGEINT): the side as it is;
-            // whether the two sides' carriers compare is the caller's question (oneCarrier). (2026-11-27: answered
-            // "no typed form" here, two Integer sides one of which was a HUGEINT lost the comparison they had --
-            // PCT's testLargePlus, testLargeMinus, testLargeTimes, testSum_Integers on channel B)
-            return rows;
-        }
-        // (an Integer beside a Decimal whose scale leaves no room for every Integer: both as the canonical text,
-        // exact at any size -- holdsEveryInteger)
-        boolean tooWide = wholeNumber(own) && theirs instanceof SqlType.Decimal td && !holdsEveryInteger(td)
-                || own instanceof SqlType.Decimal od && wholeNumber(theirs) && !holdsEveryInteger(od);
-        boolean asText = ownNumber && theirText || tooWide;
-        if (!asText && !(wholeNumber(own) && theirs instanceof SqlType.Decimal)) {
-            return rows;
-        }
-        SqlQuery read = cteRows(cte, rows);
-        SqlExpr value = SqlExpr.Column.of("t", read.outputs(), O);
-        OutputCol oOut = new OutputCol(O, asText ? SqlType.Scalar.DECIMAL_TEXT
-                : theirs instanceof SqlType.Decimal d ? wideEnough(d) : theirs, read.outputs().get(0).nullable());
-        OutputCol rnOut = read.outputs().get(1);
-        SqlExpr beside = asText ? LiteralSpelling.decimalText(value)
-                : new SqlExpr.Cast(value, oOut.type(), SqlExpr.Reason.JUDGE);
-        return new SqlSelect(List.of(new SqlSelect.Projection(beside, O, oOut), new SqlSelect.Projection(SqlExpr.Column.of("t",
-                read.outputs(), RN), RN, rnOut)), false, new SqlSource.Subselect(read, "t", null), null, List.of(), null,
-                null, List.of(), null, null, List.of(oOut, rnOut));
-    }
-
-    /** {@code assertContains} / {@code assertNotContains}' TYPED member (item 3's S4): the collection's values and the
-     *  value's, typed; the verdict whether some element {@code IS NOT DISTINCT FROM} the value, under {@code want}; both
-     *  lists ride the failure, the collection's first. */
-    public static @com.legend.base.Nullable Compared contains(SqlQuery collWrapped, Type collKind,
-            SqlQuery valWrapped, Type valKind) {
-        // a date-time compared by its instant (register S399), as equality's sides are (the dates audit, 2026-11-22)
-        SqlQuery cRaw = valueRows(collWrapped);
-        SqlQuery vRaw = valueRows(valWrapped);
-        SqlQuery cRows = cRaw == null ? null : instants(cteRows("__xc", cRaw), collKind);
-        SqlQuery vRows = vRaw == null ? null : instants(cteRows("__xv", vRaw), valKind);
-        if (cRaw == null || vRaw == null || cRows == null || vRows == null || !oneCarrier(cRows, vRows)) {
-            return null;
-        }
-        // the record's values as each side carries them, not the instants compared (the precision audit's M4)
-        SqlQuery cList = listed("__xc", cRaw);
-        SqlQuery vList = listed("__xv", vRaw);
-        OutputCol mOut = new OutputCol("__m", SqlType.Scalar.BIGINT, false);
-        SqlSource matched = new SqlSource.Join(
-                new SqlSource.Table("__c", "__c", cRows.outputs(), false, java.util.Map.of(),
-                        com.legend.sql.NameQuoting.BARE),
-                new SqlSource.Table("__v", "__v", vRows.outputs(), false, java.util.Map.of(),
-                        com.legend.sql.NameQuoting.BARE), SqlSource.Join.Kind.INNER,
-                SqlExpr.Call.of(SqlFn.NULL_SAFE_EQUAL, SqlExpr.Column.of("__c", cRows.outputs(), O),
-                        SqlExpr.Column.of("__v", vRows.outputs(), O)));
-        SqlSelect m = new SqlSelect(List.of(new SqlSelect.Projection(new SqlAgg.Reducer(SqlAgg.Fn.COUNT, List.of(),
-                false, List.of()), "__m", mOut)), false, matched, null, List.of(), null, null, List.of(), null, null,
-                List.of(mOut));
-        SqlExpr some = SqlExpr.Call.of(SqlFn.GREATER, SqlExpr.Column.of("m", m.outputs(), "__m"),
-                new SqlExpr.IntLit(0));
-        return new Compared(List.of(new SqlWith.Cte("__xc", cRaw), new SqlWith.Cte("__xv", vRaw),
-                        new SqlWith.Cte("__c", cRows), new SqlWith.Cte("__v", vRows)),
-                cross(cross(new SqlSource.Subselect(m, "m", null), new SqlSource.Subselect(cList, "c", null)),
-                        new SqlSource.Subselect(vList, "v", null)),
-                some, List.of(
-                        held("c", cList, collKind), held("v", vList, valKind)));
-    }
-
     /** The {@code $need->forAll(n | $have->contains($n))} subset fold of a condition, TYPED (item 3's S4): no needed
      *  value without a have that is not distinct from it, under {@code wantTrue}; its record the condition's, fixed at
      *  planning; a date-time by its instant ({@code kind}, the sides' one typed class). Null where a side has no typed
@@ -1817,45 +1655,6 @@ public final class SideEqualities {
         // whose values one SQL type holds); never a tagged value's tag (its kinds' values: its own member)
         SqlType t = plan.outputs().get(0).type();
         return t instanceof SqlType.Tagged ? null : kind;
-    }
-
-    /** Whether a side of a class's kind carries each value as a text (a packageable element by its path). */
-    static boolean named(SqlQuery plan) {
-        return !plan.outputs().isEmpty() && plan.outputs().get(0).type() == SqlType.Scalar.VARCHAR;
-    }
-
-    /** Whether a side's values are carried as JSON (an Any): each its JSON kind's value ({@link #tagged}). */
-    static boolean jsonCarried(SqlQuery plan) {
-        return !plan.outputs().isEmpty() && plan.outputs().get(0).type() == SqlType.Scalar.JSON;
-    }
-
-    /** A side's typed kind: its date kind ({@link #dateKind}), else its typed class; null where it has neither. */
-    static @com.legend.base.Nullable Type sideKind(TypedSpec spec, Type kind, SqlQuery plan) {
-        Type d = dateKind(spec, kind, plan);
-        return d != null ? d : typedClass(kind);
-    }
-
-    /** A date side's kind under register S399 (the user's ruling of 2026-11-22: the product compares a date by its
-     *  kind and its instant, the database comparing): a literal's own -- a day a StrictDate, a date-time of any written
-     *  precision a DateTime, a partial date none (its written text the tagged form's) --, a StrictDate's or DateTime's side
-     *  its own, a {@code Date} side's by its column's SQL type (a DATE holds days, a TIMESTAMP date-times); null for any
-     *  other side. A fact of the types, fixed at planning. */
-    static @com.legend.base.Nullable Type dateKind(TypedSpec spec, Type kind, SqlQuery plan) {
-        if (spec instanceof com.legend.compiler.spec.typed.TypedCDate d) {
-            return d.value() instanceof com.legend.values.PureDateLiteral.StrictDate ? Type.Primitive.STRICT_DATE
-                    : d.value().precision().atLeast(com.legend.values.PureDateLiteral.Precision.HOUR)
-                            ? Type.Primitive.DATE_TIME : null;
-        }
-        if (kind == Type.Primitive.STRICT_DATE || kind == Type.Primitive.DATE_TIME) {
-            return kind;
-        }
-        if (kind != Type.Primitive.DATE || plan.outputs().isEmpty()) {
-            return null;
-        }
-        SqlType sql = plan.outputs().get(0).type();
-        return sql == SqlType.Scalar.DATE ? Type.Primitive.STRICT_DATE
-                : sql == SqlType.Scalar.TIMESTAMP || sql == SqlType.Scalar.TIMESTAMPTZ
-                        ? Type.Primitive.DATE_TIME : null;
     }
 
     /** Register S401 (ruled by the user 2026-11-23): an equality only identity decides -- two whole Variants, a

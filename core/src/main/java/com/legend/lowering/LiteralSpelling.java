@@ -268,6 +268,15 @@ public final class LiteralSpelling {
         return null;
     }
 
+    /** The Decimal {@link #decimalText} printed: {@code printed}'s operand where it is that print (its outer cast to
+     *  {@code DECIMAL_TEXT} over the NULL-keeping case), else null. A comparison reads the number, never its print. */
+    static @com.legend.base.Nullable SqlExpr printedDecimal(SqlExpr printed) {
+        return printed instanceof SqlExpr.Cast outer && outer.target() == SqlType.Scalar.DECIMAL_TEXT
+                && outer.value() instanceof SqlExpr.Case c && c.whens().size() == 1
+                && c.whens().get(0).condition() instanceof SqlExpr.Call isNull && isNull.fn() == SqlFn.IS_NULL
+                && isNull.args().size() == 1 ? isNull.args().get(0) : null;
+    }
+
     /** A Decimal (or a whole number) as the canonical text a store-read Decimal is carried in ({@code DECIMAL_TEXT}):
      *  its digits with no fractional trailing zero and no bare point, then {@code D}; NULL of NULL. Two such texts
      *  are the same exactly where the two numbers are, so the product's comparison of two sides reads a typed
