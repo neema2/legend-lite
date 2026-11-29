@@ -65,6 +65,35 @@ JSON-carried Decimal read at 18 decimal places), M-5 (an unset list beside an em
 held another way under `==`), M-8 (comparison code in files the ledger does not count: `Lowerer`, `Scalars`,
 `CanonicalRenderSql`, `ValueCollections`, the host's two files), L-3 to L-8.
 
+**Phase 0, what the worker's round 14 and the local runs brought (2026-11-29).** Fixed: a property declared
+Decimal over an INTEGER column was declined by the database checker (the step that reads a printed Decimal back as
+its number took a DECIMAL column alone). Recorded as named gaps in core's `AssertBarTest`, each with its reason
+beside it:
+
+| Database | Bodies | What the database checker does | Why |
+|---|---|---|---|
+| H2 | 16 (nine mixed-list bodies, four lists of mixed numbers, the any-order compare of Pairs, two of metamodel documents) | Refuses by name; the host checker answers | H2 holds no list in lite; the checker's own second comparison, deleted, had answered them. Phase 4 (A4) |
+| H2 | 1: `assertEquals(pair(1, 1.50D), pair(1, 1.5D))` | FAILS it: a wrong verdict | H2 carries a Pair as JSON text, so the PRODUCT's `pair(1, 1.50D) == pair(1, 1.5D)` is false there, on the landed code too; the assert is the product's comparison now. Phase 4 (A5) |
+| SQLite | 2 bodies refused by name (any-order compares over rows), 4 wrong verdicts (the same Pair; three date-times out of a list of dates, read by their written precision) | Recorded as it answers | Out of the equality work by the user's word; not worked |
+
+Better than before on H2 and SQLite, their exceptions removed: `assertContains` over a store's Decimal column
+(was refused on every database), a List and a Map under SQLite's database checker, a List under H2's,
+`assertEquals([], 'null'->fromJson())` one record on H2.
+
+**One statement larger than on the landed code, not fixed in phase 0.** PCT's
+`[1, 2, '1', '3', 1, 3, '3', 2]->removeDuplicates()->sort() == [1, 2, 3, '1', '3']`: 3,321 -> 4,126 characters
+(its row `core equal_Any_MANY` 9,102 -> 9,205). The landed code gave a query's LAST statement a form of its own
+that bound each side once; that form was a second reading of every kind and is deleted, so the root is now the
+comparison every other place already had (`TaggedLists.sameList`), which writes a computed side twice: once for
+its length, once for its elements. Bound the way an assert binds its sides it is 7,087 characters. The fix is
+phase 3's: one reference to a computed side wherever a comparison stands. To the user: the row's pin.
+
+**More found on the way.** Phase 1 (the grid): its `contains-computed` place writes a list inside a list for a
+list-valued side (DuckDB fails the statement; seen on the new Decimal-column rows); a Decimal property over an
+INTEGER column is a row the store grid should ask. Tools: the real test classes run here without Bazel (scratchpad
+`jt.sh`, `jtp.sh`: the build tree's test launcher with the edit tree's classes in front), so a worker round is
+confirmation, not discovery.
+
 ## 0. THE WHOLE LIST (2026-11-29)
 
 The user: "What is the full list of things we need to do to get to real provable one equality? Very clearly in plain

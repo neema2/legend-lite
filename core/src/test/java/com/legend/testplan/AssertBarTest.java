@@ -646,6 +646,27 @@ class AssertBarTest {
                 // assertIsNot over a tagged value: its record un-tagged (batch 3's audit, H2)
                 "{|assertIsNot(3, [1, 2.0, 3]->max())}",
                 "{|assertIsNot(4, [1, 2.0, 3]->max())}");
+        // NAMED GAPS, by database and body: what the database checker answers, then what a both-judges run does,
+        // where the two are not the host checker's outcome (2026-11-29).
+        // H2 HOLDS NO LIST, until phase 4 (the user: "yes"; theLastFamiliesAreTypedOrRefusedByName's h2NoList says
+        // why): refused by name where the host checker answers.
+        // SQLITE IS OUT OF THE EQUALITY WORK (the user: "we can skip sqllite for this whole thing"): recorded as it
+        // answers, not worked -- hasSameElements over rows refused by name, and three WRONG VERDICTS, a date-time
+        // out of a list of dates read by its written precision. To the user in phase 0's report.
+        java.util.Map<String, String> gaps = new java.util.LinkedHashMap<>();
+        String sameElementsOfPairs = "{|assertSameElements([pair(1, 'a'), pair(2, 'b')], [pair(2, 'b'), pair(1, 'a')])}";
+        gaps.put("H2 " + sameElementsOfPairs, "DialectCapability: hasSameElements|DialectCapability: hasSameElements");
+        for (String mixed : List.of("{|assertEquals([1, 3.50D], [2, 3.5D])}", "{|assertEquals([2, 10.125D], [1, 1.5D])}",
+                "{|assertEquals([1, 1.5D, 10.125D], [1, 1.5D, 10.12D])}", "{|assertEquals([3, 1.0, 2]->sort(), [1.0, 2, 3])}")) {
+            gaps.put("H2 " + mixed, "DialectCapability: LIST_FILTER|DialectCapability: LIST_FILTER");
+        }
+        gaps.put("SQLite " + sameElementsOfPairs, "DialectCapability: hasSameElements|DialectCapability: hasSameElements");
+        gaps.put("SQLite {|assertEquals(%2020-01-01T10:00:00.123456789, [%2019-01-01, %2020-01-01T10:00:00.123456789]->max())}",
+                "AssertFailed: expected: 2020-01-01T10:00:00.123456789Z (DateTime, subsecond)|JudgesDisagree");
+        gaps.put("SQLite {|assertEquals(%2020-01-01T10:00, [%2019-01-01, %2020-01-01T10:00:00]->max())}",
+                "AssertFailed: expected: 2020-01-01T10:00:00.000000000Z (DateTime, minute)|JudgesDisagree");
+        gaps.put("SQLite {|assertEquals(%2020-01-01T10:00:00, [%2019-01, %2020-01-01T10:00:00.000]->at(1))}",
+                "AssertFailed: expected: 2020-01-01T10:00:00.000000000Z (DateTime, second)|JudgesDisagree");
         List<String> wrong = new ArrayList<>();
         for (String body : bodies) {
             for (var backend : TestBackends.inProcess()) {
@@ -665,6 +686,13 @@ class AssertBarTest {
                     }
                     if (reference == null) {
                         reference = got;
+                    } else if (gaps.containsKey(database + " " + body)) {
+                        String[] gap = gaps.get(database + " " + body).split("\\|");
+                        String named = gap[mode == com.legend.testplan.PlanningOptions.JudgeMode.DATABASE ? 0 : 1];
+                        if (!got.startsWith(named)) {
+                            wrong.add(database + " " + mode + " " + body + " -> " + oneLine(got) + " (the named gap: "
+                                    + named + ")");
+                        }
                     } else if (!reference.equals(got)) {
                         wrong.add(database + " " + mode + " " + body + " -> " + oneLine(got) + " (reference: "
                                 + oneLine(reference) + ")");
@@ -803,10 +831,13 @@ class AssertBarTest {
         String m = "p::M->meta::pure::mapping::rootClassMappingByClass";
         String m2 = "p::M2->meta::pure::mapping::rootClassMappingByClass";
         java.util.Map<String, String> want = new java.util.LinkedHashMap<>();
+        // (H2 holds no list: the product compares the two sides' documents as a list, refused by name by H2's
+        // dialect under the database checker -- the named gap until phase 4, as the last families' h2NoList)
+        String h2NoList = "|H2/DATABASE=DialectCapability: LIST_TRANSFORM|H2/BOTH=DialectCapability: LIST_TRANSFORM";
         want.put("{|assertEquals(" + m + "(ext::A)->concatenate(" + m + "(ext::B)), " + m + "(ext::A)->concatenate(" + m
-                + "(ext::B)))}", "pass");
+                + "(ext::B)))}", "pass" + h2NoList);
         want.put("{|assertEquals(" + m + "(ext::A)->concatenate(" + m + "(ext::B)), " + m2 + "(ext::A)->concatenate("
-                + m2 + "(ext::B)))}", "AssertFailed");
+                + m2 + "(ext::B)))}", "AssertFailed" + h2NoList);
         List<String> wrong = new ArrayList<>();
         for (var backend : TestBackends.inProcess()) {
             var database = backend.type();
@@ -822,13 +853,27 @@ class AssertBarTest {
                     } catch (Throwable t) {
                         got = t.getClass().getSimpleName() + ": " + t.getMessage();
                     }
-                    if (!got.startsWith(e.getValue())) {
+                    if (!got.startsWith(wantedOn(e.getValue(), database.toString(), mode.toString()))) {
                         wrong.add(database + " " + mode + " " + e.getKey() + " -> " + oneLine(got));
                     }
                 }
             }
         }
         assertTrue(wrong.isEmpty(), "a metamodel pair:\n  " + String.join("\n  ", wrong));
+    }
+
+    /** The outcome {@code wanted} names for a run on {@code database} under {@code mode}: its first part, or the
+     *  part after {@code |database/mode=}, else after {@code |database=}, where it names one (the form
+     *  theLastFamiliesAreTypedOrRefusedByName reads). */
+    private static String wantedOn(String wanted, String database, String mode) {
+        for (String key : List.of("|" + database + "/" + mode + "=", "|" + database + "=")) {
+            int at = wanted.indexOf(key);
+            if (at >= 0) {
+                String rest = wanted.substring(at + key.length());
+                return rest.contains("|") ? rest.substring(0, rest.indexOf('|')) : rest;
+            }
+        }
+        return wanted.contains("|") ? wanted.substring(0, wanted.indexOf('|')) : wanted;
     }
 
     /** A Decimal literal's typed member on every database the platform runs in-process (item 3's S4, 2026-11-22): its
@@ -961,16 +1006,32 @@ class AssertBarTest {
         want.put("{|assertEquals(^p::KN(k=" + k1 + ", f=1.5), ^p::KN(k=^p::K(id=1, at=%2020-01-01T10:00:00.5,"
                 + " note='z'), f=1.5))}", "pass|H2=DialectCapability: LIST_GET");
         want.put("{|assertEquals(^p::KN(k=" + k1 + ", f=1.5), ^p::KN(k=" + k1 + ", f=2.5))}", "AssertFailed|H2=DialectCapability: LIST_GET");
+        // SQLITE IS OUT OF THE EQUALITY WORK (the user, 2026-11-29: "we can skip sqllite for this whole thing"):
+        // where its database checker moved with step 6B's deletions it is RECORDED AS IT ANSWERS, not worked --
+        // hasSameElements over rows refused by name, a Pair's Decimal compared by its JSON text. To the user in
+        // phase 0's report.
+        String sqliteRows = "|SQLite/DATABASE=DialectCapability: hasSameElements|SQLite/BOTH=DialectCapability: hasSameElements";
         want.put("{|assertSameElements([" + k1 + ", ^p::K(id=2, at=%2020-01-01T10:00:00, note='c')], [^p::K(id=2,"
-                + " at=%2020-01-01T10:00:00.000, note='d'), " + k1 + "])}", "pass|H2=DialectCapability: LIST_GET");
+                + " at=%2020-01-01T10:00:00.000, note='d'), " + k1 + "])}", "pass|H2=DialectCapability: LIST_GET"
+                + sqliteRows);
         want.put("{|let x = ^p::P(id=1, d=1.5D); assertEquals($x, $x);}", "pass|H2=DialectCapability: LIST_GET");
         want.put("{|assertEquals(^p::P(id=1, d=1.5D), ^p::P(id=1, d=1.5D))}", "AssertFailed|H2=DialectCapability: LIST_GET");
         want.put("{|assertEquals(pair(1, 'a'), pair(1, 'a'))}", "pass");
         want.put("{|assertEquals(pair(1, 2.5), pair(1, 2.5))}", "pass");
         want.put("{|assertEquals(pair(1, true), pair(1, false))}", "AssertFailed");
-        want.put("{|assertEquals(pair(1, 1.50D), pair(1, 1.5D))}", "pass");
+        // A WRONG VERDICT ON H2, RECORDED, A NAMED GAP UNTIL PHASE 4 (2026-11-29): H2 carries a Pair as its JSON
+        // text, so the PRODUCT's pair(1, 1.50D) == pair(1, 1.5D) answers false there, as it did on the landed code
+        // (measured the same day on both). The assert is the product's own comparison since step 6B, so the database
+        // checker now gives the product's answer; until then its own second comparison passed it. To the user in
+        // phase 0's report; ONE-EQUALITY-BURNDOWN.md, A5.
+        String byItsText = "AssertFailed: expected: meta::pure::functions::collection::Pair {\"first\":1,\"second\":1.50}";
+        want.put("{|assertEquals(pair(1, 1.50D), pair(1, 1.5D))}", "pass|H2/DATABASE=" + byItsText
+                + "|H2/BOTH=JudgesDisagree|SQLite/DATABASE=" + byItsText + "|SQLite/BOTH=JudgesDisagree");
         want.put("{|assertEquals(pair(pair(1, 'a'), 2), pair(pair(1, 'b'), 2))}", "AssertFailed");
-        want.put("{|assertSameElements([pair(1, 'a'), pair(2, 'b')], [pair(2, 'b'), pair(1, 'a')])}", "pass");
+        // (H2 holds no list: the same named gap as the last families' h2NoList, until phase 4)
+        want.put("{|assertSameElements([pair(1, 'a'), pair(2, 'b')], [pair(2, 'b'), pair(1, 'a')])}", "pass"
+                + "|H2/DATABASE=DialectCapability: hasSameElements|H2/BOTH=DialectCapability: hasSameElements"
+                + sqliteRows);
         List<String> wrong = new ArrayList<>();
         for (var backend : TestBackends.inProcess()) {
             var database = backend.type();
@@ -987,11 +1048,7 @@ class AssertBarTest {
                     } catch (Throwable t) {
                         got = t.getClass().getSimpleName() + ": " + t.getMessage();
                     }
-                    String expected = e.getValue();
-                    int other = expected.indexOf("|" + database + "=");
-                    expected = other >= 0 ? expected.substring(other + database.toString().length() + 2)
-                            : expected.contains("|") ? expected.substring(0, expected.indexOf('|')) : expected;
-                    if (!got.startsWith(expected)) {
+                    if (!got.startsWith(wantedOn(e.getValue(), database.toString(), mode.toString()))) {
                         wrong.add(database + " " + mode + " " + e.getKey() + " -> " + oneLine(got));
                     }
                 }
@@ -1007,10 +1064,17 @@ class AssertBarTest {
     @Test
     void theLastFamiliesAreTypedOrRefusedByName() throws Exception {
         java.util.Map<String, String> want = new java.util.LinkedHashMap<>();
+        // H2 HOLDS NO LIST, A NAMED GAP UNTIL PHASE 4 (the one-equality plan's phase 0, 2026-11-29; the user, to
+        // "the core tests that assert mixed lists on H2 become named gaps until phase 4": "yes"). A mixed list's
+        // comparison is the product's own since step 6B, and the product reads a list, which H2's dialect has no
+        // encoding for: the database checker refuses by name, the host checker answers as before. Until the
+        // whole-side forms were deleted the checker's own second comparison answered these on H2
+        // (docs/records/edition-homework/step-6b/ONE-EQUALITY-BURNDOWN.md, A4: H2's arrays).
+        String h2NoList = "|H2/DATABASE=DialectCapability: LIST_FILTER|H2/BOTH=DialectCapability: LIST_FILTER";
         // Any: a JSON-carried side against a typed or a tagged one
-        want.put("{|assertEquals([1, 'a'], [1, 'a']->cast(@Any))}", "pass");
-        want.put("{|assertEquals([1, 'a'], [1, 'b']->cast(@Any))}", "AssertFailed");
-        want.put("{|assertEquals([1, 'a'], [1.0, 'a']->cast(@Any))}", "AssertFailed");
+        want.put("{|assertEquals([1, 'a'], [1, 'a']->cast(@Any))}", "pass" + h2NoList);
+        want.put("{|assertEquals([1, 'a'], [1, 'b']->cast(@Any))}", "AssertFailed" + h2NoList);
+        want.put("{|assertEquals([1, 'a'], [1.0, 'a']->cast(@Any))}", "AssertFailed" + h2NoList);
         // register S401 (ruled by the user 2026-11-23, "Okay"): legend-pure compares two Variants by identity, which a
         // database cannot compute, so an equality between two whole Variants -- or a Variant and an Any the plan cannot
         // see -- is refused by name, under every judge and in the product's == and membership alike; a Variant against a
@@ -1081,10 +1145,10 @@ class AssertBarTest {
                 "pass|H2=DialectCapability");
         want.put("{|assert(!['1'->fromJson(), '2'->fromJson()]->cast(@Any)->map(x | $x)->contains('a'))}", "pass");
         // a Variant against an empty side: the two the same only where both are empty, its values written as JSON in
-        // the record, a NULL among them JSON null (the audit of 8477c703); H2's JSON array aggregate drops a JSON null,
-        // so its database judge's record lists none there -- recorded, the verdict the same
-        want.put("{|assertEquals([], 'null'->fromJson())}", "AssertFailed: expected: [], actual: [null]"
-                + "|H2/DATABASE=AssertFailed|H2/BOTH=JudgesDisagree");
+        // the record, a NULL among them JSON null (the audit of 8477c703). (Until 2026-11-29 H2's database judge
+        // recorded none there -- its JSON array aggregate drops a JSON null -- and a both-judges run stopped on the
+        // two records; the bound comparison's record lists it, one record under every judge on H2 too)
+        want.put("{|assertEquals([], 'null'->fromJson())}", "AssertFailed: expected: [], actual: [null]");
         want.put("{|assertEquals([], '1'->fromJson())}", "AssertFailed: expected: [], actual: [1]");
         // a Variant is never a value of another type, its text's included (the audit of c2217801; S401)
         // (both judges fail it, and write the same record: expected "abc" (Variant), actual "abc" (String). Until the
@@ -1176,13 +1240,18 @@ class AssertBarTest {
         want.put("{|assertEq(newMap([pair('a', 1)]), newMap([pair('a', 1)]))}",
                 "NotImplementedException|H2/HOST=DataError");
         // nested lists and maps
-        want.put("{|assertEquals(list([1, 2]), list([1, 2]))}", "pass|H2/DATABASE=DialectCapability|H2/BOTH=DialectCapability|H2=DataError|SQLite/DATABASE=DialectCapability|SQLite/BOTH=DialectCapability");
+        // (a List on H2, 2026-11-29: the database checker answers it now -- the bound comparison reads the List as
+        // H2 carries it; the host checker's own statement for it is a syntax error on H2, as before, so a
+        // both-judges run stops on the two: H2=DataError is the host's, older than this change)
+        want.put("{|assertEquals(list([1, 2]), list([1, 2]))}", "pass|H2/DATABASE=pass|H2/BOTH=JudgesDisagree|H2=DataError");
         want.put("{|assertEquals(list([1, 2]), list([2, 1]))}",
-                "AssertFailed|H2/DATABASE=DialectCapability|H2/BOTH=DialectCapability|H2=DataError|SQLite/DATABASE=DialectCapability|SQLite/BOTH=DialectCapability");
+                "AssertFailed|H2/DATABASE=AssertFailed: expected: [1, 2], actual: [2, 1]|H2/BOTH=JudgesDisagree|H2=DataError");
+        // (SQLite's database checker answers a List and a Map since 2026-11-29, as its host checker does: until
+        // then refused by name there)
         want.put("{|assertEquals(newMap([pair('a', 1), pair('b', 2)]), newMap([pair('b', 2), pair('a', 1)]))}",
-                "pass|H2/DATABASE=DialectCapability|H2/BOTH=DialectCapability|H2=DataError|SQLite/DATABASE=DialectCapability|SQLite/BOTH=DialectCapability");
+                "pass|H2/DATABASE=DialectCapability|H2/BOTH=DialectCapability|H2=DataError");
         want.put("{|assertEquals(newMap([pair('a', 1)]), newMap([pair('a', 2)]))}",
-                "AssertFailed|H2/DATABASE=DialectCapability|H2/BOTH=DialectCapability|H2=DataError|SQLite/DATABASE=DialectCapability|SQLite/BOTH=DialectCapability");
+                "AssertFailed|H2/DATABASE=DialectCapability|H2/BOTH=DialectCapability|H2=DataError");
         // a list literal's nanoseconds (the instances audit's H-A) and a tenth digit refused when planned
         want.put("{|assertEquals([%2020-01-01T10:00:00.123456789, %2020-01-01T10:00:00], [%2020-01-01T10:00:00.123456789,"
                 + " %2020-01-01T10:00:00.000])}", "pass|H2=DialectCapability|SQLite=DialectCapability");
@@ -1193,8 +1262,8 @@ class AssertBarTest {
         want.put("{|assertEquals(%2020-01-01T10:00:00.123456, %2020-01-01T10:00:00.123456->adjust(789,"
                 + " DurationUnit.NANOSECONDS))}", "AssertFailed|H2=DialectCapability|SQLite=DialectCapability");
         // the audit of 946d16f2: bodies that passed at its base, typed now
-        want.put("{|assertContains([1, 2.5], 2.5)}", "pass");
-        want.put("{|assertContains([1, 2.5], 2)}", "AssertFailed");
+        want.put("{|assertContains([1, 2.5], 2.5)}", "pass" + h2NoList);
+        want.put("{|assertContains([1, 2.5], 2)}", "AssertFailed" + h2NoList);
         // (SQLite holds no exact decimal: its Decimal arithmetic refused, never approximated)
         want.put("{|assertEqWithinTolerance(1.0D, 1.05D, 0.1D)}",
                 "pass|SQLite/DATABASE=DialectCapability|SQLite/BOTH=DialectCapability");
@@ -1205,8 +1274,8 @@ class AssertBarTest {
         // a wider table against a list: its cells row-major, each of its column's kind (the product's flatten)
         String grid = "execute(|p::Q.all()->project([x | $x.id, x | $x.id->toString()], ['id', 's'])->sort('id'), p::M,"
                 + " p::RT.runtimeValue, []).values";
-        want.put("{|assertEquals([1, '1', 2, '2'], " + grid + ")}", "pass");
-        want.put("{|assertEquals([1, '1', 2, '3'], " + grid + ")}", "AssertFailed");
+        want.put("{|assertEquals([1, '1', 2, '2'], " + grid + ")}", "pass" + h2NoList);
+        want.put("{|assertEquals([1, '1', 2, '3'], " + grid + ")}", "AssertFailed" + h2NoList);
         // a table's values counted (the audit of the next batch, 2026-11-26, S1): a table is a relation, which
         // upstream counts as ONE value, so lite refuses its size assert by name under every judge (register S137) --
         // assertNotSize too, since the same day: it had missed the rule, the host judge refused it as a table, the
@@ -1239,14 +1308,13 @@ class AssertBarTest {
         // against a Decimal literal refused by name, never its text joined against a number
         String desc = "execute(|p::Q.all()->project([x | $x.id, x | $x.id->toString()], ['id', 's'])->sort(descending('id')),"
                 + " p::M, p::RT.runtimeValue, []).values";
-        want.put("{|assertEquals([2, '2', 1, '1'], " + desc + ")}", "pass");
-        want.put("{|assertEquals([1, '1', 2, '2'], " + desc + ")}", "AssertFailed");
+        want.put("{|assertEquals([2, '2', 1, '1'], " + desc + ")}", "pass" + h2NoList);
+        want.put("{|assertEquals([1, '1', 2, '2'], " + desc + ")}", "AssertFailed" + h2NoList);
         want.put("{|assertEquals(p::Q, p::Q->cast(@Class<Any>))}", "pass");
         want.put("{|assertNotEquals(p::Q, p::Q->cast(@Class<Any>))}", "AssertFailed");
-        String unjudged = "AssertFailed: assertContains: UNJUDGED";
-        want.put("{|assertContains(p::Q.all().e, 1.5D)}", "pass|DuckDB/DATABASE=" + unjudged + "|DuckDB/BOTH=" + unjudged
-                + "|H2/DATABASE=" + unjudged + "|H2/BOTH=" + unjudged + "|SQLite/DATABASE=" + unjudged + "|SQLite/BOTH="
-                + unjudged);
+        // (answered since 2026-11-29: the bound comparison reads the Decimal a store's rows hold, never its print,
+        // so the database checker holds it as the host does; until then refused by name, UNJUDGED, on every database)
+        want.put("{|assertContains(p::Q.all().e, 1.5D)}", "pass");
         // membership is upstream's equal: a keyed class by its keys, any other instance by its identity (H2: a model
         // class's instances refused by name by the database judge; a keyless class's identity under every judge)
         String k = "^p::K(id=1, at=%2020-01-01T10:00:00.5, note='a')";

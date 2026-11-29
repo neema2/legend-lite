@@ -121,9 +121,9 @@ public final class SideEqualities {
         if (kind == Type.Primitive.DATE_TIME) {
             return held == SqlType.Scalar.TIMESTAMP || held == SqlType.Scalar.TEMPORAL_TEXT;
         }
-        if (kind instanceof Type.PrecisionDecimal) {
-            // (a Decimal of no fraction digit a database holds as its widest whole number: its value all the same)
-            return held instanceof SqlType.Decimal || held == SqlType.Scalar.HUGEINT;
+        if (kind instanceof Type.PrecisionDecimal || kind == Type.Primitive.DECIMAL) {
+            // (a Decimal held as a whole number -- its widest, or a Decimal property's INTEGER column: its value)
+            return held instanceof SqlType.Decimal || held == SqlType.Scalar.HUGEINT || wholeNumber(held);
         }
         if (PlatformTypes.isVariant(kind)) {
             return held == SqlType.Scalar.JSON;   // (a Variant, carried as the JSON it is)
@@ -337,7 +337,7 @@ public final class SideEqualities {
         }
         // (the root itself prints: a store's rows mapped to the one value each)
         if (LiteralSpelling.printedDecimal(ws.projections().get(0).expr()) instanceof SqlExpr own
-                && own.type() instanceof com.legend.sql.TypeFact.Typed ot && ot.type() instanceof SqlType.Decimal) {
+                && own.type() instanceof com.legend.sql.TypeFact.Typed ot && heldAsItsKind(Type.Primitive.DECIMAL, ot.type())) {
             OutputCol root = new OutputCol(out.name(), ot.type(), out.nullable());
             List<SqlSelect.Projection> rs = new ArrayList<>(ws.projections());
             rs.set(0, new SqlSelect.Projection(own, ws.projections().get(0).alias(), root));
@@ -356,7 +356,7 @@ public final class SideEqualities {
             if (!read.name().equals(p.alias()) || p.out() == null
                     || !(LiteralSpelling.printedDecimal(p.expr()) instanceof SqlExpr number)
                     || !(number.type() instanceof com.legend.sql.TypeFact.Typed t)
-                    || !(t.type() instanceof SqlType.Decimal)) {
+                    || !heldAsItsKind(Type.Primitive.DECIMAL, t.type())) {
                 continue;
             }
             OutputCol held = new OutputCol(p.out().name(), t.type(), p.out().nullable());
