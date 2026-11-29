@@ -52,6 +52,35 @@ public final class EqFunctions {
                 new SqlExpr.IntLit(1));
     }
 
+    /** A VALUE TYPED WHEN THE QUERY RUNS SOUGHT IN A LIST OF ONE KIND ({@code [1, 2.0]->max()->in([2.0])}): whether
+     *  some element of the list is the same as it -- the value is of that kind and equal ({@link
+     *  TaggedLists#sameElement}); a list of one the SQL writes as its one value is compared with it. Until
+     *  2026-11-29 only a mixed LIST had a membership: the value met the renderer and was refused. */
+    static SqlExpr taggedAmong(SqlExpr.Tagged needle, String kind, SqlExpr list, KindFamilies families) {
+        if (!Equalities.aList(list)) {
+            return TaggedLists.sameElement(needle, kind, list, MixedEncoding.kindType(kind), families);
+        }
+        SqlExpr same = TaggedLists.sameElement(needle, kind, SqlExpr.Column.derived(null, ELEMENT),
+                MixedEncoding.kindType(kind), families);
+        return SqlExpr.Call.of(SqlFn.GREATER, SqlExpr.Call.of(SqlFn.COALESCE, SqlExpr.Call.of(SqlFn.LIST_LENGTH,
+                SqlExpr.Call.of(SqlFn.LIST_FILTER, list, new SqlExpr.Lambda(List.of(ELEMENT), same))),
+                new SqlExpr.IntLit(0)), new SqlExpr.IntLit(0));
+    }
+
+    /** The 0-based place in a list of one kind of the first element that is the same as a value typed when the
+     *  query runs ({@link #taggedAmong}); -1 where none is. */
+    static SqlExpr taggedPlaceIn(SqlExpr.Tagged needle, String kind, SqlExpr list, KindFamilies families) {
+        String i = ELEMENT + "i";
+        SqlExpr places = SqlExpr.Call.of(SqlFn.RANGE_FN, new SqlExpr.IntLit(1), SqlExpr.Call.of(SqlFn.PLUS,
+                SqlExpr.Call.of(SqlFn.COALESCE, SqlExpr.Call.of(SqlFn.LIST_LENGTH, list), new SqlExpr.IntLit(0)),
+                new SqlExpr.IntLit(1)));
+        SqlExpr same = TaggedLists.sameElement(needle, kind, SqlExpr.Call.of(SqlFn.LIST_GET, list,
+                SqlExpr.Column.derived(null, i)), MixedEncoding.kindType(kind), families);
+        return SqlExpr.Call.of(SqlFn.MINUS, SqlExpr.Call.of(SqlFn.COALESCE, SqlExpr.Call.of(SqlFn.LIST_GET,
+                SqlExpr.Call.of(SqlFn.LIST_FILTER, places, new SqlExpr.Lambda(List.of(i), same)), new SqlExpr.IntLit(1)),
+                new SqlExpr.IntLit(0)), new SqlExpr.IntLit(1));
+    }
+
     /** Whether the element of {@code list} at {@code position} is the same as {@code needle}: a value typed when
      *  the query runs by its own kind, a value of a kind the query's text names by that kind's channels. */
     private static SqlExpr sameAt(SqlExpr.TaggedList list, SqlExpr position, TypedSpec needleSpec, SqlExpr needle) {
@@ -534,6 +563,20 @@ public final class EqFunctions {
         return SqlExpr.Call.of(SqlFn.AND, SqlExpr.Call.of(SqlFn.EQUAL, TaggedLists.size(a), size),
                 SqlExpr.Call.of(SqlFn.EQUAL, SqlExpr.Call.of(SqlFn.COALESCE, SqlExpr.Call.of(SqlFn.LIST_LENGTH, differing),
                         new SqlExpr.IntLit(0)), new SqlExpr.IntLit(0)));
+    }
+
+    /** Two sides of numbers of which one at least is typed {@code Number}, by the kinds the query's text names for
+     *  them: TRUE where the two can be equal by the number rule (two exact kinds, two Floats:
+     *  {@code SideEqualities.heldInOneKind}), FALSE where they never can (an exact kind and a Float), null where the
+     *  text names no kind for a side or the sides are no such numbers. */
+    public static @com.legend.base.Nullable Boolean numbersOfOneFamily(TypedSpec left, TypedSpec right) {
+        if (left.info().type() != Type.Primitive.NUMBER && right.info().type() != Type.Primitive.NUMBER) {
+            return null;
+        }
+        String l = MixedEncoding.kindThroughUpcasts(left);
+        String r = MixedEncoding.kindThroughUpcasts(right);
+        return l == null || r == null || MixedEncoding.numberTypePlace(l) < 0 || MixedEncoding.numberTypePlace(r) < 0
+                ? null : KindFamilies.EXACT_TOGETHER.canEqual(l, r);
     }
 
     /** The one kind every element of the list {@code side} is of (its family's: a date-time at any written

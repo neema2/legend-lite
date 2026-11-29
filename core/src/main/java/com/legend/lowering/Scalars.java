@@ -3708,6 +3708,11 @@ final class Scalars {
                             MixedEncoding.kindOfValue(n.args().get(1), args.get(1)), args.get(1),
                             n.args().get(1).info().type(), families), args);
         }
+        if (collCallee && args.get(1) instanceof SqlExpr.Tagged sought
+                && EqFunctions.oneKindOf(n.args().get(0)) instanceof String kind) {
+            // a value typed when the query runs, sought in a list of one kind
+            return new Sides(EqFunctions.taggedAmong(sought, kind, args.get(0), families), args);
+        }
         return new Sides(null, args);
     }
 
@@ -3809,6 +3814,10 @@ final class Scalars {
                     : TaggedLists.contains(tl, MixedEncoding.kindOfValue(n.args().get(0), raw), raw,
                             n.args().get(0).info().type(), families);
         }
+        if (args.get(0) instanceof SqlExpr.Tagged sought && EqFunctions.oneKindOf(n.args().get(1)) instanceof String kind) {
+            // a value typed when the query runs, sought in a list of one kind
+            return EqFunctions.taggedAmong(sought, kind, args.get(1), families);
+        }
         return null;
     }
 
@@ -3878,6 +3887,11 @@ final class Scalars {
                 || MixedEncoding.kindOfValue(n.args().get(1), args.get(1)) != null)) {
             // (a value whose kind only its runtime value names keeps the membership's own rule, below)
             return EqFunctions.indexOf(mixed, n.args().get(1), args.get(1));
+        }
+        if (mixed == null && args.get(1) instanceof SqlExpr.Tagged sought
+                && EqFunctions.oneKindOf(n.args().get(0)) instanceof String kind) {
+            // a value typed when the query runs, sought in a list of one kind
+            return EqFunctions.taggedPlaceIn(sought, kind, indexOfsList(n, args), KindFamilies.EXACT_TOGETHER);
         }
         Equalities.Member member = Equalities.member(n, n.args().get(0), indexOfsList(n, args), n.args().get(1),
                 args.get(1));

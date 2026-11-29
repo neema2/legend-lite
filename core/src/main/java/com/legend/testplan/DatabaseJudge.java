@@ -235,12 +235,23 @@ public final class DatabaseJudge {
         // (assertSameElements) its hasSameElements -- which compares two LISTS: one value against a list stays with
         // the checker's member below.
         boolean plainOfOneType = plainValue(eSpec.info().type()) && eSpec.info().type().equals(aSpec.info().type());
-        if ((twoTypes || plainOfOneType || valuesOfOneRule(eSpec.info().type(), aSpec.info().type()))
-                && (!canonicalOrder || !atMostOne(eSpec) && !atMostOne(aSpec))) {
+        if (twoTypes || plainOfOneType || valuesOfOneRule(eSpec.info().type(), aSpec.info().type())) {
             TypedSide meant = theProductsComparison(name, wantEqual, eSpec, eSpec.info().type(), aSpec,
                     aSpec.info().type(), we, wa, canonicalOrder, canonicalOrder
                             ? com.legend.testexecutionplan.RootLoop.Family.SAME_ELEMENTS
                             : com.legend.testexecutionplan.RootLoop.Family.EQUALS, specs, env, runOn, twoTypes);
+            if (meant != null) {
+                return meant;
+            }
+        }
+        // (numbers of which a side is typed Number, each side's kind named by the query's text: the product's
+        // comparison of the two where the kinds can be equal, "the same only where both hold nothing" where they
+        // never can -- an exact kind and a Float)
+        Boolean oneFamily = com.legend.lowering.EqFunctions.numbersOfOneFamily(eSpec, aSpec);
+        if (oneFamily != null && tp != null && tp.plainValues()) {
+            TypedSide meant = theProductsComparison(name, wantEqual, eSpec, re.kinds().get(ie), aSpec, ra.kinds().get(ia),
+                    we, wa, canonicalOrder, canonicalOrder ? com.legend.testexecutionplan.RootLoop.Family.SAME_ELEMENTS
+                            : com.legend.testexecutionplan.RootLoop.Family.EQUALS, specs, env, runOn, !oneFamily);
             if (meant != null) {
                 return meant;
             }
@@ -285,15 +296,6 @@ public final class DatabaseJudge {
         // no typed form: refused by name (item 3's S4, the sentence rows' deletion, 2026-11-22)
         return unjudged(name, "a pair with no typed form (" + re.kinds().get(ie).typeName() + " against "
                 + ra.kinds().get(ia).typeName() + ")");
-    }
-
-    /** Whether {@code type} is a plain value's: a whole number, a Decimal, a Float, a String, a Boolean, a day or a
-     *  date-time -- the kinds whose asserts are the product's own comparison since step 6B's slice 6. */
-    /** Whether {@code type} is a plain value's that is no day and no date-time: a whole number, a Decimal, a Float,
-     *  a String or a Boolean. */
-    private static boolean countedValues(com.legend.compiler.element.type.Type type) {
-        return plainValues(type) && type != com.legend.compiler.element.type.Type.Primitive.STRICT_DATE
-                && type != com.legend.compiler.element.type.Type.Primitive.DATE_TIME;
     }
 
     /** Whether {@code type} is Nil's (a side the types say holds nothing) or a plain value's ({@link #plainValues}). */
@@ -714,14 +716,18 @@ public final class DatabaseJudge {
         // read these by members of its own (typedContains, typedContainsInstances) or declined them by name.
         com.legend.compiler.element.type.Type ct = coll.info().type();
         com.legend.compiler.element.type.Type vt = val.info().type();
-        if (c.side() != null && !java.util.Objects.requireNonNull(c.rider()).tdsWrapped()
-                && (plainValue(ct) && ct.equals(vt) || valuesOfOneRule(ct, vt)
-                        || com.legend.lowering.EqFunctions.anObject(coll) && com.legend.lowering.EqFunctions.anObject(val)
-                        || com.legend.lowering.EqFunctions.aContainer(coll)
-                                && com.legend.lowering.EqFunctions.aContainer(val))) {
+        if (c.side() != null && !java.util.Objects.requireNonNull(c.rider()).tdsWrapped()) {
             SideRows value = planSide(val, false, letPrefix, specs, env, hook);
-            if (value.side() != null) {
-                TypedSide meant = theProductsMembership(name, coll, ct, c, val, vt, value, negated, specs, env);
+            // (a side typed when the query runs -- a mixed list, a value of it: bound as the list over its rows the
+            // product's contains reads, the record each value with its kind)
+            boolean kinds = value.side() != null && (typedAtRun(c) || typedAtRun(value));
+            if (value.side() != null && (kinds || plainValue(ct) && ct.equals(vt) || valuesOfOneRule(ct, vt)
+                    || com.legend.lowering.EqFunctions.anObject(coll) && com.legend.lowering.EqFunctions.anObject(val)
+                    || com.legend.lowering.EqFunctions.aContainer(coll)
+                            && com.legend.lowering.EqFunctions.aContainer(val))) {
+                TypedSide meant = theProductsMembership(name, coll, ct, c, val, vt, value, negated, specs, env, kinds
+                        ? com.legend.testexecutionplan.RootLoop.Family.CONTAINS_TAGGED
+                        : com.legend.testexecutionplan.RootLoop.Family.CONTAINS);
                 if (meant != null) {
                     return meant;
                 }
@@ -739,20 +745,6 @@ public final class DatabaseJudge {
         boolean literal = cr.literalOnly() || vr.literalOnly();
         if (literal && (cr.literalIndex() < 0 || vr.literalIndex() < 0)) {
             return unjudged(name, "no literal channel");
-        }
-        // THE MEMBERSHIP THE ASSERT MEANS (step 6B, slice 6): a collection and a value of one plain type are the
-        // product's own contains of the two, lowered as one written in a query is, each side BOUND ONCE -- so the
-        // verdict is no reading of the judge's own, and the lists the failure records are the values compared. A
-        // database with no list membership reads the needle among the collection's bound rows. Days and date-times
-        // stay with the member below until the rows' reading of an instant rides too; any other pair as before
-        com.legend.compiler.element.type.Type cKind = oneKind(cr);
-        com.legend.compiler.element.type.Type vKind = oneKind(vr);
-        if (!cr.tdsWrapped() && cKind != null && vKind != null && countedValues(coll.info().type())
-                && coll.info().type().equals(val.info().type()) && c.side() != null && v.side() != null) {
-            TypedSide meant = theProductsMembership(name, coll, cKind, c, val, vKind, v, negated, specs, env);
-            if (meant != null) {
-                return meant;
-            }
         }
         // TYPED (item 3's S4): some element of the collection IS NOT DISTINCT FROM the value, both of one kind
         // (objects of one class are the product's own membership above; their typed-leaves member deleted 2026-11-29)
@@ -791,7 +783,7 @@ public final class DatabaseJudge {
     private static @com.legend.base.Nullable TypedSide theProductsMembership(String name, TypedSpec coll,
             com.legend.compiler.element.type.Type cKind, SideRows c, TypedSpec val,
             com.legend.compiler.element.type.Type vKind, SideRows v, boolean negated, SpecCompiler specs,
-            BodyDriver.ExecEnv env) {
+            BodyDriver.ExecEnv env, com.legend.testexecutionplan.RootLoop.Family family) {
         TypedSpec among = com.legend.compiler.spec.VerdictQueries.containsOf(coll, val, specs);
         com.legend.lowering.SideEqualities.Compared compared = com.legend.lowering.SideEqualities.boundOnce(
                 java.util.Objects.requireNonNull(c.side()).plan(), cKind, atMostOne(coll),
@@ -809,8 +801,13 @@ public final class DatabaseJudge {
         com.legend.lowering.VerdictSql.TypedRow bound = com.legend.lowering.VerdictSql.typed(compared, !negated, true);
         // (a membership's record lists each object whole, as the host judge's does)
         return bound == null ? null : runTyped(name, bound, new com.legend.testexecutionplan.RootLoop.Report(
-                com.legend.testexecutionplan.RootLoop.Family.CONTAINS, !negated, JudgmentFacts.sideFacts(coll),
-                JudgmentFacts.sideFacts(val), null, -1), c.on(env));
+                family, !negated, JudgmentFacts.sideFacts(coll), JudgmentFacts.sideFacts(val), null, -1), c.on(env));
+    }
+
+    /** Whether a planned side's values are typed when the query runs (its plan's column a tag and its kinds' slots). */
+    private static boolean typedAtRun(SideRows side) {
+        return side.side() != null && !side.side().plan().outputs().isEmpty()
+                && side.side().plan().outputs().get(0).type() instanceof com.legend.sql.SqlType.Tagged;
     }
 
     /** {@code assertTdsEquivalent} in database mode (bucket 5): both grids
