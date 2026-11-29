@@ -87,6 +87,69 @@ re-checked against its digest each time a plan was READ from JSON; with no JSON 
 identity is still checked when it is about to run, over its steps and each data text's digest, not the data; and the
 planner digests the model's rows once per model, not per plan (`SystemCatalog.seeds`).
 
+## Repeated work in lite's own planning (the user, 2026-11-29: "Can you check if there are hotspots or bad algos in the lite 43%")
+
+Read from the recording of the 114 s lane. The user's rule for what follows: "Don't memoize without first checking
+if bad algo - I don't want caches hiding bad code"; then, of the last four below, "Fix those four by changing the
+algorithm, then re-profile". Samples are of about 5,600 Java samples a run (10 ms each).
+
+| What | What it did | What it does now | Before | After |
+|---|---|---|---|---|
+| The cross-store check (`planner.CrossStoreGuard.check`) | walked the includes of every store the runtime binds before it looked at the statement, for every statement | reads the statement's stores first; walks includes only where a store it reads is not bound by name | 503 | 13 |
+| The order of a pipeline's step joins (`resolver.SlotOrder`) | on every round of the placement, re-read every pending step's dependencies, one walk of its join condition per sibling | reads each step's dependencies once, before the placement, in one walk (`Pipelines.aliasesReadOn`) | 144 | 12 |
+| A statement's seed key (`testplan.Seeds.Sources`) | held its runtimes' whole definitions and their connections', built and hashed for every statement | a runtime is its name: the key is one program's, and a program is planned over one model | 177 | 23 |
+| A body's facts (`planner.ProgramFacts.of`) | to learn whether a statement carries inline CSV, read a whole execution context: ten walks of the statement | asks for the CSV alone (`ExecutionContext.Reader.csvSetups`): one walk | 236 | 63 |
+| Lets against writes (`resolver.StagedRows.refuseLetsTheWritesChange`) | every read of a let asked every statement between the let and the read whether it wrote | keeps only the statements that write (most bodies have none); a let is held against each once | 71 | 15 |
+
+Two things tried and taken back the same day (the user: "Did we do the right thing for slotorder or just bc I
+asked?"): a topological sort with a priority queue in place of `SlotOrder`'s placement loop, and a by-name index of
+a body's lets in place of the scan (`Lets.bound`). With the dependencies read once the loop costs nothing that can be
+measured and reads as the rule it implements; with one walk where there were ten, the scan is about a tenth of what
+it was, and the index was a second implementation of the lookup's rule. Neither was a cache; both were more code
+than the problem asked for.
+
+One failing test reports another reason since the facts ask for the CSV alone:
+`meta::relational::tests::postProcessor::testPostProcessTransformJoinOp` was refused by the context read ("hook shape
+is not a replaceTables lambda") and is now refused later ("walled body sqlQueryToString"). It fails on both rosters
+as before; the pass list and every side report of the DuckDB lane are identical.
+
+**The lane now, no profiler, the machine otherwise idle, two runs: 109 s and 102 s** (2,280 pass, 277 fail, 7
+skipped, every failure's message the same in both).
+
+## What the 105 s are (a recording with full stacks, 107 s; and two temporary counters, never committed)
+
+A correction to the shares above this section: they counted samples, and the recorder takes a Java sample every 10 ms
+and a native one every 20 ms, so time inside DuckDB was under-weighted by half. By time:
+
+| Seconds | What |
+|---|---|
+| 23 | inside DuckDB for the tests' own bodies (preparing statements 10, executing 13) |
+| 22 | inside DuckDB re-running each test's package setups (the lane gives every test its own workspace) |
+| 1.5 | opening and detaching workspaces |
+| 29 | lite planning the tests' own bodies: 22 of it the asserts' sides, 7 the statements |
+| 6 | lite planning each test's package setups again |
+| 4 | building the corpus's model, once |
+| 3.5 | running the bodies, Java side: sending, reading rows, judging, the referee |
+| 3.5 | the runner and the harness |
+| 2.5 | typing the bodies; stating their facts before the plan |
+
+The 35 s of planning, by the innermost piece at work:
+
+| Seconds | Piece | What was found |
+|---|---|---|
+| 8 | the inliner | **Lets reduced again for every statement and every assert side.** A program is planned statement by statement, and each one hands the inliner every `let` before it (`ProductStatements.inline`, `BodyPlanner.inlinedSide`). Counted: 174,787 inlinings reduced 237,105 lets; 5.4 s went to the lets before the statement and 5.4 s to the statements themselves (these include what the inliner calls). A setup of 300 `executeInDb` statements under one `let connection` reduces that let 300 times. |
+| 7 | the store resolver | No one method stands out (the largest is 3% of it): many small walks. What repeats is above it: each assert side that reads a frame resolves the frame's whole query again (`BodyPlanner.resolvedToExecute`, 60% of the resolver's time), and a resolver is made per resolution, so a class's source is built again each time (`ClassSources.build`, 2.5 s, 1.4 s of it type-checking the mapping's functions). |
+| 7.7 | lowering, of which 3.1 the SQL type of a class | **A class's SQL type is unfolded through every nested class, each time it is asked.** Counted: 1,055,706 asks, 37.6 million nodes built. Three metamodel classes are 92% of them: `Database` 751 asks of 25,024 nodes each, `Schema` 2,303 of 4,792, `Mapping` 1,375 of 3,566. Two thirds of the asks are a statement's root (`Lowerer.scalarRoot`, for the answer's label and one comparison with JSON), a third a constructed instance's slots. The rest of lowering is flat. |
+| 3.5 | writing SQL | flat |
+| 3.4 | type-checking function bodies | **Once per query, not once per model**: a `SpecCompiler` and its memo are made per typed query, so every test types the helpers and mapping functions it reaches again. Half is asked by the facts' effect scan, half by the resolver's class sources. |
+| 4.4 | the edge's SQL text asserts | planning legend-engine's SQL text for an assert that compares it: edge work, flat |
+| 2.1 | a body's facts | stated twice per test (the runner's, then the plan's) |
+
+Small, local: `TypedNewInstance.children()` copies its list on every call (0.7 s across every tree walk);
+`LiteralUnroll.is` looks a function up in lists (0.6 s); `UserCallInliner.liveArms` scans every class's ancestors
+per arm (0.5 s); `Compiler.executesOn` re-reads all of a runtime's bindings per statement (0.4 s);
+`Pipelines.closeOverConditions` has the shape `SlotOrder` had (a handful of samples).
+
 ## What is not done
 
 - The plan still carries the model's rows inline, so where the gate is on each such plan is still written and read
@@ -94,3 +157,4 @@ planner digests the model's rows once per model, not per plan (`SystemCatalog.se
   rule ("never large rows") and would take most of what is left.
 - The hash of content read back is still computed for every plan read.
 - When the lane went from 77 s to nine minutes was not established: no older commit was timed.
+- Nothing in the section above is fixed: it is what was measured, for the user to choose from.
