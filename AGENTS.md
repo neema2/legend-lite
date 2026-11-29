@@ -275,6 +275,17 @@
 > - **An assert is the comparison it means** (the user, 2026-11-26: "yes compile
 >   error"): on lite's own door an assert of two written types is refused when the
 >   body is compiled.
+> - **A test's verdict is the product's own answer** (the user, 2026-11-29: "the tests actually reflect and TEST
+>   what the product/platform actually does not its own implementation of what the product does (except the java
+>   host which is exactly explicitly that carved out exception as a check on the product)"): under the database
+>   checker an assert is the Pure condition it means (`compiler.spec.VerdictQueries`), lowered by the product
+>   (`planner.SidePlanner.over`, `overSides`) or planned as a side whose one Boolean the checker reads; the
+>   checker builds the failure's record and decides nothing. A move that exposes a wrong answer or an error on a
+>   database with lists is a product bug, fixed in the product; a refusal that is H2's own (no list functions) is
+>   accepted and recorded, and the Java host judges there (the user, the same day). Named exceptions: tables,
+>   `assertError`, `assertEqWithinTolerance` (open). Guard:
+>   `OneEqualityGuardTest.theTestCheckerComparesNothingOfItsOwn_onlyTheNamedMethodsWriteAComparison`; the list is
+>   section 6 of `docs/records/edition-homework/step-6b/ONE-EQUALITY-BURNDOWN.md`.
 > - **A number literal reads as the type of the value it is written against** (the
 >   user, 2026-11-26: "okay for float/decimal literal compare"): `$x.qty > 0` over a
 >   Float is `> 0.0`, `$x.salary < 50000` over a Decimal is `< 50000D`, when the
