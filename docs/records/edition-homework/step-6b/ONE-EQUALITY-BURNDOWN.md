@@ -68,6 +68,30 @@ gate are withdrawn. What judges a change is what `AGENTS.md` always said: the an
 the suites) and the product's SQL size pins, which only go down. A statement may change its text; no pinned size
 may grow.
 
+**PHASE 3, FIRST BATCH (2026-11-29, branch `claude/one-equality-p2`): the guard first, the facts once, and the
+comparisons written outside the equality classes moved in.** Each step was judged by the grid (all 80,124 outcomes
+on DuckDB and on H2 the same after every one) and by both guard groups; no full round per step (the user: "We need
+to go faster dev loop").
+
+| Step | What |
+|---|---|
+| The guard, as a ratchet | `OneEqualityGuardTest`: every file outside the equality classes that writes a comparing instruction is pinned (220 mentions in 43 files, 28 built in 15 dialect files, 5 in three passes over the built SQL); a file not listed may write none; each entry carries what the census found in it |
+| The facts, once | `compiler/element/type/EqualityFacts`: an exact number, a number's place, a date, a type declared open. Eight copies deleted in the type-checker, the planner and the lowering |
+| Membership | `contains`, `in`, `indexOf` moved whole from the native rules' file to `EqMember` |
+| Not equal | `!=` and `not(==)` moved whole from the null rules' file to `EqNot` |
+| Which values are one | `mode`, `removeDuplicatesBy`, `isDistinct` out of the rules' table, `uniqueValueOnly`, the dedup filter: `EqDistinct` |
+| Lists typed at run time | `hasSameElements` over mixed lists and untyped cells out of the main lowering file, into `EqTagged` |
+| A mapped enumeration | its comparison by the column's source values moved whole to `EqEnum`; the old file is deleted |
+
+The ledger: the old comparison code 12,773 -> 12,732; what moved into the equality classes from files the ledger
+never counted is pinned apart (`EqMember` 370, `EqNot` 145, `EqDistinct` 110, `EqEnum` 112 lines). Of the census'
+50 places outside the equality classes that compare the user's values, 21 could move and 19 have; what is left
+outside is the test checker's non-equality asserts (an error's message, a tolerance, JSON), `isOnDay`, and 16 table
+operations (`distinct`, group keys, quantifiers, pivots, the calendar join), which are the database's own until
+ruled. NOT yet done: folding the old equality code (`Equalities`, `TaggedLists`, `SideEqualities`,
+`InstanceEquality`) into the equality classes and unifying what is inside them -- the rule is in one fenced place
+now, but still written once for each way a value is carried.
+
 **Corrections to section 0.** B3: most asserts are already on the one road -- `assertEquals`, `assertNotEquals`,
 `assertSameElements`, `assertEq`, `assertNotEq`, `assertIs` on enumerations, `assertContains`, `assertNotContains`
 and an `assert` of a condition (read in `DatabaseJudge.ARM`); the grid does not ask them, which is a column each. The

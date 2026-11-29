@@ -27,6 +27,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * down; a file that is not listed may write none. So no new comparison can be written beside the rule, and each step
  * of the build shrinks a list the build enforces.
  *
+ * <p>Above each pinned file is what the census of 2026-11-29 found in it, site by site, BEFORE the moves of that
+ * day: comparisons of the user's values (which must come to call the rule), of the plan's own bookkeeping, in the
+ * store's language (a mapping's join, a key match), a compatibility door's, and places that read a comparison's
+ * shape. The files with the most of the user's values are the OLD equality code -- {@code Equalities}, {@code
+ * TaggedLists}, {@code SideEqualities}, {@code VerdictSql} -- which folds into the equality classes; table
+ * operations ({@code distinct}, group keys, quantifiers, pivots) are the database's own until they are ruled.
+ *
  * <p>The count is of the code's text and cannot tell a comparison of the user's values from one of the plan's own
  * bookkeeping (a tag, a size, a position against a literal lite wrote): {@code
  * docs/records/edition-homework/step-6b/comparison-sites-census-2026-11-29.tsv} sorts every site by hand (50 of the
@@ -57,75 +64,123 @@ class OneEqualityGuardTest {
     /** Every other file outside {@code sql/} that mentions a comparing instruction, and how often (2026-11-29: 220
      *  in 43 files). Shrink-only: a number moves up on the user's own word alone. */
     private static final Map<String, Integer> OUTSIDE = Map.ofEntries(
+            // (the census: the plan's own 1)
             Map.entry("edge/EdgeLoweringForms.java", 1),
+            // (the census: a door 1, reads a comparison 1)
             Map.entry("edge/InProtocol.java", 2),
+            // (the census: a door 2, reads a comparison 5)
             Map.entry("edge/PlanEnumForm.java", 5),
+            // (the census: the plan's own 1)
             Map.entry("edge/PureDateTimePrint.java", 1),
+            // (the census: the plan's own 1, the store's language 4)
             Map.entry("edge/TestDataFetches.java", 5),
+            // (the census: the plan's own 3)
             Map.entry("executionplan/MirJson.java", 3),
+            // (the census: a door 1)
             Map.entry("lowering/AsWritten.java", 1),
+            // (the census: the plan's own 1)
             Map.entry("lowering/AsorReaders.java", 1),
+            // (the census: the user's values 2, the plan's own 3)
             Map.entry("lowering/CalendarAgg.java", 5),
+            // (the census: the plan's own 2)
             Map.entry("lowering/CanonicalRenderSql.java", 2),
+            // (the census: the user's values 1, the plan's own 3)
             Map.entry("lowering/CollectionLanes.java", 3),
+            // (the census: the plan's own 1)
             Map.entry("lowering/CollectionRelations.java", 1),
+            // (the census: the plan's own 1)
             Map.entry("lowering/DateCtorRule.java", 1),
             // 3 -> 1 (2026-11-29: mode, removeDuplicatesBy, isDistinct, uniqueValueOnly, the dedup filter moved to EqDistinct)
+            // (the census: the user's values 2, the plan's own 1)
             Map.entry("lowering/DateShifts.java", 1),
+            // (the census: the plan's own 1)
             Map.entry("lowering/DecimalKindRules.java", 1),
+            // (the census: the plan's own 1)
             Map.entry("lowering/Dedup.java", 1),
             // (lowering/EnumSourceValues.java 4 -> gone, 2026-11-29: moved whole to the equality classes, EqEnum)
+            // (the census: the user's values 15, the plan's own 2, reads a comparison 7)
             Map.entry("lowering/Equalities.java", 22),
+            // (the census: the plan's own 1)
             Map.entry("lowering/Fold.java", 1),
+            // (the census: reads a comparison 1, unsure 1)
             Map.entry("lowering/GraphAggDecorrelate.java", 2),
+            // (the census: the user's values 2, reads a comparison 1)
             Map.entry("lowering/InstanceEquality.java", 2),
+            // (the census: reads a comparison 3)
             Map.entry("lowering/KeyedCounts.java", 5),
+            // (the census: the user's values 2)
             Map.entry("lowering/KeyedPivot.java", 1),
+            // (the census: the plan's own 2)
             Map.entry("lowering/LetBinding.java", 2),
             // (lowering/ListEncodings.java 2 -> 0, 2026-11-29: its comparisons moved to the equality classes, EqDistinct)
+            // (the census: the plan's own 1)
             Map.entry("lowering/ListRules.java", 1),
+            // (the census: the plan's own 1)
             Map.entry("lowering/LiteralSpelling.java", 1),
             // 9 -> 7 (2026-11-29: hasSameElements over lists typed at run time moved to EqTagged)
+            // (the census: the user's values 7, the plan's own 5, reads a comparison 1, unsure 1)
             Map.entry("lowering/Lowerer.java", 7),
+            // (the census: the user's values 1, the plan's own 1)
             Map.entry("lowering/MixedEncoding.java", 2),
+            // (the census: the plan's own 1)
             Map.entry("lowering/NamedRules.java", 1),
             // (lowering/NullSemantics.java 7 -> 0, 2026-11-29: != and not(==) moved whole to the equality classes, EqNot)
+            // (the census: the user's values 1)
             Map.entry("lowering/Pivots.java", 1),
+            // (the census: the plan's own 1)
             Map.entry("lowering/ProductRelationText.java", 1),
+            // (the census: the user's values 4, reads a comparison 1)
             Map.entry("lowering/RelationPredicates.java", 4),
             // 26 -> 18 (2026-11-29: contains, in and indexOf moved whole to the equality classes, EqMember)
             // 18 -> 12 (2026-11-29: mode, removeDuplicatesBy, isDistinct, uniqueValueOnly, the dedup filter moved to EqDistinct)
+            // (the census: the user's values 13, the plan's own 11, the store's language 2)
             Map.entry("lowering/Scalars.java", 12),
+            // (the census: the user's values 5, the plan's own 18)
             Map.entry("lowering/SideEqualities.java", 22),
+            // (the census: the plan's own 1)
             Map.entry("lowering/SnapshotEnvelope.java", 1),
+            // (the census: the plan's own 1)
             Map.entry("lowering/SqlPostProcessors.java", 1),
+            // (the census: the user's values 11, the plan's own 21)
             Map.entry("lowering/TaggedLists.java", 32),
+            // (the census: the plan's own 1)
             Map.entry("lowering/ToOneGuard.java", 1),
+            // (the census: the plan's own 1)
             Map.entry("lowering/ValueCollections.java", 1),
+            // (the census: the user's values 6, the plan's own 9, reads a comparison 1)
             Map.entry("lowering/VerdictSql.java", 17),
+            // (the census: the user's values 1, the plan's own 13, the store's language 4)
             Map.entry("testdatagen/TestDataPlanner.java", 15));
 
     /** The passes over the built SQL ({@code sql/}, the dialects apart) that BUILD a comparison: each re-homes an
      *  equality the lowering wrote (the census: an enumeration's value table, an EXISTS turned into a join). */
     private static final Map<String, Integer> PASSES = Map.ofEntries(
+            // (the census: the user's values 2, the store's language 1, reads a comparison 3)
             Map.entry("sql/EnumValueTables.java", 1),
+            // (the census: reads a comparison 2, unsure 2)
             Map.entry("sql/ExistsJoins.java", 1),
+            // (the census: the plan's own 3)
             Map.entry("sql/SqlRewriter.java", 3));
 
     /** The dialect files that BUILD a comparison of their own, and how often (2026-11-29: 28 in 15 files). */
     private static final Map<String, Integer> DIALECTS = Map.ofEntries(
             Map.entry("sql/dialect/AsOfAsPick.java", 1),
+            // (the census: reads a comparison 2)
             Map.entry("sql/dialect/CarrierStrategies.java", 5),
             Map.entry("sql/dialect/Databricks.java", 1),
             Map.entry("sql/dialect/DateTimeCanonText.java", 1),
+            // (the census: reads a comparison 2)
             Map.entry("sql/dialect/DuckDb.java", 1),
             Map.entry("sql/dialect/FloatShortestText.java", 5),
             Map.entry("sql/dialect/LateralExplodeToUnion.java", 1),
             Map.entry("sql/dialect/MongoDbPipeline.java", 1),
+            // (the census: reads a comparison 1)
             Map.entry("sql/dialect/OuterJoinResidualsAsMatches.java", 1),
             Map.entry("sql/dialect/PivotAsGroupBy.java", 1),
+            // (the census: reads a comparison 1)
             Map.entry("sql/dialect/SQLite.java", 1),
             Map.entry("sql/dialect/SameValuesForm.java", 6),
+            // (the census: reads a comparison 1)
             Map.entry("sql/dialect/Snowflake.java", 1),
             Map.entry("sql/dialect/WholePartitionOrderedSets.java", 1),
             Map.entry("sql/dialect/WindowAggregatesAsCorrelated.java", 1));
