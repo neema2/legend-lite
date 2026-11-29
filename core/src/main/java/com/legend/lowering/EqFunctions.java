@@ -73,6 +73,22 @@ public final class EqFunctions {
                 ? held(up.source()) : side;
     }
 
+    /** Whether one side is an enumeration's value under its author's upcast and the other a value of another type
+     *  (a String, a number, another enumeration's): two types, never equal, whatever the upcast declared. */
+    static boolean anEnumAgainstAnotherType(TypedSpec left, TypedSpec right) {
+        TypedSpec l = held(left);
+        TypedSpec r = held(right);
+        if (l == left && r == right || !Stamps.toOne(left) || !Stamps.toOne(right)) {
+            return false;
+        }
+        Type lt = l.info().type();
+        Type rt = r.info().type();
+        boolean concrete = (lt instanceof Type.EnumType || lt instanceof Type.Primitive && lt != Type.Primitive.DATE
+                && lt != Type.Primitive.NUMBER) && (rt instanceof Type.EnumType || rt instanceof Type.Primitive
+                && rt != Type.Primitive.DATE && rt != Type.Primitive.NUMBER);
+        return concrete && (lt instanceof Type.EnumType || rt instanceof Type.EnumType) && !lt.equals(rt);
+    }
+
     /** Whether no element of a written list can be the same as {@code needle} because one is a year or a
      *  year-month and the other a day, an instant or a partial date of another precision: a partial date is its own
      *  kind (the equality rule), read through any upcast its author wrote. */
@@ -159,8 +175,9 @@ public final class EqFunctions {
         if (!hasOwnForm(element)) {
             return list;
         }
-        if (listType == null && stated(list) == null && list instanceof SqlExpr.ArrayLit written) {
-            // a written list whose elements state two layouts (a Decimal at two scales): each by its own
+        if (list instanceof SqlExpr.ArrayLit written) {
+            // a written list: each element's form where it is written -- no list function (a database with none
+            // answers it), and each by its own layout (two elements may state two: a Decimal at two scales)
             return new SqlExpr.ArrayLit(written.elements().stream().map(e -> form(e, stated(e), element, keysOf,
                     sqlTypeOf, depth)).toList());
         }
@@ -328,12 +345,12 @@ public final class EqFunctions {
             if (!needsForms(list) || !needsForms(sought) || Stamps.isMany(sought)) {
                 return null;
             }
-            SqlExpr at = SqlExpr.Call.of(SqlFn.COALESCE, SqlExpr.Call.of(SqlFn.LIST_POSITION,
-                    listOfForms(list, scalar.apply(list), keysOf, sqlTypeOf),
-                    form(scalar.apply(sought), sought.info().type(), keysOf, sqlTypeOf)), new SqlExpr.IntLit(0));
+            SqlExpr among = listOfForms(list, scalar.apply(list), keysOf, sqlTypeOf);
+            SqlExpr its = form(scalar.apply(sought), sought.info().type(), keysOf, sqlTypeOf);
             return "meta::pure::functions::collection::indexOf".equals(callee)
-                    ? SqlExpr.Call.of(SqlFn.MINUS, at, new SqlExpr.IntLit(1))
-                    : SqlExpr.Call.of(SqlFn.GREATER, at, new SqlExpr.IntLit(0));
+                    ? SqlExpr.Call.of(SqlFn.MINUS, SqlExpr.Call.of(SqlFn.COALESCE, SqlExpr.Call.of(SqlFn.LIST_POSITION,
+                            among, its), new SqlExpr.IntLit(0)), new SqlExpr.IntLit(1))
+                    : SqlExpr.Call.of(SqlFn.COALESCE, new SqlExpr.Membership(its, among), new SqlExpr.BoolLit(false));
         }
         if (n.args().size() != 1 || !needsForms(n.args().get(0)) || !Stamps.isMany(n.args().get(0))) {
             return null;

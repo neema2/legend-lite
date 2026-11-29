@@ -231,6 +231,9 @@ final class Equalities {
         if (EqFunctions.oneMap(n.args().get(0)) && EqFunctions.oneMap(n.args().get(1))) {
             return EqFunctions.sameMaps(args.get(0), args.get(1));
         }
+        if (EqFunctions.anEnumAgainstAnotherType(n.args().get(0), n.args().get(1))) {
+            return neverEqualButEvaluated(args.get(0), args.get(1));
+        }
         boolean le = writtenEmpty(n.args().get(0));
         boolean re = writtenEmpty(n.args().get(1));
         // A side whose TYPE is Nil and that is no written [] (the empty list through a filter or a map; step 6B,
