@@ -117,13 +117,6 @@ public final class SessionState {
         return registered.contains(key);
     }
 
-    /** Whether the registrations in place on this session are exactly {@code keys}: none missing (a rollback forgot
-     *  them), none more (a run registered something else). What the catalog asks before it leaves a run's rows for
-     *  the next run, and before the next run reads them ({@code SystemDatabase}). */
-    synchronized boolean registeredAre(Set<Record> keys) {
-        return registered.equals(keys);
-    }
-
     /** The registration {@code key} names was just run on this session, inside its transaction. */
     public synchronized void register(Record key) {
         registered.add(key);

@@ -187,40 +187,6 @@ public record TestPlan(List<ExecutionPlan.Parameter> parameters, List<TestStep> 
         return target.database() instanceof ExecutionPlan.Database.System;
     }
 
-    /** The identities of the registrations this plan makes on the process's catalog: its loads on a system database
-     *  (the model's rows, {@code SystemCatalog.seeds}), wherever a step holds one -- a branch's either side counted,
-     *  since either may run. What a run tells the catalog before it takes its turn, so the catalog can leave the rows
-     *  of a run in place for the next run that names the same ones ({@code exec.SystemDatabase}). An isolated pair is
-     *  two plans, each run on its own, and names none itself. */
-    public java.util.Set<String> catalogRegistrations() {
-        java.util.Set<String> out = new java.util.LinkedHashSet<>();
-        for (TestStep step : steps) {
-            registrationsOf(step, out);
-        }
-        return java.util.Collections.unmodifiableSet(out);
-    }
-
-    private static void registrationsOf(TestStep step, java.util.Set<String> into) {
-        switch (step) {
-            case Run r -> registrationsOf(r.node(), into);
-            case FrameRun f -> { }
-            case Verdicts v -> { }
-            case Branch b -> {
-                b.then().forEach(s -> registrationsOf(s, into));
-                b.otherwise().forEach(s -> registrationsOf(s, into));
-            }
-            case Isolated pair -> { }
-        }
-    }
-
-    private static void registrationsOf(Node node, java.util.Set<String> into) {
-        if (node instanceof ExecutionPlan.Sequence s) {
-            s.steps().forEach(step -> registrationsOf(step, into));
-        } else if (node instanceof ExecutionPlan.Load l && system(l.target())) {
-            into.add(l.identity());
-        }
-    }
-
     /** The statements a verdict group or a branch may read, each a typed or keyed result: a group's fused statement,
      *  each verdict's wrapper, base sides and message; a branch's condition and both sides' steps' (whichever side
      *  runs). What the runner's callback for the step declares; a product step or a frame run has none here. */

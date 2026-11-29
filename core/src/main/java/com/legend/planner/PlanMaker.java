@@ -324,14 +324,44 @@ public final class PlanMaker {
         }
     }
 
-    /** Whether {@code step} sends a statement to the process's catalog (a {@code Database.System} target). */
+    /**
+     * Whether {@code step} READS the process's catalog: one of its statements runs there (a {@code Database.System}
+     * target) and names a stored table ({@link #namesATable}). RUNNING on the catalog is not reading it. A test body
+     * with no store of its own is routed to the catalog by what it MAY read (the routing's scan of the body as
+     * written, before any function it calls is unfolded: {@code BodyClass.storesOf}); what it sends once planned is
+     * often a computation over values it builds itself, with no FROM at all -- and the model's rows are registered
+     * only ahead of a statement that reads them (docs/SYSTEM_CATALOG_DESIGN_2026_11_08.md 4.5: "only when the body's
+     * plan reads the catalog"). Until 2026-11-29 the target alone was asked: measured on the relational corpus, 224
+     * tests each registered the model's rows -- 43 statements, 8.2 MB of text, 1.4 s on DuckDB and 0.26 s on H2,
+     * carried inside each of their plans -- and ONE of them sent a statement that names a catalog table
+     * (docs/records/corpus-speed-2026-11-29.md).
+     */
     static boolean readsTheCatalog(PlannedStep step) {
         for (ExecutionPlan.Sql sql : sqls(step)) {
-            if (sql.target().database() instanceof ExecutionPlan.Database.System) {
+            if (sql.target().database() instanceof ExecutionPlan.Database.System && namesATable(sql.tree())) {
                 return true;
             }
         }
         return false;
+    }
+
+    /** Whether a statement reads stored rows, by its typed tree: a table anywhere in it (a subquery's, an
+     *  expression's), a database's own catalog listing, or SQL text of its author's, whose reads cannot be told. A
+     *  statement with no tree (one the planner wrote as text: a staging, a write) is taken to. */
+    private static boolean namesATable(@Nullable SqlQuery tree) {
+        if (tree == null) {
+            return true;
+        }
+        boolean[] named = {false};
+        new SqlRewriter() {
+            @Override
+            protected SqlSource source(SqlSource source) {
+                named[0] |= source instanceof SqlSource.Table || source instanceof SqlSource.RawSql
+                        || source instanceof SqlSource.Catalog;
+                return source;
+            }
+        }.rewrite(tree);
+        return named[0];
     }
 
     /** The statements a planned step sends: an extension's, those it declared. */

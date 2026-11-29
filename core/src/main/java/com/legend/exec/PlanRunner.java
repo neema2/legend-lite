@@ -741,12 +741,6 @@ public final class PlanRunner {
     private record SeedKey(String key) {
     }
 
-    /** The memo's key of the load {@code identity} names: what the catalog compares a session's registrations by
-     *  ({@code SystemDatabase}, {@code SessionState.registeredAre}). */
-    static Record memoKey(String identity) {
-        return new SeedKey(identity);
-    }
-
     /** A constant answer's rows into {@code held}. */
     static void constant(ExecutionPlan.Constant c, Held held) {
         held.columns = c.columns();
