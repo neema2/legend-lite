@@ -238,6 +238,7 @@ class SqlFnSortedTest {
             // comparison of two types that can never be equal still evaluates both its sides, so a side that raises still
             // raises as Pure says (Equalities.neverEqualButEvaluated: each side's text behind a different letter, compared)
             Map.entry("COALESCE", Set.of(
+                    "com.legend.lowering.EqOverRows",   // 2026-11-29: one value against a list bound from rows (oneBesideAList), moved from SideEqualities
                     "com.legend.lowering.EqForm", "com.legend.lowering.EqSame", "com.legend.lowering.EqTagged",   // 2026-11-29, the clean equality (lowering/Eq*): the product's one comparison rule's own classes write it -- the plan of that day, phase 0; the old writers leave as phases 2 and 3 delete them
                     // (lowering.SideEqualities: gone 2026-11-29, a shrink -- no empty list is written for a side that
                     // holds no row, SideEqualities.boundOnce; lowering.InstanceEquality: gone the same day, a
@@ -357,6 +358,7 @@ class SqlFnSortedTest {
             // IS_NULL: + lowering.AsWritten (2026-11-28, step 6B's slice 7, as EQUAL above): a door's equality against
             // the written [] is the other side's absence, a line that stood in the shared equality rule
             Map.entry("IS_NULL", Set.of(
+                    "com.legend.lowering.EqOverRows",   // 2026-11-29: one value against a list of Decimals bound from rows (oneBesideAList)
                     "com.legend.lowering.AsWritten",
                     "com.legend.lowering.Equalities",
                     "com.legend.lowering.SideEqualities",   // 2026-11-27, the edition program's step 6: the judge's comparison of two sides is the product's equality, moved from VerdictSql as it stood

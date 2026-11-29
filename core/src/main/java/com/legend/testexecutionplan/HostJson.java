@@ -887,7 +887,11 @@ final class HostJson {
         o.put("a", x.a() == null ? null : wSideFacts(x.a()));
         o.put("fixed", x.fixed() == null ? null : wRecord(x.fixed()));
         o.put("index", x.index());
-        o.put("keys", x.keys() == null ? null : wKeys(x.keys()));
+        // (written only where the report holds them -- a record of objects listed by their keys: every other
+        // report's JSON is as it was before the field, which the plans' size pins hold; read back as absent)
+        if (x.keys() != null) {
+            o.put("keys", wKeys(x.keys()));
+        }
         return o;
     }
 
@@ -899,7 +903,9 @@ final class HostJson {
         com.legend.error.@Nullable ErrorRecord v_fixed = absent(o, "fixed", "Report") ? null
                 : rRecord(obj(o.get("fixed")));
         int v_index = Math.toIntExact(num(field(o, "index", "Report")));
-        HostJudgment.@Nullable Keys v_keys = absent(o, "keys", "Report") ? null : rKeys(obj(o.get("keys")));
+        // (written only where held, wRsReport: read as absent where it is not there)
+        HostJudgment.@Nullable Keys v_keys = !o.has("keys") || o.get("keys") instanceof Json.Null ? null
+                : rKeys(obj(o.get("keys")));
         return new RootLoop.Report(v_family, v_want, v_e, v_a, v_fixed, v_index, v_keys);
     }
 

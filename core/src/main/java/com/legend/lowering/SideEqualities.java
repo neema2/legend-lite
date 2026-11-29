@@ -239,17 +239,12 @@ public final class SideEqualities {
         SqlSource from = cross(new SqlSource.Subselect(aList, "a", null), new SqlSource.Subselect(eList, "e", null));
         SqlExpr eValue = SqlExpr.Column.of("e", eList.outputs(), eOne ? SINGLE : LISTED);
         SqlExpr aValue = SqlExpr.Column.of("a", aList.outputs(), aOne ? SINGLE : LISTED);
-        SqlExpr holds = same.apply(new Bound(eValue, cteRows("__e", eRows)), new Bound(aValue, cteRows("__a", aRows)));
-        // (ONE value against a list: a side's list folded from no rows is no list at all, where the product's own
-        // list of no elements is the empty list. So where the listed side holds no row, the two are the same exactly
-        // where the one side holds no value either -- said here, with no empty list written: one written as "the
-        // empty list of the side's stated type" made the database read the REAL list at that type, and a Decimal
-        // column stated at no decimal places -- a table literal's -- was rounded: assertEquals(1.7D, a column
-        // holding 1.5) passed, measured 2026-11-29. Never beside a Nil side, which reads the other's length alone)
-        if (eOne != aOne && !nil) {
-            holds = new SqlExpr.Case(List.of(new SqlExpr.Case.When(SqlExpr.Call.of(SqlFn.IS_NULL, aOne ? eValue : aValue),
-                    SqlExpr.Call.of(SqlFn.IS_NULL, aOne ? aValue : eValue))), holds, SqlExpr.Reason.JUDGE);
-        }
+        // (ONE value against a list: EqOverRows.oneBesideAList says how a list folded from no rows is read. Never
+        // beside a Nil side, which reads the other's length alone)
+        SqlQuery eBound = cteRows("__e", eRows);
+        SqlQuery aBound = cteRows("__a", aRows);
+        SqlExpr holds = EqOverRows.oneBesideAList(eValue, aValue, eOne == aOne || nil ? null : aOne,
+                (e, a) -> same.apply(new Bound(e, eBound), new Bound(a, aBound)));
         List<SqlWith.Cte> ctes = new ArrayList<>(List.of(new SqlWith.Cte("__e", eRows), new SqlWith.Cte("__a", aRows)));
         Held eHeld = bothOne ? new Held(eValue, eList.outputs().get(0).type(), eKind, false) : held("e", eList, eKind);
         Held aHeld = bothOne ? new Held(aValue, aList.outputs().get(0).type(), aKind, false) : held("a", aList, aKind);

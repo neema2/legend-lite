@@ -107,7 +107,9 @@ class OneEqualityLedgerTest {
     // they used: 276 lines), and the channel for an object in a mixed list is taken back out (MixedEncoding.ANY,
     // the user's "Def fix forward": a comparison never changes how a value is carried). Net of the phase's
     // checker fixes (a Decimal a root prints read as its number, a date-time's digits kept, the documents' family).
-    private static final int LINES = 12_958;
+    // 12,958 -> 12,953, 2026-11-29, the plan's phase 0, a shrink: how one value against a list bound from rows is
+    // read moved from SideEqualities.boundOnce to the clean class (EqOverRows.oneBesideAList).
+    private static final int LINES = 12_953;
 
     /** The ceiling of the CLEAN equality's own classes ({@link #CLEAN_EQUALITY}), counted apart from the
      *  old code (the user, 2026-11-28: "Yes own pin for new classes"; the ceiling ruled the same day with the design,

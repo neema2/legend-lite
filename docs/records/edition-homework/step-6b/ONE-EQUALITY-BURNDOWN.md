@@ -107,6 +107,16 @@ went down, 22,334 stayed and 23 went up; the cast-and-case census: 22 down, none
 | "queries refused", 2 -> 5 and 6 -> 9, two families on each of eleven databases (22 numbers) | Six queries the landed code answered are refused: a year compared or ordered against a String, an Integer or a Float (`'2014'->compare(%2014)`). It is the compile error the equality rule says it is, built on this branch before the user ruled it: decision F1, keep or revert |
 | "subselects" 0 -> 1, `contains` on DuckDB (1 number) | `[^Side(id='a', n=1)]->contains(^Side(id='a', n=2))`: 886 -> 529 characters. With each object's property reads folded to the values written, the two objects' key texts are one expression (both keys are 'a'), and the existing bind-once step binds it in a derived table, which the pin counts as a subselect |
 
+**The test checker's own SQL on PCT (the lite lane's size ratchets), 2026-11-29.** Two suites were above their
+landed pins, by two causes in the checker, not the product: every verdict's plan record carried a new field written
+as `"keys":null` (+12 characters a record: +5,688 on the relation suite), and one value compared with a list was
+written 19 characters longer than the landed form (three uses in one test: +57 on the unclassified suite). The
+field is written only where a record holds it. The landed form is back for every list but a list of Decimals,
+where it was wrong (it read a Decimal column at the type stated for it and rounded: a wrong PASS, measured this
+day) and the longer form stays. Measured here test by test, with each landed pin reproduced first: relation and
+unclassified are exactly their landed numbers; essential 879,880 -> 671,863 characters, standard 755,908 ->
+744,236, grammar 367,210 -> 365,918; no statement count moved. `ratchets.tsv` is written from that measure.
+
 **More found on the way.** Phase 1 (the grid): its `contains-computed` place writes a list inside a list for a
 list-valued side (DuckDB fails the statement; seen on the new Decimal-column rows); a Decimal property over an
 INTEGER column is a row the store grid should ask. Tools: the real test classes run here without Bazel (scratchpad
