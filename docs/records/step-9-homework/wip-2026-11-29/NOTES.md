@@ -63,8 +63,12 @@ and `... duckdb both meta::relational::tests::tds::groupBy::GroupByWithIfInMap`,
 
 ## Still to run when this was written
 
-1. The verification round on the homework branch: `//core:core_tests_exec`, `_root`, `_compiler`, `_integration`,
-   `//core:guardrails`, `//core:guardrails_edge`, `//core:census`, `//core:census_edge` (running).
-2. The two corpus baselines above, then the `TypedNullCell` experiment.
+1. DONE. The verification round on the homework branch at `2163620e7` (**run**): 8 of 8 targets pass.
+   `//core:core_tests_exec` 263 tests, `_root` 172, `_compiler` 643, `_integration` 1,966; `//core:guardrails` 82,
+   `//core:guardrails_edge` 228, `//core:census` 41, `//core:census_edge` 23. So the test-only changes trip no guard
+   and no census. Not run on it: the other core packages, the corpus, PCT, any database lane.
+2. The two corpus baselines above, then the `TypedNullCell` experiment (running). The first try could not build
+   `//spec:corpus_one`: this container had not fetched the legend-pure source archive (GitHub archives are refused
+   here); `tools/cloud-distdir.sh //spec:corpus_one` fetches it (`docs/CLOUD_SESSIONS.md`).
 3. The edge's tests for a product-shaped audience (`h_product_audience.py.txt`, with
    `--jvmopt=-Dlegend.spike.productAudience=true`): how many of them need the appeals at all.
