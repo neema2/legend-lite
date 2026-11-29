@@ -926,36 +926,6 @@ public final class SideEqualities {
         return new SqlType.Decimal(Math.min(38, Math.max(d.precision(), 19 + d.scale())), d.scale());
     }
 
-    /** The {@code $need->forAll(n | $have->contains($n))} subset fold of a condition, TYPED (item 3's S4): no needed
-     *  value without a have that is not distinct from it, under {@code wantTrue}; its record the condition's, fixed at
-     *  planning; a date-time by its instant ({@code kind}, the sides' one typed class). Null where a side has no typed
-     *  value column. */
-    public static @com.legend.base.Nullable Compared subset(SqlQuery needWrapped, SqlQuery haveWrapped,
-            Type kind) {
-        SqlQuery nRows = instants(valueRows(needWrapped), kind);
-        SqlQuery hRows = instants(valueRows(haveWrapped), kind);
-        if (nRows == null || hRows == null || !oneCarrier(nRows, hRows)) {
-            return null;
-        }
-        OutputCol one = new OutputCol("__one", SqlType.Scalar.BIGINT, false);
-        SqlExpr present = new SqlExpr.Exists(new SqlSelect(List.of(new SqlSelect.Projection(new SqlExpr.IntLit(1),
-                "__one", one)), false, new SqlSource.Table("__h", "__h", hRows.outputs(), false, java.util.Map.of(),
-                com.legend.sql.NameQuoting.BARE), SqlExpr.Call.of(SqlFn.NULL_SAFE_EQUAL,
-                SqlExpr.Column.of("__h", hRows.outputs(), O), SqlExpr.Column.of("__n", nRows.outputs(), O)), List.of(),
-                null, null, List.of(), null, null, List.of(one)));
-        OutputCol kOut = new OutputCol(K, SqlType.Scalar.BIGINT, false);
-        SqlSelect missing = new SqlSelect(List.of(new SqlSelect.Projection(new SqlAgg.Reducer(SqlAgg.Fn.COUNT,
-                List.of(SqlExpr.Column.of("__n", nRows.outputs(), RN)), false, List.of()), K, kOut)), false,
-                new SqlSource.Table("__n", "__n", nRows.outputs(), false, java.util.Map.of(),
-                        com.legend.sql.NameQuoting.BARE), SqlExpr.Call.of(SqlFn.NOT, present), List.of(), null, null,
-                List.of(), null, null, List.of(kOut));
-        SqlExpr none = SqlExpr.Call.of(SqlFn.EQUAL, SqlExpr.Column.of("m", missing.outputs(), K),
-                new SqlExpr.IntLit(0));
-        return new Compared(List.of(new SqlWith.Cte("__n", nRows), new SqlWith.Cte("__h", hRows)),
-                new SqlSource.Subselect(missing, "m", null), none,
-                List.of());
-    }
-
     /**
      * A quantified equality judged element by element, TYPED (item 3's S4): {@code pairs}' rows, each element's two
      * operands one {@code {first, second}} struct in the source's order; each element's verdict its two typed operands

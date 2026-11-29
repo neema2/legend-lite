@@ -777,33 +777,8 @@ public final class DatabaseJudge {
     static TypedSide databaseCondition(String name, TypedSpec cond, boolean wantTrue,
             List<TypedSpec> letPrefix, SpecCompiler specs, BodyDriver.ExecEnv env,
             @com.legend.base.Nullable AssertVerdicts.SpliceHook hook, com.legend.error.ErrorRecord failure) {
-        TypedSpec[] fc = AssertVerdicts.forAllContains(cond);
-        if (fc != null) {
-            SideRows need = planSide(fc[0], false, letPrefix, specs, env, hook);
-            SideRows have = planSide(fc[1], false, letPrefix, specs, env, hook);
-            if (need.why() != null || have.why() != null) {
-                return unjudged(name, "forAll-contains: " + (need.why() != null ? need.why() : have.why()));
-            }
-            var nr = java.util.Objects.requireNonNull(need.rider());
-            var hr = java.util.Objects.requireNonNull(have.rider());
-            boolean literal = nr.literalOnly() || hr.literalOnly();
-            if (literal && (nr.literalIndex() < 0 || hr.literalIndex() < 0)) {
-                return unjudged(name, "forAll-contains: no literal channel");
-            }
-            if (!literal && com.legend.lowering.SideEqualities.typedClass(oneKind(nr)) instanceof com.legend.compiler.element.type.Type nk
-                    && com.legend.lowering.SideEqualities.oneValueKind(nk, com.legend.lowering.SideEqualities.typedClass(oneKind(hr))) && need.side() != null && have.side() != null) {
-                // TYPED (item 3's S4): no needed value without a have not distinct from it; the condition's record
-                com.legend.lowering.VerdictSql.TypedRow typed = com.legend.lowering.VerdictSql.typedSubset(
-                        need.side().plan(), have.side().plan(), nk, wantTrue);
-                if (typed != null) {
-                    return runTyped(name, typed, new com.legend.testexecutionplan.RootLoop.Report(
-                            com.legend.testexecutionplan.RootLoop.Family.CONDITION, wantTrue, null, null, failure, -1),
-                            need.on(env));
-                }
-            }
-            // no typed form: refused by name (item 3's S4, the sentence rows' deletion, 2026-11-22)
-            return unjudged(name, "forAll-contains with no typed form (" + nr.kinds() + " in " + hr.kinds() + ")");
-        }
+        // (the forAll-contains idiom is a condition like any other: the product's own forAll and contains answer it.
+        // Until 2026-11-29 it had a fold of the checker's own here, with its own comparison of two values)
         SideRows side = planSide(cond, false, letPrefix, specs, env, hook);
         if (side.why() != null) {
             return unjudged(name, side.why());

@@ -111,6 +111,14 @@ final class ListEncodings {
             return new SqlExpr.NullLit();
         }
         SqlExpr mSrc = lw.scalar(m.source(), columns);
+        // A LIST OF MIXED KINDS IS READ AS ITS KINDS UNDER map, as filter reads it (Lowerer's TypedFilter arm): the
+        // function's parameter is then the element with its kind, and a comparison inside the function is the
+        // rule's. Until 2026-11-29 a written list of two number kinds was read on its JSON carrier here, and
+        // [1D, 2]->map(n | $n == 1) compared two JSON texts: false for the Decimal 1.
+        SqlExpr.TaggedList mixedSource = Scalars.asTaggedList(m.source(), mSrc);
+        if (mixedSource != null) {
+            mSrc = mixedSource;
+        }
         // A FUNCTION IS NOT APPLIED TO AN EMPTY SLOT (step 6B, slice 5): a list built by a map whose function may
         // answer nothing holds a NULL slot for each element it answered nothing for, which is no element of the Pure
         // list -- so a map OVER such a list reads it with those slots dropped. Until then

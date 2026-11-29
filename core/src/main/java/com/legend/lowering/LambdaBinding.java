@@ -351,7 +351,14 @@ final class LambdaBinding {
                 out.add(Lowerer.listLiteral(run, e -> scalarFn.apply(e, columns)));
                 continue;
             }
-            out.add(scalarFn.apply(a, columns));
+            SqlExpr lowered = scalarFn.apply(a, columns);
+            // (a written list of mixed kinds under exists and forAll is read as its kinds, as filter and map read
+            // it: the predicate's parameter is then the element with its kind, and a comparison inside it is the
+            // rule's -- until 2026-11-29 a list of two number kinds was read on its JSON carrier here, and
+            // [1D, 2]->forAll(n | [1, 2, 3]->contains($n)) answered false)
+            SqlExpr.TaggedList mixed = Lowerer.isFamily(n, com.legend.builtin.Pure.AT_COLLECTION_EXISTS,
+                    com.legend.builtin.Pure.AT_COLLECTION_FOR_ALL) ? Scalars.asTaggedList(a, lowered) : null;
+            out.add(mixed != null ? mixed : lowered);
         }
         return out;
     }

@@ -93,13 +93,6 @@ public final class VerdictSql {
         return typedRow(compared.ctes(), compared.from(), compared.holds(want), values, once);
     }
 
-    /** A condition's {@code $need->forAll(n | $have->contains($n))} fold ({@link SideEqualities#subset}); its record
-     *  the condition's, fixed at planning. */
-    public static @com.legend.base.Nullable TypedRow typedSubset(SqlQuery needWrapped, SqlQuery haveWrapped,
-            Type kind, boolean wantTrue) {
-        return typed(SideEqualities.subset(needWrapped, haveWrapped, kind), wantTrue);
-    }
-
     /** A quantified equality judged element by element ({@link SideEqualities#perElement}): where an element fails,
      *  the first failing one's two operands and its index ride the failure. */
     public static @com.legend.base.Nullable TypedRow typedPerElement(SqlQuery pairs, Type expectedKind,

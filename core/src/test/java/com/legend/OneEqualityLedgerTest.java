@@ -146,7 +146,12 @@ class OneEqualityLedgerTest {
     // (Equalities.kindsApart); a mixed list's two positions compared by the tagged-value comparison they repeated
     // (TaggedLists.sameElement); the tagged equality's one-kind loop and SideEqualities.heldInOneKind read
     // EqTagged's. No answer moved on the grid.
-    private static final int LINES = 12_503;
+    // 12,503 -> 12,441 (the same day; the user: "the main thing I wanted was the tests not to have special logic
+    // outside of the project"): the database checker's own fold of assert(need->forAll(n | have->contains(n))) is
+    // deleted -- its own comparison of two values, row against row. The assert is a condition like any other and
+    // the product's forAll and contains answer it (on H2, which has no list functions, the database checker
+    // refuses it by name and the host judges: the user's rule of that day for a gap that is H2's own).
+    private static final int LINES = 12_441;
 
     /** The ceiling of the CLEAN equality's own classes ({@link #CLEAN_EQUALITY}), counted apart from the
      *  old code (the user, 2026-11-28: "Yes own pin for new classes"; the ceiling ruled the same day with the design,
