@@ -113,7 +113,13 @@ class   CarrierPurityRatchetTest {
             // (TaggedLists.nullChannel).
             // 45 -> 42 (track L's L2, 2026-10-29): the LITERAL spelling carrier's emissions deleted
             // (LiteralSpelling.mixedNumericArray, printedFormatSlots, the sort's spelled ids).
-            "new SqlExpr\\.ArrayLit\\(", 42,
+            // 42 -> 48 (2026-11-29, the clean equality, lowering/EqFunctions): a written list's elements each as
+            // its comparable form where it is written (no list function: a database with none answers it), a side
+            // of one value as the list of it under hasSameElements and the list functions, the one-element tagged
+            // list of a value carried with its kind (three arrays: positions, tags, comparables), and a written
+            // list's upcast element read by its kind. Designed carriers of the one rule, none a shape guess. To the
+            // user at landing (the record's "what moves" list).
+            "new SqlExpr\\.ArrayLit\\(", 48,
             // 1 -> 2 (track L, 2026-10-29, D50): the tagged list's sort orders its positions by the comparable
             // (TaggedLists.sort), the same ordered aggregate the spelling carrier's sort used; L2 deletes that one.
             // 2 -> 5 (track L, 2026-10-29, D50d): the row-major flatten's arrays are ordered aggregates over its
@@ -219,7 +225,13 @@ class   CarrierPurityRatchetTest {
             // (TaggedLists.presentPositions) and membership of a tagged value (containsElement).
             // 173 -> 172 (2026-11-22, item 3's S4 step 4, a shrink under the user's standing word for cleanups: the
             // database judge's sentence rows deleted)
-            "SqlFn\\.LIST_", 172,
+            // 172 -> 182 (2026-11-29, the clean equality, lowering/EqFunctions): THE COMPARABLE FORM is written with
+            // the list instructions -- a list's elements each transformed to its form, a map's entries zipped and
+            // sorted into one order, a position found among forms, a list filtered to the first of each form --
+            // net of the old object comparison's five deleted functions (InstanceEquality 497 -> 307 lines). The
+            // dialects' own writing of these (H2 and the others with no list functions refuse them by name) is the
+            // scale-out step. To the user at landing.
+            "SqlFn\\.LIST_", 182,
             // 12→13 (disagree-9 burn 2026-08-31): staticTemporalText
             // SEE-THROUGH pattern-MATCHES the existing literal-list
             // egress (UNNEST/LIST_FILTER wrappers) to restore written
