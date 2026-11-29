@@ -1,0 +1,6 @@
+INFO: Build completed, 2 tests FAILED, 12 total actions
+//core:core_runner_tests_integration                                     PASSED in 9.7s
+//core:core_tests_root                                                   PASSED in 18.6s
+//core:core_runner_tests_exec                                            FAILED in 8.8s
+//core:core_tests_exec                                                   FAILED in 27.3s
+Executed 4 out of 4 tests: 2 tests pass and 2 fail locally.

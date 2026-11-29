@@ -27,6 +27,8 @@ them, and they move no pin.
 | `SpikeThirdSeamProbeTest.java.txt` | The scratch test of section 6 |
 | `logs/` | The summary lines of each Bazel run named below, and the per-target test counts of the three full rounds |
 | `logs/product-door-swap.txt` | Section 6: which product-feature tests the product's door answers |
+| `logs/product-door-per-test.tsv`, `logs/tdsnull-corpus-tests.txt`, `logs/hw*.txt` | Section 7: the homework's runs |
+| `homework-2026-11-29/` | Section 7: the three edits of the homework, as text |
 
 ## 0. Bazel in the container
 
@@ -195,7 +197,29 @@ product's door; 33 are refused by it by name, because their body holds a stateme
 `executeInDb`'s SQL, an effect, a let-bound `execute(...)`, an assert). The six files that pass an option or read a
 report only the test door's helper has were not tried.
 
-## 7. The first draft's source graphs
+## 7. The homework of 2026-11-29 (plan section 0d)
+
+Four pieces the user asked for before any slice is built. The results and what they mean are in the plan's section
+0d; this is how each was run. `homework-2026-11-29/` holds the three edits as text.
+
+| What | Where | Command | Result |
+|---|---|---|---|
+| The order-dependent test fails alone on the unmodified tree | `ec4e388b3` | `bazel test //core:core_tests_exec --test_filter='ProgramRunnerTest#aSystemTargetOpensTheSystemOpenersSession'` | Fails: "a session's statements outside a plan's run" (`logs/hw1-baseline-alone.summary.txt`) |
+| The same test, fixed, alone | `claude/step9-plan-homework-xm1q5` | The same command | Passes |
+| The test-only branch whole | `claude/step9-plan-homework-xm1q5` at `2163620e7` | `bazel test //core:core_tests_exec //core:core_tests_root //core:core_tests_compiler //core:core_tests_integration //core:guardrails //core:guardrails_edge //core:census //core:census_edge` | 8 of 8 pass: 263, 172, 643, 1,966, 82, 228, 41 and 23 tests (`logs/hw3-round.summary.txt`) |
+| The test files not tried before | The scratch branch at `688e71167` (`f_homework.py.txt`, and two helpers swapped by hand) | The package targets of the files | `logs/product-door-per-test.tsv`, test by test |
+| The null-cell node's maker writing a String literal (`g_nullcell.py.txt`) | `claude/step9-plan-nullcell-xm1q5` at `1a4e4285b` | `bazel test //core:core_edge_tests //core:core_tests_compiler --test_filter='AssertVerdictSpliceTest\|TdsNullTypingPinTest'` | 14 and 2 tests pass |
+| The same, one corpus test whose golden holds `^TDSNull()` | Before and after | `bazel run //spec:corpus_one -- duckdb host meta::relational::tests::mapping::selfJoin::testSelfJoinPropertyMapping` | Passes both times |
+| The same, the whole DuckDB corpus gate | `claude/step9-plan-nullcell-xm1q5` | `bazel test //spec:corpus_duckdb` | Passes: the verdict check and the four roster comparisons; 2,613 bodies, 2,280 pass, 277 on the committed fail roster, 7 skipped, in 468 seconds (`logs/hw5-corpus-duckdb-nullcell.*`). `logs/tdsnull-corpus-tests.txt` lists the 74 corpus tests that hold a `^TDSNull()` golden |
+| The edge's tests under a run hook with no appeals (`h_product_audience.py.txt`) | The scratch branch at `6a6968701` | `bazel test //core:core_edge_tests //core:core_edge_tests_as_legend_engine --jvmopt=-Dlegend.spike.productAudience=true` | Both pass, 1,074 of 1,074 each (`logs/hw6-audience.summary.txt`); the flag was checked in the test's launcher script |
+
+Two traps met on the way:
+- `//spec:corpus_one` would not build until `tools/cloud-distdir.sh //spec:corpus_one` had fetched the legend-pure
+  source archive (GitHub archives are refused in this kind of container: `docs/CLOUD_SESSIONS.md`).
+- The corpus takes the judge `host` alone; `both` is refused by name ("the host judge is the only judge in
+  compatibility").
+
+## 8. The first draft's source graphs
 
 The plan's section 1 was measured before Bazel was set up, by scripts over the source text (comments stripped, fully
 qualified names matched): which package names which (section 1.6's table), and the judge split (`judge-split.txt`).
