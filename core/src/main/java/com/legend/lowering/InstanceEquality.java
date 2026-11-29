@@ -88,7 +88,9 @@ final class InstanceEquality {
         };
         String callee = com.legend.builtin.Comparisons.name(n.callee().qualifiedName());
         if (EQUAL.equals(callee) && (instanceFqn(n.args().get(0)) == null || instanceFqn(n.args().get(1)) == null)) {
-            return collectionsEqual(n, keysOf, sqlTypeOf, scalar, freshVar);
+            // two lists of objects: the same forms in order (EqFunctions.form: each by the class it IS and its keys)
+            return EqFunctions.sameObjectLists(n.args().get(0), scalar.apply(n.args().get(0)), n.args().get(1),
+                    scalar.apply(n.args().get(1)), keysOf, sqlTypeOf);
         }
         return switch (callee) {
             case "meta::pure::functions::boolean::eq",
@@ -161,28 +163,6 @@ final class InstanceEquality {
                 new SqlExpr.Cast(cb, SqlType.Scalar.VARCHAR, SqlExpr.Reason.OPERATOR));
     }
 
-    /** An object's equal() value, as text: a keyed class's key canon, a keyless class's {@code __id}; null where the
-     *  struct carries no identity field (a lane whose objects carry none keeps the generic rule). */
-    private static @com.legend.base.Nullable Function<SqlExpr, SqlExpr> equalValue(String cf, Type t, SqlType et,
-            Function<Type, com.legend.compiler.element.@com.legend.base.Nullable EqualityKeys> keysOf,
-            String operation) {
-        if (!hasIdentityField(et)) {
-            return null;
-        }
-        EqualityKeys keys = keysOf.apply(t);
-        return ref -> {
-            if (keys == null) {
-                return CanonicalRenderSql.trackedId(ref);
-            }
-            SqlExpr canon = CanonicalRenderSql.instanceEqualityCanon(ref, keys, cf, et);
-            if (canon == null) {
-                throw new com.legend.error.NotImplementedException(operation + " over " + cf
-                        + ": its key has no canonical form here");
-            }
-            return new SqlExpr.Cast(canon, SqlType.Scalar.VARCHAR, SqlExpr.Reason.OPERATOR);
-        };
-    }
-
     /** The collection's elements' equal() values, in order (a date-time's is its instant: {@code Equalities}' lists
      *  of date-times read through here, step 6B's slice 3, 2026-11-28). */
     static SqlExpr equalValues(SqlExpr xs, SqlType et, Function<SqlExpr, SqlExpr> valueOf,
@@ -190,45 +170,6 @@ final class InstanceEquality {
         String y = freshVar.get();
         return SqlExpr.Call.of(SqlFn.LIST_TRANSFORM, xs, new SqlExpr.Lambda(List.of(y),
                 valueOf.apply(SqlExpr.Column.of(null, y, et, true, com.legend.sql.OutputCol.Origin.DERIVED))));
-    }
-
-    /** {@code equal} over collections of objects: the same size and each pair equal(), in order (a null operand the
-     *  empty collection). */
-    private static @com.legend.base.Nullable SqlExpr collectionsEqual(TypedNativeCall n,
-            Function<Type, com.legend.compiler.element
-                    .@com.legend.base.Nullable EqualityKeys> keysOf,
-            Function<Type, SqlType> sqlTypeOf,
-            Function<TypedSpec, SqlExpr> scalar,
-            Supplier<String> freshVar) {
-        TypedSpec l = n.args().get(0);
-        TypedSpec r = n.args().get(1);
-        String lf = Objects.requireNonNull(classInstanceFqn(l.info().type()));
-        String rf = Objects.requireNonNull(classInstanceFqn(r.info().type()));
-        SqlType lt = sqlTypeOf.apply(l.info().type());
-        SqlType rt = sqlTypeOf.apply(r.info().type());
-        Function<SqlExpr, SqlExpr> lv = equalValue(lf, l.info().type(), lt, keysOf, "equal");
-        Function<SqlExpr, SqlExpr> rv = equalValue(rf, r.info().type(), rt, keysOf, "equal");
-        if (lv != null && rv != null && !lf.equals(rf)) {
-            // two classes with the same keys (a child under its parent's type against a parent): each element by the
-            // class it IS, then the keys read by ONE class's, so two elements are the same only where their run-time
-            // classes and their keys are (EqFunctions.byItsClass; the clean equality, 2026-11-28)
-            EqualityKeys lk = keysOf.apply(l.info().type());
-            EqualityKeys rk = keysOf.apply(r.info().type());
-            if (lk == null || rk == null || !lk.keys().equals(rk.keys())) {
-                return null;
-            }
-            lv = ref -> EqFunctions.byItsClass(ref, CanonicalRenderSql.instanceEqualityCanon(ref, lk, lf, lt));
-            rv = ref -> EqFunctions.byItsClass(ref, CanonicalRenderSql.instanceEqualityCanon(ref, lk, lf, rt));
-        }
-        if (lv == null || rv == null) {
-            return null;
-        }
-        SqlExpr empty = new SqlExpr.Cast(CanonicalRenderSql.emptyArray(), new SqlType.Array(SqlType.Scalar.VARCHAR), SqlExpr.Reason.OPERATOR);
-        return SqlExpr.Call.of(SqlFn.EQUAL,
-                SqlExpr.Call.of(SqlFn.COALESCE, equalValues(PureSql.asList(scalar.apply(l), isMany(l)), lt, lv,
-                        freshVar), empty),
-                SqlExpr.Call.of(SqlFn.COALESCE, equalValues(PureSql.asList(scalar.apply(r), isMany(r)), rt, rv,
-                        freshVar), empty));
     }
 
     private static boolean hasIdentityField(SqlType t) {

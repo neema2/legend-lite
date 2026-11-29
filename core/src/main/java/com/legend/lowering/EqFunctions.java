@@ -246,6 +246,21 @@ public final class EqFunctions {
                         : form(r, right.info().type(), keysOf, sqlTypeOf));
     }
 
+    /** {@code ==} of two lists of objects: the same forms in order; a side that holds nothing is the empty list, a
+     *  side of one object the list of it. */
+    static SqlExpr sameObjectLists(TypedSpec left, SqlExpr l, TypedSpec right, SqlExpr r,
+            java.util.function.Function<Type, com.legend.compiler.element.@com.legend.base.Nullable EqualityKeys> keysOf,
+            java.util.function.Function<Type, com.legend.sql.SqlType> sqlTypeOf) {
+        SqlExpr empty = new SqlExpr.Cast(CanonicalRenderSql.emptyArray(),
+                new com.legend.sql.SqlType.Array(com.legend.sql.SqlType.Scalar.VARCHAR), SqlExpr.Reason.OPERATOR);
+        SqlExpr ls = PureSql.asList(l, Stamps.isMany(left));
+        SqlExpr rs = PureSql.asList(r, Stamps.isMany(right));
+        return SqlExpr.Call.of(SqlFn.EQUAL,
+                SqlExpr.Call.of(SqlFn.COALESCE, forms(ls, stated(ls), left.info().type(), keysOf, sqlTypeOf, 0), empty),
+                SqlExpr.Call.of(SqlFn.COALESCE, forms(rs, stated(rs), right.info().type(), keysOf, sqlTypeOf, 0),
+                        empty));
+    }
+
     /** hasSameElements of two sides of containers that have a form: the same forms, in any order, duplicates
      *  counted. A side of one value is the list of it. */
     static SqlExpr sameElementsByForm(TypedSpec left, SqlExpr l, TypedSpec right, SqlExpr r,
