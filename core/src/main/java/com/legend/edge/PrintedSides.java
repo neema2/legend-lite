@@ -27,6 +27,8 @@ public final class PrintedSides {
         List<String> parts = new ArrayList<>();
         parts.add(side.form().name());
         parts.add(lines ? "L" : "T");
+        // whether the printed list (the rows' texts, a split's pieces) is sorted where it is printed
+        parts.add(side.sorted() ? "S" : "U");
         // a row's text: its parts in order (a literal's text; a cell's column and how its empty cell prints), then
         // what joins the rows where something does
         parts.add(String.valueOf(side.row().size()));
@@ -132,15 +134,16 @@ public final class PrintedSides {
         String[] parts = note.split(SEP, -1);
         PureRelationTextWriter.Form form = PureRelationTextWriter.Form.valueOf(parts[0]);
         boolean lines = parts[1].equals("L");
-        int rowParts = Integer.parseInt(parts[2]);
+        boolean sorted = parts[2].equals("S");
+        int rowParts = Integer.parseInt(parts[3]);
         List<PureRelationText.RowPart> row = new ArrayList<>();
         for (int p = 0; p < rowParts; p++) {
-            String kind = parts[3 + 2 * p];
-            String text = parts[4 + 2 * p];
+            String kind = parts[4 + 2 * p];
+            String text = parts[5 + 2 * p];
             row.add(kind.equals("L") ? new PureRelationText.RowPart.Literal(text)
                     : new PureRelationText.RowPart.Cell(text, kind.equals("N")));
         }
-        int after = 3 + 2 * rowParts;
+        int after = 4 + 2 * rowParts;
         String rowsJoinedBy = parts[after].equals("1") ? parts[after + 1] : null;
         List<PrintTail> tail = new ArrayList<>();
         for (int i = after + 2; i < parts.length; ) {
@@ -187,11 +190,11 @@ public final class PrintedSides {
         }
         if (form == PureRelationTextWriter.Form.ROW_TEXTS && rowsJoinedBy == null) {
             // the rows' texts, a list: nothing reads one further
-            return PureRelationText.rowTexts(columns, rows, row);
+            return sortedIf(sorted, PureRelationText.rowTexts(columns, rows, row));
         }
         String text = switch (form) {
             case ROW_TEXTS -> String.join(java.util.Objects.requireNonNull(rowsJoinedBy),
-                    PureRelationText.rowTexts(columns, rows, row));
+                    sortedIf(sorted, PureRelationText.rowTexts(columns, rows, row)));
             case TO_STRING -> PureRelationText.tds(columns, rows);
             case TO_CSV -> PureRelationText.csv(columns, rows);
             case TO_CSV_TDS_NULL -> PureRelationText.csv(columns, rows, true);
@@ -206,8 +209,28 @@ public final class PrintedSides {
         };
         Object answer = PrintTail.applied(text, tail);
         if (!lines) {
-            return answer;
+            // (a split's pieces sorted: the printed list's one function)
+            return answer instanceof List<?> pieces && sorted ? sortedIf(true, texts(pieces)) : answer;
         }
         return List.of(((String) answer).split("\n", -1));
+    }
+
+    private static List<String> texts(List<?> pieces) {
+        List<String> out = new ArrayList<>(pieces.size());
+        for (Object piece : pieces) {
+            out.add((String) piece);
+        }
+        return out;
+    }
+
+    /** {@code texts} as a plain {@code sort()} leaves them where {@code sorted}: legend-pure's order of two Strings,
+     *  {@code String.compareTo} ({@code PrintedRelations.PLAIN_SORT}); {@code texts} themselves otherwise. */
+    private static List<String> sortedIf(boolean sorted, List<String> texts) {
+        if (!sorted) {
+            return texts;
+        }
+        List<String> out = new ArrayList<>(texts);
+        out.sort(java.util.Comparator.naturalOrder());
+        return out;
     }
 }

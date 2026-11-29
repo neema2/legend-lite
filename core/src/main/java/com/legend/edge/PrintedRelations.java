@@ -76,7 +76,7 @@ public final class PrintedRelations {
      *  order. */
     public record Side(TypedSpec relation, PureRelationTextWriter.Form form, List<PrintTail> tail,
             @com.legend.base.Nullable String written, List<PureRelationText.RowPart> row,
-            @com.legend.base.Nullable String rowsJoinedBy) {
+            @com.legend.base.Nullable String rowsJoinedBy, boolean sorted) {
         public Side {
             tail = List.copyOf(tail);
             row = List.copyOf(row);
@@ -84,7 +84,7 @@ public final class PrintedRelations {
 
         /** A side with nothing written at the door: its print is of what the run answers. */
         public Side(TypedSpec relation, PureRelationTextWriter.Form form, List<PrintTail> tail) {
-            this(relation, form, tail, null, List.of(), null);
+            this(relation, form, tail, null, List.of(), null, false);
         }
 
         /** The Pure type the side answers: its tail's ({@link PrintTail#answers}); the rows' texts that nothing
@@ -119,6 +119,15 @@ public final class PrintedRelations {
      *  that is a literal through the let it is bound to is a literal ({@link #printed}). */
     public static @com.legend.base.Nullable Side side(TypedSpec e, boolean values, List<TypedSpec> lets) {
         List<PrintTail> tail = new ArrayList<>();
+        if (values && plainSortOf(e) instanceof TypedSpec list) {
+            // a plain sort() of a printed list -- the rows' texts, a split's pieces -- is the list's one function
+            // (PLAIN_SORT, below): the list is sorted where it is printed
+            Side printed = side(list, true, lets);
+            return printed != null && printed.answers().equals(PrintTail.STRINGS) && !printed.sorted()
+                    && printed.written() == null
+                    ? new Side(printed.relation(), printed.form(), printed.tail(), null, printed.row(),
+                            printed.rowsJoinedBy(), true) : null;
+        }
         Printed printed = printed(PrintTail.beneath(e, tail), values, lets);
         if (printed == null || (printed.form() == PureRelationTextWriter.Form.ROW_TEXTS
                 && printed.rowsJoinedBy() == null && !tail.isEmpty())) {
@@ -126,7 +135,7 @@ public final class PrintedRelations {
             return null;
         }
         return new Side(printed.relation(), printed.form(), tail, printed.written(), printed.row(),
-                printed.rowsJoinedBy());
+                printed.rowsJoinedBy(), printed.sorted());
     }
 
     /** {@code query} lifted, or null where its last statement is no print of a relation this door lifts ({@link #side}). */
@@ -246,14 +255,38 @@ public final class PrintedRelations {
     /** {@code written}: the print itself where the door writes it from the program's own text (a literal's), null
      *  where it is of what the run answers. */
     private record Printed(TypedSpec relation, PureRelationTextWriter.Form form, @com.legend.base.Nullable String written,
-            List<PureRelationText.RowPart> row, @com.legend.base.Nullable String rowsJoinedBy) {
+            List<PureRelationText.RowPart> row, @com.legend.base.Nullable String rowsJoinedBy, boolean sorted) {
         Printed(TypedSpec relation, PureRelationTextWriter.Form form) {
-            this(relation, form, null, List.of(), null);
+            this(relation, form, null, List.of(), null, false);
         }
 
         Printed(TypedSpec relation, PureRelationTextWriter.Form form, @com.legend.base.Nullable String written) {
-            this(relation, form, written, List.of(), null);
+            this(relation, form, written, List.of(), null, false);
         }
+    }
+
+    /**
+     * THE ONE FUNCTION OF A PRINTED LIST: A PLAIN {@code sort()} (the user, 2026-11-29, of the corpus's
+     * {@code rows->map(r | $r.values->makeString(','))->sort()}: "Let's apply our tenet/rule for the sort case - what
+     * comes before the sort?"). What comes before it, in every one of the corpus's cases, is the print: the rows'
+     * texts. So the sort is a function AFTER a print at the end of a chain, the print rule's item 4, and it meets that
+     * list's test: with no key and no comparator it is a function of the printed texts alone, legend-pure's own Java
+     * for it is {@code String.compareTo} over each pair (legend-pure 5.99.0, READ 2026-11-29: sort.pure:60-63,
+     * {@code sort($col, [], [])}; {@code CompiledSupport.toSorted}:907-919 with {@code compareInt}:550-587, which for
+     * two values of one {@code Comparable} class is {@code left.compareTo(right)}), it has no error case and depends
+     * on nothing of the machine. Left to the database it would sort LITE's texts, and the order itself would follow
+     * the spelling (a row that starts {@code TDSNull} sorts elsewhere than one that starts with nothing): 18 sides of
+     * the corpus, 12 of them over a column that may be empty
+     * (docs/records/edition-homework/step8/print-census-2026-11-29.md). A sort with a key or a comparator runs a
+     * lambda and is no member.
+     */
+    private static final com.legend.model.FunctionId PLAIN_SORT =
+            com.legend.model.FunctionId.of(com.legend.builtin.Pure.SORT__T_m);
+
+    /** The list {@code e} sorts, where {@code e} is a plain {@code sort()} ({@link #PLAIN_SORT}); else null. */
+    private static @com.legend.base.Nullable TypedSpec plainSortOf(TypedSpec e) {
+        return e instanceof TypedNativeCall c && c.args().size() == 1 && c.callee().id().equals(PLAIN_SORT)
+                ? c.args().get(0) : null;
     }
 
     // ---- EACH ROW PRINTED BY THE TEXT THE TEST WROTE FOR IT (the edition program's step 8, 2026-11-29; the user that
@@ -379,7 +412,11 @@ public final class PrintedRelations {
 
     /** {@code e} read as {@code <table>.rows->map(r | <a text built for r>)}: the table and the text's parts
      *  ({@link #rowParts}), or null. */
-    private static @com.legend.base.Nullable Printed rowTexts(TypedSpec e, @com.legend.base.Nullable String joinedBy) {
+    private static @com.legend.base.Nullable Printed rowTexts(TypedSpec e0, @com.legend.base.Nullable String joinedBy) {
+        // the rows' texts sorted before they are joined (rows->map(...)->sort()->makeString(sep)): the printed list's
+        // one function (PLAIN_SORT); a sort of the list itself is read where the side is (side)
+        boolean sorted = joinedBy != null && plainSortOf(e0) != null;
+        TypedSpec e = sorted ? java.util.Objects.requireNonNull(plainSortOf(e0)) : e0;
         if (!(e instanceof com.legend.compiler.spec.typed.TypedMap map)
                 || map.mapper().parameters().size() != 1 || map.mapper().body().size() != 1) {
             return null;
@@ -396,7 +433,7 @@ public final class PrintedRelations {
                 || parts.stream().noneMatch(PureRelationText.RowPart.Cell.class::isInstance)) {
             return null;
         }
-        return new Printed(table, PureRelationTextWriter.Form.ROW_TEXTS, null, parts, joinedBy);
+        return new Printed(table, PureRelationTextWriter.Form.ROW_TEXTS, null, parts, joinedBy, sorted);
     }
 
     /** {@code e} read as a table's rows each printed by a text the test wrote ({@link #rowTexts}): the rows' texts, a

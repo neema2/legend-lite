@@ -31,6 +31,9 @@ import java.util.List;
  *
  * <p>{@code replace} is {@link Replace}, the set's first member. {@code split} ({@link Split}) and a {@code +} with
  * literal Strings ({@link Joined}) are the eighth and ninth, by the user's words of 2026-11-29 (the print rule's item 4).
+ * One function reads a printed LIST and not a text, so it is no record here: a plain {@code sort()} of the rows'
+ * texts or of a split's pieces, by the same test ({@code PrintedRelations.PLAIN_SORT}; the user that day, "Let's
+ * apply our tenet/rule for the sort case").
  *
  * <p>Java's answer is legend-pure's, which is not always lite's own SQL's for the same call: {@code length} counts
  * UTF-16 units where a database counts characters, and {@code trim} strips a line break at either end where lite's SQL

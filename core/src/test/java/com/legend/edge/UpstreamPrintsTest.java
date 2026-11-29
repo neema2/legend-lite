@@ -364,6 +364,34 @@ class UpstreamPrintsTest {
     }
 
     @Test
+    @DisplayName("end to end: a plain sort() of a printed list -- the rows' texts, a split's pieces -- is legend-pure's"
+            + " own order of two Strings, in Java where the list is printed; a sort with a comparator is no member")
+    void aPrintedListSorted() throws Exception {
+        com.legend.compiler.element.ModelContext ctx = ctx();
+        String let = "|let r = #TDS\n  id, name\n  2, B\n  1, A\n#; ";
+        try (java.sql.Connection c = com.legend.testbackend.TestBackends.platform().open()) {
+            for (String body : List.of(
+                    let + "assertEquals(['2,B', '1,A'], $r.rows->map(x | $x.values->makeString(',')));",
+                    let + "assertEquals(['1,A', '2,B'], $r.rows->map(x | $x.values->makeString(','))->sort());",
+                    let + "assertEquals('1,A~2,B', $r.rows->map(x | $x.values->makeString(','))->sort()->makeString('~'));",
+                    let + "assertEquals('1,A~2,B', $r.rows->map(x | $x.values->makeString(','))->sort()->joinStrings('~'));",
+                    // a split's pieces: a space sorts before '#', as String.compareTo orders them
+                    let + "assertEquals(['   1,A', '   2,B', '   id,name', '#', '#TDS'],"
+                            + " $r->toString()->split('\n')->sort());")) {
+                com.legend.TypedQuery marked = UpstreamPrints.marked(typed(ctx, body));
+                assertEquals(1, markers(marked).size(), body);
+                run(marked, c);
+            }
+            assertThrows(com.legend.error.AssertFailed.class, () -> run(UpstreamPrints.marked(typed(ctx,
+                    let + "assertEquals(['2,B', '1,A'], $r.rows->map(x | $x.values->makeString(','))->sort());")), c));
+        }
+        // a sort with a comparator runs a lambda: no member, the side left as written
+        com.legend.TypedQuery compared = typed(ctx, let
+                + "assertEquals(['x'], $r.rows->map(x | $x.values->makeString(','))->sort({a, b | $b->compare($a)}));");
+        assertSame(compared, UpstreamPrints.marked(compared));
+    }
+
+    @Test
     @DisplayName("nothing is run in order to print (the print rule): a body whose prints the door took off sends no"
             + " more statements than the body as written -- the side's own statement fetches what is printed")
     void aMarkedBodySendsNoMoreStatements() throws Exception {

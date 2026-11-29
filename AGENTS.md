@@ -211,8 +211,11 @@
 >    (`edge/PureRelationText`, `PureValueText`). The host judge then judges the assert it was given: it already has
 >    every assert kind, and the edge compares nothing.
 > 4. **Basic string functions after the print are Java too:** a closed list whose Java meaning is legend-pure's own,
->    with literal arguments (`replace`, `length`, `trim`, `startsWith`, `endsWith`, `contains`, `indexOf`; `+` with
->    literals), applied to that text at the edge (`edge/PrintTail`).
+>    with literal arguments (`replace`, `length`, `trim`, `startsWith`, `endsWith`, `contains`, `indexOf`, `split`;
+>    `+` with literals), applied to that text at the edge (`edge/PrintTail`); and a plain `sort()` of a printed list
+>    (the rows' texts, a split's pieces: `edge/PrintedRelations.PLAIN_SORT`; the user, 2026-11-29: "Let's apply our
+>    tenet/rule for the sort case - what comes before the sort?" -- a print does, so the sort is after it, and left to
+>    the database the order itself would follow lite's spelling).
 > 5. **The one recorded difference:** a print in the MIDDLE of a computation (its text is computed with further by
 >    the database: per row, inside a lambda, under any function outside the list) is lite's own text, a row of the
 >    register.
