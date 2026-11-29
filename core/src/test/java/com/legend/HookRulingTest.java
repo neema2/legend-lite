@@ -47,7 +47,16 @@ class HookRulingTest {
             Map.entry(com.legend.testexec.EdgeRun.class, List.of(
                     () -> com.legend.testexec.NoEdgeRun.NONE.open(planNaming(), null, java.util.UUID.randomUUID()))),
             Map.entry(com.legend.testexec.EdgeHearing.class, List.of(
-                    () -> productHearing().judged(null, List.of(), false))),
+                    () -> productHearing().judged(null, List.of(), false),
+                    // a side a door took a print off, printed by the edge from the side's typed rows (AGENTS.md, "the
+                    // print rule"; the edition program's step 8): four members, one per answer the plan states for the
+                    // side, each typed in and out. WIDENS A HOOK THE USER RULED, on the user's word of 2026-11-29, put
+                    // to them as "the one new member on the ruled hook testexec/EdgeHearing (printed)": "A9 okay makes
+                    // sense at least make it all strongly typed both ways in and out, yeah?" The product refuses each
+                    () -> productHearing().printedText("", List.of(), List.of()),
+                    () -> productHearing().printedLines("", List.of(), List.of()),
+                    () -> productHearing().printedInteger("", List.of(), List.of()),
+                    () -> productHearing().printedBoolean("", List.of(), List.of()))),
                     // (rowAppealed, the database judge's row appeal: the member deleted with its path, NARROWS A HOOK
                     // THE USER RULED -- A4 of the compatibility program, stage A ratified by the user 2026-11-19; moved
                     // down by the user's ruling of 2026-11-19 ~20:45 ("Approved to move guards down"))

@@ -93,11 +93,31 @@ final class Appeals implements com.legend.testexec.EdgeHearing {
         return keeping;
     }
 
+    // the edge's one printer over the side's own typed rows (the print rule, 2026-11-28), by what the plan states the
+    // side answers
+
     @Override
-    public Object printed(String print, List<com.legend.executionplan.ExecutionPlan.Column> columns,
+    public String printedText(String note, List<com.legend.executionplan.ExecutionPlan.Column> columns,
             List<List<Object>> rows) {
-        // the edge's one printer over the side's own typed rows (the print rule, 2026-11-28)
-        return PrintedSides.print(print, columns, rows);
+        return PrintedSides.text(note, columns, rows);
+    }
+
+    @Override
+    public List<String> printedLines(String note, List<com.legend.executionplan.ExecutionPlan.Column> columns,
+            List<List<Object>> rows) {
+        return PrintedSides.lines(note, columns, rows);
+    }
+
+    @Override
+    public long printedInteger(String note, List<com.legend.executionplan.ExecutionPlan.Column> columns,
+            List<List<Object>> rows) {
+        return PrintedSides.integer(note, columns, rows);
+    }
+
+    @Override
+    public boolean printedBoolean(String note, List<com.legend.executionplan.ExecutionPlan.Column> columns,
+            List<List<Object>> rows) {
+        return PrintedSides.truth(note, columns, rows);
     }
 
     @Override

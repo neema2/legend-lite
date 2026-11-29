@@ -29,7 +29,8 @@ import java.util.List;
  * set's seven members and the guard exception they need on 2026-11-26: "yes should add guard". They are pinned
  * ({@code PrintTailTest}): one is added with the user's word or not at all.
  *
- * <p>{@code replace} is {@link Replace}, the set's first member.
+ * <p>{@code replace} is {@link Replace}, the set's first member. {@code split} ({@link Split}) and a {@code +} with
+ * literal Strings ({@link Joined}) are the eighth and ninth, by the user's words of 2026-11-29 (the print rule's item 4).
  *
  * <p>Java's answer is legend-pure's, which is not always lite's own SQL's for the same call: {@code length} counts
  * UTF-16 units where a database counts characters, and {@code trim} strips a line break at either end where lite's SQL
@@ -49,7 +50,8 @@ import java.util.List;
  * asked of it ({@code PrintedRelations.lift}).
  */
 public sealed interface PrintTail permits PrintTail.Replace, PrintTail.Length, PrintTail.Trim,
-        PrintTail.StartsWith, PrintTail.EndsWith, PrintTail.Contains, PrintTail.IndexOf, PrintTail.Split {
+        PrintTail.StartsWith, PrintTail.EndsWith, PrintTail.Contains, PrintTail.IndexOf, PrintTail.Split,
+        PrintTail.Joined {
 
     /** This step applied to {@code text}. */
     Object applied(String text);
@@ -144,6 +146,50 @@ public sealed interface PrintTail permits PrintTail.Replace, PrintTail.Length, P
         }
     }
 
+    /** {@code 'before' + <the text> + 'after'}: a String's {@code +} with literal Strings alone around the text
+     *  (AGENTS.md, the print rule's item 4: "{@code +} with literals"; the user's ruling of 2026-11-29). Pure reads a
+     *  run of {@code +} over Strings as {@code plus(String[*])}, whose Java in legend-pure appends each String in the
+     *  order written ({@code CompiledSupport.plus}, the interpreter's {@code Plus}: a {@code StringBuilder}); so the
+     *  literals before the text and the literals after it, each joined as written. A {@code +} with another computed
+     *  text is no member: that text is the database's. */
+    record Joined(String before, String after) implements PrintTail {
+        public Joined {
+            java.util.Objects.requireNonNull(before, "before");
+            java.util.Objects.requireNonNull(after, "after");
+        }
+
+        @Override
+        public Object applied(String text) {
+            return before + text + after;
+        }
+    }
+
+    /** A call read as a step with the text it is applied to. */
+    record Read(PrintTail step, TypedSpec text) {
+    }
+
+    /** {@code c} read as a {@link Joined} over the one element of its run that is no literal, or null: a String
+     *  {@code +} whose run holds exactly one such element, every other a String literal. */
+    static @com.legend.base.Nullable Read joined(TypedNativeCall c) {
+        if (!com.legend.builtin.Pure.AT_STRING_PLUS.contains(c.callee().id()) || c.args().size() != 1
+                || !(c.args().get(0) instanceof com.legend.compiler.spec.typed.TypedCollection run)) {
+            return null;
+        }
+        StringBuilder before = new StringBuilder();
+        StringBuilder after = new StringBuilder();
+        TypedSpec text = null;
+        for (TypedSpec element : run.elements()) {
+            if (element instanceof TypedCString literal) {
+                (text == null ? before : after).append(literal.value());
+            } else if (text == null) {
+                text = element;
+            } else {
+                return null;
+            }
+        }
+        return text == null ? null : new Read(new Joined(before.toString(), after.toString()), text);
+    }
+
     /** What a tail that ends in a {@link Split} answers: the text's pieces, a list of Strings. */
     static final String STRINGS = "String*";
 
@@ -156,6 +202,7 @@ public sealed interface PrintTail permits PrintTail.Replace, PrintTail.Length, P
         return switch (steps.get(steps.size() - 1)) {
             case PrintTail.Replace r -> "String";
             case Trim t -> "String";
+            case Joined j -> "String";
             case Length l -> "Integer";
             case IndexOf i -> "Integer";
             case StartsWith s -> "Boolean";
@@ -250,11 +297,12 @@ public sealed interface PrintTail permits PrintTail.Replace, PrintTail.Length, P
         TypedSpec last = e;
         while (last instanceof TypedNativeCall c && !c.args().isEmpty()) {
             PrintTail step = step(c);
-            if (step == null || (!steps.isEmpty() && !answers(List.of(step)).equals("String"))) {
+            Read read = step != null ? new Read(step, c.args().get(0)) : joined(c);
+            if (read == null || (!steps.isEmpty() && !answers(List.of(read.step())).equals("String"))) {
                 break;
             }
-            steps.add(0, step);
-            last = c.args().get(0);
+            steps.add(0, read.step());
+            last = read.text();
         }
         return last;
     }

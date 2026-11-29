@@ -659,7 +659,7 @@ public final class Pure {
          *  unread ({@code edge.PrintedSides}). It is typed as the text it stands for. Only a door writes it
          *  ({@code edge.UpstreamPrints.marked}): program text cannot name it ({@link #COMPILER_OWN}). Never lowered:
          *  a judged side, not SQL -- the run hands the side's typed rows to the edge where it shapes them for the
-         *  host judge ({@code testexec.EdgeHearing.printed}). */
+         *  host judge ({@code testexec.EdgeHearing}'s {@code printed...} members). */
         public static final String PRINTED_TEXT = PKG + "printedText";
         /** {@link #PRINTED_TEXT} as the text's lines (a printed table whose row order the program does not define). */
         public static final String PRINTED_LINES = PKG + "printedLines";

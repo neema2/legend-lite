@@ -367,7 +367,7 @@ public final class TestRunner {
             List<com.legend.testexecutionplan.SideShape> shapes = new java.util.ArrayList<>(p.shapes());
             List<PlanRunner.Rows> read = new java.util.ArrayList<>(rows);
             for (int i = 0; i < read.size(); i++) {
-                String print = shapes.get(i).printed();
+                com.legend.testexecutionplan.SideShape.Print print = shapes.get(i).printed();
                 if (print == null) {
                     continue;
                 }
@@ -386,22 +386,31 @@ public final class TestRunner {
                             true, 1, "[1]", false, false, false));
                     continue;
                 }
-                Object text = run.hearing().printed(print, read.get(i).columns(), fetched);
-                boolean lines = text instanceof List<?>;
+                List<com.legend.executionplan.ExecutionPlan.Column> columns = read.get(i).columns();
                 List<List<Object>> cells = new java.util.ArrayList<>();
-                if (text instanceof List<?> ls) {
-                    for (Object l : ls) {
-                        cells.add(java.util.Collections.singletonList(l));
+                boolean lines = print.answers() == com.legend.testexecutionplan.SideShape.Print.Answers.LINES;
+                String type = switch (print.answers()) {
+                    case TEXT -> {
+                        cells.add(java.util.Collections.singletonList(
+                                run.hearing().printedText(print.note(), columns, fetched)));
+                        yield "String";
                     }
-                } else {
-                    cells.add(java.util.Collections.singletonList(text));
-                }
-                String type = switch (lines ? "" : text) {
-                    case String s -> "String";
-                    case Long l -> "Integer";
-                    case Boolean b -> "Boolean";
-                    default -> throw new IllegalStateException("a printed side is a text, its lines, an Integer or a"
-                            + " Boolean, not a " + text.getClass().getSimpleName());
+                    case LINES -> {
+                        for (String line : run.hearing().printedLines(print.note(), columns, fetched)) {
+                            cells.add(java.util.Collections.singletonList(line));
+                        }
+                        yield "String";
+                    }
+                    case INTEGER -> {
+                        cells.add(java.util.Collections.singletonList(
+                                run.hearing().printedInteger(print.note(), columns, fetched)));
+                        yield "Integer";
+                    }
+                    case BOOLEAN -> {
+                        cells.add(java.util.Collections.singletonList(
+                                run.hearing().printedBoolean(print.note(), columns, fetched)));
+                        yield "Boolean";
+                    }
                 };
                 read.set(i, new PlanRunner.Rows(List.of(new com.legend.executionplan.ExecutionPlan.Column("value",
                         type, new com.legend.executionplan.ExecutionPlan.Multiplicity(lines ? 0 : 1,

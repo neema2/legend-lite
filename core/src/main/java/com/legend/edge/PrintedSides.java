@@ -57,6 +57,11 @@ public final class PrintedSides {
                     parts.add("P");
                     parts.add(p.token());
                 }
+                case PrintTail.Joined j -> {
+                    parts.add("J");
+                    parts.add(j.before());
+                    parts.add(j.after());
+                }
             }
         }
         for (String p : parts) {
@@ -67,9 +72,46 @@ public final class PrintedSides {
         return String.join(SEP, parts);
     }
 
+    /** The side's text: what upstream prints for {@code rows} by {@code note}, its tail applied. */
+    public static String text(String note, List<ExecutionPlan.Column> columns, List<List<Object>> rows) {
+        return answer(String.class, "a text", note, columns, rows);
+    }
+
+    /** The side's text as its lines, or the pieces a final {@code split} cuts it into. */
+    public static List<String> lines(String note, List<ExecutionPlan.Column> columns, List<List<Object>> rows) {
+        List<?> pieces = answer(List.class, "a text's lines", note, columns, rows);
+        List<String> out = new ArrayList<>();
+        for (Object piece : pieces) {
+            out.add((String) piece);
+        }
+        return out;
+    }
+
+    /** The Integer the tail's last step answers over the side's text. */
+    public static long integer(String note, List<ExecutionPlan.Column> columns, List<List<Object>> rows) {
+        return answer(Long.class, "an Integer", note, columns, rows);
+    }
+
+    /** The Boolean the tail's last step answers over the side's text. */
+    public static boolean truth(String note, List<ExecutionPlan.Column> columns, List<List<Object>> rows) {
+        return answer(Boolean.class, "a Boolean", note, columns, rows);
+    }
+
+    /** {@link #print}'s answer as the {@code type} the plan states for the side; a note that answers another is the
+     *  door's marker and its note disagreeing, raised by name. */
+    private static <T> T answer(Class<T> type, String what, String note, List<ExecutionPlan.Column> columns,
+            List<List<Object>> rows) {
+        Object answer = print(note, columns, rows);
+        if (!type.isInstance(answer)) {
+            throw new IllegalStateException("a printed side the plan states answers " + what + ", and its note a "
+                    + answer.getClass().getSimpleName());
+        }
+        return type.cast(answer);
+    }
+
     /** The text upstream prints for {@code rows} by {@code note}, its tail applied: a String, its lines, the pieces
      *  a final {@code split} cuts it into, or the Integer or Boolean the tail's last step answers. */
-    public static Object print(String note, List<ExecutionPlan.Column> columns, List<List<Object>> rows) {
+    static Object print(String note, List<ExecutionPlan.Column> columns, List<List<Object>> rows) {
         String[] parts = note.split(SEP, -1);
         PureRelationTextWriter.Form form = PureRelationTextWriter.Form.valueOf(parts[0]);
         boolean lines = parts[1].equals("L");
@@ -108,6 +150,10 @@ public final class PrintedSides {
                 case "P" -> {
                     tail.add(new PrintTail.Split(parts[i + 1]));
                     i += 2;
+                }
+                case "J" -> {
+                    tail.add(new PrintTail.Joined(parts[i + 1], parts[i + 2]));
+                    i += 3;
                 }
                 default -> throw new IllegalStateException("a print's note names no step: " + parts[i]);
             }

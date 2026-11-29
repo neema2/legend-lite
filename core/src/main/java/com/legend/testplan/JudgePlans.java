@@ -212,7 +212,8 @@ public final class JudgePlans {
      */
     public record PlannedSide(TestPlan.Side side, Kind kind, BodyDriver.@com.legend.base.Nullable WrappedSide wrapped,
             @com.legend.base.Nullable TypedSide answered, @com.legend.base.Nullable TypedSpec root,
-            Type.@com.legend.base.Nullable RelationType schema, @com.legend.base.Nullable String printed) {
+            Type.@com.legend.base.Nullable RelationType schema,
+            com.legend.testexecutionplan.SideShape.@com.legend.base.Nullable Print printed) {
 
         /** A side that is no print. */
         public PlannedSide(TestPlan.Side side, Kind kind, BodyDriver.@com.legend.base.Nullable WrappedSide wrapped,
@@ -245,7 +246,16 @@ public final class JudgePlans {
                 throw new com.legend.error.NotImplementedException("a printed side whose operand the compiler"
                         + " answered: nothing was fetched to print");
             }
-            return new PlannedSide(p.side(), p.kind(), p.wrapped(), p.answered(), p.root(), p.schema(), note.value());
+            // what the side answers is the marker function's own type, one function per answer
+            com.legend.testexecutionplan.SideShape.Print.Answers answers = switch (
+                    com.legend.builtin.NativeFn.DoorsPrint.of(marked.callee().id()).orElseThrow()) {
+                case TEXT -> com.legend.testexecutionplan.SideShape.Print.Answers.TEXT;
+                case LINES -> com.legend.testexecutionplan.SideShape.Print.Answers.LINES;
+                case INTEGER -> com.legend.testexecutionplan.SideShape.Print.Answers.INTEGER;
+                case BOOLEAN -> com.legend.testexecutionplan.SideShape.Print.Answers.BOOLEAN;
+            };
+            return new PlannedSide(p.side(), p.kind(), p.wrapped(), p.answered(), p.root(), p.schema(),
+                    new com.legend.testexecutionplan.SideShape.Print(answers, note.value()));
         }
         BodyDriver.PlannedValue pv = BodyDriver.planHostSide(value, letPrefix, specs, env, identity, fold, hook);
         BodyDriver.WrappedSide side = pv.side();

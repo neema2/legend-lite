@@ -46,12 +46,27 @@ public interface EdgeHearing {
     // assertSameElements of its lines, edge.UpstreamPrints; the two texts are the verdict on every route, S131 and
     // S132's tolerant comparison gone)
 
-    /** A side a door took a print off, printed (AGENTS.md, "the print rule"; the user, 2026-11-28: "get typed results
-     *  back to the host java judge that would then print all the presentation stuff in java"): what upstream prints
-     *  for the side's typed {@code rows}, by the edge's note {@code print} (which print, which string functions after
-     *  it) -- a String, its lines as a list, or the Integer or Boolean the functions answer. The edge prints; it
-     *  compares nothing. The product's hearing refuses it by name. */
-    Object printed(String print, List<com.legend.executionplan.ExecutionPlan.Column> columns, List<List<Object>> rows);
+    // A SIDE A DOOR TOOK A PRINT OFF, PRINTED (AGENTS.md, "the print rule"; the user, 2026-11-28: "get typed results
+    // back to the host java judge that would then print all the presentation stuff in java"): what upstream prints
+    // for the side's typed rows -- its columns with their types, its rows of typed values -- by the edge's note of
+    // which print it was and which string functions followed. One member per answer, the one the plan states for the
+    // side (SideShape.Print.Answers; the door's four marker functions), so each is typed in and out (the user,
+    // 2026-11-29, of this hook: "okay makes sense at least make it all strongly typed both ways in and out"). The edge
+    // prints; it compares nothing. The product's hearing refuses each by name.
+
+    /** The side's text. */
+    String printedText(String note, List<com.legend.executionplan.ExecutionPlan.Column> columns, List<List<Object>> rows);
+
+    /** The side's text as its lines, or the pieces a final {@code split} cuts it into. */
+    List<String> printedLines(String note, List<com.legend.executionplan.ExecutionPlan.Column> columns,
+            List<List<Object>> rows);
+
+    /** The Integer the string functions after the print answer over the side's text (a length, an index). */
+    long printedInteger(String note, List<com.legend.executionplan.ExecutionPlan.Column> columns, List<List<Object>> rows);
+
+    /** The Boolean the string functions after the print answer over the side's text. */
+    boolean printedBoolean(String note, List<com.legend.executionplan.ExecutionPlan.Column> columns,
+            List<List<Object>> rows);
 
     /** The host judge's behaviours (census C1's step 2c, 2026-11-17): the product's {@link LiteHostForms#STRICT},
      *  compiled legend-pure's at the edge. */

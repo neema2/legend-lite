@@ -192,6 +192,23 @@ class UpstreamPrintsTest {
         assertEquals(com.legend.builtin.NativeFn.Verdict.ASSERT_EQUALS, com.legend.builtin.NativeFn.Verdict.of(
                 com.legend.compiler.spec.typed.Calls.calleeIdOf(meant.body().get(1))).orElseThrow());
         assertEquals(1, markers(meant).size());
+        // ...with the assert's message, which is the assertEquals's as written; and through the let it is bound to
+        com.legend.TypedQuery messaged = UpstreamPrints.marked(typed(ctx,
+                let + "assert($r->toString() == 'x', 'the table');"));
+        TypedNativeCall equals = (TypedNativeCall) messaged.body().get(1);
+        assertEquals(com.legend.builtin.NativeFn.Verdict.ASSERT_EQUALS, com.legend.builtin.NativeFn.Verdict.of(
+                com.legend.compiler.spec.typed.Calls.calleeIdOf(equals)).orElseThrow());
+        assertEquals(3, equals.args().size());
+        assertTrue(equals.args().get(2) instanceof TypedCString m && m.value().equals("the table"));
+        com.legend.TypedQuery bound = UpstreamPrints.marked(typed(ctx,
+                let + "let same = $r->toString() == 'x'; assert($same);"));
+        assertEquals(com.legend.builtin.NativeFn.Verdict.ASSERT_EQUALS, com.legend.builtin.NativeFn.Verdict.of(
+                com.legend.compiler.spec.typed.Calls.calleeIdOf(bound.body().get(2))).orElseThrow());
+        assertEquals(1, markers(bound).size());
+        // a name the comparison reads, bound again before the assert: left as written
+        com.legend.TypedQuery rebound = typed(ctx,
+                let + "let same = $r->toString() == 'x'; let r = " + REL + "->limit(1); assert($same);");
+        assertSame(rebound, UpstreamPrints.marked(rebound));
         // a literal Float's print: legend-pure's text, written here; nothing is fetched for it
         com.legend.TypedQuery literal = UpstreamPrints.marked(typed(ctx, "|assertEquals('x', 1.0E-7->toString());"));
         assertTrue(markers(literal).isEmpty());
@@ -226,6 +243,20 @@ class UpstreamPrintsTest {
         assertEquals(com.legend.builtin.Pure.Lite.PRINTED_LINES, markers(marked).get(0).callee().qualifiedName());
         com.legend.TypedQuery eq = typed(ctx, "|" + GROUPED + " assertEq('x', $g->toString());");
         assertSame(eq, UpstreamPrints.marked(eq), "an unordered table under another assert");
+        // an assertEquals that carries a message: the same, its message kept (the user, 2026-11-29: "A6 okay")
+        com.legend.TypedQuery messaged = UpstreamPrints.marked(typed(ctx,
+                "|" + GROUPED + " assertEquals('#TDS\n   name,n\n   A,1\n   B,1\n#', $g->toString(), 'the groups');"));
+        TypedNativeCall same = (TypedNativeCall) messaged.body().get(1);
+        assertEquals(com.legend.builtin.NativeFn.Verdict.ASSERT_SAME_ELEMENTS, com.legend.builtin.NativeFn.Verdict.of(
+                com.legend.compiler.spec.typed.Calls.calleeIdOf(same)).orElseThrow());
+        assertEquals(3, same.args().size());
+        assertTrue(same.args().get(2) instanceof TypedCString m && m.value().equals("the groups"));
+        // a joined golden the column count does not divide (a cell that holds the separator: A,x is one cell of two
+        // columns' rows) cannot be cut back into the table's rows: left as written, lite's text in the database's order
+        // -- a failure where the orders differ, never a pass that should not be (recorded: the burn-down list's A7)
+        com.legend.TypedQuery uncut = typed(ctx, "|" + GROUPED
+                + " assertEquals('#TDS,   name,n,   A,x,1,   B,1,#', $g->toString()->replace('\n', ','));");
+        assertSame(uncut, UpstreamPrints.marked(uncut), "a joined golden the column count does not divide");
     }
 
     @Test
@@ -248,9 +279,15 @@ class UpstreamPrintsTest {
                     let + "assertEq('" + text + "', $r->toString());",
                     // the text's pieces: legend-pure's split, in Java
                     let + "assertEquals(['#TDS', '   id,name', '   1,A', '   2,B', '#'], $r->toString()->split('\n'));",
+                    // a + with literal Strings around the text: the print rule's item 4, in Java
+                    let + "assertEquals('<" + text + ">', '<' + $r->toString() + '>');",
+                    let + "assertEquals('<<" + text + "', '<' + ('<' + $r->toString()));",
+                    let + "assertEquals(" + (text.length() + 2) + ", ($r->toString() + '..')->length());",
                     // an assert of an equality is the assertEquals it means, either way round
                     let + "assert($r->toString() == '" + text + "');",
-                    let + "assert('" + text + "' == $r->toString());")) {
+                    let + "assert('" + text + "' == $r->toString());",
+                    let + "assert($r->toString() == '" + text + "', 'the table');",
+                    let + "let same = $r->toString() == '" + text + "'; assert($same);")) {
                 run(UpstreamPrints.marked(typed(ctx, body)), c);
             }
             // a golden that is not the text fails, by the assert it is
@@ -262,6 +299,8 @@ class UpstreamPrintsTest {
                     let + "assert($r->toString() == 'not the text');")), c));
             assertThrows(com.legend.error.AssertFailed.class, () -> run(UpstreamPrints.marked(typed(ctx,
                     let + "assertEquals(['#TDS'], $r->toString()->split('\n'));")), c));
+            assertThrows(com.legend.error.AssertFailed.class, () -> run(UpstreamPrints.marked(typed(ctx,
+                    let + "assertEquals('" + text + "', '<' + $r->toString());")), c));
         }
     }
 

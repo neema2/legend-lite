@@ -29,8 +29,8 @@ import java.util.Set;
  *       body's own lets, and nothing is inlined, rebound or run;</li>
  *   <li><b>the rest is lite's.</b> The test planner plans the operand as it plans any side
  *       ({@code testplan.JudgePlans.plannedSide}); where the run shapes the sides for the host judge it hands the
- *       side's typed rows to the edge, which prints them ({@code testexec.EdgeHearing.printed},
- *       {@link PrintedSides#print}); the host judge then judges the assert it was given.</li>
+ *       side's typed rows to the edge, which prints them ({@code testexec.EdgeHearing}'s four {@code printed...}
+ *       members, one per answer; {@link PrintedSides}); the host judge then judges the assert it was given.</li>
  * </ul>
  *
  * <p>A LITERAL's print ({@code 134.21e6->toString()}) is written here: a fact of the program, nothing fetched.
@@ -38,8 +38,8 @@ import java.util.Set;
  * <p>A printed table whose row order the program does not define (a store read with no sort, past a grouping, a join,
  * a union) arrives in the database's order. Where an {@code assertEquals} compares it with a golden written as
  * literals, the assert becomes {@code assertSameElements} of the golden's lines and the side's lines (B3 step 4's
- * printed tables: upstream compared such a text's lines as a multiset, register S131). Under any other assert it is
- * left as written.
+ * printed tables: upstream compared such a text's lines as a multiset, register S131), its message kept where it
+ * carries one. Under any other assert it is left as written.
  *
  * <p>An {@code assert} of an equality with a print on one side ({@code assert($t->toString() == '...')}) is the
  * {@code assertEquals} it means, and is marked as one ({@link #comparisonItMeans}).
@@ -229,13 +229,28 @@ public final class UpstreamPrints {
      *  'end of chain' pattern no?"). The comparison is the assert's whole meaning, so the print inside it is as much at
      *  the end as an {@code assertEquals}'s own argument; left as written, the database would compute the equality
      *  over lite's text. The host judge compares the two sides, as it does for any {@code assertEquals}; the edge
-     *  compares nothing. An {@code assert} with a message, and a comparison reached through a let, are left as
-     *  written. */
+     *  compares nothing. The assert's message (a text, a function, or a format with its values) is the
+     *  {@code assertEquals}'s, as written: the two take the same forms. A comparison bound by a {@code let} the assert
+     *  reads is read through it where no name the comparison reads is bound again before the assert; else the assert
+     *  is left as written. */
     private static @com.legend.base.Nullable TypedSpec comparisonItMeans(TypedNativeCall call,
             com.legend.TypedQuery typed, Rebuilt b) {
         if (com.legend.builtin.NativeFn.Verdict.of(com.legend.compiler.spec.typed.Calls.calleeIdOf(call))
-                .orElse(null) != com.legend.builtin.NativeFn.Verdict.ASSERT || call.args().size() != 1
-                || !(call.args().get(0) instanceof TypedNativeCall eq) || eq.args().size() != 2
+                .orElse(null) != com.legend.builtin.NativeFn.Verdict.ASSERT || call.args().isEmpty()) {
+            return null;
+        }
+        // the condition where it stands, or the value of the lets it is bound to, with the lets before it
+        TypedSpec condition = call.args().get(0);
+        List<TypedSpec> scope = b.lets;
+        while (condition instanceof com.legend.compiler.spec.typed.TypedVariable v) {
+            int at = lastBinding(v.name(), scope, scope.size());
+            if (at < 0) {
+                return null;
+            }
+            condition = ((TypedLet) scope.get(at)).value();
+            scope = scope.subList(0, at);
+        }
+        if (!(condition instanceof TypedNativeCall eq) || eq.args().size() != 2
                 // a door's own equality stands for lite's (builtin.Comparisons): recognised by the name it stands for
                 || !com.legend.builtin.Pure.EQUAL__ANY_MANY__ANY_MANY.qualifiedName().equals(
                         com.legend.builtin.Comparisons.name(eq.callee().qualifiedName()))) {
@@ -243,7 +258,7 @@ public final class UpstreamPrints {
         }
         int print = -1;
         for (int side = 0; side < 2 && print < 0; side++) {
-            PrintedRelations.Side p = reached(eq.args().get(side), true, b.lets).print();
+            PrintedRelations.Side p = reached(eq.args().get(side), true, scope).print();
             if (p != null) {
                 print = side;
             }
@@ -251,15 +266,41 @@ public final class UpstreamPrints {
         if (print < 0) {
             return null;
         }
-        TypedSpec expected = eq.args().get(1 - print);
-        TypedSpec actual = eq.args().get(print);
-        TypedSpec equals = typed.specs().typeExpression(new com.legend.protocol.spec.AppliedFunction(
-                com.legend.builtin.NativeFn.Verdict.ASSERT_EQUALS.fqn(),
-                List.of(new com.legend.protocol.spec.Variable(OPERAND + "Expected", null, null, null),
-                        new com.legend.protocol.spec.Variable(OPERAND + "Actual", null, null, null)),
-                List.of(), call.pos(), false, false, false),
-                java.util.Map.of(OPERAND + "Expected", expected.info(), OPERAND + "Actual", actual.info()));
-        return placed(equals, java.util.Map.of(OPERAND + "Expected", expected, OPERAND + "Actual", actual));
+        if (scope != b.lets) {
+            // read through a let: the two sides move to the assert, so each name they read must mean there what it
+            // meant at the let
+            for (String name : com.legend.compiler.spec.typed.FreeVars.of(eq)) {
+                if (lastBinding(name, b.lets, scope.size()) != lastBinding(name, b.lets, b.lets.size())) {
+                    return null;
+                }
+            }
+        }
+        return withSides(typed, call, com.legend.builtin.NativeFn.Verdict.ASSERT_EQUALS, 1,
+                new com.legend.protocol.spec.Variable(OPERAND + "Expected", null, null, null),
+                new com.legend.protocol.spec.Variable(OPERAND + "Actual", null, null, null),
+                java.util.Map.of(OPERAND + "Expected", eq.args().get(1 - print), OPERAND + "Actual",
+                        eq.args().get(print)));
+    }
+
+    /** {@code call} as an assert of {@code verdict} over the two sides {@code first} and {@code second}, each a name
+     *  or an expression over names that {@code sides} gives their typed expressions for, with {@code call}'s own
+     *  arguments from {@code from} on kept after them as written: its message. The asserts take the same message
+     *  forms (a text, a function, a format with its values), so the message is the new assert's unchanged. */
+    private static TypedSpec withSides(com.legend.TypedQuery typed, TypedNativeCall call,
+            com.legend.builtin.NativeFn.Verdict verdict, int from,
+            com.legend.protocol.spec.ValueSpecification first, com.legend.protocol.spec.ValueSpecification second,
+            java.util.Map<String, TypedSpec> sides) {
+        List<com.legend.protocol.spec.ValueSpecification> args = new ArrayList<>(List.of(first, second));
+        java.util.Map<String, TypedSpec> by = new java.util.HashMap<>(sides);
+        for (int i = from; i < call.args().size(); i++) {
+            String name = OPERAND + "Message" + (i - from);
+            args.add(new com.legend.protocol.spec.Variable(name, null, null, null));
+            by.put(name, call.args().get(i));
+        }
+        java.util.Map<String, com.legend.compiler.element.type.ExprType> types = new java.util.HashMap<>();
+        by.forEach((name, e) -> types.put(name, e.info()));
+        return placed(typed.specs().typeExpression(new com.legend.protocol.spec.AppliedFunction(verdict.fqn(), args,
+                List.of(), call.pos(), false, false, false), types), by);
     }
 
     /** {@code e} with each name of {@code by} replaced by its expression. */
@@ -378,7 +419,7 @@ public final class UpstreamPrints {
             Rebuilt b) {
         List<TypedSpec> lets = b.lets;
         if (com.legend.builtin.NativeFn.Verdict.of(com.legend.compiler.spec.typed.Calls.calleeIdOf(call))
-                .orElse(null) != com.legend.builtin.NativeFn.Verdict.ASSERT_EQUALS || call.args().size() != 2) {
+                .orElse(null) != com.legend.builtin.NativeFn.Verdict.ASSERT_EQUALS || call.args().size() < 2) {
             return null;
         }
         for (int side = 0; side < 2; side++) {
@@ -425,11 +466,9 @@ public final class UpstreamPrints {
             }
             com.legend.protocol.spec.ValueSpecification g = new com.legend.protocol.spec.PureCollection(literals);
             com.legend.protocol.spec.ValueSpecification m = markerCall(printed, true, call);
-            TypedSpec same = typed.specs().typeExpression(new com.legend.protocol.spec.AppliedFunction(
-                    com.legend.builtin.NativeFn.Verdict.ASSERT_SAME_ELEMENTS.fqn(),
-                    side == 0 ? List.of(m, g) : List.of(g, m), List.of(), call.pos(), false, false, false),
-                    java.util.Map.of(OPERAND, printed.relation().info()));
-            return operandPlaced(same, operandAt(r, b));
+            // the assert's message, where it carries one, is the new assert's (the same forms)
+            return withSides(typed, call, com.legend.builtin.NativeFn.Verdict.ASSERT_SAME_ELEMENTS, 2,
+                    side == 0 ? m : g, side == 0 ? g : m, java.util.Map.of(OPERAND, operandAt(r, b)));
         }
         return null;
     }

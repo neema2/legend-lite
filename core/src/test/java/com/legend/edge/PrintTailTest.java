@@ -25,11 +25,12 @@ class PrintTailTest {
      *  computes a length, an index or a true/false over text the edge printed): "yes should add guard". {@code split}
      *  since 2026-11-29 (the user, of {@code toCSV()->split(...)}: "isn't that exactly the same as the replace
      *  shape?"; it answers a list, which a test body's printed side can be since the print rule). {@code +} with
-     *  literal Strings is not a member. */
+     *  literal Strings ({@code Joined}) since 2026-11-29 too: the print rule's item 4 as the user ruled it (AGENTS.md,
+     *  "{@code +} with literals"). */
     @Test
     void theClosedSetIsExactlyThese() {
-        assertEquals(new TreeSet<>(List.of("Contains", "EndsWith", "IndexOf", "Length", "Replace", "Split", "StartsWith",
-                "Trim")),
+        assertEquals(new TreeSet<>(List.of("Contains", "EndsWith", "IndexOf", "Joined", "Length", "Replace", "Split",
+                "StartsWith", "Trim")),
                 new TreeSet<>(Arrays.stream(PrintTail.class.getPermittedSubclasses()).map(Class::getSimpleName)
                         .toList()));
     }
@@ -47,6 +48,10 @@ class PrintTailTest {
         assertEquals(List.of("abc"), new PrintTail.Split(",").applied("abc"));
         assertEquals(PrintTail.STRINGS, PrintTail.answers(List.of(new PrintTail.Trim(), new PrintTail.Split(","))));
         assertEquals("xax", new PrintTail.Replace("", "x").applied("a"));
+        // a + with literals: the literals before the text and after it, as written
+        assertEquals("<a>", new PrintTail.Joined("<", ">").applied("a"));
+        assertEquals("a", new PrintTail.Joined("", "").applied("a"));
+        assertEquals("String", PrintTail.answers(List.of(new PrintTail.Joined("x", ""))));
         // length: UTF-16 units (a character outside the basic plane counts two, as legend-pure's String.length does)
         assertEquals(3L, new PrintTail.Length().applied("a😀"));
         assertEquals(0L, new PrintTail.Length().applied(""));
