@@ -505,6 +505,7 @@ public final class Lowerer {
         if (n.args().size() != 2) {
             return null;
         }
+        refuseVariantsHoldingAnObject(n);
         SqlExpr formed = sameElementsByForm(n, columns);
         if (formed != null) {
             return formed;   // (containers and objects: by their comparable forms, the planner's statement first)
@@ -550,6 +551,14 @@ public final class Lowerer {
                 // them, in any order
                 return SqlExpr.Call.of(SqlFn.SAME_IN_ANY_ORDER, l, r);
             }
+            if ((la == null) != (lb == null) && Equalities.variantList(la != null ? r : l)) {
+                // a written list of mixed kinds beside a list on the variant carrier (a grid's untyped cells, which
+                // are read on that lane and no other): the written list as the variants it holds, the two in any
+                // order, as two variant lists are compared. Until 2026-11-29 only the planner's whole-side statement
+                // read this pair; with that statement gone it was refused (core's TaggedListTest, three bodies)
+                return SqlExpr.Call.of(SqlFn.SAME_IN_ANY_ORDER, la != null ? TaggedLists.asVariantList(la) : l,
+                        lb != null ? TaggedLists.asVariantList(lb) : r);
+            }
             String kind = la == null && lb == null ? null : EqTagged.oneKindOf(la != null ? right : left);
             SqlExpr other = la != null ? r : l;
             return kind == null || !Equalities.aList(other) ? null
@@ -592,6 +601,52 @@ public final class Lowerer {
         if (instanceKeysOf == null) {
             return null;
         }
+        refuseVariantsHoldingAnObject(n);
+        try {
+            return byForms(n, columns);
+        } catch (EqForm.NoForm none) {
+            // (an object whose key has no canonical text: the call's own rule, as before the forms stood -- the
+            // landed behaviour, which six corpus tests of the SQL printer's own model pass by; phase 0 of the plan
+            // of 2026-11-29, a revert. Phase 4 gives such a key its rule)
+            return null;
+        }
+    }
+
+    /** A written list the SQL carries as variants (its elements meet at Any, or at a class with no one layout) that
+     *  holds an object or a container, under a comparing function: REFUSED BY NAME. Each element is carried as its
+     *  JSON, and JSON is not what an object is compared by (its class and keys; its identity). Measured 2026-11-29
+     *  without this: {@code [^Q(id=1), 'x'] == [^Q(id=1), 'x']} answered false, and so did contains, indexOf,
+     *  hasSameElements and removeDuplicates; the landed code refused the comparison when it ran. The rule that
+     *  answers it is phase 4's. A list of objects of ONE class an author upcast to Any is compared by their forms
+     *  ({@link EqSame#objectsUnderAny}). */
+    private void refuseVariantsHoldingAnObject(TypedNativeCall n) {
+        String callee = com.legend.builtin.Comparisons.name(n.callee().qualifiedName());
+        boolean compares = isFamily(n, Pure.AT_BOOLEAN_EQUAL)
+                || Pure.AT_LEGEND_LITE_HAS_SAME_ELEMENTS.contains(n.callee().id())
+                || EqSame.IN.equals(callee) || EqSame.CONTAINS.equals(callee) || EqSame.INDEX_OF.equals(callee)
+                || EqSame.IS_DISTINCT.equals(callee) || EqSame.REMOVE_DUPLICATES.equals(callee)
+                || EqSame.DISTINCT.equals(callee);
+        if (!compares) {
+            return;
+        }
+        for (TypedSpec side : n.args()) {
+            TypedSpec at = EqForm.held(side);
+            while (at instanceof TypedFilter kept) {
+                at = kept.source();
+            }
+            if (at instanceof TypedCollection c && c.info().type() instanceof Type.ClassType ct
+                    && !PlatformTypes.isVariant(ct) && !PlatformTypes.isNil(ct) && classLayout.apply(ct).isEmpty()
+                    && c.elements().stream().anyMatch(EqForm::comparedByForm)
+                    && EqSame.objectsUnderAny(side) == null) {
+                throw new NotImplementedException(callee.substring(callee.lastIndexOf(':') + 1) + " over a list that"
+                        + " holds an object or a container beside values of other types: no rule compares it yet"
+                        + " (each element is carried as its JSON, which is not what an object is compared by) --"
+                        + " compare the objects and the other values apart");
+            }
+        }
+    }
+
+    private @com.legend.base.Nullable SqlExpr byForms(TypedNativeCall n, ColumnResolver columns) {
         if (objectsUnderAny(n)) {
             return EqSame.sameObjectLists(n.args().get(0), scalar(n.args().get(0), columns), n.args().get(1),
                     scalar(n.args().get(1), columns), instanceKeysOf, this::sqlTypeOf);
@@ -4215,17 +4270,10 @@ public final class Lowerer {
                     // element in its own channel, the kinds as types, nothing spelled; a one-element collection
                     // the tagged value itself
                     java.util.List<SqlExpr> lowered = new java.util.ArrayList<>(c.elements().size());
-                    java.util.List<@com.legend.base.Nullable SqlExpr> forms =
-                            new java.util.ArrayList<>(c.elements().size());
                     for (TypedSpec el : c.elements()) {
-                        SqlExpr value = EqTagged.withItsKind(el, scalar(el, columns));
-                        lowered.add(value);
-                        // (an object, a Pair, a List or a map among the elements: its comparable form's text beside
-                        // it, so the list compares it as it is compared anywhere -- MixedEncoding.ANY)
-                        forms.add(instanceKeysOf != null && Stamps.exactlyOne(el) && EqForm.comparedByForm(el)
-                                ? EqForm.formText(value, el.info().type(), instanceKeysOf, this::sqlTypeOf) : null);
+                        lowered.add(EqTagged.withItsKind(el, scalar(el, columns)));
                     }
-                    SqlExpr.TaggedList tl = MixedEncoding.taggedList(c, lowered, forms);
+                    SqlExpr.TaggedList tl = MixedEncoding.taggedList(c, lowered);
                     if (tl != null) {
                         yield ValueCollections.c1Singleton(c) ? tl.element(new SqlExpr.IntLit(1)) : tl;
                     }

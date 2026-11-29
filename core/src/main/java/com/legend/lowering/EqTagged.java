@@ -261,31 +261,4 @@ public final class EqTagged {
         return new SqlExpr.Case(whens, null, SqlExpr.Reason.CARRIER);
     }
 
-    /** The value an element of channel {@code k} is COMPARED by at {@code position}: its own; or, for an element
-     *  compared by its form ({@link MixedEncoding#ANY}: an object, a Pair, a List, a map), the form the list carries
-     *  beside it ({@link MixedEncoding#ANY_FORM}). The one place a comparison of two elements reads a channel. */
-    static SqlExpr comparedAt(SqlExpr.TaggedList tl, int k, SqlExpr position) {
-        if (!MixedEncoding.ANY.equals(tl.channels().get(k).kind())) {
-            return tl.channelAt(k, position);
-        }
-        for (int f = 0; f < tl.channels().size(); f++) {
-            if (MixedEncoding.ANY_FORM.equals(tl.channels().get(f).kind())) {
-                return tl.channelAt(f, position);
-            }
-        }
-        throw new IllegalStateException("a list holding a value compared by its form carries no form channel");
-    }
-
-    /** {@link #comparedAt} of a tagged value's candidate {@code i}. */
-    static SqlExpr compared(SqlExpr.Tagged x, int i) {
-        if (!MixedEncoding.ANY.equals(x.candidates().get(i).kind())) {
-            return x.candidates().get(i).value();
-        }
-        for (SqlExpr.Tagged.Candidate c : x.candidates()) {
-            if (MixedEncoding.ANY_FORM.equals(c.kind())) {
-                return c.value();
-            }
-        }
-        throw new IllegalStateException("a value compared by its form carries no form");
-    }
 }

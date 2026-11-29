@@ -181,38 +181,6 @@ public final class EqForm {
                 && holder.arguments().stream().anyMatch(EqForm::holdsAUserClass);
     }
 
-    /** Whether the text of {@code t}'s form says what each value it holds IS: an object's does (its class and its
-     *  keys, each key by its value); a List's or a map's only where everything it holds, at every depth, does. A
-     *  plain value's print says no type (the String {@code '1'} and the Integer {@code 1} print alike). */
-    private static boolean printsWhatItHolds(Type t) {
-        return anObject(t) || t instanceof Type.GenericType holder
-                && (com.legend.compiler.element.type.PlatformTypes.isListCarrier(t)
-                        || com.legend.compiler.element.type.PlatformTypes.isMapCarrier(t))
-                && holder.arguments().stream().allMatch(EqForm::printsWhatItHolds);
-    }
-
-    /** {@link #form} as ONE TEXT, for a value held among values of other kinds (a mixed list's element): a Pair by
-     *  the text of its two values as its keys' text writes them (a Decimal by its number, whatever scale it was
-     *  written at), any other form's own text. */
-    static SqlExpr formText(SqlExpr value, Type t,
-            java.util.function.Function<Type, com.legend.compiler.element.@com.legend.base.Nullable EqualityKeys> keysOf,
-            java.util.function.Function<Type, com.legend.sql.SqlType> sqlTypeOf) {
-        com.legend.compiler.element.EqualityKeys keys = com.legend.compiler.element.type.PlatformTypes.isPairCarrier(t)
-                ? keysOf.apply(t) : null;
-        com.legend.sql.SqlType layout = stated(value);
-        SqlExpr text = keys == null || layout == null ? null
-                : CanonicalRenderSql.instanceEqualityCanon(value, keys, keys.classFqn(), layout);
-        if (text == null && !printsWhatItHolds(t)) {
-            // (the second audit's M-3, 2026-11-29: the database's print of a List of plain values drops their
-            // types and keeps a Decimal's scale -- [list(['1']), 'x'] == [list([1]), 'x'] answered true)
-            throw new com.legend.error.NotImplementedException("a List or a map of plain values held among values of"
-                    + " other kinds (a mixed list's element) has no comparable text yet: the database's print of it"
-                    + " says neither what type each value is nor a Decimal by its number");
-        }
-        return new SqlExpr.Cast(text != null ? text : form(value, t, keysOf, sqlTypeOf),
-                com.legend.sql.SqlType.Scalar.VARCHAR, SqlExpr.Reason.OPERATOR);
-    }
-
     /** THE COMPARABLE FORM of a value of type {@code t} (the design's table): an object of a keyed class its
      *  run-time class and its keys, of a keyless class its identity; a Pair the forms of its two values; a list the
      *  forms of its elements; a map its entries' forms in one order; any other value itself. Two values are the
@@ -268,10 +236,17 @@ public final class EqForm {
         SqlExpr text = CanonicalRenderSql.instanceEqualityCanon(value, keys, keys.classFqn(),
                 own != null ? own : sqlTypeOf.apply(t));
         if (text == null) {
-            throw new com.legend.error.NotImplementedException("equal over objects whose key has no canonical form"
-                    + " here");
+            throw new NoForm();
         }
         return new SqlExpr.Cast(text, com.legend.sql.SqlType.Scalar.VARCHAR, SqlExpr.Reason.OPERATOR);
+    }
+
+    /** An object whose key has no canonical text (a key its layout does not hold, a leaf of no kind): a refusal by
+     *  name, unless the rule that asked answers as it did before the forms stood ({@code Lowerer.comparedByForms}). */
+    static final class NoForm extends com.legend.error.NotImplementedException {
+        NoForm() {
+            super("equal over objects whose key has no canonical form here");
+        }
     }
 
     /** Whether {@code side} is ONE map (at most one value, typed a map): what is compared as the value it is. A
