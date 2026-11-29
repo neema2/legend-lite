@@ -214,6 +214,7 @@ class SqlFnSortedTest {
             // 2026-11-25 on H2's lateral): the conjuncts a lateral's filter is split into are joined again by AND, for
             // the join's ON and for what stays inside -- a shape rearranged, nothing computed
             Map.entry("AND", Set.of(
+                    "com.legend.lowering.EqNot",   // 2026-11-29, phase 3: != and not(==) moved whole from NullSemantics to the equality classes
                     "com.legend.lowering.EqSame", "com.legend.lowering.EqTagged",   // 2026-11-29, the clean equality (lowering/Eq*): the product's one comparison rule's own classes write it -- the plan of that day, phase 0; the old writers leave as phases 2 and 3 delete them
                     "com.legend.lowering.SideEqualities",   // 2026-11-27, the edition program's step 6: the judge's comparison of two sides is the product's equality, moved from VerdictSql as it stood
                     "com.legend.sql.dialect.CorrelatedFiltersAsJoins",
@@ -284,6 +285,7 @@ class SqlFnSortedTest {
             // compatibility doors' comparison rules are one file; the equality a built date's written precision
             // writes (a text against a literal's text) moved there from Equalities as it stood, no SQL changed
             Map.entry("EQUAL", Set.of(
+                    "com.legend.lowering.EqNot",   // 2026-11-29, phase 3: != and not(==) moved whole from NullSemantics to the equality classes
                     "com.legend.lowering.EqMember",   // 2026-11-29, phase 3: contains, in and indexOf moved whole from Scalars to the equality classes
                     "com.legend.lowering.EqForm",   // 2026-11-29: two dates bound for an assert, by their forms (sameBoundDates), moved from Equalities
                     "com.legend.lowering.EqOverRows", "com.legend.lowering.EqSame", "com.legend.lowering.EqTagged",   // 2026-11-29, the clean equality (lowering/Eq*): the product's one comparison rule's own classes write it -- the plan of that day, phase 0; the old writers leave as phases 2 and 3 delete them
@@ -303,7 +305,7 @@ class SqlFnSortedTest {
                     "com.legend.lowering.KeyedPivot", "com.legend.lowering.ListEncodings",
                     "com.legend.lowering.ListRules",
                     "com.legend.lowering.LiteralSpelling", "com.legend.lowering.Lowerer",
-                    "com.legend.lowering.MixedEncoding", "com.legend.lowering.NullSemantics",
+                    "com.legend.lowering.MixedEncoding",
                     "com.legend.lowering.RelationPredicates", "com.legend.lowering.Scalars",
                     "com.legend.lowering.SnapshotEnvelope", "com.legend.lowering.SqlPostProcessors",
                     "com.legend.lowering.TaggedLists", "com.legend.lowering.ToOneGuard",
@@ -350,6 +352,7 @@ class SqlFnSortedTest {
                     "com.legend.lowering.TaggedLists",
                     "com.legend.sql.EnumValueTables", "com.legend.sql.dialect.FloatShortestText")),
             Map.entry("IS_NOT_NULL", Set.of(
+                    "com.legend.lowering.EqNot",   // 2026-11-29, phase 3: != and not(==) moved whole from NullSemantics to the equality classes
                     "com.legend.lowering.SideEqualities",   // 2026-11-27, the edition program's step 6: the judge's comparison of two sides is the product's equality, moved from VerdictSql as it stood
                     "com.legend.lowering.CheckedEnvelope", "com.legend.lowering.CollectionLanes",
                     "com.legend.sql.ExistsJoins", "com.legend.lowering.Fold",
@@ -363,6 +366,7 @@ class SqlFnSortedTest {
             // IS_NULL: + lowering.AsWritten (2026-11-28, step 6B's slice 7, as EQUAL above): a door's equality against
             // the written [] is the other side's absence, a line that stood in the shared equality rule
             Map.entry("IS_NULL", Set.of(
+                    "com.legend.lowering.EqNot",   // 2026-11-29, phase 3: != and not(==) moved whole from NullSemantics to the equality classes
                     "com.legend.lowering.EqOverRows",   // 2026-11-29: one value against a list of Decimals bound from rows (oneBesideAList)
                     "com.legend.lowering.AsWritten",
                     "com.legend.lowering.Equalities",
@@ -372,7 +376,7 @@ class SqlFnSortedTest {
                     "com.legend.lowering.Coercions", "com.legend.lowering.CollectionLanes",
                     "com.legend.sql.ExistsJoins", "com.legend.lowering.Fold",
                     "com.legend.lowering.ListEncodings", "com.legend.lowering.LiteralSpelling",
-                    "com.legend.lowering.MixedEncoding", "com.legend.lowering.NullSemantics",
+                    "com.legend.lowering.MixedEncoding",
                     "com.legend.lowering.Scalars", "com.legend.lowering.VariantShapes",
                     "com.legend.lowering.VerdictSql", "com.legend.sql.dialect.AsOfAsPick",
                     "com.legend.sql.dialect.CarrierStrategies", "com.legend.sql.dialect.CellTexts",
@@ -418,10 +422,11 @@ class SqlFnSortedTest {
             // went with stage B's B2b S5c (a TDS's csv refused by name in the product until the user's ruling of 2026-11-25, S405, a last step's printed by the doors' Java
             // printer); the product's writers keep theirs)
             Map.entry("NOT", Set.of(
+                    "com.legend.lowering.EqNot",   // 2026-11-29, phase 3: != and not(==) moved whole from NullSemantics to the equality classes
                     "com.legend.lowering.EqTagged",   // 2026-11-29, the clean equality (lowering/Eq*): the product's one comparison rule's own classes write it -- the plan of that day, phase 0; the old writers leave as phases 2 and 3 delete them
                     "com.legend.lowering.SideEqualities",   // 2026-11-27, the edition program's step 6: the judge's comparison of two sides is the product's equality, moved from VerdictSql as it stood
                     "com.legend.lowering.CheckedEnvelope", "com.legend.sql.ExistsJoins",
-                    "com.legend.lowering.Lowerer", "com.legend.lowering.NullSemantics",
+                    "com.legend.lowering.Lowerer",
                     "com.legend.lowering.RelationPredicates", "com.legend.lowering.Scalars",
                     "com.legend.lowering.TaggedLists", "com.legend.lowering.VerdictSql",
                     "com.legend.sql.EnumValueTables", "com.legend.sql.dialect.CarrierStrategies",
@@ -430,17 +435,17 @@ class SqlFnSortedTest {
             // NOT_EQUAL: + sql.dialect.SameValuesForm (2026-11-22, item 3's S4, by the user's word that day ("Yes on list compare",
             // then "Yes, add it"): the portable form of two sides' values the same, moved from VerdictSql into the dialect)
             Map.entry("NOT_EQUAL", Set.of(
+                    "com.legend.lowering.EqNot",   // 2026-11-29, phase 3: != and not(==) moved whole from NullSemantics to the equality classes
                     "com.legend.sql.dialect.SameValuesForm",
-                    "com.legend.lowering.CollectionLanes", "com.legend.lowering.DateCtorRule",
-                    "com.legend.lowering.NullSemantics", "com.legend.lowering.Scalars", "com.legend.sql.EnumValueTables",
+                    "com.legend.lowering.CollectionLanes", "com.legend.lowering.DateCtorRule", "com.legend.lowering.Scalars", "com.legend.sql.EnumValueTables",
                     "com.legend.testdatagen.TestDataPlanner")),
             Map.entry("OR", Set.of(
+                    "com.legend.lowering.EqNot",   // 2026-11-29, phase 3: != and not(==) moved whole from NullSemantics to the equality classes
                     "com.legend.lowering.EqTagged",   // 2026-11-29, the clean equality (lowering/Eq*): the product's one comparison rule's own classes write it -- the plan of that day, phase 0; the old writers leave as phases 2 and 3 delete them
                     "com.legend.lowering.SideEqualities",   // 2026-11-27, the edition program's step 6: the judge's comparison of two sides is the product's equality, moved from VerdictSql as it stood
                     "com.legend.lowering.ProductRelationText",   // 2026-11-25, B2b S5a: lite's relation toString
                     "com.legend.lowering.CanonicalRenderSql", "com.legend.lowering.DateCtorRule",
-                    "com.legend.lowering.EnumSourceValues", "com.legend.lowering.MixedEncoding",
-                    "com.legend.lowering.NullSemantics", "com.legend.lowering.Scalars",
+                    "com.legend.lowering.EnumSourceValues", "com.legend.lowering.MixedEncoding", "com.legend.lowering.Scalars",
                     "com.legend.lowering.TaggedLists", "com.legend.lowering.VerdictSql",
                     "com.legend.sql.DecodeShapes", "com.legend.sql.dialect.AsOfAsPick",
                     "com.legend.sql.dialect.CarrierStrategies", "com.legend.sql.dialect.FrameGuard",

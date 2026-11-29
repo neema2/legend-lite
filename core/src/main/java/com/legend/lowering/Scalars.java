@@ -200,8 +200,8 @@ final class Scalars {
         // (testConsistencyWithNulls, task #62). See notEqualNullArms.
         for (com.legend.model.FunctionId f : Pure.AT_BOOLEAN_NOT) {
             RULES.put(f, (n, args) -> {
-                SqlExpr negated = NullSemantics.negate(args.get(0),
-                        NullSemantics.enumInvolved(n.args().get(0)));
+                SqlExpr negated = EqNot.negate(args.get(0),
+                        EqNot.enumInvolved(n.args().get(0)));
                 if (negated != null) {
                     return negated;
                 }

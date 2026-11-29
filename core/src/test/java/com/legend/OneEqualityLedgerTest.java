@@ -191,7 +191,9 @@ class OneEqualityLedgerTest {
      *  code, which left the file it came from by as much. A number moves up on the user's own word alone. */
     private static final java.util.Map<String, Integer> MOVED_IN = java.util.Map.of(
             // contains, in and indexOf, from lowering/Scalars.java (2026-11-29)
-            "lowering/EqMember.java", 370);
+            "lowering/EqMember.java", 370,
+            // != and not(==), from lowering/NullSemantics.java (2026-11-29)
+            "lowering/EqNot.java", 145);
 
     @Test
     void whatMovedIntoTheEqualityClassesOnlyShrinks() throws IOException {

@@ -998,7 +998,7 @@ final class Equalities {
         // the legacy printer writes the same `is not distinct from`) -- unless an
         // enumeration is compared: that routes the engine's enum machinery and
         // never becomes nullSafeEqual (enumInvolved below)
-        if (ops.size() == 2 && !NullSemantics.enumInvolved(n)
+        if (ops.size() == 2 && !EqNot.enumInvolved(n)
                 && ops.stream().anyMatch(o -> o instanceof SqlExpr.PlanParam p && p.optional())) {
             return new SqlExpr.Call(SqlFn.NULL_SAFE_EQUAL, ops);
         }

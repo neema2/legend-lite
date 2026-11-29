@@ -443,7 +443,7 @@ public final class Lowerer {
     private SqlExpr written(TypedNativeCall call, List<SqlExpr> args) {
         SqlExpr e = Scalars.lower(call, args, features, implementations, styled());
         if (verbatimEquality || legacyNullUnsafeEquals) {
-            return NullSemantics.verbatim(true, e);
+            return EqNot.verbatim(true, e);
         }
         if (isFamily(call, Pure.AT_BOOLEAN_EQUAL) && call.args().size() == 2) {
             // the product's own == of two lists of one compared kind: the one "same values" instruction over the
@@ -5473,7 +5473,7 @@ public final class Lowerer {
         if (negate) {
             // (an equality answered false for its empty side negates to ONE null-safe operator, "is distinct from":
             // NullSemantics.negate; any other predicate is negated as it was)
-            SqlExpr twoValued = Equalities.guardedSides(pred) == null ? null : NullSemantics.negate(pred, false);
+            SqlExpr twoValued = Equalities.guardedSides(pred) == null ? null : EqNot.negate(pred, false);
             pred = twoValued != null ? twoValued : SqlExpr.Call.of(SqlFn.NOT, pred);
         }
         // the exists PREDICATE is user-zone: it seeds the subselect's
