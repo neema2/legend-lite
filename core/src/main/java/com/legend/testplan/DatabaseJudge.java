@@ -28,16 +28,8 @@ public final class DatabaseJudge {
     }
 
     static com.legend.lowering.SideEqualities.GridSide gridSide(com.legend.sql.SqlQuery plan,
-            com.legend.compiler.element.type.Type.RelationType schema, boolean csvStrings) {
-        List<Boolean> floatCols = new ArrayList<>();
-        List<Boolean> emptyIsNull = new ArrayList<>();
-        for (var colT : schema.columns()) {
-            floatCols.add(colT.type() == com.legend.compiler.element.type.Type.Primitive.FLOAT);
-            emptyIsNull.add(csvStrings
-                    && colT.type() == com.legend.compiler.element.type.Type.Primitive.STRING);
-        }
-        return new com.legend.lowering.SideEqualities.GridSide(plan, schema.columns().size(), floatCols,
-                emptyIsNull);
+            com.legend.compiler.element.type.Type.RelationType schema) {
+        return new com.legend.lowering.SideEqualities.GridSide(plan, schema.columns().size());
     }
 
     static TypedSide databaseVerdict(String name, boolean wantEqual,
@@ -49,17 +41,6 @@ public final class DatabaseJudge {
                 canonicalOrder, cellPool, false);
     }
 
-    /** {@code csvStrings}: the pair is judged under toCSV's own equivalence
-     * (a String column's empty string and NULL print alike — bucket 8). */
-    static TypedSide databaseVerdict(String name, boolean wantEqual,
-            TypedSpec eSpec, TypedSpec aSpec, List<TypedSpec> letPrefix,
-            SpecCompiler specs, BodyDriver.ExecEnv env,
-            @com.legend.base.Nullable AssertVerdicts.SpliceHook hook, boolean canonicalOrder,
-            boolean cellPool, boolean csvStrings) {
-        return databaseVerdict(name, wantEqual, eSpec, aSpec, letPrefix, specs, env, hook, canonicalOrder, cellPool,
-                csvStrings, false);
-    }
-
     /** {@code gridPairArm}: the pair is the GRID PAIR family's (two relation values compared as grids, the grid
      *  owner's rule): its schemas decide where they differ -- names or widths false at planning, kinds spelled in the
      *  expected's. Another family that reaches two grids (a flat cells compare) compares their cells alone
@@ -68,7 +49,7 @@ public final class DatabaseJudge {
             TypedSpec eSpec, TypedSpec aSpec, List<TypedSpec> letPrefix,
             SpecCompiler specs, BodyDriver.ExecEnv env,
             @com.legend.base.Nullable AssertVerdicts.SpliceHook hook, boolean canonicalOrder,
-            boolean cellPool, boolean csvStrings, boolean gridPairArm) {
+            boolean cellPool, boolean gridPairArm) {
         KindClass ke = AssertVerdicts.kindKey(eSpec, letPrefix, env);
         KindClass ka = AssertVerdicts.kindKey(aSpec, letPrefix, env);
         boolean anyNil = com.legend.compiler.element.type.PlatformTypes.isNil(eSpec.info().type())
@@ -151,8 +132,8 @@ public final class DatabaseJudge {
             // user's ruling of 2026-11-03, the host's TdsCompare.grids), compared in order where the actual is
             // sorted, else as a multiset of rows; names or widths that differ false by the schemas
             var typed = !gridPairArm || cellPool || se == null || sa == null ? null : com.legend.lowering.VerdictSql
-                    .typedGridPair(gridSide(java.util.Objects.requireNonNull(we).plan(), se, csvStrings), kinds(se),
-                    gridSide(java.util.Objects.requireNonNull(wa).plan(), sa, csvStrings), kinds(sa), canonicalOrder,
+                    .typedGridPair(gridSide(java.util.Objects.requireNonNull(we).plan(), se), kinds(se),
+                    gridSide(java.util.Objects.requireNonNull(wa).plan(), sa), kinds(sa), canonicalOrder,
                     wantEqual, AssertVerdicts.gridSchemasDiffer(se, sa), se, sa);
             if (typed == null) {
                 return unjudged(name, se == null || sa == null ? "a grid against a side of another shape: no typed form"
@@ -789,8 +770,8 @@ public final class DatabaseJudge {
         }
         List<com.legend.compiler.element.type.Type> kinds = kinds(s1);
         // the cells by each grid's own kinds (toleranceCells); no grid-against-peer leniency reads its Float columns
-        var g1 = new com.legend.lowering.SideEqualities.GridSide(w1.plan(), s1.columns().size(), List.of());
-        var g2 = new com.legend.lowering.SideEqualities.GridSide(w2.plan(), s2.columns().size(), List.of());
+        var g1 = new com.legend.lowering.SideEqualities.GridSide(w1.plan(), s1.columns().size());
+        var g2 = new com.legend.lowering.SideEqualities.GridSide(w2.plan(), s2.columns().size());
         SideRows delta = planSide(targs.get(2), false, letPrefix, specs, env, hook);
         SideRows timeDelta = planSide(targs.size() == 4 ? targs.get(3)
                 : com.legend.compiler.spec.VerdictQueries.zeroLiteral(), false, letPrefix, specs, env, hook);
@@ -800,8 +781,8 @@ public final class DatabaseJudge {
         }
         // TYPED (item 3's S4, tables): the verdict over the typed cells, each grid's rows riding a failure for the
         // host's record (until then the row's sentence, and a sentence of its own where the columns differ)
-        var typed = com.legend.lowering.VerdictSql.typedTdsEquivalent(g1, g2, kinds, kinds(s2), delta.rows(false),
-                timeDelta.rows(false), AssertVerdicts.gridSchemasDiffer(s1, s2), s1, s2);
+        var typed = com.legend.lowering.VerdictSql.typedTdsEquivalent(g1, g2, kinds, kinds(s2), delta.rows(),
+                timeDelta.rows(), AssertVerdicts.gridSchemasDiffer(s1, s2), s1, s2);
         return typed == null ? unjudged(name, "tdsEquivalent: a grid whose plan names no cells") : runTyped(name,
                 typed, new com.legend.testexecutionplan.RootLoop.Report(
                 com.legend.testexecutionplan.RootLoop.Family.TDS_EQUIVALENT, true, null, null, null, -1),
@@ -948,14 +929,10 @@ public final class DatabaseJudge {
     public record SideRows(BodyDriver.@com.legend.base.Nullable WrappedSide side,
             com.legend.lowering.@com.legend.base.Nullable CanonRider rider,
             @com.legend.base.Nullable String why) {
-        /** The side's canon rows; {@code literal} = the pair compares in the
-         * literal channel (decided for BOTH sides — one channel per pair). */
-        com.legend.sql.SqlQuery rows(boolean literal) {
-            var r = java.util.Objects.requireNonNull(rider);
-            var w = java.util.Objects.requireNonNull(side);
-            int idx = literal && r.literalIndex() >= 0 ? r.literalIndex() : 0;
-            return com.legend.lowering.VerdictSql.sideRows(w.plan(), r.tdsWrapped(),
-                    "__canon" + idx, r.many() || r.tdsWrapped());
+        /** The side's canon rows. */
+        com.legend.sql.SqlQuery rows() {
+            return com.legend.lowering.VerdictSql.sideRows(java.util.Objects.requireNonNull(side).plan(),
+                    java.util.Objects.requireNonNull(rider).tdsWrapped(), "__canon0");
         }
         /** The environment a statement over this side runs in: the side's own
          * session when it reads a store, the body's otherwise. */
@@ -1000,7 +977,7 @@ public final class DatabaseJudge {
             // the grid owner's own rule (TdsCompare.grids), in the statement (the test-is-the-product plan's M10c
             // item 2)
             return databaseVerdict(name, wantEqual, args.get(0), args.get(1), letPrefix, specs, env, hook, !sorted,
-                    false, false, true);
+                    false, true);
         }
         @Override public TypedSide quantified(String fqn, TypedSpec predMap, boolean wantTrue,
                 com.legend.error.ErrorRecord failure, List<TypedSpec> letPrefix, SpecCompiler specs,

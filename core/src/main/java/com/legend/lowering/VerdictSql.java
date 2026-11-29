@@ -37,30 +37,9 @@ public final class VerdictSql {
      *  computed. */
     public static final String MESSAGE = "__message";
 
-    /** One canon-wrapped side: the wrapped plan, the name of the canon column that decides (one of
-     *  {@code __canon<i>}), whether the side is a collection, and whether its elements order by canon text (the
-     *  multiset forms) or by arrival (an ordered assert). {@code decimalByValue}: a Decimal side compared by its value,
-     *  the scale dropped from its canon (register S139). */
-    public record Side(SqlQuery wrapped, String canonColumn, boolean many,
-            boolean byCanonText, boolean isFloat, boolean decimalByValue) {
-        public Side(SqlQuery wrapped, String canonColumn, boolean many, boolean byCanonText, boolean isFloat) {
-            this(wrapped, canonColumn, many, byCanonText, isFloat, false);
-        }
-    }
-
-    /** A Decimal canon's text with its scale dropped ({@code 0.30} and {@code 0.3} one value, {@code 1.00} and
-     *  {@code 1.0} one): the trailing zeros of a fraction cut, then a bare point (S139). */
-    private static SqlExpr decimalValue(SqlExpr canon) {
-        SqlExpr trimmed = SqlExpr.Call.of(SqlFn.REGEXP_REPLACE, SqlExpr.Call.of(SqlFn.REGEXP_REPLACE, canon,
-                new SqlExpr.StringLit("0+$"), new SqlExpr.StringLit("")), new SqlExpr.StringLit("[.]$"),
-                new SqlExpr.StringLit(""));
-        return new SqlExpr.Case(List.of(new SqlExpr.Case.When(SqlExpr.Call.of(SqlFn.GREATER,
-                SqlExpr.Call.of(SqlFn.STRPOS, canon, new SqlExpr.StringLit(".")), new SqlExpr.IntLit(0)), trimmed)),
-                canon, SqlExpr.Reason.JUDGE);
-    }
-
-    private static SqlExpr canonOf(Side s, SqlExpr canon) {
-        return s.decimalByValue() ? decimalValue(canon) : canon;
+    /** One canon-wrapped side: the wrapped plan and the name of the canon column that decides (one of
+     *  {@code __canon<i>}); its elements order by arrival. */
+    public record Side(SqlQuery wrapped, String canonColumn) {
     }
 
     private static final String C = "__c";
@@ -916,9 +895,8 @@ public final class VerdictSql {
 
     /** A side's rows for the predicate forms: a grid's row canons, or a
      * scalar / collection side's canons (NULL values dropped). */
-    public static SqlQuery sideRows(SqlQuery wrapped, boolean grid, String canonColumn, boolean many) {
-        return grid ? gridRowCanons(wrapped)
-                : canonRows(new Side(wrapped, canonColumn, many, false, false));
+    public static SqlQuery sideRows(SqlQuery wrapped, boolean grid, String canonColumn) {
+        return grid ? gridRowCanons(wrapped) : canonRows(new Side(wrapped, canonColumn));
     }
 
     /** A HOST-CONSTANT side (a compile-time fact the pipeline answered
@@ -1276,30 +1254,22 @@ public final class VerdictSql {
 
 
     private static SqlQuery canonRows(Side s) {
-        return canonRows(s, false);
-    }
-
-    /** {@code withValues}: the PAIR may be judged with the 2-ULP leniency,
-     * so this side carries the value column — its Float value, or a typed
-     * NULL when it has none (the column belongs to the pair, not the side). */
-    private static SqlQuery canonRows(Side s, boolean withValues) {
         SqlSelect ws = (SqlSelect) s.wrapped();
         if (!SideEqualities.plainProjection(ws)) {
-            return canonRowsLayered(s, ws, withValues);
+            return canonRowsLayered(s, ws);
         }
         SqlExpr valueRef = ws.projections().get(0).expr();
-        SqlExpr canon = canonOf(s, asText(java.util.Objects.requireNonNull(
-                projectionOf(ws, s.canonColumn()), "canon column").expr()));
+        SqlExpr canon = asText(java.util.Objects.requireNonNull(
+                projectionOf(ws, s.canonColumn()), "canon column").expr());
         // pure has no null VALUE: a NULL row of a value collection is dropped
         // and a NULL scalar reads as the EMPTY collection — the side drops the
         // row, so an empty [] frames '[]' and never counts as a null canon
         // cell (a NULL canon over a non-null value stays unjudged)
         SqlExpr where = SqlExpr.Call.of(SqlFn.IS_NOT_NULL, valueRef);
-        // a canon-ordered side re-orders by __c in the aggregate; the wrap's
-        // own ORDER BY is the row number's window otherwise
-        List<SqlSelect.SortKey> order = s.byCanonText() ? List.of() : ws.orderBy();
+        // the wrap's own ORDER BY is the row number's window
+        List<SqlSelect.SortKey> order = ws.orderBy();
         SqlSource from = ws.from();
-        if (!s.byCanonText() && order.isEmpty() && from instanceof SqlSource.Subselect sub
+        if (order.isEmpty() && from instanceof SqlSource.Subselect sub
                 && SideOrdinal.defined(sub.inner()) instanceof SqlQuery ordered) {
             // the order the side's own plan defines (its sort, a literal's rows), numbered inside it (SideOrdinal),
             // never its rows' arrival through the derived table, which a database need not keep: Snowflake numbered
@@ -1316,36 +1286,22 @@ public final class VerdictSql {
         List<SqlSelect.Projection> ps = new ArrayList<>();
         ps.add(new SqlSelect.Projection(canon, C, cOut));
         ps.add(new SqlSelect.Projection(rn, RN, rnOut));
-        List<OutputCol> outs = new ArrayList<>(List.of(cOut, rnOut));
-        if (withValues) {
-            OutputCol vOut = new OutputCol(V, SqlType.Scalar.DOUBLE, true);
-            ps.add(new SqlSelect.Projection(valueColumn(valueRef, s.isFloat()), V, vOut));
-            outs.add(vOut);
-        }
         return new SqlSelect(ps, false, from, where, List.of(), null, null, List.of(),
-                null, null, List.copyOf(outs));
+                null, null, List.of(cOut, rnOut));
     }
 
     /** A wrap that must stay a layer (an aggregate value, a filtered or
      * capped wrap): trimmed to its value and the ONE canon the side reads,
      * the rows read over it under {@code w}. */
-    /** The pair's value column for one side: the Float value as DOUBLE, or a
-     * typed NULL for a side that has none. */
-    private static SqlExpr valueColumn(SqlExpr valueRef, boolean isFloat) {
-        return isFloat ? new SqlExpr.Cast(valueRef, SqlType.Scalar.DOUBLE, SqlExpr.Reason.JUDGE)
-                : new SqlExpr.Cast(new SqlExpr.NullLit(), SqlType.Scalar.DOUBLE, SqlExpr.Reason.JUDGE);
-    }
-
-    private static SqlQuery canonRowsLayered(Side s, SqlSelect ws, boolean withValues) {
+    private static SqlQuery canonRowsLayered(Side s, SqlSelect ws) {
         SqlSelect.Projection value = ws.projections().get(0);
         SqlSelect.Projection chosen = java.util.Objects.requireNonNull(
                 projectionOf(ws, s.canonColumn()), "canon column");
         List<SqlSelect.Projection> kept = chosen == value ? List.of(value) : List.of(value, chosen);
         List<OutputCol> keptOuts = kept.stream().map(SqlSelect.Projection::out)
                 .filter(java.util.Objects::nonNull).toList();
-        // a canon-ordered side re-orders by __c in the aggregate; the wrap's
-        // own ORDER BY stays for an ordered compare (the row number follows it)
-        List<SqlSelect.SortKey> order = s.byCanonText() ? List.of() : ws.orderBy();
+        // the wrap's own ORDER BY stays (the row number follows it)
+        List<SqlSelect.SortKey> order = ws.orderBy();
         SqlSelect trimmed = new SqlSelect(kept, ws.distinct(), ws.from(), ws.where(), ws.groupBy(),
                 ws.having(), ws.qualify(), order, ws.limit(), ws.offset(), keptOuts);
         // an ordered side's rows numbered by its own order, inside it (SideOrdinal), never by their arrival through
@@ -1354,7 +1310,7 @@ public final class VerdictSql {
         // 2026-10-21; the grid sides' own fix of 2026-10-20)
         SqlQuery read = order.isEmpty() ? trimmed : SideOrdinal.withOrdinal(trimmed);
         List<OutputCol> readOuts = read.outputs();
-        SqlExpr canon = canonOf(s, asText(SqlExpr.Column.of("w", readOuts, s.canonColumn())));
+        SqlExpr canon = asText(SqlExpr.Column.of("w", readOuts, s.canonColumn()));
         SqlExpr valueRef = SqlExpr.Column.of("w", readOuts, java.util.Objects.requireNonNull(value.alias()));
         SqlExpr rn = SideEqualities.rowNumber(readOuts);
         OutputCol cOut = new OutputCol(C, SqlType.Scalar.VARCHAR, true);
@@ -1362,15 +1318,9 @@ public final class VerdictSql {
         List<SqlSelect.Projection> ps = new ArrayList<>();
         ps.add(new SqlSelect.Projection(canon, C, cOut));
         ps.add(new SqlSelect.Projection(rn, RN, rnOut));
-        List<OutputCol> outs = new ArrayList<>(List.of(cOut, rnOut));
-        if (withValues) {
-            OutputCol vOut = new OutputCol(V, SqlType.Scalar.DOUBLE, true);
-            ps.add(new SqlSelect.Projection(valueColumn(valueRef, s.isFloat()), V, vOut));
-            outs.add(vOut);
-        }
         return new SqlSelect(ps, false, new SqlSource.Subselect(read, "w", null),
                 SqlExpr.Call.of(SqlFn.IS_NOT_NULL, valueRef), List.of(), null, null, List.of(),
-                null, null, List.copyOf(outs));
+                null, null, List.of(cOut, rnOut));
     }
 
     /** A grid side's row canons in arrival order: {@code SELECT
@@ -1381,37 +1331,10 @@ public final class VerdictSql {
                 SqlType.Scalar.VARCHAR, SqlExpr.Reason.JUDGE), wrapped);
     }
 
-    /** A grid's row canons; under a column's empty-is-NULL equivalence the
-     * row canon is rebuilt from the cell canons ({@code __cell<i>} joined by
-     * the cell separator, as the wrap builds {@code __rowcanon}). */
-
-    private static SqlQuery gridRowCanons(SideEqualities.GridSide grid, String named) {
-        if (grid.emptyIsNull().stream().noneMatch(b -> b)) {
-            return rowsOf(new SqlExpr.Cast(
-                    SqlExpr.Column.of("w", grid.wrapped().outputs(), CanonicalRenderSql.ROW_CANON),
-                    SqlType.Scalar.VARCHAR, SqlExpr.Reason.JUDGE), new SqlExpr.NullLit(), SideEqualities.over(grid, named), null);
-        }
-        SqlExpr row = null;
-        for (int i = 0; i < grid.width(); i++) {
-            SqlExpr cell = gridCell(grid, i);
-            row = row == null ? cell : SqlExpr.Call.of(SqlFn.CONCAT,
-                    SqlExpr.Call.of(SqlFn.CONCAT, row,
-                            new SqlExpr.StringLit(CanonicalRenderSql.TDS_CELL_SEP)), cell);
-        }
-        return rowsOf(java.util.Objects.requireNonNull(row), new SqlExpr.NullLit(), SideEqualities.over(grid, named), null);
-    }
-
-    /** One cell canon of a grid, the empty String canon ({@code ''}) read as
-     * the sentinel where the column's grammar conflates it with NULL. */
+    /** One cell canon of a grid. */
     private static SqlExpr gridCell(SideEqualities.GridSide grid, int i) {
-        SqlExpr cell = new SqlExpr.Cast(SqlExpr.Column.of("w", grid.wrapped().outputs(),
+        return new SqlExpr.Cast(SqlExpr.Column.of("w", grid.wrapped().outputs(),
                 CanonicalRenderSql.CELL_CANON + i), SqlType.Scalar.VARCHAR, SqlExpr.Reason.JUDGE);
-        if (!grid.emptyIsNullAt(i)) {
-            return cell;
-        }
-        return new SqlExpr.Case(List.of(new SqlExpr.Case.When(
-                SqlExpr.Call.of(SqlFn.EQUAL, cell, new SqlExpr.StringLit("''")),
-                new SqlExpr.StringLit(CanonicalRenderSql.NULL_CELL))), cell, SqlExpr.Reason.JUDGE);
     }
 
     /** {@code SELECT <canon> AS __c, row_number() OVER () AS __rn, <value> AS __v

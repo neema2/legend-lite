@@ -147,15 +147,6 @@ public final class VerdictQueries {
                 && b.upper() == 1;
     }
 
-    /** The message an {@code assert}/{@code assertFalse} under the vector contract fails with: its literal message
-     *  ({@code (3)} admits no other), else {@code otherwise}, the run's words of a condition's failure (the user's R1,
-     *  2026-11-18, PR #118: lite's sentence, legend-pure's the edge's alone; 2026-11-04: both judges printed the default
-     *  over a caller's message -- AssertBarTest's forAll-zip-assert-message). */
-    public static String assertMessage(TypedSpec root, String otherwise) {
-        String m = callerMessage(root);
-        return m != null ? m : otherwise;
-    }
-
     /** The literal message of an {@code assert}/{@code assertFalse} under the vector contract, or null where it has
      *  none ({@code (3)} admits no other). */
     public static @com.legend.base.Nullable String callerMessage(TypedSpec root) {
@@ -811,37 +802,6 @@ public final class VerdictQueries {
             }
         }
         return changed ? new Type.RelationType(cols, declared.dynamicColumns()) : declared;
-    }
-
-    /** RFC4180 cells: a quoted cell may hold the separator and doubled quotes. */
-    static List<String> csvCells(String line) {
-        List<String> out = new ArrayList<>();
-        StringBuilder cur = new StringBuilder();
-        boolean quoted = false;
-        for (int i = 0; i < line.length(); i++) {
-            char ch = line.charAt(i);
-            if (quoted) {
-                if (ch == '"') {
-                    if (i + 1 < line.length() && line.charAt(i + 1) == '"') {
-                        cur.append('"');
-                        i++;
-                    } else {
-                        quoted = false;
-                    }
-                } else {
-                    cur.append(ch);
-                }
-            } else if (ch == '"' && cur.length() == 0) {
-                quoted = true;
-            } else if (ch == ',') {
-                out.add(cur.toString());
-                cur.setLength(0);
-            } else {
-                cur.append(ch);
-            }
-        }
-        out.add(cur.toString());
-        return out;
     }
 
 }

@@ -1288,20 +1288,7 @@ public final class SideEqualities {
     // rules TdsCompare.peerRowCanons / tdsCellCanons apply in Java.
 
     /** A grid side: its wrapped plan and its width (columns). */
-    /** {@code floatColumns}: per column, whether it is DECLARED Float —
-     * the 2-ULP leniency's operand columns. */
-    /** {@code emptyIsNull}: per column, whether the assert's own grammar
-     * conflates the empty string with NULL ({@code toCSV} prints both as
-     * an empty cell) — the verdict then judges under that equivalence: a
-     * String cell's empty canon reads as the TDSNull sentinel. */
-    public record GridSide(SqlQuery wrapped, int width, List<Boolean> floatColumns,
-            List<Boolean> emptyIsNull) {
-        public GridSide(SqlQuery wrapped, int width, List<Boolean> floatColumns) {
-            this(wrapped, width, floatColumns, List.of());
-        }
-        boolean emptyIsNullAt(int i) {
-            return i < emptyIsNull.size() && emptyIsNull.get(i);
-        }
+    public record GridSide(SqlQuery wrapped, int width) {
     }
 
     /** A grid's rows as row structs ({@code __o}, its cells as fields {@code c0, c1, ...}, each typed as its column
@@ -1529,7 +1516,7 @@ public final class SideEqualities {
             ordered = new SqlSelect(ps, false, new SqlSource.Subselect(ordered, "__t", null), null, List.of(), null,
                     null, List.of(), null, null, ordered.outputs());
         }
-        return new GridSide(ordered, width, List.of());
+        return new GridSide(ordered, width);
     }
 
     /** Whether a grid's plan names and types each of its data columns, the cells a typed member reads. */
@@ -1549,7 +1536,7 @@ public final class SideEqualities {
         for (int i = 0; i < data.size(); i++) {
             Type k = typedClass(kinds.get(i));
             SqlSelect.Projection p = data.get(i);
-            if (k == null || grid.emptyIsNullAt(i)) {
+            if (k == null) {
                 return false;
             }
             SqlType t = java.util.Objects.requireNonNull(p.out(), "a grid's data column with no type").type();

@@ -117,7 +117,11 @@ class OneEqualityLedgerTest {
     // for two documents) and Equalities +6, SideEqualities -1. The pins above only went down because the first was
     // stale; against the landed code (13,644) the count is down 698. The 23 are in the phase's report to the user;
     // the checker's own decisions are phase 2's deletion.
-    private static final int LINES = 12_946;
+    // 12,946 -> 12,793 (2026-11-29, the plan's phase 2, its first deletion: the members nothing called --
+    // VerdictQueries.assertMessage and csvCells, VerdictSql's second row-canons builder -- and the flags no caller
+    // ever set: a checker side's canon-text order, Float value column and Decimal-by-value reading, a grid side's
+    // Float columns and its toCSV empty-is-NULL reading, the literal channel of a side's rows. No statement moves).
+    private static final int LINES = 12_793;
 
     /** The ceiling of the CLEAN equality's own classes ({@link #CLEAN_EQUALITY}), counted apart from the
      *  old code (the user, 2026-11-28: "Yes own pin for new classes"; the ceiling ruled the same day with the design,
