@@ -100,11 +100,11 @@ public final class VerdictSql {
         return typed(SideEqualities.perElement(pairs, expectedKind, actualKind), true);
     }
 
-    /** {@code assertEquals} and {@code assertNotEquals} over two tables ({@link SideEqualities#grids}). */
-    public static @com.legend.base.Nullable TypedRow typedGridPair(SideEqualities.GridSide e, List<Type> eKinds,
-            SideEqualities.GridSide a, List<Type> aKinds, boolean multiset, boolean wantEqual, boolean schemasDiffer,
-            Type eRows, Type aRows) {
-        return typed(SideEqualities.grids(e, eKinds, a, aKinds, multiset, schemasDiffer, eRows, aRows), wantEqual);
+    /** An assert of two tables: the product's {@code ==} or {@code hasSameElements} of them
+     *  ({@link SideEqualities#tables}, the one entry both take), each table's rows riding the failure. */
+    public static @com.legend.base.Nullable TypedRow typedTables(SqlQuery e, Type.RelationType eRows, SqlQuery a,
+            Type.RelationType aRows, boolean multiset, boolean wantEqual) {
+        return typed(SideEqualities.tables(e, eRows, a, aRows, multiset), wantEqual);
     }
 
     private static final String K = SideEqualities.K;
@@ -189,36 +189,42 @@ public final class VerdictSql {
                 new SqlType.Array(SqlType.Scalar.VARCHAR), kind, true);
     }
 
-    /**
-     * {@code assertEmpty} / {@code assertNotEmpty}, TYPED (item 3's S4): the verdict is the PRODUCT's {@code isEmpty}
-     * of the side ({@code isEmpty}: its one Boolean, planned by the product's road -- until 2026-11-29 the judge
-     * counted the side's rows, or a graph's root objects, itself). What rides an {@code assertEmpty}'s failure is the
-     * side's values: a {@code graph}'s documents as JSON; a {@code plain} side's typed list; else, a side typed when
-     * the query runs, each value with its kind. An {@code assertNotEmpty}'s failure names no value. Null where the
-     * condition or the side's values have no typed reading.
-     */
-    public static @com.legend.base.Nullable TypedRow typedEmpty(SqlQuery isEmpty, SqlQuery wrapped, Type kind,
-            boolean wantEmpty, boolean graph, boolean plain) {
-        SqlQuery answer = SideEqualities.valueRows(isEmpty);
+    /** {@code assertEmpty} / {@code assertNotEmpty}, TYPED: the verdict is the PRODUCT's {@code isEmpty} (until
+     *  2026-11-29 the judge counted the side's rows or a graph's root objects). An {@code assertEmpty} of values
+     *  reads the side once: its list rides the failure and {@code emptyOf}, the product's {@code isEmpty} lowered
+     *  over that list, is the verdict. An {@code assertNotEmpty} (its failure names no value), a side of no type
+     *  and a {@code graph} read {@code isEmpty}, the product's plan of {@code isEmpty(side)}. Null: no typed reading. */
+    public static @com.legend.base.Nullable TypedRow typedEmpty(@com.legend.base.Nullable SqlQuery isEmpty,
+            SqlQuery wrapped, Type kind, boolean wantEmpty, boolean graph, boolean plain,
+            java.util.function.UnaryOperator<SqlExpr> emptyOf) {
         boolean kinded = !graph && !plain && !wrapped.outputs().isEmpty()
                 && wrapped.outputs().get(0).type() instanceof SqlType.Tagged;
-        if (answer == null || !graph && !plain && !kinded) {
+        if (!graph && !plain && !kinded) {
             return null;
         }
-        if (!wantEmpty || PlatformTypes.isNil(kind)) {
-            return answered(answer, wantEmpty, List.of(), null, List.of(noValues(kind)));
-        }
-        if (graph) {
-            SqlQuery raw = SideEqualities.documentTexts(wrapped);
+        if (isEmpty != null) {
+            SqlQuery answer = SideEqualities.valueRows(isEmpty);
+            SqlQuery raw = wantEmpty && graph ? SideEqualities.documentTexts(wrapped) : null;
             SqlQuery rows = raw == null ? null : SideEqualities.valueRows(raw);
-            if (rows == null) {
+            if (answer == null || wantEmpty && graph && rows == null) {
                 return null;
+            }
+            if (rows == null) {
+                // (an answer the product gave when it planned -- isEmpty of a written empty list is a constant --
+                // is read here: no statement asks for it again)
+                return isEmpty instanceof SqlSelect s && s.from() instanceof SqlSource.Dual && s.where() == null
+                        && s.projections().size() == 1 && s.projections().get(0).expr() instanceof SqlExpr.BoolLit b
+                        ? typedRow(List.of(), new SqlSource.Dual(), new SqlExpr.BoolLit(b.value() == wantEmpty),
+                                List.of(noValues(kind)))
+                        : answered(answer, wantEmpty, List.of(), null, List.of(noValues(kind)));
             }
             SqlQuery docs = SideEqualities.jsonDocuments("__xg", rows);
             SqlQuery list = SideEqualities.listed("__dg", docs);
             return answered(answer, true, List.of(new SqlWith.Cte("__xg", rows), new SqlWith.Cte("__dg", docs)), list,
                     List.of(listValue(TYPED_ACTUAL, "a", list, kind)));
         }
+        List<SqlWith.Cte> ctes;
+        SqlQuery list;
         if (kinded) {
             java.util.TreeMap<String, SqlType> held = new java.util.TreeMap<>();
             SqlQuery h = SideEqualities.kindsOf(wrapped, kind, held) ? SideEqualities.kindedRows(wrapped, kind, held)
@@ -227,16 +233,18 @@ public final class VerdictSql {
                 return null;
             }
             SqlQuery structs = SideEqualities.structRows(SideEqualities.cteRows("__gg", h));
-            SqlQuery list = SideEqualities.listed("__hg", structs);
-            return answered(answer, true, List.of(new SqlWith.Cte("__gg", h), new SqlWith.Cte("__hg", structs)), list,
-                    List.of(listValue(TYPED_ACTUAL, "a", list, kind)));
+            list = SideEqualities.listed("__hg", structs);
+            ctes = List.of(new SqlWith.Cte("__gg", h), new SqlWith.Cte("__hg", structs));
+        } else {
+            SqlQuery rows = SideEqualities.valueRows(wrapped);
+            if (rows == null) {
+                return null;
+            }
+            list = SideEqualities.listed("__a", rows);
+            ctes = List.of(new SqlWith.Cte("__a", rows));
         }
-        SqlQuery rows = SideEqualities.valueRows(wrapped);
-        if (rows == null) {
-            return null;
-        }
-        SqlQuery list = SideEqualities.listed("__a", rows);
-        return answered(answer, true, List.of(new SqlWith.Cte("__a", rows)), list,
+        return typedRow(ctes, new SqlSource.Subselect(list, "a", null),
+                emptyOf.apply(SqlExpr.Column.of("a", list.outputs(), LISTED)),
                 List.of(listValue(TYPED_ACTUAL, "a", list, kind)));
     }
 
@@ -413,36 +421,6 @@ public final class VerdictSql {
                 SqlExpr.Call.of(SqlFn.NULL_SAFE_EQUAL, SqlExpr.Column.of("c", one.outputs(), SINGLE),
                         new SqlExpr.BoolLit(true)), List.of(listValue(TYPED_ACTUAL, "v", vList, kind), new Valued("__t",
                         new SqlExpr.StringLit(type), SqlType.Scalar.VARCHAR, Type.Primitive.STRING, false)));
-    }
-
-    /** {@code assertEqWithinTolerance}'s TYPED member (item 3's S4): the three numbers as their plans type them, the
-     *  verdict {@code |e - a| <= t} computed in {@code arithmetic} (a NULL operand fails); each number rides the failure
-     *  as its own kind. Null where a side has no typed value column. */
-    public static @com.legend.base.Nullable TypedRow typedTolerance(SqlQuery eWrapped, Type eKind, SqlQuery aWrapped,
-            Type aKind, SqlQuery tWrapped, Type tKind, SqlType arithmetic) {
-        SqlQuery eRows = SideEqualities.valueRows(eWrapped);
-        SqlQuery aRows = SideEqualities.valueRows(aWrapped);
-        SqlQuery tRows = SideEqualities.valueRows(tWrapped);
-        if (eRows == null || aRows == null || tRows == null) {
-            return null;
-        }
-        SqlQuery ev = SideEqualities.single("__e", eRows);
-        SqlQuery av = SideEqualities.single("__a", aRows);
-        SqlQuery tv = SideEqualities.single("__t", tRows);
-        SqlExpr e = SqlExpr.Column.of("e", ev.outputs(), SINGLE);
-        SqlExpr a = SqlExpr.Column.of("a", av.outputs(), SINGLE);
-        SqlExpr t = SqlExpr.Column.of("t", tv.outputs(), SINGLE);
-        SqlExpr within = SqlExpr.Call.of(SqlFn.LESS_EQUAL, SqlExpr.Call.of(SqlFn.ABS, SqlExpr.Call.of(SqlFn.MINUS,
-                new SqlExpr.Cast(e, arithmetic, SqlExpr.Reason.JUDGE), new SqlExpr.Cast(a, arithmetic,
-                        SqlExpr.Reason.JUDGE))), new SqlExpr.Cast(t, arithmetic, SqlExpr.Reason.JUDGE));
-        return typedRow(List.of(new SqlWith.Cte("__e", eRows), new SqlWith.Cte("__a", aRows),
-                        new SqlWith.Cte("__t", tRows)),
-                SideEqualities.cross(SideEqualities.cross(new SqlSource.Subselect(ev, "e", null), new SqlSource.Subselect(av, "a", null)),
-                        new SqlSource.Subselect(tv, "t", null)),
-                SqlExpr.Call.of(SqlFn.COALESCE, within, new SqlExpr.BoolLit(false)), List.of(
-                        new Valued(TYPED_EXPECTED, e, ev.outputs().get(0).type(), eKind, false),
-                        new Valued(TYPED_ACTUAL, a, av.outputs().get(0).type(), aKind, false),
-                        new Valued("__t", t, tv.outputs().get(0).type(), tKind, false)));
     }
 
     /** A quantified {@code assert} / {@code assertFalse}'s vector form, TYPED (item 3's S4): the predicate's Booleans

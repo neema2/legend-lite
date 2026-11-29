@@ -28,11 +28,6 @@ public final class DatabaseJudge {
     private DatabaseJudge() {
     }
 
-    static com.legend.lowering.SideEqualities.GridSide gridSide(com.legend.sql.SqlQuery plan,
-            com.legend.compiler.element.type.Type.RelationType schema) {
-        return new com.legend.lowering.SideEqualities.GridSide(plan, schema.columns().size());
-    }
-
     static TypedSide databaseVerdict(String name, boolean wantEqual,
             TypedSpec eSpec, TypedSpec aSpec, List<TypedSpec> letPrefix,
             SpecCompiler specs, BodyDriver.ExecEnv env,
@@ -133,9 +128,8 @@ public final class DatabaseJudge {
             // user's ruling of 2026-11-03, the host's TdsCompare.grids), compared in order where the actual is
             // sorted, else as a multiset of rows; names or widths that differ false by the schemas
             var typed = !gridPairArm || cellPool || se == null || sa == null ? null : com.legend.lowering.VerdictSql
-                    .typedGridPair(gridSide(java.util.Objects.requireNonNull(we).plan(), se), kinds(se),
-                    gridSide(java.util.Objects.requireNonNull(wa).plan(), sa), kinds(sa), canonicalOrder,
-                    wantEqual, AssertVerdicts.gridSchemasDiffer(se, sa), se, sa);
+                    .typedTables(java.util.Objects.requireNonNull(we).plan(), se,
+                            java.util.Objects.requireNonNull(wa).plan(), sa, canonicalOrder, wantEqual);
             if (typed == null) {
                 return unjudged(name, se == null || sa == null ? "a grid against a side of another shape: no typed form"
                         : "two grids with no typed form (" + (cellPool ? "a cell pool" : "columns with no typed kind")
@@ -595,15 +589,9 @@ public final class DatabaseJudge {
             return unjudged(name, side.why());
         }
         var sw = java.util.Objects.requireNonNull(side.side());
-        // THE CONDITION THE ASSERT MEANS, isEmpty(c): the product's own answer, planned by the product's road (the
-        // user, 2026-11-29: a test reflects what the product does; until then the judge counted the side's rows or a
-        // graph's root objects itself). The side was planned above for the values an assertEmpty's failure lists
-        SideRows empty = planSide(com.legend.compiler.spec.VerdictQueries.holdsNothing(arg, specs), false, letPrefix,
-                specs, env, hook);
-        BodyDriver.WrappedSide answered = empty.side();
-        if (empty.why() != null || answered == null) {
-            return unjudged(name, "the side's emptiness: " + (empty.why() != null ? empty.why() : "no value"));
-        }
+        // THE CONDITION THE ASSERT MEANS, isEmpty(c), the product's own (the user, 2026-11-29): an assertEmpty of
+        // values lowers it over the list that rides its failure, the side read once; an assertNotEmpty, a side of
+        // no type and a graph ask the product's plan of isEmpty(c)
         com.legend.lowering.CanonRider r = side.rider();
         boolean graphSide = sw.shape() == com.legend.plan.ResultShape.GRAPH;
         // (a side the types say is empty -- Nil, an empty literal's kind on its literal channel alone -- its own kind)
@@ -611,8 +599,19 @@ public final class DatabaseJudge {
                 : com.legend.lowering.SideEqualities.emptyKind(r.kinds().isEmpty() ? arg.info().type()
                         : r.kinds().stream().allMatch(com.legend.compiler.element.type.PlatformTypes::isNil)
                         ? r.kinds().get(0) : oneKind(r), sw.plan());
-        com.legend.lowering.VerdictSql.TypedRow typed = com.legend.lowering.VerdictSql.typedEmpty(answered.plan(),
-                sw.plan(), rk != null ? rk : arg.info().type(), wantEmpty, graphSide, rk != null);
+        com.legend.compiler.element.type.Type kind = rk != null ? rk : arg.info().type();
+        SideRows empty = wantEmpty && !graphSide && !com.legend.compiler.element.type.PlatformTypes.isNil(kind) ? null
+                : planSide(com.legend.compiler.spec.VerdictQueries.holdsNothing(arg, specs), false, letPrefix, specs,
+                        env, hook);
+        if (empty != null && (empty.why() != null || empty.side() == null)) {
+            return unjudged(name, "the side's emptiness: " + (empty.why() != null ? empty.why() : "no value"));
+        }
+        TypedSpec noneOf = com.legend.compiler.spec.VerdictQueries.holdsNothing(com.legend.compiler.spec.VerdictQueries
+                .boundSide(com.legend.compiler.spec.VerdictQueries.ACTUAL, kind, true), specs);
+        com.legend.lowering.VerdictSql.TypedRow typed = com.legend.lowering.VerdictSql.typedEmpty(
+                empty == null ? null : java.util.Objects.requireNonNull(empty.side()).plan(), sw.plan(), kind,
+                wantEmpty, graphSide, rk != null, list -> com.legend.planner.SidePlanner.over(noneOf,
+                        java.util.Map.of(com.legend.compiler.spec.VerdictQueries.ACTUAL, list), env.plan()));
         if (typed != null) {
             // (an assertNotEmpty's failure names no value: the plain family's record reads none)
             return runTyped(name, typed, new com.legend.testexecutionplan.RootLoop.Report(!wantEmpty || rk != null
@@ -758,7 +757,7 @@ public final class DatabaseJudge {
         // TYPED (item 3's S4, tables): the verdict over the typed cells, each grid's rows riding a failure for the
         // host's record (until then the row's sentence, and a sentence of its own where the columns differ)
         var typed = com.legend.lowering.VerdictSql.typedTdsEquivalent(g1, g2, kinds, kinds(s2), delta.rows(),
-                timeDelta.rows(), AssertVerdicts.gridSchemasDiffer(s1, s2), s1, s2);
+                timeDelta.rows(), com.legend.lowering.SideEqualities.columnsDiffer(s1, s2), s1, s2);
         return typed == null ? unjudged(name, "tdsEquivalent: a grid whose plan names no cells") : runTyped(name,
                 typed, new com.legend.testexecutionplan.RootLoop.Report(
                 com.legend.testexecutionplan.RootLoop.Family.TDS_EQUIVALENT, true, null, null, null, -1),
@@ -805,11 +804,22 @@ public final class DatabaseJudge {
         com.legend.compiler.element.type.Type ak = numberKind(a);
         com.legend.compiler.element.type.Type tk = numberKind(t);
         if (ek != null && ak != null && tk != null) {
-            // TYPED (item 3's S4): the three numbers as their plans type them, the arithmetic the database's
-            com.legend.lowering.VerdictSql.TypedRow typed = com.legend.lowering.VerdictSql.typedTolerance(
-                    java.util.Objects.requireNonNull(e.side()).plan(), ek, java.util.Objects.requireNonNull(a.side())
-                            .plan(), ak, java.util.Objects.requireNonNull(t.side()).plan(), tk,
-                    toleranceArithmetic(args));
+            // THE CONDITION THE ASSERT MEANS, abs($e - $a) <= $t (the user, 2026-11-29): typed by the type-checker
+            // and lowered by the product over the three sides, each read once; a side that holds no value fails
+            TypedSpec within = com.legend.compiler.spec.VerdictQueries.withinTolerance(args.get(0), args.get(1),
+                    args.get(2), specs);
+            com.legend.lowering.VerdictSql.TypedRow typed = com.legend.lowering.VerdictSql.typedOverValues(List.of(
+                    new com.legend.lowering.VerdictSql.ValueSide(com.legend.compiler.spec.VerdictQueries.EXPECTED,
+                            com.legend.lowering.VerdictSql.TYPED_EXPECTED,
+                            java.util.Objects.requireNonNull(e.side()).plan(), ek),
+                    new com.legend.lowering.VerdictSql.ValueSide(com.legend.compiler.spec.VerdictQueries.ACTUAL,
+                            com.legend.lowering.VerdictSql.TYPED_ACTUAL,
+                            java.util.Objects.requireNonNull(a.side()).plan(), ak),
+                    new com.legend.lowering.VerdictSql.ValueSide(com.legend.compiler.spec.VerdictQueries.TOLERANCE,
+                            "__t", java.util.Objects.requireNonNull(t.side()).plan(), tk)),
+                    bound -> com.legend.sql.SqlExpr.Call.of(com.legend.sql.SqlFn.COALESCE,
+                            com.legend.planner.SidePlanner.over(within, bound, env.plan()),
+                            new com.legend.sql.SqlExpr.BoolLit(false)));
             if (typed != null) {
                 return runTyped(name, typed, new com.legend.testexecutionplan.RootLoop.Report(
                         com.legend.testexecutionplan.RootLoop.Family.TOLERANCE, true, null, null, null, -1), a.on(env));
@@ -817,21 +827,6 @@ public final class DatabaseJudge {
         }
         // no typed form: refused by name (item 3's S4, the sentence rows' deletion, 2026-11-22)
         return unjudged(name, "a tolerance over sides that are no one number each");
-    }
-
-    /** The kind {@code assertEqWithinTolerance}'s three sides compute in: BIGINT where all three are Integers, DOUBLE
-     *  where one is a Float (the database's Float), else DECIMAL (a Decimal, or a Number the database holds exactly)
-     *  -- never DOUBLE for exact kinds (the user's ruling, 2026-11-03). */
-    private static com.legend.sql.SqlType toleranceArithmetic(List<TypedSpec> args) {
-        boolean allInteger = true;
-        for (TypedSpec s : args.subList(0, 3)) {
-            com.legend.compiler.element.type.Type t = s.info().type();
-            if (t == com.legend.compiler.element.type.Type.Primitive.FLOAT) {
-                return com.legend.sql.SqlType.Scalar.DOUBLE;
-            }
-            allInteger &= t == com.legend.compiler.element.type.Type.Primitive.INTEGER;
-        }
-        return allInteger ? com.legend.sql.SqlType.Scalar.BIGINT : new com.legend.sql.SqlType.Decimal(38, 18);
     }
 
     /** A side the pipeline ANSWERED as a host constant (a TDG seed string, a

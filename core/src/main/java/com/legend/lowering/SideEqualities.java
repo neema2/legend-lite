@@ -1268,12 +1268,13 @@ public final class SideEqualities {
      */
     public static @com.legend.base.Nullable Compared tables(SqlQuery left, Type.RelationType l,
             SqlQuery right, Type.RelationType r, boolean multiset) {
-        if (left.outputs().size() != l.columns().size() || right.outputs().size() != r.columns().size()) {
+        // (the declared columns first: a test's side carries its reader's columns after them, 2026-11-29)
+        if (left.outputs().size() < l.columns().size() || right.outputs().size() < r.columns().size()) {
             return null;
         }
         return grids(tableSide(left, l.columns().size()), l.columns().stream().map(Type.Column::type).toList(),
                 tableSide(right, r.columns().size()), r.columns().stream().map(Type.Column::type).toList(),
-                multiset, false, l, r);
+                multiset, columnsDiffer(l, r), l, r);
     }
 
     /** A table's plan as a grid side: its rows' ordinal as its last output, and its data columns named and typed

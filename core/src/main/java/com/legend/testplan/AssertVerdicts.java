@@ -250,7 +250,7 @@ public final class AssertVerdicts {
      *  walk's pair, so a pair it refuses keeps the host grid owner on every road (the item's audit, A). */
     static boolean sqlGridPair(TypedSpec e, TypedSpec a) {
         // two static grids, whatever their schemas (2026-11-04, the core program): where the names or the widths
-        // differ the grid owner's verdict is false by the schemas alone (gridSchemasDiffer), decided at planning, the
+        // differ the grid owner's verdict is false by the schemas alone (SideEqualities.columnsDiffer), decided at planning, the
         // statement read for the message; where only the kinds differ the cells are spelled in the expected's kinds
         // (the grid owner's rule, TdsCompare.grids)
         return staticGrid(e) && staticGrid(a);
@@ -261,20 +261,6 @@ public final class AssertVerdicts {
     static boolean wholeTables(TypedSpec e, TypedSpec a) {
         return com.legend.compiler.element.type.PlatformTypes.isTdsShaped(e.info().type())
                 && com.legend.compiler.element.type.PlatformTypes.isTdsShaped(a.info().type()) && sqlGridPair(e, a);
-    }
-
-    /** Two static grids whose column names or widths differ: the grid owner's verdict is false (TdsCompare.grids). */
-    static boolean gridSchemasDiffer(TypedSpec e, TypedSpec a) {
-        var se = com.legend.compiler.element.type.Type.schemaView(e.info().type());
-        var sa = com.legend.compiler.element.type.Type.schemaView(a.info().type());
-        return se instanceof com.legend.compiler.element.type.Type.RelationType re
-                && sa instanceof com.legend.compiler.element.type.Type.RelationType ra && gridSchemasDiffer(re, ra);
-    }
-
-    /** Whether two grids' columns differ in number or in name, in order (the host's {@code TdsCompare.grids}). */
-    static boolean gridSchemasDiffer(com.legend.compiler.element.type.Type.RelationType re,
-            com.legend.compiler.element.type.Type.RelationType ra) {
-        return com.legend.lowering.SideEqualities.columnsDiffer(re, ra);
     }
 
     /** Whether a RENDERED-TEXT pair's database arm plans without a read: a rendered grid is a {@link #staticGrid}, or a
@@ -983,7 +969,10 @@ public final class AssertVerdicts {
             // (an Integer beside a Decimal is never eq, whatever the two values: the user's ruling of 2026-11-29)
             case ASSERT_EQ -> args.size() < 2 ? null : com.legend.lowering.EqSame.ofTwoExactTypes(args.get(0),
                     args.get(1)) ? HostJudge.planNeverEq(args, hook) : HostJudge.planEq(args, letPrefix, env, hook);
-            case ASSERT_EQ_WITHIN_TOLERANCE -> args.size() < 3 ? null : HostJudge.planTolerance(args, hook);
+            // (the condition the assert means is typed under either checker: an ordering across the two number
+            // families is the body's compile error at lite's door, whoever judges it)
+            case ASSERT_EQ_WITHIN_TOLERANCE -> args.size() < 3 ? null : HostJudge.planTolerance(
+                    com.legend.compiler.spec.VerdictQueries.toleranceTyped(args, specs), hook);
             case ASSERT, ASSERT_FALSE -> args.isEmpty() ? null
                     : HostJudge.planCondition(name, args.get(0), fn == NativeFn.Verdict.ASSERT, hook);
             // the type named by a reference, so the judgment never meets a computed type (S3)

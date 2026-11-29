@@ -500,6 +500,37 @@ public final class VerdictQueries {
         return null;
     }
 
+    /** The name {@code assertEqWithinTolerance}'s tolerance stands under in the condition it means. */
+    public static final String TOLERANCE = "t";
+
+    /** {@code abs($e - $a) <= $t}: the condition an {@code assertEqWithinTolerance} means, written as Pure and typed
+     *  by the type-checker over the three sides as named values ({@link SpecCompiler#typeConditionAsInAQuery}), so
+     *  its arithmetic and its ordering are the product's (the user, 2026-11-29). A tolerance written as a number
+     *  literal stands as that literal, which reads as the type it is written against (1 is a Float beside 1.5 and
+     *  2.5); any other ordering across the two number families is lite's refusal, or a door's own function. */
+    public static TypedSpec withinTolerance(TypedSpec expected, TypedSpec actual, TypedSpec tolerance,
+            SpecCompiler specs) {
+        com.legend.protocol.spec.ValueSpecification t = tolerance instanceof com.legend.compiler.spec.typed.TypedCInteger i
+                ? new com.legend.protocol.spec.CInteger(i.value())
+                : tolerance instanceof com.legend.compiler.spec.typed.TypedCFloat f
+                ? new com.legend.protocol.spec.CFloat(f.value(), f.exact(), null)
+                : tolerance instanceof com.legend.compiler.spec.typed.TypedCDecimal d
+                ? new com.legend.protocol.spec.CDecimal(d.value()) : new com.legend.protocol.spec.Variable(TOLERANCE);
+        var abs = new com.legend.protocol.spec.AppliedFunction(com.legend.builtin.Pure.ABS__NUMBER_1.qualifiedName(), List.of(
+                com.legend.protocol.spec.AppliedFunction.infixRun(PlatformTypes.MINUS, List.of(new com.legend.protocol
+                        .spec.Variable(EXPECTED), new com.legend.protocol.spec.Variable(ACTUAL)))), List.of());
+        return specs.typeConditionAsInAQuery(new com.legend.protocol.spec.AppliedFunction(
+                com.legend.builtin.Pure.LESS_THAN_EQUAL__NUMBER_1__NUMBER_1.qualifiedName(), List.of(abs, t), List.of(),
+                null, false, false, true),
+                java.util.Map.of(EXPECTED, expected.info(), ACTUAL, actual.info(), TOLERANCE, tolerance.info()));
+    }
+
+    /** {@code args} once {@link #withinTolerance} is typed and lite's comparison across types in it refused. */
+    public static List<TypedSpec> toleranceTyped(List<TypedSpec> args, SpecCompiler specs) {
+        CrossTypeComparisons.refuse(List.of(withinTolerance(args.get(0), args.get(1), args.get(2), specs)));
+        return args;
+    }
+
     /** The name an assert's EXPECTED side stands under in the condition it means ({@link #sameValue}). */
     public static final String EXPECTED = "e";
     /** The name an assert's ACTUAL side stands under. */
@@ -570,8 +601,7 @@ public final class VerdictQueries {
     }
 
     /** A side an assert binds once, as a named value of {@code type} (one at most, or {@code many}): it stands for
-     *  the bound value in the condition the assert means, and tells the comparison nothing but its type (never
-     *  lowered: the planner binds it by identity). */
+     *  the bound value in the condition the assert means, and tells the comparison nothing but its type. */
     public static TypedSpec boundSide(String name, Type type, boolean many) {
         return new com.legend.compiler.spec.typed.TypedVariable(name, new ExprType(type,
                 many ? Multiplicity.Bounded.ZERO_MANY : Multiplicity.Bounded.ZERO_ONE));
