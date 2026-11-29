@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -47,12 +48,30 @@ class UpstreamPrintsTest {
     /** {@code marked} planned and run through the public test door with the compatibility edge: a failing assert
      *  raises. */
     private static void run(com.legend.TypedQuery marked, java.sql.Connection c) {
+        run(marked, c, new RawLedger.Recorder());
+    }
+
+    /** {@link #run(com.legend.TypedQuery, java.sql.Connection)}, every statement the run sends recorded by
+     *  {@code sent}. */
+    private static void run(com.legend.TypedQuery marked, java.sql.Connection c, RawLedger.Recorder sent) {
         com.legend.ExecuteOptions options = com.legend.ExecuteOptions.recording(
-                new CompatEdge(new RawLedger.Recorder(), com.legend.executionplan.DataStores.none()),
+                new CompatEdge(sent, com.legend.executionplan.DataStores.none()),
                 com.legend.executionplan.DataStores.none()).withStyle(PureText.UPSTREAM);
         com.legend.TestExecution.runProgram(marked, com.legend.testbackend.StorelessRuntime.RUNTIME,
                 com.legend.exec.SessionSource.given(com.legend.testbackend.TestSessions.over(c)), null,
                 AppealRun.with(null), options);
+    }
+
+    /** The statements a run of {@code body} sends; an assert that does not hold has sent its statements all the
+     *  same. */
+    private static int sent(com.legend.TypedQuery body, java.sql.Connection c) {
+        RawLedger.Recorder sent = new RawLedger.Recorder();
+        try {
+            run(body, c, sent);
+        } catch (com.legend.error.AssertFailed notHeld) {
+            // the count is what is measured, not the verdict: as written the side is lite's own text
+        }
+        return sent.entries().size();
     }
 
     /** The first printed side in {@code q}'s statements, or null. */
@@ -342,6 +361,32 @@ class UpstreamPrintsTest {
         com.legend.TypedQuery computed = typed(ctx,
                 let + "assertEquals(['A'], $r.rows->map(x | $x.getString('name')->toUpper()));");
         assertSame(computed, UpstreamPrints.marked(computed));
+    }
+
+    @Test
+    @DisplayName("nothing is run in order to print (the print rule): a body whose prints the door took off sends no"
+            + " more statements than the body as written -- the side's own statement fetches what is printed")
+    void aMarkedBodySendsNoMoreStatements() throws Exception {
+        com.legend.compiler.element.ModelContext ctx = ctx();
+        String let = "|let r = " + REL + "; ";
+        try (java.sql.Connection c = com.legend.testbackend.TestBackends.platform().open()) {
+            for (String body : List.of(
+                    let + "assertEquals('x', $r->toString());",
+                    let + "assertEquals('x', $r->toString()->replace('\\n', ','));",
+                    let + "assertEquals(3, $r->toString()->length());",
+                    let + "assertEquals(['x'], $r.rows->map(x | $x.values->makeString(',')));",
+                    let + "let s = $r->toString(); assertEquals('x', $s); assertEquals('y', $s);",
+                    "|" + GROUPED + " assertEquals('x', $g->toString());",
+                    "|let x = 1.0E-7 * 1.0; assertEquals('x', $x->toString());")) {
+                com.legend.TypedQuery written = typed(ctx, body);
+                com.legend.TypedQuery marked = UpstreamPrints.marked(written);
+                assertFalse(markers(marked).isEmpty(), body);
+                int asWritten = sent(written, c);
+                int taken = sent(marked, c);
+                assertTrue(taken <= asWritten, body + ": " + taken + " statements with its prints taken off, "
+                        + asWritten + " as written");
+            }
+        }
     }
 
     @Test
