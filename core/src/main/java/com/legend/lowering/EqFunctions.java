@@ -282,8 +282,10 @@ public final class EqFunctions {
                 new com.legend.sql.SqlType.Array(com.legend.sql.SqlType.Scalar.VARCHAR), SqlExpr.Reason.OPERATOR);
         SqlExpr ls = PureSql.asList(l, Stamps.isMany(left));
         SqlExpr rs = PureSql.asList(r, Stamps.isMany(right));
-        Type lt = objectsUnderAny(left) != null ? objectsUnderAny(left) : left.info().type();
-        Type rt = objectsUnderAny(right) != null ? objectsUnderAny(right) : right.info().type();
+        Type lu = objectsUnderAny(left);
+        Type ru = objectsUnderAny(right);
+        Type lt = lu != null ? lu : left.info().type();
+        Type rt = ru != null ? ru : right.info().type();
         return SqlExpr.Call.of(SqlFn.EQUAL,
                 SqlExpr.Call.of(SqlFn.COALESCE, forms(ls, stated(ls), lt, keysOf, sqlTypeOf, 0), empty),
                 SqlExpr.Call.of(SqlFn.COALESCE, forms(rs, stated(rs), rt, keysOf, sqlTypeOf, 0), empty));
