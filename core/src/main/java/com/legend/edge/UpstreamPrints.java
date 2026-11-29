@@ -418,7 +418,8 @@ public final class UpstreamPrints {
      *  lhs_lastName} where the list statement orders by the key and then by each row's place). So such a side is left
      *  as written, the list's statement, until a side's table carries that order (the burn-down list, A12). */
     private static boolean readsASortsTies(PrintedRelations.Side side, List<TypedSpec> lets, TypedNativeCall at) {
-        return side.form() == PureRelationTextWriter.Form.ROW_TEXTS
+        // (rows' texts the test sorts are in the sort's order whatever order they arrive in)
+        return side.form() == PureRelationTextWriter.Form.ROW_TEXTS && !side.sorted()
                 && (side.rowsJoinedBy() != null || com.legend.builtin.NativeFn.Verdict.of(
                         com.legend.compiler.spec.typed.Calls.calleeIdOf(at)).orElse(null)
                         != com.legend.builtin.NativeFn.Verdict.ASSERT_SAME_ELEMENTS)
