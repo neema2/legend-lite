@@ -94,6 +94,13 @@ final class Appeals implements com.legend.testexec.EdgeHearing {
     }
 
     @Override
+    public Object printed(String print, List<com.legend.executionplan.ExecutionPlan.Column> columns,
+            List<List<Object>> rows) {
+        // the edge's one printer over the side's own typed rows (the print rule, 2026-11-28)
+        return PrintedSides.print(print, columns, rows);
+    }
+
+    @Override
     public TypedSide judged(com.legend.testexecutionplan.HostJudgment.EdgeJudged j, List<TypedSide> sides,
             boolean messaged) {
         return SqlTextRuns.judge((EngineTextJudgment) j.judgment(), j.appeal(), sides, this, messaged);

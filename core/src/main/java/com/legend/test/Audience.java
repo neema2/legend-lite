@@ -12,7 +12,7 @@ import com.legend.ExecuteOptions;
  * body (and each setup) passes after typing and before planning. The product's audience, {@link #PRODUCT}, is lite's
  * own: the options as given, no appeal heard, the body as written. A compatibility audience is its harness's (the
  * relational corpus's, {@code rcorpus.MinimalCorpus}), whose options carry upstream's plan style and whose door is the
- * edge's reading of a body ({@code edge.UpstreamTestBodies}, {@code edge.UpstreamPrints}); the product names no edge
+ * edge's reading of a body ({@code edge.UpstreamTestBodies}, and {@code edge.UpstreamPrints}, which takes each print off an assert's argument); the product names no edge
  * class. PCT's channel B and the edge's test helper run bodies through the public test door without this runner, and
  * choose the three from one rule-set flag each (the review of B3 step 3's L2, 2026-11-24: recorded, not unified).
  */
@@ -26,18 +26,6 @@ public interface Audience {
 
     /** {@code typed} as this audience reads it, before it is planned: the product's the body itself. */
     com.legend.TypedQuery admitted(com.legend.TypedQuery typed);
-
-    /** {@code typed} (admitted; {@code facts} its facts) with the values this audience reads before the body substituted, read through
-     *  {@code reads} on the body's own session once its setups have run: the product's the body itself. The edge's reads
-     *  a relation's printed text (B3 step 2b, {@code edge.UpstreamPrints}). */
-    com.legend.TypedQuery read(com.legend.TypedQuery typed, com.legend.testexecutionplan.BodyFacts facts, Reads reads);
-
-    /** A query run on the body's session through lite's public test door, its answer written to {@code answer}: what
-     *  an audience reads before a body (B3 step 2b, the user's option (B), 2026-11-24). */
-    @FunctionalInterface
-    interface Reads {
-        void read(com.legend.TypedQuery query, com.legend.result.Output answer);
-    }
 
     /** Lite's own audience: the options as given, no appeal heard, the body as written. */
     Audience PRODUCT = new Audience() {
@@ -53,12 +41,6 @@ public interface Audience {
 
         @Override
         public com.legend.TypedQuery admitted(com.legend.TypedQuery typed) {
-            return typed;
-        }
-
-        @Override
-        public com.legend.TypedQuery read(com.legend.TypedQuery typed, com.legend.testexecutionplan.BodyFacts facts,
-                Reads reads) {
             return typed;
         }
     };

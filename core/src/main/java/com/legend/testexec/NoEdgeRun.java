@@ -49,6 +49,12 @@ public final class NoEdgeRun implements EdgeRun {
         }
 
         @Override
+        public Object printed(String print, List<com.legend.executionplan.ExecutionPlan.Column> columns,
+                List<List<Object>> rows) {
+            throw new NotImplementedException("a side printed at the compatibility edge " + WHY);
+        }
+
+        @Override
         public HostForms hostForms() {
             // lite's own runs: a Float compared exactly (S15), a caught error in lite's words
             return LiteHostForms.STRICT;

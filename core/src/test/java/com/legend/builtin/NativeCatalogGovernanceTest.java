@@ -33,12 +33,28 @@ class NativeCatalogGovernanceTest {
                 .filter(bare -> !Pure.INTERNAL_DESUGAR.contains(bare)
                         && !Pure.ENGINE_VOCAB_SHIMS.contains(bare)
                         && !Pure.LITE_SURFACE.contains(bare)
-                        && !Pure.DOORS_COMPARISONS.contains(Pure.Lite.PKG + bare))
+                        && !Pure.DOORS_COMPARISONS.contains(Pure.Lite.PKG + bare)
+                        // the doors' print markers (the edition program's step 8, 2026-11-28, "the print rule"): a
+                        // named closed set like the doors' comparisons, each the compiler's own (below)
+                        && !Pure.DOORS_PRINTS.contains(Pure.Lite.PKG + bare))
                 .sorted().distinct().toList();
         assertEquals(List.of(), unaccounted,
                 "lite-internal natives outside the verified sets — a new"
                         + " name needs the per-name upstream check"
                         + " (LITE_INVENTION_CENSUS.md) before it exists");
+    }
+
+    @Test
+    void theDoorsPrintMarkersAreTheCompilersOwn() {
+        // every marker is one no query or model may write, and each of its overloads is one the planner plans as a
+        // side in the marker's place (Pure.doorsPrint, read by testplan.JudgePlans.plannedSide)
+        for (String name : Pure.DOORS_PRINTS) {
+            assertTrue(Pure.COMPILER_OWN.contains(name), name + " is not the compiler's own");
+            var overloads = Pure.nativeFunctionsAt(name);
+            assertEquals(1, overloads.size(), name + " has one signature");
+            assertTrue(Pure.doorsPrint(com.legend.model.FunctionId.of(overloads.get(0))), name);
+        }
+        assertEquals(4, Pure.DOORS_PRINTS.size(), "a text, its lines, an Integer, a Boolean: a fifth needs a ruling");
     }
 
     @Test

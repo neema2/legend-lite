@@ -306,7 +306,7 @@ public final class TestRunner {
         public void sides(TestPlan.Verdict verdict, List<PlanRunner.Rows> rows) {
             TestPlan.Host p = hostOf(verdict);
             java.util.function.Supplier<PlanRunner.Rows> read = messageOf(verdict);
-            judged(p, () -> com.legend.testexec.HostSideShapes.shapedBase(p.assertion().name(), p.shapes(), rows),
+            judged(p, () -> printedThenShaped(p, rows),
                     read == null ? null : com.legend.testexec.HostSideShapes.message(p.shapes(), read));
         }
 
@@ -357,6 +357,45 @@ public final class TestRunner {
                                 + verdict.name());
             }
             return h;
+        }
+
+        /** {@code rows} shaped for the judge, each side a door took a print off printed first by the run's edge from
+         *  its typed rows (AGENTS.md, "the print rule", 2026-11-28): the judge then sees the text, its lines, or the
+         *  Integer or Boolean the string functions after the print answer, and judges the assert it was given. The
+         *  edge prints and compares nothing; a run with no edge refuses such a side by name ({@code NoEdgeRun}). */
+        private List<TypedSide> printedThenShaped(TestPlan.Host p, List<PlanRunner.Rows> rows) {
+            List<com.legend.testexecutionplan.SideShape> shapes = new java.util.ArrayList<>(p.shapes());
+            List<PlanRunner.Rows> read = new java.util.ArrayList<>(rows);
+            for (int i = 0; i < read.size(); i++) {
+                String print = shapes.get(i).printed();
+                if (print == null) {
+                    continue;
+                }
+                Object text = run.hearing().printed(print, read.get(i).columns(), read.get(i).rows());
+                boolean lines = text instanceof List<?>;
+                List<List<Object>> cells = new java.util.ArrayList<>();
+                if (text instanceof List<?> ls) {
+                    for (Object l : ls) {
+                        cells.add(java.util.Collections.singletonList(l));
+                    }
+                } else {
+                    cells.add(java.util.Collections.singletonList(text));
+                }
+                String type = switch (lines ? "" : text) {
+                    case String s -> "String";
+                    case Long l -> "Integer";
+                    case Boolean b -> "Boolean";
+                    default -> throw new IllegalStateException("a printed side is a text, its lines, an Integer or a"
+                            + " Boolean, not a " + text.getClass().getSimpleName());
+                };
+                read.set(i, new PlanRunner.Rows(List.of(new com.legend.executionplan.ExecutionPlan.Column("value",
+                        type, new com.legend.executionplan.ExecutionPlan.Multiplicity(lines ? 0 : 1,
+                                lines ? null : Integer.valueOf(1)), null, null, null)), cells));
+                shapes.set(i, new com.legend.testexecutionplan.SideShape(
+                        com.legend.testexecutionplan.SideShape.Kind.VALUES, type, List.of(), List.of(), false,
+                        !lines, lines ? 0 : 1, lines ? "[*]" : "[1]", false, false, false));
+            }
+            return com.legend.testexec.HostSideShapes.shapedBase(p.assertion().name(), shapes, read);
         }
 
         private void judged(TestPlan.Host p, java.util.function.Supplier<List<TypedSide>> sides,

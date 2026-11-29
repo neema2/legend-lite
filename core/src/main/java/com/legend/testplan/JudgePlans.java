@@ -212,7 +212,14 @@ public final class JudgePlans {
      */
     public record PlannedSide(TestPlan.Side side, Kind kind, BodyDriver.@com.legend.base.Nullable WrappedSide wrapped,
             @com.legend.base.Nullable TypedSide answered, @com.legend.base.Nullable TypedSpec root,
-            Type.@com.legend.base.Nullable RelationType schema) {
+            Type.@com.legend.base.Nullable RelationType schema, @com.legend.base.Nullable String printed) {
+
+        /** A side that is no print. */
+        public PlannedSide(TestPlan.Side side, Kind kind, BodyDriver.@com.legend.base.Nullable WrappedSide wrapped,
+                @com.legend.base.Nullable TypedSide answered, @com.legend.base.Nullable TypedSpec root,
+                Type.@com.legend.base.Nullable RelationType schema) {
+            this(side, kind, wrapped, answered, root, schema, null);
+        }
 
         BodyDriver.WrappedSide wrappedSide() {
             return java.util.Objects.requireNonNull(wrapped, "a planned side with no plan: a constant");
@@ -225,6 +232,21 @@ public final class JudgePlans {
             BodyDriver.ExecEnv env, boolean identity, HostSides.Fold fold,
             java.util.function.@com.legend.base.Nullable BiFunction<TypedSpec, java.util.Set<String>,
                     TypedSpec> hook) {
+        // a side a door took a print off (AGENTS.md, "the print rule", 2026-11-28) is its operand, planned as any side
+        // is; the edge's note of the print rides on the planned side to its shape, where the run hands the side's rows
+        // to the edge to print. Nothing here knows which door, or which print
+        if (value instanceof com.legend.compiler.spec.typed.TypedNativeCall marked
+                && com.legend.builtin.Pure.doorsPrint(marked.callee().id())) {
+            if (!(marked.args().get(1) instanceof com.legend.compiler.spec.typed.TypedCString note)) {
+                throw new IllegalStateException("a printed side's note is a literal the door wrote");
+            }
+            PlannedSide p = plannedSide(marked.args().get(0), letPrefix, specs, env, false, HostSides.Fold.NONE, hook);
+            if (p.kind() == Kind.CONSTANT) {
+                throw new com.legend.error.NotImplementedException("a printed side whose operand the compiler"
+                        + " answered: nothing was fetched to print");
+            }
+            return new PlannedSide(p.side(), p.kind(), p.wrapped(), p.answered(), p.root(), p.schema(), note.value());
+        }
         BodyDriver.PlannedValue pv = BodyDriver.planHostSide(value, letPrefix, specs, env, identity, fold, hook);
         BodyDriver.WrappedSide side = pv.side();
         if (side == null) {
@@ -273,6 +295,13 @@ public final class JudgePlans {
      *  constant side's text is read back here, at planning, and checked against the compiler's value (a difference is
      *  the plan's text being wrong, raised by name). */
     static com.legend.testexecutionplan.SideShape shapeOf(PlannedSide p, com.legend.database.PlanStyle style) {
+        if (p.printed() != null) {
+            com.legend.testexecutionplan.SideShape s = shapeOf(new PlannedSide(p.side(), p.kind(), p.wrapped(),
+                    p.answered(), p.root(), p.schema()), style);
+            return new com.legend.testexecutionplan.SideShape(s.kind(), s.typeName(), s.columns(), s.templates(),
+                    s.oneCarrier(), s.scalar(), s.lower(), s.multiplicity(), s.tdsNullRoot(), s.nullableRoot(),
+                    s.listCarrier(), p.printed());
+        }
         return switch (p.kind()) {
             case CONSTANT -> {
                 TypedSide answered = java.util.Objects.requireNonNull(p.answered(), "a constant side's value");

@@ -653,6 +653,22 @@ public final class Pure {
          *  checked against upstream's. Upstream has the assert alone. Answered as a query's last statement
          *  ({@code planner.RootComparison}); inside an expression it is refused by name. */
         public static final String HAS_SAME_ELEMENTS = PKG + "hasSameElements";
+        /** A SIDE A COMPATIBILITY DOOR TOOK A PRINT OFF (the edition program's step 8, 2026-11-28; AGENTS.md, "the
+         *  print rule"): its first argument is the print's operand, planned as lite plans any side; its second is
+         *  the edge's own note of which print it was and which string functions followed, a text the core carries
+         *  unread ({@code edge.PrintedSides}). It is typed as the text it stands for. Only a door writes it
+         *  ({@code edge.UpstreamPrints.marked}): program text cannot name it ({@link #COMPILER_OWN}). Never lowered:
+         *  a judged side, not SQL -- the run hands the side's typed rows to the edge where it shapes them for the
+         *  host judge ({@code testexec.EdgeHearing.printed}). */
+        public static final String PRINTED_TEXT = PKG + "printedText";
+        /** {@link #PRINTED_TEXT} as the text's lines (a printed table whose row order the program does not define). */
+        public static final String PRINTED_LINES = PKG + "printedLines";
+        /** {@link #PRINTED_TEXT} where the string functions after the print end in one that answers an Integer
+         *  ({@code length}, {@code indexOf}). */
+        public static final String PRINTED_INTEGER = PKG + "printedInteger";
+        /** {@link #PRINTED_TEXT} where they end in one that answers a Boolean ({@code startsWith}, {@code endsWith},
+         *  {@code contains}). */
+        public static final String PRINTED_BOOLEAN = PKG + "printedBoolean";
 
         /** THE COMPATIBILITY DOORS' COMPARISONS (step 6B, slice 7, 2026-11-28; the user: "Yes to carrier", "You pick
          *  the names", "As many functions as needed to make it correct and exact is fine"). Code admitted by
@@ -695,6 +711,19 @@ public final class Pure {
         }
     }
 
+    /** The compatibility doors' print markers by name (the edition program's step 8, 2026-11-28; see
+     *  {@link Lite#PRINTED_TEXT}): the catalogue's named set for them (NativeCatalogGovernanceTest), each the
+     *  compiler's own -- only a door writes one, where it takes a print off an assert's argument. */
+    public static final java.util.Set<String> DOORS_PRINTS = java.util.Set.of(
+            Lite.PRINTED_TEXT, Lite.PRINTED_LINES, Lite.PRINTED_INTEGER, Lite.PRINTED_BOOLEAN);
+
+    /** Whether {@code id} is one of the doors' print markers ({@link #DOORS_PRINTS}): a side whose operand the test
+     *  planner plans in the marker's place ({@code testplan.JudgePlans.plannedSide}). */
+    public static boolean doorsPrint(com.legend.model.FunctionId id) {
+        return AT_LEGEND_LITE_PRINTED_TEXT.contains(id) || AT_LEGEND_LITE_PRINTED_LINES.contains(id)
+                || AT_LEGEND_LITE_PRINTED_INTEGER.contains(id) || AT_LEGEND_LITE_PRINTED_BOOLEAN.contains(id);
+    }
+
     /** The compatibility doors' comparisons by name (step 6B, slice 7, 2026-11-28; see {@link Lite#EQUAL_AS_WRITTEN}):
      *  the catalogue's named set for them (NativeCatalogGovernanceTest), each the compiler's own. */
     public static final java.util.Set<String> DOORS_COMPARISONS = java.util.Set.of(
@@ -718,6 +747,7 @@ public final class Pure {
         java.util.Set<String> own = new java.util.LinkedHashSet<>(
                 List.of(Lite.TYPE_RAISE, Lite.CELL_TEXT, Lite.ASSERT_RAISE));
         own.addAll(DOORS_COMPARISONS);
+        own.addAll(DOORS_PRINTS);
         return java.util.Collections.unmodifiableSet(own);
     }
 
@@ -1100,6 +1130,12 @@ public final class Pure {
     public static final NativeFunctionDefinition LESS_THAN_EQUAL_AS_WRITTEN__ANY_0_1__ANY_0_1 = signature("native function meta::legend::lite::lessThanEqualAsWritten(left:meta::pure::metamodel::type::Any[0..1], right:meta::pure::metamodel::type::Any[0..1]):meta::pure::metamodel::type::Boolean[1];");
     public static final NativeFunctionDefinition GREATER_THAN_AS_WRITTEN__ANY_0_1__ANY_0_1 = signature("native function meta::legend::lite::greaterThanAsWritten(left:meta::pure::metamodel::type::Any[0..1], right:meta::pure::metamodel::type::Any[0..1]):meta::pure::metamodel::type::Boolean[1];");
     public static final NativeFunctionDefinition GREATER_THAN_EQUAL_AS_WRITTEN__ANY_0_1__ANY_0_1 = signature("native function meta::legend::lite::greaterThanEqualAsWritten(left:meta::pure::metamodel::type::Any[0..1], right:meta::pure::metamodel::type::Any[0..1]):meta::pure::metamodel::type::Boolean[1];");
+    /** The doors' print markers (see {@link Lite#PRINTED_TEXT}): declared before the compiler's own ids below, which
+     *  list them. */
+    public static final NativeFunctionDefinition PRINTED_TEXT__ANY_MANY__STRING_1 = signature("native function meta::legend::lite::printedText(rows:meta::pure::metamodel::type::Any[*], print:meta::pure::metamodel::type::String[1]):meta::pure::metamodel::type::String[1];");
+    public static final NativeFunctionDefinition PRINTED_LINES__ANY_MANY__STRING_1 = signature("native function meta::legend::lite::printedLines(rows:meta::pure::metamodel::type::Any[*], print:meta::pure::metamodel::type::String[1]):meta::pure::metamodel::type::String[*];");
+    public static final NativeFunctionDefinition PRINTED_INTEGER__ANY_MANY__STRING_1 = signature("native function meta::legend::lite::printedInteger(rows:meta::pure::metamodel::type::Any[*], print:meta::pure::metamodel::type::String[1]):meta::pure::metamodel::type::Integer[1];");
+    public static final NativeFunctionDefinition PRINTED_BOOLEAN__ANY_MANY__STRING_1 = signature("native function meta::legend::lite::printedBoolean(rows:meta::pure::metamodel::type::Any[*], print:meta::pure::metamodel::type::String[1]):meta::pure::metamodel::type::Boolean[1];");
     /** The engine id of every overload of the compiler's own natives ({@link #COMPILER_OWN}), each to its function's
      *  name -- a lookup table only, beside the declarations it is read off ({@code SignatureMangle.mangle}): the name
      *  resolver refuses a call or a reference by a signature id by it, never by cutting the user's name
@@ -1110,6 +1146,9 @@ public final class Pure {
         java.util.Map<String, String> ids = new java.util.LinkedHashMap<>();
         for (NativeFunctionDefinition own : List.of(TYPE_RAISE__STRING_1__STRING_1__STRING_1, CELL_TEXT__STRING_0_1,
                 ASSERT_RAISE__STRING_1,
+                // the doors' print markers (the edition program's step 8, the print rule)
+                PRINTED_TEXT__ANY_MANY__STRING_1, PRINTED_LINES__ANY_MANY__STRING_1,
+                PRINTED_INTEGER__ANY_MANY__STRING_1, PRINTED_BOOLEAN__ANY_MANY__STRING_1,
                 // the doors' comparisons, every overload (step 6B, slice 7)
                 EQUAL_AS_WRITTEN__ANY_MANY__ANY_MANY, EQUAL_AS_WRITTEN_IN_PLACE__ANY_MANY__ANY_MANY,
                 EQ_AS_WRITTEN__ANY_1__ANY_1, CONTAINS_AS_WRITTEN__ANY_MANY__ANY_1,
@@ -2784,6 +2823,10 @@ public final class Pure {
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_NOT_EQUAL_ANSI = com.legend.model.FunctionId.ofAll(NOT_EQUAL_ANSI__ANY_1__ANY_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_OTHERWISE = com.legend.model.FunctionId.ofAll(OTHERWISE__T_1__T_0_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_PARSE_DATE_FORMAT = com.legend.model.FunctionId.ofAll(PARSE_DATE_FORMAT__STRING_0_1__STRING_1);
+    public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_PRINTED_BOOLEAN = com.legend.model.FunctionId.ofAll(PRINTED_BOOLEAN__ANY_MANY__STRING_1);
+    public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_PRINTED_INTEGER = com.legend.model.FunctionId.ofAll(PRINTED_INTEGER__ANY_MANY__STRING_1);
+    public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_PRINTED_LINES = com.legend.model.FunctionId.ofAll(PRINTED_LINES__ANY_MANY__STRING_1);
+    public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_PRINTED_TEXT = com.legend.model.FunctionId.ofAll(PRINTED_TEXT__ANY_MANY__STRING_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_QUOTIENT = com.legend.model.FunctionId.ofAll(QUOTIENT__INTEGER_1__INTEGER_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_READ = com.legend.model.FunctionId.ofAll(READ__T_1__COL_SPEC_1, READ__T_1__COL_SPEC_ARRAY_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_RECURSE = com.legend.model.FunctionId.ofAll(RECURSE__RELATION_1__FUNCTION_1);

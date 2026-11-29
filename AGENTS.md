@@ -221,11 +221,14 @@
 >    printing.
 >
 > Never: run anything in order to print (a pre-read, a query of its own); make the print a special kind of assert or
-> judgment; add a printing special case that none of 1 to 6 covers. State on 2026-11-28: a query's answer works this
-> way (`edge/PrintedRelations.lift`); a test body's printed sides are still read BEFORE the body by
-> `edge/UpstreamPrints`, which this rule replaces. The measurement that it holds for every printed assert of the
-> corpus and of PCT's channel B, and the design, are
-> `docs/records/edition-homework/step8/printed-asserts-design-2026-11-28/README.md` (section 11) and the five tenets
+> judgment; add a printing special case that none of 1 to 6 covers. Built: a query's answer since step 8's first
+> slices (`edge/PrintedRelations.lift`); a test body's sides since 2026-11-29 -- the door marks each print that is an
+> assert's argument (`edge/UpstreamPrints.marked`), the test planner plans its operand as any side
+> (`testplan/JudgePlans.plannedSide`), and the run hands the side's typed rows to the edge where it shapes them for the
+> host judge (`testexec/EdgeHearing.printed`, `edge/PrintedSides`). The read before the body it replaced is deleted.
+> The measurement (no recorded answer moved in the corpus or PCT's channel B; about 345 fewer statements a corpus run)
+> is `docs/records/edition-homework/step8/print-rule-spike-2026-11-28.md`; the design is
+> `docs/records/edition-homework/step8/printed-asserts-design-2026-11-28/README.md` (section 11); the five tenets are
 > in `docs/records/edition-homework/step8/clean-sheet-2026-11-28/README.md`.
 >
 > **The equality rule — strict typing (ruled by the user, 2026-11-24: "Love it";
