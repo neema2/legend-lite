@@ -66,7 +66,7 @@ public final class EqFunctions {
 
     /** What a side IS under an upcast its author wrote over it ({@code %2020->cast(@Date)} is the year,
      *  {@code 1->cast(@Any)} the Integer): the value compared, whatever type it was declared. */
-    static TypedSpec held(TypedSpec side) {
+    public static TypedSpec held(TypedSpec side) {
         return side instanceof com.legend.compiler.spec.typed.TypedCast up && !up.wire()
                 && (up.target() == Type.Primitive.DATE || up.target() == Type.Primitive.NUMBER
                         || up.target() instanceof Type.ClassType c && com.legend.compiler.element.type.PlatformTypes.isAny(c))

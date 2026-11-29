@@ -491,7 +491,12 @@ public final class AssertVerdicts {
                 if (com.legend.lowering.EqFunctions.containerHoldingAnObject(args.get(0))
                         || com.legend.lowering.EqFunctions.containerHoldingAnObject(args.get(1))
                         || com.legend.lowering.EqFunctions.objectsUnderAny(args.get(0)) != null
-                        && com.legend.lowering.EqFunctions.objectsUnderAny(args.get(1)) != null) {
+                        && com.legend.lowering.EqFunctions.objectsUnderAny(args.get(1)) != null
+                        // (a Variant against a value under its author's upcast: the upcast side is answered with
+                        // its kind, which the typed pair of a Variant and a value does not read)
+                        || JudgmentFacts.variantDisjoint(args.get(0), args.get(1))
+                        && (com.legend.lowering.EqFunctions.held(args.get(0)) != args.get(0)
+                                || com.legend.lowering.EqFunctions.held(args.get(1)) != args.get(1))) {
                     // a container that holds an object, objects upcast to Any: no typed rows carry them, so the
                     // assert is the comparison it means -- the product's own, answered by the database
                     yield DatabaseJudge.databaseCondition(name, com.legend.compiler.spec.VerdictQueries.sameSides(

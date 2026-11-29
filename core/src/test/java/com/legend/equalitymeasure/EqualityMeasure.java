@@ -874,6 +874,9 @@ public final class EqualityMeasure {
         out.add(new Sides("the String of an enum's name and the enum through Any", "F", "'A'", "t::E.A->cast(@Any)"));
         out.add(new Sides("enum and the String of its name, both through Any", "F", "t::E.A->cast(@Any)",
                 "'A'->cast(@Any)"));
+        // a Variant equals nothing of another type, an upcast value too (AssertBarTest on H2, 2026-11-29: the
+        // database's assert read the upcast side's kind column alone)
+        out.add(new Sides("an upcast Integer and a Variant of its text", "F", "1->cast(@Any)", "'1'->fromJson()"));
         // the literal rule against a computed value
         out.add(new Sides("computed Float and whole literal", "T@F;moved=R;generic=R", "1.5 + 0.5", "2"));
         out.add(new Sides("computed Decimal and Float literal", "T@F;moved=R;generic=R", "0.1D + 0.2D", "0.3"));
