@@ -37,7 +37,7 @@ public final class SeedableLets {
             try {
                 // a probe whose tree is discarded: a Float literal's kind changes no answer to "can it seed?"
                 new Lowerer(t -> ClassLayouts.layoutOf(ctx, t),
-                        f -> ctx.findClass(f).isPresent(), ctx.implementations())
+                        f -> ctx.findClass(f).isPresent(), ctx.implementations(), ClassSqlTypes.of(ctx).plain())
                         .withFloatLiteralKind(() -> com.legend.sql.SqlExpr.FloatLit.Kind.DOUBLE)
                         // the product's style, explicitly (the audit's K6, 2026-11-17): the probe asks only "can it seed?"
                         .withStyled(Styled.PRODUCT)

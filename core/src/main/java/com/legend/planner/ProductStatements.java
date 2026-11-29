@@ -478,7 +478,8 @@ public final class ProductStatements {
             Set<Feature> features, ObjectSites sites) {
         ModelContext ctx = query.context();
         Lowerer planLw = new Lowerer(t -> com.legend.compiler.element.ClassLayouts.objectLayoutOf(ctx, t),
-                f -> ctx.findClass(f).isPresent(), ctx.implementations())
+                f -> ctx.findClass(f).isPresent(), ctx.implementations(),
+                com.legend.lowering.ClassSqlTypes.of(ctx).object())
                 .withInstanceKeys(t -> com.legend.compiler.element.EqualityKeys.resolve(ctx, t))
                 .withObjectIdentity(sites::idOf);
         if (!temporal) {

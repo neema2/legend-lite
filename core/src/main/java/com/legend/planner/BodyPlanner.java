@@ -151,10 +151,12 @@ public final class BodyPlanner {
         // §3.1): every object its __id and __type, so equal() compares a
         // keyless class's objects by identity, never as structs.
         // the environment's time zone and relation-text facet (PlanEnv.configure, B17 2026-11-17)
+        com.legend.lowering.ClassSqlTypes classTypes = com.legend.lowering.ClassSqlTypes.of(ctx);
         Lowerer lowerer = env.configure(new Lowerer(
                 t -> identity ? ClassLayouts.layoutOf(ctx, t, true)
                         : ClassLayouts.objectLayoutOf(ctx, t),
-                f -> ctx.findClass(f).isPresent(), ctx.implementations()).withExistsJoinable()
+                f -> ctx.findClass(f).isPresent(), ctx.implementations(),
+                identity ? classTypes.identity() : classTypes.object()).withExistsJoinable()
                 .sharingRelations(!env.postProcessors().extractCtes()))
                 .withFloatLiteralKind(env::floatLiteralKind);
         // D91: the <<equality.Key>> resolver rides EVERY lane — equal()

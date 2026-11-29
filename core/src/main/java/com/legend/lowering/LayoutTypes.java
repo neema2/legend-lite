@@ -37,10 +37,17 @@ final class LayoutTypes {
     /** In-progress layout walk — the recursion cycle guard. */
     private final Set<String> walk = new HashSet<>();
 
+    /** The class types already unfolded WHOLE (asked with no walk in progress), by type: the model's own table for
+     *  this lowering's layout ({@link ClassSqlTypes}), or this lowering's alone where it was given none. A type met
+     *  inside another's unfolding is never read from it or put in it: there a class already on the walk is JSON, so
+     *  its type depends on where it is met. */
+    private final java.util.Map<Type, SqlType> whole;
+
     LayoutTypes(Function<Type, Optional<List<Type.Column>>> classLayout,
-            Predicate<String> classExists) {
+            Predicate<String> classExists, java.util.Map<Type, SqlType> whole) {
         this.classLayout = classLayout;
         this.classExists = classExists;
+        this.whole = whole;
     }
 
     SqlType sqlTypeOf(Type t) {
@@ -54,11 +61,23 @@ final class LayoutTypes {
         }
         String walkKey = t instanceof Type.ClassType ct9 ? ct9.fqn()
                 : t instanceof Type.GenericType g9 ? g9.rawFqn() : null;
+        // a class asked for whole: unfolded once for the model, not once for every lowering that asks
+        boolean asWhole = walkKey != null && walk.isEmpty();
+        if (asWhole) {
+            SqlType held = whole.get(t);
+            if (held != null) {
+                return held;
+            }
+        }
         if (walkKey != null && !walk.add(walkKey)) {
             return SqlType.Scalar.JSON;
         }
         try {
-            return sqlTypeOfUnguarded(t);
+            SqlType unfolded = sqlTypeOfUnguarded(t);
+            if (asWhole) {
+                whole.putIfAbsent(t, unfolded);
+            }
+            return unfolded;
         } finally {
             if (walkKey != null) {
                 walk.remove(walkKey);
