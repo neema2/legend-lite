@@ -1129,7 +1129,11 @@ public final class Lowerer {
         // the root's SQL type, computed ONCE: the stamp test and the label
         // below both read it (it unfolded a class root's whole nested
         // struct twice, once only to compare it with JSON)
-        SqlType rootType = sqlTypeOf(spec.info().type());
+        // (a container holding an object written in the query: its layout is its expression's, never a declared
+        // class's -- a class has none until an object of it is lowered)
+        SqlType rootType = EqFunctions.containerHoldingAnObject(spec)
+                && e.type() instanceof com.legend.sql.TypeFact.Typed stated ? stated.type()
+                : sqlTypeOf(spec.info().type());
         if (declaredEgress && e.type() instanceof com.legend.sql.TypeFact.Typed full
                 && !full.type().equals(MixedEncoding.declaredType(full.type()))) {
             e = MixedEncoding.declaredOnly(e);

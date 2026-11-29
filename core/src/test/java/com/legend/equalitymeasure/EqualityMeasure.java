@@ -679,11 +679,11 @@ public final class EqualityMeasure {
                 "hasSameElements(#TDS\n id, s\n 1, x\n 1, x\n#, #TDS\n id, s\n 1, x\n#)", "true"));
         out.add(new Sides("tables: a whole-number column and a Decimal column", "T", table("Integer", "1", "2"),
                 table("Decimal", "1.0", "2.00")));
-        out.add(new Sides("tables: a whole-number column and a Float column", "N", table("Integer", "1", "2"),
+        out.add(new Sides("tables: a whole-number column and a Float column", "F", table("Integer", "1", "2"),
                 table("Float", "1.0", "2.0")));
-        out.add(new Sides("tables: a whole-number column and a String column", "N", table("Integer", "1", "2"),
+        out.add(new Sides("tables: a whole-number column and a String column", "F", table("Integer", "1", "2"),
                 table("String", "1", "2")));
-        out.add(new Sides("tables: a day column and a date-time column", "N", table("StrictDate", "2020-01-01"),
+        out.add(new Sides("tables: a day column and a date-time column", "F", table("StrictDate", "2020-01-01"),
                 table("DateTime", "2020-01-01T00:00:00")));
         out.add(new Sides("tables: computed, sorted, the same", "T", ab + "->sort(~id->ascending())", ab));
         out.add(new Sides("tables: computed, filtered to one row", "T", ab + "->filter(r | $r.id == 1)",

@@ -921,9 +921,9 @@ public final class AssertVerdicts {
                 if (args.size() < 2) {
                     yield null;
                 }
-                if (com.legend.lowering.EqFunctions.beyondTypedRows(args.get(0))
-                        || com.legend.lowering.EqFunctions.beyondTypedRows(args.get(1))) {
-                    // a container that holds an object: no typed rows carry it, so the assert is the comparison it
+                if (HostJudge.readerGap(args.get(0))
+                        || HostJudge.readerGap(args.get(1))) {
+                    // a shape the host's rows do not carry (HostJudge.readerGap): the assert is the comparison it
                     // means -- the product's own (the clean equality, 2026-11-28)
                     yield HostJudge.planCondition(name, com.legend.compiler.spec.VerdictQueries.sameSides(args.get(0),
                             args.get(1), specs), wantEqual, hook);
@@ -968,8 +968,8 @@ public final class AssertVerdicts {
                 if (args.size() < 2) {
                     yield null;
                 }
-                if (com.legend.lowering.EqFunctions.beyondTypedRows(args.get(0))
-                        || com.legend.lowering.EqFunctions.beyondTypedRows(args.get(1))
+                if (HostJudge.readerGap(args.get(0))
+                        || HostJudge.readerGap(args.get(1))
                         || com.legend.compiler.element.type.PlatformTypes.isListCarrier(args.get(0).info().type())
                         || com.legend.compiler.element.type.PlatformTypes.isListCarrier(args.get(1).info().type())) {
                     // containers that hold an object, and Lists (the host's rows have no order over a List): the
@@ -994,8 +994,9 @@ public final class AssertVerdicts {
                     ? null : HostJudge.planJsonStringsEqual(args, letPrefix, hook);
             // the value exactly one by its multiplicity, so the judgment never meets a collection (S3)
             case ASSERT_CONTAINS -> args.size() < 2 || !exactlyOneValue(args.get(1)) ? null
-                    : com.legend.lowering.EqFunctions.beyondTypedRows(args.get(0))
-                            || com.legend.lowering.EqFunctions.beyondTypedRows(args.get(1))
+                    : HostJudge.readerGap(args.get(0)) || HostJudge.readerGap(args.get(1))
+                            || com.legend.lowering.EqFunctions.containerHoldingAnObject(args.get(0))
+                            || com.legend.lowering.EqFunctions.containerHoldingAnObject(args.get(1))
                     // (containers that hold an object: the membership it means, the product's own)
                     ? HostJudge.planCondition(name, com.legend.compiler.spec.VerdictQueries.contained(args.get(0),
                             args.get(1), specs), true, hook)

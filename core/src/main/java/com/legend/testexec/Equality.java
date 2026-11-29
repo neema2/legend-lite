@@ -379,10 +379,23 @@ public final class Equality {
         return java.util.Objects.equals(e, a);
     }
 
+    /** The fields an object's row carries beside its properties: its keys' value and the class it is. */
+    private static final String OBJECT_KEYS = "__canon";
+    private static final String OBJECT_CLASS = "__type";
+
     static @com.legend.base.Nullable String firstDiff(@com.legend.base.Nullable Object e,
             @com.legend.base.Nullable Object a, String path,
             java.util.function.BiPredicate<Object, Object> leaf) {
         if (e instanceof Map<?, ?> em && a instanceof Map<?, ?> am) {
+            if (em.containsKey(OBJECT_KEYS) && am.containsKey(OBJECT_KEYS)) {
+                // two objects of keyed classes, wherever they are held (in a Pair, a list, a map): the same where the
+                // class each IS and its keys are -- never field by field (the equality rule: the run-time class is
+                // part of the value, then the keys of a keyed class)
+                return java.util.Objects.equals(em.get(OBJECT_CLASS), am.get(OBJECT_CLASS))
+                        && java.util.Objects.equals(em.get(OBJECT_KEYS), am.get(OBJECT_KEYS)) ? null
+                        : path + " expected the object " + abbreviate(String.valueOf(em.get(OBJECT_KEYS))) + ", got "
+                                + abbreviate(String.valueOf(am.get(OBJECT_KEYS)));
+            }
             if (!em.keySet().equals(am.keySet())) {
                 return path + " expected keys " + em.keySet() + ", got " + am.keySet();
             }

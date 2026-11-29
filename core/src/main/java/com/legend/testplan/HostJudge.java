@@ -94,6 +94,30 @@ final class HostJudge {
                 new HostJudgment.Contains(facts(args.get(0)), facts(args.get(1)), keys));
     }
 
+    /** THE SHAPES THE HOST'S ROWS DO NOT CARRY YET (measured by the equality grid, 2026-11-29; a list to burn down,
+     *  never to grow): a map whose keys are not Strings (its row's keys are their texts), and a List inside a Pair.
+     *  An assert over one judges the product's own comparison, so on these shapes alone the host is no second,
+     *  independent judge. Every other value the host reads and compares by its own rules ({@code testexec.Equality}:
+     *  an object, wherever it is held, by the class it is and its keys). */
+    static boolean readerGap(TypedSpec side) {
+        return readerGap(side.info().type());
+    }
+
+    private static boolean readerGap(com.legend.compiler.element.type.Type t) {
+        if (!(t instanceof com.legend.compiler.element.type.Type.GenericType held)) {
+            return false;
+        }
+        var types = held.arguments();
+        boolean pair = com.legend.compiler.element.type.PlatformTypes.isPairCarrier(t);
+        boolean map = com.legend.compiler.element.type.PlatformTypes.isMapCarrier(t);
+        if (map && types.get(0) != com.legend.compiler.element.type.Type.Primitive.STRING
+                || pair && types.stream().anyMatch(com.legend.compiler.element.type.PlatformTypes::isListCarrier)) {
+            return true;
+        }
+        return (pair || map || com.legend.compiler.element.type.PlatformTypes.isListCarrier(t))
+                && types.stream().anyMatch(HostJudge::readerGap);
+    }
+
     /** Whether {@code s} is typed by a class (a model class's, a Pair's), not Any: its values are instances. */
     private static boolean instance(TypedSpec s) {
         return com.legend.compiler.element.EqualityKeys.fqnOf(s.info().type()) != null
