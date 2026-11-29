@@ -28,6 +28,8 @@ test's asserts under each checker). Tools: `tools/equality-measure`; `burn.py` g
 | D11 | 3 | 1 | Refused: the max of a mixed list under `removeDuplicates`, `isDistinct`, `assertSameElements` | those three |
 | D12 | 2 | 2 | Fails at run: an optional object of a class with no key, read as a list element | reads-element |
 
+| D13 | -- | 1 test | **Wrong answer in the database checker**, found by the real suites (`AssertBarTest.aDateTimeIsComparedAtEveryDigitItCarries`): `assertEquals(%2020-01-01T10:00:00.123456, [%2019-01-01, %2020-01-01T10:00:00.123456789]->max())` passes in the database and fails on the host: a date-time's digits past the microsecond are lost where a mixed list's date-times meet | the test |
+
 The two checkers (6,123 assert cells agree): they differ on 2 verdicts, where the HOST passes an enumeration's value
 against the String of its name in `assertSameElements` and `assertContains` (two types: the database checker fails
 them, rightly); and on 7 failure messages (5: a table's Decimal cell printed `1` by the host and `1.0` by the
@@ -88,7 +90,9 @@ compile error for a date against another type, as on DuckDB), 7,850 that did not
 | N5 | Relation-level operations (`distinct`, `groupBy` keys, a join's condition over two columns): the database's own equality; whether each holds to the rule for every pair of column types | not examined, not in the grid |
 | N6 | The real suites on this commit: the build, the guards' pins, core's tests, PCT, the corpus | the worker's run of `4c52a7fe4` is pending; nothing run on `7fec4f174` |
 | N7 | Every database but DuckDB, H2 and SQLite | not run since the deletions |
-| N8 | The baseline of the grid's own pin test, and the pins the worker listed as off (the judge files' Java-evaluation pins, the list-function ratchet, the `SqlFn` listing, four PCT size ratchets, several lean-SQL rows) | the worker's report of `e230cd97a` |
+| N8 | Pins and listings off, measured by the real build at `4c52a7fe4` (to re-measure on the final head, then set or fix each): `JavaEvalLedgerTest` `DatabaseJudge.java` 1,015 against 911; `CarrierPurityRatchetTest` `new SqlExpr.OrderedListAgg(` 4 against 3; `SqlFnSortedTest` both listings (the `Eq*` classes are not in them); the grid's own baseline (`equality_positions_pin_test`) | the worker's report B |
+| N9 | **The product's SQL grew** where it may only shrink (DuckDB, `4c52a7fe4`): the lean-SQL rows `channel_a let` (characters 164,231 -> 171,377; plan JSON 2,310,483 -> 2,425,416), `core equal_Any_MANY` (characters 9,102 -> 9,755; repeated 1,514 -> 3,333), `core size_Any`, `core contains_Any`, `core indexOf`; the cast census (operator casts 228 -> 245, print cases 226 -> 283, print casts 146 -> 169); PCT's lite size ratchets (grammar judge characters 367,210 -> 371,659; relation and unclassified plan JSON) | the worker's report B |
+| N10 | Real tests red at `4c52a7fe4` for causes in this list: `RootComparisonTest` (2) and `TaggedListTest` (2) on `hasSameElements` where it stands (moved in `7fec4f174`, not yet re-run); `AssertBarTest` (6 of 86: S2, H1, D13, H4) | the worker's report B |
 
 ## 5. The guards, each with its exception list
 

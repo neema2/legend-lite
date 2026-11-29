@@ -101,7 +101,8 @@ class OneEqualityLedgerTest {
     // its Form, pair, instanceTexts, containsTagged and what only they used) are deleted: every assert, and every
     // query's comparison of two sides that are no table, is the lowering's own rule. An object or a container in a
     // mixed list has a channel of its own, compared by its form (MixedEncoding.ANY: 44 lines there).
-    private static final int LINES = 13_138;
+    // 13,138 -> 13134, the same day: a dead helper the real build named (SideEqualities.exact).
+    private static final int LINES = 13_134;
 
     /** The ceiling of the CLEAN equality's own classes ({@link #CLEAN_EQUALITY}), counted apart from the
      *  old code (the user, 2026-11-28: "Yes own pin for new classes"; the ceiling ruled the same day with the design,

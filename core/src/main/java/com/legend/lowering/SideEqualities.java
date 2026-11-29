@@ -178,10 +178,6 @@ public final class SideEqualities {
      *  number, a Decimal, a Float, a String, a Boolean, a day as the database's DATE), or, a date-time, as the
      *  database's TIMESTAMP or its written text: the carriers the product's comparison of two values reads by
      *  their Pure type alone. */
-    /** Whether {@code kind} is an exact number's: an Integer, a Decimal at any scale (equal by their value). */
-    private static boolean exact(Type kind) {
-        return kind == Type.Primitive.INTEGER || kind == Type.Primitive.DECIMAL || kind instanceof Type.PrecisionDecimal;
-    }
 
     private static boolean heldAsItsKind(Type kind, SqlType held) {
         if (PlatformTypes.isPairCarrier(kind) || PlatformTypes.isListCarrier(kind) || PlatformTypes.isMapCarrier(kind)) {

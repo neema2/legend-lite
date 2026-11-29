@@ -521,8 +521,7 @@ public final class Lowerer {
         if (!nil && !Stamps.isMany(left) && !Stamps.isMany(right)) {
             // two sides that each hold at most ONE value: the rule's own answer for them (Scalars' rule: the one
             // equality of two single values)
-            return Scalars.lower(n, List.of(scalar(left, columns), scalar(right, columns)), features,
-                    implementations, styled());
+            return written(n, List.of(scalar(left, columns), scalar(right, columns)));
         }
         if (!(nil || SideEqualities.comparedAsValues(left.info().type(), right.info().type())
                 || SideEqualities.heldInOneKind(left, right)
