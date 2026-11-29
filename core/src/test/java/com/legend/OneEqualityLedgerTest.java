@@ -70,7 +70,12 @@ class OneEqualityLedgerTest {
     // SAID PLAINLY, what this number does not show: the compatibility doors' own rules are not deleted, they are
     // one file of their own, counted below (DOORS_RULES_LINES). Slice 7 moved the CHOICE and the doors' rules out of
     // lite's; it deleted no second statement of lite's own rule.
-    private static final int LINES = 13_645;
+    // 13,645 -> 13,564 (2026-11-29, the edition program's step 8, its burn-down list's A4): the rendered-text
+    // judgment deleted from both judges -- HostJudgment.Rendered with its planner (AssertVerdicts.renderedPlan,
+    // renderedArm, renderedValueVerdict; HostJudge.planRendered), its arm (VerdictArm.rendered) and its run
+    // (HostJudgments.renderedOf). It compared the two texts as Strings, as the equality does; a relation's text is a
+    // String. A shrink, on the user's ruling of 2026-11-29: "delete the product's old rendered-text path with step 8".
+    private static final int LINES = 13_564;
 
     /** The lines of the compatibility doors' comparison rules ({@code lowering/AsWritten.java}) and of the relation
      *  they compare by ({@code lowering/KindFamilies.java}): every line of comparison code that is not lite's own

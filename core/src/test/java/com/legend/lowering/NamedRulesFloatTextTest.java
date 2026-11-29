@@ -53,15 +53,15 @@ class NamedRulesFloatTextTest {
         for (SqlExpr asItIs : new SqlExpr[] {column, new SqlExpr.FloatLit(Double.NaN, aDouble),
                 new SqlExpr.FloatLit(Double.POSITIVE_INFINITY, aDouble),
                 new SqlExpr.FloatLit(Double.NEGATIVE_INFINITY, aDouble)}) {
-            SqlExpr cast = new SqlExpr.Cast(asItIs, SqlType.Scalar.VARCHAR, SqlExpr.Reason.USER);
+            SqlExpr cast = new SqlExpr.Cast(asItIs, SqlType.Scalar.VARCHAR, SqlExpr.Reason.DATABASE_TEXT);
             assertEquals(cast, NamedRules.floatTextByCast(asItIs, false));
             assertEquals(cast, NamedRules.floatTextByCast(asItIs, true));
         }
         SqlExpr digits = new SqlExpr.DecimalLit(new java.math.BigDecimal("0.000000013421"));
-        assertEquals(new SqlExpr.Cast(digits, SqlType.Scalar.VARCHAR, SqlExpr.Reason.USER),
+        assertEquals(new SqlExpr.Cast(digits, SqlType.Scalar.VARCHAR, SqlExpr.Reason.DATABASE_TEXT),
                 NamedRules.floatTextByCast(new SqlExpr.FloatLit(1.3421e-8), false));
         assertEquals(new SqlExpr.Cast(new SqlExpr.Cast(digits, SqlType.Scalar.DOUBLE, SqlExpr.Reason.DECLARED),
-                        SqlType.Scalar.VARCHAR, SqlExpr.Reason.USER),
+                        SqlType.Scalar.VARCHAR, SqlExpr.Reason.DATABASE_TEXT),
                 NamedRules.floatTextByCast(new SqlExpr.FloatLit(1.3421e-8), true));
     }
 }

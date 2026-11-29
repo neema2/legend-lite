@@ -92,9 +92,16 @@ class EngineDateTimeTextRowTest {
                 continue;
             }
             assertNotEquals(asWritten(c, column), engines(c, column), type + " " + column);
-            // the row's statement is exactly the one that prints the same value declared an abstract Date: the one
-            // cast of the column to text
-            assertEquals(engines(c, printed("$r.AT->toOne()->cast(@Date)")), engines(c, column), type + " " + column);
+            // the row's statement casts the column to text and writes nothing around the cast: the database's own
+            // text of it, on every database legend-engine has (the user's ruling of 2026-11-29 on decision D10:
+            // "why can't we just do a cheap format on each database that matches what engine does?"). Until that day
+            // the statement was the one that prints the value declared an abstract Date, which on Snowflake and
+            // BigQuery is lite's own text of a date-time, a format call
+            String sent = engines(c, column);
+            assertTrue(java.util.regex.Pattern.compile("[, ]CAST\\([^()]*AT[^()]* AS [A-Za-z]+(\\([A-Za-z]+\\))?\\) AS ")
+                    .matcher(sent).find(), type + ": " + sent);
+            assertTrue(!sent.contains("TO_CHAR") && !sent.contains("FORMAT_DATETIME") && !sent.contains("REGEXP_REPLACE"),
+                    type + ": " + sent);
             // a literal is cast too, as legend-engine casts the timestamp it writes for one: its written text, which
             // legend-pure prints and legend-engine does not, is gone from the statement
             assertNotEquals(asWritten(c, literal), engines(c, literal), type + " " + literal);
