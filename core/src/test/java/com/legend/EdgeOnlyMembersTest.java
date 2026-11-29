@@ -142,18 +142,6 @@ class EdgeOnlyMembersTest {
                     "2026-11-18: a typed call to the platform's string::plus, lite's own building block (the orchestrator's ruling)"),
             Map.entry("com.legend.builtin.NativeFn$OperatorRun#fqn()",
                     "2026-11-18: an operator run's platform name, lite's own (the orchestrator's ruling)"),
-            // 2026-11-28, the edition program's step 8 (AGENTS.md, "the print rule"; the user: "we strip toString and
-            // toCSV off the end of everything and then plan exactly like lite would plan nothing different"): the names
-            // of the markers a compatibility door writes where it takes a print off an assert's argument
-            // (edge.UpstreamPrints.marked). The product declares the functions and plans their operand by their ids
-            // (testplan.JudgePlans.plannedSide over Pure.AT_LEGEND_LITE_PRINTED); only a door writes a call of one,
-            // so only the edge reads these three names (PRINTED_TEXT is named by the product's own notes)
-            Map.entry("com.legend.builtin.Pure$Lite#PRINTED_BOOLEAN",
-                    "2026-11-28: a marker's name the door writes (the print rule): a side whose text's tail answers a Boolean"),
-            Map.entry("com.legend.builtin.Pure$Lite#PRINTED_INTEGER",
-                    "2026-11-28: a marker's name the door writes (the print rule): a side whose text's tail answers an Integer"),
-            Map.entry("com.legend.builtin.Pure$Lite#PRINTED_LINES",
-                    "2026-11-28: a marker's name the door writes (the print rule): a side judged as its text's lines"),
             // (PureAsserts#sorted, READ_API by the orchestrator's ruling of 2026-11-18: gone 2026-11-21, item 3's S2, with
             // its one caller, the edge's EdgeHostWords -- a shrink)
             // the orchestrator's ruling at J40 (2026-11-18, E-Java's 185d54a494): a plan connection's facts stay READ_API,
