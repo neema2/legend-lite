@@ -135,6 +135,66 @@ public final class PureRelationText {
         return b.append('\n').toString();
     }
 
+    /** One part of the text a test writes for each row of a table ({@link #rowTexts}): a literal, or a cell's print. */
+    public sealed interface RowPart permits RowPart.Literal, RowPart.Cell {
+
+        /** A text the program wrote: a separator, a word between two cells. */
+        record Literal(String text) implements RowPart {
+        }
+
+        /** The cell of {@code column}, printed. {@code orTdsNull}: the cell was read as a value of any type
+         *  ({@code $r.values}, {@code $r.get('c')}), which in legend-engine holds a {@code TDSNull} instance where the
+         *  cell is empty, and prints as that word; a cell read by a typed getter ({@code getString}) holds a value. */
+        record Cell(String column, boolean orTdsNull) implements RowPart {
+        }
+    }
+
+    /** Each row's text as legend-engine's test code prints it, by {@code parts} in order: a literal as written; a cell
+     *  by legend-pure's {@code toString} of its value ({@link PureValueText#cell}: {@code makeString} and {@code +}
+     *  print each element so), an empty one {@code TDSNull} where it was read as a value of any type (a TDS holds a
+     *  {@code TDSNull} instance there, whose {@code toString()} is that word: legend-engine's tds.pure:127-134). An
+     *  empty cell under a typed getter is refused by name: upstream's cast of it fails, so no golden holds one. One
+     *  text a row, in the rows' order. */
+    public static List<String> rowTexts(List<ExecutionPlan.Column> columns, List<? extends List<?>> rows,
+            List<RowPart> parts) {
+        requirePrintable(columns);
+        int[] at = new int[parts.size()];
+        for (int p = 0; p < parts.size(); p++) {
+            at[p] = -1;
+            if (parts.get(p) instanceof RowPart.Cell cell) {
+                for (int i = 0; i < columns.size(); i++) {
+                    if (columns.get(i).name().equals(cell.column())) {
+                        at[p] = i;
+                    }
+                }
+                if (at[p] < 0) {
+                    throw new IllegalStateException("a row's text reads the column '" + cell.column()
+                            + "', which the side's rows do not hold");
+                }
+            }
+        }
+        List<String> out = new java.util.ArrayList<>(rows.size());
+        for (List<?> each : rows) {
+            List<?> row = checked(each, columns);
+            StringBuilder b = new StringBuilder();
+            for (int p = 0; p < parts.size(); p++) {
+                switch (parts.get(p)) {
+                    case RowPart.Literal literal -> b.append(literal.text());
+                    case RowPart.Cell cell -> {
+                        Object v = row.get(at[p]);
+                        if (v == null && !cell.orTdsNull()) {
+                            throw new NotImplementedException("a row's text over an empty cell of '" + cell.column()
+                                    + "' read by a typed getter: upstream's cast of it fails, and no text is its");
+                        }
+                        b.append(v == null ? Presenter.TDS_NULL : PureValueText.cell(v, columns.get(at[p])));
+                    }
+                }
+            }
+            out.add(b.toString());
+        }
+        return out;
+    }
+
     /** A TDS's {@code csv} property (legend-pure's tds.pure:19) as the relational corpus's one golden spells it
      *  (testEnumerationMapping.pure:162-166, {@code testEnumInRelation}): the names joined {@code ", "}, an empty cell
      *  {@code TDSNull}, each cell as {@code toCSV}'s, the rows joined by a newline and none after the last. */

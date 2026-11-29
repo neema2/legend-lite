@@ -37,7 +37,12 @@ public final class PureRelationTextWriter implements ResultSink {
         TDS_CSV,
         /** a value's {@code toString} (the edition program's step 8, 2026-11-26): the answer's one cell, legend-pure's
          *  print of the value ({@link PureValueText#value}). */
-        VALUE
+        VALUE,
+        /** each row printed by the text the test wrote for it ({@code $t.rows->map(r | $r.values->makeString(','))},
+         *  {@code ...->map(r | $r.get('a')->toString() + ' ' + $r.getString('b'))}; the edition program's step 8,
+         *  2026-11-29): a test body's side alone ({@link PrintedSides}), never a query's answer -- this writer refuses
+         *  it. */
+        ROW_TEXTS
     }
 
     private final Form form;
@@ -100,6 +105,8 @@ public final class PureRelationTextWriter implements ResultSink {
             case TO_CSV_TDS_NULL -> PureRelationText.csv(cols, rows, true);
             case TDS_CSV -> PureRelationText.tdsCsvProperty(cols, rows);
             case VALUE -> one(cols);
+            case ROW_TEXTS -> throw new IllegalStateException("a row's text is printed for a test body's side alone"
+                    + " (edge.PrintedSides); no query's answer is one");
         };
         receiver.accept(text);
     }

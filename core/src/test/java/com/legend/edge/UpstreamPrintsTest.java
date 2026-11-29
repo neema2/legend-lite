@@ -241,8 +241,11 @@ class UpstreamPrintsTest {
         assertEquals(com.legend.builtin.NativeFn.Verdict.ASSERT_SAME_ELEMENTS, com.legend.builtin.NativeFn.Verdict.of(
                 com.legend.compiler.spec.typed.Calls.calleeIdOf(marked.body().get(1))).orElseThrow());
         assertEquals(com.legend.builtin.Pure.Lite.PRINTED_LINES, markers(marked).get(0).callee().qualifiedName());
-        com.legend.TypedQuery eq = typed(ctx, "|" + GROUPED + " assertEq('x', $g->toString());");
-        assertSame(eq, UpstreamPrints.marked(eq), "an unordered table under another assert");
+        // under another assert it is printed as any side is, in the order its own statement returns its rows
+        com.legend.TypedQuery eq = UpstreamPrints.marked(typed(ctx, "|" + GROUPED + " assertEq('x', $g->toString());"));
+        assertEquals(com.legend.builtin.NativeFn.Verdict.ASSERT_EQ, com.legend.builtin.NativeFn.Verdict.of(
+                com.legend.compiler.spec.typed.Calls.calleeIdOf(eq.body().get(1))).orElseThrow());
+        assertEquals(com.legend.builtin.Pure.Lite.PRINTED_TEXT, markers(eq).get(0).callee().qualifiedName());
         // an assertEquals that carries a message: the same, its message kept (the user, 2026-11-29: "A6 okay")
         com.legend.TypedQuery messaged = UpstreamPrints.marked(typed(ctx,
                 "|" + GROUPED + " assertEquals('#TDS\n   name,n\n   A,1\n   B,1\n#', $g->toString(), 'the groups');"));
@@ -252,11 +255,14 @@ class UpstreamPrintsTest {
         assertEquals(3, same.args().size());
         assertTrue(same.args().get(2) instanceof TypedCString m && m.value().equals("the groups"));
         // a joined golden the column count does not divide (a cell that holds the separator: A,x is one cell of two
-        // columns' rows) cannot be cut back into the table's rows: left as written, lite's text in the database's order
-        // -- a failure where the orders differ, never a pass that should not be (recorded: the burn-down list's A7)
-        com.legend.TypedQuery uncut = typed(ctx, "|" + GROUPED
-                + " assertEquals('#TDS,   name,n,   A,x,1,   B,1,#', $g->toString()->replace('\n', ','));");
-        assertSame(uncut, UpstreamPrints.marked(uncut), "a joined golden the column count does not divide");
+        // columns' rows) cannot be cut back into the table's rows: the assert stays the assertEquals it is, its text
+        // in the order the rows arrive -- a failure where the orders differ, never a pass that should not be
+        // (recorded: the burn-down list's A7)
+        com.legend.TypedQuery uncut = UpstreamPrints.marked(typed(ctx, "|" + GROUPED
+                + " assertEquals('#TDS,   name,n,   A,x,1,   B,1,#', $g->toString()->replace('\\n', ','));"));
+        assertEquals(com.legend.builtin.NativeFn.Verdict.ASSERT_EQUALS, com.legend.builtin.NativeFn.Verdict.of(
+                com.legend.compiler.spec.typed.Calls.calleeIdOf(uncut.body().get(1))).orElseThrow());
+        assertEquals(com.legend.builtin.Pure.Lite.PRINTED_TEXT, markers(uncut).get(0).callee().qualifiedName());
     }
 
     @Test
@@ -302,6 +308,40 @@ class UpstreamPrintsTest {
             assertThrows(com.legend.error.AssertFailed.class, () -> run(UpstreamPrints.marked(typed(ctx,
                     let + "assertEquals('" + text + "', '<' + $r->toString());")), c));
         }
+    }
+
+    @Test
+    @DisplayName("end to end: each row printed by the text the test wrote for it -- its values joined, cells and"
+            + " literals joined by +, the rows' texts joined into one -- is the edge's, from the side's own typed rows")
+    void eachRowsText() throws Exception {
+        com.legend.compiler.element.ModelContext ctx = ctx();
+        String let = "|let r = " + REL + "; ";
+        assertEquals(com.legend.builtin.Pure.Lite.PRINTED_LINES, markers(UpstreamPrints.marked(typed(ctx,
+                let + "assertEquals(['1,A', '2,B'], $r.rows->map(x | $x.values->makeString(',')));"))).get(0)
+                .callee().qualifiedName());
+        assertEquals(com.legend.builtin.Pure.Lite.PRINTED_TEXT, markers(UpstreamPrints.marked(typed(ctx,
+                let + "assertEquals('1,A~2,B', $r.rows->map(x | $x.values->makeString(','))->makeString('~'));")))
+                .get(0).callee().qualifiedName());
+        try (java.sql.Connection c = com.legend.testbackend.TestBackends.platform().open()) {
+            for (String body : List.of(
+                    let + "assertEquals(['1,A', '2,B'], $r.rows->map(x | $x.values->makeString(',')));",
+                    let + "assertSameElements(['2|B', '1|A'], $r.rows->map(x | $x.values->makeString('|')));",
+                    let + "assertEquals('1,A~2,B', $r.rows->map(x | $x.values->makeString(','))->makeString('~'));",
+                    let + "assertEquals('1,A~2,B', $r.rows->map(x | $x.values->makeString(','))->joinStrings('~'));",
+                    let + "assertEquals(7, $r.rows->map(x | $x.values->makeString(','))->makeString('~')->length());",
+                    let + "assertEquals(['1 A', '2 B'],"
+                            + " $r.rows->map(x | $x.get('id')->toString() + ' ' + $x.get('name')->toString()));",
+                    let + "assertEquals(['A is 1', 'B is 2'],"
+                            + " $r.rows->map(x | $x.getString('name') + ' is ' + $x.getInteger('id')->toString()));")) {
+                run(UpstreamPrints.marked(typed(ctx, body)), c);
+            }
+            assertThrows(com.legend.error.AssertFailed.class, () -> run(UpstreamPrints.marked(typed(ctx,
+                    let + "assertEquals(['1,A', '2,X'], $r.rows->map(x | $x.values->makeString(',')));")), c));
+        }
+        // a row's text that computes (a function of a cell outside the list) is left as written
+        com.legend.TypedQuery computed = typed(ctx,
+                let + "assertEquals(['A'], $r.rows->map(x | $x.getString('name')->toUpper()));");
+        assertSame(computed, UpstreamPrints.marked(computed));
     }
 
     @Test

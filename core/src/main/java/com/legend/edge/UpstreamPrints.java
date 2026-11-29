@@ -39,7 +39,9 @@ import java.util.Set;
  * a union) arrives in the database's order. Where an {@code assertEquals} compares it with a golden written as
  * literals, the assert becomes {@code assertSameElements} of the golden's lines and the side's lines (B3 step 4's
  * printed tables: upstream compared such a text's lines as a multiset, register S131), its message kept where it
- * carries one. Under any other assert it is left as written.
+ * carries one. Under any other assert it is printed as any side is, its rows in the order the side's own statement
+ * returns them (until 2026-11-29 it was left as written, lite's text of the same rows: a leftover of the read before
+ * the body, whose second reading could arrive in another order than the body's own; one statement has one order).
  *
  * <p>An {@code assert} of an equality with a print on one side ({@code assert($t->toString() == '...')}) is the
  * {@code assertEquals} it means, and is marked as one ({@link #comparisonItMeans}).
@@ -346,9 +348,8 @@ public final class UpstreamPrints {
             } else if (p.written() != null) {
                 rebuilt.add(literal(p.answer(p.written()), k.info()));
                 changed = true;
-            } else if (incidental(p, r.scope()) || !readable(p.relation(), r.scope())) {
-                // a table in the database's order outside the assertEquals above, or an operand that reads a name no
-                // earlier let binds: left as written
+            } else if (!readable(p.relation(), r.scope())) {
+                // an operand that reads a name no earlier let binds: left as written
                 rebuilt.add(k);
             } else {
                 rebuilt.add(marker(typed, p, false, call, operandAt(r, b)));
@@ -371,7 +372,7 @@ public final class UpstreamPrints {
      *  answers -- its lines, or by its tail's last step a text, an Integer or a Boolean. */
     private static com.legend.protocol.spec.ValueSpecification markerCall(PrintedRelations.Side p, boolean lines,
             TypedNativeCall at) {
-        String function = lines ? com.legend.builtin.Pure.Lite.PRINTED_LINES : switch (PrintTail.answers(p.tail())) {
+        String function = lines ? com.legend.builtin.Pure.Lite.PRINTED_LINES : switch (p.answers()) {
             case "String" -> com.legend.builtin.Pure.Lite.PRINTED_TEXT;
             case PrintTail.STRINGS -> com.legend.builtin.Pure.Lite.PRINTED_LINES;
             case "Integer" -> com.legend.builtin.Pure.Lite.PRINTED_INTEGER;
@@ -431,6 +432,8 @@ public final class UpstreamPrints {
                     com.legend.compiler.spec.typed.Lets.bound(call.args().get(1 - side), lets));
             if (p == null || golden == null || p.written() != null || !readable(p.relation(), r.scope())
                     || !incidental(p, r.scope())
+                    // a printed TABLE's lines (S131): a row's text is compared as the test wrote it
+                    || p.form() == PureRelationTextWriter.Form.ROW_TEXTS
                     // lines are cut from a text: a tail that holds a step other than a replace is left as written
                     || !p.tail().stream().allMatch(t -> t instanceof PrintTail.Replace)) {
                 continue;

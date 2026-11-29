@@ -194,6 +194,32 @@ class PureRelationTextTest {
 
     /** The corpus's calendar cases print {@code toCSV(...)->replace('\n', ',')}: the replace applies to the printed
      *  text, every occurrence, in order. */
+    /** Each row by the text a test wrote for it: its values joined (an empty cell {@code TDSNull}, a Float by
+     *  legend-pure's print: the corpus's goldens, e.g. testGroupBy's {@code 'TDSNull|7.0|7.0|7.0'} and
+     *  {@code '2014-12-05,2,33.49999999999999'}), or cells and literals in the order written. */
+    @Test
+    void aRowsTextIsItsPartsInOrder() {
+        List<ExecutionPlan.Column> cols = List.of(col("firm", "String"), col("n", "Integer"), col("q", "Float"));
+        List<List<Object>> rows = List.of(java.util.Arrays.asList("Firm X", 3L, 33.49999999999999),
+                java.util.Arrays.asList(null, 2L, 7.0));
+        List<PureRelationText.RowPart> values = List.of(
+                new PureRelationText.RowPart.Cell("firm", true), new PureRelationText.RowPart.Literal("|"),
+                new PureRelationText.RowPart.Cell("n", true), new PureRelationText.RowPart.Literal("|"),
+                new PureRelationText.RowPart.Cell("q", true));
+        assertEquals(List.of("Firm X|3|33.49999999999999", "TDSNull|2|7.0"), PureRelationText.rowTexts(cols, rows, values));
+        // cells and literals as written, a column read twice, a column left out
+        assertEquals(List.of("3 of Firm X (3)"), PureRelationText.rowTexts(cols, rows.subList(0, 1), List.of(
+                new PureRelationText.RowPart.Cell("n", false), new PureRelationText.RowPart.Literal(" of "),
+                new PureRelationText.RowPart.Cell("firm", false), new PureRelationText.RowPart.Literal(" ("),
+                new PureRelationText.RowPart.Cell("n", false), new PureRelationText.RowPart.Literal(")"))));
+        // an empty cell under a typed getter is refused by name: upstream's cast of it fails
+        assertThrows(com.legend.error.NotImplementedException.class, () -> PureRelationText.rowTexts(cols, rows,
+                List.of(new PureRelationText.RowPart.Cell("firm", false))));
+        // a column the rows do not hold is the door's and the plan's disagreement, raised
+        assertThrows(IllegalStateException.class, () -> PureRelationText.rowTexts(cols, rows,
+                List.of(new PureRelationText.RowPart.Cell("absent", true))));
+    }
+
     @Test
     void literalReplacesApplyInOrder() {
         String csv = PureRelationText.csv(List.of(col("a", "Integer")), List.of(row(1L), row(2L)));

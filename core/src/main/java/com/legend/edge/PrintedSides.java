@@ -27,6 +27,23 @@ public final class PrintedSides {
         List<String> parts = new ArrayList<>();
         parts.add(side.form().name());
         parts.add(lines ? "L" : "T");
+        // a row's text: its parts in order (a literal's text; a cell's column and how its empty cell prints), then
+        // what joins the rows where something does
+        parts.add(String.valueOf(side.row().size()));
+        for (PureRelationText.RowPart part : side.row()) {
+            switch (part) {
+                case PureRelationText.RowPart.Literal literal -> {
+                    parts.add("L");
+                    parts.add(literal.text());
+                }
+                case PureRelationText.RowPart.Cell cell -> {
+                    parts.add(cell.orTdsNull() ? "N" : "C");
+                    parts.add(cell.column());
+                }
+            }
+        }
+        parts.add(side.rowsJoinedBy() == null ? "0" : "1");
+        parts.add(side.rowsJoinedBy() == null ? "" : side.rowsJoinedBy());
         for (PrintTail step : side.tail()) {
             switch (step) {
                 case PrintTail.Replace r -> {
@@ -115,8 +132,18 @@ public final class PrintedSides {
         String[] parts = note.split(SEP, -1);
         PureRelationTextWriter.Form form = PureRelationTextWriter.Form.valueOf(parts[0]);
         boolean lines = parts[1].equals("L");
+        int rowParts = Integer.parseInt(parts[2]);
+        List<PureRelationText.RowPart> row = new ArrayList<>();
+        for (int p = 0; p < rowParts; p++) {
+            String kind = parts[3 + 2 * p];
+            String text = parts[4 + 2 * p];
+            row.add(kind.equals("L") ? new PureRelationText.RowPart.Literal(text)
+                    : new PureRelationText.RowPart.Cell(text, kind.equals("N")));
+        }
+        int after = 3 + 2 * rowParts;
+        String rowsJoinedBy = parts[after].equals("1") ? parts[after + 1] : null;
         List<PrintTail> tail = new ArrayList<>();
-        for (int i = 2; i < parts.length; ) {
+        for (int i = after + 2; i < parts.length; ) {
             switch (parts[i]) {
                 case "R" -> {
                     tail.add(new PrintTail.Replace(parts[i + 1], parts[i + 2]));
@@ -158,7 +185,13 @@ public final class PrintedSides {
                 default -> throw new IllegalStateException("a print's note names no step: " + parts[i]);
             }
         }
+        if (form == PureRelationTextWriter.Form.ROW_TEXTS && rowsJoinedBy == null) {
+            // the rows' texts, a list: nothing reads one further
+            return PureRelationText.rowTexts(columns, rows, row);
+        }
         String text = switch (form) {
+            case ROW_TEXTS -> String.join(java.util.Objects.requireNonNull(rowsJoinedBy),
+                    PureRelationText.rowTexts(columns, rows, row));
             case TO_STRING -> PureRelationText.tds(columns, rows);
             case TO_CSV -> PureRelationText.csv(columns, rows);
             case TO_CSV_TDS_NULL -> PureRelationText.csv(columns, rows, true);
