@@ -59,7 +59,14 @@ the plan's section 0c.4: say it with a node the core already has). To judge it:
 `bazel test //core:core_tests_compiler --test_filter=TdsNullTypingPinTest`, and two corpus tests whose goldens hold
 `^TDSNull()`: `bazel run //spec:corpus_one -- duckdb host meta::relational::tests::mapping::selfJoin::testSelfJoinPropertyMapping`
 and `... duckdb both meta::relational::tests::tds::groupBy::GroupByWithIfInMap`, each before and after.
-**Not run yet.**
+**Run so far** (branch `claude/step9-plan-nullcell-xm1q5` at `1a4e4285b`, the experiment on top of the homework
+branch): `AssertVerdictSpliceTest` passes, 14 tests, one of them the `^TDSNull()` golden;
+`TdsNullTypingPinTest` passes, 2 tests; the corpus test
+`meta::relational::tests::mapping::selfJoin::testSelfJoinPropertyMapping` passes on DuckDB before and after. (The
+second corpus command above is wrong: the corpus takes `host` only, "the host judge is the only judge in
+compatibility".) 74 corpus tests hold a `^TDSNull()` golden (`../logs/tdsnull-corpus-tests.txt`); the whole DuckDB
+corpus gate, `bazel test //spec:corpus_duckdb`, which holds every verdict to the committed rosters, is running on
+the experiment.
 
 ## Still to run when this was written
 
