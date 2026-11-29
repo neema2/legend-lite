@@ -270,8 +270,9 @@ class PlanTypesAreDataTest {
                     "ExecutionPlan$Binding$Array.elementSqlType", "ExecutionPlan$Binding$One.nullType",
                     "ExecutionPlan$Column.slot", "ExecutionPlan$Column.type", "ExecutionPlan$LoadStep$Stream.plane",
                     "ExecutionPlan$Parameter.type", "ExecutionPlan$Sql.stamp", "ExecutionPlan$Update.count",
-                    "HostJudgment$EdgeJudged.sideOrigin", "HostJudgment$Negated.kind", "HostJudgment$Rendered.aForm",
-                    "HostJudgment$Rendered.eForm", "HostJudgment$Rendered.form",
+                    "HostJudgment$EdgeJudged.sideOrigin", "HostJudgment$Negated.kind",
+                    // (HostJudgment$Rendered's aForm, eForm and form: the judgment deleted 2026-11-29, the edition
+                    // program's step 8 -- a relation's text is a String, compared by the equality)
                     "HostJudgment$RowArg$Literal.carrier", "HostJudgment$SideFacts.declared",
                     // (SideShape$Print.note -- SideShape.printed until 2026-11-29, when the side's print became a
                     // record that also states what it answers, the user's "strongly typed both ways in and out" --
@@ -302,7 +303,7 @@ class PlanTypesAreDataTest {
                     "HostJudgment$GridPair.name", "HostJudgment$InstanceOf.acceptedTypes",
                     "HostJudgment$InstanceOf.typeName", "HostJudgment$InstanceOf.valueClass", "HostJudgment$Is.name",
                     "HostJudgment$Keys.byClass",
-                    "HostJudgment$Rendered.name", "HostJudgment$RowArg$Field.name", "HostJudgment$Rows.actualClass",
+                    "HostJudgment$RowArg$Field.name", "HostJudgment$Rows.actualClass",
                     "HostJudgment$Rows.expectedClass", "HostJudgment$Rows.name", "HostJudgment$SideFacts.classFqn",
                     "HostJudgment$SideFacts.typeName", "HostJudgment$Subset.name", "KeyTree$Key.declaredClass",
                     "KeyTree$Key.name", "KeyTree.classFqn", "KindClass$Element.fqn", "KindClass$Enum.fqn",

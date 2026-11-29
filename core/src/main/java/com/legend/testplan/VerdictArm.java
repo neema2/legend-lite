@@ -102,15 +102,6 @@ interface VerdictArm {
             List<TypedSpec> letPrefix, SpecCompiler specs, BodyDriver.ExecEnv env,
             @com.legend.base.Nullable AssertVerdicts.SpliceHook hook);
 
-    /** The RENDERED-TEXT pair (a toCSV / toString / joinStrings render of a grid against its
-     * golden): {@code form} the render grammar, {@code rendered} the rendered side,
-     * {@code eForm} / {@code aForm} which sides render, {@code orderedForm} whether the
-     * assert is ordered. */
-    TypedSide rendered(String name, boolean wantEqual, List<TypedSpec> args, String form,
-            TypedSpec rendered, @com.legend.base.Nullable String eForm, @com.legend.base.Nullable String aForm,
-            boolean orderedForm, List<TypedSpec> letPrefix, SpecCompiler specs,
-            BodyDriver.ExecEnv env, @com.legend.base.Nullable AssertVerdicts.SpliceHook hook);
-
     /** The static identity gate decided {@code assertIs} at compile time (a census fact, counted at the root's turn:
      *  J39, 2026-11-18). */
     void staticallyDecided(BodyDriver.ExecEnv env);

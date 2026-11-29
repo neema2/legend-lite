@@ -609,29 +609,6 @@ final class HostJson {
         return new HostJudgment.Json(v_incidentalRoot);
     }
 
-    static Map<String, Object> wHjRendered(HostJudgment.Rendered x) {
-        Map<String, Object> o = new LinkedHashMap<>();
-        o.put("name", x.name());
-        o.put("wantEqual", x.wantEqual());
-        o.put("form", x.form());
-        o.put("eForm", x.eForm() == null ? null : x.eForm());
-        o.put("aForm", x.aForm() == null ? null : x.aForm());
-        o.put("sortedOrder", x.sortedOrder());
-        o.put("counted", x.counted());
-        return o;
-    }
-
-    static HostJudgment.Rendered rHjRendered(Json.Obj o) {
-        String v_name = str(field(o, "name", "Rendered"));
-        boolean v_wantEqual = bool(field(o, "wantEqual", "Rendered"));
-        String v_form = str(field(o, "form", "Rendered"));
-        @Nullable String v_eForm = absent(o, "eForm", "Rendered") ? null : str(o.get("eForm"));
-        @Nullable String v_aForm = absent(o, "aForm", "Rendered") ? null : str(o.get("aForm"));
-        boolean v_sortedOrder = bool(field(o, "sortedOrder", "Rendered"));
-        boolean v_counted = bool(field(o, "counted", "Rendered"));
-        return new HostJudgment.Rendered(v_name, v_wantEqual, v_form, v_eForm, v_aForm, v_sortedOrder, v_counted);
-    }
-
     static Map<String, Object> wHjRaise(HostJudgment.Raise x) {
         Map<String, Object> o = new LinkedHashMap<>();
         o.put("failure", wFailure(x.failure()));
@@ -1087,12 +1064,6 @@ final class HostJson {
                 o.putAll(wHjJson(m));
                 yield o;
             }
-            case HostJudgment.Rendered m -> {
-                Map<String, Object> o = new LinkedHashMap<>();
-                o.put(TAG, "Rendered");
-                o.putAll(wHjRendered(m));
-                yield o;
-            }
             case HostJudgment.Raise m -> {
                 Map<String, Object> o = new LinkedHashMap<>();
                 o.put(TAG, "Raise");
@@ -1148,7 +1119,6 @@ final class HostJson {
             case "SameElements" -> rHjSameElements(o);
             case "Equals" -> rHjEquals(o);
             case "Json" -> rHjJson(o);
-            case "Rendered" -> rHjRendered(o);
             case "Raise" -> rHjRaise(o);
             case "EdgeJudged" -> rHjEdgeJudged(o);
             case "AssertError" -> rHjAssertError(o);

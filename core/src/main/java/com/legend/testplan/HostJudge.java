@@ -335,19 +335,4 @@ final class HostJudge {
                         == com.legend.compiler.spec.OrderView.INCIDENTAL));
     }
 
-    /** {@link #rendered} planned; {@code counted} whether the route is counted where the judgment holds (the host
-     *  judge's own plan path counts it, as {@code AssertVerdicts.adjudicate} counts the walk's once the arm answered). */
-    static HostSides.Check planRendered(String name, boolean wantEqual, List<TypedSpec> args, String form,
-            TypedSpec rendered, @com.legend.base.Nullable String eForm, @com.legend.base.Nullable String aForm,
-            boolean orderedForm, List<TypedSpec> letPrefix, @com.legend.base.Nullable AssertVerdicts.SpliceHook hook,
-            boolean counted) {
-        // a BOTH-rendered pair always judges as a multiset (even
-        // sorted queries legally tie-flip between two executions)
-        boolean sorted = orderedForm
-                && (eForm == null ^ aForm == null)
-                && com.legend.compiler.spec.OrderView.of(rendered, letPrefix)
-                        == com.legend.compiler.spec.OrderView.SORTED;
-        return new HostSides.Check(List.of(valueAsk(args.get(0), hook), valueAsk(args.get(1), hook)),
-                new HostJudgment.Rendered(name, wantEqual, form, eForm, aForm, sorted, counted));
-    }
 }

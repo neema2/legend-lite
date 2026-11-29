@@ -125,8 +125,6 @@ public final class NamedExtensions {
             }
             case HostJudgment.Json x -> {
             }
-            case HostJudgment.Rendered x -> {
-            }
             case HostJudgment.Raise x -> {
             }
         }

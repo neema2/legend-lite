@@ -25,7 +25,7 @@ import java.util.Set;
 public sealed interface HostJudgment permits HostJudgment.AllRows, HostJudgment.Rows, HostJudgment.Unrolled, HostJudgment.TdsEquivalent, HostJudgment.GridPair, HostJudgment.Size,
         HostJudgment.Contains, HostJudgment.Tolerance, HostJudgment.Condition, HostJudgment.Subset,
         HostJudgment.Empty, HostJudgment.Eq, HostJudgment.InstanceOf, HostJudgment.Is, HostJudgment.Decided,
-        HostJudgment.SameElements, HostJudgment.Equals, HostJudgment.Json, HostJudgment.Rendered,
+        HostJudgment.SameElements, HostJudgment.Equals, HostJudgment.Json,
         HostJudgment.Raise, HostJudgment.EdgeJudged, HostJudgment.AssertError, HostJudgment.Messaged,
         HostJudgment.Negated {
 
@@ -216,12 +216,6 @@ public sealed interface HostJudgment permits HostJudgment.AllRows, HostJudgment.
 
     /** {@code assertJsonStringsEqual(golden, actual)}: whether the actual root's order is incidental. */
     record Json(boolean incidentalRoot) implements HostJudgment {
-    }
-
-    /** The rendered-text pair under its grammar; {@code counted} whether the route is counted where the judgment
-     *  holds (the dispatch's own rendered arm, not the equality's). */
-    record Rendered(String name, boolean wantEqual, String form, @Nullable String eForm, @Nullable String aForm,
-            boolean sortedOrder, boolean counted) implements HostJudgment {
     }
 
     /** {@code j} with its wrapper taken off ({@link Messaged}: a caller's message, which does not change what the

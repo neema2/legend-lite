@@ -183,7 +183,6 @@ class TestPlanJsonRoundTripTest {
                 new HostJudgment.Equals("equals", true, true, e, a, keys,
                         new HostJudgment.FlatFacts(true, false, false, true)),
                 new HostJudgment.Json(true),
-                new HostJudgment.Rendered("rendered", false, "form", null, "aForm", true, true),
                 new HostJudgment.Raise(FAILURE),
                 new HostJudgment.Raise(COMPILE_FAILURE),
                 new HostJudgment.Raise(FILE_FAILURE),
