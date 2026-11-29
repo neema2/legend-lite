@@ -1576,6 +1576,6 @@ class AssertBarTest {
 
     private static String oneLine(String s) {
         String t = s.replace("\n", "\\n");
-        return t.length() > 200 ? t.substring(0, 200) + "..." : t;
+        return t.length() > 4000 ? t.substring(0, 4000) + "..." : t;
     }
 }
