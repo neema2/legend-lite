@@ -195,6 +195,14 @@ final class HostJudge {
                 new HostJudgment.Eq(e, a, keys));
     }
 
+    /** {@code assertEq} of two sides {@code eq} never calls the same -- an Integer beside a Decimal ({@code eq} is
+     *  the same type and the same value: the user's ruling of 2026-11-29, {@code EqSame.ofTwoExactTypes}). It never
+     *  holds, and fails as {@code assertEq} does, with the two values: a decided verdict negated, worded {@code EQ}. */
+    static HostSides.Check planNeverEq(List<TypedSpec> args, @com.legend.base.Nullable AssertVerdicts.SpliceHook hook) {
+        return new HostSides.Check(List.of(canonAsk(args.get(0), hook), canonAsk(args.get(1), hook)),
+                new HostJudgment.Negated(new HostJudgment.Decided(true, null), "EQ"));
+    }
+
     static HostSides.Check planInstanceOf(List<TypedSpec> args, BodyDriver.ExecEnv env,
             @com.legend.base.Nullable AssertVerdicts.SpliceHook hook) {
         // the classes the type accepts: itself and its subtree, the model's subtype relation read at planning (the

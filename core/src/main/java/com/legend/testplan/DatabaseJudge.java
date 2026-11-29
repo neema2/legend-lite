@@ -207,7 +207,9 @@ public final class DatabaseJudge {
         // Two plain values of two types (an Integer and a Float, an enumeration's value and a String, a day and a
         // date-time, a date of any precision and a value that is no date) are the same only where both hold nothing:
         // the verdict is that, with neither value compared, and the record the two values.
-        boolean twoTypes = twoTypes(eT, aT, env.ctx());
+        // (under eq an Integer beside a Decimal are two types too: the user's ruling of 2026-11-29)
+        boolean twoTypes = twoTypes(eT, aT, env.ctx())
+                || name.endsWith("Eq") && com.legend.lowering.EqSame.ofTwoExactTypes(eSpec, aSpec);
         if (plainValue(eT) && plainValue(aT)) {
             // (plain values of one type, an enumeration's, exact numbers at any scale, dates of which one is typed
             // the abstract Date: bound as the types they are declared)
@@ -236,7 +238,8 @@ public final class DatabaseJudge {
         com.legend.compiler.element.type.Type ek = re.kinds().get(ie);
         com.legend.compiler.element.type.Type ak = ra.kinds().get(ia);
         boolean twoKinds = twoTypes(ek, ak, env.ctx());
-        boolean apart = Boolean.FALSE.equals(oneFamily) || twoKinds || JudgmentFacts.variantDisjoint(eSpec, aSpec);
+        boolean apart = Boolean.FALSE.equals(oneFamily) || twoKinds || twoTypes
+                || JudgmentFacts.variantDisjoint(eSpec, aSpec);
         boolean kinded = !apart && (we.plan().outputs().get(0).type() instanceof com.legend.sql.SqlType.Tagged
                 || wa.plan().outputs().get(0).type() instanceof com.legend.sql.SqlType.Tagged);
         String ef = com.legend.compiler.element.EqualityKeys.fqnOf(eT);

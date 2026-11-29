@@ -259,6 +259,9 @@ final class AssertRecords {
             case "NOT_EQ" -> record(AssertKind.NOT_EQUALS, "expected", LiteWords.side(first, null), "actual",
                     LiteWords.side(second, null));
             case "IS_NOT" -> record(AssertKind.IS_NOT, "actual", LiteWords.side(second, null));
+            // (assertEq of two sides that are never eq, HostJudge.planNeverEq: assertEq's own failure)
+            case "EQ" -> notEq(first.isEmpty() ? null : first.get(0), second.isEmpty() ? null : second.get(0), null,
+                    null, null, null);
             // the sides are the collection's, then the value's (planContains)
             case "NOT_CONTAINS" -> record(AssertKind.NOT_CONTAINS, "collection", LiteWords.values(first, null),
                     "value", LiteWords.side(second, null));

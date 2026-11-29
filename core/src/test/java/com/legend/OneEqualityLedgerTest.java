@@ -134,7 +134,10 @@ class OneEqualityLedgerTest {
     // 12,731 -> 12,730 (the same day, the user's ruling on eq, "Yes to all decision": eq is the same type and the
     // same value, written in the clean classes -- EqSame.eq -- and a test's assertEq of an Integer beside a Decimal
     // asks it; the checker's arms that only passed their arguments on are one line each)
-    private static final int LINES = 12_730;
+    // 12,730 -> 12,720 (the same day, the same ruling after the real build of its first cut: assertEq of an Integer
+    // beside a Decimal is the checkers' own assertEq again, told the two are two types -- it keeps assertEq's
+    // message -- and the call of the product's eq the first cut added to the checker's queries is gone)
+    private static final int LINES = 12_720;
 
     /** The ceiling of the CLEAN equality's own classes ({@link #CLEAN_EQUALITY}), counted apart from the
      *  old code (the user, 2026-11-28: "Yes own pin for new classes"; the ceiling ruled the same day with the design,
