@@ -245,3 +245,16 @@ Left, in order:
 Tools (scratchpad of the session that built this): `whole.sh <label>` (the whole grid on DuckDB, about 3 minutes),
 `tally.py` / `tally2.py` (by bucket, value and function places), `cmpbase.py` (cell by cell against another run),
 a baseline tree at ec4e388b3 with today's grid.
+
+### Later the same day (commit after c2011c584)
+
+- Objects an author upcast to Any (`[^Q(...)]->cast(@Any)`) are compared as the objects they are
+  (`EqFunctions.objectsUnderAny`), where they stand and under both judges.
+- A written list's elements that are an author's upcast of one value (`[1->cast(@Any), 'a']`) carry the kind they are
+  (`EqFunctions.byItsKind` at the list literal, `MixedEncoding.taggedList` reads the value under the upcast). Wrong
+  answers in the function places fell from 30 rows to 11; about 100 cells that answered before now refuse by name
+  ("a tagged value reached the renderer" in `contains` over a computed list whose other side has no tagged kind: an
+  enumeration, a year under Date). That is item 2 of the list above, half done.
+- DuckDB now: value places 1,691 of 1,770 rows right in every place, 6 with a wrong answer (5: an object inside a
+  mixed list `[^Q(...), 'zz', 7]`, item 3; 1: two empty optionals of two kinds via Any under the database's assert);
+  function places 1,097 of 1,364, 11 with a wrong answer.

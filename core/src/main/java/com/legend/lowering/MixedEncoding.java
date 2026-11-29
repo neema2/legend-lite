@@ -181,6 +181,7 @@ final class MixedEncoding {
                 // a value typed when the query runs whose one kind the text names (1->cast(@Any)): that kind's
                 x = one.candidates().get(0).value();
                 t = kindType(one.candidates().get(0).kind());
+                e = EqFunctions.held(e);   // (what it is under the upcast: a date's written precision is read there)
             }
             if (e instanceof com.legend.compiler.spec.typed.TypedTypeRef
                     || e instanceof com.legend.compiler.spec.typed.TypedPackageableRef) {

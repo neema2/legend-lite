@@ -4115,7 +4115,10 @@ public final class Lowerer {
                     // the tagged value itself
                     java.util.List<SqlExpr> lowered = new java.util.ArrayList<>(c.elements().size());
                     for (TypedSpec el : c.elements()) {
-                        lowered.add(scalar(el, columns));
+                        // (an element its author upcast, 1->cast(@Any), carries the kind it is: EqFunctions.byItsKind)
+                        SqlExpr value = scalar(el, columns);
+                        SqlExpr.Tagged known = Stamps.isMany(el) ? null : EqFunctions.byItsKind(el, value);
+                        lowered.add(known != null ? known : value);
                     }
                     SqlExpr.TaggedList tl = MixedEncoding.taggedList(c, lowered);
                     if (tl != null) {
