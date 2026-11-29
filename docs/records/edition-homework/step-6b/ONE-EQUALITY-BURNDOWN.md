@@ -117,6 +117,28 @@ day) and the longer form stays. Measured here test by test, with each landed pin
 unclassified are exactly their landed numbers; essential 879,880 -> 671,863 characters, standard 755,908 ->
 744,236, grammar 367,210 -> 365,918; no statement count moved. `ratchets.tsv` is written from that measure.
 
+**The independent audit of phase 0's diff (Opus, high; 3e65aee3e..384f3fb58; about 150 expressions run on this
+tree, the phase's base and the landed code), 2026-11-29.** What it found, and what was done:
+
+| # | Finding | Done |
+|---|---|---|
+| H1 | One value asserted against a list of Pairs holding a Decimal: a wrong PASS (the list read at its stated type and rounded -- the fix for plain Decimal lists had missed a Decimal inside a container) | Fixed: any list that holds a Decimal anywhere takes the form that reads no stated type |
+| H2 | `hasSameElements([2D, 10D], a query grid's cells 10 and 2)` answered false (landed: true; the phase's base: refused): the Decimal compared as its JSON text | Refused by name again; only an Integer, a Float, a String or a Boolean list is read beside a grid's untyped cells. Answering it is phase 4's |
+| H3 | Two dates carried as text, compared by their forms: meant for an assert's bound sides, it also took the product's `==` -- raising on H2, moving one product answer, and writing 2,000 characters where 91 stood | Fixed: only two bound columns take it (`EqForm.sameBoundDates`); the product's `==` is as landed |
+| H4 | `assertEquals(a date-time with nanoseconds, the max of a list of dates holding it to the microsecond)`: the database checker PASSES where the landed code failed it rightly. Older than this phase, from the whole-side forms' deletion | NOT FIXED: it is entry A2 (a date-time's digits past the microsecond in a mixed list). To the user as a wrong verdict the landed code did not give |
+| H5 | Two mixed lists differing only in nanoseconds pass under both checkers | Older than the branch: the landed code too. Phase 4, with A2 |
+| M1 | A sorted mixed list reversed, compared: refused where the landed code answered | Fixed: the positions' subquery is read once wherever it stands under list functions |
+| M2 | One value or a one-element list beside a grid's cells: refused where the landed code answered | Fixed: a side of one value is the list of it |
+| M3 | The ledger's notes said "shrink" where the counted code grew within the phase | Notes corrected: 12,923 at the phase's base, 12,946 at its end (+23; 698 under the landed code); the test checker's file was 45 over its pin before the phase and the phase adds 9 |
+| M4 | The H2 Pair gap in core's assert test is a wrong verdict, not a refusal, and the "yes" quoted covers mixed lists | To the user by name (it was in the status of this day) |
+| Low | A results file of a test run here had been committed at the repository's root | Removed |
+
+Recorded, not fixed (older, the same on the landed code): the host checker passes an enumeration's value against
+the String of its name (and the database checker's record prints the value as a String); a list of a year-month
+and a day cast to `Date`, searched for a day, raises; an assert over a filtered list of nanosecond date-times
+raises; `contains(2D)` over a grid's whole-number cells is false; `hasSameElements` over two written lists is
+refused with words about "the row or element it stands in" where there is neither.
+
 **More found on the way.** Phase 1 (the grid): its `contains-computed` place writes a list inside a list for a
 list-valued side (DuckDB fails the statement; seen on the new Decimal-column rows); a Decimal property over an
 INTEGER column is a row the store grid should ask. Tools: the real test classes run here without Bazel (scratchpad

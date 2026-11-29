@@ -336,18 +336,11 @@ final class Equalities {
         // (a LIST of such texts too, against one held date-time or a list of them: each read as its instant -- step
         // 6B, 2026-11-28: a date built to the hour, passed through a filter, never equalled the literal it equals
         // where it stands alone)
-        // (two single dates, one at least typed the abstract Date, BOTH carried as their written texts: by their
-        // forms -- the instant's text where the text is one, as two lists of them are compared above. Bound for an
-        // assert, '...T10:00:00.5' and '...T10:00:00.500' were compared as the texts they are: core's
-        // AssertBarTest.aDateTimeIsComparedAtEveryDigitItCarries, 2026-11-29)
-        if (datesReadByTheirForms(n.args().get(0).info().type(), n.args().get(1).info().type())
-                && carriedAs(args.get(0), SqlType.Scalar.TEMPORAL_TEXT)
-                && carriedAs(args.get(1), SqlType.Scalar.TEMPORAL_TEXT)) {
-            SqlExpr l = EqForm.dateFormOf(args.get(0));
-            SqlExpr r = EqForm.dateFormOf(args.get(1));
-            if (l != null && r != null) {
-                return new SqlExpr.Call(SqlFn.EQUAL, List.of(l, r));
-            }
+        // (two single dates bound for an assert, one at least typed the abstract Date, both carried as their written
+        // texts: by their forms, EqForm.sameBoundDates)
+        SqlExpr bound = EqForm.sameBoundDates(n, args);
+        if (bound != null) {
+            return bound;
         }
         List<SqlExpr> instants = asInstants(n, args);
         List<SqlExpr> cargs = wired(n, instants == null ? args : instants);
