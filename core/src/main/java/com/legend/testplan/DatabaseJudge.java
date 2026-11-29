@@ -185,8 +185,13 @@ public final class DatabaseJudge {
         // is and its keys (until 2026-11-29 the checker read each side's instances as texts of its own making,
         // a typed pair of its own). An identity assert (assertEq, assertIs) keeps its own record's family.
         boolean objects = com.legend.lowering.EqForm.anObject(eSpec) && com.legend.lowering.EqForm.anObject(aSpec);
+        // (objects each carried as its document's text are the documents' family, below: their record reads the
+        // documents)
+        boolean asDocuments = we != null && wa != null
+                && we.plan().outputs().get(0).type() == com.legend.sql.SqlType.Scalar.VARCHAR
+                && wa.plan().outputs().get(0).type() == com.legend.sql.SqlType.Scalar.VARCHAR;
         if (we != null && wa != null && (why == null || re.declined() != null || ra.declined() != null)
-                && (objects || com.legend.lowering.EqForm.aContainer(eSpec)
+                && (objects && !asDocuments || com.legend.lowering.EqForm.aContainer(eSpec)
                         && com.legend.lowering.EqForm.aContainer(aSpec))) {
             // BUCKETS 3 AND 4 AND THE CONTAINERS AFTER THEM (Pairs, Lists, maps, holding anything): the assert is the
             // product's own comparison of the two, each bound once, its record the two values the row returns (no

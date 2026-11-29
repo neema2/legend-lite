@@ -99,10 +99,15 @@ class OneEqualityLedgerTest {
     // (JudgmentFacts.TypedPair, tp.row) and its own membership members (VerdictSql.typedContains,
     // typedContainsTagged), and the whole-side pair forms they and the root planner read (SideEqualities.Pair and
     // its Form, pair, instanceTexts, containsTagged and what only they used) are deleted: every assert, and every
-    // query's comparison of two sides that are no table, is the lowering's own rule. An object or a container in a
-    // mixed list has a channel of its own, compared by its form (MixedEncoding.ANY: 44 lines there).
+    // query's comparison of two sides that are no table, is the lowering's own rule. (An object or a container in
+    // a mixed list had a channel of its own that day, MixedEncoding.ANY; taken back out in phase 0, below.)
     // 13,138 -> 13134, the same day: a dead helper the real build named (SideEqualities.exact).
-    private static final int LINES = 13_134;
+    // 13,134 -> 12,958, 2026-11-29, phase 0 of the plan of that day (ONE-EQUALITY-BURNDOWN.md, top): the
+    // whole-side members with no caller left are deleted (SideEqualities.values, tagged, contains and what only
+    // they used: 276 lines), and the channel for an object in a mixed list is taken back out (MixedEncoding.ANY,
+    // the user's "Def fix forward": a comparison never changes how a value is carried). Net of the phase's
+    // checker fixes (a Decimal a root prints read as its number, a date-time's digits kept, the documents' family).
+    private static final int LINES = 12_958;
 
     /** The ceiling of the CLEAN equality's own classes ({@link #CLEAN_EQUALITY}), counted apart from the
      *  old code (the user, 2026-11-28: "Yes own pin for new classes"; the ceiling ruled the same day with the design,

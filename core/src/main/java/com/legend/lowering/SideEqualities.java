@@ -112,7 +112,11 @@ public final class SideEqualities {
             return true;   // (a value typed when the query runs: read by the kind each value is)
         }
         if (InstanceEquality.userClass(kind) && !Type.isRelation(kind)) {
-            return held instanceof SqlType.Struct;   // (an object as the record it is: read by its class and keys)
+            // (an object as the record it is: read by its class and keys; or carried as its document's text -- a
+            // metamodel's set implementation, a table -- which is what it is compared by, EqForm.form. Until
+            // 2026-11-29 the record alone was taken here, and the test checker declined every pair of such
+            // documents: core's AssertBarTest.aMetamodelPairOfSeveralSetsIsOneOutcome)
+            return held instanceof SqlType.Struct || held == SqlType.Scalar.VARCHAR;
         }
         if (kind == Type.Primitive.DATE_TIME) {
             return held == SqlType.Scalar.TIMESTAMP || held == SqlType.Scalar.TEMPORAL_TEXT;

@@ -551,6 +551,17 @@ public final class Lowerer {
             if (la != null && lb != null) {
                 return EqTagged.sameMixedInAnyOrder(la, lb, null, null);
             }
+            if (la == null && lb == null && Equalities.variantList(l) != Equalities.variantList(r)) {
+                // a written list of ONE kind beside a list on the variant carrier (a one-column grid's untyped
+                // cells): the written list's elements each on that carrier (EqTagged.asVariants) -- core's
+                // TaggedListTest, [2, 11] against a grid of 10 and 2, refused since the whole-side statement for
+                // it was deleted
+                if (Equalities.variantList(l) && Equalities.aList(r)) {
+                    r = EqTagged.asVariants(r);
+                } else if (Equalities.variantList(r) && Equalities.aList(l)) {
+                    l = EqTagged.asVariants(l);
+                }
+            }
             if (la == null && lb == null && Equalities.variantList(l) && Equalities.variantList(r)) {
                 // two lists on the variant carrier (a row's cells, values of no kind the plan names): as == compares
                 // them, in any order

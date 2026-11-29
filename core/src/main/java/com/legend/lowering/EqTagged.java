@@ -251,6 +251,18 @@ public final class EqTagged {
                 channels);
     }
 
+    /** {@code list}, a list of ONE plain kind the SQL states, as the list of variants it holds: each element on the
+     *  variant carrier, where a list of no stated kind (a grid's untyped cells) is met. */
+    static SqlExpr asVariants(SqlExpr list) {
+        com.legend.sql.SqlType element = list.type() instanceof com.legend.sql.TypeFact.Typed t
+                && t.type() instanceof com.legend.sql.SqlType.Array a ? a.element() : null;
+        String e = "_eqv";
+        SqlExpr each = element == null ? SqlExpr.Column.derived(null, e)
+                : SqlExpr.Column.of(null, e, element, true, com.legend.sql.OutputCol.Origin.DERIVED);
+        return SqlExpr.Call.of(SqlFn.LIST_TRANSFORM, list, new SqlExpr.Lambda(List.of(e),
+                SqlExpr.Call.of(SqlFn.TO_VARIANT, each)));
+    }
+
     /** A value typed when the query runs as the variant a list of no static kind holds its elements as. */
     static SqlExpr asVariant(SqlExpr.Tagged value) {
         List<SqlExpr.Case.When> whens = new java.util.ArrayList<>(value.candidates().size());
