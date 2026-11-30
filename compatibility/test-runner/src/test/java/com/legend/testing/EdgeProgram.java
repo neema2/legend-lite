@@ -20,7 +20,7 @@ public final class EdgeProgram {
      *  legend-pure's tests read it and planned in legend-pure's style, as PCT's legend-pure run does -- and
      *  legend-engine's own tests' door under {@code -Dlegend.edge.program.door=engine} -- admitted as legend-engine's
      *  runners read it and planned in legend-engine's tests' style, as the relational corpus does. The edge's tests
-     *  run under each ({@code //core:core_edge_tests}, {@code //core:core_edge_tests_as_legend_engine}); a test that
+     *  run under each ({@code //compatibility/test-runner:tests}, {@code :tests_as_legend_engine}); a test that
      *  holds at one door alone says so. Until step 6B's slice 7 this helper was neither: it admitted as
      *  legend-engine and planned in legend-pure's style, which is refused now
      *  ({@code planner.PlanEnv.refuseAnothersSetting}). */

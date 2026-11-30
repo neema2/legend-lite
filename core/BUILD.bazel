@@ -766,8 +766,8 @@ legend_java_library(
     name = "core_edge_tests_lib",
     nullaway = False,
     testonly = True,
-    # the edge's tests that run a test body, moved to compatibility/test-runner (step 9, 2026-11-30), still read the
-    # edge's test harness (testing/EdgeProgram) and helpers here
+    # the edge's tests that run a test body, moved to compatibility/test-runner (step 9, 2026-11-30), read the edge tests'
+    # helpers here
     visibility = ["//compatibility/test-runner:__pkg__"],
     # (testing/EdgeProgram, the edge's test harness, went to compatibility/test-runner with the last test that ran a body
     # through it, step 9, 2026-11-30)
@@ -994,7 +994,7 @@ test_suite(
 # PROGRESS block).
 test_suite(
     name = "edge_tests",
-    tests = [":core_edge_tests", ":core_edge_tests_as_legend_engine", "//compatibility/test-runner:tests",
+    tests = [":core_edge_tests", "//compatibility/test-runner:tests",
              "//compatibility/test-runner:tests_as_legend_engine"],
     visibility = ["//gates:__pkg__"],
 )
@@ -1072,24 +1072,10 @@ junit_test(
     ],
 )
 
-# THE EDGE'S TESTS AT LEGEND-ENGINE'S OWN TESTS' DOOR (step 6B's slice 7, 2026-11-28; the user: "Shouldn't we run it
-# in both modes then?"): the same classes with the edge's test helper admitting and planning a body as legend-engine's
-# runners do (testing/EdgeProgram, -Dlegend.edge.program.door=engine), where :core_edge_tests runs them as legend-pure's
-# own tests' door. Only the helper reads the flag: a test that goes through no helper runs the same twice.
-junit_test(
-    name = "core_edge_tests_as_legend_engine",
-    memory_mb = 1024,
-    size = "large",
-    select = edge_test_classes() + ["--exclude-classname=.*CorpusDifferentialTest"] +
-             ["--exclude-classname=" + c for p in _CORE_MANUAL_PROBES for c in _CORE_MANUAL_PROBES[p]],
-    exclude_tags = _CORE_TEST_EXCLUDED_TAGS,
-    jvm_flags = ["-Dlegend.edge.program.door=engine"],
-    tags = ["edge_test"],
-    runtime_deps = [
-        ":core_edge_tests_lib",
-        ":drivers",
-    ],
-)
+# (THE EDGE'S TESTS AT LEGEND-ENGINE'S OWN TESTS' DOOR, :core_edge_tests_as_legend_engine (step 6B's slice 7, 2026-11-28):
+# its flag, -Dlegend.edge.program.door, is read by testing/EdgeProgram alone, which left the core's tests with every test
+# that ran a body through it (step 9, 2026-11-30); //compatibility/test-runner:tests_as_legend_engine runs them there)
+
 
 [junit_test(
     name = "core_edge_tests_integration_" + lane,
