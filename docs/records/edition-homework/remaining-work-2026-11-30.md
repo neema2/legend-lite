@@ -88,6 +88,12 @@ where the database checker still does the product's work. In order:
    lpad, rpad, split_part, md5, base64 and others) the product's H2 never has: delete them, or record each body that
    needs one.
 
+9. **The host checker's enumeration leniency (F2).** The host checker passes an enumeration's value against the
+   String of its name (16 places in the grid, under `assertNotContains`). Fix the host to the rule; at
+   legend-engine's door the host answers as legend-engine does, that answer read in its sources or run first, never
+   recalled (the user, 2026-11-30: "F2 yes fix but also needs upstream door for engine", then "put it on next follow
+   ups to fix with the rest of the work we need to do to move all the stuff out of test into platform").
+
 ### C. One equality, as code
 
 The ledger is under its start, but the comparison is still written in several places: fold `Equalities`,
@@ -95,6 +101,17 @@ The ledger is under its start, but the comparison is still written in several pl
 classes, one carrier at a time, the grid identical after each move (task list of 2026-11-29, phase 3's "next";
 the census's 50 sites). Done when one class writes the comparison of two values, guarded, and the ledger's files that
 are left hold no comparison of their own. After B, because B deletes the checker-only callers C would otherwise move.
+
+From the landing audit of 2026-11-30 (deferred, each confirmed by reading): `Lowerer.comparedByForms` catches
+`EqForm.NoForm` and returns null, the phase-0 revert to the landed rule six corpus tests rely on (invariant 4: give
+such a key its rule, then delete the catch); type decisions in the lowering (`EqSame.readsAsDecimal`, a third copy
+of the literal rule beside `compiler.spec.NumberLiterals` and `HeldKinds.readsAs`; `EqTagged.anEnumAgainstAnotherType`;
+`EqMember` and `MixedEncoding` re-typing a side from the lowered SQL; `EqForm.held` reading through casts) move to the
+type-checker (invariant 2); `EqSame.SAME_TYPE` repeats `KindFamilies.EACH_TYPE` as a lambda the doors' guard does not
+see: one relation, or a guard that sees it; `OneEqualityGuardTest` only prints a count under its pin (a file can
+shrink and grow back): make it fail; probes owed: a tolerance at its exact boundary over Floats, `EqSame.overMapKeys`
+reading `MAP_VALUES` in the written entries' order, `byItsNumber` normalising a Decimal key only to scale 18, and the
+synthetic views (`atMostOne`, `valuesOf`) that `EqForm.held` reads as an author's upcast.
 
 ### D. Wrong answers, by database
 
