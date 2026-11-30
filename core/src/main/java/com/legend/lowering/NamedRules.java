@@ -26,19 +26,6 @@ final class NamedRules {
         return SqlExpr.Call.of(SqlFn.COALESCE, text, new SqlExpr.StringLit(word));
     }
 
-    /** A ROW'S CELLS JOINED, written by {@code rule}: the one call the lowering writes outside {@link #lower}, since
-     *  its cells are lowered each by its own type and never as one list ({@code Lowerer.scalarValueTailArms}).
-     *  {@code texts} are the cells' texts, {@code rest} the call's other arguments, lowered. Only the rule that reads
-     *  a cell's text writes it; any other is a table's mistake. */
-    static SqlExpr rowCells(NamedRule rule, List<SqlExpr> texts, List<SqlExpr> rest, EditionTable table) {
-        if (rule != NamedRule.EMPTY_CELL_TEXT_AS_TDS_NULL) {
-            throw new IllegalStateException("a row's cells joined are written by the product's rule or by "
-                    + NamedRule.EMPTY_CELL_TEXT_AS_TDS_NULL + ", not by " + rule + ": an edition's row named it");
-        }
-        return ValueCollections.rowCellsInterleaved(texts.stream().map(t -> emptyAsWord(t, table.emptyCellWord()))
-                .toList(), rest);
-    }
-
     /** {@code call} written by {@code rule} over its lowered arguments, {@code styled} the plan style's text facets
      *  for a rule that hands the call to its own ({@link Scalars.StyledRule}). */
     static SqlExpr lower(NamedRule rule, TypedNativeCall call, List<SqlExpr> args, Styled styled) {

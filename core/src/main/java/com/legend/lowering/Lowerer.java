@@ -4750,18 +4750,21 @@ public final class Lowerer {
      *  empty cell (CELL_TEXT); a door's row names the rule that writes every cell (the edition program's step 8,
      *  2026-11-28: until then the compatibility edge's SQL pass rewrote this join after it). */
     private SqlExpr rowCellsJoined(TypedNativeCall n, TypedCollection tc, ColumnResolver columns) {
+        // a row's cells are lowered each by its own type, never as one list; the call then takes its rule where every
+        // call does (written, Scalars.lower): the product's join of the cells' texts, or a door's row of its table
+        // (an empty cell as TDSNull), the texts its first argument (Scalars.rowCellTexts). Until 2026-11-30 this path
+        // asked the door's table itself, the one rule picked outside that one place (the top-down audit of step 8's
+        // part A, finding 6; the user: "we have to fix this Properly")
         List<SqlExpr> texts = new ArrayList<>(tc.elements().size());
         for (TypedSpec e : tc.elements()) {
             texts.add(Fold.cellText(e.info().type(), scalar(e, columns)));
         }
-        List<SqlExpr> rest = new ArrayList<>();
+        List<SqlExpr> args = new ArrayList<>(n.args().size());
+        args.add(new SqlExpr.ArrayLit(texts));
         for (int i = 1; i < n.args().size(); i++) {
-            rest.add(scalar(n.args().get(i), columns));
+            args.add(scalar(n.args().get(i), columns));
         }
-        NamedRule doors = Scalars.doorsRule(n, features, styled());
-        return doors != null ? NamedRules.rowCells(doors, texts, rest, styled().edition())
-                : ValueCollections.rowCellsJoin(texts.stream()
-                        .map(text -> (SqlExpr) SqlExpr.Call.of(SqlFn.CELL_TEXT, text)).toList(), rest);
+        return written(n, args);
     }
 
     /** {@code relation->map(row|scalar)} consumed as a VALUE COLLECTION (makeString/joinStrings tails): the projected

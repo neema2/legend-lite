@@ -904,13 +904,17 @@ final class Scalars {
         // 2026-11-15: CELL_TEXT); legend-engine's 'TDSNull' cell is a row
         // of the compatibility doors' tables (NamedRule.EMPTY_CELL_TEXT_AS_TDS_NULL).
         for (com.legend.model.FunctionId f : Pure.AT_STRING_MAKE_STRING) {
-            RULES.put(f, (StyledRule) (n, args, styled) -> makeString(n, args, styled,
-                    text -> SqlExpr.Call.of(SqlFn.CELL_TEXT, text)));
+            RULES.put(f, (StyledRule) (n, args, styled) -> rowCellTexts(n, args) instanceof List<SqlExpr> cells
+                    ? rowCellsJoined(cells, args)
+                    : makeString(n, args, styled, text -> SqlExpr.Call.of(SqlFn.CELL_TEXT, text)));
         }
         // joinStrings over a LIST value: (list), (list, sep), or
         // (list, prefix, sep, suffix).
         for (com.legend.model.FunctionId f : com.legend.model.FunctionId.all(Pure.AT_STRING_JOIN_STRINGS, Pure.AT_RELATION_JOIN_STRINGS)) {
             RULES.put(f, (n, args) -> {
+                if (rowCellTexts(n, args) instanceof List<SqlExpr> cells) {
+                    return rowCellsJoined(cells, args);
+                }
                 // VALUE position over a literal element list: the engine
                 // INTERLEAVES the separator (CONCAT_JOIN; the TDS channel
                 // keeps the append-form STRING_AGG below)
@@ -2296,13 +2300,35 @@ final class Scalars {
         if (Pure.AT_LEGEND_LITE_CELL_TEXT.contains(id)) {
             return cell.apply(args.get(0));
         }
+        // a row's cells joined (makeString or joinStrings over $r.values): each cell's text written by the rule, the
+        // separator between them
+        if (rowCellTexts(n, args) instanceof List<SqlExpr> cells) {
+            return ValueCollections.rowCellsInterleaved(cells.stream().map(cell).toList(),
+                    args.subList(1, args.size()));
+        }
         if (Pure.AT_STRING_MAKE_STRING.contains(id)) {
             return makeString(n, args, styled, cell);
         }
-        // a row's cells joined are the Lowerer's (rowCellsJoined): a call that reaches here reads no cell's text the rule
-        // knows how to write, and is refused by name (invariant 4; the audit of 2026-11-30, finding 10)
+        // any other call reads no cell's text the rule knows how to write, and is refused by name (invariant 4; the
+        // audit of 2026-11-30, finding 10)
         throw new IllegalStateException("a door's empty-cell rule is named for " + n.callee().qualifiedName()
                 + ", whose cells it does not write here");
+    }
+
+    /** A ROW'S CELLS JOINED: the cells' texts where {@code n} joins the cells of {@code $r.values} (a collection the
+     *  type-checker marks, {@code TypedCollection.rowCells}), which the Lowerer lowers each by its own type and hands
+     *  here as the call's first argument ({@code Lowerer.rowCellsJoined}); null for any other call. */
+    static @com.legend.base.Nullable List<SqlExpr> rowCellTexts(TypedNativeCall n, List<SqlExpr> args) {
+        return !n.args().isEmpty() && n.args().get(0) instanceof com.legend.compiler.spec.typed.TypedCollection tc
+                && tc.rowCells() && !args.isEmpty() && args.get(0) instanceof SqlExpr.ArrayLit texts
+                ? texts.elements() : null;
+    }
+
+    /** The product's join of a row's cells: each cell's text ({@link SqlFn#CELL_TEXT}, an empty cell skipped), the
+     *  call's other arguments as written. */
+    private static SqlExpr rowCellsJoined(List<SqlExpr> cells, List<SqlExpr> args) {
+        return ValueCollections.rowCellsJoin(cells.stream()
+                .map(text -> (SqlExpr) SqlExpr.Call.of(SqlFn.CELL_TEXT, text)).toList(), args.subList(1, args.size()));
     }
 
     /**
