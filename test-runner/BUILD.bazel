@@ -146,7 +146,8 @@ legend_java_library(
         "//core:test_cases",
         "@maven_test//:org_junit_jupiter_junit_jupiter_api",
     ],
-    visibility = ["//core:__pkg__"],
+    # + compatibility/test-runner's tests (step 9's S7, 2026-11-30: EngineProjectAudienceTest runs a body through it)
+    visibility = ["//compatibility/test-runner:__pkg__", "//core:__pkg__"],
 )
 
 # THE TEST RUNNER'S TESTS (step 9's S4 and S5, 2026-11-30): runner_tests.bzl's files, compiled against the test runner,
