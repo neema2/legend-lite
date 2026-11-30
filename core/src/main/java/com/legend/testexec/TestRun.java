@@ -210,7 +210,7 @@ final class TestRun {
                 }
             } catch (DataError e) {
                 for (TestPlan.Verdict v : group.verdicts()) {
-                    if (v.base().stream().anyMatch(side -> side instanceof TestPlan.Side.FusedCell)) {
+                    if (v.base().stream().anyMatch(side -> fusedCell(side) != null)) {
                         judges.sidesFailed(v, e);
                         return null;
                     }
@@ -370,13 +370,22 @@ final class TestRun {
             ProgramRunner.OpenProgram open) throws IOException {
         List<PlanRunner.Rows> sides = new ArrayList<>(each.base().size());
         for (TestPlan.Side side : each.base()) {
-            if (side instanceof TestPlan.Side.FusedCell cell) {
+            TestPlan.Side.@Nullable FusedCell cell = fusedCell(side);
+            if (cell != null) {
                 sides.add(cellsOf(cell, java.util.Objects.requireNonNull(batch, "a batched side with no batch")));
             } else {
                 sides.add(sideRows(side, open));
             }
         }
         return sides;
+    }
+
+    /** The batch cell {@code side} is read from, or null where it sends its own statement: a printed side's is its
+     *  operand's (the run's edge prints the cell's rows where the judge is handed them). */
+    private static TestPlan.Side.@Nullable FusedCell fusedCell(TestPlan.Side side) {
+        return side instanceof TestPlan.Side.FusedCell f ? f
+                : side instanceof TestPlan.Side.Printed p && p.operand() instanceof TestPlan.Side.FusedCell f ? f
+                : null;
     }
 
     /** A batched side's rows: the batch's rows of its index, in their order, its columns read from its place on. */

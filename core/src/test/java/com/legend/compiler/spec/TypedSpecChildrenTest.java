@@ -403,6 +403,11 @@ class TypedSpecChildrenTest {
             // a value, not a typed child
             return new com.legend.compiler.spec.typed.TypedTds.Parameter(0, 0, "#stamp0");
         }
+        if (type == com.legend.compiler.spec.typed.TypedPrinted.Print.class) {
+            // TypedPrinted.print (the edition program's step 8, part A, 2026-11-30): the door's record of a print, the
+            // edge's data the compiler carries and never reads -- a value, not a typed child
+            return new com.legend.compiler.spec.typed.TypedPrinted.Print() { };
+        }
         throw new IllegalStateException("TypedSpecChildrenTest needs a dummy rule for "
                 + type.getName() + " — add one when introducing new node component types");
     }

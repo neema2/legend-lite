@@ -2045,7 +2045,7 @@ final class ArchitectureTest {
      * the test-body door READ each printed side before the body -- a second program planned and run on the body's own
      * session -- and pasted the text back; it needed a guard for every way that second reading could differ from the
      * body's own, and ran each printed table twice. The door now only rewrites a typed body ({@code edge
-     * .UpstreamPrints}), the note it leaves is data ({@code edge.PrintedSides}), and the printers write text from
+     * .UpstreamPrints}), the record it leaves is data ({@code edge.PrintedSides.Print}), and the printers write text from
      * typed rows they are handed ({@code edge.PureRelationText}, {@code PureValueText}, the tail {@code PrintTail}).
      * So none of those classes may depend on anything that plans, lowers, runs or opens a session, nor on a door of
      * the product; and of {@code com.legend.TypedQuery}, which also plans, the door calls only the three methods that
@@ -2072,7 +2072,7 @@ final class ArchitectureTest {
                     "a method of com.legend.TypedQuery other than body, specs and withBody",
                     call -> call.getTargetOwner().getFullName().equals("com.legend.TypedQuery")
                             && !reads.contains(call.getTarget().getName())))
-            .as("the door that takes a print off a test body's side, its note and its printers plan nothing and run"
+            .as("the door that takes a print off a test body's side, its record and its printers plan nothing and run"
                     + " nothing (AGENTS.md, the print rule): the side's own statement fetches the rows they print")
             .check(CORE_AND_EDGE_CLASSES);
     }

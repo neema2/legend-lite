@@ -2093,7 +2093,7 @@ class JavaEvalLedgerTest {
                             // exception were ruled by the user, 2026-11-26 ~13:57: "yes should add guard"; pinned by
                             // edge.PrintTailTest
                             "PrintTail.java",
-                            // the note a door leaves where it took a print off a test body's side, and the print of
+                            // the record a door leaves where it took a print off a test body's side, and the print of
                             // that side's typed rows (the edition program's step 8, 2026-11-28; AGENTS.md, "the print
                             // rule", the user: "get typed results back to the host java judge that would then print
                             // all the presentation stuff in java"). It WRITES upstream's text of rows the side's own

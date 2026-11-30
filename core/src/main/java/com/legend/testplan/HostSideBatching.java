@@ -72,7 +72,7 @@ final class HostSideBatching {
                 com.legend.compiler.element.type.Type.Primitive.INTEGER, one));
         schema.add(new com.legend.compiler.element.type.Type.RelationType.Column(HostSideBatch.ORDER,
                 com.legend.compiler.element.type.Type.Primitive.INTEGER, one));
-        List<Map<Integer, TestPlan.Side.FusedCell>> cells = new ArrayList<>(run.size());
+        List<Map<Integer, Fused>> cells = new ArrayList<>(run.size());
         for (HostAsserts.Planned p : planned) {
             cells.add(columns(p, env, sides, schema));
         }
@@ -80,7 +80,7 @@ final class HostSideBatching {
         // branches share -- H2 read a literal grid's Integer as its VARCHAR slot's text, 2026-11-17)
         List<ExecutionPlan.Column> own = new ArrayList<>();
         // in the batch's order: each cell was made as its side was added, so in order of its index
-        cells.forEach(m -> m.values().forEach(c -> own.addAll(c.columns())));
+        cells.forEach(m -> m.values().forEach(c -> own.addAll(c.cell().columns())));
         if (sides.size() < 2) {
             return;
         }
@@ -128,7 +128,7 @@ final class HostSideBatching {
         for (int i = 0; i < run.size(); i++) {
             TestPlan.Verdict v = planned.get(i).verdict();
             List<TestPlan.Side> base = new ArrayList<>(v.base());
-            cells.get(i).forEach(base::set);
+            cells.get(i).forEach((k, f) -> base.set(k, f.side()));
             verdicts.add(new TestPlan.Verdict(v.id(), v.name(), v.arm(), base, v.wrapper(), v.message(), v.raises(),
                     v.host()));
         }
@@ -138,19 +138,28 @@ final class HostSideBatching {
         out.put(run.get(run.size() - 1), List.of(new TestPlan.Verdicts(verdicts, statement, null)));
     }
 
+    /** A batched side: the cell it is read from, and the side the base holds in its place -- the cell, or a printed side
+     *  whose operand is the cell. */
+    private record Fused(TestPlan.Side.FusedCell cell, TestPlan.Side side) {
+    }
+
     /** Assert {@code p}'s sides that can be batched, each added to {@code sides} (its columns named by its place there,
      *  their types to {@code schema}), as its fused cells by the side's place in the base; the rest keep their own
-     *  statements. */
-    private static Map<Integer, TestPlan.Side.FusedCell> columns(HostAsserts.Planned p, BodyDriver.ExecEnv env,
+     *  statements. A side a compatibility door took a print off is batched as its operand is, and stays printed: its
+     *  operand read from the batch (until the print's typed carrier, 2026-11-30, it was; the final audit of part A,
+     *  finding 3, found the carrier had left each printed side its own statement). */
+    private static Map<Integer, Fused> columns(HostAsserts.Planned p, BodyDriver.ExecEnv env,
             List<HostSideBatch.BatchSide> sides,
             List<com.legend.compiler.element.type.Type.RelationType.Column> schema) {
         List<TestPlan.Side> base = p.verdict().base();
         List<JudgePlans.PlannedSide> planned = p.sides().sides();
-        Map<Integer, TestPlan.Side.FusedCell> own = new LinkedHashMap<>();
+        Map<Integer, Fused> own = new LinkedHashMap<>();
         for (int k = 0; k < base.size() && k < planned.size(); k++) {
             JudgePlans.PlannedSide side = planned.get(k);
             BodyDriver.@Nullable WrappedSide w = side.wrapped();
-            if (side.side() != base.get(k) || w == null || !(side.side() instanceof TestPlan.Side.Rows rows)
+            TestPlan.Side.@Nullable Printed printed = side.side() instanceof TestPlan.Side.Printed pr ? pr : null;
+            TestPlan.Side read = printed == null ? side.side() : printed.operand();
+            if (side.side() != base.get(k) || w == null || !(read instanceof TestPlan.Side.Rows rows)
                     || !w.storeFree() && !w.target().equals(env.target())) {
                 continue;
             }
@@ -188,7 +197,9 @@ final class HostSideBatching {
                         typed.get(c).type(), new com.legend.compiler.element.type.Multiplicity.Bounded(0, 1)));
             }
             sides.add(batched);
-            own.put(k, new TestPlan.Side.FusedCell(at, place, columns));
+            TestPlan.Side.FusedCell cell = new TestPlan.Side.FusedCell(at, place, columns);
+            own.put(k, new Fused(cell, printed == null ? cell
+                    : new TestPlan.Side.Printed(cell, printed.answers(), printed.oneValue(), printed.print())));
         }
         return own;
     }

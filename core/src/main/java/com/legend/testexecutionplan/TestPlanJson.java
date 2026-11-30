@@ -87,8 +87,11 @@ public final class TestPlanJson {
      *  ({@code HostJudgment.Contains.keys}) and an instanceOf its value's static class ({@code InstanceOf.valueClass}),
      *  the audit of 946d16f2; 42 (B3 step 4, 2026-11-24, its review's M6): the host's equality carries no incidental
      *  flag ({@code HostJudgment.Equals}: an assertEquals compares in order everywhere), so a plan written before reads
-     *  as a refusal of its version, never as an in-order compare. */
-    public static final int VERSION = 42;
+     *  as a refusal of its version, never as an in-order compare; 43 (the edition program's step 8, part A, 2026-11-30;
+     *  its final audit's finding 4): a side a compatibility door took a print off is a side of its own ({@code printed}:
+     *  its operand, what it answers, whether it is one value, the edge's record of the print), the product's rendered
+     *  judgment is gone, and a side's shape carries no print. */
+    public static final int VERSION = 43;
 
     private TestPlanJson() {
     }

@@ -405,7 +405,9 @@ public record TestPlan(List<ExecutionPlan.Parameter> parameters, List<TestStep> 
             }
             for (Verdict v : verdicts) {
                 for (Side side : v.base()) {
-                    if (side instanceof Side.FusedCell cell) {
+                    // a printed side read from the batch is read where its operand is
+                    Side read = side instanceof Side.Printed p ? p.operand() : side;
+                    if (read instanceof Side.FusedCell cell) {
                         readsFused(fused, cell, v.name());
                     }
                 }
@@ -610,7 +612,8 @@ public record TestPlan(List<ExecutionPlan.Parameter> parameters, List<TestStep> 
 
         /**
          * A side a compatibility door took a print off (AGENTS.md, "the print rule"; the edition program's step 8,
-         * part A, 2026-11-30): {@code operand} is read as any side is, and the run's edge prints its typed rows by
+         * part A, 2026-11-30): {@code operand} is read as any side is (its own statement, or its group's batch row,
+         * a {@link FusedCell}), and the run's edge prints its typed rows by
          * {@code print}, the edge's own typed record, which nothing between the door and the edge's printer reads.
          * {@code answers} is what the print answers, the side's shape planned as that value; {@code oneValue}: the
          * print is of one value, so an operand that holds none leaves the side empty where one value is declared.

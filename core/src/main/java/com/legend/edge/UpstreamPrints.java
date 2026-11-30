@@ -62,7 +62,8 @@ public final class UpstreamPrints {
     private UpstreamPrints() {
     }
 
-    /** The name the marker's operand is typed under before it is put in place. */
+    /** The prefix of the names an assert's arguments are written under while the door rebuilds it (its expected and
+     *  actual sides, its message's parts), each put back in place as its typed node ({@code withSides}). */
     private static final String OPERAND = "printedRows";
 
     /** {@code e} read as a print the edge writes ({@link PrintedRelations#side(TypedSpec, boolean, List)}: a
@@ -428,13 +429,15 @@ public final class UpstreamPrints {
                         == com.legend.compiler.spec.OrderView.SORTED;
     }
 
-    /** Whether {@code at} reads a text's length or a part of it, not the whole text: its size, a membership. */
+    /** Whether {@code at} reads no order of a joined text: only its size does. A membership compares the whole text,
+     *  one value (Pure's {@code assertContains} and {@code assertNotContains} are a collection's membership), so the
+     *  order of its tied rows is read by it as by an equality (the final audit of part A, 2026-11-30, finding 2: a
+     *  verdict that would otherwise follow the database's tie order). */
     private static boolean readsNoOrderOfAText(TypedNativeCall at) {
         com.legend.builtin.NativeFn.Verdict v = com.legend.builtin.NativeFn.Verdict.of(
                 com.legend.compiler.spec.typed.Calls.calleeIdOf(at)).orElse(null);
         return v == com.legend.builtin.NativeFn.Verdict.ASSERT_SIZE
-                || v == com.legend.builtin.NativeFn.Verdict.ASSERT_CONTAINS
-                || v == com.legend.builtin.NativeFn.Verdict.ASSERT_NOT_CONTAINS;
+                || v == com.legend.builtin.NativeFn.Verdict.ASSERT_NOT_SIZE;
     }
 
     /** Whether {@code at} compares its two sides in order: {@code assertEquals} and {@code assertNotEquals}. */
@@ -479,6 +482,11 @@ public final class UpstreamPrints {
         if (side.rowsJoinedBy() != null) {
             String text = UpstreamTestBodies.literalText(golden);
             return text == null ? null : new PrintedSides.Ties(keys, null, text);
+        }
+        if (golden instanceof TypedCString one) {
+            // one written text is a list of one (the final audit of part A, 2026-11-30, finding 7): one row ties with
+            // nothing, and the side is printed rather than left as written
+            return new PrintedSides.Ties(keys, List.of(one.value()), null);
         }
         if (!(golden instanceof com.legend.compiler.spec.typed.TypedCollection list)) {
             return null;
