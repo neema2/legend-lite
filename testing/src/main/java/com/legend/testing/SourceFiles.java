@@ -96,7 +96,10 @@ public final class SourceFiles {
             Map.entry("core/src/edge_harness", List.of("compatibility/test-runner/src/main",
                     "compatibility/test-harness/src/main")),
             Map.entry("core/src/main/java", List.of("test-runner/src/main/java")),
-            Map.entry("core/src/test/java", List.of("test-runner/src/test/java")),
+            // + the tests step 9's S7 moved beside their classes (2026-11-30; its audit's finding 3): the compatibility
+            // test runner's four edge tests and the referee's backend
+            Map.entry("core/src/test/java", List.of("test-runner/src/test/java", "compatibility/test-runner/src/test/java",
+                    "compatibility/test-harness/src/test/java")),
             Map.entry("core/src/main", List.of("test-runner/src/main")),
             Map.entry("core/src", List.of("test-runner/src", "compatibility/test-runner/src",
                     "compatibility/test-harness/src")));
