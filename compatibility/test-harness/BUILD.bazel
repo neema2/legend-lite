@@ -46,4 +46,24 @@ legend_java_library(
     visibility = ["//core:__pkg__", "//pct:__pkg__", "//spec:__pkg__"],
 )
 
+# THE REPLAY REFEREE'S DATABASE (step 9's S7, 2026-11-30; until then two files of the core's test backends,
+# testbackend/EngineH2Referee and RefereeBackend, reached as TestBackends.referee()): legend-engine's own H2, 2.1.214,
+# loaded apart from lite's through a class loader of its own (the jar by path, legend.referee.h2). A test backend of the
+# compatibility rules: the corpus and the core's edge tests take it; the test runner and the product's tests do not.
+legend_java_library(
+    name = "referee_backend",
+    # not yet written to the null discipline (Bazel workplan P1-20), as the core's test backends
+    nullaway = False,
+    testonly = True,
+    srcs = glob(["src/test/java/com/legend/testbackend/*.java"]),
+    deps = [
+        "//core:exec",
+        "//core:model",
+        "//core:sql_dialect",
+        "//core:test_backends",
+        "//testing",
+    ],
+    visibility = ["//core:__pkg__", "//spec:__pkg__"],
+)
+
 guards_package()

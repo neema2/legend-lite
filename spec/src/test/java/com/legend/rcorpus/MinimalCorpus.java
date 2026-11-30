@@ -495,7 +495,7 @@ public final class MinimalCorpus {
      *  beside it. No lane since 2026-11-05: the referee is legend-engine's H2 (2.1.214), loaded apart from lite's, so
      *  the H2 lane's goldens replay on a mirror as every lane's. */
     static boolean refereeLane() {
-        return BACKEND == TestBackends.referee();
+        return BACKEND == com.legend.testbackend.RefereeBackend.instance();
     }
 
     public void endSession() {
@@ -562,7 +562,7 @@ public final class MinimalCorpus {
             // own lane the session IS the referee's engine and needs no mirror
             if (!refereeLane() && com.legend.harness.RefereeVerify.ready()) {
                 try {
-                    mirrorConn = TestBackends.referee().openReferee("c2Mirror" + MIRROR_IDS.getAndIncrement());
+                    mirrorConn = com.legend.testbackend.RefereeBackend.instance().openReferee("c2Mirror" + MIRROR_IDS.getAndIncrement());
                 } catch (SQLException e) {
                     throw new com.legend.error.DataError(String.valueOf(e.getMessage()), e);
                 }

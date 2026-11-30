@@ -776,6 +776,9 @@ legend_java_library(
         # the edge's test harness: the appeals' run side, the recorder and the plan's codec (2026-11-26, the edition
         # program's step 9, slice 1: out of :edge)
         "//compatibility/test-harness:test_harness",
+        # the replay referee's database, legend-engine's H2 (step 9's S7, 2026-11-30: out of :test_backends): the stress
+        # suites and the pure/v1 tests replay legend-engine's text on it
+        "//compatibility/test-harness:referee_backend",
         # legend-engine projects' own tests (step 9's S5, 2026-11-30: compatibility/test-runner) and legend-engine's
         # service tests (D1.4, 2026-11-15: ServiceTestRunner moved to the edge)
         "//compatibility/test-runner:test_runner",
@@ -3017,6 +3020,7 @@ genquery(
 # testonly (Bazel refuses them in a shipped artifact already); the test runner's are not. Read by
 # //tools/deps:shipped_artifacts_hold_no_test_machinery_test, whose planted artifact proves the query bites.
 _TEST_MACHINERY = [
+    "//compatibility/test-harness:referee_backend",
     "//compatibility/test-harness:test_harness",
     "//compatibility/test-runner:service_tests",
     "//compatibility/test-runner:test_runner",

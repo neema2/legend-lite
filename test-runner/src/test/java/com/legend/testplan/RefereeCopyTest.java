@@ -11,7 +11,6 @@ import com.legend.executionplan.ExecutionPlan;
 import com.legend.setup.CsvSeed;
 import com.legend.setup.LoadSteps;
 import com.legend.setup.RowLoad;
-import com.legend.testbackend.TestBackends;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -67,10 +66,6 @@ class RefereeCopyTest {
         assertTrue(uCopy.contains("U"), uCopy);
     }
 
-    /** The referee runs on the referee's database, legend-engine's own H2 (2.1.214) loaded apart from lite's
-     *  (2026-11-05): another backend object than the lane's, of the same database (TestBackendsTest's until S7). */
-    @Test
-    void theRefereesBackendRunsOnTheRefereesDatabase() {
-        assertEquals(RefereeCopy.DATABASE, TestBackends.referee().type());
-    }
+    // (theRefereesBackendRunsOnTheRefereesDatabase: spec's harness's since step 9's S7, 2026-11-30, where the referee's
+    // backend, compatibility's test machinery, and the test runner are both reached -- RefereeDatabaseTest)
 }

@@ -133,6 +133,8 @@ legend_java_library(
         # recorder, run hook and referee SPI (CompatEdge, AppealRun, SqlReplayReferee, RawLedger), and the plan's codec
         # for the edge's records -- every lane that decodes a plan holding appeals needs it on its classpath
         "//compatibility/test-harness:test_harness",
+        # the replay referee's database, legend-engine's H2 (step 9's S7, 2026-11-30: out of //core:test_backends)
+        "//compatibility/test-harness:referee_backend",
         # legend-engine projects' own tests, the door its bodies come in by (step 9's S5, 2026-11-30: with the harness
         # until then)
         "//compatibility/test-runner:test_runner",

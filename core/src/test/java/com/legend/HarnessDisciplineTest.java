@@ -288,6 +288,8 @@ class HarnessDisciplineTest {
                 // workspaces, fixture asides and referee sessions are its
                 // test backends' now
                 "core/src/test/java/com/legend/testbackend",
+                // step 9's S7 (2026-11-30): the referee's sessions, compatibility's test harness's tests now
+                "compatibility/test-harness/src/test/java/com/legend/testbackend",
                 // audit-of-audits #9: the comparison policy lives in
                 // PRODUCTION exec now (TdsCompare/PureAsserts moved
                 // from the harness) — the discipline follows the code

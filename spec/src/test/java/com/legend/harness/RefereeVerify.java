@@ -17,7 +17,7 @@ import java.util.List;
 
 /**
  * The ADVISORY SECOND TARGET (#67), the replay referee's verification: golden engine SQL executes on the referee's
- * database ({@code testbackend.TestBackends.referee()}, the engine's own) over the SAME raw seed statements the test ran
+ * database ({@code testbackend.com.legend.testbackend.RefereeBackend.instance()}, the engine's own) over the SAME raw seed statements the test ran
  * (recorded verbatim at the RawSqlBoundary, in the referee's spelling BY DEFINITION), and its rows verify against the
  * rows our pipeline produced on the corpus lane's database. Row-set equality is the contract; a divergence is an honest
  * FAIL naming both sides. The referee's driver is a TEST-SCOPED dependency of the corpus harness only: without it
@@ -72,7 +72,7 @@ public final class RefereeVerify {
         }
     }
 
-    private static final boolean READY = com.legend.testbackend.TestBackends.referee().available();
+    private static final boolean READY = com.legend.testbackend.RefereeBackend.instance().available();
 
     public static boolean ready() {
         return READY;

@@ -131,6 +131,12 @@ final class DatabaseOwners {
      *  test backend's kind: the database a test's replay runs on, and that one alone. */
     static final String REFEREE_COPY = "test-runner/src/main/java/com/legend/testplan/RefereeCopy.java";
 
+    /** The replay referee's backend, compatibility's test harness's since step 9's S7 (2026-11-30): the interface whose
+     *  one instance, {@code EngineH2Referee}, it hands out ({@code RefereeBackend.instance()}, where the core's {@code
+     *  TestBackends.referee()} was). A test backend's kind, as {@link #REFEREE_COPY}: the referee's database, H2. */
+    static final String REFEREE_BACKEND =
+            "compatibility/test-harness/src/test/java/com/legend/testbackend/RefereeBackend.java";
+
     /** The input languages (D11): each file and the database whose SQL it reads. 2026-10-18, the dialect program's
      *  D11: Postgres's rules that were the translator's (SqlToPure's) are its own files' (operators, casts, functions,
      *  dates, jsonb, aggregates). */
@@ -285,7 +291,7 @@ final class DatabaseOwners {
             own.addAll(NAMED_BY_ROLE.getOrDefault(rel, Set.of()));
             return new Owner(Kind.DIALECT, own);
         }
-        if (rel.equals(REFEREE_COPY)) {
+        if (rel.equals(REFEREE_COPY) || rel.equals(REFEREE_BACKEND)) {
             return new Owner(Kind.BACKEND, Set.of("H2"));
         }
         if (rel.startsWith(WAREHOUSE)) {

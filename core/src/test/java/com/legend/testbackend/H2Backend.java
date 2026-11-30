@@ -14,7 +14,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 /** H2's sessions, lite's H2 (2.5.252): a private in-memory instance each, with the engine's session settings
  *  ({@code TestBackends.h2UrlSettings}). A corpus workspace on H2 carries the engine's extension functions
  *  ({@link H2ExtensionFunctions}) as it did when it was also the replay referee's session; the referee is legend-engine's
- *  own H2 since 2026-11-05 ({@link EngineH2Referee}), and the H2 lane's goldens replay on its mirror as every lane's. */
+ *  own H2 since 2026-11-05 ({@code EngineH2Referee}, compatibility's test harness's since step 9's S7), and the H2
+ *  lane's goldens replay on its mirror as every lane's. */
 final class H2Backend extends InProcessBackend {
 
     static final H2Backend INSTANCE = new H2Backend();

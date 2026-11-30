@@ -90,8 +90,10 @@ class DialectOwnerExclusivityTest {
         // outside audit's finding 3): two owners live there now -- RawSqlBoundary, which this scan held to H2 while it
         // sat under core/src/main/java, and HarnessText, an owner of DuckDB and Postgres -- and an owner outside the
         // scanned roots is held to nothing
+        // + the referee's database, compatibility's test harness's tests since step 9's S7 (2026-11-30: EngineH2Referee
+        // left core's test backends, an owner of H2 here as it was there)
         for (Path f : SourceFiles.underWithMoved(MAIN_ROOTS.get(0), MAIN_ROOTS.get(1), "core/src/edge_harness/java",
-                "core/src/test/java", "pct/src/test/java",
+                "core/src/test/java", "compatibility/test-harness/src/test/java", "pct/src/test/java",
                 "spec/src/test/java", "parser-equivalence/src", "warehouse/src/main/java", "warehouse/src/test/java",
                 "wasm/src/main/java/planner", "native/src/main/java", "testing/src/main/java")) {
             String rel = SourceFiles.path(f);
@@ -324,6 +326,10 @@ class DialectOwnerExclusivityTest {
         DatabaseOwners.Owner referee = DatabaseOwners.of(DatabaseOwners.REFEREE_COPY, "");
         assertEquals(DatabaseOwners.Kind.BACKEND, referee.kind());
         assertEquals(Set.of("H2"), referee.databases());
+        // and the referee's backend, the harness's since the same slice, which hands out legend-engine's H2
+        DatabaseOwners.Owner refereeBackend = DatabaseOwners.of(DatabaseOwners.REFEREE_BACKEND, "");
+        assertEquals(DatabaseOwners.Kind.BACKEND, refereeBackend.kind());
+        assertEquals(Set.of("H2"), refereeBackend.databases());
         assertEquals(DatabaseOwners.Kind.VOCABULARY,
                 DatabaseOwners.of("core/src/main/java/com/legend/parser/section/ConnectionSectionGrammar.java", "")
                         .kind());

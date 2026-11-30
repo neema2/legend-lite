@@ -67,7 +67,7 @@ public final class ReplayReferee implements com.legend.edge.SqlReplayReferee {
     private static @com.legend.base.Nullable MirrorState MIRROR;
 
     /** Install the family session's live mirror (runner-owned): a referee session
-     * ({@code TestBackends.referee().openReferee}), so it carries the engine's
+     * ({@code com.legend.testbackend.RefereeBackend.instance().openReferee}), so it carries the engine's
      * extension functions, as every replay does (F6.7: the incremental mirror is the
      * DEFAULT path for corpus sweeps, and golden SQL calling the engine's
      * extension functions once declined verification on it). */
@@ -197,7 +197,7 @@ public final class ReplayReferee implements com.legend.edge.SqlReplayReferee {
             }
         }
         int id = COUNTER.getAndIncrement();
-        try (Connection referee = com.legend.testbackend.TestBackends.referee()
+        try (Connection referee = com.legend.testbackend.RefereeBackend.instance()
                         .openReferee(session.freshDbName() + id);
                 Statement st = referee.createStatement()) {
             for (com.legend.edge.RawLedger.Raw seed : seeds == null ? List.<com.legend.edge.RawLedger.Raw>of() : seeds) {
@@ -359,7 +359,7 @@ public final class ReplayReferee implements com.legend.edge.SqlReplayReferee {
             java.util.function.Function<String, java.util.Map<String, String>> graphEnumProp,
             com.legend.edge.SqlReplayReferee.ReplayFacts facts)
             throws SQLException {
-        return com.legend.testbackend.TestBackends.of(session) == com.legend.testbackend.TestBackends.referee()
+        return com.legend.testbackend.TestBackends.of(session) == com.legend.testbackend.RefereeBackend.instance()
                 ? verifyOnSession(session, goldenSql, ours, enumDecode, enumColumns,
                         graphEnumProp, facts)
                 : verify(seeds, extraSeeds, goldenSql, ours, enumDecode, enumColumns,

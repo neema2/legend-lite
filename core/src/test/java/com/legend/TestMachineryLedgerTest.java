@@ -99,9 +99,9 @@ class TestMachineryLedgerTest {
      *  (slice 1's move, 2026-11-26) and the referee's database in core's test tree. Out of the shipped jars already,
      *  still in the core's folder. Finish: 0 (slice S5 moves them to {@code compatibility/}). */
     private static final List<String> HARNESS_DIRS = List.of("core/src/edge_harness/java/com/legend/edge");
-    private static final List<String> REFEREE_IN_CORE_TESTS = List.of(
-            "core/src/test/java/com/legend/testbackend/EngineH2Referee.java",
-            "core/src/test/java/com/legend/testbackend/RefereeBackend.java");
+    // (testbackend/EngineH2Referee and RefereeBackend, the referee's database in core's test backends: moved to
+    // compatibility/test-harness/src/test with step 9's S7, 2026-11-30; their rows deleted, as present() asks)
+    private static final List<String> REFEREE_IN_CORE_TESTS = List.of();
     // 17 -> 20 files, 2,835 -> 3,744 lines (2026-11-30, step 9's S2): StableScanOrder and RawSqlBoundary arrived from
     // count 3 (moved, not added), and HarnessText (88 lines), the harness's own styles over the edge's dialects, which
     // slice 2 wrote (audited 2026-11-26, 0 blockers) and the plan's S2 names, in the order the user agreed on
@@ -117,8 +117,11 @@ class TestMachineryLedgerTest {
     // to compatibility/test-harness. What is left is the referee's database in core's test backends (EngineH2Referee,
     // RefereeBackend), which the backends' list names (TestBackends.referee()), so it moves with S7's referee hooks,
     // not by a rename
-    private static final int HARNESS_FILES = 2;
-    private static final int HARNESS_LINES = 197;
+    // 2 -> 0 files, 197 -> 0 lines (2026-11-30, step 9's S7): the referee's database left the core's test backends for
+    // compatibility/test-harness/src/test (//compatibility/test-harness:referee_backend, RefereeBackend.instance()
+    // where TestBackends.referee() was): moved, not deleted. Count 4 is at its finish
+    private static final int HARNESS_FILES = 0;
+    private static final int HARNESS_LINES = 0;
 
     @Test
     void theTestRunnerInTheCoreOnlyShrinks() throws IOException {

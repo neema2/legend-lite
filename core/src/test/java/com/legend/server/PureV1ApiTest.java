@@ -1118,7 +1118,7 @@ class PureV1ApiTest {
      *  ({@code LiteV1Api.jsonAnswer}): a JSON array of objects, each cell as the driver read it -- an integer's
      *  digits, a double's shortest digits, a decimal and a date as their text, a text, a boolean, null. */
     private static String hostRows(List<String> setup, String sql) throws SQLException {
-        try (Connection c = com.legend.testbackend.TestBackends.referee().open();
+        try (Connection c = com.legend.testbackend.RefereeBackend.instance().open();
                 Statement st = c.createStatement()) {
             for (String s : setup) {
                 st.execute(s);
@@ -1152,7 +1152,7 @@ class PureV1ApiTest {
     private static List<List<Object>> rows(List<String> setup, String sql) throws SQLException {
         // legend-engine's text, replayed on the referee's database with its session settings (the engine's own: its
         // NON_KEYWORDS list, MODE=LEGACY): the setup data names a `year` column, reserved in a bare session
-        try (Connection c = com.legend.testbackend.TestBackends.referee().open();
+        try (Connection c = com.legend.testbackend.RefereeBackend.instance().open();
                 Statement st = c.createStatement()) {
             for (String s : setup) {
                 st.execute(s);
