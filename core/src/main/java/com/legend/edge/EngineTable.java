@@ -258,6 +258,12 @@ final class EngineTable implements EditionTable, Edition {
         if (tie != null) {
             return tie;
         }
+        // an empty TDS cell's text: upstream's own Pure, the same inside a store query and outside one and on every
+        // database, so asked before the stamp too and never a per-database row (EmptyCellTexts; step 8, 2026-11-28)
+        NamedRule cell = EmptyCellTexts.rule(call);
+        if (cell != null) {
+            return cell;
+        }
         if (call.outsideStore()) {
             return null;
         }
@@ -281,6 +287,11 @@ final class EngineTable implements EditionTable, Edition {
      *  inside a store query the database decides. Outside one (the planner's stamp) legend-engine's own Java computes
      *  the call and raises as Pure does, so the check is written. A check that is no call's own (a cast that can never
      *  succeed, a slice) carries no stamp. */
+    @Override
+    public String emptyCellWord() {
+        return Presenter.TDS_NULL;
+    }
+
     @Override
     public boolean checks(com.legend.sql.RaiseKind kind, @Nullable TypedNativeCall call) {
         if (!table) {

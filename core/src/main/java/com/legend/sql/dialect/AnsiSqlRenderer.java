@@ -258,9 +258,9 @@ public abstract class AnsiSqlRenderer implements SqlDialect {
      *  dialect's pass list can leave the reads out. */
     protected final java.util.List<com.legend.sql.SqlRewriter> renderPasses() {
         java.util.List<com.legend.sql.SqlRewriter> ps = new java.util.ArrayList<>();
-        // the compatibility edge's spellings, expanded before every other pass (legend-pure's print form of a Float:
-        // phase D's D1.2, 2026-11-15); the product's dialects add none
-        ps.addAll(spellingPasses());
+        // (the compatibility edge's spelling passes, a hook run before every other pass: gone 2026-11-28, the edition
+        // program's step 8 -- its last pass, legend-engine's TDSNull, is a row of the doors' tables written at
+        // lowering, lowering.NamedRule.EMPTY_CELL_TEXT_AS_TDS_NULL; no dialect rewrites the tree for an audience)
         // a DateTime's text (phase D's D1.2, 2026-11-15): the product's, a STRFTIME, at the compatibility edge too
         // (until 2026-11-26 the edge's spelling passes rewrote the node to legend-pure's print form first)
         ps.add(new DateTimeText.Expansion());
@@ -284,20 +284,12 @@ public abstract class AnsiSqlRenderer implements SqlDialect {
         return v.toPlainString();
     }
 
-    /** The passes the compatibility edge runs before every other ({@code com.legend.edge}: legend-engine's
-     *  {@code TDSNull}, phase D's D1.3, 2026-11-15; a Float's in-query cast and legend-pure's print form of a DateTime
-     *  were passes until 2026-11-26). The product's dialects run none: they write each node lite's own way. */
     /** {@inheritDoc} A raw statement AS WRITTEN (Phase 6's B4 (ii), 2026-11-17): a SPELLING arm -- the statement's
      *  text, no decision -- so the compatibility edge's DuckDB and Postgres translate legend-engine's H2 text here. */
     @SpellingArm
     @Override
     public String raw(String statement, @com.legend.base.Nullable String writtenFor) {
         return statement;
-    }
-
-    @SpellingArm
-    protected java.util.List<com.legend.sql.SqlRewriter> spellingPasses() {
-        return java.util.List.of();
     }
 
     /** Whether this dialect reads a column STORED as {@code t} other than as the database holds
@@ -1596,8 +1588,9 @@ public abstract class AnsiSqlRenderer implements SqlDialect {
      * D's D1.2, 2026-11-15): six decimals, the trailing zeros trimmed, a whole value keeping one ({@code 1.5},
      * {@code 2.0}, {@code 0.333333}; S311 amended by the user's ruling of 2026-11-23), NaN and the infinities by
      * name ({@code NaN}, {@code Infinity},
-     * {@code -Infinity}). Each dialect writes it in one format call (measured on each database: register S311); the
-     * compatibility edge writes legend-engine's in-query cast instead (edge/PurePrintForms). A function-call form: no
+     * {@code -Infinity}). Each dialect writes it in one format call (measured on each database: register S311); inside a
+     * store query at legend-engine's door a row of its table writes legend-engine's cast instead
+     * ({@code NamedRule.FLOAT_TEXT_BY_CAST}). A function-call form: no
      * parenthesis is needed.
      */
     @SpellingArm
@@ -3036,8 +3029,8 @@ public abstract class AnsiSqlRenderer implements SqlDialect {
     /** A Float literal of the DECIMAL kind: its plain digits, a DECIMAL of them, or an extreme magnitude in exponent
      *  form, a DOUBLE ({@link #plainFloat}, the numeric charter's Rule 1: the text every Float literal had before S20).
      *  The edge writes legend-engine's literal so; legend-engine writes an extreme one positionally too, which DuckDB
-     *  reads as a DECIMAL up to 38 digits (a pre-existing difference at |x| < 1e-6 and >= 1e15; under a toString the
-     *  edge writes legend-pure's print, edge.PurePrintForms). */
+     *  reads as a DECIMAL up to 38 digits (a pre-existing difference at |x| < 1e-6 and >= 1e15; a toString at a last
+     *  step is legend-pure's print, written in Java at the edge from the typed value). */
     protected String decimalFloatLiteral(double v) {
         return plainFloat(v);
     }

@@ -236,9 +236,9 @@ class SqlFnSortedTest {
                     "com.legend.sql.dialect.WholePartitionOrderedSets",
                     "com.legend.sql.dialect.WindowAggregatesAsCorrelated",
                     "com.legend.testdatagen.TestDataGenerator", "com.legend.testdatagen.TestDataPlanner")),
-            Map.entry("CELL_TEXT", Set.of(
-                    "com.legend.lowering.Coercions", "com.legend.lowering.Lowerer", "com.legend.lowering.Scalars",
-                    "com.legend.sql.dialect.CellTexts")),
+            // (CELL_TEXT: both sides' no more, 2026-11-30, a shrink -- the edition program's step 8, B4: its one edge
+            // writer, the spelling pass edge.PurePrintForms, is deleted; an empty cell's word is a row of the doors'
+            // tables, lowering.NamedRules)
             // COALESCE and CONCAT: + lowering.Equalities (2026-11-27, the edition program's step 6, the user's "4 agreed"): a
             // comparison of two types that can never be equal still evaluates both its sides, so a side that raises still
             // raises as Pure says (Equalities.neverEqualButEvaluated: each side's text behind a different letter, compared)
@@ -250,6 +250,7 @@ class SqlFnSortedTest {
                     // holds no row, SideEqualities.boundOnce; lowering.InstanceEquality: gone the same day, a
                     // shrink -- its list comparisons are EqSame's)
                     "com.legend.lowering.Equalities",
+                    "com.legend.lowering.NamedRules",   // 2026-11-30, the edition program's step 8, B4: an empty cell's text written as the door's table's word (EMPTY_CELL_TEXT_AS_TDS_NULL), in place of the edge's SQL pass
                     "com.legend.lowering.ProductRelationText",   // 2026-11-25, B2b S5a: lite's relation toString
                     // (lowering.LiteVerdictWords, census J29's lite verdict sentences: gone 2026-11-22, item 3's S4 step 4)
                     "com.legend.lowering.CanonicalRenderSql", "com.legend.lowering.CollectionLanes",
