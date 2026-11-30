@@ -39,7 +39,11 @@ class DoorParityCorpusTest {
         com.legend.ExecuteOptions door = options().withStyle(com.legend.edge.PureText.ENGINE_TESTS);
         com.legend.ExecuteOptions product = options();
         List<DoorParity.Result> out = new ArrayList<>();
+        String only = System.getProperty("doorparity.only");
         for (com.legend.test.PureTests.TestCase t : corpus.tests()) {
+            if (only != null && !t.fqn().contains(only)) {
+                continue;
+            }
             com.legend.TypedQuery admitted;
             com.legend.TypedQuery own;
             try {
@@ -81,6 +85,12 @@ class DoorParityCorpusTest {
         }
         long t0 = System.nanoTime();
         List<DoorParity.Result> results = measure();
+        if (System.getProperty("doorparity.only") != null) {
+            // a scoped run (a debugging aid): its results printed, the pins left alone
+            results.forEach(r -> System.out.println(r.line()));
+            System.out.println(DoorParityPins.findings(results));
+            return;
+        }
         DoorParityPins.write(results, Path.of(workspace, pins()));
         System.out.println(DoorParityPins.summary(results) + " in " + (System.nanoTime() - t0) / 1_000_000 + " ms");
     }

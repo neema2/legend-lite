@@ -122,8 +122,9 @@ public final class DoorParity {
             return new Result(test, Verdict.OBSERVER_MOVED, List.of(), doorSql, productSql, refusal(e));
         }
         if (!observedSql.equals(doorSql)) {
-            return new Result(test, Verdict.OBSERVER_MOVED, List.of(), doorSql, productSql,
-                    "the observed plan sends other statements than the door's");
+            return new Result(test, Verdict.OBSERVER_MOVED, List.of(), doorSql, observedSql,
+                    "the observed plan sends other statements than the door's (the product's column holds the"
+                            + " observed plan's)");
         }
         List<String> explanations = new ArrayList<>(observed.asked);
         // the door's plan with its table emptied: the door's style and stamps, no row
