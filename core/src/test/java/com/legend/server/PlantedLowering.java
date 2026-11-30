@@ -97,13 +97,14 @@ public final class PlantedLowering {
         }
     }
 
-    /** A frame's CTE (FramePlanner.cte). */
+    /** A frame's chain planned bare (BodyPlanner.bare: a frame's CTE, FramePlanner.cte, until it left for the test
+     *  planner with step 9's S9, 2026-11-30 -- its planner entry, the bare side, planted in its place). */
     public static final class FrameCte {
         private FrameCte() {
         }
 
         public static Object cte() {
-            return com.legend.planner.FramePlanner.cte(null, java.util.List.of(), null);
+            return com.legend.planner.BodyPlanner.bare(null, java.util.List.of(), null, null);
         }
     }
 

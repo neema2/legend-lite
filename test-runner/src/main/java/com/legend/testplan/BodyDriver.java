@@ -433,7 +433,7 @@ public final class BodyDriver {
         }
         // under the database judge a frame's readers reference its planned CTE where it has one (the planner's)
         com.legend.planner.FramePlanner.Cte cte = eager && env.verdictBatch() != null
-                ? com.legend.planner.FramePlanner.cte(fc, letPrefix, specs) : com.legend.planner.FramePlanner.Cte.NONE;
+                ? FrameCtes.cte(fc, letPrefix, specs) : com.legend.planner.FramePlanner.Cte.NONE;
         com.legend.sql.SqlQuery plan = cte.plan();
         com.legend.compiler.element.type.ExprType plannedInfo = cte.plannedInfo();
         com.legend.sql.SqlSelect extentRows = cte.extentRows();

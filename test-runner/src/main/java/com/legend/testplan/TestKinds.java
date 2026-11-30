@@ -382,7 +382,7 @@ final class TestKinds implements ProgramKinds {
      *  B12 item 9): a statement that reads the frame more than once references it; one that reads it once pastes its
      *  chain. */
     private static FramePlanner.Cte cte(ProgramState program, int index, FramePlanner.FrameChain fc) {
-        return FramePlanner.cte(fc, program.query().specs(), chain -> {
+        return FrameCtes.cte(fc, program.query().specs(), chain -> {
             ProductStatements.Statement planned = ProductStatements.prepare(program.query(), List.of(chain),
                     program.runtime(), index, program.features(), program.frames(), fc.env().tableReplace(),
                 program.style());
