@@ -391,12 +391,15 @@ public class MySql extends MariaDb {
     }
 
     /** DuckDB's regexp_replace(s, p, r[, options]): the first match unless the options say 'g' (ICU's REGEXP_REPLACE
-     *  takes the occurrence: 1, or 0 for each); the replacement's {@code \N} is ICU's {@code $N}, and a literal
-     *  {@code $} or backslash is escaped. */
+     *  takes the occurrence: 1, or 0 for each); the replacement is Pure's (Java's: {@link RegexpReplacement}), written
+     *  in ICU's syntax (its user guide, 2026-11-30: {@code $n} a group, a backslash makes the next character itself,
+     *  needed before {@code $} and a backslash; G12 of step 8's burn-down), a digit right after a group escaped. */
     @Override
     protected SqlWriter.Piece regexpReplace(List<SqlExpr> a) {
         String p = literal(a.get(1), "a regexp_replace pattern");
-        String r = literal(a.get(2), "a regexp_replace replacement");
+        if (!(a.get(2) instanceof SqlExpr.StringLit r)) {
+            throw RegexpReplacement.notALiteral("MySQL");
+        }
         String options = a.size() > 3 ? literal(a.get(3), "regexp_replace options") : "";
         boolean global = false;
         String flags = "";
@@ -408,23 +411,11 @@ public class MySql extends MariaDb {
                 default -> throw new DialectCapability("regexp_replace option '" + o + "' reached MySQL");
             }
         }
-        StringBuilder icu = new StringBuilder();
-        for (int i = 0; i < r.length(); i++) {
-            char ch = r.charAt(i);
-            if (ch == '\\' && i + 1 < r.length() && Character.isDigit(r.charAt(i + 1))) {
-                icu.append('$').append(r.charAt(++i));
-            } else if (ch == '\\' && i + 1 < r.length()) {
-                icu.append('\\').append(r.charAt(++i));
-            } else if (ch == '$' || ch == '\\') {
-                icu.append('\\').append(ch);
-            } else {
-                icu.append(ch);
-            }
-        }
+        String icu = RegexpReplacement.dollared(RegexpReplacement.parts(r.value(), a.get(1), "MySQL"));
         String pat = flags + p;
         String occurrence = global ? "0" : "1";
         return w -> w.append("REGEXP_REPLACE(").expr(a.get(0), 0).append(", " + stringLit(pat) + ", "
-                + stringLit(icu.toString()) + ", 1, " + occurrence + ")");
+                + stringLit(icu) + ", 1, " + occurrence + ")");
     }
 
     /** A Float's text (S311): MariaDB's {@code FORMAT} below 1e60; from there MySQL's {@code FORMAT} writes at most 65

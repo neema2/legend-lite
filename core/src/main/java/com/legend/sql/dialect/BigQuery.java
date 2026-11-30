@@ -2260,7 +2260,9 @@ public class BigQuery extends AnsiSqlRenderer {
      * DuckDB's regexp_replace(s, p, r[, options]): the FIRST match unless the options say 'g' (measured), 'i' case-
      * insensitive. BigQuery's replaces every match, so a first-match replace matches the shortest prefix before the
      * pattern and keeps it ({@code ^((?s:.)*?)(p)} to {@code \1r}, measured), the replacement's group references
-     * shifted past the two groups it adds. Both read RE2's replacement ({@code \1}, {@code \0}, {@code \\}).
+     * shifted past the two groups it adds. The replacement is Pure's (Java's: {@link RegexpReplacement}), written in
+     * RE2's syntax (BigQuery's documentation, 2026-11-30: {@code \1} to {@code \9} a group, {@code \0} the match, a
+     * backslash escaped by a backslash; G12 of step 8's burn-down). A replacement that is no literal is refused by name.
      */
     private SqlWriter.Piece regexpReplace(List<SqlExpr> a) {
         String options = a.size() > 3 ? literal(a.get(3), "regexp_replace options") : "";
@@ -2274,6 +2276,10 @@ public class BigQuery extends AnsiSqlRenderer {
                 default -> throw new DialectCapability("regexp_replace option '" + o + "' reached BigQuery");
             }
         }
+        if (!(a.get(2) instanceof SqlExpr.StringLit r)) {
+            throw RegexpReplacement.notALiteral("BigQuery");
+        }
+        List<RegexpReplacement.Part> parts = RegexpReplacement.parts(r.value(), a.get(1), "BigQuery");
         String flags = caseless ? "(?i)" : "";
         SqlExpr s = a.get(0);
         SqlExpr p = a.get(1);
@@ -2281,37 +2287,19 @@ public class BigQuery extends AnsiSqlRenderer {
             SqlWriter.Piece pattern = p instanceof SqlExpr.StringLit lit ? w -> w.append(stringLit(flags + lit.value()))
                     : flags.isEmpty() ? w -> w.expr(p, 0)
                     : w -> w.append("CONCAT('" + flags + "', ").expr(p, 0).append(")");
+            String replacement = RegexpReplacement.backslashed(parts, RegexpReplacement.oneDigit("BigQuery"));
             return w -> w.append("REGEXP_REPLACE(").expr(s, 0).append(", ").piece(pattern).append(", ")
-                    .expr(a.get(2), 0).append(")");
+                    .expr(new SqlExpr.StringLit(replacement), 0).append(")");
         }
-        String replacement = "\\1" + shiftGroups(literal(a.get(2), "a first-match regexp_replace replacement"));
+        List<RegexpReplacement.Part> shifted = new ArrayList<>();
+        shifted.add(new RegexpReplacement.Group(1));
+        shifted.addAll(RegexpReplacement.moved(parts, 2, 2));
+        String replacement = RegexpReplacement.backslashed(shifted, RegexpReplacement.oneDigit("BigQuery"));
         SqlWriter.Piece pattern = p instanceof SqlExpr.StringLit lit
                 ? w -> w.append(stringLit("^((?s:.)*?)(" + flags + lit.value() + ")"))
                 : w -> w.append("CONCAT(" + stringLit("^((?s:.)*?)(" + flags) + ", ").expr(p, 0).append(", ')')");
         return w -> w.append("REGEXP_REPLACE(").expr(s, 0).append(", ").piece(pattern).append(", ")
                 .append(stringLit(replacement)).append(")");
-    }
-
-    /** A replacement's group references moved past the prefix group and the pattern's own: {@code \0} (the match) is
-     *  {@code \2}, {@code \k} is {@code \(k+2)}. */
-    private static String shiftGroups(String r) {
-        StringBuilder out = new StringBuilder();
-        for (int i = 0; i < r.length(); i++) {
-            char ch = r.charAt(i);
-            if (ch == '\\' && i + 1 < r.length() && Character.isDigit(r.charAt(i + 1))) {
-                int k = r.charAt(++i) - '0' + 2;
-                if (k > 9) {
-                    throw new DialectCapability("a first-match regexp_replace referring to group " + (k - 2)
-                            + " reached BigQuery (RE2 refers to nine)");
-                }
-                out.append('\\').append(k);
-            } else if (ch == '\\' && i + 1 < r.length()) {
-                out.append(ch).append(r.charAt(++i));
-            } else {
-                out.append(ch);
-            }
-        }
-        return out.toString();
     }
 
     // ---- maps: a map is its entries in order, ARRAY<STRUCT<key, value>> (mapTypeName). DuckDB's semantics, measured

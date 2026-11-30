@@ -801,3 +801,17 @@ legend-engine writes no check for these, so the database answers. Lite raises Pu
   is refused by name ("no runtime"); a query with no store at all runs on lite's in-process engine.
 - **What to do:** read a computed value's answer by its rows, not by its column's label. A client that parses the
   relational frame for a written String or Boolean under `->from` reads a bare value from lite.
+
+### 35. `regexpReplace`'s replacement is Pure's on every database (the edition program's step 8, G12, 2026-11-30; DRAFTED for the user's word)
+- **You write** `$p.name->regexpReplace('(\\w+)-(\\w+)', '$2-$1', true)`, a replacement that names a group, the whole
+  match (`$0`), or escapes a `$` or a backslash.
+- **legend-pure / Pure** reads the replacement as Java's matcher does (legend-engine's own native, read in its sources):
+  `$n` a group, `${name}` a named group, a backslash making the next character itself.
+- **legend-engine** sends the replacement to the database as you wrote it, so each database reads it in its own
+  syntax: on DuckDB, Postgres or Snowflake `$1` is the text `$1` and `\1` is the group (read, not run).
+- **Lite** reads it as Pure does on every database and door, and writes it in each database's own syntax. A
+  replacement that is no literal is refused by name on a database whose syntax is not Java's; a group the pattern
+  does not have, and a replacement Java's matcher refuses, are refused when the query is planned, where Pure raises
+  only when the pattern matches (register S458).
+- **What to do:** write the replacement as Pure documents it (`$1`, `\$`); a program written for one database's own
+  syntax (`\1`) means the digit `1` in lite.

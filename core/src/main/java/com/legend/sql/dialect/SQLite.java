@@ -2170,8 +2170,9 @@ public class SQLite extends AnsiSqlRenderer {
 
     /**
      * DuckDB's regexp_replace(s, p, r[, options]): the first match unless the options say 'g' (each, left to right; an
-     * empty match moves one past itself). The replacement's {@code \0}..{@code \9} are the match's groups,
-     * {@code \\} a backslash. NULL for NULL.
+     * empty match moves one past itself). The replacement is Pure's (Java's: {@link RegexpReplacement}), read into its
+     * text and the match's groups, which this dialect composes (G12 of step 8's burn-down, 2026-11-30; until then it
+     * read {@code \0}..{@code \9} as the groups). NULL for NULL.
      */
     private SqlWriter.Piece regexpReplace(List<SqlExpr> a) {
         String pattern = literal(a.get(1), "a regexp_replace pattern");
@@ -2188,37 +2189,23 @@ public class SQLite extends AnsiSqlRenderer {
             }
         }
         String p = flags + pattern;
-        // the replacement's parts: text, or a group reference
-        List<Object> parts = new ArrayList<>();
+        // the replacement's parts: text, or a group of the match
+        List<RegexpReplacement.Part> parts = RegexpReplacement.parts(replacement, a.get(1), "SQLite");
         List<Integer> groups = new ArrayList<>();
-        StringBuilder text = new StringBuilder();
-        for (int i = 0; i < replacement.length(); i++) {
-            char ch = replacement.charAt(i);
-            if (ch == '\\' && i + 1 < replacement.length() && Character.isDigit(replacement.charAt(i + 1))) {
-                if (text.length() > 0) {
-                    parts.add(text.toString());
-                    text.setLength(0);
-                }
-                int k = replacement.charAt(++i) - '0';
-                parts.add(k);
-                if (k > 0 && !groups.contains(k)) {
-                    groups.add(k);
-                }
-            } else if (ch == '\\' && i + 1 < replacement.length()) {
-                text.append(replacement.charAt(++i));
-            } else {
-                text.append(ch);
+        for (RegexpReplacement.Part part : parts) {
+            if (part instanceof RegexpReplacement.Group g && g.number() > 0 && !groups.contains(g.number())) {
+                groups.add(g.number());
             }
-        }
-        if (text.length() > 0) {
-            parts.add(text.toString());
         }
         java.util.function.BiFunction<String, String, String> repl = (f, off) -> {
             List<String> pieces = new ArrayList<>();
-            for (Object part : parts) {
-                pieces.add(part instanceof Integer k ? part("__rp.s", f, k == 0 ? span(0)
-                        : new String[] {String.valueOf(2 + 2 * groups.indexOf(k)), String.valueOf(3 + 2
-                                * groups.indexOf(k))}, off) : stringLit((String) part));
+            for (RegexpReplacement.Part part : parts) {
+                pieces.add(switch (part) {
+                    case RegexpReplacement.Group g -> part("__rp.s", f, g.number() == 0 ? span(0)
+                            : new String[] {String.valueOf(2 + 2 * groups.indexOf(g.number())), String.valueOf(3 + 2
+                                    * groups.indexOf(g.number()))}, off);
+                    case RegexpReplacement.Text t -> stringLit(t.text());
+                });
             }
             return pieces.isEmpty() ? "''" : String.join(" || ", pieces);
         };

@@ -678,7 +678,7 @@ public class DuckDb extends AnsiSqlRenderer {
             case TANH -> writer.function("tanh", c.args());
             case REGEXP_EXTRACT -> writer.function("regexp_extract", c.args());
             case REGEXP_EXTRACT_ALL -> writer.function("regexp_extract_all", c.args());
-            case REGEXP_REPLACE -> writer.function("regexp_replace", c.args());
+            case REGEXP_REPLACE -> writer.function("regexp_replace", regexpReplaceArgs(c.args()));
             case REGEXP_FULL_MATCH -> writer.function("regexp_full_match", c.args());
             case MAP_FROM_LISTS -> writer.function("map", c.args());
             case MAP_FROM_ENTRIES -> writer.function("map_from_entries", c.args());
@@ -1527,4 +1527,18 @@ public class DuckDb extends AnsiSqlRenderer {
         return writer.append(", '-?nan', 'NaN'), 'inf', 'Infinity')");
     }
 
+    /** {@code regexp_replace}'s arguments, Pure's replacement (Java's: {@link RegexpReplacement}) in RE2's syntax:
+     *  {@code \0} to {@code \9} a group, {@code \\} a backslash, {@code $} itself (G12 of step 8's burn-down,
+     *  2026-11-30; DuckDB's documentation names RE2 and {@code \1} to {@code \9}, and DuckDB 1.5 answered
+     *  {@code \0} the match, {@code \\} a backslash, and the subject unchanged for a group its pattern lacks). A
+     *  replacement that is no literal is refused by name. */
+    private List<SqlExpr> regexpReplaceArgs(List<SqlExpr> a) {
+        if (!(a.get(2) instanceof SqlExpr.StringLit r)) {
+            throw RegexpReplacement.notALiteral(product());
+        }
+        List<SqlExpr> out = new java.util.ArrayList<>(a);
+        out.set(2, new SqlExpr.StringLit(RegexpReplacement.backslashed(
+                RegexpReplacement.parts(r.value(), a.get(1), product()), RegexpReplacement.oneDigit(product()))));
+        return out;
+    }
 }

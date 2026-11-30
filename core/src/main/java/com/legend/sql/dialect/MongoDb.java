@@ -1753,8 +1753,10 @@ public class MongoDb extends AnsiSqlRenderer {
     /**
      * {@code regexp_replace(s, pattern, replacement, 'g' | '')}: MongoDB has no regular-expression replace
      * ({@code $replaceAll} replaces text), so the matches are found ({@code $regexFindAll}, or the first alone) and
-     * the text spliced: the stretch before each match kept, the replacement put in its place -- a {@code $N} in it
-     * the match's Nth capture -- and the tail after the last match kept.
+     * the text spliced: the stretch before each match kept, the replacement put in its place, and the tail after the
+     * last match kept. The replacement is Pure's (Java's: {@link RegexpReplacement}), read into its text and the
+     * match's groups and composed here (G12 of step 8's burn-down, 2026-11-30; until then each {@code $1} to
+     * {@code $9} was replaced as text, a backslash and {@code $0} not read); one that is no literal is refused by name.
      */
     private static SqlWriter regexReplace(SqlWriter writer, List<SqlExpr> a) {
         // the fourth argument carries the 'g' option; without it (the three-argument form) the first match alone
@@ -1762,18 +1764,24 @@ public class MongoDb extends AnsiSqlRenderer {
         String matches = all ? "{\"$regexFindAll\": {\"input\": " + G0 + ", \"regex\": " + G1 + "}}"
                 : "{\"$let\": {\"vars\": {\"m\": {\"$regexFind\": {\"input\": " + G0 + ", \"regex\": " + G1 + "}}},"
                         + " \"in\": {\"$cond\": [{\"$eq\": [\"$$m\", null]}, [], [\"$$m\"]]}}}";
-        // the replacement's capture references: those a literal replacement spells, else any of $1 to $9
-        List<Integer> groups = new ArrayList<>();
-        for (int n = 9; n >= 1; n--) {
-            if (!(a.get(2) instanceof SqlExpr.StringLit r) || r.value().contains("$" + n)) {
-                groups.add(n);
-            }
+        if (!(a.get(2) instanceof SqlExpr.StringLit r)) {
+            throw RegexpReplacement.notALiteral("MongoDB");
         }
+        List<RegexpReplacement.Part> parts = RegexpReplacement.parts(r.value(), a.get(1), "MongoDB");
+        // a replacement that is its own text is the let's variable, as written
         String replacement = G2;
-        for (int n : groups) {
-            // the reference under $literal: a text beginning with $ is otherwise a field path
-            replacement = "{\"$replaceAll\": {\"input\": " + replacement + ", \"find\": {\"$literal\": \"$" + n + "\"},"
-                    + " \"replacement\": {\"$ifNull\": [{\"$arrayElemAt\": [\"$$this.captures\", " + (n - 1) + "]}, \"\"]}}}";
+        if (!(parts.isEmpty() || parts.size() == 1 && parts.get(0) instanceof RegexpReplacement.Text t
+                && t.text().equals(r.value()))) {
+            List<String> pieces = new ArrayList<>();
+            for (RegexpReplacement.Part part : parts) {
+                pieces.add(switch (part) {
+                    // text under $literal: a text beginning with $ is otherwise a field path
+                    case RegexpReplacement.Text t -> "{\"$literal\": " + MongoJson.string(t.text()) + "}";
+                    case RegexpReplacement.Group g -> g.number() == 0 ? "\"$$this.match\""
+                            : "{\"$ifNull\": [{\"$arrayElemAt\": [\"$$this.captures\", " + (g.number() - 1) + "]}, \"\"]}";
+                });
+            }
+            replacement = "{\"$concat\": [" + String.join(", ", pieces) + "]}";
         }
         return MongoJson.guarded(writer, a, MongoJson.text("{\"$let\": {\"vars\": {\"r\": {\"$reduce\": {\"input\": "
                 + matches + ", \"initialValue\": {\"t\": \"\", \"p\": 0}, \"in\": {\"t\": {\"$concat\": [\"$$value.t\","

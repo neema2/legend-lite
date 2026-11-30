@@ -1667,14 +1667,15 @@ public class H2 extends AnsiSqlRenderer {
     /** The {@code REGEXP_REPLACE} arm of the call switch: the call's options are DuckDB's, as every dialect reads them
      *  (MariaDb's, SQLite's and Postgres's arms) -- {@code 'g'} every match, {@code 'i'} and {@code 'c'} the case.
      *  H2's {@code REGEXP_REPLACE} is Java's {@code String.replaceAll} (its replacement Java's, {@code $n} a group, as
-     *  Pure's own {@code regexpReplace} reads it) and takes the case as its own flags ({@code 'i'}, {@code 'c'}). The
-     *  first match alone is written as MariaDb's arm writes it: the pattern anchored after the shortest prefix,
-     *  {@code ^([\s\S]*?)(pattern)}, replaced by the prefix ({@code $1}) and the replacement with its group references
-     *  moved by two, a digit that begins the replacement escaped so it joins no group number (Java's {@code \0} is the
-     *  digit; the final audit of B8) -- a literal pattern and replacement; a group past 7, a named group in the
-     *  replacement and a back-reference inside the pattern (its number would move too) refused by name. Until 2026-11-30 the options
-     *  reached H2 as its flags, which refuse {@code 'g'} (the edge's {@code parseJSON} failed on every H2 lane, part B's
-     *  B8), and a first match replaced every match (PCT's {@code testregexpReplace}: {@code aXX} for {@code aXc}). */
+     *  Pure's own {@code regexpReplace} reads it: {@link RegexpReplacement}) and takes the case as its own flags
+     *  ({@code 'i'}, {@code 'c'}): every match is written as the call is. The first match alone is written as MariaDb's
+     *  arm writes it: the pattern anchored after the shortest prefix, {@code ^([\s\S]*?)(pattern)}, replaced by the
+     *  prefix ({@code $1}) and the replacement read into its parts, its groups moved by two (a named group as its
+     *  number), a digit right after a group escaped so it joins no group's number (G12 of step 8's burn-down,
+     *  2026-11-30) -- a literal pattern and replacement; a back-reference inside the pattern (its number would move
+     *  too) refused by name. Until 2026-11-30 the options reached H2 as its flags, which refuse {@code 'g'} (the
+     *  edge's {@code parseJSON} failed on every H2 lane, part B's B8), and a first match replaced every match (PCT's
+     *  {@code testregexpReplace}: {@code aXX} for {@code aXc}). */
     private SqlWriter regexpReplace(SqlWriter writer, SqlExpr.Call c) {
         List<SqlExpr> a = c.args();
         String options = "";
@@ -1709,31 +1710,12 @@ public class H2 extends AnsiSqlRenderer {
                     i++;
                 }
             }
-            StringBuilder moved = new StringBuilder("$1");
-            if (!replacement.value().isEmpty() && Character.isDigit(replacement.value().charAt(0))) {
-                // a digit right after $1 would read as part of its group number
-                moved.append('\\');
-            }
-            String r = replacement.value();
-            for (int i = 0; i < r.length(); i++) {
-                char ch = r.charAt(i);
-                if (ch == '\\' && i + 1 < r.length()) {
-                    moved.append(ch).append(r.charAt(++i));
-                } else if (ch == '$' && i + 1 < r.length() && Character.isDigit(r.charAt(i + 1))) {
-                    int k = r.charAt(++i) - '0';
-                    if (k + 2 > 9 || i + 1 < r.length() && Character.isDigit(r.charAt(i + 1))) {
-                        throw new DialectCapability("regexp_replace of group " + k + " (first match only) reached H2");
-                    }
-                    moved.append('$').append(k + 2);
-                } else if (ch == '$') {
-                    throw new DialectCapability("regexp_replace's named group (first match only) reached H2");
-                } else {
-                    moved.append(ch);
-                }
-            }
+            List<RegexpReplacement.Part> moved = new java.util.ArrayList<>();
+            moved.add(new RegexpReplacement.Group(1));
+            moved.addAll(RegexpReplacement.moved(RegexpReplacement.parts(replacement.value(), pattern, "H2"), 2, 2));
             writer.append("REGEXP_REPLACE(").expr(a.get(0), 0).append(", ")
                     .expr(new SqlExpr.StringLit("^([\\s\\S]*?)(" + patternText + ")"), 0).append(", ")
-                    .expr(new SqlExpr.StringLit(moved.toString()), 0);
+                    .expr(new SqlExpr.StringLit(RegexpReplacement.dollared(moved)), 0);
             if (!flags.isEmpty()) {
                 writer.append(", '" + flags + "'");
             }

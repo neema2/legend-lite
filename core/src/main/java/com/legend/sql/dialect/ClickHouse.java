@@ -2308,11 +2308,20 @@ public class ClickHouse extends AnsiSqlRenderer {
                         .append(", ')'))")).append(")");
     }
 
-    /** The {@code REGEXP_REPLACE} arm of {@link #call}. */
+    /** The {@code REGEXP_REPLACE} arm of {@link #call}: Pure's replacement (Java's: {@link RegexpReplacement}) in
+     *  ClickHouse's syntax (its documentation, 2026-11-30: {@code \0} to {@code \9} a group, {@code \0} the whole
+     *  match, a verbatim backslash escaped by a backslash; G12 of step 8's burn-down). A replacement that is no literal
+     *  is refused by name. */
     private SqlWriter regexpReplace(SqlWriter writer, SqlExpr.Call c) {
         List<SqlExpr> a = c.args();
         boolean global = a.size() > 3 && a.get(3) instanceof SqlExpr.StringLit o && o.value().contains("g");
-        return writer.append(global ? "replaceRegexpAll(" : "replaceRegexpOne(").list(a.subList(0, 3)).append(")");
+        if (!(a.get(2) instanceof SqlExpr.StringLit r)) {
+            throw RegexpReplacement.notALiteral("ClickHouse");
+        }
+        String replacement = RegexpReplacement.backslashed(RegexpReplacement.parts(r.value(), a.get(1), "ClickHouse"),
+                RegexpReplacement.oneDigit("ClickHouse"));
+        return writer.append(global ? "replaceRegexpAll(" : "replaceRegexpOne(").list(a.subList(0, 2)).append(", ")
+                .expr(new SqlExpr.StringLit(replacement), 0).append(")");
     }
 
     /** The {@code TRIM}, {@code LTRIM}, {@code RTRIM} arm of {@link #call}. */

@@ -72,7 +72,14 @@ public enum SqlFn {
     ACOS_IN_DOMAIN, ASIN_IN_DOMAIN,
     CEILING, FLOOR, ROUND, SIGN, XOR,
     BIT_AND, BIT_OR, BIT_XOR, BIT_SHIFT_LEFT, BIT_SHIFT_RIGHT, BIT_NOT,
-    REGEXP_EXTRACT, REGEXP_EXTRACT_ALL, REGEXP_REPLACE, REGEXP_FULL_MATCH,
+    REGEXP_EXTRACT, REGEXP_EXTRACT_ALL,
+    /** regexp_replace(s, pattern, replacement[, options]): the options DuckDB's ({@code 'g'} every match, else the
+     *  first; {@code 'i'}, {@code 'c'} the case); the replacement Pure's, which is Java's matcher's ({@code $n} a
+     *  group, {@code ${name}} a named one, a backslash making the next character itself), each dialect writing it in
+     *  its database's syntax (G12 of step 8's burn-down, 2026-11-30: until then most dialects read it as DuckDB's
+     *  {@code \n}). */
+    REGEXP_REPLACE,
+    REGEXP_FULL_MATCH,
     /** isNumeric(s): whether the whole of {@code s} is a decimal number -- an optional sign, digits with an optional
      *  fraction (or a fraction alone), an optional exponent; no space, no other character; NULL on NULL. One rule on
      *  every database (the user's ruling of 2026-11-17 23:05, census J20): each dialect writes it as a full match of

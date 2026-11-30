@@ -1837,11 +1837,21 @@ public class Postgres extends AnsiSqlRenderer {
         return (a.size() > 2 ? writer.expr(a.get(2), 0) : writer.append("0")).append("), '')");
     }
 
-    /** The {@code REGEXP_REPLACE} arm of {@link #call}. */
+    /** The {@code REGEXP_REPLACE} arm of {@link #call}: Pure's replacement (Java's: {@link RegexpReplacement}) in
+     *  Postgres's syntax (its documentation, 2026-11-30: {@code \1} to {@code \9} a group, {@code \&} the whole
+     *  match, {@code \\} a backslash; G12 of step 8's burn-down). A replacement that is no literal is refused by
+     *  name. */
     private SqlWriter regexpReplace(SqlWriter writer, SqlExpr.Call c) {
         List<SqlExpr> a = c.args();
-        writer.append("regexp_replace(").expr(a.get(0), 0).append(", ").piece(pattern(a.get(1), "", ""));
-        for (SqlExpr x : a.subList(2, a.size())) {
+        if (!(a.get(2) instanceof SqlExpr.StringLit r)) {
+            throw RegexpReplacement.notALiteral(product());
+        }
+        java.util.function.IntFunction<String> digit = RegexpReplacement.oneDigit(product());
+        String replacement = RegexpReplacement.backslashed(RegexpReplacement.parts(r.value(), a.get(1), product()),
+                n -> n == 0 ? "\\&" : digit.apply(n));
+        writer.append("regexp_replace(").expr(a.get(0), 0).append(", ").piece(pattern(a.get(1), "", ""))
+                .append(", ").expr(new SqlExpr.StringLit(replacement), 0);
+        for (SqlExpr x : a.subList(3, a.size())) {
             writer.append(", ").expr(x, 0);
         }
         return writer.append(")");

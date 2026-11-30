@@ -2491,12 +2491,17 @@ public class MariaDb extends AnsiSqlRenderer {
 
     /**
      * DuckDB's regexp_replace(s, p, r[, options]): the first match unless the options say 'g' (MariaDB's replaces
-     * each). The first is the only match of the pattern anchored after a lazy prefix, its groups one place on (the
-     * prefix is group 1, the match group 2): {@code \0} is group 2, {@code \N} group N + 2.
+     * each). The replacement is Pure's (Java's: {@link RegexpReplacement}), written in MariaDB's syntax: {@code \N} a
+     * group (its documentation names 1 to 9; {@code \0}, the match, as this arm wrote it before, for the lane to
+     * confirm), {@code \\} a backslash (G12 of step 8's burn-down, 2026-11-30). The first is the only match of the
+     * pattern anchored after a lazy prefix, its groups one place on (the prefix is group 1, the match group 2): the
+     * match is group 2, group N group N + 2.
      */
     protected SqlWriter.Piece regexpReplace(List<SqlExpr> a) {
         String p = literal(a.get(1), "a regexp_replace pattern");
-        String r = literal(a.get(2), "a regexp_replace replacement");
+        if (!(a.get(2) instanceof SqlExpr.StringLit r)) {
+            throw RegexpReplacement.notALiteral(product());
+        }
         String options = a.size() > 3 ? literal(a.get(3), "regexp_replace options") : "";
         boolean global = false;
         String flags = "";
@@ -2508,27 +2513,20 @@ public class MariaDb extends AnsiSqlRenderer {
                 default -> throw new DialectCapability("regexp_replace option '" + o + "' reached " + product());
             }
         }
+        List<RegexpReplacement.Part> parts = RegexpReplacement.parts(r.value(), a.get(1), product());
         if (global) {
             String pat = flags + p;
+            String replacement = RegexpReplacement.backslashed(parts, RegexpReplacement.oneDigit(product()));
             return w -> w.append("REGEXP_REPLACE(").expr(a.get(0), 0).append(", " + stringLit(pat) + ", "
-                    + stringLit(r) + ")");
+                    + stringLit(replacement) + ")");
         }
-        StringBuilder shifted = new StringBuilder("\\1");
-        for (int i = 0; i < r.length(); i++) {
-            char ch = r.charAt(i);
-            if (ch == '\\' && i + 1 < r.length() && Character.isDigit(r.charAt(i + 1))) {
-                int k = r.charAt(++i) - '0';
-                if (k + 2 > 9) {
-                    throw new DialectCapability("regexp_replace of group " + k + " (first match only) reached " + product());
-                }
-                shifted.append('\\').append(k + 2);
-            } else {
-                shifted.append(ch);
-            }
-        }
+        List<RegexpReplacement.Part> shifted = new java.util.ArrayList<>();
+        shifted.add(new RegexpReplacement.Group(1));
+        shifted.addAll(RegexpReplacement.moved(parts, 2, 2));
+        String replacement = RegexpReplacement.backslashed(shifted, RegexpReplacement.oneDigit(product()));
         String pat = flags + "^([\\s\\S]*?)(" + p + ")";
         return w -> w.append("REGEXP_REPLACE(").expr(a.get(0), 0).append(", " + stringLit(pat) + ", "
-                + stringLit(shifted.toString()) + ")");
+                + stringLit(replacement) + ")");
     }
 
     private DialectCapability wall(SqlFn fn, String why) {

@@ -1338,27 +1338,40 @@ public class Trino extends AnsiSqlRenderer {
                 .append(") ELSE CAST(ARRAY[] AS ARRAY(BIGINT)) END)");
     }
 
-    /** DuckDB's regexp_replace on Trino: the first match alone unless 'g' (the call arm's comment says how). */
+    /** The {@code REGEXP_REPLACE} arm of {@link #call}: the first match alone unless 'g' (Trino's regexp_replace
+     *  replaces every match: the first is the pattern after the shortest prefix, kept as group 1, the replacement's
+     *  groups moved past it, the match a group of its own where the replacement reads it). The replacement is Pure's
+     *  (Java's: {@link RegexpReplacement}), written in Trino's syntax (its documentation, 2026-11-30: {@code $g} a
+     *  group, {@code \$} a dollar; a backslash before a backslash or a digit, which it does not name, read as the
+     *  escape it documents, for the lane to confirm; G12 of step 8's burn-down). A replacement that is no literal is
+     *  refused by name. */
     private SqlWriter regexpReplace(SqlWriter writer, SqlExpr.Call c) {
         List<SqlExpr> a = c.args();
         boolean global = a.size() > 3 && a.get(3) instanceof SqlExpr.StringLit o && o.value().contains("g");
         if (!(a.get(2) instanceof SqlExpr.StringLit r)) {
             throw wall(c.fn(), "a computed regexp replacement");
         }
+        List<RegexpReplacement.Part> parts = RegexpReplacement.parts(r.value(), a.get(1), "Trino");
         if (global) {
             return writer.append("regexp_replace(").expr(a.get(0), 0).append(", ").expr(a.get(1), 0)
-                    .append(", ").append(stringLit(javaReplacement(r.value(), 0))).append(")");
+                    .append(", ").append(stringLit(RegexpReplacement.dollared(parts))).append(")");
         }
         if (a.get(1) instanceof SqlExpr.StringLit p && p.value().matches("(?s).*\\\\[0-9].*")) {
             throw wall(c.fn(), "a first-match replacement whose pattern has a back reference");
         }
+        // the match a group of its own only where the replacement reads it
+        boolean match = RegexpReplacement.readsTheMatch(parts);
+        String open = match ? "(" : "(?:";
         writer.append("regexp_replace(").expr(a.get(0), 0).append(", ");
         if (a.get(1) instanceof SqlExpr.StringLit p) {
-            writer.append(stringLit("^(?s:(.*?))(?:" + p.value() + ")"));
+            writer.append(stringLit("^(?s:(.*?))" + open + p.value() + ")"));
         } else {
-            writer.append("concat('^(?s:(.*?))(?:', ").expr(a.get(1), 0).append(", ')')");
+            writer.append("concat('^(?s:(.*?))" + open + "', ").expr(a.get(1), 0).append(", ')')");
         }
-        return writer.append(", ").append(stringLit("$1" + javaReplacement(r.value(), 1))).append(")");
+        List<RegexpReplacement.Part> shifted = new java.util.ArrayList<>();
+        shifted.add(new RegexpReplacement.Group(1));
+        shifted.addAll(RegexpReplacement.moved(parts, match ? 2 : 1, 2));
+        return writer.append(", ").append(stringLit(RegexpReplacement.dollared(shifted))).append(")");
     }
 
     /** A CONCAT argument as text: concat_ws takes strings only. */
@@ -1455,25 +1468,6 @@ public class Trino extends AnsiSqlRenderer {
             return w -> w.append(s);
         }
         return w -> w.append("concat('^(?:', ").expr(p, 0).append(", ')$')");
-    }
-
-    /** DuckDB's replacement text ({@code \1} a group, {@code $} itself) as Trino's ({@code $1}, {@code \$}), each
-     *  group number raised by {@code shift}. */
-    private static String javaReplacement(String duck, int shift) {
-        StringBuilder out = new StringBuilder();
-        for (int i = 0; i < duck.length(); i++) {
-            char ch = duck.charAt(i);
-            if (ch == '\\' && i + 1 < duck.length() && Character.isDigit(duck.charAt(i + 1))) {
-                out.append('$').append(Character.digit(duck.charAt(++i), 10) + shift);
-            } else if (ch == '\\' && i + 1 < duck.length()) {
-                out.append('\\').append(duck.charAt(++i));
-            } else if (ch == '$') {
-                out.append("\\$");
-            } else {
-                out.append(ch);
-            }
-        }
-        return out.toString();
     }
 
     // ---- temporal helpers

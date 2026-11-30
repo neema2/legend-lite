@@ -2137,18 +2137,26 @@ public class Snowflake extends AnsiSqlRenderer {
         return (a.size() > 2 ? writer.expr(a.get(2), 0) : writer.append("0")).append(")");
     }
 
-    /** DuckDB replaces the first match unless 'g' (occurrence 1 here; 0 is every one); \1 is a group in both. */
+    /** DuckDB replaces the first match unless 'g' (occurrence 1 here; 0 is every one). The replacement is Pure's
+     *  (Java's: {@link RegexpReplacement}), written in Snowflake's syntax (its documentation, 2026-11-30: a
+     *  backreference {@code \n}, n a digit from 0 to 9; a backslash as {@code \\}, as this arm wrote it before, which
+     *  the documentation does not name: for the lane to confirm; G12 of step 8's burn-down). A replacement that is no
+     *  literal is refused by name. */
     private SqlWriter regexpReplace(SqlWriter writer, List<SqlExpr> a) {
         String options = a.size() > 3 && a.get(3) instanceof SqlExpr.StringLit o ? o.value() : "";
         if (a.size() > 3 && !(a.get(3) instanceof SqlExpr.StringLit)) {
             throw wall(SqlFn.REGEXP_REPLACE, "computed regexp options");
         }
-        // a replacement that reads no group reads none of the pattern's numbering
-        boolean readsGroups = !(a.get(2) instanceof SqlExpr.StringLit r) || r.value().matches("(?s).*\\\\[0-9].*");
-        Pattern p = pattern(a.get(1), readsGroups ? Integer.MAX_VALUE : 0);
+        if (!(a.get(2) instanceof SqlExpr.StringLit r)) {
+            throw RegexpReplacement.notALiteral("Snowflake");
+        }
+        List<RegexpReplacement.Part> parts = RegexpReplacement.parts(r.value(), a.get(1), "Snowflake");
+        // a replacement that reads no numbered group reads none of the pattern's numbering
+        Pattern p = pattern(a.get(1), RegexpReplacement.readsNumberedGroups(parts) ? Integer.MAX_VALUE : 0);
         String params = p.params() + (options.contains("i") ? "i" : "");
+        String replacement = RegexpReplacement.backslashed(parts, RegexpReplacement.oneDigit("Snowflake"));
         return writer.append("REGEXP_REPLACE(").expr(a.get(0), 0).append(", ").piece(p.text()).append(", ")
-                .expr(a.get(2), 0).append(", 1, " + (options.contains("g") ? 0 : 1) + ", ")
+                .expr(new SqlExpr.StringLit(replacement), 0).append(", 1, " + (options.contains("g") ? 0 : 1) + ", ")
                 .append(stringLit(params)).append(")");
     }
 

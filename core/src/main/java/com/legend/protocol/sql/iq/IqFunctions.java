@@ -1850,7 +1850,8 @@ final class IqFunctions {
                         f.args().get(2).pos());
             }
             String pattern = caselessPattern(sought.value());
-            String rewrite = with.replace("\\", "\\\\");
+            // Pure's replacement is Java's: a backslash and a $ written as themselves
+            String rewrite = java.util.regex.Matcher.quoteReplacement(with);
             return strict(Kind.STRING, varchar(), List.of(s, search, replacement), v -> SqlToPure.call(
                     "regexpReplace", v.get(0), new CString(pattern), new CString(rewrite),
                     new com.legend.protocol.spec.CBoolean(true)));
@@ -4912,9 +4913,9 @@ final class IqFunctions {
         steps.add(new String[] {" +$", ""});
         // yyyy-m-d, its separators - / or . with blanks around them, then spaces or one T before a time (as the
         // constant's reader; 2026-10-16, the landing's review: any run of spaces and t's was read)
-        steps.add(new String[] {ymd + "(?: +|t)([0-9])", "\\1-\\2-\\3 \\4"});
-        steps.add(new String[] {ymd + "$", "\\1-\\2-\\3"});
-        steps.add(new String[] {"^([0-9]{4})([0-9]{2})([0-9]{2})$", "\\1-\\2-\\3"});
+        steps.add(new String[] {ymd + "(?: +|t)([0-9])", "$1-$2-$3 $4"});
+        steps.add(new String[] {ymd + "$", "$1-$2-$3"});
+        steps.add(new String[] {"^([0-9]{4})([0-9]{2})([0-9]{2})$", "$1-$2-$3"});
         // a month's name, or a start of it of three letters or more: M and its number (an M the string, lower case
         // here, cannot hold; 2026-10-16, the landing's review: a written m11 was read as November)
         for (int m = 1; m <= MONTH_NAMES.size(); m++) {
@@ -4924,31 +4925,31 @@ final class IqFunctions {
                 name.append("(?:").append(full.charAt(i));
             }
             name.append(")?".repeat(full.length() - 3));
-            steps.add(new String[] {"(^|[^a-z])" + name + "([^a-z]|$)", "\\1M" + (m < 10 ? "0" : "") + m + "\\2"});
+            steps.add(new String[] {"(^|[^a-z])" + name + "([^a-z]|$)", "$1M" + (m < 10 ? "0" : "") + m + "$2"});
         }
         // d mon yyyy (spaces or - between), mon d[,] yyyy: then a time after spaces
-        steps.add(new String[] {"^([0-9]{1,2})[ -]+M([0-9]{2})[ -]+([0-9]{4})( +|$)", "\\3-\\2-\\1 "});
-        steps.add(new String[] {"^M([0-9]{2}) +([0-9]{1,2}),? +([0-9]{4})( +|$)", "\\3-\\1-\\2 "});
+        steps.add(new String[] {"^([0-9]{1,2})[ -]+M([0-9]{2})[ -]+([0-9]{4})( +|$)", "$3-$2-$1 "});
+        steps.add(new String[] {"^M([0-9]{2}) +([0-9]{1,2}),? +([0-9]{4})( +|$)", "$3-$1-$2 "});
         if (timeAlone) {
-            steps.add(new String[] {"^t?([0-9]{1,2}:)", "1900-01-01 \\1"});
+            steps.add(new String[] {"^t?([0-9]{1,2}:)", "1900-01-01 $1"});
         }
         steps.add(new String[] {" +$", ""});
         // AM and PM: 12 AM is midnight, 12 PM noon, a PM hour past 12 kept; any other is left (and not read)
         String rest = "(:[0-9:.]*) *";
-        steps.add(new String[] {" 12" + rest + "am$", " 00\\1"});
-        steps.add(new String[] {" (0?[0-9]|1[01])" + rest + "am$", " \\1\\2"});
-        steps.add(new String[] {" (1[2-9]|2[0-3])" + rest + "pm$", " \\1\\2"});
+        steps.add(new String[] {" 12" + rest + "am$", " 00$1"});
+        steps.add(new String[] {" (0?[0-9]|1[01])" + rest + "am$", " $1$2"});
+        steps.add(new String[] {" (1[2-9]|2[0-3])" + rest + "pm$", " $1$2"});
         for (int h = 1; h <= 11; h++) {
-            steps.add(new String[] {" 0?" + h + rest + "pm$", " " + (h + 12) + "\\1"});
+            steps.add(new String[] {" 0?" + h + rest + "pm$", " " + (h + 12) + "$1"});
         }
         // the fraction cut to six places; zeros written before a one-digit part; the seconds when none
-        steps.add(new String[] {"([.][0-9]{6})[0-9]+$", "\\1"});
-        steps.add(new String[] {"^([0-9]{4})-([0-9])-", "\\1-0\\2-"});
-        steps.add(new String[] {"^([0-9]{4}-[0-9]{2})-([0-9])( |$)", "\\1-0\\2\\3"});
-        steps.add(new String[] {" ([0-9]):", " 0\\1:"});
-        steps.add(new String[] {":([0-9])(:|[.]|$)", ":0\\1\\2"});
-        steps.add(new String[] {":([0-9])(:|[.]|$)", ":0\\1\\2"});
-        steps.add(new String[] {"^([0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2})$", "\\1:00"});
+        steps.add(new String[] {"([.][0-9]{6})[0-9]+$", "$1"});
+        steps.add(new String[] {"^([0-9]{4})-([0-9])-", "$1-0$2-"});
+        steps.add(new String[] {"^([0-9]{4}-[0-9]{2})-([0-9])( |$)", "$1-0$2$3"});
+        steps.add(new String[] {" ([0-9]):", " 0$1:"});
+        steps.add(new String[] {":([0-9])(:|[.]|$)", ":0$1$2"});
+        steps.add(new String[] {":([0-9])(:|[.]|$)", ":0$1$2"});
+        steps.add(new String[] {"^([0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2})$", "$1:00"});
         return List.copyOf(steps);
     }
 
