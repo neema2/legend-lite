@@ -330,7 +330,7 @@ public final class MappingNormalizer {
                                         declaredKeys.getOrDefault(SetKeyFacts.setKey(rSrc),
                                                 MappingDefinition.ClassBinding.DeclaredKeys.NONE),
                                         relationalSourceOf(rSrc),
-                            List.of(), propertyPinsOf(rSrc))
+                            List.of(), propertyPinsOf(rSrc), plainColumnsOf(rSrc))
                                 : isOperation(cm)
                                 ? new MappingDefinition.ClassBinding.Operation(
                                         cm.className(), cm.setId(),
@@ -395,7 +395,7 @@ public final class MappingNormalizer {
                             declaredKeys.getOrDefault(SetKeyFacts.setKey(rSrc),
                                     MappingDefinition.ClassBinding.DeclaredKeys.NONE),
                             relationalSourceOf(rSrc),
-                            AggregateViewLift.facts(rSrc), propertyPinsOf(rSrc))
+                            AggregateViewLift.facts(rSrc), propertyPinsOf(rSrc), plainColumnsOf(rSrc))
                     : isOperation(cm)
                     ? new MappingDefinition.ClassBinding.Operation(
                             cm.className(), cm.setId(), cm.extendsSetId(),
@@ -1947,6 +1947,31 @@ public final class MappingNormalizer {
                     a.elements().forEach(e -> collectExprColumns(e, sink));
             default -> op.children().forEach(x -> collectExprColumns(x, sink));
         }
+    }
+
+    /** The PLAIN COLUMNS a relational set's own property mappings read (MappingDefinition.ClassBinding.Relational
+     * .plainColumns; the edition program's step 8, part B, 2026-11-30): property -> column, for each property mapped
+     * to one column of the set's main table as it is ({@code prop: [DB]T.col}); a property mapped twice, through a
+     * join, an expression or an enumeration's transform has none. A fact on the binding, stamped here once. */
+    static Map<String, String> plainColumnsOf(ClassMapping.Relational rcm) {
+        MappingDefinition.RelationalSource source = relationalSourceOf(rcm);
+        if (!(source instanceof MappingDefinition.RelationalSource.Table main)) {
+            return Map.of();
+        }
+        Map<String, String> plain = new LinkedHashMap<>();
+        java.util.Set<String> twice = new java.util.HashSet<>();
+        for (PropertyMapping pm : rcm.propertyMappings()) {
+            if (pm instanceof PropertyMapping.Column c && c.table().equals(main.table())
+                    && c.database().equals(main.database())) {
+                if (plain.put(c.propertyName(), c.column()) != null) {
+                    twice.add(c.propertyName());
+                }
+            } else {
+                twice.add(pm.propertyName());
+            }
+        }
+        twice.forEach(plain::remove);
+        return plain;
     }
 
     /** The set PINS a relational set's own property mappings declare

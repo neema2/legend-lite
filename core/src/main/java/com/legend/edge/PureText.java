@@ -421,6 +421,13 @@ public final class PureText {
         };
     }
 
+    /** {@code name} as the plan's {@code target} database labels a result column its SQL selects by that name, bare
+     *  (the dialect's {@link SqlDialect#bareNameLabel}; the user's ruling of 2026-11-30 on register S447: a value's
+     *  plain read labelled as legend-engine's SQL leaves the column). */
+    public static String bareNameLabel(com.legend.executionplan.ExecutionPlan.Target target, String name) {
+        return dialect(com.legend.database.Databases.named(target.database().type().name())).bareNameLabel(name);
+    }
+
     /** DuckDB, spelled as upstream spells it. */
     public static final class DuckDb extends com.legend.sql.dialect.DuckDb {
 

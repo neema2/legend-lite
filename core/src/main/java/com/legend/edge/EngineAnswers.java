@@ -63,10 +63,32 @@ public final class EngineAnswers {
                     throw new com.legend.error.NotImplementedException("execute: a value whose columns the data names"
                             + " (a raw grid's report) has no legend-engine answer");
                 }
-                yield PureV1Writer.value(out, PureV1Writer.valueEnvelope(facts.value(), plan.answerSql().statement()),
-                        execution);
+                ExecutionPlan.Sql answered = plan.answerSql();
+                yield PureV1Writer.value(out, PureV1Writer.valueEnvelope(facts.value(), answered.statement(),
+                        PureV1Writer.valueLabel(facts.value(), plan.answerColumns().get(0),
+                                name -> PureText.bareNameLabel(answered.target(), name))), execution);
             }
         }, "the engine's answer");
+    }
+
+    /** legend-engine's {@code pure/v1} execute answer of a STORELESS query onto {@code out} (the user's ruling of
+     *  2026-11-30 on the storeless case, register S451 until then): its value bare, as legend-engine's server writes the {@code ConstantResult} its own Java
+     *  answers for a lambda with no store (ASKED: {@code |1 + 1} answers {@code 2}, {@code |'abc'} {@code "abc"},
+     *  {@code |[1, 2, 3]} {@code [1,2,3]}), the database's value written by the constant's writer
+     *  ({@link PureV1Writer#bare}); a relation, a graph fetch and a program that writes refused by name before anything
+     *  is sent, legend-engine's answer of each unasked. */
+    public static ResultSink bare(java.io.Writer out) {
+        return new Planned((plan, execution) -> switch (plan.answerShape()) {
+            case VALUE -> {
+                if (plan.writes()) {
+                    throw new com.legend.error.NotImplementedException("execute: a program that writes, with no store:"
+                            + " legend-engine's answer of it is unprobed");
+                }
+                yield PureV1Writer.bare(out);
+            }
+            case RELATION, OBJECTS -> throw new com.legend.error.NotImplementedException("execute: a query with no"
+                    + " store answering a " + plan.answerShape() + ": legend-engine's answer of it is unprobed");
+        }, "the engine's storeless answer");
     }
 
     /** legend-engine's Arrow answer onto {@code out}: a relation under the envelope's metadata, a date's text in

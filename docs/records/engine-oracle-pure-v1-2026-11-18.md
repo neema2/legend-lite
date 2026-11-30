@@ -314,7 +314,7 @@ On DuckDB, legend-engine planned 12 of the 15 requests; on H2, 13.
 
 ## 9. Values, prints and cell kinds asked, then answered (2026-11-30, the edition program's step 8, part B, items 8 and 9; BURNDOWN B11)
 
-The net's list grew by 27 requests (29 after the audit's fixes) (`core/src/test/resources/edge/pure_v1_requests.tsv`, after `cell.strictDate`), each
+The net's list grew by 27 requests (29 after the audit's fixes, 32 after the user's rulings of the same day) (`core/src/test/resources/edge/pure_v1_requests.tsv`, after `cell.strictDate`), each
 ASKED of legend-engine on H2 and DuckDB by this oracle before lite answered it (branch `claude/step8-b8-scalars`). Until
 then lite's execute refused every value by name ("execute: a SCALAR result's serialization is unprobed"), the `value`
 line of §4. What each side answers now (lite's net runs on H2; the DuckDB column is legend-engine's):
@@ -329,9 +329,11 @@ line of §4. What each side answers now (lite's net runs on H2; the DuckDB colum
 | `value.strings`, `value.none` (`map` over a relation) | 500 COMPILATION, "Can't find property 'region' in class 'meta::pure::store::RelationStoreAccessor'" | the same | `String`, ["AMER","AMER","AMER"]; no row | S450 |
 | `value.oneString`, `value.oneBoolean` (`map(...)->toOne()`) | the same compile refusal | the same | 500, lite's H2 dialect does not write a list's positions yet | S450 |
 | `value.writtenString`, `value.writtenBoolean` (`'abc'->from(rt)`) | `select 'abc'` sent: `String`, column `'abc'`; `TRUE` | column `'abc'`; `CAST('t' AS BOOLEAN)` | folded, nothing sent: `"abc"`, `true` bare | S449 |
-| `storeless.sum`, `.string`, `.list` | `2`, `"abc"`, `[1,2,3]` bare (a `platform` node's generated Java) | the same | 500, "no runtime" | S451 |
+| `storeless.sum`, `.string`, `.list` | `2`, `"abc"`, `[1,2,3]` bare (a `platform` node's generated Java) | the same | the same, bare: run on the storeless runtime, lite's in-process DuckDB (the user's ruling of 2026-11-30; S451 removed) | the same; the plan S199 |
 | `print.toString`, `print.toStringInside` | `select top 2 cast("trades_0".year as varchar)`: `String`, `["2023"]`, `["2023"]` | 500, "Unused format args. [2] arguments provided to expression \"cast(%s as varchar)\"" | lifted: `String`, column `value`, one value `#TDS\n   year,region\n   2023,AMER\n   2023,AMER\n#` | S448 |
 | `print.replace` | the same, `replace(...)` per row | the same failure | the table with `AMER` replaced, in Java | S448 |
+| `value.classRead`, `value.classReadInteger` (`Trade.all()->filter(..)->map(t|$t.region)`, `$t.year`; added for the user's ruling on S447, with a class and a mapping in the requests' model) | column `REGION` / `YEAR` (its SQL `select "root".region ...`) | `region` / `year` | `REGION` / `YEAR`: the plain read labelled as legend-engine labels it | the same |
+| `value.classComputed` (`map(t|$t.year->toOne() + 1)`) | 500 "There is no primary key defined on the table TRADES..." | the same | `Integer`, column `value`, `2024` twice | S447, S450's kind |
 | `print.toStringTyped` (`toString(rel, true)`), `print.replaceOutsideFrom` (`rel->toString()->from(rt)->replace(..)`; added after the audit) | 500 COMPILATION "Can't find a match for function 'toString(Relation<...>[1],Boolean[1])'"; the per-row cast and replace, `["2023"]` twice | the same refusal; 500 "Unused format args" | 500, refused by name: a relation's print the door does not lift (`PrintedRelations.unliftedPrint`) | S448 |
 | `print.toCSV` | 500 COMPILATION "Function does not exist 'toCSV(Relation<(year:Int, region:Varchar(32))>[1])'" | the same | 500 COMPILATION, lite's "unknown function 'toCSV'" | S453 |
 | `cell.floatNaN`, `cell.floatInfinity` | `null` | `null` | `null` | the same (S119) |
@@ -339,7 +341,7 @@ line of §4. What each side answers now (lite's net runs on H2; the DuckDB colum
 | `cell.decimalComputed` | 2 | 2.000 | 2 | the same on H2 |
 | `cell.dateTimeMidnight` | `2024-01-02T00:00:00.000000000+0000` | the same | the same | the same |
 | `cell.boolean` | true | true | true | the same |
-| `cell.stringSolidus`, `cell.stringTab`, `cell.stringLineSeparator` | `a/b`, `a\tb`, U+2028 raw; builder `VARCHAR(8192)` | the same | the same cells; builder `VARCHAR(1024)` | S454 |
+| `cell.stringSolidus`, `cell.stringTab`, `cell.stringLineSeparator` | `a/b`, `a\tb`, U+2028 raw; builder `VARCHAR(8192)` | the same | the same, builder `VARCHAR(8192)` since the user's ruling of 2026-11-30 (a computed column by legend-engine's rule; S454 removed) | the same |
 
 **Read from the differences** (`engine_h2_differences.tsv`): every new answer line is `same` or differs by a row above.
 The plan-text lines differ by lite's SQL (R-SQL), by the value plan's result column label (S447), and, for a statement
@@ -350,6 +352,8 @@ node (S199). Since the audit's fixes generatePlan of a lifted print plans the re
 (`plan.print.*`: a `relationalTdsInstantiation`, its statement the activity's), and a relation's print the door does not
 lift is refused by name on both routes (S448). `activities.value.writtenString` and `.writtenBoolean` are `extra`:
 legend-engine sent a statement where lite folds.
+
+**After the user's rulings of 2026-11-30** (S447-S455): the plain read's label, the storeless answer and a computed column's relational type were built to match (`value.classRead*`, `storeless.*` and the `cell.*` builders are `same`; S451 and S454 removed); the rest ruled as recorded. The computed column's rule (READ: `TDSSelectQueryToTDSResultType` and `inferSourceDataType`, `relationalMappingExecution.pure`:72-117, 878-902) applies to every column lite's plan states no store for, a `#TDS` literal's too (PCT's relation answers, the edge net's recordings moved with it); a `#TDS` literal's builder was not asked of legend-engine (a request is one line, a `#TDS` literal several).
 
 **Found on the way, legend-engine's own:** its relational `toString()` of a relation casts the first column only on H2
 and fails on DuckDB; its `map` over a store accessor fails to compile; its H2 Float division answers a DECFLOAT. Each is

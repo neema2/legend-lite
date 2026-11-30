@@ -5,7 +5,7 @@ raise.atOutOfBounds	500	{"code":-1,"errorType":"COMPILATION","message":"LIST_FIL
 raise.toOneOverMany	500	{"code":-1,"errorType":"COMPILATION","message":"LIST_FILTER reached a dialect without a list encoding","status":"error"}
 raise.sqrtOfNegative	200	{"builder":{"_type":"tdsBuilder","columns":[{"name":"s","type":"Float","relationalType":"FLOAT"}]},"result":{"columns":["s"],"rows":[{"values":[null]}]}}
 raise.parseInteger	500	{"code":-1,"message":"JdbcSQLDataException: Data conversion error converting \\"abc\\"; SQL statement:\\nSELECT CAST('abc' AS BIGINT) AS \\"p\\"\\nFROM (\\n  SELECT *\\n  FROM TRADES_SCHEMA.TRADES AS \\"t0\\"\\n  LIMIT 1\\n) AS \\"t1\\" [22018-252]","status":"error"}
-raise.toOneOfEmpty	200	{"builder":{"_type":"tdsBuilder","columns":[{"name":"o","type":"Integer","relationalType":"INTEGER"}]},"result":{"columns":["o"],"rows":[{"values":[null]}]}}
+raise.toOneOfEmpty	200	{"builder":{"_type":"tdsBuilder","columns":[{"name":"o","type":"Integer","relationalType":"BIGINT"}]},"result":{"columns":["o"],"rows":[{"values":[null]}]}}
 raise.datePartAbsent	500	{"code":-1,"message":"Raised: Cannot get hour for 2017","status":"error"}
 compile.windowFrameInverted	500	{"code":-1,"errorType":"COMPILATION","message":"Invalid window frame boundary - lower bound of window frame cannot be greater than the upper bound!","status":"error"}
 cell.dateTimeCoarse	200	{"builder":{"_type":"tdsBuilder","columns":[{"name":"t","type":"DateTime","relationalType":"TIMESTAMP"}]},"result":{"columns":["t"],"rows":[{"values":["2024-01-02T10:30:00.000000000+0000"]}]}}
@@ -13,7 +13,7 @@ cell.dateTimeSubMicro	200	{"builder":{"_type":"tdsBuilder","columns":[{"name":"t
 cell.float	200	{"builder":{"_type":"tdsBuilder","columns":[{"name":"f","type":"Float","relationalType":"FLOAT"}]},"result":{"columns":["f"],"rows":[{"values":[0.3333333333333333]}]}}
 cell.floatWhole	200	{"builder":{"_type":"tdsBuilder","columns":[{"name":"f","type":"Float","relationalType":"FLOAT"}]},"result":{"columns":["f"],"rows":[{"values":[6.0]}]}}
 cell.empty	500	{"code":-1,"errorType":"COMPILATION","message":"LIST_GET reached a dialect without a list encoding","status":"error"}
-cell.emptyIf	200	{"builder":{"_type":"tdsBuilder","columns":[{"name":"e","type":"String","relationalType":"VARCHAR(1024)"}]},"result":{"columns":["e"],"rows":[{"values":[null]}]}}
+cell.emptyIf	200	{"builder":{"_type":"tdsBuilder","columns":[{"name":"e","type":"String","relationalType":"VARCHAR(8192)"}]},"result":{"columns":["e"],"rows":[{"values":[null]}]}}
 cell.strictDate	200	{"builder":{"_type":"tdsBuilder","columns":[{"name":"d","type":"StrictDate","relationalType":"DATE"}]},"result":{"columns":["d"],"rows":[{"values":["2024-01-02"]}]}}
 value.strings	200	{"builder":{"_type":"dataTypeBuilder","type":"String"},"result":{"columns":["value"],"rows":[{"values":["AMER"]},{"values":["AMER"]},{"values":["AMER"]}]}}
 value.oneString	500	{"code":-1,"errorType":"COMPILATION","message":"LIST_FILTER reached a dialect without a list encoding","status":"error"}
@@ -23,11 +23,14 @@ value.computedBoolean	200	{"builder":{"_type":"dataTypeBuilder","type":"Boolean"
 value.computedString	200	{"builder":{"_type":"dataTypeBuilder","type":"String"},"result":{"columns":["value"],"rows":[{"values":["128"]}]}}
 value.computedFloat	200	{"builder":{"_type":"dataTypeBuilder","type":"Float"},"result":{"columns":["value"],"rows":[{"values":[42.666666666666664]}]}}
 value.dateTime	200	{"builder":{"_type":"dataTypeBuilder","type":"DateTime"},"result":{"columns":["value"],"rows":[{"values":["2024-01-02T10:30:00.000000000+0000"]}]}}
+value.classRead	200	{"builder":{"_type":"dataTypeBuilder","type":"String"},"result":{"columns":["REGION"],"rows":[{"values":["AMER"]},{"values":["AMER"]}]}}
+value.classReadInteger	200	{"builder":{"_type":"dataTypeBuilder","type":"Integer"},"result":{"columns":["YEAR"],"rows":[{"values":[2023]},{"values":[2023]}]}}
+value.classComputed	200	{"builder":{"_type":"dataTypeBuilder","type":"Integer"},"result":{"columns":["value"],"rows":[{"values":[2024]},{"values":[2024]}]}}
 value.writtenString	200	"abc"
 value.writtenBoolean	200	true
-storeless.sum	500	{"code":-1,"message":"IllegalArgumentException: no runtime: the request names none and the query has no ->from(runtime)","status":"error"}
-storeless.string	500	{"code":-1,"message":"IllegalArgumentException: no runtime: the request names none and the query has no ->from(runtime)","status":"error"}
-storeless.list	500	{"code":-1,"message":"IllegalArgumentException: no runtime: the request names none and the query has no ->from(runtime)","status":"error"}
+storeless.sum	200	2
+storeless.string	200	"abc"
+storeless.list	200	[1,2,3]
 print.toString	200	{"builder":{"_type":"dataTypeBuilder","type":"String"},"result":{"columns":["value"],"rows":[{"values":["#TDS\\n   year,region\\n   2023,AMER\\n   2023,AMER\\n#"]}]}}
 print.toStringInside	200	{"builder":{"_type":"dataTypeBuilder","type":"String"},"result":{"columns":["value"],"rows":[{"values":["#TDS\\n   year,region\\n   2023,AMER\\n   2023,AMER\\n#"]}]}}
 print.toCSV	500	{"code":-1,"errorType":"COMPILATION","message":"unknown function 'toCSV' — no function of this name in the native or user catalog (unported platform function, or a misspelling)","status":"error"}
@@ -40,6 +43,6 @@ cell.decimal	200	{"builder":{"_type":"tdsBuilder","columns":[{"name":"d","type":
 cell.decimalComputed	200	{"builder":{"_type":"tdsBuilder","columns":[{"name":"d","type":"Decimal","relationalType":"FLOAT"}]},"result":{"columns":["d"],"rows":[{"values":[2]}]}}
 cell.dateTimeMidnight	200	{"builder":{"_type":"tdsBuilder","columns":[{"name":"t","type":"DateTime","relationalType":"TIMESTAMP"}]},"result":{"columns":["t"],"rows":[{"values":["2024-01-02T00:00:00.000000000+0000"]}]}}
 cell.boolean	200	{"builder":{"_type":"tdsBuilder","columns":[{"name":"b","type":"Boolean","relationalType":"BIT"}]},"result":{"columns":["b"],"rows":[{"values":[true]}]}}
-cell.stringSolidus	200	{"builder":{"_type":"tdsBuilder","columns":[{"name":"s","type":"String","relationalType":"VARCHAR(1024)"}]},"result":{"columns":["s"],"rows":[{"values":["a/b"]}]}}
-cell.stringTab	200	{"builder":{"_type":"tdsBuilder","columns":[{"name":"s","type":"String","relationalType":"VARCHAR(1024)"}]},"result":{"columns":["s"],"rows":[{"values":["a\\tb"]}]}}
-cell.stringLineSeparator	200	{"builder":{"_type":"tdsBuilder","columns":[{"name":"s","type":"String","relationalType":"VARCHAR(1024)"}]},"result":{"columns":["s"],"rows":[{"values":["a b"]}]}}
+cell.stringSolidus	200	{"builder":{"_type":"tdsBuilder","columns":[{"name":"s","type":"String","relationalType":"VARCHAR(8192)"}]},"result":{"columns":["s"],"rows":[{"values":["a/b"]}]}}
+cell.stringTab	200	{"builder":{"_type":"tdsBuilder","columns":[{"name":"s","type":"String","relationalType":"VARCHAR(8192)"}]},"result":{"columns":["s"],"rows":[{"values":["a\\tb"]}]}}
+cell.stringLineSeparator	200	{"builder":{"_type":"tdsBuilder","columns":[{"name":"s","type":"String","relationalType":"VARCHAR(8192)"}]},"result":{"columns":["s"],"rows":[{"values":["a b"]}]}}

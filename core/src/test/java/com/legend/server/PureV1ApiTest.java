@@ -221,7 +221,9 @@ class PureV1ApiTest {
      * folds, bare, as legend-engine writes the {@code ConstantResult} its executor answers for lite's constant plan
      * (S449); a print at the end of the query lifted by the door, its relation run and its text written in Java at the
      * edge -- legend-pure's text of the table, in the frame legend-engine answers that query in (S448), the print bound
-     * to its runtime inside or outside alike; a storeless value refused by name (S451).
+     * to its runtime inside or outside alike; a storeless value run on the storeless runtime and answered bare, as
+     * legend-engine answers it (the user's ruling of 2026-11-30); a mapped property's plain read labelled as legend-engine's
+     * SQL leaves its column (S447, the computed label recorded).
      */
     @Test
     void e8_execute_aValue_isTheEnginesDataTypeResult_aWrittenOneBare_aFinalPrintLifted() {
@@ -282,10 +284,26 @@ class PureV1ApiTest {
             assertTrue(refused.json().contains("a relation's print that legend-engine's door does not lift"),
                     unlifted + ": " + refused.json());
         }
-        // a storeless value: refused by name (legend-engine runs it in Java it generates)
-        LiteV1Api.Answer storeless = run.apply("|1 + 1");
-        assertEquals(500, storeless.status(), storeless.json());
-        assertTrue(storeless.json().contains("no runtime"), storeless.json());
+        // a storeless value (the user's ruling of 2026-11-30 on the storeless case, register S451 until then): run on the storeless runtime, the in-process
+        // DuckDB the connectors declare storeless, and answered bare, as legend-engine answers its ConstantResult
+        assertEquals("2", run.apply("|1 + 1").json());
+        assertEquals("\"abc\"", run.apply("|'abc'").json());
+        assertEquals("[1,2,3]", run.apply("|[1, 2, 3]").json());
+        // generatePlan answers the plan execute runs: a statement on the storeless runtime's connection
+        String storelessPlan = com.legend.edge.PureV1Routes.generatePlan("{\"clientVersion\":\"vX_X_X\",\"function\":"
+                + com.legend.edge.PureV1Routes.grammarToJsonLambda("|1 + 1", false).json() + ",\"model\":" + textModel()
+                + ",\"context\":{\"_type\":\"BaseExecutionContext\"}}").json();
+        assertEquals("sql", sqlNode(Json.parseObject(storelessPlan)).getString("_type"), storelessPlan);
+        // a value that is a mapped property's plain read: labelled as legend-engine's SQL leaves the column, H2's
+        // upper case (the user's ruling of 2026-11-30 on S447); a computed one keeps lite's `value`
+        String classes = "|trades::h2::Trade.all()->filter(t|$t.notional < 3.0)";
+        String mapping = "->from(trades::h2::TradeMapping, trades::h2::RT)";
+        LiteV1Api.Answer plain = run.apply(classes + "->map(t|$t.region)" + mapping);
+        assertEquals(200, plain.status(), plain.json());
+        assertEquals(List.of("REGION"), Json.parseObject(plain.json()).getObj("result").getStringArray("columns"));
+        LiteV1Api.Answer computed = run.apply(classes + "->map(t|$t.year->toOne() + 1)" + mapping);
+        assertEquals(200, computed.status(), computed.json());
+        assertEquals(List.of("value"), Json.parseObject(computed.json()).getObj("result").getStringArray("columns"));
     }
 
     @Test

@@ -24,6 +24,9 @@ value.computedBoolean	200	{"builder":{"_type":"dataTypeBuilder","type":"Boolean"
 value.computedString	200	{"builder":{"_type":"dataTypeBuilder","type":"String"},"result":{"columns":["CAST(COUNT(*) AS CHARACTER VARYING)"],"rows":[{"values":["128"]}]}}
 value.computedFloat	200	{"builder":{"_type":"dataTypeBuilder","type":"Float"},"result":{"columns":["(1.0 * COUNT(*)) / 3"],"rows":[{"values":[42.666666666666666666667]}]}}
 value.dateTime	200	{"builder":{"_type":"dataTypeBuilder","type":"DateTime"},"result":{"columns":["TIMESTAMP '2024-01-02 10:30:00'"],"rows":[{"values":["2024-01-02T10:30:00.000000000+0000"]}]}}
+value.classRead	200	{"builder":{"_type":"dataTypeBuilder","type":"String"},"result":{"columns":["REGION"],"rows":[{"values":["AMER"]},{"values":["AMER"]}]}}
+value.classReadInteger	200	{"builder":{"_type":"dataTypeBuilder","type":"Integer"},"result":{"columns":["YEAR"],"rows":[{"values":[2023]},{"values":[2023]}]}}
+value.classComputed	500	{"code":-1,"message":"PureAssertFailException: Assert failure at (resource:/platform/pure/essential/tests/assert.pure line:26 column:5), \\"There is no primary key defined on the table TRADES. A primary key must be defined in the table definition in PURE to use this feature\\"","status":"error","trace":"Assert failure at (resource:/platform/pure/essential/tests/assert.pure line:26 column:5), \\"There is no primary key defined on the table TRADES. A primary key must be defined in the table definition in PURE to use this feature\\"\\n<frames>"}
 value.writtenString	200	{"builder":{"_type":"dataTypeBuilder","type":"String"},"result":{"columns":["'abc'"],"rows":[{"values":["abc"]}]}}
 value.writtenBoolean	200	{"builder":{"_type":"dataTypeBuilder","type":"Boolean"},"result":{"columns":["TRUE"],"rows":[{"values":[true]}]}}
 storeless.sum	200	2

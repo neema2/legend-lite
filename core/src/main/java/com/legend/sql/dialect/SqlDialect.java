@@ -374,6 +374,14 @@ public interface SqlDialect {
      *  database's specification names no path for one. The platform reads a pathless specification as in memory (the
      *  dialect program's Phase 7, 2026-10-18: the model writer, {@code server.CreateClass}, asked the protocol's tag
      *  until then). */
+    /** The label this database reports (its JDBC column label) for a result column its SQL selects by {@code name}
+     *  bare, unquoted and unaliased: the name as written here, a database that folds an unquoted identifier folding it
+     *  ({@link H2}: upper case). Read by the compatibility edge, which labels a value as legend-engine's SQL leaves it
+     *  (the user's ruling of 2026-11-30 on register S447); the product's own statements alias every column. */
+    default String bareNameLabel(String name) {
+        return name;
+    }
+
     default @com.legend.base.Nullable String inMemoryPath() {
         return null;
     }

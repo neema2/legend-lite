@@ -30,6 +30,28 @@ Database trades::h2::DB
     )
 )
 
+###Pure
+// a class over the table (step 8's part B, items 8 and 9, 2026-11-30: the user's ruling on S447, a value that is a plain
+// mapped property's read is labelled as legend-engine labels it; the pure/v1 net's value.class* requests read it)
+Class trades::h2::Trade
+{
+    region: String[0..1];
+    year: Integer[0..1];
+    notional: Float[0..1];
+}
+
+###Mapping
+Mapping trades::h2::TradeMapping
+(
+    trades::h2::Trade: Relational
+    {
+        ~mainTable [trades::h2::DB]TRADES_SCHEMA.TRADES
+        region: [trades::h2::DB]TRADES_SCHEMA.TRADES.region,
+        year: [trades::h2::DB]TRADES_SCHEMA.TRADES.year,
+        notional: [trades::h2::DB]TRADES_SCHEMA.TRADES.notional
+    }
+)
+
 ###Connection
 RelationalDatabaseConnection trades::h2::Conn
 {

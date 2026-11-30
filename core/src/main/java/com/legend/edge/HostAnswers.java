@@ -125,11 +125,49 @@ public final class HostAnswers {
                 || element instanceof com.legend.compiler.element.type.Type.PrecisionDecimal) {
             String type = com.legend.plan.PureSpelling.typePath(element);
             if (VALUE_TYPES.contains(type)) {
-                return new PureV1Writer.ValueAnswer(shape.name(), type, null);
+                return new PureV1Writer.ValueAnswer(shape.name(), type, null, plainColumn(query));
             }
         }
         return new PureV1Writer.ValueAnswer(shape.name(), null, "execute: a " + shape + " result of "
                 + com.legend.plan.PureSpelling.typePath(element) + ": legend-engine's answer of it is unprobed");
+    }
+
+    /**
+     * The physical column a value reads plainly, as the store declares it, or null (the user's ruling of 2026-11-30 on
+     * S447: the plain read's label matched, {@link PureV1Writer#valueLabel}): the query's last statement is
+     * {@code <a class's instances>->map(x | $x.p)->from(mapping, runtime)}, a filter or any other step before the map
+     * left as it is, and the compiled mapping's one binding of that class stamps {@code p} a plain column (Phase E's
+     * {@code ClassBinding.Relational.plainColumns}: one column of the set's main table as it is -- no join, no
+     * expression, no enumeration's transform). The plan's store fact confirms it where the answer is written: a value is
+     * labelled so only where lite's statement reads that column. Anything else -- a computation, a join, an included or
+     * a union's mapping, a relation's map -- is labelled {@code value}.
+     */
+    private static @com.legend.base.Nullable String plainColumn(com.legend.TypedQuery query) {
+        List<com.legend.compiler.spec.typed.TypedSpec> body = query.body();
+        if (!(body.get(body.size() - 1) instanceof com.legend.compiler.spec.typed.TypedFrom from)
+                || from.mapping().isEmpty()
+                || !(from.source() instanceof com.legend.compiler.spec.typed.TypedMap map)
+                || !(map.source().info().type() instanceof com.legend.compiler.element.type.Type.ClassType cls)
+                || !(map.mapper() instanceof com.legend.compiler.spec.typed.TypedLambda lambda)
+                || lambda.parameters().size() != 1 || lambda.body().size() != 1
+                || !(lambda.body().get(0) instanceof com.legend.compiler.spec.typed.TypedPropertyAccess read)
+                || !(read.source() instanceof com.legend.compiler.spec.typed.TypedVariable x)
+                || !x.name().equals(lambda.parameters().get(0))) {
+            return null;
+        }
+        // the compiled mapping's one binding of the class (Phase E's stamp of its plain columns: the reach-back razor,
+        // docs/LEGACY_MAPPING_REACHBACK_CENSUS.md -- never the parse artifact)
+        com.legend.model.MappingDefinition mapping =
+                query.context().findMapping(from.mapping().get().fullPath()).orElse(null);
+        if (mapping == null) {
+            return null;
+        }
+        List<com.legend.model.MappingDefinition.ClassBinding> sets =
+                mapping.classBindingsWithIncludes(cls.fqn(), query.context()::findMapping);
+        if (sets.size() != 1 || !(sets.get(0) instanceof com.legend.model.MappingDefinition.ClassBinding.Relational set)) {
+            return null;
+        }
+        return set.plainColumns().get(read.property());
     }
 
     /** The element types a value's answer spells, as the engine's {@code dataTypeBuilder} names them: the primitives
@@ -366,7 +404,9 @@ public final class HostAnswers {
                 // a relation's envelope, or a value's (step 8's part B, item 8, 2026-11-30: legend-engine's relational
                 // frame of a dataTypeBuilder, as the server's execute writes it)
                 PureV1Writer.Envelope e = result.shape() == com.legend.executionplan.ExecutionPlan.TdsResult.Shape.VALUE
-                        ? PureV1Writer.valueEnvelope(facts(hosted.query()).value(), statement)
+                        ? PureV1Writer.valueEnvelope(facts(hosted.query()).value(), statement,
+                                PureV1Writer.valueLabel(facts(hosted.query()).value(), result.columns().get(0),
+                                        name -> PureText.bareNameLabel(result.sql().target(), name)))
                         : PureV1Writer.envelope(facts(hosted.query()), statement, result.columns());
                 // the host's execution: it keeps no trace of its own, so its id is minted with the plan half it runs,
                 // and the answer the server writes from its rows (jsonAnswer, arrowAnswer) reports the same id
@@ -484,8 +524,12 @@ public final class HostAnswers {
      *  {@code tdsBuilder}, the edge's alone): each column's name, Pure type and relational spelling. */
     private static Map<String, Object> tdsBuilder(QueryPlan plan) {
         List<Map<String, Object>> columns = new ArrayList<>();
-        for (var c : com.legend.plan.PureSpelling.relationColumns(plan.rootType())) {
-            columns.add(builderColumn(c.name(), c.type()));
+        List<com.legend.compiler.element.type.Type.Column> typed =
+                com.legend.plan.PureSpelling.relationColumns(plan.rootType());
+        for (int i = 0; i < typed.size(); i++) {
+            // a computed column (no store fact) by legend-engine's rule for one (PureV1Writer.builderRelational)
+            columns.add(builderColumn(typed.get(i).name(), typed.get(i).type(),
+                    i >= plan.columns().size() || plan.columns().get(i).store() == null));
         }
         Map<String, Object> builder = new LinkedHashMap<>();
         builder.put("_type", "tdsBuilder");
@@ -494,11 +538,13 @@ public final class HostAnswers {
     }
 
     /** One column of the TDS builder: its name, its Pure type as the builder writes it, its relational spelling. */
-    private static Map<String, Object> builderColumn(String name, com.legend.compiler.element.type.Type type) {
+    private static Map<String, Object> builderColumn(String name, com.legend.compiler.element.type.Type type,
+            boolean computed) {
         Map<String, Object> col = new LinkedHashMap<>();
         col.put("name", name);
         col.put("type", UpstreamRelationType.tdsTypePath(type));
-        col.put("relationalType", UpstreamRelationType.relationalSpelling(type));
+        col.put("relationalType", PureV1Writer.builderRelational(PureV1Writer.ColumnType.spelled(
+                UpstreamRelationType.tdsTypePath(type), UpstreamRelationType.relationalSpelling(type)), computed));
         return col;
     }
 

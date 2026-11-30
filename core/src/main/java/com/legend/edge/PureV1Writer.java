@@ -82,15 +82,22 @@ public final class PureV1Writer implements ResultSink {
      * legend-engine's {@code dataTypeBuilder} spells it ({@code type}: the plan root's {@code DataTypeResultType}, a
      * primitive's short name -- ASKED of legend-engine 4.145.0, slice R's oracle: {@code Integer}, {@code String},
      * {@code Boolean}, {@code Float}, {@code DateTime}), or why lite writes no engine answer of it ({@code refusal}: a
-     * class instance, an enumeration, a structure -- what legend-engine answers for those is unasked).
+     * class instance, an enumeration, a structure -- what legend-engine answers for those is unasked); and, where the
+     * value is a mapped property's plain read, the physical column's name as the store declares it ({@code plainColumn},
+     * {@link #valueLabel}).
      */
     public record ValueAnswer(String shape, @com.legend.base.Nullable String type,
-            @com.legend.base.Nullable String refusal) {
+            @com.legend.base.Nullable String refusal, @com.legend.base.Nullable String plainColumn) {
         public ValueAnswer {
             java.util.Objects.requireNonNull(shape, "shape");
             if ((type == null) == (refusal == null)) {
                 throw new IllegalArgumentException("a value's answer is its type or a refusal, not both");
             }
+        }
+
+        /** A value's answer that is no mapped property's plain read. */
+        public ValueAnswer(String shape, @com.legend.base.Nullable String type, @com.legend.base.Nullable String refusal) {
+            this(shape, type, refusal, null);
         }
     }
 
@@ -102,13 +109,37 @@ public final class PureV1Writer implements ResultSink {
      *  {@code RelationalResult.java}:174: {@code COUNT(*)} on H2, {@code count_star()} on DuckDB), lite's the
      *  {@code value} its own statement names (register S447: SQL text is never promised, CP-4). */
     public static Envelope valueEnvelope(ValueAnswer value, String sql) {
+        return valueEnvelope(value, sql, VALUE_COLUMN);
+    }
+
+    /** {@link #valueEnvelope(ValueAnswer, String)} with its one column labelled {@code label} ({@link #valueLabel}). */
+    public static Envelope valueEnvelope(ValueAnswer value, String sql, String label) {
         if (value.refusal() != null) {
             throw new com.legend.error.NotImplementedException(value.refusal());
         }
         java.util.Map<String, Object> builder = new java.util.LinkedHashMap<>();
         builder.put("_type", "dataTypeBuilder");
         builder.put("type", value.type());
-        return new Envelope(Json.toCompact(builder), sql, List.of(VALUE_COLUMN));
+        return new Envelope(Json.toCompact(builder), sql, List.of(label));
+    }
+
+    /**
+     * The label of a value's one column (the user's ruling of 2026-11-30 on S447: "how complex/expensive is it to match
+     * the column name": matched where the value is a mapped property's plain read, recorded where it is computed).
+     * legend-engine's label is its own SQL's JDBC label ({@code RelationalResult.java}:174); for a plain read its SQL
+     * selects the physical column unaliased ({@code select "root".region from ...}), so the label is the column's name
+     * as the database reports an unquoted identifier: ASKED, H2 folds it to upper case ({@code REGION}, {@code YEAR}),
+     * DuckDB keeps it ({@code region}, {@code year}). Lite labels such a value so -- the plain read the door sees
+     * ({@link ValueAnswer#plainColumn}) that the plan states a store for ({@code column.store()}: lite's statement reads
+     * that column, not a computation of it) -- the column's name as the database labels a name its SQL selects bare
+     * ({@code bareNameLabel}: the plan's database's dialect's, {@code PureText.bareNameLabel}: H2 folds it to upper case,
+     * the others keep it, their folding not asked of legend-engine); any other value is labelled {@code value}, the name
+     * lite's own statement gives it (S447).
+     */
+    public static String valueLabel(ValueAnswer value, ExecutionPlan.Column column,
+            java.util.function.UnaryOperator<String> bareNameLabel) {
+        String plain = value.plainColumn();
+        return plain == null || column.store() == null ? VALUE_COLUMN : bareNameLabel.apply(plain);
     }
 
     /** The one column a value's answer carries, named as the plan names it ({@code ExecutionPlan.TdsResult}: a value's
@@ -156,7 +187,8 @@ public final class PureV1Writer implements ResultSink {
      * {@code ManageConstantResult.java}:28-43, the standard object mapper's text of the value; ASKED: {@code |'abc'}
      * answers {@code "abc"}, {@code |[1,2,3]} answers {@code [1,2,3]}): one value bare where the value is at most one,
      * else a JSON array. legend-engine itself sends a written value under {@code ->from} to the database and answers
-     * the relational envelope (register S449).
+     * the relational envelope (register S449). A storeless query's value, which the database computes, is written by it
+     * too ({@code EngineAnswers.bare}): legend-engine answers that query a {@code ConstantResult} its own Java computes.
      */
     public static ResultSink bare(Writer out) {
         return new Bare(out);
@@ -200,6 +232,30 @@ public final class PureV1Writer implements ResultSink {
         }
     }
 
+    /**
+     * The relational type legend-engine's TDS builder gives a column (the user's ruling of 2026-11-30 on S454, "how
+     * complex/expensive is it to match the column name and varchar(8192)?": matched). READ, 4.145.0:
+     * {@code TDSSelectQueryToTDSResultType} ({@code core_relational/relational/relationalMappingExecution.pure}:72-117)
+     * types a column by its relational type, else its property mapping's column, else by {@code inferSourceDataType}
+     * (:888-902), which is {@code meta::relational::mapping::pureTypeToDataType} (:878-886): a String
+     * {@code VARCHAR(8192)}, an Integer {@code BIGINT}, any other type the general map ({@code fromPure::pureTypeToDataType},
+     * lite's {@link UpstreamRelationType#relationalSpelling}). A column the plan states no store for ({@code computed}:
+     * its {@code store} fact null) is such a column; a stored one keeps the general map's spelling of its type (ASKED: a store
+     * column's {@code VARCHAR(1024)} and {@code INTEGER}, the {@code tds} request; a computed one's {@code VARCHAR(8192)}
+     * and {@code BIGINT}, the {@code cell.*} and {@code raise.toOneOfEmpty} requests).
+     */
+    static String builderRelational(ColumnType t, boolean computed) {
+        String general = java.util.Objects.requireNonNull(t.relationalType(), "a spelled column's relational type");
+        if (!computed) {
+            return general;
+        }
+        return switch (java.util.Objects.requireNonNull(t.type(), "a spelled column's type")) {
+            case "String" -> "VARCHAR(8192)";
+            case "Integer" -> "BIGINT";
+            default -> general;
+        };
+    }
+
     /** A relation's envelope for the columns the run announced: each column's builder entry by the type the compiler
      *  gave it (a column only the data names -- a dynamic pivot's -- by its plan type, a primitive), the relational
      *  activity carrying {@code sql}, and the columns' names as the engine labels them. Moved from the server's
@@ -230,7 +286,7 @@ public final class PureV1Writer implements ResultSink {
             java.util.Map<String, Object> col = new java.util.LinkedHashMap<>();
             col.put("name", name);
             col.put("type", t.type());
-            col.put("relationalType", t.relationalType());
+            col.put("relationalType", builderRelational(t, c.store() == null));
             builderColumns.add(col);
             names.add(name);
         }
@@ -360,6 +416,16 @@ public final class PureV1Writer implements ResultSink {
         // each row's values in the engine's column order, read from the plan's columns by the name the engine labels
         // each with (Presenter.presentedName: a pivot's generated column quoted)
         List<String> names = e.names();
+        if (shape == ExecutionPlan.TdsResult.Shape.VALUE) {
+            // a value's one column, whatever its label (valueLabel): the plan's one column
+            if (columns.size() != 1 || names.size() != 1) {
+                throw new IllegalStateException("a value's answer is one column; the plan announced "
+                        + columns.stream().map(ExecutionPlan.Column::name).toList());
+            }
+            order = new int[] {0};
+            out.write(head(e, ran(execution)));
+            return;
+        }
         order = new int[names.size()];
         for (int i = 0; i < names.size(); i++) {
             order[i] = -1;

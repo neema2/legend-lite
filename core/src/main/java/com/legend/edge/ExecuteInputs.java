@@ -86,6 +86,17 @@ public final class ExecuteInputs {
      *  ({@link com.legend.TypedQuery#runtime}: several refused by name; the checkpoint tenets audit's 1, 2026-11-10:
      *  until then this door kept the first from()'s and ran the rest on it). */
     public static String runtimeOf(Json.Obj request, com.legend.TypedQuery query) {
+        String runtime = runtimeOrNone(request, query);
+        if (runtime == null) {
+            throw new IllegalArgumentException(
+                    "no runtime: the request names none and the query has no ->from(runtime)");
+        }
+        return runtime;
+    }
+
+    /** {@link #runtimeOf}, or null where the request names no runtime and the query binds none: a storeless query,
+     *  which the pure/v1 door runs on the storeless runtime ({@link #storeless}). */
+    public static @com.legend.base.Nullable String runtimeOrNone(Json.Obj request, com.legend.TypedQuery query) {
         Json.Obj rt = request.getObjOr("runtime", null);
         if (rt != null && !rt.has("runtime")) {
             // a runtime written out in full (upstream's ExecuteInput.runtime: an engineRuntime, a legacyRuntime) is
@@ -94,11 +105,55 @@ public final class ExecuteInputs {
             throw new com.legend.error.NotImplementedException("a runtime written out in the request ("
                     + rt.getStringOr("_type", "?") + "): not planned; name a runtime (runtimePointer), register S301");
         }
-        String runtime = query.runtime(rt != null ? rt.getString("runtime") : null);
-        if (runtime == null) {
-            throw new IllegalArgumentException(
-                    "no runtime: the request names none and the query has no ->from(runtime)");
-        }
-        return runtime;
+        return query.runtime(rt != null ? rt.getString("runtime") : null);
+    }
+
+    /**
+     * THE STORELESS RUNTIME the pure/v1 door gives a query that names none (the user's ruling of 2026-11-30 on S451:
+     * "for the |1+1 case can we not use the "platform" configured duckdb to do the same?"): an empty database bound to
+     * the in-process DuckDB the connectors declare for a storeless session ({@code exec.DuckDbConnector
+     * .storelessDeclaration}, {@code specification: DuckDB { }}: {@code jdbc:duckdb:}), as the test harnesses run a
+     * storeless query ({@code testbackend.StorelessRuntime}) and as legend-engine's own test adapters give one a
+     * runtime. The DOOR chooses it: the request's model is given these three elements, and the query is planned on
+     * this runtime as on any declared one -- nothing in the planner knows a door; the database computes the value,
+     * where legend-engine computes it in Java it generates (S199). Its elements live in a package of the edge's own.
+     */
+    public static final String STORELESS_RUNTIME = "lite::edge::storeless::Runtime";
+
+    /** The storeless runtime's three elements in the model's grammar ({@link #STORELESS_RUNTIME}). */
+    static final String STORELESS_ELEMENTS = """
+
+            ###Relational
+            Database lite::edge::storeless::Store ( )
+
+            ###Connection
+            RelationalDatabaseConnection lite::edge::storeless::Connection
+            {
+              store: lite::edge::storeless::Store;
+              type: DuckDB;
+              specification: DuckDB { };
+              auth: Test;
+            }
+
+            ###Runtime
+            Runtime lite::edge::storeless::Runtime
+            {
+              mappings: [];
+              connections: [ lite::edge::storeless::Store: [ session: lite::edge::storeless::Connection ] ];
+            }
+            """;
+
+    /** {@code model} with the storeless runtime's elements ({@link #STORELESS_RUNTIME}): a text's code with their text,
+     *  a model's records with theirs, parsed by the one parse door. */
+    static ModelInput storeless(ModelInput model) {
+        return switch (model) {
+            case ModelInput.Text t -> new ModelInput.Text(t.code() + "\n" + STORELESS_ELEMENTS);
+            case ModelInput.Data d -> {
+                List<com.legend.protocol.Protocol.Element> elements = new ArrayList<>(d.model().elements());
+                elements.addAll(com.legend.door.Parse.engineRecords(STORELESS_ELEMENTS).elements());
+                yield new ModelInput.Data(new com.legend.protocol.Protocol.PureModelContextData(elements,
+                        d.model().serializer(), d.model().origin()));
+            }
+        };
     }
 }

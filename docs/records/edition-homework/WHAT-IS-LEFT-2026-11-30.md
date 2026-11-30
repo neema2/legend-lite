@@ -94,8 +94,10 @@ out of the product core, the print rule's carrier with them. Two things from 202
    wrote, folded, bare, S449) and lifts a print at the end of a user's query with the same edge code
    (`PrintedRelations.lift`; `PrintedRelations.Lifted.printed`, the one composition PCT's route calls too), the
    relation run by the route's own runner and legend-pure's text written in Java (S448: legend-engine casts the first
-   column per row on H2 and fails on DuckDB). Arrow keeps refusing a value by name; a query with no store stays
-   refused by name (S451).
+   column per row on H2 and fails on DuckDB). Arrow keeps refusing a value by name. After the user's rulings of
+   2026-11-30: a query with no store runs on the storeless runtime (lite's in-process DuckDB) and is answered bare, as
+   legend-engine answers it; a mapped property's plain read is labelled as legend-engine labels it; the rows S447-S455
+   ruled (S451 and S454 removed, their differences gone).
 9. **`pure/v1`'s answers side by side with a running legend-engine.** The server's legend-engine answers (a table, a
    graph fetch's objects, each cell kind: a Float, a NaN, a Decimal, a date, a date-time) are written in Java at the
    edge as legend-engine's serializer writes them, READ from its source and pinned by lite's own recording
@@ -106,7 +108,7 @@ out of the product core, the print rule's carrier with them. Two things from 202
    legend-engine in-process on H2 and DuckDB and compares the JSON path by path
    (`//tools/engine-runner:pure_v1_oracle_test`, in `//gates:heavy`); the list grew by 27 requests (each cell kind: a
    NaN and an infinity, a Decimal, a midnight date-time, a Boolean, Strings with a solidus, a tab and U+2028; values;
-   prints; storeless values), each difference a DRAFTED register row (S447-S454) or an earlier one
+   prints; storeless values), each difference a register row (S447-S455, ruled by the user 2026-11-30) or an earlier one
    (`docs/records/engine-oracle-pure-v1-2026-11-18.md`, section 9). Not yet in it: a graph fetch's objects (the
    requests' model holds no class), lite's net on DuckDB beside legend-engine's DuckDB answers.
 10. **Small items.** A guard for "one printer per format" (A10 (b)); a note at the top of the printed-asserts design

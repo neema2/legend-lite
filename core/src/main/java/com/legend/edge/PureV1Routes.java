@@ -266,36 +266,52 @@ public final class PureV1Routes {
         // the engine answers generatePlan's and execute's compile errors 500 (measured)
         return answer(500, "COMPILATION", () -> {
             Json.Obj request = request(body);
-            ModelInput model = ModelInput.of(request.getObj("model"));
+            ModelInput input = ModelInput.of(request.getObj("model"));
             LambdaFunction lambda = ProtocolReader.lambda(request.getObj("function"));
             // compiled and typed once: the target it names and its plan come off the one typed query
-            return model.with(models, ctx -> {
+            java.util.Optional<String> planned = input.with(models, ctx -> {
                 com.legend.TypedQuery typed = EngineComparisons.query(ctx, lambda);
-                // one request, one program (the independent audit of step 8's part B, items 8 and 9, 2026-11-30): a
-                // print at the end of the query is lifted here as execute lifts it, and the plan is the relation's,
-                // the program execute runs -- the print is the door's, in Java at the edge, and no plan node (S448);
-                // a relation's print the door does not lift is refused by name, as execute refuses it
-                refuseAnUnliftedPrint(typed);
-                PrintedRelations.Lifted lifted = PrintedRelations.lift(typed);
-                com.legend.TypedQuery query = lifted != null ? lifted.relation() : typed;
-                String runtime = runtimeOf(request, query);
-                // a value the program wrote and folds (a String or Boolean literal, a model's DDL text): upstream's own
-                // constant node (M5, the user's ruling); a diagnostic's (print) stays refused below, as upstream refuses
-                // it (S128); a value the database computes (|1+1) is a statement, below
-                if (query.executionPlan(runtime, java.util.Set.of(), PureText.PURE_V1).root() instanceof com.legend.executionplan.ExecutionPlan.Constant constant
-                        && !answersADiagnostic(query)) {
-                    return Json.toCompact(constantPlan(constant));
-                }
-                com.legend.Compiler.Target target = query.target();
-                QueryPlan plan = query.plan(runtime, PureText.PURE_V1);
-                // upstream's plan and nothing beside it (M5, the user's ruling of 2026-11-11: "yes, take out of
-                // compatibility plan"): legend-engine's SingleExecutionPlan reader fails on an unknown field, and
-                // lite's own plan -- what runs a data: payload, a file: path, a pivot's keys -- reaches a lite host by
-                // lite's own routes (the planner's text plan's `plan`, arrowPlan's and jsonPlan's `plan`, the planner
-                // protocol's executionPlan)
-                return Json.toCompact(executionPlan(plan, connectionOf(EngineGrammar.records(model), runtime, target.store())));
+                // a storeless query (no runtime named, none bound): planned below, on the storeless runtime, as
+                // execute runs it (one request, one program; the user's ruling of 2026-11-30 on the storeless case)
+                return ExecuteInputs.runtimeOrNone(request, typed) == null ? java.util.Optional.<String>empty()
+                        : java.util.Optional.of(planned(request, input, typed, null));
             });
+            if (planned.isPresent()) {
+                return planned.get();
+            }
+            ModelInput storeless = ExecuteInputs.storeless(input);
+            return storeless.with(models, ctx -> planned(request, storeless, EngineComparisons.query(ctx, lambda),
+                    ExecuteInputs.STORELESS_RUNTIME));
         });
+    }
+
+    /** generatePlan's answer for {@code typed} over {@code model}: legend-engine's plan of the program execute runs, on
+     *  {@code runtime} where the door chose it (a storeless query's), else on the request's or the query's own. */
+    private static String planned(Json.Obj request, ModelInput model, com.legend.TypedQuery typed,
+            @com.legend.base.Nullable String runtime) {
+        // one request, one program (the independent audit of step 8's part B, items 8 and 9, 2026-11-30): a
+        // print at the end of the query is lifted here as execute lifts it, and the plan is the relation's,
+        // the program execute runs -- the print is the door's, in Java at the edge, and no plan node (S448);
+        // a relation's print the door does not lift is refused by name, as execute refuses it
+        refuseAnUnliftedPrint(typed);
+        PrintedRelations.Lifted lifted = PrintedRelations.lift(typed);
+        com.legend.TypedQuery query = lifted != null ? lifted.relation() : typed;
+        String on = runtime != null ? runtime : runtimeOf(request, query);
+        // a value the program wrote and folds (a String or Boolean literal, a model's DDL text): upstream's own
+        // constant node (M5, the user's ruling); a diagnostic's (print) stays refused below, as upstream refuses
+        // it (S128); a value the database computes (|1+1) is a statement, below
+        if (query.executionPlan(on, java.util.Set.of(), PureText.PURE_V1).root() instanceof com.legend.executionplan.ExecutionPlan.Constant constant
+                && !answersADiagnostic(query)) {
+            return Json.toCompact(constantPlan(constant));
+        }
+        com.legend.Compiler.Target target = query.target();
+        QueryPlan plan = query.plan(on, PureText.PURE_V1);
+        // upstream's plan and nothing beside it (M5, the user's ruling of 2026-11-11: "yes, take out of
+        // compatibility plan"): legend-engine's SingleExecutionPlan reader fails on an unknown field, and
+        // lite's own plan -- what runs a data: payload, a file: path, a pivot's keys -- reaches a lite host by
+        // lite's own routes (the planner's text plan's `plan`, arrowPlan's and jsonPlan's `plan`, the planner
+        // protocol's executionPlan)
+        return Json.toCompact(executionPlan(plan, connectionOf(EngineGrammar.records(model), on, target.store())));
     }
 
     /**
@@ -318,47 +334,69 @@ public final class PureV1Routes {
                     boundParameters(request.getObj("function"), request.getArrOr("parameterValues", null)));
             // the model compiled ONCE (leg 8 step 3; a host that holds models answers over the one it holds for the
             // text), and the query typed once, here: the runner plans and runs it
-            return ModelInput.of(request.getObj("model")).with(models, model -> {
+            ModelInput input = ModelInput.of(request.getObj("model"));
+            java.util.Optional<String> answered = input.with(models, model -> {
                 com.legend.TypedQuery query = EngineComparisons.query(model, lambda);
-                String runtime = runtimeOf(request, query);
-                java.io.StringWriter out = new java.io.StringWriter();
-                // A PRINT AT THE END OF THE QUERY (step 8's part B, item 8, 2026-11-30; the user: "it's not just hard
-                // coded for tests right?"): taken off by the door, as at PCT's legend-engine lane (the print rule's
-                // items 1 to 3, and legend-engine's door's own rule, PrintedRelations.lift: a relation's toString with
-                // its replaces), the relation run by this route's runner as lite plans it, and the text written in Java
-                // at the edge from its typed rows. legend-engine answers such a query otherwise (register S448)
-                PrintedRelations.Lifted lifted = PrintedRelations.lift(query);
-                refuseAnUnliftedPrint(query);
-                try {
-                    if (lifted != null) {
-                        if (lifted.written() != null) {
-                            // this door lifts a relation's print alone (lift with no values), never a literal's,
-                            // which is the one print the door writes with nothing run
-                            throw new IllegalStateException("not reached: legend-engine's door writes no print itself;"
-                                    + " it lifts a relation's, whose rows are run");
-                        }
-                        PrintedRelations.Answered printed = lifted.printed(sink -> runner.run(lifted.relation(), runtime,
-                                new com.legend.result.Output.Rows(sink)));
-                        if (printed.statement() == null || printed.execution() == null) {
-                            // the relation was run: the run tells its receiver the plan's statement and its execution
-                            // before any column, and the answer's activity reports both
-                            throw new IllegalStateException("the lifted print's run told no "
-                                    + (printed.statement() == null ? "statement" : "execution")
-                                    + ": its answer's activity reports the statement that ran and its execution");
-                        }
-                        // in the frame legend-engine answers that query in, its activity the relation's statement
-                        PureV1Writer.printed(out, printed.type(), printed.statement(), printed.execution(),
-                                printed.value());
-                    } else {
-                        runner.run(query, runtime, new com.legend.result.Output.Rows(
-                                EngineAnswers.engine(out, facts(query))));
-                    }
-                } catch (java.io.IOException e) {
-                    throw new java.io.UncheckedIOException(e);
-                }
-                return out.toString();
+                String runtime = ExecuteInputs.runtimeOrNone(request, query);
+                // a storeless query (no runtime named, none bound): answered below, on the storeless runtime
+                return runtime == null ? java.util.Optional.<String>empty()
+                        : java.util.Optional.of(executed(query, runtime, runner, false));
             });
+            if (answered.isPresent()) {
+                return answered.get();
+            }
+            // A STORELESS QUERY (the user's ruling of 2026-11-30 on the storeless case): the door gives the model the storeless
+            // runtime -- the in-process DuckDB the connectors declare storeless -- and the query runs on it as on any
+            // runtime; its value is answered bare, as legend-engine answers a storeless lambda's ConstantResult
+            return ExecuteInputs.storeless(input).with(models, model -> executed(
+                    EngineComparisons.query(model, lambda), ExecuteInputs.STORELESS_RUNTIME, runner, true));
         });
+    }
+
+    /** {@code query}'s execute answer on {@code runtime}, run by {@code runner}: legend-engine's JSON of it, a value of a
+     *  {@code storeless} query bare ({@link EngineAnswers#bare}). */
+    private static String executed(com.legend.TypedQuery query, String runtime, Runner runner, boolean storeless) {
+        java.io.StringWriter out = new java.io.StringWriter();
+        // A PRINT AT THE END OF THE QUERY (step 8's part B, item 8, 2026-11-30; the user: "it's not just hard
+        // coded for tests right?"): taken off by the door, as at PCT's legend-engine lane (the print rule's
+        // items 1 to 3, and legend-engine's door's own rule, PrintedRelations.lift: a relation's toString with
+        // its replaces), the relation run by this route's runner as lite plans it, and the text written in Java
+        // at the edge from its typed rows. legend-engine answers such a query otherwise (register S448)
+        PrintedRelations.Lifted lifted = PrintedRelations.lift(query);
+        refuseAnUnliftedPrint(query);
+        try {
+            if (lifted != null) {
+                if (storeless) {
+                    // legend-engine's answer of a storeless print (its own Java's) has not been asked
+                    throw new com.legend.error.NotImplementedException("execute: a print at the end of a query with no"
+                            + " store: legend-engine's answer of it is unprobed");
+                }
+                if (lifted.written() != null) {
+                    // this door lifts a relation's print alone (lift with no values), never a literal's,
+                    // which is the one print the door writes with nothing run
+                    throw new IllegalStateException("not reached: legend-engine's door writes no print itself;"
+                            + " it lifts a relation's, whose rows are run");
+                }
+                PrintedRelations.Answered printed = lifted.printed(sink -> runner.run(lifted.relation(), runtime,
+                        new com.legend.result.Output.Rows(sink)));
+                if (printed.statement() == null || printed.execution() == null) {
+                    // the relation was run: the run tells its receiver the plan's statement and its execution
+                    // before any column, and the answer's activity reports both
+                    throw new IllegalStateException("the lifted print's run told no "
+                            + (printed.statement() == null ? "statement" : "execution")
+                            + ": its answer's activity reports the statement that ran and its execution");
+                }
+                // in the frame legend-engine answers that query in, its activity the relation's statement
+                PureV1Writer.printed(out, printed.type(), printed.statement(), printed.execution(),
+                        printed.value());
+            } else {
+                runner.run(query, runtime, new com.legend.result.Output.Rows(storeless ? EngineAnswers.bare(out)
+                        : EngineAnswers.engine(out, facts(query))));
+            }
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+        return out.toString();
     }
 
     /** {@code query} refused by name where it ends in a relation's print this door does not lift
@@ -436,18 +474,22 @@ public final class PureV1Routes {
         List<com.legend.compiler.element.type.Type.Column> typed = com.legend.plan.PureSpelling.relationColumns(plan.rootType());
         for (int i = 0; i < typed.size(); i++) {
             var c = typed.get(i);
+            // the engine spells a PASS-THROUGH column's physical type in resultColumns, a computed one's as "": the
+            // plan's store fact (docs/PLAN_PATH_PROGRAM_2026_10_17.md §3), by provenance over the lowered query
+            com.legend.sql.SqlDdl.ColumnType store = i < plan.columns().size() ? plan.columns().get(i).store() : null;
             Map<String, Object> col = new LinkedHashMap<>();
             col.put("enumMapping", Map.of());
             col.put("name", c.name());
             // the builder's relational type is the engine's spelling of the PURE type (measured, 4.145.0: a
-            // VARCHAR(32) store column's is VARCHAR(1024)); the physical type rides resultColumns below
-            col.put("relationalType", UpstreamRelationType.relationalSpelling(c.type()));
+            // VARCHAR(32) store column's is VARCHAR(1024)), a computed column's by legend-engine's rule for one
+            // (PureV1Writer.builderRelational: a String VARCHAR(8192), an Integer BIGINT; the user's ruling of
+            // 2026-11-30 on the computed column's type, register S454 until then); the physical type rides resultColumns below
+            col.put("relationalType", PureV1Writer.builderRelational(PureV1Writer.ColumnType.spelled(
+                    UpstreamRelationType.tdsTypePath(c.type()), UpstreamRelationType.relationalSpelling(c.type())),
+                    store == null));
             col.put("type", UpstreamRelationType.tdsTypePath(c.type()));
             tdsColumns.add(col);
             Map<String, Object> rc = new LinkedHashMap<>();
-            // the engine spells a PASS-THROUGH column's physical type here, a computed one's as "": the plan's
-            // store fact (docs/PLAN_PATH_PROGRAM_2026_10_17.md §3), by provenance over the lowered query
-            com.legend.sql.SqlDdl.ColumnType store = i < plan.columns().size() ? plan.columns().get(i).store() : null;
             rc.put("dataType", store == null ? "" : com.legend.executionplan.ColumnFacts.store(store));
             rc.put("label", "\"" + c.name() + "\"");
             resultColumns.add(rc);

@@ -36,6 +36,11 @@ value.computedBoolean	|(#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->size() > 100)-
 value.computedString	|#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->size()->toString()->from(trades::h2::RT)
 value.computedFloat	|(#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->size() / 3)->from(trades::h2::RT)
 value.dateTime	|%2024-01-02T10:30:00->from(trades::h2::RT)
+# a value that is a mapped property's plain read, and one computed from it (the user's ruling on S447, 2026-11-30):
+# legend-engine labels its column by its own SQL; lite by the physical column where the read is plain
+value.classRead	|trades::h2::Trade.all()->filter(t|$t.notional < 3.0)->map(t|$t.region)->from(trades::h2::TradeMapping, trades::h2::RT)
+value.classReadInteger	|trades::h2::Trade.all()->filter(t|$t.notional < 3.0)->map(t|$t.year)->from(trades::h2::TradeMapping, trades::h2::RT)
+value.classComputed	|trades::h2::Trade.all()->filter(t|$t.notional < 3.0)->map(t|$t.year->toOne() + 1)->from(trades::h2::TradeMapping, trades::h2::RT)
 value.writtenString	|'abc'->from(trades::h2::RT)
 value.writtenBoolean	|true->from(trades::h2::RT)
 storeless.sum	|1 + 1

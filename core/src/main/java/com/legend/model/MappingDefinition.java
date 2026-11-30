@@ -267,7 +267,18 @@ public record MappingDefinition(
                 DeclaredKeys declared,
                 RelationalSource source,
                 List<AggregateViewFacts> aggregateViews,
-                java.util.Map<String, List<String>> propertyPins) implements ClassBinding {
+                java.util.Map<String, List<String>> propertyPins,
+                java.util.Map<String, String> plainColumns) implements ClassBinding {
+
+            /** A binding that stamps no plain column ({@code plainColumns} empty): a view's, a function form's. */
+            public Relational(String classFqn, @com.legend.base.Nullable String setId,
+                    @com.legend.base.Nullable String extendsSetId, boolean root, String functionFqn,
+                    List<String> primaryKeyColumns, DeclaredKeys declared, RelationalSource source,
+                    List<AggregateViewFacts> aggregateViews, java.util.Map<String, List<String>> propertyPins) {
+                this(classFqn, setId, extendsSetId, root, functionFqn, primaryKeyColumns, declared, source,
+                        aggregateViews, propertyPins, java.util.Map.of());
+            }
+
             public Relational {
                 Objects.requireNonNull(classFqn, "classFqn");
                 Objects.requireNonNull(functionFqn, "functionFqn");
@@ -284,8 +295,17 @@ public record MappingDefinition(
                     propertyPins.forEach((k, v) -> copy.put(k, List.copyOf(v)));
                     propertyPins = java.util.Collections.unmodifiableMap(copy);
                 }
+                plainColumns = plainColumns == null ? java.util.Map.of()
+                        : java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(plainColumns));
             }
         }
+        /* plainColumns (the edition program's step 8, part B, items 8 and 9; the user's ruling of 2026-11-30 on
+         * register S447, "how complex/expensive is it to match the column name"): the set's own property mappings that
+         * read one column of its main table as they are ({@code prop: [DB]T.col}, no join, no expression, no
+         * enumeration's transform), property -> the column's name as the store declares it. A CLOSED FACT stamped at
+         * Phase E beside propertyPins (the reach-back razor, docs/LEGACY_MAPPING_REACHBACK_CENSUS.md: a consumer reads
+         * it, never the parse artifact): legend-engine's pure/v1 answer labels a value that reads such a property by
+         * that column (its SQL selects it unaliased), which the compatibility edge spells (HostAnswers). */
         /* propertyPins: the set PINS the set's own property mappings
          * declare (property -> target set ids, {@code prop[setId]}; a set may
          * pin one property to several sets): a
