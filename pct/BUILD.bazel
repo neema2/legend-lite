@@ -1013,7 +1013,7 @@ test_suite(
         "//core:update_edge_pure_v1_tests",
         # the missing cases and the net's own proof (S0 of the presentation program, 2026-11-18): the recorder's half
         # here, the normalizer's in //tools/guards (the review of PR #123, 2026-11-19)
-        "//core:update_edge_cases_tests",
+        "//compatibility/test-runner:update_edge_cases_tests",
         ":pct_edge_net_planted_test",
         "//tools/guards:edge_normalize_test",
     ],
@@ -1259,7 +1259,7 @@ test_suite(
     tests = [
         ":update_edge_contract_tests",
         "//core:update_edge_pure_v1_tests",
-        "//core:update_edge_cases_tests",
+        "//compatibility/test-runner:update_edge_cases_tests",
         ":pct_edge_net_planted_test",
         "//tools/guards:edge_normalize_test",
     ],
