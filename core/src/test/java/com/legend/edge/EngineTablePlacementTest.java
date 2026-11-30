@@ -532,4 +532,29 @@ class EngineTablePlacementTest {
             find(n.children(), out);
         }
     }
+
+    /** NO DOOR'S TABLE NAMES A RULE FOR A FUNCTION LITE'S COLUMN-TYPE REFUSAL READS (moved from compatibility's
+     *  {@code UpstreamTiesTest} by step 9's S11, 2026-11-30, the user: "yes fix the real tests and add guard" -- the
+     *  doors' table {@link UpstreamTies} is the edge's own, package-private, and a test of compatibility's read it by
+     *  sharing the edge's package; the edge's own tests read it here). The refusal's functions are the lowering's private
+     *  {@code HeldKinds.READ}, read by reflection as that test reads them: a rule named for one of them would be taken in
+     *  place of the door's own function, and the product's refusal would then run for legend-pure's and legend-engine's
+     *  code. */
+    @Test
+    void noDoorsTableNamesARuleForAFunctionTheProductsRefusalReads() throws Exception {
+        java.lang.reflect.Field read = Class.forName("com.legend.lowering.HeldKinds").getDeclaredField("READ");
+        read.setAccessible(true);
+        Map<?, ?> functions = (Map<?, ?>) read.get(null);
+        assertTrue(functions.size() >= 8, "the refusal reads ==, eq, in, contains and the four orderings at least: "
+                + functions.keySet());
+        List<String> named = new java.util.ArrayList<>();
+        for (Object function : functions.keySet()) {
+            com.legend.model.FunctionId id = (com.legend.model.FunctionId) function;
+            if (UpstreamTies.rule(com.legend.builtin.Comparisons.asWritten(id)) != null) {
+                named.add(String.valueOf(function));
+            }
+        }
+        assertEquals(List.of(), named, "the doors' table names a rule for a function lite's column-type refusal reads");
+    }
+
 }

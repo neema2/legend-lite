@@ -380,4 +380,18 @@ class PlanRunnerTest {
         assertEquals("1", run(p, PlanSessions.shared()));
         assertEquals(2, setupStatements() - before, "set up once");
     }
+
+    /** A plan that reads no stamp runs on its values as they are, no copy made (the re-audit's note 4, 2026-11-12: until
+     *  then every statement copied the run's values and scanned its slots for one). Moved here from compatibility's
+     *  {@code ExecutionTraceTest} by step 9's S11, 2026-11-30: {@code executionsBound} is exec's package-private member,
+     *  which that test reached by sharing exec's package. */
+    @Test
+    void aRunReadingNoStampBindsNothing_itsValuesNotCopied() {
+        ExecutionPlan.Target target = new ExecutionPlan.Target(new ExecutionPlan.Database.Platform(
+                com.legend.planner.ConnectionPlans.type(Databases.PLATFORM), null), List.of(), List.of(), null, null, null);
+        Map<String, PlanParameters.Checked> values = new HashMap<>();
+        assertTrue(PlanRunner.executionsBound(values, List.of(cell(ExecutionPlan.Sql.of("SELECT 1", target))))
+                == values, "the same map");
+    }
+
 }

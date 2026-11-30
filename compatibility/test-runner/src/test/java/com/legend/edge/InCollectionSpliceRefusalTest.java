@@ -85,7 +85,10 @@ class InCollectionSpliceRefusalTest {
         OutputCol label = new OutputCol("label", SqlType.Scalar.VARCHAR, true, OutputCol.Origin.PHYSICAL);
         SqlSource.Table items = new SqlSource.Table("items", "t0", List.of(label), false, java.util.Map.of(),
                 com.legend.sql.NameQuoting.BARE);
-        SqlExpr.PlanParam names = EngineParams.template("names", SqlExpr.PlanParam.ValueType.STRING, false);
+        // a template parameter, as the edge's EngineParams.template makes one (step 9's S11, 2026-11-30: that
+        // package-private helper until then, which this test, compatibility's, reached by its package)
+        SqlExpr.PlanParam names = new SqlExpr.PlanParam("names", SqlExpr.PlanParam.ValueType.STRING, false,
+                com.legend.sql.SqlTyping.UNKNOWN, null);
         SqlSelect plan = new SqlSelect(List.of(new SqlSelect.Projection(SqlExpr.Column.of("t0", label), "label", null)),
                 false, items, new SqlExpr.Call(SqlFn.IN, List.of(SqlExpr.Column.of("t0", label), names)), List.of(),
                 null, null, List.of(), null, null, List.of(label));

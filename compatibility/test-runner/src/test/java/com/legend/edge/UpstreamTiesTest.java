@@ -93,7 +93,7 @@ class UpstreamTiesTest {
         LEGEND_ENGINE(PureText.PURE_V1) {
             @Override
             TypedQuery admitted(TypedQuery typed) {
-                return PureV1Routes.asLegendEngine(typed);
+                return com.legend.edge.EngineComparisons.asTheDatabases(typed);
             }
         },
         /** PCT's legend-engine run, where nothing is stamped. */
@@ -414,8 +414,10 @@ class UpstreamTiesTest {
         for (Object function : functions.keySet()) {
             com.legend.model.FunctionId id = (com.legend.model.FunctionId) function;
             if (!com.legend.builtin.Comparisons.readByADoor(id)
-                    || !com.legend.builtin.Comparisons.doors().contains(com.legend.builtin.Comparisons.asWritten(id))
-                    || UpstreamTies.rule(com.legend.builtin.Comparisons.asWritten(id)) != null) {
+                    || !com.legend.builtin.Comparisons.doors().contains(com.legend.builtin.Comparisons.asWritten(id))) {
+                // (that the doors' table names no rule for the function, UpstreamTies.rule, the edge's package-private
+                // table: checked by the core's own edge tests since step 9's S11, 2026-11-30,
+                // EngineTablePlacementTest.noDoorsTableNamesARuleForAFunctionTheProductsRefusalReads)
                 without.add(String.valueOf(function));
             }
         }
@@ -813,7 +815,7 @@ class UpstreamTiesTest {
         for (String query : List.of("|[3.0, 3, 1]->sort()", "|[3.0, 3]->max()", "|max(3, 3.0)",
                 "|" + EngineTablePlacementTest.TABLE + "->extend(~m: r | [2.5, $r.ID->toOne()]->max()->toString())"
                         + "->from(t::RT)")) {
-            TypedQuery admitted = PureV1Routes.asLegendEngine(Compiler.query(unchecked, query));
+            TypedQuery admitted = com.legend.edge.EngineComparisons.asTheDatabases(Compiler.query(unchecked, query));
             // planned in the door's style: a refusal would be raised here, while the statement is planned; and the
             // row applied, the statement is not the one written with no row (the product's own reading throughout)
             assertNotEquals(EngineTablePlacementTest.asWrittenWithNoRow(Compiler.query(unchecked, query))

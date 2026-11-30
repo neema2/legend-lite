@@ -188,14 +188,9 @@ class ExecutionTraceTest {
         assertEquals(List.of(ONE, "columns", ONE.toString(), "end"), told.told);
     }
 
-    /** A plan that reads no stamp runs on its values as they are, no copy made (the re-audit's note 4, 2026-11-12: until
-     *  then every statement copied the run's values and scanned its slots for one). */
-    @Test
-    void aRunReadingNoStampBindsNothing_itsValuesNotCopied() {
-        Map<String, PlanParameters.Checked> values = new java.util.HashMap<>();
-        assertTrue(PlanRunner.executionsBound(values, List.of(PlanRunnerTest.cell(ExecutionPlan.Sql.of("SELECT 1",
-                stampReader().answerSql().target())))) == values, "the same map");
-    }
+    // (aRunReadingNoStampBindsNothing_itsValuesNotCopied, of exec's package-private PlanRunner.executionsBound: moved to
+    // the core's own exec tests, PlanRunnerTest, by step 9's S11, 2026-11-30 -- this test, compatibility's, reached it by
+    // sharing exec's package)
 
     @Test
     void noIdIsReadOutsideARun() {

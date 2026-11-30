@@ -201,7 +201,8 @@ legend_java_library(
         "//core",
         ":test_runner",
     ],
-    visibility = ["//spec:__pkg__"],
+    # + compatibility's guard target, which reads every test library of the two outer modules (step 9's S11)
+    visibility = ["//compatibility/test-runner:__pkg__", "//spec:__pkg__"],
 )
 
 # THE TEST RUNNER'S TESTS (step 9's S4 and S5, 2026-11-30): runner_tests.bzl's files, compiled against the test runner,

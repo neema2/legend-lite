@@ -84,6 +84,115 @@ class SystemArchitectureTest {
                 "a package two modules' main code declares: the outer one reads the other's package-private members");
     }
 
+    /**
+     * THE LOCK ON THE OTHER MODULES' TESTS (step 9's S11, 2026-11-30; the user: "yes fix the real tests and add guard").
+     * A test class of the test runner or of compatibility may stand in a core package -- a planted class must, to be
+     * judged by the rule it bites -- but it reaches no class or member of the core's main code (the core's jars and its
+     * edge's) that is not public: none package-private, none private, and none protected from outside a subclass. Four
+     * tests did until this slice (the edge's EngineTable.DOOR, EngineParams.template, PureV1Routes.asLegendEngine and
+     * UpstreamTies.rule; exec's PlanRunner.executionsBound), each moved to a public entry or into the core's own tests.
+     * What a bytecode read cannot see, and this does not claim: a compile-time constant (javac inlines it) and
+     * reflection. Their tests reading the core's own test helpers (the guards' twins, the shared fixtures) are test code
+     * sharing test code, outside this rule.
+     */
+    @Test
+    void noOuterTestReachesTheCoresPackagePrivateCode() {
+        java.util.List<String> reaches = outerReaches(false);
+        org.junit.jupiter.api.Assertions.assertTrue(OUTER_CLASSES_READ[0] > 500, "the outer modules' test classes are"
+                + " read: " + OUTER_CLASSES_READ[0]);
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(), reaches, "a test of the test runner or of"
+                + " compatibility reaches a part of the core's main code that is not public: go through a public entry,"
+                + " or move the check into the core's own tests");
+    }
+
+    /** The rule bites: the planted class reaching {@code EngineParams.template} (package-private) is named. */
+    @Test
+    void theOuterTestsLockBites() {
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of("com.legend.edge.PlantedCoreInternalsReach ->"
+                + " the member com.legend.edge.EngineParams.template(java.lang.String,"
+                + " com.legend.sql.SqlExpr$PlanParam$ValueType, boolean)"), outerReaches(true));
+    }
+
+    /** How many outer test classes the last read imported (a floor, so an empty jar list fails). */
+    private static final int[] OUTER_CLASSES_READ = new int[1];
+
+    /** Each reach of an outer test class into a part of the core's main code that is not public, "top class -> what";
+     *  the planted classes alone where {@code planted}, every other class otherwise. */
+    static java.util.List<String> outerReaches(boolean planted) {
+        java.util.Set<String> core = new java.util.HashSet<>();
+        importJars("legend.core.jars", "legend.core_edge.jars").forEach(c -> core.add(c.getName()));
+        JavaClasses all = importJars("legend.core.jars", "legend.core_edge.jars", "legend.outer_test.jars");
+        java.util.Set<String> out = new java.util.TreeSet<>();
+        int read = 0;
+        for (com.tngtech.archunit.core.domain.JavaClass c : all) {
+            if (core.contains(c.getName())) {
+                continue;
+            }
+            read++;
+            String top = c.getName().replaceAll("\\$.*$", "");
+            if (top.substring(top.lastIndexOf('.') + 1).startsWith("Planted") != planted) {
+                continue;
+            }
+            for (com.tngtech.archunit.core.domain.JavaAccess<?> a : c.getAccessesFromSelf()) {
+                com.tngtech.archunit.core.domain.JavaClass owner = a.getTargetOwner();
+                if (!core.contains(owner.getName())) {
+                    continue;
+                }
+                if (!visible(owner)) {
+                    out.add(top + " -> the class " + owner.getName());
+                    continue;
+                }
+                java.util.Optional<? extends com.tngtech.archunit.core.domain.JavaMember> m = a.getTarget().resolveMember();
+                if (m.isPresent() && !reachable(m.get(), c)) {
+                    out.add(top + " -> the member " + m.get().getFullName());
+                }
+            }
+            for (com.tngtech.archunit.core.domain.Dependency d : c.getDirectDependenciesFromSelf()) {
+                com.tngtech.archunit.core.domain.JavaClass t = d.getTargetClass().getBaseComponentType();
+                if (core.contains(t.getName()) && !visible(t)) {
+                    out.add(top + " -> the class " + t.getName());
+                }
+            }
+        }
+        if (!planted) {
+            OUTER_CLASSES_READ[0] = read;
+        }
+        return java.util.List.copyOf(out);
+    }
+
+    /** Whether code in another package may name {@code k}: it and every class it is nested in public (or protected). */
+    private static boolean visible(com.tngtech.archunit.core.domain.JavaClass k) {
+        for (java.util.Optional<com.tngtech.archunit.core.domain.JavaClass> at = java.util.Optional.of(k); at.isPresent();
+                at = at.get().getEnclosingClass()) {
+            java.util.Set<com.tngtech.archunit.core.domain.JavaModifier> mods = at.get().getModifiers();
+            if (!mods.contains(com.tngtech.archunit.core.domain.JavaModifier.PUBLIC)
+                    && !mods.contains(com.tngtech.archunit.core.domain.JavaModifier.PROTECTED)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Whether {@code from}, a class of another package, may reach {@code m}: public, or protected from a subclass of
+     *  its owner (or from a class nested in one). */
+    private static boolean reachable(com.tngtech.archunit.core.domain.JavaMember m,
+            com.tngtech.archunit.core.domain.JavaClass from) {
+        java.util.Set<com.tngtech.archunit.core.domain.JavaModifier> mods = m.getModifiers();
+        if (mods.contains(com.tngtech.archunit.core.domain.JavaModifier.PUBLIC)) {
+            return true;
+        }
+        if (!mods.contains(com.tngtech.archunit.core.domain.JavaModifier.PROTECTED)) {
+            return false;
+        }
+        for (java.util.Optional<com.tngtech.archunit.core.domain.JavaClass> at = java.util.Optional.of(from);
+                at.isPresent(); at = at.get().getEnclosingClass()) {
+            if (at.get().isAssignableTo(m.getOwner().getName())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** The lock bites: a package two modules declare is named, one module's own is not, and a commented-out
      *  declaration is no declaration. */
     @Test

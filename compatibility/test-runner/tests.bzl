@@ -134,6 +134,7 @@ COMPAT_GUARD_SRCS = [
     "src/test/java/com/legend/VerdictChannelRegisterTest.java",
     "src/test/java/com/legend/UpstreamBranchesTest.java",
     "src/test/java/com/legend/planner/PlantedCompatReach.java",
+    "src/test/java/com/legend/edge/PlantedCoreInternalsReach.java",
 ]
 
 # The core's ArchitectureTest rules that hold of every class whatever its module: run again here, over every module's

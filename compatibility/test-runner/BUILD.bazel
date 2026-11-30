@@ -322,6 +322,24 @@ java_jars(
     deps = [":guards_lib"],
 )
 
+# THE OTHER MODULES' TEST CLASSES (step 9's S11, 2026-11-30): compatibility's and the test runner's test libraries, for
+# the rule that none of them reaches a package-private class or member of the core's main code
+# (SystemArchitectureTest.noOuterTestReachesTheCoresPackagePrivateCode)
+java_jars(
+    name = "outer_test_jars",
+    testonly = True,
+    rlocation_paths = True,
+    transitive = False,
+    deps = [
+        ":guards_lib",
+        ":tests_lib",
+        "//test-runner:body_probe",
+        "//test-runner:runner_guards_lib",
+        "//test-runner:runner_tests_lib",
+        "//test-runner:test_program",
+    ],
+)
+
 genrule(
     name = "system_product_jars",
     testonly = True,
@@ -352,6 +370,7 @@ junit_test(
         "//core:core_jars",
         "//core:core_test_jar",
         ":guards_jar",
+        ":outer_test_jars",
         "//core:edge_direct_dependents",
         "//core:edge_direct_dependents_planted",
         "//core:edge_jars",
@@ -368,6 +387,8 @@ junit_test(
         "-Dlegend.core.jars=$(rlocationpath //core:core_jars)",
         "-Dlegend.test.jars=$(rlocationpath //core:core_test_jar)",
         "-Dlegend.compat_guard.jars=$(rlocationpath :guards_jar)",
+        "-Dlegend.outer_test.jars=$(rlocationpath :outer_test_jars)",
+        "-Dlegend.core_edge.jars=$(rlocationpath //core:edge_jars)",
         "-Dlegend.authored.jars=$(rlocationpath //core:authored_door_jars)",
         "-Dlegend.edge.jars=$(rlocationpath :system_edge_jars)",
         "-Dlegend.edge_dependents=$(rlocationpath //core:edge_direct_dependents)",
