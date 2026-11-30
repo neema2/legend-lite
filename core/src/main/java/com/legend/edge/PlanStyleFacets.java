@@ -14,7 +14,7 @@ import java.util.List;
  * <p>The edge's (step 9's S3, 2026-11-30: the test planner's until then, which made the shipped edge depend on it): its
  * only reader is {@link PureText}. The test planner's own kind, {@code testplan.EngineTestText}, left the list with it:
  * the shipped edge's styles judge no engine text, and the tests' harness's styles answer that kind themselves
- * ({@code PureText.withDialects}). No open line: it was census line C4's while it stood in a product package, and the
+ * ({@code PureText.withCorpusHooks}). No open line: it was census line C4's while it stood in a product package, and the
  * edge is where an open line closes.
  */
 public final class PlanStyleFacets {

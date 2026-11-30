@@ -94,7 +94,7 @@ class PlanStyleSurfaceTest {
             // (PureText.ENGINE_PCT: PURE_V1 with the edition under which nothing is stamped); one class, two styles
             Map.entry("com.legend.edge.PureText$3", ALL),
             // 2026-11-26 (the edition program's step 9, slice 2, the orchestrator's rulings): the class
-            // PureText.withDialects makes -- UPSTREAM or ENGINE_TESTS in every method but dialect, which is the tests'
+            // PureText.withCorpusHooks makes -- UPSTREAM or ENGINE_TESTS in every method but dialect, which is the tests'
             // harness's (HarnessText, core/src/edge_harness). It exists for the move of the corpus's two dialect hooks
             // from the edge's DuckDB and Postgres to the harness's subclasses of them. A private final class since the
             // outside audit of the slice the same day (finding 1; until then an anonymous class, PureText$4, and a
@@ -268,7 +268,7 @@ class PlanStyleSurfaceTest {
     }
 
     /** THE HARNESS'S STYLES ARE THE HARNESS'S ALONE (2026-11-26, the edition program's step 9, slice 2; the outside
-     *  audit's finding 1): {@code PureText.withDialects} makes one of the edge's styles with another dialect of each
+     *  audit's finding 1): {@code PureText.withCorpusHooks} makes one of the edge's styles with another dialect of each
      *  database, and is package-private in a package two jars share (the shipped edge's and the tests' harness's), so
      *  the language admits every edge class. Its callers and its references, over the product's, the edge's and the
      *  authored door's jars, are exactly the harness's registry; and the class it makes is constructed in that one
@@ -286,7 +286,7 @@ class PlanStyleSurfaceTest {
             accesses.addAll(c.getConstructorReferencesFromSelf());
             for (com.tngtech.archunit.core.domain.JavaAccess<?> a : accesses) {
                 String owner = a.getTargetOwner().getName();
-                if (owner.equals("com.legend.edge.PureText") && a.getName().equals("withDialects")) {
+                if (owner.equals("com.legend.edge.PureText") && a.getName().equals("withCorpusHooks")) {
                     callers.add(c.getName());
                 }
                 if (owner.equals("com.legend.edge.PureText$Redialected") && a.getName().equals("<init>")) {
@@ -295,10 +295,10 @@ class PlanStyleSurfaceTest {
             }
         }
         assertEquals(Set.of("com.legend.edge.HarnessText"), callers,
-                "PureText.withDialects is the tests' harness's alone: a caller in a shipped jar puts the harness's"
+                "PureText.withCorpusHooks is the tests' harness's alone: a caller in a shipped jar puts the harness's"
                 + " dialects on a product road");
         assertEquals(1, makers.size(), "the factory's class is made in one place: " + makers);
-        assertEquals(true, makers.iterator().next().startsWith("com.legend.edge.PureText.withDialects("),
+        assertEquals(true, makers.iterator().next().startsWith("com.legend.edge.PureText.withCorpusHooks("),
                 "the factory's class is made by the factory: " + makers);
     }
 

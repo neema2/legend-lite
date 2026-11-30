@@ -711,8 +711,10 @@ class SystemArchitectureTest {
      *  {@code EDGE_SQL}'s ORDER), and nothing else. A new override is named here with its reason, or it is the
      *  product's. */
     static final java.util.Map<String, java.util.Set<String>> EDGE_DIALECT_OVERRIDES = java.util.Map.of(
-            "com.legend.edge.HarnessText$DuckDb", java.util.Set.of("raw", "scanOrderPasses"),
-            "com.legend.edge.HarnessText$Postgres", java.util.Set.of("raw"),
+            // the edge's corpus dialects, asking the tests' harness's hooks (step 9's S11, 2026-11-30: HarnessText's own
+            // subclasses until then)
+            "com.legend.edge.CorpusDialects$DuckDb", java.util.Set.of("raw", "scanOrderPasses"),
+            "com.legend.edge.CorpusDialects$Postgres", java.util.Set.of("raw"),
             "com.legend.edge.PureText$SQLite", java.util.Set.of("refusesDecimalArithmetic"));
 
     @Test
@@ -2246,7 +2248,7 @@ class SystemArchitectureTest {
     /** EVERY FACET A STYLE ANSWERS, the rules' list: the shipped edge's ({@code edge.PlanStyleFacets.KINDS}) and the
      *  tests' harness's SQL-text assert arm, {@code testplan.EngineTestText} -- which left KINDS with step 9's S3
      *  (2026-11-30: the shipped edge's styles judge no legend-engine SQL text; the harness's styles answer it,
-     *  {@code PureText.withDialects}) and is still a facet only the edge's package may implement. */
+     *  {@code PureText.withCorpusHooks}) and is still a facet only the edge's package may implement. */
     static final java.util.List<Class<?>> FACET_KINDS = java.util.stream.Stream.concat(
             com.legend.edge.PlanStyleFacets.KINDS.stream(), java.util.stream.Stream.of(com.legend.testplan.EngineTestText.class))
             .toList();

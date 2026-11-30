@@ -8,7 +8,7 @@ import com.legend.sql.SqlRewriter;
 import com.legend.testplan.ScanOrder;
 
 /**
- * ENGINE-CORPUS-COMPAT root pass (flag-gated in the tests' harness's DuckDB dialect, {@link HarnessText.DuckDb}; moved from
+ * ENGINE-CORPUS-COMPAT root pass (flag-gated in the tests' harness's DuckDB dialect, {@link HarnessText.Hooks}; moved from
  * {@code sql.dialect} to the compatibility edge 2026-11-16, W6 of docs/records/d-plan-2026-11-16.md: legend-engine's
  * H2 scan order is compatibility, never the product's; and from the edge's product sources to its test harness
  * 2026-11-26, the edition program's step 9, slice 2: only the corpus lanes switch it on): the

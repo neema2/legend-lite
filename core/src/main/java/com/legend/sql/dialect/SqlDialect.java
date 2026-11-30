@@ -364,7 +364,7 @@ public interface SqlDialect {
      * 5.99.0's interpreted ExecuteInDb.java:127 takes the text and :191 runs statement.execute(sql); legend-engine
      * 4.145.0's relationalExtension.pure:31-33 hands it there). {@code writtenFor} is the database its connection
      * declares; the tests' harness's dialects translate legend-engine's H2 text for DuckDB and Postgres
-     * ({@code edge.HarnessText.DuckDb}, {@code edge.HarnessText.Postgres}), the product and the edge never.
+     * (the edge's corpus dialects, {@code edge.CorpusDialects}, asking the tests' harness's {@code CorpusHooks}), the product and the edge never.
      */
     default String raw(String statement, @com.legend.base.Nullable String writtenFor) {
         return statement;

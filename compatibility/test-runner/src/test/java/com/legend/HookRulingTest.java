@@ -102,7 +102,7 @@ class HookRulingTest {
     /** C4's CAPABILITY (the orchestrator's ruling of 2026-11-17): the product's style does not judge legend-engine's
      *  text -- the test planner asks it before any engine-text gate, and takes the ordinary path -- the edge's does.
      *  Since step 9's S3 (2026-11-30) the tests' harness's styles alone: the shipped edge's styles judge none, and the
-     *  SQL-text assert's arm is the harness's ({@code edge.HarnessText}, {@code PureText.withDialects}). */
+     *  SQL-text assert's arm is the harness's ({@code edge.HarnessText}, {@code PureText.withCorpusHooks}). */
     @Test
     void onlyTheEdgeJudgesEngineText() {
         // (asked as the facet since step 9's S7, 2026-11-30: PlanStyle.answers, a question of its own until then)
@@ -633,29 +633,38 @@ class HookRulingTest {
         assertFalse(overriders.isEmpty());
     }
 
-    /** THE EDGE'S TWO OPEN DIALECTS ARE THE HARNESS'S TO SUBCLASS, AND NO OTHER'S (2026-11-26, the edition program's
-     *  step 9, slice 2; the outside audit's finding 2): {@code PureText.DuckDb} and {@code PureText.Postgres} lost
-     *  {@code final} so the tests' harness's dialects can add the corpus's two hooks over them. Their constructors are
-     *  the package's, and every class of the product's and the edge's jars below either is a member of
-     *  {@code HarnessText}, of the harness's jar -- a shipped class extending one (the hooks back in the product) fails
-     *  here, where {@link #onlyTheEdgeOverridesASpellingHook} would pass it for its package. */
+    /** THE EDGE'S TWO OPEN DIALECTS ARE ITS CORPUS DIALECTS' TO SUBCLASS, AND NO OTHER'S; THE CORPUS'S HOOKS ARE THE
+     *  HARNESS'S (2026-11-26, the edition program's step 9, slice 2; the outside audit's finding 2; one named door since
+     *  step 9's S11, 2026-11-30: until then the tests' harness subclassed the two itself, which sharing the edge's
+     *  package allowed). {@code PureText.DuckDb} and {@code PureText.Postgres} are open so the edge's
+     *  {@code CorpusDialects} can ask the corpus's hooks for two spelling arms; their constructors are the package's, and
+     *  every class of the product's and the edge's jars below is one of those two -- a shipped class extending one fails
+     *  here, where {@link #onlyTheEdgeOverridesASpellingHook} would pass it for its package -- and every implementer of
+     *  {@code CorpusHooks} is the harness's hooks, in its own jar. */
     @Test
-    void theEdgesOpenDialectsAreSubclassedByTheHarnessAlone() throws ClassNotFoundException {
+    void theEdgesOpenDialectsAreSubclassedByTheCorpusDialectsAlone() throws ClassNotFoundException {
         List<String> opened = List.of("com.legend.edge.PureText$DuckDb", "com.legend.edge.PureText$Postgres");
         Map<String, String> subclasses = new java.util.TreeMap<>();
+        Map<String, String> hooks = new java.util.TreeMap<>();
         for (JavaClass c : classes("legend.product.jars", "legend.edge.jars")) {
+            String jar = c.getSource().map(x -> x.getUri().toString()).orElse("?");
+            jar = jar.contains("!") ? jar.substring(0, jar.indexOf('!')) : jar;
+            jar = jar.substring(jar.lastIndexOf('/') + 1);
             for (String open : opened) {
                 if (!c.getName().equals(open) && c.isAssignableTo(open)) {
-                    String jar = c.getSource().map(x -> x.getUri().toString()).orElse("?");
-                    jar = jar.contains("!") ? jar.substring(0, jar.indexOf('!')) : jar;
-                    subclasses.put(c.getName(), open + " in " + jar.substring(jar.lastIndexOf('/') + 1));
+                    subclasses.put(c.getName(), open + " in " + jar);
                 }
+            }
+            if (!c.isInterface() && c.isAssignableTo("com.legend.edge.CorpusHooks")) {
+                hooks.put(c.getName(), jar);
             }
         }
         assertEquals(Map.of(
-                "com.legend.edge.HarnessText$DuckDb", "com.legend.edge.PureText$DuckDb in libtest_harness.jar",
-                "com.legend.edge.HarnessText$Postgres", "com.legend.edge.PureText$Postgres in libtest_harness.jar"),
-                subclasses, "a subclass of the edge's DuckDB or Postgres outside the tests' harness");
+                "com.legend.edge.CorpusDialects$DuckDb", "com.legend.edge.PureText$DuckDb in libedge.jar",
+                "com.legend.edge.CorpusDialects$Postgres", "com.legend.edge.PureText$Postgres in libedge.jar"),
+                subclasses, "a subclass of the edge's DuckDB or Postgres outside its corpus dialects");
+        assertEquals(Map.of("com.legend.edge.HarnessText$Hooks", "libtest_harness.jar"), hooks,
+                "an implementer of the corpus's hooks outside the tests' harness");
         for (String open : opened) {
             for (java.lang.reflect.Constructor<?> k : Class.forName(open).getDeclaredConstructors()) {
                 assertEquals(0, k.getModifiers() & (Modifier.PUBLIC | Modifier.PROTECTED),

@@ -18,8 +18,10 @@ import com.legend.sql.dialect.SqlDialect;
  * door refuses a statement's own SQL text and inline seeds, and a declared connection's setup SQL is rendered by the
  * dialect of the database it declares).
  *
- * <p>Each style here is one of {@link PureText}'s in every facet, form and edition ({@code PureText.withDialects}),
- * its DuckDB and Postgres the subclasses below; every other database's dialect is the edge's own. And each judges
+ * <p>Each style here is one of {@link PureText}'s in every facet, form and edition, its DuckDB and Postgres asking the
+ * corpus's hooks below ({@link PureText#withCorpusHooks}, the edge's one door for them since step 9's S11, 2026-11-30:
+ * until then this class subclassed the edge's two dialects, which sharing its package allowed); every other
+ * database's dialect is the edge's own. And each judges
  * legend-engine's SQL text, the arm the harness holds ({@link EdgeEngineTestText}; step 9's S3, 2026-11-30: the
  * shipped edge's styles judge none).
  */
@@ -30,63 +32,58 @@ public final class HarnessText {
 
     /** {@link PureText#UPSTREAM} for a test that sends legend-engine's H2 text to DuckDB or Postgres (core's edge
      *  tests of {@code executeInDb} and of the referee's replay). */
-    public static final PlanStyle UPSTREAM = PureText.withDialects(PureText.UPSTREAM, HarnessText::dialect,
+    public static final PlanStyle UPSTREAM = PureText.withCorpusHooks(PureText.UPSTREAM, Hooks.INSTANCE,
             com.legend.testplan.EngineTestText.class, EdgeEngineTestText.INSTANCE);
 
     /** {@link PureText#ENGINE_TESTS} for the relational corpus's lanes. */
-    public static final PlanStyle ENGINE_TESTS = PureText.withDialects(PureText.ENGINE_TESTS, HarnessText::dialect,
+    public static final PlanStyle ENGINE_TESTS = PureText.withCorpusHooks(PureText.ENGINE_TESTS, Hooks.INSTANCE,
             com.legend.testplan.EngineTestText.class, EdgeEngineTestText.INSTANCE);
 
-    /** The harness's dialect of {@code type}: its own DuckDB and Postgres, the edge's for every other database. */
+    /** The harness's dialect of {@code type}: the edge's, its DuckDB and Postgres with the corpus's hooks. */
     public static SqlDialect dialect(DatabaseType type) {
-        if (type == DatabaseType.DuckDB) {
-            return new DuckDb();
-        }
-        if (type == DatabaseType.Postgres) {
-            return new Postgres();
-        }
-        return PureText.dialect(type);
+        return UPSTREAM.dialect(type);
     }
 
-    /** The edge's DuckDB with the corpus's two hooks. It keeps the dialect's simple name, as the edge's does. */
-    public static final class DuckDb extends PureText.DuckDb {
+    /** THE CORPUS'S TWO HOOKS over the edge's DuckDB and Postgres (they were those dialects' subclasses until step 9's
+     *  S11, 2026-11-30, the same two arms). */
+    static final class Hooks implements CorpusHooks {
+
+        static final Hooks INSTANCE = new Hooks();
+
+        private Hooks() {
+        }
 
         /** legend-engine's H2 text (its connection declares {@link RawSqlBoundary#ENGINE_TEXT}, as legend-engine's test
-         *  corpus's executeInDb calls do) translated for DuckDB ({@link RawSqlBoundary#translated}: keyword column names
-         *  quoted, H2's type kinds mapped, {@code CURRENT_TIMESTAMP()} without parens); the product and the edge run a
-         *  raw statement as written (Phase 6's B4 (ii), 2026-11-17; the edge since 2026-11-26). */
+         *  corpus's executeInDb calls do) translated for the database the lane runs ({@link RawSqlBoundary#translated}):
+         *  on DuckDB keyword column names quoted, H2's type kinds mapped, {@code CURRENT_TIMESTAMP()} without parens; on
+         *  Postgres in the flavor DuckDB shares, its column types Postgres's (2026-10-12,
+         *  docs/CLOUD_BACKENDS_PCT_2026_10_11.md §20: the 8-byte double is DOUBLE PRECISION, and SMALLINT is the smallest
+         *  integer, there is no TINYINT) and a bare column name in lower case, as Postgres folds a bare name and spells a
+         *  store's (decision D8). The product and the edge run a raw statement as written (Phase 6's B4 (ii),
+         *  2026-11-17; the edge since 2026-11-26). */
         @Override
-        public String raw(String statement, @com.legend.base.Nullable String writtenFor) {
-            return RawSqlBoundary.ENGINE_TEXT.equals(writtenFor)
-                    ? RawSqlBoundary.translated(statement, types -> types, bare -> bare) : statement;
+        public String raw(DatabaseType database, String statement, @com.legend.base.Nullable String writtenFor) {
+            if (!RawSqlBoundary.ENGINE_TEXT.equals(writtenFor)) {
+                return statement;
+            }
+            return switch (database) {
+                case DuckDB -> RawSqlBoundary.translated(statement, types -> types, bare -> bare);
+                case Postgres -> RawSqlBoundary.translated(statement,
+                        types -> types.replaceAll("(?i)\\bDOUBLE\\b(?!\\s+PRECISION)", "DOUBLE PRECISION")
+                                .replaceAll("(?i)\\bTINYINT\\b", "SMALLINT"),
+                        bare -> bare.toLowerCase(java.util.Locale.ROOT));
+                default -> throw new IllegalArgumentException("the corpus's hooks are DuckDB's and Postgres's, not "
+                        + database + "'s");
+            };
         }
 
         /** legend-engine's scan order made explicit for its corpus's replay (StableScanOrder, behind the corpus lanes'
          *  {@code legend.exec.engineScanOrder}; moved to the edge's dialect from the product's, W6, 2026-11-16, and
          *  here from the edge's, 2026-11-26). */
         @Override
-        protected java.util.List<com.legend.sql.SqlRewriter> scanOrderPasses() {
+        public java.util.List<com.legend.sql.SqlRewriter> scanOrderPasses() {
             return Boolean.getBoolean("legend.exec.engineScanOrder") ? java.util.List.of(new StableScanOrder())
                     : java.util.List.of();
-        }
-    }
-
-    /** The edge's Postgres with the corpus's translation hook. */
-    public static final class Postgres extends PureText.Postgres {
-
-        /** legend-engine's H2 text translated in the flavor DuckDB shares, its column types Postgres's (2026-10-12,
-         *  docs/CLOUD_BACKENDS_PCT_2026_10_11.md §20: the 8-byte double is DOUBLE PRECISION, and SMALLINT is the
-         *  smallest integer, there is no TINYINT) and a bare column name in lower case, as Postgres folds a bare name
-         *  and spells a store's (decision D8); the product and the edge run a raw statement as written (Phase 6's B4
-         *  (ii)). */
-        @Override
-        public String raw(String statement, @com.legend.base.Nullable String writtenFor) {
-            return RawSqlBoundary.ENGINE_TEXT.equals(writtenFor)
-                    ? RawSqlBoundary.translated(statement,
-                            types -> types.replaceAll("(?i)\\bDOUBLE\\b(?!\\s+PRECISION)", "DOUBLE PRECISION")
-                                    .replaceAll("(?i)\\bTINYINT\\b", "SMALLINT"),
-                            bare -> bare.toLowerCase(java.util.Locale.ROOT))
-                    : statement;
         }
     }
 }
