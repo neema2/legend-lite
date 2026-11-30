@@ -1,0 +1,142 @@
+// The holistic audit of PR #141, 2026-11-30: its probe, run as a temporary class in //core:core_tests_exec (never committed as a test).
+package com.legend.exec;
+
+import com.legend.testbackend.TestBackends;
+import com.legend.testing.Lean;
+
+import java.sql.Connection;
+import java.util.List;
+
+import org.junit.jupiter.api.Test;
+
+class AuditProbeTest {
+
+    private static final String MODEL = """
+            ###Pure
+            Class p::Party { id: Integer[1]; amount: Decimal[1]; ratio: Float[1]; }
+            Class p::Loose { n: Number[1]; k: Number[1]; m: Number[1]; }
+            ###Relational
+            Database p::DB ( Table PARTY (ID INTEGER PRIMARY KEY, AMOUNT DECIMAL(10, 2), RATIO DOUBLE) )
+            ###Mapping
+            Mapping p::M ( p::Party: Relational { ~mainTable [p::DB] PARTY id: PARTY.ID, amount: PARTY.AMOUNT,
+                ratio: PARTY.RATIO }
+              p::Loose: Relational { ~mainTable [p::DB] PARTY n: PARTY.ID, k: PARTY.AMOUNT, m: PARTY.RATIO } )
+            ###Connection
+            RelationalDatabaseConnection p::C { store: p::DB; type: %s;
+                specification: LocalH2 {
+                    testDataSetupCSV: 'default\\nPARTY\\nID,AMOUNT,RATIO\\n1,1.00,1.0\\n2,2.50,2.5\\n'; };
+                auth: DefaultH2; }
+            ###Runtime
+            Runtime p::RT { mappings: [p::M]; connections: [ p::DB: [ c0: p::C ] ]; }
+            """;
+
+    static final List<String> QUERIES = List.of(
+            "|p::Party.all()->filter(x|$x.amount == 2.5)->project(~[n: x|$x.id])",
+            "|p::Loose.all()->filter(x|$x.k == 2.5)->project(~[n: x|$x.n])",
+            "|p::Loose.all()->filter(x|$x.k < 2.5)->project(~[n: x|$x.n])",
+            "|p::Loose.all()->filter(x|$x.k == 2.50D)->project(~[n: x|$x.n])");
+
+    @Test
+    void probe() throws Exception {
+        for (var backend : TestBackends.inProcess()) {
+            String model = MODEL.formatted(backend.type());
+            for (String q : QUERIES) {
+                try (Connection connection = backend.open()) {
+                    String out;
+                    try {
+                        Lean.Result r = Lean.established(model, q, "p::RT", connection);
+                        out = "ROWS " + r.rows() + "\n      SQL " + r.text().replace('\n', ' ');
+                    } catch (RuntimeException e) {
+                        out = "RAISED " + e.getClass().getSimpleName() + ": " + String.valueOf(e.getMessage()).lines().findFirst().orElse("");
+                    }
+                    System.out.println("AUDITPROBE " + backend.type() + " " + q + "\n      " + out);
+                }
+            }
+        }
+    }
+
+    private static final String ENUMS = """
+            ###Pure
+            Enum p::T { FTE, CONTRACT }
+            Class p::E { id: Integer[1]; type: p::T[0..1]; }
+            ###Relational
+            Database p::DB ( Table EMP (ID INTEGER PRIMARY KEY, TYPE VARCHAR(10)) )
+            ###Mapping
+            Mapping p::M ( p::E: Relational { ~mainTable [p::DB] EMP id: [p::DB] EMP.ID,
+                type: EnumerationMapping TM: [p::DB] EMP.TYPE }
+              p::T: EnumerationMapping TM { FTE: 'FTE', CONTRACT: ['FTC', 'FTO'] } )
+            ###Connection
+            RelationalDatabaseConnection p::C { store: p::DB; type: %s;
+                specification: LocalH2 { testDataSetupCSV: 'default\\nEMP\\nID,TYPE\\n1,FTC\\n2,FTE\\n3,\\n'; };
+                auth: DefaultH2; }
+            ###Runtime
+            Runtime p::RT { mappings: [p::M]; connections: [ p::DB: [ c0: p::C ] ]; }
+            """;
+
+    static final List<String> ENUM_QUERIES = List.of(
+            "|p::E.all()->filter(e|$e.type != p::T.CONTRACT)->project(~[id: e|$e.id])->sort(~id->ascending())",
+            "|p::E.all()->filter(e|$e.type != p::T.FTE)->project(~[id: e|$e.id])->sort(~id->ascending())",
+            "|p::E.all()->project(~[id: e|$e.id, c: e|$e.type == p::T.CONTRACT])->sort(~id->ascending())",
+            "|p::E.all()->project(~[id: e|$e.id, c: e|$e.type == p::T.FTE])->sort(~id->ascending())");
+
+    private static final String FUNCS = """
+            ###Pure
+            Class p::Trade { id: Integer[1]; day: Date[1]; at: Date[1]; }
+            Class p::Loose { id: Integer[1]; n: Number[1]; m: Number[1]; }
+            function p::same(a: Date[1], b: Date[1]): Boolean[1] { $a == $b }
+            function p::later(a: Date[1], b: Date[1]): Boolean[1] { $a < $b }
+            function p::sameN(a: Number[1], b: Number[1]): Boolean[1] { $a == $b }
+            ###Relational
+            Database p::DB ( Table TRADE (ID INTEGER PRIMARY KEY, DAY DATE, AT TIMESTAMP)
+                             Table NUMS (ID INTEGER PRIMARY KEY, N INTEGER, M DOUBLE) )
+            ###Mapping
+            Mapping p::M ( p::Trade: Relational { ~mainTable [p::DB] TRADE id: TRADE.ID, day: TRADE.DAY, at: TRADE.AT }
+              p::Loose: Relational { ~mainTable [p::DB] NUMS id: NUMS.ID, n: NUMS.N, m: NUMS.M } )
+            ###Connection
+            RelationalDatabaseConnection p::C { store: p::DB; type: %s;
+                specification: LocalH2 {
+                    testDataSetupCSV: 'default\\nTRADE\\nID,DAY,AT\\n1,2020-01-01,2020-01-01 00:00:00\\n2,2020-01-02,2020-01-02 10:30:00\\n-----\\ndefault\\nNUMS\\nID,N,M\\n1,1,1.0\\n2,2,2.5\\n'; };
+                auth: DefaultH2; }
+            ###Runtime
+            Runtime p::RT { mappings: [p::M]; connections: [ p::DB: [ c0: p::C ] ]; }
+            """;
+
+    static final List<String> FUNC_QUERIES = List.of(
+            "|p::Trade.all()->filter(x|$x.day == $x.at)->project(~[id: x|$x.id])",
+            "|p::Trade.all()->filter(x|p::same($x.day, $x.at))->project(~[id: x|$x.id])",
+            "|p::Trade.all()->project(~[id: x|$x.id, s: x|p::same($x.day, $x.at)])->sort(~id->ascending())",
+            "|p::Trade.all()->filter(x|p::later($x.day, $x.at))->project(~[id: x|$x.id])",
+            "|p::same(%2020-01-01->cast(@Date), %2020-01-01T00:00:00->cast(@Date))",
+            "|p::Loose.all()->filter(x|$x.n == $x.m)->project(~[id: x|$x.id])",
+            "|p::Loose.all()->filter(x|p::sameN($x.n, $x.m))->project(~[id: x|$x.id])",
+            "|p::sameN(1->cast(@Number), 1.0->cast(@Number))");
+
+    private static void run(String modelTemplate, List<String> queries) throws Exception {
+        for (var backend : TestBackends.inProcess()) {
+            String model = modelTemplate.formatted(backend.type());
+            for (String q : queries) {
+                try (Connection connection = backend.open()) {
+                    String out;
+                    try {
+                        Lean.Result r = Lean.established(model, q, "p::RT", connection);
+                        out = "ROWS " + r.rows() + "\n      SQL " + r.text().replace('\n', ' ');
+                    } catch (RuntimeException e) {
+                        out = "RAISED " + e.getClass().getSimpleName() + ": "
+                                + String.valueOf(e.getMessage()).lines().findFirst().orElse("");
+                    }
+                    System.out.println("AUDITPROBE " + backend.type() + " " + q + "\n      " + out);
+                }
+            }
+        }
+    }
+
+    @Test
+    void probeEnums() throws Exception {
+        run(ENUMS, ENUM_QUERIES);
+    }
+
+    @Test
+    void probeFunctionBodies() throws Exception {
+        run(FUNCS, FUNC_QUERIES);
+    }
+}
