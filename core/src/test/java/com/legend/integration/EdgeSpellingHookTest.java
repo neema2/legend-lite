@@ -90,8 +90,8 @@ class EdgeSpellingHookTest {
         }
 
         @Override
-        public boolean judgesEngineText() {
-            return PlanStyle.PRODUCT.judgesEngineText();
+        public boolean answers(Class<?> kind) {
+            return PlanStyle.PRODUCT.answers(kind);
         }
 
         @Override

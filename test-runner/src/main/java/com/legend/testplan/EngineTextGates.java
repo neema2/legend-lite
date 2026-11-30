@@ -10,7 +10,8 @@ import java.util.List;
 
 /**
  * THE TEST PLANNER'S QUESTIONS TO THE ENGINE-TEXT HOOK (census C4, the orchestrator's ruling of 2026-11-17): each asks
- * the plan style whether it judges legend-engine's text ({@code PlanStyle.judgesEngineText}) and only then its
+ * the plan style whether it answers the {@link EngineTestText} facet ({@code PlanStyle.answers}, until step 9's S7 a
+ * question of its own, {@code judgesEngineText}) and only then for its
  * {@link EngineTestText} facet. The product's style does not: every answer is "no", so an engine-text assert takes the
  * ordinary path and its upstream text native is refused by name at lowering. No knowledge of upstream's text here --
  * the gates themselves (which helpers are roots, what reaches upstream's text) are the edge's answers.
@@ -23,7 +24,7 @@ final class EngineTextGates {
     /** The style's engine-text facet, where it judges engine text; null where it does not (the product's). */
     static @com.legend.base.Nullable EngineTestText facet(BodyDriver.ExecEnv env) {
         com.legend.database.PlanStyle style = env.plan().style();
-        return style.judgesEngineText() ? style.facet(EngineTestText.class) : null;
+        return style.answers(EngineTestText.class) ? style.facet(EngineTestText.class) : null;
     }
 
     /** Whether {@code fqn} is an engine-text ROOT arm's helper, on this style. */

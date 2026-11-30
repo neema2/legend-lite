@@ -41,7 +41,7 @@ final class PlantedUpstreamStyle implements PlanStyle {
     }
 
     @Override
-    public boolean judgesEngineText() {
+    public boolean answers(Class<?> kind) {
         throw new UnsupportedOperationException("planted");
     }
 

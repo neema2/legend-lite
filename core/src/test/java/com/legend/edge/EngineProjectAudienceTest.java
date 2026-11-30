@@ -42,7 +42,7 @@ class EngineProjectAudienceTest {
     void itsThreePartsAreTheEnginesTestsStyleARunThatHearsNoAppealAndTheEdgesDoor() {
         EngineProjectAudience audience = EngineProjectAudience.INSTANCE;
         assertSame(PureText.ENGINE_TESTS, audience.options(false).planning().style());
-        assertFalse(audience.options(false).planning().style().judgesEngineText(),
+        assertFalse(audience.options(false).planning().style().answers(com.legend.testplan.EngineTestText.class),
                 "the shipped edge's styles judge no engine text");
         assertTrue(audience.edgeRun() instanceof com.legend.testexec.NoEdgeRun);
     }

@@ -656,8 +656,8 @@ class UpstreamTiesTest {
             }
 
             @Override
-            public boolean judgesEngineText() {
-                return base.judgesEngineText();
+            public boolean answers(Class<?> kind) {
+                return base.answers(kind);
             }
 
             @Override

@@ -110,12 +110,13 @@ public final class PureText {
 
 
 
-        /** No: the shipped edge judges no engine text (step 9's S3, 2026-11-30): the SQL-text assert is the tests'
-         *  harness's, whose styles answer it ({@link #withDialects}); under this style such an assert takes the
-         *  ordinary path, where its upstream text native is refused by name at lowering. */
+        /** The declared kinds ({@link PlanStyleFacets#KINDS}). The shipped edge judges no engine text (step 9's S3,
+         *  2026-11-30): the SQL-text assert's facet is the tests' harness's, whose styles answer it
+         *  ({@link #withDialects}); under this style such an assert takes the ordinary path, where its upstream text
+         *  native is refused by name at lowering. */
         @Override
-        public boolean judgesEngineText() {
-            return false;
+        public boolean answers(Class<?> kind) {
+            return PlanStyleFacets.KINDS.contains(kind);
         }
 
         @Override
@@ -246,13 +247,11 @@ public final class PureText {
             return UPSTREAM.dialect(type);
         }
 
-        /** Refused by name (census C4, 2026-11-17, the orchestrator's ruling): the pure/v1 routes plan a query, never a
-         *  test body, so no judge asks this style whether it judges legend-engine's text; a judge that did is a bug. */
+        /** The declared kinds, as {@link #UPSTREAM}'s (census C4, 2026-11-17: the pure/v1 routes plan a query, never a
+         *  test body's asserts, so no judge asks this style; the SQL-text assert's facet is none of its). */
         @Override
-        public boolean judgesEngineText() {
-            throw new com.legend.error.NotImplementedException("judging legend-engine's text under the pure/v1 route's"
-                    + " style: the pure/v1 routes plan queries, never a test body's asserts (PCT and the corpus plan"
-                    + " under UPSTREAM)");
+        public boolean answers(Class<?> kind) {
+            return PlanStyleFacets.KINDS.contains(kind);
         }
 
         @Override
@@ -349,8 +348,8 @@ public final class PureText {
             }
 
             @Override
-            public boolean judgesEngineText() {
-                return base.judgesEngineText();
+            public boolean answers(Class<?> kind) {
+                return base.answers(kind);
             }
 
             @Override
@@ -436,10 +435,11 @@ public final class PureText {
             return dialects.apply(type);
         }
 
-        /** Yes: the harness's arm judges it ({@link #withDialects}). */
+        /** The base's kinds and the harness's arm ({@link #withDialects}): the test planner's facet for legend-engine's
+         *  SQL text. */
         @Override
-        public boolean judgesEngineText() {
-            return true;
+        public boolean answers(Class<?> kind) {
+            return kind == testKind || base.answers(kind);
         }
 
         @Override
