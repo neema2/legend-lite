@@ -2300,7 +2300,7 @@ final class Scalars {
         if (Pure.AT_STRING_MAKE_STRING.contains(id)) {
             return makeString(n, args, styled, cell);
         }
-        return ownRule(n).apply(n, args, styled);
+        return ruleOf(n.callee().id()).apply(n, args, styled);
     }
 
     /**
