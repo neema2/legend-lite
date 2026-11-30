@@ -774,15 +774,11 @@ class SqlFnSortedTest {
                     "com.legend.planner.DataSources",
                     "com.legend.sql.dialect.AsOfAsPick", "com.legend.sql.dialect.CarrierStrategies",
                     "com.legend.sql.dialect.ExplosionMarkers")),
-            // LIST: + VerdictSql (2026-11-22, item 3's S4 step 2, by the user's word, "Yes, add it": the database
-            // judge's typed members carry each side's failing values as a typed LIST, decoded by exec, where they
-            // carried a sentence's STRING_AGG; VerdictSql leaves STRING_AGG with step 4's deletion of the sentence SQL)
-            Map.entry("LIST", Set.of(   // 2026-11-27, step 6: lowering.VerdictSql left this list (its comparison layer moved to SideEqualities)
-                    "com.legend.lowering.SideEqualities",   // 2026-11-27, the edition program's step 6: the judge's comparison of two sides is the product's equality, moved from VerdictSql as it stood
-                    "com.legend.lowering.Lowerer", "com.legend.lowering.Scalars", "com.legend.lowering.StampCensus",
-                    "com.legend.lowering.ValueCollections", "com.legend.sql.SqlExpr",
-                    "com.legend.sql.dialect.CarrierStrategies", "com.legend.sql.dialect.QuantileOrder",
-                    "com.legend.sql.dialect.WindowAggregatesAsCorrelated")),
+            // (LIST -- the product's writers Lowerer, Scalars, SideEqualities, StampCensus, ValueCollections, SqlExpr,
+            // CarrierStrategies, QuantileOrder and WindowAggregatesAsCorrelated: no longer both sides' since 2026-11-30,
+            // part B's B9 (the user: "okay lets fail that test - seems like a bad test to depend on without ordering"):
+            // the scan-order imitation deleted -- its edge writer, edge.StableScanOrder, which read a LIST collect as
+            // order-sensitive, went with it, and the edge writes no LIST; a shrink, LIST the product's alone)
             Map.entry("STRING_AGG", Set.of(
                     "com.legend.lowering.ProductRelationText",   // 2026-11-25, B2b S5a: lite's relation toString
                     "com.legend.lowering.Aggregates", "com.legend.lowering.Fold", "com.legend.lowering.Lowerer",

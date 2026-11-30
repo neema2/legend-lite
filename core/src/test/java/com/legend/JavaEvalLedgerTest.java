@@ -2114,10 +2114,10 @@ class JavaEvalLedgerTest {
                             // 2026-11-30; register S131). It replaces the
                             // read before the body (UpstreamPrints until that day), which ran each printed table twice
                             "PrintedSides.java",
-                            // legend-engine's scan order for the corpus lanes (W6 of docs/records/d-plan-2026-11-16.md,
-                            // 2026-11-16, moved from com.legend.sql.dialect): a rewrite of the statement's tree that adds
-                            // an ORDER BY the engine's insertion order implies -- a node for a node, no value met
-                            "StableScanOrder.java",
+                            // (StableScanOrder.java, legend-engine's scan order for the corpus lanes (W6 of
+                            // docs/records/d-plan-2026-11-16.md, 2026-11-16): 2026-11-30, part B's B9 (the user: "okay
+                            // lets fail that test - seems like a bad test to depend on without ordering"): the scan-order
+                            // imitation deleted; a shrink)
                             // legend-engine's answers moved from com.legend.result and com.legend.server (W8 of
                             // docs/records/d-plan-2026-11-16.md, 2026-11-16): its pure/v1 writer (spells, decides
                             // nothing), its receivers through the run's Output.Rows, and the host's plan and answer

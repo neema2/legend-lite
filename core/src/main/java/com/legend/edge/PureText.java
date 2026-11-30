@@ -434,12 +434,10 @@ public final class PureText {
                     ? RawSqlBoundary.translated(statement, types -> types, bare -> bare) : statement;
         }
 
-        // (scanOrderPasses, legend-engine's H2 scan order made explicit for its corpus's replay on DuckDB --
-        // StableScanOrder, behind the corpus lanes' legend.exec.engineScanOrder: deleted 2026-11-30, part B's B9, measured
-        // first -- 897 of the 898 corpus tests it fired for pass without it; the one that does not reads H2's insertion
-        // order inside an aggregate with no order, a register row)
-
-
+        // (no scan order is added here: the corpus replay compares DuckDB's own order. The imitation of legend-engine's
+        // H2 scan order this class once supplied was deleted 2026-11-30, part B's B9, measured first -- 897 of the 898
+        // corpus tests it changed a statement of pass without it; the one that does not reads H2's insertion order
+        // inside an aggregate with no order, register row S446)
     }
 
     /** H2, spelled as upstream spells it. */

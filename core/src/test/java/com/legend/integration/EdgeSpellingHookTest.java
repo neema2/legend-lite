@@ -173,9 +173,9 @@ class EdgeSpellingHookTest {
      *  day, "go with lite in the middle"; a shrink.) */
     private static final Set<String> D1_2_MONGO = Set.of();
 
-    /** D1.2's arms and DuckDB's {@code scanOrderPasses} (W6 of docs/records/d-plan-2026-11-16.md, 2026-11-16):
-     *  legend-engine's scan order ({@code edge.StableScanOrder}) for the corpus replay, where the product adds none. */
-    private static final Set<String> D1_2_SCAN_ORDER = Set.of("scanOrderPasses");
+    // (D1_2_SCAN_ORDER, DuckDB's scanOrderPasses (W6 of docs/records/d-plan-2026-11-16.md, 2026-11-16), legend-engine's
+    // scan order, edge.StableScanOrder, for the corpus replay: 2026-11-30, part B's B9 (the user: "okay lets fail that
+    // test - seems like a bad test to depend on without ordering"): the scan-order imitation deleted; a shrink)
 
     // THE EDGE'S IN-QUERY VARIANTS: the decisions an edge dialect takes because legend-engine computes inside the query
     // differently (the edge program's §2.3, kind B), each a listed row of its §6.
@@ -199,13 +199,14 @@ class EdgeSpellingHookTest {
     }
 
     /** DuckDB's and Postgres's raw arm too (Phase 6's B4 (ii), 2026-11-17): legend-engine's H2 text translated, where the
-     *  product runs a raw statement as written. */
-    private static final Set<String> D1_2_SCAN_ORDER_RAW = Set.of("scanOrderPasses", "raw");
+     *  product runs a raw statement as written. (DuckDB's set, D1_2_SCAN_ORDER_RAW, also held scanOrderPasses until
+     *  2026-11-30, part B's B9 (the user: "okay lets fail that test - seems like a bad test to depend on without
+     *  ordering"): the scan-order imitation deleted; a shrink, DuckDB now D1_2_RAW like Postgres.) */
     private static final Set<String> D1_2_RAW = Set.of("raw");
 
     private static final Map<String, Set<String>> OVERRIDES = new TreeMap<>(Map.ofEntries(
             Map.entry("BigQuery", D1_2), Map.entry("ClickHouse", D1_2), Map.entry("Databricks", D1_2),
-            Map.entry("DuckDb", D1_2_SCAN_ORDER_RAW), Map.entry("H2", D1_2), Map.entry("MariaDb", D1_2),
+            Map.entry("DuckDb", D1_2_RAW), Map.entry("H2", D1_2), Map.entry("MariaDb", D1_2),
             Map.entry("MongoDb", D1_2_MONGO), Map.entry("MySql", D1_2), Map.entry("Postgres", D1_2_RAW),
             Map.entry("SQLite", withRow22(D1_2)), Map.entry("Snowflake", D1_2), Map.entry("Trino", D1_2)));
 

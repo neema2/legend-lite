@@ -1947,7 +1947,9 @@ final class ArchitectureTest {
      *       on every door);</li>
      *   <li>CONSTANT: a text the compiler folds from what is written, no SQL computes it;</li>
      *   <li>DIALECT, SETTINGS, TEST DATA, ROUTE: the edge's own statements, which carry no value's text;</li>
-     *   <li>ORDER: legend-engine's H2 scan order on the corpus lanes (a measured step of its own, part B);</li>
+     *   <li>(ORDER, legend-engine's H2 scan order on the corpus lanes, edge.StableScanOrder: none since 2026-11-30,
+     *       part B's B9 (the user: "okay lets fail that test - seems like a bad test to depend on without
+     *       ordering"): the scan-order imitation deleted; the corpus lanes compare the database's own order);</li>
      *   <li>OPEN: presentation still composed in SQL, each named with what moves it to Java (none since part B's B8a,
      *       2026-11-30, when the last, legend-engine's result JSON, moved to the edge's Java).</li>
      * </ul>
@@ -1974,8 +1976,10 @@ final class ArchitectureTest {
             java.util.Map.entry("com.legend.edge.EngineDatabaseSettings", "SETTINGS"),
             java.util.Map.entry("com.legend.edge.TestDataRoutes", "TEST DATA"),
             java.util.Map.entry("com.legend.edge.TestDataFetches", "TEST DATA"),
-            java.util.Map.entry("com.legend.edge.PureV1Routes", "ROUTE"),
-            java.util.Map.entry("com.legend.edge.StableScanOrder", "ORDER"));
+            java.util.Map.entry("com.legend.edge.PureV1Routes", "ROUTE"));
+            // (com.legend.edge.StableScanOrder, the one ORDER entry: 2026-11-30, part B's B9 (the user: "okay lets fail
+            // that test - seems like a bad test to depend on without ordering"): the scan-order imitation deleted; a
+            // shrink)
             // (com.legend.edge.EngineResultEnvelopes, the one OPEN entry -- legend-engine's result serializer composed by
             // the database and read back through parseJSON: deleted 2026-11-30, part B's B8a, the user's "put JSON and
             // helper reach first in B": the JSON is printed in Java at the edge from the query's typed rows and walked
@@ -2022,18 +2026,20 @@ final class ArchitectureTest {
     }
 
     /** No class of the edge rewrites the product's SQL after it is lowered (part A of step 8, 2026-11-30: the spelling
-     *  hook and its last pass are deleted), but for legend-engine's H2 scan order on the corpus lanes, which orders
-     *  rows and writes no text ({@code EDGE_SQL}'s ORDER), and two rewrites of legend-engine's printed plan, which is
-     *  never run (PLAN TEXT: the IN protocol's temporary table, a plan variable's placeholder). */
+     *  hook and its last pass are deleted), but for two rewrites of legend-engine's printed plan, which is never run
+     *  (PLAN TEXT: the IN protocol's temporary table, a plan variable's placeholder). (Legend-engine's H2 scan order on
+     *  the corpus lanes, StableScanOrder, the third: 2026-11-30, part B's B9 (the user: "okay lets fail that test -
+     *  seems like a bad test to depend on without ordering"): the scan-order imitation deleted.) */
     /** THE EDGE'S DIALECTS OVERRIDE ONLY WHAT IS NAMED HERE, both ways (the top-down audit of step 8's part A,
      *  2026-11-30, finding 3: {@link #noEdgeClassRewritesTheProductsSql} forbids a rewrite pass, but an edge dialect
      *  overriding a render arm -- a Float's text, a cast -- would write presentation SQL with nothing red). Each of
      *  PureText's dialects subclasses the product's dialect for its database; what it declares is the raw statement's
-     *  spelling (DuckDB, Postgres), legend-engine's H2 scan order on the corpus lanes (DuckDB, {@code EDGE_SQL}'s
-     *  ORDER) and SQLite's refusal of Decimal arithmetic, and nothing else. A new override is named here with its
-     *  reason, or it is the product's. */
+     *  spelling (DuckDB, Postgres) and SQLite's refusal of Decimal arithmetic, and nothing else (DuckDB's
+     *  {@code scanOrderPasses}, legend-engine's H2 scan order on the corpus lanes: 2026-11-30, part B's B9 (the user:
+     *  "okay lets fail that test - seems like a bad test to depend on without ordering"): the scan-order imitation
+     *  deleted). A new override is named here with its reason, or it is the product's. */
     private static final java.util.Map<String, java.util.Set<String>> EDGE_DIALECT_OVERRIDES = java.util.Map.of(
-            "com.legend.edge.PureText$DuckDb", java.util.Set.of("raw", "scanOrderPasses"),
+            "com.legend.edge.PureText$DuckDb", java.util.Set.of("raw"),
             "com.legend.edge.PureText$Postgres", java.util.Set.of("raw"),
             "com.legend.edge.PureText$SQLite", java.util.Set.of("refusesDecimalArithmetic"));
 
@@ -2066,7 +2072,9 @@ final class ArchitectureTest {
     void noEdgeClassRewritesTheProductsSql() {
         noClasses()
             .that().resideInAPackage("com.legend.edge")
-            .and().haveNameNotMatching("com\\.legend\\.edge\\.(StableScanOrder|InProtocol|PlanVariables)(\\$.*)?")
+            // (StableScanOrder left this pattern 2026-11-30, part B's B9 (the user: "okay lets fail that test - seems
+            // like a bad test to depend on without ordering"): the scan-order imitation deleted)
+            .and().haveNameNotMatching("com\\.legend\\.edge\\.(InProtocol|PlanVariables)(\\$.*)?")
             .should().beAssignableTo(com.legend.sql.SqlRewriter.class)
             .as("no class of the edge rewrites the product's SQL after it is lowered (part A of step 8, 2026-11-30)")
             .check(CORE_AND_EDGE_CLASSES);
@@ -4564,7 +4572,8 @@ final class ArchitectureTest {
             java.util.Map.entry("com.legend.probe.Shadow.SEEN", StaticKind.MEASUREMENT),
             java.util.Map.entry("com.legend.probe.Shadow.TABLES", StaticKind.MEASUREMENT),
             java.util.Map.entry("com.legend.probe.Shadow.ROWS", StaticKind.MEASUREMENT),
-            java.util.Map.entry("com.legend.edge.StableScanOrder.FIRINGS", StaticKind.MEASUREMENT),
+            // (com.legend.edge.StableScanOrder.FIRINGS, a MEASUREMENT: 2026-11-30, part B's B9 (the user: "okay lets
+            // fail that test - seems like a bad test to depend on without ordering"): the scan-order imitation deleted)
             java.util.Map.entry("com.legend.sql.dialect.SQLite.MONTHS", StaticKind.CONSTANT_ARRAY),
             java.util.Map.entry("com.legend.sql.dialect.SQLite.DAYS", StaticKind.CONSTANT_ARRAY),
             java.util.Map.entry("com.legend.sql.dialect.SqliteDigests.MD5_K", StaticKind.CONSTANT_ARRAY),
@@ -4598,7 +4607,8 @@ final class ArchitectureTest {
     void staticStateIsConstantOrRegistered() throws Exception {
         java.util.List<String> violations = new java.util.ArrayList<>();
         java.util.Set<String> seen = new java.util.TreeSet<>();
-        // the edge's classes too (W6, 2026-11-16: StableScanOrder's census moved to com.legend.edge, its own jar)
+        // the edge's classes too (W6, 2026-11-16: StableScanOrder's census moved to com.legend.edge, its own jar; the
+        // class and its census went 2026-11-30, part B's B9, and the edge's classes stay checked)
         for (com.tngtech.archunit.core.domain.JavaClass jc : CORE_AND_EDGE_CLASSES) {
             Class<?> cls = loadedOrFound(jc.getName(), ArchitectureTest.class.getClassLoader(), violations);
             if (cls == null) {

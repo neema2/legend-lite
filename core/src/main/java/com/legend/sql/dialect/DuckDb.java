@@ -764,8 +764,8 @@ public class DuckDb extends AnsiSqlRenderer {
     protected java.util.List<com.legend.sql.SqlRewriter> passes() {
         // carrier strategies FIRST (base contract), then this dialect's
         // structural rewrites
-        // (the engine's scan order, edge.StableScanOrder through the scanOrderPasses hook, ENGINE-CORPUS-COMPAT ONLY:
-        // deleted 2026-11-30, part B's B9 -- measured, 897 of the 898 corpus tests it fired for pass without it)
+        // (a statement carries no order it did not ask for, on every road: the corpus replay compares DuckDB's own
+        // order since the imitation of H2's scan order it once added here was deleted, 2026-11-30, part B's B9)
         java.util.List<com.legend.sql.SqlRewriter> ps =
                 new java.util.ArrayList<>(java.util.List.of(
                         new CarrierStrategies(CAPS),

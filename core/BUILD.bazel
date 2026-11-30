@@ -2676,14 +2676,15 @@ junit_test(
     size = "medium",
     # the product's guards (F's census line A5, 2026-11-17): every guardrail but the boundary's own, which read the
     # edge's jars and run in :guardrails_edge -- so this target carries no edge library and reads no edge jar. What the
-    # guards read (P3-05, A11): the declared source list (its files ride in its runfiles), the two single files and
-    # the product's jars
+    # guards read (P3-05, A11): the declared source list (its files ride in its runfiles), the one single file (the
+    # second, edge/PureText.java for TestLaneOrderGuardrailTest's switch pin: 2026-11-30, part B's B9 (the user: "okay
+    # lets fail that test - seems like a bad test to depend on without ordering"): the scan-order imitation deleted)
+    # and the product's jars
     data = [
         "BUILD.bazel",
         "edge_tests.bzl",
         "//gates:BUILD.bazel",
         "src/main/java/com/legend/compiler/spec/LiteralUnroll.java",
-        "src/main/java/com/legend/edge/PureText.java",
         ":guardrails_sources",
         ":product_jars",
     ],
@@ -2693,7 +2694,6 @@ junit_test(
         "-Dcore.edge_tests_bzl=$(rlocationpath edge_tests.bzl)",
         "-Dcore.gates_build_file=$(rlocationpath //gates:BUILD.bazel)",
         "-Dcore.literal_unroll=$(rlocationpath src/main/java/com/legend/compiler/spec/LiteralUnroll.java)",
-        "-Dcore.duckdb_dialect=$(rlocationpath src/main/java/com/legend/edge/PureText.java)",
         "-Dlegend.sources=$(rlocationpath :guardrails_sources)",
         "-Dlegend.product.jars=$(rlocationpath :product_jars)",
     ],
@@ -2716,11 +2716,11 @@ junit_test(
     # large (900 s): about 200 s alone, it reached medium's 300 s in CI's checks lane beside the lane's other targets
     # (PR #118 fix round, 2026-11-18)
     size = "large",
-    # exactly what the guards read (P3-05, A11): the declared source list (its files ride in its runfiles), the two
-    # single files, and the jar lists
+    # exactly what the guards read (P3-05, A11): the declared source list (its files ride in its runfiles), the one
+    # single file (edge/PureText.java, the second, went 2026-11-30, part B's B9: the scan-order imitation deleted), and
+    # the jar lists
     data = [
         "src/main/java/com/legend/compiler/spec/LiteralUnroll.java",
-        "src/main/java/com/legend/edge/PureText.java",
         ":authored_door_jars",
         ":build_time_jars",
         ":core_test_jar",
@@ -2735,11 +2735,10 @@ junit_test(
         ":guardrails_sources",
         ":product_jars",
     ],
-    # the two single files a guard reads, by runfiles path (Bazel workplan P1-05), and every file the source guards
+    # the one single file a guard reads, by runfiles path (Bazel workplan P1-05), and every file the source guards
     # read, as one declared list (SourceFiles, P3-27): no guard walks a directory
     jvm_flags = [
         "-Dcore.literal_unroll=$(rlocationpath src/main/java/com/legend/compiler/spec/LiteralUnroll.java)",
-        "-Dcore.duckdb_dialect=$(rlocationpath src/main/java/com/legend/edge/PureText.java)",
         "-Dlegend.sources=$(rlocationpath :guardrails_sources)",
         "-Dlegend.product.jars=$(rlocationpath :product_jars)",
         "-Dlegend.test.jars=$(rlocationpath :core_test_jar)",

@@ -8,18 +8,15 @@ import java.util.List;
 /**
  * Deterministic BASE-SCAN ordering for a query that asked for none —
  * the ONE owner of the "driving table's physical row order" key (user
- * design, 2026-08-29). Two consumers, two scopes:
- * <ul>
- *   <li>the ASSERT/VERDICT boundary ({@code CanonicalRenderSql}):
- *       results under assertion are deterministically ordered even
- *       when the test forgot to sort — a FEATURE of the assert
- *       surface, always on (positional reads over an unordered
- *       relation are otherwise semantically undefined);</li>
- *   <li>ENGINE-CORPUS-COMPAT ({@code StableScanOrder}, flag-gated):
- *       the engine's own tests rely on H2's implicit scan order —
- *       replaying them on DuckDB opts the HOST-channel statements in.
- *       The platform default stays order-honest.</li>
- * </ul>
+ * design, 2026-08-29). One consumer: the ASSERT/VERDICT boundary
+ * ({@code CanonicalRenderSql}, the test planner's {@code JudgePlans}):
+ * results under assertion are deterministically ordered even when the
+ * test forgot to sort — a FEATURE of the assert surface, always on
+ * (positional reads over an unordered relation are otherwise
+ * semantically undefined). The platform default stays order-honest.
+ * (A second, flag-gated consumer that imitated H2's implicit scan
+ * order for legend-engine's corpus replayed on DuckDB was deleted
+ * 2026-11-30, part B's B9: the corpus compares the database's order.)
  * Scope of the key (measured, not asserted): join trees — with or
  * without a subselect frame (batch 63: DuckDB's hash join reorders the
  * joined table's rows within a driving row; H2's nested loop does not)
