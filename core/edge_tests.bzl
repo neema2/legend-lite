@@ -71,7 +71,6 @@ EDGE_TEST_SRCS = [
     # census C1 (2026-11-17): a run whose style and hook disagree, refused by name
     "src/test/java/com/legend/ReferenceIntegrityTest.java",
     "src/test/java/com/legend/ResultWritersTest.java",
-    "src/test/java/com/legend/compiler/spec/MultiplicityStrictnessTest.java",
     "src/test/java/com/legend/edge/EngineSpansTest.java",
     # legend-pure's text of a relation in Java, each rule at the pinned sources' examples (stage B's B2b S1, 2026-11-24)
     "src/test/java/com/legend/edge/PureRelationTextTest.java",
@@ -137,7 +136,6 @@ EDGE_TEST_SRCS = [
     "src/test/java/com/legend/lowering/ReadThroughExecuteValuesTest.java",
     "src/test/java/com/legend/lowering/AggOrderNullPlacementTest.java",
     "src/test/java/com/legend/lowering/OptionalCollectionNullDropTest.java",
-    "src/test/java/com/legend/lowering/ToOneLaneTest.java",
     "src/test/java/com/legend/plan/RelationTypeJsonTest.java",
     "src/test/java/com/legend/planner/BoundaryLiteExportsTest.java",
     "src/test/java/com/legend/planner/BoundaryRequestsAreClosedTest.java",

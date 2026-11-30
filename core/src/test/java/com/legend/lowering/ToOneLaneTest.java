@@ -61,15 +61,8 @@ class ToOneLaneTest {
                         "Cannot cast a collection of size " + size + " to multiplicity [1]"),
                 "expected pure's size-" + size + " cast error for "
                         + query + ", got: " + ex.getMessage());
-        // the size itself is legend-pure's sentence's: the same query in the edge's style raises it, worded by the
-        // edge's formatter after the run (stage B's B1, 2026-11-20): the size the typed multiplicity states, else
-        // <computed> (D1, register S389) -- until B1 the edge's SQL wrote the size the database counted (the D part 1
-        // audit's S5, 2026-11-15)
-        var edge = assertThrows(Exception.class, () -> com.legend.testing.EdgeProgram.last(StorelessRuntime.with("",
-                Databases.PLATFORM), query, StorelessRuntime.RUNTIME, conn, com.legend.testing.EdgeProgram.upstream()));
-        String words = com.legend.edge.PureMessages.compile(edge);
-        assertTrue(words.contains("Cannot cast a collection of size " + size + " to multiplicity"),
-                "expected pure's size-" + size + " cast error at the edge for " + query + ", got: " + words);
+        // (the same query's size in the edge's words, after the run: ToOneLaneEdgeTest, compatibility/test-runner, which
+        // runs it as a test body at the edge's door -- step 9, 2026-11-30)
     }
 
     @Test
