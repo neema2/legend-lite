@@ -528,7 +528,9 @@ legend_java_library(
     # values (W8, 2026-11-16): legend-engine's and legend-pure's cell text (Presenter) reads a date's own value
     deps = ["//arrow_ipc", "//base", "//json", ":compiler", ":compiler_element_type", ":database", ":door", ":error",
             ":execution_plan", ":model", ":parser", ":plan", ":planner", ":protocol", ":lite_v1", ":result", ":sql",
-            ":sql_dialect", ":test_plan", ":testdatagen", ":testplan", ":values", ":setup", ":resolver", ":platform", ":lowering", ":lineage", ":builtin"],
+            ":sql_dialect", ":testdatagen", ":values", ":setup", ":resolver", ":platform", ":lowering", ":lineage", ":builtin"],
+    # (no :testplan, :test_plan: step 9's S3, 2026-11-30 -- the SQL-text assert's arm, the test-body door and the
+    # printed sides went to :edge_harness, the facet list came here; the shipped edge reaches no test library)
     # (no :testexec, :exec, :diagnostics: the compatibility appeals' run and their referee, census C2's of 2026-11-17,
     # went to :edge_harness, 2026-11-26, the edition program's step 9, slice 1 -- the shipped edge library reaches no
     # runtime library)
@@ -552,7 +554,12 @@ legend_java_library(
     # (2026-11-26, the edition program's step 9, slice 2: :database, :model, :sql and :sql_dialect, for the tests'
     # render target HarnessText -- the edge's styles with the harness's DuckDB and Postgres -- and the corpus's two
     # dialect hooks it installs, RawSqlBoundary and StableScanOrder, moved here from the edge's product sources)
-    deps = ["//base", "//json", ":database", ":diagnostics", ":edge", ":error", ":exec", ":execution_plan", ":model", ":sql", ":sql_dialect", ":test_plan", ":testexec"],
+    # (2026-11-30, step 9's S3: :builtin, :compiler, :compiler_element_type, :protocol, :result, :testplan and :values,
+    # for the SQL-text assert's arm, the test-body door and the printed sides, moved here from the edge's product sources;
+    # :test and :test_execution for the third audience, a legend-engine project's own tests, EngineProjectAudience)
+    deps = ["//base", "//json", ":builtin", ":compiler", ":compiler_element_type", ":database", ":diagnostics", ":edge",
+            ":error", ":exec", ":execution_plan", ":model", ":protocol", ":result", ":sql", ":sql_dialect", ":test",
+            ":test_execution", ":test_plan", ":testexec", ":testplan", ":values"],
 )
 
 # THE SHIPPED SERVER'S ROOT (phase D's D1.0b, 2026-11-12): lite's own server with legend-engine's API mounted beside

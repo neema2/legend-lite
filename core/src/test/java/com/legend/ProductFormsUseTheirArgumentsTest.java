@@ -451,8 +451,8 @@ class ProductFormsUseTheirArgumentsTest {
      *  record of a caller's inputs. */
     @Test
     void theStyleRecordsAreStyles() {
-        Set<Class<?>> hooks = new java.util.HashSet<>(com.legend.testplan.PlanStyleFacets.TWO_FORMS);
-        hooks.addAll(com.legend.testplan.PlanStyleFacets.KINDS);
+        Set<Class<?>> hooks = new java.util.HashSet<>(com.legend.edge.PlanStyleFacets.TWO_FORMS);
+        hooks.addAll(com.legend.edge.PlanStyleFacets.KINDS);
         for (String name : STYLE_RECORDS.keySet()) {
             Class<?> c = load(name);
             assertTrue(c.isRecord() && Arrays.stream(c.getRecordComponents()).anyMatch(rc -> hooks.contains(rc.getType())),

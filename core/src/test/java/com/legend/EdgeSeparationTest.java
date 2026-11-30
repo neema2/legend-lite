@@ -60,7 +60,7 @@ class EdgeSeparationTest {
             // EdgePureOnlyTexts, toRepresentation's since C5 step A, format's %r's since 2b)
             Map.entry("com.legend.testplan.EngineTestText", "C4"),
             Map.entry("com.legend.testplan.EngineTextPlanning", "C4"),
-            Map.entry("com.legend.testplan.PlanStyleFacets", "C4"));
+            Map.entry("com.legend.edge.PlanStyleFacets", "C4"));
     // (com.legend.testexec.PureAsserts, legend-pure's assert family: decisions only since C5's step B, its every word
     // the PureWords hook's -- mapped 2026-11-18, census J17, as CompatSpellingGuardTest.WORDED_BY_HOOK, whose check
     // reads its source; a dependency graph cannot see a string)
@@ -135,7 +135,7 @@ class EdgeSeparationTest {
             Map.entry("com.legend.planner.PlanTextRoutines -> com.legend.planner.UpstreamPlans",
                     "B2 HOOK-RULED 2026-11-17"),
             Map.entry("com.legend.testplan.BodyDriver -> com.legend.planner.UpstreamPlans", "B2 HOOK-RULED 2026-11-17"),
-            Map.entry("com.legend.testplan.PlanStyleFacets -> com.legend.planner.UpstreamPlans",
+            Map.entry("com.legend.edge.PlanStyleFacets -> com.legend.planner.UpstreamPlans",
                     "B2 HOOK-RULED 2026-11-17"),
             Map.entry("com.legend.testplan.Seeds -> com.legend.planner.UpstreamPlans", "B2 HOOK-RULED 2026-11-17"),
             // SeedSqlForms: the test planner's arm of legend-engine's setUpDataSQLs (toDDL.pure): it reads the call's
@@ -151,9 +151,9 @@ class EdgeSeparationTest {
             Map.entry("com.legend.lowering.JsonEmission -> com.legend.lowering.ResultEnvelopes",
                     "B5 HOOK-RULED 2026-11-17"),
             Map.entry("com.legend.planner.PlanEnv -> com.legend.lowering.ResultEnvelopes", "B5 HOOK-RULED 2026-11-17"),
-            Map.entry("com.legend.testplan.PlanStyleFacets -> com.legend.lowering.ResultEnvelopes",
+            Map.entry("com.legend.edge.PlanStyleFacets -> com.legend.lowering.ResultEnvelopes",
                     "B5 HOOK-RULED 2026-11-17"),
-            Map.entry("com.legend.testplan.PlanStyleFacets -> (stands in a product package)",
+            Map.entry("com.legend.edge.PlanStyleFacets -> (stands in a product package)",
                     "C4 HOOK-RULED 2026-11-17"),
             // B8 (i), 2026-11-17: the texts only legend-pure writes, a hook from birth -- the interface, and the
             // product's code that only asks the style for it with the call's refusal (the lowering, its rules, the
@@ -167,7 +167,7 @@ class EdgeSeparationTest {
             // the style's text facets as the lowering's static helpers read them (B8, the Styled seam, 2026-11-17)
             Map.entry("com.legend.lowering.Styled -> com.legend.lowering.PureOnlyTexts", "B8 HOOK-RULED 2026-11-17"),
             Map.entry("com.legend.planner.PlanEnv -> com.legend.lowering.PureOnlyTexts", "B8 HOOK-RULED 2026-11-17"),
-            Map.entry("com.legend.testplan.PlanStyleFacets -> com.legend.lowering.PureOnlyTexts",
+            Map.entry("com.legend.edge.PlanStyleFacets -> com.legend.lowering.PureOnlyTexts",
                     "B8 HOOK-RULED 2026-11-17"),
             // C4, the engine-text assert's arm (the orchestrator's ruling of 2026-11-17): EngineTestText a bare hook (its
             // records top-level, its gates the edge's), asked only where the style judges engine text
@@ -177,7 +177,7 @@ class EdgeSeparationTest {
             // user's ruling of 2026-11-19 ~20:45 ("Approved to move guards down"))
             Map.entry("com.legend.testplan.EngineTestText -> (stands in a product package)", "C4 HOOK-RULED 2026-11-17"),
             Map.entry("com.legend.testplan.EngineTextPlanning -> (stands in a product package)", "C4 HOOK-RULED 2026-11-17"),
-            Map.entry("com.legend.testplan.PlanStyleFacets -> com.legend.testplan.EngineTestText", "C4 HOOK-RULED 2026-11-17"),
+            Map.entry("com.legend.edge.PlanStyleFacets -> com.legend.testplan.EngineTestText", "C4 HOOK-RULED 2026-11-17"),
             Map.entry("com.legend.testplan.EngineTextGates -> com.legend.testplan.EngineTestText", "C4 HOOK-RULED 2026-11-17"));
 
     // ---- the guards ---------------------------------------------------------------------------------------------

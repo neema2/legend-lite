@@ -39,7 +39,7 @@ class HookRulingsAgreeTest {
      *  four criteria. */
     static final Map<String, String> RULED_NOT_HOOKS = Map.of(
             // the closed list of kind types (a final class of one field): HookRulingTest.theFacetRegistryHoldsNothingButItsList
-            "com.legend.testplan.PlanStyleFacets -> (stands in a product package)", "C4 HOOK-RULED 2026-11-17, the"
+            "com.legend.edge.PlanStyleFacets -> (stands in a product package)", "C4 HOOK-RULED 2026-11-17, the"
                     + " registry: HookRulingTest.theFacetRegistryHoldsNothingButItsList",
             // the listed facade, forwarding alone: JavaEvalLedgerTest's pin of 189 (193 until the dead defer overload
             // went, 2026-11-17), shrink-only
