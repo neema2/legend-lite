@@ -1,7 +1,7 @@
 // Copyright 2026 Legend Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-package com.legend.planner;
+package com.legend.testplan;
 
 /**
  * What the platform STATES about a resolved program before running it —
@@ -11,11 +11,12 @@ package com.legend.planner;
  * contexts seed inline CSV test data (a session-isolation fact), and
  * whether it calls a verdict function (an assert the statement channel
  * adjudicates). Computed by {@link #of} in ONE typing pass, for the
- * compiler's effect question ({@link Compiler#hasStatementEffects}) and the
+ * compiler's effect question ({@code Compiler#hasStatementEffects}, which asks
+ * the effect scan itself since this record left the core) and the
  * test planner ({@code testplan.TestPlanner.facts}, whose record the test
  * plan carries: C5-J item 2, 2026-11-15; the compiler's public door to them
  * all, {@code Compiler.programFacts}, went with C5-J's last round, A3, once
- * no caller was left).
+ * no caller was left). The test planner's since step 9's S9 (2026-11-30; {@code planner.ProgramFacts} until then).
  */
 public record ProgramFacts(boolean effects, boolean seedsInlineCsv, boolean verdicts,
         java.util.Set<String> seedsStores, String shape) {

@@ -16,7 +16,6 @@ import com.legend.compiler.spec.typed.TypedSpec;
 import com.legend.error.NotImplementedException;
 import com.legend.executionplan.ExecutionPlan;
 import com.legend.planner.BodyPlanner;
-import com.legend.planner.ConnectionLets;
 import com.legend.planner.FramePlanner;
 import com.legend.planner.LetPlanner;
 import com.legend.planner.PlanAllocations;

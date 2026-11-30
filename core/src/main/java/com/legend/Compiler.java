@@ -1,7 +1,6 @@
 package com.legend;
 
 import com.legend.planner.CrossStoreGuard;
-import com.legend.planner.ProgramFacts;
 
 import com.legend.compiler.KnowledgeLayer;
 import com.legend.compiler.ModelBuilder;
@@ -909,12 +908,18 @@ public final class Compiler {
     public static boolean hasStatementEffects(
             com.legend.protocol.spec.ValueSpecification resolved,
             ModelContext ctx) {
-        // the platform's facts about the program ({@link ProgramFacts}), in one typing pass; programFacts, the public
-        // door that answered them all, went 2026-11-15 (C5-J's last round, A3): the PCT runner reads them off its test
-        // plan, and no caller was left
-        // a reading of the program's facts, no compile check: the door that admitted the program checks its code
+        // the effect scan itself, statement by statement (step 9's S9, 2026-11-30: until then the planner's
+        // ProgramFacts.of(...).effects(), a record the test planner keeps): a reading of the program, no compile check --
+        // the door that admitted the program checks its code
         SpecCompiler specs = new SpecCompiler(ctx, com.legend.compiler.spec.CrossTypeRule.AS_WRITTEN);
-        return ProgramFacts.of(specs.typeQueryBody(resolved), specs).effects();
+        java.util.Map<com.legend.model.FunctionId, Boolean> memo = new java.util.HashMap<>();
+        boolean effects = false;
+        for (com.legend.compiler.spec.typed.TypedSpec s : specs.typeQueryBody(resolved)) {
+            // every statement scanned, as the facts' one pass scanned them
+            effects |= com.legend.compiler.spec.StatementEffects.containsEffect(s, specs, memo)
+                    || com.legend.compiler.spec.StatementEffects.containsTdgGenerator(s);
+        }
+        return effects;
     }
 
 

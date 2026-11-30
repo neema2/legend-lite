@@ -230,7 +230,7 @@ public final class TestPlanner {
         return plan;
     }
 
-    /** The body's facts as data (C5-J item 2, 2026-11-15): the planner's {@link com.legend.planner.ProgramFacts}
+    /** The body's facts as data (C5-J item 2, 2026-11-15): the planner's {@link ProgramFacts}
      *  over the body as its caller gave it, before any rewrite -- a test-data generator's planning, an unread let made
      *  the statement it binds, an assert lifted -- what a test runner reads of a body. {@link #plan(TypedQuery,
      *  String, PlanningOptions)} states them first and the test plan carries that record
@@ -239,7 +239,7 @@ public final class TestPlanner {
     public static com.legend.testexecutionplan.BodyFacts facts(TypedQuery given) {
         // planning, refused inside a run on its own -- never by the typing it happens to start (the C5-J audit's nit)
         com.legend.base.RunScope.planning("state a test body's facts");
-        com.legend.planner.ProgramFacts f = com.legend.planner.ProgramFacts.of(given.body(), given.specs());
+        ProgramFacts f = ProgramFacts.of(given.body(), given.specs());
         return new com.legend.testexecutionplan.BodyFacts(f.effects(), f.seedsInlineCsv(), f.verdicts(), f.shape());
     }
 

@@ -1577,8 +1577,8 @@ final class ArchitectureTest {
             "lowering.PlatformRegistrations#current()", "com.legend.Compiler com.legend.probe.Shadow",
             "planner.CrossStoreGuard#check(java.util.List, com.legend.compiler.element.ModelContext, "
                     + "java.lang.String)", "com.legend.Compiler",
-            "planner.ProgramFacts#of(java.util.List, com.legend.compiler.spec.SpecCompiler)", "com.legend.Compiler",
-            "planner.ProgramFacts#effects()", "com.legend.Compiler",
+            // (planner.ProgramFacts#of and #effects(), from com.legend.Compiler: gone 2026-11-30, step 9's S9 -- the record
+            // is the test planner's, and Compiler.hasStatementEffects asks the compiler's effect scan itself)
             "planner.QueryDoor#refuseRawSql(java.util.List, com.legend.compiler.spec.SpecCompiler)",
             "com.legend.Compiler",
             // (the PCT runner's reads of ProgramFacts -- effects, seedsInlineCsv, shape, verdicts -- went 2026-11-15, C5-J
@@ -2656,7 +2656,7 @@ final class ArchitectureTest {
      *  they hand out (the compiled model, a program's facts) and take (the test planner's options). */
     private static final java.util.Set<String> PLANNING_API = java.util.Set.of("com.legend.Compiler",
             "com.legend.TypedQuery", "com.legend.HeldModels", "com.legend.compiler.element.ModelContext",
-            "com.legend.compiler.element.PureModelContext", "com.legend.planner.ProgramFacts",
+            "com.legend.compiler.element.PureModelContext", "com.legend.testplan.ProgramFacts",
             "com.legend.testplan.PlanningOptions", "com.legend.platform.Feature",
             // lite's own planning options beside the engine's flags (PlanOption: the tests' deterministic as-of), a
             // planning input as Feature is (the timeseries branch's, S156; added at main's merge (#92), 2026-11-09)
