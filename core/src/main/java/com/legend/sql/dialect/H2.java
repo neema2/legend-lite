@@ -751,7 +751,7 @@ public class H2 extends AnsiSqlRenderer {
             case COSH -> writer.function("cosh", c.args());
             case TANH -> writer.function("tanh", c.args());
             case REGEXP_EXTRACT_ALL -> writer.function("regexp_extract_all", c.args());
-            case REGEXP_REPLACE -> writer.function("regexp_replace", c.args());
+            case REGEXP_REPLACE -> regexpReplace(writer, c);
             case MAP_FROM_LISTS -> writer.function("map", c.args());
             case MAP_FROM_ENTRIES -> writer.function("map_from_entries", c.args());
             case MAP_EXTRACT -> writer.function("map_extract", c.args());
@@ -1650,5 +1650,42 @@ public class H2 extends AnsiSqlRenderer {
             return "CAST('-0.0' AS DOUBLE PRECISION)";
         }
         return Double.isFinite(v) ? "CAST(" + Double.toString(v) + " AS DOUBLE PRECISION)" : super.floatLiteral(v);
+    }
+
+    /** The {@code REGEXP_REPLACE} arm of the call switch: the call's options are DuckDB's, as every dialect reads them
+     *  (MariaDb's, SQLite's and Postgres's arms) -- {@code 'g'} every match, {@code 'i'} and {@code 'c'} the case.
+     *  H2's {@code REGEXP_REPLACE} replaces every match and takes the case as its own flags ({@code 'i'}, {@code 'c'}):
+     *  a call without {@code 'g'}, the first match alone, has no H2 spelling and is refused by name (until 2026-11-30 the
+     *  options were passed as H2's flags, and H2 refuses a {@code 'g'}: the edge's {@code parseJSON} failed on every H2
+     *  lane, part B's B8). */
+    private SqlWriter regexpReplace(SqlWriter writer, SqlExpr.Call c) {
+        List<SqlExpr> a = c.args();
+        String options = "";
+        if (a.size() > 3) {
+            if (!(a.get(3) instanceof SqlExpr.StringLit o)) {
+                throw new DialectCapability("regexp_replace options that are no literal reached H2");
+            }
+            options = o.value();
+        }
+        boolean global = false;
+        String flags = "";
+        for (char o : options.toCharArray()) {
+            switch (o) {
+                case 'g' -> global = true;
+                case 'i' -> flags = "i";
+                case 'c' -> flags = "c";
+                default -> throw new DialectCapability("regexp_replace option '" + o + "' reached H2");
+            }
+        }
+        if (!global) {
+            throw new DialectCapability("a regexp_replace of the first match alone reached H2, whose REGEXP_REPLACE"
+                    + " replaces every match");
+        }
+        writer.append("REGEXP_REPLACE(").expr(a.get(0), 0).append(", ").expr(a.get(1), 0).append(", ")
+                .expr(a.get(2), 0);
+        if (!flags.isEmpty()) {
+            writer.append(", '" + flags + "'");
+        }
+        return writer.append(")");
     }
 }

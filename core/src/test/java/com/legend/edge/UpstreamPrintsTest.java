@@ -639,7 +639,9 @@ class UpstreamPrintsTest {
             + " the edge")
     void aWalkOverTheResultJson() throws Exception {
         com.legend.compiler.element.ModelContext ctx = ctx();
-        String let = "|let q = {n:Integer[1] | " + REL + "->filter(r | $r.id > $n)};"
+        // (the query carries its ->from(), as upstream's string entry requires: every branch its own)
+        String let = "|let q = {n:Integer[1] | " + REL + "->filter(r | $r.id > $n)->from("
+                + com.legend.testbackend.StorelessRuntime.RUNTIME + ")};"
                 + " let json = meta::legend::executeLegendQuery($q, [pair('n', 1)], []);"
                 + " let result = $json" + RESULT + "->meta::json::toCompactJSONString();";
         String golden = "{\"columns\":[\"id\",\"name\"],\"rows\":[{\"values\":[2,\"B\"]}]}";
@@ -675,7 +677,8 @@ class UpstreamPrintsTest {
     void throughAHelper() throws Exception {
         com.legend.compiler.element.ModelContext ctx = com.legend.Compiler.compileModel(
                 com.legend.testbackend.StorelessRuntime.with(HELPER_MODEL, com.legend.database.Databases.PLATFORM));
-        String q = "{n:Integer[1] | " + REL + "->filter(r | $r.id > $n)->select(~name)}";
+        String q = "{n:Integer[1] | " + REL + "->filter(r | $r.id > $n)->select(~name)->from("
+                + com.legend.testbackend.StorelessRuntime.RUNTIME + ")}";
         com.legend.TypedQuery marked = UpstreamPrints.marked(typed(ctx, "|let q1 = " + q + ";"
                 + " t::values($q1, [pair('n', 0)], ['A', 'B']);"
                 + " let q2 = " + q + "; t::values($q2, [pair('n', 1)], ['B']);"));
