@@ -27,7 +27,7 @@ public final class Databases {
      *  (a {@code ModelStore}'s JSON, instances): its own in-process engine (SEMANTICS_REGISTER S27, decision D3). */
     public static final DatabaseType PLATFORM = DatabaseType.DuckDB;
 
-    // (REPLAY_REFEREE, the database the SQL-text replay referee runs on: the test runner's since step 9's S7, 2026-11-30 --
+    // (REPLAY_REFEREE, the database the SQL-text replay runs on: the test runner's since step 9's S7, 2026-11-30 --
     // testplan.RefereeCopy.DATABASE)
 
     /** A {@code DatabaseType} by its Pure enum name ({@code meta::relational::runtime::DatabaseType.DB2} → DB2).

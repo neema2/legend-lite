@@ -46,7 +46,7 @@ final class LambdaBinding {
      * function's ONE list's element, so comparator BODIES lower
      * element-stamped (dispatch is frozen at construction — witness
      * the NonStandardFunction toString comparators). ROSTER = the
-     * exhaustive same-element (T,T)->_ signature sweep of both referee
+     * exhaustive same-element (T,T)->_ signature sweep of both reference
      * trees (2026-08-25): removeDuplicates, sort, and contains — the
      * audit's found regression. contains' convention is
      * eval($value, $x) — needle FIRST — and over a mixed list the element parameter IS the tagged element

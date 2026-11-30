@@ -1104,7 +1104,7 @@ public final class CanonicalRenderSql {
      * keeps JSON-native kinds faithful: number-int/number-frac/string/
      * boolean; erased kinds — temporals and Decimals travel as their
      * JSON forms — canon as what the carrier holds, matching the host
-     * referee's decode of the same wire; the kind-tagged carrier that
+     * judge's decode of the same wire; the kind-tagged carrier that
      * retires this blindness is F10 proper). Arrays/objects mark
      * {@link #TREE_MARKER} — decline, never guess. */
     static SqlExpr anyJsonCanon(SqlExpr v) {

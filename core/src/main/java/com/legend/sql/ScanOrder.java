@@ -42,7 +42,7 @@ public final class ScanOrder {
 
     /** {@link #stabilize(SqlQuery)} inside a statement whose CTEs are named by {@code frames}: a table source that
      *  names one of them is that frame, not a base-table scan -- it has no rowid (the plan path program's step 6,
-     *  2026-10-18: a verdict statement's one-row sides, and the referee's parsed CTE text, reference their CTEs as
+     *  2026-10-18: a verdict statement's one-row sides, and the SQL-text replay's parsed CTE text, reference their CTEs as
      *  table sources, and the key over them failed on DuckDB once the statements' CTEs stood at the head). */
     public static SqlQuery stabilize(SqlQuery q, java.util.Set<String> frames) {
         if (!(q instanceof SqlSelect s)) {

@@ -41,7 +41,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * renderer (a column reference knows whether its name is PHYSICAL —
  * DDL-owned, bare-unless-special — or DERIVED — query-invented,
  * quoted like the engine spells every alias). Receipts: all four
- * consumers probed green on THIS session (referee sweep
+ * consumers probed green on THIS session (replay sweep
  * census-byte-identical; h2 lane 1369; PCT DuckDB + PCT h2modern).
  */
 public final class H2Connector implements DatabaseConnector, DatabaseConnector.NamedMemory {

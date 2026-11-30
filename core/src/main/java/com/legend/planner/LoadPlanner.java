@@ -433,7 +433,7 @@ public final class LoadPlanner {
     /**
      * {@code statement}'s SEEDS as steps, each written for {@code dialect}'s database (B2a, 2026-11-11: the load
      * planner's, moved from the test planner's {@code Seeds.planned}; a plan's load is {@code CsvSeed.planned} of them,
-     * and the replay referee's copy the test runner's, made from the same steps -- step 9's S7, 2026-11-30): each
+     * and the SQL-text replay's copy the test runner's, made from the same steps -- step 9's S7, 2026-11-30): each
      * {@code from()}'s inline test
      * data and named runtime's declared data, then the program's {@code runtime}'s -- each runtime's once, and each
      * from()'s inline data once (the correctness audit's C3, 2026-11-10: a from()'s runtime that is the program's too was

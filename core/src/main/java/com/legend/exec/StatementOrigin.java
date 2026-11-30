@@ -17,8 +17,8 @@ import java.util.Map;
  * ran, and nothing computes with it): a label is its NAME. Exec declares its own here -- a load's statements, a
  * session's setup, the system database, a probe of the database's metadata, a program's statement on its own, and the
  * residual; a module above exec declares its labels where it lives (the test runner's in {@code testexec.TestRun},
- * the referee's in the edge's harness), so exec names no caller. It was a closed enum of fifteen until then, seven of
- * them the test runner's or the referee's and four dead. Nothing decides by a label but {@link #under}, over exec's own
+ * the SQL-text replay's in the compatibility harness), so exec names no caller. It was a closed enum of fifteen until then, seven of
+ * them the test runner's or the SQL-text replay's and four dead. Nothing decides by a label but {@link #under}, over exec's own
  * two.
  */
 public record StatementOrigin(String name) {

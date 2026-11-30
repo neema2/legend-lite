@@ -93,7 +93,7 @@ public final class FramePlanner {
         // machinery serves it whole. Plan TEXT is engine-text and
         // never executes here (single-compiler tenet). Non-traceable
         // plans and non-empty parametersValues WALL counted
-        // (values-binding is the §5 referee-binding cut, later).
+        // (values-binding is the §5 values-binding cut, later).
         if (PlatformTypes
                 .EXECUTION_PLAN_EXECUTE.equals(
                         ec.callee().qualifiedName())) {
@@ -114,7 +114,7 @@ public final class FramePlanner {
                             && pv.elements().isEmpty())) {
                 throw new NotImplementedException(
                         "plan-execute: parametersValues binding pending"
-                                + " (the referee-binding cut)");
+                                + " (the values-binding cut)");
             }
             ec = pb;
         }
@@ -265,7 +265,7 @@ public final class FramePlanner {
             // root rows (its from / where over the root table's physical
             // columns) as a CTE standing for the class's mapped extent; every
             // reader ranges over that extent. The fold stays the frame's plan
-            // of record (activity, the SQL-text referee). Any other chain or
+            // of record (activity, the SQL-text replay). Any other chain or
             // pipeline shape stays pasted.
             BodyPlanner.Bare b = lower.apply(fc.chain());
             if (b != null) {
