@@ -209,7 +209,7 @@ class OneEqualityGuardTest {
      * comparison ({@code SideEqualities.grids}, which {@code ==} and {@code hasSameElements} of two tables plan
      * through {@code planner.RootComparison}); {@code assertEqWithinTolerance}, each column of
      * {@code assertTdsEquivalent} and what an {@code assertError}'s function raised by the product's condition
-     * ({@code VerdictQueries.withinTolerance}, {@code cellsAlike}, {@code raisedAs}; the user, 2026-11-29: "You need
+     * ({@code AssertConditions.withinTolerance}, {@code cellsAlike}, {@code raisedAs}; the user, 2026-11-29: "You need
      * to move all the asserts", then "Go"), recorded in
      * docs/records/edition-homework/step-6b/ONE-EQUALITY-BURNDOWN.md.
      */
@@ -259,7 +259,7 @@ class OneEqualityGuardTest {
             }
         }
         assertTrue(wrong.isEmpty(), "the test checker compares nothing of its own: an assert's verdict is the product's"
-                + " own function over the assert's sides (VerdictQueries builds the condition, SidePlanner lowers it)."
+                + " own function over the assert's sides (AssertConditions builds the condition, SidePlanner lowers it)."
                 + " Not on the named list:\n  " + String.join("\n  ", wrong));
     }
 

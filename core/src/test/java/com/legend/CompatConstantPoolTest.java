@@ -63,11 +63,11 @@ class CompatConstantPoolTest {
     static final Map<String, String> POOL_ONLY = Map.ofEntries(
             // the Pure class's name, borrowed (javac inlines PlatformTypes.TDS_NULL_FQN into each user's pool): the
             // register's PlatformTypes row (STAYS) is its one source; each user names the constant, not the spelling
-            // (Scalars and VerdictQueries too, whose own TDSNull rows count only their own literals: the review of
+            // (Scalars and AssertConditions too, whose own TDSNull rows count only their own literals: the review of
             // e62be0f430, 2026-11-17)
             Map.entry("com.legend.compiler.spec.LiteralUnroll | TDSNull", BORROWED_TDS_NULL_FQN),
             Map.entry("com.legend.compiler.spec.TdsDesugars | TDSNull", BORROWED_TDS_NULL_FQN),
-            Map.entry("com.legend.compiler.spec.VerdictQueries | TDSNull", BORROWED_TDS_NULL_FQN),
+            Map.entry("com.legend.compiler.spec.AssertConditions | TDSNull", BORROWED_TDS_NULL_FQN),
             Map.entry("com.legend.lowering.CollectionLanes | TDSNull", BORROWED_TDS_NULL_FQN),
             // (EqMember since 2026-11-29, the one-equality plan's phase 3: the membership rules, which name the
             // constant for a ^TDSNull()-typed needle, moved there whole from Scalars, whose pin went with them --

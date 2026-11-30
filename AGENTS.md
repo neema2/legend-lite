@@ -357,7 +357,7 @@
 > - **A test's verdict is the product's own answer** (the user, 2026-11-29: "the tests actually reflect and TEST
 >   what the product/platform actually does not its own implementation of what the product does (except the java
 >   host which is exactly explicitly that carved out exception as a check on the product)"): under the database
->   checker an assert is the Pure condition it means (`compiler.spec.VerdictQueries`), lowered by the product
+>   checker an assert is the Pure condition it means (`compiler.spec.AssertConditions`), lowered by the product
 >   (`planner.SidePlanner.over`, `overSides`) or planned as a side whose one Boolean the checker reads; the
 >   checker builds the failure's record and decides nothing. A move that exposes a wrong answer or an error on a
 >   database with lists is a product bug, fixed in the product; a refusal that is H2's own (no list functions) is

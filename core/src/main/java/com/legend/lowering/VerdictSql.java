@@ -136,11 +136,11 @@ public final class VerdictSql {
      *  in the condition, the column its ONE value rides the failure under, its plan, and its Pure type. */
     public record ValueSide(String name, String column, SqlQuery wrapped, Type kind) {
         /** An assert's two sides of one type, named as its condition names them
-         *  ({@code compiler.spec.VerdictQueries.EXPECTED}, {@code ACTUAL}), each under its failure column. */
+         *  ({@code compiler.spec.AssertConditions.EXPECTED}, {@code ACTUAL}), each under its failure column. */
         public static List<ValueSide> pair(SqlQuery expected, SqlQuery actual, Type kind) {
             return List.of(
-                    new ValueSide(com.legend.compiler.spec.VerdictQueries.EXPECTED, TYPED_EXPECTED, expected, kind),
-                    new ValueSide(com.legend.compiler.spec.VerdictQueries.ACTUAL, TYPED_ACTUAL, actual, kind));
+                    new ValueSide(com.legend.compiler.spec.AssertConditions.EXPECTED, TYPED_EXPECTED, expected, kind),
+                    new ValueSide(com.legend.compiler.spec.AssertConditions.ACTUAL, TYPED_ACTUAL, actual, kind));
         }
     }
 
@@ -678,10 +678,10 @@ public final class VerdictSql {
             SqlExpr ec = SqlExpr.Column.of("e", e.outputs(), "c" + i);
             SqlExpr ac = SqlExpr.Column.of("a", a.outputs(), "c" + i);
             SqlExpr cell = within.over(kinds.get(i), twoKinds.get(i), java.util.Map.of(
-                    com.legend.compiler.spec.VerdictQueries.EXPECTED, ec,
-                    com.legend.compiler.spec.VerdictQueries.ACTUAL, ac,
-                    com.legend.compiler.spec.VerdictQueries.TOLERANCE, tolerance,
-                    com.legend.compiler.spec.VerdictQueries.SECONDS, SqlExpr.Column.of("t", t1.outputs(), SINGLE)));
+                    com.legend.compiler.spec.AssertConditions.EXPECTED, ec,
+                    com.legend.compiler.spec.AssertConditions.ACTUAL, ac,
+                    com.legend.compiler.spec.AssertConditions.TOLERANCE, tolerance,
+                    com.legend.compiler.spec.AssertConditions.SECONDS, SqlExpr.Column.of("t", t1.outputs(), SINGLE)));
             if (cell == null) {
                 return null;
             }
@@ -991,7 +991,7 @@ public final class VerdictSql {
      * judged BY THE DATABASE -- nothing raised holds only where the assert expects upstream's own "nothing was raised"
      * text ({@code passesUnraised}, decided at planning; item 3's S8, Q-B); else {@code matches}, the PRODUCT's
      * condition over the raised message, line and column by their names (the assert as legend-pure defines it,
-     * {@code VerdictQueries.raisedAs}; until 2026-11-29 the judge's own {@code =} of each), an expected position
+     * {@code AssertConditions.raisedAs}; until 2026-11-29 the judge's own {@code =} of each), an expected position
      * ({@code position}) over a raise that carried none failing, as upstream's {@code si.line->toOne()} does -- the row
      * its verdict and the three raised values ({@link #errorSchema}), the run's record the host's builders'
      * ({@code AssertErrorRuns}). No word is in the statement.
@@ -1008,9 +1008,9 @@ public final class VerdictSql {
         SqlExpr m = SqlExpr.Column.of("o", mOut);
         SqlExpr l = SqlExpr.Column.of("o", lOut);
         SqlExpr c = SqlExpr.Column.of("o", cOut);
-        SqlExpr matched = matches.apply(java.util.Map.of(com.legend.compiler.spec.VerdictQueries.RAISED_MESSAGE, m,
-                com.legend.compiler.spec.VerdictQueries.RAISED_LINE, l,
-                com.legend.compiler.spec.VerdictQueries.RAISED_COLUMN, c));
+        SqlExpr matched = matches.apply(java.util.Map.of(com.legend.compiler.spec.AssertConditions.RAISED_MESSAGE, m,
+                com.legend.compiler.spec.AssertConditions.RAISED_LINE, l,
+                com.legend.compiler.spec.AssertConditions.RAISED_COLUMN, c));
         if (position) {
             // a position is its line and its column, both carried (AssertRecords.errorFailure reads the two)
             matched = SqlExpr.Call.of(SqlFn.AND, matched, SqlExpr.Call.of(SqlFn.AND, SqlExpr.Call.of(SqlFn.IS_NOT_NULL, l),

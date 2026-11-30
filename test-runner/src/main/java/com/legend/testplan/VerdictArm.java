@@ -62,7 +62,7 @@ interface VerdictArm {
             List<TypedSpec> letPrefix, SpecCompiler specs, BodyDriver.ExecEnv env,
             @com.legend.base.Nullable AssertVerdicts.SpliceHook hook);
 
-    /** A quantified assert that meets THE VECTOR CONTRACT (VerdictQueries.vectorContract): the
+    /** A quantified assert that meets THE VECTOR CONTRACT (AssertConditions.vectorContract): the
      * per-element assert is the predicate it means over a row source. The database arm plans the
      * vector and judges it in the fused statement; the host arm returns null (it fetches and
      * unrolls by design). 2026-09-22. */
@@ -75,7 +75,7 @@ interface VerdictArm {
             SpecCompiler specs, BodyDriver.ExecEnv env, @com.legend.base.Nullable AssertVerdicts.SpliceHook hook);
 
     /** A quantified EQUALITY judged element by element (the asserts-as-plan-nodes program, step 5, 2026-11-04):
-     *  {@code pairs} the operand pairs the database computes ({@code VerdictQueries.pairsVector}, one ordered value per
+     *  {@code pairs} the operand pairs the database computes ({@code AssertConditions.pairsVector}, one ordered value per
      *  element), {@code expected} and {@code actual} the operands' static facts; every element equal under the run's
      *  rules, a failure in upstream's words for the first element that is not. */
     TypedSide perElement(String name, TypedSpec pairs, com.legend.compiler.element.type.ExprType expected,

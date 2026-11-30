@@ -88,7 +88,7 @@ public final class DatabaseJudge {
         // aware: the EXPECTED side only, as TdsCompare.peerElementCanons) —
         // rewritten at plan time so the cell rides the literal channel as
         // the string 'TDSNull' the peer rule maps, never a JSON tree
-        eSpec = com.legend.compiler.spec.VerdictQueries.tdsNullSentinel(eSpec);
+        eSpec = com.legend.compiler.spec.AssertConditions.tdsNullSentinel(eSpec);
         BodyDriver.PlannedValue pe = BodyDriver.planValue(eSpec, letPrefix, specs, env, re, hook);
         BodyDriver.PlannedValue pa = BodyDriver.planValue(aSpec, letPrefix, specs, env, ra, hook);
         // a HOST-CONSTANT side is bound on the OTHER side's database (a
@@ -285,7 +285,7 @@ public final class DatabaseJudge {
      *  one: a view of its own type over it (never lowered: the side is bound, {@code Lowerer.overSides}); any other
      *  side as it is. */
     private static TypedSpec atMostOneView(TypedSpec side) {
-        return com.legend.compiler.spec.VerdictQueries.atMostOne(side);
+        return com.legend.compiler.spec.AssertConditions.atMostOne(side);
     }
 
     /** AN ASSERT OF TWO SIDES AS THE PRODUCT'S OWN COMPARISON OF THEM (step 6B's slice 6; each bucket as it moves,
@@ -299,10 +299,10 @@ public final class DatabaseJudge {
             BodyDriver.ExecEnv env, BodyDriver.ExecEnv runOn, boolean twoTypes) {
         TypedSpec expected = atMostOneView(eSpec);
         TypedSpec actual = atMostOneView(aSpec);
-        TypedSpec same = twoTypes ? com.legend.compiler.spec.VerdictQueries.sameOnlyWhereBothEmpty(expected, actual,
+        TypedSpec same = twoTypes ? com.legend.compiler.spec.AssertConditions.sameOnlyWhereBothEmpty(expected, actual,
                 specs) : canonicalOrder
-                ? com.legend.compiler.spec.VerdictQueries.sameElements(expected, actual, specs)
-                : com.legend.compiler.spec.VerdictQueries.sameSides(expected, actual, specs);
+                ? com.legend.compiler.spec.AssertConditions.sameElements(expected, actual, specs)
+                : com.legend.compiler.spec.AssertConditions.sameSides(expected, actual, specs);
         com.legend.lowering.SideEqualities.Compared compared = com.legend.lowering.SideEqualities.boundOnce(
                 ePlan, eKind, atMostOne(expected), aPlan, aKind, atMostOne(actual),
                 (e, a) -> overBound(same, expected, e, actual, a, env), keysOfObjects(eSpec, env),
@@ -376,8 +376,8 @@ public final class DatabaseJudge {
         com.legend.sql.SqlQuery ep = gridE ? column : we.plan();
         com.legend.sql.SqlQuery ap = gridE ? wa.plan() : column;
         // (the grid read as the list of its cells: a view of that type over it, the side bound to those cells)
-        TypedSpec eView = gridE ? com.legend.compiler.spec.VerdictQueries.valuesOf(eSpec, ck) : eSpec;
-        TypedSpec aView = gridE ? aSpec : com.legend.compiler.spec.VerdictQueries.valuesOf(aSpec, ck);
+        TypedSpec eView = gridE ? com.legend.compiler.spec.AssertConditions.valuesOf(eSpec, ck) : eSpec;
+        TypedSpec aView = gridE ? aSpec : com.legend.compiler.spec.AssertConditions.valuesOf(aSpec, ck);
         boolean kinded = ep.outputs().get(0).type() instanceof com.legend.sql.SqlType.Tagged
                 || ap.outputs().get(0).type() instanceof com.legend.sql.SqlType.Tagged;
         return theProductsComparison(name, wantEqual, eView, gridE ? ck : pk, aView, gridE ? pk : ck, ep, ap,
@@ -489,7 +489,7 @@ public final class DatabaseJudge {
             boolean canonicalJson, @com.legend.base.Nullable String enumFrame, List<TypedSpec> letPrefix,
             SpecCompiler specs, BodyDriver.ExecEnv env, @com.legend.base.Nullable AssertVerdicts.SpliceHook hook) {
         var rider = new com.legend.lowering.CanonRider(false, canonicalJson, enumFrame);
-        TypedSpec s = expected ? com.legend.compiler.spec.VerdictQueries.tdsNullSentinel(spec) : spec;
+        TypedSpec s = expected ? com.legend.compiler.spec.AssertConditions.tdsNullSentinel(spec) : spec;
         BodyDriver.PlannedValue pv = BodyDriver.planValue(s, letPrefix, specs, env, rider, hook);
         BodyDriver.WrappedSide w = pv.side() != null ? pv.side()
                 : constantSide(pv.answered(), s, rider, false, env, env);
@@ -553,13 +553,13 @@ public final class DatabaseJudge {
             // product's own count and the product's own ==, each side's value read once and riding the failure -- a
             // graph's root objects too, which the product counts (until then a member of the judge's own). The
             // collection was planned above only to be refused by name where it is no side (a relation, an envelope)
-            TypedSpec size = com.legend.compiler.spec.VerdictQueries.sizeOf(args.get(0), specs);
+            TypedSpec size = com.legend.compiler.spec.AssertConditions.sizeOf(args.get(0), specs);
             SideRows count = planSide(size, false, letPrefix, specs, env, hook);
             BodyDriver.WrappedSide counted = count.side();
             if (count.why() != null || counted == null) {
                 return unjudged(name, "the collection's size: " + (count.why() != null ? count.why() : "no value"));
             }
-            TypedSpec same = com.legend.compiler.spec.VerdictQueries.sameValue(args.get(1).info(), size.info(),
+            TypedSpec same = com.legend.compiler.spec.AssertConditions.sameValue(args.get(1).info(), size.info(),
                     !negated, specs);
             com.legend.lowering.VerdictSql.TypedRow typed = com.legend.lowering.VerdictSql.typedOverValues(
                     com.legend.lowering.VerdictSql.ValueSide.pair(n.side().plan(), counted.plan(), size.info().type()),
@@ -595,17 +595,17 @@ public final class DatabaseJudge {
                         ? r.kinds().get(0) : oneKind(r), sw.plan());
         com.legend.compiler.element.type.Type kind = rk != null ? rk : arg.info().type();
         SideRows empty = wantEmpty && !graphSide && !com.legend.compiler.element.type.PlatformTypes.isNil(kind) ? null
-                : planSide(com.legend.compiler.spec.VerdictQueries.holdsNothing(arg, specs), false, letPrefix, specs,
+                : planSide(com.legend.compiler.spec.AssertConditions.holdsNothing(arg, specs), false, letPrefix, specs,
                         env, hook);
         if (empty != null && (empty.why() != null || empty.side() == null)) {
             return unjudged(name, "the side's emptiness: " + (empty.why() != null ? empty.why() : "no value"));
         }
-        TypedSpec noneOf = com.legend.compiler.spec.VerdictQueries.holdsNothing(com.legend.compiler.spec.VerdictQueries
-                .boundSide(com.legend.compiler.spec.VerdictQueries.ACTUAL, kind, true), specs);
+        TypedSpec noneOf = com.legend.compiler.spec.AssertConditions.holdsNothing(com.legend.compiler.spec.AssertConditions
+                .boundSide(com.legend.compiler.spec.AssertConditions.ACTUAL, kind, true), specs);
         com.legend.lowering.VerdictSql.TypedRow typed = com.legend.lowering.VerdictSql.typedEmpty(
                 empty == null ? null : java.util.Objects.requireNonNull(empty.side()).plan(), sw.plan(), kind,
                 wantEmpty, graphSide, rk != null, list -> com.legend.planner.SidePlanner.over(noneOf,
-                        java.util.Map.of(com.legend.compiler.spec.VerdictQueries.ACTUAL, list), env.plan()));
+                        java.util.Map.of(com.legend.compiler.spec.AssertConditions.ACTUAL, list), env.plan()));
         if (typed != null) {
             // (an assertNotEmpty's failure names no value: the plain family's record reads none)
             return runTyped(name, typed, new com.legend.testexecutionplan.RootLoop.Report(!wantEmpty || rk != null
@@ -638,7 +638,7 @@ public final class DatabaseJudge {
         if (HostJudge.containsGap(coll, val)) {
             // a membership the host answers by the product's own (HostJudge.containsGap): the database's is the
             // same, so the two judges agree on the verdict and on its record
-            return databaseCondition(name, com.legend.compiler.spec.VerdictQueries.containsOf(coll, val, specs), !negated,
+            return databaseCondition(name, com.legend.compiler.spec.AssertConditions.containsOf(coll, val, specs), !negated,
                     letPrefix, specs, env, hook, com.legend.error.AssertKind.condition(!negated, null));
         }
         SideRows c = planSide(coll, false, letPrefix, specs, env, hook);
@@ -689,8 +689,8 @@ public final class DatabaseJudge {
             BodyDriver.ExecEnv env, com.legend.testexecutionplan.RootLoop.Family family, boolean twoTypes) {
         // (two types: no element is the value -- "both hold nothing" is false for a value that is there, and reads
         // both sides)
-        TypedSpec among = twoTypes ? com.legend.compiler.spec.VerdictQueries.sameOnlyWhereBothEmpty(coll, val, specs)
-                : com.legend.compiler.spec.VerdictQueries.containsOf(coll, val, specs);
+        TypedSpec among = twoTypes ? com.legend.compiler.spec.AssertConditions.sameOnlyWhereBothEmpty(coll, val, specs)
+                : com.legend.compiler.spec.AssertConditions.containsOf(coll, val, specs);
         com.legend.lowering.SideEqualities.Compared compared = com.legend.lowering.SideEqualities.boundOnce(
                 java.util.Objects.requireNonNull(c.side()).plan(), cKind, atMostOne(coll),
                 java.util.Objects.requireNonNull(v.side()).plan(), vKind, atMostOne(val), (list, one) -> {
@@ -740,7 +740,7 @@ public final class DatabaseJudge {
         }
         SideRows delta = planSide(targs.get(2), false, letPrefix, specs, env, hook);
         SideRows timeDelta = planSide(targs.size() == 4 ? targs.get(3)
-                : com.legend.compiler.spec.VerdictQueries.zeroLiteral(), false, letPrefix, specs, env, hook);
+                : com.legend.compiler.spec.AssertConditions.zeroLiteral(), false, letPrefix, specs, env, hook);
         com.legend.compiler.element.type.Type dk = numberKind(delta);
         com.legend.compiler.element.type.Type tk = numberKind(timeDelta);
         if (delta.why() != null || timeDelta.why() != null || dk == null || tk == null) {
@@ -753,7 +753,7 @@ public final class DatabaseJudge {
         var typed = com.legend.lowering.VerdictSql.typedTdsEquivalent(w1.plan(), s1, w2.plan(), s2,
                 java.util.Objects.requireNonNull(delta.side()).plan(),
                 java.util.Objects.requireNonNull(timeDelta.side()).plan(),
-                (ek, ak, bound) -> com.legend.planner.SidePlanner.over(com.legend.compiler.spec.VerdictQueries
+                (ek, ak, bound) -> com.legend.planner.SidePlanner.over(com.legend.compiler.spec.AssertConditions
                         .cellsAlike(ek, ak, dk, tk, twoTypes(ek, ak, env.ctx()), specs), bound, env.plan()));
         return typed == null ? unjudged(name, "tdsEquivalent: a grid whose plan names no cells") : runTyped(name,
                 typed, new com.legend.testexecutionplan.RootLoop.Report(
@@ -803,15 +803,15 @@ public final class DatabaseJudge {
         if (ek != null && ak != null && tk != null) {
             // THE CONDITION THE ASSERT MEANS, abs($e - $a) - abs($t) <= 0 (the user, 2026-11-29): of declared functions
             // and lowered by the product over the three sides, each read once; a side that holds no value fails
-            TypedSpec within = com.legend.compiler.spec.VerdictQueries.withinTolerance(ek, ak, tk, specs);
+            TypedSpec within = com.legend.compiler.spec.AssertConditions.withinTolerance(ek, ak, tk, specs);
             com.legend.lowering.VerdictSql.TypedRow typed = com.legend.lowering.VerdictSql.typedOverValues(List.of(
-                    new com.legend.lowering.VerdictSql.ValueSide(com.legend.compiler.spec.VerdictQueries.EXPECTED,
+                    new com.legend.lowering.VerdictSql.ValueSide(com.legend.compiler.spec.AssertConditions.EXPECTED,
                             com.legend.lowering.VerdictSql.TYPED_EXPECTED,
                             java.util.Objects.requireNonNull(e.side()).plan(), ek),
-                    new com.legend.lowering.VerdictSql.ValueSide(com.legend.compiler.spec.VerdictQueries.ACTUAL,
+                    new com.legend.lowering.VerdictSql.ValueSide(com.legend.compiler.spec.AssertConditions.ACTUAL,
                             com.legend.lowering.VerdictSql.TYPED_ACTUAL,
                             java.util.Objects.requireNonNull(a.side()).plan(), ak),
-                    new com.legend.lowering.VerdictSql.ValueSide(com.legend.compiler.spec.VerdictQueries.TOLERANCE,
+                    new com.legend.lowering.VerdictSql.ValueSide(com.legend.compiler.spec.AssertConditions.TOLERANCE,
                             "__t", java.util.Objects.requireNonNull(t.side()).plan(), tk)),
                     bound -> com.legend.lowering.VerdictSql.falseWhereNoValue(
                             com.legend.planner.SidePlanner.over(within, bound, env.plan())));
@@ -947,7 +947,7 @@ public final class DatabaseJudge {
                 return null;
             }
             if (family == com.legend.builtin.NativeFn.Verdict.ASSERT_EQ_WITHIN_TOLERANCE
-                    && com.legend.compiler.spec.VerdictQueries.unrollElements(source, letPrefix, env.ctx()) != null) {
+                    && com.legend.compiler.spec.AssertConditions.unrollElements(source, letPrefix, env.ctx()) != null) {
                 // a literal source (2026-11-04, the core program: every assert on its own merit): each element's assert
                 // judged as itself -- the spelled tokens rearranged, nothing computed -- each a row of the segment's
                 // statement, the first failing element's message upstream's own, as the host's row read words it
@@ -971,7 +971,7 @@ public final class DatabaseJudge {
                     return runTyped(fqn, typed, new com.legend.testexecutionplan.RootLoop.Report(
                             com.legend.testexecutionplan.RootLoop.Family.CONDITION, true, null, null,
                             com.legend.error.AssertKind.condition(family == com.legend.builtin.NativeFn.Verdict.ASSERT,
-                                    com.legend.compiler.spec.VerdictQueries.callerMessage(root)), -1), vector.on(env));
+                                    com.legend.compiler.spec.AssertConditions.callerMessage(root)), -1), vector.on(env));
                 }
             }
             // no typed form: refused by name (item 3's S4, the sentence rows' deletion, 2026-11-22)
@@ -989,7 +989,7 @@ public final class DatabaseJudge {
                 @com.legend.base.Nullable AssertVerdicts.SpliceHook hook) {
             // the operand pairs planned as any side the database computes (no canon over the pair itself: each
             // operand is spelled by its own kind inside the verdict); one statement, the first failing element's words
-            SideRows vector = planSide(com.legend.compiler.spec.VerdictQueries.judgedPairs(
+            SideRows vector = planSide(com.legend.compiler.spec.AssertConditions.judgedPairs(
                     (com.legend.compiler.spec.typed.TypedMap) pairs, twoTypes(expected.type(), actual.type(),
                             env.ctx()), specs), false, false, letPrefix, specs, env, hook);
             if (vector.side() == null) {
@@ -1034,7 +1034,7 @@ public final class DatabaseJudge {
                 @com.legend.base.Nullable AssertVerdicts.SpliceHook hook) {
             // bucket 5: the model's subtype relation IS instanceOf —
             // minted as the native call, judged as a condition
-            TypedSpec cond = com.legend.compiler.spec.VerdictQueries
+            TypedSpec cond = com.legend.compiler.spec.AssertConditions
                     .instanceOfCondition(args.get(0), args.get(1), specs);
             if (cond == null) {
                 return unjudged(name, "instanceOf: no two-argument native in the catalog");
@@ -1144,9 +1144,9 @@ public final class DatabaseJudge {
         // root order (unsorted chain — the collections leg).
         // the golden, through its let and the pretty-print natives
         // (identity up to whitespace), to the literal chain
-        String goldenText = com.legend.compiler.spec.VerdictQueries
+        String goldenText = com.legend.compiler.spec.AssertConditions
                 .stringToken(AssertVerdicts.chaseLets(
-                        com.legend.compiler.spec.VerdictQueries.throughJsonPrettyPrint(
+                        com.legend.compiler.spec.AssertConditions.throughJsonPrettyPrint(
                                 AssertVerdicts.chaseLets(args.get(0), letPrefix)), letPrefix));
         if (goldenText == null) {
             return unjudged(name, "json golden is not one literal (a join of literals is the database's: not planned)");
@@ -1161,7 +1161,7 @@ public final class DatabaseJudge {
             // the host judge's words for the same golden (com.legend.testexec.HostJudgments.jsonOf): a golden the rules refuse fails the test
             throw new IllegalStateException("golden JSON does not parse: " + malformed.getMessage(), malformed);
         }
-        TypedSpec actualJson = com.legend.compiler.spec.VerdictQueries
+        TypedSpec actualJson = com.legend.compiler.spec.AssertConditions
                 .throughJsonPrettyPrint(AssertVerdicts.chaseLets(args.get(1), letPrefix));
         // TYPED (item 3's S4, the last families): the document built with its keys sorted against the golden's canonical
         // text (the user's ruling, 2026-11-03: no [x] for x -- a document serialized otherwise than the engine
@@ -1171,19 +1171,19 @@ public final class DatabaseJudge {
         // a literal actual is read and canonicalized at planning as the golden is (a constant folded; the audit of
         // 946d16f2: its keys were compared in their written order); a computed one the database builds keys sorted
         TypedSpec writtenActual = actualJson;
-        String actualText = com.legend.compiler.spec.VerdictQueries.stringToken(actualJson);
+        String actualText = com.legend.compiler.spec.AssertConditions.stringToken(actualJson);
         if (actualText != null) {
             // (an actual that does not parse raises at planning, as a golden that does not parse does -- before the
             // body's earlier asserts, where the host raises at the assert's own turn: the audit of 3f2fe452, recorded)
-            actualJson = com.legend.compiler.spec.VerdictQueries.canonicalJsonGolden(JudgeJson.STRICT.read(actualText));
+            actualJson = com.legend.compiler.spec.AssertConditions.canonicalJsonGolden(JudgeJson.STRICT.read(actualText));
         }
         SideRows ja = planSide(actualJson, false, false, true, letPrefix, specs, env, hook);
         SideRows jw = planSide(writtenActual, false, false, false, letPrefix, specs, env, hook);
-        SideRows je = planSide(com.legend.compiler.spec.VerdictQueries.canonicalJsonGolden(goldenRead), true, false,
+        SideRows je = planSide(com.legend.compiler.spec.AssertConditions.canonicalJsonGolden(goldenRead), true, false,
                 false, letPrefix, specs, env, hook);
         boolean unordered = com.legend.compiler.spec.OrderView.of(args.get(1), letPrefix)
                 == com.legend.compiler.spec.OrderView.INCIDENTAL;
-        TypedSpec elements = unordered ? com.legend.compiler.spec.VerdictQueries.jsonRootElements(goldenRead) : null;
+        TypedSpec elements = unordered ? com.legend.compiler.spec.AssertConditions.jsonRootElements(goldenRead) : null;
         SideRows jr = elements == null ? null : planSide(elements, true, false, false, letPrefix, specs, env, hook);
         BodyDriver.WrappedSide a = ja.side();
         BodyDriver.WrappedSide w = jw.side();
@@ -1195,14 +1195,14 @@ public final class DatabaseJudge {
         // THE COMPARISON IS THE PRODUCT'S (the user, 2026-11-29): the two canonical texts by its == of two Strings;
         // an unordered root's elements by its hasSameElements of two lists of Strings. An ordered root, or a golden
         // that is no array: the canonical documents compared whole
-        TypedSpec eNode = com.legend.compiler.spec.VerdictQueries.boundSide(
-                com.legend.compiler.spec.VerdictQueries.EXPECTED,
+        TypedSpec eNode = com.legend.compiler.spec.AssertConditions.boundSide(
+                com.legend.compiler.spec.AssertConditions.EXPECTED,
                 com.legend.compiler.element.type.Type.Primitive.STRING, r != null);
-        TypedSpec aNode = com.legend.compiler.spec.VerdictQueries.boundSide(
-                com.legend.compiler.spec.VerdictQueries.ACTUAL,
+        TypedSpec aNode = com.legend.compiler.spec.AssertConditions.boundSide(
+                com.legend.compiler.spec.AssertConditions.ACTUAL,
                 com.legend.compiler.element.type.Type.Primitive.STRING, r != null);
-        TypedSpec same = r != null ? com.legend.compiler.spec.VerdictQueries.sameElements(eNode, aNode, specs)
-                : com.legend.compiler.spec.VerdictQueries.sameSides(eNode, aNode, specs);
+        TypedSpec same = r != null ? com.legend.compiler.spec.AssertConditions.sameElements(eNode, aNode, specs)
+                : com.legend.compiler.spec.AssertConditions.sameSides(eNode, aNode, specs);
         com.legend.lowering.VerdictSql.TypedRow typed = com.legend.lowering.VerdictSql.typedJson(e.plan(), a.plan(),
                 w.plan(), goldenText, r == null ? null : r.plan(),
                 (es, as) -> overBound(same, eNode, es, aNode, as, env));

@@ -218,10 +218,10 @@ public enum OrderView {
             }
             // unresolvable binding = an execution frame ($result): with the
             // splice in hand its values read IS the frame's chain (a
-            // compiler-minted read, VerdictQueries.valuesRead); without it,
+            // compiler-minted read, AssertConditions.valuesRead); without it,
             // a store query by construction
             if (hook != null) {
-                TypedSpec read = com.legend.compiler.spec.VerdictQueries.valuesRead(v);
+                TypedSpec read = com.legend.compiler.spec.AssertConditions.valuesRead(v);
                 TypedSpec chain = hook.apply(read, java.util.Set.of());
                 if (chain != read) {
                     return of(chain, lets, seen, hook);

@@ -89,10 +89,10 @@ class EdgeOnlyMembersTest {
             // line) and J31's residue, a declared parameter's multiplicity (QueryParameters)
             // re-measured on train 16 b836ff636f (2026-11-18, the GUARD stream): 25 rows closed by the train's landings --
             // E-Java's J40 (185d54a494: PlatformTypes' three DDL names, CanonicalDivergence#probeGridText, ReplayGates'
-            // three, VerdictQueries#extentSubset, ExecutionContext#withPostProcessors, PostProcessors#withNonExecutable,
+            // three, AssertConditions#extentSubset, ExecutionContext#withPostProcessors, PostProcessors#withNonExecutable,
             // PlanConnection#planText), F's J40 census (e92c465d: SqlTextInputs' seven, BodyPlanner#boundContext x2,
-            // TypedQuery#answersADiagnostic) and F's a55e1147 (VerdictQueries#text): the J40.CanonicalDivergence,
-            // J40.AssertVerdicts, J40.VerdictQueries, J40.ExecutionContext, J40.SqlTextInputs, J40.BodyPlanner and
+            // TypedQuery#answersADiagnostic) and F's a55e1147 (AssertConditions#text): the J40.CanonicalDivergence,
+            // J40.AssertVerdicts, J40.AssertConditions, J40.ExecutionContext, J40.SqlTextInputs, J40.BodyPlanner and
             // J40.TypedQuery lines go; one found: legend-engine's toSQL native's name, its reader moved with F's
             // SqlTextInputs to the edge
             // (PlatformTypes#TO_SQL: gone 2026-11-18 by F's J40.PlatformTypes commit -- the edge's SqlTextInputs names
@@ -463,7 +463,7 @@ class EdgeOnlyMembersTest {
     }
 
     /** Each public member of a product class in {@code classes} that the edge alone uses, TRANSITIVELY (the
-     *  orchestrator's ruling of 2026-11-18, (4): a use from a member that is itself edge-only is the edge's -- VerdictQueries'
+     *  orchestrator's ruling of 2026-11-18, (4): a use from a member that is itself edge-only is the edge's -- AssertConditions'
      *  fromWrapped, reached only through text(), which only the edge calls). Computed over every code unit and field of
      *  the product classes, private helpers and lambda bodies included, as a greatest fixpoint: start from every unit with
      *  a use, drop each one a product use reaches (an origin neither the edge nor a unit still held, a use of a unit by

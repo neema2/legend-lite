@@ -222,7 +222,7 @@ class CompatSpellingGuardTest {
             // its matcher reads (AssertError.java:62, CoreGen.java:350, assertError.pure:74): an assertError expecting it
             // passes, as upstream -- Pure's semantics, not a word; RULED by the user, Q-B ("Q-S8 okay", 2026-11-22)
             "testexecutionplan/HostJudgment.java | No error was thrown | 1 | RULED",
-            // (compiler/spec/VerdictQueries.java | Assert failed | STAYS: gone 2026-11-18, PR #118's fix round, N2 -- the
+            // (compiler/spec/AssertConditions.java | Assert failed | STAYS: gone 2026-11-18, PR #118's fix round, N2 -- the
             // user's R1, "For 118 r1-r3 are fine": the product's default is lite's own sentence; a vector assert with no
             // message fails in the run's words, legend-pure's "Assert failed" the edge's alone)
             // D1.6's compile messages, gone 2026-11-16 (W7 of docs/records/d-plan-2026-11-16.md): ModelIntegrity,

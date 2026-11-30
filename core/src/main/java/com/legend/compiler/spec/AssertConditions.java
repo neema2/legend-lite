@@ -19,19 +19,23 @@ import com.legend.compiler.spec.typed.TypedSpec;
 import java.util.List;
 
 /**
- * The K-arm verdict channel's QUERY SYNTHESIS (Invariant 7: minting
- * typed nodes is compiler work): the assert family's in-database
- * evaluations are BUILT here; {@code AssertVerdicts} fetches the
- * results and keeps the JUDGMENT host-side (Clause 2c — arguments
- * execute in the database, the verdict is World 1's). This class is the
- * seed of the canonical-render verdicts leg: when asserts move to
- * compiler-known canonical serialization with byte-compare, that
- * emission joins this owner.
+ * WHAT AN ASSERT MEANS, AS A TYPED CONDITION (the user, 2026-11-30: "asserts are a product feature, run by the test
+ * runner" -- AGENTS.md; {@code VerdictQueries} until then). An assert is a platform function: this class builds the
+ * typed condition each one means -- {@code assertEquals(e, a)} is {@code $a == $e}, the product's own comparison;
+ * {@code assertSize}, the product's {@code size}; {@code assertEqWithinTolerance}, legend-pure's arithmetic -- so the
+ * product plans and the database computes it like any query, the same on every database. Running a test -- reading the
+ * typed answer, deciding pass or fail, wording the failure, throwing -- is the test runner's, never this class's: it
+ * judges nothing and evaluates nothing (Invariant 7: minting typed nodes is compiler work). Its members are part of the
+ * core's contract with the test runner (the step-9 plan's D7, ruled the same day: "I think this matches").
+ *
+ * <p>Still here and not meaning: the quantified asserts' shapes (a {@code forAll} over a collection planned as one
+ * vector of conditions, a written list unrolled) and legend-engine's golden canons (a JSON golden's canonical text,
+ * {@code TDSNull}, {@code assertSameSQL}'s rows): the plan moves the canons to the compatibility door.
  */
-public final class VerdictQueries {
+public final class AssertConditions {
 
 
-    private VerdictQueries() {
+    private AssertConditions() {
     }
 
     /** {@code assertEquals(expected, actual)} as a typed call — the meaning

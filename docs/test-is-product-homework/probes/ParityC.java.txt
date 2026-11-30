@@ -75,7 +75,7 @@ final class ParityC {
 
     /** The product expression an assert means, or null where it has no one-expression form. */
     private static @com.legend.base.Nullable TypedSpec predicate(TypedSpec root, SpecCompiler specs) {
-        TypedSpec known = com.legend.compiler.spec.VerdictQueries.assertAsPredicate(root, specs);
+        TypedSpec known = com.legend.compiler.spec.AssertConditions.assertAsPredicate(root, specs);
         if (known != null) {
             return known;
         }

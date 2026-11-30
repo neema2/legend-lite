@@ -405,7 +405,7 @@ final class DatabaseAsserts implements TestDoor.Asserts {
         }
         // THE CONDITION THE ASSERT MEANS over what was raised (legend-pure's own definition; the user, 2026-11-29:
         // "move all the asserts"): the product's == of the two messages, the two lines, the two columns
-        TypedSpec as = com.legend.compiler.spec.VerdictQueries.raisedAs(ae.expected(), ae.line(), ae.column(), specs);
+        TypedSpec as = com.legend.compiler.spec.AssertConditions.raisedAs(ae.expected(), ae.line(), ae.column(), specs);
         ExecutionPlan.Node wrapper = JudgePlans.rowsPlan(com.legend.lowering.VerdictSql.assertError(
                 ae.line() != null || ae.column() != null, raised,
                 HostJudgment.AssertError.expectsUnraised(ae.expected()),

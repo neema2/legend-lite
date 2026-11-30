@@ -324,7 +324,7 @@ public final class SpecCompiler {
     }
 
     /** {@code call}, a comparison a planner builds for this query after it was typed (an assert's condition written
-     *  as the comparison it means, {@code VerdictQueries.assertAsPredicate}), as a call of the function this query's
+     *  as the comparison it means, {@code AssertConditions.assertAsPredicate}), as a call of the function this query's
      *  code compares by: the type-checker's choice, asked of it. Itself where it is no comparison of the
      *  families ({@code builtin.Comparisons}), where the query is lite's own, and for no call at all. */
     public @com.legend.base.Nullable TypedSpec asThisQueryCompares(@com.legend.base.Nullable TypedSpec call) {

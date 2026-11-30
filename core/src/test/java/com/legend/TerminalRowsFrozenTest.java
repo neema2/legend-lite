@@ -110,10 +110,10 @@ class TerminalRowsFrozenTest {
             // (compiler/spec/LambdaBodies.java | Assert failed | 1 | STAYS: gone 2026-11-23, item 3's S6 -- the user's Q-C =
             // C1 and Q-S6: an in-body guard with no message of its caller's raises its assert kind, a site the one catalog
             // words; the plan carries no sentence)
-            // (compiler/spec/VerdictQueries.java | Assert failed | 1 | STAYS: gone 2026-11-18, PR #118's fix round, N2 --
+            // (compiler/spec/AssertConditions.java | Assert failed | 1 | STAYS: gone 2026-11-18, PR #118's fix round, N2 --
             // the user's R1 ruling that day, "For 118 r1-r3 are fine": the product's default is lite's sentence, the
             // vector assert's worded by the run's words; legend-pure's "Assert failed" is the edge's alone)
-            // (compiler/spec/VerdictQueries.java | TDSNull | STAYS: gone from the register 2026-11-17 on d-stage c37207858,
+            // (compiler/spec/AssertConditions.java | TDSNull | STAYS: gone from the register 2026-11-17 on d-stage c37207858,
             // train 7's C-2 fix-forward)
             // generateSeedDataString's value (TestDataPlanner.seedString): STAYS, the orchestrator's ruling of 2026-11-17,
             // ratified by the user's R2 (2026-11-18, PR #118, "For 118 r1-r3 are fine"): stays for now; revisited as

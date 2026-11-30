@@ -4760,7 +4760,7 @@ final class ArchitectureTest {
      *       then {@code resolver.RawGridSchema} took GridProbe's probed
      *       roster through its {@code SchemaReferee}).</li>
      *   <li>Verdict-query synthesis is compiler emission —
-     *       {@code VerdictQueries} builds; {@code AssertVerdicts}
+     *       {@code AssertConditions} builds; {@code AssertVerdicts}
      *       fetches and judges, minting nothing.</li>
      * </ul>
      */

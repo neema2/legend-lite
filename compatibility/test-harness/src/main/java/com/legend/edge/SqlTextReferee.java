@@ -13,7 +13,7 @@ import java.util.List;
  * The SQL-text arm's referee residue (J33, 2026-11-18): the reads it mints over a Result (its first statement, the
  * formatting-stripped text, the activities), the referee's fixed parameter bindings, and the golden texts' shapes
  * (the chained-plan warning, the population statement, a text differing from its golden). Moved unchanged from
- * {@code compiler/spec/VerdictQueries} and {@code testexecutionplan/Verdicts}: only {@code SqlTextRuns} (the edge
+ * {@code compiler/spec/AssertConditions} and {@code testexecutionplan/Verdicts}: only {@code SqlTextRuns} (the edge
  * harness's) and {@link SqlTextVerdicts} call them, so they are the edge's.
  */
 public final class SqlTextReferee {
@@ -207,7 +207,7 @@ public final class SqlTextReferee {
                 && s.value() instanceof String str ? str : null;
     }
 
-    /** The verdict's read wrapped in {@code from(<mapping>)}, no bound context (moved from compiler.spec.VerdictQueries,
+    /** The verdict's read wrapped in {@code from(<mapping>)}, no bound context (moved from compiler.spec.AssertConditions,
      *  J33 narrowed, 2026-11-18). */
     public static TypedSpec fromWrapped(TypedSpec query,
             com.legend.compiler.spec.typed.TypedPackageableRef mapping) {
@@ -226,7 +226,7 @@ public final class SqlTextReferee {
     }
 
     /** A String literal as a typed node: a text the planner wrote, as a verdict step's constant side (the engine-text
-     *  arms' two texts, the test-is-the-product plan's M10b; moved from compiler.spec.VerdictQueries, J33's last member,
+     *  arms' two texts, the test-is-the-product plan's M10b; moved from compiler.spec.AssertConditions, J33's last member,
      *  GUARD's review G, 2026-11-18). */
     public static TypedSpec text(String text) {
         return new com.legend.compiler.spec.typed.TypedCString(text, scalar(Type.Primitive.STRING));

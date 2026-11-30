@@ -184,7 +184,7 @@ public final class AssertVerdicts {
             // the dual-golden root whose text arm declined is planned as its own meaning on our H2,
             // assertEquals(upgraded, actual) (planHost's rewrite): gated as that equality (DE5's second group, 2026-11-16:
             // the gate had looked for a verdict native on the helper's own name and refused four corpus bodies)
-            TypedSpec asEquals = com.legend.compiler.spec.VerdictQueries.assertEqualsOf(dual.args().get(1),
+            TypedSpec asEquals = com.legend.compiler.spec.AssertConditions.assertEqualsOf(dual.args().get(1),
                     dual.args().get(2), specs);
             return asEquals == null ? DatabaseGate.UNPLANNED
                     : gateOf(shape, asEquals, letPrefix, specs, env, rawHook);
@@ -268,7 +268,7 @@ public final class AssertVerdicts {
     static boolean renderedStatic(List<TypedSpec> args, List<TypedSpec> letPrefix) {
         java.util.function.UnaryOperator<TypedSpec> chase = s -> chaseLets(s, letPrefix);
         for (TypedSpec a : args.subList(0, 2)) {
-            var r = com.legend.compiler.spec.VerdictQueries.renderedSide(a, chase);
+            var r = com.legend.compiler.spec.AssertConditions.renderedSide(a, chase);
             if (r != null && r.grid() && !staticGrid(r.value()) && !rawGrid(r.value())) {
                 return false;
             }
@@ -343,7 +343,7 @@ public final class AssertVerdicts {
         if (lines != null) {
             bare = lines;
         }
-        TypedSpec unwrapped = com.legend.compiler.spec.VerdictQueries.distinctTrueWrapper(bare);
+        TypedSpec unwrapped = com.legend.compiler.spec.AssertConditions.distinctTrueWrapper(bare);
         if (unwrapped instanceof com.legend.compiler.spec.typed.TypedMap qm2) {
             TypedSide u = unrolled(qm2, letPrefix, specs, env, rawHook);
             if (u != null) {
@@ -364,7 +364,7 @@ public final class AssertVerdicts {
         // assert never yields false — it raises), so the forAll unrolls
         // exactly as the map form does
         com.legend.compiler.spec.typed.TypedMap forAllForm =
-                com.legend.compiler.spec.VerdictQueries.forAllAsQuantified(bare);
+                com.legend.compiler.spec.AssertConditions.forAllAsQuantified(bare);
         if (forAllForm != null) {
             TypedSide u = unrolled(forAllForm, letPrefix, specs, env, rawHook);
             if (u != null) {
@@ -393,7 +393,7 @@ public final class AssertVerdicts {
             // actual) — adjudicated as that verdict, never as a standing
             // call for some other route to catch
             if (hroot.args().size() == 3) {
-                TypedSpec asEquals = com.legend.compiler.spec.VerdictQueries
+                TypedSpec asEquals = com.legend.compiler.spec.AssertConditions
                         .assertEqualsOf(hroot.args().get(1), hroot.args().get(2), specs);
                 if (asEquals != null) {
                     return adjudicate(asEquals, letPrefix, specs, env, rawHook);
@@ -477,7 +477,7 @@ public final class AssertVerdicts {
                 if (HostJudge.readerGap(args.get(0), args.get(1))) {
                     // a shape the host answers by the product's own comparison (HostJudge.readerGap): the database's
                     // is the same, so the two judges agree on the verdict and on its record
-                    yield DatabaseJudge.databaseCondition(name, com.legend.compiler.spec.VerdictQueries.sameSides(
+                    yield DatabaseJudge.databaseCondition(name, com.legend.compiler.spec.AssertConditions.sameSides(
                             args.get(0), args.get(1), specs), wantEqual, letPrefix, specs, env, hook,
                             com.legend.error.AssertKind.condition(wantEqual, null));
                 }
@@ -528,7 +528,7 @@ public final class AssertVerdicts {
                 }
                 if (HostJudge.sameElementsGap(args.get(0), args.get(1))) {
                     // (as the host: HostJudge.sameElementsGap)
-                    yield DatabaseJudge.databaseCondition(name, com.legend.compiler.spec.VerdictQueries.sameElements(
+                    yield DatabaseJudge.databaseCondition(name, com.legend.compiler.spec.AssertConditions.sameElements(
                             args.get(0), args.get(1), specs), true, letPrefix, specs, env, hook,
                             com.legend.error.AssertKind.condition(true, null));
                 }
@@ -822,7 +822,7 @@ public final class AssertVerdicts {
                     && bare instanceof TypedUserCall hroot && hroot.args().size() == 3) {
                 // the arm is TOTAL (adjudicate): where no text arm applies, the function's own meaning on our H2 is
                 // assertEquals(upgraded, actual), planned as that verdict
-                TypedSpec asEquals = com.legend.compiler.spec.VerdictQueries.assertEqualsOf(hroot.args().get(1),
+                TypedSpec asEquals = com.legend.compiler.spec.AssertConditions.assertEqualsOf(hroot.args().get(1),
                         hroot.args().get(2), specs);
                 if (asEquals == null) {
                     unplanned(bare, specs, "dual-golden rewrite declined: " + shapeOf(bare));
@@ -874,7 +874,7 @@ public final class AssertVerdicts {
                 if (HostJudge.readerGap(args.get(0), args.get(1))) {
                     // a shape the host's rows do not carry (HostJudge.readerGap): the assert is the comparison it
                     // means -- the product's own (the clean equality, 2026-11-28)
-                    yield HostJudge.planCondition(name, com.legend.compiler.spec.VerdictQueries.sameSides(args.get(0),
+                    yield HostJudge.planCondition(name, com.legend.compiler.spec.AssertConditions.sameSides(args.get(0),
                             args.get(1), specs), wantEqual, hook);
                 }
                 // the engine-text arm declining is no decline of the assert: the generic path below plans most such
@@ -916,7 +916,7 @@ public final class AssertVerdicts {
                 if (HostJudge.sameElementsGap(args.get(0), args.get(1))) {
                     // containers that hold an object, and Lists (the host's rows have no order over a List): the
                     // assert is the comparison it means, the product's own
-                    yield HostJudge.planCondition(name, com.legend.compiler.spec.VerdictQueries.sameElements(
+                    yield HostJudge.planCondition(name, com.legend.compiler.spec.AssertConditions.sameElements(
                             args.get(0), args.get(1), specs), true, hook);
                 }
                 // two grids: their rows as a multiset, the columns checked (step 4's review, M5, 2026-11-24)
@@ -935,7 +935,7 @@ public final class AssertVerdicts {
             // until 2026-11-29 only the positive one asked it, and assertNotContains compared the printed records)
             case ASSERT_CONTAINS, ASSERT_NOT_CONTAINS -> args.size() < 2 || !exactlyOneValue(args.get(1)) ? null
                     : HostJudge.containsGap(args.get(0), args.get(1)) ? HostJudge.planCondition(name,
-                            com.legend.compiler.spec.VerdictQueries.containsOf(args.get(0), args.get(1), specs),
+                            com.legend.compiler.spec.AssertConditions.containsOf(args.get(0), args.get(1), specs),
                             fn == NativeFn.Verdict.ASSERT_CONTAINS, hook)
                     : fn == NativeFn.Verdict.ASSERT_CONTAINS ? HostJudge.planContains(args, env, hook)
                     : HostJudge.negated(HostJudge.planContains(args, env, hook), "NOT_CONTAINS");
@@ -1191,14 +1191,14 @@ public final class AssertVerdicts {
     /** The quantified shapes the walk's {@link #adjudicate} meets, in its order: {@code xs->map(x|<assert>)} under the
      *  distinct/true wrappers, bare, or {@code xs->forAll(x|<assert>)}; null for any other root. */
     static com.legend.compiler.spec.typed.@com.legend.base.Nullable TypedMap quantifiedForm(TypedSpec bare) {
-        if (com.legend.compiler.spec.VerdictQueries.distinctTrueWrapper(bare)
+        if (com.legend.compiler.spec.AssertConditions.distinctTrueWrapper(bare)
                 instanceof com.legend.compiler.spec.typed.TypedMap qm) {
             return qm;
         }
         if (bare instanceof com.legend.compiler.spec.typed.TypedMap qm) {
             return qm;
         }
-        return com.legend.compiler.spec.VerdictQueries.forAllAsQuantified(bare);
+        return com.legend.compiler.spec.AssertConditions.forAllAsQuantified(bare);
     }
 
     /** A quantified assert's shape as the walk's unroll reads it: the source through the lets and the one substitution
@@ -1248,7 +1248,7 @@ public final class AssertVerdicts {
         // createTableRowIdentifiers: each outer element's inner map is
         // itself a quantified assert, adjudicated recursively
         boolean nestedQuantified = root instanceof com.legend.compiler.spec.typed.TypedMap
-                || com.legend.compiler.spec.VerdictQueries.forAllAsQuantified(root) != null;
+                || com.legend.compiler.spec.AssertConditions.forAllAsQuantified(root) != null;
         if (!nestedQuantified && (fqn == null || !fqn.startsWith(PKG))) {
             return null;
         }
@@ -1263,16 +1263,16 @@ public final class AssertVerdicts {
         } else if (root instanceof TypedNativeCall rn && rn.args().size() >= 2) {
             literalMessage = rn.args().get(1) instanceof com.legend.compiler.spec.typed.TypedCString;
         }
-        // THE VECTOR CONTRACT (VerdictQueries.vectorContract, 2026-09-22): a per-element assert
+        // THE VECTOR CONTRACT (AssertConditions.vectorContract, 2026-09-22): a per-element assert
         // is the predicate it means; over a row source, row-local, with a literal message, the
         // vector is planned and judged in the fused statement (zip = a join on the row number,
         // forAll = no failing row). The unroll — which FETCHES a zip arm's cells into
         // Java to spell them as literals — stays the road for everything else.
         TypedSpec vectorPredMap = null;
         if (!nestedQuantified && lam.body().size() == 1 && fqn != null) {
-            TypedSpec pred = com.legend.compiler.spec.VerdictQueries.assertAsPredicate(root, specs);
-            if (pred != null && com.legend.compiler.spec.VerdictQueries.vectorContract(source, lam, root, pred)) {
-                vectorPredMap = com.legend.compiler.spec.VerdictQueries.predicateVectorOver(source, qm, lam, pred);
+            TypedSpec pred = com.legend.compiler.spec.AssertConditions.assertAsPredicate(root, specs);
+            if (pred != null && com.legend.compiler.spec.AssertConditions.vectorContract(source, lam, root, pred)) {
+                vectorPredMap = com.legend.compiler.spec.AssertConditions.predicateVectorOver(source, qm, lam, pred);
             }
         }
         boolean simplePredicate = !nestedQuantified && fqn != null && lam.body().size() == 1
@@ -1292,7 +1292,7 @@ public final class AssertVerdicts {
             return null;
         }
         List<TypedSpec> args = com.legend.compiler.spec.typed.Calls.argsOf(sh.root());
-        return args.size() != 2 ? null : com.legend.compiler.spec.VerdictQueries.pairsVector(sh.source(), sh.lam(),
+        return args.size() != 2 ? null : com.legend.compiler.spec.AssertConditions.pairsVector(sh.source(), sh.lam(),
                 args.get(0), args.get(1), env.ctx());
     }
 
@@ -1322,10 +1322,10 @@ public final class AssertVerdicts {
         if (sh.simplePredicate()) {
             return null;
         }
-        // the elements are compiler-owned SYNTHESIS (VerdictQueries, Invariant 7) over LITERAL tokens alone: a zip
+        // the elements are compiler-owned SYNTHESIS (AssertConditions, Invariant 7) over LITERAL tokens alone: a zip
         // arm the database would answer is the vector form's above, never fetched here (the seam program's step
         // after S2f, 2026-10-30; the unroll rearranges spelled tokens and reads nothing)
-        List<TypedSpec> elements = com.legend.compiler.spec.VerdictQueries
+        List<TypedSpec> elements = com.legend.compiler.spec.AssertConditions
                 .unrollElements(sh.source(), letPrefix, env.ctx());
         if (elements == null) {
             // any other source: the per-element form, the operands computed by the database (step 5)
@@ -1341,7 +1341,7 @@ public final class AssertVerdicts {
         VerdictBatch batch = env.verdictBatch();
         for (int index = 0; index < elements.size(); index++) {
             TypedSpec element = elements.get(index);
-            List<TypedSpec> reduced = com.legend.compiler.spec.VerdictQueries
+            List<TypedSpec> reduced = com.legend.compiler.spec.AssertConditions
                     .unrolledElement(specs, letPrefix, sh.lam(), element, rawHook);
             List<TypedSpec> lets = new java.util.ArrayList<>(
                     reduced.subList(0, reduced.size() - 1));
@@ -1453,7 +1453,7 @@ public final class AssertVerdicts {
                 return new VectorPlan(new HostAssert(listenerName(bare), vectorFamily(sh), true,
                         HostJudge.planAllRows(vectorFamily(sh), sh.vectorPredMap(), true,
                                 com.legend.error.AssertKind.condition(family == NativeFn.Verdict.ASSERT,
-                                        com.legend.compiler.spec.VerdictQueries.callerMessage(sh.root())), hook)));
+                                        com.legend.compiler.spec.AssertConditions.callerMessage(sh.root())), hook)));
             }
             if (family == NativeFn.Verdict.ASSERT_EQUALS || family == NativeFn.Verdict.ASSERT_EQ_WITHIN_TOLERANCE) {
                 // row by row on the host, planned (2026-11-04, the core program): the zip's arms or the relation
@@ -1470,14 +1470,14 @@ public final class AssertVerdicts {
             List<TypedSpec> aargs = com.legend.compiler.spec.typed.Calls.argsOf(sh.root());
             com.legend.error.ErrorRecord failure = com.legend.error.AssertKind.condition(family == NativeFn.Verdict.ASSERT,
                     aargs.size() >= 2 && aargs.get(1) instanceof com.legend.compiler.spec.typed.TypedCString cs ? cs.value() : null);
-            TypedSpec predMap = com.legend.compiler.spec.VerdictQueries.predicateVector(qm, sh.lam(), aargs.get(0));
+            TypedSpec predMap = com.legend.compiler.spec.AssertConditions.predicateVector(qm, sh.lam(), aargs.get(0));
             boolean truth = family == NativeFn.Verdict.ASSERT;
             // the family the walk's arm fetched under was the root's FQN, and it counted no family at all (its census
             // row is new with this item, one spelling for both vector forms: the bare name)
             return new VectorPlan(new HostAssert(listenerName(bare), vectorFamily(sh), truth,
                     HostJudge.planAllRows(vectorFamily(sh), predMap, truth, failure, hook)));
         }
-        List<TypedSpec> elements = com.legend.compiler.spec.VerdictQueries.unrollElements(sh.source(), letPrefix,
+        List<TypedSpec> elements = com.legend.compiler.spec.AssertConditions.unrollElements(sh.source(), letPrefix,
                 env.ctx());
         if (elements == null) {
             // any other source: the per-element form, the operands computed by the database (step 5)
@@ -1491,7 +1491,7 @@ public final class AssertVerdicts {
         }
         List<Unrolled> out = new ArrayList<>(elements.size());
         for (TypedSpec element : elements) {
-            List<TypedSpec> reduced = com.legend.compiler.spec.VerdictQueries.unrolledElement(specs, letPrefix,
+            List<TypedSpec> reduced = com.legend.compiler.spec.AssertConditions.unrolledElement(specs, letPrefix,
                     sh.lam(), element, rawHook);
             List<TypedSpec> lets = new ArrayList<>(reduced.subList(0, reduced.size() - 1));
             TypedSpec root = reduced.get(reduced.size() - 1);
@@ -1540,9 +1540,9 @@ public final class AssertVerdicts {
                     + " expressions are not modeled");
         }
         // the predicate vector, computed in the database — SYNTHESIS is
-        // compiler-owned (VerdictQueries, Invariant 7); the judgment
+        // compiler-owned (AssertConditions, Invariant 7); the judgment
         // below stays host-side (Clause 2c)
-        TypedSpec predMap = com.legend.compiler.spec.VerdictQueries
+        TypedSpec predMap = com.legend.compiler.spec.AssertConditions
                 .predicateVector(qm, lam, aargs.get(0));
         return arm(env).quantified(fqn, predMap, qfn == NativeFn.Verdict.ASSERT, failure, letPrefix, specs, env,
                 hook);
@@ -1566,7 +1566,7 @@ public final class AssertVerdicts {
             BodyDriver.WrappedSide side) {
         var d = com.legend.compiler.element.type.Type.schemaView(side.shapeInfo().type());
         return d == null || d.columns().size() > side.plan().outputs().size() ? d : com.legend.compiler
-                .spec.VerdictQueries.wireDecidedKinds(d, side.plan().outputs().subList(0, d.columns().size()));
+                .spec.AssertConditions.wireDecidedKinds(d, side.plan().outputs().subList(0, d.columns().size()));
     }
 
     /** Whether a side is STATICALLY table-shaped (its declared result

@@ -909,7 +909,7 @@ public final class SideEqualities {
     /**
      * A quantified equality judged element by element, TYPED (item 3's S4): {@code judged}'s rows, each element one
      * {@code {first, second}} struct in the source's order -- {@code first} the PRODUCT's answer whether the
-     * element's two operands are the same ({@code VerdictQueries.judgedPairs}; nothing is compared here), {@code second}
+     * element's two operands are the same ({@code AssertConditions.judgedPairs}; nothing is compared here), {@code second}
      * the two operands, a {@code {first, second}} struct. The verdict that none fails, and where one does, the FIRST
      * failing element's zero-based index and its two operands ride the failure. Null where the struct states no
      * field types.
@@ -1286,7 +1286,7 @@ public final class SideEqualities {
      * whether the query defines both tables' order), each cell by its column's type -- its rows numbered where
      * the plan defines their order ({@link SideOrdinal}). The two tables' columns have the same names ({@link
      * #columnsDiffer}, answered by the caller from the types alone), and each side's columns are given with the kinds
-     * its plan's outputs decide ({@code compiler.spec.VerdictQueries.wireDecidedKinds}, the caller's too: the lowering
+     * its plan's outputs decide ({@code compiler.spec.AssertConditions.wireDecidedKinds}, the caller's too: the lowering
      * reaches no compiler class but the typed tree's). Null where a side's plan does not carry exactly its declared
      * columns, or a column has no typed comparison.
      */

@@ -63,8 +63,7 @@ class TestMachineryLedgerTest {
      *  section 1.3, less the three that stay; measured by bytecode in
      *  {@code docs/records/step-9-homework/rebaseline-8a2c6641e/}). Finish: 0 (slices S5, S10). */
     private static final List<String> TEST_ONLY_IN_CORE = List.of(
-            "compiler/spec/VerdictQueries.java", "compiler/spec/LineageTreeLines.java",
-            "compiler/spec/AssertMessages.java", "compiler/spec/AssertLift.java",
+            "compiler/spec/LineageTreeLines.java",
             "lowering/VerdictSql.java",
             "lowering/CanonRider.java", "sql/ScanOrder.java", "sql/JsonKeyOrder.java", "planner/SidePlanner.java",
             "planner/PlanningObserver.java",
@@ -85,8 +84,13 @@ class TestMachineryLedgerTest {
     // 13 -> 12 files, 3,641 -> 3,366 lines (2026-11-30, step 9's S10): lowering/HostSideBatch (275), the host judge's
     // side batch, read by the test planner alone (testplan/HostSideBatching), moved to testplan/ -- moved, not deleted;
     // the lowering's SideOrdinal opened its ordinal column and defined() to it
-    private static final int TEST_ONLY_FILES = 12;
-    private static final int TEST_ONLY_LINES = 3_366;
+    // 12 -> 9 files, 3,366 -> 2,279 lines (2026-11-30, step 9's S10, a RECLASSIFICATION by the user's ruling, not a move:
+    // "asserts are a product feature, run by the test runner" -- AGENTS.md's tenet of that name, "Yes love it" -- and the
+    // typed condition an assert means is a product entry, part of the core's contract with the test runner, the plan's
+    // D7, "I think this matches"): compiler/spec/AssertConditions (VerdictQueries until the ruling, 900), AssertMessages
+    // (130) and AssertLift (57) are the compiler's definition of a platform function, not test machinery
+    private static final int TEST_ONLY_FILES = 9;
+    private static final int TEST_ONLY_LINES = 2_279;
 
     /** Count 3: the compatibility edge's classes that exist for running tests (plan section 1.4): the SQL-text
      *  assert's arm, the corpus's two dialect hooks, the test-body door. The edge itself stays in the core (decision

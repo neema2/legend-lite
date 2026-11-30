@@ -45,7 +45,10 @@ class OneEqualityLedgerTest {
             "lowering/HeldKinds.java", "lowering/VerdictSql.java", "planner/RootComparison.java",
             "planner/SidePlanner.java", "testplan/DatabaseJudge.java", "testplan/JudgmentFacts.java",
             "testplan/AssertVerdicts.java", "compiler/spec/EqualityClasses.java",
-            "compiler/spec/LiteCrossTypeRule.java", "compiler/spec/VerdictQueries.java",
+            "compiler/spec/LiteCrossTypeRule.java",
+            // compiler/spec/VerdictQueries, renamed (2026-11-30, step 9's S10, the user's tenet "asserts are a product
+            // feature, run by the test runner"): a path move, its lines counted here as before, no pin moved
+            "compiler/spec/AssertConditions.java",
             "sql/dialect/SameValuesForm.java",
             // the comparison families (step 6B, slice 7, T1, 2026-11-28): which functions are comparisons
             "builtin/Comparisons.java");
@@ -118,7 +121,7 @@ class OneEqualityLedgerTest {
     // stale; against the landed code (13,644) the count is down 698. The 23 are in the phase's report to the user;
     // the checker's own decisions are phase 2's deletion.
     // 12,946 -> 12,793 (2026-11-29, the plan's phase 2, its first deletion: the members nothing called --
-    // VerdictQueries.assertMessage and csvCells, VerdictSql's second row-canons builder -- and the flags no caller
+    // AssertConditions.assertMessage and csvCells, VerdictSql's second row-canons builder -- and the flags no caller
     // ever set: a checker side's canon-text order, Float value column and Decimal-by-value reading, a grid side's
     // Float columns and its toCSV empty-is-NULL reading, the literal channel of a side's rows. No statement moves).
     // 12,793 -> 12,773 (the same day, phase 2's second deletion: the test checker's own statement of which two plain
@@ -174,7 +177,7 @@ class OneEqualityLedgerTest {
     // that should be in the product?"): the database checker's own reading of a side's canon texts as rows
     // (DatabaseJudge.SideRows.rows, VerdictSql.sideRows, canonRows, canonRowsLayered, gridRowCanons, Side,
     // projectionOf, rowsOf) had no caller once every assert was the product's condition; deleted.
-    // 12,188 -> 12,186 (2026-11-30, the landing audit's fixes): VerdictQueries.contained, a copy of containsOf,
+    // 12,188 -> 12,186 (2026-11-30, the landing audit's fixes): AssertConditions.contained, a copy of containsOf,
     // deleted; a per-element verdict whose comparison answers no value fails.
     // 12,186 -> 12,105 (2026-11-30, the edition program's step 8 merged onto PR #141 at 8a2c6641; at step 8's own base
     // the same deletion was 13,645 -> 13,564, its burn-down list's A4): the rendered-text

@@ -641,7 +641,7 @@ final class SqlTextVerdicts {
         boolean textEqual = golden.equals(ours);
         FrameFacts fm = frameMappingAndClass(resultArg, letPrefix, hook, specs);
         return rowsLegAndVerdict("assertSameSQL", golden, ours, textEqual,
-                com.legend.compiler.spec.VerdictQueries
+                com.legend.compiler.spec.AssertConditions
                         .valuesRead(resultArg),
                 null, fm.mapping(), fm.cls(), fm.facts(), fm.populationRead(), letPrefix,
                 specs, env, hook, fm.query());
@@ -764,7 +764,7 @@ final class SqlTextVerdicts {
                     letPrefix, specs, env, hook, fm.query());
         }
         return rowsLegAndVerdict("assertEqualsH2Compatible", golden, ours,
-                textEqual, com.legend.compiler.spec.VerdictQueries
+                textEqual, com.legend.compiler.spec.AssertConditions
                         .valuesRead(resultArg),
                 null, fm.mapping(), fm.cls(), fm.facts(), fm.populationRead(), letPrefix,
                 specs, env, hook, fm.query());
@@ -885,7 +885,7 @@ final class SqlTextVerdicts {
                     letPrefix, specs, env, hook, fm.query());
         }
         return rowsLegAndVerdict(name, golden, ours, textEqual,
-                com.legend.compiler.spec.VerdictQueries
+                com.legend.compiler.spec.AssertConditions
                         .valuesRead(resultArg),
                 null, fm.mapping(), fm.cls(), fm.facts(), fm.populationRead(), letPrefix,
                 specs, env, hook, fm.query(), null, java.util.Map.of(),

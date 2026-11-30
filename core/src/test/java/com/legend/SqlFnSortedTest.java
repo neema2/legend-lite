@@ -182,7 +182,7 @@ class SqlFnSortedTest {
     /** The PRODUCT functions no class writes: rendered by the product's dialects, written by no lowering. Measured
      *  2026-11-17; a writer added moves one out (delete its pin), and a writer on the edge alone makes it EDGE_ONLY. */
     // (2026-11-29, a shrink: EPOCH_SECONDS joins -- assertTdsEquivalent's date columns are the product's dateDiff in
-    // seconds, VerdictQueries.cellsAlike; the checker's own difference of two instants in seconds went)
+    // seconds, AssertConditions.cellsAlike; the checker's own difference of two instants in seconds went)
     static final Set<String> NO_WRITER = Set.of("DAYNAME", "EPOCH_SECONDS", "FROM_EPOCH_MS", "FROM_EPOCH_SECONDS",
             "JSON_ARRAY_LENGTH", "MONTHNAME", "TRANSLATE");
 
@@ -206,7 +206,7 @@ class SqlFnSortedTest {
             // (DateCtorRule joins 2026-11-21, the BE audit 2's S2: a date()'s fractional second kept unsigned, as
             // legend-pure's CoreHelper.newDate keeps it)
             Map.entry("ABS", Set.of(
-                    // (2026-11-29, a shrink: VerdictSql writes no ABS -- a table's cells within a tolerance are the product's condition, VerdictQueries.cellsAlike)
+                    // (2026-11-29, a shrink: VerdictSql writes no ABS -- a table's cells within a tolerance are the product's condition, AssertConditions.cellsAlike)
                     "com.legend.lowering.DateCtorRule", "com.legend.lowering.MixedEncoding",
                     "com.legend.lowering.Scalars")),
             // re-measured 2026-11-18 on d-int10 5f83349087: the EXISTS decomposition's writer is sql.ExistsJoins, not
