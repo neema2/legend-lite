@@ -1,0 +1,299 @@
+file	line	method	construct	class	reason
+com/legend/sql/ExistsJoins.java	133	rewrite	SqlFn.EQUAL	UNSURE	re-homes a correlated EXISTS equality as join ON; USER when the correlation is a user filter, STORE when a navigation; copies a comparison it did not decide
+com/legend/sql/EnumValueTables.java	75	tabled	SqlFn.IN	USER	user's enum parameter compared with the value table's names (rewrite of the user's == / in on a decoded enum)
+com/legend/sql/EnumValueTables.java	75	tabled	SqlFn.EQUAL	USER	user's enum parameter compared with the value table's names (rewrite of the user's == / in on a decoded enum)
+com/legend/edge/PlanEnumForm.java	125	rewritePredicate	SqlFn.EQUAL	DOOR	legend-engine plan text's enum-selector form of a user's ==
+com/legend/edge/PlanEnumForm.java	133	rewritePredicate	SqlFn.EQUAL	DOOR	legend-engine plan text: user's IN over an enum param re-spelled as =
+com/legend/edge/EdgeLoweringForms.java	65	oneBare	SqlFn.EQUAL	BOOKKEEPING	row count = 1 (lite literal)
+com/legend/edge/PureDateTimePrint.java	34	PureDateTimePrint	SqlFn.EQUAL	BOOKKEEPING	print form: fraction digits text vs '' (lite literal)
+com/legend/edge/TestDataFetches.java	239	planRootFetch	SqlFn.EQUAL	BOOKKEEPING	edge testDataGen: row identifiers lite read from the database vs stored PK columns
+com/legend/edge/TestDataFetches.java	299	planCondition	SqlFn.EQUAL	STORE	edge testDataGen: the mapping join's own EQ operator
+com/legend/edge/TestDataFetches.java	300	planCondition	SqlFn.NOT_EQUAL	STORE	edge testDataGen: the mapping join's own NEQ operator
+com/legend/edge/TestDataFetches.java	334	planCondition	SqlFn.EQUAL	STORE	edge testDataGen: milestoning snapshot date
+com/legend/edge/TestDataFetches.java	348	planCondition	SqlFn.EQUAL	STORE	edge testDataGen: milestoning snapshot date
+com/legend/edge/InProtocol.java	111	expr	SqlFn.IN	DOOR	legend-engine's temp-table IN form of a user's in (re-spelling)
+com/legend/lowering/Scalars.java	311	family	SqlFn.EQUAL	BOOKKEEPING	list length = 1 (minus seed guard)
+com/legend/lowering/Scalars.java	396	family	SqlFn.EQUAL	BOOKKEEPING	divisor = 0 guard (lite literal)
+com/legend/lowering/Scalars.java	408	family	SqlFn.EQUAL	BOOKKEEPING	list length = 0 (defaultIfEmpty emptiness)
+com/legend/lowering/Scalars.java	1119	family	SqlFn.NOT_EQUAL	STORE	notEqualAnsi: the ###Relational <> dynaFunc (mapping author's)
+com/legend/lowering/Scalars.java	1223	family	SqlFn.LIST_MODE	USER	mode over a mixed list: groups the user's equal values
+com/legend/lowering/Scalars.java	1228	family	SqlFn.LIST_POSITION	USER	mode: the winner's position among the user's values
+com/legend/lowering/Scalars.java	1235	family	SqlFn.LIST_MODE	USER	mode over a list: groups the user's equal values
+com/legend/lowering/Scalars.java	1412	family	SqlFn.EQUAL	BOOKKEEPING	JSON kind test (isKind)
+com/legend/lowering/Scalars.java	1842	family	SqlFn.EQUAL	BOOKKEEPING	position = index (removeDuplicatesBy keep-first)
+com/legend/lowering/Scalars.java	1843	family	SqlFn.LIST_POSITION	USER	removeDuplicatesBy: the user's key sought among keys
+com/legend/lowering/Scalars.java	1899	family	SqlFn.NOT_EQUAL	BOOKKEEPING	two list lengths differ (zip guard)
+com/legend/lowering/Scalars.java	2049	family	SqlFn.IS_DISTINCT_FROM	STORE	isDistinctFrom: the ###Relational isDistinct dynaFunc shim
+com/legend/lowering/Scalars.java	2062	family	SqlFn.ALL_DISTINCT	USER	isDistinct over a list of the user's values
+com/legend/lowering/Scalars.java	2200	family	SqlFn.EQUAL	BOOKKEEPING	divisor = 0 guard
+com/legend/lowering/Scalars.java	2441	emptiness	SqlFn.EQUAL	BOOKKEEPING	tagged list size = 0
+com/legend/lowering/Scalars.java	2448	noElements	SqlFn.EQUAL	BOOKKEEPING	list length = 0
+com/legend/lowering/Scalars.java	2499	pureToString	SqlFn.EQUAL	BOOKKEEPING	JSON kind test in toString
+com/legend/lowering/Scalars.java	3355	integerProduct	SqlFn.EQUAL	BOOKKEEPING	list length = 0
+com/legend/lowering/Scalars.java	3780	in	SqlFn.EQUAL	USER	in: needle vs a one-value list, the user's values
+com/legend/lowering/Scalars.java	3878	inTail	SqlFn.IN	USER	in: SQL IN over the user's needle and list
+com/legend/lowering/Scalars.java	3940	positionIn	SqlFn.LIST_POSITION	USER	indexOf: the user's value's position in the user's list
+com/legend/lowering/EqOverRows.java	46	ListOverRows	SqlFn.EQUAL	BOOKKEEPING	[EQ-CLASS] tag/size/kind/position bookkeeping inside the equality classes
+com/legend/lowering/NamedRules.java	35	lower	SqlFn.EQUAL	BOOKKEEPING	lower(x) = upper(x): a text property test on one value
+com/legend/lowering/LiteralSpelling.java	233	<ValueLane>	SqlFn.EQUAL	BOOKKEEPING	TYPEOF = DATE kind test
+com/legend/lowering/Dedup.java	75	keptDedup	SqlFn.EQUAL	BOOKKEEPING	list length = 0 (empty dedup); the dedup comparator itself is passed in (eq)
+com/legend/lowering/ProductRelationText.java	323	escaped	SqlFn.EQUAL	BOOKKEEPING	text length = 0 (CSV escaping)
+com/legend/lowering/VerdictSql.java	130	TypedRow	SqlFn.NULL_SAFE_EQUAL	BOOKKEEPING	assert condition null-safe = TRUE (truth test)
+com/legend/lowering/VerdictSql.java	196	pair	SqlFn.EQUAL	BOOKKEEPING	graph count = 0
+com/legend/lowering/VerdictSql.java	402	aggregatesRowsIntoAnArray	SqlFn.NULL_SAFE_EQUAL	USER	judge: expected vs actual canonical texts, null-safe (an assert's comparison outside the equality classes)
+com/legend/lowering/VerdictSql.java	427	aggregatesRowsIntoAnArray	SqlFn.SAME_IN_ANY_ORDER	USER	judge: expected vs actual elements in any order
+com/legend/lowering/VerdictSql.java	469	aggregatesRowsIntoAnArray	SqlFn.NULL_SAFE_EQUAL	BOOKKEEPING	condition null-safe = TRUE
+com/legend/lowering/VerdictSql.java	517	aggregatesRowsIntoAnArray	SqlFn.NULL_SAFE_EQUAL	BOOKKEEPING	value null-safe = wanted Boolean
+com/legend/lowering/VerdictSql.java	521	aggregatesRowsIntoAnArray	SqlFn.EQUAL	BOOKKEEPING	count = 0
+com/legend/lowering/VerdictSql.java	790	whereFails	SqlFn.NULL_SAFE_EQUAL	USER	judge: expected cell vs actual cell null-safe (grid compare)
+com/legend/lowering/VerdictSql.java	795	whereFails	SqlFn.EQUAL	BOOKKEEPING	row number = row number (pairing by position)
+com/legend/lowering/VerdictSql.java	799	whereFails	SqlFn.EQUAL	BOOKKEEPING	row counts equal
+com/legend/lowering/VerdictSql.java	800	whereFails	SqlFn.EQUAL	BOOKKEEPING	count = 0
+com/legend/lowering/VerdictSql.java	1164	assertError	SqlFn.EQUAL	USER	assertError: raised message vs the test author's expected text
+com/legend/lowering/VerdictSql.java	1171	assertError	SqlFn.EQUAL	USER	assertError: raised line vs the author's expected line
+com/legend/lowering/VerdictSql.java	1174	assertError	SqlFn.EQUAL	USER	assertError: raised column vs the author's expected column
+com/legend/lowering/VerdictSql.java	1415	pick	SqlFn.EQUAL	BOOKKEEPING	position = i
+com/legend/lowering/AsorReaders.java	73	register	SqlFn.EQUAL	BOOKKEEPING	set id = lite-written set-id literal
+com/legend/lowering/DateShifts.java	92	uniqueValueOnly	SqlFn.EQUAL	BOOKKEEPING	count of distinct = 1
+com/legend/lowering/DateShifts.java	94	uniqueValueOnly	SqlFn.LIST_DISTINCT	USER	uniqueValueOnly: LIST_DISTINCT of the user's values
+com/legend/lowering/DateShifts.java	295	registerDayComparisons	SqlFn.EQUAL	USER	isOnDay: two of the user's dates compared at day grain
+com/legend/lowering/SnapshotEnvelope.java	54	mergePatchObject	SqlFn.EQUAL	BOOKKEEPING	carrier text vs '[]' (empty-array test)
+com/legend/lowering/ToOneGuard.java	72	exactlyOne	SqlFn.EQUAL	BOOKKEEPING	count = 1 guard
+com/legend/lowering/CanonicalRenderSql.java	1073	taggedCanon	SqlFn.EQUAL	BOOKKEEPING	tag = i
+com/legend/lowering/CanonicalRenderSql.java	1141	isKind	SqlFn.EQUAL	BOOKKEEPING	JSON kind test
+com/legend/lowering/RelationPredicates.java	177	quantifier	SqlFn.EQUAL	USER	relation quantifier = ANY: the user value vs the searched column
+com/legend/lowering/RelationPredicates.java	178	quantifier	SqlFn.EQUAL	USER	relation quantifier = ALL: the user value vs the searched column
+com/legend/lowering/KeyedPivot.java	204	grouped	SqlFn.EQUAL	USER	dynamic pivot: a row's pivot-column text vs the key read from the data
+com/legend/lowering/EqSame.java	41	sameByForm	SqlFn.NULL_SAFE_EQUAL	USER	[EQ-CLASS] the equality classes: a comparison of the user's values
+com/legend/lowering/EqSame.java	74	Leaf	SqlFn.NULL_SAFE_EQUAL	USER	[EQ-CLASS] the equality classes: a comparison of the user's values
+com/legend/lowering/EqSame.java	168	sameObjectLists	SqlFn.EQUAL	USER	[EQ-CLASS] the equality classes: a comparison of the user's values
+com/legend/lowering/EqSame.java	201	sameElementsByForm	SqlFn.SAME_IN_ANY_ORDER	USER	[EQ-CLASS] the equality classes: a comparison of the user's values
+com/legend/lowering/EqSame.java	232	listOfForms	SqlFn.LIST_POSITION	USER	[EQ-CLASS] the equality classes: a comparison of the user's values
+com/legend/lowering/EqSame.java	250	listOfForms	SqlFn.ALL_DISTINCT	USER	[EQ-CLASS] the equality classes: a comparison of the user's values
+com/legend/lowering/EqSame.java	261	listOfForms	SqlFn.EQUAL	BOOKKEEPING	[EQ-CLASS] tag/size/kind/position bookkeeping inside the equality classes
+com/legend/lowering/EqSame.java	261	listOfForms	SqlFn.LIST_POSITION	USER	[EQ-CLASS] the equality classes: a comparison of the user's values
+com/legend/lowering/EqSame.java	268	sameMaps	SqlFn.SAME_IN_ANY_ORDER	USER	[EQ-CLASS] the equality classes: a comparison of the user's values
+com/legend/lowering/GraphAggDecorrelate.java	143	rewrite	SqlFn.EQUAL	UNSURE	decorrelation re-homes the navigation correlation as join keys (STORE if every correlation is a mapping join)
+com/legend/lowering/EqForm.java	86	held	SqlFn.EQUAL	USER	[EQ-CLASS] the equality classes: a comparison of the user's values
+com/legend/lowering/Lowerer.java	571	withWholeComparisons	SqlFn.SAME_IN_ANY_ORDER	USER	== / hasSameElements of two variant lists
+com/legend/lowering/Lowerer.java	578	withWholeComparisons	SqlFn.SAME_IN_ANY_ORDER	USER	== of a mixed list vs a variant list
+com/legend/lowering/Lowerer.java	1422	taggedRoot	SqlFn.EQUAL	BOOKKEEPING	tag = k
+com/legend/lowering/Lowerer.java	1438	taggedRoot	SqlFn.EQUAL	BOOKKEEPING	tag = k
+com/legend/lowering/Lowerer.java	2375	aggValue	SqlFn.EQUAL	BOOKKEEPING	COUNT(DISTINCT x) = COUNT(x): two counts
+com/legend/lowering/Lowerer.java	3259	tdsLiteral	SqlFn.EQUAL	BOOKKEEPING	1 = 0: an empty TDS literal
+com/legend/lowering/Lowerer.java	3493	oneRowPerMatch	SqlFn.EQUAL	BOOKKEEPING	rank = 1 (one row per match)
+com/legend/lowering/Equalities.java	62	emptySidesAsPure	SqlFn.NULL_SAFE_EQUAL	USER	[EQ-CLASS] the equality classes: a comparison of the user's values
+com/legend/lowering/Equalities.java	121	asSameValues	SqlFn.SAME_IN_ORDER	USER	[EQ-CLASS] the equality classes: a comparison of the user's values
+com/legend/lowering/Equalities.java	145	asSameValues	SqlFn.SAME_IN_ANY_ORDER	USER	[EQ-CLASS] the equality classes: a comparison of the user's values
+com/legend/lowering/Equalities.java	162	asSameValues	SqlFn.SAME_IN_ANY_ORDER	USER	[EQ-CLASS] the equality classes: a comparison of the user's values
+com/legend/lowering/Equalities.java	320	equal	SqlFn.EQUAL	USER	[EQ-CLASS] the equality classes: a comparison of the user's values
+com/legend/lowering/Equalities.java	366	equal	SqlFn.EQUAL	USER	[EQ-CLASS] the equality classes: a comparison of the user's values
+com/legend/lowering/Equalities.java	378	equal	SqlFn.EQUAL	USER	[EQ-CLASS] the equality classes: a comparison of the user's values
+com/legend/lowering/Equalities.java	669	neverEqualButEvaluated	SqlFn.EQUAL	USER	[EQ-CLASS] the equality classes: a comparison of the user's values
+com/legend/lowering/Equalities.java	680	sameOnlyWhereBothEmpty	SqlFn.EQUAL	BOOKKEEPING	[EQ-CLASS] tag/size/kind/position bookkeeping inside the equality classes
+com/legend/lowering/Equalities.java	704	neverAmongButEvaluated	SqlFn.EQUAL	BOOKKEEPING	[EQ-CLASS] tag/size/kind/position bookkeeping inside the equality classes
+com/legend/lowering/Equalities.java	897	isFullPrecisionDate	SqlFn.EQUAL	USER	[EQ-CLASS] the equality classes: a comparison of the user's values
+com/legend/lowering/Equalities.java	994	nullArms	SqlFn.NULL_SAFE_EQUAL	USER	[EQ-CLASS] the equality classes: a comparison of the user's values
+com/legend/lowering/Equalities.java	1007	nullArms	SqlFn.NULL_SAFE_EQUAL	USER	[EQ-CLASS] the equality classes: a comparison of the user's values
+com/legend/lowering/Equalities.java	1017	nullArms	SqlFn.NULL_SAFE_EQUAL	USER	[EQ-CLASS] the equality classes: a comparison of the user's values
+com/legend/lowering/Equalities.java	1019	nullArms	SqlFn.EQUAL	USER	[EQ-CLASS] the equality classes: a comparison of the user's values
+com/legend/lowering/Fold.java	1564	jsonDateWrap	SqlFn.EQUAL	BOOKKEEPING	TYPEOF = DATE kind test
+com/legend/lowering/EqTagged.java	99	isDistinct	SqlFn.EQUAL	BOOKKEEPING	[EQ-CLASS] tag/size/kind/position bookkeeping inside the equality classes
+com/legend/lowering/EqTagged.java	109	indexOf	SqlFn.LIST_POSITION	BOOKKEEPING	[EQ-CLASS] tag/size/kind/position bookkeeping inside the equality classes
+com/legend/lowering/EqTagged.java	156	sameAt	SqlFn.EQUAL	BOOKKEEPING	[EQ-CLASS] tag/size/kind/position bookkeeping inside the equality classes
+com/legend/lowering/EqTagged.java	157	sameAt	SqlFn.EQUAL	USER	[EQ-CLASS] the equality classes: a comparison of the user's values
+com/legend/lowering/EqTagged.java	208	aDate	SqlFn.EQUAL	USER	[EQ-CLASS] the equality classes: a comparison of the user's values
+com/legend/lowering/EqTagged.java	215	aDate	SqlFn.EQUAL	USER	[EQ-CLASS] the equality classes: a comparison of the user's values
+com/legend/lowering/EqTagged.java	273	sameMixedInAnyOrder	SqlFn.EQUAL	BOOKKEEPING	[EQ-CLASS] tag/size/kind/position bookkeeping inside the equality classes
+com/legend/lowering/EqTagged.java	276	sameMixedInAnyOrder	SqlFn.EQUAL	BOOKKEEPING	[EQ-CLASS] tag/size/kind/position bookkeeping inside the equality classes
+com/legend/lowering/EqTagged.java	277	sameMixedInAnyOrder	SqlFn.EQUAL	BOOKKEEPING	[EQ-CLASS] tag/size/kind/position bookkeeping inside the equality classes
+com/legend/lowering/EqTagged.java	354	asVariant	SqlFn.EQUAL	BOOKKEEPING	[EQ-CLASS] tag/size/kind/position bookkeeping inside the equality classes
+com/legend/lowering/DateCtorRule.java	173	keptSecond	SqlFn.NOT_EQUAL	BOOKKEEPING	second <> its rounding: a precision guard on one value
+com/legend/lowering/EnumSourceValues.java	47	EnumSourceValues	SqlFn.EQUAL	USER	user's String literal vs the enum's raw source column (rewrite of user ==)
+com/legend/lowering/EnumSourceValues.java	67	EnumSourceValues	SqlFn.EQUAL	USER	two user enum properties compared by their raw sources (rewrite of user ==)
+com/legend/lowering/CollectionLanes.java	456	registerFirstNotNull	SqlFn.NOT_EQUAL	BOOKKEEPING	JSON kind <> NULL
+com/legend/lowering/CollectionLanes.java	474	nullifyJsonNull	SqlFn.EQUAL	BOOKKEEPING	JSON kind = NULL
+com/legend/lowering/CollectionLanes.java	491	uniqueValueOnlyAgg	SqlFn.EQUAL	BOOKKEEPING	COUNT(DISTINCT v) = 1: a count
+com/legend/lowering/SqlPostProcessors.java	146	nonExecutableSelect	SqlFn.EQUAL	BOOKKEEPING	1 = 2: never
+com/legend/lowering/ListRules.java	27	register	SqlFn.EQUAL	BOOKKEEPING	range step = 0 guard
+com/legend/lowering/CollectionRelations.java	205	zipRelation	SqlFn.EQUAL	BOOKKEEPING	zip: row number = row number
+com/legend/lowering/ListEncodings.java	324	dedupFilter	SqlFn.EQUAL	BOOKKEEPING	position = index (ordered dedup keep-first)
+com/legend/lowering/ListEncodings.java	325	dedupFilter	SqlFn.LIST_POSITION	USER	removeDuplicates: the user's element's first position (LIST_POSITION decides sameness)
+com/legend/lowering/SideEqualities.java	439	whereNoList	SqlFn.EQUAL	BOOKKEEPING	[EQ-CLASS] tag/size/kind/position bookkeeping inside the equality classes
+com/legend/lowering/SideEqualities.java	615	jsonKindIs	SqlFn.EQUAL	BOOKKEEPING	[EQ-CLASS] tag/size/kind/position bookkeeping inside the equality classes
+com/legend/lowering/SideEqualities.java	617	jsonKindIs	SqlFn.EQUAL	BOOKKEEPING	[EQ-CLASS] tag/size/kind/position bookkeeping inside the equality classes
+com/legend/lowering/SideEqualities.java	618	jsonKindIs	SqlFn.EQUAL	BOOKKEEPING	[EQ-CLASS] tag/size/kind/position bookkeeping inside the equality classes
+com/legend/lowering/SideEqualities.java	620	jsonKindIs	SqlFn.EQUAL	BOOKKEEPING	[EQ-CLASS] tag/size/kind/position bookkeeping inside the equality classes
+com/legend/lowering/SideEqualities.java	621	jsonKindIs	SqlFn.EQUAL	BOOKKEEPING	[EQ-CLASS] tag/size/kind/position bookkeeping inside the equality classes
+com/legend/lowering/SideEqualities.java	668	writtenKindIs	SqlFn.EQUAL	BOOKKEEPING	[EQ-CLASS] tag/size/kind/position bookkeeping inside the equality classes
+com/legend/lowering/SideEqualities.java	670	writtenKindIs	SqlFn.EQUAL	BOOKKEEPING	[EQ-CLASS] tag/size/kind/position bookkeeping inside the equality classes
+com/legend/lowering/SideEqualities.java	672	writtenKindIs	SqlFn.EQUAL	BOOKKEEPING	[EQ-CLASS] tag/size/kind/position bookkeeping inside the equality classes
+com/legend/lowering/SideEqualities.java	681	unsignedYear	SqlFn.EQUAL	BOOKKEEPING	[EQ-CLASS] tag/size/kind/position bookkeeping inside the equality classes
+com/legend/lowering/SideEqualities.java	682	unsignedYear	SqlFn.EQUAL	BOOKKEEPING	[EQ-CLASS] tag/size/kind/position bookkeeping inside the equality classes
+com/legend/lowering/SideEqualities.java	707	writtenDateValue	SqlFn.EQUAL	BOOKKEEPING	[EQ-CLASS] tag/size/kind/position bookkeeping inside the equality classes
+com/legend/lowering/SideEqualities.java	778	kindKey	SqlFn.EQUAL	BOOKKEEPING	[EQ-CLASS] tag/size/kind/position bookkeeping inside the equality classes
+com/legend/lowering/SideEqualities.java	801	kindKey	SqlFn.EQUAL	BOOKKEEPING	[EQ-CLASS] tag/size/kind/position bookkeeping inside the equality classes
+com/legend/lowering/SideEqualities.java	810	kindKey	SqlFn.EQUAL	BOOKKEEPING	[EQ-CLASS] tag/size/kind/position bookkeeping inside the equality classes
+com/legend/lowering/SideEqualities.java	833	kindKey	SqlFn.EQUAL	BOOKKEEPING	[EQ-CLASS] tag/size/kind/position bookkeeping inside the equality classes
+com/legend/lowering/SideEqualities.java	979	instantOfText	SqlFn.EQUAL	BOOKKEEPING	[EQ-CLASS] tag/size/kind/position bookkeeping inside the equality classes
+com/legend/lowering/SideEqualities.java	1123	stated	SqlFn.NULL_SAFE_EQUAL	USER	[EQ-CLASS] the equality classes: a comparison of the user's values
+com/legend/lowering/SideEqualities.java	1132	stated	SqlFn.EQUAL	BOOKKEEPING	[EQ-CLASS] tag/size/kind/position bookkeeping inside the equality classes
+com/legend/lowering/SideEqualities.java	1163	stated	SqlFn.NULL_SAFE_EQUAL	USER	[EQ-CLASS] the equality classes: a comparison of the user's values
+com/legend/lowering/SideEqualities.java	1429	typedCell	SqlFn.SAME_IN_ANY_ORDER	USER	[EQ-CLASS] the equality classes: a comparison of the user's values
+com/legend/lowering/SideEqualities.java	1429	typedCell	SqlFn.SAME_IN_ORDER	USER	[EQ-CLASS] the equality classes: a comparison of the user's values
+com/legend/lowering/NullSemantics.java	82	notEqualNullArms	SqlFn.NOT_EQUAL	USER	not(==) of two literals: the user's !=
+com/legend/lowering/NullSemantics.java	84	notEqualNullArms	SqlFn.NULL_SAFE_NOT_EQUAL	USER	not(==): the user's != null-safe
+com/legend/lowering/NullSemantics.java	96	verbatim	SqlFn.EQUAL	STORE	verbatim: a mapping join or correlation filter turned back to plain =
+com/legend/lowering/NullSemantics.java	125	notEqualExpandedArms	SqlFn.NOT_EQUAL	USER	user's != over an enum: the engine-shaped OR expansion
+com/legend/lowering/NullSemantics.java	170	negate	SqlFn.NULL_SAFE_NOT_EQUAL	USER	not(null-safe =) flipped: the user's !=
+com/legend/lowering/NullSemantics.java	172	negate	SqlFn.NULL_SAFE_EQUAL	USER	not(null-safe <>) flipped: the user's ==
+com/legend/lowering/DecimalKindRules.java	68	divide	SqlFn.EQUAL	BOOKKEEPING	divisor = 0 guard
+com/legend/lowering/AsWritten.java	173	indexOf	SqlFn.EQUAL	DOOR	legend-pure/engine door's date-literal-as-written equality
+com/legend/lowering/MixedEncoding.java	47	tagged	SqlFn.LIST_POSITION	USER	[EQ-CLASS] the equality classes: a comparison of the user's values
+com/legend/lowering/MixedEncoding.java	689	perCandidate	SqlFn.EQUAL	BOOKKEEPING	[EQ-CLASS] tag/size/kind/position bookkeeping inside the equality classes
+com/legend/lowering/ValueCollections.java	185	columnList	SqlFn.EQUAL	BOOKKEEPING	column index = k
+com/legend/lowering/InstanceEquality.java	124	claims	SqlFn.EQUAL	USER	[EQ-CLASS] the equality classes: a comparison of the user's values
+com/legend/lowering/InstanceEquality.java	160	claims	SqlFn.EQUAL	USER	[EQ-CLASS] the equality classes: a comparison of the user's values
+com/legend/lowering/CalendarAgg.java	77	joinCalendars	SqlFn.EQUAL	USER	calendar join: the user's date vs the platform calendar's date (lite-built join)
+com/legend/lowering/CalendarAgg.java	82	joinCalendars	SqlFn.EQUAL	USER	calendar join: the user's end date vs the calendar's date
+com/legend/lowering/CalendarAgg.java	253	eq	SqlFn.EQUAL	BOOKKEEPING	eq() helper over the calendar table's own columns (14 call sites)
+com/legend/lowering/CalendarAgg.java	275	condition	SqlFn.IN	BOOKKEEPING	calendar weekday IN ('Sat','Sun')
+com/legend/lowering/CalendarAgg.java	356	condition	SqlFn.IN	BOOKKEEPING	calendar weekday IN ('Sat','Sun')
+com/legend/lowering/TaggedLists.java	113	oneChannelPerFamily	SqlFn.EQUAL	USER	[EQ-CLASS] the equality classes: a comparison of the user's values
+com/legend/lowering/TaggedLists.java	114	oneChannelPerFamily	SqlFn.NULL_SAFE_EQUAL	USER	[EQ-CLASS] the equality classes: a comparison of the user's values
+com/legend/lowering/TaggedLists.java	161	sameListByKinds	SqlFn.EQUAL	BOOKKEEPING	[EQ-CLASS] tag/size/kind/position bookkeeping inside the equality classes
+com/legend/lowering/TaggedLists.java	174	sameListByKinds	SqlFn.IS_DISTINCT_FROM	USER	[EQ-CLASS] the equality classes: a comparison of the user's values
+com/legend/lowering/TaggedLists.java	201	presentPositions	SqlFn.EQUAL	BOOKKEEPING	[EQ-CLASS] tag/size/kind/position bookkeeping inside the equality classes
+com/legend/lowering/TaggedLists.java	240	asVariantList	SqlFn.EQUAL	BOOKKEEPING	[EQ-CLASS] tag/size/kind/position bookkeeping inside the equality classes
+com/legend/lowering/TaggedLists.java	428	numberKinds	SqlFn.EQUAL	BOOKKEEPING	[EQ-CLASS] tag/size/kind/position bookkeeping inside the equality classes
+com/legend/lowering/TaggedLists.java	468	numberKinds	SqlFn.EQUAL	BOOKKEEPING	[EQ-CLASS] tag/size/kind/position bookkeeping inside the equality classes
+com/legend/lowering/TaggedLists.java	469	numberKinds	SqlFn.IN	BOOKKEEPING	[EQ-CLASS] tag/size/kind/position bookkeeping inside the equality classes
+com/legend/lowering/TaggedLists.java	630	sameElement	SqlFn.EQUAL	BOOKKEEPING	[EQ-CLASS] tag/size/kind/position bookkeeping inside the equality classes
+com/legend/lowering/TaggedLists.java	631	sameElement	SqlFn.EQUAL	BOOKKEEPING	[EQ-CLASS] tag/size/kind/position bookkeeping inside the equality classes
+com/legend/lowering/TaggedLists.java	632	sameElement	SqlFn.EQUAL	USER	[EQ-CLASS] the equality classes: a comparison of the user's values
+com/legend/lowering/TaggedLists.java	641	sameElement	SqlFn.EQUAL	BOOKKEEPING	[EQ-CLASS] tag/size/kind/position bookkeeping inside the equality classes
+com/legend/lowering/TaggedLists.java	642	sameElement	SqlFn.EQUAL	USER	[EQ-CLASS] the equality classes: a comparison of the user's values
+com/legend/lowering/TaggedLists.java	645	sameElement	SqlFn.EQUAL	BOOKKEEPING	[EQ-CLASS] tag/size/kind/position bookkeeping inside the equality classes
+com/legend/lowering/TaggedLists.java	666	sameElement	SqlFn.EQUAL	BOOKKEEPING	[EQ-CLASS] tag/size/kind/position bookkeeping inside the equality classes
+com/legend/lowering/TaggedLists.java	667	sameElement	SqlFn.EQUAL	USER	[EQ-CLASS] the equality classes: a comparison of the user's values
+com/legend/lowering/TaggedLists.java	681	sameList	SqlFn.EQUAL	BOOKKEEPING	[EQ-CLASS] tag/size/kind/position bookkeeping inside the equality classes
+com/legend/lowering/TaggedLists.java	682	sameList	SqlFn.EQUAL	BOOKKEEPING	[EQ-CLASS] tag/size/kind/position bookkeeping inside the equality classes
+com/legend/lowering/TaggedLists.java	700	sameListOfKind	SqlFn.EQUAL	BOOKKEEPING	[EQ-CLASS] tag/size/kind/position bookkeeping inside the equality classes
+com/legend/lowering/TaggedLists.java	703	sameListOfKind	SqlFn.EQUAL	BOOKKEEPING	[EQ-CLASS] tag/size/kind/position bookkeeping inside the equality classes
+com/legend/lowering/TaggedLists.java	734	sameElement	SqlFn.EQUAL	BOOKKEEPING	[EQ-CLASS] tag/size/kind/position bookkeeping inside the equality classes
+com/legend/lowering/TaggedLists.java	735	sameElement	SqlFn.EQUAL	BOOKKEEPING	[EQ-CLASS] tag/size/kind/position bookkeeping inside the equality classes
+com/legend/lowering/TaggedLists.java	736	sameElement	SqlFn.EQUAL	USER	[EQ-CLASS] the equality classes: a comparison of the user's values
+com/legend/lowering/TaggedLists.java	780	contains	SqlFn.EQUAL	USER	[EQ-CLASS] the equality classes: a comparison of the user's values
+com/legend/lowering/TaggedLists.java	781	contains	SqlFn.IN	USER	[EQ-CLASS] the equality classes: a comparison of the user's values
+com/legend/lowering/TaggedLists.java	788	contains	SqlFn.EQUAL	BOOKKEEPING	[EQ-CLASS] tag/size/kind/position bookkeeping inside the equality classes
+com/legend/lowering/TaggedLists.java	789	contains	SqlFn.EQUAL	USER	[EQ-CLASS] the equality classes: a comparison of the user's values
+com/legend/lowering/TaggedLists.java	831	forAll	SqlFn.EQUAL	BOOKKEEPING	[EQ-CLASS] tag/size/kind/position bookkeeping inside the equality classes
+com/legend/lowering/TaggedLists.java	889	dedupBy	SqlFn.EQUAL	BOOKKEEPING	[EQ-CLASS] tag/size/kind/position bookkeeping inside the equality classes
+com/legend/lowering/TaggedLists.java	890	dedupBy	SqlFn.LIST_POSITION	USER	[EQ-CLASS] the equality classes: a comparison of the user's values
+com/legend/lowering/TaggedLists.java	925	root	SqlFn.EQUAL	BOOKKEEPING	[EQ-CLASS] tag/size/kind/position bookkeeping inside the equality classes
+com/legend/testdatagen/TestDataPlanner.java	393	seeded	SqlFn.EQUAL	BOOKKEEPING	testDataGen: seed keys lite read vs stored key columns
+com/legend/testdatagen/TestDataPlanner.java	438	idFetch	SqlFn.EQUAL	BOOKKEEPING	testDataGen: row ids lite read vs stored PK columns
+com/legend/testdatagen/TestDataPlanner.java	820	seed	SqlFn.EQUAL	BOOKKEEPING	row number = sampled position
+com/legend/testdatagen/TestDataPlanner.java	1210	same	SqlFn.EQUAL	BOOKKEEPING	count = 0
+com/legend/testdatagen/TestDataPlanner.java	1337	upstreamCell	SqlFn.EQUAL	BOOKKEEPING	cell text vs '' (absent marker)
+com/legend/testdatagen/TestDataPlanner.java	1338	upstreamCell	SqlFn.EQUAL	BOOKKEEPING	cell text vs '---null---' marker
+com/legend/testdatagen/TestDataPlanner.java	1367	oneOf	SqlFn.EQUAL	BOOKKEEPING	cell text vs a lite-written literal
+com/legend/testdatagen/TestDataPlanner.java	1393	antiJoin	SqlFn.EQUAL	BOOKKEEPING	row multiplicity counts equal
+com/legend/testdatagen/TestDataPlanner.java	1397	antiJoin	SqlFn.NULL_SAFE_EQUAL	USER	testDataGen verify: expected rows (the test's) vs generated rows, null-safe, as a multiset
+com/legend/testdatagen/TestDataPlanner.java	1469	reloaded	SqlFn.EQUAL	BOOKKEEPING	cell text vs '' (absent marker)
+com/legend/testdatagen/TestDataPlanner.java	1470	reloaded	SqlFn.EQUAL	BOOKKEEPING	cell text vs '---null---' marker
+com/legend/testdatagen/TestDataPlanner.java	1679	condition	SqlFn.EQUAL	STORE	the mapping join's own EQ operator
+com/legend/testdatagen/TestDataPlanner.java	1680	condition	SqlFn.NOT_EQUAL	STORE	the mapping join's own NEQ operator
+com/legend/testdatagen/TestDataPlanner.java	1715	condition	SqlFn.EQUAL	STORE	milestoning snapshot date
+com/legend/testdatagen/TestDataPlanner.java	1729	condition	SqlFn.EQUAL	STORE	milestoning snapshot date
+com/legend/sql/ExistsJoins.java	195	CorrPair.of	EQUAL between an outer and an inner column	PATTERN	collects correlation pairs, re-emitted as join ON (line 133)
+com/legend/sql/ExistsJoins.java	239	plainShape	select.distinct()	PATTERN	refuses the rewrite over a DISTINCT/grouped subquery
+com/legend/sql/DecodeShapes.java	72	conditionSource	EQUAL in a CASE arm	PATTERN	reads an enum decode CASE as source = code to recover the source column
+com/legend/sql/DecodeShapes.java	114	codes	EQUAL with a literal code	PATTERN	reads the decode table's literal codes
+com/legend/sql/EnumValueTables.java	35	expr	IN with an ENUM PlanParam	PATTERN	rewrites to source IN (value table)
+com/legend/sql/EnumValueTables.java	38	expr	Membership with an ENUM PlanParam	PATTERN	rewrites to source IN (value table)
+com/legend/sql/EnumValueTables.java	43	expr	EQUAL / NOT_EQUAL with an ENUM PlanParam	PATTERN	rewrites; negates for NOT_EQUAL
+com/legend/sql/SqlTyping.java	354	callNullability	SAME_IN_ORDER/ANY_ORDER	PATTERN	typing: never NULL
+com/legend/sql/SqlTyping.java	436	callKind	LIST_MODE	PATTERN	typing: element type
+com/legend/edge/PlanEnumForm.java	115	rewritePredicate	switch EQUAL, NOT_EQUAL	PATTERN	engine enum selector: re-emits col = p or NOT
+com/legend/edge/PlanEnumForm.java	127	rewritePredicate	fn == EQUAL	PATTERN	chooses = or NOT(=)
+com/legend/edge/PlanEnumForm.java	130	rewritePredicate	switch IN	PATTERN	IN over enum param -> =
+com/legend/edge/PlanEnumForm.java	144	rewritePredicate	COALESCE(EQUAL...)	PATTERN	drops the null guard around the selector
+com/legend/edge/PlanEnumForm.java	163	selectorParam	EQUAL with enum param	PATTERN	recognizes the rewritten selector
+com/legend/edge/InProtocol.java	77	apply.expr	IN with PlanParams	PATTERN	rewrites to temp-table / wrapper IN (legend-engine)
+com/legend/lowering/Equalities.java	52	emptySidesAsPure	EQUAL of two args	PATTERN	rewrites a written equality into Pure empty-side form (NULL_SAFE_EQUAL)
+com/legend/lowering/Equalities.java	117	asSameValues	EQUAL of two args	PATTERN	rewrites to SAME_IN_ORDER over side rows
+com/legend/lowering/Equalities.java	207	heldAsItsDateKind	same == SAME_IN_ANY_ORDER	PATTERN	parameter dispatch: order or not
+com/legend/lowering/Equalities.java	223	heldAsItsDateKind	same == SAME_IN_ANY_ORDER	PATTERN	parameter dispatch
+com/legend/lowering/Equalities.java	245	guardedSides	the guarded equality shape (CASE/COALESCE over EQUAL)	PATTERN	returns the two sides; read by NullSemantics.negate
+com/legend/lowering/Equalities.java	248	guardedSides	guard arg EQUAL	PATTERN	part of guardedSides
+com/legend/lowering/Equalities.java	605	amongRows	Membership / COALESCE(Membership)	PATTERN	attaches the list side's rows
+com/legend/lowering/VerdictSql.java	667	comparesSides	SAME_IN_ORDER / SAME_IN_ANY_ORDER	PATTERN	whether a verdict compares two sides (message choice)
+com/legend/lowering/NullSemantics.java	95	verbatim	NULL_SAFE_EQUAL	PATTERN	mapping-defined comparisons back to plain =
+com/legend/lowering/NullSemantics.java	151	negate	switch EQUAL, SAME_IN_ORDER, NULL_SAFE_EQUAL, NULL_SAFE_NOT_EQUAL, IN (+ guardedSides)	PATTERN	writes the user's != / not(in) from the == the rule wrote
+com/legend/lowering/Lowerer.java	3444	oneRowPerMatch	EQUAL / NULL_SAFE_EQUAL / ordering in a join ON	PATTERN	splits an as-of join's keys from its ordering condition
+com/legend/lowering/GraphAggDecorrelate.java	91	rewrite	EQUAL of an outer and inner column	PATTERN	collects correlation keys for the GROUP BY rewrite
+com/legend/lowering/EnumSourceValues.java	101	sameDecodeTable	EQUAL in decode arms	PATTERN	two decodes over the same enum table
+com/legend/lowering/EnumSourceValues.java	104	sameDecodeTable	EQUAL in decode arms	PATTERN	same
+com/legend/lowering/KeyedCounts.java	211	equal	EQUAL / NULL_SAFE_EQUAL	PATTERN	reads join keys of a keyed count
+com/legend/lowering/KeyedCounts.java	494	rowKeys	EQUAL	PATTERN	reads a row-key equality
+com/legend/lowering/KeyedCounts.java	560	joinKeys	EQUAL / NULL_SAFE_EQUAL	PATTERN	reads join keys
+com/legend/lowering/InstanceEquality.java	65	claims	switch EQUAL (a Pure-level op enum)	PATTERN	instance equality claims == of two instances
+com/legend/lowering/RelationPredicates.java	208	searchedColumn	select.distinct()	PATTERN	isolates a fixed row set before the null drop
+com/legend/compiler/spec/StaticFold.java	611	(switch)	EQUAL / IN of a Pure op enum (HIR, not SQL)	PATTERN	compile-time fold of written tokens (fold rule)
+com/legend/sql/dialect/AnsiSqlRenderer.java	1385	nullSafe	SAME_IN_ORDER/ANY_ORDER, NULL_SAFE_EQUAL, IS_DISTINCT_FROM, NULL_SAFE_NOT_EQUAL	PATTERN	render dispatch
+com/legend/sql/dialect/AnsiSqlRenderer.java	1400	sameValues	SAME_IN_ORDER of 2 args	PATTERN	rewrites to plain EQUAL (renderer constructs an EQUAL)
+com/legend/sql/dialect/AnsiSqlRenderer.java	1426	sameLists	SAME_IN_ORDER	PATTERN	ordered or not
+com/legend/sql/dialect/MariaDb.java	2143	equalArm	EQUAL vs NOT_EQUAL	PATTERN	spelling
+com/legend/sql/dialect/SQLite.java	1920	equalArm	EQUAL vs NOT_EQUAL	PATTERN	json() spelling
+com/legend/sql/dialect/ClickHouse.java	2150	equalArm	EQUAL vs NOT_EQUAL	PATTERN	array spelling
+com/legend/sql/dialect/BigQuery.java	1874	equalArm	EQUAL	PATTERN	composite equality
+com/legend/sql/dialect/BigQuery.java	1882	nullSafeArm	SAME_IN_*, NULL_SAFE_EQUAL	PATTERN	spelling
+com/legend/sql/dialect/DuckDb.java	67	COMPARISONS set	EQUAL, NOT_EQUAL, ordering	PATTERN	join-condition classification
+com/legend/sql/dialect/DuckDb.java	907	expr	SAME_IN_ORDER/ANY_ORDER	PATTERN	list-native form
+com/legend/sql/dialect/ClickHouse.java	295	nl	EQUAL in join ON	PATTERN	join strategy
+com/legend/sql/dialect/ClickHouse.java	396	nl	EQUAL / NULL_SAFE_EQUAL in join ON	PATTERN	null-safe join keys rewrite
+com/legend/sql/dialect/ClickHouse.java	406	nl	NULL_SAFE_EQUAL key	PATTERN	rewrites the key
+com/legend/sql/dialect/ClickHouse.java	614	COMPARISONS set	EQUAL, NOT_EQUAL, ordering	PATTERN	correlated-subquery decorrelation
+com/legend/sql/dialect/OuterJoinResidualsAsMatches.java	81	joins	EQUAL in an outer join ON	PATTERN	residual split; rejoins with NULL_SAFE_EQUAL
+com/legend/sql/dialect/Snowflake.java	3266	nl	EQUAL in join ON	PATTERN	join strategy
+com/legend/sql/dialect/MongoDb.java	1005	sameInOrderElseRefused	SAME_IN_ORDER	PATTERN	refuses others
+com/legend/sql/dialect/CarrierStrategies.java	212	Dedup	EQUAL(LIST_POSITION(..), i)	PATTERN	recognizes the ordered-dedup filter and rewrites it per carrier
+com/legend/sql/dialect/CarrierStrategies.java	1233	expr	EQUAL	PATTERN	rewrites an equality for the carrier
+com/legend/lowering/Scalars.java	3743	containsTail	Membership	USER	contains over an Any list: user's value among user's list
+com/legend/lowering/Scalars.java	3756	containsTail	Membership	USER	contains: user's value among user's list
+com/legend/lowering/Scalars.java	3779	in	Membership	USER	in: user's needle among user's list
+com/legend/lowering/Scalars.java	3851	inTail	Membership	USER	in over a relation-valued list
+com/legend/lowering/Scalars.java	3862	inTail	Membership	USER	in over a collection expression
+com/legend/lowering/Pivots.java	102	(pivot filter)	Membership	USER	pivot key IN the user's pivot values
+com/legend/lowering/EqSame.java	234	listOfForms	Membership	USER	[EQ-CLASS] contains/in by forms
+com/legend/lowering/Equalities.java	609	amongRows	Membership	USER	[EQ-CLASS] the membership with its rows
+com/legend/lowering/Equalities.java	613	amongRows	Membership	USER	[EQ-CLASS] same, under COALESCE
+com/legend/sql/EnumValueTables.java	76	tabled	InSubquery	STORE	the enumeration mapping's source codes
+com/legend/lowering/RelationPredicates.java	176	quantifier	InSubquery	USER	relation in: user value IN the searched column
+com/legend/lowering/RelationPredicates.java	191	quantified	Quantified	USER	= ANY/ALL (also the ordering quantifiers)
+com/legend/lowering/SideEqualities.java	1121	stated	Exists as membership	USER	[EQ-CLASS] needle present among held values
+com/legend/lowering/Lowerer.java	2970	distinctNarrowTo	SELECT DISTINCT	USER	distinct(~cols) over the user's rows
+com/legend/lowering/Lowerer.java	3012	distinct	UNION (dedup)	USER	distinct over a concatenate
+com/legend/lowering/Lowerer.java	3030	distinct	SELECT DISTINCT	USER	distinct / removeDuplicates over a relation
+com/legend/lowering/Lowerer.java	2376	aggValue	COUNT(DISTINCT)	USER	isDistinct over a group
+com/legend/lowering/Lowerer.java	2428	aggValue	Reducer distinct=distinctValues	USER	agg(distinct(x)): DISTINCT inside the aggregate
+com/legend/lowering/CollectionLanes.java	493	uniqueValueOnlyAgg	COUNT(DISTINCT)	USER	uniqueValueOnly over a group
+com/legend/lowering/Aggregates.java	68	family	SqlAgg MODE	USER	mode over a group groups equal values
+com/legend/lowering/KeyedPivot.java	237	keys	SELECT DISTINCT	USER	dynamic pivot's distinct key values read from the data
+com/legend/lowering/Lowerer.java	1872	(groupBy)	GROUP BY keys	UNSURE	the user's groupBy groups equal values by SQL's rule; out of the brief's list -- in scope only if grouping is part of one equality
+com/legend/sql/ExistsJoins.java	125	rewrite	SELECT DISTINCT keys	UNSURE	dedups correlation keys of an EXISTS turned join; sameness is SQL's own
+com/legend/testdatagen/TestDataPlanner.java	714	fetchedRows	UNION + SELECT DISTINCT	BOOKKEEPING	dedups store rows lite fetched
+com/legend/testdatagen/TestDataPlanner.java	796	(seed keys)	SELECT DISTINCT	BOOKKEEPING	distinct store keys lite read
+com/legend/testdatagen/TestDataPlanner.java	396	seeded	Exists as membership	BOOKKEEPING	row key among the seed keys lite read
+com/legend/sql/SqlRewriter.java	169	rewriteExpr	Membership (copy)	BOOKKEEPING	generic rewriter rebuild
+com/legend/sql/SqlRewriter.java	246	rewriteExpr	InSubquery (copy)	BOOKKEEPING	generic rewriter rebuild
+com/legend/sql/SqlRewriter.java	252	rewriteExpr	Quantified (copy)	BOOKKEEPING	generic rewriter rebuild
+com/legend/sql/SqlExpr.java	283	withChildren	Membership (copy)	BOOKKEEPING	node rebuild
+com/legend/sql/SqlExpr.java	304	withChildren	InSubquery (copy)	BOOKKEEPING	node rebuild
+com/legend/sql/SqlExpr.java	307	withChildren	Quantified (copy)	BOOKKEEPING	node rebuild
+com/legend/lowering/LetBinding.java	583	mapExpr	InSubquery (copy)	BOOKKEEPING	node rebuild
+com/legend/lowering/LetBinding.java	584	mapExpr	Quantified (copy)	BOOKKEEPING	node rebuild
+com/legend/executionplan/MirJson.java	946	named	Membership (decode)	BOOKKEEPING	plan JSON read back
+com/legend/executionplan/MirJson.java	1014	named	InSubquery (decode)	BOOKKEEPING	plan JSON read back
+com/legend/executionplan/MirJson.java	1027	named	Quantified (decode)	BOOKKEEPING	plan JSON read back

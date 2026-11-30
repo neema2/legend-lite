@@ -93,8 +93,17 @@ public final class Program {
      *  {@code NoEdgeRun.NONE}, or the edge's run for a test of the compatibility rules (an edge test, census C1's K14). */
     public static Report run(String model, String body, @com.legend.base.Nullable String runtime, Connection c,
             ExecuteOptions options, com.legend.testexec.EdgeRun edgeRun) {
+        return run(model, body, runtime, c, options, edgeRun, asItsStylesDoorTypes(options));
+    }
+
+    /** {@link #run(String, String, String, Connection, ExecuteOptions, com.legend.testexec.EdgeRun)} with the body
+     *  passed through {@code door} once it is typed, before it is planned: the product's harness the body itself, the
+     *  edge's ({@link EdgeProgram}) the compatibility edge's test-body door (B3 step 2, 2026-11-24). */
+    public static Report run(String model, String body, @com.legend.base.Nullable String runtime, Connection c,
+            ExecuteOptions options, com.legend.testexec.EdgeRun edgeRun,
+            java.util.function.UnaryOperator<com.legend.TypedQuery> door) {
         return run(Compiler.compileModel(LaneFloor.model(model, c)), body, runtime,
-                com.legend.exec.SessionSource.given(com.legend.testbackend.TestSessions.over(c)), options, edgeRun);
+                com.legend.exec.SessionSource.given(com.legend.testbackend.TestSessions.over(c)), options, edgeRun, door);
     }
 
     /** {@code body} run with a session of its own per use, each opened on the platform's database (isolated BOTH: a
@@ -105,6 +114,17 @@ public final class Program {
         return runFresh(model, body, runtime, com.legend.database.Databases.PLATFORM, options, edgeRun);
     }
 
+    /** {@link #runFresh(String, String, String, ExecuteOptions, com.legend.testexec.EdgeRun)} with the body passed
+     *  through {@code door} before it is planned ({@link #run(String, String, String, Connection, ExecuteOptions,
+     *  com.legend.testexec.EdgeRun, java.util.function.UnaryOperator)}). */
+    public static Report runFresh(String model, String body, @com.legend.base.Nullable String runtime,
+            ExecuteOptions options, com.legend.testexec.EdgeRun edgeRun,
+            java.util.function.UnaryOperator<com.legend.TypedQuery> door) {
+        return run(Compiler.compileModel(model), body, runtime, new com.legend.exec.SessionSource.Fresh(
+                com.legend.testbackend.TestBackends.of(com.legend.database.Databases.PLATFORM)::open), options, edgeRun,
+                door);
+    }
+
     /** {@link #runFresh(String, String, String, ExecuteOptions, com.legend.testexec.EdgeRun)}, each session opened on
      *  {@code database}. */
     public static Report runFresh(String model, String body, @com.legend.base.Nullable String runtime,
@@ -112,7 +132,7 @@ public final class Program {
             com.legend.testexec.EdgeRun edgeRun) {
         return run(Compiler.compileModel(model), body, runtime,
                 new com.legend.exec.SessionSource.Fresh(com.legend.testbackend.TestBackends.of(database)::open), options,
-                edgeRun);
+                edgeRun, asItsStylesDoorTypes(options));
     }
 
     /** {@code body} PLANNED over {@code model}, typed as {@link #run} types it, never run: the test plan, its data. */
@@ -123,12 +143,23 @@ public final class Program {
         List<com.legend.protocol.spec.ValueSpecification> statements =
                 parsed instanceof com.legend.protocol.spec.LambdaFunction lf && lf.parameters().isEmpty()
                         ? lf.body() : List.of(parsed);
-        return TestExecution.planBody(Compiler.queryResolved(ctx, Compiler.resolveQuery(statements,
-                new com.legend.model.ImportScope(List.of()), ctx)), runtime, options);
+        return TestExecution.planBody(asItsStylesDoorTypes(options).apply(Compiler.queryResolved(ctx,
+                Compiler.resolveQuery(statements, new com.legend.model.ImportScope(List.of()), ctx))), runtime, options);
+    }
+
+    /** A typed body, typed again under the comparison setting of the door whose style {@code options} plan in
+     *  ({@link Lean#settingOf}); itself under the product's style. A body typed under one door's setting and planned
+     *  in another's style is refused ({@code planner.PlanEnv.refuseAnothersSetting}; step 6B's slice 7), so a
+     *  harness with no door of its own types as its style's door does. */
+    public static java.util.function.UnaryOperator<com.legend.TypedQuery> asItsStylesDoorTypes(ExecuteOptions options) {
+        com.legend.compiler.spec.CrossTypeRule setting = Lean.settingOf(options.planning().style());
+        return setting == com.legend.compiler.spec.LiteCrossTypeRule.INSTANCE
+                ? java.util.function.UnaryOperator.identity() : typed -> typed.comparing(setting);
     }
 
     private static Report run(ModelContext ctx, String body, @com.legend.base.Nullable String runtime,
-            com.legend.exec.SessionSource sessions, ExecuteOptions options, com.legend.testexec.EdgeRun edgeRun) {
+            com.legend.exec.SessionSource sessions, ExecuteOptions options, com.legend.testexec.EdgeRun edgeRun,
+            java.util.function.UnaryOperator<com.legend.TypedQuery> door) {
         List<Verdict> verdicts = new ArrayList<>();
         AssertListener listener = new AssertListener() {
             @Override
@@ -148,7 +179,7 @@ public final class Program {
         // reader a query's answer is read by (the doors, 2026-10-29; until then the collected side re-read here)
         java.io.StringWriter out = new java.io.StringWriter();
         Lean.Capturing sink = new Lean.Capturing(out);
-        TestExecution.runProgram(Compiler.queryResolved(ctx, resolved), runtime, sessions, listener, edgeRun,
+        TestExecution.runProgram(door.apply(Compiler.queryResolved(ctx, resolved)), runtime, sessions, listener, edgeRun,
                 options, new com.legend.result.Output.Rows(sink));
         return new Report(List.copyOf(verdicts), sink.answered());
     }

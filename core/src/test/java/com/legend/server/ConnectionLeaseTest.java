@@ -52,6 +52,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class ConnectionLeaseTest {
 
+    /** The shipped pure/v1 runner ({@code edge.EdgeServer.runner}: the product's door planned in legend-engine's
+     *  style), every file readable. Until step 6B's slice 7 these tests handed the route the server's OTHER runner
+     *  ({@code ConnectionResolver.RUNNER}, lite's own style): a query the route types under legend-engine's
+     *  comparison setting, planned in lite's style, which is refused now ({@code planner.PlanEnv.refuseAnothersSetting}). */
+    private static final LiteV1Api.Runner SHIPPED = com.legend.edge.EdgeServer.runner(null);
+
     /** DuckDB, file-backed: the caller-owned (unpooled) arm. */
     private static Path duckFile;
     private static String duckModel;
@@ -130,7 +136,7 @@ class ConnectionLeaseTest {
                 + lambda + ",\"model\":" + com.legend.json.Json.toCompact(
                         java.util.Map.of("_type", "text", "code", duckModel))
                 + ",\"runtime\":{\"_type\":\"runtimePointer\",\"runtime\":\"test::TestRuntime\"}"
-                + ",\"context\":{\"_type\":\"BaseExecutionContext\"}}", ConnectionResolver.RUNNER);
+                + ",\"context\":{\"_type\":\"BaseExecutionContext\"}}", SHIPPED);
         assertEquals(200, executed.status(), executed.json());
 
         // 3. the CSV writer on the server's route (QueryService.execute(..., out, CSV) until D67, 2026-10-30: the

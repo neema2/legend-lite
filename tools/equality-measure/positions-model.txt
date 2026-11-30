@@ -1,0 +1,20 @@
+###Pure
+Enum t::E { A, B }
+Class t::K { id: Integer[1]; name: String[0..1]; }
+Class t::Q { <<equality.Key>> id: Integer[1]; <<equality.Key>> amt: Decimal[0..1]; note: String[0..1]; }
+Class t::Q2 extends t::Q { extra: String[0..1]; }
+Class t::N { <<equality.Key>> q: t::Q[1]; <<equality.Key>> tag: String[1]; note: String[0..1]; }
+Class t::M { <<equality.Key>> ids: Integer[*]; note: String[0..1]; }
+Class t::D { <<equality.Key>> on: DateTime[1]; note: String[0..1]; }
+Class t::K2 extends t::K { extra: String[0..1]; }
+function t::sameAny(a: Any[*], b: Any[*]): Boolean[1] { $a == $b }
+function t::sameT<T>(a: T[*], b: T[*]): Boolean[1] { $a == $b }
+function t::decimalColumn(): Decimal[*] { #TDS
+id, d:Decimal
+1, 1.5
+2, 2.0
+#->map(r | $r.d) }
+function t::decimalCell(): Decimal[1] { #TDS
+id, d:Decimal
+1, 1.5
+#->map(r | $r.d)->toOne() }

@@ -564,7 +564,6 @@ final class HostJson {
         Map<String, Object> o = new LinkedHashMap<>();
         o.put("name", x.name());
         o.put("wantEqual", x.wantEqual());
-        o.put("incidental", x.incidental());
         o.put("gridPair", x.gridPair());
         o.put("e", wSideFacts(x.e()));
         o.put("a", wSideFacts(x.a()));
@@ -576,13 +575,12 @@ final class HostJson {
     static HostJudgment.Equals rHjEquals(Json.Obj o) {
         String v_name = str(field(o, "name", "Equals"));
         boolean v_wantEqual = bool(field(o, "wantEqual", "Equals"));
-        boolean v_incidental = bool(field(o, "incidental", "Equals"));
         boolean v_gridPair = bool(field(o, "gridPair", "Equals"));
         HostJudgment.SideFacts v_e = rSideFacts(obj(field(o, "e", "Equals")));
         HostJudgment.SideFacts v_a = rSideFacts(obj(field(o, "a", "Equals")));
         HostJudgment.Keys v_keys = rKeys(obj(field(o, "keys", "Equals")));
         HostJudgment.FlatFacts v_flat = rFlatFacts(obj(field(o, "flat", "Equals")));
-        return new HostJudgment.Equals(v_name, v_wantEqual, v_incidental, v_gridPair, v_e, v_a, v_keys, v_flat);
+        return new HostJudgment.Equals(v_name, v_wantEqual, v_gridPair, v_e, v_a, v_keys, v_flat);
     }
 
     static Map<String, Object> wHjJson(HostJudgment.Json x) {
@@ -889,6 +887,11 @@ final class HostJson {
         o.put("a", x.a() == null ? null : wSideFacts(x.a()));
         o.put("fixed", x.fixed() == null ? null : wRecord(x.fixed()));
         o.put("index", x.index());
+        // (written only where the report holds them -- a record of objects listed by their keys: every other
+        // report's JSON is as it was before the field, which the plans' size pins hold; read back as absent)
+        if (x.keys() != null) {
+            o.put("keys", wKeys(x.keys()));
+        }
         return o;
     }
 
@@ -900,7 +903,10 @@ final class HostJson {
         com.legend.error.@Nullable ErrorRecord v_fixed = absent(o, "fixed", "Report") ? null
                 : rRecord(obj(o.get("fixed")));
         int v_index = Math.toIntExact(num(field(o, "index", "Report")));
-        return new RootLoop.Report(v_family, v_want, v_e, v_a, v_fixed, v_index);
+        // (written only where held, wRsReport: read as absent where it is not there)
+        HostJudgment.@Nullable Keys v_keys = !o.has("keys") || o.get("keys") instanceof Json.Null ? null
+                : rKeys(obj(o.get("keys")));
+        return new RootLoop.Report(v_family, v_want, v_e, v_a, v_fixed, v_index, v_keys);
     }
 
     static Map<String, Object> wRsDecided(RootLoop.Decided x) {

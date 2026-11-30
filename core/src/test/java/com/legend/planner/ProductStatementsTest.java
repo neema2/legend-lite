@@ -123,8 +123,8 @@ class ProductStatementsTest {
         com.legend.error.NotImplementedException refused = assertThrows(
                 com.legend.error.NotImplementedException.class, () -> typed.executionPlan(StorelessRuntime.RUNTIME));
         assertTrue(refused.getMessage().contains("compatibility edge"), refused.getMessage());
-        ExecutionPlan plan = typed.executionPlan(StorelessRuntime.RUNTIME, java.util.Set.of(),
-                com.legend.edge.PureText.UPSTREAM);
+        ExecutionPlan plan = typed.comparing(com.legend.testing.Lean.settingOf(com.legend.edge.PureText.UPSTREAM))
+                .executionPlan(StorelessRuntime.RUNTIME, java.util.Set.of(), com.legend.edge.PureText.UPSTREAM);
         ExecutionPlan.Constant c = assertInstanceOf(ExecutionPlan.Constant.class, plan.root());
         try (Connection conn = TestBackends.platform().open()) {
             assertEquals(String.valueOf(com.legend.testing.EdgeProgram.last(model, query, StorelessRuntime.RUNTIME, conn, com.legend.testing.EdgeProgram.upstream()).one()), c.cells().get(0).get(0));
@@ -257,7 +257,8 @@ class ProductStatementsTest {
                 com.legend.error.NotImplementedException.class, () -> typed.executionPlan(StorelessRuntime.RUNTIME));
         assertTrue(refused.getMessage().contains("compatibility edge"), refused.getMessage());
         ExecutionPlan.Constant c = assertInstanceOf(ExecutionPlan.Constant.class,
-                typed.executionPlan(StorelessRuntime.RUNTIME, java.util.Set.of(), com.legend.edge.PureText.UPSTREAM)
+                typed.comparing(com.legend.testing.Lean.settingOf(com.legend.edge.PureText.UPSTREAM))
+                        .executionPlan(StorelessRuntime.RUNTIME, java.util.Set.of(), com.legend.edge.PureText.UPSTREAM)
                         .root());
         assertTrue(c.cells().get(0).get(0).toUpperCase(java.util.Locale.ROOT).startsWith("CREATE TABLE"),
                 c.cells().toString());

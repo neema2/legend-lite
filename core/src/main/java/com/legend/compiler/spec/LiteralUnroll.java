@@ -3,6 +3,7 @@
 
 package com.legend.compiler.spec;
 
+import com.legend.builtin.Comparisons;
 import com.legend.builtin.Pure;
 import com.legend.compiler.element.ModelContext;
 import com.legend.compiler.element.type.ExprType;
@@ -88,7 +89,8 @@ final class LiteralUnroll {
             case TypedCFloat f -> Optional.of(new Scalar(Type.Primitive.FLOAT.qualifiedName(), f.value()));
             case TypedEnumValue ev -> Optional.of(new Scalar(ev.enumFqn(), ev.enumFqn() + "." + ev.value()));
             case com.legend.compiler.spec.typed.TypedCDate d when d.info().type() instanceof Type.Primitive p ->
-                    // the literal body, a key the folds compare (W8, 2026-11-16: no print form's zone)
+                    // the literal body, a key for the structural folds (W8, 2026-11-16: no print form's zone); not
+                    // compared as a value by ==, in or contains (comparedHere); the map's get still does (step 10)
                     Optional.of(new Scalar(p.qualifiedName(), d.value().canonicalText()));
             case com.legend.compiler.spec.typed.TypedCDecimal d when d.info().type() instanceof Type.Primitive p ->
                     Optional.of(new Scalar(p.qualifiedName(), d.value()));
@@ -314,10 +316,19 @@ final class LiteralUnroll {
                     .or(() -> unspelledDefault(pa, ctx)).orElse(n);
             case TypedCast tc -> literal(tc.source())
                     .filter(lit -> tc.target() instanceof Type.ClassType target
+                            // (nor a written value upcast to Any, for the reason below: sameT(1->cast(@Any),
+                            // 1.5->cast(@Any)) is two values of one declared type, compared when the query runs)
+                            && !(lit instanceof Scalar && com.legend.compiler.element.type.PlatformTypes.isAny(target))
                             && accepts(ctx, lit.cls(), target.fqn())
                             // a spelled SCALAR cast to its own primitive (or a
                             // supertype of it): `$lit.value->cast(@String)`
+                            // (never a cast to a type the VALUE fills in when the query runs -- Number, the abstract
+                            // Date: the cast says the value is compared by the type it holds, and with it folded
+                            // away a literal the query upcast was read again as a bare literal, which adapts to the
+                            // other side. The user's ruling of 2026-11-28: `1.0->cast(@Number)` against an Integer is
+                            // false wherever it is written; through a let it answered true, in place false)
                             || lit instanceof Scalar && tc.target() instanceof Type.Primitive prim
+                            && prim != Type.Primitive.NUMBER && prim != Type.Primitive.DATE
                             && ctx.isSubtype(lit.cls(), prim.qualifiedName()))
                     .<TypedSpec>map(lit -> tc.source())
                     // a cast over a SPELLED collection is element-wise: the
@@ -420,9 +431,80 @@ final class LiteralUnroll {
             return bool(false);
         }
         return literal(a.get(0)).flatMap(l -> literal(a.get(1))
-                .filter(r -> l instanceof Scalar && r instanceof Scalar && l.cls().equals(r.cls()))
+                .filter(r -> l instanceof Scalar && r instanceof Scalar && l.cls().equals(r.cls())
+                        && comparedHere(a.get(0)))
                 .<TypedSpec>map(r -> bool(((Scalar) l).value().equals(((Scalar) r).value()))))
                 .orElse(c);
+    }
+
+    /**
+     * Whether the compiler may compare {@code spelled}'s VALUE with another's of its own kind: a String, a Boolean, an
+     * enumeration's value, an Integer -- the kinds whose written token IS the value, one spelling a value. THE FOLD
+     * RULE (the rules of record, row 1; docs/records/edition-design-v3-2026-11-25.md section 4: "the only computation
+     * before the database is folding constant String and Boolean expressions ... Everything else goes to the
+     * database: numbers, number and date text, list operations over values, indexOf, contains over values, dates";
+     * the user, 2026-11-26: "Why are we adding any logic to constant folding? I thought we were taking it all out
+     * except string and boolean const"). A Float, a Decimal, a date and a time are compared by the database alone,
+     * which knows what each denotes: two date-times by their instant whatever precision they were written at (S399),
+     * two Decimals by their number whatever their scale (S139) -- the folds had compared two spelled date-times by
+     * their written text and answered false where the database answers true. AN INTEGER STAYS (the user's ruling of
+     * 2026-11-26, "Whole numbers fine", after this slice's audit): a function that recurses over a written list ends at
+     * its guard, {@code $l->size() == 0}, an equality of two whole numbers it must answer to stop (docs/WORLD_MAP.md:
+     * the unroll compares spelled tokens); a whole number has one spelling, so there is no second answer to give.
+     * The comparison part of the folds' cut-back (the edition program's step 10), taken with the one equality.
+     */
+    private static boolean comparedHere(TypedSpec spelled) {
+        return spelled instanceof TypedCString || spelled instanceof TypedCBoolean || spelled instanceof TypedEnumValue
+                || spelled instanceof TypedCInteger;
+    }
+
+    /** Whether {@code other} is spelled as the same kind of literal as {@code value}, one of the kinds the compiler
+     *  compares ({@link #comparedHere}): a String against a String, a whole number against a whole number. A literal
+     *  of another kind is never the value's match in a fold, whatever key its spelling shares with it. */
+    private static boolean spelledAlike(TypedSpec value, TypedSpec other) {
+        return switch (value) {
+            case TypedCString s -> other instanceof TypedCString;
+            case TypedCBoolean b -> other instanceof TypedCBoolean;
+            case TypedEnumValue v -> other instanceof TypedEnumValue;
+            case TypedCInteger i -> other instanceof TypedCInteger;
+            default -> throw new IllegalStateException("a literal the compiler does not compare reached a fold: "
+                    + value);
+        };
+    }
+
+    /** {@code t} as the number type it is (a Decimal of a declared precision is a Decimal), or null where it is no
+     *  one number type (Number, Any, anything else). */
+    private static Type.@com.legend.base.Nullable Primitive numberKind(Type t) {
+        if (t instanceof Type.PrecisionDecimal) {
+            return Type.Primitive.DECIMAL;
+        }
+        return t == Type.Primitive.INTEGER || t == Type.Primitive.FLOAT || t == Type.Primitive.DECIMAL
+                ? (Type.Primitive) t : null;
+    }
+
+    /** {@code value->in(list)} over a list of spelled scalars: folded where the value is of a kind the compiler may
+     *  compare ({@link #comparedHere}) -- against a list of mixed kinds too, whose other kinds are never equal to it:
+     *  an element is a match only where it is spelled as the value's own kind (the audit of this slice, 2026-11-26:
+     *  a date is keyed by its text, so {@code '2014-02-01'->in([%2014-02-01, 1])} had folded to true). A Float, a
+     *  Decimal or a date goes to the database: by the fold rule, and because the answer is the database's (a whole
+     *  number written against a Float reads as that Float, NumberLiterals; the audit of the edition program's steps
+     *  4 and 5 found {@code 1.0->in([0, 1])}, a call inlined, folded to false here). */
+    private static TypedSpec inFold(TypedNativeCall c, TypedSpec value, TypedCollection list) {
+        if (!comparedHere(value)) {
+            return c;
+        }
+        // a whole number against a list of another number type's literals is a comparison only by the literal rule
+        // (NumberLiterals), whose answer is by VALUE and the database's: left to it, as 1.0->in([0, 1]) is above
+        // (the re-check of this slice's audit, 2026-11-26: with whole numbers back in the fold, an inlined
+        // 1->in([0.0, 1.0]) folded to false where its mirror answers true)
+        Type.Primitive valueKind = numberKind(value.info().type());
+        Type.Primitive listKind = numberKind(list.info().type());
+        if (valueKind != null && listKind != null && valueKind != listKind) {
+            return c;
+        }
+        return scalar(value).<TypedSpec>map(needle -> bool(list.elements().stream()
+                .anyMatch(e -> spelledAlike(value, e) && !neverEqual(value, e)
+                        && scalar(e).filter(needle::equals).isPresent()))).orElse(c);
     }
 
     /** Whether two spelled scalars are of two kinds one of which is an enumeration: never equal (the user, 2026-10-30,
@@ -431,7 +513,7 @@ final class LiteralUnroll {
      *  the value's name (S6), had answered true. Spelled operands only: a column or parameter of an enumeration's type
      *  against a string stays the database's, which compares its stored value with the string, as legend-engine's SQL
      *  does (pureToSQLQuery's processEquals; EnumSourceValues' raw compare). */
-    private static boolean neverEqual(TypedSpec l, TypedSpec r) {
+    static boolean neverEqual(TypedSpec l, TypedSpec r) {
         return (l instanceof TypedEnumValue || r instanceof TypedEnumValue)
                 && literal(l).filter(x -> x instanceof Scalar).flatMap(x -> literal(r)
                         .filter(y -> y instanceof Scalar && !x.cls().equals(y.cls()))).isPresent();
@@ -445,18 +527,59 @@ final class LiteralUnroll {
                 || (s instanceof TypedNativeCall c && c.args().isEmpty() && is(c, Pure.AT_RELATIONAL_FUNCTIONS_SQL_QUERY_TO_STRING_SQL_NULL));
     }
 
+    /** THE FOLD RULE AT A WRITTEN MAP'S LOOKUP (the one-equality plan's phase 4, 2026-11-29): the compiler answers
+     *  the lookup only where every written key is CERTAIN against the sought one. The same key: written as the same
+     *  token of the same kind. Never the same: two tokens of a kind whose token IS the value
+     *  ({@link #comparedHere}) that differ, or two types that can never be equal (a fact of the types, the
+     *  type-checker's own: {@link EqualityClasses#neverEqual}), or two written dates of which one is coarser than the
+     *  hour (a year, a year-month and a day are each their own writing: one token a value, and never a date-time).
+     *  Any other pair -- two Decimals at two scales, a time
+     *  or a date-time written at two precisions, an Integer beside a Decimal -- is the database's to compare, which
+     *  knows what each denotes, and the whole lookup with it: until this date the fold compared any two written
+     *  keys by their text, and {@code %10:00:00} was not found under {@code %10:00:00.000}. The LAST entry of a key
+     *  is its value (a later put replaces an earlier); the fold had answered the first. Null where the lookup is
+     *  not the compiler's. */
+    private static @com.legend.base.Nullable TypedSpec spelledLookup(TypedNativeCall c, TypedNativeCall nm, TypedSpec sought,
+            ModelContext ctx) {
+        Optional<Literal> key = literal(sought).filter(l -> l instanceof Scalar);
+        if (key.isEmpty()) {
+            return null;
+        }
+        Scalar k = (Scalar) key.get();
+        TypedSpec found = new TypedCollection(List.of(), c.info());
+        for (TypedSpec p : elements(nm.args().get(0))) {
+            Optional<TypedSpec> written = field(p, "first");
+            Optional<TypedSpec> value = field(p, "second");
+            if (written.isEmpty() || value.isEmpty()
+                    || !(literal(written.get()).orElse(null) instanceof Scalar ps)) {
+                return null;
+            }
+            if (ps.cls().equals(k.cls()) && ps.value().equals(k.value())) {
+                found = value.get();
+            } else if (!(comparedHere(sought) && spelledAlike(sought, written.get()))
+                    && !(sought instanceof com.legend.compiler.spec.typed.TypedCDate a
+                            && written.get() instanceof com.legend.compiler.spec.typed.TypedCDate b
+                            && !(a.value().precision().atLeast(com.legend.values.PureDateLiteral.Precision.HOUR)
+                                    && b.value().precision().atLeast(com.legend.values.PureDateLiteral.Precision.HOUR)))
+                    && EqualityClasses.neverEqual(written.get().info().type(), sought.info().type(), ctx).isEmpty()) {
+                return null;
+            }
+        }
+        return found;
+    }
+
     private static TypedSpec nativeFold(TypedNativeCall c, ModelContext ctx) {
         List<TypedSpec> a = c.args();
         // SPELLED-INTEGER compares (WORLD_MAP §4: "size() == 1" and kin) —
         // same-kind identity over two spelled integers, never a new value
-        if ((is(c, Pure.AT_BOOLEAN_GREATER_THAN) || is(c, Pure.AT_BOOLEAN_LESS_THAN) || is(c, Pure.AT_BOOLEAN_GREATER_THAN_EQUAL)
-                || is(c, Pure.AT_BOOLEAN_LESS_THAN_EQUAL)) && a.size() == 2
+        if ((is(c, Comparisons.GREATER_THAN) || is(c, Comparisons.LESS_THAN) || is(c, Comparisons.GREATER_THAN_EQUAL)
+                || is(c, Comparisons.LESS_THAN_EQUAL)) && a.size() == 2
                 && a.get(0) instanceof TypedCInteger l && a.get(1) instanceof TypedCInteger r) {
             // exact (TypedCInteger.big): longValue() wraps a literal beyond long, and 2026-10-14 the tenth line
             // found 99999999999999999999 > 9223372036854775807 folded to false
             int cmp = l.big().compareTo(r.big());
-            return bool(is(c, Pure.AT_BOOLEAN_GREATER_THAN) ? cmp > 0 : is(c, Pure.AT_BOOLEAN_LESS_THAN) ? cmp < 0
-                    : is(c, Pure.AT_BOOLEAN_GREATER_THAN_EQUAL) ? cmp >= 0 : cmp <= 0);
+            return bool(is(c, Comparisons.GREATER_THAN) ? cmp > 0 : is(c, Comparisons.LESS_THAN) ? cmp < 0
+                    : is(c, Comparisons.GREATER_THAN_EQUAL) ? cmp >= 0 : cmp <= 0);
         }
         // LIST SHAPE over a spelled collection (WORLD_MAP §4): its size, and
         // membership of a spelled scalar (same-kind identity, as `in`)
@@ -469,10 +592,10 @@ final class LiteralUnroll {
         }
         // the COLLECTION overload only: pure's [x] == x law resolves
         // ['ACTIVE']->contains('TIV') to string::contains (substring)
-        if (is(c, Pure.AT_COLLECTION_CONTAINS, Pure.AT_STRING_CONTAINS)
-                && c.callee().qualifiedName().equals("meta::pure::functions::collection::contains")
+        if (is(c, Comparisons.CONTAINS, Pure.AT_STRING_CONTAINS)
+                && Comparisons.name(c.callee().qualifiedName()).equals("meta::pure::functions::collection::contains")
                 && a.size() == 2 && literalStructure(a.get(0))) {
-            Optional<Literal> needle = literal(a.get(1)).filter(l -> l instanceof Scalar);
+            Optional<Literal> needle = literal(a.get(1)).filter(l -> l instanceof Scalar && comparedHere(a.get(1)));
             if (needle.isPresent()) {
                 Scalar n = (Scalar) needle.get();
                 boolean allScalar = elements(a.get(0)).stream()
@@ -543,19 +666,9 @@ final class LiteralUnroll {
         }
         if (is(c, Pure.AT_VARIANT_NAVIGATION_GET, Pure.AT_COLLECTION_GET) && a.size() == 2 && a.get(0) instanceof TypedNativeCall nm
                 && is(nm, Pure.AT_COLLECTION_NEW_MAP) && nm.args().size() == 1 && spelledKeys(nm.args().get(0))) {
-            Optional<Literal> key = literal(a.get(1)).filter(l -> l instanceof Scalar);
-            if (key.isPresent()) {
-                Scalar k = (Scalar) key.get();
-                for (TypedSpec p : elements(nm.args().get(0))) {
-                    Optional<Literal> pk = field(p, "first").flatMap(LiteralUnroll::literal);
-                    if (pk.isEmpty() || !(pk.get() instanceof Scalar ps)) {
-                        return c;   // an unspelled key: the database's lookup
-                    }
-                    if (ps.cls().equals(k.cls()) && ps.value().equals(k.value())) {
-                        return field(p, "second").orElse(c);
-                    }
-                }
-                return new TypedCollection(List.of(), c.info());
+            TypedSpec found = spelledLookup(c, nm, a.get(1), ctx);
+            if (found != null) {
+                return found;
             }
         }
         if (is(c, Pure.AT_META_INSTANCE_OF) && a.size() == 2) {
@@ -572,7 +685,7 @@ final class LiteralUnroll {
         // scalar equality of the SAME kind only: a cross-kind compare
         // (1 == 1.0) is the database's verdict (SQL numeric coercion —
         // EqualityWorldsConformanceTest's declared divergence)
-        if ((is(c, Pure.AT_BOOLEAN_EQUAL) || is(c, Pure.AT_BOOLEAN_EQ)) && a.size() == 2) {
+        if ((is(c, Comparisons.EQUAL) || is(c, Comparisons.EQ)) && a.size() == 2) {
             return equalityFold(c, a);
         }
         if (is(c, Pure.AT_BOOLEAN_NOT) && a.size() == 1 && a.get(0) instanceof TypedCBoolean b) {
@@ -593,10 +706,9 @@ final class LiteralUnroll {
             }
             return c;
         }
-        if (is(c, Pure.AT_COLLECTION_IN, Pure.AT_RELATION_IN) && a.size() == 2 && a.get(1) instanceof TypedCollection coll
+        if (is(c, Comparisons.IN, Comparisons.IN_RELATION) && a.size() == 2 && a.get(1) instanceof TypedCollection coll
                 && coll.elements().stream().allMatch(e -> scalar(e).isPresent())) {
-            return scalar(a.get(0)).<TypedSpec>map(needle -> bool(coll.elements().stream()
-                    .anyMatch(e -> !neverEqual(a.get(0), e) && scalar(e).filter(needle::equals).isPresent()))).orElse(c);
+            return inFold(c, a.get(0), coll);
         }
         if ((is(c, Pure.AT_COLLECTION_IS_EMPTY) || is(c, Pure.AT_COLLECTION_IS_NOT_EMPTY)) && a.size() == 1
                 && spelledList(a.get(0))) {

@@ -159,7 +159,7 @@ public final class EnginePlans {
         // the same resolver the frame runs with: the caller's lets (a
         // let-bound milestoning date) and the registered rows ride the
         // render too
-        body = BodyPlanner.resolver(specs, env)
+        body = BodyPlanner.resolver(specs, env, com.legend.resolver.StampedCode.NONE)
                 .resolve(body, env.runtimeFqn(), mappingFqn, chainMappings);
         // the query's feature flags: a LOWERING concern (Lowerer.withFeatures); the statement lite's own, in the plan
         // environment's style (A2 of the compatibility program, 2026-11-19: legend-engine's statement shape and its
@@ -360,7 +360,7 @@ public final class EnginePlans {
                 String rc0 = PlanText.rootGetAllClass(lam.body());
                 if (!qChain.isEmpty() && rc0 != null) {
                     var srcs = new com.legend.resolver.ClassSources(
-                            env.ctx(), specs);
+                            env.ctx(), specs, com.legend.resolver.StampedCode.NONE);
                     java.util.List<String> binders = qChain.stream()
                             .distinct()
                             .filter(m2 -> srcs.binds(m2, rc0)).toList();
@@ -906,7 +906,7 @@ public final class EnginePlans {
         boolean isIn = n instanceof
                 com.legend.compiler.spec.typed.TypedNativeCall nc
                 && "meta::pure::functions::collection::in"
-                        .equals(nc.callee().qualifiedName());
+                        .equals(com.legend.builtin.Comparisons.name(nc.callee().qualifiedName()));
         boolean carry = n instanceof
                 com.legend.compiler.spec.typed.TypedCollection && underIn;
         for (TypedSpec c : n.children()) {

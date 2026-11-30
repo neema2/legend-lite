@@ -61,12 +61,12 @@ final class LambdaBinding {
      * the recognizer's structural equality (gate-caught: G9
      * chB-std testMax/testMin, 'must apply the SAME key'). */
     private static final java.util.Set<com.legend.model.FunctionId> COMPARATOR_NATIVES =
-            java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(com.legend.model.FunctionId.all(com.legend.builtin.Pure.AT_COLLECTION_REMOVE_DUPLICATES, com.legend.builtin.Pure.AT_RELATION_SORT, com.legend.builtin.Pure.AT_TDS_SORT, com.legend.builtin.Pure.AT_COLLECTION_SORT, com.legend.builtin.Pure.AT_COLLECTION_CONTAINS, com.legend.builtin.Pure.AT_STRING_CONTAINS)));
+            java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(com.legend.model.FunctionId.all(com.legend.builtin.Comparisons.REMOVE_DUPLICATES, com.legend.builtin.Pure.AT_RELATION_SORT, com.legend.builtin.Pure.AT_TDS_SORT, com.legend.builtin.Pure.AT_COLLECTION_SORT, com.legend.builtin.Comparisons.CONTAINS, com.legend.builtin.Pure.AT_STRING_CONTAINS)));
 
     /** contains' comparator convention is {@code eval($value, $x)}: the needle first, then the element. */
     private static final java.util.Set<com.legend.model.FunctionId> CONTAINS_NATIVES =
             java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(com.legend.model.FunctionId.all(
-                    com.legend.builtin.Pure.AT_COLLECTION_CONTAINS, com.legend.builtin.Pure.AT_STRING_CONTAINS)));
+                    com.legend.builtin.Comparisons.CONTAINS, com.legend.builtin.Pure.AT_STRING_CONTAINS)));
 
     /** Inner-lambda scope: ALL its parameters shadow; everything else
      * resolves outward through the enclosing resolver. */
@@ -351,7 +351,14 @@ final class LambdaBinding {
                 out.add(Lowerer.listLiteral(run, e -> scalarFn.apply(e, columns)));
                 continue;
             }
-            out.add(scalarFn.apply(a, columns));
+            SqlExpr lowered = scalarFn.apply(a, columns);
+            // (a written list of mixed kinds under exists and forAll is read as its kinds, as filter and map read
+            // it: the predicate's parameter is then the element with its kind, and a comparison inside it is the
+            // rule's -- until 2026-11-29 a list of two number kinds was read on its JSON carrier here, and
+            // [1D, 2]->forAll(n | [1, 2, 3]->contains($n)) answered false)
+            SqlExpr.TaggedList mixed = Lowerer.isFamily(n, com.legend.builtin.Pure.AT_COLLECTION_EXISTS,
+                    com.legend.builtin.Pure.AT_COLLECTION_FOR_ALL) ? Scalars.asTaggedList(a, lowered) : null;
+            out.add(mixed != null ? mixed : lowered);
         }
         return out;
     }

@@ -45,7 +45,7 @@ final class HostJudge {
 
     /** A side the canon fetch reads ({@link #sideCanonOf}): never folded, on the identity lane. */
     private static HostSides.Ask canonAsk(TypedSpec arg, @com.legend.base.Nullable AssertVerdicts.SpliceHook hook) {
-        return new HostSides.Ask(arg, true, HostSides.Fold.NONE, hook);
+        return HostSides.Ask.canon(arg, hook);
     }
 
     /** The static facts of one side, read once at planning. */
@@ -67,13 +67,13 @@ final class HostJudge {
 
     /** The GRID PAIR ({@code assertEquals} / {@code assertNotEquals} over two statically relation-stamped sides,
      *  D3): both grids executed in definition order, the grid owner ({@code testexec.TdsCompare#grids}:
-     *  columns ordered, rows under the order view of the actual side) judges -- never a byte decline. */
-    static HostSides.Check planGridPair(String name, boolean wantEqual, List<TypedSpec> args,
-            List<TypedSpec> letPrefix, @com.legend.base.Nullable AssertVerdicts.SpliceHook hook) {
-        boolean sorted = com.legend.compiler.spec.OrderView.of(args.get(1), letPrefix)
-                == com.legend.compiler.spec.OrderView.SORTED;
+     *  columns ordered, the rows in order for assertEquals and assertNotEquals -- a side with no defined order is
+     *  refused before, B3 step 4's review, M4, 2026-11-24 -- and as a multiset for assertSameElements, M5) judges --
+     *  never a byte decline. */
+    static HostSides.Check planGridPair(String name, boolean wantEqual, List<TypedSpec> args, boolean inOrder,
+            @com.legend.base.Nullable AssertVerdicts.SpliceHook hook) {
         return new HostSides.Check(List.of(valueAsk(args.get(0), hook), valueAsk(args.get(1), hook)),
-                new HostJudgment.GridPair(name, wantEqual, sorted));
+                new HostJudgment.GridPair(name, wantEqual, inOrder));
     }
 
     static HostSides.Check planSize(List<TypedSpec> args, List<TypedSpec> letPrefix,
@@ -92,6 +92,43 @@ final class HostJudge {
         return new HostSides.Check(List.of(identity ? identityAsk(args.get(0), hook) : valueAsk(args.get(0), hook),
                 identity ? identityAsk(args.get(1), hook) : valueAsk(args.get(1), hook)),
                 new HostJudgment.Contains(facts(args.get(0)), facts(args.get(1)), keys));
+    }
+
+    /** THE SHAPES THE HOST'S ROWS DO NOT CARRY YET (measured by the equality grid, 2026-11-29; a list to burn down,
+     *  never to grow): a map whose keys are not Strings (its row's keys are their texts), and a List inside a Pair.
+     *  Two more, by the assert ({@code AssertVerdicts}'s host arms): {@code assertSameElements} over a side typed a
+     *  List (the host's rows have no order over a List to sort by), and {@code assertContains} among containers
+     *  holding an object. An assert over any of these judges the product's own comparison, so on these shapes alone
+     *  the host is no second, independent judge. Every other value the host reads and compares by its own rules ({@code testexec.Equality}:
+     *  an object, wherever it is held, by the class it is and its keys). */
+    static boolean readerGap(TypedSpec one, TypedSpec other) {
+        return readerGap(one.info().type()) || readerGap(other.info().type());
+    }
+
+    /** {@link #readerGap}, or a side typed a List: what {@code assertSameElements} does not sort in the host. */
+    static boolean sameElementsGap(TypedSpec one, TypedSpec other) {
+        return readerGap(one, other) || com.legend.compiler.element.type.PlatformTypes.isListCarrier(one.info().type())
+                || com.legend.compiler.element.type.PlatformTypes.isListCarrier(other.info().type());
+    }
+
+    /** {@link #readerGap}, or containers holding an object: what {@code assertContains} does not find in the host. */
+    static boolean containsGap(TypedSpec one, TypedSpec other) {
+        return readerGap(one, other) || com.legend.lowering.EqForm.eitherHoldsAnObject(one, other);
+    }
+
+    private static boolean readerGap(com.legend.compiler.element.type.Type t) {
+        if (!(t instanceof com.legend.compiler.element.type.Type.GenericType held)) {
+            return false;
+        }
+        var types = held.arguments();
+        boolean pair = com.legend.compiler.element.type.PlatformTypes.isPairCarrier(t);
+        boolean map = com.legend.compiler.element.type.PlatformTypes.isMapCarrier(t);
+        if (map && types.get(0) != com.legend.compiler.element.type.Type.Primitive.STRING
+                || pair && types.stream().anyMatch(com.legend.compiler.element.type.PlatformTypes::isListCarrier)) {
+            return true;
+        }
+        return (pair || map || com.legend.compiler.element.type.PlatformTypes.isListCarrier(t))
+                && types.stream().anyMatch(HostJudge::readerGap);
     }
 
     /** Whether {@code s} is typed by a class (a model class's, a Pair's), not Any: its values are instances. */
@@ -156,6 +193,14 @@ final class HostJudge {
         HostJudgment.Keys keys = JudgmentFacts.keys(args.get(0), args.get(1), env.ctx());
         return new HostSides.Check(List.of(canonAsk(args.get(0), hook), canonAsk(args.get(1), hook)),
                 new HostJudgment.Eq(e, a, keys));
+    }
+
+    /** {@code assertEq} of two sides {@code eq} never calls the same -- an Integer beside a Decimal ({@code eq} is
+     *  the same type and the same value: the user's ruling of 2026-11-29, {@code EqSame.ofTwoExactTypes}). It never
+     *  holds, and fails as {@code assertEq} does, with the two values: a decided verdict negated, worded {@code EQ}. */
+    static HostSides.Check planNeverEq(List<TypedSpec> args, @com.legend.base.Nullable AssertVerdicts.SpliceHook hook) {
+        return new HostSides.Check(List.of(canonAsk(args.get(0), hook), canonAsk(args.get(1), hook)),
+                new HostJudgment.Negated(new HostJudgment.Decided(true, null), "EQ"));
     }
 
     static HostSides.Check planInstanceOf(List<TypedSpec> args, BodyDriver.ExecEnv env,
@@ -316,8 +361,7 @@ final class HostJudge {
         out.add(source);
     }
 
-    static HostSides.Check planEquals(String name, boolean wantEqual, List<TypedSpec> args, boolean incidental,
-            boolean gridPair, List<TypedSpec> letPrefix, BodyDriver.ExecEnv env, @com.legend.base.Nullable AssertVerdicts.SpliceHook hook) {
+    static HostSides.Check planEquals(String name, boolean wantEqual, List<TypedSpec> args, boolean gridPair, List<TypedSpec> letPrefix, BodyDriver.ExecEnv env, @com.legend.base.Nullable AssertVerdicts.SpliceHook hook) {
         HostJudgment.SideFacts e = facts(args.get(0));
         HostJudgment.SideFacts a = facts(args.get(1));
         HostJudgment.Keys keys = JudgmentFacts.keys(args.get(0), args.get(1), env.ctx());
@@ -326,7 +370,7 @@ final class HostJudge {
                 AssertVerdicts.wrappedRelationStamp(args.get(0), letPrefix),
                 AssertVerdicts.wrappedRelationStamp(args.get(1), letPrefix));
         return new HostSides.Check(List.of(canonAsk(com.legend.compiler.spec.VerdictQueries.tdsNullSentinel(args.get(0)), hook), canonAsk(args.get(1), hook)),
-                new HostJudgment.Equals(name, wantEqual, incidental, gridPair, e, a, keys, flat));
+                new HostJudgment.Equals(name, wantEqual, gridPair, e, a, keys, flat));
     }
 
     static HostSides.Check planJsonStringsEqual(List<TypedSpec> args, List<TypedSpec> letPrefix,

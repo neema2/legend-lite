@@ -48,7 +48,7 @@ class AssertErrorNativeTest {
         // legend-pure's own assertError.pure, ported: its messages are legend-pure's, the edge's run's -- its style and
         // its hook together (census C1, the orchestrator's ruling of 2026-11-17: one choice per run)
         return com.legend.testing.EdgeProgram.last(StorelessRuntime.with("", Databases.PLATFORM), query,
-                StorelessRuntime.RUNTIME, conn, com.legend.ExecuteOptions.NONE.withStyle(com.legend.edge.PureText.UPSTREAM));
+                StorelessRuntime.RUNTIME, conn, com.legend.ExecuteOptions.NONE.withStyle(com.legend.testing.EdgeProgram.style()));
     }
 
     /** {@code query} under the COMPATIBILITY RULES, heard by the edge's run (K10b of the edge audit, 2026-11-17):
@@ -75,9 +75,10 @@ class AssertErrorNativeTest {
         com.legend.error.AssertFailed e = assertThrows(
                 com.legend.error.AssertFailed.class, () -> run(
                 "{|assertError(|[1,2]->at(3), 'wrong expectation')}"));
-        // (item 3, 2026-11-21: one catalog, lite's words on every route, Q15 = A; until then legend-pure's)
-        assertEquals("expected the error \"wrong expectation\", got \"The system is trying to get an element at offset"
-                + " 3 where the collection is of size 2\"", e.getMessage());
+        // (B3 step 3, 2026-11-24: legend-pure's sentence, on one line, lite's value forms in it)
+        assertEquals("Execution error message mismatch. The actual message was \"The system is trying to get an element"
+                + " at offset 3 where the collection is of size 2\" where the expected message was:\"wrong expectation\"",
+                e.getMessage());
     }
 
     @Test
@@ -86,7 +87,7 @@ class AssertErrorNativeTest {
         // (item 3, 2026-11-21: one catalog, lite's words on every route, Q15 = A; until then legend-pure's): the user's R1 (2026-11-18, PR #118) gave the edge "Assert failed"
         com.legend.error.AssertFailed e = assertThrows(com.legend.error.AssertFailed.class,
                 () -> compat("{|[1, 2]->zip([2, 1])->forAll(p | assert($p.first < $p.second))}"));
-        assertEquals("expected true, got false", e.getMessage());
+        assertEquals("Assert failed", e.getMessage());
     }
 
     @Test
@@ -95,7 +96,7 @@ class AssertErrorNativeTest {
         com.legend.error.AssertFailed e = assertThrows(
                 com.legend.error.AssertFailed.class, () -> run(
                 "{|assertError(|1 + 2, 'anything')}"));
-        assertEquals("expected the error \"anything\", got none", e.getMessage());
+        assertEquals("Execution error message mismatch. The actual message was \"No error was thrown\" where the expected message was:\"anything\"", e.getMessage());
     }
 
     @Test
@@ -140,7 +141,7 @@ class AssertErrorNativeTest {
                 "{|assertError(|[1,2]->at(3),"
                 + "'The system is trying to get an element at offset 3"
                 + " where the collection is of size 2', 42, [])}"));
-        assertEquals("expected the error at line 42, got line 1", e.getMessage());
+        assertEquals("Execution error line mismatch. Actual: 1 where expected: 42", e.getMessage());
     }
 
     @Test
@@ -151,7 +152,7 @@ class AssertErrorNativeTest {
                 "{|assertError(|[1,2]->at(3),"
                 + "'The system is trying to get an element at offset 3"
                 + " where the collection is of size 2', 1, 5)}"));
-        assertEquals("expected the error at column 5, got column 23", e.getMessage());
+        assertEquals("Execution error column mismatch. Actual: 23 where expected: 5", e.getMessage());
     }
 
 
@@ -182,7 +183,7 @@ class AssertErrorNativeTest {
         com.legend.error.AssertFailed e = assertThrows(
                 com.legend.error.AssertFailed.class, () -> run(
                 "{|assertError(|date(2016, 2, 29), 'anything')}"));
-        assertEquals("expected the error \"anything\", got none", e.getMessage());
+        assertEquals("Execution error message mismatch. The actual message was \"No error was thrown\" where the expected message was:\"anything\"", e.getMessage());
     }
 
     // ---- B7 (RaisedErrors): the ONE envelope owner's spec — sentinel

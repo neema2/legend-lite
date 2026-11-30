@@ -3,6 +3,7 @@
 
 package com.legend.resolver;
 
+import com.legend.builtin.Comparisons;
 import com.legend.builtin.Pure;
 import com.legend.compiler.element.ModelContext;
 import com.legend.compiler.element.TypedFunction;
@@ -61,7 +62,7 @@ public final class ChainNormalizer {
             }
         }
         if (r instanceof TypedNativeCall c && c.args().size() == 2
-                && Pure.AT_BOOLEAN_EQUAL.contains(c.callee().id())) {
+                && Comparisons.EQUAL.contains(c.callee().id())) {
             TypedSpec a = c.args().get(0);
             TypedSpec b = c.args().get(1);
             TypedSpec rw = identityEquality(c, a, b, ctx, trackedElementClass);
@@ -142,7 +143,7 @@ public final class ChainNormalizer {
         TypedSpec keyRead = new TypedPropertyAccess(pa.source(),
                 com.legend.model.ClassMapping.foreignKeyBinding(pa.property()), str);
         return new TypedNativeCall(eq.callee(),
-                List.of(keyRead, new TypedCString(pr.fullPath(), str)), eq.info());
+                List.of(keyRead, new TypedCString(pr.fullPath(), str)), eq.info(), null, eq.outsideStore());
     }
 
     /** {@code equal(<element-typed class query>, <tracked element reference>)}
@@ -184,7 +185,7 @@ public final class ChainNormalizer {
         TypedSpec key = new TypedNativeCall(oneArgCallee(ctx,
                 "meta::pure::functions::multiplicity::toOne"), List.of(keys), str);
         return new TypedNativeCall(eq.callee(),
-                List.of(key, new TypedCString(pr.fullPath(), str)), eq.info());
+                List.of(key, new TypedCString(pr.fullPath(), str)), eq.info(), null, eq.outsideStore());
     }
 
     /** {@code equal(a, b)} as the identity condition of two element-typed
@@ -207,7 +208,7 @@ public final class ChainNormalizer {
             boolean pick = (Pure.AT_MULTIPLICITY_TO_ONE.contains(key) && c.args().size() == 1)
                     || ((Pure.AT_RELATION_FIRST.contains(key) || Pure.AT_COLLECTION_FIRST.contains(key)) && c.args().size() == 1)
                     // distinctness does not change WHICH elements: identity-preserving
-                    || (Pure.AT_COLLECTION_REMOVE_DUPLICATES.contains(key) && c.args().size() == 1)
+                    || (Comparisons.REMOVE_DUPLICATES.contains(key) && c.args().size() == 1)
                     || (Pure.AT_COLLECTION_AT.contains(key) && c.args().size() == 2
                             && c.args().get(1) instanceof com.legend.compiler.spec.typed.TypedCInteger i
                             && i.value().longValue() == 0);

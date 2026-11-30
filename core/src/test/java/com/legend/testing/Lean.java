@@ -69,8 +69,10 @@ public final class Lean {
         Capturing sink = new Capturing(out);
         ExecutionPlan plan;
         try {
+            // (typed under the setting of the door whose style this is, as the door types it: a query typed under
+            // one setting and planned in another's style is refused, planner.PlanEnv.refuseAnothersSetting)
             plan = Execution.run(com.legend.Compiler.query(com.legend.Compiler.compileModel(LaneFloor.model(model, c)), query)
-                            .withOptions(TEST_OPTIONS), runtime,
+                            .comparing(settingOf(style)).withOptions(TEST_OPTIONS), runtime,
                     com.legend.exec.SessionSource.given(com.legend.testbackend.TestSessions.over(c)),
                     PlanSessions.of(com.legend.testbackend.TestSessions.over(c)),
                     com.legend.exec.ProductRun.Establish.DECLARED_SETUP, java.util.Set.of(), style,
@@ -79,6 +81,12 @@ public final class Lean {
             throw new UncheckedIOException(e);
         }
         return Result.of(plan.answerShape(), sink.columns, out.toString());
+    }
+
+    /** The comparison setting of the door whose plan style {@code style} is ({@code planner.Edition.setting}): what
+     *  a test that plans in a style types its query under ({@code TypedQuery.comparing}), as that door does. */
+    public static com.legend.compiler.spec.CrossTypeRule settingOf(com.legend.database.PlanStyle style) {
+        return style.twoForm(com.legend.planner.Edition.class, com.legend.planner.LiteEdition.INSTANCE).setting();
     }
 
     /** {@link #run(String, String, String, Connection)} for a query the caller typed itself: a body it rewrote

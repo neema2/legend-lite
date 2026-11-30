@@ -187,6 +187,9 @@ final class PureSql {
      * ListShapes. */
     static com.legend.sql.SqlExpr asList(com.legend.sql.SqlExpr e,
             boolean many) {
+        if (!many && e instanceof com.legend.sql.SqlExpr.Tagged tagged) {
+            return EqTagged.listOfOne(tagged);   // a value typed when the query runs, as the list of it
+        }
         return many || e instanceof com.legend.sql.SqlExpr.NullLit
                 ? e : new com.legend.sql.SqlExpr.ArrayLit(
                         java.util.List.of(e));

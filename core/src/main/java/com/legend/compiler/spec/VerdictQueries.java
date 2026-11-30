@@ -34,12 +34,6 @@ public final class VerdictQueries {
     private VerdictQueries() {
     }
 
-    /** The SQL-TEXT arm's OUR-ROWS query (SQLTEXT charter §3.5c —
-     * Appendix A): the producer's own query lambda body wrapped in
-     * {@code from(<the producer's mapping>)}, runtime left to the
-     * executing env. SqlTextVerdicts fetches and judges; the mint is
-     * compiler emission (Invariant 7). */
-
     /** {@code assertEquals(expected, actual)} as a typed call — the meaning
      * of a dual-golden assert once its golden is chosen (the verdict arm
      * adjudicates it as the plain verdict). Null when the catalog has no
@@ -142,18 +136,26 @@ public final class VerdictQueries {
         return new TypedMap(source, pairLam, new ExprType(pairType.type(), Multiplicity.Bounded.ZERO_MANY));
     }
 
+    /** {@code pairs} ({@link #pairsVector}'s), each element's pair beside the PRODUCT's answer whether its two operands
+     *  are the same: {@code pairs->map(p | pair(<the comparison an assertEquals means, of $p.first and $p.second>,
+     *  $p))}, each operand read once. The test checker reads that answer and compares nothing itself (the user,
+     *  2026-11-29: a test reflects what the product does). {@code twoTypes}: {@link #sameOnlyWhereBothEmpty}. */
+    public static TypedMap judgedPairs(TypedMap pairs, boolean twoTypes, SpecCompiler specs) {
+        TypedNativeCall paired = (TypedNativeCall) pairs.mapper().body().get(0);
+        ExprType pair = paired.info();
+        var p = new com.legend.compiler.spec.typed.TypedVariable("__p", pair);
+        TypedSpec expected = new TypedPropertyAccess(p, "first", paired.args().get(0).info());
+        TypedSpec actual = new TypedPropertyAccess(p, "second", paired.args().get(1).info());
+        ExprType judged = new ExprType(new Type.GenericType(PlatformTypes.PAIR,
+                List.of(Type.Primitive.BOOLEAN, pair.type()), List.of()), Multiplicity.Bounded.ONE);
+        TypedSpec same = twoTypes ? sameOnlyWhereBothEmpty(expected, actual, specs) : sameSides(expected, actual, specs);
+        return new TypedMap(pairs, new TypedLambda(List.of("__p"), List.of(paired.withChildren(List.of(same, p))
+                .withInfo(judged)), pairs.mapper().info()), new ExprType(judged.type(), Multiplicity.Bounded.ZERO_MANY));
+    }
+
     private static boolean one(TypedSpec n) {
         return n.info().multiplicity() instanceof Multiplicity.Bounded b && b.lower() == 1 && b.upper() != null
                 && b.upper() == 1;
-    }
-
-    /** The message an {@code assert}/{@code assertFalse} under the vector contract fails with: its literal message
-     *  ({@code (3)} admits no other), else {@code otherwise}, the run's words of a condition's failure (the user's R1,
-     *  2026-11-18, PR #118: lite's sentence, legend-pure's the edge's alone; 2026-11-04: both judges printed the default
-     *  over a caller's message -- AssertBarTest's forAll-zip-assert-message). */
-    public static String assertMessage(TypedSpec root, String otherwise) {
-        String m = callerMessage(root);
-        return m != null ? m : otherwise;
     }
 
     /** The literal message of an {@code assert}/{@code assertFalse} under the vector contract, or null where it has
@@ -218,8 +220,8 @@ public final class VerdictQueries {
      * (the toSQLString dialect-table idiom's outer wrapper). */
     public static TypedSpec distinctTrueWrapper(TypedSpec bare) {
         if (bare instanceof TypedNativeCall eq
-                && (eq.callee().qualifiedName().equals("meta::pure::functions::boolean::equal")
-                        || eq.callee().qualifiedName().equals("meta::pure::functions::boolean::eq"))
+                && (com.legend.builtin.Comparisons.name(eq.callee().qualifiedName()).equals("meta::pure::functions::boolean::equal")
+                        || com.legend.builtin.Comparisons.name(eq.callee().qualifiedName()).equals("meta::pure::functions::boolean::eq"))
                 && eq.args().size() == 2
                 && eq.args().get(1) instanceof com.legend.compiler.spec.typed.TypedCollection tc
                 && tc.elements().size() == 1
@@ -461,7 +463,7 @@ public final class VerdictQueries {
      * assert is not a verdict of its own, it is the per-element condition —
      * {@code assert(p)} is {@code p}, {@code assertFalse(p)} is {@code not p},
      * {@code assertEquals(a, b)} is {@code a == b}, {@code assertEqWithinTolerance(a,
-     * b, t)} is {@code abs(a - b) <= t}: the same conditions the verdict SQL spells for
+     * b, t)} is {@code abs(a - b) - abs(t) <= 0}: the same conditions the verdict SQL spells for
      * the statement-root forms, minted here as typed natives so the quantified vector
      * plans them like any predicate. Null = not a verdict call with a predicate
      * spelling (the unroll stays the road). */
@@ -479,16 +481,189 @@ public final class VerdictQueries {
             return native1(ctx, "meta::pure::functions::boolean::not", a.get(0), Type.Primitive.BOOLEAN);
         }
         if (fqn.equals(com.legend.compiler.element.type.PlatformTypes.ASSERT_EQUALS) && a.size() >= 2) {
-            return native2(ctx, "meta::pure::functions::boolean::equal", a.get(0), a.get(1), Type.Primitive.BOOLEAN);
+            return specs.asThisQueryCompares(native2(ctx, "meta::pure::functions::boolean::equal", a.get(0), a.get(1),
+                    Type.Primitive.BOOLEAN));
         }
         if (fqn.equals("meta::pure::functions::asserts::assertEqWithinTolerance") && a.size() >= 3) {
-            // abs(a - b) <= t — the operator run is the parser's one-collection carrier
+            // abs(a - b) - abs(t) <= 0, the statement's own condition (withinTolerance; the user's "Go", 2026-11-29)
             TypedSpec diff = minus(ctx, a.get(0), a.get(1));
-            TypedSpec abs = diff == null ? null : native1(ctx, "meta::pure::functions::math::abs", diff, Type.Primitive.NUMBER);
-            return abs == null ? null
-                    : native2(ctx, "meta::pure::functions::boolean::lessThanEqual", abs, a.get(2), Type.Primitive.BOOLEAN);
+            return diff == null ? null : within(diff, a.get(2), specs);
         }
         return null;
+    }
+
+    /** The name {@code assertEqWithinTolerance}'s tolerance stands under in the condition it means. */
+    public static final String TOLERANCE = "t";
+
+    /** {@code abs($e - $a) - abs($t) <= 0}: the condition an {@code assertEqWithinTolerance} means (legend-pure's
+     *  {@code abs($e - $a) <= abs($t)}, the tolerance taken to the left), over the three numbers as named values, built
+     *  of the product's own {@code minus}, {@code abs} and {@code lessThanEqual} (the user, 2026-11-29: "Go"). No
+     *  kind is cast and no ordering crosses the two number families: whole numbers stay whole, Decimals exact. */
+    public static TypedSpec withinTolerance(Type expected, Type actual, Type tolerance, SpecCompiler specs) {
+        return cellsAlike(expected, actual, tolerance, tolerance, false, specs);   // (a table's two numbers' own)
+    }
+
+    /** The name {@code assertTdsEquivalent}'s tolerance in seconds stands under in a date column's condition. */
+    public static final String SECONDS = "s";
+
+    /** One column's condition of an {@code assertTdsEquivalent}, over a cell of each table ({@link #EXPECTED},
+     *  {@link #ACTUAL}), as legend-pure defines it (read in its pinned tdsEquivalent.pure, 2026-11-29): two numbers
+     *  {@code abs($e - $a) - abs($t) <= 0}, two dates {@code abs(dateDiff($e, $a, DurationUnit.SECONDS)) - abs($s)
+     *  <= 0} (the tolerance taken to the left as {@link #withinTolerance}'s), two Variants their {@code toString()}
+     *  the same, any other two the same -- never, where the two are of two types ({@code twoTypes}). */
+    public static TypedSpec cellsAlike(Type expected, Type actual, Type delta, Type seconds, boolean twoTypes,
+            SpecCompiler specs) {
+        var e = new com.legend.compiler.spec.typed.TypedVariable(EXPECTED, scalar(expected));
+        var a = new com.legend.compiler.spec.typed.TypedVariable(ACTUAL, scalar(actual));
+        boolean dates = com.legend.compiler.element.type.EqualityFacts.aDate(expected)
+                && com.legend.compiler.element.type.EqualityFacts.aDate(actual);
+        if (!dates && !(number(expected) && number(actual))) {
+            // (two Variants by their toString(), as legend-pure: a whole Variant has no == of its own, S401)
+            var text = com.legend.builtin.Pure.TO_STRING__ANY_1;
+            return com.legend.compiler.element.type.PlatformTypes.isVariant(expected)
+                    && com.legend.compiler.element.type.PlatformTypes.isVariant(actual)
+                    ? sameSides(declared(specs, text, List.of(e), Type.Primitive.STRING),
+                            declared(specs, text, List.of(a), Type.Primitive.STRING), specs)
+                    : twoTypes ? sameOnlyWhereBothEmpty(e, a, specs) : sameSides(e, a, specs);
+        }
+        Type tolerance = dates ? seconds : delta;
+        TypedNativeCall diff = dates ? declared(specs, com.legend.builtin.Pure.DATE_DIFF__DATE_1__DATE_1__DURATION_UNIT_1,
+                List.of(e, a), Type.Primitive.INTEGER) : null;
+        // (the unit, an enumeration's value: its type the declaration's own third parameter's)
+        TypedSpec apart = diff == null ? java.util.Objects.requireNonNull(minus(specs.ctx(), e, a), "minus over Numbers")
+                : diff.withChildren(List.of(e, a, new com.legend.compiler.spec.typed.TypedEnumValue(
+                        diff.callee().parameters().get(2).type().typeName(), "SECONDS",
+                        scalar(diff.callee().parameters().get(2).type()))));
+        return within(apart, new com.legend.compiler.spec.typed.TypedVariable(dates ? SECONDS : TOLERANCE,
+                scalar(tolerance)), specs);
+    }
+
+    private static boolean number(Type t) {
+        return com.legend.compiler.element.type.EqualityFacts.numberPlace(t) >= 0 || t == Type.Primitive.NUMBER;
+    }
+
+    /** {@code abs(apart) - abs(tolerance) <= 0}, of the product's own declared functions. */
+    private static TypedSpec within(TypedSpec apart, TypedSpec tolerance, SpecCompiler specs) {
+        TypedSpec over = java.util.Objects.requireNonNull(minus(specs.ctx(), declared(specs,
+                com.legend.builtin.Pure.ABS__NUMBER_1, List.of(apart), Type.Primitive.NUMBER), declared(specs,
+                com.legend.builtin.Pure.ABS__NUMBER_1, List.of(tolerance), Type.Primitive.NUMBER)), "minus over Numbers");
+        return java.util.Objects.requireNonNull(specs.asThisQueryCompares(declared(specs,
+                com.legend.builtin.Pure.LESS_THAN_EQUAL__NUMBER_1__NUMBER_1, List.of(over, zeroLiteral()),
+                Type.Primitive.BOOLEAN)));
+    }
+
+    /** The name an assert's EXPECTED side stands under in the condition it means ({@link #sameValue}). */
+    public static final String EXPECTED = "e";
+    /** The name an assert's ACTUAL side stands under. */
+    public static final String ACTUAL = "a";
+
+    /** {@code collection->size()}: {@code assertSize}'s count as the PRODUCT counts it, the platform's own
+     *  {@code size} applied to the side as it is typed (the equality program's first slice, 2026-11-26: an assert is
+     *  the Pure condition it means, planned by the product's own road; until then the database judge counted the
+     *  side's rows itself). The call is built BY DECLARATION over the side the typer already typed as the assert's
+     *  argument, as the typer's own desugars build one ({@code TdsDesugars}): the exact declared function, never an
+     *  overload picked by its arity. The typer's two rewrites of a WRITTEN {@code size} are not made here, so a
+     *  table's cells count its rows and one row's cells are refused: recorded gaps (AssertBarTest), step 6.2's. */
+    public static TypedSpec sizeOf(TypedSpec collection, SpecCompiler specs) {
+        return declared(specs, com.legend.builtin.Pure.SIZE__ANY_MANY, List.of(collection), Type.Primitive.INTEGER);
+    }
+
+    /** {@code $a == $e} ({@code want}) or {@code !($a == $e)}: the condition an assert of two values means, over its
+     *  sides as the named values {@link #EXPECTED} and {@link #ACTUAL} of the types given, the comparison answered by
+     *  the door's comparison setting as one written in a query is ({@link SpecCompiler#comparedAsInAQuery}): two
+     *  sides of different types are lite's comparison across types, which its planner refuses by name. */
+    public static TypedSpec sameValue(ExprType expected, ExprType actual, boolean want, SpecCompiler specs) {
+        TypedSpec same = specs.comparedAsInAQuery(declared(specs, com.legend.builtin.Pure.EQUAL__ANY_MANY__ANY_MANY,
+                List.of(new com.legend.compiler.spec.typed.TypedVariable(ACTUAL, actual),
+                        new com.legend.compiler.spec.typed.TypedVariable(EXPECTED, expected)),
+                Type.Primitive.BOOLEAN));
+        return want ? same : declared(specs, com.legend.builtin.Pure.NOT__BOOLEAN_1, List.of(same),
+                Type.Primitive.BOOLEAN);
+    }
+
+    /** {@code actual == expected} over the two sides AS THEY ARE TYPED (step 6B, slice 6): the comparison an
+     *  {@code assertEquals} means, its sides the assert's own arguments -- their typed trees kept, so what the
+     *  equality reads off the text (a kind under an upcast, a written literal) is read as for a {@code ==} written
+     *  in a query -- answered by the door's comparison setting as such a one is
+     *  ({@link SpecCompiler#comparedAsInAQuery}). */
+    public static TypedSpec sameSides(TypedSpec expected, TypedSpec actual, SpecCompiler specs) {
+        return specs.comparedAsInAQuery(declared(specs, com.legend.builtin.Pure.EQUAL__ANY_MANY__ANY_MANY,
+                List.of(actual, expected), Type.Primitive.BOOLEAN));
+    }
+
+    /** The comparison of two sides of two types (two values, two lists), as an assert means it: the same only where
+     *  BOTH hold no value (two empty sides are equal; two values of two types never are -- the equality rule). Neither value is
+     *  compared; the assert's row still returns each for its record. */
+    public static TypedSpec sameOnlyWhereBothEmpty(TypedSpec expected, TypedSpec actual, SpecCompiler specs) {
+        return declared(specs, com.legend.builtin.Pure.AND__BOOLEAN_1__BOOLEAN_1, List.of(holdsNothing(expected, specs),
+                holdsNothing(actual, specs)), Type.Primitive.BOOLEAN);
+    }
+
+    /** {@code isEmpty(side)}, by the declaration its multiplicity takes: the condition an {@code assertEmpty}
+     *  means too, the product's own (the user, 2026-11-29: a test reflects what the product does). */
+    public static TypedSpec holdsNothing(TypedSpec side, SpecCompiler specs) {
+        boolean one = side.info().multiplicity() instanceof Multiplicity.Bounded b && b.upper() != null && b.upper() <= 1;
+        return declared(specs, one ? com.legend.builtin.Pure.IS_EMPTY__ANY_0_1 : com.legend.builtin.Pure.IS_EMPTY__T_MANY,
+                List.of(side), Type.Primitive.BOOLEAN);
+    }
+
+    /** {@code hasSameElements(actual, expected)} over the two sides as they are typed: the comparison an
+     *  {@code assertSameElements} means ({@link #sameSides}'s, in any order). */
+    public static TypedSpec sameElements(TypedSpec expected, TypedSpec actual, SpecCompiler specs) {
+        return specs.comparedAsInAQuery(declared(specs, com.legend.builtin.Pure.HAS_SAME_ELEMENTS__ANY_MANY__ANY_MANY,
+                List.of(actual, expected), Type.Primitive.BOOLEAN));
+    }
+
+    /** A side an assert binds once, as a named value of {@code type} (one at most, or {@code many}): it stands for
+     *  the bound value in the condition the assert means, and tells the comparison nothing but its type. */
+    public static TypedSpec boundSide(String name, Type type, boolean many) {
+        return new com.legend.compiler.spec.typed.TypedVariable(name, new ExprType(type,
+                many ? Multiplicity.Bounded.ZERO_MANY : Multiplicity.Bounded.ZERO_ONE));
+    }
+
+    /** {@code side}, declared to hold exactly ONE value, shown as holding AT MOST one (the same expression, the
+     *  same type): an assert's side is bound to a column that holds no value where the side yields none, and the
+     *  product's rule for a side that may be empty then answers two-valued (step 6B, slice 6; here because a typed
+     *  node is made by the compiler's layers alone, invariant 7). Any other side as it is. */
+    public static TypedSpec atMostOne(TypedSpec side) {
+        return side.info().multiplicity() instanceof com.legend.compiler.element.type.Multiplicity.Bounded b
+                && b.lower() >= 1 && b.upper() != null && b.upper() <= 1
+                ? new com.legend.compiler.spec.typed.TypedCast(side, side.info().type(),
+                        new com.legend.compiler.element.type.ExprType(side.info().type(),
+                                com.legend.compiler.element.type.Multiplicity.Bounded.ZERO_ONE), false)
+                : side;
+    }
+
+    /** {@code side}, a table an assert reads as the list of its cells, shown as that list: a view of type
+     *  {@code cells} over it (never lowered: the side is bound to those cells). */
+    public static TypedSpec valuesOf(TypedSpec side, Type cells) {
+        return new com.legend.compiler.spec.typed.TypedCast(side, cells,
+                new com.legend.compiler.element.type.ExprType(cells,
+                        com.legend.compiler.element.type.Multiplicity.Bounded.ZERO_MANY), false);
+    }
+
+    /** {@code collection->contains(value)} over the two sides as they are typed: the membership an
+     *  {@code assertContains} means, answered by the door's comparison setting as one written in a query is. */
+    public static TypedSpec containsOf(TypedSpec collection, TypedSpec value, SpecCompiler specs) {
+        return specs.comparedAsInAQuery(declared(specs, com.legend.builtin.Pure.CONTAINS__ANY_MANY__ANY_1,
+                List.of(collection, value), Type.Primitive.BOOLEAN));
+    }
+
+    /** A call of exactly {@code declaration}, a function the platform declares, by its identity: never absent, never
+     *  another overload of its name (NO FALLBACKS, invariant 4; the audit of 2026-11-26, S1). */
+    private static TypedNativeCall declared(SpecCompiler specs, com.legend.model.Function declaration,
+            List<TypedSpec> args, Type out) {
+        com.legend.model.FunctionId id = com.legend.model.FunctionId.of(declaration);
+        var function = specs.ctx().findFunction(declaration.qualifiedName()).stream()
+                .filter(f -> f.id().equals(id)).findFirst().orElseThrow(() -> new IllegalStateException(
+                        "the platform declares no " + id + ": an assert's condition needs it"));
+        return built(function, args, out);
+    }
+
+    /** A NEW call of a declared function over typed arguments (new calls only: a rebuilt call passes its stamp). */
+    private static TypedNativeCall built(com.legend.compiler.element.TypedFunction function, List<TypedSpec> args,
+            Type out) {
+        return new TypedNativeCall(function, args, scalar(out));
     }
 
     private static @com.legend.base.Nullable TypedSpec minus(com.legend.compiler.element.ModelContext ctx,
@@ -507,13 +682,36 @@ public final class VerdictQueries {
     private static @com.legend.base.Nullable TypedSpec native1(com.legend.compiler.element.ModelContext ctx,
             String fqn, TypedSpec x, Type out) {
         return ctx.findFunction(fqn).stream().filter(f -> f.parameters().size() == 1).findFirst()
-                .map(f -> (TypedSpec) new TypedNativeCall(f, List.of(x), scalar(out))).orElse(null);
+                .map(f -> (TypedSpec) built(f, List.of(x), out)).orElse(null);
     }
 
     private static @com.legend.base.Nullable TypedSpec native2(com.legend.compiler.element.ModelContext ctx,
             String fqn, TypedSpec x, TypedSpec y, Type out) {
         return ctx.findFunction(fqn).stream().filter(f -> f.parameters().size() == 2).findFirst()
-                .map(f -> (TypedSpec) new TypedNativeCall(f, List.of(x, y), scalar(out))).orElse(null);
+                .map(f -> (TypedSpec) built(f, List.of(x, y), out)).orElse(null);
+    }
+
+    /** The names what an {@code assertError}'s function raised stands under in {@link #raisedAs}: its message,
+     *  its line and its column. */
+    public static final String RAISED_MESSAGE = "m", RAISED_LINE = "l", RAISED_COLUMN = "c";
+
+    /** The condition an {@code assertError} means over what its function raised, as legend-pure defines the assert
+     *  (read in its pinned assertError.pure, 2026-11-29: {@code assertEquals($message, $msg)}, then the line's and
+     *  the column's where each is expected): the product's {@code ==} of two Strings and of two Integers. */
+    public static TypedSpec raisedAs(String message, @com.legend.base.Nullable Long line,
+            @com.legend.base.Nullable Long column, SpecCompiler specs) {
+        TypedSpec all = sameSides(new TypedCString(message, scalar(Type.Primitive.STRING)),
+                new com.legend.compiler.spec.typed.TypedVariable(RAISED_MESSAGE, scalar(Type.Primitive.STRING)), specs);
+        all = line == null ? all : andAt(all, RAISED_LINE, line, specs);
+        return column == null ? all : andAt(all, RAISED_COLUMN, column, specs);
+    }
+
+    /** {@code all && $name == expected}, a raised position's line or column an Integer. */
+    private static TypedSpec andAt(TypedSpec all, String name, long expected, SpecCompiler specs) {
+        return declared(specs, com.legend.builtin.Pure.AND__BOOLEAN_1__BOOLEAN_1, List.of(all, sameSides(
+                new com.legend.compiler.spec.typed.TypedCInteger(expected, scalar(Type.Primitive.INTEGER)),
+                new com.legend.compiler.spec.typed.TypedVariable(name, scalar(Type.Primitive.INTEGER)), specs)),
+                Type.Primitive.BOOLEAN);
     }
 
     /** The literal {@code 0} — assertTdsEquivalent's absent time delta. */
@@ -697,37 +895,6 @@ public final class VerdictQueries {
             }
         }
         return changed ? new Type.RelationType(cols, declared.dynamicColumns()) : declared;
-    }
-
-    /** RFC4180 cells: a quoted cell may hold the separator and doubled quotes. */
-    static List<String> csvCells(String line) {
-        List<String> out = new ArrayList<>();
-        StringBuilder cur = new StringBuilder();
-        boolean quoted = false;
-        for (int i = 0; i < line.length(); i++) {
-            char ch = line.charAt(i);
-            if (quoted) {
-                if (ch == '"') {
-                    if (i + 1 < line.length() && line.charAt(i + 1) == '"') {
-                        cur.append('"');
-                        i++;
-                    } else {
-                        quoted = false;
-                    }
-                } else {
-                    cur.append(ch);
-                }
-            } else if (ch == '"' && cur.length() == 0) {
-                quoted = true;
-            } else if (ch == ',') {
-                out.add(cur.toString());
-                cur.setLength(0);
-            } else {
-                cur.append(ch);
-            }
-        }
-        out.add(cur.toString());
-        return out;
     }
 
 }

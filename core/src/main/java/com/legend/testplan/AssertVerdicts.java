@@ -250,29 +250,21 @@ public final class AssertVerdicts {
      *  walk's pair, so a pair it refuses keeps the host grid owner on every road (the item's audit, A). */
     static boolean sqlGridPair(TypedSpec e, TypedSpec a) {
         // two static grids, whatever their schemas (2026-11-04, the core program): where the names or the widths
-        // differ the grid owner's verdict is false by the schemas alone (gridSchemasDiffer), decided at planning, the
+        // differ the grid owner's verdict is false by the schemas alone (SideEqualities.columnsDiffer), decided at planning, the
         // statement read for the message; where only the kinds differ the cells are spelled in the expected's kinds
         // (the grid owner's rule, TdsCompare.grids)
         return staticGrid(e) && staticGrid(a);
     }
 
-    /** Two static grids whose column names or widths differ: the grid owner's verdict is false (TdsCompare.grids). */
-    static boolean gridSchemasDiffer(TypedSpec e, TypedSpec a) {
-        var se = com.legend.compiler.element.type.Type.schemaView(e.info().type());
-        var sa = com.legend.compiler.element.type.Type.schemaView(a.info().type());
-        return se instanceof com.legend.compiler.element.type.Type.RelationType re
-                && sa instanceof com.legend.compiler.element.type.Type.RelationType ra && gridSchemasDiffer(re, ra);
-    }
-
-    /** Whether two grids' columns differ in number or in name, in order (the host's {@code TdsCompare.grids}). */
-    static boolean gridSchemasDiffer(com.legend.compiler.element.type.Type.RelationType re,
-            com.legend.compiler.element.type.Type.RelationType ra) {
-        return re.columns().size() != ra.columns().size() || java.util.stream.IntStream.range(0, re.columns().size())
-                .anyMatch(i -> !re.columns().get(i).name().equals(ra.columns().get(i).name()));
+    /** Whether both sides are whole tables -- a relation or a legacy TDS, never a table's rows or cells -- with their
+     *  declared columns: the pair {@code assertSameElements} compares as a multiset of rows (B3 step 4's review, M5). */
+    static boolean wholeTables(TypedSpec e, TypedSpec a) {
+        return com.legend.compiler.element.type.PlatformTypes.isTdsShaped(e.info().type())
+                && com.legend.compiler.element.type.PlatformTypes.isTdsShaped(a.info().type()) && sqlGridPair(e, a);
     }
 
     /** Whether a RENDERED-TEXT pair's database arm plans without a read: a rendered grid is a {@link #staticGrid}, or a
-     *  RAW grid -- its text a keyed statement ({@code Render.gridCsv}),
+     *  RAW grid -- its text a keyed statement ({@code lowering.ProductRelationText}'s grid CSV, B2b S5b),
      *  which the program road places as a verdict's keyed wrapper since the seam program's S3c (the walk deletion,
      *  2026-11-06: testExecuteInDbToTDS); a rendered value is any. */
     static boolean renderedStatic(List<TypedSpec> args, List<TypedSpec> letPrefix) {
@@ -313,11 +305,11 @@ public final class AssertVerdicts {
                 && NativeFn.Verdict.of(com.legend.compiler.spec.typed.Calls.calleeIdOf(bare)).isEmpty();
     }
 
-    /** The name an assert is reported under: its callee's full name ({@code assertError}'s too, which
-     *  {@link #calleeFqn} keeps off the verdict routes), else its shape. */
+    /** The name an assert is reported under: its callee's full name as the program wrote it, a door's comparison
+     *  by its family's ({@code assertError}'s too, off the verdict routes by {@link #calleeFqn}), else its shape. */
     static String listenerName(TypedSpec bare) {
         String fqn = com.legend.compiler.spec.typed.Calls.calleeOf(bare);
-        return fqn != null ? fqn
+        return fqn != null ? com.legend.builtin.Comparisons.name(fqn)
                 : bare instanceof com.legend.compiler.spec.typed.TypedMap
                         ? "quantified-assert" : bare.getClass().getSimpleName();
     }
@@ -460,9 +452,11 @@ public final class AssertVerdicts {
         }
         String name = fn.bareName();
         com.legend.diagnostics.VerdictCensus.sqlFamily(name);   // leg 3.0 census
-        List<TypedSpec> args = com.legend.compiler.spec.ExecuteChainAssembly.narrowSideStamps(
-                (bare instanceof TypedUserCall u) ? u.args() : ((TypedNativeCall) bare).args(),
-                letPrefix, specs);
+        // (each side what it IS under an upcast its author wrote: 1->cast(@Any) is judged as the Integer)
+        List<TypedSpec> args = com.legend.lowering.EqForm.held(
+                com.legend.compiler.spec.ExecuteChainAssembly.narrowSideStamps(
+                        (bare instanceof TypedUserCall u) ? u.args() : ((TypedNativeCall) bare).args(),
+                        letPrefix, specs));
         TypedSide adjudicated = switch (fn) {
             case ASSERT_TDS_EQUIVALENT -> {
             List<TypedSpec> targs = ((bare instanceof TypedUserCall u2)
@@ -482,6 +476,13 @@ public final class AssertVerdicts {
                     yield null;
                 }
                 boolean wantEqual = fn == NativeFn.Verdict.ASSERT_EQUALS;
+                if (HostJudge.readerGap(args.get(0), args.get(1))) {
+                    // a shape the host answers by the product's own comparison (HostJudge.readerGap): the database's
+                    // is the same, so the two judges agree on the verdict and on its record
+                    yield DatabaseJudge.databaseCondition(name, com.legend.compiler.spec.VerdictQueries.sameSides(
+                            args.get(0), args.get(1), specs), wantEqual, letPrefix, specs, env, hook,
+                            com.legend.error.AssertKind.condition(wantEqual, null));
+                }
                 // (the SQL-TEXT arm, SQLTEXT charter slice 3a, asked of the style's facet: deleted from the database
                 // judge with its appeal path, A4 of the compatibility program, stage A ratified by the user 2026-11-19)
                 // D3 — the RENDERED-TEXT arm: exactly one side is a
@@ -507,9 +508,10 @@ public final class AssertVerdicts {
                         && com.legend.compiler.element.type.Type.isRelation(
                                 args.get(1).info().type())) {
                     if (sqlGridPair(args.get(0), args.get(1))) {
-                        boolean sorted = com.legend.compiler.spec.OrderView.of(args.get(1), letPrefix)
-                                == com.legend.compiler.spec.OrderView.SORTED;
-                        yield arm.gridPair(name, wantEqual, args, sorted, letPrefix, specs, env, hook);
+                        // the rows in order (step 4's review, M4, 2026-11-24): a side with no defined order is refused
+                        // before it reaches here (OrderedAsserts), and made assertSameElements at the compatibility
+                        // door, so an assertEquals of two grids compares their rows in order
+                        yield arm.gridPair(name, wantEqual, args, true, letPrefix, specs, env, hook);
                     }
                     // two grids whose declared schemas differ (a width, a name, a kind) or whose columns the
                     // planning does not know: the database judge has no form for them and fails by name, never handing
@@ -517,15 +519,9 @@ public final class AssertVerdicts {
                     yield DatabaseJudge.unjudged(name,
                             "two grids whose schemas differ or are unknown: the database judge has no form for them");
                 }
-                // D3 — the ORDER VIEW: an INCIDENTAL-order actual side
-                // (unsorted store read / frame read) has SQL arrival
-                // order — engine goldens encode H2's, ours is DuckDB's
-                // — so both sides fetch with the CANONICAL-order riders
-                // and the judgment is order-insensitive (exactly the
-                // assertSameElements shape). SORTED/DEFINED sides stay
-                // strictly ordered.
-                boolean incidental = com.legend.compiler.spec.OrderView.of(args.get(1), letPrefix)
-                        == com.legend.compiler.spec.OrderView.INCIDENTAL;
+                // (the ORDER VIEW's incidental flag, an unsorted side compared as a multiset: deleted 2026-11-24, B3
+                // step 4 -- such an assertEquals is refused before it reaches here, compiler.spec.OrderedAsserts, and
+                // made an explicit assertSameElements at the compatibility door)
                 // §8 leg 1 — grid-ness is STATIC (the declared result
                 // shape, decided before execution — the ratified
                 // no-runtime-sniffing rule): a grid pair fetches in
@@ -535,11 +531,17 @@ public final class AssertVerdicts {
                 // host-side instead — semantics-free string sorting.
                 boolean gridPair = tabularShaped(args.get(0))
                         || tabularShaped(args.get(1));
-                yield arm.equals(name, wantEqual, args, incidental, gridPair, letPrefix, specs, env, hook);
+                yield arm.equals(name, wantEqual, args, gridPair, letPrefix, specs, env, hook);
             }
             case ASSERT_SAME_ELEMENTS -> {
                 if (args.size() < 2) {
                     yield null;
+                }
+                if (HostJudge.sameElementsGap(args.get(0), args.get(1))) {
+                    // (as the host: HostJudge.sameElementsGap)
+                    yield DatabaseJudge.databaseCondition(name, com.legend.compiler.spec.VerdictQueries.sameElements(
+                            args.get(0), args.get(1), specs), true, letPrefix, specs, env, hook,
+                            com.legend.error.AssertKind.condition(true, null));
                 }
                 // D3 — rendered-text sides (a sep-joined grid string
                 // vs its golden): the token/line multiset judges
@@ -548,6 +550,15 @@ public final class AssertVerdicts {
                 if (rse != null) {
                     com.legend.diagnostics.VerdictCensus.sqlRoute(name, "rendered-text");
                     yield rse;
+                }
+                // two grids: their rows as a multiset, the columns checked -- the grid pair's arm (step 4's review, M5,
+                // 2026-11-24: until then a pool of loose cells on the host judge and unjudged by the database judge;
+                // it is the form lite's refusal names and the door writes for upstream's unordered grids)
+                // (two whole tables: a relation or a legacy TDS, each with its declared columns -- the door's rows of a
+                // TDS's flattened cells meet a TDS there, UpstreamTestBodies.asRows, 2026-11-25; a table's flattened
+                // cells stay a pool of cells, Pure's element multiset)
+                if (wholeTables(args.get(0), args.get(1))) {
+                    yield arm.gridPair(name, true, args, false, letPrefix, specs, env, hook);
                 }
                 boolean seGridPair = tabularShaped(args.get(0))
                         || tabularShaped(args.get(1));
@@ -569,34 +580,18 @@ public final class AssertVerdicts {
                 }
                 yield arm.jsonStringsEqual(name, args, letPrefix, specs, env, hook);
             }
-            case ASSERT_CONTAINS -> {
-                // real pure membership (assertContains.pure): both
-                // sides DB-computed, the lattice judges element
-                // equality; message args are failure-position only
-                if (args.size() < 2) {
-                    yield null;
-                }
-                yield arm.contains(name, args, letPrefix, specs, env, hook);
-            }
-            case ASSERT_EQ -> {
-                if (args.size() < 2) {
-                    yield null;
-                }
-                yield arm.eq(name, args, letPrefix, specs, env, hook);
-            }
+            // real pure membership (assertContains.pure): both sides DB-computed, the lattice judges element
+            // equality; message args are failure-position only
+            case ASSERT_CONTAINS -> args.size() < 2 ? null : arm.contains(name, args, letPrefix, specs, env, hook);
+            case ASSERT_EQ -> args.size() < 2 ? null : arm.eq(name, args, letPrefix, specs, env, hook);
             case ASSERT_EQ_WITHIN_TOLERANCE -> {
                 if (args.size() < 3) {
                     yield null;
                 }
                 yield arm.tolerance(name, args, letPrefix, specs, env, hook);
             }
-            case ASSERT, ASSERT_FALSE -> {
-                if (args.isEmpty()) {
-                    yield null;
-                }
-                yield arm.condition(name, args.get(0), fn == NativeFn.Verdict.ASSERT,
-                        letPrefix, specs, env, hook);
-            }
+            case ASSERT, ASSERT_FALSE -> args.isEmpty() ? null
+                    : arm.condition(name, args.get(0), fn == NativeFn.Verdict.ASSERT, letPrefix, specs, env, hook);
             case ASSERT_INSTANCE_OF -> {
                 if (args.size() < 2) {
                     yield null;
@@ -881,7 +876,8 @@ public final class AssertVerdicts {
             List<TypedSpec> letPrefix, SpecCompiler specs, BodyDriver.ExecEnv env,
             @com.legend.base.Nullable SpliceHook hook) {
         List<TypedSpec> raw = (bare instanceof TypedUserCall u) ? u.args() : ((TypedNativeCall) bare).args();
-        List<TypedSpec> args = com.legend.compiler.spec.ExecuteChainAssembly.narrowSideStamps(raw, letPrefix, specs);
+        List<TypedSpec> args = com.legend.lowering.EqForm.held(
+                com.legend.compiler.spec.ExecuteChainAssembly.narrowSideStamps(raw, letPrefix, specs));
         return switch (fn) {
             // the grids relations by their types, so the judgment never meets a side that is not a grid (S3)
             case ASSERT_TDS_EQUIVALENT -> raw.size() < 3 || raw.size() > 4
@@ -893,6 +889,12 @@ public final class AssertVerdicts {
                 boolean wantEqual = fn == NativeFn.Verdict.ASSERT_EQUALS;
                 if (args.size() < 2) {
                     yield null;
+                }
+                if (HostJudge.readerGap(args.get(0), args.get(1))) {
+                    // a shape the host's rows do not carry (HostJudge.readerGap): the assert is the comparison it
+                    // means -- the product's own (the clean equality, 2026-11-28)
+                    yield HostJudge.planCondition(name, com.legend.compiler.spec.VerdictQueries.sameSides(args.get(0),
+                            args.get(1), specs), wantEqual, hook);
                 }
                 // the engine-text arm declining is no decline of the assert: the generic path below plans most such
                 // shapes (a plan handle's Boolean, M10c item 8's gate); the census names it on a final decline alone
@@ -921,13 +923,10 @@ public final class AssertVerdicts {
                 }
                 if (com.legend.compiler.element.type.Type.isRelation(args.get(0).info().type())
                         && com.legend.compiler.element.type.Type.isRelation(args.get(1).info().type())) {
-                    yield HostJudge.planGridPair(name, wantEqual, args, letPrefix, hook);
+                    yield HostJudge.planGridPair(name, wantEqual, args, true, hook);
                 }
-                boolean incidental = com.legend.compiler.spec.OrderView.of(args.get(1), letPrefix)
-                        == com.legend.compiler.spec.OrderView.INCIDENTAL;
                 boolean gridPair = tabularShaped(args.get(0)) || tabularShaped(args.get(1));
-                HostSides.Check equals = HostJudge.planEquals(name, wantEqual, args, incidental, gridPair, letPrefix,
-                        env, hook);
+                HostSides.Check equals = HostJudge.planEquals(name, wantEqual, args, gridPair, letPrefix, env, hook);
                 if (equals == null) {
                     unplanned(bare, specs, "equals: planEquals declined" + after + ": " + shapeOf(bare));
                 }
@@ -937,18 +936,39 @@ public final class AssertVerdicts {
                 if (args.size() < 2) {
                     yield null;
                 }
+                if (HostJudge.sameElementsGap(args.get(0), args.get(1))) {
+                    // containers that hold an object, and Lists (the host's rows have no order over a List): the
+                    // assert is the comparison it means, the product's own
+                    yield HostJudge.planCondition(name, com.legend.compiler.spec.VerdictQueries.sameElements(
+                            args.get(0), args.get(1), specs), true, hook);
+                }
                 HostSides.Check rendered = renderedPlan(name, true, args, letPrefix, hook, false);
-                yield rendered != null ? rendered : HostJudge.planSameElements(args,
-                        tabularShaped(args.get(0)) || tabularShaped(args.get(1)), letPrefix, env, hook);
+                if (rendered != null) {
+                    yield rendered;
+                }
+                // two grids: their rows as a multiset, the columns checked (step 4's review, M5, 2026-11-24)
+                if (wholeTables(args.get(0), args.get(1))) {
+                    yield HostJudge.planGridPair(name, true, args, false, hook);
+                }
+                yield HostJudge.planSameElements(args, tabularShaped(args.get(0)) || tabularShaped(args.get(1)),
+                        letPrefix, env, hook);
             }
             case ASSERT_SIZE -> args.size() < 2 ? null : HostJudge.planSize(args, letPrefix, hook);
             // both texts one String each by their types, so the judgment never meets another shape (S3)
             case ASSERT_JSON_STRINGS_EQUAL -> args.size() != 2 || !oneString(args.get(0)) || !oneString(args.get(1))
                     ? null : HostJudge.planJsonStringsEqual(args, letPrefix, hook);
             // the value exactly one by its multiplicity, so the judgment never meets a collection (S3)
-            case ASSERT_CONTAINS -> args.size() < 2 || !exactlyOneValue(args.get(1)) ? null
-                    : HostJudge.planContains(args, env, hook);
-            case ASSERT_EQ -> args.size() < 2 ? null : HostJudge.planEq(args, letPrefix, env, hook);
+            // (containers that hold an object: the membership it means, the product's own -- under both asserts:
+            // until 2026-11-29 only the positive one asked it, and assertNotContains compared the printed records)
+            case ASSERT_CONTAINS, ASSERT_NOT_CONTAINS -> args.size() < 2 || !exactlyOneValue(args.get(1)) ? null
+                    : HostJudge.containsGap(args.get(0), args.get(1)) ? HostJudge.planCondition(name,
+                            com.legend.compiler.spec.VerdictQueries.containsOf(args.get(0), args.get(1), specs),
+                            fn == NativeFn.Verdict.ASSERT_CONTAINS, hook)
+                    : fn == NativeFn.Verdict.ASSERT_CONTAINS ? HostJudge.planContains(args, env, hook)
+                    : HostJudge.negated(HostJudge.planContains(args, env, hook), "NOT_CONTAINS");
+            // (an Integer beside a Decimal is never eq, whatever the two values: the user's ruling of 2026-11-29)
+            case ASSERT_EQ -> args.size() < 2 ? null : com.legend.lowering.EqSame.ofTwoExactTypes(args.get(0),
+                    args.get(1)) ? HostJudge.planNeverEq(args, hook) : HostJudge.planEq(args, letPrefix, env, hook);
             case ASSERT_EQ_WITHIN_TOLERANCE -> args.size() < 3 ? null : HostJudge.planTolerance(args, hook);
             case ASSERT, ASSERT_FALSE -> args.isEmpty() ? null
                     : HostJudge.planCondition(name, args.get(0), fn == NativeFn.Verdict.ASSERT, hook);
@@ -973,11 +993,12 @@ public final class AssertVerdicts {
                     : HostJudge.planEmpty(args.get(0), fn == NativeFn.Verdict.ASSERT_EMPTY, hook);
             // the default-message asserts (#28): the positive family negated; a pair of instances (identity, or a
             // keyed class's key equality, which eq is not) is no shape planned yet, refused by name
+            // (assertNotEq of an Integer beside a Decimal always holds: they are never eq, as assertEq says above)
             case ASSERT_NOT_EQ, ASSERT_IS_NOT -> args.size() != 2 || !primitivePair(args.get(0), args.get(1)) ? null
-                    : HostJudge.negated(HostJudge.planEq(args, letPrefix, env, hook),
+                    : HostJudge.negated(fn == NativeFn.Verdict.ASSERT_NOT_EQ && com.legend.lowering.EqSame
+                            .ofTwoExactTypes(args.get(0), args.get(1)) ? HostJudge.planNeverEq(args, hook)
+                            : HostJudge.planEq(args, letPrefix, env, hook),
                             fn == NativeFn.Verdict.ASSERT_NOT_EQ ? "NOT_EQ" : "IS_NOT");
-            case ASSERT_NOT_CONTAINS -> args.size() < 2 || !exactlyOneValue(args.get(1)) ? null
-                    : HostJudge.negated(HostJudge.planContains(args, env, hook), "NOT_CONTAINS");
             case ASSERT_NOT_SIZE -> args.size() < 2 ? null
                     : HostJudge.negated(HostJudge.planSize(args, letPrefix, hook), "NOT_SIZE");
         };
@@ -1830,7 +1851,7 @@ public final class AssertVerdicts {
                 && lam.body().size() == 1
                 && lam.body().get(0) instanceof TypedNativeCall cont
                 && "meta::pure::functions::collection::contains"
-                        .equals(cont.callee().qualifiedName())
+                        .equals(com.legend.builtin.Comparisons.name(cont.callee().qualifiedName()))
                 && cont.args().size() == 2
                 && cont.args().get(1) instanceof
                         com.legend.compiler.spec.typed.TypedVariable ev
