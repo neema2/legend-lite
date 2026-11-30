@@ -251,7 +251,15 @@ public final class PureText {
          *  test body's asserts, so no judge asks this style; the SQL-text assert's facet is none of its). */
         @Override
         public boolean answers(Class<?> kind) {
-            return PlanStyleFacets.KINDS.contains(kind);
+            if (!PlanStyleFacets.KINDS.contains(kind)) {
+                // a kind outside the edge's list -- the SQL-text assert's, the one a judge asks about -- is refused by
+                // name, as judgesEngineText was until step 9's S7 (its audit's finding 4: the refusal had become a quiet
+                // "no", and lowering refused the native later in other words)
+                throw new com.legend.error.NotImplementedException("judging legend-engine's text under the pure/v1"
+                        + " route's style: the pure/v1 routes plan queries, never a test body's asserts (PCT and the"
+                        + " corpus plan under UPSTREAM)");
+            }
+            return true;
         }
 
         @Override
