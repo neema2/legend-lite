@@ -30,9 +30,9 @@ import java.util.function.Function;
  * making is the test planner's: {@code planner/FramePlanner}'s until step 9's S9 (2026-11-30); the record stays the
  * planner's, the data its program road reads.
  */
-public final class FrameCtes {
+public final class FrameCtePlanner {
 
-    private FrameCtes() {
+    private FrameCtePlanner() {
     }
 
     /** {@code fc}'s planned CTE, or {@link FramePlanner.Cte#NONE} where it stays pasted (planned with no session: the shared
