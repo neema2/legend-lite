@@ -1522,13 +1522,16 @@ public class DuckDb extends AnsiSqlRenderer {
         return true;
     }
 
-    /** {@inheritDoc} {@code printf}'s six decimals, trimmed; its {@code nan} and {@code inf} by Pure's names (measured on 1.5, 2026-11-15). */
+    /** {@inheritDoc} {@code printf}'s six decimals, trimmed; its {@code nan} and {@code inf} by Pure's names (measured on 1.5, 2026-11-15).
+     *  A NaN has no sign in Pure, but {@code printf} writes the one its bits carry, and 0/0 sets it on x86 and not on
+     *  ARM: {@code -nan} is read as {@code nan}, so the text is {@code NaN} on every machine (the edge cases' net on
+     *  macOS, 2026-11-30; G10). */
     @Override
     @SpellingArm
     protected SqlWriter floatToText(SqlWriter writer, SqlExpr x) {
-        writer.append("replace(replace(");
+        writer.append("replace(replace(replace(");
         trimmedSix(writer, "rtrim", w -> w.append("printf('%.6f', ").expr(asDouble(x), 0).append(")"));
-        return writer.append(", 'nan', 'NaN'), 'inf', 'Infinity')");
+        return writer.append(", '-nan', 'nan'), 'nan', 'NaN'), 'inf', 'Infinity')");
     }
 
 }
