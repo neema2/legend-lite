@@ -540,7 +540,7 @@ class CodeShapeGuardrailTest {
     private static List<Path> mainSources() throws IOException {
         // core's main sources: src/main/java and the DuckDB-only src/main/duckdb (Bazel workplan P3-27, CT-N10)
         String root = "core/src/main/java";
-        try (Stream<Path> s = SourceFiles.under(root, "core/src/main/duckdb",
+        try (Stream<Path> s = SourceFiles.underWithMoved(root, "core/src/main/duckdb",
                 // the test machinery's main sources outside core/src/main are scanned too (2026-11-30, step 9's S0,
                 // the PR #141 audit's finding 9: a file that moves out of core/src/main stays under this guard)
                 "core/src/edge_harness/java").stream()) {

@@ -239,7 +239,8 @@ class OneEqualityGuardTest {
         for (Map.Entry<String, Map<String, String>> file : CHECKER.entrySet()) {
             String method = null;
             java.util.Set<String> seen = new java.util.TreeSet<>();
-            for (String line : Files.readAllLines(SourceFiles.file(ROOT + "/" + file.getKey()))) {
+            // under the root, or where its files moved (step 9's S5, 2026-11-30)
+            for (String line : Files.readAllLines(SourceFiles.fileWithMoved(ROOT, file.getKey()))) {
                 Matcher d = METHOD.matcher(line);
                 if (d.find()) {
                     method = d.group(1);
@@ -266,13 +267,13 @@ class OneEqualityGuardTest {
     void onlyTheEqualityClassesWriteAComparison_everyOtherPlaceIsPinnedAndOnlyShrinks() throws IOException {
         List<String> over = new ArrayList<>();
         int scanned = 0;
-        for (Path f : SourceFiles.under(ROOT)) {
+        for (Path f : SourceFiles.underWithMoved(ROOT)) {
             if (!f.toString().endsWith(".java")) {
                 continue;
             }
             scanned++;
             // ('/' always, and relative to the walk's root: CarrierPurityRatchetTest says why)
-            String rel = SourceFiles.rel(ROOT, f);
+            String rel = SourceFiles.relWithMoved(ROOT, f);
             rel = rel.startsWith("/") ? rel.substring(1) : rel;
             boolean dialect = rel.startsWith("sql/dialect/");
             // (sql/ itself declares the instructions and rebuilds nodes it copies: there, as in the dialects, only

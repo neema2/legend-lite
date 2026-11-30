@@ -488,7 +488,9 @@ exec's program runner with the judges as its callback), which reaches no plannin
 (`NotImplementedException: the program road does not plan this body`, with its kinds and the class rule's reason).
 The root package holds the public doors alone: `Compiler`, `TypedQuery`, `HeldModels` (the plan side, `//core:planner`),
 `Execution` (the product's door, `//core:execution`) and `TestExecution`, `ExecuteOptions` (the test body's door,
-`//core:test_execution`); each door mints its run's one execution id (C's final audit, 2026-11-12); beside the doors, only the server's two host routes mint one, `PureV1Api.arrowPlan` and `jsonPlan`, for the run a host performs, which `jsonAnswer` reads back (`ArchitectureTest.theServersMintsAreItsHostDoorsAlone`; the final full audit, 2026-11-12). Each door method is one planning call and one run call (`ArchitectureTest.theDoorsOnlyCompose`,
+`//test-runner:test_execution` since step 9's S5, 2026-11-30: the test runner -- the test planner, the test plan, the
+test run, the test door and the Pure test runner -- lives in `test-runner/`, beside the core, and the tests' harness
+under the compatibility rules in `compatibility/`); each door mints its run's one execution id (C's final audit, 2026-11-12); beside the doors, only the server's two host routes mint one, `PureV1Api.arrowPlan` and `jsonPlan`, for the run a host performs, which `jsonAnswer` reads back (`ArchitectureTest.theServersMintsAreItsHostDoorsAlone`; the final full audit, 2026-11-12). Each door method is one planning call and one run call (`ArchitectureTest.theDoorsOnlyCompose`,
 `JavaEvalLedgerTest.theDoorsHoldNoLogic`); only the test door sees both halves of a test (`onlyTheDoorSeesBothHalves`),
 and a class above the doors reaches each side through its public types alone (`onlyTheDoorsCompose`). The planner depends
 on no execution class (`plannerIsExecutionFree`).

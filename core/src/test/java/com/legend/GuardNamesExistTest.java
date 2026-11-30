@@ -644,7 +644,7 @@ class GuardNamesExistTest {
     void everyNameAGuardWritesIsThere() {
         Map<String, String> sources = new TreeMap<>();
         Set<String> mainFiles = new TreeSet<>();
-        for (Path p : SourceFiles.under("core/src/test/java")) {
+        for (Path p : SourceFiles.underWithMoved("core/src/test/java")) {
             String path = SourceFiles.path(p);
             String text = path.endsWith(".java") ? read(p) : "";
             // (this class is the register of the names absent on purpose, and plants its own: not read)
@@ -652,12 +652,13 @@ class GuardNamesExistTest {
                 sources.put(path.substring(path.lastIndexOf('/') + 1), text);
             }
         }
-        for (Path p : SourceFiles.under("core/src/main")) {
+        for (Path p : SourceFiles.underWithMoved("core/src/main")) {
             String path = SourceFiles.path(p);
             // a driver source set's class (core/src/main/<set>/com/legend/..., not core/src/main/java: a class there is
             // in a jar this test reads, or the rule naming it reads nothing -- the review of 11de9ae229, 2026-11-18)
             int at = path.indexOf("/com/legend/");
-            if (path.endsWith(".java") && at >= 0 && !path.startsWith("core/src/main/java/")) {
+            // (core/src/main/java, or where its files moved: step 9's S5, 2026-11-30)
+            if (path.endsWith(".java") && at >= 0 && SourceFiles.relUnder("core/src/main/java", path).isEmpty()) {
                 mainFiles.add(path.substring(at + 1));
             }
         }

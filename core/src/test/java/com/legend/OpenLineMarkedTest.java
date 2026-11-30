@@ -197,12 +197,12 @@ class OpenLineMarkedTest {
         Map<String, String> marked = new TreeMap<>();
         java.util.Set<String> sourced = new java.util.HashSet<>();
         List<String> wrong = new ArrayList<>();
-        for (Path p : SourceFiles.under("core/src/main")) {
+        for (Path p : SourceFiles.underWithMoved("core/src/main")) {
             String path = SourceFiles.path(p);
             if (path.endsWith(".java")) {
-                if (path.startsWith(JAVA_ROOT)) {
-                    sourced.add(path.substring(JAVA_ROOT.length(), path.length() - ".java".length()).replace('/', '.'));
-                }
+                // from the java root, or from where its files moved (step 9's S5, 2026-11-30)
+                SourceFiles.relUnder(JAVA_ROOT, path).ifPresent(rel
+                        -> sourced.add(rel.substring(0, rel.length() - ".java".length()).replace('/', '.')));
                 marked.putAll(marks(path, read(p), wrong));
             }
         }

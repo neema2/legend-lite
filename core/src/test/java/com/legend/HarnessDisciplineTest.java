@@ -294,13 +294,13 @@ class HarnessDisciplineTest {
                 "core/src/main/java/com/legend/exec",
                 // D71 (2026-10-30): the comparison policy moved on, out of exec into
                 // the judge layer, and with slice 5 (2026-11-09) into the test's run -- the discipline follows it
-                "core/src/main/java/com/legend/testexec",
+                "test-runner/src/main/java/com/legend/testexec",
                 // step C (D73, 2026-10-30): the judges' arms, the body driver and the plan allocations in the driver
                 // package, the test's planner's since slice 5 -- the discipline follows the code
-                "core/src/main/java/com/legend/testplan",
+                "test-runner/src/main/java/com/legend/testplan",
                 // the seam program's S2g (2026-10-31): the driver's planning helpers in the planner package
                 "core/src/main/java/com/legend/planner"}) {
-            try (Stream<Path> files = SourceFiles.under(root).stream()) {
+            try (Stream<Path> files = SourceFiles.underWithMoved(root).stream()) {
                 for (Path f : files
                         .filter(p -> p.toString().endsWith(".java"))
                         .toList()) {
@@ -343,7 +343,7 @@ class HarnessDisciplineTest {
         Map<String, Integer> sets = new TreeMap<>();
         for (String root : new String[] {"core/src/edge_harness/java", "core/src/test/java", "spec/src", "pct/src"}) {
             int scanned = 0;
-            for (Path f : SourceFiles.under(root)) {
+            for (Path f : SourceFiles.underWithMoved(root)) {
                 if (!f.toString().endsWith(".java")) {
                     continue;
                 }
@@ -369,7 +369,7 @@ class HarnessDisciplineTest {
             }
             assertEquals(true, scanned > 0, root + " is a declared source root of the census: it read no file");
         }
-        String harness = "core/src/edge_harness/java/com/legend/edge/HarnessText.java";
+        String harness = "compatibility/test-harness/src/main/java/com/legend/edge/HarnessText.java";
         assertEquals(Map.of(harness, 1), installs, "StableScanOrder is installed outside the harness's dialect file");
         assertEquals(Map.of(harness, 1), reads, "the scan-order switch is read outside the harness's dialect file");
         assertEquals(Map.of("spec/src/test/java/com/legend/rcorpus/CorpusOn.java", 1,

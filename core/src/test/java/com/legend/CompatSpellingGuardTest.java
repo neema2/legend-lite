@@ -505,10 +505,12 @@ class CompatSpellingGuardTest {
     @Test
     void theHookWordedClassesWriteNoWord() throws IOException {
         Map<String, String> sources = new TreeMap<>();
-        for (Path f : SourceFiles.under(MAIN)) {
+        for (Path f : SourceFiles.underWithMoved(MAIN)) {
             String path = SourceFiles.path(f);
-            if (path.startsWith(JAVA_ROOT) && WORDED_BY_HOOK.containsKey(path.substring(JAVA_ROOT.length()))) {
-                sources.put(path.substring(JAVA_ROOT.length()), Files.readString(f));
+            // keyed from the java root, or from where its files moved (step 9's S5, 2026-11-30)
+            String rel = SourceFiles.relUnder(JAVA_ROOT, path).orElse(null);
+            if (rel != null && WORDED_BY_HOOK.containsKey(rel)) {
+                sources.put(rel, Files.readString(f));
             }
         }
         assertEquals(WORDED_BY_HOOK.keySet(), sources.keySet(), "every mapped class is a main source");
@@ -564,7 +566,7 @@ class CompatSpellingGuardTest {
     private static Map<String, Map<String, Integer>> scan() throws IOException {
         Map<String, Map<String, Integer>> found = new TreeMap<>();
         int scanned = 0;
-        for (Path f : SourceFiles.under(MAIN)) {
+        for (Path f : SourceFiles.underWithMoved(MAIN)) {
             String path = SourceFiles.path(f);
             if (!path.endsWith(".java") || path.startsWith(EDGE)) {
                 continue;
@@ -572,8 +574,9 @@ class CompatSpellingGuardTest {
             scanned++;
             Map<String, Integer> h = hits(Files.readString(f));
             if (!h.isEmpty()) {
-                found.put(path.startsWith(JAVA_ROOT) ? path.substring(JAVA_ROOT.length())
-                        : path.substring(MAIN.length() + 1), h);
+                // keyed from the java root, or from where its files moved (step 9's S5, 2026-11-30)
+                found.put(SourceFiles.relUnder(JAVA_ROOT, path).orElseGet(()
+                        -> SourceFiles.relUnder(MAIN, path).orElseThrow()), h);
             }
         }
         GuardCoverage.assertFloor("CompatSpellingGuardTest", scanned, 1000);

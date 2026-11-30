@@ -121,7 +121,7 @@ class TestLaneOrderGuardrailTest {
         String root = "core/src/main/java";
         for (Path f : mainSources()) {
             if (p.matcher(Files.readString(f)).find()) {
-                out.add(SourceFiles.rel(root, f).substring(1));
+                out.add(SourceFiles.relWithMoved(root, f).substring(1));
             }
         }
         return out;
@@ -137,7 +137,7 @@ class TestLaneOrderGuardrailTest {
     }
 
     private static List<Path> mainSources() throws IOException {
-        try (Stream<Path> s = SourceFiles.under("core/src/main/java").stream()) {
+        try (Stream<Path> s = SourceFiles.underWithMoved("core/src/main/java").stream()) {
             List<Path> out = s.filter(f -> f.toString().endsWith(".java")).toList();
             GuardCoverage.assertFloor("TestLaneOrderGuardrailTest", out.size(), 498);
             return out;

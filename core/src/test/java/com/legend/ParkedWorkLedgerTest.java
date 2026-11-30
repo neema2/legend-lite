@@ -228,7 +228,7 @@ class ParkedWorkLedgerTest {
     }
 
     private static List<Path> mainSources() throws IOException {
-        try (Stream<Path> s = SourceFiles.under("core/src/main/java").stream()) {
+        try (Stream<Path> s = SourceFiles.underWithMoved("core/src/main/java").stream()) {
             List<Path> out = s.filter(p -> p.toString().endsWith(".java")).toList();
             GuardCoverage.assertFloor("ParkedWorkLedgerTest", out.size(), 490);
             return out;

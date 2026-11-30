@@ -85,7 +85,7 @@ class RawSqlLedgerTest {
         Map<String, Integer> found = new TreeMap<>();
         for (String root : new String[] {"core/src/main/java", "core/src/main/duckdb", "core/src/edge_harness/java",
                 "core/src/test/java"}) {
-            try (Stream<Path> files = SourceFiles.under(root).stream()) {
+            try (Stream<Path> files = SourceFiles.underWithMoved(root).stream()) {
                 for (Path f : files
                         .filter(p -> p.toString().endsWith(".java"))
                         .filter(p -> !p.getFileName().toString()
@@ -139,7 +139,7 @@ class RawSqlLedgerTest {
         Pattern ctor = Pattern.compile("new SqlSource\\.RawSql\\(");
         Map<String, Integer> found = new TreeMap<>();
         for (String root : new String[] {"core/src/main/java", "core/src/main/duckdb", "core/src/test/java"}) {
-            try (Stream<Path> files = SourceFiles.under(root).stream()) {
+            try (Stream<Path> files = SourceFiles.underWithMoved(root).stream()) {
                 for (Path f : files
                         .filter(p -> p.toString().endsWith(".java"))
                         .filter(p -> !p.getFileName().toString()

@@ -651,8 +651,8 @@ class HookRulingTest {
             }
         }
         assertEquals(Map.of(
-                "com.legend.edge.HarnessText$DuckDb", "com.legend.edge.PureText$DuckDb in libedge_harness.jar",
-                "com.legend.edge.HarnessText$Postgres", "com.legend.edge.PureText$Postgres in libedge_harness.jar"),
+                "com.legend.edge.HarnessText$DuckDb", "com.legend.edge.PureText$DuckDb in libtest_harness.jar",
+                "com.legend.edge.HarnessText$Postgres", "com.legend.edge.PureText$Postgres in libtest_harness.jar"),
                 subclasses, "a subclass of the edge's DuckDB or Postgres outside the tests' harness");
         for (String open : opened) {
             for (java.lang.reflect.Constructor<?> k : Class.forName(open).getDeclaredConstructors()) {

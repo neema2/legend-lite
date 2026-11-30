@@ -74,7 +74,7 @@ class EdgePackageBoundaryTest {
     void noPackagePrefixCheckLacksItsSeparator() {
         List<String> found = new ArrayList<>();
         // every tree of core/src (main, test, the drivers' and the scale trees: the review of C.14, 2026-11-17)
-        for (Path p : SourceFiles.under("core/src")) {
+        for (Path p : SourceFiles.underWithMoved("core/src")) {
             String path = SourceFiles.path(p);
             if (path.endsWith(".java") && !path.endsWith("/EdgePackageBoundaryTest.java")) {
                 found.addAll(dotless(path, read(p)));

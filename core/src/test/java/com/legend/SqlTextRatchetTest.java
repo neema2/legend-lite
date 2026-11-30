@@ -168,10 +168,10 @@ class SqlTextRatchetTest {
         // stands -- SqlTextReferee left the edge's product sources for the harness and its row went with it; a row is
         // never dropped because its file left the scan)
         for (String root : List.of("core/src/main/java/com/legend", "core/src/edge_harness/java/com/legend")) {
-            try (Stream<Path> s = SourceFiles.under(root).stream()) {
+            try (Stream<Path> s = SourceFiles.underWithMoved(root).stream()) {
                 for (Path p : s.filter(f -> f.toString().endsWith(".java"))
                         .toList()) {
-                    String rel = SourceFiles.rel(root, p).substring(1);
+                    String rel = SourceFiles.relWithMoved(root, p).substring(1);
                     // the dialect layer, and the edge's own dialects: legend-engine's text printers (EngineStyle*) moved
                     // from sql/dialect to com.legend.edge (2026-11-13, phase D's O3) and are dialects still
                     // and legend-engine's H2 text translation, moved from sql/dialect to the edge (Phase 6's B4 (ii), 2026-11-17)

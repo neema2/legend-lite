@@ -210,12 +210,13 @@ class CompatConstantPoolTest {
     private static Function<String, Source> coreSources() {
         Map<String, Path> byClass = new HashMap<>();
         Set<String> twice = new HashSet<>();
-        for (Path f : SourceFiles.under("core/src/main")) {
+        for (Path f : SourceFiles.underWithMoved("core/src/main")) {
             String path = SourceFiles.path(f);
             if (!path.endsWith(".java")) {
                 continue;
             }
-            String rest = path.substring(MAIN.length());
+            // from the main root, or from where its files moved (step 9's S5, 2026-11-30)
+            String rest = SourceFiles.relUnder(MAIN, path).orElseThrow();
             String cls = rest.substring(rest.indexOf('/') + 1, rest.length() - ".java".length()).replace('/', '.');
             if (byClass.put(cls, f) != null) {
                 twice.add(cls);
@@ -232,7 +233,8 @@ class CompatConstantPoolTest {
             }
             return cache.computeIfAbsent(cls, k -> {
                 String path = SourceFiles.path(f);
-                String key = path.startsWith(JAVA_ROOT) ? path.substring(JAVA_ROOT.length()) : path.substring(MAIN.length());
+                String key = SourceFiles.relUnder(JAVA_ROOT, path).orElseGet(() -> SourceFiles.relUnder(MAIN, path)
+                        .orElseThrow());
                 try {
                     return source(key, Files.readString(f));
                 } catch (IOException e) {

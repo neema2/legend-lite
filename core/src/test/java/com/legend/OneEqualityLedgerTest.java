@@ -280,11 +280,8 @@ class OneEqualityLedgerTest {
     }
 
     private static Path source(String file) {
-        for (Path p : SourceFiles.under(ROOT)) {
-            if (p.toString().replace('\\', '/').endsWith(ROOT + "/" + file)) {
-                return p;
-            }
-        }
-        throw new IllegalStateException("the guard did not find " + file + ": it is not looking at the tree");
+        // under the root, or where its files moved (step 9's S5, 2026-11-30: the three testplan/ files of
+        // COMPARISON_CODE to test-runner/); fails by name when it is not one declared source
+        return SourceFiles.fileWithMoved(ROOT, file);
     }
 }

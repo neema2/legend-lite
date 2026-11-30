@@ -52,7 +52,7 @@ class PlatformNamesGuardrailTest {
     void pureNamesAreSpelledInTheCatalogOnly() throws IOException {
         int count = 0;
         StringBuilder where = new StringBuilder();
-        try (Stream<Path> files = SourceFiles.under(MAIN).stream()) {
+        try (Stream<Path> files = SourceFiles.underWithMoved(MAIN).stream()) {
             for (Path f : files.filter(p -> p.toString().endsWith(".java")).toList()) {
                 if (f.getFileName().toString().equals("PlatformTypes.java")) {
                     continue;
@@ -64,7 +64,7 @@ class PlatformNamesGuardrailTest {
                 }
                 if (n > 0) {
                     count += n;
-                    where.append(SourceFiles.rel(MAIN, f).substring(1)).append('=').append(n).append(' ');
+                    where.append(SourceFiles.relWithMoved(MAIN, f).substring(1)).append('=').append(n).append(' ');
                 }
             }
         }
@@ -112,7 +112,7 @@ class PlatformNamesGuardrailTest {
     void functionFqnLiteralsOutsideTheCatalogsOnlyShrink() throws IOException {
         int count = 0;
         StringBuilder where = new StringBuilder();
-        try (Stream<Path> files = SourceFiles.under(MAIN).stream()) {
+        try (Stream<Path> files = SourceFiles.underWithMoved(MAIN).stream()) {
             for (Path f : files.filter(p -> p.toString().endsWith(".java")).sorted().toList()) {
                 if (CATALOG_FILES.contains(f.getFileName().toString())) {
                     continue;
@@ -130,7 +130,7 @@ class PlatformNamesGuardrailTest {
                 }
                 if (n > 0) {
                     count += n;
-                    where.append(SourceFiles.rel(MAIN, f).substring(1)).append('=').append(n).append(' ');
+                    where.append(SourceFiles.relWithMoved(MAIN, f).substring(1)).append('=').append(n).append(' ');
                 }
             }
         }
@@ -146,13 +146,13 @@ class PlatformNamesGuardrailTest {
     void bareNameSwitchArmsOutsideTheParserOnlyShrink() throws IOException {
         int count = 0;
         StringBuilder where = new StringBuilder();
-        try (Stream<Path> files = SourceFiles.under(MAIN).stream()) {
+        try (Stream<Path> files = SourceFiles.underWithMoved(MAIN).stream()) {
             for (Path f : files.filter(p -> p.toString().endsWith(".java")).sorted().toList()) {
                 // path ELEMENTS, never a slash-spelled substring: Windows paths
                 // are backslash-separated (CI 2026-09-11: the parser package was
                 // not excluded there and the count read 417)
                 boolean underParser = false;
-                for (Path part : Path.of(SourceFiles.rel(MAIN, f).substring(1))) {
+                for (Path part : Path.of(SourceFiles.relWithMoved(MAIN, f).substring(1))) {
                     if (part.toString().equals("parser")) {
                         underParser = true;
                     }
@@ -173,7 +173,7 @@ class PlatformNamesGuardrailTest {
                 }
                 if (n > 0) {
                     count += n;
-                    where.append(SourceFiles.rel(MAIN, f).substring(1)).append('=').append(n).append(' ');
+                    where.append(SourceFiles.relWithMoved(MAIN, f).substring(1)).append('=').append(n).append(' ');
                 }
             }
         }
@@ -191,7 +191,7 @@ class PlatformNamesGuardrailTest {
     @Test
     void runtimeShapesAreReadByTheOneReaderOnly() throws IOException {
         StringBuilder found = new StringBuilder();
-        try (Stream<Path> files = SourceFiles.under(MAIN).stream()) {
+        try (Stream<Path> files = SourceFiles.underWithMoved(MAIN).stream()) {
             for (Path f : files.filter(p -> p.toString().endsWith(".java")).toList()) {
                 if (f.endsWith("ExecutionContext.java")) {
                     continue;
@@ -199,7 +199,7 @@ class PlatformNamesGuardrailTest {
                 String text = Files.readString(f);
                 for (String w : RETIRED_WALKERS) {
                     if (text.contains(" " + w) || text.contains("." + w)) {
-                        found.append(SourceFiles.rel(MAIN, f).substring(1)).append(':').append(w).append(' ');
+                        found.append(SourceFiles.relWithMoved(MAIN, f).substring(1)).append(':').append(w).append(' ');
                     }
                 }
             }
