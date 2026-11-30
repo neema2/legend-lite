@@ -154,7 +154,7 @@ public final class CompileLatency {
         Timing t = stages(c, ctx);
         if (t.status().equals("ok") && c.statements() != null) {
             ValueSpecification resolved = Compiler.resolveQuery(c.statements(), new ImportScope(List.of()), ctx);
-            if (Compiler.hasStatementEffects(resolved, ctx)) {
+            if (hasEffects(resolved, ctx)) {
                 return new Timing(t.name(), t.names(), t.type(), t.lower(), t.render(),
                         "skip: statement effects (the runner executes them one by one, not as one plan)");
             }
@@ -254,5 +254,20 @@ public final class CompileLatency {
     private static String option(String[] args, String name, String fallback) {
         String v = Programs.option(args, name);
         return v == null ? fallback : v;
+    }
+
+    /** Whether {@code resolved}'s statements carry effects: the compiler's effect scan, statement by statement (the
+     *  compiler's own question until step 9's S9, 2026-11-30, when it left for the test planner). */
+    private static boolean hasEffects(ValueSpecification resolved, ModelContext ctx) {
+        com.legend.compiler.spec.SpecCompiler specs = new com.legend.compiler.spec.SpecCompiler(ctx,
+                com.legend.compiler.spec.CrossTypeRule.AS_WRITTEN);
+        java.util.Map<com.legend.model.FunctionId, Boolean> memo = new java.util.HashMap<>();
+        for (com.legend.compiler.spec.typed.TypedSpec s : specs.typeQueryBody(resolved)) {
+            if (com.legend.compiler.spec.StatementEffects.containsEffect(s, specs, memo)
+                    || com.legend.compiler.spec.StatementEffects.containsTdgGenerator(s)) {
+                return true;
+            }
+        }
+        return false;
     }
 }

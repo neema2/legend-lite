@@ -1066,7 +1066,7 @@ class PlannerSurfaceTest {
             Map.entry("Compiler#resolveNames(List<ValueSpecification>, ImportScope, ModelContext)",
                     List.of(LAMBDA, NAME, MODEL)),
             Map.entry("Compiler#executesOn(ModelContext, String)", List.of(MODEL, NAME)),
-            Map.entry("Compiler#hasStatementEffects(ValueSpecification, ModelContext)", List.of(LAMBDA, MODEL)),
+            // (Compiler#hasStatementEffects went 2026-11-30, step 9's S9: the test planner's, ProgramFacts.statementEffects)
             // Compiler#programFacts(ValueSpecification, ModelContext) went 2026-11-15 (C5-J's last round, A3): no
             // caller was left once the PCT runner read a body's facts off its test plan (TestExecution#facts)
             // 2026-11-19, A2 of the compatibility program (stage A ratified by the user 2026-11-19): the dead
@@ -1205,7 +1205,7 @@ class PlannerSurfaceTest {
                     QueryRoad.PLANS_NOTHING),
             Map.entry("Compiler#resolveNames(List<ValueSpecification>, ImportScope, ModelContext)",
                     QueryRoad.PLANS_NOTHING),
-            Map.entry("Compiler#hasStatementEffects(ValueSpecification, ModelContext)", QueryRoad.PLANS_NOTHING),
+            // (Compiler#hasStatementEffects went 2026-11-30, step 9's S9)
             // Compiler#programFacts went 2026-11-15 (C5-J's last round, A3): no caller was left
             // it types, resolves and lowers on its own: it refuses inside itself (G1)
             // 2026-11-19, A2 of the compatibility program (stage A ratified by the user 2026-11-19): the dead

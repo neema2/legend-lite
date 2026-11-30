@@ -213,7 +213,7 @@ public final class PureTestRunner implements AutoCloseable {
         return setupPrograms.computeIfAbsent(fqn, f -> {
             ValueSpecification resolved = Compiler.resolveQuery(
                     List.of(new AppliedFunction(f, List.of())), new ImportScope(List.of()), ctx);
-            if (Compiler.hasStatementEffects(resolved, ctx)) {
+            if (com.legend.TestExecution.statementEffects(resolved, ctx)) {
                 return resolved;
             }
             inertSetups.add(f);

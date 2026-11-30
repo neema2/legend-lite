@@ -93,4 +93,25 @@ public record ProgramFacts(boolean effects, boolean seedsInlineCsv, boolean verd
     public ProgramFacts {
         seedsStores = java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(seedsStores));
     }
+
+    /** Whether {@code resolved}'s statements carry effects -- store writes, executions, test-data generation: the
+     *  compiler's effect scan, statement by statement ({@code Compiler.hasStatementEffects} until step 9's S9,
+     *  2026-11-30; its callers were the test runner's). A reading of the program, no compile check: the door that
+     *  admitted the program checks its code. */
+    public static boolean statementEffects(
+            com.legend.protocol.spec.ValueSpecification resolved,
+            com.legend.compiler.element.ModelContext ctx) {
+        // the effect scan itself, statement by statement (step 9's S9, 2026-11-30: until then the planner's
+        // ProgramFacts.of(...).effects(), a record the test planner keeps): a reading of the program, no compile check --
+        // the door that admitted the program checks its code
+        com.legend.compiler.spec.SpecCompiler specs = new com.legend.compiler.spec.SpecCompiler(ctx, com.legend.compiler.spec.CrossTypeRule.AS_WRITTEN);
+        java.util.Map<com.legend.model.FunctionId, Boolean> memo = new java.util.HashMap<>();
+        boolean effects = false;
+        for (com.legend.compiler.spec.typed.TypedSpec s : specs.typeQueryBody(resolved)) {
+            // every statement scanned, as the facts' one pass scanned them
+            effects |= com.legend.compiler.spec.StatementEffects.containsEffect(s, specs, memo)
+                    || com.legend.compiler.spec.StatementEffects.containsTdgGenerator(s);
+        }
+        return effects;
+    }
 }

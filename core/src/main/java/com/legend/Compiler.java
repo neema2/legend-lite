@@ -895,32 +895,9 @@ public final class Compiler {
 
 
 
-    /**
-     * COMPILED-STATE effect query over a resolved statement body: does
-     * executing it WRITE (DDL/executeInDb, transitively through compiled
-     * user-function bodies — owner: the compiler's
-     * {@link com.legend.compiler.spec.StatementEffects} scan over the
-     * native catalog)? TDG
-     * generators count as effectful here: their carrier materializes
-     * temp tables. The flip probe's re-run safety fact — derived from
-     * the program, never from harness heuristics.
-     */
-    public static boolean hasStatementEffects(
-            com.legend.protocol.spec.ValueSpecification resolved,
-            ModelContext ctx) {
-        // the effect scan itself, statement by statement (step 9's S9, 2026-11-30: until then the planner's
-        // ProgramFacts.of(...).effects(), a record the test planner keeps): a reading of the program, no compile check --
-        // the door that admitted the program checks its code
-        SpecCompiler specs = new SpecCompiler(ctx, com.legend.compiler.spec.CrossTypeRule.AS_WRITTEN);
-        java.util.Map<com.legend.model.FunctionId, Boolean> memo = new java.util.HashMap<>();
-        boolean effects = false;
-        for (com.legend.compiler.spec.typed.TypedSpec s : specs.typeQueryBody(resolved)) {
-            // every statement scanned, as the facts' one pass scanned them
-            effects |= com.legend.compiler.spec.StatementEffects.containsEffect(s, specs, memo)
-                    || com.legend.compiler.spec.StatementEffects.containsTdgGenerator(s);
-        }
-        return effects;
-    }
+    // (hasStatementEffects, whether a program's statements carry effects: the test planner's since step 9's S9
+    // (2026-11-30), TestExecution.statementEffects, over testplan.ProgramFacts.statementEffects -- its callers were the test runner's, the service test
+    // runner's and the corpus's; a core tool asks the compiler's effect scan, StatementEffects, itself)
 
 
 

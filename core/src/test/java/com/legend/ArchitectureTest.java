@@ -2789,6 +2789,9 @@ final class ArchitectureTest {
             // a test body's facts, data (C5-J item 2, 2026-11-15): the test door's facts method is one planning call
             // and no run
             "com.legend.testplan.TestPlanner#facts",
+            // whether a program's statements carry effects (step 9's S9, 2026-11-30: Compiler.hasStatementEffects until
+            // then): the test door's statementEffects method is one planning call
+            "com.legend.testplan.ProgramFacts#statementEffects",
             "com.legend.ExecuteOptions#planning", "com.legend.ExecuteOptions#edge",
             // (com.legend.ExecuteOptions#systemConnections gone 2026-11-11, B4: every statement reading the system
             // metamodel store runs on the process's in-process catalog; the host's system connections deleted)

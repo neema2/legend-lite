@@ -325,7 +325,7 @@ public final class MinimalCorpus {
                 ValueSpecification resolved = Compiler.resolveQuery(
                         List.of(new AppliedFunction(f.qualifiedName(), List.of())),
                         new ImportScope(List.of()), ctx);
-                if (Compiler.hasStatementEffects(resolved, ctx)) {
+                if (com.legend.TestExecution.statementEffects(resolved, ctx)) {
                     sharedSetups.add(f.qualifiedName());
                     sharedSetupPrograms.put(f.qualifiedName(), resolved);
                 }

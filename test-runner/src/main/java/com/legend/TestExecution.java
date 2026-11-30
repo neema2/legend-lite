@@ -66,6 +66,14 @@ public final class TestExecution {
         return TestPlanner.facts(typed);
     }
 
+    /** Whether a program's statements carry effects -- store writes, executions, test-data generation: the compiler's
+     *  effect scan, statement by statement ({@code Compiler.hasStatementEffects} until step 9's S9, 2026-11-30), for a
+     *  runner that runs such a body statement by statement. Planning only: one planning call. */
+    public static boolean statementEffects(com.legend.protocol.spec.ValueSpecification resolved,
+            com.legend.compiler.element.ModelContext ctx) {
+        return com.legend.testplan.ProgramFacts.statementEffects(resolved, ctx);
+    }
+
     /** A test body PLANNED WHOLE, with no session and nothing told to anyone (hole 4, 2026-11-08): run by
      *  {@link #runBody}. A body the program road does not plan is refused by name. */
     public static TestPlan planBody(TypedQuery typed, @Nullable String runtimeFqn, ExecuteOptions options) {

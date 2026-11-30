@@ -274,7 +274,7 @@ public final class ServiceTestRunner implements AutoCloseable {
             return fail(svc, suite, test, "resolve: " + PureTestRunner.whole(PureMessages.compile(e)));
         }
         boolean privateSession = policy == Sessions.FRESH_PER_TEST
-                || Compiler.hasStatementEffects(resolved, rt.ctx());
+                || com.legend.TestExecution.statementEffects(resolved, rt.ctx());
         com.legend.exec.Sessions.Session conn = privateSession ? opener.open() : shared(rt.data());
         try {
             java.io.StringWriter out = new java.io.StringWriter();
