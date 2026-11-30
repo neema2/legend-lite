@@ -65,7 +65,11 @@ class ValueTextCensusTest {
             Map.entry("test-runner/src/main/java/com/legend/testexec/HostJudgments.java", 1),
             Map.entry("test-runner/src/main/java/com/legend/testexec/LiteHostForms.java", 1),
             Map.entry("test-runner/src/main/java/com/legend/testexec/RootLoops.java", 1),
-            Map.entry("test-runner/src/main/java/com/legend/testexecutionplan/TestPlanJson.java", 1));
+            Map.entry("test-runner/src/main/java/com/legend/testexecutionplan/TestPlanJson.java", 1),
+            // 2026-11-30 (step 9's S9): a body's facts left the planner for the test planner, into this census's scope
+            // -- its one site (the shape's text, shape.toString() in ProgramFacts.of) was there before, unscanned: seen, not
+            // added
+            Map.entry("test-runner/src/main/java/com/legend/testplan/ProgramFacts.java", 1));
 
     /** {@code src} with its comments and its string and character literals' contents removed (a literal names no
      *  site): the scan LiteralJoinCensusTest reads by (the audit of 8477c703: a pattern took the char literal
