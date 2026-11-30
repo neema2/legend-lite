@@ -4,10 +4,10 @@
 package com.legend.testplan;
 
 
+import com.legend.testexecutionplan.TestCensus;
 import com.legend.TypedQuery;
 import com.legend.base.Nullable;
 import com.legend.compiler.spec.typed.TypedSpec;
-import com.legend.diagnostics.Census;
 import com.legend.testexecutionplan.TestPlan;
 import com.legend.sql.dialect.SqlDialect;
 
@@ -198,7 +198,7 @@ public final class TestPlanner {
             throw new com.legend.error.NotImplementedException("the program road does not plan this body: " + why);
         }
         // the census of the bodies the test door plans whole (a measurement: counted where the class admits the body)
-        Census.inc(Census.Key.BODIES_MOVED);
+        TestCensus.inc(TestCensus.Key.BODIES_MOVED);
         TestPlan plan;
         try (var p = com.legend.base.RunScope.plans("a test body's program")) {
             plan = TestDoor.planned(typed, runtimeFqn, options.features(),

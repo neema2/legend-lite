@@ -3,13 +3,13 @@
 
 package com.legend.testexec;
 
+import com.legend.testexecutionplan.TestCensus;
 import com.legend.testexecutionplan.Edge;
 
 import com.legend.exec.StatementOrigin;
 import com.legend.exec.SystemDatabase;
 import com.legend.base.Nullable;
 import com.legend.error.DataError;
-import com.legend.diagnostics.Census;
 import com.legend.exec.PlanRunner;
 import com.legend.exec.PlanSessions;
 import com.legend.exec.Sessions;
@@ -515,7 +515,7 @@ public final class TestRunner {
                         + " plan");
             }
             for (int i = 0; i < effect.script().statements().size(); i++) {
-                Census.inc(Census.Key.EFFECTS_IN_SCRIPT);
+                TestCensus.inc(TestCensus.Key.EFFECTS_IN_SCRIPT);
             }
             com.legend.testexecutionplan.Edge e = edge;
             if (e.records()) {

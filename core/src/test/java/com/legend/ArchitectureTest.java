@@ -4671,7 +4671,10 @@ final class ArchitectureTest {
             java.util.Map.entry("com.legend.compiler.NameResolver.BUILT", StaticKind.CACHE),
             java.util.Map.entry("com.legend.diagnostics.Census.COUNTS", StaticKind.MEASUREMENT),
             java.util.Map.entry("com.legend.diagnostics.Census.KEYED", StaticKind.MEASUREMENT),
-            java.util.Map.entry("com.legend.diagnostics.Census.FALLBACK_REASONS", StaticKind.MEASUREMENT),
+            // (Census.FALLBACK_REASONS and the test runner's counts: TestCensus's since 2026-11-30, step 9, S8's
+            // deferral -- re-pointed and one counter array split in two, not new state)
+            java.util.Map.entry("com.legend.testexecutionplan.TestCensus.FALLBACK_REASONS", StaticKind.MEASUREMENT),
+            java.util.Map.entry("com.legend.testexecutionplan.TestCensus.COUNTS", StaticKind.MEASUREMENT),
             // the Arrow framer's constants (2026-11-09, the follow-up audit: //arrow_ipc joins the product's jars)
             java.util.Map.entry("com.legend.arrowipc.ArrowIpc.END", StaticKind.CONSTANT_ARRAY),
             java.util.Map.entry("com.legend.arrowipc.ZstdFrame.MAGIC", StaticKind.CONSTANT_ARRAY),

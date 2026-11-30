@@ -3,9 +3,9 @@
 
 package com.legend.testexec;
 
+import com.legend.testexecutionplan.TestCensus;
 import com.legend.testexecutionplan.Row;
 
-import com.legend.diagnostics.Census;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -149,12 +149,12 @@ public final class CanonicalDivergence {
     /** One verdict's census row: the lattice's {@code held} against the byte channel's answer, {@code byteAns}. */
     public static void record(String family, boolean held, String byteAns) {
         if (byteAns.startsWith("residue:")) {
-            Census.inc(Census.Key.DIVERGENCE_RESIDUE);
+            TestCensus.inc(TestCensus.Key.DIVERGENCE_RESIDUE);
             sample(new Row(family, held, byteAns));
         } else if (byteAns.equals("EQUAL") == held) {
-            Census.inc(Census.Key.DIVERGENCE_AGREE);
+            TestCensus.inc(TestCensus.Key.DIVERGENCE_AGREE);
         } else {
-            Census.inc(Census.Key.DIVERGENCE_DISAGREE);
+            TestCensus.inc(TestCensus.Key.DIVERGENCE_DISAGREE);
             DISAGREE_SAMPLES.add(new Row(family, held, "lattice=" + held
                     + " byte=" + byteAns.replaceFirst("^DIFFER", "false")
                     + " [" + com.legend.base.Attribution.now() + "]"));
@@ -455,18 +455,18 @@ public final class CanonicalDivergence {
     }
 
     public static String summary() {
-        return "agree=" + Census.count(Census.Key.DIVERGENCE_AGREE) + " disagree=" + Census.count(Census.Key.DIVERGENCE_DISAGREE)
-                + " residue=" + Census.count(Census.Key.DIVERGENCE_RESIDUE)
-                + " | sql-verdict row-order-canon=" + Census.count(Census.Key.ROW_ORDER_CANON)
+        return "agree=" + TestCensus.count(TestCensus.Key.DIVERGENCE_AGREE) + " disagree=" + TestCensus.count(TestCensus.Key.DIVERGENCE_DISAGREE)
+                + " residue=" + TestCensus.count(TestCensus.Key.DIVERGENCE_RESIDUE)
+                + " | sql-verdict row-order-canon=" + TestCensus.count(TestCensus.Key.ROW_ORDER_CANON)
 ;
     }
 
     public static long disagreeCount() {
-        return Census.count(Census.Key.DIVERGENCE_DISAGREE);
+        return TestCensus.count(TestCensus.Key.DIVERGENCE_DISAGREE);
     }
 
     public static long residueCount() {
-        return Census.count(Census.Key.DIVERGENCE_RESIDUE);
+        return TestCensus.count(TestCensus.Key.DIVERGENCE_RESIDUE);
     }
 
     public static List<Row> samples() {
@@ -474,8 +474,8 @@ public final class CanonicalDivergence {
     }
 
     public static void reset() {
-        Census.reset(Census.Key.DIVERGENCE_AGREE, Census.Key.DIVERGENCE_DISAGREE, Census.Key.DIVERGENCE_RESIDUE,
-                Census.Key.ROW_ORDER_CANON);
+        TestCensus.reset(TestCensus.Key.DIVERGENCE_AGREE, TestCensus.Key.DIVERGENCE_DISAGREE, TestCensus.Key.DIVERGENCE_RESIDUE,
+                TestCensus.Key.ROW_ORDER_CANON);
         SAMPLES.clear();
         DISAGREE_SAMPLES.clear();
         V7_FORMS.clear();
