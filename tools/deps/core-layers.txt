@@ -153,7 +153,9 @@ probe	base builtin lowering model platform
 # 2026-10-29, the doors (docs/RESULT_BOUNDARY_START_HERE.md §4, "The doors"; the decisions log D62): testdatagen reaches
 # `execution_plan` -- the generator's statements are plan statements of the body's target (ExecutionPlan.Sql.of), its
 # read-backs typed rows of plan columns.
-testdatagen	base builtin compiler compiler_element_type error lineage model plan protocol sql sql_dialect test_plan values
+# 2026-11-30 (step 9's S1): testdatagen no longer reaches test_plan -- its two refusals say "a failed assert" through
+# error.RecordedAsAFailedAssert, and the test plan reads that
+testdatagen	base builtin compiler compiler_element_type error lineage model plan protocol sql sql_dialect values
 # 2026-11-10 (docs/DATA_IN_THE_PLAN_2026_11_09.md L6c): `execution_plan` reaches `cache` -- a load verifies its bundle
 # against each text's digest with the one portable SHA-256 (cache.Hash: the planner runs on WebAssembly, which has no
 # MessageDigest).
@@ -185,7 +187,9 @@ planner	base builtin cache compiler compiler_element_type database door error ex
 # 2026-11-17 (B7 of the separation census, D's split by content): `pure_v1` is `lite_v1` -- the product's API kit
 # (server/LiteV1Api, lite's own routes, answer and refusal kinds); legend-engine's ExecuteInput binding moved to the edge
 # (edge.ExecuteInputs). The same reach, renamed.
-lite_v1	arrow_ipc base compiler compiler_element_type database door error execution_plan json model parser plan planner protocol result sql sql_dialect testdatagen
+# 2026-11-30 (step 9's S1): lite_v1 no longer lists testdatagen -- no file of the server names it (an unused dependency;
+# the server reaches the generator through the edge's test-data routes)
+lite_v1	arrow_ipc base compiler compiler_element_type database door error execution_plan json model parser plan planner protocol result sql sql_dialect
 # 2026-10-29, the doors, door 1 (docs/RESULT_BOUNDARY_START_HERE.md §4; the decisions log D63): driver reaches `json` -- the
 # body driver writes a graph fetch's objects as host rows, one per object of the array the database built (BodyDriver.host).
 # 2026-11-09 (docs/PLAN_AS_DATA_2026_11_07.md section 11, slice 5): `driver` deleted. Its planning classes are

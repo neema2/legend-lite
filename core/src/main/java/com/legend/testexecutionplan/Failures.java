@@ -57,7 +57,11 @@ public final class Failures {
      *  planning here, by name -- never recorded as a stand-in class); its record where it is a lite error with one
      *  (stage B's BE, 2026-11-21, the one error model: the record, and no message, rides the plan), else its message. */
     public static Failure of(RuntimeException e, String where) {
-        Failure.Kind kind = e instanceof Failure.Kinded k ? k.failureKind() : Failure.Kind.named(e.getClass().getName());
+        // a product error that says it is recorded as a failed assert (the test-data generator's refusals: step 9's S1,
+        // 2026-11-30, error.RecordedAsAFailedAssert, so the product names no test-plan type)
+        Failure.Kind kind = e instanceof Failure.Kinded k ? k.failureKind()
+                : e instanceof com.legend.error.RecordedAsAFailedAssert ? Failure.Kind.ASSERT_FAILED
+                : Failure.Kind.named(e.getClass().getName());
         if (kind == null) {
             throw new IllegalStateException("a planning failure of a class the test plan does not name ("
                     + e.getClass().getName() + ", planned at " + where + "): " + e.getMessage(), e);
