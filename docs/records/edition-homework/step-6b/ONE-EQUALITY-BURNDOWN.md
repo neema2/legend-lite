@@ -426,15 +426,15 @@ asserts, in 31 places, on three databases. It does not ask:
 
 ### Part F. The user's decisions (nothing else can settle these)
 
-| # | Decision |
-|---|---|
-| F1 | Keep or revert the compile error for a year or a `Date` against a String, an Integer or a Float |
-| F2 | The host checker's leniency (an enumeration's value against the String of its name passes): fix the host, or rule it |
-| F3 | The host checker's named reader gaps |
-| F4 | Two changed expectations in `RootComparisonTest` |
-| F5 | The pins that went up (the carrier ratchets, the test checker's file), and slice 7's 314 / 17 / 102 |
-| F6 | The clean classes' ceiling for C2 |
-| F7 | Every answer that moved against the landed code, with its register row, in one sitting at the end |
+| # | Decision | Where it stands (2026-11-30) |
+|---|---|---|
+| F1 | Keep or revert the compile error for a year or a `Date` against a String, an Integer or a Float | Asked by the user ("Is that a real example or made up? Did pct or corpus change to fail?"). Measured: no PCT or corpus test changed outcome because of it -- the six queries are `testCompareMixedTypes`'s, a test failing under lite's own rules since 2026-11-25 on `5->compare('5')`, and legend-pure's door (channel A) passes it on all 11 databases. Kept as built until the user's word |
+| F2 | The host checker's leniency (an enumeration's value against the String of its name passes): fix the host, or rule it | The user: "yes fix but also needs upstream door for engine". The host is fixed to the rule; legend-engine's door answers as legend-engine does, its answer read or run first. Older than the landing; not yet built |
+| F3 | The host checker's named reader gaps | The user: "okay" (kept, named, in the remaining-work plan's part B) |
+| F4 | Two changed expectations in `RootComparisonTest` | The user: "okay"; the map test tightened back from "any refusal" to the right answer on DuckDB and SQLite and H2's own `DialectCapability` |
+| F5 | The pins that went up (the carrier ratchets, the test checker's file), and slice 7's 314 / 17 / 102 | The user: "okay" |
+| F6 | The clean classes' ceiling for C2 | The user: "okay" (1,500) |
+| F7 | Every answer that moved against the landed code, with its register row, in one sitting at the end | The user: "we need to understand if any new pct or corpus tests changed from passing", then "Have any pct or corpus tests failed in compatibility mode". Measured against `main` (c04c30ec5): PCT channel A passes everything on 11 databases; channel B's compatibility lanes newly fail one test (`testFloatStdDev` on Postgres, S421) and fix 96; the corpus newly fails 15 on DuckDB (14 `calendarAggregations`, golden data recorded with H2's decimals, which legend-engine fails on DuckDB too, S131/S132; `testToSQLStringSplitPart`, S426) and 1 on H2 (`testCmeValue`, IEEE division), and fixes 3 and 8 |
 
 ### Part G. Records made true, last
 

@@ -517,24 +517,21 @@ class RootComparisonTest {
         String scales = "|newMap([pair('a', 1.5D), pair('b', 2.0D)]) == newMap([pair('b', 2.00D), pair('a', 1.50D)])";
         for (var backend : TestBackends.inProcess()) {
             String model = MODEL.formatted(backend.type());
-            try (Connection connection = backend.open()) {
-                // answered where it stands by the maps' entries in any order (the clean equality, 2026-11-29), or
-                // refused by name: never another answer
-                var rows = Lean.established(model, perElement, "p::RT", connection).rows();
-                if (!rows.equals(List.of(List.of(true), List.of(false)))) {
-                    wrong.add(backend.type() + ": " + perElement + " -> " + rows);
-                }
-            } catch (com.legend.error.NotImplementedException | com.legend.sql.DialectCapability e) {
-                // refused by name: the map's own refusal, or a database that holds no map where the element is read
-                // (a database with no list function refuses the entries' form by its own name)
+            // answered where it stands by the maps' entries in any order (the clean equality, 2026-11-29); a database
+            // that holds no list where the element is read (H2) refuses the entries' form by its own name, and only
+            // so (the user, 2026-11-30, F4: the expectation tightened back from "any refusal")
+            boolean holdsNoList = backend.type().name().equals("H2");
+            String each = outcome(backend, model, perElement);
+            if (!each.equals(holdsNoList ? "DialectCapability" : "[[true], [false]]")) {
+                wrong.add(backend.type() + ": " + perElement + " -> " + each);
             }
-            // the same two maps written at two scales: the same (Pure's answer), or refused by name -- never false
+            // the same two maps written at two scales: the same (Pure's answer) -- never false
             String got = outcome(backend, model, scales);
-            if (!got.equals("[[true]]") && !got.equals("NotImplementedException") && !got.equals("DialectCapability")) {
+            if (!got.equals(holdsNoList ? "DialectCapability" : "[[true]]")) {
                 wrong.add(backend.type() + ": " + scales + " -> " + got);
             }
         }
-        assertEquals(List.of(), wrong, "refused by name, or right");
+        assertEquals(List.of(), wrong, "right, or refused by the database's own name where it holds no list");
     }
 
     /** TWO LISTS OF EXACT NUMBERS WRITTEN AT TWO SCALES, COMPARED WHERE THEY READ THE ELEMENT THEY STAND IN, are
