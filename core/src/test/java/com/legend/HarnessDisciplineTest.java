@@ -254,9 +254,14 @@ class HarnessDisciplineTest {
             // now -- not a new site): a select's distinct() accessor, read to decide whether a side can be written
             // inline (no reordering of a result)
             Map.entry("HostSideBatch.java", 1),
-            // SidePlanner (2026-10-31, the seam program's S4a): the canon's JSON key order (JsonKeyOrder.sort, the
-            // plan's spelling, not a value's order), the body driver's until then
-            Map.entry("SidePlanner.java", 1));
+            // BodyDriver (2026-10-31, the seam program's S4a, SidePlanner's until step 9's S10, 2026-11-30, a path
+            // move: the call came back to the body driver when the canon rider left the planner): the canon's JSON key
+            // order (JsonKeyOrder.sort, the plan's spelling, not a value's order)
+            Map.entry("BodyDriver.java", 1),
+            // JsonKeyOrder (2026-11-30, step 9's S10: moved from sql/ to the test planner, so this scan reads it now --
+            // not a new site): the two sorts of a verdict side's JSON object keys (a MERGE's single-key pieces, an
+            // object's key-value pairs), the plan's spelling, never a result's rows
+            Map.entry("JsonKeyOrder.java", 2));
             // (JsonCompare.java's graph-root message sort left this list in
             // step 2: the JSON rules moved to Equality, counted there)
 

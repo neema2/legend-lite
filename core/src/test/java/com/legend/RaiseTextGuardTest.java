@@ -44,7 +44,9 @@ class RaiseTextGuardTest {
             // the judges' raises (test road): the untracked identity's sentence ("lowering/VerdictSql.java", 1 -> 0,
             // 2026-11-22, item 3's S4 step 4, a shrink under the user's standing word for cleanups: the verdict row's
             // message column went with the sentence rows)
-            "lowering/CanonicalRenderSql.java", 1,
+            // (the canon wrap's refusal of a plan it did not wrap: "lowering/CanonicalRenderSql.java" until step 9's S10,
+            // 2026-11-30, a path move with the wrap to the test planner)
+            "testplan/CanonWrapSql.java", 1,
             // the typed helpers' bodies: their message parameter IS a SqlExpr.RaiseText (PureSql.raise,
             // Scalars.guarded)
             "lowering/PureSql.java", 2,

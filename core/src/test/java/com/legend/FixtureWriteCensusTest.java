@@ -106,7 +106,8 @@ class FixtureWriteCensusTest {
             Map.entry("core/src/test/java/com/legend/KeyedPivotKeyRoundTripTest.java", 2),
             Map.entry("core/src/test/java/com/legend/StoreTypesDuckDbTest.java", 2),
             Map.entry("core/src/test/java/com/legend/TabularFunctionTest.java", 3),
-            Map.entry("core/src/test/java/com/legend/WireDecidedCellTest.java", 6),
+            // (2026-11-30, step 9's S10: moved with the canon wrap it tests to the test runner's tests -- a path move)
+            Map.entry("test-runner/src/test/java/com/legend/testplan/WireDecidedCellTest.java", 6),
             Map.entry("core/src/test/java/com/legend/compiler/spec/UserCallInlinerTest.java", 2),
             Map.entry("core/src/test/java/com/legend/exec/CatalogTurnFailureTest.java", 6),
             Map.entry("core/src/test/java/com/legend/exec/ContainsOverloadTest.java", 2),

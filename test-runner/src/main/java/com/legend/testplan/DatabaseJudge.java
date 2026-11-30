@@ -841,10 +841,10 @@ public final class DatabaseJudge {
         if (plan == null) {
             return null;
         }
-        var w = com.legend.lowering.CanonicalRenderSql.wrapWithCanon(plan, spec.info(),
+        var w = CanonWrapSql.wrapWithCanon(plan, spec.info(),
                 canonicalOrder, com.legend.compiler.element.EqualityKeys
                         .resolve(env.ctx(), spec.info().type()),
-                true, com.legend.lowering.CanonicalRenderSql.nameValued(
+                true, CanonWrapSql.nameValued(
                         spec.info().type(), env.ctx()::tracksClassifier),
                 rider.enumFrame());
         if (w.declineReason() != null) {

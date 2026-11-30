@@ -8,7 +8,6 @@ import com.legend.compiler.element.EqualityKeys;
 import com.legend.compiler.element.type.ExprType;
 import com.legend.compiler.element.type.Type;
 import com.legend.compiler.spec.typed.TypedSpec;
-import com.legend.lowering.CanonicalRenderSql;
 import com.legend.plan.ResultShape;
 import com.legend.planner.PlanEnv;
 import com.legend.sql.SqlQuery;
@@ -43,7 +42,7 @@ public final class SideWrap {
                 : ResultShape.of(root);
         if (rider != null && shape == ResultShape.TABULAR) {
             var schema = Type.schemaView(shapeInfo.type());
-            var gw = CanonicalRenderSql.wrapTdsCanon(plan, schema);
+            var gw = CanonWrapSql.wrapTdsCanon(plan, schema);
             if (gw.declineReason() != null) {
                 rider.decline(gw.declineReason());
             } else {
@@ -51,12 +50,12 @@ public final class SideWrap {
                 plan = gw.plan();
             }
         } else if (rider != null) {
-            var w = CanonicalRenderSql.wrapWithCanon(
+            var w = CanonWrapSql.wrapWithCanon(
                     plan, shapeInfo, rider.canonicalOrder(),
                     EqualityKeys
                             .resolve(env.ctx(), shapeInfo.type()),
                     true,
-                    CanonicalRenderSql.nameValued(
+                    CanonWrapSql.nameValued(
                             shapeInfo.type(), env.ctx()::tracksClassifier),
                     rider.enumFrame());
             if (w.declineReason() != null) {

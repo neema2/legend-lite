@@ -2383,7 +2383,16 @@ class JavaEvalLedgerTest {
                             // store elements alone and are read in source form only -- through a chain of lets, through
                             // a helper's parameter -- a static reading of the typed tree for the body-class rule and the
                             // kinds census; it evaluates nothing and sends nothing
-                            "ElementConsumption.java")),
+                            "ElementConsumption.java",
+                            // after the condition, the test runner's (step 9's S10, 2026-11-30, the user's ruling that
+                            // asserts are a product feature run by the test runner: moved, not added): the verdict
+                            // statement over the product's condition (VerdictSql, the lowering's until then), a side's
+                            // canon wrap (CanonWrapSql, lowering/CanonicalRenderSql's wrap) and its outcome on the rider
+                            // (CanonRider, the lowering's), a side wrapped for its judge (SideWrap, planner/SidePlanner's)
+                            // and the JSON keys a verdict side spells sorted (JsonKeyOrder, sql/'s) -- each writes MIR
+                            // the dialect renders; nothing sent, no value computed
+                            "VerdictSql.java", "CanonWrapSql.java", "CanonRider.java", "SideWrap.java",
+                            "JsonKeyOrder.java")),
                     "core/src/main/java/com/legend/testdatagen",
                     // TestDataGenerationNatives (TDG lane S1): the ORCHESTRATION-time fold
                     // of the checker's census CARRIER — computes the census

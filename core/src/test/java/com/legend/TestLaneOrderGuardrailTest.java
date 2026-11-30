@@ -110,7 +110,8 @@ class TestLaneOrderGuardrailTest {
                 "com/legend/testplan/JudgePlans.java",
                 // (com/legend/edge/StableScanOrder.java: left these sources for the edge's test harness, 2026-11-26,
                 // the edition program's step 9, slice 2)
-                "com/legend/lowering/CanonicalRenderSql.java")),
+                // the assert's canon wrap (lowering/CanonicalRenderSql's until step 9's S10, 2026-11-30: a path move)
+                "com/legend/testplan/CanonWrapSql.java")),
                 filesMatching(STABILIZE),
                 "ScanOrder.stabilize is applied from a new site: the assert canon wrap and the"
                 + " test-lane pass are the only two — a product render path must not order");

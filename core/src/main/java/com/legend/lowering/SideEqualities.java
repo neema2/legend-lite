@@ -1000,7 +1000,7 @@ public final class SideEqualities {
     }
 
     // ── the GRID forms (leg 3.1b): a TABULAR side rides the grid wrap
-    // (CanonicalRenderSql.wrapTdsCanon: __rowcanon + __cell<i>); its value
+    // (the test planner's CanonWrapSql.wrapTdsCanon: __rowcanon + __cell<i>); its value
     // PEER (a literal list) is framed into rows of the grid's width, or
     // compared as a loose cell pool (the sameElements form) — the same
     // rules TdsCompare.peerRowCanons / tdsCellCanons apply in Java.

@@ -1,7 +1,7 @@
 // Copyright 2026 Legend Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-package com.legend;
+package com.legend.testplan;
 
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -24,7 +24,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 /**
  * A wire-decided column (leg 3.3, §4t): the store says INT, the fixture created VARCHAR. Since the planner-driver seam
  * program's S3b (2026-10-30) no prepare at planning reconciles the slot: the grid canon asks the value in the
- * statement ({@code CanonicalRenderSql.textOrStamp}), so a String-declared cell stamped INTEGER spells as the text it
+ * statement ({@code CanonWrapSql.textOrStamp}, the test planner's since step 9's S10), so a String-declared cell stamped INTEGER spells as the text it
  * holds when the database stores text, and as the integer otherwise. (The raw grid's frame by a describe, the
  * staticizer, was deleted by S3c: a raw grid is a relation of the columns its result reports.)
  */
@@ -63,13 +63,13 @@ class WireDecidedCellTest {
 
     /** The grid canon's cells of {@code SELECT id FROM table}, its column declared String and stamped INTEGER. */
     private static List<String> cells(Connection conn, SqlDialect dialect, String table) throws Exception {
-        var w = com.legend.lowering.CanonicalRenderSql.wrapTdsCanon(plan(SqlType.Scalar.INTEGER, table),
+        var w = CanonWrapSql.wrapTdsCanon(plan(SqlType.Scalar.INTEGER, table),
                 (Type.RelationType) grid(Type.Primitive.STRING).type());
         assertEquals(null, w.declineReason());
         List<String> out = new java.util.ArrayList<>();
         try (var s = conn.createStatement(); var r = s.executeQuery(dialect.render(w.plan()))) {
             while (r.next()) {
-                out.add(r.getString(com.legend.lowering.CanonicalRenderSql.CELL_CANON + "0"));
+                out.add(r.getString(CanonWrapSql.CELL_CANON + "0"));
             }
         }
         return out;

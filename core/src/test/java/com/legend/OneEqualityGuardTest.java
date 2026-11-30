@@ -87,7 +87,9 @@ class OneEqualityGuardTest {
             // (the census: the plan's own 2)
             // 2 -> 3 (2026-11-29: the guard now sees a map's lookup, MAP_EXTRACT; no site is new -- a printed
             // record's field read by its name, the plan's own)
-            Map.entry("lowering/CanonicalRenderSql.java", 3),
+            // 3 -> 2 (2026-11-30, step 9's S10, a path move: the canon wrap's tagged root -- its tag compared to a
+            // slot's index -- went with the wrap to testplan/CanonWrapSql, counted there)
+            Map.entry("lowering/CanonicalRenderSql.java", 2),
             // (the census: the user's values 1, the plan's own 3)
             Map.entry("lowering/CollectionLanes.java", 3),
             // (the census: the plan's own 1)
@@ -160,6 +162,9 @@ class OneEqualityGuardTest {
             // 17 -> 14 (2026-11-29, every assert's verdict from the product: the emptiness asserts read the
             // product's isEmpty, the JSON assert the product's == and hasSameElements; what is left is named by
             // method, CHECKER below)
+            // (2026-11-30, step 9's S10, a path move from lowering/CanonicalRenderSql's 3: the canon wrap's tagged root,
+            // its tag compared to a slot's index -- the plan's own)
+            Map.entry("testplan/CanonWrapSql.java", 1),
             Map.entry("testplan/VerdictSql.java", 14),   // the lowering's until step 9's S10, 2026-11-30: a path move
             // (the census: the user's values 1, the plan's own 13, the store's language 4)
             Map.entry("testdatagen/TestDataPlanner.java", 15));

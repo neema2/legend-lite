@@ -19,7 +19,7 @@ import java.util.List;
  *
  * <p>Lifecycle: the K-arm creates one rider per assert side; the
  * driver ({@code BodyDriver.executeTyped}) asks the canon owner
- * ({@code CanonicalRenderSql.wrapWithCanon}) to wrap the lowered plan;
+ * ({@code CanonWrapSql.wrapWithCanon}) to wrap the lowered plan;
  * the {@code Executor} harvests the canon columns row-aligned with the
  * value decode. A side the canon cannot ride declines with a named
  * reason — census fuel, never a silent rescue.
@@ -169,7 +169,7 @@ public final class CanonRider {
     // ── THE GRID WRAP FRAME (one home, audit §4y): the wrapped plan's
     // columns are the grid's `width` DATA columns, then one canon per
     // cell (leg 3.1b), then the ONE row canon, then the rows' ordinal
-    // (2026-10-20) — built by CanonicalRenderSql.wrapTdsCanon, read here
+    // (2026-10-20) — built by CanonWrapSql.wrapTdsCanon, read here
     // and nowhere else.
 
     /** The grid's DATA columns of a wrapped plan's outputs / columns: the
@@ -179,7 +179,7 @@ public final class CanonRider {
     }
 
     /** The columns the grid wrap APPENDED after the data (0 = no grid wrap): a canon per cell, the row canon and the
-     *  rows' ordinal ({@code CanonicalRenderSql.wrapTdsCanon}). */
+     *  rows' ordinal ({@code CanonWrapSql.wrapTdsCanon}). */
     public int canonColumns() {
         return tdsWrapped() ? 2 + tdsWidth() : 0;
     }
