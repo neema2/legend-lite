@@ -353,6 +353,13 @@ public final class UpstreamPrints {
                 return null;
             }
         }
+        if (call.args().size() == 4 && !(com.legend.compiler.spec.typed.Lets.bound(call.args().get(2), r.scope())
+                instanceof com.legend.compiler.spec.typed.TypedNewInstance context && context.properties().isEmpty())) {
+            // an ExecutionContext that sets something: the frame below runs none, so the side is left as written and
+            // refused by name (the final audit of B8, 2026-11-30: the deleted string entry ignored it too; every corpus
+            // call passes an empty one)
+            return null;
+        }
         com.legend.compiler.spec.typed.TypedLambda query = com.legend.compiler.spec.ExecuteChainAssembly
                 .prepareLegendQuery(call, r.scope(), typed.specs()).lam();
         TypedSpec extensions = call.args().get(call.args().size() - 1);
