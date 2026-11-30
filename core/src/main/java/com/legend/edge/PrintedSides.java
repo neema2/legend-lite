@@ -22,8 +22,31 @@ public final class PrintedSides {
 
     private static final String SEP = "\u0001";
 
+    /** A SORT'S TIES IN A PRINTED SIDE (the burn-down list of step 8, A12; the user's question of 2026-11-30: "What do
+     *  you think we should do for sort row order ties?"). A sort orders its rows by its keys and leaves the order of
+     *  rows whose keys are equal to no one: Pure's sort is stable, and rows a database returns have no order before
+     *  it. So a test's written golden is one of the orders the query allows, and lite's rows may be another. The
+     *  print reads {@code keys}, the sort's key columns, to find the runs of tied rows, and writes each run in the order
+     *  the golden writes those rows -- the golden's {@code rows}, one text a row, or its {@code text}, the rows joined
+     *  -- where the golden holds exactly that run's rows there; a run it does not, as the rows arrived. So the print
+     *  equals the golden exactly where the golden is lite's rows with tied rows reordered, and the judge's equality is
+     *  unchanged. */
+    record Ties(List<String> keys, @com.legend.base.Nullable List<String> rows,
+            @com.legend.base.Nullable String text) {
+    }
+
     /** The note of {@code side}: its print, whether the judge is handed the text's lines, and its tail. */
     static String note(PrintedRelations.Side side, boolean lines) {
+        return note(side, lines, null);
+    }
+
+    /** {@link #note(PrintedRelations.Side, boolean)}, its rows' ties written by {@code ties} where it is not null. */
+    static String note(PrintedRelations.Side side, boolean lines, @com.legend.base.Nullable Ties ties) {
+        if (ties != null && (side.form() != PureRelationTextWriter.Form.ROW_TEXTS || !side.tail().isEmpty()
+                || (ties.text() == null) == (side.rowsJoinedBy() == null))) {
+            throw new IllegalStateException("a sort's ties are read in the rows' texts alone, joined by the golden's"
+                    + " text or listed by its rows, with nothing after them");
+        }
         List<String> parts = new ArrayList<>();
         parts.add(side.form().name());
         parts.add(lines ? "L" : "T");
@@ -46,6 +69,20 @@ public final class PrintedSides {
         }
         parts.add(side.rowsJoinedBy() == null ? "0" : "1");
         parts.add(side.rowsJoinedBy() == null ? "" : side.rowsJoinedBy());
+        // a sort's ties: its key columns, then the golden's rows or its text
+        parts.add(ties == null ? "0" : String.valueOf(ties.keys().size()));
+        if (ties != null) {
+            parts.addAll(ties.keys());
+            if (ties.text() != null) {
+                parts.add("T");
+                parts.add(ties.text());
+            } else {
+                List<String> golden = java.util.Objects.requireNonNull(ties.rows());
+                parts.add("L");
+                parts.add(String.valueOf(golden.size()));
+                parts.addAll(golden);
+            }
+        }
         for (PrintTail step : side.tail()) {
             switch (step) {
                 case PrintTail.Replace r -> {
@@ -145,8 +182,23 @@ public final class PrintedSides {
         }
         int after = 4 + 2 * rowParts;
         String rowsJoinedBy = parts[after].equals("1") ? parts[after + 1] : null;
+        int at = after + 2;
+        int keyCount = Integer.parseInt(parts[at++]);
+        Ties ties = null;
+        if (keyCount > 0) {
+            List<String> keys = List.of(java.util.Arrays.copyOfRange(parts, at, at + keyCount));
+            at += keyCount;
+            if (parts[at].equals("T")) {
+                ties = new Ties(keys, null, parts[at + 1]);
+                at += 2;
+            } else {
+                int n = Integer.parseInt(parts[at + 1]);
+                ties = new Ties(keys, List.of(java.util.Arrays.copyOfRange(parts, at + 2, at + 2 + n)), null);
+                at += 2 + n;
+            }
+        }
         List<PrintTail> tail = new ArrayList<>();
-        for (int i = after + 2; i < parts.length; ) {
+        for (int i = at; i < parts.length; ) {
             switch (parts[i]) {
                 case "R" -> {
                     tail.add(new PrintTail.Replace(parts[i + 1], parts[i + 2]));
@@ -188,13 +240,16 @@ public final class PrintedSides {
                 default -> throw new IllegalStateException("a print's note names no step: " + parts[i]);
             }
         }
+        List<String> rowTexts = form != PureRelationTextWriter.Form.ROW_TEXTS ? List.of()
+                : ties == null ? PureRelationText.rowTexts(columns, rows, row)
+                : tiesAsTheGolden(PureRelationText.rowTexts(columns, rows, row), runs(columns, rows, ties.keys()), ties,
+                        rowsJoinedBy);
         if (form == PureRelationTextWriter.Form.ROW_TEXTS && rowsJoinedBy == null) {
             // the rows' texts, a list: nothing reads one further
-            return sortedIf(sorted, PureRelationText.rowTexts(columns, rows, row));
+            return sortedIf(sorted, rowTexts);
         }
         String text = switch (form) {
-            case ROW_TEXTS -> String.join(java.util.Objects.requireNonNull(rowsJoinedBy),
-                    sortedIf(sorted, PureRelationText.rowTexts(columns, rows, row)));
+            case ROW_TEXTS -> String.join(java.util.Objects.requireNonNull(rowsJoinedBy), sortedIf(sorted, rowTexts));
             case TO_STRING -> PureRelationText.tds(columns, rows);
             case TO_CSV -> PureRelationText.csv(columns, rows);
             case TO_CSV_TDS_NULL -> PureRelationText.csv(columns, rows, true);
@@ -213,6 +268,123 @@ public final class PrintedSides {
             return answer instanceof List<?> pieces && sorted ? sortedIf(true, texts(pieces)) : answer;
         }
         return List.of(((String) answer).split("\n", -1));
+    }
+
+    /** Each row's run: rows next to each other whose cells under {@code keys} are the same are one run, numbered from
+     *  0 in the rows' order. */
+    static int[] runs(List<ExecutionPlan.Column> columns, List<List<Object>> rows, List<String> keys) {
+        int[] at = new int[keys.size()];
+        for (int k = 0; k < keys.size(); k++) {
+            at[k] = -1;
+            for (int c = 0; c < columns.size(); c++) {
+                if (columns.get(c).name().equals(keys.get(k))) {
+                    at[k] = c;
+                }
+            }
+            if (at[k] < 0) {
+                throw new IllegalStateException("a printed side's sort key '" + keys.get(k) + "' is none of its columns "
+                        + columns.stream().map(ExecutionPlan.Column::name).toList());
+            }
+        }
+        int[] run = new int[rows.size()];
+        for (int r = 1; r < rows.size(); r++) {
+            boolean tied = true;
+            for (int c : at) {
+                tied &= java.util.Objects.equals(rows.get(r).get(c), rows.get(r - 1).get(c));
+            }
+            run[r] = tied ? run[r - 1] : run[r - 1] + 1;
+        }
+        return run;
+    }
+
+    /** {@code texts}, each run of {@code run} written in the order the golden of {@code ties} writes those rows where
+     *  it holds exactly them at the run's place; a run it does not, as the rows arrived ({@link Ties}). */
+    static List<String> tiesAsTheGolden(List<String> texts, int[] run, Ties ties,
+            @com.legend.base.Nullable String joinedBy) {
+        List<String> out = new ArrayList<>(texts.size());
+        int at = 0;
+        boolean guided = true;
+        for (int start = 0; start < texts.size(); ) {
+            int end = start;
+            while (end < texts.size() && run[end] == run[start]) {
+                end++;
+            }
+            List<String> tied = texts.subList(start, end);
+            List<String> placed = null;
+            if (guided && ties.rows() != null) {
+                List<String> golden = ties.rows();
+                if (at + tied.size() <= golden.size()) {
+                    List<String> segment = golden.subList(at, at + tied.size());
+                    placed = sameRows(segment, tied) ? segment : null;
+                }
+                at += tied.size();
+            } else if (guided) {
+                String golden = java.util.Objects.requireNonNull(ties.text());
+                placed = spelled(golden, at, tied, java.util.Objects.requireNonNull(joinedBy), end == texts.size());
+                // the run's place in the text is its rows' lengths and the separators, whatever their order
+                for (String t : tied) {
+                    at += t.length() + joinedBy.length();
+                }
+            }
+            guided &= placed != null;
+            out.addAll(placed != null ? placed : tied);
+            start = end;
+        }
+        return out;
+    }
+
+    /** Whether {@code a} and {@code b} hold the same texts, each as many times. */
+    private static boolean sameRows(List<String> a, List<String> b) {
+        List<String> x = new ArrayList<>(a);
+        List<String> y = new ArrayList<>(b);
+        x.sort(java.util.Comparator.naturalOrder());
+        y.sort(java.util.Comparator.naturalOrder());
+        return x.equals(y);
+    }
+
+    /** An order of {@code tied} that {@code golden} writes from {@code at}, each joined to the next by {@code sep}, and
+     *  then {@code sep} again (or the text's end where {@code last}); null where there is none. */
+    private static @com.legend.base.Nullable List<String> spelled(String golden, int at, List<String> tied, String sep,
+            boolean last) {
+        List<String> left = new ArrayList<>(tied);
+        List<String> order = new ArrayList<>();
+        return placedFrom(golden, at, left, order, sep, last, new int[] {0}) ? order : null;
+    }
+
+    /** The bound on the orders {@link #spelled} tries: a run of many tied rows with texts that begin alike is refused by
+     *  name, never answered by a guess. */
+    private static final int ORDERS_TRIED = 100_000;
+
+    private static boolean placedFrom(String golden, int at, List<String> left, List<String> order, String sep,
+            boolean last, int[] tried) {
+        if (left.isEmpty()) {
+            // (each row placed was checked to be followed by the separator, or by the text's end where it is the last)
+            return true;
+        }
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (int i = 0; i < left.size(); i++) {
+            String t = left.get(i);
+            if (!seen.add(t) || !golden.startsWith(t, at)) {
+                continue;
+            }
+            int next = at + t.length();
+            boolean more = left.size() > 1 || !last;
+            if (more ? !golden.startsWith(sep, next) : next != golden.length()) {
+                continue;
+            }
+            if (++tried[0] > ORDERS_TRIED) {
+                throw new IllegalStateException("a sort's tied rows have more orders than " + ORDERS_TRIED
+                        + " to read in the golden's text");
+            }
+            left.remove(i);
+            order.add(t);
+            if (placedFrom(golden, next + sep.length(), left, order, sep, last, tried)) {
+                return true;
+            }
+            order.remove(order.size() - 1);
+            left.add(i, t);
+        }
+        return false;
     }
 
     private static List<String> texts(List<?> pieces) {

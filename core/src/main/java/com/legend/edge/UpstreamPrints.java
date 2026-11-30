@@ -348,10 +348,21 @@ public final class UpstreamPrints {
             } else if (p.written() != null) {
                 rebuilt.add(literal(p.answer(p.written()), k.info()));
                 changed = true;
-            } else if (!readable(p.relation(), r.scope()) || readsASortsTies(p, r.scope(), call)) {
-                // an operand that reads a name no earlier let binds, or a row's text whose order is a sort's ties:
-                // left as written
+            } else if (!readable(p.relation(), r.scope())) {
+                // an operand that reads a name no earlier let binds: left as written
                 rebuilt.add(k);
+            } else if (readsASortsTies(p, r.scope(), call)) {
+                // a row's text whose order is a sort's: its tied rows printed in the order the golden writes them
+                // (PrintedSides.Ties); where the golden is no written text or list, or the sort's keys are not read
+                // (a computed key, a cut after the sort), left as written
+                PrintedSides.Ties ties = i < 2 && sides == 2 ? tiesOf(p, call.args().get(1 - i), b.lets) : null;
+                if (ties == null) {
+                    rebuilt.add(k);
+                } else {
+                    rebuilt.add(operandPlaced(typed.specs().typeExpression(markerCall(p, false, call, OPERAND, ties),
+                            java.util.Map.of(OPERAND, p.relation().info())), operandAt(r, b)));
+                    changed = true;
+                }
             } else {
                 rebuilt.add(marker(typed, p, false, call, operandAt(r, b)));
                 changed = true;
@@ -380,6 +391,13 @@ public final class UpstreamPrints {
      *  {@code name}: an assert with two marked sides names each. */
     private static com.legend.protocol.spec.ValueSpecification markerCall(PrintedRelations.Side p, boolean lines,
             TypedNativeCall at, String name) {
+        return markerCall(p, lines, at, name, null);
+    }
+
+    /** {@link #markerCall(PrintedRelations.Side, boolean, TypedNativeCall, String)}, the side's tied rows printed by
+     *  {@code ties} where it is not null. */
+    private static com.legend.protocol.spec.ValueSpecification markerCall(PrintedRelations.Side p, boolean lines,
+            TypedNativeCall at, String name, PrintedSides.@com.legend.base.Nullable Ties ties) {
         String function = lines ? com.legend.builtin.Pure.Lite.PRINTED_LINES : switch (p.answers()) {
             case "String" -> com.legend.builtin.Pure.Lite.PRINTED_TEXT;
             case PrintTail.STRINGS -> com.legend.builtin.Pure.Lite.PRINTED_LINES;
@@ -390,7 +408,7 @@ public final class UpstreamPrints {
         };
         return new com.legend.protocol.spec.AppliedFunction(function,
                 List.of(new com.legend.protocol.spec.Variable(name, null, null, null),
-                        new com.legend.protocol.spec.CString(PrintedSides.note(p, lines))),
+                        new com.legend.protocol.spec.CString(PrintedSides.note(p, lines, ties))),
                 List.of(), at.pos(), false, false, false);
     }
 
@@ -415,8 +433,8 @@ public final class UpstreamPrints {
      *  where the rows' texts are joined into one). Read as a list, as the test wrote it, the rows a sort ties keep
      *  the order they were listed in; the side's own TABLE statement carries the sort's keys alone, and the database
      *  orders the ties (measured 2026-11-29 on DuckDB, tdsConcatenate::testConcatenateWithJoin: {@code ORDER BY
-     *  lhs_lastName} where the list statement orders by the key and then by each row's place). So such a side is left
-     *  as written, the list's statement, until a side's table carries that order (the burn-down list, A12). */
+     *  lhs_lastName} where the list statement orders by the key and then by each row's place). Such a side's tied rows
+     *  are printed in the golden's order ({@link #tiesOf}, the burn-down list's A12). */
     private static boolean readsASortsTies(PrintedRelations.Side side, List<TypedSpec> lets, TypedNativeCall at) {
         // (rows' texts the test sorts are in the sort's order whatever order they arrive in)
         return side.form() == PureRelationTextWriter.Form.ROW_TEXTS && !side.sorted()
@@ -425,6 +443,38 @@ public final class UpstreamPrints {
                         != com.legend.builtin.NativeFn.Verdict.ASSERT_SAME_ELEMENTS)
                 && com.legend.compiler.spec.OrderView.of(side.relation(), lets)
                         == com.legend.compiler.spec.OrderView.SORTED;
+    }
+
+    /** How the rows a sort ties in {@code side} are printed ({@link PrintedSides.Ties}): the sort's key columns, read
+     *  where no cut stands after the sort and each is a column of the side's table, and the golden {@code other}
+     *  written as literals -- a text where the rows' texts are joined, a list of texts where they are listed. Null
+     *  where any of these is not so: the side is left as written. */
+    private static PrintedSides.@com.legend.base.Nullable Ties tiesOf(PrintedRelations.Side side, TypedSpec other,
+            List<TypedSpec> lets) {
+        List<String> keys = ReplayGates.sortKeysUncut(side.relation(), lets);
+        if (keys == null || !side.tail().isEmpty()
+                || !(com.legend.compiler.element.type.Type.relationSchema(side.relation().info().type())
+                        instanceof com.legend.compiler.element.type.Type.RelationType schema)
+                || !schema.columns().stream().map(com.legend.compiler.element.type.Type.Column::name).toList()
+                        .containsAll(keys)) {
+            return null;
+        }
+        TypedSpec golden = com.legend.compiler.spec.typed.Lets.bound(other, lets);
+        if (side.rowsJoinedBy() != null) {
+            String text = UpstreamTestBodies.literalText(golden);
+            return text == null ? null : new PrintedSides.Ties(keys, null, text);
+        }
+        if (!(golden instanceof com.legend.compiler.spec.typed.TypedCollection list)) {
+            return null;
+        }
+        List<String> rows = new ArrayList<>();
+        for (TypedSpec e : list.elements()) {
+            if (!(e instanceof TypedCString c)) {
+                return null;
+            }
+            rows.add(c.value());
+        }
+        return new PrintedSides.Ties(keys, rows, null);
     }
 
     private static boolean incidental(PrintedRelations.Side side, List<TypedSpec> lets) {

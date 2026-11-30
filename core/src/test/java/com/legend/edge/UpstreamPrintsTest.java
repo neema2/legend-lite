@@ -392,6 +392,37 @@ class UpstreamPrintsTest {
     }
 
     @Test
+    @DisplayName("end to end: rows a sort ties, compared with a written golden that lists them in another order, hold;"
+            + " a golden with rows the sort's keys order out of that order does not; a cut after the sort is left as"
+            + " written (the burn-down list's A12, 2026-11-30)")
+    void aSortsTiesInTheGoldensOrder() throws Exception {
+        com.legend.compiler.element.ModelContext ctx = ctx();
+        String let = "|let r = #TDS\n  id, name\n  1, B\n  2, A\n  3, A\n#->sort('name'); ";
+        try (java.sql.Connection c = com.legend.testbackend.TestBackends.platform().open()) {
+            for (String body : List.of(
+                    let + "assertEquals(['3,A', '2,A', '1,B'], $r.rows->map(x | $x.values->makeString(',')));",
+                    let + "assertEquals(['2,A', '3,A', '1,B'], $r.rows->map(x | $x.values->makeString(',')));",
+                    let + "assertEquals('3,A~2,A~1,B', $r.rows->map(x | $x.values->makeString(','))->joinStrings('~'));",
+                    let + "assertEquals('2,A~3,A~1,B', $r.rows->map(x | $x.values->makeString(','))->joinStrings('~'));")) {
+                com.legend.TypedQuery marked = UpstreamPrints.marked(typed(ctx, body));
+                assertEquals(1, markers(marked).size(), body);
+                run(marked, c);
+            }
+            for (String body : List.of(
+                    let + "assertEquals(['1,B', '2,A', '3,A'], $r.rows->map(x | $x.values->makeString(',')));",
+                    let + "assertEquals('3,A~1,B~2,A', $r.rows->map(x | $x.values->makeString(','))->joinStrings('~'));",
+                    let + "assertEquals(['3,A', '2,A', '1,C'], $r.rows->map(x | $x.values->makeString(',')));")) {
+                assertThrows(com.legend.error.AssertFailed.class, () -> run(UpstreamPrints.marked(typed(ctx, body)), c),
+                        body);
+            }
+        }
+        // a cut after the sort: WHICH tied rows are kept is the database's choice too, so it is left as written
+        com.legend.TypedQuery cut = typed(ctx, "|let r = #TDS\n  id, name\n  1, B\n  2, A\n  3, A\n#->sort('name')"
+                + "->limit(2); assertEquals(['2,A', '3,A'], $r.rows->map(x | $x.values->makeString(',')));");
+        assertSame(cut, UpstreamPrints.marked(cut));
+    }
+
+    @Test
     @DisplayName("nothing is run in order to print (the print rule): a body whose prints the door took off sends no"
             + " more statements than the body as written -- the side's own statement fetches what is printed")
     void aMarkedBodySendsNoMoreStatements() throws Exception {
