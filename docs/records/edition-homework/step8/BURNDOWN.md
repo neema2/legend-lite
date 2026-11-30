@@ -72,6 +72,13 @@ Legend: **[ ]** open, **[~]** in progress, **[x]** done (commit), **[?]** a ques
 | F1 | [ ] | The run reads the planner's objects, not the plan read back from its JSON, except on the corpus lanes (`-Dlegend.diagnostics=decoded-plan`, `spec/BUILD.bazel`). Every plan is checked equal to its read-back (`TestPlanJson.requireRoundTrip`), so no answer can differ; running the read-back everywhere (PCT's channel B holds most printed sides) makes it so by construction |
 | F2 | [ ] | A sort's ties copy the written golden into the print record (`PrintedSides.Ties`), where the plan holds it already as the assert's other side. It cannot change a verdict (the judge still compares the whole value); it goes if B10 is ruled |
 
+## G. Found landing part A (2026-11-30)
+
+| # | State | Item |
+|---|---|---|
+| G1 | [ ] | ClickHouse's Float text (`toString`, `format`'s `%f`) may write a NaN's sign as DuckDB's `printf` did (`-nan` on x86): run `(0.0/0.0)->toString()` on its lane, and give it DuckDB's fix (one native function a value) if it does |
+| G2 | [ ] | The fast set misses three things CI runs: the relational corpus's rosters (`//spec:update_rcorpus_*`), the corpus's lean-SQL pins (`//spec:lean_sql_corpus_*`) and the compiler's own tests (`//core:core_tests_compiler`). Add them to the working session's pre-push set, or name them in AGENTS.md's fast loop |
+
 ## E. Landing
 
 | # | State | Item |
