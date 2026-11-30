@@ -463,7 +463,7 @@ public final class VerdictQueries {
      * assert is not a verdict of its own, it is the per-element condition —
      * {@code assert(p)} is {@code p}, {@code assertFalse(p)} is {@code not p},
      * {@code assertEquals(a, b)} is {@code a == b}, {@code assertEqWithinTolerance(a,
-     * b, t)} is {@code abs(a - b) <= t}: the same conditions the verdict SQL spells for
+     * b, t)} is {@code abs(a - b) - abs(t) <= 0}: the same conditions the verdict SQL spells for
      * the statement-root forms, minted here as typed natives so the quantified vector
      * plans them like any predicate. Null = not a verdict call with a predicate
      * spelling (the unroll stays the road). */
@@ -485,11 +485,9 @@ public final class VerdictQueries {
                     Type.Primitive.BOOLEAN));
         }
         if (fqn.equals("meta::pure::functions::asserts::assertEqWithinTolerance") && a.size() >= 3) {
-            // abs(a - b) <= t — the operator run is the parser's one-collection carrier
+            // abs(a - b) - abs(t) <= 0, the statement's own condition (withinTolerance; the user's "Go", 2026-11-29)
             TypedSpec diff = minus(ctx, a.get(0), a.get(1));
-            TypedSpec abs = diff == null ? null : native1(ctx, "meta::pure::functions::math::abs", diff, Type.Primitive.NUMBER);
-            return abs == null ? null : specs.asThisQueryCompares(
-                    native2(ctx, "meta::pure::functions::boolean::lessThanEqual", abs, a.get(2), Type.Primitive.BOOLEAN));
+            return diff == null ? null : within(diff, a.get(2), specs);
         }
         return null;
     }
@@ -497,15 +495,12 @@ public final class VerdictQueries {
     /** The name {@code assertEqWithinTolerance}'s tolerance stands under in the condition it means. */
     public static final String TOLERANCE = "t";
 
-    /** {@code abs($e - $a) - $t <= 0}: the condition an {@code assertEqWithinTolerance} means (legend-pure's
-     *  {@code abs($e - $a) <= $t}, the tolerance taken to the left), over the three numbers as named values, built
+    /** {@code abs($e - $a) - abs($t) <= 0}: the condition an {@code assertEqWithinTolerance} means (legend-pure's
+     *  {@code abs($e - $a) <= abs($t)}, the tolerance taken to the left), over the three numbers as named values, built
      *  of the product's own {@code minus}, {@code abs} and {@code lessThanEqual} (the user, 2026-11-29: "Go"). No
      *  kind is cast and no ordering crosses the two number families: whole numbers stay whole, Decimals exact. */
     public static TypedSpec withinTolerance(Type expected, Type actual, Type tolerance, SpecCompiler specs) {
-        return within(java.util.Objects.requireNonNull(minus(specs.ctx(),
-                new com.legend.compiler.spec.typed.TypedVariable(EXPECTED, scalar(expected)),
-                new com.legend.compiler.spec.typed.TypedVariable(ACTUAL, scalar(actual))), "minus over Numbers"),
-                new com.legend.compiler.spec.typed.TypedVariable(TOLERANCE, scalar(tolerance)), specs);
+        return cellsAlike(expected, actual, tolerance, tolerance, false, specs);   // (a table's two numbers' own)
     }
 
     /** The name {@code assertTdsEquivalent}'s tolerance in seconds stands under in a date column's condition. */
@@ -514,8 +509,8 @@ public final class VerdictQueries {
     /** One column's condition of an {@code assertTdsEquivalent}, over a cell of each table ({@link #EXPECTED},
      *  {@link #ACTUAL}), as legend-pure defines it (read in its pinned tdsEquivalent.pure, 2026-11-29): two numbers
      *  {@code abs($e - $a) - abs($t) <= 0}, two dates {@code abs(dateDiff($e, $a, DurationUnit.SECONDS)) - abs($s)
-     *  <= 0} (the tolerance taken to the left as {@link #withinTolerance}'s), any other two the same -- never, where
-     *  the two are of two types ({@code twoTypes}). */
+     *  <= 0} (the tolerance taken to the left as {@link #withinTolerance}'s), two Variants their {@code toString()}
+     *  the same, any other two the same -- never, where the two are of two types ({@code twoTypes}). */
     public static TypedSpec cellsAlike(Type expected, Type actual, Type delta, Type seconds, boolean twoTypes,
             SpecCompiler specs) {
         var e = new com.legend.compiler.spec.typed.TypedVariable(EXPECTED, scalar(expected));
@@ -523,7 +518,13 @@ public final class VerdictQueries {
         boolean dates = com.legend.compiler.element.type.EqualityFacts.aDate(expected)
                 && com.legend.compiler.element.type.EqualityFacts.aDate(actual);
         if (!dates && !(number(expected) && number(actual))) {
-            return twoTypes ? sameOnlyWhereBothEmpty(e, a, specs) : sameSides(e, a, specs);
+            // (two Variants by their toString(), as legend-pure: a whole Variant has no == of its own, S401)
+            var text = com.legend.builtin.Pure.TO_STRING__ANY_1;
+            return com.legend.compiler.element.type.PlatformTypes.isVariant(expected)
+                    && com.legend.compiler.element.type.PlatformTypes.isVariant(actual)
+                    ? sameSides(declared(specs, text, List.of(e), Type.Primitive.STRING),
+                            declared(specs, text, List.of(a), Type.Primitive.STRING), specs)
+                    : twoTypes ? sameOnlyWhereBothEmpty(e, a, specs) : sameSides(e, a, specs);
         }
         Type tolerance = dates ? seconds : delta;
         TypedNativeCall diff = dates ? declared(specs, com.legend.builtin.Pure.DATE_DIFF__DATE_1__DATE_1__DURATION_UNIT_1,
@@ -533,20 +534,19 @@ public final class VerdictQueries {
                 : diff.withChildren(List.of(e, a, new com.legend.compiler.spec.typed.TypedEnumValue(
                         diff.callee().parameters().get(2).type().typeName(), "SECONDS",
                         scalar(diff.callee().parameters().get(2).type()))));
-        return within(apart, declared(specs, com.legend.builtin.Pure.ABS__NUMBER_1, List.of(new com.legend.compiler
-                .spec.typed.TypedVariable(dates ? SECONDS : TOLERANCE, scalar(tolerance))), Type.Primitive.NUMBER),
-                specs);
+        return within(apart, new com.legend.compiler.spec.typed.TypedVariable(dates ? SECONDS : TOLERANCE,
+                scalar(tolerance)), specs);
     }
 
     private static boolean number(Type t) {
         return com.legend.compiler.element.type.EqualityFacts.numberPlace(t) >= 0 || t == Type.Primitive.NUMBER;
     }
 
-    /** {@code abs(apart) - tolerance <= 0}, of the product's own declared functions. */
+    /** {@code abs(apart) - abs(tolerance) <= 0}, of the product's own declared functions. */
     private static TypedSpec within(TypedSpec apart, TypedSpec tolerance, SpecCompiler specs) {
         TypedSpec over = java.util.Objects.requireNonNull(minus(specs.ctx(), declared(specs,
-                com.legend.builtin.Pure.ABS__NUMBER_1, List.of(apart), Type.Primitive.NUMBER), tolerance),
-                "minus over Numbers");
+                com.legend.builtin.Pure.ABS__NUMBER_1, List.of(apart), Type.Primitive.NUMBER), declared(specs,
+                com.legend.builtin.Pure.ABS__NUMBER_1, List.of(tolerance), Type.Primitive.NUMBER)), "minus over Numbers");
         return java.util.Objects.requireNonNull(specs.asThisQueryCompares(declared(specs,
                 com.legend.builtin.Pure.LESS_THAN_EQUAL__NUMBER_1__NUMBER_1, List.of(over, zeroLiteral()),
                 Type.Primitive.BOOLEAN)));
