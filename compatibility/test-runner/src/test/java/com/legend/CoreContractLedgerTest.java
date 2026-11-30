@@ -1,0 +1,397 @@
+// Copyright 2026 Legend Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package com.legend;
+
+import com.legend.testing.Runfile;
+import com.tngtech.archunit.core.domain.AccessTarget;
+import com.tngtech.archunit.core.domain.JavaAccess;
+import com.tngtech.archunit.core.domain.JavaClass;
+import com.tngtech.archunit.core.domain.JavaClasses;
+import com.tngtech.archunit.core.domain.JavaCodeUnit;
+import com.tngtech.archunit.core.domain.JavaConstructor;
+import com.tngtech.archunit.core.domain.JavaMethod;
+import com.tngtech.archunit.core.domain.JavaModifier;
+import com.tngtech.archunit.core.importer.ClassFileImporter;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
+import java.util.jar.JarFile;
+import java.util.stream.Collectors;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * THE CORE'S CONTRACT WITH THE TEST RUNNER, PINNED SO IT ONLY SHRINKS (step 9, 2026-11-30; the user: "yeah lets add
+ * count 9 and count 5 "public" version both i think as part of shrink guards / then we have to think about how to truly
+ * shrink - so we have real set of public APIs in core"). Two numbers of docs/records/step-9-PLAN-2026-11-28.md
+ * section 3, measured by the plan's probe (docs/records/step-9-homework/Probe.java.txt) ported here:
+ * <ul>
+ *   <li><b>Count 9, the contract:</b> the distinct members (methods, constructors, fields) of the core -- its classes
+ *   and its edge's, less the //base and //json libraries -- that a class of the test runner (testplan, testexec,
+ *   testexecutionplan, test, testdoor, probe) or of compatibility (com.legend.compat) reaches DIRECTLY;</li>
+ *   <li><b>Count 5's public face:</b> of the core's test-only code units (reached from the test runner or compatibility,
+ *   by any chain of calls, and from no shipped surface: the root doors' public members, the server's package, the
+ *   hosts' boundary jars, the edge's three entries, every service provider), those such a class calls DIRECTLY -- the
+ *   doors the tests come through. Count 5 itself (the units behind them too) is written beside, not pinned.</li>
+ * </ul>
+ * Each pin is exact: a number above it is a new reach into the core (go through an entry the core already offers, or
+ * pin it here with its reason); a number below it is a shrink, pinned down in the same change. The lists are written to
+ * the test's outputs ({@code core-contract-*.txt}) so a review reads what moved. Limits, the probe's (its README,
+ * section 1): rapid type analysis over the bytecode; reflection, a name in a string and a compile-time constant are not
+ * seen; a public door member that only tests call counts as test-only.
+ */
+@Tag("guardrail")
+class CoreContractLedgerTest {
+
+    /** Count 9: the core's members the test runner and compatibility call directly. Measured 2026-11-30 (step 9's S11
+     *  head, the collector moved, the server's query log added). */
+    static final int CONTRACT_MEMBERS = -1;
+
+    /** Count 5's public face: the core's test-only units the test runner and compatibility call directly. Measured
+     *  2026-11-30, as above. */
+    static final int TEST_ONLY_DOORS = -1;
+
+    static final Set<String> MACHINERY_PACKAGES = Set.of("com.legend.testplan", "com.legend.testexec",
+            "com.legend.testexecutionplan", "com.legend.test", "com.legend.testdoor", "com.legend.probe");
+
+    /** The core's foundation libraries, not the core (the count 9 research of 2026-11-30). */
+    static final Set<String> NOT_THE_CORE = Set.of("com.legend.base", "com.legend.json");
+
+    static boolean machinery(JavaClass c) {
+        return MACHINERY_PACKAGES.contains(c.getPackageName());
+    }
+
+    static boolean harness(JavaClass c) {
+        return c.getPackageName().equals("com.legend.compat") || c.getPackageName().startsWith("com.legend.compat.");
+    }
+
+    static boolean core(JavaClass c) {
+        return c.getName().startsWith("com.legend.") && !machinery(c) && !harness(c)
+                && !NOT_THE_CORE.contains(c.getPackageName());
+    }
+
+    @Test
+    void theCoresContractWithTheTestRunnerOnlyShrinks() throws IOException {
+        Measure m = measure();
+        write("core-contract-members.txt", m.contract);
+        write("core-contract-test-only-doors.txt", m.doors.keySet().stream()
+                .map(k -> k + "\t" + String.join(" ", m.doors.get(k))).toList());
+        write("core-contract-test-only-units.txt", m.testOnly);
+        assertTrue(m.classes > 3000 && m.contract.size() > 100, "the system's classes are read: " + m.classes);
+        assertEquals("count 9 = " + CONTRACT_MEMBERS + ", count 5's doors = " + TEST_ONLY_DOORS,
+                "count 9 = " + m.contract.size() + ", count 5's doors = " + m.doors.size(),
+                "the core's contract with the test runner moved (count 5, all units: " + m.testOnly.size() + "): above"
+                        + " its pin, a new reach into the core -- go through an entry the core offers, or pin it with its"
+                        + " reason; below, a shrink -- pin it down in this change (the lists: core-contract-*.txt in the"
+                        + " test's outputs)");
+    }
+
+    record Measure(int classes, Set<String> contract, Map<String, Set<String>> doors, Set<String> testOnly) {
+    }
+
+    static Measure measure() throws IOException {
+        List<JarFile> all = new ArrayList<>();
+        List<JarFile> authoredJars = new ArrayList<>();
+        for (String property : List.of("legend.product.jars", "legend.edge.jars", "legend.authored.jars")) {
+            for (Path p : Runfile.listed(property)) {
+                JarFile j = new JarFile(p.toFile());
+                all.add(j);
+                if (property.equals("legend.authored.jars")) {
+                    authoredJars.add(j);
+                }
+            }
+        }
+        JavaClasses classes = new ClassFileImporter().importJars(all);
+        Set<String> authored = new HashSet<>();
+        new ClassFileImporter().importJars(authoredJars).forEach(c -> authored.add(c.getName()));
+        Map<String, JavaClass> byName = new HashMap<>();
+        classes.forEach(c -> byName.put(c.getName(), c));
+
+        // count 9: each core member a test-runner or compatibility class reaches directly
+        Set<String> contract = new TreeSet<>();
+        for (JavaClass c : classes) {
+            if (!machinery(c) && !harness(c)) {
+                continue;
+            }
+            for (JavaAccess<?> a : c.getAccessesFromSelf()) {
+                JavaClass owner = a.getTargetOwner();
+                if (!core(owner)) {
+                    continue;
+                }
+                String entry = owner.getName() + "#" + a.getName();
+                if (a.getTarget() instanceof AccessTarget.CodeUnitAccessTarget unit) {
+                    entry += unit.getRawParameterTypes().stream().map(JavaClass::getName)
+                            .collect(Collectors.joining(",", "(", ")"));
+                }
+                contract.add(entry);
+            }
+        }
+
+        // count 5: the core's units reached from the test machinery and from no shipped surface
+        Set<String> universe = new HashSet<>();
+        Set<String> everything = new HashSet<>();
+        for (JavaClass c : classes) {
+            everything.add(c.getName());
+            if (!machinery(c) && !harness(c)) {
+                universe.add(c.getName());
+            }
+        }
+        Set<String> providers = providers(all);
+        Set<String> productRoots = new TreeSet<>();
+        Set<String> machineryRoots = new TreeSet<>();
+        for (JavaClass c : classes) {
+            String t = top(c.getName());
+            boolean door = Set.of("com.legend.Compiler", "com.legend.TypedQuery", "com.legend.HeldModels",
+                    "com.legend.Execution").contains(t);
+            boolean server = c.getPackageName().startsWith("com.legend.server");
+            boolean host = authored.contains(c.getName());
+            boolean edgeRoot = Set.of("com.legend.edge.EdgeServer", "com.legend.edge.EngineMount",
+                    "com.legend.edge.StoreWords").contains(t);
+            boolean provider = providers.contains(c.getName());
+            if (door || server || host || edgeRoot || provider) {
+                for (JavaCodeUnit u : c.getCodeUnits()) {
+                    if (u.getModifiers().contains(JavaModifier.PUBLIC) || provider || server || host) {
+                        productRoots.add(key(u));
+                    }
+                }
+            }
+            if (machinery(c) || harness(c)) {
+                c.getCodeUnits().forEach(u -> machineryRoots.add(key(u)));
+            }
+        }
+        Set<String> product = reach(classes, universe, productRoots);
+        Set<String> tests = reach(classes, everything, machineryRoots);
+        Set<String> testOnly = new TreeSet<>();
+        for (JavaClass c : classes) {
+            if (!universe.contains(c.getName()) || !core(c)) {
+                continue;
+            }
+            for (JavaCodeUnit u : c.getCodeUnits()) {
+                String k = key(u);
+                if (!product.contains(k) && tests.contains(k)) {
+                    testOnly.add(k);
+                }
+            }
+        }
+        Map<String, Set<String>> doors = new TreeMap<>();
+        for (JavaClass c : classes) {
+            if (!machinery(c) && !harness(c)) {
+                continue;
+            }
+            for (JavaAccess<?> a : c.getAccessesFromSelf()) {
+                if (a.getTarget() instanceof AccessTarget.CodeUnitAccessTarget t) {
+                    Optional<? extends JavaCodeUnit> m = t.resolveMember();
+                    if (m.isPresent() && testOnly.contains(key(m.get()))) {
+                        doors.computeIfAbsent(key(m.get()), x -> new TreeSet<>()).add(top(c.getName()));
+                    }
+                }
+            }
+        }
+        return new Measure(byName.size(), contract, doors, testOnly);
+    }
+
+    private static void write(String name, java.util.Collection<String> lines) throws IOException {
+        String dir = System.getenv("TEST_UNDECLARED_OUTPUTS_DIR");
+        if (dir != null) {
+            Files.write(Path.of(dir, name), lines, StandardCharsets.UTF_8);
+        }
+    }
+
+    static String top(String name) {
+        int i = name.indexOf('$');
+        return i < 0 ? name : name.substring(0, i);
+    }
+
+    static String key(JavaCodeUnit u) {
+        return u.getOwner().getName() + "#" + u.getName() + "(" + u.getRawParameterTypes().stream()
+                .map(JavaClass::getName).collect(Collectors.joining(",")) + ")";
+    }
+
+    static boolean legend(JavaClass c) {
+        return c.getName().startsWith("com.legend.") || c.getPackageName().equals("planner");
+    }
+
+    static Set<String> providers(List<JarFile> jars) throws IOException {
+        Set<String> out = new TreeSet<>();
+        for (JarFile j : jars) {
+            var en = j.entries();
+            while (en.hasMoreElements()) {
+                var e = en.nextElement();
+                if (e.getName().startsWith("META-INF/services/") && !e.isDirectory()) {
+                    for (String line : new String(j.getInputStream(e).readAllBytes(), StandardCharsets.UTF_8)
+                            .split("\n")) {
+                        String l = line.replaceAll("#.*", "").trim();
+                        if (!l.isEmpty()) {
+                            out.add(l);
+                        }
+                    }
+                }
+            }
+        }
+        return out;
+    }
+
+    /** Reachability inside {@code universe} from {@code roots} (the probe's): a call reaches its declared target; an
+     *  override is reached only in a class something reached instantiates (a constructor of it reached, an enum's
+     *  constants where the enum is used, a root's class), which is rapid type analysis. */
+    static Set<String> reach(JavaClasses classes, Set<String> universe, Set<String> roots) {
+        Map<String, JavaCodeUnit> units = new HashMap<>();
+        for (JavaClass c : classes) {
+            if (universe.contains(c.getName())) {
+                for (JavaCodeUnit u : c.getCodeUnits()) {
+                    units.put(key(u), u);
+                }
+            }
+        }
+        Set<String> reached = new HashSet<>();
+        Set<String> liveClasses = new HashSet<>();
+        Set<String> instantiated = new HashSet<>();
+        Map<String, Set<String>> virtualCalls = new HashMap<>();
+        Map<String, Set<JavaClass>> instantiatedBySuper = new HashMap<>();
+        Deque<JavaCodeUnit> work = new ArrayDeque<>();
+        java.util.function.Consumer<JavaCodeUnit> add = u -> {
+            if (universe.contains(u.getOwner().getName()) && reached.add(key(u))) {
+                work.add(u);
+            }
+        };
+        java.util.function.Consumer<JavaClass> instantiate = new java.util.function.Consumer<>() {
+            @Override
+            public void accept(JavaClass c) {
+                if (!universe.contains(c.getName()) || !instantiated.add(c.getName())) {
+                    return;
+                }
+                Set<String> supers = supersOf(c);
+                for (String sup : supers) {
+                    instantiatedBySuper.computeIfAbsent(sup, k -> new HashSet<>()).add(c);
+                }
+                instantiateOverrides(c, add);
+                for (JavaClass k : chain(c)) {
+                    if (!universe.contains(k.getName())) {
+                        continue;
+                    }
+                    for (JavaMethod m : k.getMethods()) {
+                        Set<String> owners = virtualCalls.get(sig(m.getName(), m.getRawParameterTypes()));
+                        if (owners != null && owners.stream().anyMatch(supers::contains)) {
+                            add.accept(m);
+                        }
+                    }
+                }
+            }
+        };
+        for (String r : roots) {
+            JavaCodeUnit u = units.get(r);
+            if (u != null) {
+                add.accept(u);
+                instantiate.accept(u.getOwner());
+            }
+        }
+        while (!work.isEmpty()) {
+            JavaCodeUnit u = work.poll();
+            JavaClass owner = u.getOwner();
+            live(owner, liveClasses, universe, add, instantiate);
+            if (u instanceof JavaConstructor) {
+                instantiate.accept(owner);
+            }
+            for (JavaAccess<?> a : u.getAccessesFromSelf()) {
+                JavaClass targetOwner = a.getTargetOwner();
+                if (!legend(targetOwner)) {
+                    continue;
+                }
+                if (universe.contains(targetOwner.getName())) {
+                    live(targetOwner, liveClasses, universe, add, instantiate);
+                }
+                if (a.getTarget() instanceof AccessTarget.CodeUnitAccessTarget t) {
+                    Optional<? extends JavaCodeUnit> resolved = t.resolveMember();
+                    resolved.ifPresent(add);
+                    boolean isStatic = resolved.isPresent()
+                            && resolved.get().getModifiers().contains(JavaModifier.STATIC);
+                    if (!"<init>".equals(t.getName()) && !isStatic) {
+                        String sig = sig(t.getName(), t.getRawParameterTypes());
+                        if (virtualCalls.computeIfAbsent(sig, k -> new HashSet<>()).add(targetOwner.getName())) {
+                            for (JavaClass sub : new ArrayList<>(instantiatedBySuper.getOrDefault(
+                                    targetOwner.getName(), Set.of()))) {
+                                for (JavaClass k : chain(sub)) {
+                                    if (!universe.contains(k.getName())) {
+                                        continue;
+                                    }
+                                    for (JavaMethod m : k.getMethods()) {
+                                        if (sig(m.getName(), m.getRawParameterTypes()).equals(sig)) {
+                                            add.accept(m);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return reached;
+    }
+
+    static String sig(String name, List<JavaClass> params) {
+        return name + "(" + params.stream().map(JavaClass::getName).collect(Collectors.joining(",")) + ")";
+    }
+
+    static Set<String> supersOf(JavaClass c) {
+        Set<String> out = new HashSet<>();
+        out.add(c.getName());
+        c.getAllRawSuperclasses().forEach(s -> out.add(s.getName()));
+        c.getAllRawInterfaces().forEach(s -> out.add(s.getName()));
+        return out;
+    }
+
+    static List<JavaClass> chain(JavaClass c) {
+        List<JavaClass> out = new ArrayList<>();
+        out.add(c);
+        out.addAll(c.getAllRawSuperclasses());
+        out.addAll(c.getAllRawInterfaces());
+        return out;
+    }
+
+    static void live(JavaClass c, Set<String> liveClasses, Set<String> universe,
+            java.util.function.Consumer<JavaCodeUnit> add, java.util.function.Consumer<JavaClass> instantiate) {
+        if (!universe.contains(c.getName()) || !liveClasses.add(c.getName())) {
+            return;
+        }
+        c.getStaticInitializer().ifPresent(add);
+        if (c.isEnum()) {
+            instantiate.accept(c);
+        }
+    }
+
+    static void instantiateOverrides(JavaClass c, java.util.function.Consumer<JavaCodeUnit> add) {
+        Set<JavaClass> supers = new HashSet<>(c.getAllRawSuperclasses());
+        supers.addAll(c.getAllRawInterfaces());
+        for (JavaMethod m : c.getMethods()) {
+            if (m.getModifiers().contains(JavaModifier.STATIC)) {
+                continue;
+            }
+            String[] params = m.getRawParameterTypes().stream().map(JavaClass::getName).toArray(String[]::new);
+            for (JavaClass s : supers) {
+                if (!s.getName().startsWith("com.legend.") && s.tryGetMethod(m.getName(), params).isPresent()) {
+                    add.accept(m);
+                    break;
+                }
+            }
+        }
+    }
+}

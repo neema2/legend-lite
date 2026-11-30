@@ -85,6 +85,7 @@ def compat_test_classes(packages = None):
 # as they did there, so nothing is read less, and the core's own guards compile and run without the other two folders.
 # With them: the planted classes that name compatibility's classes.
 COMPAT_GUARD_SRCS = [
+    "src/test/java/com/legend/CoreContractLedgerTest.java",
     "src/test/java/com/legend/EdgeOnlyDataTest.java",
     "src/test/java/com/legend/EdgeOnlyMembersTest.java",
     "src/test/java/com/legend/EdgeSeparationTest.java",
