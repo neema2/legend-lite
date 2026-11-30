@@ -391,7 +391,11 @@ final class TestRun {
     /** A side's typed rows: a statement's or a keyed result's read through the open program, a constant's its TEXT
      *  cells as the program wrote them. */
     private static PlanRunner.Rows sideRows(TestPlan.Side side, ProgramRunner.OpenProgram open) throws IOException {
-        return side instanceof TestPlan.Side.Constant c ? constantRows(c) : open.read(statement(side), null, Map.of());
+        // a printed side's rows are its operand's: the run's edge prints them where the judge is handed them
+        // (TestRunner.printed)
+        return side instanceof TestPlan.Side.Constant c ? constantRows(c)
+                : side instanceof TestPlan.Side.Printed p ? sideRows(p.operand(), open)
+                : open.read(statement(side), null, Map.of());
     }
 
     /** The statement a side that sends one reads. */
@@ -402,6 +406,7 @@ final class TestRun {
             case TestPlan.Side.Constant c -> throw new IllegalStateException("a constant side sends no statement");
             case TestPlan.Side.FusedCell f -> throw new IllegalStateException("a fused-cell side sends no statement:"
                     + " it is read from its group's batch row");
+            case TestPlan.Side.Printed p -> statement(p.operand());
         };
     }
 

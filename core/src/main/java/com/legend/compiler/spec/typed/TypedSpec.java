@@ -70,7 +70,7 @@ public sealed interface TypedSpec permits
         TypedJoin,
         TypedJoinSlot,
         TypedViewRelation,
-        TypedAsOfJoin, TypedJsonAccess, TypedJsonResult,
+        TypedAsOfJoin, TypedJsonAccess, TypedJsonResult, TypedPrinted,
         TypedConcatenate,
         TypedPackageableRef,
         TypedTableReference,

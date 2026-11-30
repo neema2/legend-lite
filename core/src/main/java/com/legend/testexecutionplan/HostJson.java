@@ -246,21 +246,7 @@ final class HostJson {
         o.put("tdsNullRoot", x.tdsNullRoot());
         o.put("nullableRoot", x.nullableRoot());
         o.put("listCarrier", x.listCarrier());
-        o.put("printed", x.printed() == null ? null : wSideShapePrint(x.printed()));
         return o;
-    }
-
-    static Map<String, Object> wSideShapePrint(SideShape.Print x) {
-        Map<String, Object> o = new LinkedHashMap<>();
-        o.put("answers", x.answers().name());
-        o.put("note", x.note());
-        return o;
-    }
-
-    static SideShape.Print rSideShapePrint(Json.Obj o) {
-        SideShape.Print.Answers v_answers = SideShape.Print.Answers.valueOf(str(field(o, "answers", "SideShape.Print")));
-        String v_note = str(field(o, "note", "SideShape.Print"));
-        return new SideShape.Print(v_answers, v_note);
     }
 
     static SideShape rSideShape(Json.Obj o) {
@@ -275,8 +261,7 @@ final class HostJson {
         boolean v_tdsNullRoot = bool(field(o, "tdsNullRoot", "SideShape"));
         boolean v_nullableRoot = bool(field(o, "nullableRoot", "SideShape"));
         boolean v_listCarrier = bool(field(o, "listCarrier", "SideShape"));
-        SideShape.@Nullable Print v_printed = absent(o, "printed", "SideShape") ? null : rSideShapePrint(obj(o.get("printed")));
-        return new SideShape(v_kind, v_typeName, v_columns, v_templates, v_oneCarrier, v_scalar, v_lower, v_multiplicity, v_tdsNullRoot, v_nullableRoot, v_listCarrier, v_printed);
+        return new SideShape(v_kind, v_typeName, v_columns, v_templates, v_oneCarrier, v_scalar, v_lower, v_multiplicity, v_tdsNullRoot, v_nullableRoot, v_listCarrier);
     }
 
     static Map<String, Object> wSideShapeColumn(SideShape.Column x) {

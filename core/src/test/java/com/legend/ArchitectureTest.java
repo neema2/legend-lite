@@ -2007,6 +2007,24 @@ final class ArchitectureTest {
                         + " named with a reason, one that stops is taken off");
     }
 
+    /** A DOOR'S PRINT RECORD IS A TEST PLAN EXTENSION (the edition program's step 8, part A, 2026-11-30; the user's
+     *  question that day: "What does 'can't make perfectly pure' mean concretely?"). The door's typed record of a print
+     *  crosses THE WALL: the typed tree carries it as the compiler's {@code TypedPrinted.Print}, the test plan holds it
+     *  as its {@code Extension}, and neither layer may see the other's type. The test planner, the one layer that sees
+     *  both, hands it from one to the other ({@code testplan.JudgePlans.plannedSide}) and refuses one that is not both;
+     *  this rule makes that refusal unreachable: every class the compiler's interface is implemented by is a plan
+     *  extension too. */
+    @Test
+    void aDoorsPrintIsAPlanExtension() {
+        classes()
+            .that().implement(com.legend.compiler.spec.typed.TypedPrinted.Print.class)
+            .should().implement(com.legend.testexecutionplan.Extension.class)
+            .as("a door's print record is the test plan's extension too (the one seam between the typed tree and the"
+                    + " plan, step 8 part A)")
+            .allowEmptyShould(false)
+            .check(CORE_AND_EDGE_CLASSES);
+    }
+
     /** No class of the edge rewrites the product's SQL after it is lowered (part A of step 8, 2026-11-30: the spelling
      *  hook and its last pass are deleted), but for legend-engine's H2 scan order on the corpus lanes, which orders
      *  rows and writes no text ({@code EDGE_SQL}'s ORDER), and two rewrites of legend-engine's printed plan, which is

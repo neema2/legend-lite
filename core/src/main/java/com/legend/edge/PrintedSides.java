@@ -10,10 +10,10 @@ import java.util.List;
 
 /**
  * THE NOTE A DOOR LEAVES WHERE IT TOOK A PRINT OFF A TEST BODY'S SIDE, AND THE PRINT OF THAT SIDE'S TYPED ROWS (the
- * edition program's step 8, 2026-11-28; AGENTS.md, "the print rule"). The door ({@link UpstreamPrints#marked}) writes the note
+ * edition program's step 8, 2026-11-28; AGENTS.md, "the print rule"). The door ({@link UpstreamPrints#marked}) writes the print
  * -- which print, which string functions after it, text or lines -- as one opaque text the core carries unread from the
  * typed body to the side's shape in the plan; where the run shapes the side for the host judge it hands the rows and
- * the note back here, and this writes upstream's text with the edge's one printer. Nothing is compared here but
+ * the print back here, and this writes upstream's text with the edge's one printer. Nothing is compared here but
  * a sort's tied rows against the written golden, to write them in its order ({@link Ties}; A12, register S131).
  */
 public final class PrintedSides {
@@ -21,122 +21,56 @@ public final class PrintedSides {
     private PrintedSides() {
     }
 
-    private static final String SEP = "\u0001";
-
-    /** A SORT'S TIES IN A PRINTED SIDE (the burn-down list of step 8, A12; the user's question of 2026-11-30: "What do
-     *  you think we should do for sort row order ties?"). A sort orders its rows by its keys and leaves the order of
-     *  rows whose keys are equal to no one: Pure's sort is stable, and rows a database returns have no order before
-     *  it. So a test's written golden is one of the orders the query allows, and lite's rows may be another. The
-     *  print reads {@code keys}, the sort's key columns, to find the runs of tied rows, and writes each run in the order
-     *  the golden writes those rows -- the golden's {@code rows}, one text a row, or its {@code text}, the rows joined
-     *  -- where the golden holds exactly that run's rows there; a run it does not, as the rows arrived. So the print
-     *  equals the golden exactly where the golden is lite's rows with tied rows reordered, and the judge's equality is
-     *  unchanged. */
-    record Ties(List<String> keys, @com.legend.base.Nullable List<String> rows,
-            @com.legend.base.Nullable String text) {
+    /**
+     * THE DOOR'S RECORD OF A PRINT (the edition program's step 8, part A, 2026-11-30: until then a text note, its
+     * parts joined by a control character and read back here; the user: "Have to fix this properly in A"): which print
+     * it was ({@code form}), whether the judge is handed the text's lines, whether the printed list is sorted where it
+     * is printed, a row's text ({@code row}) and what joins the rows' texts, how a sort's tied rows are written
+     * ({@code ties}, A12) and the string functions after the print ({@code tail}). The compiler and the planner carry it
+     * as the door's ({@code TypedPrinted.Print}); the test plan holds it as the edge's extension, its JSON the edge's
+     * codec's; only this class reads it.
+     */
+    public record Print(PureRelationTextWriter.Form form, boolean lines, boolean sorted,
+            List<PureRelationText.RowPart> row, @com.legend.base.Nullable String rowsJoinedBy,
+            @com.legend.base.Nullable Ties ties, List<PrintTail> tail)
+            implements com.legend.compiler.spec.typed.TypedPrinted.Print, com.legend.testexecutionplan.Extension {
+        public Print {
+            java.util.Objects.requireNonNull(form, "form");
+            row = List.copyOf(row);
+            tail = List.copyOf(tail);
+            if (ties != null && (form != PureRelationTextWriter.Form.ROW_TEXTS || !tail.isEmpty()
+                    || (ties.text() == null) != (rowsJoinedBy == null))) {
+                throw new IllegalStateException("a sort's ties are read in the rows' texts alone, joined by the"
+                        + " golden's text or listed by its rows, with nothing after them");
+            }
+        }
     }
 
-    /** The note of {@code side}: its print, whether the judge is handed the text's lines, and its tail. */
-    static String note(PrintedRelations.Side side, boolean lines) {
-        return note(side, lines, null);
+    /** The print of {@code side}: whether the judge is handed the text's lines, and its rows' ties written by
+     *  {@code ties} where it is not null. */
+    static Print printOf(PrintedRelations.Side side, boolean lines, @com.legend.base.Nullable Ties ties) {
+        return new Print(side.form(), lines, side.sorted(), side.row(), side.rowsJoinedBy(), ties, side.tail());
     }
 
-    /** {@link #note(PrintedRelations.Side, boolean)}, its rows' ties written by {@code ties} where it is not null. */
-    static String note(PrintedRelations.Side side, boolean lines, @com.legend.base.Nullable Ties ties) {
-        if (ties != null && (side.form() != PureRelationTextWriter.Form.ROW_TEXTS || !side.tail().isEmpty()
-                || (ties.text() == null) != (side.rowsJoinedBy() == null))) {
-            throw new IllegalStateException("a sort's ties are read in the rows' texts alone, joined by the golden's"
-                    + " text or listed by its rows, with nothing after them");
+    /** {@code print} as the edge's record; another record is the plan and its edge disagreeing, raised by name. */
+    private static Print of(com.legend.testexecutionplan.Extension print) {
+        if (!(print instanceof Print p)) {
+            throw new IllegalStateException("a printed side's record is the edge's print, not a "
+                    + print.getClass().getSimpleName());
         }
-        List<String> parts = new ArrayList<>();
-        parts.add(side.form().name());
-        parts.add(lines ? "L" : "T");
-        // whether the printed list (the rows' texts, a split's pieces) is sorted where it is printed
-        parts.add(side.sorted() ? "S" : "U");
-        // a row's text: its parts in order (a literal's text; a cell's column and how its empty cell prints), then
-        // what joins the rows where something does
-        parts.add(String.valueOf(side.row().size()));
-        for (PureRelationText.RowPart part : side.row()) {
-            switch (part) {
-                case PureRelationText.RowPart.Literal literal -> {
-                    parts.add("L");
-                    parts.add(literal.text());
-                }
-                case PureRelationText.RowPart.Cell cell -> {
-                    parts.add(cell.orTdsNull() ? "N" : "C");
-                    parts.add(cell.column());
-                }
-            }
-        }
-        parts.add(side.rowsJoinedBy() == null ? "0" : "1");
-        parts.add(side.rowsJoinedBy() == null ? "" : side.rowsJoinedBy());
-        // a sort's ties: its key columns, then the golden's rows or its text
-        parts.add(ties == null ? "0" : String.valueOf(ties.keys().size()));
-        if (ties != null) {
-            parts.addAll(ties.keys());
-            if (ties.text() != null) {
-                parts.add("T");
-                parts.add(ties.text());
-            } else {
-                List<String> golden = java.util.Objects.requireNonNull(ties.rows());
-                parts.add("L");
-                parts.add(String.valueOf(golden.size()));
-                parts.addAll(golden);
-            }
-        }
-        for (PrintTail step : side.tail()) {
-            switch (step) {
-                case PrintTail.Replace r -> {
-                    parts.add("R");
-                    parts.add(r.target());
-                    parts.add(r.replacement());
-                }
-                case PrintTail.Trim t -> parts.add("M");
-                case PrintTail.Length l -> parts.add("N");
-                case PrintTail.StartsWith s -> {
-                    parts.add("S");
-                    parts.add(s.prefix());
-                }
-                case PrintTail.EndsWith e -> {
-                    parts.add("E");
-                    parts.add(e.suffix());
-                }
-                case PrintTail.Contains c -> {
-                    parts.add("C");
-                    parts.add(c.part());
-                }
-                case PrintTail.IndexOf i -> {
-                    parts.add("I");
-                    parts.add(i.part());
-                    parts.add(i.from() == null ? "" : String.valueOf(i.from()));
-                }
-                case PrintTail.Split p -> {
-                    parts.add("P");
-                    parts.add(p.token());
-                }
-                case PrintTail.Joined j -> {
-                    parts.add("J");
-                    parts.add(j.before());
-                    parts.add(j.after());
-                }
-            }
-        }
-        for (String p : parts) {
-            if (p.contains(SEP)) {
-                throw new IllegalStateException("a print's note holds its own separator");
-            }
-        }
-        return String.join(SEP, parts);
+        return p;
     }
 
-    /** The side's text: what upstream prints for {@code rows} by {@code note}, its tail applied. */
-    public static String text(String note, List<ExecutionPlan.Column> columns, List<List<Object>> rows) {
-        return answer(String.class, "a text", note, columns, rows);
+    /** The side's text: what upstream prints for {@code rows} by {@code print}, its tail applied. */
+    public static String text(com.legend.testexecutionplan.Extension print, List<ExecutionPlan.Column> columns,
+            List<List<Object>> rows) {
+        return answer(String.class, "a text", of(print), columns, rows);
     }
 
     /** The side's text as its lines, or the pieces a final {@code split} cuts it into. */
-    public static List<String> lines(String note, List<ExecutionPlan.Column> columns, List<List<Object>> rows) {
-        List<?> pieces = answer(List.class, "a text's lines", note, columns, rows);
+    public static List<String> lines(com.legend.testexecutionplan.Extension print, List<ExecutionPlan.Column> columns,
+            List<List<Object>> rows) {
+        List<?> pieces = answer(List.class, "a text's lines", of(print), columns, rows);
         List<String> out = new ArrayList<>();
         for (Object piece : pieces) {
             out.add((String) piece);
@@ -145,102 +79,39 @@ public final class PrintedSides {
     }
 
     /** The Integer the tail's last step answers over the side's text. */
-    public static long integer(String note, List<ExecutionPlan.Column> columns, List<List<Object>> rows) {
-        return answer(Long.class, "an Integer", note, columns, rows);
+    public static long integer(com.legend.testexecutionplan.Extension print, List<ExecutionPlan.Column> columns,
+            List<List<Object>> rows) {
+        return answer(Long.class, "an Integer", of(print), columns, rows);
     }
 
     /** The Boolean the tail's last step answers over the side's text. */
-    public static boolean truth(String note, List<ExecutionPlan.Column> columns, List<List<Object>> rows) {
-        return answer(Boolean.class, "a Boolean", note, columns, rows);
+    public static boolean truth(com.legend.testexecutionplan.Extension print, List<ExecutionPlan.Column> columns,
+            List<List<Object>> rows) {
+        return answer(Boolean.class, "a Boolean", of(print), columns, rows);
     }
 
-    /** {@link #print}'s answer as the {@code type} the plan states for the side; a note that answers another is the
-     *  door's marker and its note disagreeing, raised by name. */
-    private static <T> T answer(Class<T> type, String what, String note, List<ExecutionPlan.Column> columns,
+    /** {@link #print}'s answer as the {@code type} the plan states for the side; a print that answers another is the
+     *  plan and its print disagreeing, raised by name. */
+    private static <T> T answer(Class<T> type, String what, Print print, List<ExecutionPlan.Column> columns,
             List<List<Object>> rows) {
-        Object answer = print(note, columns, rows);
+        Object answer = print(print, columns, rows);
         if (!type.isInstance(answer)) {
-            throw new IllegalStateException("a printed side the plan states answers " + what + ", and its note a "
+            throw new IllegalStateException("a printed side the plan states answers " + what + ", and its print a "
                     + answer.getClass().getSimpleName());
         }
         return type.cast(answer);
     }
 
-    /** The text upstream prints for {@code rows} by {@code note}, its tail applied: a String, its lines, the pieces
+    /** The text upstream prints for {@code rows} by {@code print}, its tail applied: a String, its lines, the pieces
      *  a final {@code split} cuts it into, or the Integer or Boolean the tail's last step answers. */
-    static Object print(String note, List<ExecutionPlan.Column> columns, List<List<Object>> rows) {
-        String[] parts = note.split(SEP, -1);
-        PureRelationTextWriter.Form form = PureRelationTextWriter.Form.valueOf(parts[0]);
-        boolean lines = parts[1].equals("L");
-        boolean sorted = parts[2].equals("S");
-        int rowParts = Integer.parseInt(parts[3]);
-        List<PureRelationText.RowPart> row = new ArrayList<>();
-        for (int p = 0; p < rowParts; p++) {
-            String kind = parts[4 + 2 * p];
-            String text = parts[5 + 2 * p];
-            row.add(kind.equals("L") ? new PureRelationText.RowPart.Literal(text)
-                    : new PureRelationText.RowPart.Cell(text, kind.equals("N")));
-        }
-        int after = 4 + 2 * rowParts;
-        String rowsJoinedBy = parts[after].equals("1") ? parts[after + 1] : null;
-        int at = after + 2;
-        int keyCount = Integer.parseInt(parts[at++]);
-        Ties ties = null;
-        if (keyCount > 0) {
-            List<String> keys = List.of(java.util.Arrays.copyOfRange(parts, at, at + keyCount));
-            at += keyCount;
-            if (parts[at].equals("T")) {
-                ties = new Ties(keys, null, parts[at + 1]);
-                at += 2;
-            } else {
-                int n = Integer.parseInt(parts[at + 1]);
-                ties = new Ties(keys, List.of(java.util.Arrays.copyOfRange(parts, at + 2, at + 2 + n)), null);
-                at += 2 + n;
-            }
-        }
-        List<PrintTail> tail = new ArrayList<>();
-        for (int i = at; i < parts.length; ) {
-            switch (parts[i]) {
-                case "R" -> {
-                    tail.add(new PrintTail.Replace(parts[i + 1], parts[i + 2]));
-                    i += 3;
-                }
-                case "M" -> {
-                    tail.add(new PrintTail.Trim());
-                    i += 1;
-                }
-                case "N" -> {
-                    tail.add(new PrintTail.Length());
-                    i += 1;
-                }
-                case "S" -> {
-                    tail.add(new PrintTail.StartsWith(parts[i + 1]));
-                    i += 2;
-                }
-                case "E" -> {
-                    tail.add(new PrintTail.EndsWith(parts[i + 1]));
-                    i += 2;
-                }
-                case "C" -> {
-                    tail.add(new PrintTail.Contains(parts[i + 1]));
-                    i += 2;
-                }
-                case "I" -> {
-                    tail.add(new PrintTail.IndexOf(parts[i + 1], parts[i + 2].isEmpty() ? null
-                            : Long.valueOf(parts[i + 2])));
-                    i += 3;
-                }
-                case "P" -> {
-                    tail.add(new PrintTail.Split(parts[i + 1]));
-                    i += 2;
-                }
-                case "J" -> {
-                    tail.add(new PrintTail.Joined(parts[i + 1], parts[i + 2]));
-                    i += 3;
-                }
-                default -> throw new IllegalStateException("a print's note names no step: " + parts[i]);
-            }
-        }
+    static Object print(Print print, List<ExecutionPlan.Column> columns, List<List<Object>> rows) {
+        PureRelationTextWriter.Form form = print.form();
+        boolean lines = print.lines();
+        boolean sorted = print.sorted();
+        List<PureRelationText.RowPart> row = print.row();
+        String rowsJoinedBy = print.rowsJoinedBy();
+        Ties ties = print.ties();
+        List<PrintTail> tail = print.tail();
         List<String> rowTexts = form != PureRelationTextWriter.Form.ROW_TEXTS ? List.of()
                 : ties == null ? PureRelationText.rowTexts(columns, rows, row)
                 : tiesAsTheGolden(PureRelationText.rowTexts(columns, rows, row), runs(columns, rows, ties.keys()), ties,

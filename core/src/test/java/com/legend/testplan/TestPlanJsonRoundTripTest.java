@@ -217,11 +217,11 @@ class TestPlanJsonRoundTripTest {
                 List.of(List.of("text")), false);
     }
 
-    /** A side's shape; a printed side's (the print rule, 2026-11-28): what its print answers and the edge's note. */
+    /** A side's shape. (A printed side is a plan side of its own since 2026-11-30, TestPlan.Side.Printed, its print
+     *  the edge's extension: its round trip is the edge's codec's.) */
     private static SideShape shape() {
         return new SideShape(SideShape.Kind.TABULAR, "Relation", List.of(new SideShape.Column("v", "String", ONE)),
-                List.of(new SideShape.Column("sum", "Integer", null)), true, false, 1, "[1]", false, true, false,
-                new SideShape.Print(SideShape.Print.Answers.LINES, "TO_STRING\u0001L"));
+                List.of(new SideShape.Column("sum", "Integer", null)), true, false, 1, "[1]", false, true, false);
     }
 
     /** A seed's referee's copy (B2b): a statement, the rows as a content blob, a file by its reference read by the

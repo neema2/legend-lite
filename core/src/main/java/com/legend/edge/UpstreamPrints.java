@@ -23,9 +23,10 @@ import java.util.Set;
  *
  * <ul>
  *   <li><b>the print is taken off.</b> Where a print is an assert's own argument, where it stands or through the
- *       {@code let} it is bound to, the argument becomes the print's OPERAND under the edge's note of which print it
- *       was and which string functions followed ({@link PrintedSides#note}), typed as what it stands for: a text, its
- *       lines, or the Integer or Boolean the tail's last step answers. The operand reads the body's own lets; one
+ *       {@code let} it is bound to, the argument becomes the door's print of its OPERAND ({@code TypedPrinted}, which
+ *       holds the edge's typed record of which print it was and which string functions followed,
+ *       {@link PrintedSides.Print}), typed as what it stands for: a text, its lines, or the Integer or Boolean the
+ *       tail's last step answers. The operand reads the body's own lets; one
  *       reached through a let is bound to a let of its own placed before the print's let ({@code operandAt});
  *       nothing is inlined or run;</li>
  *   <li><b>the rest is lite's.</b> The test planner plans the operand as it plans any side
@@ -376,73 +377,37 @@ public final class UpstreamPrints {
                 if (ties == null) {
                     rebuilt.add(k);
                 } else {
-                    rebuilt.add(operandPlaced(typed.specs().typeExpression(markerCall(p, false, call, OPERAND, ties),
-                            java.util.Map.of(OPERAND, p.relation().info())), operandAt(r, b)));
+                    rebuilt.add(printed(p, false, operandAt(r, b), ties));
                     changed = true;
                 }
             } else {
-                rebuilt.add(marker(typed, p, false, call, operandAt(r, b)));
+                rebuilt.add(printed(p, false, operandAt(r, b), null));
                 changed = true;
             }
         }
         return changed ? n.withChildren(rebuilt) : n;
     }
 
-    /** {@code operand}, the print's operand as the assert reads it ({@link #operandAt}), under the edge's note, typed
-     *  as what the print (and its tail) answers. */
-    private static TypedSpec marker(com.legend.TypedQuery typed, PrintedRelations.Side p, boolean lines,
-            TypedNativeCall at, TypedSpec operand) {
-        TypedSpec m = typed.specs().typeExpression(markerCall(p, lines, at),
-                java.util.Map.of(OPERAND, p.relation().info()));
-        return operandPlaced(m, operand);
-    }
-
-    /** The marker's call over a name the operand is typed under ({@link #OPERAND}): the function by what the side
-     *  answers -- its lines, or by its tail's last step a text, an Integer or a Boolean. */
-    private static com.legend.protocol.spec.ValueSpecification markerCall(PrintedRelations.Side p, boolean lines,
-            TypedNativeCall at) {
-        return markerCall(p, lines, at, OPERAND);
-    }
-
-    /** {@link #markerCall(PrintedRelations.Side, boolean, TypedNativeCall)} with its operand typed under
-     *  {@code name}: an assert with two marked sides names each. */
-    private static com.legend.protocol.spec.ValueSpecification markerCall(PrintedRelations.Side p, boolean lines,
-            TypedNativeCall at, String name) {
-        return markerCall(p, lines, at, name, null);
-    }
-
-    /** {@link #markerCall(PrintedRelations.Side, boolean, TypedNativeCall, String)}, the side's tied rows printed by
-     *  {@code ties} where it is not null. */
-    private static com.legend.protocol.spec.ValueSpecification markerCall(PrintedRelations.Side p, boolean lines,
-            TypedNativeCall at, String name, PrintedSides.@com.legend.base.Nullable Ties ties) {
-        String function = lines ? com.legend.builtin.Pure.Lite.PRINTED_LINES : switch (p.answers()) {
-            case "String" -> com.legend.builtin.Pure.Lite.PRINTED_TEXT;
-            case PrintTail.STRINGS -> com.legend.builtin.Pure.Lite.PRINTED_LINES;
-            case "Integer" -> com.legend.builtin.Pure.Lite.PRINTED_INTEGER;
-            case "Boolean" -> com.legend.builtin.Pure.Lite.PRINTED_BOOLEAN;
+    /** {@code operand}, the print's operand as the assert reads it ({@link #operandAt}), as the door's print of it
+     *  ({@code TypedPrinted}: the edge's typed record of the print, {@link PrintedSides.Print}; the side's rows' ties
+     *  written by {@code ties} where it is not null), typed as what the print answers -- the judge is handed its lines,
+     *  or by the tail's last step a text, its pieces, an Integer or a Boolean. */
+    private static TypedSpec printed(PrintedRelations.Side p, boolean lines, TypedSpec operand,
+            PrintedSides.@com.legend.base.Nullable Ties ties) {
+        com.legend.compiler.element.type.Type string = com.legend.compiler.element.type.Type.Primitive.STRING;
+        com.legend.compiler.element.type.ExprType answers = lines ? new com.legend.compiler.element.type.ExprType(
+                string, com.legend.compiler.element.type.Multiplicity.Bounded.ZERO_MANY) : switch (p.answers()) {
+            case "String" -> com.legend.compiler.element.type.ExprType.one(string);
+            case PrintTail.STRINGS -> new com.legend.compiler.element.type.ExprType(string,
+                    com.legend.compiler.element.type.Multiplicity.Bounded.ZERO_MANY);
+            case "Integer" -> com.legend.compiler.element.type.ExprType.one(
+                    com.legend.compiler.element.type.Type.Primitive.INTEGER);
+            case "Boolean" -> com.legend.compiler.element.type.ExprType.one(
+                    com.legend.compiler.element.type.Type.Primitive.BOOLEAN);
             default -> throw new IllegalStateException("a print's tail answers a String, a list of them, an Integer or"
                     + " a Boolean");
         };
-        return new com.legend.protocol.spec.AppliedFunction(function,
-                List.of(new com.legend.protocol.spec.Variable(name, null, null, null),
-                        new com.legend.protocol.spec.CString(PrintedSides.note(p, lines, ties))),
-                List.of(), at.pos(), false, false, false);
-    }
-
-    /** {@code e} with the name the operand was typed under replaced by the operand itself. */
-    private static TypedSpec operandPlaced(TypedSpec e, TypedSpec operand) {
-        if (e instanceof com.legend.compiler.spec.typed.TypedVariable v && v.name().equals(OPERAND)) {
-            return operand;
-        }
-        List<TypedSpec> kids = e.children();
-        List<TypedSpec> rebuilt = new ArrayList<>(kids.size());
-        boolean changed = false;
-        for (TypedSpec k : kids) {
-            TypedSpec r = operandPlaced(k, operand);
-            changed |= r != k;
-            rebuilt.add(r);
-        }
-        return changed ? e.withChildren(rebuilt) : e;
+        return new com.legend.compiler.spec.typed.TypedPrinted(operand, PrintedSides.printOf(p, lines, ties), answers);
     }
 
     /** Whether {@code side} is a table's rows each printed by a text the test wrote, where the PROGRAM SORTS the table
@@ -567,9 +532,10 @@ public final class UpstreamPrints {
             TypedSpec one = operandAt(laterFirst ? first : second, b);
             TypedSpec other = operandAt(laterFirst ? second : first, b);
             return withSides(typed, call, com.legend.builtin.NativeFn.Verdict.ASSERT_SAME_ELEMENTS, 2,
-                    markerCall(pf, true, call, OPERAND + "First"), markerCall(ps, true, call, OPERAND + "Second"),
-                    java.util.Map.of(OPERAND + "First", laterFirst ? one : other,
-                            OPERAND + "Second", laterFirst ? other : one));
+                    new com.legend.protocol.spec.Variable(OPERAND + "First", null, null, null),
+                    new com.legend.protocol.spec.Variable(OPERAND + "Second", null, null, null),
+                    java.util.Map.of(OPERAND + "First", printed(pf, true, laterFirst ? one : other, null),
+                            OPERAND + "Second", printed(ps, true, laterFirst ? other : one, null)));
         }
         for (int side = 0; side < 2; side++) {
             // each side where it stands or through the let it is bound to; a relation's print alone: a value's has
@@ -616,10 +582,12 @@ public final class UpstreamPrints {
                 literals.add(new com.legend.protocol.spec.CString(line));
             }
             com.legend.protocol.spec.ValueSpecification g = new com.legend.protocol.spec.PureCollection(literals);
-            com.legend.protocol.spec.ValueSpecification m = markerCall(printed, true, call);
+            com.legend.protocol.spec.ValueSpecification m = new com.legend.protocol.spec.Variable(OPERAND, null, null,
+                    null);
             // the assert's message, where it carries one, is the new assert's (the same forms)
             return withSides(typed, call, com.legend.builtin.NativeFn.Verdict.ASSERT_SAME_ELEMENTS, 2,
-                    side == 0 ? m : g, side == 0 ? g : m, java.util.Map.of(OPERAND, operandAt(r, b)));
+                    side == 0 ? m : g, side == 0 ? g : m, java.util.Map.of(OPERAND,
+                            printed(printed, true, operandAt(r, b), null)));
         }
         return null;
     }

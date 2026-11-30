@@ -344,6 +344,7 @@ public record TestPlan(List<ExecutionPlan.Parameter> parameters, List<TestStep> 
             }
             case Side.FusedCell f -> {
             }
+            case Side.Printed p -> sideStatement(p.operand(), out);
         }
     }
 
@@ -591,7 +592,7 @@ public record TestPlan(List<ExecutionPlan.Parameter> parameters, List<TestStep> 
 
     /** A side of an assert: a result the database answers (typed rows, or a keyed result's), or a constant the
      *  program wrote. */
-    public sealed interface Side permits Side.Rows, Side.KeyedRows, Side.Constant, Side.FusedCell {
+    public sealed interface Side permits Side.Rows, Side.KeyedRows, Side.Constant, Side.FusedCell, Side.Printed {
 
         /** A statement with its column facts, run as any typed result is. */
         record Rows(TdsResult result) implements Side {
@@ -605,6 +606,31 @@ public record TestPlan(List<ExecutionPlan.Parameter> parameters, List<TestStep> 
             public KeyedRows {
                 Objects.requireNonNull(keyed, "keyed");
             }
+        }
+
+        /**
+         * A side a compatibility door took a print off (AGENTS.md, "the print rule"; the edition program's step 8,
+         * part A, 2026-11-30): {@code operand} is read as any side is, and the run's edge prints its typed rows by
+         * {@code print}, the edge's own typed record, which nothing between the door and the edge's printer reads.
+         * {@code answers} is what the print answers, the side's shape planned as that value; {@code oneValue}: the
+         * print is of one value, so an operand that holds none leaves the side empty where one value is declared.
+         * Every other side carries nothing of a print (until 2026-11-30 every side's shape carried an empty one, and
+         * the print was the edge's text note).
+         */
+        record Printed(Side operand, Answers answers, boolean oneValue, Extension print) implements Side {
+            public Printed {
+                Objects.requireNonNull(operand, "operand");
+                Objects.requireNonNull(answers, "answers");
+                Objects.requireNonNull(print, "print");
+                if (operand instanceof Printed || operand instanceof Constant) {
+                    throw new IllegalArgumentException("a printed side's operand is read from the database: "
+                            + operand.getClass().getSimpleName());
+                }
+            }
+
+            /** What a printed side answers: the text, the text's lines or pieces, or the Integer or Boolean the
+             *  string functions after the print answer. */
+            public enum Answers { TEXT, LINES, INTEGER, BOOLEAN }
         }
 
         /**

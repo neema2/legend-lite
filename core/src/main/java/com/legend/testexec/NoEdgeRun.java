@@ -49,26 +49,26 @@ public final class NoEdgeRun implements EdgeRun {
         }
 
         @Override
-        public String printedText(String note, List<com.legend.executionplan.ExecutionPlan.Column> columns,
-                List<List<Object>> rows) {
+        public String printedText(com.legend.testexecutionplan.Extension print,
+                List<com.legend.executionplan.ExecutionPlan.Column> columns, List<List<Object>> rows) {
             throw new NotImplementedException("a side printed at the compatibility edge " + WHY);
         }
 
         @Override
-        public List<String> printedLines(String note, List<com.legend.executionplan.ExecutionPlan.Column> columns,
-                List<List<Object>> rows) {
+        public List<String> printedLines(com.legend.testexecutionplan.Extension print,
+                List<com.legend.executionplan.ExecutionPlan.Column> columns, List<List<Object>> rows) {
             throw new NotImplementedException("a side printed at the compatibility edge " + WHY);
         }
 
         @Override
-        public long printedInteger(String note, List<com.legend.executionplan.ExecutionPlan.Column> columns,
-                List<List<Object>> rows) {
+        public long printedInteger(com.legend.testexecutionplan.Extension print,
+                List<com.legend.executionplan.ExecutionPlan.Column> columns, List<List<Object>> rows) {
             throw new NotImplementedException("a side printed at the compatibility edge " + WHY);
         }
 
         @Override
-        public boolean printedBoolean(String note, List<com.legend.executionplan.ExecutionPlan.Column> columns,
-                List<List<Object>> rows) {
+        public boolean printedBoolean(com.legend.testexecutionplan.Extension print,
+                List<com.legend.executionplan.ExecutionPlan.Column> columns, List<List<Object>> rows) {
             throw new NotImplementedException("a side printed at the compatibility edge " + WHY);
         }
 

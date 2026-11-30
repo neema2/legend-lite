@@ -4046,6 +4046,13 @@ public final class Lowerer {
     }
 
     SqlExpr scalar(TypedSpec spec, ColumnResolver columns) {
+        if (spec instanceof com.legend.compiler.spec.typed.TypedPrinted printed) {
+            // (the edition program's step 8, "the print rule": the host judge's planner plans a print's operand in its
+            // place; here it stood where no judge's side stands)
+            throw new com.legend.error.NotImplementedException("a side a compatibility door took a print off is judged"
+                    + " by the host judge from its typed rows and is never lowered: it stands only as an assert's own"
+                    + " argument, under the compatibility rules (" + printed.info() + ")");
+        }
         if (boundSides != null) {
             SqlExpr bound = boundSides.get(spec);
             if (bound != null) {

@@ -212,15 +212,7 @@ public final class JudgePlans {
      */
     public record PlannedSide(TestPlan.Side side, Kind kind, BodyDriver.@com.legend.base.Nullable WrappedSide wrapped,
             @com.legend.base.Nullable TypedSide answered, @com.legend.base.Nullable TypedSpec root,
-            Type.@com.legend.base.Nullable RelationType schema,
-            com.legend.testexecutionplan.SideShape.@com.legend.base.Nullable Print printed) {
-
-        /** A side that is no print. */
-        public PlannedSide(TestPlan.Side side, Kind kind, BodyDriver.@com.legend.base.Nullable WrappedSide wrapped,
-                @com.legend.base.Nullable TypedSide answered, @com.legend.base.Nullable TypedSpec root,
-                Type.@com.legend.base.Nullable RelationType schema) {
-            this(side, kind, wrapped, answered, root, schema, null);
-        }
+            Type.@com.legend.base.Nullable RelationType schema) {
 
         BodyDriver.WrappedSide wrappedSide() {
             return java.util.Objects.requireNonNull(wrapped, "a planned side with no plan: a constant");
@@ -234,28 +226,34 @@ public final class JudgePlans {
             java.util.function.@com.legend.base.Nullable BiFunction<TypedSpec, java.util.Set<String>,
                     TypedSpec> hook) {
         // a side a door took a print off (AGENTS.md, "the print rule", 2026-11-28) is its operand, planned as any side
-        // is; the edge's note of the print rides on the planned side to its shape, where the run hands the side's rows
-        // to the edge to print. Nothing here knows which door, or which print
-        if (value instanceof com.legend.compiler.spec.typed.TypedNativeCall marked
-                && com.legend.builtin.NativeFn.DoorsPrint.of(marked.callee().id()).isPresent()) {
-            if (!(marked.args().get(1) instanceof com.legend.compiler.spec.typed.TypedCString note)) {
-                throw new IllegalStateException("a printed side's note is a literal the door wrote");
+        // is, under the door's typed record of the print, which the plan holds as the edge's extension and the run hands
+        // to its edge with the operand's rows (TestPlan.Side.Printed). Nothing here knows which door, or which print
+        if (value instanceof com.legend.compiler.spec.typed.TypedPrinted printed) {
+            // the one place that sees both the compiler's and the plan's types (THE WALL keeps each from the other):
+            // the door's record is both, which ArchitectureTest.aDoorsPrintIsAPlanExtension holds where it is compiled
+            if (!(printed.print() instanceof com.legend.testexecutionplan.Extension print)) {
+                throw new IllegalStateException("a door's print record is no test plan extension: "
+                        + printed.print().getClass().getName());
             }
-            PlannedSide p = plannedSide(marked.args().get(0), letPrefix, specs, env, false, HostSides.Fold.NONE, hook);
+            PlannedSide p = plannedSide(printed.operand(), letPrefix, specs, env, false, HostSides.Fold.NONE, hook);
             if (p.kind() == Kind.CONSTANT) {
                 throw new com.legend.error.NotImplementedException("a printed side whose operand the compiler"
                         + " answered: nothing was fetched to print");
             }
-            // what the side answers is the marker function's own type, one function per answer
-            com.legend.testexecutionplan.SideShape.Print.Answers answers = switch (
-                    com.legend.builtin.NativeFn.DoorsPrint.of(marked.callee().id()).orElseThrow()) {
-                case TEXT -> com.legend.testexecutionplan.SideShape.Print.Answers.TEXT;
-                case LINES -> com.legend.testexecutionplan.SideShape.Print.Answers.LINES;
-                case INTEGER -> com.legend.testexecutionplan.SideShape.Print.Answers.INTEGER;
-                case BOOLEAN -> com.legend.testexecutionplan.SideShape.Print.Answers.BOOLEAN;
-            };
-            return new PlannedSide(p.side(), p.kind(), p.wrapped(), p.answered(), p.root(), p.schema(),
-                    new com.legend.testexecutionplan.SideShape.Print(answers, note.value()));
+            ExprType answers = printed.info();
+            TestPlan.Side.Printed.Answers kind = answers.multiplicity().isMany() ? TestPlan.Side.Printed.Answers.LINES
+                    : answers.type() == Type.Primitive.STRING ? TestPlan.Side.Printed.Answers.TEXT
+                    : answers.type() == Type.Primitive.INTEGER ? TestPlan.Side.Printed.Answers.INTEGER
+                    : answers.type() == Type.Primitive.BOOLEAN ? TestPlan.Side.Printed.Answers.BOOLEAN
+                    : null;
+            if (kind == null || answers.multiplicity().isMany() && answers.type() != Type.Primitive.STRING) {
+                throw new IllegalStateException("a door's print answers a String, its lines, an Integer or a Boolean,"
+                        + " not " + answers);
+            }
+            // a print of one value: an operand that holds none leaves the side empty where one value is declared
+            boolean oneValue = p.kind() == Kind.VALUES && !printed.operand().info().multiplicity().isMany();
+            return new PlannedSide(new TestPlan.Side.Printed(p.side(), kind, oneValue, print), p.kind(), p.wrapped(),
+                    p.answered(), p.root(), p.schema());
         }
         BodyDriver.PlannedValue pv = BodyDriver.planHostSide(value, letPrefix, specs, env, identity, fold, hook);
         BodyDriver.WrappedSide side = pv.side();
@@ -305,12 +303,17 @@ public final class JudgePlans {
      *  constant side's text is read back here, at planning, and checked against the compiler's value (a difference is
      *  the plan's text being wrong, raised by name). */
     static com.legend.testexecutionplan.SideShape shapeOf(PlannedSide p, com.legend.database.PlanStyle style) {
-        if (p.printed() != null) {
-            com.legend.testexecutionplan.SideShape s = shapeOf(new PlannedSide(p.side(), p.kind(), p.wrapped(),
-                    p.answered(), p.root(), p.schema()), style);
-            return new com.legend.testexecutionplan.SideShape(s.kind(), s.typeName(), s.columns(), s.templates(),
-                    s.oneCarrier(), s.scalar(), s.lower(), s.multiplicity(), s.tdsNullRoot(), s.nullableRoot(),
-                    s.listCarrier(), p.printed());
+        if (p.side() instanceof TestPlan.Side.Printed printed) {
+            // the side the judge is handed is the value the print answers: one String, Integer or Boolean, or the
+            // text's lines (the run hands it the edge's print of the operand's rows, TestRunner.printed)
+            boolean lines = printed.answers() == TestPlan.Side.Printed.Answers.LINES;
+            String type = switch (printed.answers()) {
+                case TEXT, LINES -> "String";
+                case INTEGER -> "Integer";
+                case BOOLEAN -> "Boolean";
+            };
+            return new com.legend.testexecutionplan.SideShape(com.legend.testexecutionplan.SideShape.Kind.VALUES, type,
+                    List.of(), List.of(), false, !lines, lines ? 0 : 1, lines ? "[*]" : "[1]", false, false, false);
         }
         return switch (p.kind()) {
             case CONSTANT -> {

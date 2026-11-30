@@ -228,7 +228,7 @@ final class SqlTextRuns {
         if (side == null || shape == null) {
             return null;
         }
-        if (shape.printed() != null) {
+        if (side instanceof com.legend.testexecutionplan.TestPlan.Side.Printed) {
             // (the print rule, 2026-11-29; the independent audit's finding 4: an appeal reads its side here, past the
             // run's print step, TestRunner.printedThenShaped -- it would hand the appeal the side's unprinted rows)
             throw new IllegalStateException("an appeal's side is one a compatibility door took a print off: such a"

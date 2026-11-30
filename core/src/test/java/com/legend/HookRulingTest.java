@@ -52,11 +52,13 @@ class HookRulingTest {
                     // print rule"; the edition program's step 8): four members, one per answer the plan states for the
                     // side, each typed in and out. WIDENS A HOOK THE USER RULED, on the user's word of 2026-11-29, put
                     // to them as "the one new member on the ruled hook testexec/EdgeHearing (printed)": "A9 okay makes
-                    // sense at least make it all strongly typed both ways in and out, yeah?" The product refuses each
-                    () -> productHearing().printedText("", List.of(), List.of()),
-                    () -> productHearing().printedLines("", List.of(), List.of()),
-                    () -> productHearing().printedInteger("", List.of(), List.of()),
-                    () -> productHearing().printedBoolean("", List.of(), List.of()))),
+                    // sense at least make it all strongly typed both ways in and out, yeah?" The print is the edge's typed
+                    // record since 2026-11-30 (a text note until then; the user: "Have to fix this properly in A").
+                    // The product refuses each
+                    () -> productHearing().printedText(anyPrint(), List.of(), List.of()),
+                    () -> productHearing().printedLines(anyPrint(), List.of(), List.of()),
+                    () -> productHearing().printedInteger(anyPrint(), List.of(), List.of()),
+                    () -> productHearing().printedBoolean(anyPrint(), List.of(), List.of()))),
                     // (rowAppealed, the database judge's row appeal: the member deleted with its path, NARROWS A HOOK
                     // THE USER RULED -- A4 of the compatibility program, stage A ratified by the user 2026-11-19; moved
                     // down by the user's ruling of 2026-11-19 ~20:45 ("Approved to move guards down"))
@@ -854,5 +856,11 @@ class HookRulingTest {
             }
         }
         return out;
+    }
+
+    /** A print record for the product's hearing to refuse: it reads none. */
+    private static com.legend.testexecutionplan.Extension anyPrint() {
+        return new com.legend.testexecutionplan.Extension() {
+        };
     }
 }

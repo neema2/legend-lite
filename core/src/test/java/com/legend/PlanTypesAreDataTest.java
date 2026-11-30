@@ -274,15 +274,9 @@ class PlanTypesAreDataTest {
                     // (HostJudgment$Rendered's aForm, eForm and form: the judgment deleted 2026-11-29, the edition
                     // program's step 8 -- a relation's text is a String, compared by the equality)
                     "HostJudgment$RowArg$Literal.carrier", "HostJudgment$SideFacts.declared",
-                    // (SideShape$Print.note -- SideShape.printed until 2026-11-29, when the side's print became a
-                    // record that also states what it answers, the user's "strongly typed both ways in and out" --
-                    // 2026-11-28, the edition program's step 8, "the print rule": the edge's note
-                    // of a print a door took off the side -- the print's form by name, and the literal arguments
-                    // of the string functions the PROGRAM wrote after it, as written (a replace's two texts, a
-                    // startsWith's prefix: the program's own values, whatever words they hold), joined by a
-                    // separator; made and read by edge.PrintedSides alone. A code with its values: no sentence of
-                    // lite's)
-                    "SideShape$Column.type", "SideShape$Print.note", "SideShape.multiplicity", "SideShape.typeName",
+                    // (SideShape$Print.note: gone 2026-11-30 with the print's text note, the edition program's step 8,
+                    // part A -- a printed side is TestPlan.Side.Printed, the print the edge's typed extension)
+                    "SideShape$Column.type", "SideShape.multiplicity", "SideShape.typeName",
                     "SqlDdl$ColumnType$Scaled.kind", "SqlDdl$ColumnType$Sized.kind", "SqlExpr$Tagged$Candidate.kind",
                     "SqlExpr$TaggedList$Channel.kind", "SqlExpr$WindowCall$Frame$Bound$IntervalFollowing.unit",
                     "SqlExpr$WindowCall$Frame$Bound$IntervalPreceding.unit", "SqlSource$RawSql.writtenFor",

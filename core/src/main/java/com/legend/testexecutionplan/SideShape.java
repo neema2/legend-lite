@@ -29,23 +29,10 @@ import java.util.Objects;
  * @param listCarrier      a VALUES side whose type is a list carrier (a List instance holds its list as one value)
  *                         (its refusal of no rows under a required bound is the run's record, worded by each audience
  *                         after the run: stage B's B1, 2026-11-20, errors as records; until then {@code sizeWords}, worded at planning)
- * @param printed          the side is one a compatibility door took a print off (AGENTS.md, "the print rule",
- *                         2026-11-28): what the print answers and the edge's own note of it ({@link Print}); the run
- *                         hands the side's rows and the note to its edge before the rows are shaped, and the side
- *                         the judge is handed is of the type the print answers. Null for every other side, and
- *                         always under lite's own rules
  */
 public record SideShape(Kind kind, String typeName, List<Column> columns, List<Column> templates, boolean oneCarrier,
         boolean scalar, long lower, String multiplicity, boolean tdsNullRoot, boolean nullableRoot,
-        boolean listCarrier, @Nullable Print printed) {
-
-    /** A side that is no print. */
-    public SideShape(Kind kind, String typeName, List<Column> columns, List<Column> templates, boolean oneCarrier,
-            boolean scalar, long lower, String multiplicity, boolean tdsNullRoot, boolean nullableRoot,
-            boolean listCarrier) {
-        this(kind, typeName, columns, templates, oneCarrier, scalar, lower, multiplicity, tdsNullRoot, nullableRoot,
-                listCarrier, null);
-    }
+        boolean listCarrier) {
 
     public SideShape {
         Objects.requireNonNull(kind, "kind");
@@ -53,23 +40,6 @@ public record SideShape(Kind kind, String typeName, List<Column> columns, List<C
         Objects.requireNonNull(multiplicity, "multiplicity");
         columns = List.copyOf(columns);
         templates = List.copyOf(templates);
-    }
-
-    /** A print a door took off a side: what it answers -- the door's marker function says, one per answer
-     *  ({@code builtin.NativeFn.DoorsPrint}) -- and the edge's own note of which print it was, a code and the literal
-     *  arguments of the string functions the program wrote after it, made and read by the edge alone
-     *  ({@code edge.PrintedSides}). Typed both ways (the user, 2026-11-29: "at least make it all strongly typed both
-     *  ways in and out"): the plan states the answer's type, and the run asks its edge for exactly that
-     *  ({@code testexec.EdgeHearing}'s four members). */
-    public record Print(Answers answers, String note) {
-        public Print {
-            Objects.requireNonNull(answers, "answers");
-            Objects.requireNonNull(note, "note");
-        }
-
-        /** What a printed side answers: the text, the text's lines or pieces, or the Integer or Boolean the string
-         *  functions after the print answer. */
-        public enum Answers { TEXT, LINES, INTEGER, BOOLEAN }
     }
 
     /** The five forms a side's rows are shaped as. */

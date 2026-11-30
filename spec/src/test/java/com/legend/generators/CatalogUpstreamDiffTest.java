@@ -285,7 +285,10 @@ class CatalogUpstreamDiffTest {
     // print's operand under one of them, typed as what the side answers, so the test planner plans the operand as
     // any side and the run's edge prints its typed rows; never lowered. Upstream has the prints (toString, toCSV)
     // and no such name
-    private static final int NOT_UPSTREAM_MAX = 106;
+    // 106 -> 102 (2026-11-30, the edition program's step 8, part A, a shrink: the four markers are deleted -- a print a
+    // door takes off a side is a node of the typed tree, compiler.spec.typed.TypedPrinted, its record the edge's,
+    // which the user ruled the right fix for the text note the markers carried: "Have to fix this properly in A")
+    private static final int NOT_UPSTREAM_MAX = 102;
     private static final int MISSING_MAX = 191;
     private static final int UNREADABLE_MAX = 16;
 

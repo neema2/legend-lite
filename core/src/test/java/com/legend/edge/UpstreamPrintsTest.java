@@ -88,19 +88,27 @@ class UpstreamPrintsTest {
         return null;
     }
 
-    /** The marker calls anywhere in {@code q}'s body. */
-    private static List<TypedNativeCall> markers(com.legend.TypedQuery q) {
-        List<TypedNativeCall> out = new java.util.ArrayList<>();
+    /** The door's prints anywhere in {@code q}'s body. */
+    private static List<com.legend.compiler.spec.typed.TypedPrinted> markers(com.legend.TypedQuery q) {
+        List<com.legend.compiler.spec.typed.TypedPrinted> out = new java.util.ArrayList<>();
         java.util.ArrayDeque<TypedSpec> work = new java.util.ArrayDeque<>(q.body());
         while (!work.isEmpty()) {
             TypedSpec n = work.pop();
-            if (n instanceof TypedNativeCall c
-                    && com.legend.builtin.NativeFn.DoorsPrint.of(c.callee().id()).isPresent()) {
-                out.add(c);
+            if (n instanceof com.legend.compiler.spec.typed.TypedPrinted p) {
+                out.add(p);
             }
             work.addAll(n.children());
         }
         return out;
+    }
+
+    /** What a door's print answers, by its type: TEXT, LINES, INTEGER or BOOLEAN. */
+    private static String answers(com.legend.compiler.spec.typed.TypedPrinted p) {
+        com.legend.compiler.element.type.ExprType t = p.info();
+        return t.multiplicity().isMany() ? "LINES"
+                : t.type() == com.legend.compiler.element.type.Type.Primitive.STRING ? "TEXT"
+                : t.type() == com.legend.compiler.element.type.Type.Primitive.INTEGER ? "INTEGER"
+                : t.type() == com.legend.compiler.element.type.Type.Primitive.BOOLEAN ? "BOOLEAN" : t.toString();
     }
 
     @Test
@@ -128,13 +136,13 @@ class UpstreamPrintsTest {
         com.legend.TypedQuery typed = typed(ctx, "|let r = " + REL + "; assertEquals('x', $r->toString());");
         com.legend.TypedQuery marked = UpstreamPrints.marked(typed);
         assertSame(typed.body().get(0), marked.body().get(0), "the let as written");
-        List<TypedNativeCall> ms = markers(marked);
+        List<com.legend.compiler.spec.typed.TypedPrinted> ms = markers(marked);
         assertEquals(1, ms.size());
-        TypedNativeCall m = ms.get(0);
-        assertEquals(com.legend.builtin.Pure.Lite.PRINTED_TEXT, m.callee().qualifiedName());
-        assertTrue(m.args().get(0) instanceof com.legend.compiler.spec.typed.TypedVariable v && v.name().equals("r"),
-                "the operand read in place: " + m.args().get(0));
-        assertTrue(m.args().get(1) instanceof TypedCString, "the edge's note, a literal");
+        com.legend.compiler.spec.typed.TypedPrinted m = ms.get(0);
+        assertEquals("TEXT", answers(m));
+        assertTrue(m.operand() instanceof com.legend.compiler.spec.typed.TypedVariable v && v.name().equals("r"),
+                "the operand read in place: " + m.operand());
+        assertTrue(m.print() instanceof PrintedSides.Print, "the edge's typed record of the print");
         assertEquals(com.legend.compiler.element.type.Type.Primitive.STRING, m.info().type());
         assertNull(first(marked), "no print left in the body");
     }
@@ -149,10 +157,10 @@ class UpstreamPrintsTest {
         com.legend.TypedQuery marked = UpstreamPrints.marked(typed);
         assertSame(typed.body().get(1), marked.body().get(1), "the printing let as written");
         assertTrue(marked.body().get(1) instanceof TypedLet);
-        List<TypedNativeCall> ms = markers(marked);
+        List<com.legend.compiler.spec.typed.TypedPrinted> ms = markers(marked);
         assertEquals(1, ms.size());
-        assertTrue(ms.get(0).args().get(0) instanceof com.legend.compiler.spec.typed.TypedVariable v
-                && v.name().equals("r"), "the let's own operand: " + ms.get(0).args().get(0));
+        assertTrue(ms.get(0).operand() instanceof com.legend.compiler.spec.typed.TypedVariable v
+                && v.name().equals("r"), "the let's own operand: " + ms.get(0).operand());
     }
 
     @Test
@@ -168,7 +176,7 @@ class UpstreamPrintsTest {
         assertTrue(marked.body().get(1) instanceof TypedLet own && own.name().startsWith("printedOperand"),
                 "bound right before the print's let: " + marked.body().get(1));
         assertSame(typed.body().get(1), marked.body().get(2), "the print's let as written");
-        assertTrue(markers(marked).get(0).args().get(0) instanceof com.legend.compiler.spec.typed.TypedVariable v
+        assertTrue(markers(marked).get(0).operand() instanceof com.legend.compiler.spec.typed.TypedVariable v
                 && v.name().startsWith("printedOperand"));
         try (java.sql.Connection c = com.legend.testbackend.TestBackends.platform().open()) {
             // both rows: the table as it was where the print stands, not the one filtered after it
@@ -197,15 +205,15 @@ class UpstreamPrintsTest {
     void theMarkerByItsAnswer() {
         com.legend.compiler.element.ModelContext ctx = ctx();
         String let = "|let r = " + REL + "; ";
-        assertEquals(com.legend.builtin.Pure.Lite.PRINTED_TEXT, markers(UpstreamPrints.marked(typed(ctx,
+        assertEquals("TEXT", answers(markers(UpstreamPrints.marked(typed(ctx,
                 let + "assertEquals('x', $r->toString()->replace('\\n', ',')->trim());"))).get(0)
-                .callee().qualifiedName());
-        assertEquals(com.legend.builtin.Pure.Lite.PRINTED_INTEGER, markers(UpstreamPrints.marked(typed(ctx,
-                let + "assertEquals(3, $r->toString()->length());"))).get(0).callee().qualifiedName());
-        assertEquals(com.legend.builtin.Pure.Lite.PRINTED_BOOLEAN, markers(UpstreamPrints.marked(typed(ctx,
-                let + "assert($r->toString()->startsWith('#TDS'));"))).get(0).callee().qualifiedName());
-        assertEquals(com.legend.builtin.Pure.Lite.PRINTED_LINES, markers(UpstreamPrints.marked(typed(ctx,
-                let + "assertEquals(['x'], $r->toString()->split('\\n'));"))).get(0).callee().qualifiedName());
+                ));
+        assertEquals("INTEGER", answers(markers(UpstreamPrints.marked(typed(ctx,
+                let + "assertEquals(3, $r->toString()->length());"))).get(0)));
+        assertEquals("BOOLEAN", answers(markers(UpstreamPrints.marked(typed(ctx,
+                let + "assert($r->toString()->startsWith('#TDS'));"))).get(0)));
+        assertEquals("LINES", answers(markers(UpstreamPrints.marked(typed(ctx,
+                let + "assertEquals(['x'], $r->toString()->split('\\n'));"))).get(0)));
         // an assert of an equality with a print on one side: the assertEquals it means, its print marked
         com.legend.TypedQuery meant = UpstreamPrints.marked(typed(ctx, let + "assert($r->toString() == 'x');"));
         assertEquals(com.legend.builtin.NativeFn.Verdict.ASSERT_EQUALS, com.legend.builtin.NativeFn.Verdict.of(
@@ -259,12 +267,12 @@ class UpstreamPrintsTest {
                 "|" + GROUPED + " assertEquals('#TDS\n   name,n\n   A,1\n   B,1\n#', $g->toString());"));
         assertEquals(com.legend.builtin.NativeFn.Verdict.ASSERT_SAME_ELEMENTS, com.legend.builtin.NativeFn.Verdict.of(
                 com.legend.compiler.spec.typed.Calls.calleeIdOf(marked.body().get(1))).orElseThrow());
-        assertEquals(com.legend.builtin.Pure.Lite.PRINTED_LINES, markers(marked).get(0).callee().qualifiedName());
+        assertEquals("LINES", answers(markers(marked).get(0)));
         // under another assert it is printed as any side is, in the order its own statement returns its rows
         com.legend.TypedQuery eq = UpstreamPrints.marked(typed(ctx, "|" + GROUPED + " assertEq('x', $g->toString());"));
         assertEquals(com.legend.builtin.NativeFn.Verdict.ASSERT_EQ, com.legend.builtin.NativeFn.Verdict.of(
                 com.legend.compiler.spec.typed.Calls.calleeIdOf(eq.body().get(1))).orElseThrow());
-        assertEquals(com.legend.builtin.Pure.Lite.PRINTED_TEXT, markers(eq).get(0).callee().qualifiedName());
+        assertEquals("TEXT", answers(markers(eq).get(0)));
         // an assertEquals that carries a message: the same, its message kept (the user, 2026-11-29: "A6 okay")
         com.legend.TypedQuery messaged = UpstreamPrints.marked(typed(ctx,
                 "|" + GROUPED + " assertEquals('#TDS\n   name,n\n   A,1\n   B,1\n#', $g->toString(), 'the groups');"));
@@ -281,7 +289,7 @@ class UpstreamPrintsTest {
                 + " assertEquals('#TDS,   name,n,   A,x,1,   B,1,#', $g->toString()->replace('\\n', ','));"));
         assertEquals(com.legend.builtin.NativeFn.Verdict.ASSERT_EQUALS, com.legend.builtin.NativeFn.Verdict.of(
                 com.legend.compiler.spec.typed.Calls.calleeIdOf(uncut.body().get(1))).orElseThrow());
-        assertEquals(com.legend.builtin.Pure.Lite.PRINTED_TEXT, markers(uncut).get(0).callee().qualifiedName());
+        assertEquals("TEXT", answers(markers(uncut).get(0)));
     }
 
     @Test
@@ -335,12 +343,12 @@ class UpstreamPrintsTest {
     void eachRowsText() throws Exception {
         com.legend.compiler.element.ModelContext ctx = ctx();
         String let = "|let r = " + REL + "; ";
-        assertEquals(com.legend.builtin.Pure.Lite.PRINTED_LINES, markers(UpstreamPrints.marked(typed(ctx,
+        assertEquals("LINES", answers(markers(UpstreamPrints.marked(typed(ctx,
                 let + "assertEquals(['1,A', '2,B'], $r.rows->map(x | $x.values->makeString(',')));"))).get(0)
-                .callee().qualifiedName());
-        assertEquals(com.legend.builtin.Pure.Lite.PRINTED_TEXT, markers(UpstreamPrints.marked(typed(ctx,
+                ));
+        assertEquals("TEXT", answers(markers(UpstreamPrints.marked(typed(ctx,
                 let + "assertEquals('1,A~2,B', $r.rows->map(x | $x.values->makeString(','))->makeString('~'));")))
-                .get(0).callee().qualifiedName());
+                .get(0)));
         try (java.sql.Connection c = com.legend.testbackend.TestBackends.platform().open()) {
             for (String body : List.of(
                     let + "assertEquals(['1,A', '2,B'], $r.rows->map(x | $x.values->makeString(',')));",
@@ -426,26 +434,21 @@ class UpstreamPrintsTest {
 
     @Test
     @DisplayName("the audit of 2026-11-30: a written print a split cuts is its pieces, written as a list; an assert that"
-            + " compares in order over a printed list whose rows have no defined order is left as written where the"
-            + " planner refuses it by name (the other side holds more than one value), and printed where it does not")
+            + " compares in order over a printed list is left as written only where the planner refuses the order it"
+            + " reads; a split of one text is an order the program defines, printed")
     void theAuditsTwoDoorCases() throws Exception {
         com.legend.compiler.element.ModelContext ctx = ctx();
         try (java.sql.Connection c = com.legend.testbackend.TestBackends.platform().open()) {
             run(UpstreamPrints.marked(typed(ctx, "|assertEquals(['1', '5'], 1.5->toString()->split('.'));")), c);
         }
-        // two values on the other side: the planner refuses the order it would read, so the door leaves it for that
-        com.legend.TypedQuery notEquals = typed(ctx, "|" + GROUPED
-                + " assertNotEquals(['x', 'y'], $g->toString()->split('\n'));");
-        assertSame(notEquals, UpstreamPrints.marked(notEquals));
-        try (java.sql.Connection c = com.legend.testbackend.TestBackends.platform().open()) {
-            com.legend.error.ModelException refused = assertThrows(com.legend.error.ModelException.class,
-                    () -> run(UpstreamPrints.marked(notEquals), c));
-            assertTrue(refused.getMessage().contains("order is not defined"), refused.getMessage());
+        // a split of one text is an order the program defines (the text's own), so the planner refuses neither and
+        // the door prints both: one value on the other side, or several (the audit of the audit's fixes, 2026-11-30, 1:
+        // the door leaves a side as written only where the planner refuses the order it reads)
+        for (String golden : List.of("['x']", "['x', 'y']")) {
+            com.legend.TypedQuery notEquals = typed(ctx, "|" + GROUPED + " assertNotEquals(" + golden
+                    + ", $g->toString()->split('\n'));");
+            assertEquals(1, markers(UpstreamPrints.marked(notEquals)).size(), golden);
         }
-        // one value on the other side: an ordered and an order-free comparison agree, so the side is printed
-        com.legend.TypedQuery oneValue = typed(ctx, "|" + GROUPED
-                + " assertNotEquals(['x'], $g->toString()->split('\n'));");
-        assertEquals(1, markers(UpstreamPrints.marked(oneValue)).size());
     }
 
     @Test

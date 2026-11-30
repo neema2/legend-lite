@@ -97,27 +97,27 @@ final class Appeals implements com.legend.testexec.EdgeHearing {
     // side answers
 
     @Override
-    public String printedText(String note, List<com.legend.executionplan.ExecutionPlan.Column> columns,
-            List<List<Object>> rows) {
-        return PrintedSides.text(note, columns, rows);
+    public String printedText(com.legend.testexecutionplan.Extension print,
+            List<com.legend.executionplan.ExecutionPlan.Column> columns, List<List<Object>> rows) {
+        return PrintedSides.text(print, columns, rows);
     }
 
     @Override
-    public List<String> printedLines(String note, List<com.legend.executionplan.ExecutionPlan.Column> columns,
-            List<List<Object>> rows) {
-        return PrintedSides.lines(note, columns, rows);
+    public List<String> printedLines(com.legend.testexecutionplan.Extension print,
+            List<com.legend.executionplan.ExecutionPlan.Column> columns, List<List<Object>> rows) {
+        return PrintedSides.lines(print, columns, rows);
     }
 
     @Override
-    public long printedInteger(String note, List<com.legend.executionplan.ExecutionPlan.Column> columns,
-            List<List<Object>> rows) {
-        return PrintedSides.integer(note, columns, rows);
+    public long printedInteger(com.legend.testexecutionplan.Extension print,
+            List<com.legend.executionplan.ExecutionPlan.Column> columns, List<List<Object>> rows) {
+        return PrintedSides.integer(print, columns, rows);
     }
 
     @Override
-    public boolean printedBoolean(String note, List<com.legend.executionplan.ExecutionPlan.Column> columns,
-            List<List<Object>> rows) {
-        return PrintedSides.truth(note, columns, rows);
+    public boolean printedBoolean(com.legend.testexecutionplan.Extension print,
+            List<com.legend.executionplan.ExecutionPlan.Column> columns, List<List<Object>> rows) {
+        return PrintedSides.truth(print, columns, rows);
     }
 
     @Override
