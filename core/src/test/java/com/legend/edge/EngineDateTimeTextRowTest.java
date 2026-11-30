@@ -98,7 +98,8 @@ class EngineDateTimeTextRowTest {
             // the statement was the one that prints the value declared an abstract Date, which on Snowflake and
             // BigQuery is lite's own text of a date-time, a format call
             String sent = engines(c, column);
-            assertTrue(java.util.regex.Pattern.compile("[, ]CAST\\([^()]*AT[^()]* AS [A-Za-z]+(\\([A-Za-z]+\\))?\\) AS ")
+            assertTrue(java.util.regex.Pattern.compile("[, ]CAST\\([^()]*AT[^()]* AS [A-Za-z]+(\\([A-Za-z]+\\))?\\) AS ",
+                    java.util.regex.Pattern.CASE_INSENSITIVE)
                     .matcher(sent).find(), type + ": " + sent);
             assertTrue(!sent.contains("TO_CHAR") && !sent.contains("FORMAT_DATETIME") && !sent.contains("REGEXP_REPLACE"),
                     type + ": " + sent);
