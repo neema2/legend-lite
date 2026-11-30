@@ -747,3 +747,11 @@ legend-engine writes no check for these, so the database answers. Lite raises Pu
   space there (register S444).
 - **What to do:** nothing for text whose ends are spaces. Where a store's text ends with a tab or a line break, lite's
   route trims it and legend-engine's database does not.
+
+### 33. A text joined over a group, in an order the query does not give (the edition program's step 8, B9, 2026-11-30)
+- **You write** `->groupBy(..., agg(x|$x.name, y|$y->joinStrings('*')), ...)` with no sort before the join.
+- **legend-engine** sends the database's `group_concat` with no order: on H2 the rows' insertion order, which upstream's
+  test goldens record.
+- **Lite** sends the same, with no order it was not asked for: the database's own. On DuckDB the pieces can come in
+  another order than H2's (`GS-Mod-S2*GS-Mod-S1` where the golden says `GS-Mod-S1*GS-Mod-S2`).
+- **What to do:** sort the group's values before joining them where the order matters. Register S446.

@@ -2676,10 +2676,10 @@ junit_test(
     size = "medium",
     # the product's guards (F's census line A5, 2026-11-17): every guardrail but the boundary's own, which read the
     # edge's jars and run in :guardrails_edge -- so this target carries no edge library and reads no edge jar. What the
-    # guards read (P3-05, A11): the declared source list (its files ride in its runfiles), the one single file (the
-    # second, edge/PureText.java for TestLaneOrderGuardrailTest's switch pin: 2026-11-30, part B's B9 (the user: "okay
-    # lets fail that test - seems like a bad test to depend on without ordering"): the scan-order imitation deleted)
-    # and the product's jars
+    # guards read (P3-05, A11): the declared source list (its files ride in its runfiles), one single file, and the
+    # product's jars (a second single file, edge/PureText.java for TestLaneOrderGuardrailTest's switch pin, went with
+    # the scan-order imitation: 2026-11-30, part B's B9, the user: "okay lets fail that test - seems like a bad test to
+    # depend on without ordering")
     data = [
         "BUILD.bazel",
         "edge_tests.bzl",

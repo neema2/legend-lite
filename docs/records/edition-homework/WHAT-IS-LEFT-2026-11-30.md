@@ -54,7 +54,7 @@ out of the product core, the print rule's carrier with them. Two things from 202
    multisets (register S131) and a sort's ties left free (A12), much of it may be unneeded; a test that reads a place in
    unordered rows (`at(0)`, `first()`) still leans on it. A measured step: delete it, see which tests move, keep only
    what is truly needed, each kept case named. *(BURNDOWN B9.)*
-   **[~] Built on `claude/step8-b9b` (2026-11-30):** measured with the imitation off, 897 of the 898 DuckDB corpus tests
+   **[~] Built on `claude/step8-part-b-next` (2026-11-30):** measured with the imitation off, 897 of the 898 DuckDB corpus tests
    it changed a statement of still pass; the one that does not, `testMilestoningQueryWithGroupByFilterWithMilestoning`
    (a `joinStrings('*')` over a group whose order its query does not define), fails on DuckDB by the user's ruling that
    day ("okay lets fail that test - seems like a bad test to depend on without ordering"; register S446, DuckDB's fail

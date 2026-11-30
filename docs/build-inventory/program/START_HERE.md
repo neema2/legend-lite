@@ -286,7 +286,7 @@ the corpus. A compiler change must rerun the six passes and compare them with a 
    aside, e.g. to `runs/homework/<phase>/judges_base/judge_<pass>/`.
 2. After the change, build them again (check the outputs' times: a cached result is not a rerun).
 3. Compare the RESULT files, not the logs: the rosters (`*-fail-roster.txt`, `*-skipped-roster.txt`), the registers
-   (`*-engine-order-register.txt`, `*-unordered-register.txt`, `*-database-engine-order-register.txt`), the ledgers
+   (`*-unordered-register.txt`; the engine-order registers were deleted 2026-11-30 with part B's B9), the ledgers
    (`judge-host.tsv`, `judge-database.tsv`) and `verdict.txt`, 22 files in all. Compare their sorted lines without
    comment lines (`evidence/phase3/compare_judges.py <baseline dir> bazel-bin/spec` does it). Logs (`host.log`, `database.log`) differ by timings; ignore them. (The SQL the executor sends,
    seen only with `-Dlegend.diagnostics=dump-sql`, may renumber the reflection rows' function ids when the world
