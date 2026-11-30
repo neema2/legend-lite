@@ -975,10 +975,22 @@ junit_test(
 
 test_suite(
     name = "core_tests",
-    # + the tests of compatibility/test-runner's classes, core's edge tests until step 9's S7 (2026-11-30): every gate
-    # that ran them runs them still
-    tests = [":core_tests_" + p for p in _CORE_TEST_PACKAGES + ["root"]] +
-            [":core_edge_tests", ":core_edge_tests_as_legend_engine", "//compatibility/test-runner:tests"],
+    # the product's own tests alone (step 9's audit, finding 2, 2026-11-30): the edge's tests, whose library reaches the
+    # test runner and the harness, are :edge_tests' below, so this suite's closure names no target of //test-runner or
+    # //compatibility
+    tests = [":core_tests_" + p for p in _CORE_TEST_PACKAGES + ["root"]],
+    visibility = ["//gates:__pkg__"],
+)
+
+# THE EDGE'S TESTS (step 9's audit, finding 2, 2026-11-30): the tests of the compatibility edge's product half that run
+# a test body through the test runner (their library depends on //test-runner and //compatibility/test-harness), and
+# the tests of compatibility/test-runner's classes (core's edge tests until step 9's S7). Taken out of :core_tests so
+# that suite is the product's alone; the gate's core suite lists this one beside it, so every gate that ran them runs
+# them still. What is left to move: the edge's tests that need the test runner go to compatibility/ (the plan's
+# PROGRESS block).
+test_suite(
+    name = "edge_tests",
+    tests = [":core_edge_tests", ":core_edge_tests_as_legend_engine", "//compatibility/test-runner:tests"],
     visibility = ["//gates:__pkg__"],
 )
 

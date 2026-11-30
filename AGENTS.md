@@ -420,16 +420,32 @@ Recover legacy sources via git history (last present at tag-commit
 
 **Three folders since step 9 (2026-11-30, `docs/records/step-9-PLAN-2026-11-28.md`):** `core/` is the product: the
 compiler, the planner, exec, the dialects, the server, the compatibility edge's product half, and the product's own
-tests (`//core:core_tests`, `//core:guardrails`, `//core:census`), which build and run without the other two
-(`tools/deps/CoreTestsReachNoTestMachineryTest`). `test-runner/` is the test runner, built on the core: the test
-planner (`testplan`), the test plan (`testexecutionplan`), the test's run (`testexec`), the Pure test runner (`test`),
-the test body's door (`TestExecution`, `ExecuteOptions`) and their tests. `compatibility/` is the test machinery under
-the compatibility rules: `compatibility/test-runner` (running a legend-engine project's own tests, its service test
-runner) and `compatibility/test-harness` (the SQL-text replay referee, the appeals, the corpus's harness hooks). The
-core reaches neither (`ArchitectureTest.theCoreReachesNoTestMachinery`); no shipped artifact carries them
-(`tools/deps/ShippedArtifactsHoldNoTestMachineryTest`). A file is placed by what it is: product code in `core/`, the
-machinery that runs a Pure test body in `test-runner/`, what exists to run legend-engine's tests or judge against its
-text in `compatibility/`. What is left of step 9 is in the plan's PROGRESS block.
+tests. `test-runner/` is the test runner, built on the core: the test planner (`testplan`), the test plan
+(`testexecutionplan`), the test's run (`testexec`), the Pure test runner (`test`), the test body's door
+(`TestExecution`, `ExecuteOptions`) and their tests. `compatibility/` is the test machinery under the compatibility
+rules: `compatibility/test-runner` (running a legend-engine project's own tests, its service test runner) and
+`compatibility/test-harness` (the SQL-text replay referee, the appeals, the corpus's harness hooks). A file is placed
+by what it is: product code in `core/`, the machinery that runs a Pure test body in `test-runner/`, what exists to run
+legend-engine's tests or judge against its text in `compatibility/`. What is measured, and no more (step 9's audit,
+2026-11-30):
+- **The core's classes reach no test runner class**: `ArchitectureTest.theCoreReachesNoTestMachinery` judges the
+  core's own jars (`//core:core_jars`) against the test runner's packages. The compatibility edge's product half
+  (`//core:edge`) is not in those jars; it is held by its build: its dependencies name no library of `//test-runner`
+  or `//compatibility`, and no other `//core` library does either (Bazel refuses an import a target's dependencies
+  do not carry).
+- **The product's test targets reach neither folder**: the closure of the product's test targets
+  (`//core:product_test_targets_closure`, which leaves out the targets tagged `edge_test`) names no target of
+  `//test-runner` or `//compatibility` (`tools/deps/CoreTestsReachNoTestMachineryTest`). `//core:core_tests` is the
+  product's tests alone; the edge's tests that run a test body through the test runner are `//core:edge_tests`, a
+  suite of their own, still in `core/src/test` until they move to `compatibility/`.
+- **No shipped artifact carries the test runner or the harness**: `tools/deps/ShippedArtifactsHoldNoTestMachineryTest`,
+  and every harness target is `testonly`.
+- **The guards still read all three folders' sources as data**: `//core:guardrails` and `//core:census` take the
+  moved folders' sources in their runfiles (`_MOVED_READS` in `core/BUILD.bazel`), so a guard keeps judging a file
+  wherever it moved; three of the jar-reading guards run again over the test runner's jars
+  (`//test-runner:guardrails`, `-Dlegend.guard.subject=test-runner`).
+
+What is left of step 9 is in the plan's PROGRESS block.
 
 ## Pipeline — 11 steps, one driver
 
