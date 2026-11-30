@@ -665,6 +665,8 @@ legend_java_library(
             "src/test/java/com/legend/leansql/*.java",
             # the census's reader of a dialect's tree is :lean_sql_baseline_lib's (E-4, 2026-11-12)
             "src/test/java/com/legend/sql/dialect/PassedTrees.java",
+            # the proof that a door writes no presentation SQL is :door_parity_lib's (A10 of step 8, 2026-11-30)
+            "src/test/java/com/legend/doorparity/*.java",
             # the keyed expansion's one fixture is :keyed_expansion_conformance_test's alone: it reads the fixture
             # (the C final audit's H8, 2026-11-12)
             "src/test/java/com/legend/exec/KeyedExpansionConformanceTest.java",
@@ -3293,6 +3295,27 @@ legend_java_library(
         ":test_backends",
         "//json",
         "//testing",
+    ],
+)
+
+# THE PROOF THAT A COMPATIBILITY DOOR WRITES NO PRESENTATION SQL (A10 of step 8, part B, round 1, 2026-11-30): a test
+# body planned, with no database, in its door's style and in the product's, the statements compared, a difference
+# explained only by the door's named rows (DoorParity). The corpus's and PCT's runs of it are their packages' own
+# (//spec:door_parity_corpus_<lane>, //pct:door_parity_pct).
+legend_java_library(
+    name = "door_parity_lib",
+    # test code, as core_tests_lib, not yet written to the null discipline (Bazel workplan P1-20)
+    nullaway = False,
+    testonly = True,
+    visibility = [
+        "//pct:__pkg__",
+        "//spec:__pkg__",
+    ],
+    srcs = glob(["src/test/java/com/legend/doorparity/*.java"]),
+    deps = [
+        ":core",
+        "//json",
+        "@maven_test//:org_junit_jupiter_junit_jupiter_api",
     ],
 )
 

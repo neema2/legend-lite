@@ -2068,6 +2068,96 @@ final class ArchitectureTest {
                         + " goes is taken off");
     }
 
+    /**
+     * ONE PRINTER PER FORMAT (A10 (b) of step 8, part B, round 1, 2026-11-30; AGENTS.md, the print rule: "Java at the
+     * edge prints upstream's text from the typed rows with the edge's one printer per format"). A value's own spelling
+     * is upstream's Java runtime's (the text rule, item 2): a Float's digits, a Decimal's scale, a date-time's
+     * precision. At the edge exactly the classes named here spell a value with the JDK's own spellers -- a double's or
+     * a float's text, a BigDecimal's, a java.time value's or a formatter's, a StringBuilder's append of a double -- each
+     * named with the format it is the printer of: exact both ways, so a second printer of a format (a class that spells
+     * a Float its own way beside {@code PureValueText}) fails here until it is named with a reason, and one that stops
+     * is taken off. Beside it, {@link #legendEnginesResultJsonHasOneCellWriter}.
+     *
+     * <p>What it holds: a direct call of a JDK speller from the compiled class. What it does not: a printer that
+     * spells a value by hand (digit by digit) -- the reviewer's; and the product's own spellings, which are the
+     * database's or the result writers' (the text rule, item 2), outside the edge.
+     */
+    private static final java.util.Map<String, String> EDGE_VALUE_SPELLERS = java.util.Map.ofEntries(
+            java.util.Map.entry("com.legend.edge.PureValueText",
+                    "legend-pure's text of a value: a Float's digits, a Decimal's, a date-time's (the print rule)"),
+            java.util.Map.entry("com.legend.edge.Presenter",
+                    "legend-engine's JSON of a cell: pure/v1's answer and the walk's one cell writer"));
+
+    /** The JDK's spellers of a value: a call of one writes the value's text. */
+    private static boolean spellsAValue(com.tngtech.archunit.core.domain.JavaCall<?> call) {
+        String owner = call.getTargetOwner().getFullName();
+        String name = call.getTarget().getName();
+        java.util.List<String> params = call.getTarget().getRawParameterTypes().stream()
+                .map(com.tngtech.archunit.core.domain.JavaClass::getName).toList();
+        boolean aDouble = params.equals(java.util.List.of("double")) || params.equals(java.util.List.of("float"));
+        return switch (owner) {
+            case "java.lang.Double", "java.lang.Float" -> name.equals("toString");
+            case "java.lang.String" -> name.equals("valueOf") && aDouble;
+            case "java.lang.StringBuilder" -> (name.equals("append") || name.equals("insert"))
+                    && (params.contains("double") || params.contains("float"));
+            case "java.math.BigDecimal" -> name.equals("toPlainString") || name.equals("toString")
+                    || name.equals("toEngineeringString");
+            case "java.time.format.DateTimeFormatter" -> name.equals("format");
+            case "java.time.Instant", "java.time.LocalDate", "java.time.LocalDateTime", "java.time.LocalTime",
+                 "java.time.OffsetDateTime", "java.time.ZonedDateTime", "java.time.OffsetTime" ->
+                    name.equals("toString") || name.equals("format");
+            default -> false;
+        };
+    }
+
+    @Test
+    void theEdgesValueSpellersAreItsNamedPrinters() {
+        java.util.Map<String, java.util.Set<String>> spellers = new java.util.TreeMap<>();
+        for (com.tngtech.archunit.core.domain.JavaClass c : CORE_AND_EDGE_CLASSES) {
+            if (!c.getPackageName().equals("com.legend.edge")) {
+                continue;
+            }
+            for (com.tngtech.archunit.core.domain.JavaCall<?> call : c.getCallsFromSelf()) {
+                if (spellsAValue(call)) {
+                    spellers.computeIfAbsent(topLevel(c), k -> new java.util.TreeSet<>())
+                            .add(call.getTargetOwner().getSimpleName() + "." + call.getTarget().getName());
+                }
+            }
+        }
+        org.junit.jupiter.api.Assertions.assertEquals(new java.util.TreeSet<>(EDGE_VALUE_SPELLERS.keySet()),
+                spellers.keySet(), "the edge's classes that spell a value with the JDK's spellers, each the one printer"
+                        + " of its format (ArchitectureTest.EDGE_VALUE_SPELLERS; A10 (b)): a new one is a second printer,"
+                        + " named with a reason or folded into its format's printer; one that stops is taken off."
+                        + " Measured: " + spellers);
+    }
+
+    /** LEGEND-ENGINE'S RESULT JSON HAS ONE CELL WRITER (A10 (b), 2026-11-30): a cell of legend-engine's result JSON is
+     *  written by {@code Presenter.engine}/{@code writeEngine} alone, and they are called by exactly the classes named
+     *  here, each with what it writes (exact both ways). */
+    private static final java.util.Map<String, String> ENGINE_CELL_WRITER_CALLERS = java.util.Map.ofEntries(
+            java.util.Map.entry("com.legend.edge.PureV1Writer",
+                    "pure/v1's answer, streamed as legend-engine's server writes it"),
+            java.util.Map.entry("com.legend.edge.PrintedSides",
+                    "the result JSON a test's walk reads (B8a): the frame written as a tree, its cells by the one writer"));
+
+    @Test
+    void legendEnginesResultJsonHasOneCellWriter() {
+        java.util.Set<String> callers = new java.util.TreeSet<>();
+        for (com.tngtech.archunit.core.domain.JavaClass c : CORE_AND_EDGE_CLASSES) {
+            for (com.tngtech.archunit.core.domain.JavaCall<?> call : c.getCallsFromSelf()) {
+                if (call.getTargetOwner().getFullName().equals("com.legend.edge.Presenter")
+                        && (call.getTarget().getName().equals("engine")
+                                || call.getTarget().getName().equals("writeEngine"))
+                        && !topLevel(c).equals("com.legend.edge.Presenter")) {
+                    callers.add(topLevel(c));
+                }
+            }
+        }
+        org.junit.jupiter.api.Assertions.assertEquals(new java.util.TreeSet<>(ENGINE_CELL_WRITER_CALLERS.keySet()),
+                callers, "the callers of legend-engine's one JSON cell writer, Presenter.engine (A10 (b)): a new one"
+                        + " is named with what it writes; one that stops is taken off");
+    }
+
     @Test
     void noEdgeClassRewritesTheProductsSql() {
         noClasses()

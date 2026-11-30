@@ -134,6 +134,8 @@ legend_java_library(
         # the corpus's product-SQL size baseline measures with the product set's rule (LeanSqlCorpusTest; E3,
         # 2026-11-12)
         "//core:lean_sql_baseline_lib",
+        # A10's proof, the corpus's run (2026-11-30)
+        "//core:door_parity_lib",
         "//testing",
         # CorpusOne runs a corpus pass through JUnitAction
         "//tools/junit",
@@ -273,6 +275,40 @@ corpus_lane(
         "-Xmx4096m",
     ],
     main_class = "com.legend.rcorpus.LeanSqlCorpusTest",
+    tags = ["manual"],
+    runtime_deps = [":spec_tests_lib"],
+) for lane in ["duckdb", "h2"]]
+
+# A10 OF STEP 8 (part B, round 1, 2026-11-30): THE PROOF THAT THE CORPUS'S DOOR WRITES NO PRESENTATION SQL. Every corpus
+# body planned, with no database, in its door's style (ENGINE_TESTS) and in the product's; a difference no row of the
+# door's table names is a finding, the findings pinned in rcorpus/door-parity-<lane>.tsv (DoorParityCorpusTest);
+# re-pin with bazel run //spec:update_door_parity_corpus_<lane>. Planning only.
+[junit_test(
+    name = "door_parity_corpus_" + lane,
+    memory_mb = 4096,
+    data = _CORPUS_INPUTS,
+    jvm_flags = ["-Drcorpus.backend=" + lane],
+    runtime_deps = [":spec_tests_lib"],
+    select = ["--select-class=com.legend.rcorpus.DoorParityCorpusTest"],
+    upstream = True,
+    visibility = ["//gates:__pkg__"],
+) for lane in ["duckdb", "h2"]]
+
+[legend_java_binary(
+    name = "update_door_parity_corpus_" + lane,
+    testonly = True,
+    data = _INPUTS + UPSTREAM_TREES,
+    jvm_flags = [
+        "-Drcorpus.backend=" + lane,
+        "-Dlegend.engine.root.rlocation=$(rlocationpath @legend_engine_src//:pom.xml)",
+        "-Dlegend.pure.root.rlocation=$(rlocationpath @legend_pure_src//:pom.xml)",
+        "-Duser.timezone=GMT",
+        "-Duser.language=en",
+        "-Duser.country=US",
+        "-Dfile.encoding=UTF-8",
+        "-Xmx4096m",
+    ],
+    main_class = "com.legend.rcorpus.DoorParityCorpusTest",
     tags = ["manual"],
     runtime_deps = [":spec_tests_lib"],
 ) for lane in ["duckdb", "h2"]]

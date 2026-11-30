@@ -1,0 +1,87 @@
+// Copyright 2026 Legend Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package com.legend.rcorpus;
+
+import com.legend.Compiler;
+import com.legend.doorparity.DoorParity;
+import com.legend.doorparity.DoorParityPins;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * THE PROOF THAT THE CORPUS'S DOOR WRITES NO PRESENTATION SQL (A10 of step 8, part B, round 1; {@link DoorParity}):
+ * every corpus body, as the corpus's runner admits it ({@code UpstreamPrints.marked(UpstreamTestBodies.admitted(...))},
+ * as {@link LeanSqlCorpusTest} plans it, G11), planned with no database in its door's style
+ * ({@code PureText.ENGINE_TESTS}: legend-engine's own tests' edition, the corpus's door) and in the product's, under
+ * the host judge both. The bodies whose two plans differ where no row of the door's table explains it are pinned in
+ * {@code rcorpus/door-parity-<lane>.tsv} ({@link DoorParityPins}): a new one fails, and so does one that went away
+ * (re-pin with {@code bazel run //spec:update_door_parity_corpus_<lane>}, the unexplained list read and dated in the
+ * commit). The other verdicts' counts are recorded in the file, not held.
+ */
+@Tag("heavy")
+class DoorParityCorpusTest {
+
+    /** The pins' file in the source tree, this lane's. */
+    static String pins() {
+        return "spec/src/test/resources/rcorpus/door-parity-" + MinimalCorpus.BACKEND.type().name().toLowerCase(
+                java.util.Locale.ROOT) + ".tsv";
+    }
+
+    /** Every corpus body compared. */
+    static List<DoorParity.Result> measure() throws IOException {
+        MinimalCorpus corpus = new MinimalCorpus();
+        com.legend.ExecuteOptions door = options().withStyle(com.legend.edge.PureText.ENGINE_TESTS);
+        com.legend.ExecuteOptions product = options();
+        List<DoorParity.Result> out = new ArrayList<>();
+        for (com.legend.test.PureTests.TestCase t : corpus.tests()) {
+            com.legend.TypedQuery admitted;
+            com.legend.TypedQuery own;
+            try {
+                var resolved = Compiler.resolveQuery(List.copyOf(t.fn().body()), t.imports(), corpus.context());
+                admitted = com.legend.edge.UpstreamPrints.marked(com.legend.edge.UpstreamTestBodies.admitted(
+                        Compiler.queryResolved(corpus.context(), resolved)));
+                own = Compiler.queryResolved(corpus.context(), resolved);
+                admitted.body();
+            } catch (RuntimeException e) {
+                out.add(new DoorParity.Result(t.fqn(), DoorParity.Verdict.DOOR_REFUSES, List.of(), List.of(),
+                        List.of(), e.getClass().getSimpleName()));
+                continue;
+            }
+            out.add(DoorParity.compare(t.fqn(), admitted, own, MinimalCorpus.RUNTIME, door, product));
+        }
+        return out;
+    }
+
+    /** The corpus's planning options under the host judge, the product's style (a door's is given by
+     *  {@code withStyle}): its resource store, as its run has, so a body that loads a CSV plans its load. */
+    private static com.legend.ExecuteOptions options() {
+        return new com.legend.ExecuteOptions(com.legend.testexecutionplan.NoEdge.NONE,
+                com.legend.executionplan.DataStores.resources(Corpus.RELATIONAL.getParent().getParent()),
+                java.util.Set.of()).withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.HOST);
+    }
+
+    @Test
+    void theCorpusDoorWritesNoSqlItsRowsDoNotName() throws Exception {
+        DoorParityPins.hold(measure(), DoorParityCorpusTest.class.getResourceAsStream(
+                "/rcorpus/door-parity-" + MinimalCorpus.BACKEND.type().name().toLowerCase(java.util.Locale.ROOT)
+                        + ".tsv"), pins(), "bazel run //spec:update_door_parity_corpus_<lane>");
+    }
+
+    /** {@code bazel run //spec:update_door_parity_corpus_<lane>}: the lane's pins and findings written again. */
+    public static void main(String[] args) throws IOException {
+        String workspace = System.getenv("BUILD_WORKSPACE_DIRECTORY");
+        if (workspace == null) {
+            throw new IllegalStateException("run it with bazel run //spec:update_door_parity_corpus_<lane>");
+        }
+        long t0 = System.nanoTime();
+        List<DoorParity.Result> results = measure();
+        DoorParityPins.write(results, Path.of(workspace, pins()));
+        System.out.println(DoorParityPins.summary(results) + " in " + (System.nanoTime() - t0) / 1_000_000 + " ms");
+    }
+}

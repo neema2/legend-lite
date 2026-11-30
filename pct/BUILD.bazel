@@ -4,7 +4,7 @@
 # Every upstream jar is a TEST input from @maven_upstream: core never sees one.
 
 load("//tools/junit:defs.bzl", "junit_test")
-load("//tools/java:defs.bzl", "legend_java_library")
+load("//tools/java:defs.bzl", "legend_java_binary", "legend_java_library")
 load("//tools/mariadb:defs.bzl", "EMBEDDED_MARIADB_COMPATIBLE")
 load("//tools/mysql:defs.bzl", "EMBEDDED_MYSQL_COMPATIBLE")
 load("//tools/clickhouse:defs.bzl", "EMBEDDED_CLICKHOUSE_COMPATIBLE")
@@ -109,6 +109,8 @@ legend_java_library(
         # the edge's test harness (2026-11-26, the edition program's step 9, slice 1: out of //core:edge): channel B's
         # recorder (CompatEdge) and run hook (AppealRun), and the plan's codec for the edge's records
         "//core:edge_harness",
+        # A10's proof, PCT's run (2026-11-30)
+        "//core:door_parity_lib",
         "//core:test_backends",
         "//testing",
         "@maven_test//:org_junit_jupiter_junit_jupiter_api",
@@ -726,6 +728,39 @@ _LANE_LEDGER = "src/test/java/org/finos/legend/lite/pct/Test_LegendLite_%s_%sFun
 # stage A ratified by the user 2026-11-19): it ran channel B under -Dpct.channelb.judge=HOST because the lanes above ran
 # BOTH; under rule 4 of the rules of record every compatibility lane is judged by the host alone, so its targets were the
 # lanes above run twice.
+
+# A10 OF STEP 8 (part B, round 1, 2026-11-30): THE PROOF THAT LEGEND-PURE'S DOOR WRITES NO PRESENTATION SQL, ON PCT.
+# Every channel B body of the five suites planned, with no database, in legend-pure's style (UPSTREAM) and in the
+# product's; a difference no row of the door's table names is a finding, the findings pinned in
+# channelb/door-parity-pct.tsv (DoorParityPctTest); re-pin with bazel run //pct:update_door_parity_pct. Planning only.
+junit_test(
+    name = "door_parity_pct",
+    memory_mb = 3072,
+    select = ["--select-class=org.finos.legend.lite.pct.channelb.DoorParityPctTest"],
+    upstream = True,
+    runtime_deps = [
+        ":pct_tests_lib",
+        "//core:drivers",
+    ],
+)
+
+legend_java_binary(
+    name = "update_door_parity_pct",
+    testonly = True,
+    data = UPSTREAM_TREES,
+    jvm_flags = [
+        "-Dlegend.engine.root.rlocation=$(rlocationpath @legend_engine_src//:pom.xml)",
+        "-Dlegend.pure.root.rlocation=$(rlocationpath @legend_pure_src//:pom.xml)",
+        "-Duser.timezone=GMT",
+        "-Xmx3072m",
+    ],
+    main_class = "org.finos.legend.lite.pct.channelb.DoorParityPctTest",
+    tags = ["manual"],
+    runtime_deps = [
+        ":pct_tests_lib",
+        "//core:drivers",
+    ],
+)
 
 # the ledger matches a failure's full text, never its clipped display (ChannelBLedgerTest, 2026-11-15)
 junit_test(

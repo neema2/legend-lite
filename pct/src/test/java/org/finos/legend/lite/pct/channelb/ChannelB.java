@@ -256,13 +256,20 @@ public final class ChannelB {
         }
         // the running test, by its function's full name: the diagnostics name the test they report from
         System.setProperty("legend.test.current", fqn);
+        BodyVisitor visitor = visitor();
+        if (visitor != null) {
+            // planning only (A10's proof, 2026-11-30): the body handed to the visitor, no database opened
+            ValueSpecification resolved;
+            try {
+                resolved = resolved(fd, body, module, ctx);
+            } catch (RuntimeException e) {
+                return new Outcome(fqn, Status.ERROR, e.getClass().getSimpleName() + ": " + first(words(e)));
+            }
+            visitor.visit(fqn, ctx, resolved);
+            return new Outcome(fqn, Status.PASS, "");
+        }
         try (Connection conn = org.finos.legend.lite.pct.extension.PctBackend.connect()) {
-            var lambda = new LambdaFunction(List.of(), body);
-            var imports = module.model().elementImports().get(com.legend.model.FunctionId.of(fd).qualified());
-            ValueSpecification resolved = imports == null
-                    ? NameResolver.resolveQuery(lambda)
-                    : NameResolver.resolveQueryIn(lambda, imports,
-                            ctx.resolutionUniverse());
+            ValueSpecification resolved = resolved(fd, body, module, ctx);
             // ONE universe with channel A (PctExecuteNative): the PCT runs
             // with no feature flag (A3, 2026-11-19; S130) — the flag is the lowering's, so channel
             // B's identity adapter carries it the same way
@@ -292,6 +299,62 @@ public final class ChannelB {
                     e.getClass().getSimpleName() + ": " + first(words(e)),
                     e.getClass().getSimpleName() + ": " + flat(words(e)));
         }
+    }
+
+    /** {@code body}, the test's with its adapter eliminated, as one lambda resolved in the test's imports. */
+    private static ValueSpecification resolved(FunctionDefinition fd, List<ValueSpecification> body,
+            Compiler.ParsedModule module, ModelContext ctx) {
+        var lambda = new LambdaFunction(List.of(), body);
+        var imports = module.model().elementImports().get(com.legend.model.FunctionId.of(fd).qualified());
+        return imports == null
+                ? NameResolver.resolveQuery(lambda)
+                : NameResolver.resolveQueryIn(lambda, imports,
+                        ctx.resolutionUniverse());
+    }
+
+    /** A test body handed to a planning-only caller in place of its run (A10's proof, 2026-11-30): its test, the
+     *  model and the body resolved, as {@link #run} discovers them. */
+    @FunctionalInterface
+    interface BodyVisitor {
+        void visit(String fqn, ModelContext ctx, ValueSpecification resolved);
+    }
+
+    /** The visitor this thread's {@link #run} hands each body to in place of running it, or none. */
+    private static final ThreadLocal<BodyVisitor> VISITOR = new ThreadLocal<>();
+
+    private static @com.legend.base.Nullable BodyVisitor visitor() {
+        return VISITOR.get();
+    }
+
+    /** {@code suite} run with each body handed to {@code visitor}, planning only, no database opened. */
+    static List<Outcome> visiting(BodyVisitor visitor, java.util.concurrent.Callable<List<Outcome>> suite)
+            throws Exception {
+        VISITOR.set(visitor);
+        try {
+            return suite.call();
+        } finally {
+            VISITOR.remove();
+        }
+    }
+
+    /** {@code resolved} typed as the compatibility rules' run admits it (legend-pure's door, the print door), or
+     *  under lite's own setting with nothing read yet ({@code door} false): A10's two halves. */
+    static com.legend.TypedQuery typedAt(ModelContext ctx, ValueSpecification resolved, boolean door) {
+        com.legend.TypedQuery typed = com.legend.Compiler.queryResolved(ctx, resolved);
+        return door ? com.legend.edge.UpstreamPrints.marked(com.legend.edge.UpstreamTestBodies.admittedForPure(typed))
+                : typed;
+    }
+
+    /** Channel B's options under the compatibility rules (legend-pure's door) and the same with the product's style
+     *  and no edge (A10's product half): the host judge both. */
+    static com.legend.ExecuteOptions doorOptions() {
+        return COMPAT_OPTIONS;
+    }
+
+    static com.legend.ExecuteOptions productOptions() {
+        return com.legend.ExecuteOptions.NONE
+                .withOptions(java.util.Set.of(com.legend.platform.PlanOption.DETERMINISTIC_AS_OF))
+                .withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.HOST);
     }
 
     /** E-5d, the PCT half (the design doc's §5.9; ruled with E-5, 2026-11-13): the suite's JUDGE statements -- each
