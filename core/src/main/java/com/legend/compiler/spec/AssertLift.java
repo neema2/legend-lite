@@ -1,7 +1,7 @@
 // Copyright 2026 Legend Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-package com.legend.testplan;
+package com.legend.compiler.spec;
 
 import com.legend.builtin.NativeFn;
 import com.legend.compiler.element.type.ExprType;
@@ -26,7 +26,6 @@ import java.util.List;
  * {@code assertEquals(1, 1); let ok = true; assert($ok);}). Planning only: a rewrite of the typed body, nothing
  * evaluated.
  */
-// the compiler's (com.legend.compiler.spec) until step 9's S9, 2026-11-30: the test planner's alone
 public final class AssertLift {
 
     private AssertLift() {
