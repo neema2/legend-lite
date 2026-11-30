@@ -37,6 +37,10 @@ import java.util.TreeSet;
  * programs, each a register row, and write no SQL of their own: a print taken off is planned as its operand on both
  * sides.
  *
+ * <p>THE DOOR MAY SEND LESS, NEVER MORE. A door whose statements are each one the product's plan sends, in order, writes
+ * no SQL of its own ({@link Verdict#FEWER}): what it leaves out it does in Java at the edge (a SQL text legend-engine's
+ * tests compare is judged there, not by a statement). Every comparison below asks this, not equality.
+ *
  * <p>A DIFFERENCE IS EXPLAINED ONLY BY THE DOOR'S EDITION. Where the two plans' statements differ, the difference is
  * attributed to the parts of the door's style that write it: the body is planned again in the door's style with
  * parts of it answering as the product's style answers -- its dialect, its graph keys' spelling, its judging of
@@ -62,7 +66,10 @@ public final class DoorParity {
     public enum Verdict {
         /** The door's plan sends the product's statements. */
         IDENTICAL,
-        /** They differ, and the door's named rows (or its comparison functions) account for the difference. */
+        /** The door sends fewer statements, each of them one the product's plan sends, in order: work the product does
+         *  in a statement the door does in Java at the edge (a SQL text judged there), and nothing the door writes. */
+        FEWER,
+        /** They differ, and the door's edition (its stamps, its table's rows) accounts for the difference. */
         EXPLAINED,
         /** They differ where no row of the door's table is asked: SQL the door writes that no row names. */
         UNEXPLAINED,
@@ -119,6 +126,10 @@ public final class DoorParity {
         if (doorSql.equals(productSql)) {
             return new Result(test, Verdict.IDENTICAL, List.of(), List.of(), List.of(), "");
         }
+        if (writesNothingMore(doorSql, productSql)) {
+            return new Result(test, Verdict.FEWER, List.of(), List.of(), List.of(),
+                    doorSql.size() + " of the product's " + productSql.size() + " statements");
+        }
         PlanStyle style = doorOptions.planning().style();
         // the door's plan observed: the forms its style is asked for, each row its table names and each check it
         // leaves out
@@ -140,7 +151,7 @@ public final class DoorParity {
         parts.add(EDITION);
         parts.add(ROWS);
         List<String> allProduct = plannedOrRefused(door, runtime, doorOptions, style, Set.copyOf(parts));
-        if (!productSql.equals(allProduct)) {
+        if (!writesNothingMore(allProduct, productSql)) {
             return new Result(test, Verdict.UNEXPLAINED, List.copyOf(observed.asked), doorSql, productSql,
                     "beyond the style: the door's plan with every part of its style the product's still differs: "
                             + firstDifference(allProduct, productSql));
@@ -151,7 +162,7 @@ public final class DoorParity {
         for (String part : parts) {
             Set<String> without = new java.util.LinkedHashSet<>(needed);
             without.remove(part);
-            if (productSql.equals(plannedOrRefused(door, runtime, doorOptions, style, without))) {
+            if (writesNothingMore(plannedOrRefused(door, runtime, doorOptions, style, without), productSql)) {
                 needed = without;
             }
         }
@@ -182,6 +193,22 @@ public final class DoorParity {
         } catch (RuntimeException e) {
             return List.of("<refused: " + refusal(e) + ">");
         }
+    }
+
+    /** Whether {@code door}'s statements are each one of {@code product}'s, in order: the door writes no statement the
+     *  product's plan does not send (it may send fewer: work done in Java at the edge). */
+    static boolean writesNothingMore(List<String> door, List<String> product) {
+        int at = 0;
+        for (String statement : door) {
+            while (at < product.size() && !product.get(at).equals(statement)) {
+                at++;
+            }
+            if (at == product.size()) {
+                return false;
+            }
+            at++;
+        }
+        return true;
     }
 
     /** Where two plans' statements first differ, each side's statement there cut short. */
