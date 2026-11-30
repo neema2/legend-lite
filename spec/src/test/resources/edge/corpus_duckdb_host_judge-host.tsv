@@ -3148,8 +3148,7 @@ meta::relational::tests::milestoning::businessdate::testMilestoningFiltersPreser
 meta::relational::tests::milestoning::businessdate::testMilestoningFiltersPreservedInTdsJoinWithConcatenate	1	meta::pure::functions::asserts::assertEquals	PASS
 meta::relational::tests::milestoning::businessdate::testMilestoningQueryWithAggProjectWithMilestoneFilter	0	meta::pure::functions::asserts::assertEquals	PASS
 meta::relational::tests::milestoning::businessdate::testMilestoningQueryWithAggProjectWithMilestoneFilter	1	meta::relational::functions::sqlQueryToString::h2::assertEqualsH2Compatible	PASS
-meta::relational::tests::milestoning::businessdate::testMilestoningQueryWithGroupByFilterWithMilestoning	0	meta::pure::functions::asserts::assertEquals	PASS
-meta::relational::tests::milestoning::businessdate::testMilestoningQueryWithGroupByFilterWithMilestoning	1	meta::relational::functions::sqlQueryToString::h2::assertEqualsH2Compatible	PASS
+meta::relational::tests::milestoning::businessdate::testMilestoningQueryWithGroupByFilterWithMilestoning	0	meta::pure::functions::asserts::assertEquals	FAIL	AssertFailed: expected: "ProductName2,GS-Mod-S1*GS-Mod-S2", actual: "ProductName2,GS-Mod-S2*GS-Mod-S1"
 meta::relational::tests::milestoning::businessdate::testMilestoningQueryWithMilestoneFilterANdDifferentDatesOnTypeAndProperty	0	meta::pure::functions::asserts::assertEquals	PASS
 meta::relational::tests::milestoning::businessdate::testMilestoningQueryWithMilestoneFilterANdDifferentDatesOnTypeAndProperty	1	meta::pure::functions::asserts::assertEquals	PASS
 meta::relational::tests::milestoning::businessdate::testMilestoningQueryWithMilestoneFilterANdDifferentDatesOnTypeAndProperty	2	meta::relational::functions::sqlQueryToString::h2::assertEqualsH2Compatible	PASS
