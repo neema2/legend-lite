@@ -13,72 +13,64 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * THE LIFT: A PRINTED TEXT, LEGEND-PURE'S, READ BEFORE THE BODY (B3 step 2b of the compatibility program;
- * the user's rulings of 2026-11-24: B2's Q8 needs no plan fact -- "I thought we already have mechanism for this";
- * a print followed by {@code replace} is one printing step -- "do the replace in java too"; and option (B),
- * substitution before planning -- "Great let's do it!"). Upstream's test bodies compare a relation's own text --
- * {@code $rel->toString()}, legend-engine's {@code meta::relational::tests::csv::toCSV(...)}, either followed by
- * {@code replace} calls with literal arguments -- against goldens legend-pure's printer wrote. Lite's product prints a
- * relation its own way (B2a); legend-pure's text is the edge's alone, written in Java from typed rows (B2's printer).
- * So a compatibility harness passes a typed body through {@link #read} once its setups have run and before it is
- * planned: each printed side's relation is read as a query of its own -- the lets before it and the relation -- through
- * lite's public test door on the body's own session ({@link Reads}), the rows printed by the
- * printer, the print's tail applied in Java ({@link PrintTail}: the replaces, and since the edition program's step 8,
- * 2026-11-26, the other calls of its closed set), and the answer substituted for the side as a literal -- a String, or
- * the Integer or Boolean the tail's last step answers; lite's judge then compares at the assert's own place, by lite's
- * rules. Since step 8 a Float's {@code toString} is read the same way where it is a LAST STEP: the side is an assert's
- * own argument (with its tail), nowhere else -- a Float's text the program goes on computing with (joined, in a let, in
- * a list, under a call outside the tail's set) is left to the database, as tenet 1 says (the user's amendment of
- * 2026-11-25; the independent review of this slice, 2026-11-26: the first draft read a value side wherever it stood,
- * which no ruling covers). A relation's printed side is read wherever it stands outside a lambda, as since step 2b.
- * A side whose relation reads a name no earlier let binds (a
- * lambda's parameter) is left as written. A body that writes (its facts' effects) is left as written: its writes could
- * change what a read before it sees (the design review's gate, 2026-11-24).
+ * THE PRINT RULE AT A TEST BODY'S DOOR (AGENTS.md, "the print rule"; the user, 2026-11-28: "we strip toString and
+ * toCSV off the end of everything and then plan exactly like lite would plan nothing different and then get typed
+ * results back to the host java judge that would then print all the presentation stuff in java"). Upstream's test
+ * bodies compare a text upstream printed -- {@code $rel->toString()}, legend-engine's
+ * {@code meta::relational::tests::csv::toCSV(...)}, a TDS's {@code csv}, a Float's {@code toString()}, each followed by
+ * string functions of the closed list ({@link PrintTail}) -- with a golden. Lite's product prints its own text, so a
+ * compatibility harness passes a typed body through {@link #marked} before it is planned:
  *
- * <p>A printed relation whose order the program does not define (a store read with no sort, past a grouping, a join,
- * a union) prints in the database's order: where an {@code assertEquals} compares it with a golden, the assert becomes
- * an explicit {@code assertSameElements} of the two texts' lines (B3 step 4's printed tables; upstream compared their
- * lines as a multiset, register S131); anywhere else it is left as written.
+ * <ul>
+ *   <li><b>the print is taken off.</b> Where a print is an assert's own argument, where it stands or through the
+ *       {@code let} it is bound to, the argument becomes the door's print of its OPERAND ({@code TypedPrinted}, which
+ *       holds the edge's typed record of which print it was and which string functions followed,
+ *       {@link PrintedSides.Print}), typed as what it stands for: a text, its lines, or the Integer or Boolean the
+ *       tail's last step answers. The operand reads the body's own lets; one
+ *       reached through a let is bound to a let of its own placed before the print's let ({@code operandAt});
+ *       nothing is inlined or run;</li>
+ *   <li><b>the rest is lite's.</b> The test planner plans the operand as it plans any side
+ *       ({@code testplan.JudgePlans.plannedSide}); where the run shapes the sides for the host judge it hands the
+ *       side's typed rows to the edge, which prints them ({@code testexec.EdgeHearing}'s four {@code printed...}
+ *       members, one per answer; {@link PrintedSides}); the host judge then judges the assert it was given.</li>
+ * </ul>
  *
- * <p>The printer is the edge's one printer of legend-pure's table text (B2b's S1, {@link PureRelationTextWriter}).
+ * <p>A LITERAL's print ({@code 134.21e6->toString()}) is written here: a fact of the program, nothing fetched.
+ *
+ * <p>A printed table whose row order the program does not define (a store read with no sort, past a grouping, a join,
+ * a union) arrives in the database's order. Where an {@code assertEquals} compares it with a golden written as
+ * literals, the assert becomes {@code assertSameElements} of the golden's lines and the side's lines (B3 step 4's
+ * printed tables: upstream compared such a text's lines as a multiset, register S131), its message kept where it
+ * carries one. Under any other assert it is printed as any side is, its rows in the order the side's own statement
+ * returns them (until 2026-11-29 it was left as written, lite's text of the same rows: a leftover of the read before
+ * the body, whose second reading could arrive in another order than the body's own; one statement has one order).
+ *
+ * <p>An {@code assert} of an equality with a print on one side ({@code assert($t->toString() == '...')}) is the
+ * {@code assertEquals} it means, and is marked as one ({@link #comparisonItMeans}).
+ *
+ * <p>Left as written, lite's own text (the print rule's one recorded difference): a print inside a lambda (its own
+ * scope, and it may never run), and a print in the MIDDLE of a computation -- passed to a function the test calls,
+ * under a function outside the closed list, joined to a computed text.
+ *
+ * <p>Until 2026-11-28 a printed side was READ BEFORE THE BODY: a second program computed the table, Java printed it and
+ * the text was pasted back as a literal (B3 step 2b). That ran each printed table twice and needed guards for every way
+ * the second reading could differ from the body's own (a body that writes, a clock, a draw, a pick from unordered
+ * rows). It is deleted: nothing is run in order to print.
  */
 public final class UpstreamPrints {
 
     private UpstreamPrints() {
     }
 
-    /** A query run on the body's session through lite's public test door, its answer written to the output: the
-     *  harness's reader (the runner's {@code com.legend.test.Audience.Reads}, which this library does not see). */
-    @FunctionalInterface
-    public interface Reads {
-        void read(com.legend.TypedQuery query, com.legend.result.Output answer);
-    }
+    /** The prefix of the names an assert's arguments are written under while the door rebuilds it (its expected and
+     *  actual sides, its message's parts), each put back in place as its typed node ({@code withSides}). */
+    private static final String OPERAND = "printedRows";
 
-    /** The printer of a printed side ({@link PrintedRelations.Side}, B2's one rule for a print): its relation's rows
-     *  read by {@code read} through {@code reads}, printed; null where it prints no such side (left as written). */
-    @FunctionalInterface
-    public interface Printer {
-        @com.legend.base.Nullable Object print(PrintedRelations.Side side, com.legend.TypedQuery read, Reads reads);
-
-        /** No printer: no side is substituted. */
-        Printer NONE = (side, read, reads) -> null;
-    }
-
-    /** The edge's printer: legend-pure's text of the rows (or the value) the read answers, the tail applied (B2b's
-     *  S1, {@link PureRelationTextWriter}: one writer per read, the database's typed cells in; out, legend-pure's text
-     *  or what the tail's last step answers). */
-    static final Printer PRINTER = (side, read, reads) -> {
-        Object[] text = new Object[1];
-        reads.read(read, new com.legend.result.Output.Rows(
-                new PureRelationTextWriter(side.form(), side.tail(), t -> text[0] = t)));
-        return java.util.Objects.requireNonNull(text[0], "the printer wrote no text");
-    };
-
-    /** {@code e} read as a printed side: a relation's print or, where {@code lastStep} (the side is an assert's own
-     *  argument) and the harnesses being legend-pure's own runs of the test's code, a value's
-     *  ({@link PrintedRelations#side(TypedSpec, boolean)}). */
-    private static PrintedRelations.@com.legend.base.Nullable Side side(TypedSpec e, boolean lastStep) {
-        return PrintedRelations.side(e, lastStep);
+    /** {@code e} read as a print the edge writes ({@link PrintedRelations#side(TypedSpec, boolean, List)}: a
+     *  relation's, or with {@code values} a value's). */
+    private static PrintedRelations.@com.legend.base.Nullable Side side(TypedSpec e, boolean values,
+            List<TypedSpec> lets) {
+        return PrintedRelations.side(e, values, lets);
     }
 
     /** Whether {@code n} is an assert: a call whose arguments are sides a judge compares. */
@@ -87,52 +79,76 @@ public final class UpstreamPrints {
                 com.legend.compiler.spec.typed.Calls.calleeIdOf(n)).isPresent();
     }
 
-    /** The answer a printed side's read gave, as the literal put in its place: the text, or the Integer or Boolean its
-     *  tail's last step answers ({@link PrintTail#answers}). */
+    /** A literal's print as the literal put in its place: the text, or the Integer or Boolean its tail's last step
+     *  answers ({@link PrintTail#answers}). */
     private static TypedSpec literal(Object answer, com.legend.compiler.element.type.ExprType info) {
         return switch (answer) {
             case String s -> new TypedCString(s, info);
             case Long l -> new com.legend.compiler.spec.typed.TypedCInteger(l, info);
             case Boolean b -> new com.legend.compiler.spec.typed.TypedCBoolean(b, info);
-            default -> throw new IllegalStateException("a printed side answers a String, an Integer or a Boolean, not "
-                    + answer.getClass().getSimpleName());
+            // a final split's pieces (the audit of 2026-11-30, finding 2: 1.5->toString()->split('.') raised here)
+            case List<?> pieces -> {
+                List<TypedSpec> texts = new ArrayList<>(pieces.size());
+                com.legend.compiler.element.type.ExprType one = com.legend.compiler.element.type.ExprType.one(
+                        com.legend.compiler.element.type.Type.Primitive.STRING);
+                for (Object piece : pieces) {
+                    texts.add(new TypedCString((String) piece, one));
+                }
+                yield new com.legend.compiler.spec.typed.TypedCollection(texts, info);
+            }
+            default -> throw new IllegalStateException("a printed side answers a String, a list of them, an Integer or a"
+                    + " Boolean, not " + answer.getClass().getSimpleName());
         };
     }
 
-    /** {@code typed} with each printed side read, printed and substituted (above); the query itself where nothing is,
-     *  or where the body {@code writes} (its facts' effects, the caller's: the test door states them). */
-    public static com.legend.TypedQuery read(com.legend.TypedQuery typed, boolean writes, Reads reads) {
-        return read(typed, writes, reads, PRINTER);
-    }
+    /** The body as it is rebuilt: the statements so far, the lets among them in order, and each let's place. */
+    private static final class Rebuilt {
+        final List<TypedSpec> out = new ArrayList<>();
+        final List<TypedSpec> lets = new ArrayList<>();
+        final List<Integer> letAt = new ArrayList<>();
+        final Set<String> names = new java.util.HashSet<>();
+        boolean changed;
+        int fresh;
 
-    /** {@link #read(com.legend.TypedQuery, Reads)} with {@code printer}. */
-    static com.legend.TypedQuery read(com.legend.TypedQuery typed, boolean writes, Reads reads,
-            Printer printer) {
-        List<TypedSpec> body = typed.body();
-        if (writes || !anyPrinted(body)) {
-            return typed;
-        }
-        List<TypedSpec> out = new ArrayList<>(body.size());
-        List<TypedSpec> lets = new ArrayList<>();
-        boolean changed = false;
-        for (TypedSpec statement : body) {
-            TypedSpec r = substituted(statement, false, typed, lets, reads, printer);
-            changed |= r != statement;
-            out.add(r);
-            if (r instanceof TypedLet) {
-                lets.add(r);
+        void add(TypedSpec statement) {
+            out.add(statement);
+            if (statement instanceof TypedLet) {
+                lets.add(statement);
+                letAt.add(out.size() - 1);
             }
         }
-        return changed ? typed.withBody(out) : typed;
     }
 
-    /** Whether any statement of {@code body} holds a printed side (a value's counted wherever it stands: the walk
-     *  that follows reads only the ones at an assert's argument). */
+    /** {@code typed} with each print that is an assert's own argument taken off (above); the query itself where
+     *  there is none. */
+    public static com.legend.TypedQuery marked(com.legend.TypedQuery typed) {
+        List<TypedSpec> body = typed.body();
+        if (!anyPrinted(body)) {
+            return typed;
+        }
+        Rebuilt b = new Rebuilt();
+        for (TypedSpec statement : body) {
+            if (statement instanceof TypedLet let) {
+                b.names.add(let.name());
+            }
+        }
+        for (TypedSpec statement : body) {
+            TypedSpec r = markedStatement(statement, typed, b);
+            b.changed |= r != statement;
+            b.add(r);
+        }
+        return b.changed ? typed.withBody(b.out) : typed;
+    }
+
+    /** Whether any statement of {@code body} holds a print (a value's counted wherever it stands: the walk that
+     *  follows marks only the ones at an assert's argument). A side is read through the body's lets, as the walk reads
+     *  it. */
     static boolean anyPrinted(List<TypedSpec> body) {
+        List<TypedSpec> lets = body.stream().filter(TypedLet.class::isInstance).toList();
         java.util.ArrayDeque<TypedSpec> work = new java.util.ArrayDeque<>(body);
         while (!work.isEmpty()) {
             TypedSpec n = work.pop();
-            if (side(n, true) != null) {
+            if (side(n, true, lets) != null) {
                 return true;
             }
             work.addAll(n.children());
@@ -140,241 +156,485 @@ public final class UpstreamPrints {
         return false;
     }
 
-    /** {@code n} with each printed side whose relation the lets before it can read replaced by its answer; an
-     *  {@code assertEquals} of a golden text and a printed relation whose order the program does not define made
-     *  {@link #unordered}. {@code assertArgument}: {@code n} is an assert's own argument, where a value's print is a
-     *  last step. */
-    private static TypedSpec substituted(TypedSpec n, boolean assertArgument, com.legend.TypedQuery typed,
-            List<TypedSpec> lets, Reads reads, Printer printer) {
-        // a lambda's body is its own scope (its parameters and lets may shadow the body's lets) and may never run (an
-        // if's branch, assertError's): a print inside one is left as written (the review of step 2b's M1, 2026-11-24)
-        if (n instanceof com.legend.compiler.spec.typed.TypedLambda) {
-            return n;
-        }
-        TypedSpec u = unordered(n, typed, lets, reads, printer);
-        if (u != null) {
-            return u;
-        }
-        PrintedRelations.Side p = side(n, assertArgument);
-        if (p != null) {
-            // a relation whose order the program does not define arrives in the database's order: its text is compared
-            // line by line in any order where an assertEquals compares it with a golden (above), and left as written
-            // anywhere else
-            if (!readable(p.relation(), lets) || incidental(p, lets)) {
-                return n;
+    /** The sides of an assert of {@code verdict}: its first arguments, the ones a judge compares. What follows is the
+     *  caller's message and its values, read only where the assert fails and never printed here. */
+    private static int sidesOf(com.legend.builtin.NativeFn.Verdict verdict) {
+        return switch (verdict) {
+            // no assert: its relation is printed by the product's own rule
+            case TO_CSV -> 0;
+            case ASSERT, ASSERT_FALSE, ASSERT_EMPTY, ASSERT_NOT_EMPTY -> 1;
+            case ASSERT_EQUALS, ASSERT_NOT_EQUALS, ASSERT_SAME_ELEMENTS, ASSERT_SIZE, ASSERT_JSON_STRINGS_EQUAL,
+                    ASSERT_CONTAINS, ASSERT_EQ, ASSERT_EQ_WITHIN_TOLERANCE, ASSERT_INSTANCE_OF, ASSERT_IS,
+                    ASSERT_NOT_EQ, ASSERT_IS_NOT, ASSERT_NOT_CONTAINS, ASSERT_NOT_SIZE, ASSERT_TDS_EQUIVALENT -> 2;
+        };
+    }
+
+    /** One argument of an assert read as a print: the print, the lets in scope WHERE THE PRINT STANDS, and the let it
+     *  was reached through (-1 where it stands in the assert itself). */
+    private record Reached(PrintedRelations.@com.legend.base.Nullable Side print, List<TypedSpec> scope, int through) {
+    }
+
+    /** {@code arg} read as a print, where it stands or through the lets it is bound to. A print reached through a
+     *  let is read with the lets BEFORE that let: a name bound again later is another value (the independent audit
+     *  of 2026-11-29: read with every let before the assert, a re-bound name gave the print other rows). */
+    private static Reached reached(TypedSpec arg, boolean values, List<TypedSpec> lets) {
+        TypedSpec cur = arg;
+        int from = lets.size() - 1;
+        int through = -1;
+        while (cur instanceof com.legend.compiler.spec.typed.TypedVariable v) {
+            int i = from;
+            while (i >= 0 && !((TypedLet) lets.get(i)).name().equals(v.name())) {
+                i--;
             }
-            Object answer = print(p, typed, lets, reads, printer);
-            return answer == null ? n : literal(answer, n.info());
-        }
-        List<TypedSpec> kids = n.children();
-        List<TypedSpec> rebuilt = new ArrayList<>(kids.size());
-        boolean changed = false;
-        boolean anAssert = isAssert(n);
-        for (TypedSpec k : kids) {
-            TypedSpec r = substituted(k, anAssert, typed, lets, reads, printer);
-            changed |= r != k;
-            rebuilt.add(r);
-        }
-        return changed ? n.withChildren(rebuilt) : n;
-    }
-
-    /** {@code side}'s text: its relation read (the lets and the relation) and printed; null where the printer prints
-     *  none. */
-    private static @com.legend.base.Nullable Object print(PrintedRelations.Side side, com.legend.TypedQuery typed,
-            List<TypedSpec> lets,
-            Reads reads, Printer printer) {
-        return printer.print(side, typed.withBody(readBody(side.relation(), lets)), reads);
-    }
-
-    /** The read of {@code relation} after {@code lets}: the relation with each let it reads substituted
-     *  ({@link #inlined}), then each {@code execute(...)} in it (a frame, outside any lambda) bound to a let of its own
-     *  before it -- the shape the program road plans a frame's read in ({@code let r = execute(...); $r.values}, the
-     *  corpus's idiom), whatever the body wrote (a frame read where it stands, {@code execute(...).values->at(0)} in
-     *  a let, a let holding a to-one reader: the program road plans a to-one reader at an answer's root alone -- the
-     *  round's catches on PCT's {@code eval::testSimpleEval} and the corpus's {@code testProjectAssociationTdsV2},
-     *  2026-11-24). A lifted body writes nothing, so a value read again is the same value. */
-    static List<TypedSpec> readBody(TypedSpec relation, List<TypedSpec> lets) {
-        List<TypedSpec> frames = new ArrayList<>();
-        TypedSpec answer = framesBound(inlined(relation, lets, Set.of()), frames,
-                new java.util.IdentityHashMap<>());
-        List<TypedSpec> out = new ArrayList<>(frames);
-        out.add(answer);
-        return out;
-    }
-
-    /** {@code e} with each frame call outside a lambda replaced by a variable bound to it, each such let added to
-     *  {@code frames} in reading order (one per call, by identity). */
-    private static TypedSpec framesBound(TypedSpec e, List<TypedSpec> frames,
-            java.util.Map<TypedSpec, com.legend.compiler.spec.typed.TypedVariable> bound) {
-        if (e instanceof com.legend.compiler.spec.typed.TypedLambda) {
-            return e;
-        }
-        List<TypedSpec> kids = e.children();
-        List<TypedSpec> rebuilt = new ArrayList<>(kids.size());
-        boolean changed = false;
-        for (TypedSpec k : kids) {
-            TypedSpec r = framesBound(k, frames, bound);
-            changed |= r != k;
-            rebuilt.add(r);
-        }
-        TypedSpec node = changed ? e.withChildren(rebuilt) : e;
-        if (node instanceof TypedNativeCall call
-                && com.legend.builtin.NativeFn.Handle.runsAFrame(call.callee().id())) {
-            com.legend.compiler.spec.typed.TypedVariable v = bound.get(e);
-            if (v == null) {
-                v = new com.legend.compiler.spec.typed.TypedVariable("liftedFrame" + frames.size(), node.info());
-                frames.add(new TypedLet(v.name(), node, node.info()));
-                bound.put(e, v);
+            if (i < 0) {
+                break;
             }
-            return v;
+            through = i;
+            cur = ((TypedLet) lets.get(i)).value();
+            from = i - 1;
         }
-        return node;
+        List<TypedSpec> scope = through < 0 ? lets : lets.subList(0, through);
+        return new Reached(side(cur, values, scope), scope, through);
     }
 
-    /** {@code e} with each name a let of {@code lets} binds replaced by that let's value, itself read with the lets
-     *  before it. A name a lambda binds is its own. */
-    static TypedSpec inlined(TypedSpec e, List<TypedSpec> lets, Set<String> shadowed) {
-        if (e instanceof com.legend.compiler.spec.typed.TypedVariable v && !shadowed.contains(v.name())) {
-            for (int i = lets.size() - 1; i >= 0; i--) {
-                if (lets.get(i) instanceof TypedLet let && let.name().equals(v.name())) {
-                    return inlined(let.value(), lets.subList(0, i), Set.of());
+    /** The operand of {@code r}'s print as the assert reads it. Where the print stands in the assert, or no name it
+     *  reads is bound again between its let and the assert, the operand itself, read in place. Else the operand
+     *  bound under a name of its own right before the print's let, where its names mean what they meant, and that
+     *  name. */
+    private static TypedSpec operandAt(Reached r, Rebuilt b) {
+        TypedSpec operand = java.util.Objects.requireNonNull(r.print()).relation();
+        if (r.through() < 0) {
+            return operand;
+        }
+        boolean same = true;
+        for (String name : com.legend.compiler.spec.typed.FreeVars.of(operand)) {
+            same &= lastBinding(name, b.lets, r.through()) == lastBinding(name, b.lets, b.lets.size());
+        }
+        if (same) {
+            return operand;
+        }
+        String name;
+        do {
+            name = "printedOperand" + b.fresh++;
+        } while (!b.names.add(name));
+        TypedLet let = new TypedLet(name, operand, operand.info());
+        int at = b.letAt.get(r.through());
+        b.out.add(at, let);
+        for (int i = r.through(); i < b.letAt.size(); i++) {
+            b.letAt.set(i, b.letAt.get(i) + 1);
+        }
+        b.lets.add(r.through(), let);
+        b.letAt.add(r.through(), at);
+        b.changed = true;
+        return new com.legend.compiler.spec.typed.TypedVariable(name, operand.info());
+    }
+
+    /** The place among {@code lets} of the last one before {@code before} that binds {@code name}, or -1. */
+    private static int lastBinding(String name, List<TypedSpec> lets, int before) {
+        for (int i = before - 1; i >= 0; i--) {
+            if (((TypedLet) lets.get(i)).name().equals(name)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /** {@code assert(<a> == <b>)} where one side is a print, as the {@code assertEquals(<the other side>, <the print>)}
+     *  it means; null for any other call (the user, 2026-11-29: "Boolean compare as an argument to assert - that's an
+     *  'end of chain' pattern no?"). The comparison is the assert's whole meaning, so the print inside it is as much at
+     *  the end as an {@code assertEquals}'s own argument; left as written, the database would compute the equality
+     *  over lite's text. The host judge compares the two sides, as it does for any {@code assertEquals}; the edge
+     *  compares nothing. The assert's message (a text, a function, or a format with its values) is the
+     *  {@code assertEquals}'s, as written: the two take the same forms. A comparison bound by a {@code let} the assert
+     *  reads is read through it where no name the comparison reads is bound again before the assert; else the assert
+     *  is left as written. */
+    private static @com.legend.base.Nullable TypedSpec comparisonItMeans(TypedNativeCall call,
+            com.legend.TypedQuery typed, Rebuilt b) {
+        if (com.legend.builtin.NativeFn.Verdict.of(com.legend.compiler.spec.typed.Calls.calleeIdOf(call))
+                .orElse(null) != com.legend.builtin.NativeFn.Verdict.ASSERT || call.args().isEmpty()) {
+            return null;
+        }
+        // the condition where it stands, or the value of the lets it is bound to, with the lets before it
+        TypedSpec condition = call.args().get(0);
+        List<TypedSpec> scope = b.lets;
+        while (condition instanceof com.legend.compiler.spec.typed.TypedVariable v) {
+            int at = lastBinding(v.name(), scope, scope.size());
+            if (at < 0) {
+                return null;
+            }
+            condition = ((TypedLet) scope.get(at)).value();
+            scope = scope.subList(0, at);
+        }
+        if (!(condition instanceof TypedNativeCall eq) || eq.args().size() != 2
+                // a door's own equality stands for lite's (builtin.Comparisons): recognised by the name it stands for
+                || !com.legend.builtin.Pure.EQUAL__ANY_MANY__ANY_MANY.qualifiedName().equals(
+                        com.legend.builtin.Comparisons.name(eq.callee().qualifiedName()))) {
+            return null;
+        }
+        int print = -1;
+        for (int side = 0; side < 2 && print < 0; side++) {
+            PrintedRelations.Side p = reached(eq.args().get(side), true, scope).print();
+            if (p != null) {
+                print = side;
+            }
+        }
+        if (print < 0) {
+            return null;
+        }
+        if (scope != b.lets) {
+            // read through a let: the two sides move to the assert, so each name they read must mean there what it
+            // meant at the let
+            for (String name : com.legend.compiler.spec.typed.FreeVars.of(eq)) {
+                if (lastBinding(name, b.lets, scope.size()) != lastBinding(name, b.lets, b.lets.size())) {
+                    return null;
                 }
             }
-            return e;
         }
-        Set<String> inner = shadowed;
-        if (e instanceof com.legend.compiler.spec.typed.TypedLambda l) {
-            inner = new java.util.HashSet<>(shadowed);
-            inner.addAll(l.parameters());
-            inner.addAll(com.legend.compiler.spec.typed.FreeVars.lets(l));
+        return withSides(typed, call, com.legend.builtin.NativeFn.Verdict.ASSERT_EQUALS, 1,
+                new com.legend.protocol.spec.Variable(OPERAND + "Expected", null, null, null),
+                new com.legend.protocol.spec.Variable(OPERAND + "Actual", null, null, null),
+                java.util.Map.of(OPERAND + "Expected", eq.args().get(1 - print), OPERAND + "Actual",
+                        eq.args().get(print)));
+    }
+
+    /** {@code call} as an assert of {@code verdict} over the two sides {@code first} and {@code second}, each a name
+     *  or an expression over names that {@code sides} gives their typed expressions for, with {@code call}'s own
+     *  arguments from {@code from} on kept after them as written: its message. The asserts take the same message
+     *  forms (a text, a function, a format with its values), so the message is the new assert's unchanged. */
+    private static TypedSpec withSides(com.legend.TypedQuery typed, TypedNativeCall call,
+            com.legend.builtin.NativeFn.Verdict verdict, int from,
+            com.legend.protocol.spec.ValueSpecification first, com.legend.protocol.spec.ValueSpecification second,
+            java.util.Map<String, TypedSpec> sides) {
+        List<com.legend.protocol.spec.ValueSpecification> args = new ArrayList<>(List.of(first, second));
+        java.util.Map<String, TypedSpec> by = new java.util.HashMap<>(sides);
+        for (int i = from; i < call.args().size(); i++) {
+            String name = OPERAND + "Message" + (i - from);
+            args.add(new com.legend.protocol.spec.Variable(name, null, null, null));
+            by.put(name, call.args().get(i));
+        }
+        java.util.Map<String, com.legend.compiler.element.type.ExprType> types = new java.util.HashMap<>();
+        by.forEach((name, e) -> types.put(name, e.info()));
+        return placed(typed.specs().typeExpression(new com.legend.protocol.spec.AppliedFunction(verdict.fqn(), args,
+                List.of(), call.pos(), false, false, false), types), by);
+    }
+
+    /** {@code e} with each name of {@code by} replaced by its expression. */
+    private static TypedSpec placed(TypedSpec e, java.util.Map<String, TypedSpec> by) {
+        if (e instanceof com.legend.compiler.spec.typed.TypedVariable v && by.containsKey(v.name())) {
+            return by.get(v.name());
         }
         List<TypedSpec> kids = e.children();
         List<TypedSpec> rebuilt = new ArrayList<>(kids.size());
         boolean changed = false;
         for (TypedSpec k : kids) {
-            TypedSpec r = inlined(k, lets, inner);
+            TypedSpec r = placed(k, by);
             changed |= r != k;
             rebuilt.add(r);
         }
         return changed ? e.withChildren(rebuilt) : e;
     }
 
+    /** {@code n}, a statement after the lets of {@code b}: an assert with each side that is a print marked. */
+    private static TypedSpec markedStatement(TypedSpec n, com.legend.TypedQuery typed, Rebuilt b) {
+        if (!isAssert(n)) {
+            return n;
+        }
+        TypedNativeCall call = (TypedNativeCall) n;
+        TypedSpec meant = comparisonItMeans(call, typed, b);
+        if (meant != null) {
+            return markedStatement(meant, typed, b);
+        }
+        TypedSpec lines = unordered(call, typed, b);
+        if (lines != null) {
+            return lines;
+        }
+        int sides = sidesOf(com.legend.builtin.NativeFn.Verdict.of(
+                com.legend.compiler.spec.typed.Calls.calleeIdOf(n)).orElseThrow());
+        List<TypedSpec> rebuilt = new ArrayList<>(call.args().size());
+        boolean changed = false;
+        for (int i = 0; i < call.args().size(); i++) {
+            TypedSpec k = call.args().get(i);
+            Reached r = i < sides ? reached(k, true, b.lets) : null;
+            PrintedRelations.Side p = r == null ? null : r.print();
+            if (r == null || p == null) {
+                rebuilt.add(k);
+            } else if (p.written() != null) {
+                rebuilt.add(literal(p.answer(p.written()), k.info()));
+                changed = true;
+            } else if (!readable(p.relation(), r.scope())) {
+                // an operand that reads a name no earlier let binds: left as written
+                rebuilt.add(k);
+            } else if (readsAnUndefinedOrder(p, r.scope(), call, b.lets)) {
+                // an assert that reads the order of a printed list whose rows have no defined order (assertNotEquals:
+                // the door's order rule leaves it, having no order-free twin): left as written, so the planner refuses
+                // it by name as before the print rule (the audit of 2026-11-30, finding 4)
+                rebuilt.add(k);
+            } else if (readsASortsTies(p, r.scope(), call)) {
+                // a row's text whose order is a sort's: its tied rows printed in the order the golden writes them
+                // (PrintedSides.Ties); where the golden is no written text or list, or the sort's keys are not read
+                // (a computed key, a cut after the sort), left as written
+                PrintedSides.Ties ties = i < 2 && sides == 2 ? tiesOf(p, r.scope(), call.args().get(1 - i), b.lets)
+                        : null;
+                if (ties == null) {
+                    rebuilt.add(k);
+                } else {
+                    rebuilt.add(printed(p, false, operandAt(r, b), ties));
+                    changed = true;
+                }
+            } else {
+                rebuilt.add(printed(p, false, operandAt(r, b), null));
+                changed = true;
+            }
+        }
+        return changed ? n.withChildren(rebuilt) : n;
+    }
+
+    /** {@code operand}, the print's operand as the assert reads it ({@link #operandAt}), as the door's print of it
+     *  ({@code TypedPrinted}: the edge's typed record of the print, {@link PrintedSides.Print}; the side's rows' ties
+     *  written by {@code ties} where it is not null), typed as what the print answers -- the judge is handed its lines,
+     *  or by the tail's last step a text, its pieces, an Integer or a Boolean. */
+    private static TypedSpec printed(PrintedRelations.Side p, boolean lines, TypedSpec operand,
+            PrintedSides.@com.legend.base.Nullable Ties ties) {
+        com.legend.compiler.element.type.Type string = com.legend.compiler.element.type.Type.Primitive.STRING;
+        com.legend.compiler.element.type.ExprType answers = lines ? new com.legend.compiler.element.type.ExprType(
+                string, com.legend.compiler.element.type.Multiplicity.Bounded.ZERO_MANY) : switch (p.answers()) {
+            case "String" -> com.legend.compiler.element.type.ExprType.one(string);
+            case PrintTail.STRINGS -> new com.legend.compiler.element.type.ExprType(string,
+                    com.legend.compiler.element.type.Multiplicity.Bounded.ZERO_MANY);
+            case "Integer" -> com.legend.compiler.element.type.ExprType.one(
+                    com.legend.compiler.element.type.Type.Primitive.INTEGER);
+            case "Boolean" -> com.legend.compiler.element.type.ExprType.one(
+                    com.legend.compiler.element.type.Type.Primitive.BOOLEAN);
+            default -> throw new IllegalStateException("a print's tail answers a String, a list of them, an Integer or"
+                    + " a Boolean");
+        };
+        return new com.legend.compiler.spec.typed.TypedPrinted(operand, PrintedSides.printOf(p, lines, ties), answers);
+    }
+
+    /** Whether {@code side} is a table's rows each printed by a text the test wrote, where the PROGRAM SORTS the table
+     *  and the assert reads the rows' order (any assert but an {@code assertSameElements} of the rows' texts, and any
+     *  where the rows' texts are joined into one). Read as a list, as the test wrote it, the rows a sort ties keep
+     *  the order they were listed in; the side's own TABLE statement carries the sort's keys alone, and the database
+     *  orders the ties (measured 2026-11-29 on DuckDB, tdsConcatenate::testConcatenateWithJoin: {@code ORDER BY
+     *  lhs_lastName} where the list statement orders by the key and then by each row's place). Such a side's tied rows
+     *  are printed in the golden's order ({@link #tiesOf}, the burn-down list's A12). */
+    private static boolean readsASortsTies(PrintedRelations.Side side, List<TypedSpec> lets, TypedNativeCall at) {
+        // (rows' texts the test sorts are in the sort's order whatever order they arrive in; an assert that compares
+        // no order -- a size, a membership -- reads no tie: the audit of 2026-11-30, finding 9)
+        // a joined text is one value: every assert that compares it whole reads its ties (the audit of the audit's
+        // fixes, 2026-11-30, 2); a listed one, the asserts that compare in order
+        boolean readsTheOrder = side.rowsJoinedBy() != null ? !readsNoOrderOfAText(at) : comparesInOrder(at);
+        return side.form() == PureRelationTextWriter.Form.ROW_TEXTS && !side.sorted() && readsTheOrder
+                && com.legend.compiler.spec.OrderView.of(side.relation(), lets)
+                        == com.legend.compiler.spec.OrderView.SORTED;
+    }
+
+    /** Whether {@code at} reads no order of a joined text: only its size does. A membership compares the whole text,
+     *  one value (Pure's {@code assertContains} and {@code assertNotContains} are a collection's membership), so the
+     *  order of its tied rows is read by it as by an equality (the final audit of part A, 2026-11-30, finding 2: a
+     *  verdict that would otherwise follow the database's tie order). */
+    private static boolean readsNoOrderOfAText(TypedNativeCall at) {
+        com.legend.builtin.NativeFn.Verdict v = com.legend.builtin.NativeFn.Verdict.of(
+                com.legend.compiler.spec.typed.Calls.calleeIdOf(at)).orElse(null);
+        return v == com.legend.builtin.NativeFn.Verdict.ASSERT_SIZE
+                || v == com.legend.builtin.NativeFn.Verdict.ASSERT_NOT_SIZE;
+    }
+
+    /** Whether {@code at} compares its two sides in order: {@code assertEquals} and {@code assertNotEquals}. */
+    private static boolean comparesInOrder(TypedNativeCall at) {
+        com.legend.builtin.NativeFn.Verdict v = com.legend.builtin.NativeFn.Verdict.of(
+                com.legend.compiler.spec.typed.Calls.calleeIdOf(at)).orElse(null);
+        return v == com.legend.builtin.NativeFn.Verdict.ASSERT_EQUALS
+                || v == com.legend.builtin.NativeFn.Verdict.ASSERT_NOT_EQUALS;
+    }
+
+    /** Whether {@code side} is a printed list (the rows' texts, a split's pieces) the print does not sort, over rows
+     *  whose order the program does not define, under an assert that compares in order: the order the database
+     *  returns would decide the verdict, which lite's planner refuses by name ({@code compiler.spec.OrderedAsserts}). */
+    private static boolean readsAnUndefinedOrder(PrintedRelations.Side side, List<TypedSpec> lets,
+            TypedNativeCall at, List<TypedSpec> beforeTheAssert) {
+        // only where the planner refuses it: with at most one value on either side an ordered and an order-free
+        // comparison agree, and the side is marked and printed (the audit of the audit's fixes, 2026-11-30, 1)
+        return PrintTail.STRINGS.equals(side.answers()) && !side.sorted() && comparesInOrder(at)
+                && com.legend.compiler.spec.OrderView.of(side.relation(), lets)
+                        == com.legend.compiler.spec.OrderView.INCIDENTAL
+                && com.legend.compiler.spec.OrderedAsserts.unorderedSide(at.args().get(0), at.args().get(1),
+                        beforeTheAssert) >= 0;
+    }
+
+    /** How the rows a sort ties in {@code side} are printed ({@link PrintedSides.Ties}): the sort's key columns, read
+     *  where no cut, rename, projection or map stands after the sort and each is a column of the side's table, and the golden {@code other}
+     *  written as literals -- a text where the rows' texts are joined, a list of texts where they are listed. Null
+     *  where any of these is not so: the side is left as written. */
+    private static PrintedSides.@com.legend.base.Nullable Ties tiesOf(PrintedRelations.Side side,
+            List<TypedSpec> scope, TypedSpec other, List<TypedSpec> lets) {
+        // the keys in the print's own scope (a name bound again after the print's let is another table: the audit of
+        // 2026-11-30, finding 7); the golden with every let before the assert
+        List<String> keys = ReplayGates.sortKeysUncut(side.relation(), scope);
+        if (keys == null || !side.tail().isEmpty()
+                || !(com.legend.compiler.element.type.Type.relationSchema(side.relation().info().type())
+                        instanceof com.legend.compiler.element.type.Type.RelationType schema)
+                || !schema.columns().stream().map(com.legend.compiler.element.type.Type.Column::name).toList()
+                        .containsAll(keys)) {
+            return null;
+        }
+        TypedSpec golden = com.legend.compiler.spec.typed.Lets.bound(other, lets);
+        if (side.rowsJoinedBy() != null) {
+            String text = UpstreamTestBodies.literalText(golden);
+            return text == null ? null : new PrintedSides.Ties(keys, null, text);
+        }
+        String one = golden instanceof com.legend.compiler.spec.typed.TypedCollection ? null
+                : UpstreamTestBodies.literalText(golden);
+        if (one != null) {
+            // one written text -- a literal, or literals joined by + as the joined branch reads them -- is a list of
+            // one (the final audit of part A, 2026-11-30, finding 7, and the audit of its fixes, 4): one row ties with
+            // nothing, and the side is printed rather than left as written
+            return new PrintedSides.Ties(keys, List.of(one), null);
+        }
+        if (!(golden instanceof com.legend.compiler.spec.typed.TypedCollection list)) {
+            return null;
+        }
+        List<String> rows = new ArrayList<>();
+        for (TypedSpec e : list.elements()) {
+            if (!(e instanceof TypedCString c)) {
+                return null;
+            }
+            rows.add(c.value());
+        }
+        return new PrintedSides.Ties(keys, rows, null);
+    }
+
     private static boolean incidental(PrintedRelations.Side side, List<TypedSpec> lets) {
-        // a value's print has no row order
+        // a value's print has no row order of its own
         return side.form() != PureRelationTextWriter.Form.VALUE
                 && com.legend.compiler.spec.OrderView.of(side.relation(), lets)
                         == com.legend.compiler.spec.OrderView.INCIDENTAL;
     }
 
-    /** {@code n} as an explicit order-free assert, or null (B3 step 4's printed tables, the design review of
-     *  2026-11-24: "an unordered printed table becomes an explicit assertSameElements over the two texts' lines (split
-     *  in Java at the edge), judged by lite"): an {@code assertEquals} whose one side is a golden text written as
-     *  literals (or a one-element list of one) and whose other is a printed relation with no defined order, made
-     *  {@code assertSameElements} of the two texts' lines -- each text split at the line break, or at what a literal
-     *  {@code replace} put in its place (the rows joined on one line) -- typed by the typer. Upstream compared such a
-     *  text's lines as a multiset (register S131); lite's judge compares the two lists of lines as one. */
-    private static @com.legend.base.Nullable TypedSpec unordered(TypedSpec n, com.legend.TypedQuery typed,
-            List<TypedSpec> lets, Reads reads, Printer printer) {
-        if (!(n instanceof TypedNativeCall call)
-                || com.legend.builtin.NativeFn.Verdict.of(com.legend.compiler.spec.typed.Calls.calleeIdOf(n))
-                        .orElse(null) != com.legend.builtin.NativeFn.Verdict.ASSERT_EQUALS
-                || call.args().size() != 2) {
+    /** {@code call} as an explicit order-free assert, or null: an {@code assertEquals} whose one side is a golden text
+     *  written as literals (or a one-element list of one) and whose other is a printed table with no defined order,
+     *  made {@code assertSameElements} of the golden's lines and the side's lines, the side printed by the run and cut
+     *  at its line breaks. Where a literal {@code replace('\n', ',')} joined the rows on one line (the corpus's
+     *  {@code toCSV(...)->replace('\n', ',')}), the side is printed with its line breaks and the golden is cut here
+     *  into the same rows by the table's column count ({@link #rowsOf}) -- rows compared, never cells; a golden the
+     *  count does not divide (a cell that holds the separator) or another separator leaves the assert as written. Upstream compared such a text's lines as a multiset (register S131). */
+    private static @com.legend.base.Nullable TypedSpec unordered(TypedNativeCall call, com.legend.TypedQuery typed,
+            Rebuilt b) {
+        List<TypedSpec> lets = b.lets;
+        if (com.legend.builtin.NativeFn.Verdict.of(com.legend.compiler.spec.typed.Calls.calleeIdOf(call))
+                .orElse(null) != com.legend.builtin.NativeFn.Verdict.ASSERT_EQUALS || call.args().size() < 2) {
             return null;
         }
+        // TWO PRINTED TABLES, the same print with nothing after it, one at least in no defined order: their lines as a
+        // multiset, each side printed by the run from its own rows (S131 names a rendered text's lines; the corpus
+        // compares two executions of one query so, cteExtraction::testCorrelatedSubQueryIsolationStrategy, whose two
+        // statements return their rows in different orders on DuckDB)
+        Reached first = reached(call.args().get(0), false, lets);
+        Reached second = reached(call.args().get(1), false, lets);
+        PrintedRelations.Side pf = first.print();
+        PrintedRelations.Side ps = second.print();
+        if (pf != null && ps != null && pf.written() == null && ps.written() == null && pf.form() == ps.form()
+                && pf.form() != PureRelationTextWriter.Form.ROW_TEXTS && pf.tail().isEmpty() && ps.tail().isEmpty()
+                && readable(pf.relation(), first.scope()) && readable(ps.relation(), second.scope())
+                && (incidental(pf, first.scope()) || incidental(ps, second.scope()))) {
+            // the side reached through the later let first: binding an operand of its own before a let moves the
+            // places of the lets after it
+            boolean laterFirst = first.through() >= second.through();
+            TypedSpec one = operandAt(laterFirst ? first : second, b);
+            TypedSpec other = operandAt(laterFirst ? second : first, b);
+            return withSides(typed, call, com.legend.builtin.NativeFn.Verdict.ASSERT_SAME_ELEMENTS, 2,
+                    new com.legend.protocol.spec.Variable(OPERAND + "First", null, null, null),
+                    new com.legend.protocol.spec.Variable(OPERAND + "Second", null, null, null),
+                    java.util.Map.of(OPERAND + "First", printed(pf, true, laterFirst ? one : other, null),
+                            OPERAND + "Second", printed(ps, true, laterFirst ? other : one, null)));
+        }
         for (int side = 0; side < 2; side++) {
-            // each side where it stands or through the let it is bound to (the review of step 2b, item 2)
-            // a relation's print alone: a value's has no row order
-            PrintedRelations.Side p = side(
-                    com.legend.compiler.spec.typed.Lets.bound(call.args().get(side), lets), false);
+            // each side where it stands or through the let it is bound to; a relation's print alone: a value's has
+            // no row order
+            Reached r = reached(call.args().get(side), false, lets);
+            PrintedRelations.Side p = r.print();
             String golden = UpstreamTestBodies.literalText(
                     com.legend.compiler.spec.typed.Lets.bound(call.args().get(1 - side), lets));
-            if (p == null || golden == null || !readable(p.relation(), lets) || !incidental(p, lets)) {
+            if (p == null || golden == null || p.written() != null || !readable(p.relation(), r.scope())
+                    || !incidental(p, r.scope())
+                    // a printed TABLE's lines (S131): a row's text is compared as the test wrote it
+                    || p.form() == PureRelationTextWriter.Form.ROW_TEXTS
+                    // lines are cut from a text: a tail that holds a step other than a replace is left as written
+                    || !p.tail().stream().allMatch(t -> t instanceof PrintTail.Replace)) {
                 continue;
             }
-            // lines are cut from a text: a tail that holds a step other than a replace is left as written
-            if (!p.tail().stream().allMatch(t -> t instanceof PureRelationText.Replace)) {
-                continue;
-            }
-            List<String> goldenLines;
-            List<String> printedLines;
-            List<PureRelationText.Replace> rs = p.tail().stream().map(t -> (PureRelationText.Replace) t).toList();
+            List<PrintTail.Replace> rs = p.tail().stream().map(t -> (PrintTail.Replace) t).toList();
             int joining = -1;
             for (int i = 0; i < rs.size(); i++) {
                 if (rs.get(i).target().equals("\n")) {
                     joining = i;
                 }
             }
+            List<String> goldenLines;
+            PrintedRelations.Side printed;
             if (joining < 0) {
-                String text = (String) print(p, typed, lets, reads, printer);
-                if (text == null) {
-                    return null;
-                }
-                printedLines = List.of(text.split("\n", -1));
                 goldenLines = List.of(golden.split("\n", -1));
+                printed = p;
             } else {
-                // the rows joined on one line by a literal replace (the corpus's toCSV(...)->replace('\n', ',')):
-                // the table printed with its line breaks, and the golden's cells cut into the same rows by each
-                // printed line's cell count -- rows compared, never cells (the review of step 2b's M3, 2026-11-24);
-                // anything else is left as written
-                String sep = rs.get(joining).replacement();
-                if (joining != rs.size() - 1 || sep.isEmpty()) {
+                int width = com.legend.compiler.element.type.Type.relationSchema(p.relation().info().type())
+                        instanceof com.legend.compiler.element.type.Type.RelationType schema
+                        ? schema.columns().size() : -1;
+                List<String> cut = joining == rs.size() - 1 && rs.get(joining).replacement().equals(",") && width >= 1
+                        ? rowsOf(List.of(golden.split(",", -1)), width, p.form()) : null;
+                if (cut == null) {
                     return null;
                 }
-                String text = (String) print(new PrintedRelations.Side(p.relation(), p.form(),
-                        List.<PrintTail>copyOf(rs.subList(0, joining))), typed, lets, reads, printer);
-                if (text == null) {
-                    return null;
-                }
-                printedLines = List.of(text.split("\n", -1));
-                goldenLines = rows(golden, sep, printedLines);
-                if (goldenLines == null) {
-                    return null;
-                }
+                goldenLines = cut;
+                printed = new PrintedRelations.Side(p.relation(), p.form(),
+                        List.<PrintTail>copyOf(rs.subList(0, joining)));
             }
-            List<com.legend.protocol.spec.ValueSpecification> e = literals(side == 0 ? printedLines : goldenLines);
-            List<com.legend.protocol.spec.ValueSpecification> a = literals(side == 0 ? goldenLines : printedLines);
-            return typed.specs().typeExpression(new com.legend.protocol.spec.AppliedFunction(
-                    com.legend.builtin.NativeFn.Verdict.ASSERT_SAME_ELEMENTS.fqn(),
-                    List.of(new com.legend.protocol.spec.PureCollection(e),
-                            new com.legend.protocol.spec.PureCollection(a)),
-                    List.of(), call.pos(), false, false, false));
+            List<com.legend.protocol.spec.ValueSpecification> literals = new ArrayList<>();
+            for (String line : goldenLines) {
+                literals.add(new com.legend.protocol.spec.CString(line));
+            }
+            com.legend.protocol.spec.ValueSpecification g = new com.legend.protocol.spec.PureCollection(literals);
+            com.legend.protocol.spec.ValueSpecification m = new com.legend.protocol.spec.Variable(OPERAND, null, null,
+                    null);
+            // the assert's message, where it carries one, is the new assert's (the same forms)
+            return withSides(typed, call, com.legend.builtin.NativeFn.Verdict.ASSERT_SAME_ELEMENTS, 2,
+                    side == 0 ? m : g, side == 0 ? g : m, java.util.Map.of(OPERAND,
+                            printed(printed, true, operandAt(r, b), null)));
         }
         return null;
     }
 
-    /** Each text a String literal. */
-    private static List<com.legend.protocol.spec.ValueSpecification> literals(List<String> texts) {
-        List<com.legend.protocol.spec.ValueSpecification> out = new ArrayList<>();
-        for (String t : texts) {
-            out.add(new com.legend.protocol.spec.CString(t));
+    /** A joined golden's {@code cells} cut back into the printed text's lines, each row {@code width} cells; null
+     *  where they are not that text's: a {@code #TDS} text opens with {@code #TDS} and closes with {@code #}, a CSV
+     *  text ends with a line break (its last line is empty), and a TDS's {@code csv} is not cut. */
+    private static @com.legend.base.Nullable List<String> rowsOf(List<String> cells, int width,
+            PureRelationTextWriter.Form form) {
+        boolean tds = form == PureRelationTextWriter.Form.TO_STRING;
+        if (!tds && form != PureRelationTextWriter.Form.TO_CSV && form != PureRelationTextWriter.Form.TO_CSV_TDS_NULL) {
+            return null;
         }
+        int head = tds ? 1 : 0;
+        int n = cells.size();
+        if (n < head + 1 || (n - head - 1) % width != 0
+                || (tds ? !cells.get(0).equals("#TDS") || !cells.get(n - 1).equals("#") : !cells.get(n - 1).isEmpty())) {
+            return null;
+        }
+        List<String> out = new ArrayList<>();
+        if (tds) {
+            out.add(cells.get(0));
+        }
+        for (int i = head; i + width < n; i += width) {
+            out.add(String.join(",", cells.subList(i, i + width)));
+        }
+        out.add(cells.get(n - 1));
         return out;
     }
 
-    /** {@code golden}'s cells between {@code sep}s cut into rows, each as many cells as the printed line at its place
-     *  holds, joined again by {@code sep}; null where the counts do not divide the golden exactly. */
-    private static @com.legend.base.Nullable List<String> rows(String golden, String sep, List<String> printedLines) {
-        String q = java.util.regex.Pattern.quote(sep);
-        List<String> cells = List.of(golden.split(q, -1));
-        List<String> out = new ArrayList<>();
-        int k = 0;
-        for (int i = 0; i < printedLines.size(); i++) {
-            int w = printedLines.get(i).split(q, -1).length;   // an empty last line (a final line break) one cell
-            if (k + w > cells.size()) {
-                return null;
-            }
-            out.add(String.join(sep, cells.subList(k, k + w)));
-            k += w;
-        }
-        return k == cells.size() ? out : null;
-    }
-
-    /** Whether every name {@code relation} reads is bound by one of {@code lets}: a lambda's parameter is not. */
-    private static boolean readable(TypedSpec relation, List<TypedSpec> lets) {
+    /** Whether every name {@code operand} reads is bound by one of {@code lets}: a lambda's parameter is not. */
+    private static boolean readable(TypedSpec operand, List<TypedSpec> lets) {
         Set<String> bound = new java.util.HashSet<>();
         for (TypedSpec l : lets) {
             bound.add(((TypedLet) l).name());
         }
-        return bound.containsAll(com.legend.compiler.spec.typed.FreeVars.of(relation));
+        return bound.containsAll(com.legend.compiler.spec.typed.FreeVars.of(operand));
     }
 }

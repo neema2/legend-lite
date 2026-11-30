@@ -18,7 +18,8 @@ import java.util.List;
 
 /**
  * THE HOST JUDGE'S SIDES, BATCHED (the orchestrator's (1) of 2026-11-17: isolated BOTH's cost was the host's own side
- * reads, one statement each): consecutive asserts' sides read by ONE statement of the host plan alone -- a
+ * reads, one statement each): an assert's sides read by ONE statement of the host plan alone (per assert, never
+ * across asserts: testplan.HostSideBatching) -- a
  * {@code UNION ALL} of one branch per side, its index and its rows' order first, then every batched side's columns,
  * each branch projecting its own and a typed slot ({@link SqlExpr.Reason#SLOT}) for the others'. No verdict in it: the
  * host judges the cells as it judges a side's own rows. A side that can be neither written inline nor read as a derived

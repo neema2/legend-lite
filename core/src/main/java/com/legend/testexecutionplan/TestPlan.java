@@ -344,6 +344,7 @@ public record TestPlan(List<ExecutionPlan.Parameter> parameters, List<TestStep> 
             }
             case Side.FusedCell f -> {
             }
+            case Side.Printed p -> sideStatement(p.operand(), out);
         }
     }
 
@@ -404,7 +405,9 @@ public record TestPlan(List<ExecutionPlan.Parameter> parameters, List<TestStep> 
             }
             for (Verdict v : verdicts) {
                 for (Side side : v.base()) {
-                    if (side instanceof Side.FusedCell cell) {
+                    // a printed side read from the batch is read where its operand is
+                    Side read = side instanceof Side.Printed p ? p.operand() : side;
+                    if (read instanceof Side.FusedCell cell) {
                         readsFused(fused, cell, v.name());
                     }
                 }
@@ -591,7 +594,7 @@ public record TestPlan(List<ExecutionPlan.Parameter> parameters, List<TestStep> 
 
     /** A side of an assert: a result the database answers (typed rows, or a keyed result's), or a constant the
      *  program wrote. */
-    public sealed interface Side permits Side.Rows, Side.KeyedRows, Side.Constant, Side.FusedCell {
+    public sealed interface Side permits Side.Rows, Side.KeyedRows, Side.Constant, Side.FusedCell, Side.Printed {
 
         /** A statement with its column facts, run as any typed result is. */
         record Rows(TdsResult result) implements Side {
@@ -608,9 +611,35 @@ public record TestPlan(List<ExecutionPlan.Parameter> parameters, List<TestStep> 
         }
 
         /**
-         * A side read from its group's batch (the host plan's own batch, the orchestrator's (1), 2026-11-17:
-         * consecutive asserts' sides read by one statement, no verdict in it): {@code index}, the side's place in the
-         * batch, its rows the batch's rows of that index in their order; {@code columns}, the side's own columns with
+         * A side a compatibility door took a print off (AGENTS.md, "the print rule"; the edition program's step 8,
+         * part A, 2026-11-30): {@code operand} is read as any side is (its own statement, or its group's batch row,
+         * a {@link FusedCell}), and the run's edge prints its typed rows by
+         * {@code print}, the edge's own typed record, which nothing between the door and the edge's printer reads.
+         * {@code answers} is what the print answers, the side's shape planned as that value; {@code oneValue}: the
+         * print is of one value, so an operand that holds none leaves the side empty where one value is declared.
+         * Every other side carries nothing of a print (until 2026-11-30 every side's shape carried an empty one, and
+         * the print was the edge's text note).
+         */
+        record Printed(Side operand, Answers answers, boolean oneValue, Extension print) implements Side {
+            public Printed {
+                Objects.requireNonNull(operand, "operand");
+                Objects.requireNonNull(answers, "answers");
+                Objects.requireNonNull(print, "print");
+                if (operand instanceof Printed || operand instanceof Constant) {
+                    throw new IllegalArgumentException("a printed side's operand is read from the database: "
+                            + operand.getClass().getSimpleName());
+                }
+            }
+
+            /** What a printed side answers: the text, the text's lines or pieces, or the Integer or Boolean the
+             *  string functions after the print answer. */
+            public enum Answers { TEXT, LINES, INTEGER, BOOLEAN }
+        }
+
+        /**
+         * A side read from its group's batch (the host plan's own batch, the orchestrator's (1), 2026-11-17: an
+         * assert's sides read by one statement, no verdict in it; per assert, never across asserts): {@code index},
+         * the side's place in the batch, its rows the batch's rows of that index in their order; {@code columns}, the side's own columns with
          * their names and type facts, read from the batch's columns at {@code at} on, in order. Nothing is sent for
          * it; its group's batch is read once, and the cells decode by these columns' facts as the side's own
          * statement's would. Only in a group with a batch that answers those columns ({@link Verdicts}' invariant).

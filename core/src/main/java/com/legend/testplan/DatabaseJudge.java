@@ -887,11 +887,6 @@ public final class DatabaseJudge {
 
     /** The database arm, chosen once per adjudication by the router. */
     static final VerdictArm ARM = new VerdictArm() {
-        @Override public TypedSide rendered(String name, boolean wantEqual, List<TypedSpec> args, String form, TypedSpec rendered, @com.legend.base.Nullable String eForm, @com.legend.base.Nullable String aForm, boolean orderedForm, List<TypedSpec> letPrefix, SpecCompiler specs, BodyDriver.ExecEnv env,
-                @com.legend.base.Nullable AssertVerdicts.SpliceHook hook) {
-            // a rendered text is a String, compared as one (item 3's S4, phase 2)
-            return AssertVerdicts.renderedValueVerdict(name, wantEqual, args, letPrefix, specs, env, hook);
-        }
         @Override public void staticallyDecided(BodyDriver.ExecEnv env) {
             DatabaseJudge.staticallyDecided(env);
         }

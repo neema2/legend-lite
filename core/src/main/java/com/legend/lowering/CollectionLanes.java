@@ -189,6 +189,11 @@ final class CollectionLanes {
             case TypedNavigate ignored -> false;
             case TypedTableReference ignored -> false;
             case TypedRawSqlRelation ignored -> false;
+            // a compatibility door's print is judged by the host judge from its operand's rows, never lowered: refused
+            // by name, as Lowerer.scalar refuses it (the final audit of part A, 2026-11-30, finding 6)
+            case com.legend.compiler.spec.typed.TypedPrinted printed -> throw new com.legend.error
+                    .NotImplementedException("a side a compatibility door took a print off is judged by the host judge"
+                    + " from its typed rows and is never lowered: it stands only as an assert's own side");
             case com.legend.compiler.spec.typed.TypedCatalogGrid ignored -> false;
             case com.legend.compiler.spec.typed.TypedFrameRef ignored -> false;
             // a relation read over a reloaded slice's rows (B2d.2): its source's lane

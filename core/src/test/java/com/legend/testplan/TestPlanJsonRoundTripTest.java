@@ -183,7 +183,6 @@ class TestPlanJsonRoundTripTest {
                 new HostJudgment.Equals("equals", true, true, e, a, keys,
                         new HostJudgment.FlatFacts(true, false, false, true)),
                 new HostJudgment.Json(true),
-                new HostJudgment.Rendered("rendered", false, "form", null, "aForm", true, true),
                 new HostJudgment.Raise(FAILURE),
                 new HostJudgment.Raise(COMPILE_FAILURE),
                 new HostJudgment.Raise(FILE_FAILURE),
@@ -218,6 +217,8 @@ class TestPlanJsonRoundTripTest {
                 List.of(List.of("text")), false);
     }
 
+    /** A side's shape. (A printed side is a plan side of its own since 2026-11-30, TestPlan.Side.Printed, its print
+     *  the edge's extension: its round trip is the edge's codec's.) */
     private static SideShape shape() {
         return new SideShape(SideShape.Kind.TABULAR, "Relation", List.of(new SideShape.Column("v", "String", ONE)),
                 List.of(new SideShape.Column("sum", "Integer", null)), true, false, 1, "[1]", false, true, false);

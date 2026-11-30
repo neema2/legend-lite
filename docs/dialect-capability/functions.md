@@ -208,11 +208,9 @@ Database types planned with it: H2.
 | `ROUND_RAW` | emulated | `asGiven: ROUND, DECIMAL` |  | 0 |
 | `DECIMAL_RAW` | emulated | `asGiven: ROUND, DECIMAL` |  | 0 |
 | `ERROR` | emulated | `errorArm` |  | 70 |
-| `FLOOR_RAW` | spelled | `floor` |  | 55 |
 | `TO_VARIANT` | emulated | `variantConstruct` |  | 8 |
 | `BOOL_TO_TEXT` | emulated | `CASE WHEN … THEN 'true' WHEN NOT … THEN 'false' END` |  | 2 |
 | `DECIMAL_TO_TEXT` | emulated | `REGEXP_REPLACE(TO_CHAR(…), '^(-?)\.', '$10.')` |  | 0 |
-| `FLOAT_SHORTEST_TEXT` | emulated | `floatShortestTextByCast` |  | 0 |
 | `FLOAT_TO_TEXT` | emulated | `floatToText` |  | 0 |
 | `FLOAT_FULL_TEXT` | emulated | `castAs: VARCHAR` |  | 0 |
 | `DATETIME_TO_TEXT` | not_here | `renderer bug: is expanded before any dialect reads it` |  | 0 |
@@ -414,11 +412,9 @@ Database types planned with it: Postgres.
 | `ROUND_RAW` | emulated | `rounds` |  | 0 |
 | `DECIMAL_RAW` | emulated | `rounds` |  | 0 |
 | `ERROR` | emulated | `raise` |  | 70 |
-| `FLOOR_RAW` | spelled | `floor` |  | 55 |
 | `TO_VARIANT` | emulated | `variantConstruct` |  | 8 |
 | `BOOL_TO_TEXT` | emulated | `castAs: VARCHAR` |  | 2 |
 | `DECIMAL_TO_TEXT` | emulated | `varcharCast` |  | 0 |
-| `FLOAT_SHORTEST_TEXT` | emulated | `floatShortestTextByCast` |  | 0 |
 | `FLOAT_TO_TEXT` | emulated | `floatToText` |  | 0 |
 | `FLOAT_FULL_TEXT` | emulated | `castAs: VARCHAR` |  | 0 |
 | `DATETIME_TO_TEXT` | not_here | `renderer bug: is expanded before any dialect reads it` |  | 0 |
@@ -620,11 +616,9 @@ Database types planned with it: Snowflake.
 | `ROUND_RAW` | emulated | `asGiven: ROUND` |  | 0 |
 | `DECIMAL_RAW` | emulated | `asGiven: ROUND` |  | 0 |
 | `ERROR` | emulated | `raise` |  | 70 |
-| `FLOOR_RAW` | spelled | `floor` |  | 55 |
 | `TO_VARIANT` | emulated | `variantConstruct` |  | 8 |
 | `BOOL_TO_TEXT` | emulated | `castAs: VARCHAR` |  | 2 |
 | `DECIMAL_TO_TEXT` | emulated | `varcharCast` |  | 0 |
-| `FLOAT_SHORTEST_TEXT` | emulated | `by its operands: composed / composed` |  | 0 |
 | `FLOAT_TO_TEXT` | emulated | `floatToText` |  | 0 |
 | `FLOAT_FULL_TEXT` | emulated | `floatFullText` |  | 0 |
 | `DATETIME_TO_TEXT` | not_here | `renderer bug: is expanded before any dialect reads it` |  | 0 |
@@ -826,11 +820,9 @@ Database types planned with it: Trino.
 | `ROUND_RAW` | emulated | `asGiven: round` |  | 0 |
 | `DECIMAL_RAW` | emulated | `asGiven: round` |  | 0 |
 | `ERROR` | emulated | `error` |  | 70 |
-| `FLOOR_RAW` | spelled | `floor` |  | 55 |
 | `TO_VARIANT` | emulated | `variantConstruct` |  | 8 |
 | `BOOL_TO_TEXT` | emulated | `CAST(… AS VARCHAR)` |  | 2 |
 | `DECIMAL_TO_TEXT` | emulated | `varcharCast` |  | 0 |
-| `FLOAT_SHORTEST_TEXT` | emulated | `floatShortestTextByCast` |  | 0 |
 | `FLOAT_TO_TEXT` | emulated | `floatToText` |  | 0 |
 | `FLOAT_FULL_TEXT` | emulated | `castAs: VARCHAR` |  | 0 |
 | `DATETIME_TO_TEXT` | not_here | `renderer bug: is expanded before any dialect reads it` |  | 0 |
@@ -1032,11 +1024,9 @@ Database types planned with it: BigQuery.
 | `ROUND_RAW` | emulated | `rounds` |  | 0 |
 | `DECIMAL_RAW` | emulated | `rounds` |  | 0 |
 | `ERROR` | emulated | `raiseEnvelope: ERROR` |  | 70 |
-| `FLOOR_RAW` | spelled | `FLOOR` |  | 55 |
 | `TO_VARIANT` | emulated | `variantConstruct` |  | 8 |
 | `BOOL_TO_TEXT` | emulated | `CAST(… AS STRING)` |  | 2 |
 | `DECIMAL_TO_TEXT` | emulated | `varcharCast` |  | 0 |
-| `FLOAT_SHORTEST_TEXT` | emulated | `floatShortestTextByCast` |  | 0 |
 | `FLOAT_TO_TEXT` | emulated | `floatToText` |  | 0 |
 | `FLOAT_FULL_TEXT` | emulated | `castAs: STRING` |  | 0 |
 | `DATETIME_TO_TEXT` | not_here | `renderer bug: is expanded before any dialect reads it` |  | 0 |
@@ -1238,11 +1228,9 @@ Database types planned with it: Databricks.
 | `ROUND_RAW` | emulated | `asGiven: ROUND` |  | 0 |
 | `DECIMAL_RAW` | emulated | `asGiven: ROUND` |  | 0 |
 | `ERROR` | emulated | `raiseEnvelope: raise_error` |  | 70 |
-| `FLOOR_RAW` | emulated | `(CASE WHEN abs(…) >= 4503599627370496 THEN … ELSE CAST(floor(…) AS DOUBLE) END)` |  | 55 |
 | `TO_VARIANT` | emulated | `variantConstruct` |  | 8 |
 | `BOOL_TO_TEXT` | emulated | `CAST(… AS STRING)` |  | 2 |
 | `DECIMAL_TO_TEXT` | emulated | `varcharCast` |  | 0 |
-| `FLOAT_SHORTEST_TEXT` | emulated | `floatShortestTextByCast` |  | 0 |
 | `FLOAT_TO_TEXT` | emulated | `floatToText` |  | 0 |
 | `FLOAT_FULL_TEXT` | emulated | `castAs: STRING` |  | 0 |
 | `DATETIME_TO_TEXT` | not_here | `renderer bug: is expanded before any dialect reads it` |  | 0 |
@@ -1444,11 +1432,9 @@ Database types planned with it: DuckDB.
 | `ROUND_RAW` | emulated | `asGiven: ROUND, DECIMAL` |  | 0 |
 | `DECIMAL_RAW` | emulated | `asGiven: ROUND, DECIMAL` |  | 0 |
 | `ERROR` | emulated | `raiseEnvelope: error` |  | 70 |
-| `FLOOR_RAW` | spelled | `floor` |  | 55 |
 | `TO_VARIANT` | emulated | `variantConstruct` |  | 8 |
 | `BOOL_TO_TEXT` | emulated | `castAs: VARCHAR` |  | 2 |
 | `DECIMAL_TO_TEXT` | emulated | `varcharCast` |  | 0 |
-| `FLOAT_SHORTEST_TEXT` | emulated | `floatShortestTextByCast` |  | 0 |
 | `FLOAT_TO_TEXT` | emulated | `floatToText` |  | 0 |
 | `FLOAT_FULL_TEXT` | emulated | `castAs: VARCHAR` |  | 0 |
 | `DATETIME_TO_TEXT` | not_here | `renderer bug: is expanded before any dialect reads it` |  | 0 |
@@ -1650,11 +1636,9 @@ Database types planned with it: ClickHouse.
 | `ROUND_RAW` | emulated | `asGiven: round` |  | 0 |
 | `DECIMAL_RAW` | emulated | `asGiven: round` |  | 0 |
 | `ERROR` | emulated | `error` |  | 70 |
-| `FLOOR_RAW` | spelled | `floor` |  | 55 |
 | `TO_VARIANT` | emulated | `variantConstruct` |  | 8 |
 | `BOOL_TO_TEXT` | spelled | `toString` |  | 2 |
 | `DECIMAL_TO_TEXT` | emulated | `varcharCast` |  | 0 |
-| `FLOAT_SHORTEST_TEXT` | emulated | `floatShortestTextByCast` |  | 0 |
 | `FLOAT_TO_TEXT` | emulated | `floatToText` |  | 0 |
 | `FLOAT_FULL_TEXT` | spelled | `toString` |  | 0 |
 | `DATETIME_TO_TEXT` | not_here | `renderer bug: is expanded before any dialect reads it` |  | 0 |
@@ -1856,11 +1840,9 @@ Database types planned with it: SQLite.
 | `ROUND_RAW` | emulated | `asGiven: round` |  | 0 |
 | `DECIMAL_RAW` | emulated | `asGiven: round` |  | 0 |
 | `ERROR` | emulated | `raise` |  | 70 |
-| `FLOOR_RAW` | spelled | `floor` |  | 55 |
 | `TO_VARIANT` | emulated | `variantConstruct` |  | 8 |
 | `BOOL_TO_TEXT` | emulated | `textOf` |  | 2 |
 | `DECIMAL_TO_TEXT` | emulated | `varcharCast` |  | 0 |
-| `FLOAT_SHORTEST_TEXT` | emulated | `floatShortestTextByCast` |  | 0 |
 | `FLOAT_TO_TEXT` | emulated | `floatToText` |  | 0 |
 | `FLOAT_FULL_TEXT` | emulated | `exactText` |  | 0 |
 | `DATETIME_TO_TEXT` | not_here | `renderer bug: is expanded before any dialect reads it` |  | 0 |
@@ -2062,11 +2044,9 @@ Database types planned with it: MariaDB.
 | `ROUND_RAW` | emulated | `asGiven: ROUND` |  | 0 |
 | `DECIMAL_RAW` | emulated | `asGiven: ROUND` |  | 0 |
 | `ERROR` | emulated | `raise, typeOf` |  | 70 |
-| `FLOOR_RAW` | spelled | `floor` |  | 55 |
 | `TO_VARIANT` | emulated | `variantConstruct` |  | 8 |
 | `BOOL_TO_TEXT` | emulated | `textOf` |  | 2 |
 | `DECIMAL_TO_TEXT` | emulated | `varcharCast` |  | 0 |
-| `FLOAT_SHORTEST_TEXT` | emulated | `floatShortestTextByCast` |  | 0 |
 | `FLOAT_TO_TEXT` | emulated | `floatToText` |  | 0 |
 | `FLOAT_FULL_TEXT` | emulated | `castAs: CHAR` |  | 0 |
 | `DATETIME_TO_TEXT` | not_here | `renderer bug: is expanded before any dialect reads it` |  | 0 |
@@ -2268,11 +2248,9 @@ Database types planned with it: MySQL.
 | `ROUND_RAW` | emulated | `asGiven: ROUND` | `as MariaDb` | 0 |
 | `DECIMAL_RAW` | emulated | `asGiven: ROUND` | `as MariaDb` | 0 |
 | `ERROR` | emulated | `raise, typeOf` | `as MariaDb` | 70 |
-| `FLOOR_RAW` | spelled | `floor` | `as MariaDb` | 55 |
 | `TO_VARIANT` | emulated | `variantConstruct` | `as MariaDb` | 8 |
 | `BOOL_TO_TEXT` | emulated | `textOf` | `as MariaDb` | 2 |
 | `DECIMAL_TO_TEXT` | emulated | `varcharCast` | `as MariaDb` | 0 |
-| `FLOAT_SHORTEST_TEXT` | emulated | `floatShortestTextByCast` | `as MariaDb` | 0 |
 | `FLOAT_TO_TEXT` | emulated | `floatToText` | `as MariaDb` | 0 |
 | `FLOAT_FULL_TEXT` | emulated | `castAs: CHAR` | `as MariaDb` | 0 |
 | `DATETIME_TO_TEXT` | not_here | `renderer bug: is expanded before any dialect reads it` | `as MariaDb` | 0 |
@@ -2474,11 +2452,9 @@ Database types planned with it: MongoDB.
 | `ROUND_RAW` | refused | `the database's own function as given (): MongoDB has no SQL function of its own to answer as` |  | 0 |
 | `DECIMAL_RAW` | refused | `the database's own function as given (): MongoDB has no SQL function of its own to answer as` |  | 0 |
 | `ERROR` | emulated | `raise` |  | 0 |
-| `FLOOR_RAW` | emulated | `op1: $floor` |  | 0 |
 | `TO_VARIANT` | emulated | `variantConstruct` |  | 0 |
 | `BOOL_TO_TEXT` | emulated | `op1: $toString` |  | 0 |
 | `DECIMAL_TO_TEXT` | emulated | `varcharCast` |  | 0 |
-| `FLOAT_SHORTEST_TEXT` | emulated | `floatShortestTextByCast` |  | 0 |
 | `FLOAT_TO_TEXT` | emulated | `floatToText` |  | 0 |
 | `FLOAT_FULL_TEXT` | emulated | `op1: $toString` |  | 0 |
 | `DATETIME_TO_TEXT` | not_here | `renderer bug: is expanded before any dialect reads it` |  | 0 |

@@ -179,12 +179,15 @@ class WriterCarriageGuardTest {
             Map.entry("PureValueText.java", Map.ofEntries(
                     Map.entry("atLeast", 1),
                     Map.entry("doubleValue", 5))),
-            // the tail of a lifted print (the edition program's step 8, 2026-11-26; the user's words that day, "maybe
-            // small set up string/count functions chained should all be in java", and on the set and its guard
-            // exception, ~13:57, "yes should add guard"): indexOf's start read as an int, as
-            // legend-pure's own Java reads it (CompiledSupport.indexOf: from.intValue()) -- the program's literal, not
-            // a value the database computed
-            Map.entry("PrintTail.java", Map.of("intValue", 1)),
+            // (PrintTail.java, the tail of a lifted print: its row is GONE, 2026-11-26, the independent audit of step
+            // 8's slice 2. It was scanned here "with the printers it follows" while a writer applied it; a writer
+            // writes, so the tail is applied at the door now (PrintedRelations.Side.answer, Lifted.answer) and is no
+            // writer's part. This scan never saw what the tail computes anyway (a length, a trim, a replace are not in
+            // its vocabulary; its one hit was indexOf's intValue). What holds the tail: its closed set is pinned
+            // (edge.PrintTailTest), it is the edge's one registered class that computes a value (JavaEvalLedgerTest,
+            // the user's "yes should add guard"), and no writer may depend on it:
+            // ArchitectureTest.noWriterDependsOnAPrintsTail. A LOOSENING of this scan, stated as one: a class that
+            // computes is no longer read by it; it is held by those three instead.)
             Map.entry("RaiseWords.java", Map.ofEntries(
                     Map.entry("intValue", 1),
                     Map.entry("doubleValue", 1),
@@ -313,6 +316,12 @@ class WriterCarriageGuardTest {
             Map.entry("WireTypes.java", Map.of("Math.", 1, "startsWith(\"\")", 1, "contains(\"\")", 1,
                     "endsWith(\"\")", 2)));
 
+    // (noWriterAppliesAPrintsTail, a source scan for the tail's name in a list of writer files, stood here for one day,
+    // 2026-11-26. The audit's re-check of step 8's slice 2 (R3) showed what it missed: a writer applying a step by
+    // another spelling, or a writer outside the list. It is a dependency rule over the compiled classes now,
+    // ArchitectureTest.noWriterDependsOnAPrintsTail: no class that implements the result sink, and none of the result
+    // library or of exec, depends on edge.PrintTail or on the door that applies it.)
+
     @Test
     void theWritersCarryAndDecideNothing() throws IOException {
         List<Path> files = new java.util.ArrayList<>(
@@ -337,8 +346,7 @@ class WriterCarriageGuardTest {
         files.add(SourceFiles.file("core/src/main/java/com/legend/edge/PureRelationTextWriter.java"));
         // the edge's value printer, the cell rules moved out of PureRelationText (B2b S6a, 2026-11-25)
         files.add(SourceFiles.file("core/src/main/java/com/legend/edge/PureValueText.java"));
-        // the tail of a lifted print (the edition program's step 8, 2026-11-26): scanned with the printers it follows
-        files.add(SourceFiles.file("core/src/main/java/com/legend/edge/PrintTail.java"));
+        // (PrintTail.java left this scan 2026-11-26: the note at its old row, above)
         // 10 -> 50 (E2, 2026-11-12): exec's sources joined the scan
         GuardCoverage.assertFloor("WriterCarriageGuardTest", files.size(), 50);
         StringBuilder drift = new StringBuilder();

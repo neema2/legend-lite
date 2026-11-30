@@ -305,7 +305,6 @@ final class HostJudgments {
             case HostJudgment.SameElements s -> sameElementsOf(s, sides, rules, run);
             case HostJudgment.Equals e -> equalsOf(e, sides, rules, run);
             case HostJudgment.Json js -> jsonOf(js, sides, rules, com.legend.testexecutionplan.JudgeJson.STRICT);
-            case HostJudgment.Rendered r -> renderedOf(r, sides);
             case HostJudgment.Raise r -> throw com.legend.testexecutionplan.Failures.raised(r.failure());
             case HostJudgment.EdgeJudged e -> run.judged(e, sides);
             case HostJudgment.AssertError a -> com.legend.testexec.AssertErrorRuns.judge(a, () -> sides, run);
@@ -852,38 +851,5 @@ final class HostJudgments {
         return diff == null ? com.legend.testexecutionplan.Verdicts.ok()
                 : com.legend.testexecutionplan.Verdicts.fail(AssertRecords.jsonDiffers(ejson, ajson, incidentalRoot));
     
-    }
-
-    private static TypedSide renderedOf(HostJudgment.Rendered j, List<TypedSide> pair) {
-        String name = j.name();
-        String form = j.form();
-        List<Object> ev = com.legend.testexec.AssertRuns.decodeSide(pair.get(0));
-        List<Object> av = com.legend.testexec.AssertRuns.decodeSide(pair.get(1));
-        if (ev.size() == 1 && ev.get(0) instanceof String et
-                && av.size() == 1 && av.get(0) instanceof String at) {
-            // the two strings ARE the verdict on every route (B3 step 2b, 2026-11-24: the compatibility rules' tolerant
-            // comparison -- an unsorted query's lines as a multiset, S131; float tokens within 2 ULP, S132 -- deleted;
-            // a printed side is read before the body and printed as legend-pure prints it, an unordered printed table
-            // compared as an explicit assertSameElements of its lines, edge.UpstreamPrints)
-            boolean held = et.equals(at);
-            if (held != j.wantEqual()) {
-                // the two texts, each a String as lite writes it (item 3, 2026-11-21: until then a sentence of its own
-                // outside the catalog, the first differing line)
-                return com.legend.testexecutionplan.Verdicts.fail(j.wantEqual()
-                        ? record(com.legend.error.AssertKind.EQUALS, "expected", LiteWords.quoted(et), "actual",
-                                LiteWords.quoted(at))
-                        : record(com.legend.error.AssertKind.NOT_EQUALS, "expected", LiteWords.quoted(et), "actual",
-                                LiteWords.quoted(at)));
-            }
-            if (j.counted()) {
-                com.legend.diagnostics.VerdictCensus.sqlRoute(name, "rendered-text");
-            }
-            return com.legend.testexecutionplan.Verdicts.ok();
-        }
-        // a render form whose sides are not two strings — loud, never
-        // a silent fall-through re-execution
-        throw new com.legend.error.NotImplementedException(
-                "rendered-text assert side is not a string pair ("
-                        + form + ")");
     }
 }

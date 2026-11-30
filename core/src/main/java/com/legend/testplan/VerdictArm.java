@@ -10,8 +10,9 @@ import java.util.List;
 
 /**
  * ONE ARM OF THE VERDICT SEAM (cleanup move 2b, 2026-09-21): the router
- * ({@link AssertVerdicts}) classifies a statement-root assert (arity, the text and
- * rendered-text routes, the static identity gate, the order view) and hands the
+ * ({@link AssertVerdicts}) classifies a statement-root assert (arity, the text route
+ * (the rendered-text route went with the edition program's step 8, 2026-11-29), the static identity gate, the order
+ * view) and hands the
  * sides to the arm the run's judge mode names ONCE per adjudication: the host arm
  * (both sides executed, Java compares the rows; the host verdict of record) or the
  * database arm (both sides planned, one verdict statement, the database returns
@@ -90,7 +91,7 @@ interface VerdictArm {
             List<TypedSpec> letPrefix, SpecCompiler specs, BodyDriver.ExecEnv env,
             @com.legend.base.Nullable AssertVerdicts.SpliceHook hook);
 
-    /** {@code assertEquals} / {@code assertNotEquals} after the text, rendered-text and grid-pair routes declined, in
+    /** {@code assertEquals} / {@code assertNotEquals} after the text and grid-pair routes declined, in
      * order (a side with no defined order is refused before: OrderedAsserts, B3 step 4); {@code gridPair}: a side is
      * statically tabular. */
     TypedSide equals(String name, boolean wantEqual, List<TypedSpec> args,
@@ -101,15 +102,6 @@ interface VerdictArm {
     @com.legend.base.Nullable TypedSide jsonStringsEqual(String name, List<TypedSpec> args,
             List<TypedSpec> letPrefix, SpecCompiler specs, BodyDriver.ExecEnv env,
             @com.legend.base.Nullable AssertVerdicts.SpliceHook hook);
-
-    /** The RENDERED-TEXT pair (a toCSV / toString / joinStrings render of a grid against its
-     * golden): {@code form} the render grammar, {@code rendered} the rendered side,
-     * {@code eForm} / {@code aForm} which sides render, {@code orderedForm} whether the
-     * assert is ordered. */
-    TypedSide rendered(String name, boolean wantEqual, List<TypedSpec> args, String form,
-            TypedSpec rendered, @com.legend.base.Nullable String eForm, @com.legend.base.Nullable String aForm,
-            boolean orderedForm, List<TypedSpec> letPrefix, SpecCompiler specs,
-            BodyDriver.ExecEnv env, @com.legend.base.Nullable AssertVerdicts.SpliceHook hook);
 
     /** The static identity gate decided {@code assertIs} at compile time (a census fact, counted at the root's turn:
      *  J39, 2026-11-18). */

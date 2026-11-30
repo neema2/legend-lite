@@ -46,6 +46,31 @@ public interface EdgeHearing {
     // assertSameElements of its lines, edge.UpstreamPrints; the two texts are the verdict on every route, S131 and
     // S132's tolerant comparison gone)
 
+    // A SIDE A DOOR TOOK A PRINT OFF, PRINTED (AGENTS.md, "the print rule"; the user, 2026-11-28: "get typed results
+    // back to the host java judge that would then print all the presentation stuff in java"): what upstream prints
+    // for the side's typed rows -- its columns with their types, its rows of typed values -- by the edge's own typed
+    // record of which print it was and which string functions followed (TestPlan.Side.Printed's print: the plan's
+    // extension point, the edge's record; until 2026-11-30 a text note, the user: "Have to fix this properly in A").
+    // One member per answer, the one the plan states for the side (TestPlan.Side.Printed.Answers), so each is typed in
+    // and out (the user, 2026-11-29, of this hook: "okay makes sense at least make it all strongly typed both ways in
+    // and out"). The edge prints; it compares nothing. The product's hearing refuses each by name.
+
+    /** The side's text. */
+    String printedText(com.legend.testexecutionplan.Extension print,
+            List<com.legend.executionplan.ExecutionPlan.Column> columns, List<List<Object>> rows);
+
+    /** The side's text as its lines, or the pieces a final {@code split} cuts it into. */
+    List<String> printedLines(com.legend.testexecutionplan.Extension print,
+            List<com.legend.executionplan.ExecutionPlan.Column> columns, List<List<Object>> rows);
+
+    /** The Integer the string functions after the print answer over the side's text (a length, an index). */
+    long printedInteger(com.legend.testexecutionplan.Extension print,
+            List<com.legend.executionplan.ExecutionPlan.Column> columns, List<List<Object>> rows);
+
+    /** The Boolean the string functions after the print answer over the side's text. */
+    boolean printedBoolean(com.legend.testexecutionplan.Extension print,
+            List<com.legend.executionplan.ExecutionPlan.Column> columns, List<List<Object>> rows);
+
     /** The host judge's behaviours (census C1's step 2c, 2026-11-17): the product's {@link LiteHostForms#STRICT},
      *  compiled legend-pure's at the edge. */
     HostForms hostForms();

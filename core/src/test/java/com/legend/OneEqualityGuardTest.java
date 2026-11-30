@@ -72,8 +72,8 @@ class OneEqualityGuardTest {
             Map.entry("edge/InProtocol.java", 2),
             // (the census: a door 2, reads a comparison 5)
             Map.entry("edge/PlanEnumForm.java", 5),
-            // (the census: the plan's own 1)
-            Map.entry("edge/PureDateTimePrint.java", 1),
+            // (edge/PureDateTimePrint.java: deleted by the edition program's step 8, 2026-11-26; its pin taken off
+            // 2026-11-30, the audit of step 8, finding 11)
             // (the census: the plan's own 1, the store's language 4)
             Map.entry("edge/TestDataFetches.java", 5),
             // (the census: the plan's own 3)
@@ -183,7 +183,7 @@ class OneEqualityGuardTest {
             Map.entry("sql/dialect/DateTimeCanonText.java", 1),
             // (the census: reads a comparison 2)
             Map.entry("sql/dialect/DuckDb.java", 1),
-            Map.entry("sql/dialect/FloatShortestText.java", 5),
+            // (sql/dialect/FloatShortestText.java: deleted by step 8, 2026-11-26; its pin taken off 2026-11-30, the same)
             Map.entry("sql/dialect/LateralExplodeToUnion.java", 1),
             Map.entry("sql/dialect/MongoDbPipeline.java", 1),
             // (the census: reads a comparison 1)

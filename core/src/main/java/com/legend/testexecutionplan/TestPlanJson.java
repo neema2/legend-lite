@@ -87,8 +87,11 @@ public final class TestPlanJson {
      *  ({@code HostJudgment.Contains.keys}) and an instanceOf its value's static class ({@code InstanceOf.valueClass}),
      *  the audit of 946d16f2; 42 (B3 step 4, 2026-11-24, its review's M6): the host's equality carries no incidental
      *  flag ({@code HostJudgment.Equals}: an assertEquals compares in order everywhere), so a plan written before reads
-     *  as a refusal of its version, never as an in-order compare. */
-    public static final int VERSION = 42;
+     *  as a refusal of its version, never as an in-order compare; 43 (the edition program's step 8, part A, 2026-11-30;
+     *  its final audit's finding 4): a side a compatibility door took a print off is a side of its own ({@code printed}:
+     *  its operand, what it answers, whether it is one value, the edge's record of the print), the product's rendered
+     *  judgment is gone, and a side's shape carries no print. */
+    public static final int VERSION = 43;
 
     private TestPlanJson() {
     }
@@ -96,7 +99,7 @@ public final class TestPlanJson {
     /** The {@code _type} tags of a test plan's steps and sides, one spelling for the writer and the reader. */
     enum StepTag { run, frameRun, verdicts, branch, isolated }
 
-    enum SideTag { rows, keyedRows, constant, fusedCell }
+    enum SideTag { rows, keyedRows, constant, fusedCell, printed }
 
     private static <E extends Enum<E>> E tag(Class<E> family, Json.Obj o, String what) {
         String name = o.getString("_type");
@@ -268,6 +271,13 @@ public final class TestPlanJson {
                 so.put("index", f.index());
                 so.put("at", f.at());
                 so.put("columns", PlanJson.columnsJson(f.columns()));
+            }
+            case TestPlan.Side.Printed p -> {
+                so.put("_type", SideTag.printed.name());
+                so.put("operand", side(p.operand()));
+                so.put("answers", p.answers().name());
+                so.put("oneValue", p.oneValue());
+                so.put("print", extension(p.print()));
             }
         }
         return so;
@@ -468,6 +478,9 @@ public final class TestPlanJson {
                     PlanJson.textCells(so.getArr("cells"), "a constant side"), so.getBool("folded"));
             case fusedCell -> new TestPlan.Side.FusedCell(so.getInt("index"), so.getInt("at"),
                     PlanJson.columnsOf(so.getArr("columns")));
+            case printed -> new TestPlan.Side.Printed(readSide(so.getObj("operand")),
+                    TestPlan.Side.Printed.Answers.valueOf(so.getString("answers")), so.getBool("oneValue"),
+                    readExtension(so.getObj("print")));
         };
     }
 }

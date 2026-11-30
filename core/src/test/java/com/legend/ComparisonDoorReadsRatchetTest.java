@@ -42,6 +42,10 @@ class ComparisonDoorReadsRatchetTest {
         // 6 -> 2, 2026-11-28, step 6B's slice 7 (T2): a door's comparison is a function of its own, so the four
         // reads in Lowerer (==, a membership's rows, the two whole-side entries) are gone -- its lite-only steps ask
         // whether the call is a door's function (builtin.Comparisons.aDoors), which reads the call and no table
+        // 2 -> 3 -> 2, 2026-11-30, the edition program's step 8, part A: B4 (an empty TDS cell's text a row of the
+        // doors' tables) first asked the table a second time, from Lowerer.rowCellsJoined; the top-down audit found it
+        // (finding 6) and the user ruled "we have to fix this Properly": a row's cells joined take their rule at
+        // Scalars.lower like every call (Scalars.rowCellTexts), and the second read is gone
         pins.put("doorsRule\\(", 2);
         // 1 -> 0, the same slice: legend-engine's equality is its own function (Pure.Lite.EQUAL_AS_WRITTEN_IN_PLACE)
         // and Lowerer.written reads the function and the call's stamp; EditionTable.emptySideIsFalse is deleted

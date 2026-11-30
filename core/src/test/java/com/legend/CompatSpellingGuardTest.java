@@ -270,8 +270,9 @@ class CompatSpellingGuardTest {
             // INPUT (a wire text already suffixed is normalized before the canon), no spelling written
             "lowering/LiteralSpelling.java | +0000 | 1 | STAYS",
             // FLOAT_PRINT's rows: GONE 2026-11-17 (census B9, the orchestrator's ruling): measured equal to lite's writers'
-            // text inside its windows, the node is lite's canonical Float text, FLOAT_SHORTEST_TEXT, a product node in
-            // every dialect and the judges' message text alike; the symbol stays scanned so the old name cannot return
+            // text inside its windows, the node was lite's canonical Float text, FLOAT_SHORTEST_TEXT, a product node in
+            // every dialect and the judges' message text alike (itself deleted 2026-11-26, the edition program's
+            // step 8); the symbol stays scanned so the old name cannot return
             // FLOAT_PRINT, reclassified D1.2 -> JUDGE 2026-11-15 (phase D's D1.2): the product's text of a Float is
             // FLOAT_TO_TEXT, lite's six decimals (register S311); FLOAT_PRINT, legend-pure's print form, stays in each
             // product dialect as the JUDGES' %r of a Float in an assert's message (lowering/Repr: the database judge
@@ -367,7 +368,7 @@ class CompatSpellingGuardTest {
             // product emitter, format's %r (Scalars), refused in the product by B12's 2b (F's, 2026-11-17): the edge's
             // DateTime texts write it now
             // (sql/dialect/DateTimePrintText.java | +0000: gone 2026-11-17 with the class, census B12 -- legend-pure's
-            // DateTime print the edge's composition, edge.PureDateTimePrint)
+            // DateTime print the edge's composition, edge.PureDateTimePrint, itself deleted 2026-11-26, step 8)
             // RULED by the user, 2026-11-16, the edge program §10 item 9 ("I agree with all"): it stays in the product
             // (the P2 checkpoint audit's A-M1; W6's change, 4fc24e0a3, reverted the same day). The product's H2 quotes legend-engine's word list as written, upper-casing the words its session
             // frees (NON_KEYWORDS), and that decides WHICH COLUMN a declared name reads in H2 data made legend-engine's

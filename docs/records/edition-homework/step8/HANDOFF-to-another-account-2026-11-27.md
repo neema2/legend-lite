@@ -23,10 +23,10 @@ first half ("A") landed on 2026-11-27. You finish step 8 while the orchestrator'
    computes; Java decides nothing about a value; compatibility re-spells, never re-computes), the upstream-fidelity
    tenet, "Guard files are load-bearing", "The fast dev loop", and "Pushing to main".
 2. `docs/records/edition-program-START-HERE-2026-11-25.md`: the program, its rulings, how every check is run.
-3. **On the branch `claude/edition-step8`:** `docs/records/edition-homework/step8/STATE-when-paused-2026-11-26.md`.
+3. **In this branch:** `docs/records/edition-homework/step8/STATE-when-paused-2026-11-26.md`.
    It is step 8's own account of what is done, what is not verified, the second review's findings (not applied), and
    the exact commands. The records beside it are each slice's design and measurements.
-4. **On the branch `claude/edit-ahead`:** the outside audits,
+4. **In this branch too** (copied here from `claude/edit-ahead`, so you need no other branch): the outside audits,
    `docs/records/edition-homework/audits/step8-slice2-independent-2026-11-26.md`,
    `step8-slice2-repair-recheck-2026-11-26.md` and `step8-slices3-4-independent-2026-11-26.md`.
 5. `docs/records/edition-homework/open-decisions-2026-11-26.md`, section "Step 8's": decisions D7 to D10, which the
@@ -37,8 +37,8 @@ first half ("A") landed on 2026-11-27. You finish step 8 while the orchestrator'
 
 | Branch | Commit | What it is | May you push to it? |
 |---|---|---|---|
-| `claude/compat-b3-nufdlk` | `01979b9de` when this was written | the program's branch: steps 1 to 5, and step 6 "A" | **No.** One writer: the orchestrator's account merges your branch into it |
-| `claude/edition-step8` | `584060165` | step 8's branch, paused; based on `4d44bf54f`, which is before step 6 | **Yes.** It is yours now |
+| `claude/compat-b3-nufdlk` | `c81297490` when this was written | the program's branch: steps 1 to 5, and step 6 "A" | **No.** One writer: the orchestrator's account merges your branch into it |
+| `claude/edition-step8` | `584060165`, then the one commit that added this file and the audits | step 8's branch, paused; based on `4d44bf54f`, which is before step 6 | **Yes.** It is yours now |
 | `claude/modest-galileo-h6swr4` | the draft pull request #141's branch | every push to it runs all 54 CI lanes | **No.** Never |
 | `main` | | | **Never**, and no pull request to it |
 | any new `claude/step-8-...` | | scratch branches, as many as you need | Yes, freely (AGENTS.md, "Scratch branches") |
@@ -51,7 +51,7 @@ request's branch only.
 Step 8's branch is 32 commits past `4d44bf54f`; the program branch has all of step 6 "A" since then. **Merge, do not
 rebase** (`git fetch origin claude/compat-b3-nufdlk && git merge FETCH_HEAD` on `claude/edition-step8`).
 
-The orchestrator tried this merge on 2026-11-27 in a throwaway tree: **250 files merged by themselves, 8 conflicted,
+The orchestrator tried this merge on 2026-11-27 in a throwaway tree, against the program branch at `c81297490`: **250 files merged by themselves, 8 conflicted,
 11 conflict hunks in all.** Each conflict and its rule:
 
 | File | Hunks | Rule |
@@ -139,7 +139,8 @@ each keeps to its files.
    `UpstreamPrints.orderFree` takes `makeString`, a relation's `toString` and `toCSV` for order-free), and one for
    the records (answers moved by the DateTime narrowing with no words in S429). Each with a test both ways.
 2. **Verify the lane probe here** on DuckDB, H2 and SQLite (STATE note, "Not done" item 3): it must print its
-   `PROBE CASE` lines before anyone runs it on a lane.
+   `PROBE CASE` lines before anyone runs it on a lane. Then run it on D10's six databases through your lane sessions
+   (section 8) and put the answers in the D10 draft.
 3. **The full measurement** of everything after `5e9a8879b`: the STATE note's "exact next action" block. Every
    recorded line that moves is named and explained. The narrowed rule R1 lifts more than the measured repair did and
    the DateTime rule lifts less: expect moves in both directions.
@@ -168,11 +169,15 @@ each keeps to its files.
   before calling one a regression.
 - **A single failure** goes through the narrowest runner first: `bazel run //spec:corpus_one -- <duckdb|h2> host
   <test>`, or the test's own target with `--test_filter`.
-- **Database lanes.** Your account probably has no cloud credentials (they come from the orchestrator's environment),
-  so you cannot run Snowflake, Databricks or BigQuery. You can run the embedded servers (Postgres through
-  `tools/postgres/as_unprivileged.sh`, Trino, ClickHouse, MariaDB, MySQL): `bazel test //pct:pct_<name>
-  //pct:pct_channel_b_<name> --keep_going --test_timeout=3600 --cache_test_results=no`. For D10's six databases, run
-  the three you can and say in the landing note which three are left for the orchestrator's lanes.
+- **Database lanes.** Your account has its own warm database lane sessions, with credentials (the user,
+  2026-11-27: "It has warm database sessions it can use with creds"). Use them as AGENTS.md's "The fast setup" says:
+  one session per group of databases, **measure only** (no tracked file edited, no commit, no push), started once, on
+  your FINAL commit, each told the commit to check out, the targets to run (`bazel test //pct:pct_<name>
+  //pct:pct_channel_b_<name> --keep_going --test_timeout=3600 --cache_test_results=no`) and exactly what to report.
+  Run every database a print could differ on, the cloud ones included, and D10's probe on all six of its databases
+  (Postgres, Trino, Snowflake, ClickHouse, Databricks, BigQuery) once the probe prints its lines here. Nobody pastes
+  a key into a session, a message or the repository, and no session prints one. A lane you could not reach is named
+  in the landing note as not run.
 - **Independent review:** before the non-scratch commit, give a fresh subagent the diff and the rules (never your
   conclusion) and apply or answer each finding.
 - **SQL size pins only go down.** A pin that would go up is a question for the user, not an edit.
@@ -184,8 +189,8 @@ each keeps to its files.
    recorded answer that moved, as a table** (the expression, legend-pure's answer, legend-engine's, lite's before,
    lite's now, its register row); the decision drafts; what you ran and its result, with anything not run named; and
    any file of section 6's "B's" list you needed and did not touch.
-3. Tell the user the branch and the commit. The user passes it to the orchestrator, who reviews it, merges it into the
-   program branch and runs the lanes you could not. You never push to the program branch or the pull request's branch.
+3. Tell the user the branch and the commit. The user passes it to the orchestrator, who reviews it and merges it into the
+   program branch (and runs any lane you named as not run). You never push to the program branch or the pull request's branch.
 4. If the program branch has moved when you reach a milestone (B lands in slices), merge it again first, by section
    4's rules, and re-run the fast set and the recordings.
 

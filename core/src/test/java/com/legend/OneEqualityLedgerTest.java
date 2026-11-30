@@ -176,7 +176,13 @@ class OneEqualityLedgerTest {
     // projectionOf, rowsOf) had no caller once every assert was the product's condition; deleted.
     // 12,188 -> 12,186 (2026-11-30, the landing audit's fixes): VerdictQueries.contained, a copy of containsOf,
     // deleted; a per-element verdict whose comparison answers no value fails.
-    private static final int LINES = 12_186;
+    // 12,186 -> 12,105 (2026-11-30, the edition program's step 8 merged onto PR #141 at 8a2c6641; at step 8's own base
+    // the same deletion was 13,645 -> 13,564, its burn-down list's A4): the rendered-text
+    // judgment deleted from both judges -- HostJudgment.Rendered with its planner (AssertVerdicts.renderedPlan,
+    // renderedArm, renderedValueVerdict; HostJudge.planRendered), its arm (VerdictArm.rendered) and its run
+    // (HostJudgments.renderedOf). It compared the two texts as Strings, as the equality does; a relation's text is a
+    // String. A shrink, on the user's ruling of 2026-11-29: "delete the product's old rendered-text path with step 8".
+    private static final int LINES = 12_105;
 
     /** The ceiling of the CLEAN equality's own classes ({@link #CLEAN_EQUALITY}), counted apart from the
      *  old code (the user, 2026-11-28: "Yes own pin for new classes"; the ceiling ruled the same day with the design,

@@ -207,8 +207,7 @@ public final class AssertVerdicts {
                     // the SQL grid pair (M10c item 2): the route's own predicate
                     yield sqlGridPair(args.get(0), args.get(1));
                 }
-                yield renderedPlan(fn.bareName(), wantEqual, args, letPrefix, hook, true) == null
-                        || renderedStatic(args, letPrefix);
+                yield !rendersText(args, letPrefix) || renderedStatic(args, letPrefix);
             }
             case ASSERT_SAME_ELEMENTS -> {
                 if (raw.size() < 2) {
@@ -216,8 +215,7 @@ public final class AssertVerdicts {
                 }
                 List<TypedSpec> args = com.legend.compiler.spec.ExecuteChainAssembly.narrowSideStamps(raw, letPrefix,
                         specs);
-                yield renderedPlan(fn.bareName(), true, args, letPrefix, hook, false) == null
-                        || renderedStatic(args, letPrefix);
+                yield !rendersText(args, letPrefix) || renderedStatic(args, letPrefix);
             }
             // eq over a PAIR of class-kind sides is identity, the host's (D43); with one side a primitive it is the
             // kind and the value, which the database's kind-faithful canon decides (2026-11-03: assertEq('echo', an
@@ -485,17 +483,8 @@ public final class AssertVerdicts {
                 }
                 // (the SQL-TEXT arm, SQLTEXT charter slice 3a, asked of the style's facet: deleted from the database
                 // judge with its appeal path, A4 of the compatibility program, stage A ratified by the user 2026-11-19)
-                // D3 — the RENDERED-TEXT arm: exactly one side is a
-                // DB-rendered grid text (toCSV/toString/replace/join
-                // spellings), the peer a string value. The DATABASE
-                // computed the render; edge.UpstreamRenderedTexts (the
-                // one policy owner, R1b-probed) judges the texts.
-                TypedSide ra = renderedArm(name, wantEqual, args,
-                        letPrefix, specs, env, hook, true);
-                if (ra != null) {
-                    com.legend.diagnostics.VerdictCensus.sqlRoute(name, "rendered-text");
-                    yield ra;
-                }
+                // (the RENDERED-TEXT arm: deleted 2026-11-29, the edition program's step 8 -- a relation's text is a
+                // String, and the pair is the equality's below, as it had been compared since item 3's S4)
                 // D3 — the GRID-PAIR arm: both sides statically
                 // relation-stamped execute as grids; the grid owner
                 // (TdsCompare.grids: columns ordered, rows under the
@@ -542,14 +531,6 @@ public final class AssertVerdicts {
                     yield DatabaseJudge.databaseCondition(name, com.legend.compiler.spec.VerdictQueries.sameElements(
                             args.get(0), args.get(1), specs), true, letPrefix, specs, env, hook,
                             com.legend.error.AssertKind.condition(true, null));
-                }
-                // D3 — rendered-text sides (a sep-joined grid string
-                // vs its golden): the token/line multiset judges
-                TypedSide rse = renderedArm(name, true, args,
-                        letPrefix, specs, env, hook, false);
-                if (rse != null) {
-                    com.legend.diagnostics.VerdictCensus.sqlRoute(name, "rendered-text");
-                    yield rse;
                 }
                 // two grids: their rows as a multiset, the columns checked -- the grid pair's arm (step 4's review, M5,
                 // 2026-11-24: until then a pool of loose cells on the host judge and unjudged by the database judge;
@@ -917,10 +898,6 @@ public final class AssertVerdicts {
                     armDeclined = true;
                 }
                 String after = armDeclined ? " after the engine-text arm declined" : "";
-                HostSides.Check rendered = renderedPlan(name, wantEqual, args, letPrefix, hook, true);
-                if (rendered != null) {
-                    yield rendered;
-                }
                 if (com.legend.compiler.element.type.Type.isRelation(args.get(0).info().type())
                         && com.legend.compiler.element.type.Type.isRelation(args.get(1).info().type())) {
                     yield HostJudge.planGridPair(name, wantEqual, args, true, hook);
@@ -941,10 +918,6 @@ public final class AssertVerdicts {
                     // assert is the comparison it means, the product's own
                     yield HostJudge.planCondition(name, com.legend.compiler.spec.VerdictQueries.sameElements(
                             args.get(0), args.get(1), specs), true, hook);
-                }
-                HostSides.Check rendered = renderedPlan(name, true, args, letPrefix, hook, false);
-                if (rendered != null) {
-                    yield rendered;
                 }
                 // two grids: their rows as a multiset, the columns checked (step 4's review, M5, 2026-11-24)
                 if (wholeTables(args.get(0), args.get(1))) {
@@ -1027,20 +1000,14 @@ public final class AssertVerdicts {
                 && lv.name().equals(rv.name());
     }
 
-    /** {@link #renderedArm} planned for the host judge: null when the pair is not the rendered-text shape; the
-     *  route counted where the judgment holds (as {@link #adjudicate} counts it once the arm answered). */
-    private static HostSides.@com.legend.base.Nullable Check renderedPlan(String name, boolean wantEqual,
-            List<TypedSpec> args, List<TypedSpec> letPrefix, @com.legend.base.Nullable SpliceHook hook,
-            boolean orderedForm) {
+    /** Whether {@code args} is a pair with a relation's text on one side ({@link #renderForm}), or the same text form
+     *  on both: the pair the database judge plans only where the text needs no read ({@link #renderedStatic}). (Until
+     *  2026-11-29 such a pair had a judgment of its own on both judges, the rendered-text arm; it compared the two
+     *  Strings, as the equality does, and is deleted: the edition program's step 8.) */
+    private static boolean rendersText(List<TypedSpec> args, List<TypedSpec> letPrefix) {
         String eForm = renderForm(args.get(0), letPrefix);
         String aForm = renderForm(args.get(1), letPrefix);
-        if ((eForm == null && aForm == null) || (eForm != null && aForm != null && !eForm.equals(aForm))) {
-            return null;
-        }
-        String form = aForm != null ? aForm : java.util.Objects.requireNonNull(eForm);
-        TypedSpec rendered = aForm != null ? args.get(1) : args.get(0);
-        return HostJudge.planRendered(name, wantEqual, args, form, rendered, eForm, aForm, orderedForm, letPrefix,
-                hook, true);
+        return (eForm != null || aForm != null) && (eForm == null || aForm == null || eForm.equals(aForm));
     }
 
     /** A side typed as a SEEDED metaclass (its extent is in the system
@@ -1714,54 +1681,11 @@ public final class AssertVerdicts {
         return s;
     }
 
-    /** The D3 RENDERED-TEXT verdict, or null when the pair is not the
-     * shape (exactly one side a render form, both sides one string).
-     * {@code orderedForm} false = the sameElements view (token/line
-     * multiset regardless of the chain's sort). */
-    static @com.legend.base.Nullable TypedSide renderedArm(
-            String name, boolean wantEqual, List<TypedSpec> args,
-            List<TypedSpec> letPrefix, SpecCompiler specs,
-            BodyDriver.ExecEnv env,
-            @com.legend.base.Nullable SpliceHook hook, boolean orderedForm) {
-        String eForm = renderForm(args.get(0), letPrefix);
-        String aForm = renderForm(args.get(1), letPrefix);
-        // BOTH-RENDERED same-form pairs qualify too (two renders of one
-        // unsorted query — pure guarantees the row MULTISET; each
-        // render freezes its own execution's incident order, so a byte
-        // compare was a coin flip: union testProjectThroughAsso's
-        // toCSV-vs-toCSV flicker). Mismatched forms fall through.
-        if ((eForm == null && aForm == null)
-                || (eForm != null && aForm != null
-                        && !eForm.equals(aForm))) {
-            return null;
-        }
-        String form = aForm != null ? aForm
-                : java.util.Objects.requireNonNull(eForm);
-        TypedSpec rendered = aForm != null ? args.get(1) : args.get(0);
-        return arm(env).rendered(name, wantEqual, args, form, rendered, eForm, aForm, orderedForm,
-                        letPrefix, specs, env, hook);
-    }
 
-    /** The database judge's rendered-text road: a rendered text is a String (Q-A, the user's ruling of 2026-11-21: a
-     *  value's type is its expression's, so where the program's last call renders, the value is a String and is
-     *  compared as one), so the pair is the generic equality's -- each side planned and computed by the database, the
-     *  golden too, compared as typed Strings by the typed member, its failure the host's record (item 3's S4, phase 2,
-     *  2026-11-22: until then a text comparison of its own, its golden joined in Java, {@code foldedStringLiteral}). A
-     *  relation's text is refused at lowering on lite's flow (B2 makes it a String the database computes). */
-    static TypedSide renderedValueVerdict(String name, boolean wantEqual,
-            List<TypedSpec> args, List<TypedSpec> letPrefix, SpecCompiler specs,
-            BodyDriver.ExecEnv env, @com.legend.base.Nullable SpliceHook hook) {
-        return DatabaseJudge.databaseVerdict(name, wantEqual, args.get(0), args.get(1), letPrefix, specs, env, hook,
-                false, false);
-    }
-
-    /** The RENDERED-TEXT form of a side, or null: toCSV → CSVTEXT,
-     * toString over a relation → TDSTEXT, toCSV->replace('\n', sep) →
-     * CSVJOIN:sep (the calendar family's one-line spelling), and a
-     * makeString/joinStrings join over an INCIDENTAL-order chain →
-     * CSVJOIN:sep (token multiset — sep-joined DB arrival order).
-     * The comparison policy is {@code testexec.TdsCompare
-     * #renderedText} — the one owner, probed by its own R1b census. */
+    /** The form of a side that is a relation's text, or null: toCSV → CSVTEXT, toString over a relation → TDSTEXT,
+     * toCSV->replace('\n', sep) → CSVJOIN:sep, and a makeString/joinStrings join over an INCIDENTAL-order chain →
+     * CSVJOIN:sep. Read by the database judge's gate alone ({@link #rendersText}): the texts are compared as the
+     * Strings they are, by the equality. */
     static @com.legend.base.Nullable String renderForm(TypedSpec s0,
             List<TypedSpec> lets) {
         TypedSpec s = chaseLets(s0, lets);

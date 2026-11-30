@@ -1,0 +1,200 @@
+diff --git a/core/src/main/java/com/legend/edge/EdgePureOnlyTexts.java b/core/src/main/java/com/legend/edge/EdgePureOnlyTexts.java
+index 4a4a3129..8a44de0e 100644
+--- a/core/src/main/java/com/legend/edge/EdgePureOnlyTexts.java
++++ b/core/src/main/java/com/legend/edge/EdgePureOnlyTexts.java
+@@ -24,6 +24,7 @@ final class EdgePureOnlyTexts implements com.legend.lowering.PureOnlyTexts {
+      *  phase D's D1.3; from the edge's spelling pass to its lowering facet, B8 (i), 2026-11-17). */
+     @Override
+     public SqlExpr formatPadded(SqlExpr x, SqlExpr.IntLit width) {
++        UpstreamPrints.emit("PROBE8|" + com.legend.base.Attribution.now() + "|D1|formatPadded");
+         SqlExpr padded = SqlExpr.Call.of(SqlFn.LPAD,
+                 new SqlExpr.Cast(SqlExpr.Call.of(SqlFn.ABS, x), com.legend.sql.SqlType.Scalar.VARCHAR,
+                         SqlExpr.Reason.PRINT),
+@@ -38,6 +39,7 @@ final class EdgePureOnlyTexts implements com.legend.lowering.PureOnlyTexts {
+      *  (the edge's pass composed it from the INSTANCE_TEXT marker until B8, 2026-11-17). */
+     @Override
+     public SqlExpr instanceText(SqlExpr id) {
++        UpstreamPrints.emit("PROBE8|" + com.legend.base.Attribution.now() + "|D1|instanceText");
+         return SqlExpr.Call.of(SqlFn.CONCAT, new SqlExpr.StringLit("@_"), id);
+     }
+ 
+@@ -45,6 +47,7 @@ final class EdgePureOnlyTexts implements com.legend.lowering.PureOnlyTexts {
+      *  edge's pass unwrapped REPRESENTATION_TEXT to it until B8 (i), 2026-11-17). */
+     @Override
+     public SqlExpr representation(SqlExpr text) {
++        UpstreamPrints.emit("PROBE8|" + com.legend.base.Attribution.now() + "|D1|representation");
+         return text;
+     }
+ 
+@@ -60,6 +63,7 @@ final class EdgePureOnlyTexts implements com.legend.lowering.PureOnlyTexts {
+     @Override
+     public SqlExpr representationOf(com.legend.lowering.Styled styled, com.legend.compiler.element.type.Type t,
+             SqlExpr x) {
++        UpstreamPrints.emit("PROBE8|" + com.legend.base.Attribution.now() + "|D1|representationOf|" + t);
+         if (t == STRING) {
+             // CAST first: identity for a real string, and keeps a DEAD size-1 branch (assertEquals' %r fast path over a
+             // known-many collection) VALID SQL -- DuckDB type-checks dead branches
+@@ -103,6 +107,8 @@ final class EdgePureOnlyTexts implements com.legend.lowering.PureOnlyTexts {
+     @Override
+     public SqlExpr formatR(com.legend.lowering.Styled styled,
+             com.legend.compiler.spec.typed.@com.legend.base.Nullable TypedSpec typed, SqlExpr e) {
++        UpstreamPrints.emit("PROBE8|" + com.legend.base.Attribution.now() + "|D1|formatR|"
++                + (typed == null ? "untyped" : String.valueOf(typed.info().type())));
+         if (typed != null) {
+             SqlExpr dp = dateReprOf(styled, typed, e);
+             if (dp != null) {
+diff --git a/core/src/main/java/com/legend/edge/UpstreamPrints.java b/core/src/main/java/com/legend/edge/UpstreamPrints.java
+index def67cf6..57b7fe9e 100644
+--- a/core/src/main/java/com/legend/edge/UpstreamPrints.java
++++ b/core/src/main/java/com/legend/edge/UpstreamPrints.java
+@@ -108,6 +108,7 @@ public final class UpstreamPrints {
+      *  there is none. */
+     public static com.legend.TypedQuery marked(com.legend.TypedQuery typed) {
+         List<TypedSpec> body = typed.body();
++        probe(typed);
+         if (!anyPrinted(body)) {
+             return typed;
+         }
+@@ -460,6 +461,142 @@ public final class UpstreamPrints {
+         return out;
+     }
+ 
++    // ---------------------------------------------------------------- PROBE8 (temporary, never committed)
++    private static void out(Object... parts) {
++        StringBuilder sb = new StringBuilder("PROBE8|").append(com.legend.base.Attribution.now());
++        for (Object p : parts) {
++            sb.append('|').append(String.valueOf(p).replace('\n', ' '));
++        }
++        emit(sb.toString());
++    }
++
++    static synchronized void emit(String line) {
++        String dir = System.getenv("TEST_UNDECLARED_OUTPUTS_DIR");
++        java.nio.file.Path file = java.nio.file.Path.of(dir == null ? "/tmp" : dir, "probe8.log");
++        try {
++            java.nio.file.Files.writeString(file, line + "\n", java.nio.file.StandardOpenOption.CREATE,
++                    java.nio.file.StandardOpenOption.APPEND);
++        } catch (java.io.IOException e) {
++            throw new java.io.UncheckedIOException(e);
++        }
++    }
++
++    private static void probe(com.legend.TypedQuery typed) {
++        List<TypedSpec> lets = new ArrayList<>();
++        for (TypedSpec st : typed.body()) {
++            try {
++                probeStatement(st, lets, typed);
++            } catch (RuntimeException e) {
++                out("ERR", e);
++            }
++            if (st instanceof TypedLet) {
++                lets.add(st);
++            }
++        }
++    }
++
++    private static String nameOf(TypedSpec n) {
++        if (n instanceof TypedNativeCall c) {
++            String q = c.callee().qualifiedName();
++            return q.substring(q.lastIndexOf(':') + 1);
++        }
++        return n.getClass().getSimpleName().replace("Typed", "~");
++    }
++
++    private static String typeOf(TypedSpec n) {
++        com.legend.compiler.element.type.Type t = n.info().type();
++        String s = t instanceof com.legend.compiler.element.type.Type.Primitive p ? p.name() : String.valueOf(t);
++        if (s.length() > 40) {
++            s = s.substring(0, 40);
++        }
++        return s + n.info().multiplicity();
++    }
++
++    private static void probeStatement(TypedSpec n, List<TypedSpec> lets, com.legend.TypedQuery typed) {
++        if (!isAssert(n)) {
++            if (!(n instanceof TypedLet)) {
++                probeInside("NOASSERT", "-", 0, n, lets, new ArrayList<>(), 0);
++            }
++            return;
++        }
++        TypedNativeCall call = (TypedNativeCall) n;
++        com.legend.builtin.NativeFn.Verdict v = com.legend.builtin.NativeFn.Verdict.of(
++                com.legend.compiler.spec.typed.Calls.calleeIdOf(n)).orElseThrow();
++        int sides = sidesOf(v);
++        int argc = call.args().size();
++        for (int i = 0; i < argc && i < sides; i++) {
++            TypedSpec k = call.args().get(i);
++            Reached r = reached(k, true, lets);
++            PrintedRelations.Side p = r.print();
++            if (p != null) {
++                String tail = p.tail().stream().map(t -> t.getClass().getSimpleName())
++                        .collect(java.util.stream.Collectors.joining(","));
++                String state = p.written() != null ? "LITERAL"
++                        : !readable(p.relation(), r.scope()) ? "UNREADABLE"
++                        : incidental(p, r.scope()) ? "UNORDERED" : "ORDERED";
++                boolean golden = sides == 2 && UpstreamTestBodies.literalText(
++                        com.legend.compiler.spec.typed.Lets.bound(call.args().get(1 - i), lets)) != null;
++                out("SIDE", v, argc, state, p.form(), "tail=" + tail, "golden=" + golden,
++                        "through=" + (r.through() >= 0));
++                continue;
++            }
++            probeInside("IN", v.name(), argc, k, lets, new ArrayList<>(), 0);
++        }
++    }
++
++    private static void probeInside(String kind, String verdict, int argc, TypedSpec n, List<TypedSpec> lets,
++            List<String> path, int depth) {
++        if (depth > 60) {
++            return;
++        }
++        if (n instanceof com.legend.compiler.spec.typed.TypedVariable v) {
++            for (int i = lets.size() - 1; i >= 0; i--) {
++                if (((TypedLet) lets.get(i)).name().equals(v.name())) {
++                    path.add("$");
++                    probeInside(kind, verdict, argc, ((TypedLet) lets.get(i)).value(), lets.subList(0, i), path,
++                            depth + 1);
++                    path.remove(path.size() - 1);
++                    return;
++                }
++            }
++            return;
++        }
++        if (n instanceof TypedNativeCall c) {
++            if (com.legend.builtin.Pure.AT_STRING_MAKE_STRING.contains(c.callee().id()) && !c.args().isEmpty()
++                    && c.args().get(0) instanceof com.legend.compiler.spec.typed.TypedCollection cells
++                    && cells.rowCells()) {
++                String sep = c.args().stream().skip(1).map(a -> a instanceof TypedCString s ? "'" + s.value() + "'"
++                        : "?").collect(java.util.stream.Collectors.joining(","));
++                String types = cells.elements().stream().map(UpstreamPrints::typeOf)
++                        .collect(java.util.stream.Collectors.joining(","));
++                out(kind, verdict, argc, "ROWVALUES", "sep=" + sep, "path=" + String.join(">", path), "cells=" + types);
++                return;
++            }
++            if (c.callee().qualifiedName().equals(com.legend.builtin.Pure.Lite.CELL_TEXT)) {
++                TypedSpec cell = c.args().get(0);
++                while (cell instanceof TypedNativeCall inner && inner.args().size() == 1) {
++                    cell = inner.args().get(0);
++                }
++                out(kind, verdict, argc, "CELLTEXT", "path=" + String.join(">", path), "cell=" + typeOf(cell));
++                return;
++            }
++        }
++        PrintedRelations.Side p = side(n, true, lets);
++        if (p != null) {
++            String tail = p.tail().stream().map(t -> t.getClass().getSimpleName())
++                    .collect(java.util.stream.Collectors.joining(","));
++            out(kind, verdict, argc, "PRINT", p.form(), "tail=" + tail, "path=" + String.join(">", path),
++                    "operand=" + typeOf(p.relation()), "written=" + (p.written() != null));
++            return;
++        }
++        path.add(nameOf(n));
++        for (TypedSpec k : n.children()) {
++            probeInside(kind, verdict, argc, k, lets, path, depth + 1);
++        }
++        path.remove(path.size() - 1);
++    }
++    // ---------------------------------------------------------------- PROBE8 ends
++
+     /** Whether every name {@code operand} reads is bound by one of {@code lets}: a lambda's parameter is not. */
+     private static boolean readable(TypedSpec operand, List<TypedSpec> lets) {
+         Set<String> bound = new java.util.HashSet<>();

@@ -93,6 +93,33 @@ final class Appeals implements com.legend.testexec.EdgeHearing {
         return keeping;
     }
 
+    // the edge's one printer over the side's own typed rows (the print rule, 2026-11-28), by what the plan states the
+    // side answers
+
+    @Override
+    public String printedText(com.legend.testexecutionplan.Extension print,
+            List<com.legend.executionplan.ExecutionPlan.Column> columns, List<List<Object>> rows) {
+        return PrintedSides.text(print, columns, rows);
+    }
+
+    @Override
+    public List<String> printedLines(com.legend.testexecutionplan.Extension print,
+            List<com.legend.executionplan.ExecutionPlan.Column> columns, List<List<Object>> rows) {
+        return PrintedSides.lines(print, columns, rows);
+    }
+
+    @Override
+    public long printedInteger(com.legend.testexecutionplan.Extension print,
+            List<com.legend.executionplan.ExecutionPlan.Column> columns, List<List<Object>> rows) {
+        return PrintedSides.integer(print, columns, rows);
+    }
+
+    @Override
+    public boolean printedBoolean(com.legend.testexecutionplan.Extension print,
+            List<com.legend.executionplan.ExecutionPlan.Column> columns, List<List<Object>> rows) {
+        return PrintedSides.truth(print, columns, rows);
+    }
+
     @Override
     public TypedSide judged(com.legend.testexecutionplan.HostJudgment.EdgeJudged j, List<TypedSide> sides,
             boolean messaged) {
@@ -319,6 +346,9 @@ final class Appeals implements com.legend.testexec.EdgeHearing {
                     + " answer is the planned side's own, never read");
             case TestPlan.Side.FusedCell f -> throw new IllegalStateException("an appeal's side is read from a batch"
                     + " row: its answer is the planned side's own, never read again");
+            // (the print rule: an appeal never reads a printed side, SqlTextRuns refuses one by name)
+            case TestPlan.Side.Printed p -> throw new IllegalStateException("an appeal's side is one a compatibility"
+                    + " door took a print off: it is printed where the run shapes it for the host judge");
         };
     }
 }

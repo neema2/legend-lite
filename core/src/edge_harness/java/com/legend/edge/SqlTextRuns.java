@@ -228,6 +228,12 @@ final class SqlTextRuns {
         if (side == null || shape == null) {
             return null;
         }
+        if (side instanceof com.legend.testexecutionplan.TestPlan.Side.Printed) {
+            // (the print rule, 2026-11-29; the independent audit's finding 4: an appeal reads its side here, past the
+            // run's print step, TestRunner.printedThenShaped -- it would hand the appeal the side's unprinted rows)
+            throw new IllegalStateException("an appeal's side is one a compatibility door took a print off: such a"
+                    + " side is printed where the run shapes it for the host judge, and no appeal reads one");
+        }
         if (side instanceof com.legend.testexecutionplan.TestPlan.Side.Constant c) {
             List<List<Object>> cells = new java.util.ArrayList<>(c.cells().size());
             for (List<String> row : c.cells()) {

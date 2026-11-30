@@ -221,6 +221,14 @@ class PlanTypesAreDataTest {
                     "TestPlan$Verdicts$Savepoint.release", "TestPlan$Verdicts$Savepoint.rollbackTo",
                     "TestPlan$Verdicts$Savepoint.set")),
             Map.entry("a value the program or its data wrote, an error record's values", Set.of(
+                    // a print a door took off a test body's side, the edge's typed record (step 8, part A,
+                    // 2026-11-30): the literal arguments the PROGRAM wrote after the print, its separator and a row's
+                    // literal parts, as written, and the golden the test wrote (a sort's ties are written in its order)
+                    "PrintTail$Contains.part", "PrintTail$EndsWith.suffix", "PrintTail$IndexOf.part",
+                    "PrintTail$Joined.after", "PrintTail$Joined.before", "PrintTail$Replace.replacement",
+                    "PrintTail$Replace.target", "PrintTail$Split.token", "PrintTail$StartsWith.prefix",
+                    "PrintedSides$Print.rowsJoinedBy", "PrintedSides$Ties.rows", "PrintedSides$Ties.text",
+                    "PureRelationText$RowPart$Literal.text",
                     "Appeal$InListSeed.values", "Appeal$TempTable.values", "ErrorRecord$Frame.values",
                     "ErrorRecord.position", "ErrorRecord.values", "ExecutionPlan$Constant.cells",
                     "ExecutionPlan$Keyed.admitted", "ExecutionPlan$Load.content",
@@ -270,9 +278,12 @@ class PlanTypesAreDataTest {
                     "ExecutionPlan$Binding$Array.elementSqlType", "ExecutionPlan$Binding$One.nullType",
                     "ExecutionPlan$Column.slot", "ExecutionPlan$Column.type", "ExecutionPlan$LoadStep$Stream.plane",
                     "ExecutionPlan$Parameter.type", "ExecutionPlan$Sql.stamp", "ExecutionPlan$Update.count",
-                    "HostJudgment$EdgeJudged.sideOrigin", "HostJudgment$Negated.kind", "HostJudgment$Rendered.aForm",
-                    "HostJudgment$Rendered.eForm", "HostJudgment$Rendered.form",
+                    "HostJudgment$EdgeJudged.sideOrigin", "HostJudgment$Negated.kind",
+                    // (HostJudgment$Rendered's aForm, eForm and form: the judgment deleted 2026-11-29, the edition
+                    // program's step 8 -- a relation's text is a String, compared by the equality)
                     "HostJudgment$RowArg$Literal.carrier", "HostJudgment$SideFacts.declared",
+                    // (SideShape$Print.note: gone 2026-11-30 with the print's text note, the edition program's step 8,
+                    // part A -- a printed side is TestPlan.Side.Printed, the print the edge's typed extension)
                     "SideShape$Column.type", "SideShape.multiplicity", "SideShape.typeName",
                     "SqlDdl$ColumnType$Scaled.kind", "SqlDdl$ColumnType$Sized.kind", "SqlExpr$Tagged$Candidate.kind",
                     "SqlExpr$TaggedList$Channel.kind", "SqlExpr$WindowCall$Frame$Bound$IntervalFollowing.unit",
@@ -280,6 +291,8 @@ class PlanTypesAreDataTest {
                     "SqlSource$Table.storedTypes", "SqlType$Tagged$Slot.kind", "TestPlan$Verdict.arm")),
                     // (TestPlan.words, the plan's audience's words' name: gone 2026-11-21, item 3's S3)
             Map.entry("a name: an element's, a column's, a table's, an alias, a path", Set.of(
+                    // a printed side's columns: a row's cell and a sort's keys (step 8, part A, 2026-11-30)
+                    "PrintedSides$Ties.keys", "PureRelationText$RowPart$Cell.column",
                     "Appeal$Enums.enums", "Appeal$Enums.properties", "Appeal$Rows.classFqn",
                     "Appeal$Rows.mappingFqn", "Appeal$TempTable.name", "Appeal$Unlisted.simpleName", "Appeal.name",
                     "Assertion.listenerName", "EngineTextJudgment.name", "ExecutionPlan$Column.name",
@@ -294,7 +307,7 @@ class PlanTypesAreDataTest {
                     "HostJudgment$GridPair.name", "HostJudgment$InstanceOf.acceptedTypes",
                     "HostJudgment$InstanceOf.typeName", "HostJudgment$InstanceOf.valueClass", "HostJudgment$Is.name",
                     "HostJudgment$Keys.byClass",
-                    "HostJudgment$Rendered.name", "HostJudgment$RowArg$Field.name", "HostJudgment$Rows.actualClass",
+                    "HostJudgment$RowArg$Field.name", "HostJudgment$Rows.actualClass",
                     "HostJudgment$Rows.expectedClass", "HostJudgment$Rows.name", "HostJudgment$SideFacts.classFqn",
                     "HostJudgment$SideFacts.typeName", "HostJudgment$Subset.name", "KeyTree$Key.declaredClass",
                     "KeyTree$Key.name", "KeyTree.classFqn", "KindClass$Element.fqn", "KindClass$Enum.fqn",

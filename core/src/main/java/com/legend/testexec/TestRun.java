@@ -164,7 +164,7 @@ final class TestRun {
                 // survive (an assertError's) is read under the group's savepoint, so the transaction stays live for
                 // the steps after it
                 ProgramRunner.Savepoint guard = guard(group, open);
-                // the host plan's own batch (the orchestrator's (1), 2026-11-17): consecutive asserts' single-value
+                // the host plan's own batch (the orchestrator's (1), 2026-11-17): an assert's single-value
                 // sides read by ONE statement, each verdict's cells its row (by the row's index); the batch's failure
                 // is its first batched verdict's, as a fused statement's was -- nothing retried (G7)
                 @Nullable Batch batch = hostAll && group.fused() != null ? hostBatch(group, open)
@@ -210,7 +210,7 @@ final class TestRun {
                 }
             } catch (DataError e) {
                 for (TestPlan.Verdict v : group.verdicts()) {
-                    if (v.base().stream().anyMatch(side -> side instanceof TestPlan.Side.FusedCell)) {
+                    if (v.base().stream().anyMatch(side -> fusedCell(side) != null)) {
                         judges.sidesFailed(v, e);
                         return null;
                     }
@@ -370,13 +370,22 @@ final class TestRun {
             ProgramRunner.OpenProgram open) throws IOException {
         List<PlanRunner.Rows> sides = new ArrayList<>(each.base().size());
         for (TestPlan.Side side : each.base()) {
-            if (side instanceof TestPlan.Side.FusedCell cell) {
+            TestPlan.Side.@Nullable FusedCell cell = fusedCell(side);
+            if (cell != null) {
                 sides.add(cellsOf(cell, java.util.Objects.requireNonNull(batch, "a batched side with no batch")));
             } else {
                 sides.add(sideRows(side, open));
             }
         }
         return sides;
+    }
+
+    /** The batch cell {@code side} is read from, or null where it sends its own statement: a printed side's is its
+     *  operand's (the run's edge prints the cell's rows where the judge is handed them). */
+    private static TestPlan.Side.@Nullable FusedCell fusedCell(TestPlan.Side side) {
+        return side instanceof TestPlan.Side.FusedCell f ? f
+                : side instanceof TestPlan.Side.Printed p && p.operand() instanceof TestPlan.Side.FusedCell f ? f
+                : null;
     }
 
     /** A batched side's rows: the batch's rows of its index, in their order, its columns read from its place on. */
@@ -391,7 +400,11 @@ final class TestRun {
     /** A side's typed rows: a statement's or a keyed result's read through the open program, a constant's its TEXT
      *  cells as the program wrote them. */
     private static PlanRunner.Rows sideRows(TestPlan.Side side, ProgramRunner.OpenProgram open) throws IOException {
-        return side instanceof TestPlan.Side.Constant c ? constantRows(c) : open.read(statement(side), null, Map.of());
+        // a printed side's rows are its operand's: the run's edge prints them where the judge is handed them
+        // (TestRunner.printed)
+        return side instanceof TestPlan.Side.Constant c ? constantRows(c)
+                : side instanceof TestPlan.Side.Printed p ? sideRows(p.operand(), open)
+                : open.read(statement(side), null, Map.of());
     }
 
     /** The statement a side that sends one reads. */
@@ -402,6 +415,7 @@ final class TestRun {
             case TestPlan.Side.Constant c -> throw new IllegalStateException("a constant side sends no statement");
             case TestPlan.Side.FusedCell f -> throw new IllegalStateException("a fused-cell side sends no statement:"
                     + " it is read from its group's batch row");
+            case TestPlan.Side.Printed p -> statement(p.operand());
         };
     }
 

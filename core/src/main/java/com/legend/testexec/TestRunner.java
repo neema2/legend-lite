@@ -306,7 +306,7 @@ public final class TestRunner {
         public void sides(TestPlan.Verdict verdict, List<PlanRunner.Rows> rows) {
             TestPlan.Host p = hostOf(verdict);
             java.util.function.Supplier<PlanRunner.Rows> read = messageOf(verdict);
-            judged(p, () -> com.legend.testexec.HostSideShapes.shapedBase(p.assertion().name(), p.shapes(), rows),
+            judged(p, () -> printedThenShaped(verdict, p, rows),
                     read == null ? null : com.legend.testexec.HostSideShapes.message(p.shapes(), read));
         }
 
@@ -357,6 +357,59 @@ public final class TestRunner {
                                 + verdict.name());
             }
             return h;
+        }
+
+        /** {@code rows} shaped for the judge, each side a door took a print off ({@code TestPlan.Side.Printed})
+         *  printed first by the run's edge from its operand's typed rows (AGENTS.md, "the print rule", 2026-11-28): the
+         *  judge then sees the text, its lines, or the Integer or Boolean the string functions after the print answer
+         *  -- the side's shape, planned as that value -- and judges the assert it was given. The edge prints and
+         *  compares nothing; a run with no edge refuses such a side by name ({@code NoEdgeRun}). */
+        private List<TypedSide> printedThenShaped(TestPlan.Verdict verdict, TestPlan.Host p,
+                List<PlanRunner.Rows> rows) {
+            List<PlanRunner.Rows> read = new java.util.ArrayList<>(rows);
+            for (int i = 0; i < read.size(); i++) {
+                if (verdict.base().get(i) instanceof TestPlan.Side.Printed printed) {
+                    read.set(i, printed(printed, read.get(i)));
+                }
+            }
+            return com.legend.testexec.HostSideShapes.shapedBase(p.assertion().name(), p.shapes(), read);
+        }
+
+        /** {@code side}'s answer, one column named {@code value} of the type it answers, printed by the run's edge from
+         *  {@code operand}'s typed rows; a print of one value whose operand holds none leaves the side empty where one
+         *  value is declared, and the shaping and the judge answer it as they answer any (a refusal by its record, or
+         *  an assert that does not hold). */
+        private PlanRunner.Rows printed(TestPlan.Side.Printed side, PlanRunner.Rows operand) {
+            boolean lines = side.answers() == TestPlan.Side.Printed.Answers.LINES;
+            String type = switch (side.answers()) {
+                case TEXT, LINES -> "String";
+                case INTEGER -> "Integer";
+                case BOOLEAN -> "Boolean";
+            };
+            List<com.legend.executionplan.ExecutionPlan.Column> value = List.of(
+                    new com.legend.executionplan.ExecutionPlan.Column("value", type,
+                            new com.legend.executionplan.ExecutionPlan.Multiplicity(lines ? 0 : 1,
+                                    lines ? null : Integer.valueOf(1)), null, null, null));
+            List<List<Object>> fetched = operand.rows();
+            if (side.oneValue() && (fetched.isEmpty() || fetched.get(0).get(0) == null)) {
+                return new PlanRunner.Rows(value, List.of());
+            }
+            List<com.legend.executionplan.ExecutionPlan.Column> columns = operand.columns();
+            List<List<Object>> cells = new java.util.ArrayList<>();
+            switch (side.answers()) {
+                case TEXT -> cells.add(java.util.Collections.singletonList(
+                        run.hearing().printedText(side.print(), columns, fetched)));
+                case LINES -> {
+                    for (String line : run.hearing().printedLines(side.print(), columns, fetched)) {
+                        cells.add(java.util.Collections.singletonList(line));
+                    }
+                }
+                case INTEGER -> cells.add(java.util.Collections.singletonList(
+                        run.hearing().printedInteger(side.print(), columns, fetched)));
+                case BOOLEAN -> cells.add(java.util.Collections.singletonList(
+                        run.hearing().printedBoolean(side.print(), columns, fetched)));
+            }
+            return new PlanRunner.Rows(value, cells);
         }
 
         private void judged(TestPlan.Host p, java.util.function.Supplier<List<TypedSide>> sides,

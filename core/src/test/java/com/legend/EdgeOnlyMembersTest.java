@@ -368,9 +368,10 @@ class EdgeOnlyMembersTest {
             Map.entry("com.legend.testexecutionplan.RecordJson#side(com.legend.testexecutionplan.TestPlan$Side)",
                     "2026-11-18: a half of lite's own test-plan record codec"),
             Map.entry("com.legend.testexecutionplan.RecordJson#sideShape(com.legend.testexecutionplan.SideShape)",
-                    "2026-11-18: a half of lite's own test-plan record codec"),
-            Map.entry("com.legend.testplan.JudgePlans$PlannedSide#root()",
-                    "2026-11-18: lite's judge planning's own side record"));
+                    "2026-11-18: a half of lite's own test-plan record codec"));
+            // (testplan.JudgePlans$PlannedSide#root(): the product reads it too since 2026-11-28, the edition program's
+            // step 8 -- JudgePlans carries a side's root where it plans a side a door took a print off, "the print
+            // rule" -- no longer the edge's alone, so its pin is deleted: a shrink)
             // (testplan.NotAConstant: moved to the edge 2026-11-18 by E-Java's train-17 item 5, 645c3e4464 -- the edge's
             // collector raises it)
 

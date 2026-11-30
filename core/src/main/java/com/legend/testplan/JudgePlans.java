@@ -225,6 +225,36 @@ public final class JudgePlans {
             BodyDriver.ExecEnv env, boolean identity, HostSides.Fold fold,
             java.util.function.@com.legend.base.Nullable BiFunction<TypedSpec, java.util.Set<String>,
                     TypedSpec> hook) {
+        // a side a door took a print off (AGENTS.md, "the print rule", 2026-11-28) is its operand, planned as any side
+        // is, under the door's typed record of the print, which the plan holds as the edge's extension and the run hands
+        // to its edge with the operand's rows (TestPlan.Side.Printed). Nothing here knows which door, or which print
+        if (value instanceof com.legend.compiler.spec.typed.TypedPrinted printed) {
+            // the one place that sees both the compiler's and the plan's types (THE WALL keeps each from the other):
+            // the door's record is both, which ArchitectureTest.aDoorsPrintIsAPlanExtension holds where it is compiled
+            if (!(printed.print() instanceof com.legend.testexecutionplan.Extension print)) {
+                throw new IllegalStateException("a door's print record is no test plan extension: "
+                        + printed.print().getClass().getName());
+            }
+            PlannedSide p = plannedSide(printed.operand(), letPrefix, specs, env, false, HostSides.Fold.NONE, hook);
+            if (p.kind() == Kind.CONSTANT) {
+                throw new com.legend.error.NotImplementedException("a printed side whose operand the compiler"
+                        + " answered: nothing was fetched to print");
+            }
+            ExprType answers = printed.info();
+            TestPlan.Side.Printed.Answers kind = answers.multiplicity().isMany() ? TestPlan.Side.Printed.Answers.LINES
+                    : answers.type() == Type.Primitive.STRING ? TestPlan.Side.Printed.Answers.TEXT
+                    : answers.type() == Type.Primitive.INTEGER ? TestPlan.Side.Printed.Answers.INTEGER
+                    : answers.type() == Type.Primitive.BOOLEAN ? TestPlan.Side.Printed.Answers.BOOLEAN
+                    : null;
+            if (kind == null || answers.multiplicity().isMany() && answers.type() != Type.Primitive.STRING) {
+                throw new IllegalStateException("a door's print answers a String, its lines, an Integer or a Boolean,"
+                        + " not " + answers);
+            }
+            // a print of one value: an operand that holds none leaves the side empty where one value is declared
+            boolean oneValue = p.kind() == Kind.VALUES && !printed.operand().info().multiplicity().isMany();
+            return new PlannedSide(new TestPlan.Side.Printed(p.side(), kind, oneValue, print), p.kind(), p.wrapped(),
+                    p.answered(), p.root(), p.schema());
+        }
         BodyDriver.PlannedValue pv = BodyDriver.planHostSide(value, letPrefix, specs, env, identity, fold, hook);
         BodyDriver.WrappedSide side = pv.side();
         if (side == null) {
@@ -273,6 +303,18 @@ public final class JudgePlans {
      *  constant side's text is read back here, at planning, and checked against the compiler's value (a difference is
      *  the plan's text being wrong, raised by name). */
     static com.legend.testexecutionplan.SideShape shapeOf(PlannedSide p, com.legend.database.PlanStyle style) {
+        if (p.side() instanceof TestPlan.Side.Printed printed) {
+            // the side the judge is handed is the value the print answers: one String, Integer or Boolean, or the
+            // text's lines (the run hands it the edge's print of the operand's rows, TestRunner.printed)
+            boolean lines = printed.answers() == TestPlan.Side.Printed.Answers.LINES;
+            String type = switch (printed.answers()) {
+                case TEXT, LINES -> "String";
+                case INTEGER -> "Integer";
+                case BOOLEAN -> "Boolean";
+            };
+            return new com.legend.testexecutionplan.SideShape(com.legend.testexecutionplan.SideShape.Kind.VALUES, type,
+                    List.of(), List.of(), false, !lines, lines ? 0 : 1, lines ? "[*]" : "[1]", false, false, false);
+        }
         return switch (p.kind()) {
             case CONSTANT -> {
                 TypedSide answered = java.util.Objects.requireNonNull(p.answered(), "a constant side's value");

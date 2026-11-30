@@ -186,11 +186,9 @@ H2	H2	call	ROUND_HALF_UP	spelled	ROUND		1
 H2	H2	call	ROUND_RAW	emulated	asGiven: ROUND, DECIMAL		0
 H2	H2	call	DECIMAL_RAW	emulated	asGiven: ROUND, DECIMAL		0
 H2	H2	call	ERROR	emulated	errorArm		70
-H2	H2	call	FLOOR_RAW	spelled	floor		55
 H2	H2	call	TO_VARIANT	emulated	variantConstruct		8
 H2	H2	call	BOOL_TO_TEXT	emulated	CASE WHEN … THEN 'true' WHEN NOT … THEN 'false' END		2
 H2	H2	call	DECIMAL_TO_TEXT	emulated	REGEXP_REPLACE(TO_CHAR(…), '^(-?)\.', '$10.')		0
-H2	H2	call	FLOAT_SHORTEST_TEXT	emulated	floatShortestTextByCast		0
 H2	H2	call	FLOAT_TO_TEXT	emulated	floatToText		0
 H2	H2	call	FLOAT_FULL_TEXT	emulated	castAs: VARCHAR		0
 H2	H2	call	DATETIME_TO_TEXT	not_here	renderer bug: is expanded before any dialect reads it		0
@@ -425,11 +423,9 @@ Postgres	Postgres	call	ROUND_HALF_UP	emulated	rounds		1
 Postgres	Postgres	call	ROUND_RAW	emulated	rounds		0
 Postgres	Postgres	call	DECIMAL_RAW	emulated	rounds		0
 Postgres	Postgres	call	ERROR	emulated	raise		70
-Postgres	Postgres	call	FLOOR_RAW	spelled	floor		55
 Postgres	Postgres	call	TO_VARIANT	emulated	variantConstruct		8
 Postgres	Postgres	call	BOOL_TO_TEXT	emulated	castAs: VARCHAR		2
 Postgres	Postgres	call	DECIMAL_TO_TEXT	emulated	varcharCast		0
-Postgres	Postgres	call	FLOAT_SHORTEST_TEXT	emulated	floatShortestTextByCast		0
 Postgres	Postgres	call	FLOAT_TO_TEXT	emulated	floatToText		0
 Postgres	Postgres	call	FLOAT_FULL_TEXT	emulated	castAs: VARCHAR		0
 Postgres	Postgres	call	DATETIME_TO_TEXT	not_here	renderer bug: is expanded before any dialect reads it		0
@@ -664,11 +660,9 @@ Snowflake	Snowflake	call	ROUND_HALF_UP	emulated	roundHalfUp		1
 Snowflake	Snowflake	call	ROUND_RAW	emulated	asGiven: ROUND		0
 Snowflake	Snowflake	call	DECIMAL_RAW	emulated	asGiven: ROUND		0
 Snowflake	Snowflake	call	ERROR	emulated	raise		70
-Snowflake	Snowflake	call	FLOOR_RAW	spelled	floor		55
 Snowflake	Snowflake	call	TO_VARIANT	emulated	variantConstruct		8
 Snowflake	Snowflake	call	BOOL_TO_TEXT	emulated	castAs: VARCHAR		2
 Snowflake	Snowflake	call	DECIMAL_TO_TEXT	emulated	varcharCast		0
-Snowflake	Snowflake	call	FLOAT_SHORTEST_TEXT	emulated	by its operands: composed / composed		0
 Snowflake	Snowflake	call	FLOAT_TO_TEXT	emulated	floatToText		0
 Snowflake	Snowflake	call	FLOAT_FULL_TEXT	emulated	floatFullText		0
 Snowflake	Snowflake	call	DATETIME_TO_TEXT	not_here	renderer bug: is expanded before any dialect reads it		0
@@ -903,11 +897,9 @@ Trino	Trino	call	ROUND_HALF_UP	emulated	roundHalfUp		1
 Trino	Trino	call	ROUND_RAW	emulated	asGiven: round		0
 Trino	Trino	call	DECIMAL_RAW	emulated	asGiven: round		0
 Trino	Trino	call	ERROR	emulated	error		70
-Trino	Trino	call	FLOOR_RAW	spelled	floor		55
 Trino	Trino	call	TO_VARIANT	emulated	variantConstruct		8
 Trino	Trino	call	BOOL_TO_TEXT	emulated	CAST(… AS VARCHAR)		2
 Trino	Trino	call	DECIMAL_TO_TEXT	emulated	varcharCast		0
-Trino	Trino	call	FLOAT_SHORTEST_TEXT	emulated	floatShortestTextByCast		0
 Trino	Trino	call	FLOAT_TO_TEXT	emulated	floatToText		0
 Trino	Trino	call	FLOAT_FULL_TEXT	emulated	castAs: VARCHAR		0
 Trino	Trino	call	DATETIME_TO_TEXT	not_here	renderer bug: is expanded before any dialect reads it		0
@@ -1142,11 +1134,9 @@ BigQuery	BigQuery	call	ROUND_HALF_UP	emulated	rounds		1
 BigQuery	BigQuery	call	ROUND_RAW	emulated	rounds		0
 BigQuery	BigQuery	call	DECIMAL_RAW	emulated	rounds		0
 BigQuery	BigQuery	call	ERROR	emulated	raiseEnvelope: ERROR		70
-BigQuery	BigQuery	call	FLOOR_RAW	spelled	FLOOR		55
 BigQuery	BigQuery	call	TO_VARIANT	emulated	variantConstruct		8
 BigQuery	BigQuery	call	BOOL_TO_TEXT	emulated	CAST(… AS STRING)		2
 BigQuery	BigQuery	call	DECIMAL_TO_TEXT	emulated	varcharCast		0
-BigQuery	BigQuery	call	FLOAT_SHORTEST_TEXT	emulated	floatShortestTextByCast		0
 BigQuery	BigQuery	call	FLOAT_TO_TEXT	emulated	floatToText		0
 BigQuery	BigQuery	call	FLOAT_FULL_TEXT	emulated	castAs: STRING		0
 BigQuery	BigQuery	call	DATETIME_TO_TEXT	not_here	renderer bug: is expanded before any dialect reads it		0
@@ -1381,11 +1371,9 @@ Databricks	Databricks	call	ROUND_HALF_UP	spelled	ROUND		1
 Databricks	Databricks	call	ROUND_RAW	emulated	asGiven: ROUND		0
 Databricks	Databricks	call	DECIMAL_RAW	emulated	asGiven: ROUND		0
 Databricks	Databricks	call	ERROR	emulated	raiseEnvelope: raise_error		70
-Databricks	Databricks	call	FLOOR_RAW	emulated	(CASE WHEN abs(…) >= 4503599627370496 THEN … ELSE CAST(floor(…) AS DOUBLE) END)		55
 Databricks	Databricks	call	TO_VARIANT	emulated	variantConstruct		8
 Databricks	Databricks	call	BOOL_TO_TEXT	emulated	CAST(… AS STRING)		2
 Databricks	Databricks	call	DECIMAL_TO_TEXT	emulated	varcharCast		0
-Databricks	Databricks	call	FLOAT_SHORTEST_TEXT	emulated	floatShortestTextByCast		0
 Databricks	Databricks	call	FLOAT_TO_TEXT	emulated	floatToText		0
 Databricks	Databricks	call	FLOAT_FULL_TEXT	emulated	castAs: STRING		0
 Databricks	Databricks	call	DATETIME_TO_TEXT	not_here	renderer bug: is expanded before any dialect reads it		0
@@ -1620,11 +1608,9 @@ DuckDb	DuckDB	call	ROUND_HALF_UP	spelled	ROUND		1
 DuckDb	DuckDB	call	ROUND_RAW	emulated	asGiven: ROUND, DECIMAL		0
 DuckDb	DuckDB	call	DECIMAL_RAW	emulated	asGiven: ROUND, DECIMAL		0
 DuckDb	DuckDB	call	ERROR	emulated	raiseEnvelope: error		70
-DuckDb	DuckDB	call	FLOOR_RAW	spelled	floor		55
 DuckDb	DuckDB	call	TO_VARIANT	emulated	variantConstruct		8
 DuckDb	DuckDB	call	BOOL_TO_TEXT	emulated	castAs: VARCHAR		2
 DuckDb	DuckDB	call	DECIMAL_TO_TEXT	emulated	varcharCast		0
-DuckDb	DuckDB	call	FLOAT_SHORTEST_TEXT	emulated	floatShortestTextByCast		0
 DuckDb	DuckDB	call	FLOAT_TO_TEXT	emulated	floatToText		0
 DuckDb	DuckDB	call	FLOAT_FULL_TEXT	emulated	castAs: VARCHAR		0
 DuckDb	DuckDB	call	DATETIME_TO_TEXT	not_here	renderer bug: is expanded before any dialect reads it		0
@@ -1859,11 +1845,9 @@ ClickHouse	ClickHouse	call	ROUND_HALF_UP	emulated	roundHalfUp		1
 ClickHouse	ClickHouse	call	ROUND_RAW	emulated	asGiven: round		0
 ClickHouse	ClickHouse	call	DECIMAL_RAW	emulated	asGiven: round		0
 ClickHouse	ClickHouse	call	ERROR	emulated	error		70
-ClickHouse	ClickHouse	call	FLOOR_RAW	spelled	floor		55
 ClickHouse	ClickHouse	call	TO_VARIANT	emulated	variantConstruct		8
 ClickHouse	ClickHouse	call	BOOL_TO_TEXT	spelled	toString		2
 ClickHouse	ClickHouse	call	DECIMAL_TO_TEXT	emulated	varcharCast		0
-ClickHouse	ClickHouse	call	FLOAT_SHORTEST_TEXT	emulated	floatShortestTextByCast		0
 ClickHouse	ClickHouse	call	FLOAT_TO_TEXT	emulated	floatToText		0
 ClickHouse	ClickHouse	call	FLOAT_FULL_TEXT	spelled	toString		0
 ClickHouse	ClickHouse	call	DATETIME_TO_TEXT	not_here	renderer bug: is expanded before any dialect reads it		0
@@ -2098,11 +2082,9 @@ SQLite	SQLite	call	ROUND_HALF_UP	emulated	roundHalfUp		1
 SQLite	SQLite	call	ROUND_RAW	emulated	asGiven: round		0
 SQLite	SQLite	call	DECIMAL_RAW	emulated	asGiven: round		0
 SQLite	SQLite	call	ERROR	emulated	raise		70
-SQLite	SQLite	call	FLOOR_RAW	spelled	floor		55
 SQLite	SQLite	call	TO_VARIANT	emulated	variantConstruct		8
 SQLite	SQLite	call	BOOL_TO_TEXT	emulated	textOf		2
 SQLite	SQLite	call	DECIMAL_TO_TEXT	emulated	varcharCast		0
-SQLite	SQLite	call	FLOAT_SHORTEST_TEXT	emulated	floatShortestTextByCast		0
 SQLite	SQLite	call	FLOAT_TO_TEXT	emulated	floatToText		0
 SQLite	SQLite	call	FLOAT_FULL_TEXT	emulated	exactText		0
 SQLite	SQLite	call	DATETIME_TO_TEXT	not_here	renderer bug: is expanded before any dialect reads it		0
@@ -2337,11 +2319,9 @@ MariaDb	MariaDB	call	ROUND_HALF_UP	emulated	roundHalfUp		1
 MariaDb	MariaDB	call	ROUND_RAW	emulated	asGiven: ROUND		0
 MariaDb	MariaDB	call	DECIMAL_RAW	emulated	asGiven: ROUND		0
 MariaDb	MariaDB	call	ERROR	emulated	raise, typeOf		70
-MariaDb	MariaDB	call	FLOOR_RAW	spelled	floor		55
 MariaDb	MariaDB	call	TO_VARIANT	emulated	variantConstruct		8
 MariaDb	MariaDB	call	BOOL_TO_TEXT	emulated	textOf		2
 MariaDb	MariaDB	call	DECIMAL_TO_TEXT	emulated	varcharCast		0
-MariaDb	MariaDB	call	FLOAT_SHORTEST_TEXT	emulated	floatShortestTextByCast		0
 MariaDb	MariaDB	call	FLOAT_TO_TEXT	emulated	floatToText		0
 MariaDb	MariaDB	call	FLOAT_FULL_TEXT	emulated	castAs: CHAR		0
 MariaDb	MariaDB	call	DATETIME_TO_TEXT	not_here	renderer bug: is expanded before any dialect reads it		0
@@ -2576,11 +2556,9 @@ MySql	MySQL	call	ROUND_HALF_UP	emulated	roundHalfUp	as MariaDb	1
 MySql	MySQL	call	ROUND_RAW	emulated	asGiven: ROUND	as MariaDb	0
 MySql	MySQL	call	DECIMAL_RAW	emulated	asGiven: ROUND	as MariaDb	0
 MySql	MySQL	call	ERROR	emulated	raise, typeOf	as MariaDb	70
-MySql	MySQL	call	FLOOR_RAW	spelled	floor	as MariaDb	55
 MySql	MySQL	call	TO_VARIANT	emulated	variantConstruct	as MariaDb	8
 MySql	MySQL	call	BOOL_TO_TEXT	emulated	textOf	as MariaDb	2
 MySql	MySQL	call	DECIMAL_TO_TEXT	emulated	varcharCast	as MariaDb	0
-MySql	MySQL	call	FLOAT_SHORTEST_TEXT	emulated	floatShortestTextByCast	as MariaDb	0
 MySql	MySQL	call	FLOAT_TO_TEXT	emulated	floatToText	as MariaDb	0
 MySql	MySQL	call	FLOAT_FULL_TEXT	emulated	castAs: CHAR	as MariaDb	0
 MySql	MySQL	call	DATETIME_TO_TEXT	not_here	renderer bug: is expanded before any dialect reads it	as MariaDb	0
@@ -2815,11 +2793,9 @@ MongoDb	MongoDB	call	ROUND_HALF_UP	emulated	roundHalfUp		0
 MongoDb	MongoDB	call	ROUND_RAW	refused	the database's own function as given (): MongoDB has no SQL function of its own to answer as		0
 MongoDb	MongoDB	call	DECIMAL_RAW	refused	the database's own function as given (): MongoDB has no SQL function of its own to answer as		0
 MongoDb	MongoDB	call	ERROR	emulated	raise		0
-MongoDb	MongoDB	call	FLOOR_RAW	emulated	op1: $floor		0
 MongoDb	MongoDB	call	TO_VARIANT	emulated	variantConstruct		0
 MongoDb	MongoDB	call	BOOL_TO_TEXT	emulated	op1: $toString		0
 MongoDb	MongoDB	call	DECIMAL_TO_TEXT	emulated	varcharCast		0
-MongoDb	MongoDB	call	FLOAT_SHORTEST_TEXT	emulated	floatShortestTextByCast		0
 MongoDb	MongoDB	call	FLOAT_TO_TEXT	emulated	floatToText		0
 MongoDb	MongoDB	call	FLOAT_FULL_TEXT	emulated	op1: $toString		0
 MongoDb	MongoDB	call	DATETIME_TO_TEXT	not_here	renderer bug: is expanded before any dialect reads it		0

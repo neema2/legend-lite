@@ -47,7 +47,18 @@ class HookRulingTest {
             Map.entry(com.legend.testexec.EdgeRun.class, List.of(
                     () -> com.legend.testexec.NoEdgeRun.NONE.open(planNaming(), null, java.util.UUID.randomUUID()))),
             Map.entry(com.legend.testexec.EdgeHearing.class, List.of(
-                    () -> productHearing().judged(null, List.of(), false))),
+                    () -> productHearing().judged(null, List.of(), false),
+                    // a side a door took a print off, printed by the edge from the side's typed rows (AGENTS.md, "the
+                    // print rule"; the edition program's step 8): four members, one per answer the plan states for the
+                    // side, each typed in and out. WIDENS A HOOK THE USER RULED, on the user's word of 2026-11-29, put
+                    // to them as "the one new member on the ruled hook testexec/EdgeHearing (printed)": "A9 okay makes
+                    // sense at least make it all strongly typed both ways in and out, yeah?" The print is the edge's typed
+                    // record since 2026-11-30 (a text note until then; the user: "Have to fix this properly in A").
+                    // The product refuses each
+                    () -> productHearing().printedText(anyPrint(), List.of(), List.of()),
+                    () -> productHearing().printedLines(anyPrint(), List.of(), List.of()),
+                    () -> productHearing().printedInteger(anyPrint(), List.of(), List.of()),
+                    () -> productHearing().printedBoolean(anyPrint(), List.of(), List.of()))),
                     // (rowAppealed, the database judge's row appeal: the member deleted with its path, NARROWS A HOOK
                     // THE USER RULED -- A4 of the compatibility program, stage A ratified by the user 2026-11-19; moved
                     // down by the user's ruling of 2026-11-19 ~20:45 ("Approved to move guards down"))
@@ -574,8 +585,14 @@ class HookRulingTest {
      *  ({@code com.legend.sql.dialect}) with lite's own default. A spelling hook is terminal when its product default is
      *  pinned ({@link #eachSpellingHooksProductDefault}) and every override outside its declaring class is an edge
      *  class ({@link #onlyTheEdgeOverridesASpellingHook}). Named by method; each one's product declarer is found. */
-    static final List<String> SPELLING_HOOKS = List.of("raw", "spellingPasses", "raiseMessage", "scanOrderPasses",
-            "dateTimeFormat");
+    // (spellingPasses: gone 2026-11-28, a shrink -- the edition program's step 8: its last overriders, the edge's
+    // twelve dialects running legend-engine's TDSNull pass, are deleted with the pass, edge.PurePrintForms; the word
+    // is a row of the doors' tables, written at lowering)
+    static final List<String> SPELLING_HOOKS = List.of("raw", "raiseMessage", "scanOrderPasses");
+    // ("dateTimeFormat", MongoDB's $dateToString format of a date-time: a spelling hook no more, 2026-11-26, a shrink
+    // -- the edge's MongoDB, its one overrider (legend-pure's +0000 text), no longer overrides it: the edition
+    // program's step 8, the user's ruling of that day, "go with lite in the middle"; the product's format is a private
+    // constant of its dialect)
 
     /** (c) for the spelling hooks: every class of the product's and the edge's jars that overrides one, other than its
      *  one product declarer, is an edge class. */
@@ -697,8 +714,9 @@ class HookRulingTest {
     }
 
     /** The product's default of each spelling hook, pinned on every product dialect that has it: a raw statement as
-     *  written, no spelling pass, no scan order, a DateTime format of lite's own (six digits and Z), and a raise its
-     *  site's bare token, worded nowhere upstream's way (raiseMessage: the edge audit's K16, 2026-11-17). */
+     *  written, no spelling pass, no scan order, and a raise its site's bare token, worded nowhere upstream's way
+     *  (raiseMessage: the edge audit's K16, 2026-11-17). (MongoDB's DateTime format was the fifth until 2026-11-26:
+     *  the note at SPELLING_HOOKS.) */
     @Test
     void eachSpellingHooksProductDefault() throws Exception {
         for (com.legend.model.ConnectionDefinition.DatabaseType t : com.legend.database.Databases.implemented()) {
@@ -710,16 +728,11 @@ class HookRulingTest {
             assertEquals(java.util.Set.of(), refused, t + ": a product dialect refuses a raise");
             assertEquals("Create Table f(x FLOAT)", d.raw("Create Table f(x FLOAT)", "ENGINE_TEXT"),
                     t + ": the product runs a raw statement as written");
-            for (String name : List.of("spellingPasses", "scanOrderPasses")) {
+            for (String name : List.of("scanOrderPasses")) {
                 Object passes = invoke(d, name);
                 if (passes != NONE) {
                     assertEquals(List.of(), passes, t + ": the product's " + name + " adds none");
                 }
-            }
-            Object format = invoke(d, "dateTimeFormat");
-            if (format != NONE) {
-                assertTrue(String.valueOf(format).endsWith("Z") && !String.valueOf(format).contains("+0000"),
-                        t + ": the product's DateTime format is lite's, " + format);
             }
         }
     }
@@ -843,5 +856,11 @@ class HookRulingTest {
             }
         }
         return out;
+    }
+
+    /** A print record for the product's hearing to refuse: it reads none, so none is given (a type of the test's own
+     *  that implemented the plan's extension would be a type a plan could hold, PlanTypesAreDataTest). */
+    private static com.legend.testexecutionplan.@com.legend.base.Nullable Extension anyPrint() {
+        return null;
     }
 }

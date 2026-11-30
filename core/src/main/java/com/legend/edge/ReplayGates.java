@@ -23,7 +23,7 @@ record ReplayGates(boolean extentSubset, boolean ordered, @com.legend.base.Nulla
         boolean ordered = com.legend.compiler.spec.OrderView.of(chain, letPrefix)
                 == com.legend.compiler.spec.OrderView.SORTED;
         return new ReplayGates(extentSubset(chain), ordered,
-                ordered ? sortKeys(chain, letPrefix, new java.util.HashSet<>()) : null);
+                ordered ? sortKeys(chain, letPrefix, new java.util.HashSet<>(), false) : null);
     }
 
     /** Whether a typed chain is a SUB-COLLECTION of a class extent:
@@ -59,12 +59,32 @@ record ReplayGates(boolean extentSubset, boolean ordered, @com.legend.base.Nulla
         };
     }
 
+    /** The key names of the sort nearest the tail of {@code s}, read as {@link #sortKeys(TypedSpec, List, Set,
+     *  boolean)} reads them, where no limit, take, drop or slice, and no rename, projection or map, stands after
+     *  that sort; null otherwise. A printed
+     *  side's tie runs are read by them (the burn-down list of step 8, A12): after a cut, WHICH of a sort's tied rows
+     *  are kept is the database's choice too, not only their order. */
+    static @com.legend.base.Nullable List<String> sortKeysUncut(TypedSpec s, List<TypedSpec> lets) {
+        return sortKeys(s, lets, new java.util.HashSet<>(), true);
+    }
+
     /** The key names of the sort NEAREST THE TAIL (the engine's own
      * last-sort-wins semantics), through the same order-preserving tails
      * OrderView descends; null = underivable (a computed key,
      * a native sort spelling, a value the compared output cannot carry). */
     private static @com.legend.base.Nullable List<String> sortKeys(TypedSpec s,
-            List<TypedSpec> lets, java.util.Set<String> seen) {
+            List<TypedSpec> lets, java.util.Set<String> seen, boolean uncut) {
+        // limit, take, drop and slice are each their own typed node, of a list and of a table alike (the typer's
+        // SlicingChecker); and a key read past a rename, a projection or a map may name another column (the audit of
+        // 2026-11-30, finding 8)
+        if (uncut && (s instanceof com.legend.compiler.spec.typed.TypedLimit
+                || s instanceof com.legend.compiler.spec.typed.TypedSlice
+                || s instanceof com.legend.compiler.spec.typed.TypedDrop
+                || s instanceof com.legend.compiler.spec.typed.TypedRename
+                || s instanceof com.legend.compiler.spec.typed.TypedProject
+                || s instanceof com.legend.compiler.spec.typed.TypedMap)) {
+            return null;
+        }
         if (s instanceof com.legend.compiler.spec.typed.TypedSort so) {
             List<String> keys = new java.util.ArrayList<>();
             for (var k : so.keys()) {
@@ -86,10 +106,10 @@ record ReplayGates(boolean extentSubset, boolean ordered, @com.legend.base.Nulla
             if (com.legend.compiler.spec.OrderView.EXECUTE_FRAMES.contains(fqn) && !c.args().isEmpty()
                     && c.args().get(0) instanceof com.legend.compiler.spec.typed.TypedLambda lam
                     && !lam.body().isEmpty()) {
-                return sortKeys(lam.body().get(lam.body().size() - 1), lets, seen);
+                return sortKeys(lam.body().get(lam.body().size() - 1), lets, seen, uncut);
             }
             return com.legend.compiler.spec.OrderView.ORDER_PRESERVING.contains(fqn)
-                    && !c.args().isEmpty() ? sortKeys(c.args().get(0), lets, seen) : null;
+                    && !c.args().isEmpty() ? sortKeys(c.args().get(0), lets, seen, uncut) : null;
         }
         if (s instanceof com.legend.compiler.spec.typed.TypedVariable v) {
             if (!seen.add(v.name())) {
@@ -97,7 +117,7 @@ record ReplayGates(boolean extentSubset, boolean ordered, @com.legend.base.Nulla
             }
             com.legend.compiler.spec.typed.TypedLet l =
                     com.legend.compiler.spec.typed.Lets.binding(lets, v.name());
-            return l == null ? null : sortKeys(l.value(), lets, seen);
+            return l == null ? null : sortKeys(l.value(), lets, seen, uncut);
         }
         if (s instanceof com.legend.compiler.spec.typed.TypedFilter
                 || s instanceof com.legend.compiler.spec.typed.TypedProject
@@ -114,7 +134,7 @@ record ReplayGates(boolean extentSubset, boolean ordered, @com.legend.base.Nulla
                 || s instanceof com.legend.compiler.spec.typed.TypedNavigate
                 || s instanceof com.legend.compiler.spec.typed.TypedMilestonedAccess) {
             List<TypedSpec> ch = s.children();
-            return ch.isEmpty() ? null : sortKeys(ch.get(0), lets, seen);
+            return ch.isEmpty() ? null : sortKeys(ch.get(0), lets, seen, uncut);
         }
         return null;
     }

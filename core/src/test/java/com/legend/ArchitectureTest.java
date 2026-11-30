@@ -1419,6 +1419,17 @@ final class ArchitectureTest {
             // (lowering.NamedRules); anEditionsTableAloneNamesARule keeps every other namer out
             "lowering.NamedRule#CAST_TO_BARE_DECIMAL", "com.legend.edge.EngineTable",
             "lowering.NamedRule#DATE_DIFF_AS_GIVEN", "com.legend.edge.EngineTable",
+            // 2026-11-26, the edition program's step 8: a Float's text, and a DateTime's (a literal's too: the user,
+            // that day, "match engine for engine"), inside a store query at legend-engine's door, the database's own
+            // cast (the user's ruling of that day, "agreed on float/date text for engine")
+            "lowering.NamedRule#DATE_TIME_TEXT_BY_CAST", "com.legend.edge.EngineTable",
+            // 2026-11-28, the edition program's step 8 (the user's ruling of 2026-11-26, "tdsnull what are downsides if
+            // treat as table row? Seems like no brainer ?"): an empty TDS cell's text, legend-engine's word for it,
+            // named in ONE class of the edge that both doors' tables read (edge.EmptyCellTexts, as UpstreamTies is
+            // read); the edge's SQL pass that wrote it after the lowering is deleted
+            "lowering.NamedRule#EMPTY_CELL_TEXT_AS_TDS_NULL", "com.legend.edge.EmptyCellTexts",
+            "lowering.NamedRule#FLOAT_TEXT_BY_CAST", "com.legend.edge.EngineTable",
+            "lowering.NamedRule#FLOAT_TEXT_BY_CAST_OF_A_DOUBLE", "com.legend.edge.EngineTable",
             "lowering.NamedRule#ROUND_AS_GIVEN", "com.legend.edge.EngineTable",
             "lowering.NamedRule#SPLIT_PART_AS_GIVEN", "com.legend.edge.EngineTable",
             "lowering.NamedRule#SQL_POSITION", "com.legend.edge.EngineTable",
@@ -1891,6 +1902,217 @@ final class ArchitectureTest {
                     return names.contains(nested < 0 ? n : n.substring(0, nested));
                 }
             };
+
+    /**
+     * NO RESULT WRITER OR PRINTER, AND NOTHING OF THE RESULT LIBRARY OR OF EXEC, DEPENDS ON A PRINT'S TAIL (the edition
+     * program's step 8, 2026-11-26; the independent audit of its slice 2, S3, the audit's re-check, R3, and its
+     * review). The calls a program makes over a printed text -- a replace, a length, an index, a true or false -- are
+     * computed by ONE class, {@code edge.PrintTail} (its closed set pinned by {@code PrintTailTest}; the edge's one
+     * registered class that computes a value, {@code JavaEvalLedgerTest}), and applied by the DOOR that lifted the
+     * print ({@code edge.PrintedRelations}: {@code Lifted.answer}, {@code Side.answer}) from the text a writer handed
+     * it. A writer that reached either class would be computing an answer the plan never typed: so no class that
+     * implements the result sink, in any package, none of the edge's writers and printers by name (the files the
+     * source scan this replaces read: {@code WriterCarriageGuardTest}, 2026-11-26, one day), and no class of the
+     * result library or of exec, depends on the tail's class, on a member of it, or on the door that applies it.
+     *
+     * <p>What it holds and what it does not: a DIRECT dependency of the compiled class, however the call is spelled
+     * and for every sink there is or will be. It does not see a writer that reaches the tail through a helper class
+     * of its own, nor one that writes a text's length or a replace itself: the first is the reviewer's to see (the
+     * helper would be a new class of the edge), the second is the carriage guard's vocabulary.
+     */
+    @Test
+    void noWriterDependsOnAPrintsTail() {
+        noClasses()
+            .that().implement(com.legend.result.ResultSink.class)
+            .or().resideInAnyPackage("com.legend.result..", "com.legend.exec..")
+            .or().haveNameMatching("com\\.legend\\.edge\\.(PureV1Writer|EngineAnswers|Presenter|PureRelationText"
+                    + "|PureRelationTextWriter|PureValueText)(\\$.*)?")
+            .should().dependOnClassesThat()
+            .haveNameMatching("com\\.legend\\.edge\\.(PrintTail|PrintedRelations)(\\$.*)?")
+            .as("a print's tail (edge.PrintTail) is applied by the door that lifted the print (edge.PrintedRelations),"
+                    + " never by a result writer or printer, the result library or exec: a writer writes")
+            .check(CORE_AND_EDGE_CLASSES);
+    }
+
+    /**
+     * THE EDGE'S SQL, EVERY WRITER NAMED (the edition program's step 8, part A, 2026-11-30; the user: "Is there some
+     * helpful/useful guard we can have after A to prove no presentation sql?"). The print rule puts every presentation
+     * of upstream's text in Java at the edge, on the typed rows the platform's own plan returns; the database computes
+     * values and never writes upstream's spelling of one. Since part A the edge has no way to rewrite the product's SQL
+     * after it is lowered (the spelling hook, {@code AnsiSqlRenderer.spellingPasses}, went with its last pass,
+     * {@code edge.PurePrintForms}: B4). What the edge still writes as SQL is one of the kinds below, each class named
+     * with its kind: exact both ways, so a new class of the edge that builds SQL fails here until it is named with a
+     * reason, and one that stops is taken off. The kinds:
+     * <ul>
+     *   <li>PLAN TEXT: legend-engine's plan printed as text, never run;</li>
+     *   <li>MEANING: what legend-engine itself sends to the database, a row or a form of the door's (print-rule item 6);</li>
+     *   <li>FORMAT THE FUNCTION DEFINES: the text rule of 2026-11-29 (a width, quotes, brackets, a separator: cheap SQL
+     *       on every door);</li>
+     *   <li>CONSTANT: a text the compiler folds from what is written, no SQL computes it;</li>
+     *   <li>DIALECT, SETTINGS, TEST DATA, ROUTE: the edge's own statements, which carry no value's text;</li>
+     *   <li>ORDER: legend-engine's H2 scan order on the corpus lanes (a measured step of its own, part B);</li>
+     *   <li>OPEN: presentation still composed in SQL, each named with what moves it to Java.</li>
+     * </ul>
+     * What it holds: a direct dependency of the compiled class on the SQL tree or a dialect. What it does not: that a
+     * named class writes only what its kind allows -- that is the reviewer's, and the drift alarm is the register.
+     */
+    private static final java.util.Map<String, String> EDGE_SQL = java.util.Map.ofEntries(
+            java.util.Map.entry("com.legend.edge.EnginePlans", "PLAN TEXT"),
+            java.util.Map.entry("com.legend.edge.PlanText", "PLAN TEXT"),
+            java.util.Map.entry("com.legend.edge.PlanEnvelope", "PLAN TEXT"),
+            java.util.Map.entry("com.legend.edge.PlanVariables", "PLAN TEXT"),
+            java.util.Map.entry("com.legend.edge.PlanEnumForm", "PLAN TEXT"),
+            java.util.Map.entry("com.legend.edge.EngineParams", "PLAN TEXT"),
+            java.util.Map.entry("com.legend.edge.EngineAllocations", "PLAN TEXT"),
+            java.util.Map.entry("com.legend.edge.EngineWhereZones", "PLAN TEXT"),
+            java.util.Map.entry("com.legend.edge.InProtocol", "PLAN TEXT"),
+            java.util.Map.entry("com.legend.edge.EngineSeedText", "PLAN TEXT"),
+            java.util.Map.entry("com.legend.edge.TestDataPlanText", "PLAN TEXT"),
+            java.util.Map.entry("com.legend.edge.EdgeLoweringForms", "MEANING"),
+            java.util.Map.entry("com.legend.edge.EdgePureOnlyTexts", "FORMAT THE FUNCTION DEFINES"),
+            java.util.Map.entry("com.legend.edge.PureListTexts", "FORMAT THE FUNCTION DEFINES"),
+            java.util.Map.entry("com.legend.edge.EdgeDateTimeTexts", "CONSTANT"),
+            java.util.Map.entry("com.legend.edge.PureText", "DIALECT"),
+            java.util.Map.entry("com.legend.edge.EngineDatabaseSettings", "SETTINGS"),
+            java.util.Map.entry("com.legend.edge.TestDataRoutes", "TEST DATA"),
+            java.util.Map.entry("com.legend.edge.TestDataFetches", "TEST DATA"),
+            java.util.Map.entry("com.legend.edge.PureV1Routes", "ROUTE"),
+            java.util.Map.entry("com.legend.edge.StableScanOrder", "ORDER"),
+            java.util.Map.entry("com.legend.edge.EngineResultEnvelopes", "OPEN: legend-engine's result serializer"
+                    + " (executeLegendQuery's JSON) composed by the database and read back by the corpus's tests through"
+                    + " parseJSON -- presentation in SQL. The first item of part B (the user, 2026-11-30: \"put JSON and"
+                    + " helper reach first in B\"): the JSON printed in Java at the edge from the query's typed rows and"
+                    + " walked there by a closed list of steps, the door reading through helpers by the product's own"
+                    + " inliner; then this class is deleted"));
+
+    @Test
+    void theEdgesSqlWritersAreEachNamedWithTheirKind() {
+        java.util.Set<String> writers = new java.util.TreeSet<>();
+        for (com.tngtech.archunit.core.domain.JavaClass c : CORE_AND_EDGE_CLASSES) {
+            if (!c.getPackageName().equals("com.legend.edge")) {
+                continue;
+            }
+            for (com.tngtech.archunit.core.domain.Dependency d : c.getDirectDependenciesFromSelf()) {
+                com.tngtech.archunit.core.domain.JavaClass t = d.getTargetClass().getBaseComponentType();
+                String top = t.getName().split("\\$")[0];
+                if (t.getPackageName().equals("com.legend.sql") && top.substring(top.lastIndexOf('.') + 1).startsWith("Sql")
+                        || t.getPackageName().equals("com.legend.sql.dialect")) {
+                    writers.add(topLevel(c));
+                    break;
+                }
+            }
+        }
+        org.junit.jupiter.api.Assertions.assertEquals(new java.util.TreeSet<>(EDGE_SQL.keySet()), writers,
+                "the edge's classes that build SQL, each named with its kind (ArchitectureTest.EDGE_SQL): a new one is"
+                        + " named with a reason, one that stops is taken off");
+    }
+
+    /** A DOOR'S PRINT RECORD IS A TEST PLAN EXTENSION (the edition program's step 8, part A, 2026-11-30; the user's
+     *  question that day: "What does 'can't make perfectly pure' mean concretely?"). The door's typed record of a print
+     *  crosses THE WALL: the typed tree carries it as the compiler's {@code TypedPrinted.Print}, the test plan holds it
+     *  as its {@code Extension}, and neither layer may see the other's type. The test planner, the one layer that sees
+     *  both, hands it from one to the other ({@code testplan.JudgePlans.plannedSide}) and refuses one that is not both;
+     *  this rule makes that refusal unreachable: every class the compiler's interface is implemented by is a plan
+     *  extension too. */
+    @Test
+    void aDoorsPrintIsAPlanExtension() {
+        classes()
+            .that().implement(com.legend.compiler.spec.typed.TypedPrinted.Print.class)
+            .should().implement(com.legend.testexecutionplan.Extension.class)
+            .as("a door's print record is the test plan's extension too (the one seam between the typed tree and the"
+                    + " plan, step 8 part A)")
+            .allowEmptyShould(false)
+            .check(CORE_AND_EDGE_CLASSES);
+    }
+
+    /** No class of the edge rewrites the product's SQL after it is lowered (part A of step 8, 2026-11-30: the spelling
+     *  hook and its last pass are deleted), but for legend-engine's H2 scan order on the corpus lanes, which orders
+     *  rows and writes no text ({@code EDGE_SQL}'s ORDER), and two rewrites of legend-engine's printed plan, which is
+     *  never run (PLAN TEXT: the IN protocol's temporary table, a plan variable's placeholder). */
+    /** THE EDGE'S DIALECTS OVERRIDE ONLY WHAT IS NAMED HERE, both ways (the top-down audit of step 8's part A,
+     *  2026-11-30, finding 3: {@link #noEdgeClassRewritesTheProductsSql} forbids a rewrite pass, but an edge dialect
+     *  overriding a render arm -- a Float's text, a cast -- would write presentation SQL with nothing red). Each of
+     *  PureText's dialects subclasses the product's dialect for its database; what it declares is the raw statement's
+     *  spelling (DuckDB, Postgres), legend-engine's H2 scan order on the corpus lanes (DuckDB, {@code EDGE_SQL}'s
+     *  ORDER) and SQLite's refusal of Decimal arithmetic, and nothing else. A new override is named here with its
+     *  reason, or it is the product's. */
+    private static final java.util.Map<String, java.util.Set<String>> EDGE_DIALECT_OVERRIDES = java.util.Map.of(
+            "com.legend.edge.PureText$DuckDb", java.util.Set.of("raw", "scanOrderPasses"),
+            "com.legend.edge.PureText$Postgres", java.util.Set.of("raw"),
+            "com.legend.edge.PureText$SQLite", java.util.Set.of("refusesDecimalArithmetic"));
+
+    @Test
+    void theEdgesDialectsOverrideOnlyTheirNamedMethods() {
+        java.util.Map<String, java.util.Set<String>> declared = new java.util.TreeMap<>();
+        for (com.tngtech.archunit.core.domain.JavaClass c : CORE_AND_EDGE_CLASSES) {
+            if (!c.getPackageName().equals("com.legend.edge")
+                    || !c.isAssignableTo(com.legend.sql.dialect.AnsiSqlRenderer.class)) {
+                continue;
+            }
+            java.util.Set<String> methods = new java.util.TreeSet<>();
+            for (com.tngtech.archunit.core.domain.JavaMethod m : c.getMethods()) {
+                if (!m.getName().startsWith("lambda$")
+                        && !m.getModifiers().contains(com.tngtech.archunit.core.domain.JavaModifier.SYNTHETIC)) {
+                    methods.add(m.getName());
+                }
+            }
+            if (!methods.isEmpty()) {
+                declared.put(c.getFullName(), methods);
+            }
+        }
+        org.junit.jupiter.api.Assertions.assertEquals(new java.util.TreeMap<>(EDGE_DIALECT_OVERRIDES), declared,
+                "the methods the edge's dialects declare (ArchitectureTest.EDGE_DIALECT_OVERRIDES): a render arm the"
+                        + " edge overrides would write presentation SQL; a new one is named with its reason, one that"
+                        + " goes is taken off");
+    }
+
+    @Test
+    void noEdgeClassRewritesTheProductsSql() {
+        noClasses()
+            .that().resideInAPackage("com.legend.edge")
+            .and().haveNameNotMatching("com\\.legend\\.edge\\.(StableScanOrder|InProtocol|PlanVariables)(\\$.*)?")
+            .should().beAssignableTo(com.legend.sql.SqlRewriter.class)
+            .as("no class of the edge rewrites the product's SQL after it is lowered (part A of step 8, 2026-11-30)")
+            .check(CORE_AND_EDGE_CLASSES);
+    }
+
+    /**
+     * NOTHING IS RUN IN ORDER TO PRINT (AGENTS.md, "the print rule": "Never: run anything in order to print (a
+     * pre-read, a query of its own)"; the edition program's step 8, its guard A10 (a), 2026-11-29). Until 2026-11-28
+     * the test-body door READ each printed side before the body -- a second program planned and run on the body's own
+     * session -- and pasted the text back; it needed a guard for every way that second reading could differ from the
+     * body's own, and ran each printed table twice. The door now only rewrites a typed body ({@code edge
+     * .UpstreamPrints}), the record it leaves is data ({@code edge.PrintedSides.Print}), and the printers write text from
+     * typed rows they are handed ({@code edge.PureRelationText}, {@code PureValueText}, the tail {@code PrintTail}).
+     * So none of those classes may depend on anything that plans, lowers, runs or opens a session, nor on a door of
+     * the product; and of {@code com.legend.TypedQuery}, which also plans, the door calls only the three methods that
+     * read and rebuild a body.
+     *
+     * <p>What it holds: a direct dependency of the compiled classes. A helper class of the edge that planned for
+     * them would be a new class, the reviewer's to see; that a marked body sends no more statements than the body as
+     * written is measured where it runs ({@code edge.UpstreamPrintsTest.aMarkedBodySendsNoMoreStatements}).
+     */
+    @Test
+    void thePrintDoorPlansAndRunsNothing() {
+        java.util.Set<String> reads = java.util.Set.of("body", "specs", "withBody");
+        noClasses()
+            .that().haveNameMatching("com\\.legend\\.edge\\.(UpstreamPrints|PrintedSides|PrintTail|PureRelationText"
+                    // PrintedRelations, the reader the door delegates to (the audit of 2026-11-30, finding 6)
+                    + "|PureValueText|PrintedRelations)(\\$.*)?")
+            .should().dependOnClassesThat().resideInAnyPackage("com.legend.exec..", "com.legend.planner..",
+                    "com.legend.testplan..", "com.legend.testexec..", "com.legend.lowering..", "com.legend.resolver..",
+                    "java.sql..")
+            .orShould().dependOnClassesThat()
+            // the planner's doors too (the same finding): Compiler and HeldModels plan
+            .haveNameMatching("com\\.legend\\.(Execution|TestExecution|ExecuteOptions|Compiler|HeldModels)(\\$.*)?")
+            .orShould().callMethodWhere(com.tngtech.archunit.base.DescribedPredicate.describe(
+                    "a method of com.legend.TypedQuery other than body, specs and withBody",
+                    call -> call.getTargetOwner().getFullName().equals("com.legend.TypedQuery")
+                            && !reads.contains(call.getTarget().getName())))
+            .as("the door that takes a print off a test body's side, its record and its printers plan nothing and run"
+                    + " nothing (AGENTS.md, the print rule): the side's own statement fetches the rows they print")
+            .check(CORE_AND_EDGE_CLASSES);
+    }
 
     @Test
     void javaSqlIsFunnelledToTheCharteredSeam() {

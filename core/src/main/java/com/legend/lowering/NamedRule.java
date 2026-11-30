@@ -81,6 +81,37 @@ public enum NamedRule {
      *  error). */
     SPLIT_PART_AS_GIVEN,
 
+    /** A Float's text as the target database's own cast of the value to text writes it ({@code CAST(x AS VARCHAR)}):
+     *  that database's digits and its own exponent form, which differ by database ({@code 1e-05} on one,
+     *  {@code 1.0E-5} on another, a whole value {@code 1} or {@code 1.0}), and a column a store holds as an integer
+     *  under a Float its digits. A Float literal operand is written as the exact numeric of its shortest digits, laid
+     *  out plain with a point, so the database prints the digits as written ({@code 0.000000013421}). Not the
+     *  product's text of a Float, six decimals on every database. */
+    FLOAT_TEXT_BY_CAST,
+
+    /** {@link #FLOAT_TEXT_BY_CAST} with a Float literal operand read as the database's double first
+     *  ({@code CAST(CAST(0.000000013421 AS DOUBLE) AS VARCHAR)}), so the database prints the literal as it prints any
+     *  double ({@code 1.3421E-8}). */
+    FLOAT_TEXT_BY_CAST_OF_A_DOUBLE,
+
+    /** A DateTime's text as the target database's own cast of the value to text writes it
+     *  ({@code CAST(x AS VARCHAR)}): that database's layout of a timestamp ({@code 2014-01-02 10:20:30.25} on most: a
+     *  space, the fraction it holds, no zone). Not the product's text of a DateTime, ISO 8601 with nine fraction
+     *  digits and {@code Z} (MongoDB's six: {@code SqlFn.DATETIME_TO_TEXT}). */
+    DATE_TIME_TEXT_BY_CAST,
+
+    /** A TDS cell's text with an EMPTY cell written as the word {@code TDSNull}, so that a join of cells' texts
+     *  skips none: a cell's own text is {@code COALESCE(text, 'TDSNull')}; the elements of a list joined by
+     *  {@code makeString} are each written so inside the join; a row's cells joined ({@code $row.values} under
+     *  {@code makeString} or {@code joinStrings}) are the cells' texts and the separator one after another.
+     *  legend-engine's TDS holds an empty cell as an instance of its class {@code TDSNull}, whose {@code toString()}
+     *  answers that word (legend-engine 4.145.0, {@code core/pure/tds/tds.pure}:127-133). Not the product's text of
+     *  a cell, which is empty where the cell is, so that the product's join skips it. A join that reads no cell's
+     *  text is written by its own rule. (Until 2026-11-28 a pass of the compatibility edge's dialects rewrote the
+     *  product's SQL to these forms, {@code edge.PurePrintForms}; the user's ruling of 2026-11-26, "tdsnull what are
+     *  downsides if treat as table row? Seems like no brainer ?".) */
+    EMPTY_CELL_TEXT_AS_TDS_NULL,
+
     /** A sort with no key and no comparator whose EQUAL NUMBERS OF DIFFERENT TYPES keep the order they were written
      *  in (a stable sort that compares {@code 3} and {@code 3.0} as equal): {@code [3.0, 3, 1]->sort()} is
      *  {@code [1, 3.0, 3]}. Not the product's {@code sort}, which orders equal numbers by their type (Integer, Float,
