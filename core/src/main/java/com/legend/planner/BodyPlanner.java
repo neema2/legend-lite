@@ -16,7 +16,6 @@ import com.legend.compiler.element.type.Type;
 import com.legend.compiler.spec.NativeDispatch;
 import com.legend.compiler.spec.SpecCompiler;
 import com.legend.compiler.spec.StatementEffects;
-import com.legend.compiler.spec.UserCallInliner;
 import com.legend.compiler.spec.typed.ExecutionContext;
 import com.legend.compiler.spec.typed.TypedCString;
 import com.legend.compiler.spec.typed.TypedCast;
@@ -177,34 +176,8 @@ public final class BodyPlanner {
         return RootComparison.asking(lowerer, body, env, ctx, identity);
     }
 
-    /** A VALUE as the executor's body: the let prefix spliced, user calls
-     * inlined (with the caller's envelope hook), natives staged, stores
-     * resolved — the ONE road both the driver's evalValue and
-     * planValue take (leg 3.1b: the audit's one real duplication). */
-    public static List<TypedSpec> sideBody(TypedSpec value,
-            List<TypedSpec> letPrefix,
-            SpecCompiler specs, PlanEnv env,
-            java.util.function.@Nullable BiFunction<TypedSpec,
-                    Set<String>, TypedSpec> hook) {
-        return stagedSide(inlinedSide(value, letPrefix, specs, env, hook), specs, env);
-    }
-
-    /** The inlined side: the let prefix spliced and user calls inlined — the
-     * form a literal-only side can be FOLDED from (a helper-built golden text is
-     * literal only after its call is inlined). */
-    public static List<TypedSpec> inlinedSide(TypedSpec value,
-            List<TypedSpec> letPrefix,
-            SpecCompiler specs, PlanEnv env,
-            java.util.function.@Nullable BiFunction<TypedSpec,
-                    Set<String>, TypedSpec> hook) {
-        List<TypedSpec> single = new ArrayList<>(letPrefix);
-        single.add(value);
-        var inliner = UserCallInliner.ofTestBody(specs, hook, env.edition().stampsTestBodies());
-        List<TypedSpec> body = new ArrayList<>(
-                inliner.inlineBody(single));
-        env.queryLets().putAll(inliner.queryLets());
-        return body;
-    }
+    // (sideBody and inlinedSide, a test side's inlining, read by the test planner alone: testplan.TestSides since
+    // step 9's S9, 2026-11-30; the staging below is the product's too)
 
     /** The inlined side staged and resolved for execution. */
     public static List<TypedSpec> stagedSide(List<TypedSpec> body,
