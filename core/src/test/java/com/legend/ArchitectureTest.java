@@ -2117,7 +2117,7 @@ final class ArchitectureTest {
             if (!c.getPackageName().equals("com.legend.edge")) {
                 continue;
             }
-            for (com.tngtech.archunit.core.domain.JavaCall<?> call : c.getCallsFromSelf()) {
+            for (com.tngtech.archunit.core.domain.JavaMethodCall call : c.getMethodCallsFromSelf()) {
                 if (spellsAValue(call)) {
                     spellers.computeIfAbsent(topLevel(c), k -> new java.util.TreeSet<>())
                             .add(call.getTargetOwner().getSimpleName() + "." + call.getTarget().getName());
@@ -2144,7 +2144,7 @@ final class ArchitectureTest {
     void legendEnginesResultJsonHasOneCellWriter() {
         java.util.Set<String> callers = new java.util.TreeSet<>();
         for (com.tngtech.archunit.core.domain.JavaClass c : CORE_AND_EDGE_CLASSES) {
-            for (com.tngtech.archunit.core.domain.JavaCall<?> call : c.getCallsFromSelf()) {
+            for (com.tngtech.archunit.core.domain.JavaMethodCall call : c.getMethodCallsFromSelf()) {
                 if (call.getTargetOwner().getFullName().equals("com.legend.edge.Presenter")
                         && (call.getTarget().getName().equals("engine")
                                 || call.getTarget().getName().equals("writeEngine"))
