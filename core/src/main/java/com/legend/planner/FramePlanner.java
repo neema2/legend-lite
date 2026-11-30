@@ -127,6 +127,11 @@ public final class FramePlanner {
         if ((NativeFn.Handle.of(ec.callee().id()).orElse(null) == NativeFn.Handle.EXECUTE_LEGEND_QUERY)) {
             var lq = ExecuteChainAssembly
                     .prepareLegendQuery(ec, letPrefix, specs);
+            // a relation's result JSON is legend-engine's text (below): refused by name before any chain is assembled
+            List<TypedSpec> query = lq.lam().body();
+            if (Type.isRelation(query.get(query.size() - 1).info().type())) {
+                throw com.legend.lowering.ProductLoweringForms.envelopeRefused();
+            }
             var lqChain = ExecuteChainAssembly
                     .chain(lq, ec, letPrefix, specs, env.runtimeFqn(),
                             env.queryLets(), env.edition().stampsTestBodies());
