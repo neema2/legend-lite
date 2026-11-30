@@ -1935,6 +1935,87 @@ final class ArchitectureTest {
     }
 
     /**
+     * THE EDGE'S SQL, EVERY WRITER NAMED (the edition program's step 8, part A, 2026-11-30; the user: "Is there some
+     * helpful/useful guard we can have after A to prove no presentation sql?"). The print rule puts every presentation
+     * of upstream's text in Java at the edge, on the typed rows the platform's own plan returns; the database computes
+     * values and never writes upstream's spelling of one. Since part A the edge has no way to rewrite the product's SQL
+     * after it is lowered (the spelling hook, {@code AnsiSqlRenderer.spellingPasses}, went with its last pass,
+     * {@code edge.PurePrintForms}: B4). What the edge still writes as SQL is one of the kinds below, each class named
+     * with its kind: exact both ways, so a new class of the edge that builds SQL fails here until it is named with a
+     * reason, and one that stops is taken off. The kinds:
+     * <ul>
+     *   <li>PLAN TEXT: legend-engine's plan printed as text, never run;</li>
+     *   <li>MEANING: what legend-engine itself sends to the database, a row or a form of the door's (print-rule item 6);</li>
+     *   <li>FORMAT THE FUNCTION DEFINES: the text rule of 2026-11-29 (a width, quotes, brackets, a separator: cheap SQL
+     *       on every door);</li>
+     *   <li>CONSTANT: a text the compiler folds from what is written, no SQL computes it;</li>
+     *   <li>DIALECT, SETTINGS, TEST DATA, ROUTE: the edge's own statements, which carry no value's text;</li>
+     *   <li>ORDER: legend-engine's H2 scan order on the corpus lanes (a measured step of its own, part B);</li>
+     *   <li>OPEN: presentation still composed in SQL, each named with what moves it to Java.</li>
+     * </ul>
+     * What it holds: a direct dependency of the compiled class on the SQL tree or a dialect. What it does not: that a
+     * named class writes only what its kind allows -- that is the reviewer's, and the drift alarm is the register.
+     */
+    private static final java.util.Map<String, String> EDGE_SQL = java.util.Map.ofEntries(
+            java.util.Map.entry("com.legend.edge.EnginePlans", "PLAN TEXT"),
+            java.util.Map.entry("com.legend.edge.PlanText", "PLAN TEXT"),
+            java.util.Map.entry("com.legend.edge.PlanEnvelope", "PLAN TEXT"),
+            java.util.Map.entry("com.legend.edge.PlanVariables", "PLAN TEXT"),
+            java.util.Map.entry("com.legend.edge.PlanEnumForm", "PLAN TEXT"),
+            java.util.Map.entry("com.legend.edge.EngineParams", "PLAN TEXT"),
+            java.util.Map.entry("com.legend.edge.EngineAllocations", "PLAN TEXT"),
+            java.util.Map.entry("com.legend.edge.EngineWhereZones", "PLAN TEXT"),
+            java.util.Map.entry("com.legend.edge.InProtocol", "PLAN TEXT"),
+            java.util.Map.entry("com.legend.edge.EngineSeedText", "PLAN TEXT"),
+            java.util.Map.entry("com.legend.edge.TestDataPlanText", "PLAN TEXT"),
+            java.util.Map.entry("com.legend.edge.EdgeLoweringForms", "MEANING"),
+            java.util.Map.entry("com.legend.edge.EdgePureOnlyTexts", "FORMAT THE FUNCTION DEFINES"),
+            java.util.Map.entry("com.legend.edge.PureListTexts", "FORMAT THE FUNCTION DEFINES"),
+            java.util.Map.entry("com.legend.edge.EdgeDateTimeTexts", "CONSTANT"),
+            java.util.Map.entry("com.legend.edge.PureText", "DIALECT"),
+            java.util.Map.entry("com.legend.edge.EngineDatabaseSettings", "SETTINGS"),
+            java.util.Map.entry("com.legend.edge.TestDataRoutes", "TEST DATA"),
+            java.util.Map.entry("com.legend.edge.TestDataFetches", "TEST DATA"),
+            java.util.Map.entry("com.legend.edge.PureV1Routes", "ROUTE"),
+            java.util.Map.entry("com.legend.edge.StableScanOrder", "ORDER"),
+            java.util.Map.entry("com.legend.edge.EngineResultEnvelopes", "OPEN: legend-engine's result JSON for"
+                    + " executeLegendQuery, composed by the database; to Java at the edge (edge.EngineEnvelope)"));
+
+    @Test
+    void theEdgesSqlWritersAreEachNamedWithTheirKind() {
+        java.util.Set<String> writers = new java.util.TreeSet<>();
+        for (com.tngtech.archunit.core.domain.JavaClass c : CORE_AND_EDGE_CLASSES) {
+            if (!c.getPackageName().equals("com.legend.edge")) {
+                continue;
+            }
+            for (com.tngtech.archunit.core.domain.Dependency d : c.getDirectDependenciesFromSelf()) {
+                com.tngtech.archunit.core.domain.JavaClass t = d.getTargetClass().getBaseComponentType();
+                if (t.getName().startsWith("com.legend.sql.Sql") || t.getPackageName().equals("com.legend.sql.dialect")) {
+                    writers.add(topLevel(c));
+                    break;
+                }
+            }
+        }
+        org.junit.jupiter.api.Assertions.assertEquals(new java.util.TreeSet<>(EDGE_SQL.keySet()), writers,
+                "the edge's classes that build SQL, each named with its kind (ArchitectureTest.EDGE_SQL): a new one is"
+                        + " named with a reason, one that stops is taken off");
+    }
+
+    /** No class of the edge rewrites the product's SQL after it is lowered (part A of step 8, 2026-11-30: the spelling
+     *  hook and its last pass are deleted), but for legend-engine's H2 scan order on the corpus lanes, which orders
+     *  rows and writes no text ({@code EDGE_SQL}'s ORDER), and two rewrites of legend-engine's printed plan, which is
+     *  never run (PLAN TEXT: the IN protocol's temporary table, a plan variable's placeholder). */
+    @Test
+    void noEdgeClassRewritesTheProductsSql() {
+        noClasses()
+            .that().resideInAPackage("com.legend.edge")
+            .and().haveNameNotMatching("com\\.legend\\.edge\\.(StableScanOrder|InProtocol|PlanVariables)(\\$.*)?")
+            .should().beAssignableTo(com.legend.sql.SqlRewriter.class)
+            .as("no class of the edge rewrites the product's SQL after it is lowered (part A of step 8, 2026-11-30)")
+            .check(CORE_AND_EDGE_CLASSES);
+    }
+
+    /**
      * NOTHING IS RUN IN ORDER TO PRINT (AGENTS.md, "the print rule": "Never: run anything in order to print (a
      * pre-read, a query of its own)"; the edition program's step 8, its guard A10 (a), 2026-11-29). Until 2026-11-28
      * the test-body door READ each printed side before the body -- a second program planned and run on the body's own

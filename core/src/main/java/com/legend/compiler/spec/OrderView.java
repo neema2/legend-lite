@@ -132,6 +132,15 @@ public enum OrderView {
             if (SORT_FQNS.contains(fqn)) {
                 return OrderView.SORTED;
             }
+            // a compatibility door's print (NativeFn.DoorsPrint, the edition program's step 8): it answers in the order
+            // its door gave it -- the door read the side as the test wrote it, print and all, made each assert over an
+            // undefined order order-free before it took the print off (edge.UpstreamTestBodies.rowsOrderFree), and a
+            // plain sort() after the print is the print's own (2026-11-30: read again here, the table under the print
+            // looked unsorted and a sorted print's assert was refused, the corpus's
+            // milestoning::distinct::testDistinctUsageAtRootOfMilestonedQuery among five)
+            if (com.legend.builtin.NativeFn.DoorsPrint.of(c.callee().id()).isPresent()) {
+                return OrderView.DEFINED;
+            }
             if (ORDER_PRESERVING.contains(fqn) && !c.args().isEmpty()) {
                 return of(c.args().get(0), lets, seen, hook);
             }
