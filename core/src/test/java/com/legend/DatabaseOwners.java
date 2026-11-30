@@ -124,10 +124,12 @@ final class DatabaseOwners {
             // PureText, then corrected the same day by the outside audit's finding 3 (PureText is a whole registry,
             // this file names two databases; a third named here is a leak). The product's owner set is unchanged, and
             // PureText names no more databases than before
-            HARNESS + "edge/HarnessText.java", Set.of("DuckDB", "Postgres"),
-            // 2026-11-30 (step 9's S7): the replay referee's database, named by the test runner where the seed's copy for
-            // it is made (database.Databases.REPLAY_REFEREE until then, a registry this table already counted)
-            "test-runner/src/main/java/com/legend/testplan/RefereeCopy.java", Set.of("H2"));
+            HARNESS + "edge/HarnessText.java", Set.of("DuckDB", "Postgres"));
+
+    /** The replay referee's copy of a seed (2026-11-30, step 9's S7): made by the test runner in the referee's database,
+     *  which it names ({@code database.Databases.REPLAY_REFEREE} until then, a registry this table counted as EVERY). A
+     *  test backend's kind: the database a test's replay runs on, and that one alone. */
+    static final String REFEREE_COPY = "test-runner/src/main/java/com/legend/testplan/RefereeCopy.java";
 
     /** The input languages (D11): each file and the database whose SQL it reads. 2026-10-18, the dialect program's
      *  D11: Postgres's rules that were the translator's (SqlToPure's) are its own files' (operators, casts, functions,
@@ -282,6 +284,9 @@ final class DatabaseOwners {
             Set<String> own = ownAndParent(rel, source);
             own.addAll(NAMED_BY_ROLE.getOrDefault(rel, Set.of()));
             return new Owner(Kind.DIALECT, own);
+        }
+        if (rel.equals(REFEREE_COPY)) {
+            return new Owner(Kind.BACKEND, Set.of("H2"));
         }
         if (rel.startsWith(WAREHOUSE)) {
             Set<String> own = new LinkedHashSet<>(Set.of(WAREHOUSE_HOST));
