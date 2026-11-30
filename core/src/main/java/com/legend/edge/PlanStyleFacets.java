@@ -1,7 +1,7 @@
 // Copyright 2026 Legend Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-package com.legend.testplan;
+package com.legend.edge;
 
 import java.util.List;
 
@@ -10,18 +10,23 @@ import java.util.List;
  * {@code PlanStyle.facet}: a typed accessor, never an open service locator). Every style answers exactly these kinds --
  * the product refusing each by name, the edge answering each -- and refuses any other kind by name
  * ({@code PlanStyleFacetsTest} holds every implementer to this list). A new kind is added here, with its reason.
+ *
+ * <p>The edge's (step 9's S3, 2026-11-30: the test planner's until then, which made the shipped edge depend on it): its
+ * only reader is {@link PureText}. The test planner's own kind, {@code testplan.EngineTestText}, left the list with it:
+ * the shipped edge's styles judge no engine text, and the tests' harness's styles answer that kind themselves
+ * ({@code PureText.withDialects}).
  */
 @com.legend.base.OpenLine("C4") public final class PlanStyleFacets {
 
     private PlanStyleFacets() {
     }
 
-    /** The facet kinds, in the order they were added: the engine-text assert's arm (W9's judge half, 2026-11-16);
-     *  upstream's plan text at planning (W9's planner half, 2026-11-16: {@code planner.UpstreamPlans}); (a relation's
+    /** The facet kinds, in the order they were added: (the engine-text assert's arm, W9's judge half, 2026-11-16: the
+     *  harness's since step 9's S3, 2026-11-30); upstream's plan text at planning (W9's planner half, 2026-11-16: {@code planner.UpstreamPlans}); (a relation's
      *  text at lowering, the separation census's B17's {@code lowering.RelationTexts}: gone 2026-11-25, stage B's B2b
      *  S5c, a shrink); a text only legend-pure writes at lowering (B8 (i), 2026-11-17: {@code lowering.PureOnlyTexts}); legend-engine's result
      *  envelope at lowering (Phase 6's B5, 2026-11-17: {@code lowering.ResultEnvelopes}, asked with its call's refusal). */
-    public static final List<Class<?>> KINDS = List.of(EngineTestText.class, com.legend.planner.UpstreamPlans.class,
+    public static final List<Class<?>> KINDS = List.of(com.legend.planner.UpstreamPlans.class,
             com.legend.lowering.PureOnlyTexts.class,
             com.legend.lowering.ResultEnvelopes.class);
 

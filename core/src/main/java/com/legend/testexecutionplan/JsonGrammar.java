@@ -7,7 +7,7 @@ import com.legend.base.Nullable;
 
 /**
  * HOW A JUDGE READS A JSON TEXT ({@code assertJsonStringsEqual}'s two texts, register S144; census C1, the orchestrator's
- * ruling of 2026-11-17): a two-form kind ({@code PlanStyle.twoForm}, {@code testplan.PlanStyleFacets.TWO_FORMS}) -- the
+ * ruling of 2026-11-17): a two-form kind ({@code PlanStyle.twoForm}, {@code edge.PlanStyleFacets.TWO_FORMS}) -- the
  * product's form is strict JSON ({@link JudgeJson#STRICT}), the edge's upstream's json-simple 1.1.1 grammar. Asked at
  * planning through the plan style, at run time through the run's hearing ({@code testexec.EdgeHearing#json}).
  * Signatures only.

@@ -98,7 +98,7 @@ class UpstreamBranchesTest {
 
     private static Set<String> twoFormKinds() {
         Set<String> out = new java.util.TreeSet<>();
-        com.legend.testplan.PlanStyleFacets.TWO_FORMS.forEach(c -> out.add(c.getSimpleName()));
+        com.legend.edge.PlanStyleFacets.TWO_FORMS.forEach(c -> out.add(c.getSimpleName()));
         return out;
     }
 

@@ -141,7 +141,7 @@ class OpenClassMembersTest {
                     "public static java.util.Map<java.lang.String, java.lang.String> tableReplace(com.legend.testplan.BodyDriver$ExecEnv)",
                     "public static void restoreMarking(com.legend.testplan.BodyDriver$ExecEnv, java.lang.String)")),
             // C4 (the closed list of kinds)
-            Map.entry("com.legend.testplan.PlanStyleFacets", Set.of(
+            Map.entry("com.legend.edge.PlanStyleFacets", Set.of(
                     "private <init>()",
                     "public static final java.util.List<java.lang.Class<?>> KINDS",
                     "public static final java.util.List<java.lang.Class<?>> TWO_FORMS",

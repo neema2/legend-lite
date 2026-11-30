@@ -1306,7 +1306,7 @@ final class ArchitectureTest {
             // guards down"))
             // the closed facet list, read by the edge's style before it answers a kind (the P2 checkpoint audit's S2,
             // 2026-11-16): data, a list of classes
-            "testplan.PlanStyleFacets#KINDS", "com.legend.edge.PureText",
+            "edge.PlanStyleFacets#KINDS", "com.legend.edge.PureText",
             // (B17 of the separation census, lowering.RelationTexts#kindType and #pureToString: gone 2026-11-25 with the
             // facet, stage B's B2b S5c -- a relation's toString and toCSV are lite's own texts, ProductRelationText, and
             // a TDS's csv was refused by name (lite's CSV since the ruling of 2026-11-25, S405); the edge's list text, PureListTexts, reads the same pureToString through
@@ -2890,7 +2890,7 @@ final class ArchitectureTest {
 
     /**
      * ONLY THE EDGE IMPLEMENTS A STYLE'S FACET (the terminal-hook criteria, the orchestrator's ruling relayed to E-SQL,
-     * 2026-11-17): every kind of the closed list ({@code testplan.PlanStyleFacets.KINDS}: {@code planner.UpstreamPlans},
+     * 2026-11-17): every kind of the closed list ({@code edge.PlanStyleFacets.KINDS}: {@code planner.UpstreamPlans},
      * {@code testplan.EngineTestText}) is a product hook whose types are the product's, which the product's style refuses
      * by name ({@code PlanStyle.PRODUCT.facet}, pinned by {@code EdgeSpellingHookTest}), and which only
      * {@code com.legend.edge} implements -- this rule, held over the hosts' doors as {@link #hostDoorRules}' rows
@@ -5474,7 +5474,7 @@ final class ArchitectureTest {
         java.util.List<String> out = new java.util.ArrayList<>();
         for (com.tngtech.archunit.core.domain.JavaClass c : classes) {
             // and each test-planning facet's implementer (W9's judge half, 2026-11-16: the facets are the edge's)
-            boolean facet = com.legend.testplan.PlanStyleFacets.KINDS.stream().anyMatch(c::isAssignableTo);
+            boolean facet = com.legend.edge.PlanStyleFacets.KINDS.stream().anyMatch(c::isAssignableTo);
             // (its EngineTextDialect clause went 2026-11-19 with the interface: A2 of the compatibility program, stage
             // A ratified by the user 2026-11-19, CP-4) (a guard moving down only: approved by the user 2026-11-19
             // ~20:45 ("Approved to move guards down"))
@@ -5547,7 +5547,7 @@ final class ArchitectureTest {
                 planner.PlantedHostEdgeReach.class));
         out.add(new HostDoorRule("dialectsAreTheProductsOrTheEdges", DIALECTS_ARE_THE_PRODUCTS_OR_THE_EDGES::check,
                 planner.PlantedHostDoors.Dialect.class));
-        for (Class<?> kind : com.legend.testplan.PlanStyleFacets.KINDS) {
+        for (Class<?> kind : com.legend.edge.PlanStyleFacets.KINDS) {
             Class<?> planted = FACET_PLANTS.get(kind);
             if (planted == null) {
                 throw new IllegalStateException("a facet kind with no planted host implementer: " + kind.getName());
@@ -5640,7 +5640,7 @@ final class ArchitectureTest {
         // (the audit of 8477c703: the rule read direct dependencies alone, and named no call)
         return judge
             .should().transitivelyDependOnClassesThat().resideInAPackage("com.legend.edge..")
-            .orShould().transitivelyDependOnClassesThat().haveFullyQualifiedName("com.legend.testplan.PlanStyleFacets")
+            .orShould().transitivelyDependOnClassesThat().haveFullyQualifiedName("com.legend.edge.PlanStyleFacets")
             .orShould().callMethodWhere(com.tngtech.archunit.base.DescribedPredicate.describe(
                     "a plan style asked for a facet or a two-form table",
                     (com.tngtech.archunit.core.domain.JavaMethodCall call) ->
@@ -5665,7 +5665,7 @@ final class ArchitectureTest {
     /** A class that names a style's two-form table, as a database judge class must not. */
     static final class PlantedStyleReach {
         static Class<?> styles() {
-            return com.legend.testplan.PlanStyleFacets.class;
+            return com.legend.edge.PlanStyleFacets.class;
         }
     }
 }

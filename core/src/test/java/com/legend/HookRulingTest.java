@@ -146,8 +146,8 @@ class HookRulingTest {
     /** The hooks: PlanStyle, the facet kinds and the two-form kinds. */
     static List<Class<?>> hooks() {
         List<Class<?>> hooks = new java.util.ArrayList<>(List.of(com.legend.database.PlanStyle.class));
-        hooks.addAll(com.legend.testplan.PlanStyleFacets.KINDS);
-        hooks.addAll(com.legend.testplan.PlanStyleFacets.TWO_FORMS);
+        hooks.addAll(com.legend.edge.PlanStyleFacets.KINDS);
+        hooks.addAll(com.legend.edge.PlanStyleFacets.TWO_FORMS);
         return hooks;
     }
 
@@ -303,7 +303,7 @@ class HookRulingTest {
      *  type. */
     @Test
     void theFacetRegistryHoldsNothingButItsList() {
-        Class<?> registry = com.legend.testplan.PlanStyleFacets.class;
+        Class<?> registry = com.legend.edge.PlanStyleFacets.class;
         assertEquals(0, registry.getDeclaredMethods().length, "PlanStyleFacets declares a method");
         assertEquals(0, registry.getDeclaredClasses().length, "PlanStyleFacets declares a nested type");
         assertEquals(List.of("KINDS", "TWO_FORMS"), java.util.Arrays.stream(registry.getDeclaredFields())
@@ -311,10 +311,10 @@ class HookRulingTest {
         for (java.lang.reflect.Constructor<?> c : registry.getDeclaredConstructors()) {
             assertTrue(Modifier.isPrivate(c.getModifiers()) && c.getParameterCount() == 0, c.toString());
         }
-        for (Class<?> kind : com.legend.testplan.PlanStyleFacets.KINDS) {
+        for (Class<?> kind : com.legend.edge.PlanStyleFacets.KINDS) {
             assertTrue(kind.isInterface(), kind + " is no interface");
         }
-        for (Class<?> kind : com.legend.testplan.PlanStyleFacets.TWO_FORMS) {
+        for (Class<?> kind : com.legend.edge.PlanStyleFacets.TWO_FORMS) {
             assertTrue(kind.isInterface(), kind + " is no interface");
         }
     }
@@ -389,7 +389,7 @@ class HookRulingTest {
                 // lowering's EditionTable's place -- it makes the table for the statement's database, which the
                 // lowering must not see: one kind before and after)
                 com.legend.planner.Edition.class),
-                com.legend.testplan.PlanStyleFacets.TWO_FORMS,
+                com.legend.edge.PlanStyleFacets.TWO_FORMS,
                 "the two-form kinds, an exact set: a kind is added here with its family and its dated reason");
         com.legend.planner.RoutedQueries noRouting = (chain, ctx, specs) -> null;
         assertTrue(PlanStyle.PRODUCT.twoForm(com.legend.planner.RoutedQueries.class, noRouting) == noRouting,
