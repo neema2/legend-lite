@@ -11,6 +11,7 @@
 load("//tools/java:defs.bzl", "legend_java_binary", "legend_java_library")
 load("//tools/junit:defs.bzl", "junit_test")
 load("//tools/guards:defs.bzl", "guards_package")
+load("//tools/jars:defs.bzl", "java_jars")
 load("//core:layers.bzl", "core_layer_queries")
 load(":runner_tests.bzl", "TEST_RUNNER_TEST_SRCS", "judged_packages", "runner_test_classes", "runner_test_packages")
 
@@ -195,6 +196,47 @@ _EXCLUDED_TAGS = ["benchmark", "census", "differential", "guardrail", "stress", 
         "//core:drivers",
     ],
 ) for p in runner_test_packages()]
+
+# THE TEST RUNNER'S JARS (step 9's S6, 2026-11-30): its five libraries, each its own jar -- what its guards judge, as
+# //core:core_jars is what the core's judge. Until then they were judged as part of //core:product_jars.
+java_jars(
+    name = "jars",
+    testonly = True,
+    rlocation_paths = True,
+    transitive = False,
+    deps = [":test", ":test_execution", ":test_plan", ":testexec", ":testplan"],
+)
+
+# THE CORE'S JAR-READING GUARDS OVER THE TEST RUNNER'S JARS (step 9's S6, 2026-11-30): CompatConstantPoolTest,
+# CompatResourceTest and NoEagerTypeReferencesTest read -Dlegend.product.jars; //core:guardrails hands them the core's
+# own jars, so it builds and runs without the test runner, and this target the test runner's, with
+# -Dlegend.guard.subject=test-runner (com.legend.GuardSubject: a row is the run's whose class is). The two runs judge
+# what one run over :product_jars judged before. The guard classes stay the core's, read here from its tests' library.
+junit_test(
+    name = "guardrails",
+    memory_mb = 1024,
+    size = "medium",
+    data = [
+        ":jars",
+        "//core:guardrails_sources",
+    ],
+    jvm_flags = [
+        "-Dlegend.sources=$(rlocationpath //core:guardrails_sources)",
+        "-Dlegend.product.jars=$(rlocationpath :jars)",
+        "-Dlegend.guard.subject=test-runner",
+    ],
+    select = [
+        "--select-class=com.legend.CompatConstantPoolTest",
+        "--select-class=com.legend.CompatResourceTest",
+        "--select-class=com.legend.architecture.NoEagerTypeReferencesTest",
+    ],
+    # NoEagerTypeReferencesTest LOADS every class of the list: the test runner and what it stands on
+    runtime_deps = [
+        ":test_runner",
+        "//core:core_tests_lib",
+    ],
+    visibility = ["//gates:__pkg__"],
+)
 
 test_suite(
     name = "runner_tests",

@@ -26,15 +26,11 @@ class CoreTestsReachNoTestMachineryTest {
 
     /** What the product's tests still reach of the test runner, each with why. It only shrinks: a label gone is deleted
      *  here in the same change; a label added needs the user's own word, quoted beside it.
-     *  2026-11-30 (step 9's S6): the guards' jar list, //core:product_jars, carries the test runner's five libraries
-     *  beside the core's, so every architecture rule that judged their classes before the move judges them still; they
-     *  leave it when the runner's rules move to its own guard target. */
-    private static final Set<String> STILL_REACHED = Set.of(
-            "//test-runner:test", "//test-runner:test_execution", "//test-runner:test_plan", "//test-runner:testexec",
-            "//test-runner:testplan",
-            // the same day: //core:guardrails carries the umbrella at run time, because NoEagerTypeReferencesTest LOADS
-            // every class of :product_jars, the test runner's among them
-            "//test-runner:test_runner");
+     *  2026-11-30 (step 9's S6, its first half): //core:guardrails read //core:product_jars, which carries the test
+     *  runner's five libraries beside the core's, and carried the umbrella at run time (NoEagerTypeReferencesTest LOADS
+     *  every class of its list) -- six labels. The same day (S6, its second half) its list became //core:core_jars and
+     *  its three jar-reading guards run over the test runner's jars in //test-runner:guardrails: none left. */
+    private static final Set<String> STILL_REACHED = Set.of();
 
     @Test
     void theCoresTestsReachNoTestMachinery() throws IOException {

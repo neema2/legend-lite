@@ -2635,7 +2635,9 @@ junit_test(
         "src/main/java/com/legend/compiler/spec/LiteralUnroll.java",
         "//compatibility/test-harness:src/main/java/com/legend/edge/HarnessText.java",
         ":guardrails_sources",
-        ":product_jars",
+        # the core's own jars (step 9's S6, 2026-11-30: :product_jars until then, which held the test runner's): the
+        # three guards here that read jars judge the core; //test-runner:guardrails runs them over the test runner's
+        ":core_jars",
     ],
     # the build files TaggedClassesHaveATargetTest reads: every census and guardrail class has a target (2026-11-17)
     jvm_flags = [
@@ -2647,7 +2649,7 @@ junit_test(
         # DuckDB, HarnessText.DuckDb, no longer by the edge's in PureText)
         "-Dcore.duckdb_dialect=$(rlocationpath //compatibility/test-harness:src/main/java/com/legend/edge/HarnessText.java)",
         "-Dlegend.sources=$(rlocationpath :guardrails_sources)",
-        "-Dlegend.product.jars=$(rlocationpath :product_jars)",
+        "-Dlegend.product.jars=$(rlocationpath :core_jars)",
     ],
     select = [
         "--select-package=com.legend",
@@ -2656,9 +2658,10 @@ junit_test(
     runtime_deps = [
         ":core_tests_lib",
         # (//test-runner:runner_tests_lib left 2026-11-30, step 9's S6: no class of the test runner's tests carries a
-        # guard's tag, so this target selected none of them.) The test runner's libraries themselves stay on the
-        # classpath while :product_jars holds them: NoEagerTypeReferencesTest LOADS every class of that list
-        "//test-runner:test_runner",
+        # guard's tag, so this target selected none of them; and the test runner's libraries, which were here while
+        # :product_jars held them -- NoEagerTypeReferencesTest LOADS every class of its list -- left the same day, when
+        # this target's list became :core_jars)
+        ":probe",
         ":duckdb_cells",
         ":mongodb_connector",
         ":postgres_cells",
@@ -3133,6 +3136,8 @@ java_jars(
 file_list(
     name = "guardrails_sources",
     testonly = True,
+    # + the test runner's guard target, which runs three of these guards over its jars (step 9's S6, 2026-11-30)
+    visibility = ["//test-runner:__pkg__"],
     # + the Python host's sources (2026-11-18, the GUARD stream's re-cut on train 15 1931d419b1): the edge audit's host
     # item H5 (EdgeAuditOpenTest, a guardrail) stands at python/legend_lite/engine.py, and an item's file must be a
     # declared source; the guards that scan python/ are census-tagged and read :census_sources, which already holds it

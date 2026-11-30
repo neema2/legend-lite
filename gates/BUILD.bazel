@@ -206,6 +206,9 @@ test_suite(
         "//scripts/corpus:quarantine_test",
         "//scripts/corpus:run_test",
         "//core:guardrails",
+        # the core's jar-reading guards over the test runner's jars (step 9's S6, 2026-11-30: //core:guardrails reads the
+        # core's own)
+        "//test-runner:guardrails",
         # the guardrails' edge half: the boundary's own guards (F's census line A5, 2026-11-17)
         "//core:guardrails_edge",
         "//core:census",
