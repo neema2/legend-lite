@@ -659,7 +659,6 @@ unordered-chain meta::relational::tests::milestoning::businessdate::testMileston
 unordered-chain meta::relational::tests::milestoning::businessdate::testMilestoningFilterPropagationThroughNestedFilter
 unordered-chain meta::relational::tests::milestoning::businessdate::testMilestoningFilterPropagationWithNowInFilter
 unordered-chain meta::relational::tests::milestoning::businessdate::testMilestoningQueryWithAggProjectWithMilestoneFilter
-unordered-chain meta::relational::tests::milestoning::businessdate::testMilestoningQueryWithGroupByFilterWithMilestoning
 unordered-chain meta::relational::tests::milestoning::businessdate::testMilestoningQueryWithMilestoneFilterANdDifferentDatesOnTypeAndProperty
 unordered-chain meta::relational::tests::milestoning::businessdate::testMilestoningQueryWithMilestoneFilterOnAssociationProperty
 unordered-chain meta::relational::tests::milestoning::businessdate::testMilestoningQueryWithSimpleProjectWithMilestoneFilter

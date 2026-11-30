@@ -133,10 +133,8 @@ class SystemArchitectureTest {
             "testplan.ProgramFacts#statementEffects(com.legend.protocol.spec.ValueSpecification, "
                     + "com.legend.compiler.element.ModelContext)",
             "com.legend.testdoor.TestExecution",
-            // the scan order's stabilizer (2026-11-30, step 9's S10: sql.ScanOrder moved to the test planner, its rewrite
-            // a test's, never the product's) -- the harness's stable scan order applies it to the plan it re-renders, as
-            // it did when the class was the core's sql package's (no row then: sql is no planner package)
-            "testplan.ScanOrder#stabilize(com.legend.sql.SqlQuery, java.util.Set)", "com.legend.compat.StableScanOrder",
+            // (testplan.ScanOrder#stabilize(SqlQuery, Set), the harness's stable scan order's: the row and the caller gone,
+            // 2026-11-30, step 8's part B's B9, carried by step 9 (the user: "okay lets fail that test - seems like a bad test to depend on without ordering"): the scan-order imitation deleted, the overload private)
             // W9's judge half, S2c (2026-11-16; the orchestrator's ruling (b), one facade, one row): the engine-text arm
             // is the edge's (edge.SqlTextVerdicts), and every read it makes of the test planner, the planner or the
             // lowering is the facade's (testplan.EngineTextPlanning), each of its members admitted (until 2026-11-17) by one row --
@@ -721,7 +719,7 @@ class SystemArchitectureTest {
             java.util.Map.entry("com.legend.edge.TestDataRoutes", "TEST DATA"),
             java.util.Map.entry("com.legend.edge.TestDataFetches", "TEST DATA"),
             java.util.Map.entry("com.legend.edge.PureV1Routes", "ROUTE"),
-            java.util.Map.entry("com.legend.compat.StableScanOrder", "ORDER"),
+            // (com.legend.compat.StableScanOrder, "ORDER": 2026-11-30, step 8's part B's B9, carried by step 9, the scan-order imitation deleted)
             java.util.Map.entry("com.legend.edge.EngineResultEnvelopes", "OPEN: legend-engine's result serializer"
                     + " (executeLegendQuery's JSON) composed by the database and read back by the corpus's tests through"
                     + " parseJSON -- presentation in SQL. The first item of part B (the user, 2026-11-30: \"put JSON and"
@@ -786,7 +784,8 @@ class SystemArchitectureTest {
     static final java.util.Map<String, java.util.Set<String>> EDGE_DIALECT_OVERRIDES = java.util.Map.of(
             // the tests' harness's own subclasses of the product's DuckDB and Postgres, in compatibility's package since
             // step 9's S11, 2026-11-30 (the edge's package until then; a rename of the two rows)
-            "com.legend.compat.HarnessText$DuckDb", java.util.Set.of("raw", "scanOrderPasses"),
+            // (scanOrderPasses: 2026-11-30, step 8's part B's B9, carried by step 9, the scan-order imitation deleted, the hook with it)
+            "com.legend.compat.HarnessText$DuckDb", java.util.Set.of("raw"),
             "com.legend.compat.HarnessText$Postgres", java.util.Set.of("raw"),
             "com.legend.edge.PureText$SQLite", java.util.Set.of("refusesDecimalArithmetic"));
 
@@ -822,7 +821,8 @@ class SystemArchitectureTest {
             // compatibility's package as the edge's (step 9's S11, 2026-11-30: the edge's package until then; a rename)
             .that().resideInAnyPackage("com.legend.edge", "com.legend.compat")
             .and().haveNameNotMatching(
-                    "com\\.legend\\.(compat\\.StableScanOrder|edge\\.(InProtocol|PlanVariables))(\\$.*)?")
+                    // (compat.StableScanOrder: deleted 2026-11-30, step 8's part B's B9, carried by step 9)
+                    "com\\.legend\\.edge\\.(InProtocol|PlanVariables)(\\$.*)?")
             .should().beAssignableTo(com.legend.sql.SqlRewriter.class)
             .as("no class of the edge rewrites the product's SQL after it is lowered (part A of step 8, 2026-11-30)")
             .check(CORE_AND_EDGE_CLASSES);
@@ -1844,7 +1844,7 @@ class SystemArchitectureTest {
             java.util.Map.entry("com.legend.probe.Shadow.SEEN", StaticKind.MEASUREMENT),
             java.util.Map.entry("com.legend.probe.Shadow.TABLES", StaticKind.MEASUREMENT),
             java.util.Map.entry("com.legend.probe.Shadow.ROWS", StaticKind.MEASUREMENT),
-            java.util.Map.entry("com.legend.compat.StableScanOrder.FIRINGS", StaticKind.MEASUREMENT),
+            // (com.legend.compat.StableScanOrder.FIRINGS: 2026-11-30, step 8's part B's B9, carried by step 9, with its class; a shrink)
             java.util.Map.entry("com.legend.sql.dialect.SQLite.MONTHS", StaticKind.CONSTANT_ARRAY),
             java.util.Map.entry("com.legend.sql.dialect.SQLite.DAYS", StaticKind.CONSTANT_ARRAY),
             java.util.Map.entry("com.legend.sql.dialect.SqliteDigests.MD5_K", StaticKind.CONSTANT_ARRAY),

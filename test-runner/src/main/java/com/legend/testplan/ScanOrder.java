@@ -14,18 +14,15 @@ import java.util.List;
 /**
  * Deterministic BASE-SCAN ordering for a query that asked for none —
  * the ONE owner of the "driving table's physical row order" key (user
- * design, 2026-08-29). Two consumers, two scopes:
- * <ul>
- *   <li>the ASSERT/VERDICT boundary ({@code CanonWrapSql}, {@code JudgePlans}):
- *       results under assertion are deterministically ordered even
- *       when the test forgot to sort — a FEATURE of the assert
- *       surface, always on (positional reads over an unordered
- *       relation are otherwise semantically undefined);</li>
- *   <li>ENGINE-CORPUS-COMPAT ({@code StableScanOrder}, the tests' harness's, flag-gated):
- *       the engine's own tests rely on H2's implicit scan order —
- *       replaying them on DuckDB opts the HOST-channel statements in.
- *       The platform default stays order-honest.</li>
- * </ul>
+ * design, 2026-08-29). One consumer: the ASSERT/VERDICT boundary
+ * ({@code CanonWrapSql}, {@code JudgePlans}): results under assertion are
+ * deterministically ordered even when the test forgot to sort — a FEATURE
+ * of the assert surface, always on (positional reads over an unordered
+ * relation are otherwise semantically undefined). The platform default
+ * stays order-honest. (A second, flag-gated consumer that imitated H2's
+ * implicit scan order for legend-engine's corpus replayed on DuckDB was
+ * deleted 2026-11-30, step 8's part B's B9, carried by step 9: the corpus
+ * compares the database's order.)
  * Scope of the key (measured, not asserted): join trees — with or
  * without a subselect frame (batch 63: DuckDB's hash join reorders the
  * joined table's rows within a driving row; H2's nested loop does not)
@@ -51,8 +48,9 @@ public final class ScanOrder {
     /** {@link #stabilize(SqlQuery)} inside a statement whose CTEs are named by {@code frames}: a table source that
      *  names one of them is that frame, not a base-table scan -- it has no rowid (the plan path program's step 6,
      *  2026-10-18: a verdict statement's one-row sides, and the SQL-text replay's parsed CTE text, reference their CTEs as
-     *  table sources, and the key over them failed on DuckDB once the statements' CTEs stood at the head). */
-    public static SqlQuery stabilize(SqlQuery q, java.util.Set<String> frames) {
+     *  table sources, and the key over them failed on DuckDB once the statements' CTEs stood at the head). Private since
+     *  2026-11-30, step 8's part B's B9, carried by step 9: its one caller outside, the harness's scan-order imitation, was deleted. */
+    private static SqlQuery stabilize(SqlQuery q, java.util.Set<String> frames) {
         if (!(q instanceof SqlSelect s)) {
             return q;
         }

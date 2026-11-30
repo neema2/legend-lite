@@ -12,18 +12,18 @@ import com.legend.testplan.EngineTestText;
 
 /**
  * THE TESTS' RENDER TARGET (2026-11-26, the edition program's step 9, slice 2): the edge's styles as legend-engine's
- * own tests need them run on a database they were not written for. Two hooks are test machinery and no product's:
+ * own tests need them run on a database they were not written for. One hook is test machinery and no product's:
  * legend-engine's H2 text translated for DuckDB and Postgres ({@link RawSqlBoundary}: a test body's
  * {@code executeInDb} text and its inline setup SQL, written for the H2 its connection declares, when the lane runs it
- * elsewhere), and legend-engine's scan order made explicit ({@link StableScanOrder}, behind the corpus lanes'
- * {@code legend.exec.engineScanOrder}). Until slice 2 the edge's own dialects carried both, in the product's sources;
+ * elsewhere). (The second, legend-engine's scan order made explicit for the corpus lanes, was deleted 2026-11-30: step
+ * 8's part B's B9, carried by step 9, register row S446.) Until slice 2 the edge's own dialects carried both, in the
+ * product's sources;
  * a shipped road never reached either (the product's door refuses a statement's own SQL text and inline seeds, and a
  * declared connection's setup SQL is rendered by the dialect of the database it declares).
  *
  * <p>ALL OF IT IS THE HARNESS'S, AND THE CORE OPENS NOTHING FOR IT (step 9's S11, 2026-11-30; the user: "Can we put
  * the dialect extensions in the test side instead and not make them public?"). Its DuckDB and Postgres subclass the
- * product's own dialects, whose {@code raw} and {@code scanOrderPasses} are spelling arms a subclass may override
- * already; every other database's dialect is the edge's ({@link PureText#dialect}). Each style here is one of
+ * product's own dialects, whose {@code raw} is a spelling arm a subclass may override already; every other database's dialect is the edge's ({@link PureText#dialect}). Each style here is one of
  * {@link PureText}'s in every facet, form and edition ({@link Style}, which wraps it), and each judges legend-engine's
  * SQL text, the arm the harness holds ({@link EdgeEngineTestText}; step 9's S3, 2026-11-30: the shipped edge's styles
  * judge none). Until this slice the harness shared the edge's package and reached a package-private factory there,
@@ -113,8 +113,8 @@ public final class HarnessText {
         }
     }
 
-    /** The product's DuckDB with the corpus's two hooks (the edge's own DuckDB adds no arm to it). It keeps the
-     *  dialect's simple name, as the edge's does. */
+    /** The product's DuckDB with the corpus's hook (the edge's own DuckDB adds no arm to it). It keeps the dialect's
+     *  simple name, as the edge's does. */
     public static final class DuckDb extends com.legend.sql.dialect.DuckDb {
 
         /** legend-engine's H2 text (its connection declares {@link RawSqlBoundary#ENGINE_TEXT}, as legend-engine's test
@@ -127,14 +127,10 @@ public final class HarnessText {
                     ? RawSqlBoundary.translated(statement, types -> types, bare -> bare) : statement;
         }
 
-        /** legend-engine's scan order made explicit for its corpus's replay (StableScanOrder, behind the corpus lanes'
-         *  {@code legend.exec.engineScanOrder}; moved to the edge's dialect from the product's, W6, 2026-11-16, and
-         *  here from the edge's, 2026-11-26). */
-        @Override
-        protected java.util.List<com.legend.sql.SqlRewriter> scanOrderPasses() {
-            return Boolean.getBoolean("legend.exec.engineScanOrder") ? java.util.List.of(new StableScanOrder())
-                    : java.util.List.of();
-        }
+        // (no scan order is added here: the corpus replay compares DuckDB's own order. The imitation of legend-engine's
+        // H2 scan order this class once supplied was deleted 2026-11-30, step 8's part B's B9, carried by step 9 --
+        // measured first, 897 of the 898 corpus tests it changed a statement of pass without it; the one that does not
+        // reads H2's insertion order inside an aggregate with no order, register row S446)
     }
 
     /** The product's Postgres with the corpus's translation hook (the edge's own Postgres adds no arm to it). */

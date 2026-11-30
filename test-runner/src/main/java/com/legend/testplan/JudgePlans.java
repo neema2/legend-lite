@@ -426,10 +426,9 @@ public final class JudgePlans {
         if (assertBoundary) {
             // ASSERT-BOUNDARY determinism (user design, 2026-08-29; the rule of the legacy TDS canon wrap this side
             // no longer rides, kept on the plan path): a grid under assertion is deterministically ordered even when
-            // the test forgot to sort -- a FEATURE of the assert surface, always on; ScanOrder is the one key owner,
-            // and the corpus lane's test-only scan-order pass then finds the order in place, as it did under the
-            // wrap (measured 2026-10-18: without it that pass counted the order it added on eight inheritance
-            // bodies, the lane's engine-order register moving for an accounting change).
+            // the test forgot to sort -- a FEATURE of the assert surface, always on; ScanOrder is the one key owner
+            // (the corpus lane's test-only scan-order pass that once found this order in place was deleted
+            // 2026-11-30, step 8's part B's B9, carried by step 9).
             plan = ScanOrder.stabilize(plan);
         }
         plan = withFrames(plan, env);

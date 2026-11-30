@@ -347,7 +347,6 @@ junit_test(
         ":jars",
         ":system_edge_jars",
         ":system_product_jars",
-        "//compatibility/test-harness:src/main/java/com/legend/compat/HarnessText.java",
         "//core:authored_door_jars",
         "//core:build_time_jars",
         "//core:core_jars",
@@ -364,7 +363,6 @@ junit_test(
         "//test-runner:jars",
     ],
     jvm_flags = [
-        "-Dcore.duckdb_dialect=$(rlocationpath //compatibility/test-harness:src/main/java/com/legend/compat/HarnessText.java)",
         "-Dlegend.sources=$(rlocationpath :system_sources)",
         "-Dlegend.product.jars=$(rlocationpath :system_product_jars)",
         "-Dlegend.core.jars=$(rlocationpath //core:core_jars)",

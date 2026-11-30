@@ -89,7 +89,6 @@ COMPAT_GUARD_SRCS = [
     "src/test/java/com/legend/EdgeOnlyMembersTest.java",
     "src/test/java/com/legend/EdgeSeparationTest.java",
     "src/test/java/com/legend/GuardNamesExistTest.java",
-    "src/test/java/com/legend/HarnessScanOrderInstallTest.java",
     "src/test/java/com/legend/HookLambdasTest.java",
     "src/test/java/com/legend/HookRulingTest.java",
     "src/test/java/com/legend/HookRulingsAgreeTest.java",

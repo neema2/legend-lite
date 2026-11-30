@@ -951,8 +951,8 @@ class SystemJavaEvalLedgerTest {
                             "SqlReplayReferee.java",
                             "SqlTextReferee.java",
                             "SqlTextRuns.java",
-                            "SqlTextVerdicts.java",
-                            "StableScanOrder.java"),
+                            "SqlTextVerdicts.java"),
+                            // (StableScanOrder.java: deleted 2026-11-30, step 8's part B's B9, carried by step 9; a shrink)
                     // -- and running a legend-engine project's own tests (product by the user's D12: "Yes running engine
                     // user tests is product"): the test-body door, the printed sides and the replay gates it reads, the
                     // compatibility host forms, the third audience, and legend-engine's service test runner

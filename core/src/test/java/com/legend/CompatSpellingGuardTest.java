@@ -82,7 +82,9 @@ class CompatSpellingGuardTest {
             "Invalid window frame boundary",
             // K9 and K7: Pure's print forms and the engine's trace comment
             "+0000", "@_", "executionTraceID",
-            // K4: the engine corpus's scan order flag
+            // K4: the engine corpus's scan order flag (the flag and the imitation it switched on, StableScanOrder,
+            // deleted 2026-11-30, step 8's part B's B9, carried by step 9: the word stays listed, as the deleted
+            // printers' names below do, so neither comes back into the product unseen)
             "legend.exec.engineScanOrder",
             // legend-engine's TDS builder's type, and the session statement freeing the engine's words on H2 (the P2
             // checkpoint audit's S5, 2026-11-16: until then caught by no list). "TDSNull" is not listed yet: as a
@@ -108,6 +110,8 @@ class CompatSpellingGuardTest {
     static final List<String> SYMBOLS = List.of(
             "FLOAT_PRINT", "FLOAT_CANON", "TDS_NULL_CELL", "dateLiteralPrint", "signedZeroPad", "Repr",
             "presentedName", "PureV1Writer", "TdsObjectsWriter", "traceComment",
+            // (StableScanOrder: deleted 2026-11-30, step 8's part B's B9, carried by step 9, with its flag above; listed
+            // still, so it does not come back into the product unseen)
             "StableScanOrder", "ENGINE_LEXICON",
             "withEngineText", "EngineText", "EnginePlans", "EngineTextDialect", "EngineStyleH2", "EngineStyleDB2",
             "EngineStyleComposite", "RawSqlBoundary",

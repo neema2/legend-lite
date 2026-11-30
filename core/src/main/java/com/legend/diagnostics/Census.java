@@ -82,8 +82,6 @@ public final class Census {
     }
 
     public static long count(Key k) {
-        // D71, 2026-10-30: the test-lane scan-order pass's firings were read through here from the SQL layer's own
-        // counter (StableScanOrder.firings), the census's one name of a dialect; the corpus lane reads that counter
         return COUNTS[k.ordinal()].sum();
     }
 

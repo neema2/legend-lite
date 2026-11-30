@@ -596,7 +596,9 @@ class HookRulingTest {
     // (spellingPasses: gone 2026-11-28, a shrink -- the edition program's step 8: its last overriders, the edge's
     // twelve dialects running legend-engine's TDSNull pass, are deleted with the pass, edge.PurePrintForms; the word
     // is a row of the doors' tables, written at lowering)
-    static final List<String> SPELLING_HOOKS = List.of("raw", "raiseMessage", "scanOrderPasses");
+    // (scanOrderPasses, DuckDB's hook for legend-engine's H2 scan order on the corpus lanes, its one overrider the tests'
+    // harness's DuckDB running StableScanOrder: 2026-11-30, step 8's part B's B9, carried by step 9 (the user: "okay lets fail that test - seems like a bad test to depend on without ordering"): the scan-order imitation deleted, the hook with it; a shrink)
+    static final List<String> SPELLING_HOOKS = List.of("raw", "raiseMessage");
     // ("dateTimeFormat", MongoDB's $dateToString format of a date-time: a spelling hook no more, 2026-11-26, a shrink
     // -- the edge's MongoDB, its one overrider (legend-pure's +0000 text), no longer overrides it: the edition
     // program's step 8, the user's ruling of that day, "go with lite in the middle"; the product's format is a private
@@ -756,9 +758,9 @@ class HookRulingTest {
     }
 
     /** The product's default of each spelling hook, pinned on every product dialect that has it: a raw statement as
-     *  written, no spelling pass, no scan order, and a raise its site's bare token, worded nowhere upstream's way
-     *  (raiseMessage: the edge audit's K16, 2026-11-17). (MongoDB's DateTime format was the fifth until 2026-11-26:
-     *  the note at SPELLING_HOOKS.) */
+     *  written, no spelling pass, and a raise its site's bare token, worded nowhere upstream's way (raiseMessage: the
+     *  edge audit's K16, 2026-11-17). (MongoDB's DateTime format was the fifth until 2026-11-26, and DuckDB's scan
+     *  order, no scan-order pass, another until 2026-11-30: the notes at SPELLING_HOOKS.) */
     @Test
     void eachSpellingHooksProductDefault() throws Exception {
         for (com.legend.model.ConnectionDefinition.DatabaseType t : com.legend.database.Databases.implemented()) {
@@ -770,12 +772,8 @@ class HookRulingTest {
             assertEquals(java.util.Set.of(), refused, t + ": a product dialect refuses a raise");
             assertEquals("Create Table f(x FLOAT)", d.raw("Create Table f(x FLOAT)", "ENGINE_TEXT"),
                     t + ": the product runs a raw statement as written");
-            for (String name : List.of("scanOrderPasses")) {
-                Object passes = invoke(d, name);
-                if (passes != NONE) {
-                    assertEquals(List.of(), passes, t + ": the product's " + name + " adds none");
-                }
-            }
+            // (the pin that the product's scanOrderPasses adds none: 2026-11-30, step 8's part B's B9, carried by step 9, the scan-order
+            // imitation deleted, the hook with it)
         }
     }
 
@@ -848,21 +846,6 @@ class HookRulingTest {
         List<String> product = notTheEdges(com.legend.database.Databases::dialect);
         assertTrue(product.size() >= 3 && product.stream().allMatch(p -> p.contains(" -> com.legend.sql.dialect.")),
                 "the check bites: the product's dialects are named, " + product);
-    }
-
-    private static final Object NONE = new Object();
-
-    /** {@code name()} of {@code target}, declared on its class or a superclass; {@link #NONE} where it has none. */
-    private static Object invoke(Object target, String name) throws Exception {
-        for (Class<?> k = target.getClass(); k != null; k = k.getSuperclass()) {
-            for (Method m : k.getDeclaredMethods()) {
-                if (m.getName().equals(name) && m.getParameterCount() == 0) {
-                    m.setAccessible(true);
-                    return m.invoke(target);
-                }
-            }
-        }
-        return NONE;
     }
 
     /** Whether {@code pkg} is the edge's package or one under it -- its prefix with its dot (the GUARD stream's C.14,

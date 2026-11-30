@@ -208,12 +208,14 @@ class EdgeSpellingHookTest {
 
     /** The arms the tests' harness's dialects override over the product's ({@code compat.HarnessText}, in its own
      *  package since step 9's S11, 2026-11-30; 2026-11-26, the edition program's step 9, slice 2: moved from
-     *  {@link #OVERRIDES}' DuckDb and Postgres with the arms themselves). DuckDB's {@code raw} and Postgres's (Phase 6's B4 (ii), 2026-11-17): legend-engine's H2 text
-     *  translated, where the product and the edge run a raw statement as written. DuckDB's {@code scanOrderPasses} (W6
-     *  of docs/records/d-plan-2026-11-16.md, 2026-11-16): legend-engine's scan order ({@code edge.StableScanOrder}) for
-     *  the corpus replay, where the product and the edge add none. */
+     *  {@link #OVERRIDES}' DuckDb and Postgres with the arms themselves). DuckDB's {@code raw} and Postgres's (Phase
+     *  6's B4 (ii), 2026-11-17): legend-engine's H2 text translated, where the product and the edge run a raw statement
+     *  as written. (DuckDB's {@code scanOrderPasses}, legend-engine's scan order for the corpus replay: deleted
+     *  2026-11-30, step 8's part B's B9, carried by step 9.) */
     private static final Map<String, Set<String>> HARNESS_OVERRIDES = new TreeMap<>(Map.of(
-            "DuckDb", Set.of("raw", "scanOrderPasses"), "Postgres", Set.of("raw")));
+            // (DuckDB's scanOrderPasses: 2026-11-30, step 8's part B's B9, carried by step 9 -- the scan-order imitation
+            // deleted, the hook with it; a shrink)
+            "DuckDb", Set.of("raw"), "Postgres", Set.of("raw")));
 
     /** The methods {@code c} declares that override a product dialect's method which is not a
      *  {@link com.legend.sql.dialect.SpellingArm}: a decision the edge must not take ({@code EdgeMayOverride}, used
