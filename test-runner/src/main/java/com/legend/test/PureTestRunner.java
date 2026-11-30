@@ -5,8 +5,8 @@ package com.legend.test;
 
 
 import com.legend.Compiler;
-import com.legend.TestExecution;
-import com.legend.ExecuteOptions;
+import com.legend.testdoor.TestExecution;
+import com.legend.testdoor.ExecuteOptions;
 import com.legend.compiler.element.ModelContext;
 import com.legend.testexecutionplan.AssertListener;
 import com.legend.model.ImportScope;
@@ -213,7 +213,7 @@ public final class PureTestRunner implements AutoCloseable {
         return setupPrograms.computeIfAbsent(fqn, f -> {
             ValueSpecification resolved = Compiler.resolveQuery(
                     List.of(new AppliedFunction(f, List.of())), new ImportScope(List.of()), ctx);
-            if (com.legend.TestExecution.statementEffects(resolved, ctx)) {
+            if (com.legend.testdoor.TestExecution.statementEffects(resolved, ctx)) {
                 return resolved;
             }
             inertSetups.add(f);

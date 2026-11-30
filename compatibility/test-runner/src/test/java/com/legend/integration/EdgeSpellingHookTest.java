@@ -206,9 +206,9 @@ class EdgeSpellingHookTest {
             Map.entry("MongoDb", D1_2_MONGO), Map.entry("MySql", D1_2), Map.entry("Postgres", D1_2),
             Map.entry("SQLite", withRow22(D1_2)), Map.entry("Snowflake", D1_2), Map.entry("Trino", D1_2)));
 
-    /** The arms the tests' harness's dialects override over the edge's ({@code edge.HarnessText}, core/src/edge_harness;
-     *  2026-11-26, the edition program's step 9, slice 2: moved from {@link #OVERRIDES}' DuckDb and Postgres with the
-     *  arms themselves). DuckDB's {@code raw} and Postgres's (Phase 6's B4 (ii), 2026-11-17): legend-engine's H2 text
+    /** The arms the tests' harness's dialects override over the product's ({@code compat.HarnessText}, in its own
+     *  package since step 9's S11, 2026-11-30; 2026-11-26, the edition program's step 9, slice 2: moved from
+     *  {@link #OVERRIDES}' DuckDb and Postgres with the arms themselves). DuckDB's {@code raw} and Postgres's (Phase 6's B4 (ii), 2026-11-17): legend-engine's H2 text
      *  translated, where the product and the edge run a raw statement as written. DuckDB's {@code scanOrderPasses} (W6
      *  of docs/records/d-plan-2026-11-16.md, 2026-11-16): legend-engine's scan order ({@code edge.StableScanOrder}) for
      *  the corpus replay, where the product and the edge add none. */
@@ -269,56 +269,59 @@ class EdgeSpellingHookTest {
                 "an edge dialect holds no state of its own");
         // every OTHER member type of PureText, exactly (2026-11-26, the edition program's step 9, slice 2; the outside
         // audit's finding 4): the walks above read dialect classes alone since that slice, so a member type that is no
-        // dialect is pinned here by name -- the one style class PureText.withCorpusHooks makes -- and a new one (a pass, a
-        // facet, a helper nested in the registry) fails until it is listed with its reason, as it did before
-        assertEquals(Set.of("Redialected"), otherMembersOf(PureText.class),
+        // dialect is pinned here by name, and a new one (a pass, a facet, a helper nested in the registry) fails until
+        // it is listed with its reason, as it did before. None since step 9's S11, 2026-11-30: the one there was, the
+        // style class the harness's styles were made of (Redialected), is the harness's own (compat.HarnessText.Style)
+        assertEquals(Set.of(), otherMembersOf(PureText.class),
                 "PureText's member types that are no dialect: a new one is listed here with its reason");
     }
 
-    /** The harness's dialect of each database IS the edge's dialect of it, or a direct subclass (2026-11-26, the outside
-     *  audit's nit 8): the pins below read the harness's classes by name, and this reads what its registry hands out,
-     *  so a slip such as DuckDB answered with the harness's Postgres fails. */
+    /** The harness's dialect of each database IS the edge's dialect of it, or the edge's sibling (2026-11-26, the
+     *  outside audit's nit 8): the pins below read the harness's classes by name, and this reads what its registry
+     *  hands out, so a slip such as DuckDB answered with the harness's Postgres fails. A sibling since step 9's S11
+     *  (2026-11-30; the user: "Can we put the dialect extensions in the test side instead and not make them public?"):
+     *  the harness subclasses the product's dialect of the database, which the edge's subclasses and adds no arm to,
+     *  so the core opens nothing for the harness (the edge's subclass until then, which sharing the edge's package
+     *  allowed). */
     @Test
-    void theHarnessesDialectOfEachDatabaseIsTheEdgesOrItsDirectSubclass() {
+    void theHarnessesDialectOfEachDatabaseIsTheEdgesOrItsSibling() {
         Set<String> own = new TreeSet<>();
         for (com.legend.model.ConnectionDefinition.DatabaseType type : com.legend.database.Databases.implemented()) {
             Class<?> edges = PureText.dialect(type).getClass();
-            Class<?> harnesss = com.legend.edge.HarnessText.dialect(type).getClass();
+            Class<?> harnesss = com.legend.compat.HarnessText.dialect(type).getClass();
             if (harnesss != edges) {
-                assertEquals(edges, harnesss.getSuperclass(), "the harness's dialect of " + type);
-                // the edge's corpus dialects since step 9's S11 (2026-11-30): the harness hands its hooks, never a dialect
-                assertEquals("com.legend.edge.CorpusDialects", harnesss.getEnclosingClass().getName(), "its home, " + type);
+                assertEquals(edges.getSuperclass(), harnesss.getSuperclass(), "the harness's dialect of " + type);
+                assertEquals(List.of(), Arrays.stream(edges.getDeclaredMethods()).filter(m -> !m.isSynthetic())
+                        .map(java.lang.reflect.Method::getName).toList(),
+                        "the edge's dialect of " + type + " adds no arm, so the harness's sibling loses none");
+                assertEquals(com.legend.compat.HarnessText.class, harnesss.getEnclosingClass(), "its home, " + type);
                 own.add(type.name());
             }
         }
         assertEquals(Set.of("DuckDB", "Postgres"), own, "the databases the harness has its own dialect of");
     }
 
-    /** The corpus's dialects, checked as the edge's are (2026-11-26, the edition program's step 9, slice 2: the tests'
-     *  harness's own subclasses until step 9's S11, 2026-11-30; the edge's {@code CorpusDialects} since, asking the
-     *  harness's {@code CorpusHooks}): the arms each overrides over the edge's are the pinned ones, each a spelling arm,
-     *  and each holds the hooks it was handed and nothing else. The harness declares no dialect: its one member type is
-     *  its hooks. */
+    /** The tests' harness's dialects, checked as the edge's are (2026-11-26, the edition program's step 9, slice 2;
+     *  step 9's S11, 2026-11-30: subclasses of the product's dialects, in the harness's own package): the arms each
+     *  overrides are the pinned ones, each a spelling arm, and none holds state. Its one other member type is its
+     *  style ({@code Style}, a wrapper of the edge's). */
     @Test
-    void theCorpusDialectsOverrideOnlyThePinnedArms() throws ClassNotFoundException {
-        Class<?> corpus = Class.forName("com.legend.edge.CorpusDialects");
-        assertEquals(HARNESS_OVERRIDES, armsOf(corpus),
-                "the corpus dialects' overridden arms (CorpusDialects): the corpus's two hooks and no other");
-        assertEquals(Set.of(), otherMembersOf(corpus), "CorpusDialects' member types are its two dialects");
-        assertEquals(List.of(), dialectsOf(com.legend.edge.HarnessText.class), "the harness declares no dialect");
-        assertEquals(Set.of("Hooks"), otherMembersOf(com.legend.edge.HarnessText.class),
-                "HarnessText's member type is its hooks");
+    void theHarnessesDialectsOverrideOnlyThePinnedArms() {
+        Class<?> harness = com.legend.compat.HarnessText.class;
+        assertEquals(HARNESS_OVERRIDES, armsOf(harness),
+                "the harness's overridden arms (HarnessText): the corpus's two hooks and no other");
+        assertEquals(Set.of("Style"), otherMembersOf(harness),
+                "HarnessText's member types are its two dialects and its style");
         List<String> decisions = new java.util.ArrayList<>();
-        for (Class<?> c : corpus.getDeclaredClasses()) {
+        for (Class<?> c : dialectsOf(harness)) {
             decisions.addAll(decisionsOverridden(c));
-            // the edge's dialect of the same name, subclassed
-            assertEquals(PureText.class, c.getSuperclass().getEnclosingClass(), c.getSimpleName());
-            assertEquals(c.getSuperclass().getSimpleName(), c.getSimpleName());
-            assertEquals(List.of("com.legend.edge.CorpusHooks"), Arrays.stream(c.getDeclaredFields())
-                    .filter(f -> !f.isSynthetic()).map(f -> f.getType().getName()).toList(),
-                    c.getSimpleName() + " holds the hooks it was handed and nothing else");
+            // the product's dialect of the same name, subclassed
+            assertEquals("com.legend.sql.dialect." + c.getSimpleName(), c.getSuperclass().getName(), c.getSimpleName());
         }
-        assertEquals(List.of(), decisions, "a corpus dialect overriding a decision");
+        assertEquals(List.of(), decisions, "a harness dialect overriding a decision");
+        assertEquals(List.of(), dialectsOf(harness).stream()
+                .filter(c -> c.getDeclaredFields().length > 0).map(Class::getSimpleName).toList(),
+                "a harness dialect holds no state of its own");
     }
 
     /** The dialect classes {@code holder} declares. */
@@ -337,9 +340,9 @@ class EdgeSpellingHookTest {
     }
 
     /** Each dialect class {@code holder} declares, with the methods it declares. Dialect classes alone (2026-11-26, the
-     *  edition program's step 9, slice 2, the orchestrator's ruling): a member type of PureText that is no dialect --
-     *  the style class its {@code withCorpusHooks} makes -- is not an arm's holder; the callers pin those member types
-     *  exactly ({@link #otherMembersOf}), so the filter passes nothing unnamed. */
+     *  edition program's step 9, slice 2, the orchestrator's ruling): a member type that is no dialect -- the
+     *  harness's style -- is not an arm's holder; the callers pin those member types exactly
+     *  ({@link #otherMembersOf}), so the filter passes nothing unnamed. */
     private static Map<String, Set<String>> armsOf(Class<?> holder) {
         Map<String, Set<String>> found = new TreeMap<>();
         for (Class<?> c : dialectsOf(holder)) {

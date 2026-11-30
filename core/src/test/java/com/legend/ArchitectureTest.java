@@ -109,9 +109,10 @@ final class ArchitectureTest {
                     "com.legend.testexecutionplan..", "com.legend.test..",
                     // the decision probe (step 9's S10, 2026-11-30: the test runner's; the core reaches only its hook,
                     // builtin.DecisionProbe)
-                    "com.legend.probe..")
-            .orShould().dependOnClassesThat().haveFullyQualifiedName("com.legend.TestExecution")
-            .orShould().dependOnClassesThat().haveFullyQualifiedName("com.legend.ExecuteOptions")
+                    "com.legend.probe..",
+                    // the test body's door, its own package since step 9's S11 (2026-11-30: com.legend's
+                    // TestExecution and ExecuteOptions until then, named here by class)
+                    "com.legend.testdoor..")
             .as("step 9: the core reaches no test machinery -- the test runner builds on the core, never the reverse");
 
     @Test
@@ -1827,8 +1828,9 @@ final class ArchitectureTest {
 
     /** G5 (rule E2 of docs/GOALS_OF_RECORD_2026_11_07.md §2): the edge depends on the product, never the reverse. */
     static final com.tngtech.archunit.lang.ArchRule PRODUCT_REACHES_NO_EDGE = noClasses()
-            .that().resideOutsideOfPackage("com.legend.edge..")
-            .should().dependOnClassesThat().resideInAPackage("com.legend.edge..")
+            // compatibility's package as the edge's (step 9's S11, 2026-11-30: the tests' harness and legend-engine's test runner were in the edge's package until then; a rename)
+            .that().resideOutsideOfPackages("com.legend.edge..", "com.legend.compat..")
+            .should().dependOnClassesThat().resideInAnyPackage("com.legend.edge..", "com.legend.compat..")
             .as("G5: the edge depends on the product, never the reverse");
 
     /**
@@ -1840,7 +1842,8 @@ final class ArchitectureTest {
      */
     static final com.tngtech.archunit.lang.ArchRule DIALECTS_ARE_THE_PRODUCTS_OR_THE_EDGES = classes()
             .that().areAssignableTo(com.legend.sql.dialect.SqlDialect.class)
-            .should().resideInAnyPackage("com.legend.sql.dialect..", "com.legend.edge..")
+            // compatibility's package as the edge's (step 9's S11, 2026-11-30: the tests' harness and legend-engine's test runner were in the edge's package until then; a rename)
+            .should().resideInAnyPackage("com.legend.sql.dialect..", "com.legend.edge..", "com.legend.compat..")
             .as("a dialect is the product's (sql.dialect) or the edge's (PureText)");
 
     /** The dialect rule fails on a dialect outside both ({@code planner.PlantedDialect}, a test class planted for this
@@ -1860,7 +1863,8 @@ final class ArchitectureTest {
      */
     static com.tngtech.archunit.lang.ArchRule facetImplementersAreTheEdges(Class<?> kind) {
         return classes().that().areAssignableTo(kind).and().areNotInterfaces()
-                .should().resideInAnyPackage("com.legend.edge..")
+                // compatibility's package as the edge's (step 9's S11, 2026-11-30: the tests' harness and legend-engine's test runner were in the edge's package until then; a rename)
+                .should().resideInAnyPackage("com.legend.edge..", "com.legend.compat..")
                 .as("a plan style's facet " + kind.getSimpleName() + " is implemented by the compatibility edge alone");
     }
 
@@ -1885,7 +1889,7 @@ final class ArchitectureTest {
      */
     static final java.util.Set<String> SPELLING_DOOR_OWNERS = java.util.Set.of("com.legend.TypedQuery",
             "com.legend.Execution");
-    // (the test body's door's options and the test planner's, com.legend.ExecuteOptions and
+    // (the test body's door's options and the test planner's, com.legend.testdoor.ExecuteOptions and
     // com.legend.testplan.PlanningOptions: the test runner's doors, listed with the system's rule since step 9's S6,
     // count 8, 2026-11-30 -- SystemArchitectureTest.SYSTEM_SPELLING_DOOR_OWNERS)
 
@@ -1899,7 +1903,8 @@ final class ArchitectureTest {
     static com.tngtech.archunit.lang.ArchRule onlyTheEdgeCallsTheSpellingDoors(java.util.Set<String> owners,
             java.util.List<String> handers) {
         return noClasses()
-            .that().resideOutsideOfPackage("com.legend.edge..")
+            // compatibility's package as the edge's (step 9's S11, 2026-11-30: the tests' harness and legend-engine's test runner were in the edge's package until then; a rename)
+            .that().resideOutsideOfPackages("com.legend.edge..", "com.legend.compat..")
             // the doors' own overloads hand the source on, one door to the next (ExecuteOptions to the planning half's)
             .and().haveNameNotMatching(exactly(handers))
             // (LiteV1Api's exemption, 2026-11-15's M2, went 2026-11-16 with the P2 checkpoint audit's S3: its host plan
@@ -2127,7 +2132,8 @@ final class ArchitectureTest {
     static final com.tngtech.archunit.lang.ArchRule REFLECTION_BANNED = noClasses()
             // every class outside the edge, not com.legend's alone: the hosts' doors live in planner and nativelib
             // packages (C.5, 2026-11-17)
-            .that().resideOutsideOfPackage("com.legend.edge..")
+            // compatibility's package as the edge's (step 9's S11, 2026-11-30: the tests' harness and legend-engine's test runner were in the edge's package until then; a rename)
+            .that().resideOutsideOfPackages("com.legend.edge..", "com.legend.compat..")
             .should().dependOnClassesThat()
             .resideInAnyPackage("java.lang.reflect..", "java.lang.invoke..")
             // and the reflective doors on Class itself (no java.lang.reflect
@@ -2351,7 +2357,8 @@ final class ArchitectureTest {
 
     /** THE SERVER'S MINTS (the rule of {@link #theServersMintsAreItsHostDoorsAlone}). */
     static final com.tngtech.archunit.lang.ArchRule SERVER_MINTS_AT_ITS_HOST_DOORS = noClasses()
-            .that().resideInAnyPackage("com.legend.server..", "com.legend.edge..")
+            // compatibility's package as the edge's (step 9's S11, 2026-11-30: the tests' harness and legend-engine's test runner were in the edge's package until then; a rename)
+            .that().resideInAnyPackage("com.legend.server..", "com.legend.edge..", "com.legend.compat..")
             .should().accessTargetWhere(invokesWhere("UUID.randomUUID outside HostAnswers' jsonPlan and arrowPlan",
                     a -> a.getTargetOwner().isEquivalentTo(java.util.UUID.class) && a.getName().equals("randomUUID")
                             && !(a.getOriginOwner().getName().equals("com.legend.edge.HostAnswers")
@@ -2448,7 +2455,9 @@ final class ArchitectureTest {
                     return !(origin.equals("com.legend.lowering.NamedRule")
                             || origin.equals("com.legend.lowering.NamedRules")
                             || origin.startsWith("com.legend.lowering.NamedRules$")
-                            || owner.getPackageName().equals("com.legend.edge"));
+                            || owner.getPackageName().equals("com.legend.edge")
+                            // compatibility's package as the edge's (step 9's S11, 2026-11-30: the tests' harness and legend-engine's test runner were in the edge's package until then; a rename)
+                            || owner.getPackageName().equals("com.legend.compat"));
                 }
             })
             .as("an edition's table alone names a rule: outside the edge a NamedRule constant is named by"
@@ -2500,7 +2509,9 @@ final class ArchitectureTest {
                         return !(who.equals("com.legend.planner.LiteEdition") || who.equals("com.legend.planner.PlanEnv")
                                 || at.equals("com.legend.lowering"));
                     }
+                    // compatibility's package as the edge's (step 9's S11, 2026-11-30: the tests' harness and legend-engine's test runner were in the edge's package until then; a rename)
                     if (at.equals("com.legend.edge") || at.startsWith("com.legend.edge.")
+                            || at.equals("com.legend.compat") || at.startsWith("com.legend.compat.")
                             || at.equals("com.legend.lowering")) {
                         return false;
                     }

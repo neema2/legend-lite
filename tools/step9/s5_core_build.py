@@ -127,10 +127,10 @@ cut("# THE TEST DOOR'S HELPER (step 9's S4, 2026-11-30): testing/Program, which 
     "# (THE TEST DOOR'S HELPER, :test_program: //test-runner:test_program since step 9's S5, 2026-11-30)\n")
 
 # --- the guards: the harness's one file, the runner's tests' library
-rep('        "src/edge_harness/java/com/legend/edge/HarnessText.java",\n',
-    '        "//compatibility/test-harness:src/main/java/com/legend/edge/HarnessText.java",\n', count=2)
-rep('        "-Dcore.duckdb_dialect=$(rlocationpath src/edge_harness/java/com/legend/edge/HarnessText.java)",\n',
-    '        "-Dcore.duckdb_dialect=$(rlocationpath //compatibility/test-harness:src/main/java/com/legend/edge/HarnessText.java)",\n',
+rep('        "src/edge_harness/java/com/legend/compat/HarnessText.java",\n',
+    '        "//compatibility/test-harness:src/main/java/com/legend/compat/HarnessText.java",\n', count=2)
+rep('        "-Dcore.duckdb_dialect=$(rlocationpath src/edge_harness/java/com/legend/compat/HarnessText.java)",\n',
+    '        "-Dcore.duckdb_dialect=$(rlocationpath //compatibility/test-harness:src/main/java/com/legend/compat/HarnessText.java)",\n',
     count=2)
 rep('''        # the guards that hold a class literal of the test runner are on its test list until step 9's S6 splits them
         ":core_runner_tests_lib",''', '''        # the guards that hold a class literal of the test runner are on its test list until step 9's S6 splits them

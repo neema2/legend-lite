@@ -71,7 +71,7 @@ class JudgeJsonTest {
             // the admitted query is typed under its audience's comparison setting, so it is another query: its body
             // is the given query's, statement for statement (the edition program's step 2b, 2026-11-26)
             org.junit.jupiter.api.Assertions.assertEquals(q.body(),
-                    com.legend.edge.UpstreamTestBodies.admitted(q).body(), body);
+                    com.legend.compat.UpstreamTestBodies.admitted(q).body(), body);
         }
     }
 }

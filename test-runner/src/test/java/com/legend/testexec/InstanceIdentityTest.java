@@ -305,7 +305,7 @@ class InstanceIdentityTest {
     /** Under the agreement gate (both judges; the plan path program's step 6, 2026-10-18). */
     private static Lean.Result runBoth(String query) throws SQLException {
         return Program.last(StorelessRuntime.with(MODEL, Databases.PLATFORM), query, StorelessRuntime.RUNTIME, conn,
-                com.legend.ExecuteOptions.NONE.withJudgeMode(
+                com.legend.testdoor.ExecuteOptions.NONE.withJudgeMode(
                         com.legend.testplan.PlanningOptions.JudgeMode.BOTH));
     }
 

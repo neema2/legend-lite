@@ -35,7 +35,7 @@ class SystemTestLaneOrderGuardrailTest extends TestLaneOrderGuardrailTest {
                 // the assert's own wrap over a plan -- a judge's path, no product render
                 // (the driver's until slice 5, 2026-11-09: the test's planner's since)
                 "com/legend/testplan/JudgePlans.java",
-                // (com/legend/edge/StableScanOrder.java: left these sources for the edge's test harness, 2026-11-26,
+                // (com/legend/compat/StableScanOrder.java: left these sources for the edge's test harness, 2026-11-26,
                 // the edition program's step 9, slice 2)
                 // the assert's canon wrap (lowering/CanonicalRenderSql's until step 9's S10, 2026-11-30: a path move)
                 "com/legend/testplan/CanonWrapSql.java"));

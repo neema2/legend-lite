@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.legend.Compiler;
-import com.legend.edge.ServiceTestRunner;
+import com.legend.compat.ServiceTestRunner;
 import com.legend.model.ServiceDefinition;
 import com.legend.testing.LaneFloor;
 import com.legend.testing.Own;

@@ -135,7 +135,7 @@ class SystemHarnessDisciplineTest extends HarnessDisciplineTest {
      *  spec/corpus.bzl). A second install in a test would put the order on a road no lane asked it for. */
     @org.junit.jupiter.api.Test
     void theCorpussScanOrderIsInstalledInOnePlace() throws IOException {
-        Pattern install = Pattern.compile("new (?:com\\.legend\\.edge\\.)?StableScanOrder\\(");
+        Pattern install = Pattern.compile("new (?:com\\.legend\\.(?:edge|compat)\\.)?StableScanOrder\\(");
         Pattern read = Pattern.compile("get(?:Boolean|Property)\\(");
         Pattern set = Pattern.compile("setProperty\\(");
         String theSwitch = "\"legend.exec.engineScanOrder\"";
@@ -170,7 +170,7 @@ class SystemHarnessDisciplineTest extends HarnessDisciplineTest {
             }
             assertEquals(true, scanned > 0, root + " is a declared source root of the census: it read no file");
         }
-        String harness = "compatibility/test-harness/src/main/java/com/legend/edge/HarnessText.java";
+        String harness = "compatibility/test-harness/src/main/java/com/legend/compat/HarnessText.java";
         assertEquals(Map.of(harness, 1), installs, "StableScanOrder is installed outside the harness's dialect file");
         assertEquals(Map.of(harness, 1), reads, "the scan-order switch is read outside the harness's dialect file");
         assertEquals(Map.of("spec/src/test/java/com/legend/rcorpus/CorpusOn.java", 1,

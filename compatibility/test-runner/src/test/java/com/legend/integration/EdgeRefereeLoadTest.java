@@ -3,15 +3,15 @@
 
 package com.legend.integration;
 
-import com.legend.edge.RawLedger;
+import com.legend.compat.RawLedger;
 
-import com.legend.edge.CompatEdge;
-import com.legend.edge.RefereeLoad;
+import com.legend.compat.CompatEdge;
+import com.legend.compat.RefereeLoad;
 import com.legend.executionplan.DataRef;
 import com.legend.executionplan.DataStores;
 import com.legend.executionplan.ExecutionPlan;
 import com.legend.setup.LoadSteps;
-import com.legend.edge.RawSqlBoundary;
+import com.legend.compat.RawSqlBoundary;
 import com.legend.testexecutionplan.Extension;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -86,7 +86,7 @@ class EdgeRefereeLoadTest {
     void theCopyRoundTripsThroughTheTestPlansFormat() {
         LoadSteps copy = copy(DataStores.sha256(CSV));
         RefereeLoad load = new RefereeLoad(copy.steps(), copy.content());
-        com.legend.edge.EdgeCodec codec = new com.legend.edge.EdgeCodec();
+        com.legend.compat.EdgeCodec codec = new com.legend.compat.EdgeCodec();
         Map<String, Object> json = codec.write(load);
         Extension read = codec.read("refereeLoad", (com.legend.json.Json.Obj) com.legend.json.Json.parse(
                 com.legend.json.Json.toCompact(json)));

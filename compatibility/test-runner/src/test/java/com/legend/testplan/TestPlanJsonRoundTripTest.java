@@ -6,11 +6,11 @@ package com.legend.testplan;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
-import com.legend.edge.EffectTexts;
-import com.legend.edge.RefereeLoad;
+import com.legend.compat.EffectTexts;
+import com.legend.compat.RefereeLoad;
 import com.legend.executionplan.DatabaseType;
 import com.legend.executionplan.ExecutionPlan;
-import com.legend.edge.Appeal;
+import com.legend.compat.Appeal;
 import com.legend.testexecutionplan.Assertion;
 import com.legend.testexecutionplan.Extension;
 import com.legend.testexecutionplan.Failure;
@@ -187,7 +187,7 @@ class TestPlanJsonRoundTripTest {
                 new HostJudgment.Raise(COMPILE_FAILURE),
                 new HostJudgment.Raise(FILE_FAILURE),
                 new HostJudgment.Raise(ASSERT_FAILURE),
-                new HostJudgment.EdgeJudged(new com.legend.edge.EngineTextJudgment("text", "golden", "ours", false, "decline"), 1,
+                new HostJudgment.EdgeJudged(new com.legend.compat.EngineTextJudgment("text", "golden", "ours", false, "decline"), 1,
                         "origin", true),
                 new HostJudgment.AssertError("expected", 3L, null, FAILURE, part),
                 new HostJudgment.Messaged(new HostJudgment.Size(true), 1, FILE_FAILURE),

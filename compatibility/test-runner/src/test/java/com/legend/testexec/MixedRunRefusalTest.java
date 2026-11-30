@@ -4,8 +4,8 @@ package com.legend.testexec;
 
 
 import com.legend.Compiler;
-import com.legend.ExecuteOptions;
-import com.legend.TestExecution;
+import com.legend.testdoor.ExecuteOptions;
+import com.legend.testdoor.TestExecution;
 import com.legend.database.Databases;
 import com.legend.testbackend.StorelessRuntime;
 import com.legend.testbackend.TestBackends;
@@ -43,6 +43,6 @@ class MixedRunRefusalTest {
     @Test
     void eachStyleWithItsOwnHookRuns() throws Exception {
         run(ExecuteOptions.NONE, NoEdgeRun.NONE);
-        run(ExecuteOptions.NONE.withStyle(com.legend.edge.PureText.UPSTREAM), com.legend.edge.AppealRun.with(null));
+        run(ExecuteOptions.NONE.withStyle(com.legend.edge.PureText.UPSTREAM), com.legend.compat.AppealRun.with(null));
     }
 }

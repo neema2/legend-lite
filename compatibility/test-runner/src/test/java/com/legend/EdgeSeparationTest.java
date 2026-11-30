@@ -200,12 +200,13 @@ class EdgeSeparationTest {
         return dollar < 0 ? n : n.substring(0, dollar);
     }
 
+    /** The edge's package and, since step 9's S11 (2026-11-30), compatibility's (the edge's package until then). */
     private static boolean inEdge(String name) {
-        return name.startsWith("com.legend.edge.");
+        return name.startsWith("com.legend.edge.") || name.startsWith("com.legend.compat.");
     }
 
     private static boolean testSide(String name) {
-        return TEST_SIDE.stream().anyMatch(p -> name.startsWith(p + ".")) || name.equals("com.legend.TestExecution");
+        return TEST_SIDE.stream().anyMatch(p -> name.startsWith(p + ".")) || name.equals("com.legend.testdoor.TestExecution");
     }
 
     /** Every "source -> target" naming the vocabulary, over {@code classes}, for the sources {@code side} admits. */
@@ -436,7 +437,7 @@ class EdgeSeparationTest {
                 com.legend.planner.PlantedCompatReach.class);
         Set<String> code = found(planted, n -> true);
         for (String want : List.of("com.legend.planner.PlantedCompatReach -> com.legend.edge.Presenter",
-                "com.legend.planner.PlantedCompatReach -> com.legend.edge.CompiledPureHostForms")) {
+                "com.legend.planner.PlantedCompatReach -> com.legend.compat.CompiledPureHostForms")) {
             assertFalse(!code.contains(want), "the CODE and TEST SIDE guards bite: " + want + " in " + code);
         }
         // the edge audit's K16 (2026-11-17): a com.legend.sql class's reads are read too -- an edge-only function (ABS

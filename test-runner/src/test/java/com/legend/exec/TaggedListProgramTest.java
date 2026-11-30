@@ -109,7 +109,7 @@ class TaggedListProgramTest {
                             // assertSameElements (B3 step 4, 2026-11-24: a raw grid's order is the SQL text's, which the
                             // planner does not read, so an in-order assertEquals over it is refused)
                             let + "assertSameElements(" + q[1] + ", $rs.rows.values);}", StorelessRuntime.RUNTIME, c,
-                            com.legend.ExecuteOptions.NONE.withJudgeMode(mode)), mode + " " + q[1]);
+                            com.legend.testdoor.ExecuteOptions.NONE.withJudgeMode(mode)), mode + " " + q[1]);
                     // lite's own sentence, each side in its own order, the same under every judge (the user's judge
                     // model and the orchestrator's ruling, 2026-11-17: neither judge sorts for the message)
                     assertEquals(q[2], failed.getMessage(), mode + " " + q[1]);
@@ -133,7 +133,7 @@ class TaggedListProgramTest {
         try (Connection c = TestBackends.platform().open()) {
             for (com.legend.testplan.PlanningOptions.JudgeMode mode : java.util.List.of(com.legend.testplan.PlanningOptions.JudgeMode.HOST, com.legend.testplan.PlanningOptions.JudgeMode.BOTH)) {
                 Program.last(StorelessRuntime.with(MODEL, Databases.PLATFORM), body, StorelessRuntime.RUNTIME, c,
-                        com.legend.ExecuteOptions.NONE.withJudgeMode(mode));
+                        com.legend.testdoor.ExecuteOptions.NONE.withJudgeMode(mode));
             }
         }
     }
@@ -164,13 +164,13 @@ class TaggedListProgramTest {
             // raw grid's order is the SQL text's, which the planner does not read (B3 step 4, 2026-11-24)
             Lean.Result both = Program.last(StorelessRuntime.with(MODEL, Databases.PLATFORM),
                     CONN_LET + "assertSameElements([1, 'x', 2, 'y'], $rs.rows.values);}", StorelessRuntime.RUNTIME, c,
-                    com.legend.ExecuteOptions.NONE.withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.BOTH));
+                    com.legend.testdoor.ExecuteOptions.NONE.withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.BOTH));
             assertEquals(true, both.one());
             // and under the database judge alone (the core program's 100% check, 2026-11-04: under BOTH a database
             // decline is the host's to decide, so the BOTH case alone does not show the database judge decides it)
             Lean.Result database = Program.last(StorelessRuntime.with(MODEL, Databases.PLATFORM),
                     CONN_LET + "assertSameElements([1, 'x', 2, 'y'], $rs.rows.values);}", StorelessRuntime.RUNTIME, c,
-                    com.legend.ExecuteOptions.NONE.withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.DATABASE));
+                    com.legend.testdoor.ExecuteOptions.NONE.withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.DATABASE));
             assertEquals(true, database.one());
             // a row's cells read in a lambda are on the variant carrier: the literal list meets them there
             assertEquals(List.of(true, false), Program.last(StorelessRuntime.with(MODEL, Databases.PLATFORM),

@@ -6,8 +6,8 @@ package com.legend.testdatagen;
 import static com.legend.testdatagen.GeneratorFixtures.*;
 
 import com.legend.Compiler;
-import com.legend.ExecuteOptions;
-import com.legend.TestExecution;
+import com.legend.testdoor.ExecuteOptions;
+import com.legend.testdoor.TestExecution;
 import com.legend.compiler.element.ModelContext;
 import com.legend.protocol.spec.LambdaFunction;
 import com.legend.setup.CsvSeed;
@@ -559,7 +559,7 @@ class GeneratedTestDataProgramTest {
             TestExecution.runProgram(typed(ctx, body, style), "t::RT", new com.legend.exec.SessionSource.Fresh(seeded),
                     // the run's hook goes with its style (census C1, the orchestrator's ruling of 2026-11-17)
                     listener, style == com.legend.database.PlanStyle.PRODUCT ? com.legend.testexec.NoEdgeRun.NONE
-                            : com.legend.edge.AppealRun.with(null), ExecuteOptions.NONE.withJudgeMode(judge).withStyle(style));
+                            : com.legend.compat.AppealRun.with(null), ExecuteOptions.NONE.withJudgeMode(judge).withStyle(style));
         } catch (com.legend.error.NotImplementedException e) {
             verdicts.add("NotImplementedException: " + e.getMessage());
         } catch (AssertionError | RuntimeException e) {

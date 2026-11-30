@@ -4,8 +4,8 @@
 package com.legend.testdatagen;
 
 import com.legend.Compiler;
-import com.legend.ExecuteOptions;
-import com.legend.TestExecution;
+import com.legend.testdoor.ExecuteOptions;
+import com.legend.testdoor.TestExecution;
 import com.legend.compiler.element.ModelContext;
 import com.legend.setup.CsvSeed;
 import com.legend.testbackend.TestBackend;
@@ -91,7 +91,7 @@ class GeneratedTestDataPrintingTest {
         }
         assertEquals(List.of("assertEquals true"), run(backend, ctx, body("default\nEVENT\nID,STAMP\n"
                 + "1,2020-01-02 03:04:05\n2,---null---\n-----\n"),
-                ExecuteOptions.recording(new com.legend.edge.CompatEdge(new com.legend.edge.RawLedger.Recorder(),
+                ExecuteOptions.recording(new com.legend.compat.CompatEdge(new com.legend.compat.RawLedger.Recorder(),
                         com.legend.executionplan.DataStores.none()), com.legend.executionplan.DataStores.none())
                         .withJudgeMode(judge)
                         // upstream's timestamp text is the edge's style's (the UpstreamPlans facet; Phase 6's B13,
@@ -123,7 +123,7 @@ class GeneratedTestDataPrintingTest {
                         com.legend.exec.SessionSource.given(com.legend.testbackend.TestSessions.over(c)), listener,
                         // the run's hook goes with its style (census C1, 2026-11-17): the edge's for the edge's
                         options.planning().style() == com.legend.database.PlanStyle.PRODUCT
-                                ? com.legend.testexec.NoEdgeRun.NONE : com.legend.edge.AppealRun.with(null), options);
+                                ? com.legend.testexec.NoEdgeRun.NONE : com.legend.compat.AppealRun.with(null), options);
             } catch (AssertionError | RuntimeException e) {
                 // a failed verdict ends the body; the listener told it
                 if (verdicts.isEmpty()) {

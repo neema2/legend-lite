@@ -6,7 +6,7 @@ package com.legend.testplan;
 
 
 import com.legend.Compiler;
-import com.legend.ExecuteOptions;
+import com.legend.testdoor.ExecuteOptions;
 import com.legend.TypedQuery;
 import com.legend.compiler.element.ModelContext;
 import com.legend.database.Databases;

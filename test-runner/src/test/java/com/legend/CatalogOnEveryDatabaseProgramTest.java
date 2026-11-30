@@ -3,6 +3,8 @@
 
 package com.legend;
 
+import com.legend.testdoor.TestExecution;
+import com.legend.testdoor.ExecuteOptions;
 import com.legend.database.Databases;
 import com.legend.executionplan.ExecutionPlan;
 import com.legend.model.ConnectionDefinition.DatabaseType;

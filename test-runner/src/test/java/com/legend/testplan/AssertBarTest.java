@@ -6,7 +6,7 @@ package com.legend.testplan;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.legend.ExecuteOptions;
+import com.legend.testdoor.ExecuteOptions;
 import com.legend.database.Databases;
 import com.legend.error.AssertFailed;
 import com.legend.testbackend.StorelessRuntime;

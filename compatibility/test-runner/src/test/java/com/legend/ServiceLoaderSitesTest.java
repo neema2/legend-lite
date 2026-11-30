@@ -65,7 +65,7 @@ class ServiceLoaderSitesTest {
             // since 2026-11-26, the edition program's step 9, slice 1 (EdgeCodec and its services file moved out of the shipped
             // libedge.jar to the testonly //core:edge_harness; the entry moves with the file)
             Map.entry("libtest_harness.jar!/META-INF/services/com.legend.testexecutionplan.ExtensionCodec",
-                    Set.of("com.legend.edge.EdgeCodec")),
+                    Set.of("com.legend.compat.EdgeCodec")),
             // the edge server's one provider, in the opt-in module's jar: legend-engine's mount (K2's server half,
             // E-P5's 0c78ae0e00, train 17, 2026-11-18)
             Map.entry("libedge_server.jar!/META-INF/services/com.legend.server.MountProvider",

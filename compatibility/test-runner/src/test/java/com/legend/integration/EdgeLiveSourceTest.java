@@ -4,8 +4,8 @@
 package com.legend.integration;
 
 import com.legend.Compiler;
-import com.legend.ExecuteOptions;
-import com.legend.TestExecution;
+import com.legend.testdoor.ExecuteOptions;
+import com.legend.testdoor.TestExecution;
 import com.legend.compiler.element.ModelContext;
 import com.legend.exec.SessionSource;
 import com.legend.executionplan.DataStores;
@@ -45,16 +45,16 @@ class EdgeLiveSourceTest {
                 parsed instanceof com.legend.protocol.spec.LambdaFunction lf && lf.parameters().isEmpty()
                         ? lf.body() : List.of(parsed);
         var resolved = Compiler.resolveQuery(statements, new com.legend.model.ImportScope(List.of()), ctx);
-        com.legend.edge.RawLedger.Recorder recorder = new com.legend.edge.RawLedger.Recorder();
+        com.legend.compat.RawLedger.Recorder recorder = new com.legend.compat.RawLedger.Recorder();
         // the compatibility edge's run: its style and its hook together (census C1, 2026-11-17)
-        ExecuteOptions options = ExecuteOptions.recording(new com.legend.edge.CompatEdge(recorder, DataStores.none()),
+        ExecuteOptions options = ExecuteOptions.recording(new com.legend.compat.CompatEdge(recorder, DataStores.none()),
                 DataStores.none()).withStyle(com.legend.edge.PureText.UPSTREAM);
         try (Connection c = DeliveryFixtures.session(PLATFORM)) {
             Collector edged = new Collector();
             TestExecution.runProgram(
                     com.legend.testing.Program.asItsStylesDoorTypes(options).apply(Compiler.queryResolved(ctx, resolved)),
                     "x::RT",
-                    SessionSource.given(TestSessions.over(c)), (name, pass, detail) -> { }, com.legend.edge.AppealRun.with(null), options,
+                    SessionSource.given(TestSessions.over(c)), (name, pass, detail) -> { }, com.legend.compat.AppealRun.with(null), options,
                     new Output.Rows(edged));
             assertEquals(DeliveryFixtures.ROWS, DeliveryFixtures.strings(edged));
             // no load of the payload's, so none in the ledger

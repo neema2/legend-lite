@@ -90,7 +90,8 @@ class OpenLineMarkedTest {
                 wrong.add(path + ": the mark on " + m.group(3) + " is not on a top-level type");
             } else if (!m.group(2).matches("[A-Z][0-9]+")) {
                 wrong.add(path + ": the mark on " + m.group(3) + " names no census line: '" + m.group(2) + "'");
-            } else if (fqn.startsWith("com.legend.edge.")) {
+            } else if (fqn.startsWith("com.legend.edge.") || fqn.startsWith("com.legend.compat.")) {
+                // (compatibility's package as the edge's (step 9's S11, 2026-11-30: the edge's package until then; a rename))
                 wrong.add(path + ": the edge's class " + fqn + " is marked open; the edge is where an open line closes");
             } else {
                 out.put(fqn, m.group(2));

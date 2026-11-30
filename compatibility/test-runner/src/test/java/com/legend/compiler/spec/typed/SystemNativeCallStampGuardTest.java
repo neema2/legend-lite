@@ -15,7 +15,7 @@ class SystemNativeCallStampGuardTest extends NativeCallStampGuardTest {
 
     /** Compatibility's rows of the core's {@code NEW_CALLS} ({@value #MOVED}). */
     private static final java.util.Map<String, Integer> NEW_CALLS = java.util.Map.ofEntries(
-            java.util.Map.entry("edge/EngineSubstitutes.java", 1));
+            java.util.Map.entry("compat/EngineSubstitutes.java", 1));
 
     private static final String MOVED = "moved from the core's NativeCallStampGuardTest by step 9's S6, count 8, 2026-11-30: a path move";
 

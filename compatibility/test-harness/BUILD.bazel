@@ -27,7 +27,7 @@ filegroup(
 )
 
 exports_files(
-    ["src/main/java/com/legend/edge/HarnessText.java"],
+    ["src/main/java/com/legend/compat/HarnessText.java"],
     # + compatibility's guard target (step 9's S6, 2026-11-30: HarnessScanOrderInstallTest reads it there)
     visibility = ["//compatibility/test-runner:__pkg__", "//core:__pkg__"],
 )
@@ -35,7 +35,7 @@ exports_files(
 legend_java_library(
     name = "test_harness",
     testonly = True,
-    srcs = glob(["src/main/java/com/legend/edge/*.java"]),
+    srcs = glob(["src/main/java/com/legend/compat/*.java"]),
     resources = glob(["src/main/resources/META-INF/**"]),
     resource_strip_prefix = "compatibility/test-harness/src/main/resources",
     deps = [

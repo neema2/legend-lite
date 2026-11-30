@@ -176,14 +176,14 @@ class SentStatementsAreThePlansTest {
             for (com.legend.testplan.PlanningOptions.JudgeMode judge : List.of(
                     com.legend.testplan.PlanningOptions.JudgeMode.HOST,
                     com.legend.testplan.PlanningOptions.JudgeMode.DATABASE)) {
-                com.legend.ExecuteOptions options = com.legend.ExecuteOptions.NONE.withJudgeMode(judge);
-                com.legend.testexecutionplan.TestPlan plan = com.legend.TestExecution.planBody(typed(ctx, body), "s::RT",
+                com.legend.testdoor.ExecuteOptions options = com.legend.testdoor.ExecuteOptions.NONE.withJudgeMode(judge);
+                com.legend.testexecutionplan.TestPlan plan = com.legend.testdoor.TestExecution.planBody(typed(ctx, body), "s::RT",
                         options);
                 Set<String> planned = texts(com.legend.testexecutionplan.TestPlanJson.write(plan));
                 List<String> sent = new ArrayList<>();
                 List<String> verdicts = new ArrayList<>();
                 try (Connection c = RecordingConnection.wrap(b.open(), sent)) {
-                    com.legend.TestExecution.runBody(plan, com.legend.testbackend.TestSessions.over(c),
+                    com.legend.testdoor.TestExecution.runBody(plan, com.legend.testbackend.TestSessions.over(c),
                             (name, pass, detail) -> verdicts.add(pass + " " + detail), com.legend.testexec.NoEdgeRun.NONE, options, null);
                 }
                 assertEquals(List.of("true null"), verdicts, b.name() + " " + judge);

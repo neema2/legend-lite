@@ -221,7 +221,7 @@ public class MinimalCorpusTest {
                 }
                 MinimalCorpus.Result r;
                 long tStart = System.nanoTime();
-                long firingsBefore = com.legend.edge.StableScanOrder.firings();
+                long firingsBefore = com.legend.compat.StableScanOrder.firings();
                 java.util.Map<String, Long> originsBefore = com.legend.exec.StatementOrigin.snapshot();
                 int fallbacksBefore = com.legend.testexecutionplan.TestCensus.fallbackReasons().size();
                 int unplannedBefore = com.legend.diagnostics.Census.unplannedAsserts().size();
@@ -300,7 +300,7 @@ public class MinimalCorpusTest {
                 for (String label : bodyLabels) {
                     unplannedRows.add(r.fqn() + "\t" + r.status() + "\t" + label);
                 }
-                long fired = com.legend.edge.StableScanOrder.firings() - firingsBefore;
+                long fired = com.legend.compat.StableScanOrder.firings() - firingsBefore;
                 if (fired > 0) {
                     engineOrder.add(ENGINE_ORDER + " " + r.fqn() + " :: x" + fired);
                 }

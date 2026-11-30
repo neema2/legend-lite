@@ -34,12 +34,12 @@ class SystemArchitectureTest {
      *  SPELLING_DOOR_OWNERS until then): the test body's door's options and the test planner's, each handing its style on
      *  to the planning half's. */
     static final java.util.Set<String> SYSTEM_SPELLING_DOOR_OWNERS = java.util.Set.copyOf(java.util.stream.Stream.concat(
-            SPELLING_DOOR_OWNERS.stream(), java.util.stream.Stream.of("com.legend.ExecuteOptions",
+            SPELLING_DOOR_OWNERS.stream(), java.util.stream.Stream.of("com.legend.testdoor.ExecuteOptions",
                     "com.legend.testplan.PlanningOptions")).toList());
 
     static final com.tngtech.archunit.lang.ArchRule SYSTEM_ONLY_THE_EDGE_CALLS_THE_SPELLING_DOORS =
             onlyTheEdgeCallsTheSpellingDoors(SYSTEM_SPELLING_DOOR_OWNERS, java.util.List.of("com.legend.TypedQuery",
-                    "com.legend.Execution", "com.legend.ExecuteOptions"));
+                    "com.legend.Execution", "com.legend.testdoor.ExecuteOptions"));
 
     /** The load-step makers with the test runner's, a test body's effects (step 9's S6, count 8, 2026-11-30: a row of the
      *  core's LOAD_STEP_MAKERS until then). */
@@ -57,17 +57,17 @@ class SystemArchitectureTest {
             // the test door, from the root's TestExecution: a test body's plan, and its facts (C5-J item 2, 2026-11-15:
             // the facts a runner reads before a body is planned, the record the body's plan carries)
             "testplan.TestPlanner#plan(com.legend.TypedQuery, java.lang.String, com.legend.testplan.PlanningOptions)",
-            "com.legend.TestExecution",
-            "testplan.TestPlanner#facts(com.legend.TypedQuery)", "com.legend.TestExecution",
+            "com.legend.testdoor.TestExecution",
+            "testplan.TestPlanner#facts(com.legend.TypedQuery)", "com.legend.testdoor.TestExecution",
             // the effect scan (2026-11-30, step 9's S9: Compiler#hasStatementEffects moved to the test door, the scan the
             // test planner's ProgramFacts) -- the test door's one planning call, as the Compiler's row was
             "testplan.ProgramFacts#statementEffects(com.legend.protocol.spec.ValueSpecification, "
                     + "com.legend.compiler.element.ModelContext)",
-            "com.legend.TestExecution",
+            "com.legend.testdoor.TestExecution",
             // the scan order's stabilizer (2026-11-30, step 9's S10: sql.ScanOrder moved to the test planner, its rewrite
             // a test's, never the product's) -- the harness's stable scan order applies it to the plan it re-renders, as
             // it did when the class was the core's sql package's (no row then: sql is no planner package)
-            "testplan.ScanOrder#stabilize(com.legend.sql.SqlQuery, java.util.Set)", "com.legend.edge.StableScanOrder",
+            "testplan.ScanOrder#stabilize(com.legend.sql.SqlQuery, java.util.Set)", "com.legend.compat.StableScanOrder",
             // W9's judge half, S2c (2026-11-16; the orchestrator's ruling (b), one facade, one row): the engine-text arm
             // is the edge's (edge.SqlTextVerdicts), and every read it makes of the test planner, the planner or the
             // lowering is the facade's (testplan.EngineTextPlanning), each of its members admitted (until 2026-11-17) by one row --
@@ -83,99 +83,99 @@ class SystemArchitectureTest {
             // guards down"))
             "testplan.EngineTextPlanning#appeal(com.legend.testplan.BodyDriver$ExecEnv, "
                     + "java.util.function.IntFunction)",
-            "com.legend.edge.SqlTextVerdicts",
+            "com.legend.compat.SqlTextVerdicts",
             // 11 forwarders gone with train 16 b836ff636f (2026-11-18, re-measured by the GUARD stream): F's J40 census
             // (e92c465d: SqlTextInputs to the edge, boundContext to edge.RuntimeContexts -- boundContext, sqlTextInputs,
             // query, mapping, dialect, runtime) and E-Java's J40 (185d54a494: the referee's ReplayGates computed by the
             // edge -- replayFacts, noReplayGates, extentSubset, ordered, sortKeys)
             "testplan.EngineTextPlanning#appealOn(com.legend.testplan.BodyDriver$ExecEnv)",
-            "com.legend.edge.SqlTextVerdicts",
+            "com.legend.compat.SqlTextVerdicts",
             // the replay referee's database (2026-11-30, step 9's S7: database.Databases.REPLAY_REFEREE until then, a
             // product constant outside the planners; the test runner's since, where the referee's copy of a seed is made):
             // the SQL-text arm reads it to name the database its ledger is spelt in -- a NEW reach of the harness's edge
             // class into the test planner (it read the core's database.Databases before), through a constant the test
             // planner owns (the audit of 2026-11-30's nit c)
-            "testplan.RefereeCopy#DATABASE", "com.legend.edge.SqlTextVerdicts",
+            "testplan.RefereeCopy#DATABASE", "com.legend.compat.SqlTextVerdicts",
             "testplan.EngineTextPlanning#ask(com.legend.compiler.spec.typed.TypedSpec, boolean, boolean, "
                     + "com.legend.testplan.AssertVerdicts$SpliceHook)",
-            "com.legend.edge.SqlTextVerdicts",
+            "com.legend.compat.SqlTextVerdicts",
             "testplan.EngineTextPlanning#ask(com.legend.compiler.spec.typed.TypedSpec, boolean, boolean, "
                     + "com.legend.testplan.AssertVerdicts$SpliceHook, com.legend.testplan.BodyDriver$ExecEnv)",
-            "com.legend.edge.SqlTextVerdicts",
+            "com.legend.compat.SqlTextVerdicts",
             "testplan.EngineTextPlanning#bare(com.legend.testplan.TextAsk)",
-            "com.legend.edge.EdgeEngineTestText com.legend.edge.SqlTextVerdicts",
+            "com.legend.compat.EdgeEngineTestText com.legend.compat.SqlTextVerdicts",
             "testplan.EngineTextPlanning#calleeFqn(com.legend.compiler.spec.typed.TypedSpec)",
-            "com.legend.edge.EdgeEngineTestText com.legend.edge.SqlTextVerdicts",
+            "com.legend.compat.EdgeEngineTestText com.legend.compat.SqlTextVerdicts",
             "testplan.EngineTextPlanning#check(java.util.List, com.legend.testexecutionplan.HostJudgment)",
-            "com.legend.edge.SqlTextVerdicts",
+            "com.legend.compat.SqlTextVerdicts",
             "testplan.EngineTextPlanning#collector(com.legend.testplan.BodyDriver$ExecEnv)",
-            "com.legend.edge.SqlTextVerdicts",
+            "com.legend.compat.SqlTextVerdicts",
             "testplan.EngineTextPlanning#ctx(com.legend.testplan.BodyDriver$ExecEnv)",
-            "com.legend.edge.SqlTextVerdicts",
+            "com.legend.compat.SqlTextVerdicts",
             "testplan.EngineTextPlanning#enumsOf(com.legend.compiler.element.ModelContext, java.lang.String, "
                     + "java.lang.String, com.legend.testexecutionplan.SideShape)",
-            "com.legend.edge.SqlTextVerdicts",
-            "testplan.EngineTextPlanning#env(com.legend.testplan.TextAsk)", "com.legend.edge.SqlTextVerdicts",
+            "com.legend.compat.SqlTextVerdicts",
+            "testplan.EngineTextPlanning#env(com.legend.testplan.TextAsk)", "com.legend.compat.SqlTextVerdicts",
             "testplan.EngineTextPlanning#evalSide(com.legend.compiler.spec.typed.TypedSpec, java.util.List, "
                     + "com.legend.compiler.spec.SpecCompiler, com.legend.testplan.BodyDriver$ExecEnv, boolean, "
                     + "boolean, com.legend.testplan.AssertVerdicts$SpliceHook)",
-            "com.legend.edge.SqlTextVerdicts",
+            "com.legend.compat.SqlTextVerdicts",
             "testplan.EngineTextPlanning#frame(com.legend.testplan.BodyDriver$ExecEnv)",
-            "com.legend.edge.SqlTextVerdicts",
-            "testplan.EngineTextPlanning#hook(com.legend.testplan.TextAsk)", "com.legend.edge.SqlTextVerdicts",
-            "testplan.EngineTextPlanning#inZone(java.lang.String, java.lang.String)", "com.legend.edge.SqlTextVerdicts",
+            "com.legend.compat.SqlTextVerdicts",
+            "testplan.EngineTextPlanning#hook(com.legend.testplan.TextAsk)", "com.legend.compat.SqlTextVerdicts",
+            "testplan.EngineTextPlanning#inZone(java.lang.String, java.lang.String)", "com.legend.compat.SqlTextVerdicts",
             "testplan.EngineTextPlanning#isoTimestamp(com.legend.values.PureDateLiteral)",
-            "com.legend.edge.SqlTextVerdicts",
+            "com.legend.compat.SqlTextVerdicts",
             // the appeal asked of the style, never the judging rules (E-Java's c732a61c4, train 18, 2026-11-18: the
             // orchestrator's ruling -- EngineTextPlanning#judgingRules replaced by the facade's style forwarder, its one
             // edge caller SqlTextVerdicts.appeals; the rules deleted whole, 070c4ea3e)
             "testplan.EngineTextPlanning#style(com.legend.testplan.BodyDriver$ExecEnv)",
-            "com.legend.edge.SqlTextVerdicts",
+            "com.legend.compat.SqlTextVerdicts",
             "testplan.EngineTextPlanning#judgment(com.legend.testplan.HostSides$Check)",
-            "com.legend.edge.EdgeEngineTestText",
+            "com.legend.compat.EdgeEngineTestText",
             "testplan.EngineTextPlanning#letPrefix(com.legend.testplan.TextAsk)",
-            "com.legend.edge.EdgeEngineTestText com.legend.edge.SqlTextVerdicts",
+            "com.legend.compat.EdgeEngineTestText com.legend.compat.SqlTextVerdicts",
             "testplan.EngineTextPlanning#marking(com.legend.testplan.BodyDriver$ExecEnv, java.lang.String, "
                     + "boolean)",
-            "com.legend.edge.SqlTextVerdicts",
+            "com.legend.compat.SqlTextVerdicts",
             // (EngineTextPlanning#notAConstantError: deleted 2026-11-18 by E-Java's train-17 item 5, 645c3e4464 -- the
             // refusal of a text side that is no constant is the edge collector's, edge.NotAConstant)
             "testplan.EngineTextPlanning#planned(com.legend.testplan.HostSides$Check)",
-            "com.legend.edge.SqlTextVerdicts",
+            "com.legend.compat.SqlTextVerdicts",
             "testplan.EngineTextPlanning#plannedSide(com.legend.compiler.spec.typed.TypedSpec, java.util.List, "
                     + "com.legend.compiler.spec.SpecCompiler, com.legend.testplan.BodyDriver$ExecEnv, boolean, "
                     + "boolean, com.legend.testplan.AssertVerdicts$SpliceHook)",
-            "com.legend.edge.SqlTextVerdicts",
+            "com.legend.compat.SqlTextVerdicts",
             "testplan.EngineTextPlanning#restoreMarking(com.legend.testplan.BodyDriver$ExecEnv, java.lang.String)",
-            "com.legend.edge.SqlTextVerdicts",
+            "com.legend.compat.SqlTextVerdicts",
             "testplan.EngineTextPlanning#shapeOf(com.legend.testplan.JudgePlans$PlannedSide, "
                     + "com.legend.database.PlanStyle)",
-            "com.legend.edge.SqlTextVerdicts",
+            "com.legend.compat.SqlTextVerdicts",
             "testplan.EngineTextPlanning#side(com.legend.testplan.JudgePlans$PlannedSide)",
-            "com.legend.edge.SqlTextVerdicts",
+            "com.legend.compat.SqlTextVerdicts",
             "testplan.EngineTextPlanning#specs(com.legend.testplan.TextAsk)",
-            "com.legend.edge.EdgeEngineTestText com.legend.edge.SqlTextVerdicts",
+            "com.legend.compat.EdgeEngineTestText com.legend.compat.SqlTextVerdicts",
             "testplan.EngineTextPlanning#splice(com.legend.testplan.AssertVerdicts$SpliceHook, "
                     + "com.legend.compiler.spec.typed.TypedSpec, java.util.Set)",
-            "com.legend.edge.SqlTextVerdicts",
+            "com.legend.compat.SqlTextVerdicts",
             "testplan.EngineTextPlanning#tableReplace(com.legend.testplan.BodyDriver$ExecEnv)",
-            "com.legend.edge.SqlTextVerdicts",
+            "com.legend.compat.SqlTextVerdicts",
             "testplan.EngineTextPlanning#target(com.legend.testplan.BodyDriver$ExecEnv)",
-            "com.legend.edge.SqlTextVerdicts",
+            "com.legend.compat.SqlTextVerdicts",
             "testplan.EngineTextPlanning#unpagedRead(com.legend.compiler.spec.typed.TypedSpec)",
-            "com.legend.edge.SqlTextVerdicts",
+            "com.legend.compat.SqlTextVerdicts",
             "testplan.EngineTextPlanning#values(com.legend.testplan.JudgePlans$PlannedSide)",
-            "com.legend.edge.SqlTextVerdicts",
+            "com.legend.compat.SqlTextVerdicts",
             "testplan.EngineTextPlanning#withCollector(com.legend.testplan.BodyDriver$ExecEnv, "
                     + "com.legend.testplan.TextCollector)",
-            "com.legend.edge.SqlTextVerdicts",
+            "com.legend.compat.SqlTextVerdicts",
             "testplan.EngineTextPlanning#withFrame(com.legend.testplan.BodyDriver$ExecEnv, "
                     + "com.legend.compiler.spec.typed.ExecutionContext)",
-            "com.legend.edge.SqlTextVerdicts",
+            "com.legend.compat.SqlTextVerdicts",
             "testplan.EngineTextPlanning#withOwnLets(com.legend.testplan.BodyDriver$ExecEnv)",
-            "com.legend.edge.SqlTextVerdicts",
+            "com.legend.compat.SqlTextVerdicts",
             "testplan.EngineTextPlanning#withTableReplace(com.legend.testplan.BodyDriver$ExecEnv, java.util.Map)",
-            "com.legend.edge.SqlTextVerdicts",
+            "com.legend.compat.SqlTextVerdicts",
             // (census J29's legend-pure words of the database judge's failures, the edge's UpstreamVerdictWords, and the
             // product parts it read -- VerdictSql#represented, gone at item 3's S0, and VerdictSql#quoted: gone from this
             // census 2026-11-21, item 3's S3, a shrink, with UpstreamVerdictWords)
@@ -190,21 +190,21 @@ class SystemArchitectureTest {
             "testplan.PlanningOptions#<init>(com.legend.testexecutionplan.Edge, com.legend.executionplan.DataStores, "
                     + "java.util.Set, com.legend.testplan.PlanningOptions$JudgeMode, "
                     + "java.util.Set, com.legend.database.PlanStyle)",
-            "com.legend.ExecuteOptions",
+            "com.legend.testdoor.ExecuteOptions",
             // phase D's D1.0 (merged 2026-11-15): the test door's plan style, the product's or the edge's
-            "testplan.PlanningOptions#withStyle(com.legend.database.PlanStyle)", "com.legend.ExecuteOptions",
-            "testplan.PlanningOptions#edge()", "com.legend.ExecuteOptions",
-            "testplan.PlanningOptions#judgeMode()", "com.legend.ExecuteOptions",
+            "testplan.PlanningOptions#withStyle(com.legend.database.PlanStyle)", "com.legend.testdoor.ExecuteOptions",
+            "testplan.PlanningOptions#edge()", "com.legend.testdoor.ExecuteOptions",
+            "testplan.PlanningOptions#judgeMode()", "com.legend.testdoor.ExecuteOptions",
             // (testplan.PlanningOptions#judgingRules() gone 2026-11-18, train 17: the judging rules deleted)
             // testplan.PlanningOptions#rules(boolean) from ExecuteOptions gone (2026-11-17, census C1: the edge hook names
             // its run's rules, Edge.rules())
             // (testplan.PlanningOptions#withEngineCompat(boolean) gone 2026-11-17, census C1: the rules are the edge
             // hook's, Edge.rules())
-            "testplan.PlanningOptions#withFeatures(java.util.Set)", "com.legend.ExecuteOptions",
+            "testplan.PlanningOptions#withFeatures(java.util.Set)", "com.legend.testdoor.ExecuteOptions",
             "testplan.PlanningOptions#withJudgeMode(com.legend.testplan.PlanningOptions$JudgeMode)",
-            "com.legend.ExecuteOptions",
-            "testplan.PlanningOptions#withOptions(java.util.Set)", "com.legend.ExecuteOptions",
-            "testplan.PlanningOptions$JudgeMode#HOST", "com.legend.ExecuteOptions",
+            "com.legend.testdoor.ExecuteOptions",
+            "testplan.PlanningOptions#withOptions(java.util.Set)", "com.legend.testdoor.ExecuteOptions",
+            "testplan.PlanningOptions$JudgeMode#HOST", "com.legend.testdoor.ExecuteOptions",
             // the core's caller (com.legend.Compiler) is the core's row
             "lowering.PlatformRegistrations#current()", "com.legend.probe.Shadow");
 
@@ -326,7 +326,7 @@ class SystemArchitectureTest {
         java.util.List<String> runner = CORE_ONLY_CLASSES.stream().flatMap(JavaClasses::stream)
                 .map(com.tngtech.archunit.core.domain.JavaClass::getName)
                 .filter(n -> n.matches("com\\.legend\\.(test|testplan|testexec|testexecutionplan|probe)\\..*")
-                        || n.equals("com.legend.TestExecution") || n.equals("com.legend.ExecuteOptions"))
+                        || n.equals("com.legend.testdoor.TestExecution") || n.equals("com.legend.testdoor.ExecuteOptions"))
                 .sorted().toList();
         org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(), runner, "test-runner classes in :core_jars");
         org.junit.jupiter.api.Assertions.assertTrue(TEST_RUNNER_LIBRARIES.stream().allMatch(PRODUCT_LIBRARIES::containsKey),
@@ -346,8 +346,9 @@ class SystemArchitectureTest {
         noClasses()
             .that().resideOutsideOfPackage("com.legend")
             // the top layer is three packages since step C (D73, 2026-10-30): the root's doors, the plan machinery
-            // (com.legend.planner) and the execution side's machinery (com.legend.driver)
-            .and().resideOutsideOfPackages("com.legend.testplan", "com.legend.planner")
+            // (com.legend.planner) and the execution side's machinery (com.legend.driver); the test body's door its
+            // own package since step 9's S11 (2026-11-30)
+            .and().resideOutsideOfPackages("com.legend.testplan", "com.legend.planner", "com.legend.testdoor")
             // the server shell is a driver CONSUMER (HTTP/LSP/diagram on top
             // of Compiler) — a top-layer sibling, not a phase
             .and().resideOutsideOfPackage("com.legend.server..")
@@ -388,7 +389,8 @@ class SystemArchitectureTest {
     @Test
     void theTestPlanningLibraryIsTheDriversAlone() {
         noClasses()
-            .that().resideOutsideOfPackages("com.legend.testplan", "com.legend")
+            // (the test body's door its own package since step 9's S11, 2026-11-30: com.legend's until then)
+            .that().resideOutsideOfPackages("com.legend.testplan", "com.legend", "com.legend.testdoor")
             .should().dependOnClassesThat().resideInAPackage("com.legend.testplan")
             .as("B4, R17 C7: the test-planning library is the door's alone (the driver's until slice 5)")
             .check(CORE_PROD_CLASSES);
@@ -427,11 +429,12 @@ class SystemArchitectureTest {
 
     /** The rule of {@link #legendEnginesDoorTypesAQueryThroughItsSetting}. */
     static final com.tngtech.archunit.lang.ArchRule ENGINE_DOOR_TYPES_THROUGH_ITS_SETTING = noClasses()
-            .that().resideInAPackage("com.legend.edge")
+            // compatibility's package as the edge's (step 9's S11, 2026-11-30: the edge's package until then; a rename)
+            .that().resideInAnyPackage("com.legend.edge", "com.legend.compat")
             .and().doNotHaveFullyQualifiedName("com.legend.edge.EngineComparisons")
             // legend-engine's service tests' runner: test machinery (leaving the product with the edition program's
             // step 9), which runs a test's body through the test door, never a request through a route
-            .and().doNotHaveFullyQualifiedName("com.legend.edge.ServiceTestRunner")
+            .and().doNotHaveFullyQualifiedName("com.legend.compat.ServiceTestRunner")
             .should().accessTargetWhere(invokesWhere("Compiler.query or Compiler.queryResolved",
                     a -> a.getTargetOwner().isEquivalentTo(com.legend.Compiler.class)
                             && (a.getName().equals("query") || a.getName().equals("queryResolved"))))
@@ -641,7 +644,7 @@ class SystemArchitectureTest {
             java.util.Map.entry("com.legend.edge.PureText", "DIALECT"),
             // the tests' render target, the edge's dialects with the corpus's two hooks (the edition program's step 9,
             // slice 2, 2026-11-26; named here when slice 2 was re-based onto this rule, step 9 of 2026-11-30)
-            java.util.Map.entry("com.legend.edge.HarnessText", "DIALECT"),
+            java.util.Map.entry("com.legend.compat.HarnessText", "DIALECT"),
             // the closed list of what a style answers: it names a dialect's settings form among the kinds and writes no
             // SQL (step 9's S3, 2026-11-30: moved here from testplan, where this rule did not read it)
             java.util.Map.entry("com.legend.edge.PlanStyleFacets", "FACET LIST: a kind named, no SQL written"),
@@ -649,7 +652,7 @@ class SystemArchitectureTest {
             java.util.Map.entry("com.legend.edge.TestDataRoutes", "TEST DATA"),
             java.util.Map.entry("com.legend.edge.TestDataFetches", "TEST DATA"),
             java.util.Map.entry("com.legend.edge.PureV1Routes", "ROUTE"),
-            java.util.Map.entry("com.legend.edge.StableScanOrder", "ORDER"),
+            java.util.Map.entry("com.legend.compat.StableScanOrder", "ORDER"),
             java.util.Map.entry("com.legend.edge.EngineResultEnvelopes", "OPEN: legend-engine's result serializer"
                     + " (executeLegendQuery's JSON) composed by the database and read back by the corpus's tests through"
                     + " parseJSON -- presentation in SQL. The first item of part B (the user, 2026-11-30: \"put JSON and"
@@ -661,7 +664,8 @@ class SystemArchitectureTest {
     void theEdgesSqlWritersAreEachNamedWithTheirKind() {
         java.util.Set<String> writers = new java.util.TreeSet<>();
         for (com.tngtech.archunit.core.domain.JavaClass c : CORE_AND_EDGE_CLASSES) {
-            if (!c.getPackageName().equals("com.legend.edge")) {
+            // compatibility's package as the edge's (step 9's S11, 2026-11-30: the edge's package until then; a rename)
+            if (!(c.getPackageName().equals("com.legend.edge") || c.getPackageName().equals("com.legend.compat"))) {
                 continue;
             }
             for (com.tngtech.archunit.core.domain.Dependency d : c.getDirectDependenciesFromSelf()) {
@@ -711,17 +715,18 @@ class SystemArchitectureTest {
      *  {@code EDGE_SQL}'s ORDER), and nothing else. A new override is named here with its reason, or it is the
      *  product's. */
     static final java.util.Map<String, java.util.Set<String>> EDGE_DIALECT_OVERRIDES = java.util.Map.of(
-            // the edge's corpus dialects, asking the tests' harness's hooks (step 9's S11, 2026-11-30: HarnessText's own
-            // subclasses until then)
-            "com.legend.edge.CorpusDialects$DuckDb", java.util.Set.of("raw", "scanOrderPasses"),
-            "com.legend.edge.CorpusDialects$Postgres", java.util.Set.of("raw"),
+            // the tests' harness's own subclasses of the product's DuckDB and Postgres, in compatibility's package since
+            // step 9's S11, 2026-11-30 (the edge's package until then; a rename of the two rows)
+            "com.legend.compat.HarnessText$DuckDb", java.util.Set.of("raw", "scanOrderPasses"),
+            "com.legend.compat.HarnessText$Postgres", java.util.Set.of("raw"),
             "com.legend.edge.PureText$SQLite", java.util.Set.of("refusesDecimalArithmetic"));
 
     @Test
     void theEdgesDialectsOverrideOnlyTheirNamedMethods() {
         java.util.Map<String, java.util.Set<String>> declared = new java.util.TreeMap<>();
         for (com.tngtech.archunit.core.domain.JavaClass c : CORE_AND_EDGE_CLASSES) {
-            if (!c.getPackageName().equals("com.legend.edge")
+            // the edge's package and compatibility's (step 9's S11, 2026-11-30: the tests' harness's package until then)
+            if (!(c.getPackageName().equals("com.legend.edge") || c.getPackageName().equals("com.legend.compat"))
                     || !c.isAssignableTo(com.legend.sql.dialect.AnsiSqlRenderer.class)) {
                 continue;
             }
@@ -745,8 +750,10 @@ class SystemArchitectureTest {
     @Test
     void noEdgeClassRewritesTheProductsSql() {
         noClasses()
-            .that().resideInAPackage("com.legend.edge")
-            .and().haveNameNotMatching("com\\.legend\\.edge\\.(StableScanOrder|InProtocol|PlanVariables)(\\$.*)?")
+            // compatibility's package as the edge's (step 9's S11, 2026-11-30: the edge's package until then; a rename)
+            .that().resideInAnyPackage("com.legend.edge", "com.legend.compat")
+            .and().haveNameNotMatching(
+                    "com\\.legend\\.(compat\\.StableScanOrder|edge\\.(InProtocol|PlanVariables))(\\$.*)?")
             .should().beAssignableTo(com.legend.sql.SqlRewriter.class)
             .as("no class of the edge rewrites the product's SQL after it is lowered (part A of step 8, 2026-11-30)")
             .check(CORE_AND_EDGE_CLASSES);
@@ -772,7 +779,8 @@ class SystemArchitectureTest {
     void thePrintDoorPlansAndRunsNothing() {
         java.util.Set<String> reads = java.util.Set.of("body", "specs", "withBody");
         noClasses()
-            .that().haveNameMatching("com\\.legend\\.edge\\.(UpstreamPrints|PrintedSides|PrintTail|PureRelationText"
+            // UpstreamPrints and PrintedSides in compatibility's package (step 9's S11, 2026-11-30; a rename)
+            .that().haveNameMatching("com\\.legend\\.(edge|compat)\\.(UpstreamPrints|PrintedSides|PrintTail|PureRelationText"
                     // PrintedRelations, the reader the door delegates to (the audit of 2026-11-30, finding 6)
                     + "|PureValueText|PrintedRelations)(\\$.*)?")
             .should().dependOnClassesThat().resideInAnyPackage("com.legend.exec..", "com.legend.planner..",
@@ -820,7 +828,8 @@ class SystemArchitectureTest {
         // the edge's writers are carriage too (the P2 checkpoint audit's S4, 2026-11-16): legend-engine's tokens and
         // envelope over the same typed batch, reading what com.legend.result's writers read, and each other
         noClasses()
-            .that().haveNameMatching("com\\.legend\\.edge\\.(PureV1Writer|TdsObjectsWriter|Presenter)(\\$.*)?")
+            // TdsObjectsWriter in compatibility's package (step 9's S11, 2026-11-30; a rename)
+            .that().haveNameMatching("com\\.legend\\.(edge|compat)\\.(PureV1Writer|TdsObjectsWriter|Presenter)(\\$.*)?")
             .should().dependOnClassesThat(com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage(
                     "com.legend..")
                     .and(com.tngtech.archunit.base.DescribedPredicate.not(com.tngtech.archunit.core.domain.JavaClass
@@ -828,7 +837,7 @@ class SystemArchitectureTest {
                                     "com.legend.values..", "com.legend.json..", "com.legend.base..",
                                     "com.legend.error..", "com.legend.arrowipc..")))
                     .and(com.tngtech.archunit.base.DescribedPredicate.not(namedAnyOf("com.legend.edge.PureV1Writer",
-                            "com.legend.edge.TdsObjectsWriter", "com.legend.edge.Presenter"))))
+                            "com.legend.compat.TdsObjectsWriter", "com.legend.edge.Presenter"))))
             .as("the edge's writers are carriage only (R3, S4): the plan's column facts and the typed batch, no planning"
                     + " or server class")
             .check(CORE_AND_EDGE_CLASSES);
@@ -867,7 +876,10 @@ class SystemArchitectureTest {
                         continue;
                     }
                     providers++;
-                    if (!provider.startsWith("com.legend.edge.") || provider.substring(16).contains(".")) {
+                    // the edge's package or compatibility's (step 9's S11, 2026-11-30: the codec's provider moved there)
+                    String home = provider.startsWith("com.legend.edge.") ? "com.legend.edge."
+                            : provider.startsWith("com.legend.compat.") ? "com.legend.compat." : null;
+                    if (home == null || provider.substring(home.length()).contains(".")) {
                         outside.add(provider + " (" + file + ")");
                     }
                 }
@@ -886,8 +898,8 @@ class SystemArchitectureTest {
             .that().resideInAnyPackage("com.legend.testplan..", "com.legend.planner..", "com.legend.testdatagen..",
                     "com.legend.compiler..", "com.legend.lowering..", "com.legend.resolver..")
             .should().dependOnClassesThat().resideInAnyPackage("com.legend.exec..", "com.legend.testexec..")
-            .orShould().dependOnClassesThat(namedAnyOf("com.legend.Execution", "com.legend.TestExecution",
-                    "com.legend.ExecuteOptions"))
+            .orShould().dependOnClassesThat(namedAnyOf("com.legend.Execution", "com.legend.testdoor.TestExecution",
+                    "com.legend.testdoor.ExecuteOptions"))
             .as("R2, slice 5: planning reaches no runtime class and not the door")
             .check(CORE_PROD_CLASSES);
     }
@@ -902,7 +914,7 @@ class SystemArchitectureTest {
 
     /** The two doors (the user's word of 2026-11-09, "split the door"): the product's and the test body's. */
     static final java.util.Set<String> DOORS = java.util.Set.of("com.legend.Execution",
-            "com.legend.TestExecution");
+            "com.legend.testdoor.TestExecution");
 
     /** What a caller above the doors may name of planning (R4): its entries -- the plan-side doors -- and the types
      *  they hand out (the compiled model, a program's facts) and take (the test planner's options). */
@@ -1105,10 +1117,10 @@ class SystemArchitectureTest {
             // whether a program's statements carry effects (step 9's S9, 2026-11-30: Compiler.hasStatementEffects until
             // then): the test door's statementEffects method is one planning call
             "com.legend.testplan.ProgramFacts#statementEffects",
-            "com.legend.ExecuteOptions#planning", "com.legend.ExecuteOptions#edge",
-            // (com.legend.ExecuteOptions#systemConnections gone 2026-11-11, B4: every statement reading the system
+            "com.legend.testdoor.ExecuteOptions#planning", "com.legend.testdoor.ExecuteOptions#edge",
+            // (com.legend.testdoor.ExecuteOptions#systemConnections gone 2026-11-11, B4: every statement reading the system
             // metamodel store runs on the process's in-process catalog; the host's system connections deleted)
-            "com.legend.ExecuteOptions#stores");
+            "com.legend.testdoor.ExecuteOptions#stores");
 
     /** The one value a door makes (2026-11-12, the user's ruling "Do the exec id as part of C"; the C4 exec-id item):
      *  its execution's id, minted once per method and passed into the run -- exec makes none
@@ -1274,7 +1286,7 @@ class SystemArchitectureTest {
     // planned (census M9)
     // TestExecution#facts joined 2026-11-15 (C5-J item 2): a test body's facts, stated by the test planner
     static final java.util.Set<String> PLANNING_ENTRIES = java.util.Set.of("com.legend.testplan.TestPlanner#plan",
-            "com.legend.TestExecution#planBody", "com.legend.TestExecution#facts");
+            "com.legend.testdoor.TestExecution#planBody", "com.legend.testdoor.TestExecution#facts");
 
     /** Every code unit of the product reached from {@code entries} ({@code Class#method}, every overload) by calls and
      *  by method references (a reference is a call made later: the slice 3 follow-up audit, 2026-11-08): a target's
@@ -1378,7 +1390,7 @@ class SystemArchitectureTest {
         java.util.Set<String> reads = new java.util.TreeSet<>();
         for (com.tngtech.archunit.core.domain.JavaCodeUnit u : reachable(RUN_ENTRIES)) {
             for (var t : targetsOf(u)) {
-                if (t.getOwner().getName().equals("com.legend.ExecuteOptions") && planningFacts.contains(t.getName())) {
+                if (t.getOwner().getName().equals("com.legend.testdoor.ExecuteOptions") && planningFacts.contains(t.getName())) {
                     reads.add(u.getOwner().getName() + "#" + u.getName() + " -> ExecuteOptions#" + t.getName());
                 }
             }
@@ -1663,7 +1675,8 @@ class SystemArchitectureTest {
         for (com.tngtech.archunit.core.domain.JavaClass c : coreAndTheHostsDoors()) {
             String origin = c.getName().replaceAll("\\$.*$", "");
             boolean parser = origin.startsWith("com.legend.parser.");
-            boolean edge = origin.startsWith("com.legend.edge.");
+            // compatibility's package as the edge's (step 9's S11, 2026-11-30: the edge's package until then; a rename)
+            boolean edge = origin.startsWith("com.legend.edge.") || origin.startsWith("com.legend.compat.");
             for (com.tngtech.archunit.core.domain.JavaFieldAccess a : c.getFieldAccessesFromSelf()) {
                 if (!parser && !edge && a.getTargetOwner().getName().equals("com.legend.parser." + "GrammarLevel")
                         && a.getName().equals("LEGEND" + "_ENGINE")) {
@@ -1762,7 +1775,7 @@ class SystemArchitectureTest {
             java.util.Map.entry("com.legend.probe.Shadow.SEEN", StaticKind.MEASUREMENT),
             java.util.Map.entry("com.legend.probe.Shadow.TABLES", StaticKind.MEASUREMENT),
             java.util.Map.entry("com.legend.probe.Shadow.ROWS", StaticKind.MEASUREMENT),
-            java.util.Map.entry("com.legend.edge.StableScanOrder.FIRINGS", StaticKind.MEASUREMENT),
+            java.util.Map.entry("com.legend.compat.StableScanOrder.FIRINGS", StaticKind.MEASUREMENT),
             java.util.Map.entry("com.legend.sql.dialect.SQLite.MONTHS", StaticKind.CONSTANT_ARRAY),
             java.util.Map.entry("com.legend.sql.dialect.SQLite.DAYS", StaticKind.CONSTANT_ARRAY),
             java.util.Map.entry("com.legend.sql.dialect.SqliteDigests.MD5_K", StaticKind.CONSTANT_ARRAY),
@@ -1980,7 +1993,7 @@ class SystemArchitectureTest {
                     java.util.Map.entry("com.legend.lineage.ScanRelations", 2),
                     java.util.Map.entry("com.legend.model.MappingFromProtocol", 4),
                     java.util.Map.entry("com.legend.test.PureTestRunner", 2),
-                    // com.legend.edge.ServiceTestRunner (2): gone from the scan 2026-11-16 (W1's merge of D1.4): the
+                    // com.legend.compat.ServiceTestRunner (2): gone from the scan 2026-11-16 (W1's merge of D1.4): the
                     // runner is //core:edge_service_tests, the compatibility edge's own library, outside core's classes
                     java.util.Map.entry("com.legend.validation.ValidateDesugar", 22)
             ));
@@ -2206,7 +2219,8 @@ class SystemArchitectureTest {
             // the product's own style, exactly its class (the P2 checkpoint audit's S2, 2026-11-16: until then any
             // PlanStyle$* class, so a second style nested in PlanStyle passed as the product's)
             boolean product = c.getName().equals(com.legend.database.PlanStyle.PRODUCT.getClass().getName());
-            if (!product && !c.getPackageName().equals("com.legend.edge")) {
+            // compatibility's package as the edge's (step 9's S11, 2026-11-30: the edge's package until then; a rename)
+            if (!product && !c.getPackageName().equals("com.legend.edge") && !c.getPackageName().equals("com.legend.compat")) {
                 out.add(c.getName());
             }
         }
@@ -2248,7 +2262,7 @@ class SystemArchitectureTest {
     /** EVERY FACET A STYLE ANSWERS, the rules' list: the shipped edge's ({@code edge.PlanStyleFacets.KINDS}) and the
      *  tests' harness's SQL-text assert arm, {@code testplan.EngineTestText} -- which left KINDS with step 9's S3
      *  (2026-11-30: the shipped edge's styles judge no legend-engine SQL text; the harness's styles answer it,
-     *  {@code PureText.withCorpusHooks}) and is still a facet only the edge's package may implement. */
+     *  {@code compat.HarnessText}) and is still a facet only the edge's package may implement. */
     static final java.util.List<Class<?>> FACET_KINDS = java.util.stream.Stream.concat(
             com.legend.edge.PlanStyleFacets.KINDS.stream(), java.util.stream.Stream.of(com.legend.testplan.EngineTestText.class))
             .toList();
@@ -2370,7 +2384,8 @@ class SystemArchitectureTest {
         // transitively, and the plan style's audience channel itself -- asking a style for a facet or a two-form table
         // (the audit of 8477c703: the rule read direct dependencies alone, and named no call)
         return judge
-            .should().transitivelyDependOnClassesThat().resideInAPackage("com.legend.edge..")
+            // compatibility's package as the edge's (step 9's S11, 2026-11-30: the edge's package until then; a rename)
+            .should().transitivelyDependOnClassesThat().resideInAnyPackage("com.legend.edge..", "com.legend.compat..")
             .orShould().transitivelyDependOnClassesThat().haveFullyQualifiedName("com.legend.edge.PlanStyleFacets")
             .orShould().callMethodWhere(com.tngtech.archunit.base.DescribedPredicate.describe(
                     "a plan style asked for a facet or a two-form table",

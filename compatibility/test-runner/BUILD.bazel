@@ -46,15 +46,15 @@ file_list(
 # legend-engine's service tests (phase D's D1.4, 2026-11-15; testonly since 2026-11-26): the service test runner, its
 # writer of legend-engine's PURE_TDSOBJECT and the service-test comparator
 _SERVICE_TEST_SRCS = [
-    "src/main/java/com/legend/edge/EqualToJson.java",
-    "src/main/java/com/legend/edge/ServiceTestRunner.java",
-    "src/main/java/com/legend/edge/TdsObjectsWriter.java",
+    "src/main/java/com/legend/compat/EqualToJson.java",
+    "src/main/java/com/legend/compat/ServiceTestRunner.java",
+    "src/main/java/com/legend/compat/TdsObjectsWriter.java",
 ]
 
 legend_java_library(
     name = "test_runner",
     testonly = True,
-    srcs = glob(["src/main/java/com/legend/edge/*.java"], exclude = _SERVICE_TEST_SRCS),
+    srcs = glob(["src/main/java/com/legend/compat/*.java"], exclude = _SERVICE_TEST_SRCS),
     deps = [
         "//base", "//json", "//core:builtin", "//core:compiler", "//core:compiler_element_type", "//core:database",
         "//core:diagnostics", "//core:edge", "//core:error", "//core:exec", "//core:execution_plan", "//core:model",
@@ -336,7 +336,7 @@ junit_test(
         ":jars",
         ":system_edge_jars",
         ":system_product_jars",
-        "//compatibility/test-harness:src/main/java/com/legend/edge/HarnessText.java",
+        "//compatibility/test-harness:src/main/java/com/legend/compat/HarnessText.java",
         "//core:authored_door_jars",
         "//core:build_time_jars",
         "//core:core_jars",
@@ -352,7 +352,7 @@ junit_test(
         "//test-runner:jars",
     ],
     jvm_flags = [
-        "-Dcore.duckdb_dialect=$(rlocationpath //compatibility/test-harness:src/main/java/com/legend/edge/HarnessText.java)",
+        "-Dcore.duckdb_dialect=$(rlocationpath //compatibility/test-harness:src/main/java/com/legend/compat/HarnessText.java)",
         "-Dlegend.sources=$(rlocationpath :system_sources)",
         "-Dlegend.product.jars=$(rlocationpath :system_product_jars)",
         "-Dlegend.core.jars=$(rlocationpath //core:core_jars)",

@@ -3,7 +3,7 @@
 
 package com.legend.test;
 
-import com.legend.ExecuteOptions;
+import com.legend.testdoor.ExecuteOptions;
 import com.legend.testexecutionplan.AssertListener;
 
 /**

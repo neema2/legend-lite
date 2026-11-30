@@ -3,8 +3,8 @@
 package com.legend.equalitymeasure;
 
 import com.legend.Compiler;
-import com.legend.ExecuteOptions;
-import com.legend.TestExecution;
+import com.legend.testdoor.ExecuteOptions;
+import com.legend.testdoor.TestExecution;
 import com.legend.TypedQuery;
 import com.legend.compiler.element.ModelContext;
 import com.legend.error.AssertFailed;

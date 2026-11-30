@@ -3,7 +3,7 @@
 
 package com.legend.testing;
 
-import com.legend.ExecuteOptions;
+import com.legend.testdoor.ExecuteOptions;
 
 /**
  * THE EDGE'S TEST HARNESS (Phase 7's build half, 2026-11-17): what an edge test runs a body in. The product's harness
@@ -34,13 +34,13 @@ public final class EdgeProgram {
     /** The style of the door this run is, in the tests' harness's dialects ({@code edge.HarnessText}, the edition
      *  program's step 9, slice 2: a test that sends legend-engine's H2 text to DuckDB plans in it). */
     public static com.legend.database.PlanStyle harnessStyle() {
-        return LEGEND_ENGINES ? com.legend.edge.HarnessText.ENGINE_TESTS : com.legend.edge.HarnessText.UPSTREAM;
+        return LEGEND_ENGINES ? com.legend.compat.HarnessText.ENGINE_TESTS : com.legend.compat.HarnessText.UPSTREAM;
     }
 
     /** A typed body admitted as the door this run is admits one. */
     private static com.legend.TypedQuery admitted(com.legend.TypedQuery typed) {
-        return LEGEND_ENGINES ? com.legend.edge.UpstreamTestBodies.admitted(typed)
-                : com.legend.edge.UpstreamTestBodies.admittedForPure(typed);
+        return LEGEND_ENGINES ? com.legend.compat.UpstreamTestBodies.admitted(typed)
+                : com.legend.compat.UpstreamTestBodies.admittedForPure(typed);
     }
 
     /** The platform's default options in the plan style of the door this run is ({@link #style}): a body
@@ -57,7 +57,7 @@ public final class EdgeProgram {
     public static ExecuteOptions compat(com.legend.testplan.PlanningOptions.JudgeMode mode) {
         // the compatibility rules' runs carry the compatibility edge, which names its rules (census C1, the orchestrator's
         // ruling of 2026-11-17)
-        return ExecuteOptions.recording(new com.legend.edge.CompatEdge(new com.legend.edge.RawLedger.Recorder(),
+        return ExecuteOptions.recording(new com.legend.compat.CompatEdge(new com.legend.compat.RawLedger.Recorder(),
                 com.legend.executionplan.DataStores.none()), com.legend.executionplan.DataStores.none())
                 .withJudgeMode(mode).withStyle(style());
     }
@@ -74,7 +74,7 @@ public final class EdgeProgram {
      *  {@code options} and heard by the edge's run: admitted and planned as the door this run is ({@link #style}). */
     public static Program.Report run(String model, String body, @com.legend.base.Nullable String runtime,
             java.sql.Connection c, ExecuteOptions options) {
-        return Program.run(model, body, runtime, c, upstream(options), com.legend.edge.AppealRun.with(null),
+        return Program.run(model, body, runtime, c, upstream(options), com.legend.compat.AppealRun.with(null),
                 EdgeProgram::admitted);
     }
 
@@ -101,7 +101,7 @@ public final class EdgeProgram {
     /** {@code body} run on the edge's door with a session of its own per use ({@link Program#runFresh}). */
     public static Program.Report runFresh(String model, String body, @com.legend.base.Nullable String runtime,
             ExecuteOptions options) {
-        return Program.runFresh(model, body, runtime, upstream(options), com.legend.edge.AppealRun.with(null),
+        return Program.runFresh(model, body, runtime, upstream(options), com.legend.compat.AppealRun.with(null),
                 EdgeProgram::admitted);
     }
 

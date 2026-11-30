@@ -28,7 +28,7 @@ class SystemLiteralJoinCensusTest extends LiteralJoinCensusTest {
             // text sides; one passing the collector's flag on), and ContextReading's literal folds of a connection's
             // URL and its test-data setup SQL and CSV -- seed and setup texts, Q-D's carve-outs (13: the two folds'
             // definitions, their recursion and their calls)
-            Map.entry("compatibility/test-harness/src/main/java/com/legend/edge/SqlTextVerdicts.java", 5));
+            Map.entry("compatibility/test-harness/src/main/java/com/legend/compat/SqlTextVerdicts.java", 5));
 
     private static final String MOVED = "moved from the core's LiteralJoinCensusTest by step 9's S6, count 8, 2026-11-30: a path move";
 

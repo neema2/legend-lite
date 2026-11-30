@@ -209,7 +209,9 @@ class DialectOwnerExclusivityTest {
         for (boolean grew = true; grew; ) {
             grew = false;
             for (var e : sources.entrySet()) {
-                if (!e.getKey().contains("/sql/dialect/") && !e.getKey().contains("/com/legend/edge/")) {
+                // the edge's files and compatibility's (step 9's S11, 2026-11-30: the edge's package until then)
+                if (!e.getKey().contains("/sql/dialect/") && !e.getKey().contains("/com/legend/edge/")
+                        && !e.getKey().contains("/com/legend/compat/")) {
                     continue;
                 }
                 var m = declared.matcher(e.getValue());

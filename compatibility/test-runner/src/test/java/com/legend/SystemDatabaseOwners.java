@@ -28,14 +28,14 @@ final class SystemDatabaseOwners {
     static final Map<String, Set<String>> NAMED_BY_ROLE = Map.of(
             // moved to the edge with the translation (Phase 6's B4 (ii), 2026-11-17), and to the edge's test harness
             // with it (2026-11-26, the edition program's step 9, slice 2)
-            HARNESS + "edge/RawSqlBoundary.java", Set.of("H2"),
+            HARNESS + "compat/RawSqlBoundary.java", Set.of("H2"),
             // 2026-11-26 (the edition program's step 9, slice 2, the orchestrator's rulings): the tests' harness's
             // dialect registry, home of its two dialects -- the edge's DuckDB and Postgres with the corpus's two hooks,
             // moved here from the edge's own. It owns exactly those two databases: first ruled into EVERY beside
             // PureText, then corrected the same day by the outside audit's finding 3 (PureText is a whole registry,
             // this file names two databases; a third named here is a leak). The product's owner set is unchanged, and
             // PureText names no more databases than before
-            HARNESS + "edge/HarnessText.java", Set.of("DuckDB", "Postgres"));
+            HARNESS + "compat/HarnessText.java", Set.of("DuckDB", "Postgres"));
 
     /** The replay referee's copy of a seed (2026-11-30, step 9's S7): made by the test runner in the referee's database,
      *  which it names ({@code database.Databases.REPLAY_REFEREE} until then, a registry this table counted as EVERY). A

@@ -47,10 +47,10 @@ class RefereeAppealsCensusTest {
      *  then a path under the core's main tree; three of the files left it for {@link #HARNESS}, and the paths moved with
      *  them so each names a file that is there). */
     static final Map<String, String> CLASSES = Map.of(
-            "SqlReplayReferee", HARNESS + "edge/SqlReplayReferee.java",
-            "Appeals", HARNESS + "edge/Appeals.java",
-            "Appeal", MAIN_DIR + "edge/Appeal.java",
-            "PlannedAppeals", HARNESS + "edge/PlannedAppeals.java",
+            "SqlReplayReferee", HARNESS + "compat/SqlReplayReferee.java",
+            "Appeals", HARNESS + "compat/Appeals.java",
+            "Appeal", HARNESS + "compat/Appeal.java",
+            "PlannedAppeals", HARNESS + "compat/PlannedAppeals.java",
             "AppealsByVerdict", RUNNER_DIR + "testplan/AppealsByVerdict.java",
             "EngineTextAppeals", RUNNER_DIR + "testplan/EngineTextAppeals.java");
 
@@ -68,7 +68,9 @@ class RefereeAppealsCensusTest {
         // runner, planner and doors left core/src/main for test-runner/src/main; the S5 audit's finding 1)
         List<Path> files = SourceFiles.underWithMoved(MAIN_ROOT).stream()
                 .filter(p -> p.toString().endsWith(".java"))
-                .filter(p -> !SourceFiles.relWithMoved(MAIN_ROOT, p).startsWith("/edge/")).toList();
+                // the edge's files and compatibility's (step 9's S11, 2026-11-30: the edge's package until then)
+                .filter(p -> !SourceFiles.relWithMoved(MAIN_ROOT, p).startsWith("/edge/")
+                        && !SourceFiles.relWithMoved(MAIN_ROOT, p).startsWith("/compat/")).toList();
         GuardCoverage.assertFloor("RefereeAppealsCensusTest", files.size(), 900);
         Map<String, Set<String>> found = new TreeMap<>();
         for (Path f : files) {

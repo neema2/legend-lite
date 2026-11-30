@@ -44,7 +44,7 @@ class MetamodelQueryFunctionsAssertsTest {
     void aRuntimeIfOverATableWordsAnAssertsMessage() throws SQLException {
         String model = StorelessRuntime.with(MODEL, LaneFloor.backend().type());
         for (com.legend.testplan.PlanningOptions.JudgeMode judge : com.legend.testplan.PlanningOptions.JudgeMode.values()) {
-            com.legend.ExecuteOptions options = com.legend.ExecuteOptions.NONE.withJudgeMode(judge);
+            com.legend.testdoor.ExecuteOptions options = com.legend.testdoor.ExecuteOptions.NONE.withJudgeMode(judge);
             Program.Report holds = Program.run(model, "{|" + TABLE + " assert($t.name == 'T2', | 'Table : ' + "
                     + QUALIFIED + " + ' missing');}", StorelessRuntime.RUNTIME, connection, options);
             assertEquals(List.of(true), holds.verdicts().stream().map(Program.Verdict::pass).toList(),

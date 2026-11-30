@@ -101,7 +101,7 @@ class InBodyAssertRaiseTest {
         var ctx = Compiler.compileModel(TestBackends.platform().withStorelessRuntime(""));
         for (String body : List.of("|[1]->map({x|assert($x > 0); $x;})", "|[1]->map({x|assertEquals(1, $x); $x;})",
                 "|[1]->map({x|assert($x > 0, 'm'); $x;})")) {
-            assertTrue(com.legend.TestExecution.facts(Compiler.query(ctx, body)).verdicts(), body);
+            assertTrue(com.legend.testdoor.TestExecution.facts(Compiler.query(ctx, body)).verdicts(), body);
         }
     }
 

@@ -71,7 +71,9 @@ class EdgeOnlyNodesCensusTest {
         // the core's main tree and the test runner's, where its files went (step 9's S5, 2026-11-30; the S5 audit)
         List<Path> files = SourceFiles.underWithMoved(MAIN).stream()
                 .filter(p -> p.toString().endsWith(".java"))
+                // the edge's files and compatibility's (step 9's S11, 2026-11-30: the edge's package until then)
                 .filter(p -> !SourceFiles.relWithMoved(MAIN, p).startsWith("/edge/")
+                        && !SourceFiles.relWithMoved(MAIN, p).startsWith("/compat/")
                         && !SourceFiles.relWithMoved(MAIN, p).startsWith("/sql/"))
                 .toList();
         GuardCoverage.assertFloor("EdgeOnlyNodesCensusTest", files.size(), 500);

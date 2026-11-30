@@ -3,9 +3,11 @@
 
 package com.legend.edge;
 
+import com.legend.compat.UpstreamTestBodies;
+
 import com.legend.Compiler;
-import com.legend.ExecuteOptions;
-import com.legend.TestExecution;
+import com.legend.testdoor.ExecuteOptions;
+import com.legend.testdoor.TestExecution;
 import com.legend.TypedQuery;
 import com.legend.database.PlanStyle;
 import com.legend.testexecutionplan.TestPlanJson;

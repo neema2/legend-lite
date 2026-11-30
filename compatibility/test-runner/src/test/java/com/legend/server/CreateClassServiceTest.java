@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.legend.database.Databases;
-import com.legend.edge.ServiceTestRunner;
+import com.legend.compat.ServiceTestRunner;
 import com.legend.model.ServiceDefinition;
 import com.legend.testbackend.TestBackends;
 import java.util.List;

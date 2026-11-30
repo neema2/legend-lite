@@ -3,6 +3,8 @@
 
 package com.legend;
 
+import com.legend.testdoor.TestExecution;
+import com.legend.testdoor.ExecuteOptions;
 import com.legend.testing.SourceFiles;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;

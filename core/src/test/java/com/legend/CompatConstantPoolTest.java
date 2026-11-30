@@ -113,7 +113,8 @@ class CompatConstantPoolTest {
     static List<Hit> hits(Map<String, ConstantPools.Pool> pools) {
         List<Hit> out = new ArrayList<>();
         pools.forEach((name, pool) -> {
-            if (name.startsWith("com.legend.edge.")) {
+            // the edge's classes and compatibility's (step 9's S11, 2026-11-30: the edge's package until then)
+            if (name.startsWith("com.legend.edge.") || name.startsWith("com.legend.compat.")) {
                 return;
             }
             for (String s : pool.strings()) {

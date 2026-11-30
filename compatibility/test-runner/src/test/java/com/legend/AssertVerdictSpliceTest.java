@@ -3,6 +3,7 @@
 
 package com.legend;
 
+import com.legend.testdoor.ExecuteOptions;
 import com.legend.testing.Lean;
 import com.legend.testing.Program;
 import com.legend.testbackend.TestBackends;

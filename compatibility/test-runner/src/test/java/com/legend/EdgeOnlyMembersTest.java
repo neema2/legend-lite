@@ -378,7 +378,7 @@ class EdgeOnlyMembersTest {
             // product feature, the user's D12: "Yes running engine user tests is product"), its first caller in a
             // main jar the third audience, a legend-engine project's own tests (edge.EngineProjectAudience); the
             // core's own tests and the corpus call it from the tests' trees
-            Map.entry("com.legend.ExecuteOptions#withStyle(com.legend.database.PlanStyle)",
+            Map.entry("com.legend.testdoor.ExecuteOptions#withStyle(com.legend.database.PlanStyle)",
                     "2026-11-30: the test door's options in a plan style, the test runner's API an audience reads"),
             Map.entry("com.legend.testplan.PlanningOptions#withStyle(com.legend.database.PlanStyle)",
                     "2026-11-30: the test planner's options in a plan style, ExecuteOptions#withStyle's one step"));
@@ -696,7 +696,8 @@ class EdgeOnlyMembersTest {
             if (!read) {
                 continue;
             }
-            if (e.getKey().contains("/com/legend/edge/")) {
+            // the edge's files and compatibility's (step 9's S11, 2026-11-30: the edge's package until then)
+            if (e.getKey().contains("/com/legend/edge/") || e.getKey().contains("/com/legend/compat/")) {
                 edge = true;
             } else {
                 return false;

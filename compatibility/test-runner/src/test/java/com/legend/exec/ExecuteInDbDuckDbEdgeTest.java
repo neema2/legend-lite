@@ -25,8 +25,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ExecuteInDbDuckDbEdgeTest {
 
     /** The compatibility edge's road, in the tests' harness's dialects. */
-    private static final com.legend.ExecuteOptions EDGE =
-            com.legend.ExecuteOptions.NONE.withStyle(com.legend.testing.EdgeProgram.harnessStyle());
+    private static final com.legend.testdoor.ExecuteOptions EDGE =
+            com.legend.testdoor.ExecuteOptions.NONE.withStyle(com.legend.testing.EdgeProgram.harnessStyle());
 
     private Connection conn;
 

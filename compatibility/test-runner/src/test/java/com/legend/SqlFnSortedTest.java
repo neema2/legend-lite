@@ -530,7 +530,9 @@ class SqlFnSortedTest {
      *  DateTimePrintText composes DATETIME_PRINT, census B12). */
     static boolean edgeSide(String name) {
         String top = top(name);
-        return top.startsWith("com.legend.edge.") || EdgeSeparationTest.COMPAT_CLASSES.containsKey(top);
+        // compatibility's package as the edge's (step 9's S11, 2026-11-30: the edge's package until then; a rename)
+        return top.startsWith("com.legend.edge.") || top.startsWith("com.legend.compat.")
+                || EdgeSeparationTest.COMPAT_CLASSES.containsKey(top);
     }
 
     private static String top(String n) {
@@ -554,7 +556,9 @@ class SqlFnSortedTest {
         for (java.util.Optional<JavaClass> x = java.util.Optional.of(c); x.isPresent(); x = x.get().getEnclosingClass()) {
             String name = x.get().getName();
             if ((x.get().isAssignableTo(ANSI) && rendererHome(name))
-                    || (name.startsWith("com.legend.edge.") && x.get().isAssignableTo(SqlDialect.class.getName()))) {
+                    // compatibility's package as the edge's (step 9's S11, 2026-11-30: the edge's package until then; a rename)
+                    || ((name.startsWith("com.legend.edge.") || name.startsWith("com.legend.compat."))
+                            && x.get().isAssignableTo(SqlDialect.class.getName()))) {
                 return true;
             }
         }
@@ -650,7 +654,9 @@ class SqlFnSortedTest {
      *  class implementing SqlDialect anywhere -- a product planner's nested class -- exempted its reads of an edge-only
      *  function); and this test's own planted renderers, which no jar carries. */
     static boolean rendererHome(String name) {
+        // compatibility's package as the edge's (step 9's S11, 2026-11-30: the edge's package until then; a rename)
         return name.startsWith("com.legend.sql.dialect.") || name.startsWith("com.legend.edge.")
+                || name.startsWith("com.legend.compat.")
                 || name.startsWith(SqlFnSortedTest.class.getName() + "$Planted");
     }
 

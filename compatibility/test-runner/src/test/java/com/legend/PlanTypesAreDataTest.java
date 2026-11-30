@@ -52,6 +52,8 @@ class PlanTypesAreDataTest {
             // 2026-11-08, the plan-as-data design's step 8 (2.10's guard 1 names them): the edge's extension records,
             // reached only through the test plan's Extension -- every implementation on the classpath, walked as data
             "com.legend.edge",
+            // compatibility's package as the edge's (step 9's S11, 2026-11-30: the edge's package until then; a rename)
+            "com.legend.compat",
             // 2026-11-21, stage B's BE (the one error model; for the user's word with BE's moves): an error's record
             // (error.ErrorRecord: its code, one of the package's enums, already data below; its values; its frames),
             // what a planned failure carries in place of a message -- walked as data, so an exception class of the

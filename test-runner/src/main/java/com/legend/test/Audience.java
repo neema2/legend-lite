@@ -3,7 +3,7 @@
 
 package com.legend.test;
 
-import com.legend.ExecuteOptions;
+import com.legend.testdoor.ExecuteOptions;
 
 /**
  * WHO A TEST'S BODY IS RUN FOR (B3 step 2b of the compatibility program, 2026-11-24; the review of step 2's M1: the plan

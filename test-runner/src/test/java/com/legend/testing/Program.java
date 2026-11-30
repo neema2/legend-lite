@@ -4,8 +4,8 @@
 package com.legend.testing;
 
 import com.legend.Compiler;
-import com.legend.ExecuteOptions;
-import com.legend.TestExecution;
+import com.legend.testdoor.ExecuteOptions;
+import com.legend.testdoor.TestExecution;
 import com.legend.compiler.element.ModelContext;
 import com.legend.testexecutionplan.AssertListener;
 import com.legend.exec.Sessions;

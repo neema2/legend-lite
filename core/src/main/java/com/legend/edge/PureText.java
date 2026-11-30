@@ -94,12 +94,11 @@ public final class PureText {
 
     /** The edge's dialect source: upstream's spellings over the product's dialect of each database. */
     /** Whether {@code style} is one of the edge's ({@link #UPSTREAM}, {@link #PURE_V1}, {@link #ENGINE_TESTS},
-     *  {@link #ENGINE_PCT}, or one of those with the tests' harness's hooks, {@link #withCorpusHooks}'s): a plan in
-     *  legend-pure's words, which only the edge's hook hears (TestRunner refuses a mixed run by them; train 17,
-     *  2026-11-18). */
+     *  {@link #ENGINE_PCT}): a plan in legend-pure's words, which only the edge's hook hears (TestRunner refuses a
+     *  mixed run by them; train 17, 2026-11-18). The tests' harness's styles wrap two of these and are known by its
+     *  own class (step 9's S11, 2026-11-30: they were this class's {@code Redialected} until then). */
     public static boolean isEdgeStyle(PlanStyle style) {
-        return style == UPSTREAM || style == PURE_V1 || style == ENGINE_TESTS || style == ENGINE_PCT
-                || style instanceof Redialected;
+        return style == UPSTREAM || style == PURE_V1 || style == ENGINE_TESTS || style == ENGINE_PCT;
     }
 
     public static final PlanStyle UPSTREAM = new PlanStyle() {
@@ -112,7 +111,7 @@ public final class PureText {
 
         /** The declared kinds ({@link PlanStyleFacets#KINDS}). The shipped edge judges no engine text (step 9's S3,
          *  2026-11-30): the SQL-text assert's facet is the tests' harness's, whose styles answer it
-         *  ({@link #withCorpusHooks}); under this style such an assert takes the ordinary path, where its upstream text
+         *  ({@code compat.HarnessText}); under this style such an assert takes the ordinary path, where its upstream text
          *  native is refused by name at lowering. */
         @Override
         public boolean answers(Class<?> kind) {
@@ -396,94 +395,6 @@ public final class PureText {
         };
     }
 
-    /** {@code base} -- {@link #UPSTREAM} or {@link #ENGINE_TESTS}, the two the tests' harness plans in -- in every
-     *  facet, form and edition, its DuckDB and Postgres asking {@code hooks} for the corpus's two arms (2026-11-26, the
-     *  edition program's step 9, slice 2; one named door since step 9's S11, 2026-11-30, {@link CorpusHooks}: until then a
-     *  package-private factory taking any dialect, which the harness reached by sharing this package). For the tests'
-     *  harness alone: the corpus's hooks are test machinery, and no style of this class reaches them. Its one caller is
-     *  the harness's {@code HarnessText}, held by {@code PlanStyleSurfaceTest.onlyTheHarnessMakesAStyleWithItsDialects}
-     *  (the outside audit's finding 1). The style judges legend-engine's SQL text, answering {@code testKind}, the test
-     *  planner's facet for it, with {@code testAnswer}, the harness's arm (step 9's S3, 2026-11-30: the shipped edge's
-     *  styles judge none, and the edge names no type of the test planner). */
-    public static <T> PlanStyle withCorpusHooks(PlanStyle base, CorpusHooks hooks, Class<T> testKind, T testAnswer) {
-        if (base != UPSTREAM && base != ENGINE_TESTS) {
-            throw new IllegalArgumentException("the harness's hooks are handed over UPSTREAM or ENGINE_TESTS");
-        }
-        java.util.Objects.requireNonNull(hooks, "the corpus's hooks");
-        return new Redialected(base, type -> switch (type) {
-            case DuckDB -> new CorpusDialects.DuckDb(hooks);
-            case Postgres -> new CorpusDialects.Postgres(hooks);
-            default -> dialect(type);
-        }, java.util.Objects.requireNonNull(testKind, "the test planner's facet"),
-                java.util.Objects.requireNonNull(testAnswer, "the harness's arm"));
-    }
-
-    /** What {@link #withCorpusHooks} makes, and the edge's too ({@link #isEdgeStyle} knows it by this class where the
-     *  four constants are known by name). Private and final, made in that one method: no class outside this one can
-     *  make or implement one (the outside audit's finding 1, 2026-11-26: until then a package-private marker
-     *  interface, which any class of the package could have implemented). */
-    private static final class Redialected implements PlanStyle {
-
-        private final PlanStyle base;
-
-        private final java.util.function.Function<DatabaseType, SqlDialect> dialects;
-
-        private final Class<?> testKind;
-
-        private final Object testAnswer;
-
-        private Redialected(PlanStyle base, java.util.function.Function<DatabaseType, SqlDialect> dialects,
-                Class<?> testKind, Object testAnswer) {
-            this.base = base;
-            this.dialects = dialects;
-            this.testKind = testKind;
-            this.testAnswer = testAnswer;
-        }
-
-        @Override
-        public SqlDialect dialect(DatabaseType type) {
-            return dialects.apply(type);
-        }
-
-        /** The base's kinds and the harness's arm ({@link #withCorpusHooks}): the test planner's facet for legend-engine's
-         *  SQL text. */
-        @Override
-        public boolean answers(Class<?> kind) {
-            return kind == testKind || base.answers(kind);
-        }
-
-        @Override
-        public @com.legend.base.Nullable TraceCell traceCell() {
-            return base.traceCell();
-        }
-
-        @Override
-        public String graphKeyDate(String written) {
-            return base.graphKeyDate(written);
-        }
-
-        @Override
-        public String graphKeyString(String value) {
-            return base.graphKeyString(value);
-        }
-
-        /** The harness's arm for the test planner's facet; every declared kind the edge's. */
-        @Override
-        public <F> F facet(Class<F> kind) {
-            return kind == testKind ? kind.cast(testAnswer) : base.facet(kind);
-        }
-
-        @Override
-        public <F> F facet(Class<F> kind, java.util.function.Supplier<? extends RuntimeException> refusal) {
-            return kind == testKind ? kind.cast(testAnswer) : base.facet(kind, refusal);
-        }
-
-        @Override
-        public <F> F twoForm(Class<F> kind, F productForm) {
-            return base.twoForm(kind, productForm);
-        }
-    }
-
     /** Refuses a style that is not pure/v1's ({@link #PURE_V1}): legend-engine's door's own plannings answer
      *  legend-engine's meaning, which is that style's edition's, so a caller that hands another would be answered
      *  lite's meaning in silence. */
@@ -519,15 +430,8 @@ public final class PureText {
         };
     }
 
-    /** DuckDB, spelled as upstream spells it. Open to the edge's corpus dialect alone ({@code CorpusDialects.DuckDb},
-     *  which asks the tests' harness's {@link CorpusHooks}; step 9's S11, 2026-11-30 -- the harness's own subclass,
-     *  2026-11-26 until then): its constructor is this package's, and
-     *  {@code HookRulingTest.theEdgesOpenDialectsAreSubclassedByTheCorpusDialectsAlone} holds the rest. */
-    public static class DuckDb extends com.legend.sql.dialect.DuckDb {
-
-        /** This package's alone: {@link PureText#dialect} and the corpus dialect make one. */
-        DuckDb() {
-        }
+    /** DuckDB, spelled as upstream spells it. */
+    public static final class DuckDb extends com.legend.sql.dialect.DuckDb {
 
     }
 
@@ -543,13 +447,8 @@ public final class PureText {
 
     }
 
-    /** Postgres, spelled as upstream spells it. Open to the edge's corpus dialect alone ({@code CorpusDialects.Postgres};
-     *  step 9's S11, 2026-11-30), as {@link DuckDb} is. */
-    public static class Postgres extends com.legend.sql.dialect.Postgres {
-
-        /** This package's alone: {@link PureText#dialect} and the corpus dialect make one. */
-        Postgres() {
-        }
+    /** Postgres, spelled as upstream spells it. */
+    public static final class Postgres extends com.legend.sql.dialect.Postgres {
 
     }
 

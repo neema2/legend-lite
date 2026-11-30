@@ -49,7 +49,7 @@ class TestRunnerArchitectureTest {
     @Test
     void theImportIsTheTestRunner() {
         for (String anchor : java.util.List.of("com.legend.testplan.TestPlanner", "com.legend.testexec.TestRunner",
-                "com.legend.testexecutionplan.TestPlan", "com.legend.test.PureTestRunner", "com.legend.TestExecution")) {
+                "com.legend.testexecutionplan.TestPlan", "com.legend.test.PureTestRunner", "com.legend.testdoor.TestExecution")) {
             org.junit.jupiter.api.Assertions.assertTrue(RUNNER_CLASSES.contain(anchor), "the test runner's import lacks "
                     + anchor);
         }
@@ -74,13 +74,13 @@ class TestRunnerArchitectureTest {
             .check(RUNNER_CLASSES);
         noClasses()
             .that().resideOutsideOfPackage("com.legend.testplan")
-            .and().doNotHaveFullyQualifiedName("com.legend.TestExecution")
+            .and().doNotHaveFullyQualifiedName("com.legend.testdoor.TestExecution")
             .should().dependOnClassesThat().haveNameMatching("com\\.legend\\.testplan\\.TestPlanner(\\$.*)?")
             .as("M5: the test planner is the test door's alone (TestExecution.planBody, planProgram)")
             .check(RUNNER_CLASSES);
         noClasses()
             .that().resideOutsideOfPackage("com.legend.testexec")
-            .and().doNotHaveFullyQualifiedName("com.legend.TestExecution")
+            .and().doNotHaveFullyQualifiedName("com.legend.testdoor.TestExecution")
             .should().dependOnClassesThat().haveNameMatching("com\\.legend\\.testexec\\.TestRunner(\\$.*)?")
             .as("slice 5: the test's run is the test door's alone (TestExecution.runBody)")
             .check(RUNNER_CLASSES);
@@ -105,7 +105,7 @@ class TestRunnerArchitectureTest {
             .check(RUNNER_CLASSES);
     }
 
-    /** R3 (slice 5, 2026-11-09): only the test door ({@code com.legend.TestExecution}, its own library since the doors'
+    /** R3 (slice 5, 2026-11-09): only the test door ({@code com.legend.testdoor.TestExecution}, its own library since the doors'
      *  split the same day) sees both halves -- no other class depends on both the test's planner and the test's run. */
     @Test
     void onlyTheDoorSeesBothHalves() {
@@ -118,7 +118,7 @@ class TestRunnerArchitectureTest {
                 plans |= pkg.equals("com.legend.testplan");
                 runs |= pkg.equals("com.legend.testexec");
             }
-            if (plans && runs && !topLevel(c).equals("com.legend.TestExecution")) {
+            if (plans && runs && !topLevel(c).equals("com.legend.testdoor.TestExecution")) {
                 both.add(c.getName());
             }
         }
@@ -183,7 +183,7 @@ class TestRunnerArchitectureTest {
             // judge are the seam's own (Equality decides; the edge's EqualToJson, moved from test.TestAssertions
             // 2026-11-17 with J11's residue, reads its one float bound)
             .and().doNotHaveFullyQualifiedName("com.legend.testexec.Equality")
-            .and().doNotHaveFullyQualifiedName("com.legend.edge.EqualToJson")
+            .and().doNotHaveFullyQualifiedName("com.legend.compat.EqualToJson")
             // leg 3.4 (2026-09-20): the verdict seam's SENDING arm — the
             // body's deferred verdict statements as one statement; it
             // counts the census rows the arm counted at the assert

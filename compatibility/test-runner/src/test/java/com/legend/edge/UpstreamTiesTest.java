@@ -3,6 +3,8 @@
 
 package com.legend.edge;
 
+import com.legend.compat.UpstreamTestBodies;
+
 import com.legend.Compiler;
 import com.legend.TypedQuery;
 import com.legend.builtin.Pure;
@@ -330,8 +332,8 @@ class UpstreamTiesTest {
             case BY_WRITTEN_FORM -> UpstreamTestBodies.admittedForPure(given);
             case BY_WRITTEN_FORM_IN_PLACE -> UpstreamTestBodies.admitted(given);
         };
-        return com.legend.testexecutionplan.TestPlanJson.write(com.legend.TestExecution.planBody(typed, "s::RT",
-                com.legend.ExecuteOptions.NONE.withStyle(style)
+        return com.legend.testexecutionplan.TestPlanJson.write(com.legend.testdoor.TestExecution.planBody(typed, "s::RT",
+                com.legend.testdoor.ExecuteOptions.NONE.withStyle(style)
                         .withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.HOST)));
     }
 

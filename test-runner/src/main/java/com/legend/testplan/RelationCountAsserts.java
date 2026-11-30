@@ -17,7 +17,7 @@ import java.util.List;
  * 2026-11-26: it was added after the ruling and missed the rule, so the host judge refused it as a table while the
  * database judge counted its rows, and the two disagreed), naming the assert that says what the test means
  * ({@link #refuse}). Upstream's count is the compatibility edge's test-body door's ({@code
- * com.legend.edge.UpstreamTestBodies}, B3 step 2, 2026-11-24: a body rewritten before planning; until then the plan
+ * com.legend.compat.UpstreamTestBodies}, B3 step 2, 2026-11-24: a body rewritten before planning; until then the plan
  * style's two-form {@code RelationCounting}, census C1 of 2026-11-17, asked during planning).
  */
 // the compiler's (com.legend.compiler.spec) until step 9's S9, 2026-11-30: the test planner's alone

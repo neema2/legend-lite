@@ -94,15 +94,19 @@ class PlanStyleSurfaceTest {
             // (PureText.ENGINE_PCT: PURE_V1 with the edition under which nothing is stamped); one class, two styles
             Map.entry("com.legend.edge.PureText$3", ALL),
             // 2026-11-26 (the edition program's step 9, slice 2, the orchestrator's rulings): the class
-            // PureText.withCorpusHooks makes -- UPSTREAM or ENGINE_TESTS in every method but dialect, which is the tests'
+            // PureText.withDialects made -- UPSTREAM or ENGINE_TESTS in every method but dialect, which is the tests'
             // harness's (HarnessText, core/src/edge_harness). It exists for the move of the corpus's two dialect hooks
             // from the edge's DuckDB and Postgres to the harness's subclasses of them. A private final class since the
             // outside audit of the slice the same day (finding 1; until then an anonymous class, PureText$4, and a
             // package-private marker interface, PureText$OfTheEdge, two rows): nothing outside PureText can make or
             // implement one, and the factory's one caller is the harness, held by
             // onlyTheHarnessMakesAStyleWithItsDialects below. The shipped edge jar gained this class and the factory;
-            // no style the product or a door hands the planner gained a row
-            Map.entry("com.legend.edge.PureText$Redialected", ALL));
+            // no style the product or a door hands the planner gained a row.
+            // Step 9's S11, 2026-11-30 (the user: "Can we put the dialect extensions in the test side instead and not
+            // make them public?"): the class is the tests' harness's own, compat.HarnessText.Style, a private wrapper of
+            // the edge's style there; PureText$Redialected and its factory are gone from the shipped edge jar, which
+            // opens nothing for the harness. A rename of the row, held by onlyTheHarnessMakesItsStyle below
+            Map.entry("com.legend.compat.HarnessText$Style", ALL));
             // (the edge's recorder of one planning call's raise-site words, K10b of 2026-11-17: deleted, stage B's B1, 2026-11-20, errors as records: the edge words a site from its record after the run; a down move, the user's standing approval and D2 of 2026-11-20 ~17:00)
 
     private static String signature(Method m) {
@@ -268,38 +272,24 @@ class PlanStyleSurfaceTest {
     }
 
     /** THE HARNESS'S STYLES ARE THE HARNESS'S ALONE (2026-11-26, the edition program's step 9, slice 2; the outside
-     *  audit's finding 1): {@code PureText.withCorpusHooks} makes one of the edge's styles with another dialect of each
-     *  database, and is package-private in a package two jars share (the shipped edge's and the tests' harness's), so
-     *  the language admits every edge class. Its callers and its references, over the product's, the edge's and the
-     *  authored door's jars, are exactly the harness's registry; and the class it makes is constructed in that one
-     *  method. A shipped class handing the planner such a style (the corpus's dialect hooks back on a product road)
-     *  fails here. */
+     *  audit's finding 1; step 9's S11, 2026-11-30): the harness's style ({@code compat.HarnessText.Style}, one of the
+     *  edge's styles with the harness's dialects of DuckDB and Postgres) is a private class of the harness, made by
+     *  its two constants alone, in the harness's own jar -- the shipped jars hold no factory for it (the edge's
+     *  {@code PureText.withDialects} and its {@code Redialected} until this slice). A second maker fails here. */
     @Test
-    void onlyTheHarnessMakesAStyleWithItsDialects() {
-        Set<String> callers = new TreeSet<>();
+    void onlyTheHarnessMakesItsStyle() throws ClassNotFoundException {
         Set<String> makers = new TreeSet<>();
         for (JavaClass c : classes("legend.product.jars", "legend.edge.jars", "legend.authored.jars")) {
-            List<com.tngtech.archunit.core.domain.JavaAccess<?>> accesses = new ArrayList<>();
-            accesses.addAll(c.getMethodCallsFromSelf());
-            accesses.addAll(c.getMethodReferencesFromSelf());
-            accesses.addAll(c.getConstructorCallsFromSelf());
-            accesses.addAll(c.getConstructorReferencesFromSelf());
-            for (com.tngtech.archunit.core.domain.JavaAccess<?> a : accesses) {
-                String owner = a.getTargetOwner().getName();
-                if (owner.equals("com.legend.edge.PureText") && a.getName().equals("withCorpusHooks")) {
-                    callers.add(c.getName());
-                }
-                if (owner.equals("com.legend.edge.PureText$Redialected") && a.getName().equals("<init>")) {
-                    makers.add(a.getOrigin().getFullName());
+            for (com.tngtech.archunit.core.domain.JavaConstructorCall a : c.getConstructorCallsFromSelf()) {
+                if (a.getTargetOwner().getName().equals("com.legend.compat.HarnessText$Style")) {
+                    makers.add(a.getOrigin().getOwner().getName() + "." + a.getOrigin().getName());
                 }
             }
         }
-        assertEquals(Set.of("com.legend.edge.HarnessText"), callers,
-                "PureText.withCorpusHooks is the tests' harness's alone: a caller in a shipped jar puts the harness's"
-                + " dialects on a product road");
-        assertEquals(1, makers.size(), "the factory's class is made in one place: " + makers);
-        assertEquals(true, makers.iterator().next().startsWith("com.legend.edge.PureText.withCorpusHooks("),
-                "the factory's class is made by the factory: " + makers);
+        assertEquals(Set.of("com.legend.compat.HarnessText.<clinit>"), makers,
+                "the harness's style is made by the harness's two constants alone");
+        assertEquals(true, java.lang.reflect.Modifier.isPrivate(
+                Class.forName("com.legend.compat.HarnessText$Style").getModifiers()), "the harness's style is private");
     }
 
     @Test

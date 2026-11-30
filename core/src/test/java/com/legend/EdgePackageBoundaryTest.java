@@ -100,7 +100,8 @@ class EdgePackageBoundaryTest {
 
     private static boolean edgeEntry(String entry) {
         String n = entry.substring(entry.indexOf("!/") + 2).replaceFirst("^META-INF/versions/\\d+/", "");
-        return n.startsWith("com/legend/edge/");
+        // compatibility's package as the edge's (step 9's S11, 2026-11-30: the edge's package until then; a rename): its jars ride the system's edge list (compatibility's guard run)
+        return n.startsWith("com/legend/edge/") || n.startsWith("com/legend/compat/");
     }
 
     /** The edge's jars the hosts' list carries, set aside from the product's scan: the edge library and the edge's

@@ -32,7 +32,7 @@ class SystemSqlTextRatchetTest extends SqlTextRatchetTest {
             // (moved 2026-11-09, slice 5: the driver deleted; the recognizer is one of the helpers both halves call, the
             // test plan's Verdicts -- the planner and the run's text arm read it alike)
             // (moved 2026-11-18, J33: the recognizer is the edge's, SqlTextReferee -- only the SQL-text arm and its run call it)
-            all.put("edge/SqlTextReferee.java", 1);
+            all.put("compat/SqlTextReferee.java", 1);
         return all;
     }
 
@@ -40,6 +40,6 @@ class SystemSqlTextRatchetTest extends SqlTextRatchetTest {
      *  read where it stands since step 9's S3 (2026-11-30). */
     @Override
     boolean exempt(String rel) {
-        return super.exempt(rel) || rel.equals("edge/RawSqlBoundary.java");
+        return super.exempt(rel) || rel.equals("compat/RawSqlBoundary.java");
     }
 }

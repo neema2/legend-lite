@@ -248,7 +248,7 @@ class HookLambdasTest {
     static Map<String, String> facetForwarders(JavaClasses classes, Set<String> hooks, Set<String> hookTypes) {
         Map<String, String> out = new TreeMap<>();
         for (JavaClass c : classes) {
-            if (c.getName().startsWith("com.legend.edge.") || hookTypes.stream().anyMatch(h -> c.isAssignableTo(h))) {
+            if (ofTheEdge(c.getName()) || hookTypes.stream().anyMatch(h -> c.isAssignableTo(h))) {
                 continue;
             }
             for (JavaCodeUnit u : c.getCodeUnits()) {
@@ -297,7 +297,7 @@ class HookLambdasTest {
                                                          JavaClasses classes) {
         Map<String, Map<String, Integer>> out = new TreeMap<>();
         pools.forEach((name, pool) -> {
-            if (name.startsWith("com.legend.edge.")) {
+            if (ofTheEdge(name)) {
                 return;
             }
             pool.indySites().forEach((t, n) -> {
@@ -315,7 +315,7 @@ class HookLambdasTest {
     static Set<String> proxiesNamed(Map<String, ConstantPools.Pool> pools) {
         Set<String> out = new TreeSet<>();
         pools.forEach((name, pool) -> {
-            if (!name.startsWith("com.legend.edge.") && pool.utf8().stream().anyMatch(t -> t.contains(
+            if (!ofTheEdge(name) && pool.utf8().stream().anyMatch(t -> t.contains(
                     "java/lang/invoke/MethodHandleProxies") || t.contains("java.lang.invoke.MethodHandleProxies"))) {
                 out.add(name);
             }
@@ -328,7 +328,7 @@ class HookLambdasTest {
     static Map<String, Set<String>> classHooks(JavaClasses classes, Set<String> hooks) {
         Map<String, Set<String>> out = new TreeMap<>();
         for (JavaClass c : classes) {
-            if (c.getName().startsWith("com.legend.edge.") || hooks.contains(c.getName())) {
+            if (ofTheEdge(c.getName()) || hooks.contains(c.getName())) {
                 continue;
             }
             Set<String> to = new TreeSet<>();
@@ -349,7 +349,7 @@ class HookLambdasTest {
     static Set<String> directFactories(Iterable<JavaClass> classes) {
         Set<String> out = new TreeSet<>();
         for (JavaClass c : classes) {
-            if (c.getName().startsWith("com.legend.edge.")) {
+            if (ofTheEdge(c.getName())) {
                 continue;
             }
             for (JavaCodeUnit u : c.getCodeUnits()) {
@@ -379,7 +379,7 @@ class HookLambdasTest {
     static Map<String, Set<String>> styleCallers(Iterable<JavaClass> classes, String ask) {
         Map<String, Set<String>> out = new TreeMap<>();
         for (JavaClass c : classes) {
-            if (c.getName().startsWith("com.legend.edge.")) {
+            if (ofTheEdge(c.getName())) {
                 continue;
             }
             for (JavaCodeUnit u : c.getCodeUnits()) {
@@ -635,4 +635,11 @@ class HookLambdasTest {
             }
         }
     }
+
+    /** Whether {@code name} is a class of the edge: the edge's package or, since step 9's S11 (2026-11-30),
+     *  compatibility's (the tests' harness and legend-engine's test runner, the edge's package until then). */
+    private static boolean ofTheEdge(String name) {
+        return name.startsWith("com.legend.edge.") || name.startsWith("com.legend.compat.");
+    }
+
 }

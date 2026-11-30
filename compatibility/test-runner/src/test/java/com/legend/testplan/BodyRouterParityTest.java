@@ -4,12 +4,12 @@
 package com.legend.testplan;
 
 import com.legend.testexecutionplan.TestCensus;
-import com.legend.edge.RawLedger;
+import com.legend.compat.RawLedger;
 
 import com.legend.Compiler;
-import com.legend.ExecuteOptions;
+import com.legend.testdoor.ExecuteOptions;
 import com.legend.Execution;
-import com.legend.TestExecution;
+import com.legend.testdoor.TestExecution;
 import com.legend.TypedQuery;
 import com.legend.compiler.element.ModelContext;
 import com.legend.exec.Sessions;
@@ -17,7 +17,7 @@ import com.legend.exec.StatementOrigin;
 import com.legend.executionplan.ExecutionPlan;
 import com.legend.result.Batch;
 import com.legend.result.ResultSink;
-import com.legend.edge.RawSqlBoundary;
+import com.legend.compat.RawSqlBoundary;
 import com.legend.testbackend.StorelessRuntime;
 import com.legend.testbackend.TestBackend;
 import com.legend.testbackend.TestBackends;
@@ -971,8 +971,8 @@ class BodyRouterParityTest {
             assertTrue(BodyClass.systemRouted(typed(ctx, systemAndData), "x::RT"), "system-routed: " + systemAndData);
             Run routed = run(backend, ctx, "x::RT", systemAndData, "select count(*) from FIRM", FIRM_ROWS, mode);
             assertEquals("ok", routed.outcome, mode + ": " + routed.verdicts);
-            com.legend.testexecutionplan.TestPlan routedPlan = com.legend.TestExecution.planBody(typed(ctx,
-                    systemAndData), "x::RT", com.legend.ExecuteOptions.NONE.withJudgeMode(mode));
+            com.legend.testexecutionplan.TestPlan routedPlan = com.legend.testdoor.TestExecution.planBody(typed(ctx,
+                    systemAndData), "x::RT", com.legend.testdoor.ExecuteOptions.NONE.withJudgeMode(mode));
             assertTrue(routedPlan.steps().stream().noneMatch(st -> st instanceof com.legend.testexecutionplan.TestPlan.Run r
                     && r.node() instanceof com.legend.executionplan.ExecutionPlan.Load l
                     && !(l.cadence() == com.legend.executionplan.ExecutionPlan.Load.Cadence.PER_TRANSACTION)),
@@ -1301,8 +1301,8 @@ class BodyRouterParityTest {
     /** {@code body}'s seed form ({@code 'Cyl'}'s row) planned into an effect's script and into no load: neither a step's
      *  load nor the session's (B1, census M7-seed STAYING: the form's texts are the author's folded effect). */
     private static void assertSeedFormInTheScriptAlone(ModelContext ctx, String body) {
-        com.legend.testexecutionplan.TestPlan plan = com.legend.TestExecution.planBody(typed(ctx, body), "x::RT",
-                com.legend.ExecuteOptions.NONE);
+        com.legend.testexecutionplan.TestPlan plan = com.legend.testdoor.TestExecution.planBody(typed(ctx, body), "x::RT",
+                com.legend.testdoor.ExecuteOptions.NONE);
         List<String> scripts = new ArrayList<>();
         List<com.legend.executionplan.ExecutionPlan.Load> loads = new ArrayList<>(plan.session().loads());
         for (com.legend.testexecutionplan.TestPlan.TestStep step : plan.steps()) {
@@ -2169,7 +2169,7 @@ class BodyRouterParityTest {
         boolean edgeStyle = edgeStyle(body);
         // the edge's style in the tests' harness's dialects: the SQL-text assert's arm is the harness's (step 9's S3,
         // 2026-11-30: the shipped edge's styles judge no legend-engine SQL text)
-        try (Connection c = backend.open(edgeStyle ? com.legend.edge.HarnessText.UPSTREAM
+        try (Connection c = backend.open(edgeStyle ? com.legend.compat.HarnessText.UPSTREAM
                 : com.legend.database.PlanStyle.PRODUCT)) {
             try (Statement st = c.createStatement()) {
                 for (String sql : setup) {
@@ -2180,16 +2180,16 @@ class BodyRouterParityTest {
             // a run under the compatibility rules is handed the edge, which records the ledger; lite's own records
             // none (the plan-as-data design's step 8, 2026-11-08: an edge implies the compatibility rules)
             ExecuteOptions options = (COMPAT.get()
-                    ? ExecuteOptions.recording(new com.legend.edge.CompatEdge(recorder,
+                    ? ExecuteOptions.recording(new com.legend.compat.CompatEdge(recorder,
                             com.legend.executionplan.DataStores.none()), com.legend.executionplan.DataStores.none())
-                            .withStyle(com.legend.edge.HarnessText.UPSTREAM)
+                            .withStyle(com.legend.compat.HarnessText.UPSTREAM)
                     // a body that binds a plan handle (executionPlan's value, legend-engine's) runs on the edge's
                     // style: the product refuses it by name (D's hook fold, a4ac096b5, 2026-11-16); so does one whose
                     // executeLegendQuery answers legend-engine's result envelope (Phase 6's B5, 2026-11-17: the
                     // product refuses it at LOWER, ResultEnvelopeRefusalTest)
                     : body.contains("meta::pure::executionPlan::executionPlan(")
                             || body.contains("meta::legend::executeLegendQuery(")
-                            ? ExecuteOptions.NONE.withStyle(com.legend.edge.HarnessText.UPSTREAM)
+                            ? ExecuteOptions.NONE.withStyle(com.legend.compat.HarnessText.UPSTREAM)
                             : ExecuteOptions.NONE).withJudgeMode(judgeFor(body, mode));
             // (typed under the setting of the door whose style the options plan in, as that door types a body: one
             // typed under one setting and planned in another's style is refused since step 6B's slice 7)
@@ -2199,7 +2199,7 @@ class BodyRouterParityTest {
             // process-wide observer is gone)
             List<String> statements = new ArrayList<>();
             Sessions.Session session = Sessions.borrowed(com.legend.testbackend.RecordingConnection.wrap(c, statements));
-            com.legend.edge.SqlReplayReferee referee = new StubReferee(c);
+            com.legend.compat.SqlReplayReferee referee = new StubReferee(c);
             // a body lite cannot fully plan is refused at planning, nothing run (the user's ruling of 2026-11-21,
             // "D"): the refusal itself, before the run's counters are read
             String refused = null;
@@ -2240,7 +2240,7 @@ class BodyRouterParityTest {
                 // the run's hook goes with its style (census C1, the orchestrator's ruling of 2026-11-17)
                 TestExecution.runProgram(q, runtime, com.legend.exec.SessionSource.given(session), listener,
                         options.planning().style() == com.legend.database.PlanStyle.PRODUCT
-                                ? com.legend.testexec.NoEdgeRun.NONE : com.legend.edge.AppealRun.with(referee), options,
+                                ? com.legend.testexec.NoEdgeRun.NONE : com.legend.compat.AppealRun.with(referee), options,
                         new com.legend.result.Output.Rows(capture));
             } catch (RuntimeException e) {
                 outcome = e.getClass().getSimpleName() + ": " + e.getMessage();
@@ -2280,7 +2280,7 @@ class BodyRouterParityTest {
      *  witnesses use run on every in-process backend), its rows against ours as sorted text multisets -- a test
      *  double of the SPI, not the harness's comparison policy (spec's {@code ReplayReferee}); a golden the connection
      *  refuses is a decline. The generator's fetch entries are not exercised by any witness here. */
-    private static final class StubReferee implements com.legend.edge.SqlReplayReferee {
+    private static final class StubReferee implements com.legend.compat.SqlReplayReferee {
         private final Connection c;
 
         StubReferee(Connection c) {
@@ -2314,7 +2314,7 @@ class BodyRouterParityTest {
         @Override
         public RowVerdict verify(Sessions.Session session, String goldenSql, com.legend.testexecutionplan.TypedSide ours,
                 @com.legend.base.Nullable String mappingFqn, @com.legend.base.Nullable String rootClassFqn,
-                ReplayFacts facts, com.legend.edge.Appeal.Enums enums) {
+                ReplayFacts facts, com.legend.compat.Appeal.Enums enums) {
             List<String> golden = new ArrayList<>();
             try (Statement st = c.createStatement(); ResultSet rs = st.executeQuery(goldenSql)) {
                 int n = rs.getMetaData().getColumnCount();

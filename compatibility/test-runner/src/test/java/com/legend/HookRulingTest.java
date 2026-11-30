@@ -102,15 +102,15 @@ class HookRulingTest {
     /** C4's CAPABILITY (the orchestrator's ruling of 2026-11-17): the product's style does not judge legend-engine's
      *  text -- the test planner asks it before any engine-text gate, and takes the ordinary path -- the edge's does.
      *  Since step 9's S3 (2026-11-30) the tests' harness's styles alone: the shipped edge's styles judge none, and the
-     *  SQL-text assert's arm is the harness's ({@code edge.HarnessText}, {@code PureText.withCorpusHooks}). */
+     *  SQL-text assert's arm is the harness's ({@code compat.HarnessText}, its own style). */
     @Test
     void onlyTheEdgeJudgesEngineText() {
         // (asked as the facet since step 9's S7, 2026-11-30: PlanStyle.answers, a question of its own until then)
         Class<?> engineText = com.legend.testplan.EngineTestText.class;
         assertFalse(PlanStyle.PRODUCT.answers(engineText));
         assertFalse(com.legend.edge.PureText.UPSTREAM.answers(engineText));
-        assertTrue(com.legend.edge.HarnessText.UPSTREAM.answers(engineText));
-        assertTrue(com.legend.edge.HarnessText.ENGINE_TESTS.answers(engineText));
+        assertTrue(com.legend.compat.HarnessText.UPSTREAM.answers(engineText));
+        assertTrue(com.legend.compat.HarnessText.ENGINE_TESTS.answers(engineText));
     }
 
     private static final String PARTS = "2026-11-18: the ResultEnvelopes facet's argument types: the product's own toJSON"
@@ -258,7 +258,7 @@ class HookRulingTest {
 
     /** A test plan naming one appeal, by its verdict's number: what the product's run refuses to open. */
     private static com.legend.testexecutionplan.TestPlan planNaming() {
-        return plan(Map.of(1, List.of(new com.legend.edge.EffectTexts(List.of()))));
+        return plan(Map.of(1, List.of(new com.legend.compat.EffectTexts(List.of()))));
     }
 
     /** The product's hearing, opened on a plan naming no appeal. */
@@ -466,7 +466,7 @@ class HookRulingTest {
     @Test
     void theHooksCapabilitiesAreTheProductsAndTheEdges() {
         assertFalse(com.legend.testexecutionplan.NoEdge.NONE.records(), "the product records no ledger");
-        assertTrue(new com.legend.edge.CompatEdge(new com.legend.edge.RawLedger.Recorder(),
+        assertTrue(new com.legend.compat.CompatEdge(new com.legend.compat.RawLedger.Recorder(),
                 com.legend.executionplan.DataStores.none()).records(), "the edge's recorder records the ledger");
         // (EdgeRun.wordsAlike, whose two answers -- lite's judges alike, the edge's words the host's alone -- were
         // asserted here: deleted, NARROWS A HOOK THE USER RULED, A4 of the compatibility program, stage A ratified by
@@ -476,7 +476,7 @@ class HookRulingTest {
         // 2b -- the two texts are the verdict on every route)
         assertTrue(productHearing().hostForms() == com.legend.testexec.LiteHostForms.STRICT,
                 "lite's runs never equal two number kinds");
-        assertTrue(com.legend.ExecuteOptions.NONE.edge() == com.legend.testexecutionplan.NoEdge.NONE,
+        assertTrue(com.legend.testdoor.ExecuteOptions.NONE.edge() == com.legend.testexecutionplan.NoEdge.NONE,
                 "the product's options carry the product's edge hook, never a null");
     }
 
@@ -509,8 +509,8 @@ class HookRulingTest {
         // the product's one style, PlanStyle.PRODUCT (an anonymous class of the interface)
         assertEquals(new TreeSet<>(List.of(PlanStyle.PRODUCT.getClass().getName())), outsideTheEdge,
                 "a style outside the edge other than the product's own");
-        com.legend.ExecuteOptions none = com.legend.ExecuteOptions.NONE;
-        for (com.legend.ExecuteOptions derived : List.of(none,
+        com.legend.testdoor.ExecuteOptions none = com.legend.testdoor.ExecuteOptions.NONE;
+        for (com.legend.testdoor.ExecuteOptions derived : List.of(none,
                 none.withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.DATABASE),
                 none.withFeatures(java.util.Set.of()), none.withOptions(java.util.Set.of()),
                 none.judgedAs(none))) {
@@ -566,15 +566,15 @@ class HookRulingTest {
             }
         }
         assertEquals(new TreeSet<>(List.of(
-                "EdgeHearing <- com.legend.edge.Appeals",
-                "EdgeRun <- com.legend.edge.AppealRun",
-                "Edge <- com.legend.edge.CompatEdge",
+                "EdgeHearing <- com.legend.compat.Appeals",
+                "EdgeRun <- com.legend.compat.AppealRun",
+                "Edge <- com.legend.compat.CompatEdge",
                 "PureOnlyTexts <- com.legend.edge.EdgePureOnlyTexts",
                 "ResultEnvelopes <- com.legend.edge.EngineResultEnvelopes",
                 "UpstreamPlans <- com.legend.edge.EnginePlans$1",
-                "EngineTestText <- com.legend.edge.EdgeEngineTestText",
-                "TextCollector <- com.legend.edge.SqlTextVerdicts$Deferring",
-                "TextCollector <- com.legend.edge.SqlTextVerdicts$Collecting",
+                "EngineTestText <- com.legend.compat.EdgeEngineTestText",
+                "TextCollector <- com.legend.compat.SqlTextVerdicts$Deferring",
+                "TextCollector <- com.legend.compat.SqlTextVerdicts$Collecting",
                 // (SqlTextVerdicts' database-judge collector, a TextCollector and a BatchTexts: deleted with the hook,
                 // NARROWS A HOOK THE USER RULED -- A4 of the compatibility program, stage A ratified by the user
                 // 2026-11-19; moved down by the user's ruling of 2026-11-19 ~20:45 ("Approved to move guards down"))
@@ -633,19 +633,19 @@ class HookRulingTest {
         assertFalse(overriders.isEmpty());
     }
 
-    /** THE EDGE'S TWO OPEN DIALECTS ARE ITS CORPUS DIALECTS' TO SUBCLASS, AND NO OTHER'S; THE CORPUS'S HOOKS ARE THE
-     *  HARNESS'S (2026-11-26, the edition program's step 9, slice 2; the outside audit's finding 2; one named door since
-     *  step 9's S11, 2026-11-30: until then the tests' harness subclassed the two itself, which sharing the edge's
-     *  package allowed). {@code PureText.DuckDb} and {@code PureText.Postgres} are open so the edge's
-     *  {@code CorpusDialects} can ask the corpus's hooks for two spelling arms; their constructors are the package's, and
-     *  every class of the product's and the edge's jars below is one of those two -- a shipped class extending one fails
-     *  here, where {@link #onlyTheEdgeOverridesASpellingHook} would pass it for its package -- and every implementer of
-     *  {@code CorpusHooks} is the harness's hooks, in its own jar. */
+    /** THE PRODUCT'S DUCKDB AND POSTGRES ARE SUBCLASSED BY THE EDGE'S AND THE TESTS' HARNESS'S ALONE (2026-11-26, the
+     *  edition program's step 9, slice 2; the outside audit's finding 2; step 9's S11, 2026-11-30, the user: "Can we put
+     *  the dialect extensions in the test side instead and not make them public?"). The harness's two corpus dialects
+     *  ({@code compat.HarnessText.DuckDb}, {@code .Postgres}) subclass the product's own, in the harness's own jar, and
+     *  the core opens nothing for them: the edge's DuckDB and Postgres are final like its every other dialect (open to
+     *  the harness's subclasses until this slice, which sharing the edge's package allowed, and a first cut of it gave
+     *  the edge a public door for the hooks). Every class of the product's, the edge's and the harness's jars that
+     *  extends one of the two is listed here with its jar -- a shipped class extending one fails here, where
+     *  {@link #onlyTheEdgeOverridesASpellingHook} would pass it for its package. */
     @Test
-    void theEdgesOpenDialectsAreSubclassedByTheCorpusDialectsAlone() throws ClassNotFoundException {
-        List<String> opened = List.of("com.legend.edge.PureText$DuckDb", "com.legend.edge.PureText$Postgres");
+    void theProductsDuckDbAndPostgresAreSubclassedByTheEdgesAndTheHarnesssAlone() throws ClassNotFoundException {
+        List<String> opened = List.of("com.legend.sql.dialect.DuckDb", "com.legend.sql.dialect.Postgres");
         Map<String, String> subclasses = new java.util.TreeMap<>();
-        Map<String, String> hooks = new java.util.TreeMap<>();
         for (JavaClass c : classes("legend.product.jars", "legend.edge.jars")) {
             String jar = c.getSource().map(x -> x.getUri().toString()).orElse("?");
             jar = jar.contains("!") ? jar.substring(0, jar.indexOf('!')) : jar;
@@ -655,21 +655,15 @@ class HookRulingTest {
                     subclasses.put(c.getName(), open + " in " + jar);
                 }
             }
-            if (!c.isInterface() && c.isAssignableTo("com.legend.edge.CorpusHooks")) {
-                hooks.put(c.getName(), jar);
-            }
         }
         assertEquals(Map.of(
-                "com.legend.edge.CorpusDialects$DuckDb", "com.legend.edge.PureText$DuckDb in libedge.jar",
-                "com.legend.edge.CorpusDialects$Postgres", "com.legend.edge.PureText$Postgres in libedge.jar"),
-                subclasses, "a subclass of the edge's DuckDB or Postgres outside its corpus dialects");
-        assertEquals(Map.of("com.legend.edge.HarnessText$Hooks", "libtest_harness.jar"), hooks,
-                "an implementer of the corpus's hooks outside the tests' harness");
-        for (String open : opened) {
-            for (java.lang.reflect.Constructor<?> k : Class.forName(open).getDeclaredConstructors()) {
-                assertEquals(0, k.getModifiers() & (Modifier.PUBLIC | Modifier.PROTECTED),
-                        open + "'s constructor is its package's");
-            }
+                "com.legend.edge.PureText$DuckDb", "com.legend.sql.dialect.DuckDb in libedge.jar",
+                "com.legend.edge.PureText$Postgres", "com.legend.sql.dialect.Postgres in libedge.jar",
+                "com.legend.compat.HarnessText$DuckDb", "com.legend.sql.dialect.DuckDb in libtest_harness.jar",
+                "com.legend.compat.HarnessText$Postgres", "com.legend.sql.dialect.Postgres in libtest_harness.jar"),
+                subclasses, "a subclass of the product's DuckDB or Postgres outside the edge and the tests' harness");
+        for (String edge : List.of("com.legend.edge.PureText$DuckDb", "com.legend.edge.PureText$Postgres")) {
+            assertTrue(Modifier.isFinal(Class.forName(edge).getModifiers()), edge + " is final, as every edge dialect is");
         }
     }
 
@@ -873,8 +867,12 @@ class HookRulingTest {
 
     /** Whether {@code pkg} is the edge's package or one under it -- its prefix with its dot (the GUARD stream's C.14,
      *  2026-11-17: "com.legend.edgecase" is no edge). */
+    /** The compatibility edge's packages: the edge's ({@code com.legend.edge}) and, since step 9's S11 (2026-11-30),
+     *  compatibility's own ({@code com.legend.compat}: the tests' harness and legend-engine's test runner, the edge's
+     *  package until then). */
     private static boolean inEdge(String pkg) {
-        return pkg.equals("com.legend.edge") || pkg.startsWith("com.legend.edge.");
+        return pkg.equals("com.legend.edge") || pkg.startsWith("com.legend.edge.")
+                || pkg.equals("com.legend.compat") || pkg.startsWith("com.legend.compat.");
     }
 
     private static JavaClasses classes(String... properties) {

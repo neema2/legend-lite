@@ -63,7 +63,7 @@ class TestLaneOrderGuardrailTest {
                 // tree (read back exactly); it adds no scan order of its own
                 "com/legend/executionplan/MirJson.java",
                 "com/legend/sql/dialect/LateralExplodeToUnion.java",
-                // (com/legend/edge/StableScanOrder.java, moved to the compatibility edge 2026-11-16, W6 of
+                // (com/legend/compat/StableScanOrder.java, moved to the compatibility edge 2026-11-16, W6 of
                 // docs/records/d-plan-2026-11-16.md: left these sources for the edge's test harness, 2026-11-26, the
                 // edition program's step 9, slice 2 -- no product source mints the lane's order)
                 "com/legend/sql/dialect/UnqualifyPivotArgs.java"));

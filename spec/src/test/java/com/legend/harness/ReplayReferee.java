@@ -22,11 +22,11 @@ import java.util.List;
  * only (the §6 normalization inventory, the census instruments).
  *
  * <p>Also the harness's implementation of the platform SPI
- * {@link com.legend.edge.SqlReplayReferee} ({@code INSTANCE}),
+ * {@link com.legend.compat.SqlReplayReferee} ({@code INSTANCE}),
  * registered per run beside the AssertListener; the platform's
  * verdict arms (charter §8 slice 3) read it off ExecEnv.
  */
-public final class ReplayReferee implements com.legend.edge.SqlReplayReferee {
+public final class ReplayReferee implements com.legend.compat.SqlReplayReferee {
     /** Row-verdict outcomes by SPI entry — DISPLAY only (the harness prints it). */
     public static final java.util.concurrent.ConcurrentHashMap<String,
             java.util.concurrent.atomic.LongAdder> OUTCOMES = new java.util.concurrent.ConcurrentHashMap<>();
@@ -35,9 +35,9 @@ public final class ReplayReferee implements com.legend.edge.SqlReplayReferee {
      * the harness creates it per test, hands it to the executor through
      * {@code ExecuteOptions}, and to this referee — the seeds the goldens
      * replay over. One referee per test; the mirror stays run-wide. */
-    private final com.legend.edge.RawLedger.Recorder recorder;
+    private final com.legend.compat.RawLedger.Recorder recorder;
 
-    public ReplayReferee(com.legend.edge.RawLedger.Recorder recorder) {
+    public ReplayReferee(com.legend.compat.RawLedger.Recorder recorder) {
         this.recorder = recorder;
     }
 
@@ -101,7 +101,7 @@ public final class ReplayReferee implements com.legend.edge.SqlReplayReferee {
     // =================================================================
 
     /** Open the attempt: transaction on, world position marked. */
-    public com.legend.edge.RawLedger.Recorder.Mark
+    public com.legend.compat.RawLedger.Recorder.Mark
             beginAttempt(Connection conn) throws SQLException {
         conn.setAutoCommit(false);
         ATTEMPT_GOLDENS.clear();
@@ -137,7 +137,7 @@ public final class ReplayReferee implements com.legend.edge.SqlReplayReferee {
      * session rollback itself fails — world state unknown, the caller
      * must stay LOUD. */
     public boolean rollbackAttempt(Connection conn,
-            com.legend.edge.RawLedger.Recorder.Mark mark)
+            com.legend.compat.RawLedger.Recorder.Mark mark)
             throws SQLException {
         conn.rollback();
         conn.setAutoCommit(true);
@@ -181,7 +181,7 @@ public final class ReplayReferee implements com.legend.edge.SqlReplayReferee {
      * full recorded history (extensions + seeds). {@code work} runs on
      * the seeded statement either way.
      */
-    static <T> T onReferee(java.util.@com.legend.base.Nullable List<com.legend.edge.RawLedger.Raw> seeds,
+    static <T> T onReferee(java.util.@com.legend.base.Nullable List<com.legend.compat.RawLedger.Raw> seeds,
             Session session, Work<T> work) {
         MirrorState mirror = MIRROR;
         if (mirror != null && !mirror.suspended) {
@@ -200,7 +200,7 @@ public final class ReplayReferee implements com.legend.edge.SqlReplayReferee {
         try (Connection referee = com.legend.testbackend.RefereeBackend.instance()
                         .openReferee(session.freshDbName() + id);
                 Statement st = referee.createStatement()) {
-            for (com.legend.edge.RawLedger.Raw seed : seeds == null ? List.<com.legend.edge.RawLedger.Raw>of() : seeds) {
+            for (com.legend.compat.RawLedger.Raw seed : seeds == null ? List.<com.legend.compat.RawLedger.Raw>of() : seeds) {
                 if (session.seedFailPrefix() == null) {
                     replay(st, seed);
                 } else {
@@ -223,8 +223,8 @@ public final class ReplayReferee implements com.legend.edge.SqlReplayReferee {
     /** The mirror's incremental seed replay (verify + the TDG replay
      * share it — never a twin). */
     private static void applyPendingSeeds(MirrorState mirror, Statement st,
-            java.util.@com.legend.base.Nullable List<com.legend.edge.RawLedger.Raw> seeds) {
-        List<com.legend.edge.RawLedger.Raw> ledger = seeds == null ? List.of() : seeds;
+            java.util.@com.legend.base.Nullable List<com.legend.compat.RawLedger.Raw> seeds) {
+        List<com.legend.compat.RawLedger.Raw> ledger = seeds == null ? List.of() : seeds;
         while (mirror.applied < ledger.size()) {
             try {
                 replay(st, ledger.get(mirror.applied));
@@ -245,8 +245,8 @@ public final class ReplayReferee implements com.legend.edge.SqlReplayReferee {
      * database read its copy), the undo run on every exit, the copy
      * deleted. No Java reads the file's cells.
      */
-    private static void replay(Statement st, com.legend.edge.RawLedger.Raw seed) throws SQLException {
-        com.legend.edge.RawLedger.FileRead read = seed.read();
+    private static void replay(Statement st, com.legend.compat.RawLedger.Raw seed) throws SQLException {
+        com.legend.compat.RawLedger.FileRead read = seed.read();
         if (read == null) {
             for (String one : seed.sql().split(";\\s*\n|;\\s*$")) {
                 if (one.isBlank()) {
@@ -296,14 +296,14 @@ public final class ReplayReferee implements com.legend.edge.SqlReplayReferee {
     // =================================================================
 
     public static @com.legend.base.Nullable String verify(
-            java.util.@com.legend.base.Nullable List<com.legend.edge.RawLedger.Raw> seeds,
+            java.util.@com.legend.base.Nullable List<com.legend.compat.RawLedger.Raw> seeds,
             java.util.@com.legend.base.Nullable List<String> extraSeeds,
             String goldenSql,
             TypedSide ours,
             java.util.Map<Integer, java.util.Map<String, String>> enumDecode,
             java.util.Set<Integer> enumColumns,
             java.util.function.Function<String, java.util.Map<String, String>> graphEnumProp,
-            com.legend.edge.SqlReplayReferee.ReplayFacts facts) {
+            com.legend.compat.SqlReplayReferee.ReplayFacts facts) {
         if (!RefereeVerify.ready()) {
             throw new RefereeVerify.Unverifiable("h2 driver not on classpath",
                     null);
@@ -329,15 +329,15 @@ public final class ReplayReferee implements com.legend.edge.SqlReplayReferee {
             });
         }
         // FRESH path: per-verify extras append to the replayed history
-        java.util.List<com.legend.edge.RawLedger.Raw> all = seeds;
+        java.util.List<com.legend.compat.RawLedger.Raw> all = seeds;
         if (extraSeeds != null && !extraSeeds.isEmpty()) {
             all = new java.util.ArrayList<>(seeds == null
                     ? List.of() : seeds);
             for (String x : extraSeeds) {
-                all.add(new com.legend.edge.RawLedger.Raw(x, false));
+                all.add(new com.legend.compat.RawLedger.Raw(x, false));
             }
         }
-        java.util.List<com.legend.edge.RawLedger.Raw> allSeeds = all;
+        java.util.List<com.legend.compat.RawLedger.Raw> allSeeds = all;
         return onReferee(allSeeds, VERIFY_SESSION,
                 st -> RefereeVerify.compareFrame(st, goldenSql, ours, enumDecode,
                         graphEnumProp, facts));
@@ -351,13 +351,13 @@ public final class ReplayReferee implements com.legend.edge.SqlReplayReferee {
      * PER-VERIFY synthesized statements (tempTableForIn derivations)
      * that must NEVER advance the family mirror's incremental cursor. */
     public static @com.legend.base.Nullable String verifyAuto(Connection session,
-            java.util.@com.legend.base.Nullable List<com.legend.edge.RawLedger.Raw> seeds,
+            java.util.@com.legend.base.Nullable List<com.legend.compat.RawLedger.Raw> seeds,
             java.util.@com.legend.base.Nullable List<String> extraSeeds,
             String goldenSql, TypedSide ours,
             java.util.Map<Integer, java.util.Map<String, String>> enumDecode,
             java.util.Set<Integer> enumColumns,
             java.util.function.Function<String, java.util.Map<String, String>> graphEnumProp,
-            com.legend.edge.SqlReplayReferee.ReplayFacts facts)
+            com.legend.compat.SqlReplayReferee.ReplayFacts facts)
             throws SQLException {
         return com.legend.testbackend.TestBackends.of(session) == com.legend.testbackend.RefereeBackend.instance()
                 ? verifyOnSession(session, goldenSql, ours, enumDecode, enumColumns,
@@ -376,7 +376,7 @@ public final class ReplayReferee implements com.legend.edge.SqlReplayReferee {
             java.util.Map<Integer, java.util.Map<String, String>> enumDecode,
             java.util.Set<Integer> enumColumns,
             java.util.function.Function<String, java.util.Map<String, String>> graphEnumProp,
-            com.legend.edge.SqlReplayReferee.ReplayFacts facts) {
+            com.legend.compat.SqlReplayReferee.ReplayFacts facts) {
         RefereeVerify.enumPrecheck(enumColumns, enumDecode);
         try (Statement st = session.createStatement()) {
             return RefereeVerify.compareFrame(st, goldenSql, ours, enumDecode,
@@ -396,7 +396,7 @@ public final class ReplayReferee implements com.legend.edge.SqlReplayReferee {
      * match; text = REAL divergence; Unverifiable = the caller's
      * counted decline. */
     public static @com.legend.base.Nullable String tdgSqlReplay(
-            java.util.@com.legend.base.Nullable List<com.legend.edge.RawLedger.Raw> seeds,
+            java.util.@com.legend.base.Nullable List<com.legend.compat.RawLedger.Raw> seeds,
             String goldenSql, Connection session, String ourSql) {
         if (!RefereeVerify.ready()) {
             throw new RefereeVerify.Unverifiable("h2 driver not on classpath",
@@ -458,7 +458,7 @@ public final class ReplayReferee implements com.legend.edge.SqlReplayReferee {
      * independent of our side. {@code ancestors} = {tempName, goldenSql}
      * pairs root-first. */
     public static @com.legend.base.Nullable String tdgChainedReplay(
-            java.util.@com.legend.base.Nullable List<com.legend.edge.RawLedger.Raw> seeds,
+            java.util.@com.legend.base.Nullable List<com.legend.compat.RawLedger.Raw> seeds,
             List<String[]> ancestors, String goldenSql,
             List<RefereeVerify.Cells> oursRows) {
         if (!RefereeVerify.ready()) {
@@ -530,25 +530,25 @@ public final class ReplayReferee implements com.legend.edge.SqlReplayReferee {
      * children — never AST re-discovery here). Declines COUNT through
      * the one funnel ({@link RefereeVerify#decline}). */
     @Override
-    public com.legend.edge.SqlReplayReferee.RowVerdict verify(
+    public com.legend.compat.SqlReplayReferee.RowVerdict verify(
             com.legend.exec.Sessions.Session session, String goldenSql,
             TypedSide ours,
             @com.legend.base.Nullable String mappingFqn,
             @com.legend.base.Nullable String rootClassFqn,
-            com.legend.edge.SqlReplayReferee.ReplayFacts facts,
-            com.legend.edge.Appeal.Enums enums) {
-        com.legend.edge.SqlReplayReferee.RowVerdict v = verify0(session, goldenSql, ours, mappingFqn, rootClassFqn, facts, enums);
+            com.legend.compat.SqlReplayReferee.ReplayFacts facts,
+            com.legend.compat.Appeal.Enums enums) {
+        com.legend.compat.SqlReplayReferee.RowVerdict v = verify0(session, goldenSql, ours, mappingFqn, rootClassFqn, facts, enums);
         OUTCOMES.computeIfAbsent("verify " + v.outcome(), k -> new java.util.concurrent.atomic.LongAdder()).increment();
         return v;
     }
 
-    public com.legend.edge.SqlReplayReferee.RowVerdict verify0(
+    public com.legend.compat.SqlReplayReferee.RowVerdict verify0(
             com.legend.exec.Sessions.Session session, String goldenSql,
             TypedSide ours,
             @com.legend.base.Nullable String mappingFqn,
             @com.legend.base.Nullable String rootClassFqn,
-            com.legend.edge.SqlReplayReferee.ReplayFacts facts,
-            com.legend.edge.Appeal.Enums enums) {
+            com.legend.compat.SqlReplayReferee.ReplayFacts facts,
+            com.legend.compat.Appeal.Enums enums) {
         // the STATIC extent-subset fact of the verified chain (computed on
         // the platform's typed chain — a class extent through subset-
         // preserving ops) arms the graph compare's pk-collapse exactly as
@@ -562,27 +562,27 @@ public final class ReplayReferee implements com.legend.edge.SqlReplayReferee {
      * behind the SPI): PER-VERIFY statements, never the mirror's cursor
      * (verifyAuto's extraSeeds). */
     @Override
-    public com.legend.edge.SqlReplayReferee.RowVerdict verify(
+    public com.legend.compat.SqlReplayReferee.RowVerdict verify(
             com.legend.exec.Sessions.Session session, String goldenSql,
             TypedSide ours,
             @com.legend.base.Nullable String mappingFqn,
             @com.legend.base.Nullable String rootClassFqn,
-            com.legend.edge.SqlReplayReferee.ReplayFacts facts,
-            com.legend.edge.Appeal.Enums enums,
-            List<com.legend.edge.SqlReplayReferee.TempTable> temps) {
-        com.legend.edge.SqlReplayReferee.RowVerdict v = verify1(session, goldenSql, ours, mappingFqn, rootClassFqn, facts, enums, temps);
+            com.legend.compat.SqlReplayReferee.ReplayFacts facts,
+            com.legend.compat.Appeal.Enums enums,
+            List<com.legend.compat.SqlReplayReferee.TempTable> temps) {
+        com.legend.compat.SqlReplayReferee.RowVerdict v = verify1(session, goldenSql, ours, mappingFqn, rootClassFqn, facts, enums, temps);
         OUTCOMES.computeIfAbsent("verify8 " + v.outcome(), k -> new java.util.concurrent.atomic.LongAdder()).increment();
         return v;
     }
 
-    public com.legend.edge.SqlReplayReferee.RowVerdict verify1(
+    public com.legend.compat.SqlReplayReferee.RowVerdict verify1(
             com.legend.exec.Sessions.Session session, String goldenSql,
             TypedSide ours,
             @com.legend.base.Nullable String mappingFqn,
             @com.legend.base.Nullable String rootClassFqn,
-            com.legend.edge.SqlReplayReferee.ReplayFacts facts,
-            com.legend.edge.Appeal.Enums enums,
-            List<com.legend.edge.SqlReplayReferee.TempTable> temps) {
+            com.legend.compat.SqlReplayReferee.ReplayFacts facts,
+            com.legend.compat.Appeal.Enums enums,
+            List<com.legend.compat.SqlReplayReferee.TempTable> temps) {
         try {
             List<String> seeds = tempSeeds(temps);
             // a POPULATION temp (batch 67): the engine's two-statement
@@ -627,15 +627,15 @@ public final class ReplayReferee implements com.legend.edge.SqlReplayReferee {
      * FAULT of the referee's own machinery is counted apart and never
      * lets the text stand in. No broad catch remains in the referee — a
      * bug in the compare propagates and fails the test. */
-    private static com.legend.edge.SqlReplayReferee.RowVerdict outcome(String arm,
+    private static com.legend.compat.SqlReplayReferee.RowVerdict outcome(String arm,
             RefereeVerify.Unverifiable u) {
         String m = arm + u.getMessage();
         if (u.fault()) {
             RefereeVerify.fault(m);
-            return com.legend.edge.SqlReplayReferee.RowVerdict.fault(String.valueOf(u.getMessage()));
+            return com.legend.compat.SqlReplayReferee.RowVerdict.fault(String.valueOf(u.getMessage()));
         }
         RefereeVerify.decline(m);
-        return com.legend.edge.SqlReplayReferee.RowVerdict.declined(String.valueOf(u.getMessage()));
+        return com.legend.compat.SqlReplayReferee.RowVerdict.declined(String.valueOf(u.getMessage()));
     }
 
     /** Every golden verified in the attempt, in order — a later
@@ -649,27 +649,27 @@ public final class ReplayReferee implements com.legend.edge.SqlReplayReferee {
      * here, template operations evaluated by the engine's published
      * bodies) and the final node's filled SQL replays for rows. */
     @Override
-    public com.legend.edge.SqlReplayReferee.RowVerdict verifyPlan(
+    public com.legend.compat.SqlReplayReferee.RowVerdict verifyPlan(
             com.legend.exec.Sessions.Session session, String goldenPlan,
             java.util.Map<String, List<String>> bindings,
             TypedSide ours,
             @com.legend.base.Nullable String mappingFqn,
             @com.legend.base.Nullable String rootClassFqn,
-            com.legend.edge.SqlReplayReferee.ReplayFacts facts,
-            com.legend.edge.Appeal.Enums enums) {
-        com.legend.edge.SqlReplayReferee.RowVerdict v = verifyPlan0(session, goldenPlan, bindings, ours, mappingFqn, rootClassFqn, facts, enums);
+            com.legend.compat.SqlReplayReferee.ReplayFacts facts,
+            com.legend.compat.Appeal.Enums enums) {
+        com.legend.compat.SqlReplayReferee.RowVerdict v = verifyPlan0(session, goldenPlan, bindings, ours, mappingFqn, rootClassFqn, facts, enums);
         OUTCOMES.computeIfAbsent("verifyPlan " + v.outcome(), k -> new java.util.concurrent.atomic.LongAdder()).increment();
         return v;
     }
 
-    public com.legend.edge.SqlReplayReferee.RowVerdict verifyPlan0(
+    public com.legend.compat.SqlReplayReferee.RowVerdict verifyPlan0(
             com.legend.exec.Sessions.Session session, String goldenPlan,
             java.util.Map<String, List<String>> bindings,
             TypedSide ours,
             @com.legend.base.Nullable String mappingFqn,
             @com.legend.base.Nullable String rootClassFqn,
-            com.legend.edge.SqlReplayReferee.ReplayFacts facts,
-            com.legend.edge.Appeal.Enums enums) {
+            com.legend.compat.SqlReplayReferee.ReplayFacts facts,
+            com.legend.compat.Appeal.Enums enums) {
         // allocation tables materialized on the referee for THIS replay —
         // dropped after the verdict (the family mirror is shared state)
         List<String> allocTables = new java.util.ArrayList<>();
@@ -719,7 +719,7 @@ public final class ReplayReferee implements com.legend.edge.SqlReplayReferee {
      * literal values: drop-first (re-runnable on the live mirror), the
      * engine's own column name, the literal kind's H2 type. */
     static @com.legend.base.Nullable List<String> tempSeeds(
-            List<com.legend.edge.SqlReplayReferee.TempTable> temps) {
+            List<com.legend.compat.SqlReplayReferee.TempTable> temps) {
         if (temps.isEmpty()) {
             return null;
         }
@@ -751,14 +751,14 @@ public final class ReplayReferee implements com.legend.edge.SqlReplayReferee {
         return out;
     }
 
-    private com.legend.edge.SqlReplayReferee.RowVerdict verifyArmed(
+    private com.legend.compat.SqlReplayReferee.RowVerdict verifyArmed(
             java.sql.Connection session, String goldenSql,
             TypedSide ours,
             @com.legend.base.Nullable String mappingFqn,
             @com.legend.base.Nullable String rootClassFqn,
-            com.legend.edge.Appeal.Enums enums,
+            com.legend.compat.Appeal.Enums enums,
             @com.legend.base.Nullable List<String> extraSeeds,
-            com.legend.edge.SqlReplayReferee.ReplayFacts facts) {
+            com.legend.compat.SqlReplayReferee.ReplayFacts facts) {
         java.util.Map<Integer, java.util.Map<String, String>> enumDecode =
                 new java.util.LinkedHashMap<>();
         // a column is an enumeration's where its type -- the plan's spelling, an FQN -- names one in the model (the
@@ -797,8 +797,8 @@ public final class ReplayReferee implements com.legend.edge.SqlReplayReferee {
                     recorder.seeds(),
                     extraSeeds, goldenSql, ours, enumDecode, enumColumns, enumProp, facts);
             return r == null
-                    ? com.legend.edge.SqlReplayReferee.RowVerdict.match()
-                    : com.legend.edge.SqlReplayReferee.RowVerdict
+                    ? com.legend.compat.SqlReplayReferee.RowVerdict.match()
+                    : com.legend.compat.SqlReplayReferee.RowVerdict
                             .diverged(r);
         } catch (RefereeVerify.Unverifiable u) {
             return outcome("verdict-arm: ", u);
@@ -806,7 +806,7 @@ public final class ReplayReferee implements com.legend.edge.SqlReplayReferee {
             // the session itself failed us (metadata, statement): a FAULT
             String m = "verdict-arm: " + String.valueOf(e.getMessage()).replace('\n', ' ');
             RefereeVerify.fault(m);
-            return com.legend.edge.SqlReplayReferee.RowVerdict.fault(m);
+            return com.legend.compat.SqlReplayReferee.RowVerdict.fault(m);
         }
     }
 
@@ -840,7 +840,7 @@ public final class ReplayReferee implements com.legend.edge.SqlReplayReferee {
     }
 
     @Override
-    public com.legend.edge.SqlReplayReferee.RefereeRows rows(String sql) {
+    public com.legend.compat.SqlReplayReferee.RefereeRows rows(String sql) {
         return onReferee(recorder.seeds(),
                 VERIFY_SESSION, st -> {
                     try (java.sql.ResultSet rs = st.executeQuery(sql)) {
@@ -864,7 +864,7 @@ public final class ReplayReferee implements com.legend.edge.SqlReplayReferee {
                             }
                             rows.add(row);
                         }
-                        return new com.legend.edge.SqlReplayReferee
+                        return new com.legend.compat.SqlReplayReferee
                                 .RefereeRows(labels, types, rows);
                     }
                 });

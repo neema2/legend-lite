@@ -28,9 +28,9 @@ class SystemWriterCarriageGuardTest extends WriterCarriageGuardTest {
         // empty register so that it never spells a cell again
         // (2026-11-26, the edition program's step 9, slice 1: the runner and its writer are test machinery, in the edge's harness root
         // core/src/edge_harness; the two paths move with their files, still scanned)
-        more.add(SourceFiles.file("compatibility/test-runner/src/main/java/com/legend/edge/ServiceTestRunner.java"));
+        more.add(SourceFiles.file("compatibility/test-runner/src/main/java/com/legend/compat/ServiceTestRunner.java"));
         // legend-engine's PURE_TDSOBJECT writer, moved from result/ to the edge with its runner (D1.4, 2026-11-15)
-        more.add(SourceFiles.file("compatibility/test-runner/src/main/java/com/legend/edge/TdsObjectsWriter.java"));
+        more.add(SourceFiles.file("compatibility/test-runner/src/main/java/com/legend/compat/TdsObjectsWriter.java"));
         return more;
     }
 }
