@@ -24,6 +24,12 @@ out of the product core, the print rule's carrier with them. Two things from 202
   `ArchitectureTest.aDoorsPrintIsAPlanExtension`): the compiler and the test plan may not see each other's types, so each
   declares an empty marker for the edge's data. The user, 2026-11-30, offered one shared type instead: "Keep the check".
   If step 9 moves the test planner, the check moves with it.
+- **Who owns what while step 9 and step 8's part B run side by side** (the user, 2026-11-30, "Agree"): step 9 starts
+  from part A's audited commit on `claude/step8-carrier` (it merges that branch again if A is fixed later, and `main`
+  once #142 lands) and owns the print's carrier and its check (A13), the read-back plan (F1), the golden's copy in the
+  ties (F2) and one statement per body for the host judge (part B's item 6, D2), all test-planner work; part B stays at
+  the edge (the result JSON and the door's reach into helpers, the scan order, `trim`, the records, the proof, the small
+  items). B10 waits for step 9.
 - **Run every test body on its plan read back from JSON**, as the corpus lanes already do, and drop the copy of the
   written golden in a sort's ties if the item below (read the golden) is ruled (`step8/BURNDOWN.md`, F1 and F2).
 - **Delete the test checker's own row numbering** (`lowering/SideOrdinal`) with the verdict-only lane (below, B2 of
@@ -62,7 +68,8 @@ out of the product core, the print rule's carrier with them. Two things from 202
    edge class that builds SQL named with its kind; no edge rewrite of the product's SQL); this proves it. *(BURNDOWN A10.)*
 6. **One statement per body for the host judge.** The host judge sends a statement per side where the database judge
    sends one per body; the user asked for the single statement. A change to the test planner. *(BURNDOWN D2.)*
-7. **Read the golden instead of printing the actual (put to the user 2026-11-30, not ruled).** Where an assert compares
+7. **Read the golden instead of printing the actual (put to the user 2026-11-30; PARKED until step 9 is done, the user:
+   "Agree, park B10 until step 9 is done").** Where an assert compares
    a print with a text the test wrote, the door would read that text at compile time into a typed value of the
    operand's type, strictly (printed back, it must be the text exactly), and the assert would be the product's own
    typed comparison: nothing printed at run time, a sort's ties the equality's rule instead of A12's print. What still
@@ -113,7 +120,8 @@ out of the product core, the print rule's carrier with them. Two things from 202
 - **`eq` of two Pairs or Lists built apart:** confirm the recorded difference (Pure: identity, false; lite: by value).
 - **A recorded inconsistency, not fixed:** `abs(1.5 - 2.5)->cast(@Number) <= 1->cast(@Number)` is false while
   `abs((1.5)->cast(@Number) - (2.5)->cast(@Number)) <= 1->cast(@Number)` is true.
-- **Read the golden instead of printing the actual** (section 2, item 7): a change to the print rule's item 3.
+- **Read the golden instead of printing the actual** (section 2, item 7): a change to the print rule's item 3; parked
+  until step 9 is done.
 - **Slice 7:** the explicit yes to its pins (314 / 17 / 102), and deleting its scratch branches.
 
 ## 5. Parked, not forgotten
