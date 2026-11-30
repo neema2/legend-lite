@@ -4,6 +4,7 @@
 package com.legend.edge;
 
 import com.legend.Compiler;
+import com.legend.TypedQuery;
 import com.legend.compiler.element.ModelContext;
 import com.legend.database.PlanStyle;
 import com.legend.error.NotImplementedException;
@@ -84,6 +85,17 @@ class EngineTablePlacementTest {
 
     /** The door's style with the product's edition in legend-engine's place: the door's own plan of a query as written,
      *  every call by its own rule. What a row's effect is read against. */
+    /** {@code typed} as the side a row's effect is read against: its comparisons lite's own functions, and no
+     *  comparison across types checked ({@code CrossTypeRule.AS_WRITTEN}), so that code a compatibility door admits
+     *  ({@code max(3, 3.0)}) is admitted here too. The two sides of such a check then differ in their comparison
+     *  functions as well as in the row (the door's side calls the door's): it isolates the row only where a
+     *  comparison in the query is one both functions write alike, as the plain ones in these tests' queries are
+     *  (the second audit of slice 7, M-D). UpstreamTiesTest's until it left the core's tests for compatibility/test-runner
+     *  (step 9, 2026-11-30); the core's edge tests read it here. */
+    static TypedQuery asWrittenWithNoRow(TypedQuery typed) {
+        return typed.comparing(com.legend.compiler.spec.CrossTypeRule.AS_WRITTEN);
+    }
+
     static final PlanStyle AS_WRITTEN = new PlanStyle() {
         @Override
         public SqlDialect dialect(DatabaseType type) {
@@ -147,7 +159,7 @@ class EngineTablePlacementTest {
         // (its comparisons the product's own functions, none across types checked, as the style's edition is the
         // product's: a query typed under legend-engine's setting and planned with the product's edition is refused
         // since step 6B's slice 7)
-        return UpstreamTiesTest.asWrittenWithNoRow(Compiler.query(c, query)).plan(runtime, AS_WRITTEN).sql();
+        return asWrittenWithNoRow(Compiler.query(c, query)).plan(runtime, AS_WRITTEN).sql();
     }
 
     private static String asWritten(String query) {
