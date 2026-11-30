@@ -227,6 +227,8 @@ junit_test(
         ":tests_lib",
         "//json",
         "//core",
+        # CsvJsonColumnTest's checks, the core's edge tests' (the payload forms read back)
+        "//core:core_edge_tests_lib",
         "//core:core_tests_lib",
         "//core:test_backends",
         "@maven_test//:org_junit_jupiter_junit_jupiter_api",

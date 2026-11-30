@@ -231,6 +231,9 @@ legend_java_library(
     ],
     deps = [
         ":testexec",
+        # the packages the two classes are declared in (com.legend, com.legend.planner): strict deps asks for them
+        "//core:execution",
+        "//core:planner",
         # LiteralJoinCensusTest.stripped, the scan ValueTextCensusTest reads by
         "//core:core_tests_lib",
         "//testing",
