@@ -37,7 +37,9 @@ class PureV1EdgeGoldenTest {
                     continue;
                 }
                 int tab = line.indexOf('\t');
-                if (tab < 0 || out.put(line.substring(0, tab), line.substring(tab + 1)) != null) {
+                // a line break inside a lambda (a #TDS literal's rows) is written U+21B5 in the one-line form
+                // (2026-11-30); GoldenRunMain reads it the same way
+                if (tab < 0 || out.put(line.substring(0, tab), line.substring(tab + 1).replace('\u21B5', '\n')) != null) {
                     throw new IllegalStateException("pure_v1_requests.tsv: not a name, a tab and a lambda, or a name"
                             + " twice: " + line);
                 }

@@ -306,6 +306,86 @@ class PureV1ApiTest {
         assertEquals(List.of("value"), Json.parseObject(computed.json()).getObj("result").getStringArray("columns"));
     }
 
+    /**
+     * A STORELESS QUERY ON THE PLATFORM'S ENGINE (the review of the rulings' build, 2026-11-30, S1-S3): a query that
+     * names no runtime and reads no store runs on the storeless runtime -- model data alone, so the platform's own
+     * in-process engine, filled with nothing and keyed by the stores alone -- never the project's database its Data
+     * elements fill (a Data element no store declares refuses that one, not this); a query that reads a store and names
+     * no runtime keeps the refusal by name; a storeless relation is refused alike by execute and generatePlan; the model
+     * given as records (PureModelContextData) is given the storeless runtime's records.
+     */
+    @Test
+    void e8_execute_aStorelessQuery_runsOnThePlatformsEngine_whateverTheModelsData() {
+        String withData = model + """
+
+                ###Data
+                Data trades::h2::Orphan
+                {
+                  Relational
+                  #{
+                    NOWHERE.NOTHING:
+                      'ID\\n1\\n';
+                  }#
+                }
+                """;
+        java.util.function.BiFunction<String, String, LiteV1Api.Answer> on = (code, text) -> execute(
+                "{\"clientVersion\":\"vX_X_X\",\"function\":" + com.legend.edge.PureV1Routes.grammarToJsonLambda(text,
+                        false).json() + ",\"model\":" + Json.toCompact(Map.of("_type", "text", "code", code))
+                        + ",\"context\":{\"_type\":\"BaseExecutionContext\"}}");
+        assertEquals("2", on.apply(withData, "|1 + 1").json());
+        // a query that reads a store and names no runtime: the refusal by name, not the storeless runtime's
+        LiteV1Api.Answer stored = on.apply(model, "|#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->size()");
+        assertEquals(500, stored.status(), stored.json());
+        assertTrue(stored.json().contains("no runtime") && !stored.json().contains("storeless"), stored.json());
+        // a storeless relation: refused by name, by execute and by generatePlan alike
+        String relation = com.legend.edge.PureV1Routes.grammarToJsonLambda("|#TDS{\nid\n1\n}#", false).json();
+        String request = "{\"clientVersion\":\"vX_X_X\",\"function\":" + relation + ",\"model\":" + textModel()
+                + ",\"context\":{\"_type\":\"BaseExecutionContext\"}}";
+        for (LiteV1Api.Answer refused : List.of(execute(request), com.legend.edge.PureV1Routes.generatePlan(request))) {
+            assertEquals(500, refused.status(), refused.json());
+            assertTrue(refused.json().contains("a query with no store answering a RELATION"), refused.json());
+        }
+        // the model as records: given the storeless runtime's records
+        String records = com.legend.edge.PureV1Routes.grammarToJsonModel(model, false).json();
+        assertEquals("2", execute("{\"clientVersion\":\"vX_X_X\",\"function\":" + com.legend.edge.PureV1Routes
+                .grammarToJsonLambda("|1 + 1", false).json() + ",\"model\":" + records
+                + ",\"context\":{\"_type\":\"BaseExecutionContext\"}}").json());
+    }
+
+    /** A QUOTED COLUMN'S PLAIN READ (the review of the rulings' build, 2026-11-30, S5): labelled as the store writes it,
+     *  never folded (legend-engine's SQL selects it quoted, and the database reports it as written); a bare one as H2
+     *  folds it. */
+    @Test
+    void e8_execute_aQuotedColumnsPlainRead_isLabelledAsWritten() {
+        String quoted = """
+                ###Relational
+                Database q::DB ( Table T ( ID INTEGER PRIMARY KEY, "First Name" VARCHAR(20), lower VARCHAR(20) ) )
+                ###Pure
+                Class q::P { first: String[0..1]; low: String[0..1]; }
+                ###Mapping
+                Mapping q::M ( q::P: Relational { ~mainTable [q::DB]T first: [q::DB]T."First Name", low: [q::DB]T.lower } )
+                ###Connection
+                RelationalDatabaseConnection q::C
+                {
+                  store: q::DB;
+                  type: H2;
+                  specification: LocalH2 { testDataSetupSqls: ['DROP TABLE IF EXISTS T', 'CREATE TABLE T (ID INT PRIMARY KEY, "First Name" VARCHAR(20), lower VARCHAR(20))', 'INSERT INTO T VALUES (1, \\'Ada\\', \\'x\\')']; };
+                  auth: DefaultH2;
+                }
+                ###Runtime
+                Runtime q::RT { mappings: [q::M]; connections: [q::DB: [c: q::C]]; }
+                """;
+        java.util.function.Function<String, LiteV1Api.Answer> run = text -> execute("{\"clientVersion\":\"vX_X_X\","
+                + "\"function\":" + com.legend.edge.PureV1Routes.grammarToJsonLambda(text, false).json() + ",\"model\":"
+                + Json.toCompact(Map.of("_type", "text", "code", quoted)) + ",\"context\":{\"_type\":\"BaseExecutionContext\"}}");
+        LiteV1Api.Answer first = run.apply("|q::P.all()->map(p|$p.first)->from(q::M, q::RT)");
+        assertEquals(200, first.status(), first.json());
+        assertEquals(List.of("First Name"), Json.parseObject(first.json()).getObj("result").getStringArray("columns"));
+        LiteV1Api.Answer low = run.apply("|q::P.all()->map(p|$p.low)->from(q::M, q::RT)");
+        assertEquals(200, low.status(), low.json());
+        assertEquals(List.of("LOWER"), Json.parseObject(low.json()).getObj("result").getStringArray("columns"));
+    }
+
     @Test
     void e8_execute_isTheEnginesResult_rowForRow() throws Exception {
         String request = "{\"clientVersion\":\"vX_X_X\",\"function\":" + lambda

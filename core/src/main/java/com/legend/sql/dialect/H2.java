@@ -31,13 +31,16 @@ import java.util.Set;
  */
 public class H2 extends AnsiSqlRenderer {
 
-    /** {@inheritDoc} Upper case: H2 folds an unquoted identifier to upper case (its default, DATABASE_TO_UPPER; ASKED of
-     *  legend-engine's H2: {@code select "root".region ...} is labelled {@code REGION}): the one statement of the fact,
-     *  which this dialect's own passes read for a bare name ({@code ProjectionWrapsFold}, {@code SelectMerge},
-     *  {@code SelectLayers}; until 2026-11-30 each its own upper-case lambda). */
+    /** How H2 labels a bare name: upper case, as it folds an unquoted identifier (its default, DATABASE_TO_UPPER). Read
+     *  by this dialect's own passes ({@code ProjectionWrapsFold}, {@code SelectMerge}, {@code SelectLayers}) and by
+     *  {@link #bareNameLabel}; private and static, so no subclass changes the product's H2 SQL through it. */
+    private static final java.util.function.UnaryOperator<String> BARE_LABEL = n -> n.toUpperCase(java.util.Locale.ROOT);
+
+    /** {@inheritDoc} Upper case ({@link #BARE_LABEL}; ASKED of legend-engine's H2: {@code select "root".region ...} is
+     *  labelled {@code REGION}). */
     @Override
-    public String bareNameLabel(String name) {
-        return name.toUpperCase(java.util.Locale.ROOT);
+    public final java.util.Optional<String> bareNameLabel(String name) {
+        return java.util.Optional.of(BARE_LABEL.apply(name));
     }
 
     @Override
@@ -163,11 +166,11 @@ public class H2 extends AnsiSqlRenderer {
         ps.add(new AggregatesDeliverDouble(java.util.Set.of(com.legend.sql.SqlAgg.Fn.AVG)));
         // a select that only names its subselect's columns folded into it: H2 plans each nested derived table again at
         // every level above it (ProjectionWrapsFold)
-        ps.add(new ProjectionWrapsFold(this::bareNameLabel));   // a bare name labelled as H2 labels it
+        ps.add(new ProjectionWrapsFold(BARE_LABEL));   // a bare name labelled as H2 labels it
         // and a select over one subselect merged into it where the answer is kept (SelectMerge, 2026-11-04)
-        ps.add(new SelectMerge(this::bareNameLabel, SelectMerge.IN_PLACE));
+        ps.add(new SelectMerge(BARE_LABEL, SelectMerge.IN_PLACE));
         // and a chain of windowed levels laid out again, each value once (SelectLayers, 2026-11-04, #169)
-        ps.add(new SelectLayers(this::bareNameLabel));
+        ps.add(new SelectLayers(BARE_LABEL));
         // (SharedRelationsInPlace.bindingAValue went 2026-11-06, with main's H2 2.5.252: a shared relation that binds a
         // value stays one WITH, as everywhere -- SharedRelationsInPlaceTest runs it on H2 and reads its rows)
         // (GridReportCtesInline went 2026-11-05: H2 2.5.252 keeps a bound parameter inside a common table expression

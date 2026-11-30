@@ -369,19 +369,23 @@ public interface SqlDialect {
         return statement;
     }
 
+    /**
+     * The label this database reports (its JDBC column label) for a result column its SQL selects by {@code name} bare,
+     * unquoted and unaliased, where this dialect states it; empty where it does not -- no silent default: a dialect that
+     * states none leaves the reader to say what it does instead (the compatibility edge labels such a value
+     * {@code value}, register S447). Stated by {@link H2} (it folds an unquoted identifier to upper case) and
+     * {@link DuckDb} (it keeps it), the two databases legend-engine's label was asked on (the user's ruling of
+     * 2026-11-30 on S447); the product's own statements alias every column.
+     */
+    default java.util.Optional<String> bareNameLabel(String name) {
+        return java.util.Optional.empty();
+    }
+
     /** The path a written model's specification names for this database's in-memory session, where legend-engine must
      *  be given one (it opens the path a specification names, and refuses one that names none); null when this
      *  database's specification names no path for one. The platform reads a pathless specification as in memory (the
      *  dialect program's Phase 7, 2026-10-18: the model writer, {@code server.CreateClass}, asked the protocol's tag
      *  until then). */
-    /** The label this database reports (its JDBC column label) for a result column its SQL selects by {@code name}
-     *  bare, unquoted and unaliased: the name as written here, a database that folds an unquoted identifier folding it
-     *  ({@link H2}: upper case). Read by the compatibility edge, which labels a value as legend-engine's SQL leaves it
-     *  (the user's ruling of 2026-11-30 on register S447); the product's own statements alias every column. */
-    default String bareNameLabel(String name) {
-        return name;
-    }
-
     default @com.legend.base.Nullable String inMemoryPath() {
         return null;
     }

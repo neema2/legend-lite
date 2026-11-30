@@ -330,7 +330,7 @@ public final class MappingNormalizer {
                                         declaredKeys.getOrDefault(SetKeyFacts.setKey(rSrc),
                                                 MappingDefinition.ClassBinding.DeclaredKeys.NONE),
                                         relationalSourceOf(rSrc),
-                            List.of(), propertyPinsOf(rSrc), plainColumnsOf(rSrc))
+                            List.of(), propertyPinsOf(rSrc), plainColumnsOf(rSrc, model))
                                 : isOperation(cm)
                                 ? new MappingDefinition.ClassBinding.Operation(
                                         cm.className(), cm.setId(),
@@ -395,7 +395,7 @@ public final class MappingNormalizer {
                             declaredKeys.getOrDefault(SetKeyFacts.setKey(rSrc),
                                     MappingDefinition.ClassBinding.DeclaredKeys.NONE),
                             relationalSourceOf(rSrc),
-                            AggregateViewLift.facts(rSrc), propertyPinsOf(rSrc), plainColumnsOf(rSrc))
+                            AggregateViewLift.facts(rSrc), propertyPinsOf(rSrc), plainColumnsOf(rSrc, model))
                     : isOperation(cm)
                     ? new MappingDefinition.ClassBinding.Operation(
                             cm.className(), cm.setId(), cm.extendsSetId(),
@@ -1953,20 +1953,29 @@ public final class MappingNormalizer {
      * .plainColumns; the edition program's step 8, part B, 2026-11-30): property -> column, for each property mapped
      * to one column of the set's main table as it is ({@code prop: [DB]T.col}); a property mapped twice, through a
      * join, an expression or an enumeration's transform has none. A fact on the binding, stamped here once. */
-    static Map<String, String> plainColumnsOf(ClassMapping.Relational rcm) {
+    static Map<String, MappingDefinition.ClassBinding.PlainColumn> plainColumnsOf(ClassMapping.Relational rcm,
+            ModelBuilder model) {
         MappingDefinition.RelationalSource source = relationalSourceOf(rcm);
         if (!(source instanceof MappingDefinition.RelationalSource.Table main)) {
             return Map.of();
         }
-        Map<String, String> plain = new LinkedHashMap<>();
+        java.util.Optional<DatabaseDefinition.TableDefinition> table =
+                model.findTableDefinition(main.database(), main.table());
+        Map<String, MappingDefinition.ClassBinding.PlainColumn> plain = new LinkedHashMap<>();
         java.util.Set<String> twice = new java.util.HashSet<>();
         for (PropertyMapping pm : rcm.propertyMappings()) {
-            if (pm instanceof PropertyMapping.Column c && c.table().equals(main.table())
-                    && c.database().equals(main.database())) {
-                if (plain.put(c.propertyName(), c.column()) != null) {
-                    twice.add(c.propertyName());
+            java.util.Optional<DatabaseDefinition.ColumnDefinition> declared = pm instanceof PropertyMapping.Column c
+                    && c.table().equals(main.table()) && c.database().equals(main.database())
+                    ? table.flatMap(t -> t.columns().stream().filter(d -> d.name().equals(c.column())).findFirst())
+                    : java.util.Optional.empty();
+            if (declared.isPresent()) {
+                if (plain.put(pm.propertyName(), new MappingDefinition.ClassBinding.PlainColumn(declared.get().name(),
+                        declared.get().quoted())) != null) {
+                    twice.add(pm.propertyName());
                 }
             } else {
+                // a join, an expression, an enumeration's transform, another table's column or one the store does not
+                // declare: no plain column
                 twice.add(pm.propertyName());
             }
         }

@@ -37,6 +37,9 @@ print.toCSV	differs	$.message, +$.trace
 print.replace	differs	$.result.columns[0], $.result.rows (1/2 items), $.result.rows[0].values[0]
 print.toStringTyped	differs	$.message, +$.trace
 print.replaceOutsideFrom	differs	status 500/200, -$.code, -$.errorType, -$.message, -$.status, +$.builder, +$.result
+relation.tdsLiteral	differs	status 200/500, -$.builder, -$.result, +$.code, +$.message, +$.status, +$.trace
+relation.extendCopy	differs	$.builder.columns[0].type, $.builder.columns[1].type
+cell.enumeration	differs	$.builder.columns[0].type, -$.builder.columns[0].relationalType
 cell.floatNaN	same	
 cell.floatInfinity	same	
 cell.decimal	differs	$.result.rows[0].values[0]
@@ -107,6 +110,12 @@ activities.print.replace	differs	$[0].sql
 plan.print.replace	differs	$.rootExecutionNode._type, $.rootExecutionNode.executionNodes[0].resultColumns (2/1 items), $.rootExecutionNode.executionNodes[0].resultColumns[0].dataType, $.rootExecutionNode.executionNodes[0].resultColumns[0].label, $.rootExecutionNode.executionNodes[0].sqlQuery, $.rootExecutionNode.resultType._type, -$.rootExecutionNode.resultType.tdsColumns, +$.rootExecutionNode.resultType.dataType, +$.rootExecutionNode.resultSizeRange
 plan.print.toStringTyped	differs	$.message, +$.trace
 plan.print.replaceOutsideFrom	differs	status 500/200, -$.code, -$.errorType, -$.message, -$.status, +$._type, +$.authDependent, +$.rootExecutionNode, +$.serializer, +$.templateFunctions
+activities.relation.tdsLiteral	missing	the runner made no answer of this name
+plan.relation.tdsLiteral	differs	status 200/500, -$._type, -$.authDependent, -$.rootExecutionNode, -$.serializer, -$.templateFunctions, +$.code, +$.message, +$.status, +$.trace
+activities.relation.extendCopy	differs	$[0].sql
+plan.relation.extendCopy	differs	$.rootExecutionNode.executionNodes[0].sqlQuery, $.rootExecutionNode.resultType.tdsColumns[0].type, $.rootExecutionNode.resultType.tdsColumns[1].type
+activities.cell.enumeration	differs	$[0].sql
+plan.cell.enumeration	differs	$.rootExecutionNode.executionNodes[0].sqlQuery, -$.rootExecutionNode.resultType.tdsColumns[0].relationalType, $.rootExecutionNode.resultType.tdsColumns[0].type
 activities.cell.floatNaN	differs	$[0].sql
 plan.cell.floatNaN	differs	$.rootExecutionNode.executionNodes[0].sqlQuery
 activities.cell.floatInfinity	differs	$[0].sql

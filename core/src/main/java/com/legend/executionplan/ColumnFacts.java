@@ -293,7 +293,10 @@ public final class ColumnFacts {
 
     private static SqlDdl.@com.legend.base.Nullable ColumnType storedInSelect(SqlSelect s, String name,
             Map<String, SqlQuery> ctes) {
-        boolean star = false;
+        // a select of no projection is SELECT *: each of its source's columns passes through (2026-11-30, the edition
+        // program's step 8, part B: a limit's subselect is one, and the columns above it read none as stored until then
+        // -- pure/v1's net, relation.extendCopy, where legend-engine's plan types them by their store column)
+        boolean star = s.projections().isEmpty();
         for (SqlSelect.Projection p : s.projections()) {
             if (p.expr() instanceof SqlExpr.Star || p.expr() instanceof SqlExpr.StarExcept) {
                 star = true;

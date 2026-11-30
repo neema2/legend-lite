@@ -2,6 +2,8 @@
 # tab, its lambda's grammar; a '#' line is a comment. Read by the net (//core:edge_pure_v1) and by slice R's plan
 # oracle (//tools/engine-runner:pure_v1_oracle_test), so the two lists cannot drift (the orchestrator, 2026-11-18).
 # Moved here from the test's REQUESTS map, no request changed (B1 of the presentation program, 2026-11-19).
+# A line break inside a lambda (a #TDS literal's rows) is written U+21B5 (↵) and read as one by both readers
+# (2026-11-30).
 # raise.toOneOfEmpty (S0, 2026-11-18): a raise the edge checks in its own plan, a site with words; until then every
 # raise here was the database's own or a planning refusal, so the net pinned no planned site's words.
 tds	|#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->select(~[year, region])->sort([~year->ascending(), ~region->ascending()])->limit(2)->from(trades::h2::RT)
@@ -54,6 +56,11 @@ print.replace	|#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->select(~[year, region])
 # refused by name, never lite's own text at legend-engine's door
 print.toStringTyped	|#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->select(~[year, region])->limit(2)->from(trades::h2::RT)->toString(true)
 print.replaceOutsideFrom	|#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->select(~[year, region])->limit(2)->toString()->from(trades::h2::RT)->replace('A', 'B')
+# a builder's relational type: a #TDS literal's columns, an extend that copies a store column, a computed enumeration
+# (the review of the rulings' build, 2026-11-30: asked, not inferred)
+relation.tdsLiteral	|#TDS{↵id,name↵1,a↵2,b↵}#->from(trades::h2::RT)
+relation.extendCopy	|#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->limit(1)->extend(~r2: r|$r.region)->select(~[region, r2])->from(trades::h2::RT)
+cell.enumeration	|#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->limit(1)->extend(~k: r|trades::h2::Side.BUY)->select(~[k])->from(trades::h2::RT)
 cell.floatNaN	|#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->limit(1)->extend(~f: r|'NaN'->parseFloat())->select(~[f])->from(trades::h2::RT)
 cell.floatInfinity	|#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->limit(1)->extend(~f: r|'Infinity'->parseFloat())->select(~[f])->from(trades::h2::RT)
 cell.decimal	|#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->limit(1)->extend(~d: r|1.50D)->select(~[d])->from(trades::h2::RT)

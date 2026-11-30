@@ -314,7 +314,7 @@ On DuckDB, legend-engine planned 12 of the 15 requests; on H2, 13.
 
 ## 9. Values, prints and cell kinds asked, then answered (2026-11-30, the edition program's step 8, part B, items 8 and 9; BURNDOWN B11)
 
-The net's list grew by 27 requests (29 after the audit's fixes, 32 after the user's rulings of the same day) (`core/src/test/resources/edge/pure_v1_requests.tsv`, after `cell.strictDate`), each
+The net's list grew by 27 requests (29 after the audit's fixes, 32 after the user's rulings of the same day, 35 after their review) (`core/src/test/resources/edge/pure_v1_requests.tsv`, after `cell.strictDate`), each
 ASKED of legend-engine on H2 and DuckDB by this oracle before lite answered it (branch `claude/step8-b8-scalars`). Until
 then lite's execute refused every value by name ("execute: a SCALAR result's serialization is unprobed"), the `value`
 line of §4. What each side answers now (lite's net runs on H2; the DuckDB column is legend-engine's):
@@ -353,7 +353,7 @@ node (S199). Since the audit's fixes generatePlan of a lifted print plans the re
 lift is refused by name on both routes (S448). `activities.value.writtenString` and `.writtenBoolean` are `extra`:
 legend-engine sent a statement where lite folds.
 
-**After the user's rulings of 2026-11-30** (S447-S455): the plain read's label, the storeless answer and a computed column's relational type were built to match (`value.classRead*`, `storeless.*` and the `cell.*` builders are `same`; S451 and S454 removed); the rest ruled as recorded. The computed column's rule (READ: `TDSSelectQueryToTDSResultType` and `inferSourceDataType`, `relationalMappingExecution.pure`:72-117, 878-902) applies to every column lite's plan states no store for, a `#TDS` literal's too (PCT's relation answers, the edge net's recordings moved with it); a `#TDS` literal's builder was not asked of legend-engine (a request is one line, a `#TDS` literal several).
+**After the user's rulings of 2026-11-30** (S447-S455): the plain read's label, the storeless answer and a computed column's relational type were built to match (`value.classRead*`, `storeless.*` and the `cell.*` builders are `same`; S451 and S454 removed); the rest ruled as recorded. The computed column's rule (READ: `TDSSelectQueryToTDSResultType` and `inferSourceDataType`, `relationalMappingExecution.pure`:72-117, 878-902) applies to every column lite's plan states no store for, a `#TDS` literal's too (PCT's relation answers, the edge net's recordings moved with it); a `#TDS` literal's builder could not be asked: legend-engine's pure/v1 refuses the literal while planning it (`relation.tdsLiteral`, asked after the review of the rulings' build with a line break written U+21B5 in the one-line form; S457). The same review's asks: an extend that copies a store column keeps the store's spelling on both sides (`relation.extendCopy`; lite's provenance read a `SELECT *` subselect's columns as computed until then, fixed in `ColumnFacts.storedInSelect`); a computed enumeration's builder is legend-engine's enumeration path and no relational type (`cell.enumeration`; S456).
 
 **Found on the way, legend-engine's own:** its relational `toString()` of a relation casts the first column only on H2
 and fails on DuckDB; its `map` over a store accessor fails to compile; its H2 Float division answers a DECFLOAT. Each is

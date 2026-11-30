@@ -78,18 +78,31 @@ public final class EngineAnswers {
      *  ({@link PureV1Writer#bare}); a relation, a graph fetch and a program that writes refused by name before anything
      *  is sent, legend-engine's answer of each unasked. */
     public static ResultSink bare(java.io.Writer out) {
-        return new Planned((plan, execution) -> switch (plan.answerShape()) {
-            case VALUE -> {
-                if (plan.writes()) {
-                    throw new com.legend.error.NotImplementedException("execute: a program that writes, with no store:"
-                            + " legend-engine's answer of it is unprobed");
-                }
-                yield PureV1Writer.bare(out);
+        return new Planned((plan, execution) -> {
+            String refused = storelessRefusal(plan);
+            if (refused != null) {
+                throw new com.legend.error.NotImplementedException(refused);
             }
-            case RELATION, OBJECTS -> throw new com.legend.error.NotImplementedException("execute: a query with no"
-                    + " store answering a " + plan.answerShape() + ": legend-engine's answer of it is unprobed");
+            return PureV1Writer.bare(out);
         }, "the engine's storeless answer");
     }
+
+    /** Why a storeless query's {@code plan} has no answer at legend-engine's door, or null: a relation's, a graph
+     *  fetch's and a program that writes are unasked of legend-engine. The one rule execute's receiver and generatePlan
+     *  both read (one request, one program: the review of the rulings' build, 2026-11-30, S2). */
+    public static @com.legend.base.Nullable String storelessRefusal(ExecutionPlan plan) {
+        if (plan.answerShape() != ExecutionPlan.TdsResult.Shape.VALUE) {
+            return "execute: a query with no store answering a " + plan.answerShape()
+                    + ": legend-engine's answer of it is unprobed";
+        }
+        return plan.writes() ? "execute: a program that writes, with no store: legend-engine's answer of it is unprobed"
+                : null;
+    }
+
+    /** Why a storeless query that ends in a print has no answer at legend-engine's door: its answer (legend-engine's own
+     *  Java's) is unasked. */
+    public static final String STORELESS_PRINT = "execute: a print at the end of a query with no store: legend-engine's"
+            + " answer of it is unprobed";
 
     /** legend-engine's Arrow answer onto {@code out}: a relation under the envelope's metadata, a date's text in
      *  legend-pure's form ({@link Presenter#LEGEND_PURE}); a graph fetch and a value refused. */

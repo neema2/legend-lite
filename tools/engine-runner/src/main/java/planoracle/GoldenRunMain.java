@@ -170,7 +170,9 @@ public final class GoldenRunMain
             {
                 throw new IllegalArgumentException("a request line is name TAB lambda: " + l);
             }
-            out.add(new String[] {l.substring(0, tab), l.substring(tab + 1)});
+            // a line break inside a lambda (a #TDS literal's rows) is written U+21B5 in the one-line form (2026-11-30);
+            // the net's reader (PureV1EdgeGoldenTest.requests) reads it the same way
+            out.add(new String[] {l.substring(0, tab), l.substring(tab + 1).replace('\u21B5', '\n')});
         }
         return out;
     }

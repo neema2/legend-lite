@@ -22,6 +22,13 @@ import java.util.Set;
 // @SpellingArm methods alone (EdgeSpellingHookTest; phase D's D1.0, 2026-11-12; noted 2026-11-15, the D part 1 audit)
 public class DuckDb extends AnsiSqlRenderer {
 
+    /** {@inheritDoc} As written: DuckDB keeps an unquoted identifier's case (ASKED of legend-engine's DuckDB:
+     *  {@code select "root".region ...} is labelled {@code region}). */
+    @Override
+    public final java.util.Optional<String> bareNameLabel(String name) {
+        return java.util.Optional.of(name);
+    }
+
     @Override
     protected String product() {
         return "DuckDB";

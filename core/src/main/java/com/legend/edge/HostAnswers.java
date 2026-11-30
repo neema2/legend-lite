@@ -125,7 +125,9 @@ public final class HostAnswers {
                 || element instanceof com.legend.compiler.element.type.Type.PrecisionDecimal) {
             String type = com.legend.plan.PureSpelling.typePath(element);
             if (VALUE_TYPES.contains(type)) {
-                return new PureV1Writer.ValueAnswer(shape.name(), type, null, plainColumn(query));
+                com.legend.model.MappingDefinition.ClassBinding.PlainColumn plain = plainColumn(query);
+                return new PureV1Writer.ValueAnswer(shape.name(), type, null, plain == null ? null : plain.name(),
+                        plain != null && plain.quoted());
             }
         }
         return new PureV1Writer.ValueAnswer(shape.name(), null, "execute: a " + shape + " result of "
@@ -142,7 +144,8 @@ public final class HostAnswers {
      * labelled so only where lite's statement reads that column. Anything else -- a computation, a join, an included or
      * a union's mapping, a relation's map -- is labelled {@code value}.
      */
-    private static @com.legend.base.Nullable String plainColumn(com.legend.TypedQuery query) {
+    private static com.legend.model.MappingDefinition.ClassBinding.@com.legend.base.Nullable PlainColumn plainColumn(
+            com.legend.TypedQuery query) {
         List<com.legend.compiler.spec.typed.TypedSpec> body = query.body();
         if (!(body.get(body.size() - 1) instanceof com.legend.compiler.spec.typed.TypedFrom from)
                 || from.mapping().isEmpty()
@@ -157,11 +160,9 @@ public final class HostAnswers {
         }
         // the compiled mapping's one binding of the class (Phase E's stamp of its plain columns: the reach-back razor,
         // docs/LEGACY_MAPPING_REACHBACK_CENSUS.md -- never the parse artifact)
-        com.legend.model.MappingDefinition mapping =
-                query.context().findMapping(from.mapping().get().fullPath()).orElse(null);
-        if (mapping == null) {
-            return null;
-        }
+        String mappingPath = from.mapping().get().fullPath();
+        com.legend.model.MappingDefinition mapping = query.context().findMapping(mappingPath).orElseThrow(() ->
+                new IllegalStateException("not reached: a typed query's mapping " + mappingPath + " is the model's"));
         List<com.legend.model.MappingDefinition.ClassBinding> sets =
                 mapping.classBindingsWithIncludes(cls.fqn(), query.context()::findMapping);
         if (sets.size() != 1 || !(sets.get(0) instanceof com.legend.model.MappingDefinition.ClassBinding.Relational set)) {
@@ -222,7 +223,9 @@ public final class HostAnswers {
             return PureV1Writer.ColumnType.refused(
                     java.util.Objects.requireNonNull(refused.getMessage(), "the refusal names its type"));
         }
-        return PureV1Writer.ColumnType.spelled(tds, relational);
+        return type instanceof com.legend.compiler.element.type.Type.EnumType
+                ? PureV1Writer.ColumnType.spelledEnumeration(tds, relational)
+                : PureV1Writer.ColumnType.spelled(tds, relational);
     }
 
     /** THE EDGE'S TABLE OF LEGEND-PURE'S WORDS of the raise sites {@code statement} declares in {@code plan}, kept
@@ -516,6 +519,11 @@ public final class HostAnswers {
         com.legend.compiler.element.ModelContext ctx = com.legend.Compiler.compileModel(model);
         // legend-engine's meaning at this door too, as at pure/v1's execute (B3 step 5a's review, M2, 2026-11-25)
         com.legend.TypedQuery query = EngineComparisons.query(ctx, lambda);
+        if (ExecuteInputs.runtimeOrNone(request, query) == null && ExecuteInputs.readsNoStore(query)) {
+            // a storeless query runs on the server's storeless runtime, a model the host does not serve
+            throw new com.legend.error.NotImplementedException("a host runs the models it serves, and a query with"
+                    + " no store runs on legend-lite's server's storeless runtime; legend-lite's server runs it");
+        }
         String runtime = runtimeOf(request, query);
         return new Hosted(query, runtime);
     }
@@ -528,8 +536,12 @@ public final class HostAnswers {
                 com.legend.plan.PureSpelling.relationColumns(plan.rootType());
         for (int i = 0; i < typed.size(); i++) {
             // a computed column (no store fact) by legend-engine's rule for one (PureV1Writer.builderRelational)
-            columns.add(builderColumn(typed.get(i).name(), typed.get(i).type(),
-                    i >= plan.columns().size() || plan.columns().get(i).store() == null));
+            if (i >= plan.columns().size()) {
+                // the Arrow half plans a statement that answers its columns (a keyed plan is refused above)
+                throw new IllegalStateException("not reached: the plan states " + plan.columns().size()
+                        + " columns for " + typed.size());
+            }
+            columns.add(builderColumn(typed.get(i).name(), typed.get(i).type(), plan.columns().get(i).store() == null));
         }
         Map<String, Object> builder = new LinkedHashMap<>();
         builder.put("_type", "tdsBuilder");
@@ -543,8 +555,11 @@ public final class HostAnswers {
         Map<String, Object> col = new LinkedHashMap<>();
         col.put("name", name);
         col.put("type", UpstreamRelationType.tdsTypePath(type));
-        col.put("relationalType", PureV1Writer.builderRelational(PureV1Writer.ColumnType.spelled(
-                UpstreamRelationType.tdsTypePath(type), UpstreamRelationType.relationalSpelling(type)), computed));
+        PureV1Writer.ColumnType spelled = columnType(type);
+        if (spelled.refusal() != null) {
+            throw new com.legend.error.NotImplementedException(spelled.refusal());
+        }
+        col.put("relationalType", PureV1Writer.builderRelational(spelled, computed));
         return col;
     }
 

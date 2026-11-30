@@ -109,39 +109,60 @@ public final class ExecuteInputs {
     }
 
     /**
-     * THE STORELESS RUNTIME the pure/v1 door gives a query that names none (the user's ruling of 2026-11-30 on S451:
-     * "for the |1+1 case can we not use the "platform" configured duckdb to do the same?"): an empty database bound to
-     * the in-process DuckDB the connectors declare for a storeless session ({@code exec.DuckDbConnector
-     * .storelessDeclaration}, {@code specification: DuckDB { }}: {@code jdbc:duckdb:}), as the test harnesses run a
-     * storeless query ({@code testbackend.StorelessRuntime}) and as legend-engine's own test adapters give one a
-     * runtime. The DOOR chooses it: the request's model is given these three elements, and the query is planned on
-     * this runtime as on any declared one -- nothing in the planner knows a door; the database computes the value,
-     * where legend-engine computes it in Java it generates (S199). Its elements live in a package of the edge's own.
+     * THE STORELESS RUNTIME the pure/v1 door gives a query that names none and reads no store (the user's ruling of
+     * 2026-11-30: "for the |1+1 case can we not use the "platform" configured duckdb to do the same?"): a runtime that
+     * binds model data alone -- an empty class's JSON, never read -- so the query executes on the PLATFORM's own
+     * engine, the in-process DuckDB a model-data runtime runs on ({@code Compiler.executesOn}'s {@code Target.Platform},
+     * register S27): a database filled with nothing and keyed by the model's stores alone, never the project's own
+     * database its Data elements fill (the review of the rulings' build, 2026-11-30, S1). The DOOR chooses it: the
+     * request's model is given these elements, and the query is planned on this runtime as on any other -- nothing in
+     * the planner knows a door; the database computes the value, where legend-engine computes it in Java it generates
+     * (S199). Its elements live in a package of the edge's own.
      */
     public static final String STORELESS_RUNTIME = "lite::edge::storeless::Runtime";
 
-    /** The storeless runtime's three elements in the model's grammar ({@link #STORELESS_RUNTIME}). */
+    /** The storeless runtime's elements in the model's grammar ({@link #STORELESS_RUNTIME}). */
     static final String STORELESS_ELEMENTS = """
 
-            ###Relational
-            Database lite::edge::storeless::Store ( )
+            ###Pure
+            Class lite::edge::storeless::Nothing
+            {
+            }
 
             ###Connection
-            RelationalDatabaseConnection lite::edge::storeless::Connection
+            JsonModelConnection lite::edge::storeless::Connection
             {
-              store: lite::edge::storeless::Store;
-              type: DuckDB;
-              specification: DuckDB { };
-              auth: Test;
+              class: lite::edge::storeless::Nothing;
+              url: 'data:application/json,[]';
             }
 
             ###Runtime
             Runtime lite::edge::storeless::Runtime
             {
               mappings: [];
-              connections: [ lite::edge::storeless::Store: [ session: lite::edge::storeless::Connection ] ];
+              connections: [ ModelStore: [ data: lite::edge::storeless::Connection ] ];
             }
             """;
+
+    /**
+     * Whether {@code query} reads no store (the review of the rulings' build, 2026-11-30, S3): its typed statements
+     * hold no table's accessor, no class's extent and no call of a user's function (whose body may read one) -- the one
+     * kind of query the door gives the storeless runtime; any other query that names no runtime keeps
+     * {@link #runtimeOf}'s refusal by name.
+     */
+    static boolean readsNoStore(com.legend.TypedQuery query) {
+        java.util.ArrayDeque<com.legend.compiler.spec.typed.TypedSpec> work = new java.util.ArrayDeque<>(query.body());
+        while (!work.isEmpty()) {
+            com.legend.compiler.spec.typed.TypedSpec n = work.poll();
+            if (n instanceof com.legend.compiler.spec.typed.TypedTableReference
+                    || n instanceof com.legend.compiler.spec.typed.TypedGetAll
+                    || n instanceof com.legend.compiler.spec.typed.TypedUserCall) {
+                return false;
+            }
+            work.addAll(n.children());
+        }
+        return true;
+    }
 
     /** {@code model} with the storeless runtime's elements ({@link #STORELESS_RUNTIME}): a text's code with their text,
      *  a model's records with theirs, parsed by the one parse door. */

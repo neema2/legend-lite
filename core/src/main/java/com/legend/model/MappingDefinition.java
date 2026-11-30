@@ -268,7 +268,7 @@ public record MappingDefinition(
                 RelationalSource source,
                 List<AggregateViewFacts> aggregateViews,
                 java.util.Map<String, List<String>> propertyPins,
-                java.util.Map<String, String> plainColumns) implements ClassBinding {
+                java.util.Map<String, PlainColumn> plainColumns) implements ClassBinding {
 
             /** A binding that stamps no plain column ({@code plainColumns} empty): a view's, a function form's. */
             public Relational(String classFqn, @com.legend.base.Nullable String setId,
@@ -302,7 +302,8 @@ public record MappingDefinition(
         /* plainColumns (the edition program's step 8, part B, items 8 and 9; the user's ruling of 2026-11-30 on
          * register S447, "how complex/expensive is it to match the column name"): the set's own property mappings that
          * read one column of its main table as they are ({@code prop: [DB]T.col}, no join, no expression, no
-         * enumeration's transform), property -> the column's name as the store declares it. A CLOSED FACT stamped at
+         * enumeration's transform), property -> the column's name as the store declares it and whether the store
+         * declares it quoted ({@link PlainColumn}). A CLOSED FACT stamped at
          * Phase E beside propertyPins (the reach-back razor, docs/LEGACY_MAPPING_REACHBACK_CENSUS.md: a consumer reads
          * it, never the parse artifact): legend-engine's pure/v1 answer labels a value that reads such a property by
          * that column (its SQL selects it unaliased), which the compatibility edge spells (HostAnswers). */
@@ -312,6 +313,15 @@ public record MappingDefinition(
          * FACT read at query time — a pinned navigation lives only when
          * its set is a leaf of the target class under the QUERIED mapping
          * (engine R6; the un-routed thread of a union never matches). */
+        /** A plain column a set's property reads (ClassBinding.Relational.plainColumns): its {@code name} as the store
+         * declares it, bare, and whether the store declares it {@code quoted} (a spelling SQL keeps, no folding:
+         * {@code DatabaseDefinition.ColumnDefinition.quoted}). */
+        record PlainColumn(String name, boolean quoted) {
+            public PlainColumn {
+                Objects.requireNonNull(name, "name");
+            }
+        }
+
         /** An AggregationAware main set's view FACTS (the engine's
          * AggregateSpecification, stamped on the compiled binding — the
          * router matches a query's project paths against them): the

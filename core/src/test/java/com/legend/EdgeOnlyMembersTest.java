@@ -160,19 +160,24 @@ class EdgeOnlyMembersTest {
             // re-ruled READ_API by the orchestrator (2026-11-18, on E-SQL's five): MappingDefinition's enum and
             // AggregationAware facts are lite's own model facts, read by the edge (stamped at phase E; no reach-back
             // growth) -- the J40.MappingDefinition line goes
-            // 2026-11-30 (the edition program's step 8, part B, items 8 and 9; the user's ruling of that day on register
-            // S447, "how complex/expensive is it to match the column name": the plain read matched): a relational set's
-            // plain columns, lite's own mapping fact stamped at phase E (the reach-back razor: no findLegacyMapping
-            // growth), read by the edge to label a value's plain read as legend-engine labels it
+            // 2026-11-30 (the edition program's step 8, part B, items 8 and 9): the orchestrator's classification, as
+            // READ_API, of the facts the user's ruling on register S447 ("how complex/expensive is it to match the
+            // column name": the plain read matched) reads -- a relational set's plain columns, lite's own mapping fact
+            // stamped at phase E (the reach-back razor: no findLegacyMapping growth), with each one's name and whether
+            // the store quotes it, and a dialect's statement of the label its database reports for a bare name; read
+            // by the edge alone, to label a value's plain read as legend-engine labels it
             Map.entry("com.legend.model.MappingDefinition$ClassBinding$Relational#plainColumns()",
                     "2026-11-30: lite's mapping's own plain-column fact, stamped at phase E, read by the edge's value"
-                            + " label (part B, items 8 and 9; the user's ruling on S447)"),
-            // 2026-11-30 (the same ruling): the label a database reports for a column its SQL selects by a bare name, a
-            // dialect's fact (H2's upper case, which H2's own passes read through its override); asked through the
-            // interface by the edge alone
+                            + " label (part B, items 8 and 9; the orchestrator's classification for the user's S447 ruling)"),
+            Map.entry("com.legend.model.MappingDefinition$ClassBinding$PlainColumn#name()",
+                    "2026-11-30: a plain column's name as the store declares it, read by the edge's value label (the"
+                            + " orchestrator's classification for the user's S447 ruling)"),
+            Map.entry("com.legend.model.MappingDefinition$ClassBinding$PlainColumn#quoted()",
+                    "2026-11-30: whether the store quotes a plain column, read by the edge's value label (the"
+                            + " orchestrator's classification for the user's S447 ruling)"),
             Map.entry("com.legend.sql.dialect.SqlDialect#bareNameLabel(java.lang.String)",
-                    "2026-11-30: a dialect's fact, the label its database reports for a bare name, read by the edge's"
-                            + " value label (part B, items 8 and 9; the user's ruling on S447)"),
+                    "2026-11-30: a dialect's statement of the label its database reports for a bare name, read by the"
+                            + " edge's value label (the orchestrator's classification for the user's S447 ruling)"),
             Map.entry("com.legend.model.MappingDefinition$EnumColumn#column()",
                     "2026-11-18: lite's mapping's own enum-mapping fact, read by the edge's plan text (the orchestrator's ruling on E-SQL's five)"),
             Map.entry("com.legend.model.MappingDefinition$EnumColumn#enumMappingId()",

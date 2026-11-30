@@ -273,8 +273,8 @@ public final class PureV1Routes {
                 com.legend.TypedQuery typed = EngineComparisons.query(ctx, lambda);
                 // a storeless query (no runtime named, none bound): planned below, on the storeless runtime, as
                 // execute runs it (one request, one program; the user's ruling of 2026-11-30 on the storeless case)
-                return ExecuteInputs.runtimeOrNone(request, typed) == null ? java.util.Optional.<String>empty()
-                        : java.util.Optional.of(planned(request, input, typed, null));
+                return ExecuteInputs.runtimeOrNone(request, typed) == null && ExecuteInputs.readsNoStore(typed)
+                        ? java.util.Optional.<String>empty() : java.util.Optional.of(planned(request, input, typed, null));
             });
             if (planned.isPresent()) {
                 return planned.get();
@@ -295,8 +295,19 @@ public final class PureV1Routes {
         // a relation's print the door does not lift is refused by name, as execute refuses it
         refuseAnUnliftedPrint(typed);
         PrintedRelations.Lifted lifted = PrintedRelations.lift(typed);
+        if (lifted != null && runtime != null) {
+            // a storeless print: refused as execute refuses it
+            throw new com.legend.error.NotImplementedException(EngineAnswers.STORELESS_PRINT);
+        }
         com.legend.TypedQuery query = lifted != null ? lifted.relation() : typed;
         String on = runtime != null ? runtime : runtimeOf(request, query);
+        if (runtime != null) {
+            // a storeless query's shapes legend-engine's answer of is unasked: refused as execute refuses them
+            String refused = EngineAnswers.storelessRefusal(query.executionPlan(on, java.util.Set.of(), PureText.PURE_V1));
+            if (refused != null) {
+                throw new com.legend.error.NotImplementedException(refused);
+            }
+        }
         // a value the program wrote and folds (a String or Boolean literal, a model's DDL text): upstream's own
         // constant node (M5, the user's ruling); a diagnostic's (print) stays refused below, as upstream refuses
         // it (S128); a value the database computes (|1+1) is a statement, below
@@ -332,13 +343,19 @@ public final class PureV1Routes {
             Json.Obj request = request(body);
             LambdaFunction lambda = ProtocolReader.lambda(
                     boundParameters(request.getObj("function"), request.getArrOr("parameterValues", null)));
-            // the model compiled ONCE (leg 8 step 3; a host that holds models answers over the one it holds for the
-            // text), and the query typed once, here: the runner plans and runs it
+            // the model compiled once (leg 8 step 3; a host that holds models answers over the one it holds for the
+            // text), and the query typed once, here: the runner plans and runs it -- a storeless query's model a second
+            // time, with the storeless runtime the door gives it (below)
             ModelInput input = ModelInput.of(request.getObj("model"));
             java.util.Optional<String> answered = input.with(models, model -> {
                 com.legend.TypedQuery query = EngineComparisons.query(model, lambda);
                 String runtime = ExecuteInputs.runtimeOrNone(request, query);
-                // a storeless query (no runtime named, none bound): answered below, on the storeless runtime
+                if (runtime == null && !ExecuteInputs.readsNoStore(query)) {
+                    // a query that reads a store and names no runtime: refused by name, as before
+                    runtime = runtimeOf(request, query);
+                }
+                // a storeless query (no runtime named, none bound, no store read): answered below, on the storeless
+                // runtime
                 return runtime == null ? java.util.Optional.<String>empty()
                         : java.util.Optional.of(executed(query, runtime, runner, false));
             });
@@ -368,8 +385,7 @@ public final class PureV1Routes {
             if (lifted != null) {
                 if (storeless) {
                     // legend-engine's answer of a storeless print (its own Java's) has not been asked
-                    throw new com.legend.error.NotImplementedException("execute: a print at the end of a query with no"
-                            + " store: legend-engine's answer of it is unprobed");
+                    throw new com.legend.error.NotImplementedException(EngineAnswers.STORELESS_PRINT);
                 }
                 if (lifted.written() != null) {
                     // this door lifts a relation's print alone (lift with no values), never a literal's,
@@ -447,6 +463,11 @@ public final class PureV1Routes {
                     boundParameters(request.getObj("function"), request.getArrOr("parameterValues", null)));
             return ModelInput.of(request.getObj("model")).with(models, model -> {
                 com.legend.TypedQuery query = EngineComparisons.query(model, lambda);
+                if (ExecuteInputs.runtimeOrNone(request, query) == null && ExecuteInputs.readsNoStore(query)) {
+                    // a storeless query answers a value, which ARROW_IPC does not (the JSON route answers it)
+                    throw new com.legend.error.NotImplementedException("execute: a query with no store under"
+                            + " ARROW_IPC: its value is answered in the default JSON");
+                }
                 String runtime = runtimeOf(request, query);
                 try {
                     runner.run(query, runtime, new com.legend.result.Output.Rows(EngineAnswers.arrow(out, facts(query))));
@@ -476,7 +497,14 @@ public final class PureV1Routes {
             var c = typed.get(i);
             // the engine spells a PASS-THROUGH column's physical type in resultColumns, a computed one's as "": the
             // plan's store fact (docs/PLAN_PATH_PROGRAM_2026_10_17.md §3), by provenance over the lowered query
-            com.legend.sql.SqlDdl.ColumnType store = i < plan.columns().size() ? plan.columns().get(i).store() : null;
+            // a keyed plan (a pivot whose columns the data names) states no columns: its provenance unknown, each
+            // column spelled by the general map, as before (not the computed rule); any other plan states every column
+            boolean keyed = plan.plan().root() instanceof com.legend.executionplan.ExecutionPlan.Keyed;
+            if (!keyed && i >= plan.columns().size()) {
+                throw new IllegalStateException("not reached: the plan states " + plan.columns().size()
+                        + " columns for " + typed.size());
+            }
+            com.legend.sql.SqlDdl.ColumnType store = keyed ? null : plan.columns().get(i).store();
             Map<String, Object> col = new LinkedHashMap<>();
             col.put("enumMapping", Map.of());
             col.put("name", c.name());
@@ -484,9 +512,12 @@ public final class PureV1Routes {
             // VARCHAR(32) store column's is VARCHAR(1024)), a computed column's by legend-engine's rule for one
             // (PureV1Writer.builderRelational: a String VARCHAR(8192), an Integer BIGINT; the user's ruling of
             // 2026-11-30 on the computed column's type, register S454 until then); the physical type rides resultColumns below
-            col.put("relationalType", PureV1Writer.builderRelational(PureV1Writer.ColumnType.spelled(
-                    UpstreamRelationType.tdsTypePath(c.type()), UpstreamRelationType.relationalSpelling(c.type())),
-                    store == null));
+            col.put("relationalType", keyed ? UpstreamRelationType.relationalSpelling(c.type())
+                    : PureV1Writer.builderRelational(c.type() instanceof com.legend.compiler.element.type.Type.EnumType
+                            ? PureV1Writer.ColumnType.spelledEnumeration(UpstreamRelationType.tdsTypePath(c.type()),
+                                    UpstreamRelationType.relationalSpelling(c.type()))
+                            : PureV1Writer.ColumnType.spelled(UpstreamRelationType.tdsTypePath(c.type()),
+                                    UpstreamRelationType.relationalSpelling(c.type())), store == null));
             col.put("type", UpstreamRelationType.tdsTypePath(c.type()));
             tdsColumns.add(col);
             Map<String, Object> rc = new LinkedHashMap<>();
@@ -649,7 +680,9 @@ public final class PureV1Routes {
      */
     /** The connection fields a plan does not carry (measured, 4.145.0). */
     private static final java.util.Set<String> NOT_IN_A_PLAN =
-            java.util.Set.of("databaseType", "sourceInformation", "elementSourceInformation");
+            // (classSourceInformation: a model-data connection's class's source span -- the storeless runtime's, the
+            // plan of a query with no store, 2026-11-30 -- source information as the others, never a plan's)
+            java.util.Set.of("databaseType", "sourceInformation", "elementSourceInformation", "classSourceInformation");
 
     static Map<String, Object> connectionOf(com.legend.protocol.Protocol.PureModelContextData model, String runtime,
             @com.legend.base.Nullable String store) {

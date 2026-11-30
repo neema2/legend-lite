@@ -97,7 +97,8 @@ out of the product core, the print rule's carrier with them. Two things from 202
    column per row on H2 and fails on DuckDB). Arrow keeps refusing a value by name. After the user's rulings of
    2026-11-30: a query with no store runs on the storeless runtime (lite's in-process DuckDB) and is answered bare, as
    legend-engine answers it; a mapped property's plain read is labelled as legend-engine labels it; the rows S447-S455
-   ruled (S451 and S454 removed, their differences gone).
+   ruled (S451 and S454 removed, their differences gone). Their review (2026-11-30): a storeless query runs on the
+   platform's own engine, filled with nothing; S456 and S457 drafted for the user's word.
 9. **`pure/v1`'s answers side by side with a running legend-engine.** The server's legend-engine answers (a table, a
    graph fetch's objects, each cell kind: a Float, a NaN, a Decimal, a date, a date-time) are written in Java at the
    edge as legend-engine's serializer writes them, READ from its source and pinned by lite's own recording

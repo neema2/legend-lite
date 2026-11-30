@@ -43,7 +43,7 @@ public final class PureV1Writer implements ResultSink {
     /** A column's type as the engine's TDS builder spells it ({@code type}, {@code relationalType}), or why the engine
      *  has no spelling of it ({@code refusal}, raised where the column is answered). */
     public record ColumnType(@com.legend.base.Nullable String type, @com.legend.base.Nullable String relationalType,
-            @com.legend.base.Nullable String refusal) {
+            @com.legend.base.Nullable String refusal, boolean enumeration) {
         public ColumnType {
             if ((refusal == null) == (type == null || relationalType == null)) {
                 throw new IllegalArgumentException("a column type is its two spellings or a refusal, not both");
@@ -51,11 +51,16 @@ public final class PureV1Writer implements ResultSink {
         }
 
         public static ColumnType spelled(String type, String relationalType) {
-            return new ColumnType(type, relationalType, null);
+            return new ColumnType(type, relationalType, null, false);
+        }
+
+        /** An enumeration's spelling ({@link #builderRelational} leaves it as it is). */
+        public static ColumnType spelledEnumeration(String type, String relationalType) {
+            return new ColumnType(type, relationalType, null, true);
         }
 
         public static ColumnType refused(String why) {
-            return new ColumnType(null, null, why);
+            return new ColumnType(null, null, why, false);
         }
     }
 
@@ -87,17 +92,21 @@ public final class PureV1Writer implements ResultSink {
      * {@link #valueLabel}).
      */
     public record ValueAnswer(String shape, @com.legend.base.Nullable String type,
-            @com.legend.base.Nullable String refusal, @com.legend.base.Nullable String plainColumn) {
+            @com.legend.base.Nullable String refusal, @com.legend.base.Nullable String plainColumn,
+            boolean plainQuoted) {
         public ValueAnswer {
             java.util.Objects.requireNonNull(shape, "shape");
             if ((type == null) == (refusal == null)) {
                 throw new IllegalArgumentException("a value's answer is its type or a refusal, not both");
             }
+            if (plainColumn == null && plainQuoted) {
+                throw new IllegalArgumentException("a value that reads no plain column has no quoted column");
+            }
         }
 
         /** A value's answer that is no mapped property's plain read. */
         public ValueAnswer(String shape, @com.legend.base.Nullable String type, @com.legend.base.Nullable String refusal) {
-            this(shape, type, refusal, null);
+            this(shape, type, refusal, null, false);
         }
     }
 
@@ -131,15 +140,21 @@ public final class PureV1Writer implements ResultSink {
      * as the database reports an unquoted identifier: ASKED, H2 folds it to upper case ({@code REGION}, {@code YEAR}),
      * DuckDB keeps it ({@code region}, {@code year}). Lite labels such a value so -- the plain read the door sees
      * ({@link ValueAnswer#plainColumn}) that the plan states a store for ({@code column.store()}: lite's statement reads
-     * that column, not a computation of it) -- the column's name as the database labels a name its SQL selects bare
-     * ({@code bareNameLabel}: the plan's database's dialect's, {@code PureText.bareNameLabel}: H2 folds it to upper case,
-     * the others keep it, their folding not asked of legend-engine); any other value is labelled {@code value}, the name
-     * lite's own statement gives it (S447).
+     * that column, not a computation or a cast of it) -- a quoted column's name as written, a bare one as the database
+     * labels a name its SQL selects bare ({@code bareNameLabel}: the plan's database's dialect's,
+     * {@code PureText.bareNameLabel}: H2 folds it to upper case, DuckDB keeps it; any other database's labelling not
+     * asked of legend-engine, so no label stated); any other value is labelled {@code value}, the name lite's own
+     * statement gives it (S447).
      */
     public static String valueLabel(ValueAnswer value, ExecutionPlan.Column column,
-            java.util.function.UnaryOperator<String> bareNameLabel) {
+            java.util.function.Function<String, java.util.Optional<String>> bareNameLabel) {
         String plain = value.plainColumn();
-        return plain == null || column.store() == null ? VALUE_COLUMN : bareNameLabel.apply(plain);
+        if (plain == null || column.store() == null) {
+            return VALUE_COLUMN;
+        }
+        // a quoted column's name is reported as written; a bare one as the database labels it, where its dialect states
+        // that (H2 and DuckDB, asked), else `value`
+        return value.plainQuoted() ? plain : bareNameLabel.apply(plain).orElse(VALUE_COLUMN);
     }
 
     /** The one column a value's answer carries, named as the plan names it ({@code ExecutionPlan.TdsResult}: a value's
@@ -246,7 +261,9 @@ public final class PureV1Writer implements ResultSink {
      */
     static String builderRelational(ColumnType t, boolean computed) {
         String general = java.util.Objects.requireNonNull(t.relationalType(), "a spelled column's relational type");
-        if (!computed) {
+        if (!computed || t.enumeration()) {
+            // a stored column, and an enumeration's (whose builder lite writes as a String, an enumeration-mapped
+            // property's as legend-engine does; a computed one's legend-engine writes otherwise, register S456)
             return general;
         }
         return switch (java.util.Objects.requireNonNull(t.type(), "a spelled column's type")) {

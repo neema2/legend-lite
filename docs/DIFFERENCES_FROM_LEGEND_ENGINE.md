@@ -790,5 +790,14 @@ legend-engine writes no check for these, so the database answers. Lite raises Pu
     500 COMPILATION; the sentence is lite's own (S453);
   - the trace comment: legend-engine sends none on a statement that reads no table (`select TIMESTAMP'...'`); lite
     sends it on every statement (S455).
+- **Recorded, for the user's word:**
+  - a computed enumeration column's builder: legend-engine writes its type as the enumeration's path and no relational
+    type (and its DuckDB SQL fails); lite writes `String` and `VARCHAR(1024)`, as for an enumeration-mapped property
+    (S456);
+  - a `#TDS` literal relation: legend-engine's pure/v1 refuses it while planning it; lite answers its rows (S457).
+- **A value's label on other databases:** lite labels a plain read as legend-engine does on H2 and DuckDB, the two
+  asked; on any other database it answers `value` (S447).
+- **A query with no store but that calls a function of yours, or reads a class or a table without naming a runtime,**
+  is refused by name ("no runtime"); a query with no store at all runs on lite's in-process engine.
 - **What to do:** read a computed value's answer by its rows, not by its column's label. A client that parses the
   relational frame for a written String or Boolean under `->from` reads a bare value from lite.
