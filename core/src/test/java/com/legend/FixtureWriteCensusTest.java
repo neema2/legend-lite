@@ -130,7 +130,9 @@ class FixtureWriteCensusTest {
             Map.entry("core/src/test/java/com/legend/exec/Phase1AuditTest.java", 1),
             Map.entry("core/src/test/java/com/legend/exec/PlanRunnerTest.java", 1),
             Map.entry("core/src/test/java/com/legend/exec/RowLoadH2Test.java", 1),
-            Map.entry("core/src/test/java/com/legend/exec/TaggedListTest.java", 2),
+            // 2026-11-30, step 9's S4: the row moved with its file's fixture -- TaggedListTest split by door, and its two
+            // writes are the test runner's half's alone (the product's half reads no table)
+            Map.entry("core/src/test/java/com/legend/exec/TaggedListProgramTest.java", 2),
             Map.entry("core/src/test/java/com/legend/integration/AbstractDatabaseTest.java", 4),
             Map.entry("core/src/test/java/com/legend/integration/CypherIslandIntegrationTest.java", 9),
             Map.entry("core/src/test/java/com/legend/integration/DuckDBIntegrationTest.java", 247),

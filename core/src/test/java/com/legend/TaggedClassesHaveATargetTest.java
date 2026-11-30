@@ -333,7 +333,9 @@ class TaggedClassesHaveATargetTest {
             throw new IllegalStateException("core_tests_lib's srcs are not glob([\"src/test/java/**/*.java\"], exclude"
                     + " = [...] + EDGE_TEST_SRCS): the check does not read them");
         }
-        if (!srcs.group(2).strip().equals("+ EDGE_TEST_SRCS,")) {
+        // + TEST_RUNNER_TEST_SRCS since step 9's S4 (2026-11-30): the test runner's tests, compiled in
+        // core_runner_tests_lib; none carries a tag, and the guard and census targets carry that library too
+        if (!List.of("+ EDGE_TEST_SRCS,", "+ EDGE_TEST_SRCS + TEST_RUNNER_TEST_SRCS,").contains(srcs.group(2).strip())) {
             throw new IllegalStateException("core_tests_lib's exclude list is joined with text the check does not"
                     + " read: " + srcs.group(2).strip());
         }

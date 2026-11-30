@@ -18,6 +18,8 @@ EDGE_TEST_SRCS = [
     # no guard names what is not there (the edge audit's K16, 2026-11-17): it reads every jar the boundary guards read
     "src/test/java/com/legend/GuardNamesExistTest.java",
     "src/test/java/com/legend/HookRulingTest.java",
+    # the edge's facet list's reader (step 9's S3, 2026-11-30: the list moved from testplan to the edge)
+    "src/test/java/com/legend/UpstreamBranchesTest.java",
     # the presentation program's guards, report-only from S0 (2026-11-18): G6, today's mode branches counted; G1, the
     # text-producing MIR the edge builds or reaches
     "src/test/java/com/legend/ModeBranchCensusTest.java",
