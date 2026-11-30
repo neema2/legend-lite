@@ -82,7 +82,13 @@ out of the product core, the print rule's carrier with them. Two things from 202
    (a scalar's JSON is unprobed), so no user query can end in a print there. When it does, that door calls the same
    edge code (`PrintedRelations.lift`), or a user gets lite's text where a test gets upstream's. *(The user,
    2026-11-30: "it's not just hard coded for tests right?"; step 8's slice-3 record, "pure/v1's last-step lift".)*
-9. **Small items.** A guard for "one printer per format" (A10 (b)); a note at the top of the printed-asserts design
+9. **`pure/v1`'s answers side by side with a running legend-engine.** The server's legend-engine answers (a table, a
+   graph fetch's objects, each cell kind: a Float, a NaN, a Decimal, a date, a date-time) are written in Java at the
+   edge as legend-engine's serializer writes them, READ from its source and pinned by lite's own recording
+   (`PureV1EdgeGoldenTest`); no check runs the same requests through a running legend-engine and compares the JSON.
+   Add that run, with the result JSON item (1) and the scalar answer (8). *(The user, 2026-11-30: "Add it to list
+   for B".)*
+10. **Small items.** A guard for "one printer per format" (A10 (b)); a note at the top of the printed-asserts design
    record saying what was built instead (C4); the scratch branches deleted or named as kept (E6).
 
 ## 3. After steps 8 and 9 land: the plan PR #141 landed with
