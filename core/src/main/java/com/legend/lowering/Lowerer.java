@@ -4737,6 +4737,27 @@ public final class Lowerer {
 
     /** Scalar lowering, tail arm group (same chain — see
      * {@link #scalarRelationalArms}; sequential order preserved). */
+    /** A ROW'S CELLS JOINED ({@code $r.values->joinStrings(...)}): statically enumerated cells, a static CONCAT
+     *  interleave ({@link ValueCollections#rowCellsJoin}) -- no list machinery (burn-to-zero: the old
+     *  ArrayLit-and-delegate form had TWO owners for one encoding). Each cell is lowered by its own type, so the door's
+     *  rule for the call is asked here, as {@link Scalars#lower} asks it for any call: the product's own join skips an
+     *  empty cell (CELL_TEXT); a door's row names the rule that writes every cell (the edition program's step 8,
+     *  2026-11-28: until then the compatibility edge's SQL pass rewrote this join after it). */
+    private SqlExpr rowCellsJoined(TypedNativeCall n, TypedCollection tc, ColumnResolver columns) {
+        List<SqlExpr> texts = new ArrayList<>(tc.elements().size());
+        for (TypedSpec e : tc.elements()) {
+            texts.add(Fold.cellText(e.info().type(), scalar(e, columns)));
+        }
+        List<SqlExpr> rest = new ArrayList<>();
+        for (int i = 1; i < n.args().size(); i++) {
+            rest.add(scalar(n.args().get(i), columns));
+        }
+        NamedRule doors = Scalars.doorsRule(n, features, styled());
+        return doors != null ? NamedRules.rowCells(doors, texts, rest, styled().edition())
+                : ValueCollections.rowCellsJoin(texts.stream()
+                        .map(text -> (SqlExpr) SqlExpr.Call.of(SqlFn.CELL_TEXT, text)).toList(), rest);
+    }
+
     /** {@code relation->map(row|scalar)} consumed as a VALUE COLLECTION (makeString/joinStrings tails): the projected
      *  column aggregated to a LIST value by a scalar subquery ({@link #scalarValueTailArms}' arm, its own method since
      *  2026-10-22: the arm grew the method past the shape limit). */
@@ -4800,25 +4821,7 @@ public final class Lowerer {
                     && n.args().get(0)
                             instanceof TypedCollection tc
                     && tc.rowCells() -> {
-                // Statically-enumerated cells: a static CONCAT interleave
-                // (ValueCollections.rowCellsJoin) — no list machinery
-                // (burn-to-zero: the old ArrayLit-and-delegate form had
-                // TWO owners for one encoding).
-                List<SqlExpr> texts = new ArrayList<>(tc.elements().size());
-                for (TypedSpec e : tc.elements()) {
-                    texts.add(Fold.cellText(e.info().type(), scalar(e, columns)));
-                }
-                List<SqlExpr> rest = new ArrayList<>();
-                for (int i = 1; i < n.args().size(); i++) {
-                    rest.add(scalar(n.args().get(i), columns));
-                }
-                // the door's rule for the call, as for any call (Scalars.doorsRule): the product's own join skips an
-                // empty cell (CELL_TEXT); a door's row names the rule that writes every cell (the edition program's
-                // step 8, 2026-11-28: until then the compatibility edge's SQL pass rewrote this join after it)
-                NamedRule doors = Scalars.doorsRule(n, features, styled());
-                yield doors != null ? NamedRules.rowCells(doors, texts, rest, styled().edition())
-                        : ValueCollections.rowCellsJoin(texts.stream()
-                                .map(text -> (SqlExpr) SqlExpr.Call.of(SqlFn.CELL_TEXT, text)).toList(), rest);
+                yield rowCellsJoined(n, tc, columns);
             }
             // statically-decided instanceOf folds (Scalars owns the rule)
             case TypedNativeCall n

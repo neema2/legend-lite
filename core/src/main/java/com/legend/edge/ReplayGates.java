@@ -76,7 +76,7 @@ record ReplayGates(boolean extentSubset, boolean ordered, @com.legend.base.Nulla
         if (uncut && (s instanceof com.legend.compiler.spec.typed.TypedLimit
                 || s instanceof com.legend.compiler.spec.typed.TypedSlice
                 || s instanceof com.legend.compiler.spec.typed.TypedDrop
-                || s instanceof TypedNativeCall cut && CUTS.contains(simpleName(cut.callee().qualifiedName())))) {
+                || s instanceof TypedNativeCall cut && CUTS.contains(cut.callee().id()))) {
             return null;
         }
         if (s instanceof com.legend.compiler.spec.typed.TypedSort so) {
@@ -133,11 +133,12 @@ record ReplayGates(boolean extentSubset, boolean ordered, @com.legend.base.Nulla
         return null;
     }
 
-    /** The natives that keep some of a list's elements by their places. */
-    private static final java.util.Set<String> CUTS = java.util.Set.of("take", "limit", "drop", "slice", "first",
-            "last", "head", "tail", "at");
-
-    private static String simpleName(String fqn) {
-        return fqn.substring(fqn.lastIndexOf(':') + 1);
-    }
+    /** The functions that keep some of a list's or a table's rows by their places. */
+    private static final List<com.legend.model.FunctionId> CUTS = com.legend.model.FunctionId.all(
+            com.legend.builtin.Pure.AT_COLLECTION_TAKE, com.legend.builtin.Pure.AT_COLLECTION_LIMIT,
+            com.legend.builtin.Pure.AT_COLLECTION_DROP, com.legend.builtin.Pure.AT_COLLECTION_SLICE,
+            com.legend.builtin.Pure.AT_COLLECTION_FIRST, com.legend.builtin.Pure.AT_COLLECTION_LAST,
+            com.legend.builtin.Pure.AT_COLLECTION_HEAD, com.legend.builtin.Pure.AT_COLLECTION_TAIL,
+            com.legend.builtin.Pure.AT_RELATION_LIMIT, com.legend.builtin.Pure.AT_RELATION_DROP,
+            com.legend.builtin.Pure.AT_RELATION_SLICE, com.legend.builtin.Pure.AT_TDS_LIMIT);
 }

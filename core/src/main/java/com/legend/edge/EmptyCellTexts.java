@@ -10,7 +10,6 @@ import com.legend.compiler.spec.typed.TypedNativeCall;
 import com.legend.lowering.NamedRule;
 import com.legend.model.FunctionId;
 
-import java.util.Set;
 
 /**
  * AN EMPTY TDS CELL'S TEXT AT THE COMPATIBILITY DOORS: A ROW OF BOTH TABLES (the edition program's step 8,
@@ -38,11 +37,11 @@ final class EmptyCellTexts {
     private EmptyCellTexts() {
     }
 
-    private static final Set<FunctionId> ALWAYS = Set.copyOf(FunctionId.all(Pure.AT_LEGEND_LITE_CELL_TEXT,
-            Pure.AT_STRING_MAKE_STRING));
+    private static final java.util.List<FunctionId> ALWAYS = FunctionId.all(Pure.AT_LEGEND_LITE_CELL_TEXT,
+            Pure.AT_STRING_MAKE_STRING);
 
-    private static final Set<FunctionId> OVER_A_ROWS_CELLS = Set.copyOf(FunctionId.all(Pure.AT_STRING_JOIN_STRINGS,
-            Pure.AT_RELATION_JOIN_STRINGS));
+    private static final java.util.List<FunctionId> OVER_A_ROWS_CELLS = FunctionId.all(Pure.AT_STRING_JOIN_STRINGS,
+            Pure.AT_RELATION_JOIN_STRINGS);
 
     /** The rule that lowers {@code call} with an empty cell's text written, or null where the call reads no cell's
      *  text. */

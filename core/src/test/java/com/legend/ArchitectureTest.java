@@ -1990,7 +1990,9 @@ final class ArchitectureTest {
             }
             for (com.tngtech.archunit.core.domain.Dependency d : c.getDirectDependenciesFromSelf()) {
                 com.tngtech.archunit.core.domain.JavaClass t = d.getTargetClass().getBaseComponentType();
-                if (t.getName().startsWith("com.legend.sql.Sql") || t.getPackageName().equals("com.legend.sql.dialect")) {
+                String top = t.getName().split("\\$")[0];
+                if (t.getPackageName().equals("com.legend.sql") && top.substring(top.lastIndexOf('.') + 1).startsWith("Sql")
+                        || t.getPackageName().equals("com.legend.sql.dialect")) {
                     writers.add(topLevel(c));
                     break;
                 }

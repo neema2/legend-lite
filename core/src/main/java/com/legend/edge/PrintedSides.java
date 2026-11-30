@@ -43,7 +43,7 @@ public final class PrintedSides {
     /** {@link #note(PrintedRelations.Side, boolean)}, its rows' ties written by {@code ties} where it is not null. */
     static String note(PrintedRelations.Side side, boolean lines, @com.legend.base.Nullable Ties ties) {
         if (ties != null && (side.form() != PureRelationTextWriter.Form.ROW_TEXTS || !side.tail().isEmpty()
-                || (ties.text() == null) == (side.rowsJoinedBy() == null))) {
+                || (ties.text() == null) != (side.rowsJoinedBy() == null))) {
             throw new IllegalStateException("a sort's ties are read in the rows' texts alone, joined by the golden's"
                     + " text or listed by its rows, with nothing after them");
         }

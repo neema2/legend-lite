@@ -51,7 +51,6 @@ public interface EditionTable {
      *  so the table of a door that names the rule holds it, at the edge (tenet 3 of the six; the audit of the draft,
      *  2026-11-28, finding A1, fix (c)). A table that names no such row is never asked. */
     default String emptyCellWord() {
-        throw new IllegalStateException("an empty cell's word is asked of a table that names no "
-                + NamedRule.EMPTY_CELL_TEXT_AS_TDS_NULL + " row");
+        throw new IllegalStateException("an empty cell's word is asked of a table that names no rule writing one");
     }
 }
