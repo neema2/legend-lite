@@ -47,7 +47,9 @@ public interface ProgramKinds {
      *  answers no value, where the query door refuses one as an answer; an {@code execute(...)} of a relation-rooted
      *  query answers its frame's rows; and a statement the road prepares as an effect that no kind planned is refused
      *  in the test door's words. False, the query door's. Asked where the planner read the program's door until step
-     *  9's S9 (2026-11-30). */
+     *  9's S9 (2026-11-30). Its name keeps the word "test" on purpose (the audit of 2026-11-30's nit h): the rule it
+     *  asks is the test body's answer, M5's, which {@link ProductStatements#asATestAnswers} implements by that name;
+     *  the two are renamed or moved together with the test door's entries left in {@code PlanMaker} (S9's rest). */
     default boolean answersAsATest() {
         return false;
     }

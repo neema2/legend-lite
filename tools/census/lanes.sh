@@ -8,9 +8,9 @@ label=${1:?usage: tools/census/lanes.sh <label>}
 # the PCT lanes are suites of one target per suite or class (Bazel workplan P3-09): a suite writes no test.log, so
 # each is expanded to its tests here
 # (the corpus lanes too: their passes are actions, and the lane is a suite of checks)
-# (and core_tests: a suite of one target per test package since P3-05)
+# (and core_tests: a suite of one target per test package since P3-05; the edge's tests its own suite since step 9)
 # (and pct_h2: a suite of one target per suite since 2026-11-26, its five suites in gate 7)
-expanded=$(bazel query 'tests(//core:core_tests + //pct:pct_duckdb + //pct:pct_channel_b + //pct:pct_h2 + //spec:corpus_duckdb + //spec:corpus_h2)')
+expanded=$(bazel query 'tests(//core:core_tests + //core:edge_tests + //pct:pct_duckdb + //pct:pct_channel_b + //pct:pct_h2 + //spec:corpus_duckdb + //spec:corpus_h2)')
 [ -n "$expanded" ] || { echo "lanes.sh: the suites expanded to nothing" >&2; exit 1; }
 lanes=(//core:stress_suites //core:stress_suites_h2 $expanded)
 mkdir -p runs/census/$label

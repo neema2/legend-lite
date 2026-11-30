@@ -93,7 +93,8 @@ public final class FramePlanner {
         // machinery serves it whole. Plan TEXT is engine-text and
         // never executes here (single-compiler tenet). Non-traceable
         // plans and non-empty parametersValues WALL counted
-        // (values-binding is the §5 values-binding cut, later).
+        // (binding the values is a later cut: §5 of
+        // docs/SQLTEXT_ROW_VERDICT_CHARTER.md, which names it).
         if (PlatformTypes
                 .EXECUTION_PLAN_EXECUTE.equals(
                         ec.callee().qualifiedName())) {

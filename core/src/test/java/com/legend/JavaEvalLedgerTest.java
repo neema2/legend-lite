@@ -2347,10 +2347,10 @@ class JavaEvalLedgerTest {
                             // 9's S9: the query door's two members until then) -- a typed tree read, nothing computed
                             "AssertErrorRoots.java",
                             // from the compiler (2026-11-30, step 9's S9: compiler/spec's until then, the test planner's
-                            // alone): the stores a body seeds, a let-bound assert lifted to its statement, the relation
-                            // count asserts' refusal, an assert's verdict route inside a helper -- typed trees read or
-                            // rearranged, nothing computed
-                            "SeededStores.java", "AssertLift.java", "RelationCountAsserts.java", "VerdictRoutes.java",
+                            // alone): the stores a body seeds, the relation count asserts' refusal, an assert's verdict
+                            // route inside a helper -- typed trees read, nothing computed (AssertLift went back: it makes
+                            // typed nodes, the compiler's alone)
+                            "SeededStores.java", "RelationCountAsserts.java", "VerdictRoutes.java",
                             // the replay referee's copy of a seed, made from the steps the core hands it (step 9's S7,
                             // 2026-11-30: the core's CsvSeed.Planned until then) -- planned texts, nothing run
                             "RefereeCopy.java",

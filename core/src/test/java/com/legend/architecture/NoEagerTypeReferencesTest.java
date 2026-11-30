@@ -98,9 +98,9 @@ class NoEagerTypeReferencesTest {
         // core's main-source guards pin 498 files, so fewer than 498 classes
         // means this walked the wrong place. Moves down only with a written
         // justification.
-        // the floor of this run's subject (step 9's S6, 2026-11-30: the core's jars, or the test runner's -- its 95 main
-        // source files, which left the core's jars' list with S5 -- read by -Dlegend.guard.subject, as
-        // com.legend.GuardSubject reads it)
+        // the floor of this run's subject (step 9's S6, 2026-11-30: the core's jars, or the test runner's -- 95, its main
+        // source files when S6 set it, which left the core's jars' list with S5; 103 since S9's and S10's moves added
+        // theirs, and a floor still holds -- read by -Dlegend.guard.subject, as com.legend.GuardSubject reads it)
         int floor = "test-runner".equals(System.getProperty("legend.guard.subject", "core")) ? 95 : 498;
         assertTrue(scanned[0] >= floor, "NoEagerTypeReferencesTest coverage DROPPED: scanned "
                 + scanned[0] + " classes under " + location + ", floor " + floor + " — the guard's"

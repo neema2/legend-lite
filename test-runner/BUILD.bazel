@@ -47,7 +47,9 @@ filegroup(
 
 # THE TEST PLAN'S RECORDS (docs/PLAN_AS_DATA_2026_11_07.md 2.1, 2.4, 2.9; the design's steps 2 and 3, 2026-11-08): a test
 # body's plan as data, around the product's (//core:execution_plan) -- its steps, its verdict groups and branches, an error
-# known at planning (Failure) -- and its JSON. Data alone: it depends on no planning or runtime library.
+# known at planning (Failure) -- and its JSON. Data, and the test runner's census beside it (VerdictCensus, TestCensus:
+# counters both halves of the test runner bump, step 9's S8 deferral, 2026-11-30): it depends on no planning or runtime
+# library, and on the core's diagnostics for the census's switch (tools/deps/test-runner-layers.txt says why).
 legend_java_library(
     name = "test_plan",
     visibility = _USERS,

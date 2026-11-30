@@ -55,8 +55,8 @@ class TestBackendsTest {
         }
         assertEquals(Databases.implemented(), TestBackends.all().stream().map(TestBackend::type).toList());
         assertSame(TestBackends.of(Databases.PLATFORM), TestBackends.platform());
-        // (the referee runs on the referee's database: held by the test runner's RefereeCopyTest since step 9's S7,
-        // 2026-11-30 -- the role is the test runner's, testplan.RefereeCopy.DATABASE)
+        // (the referee runs on the referee's database: held by spec's RefereeDatabaseTest, run in //spec:spec_tests,
+        // since step 9's S7, 2026-11-30 -- the role is the test runner's, testplan.RefereeCopy.DATABASE)
     }
 
     @Test

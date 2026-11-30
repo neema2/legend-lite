@@ -143,8 +143,9 @@ final class ArchitectureTest {
     /** The core's own classes (step 9's S6, 2026-11-30): {@code :core_jars}, the product's jars less the test runner's,
      *  as the classes of {@link #CORE_PROD_CLASSES} they hold -- picked out of that import by name, never imported a
      *  second time (a second import of the whole product held twice the heap, and {@code :guardrails_edge}'s
-     *  GuardNamesExistTest ran out of it, the first run of S6) -- and, apart, the one core jar the product's do not
-     *  carry (the decision probe's, {@code :probe}, in the core's umbrella). */
+     *  GuardNamesExistTest ran out of it, the first run of S6) -- and, apart, imported whole, a jar of {@code :core_jars}
+     *  whose classes are not all in that import (none today: {@code :probe}, the decision probe's, is in both; the
+     *  branch is for a core jar the product's would come to lack -- the audit of 2026-11-30's nit a). */
     private static final java.util.List<JavaClasses> CORE_ONLY_CLASSES = coreOnlyClasses();
 
     private static java.util.List<JavaClasses> coreOnlyClasses() {
@@ -1309,7 +1310,9 @@ final class ArchitectureTest {
             "com.legend.edge.SqlTextVerdicts",
             // the replay referee's database (2026-11-30, step 9's S7: database.Databases.REPLAY_REFEREE until then, a
             // product constant outside the planners; the test runner's since, where the referee's copy of a seed is made):
-            // the SQL-text arm reads it to name the database its ledger is spelt in -- moved, not a new reach
+            // the SQL-text arm reads it to name the database its ledger is spelt in -- a NEW reach of the harness's edge
+            // class into the test planner (it read the core's database.Databases before), through a constant the test
+            // planner owns (the audit of 2026-11-30's nit c)
             "testplan.RefereeCopy#DATABASE", "com.legend.edge.SqlTextVerdicts",
             "testplan.EngineTextPlanning#ask(com.legend.compiler.spec.typed.TypedSpec, boolean, boolean, "
                     + "com.legend.testplan.AssertVerdicts$SpliceHook)",
