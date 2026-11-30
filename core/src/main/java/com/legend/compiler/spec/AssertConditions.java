@@ -28,9 +28,10 @@ import java.util.List;
  * judges nothing and evaluates nothing (Invariant 7: minting typed nodes is compiler work). Its members are part of the
  * core's contract with the test runner (the step-9 plan's D7, ruled the same day: "I think this matches").
  *
- * <p>Still here and not meaning: the quantified asserts' shapes (a {@code forAll} over a collection planned as one
- * vector of conditions, a written list unrolled) and legend-engine's golden canons (a JSON golden's canonical text,
- * {@code TDSNull}, {@code assertSameSQL}'s rows): the plan moves the canons to the compatibility door.
+ * <p>With the meaning, the shapes of it: a quantified assert (a {@code forAll} over a collection) as one vector of
+ * conditions, a written list unrolled; a JSON golden in its canonical text (legend-pure's {@code assertJsonStringsEqual}
+ * compares two JSON texts as JSON); {@code TDSNull}, legend-pure's TDS null marker. Not meaning: {@code valuesRead},
+ * {@code assertSameSQL}'s rows, the SQL-text assert's (compatibility's).
  */
 public final class AssertConditions {
 
