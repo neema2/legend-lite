@@ -805,8 +805,10 @@ public final class BodyDriver {
             @com.legend.base.Nullable CanonRider rider, boolean identityLane, boolean hostSide) {
         // planned with no session (S4a, 2026-10-31): the route's session opened once planned, a kind with no plan
         // answered on it
-        com.legend.planner.SidePlanner.Staged s = com.legend.planner.SidePlanner.staged(body, env.plan(), identityLane,
-                hostSide);
+        // the host judge's side takes the identity lane's flag alone (no wire reconciliation), the database judge's the
+        // verdict lane's (the identity lane always): the judge's choice, made here (SidePlanner's until step 9's S10)
+        com.legend.planner.SidePlanner.Staged s = com.legend.planner.SidePlanner.staged(body, env.plan(),
+                hostSide ? identityLane : true);
         ExecEnv routed = openRoute(s.route(), env);
         return switch (s) {
             case com.legend.planner.SidePlanner.Unplanned u -> new BarePlan(answer(u.prepared(), routed, rider,

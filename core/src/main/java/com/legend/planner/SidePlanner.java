@@ -13,12 +13,14 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * A statement's or a verdict SIDE's plan, made with no session (the planner-driver seam program's S4a, 2026-10-31;
- * the body driver's prelude, {@code planStaged} and {@code wrapSide} until then, which opened the system route's
- * session while they planned): the body prepared under the system route it reads ({@link SystemRoutes}), lowered and
- * prepared as the judge that reads it asks, and wrapped as a side -- its shape, its shape's type and, where a canon
- * rider asks (the database judge's verdict planning), the canon columns the verdict statement composes. The route is
- * a fact of the plan: the driver opens its session and runs what runs (a prepared kind with no plan).
+ * A SIDE's plan -- a value a statement or a comparison reads -- made with no session (the planner-driver seam
+ * program's S4a, 2026-10-31; the body driver's prelude until then, which opened the system route's session while it
+ * planned): the body prepared under the system route it reads ({@link SystemRoutes}), lowered and prepared, and a
+ * condition over sides already bound ({@link #over}, {@link #overSides}) lowered as the product lowers it. The route is
+ * a fact of the plan: the caller opens its session and runs what runs (a prepared kind with no plan). The product's
+ * entry: an assert's sides and its condition are planned through it (AGENTS.md, "Asserts are a product feature, run by
+ * the test runner"; step 9's S10, 2026-11-30: the canon wrap, the rider and the JSON key order went to the test
+ * planner, and the judge's flag with them).
  */
 public final class SidePlanner {
 
@@ -55,10 +57,10 @@ public final class SidePlanner {
             SystemRoutes.@Nullable Route route, boolean storeFree) implements Staged {
     }
 
-    /** {@code body} (a side already inlined, staged and resolved) planned: {@code identityLane} the identity lane
-     *  without a rider (a rider implies it); {@code hostSide} the host judge's preparation (the identity lane's flag
-     *  alone, no wire reconciliation) where the database judge's side takes the verdict lane's. */
-    public static Staged staged(List<TypedSpec> body, PlanEnv env, boolean identityLane, boolean hostSide) {
+    /** {@code body} (a side already inlined, staged and resolved) planned, {@code identityLane} the lowering's identity
+     *  lane ({@link BodyPlanner#lowerAndPrepare}'s flag: an instance's identity carried with it). (Its caller chose the
+     *  flag from its judge until step 9's S10, 2026-11-30, through a second flag; the planner names no judge.) */
+    public static Staged staged(List<TypedSpec> body, PlanEnv env, boolean identityLane) {
         Set<String> stores = new java.util.TreeSet<>();
         for (TypedSpec n : body) {
             BodyPlanner.collectStores(n, stores);
@@ -68,8 +70,7 @@ public final class SidePlanner {
             return new Unplanned(r.prepared(), r.route());
         }
         PlanEnv penv = p.env();
-        SqlQuery plan = BodyPlanner.lowerAndPrepare(p.body(), penv, penv.ctx(), penv.writtenIn(),
-                hostSide ? identityLane : true);
+        SqlQuery plan = BodyPlanner.lowerAndPrepare(p.body(), penv, penv.ctx(), penv.writtenIn(), identityLane);
         // (the canon's JSON key order, a verdict's: the test planner's since step 9's S10, 2026-11-30, applied to the
         // side's plan where its rider asks -- testplan/JsonKeyOrder)
         return new Bare(plan, p.root(), collectionDeclared(p.declaredInfo(), p.root()) ? p.declaredInfo() : null,
@@ -109,7 +110,5 @@ public final class SidePlanner {
     }
 
     // (SidePlan and wrap, a side's plan wrapped with the canon columns a verdict statement composes: the test planner's
-    // since step 9's S10, 2026-11-30 -- testplan/SideWrap. What stays here is the product's entry the test runner plans
-    // an assert's side and condition through: prepare, staged, over, overSides; AGENTS.md's tenet "asserts are a product
-    // feature, run by the test runner")
+    // since step 9's S10, 2026-11-30 -- testplan/SideWrap)
 }
