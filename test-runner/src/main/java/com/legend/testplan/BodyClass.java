@@ -40,7 +40,6 @@ import com.legend.compiler.spec.typed.TypedUserCall;
 import com.legend.model.FunctionId;
 import com.legend.model.MappingDefinition;
 import com.legend.planner.BodyPlanner;
-import com.legend.planner.ConnectionLets;
 import com.legend.planner.LetPlanner;
 import com.legend.planner.FramePlanner;
 import com.legend.planner.ProductStatements;

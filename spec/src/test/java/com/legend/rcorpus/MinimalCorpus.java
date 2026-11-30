@@ -694,7 +694,7 @@ public final class MinimalCorpus {
 
     /** Run one test through the product's runner and score it for the rosters
      *  (the strength ladder is read off the runner's verdict log). */
-    /** The body's shape letters ({@link com.legend.planner.ProgramFacts#shape()}) of a test this
+    /** The body's shape letters ({@link com.legend.testplan.ProgramFacts#shape()}) of a test this
      * corpus ran — the block-compiler homework's census. */
     public @com.legend.base.Nullable String bodyShape(String fqn) {
         return runner.bodyShape(fqn);

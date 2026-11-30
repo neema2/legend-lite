@@ -1,7 +1,7 @@
 // Copyright 2026 Legend Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-package com.legend.planner;
+package com.legend.testplan;
 
 import com.legend.compiler.spec.typed.TypedLet;
 import com.legend.compiler.spec.typed.TypedNativeCall;
@@ -19,7 +19,8 @@ import java.util.Set;
  * shape reads the effectful binding ONLY to extract a connection — and
  * the executor NEVER evaluates connection arguments (one ambient
  * connection per execution context; the chains exist to type-check).
- * Such reads are harmless; anything else keeps the loud wall.
+ * Such reads are harmless; anything else keeps the loud wall. The test planner's since step 9's S9 (2026-11-30;
+ * {@code planner.ConnectionLets} until then): only its body class and its kinds read it.
  */
 public final class ConnectionLets {
 

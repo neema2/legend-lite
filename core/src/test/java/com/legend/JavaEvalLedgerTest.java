@@ -1625,7 +1625,8 @@ class JavaEvalLedgerTest {
                     // texts), a server's whole store; knowledge, no value computed
                     "SystemCatalog.java",
                     "MetamodelSeeds.java", "OpSeeds.java",
-                    "ProgramFacts.java",
+                    // (ProgramFacts.java left for the test planner 2026-11-30, step 9's S9: the test plan's facts; the
+                    // compiler's effect door asks the effect scan itself)
                     "QueryParameters.java",
                     "CrossStoreGuard.java",
                     // the planning half of a body's environment (the seam program's S2g, 2026-10-31): the model, the
@@ -1656,7 +1657,9 @@ class JavaEvalLedgerTest {
                     "FramePlanner.java",
                     // a let's kind and its read analyses (S2b, 2026-10-31): where a let's rows live, decided with no
                     // session; the connection-chain read analysis with it, the driver's until then
-                    "LetPlanner.java", "ConnectionLets.java",
+                    "LetPlanner.java",
+                    // (ConnectionLets.java left for the test planner 2026-11-30, step 9's S9: only its body class and its
+                    // kinds read it)
                     // the system route (S2h, 2026-10-31): the system store's database and its tables' names, planned
                     "SystemRoutes.java",
                     // a statement's body prepared, or the kind of answer it is given with no plan (the shared
@@ -2336,6 +2339,10 @@ class JavaEvalLedgerTest {
                     union(TESTPLAN_FROM_DRIVER, java.util.Set.of(
                             // the test door: a body planned whole through the program road (M3c)
                             "TestDoor.java",
+                            // from the planner's register (2026-11-30, step 9's S9: moved, not added): a let's
+                            // connection-chain read analysis (S2b), and a body's facts as data, effects, seeds, verdicts and
+                            // its shape, in one typing pass -- planning, no value computed
+                            "ConnectionLets.java", "ProgramFacts.java",
                             // the replay referee's copy of a seed, made from the steps the core hands it (step 9's S7,
                             // 2026-11-30: the core's CsvSeed.Planned until then) -- planned texts, nothing run
                             "RefereeCopy.java",
