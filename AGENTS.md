@@ -418,6 +418,19 @@ was deleted after everything real moved in:
 Recover legacy sources via git history (last present at tag-commit
 `4e3f0552`'s parent chain). Do not resurrect them.
 
+**Three folders since step 9 (2026-11-30, `docs/records/step-9-PLAN-2026-11-28.md`):** `core/` is the product: the
+compiler, the planner, exec, the dialects, the server, the compatibility edge's product half, and the product's own
+tests (`//core:core_tests`, `//core:guardrails`, `//core:census`), which build and run without the other two
+(`tools/deps/CoreTestsReachNoTestMachineryTest`). `test-runner/` is the test runner, built on the core: the test
+planner (`testplan`), the test plan (`testexecutionplan`), the test's run (`testexec`), the Pure test runner (`test`),
+the test body's door (`TestExecution`, `ExecuteOptions`) and their tests. `compatibility/` is the test machinery under
+the compatibility rules: `compatibility/test-runner` (running a legend-engine project's own tests, its service test
+runner) and `compatibility/test-harness` (the SQL-text replay referee, the appeals, the corpus's harness hooks). The
+core reaches neither (`ArchitectureTest.theCoreReachesNoTestMachinery`); no shipped artifact carries them
+(`tools/deps/ShippedArtifactsHoldNoTestMachineryTest`). A file is placed by what it is: product code in `core/`, the
+machinery that runs a Pure test body in `test-runner/`, what exists to run legend-engine's tests or judge against its
+text in `compatibility/`. What is left of step 9 is in the plan's PROGRESS block.
+
 ## Pipeline — 11 steps, one driver
 
 `com.legend.Compiler` (the planner, `//core:planner`) owns step ordering through J;
@@ -509,7 +522,7 @@ on no execution class (`plannerIsExecutionFree`).
 | **Lowerer** | `TypedSpec` → `SqlQuery` | naming SQL functions; SQL syntax; importing a dialect; any `String` field encoding a SQL operation |
 | **SqlDialect** | `SqlQuery` → SQL string | inferring types; rewriting HIR; consulting the model |
 | **PlanRunner / the writers** | a plan + a session → typed rows; a cell's text at the boundary (`result/`) | everything above; a writer decides nothing (`WriterCarriageGuardTest`) |
-| **The judges** (`judge/`, D71 2026-10-30) | a test body's verdict over typed rows: the host lattice, the grid compare, the canonical instruments, the referee, the verdict batch | sending a statement; reaching a connection; a product query's path (reachable from the verdict seam alone: `hostVerdictIsReachableOnlyFromTheVerdictSeam`) |
+| **The judges** (the test runner's `testplan/` and `testexec/`, in `test-runner/` since step 9's S5; `judge/` from D71, 2026-10-30, until slice 5, 2026-11-09) | a test body's verdict over typed rows: the host lattice, the grid compare, the canonical instruments, the verdict batch (the SQL-text replay referee is compatibility's, `compatibility/test-harness`) | sending a statement; reaching a connection; a product query's path (reachable from the verdict seam alone: `hostVerdictIsReachableOnlyFromTheVerdictSeam`) |
 
 ## Invariants
 
