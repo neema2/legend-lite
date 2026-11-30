@@ -20,7 +20,8 @@ import com.legend.testplan.TestPlanner;
  * run by the test runner ({@link TestRunner}, which plans nothing). The one class that sees both halves
  * ({@code ArchitectureTest.onlyTheDoorSeesBothHalves}); each method is one planning call and one run call, or one of
  * them -- no logic, no state ({@code ArchitectureTest.theDoorsOnlyCompose}). Its own library
- * ({@code //core:test_execution}): the product's door ({@link Execution}) carries none of the test's machinery.
+ * ({@code //test-runner:test_execution}, {@code //core:test_execution} until step 9's S5): the product's door
+ * ({@link Execution}) carries none of the test's machinery.
  *
  * <p>EACH CALL IS ONE EXECUTION (a body run, or a fixture run; the user's ruling of 2026-11-12, "Do the exec id as part
  * of C"): the door mints its id ({@code java.util.UUID.randomUUID}) and hands it to exec, which binds it to the

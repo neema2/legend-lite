@@ -1,11 +1,12 @@
-"""THE TEST RUNNER'S TESTS IN CORE'S TEST TREE (step 9's S4, 2026-11-30; docs/records/step-9-PLAN-2026-11-28.md, S4):
-the core test files that run a Pure test body (through the test door's helper, testing/Program, or the test runner
-itself), compiled in core_runner_tests_lib against the test runner; core_tests_lib, the product's tests, compiles
-without it, so a product test cannot reach the test runner (Bazel's strict deps). The list is the compiler's: a file
-that does not compile without the test runner is on it. A file whose tests test the product through the test door was
-moved to the product's door first, or split by door (the user's rule, 2026-11-28: "if they test the product maybe we
-have to split or change them"); its companion that runs test bodies is on this list. The guards that hold class
-literals of the test runner are here until S6 splits the guards. Step 9's S5 moves these files to test-runner/."""
+"""THE TEST RUNNER'S TESTS (step 9's S4, 2026-11-30, and S5, the same day; docs/records/step-9-PLAN-2026-11-28.md):
+the test files that run a Pure test body (through the test door's helper, testing/Program, or the test runner itself),
+compiled in //test-runner's runner_tests_lib against the test runner. They were core test files until S5 moved them to
+test-runner/src/test, each at the same path under it; core's core_tests_lib, the product's tests, compiles without the
+test runner, so a product test cannot reach it (Bazel's strict deps). The list is the compiler's: a file that does not
+compile without the test runner is on it. A file whose tests test the product through the test door was moved to the
+product's door first, or split by door (the user's rule, 2026-11-28: "if they test the product maybe we have to split
+or change them"); its companion that runs test bodies is on this list. The guards that hold class literals of the test
+runner were on it until S6 split the guards."""
 
 TEST_RUNNER_TEST_SRCS = [
     "src/test/java/com/legend/AssertVerdictsTest.java",
