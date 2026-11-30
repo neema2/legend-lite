@@ -269,8 +269,9 @@ and list encodings, so it may run in a session of its own beside phase 5 if the 
 ## 10. Open for the user
 
 - Phase 1's design record (section 3), before anything is built.
-- **The register rows with no ruling recorded** (a text search of `docs/SEMANTICS_REGISTER.md`, 2026-11-30, each row
-  then read; `AGENTS.md`: "a row the user did not rule is a defect too"). The recommendation put to the user:
+- **The register rows with no ruling recorded: RULED** (the user, 2026-11-30: "Yes to recommendations"; each row of
+  `docs/SEMANTICS_REGISTER.md` carries the ruling). Found by a text search, each row then read (`AGENTS.md`: "a row
+  the user did not rule is a defect too"). The recommendation the user accepted:
   - *Accept as written:* S8 (legend-pure's type-inference quirk its own source calls a bug: not copied), S13 (external
     formats out of scope), S34 (older protocol JSON's variable types, agreeing in every sample), S125 (lite's Arrow
     columns exact where legend-engine's round or drop digits), S381 (a DuckDB test session single-threaded, so a body
@@ -290,8 +291,9 @@ and list encodings, so it may run in a session of its own beside phase 5 if the 
 - `remaining-work` section 3's five (`is`; "the same JSON document"; `eq` over two Pairs or Lists, and `eq(1, 1D)`;
   the recorded `abs` inconsistency; slice 7's pins and its scratch branches).
 - The build rebuild program (`docs/build-inventory/program/START_HERE.md`, October's Bazel rebuild and upstream bump,
-  untouched since 2026-11-01) is still named "current work" in `AGENTS.md`'s standing documents; the user does not
-  know it (2026-11-30). Phase 7's rewrite of `AGENTS.md` drops that line unless someone shows it is live.
+  untouched since 2026-11-01) is still named "current work" in `AGENTS.md`'s standing documents. The user, 2026-11-30:
+  "Ah eventually we want automated upgrade but later". So it is LATER work, after this plan (section 12): phase 7's
+  rewrite of `AGENTS.md` names it parked, not current.
 
 ## 11. Kept so they are not lost
 
@@ -299,3 +301,11 @@ From `remaining-work` section 4: about sixty time-series words whose refusal che
 the `map` guard's gap inside nested filters; step 8's decisions D7 to D10. And the lanes' known instabilities:
 MariaDB channel B's list order; Postgres's `stddev` one unit in the last place (S421); the 15 DuckDB corpus tests
 recorded as newly failing with PR #141 (14 `calendarAggregations` goldens, S131/S132; `testToSQLStringSplitPart`, S426).
+
+## 12. Later, after this plan
+
+- **The automated upstream upgrade** (the user, 2026-11-30: "Ah eventually we want automated upgrade but later"):
+  moving to a new legend-engine or legend-pure release by moving the pins alone, reading only upstream's files. Its
+  plan and research are October's build rebuild program (`docs/REBUILD_PROGRAM_2026_10_06.md`, section 0;
+  `docs/build-inventory/program/START_HERE.md`, part 2, "the bump as a standalone piece"), to be read against the code
+  as it is then before anything is restarted.
