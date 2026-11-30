@@ -250,7 +250,11 @@ class CompatConstantPoolTest {
     void theBytecodeHoldsNoSpellingItsSourceDoesNot() {
         Set<String> found = poolOnly(hits(ConstantPools.poolsOfJars(ConstantPools.jars("legend.product.jars"))),
                 registered(), coreSources());
-        assertEquals(new TreeSet<>(POOL_ONLY.keySet()), found, "a compatibility spelling in a product class's constant"
+        // the pins of this run's subject: the core's, or the test runner's (step 9's S6, 2026-11-30; GuardSubject)
+        Set<String> pinned = new TreeSet<>();
+        POOL_ONLY.keySet().stream().filter(k -> GuardSubject.judges(k.substring(0, k.indexOf(" | "))))
+                .forEach(pinned::add);
+        assertEquals(pinned, found, "a compatibility spelling in a product class's constant"
                 + " pool that its own source does not write (folded, borrowed from another class's constant, or in a"
                 + " library outside core's sources): spell it at the edge, or pin it here with its reason; a pin gone is"
                 + " deleted");
