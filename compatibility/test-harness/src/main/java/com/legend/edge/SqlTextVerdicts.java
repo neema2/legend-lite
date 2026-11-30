@@ -514,7 +514,7 @@ final class SqlTextVerdicts {
         // the dual-channel probe bucket walk-vs-arm outcomes as the
         // DESIGNED text-vs-rows divergence, never pinned disagreement
         boolean textEqual = golden.equals(ours);
-        if (!com.legend.database.Databases.REPLAY_REFEREE.name().equals(dbType)) {
+        if (!com.legend.testplan.RefereeCopy.DATABASE.name().equals(dbType)) {
             // §4 FOREIGN-DIALECT residue: no referee database for this
             // dialect — text stays the contract, counted forever
             final String g = golden;

@@ -193,9 +193,9 @@ class EdgeCasesGoldenTest {
         StringBuilder out = new StringBuilder();
         // the platform's own engine and legend-engine's database, by role (the dialect-leak ban: a test names no
         // database; the census's DialectLeakRatchetTest caught the names here in the compatibility program's slice 0.2,
-        // 2026-11-19): Databases.REPLAY_REFEREE is the type legend-engine's tests run on, lite's own session of it here
+        // 2026-11-19): RefereeCopy.DATABASE (Databases.REPLAY_REFEREE until step 9's S7) is the type legend-engine's tests run on, lite's own session of it here
         List<DatabaseType> types = new java.util.ArrayList<>(List.of(com.legend.database.Databases.PLATFORM,
-                com.legend.database.Databases.REPLAY_REFEREE));
+                com.legend.testplan.RefereeCopy.DATABASE));
         // and every other database the platform runs in-process (step 8, 2026-11-26), after the two the net began with
         for (TestBackend inProcess : TestBackends.inProcess()) {
             if (!types.contains(inProcess.type())) {
