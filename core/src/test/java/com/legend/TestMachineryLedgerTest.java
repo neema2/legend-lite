@@ -51,18 +51,19 @@ class TestMachineryLedgerTest {
 
     /** Count 2: whole files inside the core's own packages that only the test runner or a harness reaches (plan
      *  section 1.3, less the three that stay; measured by bytecode in
-     *  {@code docs/records/step-9-homework/rebaseline-8a2c6641e/}). Finish: 0 (slices S5, S10; {@code TypedNullCell}
-     *  is deleted, section 0d.4). */
+     *  {@code docs/records/step-9-homework/rebaseline-8a2c6641e/}). Finish: 0 (slices S5, S10). */
     private static final List<String> TEST_ONLY_IN_CORE = List.of(
             "compiler/spec/VerdictQueries.java", "compiler/spec/LineageTreeLines.java",
             "compiler/spec/AssertMessages.java", "compiler/spec/SeededStores.java", "compiler/spec/AssertLift.java",
             "compiler/spec/RelationCountAsserts.java", "compiler/spec/VerdictRoutes.java",
-            "compiler/spec/typed/TypedNullCell.java", "lowering/VerdictSql.java", "lowering/HostSideBatch.java",
+            "lowering/VerdictSql.java", "lowering/HostSideBatch.java",
             "lowering/CanonRider.java", "sql/ScanOrder.java", "sql/JsonKeyOrder.java", "planner/SidePlanner.java",
             "planner/ConnectionLets.java", "planner/ProgramFacts.java", "planner/PlanningObserver.java",
             "result/Collector.java", "diagnostics/VerdictCensus.java", "probe/Shadow.java");
-    private static final int TEST_ONLY_FILES = 20;
-    private static final int TEST_ONLY_LINES = 4_220;
+    // 20 -> 19 files, 4,220 -> 4,187 lines (2026-11-30, step 9's null-cell deletion, plan section 0d.4): the test-only
+    // node TypedNullCell deleted, its maker writing a String literal of the marker it lowered to
+    private static final int TEST_ONLY_FILES = 19;
+    private static final int TEST_ONLY_LINES = 4_187;
 
     /** Count 3: the compatibility edge's classes that exist for running tests (plan section 1.4): the SQL-text
      *  assert's arm, the corpus's two dialect hooks, the test-body door. The edge itself stays in the core (decision
@@ -73,7 +74,8 @@ class TestMachineryLedgerTest {
             "ReplayGates.java", "NotAConstant.java", "EngineTextJudgment.java", "StableScanOrder.java",
             "RawSqlBoundary.java", "UpstreamTestBodies.java", "UpstreamPrints.java", "EngineSubstitutes.java");
     private static final int EDGE_TEST_FACING_FILES = 12;
-    private static final int EDGE_TEST_FACING_LINES = 4_429;
+    // 4,429 -> 4,428 (2026-11-30, step 9's null-cell deletion): UpstreamTestBodies' arm for the deleted node
+    private static final int EDGE_TEST_FACING_LINES = 4_428;
 
     /** Count 4: harness and referee code under {@code core/} but outside {@code core/src/main}: the edge's harness
      *  (slice 1's move, 2026-11-26) and the referee's database in core's test tree. Out of the shipped jars already,

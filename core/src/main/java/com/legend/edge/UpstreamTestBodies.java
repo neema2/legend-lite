@@ -217,7 +217,6 @@ public final class UpstreamTestBodies {
      *  where the cell is not a literal of the column's type or its text would read otherwise. */
     private static @com.legend.base.Nullable String cellText(TypedSpec cell, Type type) {
         return switch (cell) {
-            case com.legend.compiler.spec.typed.TypedNullCell ignored -> "";
             case com.legend.compiler.spec.typed.TypedCString s -> type == Type.Primitive.STRING && !s.value().isEmpty()
                     && !s.value().equals("null") && !s.value().equals("TDSNull") ? s.value() : null;
             case com.legend.compiler.spec.typed.TypedCInteger i -> type == Type.Primitive.INTEGER

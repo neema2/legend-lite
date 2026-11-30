@@ -178,7 +178,8 @@ class PureAssertsTest {
     @Test
     @DisplayName("policy: an expected present null cell is expected-direction ONLY; a written 'TDSNull' is input")
     void tdsNullSentinel() {
-        // C5 step C, C-2 (2026-11-17): the expected null cell is the compiler's typed TypedNullCell; its wire token is
+        // C5 step C, C-2 (2026-11-17): the expected null cell is a String literal of the marker (its own node until step
+        // 9, 2026-11-30); its wire token is
         // decoded to null where a side's cells are read (SideShapes, C-2's corpus fix), so Equality meets a null beside a
         // null and never the token; a written 'TDSNull' String is INPUT, a String like any other
         assertTrue(same(null, null), "a present null cell, decoded at read, beside a NULL cell");

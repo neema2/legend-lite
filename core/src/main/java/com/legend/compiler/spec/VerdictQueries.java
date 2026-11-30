@@ -363,9 +363,9 @@ public final class VerdictQueries {
         return reduced;
     }
 
-    /** An expected literal collection's {@code ^TDSNull()} elements as
-     * present null cells ({@code TypedNullCell}, C5 step C, C-2: the String
-     * {@code 'TDSNull'} until then; the canon writes lite's bare null). All-string
+    /** An expected literal collection's {@code ^TDSNull()} elements as present
+     * null cells: a String literal of lite's marker (SqlExpr.NULL_CELL_WIRE; step
+     * 9, 2026-11-30: its own node until then). The canon writes it bare null. All-string
      * afterwards → a String collection; otherwise the collection keeps
      * its mixed stamp (the literal channel). Minted HERE (Invariant 7: the
      * compiler layers own typed nodes), for the database-mode verdict. */
@@ -733,8 +733,8 @@ public final class VerdictQueries {
                             .equals(ni.classFqn())
 ) {
                 any = true;
-                // a present null cell, typed (C5 step C, C-2: never the String 'TDSNull' it was spelled as)
-                out.add(new com.legend.compiler.spec.typed.TypedNullCell(
+                // a present null cell: the marker, a character no golden is written with (never the word 'TDSNull')
+                out.add(new com.legend.compiler.spec.typed.TypedCString(com.legend.sql.SqlExpr.NULL_CELL_WIRE,
                         new com.legend.compiler.element.type.ExprType(
                                 com.legend.compiler.element.type.Type.Primitive.STRING,
                                 new com.legend.compiler.element.type.Multiplicity.Bounded(1, 1))));

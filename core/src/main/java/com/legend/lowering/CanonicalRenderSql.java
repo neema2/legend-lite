@@ -31,7 +31,7 @@ public final class CanonicalRenderSql {
      *  string, the way JSON tells null from "null". An ABSENT element is SQL NULL, a different thing by construction. */
     public static final String NULL_CELL = "null";
 
-    /** A present null cell's VALUE on the wire, where an expected side holds one ({@code TypedNullCell}'s lowering):
+    /** A present null cell's VALUE on the wire, where an expected side holds one (a String literal of it, step 9):
      *  a marker no expected String is written as (U+2400, the symbol for null), read back by the canon as
      *  {@link #NULL_CELL} and by the host judge as the null cell it stands for. */
     public static final String NULL_CELL_WIRE = com.legend.sql.SqlExpr.NULL_CELL_WIRE;
