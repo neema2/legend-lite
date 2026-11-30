@@ -45,7 +45,7 @@ public interface SqlDialect {
     /** The statements that make this database's answers on a session REPEATABLE, run after {@link #sessionSetup}:
      *  where the database would otherwise answer by how it schedules its threads (G10; the compatibility owner's ruling
      *  of 2026-11-19, option (a)). A fact, as {@link #sessionSetup}: a plan that must answer the same on every run (a
-     *  test body's, whose target {@code planner.Targets#forTest} writes) sends them as its target's session
+     *  test body's, whose target {@code planner.Targets#repeatable} writes) sends them as its target's session
      *  statements; a product plan's session does not. Named for what it is since step 9's S9 (2026-11-30; until then
      *  {@code testSessionSetup}). Default: none. */
     default java.util.List<String> repeatableSessionSetup() {

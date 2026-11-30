@@ -33,6 +33,25 @@ public interface ProgramKinds {
         return null;
     }
 
+    /** Whether the program's target is its OWN, a test body's (R17 C6): no setup and no product data on it -- the
+     *  program's own steps seed it, and any statement may read the process's catalog -- and its session answers the
+     *  same on every run (the dialect's repeatable session statements, G10: {@link Targets#repeatable}). False, the
+     *  query door's: the runtime's target with its declared setup, or the catalog's, the model's registration its
+     *  acquisition load. Asked where the planner read the program's door until step 9's S9 (2026-11-30). */
+    default boolean ownsItsTarget() {
+        return false;
+    }
+
+    /** Whether the program's last statement ANSWERS AS A TEST BODY'S does (the test-is-the-product plan's M5): a value
+     *  it wrote with no value answers no row ({@link ProductStatements#asATestAnswers}); an orchestration handle
+     *  answers no value, where the query door refuses one as an answer; an {@code execute(...)} of a relation-rooted
+     *  query answers its frame's rows; and a statement the road prepares as an effect that no kind planned is refused
+     *  in the test door's words. False, the query door's. Asked where the planner read the program's door until step
+     *  9's S9 (2026-11-30). */
+    default boolean answersAsATest() {
+        return false;
+    }
+
     /** The statements of the steps planned before the program, which the library places among its statements (a
      *  test's asserts, each planned by its judge first): the planner reads them ahead of the loop for what the program
      *  must hold before its first step -- the graph's system store's seed where one of them reads it (2026-11-05,
