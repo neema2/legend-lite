@@ -8,8 +8,6 @@ import com.legend.TestExecution;
 import com.legend.TypedQuery;
 import com.legend.base.Nullable;
 import com.legend.compiler.spec.typed.TypedNativeCall;
-import com.legend.compiler.spec.typed.TypedSpec;
-import com.legend.compiler.spec.typed.TypedUserCall;
 import com.legend.database.PlanStyle;
 import com.legend.lowering.EditionTable;
 import com.legend.lowering.NamedRule;
@@ -39,13 +37,17 @@ import java.util.TreeSet;
  * programs, each a register row, and write no SQL of their own: a print taken off is planned as its operand on both
  * sides.
  *
- * <p>A DIFFERENCE IS EXPLAINED ONLY BY THE DOOR'S NAMED ROWS. Where the two plans' statements differ, the body is
- * planned once more in the door's style with its edition's table emptied (no row, every check written): if that plan's
- * statements are the product's, the difference is exactly the rows the door's table named, recorded as the plan asked
- * them ({@code EditionTable.lowersAs} answering a {@link NamedRule}, {@code checks} answering false). A body that
- * differs still where the table is emptied is EXPLAINED only where it calls one of the doors' own comparison functions
- * ({@code Pure.DOORS_COMPARISONS}), whose lowering reads the door's stamp; anything else is UNEXPLAINED -- SQL the
- * door's style writes that no row names: a finding.
+ * <p>A DIFFERENCE IS EXPLAINED ONLY BY THE DOOR'S EDITION. Where the two plans' statements differ, the difference is
+ * attributed to the parts of the door's style that write it: the body is planned again in the door's style with
+ * parts of it answering as the product's style answers -- its dialect, its graph keys' spelling, its judging of
+ * upstream's SQL text, its trace cell, each two-form it is asked for ({@code form:<kind>}), its edition (the stamps it
+ * puts on the program and the table it hands the lowering) and its table's rows alone. With every part the product's,
+ * the plan must be the product's (else the body is UNEXPLAINED "beyond the style"); then each part is given back to
+ * the door in turn, the door's own parts first and its edition last, and kept only where the plan stops being the
+ * product's without it. A body whose difference needs nothing but the edition and its rows is EXPLAINED, the rows its
+ * table named and the checks it left out recorded as the plan asked them ({@code EditionTable.lowersAs} answering a
+ * {@link NamedRule}, {@code checks} answering false); one that needs any other part is UNEXPLAINED -- SQL the door's
+ * style writes that its edition does not name: a finding, with the parts that write it.
  *
  * <p>The observers wrap the door's style; a wrapped style is not the edge's by identity ({@code PureText.isEdgeStyle}),
  * so each body's observed plan is checked to send the door's own statements, and a body whose observation moved them
@@ -118,8 +120,9 @@ public final class DoorParity {
             return new Result(test, Verdict.IDENTICAL, List.of(), List.of(), List.of(), "");
         }
         PlanStyle style = doorOptions.planning().style();
-        // the door's plan observed: each row its table names and each check it leaves out, as the plan asks them
-        Observed observed = new Observed(style, false);
+        // the door's plan observed: the forms its style is asked for, each row its table names and each check it
+        // leaves out
+        Observed observed = new Observed(style, Set.of());
         List<String> observedSql;
         try {
             observedSql = statements(TestExecution.planBody(door, runtime, doorOptions.withStyle(observed)));
@@ -131,30 +134,52 @@ public final class DoorParity {
                     "the observed plan sends other statements than the door's (the product's column holds the"
                             + " observed plan's)");
         }
-        List<String> explanations = new ArrayList<>(observed.asked);
-        // the door's plan with its table emptied: the door's style and stamps, no row
-        List<String> emptied;
-        try {
-            emptied = statements(TestExecution.planBody(door, runtime, doorOptions.withStyle(new Observed(style, true))));
-        } catch (RuntimeException e) {
-            emptied = List.of("<refused: " + refusal(e) + ">");
+        // every part of the door's style the plan reads, each of which can be given the product's answer instead
+        List<String> parts = new ArrayList<>(List.of(DIALECT, GRAPH_KEYS, ENGINE_TEXT, TRACE_CELL));
+        parts.addAll(observed.forms);
+        parts.add(EDITION);
+        parts.add(ROWS);
+        if (!productSql.equals(plannedOrRefused(door, runtime, doorOptions, style, Set.copyOf(parts)))) {
+            return new Result(test, Verdict.UNEXPLAINED, List.copyOf(observed.asked), doorSql, productSql,
+                    "beyond the style: the door's plan with every part of its style the product's still differs");
         }
-        if (!explanations.isEmpty() && emptied.equals(productSql)) {
-            return new Result(test, Verdict.EXPLAINED, explanations, doorSql, productSql, "");
-        }
-        Set<String> doorFunctions = new TreeSet<>();
-        for (TypedSpec s : door.body()) {
-            doorComparisons(s, doorFunctions);
-        }
-        if (!doorFunctions.isEmpty()) {
-            for (String f : doorFunctions) {
-                explanations.add("fn:" + f.substring(f.lastIndexOf(':') + 1));
+        // the parts the difference needs: each dropped where the plan is the product's without it, the door's own
+        // parts first and its edition (its stamps, its table's rows) last, so they are kept only where needed
+        Set<String> needed = new java.util.LinkedHashSet<>(parts);
+        for (String part : parts) {
+            Set<String> without = new java.util.LinkedHashSet<>(needed);
+            without.remove(part);
+            if (productSql.equals(plannedOrRefused(door, runtime, doorOptions, style, without))) {
+                needed = without;
             }
-            return new Result(test, Verdict.EXPLAINED, explanations, doorSql, productSql,
-                    explanations.size() > doorFunctions.size() ? "rows and a door comparison" : "a door comparison");
         }
-        return new Result(test, Verdict.UNEXPLAINED, explanations, doorSql, productSql,
-                explanations.isEmpty() ? "" : "rows asked, but the plan with them emptied still differs");
+        List<String> explanations = new ArrayList<>(needed);
+        if (needed.contains(ROWS)) {
+            explanations.addAll(observed.asked);
+        }
+        boolean edition = needed.stream().allMatch(p -> p.equals(EDITION) || p.equals(ROWS));
+        return new Result(test, edition ? Verdict.EXPLAINED : Verdict.UNEXPLAINED, explanations, doorSql, productSql,
+                edition ? "" : "the style's own parts write it: " + needed);
+    }
+
+    /** The parts of a door's style: its dialect, its graph keys' spelling, its judging of upstream's SQL text, its trace
+     *  cell, its edition (the stamps and the table), its table's rows alone, and each two-form it is asked for
+     *  ({@code form:<kind>}). */
+    static final String DIALECT = "dialect";
+    static final String GRAPH_KEYS = "graphKeys";
+    static final String ENGINE_TEXT = "engineText";
+    static final String TRACE_CELL = "traceCell";
+    static final String EDITION = "edition";
+    static final String ROWS = "rows";
+
+    /** The door's plan with each part in {@code product} given the product's answer; a refusal as one statement. */
+    private static List<String> plannedOrRefused(TypedQuery door, @Nullable String runtime, ExecuteOptions options,
+            PlanStyle style, Set<String> product) {
+        try {
+            return statements(TestExecution.planBody(door, runtime, options.withStyle(new Observed(style, product))));
+        } catch (RuntimeException e) {
+            return List.of("<refused: " + refusal(e) + ">");
+        }
     }
 
     /** A refusal's class and its first line. */
@@ -162,18 +187,6 @@ public final class DoorParity {
         String m = String.valueOf(e.getMessage());
         int nl = m.indexOf('\n');
         return e.getClass().getSimpleName() + ": " + (nl < 0 ? m : m.substring(0, nl));
-    }
-
-    /** Each call in {@code n} to one of the doors' own comparison functions. */
-    private static void doorComparisons(TypedSpec n, Set<String> into) {
-        String name = n instanceof TypedNativeCall c ? c.callee().qualifiedName()
-                : n instanceof TypedUserCall u ? u.callee().qualifiedName() : null;
-        if (name != null && com.legend.builtin.Pure.DOORS_COMPARISONS.contains(name)) {
-            into.add(name);
-        }
-        for (TypedSpec k : n.children()) {
-            doorComparisons(k, into);
-        }
     }
 
     /** Every statement a test plan's steps send, in the order its JSON holds them (a load's data is no statement).
@@ -211,42 +224,49 @@ public final class DoorParity {
         }
     }
 
-    /** A door's style, observed: everything its own, but the planner handed its edition through {@link Watched},
-     *  whose table records what it is asked (or, {@code emptied}, names no row and leaves out no check). */
+    /** A door's style, observed: everything its own but each part named in {@code product}, which answers as the
+     *  product's style does; the forms it is asked for and the rows and checks its table answers are recorded. */
     private static final class Observed implements PlanStyle {
         private final PlanStyle base;
-        private final boolean emptied;
+        private final Set<String> product;
         final Set<String> asked = new TreeSet<>();
+        final Set<String> forms = new TreeSet<>();
 
-        Observed(PlanStyle base, boolean emptied) {
+        Observed(PlanStyle base, Set<String> product) {
             this.base = base;
-            this.emptied = emptied;
+            this.product = product;
         }
 
         @Override
         public SqlDialect dialect(DatabaseType type) {
-            return base.dialect(type);
+            return product.contains(DIALECT) ? PlanStyle.PRODUCT.dialect(type) : base.dialect(type);
         }
 
         @Override
         public @Nullable TraceCell traceCell() {
-            return base.traceCell();
+            return product.contains(TRACE_CELL) ? PlanStyle.PRODUCT.traceCell() : base.traceCell();
         }
 
         @Override
         public <F> F twoForm(Class<F> kind, F productForm) {
-            F form = base.twoForm(kind, productForm);
-            return kind == Edition.class ? kind.cast(new Watched((Edition) form, this)) : form;
+            if (kind == Edition.class) {
+                return product.contains(EDITION) ? productForm
+                        : kind.cast(new Watched((Edition) base.twoForm(kind, productForm), this));
+            }
+            String part = "form:" + kind.getSimpleName();
+            forms.add(part);
+            return product.contains(part) ? productForm : base.twoForm(kind, productForm);
         }
 
         @Override
         public String graphKeyDate(String written) {
-            return base.graphKeyDate(written);
+            return product.contains(GRAPH_KEYS) ? PlanStyle.PRODUCT.graphKeyDate(written) : base.graphKeyDate(written);
         }
 
         @Override
         public String graphKeyString(String value) {
-            return base.graphKeyString(value);
+            return product.contains(GRAPH_KEYS) ? PlanStyle.PRODUCT.graphKeyString(value)
+                    : base.graphKeyString(value);
         }
 
         @Override
@@ -256,7 +276,7 @@ public final class DoorParity {
 
         @Override
         public boolean judgesEngineText() {
-            return base.judgesEngineText();
+            return product.contains(ENGINE_TEXT) ? PlanStyle.PRODUCT.judgesEngineText() : base.judgesEngineText();
         }
 
         @Override
@@ -310,7 +330,7 @@ public final class DoorParity {
                 @Override
                 public @Nullable NamedRule lowersAs(TypedNativeCall call, Set<Feature> features) {
                     NamedRule rule = table.lowersAs(call, features);
-                    if (by.emptied) {
+                    if (by.product.contains(ROWS)) {
                         return null;
                     }
                     if (rule != null) {
@@ -322,7 +342,7 @@ public final class DoorParity {
                 @Override
                 public boolean checks(com.legend.sql.RaiseKind kind, @Nullable TypedNativeCall call) {
                     boolean checks = table.checks(kind, call);
-                    if (by.emptied) {
+                    if (by.product.contains(ROWS)) {
                         return true;
                     }
                     if (!checks) {
