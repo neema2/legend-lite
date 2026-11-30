@@ -33,6 +33,8 @@ test_suite(
         # the probe and the planner it also reads are not its inputs (tools/metrics/README.md)
         "//tools/metrics:tools_build_test",
         "//core:core_tests",
+        # the test runner's tests in core's test tree (step 9's S4, 2026-11-30: split from core_tests by door)
+        "//core:core_runner_tests",
         # the judge matrix (the asserts-as-plan-nodes program, step 7, 2026-11-04): the packages that run bodies, under
         # the database judge alone and under BOTH
         "//core:core_tests_judges",
