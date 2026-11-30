@@ -1586,9 +1586,9 @@ class BodyRouterParityTest {
         // the edge). Until then the string entry itself was planned here, its envelope composed in SQL
         String sentinel = "^meta::pure::mapping::Mapping(name = ''), ^meta::core::runtime::Runtime(), []);";
         String filtered = "let r = meta::pure::router::execute({|let n = 'Acme'; x::Firm.all()->filter(f|$f.name == $n)->"
-                + gf + "->from(x::M, x::RT.runtimeValue)}, " + sentinel;
+                + gf + "->from(x::M, x::RT.runtimeValue);}, " + sentinel;
         String qualified = "let r = meta::pure::router::execute({|let s = '!'; x::Firm.all()->" + tagged
-                + "->from(x::M, x::RT.runtimeValue)}, " + sentinel;
+                + "->from(x::M, x::RT.runtimeValue);}, " + sentinel;
         for (var c : List.of(java.util.Map.entry(inline, "$r.values->toOne()"),
                 java.util.Map.entry(letBound, "$r.values->toOne()"), java.util.Map.entry(filtered, "$r.values->toOne()"),
                 java.util.Map.entry(qualified, "$r.values->toOne()"))) {
