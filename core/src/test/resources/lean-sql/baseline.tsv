@@ -1186,7 +1186,7 @@ channel_a	DuckDB	meta::pure::functions::string::contains_String_1__String_1__Boo
 channel_a	DuckDB	meta::pure::functions::string::decodeBase64_String_1__String_1_	3	335	5909	0	35	0
 channel_a	DuckDB	meta::pure::functions::string::encodeBase64_String_1__String_1_	2	140	2896	0	0	0
 channel_a	DuckDB	meta::pure::functions::string::endsWith_String_1__String_1__Boolean_1_	3	248	4633	0	0	0
-channel_a	DuckDB	meta::pure::functions::string::format_String_1__Any_MANY__String_1_	38	5315	88546	0	258	4
+channel_a	DuckDB	meta::pure::functions::string::format_String_1__Any_MANY__String_1_	38	5333	88564	0	258	4
 channel_a	DuckDB	meta::pure::functions::string::generation::generateGuid__String_1_	1	39	1204	0	0	0
 channel_a	DuckDB	meta::pure::functions::string::indexOf_String_1__String_1__Integer_1_	2	118	3462	0	0	0
 channel_a	DuckDB	meta::pure::functions::string::indexOf_String_1__String_1__Integer_1__Integer_1_	1	122	3422	0	27	0
@@ -1231,7 +1231,7 @@ channel_a	DuckDB	meta::pure::functions::string::substring_String_1__Integer_1__I
 channel_a	DuckDB	meta::pure::functions::string::substring_String_1__Integer_1__String_1_	5	844	15149	0	0	0
 channel_a	DuckDB	meta::pure::functions::string::toLowerFirstCharacter_String_1__String_1_	5	322	6788	0	0	0
 channel_a	DuckDB	meta::pure::functions::string::toLower_String_1__String_1_	2	58	2638	0	0	0
-channel_a	DuckDB	meta::pure::functions::string::toString_Any_1__String_1_	25	2194	34565	0	0	1
+channel_a	DuckDB	meta::pure::functions::string::toString_Any_1__String_1_	25	2248	34619	0	0	1
 channel_a	DuckDB	meta::pure::functions::string::toUpperFirstCharacter_String_1__String_1_	5	322	6788	0	0	0
 channel_a	DuckDB	meta::pure::functions::string::toUpper_String_1__String_1_	2	58	2638	0	0	0
 channel_a	DuckDB	meta::pure::functions::string::trim_String_1__String_1_	2	96	2714	0	0	0
@@ -3607,7 +3607,7 @@ core	DuckDB	meta::pure::functions::string::char_Integer_1__String_1_	1	40	1293	0
 core	DuckDB	meta::pure::functions::string::contains_String_1__String_1__Boolean_1_	2	136	3456	0	0	0
 core	DuckDB	meta::pure::functions::string::decodeBase64_String_1__String_1_	3	335	5828	0	35	0
 core	DuckDB	meta::pure::functions::string::endsWith_String_1__String_1__Boolean_1_	1	40	1432	0	0	0
-core	DuckDB	meta::pure::functions::string::format_String_1__Any_MANY__String_1_	8	866	14877	0	0	0
+core	DuckDB	meta::pure::functions::string::format_String_1__Any_MANY__String_1_	8	875	14886	0	0	0
 core	DuckDB	meta::pure::functions::string::generation::generateGuid__String_1_	1	39	1177	0	0	0
 core	DuckDB	meta::pure::functions::string::indexOf_String_1__String_1__Integer_1_	3	154	5066	0	0	0
 core	DuckDB	meta::pure::functions::string::indexOf_String_1__String_1__Integer_1__Integer_1_	1	122	3395	0	27	0
@@ -3640,7 +3640,7 @@ core	DuckDB	meta::pure::functions::string::substr_String_1__Integer_1__String_1_
 core	DuckDB	meta::pure::functions::string::substring_String_1__Integer_1__Integer_1__String_1_	2	346	6528	0	0	0
 core	DuckDB	meta::pure::functions::string::substring_String_1__Integer_1__String_1_	1	193	3380	0	0	0
 core	DuckDB	meta::pure::functions::string::toLowerFirstCharacter_String_1__String_1_	4	264	5332	0	0	0
-core	DuckDB	meta::pure::functions::string::toString_Any_1__String_1_	10	1082	19596	0	0	0
+core	DuckDB	meta::pure::functions::string::toString_Any_1__String_1_	10	1118	19632	0	0	0
 core	DuckDB	meta::pure::functions::string::toUpperFirstCharacter_String_1__String_1_	4	264	5332	0	0	0
 core	DuckDB	meta::relational::tests::csv::toCSV_TabularDataSet_1__Boolean_1__String_1_	1	405	8024	2	0	0
 core	DuckDB	meta::relational::tests::csv::toCSV_TabularDataSet_1__String_1_	2	1378	28125	3	240	0

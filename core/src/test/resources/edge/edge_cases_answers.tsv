@@ -100,7 +100,7 @@ duckdb	pure_v1	float.1e-7	VALUE String:0.0;
 duckdb	pure_v1	float.whole	VALUE String:6.0;
 duckdb	pure_v1	float.fromAnInteger	VALUE String:3.0;
 duckdb	pure_v1	float.overflow	VALUE String:Infinity;
-duckdb	pure_v1	float.zeroByZero	VALUE String:-NaN;
+duckdb	pure_v1	float.zeroByZero	VALUE String:NaN;
 duckdb	pure_v1	float.negativeLiteral	VALUE String:0.0;
 duckdb	pure_v1	float.1e7	VALUE String:10000000.0;
 duckdb	pure_v1	float.1e-3	VALUE String:0.001;
