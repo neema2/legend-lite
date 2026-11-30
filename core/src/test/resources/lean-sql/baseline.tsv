@@ -1523,7 +1523,7 @@ channel_a	H2	meta::pure::functions::string::regexpIndexOf_String_1__String_1__In
 channel_a	H2	meta::pure::functions::string::regexpIndexOf_String_1__String_1__Integer_1__Integer_1_	0	0	0	0	0	1
 channel_a	H2	meta::pure::functions::string::regexpLike_String_1__String_1__Boolean_1_	8	376	15992	0	0	0
 channel_a	H2	meta::pure::functions::string::regexpLike_String_1__String_1__RegexpParameter_$1_MANY$__Boolean_1_	8	432	16116	0	0	0
-channel_a	H2	meta::pure::functions::string::regexpReplace_String_1__String_1__String_1__Boolean_1__String_1_	2	115	4514	0	0	0
+channel_a	H2	meta::pure::functions::string::regexpReplace_String_1__String_1__String_1__Boolean_1__String_1_	2	121	4522	0	0	0
 channel_a	H2	meta::pure::functions::string::repeatString_String_$0_1$__Integer_1__String_$0_1$_	3	114	6030	0	0	0
 channel_a	H2	meta::pure::functions::string::replace_String_1__String_1__String_1__String_1_	1	46	2117	0	0	0
 channel_a	H2	meta::pure::functions::string::reverseString_String_1__String_1_	2	61	3718	0	0	0
