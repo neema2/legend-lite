@@ -99,7 +99,12 @@ public final class DoorParity {
             ExecuteOptions doorOptions, ExecuteOptions productOptions) {
         List<String> doorSql;
         try {
-            doorSql = statements(TestExecution.planBody(door, runtime, doorOptions));
+            TestPlan doorPlan = TestExecution.planBody(door, runtime, doorOptions);
+            if (Boolean.getBoolean("doorparity.dump")) {
+                // a debugging aid: the door's plan as JSON
+                System.out.println("DOOR PLAN " + test + "\n" + com.legend.testexecutionplan.TestPlanJson.write(doorPlan));
+            }
+            doorSql = statements(doorPlan);
         } catch (RuntimeException e) {
             return new Result(test, Verdict.DOOR_REFUSES, List.of(), List.of(), List.of(), refusal(e));
         }
@@ -171,10 +176,22 @@ public final class DoorParity {
         }
     }
 
-    /** Every statement a test plan sends, in the order its JSON holds them (a load's data is no statement). */
+    /** Every statement a test plan's steps send, in the order its JSON holds them (a load's data is no statement).
+     *  The plan's extensions are not read: they are the edge's hearing of a verdict (an appeal's rows leg re-reads a
+     *  side the product planned, on a failed verdict alone, at the edge's style alone: {@code SqlTextVerdicts.appeals}),
+     *  which the product's plan has no place for. */
     public static List<String> statements(TestPlan plan) {
         List<String> out = new ArrayList<>();
-        statements(com.legend.json.Json.parse(com.legend.testexecutionplan.TestPlanJson.write(plan)), out);
+        com.legend.json.Json.Node json = com.legend.json.Json.parse(com.legend.testexecutionplan.TestPlanJson.write(plan));
+        if (json instanceof com.legend.json.Json.Obj o) {
+            for (java.util.Map.Entry<String, com.legend.json.Json.Node> e : o.fields().entrySet()) {
+                if (!e.getKey().equals("extensions")) {
+                    statements(e.getValue(), out);
+                }
+            }
+        } else {
+            statements(json, out);
+        }
         return out;
     }
 
