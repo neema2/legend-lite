@@ -12,6 +12,7 @@
 
 load("//tools/java:defs.bzl", "legend_java_library")
 load("//tools/junit:defs.bzl", "junit_test")
+load(":tests.bzl", "COMPAT_TEST_SRCS", "compat_test_classes")
 load("//tools/guards:defs.bzl", "guards_package")
 
 package(default_visibility = ["//visibility:private"])
@@ -80,29 +81,43 @@ legend_java_library(
     name = "tests_lib",
     nullaway = False,
     testonly = True,
-    srcs = glob(["src/test/java/**/*.java"]),
+    srcs = COMPAT_TEST_SRCS,
     deps = [
+        ":service_tests",
         ":test_runner",
         # the tests' harness (UpstreamPrintsTest records what a body sends with it): a test's dependency, never the
         # library's -- :test_runner names no class of the harness
+        "//compatibility/test-harness:referee_backend",
         "//compatibility/test-harness:test_harness",
         "//core",
+        # the edge's test harness (testing/EdgeProgram) and the edge tests' helpers, the core's still (the audit of S6 to
+        # S10's finding 2, 2026-11-30: the edge's tests that run a test body moved here; EdgeProgram stays with the ten
+        # core edge tests that still call it, until they move or split)
+        "//core:core_edge_tests_lib",
         "//core:core_tests_lib",
         "//core:edge",
+        "//core:edge_server",
         "//core:test_cases",
         "//core:test_backends",
+        "//test-runner:runner_tests_lib",
         "//test-runner:test_program",
         "//test-runner:test_runner",
+        "//arrow_ipc",
         "//testing",
+        "@h2//jar",
+        "@maven_test//:org_junit_jupiter_junit_jupiter",
         "@maven_test//:org_junit_jupiter_junit_jupiter_api",
+        "@maven_test//:org_junit_jupiter_junit_jupiter_params",
     ],
 )
 
+# the tests, by class (the edge's tests that moved here ran in //core:core_edge_tests and its legend-engine twin until
+# then, the integration ones in //core:core_edge_tests_integration_<lane> too: each run kept, below)
 junit_test(
     name = "tests",
     memory_mb = 1024,
-    size = "medium",
-    select = ["--select-package=com.legend.edge"],
+    size = "large",
+    select = compat_test_classes(),
     tags = ["edge_test"],
     runtime_deps = [
         ":tests_lib",
@@ -110,5 +125,36 @@ junit_test(
     ],
     visibility = ["//core:__pkg__", "//gates:__pkg__"],
 )
+
+# the same tests at legend-engine's own tests' door (testing/EdgeProgram reads -Dlegend.edge.program.door; step 6B's
+# slice 7, 2026-11-28, as //core:core_edge_tests_as_legend_engine runs the core's)
+junit_test(
+    name = "tests_as_legend_engine",
+    memory_mb = 1024,
+    size = "large",
+    select = compat_test_classes(),
+    jvm_flags = ["-Dlegend.edge.program.door=engine"],
+    tags = ["edge_test"],
+    runtime_deps = [
+        ":tests_lib",
+        "//core:drivers",
+    ],
+    visibility = ["//core:__pkg__", "//gates:__pkg__"],
+)
+
+# the integration ones on the twin's lanes (as //core:core_edge_tests_integration_<lane>), each held to the lane's floor
+[junit_test(
+    name = "tests_integration_" + lane,
+    memory_mb = 1024,
+    size = "large",
+    select = compat_test_classes(["integration"]),
+    jvm_flags = ["-Dlegend.test.lane=" + lane],
+    tags = ["edge_test"],
+    runtime_deps = [
+        ":tests_lib",
+        "//core:drivers",
+    ],
+    visibility = ["//core:__pkg__", "//gates:__pkg__"],
+) for lane in ["sqlite", "h2"]]
 
 guards_package()

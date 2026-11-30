@@ -767,6 +767,9 @@ legend_java_library(
     name = "core_edge_tests_lib",
     nullaway = False,
     testonly = True,
+    # the edge's tests that run a test body, moved to compatibility/test-runner (step 9, 2026-11-30), still read the
+    # edge's test harness (testing/EdgeProgram) and helpers here
+    visibility = ["//compatibility/test-runner:__pkg__"],
     srcs = EDGE_TEST_SRCS + ["src/test/java/com/legend/testing/EdgeProgram.java"],
     deps = [
         ":core_tests_lib",
@@ -990,7 +993,8 @@ test_suite(
 # PROGRESS block).
 test_suite(
     name = "edge_tests",
-    tests = [":core_edge_tests", ":core_edge_tests_as_legend_engine", "//compatibility/test-runner:tests"],
+    tests = [":core_edge_tests", ":core_edge_tests_as_legend_engine", "//compatibility/test-runner:tests",
+             "//compatibility/test-runner:tests_as_legend_engine"],
     visibility = ["//gates:__pkg__"],
 )
 
@@ -1030,7 +1034,9 @@ test_suite(
     name = "core_tests_lanes",
     tests = [":core_tests_integration_" + lane for lane in ["sqlite", "h2"]] +
             ["//test-runner:runner_tests_integration_" + lane for lane in ["sqlite", "h2"]] +
-            [":core_edge_tests_integration_" + lane for lane in ["sqlite", "h2"]],
+            [":core_edge_tests_integration_" + lane for lane in ["sqlite", "h2"]] +
+            # the edge's integration tests that run a test body (compatibility/test-runner since step 9, 2026-11-30)
+            ["//compatibility/test-runner:tests_integration_" + lane for lane in ["sqlite", "h2"]],
     visibility = ["//gates:__pkg__"],
 )
 

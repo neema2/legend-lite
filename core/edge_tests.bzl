@@ -11,8 +11,6 @@ EDGE_TEST_SRCS = [
     "src/test/java/com/legend/ArchitectureTest.java",
     # the core rule's planted reach of the test door (step 9's S6, 2026-11-30): it names the test runner, so it compiles here
     "src/test/java/com/legend/PlantedTestMachineryReach.java",
-    "src/test/java/com/legend/AssertErrorNativeTest.java",
-    "src/test/java/com/legend/AssertVerdictSpliceTest.java",
     "src/test/java/com/legend/AuditRound3Test.java",
     "src/test/java/com/legend/CellTextDirectTest.java",
     "src/test/java/com/legend/DecimalKindsTest.java",
@@ -66,20 +64,14 @@ EDGE_TEST_SRCS = [
     "src/test/java/com/legend/PlanTypesAreDataTest.java",
     # the judges' strict JSON and the edge's test-body door cleaning the two goldens json-simple read past (register
     # S144; until 2026-11-24, B3 step 2, upstream's JSON grammar, the edge's form of JsonGrammar, census C1)
-    "src/test/java/com/legend/testplan/JudgeJsonTest.java",
     # the edge's refusal of a non-constant text side, recorded by its kind (train 17, 2026-11-18: NotAConstant moved to
     # com.legend.edge, raised by its text collector)
-    "src/test/java/com/legend/testplan/FailureKindsTest.java",
     "src/test/java/com/legend/PlannerSurfaceTest.java",
     # census C1's K14 (the orchestrator, 2026-11-17): upstream's behaviour tested on the edge's door
     "src/test/java/com/legend/RelationCountAssertsEdgeTest.java",
-    "src/test/java/com/legend/testplan/NumberKindsEdgeTest.java",
     "src/test/java/com/legend/testplan/RenderedTextEdgeTest.java",
     # G10 (2026-11-17): an assert whose sides both raise, under the compatibility rules on the edge's door too
-    "src/test/java/com/legend/testplan/HostSideOrderTest.java",
     # census C1 (2026-11-17): a run whose style and hook disagree, refused by name
-    "src/test/java/com/legend/testexec/MixedRunRefusalTest.java",
-    "src/test/java/com/legend/testexec/EqualityCompatEdgeTest.java",
     "src/test/java/com/legend/ReferenceIntegrityTest.java",
     "src/test/java/com/legend/ResultWritersTest.java",
     "src/test/java/com/legend/compiler/spec/MultiplicityStrictnessTest.java",
@@ -110,18 +102,13 @@ EDGE_TEST_SRCS = [
     "src/test/java/com/legend/edge/PresenterTest.java",
     "src/test/java/com/legend/edge/PureComparisonsTest.java",
     "src/test/java/com/legend/edge/EngineTablePlacementTest.java",
-    "src/test/java/com/legend/edge/EngineTestsStyleTest.java",
     # where equal numbers of different types land, at lite's door, legend-pure's and legend-engine's (the edition
     # program's step 6, slice 6.2, 2026-11-26)
-    "src/test/java/com/legend/edge/UpstreamTiesTest.java",
     "src/test/java/com/legend/edge/PureMeaningEngineTest.java",
     # the edge's words of a raise site from its record (stage B's B1, 2026-11-20)
     "src/test/java/com/legend/edge/PureMessagesWordedTest.java",
     # a failure's words from its record, planned or live (stage B's B1, 2026-11-20)
-    "src/test/java/com/legend/testexec/PlannedFailureWordsTest.java",
     "src/test/java/com/legend/edge/PureDatesArrowTest.java",
-    "src/test/java/com/legend/exec/ExecuteInDbDuckDbEdgeTest.java",
-    "src/test/java/com/legend/exec/ExecutionTraceTest.java",
     "src/test/java/com/legend/exec/InterimEdgeSitesTest.java",
     "src/test/java/com/legend/exec/SeamBenchmark.java",
     "src/test/java/com/legend/exec/SeamBenchmarkDuckDbTest.java",
@@ -129,11 +116,8 @@ EDGE_TEST_SRCS = [
     "src/test/java/com/legend/exec/TaggedListEdgeTest.java",
     "src/test/java/com/legend/integration/CatalogTurnFailureTest.java",
     "src/test/java/com/legend/integration/CsvJsonColumnTest.java",
-    "src/test/java/com/legend/integration/DataDeliveryMatrixTest.java",
     "src/test/java/com/legend/integration/DataReleaseTest.java",
     "src/test/java/com/legend/integration/DeclaredQuotedTableH2Test.java",
-    "src/test/java/com/legend/integration/EdgeLiveSourceTest.java",
-    "src/test/java/com/legend/integration/EdgeRefereeLoadTest.java",
     "src/test/java/com/legend/integration/EdgeSpellingHookTest.java",
     "src/test/java/com/legend/integration/EmbeddedDataKindsTest.java",
     "src/test/java/com/legend/integration/FloatLiteralKindTest.java",
@@ -145,11 +129,9 @@ EDGE_TEST_SRCS = [
     "src/test/java/com/legend/integration/JoinedTextTest.java",
     # the edge golden net's missing cases, EDGE-1 to EDGE-3 on DuckDB and H2 under both edge styles (S0 of the
     # presentation program, 2026-11-18)
-    "src/test/java/com/legend/integration/EdgeCasesGoldenTest.java",
     "src/test/java/com/legend/integration/PureOnlyTextTest.java",
     "src/test/java/com/legend/integration/RelationToOneGuardTest.java",
     "src/test/java/com/legend/integration/RenderCsvIntegrationTest.java",
-    "src/test/java/com/legend/integration/ServiceTestProvisionKeyTest.java",
     "src/test/java/com/legend/integration/StressServiceSuitesH2Test.java",
     "src/test/java/com/legend/integration/StressServiceSuitesTest.java",
     "src/test/java/com/legend/integration/StressSuites.java",
@@ -236,15 +218,9 @@ EDGE_TEST_SRCS = [
     "src/test/java/com/legend/sql/dialect/TempTableAsTest.java",
     "src/test/java/com/legend/sql/dialect/TranslateTest.java",
     "src/test/java/com/legend/sql/dialect/UpstreamProtocolFieldsTest.java",
-    "src/test/java/com/legend/testdatagen/GeneratedTestDataPrintingTest.java",
-    "src/test/java/com/legend/testdatagen/GeneratedTestDataProgramTest.java",
     "src/test/java/com/legend/testdatagen/GeneratorSpliceTest.java",
     "src/test/java/com/legend/testdatagen/TestDataPlannerTest.java",
     "src/test/java/com/legend/testing/LaneFloorTest.java",
-    "src/test/java/com/legend/testplan/BodyRouterParityTest.java",
-    "src/test/java/com/legend/testplan/DatabaseHalfDe5Test.java",
-    "src/test/java/com/legend/testplan/ExecEnvCatalogTest.java",
-    "src/test/java/com/legend/testplan/TestPlanJsonRoundTripTest.java",
     # a host's planted edge reach (the GUARD stream's C.5 review, 2026-11-17): it names an edge type
     "src/test/java/planner/PlantedHostEdgeReach.java",
     # (JudgingRulesReachTest and its planted violators: deleted 2026-11-18, train 17, with the judging rules)
