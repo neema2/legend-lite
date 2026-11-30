@@ -169,7 +169,12 @@ class OneEqualityLedgerTest {
     // 12,322 -> 12,321 (2026-11-29, the same ruling, assertError): what the function raised is matched by the
     // product's == of the two messages, lines and columns (legend-pure's own definition of the assert), the
     // judge's own = of each deleted; the comments of members already gone, deleted.
-    private static final int LINES = 12_321;
+    // 12,321 -> 12,188 (2026-11-30, the audit of the test machinery the user asked for: "Is there anything else we
+    // should check in the testing harness or database judge machinery to see if tests implement or reimplement things
+    // that should be in the product?"): the database checker's own reading of a side's canon texts as rows
+    // (DatabaseJudge.SideRows.rows, VerdictSql.sideRows, canonRows, canonRowsLayered, gridRowCanons, Side,
+    // projectionOf, rowsOf) had no caller once every assert was the product's condition; deleted.
+    private static final int LINES = 12_188;
 
     /** The ceiling of the CLEAN equality's own classes ({@link #CLEAN_EQUALITY}), counted apart from the
      *  old code (the user, 2026-11-28: "Yes own pin for new classes"; the ceiling ruled the same day with the design,

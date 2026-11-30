@@ -870,11 +870,6 @@ public final class DatabaseJudge {
     public record SideRows(BodyDriver.@com.legend.base.Nullable WrappedSide side,
             com.legend.lowering.@com.legend.base.Nullable CanonRider rider,
             @com.legend.base.Nullable String why) {
-        /** The side's canon rows. */
-        com.legend.sql.SqlQuery rows() {
-            return com.legend.lowering.VerdictSql.sideRows(java.util.Objects.requireNonNull(side).plan(),
-                    java.util.Objects.requireNonNull(rider).tdsWrapped(), "__canon0");
-        }
         /** The environment a statement over this side runs in: the side's own
          * session when it reads a store, the body's otherwise. */
         BodyDriver.ExecEnv on(BodyDriver.ExecEnv env) {
