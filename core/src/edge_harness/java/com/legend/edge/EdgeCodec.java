@@ -142,6 +142,28 @@ public final class EdgeCodec implements ExtensionCodec {
             tail.add(so);
         }
         o.put("tail", tail);
+        List<Object> walk = new ArrayList<>();
+        for (JsonWalk.Step step : p.walk()) {
+            Map<String, Object> so = new LinkedHashMap<>();
+            switch (step) {
+                case JsonWalk.Cast c -> {
+                    so.put("step", "cast");
+                    so.put("kind", c.kind().name());
+                }
+                case JsonWalk.Member m -> {
+                    so.put("step", "member");
+                    so.put("key", m.key());
+                }
+                case JsonWalk.Members m -> so.put("step", "members");
+                case JsonWalk.Value v -> so.put("step", "value");
+                case JsonWalk.Elements e -> so.put("step", "elements");
+                case JsonWalk.Text t -> so.put("step", "text");
+                case JsonWalk.ToOne t -> so.put("step", "toOne");
+                case JsonWalk.Compact c -> so.put("step", "compact");
+            }
+            walk.add(so);
+        }
+        o.put("walk", walk);
         return o;
     }
 
@@ -187,8 +209,24 @@ public final class EdgeCodec implements ExtensionCodec {
                         + "' is none of the closed list");
             });
         }
+        List<JsonWalk.Step> walk = new ArrayList<>();
+        for (Json.Node n : o.getArr("walk").items()) {
+            Json.Obj so = (Json.Obj) n;
+            walk.add(switch (so.getString("step")) {
+                case "cast" -> new JsonWalk.Cast(JsonWalk.Kind.valueOf(so.getString("kind")));
+                case "member" -> new JsonWalk.Member(so.getString("key"));
+                case "members" -> new JsonWalk.Members();
+                case "value" -> new JsonWalk.Value();
+                case "elements" -> new JsonWalk.Elements();
+                case "text" -> new JsonWalk.Text();
+                case "toOne" -> new JsonWalk.ToOne();
+                case "compact" -> new JsonWalk.Compact();
+                default -> throw new IllegalArgumentException("a JSON walk's step '" + so.getString("step")
+                        + "' is none of the closed list");
+            });
+        }
         return new PrintedSides.Print(PureRelationTextWriter.Form.valueOf(o.getString("form")), o.getBool("lines"),
-                o.getBool("sorted"), row, o.getStringOr("rowsJoinedBy", null), ties, tail);
+                o.getBool("sorted"), row, o.getStringOr("rowsJoinedBy", null), ties, tail, walk);
     }
 
     @Override

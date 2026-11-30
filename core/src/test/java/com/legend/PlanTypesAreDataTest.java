@@ -228,6 +228,8 @@ class PlanTypesAreDataTest {
                     "PrintTail$Joined.after", "PrintTail$Joined.before", "PrintTail$Replace.replacement",
                     "PrintTail$Replace.target", "PrintTail$Split.token", "PrintTail$StartsWith.prefix",
                     "PrintedSides$Print.rowsJoinedBy", "PrintedSides$Ties.rows", "PrintedSides$Ties.text",
+                    // a JSON walk's member key, the literal the program wrote (part B's B8, 2026-11-30)
+                    "JsonWalk$Member.key",
                     "PureRelationText$RowPart$Literal.text",
                     "Appeal$InListSeed.values", "Appeal$TempTable.values", "ErrorRecord$Frame.values",
                     "ErrorRecord.position", "ErrorRecord.values", "ExecutionPlan$Constant.cells",

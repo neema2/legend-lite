@@ -122,7 +122,7 @@ public final class UpstreamPrints {
     /** {@code typed} with each print that is an assert's own argument taken off (above); the query itself where
      *  there is none. */
     public static com.legend.TypedQuery marked(com.legend.TypedQuery typed) {
-        List<TypedSpec> body = typed.body();
+        List<TypedSpec> body = throughHelpers(typed);
         if (!anyPrinted(body)) {
             return typed;
         }
@@ -137,7 +137,115 @@ public final class UpstreamPrints {
             b.changed |= r != statement;
             b.add(r);
         }
-        return b.changed ? typed.withBody(b.out) : typed;
+        if (!b.changed) {
+            return typed;
+        }
+        return typed.withBody(withoutUnreadResults(b.out));
+    }
+
+    /**
+     * THE DOOR READS THROUGH A TEST'S HELPERS (the edition program's step 8, part B's B8, 2026-11-30; the user that day:
+     * "put JSON and helper reach first in B"). A statement that calls a function of the test's own -- at its root, or
+     * as a {@code let}'s value -- is read in its inlined form, by the product's own inliner
+     * ({@code compiler.spec.UserCallInliner}, phase G&frac12;, which every path runs), where that form holds a print
+     * this door marks: an assert whose side it marks, or a let's value that is itself a print. Never by a helper's
+     * name. Only statements that can hold one are inlined to look: a root call that answers a Boolean (an assert's
+     * answer), a let's value that answers a String, an Integer or a Boolean (a print's). The planner inlines each
+     * statement again: a form with no user call is its own inlined form.
+     */
+    private static List<TypedSpec> throughHelpers(com.legend.TypedQuery typed) {
+        List<TypedSpec> body = typed.body();
+        List<TypedSpec> out = new ArrayList<>(body.size());
+        boolean changed = false;
+        for (TypedSpec statement : body) {
+            TypedSpec value = statement instanceof TypedLet let ? let.value() : statement;
+            if (value instanceof com.legend.compiler.spec.typed.TypedUserCall && mayHoldAPrint(statement)) {
+                TypedSpec inlined = new com.legend.compiler.spec.UserCallInliner(typed.specs())
+                        .inlineBody(List.of(value)).get(0);
+                TypedSpec read = statement instanceof TypedLet let ? new TypedLet(let.name(), inlined, let.info())
+                        : inlined;
+                if (marksAPrint(read, out, typed)) {
+                    out.add(read);
+                    changed = true;
+                    continue;
+                }
+            }
+            out.add(statement);
+        }
+        return changed ? out : body;
+    }
+
+    /** Whether {@code statement}, a call of the test's own, answers what a statement holding a print the door marks
+     *  answers: at the root an assert's Boolean, as a let's value a print's String, Integer or Boolean. */
+    private static boolean mayHoldAPrint(TypedSpec statement) {
+        com.legend.compiler.element.type.Type t = (statement instanceof TypedLet let ? let.value() : statement)
+                .info().type();
+        return t == com.legend.compiler.element.type.Type.Primitive.BOOLEAN
+                || statement instanceof TypedLet && (t == com.legend.compiler.element.type.Type.Primitive.STRING
+                        || t == com.legend.compiler.element.type.Type.Primitive.INTEGER);
+    }
+
+    /** Whether {@code read}, after the statements {@code before}, holds a print this door marks: an assert it would
+     *  rebuild, or a let's value that is a print. Read on a copy: nothing of {@code before} changes. */
+    private static boolean marksAPrint(TypedSpec read, List<TypedSpec> before, com.legend.TypedQuery typed) {
+        Rebuilt trial = new Rebuilt();
+        for (TypedSpec statement : before) {
+            if (statement instanceof TypedLet let) {
+                trial.names.add(let.name());
+            }
+            trial.add(statement);
+        }
+        if (read instanceof TypedLet let) {
+            return side(let.value(), true, trial.lets) != null;
+        }
+        return markedStatement(read, typed, trial) != read;
+    }
+
+    /** {@code body} without each {@code let} that nothing after it reads and whose value reads legend-engine's result
+     *  JSON ({@code executeLegendQuery}, where it stands or through the lets it reads): the walk that read it is now
+     *  a print the door took off, and nothing could plan the text itself. The last statement is the body's answer
+     *  and stays. */
+    private static List<TypedSpec> withoutUnreadResults(List<TypedSpec> body) {
+        Set<String> reads = new java.util.HashSet<>();
+        for (int i = 0; i < body.size() - 1; i++) {
+            if (body.get(i) instanceof TypedLet let && (holdsALegendQuery(let.value())
+                    || com.legend.compiler.spec.typed.FreeVars.of(let.value()).stream().anyMatch(reads::contains))) {
+                reads.add(let.name());
+            }
+        }
+        if (reads.isEmpty()) {
+            return body;
+        }
+        List<TypedSpec> kept = new ArrayList<>(body.size());
+        Set<String> live = new java.util.HashSet<>();
+        for (int i = body.size() - 1; i >= 0; i--) {
+            TypedSpec statement = body.get(i);
+            if (i < body.size() - 1 && statement instanceof TypedLet let && reads.contains(let.name())
+                    && !live.contains(let.name())) {
+                continue;
+            }
+            if (statement instanceof TypedLet let) {
+                live.remove(let.name());
+            }
+            live.addAll(com.legend.compiler.spec.typed.FreeVars.of(statement));
+            kept.add(statement);
+        }
+        java.util.Collections.reverse(kept);
+        return kept;
+    }
+
+    /** Whether {@code e} holds a call of {@code executeLegendQuery}. */
+    private static boolean holdsALegendQuery(TypedSpec e) {
+        if (e instanceof TypedNativeCall c
+                && com.legend.builtin.Pure.AT_LEGEND_EXECUTE_LEGEND_QUERY.contains(c.callee().id())) {
+            return true;
+        }
+        for (TypedSpec k : e.children()) {
+            if (holdsALegendQuery(k)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Whether any statement of {@code body} holds a print (a value's counted wherever it stands: the walk that
@@ -227,6 +335,46 @@ public final class UpstreamPrints {
         b.letAt.add(r.through(), at);
         b.changed = true;
         return new com.legend.compiler.spec.typed.TypedVariable(name, operand.info());
+    }
+
+    /**
+     * The QUERY of a walk over legend-engine's result JSON ({@link PrintedRelations}: the side's relation is the
+     * {@code executeLegendQuery} call), as the assert reads it: the query lambda's parameters bound to the call's
+     * variables as lets, each coerced by its declared type as legend-engine's execute entry coerces them
+     * ({@code ExecuteChainAssembly.prepareLegendQuery}, the one rule for the string entry), placed with the lambda's own
+     * lets right before the assert, and the lambda's last statement, which the side prints. A let spelled like a name
+     * the body binds is renamed by the substitution engine's own rule ({@code TypedSubst.renameBinders}:
+     * {@code <name>_<k>}, which the string entry reads back as its source name), so no statement's names change
+     * meaning. Null -- the side left as written -- where a name the call reads is bound again between where the side
+     * stands and the assert, or the lambda holds a statement that is no let before its last.
+     */
+    private static @com.legend.base.Nullable TypedSpec legendQueryAt(PrintedRelations.Side p, Reached r, Rebuilt b,
+            com.legend.TypedQuery typed) {
+        TypedNativeCall call = (TypedNativeCall) p.relation();
+        for (String name : com.legend.compiler.spec.typed.FreeVars.of(call)) {
+            if (lastBinding(name, b.lets, r.scope().size()) != lastBinding(name, b.lets, b.lets.size())) {
+                return null;
+            }
+        }
+        com.legend.compiler.spec.typed.TypedLambda query = com.legend.compiler.spec.ExecuteChainAssembly
+                .prepareLegendQuery(call, r.scope(), typed.specs()).lam();
+        if (!(com.legend.compiler.spec.typed.TypedSubst.renameBinders(query, Set.of(), b.names)
+                instanceof com.legend.compiler.spec.typed.TypedLambda renamed)) {
+            throw new IllegalStateException("a renamed lambda is a lambda");
+        }
+        List<TypedSpec> statements = renamed.body();
+        for (int i = 0; i < statements.size() - 1; i++) {
+            if (!(statements.get(i) instanceof TypedLet)) {
+                return null;
+            }
+        }
+        for (int i = 0; i < statements.size() - 1; i++) {
+            TypedLet let = (TypedLet) statements.get(i);
+            b.names.add(let.name());
+            b.add(let);
+        }
+        b.changed = true;
+        return com.legend.compiler.spec.typed.Lets.bare(statements.get(statements.size() - 1));
     }
 
     /** The place among {@code lets} of the last one before {@code before} that binds {@code name}, or -1. */
@@ -364,6 +512,16 @@ public final class UpstreamPrints {
             } else if (!readable(p.relation(), r.scope())) {
                 // an operand that reads a name no earlier let binds: left as written
                 rebuilt.add(k);
+            } else if (p.form() == PureRelationTextWriter.Form.ENGINE_RESULT) {
+                // a walk over legend-engine's result JSON: its query planned as lite plans it, its texts compared as
+                // the walk lists them (the design's "not changed, recorded": no order rule reads a JSON walk)
+                TypedSpec query = legendQueryAt(p, r, b, typed);
+                if (query == null) {
+                    rebuilt.add(k);
+                } else {
+                    rebuilt.add(printed(p, false, query, null));
+                    changed = true;
+                }
             } else if (readsAnUndefinedOrder(p, r.scope(), call, b.lets)) {
                 // an assert that reads the order of a printed list whose rows have no defined order (assertNotEquals:
                 // the door's order rule leaves it, having no order-free twin): left as written, so the planner refuses
@@ -534,7 +692,8 @@ public final class UpstreamPrints {
         PrintedRelations.Side pf = first.print();
         PrintedRelations.Side ps = second.print();
         if (pf != null && ps != null && pf.written() == null && ps.written() == null && pf.form() == ps.form()
-                && pf.form() != PureRelationTextWriter.Form.ROW_TEXTS && pf.tail().isEmpty() && ps.tail().isEmpty()
+                && pf.form() != PureRelationTextWriter.Form.ROW_TEXTS
+                && pf.form() != PureRelationTextWriter.Form.ENGINE_RESULT && pf.tail().isEmpty() && ps.tail().isEmpty()
                 && readable(pf.relation(), first.scope()) && readable(ps.relation(), second.scope())
                 && (incidental(pf, first.scope()) || incidental(ps, second.scope()))) {
             // the side reached through the later let first: binding an operand of its own before a let moves the
@@ -557,8 +716,10 @@ public final class UpstreamPrints {
                     com.legend.compiler.spec.typed.Lets.bound(call.args().get(1 - side), lets));
             if (p == null || golden == null || p.written() != null || !readable(p.relation(), r.scope())
                     || !incidental(p, r.scope())
-                    // a printed TABLE's lines (S131): a row's text is compared as the test wrote it
+                    // a printed TABLE's lines (S131): a row's text is compared as the test wrote it, and a walk over
+                    // legend-engine's result JSON as the walk lists it
                     || p.form() == PureRelationTextWriter.Form.ROW_TEXTS
+                    || p.form() == PureRelationTextWriter.Form.ENGINE_RESULT
                     // lines are cut from a text: a tail that holds a step other than a replace is left as written
                     || !p.tail().stream().allMatch(t -> t instanceof PrintTail.Replace)) {
                 continue;
