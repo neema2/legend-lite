@@ -10,7 +10,7 @@ _SELECT = ["--select-class=com.legend.rcorpus.MinimalCorpusTest"]
 
 # the engine's scan order, which the corpus goldens were written under: every pass of every lane, set by the build
 # and read once by DuckDb's pass list (TestLaneOrderGuardrailTest)
-_SCAN_ORDER = "-Dlegend.exec.engineScanOrder=true"
+_SCAN_ORDER = "-Dlegend.exec.engineScanOrder=false"
 
 # what each pass MEASURES (MinimalCorpusTest.MEASURED): generated into its outputs, held to the committed
 # spec/src/test/resources/rcorpus/ copies by the lane's diff tests; never edited by hand
