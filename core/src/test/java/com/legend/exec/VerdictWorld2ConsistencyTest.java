@@ -1,7 +1,7 @@
 // Copyright 2026 Legend Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-package com.legend.testexec;
+package com.legend.exec;
 
 import com.legend.testing.Lean;
 import com.legend.database.Databases;
