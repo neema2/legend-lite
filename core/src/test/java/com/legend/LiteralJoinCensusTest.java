@@ -62,7 +62,7 @@ class LiteralJoinCensusTest {
             // text sides; one passing the collector's flag on), and ContextReading's literal folds of a connection's
             // URL and its test-data setup SQL and CSV -- seed and setup texts, Q-D's carve-outs (13: the two folds'
             // definitions, their recursion and their calls)
-            Map.entry("core/src/main/java/com/legend/edge/SqlTextVerdicts.java", 5),
+            Map.entry("core/src/edge_harness/java/com/legend/edge/SqlTextVerdicts.java", 5),
             Map.entry("core/src/main/java/com/legend/compiler/spec/typed/ContextReading.java", 13));
 
     /** {@code src} with its comments and its string literals' contents (text blocks included) removed: a scan, never
