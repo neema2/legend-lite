@@ -52,7 +52,7 @@ public final class SideOrdinal {
     }
 
     /** {@code q} with its rows' ordinal as its last output. */
-    static SqlQuery withOrdinal(SqlQuery q) {
+    public static SqlQuery withOrdinal(SqlQuery q) {
         SqlQuery defined = defined(q);
         if (defined != null) {
             return defined;
@@ -149,7 +149,7 @@ public final class SideOrdinal {
      * union's order is not defined (a branch that carries no ordinal: the database judge's order is the database's
      * there too).
      */
-    static SqlQuery inBranchOrder(SqlQuery q) {
+    public static SqlQuery inBranchOrder(SqlQuery q) {
         if (!unionUnderPassThrough(q)
                 || q.outputs().stream().anyMatch(o -> ORD.equals(o.name()) || BRANCH.equals(o.name()))) {
             // no union, or a side that already carries an ordinal (numbered where its plan defined one)

@@ -27,7 +27,7 @@ import java.util.function.BinaryOperator;
  * read of a literal array at a computed position ({@code LIST_GET(ArrayLit, p)}). A consumer not here refuses by name
  * at the renderer ({@code AnsiSqlRenderer}: "a tagged list reached the renderer").
  */
-final class TaggedLists {
+public final class TaggedLists {
 
     private TaggedLists() {
     }
@@ -900,7 +900,7 @@ final class TaggedLists {
     }
 
     /** {@link #root}, the column's nullability given ({@code nullable}): a list the judge reads, not a query's root. */
-    static SqlSelect root(SqlExpr.TaggedList tl, boolean nullable, String alias) {
+    public static SqlSelect root(SqlExpr.TaggedList tl, boolean nullable, String alias) {
         List<SqlType.Tagged.Slot> slots = tl.slots();
         SqlType.Tagged carrier = new SqlType.Tagged(slots);
         if (tl.rows() != null) {

@@ -41,12 +41,12 @@ public final class SideEqualities {
     private SideEqualities() {
     }
 
-    static final String RN = "__rn";
-    static final String O = "__o";
-    static final String LISTED = "__l";
-    static final String GRID_E = "__we";
-    static final String GRID_A = "__wa";
-    static final String K = "__k";
+    public static final String RN = "__rn";
+    public static final String O = "__o";
+    public static final String LISTED = "__l";
+    public static final String GRID_E = "__we";
+    public static final String GRID_A = "__wa";
+    public static final String K = "__k";
 
     /** Two sides compared: the CTEs that hold each side's rows, the source the comparison's one row reads,
      *  {@code same} whether the two sides are the same, and {@code held} each side's values as a record may list them
@@ -92,7 +92,7 @@ public final class SideEqualities {
 
     /** A side's typed rows ({@code cte}) as its one value: {@code __v}, the least of its values (a one-valued side's
      *  value; NULL where it has none). */
-    static SqlQuery single(String cte, SqlQuery rows) {
+    public static SqlQuery single(String cte, SqlQuery rows) {
         OutputCol o = new OutputCol(SINGLE, rows.outputs().get(0).type(), true);
         return new SqlSelect(List.of(new SqlSelect.Projection(new SqlAgg.Reducer(SqlAgg.Fn.MIN,
                 List.of(SqlExpr.Column.of(cte, rows.outputs(), O)), false, List.of()), SINGLE, o)), false,
@@ -489,7 +489,7 @@ public final class SideEqualities {
     }
 
     /** The rows of {@code cte}, a side's typed rows ({@code __o}, {@code __rn}), read back. */
-    static SqlQuery cteRows(String cte, SqlQuery rows) {
+    public static SqlQuery cteRows(String cte, SqlQuery rows) {
         List<SqlSelect.Projection> ps = new ArrayList<>();
         for (OutputCol o : rows.outputs()) {
             ps.add(new SqlSelect.Projection(SqlExpr.Column.of(cte, rows.outputs(), o.name()), o.name(), o));
@@ -549,7 +549,7 @@ public final class SideEqualities {
      *  checker's own statement of which kinds are one -- exact numbers together, a date by its written kind, a JSON
      *  value by its kind; nothing called it once an assert was planned as the product's comparison, and it was
      *  deleted 2026-11-29: the one-equality plan's merge.) */
-    static boolean kindsOf(SqlQuery wrapped, Type kind, java.util.Map<String, SqlType> into) {
+    public static boolean kindsOf(SqlQuery wrapped, Type kind, java.util.Map<String, SqlType> into) {
         if (wrapped.outputs().isEmpty() || wrapped.outputs().get(0).type() == SqlType.Scalar.DECIMAL_TEXT) {
             // (a Decimal the root writes as its text has no typed reading against a tagged side's values: oneCarrier's
             // rule, the audit of 3f2fe452 -- its text was joined against a number)
@@ -646,7 +646,7 @@ public final class SideEqualities {
     /** A side's values as kinded rows ({@link #tagged}): {@code k}, the index of its kind's key in
      *  {@code columns}, then {@code v0..vn} one per key, then {@code __rn}, numbered in the side's own order. A tagged
      *  side's tag names its slot; a typed side's every value is its one kind's. */
-    static @com.legend.base.Nullable SqlQuery kindedRows(SqlQuery wrapped, Type kind,
+    public static @com.legend.base.Nullable SqlQuery kindedRows(SqlQuery wrapped, Type kind,
             java.util.SortedMap<String, SqlType> columns) {
         List<String> order = new ArrayList<>(columns.keySet());
         List<SqlSelect.Projection> ps = new ArrayList<>();
@@ -914,14 +914,14 @@ public final class SideEqualities {
                 .orElse(null);
     }
 
-    static SqlSource cross(SqlSource left, SqlSource right) {
+    public static SqlSource cross(SqlSource left, SqlSource right) {
         return new SqlSource.Join(left, right, SqlSource.Join.Kind.CROSS, null);
     }
 
     /** A side's typed rows ({@code cte}: {@code __o}, {@code __rn}) folded to one row: {@code __l}, its values in its own
      *  order -- the LIST reducer, which each database carries as it carries a list (H2: a JSON array) and exec decodes
      *  as any list result. The list rides the failure's record; no verdict reads it (emptiness is the product's isEmpty). */
-    static SqlQuery listed(String cte, SqlQuery rows) {
+    public static SqlQuery listed(String cte, SqlQuery rows) {
         OutputCol o = rows.outputs().get(0);
         OutputCol l = new OutputCol(LISTED, new SqlType.Array(o.type()), true);
         // never NULL: a typed rows CTE drops a NULL value (valueRows), so the list needs no null clause (H2's)
@@ -938,13 +938,13 @@ public final class SideEqualities {
      * in the side's own order -- numbered as {@link #canonRows} numbers them, with no canon; a NULL value dropped (Pure
      * has no null value). Null where the value's column states no type.
      */
-    static @com.legend.base.Nullable SqlQuery valueRows(SqlQuery wrapped) {
+    public static @com.legend.base.Nullable SqlQuery valueRows(SqlQuery wrapped) {
         return valueRows(wrapped, 1);
     }
 
     /** {@link #valueRows} carrying the side's first {@code width} columns: {@code __o}, then {@code __s1, __s2, ...}
      *  (a tagged value's slots beside its tag), then {@code __rn}; the rows those whose first column is not NULL. */
-    static @com.legend.base.Nullable SqlQuery valueRows(SqlQuery wrapped, int width) {
+    public static @com.legend.base.Nullable SqlQuery valueRows(SqlQuery wrapped, int width) {
         if (!(wrapped instanceof SqlSelect ws) || ws.projections().size() < width) {
             return null;
         }
@@ -1012,12 +1012,12 @@ public final class SideEqualities {
     /** A grid's rows as row structs ({@code __o}, its cells as fields {@code c0, c1, ...}, each typed as its column
      *  declares ({@link #typedCell}); a struct is never NULL, whatever its cells) numbered as its cells are
      *  ({@code __rn}), read through its CTE. */
-    static SqlQuery rowStructs(GridSide grid, String named, List<Type> kinds) {
+    public static SqlQuery rowStructs(GridSide grid, String named, List<Type> kinds) {
         return structRows(typedCells(grid, named, kinds, null));
     }
 
     /** {@code cells}' rows ({@code c0, c1, ..., __rn}) as row structs: {@code __o} and {@code __rn}. */
-    static SqlQuery structRows(SqlQuery cells) {
+    public static SqlQuery structRows(SqlQuery cells) {
         List<SqlExpr.StructLit.Field> fields = new ArrayList<>();
         List<SqlType.Struct.Field> types = new ArrayList<>();
         for (OutputCol o : cells.outputs()) {
@@ -1087,7 +1087,7 @@ public final class SideEqualities {
 
     /** A grid whose cells are read as the VALUES they are, for arithmetic over them: a store-read Decimal the grid
      *  prints as its text is read before the print ({@link #unprinted}). {@code grid} itself where it prints none. */
-    static GridSide unprintedGrid(GridSide grid) {
+    public static GridSide unprintedGrid(GridSide grid) {
         SqlQuery read = grid.wrapped();
         for (int i = 0; i < grid.width(); i++) {
             read = unprinted(read, i);
@@ -1096,7 +1096,7 @@ public final class SideEqualities {
     }
 
     /** {@link #typedCells} of {@code grid}, a date or a date-time its plan carries as a text read as a date-time. */
-    static SqlQuery valueCells(GridSide grid, String named, List<Type> kinds) {
+    public static SqlQuery valueCells(GridSide grid, String named, List<Type> kinds) {
         List<@com.legend.base.Nullable SqlType> carried = new ArrayList<>();
         for (int i = 0; i < grid.width(); i++) {
             SqlType held = cellType(grid, i);
@@ -1263,7 +1263,7 @@ public final class SideEqualities {
     }
 
     /** Whether a grid's plan names and types each of its data columns, the cells a typed member reads. */
-    static boolean carriesCells(GridSide grid) {
+    public static boolean carriesCells(GridSide grid) {
         return grid.wrapped() instanceof SqlSelect ws && ws.projections().size() >= grid.width()
                 && ws.projections().subList(0, grid.width()).stream().allMatch(p -> p.alias() != null
                         && p.out() != null);
@@ -1296,7 +1296,7 @@ public final class SideEqualities {
      *  text, which a numeric branch then fails to match (the S4 tall-row audit's MEDIUM, 2026-11-22). The renderer
      *  types every other scalar slot's NULL itself; a list's, a struct's and a label carrier's stay bare, as it writes
      *  them. */
-    static SqlExpr nullOf(SqlType slot) {
+    public static SqlExpr nullOf(SqlType slot) {
         return slot instanceof SqlType.Decimal || slot == SqlType.Scalar.TIME
                 ? new SqlExpr.Cast(new SqlExpr.NullLit(), slot, SqlExpr.Reason.JUDGE) : new SqlExpr.NullLit();
     }
@@ -1316,7 +1316,7 @@ public final class SideEqualities {
      * into a reader without changing what they compute. A JSON-document
      * side ({@code to_json(list(…))}) is NOT one: its value is an aggregate
      * over the plan's rows and must stay a layer. */
-    static boolean plainProjection(SqlSelect ws) {
+    public static boolean plainProjection(SqlSelect ws) {
         if (ws.where() != null || !ws.groupBy().isEmpty() || ws.having() != null
                 || ws.qualify() != null || ws.distinct() || ws.limit() != null || ws.offset() != null) {
             return false;
@@ -1363,7 +1363,7 @@ public final class SideEqualities {
     }
 
     /** A side's document texts ({@code rows}, read as {@code cte}) each as its JSON document, in order. */
-    static SqlQuery jsonDocuments(String cte, SqlQuery rows) {
+    public static SqlQuery jsonDocuments(String cte, SqlQuery rows) {
         OutputCol oOut = new OutputCol(O, SqlType.Scalar.JSON, false);
         OutputCol rnOut = new OutputCol(RN, SqlType.Scalar.BIGINT, false);
         return new SqlSelect(List.of(new SqlSelect.Projection(new SqlExpr.Cast(SqlExpr.Column.of("t", rows.outputs(), O),
@@ -1374,7 +1374,7 @@ public final class SideEqualities {
     }
 
     /** {@code wrapped}'s first column as its text, in the side's own order. */
-    static @com.legend.base.Nullable SqlQuery documentTexts(SqlQuery wrapped) {
+    public static @com.legend.base.Nullable SqlQuery documentTexts(SqlQuery wrapped) {
         if (wrapped.outputs().isEmpty()) {
             return null;
         }
