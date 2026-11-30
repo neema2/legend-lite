@@ -337,7 +337,7 @@ public final class AssertVerdicts {
                     java.util.Set<String>, TypedSpec> rawHook) {
         SpliceHook hook = rawHook == null ? null : rawHook::apply;
         // (a lineage tree print against its golden, judged as LINES: the compatibility door's rewrite since step 9's S10,
-        // 2026-11-30, edge.UpstreamTestBodies.lineageGoldensAsLines -- the body arrives here with it made)
+        // 2026-11-30, compat.UpstreamTestBodies.lineageGoldensAsLines -- the body arrives here with it made)
         TypedSpec unwrapped = com.legend.compiler.spec.AssertConditions.distinctTrueWrapper(bare);
         if (unwrapped instanceof com.legend.compiler.spec.typed.TypedMap qm2) {
             TypedSide u = unrolled(qm2, letPrefix, specs, env, rawHook);

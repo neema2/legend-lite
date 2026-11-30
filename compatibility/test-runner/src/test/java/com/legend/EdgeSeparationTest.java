@@ -58,10 +58,11 @@ class EdgeSeparationTest {
             Map.entry("com.legend.lowering.PureOnlyTexts", "B8"),
             // (com.legend.lowering.Repr: deleted 2026-11-17, census B12's 2b -- legend-pure's representation the edge's
             // EdgePureOnlyTexts, toRepresentation's since C5 step A, format's %r's since 2b)
+            // (com.legend.testplan.PlanStyleFacets, C4: gone from this list with step 9's S3, 2026-11-30 -- the facet list
+            // moved to the edge's own package, edge.PlanStyleFacets; a shrink. The note stands inside the pin since
+            // 2026-11-30, where the shrink-only check reads a grow-only removal's note)
             Map.entry("com.legend.testplan.EngineTestText", "C4"),
             Map.entry("com.legend.testplan.EngineTextPlanning", "C4"));
-    // (com.legend.testplan.PlanStyleFacets, C4: gone from this list with step 9's S3, 2026-11-30 -- the facet list moved
-    // to the edge's own package, edge.PlanStyleFacets; a shrink)
     // (com.legend.testexec.PureAsserts, legend-pure's assert family: decisions only since C5's step B, its every word
     // the PureWords hook's -- mapped 2026-11-18, census J17, as CompatSpellingGuardTest.WORDED_BY_HOOK, whose check
     // reads its source; a dependency graph cannot see a string)

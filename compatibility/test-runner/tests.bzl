@@ -85,6 +85,8 @@ def compat_test_classes(packages = None):
 # as they did there, so nothing is read less, and the core's own guards compile and run without the other two folders.
 # With them: the planted classes that name compatibility's classes.
 COMPAT_GUARD_SRCS = [
+    # every test source here is a target's (2026-11-30, the audit of step 9's S11, M1)
+    "src/test/java/com/legend/CompatTestsHaveATargetTest.java",
     "src/test/java/com/legend/CoreContractLedgerTest.java",
     "src/test/java/com/legend/EdgeOnlyDataTest.java",
     "src/test/java/com/legend/EdgeOnlyMembersTest.java",
@@ -107,6 +109,8 @@ COMPAT_GUARD_SRCS = [
     "src/test/java/com/legend/SystemCodeShapeGuardrailTest.java",
     "src/test/java/com/legend/SystemComparisonDoorReadsRatchetTest.java",
     "src/test/java/com/legend/SystemCompatSpellingGuardTest.java",
+    # (listed 2026-11-30, the audit of step 9's S11, M1: written with count 8 and named by no target until then)
+    "src/test/java/com/legend/SystemDanglingStateGuardTest.java",
     "src/test/java/com/legend/SystemDatabaseOwners.java",
     "src/test/java/com/legend/SystemDialectLeakRatchetTest.java",
     "src/test/java/com/legend/SystemDialectOwnerExclusivityTest.java",
@@ -164,6 +168,9 @@ GENERIC_ARCHITECTURE_RULES = [
     "textTheTabWritesDifferentlyIsWrittenPortably",
     "theMongoDbDriverSendsAtOneChokePoint",
     "theProductBorrowsNoConnection",
+    # run again over the system's jars (the audit of step 9's S11, 2026-11-30, S1: the core's run reads the core's edge
+    # alone since count 8, so a PURE_V1 reader in compat or the test runner went unseen)
+    "thePureV1StyleIsSelectedByThePureV1RoutesAlone",
     "theRunnerIsTheOneCallerOfTheSessionsStatements",
     "typedNodesAreMintedOnlyByCompilerLayers",
     "upstreamJavaNeverEntersCore",
@@ -181,6 +188,8 @@ SYSTEM_SOURCE_GUARDS = [
     "com.legend.JdbcSurfaceCensusTest",
     "com.legend.LegacyReachbackCensusTest",
     "com.legend.ObservabilityGuardrailTest",
+    # G1's report over the system's jars, compat's classes in it (the audit of step 9's S11, 2026-11-30, S5)
+    "com.legend.OnePlanGuardTest",
     "com.legend.PlatformNamesGuardrailTest",
     "com.legend.RaiseTextGuardTest",
     "com.legend.SkipCensusTest",

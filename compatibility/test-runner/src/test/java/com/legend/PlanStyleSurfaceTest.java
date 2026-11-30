@@ -76,7 +76,8 @@ class PlanStyleSurfaceTest {
 
     /** Every style method by name: each style implements them all today. */
     private static final Set<String> ALL = Set.of("dialect", "facet", "graphKeyDate",
-            "graphKeyString", "answers", "traceCell", "twoForm");
+            "graphKeyString", "traceCell", "twoForm",
+            "answers");   // 2026-11-30, step 9's S7: judgesEngineText() became the facet question answers(Class), a rename
 
     /** Each implementer of PlanStyle -> the style methods it declares. */
     static final Map<String, Set<String>> OVERRIDERS = Map.ofEntries(

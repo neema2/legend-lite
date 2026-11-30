@@ -15,9 +15,21 @@ class SystemNativeCallStampGuardTest extends NativeCallStampGuardTest {
 
     /** Compatibility's rows of the core's {@code NEW_CALLS} ({@value #MOVED}). */
     private static final java.util.Map<String, Integer> NEW_CALLS = java.util.Map.ofEntries(
-            java.util.Map.entry("compat/EngineSubstitutes.java", 1));
+            java.util.Map.entry("compat/EngineSubstitutes.java", 1),
+            // the core's compiler/spec/LineageTreeLines.java, 1, moved with its file to the compatibility door (step 9's
+            // S10, 2026-11-30): a path move, not a stamp added; read here since the audit of S11 (2026-11-30, M2), which
+            // found neither guard reading compatibility's main trees
+            java.util.Map.entry("compat/LineageTreeLines.java", 1));
 
     private static final String MOVED = "moved from the core's NativeCallStampGuardTest by step 9's S6, count 8, 2026-11-30: a path move";
+
+    /** The core's tree and compatibility's two main trees (the audit of step 9's S11, 2026-11-30, M2: the core's root
+     *  reached the test runner's tree through {@code SourceFiles.withMoved}, never compatibility's). */
+    @Override
+    java.util.List<String> roots() {
+        return java.util.List.of("core/src/main/java/com/legend", "compatibility/test-runner/src/main/java/com/legend",
+                "compatibility/test-harness/src/main/java/com/legend");
+    }
 
     @Override
     java.util.Map<String, Integer> newCalls() {

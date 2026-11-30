@@ -82,7 +82,10 @@ class ObservabilityGuardrailTest {
     // 30 -> 31 (2026-11-30, step 9's S0, the PR #141 audit's finding 9: the guard scans core/src/edge_harness again, and
     // the one print there, CompiledPureHostForms.withinUlps's "[tol]" line, counts again; slice 1 had lowered the ceiling
     // by the four prints that left the scan, three of which were deleted since)
-    private static final int STDERR_PRINTS = 31;   // 34 -> 30 (2026-11-26, the edition program's step 9, slice 1, by the orchestrator's word: set to the measurement, a ceiling with slack hides the next growth -- the count was 31 before this slice, and one print left core/src/main with CompiledPureHostForms, moved to the edge's test harness)  // E4 census instrument removed at program close (was 33); re-pinned 2026-08-16 F1.2: harness left src/main (was 43)
+    // 31 -> 32 (2026-11-30, the audit of step 9's S11, S3: the server's query log says once on the standard error that a
+    // write failed and the log stopped, never failing a query -- process-boundary operational output, as the server's
+    // invalid-PORT warning is; counted over the system's sources)
+    private static final int STDERR_PRINTS = 32;   // 34 -> 30 (2026-11-26, the edition program's step 9, slice 1, by the orchestrator's word: set to the measurement, a ceiling with slack hides the next growth -- the count was 31 before this slice, and one print left core/src/main with CompiledPureHostForms, moved to the edge's test harness)  // E4 census instrument removed at program close (was 33); re-pinned 2026-08-16 F1.2: harness left src/main (was 43)
     // 111: ObjectRefs' extraction-plumbing recognizers (raw-AST harness
     // vocabulary — generateObjectReferences/decodePkMaps idioms match
     // engine test spellings structurally; reviewed)

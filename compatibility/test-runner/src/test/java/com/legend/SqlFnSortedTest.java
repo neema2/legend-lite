@@ -367,7 +367,7 @@ class SqlFnSortedTest {
                     "com.legend.lowering.KeyedPivot", "com.legend.lowering.NullSemantics",
                     "com.legend.lowering.RelationPredicates", "com.legend.lowering.Scalars",
                     "com.legend.lowering.TaggedLists", "com.legend.lowering.VariantShapes",
-                    "com.legend.testplan.VerdictSql", "com.legend.sql.dialect.CarrierStrategies",
+                    "com.legend.testplan.VerdictSql", "com.legend.sql.dialect.CarrierStrategies",   // 2026-11-30, step 9's S10: lowering.VerdictSql moved to the test planner, a path move
                     "com.legend.sql.dialect.LateralExplodeToUnion", "com.legend.testdatagen.TestDataPlanner")),
             // IS_NULL: + lowering.Equalities (2026-11-27, the edition program's step 6): a literal [] against a value that
             // is no list is the other side's null check, moved with the == rule from Scalars as it stood
@@ -438,7 +438,7 @@ class SqlFnSortedTest {
                     "com.legend.lowering.CheckedEnvelope", "com.legend.sql.ExistsJoins",
                     "com.legend.lowering.Lowerer",
                     "com.legend.lowering.RelationPredicates", "com.legend.lowering.Scalars",
-                    "com.legend.lowering.TaggedLists", "com.legend.testplan.VerdictSql",
+                    "com.legend.lowering.TaggedLists", "com.legend.testplan.VerdictSql",   // 2026-11-30, step 9's S10: lowering.VerdictSql moved to the test planner, a path move
                     "com.legend.sql.EnumValueTables", "com.legend.sql.dialect.CarrierStrategies",
                     "com.legend.sql.dialect.WholePartitionOrderedSets",
                     "com.legend.testdatagen.TestDataPlanner")),
@@ -456,7 +456,7 @@ class SqlFnSortedTest {
                     "com.legend.lowering.SideEqualities",   // 2026-11-27, the edition program's step 6: the judge's comparison of two sides is the product's equality, moved from VerdictSql as it stood
                     "com.legend.lowering.ProductRelationText",   // 2026-11-25, B2b S5a: lite's relation toString
                     "com.legend.lowering.CanonicalRenderSql", "com.legend.lowering.DateCtorRule", "com.legend.lowering.MixedEncoding", "com.legend.lowering.Scalars",
-                    "com.legend.lowering.TaggedLists", "com.legend.testplan.VerdictSql",
+                    "com.legend.lowering.TaggedLists", "com.legend.testplan.VerdictSql",   // 2026-11-30, step 9's S10: lowering.VerdictSql moved to the test planner, a path move
                     "com.legend.sql.DecodeShapes", "com.legend.sql.dialect.AsOfAsPick",
                     "com.legend.sql.dialect.CarrierStrategies", "com.legend.sql.dialect.FrameGuard",
                     "com.legend.testdatagen.TestDataPlanner")),

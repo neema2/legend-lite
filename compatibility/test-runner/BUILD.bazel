@@ -333,6 +333,8 @@ java_jars(
     deps = [
         ":guards_lib",
         ":tests_lib",
+        # the referee's backend, a test library of compatibility's (the audit of step 9's S11, 2026-11-30, S4)
+        "//compatibility/test-harness:referee_backend",
         "//test-runner:body_probe",
         "//test-runner:runner_guards_lib",
         "//test-runner:runner_tests_lib",
@@ -380,9 +382,14 @@ junit_test(
         "//core:shipped_edge_roots",
         "//core:shipped_edge_roots_planted",
         "//test-runner:jars",
+        # the build files CompatTestsHaveATargetTest reads (the audit of step 9's S11, 2026-11-30, M1)
+        "BUILD.bazel",
+        "tests.bzl",
     ],
     jvm_flags = [
         "-Dlegend.sources=$(rlocationpath :system_sources)",
+        "-Dlegend.compat.build_file=$(rlocationpath BUILD.bazel)",
+        "-Dlegend.compat.tests_bzl=$(rlocationpath tests.bzl)",
         "-Dlegend.product.jars=$(rlocationpath :system_product_jars)",
         "-Dlegend.core.jars=$(rlocationpath //core:core_jars)",
         "-Dlegend.test.jars=$(rlocationpath //core:core_test_jar)",

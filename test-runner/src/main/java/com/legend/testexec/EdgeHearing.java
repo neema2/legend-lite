@@ -38,12 +38,12 @@ public interface EdgeHearing {
 
     // (json, how the run's host judge read a JSON text, census C1, 2026-11-17: deleted 2026-11-24, B3 step 2 of the
     // compatibility program -- the judge reads strict JSON on every route, and the two goldens json-simple read past are
-    // cleaned at the edge's test-body door before planning, edge.UpstreamTestBodies, register S144)
+    // cleaned at the edge's test-body door before planning, compat.UpstreamTestBodies, register S144)
 
     // (renderedTexts, whether a rendered text that differs from its golden is held, census C1, 2026-11-17: deleted
     // 2026-11-24, B3 step 2b of the compatibility program -- a printed side is read before the body and printed by the
     // edge's printer, legend-pure's text exactly, and an unordered printed table compared as an explicit
-    // assertSameElements of its lines, edge.UpstreamPrints; the two texts are the verdict on every route, S131 and
+    // assertSameElements of its lines, compat.UpstreamPrints; the two texts are the verdict on every route, S131 and
     // S132's tolerant comparison gone)
 
     // A SIDE A DOOR TOOK A PRINT OFF, PRINTED (AGENTS.md, "the print rule"; the user, 2026-11-28: "get typed results

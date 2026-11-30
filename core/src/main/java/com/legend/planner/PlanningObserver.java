@@ -27,7 +27,8 @@ public interface PlanningObserver {
     /** {@code query} was planned for the runtime named {@code runtime}. */
     void planned(TypedQuery query, @com.legend.base.Nullable String runtime);
 
-    /** Installs {@code observer} (a test harness's); null uninstalls. */
+    /** Installs {@code observer} (the server's query log, or the core's tests' capture); null uninstalls. An observer
+     *  is told on the planning thread, so it does no I/O there (the server's log hands each line to its own writer). */
     static void install(@com.legend.base.Nullable PlanningObserver observer) {
         Installed.set(observer);
     }
@@ -37,7 +38,7 @@ public interface PlanningObserver {
         return Installed.get();
     }
 
-    /** The observer the planner tells; none (null) in the product. */
+    /** The observer the planner tells; none (null) unless the server's command line names a query log. */
     final class Installed {
 
         private static final java.util.concurrent.atomic.AtomicReference<@com.legend.base.Nullable PlanningObserver>

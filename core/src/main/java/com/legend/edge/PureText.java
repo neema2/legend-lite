@@ -92,10 +92,9 @@ public final class PureText {
         return ENGINE_DATABASES.contains(database);
     }
 
-    /** The edge's dialect source: upstream's spellings over the product's dialect of each database. */
     /** Whether {@code style} is one of the edge's ({@link #UPSTREAM}, {@link #PURE_V1}, {@link #ENGINE_TESTS},
-     *  {@link #ENGINE_PCT}): a plan in legend-pure's words, which only the edge's hook hears (TestRunner refuses a
-     *  mixed run by them; train 17, 2026-11-18). The tests' harness's styles wrap two of these and are known by its
+     *  {@link #ENGINE_PCT}): a plan in legend-pure's words, which only the edge's hook hears (train 17, 2026-11-18).
+     *  The tests' harness's styles wrap two of these and are known by its
      *  own class (step 9's S11, 2026-11-30: they were this class's {@code Redialected} until then). */
     public static boolean isEdgeStyle(PlanStyle style) {
         return style == UPSTREAM || style == PURE_V1 || style == ENGINE_TESTS || style == ENGINE_PCT;

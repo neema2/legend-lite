@@ -113,6 +113,47 @@ class SystemArchitectureTest {
                 + " com.legend.sql.SqlExpr$PlanParam$ValueType, boolean)"), outerReaches(true));
     }
 
+    /** The other modules' test trees, whose classes the rule above reads from {@code :outer_test_jars}. */
+    private static final java.util.List<String> OUTER_TEST_TREES = java.util.List.of("test-runner/src/test/java",
+            "compatibility/test-runner/src/test/java", "compatibility/test-harness/src/test/java");
+
+    /**
+     * WHAT THE OUTER-TEST RULE DOES NOT READ CANNOT REACH (the audit of step 9's S11, 2026-11-30, S4: the jar list is
+     * written by hand, and tests compiled inline in their own target -- DataDeliveryMatrixPostgresTest, the equality
+     * measure -- are in none of its libraries). Every class of the outer modules' test trees is either read by the rule
+     * above (a class of {@code :outer_test_jars}) or stands in a package the core's main code does not declare, where it
+     * can reach nothing of the core that is not public. A class whose simple name starts with "Planted" is the rule's
+     * own bite, read by {@link #theOuterTestsLockBites} and left out of the real run.
+     */
+    @Test
+    void anOuterTestTheRuleDoesNotReadStandsInNoCorePackage() {
+        java.util.Set<String> corePackages = new java.util.HashSet<>();
+        importJars("legend.core.jars", "legend.core_edge.jars").forEach(c -> corePackages.add(c.getPackageName()));
+        java.util.Set<String> read = new java.util.HashSet<>();
+        importJars("legend.outer_test.jars").forEach(c -> read.add(c.getName()));
+        java.util.List<String> unread = new java.util.ArrayList<>();
+        int sources = 0;
+        for (String tree : OUTER_TEST_TREES) {
+            for (java.nio.file.Path p : com.legend.testing.SourceFiles.under(tree)) {
+                String path = com.legend.testing.SourceFiles.path(p);
+                if (!path.endsWith(".java")) {
+                    continue;
+                }
+                sources++;
+                String name = path.substring(path.indexOf(tree) + tree.length() + 1, path.length() - ".java".length())
+                        .replace('/', '.');
+                String pkg = name.substring(0, name.lastIndexOf('.'));
+                if (!read.contains(name) && corePackages.contains(pkg)) {
+                    unread.add(name);
+                }
+            }
+        }
+        org.junit.jupiter.api.Assertions.assertTrue(sources > 120, "the outer modules' test sources are declared: "
+                + sources);
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(), unread, "an outer test class in a package of"
+                + " the core's main code that the outer-test rule does not read: add its library to :outer_test_jars");
+    }
+
     /** How many outer test classes the last read imported (a floor, so an empty jar list fails). */
     private static final int[] OUTER_CLASSES_READ = new int[1];
 
@@ -245,7 +286,7 @@ class SystemArchitectureTest {
             // (testplan.ScanOrder#stabilize(SqlQuery, Set), the harness's stable scan order's: the row and the caller gone,
             // 2026-11-30, step 8's part B's B9, carried by step 9 (the user: "okay lets fail that test - seems like a bad test to depend on without ordering"): the scan-order imitation deleted, the overload private)
             // W9's judge half, S2c (2026-11-16; the orchestrator's ruling (b), one facade, one row): the engine-text arm
-            // is the edge's (edge.SqlTextVerdicts), and every read it makes of the test planner, the planner or the
+            // is the edge's (compat.SqlTextVerdicts), and every read it makes of the test planner, the planner or the
             // lowering is the facade's (testplan.EngineTextPlanning), each of its members admitted (until 2026-11-17) by one row --
             // S2b's EngineTestText#arm allowance gone with the arm's move (docs/records/e-java-w9-judge-half-2026-11-16.md)
             // C4 (2026-11-17, the orchestrator's ruling (b)): the hook's routing gates moved to the edge's
@@ -315,7 +356,7 @@ class SystemArchitectureTest {
                     + "boolean)",
             "com.legend.compat.SqlTextVerdicts",
             // (EngineTextPlanning#notAConstantError: deleted 2026-11-18 by E-Java's train-17 item 5, 645c3e4464 -- the
-            // refusal of a text side that is no constant is the edge collector's, edge.NotAConstant)
+            // refusal of a text side that is no constant is the edge collector's, compat.NotAConstant)
             "testplan.EngineTextPlanning#planned(com.legend.testplan.HostSides$Check)",
             "com.legend.compat.SqlTextVerdicts",
             "testplan.EngineTextPlanning#plannedSide(com.legend.compiler.spec.typed.TypedSpec, java.util.List, "
@@ -944,7 +985,7 @@ class SystemArchitectureTest {
      * the test-body door READ each printed side before the body -- a second program planned and run on the body's own
      * session -- and pasted the text back; it needed a guard for every way that second reading could differ from the
      * body's own, and ran each printed table twice. The door now only rewrites a typed body ({@code edge
-     * .UpstreamPrints}), the record it leaves is data ({@code edge.PrintedSides.Print}), and the printers write text from
+     * .UpstreamPrints}), the record it leaves is data ({@code compat.PrintedSides.Print}), and the printers write text from
      * typed rows they are handed ({@code edge.PureRelationText}, {@code PureValueText}, the tail {@code PrintTail}).
      * So none of those classes may depend on anything that plans, lowers, runs or opens a session, nor on a door of
      * the product; and of {@code com.legend.TypedQuery}, which also plans, the door calls only the three methods that

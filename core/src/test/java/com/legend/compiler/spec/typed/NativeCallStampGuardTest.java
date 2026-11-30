@@ -10,6 +10,7 @@ import com.legend.testing.SourceFiles;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -47,8 +48,9 @@ class NativeCallStampGuardTest {
             Map.entry("compiler/spec/CallNodes.java", 1),
             Map.entry("compiler/spec/GeneratorSplice.java", 1),
             Map.entry("compiler/spec/LambdaBodies.java", 2),
-            // (compiler/spec/LineageTreeLines, 1: moved to the compatibility door, edge/LineageTreeLines, 2026-11-30, step 9's
-            // S10 -- a legend-engine golden's canon is the door's; a path move, not a stamp added)
+            // (compiler/spec/LineageTreeLines, 1: moved to the compatibility door, compat/LineageTreeLines, 2026-11-30, step
+            // 9's S10 -- a legend-engine golden's canon is the door's; a path move, not a stamp added; its row is
+            // SystemNativeCallStampGuardTest's)
             Map.entry("compiler/spec/LiteralUnroll.java", 1),
             Map.entry("compiler/spec/MatchChecker.java", 2),
             Map.entry("compiler/spec/NavigateChecker.java", 1),
@@ -91,11 +93,28 @@ class NativeCallStampGuardTest {
         return NEW_CALLS;
     }
 
+    /** The main trees this run reads: the core's (compatibility's guard target adds compatibility's two, which the
+     *  core's root never reached through {@link SourceFiles#withMoved}: the audit of step 9's S11, 2026-11-30, M2). */
+    List<String> roots() {
+        return List.of("core/src/main/java/com/legend");
+    }
+
+    /** A file's key: its path under its tree's {@code java/com/legend/} ("compiler/spec/Typer.java",
+     *  "compat/EngineSubstitutes.java"). */
+    private static String key(String path) {
+        String at = "/java/com/legend/";
+        return path.substring(path.indexOf(at) + at.length());
+    }
+
     @Test
     void aConstructionCarriesAStampOrIsAPinnedNewCall() throws IOException {
-        String root = "core/src/main/java/com/legend";
-        List<Path> files = SourceFiles.underWithMoved(root).stream().filter(p -> p.toString().endsWith(".java")).toList();
-        assertTrue(!files.isEmpty(), "core's sources are not declared: " + root);
+        List<Path> files = new ArrayList<>();
+        for (String root : roots()) {
+            List<Path> under = SourceFiles.underWithMoved(root).stream().filter(p -> p.toString().endsWith(".java"))
+                    .toList();
+            assertTrue(!under.isEmpty(), "the sources are not declared: " + root);
+            files.addAll(under);
+        }
         Map<String, Integer> found = new TreeMap<>();
         for (Path f : files) {
             List<String> lines = Files.readAllLines(f);
@@ -114,8 +133,7 @@ class NativeCallStampGuardTest {
                     int end = window.indexOf(";");
                     String statement = end < 0 ? window.toString() : window.substring(0, end);
                     if (!statement.contains("outsideStore")) {
-                        String path = SourceFiles.path(f);
-                        found.merge(path.substring(path.indexOf(root) + root.length() + 1), 1, Integer::sum);
+                        found.merge(key(SourceFiles.path(f)), 1, Integer::sum);
                     }
                 }
             }

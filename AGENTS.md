@@ -451,10 +451,12 @@ more (step 9's audit, 2026-11-30):
   core's main code that is not public (`SystemArchitectureTest.noOuterTestReachesTheCoresPackagePrivateCode`, bitten by
   `theOuterTestsLockBites`; reflection and inlined constants are not seen). Their tests' sharing of the core's own test
   helpers (the guards' twins, shared fixtures) is test code sharing test code, outside the rule.
-- **The core holds no whole answer**: exec streams every answer to the writer its caller hands it, a read step of a
-  program included (`ProgramRunner.OpenProgram.read` takes a `ResultSink`); collecting a whole answer is the test
-  runner's (`testexec.Collector`, `testexec.Rows`; the core's own tests have `testing.Collector`, `testing.PlanRows`).
-  The planner's one observer hook has a product user, the server's query log (`server.QueryLog`, `--query-log FILE`).
+- **The core collects no answer for a caller** `[CONVENTION: no guard measures it]`: exec writes every answer to the
+  writer its caller hands it, a read step of a program included (`ProgramRunner.OpenProgram.read` takes a
+  `ResultSink`; a step's rows are held only until the program's changes commit, then streamed to that writer);
+  collecting a whole answer is the test runner's (`testexec.Collector`, `testexec.Rows`; the core's own tests have
+  `testing.Collector`, `testing.PlanRows`). The planner's one observer hook has a product user, the server's query log
+  (`server.QueryLog`, `--query-log FILE`, written by a thread of its own, never on the planning thread).
 - **The core's contract with the test runner only shrinks** (`CoreContractLedgerTest`, compatibility's system guards;
   the user, 2026-11-30): count 9, the core's members the test runner and compatibility call directly, and count 5's
   directly-called test-only units, each pinned exactly -- a new reach is refused, a shrink is pinned down in its

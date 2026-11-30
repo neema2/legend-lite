@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  * {@code assertJsonStringsEqual}'s texts as the judges read them (register S144): strict JSON on every route. Until B3
  * step 2 (2026-11-24) the compatibility rules read them with json-simple 1.1.1's grammar, ported
  * ({@code edge.JsonSimpleGrammar}, its cases pinned here against the 1.1.1 jar, probed 2026-11-07); it is deleted, and the
- * two goldens it read past are cleaned at the edge's test-body door ({@code edge.UpstreamTestBodies}), pinned here.
+ * two goldens it read past are cleaned at the edge's test-body door ({@code compat.UpstreamTestBodies}), pinned here.
  */
 class JudgeJsonTest {
 

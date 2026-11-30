@@ -86,7 +86,7 @@ public final class Compiler {
                 com.legend.parser.GrammarLevel.LEGEND_LITE));
         com.legend.planner.PlanningObserver seen = com.legend.planner.PlanningObserver.installed();
         if (seen != null) {
-            seen.modelCompiled(ctx, model);   // a test harness's observer (E-1): none in the product
+            seen.modelCompiled(ctx, model);   // the planner's observer (E-1): the server's query log, when named
         }
         return ctx;
     }
@@ -123,8 +123,15 @@ public final class Compiler {
                                     + " library it is compiled over", id.qualified());
                 }
             }
-            return PureModelContext.from(layer.model(), layer.index(), null, lib.checked().without(layer.adopted()),
-                    com.legend.lowering.PlatformRegistrations.current());
+            ModelContext ctx = PureModelContext.from(layer.model(), layer.index(), null,
+                    lib.checked().without(layer.adopted()), com.legend.lowering.PlatformRegistrations.current());
+            com.legend.planner.PlanningObserver seen = com.legend.planner.PlanningObserver.installed();
+            if (seen != null) {
+                // the one text this model is (above), so a logged query replays over the same model (the audit of step
+                // 9's S11, 2026-11-30, S3(d): a model held over a library was never told)
+                seen.modelCompiled(ctx, model + "\n" + library);
+            }
+            return ctx;
         } catch (com.legend.error.ModelException e) {
             java.util.Optional<String> where = e.element() == null ? java.util.Optional.empty()
                     : parsed.position(e.element());
@@ -750,7 +757,7 @@ public final class Compiler {
         TypedQuery typed = query(ctx, parseQuery(query));
         com.legend.planner.PlanningObserver seen = com.legend.planner.PlanningObserver.installed();
         if (seen != null) {
-            seen.queryTyped(typed, query);   // a test harness's observer (E-1): none in the product
+            seen.queryTyped(typed, query);   // the planner's observer (E-1): the server's query log, when named
         }
         return typed;
     }

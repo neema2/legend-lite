@@ -37,8 +37,9 @@ public final class QueryCaptureListener implements TestExecutionListener {
 
     @Override
     public void testPlanExecutionFinished(TestPlan plan) {
-        if (PlanningObserver.installed() instanceof com.legend.server.QueryLog) {
+        if (PlanningObserver.installed() instanceof com.legend.server.QueryLog log) {
             PlanningObserver.install(null);
+            log.close();   // its writer is a thread of its own: every line out before the run ends
         }
     }
 

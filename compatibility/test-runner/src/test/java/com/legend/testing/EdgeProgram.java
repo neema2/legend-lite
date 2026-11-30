@@ -31,7 +31,7 @@ public final class EdgeProgram {
         return LEGEND_ENGINES ? com.legend.edge.PureText.ENGINE_TESTS : com.legend.edge.PureText.UPSTREAM;
     }
 
-    /** The style of the door this run is, in the tests' harness's dialects ({@code edge.HarnessText}, the edition
+    /** The style of the door this run is, in the tests' harness's dialects ({@code compat.HarnessText}, the edition
      *  program's step 9, slice 2: a test that sends legend-engine's H2 text to DuckDB plans in it). */
     public static com.legend.database.PlanStyle harnessStyle() {
         return LEGEND_ENGINES ? com.legend.compat.HarnessText.ENGINE_TESTS : com.legend.compat.HarnessText.UPSTREAM;
@@ -70,7 +70,7 @@ public final class EdgeProgram {
     }
 
     /** {@code body} run on the edge's door: typed, then admitted by the edge's test-body door (upstream's reading of a
-     *  body, {@code edge.UpstreamTestBodies}: B3 step 2, 2026-11-24), planned under the compatibility rules'
+     *  body, {@code compat.UpstreamTestBodies}: B3 step 2, 2026-11-24), planned under the compatibility rules'
      *  {@code options} and heard by the edge's run: admitted and planned as the door this run is ({@link #style}). */
     public static Program.Report run(String model, String body, @com.legend.base.Nullable String runtime,
             java.sql.Connection c, ExecuteOptions options) {
@@ -80,7 +80,7 @@ public final class EdgeProgram {
 
     /** {@code options} if they plan in upstream's style, else refused by name: a body the edge's door admitted is
      *  upstream's reading, never planned by the product's rules (the review of B3 step 2's M1, 2026-11-24). Upstream's
-     *  style in the tests' harness's dialects is upstream's style too ({@code edge.HarnessText.UPSTREAM}, 2026-11-26,
+     *  style in the tests' harness's dialects is upstream's style too ({@code compat.HarnessText.UPSTREAM}, 2026-11-26,
      *  the edition program's step 9, slice 2: a test that sends legend-engine's H2 text to DuckDB plans in it). */
     private static ExecuteOptions upstream(ExecuteOptions options) {
         if (options.planning().style() != style() && options.planning().style() != harnessStyle()) {

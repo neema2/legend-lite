@@ -13,7 +13,7 @@ import java.util.List;
 /**
  * THE TEST PLANNER, AS THE ENGINE-TEXT ARM READS IT (W9's judge half, S2c, the orchestrator's ruling of 2026-11-16:
  * one public facade, one architecture row): the engine-text assert's arm is the compatibility edge's
- * ({@code edge.SqlTextVerdicts}), and every read it makes of the test planner, the planner or the lowering goes
+ * ({@code compat.SqlTextVerdicts}), and every read it makes of the test planner, the planner or the lowering goes
  * through here -- the environment's parts, a side planned for either judge, the replay facts, the verdict batch, the
  * plan's appeals. Each method forwards one call; nothing here decides or evaluates.
  * {@code ArchitectureTest.PLANNER_ENTRIES} lists each member the edge's arm reaches, by its full signature and for its

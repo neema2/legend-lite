@@ -10,36 +10,76 @@ import com.legend.planner.PlanningObserver;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.io.Writer;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.util.Collections;
 import java.util.Map;
 import java.util.WeakHashMap;
+import java.util.concurrent.LinkedBlockingQueue;
 
 /**
  * THE SERVER'S QUERY LOG ({@code legend-lite server --query-log FILE}; step 9's S11, 2026-11-30, the user: "for Observer
  * what is the cheapest useful thing we can do to use it in product"): every query the server plans from a model's text
  * and a query's text is appended to FILE as one JSON line, {@code {"model", "query", "runtime"}} -- the model as the
- * caller wrote it (a connection's credential by its name, never anything a vault resolves), the query's text, the
- * runtime's NAME. Off unless the command line names the file.
+ * caller wrote it (a connection's credential by its name, never anything a vault resolves; but a credential the caller
+ * wrote into the model's text is in that text, so a file the log makes is readable by its owner alone where the file
+ * system says who may read), the query's text, the runtime's NAME. A model compiled over a library is logged as the one
+ * text it is ({@code Compiler.compileModel(model, library)}). Off unless the command line names the file.
  *
  * <p>The planner's one typed hook ({@link PlanningObserver}, E-1 of the total-wall program, the user's ruling of
  * 2026-11-12: the planner keeps at most a typed observer, no file I/O, no diagnostics switch) is heard here, in the
- * server, which owns the file; the planner reads nothing back, so the log changes no plan. The lean-SQL sets' capture
- * in the core's tests writes its file through this same class (one writer of the line, the tests' and the product's),
- * so a log taken from a running server feeds the same measurements.
+ * server, which owns the file; the planner reads nothing back, so the log changes no plan. The planning thread only
+ * hands a line over: one writer thread of the log's own appends it (the audit of step 9's S11, 2026-11-30, S3: a write
+ * on the planning thread put file I/O inside planning, and a full disk failed every query). The file is opened when the
+ * log is made, so a FILE that cannot be written refuses the server's start by name; a write that fails later is said
+ * once on the standard error and stops the log, never a query. The lean-SQL sets' capture in the core's tests writes its
+ * file through this same class (one writer of the line, the tests' and the product's), so a log taken from a running
+ * server feeds the same measurements.
  */
-public final class QueryLog implements PlanningObserver {
+public final class QueryLog implements PlanningObserver, AutoCloseable {
+
+    /** The line that tells the writer to finish: no JSON line is empty. */
+    private static final String END = "";
 
     private final Path file;
+
+    private final Writer out;
+
+    private final LinkedBlockingQueue<String> lines = new LinkedBlockingQueue<>();
+
+    private final Thread writer;
+
+    /** Set by the writer when a write fails: the log has stopped, and planning hands it nothing more. */
+    private final java.util.concurrent.atomic.AtomicBoolean stopped = new java.util.concurrent.atomic.AtomicBoolean();
 
     /** Each model's and query's source text, by identity, held weakly: a line names them when the query is planned. */
     private final Map<Object, String> sources = Collections.synchronizedMap(new WeakHashMap<>());
 
+    /** The log of {@code file}, opened now for appending (made owner-only where the file system is POSIX's, if absent). */
     public QueryLog(Path file) {
         this.file = file;
+        try {
+            if (file.getFileSystem().supportedFileAttributeViews().contains("posix")) {
+                try {
+                    Files.createFile(file,
+                            PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------")));
+                } catch (FileAlreadyExistsException kept) {
+                    // an existing file is appended to, as its owner left it
+                }
+            }
+            this.out = Files.newBufferedWriter(file, StandardCharsets.UTF_8, StandardOpenOption.CREATE,
+                    StandardOpenOption.APPEND);
+        } catch (IOException e) {
+            throw new UncheckedIOException("the query log " + file + " cannot be written", e);
+        }
+        this.writer = new Thread(this::write, "legend-query-log");
+        this.writer.setDaemon(true);
+        this.writer.start();
     }
 
     @Override
@@ -53,23 +93,50 @@ public final class QueryLog implements PlanningObserver {
     }
 
     /** One line, where the query and its model were both made from text here; a query made from another form (a
-     *  protocol document, a typed tree) has no text to log and writes none. */
+     *  protocol document, a typed tree) has no text to log and writes none. Handed to the writer: nothing is written on
+     *  the planning thread. */
     @Override
     public void planned(TypedQuery query, @com.legend.base.Nullable String runtime) {
         String model = sources.get(query.context());
         String text = sources.get(query);
-        if (model == null || text == null) {
+        if (model == null || text == null || stopped.get()) {
             return;
         }
-        String line = "{\"model\":\"" + Json.escape(model) + "\",\"query\":\"" + Json.escape(text) + "\",\"runtime\":\""
-                + Json.escape(runtime == null ? "" : runtime) + "\"}\n";
-        synchronized (this) {
-            try {
-                Files.writeString(file, line, StandardCharsets.UTF_8, StandardOpenOption.CREATE,
-                        StandardOpenOption.APPEND);
-            } catch (IOException e) {
-                throw new UncheckedIOException(e);
+        lines.add("{\"model\":\"" + Json.escape(model) + "\",\"query\":\"" + Json.escape(text) + "\",\"runtime\":\""
+                + Json.escape(runtime == null ? "" : runtime) + "\"}\n");
+    }
+
+    /** The writer: each line appended in the order planned, flushed whenever none waits. */
+    private void write() {
+        try {
+            while (true) {
+                String line = lines.take();
+                if (line.equals(END)) {
+                    break;
+                }
+                out.write(line);
+                if (lines.isEmpty()) {
+                    out.flush();
+                }
             }
+            out.close();
+        } catch (IOException e) {
+            stopped.set(true);
+            lines.clear();
+            System.err.println("legend-lite: the query log " + file + " stopped: " + e.getMessage());
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    /** Writes every line handed over so far and closes the file. */
+    @Override
+    public void close() {
+        lines.add(END);
+        try {
+            writer.join();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
         }
     }
 }

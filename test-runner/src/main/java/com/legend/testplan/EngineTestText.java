@@ -14,7 +14,7 @@ import java.util.List;
  * golden {@code toSQLString} or plan text) with ours is upstream's form, so its planning is the compatibility edge's.
  * The test planner asks the style whether it answers this facet ({@code PlanStyle.answers}; a question of its own,
  * {@code judgesEngineText}, until step 9's S7: the product's style does not, and such an assert takes the ordinary path, its upstream text native refused by name at lowering) and,
- * where it does, asks this facet ({@code edge.EdgeEngineTestText}). A bare hook (C4, 2026-11-17, the orchestrator's
+ * where it does, asks this facet ({@code compat.EdgeEngineTestText}). A bare hook (C4, 2026-11-17, the orchestrator's
  * ruling): signatures only; its routing gates are the edge's, its records top-level product types.
  */
 @com.legend.base.OpenLine("C4") public interface EngineTestText {

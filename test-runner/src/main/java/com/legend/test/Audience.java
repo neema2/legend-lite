@@ -12,7 +12,7 @@ import com.legend.testdoor.ExecuteOptions;
  * body (and each setup) passes after typing and before planning. The product's audience, {@link #PRODUCT}, is lite's
  * own: the options as given, no appeal heard, the body as written. A compatibility audience is its harness's (the
  * relational corpus's, {@code rcorpus.MinimalCorpus}), whose options carry upstream's plan style and whose door is the
- * edge's reading of a body ({@code edge.UpstreamTestBodies}, and {@code edge.UpstreamPrints}, which takes each print off an assert's argument); the product names no edge
+ * edge's reading of a body ({@code compat.UpstreamTestBodies}, and {@code compat.UpstreamPrints}, which takes each print off an assert's argument); the product names no edge
  * class. PCT's channel B and the edge's test helper run bodies through the public test door without this runner, and
  * choose the three from one rule-set flag each (the review of B3 step 3's L2, 2026-11-24: recorded, not unified).
  */

@@ -154,13 +154,18 @@ class OnePlanGuardTest {
 
     @Test
     void everyTextSiteTheEdgeReachesIsReported() throws IOException {
-        Map<String, Set<String>> sites = sites(productAndEdge(), "com.legend.edge.");
+        // + the harness's and legend-engine's test runner's package, com.legend.compat (the audit of step 9's S11,
+        // 2026-11-30, S5: they left com.legend.edge with S11; compatibility's guard target runs this over the system's
+        // jars, where they are)
+        JavaClasses classes = productAndEdge();
+        Map<String, Set<String>> sites = new java.util.TreeMap<>(sites(classes, "com.legend.edge."));
+        sites.putAll(sites(classes, "com.legend.compat."));
         StringBuilder report = new StringBuilder("# G1 (report-only, S0): text-producing MIR built by the edge or a"
                 + " product method it reaches; text functions: " + textFns() + "\n");
         int edge = 0;
         int product = 0;
         for (Map.Entry<String, Set<String>> e : sites.entrySet()) {
-            boolean isEdge = e.getKey().startsWith("com.legend.edge.");
+            boolean isEdge = e.getKey().startsWith("com.legend.edge.") || e.getKey().startsWith("com.legend.compat.");
             if (isEdge) {
                 edge++;
             } else {

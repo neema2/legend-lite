@@ -123,7 +123,7 @@ class EdgeOnlyMembersTest {
             Map.entry("com.legend.TypedQuery#comparing(com.legend.compiler.spec.CrossTypeRule)",
                     "2026-11-26: a door's comparison setting for the query it admits (the edition program's step 2b)"),
             Map.entry("com.legend.compiler.spec.typed.TypedUserCall#pos()",
-                    "2026-11-30: a user call's source position, read by edge/LineageTreeLines at the compatibility door"
+                    "2026-11-30: a user call's source position, read by compat/LineageTreeLines at the compatibility door"
                             + " (step 9's S10: the lineage-tree golden's two branches, out of the test runner's"
                             + " AssertVerdicts, which read it there); the product reads a typed node's position"
                             + " through its other kinds"),
@@ -378,7 +378,7 @@ class EdgeOnlyMembersTest {
                     "2026-11-18: a half of lite's own test-plan record codec"),
             // step 9's S3 (2026-11-30): the test door's options take a plan style -- the test runner's own API (a
             // product feature, the user's D12: "Yes running engine user tests is product"), its first caller in a
-            // main jar the third audience, a legend-engine project's own tests (edge.EngineProjectAudience); the
+            // main jar the third audience, a legend-engine project's own tests (compat.EngineProjectAudience); the
             // core's own tests and the corpus call it from the tests' trees
             Map.entry("com.legend.testdoor.ExecuteOptions#withStyle(com.legend.database.PlanStyle)",
                     "2026-11-30: the test door's options in a plan style, the test runner's API an audience reads"),

@@ -544,7 +544,8 @@ public class LegendHttpServer {
               --engine NAME       mount the module NAME beside lite's own API: legend-engine
                                   serves legend-engine's /api/pure/v1; none by default, an unknown name refused
               --query-log FILE    append one JSON line per query the server plans from text to FILE: its model, its
-                                  query and its runtime's name (none by default)
+                                  query and its runtime's name, as written (a secret written into a model's text is
+                                  in the file: a file the server makes is its owner's alone); none by default
             Environment: LEGEND_LITE_BIND (the listen address, loopback by default), LEGEND_LITE_ALLOWED_ORIGINS (the
             pages beside loopback that may call it), LEGEND_LITE_SOURCE_DIRS (as
             --sources).""";
@@ -674,7 +675,11 @@ public class LegendHttpServer {
             } else if ("--query-log".equals(args[i]) && i + 1 < args.length) {
                 // the query log (step 9's S11, 2026-11-30): the planner's typed observer heard by the server, which
                 // owns the file; off unless named
-                com.legend.planner.PlanningObserver.install(new QueryLog(java.nio.file.Path.of(args[++i])));
+                QueryLog log = new QueryLog(java.nio.file.Path.of(args[++i]));
+                com.legend.planner.PlanningObserver.install(log);
+                // every line handed over is written before the process ends (the audit of step 9's S11, 2026-11-30: the
+                // log's writer is a thread of its own)
+                Runtime.getRuntime().addShutdownHook(new Thread(log::close));
             } else {
                 try {
                     port = Integer.parseInt(args[i]);

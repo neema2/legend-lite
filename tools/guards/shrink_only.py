@@ -87,9 +87,20 @@ SELF = "tools/guards/shrink_only.py"
 
 # THE WATCHED PINS: file -> the constants whose growth loosens a guard. A pin joins this list with a dated note; a pin
 # leaves it only with a dated note in this file naming it (WATCHED is read against the merge-base's own list).
+# 2026-11-30, step 9 (S6 count 8 and S11): twelve watched guard files moved, unchanged in name, from core/src/test to
+# compatibility/test-runner/src/test (they read compatibility's code); their pins and these lists move with them, a
+# path move, no pin dropped. The pins moved, by name, 2026-11-30:
+# EdgeSeparationTest's COMPAT_CLASSES, EDGE_ONLY_SQLFN, REFEREE, TEST_SIDE, CODE_OPEN, TEST_OPEN, HOOKS_RULED (2026-11-30)
+# EdgeSeparationTest's CSG_OPEN, OPEN_LINES, BUILD_OPEN; HookLambdasTest's LAMBDA_HOOKS, TWO_FORM_CALLERS (2026-11-30)
+# HookLambdasTest's CLASS_HOOKS; SqlFnSortedTest's BOTH_WRITERS, BOTH_AGG, EDGE_ONLY_NODES, NO_WRITER_NODES (2026-11-30)
+# SqlFnSortedTest's NODE_REBUILDERS; ServiceLoaderSitesTest's SITES, PROVIDERS, REFLECTIVE (2026-11-30)
+# PlanStyleSurfaceTest's TWO_FORM_EXCEPTIONS, OVERRIDERS; OpenClassMembersTest's MEMBERS (2026-11-30)
+# EdgeOnlyMembersTest's OPEN, READ_API, RULED_J21; HookRulingTest's HOOK_ENTRIES (2026-11-30)
+# ProductFormsUseTheirArgumentsTest's UNCALLED, RULED, STYLE_RECORDS; UpstreamBranchesTest's SITES (2026-11-30)
+# EdgeOnlyDataTest's OPEN, IN_MEANING, RULED_IN_MEANING; HookRulingsAgreeTest's RULED_NOT_HOOKS, RULED_UNCOUNTED (2026-11-30)
 WATCHED = {
     # the edge's ledger and the hook rulings (the census, 2026-11-17)
-    "core/src/test/java/com/legend/EdgeSeparationTest.java": [
+    "compatibility/test-runner/src/test/java/com/legend/EdgeSeparationTest.java": [
         "COMPAT_CLASSES", "EDGE_ONLY_SQLFN", "REFEREE", "TEST_SIDE", "CODE_OPEN", "TEST_OPEN", "HOOKS_RULED",
         "CSG_OPEN", "OPEN_LINES", "BUILD_OPEN"],
     # the compatibility spelling register: a row admits a spelling, its count how many
@@ -98,30 +109,30 @@ WATCHED = {
     "core/src/test/java/com/legend/JavaEvalLedgerTest.java": ["EVICT_SIZE"],
     # the GUARD stream's pins (section C, 2026-11-17)
     "core/src/test/java/com/legend/TerminalRowsFrozenTest.java": ["TERMINAL"],
-    "core/src/test/java/com/legend/HookLambdasTest.java": ["LAMBDA_HOOKS", "TWO_FORM_CALLERS", "CLASS_HOOKS"],
-    "core/src/test/java/com/legend/SqlFnSortedTest.java": [
+    "compatibility/test-runner/src/test/java/com/legend/HookLambdasTest.java": ["LAMBDA_HOOKS", "TWO_FORM_CALLERS", "CLASS_HOOKS"],
+    "compatibility/test-runner/src/test/java/com/legend/SqlFnSortedTest.java": [
         "BOTH_WRITERS", "BOTH_AGG", "EDGE_ONLY_NODES", "NO_WRITER_NODES", "NODE_REBUILDERS"],
-    "core/src/test/java/com/legend/ServiceLoaderSitesTest.java": ["SITES", "PROVIDERS", "REFLECTIVE"],
-    "core/src/test/java/com/legend/PlanStyleSurfaceTest.java": ["TWO_FORM_EXCEPTIONS", "OVERRIDERS"],
+    "compatibility/test-runner/src/test/java/com/legend/ServiceLoaderSitesTest.java": ["SITES", "PROVIDERS", "REFLECTIVE"],
+    "compatibility/test-runner/src/test/java/com/legend/PlanStyleSurfaceTest.java": ["TWO_FORM_EXCEPTIONS", "OVERRIDERS"],
     # (JudgingRulesReachTest.java's BEHAVIOUR_OPEN, REACHES_PINNED and NAMES_PINNED: deleted 2026-11-18 with the test and
     # the judging rules, E-Java's 070c4ea3e, train 18 -- its pins went with the type they guarded)
-    "core/src/test/java/com/legend/OpenClassMembersTest.java": ["MEMBERS"],
+    "compatibility/test-runner/src/test/java/com/legend/OpenClassMembersTest.java": ["MEMBERS"],
     "core/src/test/java/com/legend/EdgeAuditOpenTest.java": ["AUDIT_OPEN"],
     # the only-edge-callers guard (J40, 2026-11-18, the orchestrator's triage ruling): its census lines, its read
     # APIs, J21's ruled members and the hook entries move only with a dated note
-    "core/src/test/java/com/legend/EdgeOnlyMembersTest.java": ["OPEN", "READ_API", "RULED_J21"],
-    "core/src/test/java/com/legend/HookRulingTest.java": ["HOOK_ENTRIES"],
+    "compatibility/test-runner/src/test/java/com/legend/EdgeOnlyMembersTest.java": ["OPEN", "READ_API", "RULED_J21"],
+    "compatibility/test-runner/src/test/java/com/legend/HookRulingTest.java": ["HOOK_ENTRIES"],
     # the lens guards and K2's shipped-root check (2026-11-18, the GUARD stream, the orchestrator's 06:40 rulings): each
     # pin's growth admits a new finding, a new uncounted ruling or an edge-rooted artifact
     # STYLE_RECORDS: the records that ARE the style, outside the widening to records carrying functions (the GUARD
     # stream, 2026-11-18, train 18, on E-SQL's ExistsSites): a new one exempts a record from L-A
-    "core/src/test/java/com/legend/ProductFormsUseTheirArgumentsTest.java": ["UNCALLED", "RULED", "STYLE_RECORDS"],
-    "core/src/test/java/com/legend/UpstreamBranchesTest.java": ["SITES"],
+    "compatibility/test-runner/src/test/java/com/legend/ProductFormsUseTheirArgumentsTest.java": ["UNCALLED", "RULED", "STYLE_RECORDS"],
+    "compatibility/test-runner/src/test/java/com/legend/UpstreamBranchesTest.java": ["SITES"],
     # IN_MEANING: L-B's pieces edge-only in meaning, not in readers (the orchestrator's ruling of 2026-11-18, train 18)
     # RULED_IN_MEANING: pieces ruled the product's on the in-meaning check (the orchestrator, 2026-11-18, train 18: L13)
-    "core/src/test/java/com/legend/EdgeOnlyDataTest.java": ["OPEN", "IN_MEANING", "RULED_IN_MEANING"],
+    "compatibility/test-runner/src/test/java/com/legend/EdgeOnlyDataTest.java": ["OPEN", "IN_MEANING", "RULED_IN_MEANING"],
     "core/src/test/java/com/legend/ShippedArtifactRootsTest.java": ["REACH_OPEN", "ROOTS_OPEN"],
-    "core/src/test/java/com/legend/HookRulingsAgreeTest.java": ["RULED_NOT_HOOKS", "RULED_UNCOUNTED"],
+    "compatibility/test-runner/src/test/java/com/legend/HookRulingsAgreeTest.java": ["RULED_NOT_HOOKS", "RULED_UNCOUNTED"],
     "core/src/test/java/com/legend/EdgePackageBoundaryTest.java": ["EDGE_JARS_IN_THE_HOSTS_LIST"],
     "core/src/test/java/com/legend/ArchitectureTest.java": ["PLANNER_ENTRIES"],
 }
@@ -130,7 +141,7 @@ WATCHED = {
 # membership -- a class dropped from one is no longer flagged, so a removal loosens and needs the dated note; an
 # addition flags more and passes.
 GROW_ONLY = {
-    "core/src/test/java/com/legend/EdgeSeparationTest.java": ["COMPAT_CLASSES", "EDGE_ONLY_SQLFN", "REFEREE"],
+    "compatibility/test-runner/src/test/java/com/legend/EdgeSeparationTest.java": ["COMPAT_CLASSES", "EDGE_ONLY_SQLFN", "REFEREE"],
 }
 
 RULE = "added or raised without a dated note"

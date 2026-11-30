@@ -404,8 +404,8 @@ public final class ChannelB {
     }
 
     /** {@code resolved} typed over {@code ctx}, as the run's audience reads a body: under the compatibility rules the
-     *  edge's test-body door admits it (upstream's reading, {@code edge.UpstreamTestBodies}: B3 step 2, 2026-11-24)
-     *  and takes each print off an assert's argument ({@code edge.UpstreamPrints.marked}: the print rule, 2026-11-28
+     *  edge's test-body door admits it (upstream's reading, {@code compat.UpstreamTestBodies}: B3 step 2, 2026-11-24)
+     *  and takes each print off an assert's argument ({@code compat.UpstreamPrints.marked}: the print rule, 2026-11-28
      *  -- until then each printed text was read on the connection before the body and pasted back); under lite's own
      *  rules the body itself. */
     private static com.legend.TypedQuery typed(ModelContext ctx, ValueSpecification resolved) {

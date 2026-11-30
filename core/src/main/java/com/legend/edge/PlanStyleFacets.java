@@ -45,7 +45,7 @@ public final class PlanStyleFacets {
             com.legend.lowering.ListTexts.class,
             // (RelationCounting, how a test counts a relation passed to assertSize/assertEmpty/assertNotEmpty, census
             // C1's of 2026-11-17, register S137: left 2026-11-24, B3 step 2 -- the planner refuses it, and upstream's
-            // count is a body rewritten by the edge's test-body door before planning, edge.UpstreamTestBodies)
+            // count is a body rewritten by the edge's test-body door before planning, compat.UpstreamTestBodies)
             // a test-data generator's timestamp text (census C1, 2026-11-17, L9): the product's clean form, the
             // edge's legend-engine test-data CSV
             com.legend.testdatagen.TestDataPlanner.Printing.class,

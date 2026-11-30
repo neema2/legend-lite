@@ -48,7 +48,7 @@ class SystemErrorShapeGuardrailTest extends ErrorShapeGuardrailTest {
             Map.entry("SqlTextVerdicts.java", 2),
             // 2026-11-16 (W9's judge half, S2c, E-Java): the engine-text arm's recognition, product-side
             // (EngineTestText.reachesThroughHelpers): an un-inlinable helper is no producer, as the arm itself reads it
-            // (the arm's own lookThrough, edge.SqlTextVerdicts, keeps its two)
+            // (the arm's own lookThrough, compat.SqlTextVerdicts, keeps its two)
             // moved 2026-11-17 with the hook's gates (census C4: reachesThroughHelpers's un-inlinable helper), from
             // testplan/EngineTestText.java to the edge's implementation
             Map.entry("EdgeEngineTestText.java", 1),

@@ -64,6 +64,8 @@ class ServiceLoaderSitesTest {
             // the edge's one provider: the plan's extension codec (census C2's seam). In the edge's test harness's jar
             // since 2026-11-26, the edition program's step 9, slice 1 (EdgeCodec and its services file moved out of the shipped
             // libedge.jar to the testonly //core:edge_harness; the entry moves with the file)
+            // 2026-11-30, step 9's S5 and S11: the harness's jar is //compatibility/test-harness:test_harness
+            // (libtest_harness.jar) and its class com.legend.compat.EdgeCodec -- a path move and a rename, no provider added
             Map.entry("libtest_harness.jar!/META-INF/services/com.legend.testexecutionplan.ExtensionCodec",
                     Set.of("com.legend.compat.EdgeCodec")),
             // the edge server's one provider, in the opt-in module's jar: legend-engine's mount (K2's server half,

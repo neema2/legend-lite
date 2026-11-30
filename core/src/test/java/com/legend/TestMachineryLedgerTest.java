@@ -42,7 +42,10 @@ class TestMachineryLedgerTest {
 
     /** Count 1: the test runner's own packages and its two doors (plan section 1.2): plans, runs and judges a Pure test
      *  body. Finish: 0 in {@code core/src/main} (slice S5 moves them to {@code test-runner/}). */
-    private static final List<String> RUNNER_PACKAGES = List.of("testplan", "testexec", "testexecutionplan", "test");
+    // + testdoor and probe (2026-11-30, the audit of step 9's S11, S6): the test runner's two packages since S11 (the
+    // test body's door left the root for testdoor; the probes went with S5), so a file that comes back is counted too
+    private static final List<String> RUNNER_PACKAGES = List.of("testplan", "testexec", "testexecutionplan", "test",
+            "testdoor", "probe");
     private static final List<String> RUNNER_DOORS = List.of("TestExecution.java", "ExecuteOptions.java");
     // 95 -> 94 (2026-11-30, step 9's S3): testplan/PlanStyleFacets moved to the edge's own package, so the shipped edge
     // reaches no test-planner class
@@ -92,7 +95,7 @@ class TestMachineryLedgerTest {
     // D7, "I think this matches"): compiler/spec/AssertConditions (VerdictQueries until the ruling, 900), AssertMessages
     // (130) and AssertLift (57) are the compiler's definition of a platform function, not test machinery
     // 9 -> 8 files, 2,279 -> 2,082 lines (2026-11-30, step 9's S10): compiler/spec/LineageTreeLines (197), legend-engine's
-    // lineage-tree golden canon, moved to the compatibility door (edge/LineageTreeLines, applied by
+    // lineage-tree golden canon, moved to the compatibility door (compat/LineageTreeLines, applied by
     // UpstreamTestBodies.admitted to the body before the test planner reads it) -- moved, not deleted
     // 8 -> 6 files, 2,082 -> 1,779 lines (2026-11-30, step 9's S10): lowering/CanonRider (191) and sql/JsonKeyOrder (66)
     // moved to the test planner with planner/SidePlanner's canon wrap (testplan/SideWrap; SidePlanner 161 -> 115) -- the

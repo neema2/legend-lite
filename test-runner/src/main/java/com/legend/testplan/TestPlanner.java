@@ -244,7 +244,7 @@ public final class TestPlanner {
      *  position is a statement of its own at its place, true where it stood), and register S137 (the user's ruling,
      *  2026-11-05: a relation passed to a size or an emptiness assert, the row's four, is ONE value upstream -- the planner
      *  refuses it by name; upstream's count is the compatibility edge's test-body door's, a body rewritten before it is
-     *  planned, edge.UpstreamTestBodies: B3 step 2, 2026-11-24, until then the plan style's two-form asked here). */
+     *  planned, compat.UpstreamTestBodies: B3 step 2, 2026-11-24, until then the plan style's two-form asked here). */
     private static TypedQuery lifted(TypedQuery given, PlanningOptions options) {
         List<com.legend.compiler.spec.typed.TypedSpec> lifted = com.legend.compiler.spec.AssertLift.lift(given.body());
         RelationCountAsserts.refuse(lifted);

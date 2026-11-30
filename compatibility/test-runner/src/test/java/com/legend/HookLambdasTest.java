@@ -92,7 +92,7 @@ class HookLambdasTest {
             // (TestDoor#planned: the plan's words, VerdictWords' name, went 2026-11-21, item 3's S3)
             // the test planner: a test-data timestamp's text (L9); (TestPlanner#lifted, a relation counted by an assert,
             // S137: no style asked since 2026-11-24, B3 step 2 -- upstream's count is the edge's test-body door's, a body
-            // rewritten before planning, edge.UpstreamTestBodies; a guard moving down)
+            // rewritten before planning, compat.UpstreamTestBodies; a guard moving down)
             Map.entry("com.legend.testplan.TestPlanner#plan(com.legend.TypedQuery, java.lang.String,"
                     + " com.legend.testplan.PlanningOptions)", Set.of("com.legend.testdatagen.TestDataPlanner$Printing",
                     "(twoForm reaches 1)")));
@@ -138,7 +138,7 @@ class HookLambdasTest {
             Map.entry("com.legend.result.CellText$1", Set.of("com.legend.result.CellText$Forms")),
             Map.entry("com.legend.testexec.LiteHostForms", Set.of("com.legend.testexec.HostForms")),
             // (LiteRenderedTexts, lite's rendered-text rule: deleted with its kind 2026-11-24, B3 step 2b -- the two texts
-            // are the verdict on every route, a printed side read and printed before the body, edge.UpstreamPrints)
+            // are the verdict on every route, a printed side read and printed before the body, compat.UpstreamPrints)
             // (D's train 4's three product forms -- a rendered golden's null word, a date literal's message text, the
             // rendered-text rule -- deleted with their kinds: A4 of the compatibility program, stage A ratified by the
             // user 2026-11-19; moved down by the user's ruling of 2026-11-19 ~20:45 ("Approved to move guards down"))

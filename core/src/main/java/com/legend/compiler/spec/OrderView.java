@@ -129,8 +129,8 @@ public enum OrderView {
         }
         // a compatibility door's print (TypedPrinted, the edition program's step 8): it answers in the order its door
         // gave it -- the door read the side as the test wrote it, print and all, made each assert over an undefined
-        // order order-free before it took the print off (edge.UpstreamTestBodies.rowsOrderFree), leaves as written one
-        // it cannot make order-free where this planner refuses it (an assertNotEquals: edge.UpstreamPrints, the audit
+        // order order-free before it took the print off (compat.UpstreamTestBodies.rowsOrderFree), leaves as written one
+        // it cannot make order-free where this planner refuses it (an assertNotEquals: compat.UpstreamPrints, the audit
         // of 2026-11-30, finding 4), and a plain sort() after the print is the print's own (2026-11-30: read again
         // here, the table under the print looked unsorted and a sorted print's assert was refused, the corpus's
         // milestoning::distinct::testDistinctUsageAtRootOfMilestonedQuery among five)
