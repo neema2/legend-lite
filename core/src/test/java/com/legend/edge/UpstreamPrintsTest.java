@@ -416,7 +416,9 @@ class UpstreamPrintsTest {
                     let + "assertEquals('3,A~2,A~1,B', $r.rows->map(x | $x.values->makeString(','))->joinStrings('~'));",
                     let + "assertEquals('2,A~3,A~1,B', $r.rows->map(x | $x.values->makeString(','))->joinStrings('~'));",
                     // a joined text is one value: assertEq compares it whole and reads its ties too
-                    let + "assertEq('3,A~2,A~1,B', $r.rows->map(x | $x.values->makeString(','))->joinStrings('~'));")) {
+                    let + "assertEq('3,A~2,A~1,B', $r.rows->map(x | $x.values->makeString(','))->joinStrings('~'));",
+                    // and a membership: the text is one value, compared whole (the audit of the final audit's fixes)
+                    let + "assertContains($r.rows->map(x | $x.values->makeString(','))->joinStrings('~'), '3,A~2,A~1,B');")) {
                 com.legend.TypedQuery marked = UpstreamPrints.marked(typed(ctx, body));
                 assertEquals(1, printedNodes(marked).size(), body);
                 run(marked, c);
@@ -424,9 +426,20 @@ class UpstreamPrintsTest {
             for (String body : List.of(
                     let + "assertEquals(['1,B', '2,A', '3,A'], $r.rows->map(x | $x.values->makeString(',')));",
                     let + "assertEquals('3,A~1,B~2,A', $r.rows->map(x | $x.values->makeString(','))->joinStrings('~'));",
-                    let + "assertEquals(['3,A', '2,A', '1,C'], $r.rows->map(x | $x.values->makeString(',')));")) {
+                    let + "assertEquals(['3,A', '2,A', '1,C'], $r.rows->map(x | $x.values->makeString(',')));",
+                    // a tie order the sort allows IS contained, whatever order the database returned the ties in
+                    let + "assertNotContains($r.rows->map(x | $x.values->makeString(','))->joinStrings('~'), '2,A~3,A~1,B');")) {
                 assertThrows(com.legend.error.AssertFailed.class, () -> run(UpstreamPrints.marked(typed(ctx, body)), c),
                         body);
+            }
+        }
+        // one written text against a listed side is a list of one, printed (a literal, or literals joined by +)
+        for (String golden : List.of("'1,B'", "'1,' + 'B'")) {
+            com.legend.TypedQuery lone = UpstreamPrints.marked(typed(ctx, "|let r = #TDS\n  id, name\n  1, B\n#"
+                    + "->sort('name'); assertEquals(" + golden + ", $r.rows->map(x | $x.values->makeString(',')));"));
+            assertEquals(1, printedNodes(lone).size(), golden);
+            try (java.sql.Connection c = com.legend.testbackend.TestBackends.platform().open()) {
+                run(lone, c);
             }
         }
         // a cut after the sort: WHICH tied rows are kept is the database's choice too, so it is left as written
@@ -455,8 +468,9 @@ class UpstreamPrintsTest {
     }
 
     @Test
-    @DisplayName("nothing is run in order to print (the print rule): a body whose prints the door took off sends no"
-            + " more statements than the body as written -- the side's own statement fetches what is printed")
+    @DisplayName("nothing is run in order to print (the print rule): a body whose prints the door took off records no"
+            + " more seeds or effects than the body as written (the edge's ledger holds those alone; the rule itself is"
+            + " ArchitectureTest.thePrintDoorPlansAndRunsNothing)")
     void aMarkedBodySendsNoMoreStatements() throws Exception {
         com.legend.compiler.element.ModelContext ctx = ctx();
         String let = "|let r = " + REL + "; ";
@@ -486,15 +500,27 @@ class UpstreamPrintsTest {
             + " left each its own statement)")
     void printedSidesAreBatchedAsAnySideIs() throws Exception {
         com.legend.compiler.element.ModelContext ctx = ctx();
-        com.legend.TypedQuery marked = UpstreamPrints.marked(typed(ctx, "|let r = " + REL + "; "
-                + "assertEquals($r->toString(), $r->toString());"));
-        assertEquals(2, printedNodes(marked).size());
-        String json = com.legend.testexecutionplan.TestPlanJson.write(com.legend.TestExecution.planBody(marked,
-                com.legend.testbackend.StorelessRuntime.RUNTIME, options(new RawLedger.Recorder())));
-        assertEquals(2, count(json, "\"_type\"\\s*:\\s*\"printed\""), json);
-        assertEquals(2, count(json, "\"operand\"\\s*:\\s*\\{\\s*\"_type\"\\s*:\\s*\"fusedCell\""), json);
+        String let = "|let r = " + REL + "; ";
+        // two DIFFERENT printed sides (the audit of the final audit's fixes, 1: a print against itself cannot show a
+        // batch read the wrong rows): they differ, so assertNotEquals holds and assertEquals does not
+        for (String body : List.of(let + "assertNotEquals($r->toString(), $r->limit(1)->toString());",
+                let + "assertEquals($r->toString(), $r->limit(1)->toString());")) {
+            com.legend.TypedQuery marked = UpstreamPrints.marked(typed(ctx, body));
+            assertEquals(2, printedNodes(marked).size(), body);
+            String json = com.legend.testexecutionplan.TestPlanJson.write(com.legend.TestExecution.planBody(marked,
+                    com.legend.testbackend.StorelessRuntime.RUNTIME, options(new RawLedger.Recorder())));
+            assertEquals(2, count(json, "\"_type\"\\s*:\\s*\"printed\""), json);
+            assertEquals(2, count(json, "\"operand\"\\s*:\\s*\\{\\s*\"_type\"\\s*:\\s*\"fusedCell\""), json);
+        }
         try (java.sql.Connection c = com.legend.testbackend.TestBackends.platform().open()) {
-            run(marked, c);
+            com.legend.TypedQuery holds = UpstreamPrints.marked(typed(ctx,
+                    let + "assertNotEquals($r->toString(), $r->limit(1)->toString());"));
+            // (both sides read by the one batch statement: the plan's fused cells above; the edge's ledger records the
+            // referee's copies of seeds and effects alone, so it cannot count an assert's statements)
+            run(holds, c);
+            com.legend.TypedQuery fails = UpstreamPrints.marked(typed(ctx,
+                    let + "assertEquals($r->toString(), $r->limit(1)->toString());"));
+            assertThrows(com.legend.error.AssertFailed.class, () -> run(fails, c));
         }
     }
 

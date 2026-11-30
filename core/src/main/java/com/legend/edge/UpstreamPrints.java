@@ -483,10 +483,13 @@ public final class UpstreamPrints {
             String text = UpstreamTestBodies.literalText(golden);
             return text == null ? null : new PrintedSides.Ties(keys, null, text);
         }
-        if (golden instanceof TypedCString one) {
-            // one written text is a list of one (the final audit of part A, 2026-11-30, finding 7): one row ties with
+        String one = golden instanceof com.legend.compiler.spec.typed.TypedCollection ? null
+                : UpstreamTestBodies.literalText(golden);
+        if (one != null) {
+            // one written text -- a literal, or literals joined by + as the joined branch reads them -- is a list of
+            // one (the final audit of part A, 2026-11-30, finding 7, and the audit of its fixes, 4): one row ties with
             // nothing, and the side is printed rather than left as written
-            return new PrintedSides.Ties(keys, List.of(one.value()), null);
+            return new PrintedSides.Ties(keys, List.of(one), null);
         }
         if (!(golden instanceof com.legend.compiler.spec.typed.TypedCollection list)) {
             return null;

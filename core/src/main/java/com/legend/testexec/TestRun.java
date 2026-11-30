@@ -164,7 +164,7 @@ final class TestRun {
                 // survive (an assertError's) is read under the group's savepoint, so the transaction stays live for
                 // the steps after it
                 ProgramRunner.Savepoint guard = guard(group, open);
-                // the host plan's own batch (the orchestrator's (1), 2026-11-17): consecutive asserts' single-value
+                // the host plan's own batch (the orchestrator's (1), 2026-11-17): an assert's single-value
                 // sides read by ONE statement, each verdict's cells its row (by the row's index); the batch's failure
                 // is its first batched verdict's, as a fused statement's was -- nothing retried (G7)
                 @Nullable Batch batch = hostAll && group.fused() != null ? hostBatch(group, open)

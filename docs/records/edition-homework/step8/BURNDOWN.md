@@ -77,6 +77,7 @@ Legend: **[ ]** open, **[~]** in progress, **[x]** done (commit), **[?]** a ques
 | # | State | Item |
 |---|---|---|
 | G1 | [ ] | ClickHouse's Float text (`toString`, `format`'s `%f`) may write a NaN's sign as DuckDB's `printf` did (`-nan` on x86): run `(0.0/0.0)->toString()` on its lane, and give it DuckDB's fix (one native function a value) if it does |
+| G3 | [ ] | Two of part A's behaviours have no test of their own (the audit of the final audit's fixes, 2026-11-30): a database error inside a batch whose batched sides are all printed is attributed to its assert (`TestRun.hostBatch`); and `UpstreamPrintsTest.aMarkedBodySendsNoMoreStatements` counts the edge's ledger, which records the referee's copies of seeds and effects alone, so it shows no extra seed or effect, not "no more statements" (its name said so until 2026-11-30). Count the statements a session sends (as `SentStatementsAreThePlansTest` witnesses them) for both |
 | G2 | [ ] | The fast set misses three things CI runs: the relational corpus's rosters (`//spec:update_rcorpus_*`), the corpus's lean-SQL pins (`//spec:lean_sql_corpus_*`) and the compiler's own tests (`//core:core_tests_compiler`). Add them to the working session's pre-push set, or name them in AGENTS.md's fast loop |
 
 ## E. Landing

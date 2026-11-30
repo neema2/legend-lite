@@ -637,9 +637,9 @@ public record TestPlan(List<ExecutionPlan.Parameter> parameters, List<TestStep> 
         }
 
         /**
-         * A side read from its group's batch (the host plan's own batch, the orchestrator's (1), 2026-11-17:
-         * consecutive asserts' sides read by one statement, no verdict in it): {@code index}, the side's place in the
-         * batch, its rows the batch's rows of that index in their order; {@code columns}, the side's own columns with
+         * A side read from its group's batch (the host plan's own batch, the orchestrator's (1), 2026-11-17: an
+         * assert's sides read by one statement, no verdict in it; per assert, never across asserts): {@code index},
+         * the side's place in the batch, its rows the batch's rows of that index in their order; {@code columns}, the side's own columns with
          * their names and type facts, read from the batch's columns at {@code at} on, in order. Nothing is sent for
          * it; its group's batch is read once, and the cells decode by these columns' facts as the side's own
          * statement's would. Only in a group with a batch that answers those columns ({@link Verdicts}' invariant).
