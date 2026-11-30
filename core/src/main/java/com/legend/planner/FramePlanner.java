@@ -127,28 +127,25 @@ public final class FramePlanner {
         if ((NativeFn.Handle.of(ec.callee().id()).orElse(null) == NativeFn.Handle.EXECUTE_LEGEND_QUERY)) {
             var lq = ExecuteChainAssembly
                     .prepareLegendQuery(ec, letPrefix, specs);
-            // a relation's result JSON is legend-engine's text (below): refused by name before any chain is assembled
+            // legend-engine's result JSON of a relation, of a serialized root and of a class root's objects is its
+            // server's text, which a compatibility door prints at the edge where a test reads it (edge.UpstreamPrints,
+            // edge.JsonWalk; part B's B8a and B8b, 2026-11-30: until then the plan style's envelope in SQL, the planner's
+            // two-form ExecutedValues kind); read any other way it is refused here by name, on every door -- as written before
+            // any chain is assembled, and as the chain resolves it. Any other root is the compiler's
             List<TypedSpec> query = lq.lam().body();
-            if (Type.isRelation(query.get(query.size() - 1).info().type())) {
+            TypedSpec written = Lets.bare(query.get(query.size() - 1));
+            if (Type.isRelation(written.info().type()) || ExecuteChainAssembly.serializedRoot(written)) {
                 throw com.legend.lowering.ProductLoweringForms.envelopeRefused();
             }
             var lqChain = ExecuteChainAssembly
                     .chain(lq, ec, letPrefix, specs, env.runtimeFqn(),
                             env.queryLets(), env.edition().stampsTestBodies());
-            // the string entry's value over a serialized root is the plan style's (train 17 item 2, 2026-11-18): the edge
-            // writes legend-engine's json-builder envelope, the product refuses it by name. Over a relation or a class
-            // root's objects it is legend-engine's result JSON, which a compatibility door prints at the edge where a
-            // test reads it (edge.UpstreamPrints, edge.JsonWalk; part B's B8a, 2026-11-30: until then the plan style's
-            // envelope in SQL); read any other way it is refused here by name, on every door. Any other root is the
-            // compiler's
-            ExecutedValues form = env.style().twoForm(ExecutedValues.class, RefusedExecutedValues.REFUSED);
             TypedSpec c = lqChain.chain();
-            if (!ExecuteChainAssembly.serializedRoot(c)
-                    && (Type.isRelation(c.info().type()) || ExecuteChainAssembly.classesRoot(c))) {
+            if (ExecuteChainAssembly.serializedRoot(c) || Type.isRelation(c.info().type())
+                    || ExecuteChainAssembly.classesRoot(c)) {
                 throw com.legend.lowering.ProductLoweringForms.envelopeRefused();
             }
-            TypedSpec envelope = ExecuteChainAssembly.serializedRoot(c) ? form.values(c, env.ctx())
-                    : ExecuteChainAssembly.legendQueryEnvelope(c, env.ctx());
+            TypedSpec envelope = ExecuteChainAssembly.legendQueryEnvelope(c, env.ctx());
             return new FrameChain(ec, envelope, lqChain.chain(), false, true, env);
         }
         var prepared = ExecuteChainAssembly

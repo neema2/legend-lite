@@ -84,11 +84,9 @@ class HookLambdasTest {
             // (E-Java's 21a9734475, train 14) renamed the kind VerdictWords (lowering) and DatabaseJudge#lite #words --
             // the same two callers, re-measured 2026-11-18 on train 15 1931d419b1 by the GUARD stream's re-cut
             // (DatabaseJudge#words: no style asked since 2026-11-21, item 3's S3 -- the database judge plans for lite's flow alone)
-            // a serialized root's string-entry value (E-Java's train-17 item 2, VALUES half, b70d85ab9, train 18,
-            // 2026-11-18: ResultEnvelopes.values deleted, the frame planner asks the ExecutedValues two-form kind)
-            Map.entry("com.legend.planner.FramePlanner#chain(com.legend.compiler.spec.typed.TypedNativeCall,"
-                    + " java.util.List, com.legend.compiler.spec.SpecCompiler, com.legend.planner.PlanEnv)",
-                    Set.of("com.legend.planner.ExecutedValues", "(twoForm reaches 1)")),
+            // (FramePlanner#chain, a serialized root's string-entry value asked of the ExecutedValues two-form kind --
+            // E-Java's train-17 item 2, VALUES half, b70d85ab9, 2026-11-18: gone 2026-11-30 with the kind, part B's B8b,
+            // which prints legend-engine's json-builder envelope at the edge; a shrink)
             // (TestDoor#planned: the plan's words, VerdictWords' name, went 2026-11-21, item 3's S3)
             // the test planner: a test-data timestamp's text (L9); (TestPlanner#lifted, a relation counted by an assert,
             // S137: no style asked since 2026-11-24, B3 step 2 -- upstream's count is the edge's test-body door's, a body
@@ -125,9 +123,8 @@ class HookLambdasTest {
             // (two numbers' equality's product form, LiteVerdictNumbers, deleted with its kind: A4 of the compatibility
             // program, stage A ratified by the user 2026-11-19; moved down by the user's ruling of 2026-11-19 ~20:45
             // ("Approved to move guards down"))
-            // a serialized root's string-entry value's product form: refused, by today's sentence, at planning (E-Java's
-            // train-17 item 2, VALUES half, b70d85ab9, train 18, 2026-11-18; the edge's form EngineExecutedValues)
-            Map.entry("com.legend.planner.RefusedExecutedValues", Set.of("com.legend.planner.ExecutedValues")),
+            // (RefusedExecutedValues, a serialized root's string-entry value's product form, E-Java's train-17 item 2,
+            // 2026-11-18: gone 2026-11-30 with the kind, part B's B8b; a shrink)
             // a database's settings' product form, H2's own defaults (J22, the user's ruling of 2026-11-17 23:05;
             // 59719a0153's train, train 11; HookRulingTest pins the kind; measured 2026-11-18)
             Map.entry("com.legend.sql.dialect.ProductDatabaseSettings", Set.of("com.legend.sql.dialect.DatabaseSettingsForm")),

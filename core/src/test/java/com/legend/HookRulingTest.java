@@ -358,9 +358,9 @@ class HookRulingTest {
                 // left with the database judge's compatibility arms (each was asked by the database judge alone)
                 // TestDataPlanner.Printing (census C1, 2026-11-17, L9: a test-data timestamp's text)
                 com.legend.testdatagen.TestDataPlanner.Printing.class,
-                // ExecutedValues (train 17 item 2, 2026-11-18: a serialized root's string-entry value -- refused in the
-                // product, legend-engine's json-builder envelope at the edge)
-                com.legend.planner.ExecutedValues.class,
+                // (ExecutedValues, train 17 item 2, 2026-11-18, a serialized root's string-entry value: gone 2026-11-30,
+                // part B's B8b -- legend-engine's json-builder envelope printed at the edge where a test reads it; a
+                // shrink)
                 // RoutedQueries (J5 of the edge audit, 2026-11-17: an execute's routing activity, none in the product,
                 // legend-engine's AggregationAwareActivity at the edge)
                 com.legend.planner.RoutedQueries.class,

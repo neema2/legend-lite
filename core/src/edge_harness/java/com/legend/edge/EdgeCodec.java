@@ -160,10 +160,12 @@ public final class EdgeCodec implements ExtensionCodec {
                 case JsonWalk.Text t -> so.put("step", "text");
                 case JsonWalk.ToOne t -> so.put("step", "toOne");
                 case JsonWalk.Compact c -> so.put("step", "compact");
+                case JsonWalk.Size z -> so.put("step", "size");
             }
             walk.add(so);
         }
         o.put("walk", walk);
+        o.put("envelope", p.envelope() == null ? null : p.envelope().name());
         return o;
     }
 
@@ -221,12 +223,14 @@ public final class EdgeCodec implements ExtensionCodec {
                 case "text" -> new JsonWalk.Text();
                 case "toOne" -> new JsonWalk.ToOne();
                 case "compact" -> new JsonWalk.Compact();
+                case "size" -> new JsonWalk.Size();
                 default -> throw new IllegalArgumentException("a JSON walk's step '" + so.getString("step")
                         + "' is none of the closed list");
             });
         }
         return new PrintedSides.Print(PureRelationTextWriter.Form.valueOf(o.getString("form")), o.getBool("lines"),
-                o.getBool("sorted"), row, o.getStringOr("rowsJoinedBy", null), ties, tail, walk);
+                o.getBool("sorted"), row, o.getStringOr("rowsJoinedBy", null), ties, tail, walk,
+                o.getStringOr("envelope", null) == null ? null : JsonWalk.Envelope.valueOf(o.getString("envelope")));
     }
 
     @Override

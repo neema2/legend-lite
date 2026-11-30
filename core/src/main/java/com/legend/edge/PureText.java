@@ -165,10 +165,9 @@ public final class PureText {
             if (kind == com.legend.lowering.DateTimeTexts.class) {
                 return kind.cast(EdgeDateTimeTexts.INSTANCE);
             }
-            if (kind == com.legend.planner.ExecutedValues.class) {
-                // legend-engine's json-builder envelope around a serialized root's text (train 17 item 2)
-                return kind.cast(EngineExecutedValues.INSTANCE);
-            }
+            // (planner.ExecutedValues, legend-engine's json-builder envelope around a serialized root's text composed in
+            // SQL, train 17 item 2: gone 2026-11-30, part B's B8b -- printed here, at the edge, where a test reads it:
+            // UpstreamPrints, PrintedSides.jsonBuilder)
             if (kind == com.legend.testdatagen.TestDataPlanner.Printing.class) {
                 // a test-data generator's timestamp text as legend-engine's test-data CSV writes it (L9; census C1)
                 // (J7/K12 of the edge audit, 2026-11-17: the rest of the form the function's, lite's own)

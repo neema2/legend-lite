@@ -1663,9 +1663,9 @@ class JavaEvalLedgerTest {
                     // an execute's routing activity text, a two-form hook of the plan style (J5 of the edge audit,
                     // 2026-11-17): signatures only, the product's form none, the edge's legend-engine's print
                     "RoutedQueries.java",
-                    // a serialized root's string-entry value, a two-form kind of the plan style (train 17 item 2,
-                    // 2026-11-18): signatures, and the product's form a refusal by name; nothing evaluated
-                    "ExecutedValues.java", "RefusedExecutedValues.java",
+                    // (ExecutedValues.java and RefusedExecutedValues.java, a serialized root's string-entry value, a
+                    // two-form kind of the plan style, train 17 item 2, 2026-11-18: gone 2026-11-30, part B's B8b; a
+                    // shrink)
                     // an execute's activity SQL, a two-form hook of the plan style (J40.PlanStyle, 2026-11-18): signatures
                     // only, the product's form lite's own SQL (PlanAllocations), the edge's legend-engine's text
                     "ActivityTexts.java",
@@ -2173,10 +2173,9 @@ class JavaEvalLedgerTest {
                             // the database judge's two-form kinds whose edge forms they were -- A4 of the compatibility
                             // program, stage A ratified by the user 2026-11-19; moved down by the user's ruling of
                             // 2026-11-19 ~20:45 ("Approved to move guards down"))
-                            // legend-engine's json-builder envelope around a serialized root's text, the edge's form of
-                            // the planner's ExecutedValues kind (train 17 item 2, 2026-11-18: moved from the compiler's
-                            // VALUES kind and ResultEnvelopes.values) -- a typed tree built at planning, nothing evaluated
-                            "EngineExecutedValues.java",
+                            // (EngineExecutedValues.java, legend-engine's json-builder envelope composed in SQL around a
+                            // serialized root's text, train 17 item 2, 2026-11-18: deleted 2026-11-30, part B's B8b --
+                            // printed in Java at the edge, PrintedSides.jsonBuilder; a shrink)
                             // (UpstreamVerdictWords.java, legend-pure's words of the database judge's failures: gone
                             // 2026-11-21, item 3's S3, a shrink -- one catalog, and VerdictWords no two-form kind)
                             // (CompatRules.java: gone 2026-11-18, train 17, with the judging rules -- the compiled

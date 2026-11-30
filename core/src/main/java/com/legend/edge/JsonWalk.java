@@ -29,7 +29,7 @@ import java.util.List;
  *       backslash, the other controls and U+007F-U+009F and U+2000-U+20FF as {@code \}{@code uXXXX} in upper case),
  *       {@code null}, an array's elements and an object's {@code key:value}s joined by commas in brackets;</li>
  *   <li>a step over many values is applied to each and the results are one list, as {@code .} and {@code map} are in
- *       Pure; {@code toOne()} is of the whole list.</li>
+ *       Pure; {@code toOne()} and {@code size()} are of the whole list.</li>
  * </ul>
  *
  * A step the values do not allow -- a cast to another kind, {@code toOne()} of none or of many -- is legend-pure's
@@ -43,8 +43,13 @@ public final class JsonWalk {
     /** A JSON kind a cast names: {@code JSONObject}, {@code JSONArray}, {@code JSONString}. */
     public enum Kind { OBJECT, ARRAY, STRING }
 
+    /** Which of legend-engine's result envelopes the walk reads: a relation's ({@code tdsBuilder}: the edge writes its
+     *  {@code result} member from the query's rows, and the walk reads that member first) or a serialized root's (the
+     *  json builder around the serialized text, whole). */
+    public enum Envelope { TDS, JSON }
+
     /** One step of a walk, in the program's order. */
-    public sealed interface Step permits Cast, Member, Members, Value, Elements, Text, ToOne, Compact {
+    public sealed interface Step permits Cast, Member, Members, Value, Elements, Text, ToOne, Compact, Size {
     }
 
     /** {@code ->cast(@JSONObject)}, {@code @JSONArray} or {@code @JSONString}: each value must be of that kind. */
@@ -85,6 +90,11 @@ public final class JsonWalk {
     public record Compact() implements Step {
     }
 
+    /** {@code ->size()}: how many values the whole list holds, an Integer (part B's B8b, 2026-11-30: paginate's
+     *  {@code resultObjectsCount}). */
+    public record Size() implements Step {
+    }
+
     /** How many values a walk answers: legend-pure's multiplicity of its last step's result. */
     public enum Answers { ONE, ZERO_OR_ONE, MANY }
 
@@ -99,6 +109,7 @@ public final class JsonWalk {
                 case Elements e -> Answers.MANY;
                 case Member m -> now == Answers.MANY ? Answers.MANY : Answers.ZERO_OR_ONE;
                 case ToOne t -> Answers.ONE;
+                case Size z -> Answers.ONE;
                 case Cast c -> now;
                 case Value v -> now;
                 case Text t -> now;
@@ -114,28 +125,37 @@ public final class JsonWalk {
                 || steps.get(steps.size() - 1) instanceof Compact);
     }
 
+    /** Whether {@code steps} ends in a count: {@code size()}, last, and only last. */
+    public static boolean answersACount(List<Step> steps) {
+        for (int i = 0; i < steps.size(); i++) {
+            if (steps.get(i) instanceof Size && i < steps.size() - 1) {
+                return false;
+            }
+        }
+        return !steps.isEmpty() && steps.get(steps.size() - 1) instanceof Size;
+    }
+
     /** A member of a parsed object: its key and its value. */
     private record KeyValue(String key, Json.Node value) {
     }
 
     /** {@code steps} applied to {@code written}, the JSON the edge wrote, read as legend-pure's {@code parseJSON}
-     *  reads it: the texts the walk ends in, each a String. */
-    public static List<String> applied(Json.Node written, List<Step> steps) {
-        if (!answersText(steps)) {
-            throw new IllegalStateException("a JSON walk the door took off ends in a text: " + steps);
+     *  reads it: the texts the walk ends in, each a String, or the one Long its {@code size()} answers. */
+    public static List<Object> applied(Json.Node written, List<Step> steps) {
+        if (!answersText(steps) && !answersACount(steps)) {
+            throw new IllegalStateException("a JSON walk the door took off ends in a text or a count: " + steps);
         }
         List<Object> values = List.of(parsed(written));
         for (Step step : steps) {
             values = applied(values, step);
         }
-        List<String> out = new ArrayList<>(values.size());
-        for (Object v : values) {
-            out.add((String) v);
-        }
-        return out;
+        return values;
     }
 
     private static List<Object> applied(List<Object> values, Step step) {
+        if (step instanceof Size) {
+            return List.of((long) values.size());
+        }
         if (step instanceof ToOne) {
             if (values.size() != 1) {
                 throw new com.legend.error.DataError("Cannot cast a collection of size " + values.size()
@@ -160,6 +180,7 @@ public final class JsonWalk {
                 case Text t -> out.add(((Json.Str) v).value());
                 case Compact c -> out.add(compact((Json.Node) v));
                 case ToOne t -> throw new IllegalStateException("not reached");
+                case Size z -> throw new IllegalStateException("not reached");
             }
         }
         return out;
@@ -270,7 +291,7 @@ public final class JsonWalk {
                 case '\t' -> b.append("\\t");
                 case '/' -> b.append("\\/");
                 default -> {
-                    if (ch <= '\u001F' || (ch >= '\u007F' && ch <= '\u009F') || (ch >= ' ' && ch <= '⃿')) {
+                    if (ch <= '\u001F' || (ch >= '\u007F' && ch <= '\u009F') || (ch >= '\u2000' && ch <= '\u20FF')) {
                         String hex = Integer.toHexString(ch).toUpperCase(java.util.Locale.ROOT);
                         b.append("\\u").append("0".repeat(4 - hex.length())).append(hex);
                     } else {

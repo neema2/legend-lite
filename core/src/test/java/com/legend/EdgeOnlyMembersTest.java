@@ -136,10 +136,8 @@ class EdgeOnlyMembersTest {
             // stream on the orchestrator's ruling for the ResultEnvelopes parts -- a hook's argument type beside it,
             // LoweringForms.existsJoin's; HookRulingTest)
             // ruled READ_API by the orchestrator (2026-11-18, train 18, on the GUARD stream's triage of E-Java's b70d85ab9):
-            // a typed call to the platform's string::plus, lite's own building block (like the builders exposed for
-            // textEquals), and a native's platform name; the edge's EngineExecutedValues builds its envelope with them
-            Map.entry("com.legend.compiler.spec.ExecuteChainAssembly#concatenated(com.legend.compiler.element.ModelContext, java.util.List)",
-                    "2026-11-18: a typed call to the platform's string::plus, lite's own building block (the orchestrator's ruling)"),
+            // a native's platform name, lite's own (ExecuteChainAssembly#concatenated, the typed string::plus the edge's
+            // EngineExecutedValues built its envelope with: gone 2026-11-30 with it, part B's B8b; a shrink)
             Map.entry("com.legend.builtin.NativeFn$OperatorRun#fqn()",
                     "2026-11-18: an operator run's platform name, lite's own (the orchestrator's ruling)"),
             // (PureAsserts#sorted, READ_API by the orchestrator's ruling of 2026-11-18: gone 2026-11-21, item 3's S2, with

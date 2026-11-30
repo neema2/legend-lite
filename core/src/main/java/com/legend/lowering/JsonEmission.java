@@ -69,17 +69,13 @@ final class JsonEmission {
 
     /**
      * The RESULT JSON of a relation ({@link com.legend.compiler.spec.typed.TypedJsonResult}): ONE scalar subquery over
-     * the chain's rows -- legend-pure's toJSON documents, TDS_JSON and TDS_JSON_KV, the product's; or the text a plan
-     * style wrote around a serialized root (STRING_ENTRY). legend-engine's result envelopes of a relation and of a
-     * class's objects are not lowered: a compatibility door prints them at the edge where a test reads them
-     * (edge.UpstreamPrints, edge.JsonWalk; part B's B8a, 2026-11-30), and the planner refuses any other reading by name.
+     * the chain's rows -- legend-pure's toJSON documents, TDS_JSON and TDS_JSON_KV, the product's. legend-engine's
+     * result envelopes are not lowered: a compatibility door prints them at the edge where a test reads them
+     * (edge.UpstreamPrints, edge.JsonWalk; part B's B8a and B8b, 2026-11-30: the text a plan style wrote around a
+     * serialized root, STRING_ENTRY, gone), and the planner refuses any other reading by name.
      */
     static SqlExpr result(Lowerer lw, TypedJsonResult jr, ColumnResolver columns) {
         String alias = "_lq";   // the wrapper select's own scope — no collision possible
-        if (jr.kind() == TypedJsonResult.Kind.STRING_ENTRY) {
-            // the text a plan style wrote (planner.ExecutedValues): lowered as the String it is
-            return lw.scalar(jr.chain(), columns);
-        }
         SqlSelect rel = lw.relation(jr.chain());
         SqlQuery inner = rel;
         SqlExpr envelope;

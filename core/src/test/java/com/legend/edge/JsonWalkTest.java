@@ -115,4 +115,27 @@ class JsonWalkTest {
                 new JsonWalk.Member("result"))));
         assertEquals(JsonWalk.Answers.ONE, JsonWalk.answers(RESULT));
     }
+
+    @Test
+    @DisplayName("a serialized root's json builder, whole or walked to a count: legend-engine's envelope around the"
+            + " database's text (part B's B8b)")
+    void theJsonBuilder() {
+        List<ExecutionPlan.Column> one = List.of(column("value", "String"));
+        List<List<Object>> text = List.of(Arrays.asList((Object) "[{\"name\":\"A\"},{\"name\":\"B\"}]"));
+        PrintedSides.Print whole = new PrintedSides.Print(PureRelationTextWriter.Form.ENGINE_RESULT, false, false,
+                List.of(), null, null, List.of(), List.of(), JsonWalk.Envelope.JSON);
+        assertEquals("{\"builder\":{\"_type\":\"json\"},\"values\":[{\"name\":\"A\"},{\"name\":\"B\"}]}",
+                PrintedSides.print(whole, one, text));
+        PrintedSides.Print count = new PrintedSides.Print(PureRelationTextWriter.Form.ENGINE_RESULT, false, false,
+                List.of(), null, null, List.of(), List.of(new JsonWalk.Cast(JsonWalk.Kind.OBJECT),
+                        new JsonWalk.Member("values"), new JsonWalk.Value(), new JsonWalk.Cast(JsonWalk.Kind.ARRAY),
+                        new JsonWalk.Elements(), new JsonWalk.Size()), JsonWalk.Envelope.JSON);
+        assertEquals(2L, PrintedSides.print(count, one, text));
+        // a relation's envelope is written as far as its result member alone: a walk reads it first, never whole
+        assertThrows(IllegalStateException.class, () -> new PrintedSides.Print(
+                PureRelationTextWriter.Form.ENGINE_RESULT, false, false, List.of(), null, null, List.of(), List.of(),
+                JsonWalk.Envelope.TDS));
+        // size() is the walk's last step
+        assertEquals(false, JsonWalk.answersACount(List.of(new JsonWalk.Size(), new JsonWalk.Compact())));
+    }
 }

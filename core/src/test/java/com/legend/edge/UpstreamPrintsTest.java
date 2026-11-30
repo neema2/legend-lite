@@ -649,8 +649,14 @@ class UpstreamPrintsTest {
         assertEquals(1, printed.size());
         assertEquals("TEXT", answers(printed.get(0)));
         assertEquals(PureRelationTextWriter.Form.ENGINE_RESULT, ((PrintedSides.Print) printed.get(0).print()).form());
-        assertEquals(List.of("q", "n"), letNames(marked), "the query's parameter bound before the assert; the lets"
-                + " that read the result text gone");
+        assertEquals(List.of("q", "n", "legendQuery0"), letNames(marked), "the query's parameter and the query bound"
+                + " before the assert; the lets that read the result text gone");
+        // the record crosses into the plan as the edge's data: the walk's steps and its envelope
+        String json = com.legend.testexecutionplan.TestPlanJson.write(com.legend.TestExecution.planBody(marked,
+                com.legend.testbackend.StorelessRuntime.RUNTIME, options(new RawLedger.Recorder())));
+        assertEquals(1, count(json, "\"form\"\\s*:\\s*\"ENGINE_RESULT\""), json);
+        assertEquals(1, count(json, "\"key\"\\s*:\\s*\"result\""), json);
+        assertEquals(1, count(json, "\"envelope\"\\s*:\\s*\"TDS\""), json);
         try (java.sql.Connection c = com.legend.testbackend.TestBackends.platform().open()) {
             run(marked, c);
             assertThrows(com.legend.error.AssertFailed.class, () -> run(UpstreamPrints.marked(typed(ctx, let
@@ -675,7 +681,7 @@ class UpstreamPrintsTest {
                 + " let q2 = " + q + "; t::values($q2, [pair('n', 1)], ['B']);"));
         List<com.legend.compiler.spec.typed.TypedPrinted> printed = printedNodes(marked);
         assertEquals(List.of("LINES", "LINES"), printed.stream().map(UpstreamPrintsTest::answers).toList());
-        assertEquals(List.of("q1", "n", "q2", "n_1"), letNames(marked),
+        assertEquals(List.of("q1", "n", "legendQuery0", "q2", "n_1", "legendQuery1"), letNames(marked),
                 "a parameter the body binds already is renamed by the substitution engine's rule");
         try (java.sql.Connection c = com.legend.testbackend.TestBackends.platform().open()) {
             run(marked, c);

@@ -3857,7 +3857,8 @@ final class ArchitectureTest {
      * review of the closing batch, S3): an edition passed on unread is no read; a public method of the lowering
      * that answered a fact of the door's table for the planner would not be seen here (none exists:
      * {@code Lowerer} has no method returning one); and the planner's other per-door forms, older than the
-     * edition ({@code ActivityTexts}, {@code RoutedQueries}, {@code ExecutedValues}), are step 10's.
+     * edition ({@code ActivityTexts}, {@code RoutedQueries}; {@code ExecutedValues} went 2026-11-30, part B's B8b),
+     * are step 10's.
      */
     @Test
     void thePlannersReadsOfTheEditionAreItsListedOnes() {
