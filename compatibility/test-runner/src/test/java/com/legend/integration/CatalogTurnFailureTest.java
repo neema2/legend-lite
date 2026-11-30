@@ -77,32 +77,32 @@ class CatalogTurnFailureTest {
     @ParameterizedTest
     @MethodSource("inProcess")
     void aStagedCatalogReadIsReadOnTheCatalog(DatabaseType db, @TempDir Path dir) throws Exception {
-        String model = DataDeliveryMatrixTest.model(DataDeliveryMatrixTest.bareConnection(db), "");
-        assertPasses(new DataDeliveryMatrixTest.Data(model, STAGED, List.of(List.of("1")), "x::RT"), db, dir);
-        assertPasses(new DataDeliveryMatrixTest.Data(model, STAGED_AND_READ, List.of(List.of("P"), List.of("P")),
+        String model = DeliveryFixtures.model(DeliveryFixtures.bareConnection(db), "");
+        assertPasses(new DeliveryFixtures.Data(model, STAGED, List.of(List.of("1")), "x::RT"), db, dir);
+        assertPasses(new DeliveryFixtures.Data(model, STAGED_AND_READ, List.of(List.of("P"), List.of("P")),
                 "x::RT"), db, dir);
         String withRows = mixed(db).model();
-        assertPasses(new DataDeliveryMatrixTest.Data(withRows, STAGED_BESIDE_THE_USERS, List.of(List.of("1")),
+        assertPasses(new DeliveryFixtures.Data(withRows, STAGED_BESIDE_THE_USERS, List.of(List.of("1")),
                 "x::RT"), db, dir);
     }
 
     /** {@link #BODY} on {@code db}, reading the catalog alone (a system-routed body). */
-    static DataDeliveryMatrixTest.Data alone(DatabaseType db) {
-        return new DataDeliveryMatrixTest.Data(DataDeliveryMatrixTest.model(DataDeliveryMatrixTest.bareConnection(db),
+    static DeliveryFixtures.Data alone(DatabaseType db) {
+        return new DeliveryFixtures.Data(DeliveryFixtures.model(DeliveryFixtures.bareConnection(db),
                 ""), BODY, List.of(List.of("ok")), "x::RT");
     }
 
     /** {@link #MIXED} on {@code db}, the user's table its test data's two rows (the matrix's CSV test data cell's
      *  model). */
-    static DataDeliveryMatrixTest.Data mixed(DatabaseType db) throws java.io.IOException {
+    static DeliveryFixtures.Data mixed(DatabaseType db) throws java.io.IOException {
         String model = DataDeliveryMatrixTest.data(DataDeliveryMatrixTest.Kind.CSV_TEST_DATA, db,
                 new DataDeliveryMatrixTest.Env(Path.of("unused"))).model();
-        return new DataDeliveryMatrixTest.Data(model, MIXED, List.of(List.of("ok")), "x::RT");
+        return new DeliveryFixtures.Data(model, MIXED, List.of(List.of("ok")), "x::RT");
     }
 
     /** {@code data}'s body on {@code db}: every assert passes. */
-    static void assertPasses(DataDeliveryMatrixTest.Data data, DatabaseType db, Path dir) throws Exception {
-        try (java.sql.Connection c = DataDeliveryMatrixTest.session(db)) {
+    static void assertPasses(DeliveryFixtures.Data data, DatabaseType db, Path dir) throws Exception {
+        try (java.sql.Connection c = DeliveryFixtures.session(db)) {
             assertEquals(data.rows(), DataDeliveryMatrixTest.testBodyOn(c, data, dir), db + ": " + data.query());
         }
     }

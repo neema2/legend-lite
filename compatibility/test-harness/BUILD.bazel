@@ -64,7 +64,8 @@ legend_java_library(
         "//core:test_backends",
         "//testing",
     ],
-    visibility = ["//core:__pkg__", "//spec:__pkg__"],
+    # compatibility/test-runner's tests: the stress suites and the pure/v1 API test replay on it (step 9, 2026-11-30)
+    visibility = ["//compatibility/test-runner:__pkg__", "//core:__pkg__", "//spec:__pkg__"],
 )
 
 guards_package()

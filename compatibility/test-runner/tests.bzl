@@ -26,6 +26,7 @@ COMPAT_TEST_SRCS = [
     "src/test/java/com/legend/exec/ExecuteInDbDuckDbEdgeTest.java",
     "src/test/java/com/legend/exec/ExecutionTraceTest.java",
     "src/test/java/com/legend/exec/TaggedListEdgeTest.java",
+    "src/test/java/com/legend/integration/CatalogTurnFailureTest.java",
     "src/test/java/com/legend/integration/DataDeliveryMatrixTest.java",
     "src/test/java/com/legend/integration/DeclaredQuotedTableH2Test.java",
     "src/test/java/com/legend/integration/EdgeCasesGoldenTest.java",

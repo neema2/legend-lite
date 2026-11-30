@@ -177,7 +177,8 @@ legend_java_library(
         "@maven_test//:org_junit_jupiter_junit_jupiter_api",
         "@maven_test//:org_junit_jupiter_junit_jupiter_params",
     ],
-    visibility = ["//core:__pkg__"],
+    # compatibility/test-runner's tests read the test door's helper (testing.Program) from here (step 9, 2026-11-30)
+    visibility = ["//compatibility/test-runner:__pkg__", "//core:__pkg__"],
 )
 
 # as the core's package targets (core/BUILD.bazel's _CORE_TEST_MEMORY_MB, _CORE_TEST_LARGE, _CORE_TEST_EXCLUDED_TAGS):

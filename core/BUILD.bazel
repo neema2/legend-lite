@@ -488,7 +488,8 @@ legend_java_library(
     # the user's ruling of 2026-11-18: "Product root, edge opt-in"; com.legend.server.MountProvider)
     resources = glob(["src/main/edge_server/META-INF/**"]),
     resource_strip_prefix = "core/src/main/edge_server",
-    visibility = ["//spec:__pkg__", "//pct:__pkg__"],
+    # compatibility/test-runner's tests: the pure/v1 API test starts the server (step 9, 2026-11-30)
+    visibility = ["//compatibility/test-runner:__pkg__", "//spec:__pkg__", "//pct:__pkg__"],
     deps = ["//base", ":edge", ":edge_store_words", ":execution", ":lite_v1", ":saved_queries", ":server_lib"],
 )
 
@@ -624,8 +625,6 @@ legend_java_library(
             # a product raise's envelope fixture is :raise_envelope_conformance_test's alone (#104's M2(b), 2026-11-15)
             "src/test/java/com/legend/exec/RaiseEnvelopeConformanceTest.java",
             "src/test/java/com/legend/exec/DataLoadsPostgresTest.java",
-            # the data delivery matrix on Postgres is :data_delivery_matrix_postgres_test's alone (A1, 2026-11-10)
-            "src/test/java/com/legend/integration/DataDeliveryMatrixPostgresTest.java",
             # the legend-engine door's test-data route on Postgres is :pure_meaning_postgres_test's alone (A3, 2026-11-20)
             "src/test/java/com/legend/edge/PureMeaningPostgresTest.java",
             "src/test/java/com/legend/integration/SqlParityTest.java",
@@ -1494,40 +1493,9 @@ junit_test(
     visibility = ["//gates:__pkg__"],
 )
 
-# the data delivery matrix (docs/DATA_DELIVERY_DESIGN_2026_11_10.md §5, A1) on the embedded Postgres 16, run as an
-# unprivileged user: every door, data kind and failure case, with Postgres's own red list
-junit_test(
-    name = "data_delivery_matrix_postgres_test",
-    tags = ["edge_test"],
-    memory_mb = 1536,
-    size = "medium",
-    srcs = [
-        "src/test/java/com/legend/integration/DataDeliveryMatrixPostgresTest.java",
-        # each payload form read back on Postgres (the JSON pass, 2026-11-11)
-        "src/test/java/com/legend/integration/JsonPayloadFormsTest.java",
-    ],
-    data = [
-        "@embedded_postgres//:pg/PG_ROOT",
-        "@embedded_postgres//:postgres",
-    ],
-    jvm_flags = ["-Dembedded.postgres.root=$(rlocationpath @embedded_postgres//:pg/PG_ROOT)"],
-    select = ["--select-class=com.legend.integration.DataDeliveryMatrixPostgresTest"],
-    runtime_deps = [":drivers"],
-    target_compatible_with = EMBEDDED_POSTGRES_COMPATIBLE,
-    deps = [
-        "//json",
-        ":core",
-        ":core_tests_lib",
-        # the matrix (DataDeliveryMatrixTest, CsvJsonColumnTest) is the edge's test -- it runs the service tests'
-        # runner, at the edge since D1.4 -- so it is core_edge_tests_lib's; this target names no edge library itself
-        # (F's census line A6, 2026-11-17)
-        ":core_edge_tests_lib",
-        ":test_backends",
-        "@maven_test//:org_junit_jupiter_junit_jupiter_api",
-        "@maven_test//:org_junit_jupiter_junit_jupiter_params",
-    ],
-    visibility = ["//gates:__pkg__"],
-)
+# (THE DATA DELIVERY MATRIX ON POSTGRES, :data_delivery_matrix_postgres_test (A1, 2026-11-10): the matrix runs every door,
+# the test door among them, so it is compatibility/test-runner's since step 9, 2026-11-30, with this leg)
+
 
 # the legend-engine door on a database where legend-engine's answer is not yet checked (A3, the reviewer's should on
 # 67fa4df51, 2026-11-20): generateTestData_WithSeed, whose rows are the identifiers', answers the same CSV with a flagged

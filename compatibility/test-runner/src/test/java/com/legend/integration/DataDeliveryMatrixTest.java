@@ -3,6 +3,9 @@
 
 package com.legend.integration;
 
+import static com.legend.integration.DeliveryFixtures.*;
+
+import com.legend.integration.DeliveryFixtures.Data;
 import com.legend.Compiler;
 import com.legend.ExecuteOptions;
 import com.legend.Execution;
@@ -70,8 +73,6 @@ class DataDeliveryMatrixTest {
         CSV_TEST_DATA, SQL_TEST_DATA, DATA_SMALL, DATA_LARGE, CATALOG, FROM_SEED, CSV_FILE, DATA_SOURCE, FILE_SOURCE
     }
 
-    /** The in-process databases of the loop (Postgres, run unprivileged, has its own target). */
-    static final List<DatabaseType> DATABASES = List.of(DatabaseType.DuckDB, DatabaseType.H2, DatabaseType.SQLite);
 
     /**
      * THE RED CELLS, measured 2026-11-10 on 886eadde + the design merge (A1), before any of A was built: each fails
@@ -100,24 +101,13 @@ class DataDeliveryMatrixTest {
 
     // ---- the model ------------------------------------------------------------------------------------------------
 
-    static final String ROWS_CSV = "ID,NAME\\n1,a\\n2,b\\n";
-    static final List<List<String>> ROWS = List.of(List.of("1", "a"), List.of("2", "b"));
     static final List<List<String>> CATALOG_ROWS = List.of(List.of("P"));
     static final String RELATION = "#>{x::DB.T}#->select(~[ID, NAME])->sort(~ID->ascending())";
-    static final String PAYLOAD = "data:application/json,[{\"ID\":1,\"NAME\":\"a\"},{\"ID\":2,\"NAME\":\"b\"}]";
-    static final String FROM_JSON = "->extend(~[ID: r|cast(get($r.data, 'ID'), @meta::pure::metamodel::type::Integer),"
-            + " NAME: r|cast(get($r.data, 'NAME'), @meta::pure::metamodel::type::String)])->select(~[ID, NAME])"
-            + "->sort(~ID->ascending())->from(x::RT)";
     /** A test body's check of the rows, as upstream's {@code testLoadCsv} reads its load back: an {@code execute} of
      *  the class over the table, its values asserted. */
     static final String ASSERT_ROWS = "let res = execute(|x::P.all()->sortBy(p|$p.id), x::M, x::RT.runtimeValue,"
             + " []); assertEquals(['a', 'b'], $res.values.name);";
-    static final String CATALOG = "meta::pure::metamodel::type::Class.all()->filter(c|$c.name == 'P')"
-            + "->project(~[name: c|$c.name])";
 
-    /** A cell's data as a model, a query and the rows it answers. */
-    record Data(String model, String query, List<List<String>> rows, @com.legend.base.Nullable String runtime) {
-    }
 
     /** The environment a cell runs in: its files' directory. */
     record Env(Path dir) {
@@ -130,32 +120,9 @@ class DataDeliveryMatrixTest {
         }
     }
 
-    static String connection(DatabaseType db, String spec) {
-        return "RelationalDatabaseConnection x::Conn { store: x::DB; type: " + db + "; " + spec + " }\n";
-    }
 
-    static String localH2(String field) {
-        return "specification: LocalH2 { " + field + "; }; auth: DefaultH2;";
-    }
 
-    static String model(String connection, String extra) {
-        return """
-                ###Pure
-                Class x::P { id: Integer[1]; name: String[1]; }
-                ###Relational
-                Database x::DB ( Table T (ID INTEGER PRIMARY KEY, NAME VARCHAR(20)) )
-                ###Mapping
-                Mapping x::M ( *x::P: Relational { ~mainTable [x::DB] T  id: [x::DB] T.ID, name: [x::DB] T.NAME } )
-                ###Connection
-                """ + connection + """
-                ###Runtime
-                Runtime x::RT { mappings: [ x::M ]; connections: [ x::DB: [ c: x::Conn ] ]; }
-                """ + extra;
-    }
 
-    static String bareConnection(DatabaseType db) {
-        return "RelationalDatabaseConnection x::Conn { store: x::DB; " + TestBackends.of(db).connectionBody() + " }\n";
-    }
 
     /** {@code kind}'s data on {@code db}. */
     static Data data(Kind kind, DatabaseType db, Env env) throws java.io.IOException {
@@ -308,17 +275,6 @@ class DataDeliveryMatrixTest {
 
     // ---- the doors ------------------------------------------------------------------------------------------------
 
-    static List<List<String>> strings(Collector collector) {
-        List<List<String>> out = new ArrayList<>();
-        for (List<Object> row : collector.collected().rows()) {
-            List<String> cells = new ArrayList<>();
-            for (Object cell : row) {
-                cells.add(String.valueOf(cell));
-            }
-            out.add(cells);
-        }
-        return out;
-    }
 
     static Outcome run(Door door, Data data, DatabaseType db, Env env) {
         try {
@@ -335,14 +291,6 @@ class DataDeliveryMatrixTest {
         }
     }
 
-    /**
-     * A fresh session on {@code db}, a cell's own: an in-process database's private instance, a server's new workspace
-     * database (dropped when the session closes), so no cell reads another's tables.
-     */
-    static Connection session(DatabaseType db) throws java.sql.SQLException {
-        TestBackend backend = TestBackends.of(db);
-        return backend.inProcess() ? backend.open() : backend.openWorkspace();
-    }
 
     /**
      * The doors a server database's leg does not run, and why: the server's project road opens the connection the
@@ -359,15 +307,6 @@ class DataDeliveryMatrixTest {
         return query.startsWith("|") ? query.substring(1) : query;
     }
 
-    static List<List<String>> read(Data data, String query, DatabaseType db) throws Exception {
-        try (Connection c = session(db)) {
-            Collector collector = new Collector();
-            Execution.run(Compiler.query(Compiler.compileModel(data.model()), query), data.runtime(),
-                    SessionSource.given(TestSessions.over(c)), PlanSessions.of(TestSessions.over(c)),
-                    ProductRun.Establish.DECLARED_SETUP, new Output.Rows(collector));
-            return strings(collector);
-        }
-    }
 
     static List<List<String>> plan(Data data, DatabaseType db) throws Exception {
         TypedQuery typed = Compiler.query(Compiler.compileModel(data.model()), data.query());
@@ -586,13 +525,6 @@ class DataDeliveryMatrixTest {
         }
     }
 
-    static List<List<String>> readOn(Connection c, String model, String query) throws Exception {
-        Collector collector = new Collector();
-        Execution.run(Compiler.query(Compiler.compileModel(model), query), "x::RT",
-                SessionSource.given(TestSessions.over(c)), PlanSessions.of(TestSessions.over(c)),
-                ProductRun.Establish.DECLARED_SETUP, new Output.Rows(collector));
-        return strings(collector);
-    }
 
     static List<List<String>> body(Connection c, String model, String body, Path dir) throws Exception {
         Data data = new Data(model, body, List.of(), "x::RT");

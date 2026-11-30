@@ -37,9 +37,9 @@ class EdgeLiveSourceTest {
 
     @Test
     void aDataSourceUnderTheEdge() throws Exception {
-        String model = DataDeliveryMatrixTest.model(DataDeliveryMatrixTest.bareConnection(PLATFORM), "");
+        String model = DeliveryFixtures.model(DeliveryFixtures.bareConnection(PLATFORM), "");
         ModelContext ctx = Compiler.compileModel(model);
-        String query = "|sourceUrl('" + DataDeliveryMatrixTest.PAYLOAD + "')" + DataDeliveryMatrixTest.FROM_JSON;
+        String query = "|sourceUrl('" + DeliveryFixtures.PAYLOAD + "')" + DeliveryFixtures.FROM_JSON;
         com.legend.protocol.spec.ValueSpecification parsed = Compiler.parseQuery(query);
         List<com.legend.protocol.spec.ValueSpecification> statements =
                 parsed instanceof com.legend.protocol.spec.LambdaFunction lf && lf.parameters().isEmpty()
@@ -49,14 +49,14 @@ class EdgeLiveSourceTest {
         // the compatibility edge's run: its style and its hook together (census C1, 2026-11-17)
         ExecuteOptions options = ExecuteOptions.recording(new com.legend.edge.CompatEdge(recorder, DataStores.none()),
                 DataStores.none()).withStyle(com.legend.edge.PureText.UPSTREAM);
-        try (Connection c = DataDeliveryMatrixTest.session(PLATFORM)) {
+        try (Connection c = DeliveryFixtures.session(PLATFORM)) {
             Collector edged = new Collector();
             TestExecution.runProgram(
                     com.legend.testing.Program.asItsStylesDoorTypes(options).apply(Compiler.queryResolved(ctx, resolved)),
                     "x::RT",
                     SessionSource.given(TestSessions.over(c)), (name, pass, detail) -> { }, com.legend.edge.AppealRun.with(null), options,
                     new Output.Rows(edged));
-            assertEquals(DataDeliveryMatrixTest.ROWS, DataDeliveryMatrixTest.strings(edged));
+            assertEquals(DeliveryFixtures.ROWS, DeliveryFixtures.strings(edged));
             // no load of the payload's, so none in the ledger
             assertTrue(recorder.seeds().isEmpty(), String.valueOf(recorder.seeds()));
             // lite's own test door, on the same session, answers it
@@ -64,7 +64,7 @@ class EdgeLiveSourceTest {
             TestExecution.runProgram(Compiler.queryResolved(ctx, resolved), "x::RT",
                     SessionSource.given(TestSessions.over(c)), (name, pass, detail) -> { }, com.legend.testexec.NoEdgeRun.NONE,
                     new ExecuteOptions(com.legend.testexecutionplan.NoEdge.NONE, DataStores.none(), java.util.Set.of()), new Output.Rows(collector));
-            assertEquals(DataDeliveryMatrixTest.ROWS, DataDeliveryMatrixTest.strings(collector));
+            assertEquals(DeliveryFixtures.ROWS, DeliveryFixtures.strings(collector));
         }
     }
 }

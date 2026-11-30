@@ -118,7 +118,7 @@ class GeneratedTestDataPrintingTest {
                 }
             };
             try {
-                TestExecution.runProgram(GeneratedTestDataProgramTest.typed(ctx, body, options.planning().style()),
+                TestExecution.runProgram(GeneratorFixtures.typed(ctx, body, options.planning().style()),
                         "t::RT",
                         com.legend.exec.SessionSource.given(com.legend.testbackend.TestSessions.over(c)), listener,
                         // the run's hook goes with its style (census C1, 2026-11-17): the edge's for the edge's
