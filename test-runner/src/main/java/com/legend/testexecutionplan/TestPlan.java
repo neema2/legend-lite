@@ -451,7 +451,7 @@ public record TestPlan(List<ExecutionPlan.Parameter> parameters, List<TestStep> 
          * otherwise: each verdict's host side read (an {@code assertError}'s side, whose error is its verdict's
          * answer; the walker-deletion program, 2026-11-03). The fused statement has none: the split rung that retried
          * it is planning's alone, and a fused statement the database rejects fails the program (P1.2, 2026-11-07).
-         * The texts are the dialect's ({@code SqlDialect.verdictSavepoint}); the runner sends them only inside a
+         * The texts are the dialect's ({@code SqlDialect.failureSavepoint}); the runner sends them only inside a
          * transaction.
          */
         public record Savepoint(String set, String rollbackTo, String release) {

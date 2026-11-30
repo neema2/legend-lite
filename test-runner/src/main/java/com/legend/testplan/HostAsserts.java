@@ -495,7 +495,7 @@ final class HostAsserts implements TestDoor.Asserts {
 
     /** The dialect's savepoint texts for a statement whose failure the program survives, or null where it has none. */
     private static TestPlan.Verdicts.@Nullable Savepoint savepointOf(BodyDriver.ExecEnv env) {
-        com.legend.sql.dialect.SqlDialect.VerdictSavepoint s = env.dialect().verdictSavepoint();
+        com.legend.sql.dialect.SqlDialect.Savepoint s = env.dialect().failureSavepoint();
         return s == null ? null : new TestPlan.Verdicts.Savepoint(s.set(), s.rollbackTo(), s.release());
     }
 
