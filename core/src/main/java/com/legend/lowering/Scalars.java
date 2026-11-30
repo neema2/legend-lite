@@ -1881,7 +1881,7 @@ final class Scalars {
         }
         // contains on a TO-ONE STRING: strpos > 0. A String[*] source is a
         // LIST of strings — list containment, not substring search (the
-        // to-one gate; audit: ['x','y']->EqMember.contains('x') hit strpos).
+        // to-one gate; audit: ['x','y']->contains('x') hit strpos).
         for (com.legend.model.FunctionId f : Pure.AT_COLLECTION_UNIQUE_VALUE_ONLY) {
             RULES.put(f, (n, args) -> EqDistinct.uniqueValueOnly(args));
         }
@@ -3549,7 +3549,7 @@ final class Scalars {
     /** A String's {@code indexOf}: the substring search, with and without a start. */
     static SqlExpr indexOfText(List<SqlExpr> args) {
         if (args.size() == 3) {
-            // PURE's EqMember.indexOf(s, sub, from) (A3, piece 2; register S134): Java's String.indexOf(sub, from) --
+            // PURE's indexOf(s, sub, from) (A3, piece 2; register S134): Java's String.indexOf(sub, from) --
             // a 0-based from clamped to [0, the length] (a from past the end finds the empty text at the
             // length, and nothing else), a 0-based hit, -1 on a miss. Search the suffix that starts at from,
             // re-base a hit. The upper clamp is the database's (the text's length) and only an empty search
@@ -3576,7 +3576,7 @@ final class Scalars {
                             new SqlExpr.IntLit(1)))),
                     new SqlExpr.IntLit(-1), SqlExpr.Reason.OPERATOR);
         }
-        // PURE's EqMember.indexOf(s, sub) (A3 of the compatibility program, piece 2, 2026-11-19; the user's D1; register
+        // PURE's indexOf(s, sub) (A3 of the compatibility program, piece 2, 2026-11-19; the user's D1; register
         // S134): Java's String.indexOf -- 0-based, -1 on a miss. STRPOS is 1-based with 0 on a miss, so minus
         // one is exact for both. legend-engine's 1-based locate is what the islands and the ###Relational
         // dynaFunctions say by name (sqlPosition, above); the legend-engine door marks or refuses a store-routed

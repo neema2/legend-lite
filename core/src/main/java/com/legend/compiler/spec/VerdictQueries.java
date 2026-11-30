@@ -614,13 +614,6 @@ public final class VerdictQueries {
                 List.of(actual, expected), Type.Primitive.BOOLEAN));
     }
 
-    /** {@code contains(collection, value)} over the two sides as they are typed: the membership an
-     *  {@code assertContains} means ({@link #sameSides}'s, for one value among many). */
-    public static TypedSpec contained(TypedSpec collection, TypedSpec value, SpecCompiler specs) {
-        return specs.comparedAsInAQuery(declared(specs, com.legend.builtin.Pure.CONTAINS__ANY_MANY__ANY_1,
-                List.of(collection, value), Type.Primitive.BOOLEAN));
-    }
-
     /** A side an assert binds once, as a named value of {@code type} (one at most, or {@code many}): it stands for
      *  the bound value in the condition the assert means, and tells the comparison nothing but its type. */
     public static TypedSpec boundSide(String name, Type type, boolean many) {

@@ -939,8 +939,10 @@ public final class SideEqualities {
                 new SqlSelect.Projection(SqlExpr.Column.of("__s", numbered.outputs(), SideOrdinal.ORD), RN, rnOut)),
                 false, new SqlSource.Subselect(numbered, "__s", null), null, List.of(), null, null, List.of(), null,
                 null, pe);
-        SqlExpr failingAt = new SqlExpr.Case(List.of(new SqlExpr.Case.When(
-                SqlExpr.Call.of(SqlFn.NOT, SqlExpr.Column.of("__pe", pe, "__ok")),
+        // (an element whose comparison answers no value fails: the product's == of two values typed [1] is a plain
+        // equality, NULL where a side holds nothing, and NOT NULL would find no failing element)
+        SqlExpr failingAt = new SqlExpr.Case(List.of(new SqlExpr.Case.When(SqlExpr.Call.of(SqlFn.NOT,
+                VerdictSql.falseWhereNoValue(SqlExpr.Column.of("__pe", pe, "__ok"))),
                 SqlExpr.Column.of("__pe", pe, RN))), null, SqlExpr.Reason.JUDGE);
         OutputCol fi = new OutputCol("__fi", SqlType.Scalar.BIGINT, true);
         OutputCol fe = new OutputCol("__fe", ft, true);

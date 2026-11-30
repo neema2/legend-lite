@@ -962,7 +962,7 @@ public final class AssertVerdicts {
             // until 2026-11-29 only the positive one asked it, and assertNotContains compared the printed records)
             case ASSERT_CONTAINS, ASSERT_NOT_CONTAINS -> args.size() < 2 || !exactlyOneValue(args.get(1)) ? null
                     : HostJudge.containsGap(args.get(0), args.get(1)) ? HostJudge.planCondition(name,
-                            com.legend.compiler.spec.VerdictQueries.contained(args.get(0), args.get(1), specs),
+                            com.legend.compiler.spec.VerdictQueries.containsOf(args.get(0), args.get(1), specs),
                             fn == NativeFn.Verdict.ASSERT_CONTAINS, hook)
                     : fn == NativeFn.Verdict.ASSERT_CONTAINS ? HostJudge.planContains(args, env, hook)
                     : HostJudge.negated(HostJudge.planContains(args, env, hook), "NOT_CONTAINS");
@@ -993,8 +993,11 @@ public final class AssertVerdicts {
                     : HostJudge.planEmpty(args.get(0), fn == NativeFn.Verdict.ASSERT_EMPTY, hook);
             // the default-message asserts (#28): the positive family negated; a pair of instances (identity, or a
             // keyed class's key equality, which eq is not) is no shape planned yet, refused by name
+            // (assertNotEq of an Integer beside a Decimal always holds: they are never eq, as assertEq says above)
             case ASSERT_NOT_EQ, ASSERT_IS_NOT -> args.size() != 2 || !primitivePair(args.get(0), args.get(1)) ? null
-                    : HostJudge.negated(HostJudge.planEq(args, letPrefix, env, hook),
+                    : HostJudge.negated(fn == NativeFn.Verdict.ASSERT_NOT_EQ && com.legend.lowering.EqSame
+                            .ofTwoExactTypes(args.get(0), args.get(1)) ? HostJudge.planNeverEq(args, hook)
+                            : HostJudge.planEq(args, letPrefix, env, hook),
                             fn == NativeFn.Verdict.ASSERT_NOT_EQ ? "NOT_EQ" : "IS_NOT");
             case ASSERT_NOT_SIZE -> args.size() < 2 ? null
                     : HostJudge.negated(HostJudge.planSize(args, letPrefix, hook), "NOT_SIZE");

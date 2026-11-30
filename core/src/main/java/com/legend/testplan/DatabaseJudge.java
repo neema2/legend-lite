@@ -638,7 +638,7 @@ public final class DatabaseJudge {
         if (HostJudge.containsGap(coll, val)) {
             // a membership the host answers by the product's own (HostJudge.containsGap): the database's is the
             // same, so the two judges agree on the verdict and on its record
-            return databaseCondition(name, com.legend.compiler.spec.VerdictQueries.contained(coll, val, specs), !negated,
+            return databaseCondition(name, com.legend.compiler.spec.VerdictQueries.containsOf(coll, val, specs), !negated,
                     letPrefix, specs, env, hook, com.legend.error.AssertKind.condition(!negated, null));
         }
         SideRows c = planSide(coll, false, letPrefix, specs, env, hook);
@@ -801,7 +801,7 @@ public final class DatabaseJudge {
         com.legend.compiler.element.type.Type ak = numberKind(a);
         com.legend.compiler.element.type.Type tk = numberKind(t);
         if (ek != null && ak != null && tk != null) {
-            // THE CONDITION THE ASSERT MEANS, abs($e - $a) - $t <= 0 (the user, 2026-11-29): typed by the type-checker
+            // THE CONDITION THE ASSERT MEANS, abs($e - $a) - abs($t) <= 0 (the user, 2026-11-29): of declared functions
             // and lowered by the product over the three sides, each read once; a side that holds no value fails
             TypedSpec within = com.legend.compiler.spec.VerdictQueries.withinTolerance(ek, ak, tk, specs);
             com.legend.lowering.VerdictSql.TypedRow typed = com.legend.lowering.VerdictSql.typedOverValues(List.of(

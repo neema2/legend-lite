@@ -9,11 +9,11 @@ work that page lists after step 7; the rules of "What makes a step done" there s
 
 | Counted by | Value | Finish |
 |---|---|---|
-| The old comparison code (`OneEqualityLedgerTest.LINES`, 16 files, every line) | **12,188** | under 12,556, the number before step 6B: **met**; it keeps going down |
+| The old comparison code (`OneEqualityLedgerTest.LINES`, 16 files, every line) | **12,188** | under 12,556, the number before step 6B, counting these files alone; with the clean classes (1,371) and the code moved into them counted, 18,894 lines against 18,850 at `ec4e388b3` (+44, the landing audit of 2026-11-30): **not met in total** until C folds the old files in |
 | The clean equality classes (`lowering/Eq*`, `EqualityFacts`; ceiling) | 1,315 (1,500) | the one place a comparison is written |
 | The whole-side comparison's own forms (`SideEqualities.Pair.Form`) | 0 | 0: **met** |
 | The test checker's own judging path (`tp.row(` in `DatabaseJudge`) | 0 | 0: **met** |
-| Asserts the database checker judges with a comparison of its own | 0 | 0: **met** (`OneEqualityGuardTest`'s `CHECKER` list; section 6 of `step-6b/ONE-EQUALITY-BURNDOWN.md`) |
+| Asserts the database checker judges with a comparison of its own | 0 in `VerdictSql` and `SideEqualities` (`OneEqualityGuardTest`'s `CHECKER` list, which reads those two files only) | 0 across the checker, guarded (B7) |
 | Places outside the clean classes that write a comparison of two user values | 50 sites in 15 files (census of 2026-11-29, `step-6b/comparison-sites-census-2026-11-29.*`, before phase 3 moved 19) | 1 class |
 | The grid, wrong places (`tools/equality-measure`, run m6) | DuckDB 123, H2 416 | no row worse at any step; down to the named database refusals |
 | Database-checker give-ups in the PCT lanes that run both checkers (round 26) | 0 UNJUDGED, 0 DECLINED of 2,608 verdicts | stays 0 |

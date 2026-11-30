@@ -561,7 +561,7 @@ carries the failure's values; it decides nothing.
 | `assertEmpty`, `assertNotEmpty` | the product's `isEmpty` (the checker's count of rows and of a graph's root objects deleted) | 2026-11-29 |
 | `assertJsonStringsEqual` | the product's `==` of the two canonical texts; an unordered root by its `hasSameElements` | 2026-11-29 |
 | `assertEquals`, `assertSameElements` of two tables | the product's own table comparison, `SideEqualities.grids`: the one entry `==` and `hasSameElements` of two tables take (`planner.RootComparison`) | 2026-11-29 |
-| `assertEqWithinTolerance` | the product's `abs($e - $a) - $t <= 0` (`VerdictQueries.withinTolerance`; below) | 2026-11-29 |
+| `assertEqWithinTolerance` | the product's `abs($e - $a) - abs($t) <= 0` (`VerdictQueries.withinTolerance`; below) | 2026-11-29 |
 | `assertTdsEquivalent` | per column, the condition legend-pure defines (`VerdictQueries.cellsAlike`): two numbers `abs($e - $a) - abs($t) <= 0`, two dates `abs(dateDiff($e, $a, SECONDS)) - abs($s) <= 0`, any other two the product's `==`; the rows joined by position and counted | 2026-11-29 |
 | `assertError` | the product's `==` of the raised message, line and column with the expected ones (`VerdictQueries.raisedAs`); whether anything was raised, and whether it carried a position, is the plan's own | 2026-11-29 |
 
@@ -571,9 +571,13 @@ same, except three `assertTdsEquivalent` bodies the database checker answered wr
 host does (two date-times a millisecond apart with 0 seconds allowed: it said FAIL; a store Decimal column and date
 columns on DuckDB: it raised). The grid is unchanged (80,124 cells on each database).
 
-**No exception is left** (the guard `OneEqualityGuardTest.theTestCheckerComparesNothingOfItsOwn...` lists the
-methods that may write a comparing instruction in the checker's SQL, default deny, each with what it does; none of
-them compares two of the user's values). What the checker still does of its own: it builds the row that carries a
+**No assert has a comparison of its own left** (the guard `OneEqualityGuardTest.theTestCheckerComparesNothingOfItsOwn...`
+lists the methods that may write a comparing instruction in `VerdictSql` and `SideEqualities`, default deny, each
+with what it does; the guard reads those two files only, for comparing instructions only, so it is narrower than
+"the checker": the landing audit of 2026-11-30). What the checker still does of its own: it chooses which of the
+product's conditions an assert means (in `DatabaseJudge`: two types or one, a tolerance's arithmetic or a date's,
+a document or a value); `assertTdsEquivalent` writes legend-pure's "two cells that both hold nothing are alike"
+itself; it builds the row that carries a
 failure's values, joins two tables' rows by position and counts them, and writes the canonical form of
 `assertJsonStringsEqual`'s two documents (keys sorted, compact: the assert's own definition, the product has no
 "same JSON document" function; the comparison of the two canonical texts is the product's).
@@ -582,7 +586,7 @@ failure's values, joins two tables' rows by position and counts them, and writes
 `abs($e - $a) <= abs($delta)`. Written as the product's own over values typed `Number`, lite's ordering rule of
 2026-11-27 orders an exact number and a Float of the same value by family, so `abs(1.5 - 2.5) <= 1` would read
 false where Pure reads true; the user did not want a cast to Float, nor a compile error. The condition is taken to
-the left, `abs($e - $a) - $t <= 0`: a subtraction keeps its typed promotion (computing is not comparing), and the
+the left, `abs($e - $a) - abs($t) <= 0` (the tolerance by its size, as legend-pure's `abs($delta)`): a subtraction keeps its typed promotion (computing is not comparing), and the
 comparison is then of one number with the literal `0`, which reads as the type it is written against. Whole numbers
 stay whole (`abs(3 - 5) - 2` is the Integer 0). Probed on all 14 tolerance bodies: identical to before. A recorded
 lite inconsistency, not fixed: `abs(1.5 - 2.5)->cast(@Number) <= 1->cast(@Number)` is false while

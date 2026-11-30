@@ -110,7 +110,7 @@ public final class EqTagged {
                 new SqlExpr.IntLit(1));
     }
 
-    /** A VALUE TYPED WHEN THE QUERY RUNS SOUGHT EqSame.IN A LIST OF ONE KIND ({@code [1, 2.0]->max()->in([2.0])}): whether
+    /** A VALUE TYPED WHEN THE QUERY RUNS SOUGHT IN A LIST OF ONE KIND ({@code [1, 2.0]->max()->in([2.0])}): whether
      *  some element of the list is the same as it -- the value is of that kind and equal ({@link
      *  TaggedLists#sameElement}); a list of one the SQL writes as its one value is compared with it. Until
      *  2026-11-29 only a mixed LIST had a membership: the value met the renderer and was refused. */
@@ -250,7 +250,7 @@ public final class EqTagged {
                 List.of(new SqlExpr.Tagged.Candidate(channel.kind(), channel.type(), plain)));
     }
 
-    /** TWO MIXED LISTS HOLD THE SAME ELEMENTS EqSame.IN ANY ORDER, duplicates counted: the same size, and every element of
+    /** TWO MIXED LISTS HOLD THE SAME ELEMENTS IN ANY ORDER, duplicates counted: the same size, and every element of
      *  {@code a} as many times in {@code b} as in {@code a} -- each two elements by the one rule for two such
      *  ({@link TaggedLists#sameElement}). {@code other} with its {@code kind} in place of {@code b} where the second
      *  side is a list of one kind. */

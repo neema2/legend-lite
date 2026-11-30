@@ -138,7 +138,7 @@ class OneEqualityLedgerTest {
     // beside a Decimal is the checkers' own assertEq again, told the two are two types -- it keeps assertEq's
     // message -- and the call of the product's eq the first cut added to the checker's queries is gone)
     // 12,720 -> 12,503 (the same day, THE MERGE; the user: "focus only on the merge"). Under the 12,556 it started
-    // from, for the first time. What went: the test checker's own compare mode in the kinded rows (its statement of
+    // from, counting these files alone (the clean classes are counted apart, below). What went: the test checker's own compare mode in the kinded rows (its statement of
     // which kinds are one -- exact numbers together, a date by its written kind, a JSON value by its kind -- which
     // nothing called once an assert was planned as the product's comparison: SideEqualities.kindsOf and kindedRows
     // record a failure's values and compare nothing now; writtenDateValue, the JSON kinds, fitted, stated, heldType
@@ -158,8 +158,8 @@ class OneEqualityLedgerTest {
     // product's isEmpty (the checker's count of a side's rows and its count of a graph's root objects deleted);
     // assertJsonStringsEqual's two comparisons are the product's == of two Strings and its hasSameElements.
     // 12,407 -> 12,387 (2026-11-29, the user: "You need to move all the asserts - including tolerance tables"):
-    // assertEqWithinTolerance is the Pure condition it means, abs($e - $a) - $t <= 0 (no kind cast: the user's
-    // "Go" of that day), typed by the type-checker and lowered by the product -- the judge's own subtraction,
+    // assertEqWithinTolerance is the Pure condition it means, abs($e - $a) - abs($t) <= 0 (no kind cast: the user's
+    // "Go" of that day), built of the product's declared functions and lowered by the product -- the judge's own subtraction,
     // ordering and choice of a number type deleted; an assert of two tables takes the one entry the product's
     // == of two tables takes; assertEmpty reads its side once.
     // 12,387 -> 12,322 (2026-11-29, the same ruling, assertTdsEquivalent): each pair of cells is judged by the
@@ -174,7 +174,9 @@ class OneEqualityLedgerTest {
     // that should be in the product?"): the database checker's own reading of a side's canon texts as rows
     // (DatabaseJudge.SideRows.rows, VerdictSql.sideRows, canonRows, canonRowsLayered, gridRowCanons, Side,
     // projectionOf, rowsOf) had no caller once every assert was the product's condition; deleted.
-    private static final int LINES = 12_188;
+    // 12,188 -> 12,186 (2026-11-30, the landing audit's fixes): VerdictQueries.contained, a copy of containsOf,
+    // deleted; a per-element verdict whose comparison answers no value fails.
+    private static final int LINES = 12_186;
 
     /** The ceiling of the CLEAN equality's own classes ({@link #CLEAN_EQUALITY}), counted apart from the
      *  old code (the user, 2026-11-28: "Yes own pin for new classes"; the ceiling ruled the same day with the design,

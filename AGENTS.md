@@ -284,7 +284,7 @@
 >   database with lists is a product bug, fixed in the product; a refusal that is H2's own (no list functions) is
 >   accepted and recorded, and the Java host judges there (the user, the same day). Every assert is moved: two
 >   tables take the product's own table comparison (the one `==` of two tables takes), `assertEqWithinTolerance`
->   and `assertTdsEquivalent` are the conditions legend-pure defines with no kind cast (`abs($e - $a) - $t <= 0`;
+>   and `assertTdsEquivalent` are the conditions legend-pure defines with no kind cast (`abs($e - $a) - abs($t) <= 0`;
 >   the user, "Go"), and `assertError`'s match of what was raised is the product's `==`. Guard:
 >   `OneEqualityGuardTest.theTestCheckerComparesNothingOfItsOwn_onlyTheNamedMethodsWriteAComparison`; the list is
 >   section 6 of `docs/records/edition-homework/step-6b/ONE-EQUALITY-BURNDOWN.md`.
