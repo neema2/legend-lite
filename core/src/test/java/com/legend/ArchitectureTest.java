@@ -730,7 +730,7 @@ final class ArchitectureTest {
 
     /**
      * <strong>The program road's test entry has one caller (the test-is-the-product plan's M3c, 2026-10-31).</strong>
-     * {@code PlanMaker.testProgram} plans a body whatever it holds, a test's kinds by the hook it is handed; the
+     * {@code PlanMaker.program} plans a body whatever it holds, a test's kinds by the hook it is handed; the
      * product's query door ({@code PlanMaker.plan}) refuses those kinds first (QueryDoor). Only the test-planning
      * library's door calls it.
      */
@@ -740,7 +740,7 @@ final class ArchitectureTest {
     }
 
     /** {@link #theProgramRoadsTestEntryIsTheTestDoors} over the hosts' doors as well (the final audit of 9af16fbe58's J2,
-     *  2026-11-14: a class in the boundary's package {@code planner} called PlanMaker.testProgram and had raw SQL
+     *  2026-11-14: a class in the boundary's package {@code planner} called PlanMaker.program and had raw SQL
      *  planned, the rule reading core alone). */
     @Test
     void theHostsDoorsReachNotTheProgramRoadsTestEntry() {
@@ -781,9 +781,9 @@ final class ArchitectureTest {
      *  ({@link #invokesWhere}). */
     static final com.tngtech.archunit.lang.ArchRule PROGRAM_ROAD_TEST_ENTRY = noClasses()
             .that().resideOutsideOfPackage("com.legend.testplan")
-            .should().accessTargetWhere(invokesWhere("PlanMaker.testProgram",
+            .should().accessTargetWhere(invokesWhere("PlanMaker.program",
                     a -> a.getTargetOwner().isEquivalentTo(com.legend.planner.PlanMaker.class)
-                            && a.getName().equals("testProgram")))
+                            && a.getName().equals("program")))
             .as("B12 item 1: the program road's test entry is the test door's");
 
     /**

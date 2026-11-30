@@ -367,27 +367,28 @@ public final class PlanMaker {
     }
 
     /**
-     * THE TEST DOOR's plan (the test-is-the-product plan's M3, B12 item 1): {@code query}'s body planned as a program
-     * whatever it holds, each statement holding a test's kind planned by {@code kinds} -- the test-planning
-     * library's, its one caller (ArchitectureTest pins it) -- on {@code runtime}. Its target carries no setup (R17
-     * C6): a test's seeds are steps of its own program.
+     * A body planned as a program whatever it holds (the test-is-the-product plan's M3, B12 item 1): each statement
+     * of a kind {@code kinds} owns planned by {@code kinds}, the rest as the product plans them, on {@code runtime}.
+     * Its one caller is the test planner's door (ArchitectureTest pins it). Its target carries no setup (R17 C6): the
+     * kinds' seeds are steps of the program itself. (Named {@code testProgram} until step 9's S9, 2026-11-30: the
+     * planner names no audience.)
      * {@code systemRouted}: the body's statements read the graph's system metamodel store and no user store, so the
      * program's target is the SYSTEM database on the runtime's engine (the test-is-the-product plan's M10a).
      */
-    public static TestProgram testProgram(TypedQuery query, String runtime, Set<Feature> features,
+    public static Program program(TypedQuery query, String runtime, Set<Feature> features,
             ProgramKinds kinds, boolean systemRouted, com.legend.database.PlanStyle style) {
         List<QueryParameters.Declared> declared = query.parameters();
         Programmed programmed = programmed(query, runtime, slots(declared), features, kinds,
                 systemRouted, false, false, style);
-        return new TestProgram(declarations(declared, query.context()), programmed.steps(), programmed.target());
+        return new Program(declarations(declared, query.context()), programmed.steps(), programmed.target());
     }
 
-    /** A program the test door planned (the plan-as-data design's step 3, 2026-11-08): its declared parameters and its
-     *  steps, each a product node or the extension's own step by its handle, which the test door turns into its own
-     *  plan's, on {@code target}, the program's own. */
-    public record TestProgram(List<ExecutionPlan.Parameter> parameters, List<PlannedStep> steps,
+    /** A program {@link #program} planned (the plan-as-data design's step 3, 2026-11-08): its declared parameters and
+     *  its steps, each a product node or the kinds' own step by its handle, which the kinds' owner turns into its own
+     *  plan's, on {@code target}, the program's own. ({@code TestProgram} until step 9's S9, 2026-11-30.) */
+    public record Program(List<ExecutionPlan.Parameter> parameters, List<PlannedStep> steps,
             ExecutionPlan.Target target) {
-        public TestProgram {
+        public Program {
             parameters = List.copyOf(parameters);
             steps = List.copyOf(steps);
         }
@@ -519,11 +520,12 @@ public final class PlanMaker {
         return target(decided.target(), runtime, ctx, decided.dialect(), true);
     }
 
-    /** The target of the session a test body runs on: its runtime's database itself, the dialect's session statements,
-     *  no setup -- the test door's own target (R17 C6), never the server's project database (the full audit,
+    /** The target of a session whose runs repeat on it: its runtime's database itself, the dialect's repeatable session
+     *  setup ({@link Targets#repeatable}), no declared setup -- never the server's project database (the full audit,
      *  2026-11-09: the test plan carried the product target, the project's Data fill and the declared setup with it,
-     *  which no test run reads). */
-    public static ExecutionPlan.Target testSessionTarget(ModelContext ctx, String runtime,
+     *  which no test run reads). The test planner's door is its caller ({@code testSessionTarget} until step 9's S9,
+     *  2026-11-30). */
+    public static ExecutionPlan.Target repeatableTarget(ModelContext ctx, String runtime,
             com.legend.database.PlanStyle style) {
         Decided decided = decide(ctx, runtime, style);
         return Targets.repeatable(database(decided.target(), null), decided.dialect());

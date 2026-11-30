@@ -121,7 +121,7 @@ public final class TestDoor {
             com.legend.database.PlanStyle style,
             com.legend.testexecutionplan.BodyFacts facts) {
         TestKinds kinds = new TestKinds(body, runtime, asserts, stores);
-        PlanMaker.TestProgram program = PlanMaker.testProgram(body, runtime, features, kinds, systemRouted, style);
+        PlanMaker.Program program = PlanMaker.program(body, runtime, features, kinds, systemRouted, style);
         List<PlannedStep> planned = program.steps();
         // each step the planner holds as the test plan holds it: a product node, a frame let's eager run (M9: sent under
         // its own origin, LET -- a fact of the plan, marked where it was planned), or the verdict step the library
@@ -160,7 +160,7 @@ public final class TestDoor {
         // the body's facts, stated over the body as its caller gave it, before any rewrite (C5-J item 2, 2026-11-15;
         // the C5-J audit's SHOULD 1: the record the test door's facts state, TestPlanner.plan)
         TestPlan plan = new TestPlan(program.parameters(), steps, asserts.judge(), byStep, Map.of(), answersLastVerdict,
-                PlanMaker.testSessionTarget(body.context(), runtime, style), facts);
+                PlanMaker.repeatableTarget(body.context(), runtime, style), facts);
         return plan;
     }
 
