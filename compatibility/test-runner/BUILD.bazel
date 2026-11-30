@@ -82,6 +82,9 @@ legend_java_library(
     srcs = glob(["src/test/java/**/*.java"]),
     deps = [
         ":test_runner",
+        # the tests' harness (UpstreamPrintsTest records what a body sends with it): a test's dependency, never the
+        # library's -- :test_runner names no class of the harness
+        "//compatibility/test-harness:test_harness",
         "//core",
         "//core:core_tests_lib",
         "//core:edge",
