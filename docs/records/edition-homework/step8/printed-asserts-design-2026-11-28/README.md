@@ -1,5 +1,21 @@
 # Step 8: a printed assert judged from the rows its own statement fetched (design, 2026-11-28)
 
+> **What was built instead (note added 2026-11-30, burn-down C4).** Sections 2.2, 2.3, 3.3 and 3.4 describe a design
+> that was not built; section 11 (the print belongs to the side, not to a kind of judgment) is what was, landed with
+> step 8's part A (PR #142, merged to `main` at `c263180e`). No `printedAs` native and no `HostJudgment.EdgeJudged`
+> for a print (2.2), and no member past `EdgeHearing.judged` that compares (2.3): the door marks each print that is
+> an assert's own argument (`edge/UpstreamPrints.marked`), its typed record on the typed tree
+> (`compiler/spec/TypedPrinted`, A13); the test planner plans its operand as any side (`testplan/JudgePlans.plannedSide`,
+> a plan side of its own, `TestPlan.Side.Printed`); the run hands the side's typed rows to the edge through four typed
+> members of the ruled hook (`testexec/EdgeHearing`'s `printedText`, `printedLines`, `printedInteger`,
+> `printedBoolean`, A9), Java prints them (`edge/PrintedSides`), and the host judge judges the assert it was given.
+> **3.3 was the probe's own artefact:** the four PCT tests on H2 (`project::testSimpleProject`,
+> `testSimpleProjectList`, `testSimpleProjectWithEmpty`, `composition::testFilterPostProject`) pass on H2 as built
+> (channel B's `pct/src/test/resources/edge/channel_b_h2_relation_outcomes.tsv`: PASS, all four), so the `LIST_GET`
+> refusal came from the probe's side fetch, not from lite's H2 dialect. **3.4's prediction** of 111 and 103 recorded
+> kinds moving was withdrawn by section 11 and did not happen (an unordered printed table is still rewritten to
+> `assertSameElements` of its lines); what moved is in `LANDING-2026-11-30.md`.
+
 *Written by the step 8 session after the clean-sheet record (`clean-sheet-2026-11-28/README.md`: the five tenets the
 user accepted) and the step 7 research session's draft plan (`claude/slice-7-doors-research-bufdvi` at `7584fd8a`,
 `docs/records/edition-homework/step-6b/slice-7-PLAN-2026-11-28.md`, section 7). A DESIGN: nothing here is built. Every
