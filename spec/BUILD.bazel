@@ -18,7 +18,6 @@ _MEASURED_ROSTERS = ["src/test/resources/rcorpus/%s-%s.txt" % (lane, m) for lane
     "fail-roster",
     "skipped-roster",
     "unordered-register",
-    "engine-order-register",
 )]
 
 # what the corpus passes read of spec's tree: everything but the rosters they measure and the platform overlays the

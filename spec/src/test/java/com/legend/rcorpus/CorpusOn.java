@@ -22,7 +22,6 @@ public final class CorpusOn {
         }
         System.setProperty("rcorpus.backend", args[0]);
         System.setProperty("legend.judge.mode", "host");
-        System.setProperty("legend.exec.engineScanOrder", "true");
         if (args.length == 2) {
             System.setProperty("rcorpus.tests", args[1]);
         }

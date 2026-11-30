@@ -27,7 +27,6 @@ public final class CorpusOne {
         com.legend.testbackend.TestBackends.named(args[0]);
         System.setProperty("rcorpus.backend", args[0]);
         System.setProperty("legend.judge.mode", args[1]);
-        System.setProperty("legend.exec.engineScanOrder", "true");
         if (args.length == 3) {
             System.setProperty("rcorpus.test", args[2]);
         }
