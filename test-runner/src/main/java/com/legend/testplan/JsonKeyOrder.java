@@ -1,8 +1,12 @@
 // Copyright 2026 Legend Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-package com.legend.sql;
+package com.legend.testplan;
 
+import com.legend.sql.SqlExpr;
+import com.legend.sql.SqlQuery;
+import com.legend.sql.SqlRewriter;
+import com.legend.sql.SqlSelect;
 import java.util.ArrayList;
 import java.util.List;
 

@@ -663,7 +663,7 @@ public final class BodyDriver {
      *  registered arm run, a store write sent, the plan-time texts written, a handle, an effectful map's elements
      *  run. */
     private static TypedSide answer(com.legend.planner.Prepared prepared, ExecEnv env,
-            com.legend.lowering.@com.legend.base.Nullable CanonRider rider, boolean identityLane) {
+            @com.legend.base.Nullable CanonRider rider, boolean identityLane) {
         return switch (prepared) {
             case com.legend.planner.Prepared.Planned p ->
                     throw new IllegalStateException("a planned body is run through its plan, never answered");
@@ -715,7 +715,7 @@ public final class BodyDriver {
     static PlannedValue planValue(TypedSpec value,
             java.util.List<TypedSpec> letPrefix,
             com.legend.compiler.spec.SpecCompiler specs, ExecEnv env,
-            com.legend.lowering.@com.legend.base.Nullable CanonRider rider,
+            @com.legend.base.Nullable CanonRider rider,
             java.util.function.@com.legend.base.Nullable BiFunction<TypedSpec,
                     java.util.Set<String>, TypedSpec> hook) {
         BarePlan b = planBare(value, letPrefix, specs, env, rider, hook);
@@ -769,11 +769,11 @@ public final class BodyDriver {
         return planned(b, null);
     }
 
-    private static PlannedValue planned(BarePlan b, com.legend.lowering.@com.legend.base.Nullable CanonRider rider) {
+    private static PlannedValue planned(BarePlan b, @com.legend.base.Nullable CanonRider rider) {
         if (b.answered() != null) {
             return new PlannedValue(null, b.answered(), null, false);
         }
-        var sp = com.legend.planner.SidePlanner.wrap(b.plan(), b.root(), b.declaredInfo(), rider, b.env().plan());
+        var sp = SideWrap.wrap(b.plan(), b.root(), b.declaredInfo(), rider, b.env().plan());
         return new PlannedValue(new WrappedSide(sp.plan(), sp.shapeInfo(), sp.shape(), b.env().target(),
                 b.storeFree()), null, b.root(), false);
     }
@@ -791,7 +791,7 @@ public final class BodyDriver {
     private static BarePlan planBare(TypedSpec value,
             java.util.List<TypedSpec> letPrefix,
             com.legend.compiler.spec.SpecCompiler specs, ExecEnv env,
-            com.legend.lowering.@com.legend.base.Nullable CanonRider rider,
+            @com.legend.base.Nullable CanonRider rider,
             java.util.function.@com.legend.base.Nullable BiFunction<TypedSpec,
                     java.util.Set<String>, TypedSpec> hook) {
         return planStaged(com.legend.planner.BodyPlanner.sideBody(value, letPrefix, specs, env.plan(), hook), value, env, rider, false, false);
@@ -802,18 +802,21 @@ public final class BodyDriver {
      *  (the identity lane's flag alone, no wire reconciliation) where the database judge's
      *  side takes the verdict lane's. */
     private static BarePlan planStaged(java.util.List<TypedSpec> body, TypedSpec value, ExecEnv env,
-            com.legend.lowering.@com.legend.base.Nullable CanonRider rider, boolean identityLane, boolean hostSide) {
+            @com.legend.base.Nullable CanonRider rider, boolean identityLane, boolean hostSide) {
         // planned with no session (S4a, 2026-10-31): the route's session opened once planned, a kind with no plan
         // answered on it
-        com.legend.planner.SidePlanner.Staged s = com.legend.planner.SidePlanner.staged(body, env.plan(), rider,
-                identityLane, hostSide);
+        com.legend.planner.SidePlanner.Staged s = com.legend.planner.SidePlanner.staged(body, env.plan(), identityLane,
+                hostSide);
         ExecEnv routed = openRoute(s.route(), env);
         return switch (s) {
             case com.legend.planner.SidePlanner.Unplanned u -> new BarePlan(answer(u.prepared(), routed, rider,
                     identityLane), com.legend.sql.SqlSelect.starOf(new com.legend.sql.SqlSource.Dual()), value, null,
                     env, true);
-            case com.legend.planner.SidePlanner.Bare b -> new BarePlan(null, b.plan(), b.root(), b.declaredInfo(),
-                    routed.withPlan(b.env()), b.storeFree());
+            // the canon's JSON key order where the rider asks (the product's staged plan, then the verdict's spelling:
+            // SidePlanner's until step 9's S10, 2026-11-30)
+            case com.legend.planner.SidePlanner.Bare b -> new BarePlan(null,
+                    rider != null && rider.canonicalJsonKeys() ? JsonKeyOrder.sort(b.plan()) : b.plan(), b.root(),
+                    b.declaredInfo(), routed.withPlan(b.env()), b.storeFree());
         };
     }
 

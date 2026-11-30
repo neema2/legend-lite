@@ -82,8 +82,8 @@ public final class DatabaseJudge {
                 frameE = en.fqn();
             }
         }
-        var re = new com.legend.lowering.CanonRider(false, false, frameE);
-        var ra = new com.legend.lowering.CanonRider(false, false, frameA);
+        var re = new CanonRider(false, false, frameE);
+        var ra = new CanonRider(false, false, frameA);
         // the golden's ^TDSNull() cells spell the bare sentinel (direction-
         // aware: the EXPECTED side only, as TdsCompare.peerElementCanons) —
         // rewritten at plan time so the cell rides the literal channel as
@@ -348,12 +348,12 @@ public final class DatabaseJudge {
      *  kind, the peer its one kind (its literal channel's where it rides one), compared as any typed pair; null where
      *  the grid has another width or a side no typed form. */
     private static @com.legend.base.Nullable TypedSide gridColumnPair(String name, boolean wantEqual, TypedSpec eSpec,
-            TypedSpec aSpec, com.legend.lowering.CanonRider re, com.legend.lowering.CanonRider ra,
+            TypedSpec aSpec, CanonRider re, CanonRider ra,
             BodyDriver.WrappedSide we, BodyDriver.WrappedSide wa, boolean canonicalOrder, SpecCompiler specs,
             BodyDriver.ExecEnv env) {
         boolean gridE = re.tdsWrapped();
         var schema = AssertVerdicts.effectiveSchema(gridE ? we : wa);
-        com.legend.lowering.CanonRider peer = gridE ? ra : re;
+        CanonRider peer = gridE ? ra : re;
         com.legend.compiler.element.type.Type pk = peer.literalOnly() && peer.literalIndex() >= 0
                 ? peer.kinds().get(peer.literalIndex()) : oneKind(peer);
         if (schema == null || schema.columns().isEmpty()) {
@@ -388,7 +388,7 @@ public final class DatabaseJudge {
     }
 
     /** Whether the pair compares in the literal channel (a mixed-kind or Any-stamped side). */
-    private static boolean literal(com.legend.lowering.CanonRider re, com.legend.lowering.CanonRider ra, boolean anyNil,
+    private static boolean literal(CanonRider re, CanonRider ra, boolean anyNil,
             boolean anyAny) {
         return !anyNil && (anyAny || re.literalOnly() || ra.literalOnly());
     }
@@ -443,13 +443,13 @@ public final class DatabaseJudge {
      *  one), or null where it has another count or rides the literal channel alone (S4's measurement, 2026-11-22:
      *  until then the typed gates asked for one kind in all, and every side carrying a literal channel -- most of the
      *  conditions, tolerances and subsets -- declined). */
-    private static com.legend.compiler.element.type.@com.legend.base.Nullable Type oneKind(com.legend.lowering.CanonRider r) {
+    private static com.legend.compiler.element.type.@com.legend.base.Nullable Type oneKind(CanonRider r) {
         return !r.literalOnly() && r.kinds().size() - (r.literalIndex() >= 0 ? 1 : 0) == 1 ? r.kinds().get(0) : null;
     }
 
     /** A side's one number kind where it states one (an Integer, a Float, a Decimal), else null. */
     private static com.legend.compiler.element.type.@com.legend.base.Nullable Type numberKind(SideRows s) {
-        com.legend.lowering.CanonRider r = s.rider();
+        CanonRider r = s.rider();
         com.legend.compiler.element.type.@com.legend.base.Nullable Type k = r == null ? null : oneKind(r);
         if (k == null || s.side() == null) {
             return null;
@@ -488,7 +488,7 @@ public final class DatabaseJudge {
     static SideRows planSide(TypedSpec spec, boolean expected, boolean needCanon,
             boolean canonicalJson, @com.legend.base.Nullable String enumFrame, List<TypedSpec> letPrefix,
             SpecCompiler specs, BodyDriver.ExecEnv env, @com.legend.base.Nullable AssertVerdicts.SpliceHook hook) {
-        var rider = new com.legend.lowering.CanonRider(false, canonicalJson, enumFrame);
+        var rider = new CanonRider(false, canonicalJson, enumFrame);
         TypedSpec s = expected ? com.legend.compiler.spec.AssertConditions.tdsNullSentinel(spec) : spec;
         BodyDriver.PlannedValue pv = BodyDriver.planValue(s, letPrefix, specs, env, rider, hook);
         BodyDriver.WrappedSide w = pv.side() != null ? pv.side()
@@ -545,7 +545,7 @@ public final class DatabaseJudge {
         }
         boolean envelope = java.util.Objects.requireNonNull(coll.rider()).tdsWrapped()
                 && AssertVerdicts.envelopeValuesRead(args.get(0), letPrefix);
-        com.legend.lowering.CanonRider nr = n.rider();
+        CanonRider nr = n.rider();
         if (!envelope && nr != null && !nr.literalOnly()
                 && oneKind(nr) == com.legend.compiler.element.type.Type.Primitive.INTEGER
                 && n.side() != null) {
@@ -586,7 +586,7 @@ public final class DatabaseJudge {
         // THE CONDITION THE ASSERT MEANS, isEmpty(c), the product's own (the user, 2026-11-29): an assertEmpty of
         // values lowers it over the list that rides its failure, the side read once; an assertNotEmpty, a side of
         // no type and a graph ask the product's plan of isEmpty(c)
-        com.legend.lowering.CanonRider r = side.rider();
+        CanonRider r = side.rider();
         boolean graphSide = sw.shape() == com.legend.plan.ResultShape.GRAPH;
         // (a side the types say is empty -- Nil, an empty literal's kind on its literal channel alone -- its own kind)
         com.legend.compiler.element.type.Type rk = graphSide || r == null || r.tdsWrapped() ? null
@@ -772,7 +772,7 @@ public final class DatabaseJudge {
         if (side.why() != null) {
             return unjudged(name, side.why());
         }
-        com.legend.lowering.CanonRider cr = side.rider();
+        CanonRider cr = side.rider();
         if (cr != null && oneKind(cr) == com.legend.compiler.element.type.Type.Primitive.BOOLEAN && side.side() != null) {
             // TYPED (item 3's S4): the condition's one Boolean, its failure the record fixed here
             com.legend.lowering.VerdictSql.TypedRow typed = com.legend.lowering.VerdictSql.typedCondition(
@@ -831,7 +831,7 @@ public final class DatabaseJudge {
      * kind (the caller reports it unjudged by kind). */
     static BodyDriver.@com.legend.base.Nullable WrappedSide constantSide(
             @com.legend.base.Nullable TypedSide answered, TypedSpec spec,
-            com.legend.lowering.CanonRider rider, boolean canonicalOrder,
+            CanonRider rider, boolean canonicalOrder,
             BodyDriver.ExecEnv env, BodyDriver.ExecEnv on) {
         if (answered == null) {
             return null;
@@ -868,7 +868,7 @@ public final class DatabaseJudge {
 
     /** A planned side for the predicate forms, or a reason it could not be. */
     public record SideRows(BodyDriver.@com.legend.base.Nullable WrappedSide side,
-            com.legend.lowering.@com.legend.base.Nullable CanonRider rider,
+            @com.legend.base.Nullable CanonRider rider,
             @com.legend.base.Nullable String why) {
         /** The environment a statement over this side runs in: the side's own
          * session when it reads a store, the body's otherwise. */
@@ -920,7 +920,7 @@ public final class DatabaseJudge {
             if (vector.why() != null) {
                 return unjudged(fqn, vector.why());
             }
-            com.legend.lowering.CanonRider vr = vector.rider();
+            CanonRider vr = vector.rider();
             if (vr != null && oneKind(vr) == com.legend.compiler.element.type.Type.Primitive.BOOLEAN
                     && vector.side() != null) {
                 // TYPED (item 3's S4): the vector's Booleans, its record the one fixed at planning
@@ -961,7 +961,7 @@ public final class DatabaseJudge {
             // message or the run's words of a condition's failure; another family's rows keep the count's frame
             boolean assertFamily = family == com.legend.builtin.NativeFn.Verdict.ASSERT
                     || family == com.legend.builtin.NativeFn.Verdict.ASSERT_FALSE;
-            com.legend.lowering.CanonRider vr = vector.rider();
+            CanonRider vr = vector.rider();
             if (assertFamily && vr != null && oneKind(vr) == com.legend.compiler.element.type.Type.Primitive.BOOLEAN
                     && vector.side() != null) {
                 // TYPED (item 3's S4): the vector already carries the polarity; its record the host's vector judgment's

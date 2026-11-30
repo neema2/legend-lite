@@ -43,7 +43,11 @@ class OneEqualityLedgerTest {
             "lowering/SideEqualities.java", "lowering/Equalities.java",
             "lowering/InstanceEquality.java", "lowering/MixedEncoding.java", "lowering/TaggedLists.java",
             "lowering/HeldKinds.java", "lowering/VerdictSql.java", "planner/RootComparison.java",
-            "planner/SidePlanner.java", "testplan/DatabaseJudge.java", "testplan/JudgmentFacts.java",
+            "planner/SidePlanner.java",
+            // a side's canon wrap, SidePlanner's until step 9's S10 (2026-11-30): counted where it landed, a move lowers
+            // nothing (the step-9 plan's count 7 note)
+            "testplan/SideWrap.java",
+            "testplan/DatabaseJudge.java", "testplan/JudgmentFacts.java",
             "testplan/AssertVerdicts.java", "compiler/spec/EqualityClasses.java",
             "compiler/spec/LiteCrossTypeRule.java",
             // compiler/spec/VerdictQueries, renamed (2026-11-30, step 9's S10, the user's tenet "asserts are a product

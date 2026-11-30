@@ -64,7 +64,7 @@ class TestMachineryLedgerTest {
      *  {@code docs/records/step-9-homework/rebaseline-8a2c6641e/}). Finish: 0 (slices S5, S10). */
     private static final List<String> TEST_ONLY_IN_CORE = List.of(
             "lowering/VerdictSql.java",
-            "lowering/CanonRider.java", "sql/ScanOrder.java", "sql/JsonKeyOrder.java", "planner/SidePlanner.java",
+            "sql/ScanOrder.java", "planner/SidePlanner.java",
             "planner/PlanningObserver.java",
             "result/Collector.java", "probe/Shadow.java");
     // 20 -> 19 files, 4,220 -> 4,187 lines (2026-11-30, step 9's null-cell deletion, plan section 0d.4): the test-only
@@ -91,8 +91,11 @@ class TestMachineryLedgerTest {
     // 9 -> 8 files, 2,279 -> 2,082 lines (2026-11-30, step 9's S10): compiler/spec/LineageTreeLines (197), legend-engine's
     // lineage-tree golden canon, moved to the compatibility door (edge/LineageTreeLines, applied by
     // UpstreamTestBodies.admitted to the body before the test planner reads it) -- moved, not deleted
-    private static final int TEST_ONLY_FILES = 8;
-    private static final int TEST_ONLY_LINES = 2_082;
+    // 8 -> 6 files, 2,082 -> 1,779 lines (2026-11-30, step 9's S10): lowering/CanonRider (191) and sql/JsonKeyOrder (66)
+    // moved to the test planner with planner/SidePlanner's canon wrap (testplan/SideWrap; SidePlanner 161 -> 115) -- the
+    // product's side planning entry (staged, over, overSides) stays and takes no rider; moved, not deleted
+    private static final int TEST_ONLY_FILES = 6;
+    private static final int TEST_ONLY_LINES = 1_779;
 
     /** Count 3: the compatibility edge's classes that exist for running tests (plan section 1.4): the SQL-text
      *  assert's arm, the corpus's two dialect hooks, the test-body door. The edge itself stays in the core (decision

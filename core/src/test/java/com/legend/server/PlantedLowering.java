@@ -59,8 +59,7 @@ public final class PlantedLowering {
         /** {@code staged}'s form as a function. */
         public interface Staging {
             SidePlanner.Staged staged(java.util.List<com.legend.compiler.spec.typed.TypedSpec> body,
-                    com.legend.planner.PlanEnv env, com.legend.lowering.CanonRider rider, boolean identityLane,
-                    boolean hostSide);
+                    com.legend.planner.PlanEnv env, boolean identityLane, boolean hostSide);
         }
 
         public static Staging staging() {

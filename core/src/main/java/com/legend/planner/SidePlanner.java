@@ -4,13 +4,9 @@
 package com.legend.planner;
 
 import com.legend.base.Nullable;
-import com.legend.compiler.element.EqualityKeys;
 import com.legend.compiler.element.type.ExprType;
 import com.legend.compiler.element.type.Type;
 import com.legend.compiler.spec.typed.TypedSpec;
-import com.legend.lowering.CanonicalRenderSql;
-import com.legend.plan.ResultShape;
-import com.legend.sql.JsonKeyOrder;
 import com.legend.sql.SqlQuery;
 
 import java.util.List;
@@ -62,8 +58,7 @@ public final class SidePlanner {
     /** {@code body} (a side already inlined, staged and resolved) planned: {@code identityLane} the identity lane
      *  without a rider (a rider implies it); {@code hostSide} the host judge's preparation (the identity lane's flag
      *  alone, no wire reconciliation) where the database judge's side takes the verdict lane's. */
-    public static Staged staged(List<TypedSpec> body, PlanEnv env,
-            com.legend.lowering.@Nullable CanonRider rider, boolean identityLane, boolean hostSide) {
+    public static Staged staged(List<TypedSpec> body, PlanEnv env, boolean identityLane, boolean hostSide) {
         Set<String> stores = new java.util.TreeSet<>();
         for (TypedSpec n : body) {
             BodyPlanner.collectStores(n, stores);
@@ -75,9 +70,8 @@ public final class SidePlanner {
         PlanEnv penv = p.env();
         SqlQuery plan = BodyPlanner.lowerAndPrepare(p.body(), penv, penv.ctx(), penv.writtenIn(),
                 hostSide ? identityLane : true);
-        if (rider != null && rider.canonicalJsonKeys()) {
-            plan = JsonKeyOrder.sort(plan);
-        }
+        // (the canon's JSON key order, a verdict's: the test planner's since step 9's S10, 2026-11-30, applied to the
+        // side's plan where its rider asks -- testplan/JsonKeyOrder)
         return new Bare(plan, p.root(), collectionDeclared(p.declaredInfo(), p.root()) ? p.declaredInfo() : null,
                 penv, r.route(), stores.isEmpty());
     }
@@ -114,48 +108,8 @@ public final class SidePlanner {
                 && Type.isRelation(root.info().type());
     }
 
-    /** A side's plan as its judge reads it: the plan (wrapped with the canon columns where a rider asks), its shape
-     *  and its shape's type. */
-    public record SidePlan(SqlQuery plan, ExprType shapeInfo,
-            ResultShape shape) {
-    }
-
-    /** {@code plan} as a side: its shape and shape type, and, where a canon rider asks (the database judge's verdict
-     *  planning), the plan wrapped with the canon columns the verdict statement composes. */
-    public static SidePlan wrap(SqlQuery plan, TypedSpec root,
-            com.legend.compiler.element.type.@Nullable ExprType declaredInfo,
-            com.legend.lowering.@Nullable CanonRider rider, PlanEnv env) {
-        ExprType shapeInfo =
-                declaredInfo != null ? declaredInfo
-                        : ResultShape.valueInfo(root.info());
-        ResultShape shape = declaredInfo != null
-                ? ResultShape.COLLECTION
-                : ResultShape.of(root);
-        if (rider != null && shape == ResultShape.TABULAR) {
-            var schema = Type.schemaView(shapeInfo.type());
-            var gw = CanonicalRenderSql.wrapTdsCanon(plan, schema);
-            if (gw.declineReason() != null) {
-                rider.decline(gw.declineReason());
-            } else {
-                rider.tdsWrap(plan.outputs().size());
-                plan = gw.plan();
-            }
-        } else if (rider != null) {
-            var w = CanonicalRenderSql.wrapWithCanon(
-                    plan, shapeInfo, rider.canonicalOrder(),
-                    EqualityKeys
-                            .resolve(env.ctx(), shapeInfo.type()),
-                    true,
-                    CanonicalRenderSql.nameValued(
-                            shapeInfo.type(), env.ctx()::tracksClassifier),
-                    rider.enumFrame());
-            if (w.declineReason() != null) {
-                rider.decline(w.declineReason());
-            } else {
-                rider.wrap(w.kinds(), w.many(), w.literalIndex());
-                plan = w.plan();
-            }
-        }
-        return new SidePlan(plan, shapeInfo, shape);
-    }
+    // (SidePlan and wrap, a side's plan wrapped with the canon columns a verdict statement composes: the test planner's
+    // since step 9's S10, 2026-11-30 -- testplan/SideWrap. What stays here is the product's entry the test runner plans
+    // an assert's side and condition through: prepare, staged, over, overSides; AGENTS.md's tenet "asserts are a product
+    // feature, run by the test runner")
 }
