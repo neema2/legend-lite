@@ -9,6 +9,7 @@ are, so a test of another library on the classpath (the core's, the test runner'
 COMPAT_TEST_SRCS = [
     "src/test/java/com/legend/AssertErrorNativeTest.java",
     "src/test/java/com/legend/AssertVerdictSpliceTest.java",
+    "src/test/java/com/legend/RelationCountAssertsEdgeTest.java",
     "src/test/java/com/legend/edge/EngineProjectAudienceTest.java",
     "src/test/java/com/legend/edge/EngineSubstitutesTest.java",
     "src/test/java/com/legend/edge/EngineTestsStyleTest.java",
@@ -17,6 +18,7 @@ COMPAT_TEST_SRCS = [
     "src/test/java/com/legend/edge/UpstreamTiesTest.java",
     "src/test/java/com/legend/exec/ExecuteInDbDuckDbEdgeTest.java",
     "src/test/java/com/legend/exec/ExecutionTraceTest.java",
+    "src/test/java/com/legend/exec/TaggedListEdgeTest.java",
     "src/test/java/com/legend/integration/DataDeliveryMatrixTest.java",
     "src/test/java/com/legend/integration/EdgeCasesGoldenTest.java",
     "src/test/java/com/legend/integration/EdgeLiveSourceTest.java",
@@ -34,6 +36,7 @@ COMPAT_TEST_SRCS = [
     "src/test/java/com/legend/testplan/HostSideOrderTest.java",
     "src/test/java/com/legend/testplan/JudgeJsonTest.java",
     "src/test/java/com/legend/testplan/NumberKindsEdgeTest.java",
+    "src/test/java/com/legend/testplan/RenderedTextEdgeTest.java",
     "src/test/java/com/legend/testplan/TestPlanJsonRoundTripTest.java",
 ]
 

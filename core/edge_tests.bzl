@@ -68,8 +68,6 @@ EDGE_TEST_SRCS = [
     # com.legend.edge, raised by its text collector)
     "src/test/java/com/legend/PlannerSurfaceTest.java",
     # census C1's K14 (the orchestrator, 2026-11-17): upstream's behaviour tested on the edge's door
-    "src/test/java/com/legend/RelationCountAssertsEdgeTest.java",
-    "src/test/java/com/legend/testplan/RenderedTextEdgeTest.java",
     # G10 (2026-11-17): an assert whose sides both raise, under the compatibility rules on the edge's door too
     # census C1 (2026-11-17): a run whose style and hook disagree, refused by name
     "src/test/java/com/legend/ReferenceIntegrityTest.java",
@@ -113,7 +111,6 @@ EDGE_TEST_SRCS = [
     "src/test/java/com/legend/exec/SeamBenchmark.java",
     "src/test/java/com/legend/exec/SeamBenchmarkDuckDbTest.java",
     "src/test/java/com/legend/exec/SeamBenchmarkH2Test.java",
-    "src/test/java/com/legend/exec/TaggedListEdgeTest.java",
     "src/test/java/com/legend/integration/CatalogTurnFailureTest.java",
     "src/test/java/com/legend/integration/CsvJsonColumnTest.java",
     "src/test/java/com/legend/integration/DataReleaseTest.java",
