@@ -88,6 +88,7 @@ legend_java_library(
         "//core",
         "//core:core_tests_lib",
         "//core:edge",
+        "//core:test_cases",
         "//core:test_backends",
         "//test-runner:test_program",
         "//test-runner:test_runner",
