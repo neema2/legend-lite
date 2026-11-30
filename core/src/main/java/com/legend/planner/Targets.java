@@ -53,12 +53,13 @@ public final class Targets {
         };
     }
 
-    /** {@code database}'s target for a TEST plan, as {@code dialect} writes it: {@link #of}'s, its session statements
-     *  followed by the dialect's test session statements ({@code SqlDialect.repeatableSessionSetup}: DuckDB's one thread,
-     *  G10, the compatibility owner's ruling of 2026-11-19) where the platform makes the database -- a target of its
-     *  own, so a test plan's session is never a product plan's; a database a connection declares (a file) runs as it
-     *  is. */
-    public static ExecutionPlan.Target forTest(ExecutionPlan.Database database,
+    /** {@code database}'s REPEATABLE target, as {@code dialect} writes it: {@link #of}'s, its session statements
+     *  followed by the dialect's repeatable session statements ({@code SqlDialect.repeatableSessionSetup}: DuckDB's one
+     *  thread, G10, the compatibility owner's ruling of 2026-11-19) where the platform makes the database -- a target of
+     *  its own, so a plan that must answer the same on every run (a test body's) never shares a product plan's session;
+     *  a database a connection declares (a file) runs as it is. Named for what it is since step 9's S9 (2026-11-30;
+     *  until then {@code forTest}). */
+    public static ExecutionPlan.Target repeatable(ExecutionPlan.Database database,
             com.legend.sql.dialect.SqlDialect dialect) {
         List<String> session = new java.util.ArrayList<>(dialect.sessionSetup());
         // only where the platform MAKES the database (its own engine, the catalog, a connection's in-memory database):

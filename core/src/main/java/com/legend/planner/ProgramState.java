@@ -28,9 +28,8 @@ import java.util.Set;
  */
 public final class ProgramState {
 
-    /** The door a program came through: the product's query door ({@code PlanMaker.plan}, a program that writes a
-     *  store), or the test door (the test-planning library's, {@code PlanMaker.testProgram}). */
-    public enum Door { QUERY, TEST }
+    // (Door, QUERY or TEST, the door a program came through: deleted with step 9's S9, 2026-11-30 -- what a test's
+    // program needs is a question its kinds answer, ProgramKinds.ownsItsTarget and answersAsATest)
 
     private final TypedQuery query;
     private final String runtime;

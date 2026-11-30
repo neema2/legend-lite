@@ -109,12 +109,12 @@ public final class PlanMaker {
             // program reading the system metamodel store runs on the process's CATALOG, as such a query does (A5,
             // 2026-11-10), planned whole there in the catalog's dialect on every database; beside another source it is
             // refused by name
-            Programmed probe = programmed(query, runtime, slots, features, ProgramState.Door.QUERY, NO_TEST_KINDS,
+            Programmed probe = programmed(query, runtime, slots, features, NO_TEST_KINDS,
                     false, projectDatabase, true, style);
             if (probe.readsSystem() && probe.readsOther()) {
                 throw ProgramState.besideAnotherSource(query, Objects.requireNonNull(runtime));
             }
-            Programmed p = programmed(query, runtime, slots, features, ProgramState.Door.QUERY, NO_TEST_KINDS,
+            Programmed p = programmed(query, runtime, slots, features, NO_TEST_KINDS,
                     probe.readsSystem(), projectDatabase, false, style);
             return ExecutionPlan.writing(declarations(declared, query.context()),
                     new ExecutionPlan.Sequence(products(p.steps())));
@@ -377,7 +377,7 @@ public final class PlanMaker {
     public static TestProgram testProgram(TypedQuery query, String runtime, Set<Feature> features,
             ProgramKinds kinds, boolean systemRouted, com.legend.database.PlanStyle style) {
         List<QueryParameters.Declared> declared = query.parameters();
-        Programmed programmed = programmed(query, runtime, slots(declared), features, ProgramState.Door.TEST, kinds,
+        Programmed programmed = programmed(query, runtime, slots(declared), features, kinds,
                 systemRouted, false, false, style);
         return new TestProgram(declarations(declared, query.context()), programmed.steps(), programmed.target());
     }
@@ -421,7 +421,7 @@ public final class PlanMaker {
      */
     private static Programmed programmed(TypedQuery query, @Nullable String runtime,
             List<SqlExpr.PlanParam> slots, Set<Feature> features,
-            ProgramState.Door door, ProgramKinds kinds, boolean systemRouted, boolean projectDatabase,
+            ProgramKinds kinds, boolean systemRouted, boolean projectDatabase,
             boolean probe, com.legend.database.PlanStyle style) {
         Decided decided = decide(query.context(), runtime, style);
         com.legend.executionplan.DatabaseType runsOn = ConnectionPlans.type(decided.target().type());
@@ -432,10 +432,10 @@ public final class PlanMaker {
         // metamodel store (M10a: the system tables keep their names there; the program's own seed step registers the
         // model's rows, below); a product program reading the store alone runs on the process's catalog, the model's
         // registration the catalog target's acquisition load (A5, as a query's: SystemCatalog.forQuery)
-        ExecutionPlan.Target target = door == ProgramState.Door.TEST
+        ExecutionPlan.Target target = kinds.ownsItsTarget()
                 ? systemRouted
                         ? SystemCatalog.target(query.context(), runsOn)
-                        : Targets.forTest(database(decided.target(), null), dialect)
+                        : Targets.repeatable(database(decided.target(), null), dialect)
                 : systemRouted
                         ? SystemCatalog.forQuery(query.context(), runsOn)
                         : target(decided.target(), Objects.requireNonNull(runtime), query.context(), dialect,
@@ -446,7 +446,7 @@ public final class PlanMaker {
         // construction read by two statements is one object in both, and every statement names its sites by the one
         // counter
         ProgramState state = new ProgramState(query, Objects.requireNonNull(runtime), dialect, style, target,
-                slots, features, door != ProgramState.Door.QUERY ? ProgramState.CatalogReads.ANY
+                slots, features, kinds.ownsItsTarget() ? ProgramState.CatalogReads.ANY
                         : probe ? ProgramState.CatalogReads.PROBE
                         : systemRouted ? ProgramState.CatalogReads.CATALOG : ProgramState.CatalogReads.RUNTIME);
         // the let kinds' effect scan, memoized over the program (LetPlanner.kind)
@@ -456,7 +456,7 @@ public final class PlanMaker {
         // ahead of every one, not the first alone, so a turn rolled back after a failed statement registers again) --
         // the program's own target, or the catalog beside it (per-statement routing), or the steps planned ahead of
         // the program that read it (an assert's side, its message, a branch's)
-        if (door == ProgramState.Door.QUERY && systemRouted) {
+        if (!kinds.ownsItsTarget() && systemRouted) {
             // the catalog target's own acquisition load holds the model's registration
             state.registerOnTheCatalog(null);
         } else if (target.database() instanceof ExecutionPlan.Database.System) {
@@ -482,7 +482,7 @@ public final class PlanMaker {
                 if (on != null && on.database() instanceof ExecutionPlan.Database.System) {
                     state.registerOnTheCatalog(SystemCatalog.seeds(query.context(), on));
                 }
-                planStatement(state, i, stmt, last, door, on);
+                planStatement(state, i, stmt, last, kinds, on);
             }
         }
         if (state.probing()) {
@@ -526,7 +526,7 @@ public final class PlanMaker {
     public static ExecutionPlan.Target testSessionTarget(ModelContext ctx, String runtime,
             com.legend.database.PlanStyle style) {
         Decided decided = decide(ctx, runtime, style);
-        return Targets.forTest(database(decided.target(), null), decided.dialect());
+        return Targets.repeatable(database(decided.target(), null), decided.dialect());
     }
 
     private record Decided(Target target, SqlDialect dialect) {
@@ -654,7 +654,7 @@ public final class PlanMaker {
      *  when last), an orchestration handle (no step; the test door answers a last one as no value), a store write (an
      *  update, its count the answer when last), or a query (a check, its rows dropped; the typed answer when last). */
     private static void planStatement(ProgramState state, int i, TypedSpec stmt, boolean last,
-            ProgramState.Door door, ExecutionPlan.@Nullable Target routed) {
+            ProgramKinds kinds, ExecutionPlan.@Nullable Target routed) {
         TypedQuery query = state.query();
         ExecutionPlan.Target target = routed != null ? routed : state.target();
         // a statement routed to the catalog beside the program's own database is written in the catalog's dialect
@@ -662,7 +662,7 @@ public final class PlanMaker {
         SqlDialect dialect = routed != null ? SystemCatalog.dialect(systemEngine(routed), state.style())
                 : state.dialect();
         ProductStatements.Statement st = ProductStatements.prepare(query, with(state.lets(), stmt), state.runtime(), i,
-                state.features(), state.frames(), Map.of(), last && door == ProgramState.Door.TEST,
+                state.features(), state.frames(), Map.of(), last && kinds.answersAsATest(),
                 state.style());
         state.prepared(st);
         if (state.probing()) {
@@ -677,11 +677,11 @@ public final class PlanMaker {
             // a value the program wrote: the answer where it is the last statement (a test's as the walk answers
             // it, M5); before it, nothing to run
             if (last) {
-                state.add(door == ProgramState.Door.TEST ? ProductStatements.asATestAnswers(constant) : constant);
+                state.add(kinds.answersAsATest() ? ProductStatements.asATestAnswers(constant) : constant);
             }
             return;
         }
-        if (last && door == ProgramState.Door.TEST && ProductStatements.handle(st)) {
+        if (last && kinds.answersAsATest() && ProductStatements.handle(st)) {
             // a test's program ending on a handle (a setup that returns its runtime): answered as the walk answers
             // it, no value, which no judge compares; the query door refuses a handle as an answer (planned())
             state.add(ProductStatements.asATestAnswers(ProductStatements.scalar(ProductStatements.handleType(st),
@@ -702,7 +702,7 @@ public final class PlanMaker {
             }
             return;
         }
-        if (door == ProgramState.Door.TEST) {
+        if (kinds.answersAsATest()) {
             unplannedOnTheTestDoor(st);
         }
         Prepared.Planned p = ProductStatements.planned(st);
