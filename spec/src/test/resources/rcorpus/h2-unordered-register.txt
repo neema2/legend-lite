@@ -956,12 +956,14 @@ unordered-chain meta::relational::tests::projection::simple::testAllTwoSimplePro
 unordered-chain meta::relational::tests::projection::simple::testRoutingWithSubtypePropagation
 unordered-chain meta::relational::tests::projection::testGroupByWithWindowSubset
 unordered-chain meta::relational::tests::projection::union::testSimpleRelationalUnion
+unordered-chain meta::relational::tests::projection::view::testAssnToViewWithGroupBy
 unordered-chain meta::relational::tests::projection::view::testJoinThroughView
 unordered-chain meta::relational::tests::projection::view::testJoinToView
 unordered-chain meta::relational::tests::projection::view::testProjectionOfPropertyJoinedToViewWithGroupByAndFilter
 unordered-chain meta::relational::tests::projection::view::testUnionOnViewsMapping
 unordered-chain meta::relational::tests::projection::view::testViewAllOneSimpleProperty
 unordered-chain meta::relational::tests::projection::view::testViewOnView
+unordered-chain meta::relational::tests::projection::view::testViewWithGroupBy
 unordered-chain meta::relational::tests::query::association::toMany::testAssociationToMany
 unordered-chain meta::relational::tests::query::association::toMany::testAssociationToManyNotExists
 unordered-chain meta::relational::tests::query::association::toMany::testAssociationToManyWithBoolean
