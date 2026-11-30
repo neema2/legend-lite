@@ -64,15 +64,6 @@ class CodeShapeGuardrailTest {
             // process's catalog, a latch set once by the program's planning (ProgramState.registerOnTheCatalog), and the
             // load it decided, placed ahead of every step that reads the catalog -- one instance per program pass
             "ProgramState.catalogRegistered", "ProgramState.registration",
-            // (2026-11-11, the JSON pass: "DataSources.home", the one body's data: tables' home database, left with the
-            // tables themselves -- a payload is its statement's own, bound or inline, and the rewrite holds no state)
-            // The eight rows of the test machinery slice 1 moved to core/src/edge_harness (2026-11-26, the edition
-            // program's step 9, slice 1): the service test runner's writer and execution, the appeals' three latches,
-            // the TDS-objects writer's cursor. BACK (2026-11-30, step 9's S0, the PR #141 audit's finding 9: the
-            // guard scans core/src/edge_harness again; slice 1's "GONE DOWN" removed the row when the file left the
-            // scan, and a row moves with its file)
-            "ServiceTestRunner.writer", "ServiceTestRunner.execution", "Appeals.deciding", "Appeals.wrote",
-            "Appeals.wroteAfterHold", "TdsObjectsWriter.columns", "TdsObjectsWriter.toOne", "TdsObjectsWriter.rows",
             // 2026-11-01, the test-is-the-product plan's M5 audit: until then a field whose TYPE carried an annotation
             // (@Nullable, Outer.@Nullable Inner, Object @Nullable []) was outside this scan; the scan learned them and
             // found these, each listed with what it is. LAZY, set once from the instance's own inputs and read back
@@ -100,40 +91,10 @@ class CodeShapeGuardrailTest {
             // 2026-11-10, the A checkpoint's tenets audit (2): the session's checked target's connector, learned at
             // check as the driver's decoding is, whose facts (a transaction taken, an error aborting it) a run acts on
             "JdbcStatements.declared",
-            // 2026-11-10, the tenets audit (8): the referee's copy of a seed, written when an edge first asks, once
-            // (CsvSeed.made until 2026-11-30: the copy moved to the test runner with step 9's S7)
-            "RefereeCopy.made",
-            "PureTestRunner.sessionConn", "PureTestRunner.sessionPkg",
-            // (same date) A FRAME'S cursor, one instance per pass and never shared: the verdict batch's open root, the
-            // canon rider's wrap and its decline, the lowerer's connection time zone and id minter (set at
-            // configuration), the temporal frame's sweep column, the database parser's schema spans, the Cypher
-            // translator's leading USE, a select item's taken name, a vector's lazily allocated nulls, the PURE v1
-            // writer's first object, the walk's segment state (deleted at M10), a statement's own stamp in its
-            // frames' recorder (frozen into its reads), the body router's opened answer sink (opened only to answer,
-            // as the walk opens it)
-            // 2026-11-17 (isolated BOTH and #28, the orchestrator's ruling): the batch's sentence frame (an unrolled
-            // element's index, assertIsNot's rows), set and restored by scope while one body is planned
-            "VerdictBatch.scope",
-            "VerdictBatch.current", "CanonRider.wrap", "CanonRider.declined", "Lowerer.dbTimeZone",
-            // 2026-11-01, the test-is-the-product plan's M7: the planned batch's one-shot latch -- the flush counted
-            // once, when its groups start to run (the walk's flush, or the program road's first row), never for a
-            // batch planned and left for the walk -- since 2026-11-08 (the plan-as-data design's step 5) the latch of
-            // one segment's run, RootLoops.Run, the planned batch being data
-            "RootLoops.counted",
-            // (RootLoops.rejected, a segment's run holding the database's rejection of one of its fused statements,
-            // 2026-11-19: removed 2026-11-20, the user's "Yes remove mutable next" -- the rejection is handed to the
-            // judging step as its argument, RootLoops.Run.judgeRejected; a down move)
-            // (Appeals.deciding of 2026-11-07, P1.2, and Appeals.wrote, Appeals.wroteAfterHold of the P1 milestone
-            // audit's 2: gone with their file to the edge's test harness, 2026-11-26, the edition program's step 9, slice 1)
-            // 2026-11-08, the plan-as-data design's step 0: a body's verdict ids -- one counter per body, the last id
-            // given; planning state, never read at run
-            "VerdictIds.last",
+            "Lowerer.dbTimeZone",
             // 2026-11-08, the plan-as-data design's step 3 (docs/PLAN_AS_DATA_2026_11_07.md 2.8): the open program's end, set once when the program ends (its reads refused after it), and the
             // test run's handing of the program's reader to the judges, once at the first callback
-            "ProgramRunner.closed", "TestRun.reading",
-            // 2026-11-08, the plan-as-data design's step 4: the body's engine-text appeals' last number given (planning
-            // state, one per body; since step 8b planning's registry alone, never published for the run)
-            "NumberedExtensions.last",   // (EngineTextAppeals.last renamed: census C2, 2026-11-17, the records by number, opaque)
+            "ProgramRunner.closed",
             // 2026-11-08, the plan-as-data design's step 6: one agreement-judged assert's run state -- the host half's
             // verdict held until the database half's rows are in, and an assertError's raising row -- once per run,
             // read from the plan's pairing (the planner's One held them until then, unscanned: no visibility)
@@ -141,28 +102,10 @@ class CodeShapeGuardrailTest {
             "Lowerer.instanceIdOf", "TemporalFrame.forEachDateColumn", "DatabaseProtocolParser.currentSchemaDeclSpan",
             "DatabaseProtocolParser.schemaStretchSpan", "CypherToPure.leading", "SqlToPure.name", "Batch.other",
             "PureV1Writer.firstObject",
-            "ProgramFrames.ownStamp", "TestRunner.opened",
-            // (2026-11-01, the test-is-the-product plan's M6) the body router's last judged verdict: one moved body's
-            // sink, one instance per run and never shared, set at each verdict step so a body ending on an assert
-            // answers it (the walk's Segments.last beside it until the walk was deleted, 2026-11-06)
-            "TestRunner.lastVerdict",
-            // (2026-11-04, the assert bar) the body router's reader: the running program's, handed by the runner before
-            // its first step and taken back when its session closes (PlanRunner.ProgramSink#reader) -- one moved body's
-            // sink, one instance per run and never shared; a verdict's caller's message is read through it only where
-            // the verdict fails
-            "TestRunner.reader",
-            // (2026-11-09, slice 5: the run sink is the test's run's, TestRunner's; its three fields above moved with it)
-            // the run record (hole 6): how many messaged asserts are being judged -- one body's run, never shared, the
-            // thread-local CallerMessage.DEPTH it replaced made explicit
-            "BodyRun.messaged",
+            "ProgramFrames.ownStamp",
             // the program's step mark for the reads a callback makes (slice 5: the thread-scoped statement origin made
             // explicit) -- one program's run, set before each callback and restored after it
             "ProgramRunner.stepMark",
-            // (ActivityComments.reserved left 2026-11-12, G10, the C checkpoint's follow-up: the reserved comment is
-            // derived from a fixed name, a constant, never minted at planning)
-            // the text collector's origin in force while an arm reads its texts (slice 5: the planning-time statement
-            // mark made explicit on the collector the planning environment carries)
-            "SqlTextVerdicts.originInForce",
             // (same date) regex artifact, NOT mutable: an interface's field, implicitly static final
             "DecisionProbe.INSTALLED",
             // a parser cursor (2026-10-27, the result boundary program's phase 5: the reader of a database's JSON
@@ -254,9 +197,6 @@ class CodeShapeGuardrailTest {
             // legend-pure's text of a relation, a run's receiver (stage B's B2, B2b S1, 2026-11-24): the columns as
             // announced and whether the result has ended -- the same one-answer cursor shape, scoped to one run
             "PureRelationTextWriter.columns", "PureRelationTextWriter.ended",
-            // the streamed answer's cardinality sink (com.legend.testexec.SideShapes.Cardinality, the doors, door 1, 2026-10-29): the rows
-            // seen so far on their way to the writer, the same cursor shape, scoped to one answer's stream
-            "SideShapes.rows",
             // parser cursors + scope state
             "Lexer.pos", "Lexer.islandDepth", "Lexer.types", "Lexer.starts",
             "Lexer.ends", "Lexer.count",
@@ -894,6 +834,12 @@ class CodeShapeGuardrailTest {
                 + " use this door");
     }
 
+    /** The mutable fields allowed, as this run reads them: the core's (compatibility's guard target adds the test runner's
+     *  and compatibility's: SystemCodeShapeGuardrailTest, step 9's S6, count 8, 2026-11-30). */
+    Set<String> mutableFieldAllowlist() {
+        return MUTABLE_FIELD_ALLOWLIST;
+    }
+
     @Test
     void mutableInstanceStateIsExplicit() throws IOException {
         List<String> violations = new ArrayList<>();
@@ -913,7 +859,7 @@ class CodeShapeGuardrailTest {
                 if (beforeName.contains(",") && !beforeName.contains("<")) {
                     continue;
                 }
-                if (!MUTABLE_FIELD_ALLOWLIST.contains(cls + "." + m.group(1))) {
+                if (!mutableFieldAllowlist().contains(cls + "." + m.group(1))) {
                     violations.add(cls + "." + m.group(1)
                             + " is a mutable instance field — make it final,"
                             + " move it into an explicit frame object, or"

@@ -21,7 +21,9 @@ filegroup(
     name = "srcs",
     testonly = True,
     srcs = glob(["src/**"], exclude = ["**/*.md"]),
-    visibility = ["//core:__pkg__"],
+    # the source guards of compatibility's guard target read them with the core's (step 9's S6, count 8, 2026-11-30:
+    # //core read them until then)
+    visibility = ["//compatibility/test-runner:__pkg__"],
 )
 
 exports_files(

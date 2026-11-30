@@ -51,66 +51,6 @@ class OpenLineMarkedTest {
             + "\\s*(?:@[\\w.]+(?:\\s*\\([^)]*\\))?\\s*)*(?:(?:public|protected|private|static|final|abstract|sealed"
             + "|non-sealed|strictfp)\\s+)*(?:class|interface|enum|record|@\\s*interface)\\s+(\\w+)");
 
-    /**
-     * The source with comments removed, every string, text block and char literal kept as it stands, and -- in
-     * {@code blanked} -- each literal's content replaced by spaces of the same length (so a mark inside a string is no
-     * mark, and positions agree between the two).
-     */
-    static String[] code(String s) {
-        StringBuilder kept = new StringBuilder(s.length());
-        StringBuilder blanked = new StringBuilder(s.length());
-        int i = 0;
-        int n = s.length();
-        while (i < n) {
-            if (s.startsWith("/*", i)) {
-                int end = s.indexOf("*/", i + 2);
-                int stop = end < 0 ? n : end + 2;
-                pad(kept, blanked, s.substring(i, stop), true);
-                i = stop;
-            } else if (s.startsWith("//", i)) {
-                int end = s.indexOf('\n', i);
-                int stop = end < 0 ? n : end;
-                pad(kept, blanked, s.substring(i, stop), true);
-                i = stop;
-            } else if (s.startsWith("\"\"\"", i)) {
-                int end = s.indexOf("\"\"\"", i + 3);
-                while (end > 0 && s.charAt(end - 1) == '\\') {
-                    end = s.indexOf("\"\"\"", end + 1);
-                }
-                int stop = end < 0 ? n : end + 3;
-                kept.append(s, i, stop);
-                pad(null, blanked, s.substring(i, stop), false);
-                i = stop;
-            } else if (s.charAt(i) == '"' || s.charAt(i) == '\'') {
-                char q = s.charAt(i);
-                int j = i + 1;
-                while (j < n && s.charAt(j) != q && s.charAt(j) != '\n') {
-                    j += s.charAt(j) == '\\' ? 2 : 1;
-                }
-                int stop = Math.min(j + 1, n);
-                kept.append(s, i, stop);
-                pad(null, blanked, s.substring(i, stop), false);
-                i = stop;
-            } else {
-                kept.append(s.charAt(i));
-                blanked.append(s.charAt(i));
-                i++;
-            }
-        }
-        return new String[] {kept.toString(), blanked.toString()};
-    }
-
-    /** Spaces for {@code text} (its line breaks kept) into {@code blanked}, and into {@code kept} when {@code both}. */
-    private static void pad(StringBuilder kept, StringBuilder blanked, String text, boolean both) {
-        for (char c : text.toCharArray()) {
-            char p = c == '\n' || c == '\r' ? c : ' ';
-            blanked.append(p);
-            if (both && kept != null) {
-                kept.append(p);
-            }
-        }
-    }
-
     /** The brace depth at {@code at} in the blanked code. */
     private static int depth(String blanked, int at) {
         int d = 0;
@@ -128,7 +68,7 @@ class OpenLineMarkedTest {
         if (!source.contains("OpenLine")) {
             return out;
         }
-        String[] c = code(source);
+        String[] c = JavaText.code(source);
         String kept = c[0];
         String blanked = c[1];
         Matcher pkg = PACKAGE.matcher(blanked);

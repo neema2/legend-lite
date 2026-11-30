@@ -17,16 +17,30 @@ load("//tools/junit:defs.bzl", "junit_test")
 load("//tools/postgres:defs.bzl", "EMBEDDED_POSTGRES_COMPATIBLE")
 load(":tests.bzl", "COMPAT_EXCLUDED_TAGS", "COMPAT_GUARD_SRCS", "COMPAT_TEST_SRCS", "compat_guard_classes", "compat_test_classes")
 load("//tools/guards:defs.bzl", "guards_package")
-load("//tools/jars:defs.bzl", "java_jars")
+load("//tools/jars:defs.bzl", "file_list", "java_jars")
 
 package(default_visibility = ["//visibility:private"])
 
-# the sources the core's source guards read (SourceFiles; //core:guardrails_sources holds them with the core's)
+# this package's sources, as the source guards read them (SourceFiles)
 filegroup(
     name = "srcs",
     testonly = True,
     srcs = glob(["src/**"], exclude = ["**/*.md"]),
-    visibility = ["//core:__pkg__"],
+)
+
+# WHAT THE SYSTEM'S SOURCE GUARDS READ (step 9's S6, count 8, 2026-11-30): the core's reads, the test runner's and
+# compatibility's -- every tree the core's source guards read before the move, so the core's guard classes this
+# package's guard target runs again (COMPAT_GUARD_SRCS, SYSTEM_SOURCE_GUARDS) read the whole system; the core's own run
+# declares the core's reads alone
+file_list(
+    name = "system_sources",
+    testonly = True,
+    srcs = [
+        ":srcs",
+        "//compatibility/test-harness:srcs",
+        "//core:guard_reads",
+        "//test-runner:srcs",
+    ],
 )
 
 # legend-engine's service tests (phase D's D1.4, 2026-11-15; testonly since 2026-11-26): the service test runner, its
@@ -326,7 +340,7 @@ junit_test(
         "//core:edge_direct_dependents",
         "//core:edge_direct_dependents_planted",
         "//core:edge_jars",
-        "//core:guardrails_sources",
+        ":system_sources",
         "//core:shipped_edge_reach",
         "//core:shipped_edge_reach_planted",
         "//core:shipped_edge_roots",
@@ -335,7 +349,7 @@ junit_test(
     ],
     jvm_flags = [
         "-Dcore.duckdb_dialect=$(rlocationpath //compatibility/test-harness:src/main/java/com/legend/edge/HarnessText.java)",
-        "-Dlegend.sources=$(rlocationpath //core:guardrails_sources)",
+        "-Dlegend.sources=$(rlocationpath :system_sources)",
         "-Dlegend.product.jars=$(rlocationpath :system_product_jars)",
         "-Dlegend.core.jars=$(rlocationpath //core:core_jars)",
         "-Dlegend.test.jars=$(rlocationpath //core:core_test_jar)",

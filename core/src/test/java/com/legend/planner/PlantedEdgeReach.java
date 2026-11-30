@@ -13,8 +13,10 @@ public final class PlantedEdgeReach {
     private PlantedEdgeReach() {
     }
 
-    /** The defect the rule refuses: a product class naming an edge type. */
+    /** The defect the rule refuses: a product class naming an edge type (the core's edge's dialect registry since step
+     *  9's S6, count 8, 2026-11-30: the harness's CompatEdge until then, a class the core's tests no longer reach -- the
+     *  rule refuses any class of com.legend.edge alike). */
     public static Class<?> reach() {
-        return com.legend.edge.CompatEdge.class;
+        return com.legend.edge.PureText.class;
     }
 }

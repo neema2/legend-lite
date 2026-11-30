@@ -35,6 +35,12 @@ EDGE_TEST_SRCS = [
     # the build answers ShippedArtifactRootsTest reads (step 9's S6, count 8, 2026-11-30: EdgeSeparationTest's helper
     # until that guard went to compatibility's system guards)
     "src/test/java/com/legend/BuildAnswers.java",
+    # the comment-stripped code of a Java source, the core's EdgePackageBoundaryTest's and compatibility's
+    # OpenLineMarkedTest's (step 9's S6, count 8, 2026-11-30: OpenLineMarkedTest's own until it moved)
+    "src/test/java/com/legend/JavaText.java",
+    # the planted class the core's edge rule must refuse, naming the core's edge (step 9's S6, count 8, 2026-11-30:
+    # compatibility's for one commit, while it named the harness's CompatEdge)
+    "src/test/java/com/legend/planner/PlantedEdgeReach.java",
     # EdgeOnlyDataTest's planted shapes (J28's and J31's), a product-package node and its edge maker (the guard is
     # compatibility's system guards' since step 9's S6, count 8)
     "src/test/java/com/legend/sql/PlantedEdgeOnlyMir.java",

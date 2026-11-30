@@ -102,9 +102,13 @@ COMPAT_GUARD_SRCS = [
     "src/test/java/com/legend/ServiceLoaderSitesTest.java",
     "src/test/java/com/legend/SqlFnSortedTest.java",
     "src/test/java/com/legend/SystemArchitectureTest.java",
+    # the core's source guards over the whole system: the rows that named the test runner's and compatibility's files,
+    # moved here (step 9's S6, count 8, 2026-11-30); each subclasses its core guard and inherits its checks
+    "src/test/java/com/legend/SystemCodeShapeGuardrailTest.java",
+    "src/test/java/com/legend/SystemFixtureWriteCensusTest.java",
+    "src/test/java/com/legend/SystemJavaEvalLedgerTest.java",
     "src/test/java/com/legend/UpstreamBranchesTest.java",
     "src/test/java/com/legend/planner/PlantedCompatReach.java",
-    "src/test/java/com/legend/planner/PlantedEdgeReach.java",
 ]
 
 # The core's ArchitectureTest rules that hold of every class whatever its module: run again here, over every module's

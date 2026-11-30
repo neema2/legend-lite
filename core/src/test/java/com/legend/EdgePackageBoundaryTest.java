@@ -55,7 +55,7 @@ class EdgePackageBoundaryTest {
     /** The dotless prefix checks in {@code source} (comments aside, strings kept), "path: the literal". */
     static List<String> dotless(String path, String source) {
         List<String> out = new ArrayList<>();
-        Matcher m = DOTLESS.matcher(OpenLineMarkedTest.code(source)[0]);
+        Matcher m = DOTLESS.matcher(JavaText.code(source)[0]);
         while (m.find()) {
             out.add(path + ": startsWith(\"" + m.group(1) + "\") -- a prefix with no separator");
         }

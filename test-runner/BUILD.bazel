@@ -11,7 +11,7 @@
 load("//tools/java:defs.bzl", "legend_java_binary", "legend_java_library")
 load("//tools/junit:defs.bzl", "junit_test")
 load("//tools/guards:defs.bzl", "guards_package")
-load("//tools/jars:defs.bzl", "java_jars")
+load("//tools/jars:defs.bzl", "file_list", "java_jars")
 load("//core:layers.bzl", "core_layer_queries")
 load(":runner_tests.bzl", "TEST_RUNNER_TEST_SRCS", "judged_packages", "runner_test_classes", "runner_test_packages")
 
@@ -21,12 +21,24 @@ package(default_visibility = ["//visibility:private"])
 # until step 9's S6 splits the guards) and compatibility's two (legend-engine projects' own tests, the tests' harness)
 _USERS = ["//compatibility/test-harness:__pkg__", "//compatibility/test-runner:__pkg__", "//core:__pkg__"]
 
-# the sources the core's source guards read (SourceFiles; //core:guardrails_sources holds them with the core's)
+# the test runner's sources, as the source guards read them (SourceFiles): its own guard target's, with the core's
+# (:runner_sources), and compatibility's, with the core's and its own (//compatibility/test-runner:system_sources);
+# //core reads them no more (step 9's S6, count 8, 2026-11-30)
 filegroup(
     name = "srcs",
     testonly = True,
     srcs = glob(["src/**"], exclude = ["**/*.md"]),
-    visibility = ["//core:__pkg__"],
+    visibility = ["//compatibility/test-runner:__pkg__"],
+)
+
+# what this package's guard target reads: the core's reads and the test runner's own (step 9's S6, count 8, 2026-11-30)
+file_list(
+    name = "runner_sources",
+    testonly = True,
+    srcs = [
+        ":srcs",
+        "//core:guard_reads",
+    ],
 )
 
 # the test runner's main sources, for spec's registry test (SubsumedRegistryTest reads the core's main tree and where its
@@ -274,10 +286,10 @@ junit_test(
     size = "medium",
     data = [
         ":jars",
-        "//core:guardrails_sources",
+        ":runner_sources",
     ],
     jvm_flags = [
-        "-Dlegend.sources=$(rlocationpath //core:guardrails_sources)",
+        "-Dlegend.sources=$(rlocationpath :runner_sources)",
         "-Dlegend.product.jars=$(rlocationpath :jars)",
         "-Dlegend.guard.subject=test-runner",
     ],

@@ -560,10 +560,11 @@ legend_java_binary(
 # core's whole source tree, as the source guards scan it (their declared lists below)
 _CORE_READS = glob(["src/**"], exclude = ["**/*.md"])
 
-# the trees that left core/src with step 9's S5 (2026-11-30): every guard that read them under core/ reads them there
-_MOVED_READS = ["//compatibility/test-harness:srcs", "//compatibility/test-runner:srcs", "//test-runner:srcs"]
-
-_CENSUS_READS = _CORE_READS + _MOVED_READS + [
+# (the trees that left core/src with step 9's S5, 2026-11-30 -- test-runner/ and compatibility/ -- were read here too
+# until S6, count 8, 2026-11-30: the core's guards read the core alone, and the guard targets of the test runner and of
+# compatibility declare the core's reads with their own, //test-runner:runner_sources and
+# //compatibility/test-runner:system_sources, where the core's guard classes run again over them)
+_CENSUS_READS = _CORE_READS + [
     # the host's plan runner, whose plan version the census holds equal to the planner's (P7, 2026-11-09)
     "//engine-client:plan_runner_src",
     # the hosts' sources, where a deleted mechanism's host spellings must read zero too (the B checkpoint's tenets
@@ -3070,20 +3071,28 @@ java_jars(
 file_list(
     name = "guardrails_sources",
     testonly = True,
-    # + the test runner's guard target, which runs three of these guards over its jars (step 9's S6, 2026-11-30)
-    visibility = ["//test-runner:__pkg__", "//compatibility/test-runner:__pkg__"],
     # + the Python host's sources (2026-11-18, the GUARD stream's re-cut on train 15 1931d419b1): the edge audit's host
     # item H5 (EdgeAuditOpenTest, a guardrail) stands at python/legend_lite/engine.py, and an item's file must be a
     # declared source; the guards that scan python/ are census-tagged and read :census_sources, which already holds it
-    # + the test runner's and compatibility's trees (step 9's S5, 2026-11-30: moved out of core/src; the guards read
-    # them where their files went, SourceFiles.withMoved)
-    srcs = _CORE_READS + _MOVED_READS + ["//python:census_src"],
+    # (the test runner's and compatibility's trees, read here from step 9's S5 until S6, count 8, 2026-11-30: the core's
+    # guards read the core alone; :guard_reads hands the core's reads to the two guard targets that read them with theirs)
+    srcs = _CORE_READS + ["//python:census_src"],
 )
 
 file_list(
     name = "census_sources",
     testonly = True,
     srcs = _CENSUS_READS,
+)
+
+# THE CORE'S READS, for the guard targets of the test runner and of compatibility (step 9's S6, count 8, 2026-11-30):
+# each declares them with its own trees (//test-runner:runner_sources, //compatibility/test-runner:system_sources), so
+# the core's guard classes it runs read the core and what left it, as they read both before the move
+filegroup(
+    name = "guard_reads",
+    testonly = True,
+    srcs = _CENSUS_READS,
+    visibility = ["//compatibility/test-runner:__pkg__", "//test-runner:__pkg__"],
 )
 
 junit_test(
