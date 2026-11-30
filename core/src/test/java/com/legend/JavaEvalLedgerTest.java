@@ -2395,7 +2395,10 @@ class JavaEvalLedgerTest {
                             "JsonKeyOrder.java",
                             // a frame's planned CTE (step 9's S9, 2026-11-30: planner/FramePlanner's cte until then,
                             // made only by the test kinds) -- a let's chain planned once, IR, nothing evaluated
-                            "FrameCtes.java")),
+                            "FrameCtes.java",
+                            // the assert boundary's scan-order key (step 9's S10, 2026-11-30: sql/ScanOrder until then,
+                            // read by the test planner and the harness alone) -- an ORDER BY written as MIR, no value
+                            "ScanOrder.java")),
                     "core/src/main/java/com/legend/testdatagen",
                     // TestDataGenerationNatives (TDG lane S1): the ORCHESTRATION-time fold
                     // of the checker's census CARRIER — computes the census

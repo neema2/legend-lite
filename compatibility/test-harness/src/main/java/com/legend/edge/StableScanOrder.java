@@ -5,7 +5,7 @@ package com.legend.edge;
 
 import com.legend.sql.SqlQuery;
 import com.legend.sql.SqlRewriter;
-import com.legend.sql.ScanOrder;
+import com.legend.testplan.ScanOrder;
 
 /**
  * ENGINE-CORPUS-COMPAT root pass (flag-gated in the tests' harness's DuckDB dialect, {@link HarnessText.DuckDb}; moved from

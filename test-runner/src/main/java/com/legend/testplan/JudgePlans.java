@@ -430,7 +430,7 @@ public final class JudgePlans {
             // and the corpus lane's test-only scan-order pass then finds the order in place, as it did under the
             // wrap (measured 2026-10-18: without it that pass counted the order it added on eight inheritance
             // bodies, the lane's engine-order register moving for an accounting change).
-            plan = com.legend.sql.ScanOrder.stabilize(plan);
+            plan = ScanOrder.stabilize(plan);
         }
         plan = withFrames(plan, env);
         // a grid's cells typed from the driver: a temporal cell by the database's own kind (a DATE a day)

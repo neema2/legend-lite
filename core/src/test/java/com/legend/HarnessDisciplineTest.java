@@ -261,7 +261,11 @@ class HarnessDisciplineTest {
             // JsonKeyOrder (2026-11-30, step 9's S10: moved from sql/ to the test planner, so this scan reads it now --
             // not a new site): the two sorts of a verdict side's JSON object keys (a MERGE's single-key pieces, an
             // object's key-value pairs), the plan's spelling, never a result's rows
-            Map.entry("JsonKeyOrder.java", 2));
+            Map.entry("JsonKeyOrder.java", 2),
+            // ScanOrder (2026-11-30, step 9's S10: moved from sql/ to the test planner, so this scan reads it now -- not
+            // a new site): a select's distinct() accessor, read to decline the key over a DISTINCT root (set semantics:
+            // no reordering of a result)
+            Map.entry("ScanOrder.java", 1));
             // (JsonCompare.java's graph-root message sort left this list in
             // step 2: the JSON rules moved to Equality, counted there)
 

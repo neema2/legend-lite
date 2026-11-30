@@ -392,7 +392,7 @@ public final class CanonWrapSql {
         // relation are otherwise undefined. Always on: a FEATURE of the
         // assert surface, and both verdict channels read one ordered
         // relation by construction. ScanOrder is the one key owner.
-        plan = com.legend.sql.ScanOrder.stabilize(plan);
+        plan = ScanOrder.stabilize(plan);
         // VALUE-READ decode IN SQL (Java-eval retirement, disagree-9
         // burn close): a grid under assertion is being READ AS PURE
         // VALUES, so its wire cells conform to the engine's decode

@@ -62,7 +62,9 @@ class TestLaneOrderGuardrailTest {
                 // 2026-10-18, the plan path program's step 1b (docs/PLAN_PATH_PROGRAM_2026_10_17.md §3): MirJson.readExpr rebuilds a RowOrder the planner wrote into the plan's typed
                 // tree (read back exactly); it adds no scan order of its own
                 "com/legend/executionplan/MirJson.java",
-                "com/legend/sql/ScanOrder.java",
+                // the assert boundary's key (sql/ScanOrder until step 9's S10, 2026-11-30: a path move to the test planner,
+                // its only users the test planner and the compatibility harness)
+                "com/legend/testplan/ScanOrder.java",
                 "com/legend/sql/dialect/LateralExplodeToUnion.java",
                 // (com/legend/edge/StableScanOrder.java, moved to the compatibility edge 2026-11-16, W6 of
                 // docs/records/d-plan-2026-11-16.md: left these sources for the edge's test harness, 2026-11-26, the

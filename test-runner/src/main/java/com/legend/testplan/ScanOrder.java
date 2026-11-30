@@ -1,7 +1,13 @@
 // Copyright 2026 Legend Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-package com.legend.sql;
+package com.legend.testplan;
+
+import com.legend.sql.SqlAgg;
+import com.legend.sql.SqlExpr;
+import com.legend.sql.SqlQuery;
+import com.legend.sql.SqlSelect;
+import com.legend.sql.SqlSource;
 
 import java.util.List;
 
@@ -10,7 +16,7 @@ import java.util.List;
  * the ONE owner of the "driving table's physical row order" key (user
  * design, 2026-08-29). Two consumers, two scopes:
  * <ul>
- *   <li>the ASSERT/VERDICT boundary ({@code CanonicalRenderSql}):
+ *   <li>the ASSERT/VERDICT boundary ({@code CanonWrapSql}, {@code JudgePlans}):
  *       results under assertion are deterministically ordered even
  *       when the test forgot to sort — a FEATURE of the assert
  *       surface, always on (positional reads over an unordered
@@ -28,6 +34,8 @@ import java.util.List;
  * root select carrying LIMIT/OFFSET orders at the same level (order
  * applies before the cap); a bare cap WRAPPER over an orderable inner
  * collapses into it (the only way an OFFSET reads a defined row).
+ * Both consumers are tests' (the test planner's, and the harness's over it), so the key is the test planner's:
+ * {@code sql/ScanOrder} until step 9's S10 (2026-11-30, the user: step 9 owns its files and lands first).
  */
 public final class ScanOrder {
 
