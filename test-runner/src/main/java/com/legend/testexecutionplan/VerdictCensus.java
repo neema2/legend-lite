@@ -1,14 +1,16 @@
 // Copyright 2026 Legend Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-package com.legend.diagnostics;
+package com.legend.testexecutionplan;
 
 /**
  * THE SQL-VERDICT CENSUS (moved from the judges' {@code CanonicalDivergence}, the plan-as-data design's slice 5,
  * 2026-11-09): per assert family, what the database judge decided, what it could not, and what no channel attempted.
  * Both halves count here -- planning as it plans an assert ({@link #sqlFamily}, {@link #sqlRoute}), the run at a row's
- * turn ({@link #sqlJudgedInDatabase}, {@link #sqlUnjudged}, {@link #sqlRaisedAt}) -- so it is the diagnostics', below
- * both. Attribution only: no verdict reads any of it.
+ * turn ({@link #sqlJudgedInDatabase}, {@link #sqlUnjudged}, {@link #sqlRaisedAt}) -- so it is below both. Attribution
+ * only: no verdict reads any of it, and no plan holds it. The test runner's since step 9 (2026-11-30, S8's deferral):
+ * the core's {@code diagnostics} until then; here, in the library both halves of the test runner stand on (the test
+ * plan's), because the test planner may not reach the test's run.
  */
 public final class VerdictCensus {
 
@@ -86,7 +88,7 @@ public final class VerdictCensus {
     /** Leg 3.1: database mode could NOT decide the assert — the assert
      * failed with this reason; the per-mode ceiling the register pins. */
     public static void sqlUnjudged(String family, String reason) {
-        Diagnostics.judgeDecline("unjudged", family, reason);
+        com.legend.diagnostics.Diagnostics.judgeDecline("unjudged", family, reason);
         int c = reason.indexOf(':');
         String head = c < 0 ? reason : reason.substring(0, c);
         SQL_CENSUS.merge("unjudged " + family + " " + head, 1L, Long::sum);

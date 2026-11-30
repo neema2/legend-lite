@@ -23,7 +23,7 @@ final class DatabaseVerdicts {
      * makes over the values it read (the user, 2026-11-22: one translation from a failure to its words).
      */
     static TypedSide typedVerdictOf(String name, List<Object> row, RootLoop.Report report) {
-        com.legend.diagnostics.VerdictCensus.sqlJudgedInDatabase(name);
+        com.legend.testexecutionplan.VerdictCensus.sqlJudgedInDatabase(name);
         return Boolean.TRUE.equals(row.get(0)) ? Verdicts.ok() : Verdicts.fail(AssertRecords.ofTypedRow(report, row));
     }
 

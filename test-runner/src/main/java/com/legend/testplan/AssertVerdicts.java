@@ -449,7 +449,7 @@ public final class AssertVerdicts {
             bare = split.base();
         }
         String name = fn.bareName();
-        com.legend.diagnostics.VerdictCensus.sqlFamily(name);   // leg 3.0 census
+        com.legend.testexecutionplan.VerdictCensus.sqlFamily(name);   // leg 3.0 census
         // (each side what it IS under an upcast its author wrote: 1->cast(@Any) is judged as the Integer)
         List<TypedSpec> args = com.legend.lowering.EqForm.held(
                 com.legend.compiler.spec.ExecuteChainAssembly.narrowSideStamps(

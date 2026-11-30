@@ -2235,7 +2235,7 @@ class BodyRouterParityTest {
                 }
             };
             java.util.SortedMap<String, Long> censusBefore = new java.util.TreeMap<>(
-                    com.legend.diagnostics.VerdictCensus.sqlCensus());
+                    com.legend.testexecutionplan.VerdictCensus.sqlCensus());
             try {
                 // the run's hook goes with its style (census C1, the orchestrator's ruling of 2026-11-17)
                 TestExecution.runProgram(q, runtime, com.legend.exec.SessionSource.given(session), listener,
@@ -2250,7 +2250,7 @@ class BodyRouterParityTest {
             List<String> ledger = new ArrayList<>();
             recorder.entries().forEach(e -> ledger.add(String.valueOf(e)));
             java.util.SortedMap<String, Long> census = new java.util.TreeMap<>();
-            com.legend.diagnostics.VerdictCensus.sqlCensus().forEach((k, v) -> {
+            com.legend.testexecutionplan.VerdictCensus.sqlCensus().forEach((k, v) -> {
                 long d = v - censusBefore.getOrDefault(k, 0L);
                 if (d != 0) {
                     census.put(k, d);

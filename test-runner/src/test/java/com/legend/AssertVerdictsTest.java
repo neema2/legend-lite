@@ -136,11 +136,11 @@ class AssertVerdictsTest {
     void enumUnderAnyDeclinesToHost() throws Exception {
         // 2026-10-18 (step 6): the byte channel that rode the side query is retired; the agreement gate judges
         // the pair twice and the two verdicts must agree
-        long judged = com.legend.diagnostics.VerdictCensus.sqlJudgedInDatabaseCount();
+        long judged = com.legend.testexecutionplan.VerdictCensus.sqlJudgedInDatabaseCount();
         assertEquals(Boolean.TRUE, (runBoth(
                 "{|assertEquals(t::Kind.CITY, t::Kind.CITY->cast(@Any))}"))
                 .value());
-        assertEquals(judged + 1, com.legend.diagnostics.VerdictCensus.sqlJudgedInDatabaseCount(),
+        assertEquals(judged + 1, com.legend.testexecutionplan.VerdictCensus.sqlJudgedInDatabaseCount(),
                 "enum-under-Any pair must be JUDGED by the database judge, in agreement with the host: "
                         + com.legend.testexec.CanonicalDivergence.summary());
     }
