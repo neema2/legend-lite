@@ -2086,7 +2086,12 @@ final class ArchitectureTest {
             java.util.Map.entry("com.legend.edge.PureValueText",
                     "legend-pure's text of a value: a Float's digits, a Decimal's, a date-time's (the print rule)"),
             java.util.Map.entry("com.legend.edge.Presenter",
-                    "legend-engine's JSON of a cell: pure/v1's answer and the walk's one cell writer"));
+                    "legend-engine's JSON of a cell: pure/v1's answer and the walk's one cell writer"),
+            // two classes that spell a WRITTEN literal, never a value the database computed (measured 2026-11-30):
+            java.util.Map.entry("com.legend.edge.EngineAllocations",
+                    "PLAN TEXT: a let's written literal as legend-engine's printed plan allocates it, never run"),
+            java.util.Map.entry("com.legend.edge.UpstreamTestBodies",
+                    "a golden's written cells re-spelled as written into a table literal (asRows, register S131)"));
 
     /** The JDK's spellers of a value: a call of one writes the value's text. */
     private static boolean spellsAValue(com.tngtech.archunit.core.domain.JavaCall<?> call) {
@@ -2138,7 +2143,10 @@ final class ArchitectureTest {
             java.util.Map.entry("com.legend.edge.PureV1Writer",
                     "pure/v1's answer, streamed as legend-engine's server writes it"),
             java.util.Map.entry("com.legend.edge.PrintedSides",
-                    "the result JSON a test's walk reads (B8a): the frame written as a tree, its cells by the one writer"));
+                    "the result JSON a test's walk reads (B8a): the frame written as a tree, its cells by the one writer"),
+            // the edge harness's (core/src/edge_harness): a service test's TDS objects, legend-engine's
+            java.util.Map.entry("com.legend.edge.TdsObjectsWriter",
+                    "a service test's TDS objects, as legend-engine's service test runner writes them (the harness)"));
 
     @Test
     void legendEnginesResultJsonHasOneCellWriter() {
