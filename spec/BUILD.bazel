@@ -124,6 +124,8 @@ legend_java_library(
         ":imports_generator",
         ":source_tree",
         "//core",
+        # the test runner (step 9's S1, 2026-11-30: off the core's umbrella, so a library that runs a test body names it)
+        "//core:test_runner",
         # the compatibility edge the corpus's runs are handed (the plan-as-data design's step 8, 2026-11-08)
         "//core:edge",
         # the edge's test harness (2026-11-26, the edition program's step 9, slice 1: out of //core:edge): the corpus's

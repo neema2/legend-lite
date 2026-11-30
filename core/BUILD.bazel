@@ -444,16 +444,18 @@ legend_java_library(
     visibility = ["//sdlc-server/grammar:__pkg__", "//wasm:__pkg__"],
 )
 
-# THE UMBRELLA: what every consumer depends on today and keeps depending on.
-# It compiles nothing; it exports the targets above. A consumer that needs only
-# the front end may later depend on `:parser` and stop carrying exec and server.
+# THE TEST RUNNER'S UMBRELLA (step 9's S1, 2026-11-30): it compiles nothing and exports _TEST_RUNNER_TARGETS, for the
+# consumers that run Pure test bodies -- core's and the edge's tests, the corpus, PCT. The core's umbrella below does
+# not carry it (//core:umbrella_exports, held by //tools/deps:core_layering_test).
 legend_java_library(
     name = "test_runner",
     exports = _TEST_RUNNER_TARGETS,
-    # the consumers that run Pure test bodies (step 9's S1): core's and the edge's tests, the corpus, PCT
     visibility = ["//pct:__pkg__", "//spec:__pkg__"],
 )
 
+# THE UMBRELLA: what every consumer depends on today and keeps depending on.
+# It compiles nothing; it exports the targets above. A consumer that needs only
+# the front end may later depend on `:parser` and stop carrying exec and server.
 legend_java_library(
     name = "core",
     exports = _CORE_TARGETS,
@@ -461,6 +463,15 @@ legend_java_library(
     # is not theirs to reach again by accident; nor SDLC-lite's, whose compiler is //sdlc-server/grammar's, on the plan
     # side (the protocol program's leg 7, 2026-10-10)
     visibility = ["//parser-equivalence:__pkg__", "//pct:__pkg__", "//spec:__pkg__", "//tools/census:__pkg__", "//tools/engine-runner:__pkg__", "//tools/legend:__pkg__"],
+)
+
+# What the core's umbrella exports, as Bazel resolves it (step 9's S1, 2026-11-30): CoreLayeringTest holds it to carry no
+# library of the test runner, so a product consumer of //core never receives the test runner by the umbrella
+genquery(
+    name = "umbrella_exports",
+    expression = "labels(exports, //core:core)",
+    scope = [":core"],
+    visibility = ["//tools/deps:__pkg__"],
 )
 
 # THE JDBC DRIVERS, as their own target. core never compiles against a driver: it
@@ -801,6 +812,9 @@ legend_java_library(
         # (no edge: a product test reaches no edge class -- the edge's tests are core_edge_tests_lib's, Phase 7's build
         # half, 2026-11-17)
         ":core",
+        # the test runner (step 9's S1, 2026-11-30: off the core's umbrella; S4 splits the tests that run a test body
+        # from the product's)
+        ":test_runner",
         ":test_backends",
         ":test_cases",
         # the Arrow writer's gate frames the stream it checks (ZstdFrame; track A, 2026-10-29)
@@ -840,6 +854,8 @@ legend_java_library(
         # legend-engine's service tests (D1.4, 2026-11-15: ServiceTestRunner moved to the edge)
         ":edge_service_tests",
         ":core",
+        # the test runner (step 9's S1, 2026-11-30: off the core's umbrella)
+        ":test_runner",
         ":test_backends",
         ":test_cases",
         "//arrow_ipc",
@@ -2656,6 +2672,8 @@ legend_java_library(
     ],
     deps = [
         ":core",
+        # the test runner (step 9's S1, 2026-11-30: off the core's umbrella, so a library that runs a test body names it)
+        ":test_runner",
         # (the edge's plan style went to testing/EdgeProgram, the edge's test harness: Phase 7's build half, 2026-11-17)
         # the cases' tables are created on a test backend's database, by its dialect
         ":test_backends",
@@ -3952,6 +3970,8 @@ junit_test(
     runtime_deps = [":drivers"],
     deps = [
         ":core",
+        # the test runner (step 9's S1, 2026-11-30: off the core's umbrella, so a library that runs a test body names it)
+        ":test_runner",
         ":test_backends",
         "//testing",
         "@maven_test//:org_junit_jupiter_junit_jupiter_api",

@@ -127,10 +127,15 @@ junit_test(
     data = [
         "core-layers.txt",
         "//core:layer_queries",
+        # what the core's umbrella exports: no library of the test runner (step 9's S1, 2026-11-30)
+        "//core:umbrella_exports",
     ],
     # every core library's layer query (core/layers.bzl), as a list: an environment variable keeps it one value
     env = {"CORE_LAYER_FILES": "$(rlocationpaths //core:layer_queries)"},
-    jvm_flags = ["-Dcore.layers=$(rlocationpath core-layers.txt)"],
+    jvm_flags = [
+        "-Dcore.layers=$(rlocationpath core-layers.txt)",
+        "-Dcore.umbrella_exports=$(rlocationpath //core:umbrella_exports)",
+    ],
     select = ["--select-class=com.legend.tools.deps.CoreLayeringTest"],
     deps = [
         "//testing",
