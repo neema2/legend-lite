@@ -61,6 +61,13 @@ class DanglingStateGuardTest {
         return MODULES;
     }
 
+    /** The fewest static slots this run must find, so a rotted declaration regex is seen: the core's 16 (19 over the
+     *  whole system until step 9's S6, count 8, 2026-11-30, when the core's run began to read the core alone;
+     *  SystemDanglingStateGuardTest keeps 19). */
+    int slotFloor() {
+        return 16;
+    }
+
     private List<String> roots() {
         return modules().stream()
                 .flatMap(m -> Stream.of(m + "/src/main/java", m + "/src/test/java"))
@@ -134,7 +141,7 @@ class DanglingStateGuardTest {
         // (SqlTypeCensus, PrimitiveCensus), the mute and suspend switches, the product's statement observer, the
         // startup registries sealed (a constant is no slot); SystemArchitectureTest.staticStateIsConstantOrRegistered
         // registers what remains
-        assertTrue(slots.size() >= 19, "slot census collapsed: " + slots.size()
+        assertTrue(slots.size() >= slotFloor(), "slot census collapsed: " + slots.size()
                 + " static slots found — the declaration regex rotted");
         // every file a word occurs in, from ONE pass over the sources: a
         // slot's uses are searched only where its name occurs at all

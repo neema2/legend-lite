@@ -861,10 +861,11 @@ class TaggedClassesHaveATargetTest {
                 && libraryExcludes(library).size() > 20, "core_tests_lib's exclude list is read");
         Set<String> targets = new TreeSet<>();
         targets(uncommented(build)).forEach(t -> targets.add(t.name()));
-        assertTrue(targets.containsAll(List.of("census", "census_edge", "guardrails", "guardrails_edge")),
+        // (census_edge left the list 2026-11-30, step 9's S6: the target went, the edge's library holding no census class)
+        assertTrue(targets.containsAll(List.of("census", "guardrails", "guardrails_edge")),
                 "the targets are read: " + targets);
         Set<String> gated = gated(uncommented(gates));
-        assertTrue(gated.containsAll(List.of("//core:census", "//core:census_edge", "//core:guardrails",
+        assertTrue(gated.containsAll(List.of("//core:census", "//core:guardrails",
                 "//core:guardrails_edge", "//core:core_tests")) && !gated.contains("//core:seam_benchmark"),
                 "the gate's suites are read, heavy's left out: " + gated);
         Map<String, String> sources = new TreeMap<>();

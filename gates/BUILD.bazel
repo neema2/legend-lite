@@ -219,8 +219,8 @@ test_suite(
         # every module's jars (step 9's S6, count 8, 2026-11-30: //core:guardrails_edge's until then)
         "//compatibility/test-runner:guardrails",
         "//core:census",
-        # the edge's test library's census classes (PlannerSurfaceTest), 2026-11-17
-        "//core:census_edge",
+        # (//core:census_edge, the edge's test library's census classes: deleted 2026-11-30, step 9's S6 -- its one
+        # class, PlannerSurfaceTest, runs in //compatibility/test-runner:guardrails)
         # the product-SQL size baseline (G3's guard; E3, ruled 2026-11-12): fixed query sets planned on every database,
         # shrink-only pins per set, database and family over the statements, their characters and the plans' JSON
         "//core:cast_case_census_test",

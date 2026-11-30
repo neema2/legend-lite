@@ -1901,8 +1901,7 @@ final class ArchitectureTest {
         return noClasses()
             .that().resideOutsideOfPackage("com.legend.edge..")
             // the doors' own overloads hand the source on, one door to the next (ExecuteOptions to the planning half's)
-            .and().haveNameNotMatching("(" + String.join("|", handers.stream().map(java.util.regex.Pattern::quote)
-                    .toList()) + ")")
+            .and().haveNameNotMatching(exactly(handers))
             // (LiteV1Api's exemption, 2026-11-15's M2, went 2026-11-16 with the P2 checkpoint audit's S3: its host plan
             // halves moved to the edge's HostAnswers, so it calls no door taking a style)
             .should().callMethodWhere(new com.tngtech.archunit.base.DescribedPredicate<
@@ -3095,6 +3094,11 @@ final class ArchitectureTest {
             .as("P2: a plan's load is made by the load planner alone (one identity scheme); the JSON reader rebuilds");
 
     /** A pattern matching each of {@code classes} and the classes nested in it. */
+    /** {@code classes} exactly, by name: none of their nested classes (the spelling doors' handers, step 9's S6). */
+    static String exactly(java.util.List<String> classes) {
+        return "(" + String.join("|", classes.stream().map(java.util.regex.Pattern::quote).toList()) + ")";
+    }
+
     static String makers(java.util.List<String> classes) {
         return "(" + String.join("|", classes.stream().map(java.util.regex.Pattern::quote).toList()) + ")(\\$.*)?";
     }

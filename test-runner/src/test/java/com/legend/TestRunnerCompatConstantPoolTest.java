@@ -19,6 +19,13 @@ class TestRunnerCompatConstantPoolTest extends CompatConstantPoolTest {
             Map.entry("com.legend.testplan.JudgePlans | TDSNull", BORROWED_TDS_NULL_FQN));
 
     @Override
+    java.util.List<String> spellingRegister() {
+        java.util.List<String> all = new java.util.ArrayList<>(super.spellingRegister());
+        all.addAll(TestRunnerSpellingRows.REGISTER);
+        return all;
+    }
+
+    @Override
     Map<String, String> poolOnly() {
         Map<String, String> all = new HashMap<>(super.poolOnly());
         all.putAll(POOL_ONLY);

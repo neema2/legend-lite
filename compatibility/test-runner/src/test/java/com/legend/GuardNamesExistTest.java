@@ -122,8 +122,15 @@ class GuardNamesExistTest {
     private static final String TEST_ROOT = "core/src/test/java/";
 
     /** ArchitectureTest's name-pattern sites handed a name or a call, which this test does not read: the runner's
-     *  pattern twice, SESSION_SEAM, TEMPORAL_LITERAL, and three makers(...) lists. Measured 2026-11-18. */
-    static final int NAME_HANDED_PATTERN_SITES = 7;
+     *  pattern twice, SESSION_SEAM, TEMPORAL_LITERAL, three makers(...) lists, and the spelling doors' handers,
+     *  exactly(...). Measured 2026-11-18; 7 -> 8 (2026-11-30, step 9's S6, count 8: the spelling-door rule a factory
+     *  over its doors, the core's and the system's -- its three literal names, doNotHaveFullyQualifiedName, became one
+     *  exactly(...) list, read by no pattern; SystemArchitectureTest's own pattern sites are read below). */
+    static final int NAME_HANDED_PATTERN_SITES = 8;
+
+    /** SystemArchitectureTest's name-pattern sites handed a name or a call: none (step 9's S6, count 8, 2026-11-30: its
+     *  rules moved from ArchitectureTest, their patterns read here as there). */
+    static final int SYSTEM_NAME_HANDED_PATTERN_SITES = 0;
 
     private static final Pattern TAG = Pattern.compile("@Tag\\(\"(?:census|guardrail)\"\\)");
 
@@ -674,6 +681,14 @@ class GuardNamesExistTest {
         assertEquals(sites - NAME_HANDED_PATTERN_SITES, namePatterns(arch).size(), "ArchitectureTest's pattern sites"
                 + " handed a name (not read) number " + NAME_HANDED_PATTERN_SITES + ": " + namePatterns(arch));
         assertTrue(packageLiterals(arch).size() > 40, "ArchitectureTest's package literals are read");
+        String system = sources.get("SystemArchitectureTest.java");
+        if (system != null) {   // the system's run (compatibility's guard target) reads it; the core's reads the core
+            int systemSites = (int) Pattern.compile("haveName(?:Not)?Matching\\(").matcher(uncommented(system)).results()
+                    .count();
+            assertEquals(systemSites - SYSTEM_NAME_HANDED_PATTERN_SITES, namePatterns(system).size(),
+                    "SystemArchitectureTest's pattern sites handed a name (not read) number "
+                            + SYSTEM_NAME_HANDED_PATTERN_SITES + ": " + namePatterns(system));
+        }
         assertEquals(List.of(), stale(sources, classes, mainFiles::contains, ABSENT_ON_PURPOSE), "a guard names what is"
                 + " not there: it reads nothing for that name");
     }

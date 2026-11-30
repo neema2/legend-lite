@@ -17,12 +17,9 @@ import java.util.Map;
  */
 class SystemCompatSpellingGuardTest extends CompatSpellingGuardTest {
 
-    /** The test runner's rows of the core's {@code REGISTER} ({@value #MOVED}). */
-    static final List<String> REGISTER = List.of(
-            // item 3's S8 (2026-11-22): assertError's "nothing was raised" text, legend-pure's native's own message, which
-            // its matcher reads (AssertError.java:62, CoreGen.java:350, assertError.pure:74): an assertError expecting it
-            // passes, as upstream -- Pure's semantics, not a word; RULED by the user, Q-B ("Q-S8 okay", 2026-11-22)
-            "testexecutionplan/HostJudgment.java | No error was thrown | 1 | RULED");
+    /** The test runner's rows of the core's {@code REGISTER} ({@value #MOVED}; defined once, with the test runner's
+     *  guards, TestRunnerSpellingRows, which its constant-pool guard reads too). */
+    static final List<String> REGISTER = TestRunnerSpellingRows.REGISTER;
 
     private static final String MOVED = "moved from the core's CompatSpellingGuardTest by step 9's S6, count 8, 2026-11-30: a path move";
 

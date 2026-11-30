@@ -24,4 +24,10 @@ class SystemDanglingStateGuardTest extends DanglingStateGuardTest {
         all.addAll(List.of("test-runner", "compatibility/test-runner", "compatibility/test-harness"));
         return all;
     }
+
+    /** The whole system's slots, the floor the core's run held until it read the core alone. */
+    @Override
+    int slotFloor() {
+        return 19;
+    }
 }

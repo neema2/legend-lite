@@ -262,6 +262,7 @@ legend_java_library(
     srcs = [
         "src/test/java/com/legend/TestRunnerArchitectureTest.java",
         "src/test/java/com/legend/TestRunnerCompatConstantPoolTest.java",
+        "src/test/java/com/legend/TestRunnerSpellingRows.java",
         "src/test/java/com/legend/ValueTextCensusTest.java",
         "src/test/java/com/legend/planner/PlantedVerdictReach.java",
     ],
@@ -279,6 +280,8 @@ legend_java_library(
         "@maven_test//:org_junit_jupiter_junit_jupiter",
         "@maven_test//:org_junit_jupiter_junit_jupiter_api",
     ],
+    # compatibility's spelling guard reads the test runner's register rows (step 9's S6, count 8, 2026-11-30)
+    visibility = ["//compatibility/test-runner:__pkg__"],
 )
 
 junit_test(

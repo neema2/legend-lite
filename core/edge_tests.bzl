@@ -20,7 +20,6 @@ EDGE_TEST_SRCS = [
     # //compatibility/test-runner:guardrails, which reads every module's jars, as :guardrails_edge did)
     # the presentation program's guards, report-only from S0 (2026-11-18): G6, today's mode branches counted; G1, the
     # text-producing MIR the edge builds or reaches
-    "src/test/java/com/legend/ModeBranchCensusTest.java",
     "src/test/java/com/legend/OnePlanGuardTest.java",
     # the edge's package a boundary: no dotless prefix check, no edge class in a product jar (the GUARD stream, C.14)
     "src/test/java/com/legend/EdgePackageBoundaryTest.java",

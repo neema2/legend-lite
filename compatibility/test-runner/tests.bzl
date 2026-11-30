@@ -127,6 +127,9 @@ COMPAT_GUARD_SRCS = [
     # the core's guards whose subject is the test runner's or compatibility's code alone, moved whole (step 9's S6,
     # count 8, 2026-11-30): the host judge's callers, the referee's and appeals' reachers, and the one-equality ledger
     # (one exact number over the product's and the test checker's comparison code, the user's: split, it would be two)
+    # the edge-style branches' report (step 9's S6, count 8, 2026-11-30): their callers are the harness's, so the census
+    # sees them over the system's jars alone
+    "src/test/java/com/legend/ModeBranchCensusTest.java",
     "src/test/java/com/legend/OneEqualityLedgerTest.java",
     "src/test/java/com/legend/RefereeAppealsCensusTest.java",
     "src/test/java/com/legend/VerdictChannelRegisterTest.java",

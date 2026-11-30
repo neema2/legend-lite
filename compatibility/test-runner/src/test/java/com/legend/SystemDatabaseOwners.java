@@ -59,7 +59,10 @@ final class SystemDatabaseOwners {
             "compatibility/test-runner/src/test/java/com/legend/integration/DataDeliveryMatrixTest.java",
             // 2026-11-12 (phase D's D1.0, the spelling hook): the edge's dialect registry's test, which compares every
             // database's spellings by design
-            "compatibility/test-runner/src/test/java/com/legend/integration/EdgeSpellingHookTest.java");
+            "compatibility/test-runner/src/test/java/com/legend/integration/EdgeSpellingHookTest.java",
+            // the system's architecture rules (step 9's S6, count 8, 2026-11-30), whose rules name the dialects they hold
+            // apart as the core's ArchitectureTest's do (an EVERY row of the core's table)
+            "compatibility/test-runner/src/test/java/com/legend/SystemArchitectureTest.java");
 
     /** The owner {@code rel} is, as the core's {@link DatabaseOwners#of} answers, these rows first. */
     static DatabaseOwners.Owner of(String rel, String source) {

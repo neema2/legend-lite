@@ -195,9 +195,9 @@ class CompatConstantPoolTest {
     /** The register's "file | spelling" pairs (every step), each spelling exactly as the register writes it -- split
      *  as the register's own scan splits a row (2026-11-21, stage B's BE: trimmed, a spelling ending in a space, the
      *  catalog's "Cannot divide ", never matched its row). */
-    static Set<String> registered() {
+    static Set<String> registered(List<String> register) {
         Set<String> out = new TreeSet<>();
-        for (String row : CompatSpellingGuardTest.REGISTER) {
+        for (String row : register) {
             String[] p = row.split(" \\| ", -1);
             out.add(p[0] + " | " + p[1]);
         }
@@ -251,10 +251,16 @@ class CompatConstantPoolTest {
         return POOL_ONLY;
     }
 
+    /** The spelling register's rows, as this run reads them: the core's (the test runner's guard target adds the test
+     *  runner's rows, TestRunnerSpellingRows: step 9's S6, count 8, 2026-11-30). */
+    List<String> spellingRegister() {
+        return CompatSpellingGuardTest.REGISTER;
+    }
+
     @Test
     void theBytecodeHoldsNoSpellingItsSourceDoesNot() {
         Set<String> found = poolOnly(hits(ConstantPools.poolsOfJars(ConstantPools.jars("legend.product.jars"))),
-                registered(), coreSources());
+                registered(spellingRegister()), coreSources());
         // the pins of this run's subject: the core's, or the test runner's (step 9's S6, 2026-11-30; GuardSubject)
         Set<String> pinned = new TreeSet<>();
         poolOnly().keySet().stream().filter(k -> GuardSubject.judges(k.substring(0, k.indexOf(" | "))))

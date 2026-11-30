@@ -191,7 +191,9 @@ class OneEqualityLedgerTest {
     // renderedArm, renderedValueVerdict; HostJudge.planRendered), its arm (VerdictArm.rendered) and its run
     // (HostJudgments.renderedOf). It compared the two texts as Strings, as the equality does; a relation's text is a
     // String. A shrink, on the user's ruling of 2026-11-29: "delete the product's old rendered-text path with step 8".
-    private static final int LINES = 12_105;
+    // 12,105 -> 12,100 (2026-11-30, step 9's S6, a shrink: SideEqualities.fieldOf, read by none since its verdict half
+    // moved to the test planner's VerdictSql with S10, deleted).
+    private static final int LINES = 12_100;
 
     /** The ceiling of the CLEAN equality's own classes ({@link #CLEAN_EQUALITY}), counted apart from the
      *  old code (the user, 2026-11-28: "Yes own pin for new classes"; the ceiling ruled the same day with the design,

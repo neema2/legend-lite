@@ -2671,7 +2671,6 @@ junit_test(
         "--select-class=com.legend.EdgePackageBoundaryTest",
         # the presentation program's guards, report-only from S0 (2026-11-18, docs/records/presentation-program-design-
         # 2026-11-18.md §6): G6 counts today's mode branches, G1 the text-producing MIR the edge builds or reaches
-        "--select-class=com.legend.ModeBranchCensusTest",
         "--select-class=com.legend.OnePlanGuardTest",
         # K2 (the user's ruling of 2026-11-18, product root, edge opt-in): every shipped artifact starts at the product
         "--select-class=com.legend.ShippedArtifactRootsTest",
@@ -3112,33 +3111,9 @@ junit_test(
     visibility = ["//gates:__pkg__"],
 )
 
-# THE EDGE'S CENSUS (the orchestrator's priority, 2026-11-17 20:55): the census-tagged classes of the edge's test
-# library (core/edge_tests.bzl) -- PlannerSurfaceTest -- which :census, carrying the product's test library alone,
-# cannot run and :core_edge_tests leaves out by tag. Every edge class selected by name and the census tag filtering
-# them, so a census class added to the edge's library runs here; TaggedClassesHaveATargetTest holds that every census
-# and guardrail class has its target. Tagged edge_test (the product's closure proof reads the tag).
-junit_test(
-    name = "census_edge",
-    memory_mb = 1024,
-    size = "medium",
-    # the authored doors' jars (2026-11-17, the review of 5911e970e1): PlannerSurfaceTest holds its reading of the edge
-    # boundary's source to the boundary's bytecode, javac's own reading
-    data = [
-        ":authored_door_jars",
-        ":census_sources",
-    ],
-    jvm_flags = [
-        "-Dlegend.sources=$(rlocationpath :census_sources)",
-        "-Dlegend.authored.jars=$(rlocationpath :authored_door_jars)",
-    ],
-    select = edge_test_classes() + ["--include-tag=census"],
-    tags = ["edge_test"],
-    runtime_deps = [
-        ":core_edge_tests_lib",
-        ":drivers",
-    ],
-    visibility = ["//gates:__pkg__"],
-)
+# (THE EDGE'S CENSUS, //core:census_edge, the census-tagged classes of the edge's test library: deleted 2026-11-30, step 9's
+# S6, count 8 -- its one class, PlannerSurfaceTest, moved to compatibility's guard target with the system's rules, and the
+# edge's library holds no census class; TaggedClassesHaveATargetTest sends a new one to a target that runs it)
 
 # THE SCALE BENCHMARK (Bazel workplan P3-05, A11): generated models far past the 1K baseline — 10K, 100K, dense links,
 # complex multi-hop queries, 100K chaotic classes, and the 100K parse-vs-compile profile. They assert nothing beyond "no

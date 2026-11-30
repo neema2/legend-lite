@@ -294,6 +294,8 @@ legend_java_library(
         "//core:edge_server",
         "//core:test_backends",
         "//core:test_cases",
+        # the test runner's spelling-register rows (TestRunnerSpellingRows), step 9's S6, count 8
+        "//test-runner:runner_guards_lib",
         "//test-runner:runner_tests_lib",
         "//test-runner:test_program",
         "//test-runner:test_runner",
