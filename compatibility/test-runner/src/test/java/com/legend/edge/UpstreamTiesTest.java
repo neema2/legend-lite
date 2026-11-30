@@ -124,7 +124,7 @@ class UpstreamTiesTest {
         ExecutionPlan plan = plan(door, query);
         try (Connection c = TestBackends.platform().open(door.style)) {
             List<String> out = new ArrayList<>();
-            for (List<Object> row : PlanRunner.rows(plan, Map.of(), plan.sendsTheAnswer()
+            for (List<Object> row : com.legend.testexec.Rows.of(plan, Map.of(), plan.sendsTheAnswer()
                     ? PlanSessions.acquired(TestSessions.over(c), plan.answerSql().target())
                     : PlanSessions.of(TestSessions.over(c)), java.util.UUID.randomUUID()).rows()) {
                 assertEquals(1, row.size(), query);

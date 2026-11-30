@@ -10,7 +10,6 @@ import com.legend.executionplan.ColumnFacts;
 import com.legend.executionplan.ExecutionPlan;
 import com.legend.executionplan.PlannedSql;
 import com.legend.result.Batcher;
-import com.legend.result.Collector;
 import com.legend.result.ResultSink;
 
 import java.io.IOException;
@@ -45,27 +44,9 @@ public final class PlanRunner {
     private PlanRunner() {
     }
 
-    /** A plan's typed rows: the columns, with their three type facts, and each row's cells decoded by them. */
-    public record Rows(List<ExecutionPlan.Column> columns, List<List<Object>> rows) {
-        public Rows {
-            columns = List.copyOf(columns);
-            rows = List.copyOf(rows);
-        }
-    }
-
-    /**
-     * Runs {@code plan}, whose answer is typed rows, with {@code values}, on a session of {@code sessions}, and
-     * collects the whole answer ({@link com.legend.result.Collector}: the judges', the harnesses' and the tests'
-     * writer, docs/RESULT_BOUNDARY_PROGRAM_2026_10_26.md R8): each row's cells read by the session's typed method
-     * ({@link Statements#rows}: from the driver by the plan's columns).
-     */
-    public static Rows rows(ExecutionPlan plan, Map<String, ?> values, PlanSessions.Source sessions,
-            java.util.UUID execution) throws IOException {
-        Collector collector = new Collector();
-        stream(plan, values, sessions, collector, com.legend.result.Batcher.DEFAULT_CAPACITY, execution);
-        Collector.Collected c = collector.collected();
-        return new Rows(c.columns(), c.rows());
-    }
+    // (Rows, a plan's whole typed answer held in memory, and rows(...), which collected one: gone from exec with the
+    // collector, step 9's S11, 2026-11-30, the user's ruling "Option A for Collector - yes": exec streams every answer
+    // to the writer its caller hands it; holding a whole answer is the test runner's (testexec.Collector, testexec.Rows))
 
     /** {@link #stream(ExecutionPlan, Map, PlanSessions.Source, com.legend.result.ResultSink, int, java.util.UUID)} in
      *  batches of {@link com.legend.result.Batcher#DEFAULT_CAPACITY} rows. */
@@ -353,19 +334,8 @@ public final class PlanRunner {
         }
     }
 
-    /** {@code held}'s rows as {@link #rows} hands them: through the result's batches and the collector, so a cell
-     *  reaches a judge as it reaches every other reader of a typed result (a tagged column's value, not its carrier;
-     *  the seam program's S2f, 2026-10-30: the held rows of a verdict's sides and of the fused statement go this way). */
-    static Rows collected(Held held) throws IOException {
-        Collector collector = new Collector();
-        Streamed streamed = new Streamed(held.columns, collector, Batcher.DEFAULT_CAPACITY);
-        for (List<Object> row : held.rows) {
-            streamed.row(row);
-        }
-        streamed.end();
-        Collector.Collected c = collector.collected();
-        return new Rows(c.columns(), c.rows());
-    }
+    // (collected(Held): a read step's held rows collected whole for the walker's callback -- gone with the collector,
+    // step 9's S11, 2026-11-30: the walker streams them to the callback's writer, streamHeld, as it streams the answer)
 
     /** A plan of several steps' answer, held until its changes have committed: its typed rows. */
     static final class Held {

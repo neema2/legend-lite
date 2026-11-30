@@ -20,7 +20,7 @@ final class HostSideShapes {
      *  design's step 4, 2026-11-08); the base's alone where the verdict carries a caller's message apart -- the
      *  rows one fewer than the shapes, the message {@link #message}'s to read. */
     static List<TypedSide> shapedBase(String name, List<com.legend.testexecutionplan.SideShape> shapes,
-            List<PlanRunner.Rows> rows) {
+            List<Rows> rows) {
         if (rows.size() != shapes.size() && rows.size() != shapes.size() - 1) {
             throw new IllegalStateException(name + ": the runner handed " + rows.size() + " sides for "
                     + shapes.size() + " planned");
@@ -35,7 +35,7 @@ final class HostSideShapes {
     /** The reader of a verdict's caller's message: the last shape's side, read through {@code read} (the program's
      *  reader) and shaped by the plan -- only where the judgment asks for it, the assert having failed. */
     static java.util.function.Supplier<TypedSide> message(List<com.legend.testexecutionplan.SideShape> shapes,
-            java.util.function.Supplier<PlanRunner.Rows> read) {
+            java.util.function.Supplier<Rows> read) {
         com.legend.testexecutionplan.SideShape last = shapes.get(shapes.size() - 1);
         return () -> com.legend.testexec.SideShapes.shape(last, read.get());
     }

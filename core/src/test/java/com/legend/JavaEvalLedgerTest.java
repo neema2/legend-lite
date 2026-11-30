@@ -980,9 +980,10 @@ class JavaEvalLedgerTest {
             java.util.Set.of(
                     // the typed result (phase 1, 51688f36, R8): ResultSink is the seam a result streams into (columns,
                     // batches, end); Batch holds up to N rows as typed arrays with a null mask behind one accessor;
-                    // Batcher fills and flushes them; Collector collects a whole result into memory, a test helper and
-                    // the judges' writer, never a production method. No value is computed or compared
-                    "ResultSink.java", "Batch.java", "Batcher.java", "Collector.java",
+                    // Batcher fills and flushes them. No value is computed or compared. (Collector, a whole result
+                    // collected into memory, the judges' writer: moved to the test runner, testexec/Collector, by
+                    // step 9's S11, 2026-11-30 -- the product holds no whole answer; a down move)
+                    "ResultSink.java", "Batch.java", "Batcher.java",
                     // the decode of a host's rows (the plan path program's step 6, moved here from exec 2026-10-27, held
                     // model-free by ArchitectureTest.theRunnerIsModelFree): a cell from a JSON row's token by the plan's
                     // column -- one carrier conversion each, by the slot then the Pure type; nothing computed, a token no

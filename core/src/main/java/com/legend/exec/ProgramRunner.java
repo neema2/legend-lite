@@ -112,11 +112,13 @@ public final class ProgramRunner {
 
     /** The open program, handed to every callback: one per program, valid until it ends. */
     public interface OpenProgram {
-        /** {@code read}'s typed rows -- a statement some callback of the program declared -- on the session its
-         *  statement names, inside the program, the program's live values with {@code bindings} over them; under
-         *  {@code origin} where no origin is marked. A statement no callback declared is refused by name. */
-        PlanRunner.Rows read(ExecutionPlan.Node read, @Nullable StatementOrigin origin,
-                Map<String, PlanParameters.Checked> bindings) throws IOException;
+        /** {@code read}'s typed rows -- a statement some callback of the program declared -- streamed to {@code sink},
+         *  as every typed result is (a tagged column's value, not its carrier), on the session its statement names,
+         *  inside the program, the program's live values with {@code bindings} over them; under {@code origin} where no
+         *  origin is marked. A statement no callback declared is refused by name. (It returned the rows collected
+         *  whole until step 9's S11, 2026-11-30: holding them is the caller's, the test runner's collector.) */
+        void read(ExecutionPlan.Node read, @Nullable StatementOrigin origin,
+                Map<String, PlanParameters.Checked> bindings, ResultSink sink) throws IOException;
 
         /** Whether the program's session is inside a transaction now (its own, or a caller's it joined). */
         boolean insideATransaction();
@@ -335,8 +337,8 @@ public final class ProgramRunner {
         }
 
         @Override
-        public PlanRunner.Rows read(ExecutionPlan.Node read, @Nullable StatementOrigin origin,
-                Map<String, PlanParameters.Checked> bindings) throws IOException {
+        public void read(ExecutionPlan.Node read, @Nullable StatementOrigin origin,
+                Map<String, PlanParameters.Checked> bindings, ResultSink sink) throws IOException {
             if (closed) {
                 throw new IllegalStateException("the program's reader: a read once the program has ended");
             }
@@ -362,7 +364,7 @@ public final class ProgramRunner {
                         PlanRunner.heldSink(h));
                 default -> throw new IllegalStateException("a program's read is a typed or keyed result");
             }
-            return PlanRunner.collected(h);
+            PlanRunner.streamHeld(h, sink, com.legend.result.Batcher.DEFAULT_CAPACITY);
         }
 
         @Override

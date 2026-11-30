@@ -544,8 +544,9 @@ class SystemArchitectureTest {
      * the compilers, the resolver, the normalizer, the parser and the lexer, the SQL tree and its dialects -- opens no
      * file for writing: no {@code FileOutputStream}, {@code FileWriter} or
      * {@code RandomAccessFile}, and no {@code java.nio.file.Files} write. It compiles to WebAssembly too, where there is
-     * no file to write. A capture is a test harness's, installed as a {@code planner.PlanningObserver}
-     * ({@code com.legend.leansql.QueryCaptureListener}).
+     * no file to write. A capture is heard as a {@code planner.PlanningObserver} by the one that owns the file: the
+     * server's query log ({@code server.QueryLog}, {@code --query-log FILE}, since step 9's S11, 2026-11-30), which the
+     * core's tests' capture installs too ({@code com.legend.leansql.QueryCaptureListener}).
      */
     @Test
     void thePlannerWritesNoFile() {

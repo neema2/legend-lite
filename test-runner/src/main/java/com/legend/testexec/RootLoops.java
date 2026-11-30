@@ -300,7 +300,7 @@ public final class RootLoops {
                     + " the run's reader");
         }
         try {
-            PlanRunner.Rows rows = reader.read(side);
+            Rows rows = reader.read(side);
             if (rows.rows().size() != 1) {
                 return new IllegalStateException(listenerName + ": the message's statement answered "
                         + rows.rows().size() + " rows");

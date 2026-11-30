@@ -19,7 +19,7 @@ import com.legend.executionplan.DataStores;
 import com.legend.executionplan.ExecutionPlan;
 import com.legend.executionplan.PlanJson;
 import com.legend.model.ConnectionDefinition.DatabaseType;
-import com.legend.result.Collector;
+import com.legend.testexec.Collector;
 import com.legend.result.Output;
 import com.legend.testbackend.TestBackend;
 import com.legend.testbackend.TestBackends;

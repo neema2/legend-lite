@@ -169,7 +169,7 @@ public final class SideShapes {
     /** {@code rows}, read for a side the plan shapes as {@code s}: the legacy executor's shaping rules, read from the
      *  plan's facts alone (the plan-as-data design's step 4, 2026-11-08; the second copy over the planner's side,
      *  shape(PlannedSide), deleted by the slice 2 audit, 2026-11-08 -- a planned constant decodes as it did). */
-    public static TypedSide shape(com.legend.testexecutionplan.SideShape s, PlanRunner.Rows rows) {
+    public static TypedSide shape(com.legend.testexecutionplan.SideShape s, Rows rows) {
         return switch (s.kind()) {
             case CONSTANT -> {
                 List<Object> values = new ArrayList<>(rows.rows().size());
@@ -214,7 +214,7 @@ public final class SideShapes {
         };
     }
 
-    private static List<Row> rowsOf(PlanRunner.Rows rows) {
+    private static List<Row> rowsOf(Rows rows) {
         List<Row> out = new ArrayList<>(rows.rows().size());
         for (List<Object> r : rows.rows()) {
             out.add(new Row(r.stream().map(SideShapes::decoded).toList()));
@@ -254,7 +254,7 @@ public final class SideShapes {
     /** A value side's rules, read from the plan's shape (a required root of no rows refuses; a scalar of two rows
      *  refuses; a null cell in a collection is the TDSNull value under a TDSNull root, a null slot on the Any and
      *  variant lanes, a lowering defect otherwise). */
-    private static TypedSide valuesShape(PlanRunner.Rows rows, com.legend.testexecutionplan.SideShape s) {
+    private static TypedSide valuesShape(Rows rows, com.legend.testexecutionplan.SideShape s) {
         long lower = s.lower();
         if (s.scalar()) {
             if (rows.rows().isEmpty() && lower >= 1) {
@@ -298,7 +298,7 @@ public final class SideShapes {
         return new TypedSide.Collection(values, s.typeName());
     }
 
-    private static String objectsShape(PlanRunner.Rows rows) {
+    private static String objectsShape(Rows rows) {
         if (rows.rows().size() != 1) {
             throw new IllegalStateException("a graph fetch side's statement answered " + rows.rows().size()
                     + " rows: its objects' array is one row");
@@ -330,7 +330,7 @@ public final class SideShapes {
      *  wire's carrier spelling of a value root (step 6), where a grid's cell keeps the nine digits of the engine's
      *  relational read (its GRID_FETCH canon; step 7, 2026-10-18). A text-carried temporal (a literal's own digits)
      *  is read as written and stays. */
-    private static PlanRunner.Rows valueLane(PlanRunner.Rows rows) {
+    private static Rows valueLane(Rows rows) {
         List<ExecutionPlan.Column> columns = rows.columns();
         boolean any = columns.stream().anyMatch(c -> c.slot() != null && c.slot().startsWith("TIMESTAMP"));
         if (!any) {
@@ -348,6 +348,6 @@ public final class SideShapes {
             }
             out.add(cells);
         }
-        return new PlanRunner.Rows(columns, out);
+        return new Rows(columns, out);
     }
 }

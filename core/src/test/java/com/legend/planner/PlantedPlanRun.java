@@ -14,8 +14,8 @@ public final class PlantedPlanRun {
     }
 
     /** A plan's rows read while planning: the defect the rule refuses. */
-    public static com.legend.exec.PlanRunner.Rows ran(com.legend.executionplan.ExecutionPlan plan) throws Exception {
-        return com.legend.exec.PlanRunner.rows(plan, java.util.Map.of(), com.legend.exec.PlanSessions.shared(),
+    public static com.legend.testing.Rows ran(com.legend.executionplan.ExecutionPlan plan) throws Exception {
+        return com.legend.testing.Rows.of(plan, java.util.Map.of(), com.legend.exec.PlanSessions.shared(),
                 java.util.UUID.randomUUID());
     }
 }

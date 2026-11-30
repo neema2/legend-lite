@@ -241,7 +241,7 @@ final class SqlTextRuns {
             for (List<String> row : c.cells()) {
                 cells.add(new java.util.ArrayList<Object>(row));
             }
-            return com.legend.testexec.SideShapes.shape(shape, new com.legend.exec.PlanRunner.Rows(c.columns(), cells));
+            return com.legend.testexec.SideShapes.shape(shape, new com.legend.testexec.Rows(c.columns(), cells));
         }
         try {
             return com.legend.testexec.SideShapes.shape(shape, reader.read(side));

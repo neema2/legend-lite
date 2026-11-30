@@ -13,5 +13,5 @@ import java.io.IOException;
  *  reader is the judges'). */
 @FunctionalInterface
 public interface SideReader {
-    PlanRunner.Rows read(TestPlan.Side side) throws IOException;
+    Rows read(TestPlan.Side side) throws IOException;
 }

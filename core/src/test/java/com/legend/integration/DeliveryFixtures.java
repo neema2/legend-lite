@@ -9,7 +9,7 @@ import com.legend.exec.PlanSessions;
 import com.legend.exec.ProductRun;
 import com.legend.exec.SessionSource;
 import com.legend.model.ConnectionDefinition.DatabaseType;
-import com.legend.result.Collector;
+import com.legend.testing.Collector;
 import com.legend.result.Output;
 import com.legend.testbackend.TestBackend;
 import com.legend.testbackend.TestBackends;

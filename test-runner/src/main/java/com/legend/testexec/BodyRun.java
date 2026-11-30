@@ -58,7 +58,7 @@ final class BodyRun {
     }
 
     /** {@code side} read now, through the program's reader: a part's caller's message, its element having failed. */
-    com.legend.exec.PlanRunner.Rows read(com.legend.testexecutionplan.TestPlan.Side side) {
+    Rows read(com.legend.testexecutionplan.TestPlan.Side side) {
         SideReader r = java.util.Objects.requireNonNull(reader.get(), "a side read on demand with no program running");
         try {
             return r.read(side);

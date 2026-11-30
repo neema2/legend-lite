@@ -26,9 +26,9 @@ class BranchConditionTest {
 
     @Test
     void aBooleanCellNamesTheSide_aTextOneIsRefusedByName() {
-        assertTrue(TestRun.taken(new PlanRunner.Rows(BOOLEAN, List.of(List.of(Boolean.TRUE)))));
+        assertTrue(TestRun.taken(new com.legend.testexec.Rows(BOOLEAN, List.of(List.of(Boolean.TRUE)))));
         IllegalStateException refused = assertThrows(IllegalStateException.class,
-                () -> TestRun.taken(new PlanRunner.Rows(BOOLEAN, List.of(List.of("true")))));
+                () -> TestRun.taken(new com.legend.testexec.Rows(BOOLEAN, List.of(List.of("true")))));
         assertEquals("a branch's condition answered a String (true): an if's condition is one Boolean",
                 refused.getMessage());
     }

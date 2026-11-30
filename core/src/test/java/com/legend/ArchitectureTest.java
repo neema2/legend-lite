@@ -1007,6 +1007,9 @@ final class ArchitectureTest {
             "com.legend.Compiler",
             "planner.PlanningObserver#planned(com.legend.TypedQuery, java.lang.String)", "com.legend.TypedQuery",
             "planner.PlanningObserver#queryTyped(com.legend.TypedQuery, java.lang.String)", "com.legend.Compiler",
+            // the server's query log installs one, its --query-log FILE (step 9's S11, 2026-11-30, the user: "for
+            // Observer what is the cheapest useful thing we can do to use it in product"): the hook's one product user
+            "planner.PlanningObserver#install(com.legend.planner.PlanningObserver)", "com.legend.server.LegendHttpServer",
             // the root's Compiler, the lowering of a resolved query (lowerResolved): QueryDoor's refusal of a typed
             // body's executeInDb read (its (List, SpecCompiler) overload, the G1 follow-up audit's, 2026-11-14), the
             // cross-store guard, the Lowerer and its object sites, the platform's registrations, and a program's facts

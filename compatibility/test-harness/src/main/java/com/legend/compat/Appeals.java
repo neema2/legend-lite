@@ -340,9 +340,9 @@ final class Appeals implements com.legend.testexec.EdgeHearing {
      *  body's {@code execution}: every stamp a side reads bound to it, as the run bound it. */
     static com.legend.testexec.SideReader reader(PlanSessions.Source source, java.util.UUID executions) {
         return side -> switch (side) {
-            case TestPlan.Side.Rows r -> PlanRunner.rows(ExecutionPlan.reading(List.of(), r.result()), Map.of(),
+            case TestPlan.Side.Rows r -> com.legend.testexec.Rows.of(ExecutionPlan.reading(List.of(), r.result()), Map.of(),
                     source, executions);
-            case TestPlan.Side.KeyedRows k -> PlanRunner.rows(ExecutionPlan.reading(List.of(), k.keyed()), Map.of(),
+            case TestPlan.Side.KeyedRows k -> com.legend.testexec.Rows.of(ExecutionPlan.reading(List.of(), k.keyed()), Map.of(),
                     source, executions);
             case TestPlan.Side.Constant c -> throw new IllegalStateException("an appeal's side is a constant: its"
                     + " answer is the planned side's own, never read");

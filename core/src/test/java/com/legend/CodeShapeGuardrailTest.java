@@ -173,7 +173,9 @@ class CodeShapeGuardrailTest {
             // filled (its row count, built once), the batcher's open batch, the collector's end, and the runner's
             // columns-sent cursor -- each scoped to one result's stream, the Json.awaitingFieldValue shape
             "Batch.size", "Batch.built", "Batcher.builder", "Batcher.started", "Batcher.ended",
-            "Collector.columns", "Collector.ended", "PlanRunner.started", "PlanRunner.streamed",
+            // (Collector.columns, Collector.ended: the collector moved to the test runner, step 9's S11, 2026-11-30 --
+            // their rows are compatibility's system guard's, SystemCodeShapeGuardrailTest)
+            "PlanRunner.started", "PlanRunner.streamed",
             "PlanRunner.columns",
             // the writers at the edge (2026-10-27, the result boundary program's phase 2): each sink's columns as the
             // stream announced them, and the cursor of what it has written (the first row's comma, the row count, a
@@ -191,7 +193,8 @@ class CodeShapeGuardrailTest {
             // gone with its file to the edge's test harness, 2026-11-26, the edition program's step 9, slice 1)
             // the collector's, the same day (C4: PCT's plan route writes a collected relation later, through a writer
             // whose activity names the execution the run named to the collector)
-            "Collector.execution",
+            // (Collector.execution: with the collector to the test runner, step 9's S11, 2026-11-30 --
+            // SystemCodeShapeGuardrailTest)
             // (TdsObjectsWriter.columns, .toOne, .rows -- legend-engine's PURE_TDSOBJECT writer's cursor, the doors'
             // door 1, 2026-10-29: gone with its file to the edge's test harness, 2026-11-26, the edition program's step 9, slice 1)
             // legend-pure's text of a relation, a run's receiver (stage B's B2, B2b S1, 2026-11-24): the columns as

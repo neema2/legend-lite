@@ -62,9 +62,14 @@ class TestMachineryLedgerTest {
     /** Count 2: whole files inside the core's own packages that only the test runner or a harness reaches (plan
      *  section 1.3, less the three that stay; measured by bytecode in
      *  {@code docs/records/step-9-homework/rebaseline-8a2c6641e/}). Finish: 0 (slices S5, S10). */
-    private static final List<String> TEST_ONLY_IN_CORE = List.of(
-            "planner/PlanningObserver.java",
-            "result/Collector.java");
+    private static final List<String> TEST_ONLY_IN_CORE = List.of();
+            // (planner/PlanningObserver.java, 55 lines: the server's query log installs one, server.QueryLog with
+            // --query-log FILE, step 9's S11, 2026-11-30, the user: "for Observer what is the cheapest useful thing we
+            // can do to use it in product" -- a product hook with a product user, no longer test-only; the lean-SQL
+            // capture installs the same class)
+            // (result/Collector.java, 75 lines: moved to the test runner, testexec/Collector, by step 9's S11,
+            // 2026-11-30, the user: "Option A for Collector - yes" -- exec's walker streams a read step's rows to the
+            // writer its caller hands it, and holding a whole answer is the test runner's; moved, not deleted)
     // 20 -> 19 files, 4,220 -> 4,187 lines (2026-11-30, step 9's null-cell deletion, plan section 0d.4): the test-only
     // node TypedNullCell deleted, its maker writing a String literal of the marker it lowered to
     // 19 -> 17 files, 4,187 -> 3,984 lines (2026-11-30, step 9's S9): planner/ConnectionLets (106) and
@@ -107,8 +112,12 @@ class TestMachineryLedgerTest {
     // bind (its binding, a test resource), moved to the test runner (//test-runner:probe) with its binding -- moved,
     // not deleted. What is left is the two the user ruled or rules: PlanningObserver (ruled to stay: the product calls
     // it, only a test installs one) and Collector (the user's call)
-    private static final int TEST_ONLY_FILES = 2;
-    private static final int TEST_ONLY_LINES = 130;
+    // 2 -> 1 files, 130 -> 55 lines (2026-11-30, step 9's S11): result/Collector (75) moved to the test runner, its
+    // walker's use replaced by a writer the caller hands exec -- moved, not deleted
+    // 1 -> 0 files, 55 -> 0 lines (2026-11-30, step 9's S11): planner/PlanningObserver has a product user, the
+    // server's query log -- reclassified by its use, not moved. Count 2 is at its finish
+    private static final int TEST_ONLY_FILES = 0;
+    private static final int TEST_ONLY_LINES = 0;
 
     /** Count 3: the compatibility edge's classes that exist for running tests (plan section 1.4): the SQL-text
      *  assert's arm, the corpus's two dialect hooks, the test-body door. The edge itself stays in the core (decision

@@ -1,7 +1,10 @@
 // Copyright 2026 Legend Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-package com.legend.result;
+package com.legend.testexec;
+
+import com.legend.result.Batch;
+import com.legend.result.ResultSink;
 
 import com.legend.executionplan.ExecutionPlan;
 
@@ -12,6 +15,10 @@ import java.util.List;
 /**
  * A result collected whole into memory (docs/RESULT_BOUNDARY_PROGRAM_2026_10_26.md R8): a writer like any other, for
  * the judges, the test harnesses and the tests -- never a production route's answer, which streams to its writer.
+ * The test runner's since step 9's S11, 2026-11-30 (the user: "Option A for Collector - yes"): {@code result/Collector}
+ * in the core until then, which exec's walker used to hand a read step's rows to the judges; exec streams them to the
+ * writer the caller hands it now, and the core holds no whole answer. The core's own tests have their own
+ * ({@code com.legend.testing.Collector}, test code).
  */
 public final class Collector implements ResultSink {
 

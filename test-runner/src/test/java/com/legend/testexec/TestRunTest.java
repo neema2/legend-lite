@@ -146,7 +146,7 @@ final class TestRunTest {
     private static class Recording implements ProgramRunner.ProgramSink, TestRun.Judges {
         final List<String> events = new ArrayList<>();
         final List<List<Object>> verdictRows = new ArrayList<>();
-        final List<List<PlanRunner.Rows>> sides = new ArrayList<>();
+        final List<List<com.legend.testexec.Rows>> sides = new ArrayList<>();
         List<ExecutionPlan.Column> answerColumns;
         final List<List<Object>> answerRows = new ArrayList<>();
 
@@ -157,7 +157,7 @@ final class TestRunTest {
         }
 
         @Override
-        public void sides(TestPlan.Verdict verdict, List<PlanRunner.Rows> rows) {
+        public void sides(TestPlan.Verdict verdict, List<com.legend.testexec.Rows> rows) {
             events.add("sides " + verdict.name());
             sides.add(rows);
         }
@@ -254,7 +254,7 @@ final class TestRunTest {
             }
 
             @Override
-            public void sides(TestPlan.Verdict verdict, List<PlanRunner.Rows> rows) {
+            public void sides(TestPlan.Verdict verdict, List<com.legend.testexec.Rows> rows) {
                 super.sides(verdict, rows);
                 if (verdict.name().equals("assert@2")) {
                     try {
@@ -331,7 +331,7 @@ final class TestRunTest {
         Recording sink = new Recording();
         run(plan(TestPlan.Judge.HOST, group(hostBatch())), sessions(), sink);
         assertEquals(List.of("sides assertEquals@2", "sides assertEquals@3"), sink.events);
-        List<PlanRunner.Rows> first = sink.sides.get(0);
+        List<com.legend.testexec.Rows> first = sink.sides.get(0);
         assertEquals(2, first.size());
         assertEquals(List.of(3L), first.get(0).rows().get(0), "the rows side, read from the database");
         assertEquals(List.of("3"), first.get(1).rows().get(0), "the constant side, its text cell as written");

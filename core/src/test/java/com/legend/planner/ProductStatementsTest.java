@@ -58,7 +58,7 @@ class ProductStatementsTest {
 
     private static List<List<Object>> rows(ExecutionPlan plan) throws Exception {
         try (Connection c = TestBackends.platform().open()) {
-            return PlanRunner.rows(plan, Map.of(), plan.sendsTheAnswer()
+            return com.legend.testing.Rows.of(plan, Map.of(), plan.sendsTheAnswer()
                     ? PlanSessions.acquired(TestSessions.over(c), plan.answerSql().target())
                     : PlanSessions.of(TestSessions.over(c)), java.util.UUID.randomUUID()).rows();
         }
@@ -254,7 +254,7 @@ class ProductStatementsTest {
     void aProgramOfConstantsAloneRunsWithNoSession() throws Exception {
         // B2: a program that sends nothing answers its constant; no session is opened
         ExecutionPlan plan = plan("|'alone'");
-        com.legend.result.Collector collector = new com.legend.result.Collector();
+        com.legend.testing.Collector collector = new com.legend.testing.Collector();
         PlanSessions.Source none = PlanSessions.refusing("a program that sends nothing opened a session");
         // a product plan of one constant: a program of that one step (the plan-as-data design's step 3, 2026-11-08: exec's
         // program runner, its verdict steps the test plan's)

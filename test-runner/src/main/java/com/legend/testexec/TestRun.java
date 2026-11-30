@@ -47,7 +47,7 @@ final class TestRun {
         void fused(TestPlan.Verdicts group, @Nullable DataError rejected) throws IOException;
 
         /** The HOST judge's sides for {@code verdict}: each base side's typed rows in the base's order. */
-        void sides(TestPlan.Verdict verdict, List<PlanRunner.Rows> sides) throws IOException;
+        void sides(TestPlan.Verdict verdict, List<Rows> sides) throws IOException;
 
         /** The HOST judge's sides for {@code verdict} could not be read ({@code failure}): judged as rows are. */
         void sidesFailed(TestPlan.Verdict verdict, RuntimeException failure);
@@ -136,9 +136,9 @@ final class TestRun {
         private void branch(TestPlan.Branch b, ProgramRunner.OpenProgram open) throws IOException {
             // a constant condition read back by its column's declared type, through the one decode of a constant
             // (J10, 2026-11-12); a statement's by its column's, as every typed row is
-            PlanRunner.Rows condition = b.condition() instanceof TestPlan.Side.Constant c
-                    ? new PlanRunner.Rows(c.columns(), PlanRunner.constantRows(c.columns(), c.cells()))
-                    : open.read(statement(b.condition()), StatementOrigin.STATEMENT, Map.of());
+            Rows condition = b.condition() instanceof TestPlan.Side.Constant c
+                    ? new Rows(c.columns(), PlanRunner.constantRows(c.columns(), c.cells()))
+                    : Rows.read(open, statement(b.condition()), StatementOrigin.STATEMENT, Map.of());
             for (TestPlan.TestStep inner : taken(condition) ? b.then() : b.otherwise()) {
                 switch (inner) {
                     case TestPlan.Verdicts v -> verdicts(v, open);
@@ -187,7 +187,7 @@ final class TestRun {
                     }
                     // the read's own failure is the verdict's (its sides could not be read); a savepoint statement's
                     // is the program's
-                    List<PlanRunner.Rows> sides = open.guarded(guard, () -> hostSides(each, batch, open), e -> {
+                    List<Rows> sides = open.guarded(guard, () -> hostSides(each, batch, open), e -> {
                         judges.sidesFailed(each, e instanceof IOException io ? new UncheckedIOException(io)
                                 : (RuntimeException) e);
                         return null;
@@ -209,7 +209,7 @@ final class TestRun {
             ExecutionPlan.TdsResult fused = java.util.Objects.requireNonNull(group.fused());
             Map<Integer, List<List<Object>>> rows = new HashMap<>();
             try {
-                for (List<Object> row : open.read(fused, null, Map.of()).rows()) {
+                for (List<Object> row : Rows.read(open, fused, null, Map.of()).rows()) {
                     if (row.isEmpty() || !(row.get(0) instanceof Number index)) {
                         throw new IllegalStateException("a host batch row's first cell is its side's index: "
                                 + (row.isEmpty() ? "no cell" : row.get(0)));
@@ -242,7 +242,7 @@ final class TestRun {
             }
             TestPlan.Verdict each = group.verdicts().get(0);
             RuntimeException[] caught = new RuntimeException[1];
-            List<PlanRunner.Rows> sides = open.guarded(guard(group, open), () -> hostSides(each, null, open), e -> {
+            List<Rows> sides = open.guarded(guard(group, open), () -> hostSides(each, null, open), e -> {
                 if (e instanceof DataError || e instanceof com.legend.error.ModelException) {
                     // the errors assertError takes; any other is a wall, raised as it was -- never judged as "no error"
                     caught[0] = (RuntimeException) e;
@@ -292,7 +292,7 @@ final class TestRun {
                 if (!(each.wrapper() instanceof ExecutionPlan.TdsResult t)) {
                     throw new IllegalStateException(each.name() + ": a raising verdict's statement is a typed result");
                 }
-                PlanRunner.Rows single = open.read(t, null, bound);
+                Rows single = Rows.read(open, t, null, bound);
                 if (single.rows().size() != 1) {
                     throw new IllegalStateException(each.name() + ": the verdict statement answered "
                             + single.rows().size() + " rows");
@@ -316,7 +316,7 @@ final class TestRun {
                     // assert reuses; 2026-11-21 to 22, one wide row, each member's columns under its prefix)
                     List<List<Integer>> layout = java.util.Objects.requireNonNull(group.layout(),
                             "a fused verdict group with no layout");
-                    for (List<Object> answered : open.read(fused, null, Map.of()).rows()) {
+                    for (List<Object> answered : Rows.read(open, fused, null, Map.of()).rows()) {
                         int m = ((Number) answered.get(0)).intValue();
                         if (m < 0 || m >= layout.size()
                                 || rows.put(m, layout.get(m).stream().map(answered::get).toList()) != null) {
@@ -349,7 +349,7 @@ final class TestRun {
                 if (row == null && wrapper != null) {
                     // a group planned with no fused statement runs its wrappers under its caller's origin (the batch's
                     // keyed verdicts as the body's: the planner-driver seam program's S3c, 2026-10-31)
-                    PlanRunner.Rows single = open.read(wrapper, null, Map.of());
+                    Rows single = Rows.read(open, wrapper, null, Map.of());
                     if (single.rows().size() != 1) {
                         throw new IllegalStateException(each.name() + ": the verdict statement answered "
                                 + single.rows().size() + " rows");
@@ -374,9 +374,9 @@ final class TestRun {
 
     /** {@code each}'s base sides read for the host judge, in the base's order: a batched side from its group's
      *  {@code batch}, every other side its own statement. */
-    private static List<PlanRunner.Rows> hostSides(TestPlan.Verdict each, @Nullable Batch batch,
+    private static List<Rows> hostSides(TestPlan.Verdict each, @Nullable Batch batch,
             ProgramRunner.OpenProgram open) throws IOException {
-        List<PlanRunner.Rows> sides = new ArrayList<>(each.base().size());
+        List<Rows> sides = new ArrayList<>(each.base().size());
         for (TestPlan.Side side : each.base()) {
             TestPlan.Side.@Nullable FusedCell cell = fusedCell(side);
             if (cell != null) {
@@ -397,22 +397,22 @@ final class TestRun {
     }
 
     /** A batched side's rows: the batch's rows of its index, in their order, its columns read from its place on. */
-    private static PlanRunner.Rows cellsOf(TestPlan.Side.FusedCell cell, Batch batch) {
+    private static Rows cellsOf(TestPlan.Side.FusedCell cell, Batch batch) {
         List<List<Object>> out = new ArrayList<>();
         for (List<Object> row : batch.rows().getOrDefault(cell.index(), List.of())) {
             out.add(new ArrayList<>(row.subList(cell.at(), cell.at() + cell.columns().size())));
         }
-        return new PlanRunner.Rows(cell.columns(), out);
+        return new Rows(cell.columns(), out);
     }
 
     /** A side's typed rows: a statement's or a keyed result's read through the open program, a constant's its TEXT
      *  cells as the program wrote them. */
-    private static PlanRunner.Rows sideRows(TestPlan.Side side, ProgramRunner.OpenProgram open) throws IOException {
+    private static Rows sideRows(TestPlan.Side side, ProgramRunner.OpenProgram open) throws IOException {
         // a printed side's rows are its operand's: the run's edge prints them where the judge is handed them
         // (TestRunner.printed)
         return side instanceof TestPlan.Side.Constant c ? constantRows(c)
                 : side instanceof TestPlan.Side.Printed p ? sideRows(p.operand(), open)
-                : open.read(statement(side), null, Map.of());
+                : Rows.read(open, statement(side), null, Map.of());
     }
 
     /** The statement a side that sends one reads. */
@@ -430,7 +430,7 @@ final class TestRun {
     /** Which side of a branch runs: its condition's one Boolean, as the database answered it or the program wrote it
      *  (a constant's TEXT cell, its Pure spelling). An absent or many-valued condition is refused by name: Pure's
      *  {@code if} takes a {@code Boolean[1]}. */
-    static boolean taken(PlanRunner.Rows condition) {
+    static boolean taken(Rows condition) {
         if (condition.rows().size() != 1 || condition.rows().get(0).size() != 1) {
             throw new IllegalStateException("a branch's condition answered " + condition.rows().size() + " rows: an"
                     + " if's condition is one Boolean");
@@ -449,11 +449,11 @@ final class TestRun {
     }
 
     /** A constant side's rows: its columns and its TEXT cells as the program wrote them. */
-    static PlanRunner.Rows constantRows(TestPlan.Side.Constant c) {
+    static Rows constantRows(TestPlan.Side.Constant c) {
         List<List<Object>> rows = new ArrayList<>(c.cells().size());
         for (List<String> row : c.cells()) {
             rows.add(new ArrayList<Object>(row));
         }
-        return new PlanRunner.Rows(c.columns(), rows);
+        return new Rows(c.columns(), rows);
     }
 }

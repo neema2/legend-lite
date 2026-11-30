@@ -17,6 +17,10 @@ class SystemCodeShapeGuardrailTest extends CodeShapeGuardrailTest {
 
     /** The mutable fields of the test runner and of compatibility allowed, each with its reason ({@value #MOVED}). */
     private static final Set<String> MUTABLE_FIELD_ALLOWLIST = Set.of(
+            // the collector's columns, its end and the execution the run named (2026-10-27 and 2026-11-12, the core's
+            // rows until step 9's S11, 2026-11-30: the collector moved to the test runner, testexec/Collector) --
+            // each scoped to one result's stream, the Json.awaitingFieldValue shape
+            "Collector.columns", "Collector.ended", "Collector.execution",
             // (2026-11-11, the JSON pass: "DataSources.home", the one body's data: tables' home database, left with the
             // tables themselves -- a payload is its statement's own, bound or inline, and the rewrite holds no state)
             // The eight rows of the test machinery slice 1 moved to core/src/edge_harness (2026-11-26, the edition

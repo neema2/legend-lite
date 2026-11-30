@@ -303,9 +303,9 @@ public final class TestRunner {
          *  failure (an assert that does not hold) counted as raised and reported; a side the runner could not read
          *  comes to {@link #sidesFailed}, judged by the same path. */
         @Override
-        public void sides(TestPlan.Verdict verdict, List<PlanRunner.Rows> rows) {
+        public void sides(TestPlan.Verdict verdict, List<Rows> rows) {
             TestPlan.Host p = hostOf(verdict);
-            java.util.function.Supplier<PlanRunner.Rows> read = messageOf(verdict);
+            java.util.function.Supplier<Rows> read = messageOf(verdict);
             judged(p, () -> printedThenShaped(verdict, p, rows),
                     read == null ? null : com.legend.testexec.HostSideShapes.message(p.shapes(), read));
         }
@@ -320,7 +320,7 @@ public final class TestRunner {
 
         /** {@code verdict}'s caller's message read on demand (the judge asks only where it fails), or null where the
          *  verdict carries none. */
-        private java.util.function.@Nullable Supplier<PlanRunner.Rows> messageOf(TestPlan.Verdict verdict) {
+        private java.util.function.@Nullable Supplier<Rows> messageOf(TestPlan.Verdict verdict) {
             TestPlan.Side message = verdict.message();
             if (message == null) {
                 return null;
@@ -365,8 +365,8 @@ public final class TestRunner {
          *  -- the side's shape, planned as that value -- and judges the assert it was given. The edge prints and
          *  compares nothing; a run with no edge refuses such a side by name ({@code NoEdgeRun}). */
         private List<TypedSide> printedThenShaped(TestPlan.Verdict verdict, TestPlan.Host p,
-                List<PlanRunner.Rows> rows) {
-            List<PlanRunner.Rows> read = new java.util.ArrayList<>(rows);
+                List<Rows> rows) {
+            List<Rows> read = new java.util.ArrayList<>(rows);
             for (int i = 0; i < read.size(); i++) {
                 if (verdict.base().get(i) instanceof TestPlan.Side.Printed printed) {
                     read.set(i, printed(printed, read.get(i)));
@@ -379,7 +379,7 @@ public final class TestRunner {
          *  {@code operand}'s typed rows; a print of one value whose operand holds none leaves the side empty where one
          *  value is declared, and the shaping and the judge answer it as they answer any (a refusal by its record, or
          *  an assert that does not hold). */
-        private PlanRunner.Rows printed(TestPlan.Side.Printed side, PlanRunner.Rows operand) {
+        private Rows printed(TestPlan.Side.Printed side, Rows operand) {
             boolean lines = side.answers() == TestPlan.Side.Printed.Answers.LINES;
             String type = switch (side.answers()) {
                 case TEXT, LINES -> "String";
@@ -392,7 +392,7 @@ public final class TestRunner {
                                     lines ? null : Integer.valueOf(1)), null, null, null));
             List<List<Object>> fetched = operand.rows();
             if (side.oneValue() && (fetched.isEmpty() || fetched.get(0).get(0) == null)) {
-                return new PlanRunner.Rows(value, List.of());
+                return new Rows(value, List.of());
             }
             List<com.legend.executionplan.ExecutionPlan.Column> columns = operand.columns();
             List<List<Object>> cells = new java.util.ArrayList<>();
@@ -409,7 +409,7 @@ public final class TestRunner {
                 case BOOLEAN -> cells.add(java.util.Collections.singletonList(
                         run.hearing().printedBoolean(side.print(), columns, fetched)));
             }
-            return new PlanRunner.Rows(value, cells);
+            return new Rows(value, cells);
         }
 
         private void judged(TestPlan.Host p, java.util.function.Supplier<List<TypedSide>> sides,

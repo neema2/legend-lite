@@ -221,7 +221,7 @@ class DatabaseSettingsH2Test {
                         + direction.get(0) + "())").executionPlan("s::RT");
                 assertEquals(ExecutionPlan.DatabaseSettings.THE_DATABASES_OWN, plan.answerSql().target().settings());
                 List<String> ours = new ArrayList<>();
-                for (List<Object> row : PlanRunner.rows(plan, java.util.Map.of(), PlanSessions.shared(),
+                for (List<Object> row : com.legend.testing.Rows.of(plan, java.util.Map.of(), PlanSessions.shared(),
                         java.util.UUID.randomUUID()).rows()) {
                     ours.add(String.valueOf(row.get(1)));
                 }
