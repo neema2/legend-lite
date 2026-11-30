@@ -434,13 +434,10 @@ public final class PureText {
                     ? RawSqlBoundary.translated(statement, types -> types, bare -> bare) : statement;
         }
 
-        /** legend-engine's scan order made explicit for its corpus's replay (StableScanOrder, behind the corpus lanes'
-         *  {@code legend.exec.engineScanOrder}; moved here from the product's dialect, W6, 2026-11-16). */
-        @Override
-        protected java.util.List<com.legend.sql.SqlRewriter> scanOrderPasses() {
-            return Boolean.getBoolean("legend.exec.engineScanOrder") ? java.util.List.of(new StableScanOrder())
-                    : java.util.List.of();
-        }
+        // (scanOrderPasses, legend-engine's H2 scan order made explicit for its corpus's replay on DuckDB --
+        // StableScanOrder, behind the corpus lanes' legend.exec.engineScanOrder: deleted 2026-11-30, part B's B9, measured
+        // first -- 897 of the 898 corpus tests it fired for pass without it; the one that does not reads H2's insertion
+        // order inside an aggregate with no order, a register row)
 
 
     }
