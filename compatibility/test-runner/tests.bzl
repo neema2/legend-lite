@@ -41,6 +41,7 @@ COMPAT_TEST_SRCS = [
     "src/test/java/com/legend/lowering/ToOneLaneEdgeTest.java",
     "src/test/java/com/legend/planner/ProductStatementsEdgeTest.java",
     "src/test/java/com/legend/server/CreateClassServiceTest.java",
+    "src/test/java/com/legend/server/PureV1ApiTest.java",
     "src/test/java/com/legend/testdatagen/GeneratedTestDataPrintingTest.java",
     "src/test/java/com/legend/testdatagen/GeneratedTestDataProgramTest.java",
     "src/test/java/com/legend/testexec/EqualityCompatEdgeTest.java",
