@@ -11,8 +11,6 @@ package com.legend.testplan;
  * contexts seed inline CSV test data (a session-isolation fact), and
  * whether it calls a verdict function (an assert the statement channel
  * adjudicates). Computed by {@link #of} in ONE typing pass, for the
- * compiler's effect question ({@code Compiler#hasStatementEffects}, which asks
- * the effect scan itself since this record left the core) and the
  * test planner ({@code testplan.TestPlanner.facts}, whose record the test
  * plan carries: C5-J item 2, 2026-11-15; the compiler's public door to them
  * all, {@code Compiler.programFacts}, went with C5-J's last round, A3, once

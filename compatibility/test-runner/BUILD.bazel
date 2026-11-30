@@ -7,7 +7,8 @@
 # audience that gives them together (EngineProjectAudience) -- and legend-engine's service test runner. Product by the
 # user's ruling D12 ("Yes running engine user tests is product"); testonly still, as each was under core/src/edge_harness,
 # so the move changes no build status (that is its own step, with the guard that holds a shipped artifact's roots).
-# It names the test runner and the shipped edge, never the tests' harness (//compatibility/test-harness names it).
+# Its library names the test runner and the shipped edge, never the tests' harness (//compatibility/test-harness names
+# it, so the other way would be a cycle); its tests (:tests_lib) name the harness, as they did in the core.
 
 load("//tools/java:defs.bzl", "legend_java_library")
 load("//tools/junit:defs.bzl", "junit_test")
