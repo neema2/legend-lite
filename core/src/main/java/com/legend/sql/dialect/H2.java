@@ -1657,10 +1657,10 @@ public class H2 extends AnsiSqlRenderer {
      *  H2's {@code REGEXP_REPLACE} is Java's {@code String.replaceAll} (its replacement Java's, {@code $n} a group, as
      *  Pure's own {@code regexpReplace} reads it) and takes the case as its own flags ({@code 'i'}, {@code 'c'}). The
      *  first match alone is written as MariaDb's arm writes it: the pattern anchored after the shortest prefix,
-     *  {@code ^(?<legendLitePrefix>[\s\S]*?)(pattern)}, replaced by the prefix by its name (so a replacement that begins
-     *  with a digit is no group number: the final audit of B8) and the replacement with its group references moved by
-     *  two -- a literal pattern and replacement; a group past 7, a named group in the replacement and a back-reference
-     *  inside the pattern (its number would move too) refused by name. Until 2026-11-30 the options
+     *  {@code ^([\s\S]*?)(pattern)}, replaced by the prefix ({@code $1}) and the replacement with its group references
+     *  moved by two, a digit that begins the replacement escaped so it joins no group number (Java's {@code \0} is the
+     *  digit; the final audit of B8) -- a literal pattern and replacement; a group past 7, a named group in the
+     *  replacement and a back-reference inside the pattern (its number would move too) refused by name. Until 2026-11-30 the options
      *  reached H2 as its flags, which refuse {@code 'g'} (the edge's {@code parseJSON} failed on every H2 lane, part B's
      *  B8), and a first match replaced every match (PCT's {@code testregexpReplace}: {@code aXX} for {@code aXc}). */
     private SqlWriter regexpReplace(SqlWriter writer, SqlExpr.Call c) {
@@ -1697,7 +1697,11 @@ public class H2 extends AnsiSqlRenderer {
                     i++;
                 }
             }
-            StringBuilder moved = new StringBuilder("${legendLitePrefix}");
+            StringBuilder moved = new StringBuilder("$1");
+            if (!replacement.value().isEmpty() && Character.isDigit(replacement.value().charAt(0))) {
+                // a digit right after $1 would read as part of its group number
+                moved.append('\\');
+            }
             String r = replacement.value();
             for (int i = 0; i < r.length(); i++) {
                 char ch = r.charAt(i);
@@ -1716,8 +1720,7 @@ public class H2 extends AnsiSqlRenderer {
                 }
             }
             writer.append("REGEXP_REPLACE(").expr(a.get(0), 0).append(", ")
-                    .expr(new SqlExpr.StringLit("^(?<legendLitePrefix>[\\s\\S]*?)(" + patternText + ")"), 0)
-                    .append(", ")
+                    .expr(new SqlExpr.StringLit("^([\\s\\S]*?)(" + patternText + ")"), 0).append(", ")
                     .expr(new SqlExpr.StringLit(moved.toString()), 0);
             if (!flags.isEmpty()) {
                 writer.append(", '" + flags + "'");
