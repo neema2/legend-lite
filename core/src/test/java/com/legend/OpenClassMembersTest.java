@@ -139,13 +139,10 @@ class OpenClassMembersTest {
                     "public static java.lang.String marking(com.legend.testplan.BodyDriver$ExecEnv, java.lang.String, boolean)",
                     "public static java.util.List<com.legend.compiler.spec.typed.TypedSpec> letPrefix(com.legend.testplan.TextAsk)",
                     "public static java.util.Map<java.lang.String, java.lang.String> tableReplace(com.legend.testplan.BodyDriver$ExecEnv)",
-                    "public static void restoreMarking(com.legend.testplan.BodyDriver$ExecEnv, java.lang.String)")),
-            // C4 (the closed list of kinds)
-            Map.entry("com.legend.testplan.PlanStyleFacets", Set.of(
-                    "private <init>()",
-                    "public static final java.util.List<java.lang.Class<?>> KINDS",
-                    "public static final java.util.List<java.lang.Class<?>> TWO_FORMS",
-                    "static {}")));
+                    "public static void restoreMarking(com.legend.testplan.BodyDriver$ExecEnv, java.lang.String)"))
+            // (C4, the closed list of kinds, com.legend.edge.PlanStyleFacets: no open class since step 9's S3, 2026-11-30 --
+            // it moved to the edge's own package, where an open line closes; a shrink)
+            );
 
     /** The declared members of {@code c} as {@link #MEMBERS} spells them. */
     static Set<String> membersOf(Class<?> c) {

@@ -139,7 +139,10 @@ exec	base cache diagnostics error execution_plan json result sql values
 # 2026-11-26 (the edition program's step 9, slice 1): DOWN -- diagnostics, exec and testexec removed. The appeals' run
 # side, the recorder and the plan's codec left `edge` for the testonly //core:edge_harness (no layer: core/BUILD.bazel's
 # not_layers), so the shipped edge library reaches no runtime library (G4).
-edge	arrow_ipc base builtin compiler compiler_element_type database door error execution_plan json lineage lite_v1 lowering model parser plan planner platform protocol resolver result setup sql sql_dialect test_plan testdatagen testplan values
+# 2026-11-30 (step 9's S3): DOWN -- test_plan and testplan removed. The SQL-text assert's arm, the test-body door and
+# the printed sides went to the tests' harness (:edge_harness); the facet list came from testplan to the edge; the
+# shipped edge's styles judge no engine text. The shipped edge reaches no library of the test runner.
+edge	arrow_ipc base builtin compiler compiler_element_type database door error execution_plan json lineage lite_v1 lowering model parser plan planner platform protocol resolver result setup sql sql_dialect testdatagen values
 # 2026-11-16 (the P2 checkpoint audit's M2): edge_store_words -- legend-engine's query-store sentences, their own target
 edge_server	base edge edge_store_words execution lite_v1 saved_queries server_lib
 # 2026-11-18 (J40.SavedQueries): edge_store_words reads lite's refusal answer itself (SavedQueries.reshaped moved

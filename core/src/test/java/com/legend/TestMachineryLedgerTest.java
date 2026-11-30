@@ -44,12 +44,17 @@ class TestMachineryLedgerTest {
      *  body. Finish: 0 in {@code core/src/main} (slice S5 moves them to {@code test-runner/}). */
     private static final List<String> RUNNER_PACKAGES = List.of("testplan", "testexec", "testexecutionplan", "test");
     private static final List<String> RUNNER_DOORS = List.of("TestExecution.java", "ExecuteOptions.java");
-    private static final int RUNNER_FILES = 95;
+    // 95 -> 94 (2026-11-30, step 9's S3): testplan/PlanStyleFacets moved to the edge's own package, so the shipped edge
+    // reaches no test-planner class
+    private static final int RUNNER_FILES = 94;
     // 23,255 -> 23,259 (2026-11-30, step 9's S1): testexecutionplan/Failures reads the generator's two refusals by the
     // core's marker (error/RecordedAsAFailedAssert), where the generator implemented the test plan's Failure.Kinded
     // 23,259 -> 23,267 (2026-11-30, step 9's S8): the test runner's own statement labels, BODY and LET, declared in
     // testexec/TestRun where exec's closed enum named them; and its effect steps marked as the body's there
-    private static final int RUNNER_LINES = 23_267;
+    // 23,267 -> 23,206 (2026-11-30, step 9's S3): PlanStyleFacets' 71 lines left with it; testexec/NoEdgeRun gained a
+    // with(forms) for the third audience, a legend-engine project's own tests (+10, the compatibility host forms handed
+    // in, never named)
+    private static final int RUNNER_LINES = 23_206;
 
     /** Count 2: whole files inside the core's own packages that only the test runner or a harness reaches (plan
      *  section 1.3, less the three that stay; measured by bytecode in
@@ -70,16 +75,22 @@ class TestMachineryLedgerTest {
     /** Count 3: the compatibility edge's classes that exist for running tests (plan section 1.4): the SQL-text
      *  assert's arm, the corpus's two dialect hooks, the test-body door. The edge itself stays in the core (decision
      *  D10); these leave it, to {@code compatibility/test-harness} or {@code compatibility/test-runner} (D12). Finish:
-     *  0 (slices S2, S3). */
+     *  0 (slices S2, S3). AT ZERO since S3 (2026-11-30): the list is the names that left, and none may come back; the
+     *  shipped edge's library names no library of the test runner (count 6, tools/deps/CoreLayeringTest). */
     private static final List<String> EDGE_TEST_FACING = List.of(
             "SqlTextVerdicts.java", "SqlTextReferee.java", "Appeal.java", "EdgeEngineTestText.java",
             "ReplayGates.java", "NotAConstant.java", "EngineTextJudgment.java", "UpstreamTestBodies.java",
-            "UpstreamPrints.java", "EngineSubstitutes.java");
+            "UpstreamPrints.java", "EngineSubstitutes.java", "StableScanOrder.java", "RawSqlBoundary.java",
+            "PrintedSides.java");
     // 4,429 -> 4,428 (2026-11-30, step 9's null-cell deletion): UpstreamTestBodies' arm for the deleted node
     // 12 -> 10 files, 4,428 -> 3,609 lines (2026-11-30, step 9's S2, the slice-2 commits of 2026-11-26 re-based): the
     // corpus's two dialect hooks, StableScanOrder and RawSqlBoundary, left for the harness -- counted there (count 4)
-    private static final int EDGE_TEST_FACING_FILES = 10;
-    private static final int EDGE_TEST_FACING_LINES = 3_609;
+    // 10 -> 0 files, 3,609 -> 0 lines (2026-11-30, step 9's S3): the SQL-text assert's arm (seven) and the test-body
+    // door (three) left for the harness -- counted there (count 4). PrintedSides, which step 8's part A added to the
+    // shipped edge on 2026-11-30 after this list was written (the printed sides of a test body's asserts; it implements
+    // the test plan's Extension), left with them and is named here so it cannot come back
+    private static final int EDGE_TEST_FACING_FILES = 0;
+    private static final int EDGE_TEST_FACING_LINES = 0;
 
     /** Count 4: harness and referee code under {@code core/} but outside {@code core/src/main}: the edge's harness
      *  (slice 1's move, 2026-11-26) and the referee's database in core's test tree. Out of the shipped jars already,
@@ -92,8 +103,14 @@ class TestMachineryLedgerTest {
     // count 3 (moved, not added), and HarnessText (88 lines), the harness's own styles over the edge's dialects, which
     // slice 2 wrote (audited 2026-11-26, 0 blockers) and the plan's S2 names, in the order the user agreed on
     // 2026-11-30 ("I think we should get started")
-    private static final int HARNESS_FILES = 20;
-    private static final int HARNESS_LINES = 3_744;
+    // 20 -> 32 files, 3,744 -> 7,693 lines (2026-11-30, step 9's S3): from count 3, the SQL-text assert's arm and the
+    // test-body door (ten files, 3,609 lines: moved, not added); PrintedSides (298), in the shipped edge since step 8's
+    // part A and counted from here; EngineProjectAudience (38), the third audience -- a legend-engine project's own
+    // tests, product code by the user's ruling D12 ("Yes running engine user tests is product"), here beside the door it
+    // reads until S5 gives both compatibility/test-runner, as the plan's S3 says; HarnessText 4 lines (the arm it hands
+    // the edge's styles). S5 takes the count to zero
+    private static final int HARNESS_FILES = 32;
+    private static final int HARNESS_LINES = 7_693;
 
     @Test
     void theTestRunnerInTheCoreOnlyShrinks() throws IOException {
@@ -115,8 +132,13 @@ class TestMachineryLedgerTest {
 
     @Test
     void theEdgesTestFacingClassesOnlyShrink() throws IOException {
-        holds("count 3, the edge's test-facing classes", present(MAIN + "edge/", EDGE_TEST_FACING),
-                EDGE_TEST_FACING_FILES, EDGE_TEST_FACING_LINES);
+        List<Path> back = new ArrayList<>();
+        for (String n : EDGE_TEST_FACING) {
+            if (SourceFiles.has(MAIN + "edge/" + n)) {
+                back.add(SourceFiles.file(MAIN + "edge/" + n));
+            }
+        }
+        holds("count 3, the edge's test-facing classes", back, EDGE_TEST_FACING_FILES, EDGE_TEST_FACING_LINES);
     }
 
     @Test

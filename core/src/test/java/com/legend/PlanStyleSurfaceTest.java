@@ -44,7 +44,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class PlanStyleSurfaceTest {
 
     /** The facet kinds, in order. */
-    static final List<String> KINDS = List.of("com.legend.testplan.EngineTestText", "com.legend.planner.UpstreamPlans",
+    static final List<String> KINDS = List.of("com.legend.planner.UpstreamPlans",
+            // (com.legend.testplan.EngineTestText: gone from the list 2026-11-30 with step 9's S3 -- the shipped edge's
+            // styles judge no engine text, the tests' harness's answer that kind themselves; a shrink)
             // (com.legend.lowering.RelationTexts: gone 2026-11-25 with the facet, stage B's B2b S5c; a shrink)
             "com.legend.lowering.PureOnlyTexts", "com.legend.lowering.ResultEnvelopes");
 
@@ -195,14 +197,14 @@ class PlanStyleSurfaceTest {
 
     @Test
     void theFacetKindsArePinnedInOrder() {
-        List<String> kinds = com.legend.testplan.PlanStyleFacets.KINDS.stream().map(Class::getName).toList();
+        List<String> kinds = com.legend.edge.PlanStyleFacets.KINDS.stream().map(Class::getName).toList();
         assertEquals(KINDS, kinds, "PlanStyleFacets.KINDS: a kind added or moved is listed here with its ruling");
     }
 
     @Test
     void eachTwoFormKindMeetsCriterionA() {
         List<String> breaks = new ArrayList<>();
-        com.legend.testplan.PlanStyleFacets.TWO_FORMS.forEach(k -> breaks.addAll(breaksOfA(k)));
+        com.legend.edge.PlanStyleFacets.TWO_FORMS.forEach(k -> breaks.addAll(breaksOfA(k)));
         assertEquals(new TreeSet<>(TWO_FORM_EXCEPTIONS.keySet()), new TreeSet<>(breaks), "a TWO_FORMS kind breaks"
                 + " criterion (a) (signatures only) beyond its pinned exceptions: move the product's form out of the kind,"
                 + " or rule it here");

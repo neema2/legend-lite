@@ -19,7 +19,9 @@ import com.legend.sql.dialect.SqlDialect;
  * dialect of the database it declares).
  *
  * <p>Each style here is one of {@link PureText}'s in every facet, form and edition ({@code PureText.withDialects}),
- * its DuckDB and Postgres the subclasses below; every other database's dialect is the edge's own.
+ * its DuckDB and Postgres the subclasses below; every other database's dialect is the edge's own. And each judges
+ * legend-engine's SQL text, the arm the harness holds ({@link EdgeEngineTestText}; step 9's S3, 2026-11-30: the
+ * shipped edge's styles judge none).
  */
 public final class HarnessText {
 
@@ -28,10 +30,12 @@ public final class HarnessText {
 
     /** {@link PureText#UPSTREAM} for a test that sends legend-engine's H2 text to DuckDB or Postgres (core's edge
      *  tests of {@code executeInDb} and of the referee's replay). */
-    public static final PlanStyle UPSTREAM = PureText.withDialects(PureText.UPSTREAM, HarnessText::dialect);
+    public static final PlanStyle UPSTREAM = PureText.withDialects(PureText.UPSTREAM, HarnessText::dialect,
+            com.legend.testplan.EngineTestText.class, EdgeEngineTestText.INSTANCE);
 
     /** {@link PureText#ENGINE_TESTS} for the relational corpus's lanes. */
-    public static final PlanStyle ENGINE_TESTS = PureText.withDialects(PureText.ENGINE_TESTS, HarnessText::dialect);
+    public static final PlanStyle ENGINE_TESTS = PureText.withDialects(PureText.ENGINE_TESTS, HarnessText::dialect,
+            com.legend.testplan.EngineTestText.class, EdgeEngineTestText.INSTANCE);
 
     /** The harness's dialect of {@code type}: its own DuckDB and Postgres, the edge's for every other database. */
     public static SqlDialect dialect(DatabaseType type) {

@@ -2167,7 +2167,9 @@ class BodyRouterParityTest {
         // the session is the database the run's style plans for (the audit's J22, 2026-11-17: H2's settings are the
         // style's): the edge's where the run below is handed the edge's style
         boolean edgeStyle = edgeStyle(body);
-        try (Connection c = backend.open(edgeStyle ? com.legend.edge.PureText.UPSTREAM
+        // the edge's style in the tests' harness's dialects: the SQL-text assert's arm is the harness's (step 9's S3,
+        // 2026-11-30: the shipped edge's styles judge no legend-engine SQL text)
+        try (Connection c = backend.open(edgeStyle ? com.legend.edge.HarnessText.UPSTREAM
                 : com.legend.database.PlanStyle.PRODUCT)) {
             try (Statement st = c.createStatement()) {
                 for (String sql : setup) {
@@ -2180,14 +2182,14 @@ class BodyRouterParityTest {
             ExecuteOptions options = (COMPAT.get()
                     ? ExecuteOptions.recording(new com.legend.edge.CompatEdge(recorder,
                             com.legend.executionplan.DataStores.none()), com.legend.executionplan.DataStores.none())
-                            .withStyle(com.legend.edge.PureText.UPSTREAM)
+                            .withStyle(com.legend.edge.HarnessText.UPSTREAM)
                     // a body that binds a plan handle (executionPlan's value, legend-engine's) runs on the edge's
                     // style: the product refuses it by name (D's hook fold, a4ac096b5, 2026-11-16); so does one whose
                     // executeLegendQuery answers legend-engine's result envelope (Phase 6's B5, 2026-11-17: the
                     // product refuses it at LOWER, ResultEnvelopeRefusalTest)
                     : body.contains("meta::pure::executionPlan::executionPlan(")
                             || body.contains("meta::legend::executeLegendQuery(")
-                            ? ExecuteOptions.NONE.withStyle(com.legend.edge.PureText.UPSTREAM)
+                            ? ExecuteOptions.NONE.withStyle(com.legend.edge.HarnessText.UPSTREAM)
                             : ExecuteOptions.NONE).withJudgeMode(judgeFor(body, mode));
             // (typed under the setting of the door whose style the options plan in, as that door types a body: one
             // typed under one setting and planned in another's style is refused since step 6B's slice 7)

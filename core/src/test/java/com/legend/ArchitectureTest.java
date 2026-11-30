@@ -1304,9 +1304,10 @@ final class ArchitectureTest {
             // engine-text hook's answer -- deleted with EngineTestText.gate, A4 of the compatibility program, stage A
             // ratified by the user 2026-11-19; moved down by the user's ruling of 2026-11-19 ~20:45 ("Approved to move
             // guards down"))
-            // the closed facet list, read by the edge's style before it answers a kind (the P2 checkpoint audit's S2,
-            // 2026-11-16): data, a list of classes
-            "testplan.PlanStyleFacets#KINDS", "com.legend.edge.PureText",
+            // (the closed facet list, testplan.PlanStyleFacets#KINDS, read by the edge's style before it answers a kind
+            // (the P2 checkpoint audit's S2, 2026-11-16): no planner entry since step 9's S3, 2026-11-30 -- the list
+            // moved to the edge's own package, edge.PlanStyleFacets, so the edge's read of it reaches no planner; a
+            // shrink)
             // (B17 of the separation census, lowering.RelationTexts#kindType and #pureToString: gone 2026-11-25 with the
             // facet, stage B's B2b S5c -- a relation's toString and toCSV are lite's own texts, ProductRelationText, and
             // a TDS's csv was refused by name (lite's CSV since the ruling of 2026-11-25, S405); the edge's list text, PureListTexts, reads the same pureToString through
@@ -1972,6 +1973,12 @@ final class ArchitectureTest {
             java.util.Map.entry("com.legend.edge.PureListTexts", "FORMAT THE FUNCTION DEFINES"),
             java.util.Map.entry("com.legend.edge.EdgeDateTimeTexts", "CONSTANT"),
             java.util.Map.entry("com.legend.edge.PureText", "DIALECT"),
+            // the tests' render target, the edge's dialects with the corpus's two hooks (the edition program's step 9,
+            // slice 2, 2026-11-26; named here when slice 2 was re-based onto this rule, step 9 of 2026-11-30)
+            java.util.Map.entry("com.legend.edge.HarnessText", "DIALECT"),
+            // the closed list of what a style answers: it names a dialect's settings form among the kinds and writes no
+            // SQL (step 9's S3, 2026-11-30: moved here from testplan, where this rule did not read it)
+            java.util.Map.entry("com.legend.edge.PlanStyleFacets", "FACET LIST: a kind named, no SQL written"),
             java.util.Map.entry("com.legend.edge.EngineDatabaseSettings", "SETTINGS"),
             java.util.Map.entry("com.legend.edge.TestDataRoutes", "TEST DATA"),
             java.util.Map.entry("com.legend.edge.TestDataFetches", "TEST DATA"),
@@ -2031,13 +2038,15 @@ final class ArchitectureTest {
     /** THE EDGE'S DIALECTS OVERRIDE ONLY WHAT IS NAMED HERE, both ways (the top-down audit of step 8's part A,
      *  2026-11-30, finding 3: {@link #noEdgeClassRewritesTheProductsSql} forbids a rewrite pass, but an edge dialect
      *  overriding a render arm -- a Float's text, a cast -- would write presentation SQL with nothing red). Each of
-     *  PureText's dialects subclasses the product's dialect for its database; what it declares is the raw statement's
-     *  spelling (DuckDB, Postgres), legend-engine's H2 scan order on the corpus lanes (DuckDB, {@code EDGE_SQL}'s
-     *  ORDER) and SQLite's refusal of Decimal arithmetic, and nothing else. A new override is named here with its
-     *  reason, or it is the product's. */
+     *  PureText's dialects subclasses the product's dialect for its database; what it declares is SQLite's refusal of
+     *  Decimal arithmetic, and the tests' harness's (HarnessText's: the edition program's step 9, slice 2, 2026-11-26,
+     *  moved them from PureText's; re-pointed here when slice 2 was re-based onto this rule, 2026-11-30) the raw
+     *  statement's spelling (DuckDB, Postgres) and legend-engine's H2 scan order on the corpus lanes (DuckDB,
+     *  {@code EDGE_SQL}'s ORDER), and nothing else. A new override is named here with its reason, or it is the
+     *  product's. */
     private static final java.util.Map<String, java.util.Set<String>> EDGE_DIALECT_OVERRIDES = java.util.Map.of(
-            "com.legend.edge.PureText$DuckDb", java.util.Set.of("raw", "scanOrderPasses"),
-            "com.legend.edge.PureText$Postgres", java.util.Set.of("raw"),
+            "com.legend.edge.HarnessText$DuckDb", java.util.Set.of("raw", "scanOrderPasses"),
+            "com.legend.edge.HarnessText$Postgres", java.util.Set.of("raw"),
             "com.legend.edge.PureText$SQLite", java.util.Set.of("refusesDecimalArithmetic"));
 
     @Test
@@ -2890,7 +2899,7 @@ final class ArchitectureTest {
 
     /**
      * ONLY THE EDGE IMPLEMENTS A STYLE'S FACET (the terminal-hook criteria, the orchestrator's ruling relayed to E-SQL,
-     * 2026-11-17): every kind of the closed list ({@code testplan.PlanStyleFacets.KINDS}: {@code planner.UpstreamPlans},
+     * 2026-11-17): every kind of the closed list ({@code edge.PlanStyleFacets.KINDS}: {@code planner.UpstreamPlans},
      * {@code testplan.EngineTestText}) is a product hook whose types are the product's, which the product's style refuses
      * by name ({@code PlanStyle.PRODUCT.facet}, pinned by {@code EdgeSpellingHookTest}), and which only
      * {@code com.legend.edge} implements -- this rule, held over the hosts' doors as {@link #hostDoorRules}' rows
@@ -5474,7 +5483,7 @@ final class ArchitectureTest {
         java.util.List<String> out = new java.util.ArrayList<>();
         for (com.tngtech.archunit.core.domain.JavaClass c : classes) {
             // and each test-planning facet's implementer (W9's judge half, 2026-11-16: the facets are the edge's)
-            boolean facet = com.legend.testplan.PlanStyleFacets.KINDS.stream().anyMatch(c::isAssignableTo);
+            boolean facet = FACET_KINDS.stream().anyMatch(c::isAssignableTo);
             // (its EngineTextDialect clause went 2026-11-19 with the interface: A2 of the compatibility program, stage
             // A ratified by the user 2026-11-19, CP-4) (a guard moving down only: approved by the user 2026-11-19
             // ~20:45 ("Approved to move guards down"))
@@ -5523,7 +5532,15 @@ final class ArchitectureTest {
     record HostDoorRule(String name, java.util.function.Consumer<JavaClasses> check, Class<?> planted) {
     }
 
-    /** The test-planning facets' planted host implementers, one per kind of {@code PlanStyleFacets.KINDS} (the relation
+    /** EVERY FACET A STYLE ANSWERS, the rules' list: the shipped edge's ({@code edge.PlanStyleFacets.KINDS}) and the
+     *  tests' harness's SQL-text assert arm, {@code testplan.EngineTestText} -- which left KINDS with step 9's S3
+     *  (2026-11-30: the shipped edge's styles judge no legend-engine SQL text; the harness's styles answer it,
+     *  {@code PureText.withDialects}) and is still a facet only the edge's package may implement. */
+    static final java.util.List<Class<?>> FACET_KINDS = java.util.stream.Stream.concat(
+            com.legend.edge.PlanStyleFacets.KINDS.stream(), java.util.stream.Stream.of(com.legend.testplan.EngineTestText.class))
+            .toList();
+
+    /** The test-planning facets' planted host implementers, one per kind of {@link #FACET_KINDS} (the relation
      *  text's gone 2026-11-25 with its facet, stage B's B2b S5c; a shrink). */
     private static final java.util.Map<Class<?>, Class<?>> FACET_PLANTS = java.util.Map.of(
             com.legend.planner.UpstreamPlans.class, planner.PlantedHostDoors.Facet.class,
@@ -5547,7 +5564,7 @@ final class ArchitectureTest {
                 planner.PlantedHostEdgeReach.class));
         out.add(new HostDoorRule("dialectsAreTheProductsOrTheEdges", DIALECTS_ARE_THE_PRODUCTS_OR_THE_EDGES::check,
                 planner.PlantedHostDoors.Dialect.class));
-        for (Class<?> kind : com.legend.testplan.PlanStyleFacets.KINDS) {
+        for (Class<?> kind : FACET_KINDS) {
             Class<?> planted = FACET_PLANTS.get(kind);
             if (planted == null) {
                 throw new IllegalStateException("a facet kind with no planted host implementer: " + kind.getName());
@@ -5640,7 +5657,7 @@ final class ArchitectureTest {
         // (the audit of 8477c703: the rule read direct dependencies alone, and named no call)
         return judge
             .should().transitivelyDependOnClassesThat().resideInAPackage("com.legend.edge..")
-            .orShould().transitivelyDependOnClassesThat().haveFullyQualifiedName("com.legend.testplan.PlanStyleFacets")
+            .orShould().transitivelyDependOnClassesThat().haveFullyQualifiedName("com.legend.edge.PlanStyleFacets")
             .orShould().callMethodWhere(com.tngtech.archunit.base.DescribedPredicate.describe(
                     "a plan style asked for a facet or a two-form table",
                     (com.tngtech.archunit.core.domain.JavaMethodCall call) ->
@@ -5665,7 +5682,7 @@ final class ArchitectureTest {
     /** A class that names a style's two-form table, as a database judge class must not. */
     static final class PlantedStyleReach {
         static Class<?> styles() {
-            return com.legend.testplan.PlanStyleFacets.class;
+            return com.legend.edge.PlanStyleFacets.class;
         }
     }
 }

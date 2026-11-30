@@ -110,22 +110,21 @@ public final class PureText {
 
 
 
-        /** The closed list's kinds ({@code testplan.PlanStyleFacets.KINDS}), each the edge's own; any other by name. */
+        /** No: the shipped edge judges no engine text (step 9's S3, 2026-11-30): the SQL-text assert is the tests'
+         *  harness's, whose styles answer it ({@link #withDialects}); under this style such an assert takes the
+         *  ordinary path, where its upstream text native is refused by name at lowering. */
         @Override
         public boolean judgesEngineText() {
-            return true;
+            return false;
         }
 
         @Override
         public <F> F facet(Class<F> kind) {
             // the closed list first (the P2 checkpoint audit's S2, 2026-11-16): a kind outside it is refused by name
             // before any answer, so an answer added below without its declaration is unreachable
-            if (!com.legend.testplan.PlanStyleFacets.KINDS.contains(kind)) {
+            if (!PlanStyleFacets.KINDS.contains(kind)) {
                 throw new com.legend.error.NotImplementedException("the test-planning facet " + kind.getName()
-                        + " is none of the declared kinds (com.legend.testplan.PlanStyleFacets.KINDS)");
-            }
-            if (kind == com.legend.testplan.EngineTestText.class) {
-                return kind.cast(EdgeEngineTestText.INSTANCE);
+                        + " is none of the declared kinds (com.legend.edge.PlanStyleFacets.KINDS)");
             }
             if (kind == com.legend.planner.UpstreamPlans.class) {
                 return kind.cast(EnginePlans.FACET);
@@ -140,7 +139,7 @@ public final class PureText {
                 return kind.cast(EngineResultEnvelopes.INSTANCE);
             }
             throw new com.legend.error.NotImplementedException("the test-planning facet " + kind.getName()
-                    + " is none of the declared kinds (com.legend.testplan.PlanStyleFacets.KINDS)");
+                    + " is none of the declared kinds (com.legend.edge.PlanStyleFacets.KINDS)");
         }
 
         @Override
@@ -195,7 +194,7 @@ public final class PureText {
                 return kind.cast(PureTable.DOOR);
             }
             throw new com.legend.error.NotImplementedException("the two-form kind " + kind.getName()
-                    + " is none of the declared kinds (com.legend.testplan.PlanStyleFacets.TWO_FORMS)");
+                    + " is none of the declared kinds (com.legend.edge.PlanStyleFacets.TWO_FORMS)");
         }
 
 
@@ -396,12 +395,18 @@ public final class PureText {
      *  another database, its scan order made explicit) are test machinery, so the harness hands the planner subclasses
      *  of the dialects below that add them, and no style of this class reaches them. Its one caller is
      *  {@code HarnessText}, held by {@code PlanStyleSurfaceTest.onlyTheHarnessMakesAStyleWithItsDialects} (the outside
-     *  audit's finding 1: package-private alone admits every class of this package, the shipped ones too). */
-    static PlanStyle withDialects(PlanStyle base, java.util.function.Function<DatabaseType, SqlDialect> dialects) {
+     *  audit's finding 1: package-private alone admits every class of this package, the shipped ones too). The style
+     *  judges legend-engine's SQL text, answering {@code testKind}, the test planner's facet for it, with
+     *  {@code testAnswer}, the harness's arm (step 9's S3, 2026-11-30: the shipped edge's styles judge none, and the edge
+     *  names no type of the test planner). */
+    static <T> PlanStyle withDialects(PlanStyle base, java.util.function.Function<DatabaseType, SqlDialect> dialects,
+            Class<T> testKind, T testAnswer) {
         if (base != UPSTREAM && base != ENGINE_TESTS) {
             throw new IllegalArgumentException("the harness's dialects are handed over UPSTREAM or ENGINE_TESTS");
         }
-        return new Redialected(base, java.util.Objects.requireNonNull(dialects, "the harness's dialects"));
+        return new Redialected(base, java.util.Objects.requireNonNull(dialects, "the harness's dialects"),
+                java.util.Objects.requireNonNull(testKind, "the test planner's facet"),
+                java.util.Objects.requireNonNull(testAnswer, "the harness's arm"));
     }
 
     /** What {@link #withDialects} makes, and the edge's too ({@link #isEdgeStyle} knows it by this class where the
@@ -414,9 +419,16 @@ public final class PureText {
 
         private final java.util.function.Function<DatabaseType, SqlDialect> dialects;
 
-        private Redialected(PlanStyle base, java.util.function.Function<DatabaseType, SqlDialect> dialects) {
+        private final Class<?> testKind;
+
+        private final Object testAnswer;
+
+        private Redialected(PlanStyle base, java.util.function.Function<DatabaseType, SqlDialect> dialects,
+                Class<?> testKind, Object testAnswer) {
             this.base = base;
             this.dialects = dialects;
+            this.testKind = testKind;
+            this.testAnswer = testAnswer;
         }
 
         @Override
@@ -424,9 +436,10 @@ public final class PureText {
             return dialects.apply(type);
         }
 
+        /** Yes: the harness's arm judges it ({@link #withDialects}). */
         @Override
         public boolean judgesEngineText() {
-            return base.judgesEngineText();
+            return true;
         }
 
         @Override
@@ -444,14 +457,15 @@ public final class PureText {
             return base.graphKeyString(value);
         }
 
+        /** The harness's arm for the test planner's facet; every declared kind the edge's. */
         @Override
         public <F> F facet(Class<F> kind) {
-            return base.facet(kind);
+            return kind == testKind ? kind.cast(testAnswer) : base.facet(kind);
         }
 
         @Override
         public <F> F facet(Class<F> kind, java.util.function.Supplier<? extends RuntimeException> refusal) {
-            return base.facet(kind, refusal);
+            return kind == testKind ? kind.cast(testAnswer) : base.facet(kind, refusal);
         }
 
         @Override

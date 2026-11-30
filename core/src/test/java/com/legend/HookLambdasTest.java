@@ -235,7 +235,9 @@ class HookLambdasTest {
      *  ("Approved to move guards down")). */
     static Set<String> facetHooks() {
         Set<String> out = new TreeSet<>();
-        com.legend.testplan.PlanStyleFacets.KINDS.forEach(c -> out.add(c.getName()));
+        // every facet kind, the tests' harness's SQL-text arm included (step 9's S3, 2026-11-30: off the shipped
+        // edge's list, still a hook; ArchitectureTest.FACET_KINDS)
+        ArchitectureTest.FACET_KINDS.forEach(c -> out.add(c.getName()));
         out.add(com.legend.testplan.TextCollector.class.getName());
         return out;
     }
@@ -270,8 +272,8 @@ class HookLambdasTest {
     static Set<String> hookTypes() {
         Set<String> out = new TreeSet<>();
         HookRulingTest.RULED.keySet().forEach(c -> out.add(c.getName()));
-        com.legend.testplan.PlanStyleFacets.KINDS.forEach(c -> out.add(c.getName()));
-        com.legend.testplan.PlanStyleFacets.TWO_FORMS.forEach(c -> out.add(c.getName()));
+        ArchitectureTest.FACET_KINDS.forEach(c -> out.add(c.getName()));
+        com.legend.edge.PlanStyleFacets.TWO_FORMS.forEach(c -> out.add(c.getName()));
         RUN_FORMS.forEach(c -> out.add(c.getName()));
         out.add(PlanStyle.class.getName());
         return out;

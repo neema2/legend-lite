@@ -94,10 +94,10 @@ class CoreLayeringTest {
 
     /** Count 6 of step 9's ledger (docs/records/step-9-PLAN-2026-11-28.md, section 3): the core libraries outside the
      *  test runner whose listed layers name one of its libraries. 1 since S1 (2026-11-30: testdatagen's tie to test_plan
-     *  cut, lite_v1's unused testdatagen dropped): {@code edge}, through test_plan and testplan, which S3 cuts. It goes
-     *  DOWN in the change that lowers it, and up only on the user's own word, quoted beside it. Counted from
-     *  core-layers.txt, which the test above holds to what Bazel resolves. */
-    private static final int CORE_LIBRARIES_NAMING_THE_TEST_RUNNER = 1;
+     *  cut, lite_v1's unused testdatagen dropped): {@code edge}, through test_plan and testplan. 0 since S3
+     *  (2026-11-30): the shipped edge's test-facing classes went to the harness. It goes up only on the user's own
+     *  word, quoted beside it. Counted from core-layers.txt, which the test above holds to what Bazel resolves. */
+    private static final int CORE_LIBRARIES_NAMING_THE_TEST_RUNNER = 0;
 
     @Test
     void noCoreLibraryOutsideTheTestRunnerNamesIt_butTheCounted() throws IOException {

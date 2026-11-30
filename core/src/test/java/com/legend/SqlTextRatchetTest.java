@@ -11,6 +11,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.regex.Matcher;
@@ -161,34 +162,39 @@ class SqlTextRatchetTest {
 
     @Test
     void sqlTextOutsideTheDialectLayerOnlyShrinks() throws IOException {
-        String root = "core/src/main/java/com/legend";
         Map<String, Integer> actual = new TreeMap<>();
         int scanned = 0;
-        try (Stream<Path> s = SourceFiles.under(root).stream()) {
-            for (Path p : s.filter(f -> f.toString().endsWith(".java"))
-                    .toList()) {
-                String rel = SourceFiles.rel(root, p).substring(1);
-                // the dialect layer, and the edge's own dialects: legend-engine's text printers (EngineStyle*) moved
-                // from sql/dialect to com.legend.edge (2026-11-13, phase D's O3) and are dialects still
-                // and legend-engine's H2 text translation, moved from sql/dialect to the edge (Phase 6's B4 (ii), 2026-11-17)
-                // (RawSqlBoundary left these sources for the edge's test harness, 2026-11-26, the edition program's step
-                // 9, slice 2: its exemption went with it)
-                if (rel.startsWith("sql/dialect/") || rel.matches("edge/EngineStyle\\w+\\.java")) {
-                    continue;
-                }
-                scanned++;
-                String src = stripComments(Files.readString(p));
-                int n = 0;
-                Matcher m = LITERAL.matcher(src);
-                while (m.find()) {
-                    String lit = m.group();
-                    if (!lit.contains("::") && SQL_SHAPE.matcher(lit)
-                            .find()) {
-                        n++;
+        // the product's sources and the tests' harness's (step 9's S3, 2026-11-30: the scan reads where a row's file
+        // stands -- SqlTextReferee left the edge's product sources for the harness and its row went with it; a row is
+        // never dropped because its file left the scan)
+        for (String root : List.of("core/src/main/java/com/legend", "core/src/edge_harness/java/com/legend")) {
+            try (Stream<Path> s = SourceFiles.under(root).stream()) {
+                for (Path p : s.filter(f -> f.toString().endsWith(".java"))
+                        .toList()) {
+                    String rel = SourceFiles.rel(root, p).substring(1);
+                    // the dialect layer, and the edge's own dialects: legend-engine's text printers (EngineStyle*) moved
+                    // from sql/dialect to com.legend.edge (2026-11-13, phase D's O3) and are dialects still
+                    // and legend-engine's H2 text translation, moved from sql/dialect to the edge (Phase 6's B4 (ii), 2026-11-17)
+                    // and to the edge's test harness with the edition program's step 9, slice 2 (2026-11-26): a dialect's
+                    // hook still, read where it stands since step 9's S3 (2026-11-30)
+                    if (rel.startsWith("sql/dialect/") || rel.matches("edge/EngineStyle\\w+\\.java")
+                            || rel.equals("edge/RawSqlBoundary.java")) {
+                        continue;
                     }
-                }
-                if (n > 0) {
-                    actual.put(rel, n);
+                    scanned++;
+                    String src = stripComments(Files.readString(p));
+                    int n = 0;
+                    Matcher m = LITERAL.matcher(src);
+                    while (m.find()) {
+                        String lit = m.group();
+                        if (!lit.contains("::") && SQL_SHAPE.matcher(lit)
+                                .find()) {
+                            n++;
+                        }
+                    }
+                    if (n > 0) {
+                        actual.put(rel, n);
+                    }
                 }
             }
         }

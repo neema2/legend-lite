@@ -23,13 +23,23 @@ import java.util.function.Function;
  */
 public final class NoEdgeRun implements EdgeRun {
 
-    /** Lite's runs: no appeal is heard. */
-    public static final NoEdgeRun NONE = new NoEdgeRun();
+    /** Lite's runs: no appeal is heard, lite's host forms. */
+    public static final NoEdgeRun NONE = new NoEdgeRun(LiteHostForms.STRICT);
 
     private static final String WHY = "needs the compatibility edge's run (com.legend.edge): lite's own rules hear no"
             + " appeal and judge no engine text";
 
-    private NoEdgeRun() {
+    /** The host forms the run's asserts are judged by. */
+    private final HostForms forms;
+
+    private NoEdgeRun(HostForms forms) {
+        this.forms = java.util.Objects.requireNonNull(forms, "the run's host forms");
+    }
+
+    /** A run that hears no appeal, its asserts judged by {@code forms} (step 9's S3, 2026-11-30; the plan's section
+     *  0d.3): a legend-engine project's own tests run with the compatibility host forms, no referee and no appeal. */
+    public static NoEdgeRun with(HostForms forms) {
+        return new NoEdgeRun(forms);
     }
 
     @Override
@@ -37,11 +47,11 @@ public final class NoEdgeRun implements EdgeRun {
         if (!plan.extensionsByVerdict().isEmpty()) {
             throw new NotImplementedException("a test plan naming the compatibility edge's appeals " + WHY);
         }
-        return new Hearing(callers);
+        return new Hearing(callers, forms);
     }
 
     /** A run that hears no appeal: the caller's listener as it is. */
-    private record Hearing(@Nullable AssertListener listener) implements EdgeHearing {
+    private record Hearing(@Nullable AssertListener listener, HostForms forms) implements EdgeHearing {
 
         @Override
         public TypedSide judged(HostJudgment.EdgeJudged j, List<TypedSide> sides, boolean messaged) {
@@ -74,8 +84,8 @@ public final class NoEdgeRun implements EdgeRun {
 
         @Override
         public HostForms hostForms() {
-            // lite's own runs: a Float compared exactly (S15), a caught error in lite's words
-            return LiteHostForms.STRICT;
+            // the run's: lite's own runs a Float compared exactly (S15), a caught error in lite's words
+            return forms;
         }
 
         @Override

@@ -368,7 +368,15 @@ class EdgeOnlyMembersTest {
             Map.entry("com.legend.testexecutionplan.RecordJson#side(com.legend.testexecutionplan.TestPlan$Side)",
                     "2026-11-18: a half of lite's own test-plan record codec"),
             Map.entry("com.legend.testexecutionplan.RecordJson#sideShape(com.legend.testexecutionplan.SideShape)",
-                    "2026-11-18: a half of lite's own test-plan record codec"));
+                    "2026-11-18: a half of lite's own test-plan record codec"),
+            // step 9's S3 (2026-11-30): the test door's options take a plan style -- the test runner's own API (a
+            // product feature, the user's D12: "Yes running engine user tests is product"), its first caller in a
+            // main jar the third audience, a legend-engine project's own tests (edge.EngineProjectAudience); the
+            // core's own tests and the corpus call it from the tests' trees
+            Map.entry("com.legend.ExecuteOptions#withStyle(com.legend.database.PlanStyle)",
+                    "2026-11-30: the test door's options in a plan style, the test runner's API an audience reads"),
+            Map.entry("com.legend.testplan.PlanningOptions#withStyle(com.legend.database.PlanStyle)",
+                    "2026-11-30: the test planner's options in a plan style, ExecuteOptions#withStyle's one step"));
             // (testplan.JudgePlans$PlannedSide#root(): the product reads it too since 2026-11-28, the edition program's
             // step 8 -- JudgePlans carries a side's root where it plans a side a door took a print off, "the print
             // rule" -- no longer the edge's alone, so its pin is deleted: a shrink)

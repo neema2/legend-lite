@@ -5,7 +5,7 @@ package com.legend;
 
 import com.legend.database.PlanStyle;
 import com.legend.error.NotImplementedException;
-import com.legend.testplan.PlanStyleFacets;
+import com.legend.edge.PlanStyleFacets;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
