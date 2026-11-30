@@ -1916,12 +1916,18 @@ class JavaEvalLedgerTest {
                             "EdgeCodec.java",
                             "EffectTexts.java",
                             "EqualToJson.java",
+                            // the harness's styles over the edge's dialects, and the corpus's two dialect hooks
+                            // (2026-11-30, step 9's S2, slice 2 of 2026-11-26 re-based: they left core/src/main for
+                            // this folder, and are registered where they landed)
+                            "HarnessText.java",
                             "PlannedAppeals.java",
                             "RawLedger.java",
+                            "RawSqlBoundary.java",
                             "RefereeLoad.java",
                             "ServiceTestRunner.java",
                             "SqlReplayReferee.java",
                             "SqlTextRuns.java",
+                            "StableScanOrder.java",
                             "TdsObjectsWriter.java"),
                     // THE COMPATIBILITY EDGE (phase D; registered 2026-11-15, the D part 1 audit's S6: it had escaped
                     // the registers since D1.0b): upstream's spellings, routes and texts over the product -- parse,
