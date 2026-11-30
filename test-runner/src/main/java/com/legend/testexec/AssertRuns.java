@@ -18,12 +18,12 @@ final class AssertRuns {
 
 
     private static void familyEntered(String family) {
-        com.legend.diagnostics.VerdictCensus.sqlFamily(family);
+        com.legend.testexecutionplan.VerdictCensus.sqlFamily(family);
     }
 
     /** The equality arm's census route, as {@link #adjudicate} counts it once the engine-text arm answered. */
     private static void sqlTextRouted(String family) {
-        com.legend.diagnostics.VerdictCensus.sqlRoute(family, "sql-text");
+        com.legend.testexecutionplan.VerdictCensus.sqlRoute(family, "sql-text");
     }
 
     /** The census at a planned assert's turn: its family, counted before any side runs (as {@link #adjudicate}
@@ -49,7 +49,7 @@ final class AssertRuns {
 
     private static @com.legend.base.Nullable TypedSide judgedOrFellThrough(@com.legend.base.Nullable TypedSide v) {
         if (v == null) {
-            com.legend.diagnostics.VerdictCensus.sqlFellThrough();
+            com.legend.testexecutionplan.VerdictCensus.sqlFellThrough();
         }
         return v;
     }
@@ -86,7 +86,7 @@ final class AssertRuns {
             enter(a);
             return judged.get();
         }
-        com.legend.diagnostics.VerdictCensus.sqlEnter();
+        com.legend.testexecutionplan.VerdictCensus.sqlEnter();
         boolean settled = false;
         try {
             enter(a);
@@ -98,7 +98,7 @@ final class AssertRuns {
             return v;
         } catch (com.legend.error.AssertFailed | com.legend.error.DataError e) {
             settled = true;
-            com.legend.diagnostics.VerdictCensus.sqlRaised();
+            com.legend.testexecutionplan.VerdictCensus.sqlRaised();
             if (e instanceof com.legend.error.AssertFailed af && af.unjudgedReason() != null) {
                 listener.unjudged(a.listenerName(), af.unjudgedReason());
             }
@@ -106,7 +106,7 @@ final class AssertRuns {
             throw e;
         } finally {
             if (!settled) {
-                com.legend.diagnostics.VerdictCensus.sqlRaised();
+                com.legend.testexecutionplan.VerdictCensus.sqlRaised();
             }
         }
     }
@@ -119,7 +119,7 @@ final class AssertRuns {
             com.legend.testexecutionplan.HostJudgment.AssertError ae, List<Object> row,
             com.legend.testexecutionplan.@com.legend.base.Nullable AssertListener listener) {
         reported(a, listener, () -> {
-            com.legend.diagnostics.VerdictCensus.sqlJudgedInDatabase(a.name());
+            com.legend.testexecutionplan.VerdictCensus.sqlJudgedInDatabase(a.name());
             DatabaseVerdicts.errorOfRow(ae, row);
             return com.legend.testexecutionplan.Verdicts.ok();
         });

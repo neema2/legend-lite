@@ -187,7 +187,7 @@ public final class RootLoops {
                         case RootLoop.Judged j -> {
                             // a verdict decided at planning, counted at its turn as a row is at its judgment
                             // (DatabaseVerdicts): never at planning (J39, 2026-11-18)
-                            com.legend.diagnostics.VerdictCensus.sqlJudgedInDatabase(r.listenerName());
+                            com.legend.testexecutionplan.VerdictCensus.sqlJudgedInDatabase(r.listenerName());
                             spoke = true;
                         }
                         case RootLoop.Decided d -> {
@@ -201,9 +201,9 @@ public final class RootLoops {
                             // agreement counts (the slice 3 follow-up audit, 2026-11-08: counted twice)
                             if (messages && raised instanceof com.legend.error.AssertFailed af
                                     && af.unjudgedReason() != null) {
-                                com.legend.diagnostics.VerdictCensus.sqlUnjudged(family(r.listenerName()), af.unjudgedReason());
+                                com.legend.testexecutionplan.VerdictCensus.sqlUnjudged(family(r.listenerName()), af.unjudgedReason());
                             } else if (messages && !spoke && !d.reported()) {
-                                com.legend.diagnostics.VerdictCensus.sqlRaisedAt(family(r.listenerName()));
+                                com.legend.testexecutionplan.VerdictCensus.sqlRaisedAt(family(r.listenerName()));
                             }
                             throw raised;
                         }

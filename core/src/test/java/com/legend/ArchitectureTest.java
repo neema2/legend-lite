@@ -3303,17 +3303,20 @@ final class ArchitectureTest {
         // there 2026-11-17 (the edge audit's K16 -- the four rows named members CanonicalDivergence no longer had, so
         // the rule read nothing for them); Appeals#listenerNow, Appeals#hold, SqlTextVerdicts#declinedNow and
         // #declinedTo gone from the product with the referee's move to the edge (census C2, 2026-11-17), their rows with
-        // them
+        // them; VerdictCensus's rows re-pointed, not re-valued, when it left the core's diagnostics for the test plan's
+        // library (2026-11-30, step 9)
         java.util.Set<String> told = java.util.Set.of("com.legend.testexecutionplan.AssertListener",
                 "com.legend.testexec.EdgeRun", "com.legend.testexec.EdgeHearing",
                 "com.legend.testexecutionplan.Edge#seeded", "com.legend.testexecutionplan.Edge#effectRan",
-                "com.legend.diagnostics.VerdictCensus#sqlUnjudged", "com.legend.diagnostics.VerdictCensus#sqlRaised",
-                "com.legend.diagnostics.VerdictCensus#sqlRaisedAt", "com.legend.diagnostics.VerdictCensus#sqlEnter",
+                "com.legend.testexecutionplan.VerdictCensus#sqlUnjudged",
+                "com.legend.testexecutionplan.VerdictCensus#sqlRaised",
+                "com.legend.testexecutionplan.VerdictCensus#sqlRaisedAt",
+                "com.legend.testexecutionplan.VerdictCensus#sqlEnter",
                 // the census's other run-time counters (the review of 11de9ae229, 2026-11-18: the K16 repoint renamed
                 // the list without re-measuring it -- planning calls these two, which VerdictCensus's own javadoc puts
                 // at the run)
-                "com.legend.diagnostics.VerdictCensus#sqlJudgedInDatabase",
-                "com.legend.diagnostics.VerdictCensus#sqlFellThrough");
+                "com.legend.testexecutionplan.VerdictCensus#sqlJudgedInDatabase",
+                "com.legend.testexecutionplan.VerdictCensus#sqlFellThrough");
         // THE PLANNING TELLS STANDING (measured 2026-11-18, when the two counters joined the list): each exact, reported
         // to the orchestrator, who ruled (b): the counts move to the run (J39, F's); a new one fails here; counted as the
         // audit's line J39 (EdgeAuditOpenTest). 5 -> 0 on train 12 f2fe8b3e91 (2026-11-18, F's J39, 3a28d39b28..
@@ -4677,9 +4680,10 @@ final class ArchitectureTest {
             // observer, none in the product, a test harness's installed (com.legend.leansql.QueryCaptureListener)
             java.util.Map.entry("com.legend.planner.PlanningObserver$Installed.OBSERVER", StaticKind.MEASUREMENT),
             java.util.Map.entry("com.legend.base.Attribution.LABEL", StaticKind.MEASUREMENT),
-            java.util.Map.entry("com.legend.diagnostics.VerdictCensus.CURRENT_FAMILY", StaticKind.MEASUREMENT),
-            java.util.Map.entry("com.legend.diagnostics.VerdictCensus.SQL_CENSUS", StaticKind.MEASUREMENT),
-            java.util.Map.entry("com.legend.diagnostics.VerdictCensus.CHANNEL_SEEN", StaticKind.MEASUREMENT),
+            // (VerdictCensus's three, re-pointed 2026-11-30, step 9: the core's diagnostics until then)
+            java.util.Map.entry("com.legend.testexecutionplan.VerdictCensus.CURRENT_FAMILY", StaticKind.MEASUREMENT),
+            java.util.Map.entry("com.legend.testexecutionplan.VerdictCensus.SQL_CENSUS", StaticKind.MEASUREMENT),
+            java.util.Map.entry("com.legend.testexecutionplan.VerdictCensus.CHANNEL_SEEN", StaticKind.MEASUREMENT),
             java.util.Map.entry("com.legend.testexec.CanonicalDivergence.SAMPLES", StaticKind.MEASUREMENT),
             java.util.Map.entry("com.legend.testexec.CanonicalDivergence.DISAGREE_SAMPLES", StaticKind.MEASUREMENT),
             java.util.Map.entry("com.legend.testexec.CanonicalDivergence.V7_FORMS", StaticKind.MEASUREMENT),

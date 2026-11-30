@@ -1211,7 +1211,7 @@ public final class DatabaseJudge {
         if (typed == null) {
             return unjudged(name, "json: a side with no typed value column");
         }
-        com.legend.diagnostics.VerdictCensus.sqlRoute(name, "json-typed");
+        com.legend.testexecutionplan.VerdictCensus.sqlRoute(name, "json-typed");
         return runTyped(name, typed, new com.legend.testexecutionplan.RootLoop.Report(unordered
                 ? com.legend.testexecutionplan.RootLoop.Family.JSON_UNORDERED_ROOT
                 : com.legend.testexecutionplan.RootLoop.Family.JSON, true, null, null, null, -1), ja.on(env));

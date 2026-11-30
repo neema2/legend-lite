@@ -69,14 +69,16 @@ class TestMachineryLedgerTest {
             "lowering/VerdictSql.java", "lowering/HostSideBatch.java",
             "lowering/CanonRider.java", "sql/ScanOrder.java", "sql/JsonKeyOrder.java", "planner/SidePlanner.java",
             "planner/PlanningObserver.java",
-            "result/Collector.java", "diagnostics/VerdictCensus.java", "probe/Shadow.java");
+            "result/Collector.java", "probe/Shadow.java");
     // 20 -> 19 files, 4,220 -> 4,187 lines (2026-11-30, step 9's null-cell deletion, plan section 0d.4): the test-only
     // node TypedNullCell deleted, its maker writing a String literal of the marker it lowered to
     // 19 -> 17 files, 4,187 -> 3,984 lines (2026-11-30, step 9's S9): planner/ConnectionLets (106) and
     // planner/ProgramFacts (97) moved to the test planner (testplan/), moved, not deleted; the compiler's effect door
     // asks the effect scan itself
-    private static final int TEST_ONLY_FILES = 17;
-    private static final int TEST_ONLY_LINES = 3_984;
+    // 17 -> 16 files, 3,984 -> 3,854 lines (2026-11-30, step 9, S8's deferral): diagnostics/VerdictCensus (130) moved
+    // to the test plan's library (testexecutionplan/), which both halves of the test runner stand on: moved, not deleted
+    private static final int TEST_ONLY_FILES = 16;
+    private static final int TEST_ONLY_LINES = 3_854;
 
     /** Count 3: the compatibility edge's classes that exist for running tests (plan section 1.4): the SQL-text
      *  assert's arm, the corpus's two dialect hooks, the test-body door. The edge itself stays in the core (decision

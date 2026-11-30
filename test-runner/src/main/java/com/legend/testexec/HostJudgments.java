@@ -393,7 +393,7 @@ final class HostJudgments {
                             + " to a non-tabular result");
         }
         boolean held = com.legend.testexec.TdsCompare.grids(te, ta, j.sortedOrder(), rules);
-        com.legend.diagnostics.VerdictCensus.sqlRoute(j.name(), "grid-pair");
+        com.legend.testexecutionplan.VerdictCensus.sqlRoute(j.name(), "grid-pair");
         if (held != j.wantEqual()) {
             // upstream's words ('\nexpected: %r\nactual:   %r'; assertNotEquals.pure's '%r should not equal %r'), each
             // grid's rows as the database judge frames them (VerdictSql: no row '[]', one row its cells, several in
