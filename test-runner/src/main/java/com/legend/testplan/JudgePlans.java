@@ -18,7 +18,6 @@ import com.legend.testexecutionplan.TypedSide;
 import com.legend.executionplan.ExecutionPlan;
 import com.legend.testexecutionplan.TestPlan;
 import com.legend.lowering.TypedRows;
-import com.legend.lowering.VerdictSql;
 import com.legend.plan.PlanColumns;
 import com.legend.sql.OutputCol;
 import com.legend.sql.SqlQuery;
@@ -280,7 +279,7 @@ public final class JudgePlans {
             // a side that is a UNION ALL read in its branches' order, the order the database judge numbers it by
             // (2026-11-06, the final audit: the two judges read one order)
             case SCALAR, COLLECTION -> new PlannedSide(sideOf(rowsPlan(withFrames(
-                    com.legend.lowering.VerdictSql.inBranchOrder(w.plan()), env), TypedRows.schema(info), env)),
+                    VerdictSql.inBranchOrder(w.plan()), env), TypedRows.schema(info), env)),
                     Kind.VALUES, w, null, root, null);
         };
     }
@@ -423,7 +422,7 @@ public final class JudgePlans {
         }
         // a grid that is a UNION ALL read in its branches' order, the order the database judge numbers it by
         // (2026-11-06, the final audit: the two judges read one order)
-        plan = com.legend.lowering.VerdictSql.inBranchOrder(plan);
+        plan = VerdictSql.inBranchOrder(plan);
         if (assertBoundary) {
             // ASSERT-BOUNDARY determinism (user design, 2026-08-29; the rule of the legacy TDS canon wrap this side
             // no longer rides, kept on the plan path): a grid under assertion is deterministically ordered even when

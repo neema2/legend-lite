@@ -5604,8 +5604,9 @@ final class ArchitectureTest {
     void theDatabaseJudgeReachesNoEdge() {
         // the database judge's classes, by name (their nested classes with them); a literal, so GuardNamesExistTest
         // reads it (S6's round, 2026-11-23: a name handed in went unread)
-        theDatabaseJudgeReachesNoEdgeRule(noClasses().that().haveNameMatching("com\\.legend\\.(lowering\\.VerdictSql|"
-                + "testplan\\.(DatabaseJudge|DatabaseAsserts|VerdictBatch)|testexec\\.(DatabaseVerdicts|RootLoops))(\\$.*)?"))
+        theDatabaseJudgeReachesNoEdgeRule(noClasses().that().haveNameMatching("com\\.legend\\.("
+                // VerdictSql the test planner's since step 9's S10 (2026-11-30; the lowering's until then): a path move
+                + "testplan\\.(DatabaseJudge|DatabaseAsserts|VerdictBatch|VerdictSql)|testexec\\.(DatabaseVerdicts|RootLoops))(\\$.*)?"))
                 .check(CORE_PROD_CLASSES);
     }
 

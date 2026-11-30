@@ -906,65 +906,8 @@ public final class SideEqualities {
         return new SqlType.Decimal(Math.min(38, Math.max(d.precision(), 19 + d.scale())), d.scale());
     }
 
-    /**
-     * A quantified equality judged element by element, TYPED (item 3's S4): {@code judged}'s rows, each element one
-     * {@code {first, second}} struct in the source's order -- {@code first} the PRODUCT's answer whether the
-     * element's two operands are the same ({@code AssertConditions.judgedPairs}; nothing is compared here), {@code second}
-     * the two operands, a {@code {first, second}} struct. The verdict that none fails, and where one does, the FIRST
-     * failing element's zero-based index and its two operands ride the failure. Null where the struct states no
-     * field types.
-     */
-    public static @com.legend.base.Nullable Compared perElement(SqlQuery pairs, Type expectedKind, Type actualKind) {
-        OutputCol valueOut = pairs.outputs().get(0);
-        if (!(valueOut.type() instanceof SqlType.Struct js) || !(fieldOf(js, "second") instanceof SqlType.Struct st)) {
-            return null;
-        }
-        SqlType ft = fieldOf(st, "first");
-        SqlType sdt = fieldOf(st, "second");
-        if (ft == null || sdt == null) {
-            return null;
-        }
-        SqlQuery numbered = SideOrdinal.withOrdinal(pairs);
-        SqlExpr value = SqlExpr.Column.of("__s", numbered.outputs(), valueOut.name());
-        SqlExpr first = SqlExpr.StructGet.of(SqlExpr.StructGet.of(value, "second"), "first");
-        SqlExpr second = SqlExpr.StructGet.of(SqlExpr.StructGet.of(value, "second"), "second");
-        SqlExpr ok = SqlExpr.StructGet.of(value, "first");
-        OutputCol okOut = new OutputCol("__ok", SqlType.Scalar.BOOLEAN, false);
-        OutputCol fOut = new OutputCol("__f", ft, true);
-        OutputCol sOut = new OutputCol("__x", sdt, true);
-        OutputCol rnOut = new OutputCol(RN, SqlType.Scalar.BIGINT, false);
-        List<OutputCol> pe = List.of(okOut, fOut, sOut, rnOut);
-        SqlQuery rows = new SqlSelect(List.of(new SqlSelect.Projection(ok, "__ok", okOut),
-                new SqlSelect.Projection(first, "__f", fOut), new SqlSelect.Projection(second, "__x", sOut),
-                new SqlSelect.Projection(SqlExpr.Column.of("__s", numbered.outputs(), SideOrdinal.ORD), RN, rnOut)),
-                false, new SqlSource.Subselect(numbered, "__s", null), null, List.of(), null, null, List.of(), null,
-                null, pe);
-        // (an element whose comparison answers no value fails: the product's == of two values typed [1] is a plain
-        // equality, NULL where a side holds nothing, and NOT NULL would find no failing element)
-        SqlExpr failingAt = new SqlExpr.Case(List.of(new SqlExpr.Case.When(SqlExpr.Call.of(SqlFn.NOT,
-                VerdictSql.falseWhereNoValue(SqlExpr.Column.of("__pe", pe, "__ok"))),
-                SqlExpr.Column.of("__pe", pe, RN))), null, SqlExpr.Reason.JUDGE);
-        OutputCol fi = new OutputCol("__fi", SqlType.Scalar.BIGINT, true);
-        OutputCol fe = new OutputCol("__fe", ft, true);
-        OutputCol fa = new OutputCol("__fa", sdt, true);
-        SqlSelect b = new SqlSelect(List.of(
-                new SqlSelect.Projection(new SqlAgg.Reducer(SqlAgg.Fn.MIN, List.of(failingAt), false, List.of()),
-                        "__fi", fi),
-                new SqlSelect.Projection(new SqlAgg.Reducer(SqlAgg.Fn.ARG_MIN,
-                        List.of(SqlExpr.Column.of("__pe", pe, "__f"), failingAt), false, List.of()), "__fe", fe),
-                new SqlSelect.Projection(new SqlAgg.Reducer(SqlAgg.Fn.ARG_MIN,
-                        List.of(SqlExpr.Column.of("__pe", pe, "__x"), failingAt), false, List.of()), "__fa", fa)),
-                false, new SqlSource.Table("__pe", "__pe", pe, false, java.util.Map.of(),
-                        com.legend.sql.NameQuoting.BARE), null, List.of(), null, null, List.of(), null, null,
-                List.of(fi, fe, fa));
-        SqlExpr firstFailing = SqlExpr.Column.of("b", b.outputs(), "__fi");
-        return new Compared(List.of(new SqlWith.Cte("__pe", rows)), new SqlSource.Subselect(b, "b", null),
-                SqlExpr.Call.of(SqlFn.IS_NULL, firstFailing), List.of(
-                        new Held(SqlExpr.Column.of("b", b.outputs(), "__fe"), ft, expectedKind, false),
-                        new Held(SqlExpr.Column.of("b", b.outputs(), "__fa"), sdt, actualKind, false),
-                        new Held(SqlExpr.Call.of(SqlFn.MINUS, firstFailing, new SqlExpr.IntLit(1)),
-                                SqlType.Scalar.BIGINT, Type.Primitive.INTEGER, false)));
-    }
+    // (perElement, a quantified equality's verdict element by element: the test planner's since step 9's S10, 2026-11-30,
+    // testplan/VerdictSql -- the elements' comparison is the product's, AssertConditions.judgedPairs)
 
     private static @com.legend.base.Nullable SqlType fieldOf(SqlType.Struct struct, String name) {
         return struct.fields().stream().filter(f -> f.name().equals(name)).map(SqlType.Struct.Field::type).findFirst()

@@ -61,7 +61,7 @@ public final class BodyDriver {
             PlanningOptions options,
             com.legend.testplan.@com.legend.base.Nullable VerdictBatch verdictBatch,
             @com.legend.base.Nullable TextCollector engineText,
-            com.legend.lowering.VerdictSql.@com.legend.base.Nullable FailureMessage failureMessage,
+            VerdictSql.@com.legend.base.Nullable FailureMessage failureMessage,
             BodyDriver.@com.legend.base.Nullable ExecEnv appealOn,
             // the body's verdict ids, one counter shared by every copy of the environment and every planner of the body
             // (the plan-as-data design's step 0, 2026-11-08): planning state, never read at run
@@ -158,7 +158,7 @@ public final class BodyDriver {
         /** The same environment with a caller's failure message for the assert its arm judges (the asserts-as-plan-nodes
          *  program, step 2, 2026-11-04): the database judge's verdict row carries it ({@code DatabaseJudge.runTyped}),
          *  or none. */
-        ExecEnv withFailureMessage(com.legend.lowering.VerdictSql.@com.legend.base.Nullable FailureMessage m) {
+        ExecEnv withFailureMessage(VerdictSql.@com.legend.base.Nullable FailureMessage m) {
             return new ExecEnv(plan, target, options, verdictBatch,
                     engineText, m, appealOn, verdictIds, appeals);
         }
@@ -220,7 +220,7 @@ public final class BodyDriver {
     /** The body's verdict batch: the fusion (flat WITH + UNION ALL), the judge, and the runner that sends each
      * statement as a plan (JudgePlans, step 6). */
     static com.legend.testplan.VerdictBatch newVerdictBatch(ExecEnv env) {
-        return new com.legend.testplan.VerdictBatch(com.legend.lowering.VerdictSql::batch, JudgePlans.runner(env),
+        return new com.legend.testplan.VerdictBatch(VerdictSql::batch, JudgePlans.runner(env),
                 env.verdictIds());
     }
 

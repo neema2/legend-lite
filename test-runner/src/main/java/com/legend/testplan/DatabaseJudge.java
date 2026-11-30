@@ -17,7 +17,7 @@ import java.util.List;
 
 /**
  * THE DATABASE JUDGE (task #27, 2026-09-21 — split out of AssertVerdicts): both sides
- * of an assert are PLANNED, composed by {@link com.legend.lowering.VerdictSql} into one
+ * of an assert are PLANNED, composed by {@link VerdictSql} into one
  * verdict statement (deferred into the body's batch), and the database returns the
  * verdict row. No value is compared in Java here; an undecidable pair is UNJUDGED,
  * named. The router ({@link AssertVerdicts}) classifies the assert and hands the sides
@@ -127,7 +127,7 @@ public final class DatabaseJudge {
             // TYPED (item 3's S4, tables): each grid's rows as typed cells, each by its own declared columns (the
             // user's ruling of 2026-11-03, the host's TdsCompare.grids), compared in order where the actual is
             // sorted, else as a multiset of rows; names or widths that differ false by the schemas
-            var typed = !gridPairArm || cellPool || se == null || sa == null ? null : com.legend.lowering.VerdictSql
+            var typed = !gridPairArm || cellPool || se == null || sa == null ? null : VerdictSql
                     .typedTables(java.util.Objects.requireNonNull(we).plan(), se,
                             java.util.Objects.requireNonNull(wa).plan(), sa, canonicalOrder, wantEqual);
             if (typed == null) {
@@ -307,7 +307,7 @@ public final class DatabaseJudge {
                 ePlan, eKind, atMostOne(expected), aPlan, aKind, atMostOne(actual),
                 (e, a) -> overBound(same, expected, e, actual, a, env), keysOfObjects(eSpec, env),
                 keysOfObjects(aSpec, env));
-        com.legend.lowering.VerdictSql.TypedRow typed = com.legend.lowering.VerdictSql.typed(compared, wantEqual,
+        VerdictSql.TypedRow typed = VerdictSql.typed(compared, wantEqual,
                 true);
         // (a container holding an object: its record lists each keyed instance by its class and keys, as the host
         // judge's does -- the facts that restriction reads ride the report)
@@ -363,11 +363,11 @@ public final class DatabaseJudge {
         com.legend.sql.SqlQuery column;
         if (schema.columns().size() > 1) {
             // a wider grid: its cells row-major, each of its column's kind (the product's flatten), a tagged list
-            column = com.legend.lowering.VerdictSql.gridCells((gridE ? we : wa).plan(), schema);
+            column = VerdictSql.gridCells((gridE ? we : wa).plan(), schema);
             ck = new com.legend.compiler.element.type.Type.ClassType(com.legend.compiler.element.type.PlatformTypes.ANY);
             pk = pk != null ? pk : (gridE ? aSpec : eSpec).info().type();
         } else {
-            column = com.legend.lowering.VerdictSql.gridColumn((gridE ? we : wa).plan(), schema.columns().get(0).name());
+            column = VerdictSql.gridColumn((gridE ? we : wa).plan(), schema.columns().get(0).name());
             ck = schema.columns().get(0).type();
         }
         if (column == null || pk == null) {
@@ -396,7 +396,7 @@ public final class DatabaseJudge {
     /** {@code message}, a caller's failure text, planned as the verdict carries it -- a constant the compiler folds (a
      *  literal, a join of literals), else the one-row relation the database computes -- with the session its row reads
      *  (the body's where it reads no store). */
-    record PlannedMessage(com.legend.lowering.VerdictSql.FailureMessage message, com.legend.executionplan.ExecutionPlan.Target on) {
+    record PlannedMessage(VerdictSql.FailureMessage message, com.legend.executionplan.ExecutionPlan.Target on) {
     }
 
     static PlannedMessage plannedMessage(TypedSpec message, List<TypedSpec> letPrefix,
@@ -404,7 +404,7 @@ public final class DatabaseJudge {
         // a caller's message: a final print, its literals' join the compiler's (a ruled carve-out: Q-S7b, 2026-11-22)
         Object folded = com.legend.compiler.spec.typed.Literals.joined(message, letPrefix);
         if (folded instanceof String s) {
-            return new PlannedMessage(new com.legend.lowering.VerdictSql.FailureMessage(s, null), env.target());
+            return new PlannedMessage(new VerdictSql.FailureMessage(s, null), env.target());
         }
         BodyDriver.PlannedValue pv = BodyDriver.planHostSide(message, letPrefix, specs, env, false, HostSides.Fold.NONE,
                 hook == null ? null : hook::apply);
@@ -413,16 +413,16 @@ public final class DatabaseJudge {
             throw new IllegalStateException("an assert's message planned no side and folds to no String: "
                     + message.getClass().getSimpleName());
         }
-        return new PlannedMessage(new com.legend.lowering.VerdictSql.FailureMessage(null,
-                com.legend.lowering.VerdictSql.firstValueRow(side.plan())),
+        return new PlannedMessage(new VerdictSql.FailureMessage(null,
+                VerdictSql.firstValueRow(side.plan())),
                 side.storeFree() ? env.target() : side.target());
     }
 
     /** A TYPED member deferred on the body's verdict batch (item 3's S4, 2026-11-21): its row and schema, its failure
      *  recorded at run by {@code report} -- a caller's literal message its failure fixed at planning. */
-    static TypedSide runTyped(String name, com.legend.lowering.VerdictSql.TypedRow member,
+    static TypedSide runTyped(String name, VerdictSql.TypedRow member,
             com.legend.testexecutionplan.RootLoop.Report report, BodyDriver.ExecEnv runOn) {
-        com.legend.lowering.VerdictSql.FailureMessage m = runOn.failureMessage();
+        VerdictSql.FailureMessage m = runOn.failureMessage();
         if (m != null) {
             if (m.literal() == null) {
                 throw new IllegalStateException(name + ": a caller's message that reads is the batch's (VerdictBatch"
@@ -561,8 +561,8 @@ public final class DatabaseJudge {
             }
             TypedSpec same = com.legend.compiler.spec.AssertConditions.sameValue(args.get(1).info(), size.info(),
                     !negated, specs);
-            com.legend.lowering.VerdictSql.TypedRow typed = com.legend.lowering.VerdictSql.typedOverValues(
-                    com.legend.lowering.VerdictSql.ValueSide.pair(n.side().plan(), counted.plan(), size.info().type()),
+            VerdictSql.TypedRow typed = VerdictSql.typedOverValues(
+                    VerdictSql.ValueSide.pair(n.side().plan(), counted.plan(), size.info().type()),
                     bound -> com.legend.planner.SidePlanner.over(same, bound, env.plan()));
             if (typed != null) {
                 return runTyped(name, typed, new com.legend.testexecutionplan.RootLoop.Report(
@@ -602,7 +602,7 @@ public final class DatabaseJudge {
         }
         TypedSpec noneOf = com.legend.compiler.spec.AssertConditions.holdsNothing(com.legend.compiler.spec.AssertConditions
                 .boundSide(com.legend.compiler.spec.AssertConditions.ACTUAL, kind, true), specs);
-        com.legend.lowering.VerdictSql.TypedRow typed = com.legend.lowering.VerdictSql.typedEmpty(
+        VerdictSql.TypedRow typed = VerdictSql.typedEmpty(
                 empty == null ? null : java.util.Objects.requireNonNull(empty.side()).plan(), sw.plan(), kind,
                 wantEmpty, graphSide, rk != null, list -> com.legend.planner.SidePlanner.over(noneOf,
                         java.util.Map.of(com.legend.compiler.spec.AssertConditions.ACTUAL, list), env.plan()));
@@ -704,7 +704,7 @@ public final class DatabaseJudge {
                     rows.put(val, one.rows());
                     return com.legend.planner.SidePlanner.overSides(among, values, rows, env.plan());
                 });
-        com.legend.lowering.VerdictSql.TypedRow bound = com.legend.lowering.VerdictSql.typed(compared, !negated, true);
+        VerdictSql.TypedRow bound = VerdictSql.typed(compared, !negated, true);
         // (a membership's record lists each object whole, as the host judge's does)
         return bound == null ? null : runTyped(name, bound, new com.legend.testexecutionplan.RootLoop.Report(
                 family, !negated, JudgmentFacts.sideFacts(coll), JudgmentFacts.sideFacts(val), null, -1), c.on(env));
@@ -750,7 +750,7 @@ public final class DatabaseJudge {
         // THE CONDITION EACH COLUMN MEANS (legend-pure's own definition; the user, 2026-11-29): two numbers within
         // the tolerance, two dates within the seconds, any other two the same -- the product's, lowered over the
         // two cells; the verdict joins the rows by position, and each table's rows ride a failure for the record
-        var typed = com.legend.lowering.VerdictSql.typedTdsEquivalent(w1.plan(), s1, w2.plan(), s2,
+        var typed = VerdictSql.typedTdsEquivalent(w1.plan(), s1, w2.plan(), s2,
                 java.util.Objects.requireNonNull(delta.side()).plan(),
                 java.util.Objects.requireNonNull(timeDelta.side()).plan(),
                 (ek, ak, bound) -> com.legend.planner.SidePlanner.over(com.legend.compiler.spec.AssertConditions
@@ -775,7 +775,7 @@ public final class DatabaseJudge {
         CanonRider cr = side.rider();
         if (cr != null && oneKind(cr) == com.legend.compiler.element.type.Type.Primitive.BOOLEAN && side.side() != null) {
             // TYPED (item 3's S4): the condition's one Boolean, its failure the record fixed here
-            com.legend.lowering.VerdictSql.TypedRow typed = com.legend.lowering.VerdictSql.typedCondition(
+            VerdictSql.TypedRow typed = VerdictSql.typedCondition(
                     side.side().plan(), wantTrue);
             if (typed != null) {
                 return runTyped(name, typed, new com.legend.testexecutionplan.RootLoop.Report(
@@ -804,16 +804,16 @@ public final class DatabaseJudge {
             // THE CONDITION THE ASSERT MEANS, abs($e - $a) - abs($t) <= 0 (the user, 2026-11-29): of declared functions
             // and lowered by the product over the three sides, each read once; a side that holds no value fails
             TypedSpec within = com.legend.compiler.spec.AssertConditions.withinTolerance(ek, ak, tk, specs);
-            com.legend.lowering.VerdictSql.TypedRow typed = com.legend.lowering.VerdictSql.typedOverValues(List.of(
-                    new com.legend.lowering.VerdictSql.ValueSide(com.legend.compiler.spec.AssertConditions.EXPECTED,
-                            com.legend.lowering.VerdictSql.TYPED_EXPECTED,
+            VerdictSql.TypedRow typed = VerdictSql.typedOverValues(List.of(
+                    new VerdictSql.ValueSide(com.legend.compiler.spec.AssertConditions.EXPECTED,
+                            VerdictSql.TYPED_EXPECTED,
                             java.util.Objects.requireNonNull(e.side()).plan(), ek),
-                    new com.legend.lowering.VerdictSql.ValueSide(com.legend.compiler.spec.AssertConditions.ACTUAL,
-                            com.legend.lowering.VerdictSql.TYPED_ACTUAL,
+                    new VerdictSql.ValueSide(com.legend.compiler.spec.AssertConditions.ACTUAL,
+                            VerdictSql.TYPED_ACTUAL,
                             java.util.Objects.requireNonNull(a.side()).plan(), ak),
-                    new com.legend.lowering.VerdictSql.ValueSide(com.legend.compiler.spec.AssertConditions.TOLERANCE,
+                    new VerdictSql.ValueSide(com.legend.compiler.spec.AssertConditions.TOLERANCE,
                             "__t", java.util.Objects.requireNonNull(t.side()).plan(), tk)),
-                    bound -> com.legend.lowering.VerdictSql.falseWhereNoValue(
+                    bound -> VerdictSql.falseWhereNoValue(
                             com.legend.planner.SidePlanner.over(within, bound, env.plan())));
             if (typed != null) {
                 return runTyped(name, typed, new com.legend.testexecutionplan.RootLoop.Report(
@@ -837,7 +837,7 @@ public final class DatabaseJudge {
             return null;
         }
         List<Object> values = com.legend.testexecutionplan.Verdicts.decodeSideValues(answered);
-        com.legend.sql.SqlQuery plan = com.legend.lowering.VerdictSql.constantPlan(values);
+        com.legend.sql.SqlQuery plan = VerdictSql.constantPlan(values);
         if (plan == null) {
             return null;
         }
@@ -924,7 +924,7 @@ public final class DatabaseJudge {
             if (vr != null && oneKind(vr) == com.legend.compiler.element.type.Type.Primitive.BOOLEAN
                     && vector.side() != null) {
                 // TYPED (item 3's S4): the vector's Booleans, its record the one fixed at planning
-                com.legend.lowering.VerdictSql.TypedRow typed = com.legend.lowering.VerdictSql.typedAllOf(
+                VerdictSql.TypedRow typed = VerdictSql.typedAllOf(
                         vector.side().plan(), wantTrue);
                 if (typed != null) {
                     return runTyped(fqn, typed, new com.legend.testexecutionplan.RootLoop.Report(
@@ -965,7 +965,7 @@ public final class DatabaseJudge {
             if (assertFamily && vr != null && oneKind(vr) == com.legend.compiler.element.type.Type.Primitive.BOOLEAN
                     && vector.side() != null) {
                 // TYPED (item 3's S4): the vector already carries the polarity; its record the host's vector judgment's
-                com.legend.lowering.VerdictSql.TypedRow typed = com.legend.lowering.VerdictSql.typedAllOf(
+                VerdictSql.TypedRow typed = VerdictSql.typedAllOf(
                         vector.side().plan(), true);
                 if (typed != null) {
                     return runTyped(fqn, typed, new com.legend.testexecutionplan.RootLoop.Report(
@@ -1000,7 +1000,7 @@ public final class DatabaseJudge {
             if (com.legend.lowering.SideEqualities.typedClass(ek) instanceof com.legend.compiler.element.type.Type.Primitive pe && com.legend.lowering.SideEqualities.typedClass(ak) instanceof com.legend.compiler.element.type.Type.Primitive pa) {
                 // TYPED (item 3's S4): each element's two operands as their kinds type them, the first failing one's
                 // index and operands riding the failure; its record the host's row arm's
-                com.legend.lowering.VerdictSql.TypedRow typed = com.legend.lowering.VerdictSql.typedPerElement(
+                VerdictSql.TypedRow typed = VerdictSql.typedPerElement(
                         vector.side().plan(), pe, pa);
                 if (typed != null) {
                     return runTyped(name, typed, new com.legend.testexecutionplan.RootLoop.Report(
@@ -1052,7 +1052,7 @@ public final class DatabaseJudge {
                 // TYPED (item 3's S4): the decided verdict, the value (a primitive, or an instance carried as a
                 // struct) and the type's name riding its failure, the record the host's (AssertRecords.notInstanceOf:
                 // the type named by its name alone)
-                var typed = com.legend.lowering.VerdictSql.typedInstanceOf(java.util.Objects.requireNonNull(side.side())
+                var typed = VerdictSql.typedInstanceOf(java.util.Objects.requireNonNull(side.side())
                         .plan(), vk, decided.value(), type);
                 return typed == null ? unjudged(name, "instanceOf: a value with no typed column") : runTyped(name, typed,
                         new com.legend.testexecutionplan.RootLoop.Report(com.legend.testexecutionplan.RootLoop.Family
@@ -1068,7 +1068,7 @@ public final class DatabaseJudge {
                 return unjudged(name, "instanceOf: " + (type == null ? "a type that is no literal reference"
                         : cs.why() != null ? cs.why() : String.valueOf(vs.why())));
             }
-            var held = com.legend.lowering.VerdictSql.typedInstanceOfHeld(cw.plan(), vw.plan(), vk, type);
+            var held = VerdictSql.typedInstanceOfHeld(cw.plan(), vw.plan(), vk, type);
             return held == null ? unjudged(name, "instanceOf: a value with no typed reading") : runTyped(name, held,
                     new com.legend.testexecutionplan.RootLoop.Report(vw.plan().outputs().get(0).type()
                             instanceof com.legend.sql.SqlType.Tagged
@@ -1203,7 +1203,7 @@ public final class DatabaseJudge {
                 com.legend.compiler.element.type.Type.Primitive.STRING, r != null);
         TypedSpec same = r != null ? com.legend.compiler.spec.AssertConditions.sameElements(eNode, aNode, specs)
                 : com.legend.compiler.spec.AssertConditions.sameSides(eNode, aNode, specs);
-        com.legend.lowering.VerdictSql.TypedRow typed = com.legend.lowering.VerdictSql.typedJson(e.plan(), a.plan(),
+        VerdictSql.TypedRow typed = VerdictSql.typedJson(e.plan(), a.plan(),
                 w.plan(), goldenText, r == null ? null : r.plan(),
                 (es, as) -> overBound(same, eNode, es, aNode, as, env));
         // (a dialect that cannot place the root's element rows refuses the body by name where it renders the row: no

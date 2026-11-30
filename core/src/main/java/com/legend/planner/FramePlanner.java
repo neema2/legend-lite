@@ -22,8 +22,10 @@ import com.legend.compiler.spec.typed.TypedSpec;
 import com.legend.compiler.spec.typed.TypedUserCall;
 import com.legend.error.NotImplementedException;
 import com.legend.lowering.SqlPostProcessors;
-import com.legend.lowering.VerdictSql;
+import com.legend.sql.SqlExpr;
+import com.legend.sql.SqlQuery;
 import com.legend.sql.SqlSelect;
+import com.legend.sql.SqlSource;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -270,7 +272,7 @@ public final class FramePlanner {
             // pipeline shape stays pasted.
             BodyPlanner.Bare b = lower.apply(fc.chain());
             if (b != null) {
-                SqlSelect rows = VerdictSql.classExtentRows(b.plan());
+                SqlSelect rows = classExtentRows(b.plan());
                 if (rows != null) {
                     return new Cte(b.plan(), fr.info(), rows);
                 }
@@ -318,5 +320,36 @@ public final class FramePlanner {
             }
         }
         return union;
+    }
+
+    // (VerdictSql's until step 9's S10, 2026-11-30: the frame's, its one caller; VerdictSql left for the test planner)
+    /** A graph plan's ROOT ROWS (rung 12): the fold's own from / where / caps
+     * projecting the root table's PHYSICAL columns ({@code root.*} — the
+     * store's declared list can exceed what a seeded table carries; a reader
+     * that names an absent column fails exactly as it would over the table).
+     * Null when the plan is not a fold over a single root TABLE. */
+    private static @com.legend.base.Nullable SqlSelect classExtentRows(SqlQuery graphPlan) {
+        SqlQuery fold = graphPlan;
+        for (int depth = 0; depth < 4 && fold instanceof SqlSelect w
+                && !w.projections().isEmpty()
+                && w.projections().get(0).expr() instanceof SqlExpr.Column
+                && w.from() instanceof SqlSource.Subselect inner; depth++) {
+            fold = inner.inner();
+        }
+        if (!(fold instanceof SqlSelect ps) || ps.projections().size() != 1
+                || !ps.groupBy().isEmpty()) {
+            return null;
+        }
+        SqlSource leftmost = ps.from();
+        while (leftmost instanceof SqlSource.Join j) {
+            leftmost = j.left();
+        }
+        if (!(leftmost instanceof SqlSource.Table root) || root.outputs().isEmpty()) {
+            return null;
+        }
+        List<SqlSelect.Projection> ps2 = List.of(
+                new SqlSelect.Projection(new SqlExpr.Star(root.alias()), null, null));
+        return new SqlSelect(ps2, ps.distinct(), ps.from(), ps.where(), ps.groupBy(), ps.having(),
+                ps.qualify(), ps.orderBy(), ps.limit(), ps.offset(), root.outputs());
     }
 }

@@ -160,7 +160,7 @@ class OneEqualityGuardTest {
             // 17 -> 14 (2026-11-29, every assert's verdict from the product: the emptiness asserts read the
             // product's isEmpty, the JSON assert the product's == and hasSameElements; what is left is named by
             // method, CHECKER below)
-            Map.entry("lowering/VerdictSql.java", 14),
+            Map.entry("testplan/VerdictSql.java", 14),   // the lowering's until step 9's S10, 2026-11-30: a path move
             // (the census: the user's values 1, the plan's own 13, the store's language 4)
             Map.entry("testdatagen/TestDataPlanner.java", 15));
 
@@ -214,7 +214,7 @@ class OneEqualityGuardTest {
      * docs/records/edition-homework/step-6b/ONE-EQUALITY-BURNDOWN.md.
      */
     private static final Map<String, Map<String, String>> CHECKER = Map.of(
-            "lowering/VerdictSql.java", Map.of(
+            "testplan/VerdictSql.java", Map.of(   // a path move, step 9's S10, 2026-11-30
                     "answered", "reads the product's one Boolean as the assert wants it",
                     "typedInstanceOfHeld", "reads the product's one Boolean (instanceOf, planned as a side)",
                     "typedAllOf", "reads the product's Booleans: none is otherwise than wanted",

@@ -63,7 +63,6 @@ class TestMachineryLedgerTest {
      *  section 1.3, less the three that stay; measured by bytecode in
      *  {@code docs/records/step-9-homework/rebaseline-8a2c6641e/}). Finish: 0 (slices S5, S10). */
     private static final List<String> TEST_ONLY_IN_CORE = List.of(
-            "lowering/VerdictSql.java",
             "sql/ScanOrder.java", "planner/SidePlanner.java",
             "planner/PlanningObserver.java",
             "result/Collector.java", "probe/Shadow.java");
@@ -94,8 +93,11 @@ class TestMachineryLedgerTest {
     // 8 -> 6 files, 2,082 -> 1,779 lines (2026-11-30, step 9's S10): lowering/CanonRider (191) and sql/JsonKeyOrder (66)
     // moved to the test planner with planner/SidePlanner's canon wrap (testplan/SideWrap; SidePlanner 161 -> 115) -- the
     // product's side planning entry (staged, over, overSides) stays and takes no rider; moved, not deleted
-    private static final int TEST_ONLY_FILES = 6;
-    private static final int TEST_ONLY_LINES = 1_779;
+    // 6 -> 5 files, 1,779 -> 655 lines (2026-11-30, step 9's S10): lowering/VerdictSql (1,124), the database judge's
+    // verdict statements, moved to the test planner (testplan/VerdictSql) with SideEqualities.perElement, its one
+    // reader; its frame helper classExtentRows went to the frame's own planner (FramePlanner) -- moved, not deleted
+    private static final int TEST_ONLY_FILES = 5;
+    private static final int TEST_ONLY_LINES = 655;
 
     /** Count 3: the compatibility edge's classes that exist for running tests (plan section 1.4): the SQL-text
      *  assert's arm, the corpus's two dialect hooks, the test-body door. The edge itself stays in the core (decision

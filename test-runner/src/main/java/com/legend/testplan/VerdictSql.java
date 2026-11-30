@@ -1,7 +1,14 @@
 // Copyright 2026 Legend Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-package com.legend.lowering;
+package com.legend.testplan;
+
+import com.legend.lowering.CollectionRelations;
+import com.legend.lowering.LiteralSpelling;
+import com.legend.lowering.SideEqualities;
+import com.legend.lowering.SideOrdinal;
+import com.legend.lowering.TaggedLists;
+import com.legend.lowering.ValueCollections;
 
 import com.legend.compiler.element.type.PlatformTypes;
 import com.legend.compiler.element.type.Type;
@@ -91,7 +98,7 @@ public final class VerdictSql {
      *  the first failing one's two operands and its index ride the failure. */
     public static @com.legend.base.Nullable TypedRow typedPerElement(SqlQuery pairs, Type expectedKind,
             Type actualKind) {
-        return typed(SideEqualities.perElement(pairs, expectedKind, actualKind), true);
+        return typed(perElement(pairs, expectedKind, actualKind), true);
     }
 
     /** An assert of two tables: the product's {@code ==} or {@code hasSameElements} of them
@@ -606,35 +613,6 @@ public final class VerdictSql {
      * exists and NULL (0) otherwise. No JSON function on any dialect, no
      * document built to be measured. A plan that is not the fold's
      * one-projection select is a construction fault, loud. */
-    /** A graph plan's ROOT ROWS (rung 12): the fold's own from / where / caps
-     * projecting the root table's PHYSICAL columns ({@code root.*} — the
-     * store's declared list can exceed what a seeded table carries; a reader
-     * that names an absent column fails exactly as it would over the table).
-     * Null when the plan is not a fold over a single root TABLE. */
-    public static @com.legend.base.Nullable SqlSelect classExtentRows(SqlQuery graphPlan) {
-        SqlQuery fold = graphPlan;
-        for (int depth = 0; depth < 4 && fold instanceof SqlSelect w
-                && !w.projections().isEmpty()
-                && w.projections().get(0).expr() instanceof SqlExpr.Column
-                && w.from() instanceof SqlSource.Subselect inner; depth++) {
-            fold = inner.inner();
-        }
-        if (!(fold instanceof SqlSelect ps) || ps.projections().size() != 1
-                || !ps.groupBy().isEmpty()) {
-            return null;
-        }
-        SqlSource leftmost = ps.from();
-        while (leftmost instanceof SqlSource.Join j) {
-            leftmost = j.left();
-        }
-        if (!(leftmost instanceof SqlSource.Table root) || root.outputs().isEmpty()) {
-            return null;
-        }
-        List<SqlSelect.Projection> ps2 = List.of(
-                new SqlSelect.Projection(new SqlExpr.Star(root.alias()), null, null));
-        return new SqlSelect(ps2, ps.distinct(), ps.from(), ps.where(), ps.groupBy(), ps.having(),
-                ps.qualify(), ps.orderBy(), ps.limit(), ps.offset(), root.outputs());
-    }
 
     /**
      * {@code assertTdsEquivalent}'s TYPED member: the two tables' rows joined by position, and no pair of cells that
@@ -1121,4 +1099,69 @@ public final class VerdictSql {
     /** {@code (SELECT count(*) FROM cte WHERE strpos(__c, marker) > 0) > 0}. */
     /** {@code (SELECT count(*) FROM cte WHERE __c IS NULL) > 0}. */
     /** The spec's side framing in SQL. */
+
+    /**
+     * A quantified equality judged element by element, TYPED (item 3's S4): {@code judged}'s rows, each element one
+     * {@code {first, second}} struct in the source's order -- {@code first} the PRODUCT's answer whether the
+     * element's two operands are the same ({@code AssertConditions.judgedPairs}; nothing is compared here), {@code second}
+     * the two operands, a {@code {first, second}} struct. The verdict that none fails, and where one does, the FIRST
+     * failing element's zero-based index and its two operands ride the failure. Null where the struct states no
+     * field types.
+     */
+    static @com.legend.base.Nullable SideEqualities.Compared perElement(SqlQuery pairs, Type expectedKind, Type actualKind) {
+        OutputCol valueOut = pairs.outputs().get(0);
+        if (!(valueOut.type() instanceof SqlType.Struct js) || !(fieldOf(js, "second") instanceof SqlType.Struct st)) {
+            return null;
+        }
+        SqlType ft = fieldOf(st, "first");
+        SqlType sdt = fieldOf(st, "second");
+        if (ft == null || sdt == null) {
+            return null;
+        }
+        SqlQuery numbered = SideOrdinal.withOrdinal(pairs);
+        SqlExpr value = SqlExpr.Column.of("__s", numbered.outputs(), valueOut.name());
+        SqlExpr first = SqlExpr.StructGet.of(SqlExpr.StructGet.of(value, "second"), "first");
+        SqlExpr second = SqlExpr.StructGet.of(SqlExpr.StructGet.of(value, "second"), "second");
+        SqlExpr ok = SqlExpr.StructGet.of(value, "first");
+        OutputCol okOut = new OutputCol("__ok", SqlType.Scalar.BOOLEAN, false);
+        OutputCol fOut = new OutputCol("__f", ft, true);
+        OutputCol sOut = new OutputCol("__x", sdt, true);
+        OutputCol rnOut = new OutputCol(SideEqualities.RN, SqlType.Scalar.BIGINT, false);
+        List<OutputCol> pe = List.of(okOut, fOut, sOut, rnOut);
+        SqlQuery rows = new SqlSelect(List.of(new SqlSelect.Projection(ok, "__ok", okOut),
+                new SqlSelect.Projection(first, "__f", fOut), new SqlSelect.Projection(second, "__x", sOut),
+                new SqlSelect.Projection(SqlExpr.Column.of("__s", numbered.outputs(), SideOrdinal.ORD), SideEqualities.RN, rnOut)),
+                false, new SqlSource.Subselect(numbered, "__s", null), null, List.of(), null, null, List.of(), null,
+                null, pe);
+        // (an element whose comparison answers no value fails: the product's == of two values typed [1] is a plain
+        // equality, NULL where a side holds nothing, and NOT NULL would find no failing element)
+        SqlExpr failingAt = new SqlExpr.Case(List.of(new SqlExpr.Case.When(SqlExpr.Call.of(SqlFn.NOT,
+                falseWhereNoValue(SqlExpr.Column.of("__pe", pe, "__ok"))),
+                SqlExpr.Column.of("__pe", pe, RN))), null, SqlExpr.Reason.JUDGE);
+        OutputCol fi = new OutputCol("__fi", SqlType.Scalar.BIGINT, true);
+        OutputCol fe = new OutputCol("__fe", ft, true);
+        OutputCol fa = new OutputCol("__fa", sdt, true);
+        SqlSelect b = new SqlSelect(List.of(
+                new SqlSelect.Projection(new SqlAgg.Reducer(SqlAgg.Fn.MIN, List.of(failingAt), false, List.of()),
+                        "__fi", fi),
+                new SqlSelect.Projection(new SqlAgg.Reducer(SqlAgg.Fn.ARG_MIN,
+                        List.of(SqlExpr.Column.of("__pe", pe, "__f"), failingAt), false, List.of()), "__fe", fe),
+                new SqlSelect.Projection(new SqlAgg.Reducer(SqlAgg.Fn.ARG_MIN,
+                        List.of(SqlExpr.Column.of("__pe", pe, "__x"), failingAt), false, List.of()), "__fa", fa)),
+                false, new SqlSource.Table("__pe", "__pe", pe, false, java.util.Map.of(),
+                        com.legend.sql.NameQuoting.BARE), null, List.of(), null, null, List.of(), null, null,
+                List.of(fi, fe, fa));
+        SqlExpr firstFailing = SqlExpr.Column.of("b", b.outputs(), "__fi");
+        return new SideEqualities.Compared(List.of(new SqlWith.Cte("__pe", rows)), new SqlSource.Subselect(b, "b", null),
+                SqlExpr.Call.of(SqlFn.IS_NULL, firstFailing), List.of(
+                        new SideEqualities.Held(SqlExpr.Column.of("b", b.outputs(), "__fe"), ft, expectedKind, false),
+                        new SideEqualities.Held(SqlExpr.Column.of("b", b.outputs(), "__fa"), sdt, actualKind, false),
+                        new SideEqualities.Held(SqlExpr.Call.of(SqlFn.MINUS, firstFailing, new SqlExpr.IntLit(1)),
+                                SqlType.Scalar.BIGINT, Type.Primitive.INTEGER, false)));
+    }
+
+    private static @com.legend.base.Nullable SqlType fieldOf(SqlType.Struct struct, String name) {
+        return struct.fields().stream().filter(f -> f.name().equals(name)).map(SqlType.Struct.Field::type).findFirst()
+                .orElse(null);
+    }
 }

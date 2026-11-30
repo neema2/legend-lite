@@ -173,7 +173,7 @@ final class HostSideBatching {
                 continue;
             }
             // the side's statement as it is planned on its own, the body's frames attached to the batch instead
-            SqlQuery statement = com.legend.lowering.VerdictSql.inBranchOrder(w.plan());
+            SqlQuery statement = VerdictSql.inBranchOrder(w.plan());
             List<com.legend.sql.OutputCol> outputs = statement.outputs();
             if (outputs.size() != columns.size()) {
                 continue;

@@ -53,7 +53,7 @@ public final class VerdictBatch {
     public interface Fusion {
         /** {@code members}' rows as one statement, {@code frames} at its head: a row per member, its columns shared by
          *  position and type with the others', each member's {@code schemas} its own (item 3's S4, 2026-11-22). */
-        com.legend.lowering.VerdictSql.Batch fuse(List<SqlQuery> members,
+        VerdictSql.Batch fuse(List<SqlQuery> members,
                 List<com.legend.compiler.element.type.Type.RelationType> schemas, Map<String, SqlQuery> frames);
     }
 
@@ -486,7 +486,7 @@ public final class VerdictBatch {
             if (r.message == null) {
                 continue;
             }
-            Ahead a = planAhead(r.listenerName, r.message, com.legend.lowering.VerdictSql.messageSchema(),
+            Ahead a = planAhead(r.listenerName, r.message, VerdictSql.messageSchema(),
                     java.util.Objects.requireNonNull(r.messageOn));
             if (a.refused() != null) {
                 throw a.refused();
@@ -565,7 +565,7 @@ public final class VerdictBatch {
         for (Root r : batch) {
             for (Step st : r.steps) {
                 if (st instanceof Pending p && p.message() != null) {
-                    Ahead a = planAhead(p.name(), p.message(), com.legend.lowering.VerdictSql.messageSchema(),
+                    Ahead a = planAhead(p.name(), p.message(), VerdictSql.messageSchema(),
                             java.util.Objects.requireNonNull(p.messageOn()));
                     if (a.refused() != null) {
                         throw a.refused();
@@ -806,7 +806,7 @@ public final class VerdictBatch {
             ms.add(p.query());
             schemas.add(p.schema());
         }
-        com.legend.lowering.VerdictSql.Batch batch = fusion.fuse(ms, schemas, frames);
+        VerdictSql.Batch batch = fusion.fuse(ms, schemas, frames);
         return new Fused(typed(runner.plan(batch.query(), batch.schema(), on)), batch.layout());
     }
 

@@ -42,7 +42,9 @@ class OneEqualityLedgerTest {
     private static final List<String> COMPARISON_CODE = List.of(
             "lowering/SideEqualities.java", "lowering/Equalities.java",
             "lowering/InstanceEquality.java", "lowering/MixedEncoding.java", "lowering/TaggedLists.java",
-            "lowering/HeldKinds.java", "lowering/VerdictSql.java", "planner/RootComparison.java",
+            "lowering/HeldKinds.java",
+            // VerdictSql, the lowering's until step 9's S10 (2026-11-30): a path move, its lines counted where it landed
+            "testplan/VerdictSql.java", "planner/RootComparison.java",
             "planner/SidePlanner.java",
             // a side's canon wrap, SidePlanner's until step 9's S10 (2026-11-30): counted where it landed, a move lowers
             // nothing (the step-9 plan's count 7 note)

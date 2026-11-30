@@ -365,7 +365,7 @@ final class DatabaseAsserts implements TestDoor.Asserts {
             return null;
         }
         TestPlan.Verdicts host = step.step();
-        com.legend.lowering.VerdictSql.Raised raised;
+        VerdictSql.Raised raised;
         List<TestPlan.Side> base;
         boolean raises;
         com.legend.testexecutionplan.RootLoop.@Nullable Report inner = null;
@@ -375,7 +375,7 @@ final class DatabaseAsserts implements TestDoor.Asserts {
             // constant
             com.legend.testplan.VerdictBatch.Sole sole = innerSole.get();
             if (sole instanceof com.legend.testplan.VerdictBatch.Sole.Decided d) {
-                raised = com.legend.lowering.VerdictSql.Raised.raised(String.valueOf(d.failure().message()), null,
+                raised = VerdictSql.Raised.raised(String.valueOf(d.failure().message()), null,
                         null);
                 base = List.of();
                 raises = false;
@@ -384,7 +384,7 @@ final class DatabaseAsserts implements TestDoor.Asserts {
                 // fails, the run records its failure from its values (the verdict's inner report) and that is what f
                 // raised -- the database decides, the record is the host's builders', no sentence in the statement
                 base = List.of(JudgePlans.sideOf(JudgePlans.rowsPlan(r.query(), r.schema(), env)));
-                raised = com.legend.lowering.VerdictSql.Raised.bound(TestPlan.Verdict.RAISED_MESSAGE,
+                raised = VerdictSql.Raised.bound(TestPlan.Verdict.RAISED_MESSAGE,
                         TestPlan.Verdict.RAISED_LINE, TestPlan.Verdict.RAISED_COLUMN);
                 raises = true;
                 inner = r.report();
@@ -394,11 +394,11 @@ final class DatabaseAsserts implements TestDoor.Asserts {
         } else if (ae.caught() instanceof com.legend.testexecutionplan.Failure caught) {
             // the error f raised while it was planned, as the plan's data: no position (planning sends no statement,
             // so no database's raise carries one)
-            raised = com.legend.lowering.VerdictSql.Raised.raised(String.valueOf(caught.message()), null, null);
+            raised = VerdictSql.Raised.raised(String.valueOf(caught.message()), null, null);
             base = List.of();
             raises = false;
         } else {
-            raised = com.legend.lowering.VerdictSql.Raised.bound(TestPlan.Verdict.RAISED_MESSAGE,
+            raised = VerdictSql.Raised.bound(TestPlan.Verdict.RAISED_MESSAGE,
                     TestPlan.Verdict.RAISED_LINE, TestPlan.Verdict.RAISED_COLUMN);
             base = step.verdict().base();
             raises = true;
@@ -406,11 +406,11 @@ final class DatabaseAsserts implements TestDoor.Asserts {
         // THE CONDITION THE ASSERT MEANS over what was raised (legend-pure's own definition; the user, 2026-11-29:
         // "move all the asserts"): the product's == of the two messages, the two lines, the two columns
         TypedSpec as = com.legend.compiler.spec.AssertConditions.raisedAs(ae.expected(), ae.line(), ae.column(), specs);
-        ExecutionPlan.Node wrapper = JudgePlans.rowsPlan(com.legend.lowering.VerdictSql.assertError(
+        ExecutionPlan.Node wrapper = JudgePlans.rowsPlan(VerdictSql.assertError(
                 ae.line() != null || ae.column() != null, raised,
                 HostJudgment.AssertError.expectsUnraised(ae.expected()),
                 bound -> com.legend.planner.SidePlanner.over(as, bound, env.plan())),
-                com.legend.lowering.VerdictSql.errorSchema(), env);
+                VerdictSql.errorSchema(), env);
         // the host's verdict rebuilt as the raising one: the same verdict, so the same id
         TestPlan.Verdict v = new TestPlan.Verdict(step.verdict().id(), step.verdict().name(),
                 step.verdict().arm(), base, wrapper,
