@@ -139,9 +139,11 @@ public final class DoorParity {
         parts.addAll(observed.forms);
         parts.add(EDITION);
         parts.add(ROWS);
-        if (!productSql.equals(plannedOrRefused(door, runtime, doorOptions, style, Set.copyOf(parts)))) {
+        List<String> allProduct = plannedOrRefused(door, runtime, doorOptions, style, Set.copyOf(parts));
+        if (!productSql.equals(allProduct)) {
             return new Result(test, Verdict.UNEXPLAINED, List.copyOf(observed.asked), doorSql, productSql,
-                    "beyond the style: the door's plan with every part of its style the product's still differs");
+                    "beyond the style: the door's plan with every part of its style the product's still differs: "
+                            + firstDifference(allProduct, productSql));
         }
         // the parts the difference needs: each dropped where the plan is the product's without it, the door's own
         // parts first and its edition (its stamps, its table's rows) last, so they are kept only where needed
@@ -180,6 +182,25 @@ public final class DoorParity {
         } catch (RuntimeException e) {
             return List.of("<refused: " + refusal(e) + ">");
         }
+    }
+
+    /** Where two plans' statements first differ, each side's statement there cut short. */
+    private static String firstDifference(List<String> a, List<String> b) {
+        for (int i = 0; i < Math.max(a.size(), b.size()); i++) {
+            String x = i < a.size() ? a.get(i) : "<none>";
+            String y = i < b.size() ? b.get(i) : "<none>";
+            if (!x.equals(y)) {
+                int at = 0;
+                while (at < Math.min(x.length(), y.length()) && x.charAt(at) == y.charAt(at)) {
+                    at++;
+                }
+                int from = Math.max(0, at - 40);
+                return "statement " + i + " at " + at + ": "
+                        + x.substring(from, Math.min(x.length(), at + 80)).replace('\n', ' ') + " | "
+                        + y.substring(from, Math.min(y.length(), at + 80)).replace('\n', ' ');
+            }
+        }
+        return "";
     }
 
     /** A refusal's class and its first line. */
@@ -250,8 +271,9 @@ public final class DoorParity {
         @Override
         public <F> F twoForm(Class<F> kind, F productForm) {
             if (kind == Edition.class) {
-                return product.contains(EDITION) ? productForm
-                        : kind.cast(new Watched((Edition) base.twoForm(kind, productForm), this));
+                // the product's edition in its stamps and its table, the door's comparison setting kept (the body was
+                // typed under it, and the planner refuses a body planned under another's)
+                return kind.cast(new Watched((Edition) base.twoForm(kind, productForm), (Edition) productForm, this));
             }
             String part = "form:" + kind.getSimpleName();
             forms.add(part);
@@ -285,32 +307,37 @@ public final class DoorParity {
         }
     }
 
-    /** An edition, its every answer the base's but its table's, which is observed. */
-    private record Watched(Edition base, Observed by) implements Edition {
+    /** An edition: the door's ({@code base}), or where the product's edition is asked for ({@link #EDITION}) the
+     *  product's ({@code lite}) in all but its comparison setting, which stays the door's; its table observed. */
+    private record Watched(Edition base, Edition lite, Observed by) implements Edition {
+
+        private Edition answering() {
+            return by.product.contains(EDITION) ? lite : base;
+        }
 
         @Override
         public boolean stampsOutsideStore() {
-            return base.stampsOutsideStore();
+            return answering().stampsOutsideStore();
         }
 
         @Override
         public boolean stampsTestBodies() {
-            return base.stampsTestBodies();
+            return answering().stampsTestBodies();
         }
 
         @Override
         public boolean constraintsOutsideStore() {
-            return base.constraintsOutsideStore();
+            return answering().constraintsOutsideStore();
         }
 
         @Override
         public boolean transformsOutsideStore(boolean fetchesAGraph, boolean chained) {
-            return base.transformsOutsideStore(fetchesAGraph, chained);
+            return answering().transformsOutsideStore(fetchesAGraph, chained);
         }
 
         @Override
         public Set<Feature> writtenFlagsRead() {
-            return base.writtenFlagsRead();
+            return answering().writtenFlagsRead();
         }
 
         @Override
@@ -320,12 +347,12 @@ public final class DoorParity {
 
         @Override
         public boolean rowsByDatabase() {
-            return base.rowsByDatabase();
+            return answering().rowsByDatabase();
         }
 
         @Override
         public EditionTable table(@Nullable DatabaseType database) {
-            EditionTable table = base.table(database);
+            EditionTable table = answering().table(database);
             return new EditionTable() {
                 @Override
                 public @Nullable NamedRule lowersAs(TypedNativeCall call, Set<Feature> features) {
