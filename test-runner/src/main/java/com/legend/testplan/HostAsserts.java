@@ -200,7 +200,7 @@ final class HostAsserts implements TestDoor.Asserts {
                 branches.put(i, b);
                 continue;
             }
-            if (QueryDoor.assertErrorRoot(statement, specs)) {
+            if (AssertErrorRoots.assertErrorRoot(statement, specs)) {
                 // assertError (the walker-deletion program, 2026-11-03): its function's body the step's side, the
                 // error it raises the answer
                 TypedSpec bare = Lets.bare(statement);
@@ -415,7 +415,7 @@ final class HostAsserts implements TestDoor.Asserts {
             return planned(AssertVerdicts.HostAssert.raising(name, null,
                     com.legend.testexecutionplan.Failures.planned(e, "HostAsserts.planAssertError: a shape the arm refuses")), HostSides.Planned.NONE, env);
         }
-        com.legend.compiler.spec.typed.TypedSpec inner = QueryDoor.innerAssert(ae, specs);
+        com.legend.compiler.spec.typed.TypedSpec inner = AssertErrorRoots.innerAssert(ae, specs);
         if (inner != null) {
             // f IS one assert (the asserts-as-plan-nodes program, 2026-11-04): planned as any assert, its sides the
             // step's; its failure is the error assertError matches (com.legend.testexec.AssertErrorRuns.judge)

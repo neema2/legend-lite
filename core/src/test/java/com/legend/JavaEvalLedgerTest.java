@@ -2343,6 +2343,9 @@ class JavaEvalLedgerTest {
                             // connection-chain read analysis (S2b), and a body's facts as data, effects, seeds, verdicts and
                             // its shape, in one typing pass -- planning, no value computed
                             "ConnectionLets.java", "ProgramFacts.java",
+                            // an assertError at a statement's root and the one assert its function is (2026-11-30, step
+                            // 9's S9: the query door's two members until then) -- a typed tree read, nothing computed
+                            "AssertErrorRoots.java",
                             // the replay referee's copy of a seed, made from the steps the core hands it (step 9's S7,
                             // 2026-11-30: the core's CsvSeed.Planned until then) -- planned texts, nothing run
                             "RefereeCopy.java",

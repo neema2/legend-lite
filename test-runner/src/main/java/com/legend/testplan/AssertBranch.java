@@ -73,7 +73,7 @@ final class AssertBranch {
     private static @Nullable List<TypedSpec> side(TypedSpec side, boolean last, QueryDoor.Scan scan,
             SpecCompiler specs) {
         EnumSet<QueryDoor.TestOnly> kinds = scan.kinds(side);
-        if (kinds.equals(EnumSet.of(QueryDoor.TestOnly.ASSERT)) || QueryDoor.assertErrorRoot(side, specs)) {
+        if (kinds.equals(EnumSet.of(QueryDoor.TestOnly.ASSERT)) || AssertErrorRoots.assertErrorRoot(side, specs)) {
             return List.of(side);
         }
         if (last && side instanceof TypedCBoolean b && b.value()) {

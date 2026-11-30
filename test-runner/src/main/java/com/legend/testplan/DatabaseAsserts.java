@@ -233,7 +233,7 @@ final class DatabaseAsserts implements TestDoor.Asserts {
                         otherwise.steps(parts.otherwise().size())));
                 continue;
             }
-            if (QueryDoor.assertErrorRoot(statement, specs)) {
+            if (AssertErrorRoots.assertErrorRoot(statement, specs)) {
                 // ruling N3 under the database judge: assertError's comparison is Java's in both judge modes, so its
                 // step is the host planner's (HostAsserts.planAssertError), placed at its turn -- the walk runs it at
                 // its segment's close, so the segment before it closes here and the next opens after it
@@ -429,7 +429,7 @@ final class DatabaseAsserts implements TestDoor.Asserts {
         if (!(Lets.bare(statement) instanceof com.legend.compiler.spec.typed.TypedNativeCall ae)) {
             return null;
         }
-        TypedSpec inner = QueryDoor.innerAssert(ae, specs);
+        TypedSpec inner = AssertErrorRoots.innerAssert(ae, specs);
         if (inner == null) {
             return null;
         }
@@ -529,7 +529,7 @@ final class DatabaseAsserts implements TestDoor.Asserts {
                 segment++;
                 continue;
             }
-            if (QueryDoor.assertErrorRoot(statement, specs)
+            if (AssertErrorRoots.assertErrorRoot(statement, specs)
                     || AssertBranch.of(statement, last, scan, specs) != null) {
                 // the main pass closes the segment at an assertError (its step is the host's, ruling N3) and at a
                 // branch (each side's asserts planned as a body of their own, its own static pass first): numbered
