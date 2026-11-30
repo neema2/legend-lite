@@ -242,8 +242,8 @@ public final class BodyDriver {
     static boolean isHelperAssertRoot(TypedSpec bare, TypedSpec preRoot) {
         return bare instanceof com.legend.compiler.spec.typed.TypedUserCall
                 && preRoot instanceof com.legend.compiler.spec.typed.TypedNativeCall
-                && (com.legend.compiler.spec.VerdictRoutes.readsStringEntry(preRoot)
-                        || com.legend.compiler.spec.VerdictRoutes.assertsClassValue(preRoot));
+                && (VerdictRoutes.readsStringEntry(preRoot)
+                        || VerdictRoutes.assertsClassValue(preRoot));
     }
 
     /** Whether {@code callee} IS an assert (the asserts-as-plan-nodes program, step 3, 2026-11-04): its body one

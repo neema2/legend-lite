@@ -1,13 +1,14 @@
 // Copyright 2026 Legend Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-package com.legend.compiler.spec;
+package com.legend.testplan;
 
 import com.legend.compiler.spec.typed.TypedSpec;
 
 /** Which helper-wrapped assert roots take the verdict route directly
  * (BodyDriver's statement loop): a string-entry read, or an assert
  * over CLASS values (batch 54). Pure predicates over the typed tree. */
+// the compiler's (com.legend.compiler.spec) until step 9's S9, 2026-11-30: the test planner's alone
 public final class VerdictRoutes {
 
     private VerdictRoutes() {

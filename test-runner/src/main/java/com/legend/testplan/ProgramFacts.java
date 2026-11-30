@@ -56,7 +56,7 @@ public record ProgramFacts(boolean effects, boolean seedsInlineCsv, boolean verd
             boolean verdict = com.legend.compiler.spec.StatementEffects.callsVerdict(s, specs, verdictMemo);
             shape.append(statementKind(s, effect, verdict));
             effects |= effect;
-            stores.addAll(com.legend.compiler.spec.SeededStores.of(s, specs, storeMemo));
+            stores.addAll(SeededStores.of(s, specs, storeMemo));
             // the ONE reader of runtime shapes: inline CSV test data anywhere
             // in the statement (a from(), an execute's runtime argument, a
             // let-bound connection copy) is a bound-context fact; values the
@@ -90,7 +90,7 @@ public record ProgramFacts(boolean effects, boolean seedsInlineCsv, boolean verd
     }
 
     /** The stores (Database FQNs) the program seeds through a typed
-     * element reference ({@link com.legend.compiler.spec.SeededStores}):
+     * element reference ({@link SeededStores}):
      * the corpus runner's fixture-on-demand index. */
     public ProgramFacts {
         seedsStores = java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(seedsStores));

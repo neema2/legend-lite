@@ -249,8 +249,8 @@ public final class TestPlanner {
      *  refuses it by name; upstream's count is the compatibility edge's test-body door's, a body rewritten before it is
      *  planned, edge.UpstreamTestBodies: B3 step 2, 2026-11-24, until then the plan style's two-form asked here). */
     private static TypedQuery lifted(TypedQuery given, PlanningOptions options) {
-        List<com.legend.compiler.spec.typed.TypedSpec> lifted = com.legend.compiler.spec.AssertLift.lift(given.body());
-        com.legend.compiler.spec.RelationCountAsserts.refuse(lifted);
+        List<com.legend.compiler.spec.typed.TypedSpec> lifted = AssertLift.lift(given.body());
+        RelationCountAsserts.refuse(lifted);
         com.legend.compiler.spec.OrderedAsserts.refuse(lifted);
         com.legend.compiler.spec.CrossTypeComparisons.refuse(lifted);
         TypedQuery out = lifted == given.body() ? given : given.withBody(lifted);

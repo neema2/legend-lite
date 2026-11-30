@@ -1,6 +1,8 @@
 // Copyright 2026 Legend Contributors
 // SPDX-License-Identifier: Apache-2.0
-package com.legend.compiler.spec;
+package com.legend.testplan;
+
+import com.legend.compiler.spec.SpecCompiler;
 
 import com.legend.error.TypeInferenceException;
 
@@ -34,6 +36,7 @@ import java.util.Set;
  * a program that reaches the store only through a computed value states
  * no fact.
  */
+// the compiler's (com.legend.compiler.spec) until step 9's S9, 2026-11-30: the test planner's alone
 public final class SeededStores {
 
     private SeededStores() {
