@@ -23,3 +23,34 @@ cell.floatWhole	|#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->limit(1)->extend(~f: 
 cell.empty	|#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->limit(1)->extend(~e: r|[]->cast(@String)->first())->select(~[e])->from(trades::h2::RT)
 cell.emptyIf	|#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->limit(1)->extend(~e: r|if(false, |'x', |[]->cast(@String)))->select(~[e])->from(trades::h2::RT)
 cell.strictDate	|#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->limit(1)->extend(~d: r|%2024-01-02)->select(~[d])->from(trades::h2::RT)
+# step 8's part B, items 8 and 9 (B11, 2026-11-30): a VALUE the database answers (a String column's collection, one
+# String, one Boolean, none), a value the program wrote and lite folds, a storeless value, a PRINT at the end of a
+# query (a relation's toString, toCSV, and toString with a replace after it), and each CELL kind (a Float a database
+# may answer as a NaN or an infinity, a Decimal, a midnight date-time, a Boolean, a String holding a solidus, a tab or
+# U+2028): each asked of legend-engine on H2 and DuckDB (slice R's oracle) before lite answered it
+value.strings	|#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->limit(3)->map(r|$r.region)->from(trades::h2::RT)
+value.oneString	|#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->limit(1)->map(r|$r.region)->toOne()->from(trades::h2::RT)
+value.oneBoolean	|#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->limit(1)->map(r|$r.year == 2023)->toOne()->from(trades::h2::RT)
+value.none	|#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->filter(r|$r.year == 1999)->map(r|$r.region)->from(trades::h2::RT)
+value.computedBoolean	|(#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->size() > 100)->from(trades::h2::RT)
+value.computedString	|#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->size()->toString()->from(trades::h2::RT)
+value.computedFloat	|(#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->size() / 3)->from(trades::h2::RT)
+value.dateTime	|%2024-01-02T10:30:00->from(trades::h2::RT)
+value.writtenString	|'abc'->from(trades::h2::RT)
+value.writtenBoolean	|true->from(trades::h2::RT)
+storeless.sum	|1 + 1
+storeless.string	|'abc'
+storeless.list	|[1, 2, 3]
+print.toString	|#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->select(~[year, region])->limit(2)->from(trades::h2::RT)->toString()
+print.toStringInside	|#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->select(~[year, region])->limit(2)->toString()->from(trades::h2::RT)
+print.toCSV	|#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->select(~[year, region])->limit(2)->from(trades::h2::RT)->toCSV()
+print.replace	|#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->select(~[year, region])->limit(2)->from(trades::h2::RT)->toString()->replace('A', 'B')
+cell.floatNaN	|#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->limit(1)->extend(~f: r|'NaN'->parseFloat())->select(~[f])->from(trades::h2::RT)
+cell.floatInfinity	|#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->limit(1)->extend(~f: r|'Infinity'->parseFloat())->select(~[f])->from(trades::h2::RT)
+cell.decimal	|#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->limit(1)->extend(~d: r|1.50D)->select(~[d])->from(trades::h2::RT)
+cell.decimalComputed	|#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->limit(1)->extend(~d: r|$r.qty->toOne()->toDecimal())->select(~[d])->from(trades::h2::RT)
+cell.dateTimeMidnight	|#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->limit(1)->extend(~t: r|%2024-01-02T00:00:00)->select(~[t])->from(trades::h2::RT)
+cell.boolean	|#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->limit(1)->extend(~b: r|$r.year == 2023)->select(~[b])->from(trades::h2::RT)
+cell.stringSolidus	|#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->limit(1)->extend(~s: r|'a/b')->select(~[s])->from(trades::h2::RT)
+cell.stringTab	|#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->limit(1)->extend(~s: r|'a\tb')->select(~[s])->from(trades::h2::RT)
+cell.stringLineSeparator	|#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->limit(1)->extend(~s: r|'a b')->select(~[s])->from(trades::h2::RT)

@@ -40,8 +40,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *   inner query.</li>
  * </ul>
  * The two SQL-text requests are answered through generatePlan, their plans pinned as golden lines
- * ({@code edge/pure_v1_sql_text.tsv}, ids masked as the net masks them): pure/v1's execute refuses a scalar result by
- * name ("a SCALAR result's serialization is unprobed"), before A2 and after. With {@code LEGEND_A2_RECORD} set in the environment, the test prints the lines it computed
+ * ({@code edge/pure_v1_sql_text.tsv}, ids masked as the net masks them): pure/v1's execute refused a scalar result by
+ * name before A2 and after, until step 8's part B (item 8, 2026-11-30), which answers one; the plans stay the pinned
+ * lines. With {@code LEGEND_A2_RECORD} set in the environment, the test prints the lines it computed
  * instead of comparing them, to record them.
  */
 class PureV1SqlTextTest {

@@ -213,6 +213,62 @@ class PureV1ApiTest {
         assertEquals(500, printed.status(), printed.json());
     }
 
+    /**
+     * A VALUE ON EXECUTE (step 8's part B, items 8 and 9, 2026-11-30; each form ASKED of legend-engine 4.145.0 on H2 and
+     * DuckDB by slice R's oracle, the pure/v1 net's {@code value.*} and {@code print.*} requests): a value the database
+     * answers in legend-engine's relational frame of a {@code dataTypeBuilder}, byte for byte its default serializer's
+     * layout, its one column labelled as lite's statement labels it (register S447); a value the program wrote and lite
+     * folds, bare, as legend-engine writes the {@code ConstantResult} its executor answers for lite's constant plan
+     * (S449); a print at the end of the query lifted by the door, its relation run and its text written in Java at the
+     * edge -- legend-pure's text of the table, in the frame legend-engine answers that query in (S448), the print bound
+     * to its runtime inside or outside alike; a storeless value refused by name (S451).
+     */
+    @Test
+    void e8_execute_aValue_isTheEnginesDataTypeResult_aWrittenOneBare_aFinalPrintLifted() {
+        java.util.function.Function<String, LiteV1Api.Answer> run = text -> execute("{\"clientVersion\":\"vX_X_X\","
+                + "\"function\":" + com.legend.edge.PureV1Routes.grammarToJsonLambda(text, false).json() + ",\"model\":"
+                + textModel() + ",\"context\":{\"_type\":\"BaseExecutionContext\"}}");
+        String trades = "#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#";
+        LiteV1Api.Answer count = run.apply("|" + trades + "->size()->from(trades::h2::RT)");
+        assertEquals(200, count.status(), count.json());
+        assertTrue(count.json().startsWith("{\"builder\": {\"_type\":\"dataTypeBuilder\",\"type\":\"Integer\"},"
+                + " \"activities\": [{\"_type\":\"relational\",\"comment\":"), count.json());
+        assertTrue(count.json().endsWith(", \"result\" : {\"columns\" : [\"value\"], \"rows\" : [{\"values\": [128]}]}}"),
+                count.json());
+        // a collection's elements, one a row; none, no row
+        LiteV1Api.Answer regions = run.apply("|" + trades + "->limit(2)->map(r|$r.region)->from(trades::h2::RT)");
+        assertEquals(200, regions.status(), regions.json());
+        assertEquals("{\"columns\":[\"value\"],\"rows\":[{\"values\":[\"AMER\"]},{\"values\":[\"AMER\"]}]}",
+                Json.toCompact(Json.parseObject(regions.json()).getObj("result")));
+        assertEquals("{\"_type\":\"dataTypeBuilder\",\"type\":\"String\"}",
+                Json.toCompact(Json.parseObject(regions.json()).getObj("builder")));
+        // a value the program wrote: folded, nothing sent, bare
+        assertEquals("\"abc\"", run.apply("|'abc'->from(trades::h2::RT)").json());
+        assertEquals("true", run.apply("|true->from(trades::h2::RT)").json());
+        // a print at the end: legend-pure's text of the relation, written in Java at the edge from its rows; the tail's
+        // replace applied there too
+        String table = "#TDS\n   year,region\n   2023,AMER\n   2023,AMER\n#";
+        for (String print : List.of(trades + "->select(~[year, region])->limit(2)->from(trades::h2::RT)->toString()",
+                trades + "->select(~[year, region])->limit(2)->toString()->from(trades::h2::RT)")) {
+            LiteV1Api.Answer printed = run.apply("|" + print);
+            assertEquals(200, printed.status(), printed.json());
+            Json.Obj answer = Json.parseObject(printed.json());
+            assertEquals("{\"_type\":\"dataTypeBuilder\",\"type\":\"String\"}", Json.toCompact(answer.getObj("builder")));
+            assertEquals("{\"columns\":[\"value\"],\"rows\":[{\"values\":[" + Json.toCompact(table) + "]}]}",
+                    Json.toCompact(answer.getObj("result")), print);
+            // the activity reports the statement that ran: the relation's, which prints nothing
+            assertFalse(activitySql(answer).contains("CAST"), activitySql(answer));
+        }
+        LiteV1Api.Answer replaced = run.apply("|" + trades + "->select(~[year, region])->limit(2)->from(trades::h2::RT)"
+                + "->toString()->replace('A', 'B')");
+        assertEquals(200, replaced.status(), replaced.json());
+        assertTrue(replaced.json().contains(Json.toCompact(table.replace('A', 'B'))), replaced.json());
+        // a storeless value: refused by name (legend-engine runs it in Java it generates)
+        LiteV1Api.Answer storeless = run.apply("|1 + 1");
+        assertEquals(500, storeless.status(), storeless.json());
+        assertTrue(storeless.json().contains("no runtime"), storeless.json());
+    }
+
     @Test
     void e8_execute_isTheEnginesResult_rowForRow() throws Exception {
         String request = "{\"clientVersion\":\"vX_X_X\",\"function\":" + lambda
@@ -654,15 +710,34 @@ class PureV1ApiTest {
         assertEquals(500, com.legend.edge.HostAnswers.jsonPlan(hostedRequest, List.of(hosted + "\n"), com.legend.edge.PureText.PURE_V1).status());
         // a plan that is not jsonPlan's: refused, never cast
         assertEquals(500, com.legend.edge.HostAnswers.jsonAnswer("{\"builder\":5}", "[]").status());
-        // a value's answer (one value, or a list of them), which the server's execute refuses, is refused by both plan
-        // halves alike
+        // a value's answer (one value, or a list of them; step 8's part B, item 8, 2026-11-30): the Arrow half refuses
+        // it by name, what legend-engine answers there unasked; the JSON half plans the statement the host runs, and
+        // its answer written from the host's rows is the server's text, legend-engine's relational frame of a
+        // dataTypeBuilder
         for (String value : List.of("|#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->size()->from(trades::h2::RT)",
                 "|[1, 2]->from(trades::h2::RT)")) {
-            String asked = "{\"function\":" + com.legend.edge.PureV1Routes.grammarToJsonLambda(value, false).json() + ",\"model\":" + textModel() + "}";
-            for (LiteV1Api.Answer refused : List.of(com.legend.edge.HostAnswers.jsonPlan(asked, List.of(model), com.legend.edge.PureText.PURE_V1), com.legend.edge.HostAnswers.arrowPlan(asked, List.of(model), com.legend.edge.PureText.PURE_V1))) {
-                assertEquals(500, refused.status(), refused.json());
-                assertTrue(refused.json().contains("result's serialization is unprobed"), value + ": " + refused.json());
-            }
+            String function = com.legend.edge.PureV1Routes.grammarToJsonLambda(value, false).json();
+            LiteV1Api.Answer arrow = com.legend.edge.HostAnswers.arrowPlan("{\"function\":" + function + ",\"model\":"
+                    + textModel() + "}", List.of(model), com.legend.edge.PureText.PURE_V1);
+            assertEquals(500, arrow.status(), arrow.json());
+            assertTrue(arrow.json().contains("ARROW_IPC serialization is unprobed"), value + ": " + arrow.json());
+            LiteV1Api.Answer valuePlan = com.legend.edge.HostAnswers.jsonPlan("{\"function\":" + function
+                    + ",\"model\":" + Json.toCompact(Map.of("_type", "text", "code", hosted)) + "}", List.of(hosted),
+                    com.legend.edge.PureText.PURE_V1);
+            assertEquals(200, valuePlan.status(), valuePlan.json());
+            Json.Obj planned = Json.parseObject(valuePlan.json());
+            assertEquals("VALUE", planned.getString("shape"), valuePlan.json());
+            assertEquals("{\"_type\":\"dataTypeBuilder\",\"type\":\"Integer\"}", Json.toCompact(planned.getObj("builder")));
+            assertEquals(List.of("value"), planned.getStringArray("columns"));
+            LiteV1Api.Answer valueAnswer = com.legend.edge.HostAnswers.jsonAnswer(valuePlan.json(),
+                    hostRows(setup, planned.getString("run")));
+            assertEquals(200, valueAnswer.status(), valueAnswer.json());
+            LiteV1Api.Answer served = execute("{\"clientVersion\":\"vX_X_X\",\"function\":" + function + ",\"model\":"
+                    + textModel() + ",\"context\":{\"_type\":\"BaseExecutionContext\"}}");
+            assertEquals(200, served.status(), served.json());
+            assertEquals(Json.toCompact(Json.parseObject(served.json()).getObj("result")),
+                    Json.toCompact(Json.parseObject(valueAnswer.json()).getObj("result")), value);
+            assertEquals(layout(served.json()), layout(valueAnswer.json()), value);
         }
 
         String trading = withoutTestData(resource("upstream-api/query-app/trading.pure"));

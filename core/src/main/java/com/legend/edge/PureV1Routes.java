@@ -311,8 +311,28 @@ public final class PureV1Routes {
                 com.legend.TypedQuery query = EngineComparisons.query(model, lambda);
                 String runtime = runtimeOf(request, query);
                 java.io.StringWriter out = new java.io.StringWriter();
+                // A PRINT AT THE END OF THE QUERY (step 8's part B, item 8, 2026-11-30; the user: "it's not just hard
+                // coded for tests right?"): taken off by the door, as at PCT's legend-engine lane (the print rule's
+                // items 1 to 3, and legend-engine's door's own rule, PrintedRelations.lift: a relation's toString with
+                // its replaces), the relation run by this route's runner as lite plans it, and the text written in Java
+                // at the edge from its typed rows. legend-engine answers such a query otherwise (register S448)
+                PrintedRelations.Lifted lifted = PrintedRelations.lift(query);
                 try {
-                    runner.run(query, runtime, new com.legend.result.Output.Rows(EngineAnswers.engine(out, facts(query))));
+                    if (lifted != null) {
+                        PrintedRelations.Answered printed = lifted.printed(sink -> runner.run(lifted.relation(), runtime,
+                                new com.legend.result.Output.Rows(sink)));
+                        if (printed.statement() != null && printed.execution() != null) {
+                            // in the frame legend-engine answers that query in, its activity the relation's statement
+                            PureV1Writer.printed(out, printed.type(), printed.statement(), printed.execution(),
+                                    printed.value());
+                        } else {
+                            // a print the door wrote itself (a literal's): nothing ran, so bare, as a constant
+                            PureV1Writer.bareValue(out, printed.type(), printed.value());
+                        }
+                    } else {
+                        runner.run(query, runtime, new com.legend.result.Output.Rows(
+                                EngineAnswers.engine(out, facts(query))));
+                    }
                 } catch (java.io.IOException e) {
                     throw new java.io.UncheckedIOException(e);
                 }
@@ -423,14 +443,37 @@ public final class PureV1Routes {
         sql.put("resultType", anyType);
         sql.put("sqlComment", "-- \"executionTraceID\" : \"${execID}\"");
         sql.put("sqlQuery", plan.sql());
-        Map<String, Object> tds = new LinkedHashMap<>();
-        tds.put("_type", "tds");
-        tds.put("tdsColumns", tdsColumns);
         Map<String, Object> root = new LinkedHashMap<>();
-        root.put("_type", "relationalTdsInstantiation");
-        root.put("authDependent", false);
-        root.put("executionNodes", List.of(sql));
-        root.put("resultType", tds);
+        if (plan.shape() == com.legend.plan.ResultShape.SCALAR || plan.shape() == com.legend.plan.ResultShape.COLLECTION) {
+            // A VALUE's plan (step 8's part B, item 9, 2026-11-30): legend-engine's relational data-type root, as it
+            // plans one (ASKED, 4.145.0 on H2 and DuckDB, the pure/v1 net's value requests): its result size range the
+            // value's multiplicity (an unbounded upper bound left out, as its mapper leaves out a null), its result type
+            // the value's type; around lite's statement, whose column keeps lite's label (register S447)
+            com.legend.compiler.element.type.Multiplicity.Bounded m =
+                    plan.rootType().multiplicity().requireBounded("a value's plan");
+            Map<String, Object> range = new LinkedHashMap<>();
+            range.put("lowerBound", m.lower());
+            if (m.upper() != null) {
+                range.put("upperBound", m.upper());
+            }
+            Map<String, Object> dataType = new LinkedHashMap<>();
+            dataType.put("_type", "dataType");
+            dataType.put("dataType", com.legend.plan.PureSpelling.typePath(
+                    com.legend.plan.ResultShape.valueInfo(plan.rootType()).type()));
+            root.put("_type", "relationalDataTypeInstantiation");
+            root.put("authDependent", false);
+            root.put("executionNodes", List.of(sql));
+            root.put("resultSizeRange", range);
+            root.put("resultType", dataType);
+        } else {
+            Map<String, Object> tds = new LinkedHashMap<>();
+            tds.put("_type", "tds");
+            tds.put("tdsColumns", tdsColumns);
+            root.put("_type", "relationalTdsInstantiation");
+            root.put("authDependent", false);
+            root.put("executionNodes", List.of(sql));
+            root.put("resultType", tds);
+        }
         Map<String, Object> serializer = new LinkedHashMap<>();
         serializer.put("name", "pure");
         serializer.put("version", "vX_X_X");

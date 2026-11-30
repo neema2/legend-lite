@@ -1,5 +1,5 @@
 tds	differs	$.builder.columns[0].type, $.builder.columns[1].type
-value	differs	status 500/200, -$.code, -$.errorType, -$.message, -$.status, +$.builder, +$.result
+value	differs	$.result.columns[0]
 raise.divideByZero	differs	$.message, +$.trace
 raise.atOutOfBounds	differs	-$.errorType, $.message, +$.trace
 raise.toOneOverMany	differs	-$.errorType, $.message, +$.trace
@@ -15,9 +15,36 @@ cell.floatWhole	same
 cell.empty	differs	-$.errorType, $.message, +$.trace
 cell.emptyIf	differs	$.builder.columns[0].relationalType
 cell.strictDate	same	
+value.strings	differs	status 200/500, -$.builder, -$.result, +$.code, +$.errorType, +$.message, +$.status, +$.trace
+value.oneString	differs	$.message, +$.trace
+value.oneBoolean	differs	$.message, +$.trace
+value.none	differs	status 200/500, -$.builder, -$.result, +$.code, +$.errorType, +$.message, +$.status, +$.trace
+value.computedBoolean	differs	$.result.columns[0]
+value.computedString	differs	$.result.columns[0]
+value.computedFloat	differs	$.result.columns[0], $.result.rows[0].values[0]
+value.dateTime	differs	$.result.columns[0]
+value.writtenString	differs	$
+value.writtenBoolean	differs	$
+storeless.sum	differs	status 500/200, $
+storeless.string	differs	status 500/200, $
+storeless.list	differs	status 500/200, $
+print.toString	differs	$.result.columns[0], $.result.rows (1/2 items), $.result.rows[0].values[0]
+print.toStringInside	differs	$.result.columns[0], $.result.rows (1/2 items), $.result.rows[0].values[0]
+print.toCSV	differs	$.message, +$.trace
+print.replace	differs	$.result.columns[0], $.result.rows (1/2 items), $.result.rows[0].values[0]
+cell.floatNaN	same	
+cell.floatInfinity	same	
+cell.decimal	differs	$.result.rows[0].values[0]
+cell.decimalComputed	same	
+cell.dateTimeMidnight	same	
+cell.boolean	same	
+cell.stringSolidus	differs	$.builder.columns[0].relationalType
+cell.stringTab	differs	$.builder.columns[0].relationalType
+cell.stringLineSeparator	differs	$.builder.columns[0].relationalType
 activities.tds	differs	$[0].sql
 plan.tds	differs	$.rootExecutionNode.executionNodes[0].sqlQuery, $.rootExecutionNode.resultType.tdsColumns[0].type, $.rootExecutionNode.resultType.tdsColumns[1].type
-plan.value	differs	$.rootExecutionNode._type, $.rootExecutionNode.executionNodes[0].resultColumns[0].label, $.rootExecutionNode.executionNodes[0].sqlQuery, $.rootExecutionNode.resultType._type, -$.rootExecutionNode.resultType.tdsColumns, +$.rootExecutionNode.resultType.dataType, +$.rootExecutionNode.resultSizeRange
+activities.value	differs	$[0].sql
+plan.value	differs	$.rootExecutionNode.executionNodes[0].resultColumns[0].label, $.rootExecutionNode.executionNodes[0].sqlQuery
 plan.raise.divideByZero	differs	$.rootExecutionNode.executionNodes[0].sqlQuery
 plan.raise.atOutOfBounds	differs	-$.errorType, $.message, +$.trace
 plan.raise.toOneOverMany	differs	-$.errorType, $.message, +$.trace
@@ -41,4 +68,49 @@ activities.cell.emptyIf	differs	$[0].sql
 plan.cell.emptyIf	differs	$.rootExecutionNode.executionNodes[0].sqlQuery, $.rootExecutionNode.resultType.tdsColumns[0].relationalType
 activities.cell.strictDate	differs	$[0].sql
 plan.cell.strictDate	differs	$.rootExecutionNode.executionNodes[0].sqlQuery
-activities.value	extra	no golden of this name
+activities.value.strings	missing	the runner made no answer of this name
+plan.value.strings	differs	status 200/500, -$._type, -$.authDependent, -$.rootExecutionNode, -$.serializer, -$.templateFunctions, +$.code, +$.errorType, +$.message, +$.status, +$.trace
+plan.value.oneString	differs	$.message, +$.trace
+plan.value.oneBoolean	differs	$.message, +$.trace
+activities.value.none	missing	the runner made no answer of this name
+plan.value.none	differs	status 200/500, -$._type, -$.authDependent, -$.rootExecutionNode, -$.serializer, -$.templateFunctions, +$.code, +$.errorType, +$.message, +$.status, +$.trace
+activities.value.computedBoolean	differs	$[0].sql
+plan.value.computedBoolean	differs	$.rootExecutionNode.executionNodes[0].resultColumns[0].label, $.rootExecutionNode.executionNodes[0].sqlQuery
+activities.value.computedString	differs	$[0].sql
+plan.value.computedString	differs	$.rootExecutionNode.executionNodes[0].resultColumns[0].label, $.rootExecutionNode.executionNodes[0].sqlQuery
+activities.value.computedFloat	differs	$[0].sql
+plan.value.computedFloat	differs	$.rootExecutionNode.executionNodes[0].resultColumns[0].label, $.rootExecutionNode.executionNodes[0].sqlQuery
+activities.value.dateTime	differs	-$[0].comment, $[0].sql
+plan.value.dateTime	differs	$.rootExecutionNode.executionNodes[0].resultColumns[0].label, -$.rootExecutionNode.executionNodes[0].sqlComment, $.rootExecutionNode.executionNodes[0].sqlQuery
+plan.value.writtenString	differs	$.rootExecutionNode._type, $.rootExecutionNode.executionNodes (0/1 items), -$.rootExecutionNode.values, +$.rootExecutionNode.resultSizeRange, $.templateFunctions (0/5 items)
+plan.value.writtenBoolean	differs	$.rootExecutionNode._type, $.rootExecutionNode.executionNodes (0/1 items), -$.rootExecutionNode.values, +$.rootExecutionNode.resultSizeRange, $.templateFunctions (0/5 items)
+plan.storeless.sum	differs	status 500/200, -$.code, -$.message, -$.status, +$._type, +$.authDependent, +$.globalImplementationSupport, +$.rootExecutionNode, +$.serializer, +$.templateFunctions
+plan.storeless.string	differs	status 500/200, -$.code, -$.message, -$.status, +$._type, +$.authDependent, +$.globalImplementationSupport, +$.rootExecutionNode, +$.serializer, +$.templateFunctions
+plan.storeless.list	differs	status 500/200, -$.code, -$.message, -$.status, +$._type, +$.authDependent, +$.globalImplementationSupport, +$.rootExecutionNode, +$.serializer, +$.templateFunctions
+activities.print.toString	differs	$[0].sql
+plan.print.toString	differs	$.rootExecutionNode.executionNodes[0].resultColumns[0].label, $.rootExecutionNode.executionNodes[0].sqlQuery
+activities.print.toStringInside	differs	$[0].sql
+plan.print.toStringInside	differs	$.rootExecutionNode.executionNodes[0].resultColumns[0].label, $.rootExecutionNode.executionNodes[0].sqlQuery
+plan.print.toCSV	differs	$.message, +$.trace
+activities.print.replace	differs	$[0].sql
+plan.print.replace	differs	$.rootExecutionNode.executionNodes[0].resultColumns[0].label, $.rootExecutionNode.executionNodes[0].sqlQuery
+activities.cell.floatNaN	differs	$[0].sql
+plan.cell.floatNaN	differs	$.rootExecutionNode.executionNodes[0].sqlQuery
+activities.cell.floatInfinity	differs	$[0].sql
+plan.cell.floatInfinity	differs	$.rootExecutionNode.executionNodes[0].sqlQuery
+activities.cell.decimal	differs	$[0].sql
+plan.cell.decimal	differs	$.rootExecutionNode.executionNodes[0].sqlQuery
+activities.cell.decimalComputed	differs	$[0].sql
+plan.cell.decimalComputed	differs	$.rootExecutionNode.executionNodes[0].sqlQuery
+activities.cell.dateTimeMidnight	differs	$[0].sql
+plan.cell.dateTimeMidnight	differs	$.rootExecutionNode.executionNodes[0].sqlQuery
+activities.cell.boolean	differs	$[0].sql
+plan.cell.boolean	differs	$.rootExecutionNode.executionNodes[0].sqlQuery
+activities.cell.stringSolidus	differs	$[0].sql
+plan.cell.stringSolidus	differs	$.rootExecutionNode.executionNodes[0].sqlQuery, $.rootExecutionNode.resultType.tdsColumns[0].relationalType
+activities.cell.stringTab	differs	$[0].sql
+plan.cell.stringTab	differs	$.rootExecutionNode.executionNodes[0].sqlQuery, $.rootExecutionNode.resultType.tdsColumns[0].relationalType
+activities.cell.stringLineSeparator	differs	$[0].sql
+plan.cell.stringLineSeparator	differs	$.rootExecutionNode.executionNodes[0].sqlQuery, $.rootExecutionNode.resultType.tdsColumns[0].relationalType
+activities.value.writtenString	extra	no golden of this name
+activities.value.writtenBoolean	extra	no golden of this name

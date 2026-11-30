@@ -755,3 +755,31 @@ legend-engine writes no check for these, so the database answers. Lite raises Pu
 - **Lite** sends the same, with no order it was not asked for: the database's own. On DuckDB the pieces can come in
   another order than H2's (`GS-Mod-S2*GS-Mod-S1` where the golden says `GS-Mod-S1*GS-Mod-S2`).
 - **What to do:** sort the group's values before joining them where the order matters. Register S446.
+
+### 34. One value, or a print at the end of a query, from `pure/v1`'s execute (the edition program's step 8, part B, items 8 and 9, 2026-11-30; drafted for the user's word)
+- **You send** `pure/v1/execution/execute` a query whose answer is one value or a list of values (`->size()`, a
+  comparison, a `toString()` of a number, a written date-time, a `map` over a relation), or a query that ends in a
+  relation's `toString()`. Until 2026-11-30 lite refused every such query by name ("a SCALAR result's serialization is
+  unprobed").
+- **legend-engine** (asked of 4.145.0 on H2 and DuckDB) answers a value its store query computes in its relational
+  result of a `dataTypeBuilder`: `{"builder":{"_type":"dataTypeBuilder","type":"Integer"},"activities":[...],"result":
+  {"columns":["COUNT(*)"],"rows":[{"values":[128]}]}}`, its column labelled by its own SQL (`COUNT(*)` on H2,
+  `count_star()` on DuckDB).
+- **Lite** answers the same frame, builder and values, its column labelled `value`, the name its own statement gives
+  it (register S447). Arrow still refuses a value by name.
+- **A String or a Boolean you wrote** (`'abc'->from(rt)`): legend-engine sends `select 'abc'` and answers the frame
+  above; lite sends nothing and answers the bare value, `"abc"`, as legend-engine itself answers a constant plan
+  (S449).
+- **A relation's `toString()` at the end**: legend-engine casts the relation's first column to text, one value a row,
+  on H2, and fails on DuckDB; lite prints the table as Pure does (`#TDS\n   year,region\n   2023,AMER\n ...#`), in
+  Java from the relation's rows, the `replace`s after it applied in Java too, and answers it as one String in the same
+  frame (S448).
+- **A `map` over a relation**: legend-engine refuses it at compile ("Can't find property 'region' in class
+  'meta::pure::store::RelationStoreAccessor'"); lite answers the values (S450).
+- **A query with no store** (`|1 + 1`): legend-engine runs it in Java it generates and answers `2`; lite refuses it
+  by name, "no runtime" (S451).
+- **A Float division on H2**: legend-engine answers a DECFLOAT's digits (`42.666666666666666666667`); lite the double
+  (`42.666666666666664`), as legend-engine does on DuckDB (S452).
+- **What to do:** read a value's answer by its rows, never by its column's label. A client that parses the relational
+  frame for a written String or Boolean under `->from` reads a bare value from lite.
+

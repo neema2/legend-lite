@@ -70,6 +70,98 @@ public final class PrintedRelations {
         public String answers() {
             return PrintTail.answers(tail);
         }
+
+        /**
+         * THE ONE COMPOSITION OF A LIFTED PRINT (step 8's part B, item 8, 2026-11-30: the server's legend-engine door and
+         * PCT's route compose it alike, where each wrote its own until then): the print's answer -- written at the door
+         * where the print is a literal's ({@link #written}: nothing is run), else the rows of {@link #relation} printed
+         * by {@link #writer} and the tail applied here ({@link #answer}). The CALLER runs the relation: {@code run} is
+         * handed the one receiver and runs {@link #relation} into it, once, by its own runner (the run stays in the
+         * caller: this edge plans nothing and runs nothing, {@code ArchitectureTest.thePrintDoorPlansAndRunsNothing}).
+         * What the run said of itself rides beside the answer for a door that reports it: the statement that answered
+         * and the execution that ran it, both null where nothing ran.
+         */
+        public Answered printed(Run run) throws java.io.IOException {
+            if (written != null) {
+                return new Answered(answer(written), answers(), null, null);
+            }
+            List<String> text = new ArrayList<>(1);
+            Witnessed sink = new Witnessed(writer(text::add));
+            run.into(sink);
+            if (text.size() != 1) {
+                throw new IllegalStateException("a lifted print answers one value; got " + text.size());
+            }
+            return new Answered(answer(text.get(0)), answers(), sink.statement, sink.execution);
+        }
+    }
+
+    /** The caller's run of a lifted print's relation into the receiver {@link Lifted#printed} hands it: its own runner,
+     *  once. */
+    @FunctionalInterface
+    public interface Run {
+        void into(com.legend.result.ResultSink receiver) throws java.io.IOException;
+    }
+
+    /** A lifted print's answer ({@link Lifted#printed}): the value (the print's text with the tail applied: a String, or
+     *  the Integer or Boolean the tail's last step answers), its Pure {@code type}, and the statement that answered the
+     *  relation and the execution that ran it (null where the door wrote the print and nothing ran). */
+    public record Answered(Object value, String type, @com.legend.base.Nullable String statement,
+            java.util.@com.legend.base.Nullable UUID execution) {
+        public Answered {
+            java.util.Objects.requireNonNull(value, "value");
+            java.util.Objects.requireNonNull(type, "type");
+        }
+    }
+
+    /** The printer's receiver, passed every call, noting what the run tells it of itself: the plan's answering statement
+     *  and the execution's id. It writes nothing. */
+    private static final class Witnessed implements com.legend.result.ResultSink {
+        private final com.legend.result.ResultSink printer;
+        private @com.legend.base.Nullable String statement;
+        private java.util.@com.legend.base.Nullable UUID execution;
+
+        Witnessed(com.legend.result.ResultSink printer) {
+            this.printer = printer;
+        }
+
+        @Override
+        public void answers(com.legend.executionplan.ExecutionPlan.TdsResult.Shape shape) {
+            printer.answers(shape);
+        }
+
+        @Override
+        public void execution(java.util.UUID id) {
+            execution = id;
+            printer.execution(id);
+        }
+
+        @Override
+        public void planned(com.legend.executionplan.ExecutionPlan plan) {
+            if (plan.sendsTheAnswer()) {
+                statement = plan.answerSql().statement();
+            }
+            printer.planned(plan);
+        }
+
+        @Override
+        public boolean needsAPlan() {
+            return printer.needsAPlan();
+        }
+
+        @Override
+        public void columns(List<com.legend.executionplan.ExecutionPlan.Column> columns) throws java.io.IOException {
+            printer.columns(columns);
+        }
+
+        @Override
+        public void batch(com.legend.result.Batch batch) throws java.io.IOException {
+            printer.batch(batch);
+        }
+
+        @Override
+        public void end() throws java.io.IOException {
+            printer.end();
+        }
     }
 
     /** One expression read as a print: the relation (or the value), the print, and the tail after it, in the program's
@@ -165,7 +257,13 @@ public final class PrintedRelations {
         if (body.isEmpty()) {
             return null;
         }
-        Side side = side(body.get(body.size() - 1), values, body.subList(0, body.size() - 1));
+        // a print bound to its runtime outside it (`rel->toString()->from(rt)`) is the program `rel->from(rt)
+        // ->toString()`: the from is kept over what the door hands the run (step 8's part B, item 8, 2026-11-30;
+        // legend-engine answers the two alike, ASKED: the pure/v1 net's print.toString and print.toStringInside)
+        TypedSpec last = body.get(body.size() - 1);
+        com.legend.compiler.spec.typed.TypedFrom from = last instanceof com.legend.compiler.spec.typed.TypedFrom f
+                && !f.executedExtent() ? f : null;
+        Side side = side(from != null ? from.source() : last, values, body.subList(0, body.size() - 1));
         if (side == null) {
             return null;
         }
@@ -180,7 +278,7 @@ public final class PrintedRelations {
             return null;
         }
         List<TypedSpec> lifted = new ArrayList<>(body.subList(0, body.size() - 1));
-        lifted.add(side.relation());
+        lifted.add(from != null ? from.withSource(side.relation(), side.relation().info()) : side.relation());
         // a literal's print is written at the door, and then NOTHING is run: so only where nothing before it would
         // have run. A let is computed where it is read, and a literal's print reads none that computes (measured:
         // PctPlanRoutePrintTest, a let that would raise beside a written and a run print); behind any other earlier
