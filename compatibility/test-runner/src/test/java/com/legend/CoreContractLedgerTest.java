@@ -62,12 +62,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class CoreContractLedgerTest {
 
     /** Count 9: the core's members the test runner and compatibility call directly. Measured 2026-11-30 (step 9's S11
-     *  head, the collector moved, the server's query log added). */
-    static final int CONTRACT_MEMBERS = -1;
+     *  head, the collector moved, the server's query log added): 1,325 -- the count 9 research's estimate, about 1,290
+     *  with compatibility counted. The finish: the core's named entries alone (the public-API proposal,
+     *  docs/records/step-9-homework/contract-research-2026-11-30/core-public-api-proposal.md: about 360). */
+    static final int CONTRACT_MEMBERS = 1325;
 
     /** Count 5's public face: the core's test-only units the test runner and compatibility call directly. Measured
-     *  2026-11-30, as above. */
-    static final int TEST_ONLY_DOORS = -1;
+     *  2026-11-30, as above: 240 (of 442 test-only units in all: the count 5 research's 769, less the collector's and
+     *  the //base and //json libraries'). The finish: zero, or each on the core's named contract list. */
+    static final int TEST_ONLY_DOORS = 240;
 
     static final Set<String> MACHINERY_PACKAGES = Set.of("com.legend.testplan", "com.legend.testexec",
             "com.legend.testexecutionplan", "com.legend.test", "com.legend.testdoor", "com.legend.probe");
@@ -161,7 +164,8 @@ class CoreContractLedgerTest {
             String t = top(c.getName());
             boolean door = Set.of("com.legend.Compiler", "com.legend.TypedQuery", "com.legend.HeldModels",
                     "com.legend.Execution").contains(t);
-            boolean server = c.getPackageName().startsWith("com.legend.server");
+            boolean server = c.getPackageName().equals("com.legend.server")
+                    || c.getPackageName().startsWith("com.legend.server.");
             boolean host = authored.contains(c.getName());
             boolean edgeRoot = Set.of("com.legend.edge.EdgeServer", "com.legend.edge.EngineMount",
                     "com.legend.edge.StoreWords").contains(t);

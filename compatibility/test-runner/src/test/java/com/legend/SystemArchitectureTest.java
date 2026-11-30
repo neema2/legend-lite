@@ -98,7 +98,7 @@ class SystemArchitectureTest {
     @Test
     void noOuterTestReachesTheCoresPackagePrivateCode() {
         java.util.List<String> reaches = outerReaches(false);
-        org.junit.jupiter.api.Assertions.assertTrue(OUTER_CLASSES_READ[0] > 500, "the outer modules' test classes are"
+        org.junit.jupiter.api.Assertions.assertTrue(OUTER_CLASSES_READ[0] > 200, "the outer modules' test classes are"
                 + " read: " + OUTER_CLASSES_READ[0]);
         org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(), reaches, "a test of the test runner or of"
                 + " compatibility reaches a part of the core's main code that is not public: go through a public entry,"

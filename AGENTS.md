@@ -447,7 +447,18 @@ more (step 9's audit, 2026-11-30):
   bitten by `theLockBites`), so no outer module reads the core's package-private members. Main code alone: a test of
   another module may stand in a core package (a planted class must stand in the package of the rule it bites). The
   tests' harness subclasses the product's own DuckDB and Postgres dialects for legend-engine's H2 text
-  (`compat.HarnessText`), and the core opens nothing for it.
+  (`compat.HarnessText`), and the core opens nothing for it. And no TEST of those two modules reaches a part of the
+  core's main code that is not public (`SystemArchitectureTest.noOuterTestReachesTheCoresPackagePrivateCode`, bitten by
+  `theOuterTestsLockBites`; reflection and inlined constants are not seen). Their tests' sharing of the core's own test
+  helpers (the guards' twins, shared fixtures) is test code sharing test code, outside the rule.
+- **The core holds no whole answer**: exec streams every answer to the writer its caller hands it, a read step of a
+  program included (`ProgramRunner.OpenProgram.read` takes a `ResultSink`); collecting a whole answer is the test
+  runner's (`testexec.Collector`, `testexec.Rows`; the core's own tests have `testing.Collector`, `testing.PlanRows`).
+  The planner's one observer hook has a product user, the server's query log (`server.QueryLog`, `--query-log FILE`).
+- **The core's contract with the test runner only shrinks** (`CoreContractLedgerTest`, compatibility's system guards;
+  the user, 2026-11-30): count 9, the core's members the test runner and compatibility call directly, and count 5's
+  directly-called test-only units, each pinned exactly -- a new reach is refused, a shrink is pinned down in its
+  change. The proposal for the real public API (one entry per feature the test runner uses) is the follow-up step.
 - **The core's classes reach no test runner class**: `ArchitectureTest.theCoreReachesNoTestMachinery` judges the
   core's own jars (`//core:core_jars`) against the test runner's packages. The compatibility edge's product half
   (`//core:edge`) is not in those jars; it is held by its build: its dependencies name no library of `//test-runner`

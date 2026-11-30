@@ -1,0 +1,177 @@
+import collections, re, sys
+SRC='/tmp/claude-0/-home-user-legend-lite/52c06053-551e-5340-b9f4-8383e2213504/scratchpad/probe/result/contract-members.tsv'
+rows=[]
+for l in open(SRC):
+    m,c=l.rstrip('\n').split('\t')
+    owner,mem=m.split('#',1)
+    callers=[x.replace('com.legend.','') for x in c.split()]
+    rows.append((m,owner,mem,callers))
+
+COMPAT_SERVING={'testplan.EngineTextPlanning','testplan.EngineTextGates','testplan.RefereeCopy','testplan.EngineTestText',
+                'testplan.TextCollector','testplan.TextAsk','testplan.TextPlanned'}
+FRAME_CALLERS={'testplan.FrameCtePlanner'}
+VERDICT_SQL={'testplan.VerdictSql','testplan.CanonWrapSql','testplan.HostSideBatch','testplan.VerdictBatch',
+             'testplan.JsonKeyOrder','testplan.ScanOrder','testplan.HostSideBatching'}
+
+# Categories: G genuine, D data, A accidental, C compat-only
+# clusters: see report
+def classify(m,owner,mem,callers):
+    cs=set(callers)
+    name=mem.split('(')[0]
+    # compat-only by caller: every caller is a test-runner class that exists to serve compatibility's harness
+    if cs and cs<=COMPAT_SERVING:
+        return 'C','C1 compat-serving test-runner classes (SQL-text arm facade, engine-text gates, referee copy)'
+    if owner.startswith('planner.UpstreamPlans') or (owner=='database.PlanStyle' and name in('facet','answers')):
+        return 'C','C2 upstream text asked through the plan style (UpstreamPlans facet)'
+    if owner.startswith('probe') or owner.startswith('platform.') or owner=='lowering.PlatformRegistrations' \
+       or (cs=={'probe.Shadow'}) or owner=='base.Attribution':
+        return 'A','A8 measurement probes (probe.Shadow, CanonicalDivergence)'
+    # root doors
+    if owner in ('Compiler','TypedQuery'):
+        return 'G','G1 typed code in'
+    if owner.startswith('model.') and cs<= {'test.PureTests','test.PureTestRunner'}:
+        return 'G','G1 typed code in'
+    if owner.startswith('protocol.spec') and cs<={'test.PureTestRunner'}:
+        return 'G','G1 typed code in'
+    if owner.startswith('protocol.spec'):
+        return 'D','D2 protocol/typed tree read'
+    # assert meaning (ruled contract, D7)
+    if re.match(r'compiler\.spec\.(AssertConditions|AssertMessages|AssertLift)',owner):
+        return 'G','G2 assert meaning (D7) -- too wide'
+    # program road extension point (D6)
+    if owner=='planner.ProgramState':
+        if name in('frames','addFrameRun'): return 'A','A7 let frames (ruled follow-up: delete)'
+        if name in('statement','lowered'): return 'G','G3 program road extension point (D6)'
+        return 'G','G3 program road extension point (D6)'
+    if owner in('planner.PlannedStep$FrameRun',): return 'A','A7 let frames (ruled follow-up: delete)'
+    if owner.startswith('planner.PlannedStep') or (owner=='planner.PlanMaker' and name=='program') or owner=='planner.PlanMaker$Program':
+        return 'G','G3 program road extension point (D6)'
+    if owner.startswith('planner.QueryDoor'):
+        if name=='declaresTestData': return 'A','A2 planner internals'
+        return 'G','G3 program road extension point (D6)'
+    if owner.startswith('planner.SidePlanner'):
+        return 'G','G4 plan a side / a condition (ruled product entry)'
+    if owner=='lowering.SideEqualities' and name=='boundOnce' or owner=='lowering.SideEqualities$Bound' and name in('rows','value'):
+        return 'G','G4 plan a side / a condition (ruled product entry)'
+    # frames
+    if owner.startswith('planner.FramePlanner') or owner.startswith('planner.ProgramFrames') or owner in('resolver.StampedCode','resolver.StoreResolver','sql.FrameCtes','sql.SqlExpr$Star') \
+       or owner.startswith('planner.PlanAllocations') or owner=='plan.PlanRows' or (owner=='planner.LetPlanner$Kind' and name=='FRAME') \
+       or owner=='compiler.spec.ResultEnvelopeSplice' or owner=='compiler.spec.ResultEnvelopeSplice$View' or (owner=='planner.PlanEnv' and name in('frame','withFrame','stamp','planRows')) \
+       or (owner=='planner.BodyPlanner' and name=='resolver') or owner=='planner.BodyPlanner$Bare':
+        return 'A','A7 let frames (ruled follow-up: delete)'
+    # effects & seeds
+    if owner.startswith('setup.') or owner.startswith('model.RelationalDataType') or owner.startswith('model.DatabaseDefinition') \
+       or owner in('compiler.element.StoreCompiler','sql.SqlDdl$Column','sql.SqlDdl$CreateSchema','sql.SqlDdl$CreateTable','sql.SqlDml$LoadCsv','sql.RawSql','model.RuntimeDefinition','planner.LoadPlanner') \
+       or (owner=='sql.dialect.SqlDialect' and name in('csvLoad','raw','script','scriptAbort')) or (owner=='sql.dialect.SqlDialect' and m.endswith('render(com.legend.sql.SqlDdl)')) \
+       or owner=='database.Databases' or owner.startswith('executionplan.DataRef') or owner=='executionplan.DataStores' and name!='none' \
+       or owner=='compiler.spec.typed.StoreElementIdentity' or owner=='compiler.spec.typed.StoreElementIdentity$TableRef' \
+       or owner=='base.DataSize' or owner=='base.DataSize$TooLarge' or (owner=='sql.DialectCapability' and cs<= {'testplan.EffectPlanner'}):
+        return 'A','A4 effects and seeds planned by the test runner'
+    # generated test data
+    if owner.startswith('testdatagen') or owner.startswith('compiler.spec.GeneratorSplice') \
+       or (owner=='planner.ProductStatements' and name in('lowerTestDataSeed','noGenerator')) or (owner=='planner.BodyPlanner' and name=='viewFetch') \
+       or (owner=='sql.dialect.SqlDialect' and cs=={'testplan.GeneratedTestData'}) or owner=='compiler.spec.typed.TypedCsvCensus' or owner=='compiler.spec.typed.TypedTestDataGen' and cs<= {'testplan.GeneratedTestData'} \
+       or (owner=='planner.PlanEnv' and name=='generatorPlanText'):
+        return 'A','A6 generated test data (a product feature reached through its internals)'
+    # verdict SQL composition
+    if owner.startswith('sql.') and not owner.startswith('sql.dialect'):
+        if owner in('sql.Json',): return 'D','D4 values and catalogue'
+        if owner=='sql.RaiseKind': return 'G','G6 errors as records'
+        if owner=='sql.DialectCapability': return 'G','G6 errors as records'
+        if owner=='sql.SqlSource$Pivot': return 'D','D3 plan as data'
+        if owner=='sql.SqlQuery' and name=='outputs': return 'A','A1 verdict SQL composed by the test runner'
+        return 'A','A1 verdict SQL composed by the test runner'
+    if owner.startswith('lowering.'):
+        if owner in('lowering.EqForm','lowering.EqSame','lowering.EqTagged') or (owner=='lowering.SideEqualities' and name in('emptyKind','typedClass','refuseIdentityOnly')):
+            return 'A','A3 equality/assert decisions read piecemeal'
+        if owner in('lowering.TypedRows','lowering.KeyedPivot'):
+            return 'A','A2 planner internals'
+        if owner=='lowering.LiteralSpelling' and name=='literal': return 'A','A1 verdict SQL composed by the test runner'
+        return 'A','A1 verdict SQL composed by the test runner'
+    if owner=='compiler.element.type.Type' and name=='kindOfSqlType':
+        return 'A','A1 verdict SQL composed by the test runner'
+    # dialect
+    if owner.startswith('sql.dialect'):
+        if owner=='sql.dialect.SqlDialect$Savepoint' or name=='failureSavepoint':
+            return 'G','G5 run: target, dialect facts, sessions, typed rows'
+        if name in('statementCharacterBudget','unionMemberBudget'):
+            return 'A','A1 verdict SQL composed by the test runner'
+        return 'A','A2 planner internals'
+    # planner others
+    if owner.startswith('planner.'):
+        return 'A','A2 planner internals'
+    if owner.startswith('resolver.'):
+        if owner=='resolver.ChainNormalizer': return 'A','A3 equality/assert decisions read piecemeal'
+        return 'A','A2 planner internals'
+    if owner.startswith('plan.'):
+        if owner=='plan.PlanColumns': return 'A','A2 planner internals'
+        if owner=='plan.EnumMappings': return 'D','D1 model facts read'
+        return 'D','D4 values and catalogue'
+    # compiler.spec helpers
+    if owner.startswith('compiler.spec.typed.'):
+        if owner.startswith('compiler.spec.typed.VariantEquality'): return 'A','A3 equality/assert decisions read piecemeal'
+        return 'D','D2 protocol/typed tree read'
+    if owner.startswith('compiler.spec.'):
+        if re.match(r'compiler\.spec\.(OrderView|OrderedAsserts|CrossTypeComparisons|EqualityClasses|ExecuteChainAssembly)',owner):
+            return 'A','A3 equality/assert decisions read piecemeal'
+        if owner=='compiler.spec.UserCallInliner' and name in('forVerdictSource','reduceVerdictSource'):
+            return 'A','A3 equality/assert decisions read piecemeal'
+        if owner=='compiler.spec.StatementEffects' and name=='callsVerdict':
+            return 'A','A3 equality/assert decisions read piecemeal'
+        if owner=='compiler.spec.SpecCompiler' and name=='ctx':
+            return 'G','G1 typed code in'
+        return 'A','A5 body analysis through compiler internals'
+    if owner.startswith('compiler.element.type'):
+        return 'D','D2 protocol/typed tree read'
+    if owner.startswith('compiler.element'):
+        if owner=='compiler.element.ModelContext': return 'G','G1 typed code in'
+        if owner=='compiler.element.Temporal': return 'A','A5 body analysis through compiler internals'
+        return 'D','D1 model facts read'
+    if owner.startswith('model.'):
+        if owner.startswith('model.EnumerationMapping') or owner.startswith('model.MappingDefinition') or owner=='model.NativeFunctionDefinition':
+            return 'D','D1 model facts read'
+        return 'A','A4 effects and seeds planned by the test runner'
+    if owner.startswith('builtin.'):
+        return 'D','D4 values and catalogue'
+    if owner.startswith('executionplan.'):
+        if owner=='executionplan.PlanJson': return 'D','D3 plan as data (PlanJson: 10 wrappers)'
+        if owner=='executionplan.ColumnFacts': return 'A','A2 planner internals'
+        return 'D','D3 plan as data'
+    if owner.startswith('exec.'):
+        if owner=='exec.WireTypes': return 'A','A2 planner internals'
+        return 'G','G5 run: target, dialect facts, sessions, typed rows'
+    if owner.startswith('result.'):
+        return 'G','G5 run: target, dialect facts, sessions, typed rows'
+    if owner.startswith('error.'):
+        if m.endswith('<init>(java.lang.String)') and owner=='error.NotImplementedException':
+            return 'G','G6 errors as records'
+        if 'Failures' in ' '.join(callers) and cs<={'testexecutionplan.Failures'} and (name=='<init>' or owner in('error.LegendError','error.LegendCompileException')):
+            return 'A','A9 every exception rebuilt from a record by hand'
+        return 'G','G6 errors as records'
+    if owner.startswith('database.'):
+        return 'G','G5 run: target, dialect facts, sessions, typed rows'
+    if owner.startswith('diagnostics.'):
+        return 'A','A10 test words in the core switchboards (Census, Diagnostics)'
+    if owner.startswith('values.'):
+        return 'D','D4 values and catalogue'
+    if owner.startswith('json.'):
+        return 'D','D5 shared base libraries (not core: //json, //base)'
+    if owner=='base.RunScope' or owner.startswith('base.RunScope'):
+        return 'G','G5 run: target, dialect facts, sessions, typed rows'
+    if owner.startswith('base.'):
+        return 'D','D5 shared base libraries (not core: //json, //base)'
+    return '?','?'
+
+out=[]
+for m,owner,mem,callers in rows:
+    cat,cl=classify(m,owner,mem,callers)
+    out.append((cat,cl,owner,m,callers))
+cnt=collections.Counter(c for c,_,_,_,_ in out)
+print(cnt, sum(cnt.values()))
+clc=collections.Counter(cl for _,cl,_,_,_ in out)
+for k,v in sorted(clc.items()): print(f'{v:5d} {k}')
+unk=[o for o in out if o[0]=='?']
+print('unknown',len(unk))
+for u in unk[:50]: print(u[3])
+import json
+json.dump(out,open('/tmp/claude-0/-home-user-legend-lite/52c06053-551e-5340-b9f4-8383e2213504/scratchpad/c9/classified.json','w'))

@@ -1378,6 +1378,11 @@ class JavaEvalLedgerTest {
                     java.util.Set.of("ConnectionResolver.java",
                             "DiagramService.java",
                             "LegendHttpServer.java",
+                            // the server's query log (--query-log FILE; step 9's S11, 2026-11-30, the user: "for Observer
+                            // what is the cheapest useful thing we can do to use it in product"): the planner's observer
+                            // heard by the server, which owns the file -- a JSON line of the texts it was given, nothing
+                            // computed
+                            "QueryLog.java",
                             // 2026-11-18, K2's server half (the user's ruling "Product root, edge opt-in"): the hook a
                             // module implements to offer the server a mount by its engine's name -- signatures only,
                             // no connection, no JDBC, no value computed (pinned in HookRulingTest)

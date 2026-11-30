@@ -222,7 +222,9 @@ class EdgeOnlyMembersTest {
             Map.entry("com.legend.error.MissingParameters#missing()",
                     "2026-11-18: lite's missing-parameters refusal's own facts"),
             // (com.legend.exec.PlanRunner#rows(...), "2026-11-18: exec's run of a plan to typed rows, lite's own": gone
-            // with the collector, step 9's S11, 2026-11-30 -- the test runner's testexec.Rows.of; a down move)
+            // with the collector, step 9's S11, 2026-11-30 -- the test runner's testexec.Rows.of, pinned below; a rename)
+            Map.entry("com.legend.testexec.Rows#of(com.legend.executionplan.ExecutionPlan, java.util.Map, com.legend.exec.PlanSessions$Source, java.util.UUID)",
+                    "2026-11-30 (step 9's S11): the test runner's run of a plan to typed rows held whole (exec's PlanRunner#rows until then), which the harness's appeals read"),
             Map.entry("com.legend.executionplan.ColumnFacts#store(com.legend.sql.SqlDdl$ColumnType)",
                     "2026-11-18: a column's declared store type, lite's column fact"),
             Map.entry("com.legend.executionplan.PlanJson#loadStepJson(com.legend.executionplan.ExecutionPlan$LoadStep)",
