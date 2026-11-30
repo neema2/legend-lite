@@ -250,6 +250,10 @@ class HarnessDisciplineTest {
             // accessor, read to decide whether an unsorted select of a payload is ordered by its place (no reordering
             // of a result: the database orders it)
             Map.entry("DataSources.java", 1),
+            // HostSideBatch (2026-11-30, step 9's S10: moved from the lowering to the test planner, so this scan reads it
+            // now -- not a new site): a select's distinct() accessor, read to decide whether a side can be written
+            // inline (no reordering of a result)
+            Map.entry("HostSideBatch.java", 1),
             // SidePlanner (2026-10-31, the seam program's S4a): the canon's JSON key order (JsonKeyOrder.sort, the
             // plan's spelling, not a value's order), the body driver's until then
             Map.entry("SidePlanner.java", 1));
