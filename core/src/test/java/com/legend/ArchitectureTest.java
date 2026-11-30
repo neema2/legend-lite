@@ -1978,10 +1978,12 @@ final class ArchitectureTest {
             java.util.Map.entry("com.legend.edge.TestDataFetches", "TEST DATA"),
             java.util.Map.entry("com.legend.edge.PureV1Routes", "ROUTE"),
             java.util.Map.entry("com.legend.edge.StableScanOrder", "ORDER"),
-            java.util.Map.entry("com.legend.edge.EngineResultEnvelopes", "OPEN: legend-engine's result JSON for"
-                    + " executeLegendQuery, composed by the database and read by the corpus's tests through parseJSON"
-                    + " in the middle of their computation; the user's choice, put 2026-11-30: keep it as a format the"
-                    + " function defines, or move it"));
+            java.util.Map.entry("com.legend.edge.EngineResultEnvelopes", "OPEN: legend-engine's result serializer"
+                    + " (executeLegendQuery's JSON) composed by the database and read back by the corpus's tests through"
+                    + " parseJSON -- presentation in SQL. The first item of part B (the user, 2026-11-30: \"put JSON and"
+                    + " helper reach first in B\"): the JSON printed in Java at the edge from the query's typed rows and"
+                    + " walked there by a closed list of steps, the door reading through helpers by the product's own"
+                    + " inliner; then this class is deleted"));
 
     @Test
     void theEdgesSqlWritersAreEachNamedWithTheirKind() {
