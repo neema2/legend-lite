@@ -1,7 +1,7 @@
 // Copyright 2026 Legend Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-package com.legend.compiler.spec;
+package com.legend.testplan;
 
 import com.legend.builtin.NativeFn;
 import com.legend.compiler.element.type.Type;
@@ -20,6 +20,7 @@ import java.util.List;
  * com.legend.edge.UpstreamTestBodies}, B3 step 2, 2026-11-24: a body rewritten before planning; until then the plan
  * style's two-form {@code RelationCounting}, census C1 of 2026-11-17, asked during planning).
  */
+// the compiler's (com.legend.compiler.spec) until step 9's S9, 2026-11-30: the test planner's alone
 public final class RelationCountAsserts {
 
     private RelationCountAsserts() {
