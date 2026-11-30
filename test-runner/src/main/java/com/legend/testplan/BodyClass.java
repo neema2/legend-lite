@@ -603,7 +603,7 @@ public enum BodyClass {
             }
             // an assert at a statement's root, or an assertError (its function's body the step's side, 2026-11-03)
             boolean assertRoot = kinds.equals(EnumSet.of(QueryDoor.TestOnly.ASSERT)) && !(statement instanceof TypedLet)
-                    || QueryDoor.assertErrorRoot(statement, query.specs());
+                    || AssertErrorRoots.assertErrorRoot(statement, query.specs());
             if (!assertRoot && !kinds.isEmpty() || storesOf(statement, query, i) == Stores.BOTH
                     || StatementEffects.reaches(framesAndHandlesAsTheirQueries(statement),
                             n -> sideKind(n, systemClasses, ctx) != null, query.specs(), sideKindMemo)) {
@@ -644,7 +644,7 @@ public enum BodyClass {
         // program admits it since 2026-11-05 (B2d.2, 2026-11-11: upstream's loadAndTestExecution ends the test-data
         // generator's bodies with its frame's non-empty check, `$result.values->isNotEmpty() && ...`, after the
         // asserts)
-        return scan.kinds(last).contains(QueryDoor.TestOnly.ASSERT) || QueryDoor.assertErrorRoot(last, query.specs())
+        return scan.kinds(last).contains(QueryDoor.TestOnly.ASSERT) || AssertErrorRoots.assertErrorRoot(last, query.specs())
                 || plansNoStep(last, body.subList(0, body.size() - 1), ctx)
                 || answersAsTheLastStatement(query, scan, body.size() - 1, systemClasses, ctx);
     }
@@ -764,7 +764,7 @@ public enum BodyClass {
             EnumSet<QueryDoor.TestOnly> kinds = scan.kinds(statement);
             // an assert at a statement's root, or an assertError (its function's body the step's side, 2026-11-03)
             boolean assertRoot = kinds.equals(EnumSet.of(QueryDoor.TestOnly.ASSERT)) && !(statement instanceof TypedLet)
-                    || QueryDoor.assertErrorRoot(statement, query.specs());
+                    || AssertErrorRoots.assertErrorRoot(statement, query.specs());
             // a let binding system elements the body never reads as a value (consumed by toSQLString, by
             // executionPlan, by an execute's runtime argument): a value let the program splices, no system read (M10b;
             // the same test routes the body; through helpers, constructions and chains: items 7, 7b)
@@ -819,7 +819,7 @@ public enum BodyClass {
         // generation bodies, whose last statement the program cannot plan (a class query under an if() decided at
         // run time) and was reverted; the query rule refuses those. Readmitted 2026-11-05: its revert at 25facf2e was
         // a wrong diagnosis -- the 55 were lost by the walk reading a caller's message first (HostSides.fetchChecked)
-        return scan.kinds(last).contains(QueryDoor.TestOnly.ASSERT) || QueryDoor.assertErrorRoot(last, query.specs())
+        return scan.kinds(last).contains(QueryDoor.TestOnly.ASSERT) || AssertErrorRoots.assertErrorRoot(last, query.specs())
                 || plansNoStep(last, body.subList(0, body.size() - 1), ctx)
                 || answersAsTheLastStatement(query, scan, body.size() - 1, systemClasses, ctx);
     }
@@ -849,7 +849,7 @@ public enum BodyClass {
         QueryDoor.Scan scan = new QueryDoor.Scan(body, runtime);
         for (TypedSpec statement : body.body()) {
             if (scan.kinds(statement).contains(QueryDoor.TestOnly.ASSERT)
-                    || QueryDoor.assertErrorRoot(statement, body.specs())) {
+                    || AssertErrorRoots.assertErrorRoot(statement, body.specs())) {
                 return true;
             }
         }
