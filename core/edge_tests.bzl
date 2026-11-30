@@ -45,6 +45,8 @@ EDGE_TEST_SRCS = [
     # product class and edge caller
     "src/test/java/com/legend/EdgeOnlyMembersTest.java",
     "src/test/java/com/legend/PlantedEdgeOnlyApi.java",
+    # the third audience, a legend-engine project's own tests (step 9's S3, 2026-11-30)
+    "src/test/java/com/legend/edge/EngineProjectAudienceTest.java",
     "src/test/java/com/legend/edge/PlantedEdgeOnlyCaller.java",
     # L-B (the orchestrator's order, 2026-11-18): every piece of the plans' and the MIR's data has a real product use,
     # and its planted shapes (J28's and J31's), a product-package node and its edge maker
