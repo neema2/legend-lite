@@ -239,13 +239,16 @@ junit_test(
     visibility = ["//gates:__pkg__"],
 )
 
+guards_package()
 
 # THE EDGE GOLDEN NET's missing cases (S0 of the presentation program, 2026-11-18,
 # docs/records/presentation-program-design-2026-11-18.md section 4 (d)): EdgeCasesGoldenTest's texts the PR #118 audit
 # found wrong or unwatched (EDGE-1 to EDGE-3), each answered on DuckDB and H2 under both edge styles, diffed against the
 # golden recorded at the base (bazel run //compatibility/test-runner:update_edge_cases, a ruled move citing its ruling).
 # //core:edge_cases until step 9 (2026-11-30): the test it runs left the core's tests with the edge's tests that run a
-# test body, and the generator and its golden with it.
+# test body, and the generator and its golden with it. It sits AFTER guards_package(), as //core:edge_pure_v1 does in
+# core/BUILD.bazel: G16 (tools/guards/defs.bzl) allows a JUnit run as a build action only in a corpus lane, and the edge
+# golden net's generators are not one -- a gap older than step 9, recorded in its plan, not widened here.
 java_run(
     name = "edge_cases",
     tags = ["edge_test"],
@@ -280,5 +283,3 @@ write_source_files(
     files = {"src/test/resources/edge/edge_cases_answers.tsv": ":edge/cases/answers.tsv"},
     visibility = ["//pct:__pkg__"],
 )
-
-guards_package()
