@@ -76,7 +76,13 @@ out of the product core, the print rule's carrier with them. Two things from 202
    needs upstream's text (`length`, `contains`, `indexOf` after a print, a separator inside a cell, a computed golden)
    is written as a query's answer is. It changes the print rule's item 3, and compatibility tests would check meaning,
    not spelling. *(BURNDOWN B10.)*
-8. **Small items.** A guard for "one printer per format" (A10 (b)); a note at the top of the printed-asserts design
+8. **The server's legend-engine door and a print at the end of a user's query.** The print rule is wired into the
+   test harnesses (PCT's route and channel B, the corpus); for users, the doors' meaning rows (a store query's casts,
+   `TDSNull`) and the result writers' Java apply already, but the server's `pure/v1` answers no single value yet
+   (a scalar's JSON is unprobed), so no user query can end in a print there. When it does, that door calls the same
+   edge code (`PrintedRelations.lift`), or a user gets lite's text where a test gets upstream's. *(The user,
+   2026-11-30: "it's not just hard coded for tests right?"; step 8's slice-3 record, "pure/v1's last-step lift".)*
+9. **Small items.** A guard for "one printer per format" (A10 (b)); a note at the top of the printed-asserts design
    record saying what was built instead (C4); the scratch branches deleted or named as kept (E6).
 
 ## 3. After steps 8 and 9 land: the plan PR #141 landed with
