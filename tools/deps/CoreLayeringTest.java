@@ -86,6 +86,51 @@ class CoreLayeringTest {
         assertEquals(List.of(), drift, "the layers of //core changed");
     }
 
+    /** The test runner's libraries in {@code //core} (step 9's S1, 2026-11-30; core/BUILD.bazel's _TEST_RUNNER_TARGETS):
+     *  what plans, runs and judges a Pure test body. They leave the package in step 9's S5. */
+    private static final List<String> TEST_RUNNER = List.of(
+            "test_plan", "testplan", "testexec", "test_execution", "test", "exec_program", "probe");
+
+    /** Count 6 of step 9's ledger (docs/records/step-9-PLAN-2026-11-28.md, section 3): the core libraries outside the
+     *  test runner whose listed layers name one of its libraries. 1 since S1 (2026-11-30: testdatagen's tie to test_plan
+     *  cut, lite_v1's unused testdatagen dropped): {@code edge}, through test_plan and testplan, which S3 cuts. It goes
+     *  DOWN in the change that lowers it, and up only on the user's own word, quoted beside it. Counted from
+     *  core-layers.txt, which the test above holds to what Bazel resolves. */
+    private static final int CORE_LIBRARIES_NAMING_THE_TEST_RUNNER = 1;
+
+    @Test
+    void noCoreLibraryOutsideTheTestRunnerNamesIt_butTheCounted() throws IOException {
+        List<String> naming = new ArrayList<>();
+        for (String line : Files.readAllLines(Runfile.property("core.layers"))) {
+            if (line.isBlank() || line.startsWith("#")) {
+                continue;
+            }
+            String[] parts = line.split("\t", -1);
+            if (TEST_RUNNER.contains(parts[0]) || parts.length < 2) {
+                continue;
+            }
+            TreeSet<String> named = new TreeSet<>(List.of(parts[1].split(" ")));
+            named.retainAll(TEST_RUNNER);
+            if (!named.isEmpty()) {
+                naming.add(parts[0] + " " + named);
+            }
+        }
+        assertEquals(CORE_LIBRARIES_NAMING_THE_TEST_RUNNER, naming.size(), "the core libraries outside the test runner"
+                + " that name one of its libraries: " + naming + ". Fewer: lower the pin in this change. More: the core"
+                + " came to depend on the test runner, which needs the user's own word (step 9's ledger, count 6)");
+    }
+
+    @Test
+    void theCoresUmbrellaCarriesNoTestRunner() throws IOException {
+        TreeSet<String> exported = new TreeSet<>(List.of(
+                normalise(Files.readAllLines(Runfile.property("core.umbrella_exports"))).split(" ")));
+        assertTrue(exported.size() >= 20, "//core:core exports " + exported + " -- the guard is not looking");
+        exported.retainAll(TEST_RUNNER);
+        assertEquals(new TreeSet<String>(), exported, "//core:core exports the test runner's " + exported + " (step 9's"
+                + " S1, 2026-11-30: a consumer that runs Pure test bodies names //core:test_runner; the core's umbrella"
+                + " carries none of it)");
+    }
+
     /** Bazel labels to the file's short names, sorted, one space apart. */
     private static String normalise(List<String> labels) {
         TreeSet<String> out = new TreeSet<>();

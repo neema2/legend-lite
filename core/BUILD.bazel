@@ -266,7 +266,9 @@ legend_java_library(
     srcs = glob(["src/main/java/com/legend/testdatagen/*.java"]),
     # planning alone since slice 5 (2026-11-09); since B2d.2 (2026-11-11) the generator is one planned read-only
     # statement (TestDataPlanner) on the test road, and its interleaved run (the tests' TestDataGeneratorRun) is deleted
-    deps = ["//base", ":builtin", ":compiler", ":compiler_element_type", ":error", ":lineage", ":model", ":plan", ":protocol", ":test_plan", ":sql", ":sql_dialect", ":values"],
+    # (:test_plan left 2026-11-30, step 9's S1: the generator's two refusals say "a failed assert" through
+    # error.RecordedAsAFailedAssert, which the test plan reads, so the product's generator names no test-plan type)
+    deps = ["//base", ":builtin", ":compiler", ":compiler_element_type", ":error", ":lineage", ":model", ":plan", ":protocol", ":sql", ":sql_dialect", ":values"],
 )
 
 # THE PLANNER (C2a, docs/PLAN_EXECUTION_SPLIT_AND_DATABASE_OWNER_2026_10_03.md): the root package's plan side --
@@ -387,7 +389,7 @@ legend_java_library(
         "src/main/java/com/legend/server/TsTree.java",
     ],
     # door (C5-J item 1, 2026-11-15): its parses through the parse doors, which ask the run's wall
-    deps = ["//arrow_ipc", "//base", "//json", ":compiler", ":compiler_element_type", ":database", ":door", ":error", ":execution_plan", ":model", ":parser", ":plan", ":planner", ":protocol", ":result", ":sql", ":sql_dialect", ":testdatagen"],
+    deps = ["//arrow_ipc", "//base", "//json", ":compiler", ":compiler_element_type", ":database", ":door", ":error", ":execution_plan", ":model", ":parser", ":plan", ":planner", ":protocol", ":result", ":sql", ":sql_dialect"],
 )
 legend_java_library(
     name = "server_lib",
@@ -408,14 +410,23 @@ legend_java_library(
     deps = ["//base", "//json", ":compiler", ":compiler_element_type", ":database", ":error", ":execution", ":execution_plan", ":model", ":parser", ":plan", ":planner", ":protocol", ":lite_v1", ":result", ":saved_queries", ":sql_dialect"],
 )
 
+# THE CORE'S LIBRARIES (step 9's S1, 2026-11-30, docs/records/step-9-PLAN-2026-11-28.md): the product, and no test
+# runner. The test runner's libraries are _TEST_RUNNER_TARGETS below, a consumer that runs Pure test bodies names
+# :test_runner; until step 9's S5 moves them to test-runner/, they live in this package.
 _CORE_TARGETS = [
     "//base", "//json", ":spi", ":cache", ":values", ":error", ":diagnostics", ":lexer", ":sql", ":protocol", ":model", ":parser", ":door",
     ":builtin", ":platform", ":compiler_element_type", ":sql_dialect", ":database", ":compiler", ":normalizer",
-    ":lineage", ":validation", ":lowering", ":plan", ":resolver", ":setup", ":exec", ":testexec", ":probe", ":testdatagen",
-    ":execution_plan", ":result", ":planner", ":lite_v1", ":saved_queries", ":testplan", ":execution",
-    ":test_execution", ":ide", ":test",
-    ":server_lib", ":test_plan", ":exec_program",
+    ":lineage", ":validation", ":lowering", ":plan", ":resolver", ":setup", ":exec", ":testdatagen",
+    ":execution_plan", ":result", ":planner", ":lite_v1", ":saved_queries", ":execution",
+    ":ide",
+    ":server_lib",
 ]
+
+# THE TEST RUNNER'S LIBRARIES (step 9's S1, 2026-11-30): what plans, runs and judges a Pure test body (the test plan,
+# the test planner, the test run, the test door, the Pure test runner) and the two pieces of the core only it uses
+# today (exec's program walk, the decision probe). Off the core's umbrella; a product feature of its own (the user,
+# 2026-11-28: "user tests ... definitely a product feature"), so not testonly. TestMachineryLedgerTest counts them.
+_TEST_RUNNER_TARGETS = [":test_plan", ":testplan", ":testexec", ":test_execution", ":test", ":exec_program", ":probe"]
 
 # THE PLAN SIDE (C2a, docs/PLAN_EXECUTION_SPLIT_AND_DATABASE_OWNER_2026_10_03.md): the planner and every library it
 # stands on, and none of execution (exec, testdatagen, driver, probe, ide, test, server_lib). A plan-only consumer
@@ -433,6 +444,15 @@ legend_java_library(
     visibility = ["//sdlc-server/grammar:__pkg__", "//wasm:__pkg__"],
 )
 
+# THE TEST RUNNER'S UMBRELLA (step 9's S1, 2026-11-30): it compiles nothing and exports _TEST_RUNNER_TARGETS, for the
+# consumers that run Pure test bodies -- core's and the edge's tests, the corpus, PCT. The core's umbrella below does
+# not carry it (//core:umbrella_exports, held by //tools/deps:core_layering_test).
+legend_java_library(
+    name = "test_runner",
+    exports = _TEST_RUNNER_TARGETS,
+    visibility = ["//pct:__pkg__", "//spec:__pkg__"],
+)
+
 # THE UMBRELLA: what every consumer depends on today and keeps depending on.
 # It compiles nothing; it exports the targets above. A consumer that needs only
 # the front end may later depend on `:parser` and stop carrying exec and server.
@@ -443,6 +463,15 @@ legend_java_library(
     # is not theirs to reach again by accident; nor SDLC-lite's, whose compiler is //sdlc-server/grammar's, on the plan
     # side (the protocol program's leg 7, 2026-10-10)
     visibility = ["//parser-equivalence:__pkg__", "//pct:__pkg__", "//spec:__pkg__", "//tools/census:__pkg__", "//tools/engine-runner:__pkg__", "//tools/legend:__pkg__"],
+)
+
+# What the core's umbrella exports, as Bazel resolves it (step 9's S1, 2026-11-30): CoreLayeringTest holds it to carry no
+# library of the test runner, so a product consumer of //core never receives the test runner by the umbrella
+genquery(
+    name = "umbrella_exports",
+    expression = "labels(exports, //core:core)",
+    scope = [":core"],
+    visibility = ["//tools/deps:__pkg__"],
 )
 
 # THE JDBC DRIVERS, as their own target. core never compiles against a driver: it
@@ -783,6 +812,9 @@ legend_java_library(
         # (no edge: a product test reaches no edge class -- the edge's tests are core_edge_tests_lib's, Phase 7's build
         # half, 2026-11-17)
         ":core",
+        # the test runner (step 9's S1, 2026-11-30: off the core's umbrella; S4 splits the tests that run a test body
+        # from the product's)
+        ":test_runner",
         ":test_backends",
         ":test_cases",
         # the Arrow writer's gate frames the stream it checks (ZstdFrame; track A, 2026-10-29)
@@ -822,6 +854,8 @@ legend_java_library(
         # legend-engine's service tests (D1.4, 2026-11-15: ServiceTestRunner moved to the edge)
         ":edge_service_tests",
         ":core",
+        # the test runner (step 9's S1, 2026-11-30: off the core's umbrella)
+        ":test_runner",
         ":test_backends",
         ":test_cases",
         "//arrow_ipc",
@@ -2638,6 +2672,8 @@ legend_java_library(
     ],
     deps = [
         ":core",
+        # the test runner (step 9's S1, 2026-11-30: off the core's umbrella, so a library that runs a test body names it)
+        ":test_runner",
         # (the edge's plan style went to testing/EdgeProgram, the edge's test harness: Phase 7's build half, 2026-11-17)
         # the cases' tables are created on a test backend's database, by its dialect
         ":test_backends",
@@ -2829,7 +2865,9 @@ java_jars(
     transitive = False,
     # //arrow_ipc (2026-11-09, the follow-up audit): the result library's framer is the product's too, so the static
     # state guard holds its constants
-    deps = _CORE_TARGETS + ["//arrow_ipc", ":duckdb_cells", ":mongodb_connector", ":postgres_cells"],
+    # (_TEST_RUNNER_TARGETS beside the core's, 2026-11-30, step 9's S1: the guards judge the same classes until S6
+    # gives the test runner its own guard target)
+    deps = _CORE_TARGETS + _TEST_RUNNER_TARGETS + ["//arrow_ipc", ":duckdb_cells", ":mongodb_connector", ":postgres_cells"],
 )
 
 # the compatibility edge (com.legend.edge, phase D's D1.0b): a caller outside the planners, whose reach of them
@@ -3683,6 +3721,7 @@ legend_java_library(
 # from the libraries above; tools/deps/core-layers.txt is the policy they are held to.
 core_layer_queries(not_layers = {
     "core": "the umbrella every consumer depends on: it exports the layers",
+    "test_runner": "the test runner's umbrella (step 9's S1, 2026-11-30): it exports the test runner's layers",
     "core_next": "core as the generators rewrite it, for the claims generator (spec)",
     "core_next_prelude": "core_next's regenerated prelude resource",
     "core_tests_lib": "the tests' library, not product code",
@@ -3931,6 +3970,8 @@ junit_test(
     runtime_deps = [":drivers"],
     deps = [
         ":core",
+        # the test runner (step 9's S1, 2026-11-30: off the core's umbrella, so a library that runs a test body names it)
+        ":test_runner",
         ":test_backends",
         "//testing",
         "@maven_test//:org_junit_jupiter_junit_jupiter_api",
