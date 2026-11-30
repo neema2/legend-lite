@@ -47,7 +47,9 @@ class TestMachineryLedgerTest {
     private static final int RUNNER_FILES = 95;
     // 23,255 -> 23,259 (2026-11-30, step 9's S1): testexecutionplan/Failures reads the generator's two refusals by the
     // core's marker (error/RecordedAsAFailedAssert), where the generator implemented the test plan's Failure.Kinded
-    private static final int RUNNER_LINES = 23_259;
+    // 23,259 -> 23,267 (2026-11-30, step 9's S8): the test runner's own statement labels, BODY and LET, declared in
+    // testexec/TestRun where exec's closed enum named them; and its effect steps marked as the body's there
+    private static final int RUNNER_LINES = 23_267;
 
     /** Count 2: whole files inside the core's own packages that only the test runner or a harness reaches (plan
      *  section 1.3, less the three that stay; measured by bytecode in

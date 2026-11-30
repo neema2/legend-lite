@@ -87,9 +87,10 @@ class CoreLayeringTest {
     }
 
     /** The test runner's libraries in {@code //core} (step 9's S1, 2026-11-30; core/BUILD.bazel's _TEST_RUNNER_TARGETS):
-     *  what plans, runs and judges a Pure test body. They leave the package in step 9's S5. */
+     *  what plans, runs and judges a Pure test body. They leave the package in step 9's S5. ({@code exec_program} left
+     *  the list with S8, 2026-11-30: folded into exec as its one walker.) */
     private static final List<String> TEST_RUNNER = List.of(
-            "test_plan", "testplan", "testexec", "test_execution", "test", "exec_program", "probe");
+            "test_plan", "testplan", "testexec", "test_execution", "test", "probe");
 
     /** Count 6 of step 9's ledger (docs/records/step-9-PLAN-2026-11-28.md, section 3): the core libraries outside the
      *  test runner whose listed layers name one of its libraries. 1 since S1 (2026-11-30: testdatagen's tie to test_plan

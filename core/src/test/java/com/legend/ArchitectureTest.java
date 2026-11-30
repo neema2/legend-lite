@@ -97,9 +97,8 @@ final class ArchitectureTest {
             java.util.Map.entry("testdatagen", "com.legend.testdatagen.TestDataGenerationNatives"),
             java.util.Map.entry("execution_plan", "com.legend.executionplan.ExecutionPlan"),
             // 2026-11-08 (docs/PLAN_AS_DATA_2026_11_07.md, steps 2 and 3): a test body's plan as data, and the exec
-            // package's program half, its own target
+            // package's program half, its own target until step 9's S8 (2026-11-30) folded it into exec
             java.util.Map.entry("test_plan", "com.legend.testexecutionplan.TestPlan"),
-            java.util.Map.entry("exec_program", "com.legend.exec.ProgramRunner"),
             java.util.Map.entry("result", "com.legend.result.Batch"),
             java.util.Map.entry("planner", "com.legend.Compiler"),
             java.util.Map.entry("lite_v1", "com.legend.server.LiteV1Api"),
@@ -2772,7 +2771,9 @@ final class ArchitectureTest {
      * one line to call planner and one line to call executor and that's all it can do"): a door holds no state (no
      * field, no nested class) and each of its methods calls only planning's entries ({@link #DOOR_PLANNING_CALLS}),
      * the runs' entries ({@link #DOOR_RUN_CALLS}) and its own overloads; it calls at most one run -- a run entry or an
-     * overload. It reads no field but an enum's constant. Its source is one statement per method, with no branch, loop,
+     * overload. It reads no field but an enum's constant, or a statement label's ({@code exec.StatementOrigin}: a record
+     * holding a name, its constants of its own type as an enum's are, since step 9's S8, 2026-11-30, which opened the
+     * closed enum it was). Its source is one statement per method, with no branch, loop,
      * lambda or {@code new} ({@code JavaEvalLedgerTest.theDoorsHoldNoLogic}: the bytecode shows neither a branch nor
      * which call comes first in one expression) -- so the run is the statement's outermost call, its plan an argument. A line cap would only measure it; this says what it may do.
      * Since 2026-11-12 (the exec-id item, C4) a method may also mint ONCE ({@link #DOOR_MINT_CALLS}): the run's id --
@@ -2820,7 +2821,13 @@ final class ArchitectureTest {
                 }
                 for (com.tngtech.archunit.core.domain.JavaFieldAccess a : u.getFieldAccesses()) {
                     com.tngtech.archunit.core.domain.JavaClass owner = a.getTarget().getOwner();
-                    if (!owner.isEnum() || !a.getTarget().getRawType().equals(owner)) {
+                    // a constant of its own type: an enum's, or a statement label's (step 9's S8, 2026-11-30: the
+                    // labels' type is a record since, so the doors' two labels, SEED and OTHER, read as its constants)
+                    boolean label = owner.getName().equals("com.legend.exec.StatementOrigin")
+                            && a.getTarget().resolveMember().map(f -> f.getModifiers().containsAll(java.util.Set.of(
+                                    com.tngtech.archunit.core.domain.JavaModifier.STATIC,
+                                    com.tngtech.archunit.core.domain.JavaModifier.FINAL))).orElse(false);
+                    if (!(owner.isEnum() || label) || !a.getTarget().getRawType().equals(owner)) {
                         found.add(u.getFullName() + " reads " + a.getTarget().getFullName());
                     }
                 }

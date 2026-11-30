@@ -112,7 +112,8 @@ setup	base cache compiler error execution_plan model protocol sql sql_dialect
 exec	base cache diagnostics error execution_plan json result sql values
 # 2026-11-08 (docs/PLAN_AS_DATA_2026_11_07.md, step 3, the user's ruling): `exec_program`, the program runner -- the exec
 # package's program half, its own target; the driver reaches it.
-exec_program	base error exec execution_plan result
+# 2026-11-30 (step 9's S8, the user's ruling D6): `exec_program` folded into `exec` -- the program runner is exec's one
+# walker, the product's plans of several steps run by it too; its line gone, testexec's edge to it with it.
 # 2026-11-08 (docs/PLAN_AS_DATA_2026_11_07.md 2.7, the plan-as-data design's step 8): `edge`, the compatibility edge --
 # its records in a test plan (the referee's ledger texts), their codec and the edge a harness hands a run; the product
 # reaches it not at all (G5), the harnesses do. 2026-11-11 (B2b, docs/DATA_DELIVERY_DESIGN_2026_11_10.md §6): it reaches
@@ -169,7 +170,7 @@ execution_plan	base cache error json sql
 # run classes and the driver's run halves, and reaches no planning library. `test_plan` reaches `sql` and `values` (the
 # verdicts' shared vocabulary: a side's values, a value's printed form, the compatibility JSON reader); `testplan`
 # reaches `diagnostics` (the verdict batch, moved in from `judge`); `testdatagen` prints a value through `test_plan`.
-testexec	base diagnostics error exec exec_program execution_plan json result sql test_plan values
+testexec	base diagnostics error exec execution_plan json result sql test_plan values
 test_plan	base error execution_plan json sql values
 result	arrow_ipc base error execution_plan json values
 planner	base builtin cache compiler compiler_element_type database door error execution_plan lineage lowering model normalizer parser plan platform protocol resolver setup sql sql_dialect validation values

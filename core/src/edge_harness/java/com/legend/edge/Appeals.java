@@ -222,7 +222,7 @@ final class Appeals implements com.legend.testexec.EdgeHearing {
         }
         // our rows read for the referee: counted under REFEREE_OURS (the reader's own mark, on its sessions)
         PlanSessions.Source source = PlanSessions.marked(PlanSessions.of(session, systemSessions),
-                com.legend.exec.StatementOrigin.REFEREE_OURS);
+                com.legend.exec.StatementOrigin.named("REFEREE_OURS"));
         com.legend.testexec.SideReader own = reader(source, execution);
         int told = 0;
         for (Held h : held) {

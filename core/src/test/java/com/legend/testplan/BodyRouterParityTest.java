@@ -29,7 +29,6 @@ import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.Statement;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
@@ -959,7 +958,7 @@ class BodyRouterParityTest {
                     "select count(*) from FIRM", FIRM_ROWS, m));
             assertEquals("ok", decided[0].outcome, mode + ": the appeal before a payload's read is decided: "
                     + decided[0].verdicts);
-            assertTrue(originsOf(decided[0].origins)[StatementOrigin.REFEREE_OURS.ordinal()] >= 1,
+            assertTrue(origin(decided[0].origins, "REFEREE_OURS") >= 1,
                     mode + ": the appeal's rows leg ran: " + decided[0].statements);
             assertTrue(decided[0].statements.stream().noneMatch(st -> st.toLowerCase(java.util.Locale.ROOT)
                     .contains("legend_data_")), mode + ": no session table: " + decided[0].statements);
@@ -1229,7 +1228,7 @@ class BodyRouterParityTest {
                         com.legend.testplan.PlanningOptions.JudgeMode.DATABASE)) {
                     Run moved = assertParity(backend, ctx, "x::RT", body, "select count(*) from FIRM", FIRM_ROWS, mode);
                     assertEquals("ok", moved.outcome, body);
-                    assertEquals(0, originsOf(moved.origins)[StatementOrigin.SYSTEM.ordinal()],
+                    assertEquals(0, origin(moved.origins, "SYSTEM"),
                             "nothing sent to the system session: " + body);
                 }
             }
@@ -1282,7 +1281,7 @@ class BodyRouterParityTest {
         for (com.legend.testplan.PlanningOptions.JudgeMode mode : List.of(com.legend.testplan.PlanningOptions.JudgeMode.HOST, com.legend.testplan.PlanningOptions.JudgeMode.DATABASE)) {
             Run moved = assertParity(backend, ctx, "x::RT", body, "select count(*) from FIRM", FIRM_ROWS, mode);
             assertEquals("ok", moved.outcome, body);
-            assertEquals(0, originsOf(moved.origins)[StatementOrigin.SYSTEM.ordinal()],
+            assertEquals(0, origin(moved.origins, "SYSTEM"),
                     "nothing sent to the system session: " + body);
         }
         // B1 (2026-11-11, docs/data-delivery-homework/B_BRIEF_2026_11_10.md §1; census M7-seed STAYING): the form's
@@ -1465,7 +1464,7 @@ class BodyRouterParityTest {
         // another spelling of the same query (the rows agree), and the same spelling over other rows
         String sameRows = respelled(ours);
         String otherRows = overOtherRows(ours);
-        int oursLeg = StatementOrigin.REFEREE_OURS.ordinal();
+        String oursLeg = "REFEREE_OURS";
         for (com.legend.testplan.PlanningOptions.JudgeMode mode : List.of(com.legend.testplan.PlanningOptions.JudgeMode.HOST, com.legend.testplan.PlanningOptions.JudgeMode.DATABASE)) {
             // the text equal: the verdict, no replay (the user's ruling of 2026-09-21) -- pinned absolutely, so a
             // vacuous pass (the step handing the comparison over instead of judging it: found by the corpus before this
@@ -1484,14 +1483,14 @@ class BodyRouterParityTest {
                             + pure(frameSql) + "', $r);}")) {
                 Run moved = assertParity(backend, ctx, "x::RT", equal, "select count(*) from FIRM", FIRM_ROWS, mode);
                 assertEquals("ok", moved.outcome, "the text equal holds: " + equal);
-                assertEquals(0, originsOf(moved.origins)[oursLeg], "no rows leg for an equal text: " + equal);
+                assertEquals(0, origin(moved.origins, oursLeg), "no rows leg for an equal text: " + equal);
             }
             // the text differing, the rows agreeing: the appeal replays and the referee says MATCH -- the assert holds
             Run matched = assertParity(backend, ctx, "x::RT",
                     "{| meta::relational::functions::asserts::assertSameSQL('" + pure(sameRows) + "', " + producer + ");}",
                     "select count(*) from FIRM", FIRM_ROWS, mode);
             assertEquals("ok", matched.outcome, "the rows agree: the appeal holds");
-            assertTrue(originsOf(matched.origins)[oursLeg] >= 1, "the rows leg ran: " + matched.statements);
+            assertTrue(origin(matched.origins, oursLeg) >= 1, "the rows leg ran: " + matched.statements);
             // the rows differing: the appeal fails the assert with the arm's own message
             Run diverged = assertParity(backend, ctx, "x::RT", "{| assertEquals('" + pure(otherRows) + "', " + producer
                     + ");}", "select count(*) from FIRM", FIRM_ROWS, mode);
@@ -1719,7 +1718,7 @@ class BodyRouterParityTest {
             Run matched = run(backend, ctx, "x::RT", a, "select count(*) from FIRM", FIRM_ROWS,
                     com.legend.testplan.PlanningOptions.JudgeMode.HOST);
             assertTrue(matched.verdicts.toString().contains("refereed MATCH"), matched.verdicts.toString());
-            assertTrue(originsOf(matched.origins)[StatementOrigin.REFEREE_OURS.ordinal()] >= 1,
+            assertTrue(origin(matched.origins, "REFEREE_OURS") >= 1,
                     "the rows leg read the user's table: " + matched.statements);
         }
         Run failed = run(backend, ctx, "x::RT", deferredDiverged, "select count(*) from FIRM", FIRM_ROWS,
@@ -1754,7 +1753,7 @@ class BodyRouterParityTest {
         String replaced = ours.replace(rootAlias(ours), "\"r\"");
         assertTrue(!ours.equals(replaced), ours);
         String replace = "->replace('" + rootAlias(ours) + "', '\"r\"')";
-        int oursLeg = StatementOrigin.REFEREE_OURS.ordinal();
+        String oursLeg = "REFEREE_OURS";
         // the text equal: the verdict at the step over the side the step ran, no appeal
         for (String equal : List.of(
                 "{| " + planLet + " assertEquals('" + pure(planSql) + "', " + nav + ");}",
@@ -1772,7 +1771,7 @@ class BodyRouterParityTest {
         // census agrees because the step is sent under that mark
         Run marked = assertParity(backend, ctx, "x::RT", "{| assertEquals('" + pure(replaced) + "', " + producer
                 + replace + ");}", "select count(*) from FIRM", FIRM_ROWS, com.legend.testplan.PlanningOptions.JudgeMode.HOST);
-        assertEquals(1, originsOf(marked.origins)[oursLeg], "our text read by one statement under the arm's mark: "
+        assertEquals(1, origin(marked.origins, oursLeg), "our text read by one statement under the arm's mark: "
                 + marked.statements);
         // the text differing, the rows agreeing: the appeal at the step replays and the referee says MATCH
         Run matched = assertParity(backend, ctx, "x::RT", "{| assertEquals('" + pure(ours) + "', " + producer
@@ -1795,7 +1794,7 @@ class BodyRouterParityTest {
                 + " $p.rootExecutionNode.executionNodes->size());}", "select count(*) from FIRM", FIRM_ROWS,
                 com.legend.testplan.PlanningOptions.JudgeMode.HOST);
         assertEquals("ok", counted.outcome);
-        assertEquals(0, originsOf(counted.origins)[oursLeg], "no probe of a side that is no text: "
+        assertEquals(0, origin(counted.origins, oursLeg), "no probe of a side that is no text: "
                 + counted.statements);
         // a golden that is no constant (MOVED 2026-11-04, the core program: a golden the plan reads is a side of the
         // verdict step; the two texts compare first, and only a failed comparison re-runs the arm over them)
@@ -2131,8 +2130,7 @@ class BodyRouterParityTest {
      *  seed, written at planning (no run-time value: a stamp is bound at the run) -- on the session exec opens for it.
      *  What {@code r.statements} says of a run's statements is then of all of them that matter. */
     private static void allRecorded(Run r, String body) {
-        long[] origins = originsOf(r.origins());
-        long planningSetup = origins[StatementOrigin.SESSION.ordinal()] + origins[StatementOrigin.SEED.ordinal()];
+        long planningSetup = origin(r.origins(), "SESSION") + origin(r.origins(), "SEED");
         long unrecorded = r.sent() - r.statements().size();
         assertTrue(unrecorded >= 0 && unrecorded <= planningSetup, "a statement went to a session the recording "
                 + "does not see: " + body + " -> origins " + r.origins() + ", recorded " + r.statements());
@@ -2143,14 +2141,20 @@ class BodyRouterParityTest {
         return run(backend, ctx, RT, body, check, List.of());
     }
 
-    /** The statement-origin deltas a {@link Run} printed ({@code Arrays.toString}), as numbers again. */
-    private static long[] originsOf(String printed) {
-        String[] parts = printed.substring(1, printed.length() - 1).split(", ");
-        long[] out = new long[parts.length];
-        for (int i = 0; i < parts.length; i++) {
-            out[i] = Long.parseLong(parts[i].trim());
+    /** The statements a {@link Run} printed as sent under the label {@code name} ({@code name=count}, by label: the
+     *  labels are names since step 9's S8, 2026-11-30); none where it printed none. */
+    private static long origin(String printed, String name) {
+        String body = printed.substring(1, printed.length() - 1);
+        if (body.isEmpty()) {
+            return 0;
         }
-        return out;
+        for (String part : body.split(", ")) {
+            int eq = part.indexOf('=');
+            if (part.substring(0, eq).equals(name)) {
+                return Long.parseLong(part.substring(eq + 1).trim());
+            }
+        }
+        return 0;
     }
 
     private static Run run(TestBackend backend, ModelContext ctx, String runtime, String body,
@@ -2202,7 +2206,7 @@ class BodyRouterParityTest {
             } catch (RuntimeException e) {
                 refused = e.getClass().getSimpleName() + ": " + e.getMessage();
             }
-            long[] before = StatementOrigin.snapshot();
+            java.util.Map<String, Long> before = StatementOrigin.snapshot();
             long effectsBefore = Census.count(Census.Key.EFFECTS_IN_SCRIPT);
             long movedBefore = Census.count(Census.Key.BODIES_MOVED);
             String outcome = "ok";
@@ -2239,11 +2243,8 @@ class BodyRouterParityTest {
             } catch (RuntimeException e) {
                 outcome = e.getClass().getSimpleName() + ": " + e.getMessage();
             }
-            long[] after = StatementOrigin.snapshot();
-            long[] delta = new long[after.length];
-            for (int i = 0; i < delta.length; i++) {
-                delta[i] = after[i] - before[i];
-            }
+            java.util.SortedMap<String, Long> delta = new java.util.TreeMap<>();
+            StatementOrigin.snapshot().forEach((name, n) -> delta.put(name, n - before.getOrDefault(name, 0L)));
             List<String> ledger = new ArrayList<>();
             recorder.entries().forEach(e -> ledger.add(String.valueOf(e)));
             java.util.SortedMap<String, Long> census = new java.util.TreeMap<>();
@@ -2253,10 +2254,10 @@ class BodyRouterParityTest {
                     census.put(k, d);
                 }
             });
-            return new Run(outcome, refused, ledger, capture.toString(), Arrays.toString(delta),
+            return new Run(outcome, refused, ledger, capture.toString(), delta.toString(),
                     Census.count(Census.Key.EFFECTS_IN_SCRIPT) - effectsBefore, database(c, check),
                     Census.count(Census.Key.BODIES_MOVED) - movedBefore, statements, verdicts, census.toString(),
-                    Arrays.stream(delta).sum());
+                    delta.values().stream().mapToLong(Long::longValue).sum());
         }
     }
 

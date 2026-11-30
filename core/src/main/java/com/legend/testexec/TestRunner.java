@@ -226,7 +226,7 @@ public final class TestRunner {
                     }
                 }
                 if (origin != null) {
-                    textOrigins.put(i, com.legend.exec.StatementOrigin.valueOf(origin));
+                    textOrigins.put(i, com.legend.exec.StatementOrigin.named(origin));
                 }
             }
             this.deferredTextOrigins = textOrigins;

@@ -1584,11 +1584,11 @@ class AssertBarTest {
             for (String body : List.of(
                     "{|assertEquals(1, 1); assertEquals('a', 'a'); assert(2 > 1);}",
                     "{|assertEquals(1, 1, 'one'); assertEquals('a', 'a', 'got %s', ['a']); assert(2 > 1, | 'two');}")) {
-                int bodyOrigin = com.legend.exec.StatementOrigin.BODY.ordinal();
-                long before = com.legend.exec.StatementOrigin.snapshot()[bodyOrigin];
+                com.legend.exec.StatementOrigin bodyOrigin = com.legend.exec.StatementOrigin.named("BODY");
+                long before = com.legend.exec.StatementOrigin.counted(bodyOrigin);
                 Program.last(StorelessRuntime.with(MODEL, Databases.PLATFORM), body, StorelessRuntime.RUNTIME, c,
                         ExecuteOptions.NONE.withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.DATABASE));
-                long sent = com.legend.exec.StatementOrigin.snapshot()[bodyOrigin] - before;
+                long sent = com.legend.exec.StatementOrigin.counted(bodyOrigin) - before;
                 org.junit.jupiter.api.Assertions.assertEquals(1L, sent, "one fused statement: " + body);
             }
         }

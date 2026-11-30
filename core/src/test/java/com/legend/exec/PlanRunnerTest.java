@@ -252,7 +252,7 @@ class PlanRunnerTest {
 
     /** The setup statements sent so far, in this JVM (the Census's count under the SEED mark). */
     static long setupStatements() {
-        return StatementOrigin.snapshot()[StatementOrigin.SEED.ordinal()];
+        return StatementOrigin.counted(StatementOrigin.SEED);
     }
 
     /** An in-memory connection on each in-process database: a private instance of its own. */

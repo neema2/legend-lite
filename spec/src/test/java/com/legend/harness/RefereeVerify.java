@@ -30,6 +30,14 @@ public final class RefereeVerify {
     private RefereeVerify() {
     }
 
+    /** The referee's statement labels (exec's census, opened by step 9's S8, 2026-11-30: exec's enum named them until
+     *  then): the referee running our plan or text for rows; replaying the engine's golden SQL and its seeds; its H2
+     *  mirror replaying the seed ledger. */
+    public static final com.legend.exec.StatementOrigin REFEREE_OURS = com.legend.exec.StatementOrigin.named("REFEREE_OURS");
+    public static final com.legend.exec.StatementOrigin REFEREE_GOLDEN =
+            com.legend.exec.StatementOrigin.named("REFEREE_GOLDEN");
+    public static final com.legend.exec.StatementOrigin MIRROR_SEED = com.legend.exec.StatementOrigin.named("MIRROR_SEED");
+
     /** Verification could not run (driver absent, seed replay failed,
      * golden text not executable) — the caller stays advisory. */
     public static final class Unverifiable extends RuntimeException {
@@ -484,7 +492,7 @@ public final class RefereeVerify {
         boolean hasPk = false;
         List<String> dataLabels = new ArrayList<>();
         java.util.Set<String> temporal = new java.util.HashSet<>();
-        com.legend.exec.StatementOrigin.count(com.legend.exec.StatementOrigin.REFEREE_GOLDEN);
+        com.legend.exec.StatementOrigin.count(REFEREE_GOLDEN);
         try (ResultSet rs = st.executeQuery(goldenSql)) {
             var md = rs.getMetaData();
             int n = md.getColumnCount();
@@ -727,7 +735,7 @@ public final class RefereeVerify {
                                 .map(c -> c.name()).toList(), facts.sortKeys())
                         : null;
                 List<Cells> theirKeys = new ArrayList<>();
-                com.legend.exec.StatementOrigin.count(com.legend.exec.StatementOrigin.REFEREE_GOLDEN);
+                com.legend.exec.StatementOrigin.count(REFEREE_GOLDEN);
                 try (ResultSet rs = st.executeQuery(goldenSql)) {
                     int n = rs.getMetaData().getColumnCount();
                     theirsCols[0] = n;

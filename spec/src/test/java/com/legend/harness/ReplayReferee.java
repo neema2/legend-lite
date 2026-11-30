@@ -252,7 +252,7 @@ public final class ReplayReferee implements com.legend.edge.SqlReplayReferee {
                 if (one.isBlank()) {
                     continue;
                 }
-                com.legend.exec.StatementOrigin.count(com.legend.exec.StatementOrigin.MIRROR_SEED);
+                com.legend.exec.StatementOrigin.count(RefereeVerify.MIRROR_SEED);
                 st.execute(one);
             }
             return;
@@ -267,7 +267,7 @@ public final class ReplayReferee implements com.legend.edge.SqlReplayReferee {
         try {
             try {
                 for (String one : read.statements()) {
-                    com.legend.exec.StatementOrigin.count(com.legend.exec.StatementOrigin.MIRROR_SEED);
+                    com.legend.exec.StatementOrigin.count(RefereeVerify.MIRROR_SEED);
                     try (java.sql.PreparedStatement ps = st.getConnection().prepareStatement(one)) {
                         if (ps.getParameterMetaData().getParameterCount() == 1) {
                             ps.setString(1, copy.toString());
@@ -277,7 +277,7 @@ public final class ReplayReferee implements com.legend.edge.SqlReplayReferee {
                 }
             } finally {
                 for (String undo : read.after()) {
-                    com.legend.exec.StatementOrigin.count(com.legend.exec.StatementOrigin.MIRROR_SEED);
+                    com.legend.exec.StatementOrigin.count(RefereeVerify.MIRROR_SEED);
                     st.execute(undo);
                 }
             }
@@ -317,7 +317,7 @@ public final class ReplayReferee implements com.legend.edge.SqlReplayReferee {
                 for (String x : extraSeeds == null ? List.<String>of()
                         : extraSeeds) {
                     try {
-                        com.legend.exec.StatementOrigin.count(com.legend.exec.StatementOrigin.MIRROR_SEED);
+                        com.legend.exec.StatementOrigin.count(RefereeVerify.MIRROR_SEED);
                         st.execute(x);
                     } catch (SQLException e) {
                         throw new RefereeVerify.Unverifiable("seed replay: "
@@ -429,12 +429,12 @@ public final class ReplayReferee implements com.legend.edge.SqlReplayReferee {
         try {
             if (!session.getAutoCommit()) {
                 try (Statement st = session.createStatement()) {
-                    ourRows = RefereeVerify.rawRows(st, ourSql, com.legend.exec.StatementOrigin.REFEREE_OURS);
+                    ourRows = RefereeVerify.rawRows(st, ourSql, RefereeVerify.REFEREE_OURS);
                 }
             } else {
                 try (Connection reader = com.legend.testbackend.TestBackends.of(session).readerOn(session);
                         Statement st = reader.createStatement()) {
-                    ourRows = RefereeVerify.rawRows(st, ourSql, com.legend.exec.StatementOrigin.REFEREE_OURS);
+                    ourRows = RefereeVerify.rawRows(st, ourSql, RefereeVerify.REFEREE_OURS);
                 }
             }
         } catch (SQLException e) {
@@ -442,7 +442,7 @@ public final class ReplayReferee implements com.legend.edge.SqlReplayReferee {
                     + e.getMessage(), e);
         }
         List<RefereeVerify.Cells> golden = onReferee(seeds, TDG_SESSION,
-                st -> RefereeVerify.rawRows(st, goldenSql, com.legend.exec.StatementOrigin.REFEREE_GOLDEN));
+                st -> RefereeVerify.rawRows(st, goldenSql, RefereeVerify.REFEREE_GOLDEN));
         return RefereeVerify.multisetCompare(golden, ourRows);
     }
 
@@ -486,33 +486,33 @@ public final class ReplayReferee implements com.legend.edge.SqlReplayReferee {
                 String name = a[0];
                 String sql = a[1];
                 if (created.contains(name)) {
-                    com.legend.exec.StatementOrigin.count(com.legend.exec.StatementOrigin.REFEREE_GOLDEN);
+                    com.legend.exec.StatementOrigin.count(RefereeVerify.REFEREE_GOLDEN);
                     st.execute("create table TDG_TEMP_STAGE as " + sql);
-                    com.legend.exec.StatementOrigin.count(com.legend.exec.StatementOrigin.REFEREE_GOLDEN);
+                    com.legend.exec.StatementOrigin.count(RefereeVerify.REFEREE_GOLDEN);
                     st.execute("drop table " + name);
-                    com.legend.exec.StatementOrigin.count(com.legend.exec.StatementOrigin.REFEREE_GOLDEN);
+                    com.legend.exec.StatementOrigin.count(RefereeVerify.REFEREE_GOLDEN);
                     st.execute("alter table TDG_TEMP_STAGE rename to "
                             + name);
                 } else {
-                    com.legend.exec.StatementOrigin.count(com.legend.exec.StatementOrigin.REFEREE_GOLDEN);
+                    com.legend.exec.StatementOrigin.count(RefereeVerify.REFEREE_GOLDEN);
                     st.execute("drop table if exists " + name);
-                    com.legend.exec.StatementOrigin.count(com.legend.exec.StatementOrigin.REFEREE_GOLDEN);
+                    com.legend.exec.StatementOrigin.count(RefereeVerify.REFEREE_GOLDEN);
                     st.execute("create table " + name + " as " + sql);
                     created.add(name);
                 }
             }
-            return RefereeVerify.rawRows(st, goldenSql, com.legend.exec.StatementOrigin.REFEREE_GOLDEN);
+            return RefereeVerify.rawRows(st, goldenSql, RefereeVerify.REFEREE_GOLDEN);
         } finally {
             for (String name : created) {
                 try {
-                    com.legend.exec.StatementOrigin.count(com.legend.exec.StatementOrigin.REFEREE_GOLDEN);
+                    com.legend.exec.StatementOrigin.count(RefereeVerify.REFEREE_GOLDEN);
                     st.execute("drop table if exists " + name);
                 } catch (SQLException ignored) {
                     // cleanup best-effort; the next use drops-if-exists
                 }
             }
             try {
-                com.legend.exec.StatementOrigin.count(com.legend.exec.StatementOrigin.REFEREE_GOLDEN);
+                com.legend.exec.StatementOrigin.count(RefereeVerify.REFEREE_GOLDEN);
                 st.execute("drop table if exists TDG_TEMP_STAGE");
             } catch (SQLException ignored) {
                 // same
@@ -820,7 +820,7 @@ public final class ReplayReferee implements com.legend.edge.SqlReplayReferee {
     private void execute(String sql) throws SQLException {
         onReferee(recorder.seeds(),
                 VERIFY_SESSION, st -> {
-                    com.legend.exec.StatementOrigin.count(com.legend.exec.StatementOrigin.REFEREE_GOLDEN);
+                    com.legend.exec.StatementOrigin.count(RefereeVerify.REFEREE_GOLDEN);
                     st.execute(sql);
                     return Boolean.TRUE;
                 });

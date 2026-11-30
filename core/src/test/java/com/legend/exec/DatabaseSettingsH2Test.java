@@ -70,9 +70,9 @@ class DatabaseSettingsH2Test {
         try (var run = com.legend.base.RunScope.enter();
                 Sessions.Session session = Sessions.openPrivate(target.database().type(), target.settings())) {
             assertTrue(session.state().holdsSettings(target.settings()));
-            long before = StatementOrigin.snapshot()[StatementOrigin.SESSION.ordinal()];
+            long before = StatementOrigin.counted(StatementOrigin.SESSION);
             session.statements().check(target);
-            assertEquals(before, StatementOrigin.snapshot()[StatementOrigin.SESSION.ordinal()], "no read-back");
+            assertEquals(before, StatementOrigin.counted(StatementOrigin.SESSION), "no read-back");
         }
         try (Connection bare = DriverManager.getConnection("jdbc:h2:mem:settings_defaults", "sa", "");
                 Connection made = H2Connector.INSTANCE.openPrivate(target.settings())) {
@@ -90,11 +90,11 @@ class DatabaseSettingsH2Test {
         try (Connection c = RecordingConnection.wrap(TestBackends.of(DatabaseType.H2).open(), sent);
                 var run = com.legend.base.RunScope.enter()) {
             JdbcStatements st = new JdbcStatements(c, new SessionState());
-            long before = StatementOrigin.snapshot()[StatementOrigin.SESSION.ordinal()];
+            long before = StatementOrigin.counted(StatementOrigin.SESSION);
             st.check(target);
             st.check(target);
             assertEquals(List.of(target.settings().readBack()), sent, "the target's read-back, once");
-            assertEquals(1, StatementOrigin.snapshot()[StatementOrigin.SESSION.ordinal()] - before, "the session's");
+            assertEquals(1, StatementOrigin.counted(StatementOrigin.SESSION) - before, "the session's");
         }
     }
 

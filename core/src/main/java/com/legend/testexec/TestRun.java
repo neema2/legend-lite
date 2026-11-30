@@ -79,17 +79,25 @@ final class TestRun {
      *  a verdict group or a branch a callback at its place, declaring its statements, under BODY where the database
      *  judge alone judges (its fused statements, as the walk's flush sent them, M7) -- else a verdict step under the
      *  origin its engine-text check reads our text by. */
+    /** The test runner's statement labels (exec's census, opened by step 9's S8, 2026-11-30): the body's own statement
+     *  (an effect step's script, the database judge's fused verdict statement) and a frame let's eager run. A side the
+     *  host judge reads is labelled by name in its plan ({@code SIDE}), as the referee's are. */
+    static final StatementOrigin BODY = StatementOrigin.named("BODY");
+    static final StatementOrigin LET = StatementOrigin.named("LET");
+
     static ProgramRunner.Program program(TestPlan plan, IntFunction<@Nullable StatementOrigin> textOrigin) {
         List<ProgramRunner.Step> steps = new ArrayList<>(plan.steps().size());
         boolean databaseAlone = plan.judge() == TestPlan.Judge.DATABASE;
         for (int i = 0; i < plan.steps().size(); i++) {
             steps.add(switch (plan.steps().get(i)) {
-                case TestPlan.Run r -> new ProgramRunner.Node(r.node(), null);
-                case TestPlan.FrameRun f -> new ProgramRunner.Node(f.check(), StatementOrigin.LET);
+                // an effect step is the body's statement, under the mark of the run (a fixture's seeding stands)
+                case TestPlan.Run r -> new ProgramRunner.Node(r.node(),
+                        r.node() instanceof ExecutionPlan.Effect ? BODY : null);
+                case TestPlan.FrameRun f -> new ProgramRunner.Node(f.check(), LET);
                 case TestPlan.Verdicts v -> new ProgramRunner.Callback(i, TestPlan.statements(v),
-                        databaseAlone ? StatementOrigin.BODY : textOrigin.apply(i));
+                        databaseAlone ? BODY : textOrigin.apply(i));
                 case TestPlan.Branch b -> new ProgramRunner.Callback(i, TestPlan.statements(b),
-                        databaseAlone ? StatementOrigin.BODY : null);
+                        databaseAlone ? BODY : null);
                 case TestPlan.Isolated p -> throw new IllegalStateException("an isolated pair is run at the top, as two plans");
             });
         }

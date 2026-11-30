@@ -139,13 +139,13 @@ class ExecuteInDbProbeCountTest {
         // the planner-driver seam program's S3c (2026-10-30; D76): the names are a keyed plan's keys, the grid's
         // reported columns read when it runs, and the body a region per name; until then a LIMIT-0 probe at planning
         // stamped them into the program
-        long before = StatementOrigin.snapshot()[StatementOrigin.PROBE.ordinal()];
+        long before = StatementOrigin.counted(StatementOrigin.PROBE);
         Lean.Result r = run(
                 "meta::relational::metamodel::execute::executeInDb("
                 + "'select 1 as X, 2 as Y', $c, 0, 1000).columnNames;}");
         assertEquals(1, probes(), "one LIMIT 0: the keyed plan's keys step, sent as the plan runs; traffic: "
                 + executed);
-        assertEquals(before, StatementOrigin.snapshot()[StatementOrigin.PROBE.ordinal()], "nothing read at planning");
+        assertEquals(before, StatementOrigin.counted(StatementOrigin.PROBE), "nothing read at planning");
         List<Object> names = r.values();
         assertEquals(List.of("X", "Y"), names.stream().map(n -> String.valueOf(n).toUpperCase(Locale.ROOT)).toList(),
                 names.toString());
@@ -154,13 +154,13 @@ class ExecuteInDbProbeCountTest {
     @Test
     @DisplayName("values: nothing read at planning; the grid's cells row-major, each of its own kind")
     void valuesProbesNothing() throws Exception {
-        long before = StatementOrigin.snapshot()[StatementOrigin.PROBE.ordinal()];
+        long before = StatementOrigin.counted(StatementOrigin.PROBE);
         Lean.Result r = run(
                 "meta::relational::metamodel::execute::executeInDb("
                 + "'select 1 as X, \\'a\\' as Y', $c, 0, 1000).rows.values;}");
         assertEquals(1, probes(), "one LIMIT 0: the keyed plan's keys step, sent as the plan runs; traffic: "
                 + executed);
-        assertEquals(before, StatementOrigin.snapshot()[StatementOrigin.PROBE.ordinal()], "nothing read at planning");
+        assertEquals(before, StatementOrigin.counted(StatementOrigin.PROBE), "nothing read at planning");
         assertEquals(List.of(1L, "a"), r.values());
     }
 }

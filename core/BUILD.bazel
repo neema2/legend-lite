@@ -223,8 +223,9 @@ legend_java_library(
 )
 legend_java_library(
     name = "exec",
-    # the program runner is its own target, the package's (below)
-    srcs = glob(["src/main/java/com/legend/exec/*.java"], exclude = ["src/main/java/com/legend/exec/ProgramRunner.java"]),
+    # the program runner, exec's one walker of a plan of several steps, is exec's own (step 9's S8, 2026-11-30: its own
+    # target, :exec_program, until then)
+    srcs = glob(["src/main/java/com/legend/exec/*.java"]),
     # //engine-client: a product raise's envelope marks, for the hosts' words of one (#104's M2(b), 2026-11-15)
     visibility = ["//engine-client:__pkg__"],
     # THE WALL (D72, 2026-10-30, the seam-and-wall program's B2; D71 the day before took the judges and the probes out):
@@ -234,15 +235,8 @@ legend_java_library(
     # says it at the class level; tools/deps/core-layers.txt pins this list.
     deps = ["//base", "//json", ":cache", ":diagnostics", ":error", ":execution_plan", ":result", ":sql", ":values"],
 )
-# THE PROGRAM RUNNER (docs/PLAN_AS_DATA_2026_11_07.md 2.8 and 2.9, the user's ruling of 2026-11-08: its own target, the
-# exec package's): a program's steps in order on one session, a step exec does not know a callback at its place (a test
-# body's verdict group or branch), reading only what it declared. A product caller that runs plans (the server, the query
-# door) reaches none of it: they depend on :exec alone.
-legend_java_library(
-    name = "exec_program",
-    srcs = ["src/main/java/com/legend/exec/ProgramRunner.java"],
-    deps = ["//base", ":error", ":exec", ":execution_plan", ":result"],
-)
+# (THE PROGRAM RUNNER, :exec_program, its own target since 2026-11-08: folded into :exec, step 9's S8, 2026-11-30 -- it
+# is exec's one walker, the product's plans of several steps run by it too)
 # THE TEST'S RUN (docs/PLAN_AS_DATA_2026_11_07.md 2.9 and section 11's slice 5, 2026-11-09): a test plan run on its
 # sessions and judged -- the run sink, the root loop, the agreement rule, the held appeals, the host judge's
 # comparisons (equality, the asserts, the TDS compare, the canonical form), the verdict row's reading. It replaced
@@ -253,7 +247,7 @@ legend_java_library(
 legend_java_library(
     name = "testexec",
     srcs = glob(["src/main/java/com/legend/testexec/*.java"]),
-    deps = ["//base", "//json", ":diagnostics", ":error", ":exec", ":exec_program", ":execution_plan", ":result", ":sql",
+    deps = ["//base", "//json", ":diagnostics", ":error", ":exec", ":execution_plan", ":result", ":sql",
             ":test_plan", ":values"],
 )
 legend_java_library(
@@ -423,10 +417,10 @@ _CORE_TARGETS = [
 ]
 
 # THE TEST RUNNER'S LIBRARIES (step 9's S1, 2026-11-30): what plans, runs and judges a Pure test body (the test plan,
-# the test planner, the test run, the test door, the Pure test runner) and the two pieces of the core only it uses
-# today (exec's program walk, the decision probe). Off the core's umbrella; a product feature of its own (the user,
+# the test planner, the test run, the test door, the Pure test runner) and the one piece of the core only it uses
+# today (the decision probe; exec's program walk was the second until S8 made it exec's one walker). Off the core's umbrella; a product feature of its own (the user,
 # 2026-11-28: "user tests ... definitely a product feature"), so not testonly. TestMachineryLedgerTest counts them.
-_TEST_RUNNER_TARGETS = [":test_plan", ":testplan", ":testexec", ":test_execution", ":test", ":exec_program", ":probe"]
+_TEST_RUNNER_TARGETS = [":test_plan", ":testplan", ":testexec", ":test_execution", ":test", ":probe"]
 
 # THE PLAN SIDE (C2a, docs/PLAN_EXECUTION_SPLIT_AND_DATABASE_OWNER_2026_10_03.md): the planner and every library it
 # stands on, and none of execution (exec, testdatagen, driver, probe, ide, test, server_lib). A plan-only consumer
