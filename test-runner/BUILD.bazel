@@ -225,12 +225,14 @@ legend_java_library(
     testonly = True,
     srcs = [
         "src/test/java/com/legend/TestRunnerArchitectureTest.java",
+        "src/test/java/com/legend/ValueTextCensusTest.java",
         "src/test/java/com/legend/planner/PlantedVerdictReach.java",
     ],
     deps = [
         ":testexec",
         "//testing",
         "@maven_test//:com_tngtech_archunit_archunit",
+        "@maven_test//:org_junit_jupiter_junit_jupiter",
         "@maven_test//:org_junit_jupiter_junit_jupiter_api",
     ],
 )
@@ -254,6 +256,9 @@ junit_test(
         "--select-class=com.legend.architecture.NoEagerTypeReferencesTest",
         # the test runner's own architecture rules (step 9's S6, 2026-11-30)
         "--select-class=com.legend.TestRunnerArchitectureTest",
+        # the value-text census, whose subject is the test runner's packages alone (S6, 2026-11-30: the core's census's
+        # until then)
+        "--select-class=com.legend.ValueTextCensusTest",
     ],
     # NoEagerTypeReferencesTest LOADS every class of the list: the test runner and what it stands on
     runtime_deps = [

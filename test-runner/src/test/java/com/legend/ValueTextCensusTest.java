@@ -4,7 +4,6 @@
 package com.legend;
 
 import com.legend.testing.SourceFiles;
-import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -29,7 +28,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * that grows fails (a new site is a value printed in Java -- the database's, or the record's printer's), one that
  * shrinks asks for its pin to move down with a dated note. Measured 2026-11-23 at c2217801: 37 sites in 14 files.
  */
-@Tag("census")
+// (no tag: the test runner's guard target selects it by name, //test-runner:guardrails; step 9's S6, 2026-11-30 --
+// its subject is the test runner's three packages alone, so it left the core's census for the test runner's guards)
 class ValueTextCensusTest {
 
     private static final List<String> PACKAGES = List.of("test-runner/src/main/java/com/legend/testplan",
