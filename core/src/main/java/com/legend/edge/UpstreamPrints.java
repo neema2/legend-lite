@@ -323,19 +323,17 @@ public final class UpstreamPrints {
     }
 
     /**
-     * The QUERY of legend-engine's result JSON taken off ({@link PrintedRelations}: the side's relation is the
-     * {@code executeLegendQuery} call), as the assert reads it: the query lambda's parameters bound to the call's
-     * variables as lets, each coerced by its declared type as legend-engine's execute entry coerces them
-     * ({@code ExecuteChainAssembly.prepareLegendQuery}, the one rule for the string entry), and the query bound under a
-     * fresh name ({@code legendQuery<k>}), placed right before the assert, which reads that name: a let a frame's
-     * query stands in, as a test writes one, so its inline test data is a let's (the body classes admit inline data
-     * in a let before anything is sent, never in an assert: {@code testplan.BodyClass}). A parameter spelled like a
-     * name the body binds is renamed by the substitution engine's own rule ({@code TypedSubst.renameBinders}:
-     * {@code <name>_<k>}, which the string entry reads back as its source name), so no statement's names change
-     * meaning. Null -- the side left as written -- where a name the call reads is bound again between where the side
-     * stands and the assert, or the query lambda has statements of its own before its last: moved into the body, a
-     * let of the query would be stamped as the test's own code at a door that stamps it, where the frame's road kept
-     * a store-reading one inside the query (the independent audit of B8a, 2026-11-30).
+     * The QUERY RUN of legend-engine's result JSON taken off ({@link PrintedRelations}: the side's relation is the
+     * {@code executeLegendQuery} call), as the assert reads it: the query run as lite runs a query, by its frame --
+     * {@code let legendQuery<k> = meta::pure::router::execute(<query>, ^Mapping(name = ''), ^Runtime(), <extensions>)},
+     * placed right before the assert, which reads {@code $legendQuery<k>.values}. The query is the string entry's own
+     * ({@code ExecuteChainAssembly.prepareLegendQuery}, the one rule: its parameters bound to the call's variables as
+     * lets inside the query, each coerced by its declared type as legend-engine's execute entry coerces them), and
+     * {@code execute}'s with the empty-mapping sentinel is the frame the string entry was planned by (the same
+     * {@code ExecuteChainAssembly.chain}): upstream's own spelling of a query that carries its {@code ->from()}s
+     * (testFrom.pure:30). So the query is planned as before, its lets stay inside it, and a test's inline test data is
+     * admitted around a frame as the body classes admit it ({@code testplan.BodyClass}). Null -- the side left as
+     * written -- where a name the call reads is bound again between where the side stands and the assert.
      */
     private static @com.legend.base.Nullable TypedSpec legendQueryAt(PrintedRelations.Side p, Reached r, Rebuilt b,
             com.legend.TypedQuery typed) {
@@ -347,29 +345,33 @@ public final class UpstreamPrints {
         }
         com.legend.compiler.spec.typed.TypedLambda query = com.legend.compiler.spec.ExecuteChainAssembly
                 .prepareLegendQuery(call, r.scope(), typed.specs()).lam();
-        int parameters = call.args().get(0) instanceof com.legend.compiler.spec.typed.TypedLambda written
-                ? written.parameters().size() : -1;
-        if (parameters < 0 || query.body().size() != parameters + 1) {
-            return null;
-        }
-        if (!(com.legend.compiler.spec.typed.TypedSubst.renameBinders(query, Set.of(), b.names)
-                instanceof com.legend.compiler.spec.typed.TypedLambda renamed)) {
-            throw new IllegalStateException("a renamed lambda is a lambda");
-        }
-        List<TypedSpec> statements = renamed.body();
-        for (int i = 0; i < parameters; i++) {
-            TypedLet let = (TypedLet) statements.get(i);
-            b.names.add(let.name());
-            b.add(let);
-        }
-        TypedSpec last = com.legend.compiler.spec.typed.Lets.bare(statements.get(parameters));
+        TypedSpec extensions = call.args().get(call.args().size() - 1);
+        String queryName = OPERAND + "Query";
+        String extensionsName = OPERAND + "Extensions";
+        com.legend.protocol.spec.ValueSpecification run = new com.legend.protocol.spec.AppliedFunction(
+                com.legend.builtin.NativeFn.Handle.EXECUTE.fqn(), List.of(
+                        new com.legend.protocol.spec.Variable(queryName, null, null, null),
+                        new com.legend.protocol.spec.NewInstance("meta::pure::mapping::Mapping", List.of(), List.of(),
+                                List.of(new com.legend.protocol.spec.NewInstance.KeyBinding("name",
+                                        new com.legend.protocol.spec.KeyExpression(
+                                                new com.legend.protocol.spec.CString(""), false, false)))),
+                        new com.legend.protocol.spec.NewInstance("meta::core::runtime::Runtime", List.of(), List.of(),
+                                List.of()),
+                        new com.legend.protocol.spec.Variable(extensionsName, null, null, null)),
+                List.of(), call.pos(), false, false, false);
+        java.util.Map<String, TypedSpec> by = java.util.Map.of(queryName, query, extensionsName, extensions);
+        java.util.Map<String, com.legend.compiler.element.type.ExprType> types = new java.util.HashMap<>();
+        by.forEach((name, e) -> types.put(name, e.info()));
+        TypedSpec frame = placed(typed.specs().typeExpression(run, types), by);
         String name;
         do {
             name = "legendQuery" + b.fresh++;
         } while (!b.names.add(name));
-        b.add(new TypedLet(name, last, last.info()));
+        b.add(new TypedLet(name, frame, frame.info()));
         b.changed = true;
-        return new com.legend.compiler.spec.typed.TypedVariable(name, last.info());
+        return typed.specs().typeExpression(new com.legend.protocol.spec.AppliedProperty(
+                new com.legend.protocol.spec.Variable(name, null, null, null), "values", null, null),
+                java.util.Map.of(name, frame.info()));
     }
 
     /** The place among {@code lets} of the last one before {@code before} that binds {@code name}, or -1. */

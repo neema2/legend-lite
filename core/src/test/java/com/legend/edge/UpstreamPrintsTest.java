@@ -649,8 +649,8 @@ class UpstreamPrintsTest {
         assertEquals(1, printed.size());
         assertEquals("TEXT", answers(printed.get(0)));
         assertEquals(PureRelationTextWriter.Form.ENGINE_RESULT, ((PrintedSides.Print) printed.get(0).print()).form());
-        assertEquals(List.of("q", "n", "legendQuery0"), letNames(marked), "the query's parameter and the query bound"
-                + " before the assert; the lets that read the result text gone");
+        assertEquals(List.of("q", "legendQuery0"), letNames(marked), "the query run by its frame before the assert"
+                + " (its parameter a let inside it); the lets that read the result text gone");
         // the record crosses into the plan as the edge's data: the walk's steps and its envelope
         String json = com.legend.testexecutionplan.TestPlanJson.write(com.legend.TestExecution.planBody(marked,
                 com.legend.testbackend.StorelessRuntime.RUNTIME, options(new RawLedger.Recorder())));
@@ -671,7 +671,7 @@ class UpstreamPrintsTest {
 
     @Test
     @DisplayName("the door reads through a test's helper by the product's inliner: each call a print of its own,"
-            + " its parameter bound under a name of its own where the body binds it already")
+            + " its query run by a frame of its own")
     void throughAHelper() throws Exception {
         com.legend.compiler.element.ModelContext ctx = com.legend.Compiler.compileModel(
                 com.legend.testbackend.StorelessRuntime.with(HELPER_MODEL, com.legend.database.Databases.PLATFORM));
@@ -681,8 +681,8 @@ class UpstreamPrintsTest {
                 + " let q2 = " + q + "; t::values($q2, [pair('n', 1)], ['B']);"));
         List<com.legend.compiler.spec.typed.TypedPrinted> printed = printedNodes(marked);
         assertEquals(List.of("LINES", "LINES"), printed.stream().map(UpstreamPrintsTest::answers).toList());
-        assertEquals(List.of("q1", "n", "legendQuery0", "q2", "n_1", "legendQuery1"), letNames(marked),
-                "a parameter the body binds already is renamed by the substitution engine's rule");
+        assertEquals(List.of("q1", "legendQuery0", "q2", "legendQuery1"), letNames(marked),
+                "each call's query run by a frame of its own, its parameter a let inside it");
         try (java.sql.Connection c = com.legend.testbackend.TestBackends.platform().open()) {
             run(marked, c);
             assertThrows(com.legend.error.AssertFailed.class, () -> run(UpstreamPrints.marked(typed(ctx,
