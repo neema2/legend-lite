@@ -3,6 +3,8 @@
 
 package com.legend;
 
+import java.util.Map;
+
 
 /**
  * THE ERROR-SHAPE GUARD OVER THE WHOLE SYSTEM (step 9's S6, count 8, 2026-11-30): the core's {@link ErrorShapeGuardrailTest} reads the core alone
