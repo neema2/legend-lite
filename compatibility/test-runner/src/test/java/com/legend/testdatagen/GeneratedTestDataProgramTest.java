@@ -56,14 +56,6 @@ class GeneratedTestDataProgramTest {
             + "let testData = meta::relational::testDataGeneration::generateTestData($query, t::M, t::RT.runtimeValue,"
             + " $ids, [])->toOne();\n";
 
-            + "let mapping = t::M;\n"
-            + "let runtime = t::RT.runtimeValue;\n"
-            + "let ids = ^meta::relational::testDataGeneration::TableRowIdentifiers(table ="
-            + " meta::relational::testDataGeneration::getTable(t::DB, 'default', 'PERSON'), rowIdentifiers ="
-            + " [^meta::relational::testDataGeneration::RowIdentifier(columnValuePairs = zip(['ID'], [2])),"
-            + " ^meta::relational::testDataGeneration::RowIdentifier(columnValuePairs = zip(['ID'], [3]))]);\n"
-            + "let testData = meta::relational::testDataGeneration::generateTestData($query, $mapping, $runtime, $ids,"
-            + " [])->toOne();\n";
 
     /** The slice of PERSON 2 and 3: the person rows, then their bicycles, each table's lines in order. */
     static final String SLICE = "default\nPERSON\nID,NAME\n2,ann\n3,\"o'neil, jr\"\n-----\n"

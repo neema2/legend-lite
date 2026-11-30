@@ -231,6 +231,8 @@ legend_java_library(
     ],
     deps = [
         ":testexec",
+        # LiteralJoinCensusTest.stripped, the scan ValueTextCensusTest reads by
+        "//core:core_tests_lib",
         "//testing",
         "@maven_test//:com_tngtech_archunit_archunit",
         "@maven_test//:org_junit_jupiter_junit_jupiter",

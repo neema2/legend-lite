@@ -79,6 +79,14 @@ final class GeneratorFixtures {
 
     /** The body's lets: the query, the mapping, the runtime, the row identifiers of PERSON 2 and 3, the generator. */
     static final String LETS = "let query = {" + QUERY + "};\n"
+            + "let mapping = t::M;\n"
+            + "let runtime = t::RT.runtimeValue;\n"
+            + "let ids = ^meta::relational::testDataGeneration::TableRowIdentifiers(table ="
+            + " meta::relational::testDataGeneration::getTable(t::DB, 'default', 'PERSON'), rowIdentifiers ="
+            + " [^meta::relational::testDataGeneration::RowIdentifier(columnValuePairs = zip(['ID'], [2])),"
+            + " ^meta::relational::testDataGeneration::RowIdentifier(columnValuePairs = zip(['ID'], [3]))]);\n"
+            + "let testData = meta::relational::testDataGeneration::generateTestData($query, $mapping, $runtime, $ids,"
+            + " [])->toOne();\n";
 
     /** The store, its data's tables as the harness makes them, and two runtimes on {@code backend}'s in-process
      *  database: the body's ({@code t::RT}) and another ({@code t::RT2}). */
