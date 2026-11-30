@@ -14,6 +14,27 @@ independent audit's fixes, `split` and `assert(print == x)`), step 7 merged in a
 
 Legend: **[ ]** open, **[~]** in progress, **[x]** done (commit), **[?]** a question for the user before it can be done.
 
+
+## Part B in two rounds (the user, 2026-11-30)
+
+The user: "should we split this Part B work into 'the mechanism exists and is now used and sealed' vs 'bugs and missing
+features that we need to fix inside the mechanism'? ... as long as pct and rcorpus keep their numbers we can land the
+first part (mechanisms) and then have next round do all the fixes?"; then "yes A10 in round 1"; and "i need step 9 to
+land first". Every open item below is in exactly one place.
+
+- **Round 1 -- the mechanism, used and sealed** (PR #143; lands after step 9, with `main` merged in, one round and the
+  database lanes on its final commit): B8, B6, B9, items 8 and 9 (B11) -- done; A10 (the proof: every PCT and corpus
+  body planned at lite's door and legend-pure's, the SQL the same but where a named row applies) and A10 (b) (one
+  printer per format) -- next.
+- **Round 2 -- bugs and missing features inside the mechanism** (its own branch, `claude/step8-b8-scalars` to start;
+  lands after round 1): the user's rulings on S447, S451 and S454 (a plain read's column name, a storeless value on the
+  platform's DuckDB, a computed column's `VARCHAR(8192)`/`BIGINT`) -- in progress; G12; G3; G4; G5; G6; G7; G8; B2, B7
+  and G1 (on the database lanes); G2; C4; E6; the server door's gaps found building item 8 (a value under Arrow, a
+  graph fetch's objects in the oracle, lite's net on DuckDB, a write's count).
+- **Done, to tick:** C5 and G11 (both with B8).
+- **Step 9's:** D2, D3, F1.
+- **Parked by the user's word:** B10, and F2 with it.
+
 ## A. Finish the print rule
 
 | # | State | Item | Done when |
