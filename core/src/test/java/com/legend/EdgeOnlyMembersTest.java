@@ -135,11 +135,10 @@ class EdgeOnlyMembersTest {
             // (ExistsSites#alias and #zones, E-SQL's 612b194708: filed HOOK_ENTRIES, not READ_API, 2026-11-18 by the GUARD
             // stream on the orchestrator's ruling for the ResultEnvelopes parts -- a hook's argument type beside it,
             // LoweringForms.existsJoin's; HookRulingTest)
-            // ruled READ_API by the orchestrator (2026-11-18, train 18, on the GUARD stream's triage of E-Java's b70d85ab9):
-            // a native's platform name, lite's own (ExecuteChainAssembly#concatenated, the typed string::plus the edge's
-            // EngineExecutedValues built its envelope with: gone 2026-11-30 with it, part B's B8b; a shrink)
-            Map.entry("com.legend.builtin.NativeFn$OperatorRun#fqn()",
-                    "2026-11-18: an operator run's platform name, lite's own (the orchestrator's ruling)"),
+            // (ruled READ_API by the orchestrator, 2026-11-18, train 18, on the GUARD stream's triage of E-Java's b70d85ab9:
+            // ExecuteChainAssembly#concatenated, the typed string::plus, and NativeFn$OperatorRun#fqn(), its platform name
+            // -- the edge's EngineExecutedValues built its envelope with them: gone from the edge 2026-11-30 with it, part
+            // B's B8b; a shrink)
             // (PureAsserts#sorted, READ_API by the orchestrator's ruling of 2026-11-18: gone 2026-11-21, item 3's S2, with
             // its one caller, the edge's EdgeHostWords -- a shrink)
             // the orchestrator's ruling at J40 (2026-11-18, E-Java's 185d54a494): a plan connection's facts stay READ_API,

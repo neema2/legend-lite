@@ -100,7 +100,7 @@ Database types planned with it: H2.
 | `BIT_NOT` | refused | `bitNot reached H2, which has no xor()` |  | 15 |
 | `REGEXP_EXTRACT` | emulated | `regexpExtractArm` |  | 45 |
 | `REGEXP_EXTRACT_ALL` | spelled | `regexp_extract_all` |  | 13 |
-| `REGEXP_REPLACE` | spelled | `regexp_replace` |  | 8 |
+| `REGEXP_REPLACE` | emulated | `regexpReplace` |  | 8 |
 | `REGEXP_FULL_MATCH` | emulated | `regexpFullMatch` |  | 49 |
 | `IS_NUMERIC` | emulated | `isNumeric` |  | 0 |
 | `MAP_FROM_LISTS` | spelled | `map` |  | 3 |
