@@ -57,7 +57,9 @@ legend_java_library(
     testonly = True,
     srcs = glob(["src/test/java/com/legend/testbackend/*.java"]),
     deps = [
+        "//core:exec",
         "//core:model",
+        "//core:sql_dialect",
         "//core:test_backends",
         "//testing",
     ],
