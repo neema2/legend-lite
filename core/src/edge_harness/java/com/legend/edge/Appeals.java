@@ -346,6 +346,9 @@ final class Appeals implements com.legend.testexec.EdgeHearing {
                     + " answer is the planned side's own, never read");
             case TestPlan.Side.FusedCell f -> throw new IllegalStateException("an appeal's side is read from a batch"
                     + " row: its answer is the planned side's own, never read again");
+            // (the print rule: an appeal never reads a printed side, SqlTextRuns refuses one by name)
+            case TestPlan.Side.Printed p -> throw new IllegalStateException("an appeal's side is one a compatibility"
+                    + " door took a print off: it is printed where the run shapes it for the host judge");
         };
     }
 }

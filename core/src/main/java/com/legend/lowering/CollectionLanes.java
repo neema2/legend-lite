@@ -189,6 +189,9 @@ final class CollectionLanes {
             case TypedNavigate ignored -> false;
             case TypedTableReference ignored -> false;
             case TypedRawSqlRelation ignored -> false;
+            // a compatibility door's print is judged by the host judge from its operand's rows, never lowered
+            case com.legend.compiler.spec.typed.TypedPrinted printed -> throw new IllegalStateException(
+                    "a door's print reached the lowering's lanes: it is never lowered");
             case com.legend.compiler.spec.typed.TypedCatalogGrid ignored -> false;
             case com.legend.compiler.spec.typed.TypedFrameRef ignored -> false;
             // a relation read over a reloaded slice's rows (B2d.2): its source's lane

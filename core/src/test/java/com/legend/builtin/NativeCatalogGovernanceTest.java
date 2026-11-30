@@ -33,10 +33,9 @@ class NativeCatalogGovernanceTest {
                 .filter(bare -> !Pure.INTERNAL_DESUGAR.contains(bare)
                         && !Pure.ENGINE_VOCAB_SHIMS.contains(bare)
                         && !Pure.LITE_SURFACE.contains(bare)
-                        && !Pure.DOORS_COMPARISONS.contains(Pure.Lite.PKG + bare)
-                        // the doors' print markers (the edition program's step 8, 2026-11-28, "the print rule"): a
-                        // named closed set like the doors' comparisons, each the compiler's own (below)
-                        && !Pure.DOORS_PRINTS.contains(Pure.Lite.PKG + bare))
+                        && !Pure.DOORS_COMPARISONS.contains(Pure.Lite.PKG + bare))
+                        // (the doors' print markers: gone 2026-11-30, the edition program's step 8, part A -- a print
+                        // a door takes off a side is the typed tree's TypedPrinted, no function)
                 .sorted().distinct().toList();
         assertEquals(List.of(), unaccounted,
                 "lite-internal natives outside the verified sets — a new"

@@ -21,6 +21,23 @@ public final class PrintedSides {
     private PrintedSides() {
     }
 
+    /** A SORT'S TIES IN A PRINTED SIDE (the burn-down list of step 8, A12; the user's question of 2026-11-30: "What do
+     *  you think we should do for sort row order ties?"). A sort orders its rows by its keys and leaves the order of
+     *  rows whose keys are equal to no one: Pure's sort is stable, and rows a database returns have no order before
+     *  it. So a test's written golden is one of the orders the query allows, and lite's rows may be another. The
+     *  print reads {@code keys}, the sort's key columns, to find the runs of tied rows, and writes each run in the order
+     *  the golden writes those rows -- the golden's {@code rows}, one text a row, or its {@code text}, the rows joined
+     *  -- where the golden holds exactly that run's rows there; a run it does not, as the rows arrived. So the print
+     *  equals the golden exactly where the golden is lite's rows with tied rows reordered, and the judge's equality is
+     *  unchanged. */
+    public record Ties(List<String> keys, @com.legend.base.Nullable List<String> rows,
+            @com.legend.base.Nullable String text) {
+        public Ties {
+            keys = List.copyOf(keys);
+            rows = rows == null ? null : List.copyOf(rows);
+        }
+    }
+
     /**
      * THE DOOR'S RECORD OF A PRINT (the edition program's step 8, part A, 2026-11-30: until then a text note, its
      * parts joined by a control character and read back here; the user: "Have to fix this properly in A"): which print
