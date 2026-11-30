@@ -2034,14 +2034,14 @@ meta::relational::tests::mapping::modelJoin::advanced::testMixedMappingEmployeeT
 meta::relational::tests::mapping::modelJoin::advanced::testMixedMappingFirmToEmployee	0	meta::pure::functions::asserts::assertEquals	PASS
 meta::relational::tests::mapping::modelJoin::advanced::testMixedMappingFirmToEmployee	1	meta::pure::functions::asserts::assertEquals	PASS
 meta::relational::tests::mapping::modelJoin::advanced::testNestedInFilter	0	meta::pure::functions::asserts::assertEquals	PASS
-meta::relational::tests::mapping::modelJoin::advanced::testNestedInFilter	1	meta::pure::functions::asserts::assertEquals	PASS
+meta::relational::tests::mapping::modelJoin::advanced::testNestedInFilter	1	meta::pure::functions::asserts::assertSameElements	PASS
 meta::relational::tests::mapping::modelJoin::advanced::testNestedPropertyChain	0	meta::pure::functions::asserts::assertEquals	PASS
 meta::relational::tests::mapping::modelJoin::advanced::testNestedPropertyChain	1	meta::pure::functions::asserts::assertEquals	PASS
 meta::relational::tests::mapping::modelJoin::advanced::testQualifiedPropertyInQuery	0	meta::pure::functions::asserts::assertEquals	PASS
 meta::relational::tests::mapping::modelJoin::advanced::testRelationalDoubleNestedBothSides	0	meta::pure::functions::asserts::assertEquals	PASS
 meta::relational::tests::mapping::modelJoin::advanced::testRelationalDoubleNestedBothSides	1	meta::pure::functions::asserts::assertEquals	PASS
 meta::relational::tests::mapping::modelJoin::advanced::testRelationalNestedInFilter	0	meta::pure::functions::asserts::assertEquals	PASS
-meta::relational::tests::mapping::modelJoin::advanced::testRelationalNestedInFilter	1	meta::pure::functions::asserts::assertEquals	PASS
+meta::relational::tests::mapping::modelJoin::advanced::testRelationalNestedInFilter	1	meta::pure::functions::asserts::assertSameElements	PASS
 meta::relational::tests::mapping::modelJoin::advanced::testRelationalNestedPropertyChain	0	meta::pure::functions::asserts::assertEquals	PASS
 meta::relational::tests::mapping::modelJoin::advanced::testRelationalNestedPropertyChain	1	meta::pure::functions::asserts::assertEquals	PASS
 meta::relational::tests::mapping::modelJoin::advanced::testSubAggregation	0	meta::pure::functions::asserts::assertEquals	PASS
@@ -2655,20 +2655,20 @@ meta::relational::tests::mapping::union::partial::testSimpleQueryTo	0	meta::pure
 meta::relational::tests::mapping::union::partial::testSimpleQueryTo	1	meta::pure::functions::asserts::assertSameElements	PASS
 meta::relational::tests::mapping::union::partial::testSimpleQueryTo	2	meta::pure::functions::asserts::assertEquals	PASS
 meta::relational::tests::mapping::union::relation::testUnionOfRelationAndRelational_FilterAcrossSets	0	meta::pure::functions::asserts::assertEquals	PASS
-meta::relational::tests::mapping::union::relation::testUnionOfRelationAndRelational_FilterWithStartsWith	0	meta::pure::functions::asserts::assertEquals	PASS
+meta::relational::tests::mapping::union::relation::testUnionOfRelationAndRelational_FilterWithStartsWith	0	meta::pure::functions::asserts::assertSameElements	PASS
 meta::relational::tests::mapping::union::relation::testUnionOfRelationAndRelational_SimpleProject	0	meta::pure::functions::asserts::assertEquals	PASS
 meta::relational::tests::mapping::union::relation::testUnionOfTwoRelationMappings_FilterAcrossSets	0	meta::pure::functions::asserts::assertEquals	PASS
 meta::relational::tests::mapping::union::relation::testUnionTwoRelationMappings_ConstantInMappingProject	0	meta::pure::functions::asserts::assertEquals	PASS
 meta::relational::tests::mapping::union::relation::testUnionTwoRelationMappings_EmbeddedFirmFilter	0	meta::pure::functions::asserts::assertEquals	PASS
-meta::relational::tests::mapping::union::relation::testUnionTwoRelationMappings_EmbeddedFirmFilter	1	meta::pure::functions::asserts::assertEquals	PASS
+meta::relational::tests::mapping::union::relation::testUnionTwoRelationMappings_EmbeddedFirmFilter	1	meta::pure::functions::asserts::assertSameElements	PASS
 meta::relational::tests::mapping::union::relation::testUnionTwoRelationMappings_EmbeddedFirmFilter_Tds	0	meta::pure::functions::asserts::assertSameElements	PASS
 meta::relational::tests::mapping::union::relation::testUnionTwoRelationMappings_EmbeddedFirmFilter_Tds	1	meta::pure::functions::asserts::assertSameElements	PASS
 meta::relational::tests::mapping::union::relation::testUnionTwoRelationMappings_EmbeddedFirmProject	0	meta::pure::functions::asserts::assertEquals	PASS
 meta::relational::tests::mapping::union::relation::testUnionTwoRelationMappings_EmbeddedFirmProject_Tds	0	meta::pure::functions::asserts::assertSameElements	PASS
-meta::relational::tests::mapping::union::relation::testUnionTwoRelationMappings_EnumFilter	0	meta::pure::functions::asserts::assertEquals	PASS
-meta::relational::tests::mapping::union::relation::testUnionTwoRelationMappings_EnumFilter	1	meta::pure::functions::asserts::assertEquals	PASS
+meta::relational::tests::mapping::union::relation::testUnionTwoRelationMappings_EnumFilter	0	meta::pure::functions::asserts::assertSameElements	PASS
+meta::relational::tests::mapping::union::relation::testUnionTwoRelationMappings_EnumFilter	1	meta::pure::functions::asserts::assertSameElements	PASS
 meta::relational::tests::mapping::union::relation::testUnionTwoRelationMappings_FilterInRelationFunc	0	meta::pure::functions::asserts::assertEquals	PASS
-meta::relational::tests::mapping::union::relation::testUnionTwoRelationMappings_FilterWithStartsWith	0	meta::pure::functions::asserts::assertEquals	PASS
+meta::relational::tests::mapping::union::relation::testUnionTwoRelationMappings_FilterWithStartsWith	0	meta::pure::functions::asserts::assertSameElements	PASS
 meta::relational::tests::mapping::union::relation::testUnionTwoRelationMappings_FunctionInMappingProject	0	meta::pure::functions::asserts::assertEquals	PASS
 meta::relational::tests::mapping::union::relation::testUnionTwoRelationMappings_FunctionInMappingQuery	0	meta::pure::functions::asserts::assertEquals	PASS
 meta::relational::tests::mapping::union::relation::testUnionTwoRelationMappings_ManyColumnProject	0	meta::pure::functions::asserts::assertEquals	FAIL	AssertFailed: expected: "#TDS\\n   c0,c1,c2,c3,c4,c5,c6,c7,c8,c9,c10,c11\\n   Anand,null,Anand,null,Anand,null,Anand,null,Anand,null,Anand,null\\n   Roberts,null,Roberts,null,Roberts,null,Roberts,null,Roberts,null,Roberts,null\\n   Scott,null,Scott,null,Scott,null,Scott,null,Scott,null,Scott,null\\n   Taylor,null,Taylor,null,Taylor,null,Taylor,null,Taylor,null,Taylor,null\\n   Wright,null,Wright,null,Wright,null,Wright,null,Wright,null,Wright,null\\n#", actual: "#TDS\\n   c0,c1,c2,c3,c4,c5,c6,c7,c8,c9,c10,c11\\n   Anand,,Anand,,Anand,,Anand,,Anand,,Anand,\\n   Roberts,,Roberts,,Roberts,,Roberts,,Roberts,,Roberts,\\n   Scott,,Scott,,Scott,,Scott,,Scott,,Scott,\\n   Taylor,,Taylor,,Taylor,,Taylor,,Taylor,,Taylor,\\n   Wright,,Wright,,Wright,,Wright,,Wright,,Wright,\\n#"
@@ -2885,14 +2885,8 @@ meta::relational::tests::milestoning::businessdate::testBusinessDatePropagationI
 meta::relational::tests::milestoning::businessdate::testBusinessDatePropagationInColFunction	1	meta::relational::functions::sqlQueryToString::h2::assertEqualsH2Compatible	PASS
 meta::relational::tests::milestoning::businessdate::testBusinessDatePropagationInColFunctionWithDoc	0	meta::pure::functions::asserts::assertSameElements	PASS
 meta::relational::tests::milestoning::businessdate::testBusinessDatePropagationInColFunctionWithDoc	1	meta::relational::functions::sqlQueryToString::h2::assertEqualsH2Compatible	PASS
-meta::relational::tests::milestoning::businessdate::testBusinessTemporalPredicateOnInnerFilterJoinNavigation	0	meta::relational::functions::sqlQueryToString::h2::assertEqualsH2Compatible	PASS
-meta::relational::tests::milestoning::businessdate::testBusinessTemporalPredicateOnInnerFilterJoinNavigation	1	meta::pure::functions::asserts::assertEquals	PASS
-meta::relational::tests::milestoning::businessdate::testBusinessTemporalPredicateOnLeftOuterFilterJoinNavigation	0	meta::relational::functions::sqlQueryToString::h2::assertEqualsH2Compatible	PASS
-meta::relational::tests::milestoning::businessdate::testBusinessTemporalPredicateOnLeftOuterFilterJoinNavigation	1	meta::pure::functions::asserts::assertEquals	PASS
 meta::relational::tests::milestoning::businessdate::testBusinessTemporalPredicateOnLeftOuterFilterJoinTopLevel	0	meta::relational::functions::sqlQueryToString::h2::assertEqualsH2Compatible	PASS
 meta::relational::tests::milestoning::businessdate::testBusinessTemporalPredicateOnLeftOuterFilterJoinTopLevel	1	meta::pure::functions::asserts::assertEquals	PASS
-meta::relational::tests::milestoning::businessdate::testBusinessTemporalPredicateOnMultiHopFilterJoinNavigation	0	meta::relational::functions::sqlQueryToString::h2::assertEqualsH2Compatible	PASS
-meta::relational::tests::milestoning::businessdate::testBusinessTemporalPredicateOnMultiHopFilterJoinNavigation	1	meta::pure::functions::asserts::assertEquals	PASS
 meta::relational::tests::milestoning::businessdate::testCalculationOnBusinessDateInGetAll	0	meta::pure::functions::asserts::assertEquals	PASS
 meta::relational::tests::milestoning::businessdate::testCalculationOnBusinessDateInGetAll	1	meta::relational::functions::sqlQueryToString::h2::assertEqualsH2Compatible	PASS
 meta::relational::tests::milestoning::businessdate::testConcatenationOfTemporalTdsQueries	0	meta::pure::functions::asserts::assertSameElements	PASS
@@ -2996,7 +2990,6 @@ meta::relational::tests::milestoning::businessdate::testMilestoningQueryWithSimp
 meta::relational::tests::milestoning::businessdate::testMultiLevelIsolatedToSubSelectHasCorrectExtraColumns	0	meta::pure::functions::asserts::assertSameElements	PASS
 meta::relational::tests::milestoning::businessdate::testMultiLevelIsolatedToSubSelectHasCorrectExtraColumns	1	meta::pure::functions::asserts::assertEquals	PASS
 meta::relational::tests::milestoning::businessdate::testNestedExists_NestedExistsWithEmbeddedMapping	0	meta::pure::functions::asserts::assertEquals	PASS
-meta::relational::tests::milestoning::businessdate::testNestedExists_NestedExistsWithEmbeddedMappingInProject	0	meta::pure::functions::asserts::assertEquals	PASS
 meta::relational::tests::milestoning::businessdate::testNonMilestoningQueryWithMilestoneFilterNoResults	0	meta::pure::functions::asserts::assertEquals	PASS
 meta::relational::tests::milestoning::businessdate::testNonMilestoningQueryWithMilestoneFilterNoResults	1	meta::relational::functions::sqlQueryToString::h2::assertEqualsH2Compatible	PASS
 meta::relational::tests::milestoning::businessdate::testNonMilestoningQueryWithMilestoneFilterOnAssociation	0	meta::pure::functions::asserts::assertEquals	PASS
@@ -3104,8 +3097,6 @@ meta::relational::tests::milestoning::contextpropagation::testMilestoningFilters
 meta::relational::tests::milestoning::contextpropagation::testMilestoningFiltersUsedOnIntermediateJoinOnlyFromAllToNonTemporalClassMappedToTemporalTable	1	meta::relational::functions::sqlQueryToString::h2::assertEqualsH2Compatible	PASS
 meta::relational::tests::milestoning::contextpropagation::testMilestoningFiltersUsedOnIntermediateJoinOnlyFromAllToNonTemporalClassMappedToTemporalTableWithFilter	0	meta::pure::functions::asserts::assertSameElements	PASS
 meta::relational::tests::milestoning::contextpropagation::testMilestoningFiltersUsedOnIntermediateJoinOnlyFromAllToNonTemporalClassMappedToTemporalTableWithFilter	1	meta::relational::functions::sqlQueryToString::h2::assertEqualsH2Compatible	PASS
-meta::relational::tests::milestoning::distinct::testDistinctUsageAtRootOfMilestonedQuery	0	meta::pure::functions::asserts::assertEquals	PASS
-meta::relational::tests::milestoning::distinct::testDistinctUsageAtRootOfMilestonedQuery	1	meta::relational::functions::sqlQueryToString::h2::assertEqualsH2Compatible	PASS
 meta::relational::tests::milestoning::inclusive::testInFromInclusive	0	meta::relational::functions::sqlQueryToString::h2::assertEqualsH2Compatible	PASS
 meta::relational::tests::milestoning::inclusive::testInFromInclusive	1	meta::pure::functions::asserts::assertSameElements	PASS
 meta::relational::tests::milestoning::inclusive::testInFromInclusive	2	meta::relational::functions::sqlQueryToString::h2::assertEqualsH2Compatible	PASS
@@ -3244,19 +3235,19 @@ meta::relational::tests::platform::operations::testIsEmptyForRelational_returnsT
 meta::relational::tests::platform::operations::testIsNotEmptyForRelational_returnsFalse	0	meta::pure::functions::asserts::assertEquals	PASS
 meta::relational::tests::platform::operations::testIsNotEmptyForRelational_returnsTrue	0	meta::pure::functions::asserts::assertEquals	PASS
 meta::relational::tests::postProcessor::cteExtraction::testComplexSubQueries	0	meta::relational::functions::asserts::assertSameSQL	PASS
-meta::relational::tests::postProcessor::cteExtraction::testComplexSubQueries	1	meta::pure::functions::asserts::assertEquals	PASS
+meta::relational::tests::postProcessor::cteExtraction::testComplexSubQueries	1	meta::pure::functions::asserts::assertSameElements	PASS
 meta::relational::tests::postProcessor::cteExtraction::testCorrelatedSubQueryIsolationStrategy	0	meta::relational::functions::asserts::assertSameSQL	PASS
-meta::relational::tests::postProcessor::cteExtraction::testCorrelatedSubQueryIsolationStrategy	1	meta::pure::functions::asserts::assertEquals	PASS
+meta::relational::tests::postProcessor::cteExtraction::testCorrelatedSubQueryIsolationStrategy	1	meta::pure::functions::asserts::assertSameElements	PASS
 meta::relational::tests::postProcessor::cteExtraction::testDeepSubQueries	0	meta::relational::functions::asserts::assertSameSQL	PASS
-meta::relational::tests::postProcessor::cteExtraction::testDeepSubQueries	1	meta::pure::functions::asserts::assertEquals	PASS
+meta::relational::tests::postProcessor::cteExtraction::testDeepSubQueries	1	meta::pure::functions::asserts::assertSameElements	PASS
 meta::relational::tests::postProcessor::cteExtraction::testMultipleSubQueries	0	meta::relational::functions::asserts::assertSameSQL	PASS
-meta::relational::tests::postProcessor::cteExtraction::testMultipleSubQueries	1	meta::pure::functions::asserts::assertEquals	PASS
+meta::relational::tests::postProcessor::cteExtraction::testMultipleSubQueries	1	meta::pure::functions::asserts::assertSameElements	PASS
 meta::relational::tests::postProcessor::cteExtraction::testNoSubQueries	0	meta::relational::functions::asserts::assertSameSQL	PASS
-meta::relational::tests::postProcessor::cteExtraction::testNoSubQueries	1	meta::pure::functions::asserts::assertEquals	PASS
+meta::relational::tests::postProcessor::cteExtraction::testNoSubQueries	1	meta::pure::functions::asserts::assertSameElements	PASS
 meta::relational::tests::postProcessor::cteExtraction::testSingleSubQueryFromOperations	0	meta::relational::functions::asserts::assertSameSQL	PASS
-meta::relational::tests::postProcessor::cteExtraction::testSingleSubQueryFromOperations	1	meta::pure::functions::asserts::assertEquals	PASS
+meta::relational::tests::postProcessor::cteExtraction::testSingleSubQueryFromOperations	1	meta::pure::functions::asserts::assertSameElements	PASS
 meta::relational::tests::postProcessor::cteExtraction::testSingleSubQueryFromView	0	meta::relational::functions::asserts::assertSameSQL	PASS
-meta::relational::tests::postProcessor::cteExtraction::testSingleSubQueryFromView	1	meta::pure::functions::asserts::assertEquals	PASS
+meta::relational::tests::postProcessor::cteExtraction::testSingleSubQueryFromView	1	meta::pure::functions::asserts::assertSameElements	PASS
 meta::relational::tests::postProcessor::filterPushDown::testPushFiltersDownIntoSubQuery	0	meta::relational::functions::asserts::assertSameSQL	PASS
 meta::relational::tests::postProcessor::filterPushDown::testPushFiltersDownIntoSubQueryWithGroupByGroupingAndAggregateColumnsFilter	0	meta::relational::functions::asserts::assertSameSQL	PASS
 meta::relational::tests::postProcessor::filterPushDown::testPushFiltersDownIntoSubQueryWithGroupByGroupingColumnsFilter	0	meta::relational::functions::asserts::assertSameSQL	PASS
@@ -3785,7 +3776,8 @@ meta::relational::tests::projection::take::testSimpleTake	1	meta::pure::function
 meta::relational::tests::projection::take::testSimpleTake	2	meta::pure::functions::asserts::assertEquals	PASS
 meta::relational::tests::projection::take::testSimpleTake	3	meta::pure::functions::asserts::assertSize	PASS
 meta::relational::tests::projection::union::testSimpleRelationalUnion	0	meta::pure::functions::asserts::assertEquals	PASS
-meta::relational::tests::projection::view::testAssnToViewWithGroupBy	0	meta::pure::functions::asserts::assertSameElements	FAIL	AssertFailed: expected the elements ["Account 1,100.0", "Account 2,350.0"] in any order, got ["Account 1,1E+2", "Account 2,3.5E+2"]
+meta::relational::tests::projection::view::testAssnToViewWithGroupBy	0	meta::pure::functions::asserts::assertSameElements	PASS
+meta::relational::tests::projection::view::testAssnToViewWithGroupBy	1	meta::pure::functions::asserts::assertEquals	PASS
 meta::relational::tests::projection::view::testJoinThroughView	0	meta::pure::functions::asserts::assertSize	PASS
 meta::relational::tests::projection::view::testJoinThroughView	1	meta::pure::functions::asserts::assertSameElements	PASS
 meta::relational::tests::projection::view::testJoinThroughView	2	meta::pure::functions::asserts::assertEquals	PASS
@@ -3801,7 +3793,8 @@ meta::relational::tests::projection::view::testViewAllOneSimpleProperty	1	meta::
 meta::relational::tests::projection::view::testViewAllOneSimpleProperty	2	meta::pure::functions::asserts::assertEquals	PASS
 meta::relational::tests::projection::view::testViewOnView	0	meta::pure::functions::asserts::assertSameElements	PASS
 meta::relational::tests::projection::view::testViewOnView	1	meta::pure::functions::asserts::assertEquals	PASS
-meta::relational::tests::projection::view::testViewWithGroupBy	0	meta::pure::functions::asserts::assertSameElements	FAIL	AssertFailed: expected the elements ["Account 1,100.0", "Account 2,350.0"] in any order, got ["Account 1,1E+2", "Account 2,3.5E+2"]
+meta::relational::tests::projection::view::testViewWithGroupBy	0	meta::pure::functions::asserts::assertSameElements	PASS
+meta::relational::tests::projection::view::testViewWithGroupBy	1	meta::pure::functions::asserts::assertEquals	PASS
 meta::relational::tests::projection::testGroupByWithWindowSubset	0	meta::pure::functions::asserts::assertEquals	PASS
 meta::relational::tests::projection::testGroupByWithWindowSubset	1	meta::pure::functions::asserts::assertEquals	PASS
 meta::relational::tests::projection::testGroupByWithWindowSubset	2	meta::pure::functions::asserts::assertEquals	PASS
@@ -5242,7 +5235,13 @@ meta::relational::tests::tds::tdsWindow::testDistinctBeforeWindowFunction	1	meta
 meta::relational::tests::tds::tdsWindow::testDistinctBeforeWindowFunction	2	meta::pure::functions::asserts::assertSameElements	PASS
 meta::relational::tests::tds::tdsWindow::testPercentileWindowFunction	0	meta::pure::functions::asserts::assertSize	PASS
 meta::relational::tests::tds::tdsWindow::testPercentileWindowFunction	1	meta::relational::functions::asserts::assertSameSQL	PASS
-meta::relational::tests::tds::tdsWindow::testPercentileWindowFunction	2	meta::pure::functions::asserts::assertSameElements	FAIL	AssertFailed: expected the elements ["Anthony|Allen|22|22.0", "David|Harris|35|35.0", "Fabrice|Roberts|34|34.0", "John|Hill|12|21.0", "John|Johnson|22|21.0", "Oliver|Hill|32|32.0", "Peter|Smith|23|23.0"] in any order, got ["Peter|Smith|23|23", "John|Johnson|22|21.0", "John|Hill|12|21.0", "Anthony|Allen|22|22", "Fabrice|Roberts|34|34", "Oliver|Hill|32|32", "David|Harris|35|35"]
+meta::relational::tests::tds::tdsWindow::testPercentileWindowFunction	2	meta::pure::functions::asserts::assertSameElements	PASS
+meta::relational::tests::tds::tdsWindow::testPercentileWindowFunction	3	meta::pure::functions::asserts::assertSize	PASS
+meta::relational::tests::tds::tdsWindow::testPercentileWindowFunction	4	meta::relational::functions::asserts::assertSameSQL	PASS
+meta::relational::tests::tds::tdsWindow::testPercentileWindowFunction	5	meta::pure::functions::asserts::assertSameElements	PASS
+meta::relational::tests::tds::tdsWindow::testPercentileWindowFunction	6	meta::pure::functions::asserts::assertSize	PASS
+meta::relational::tests::tds::tdsWindow::testPercentileWindowFunction	7	meta::relational::functions::asserts::assertSameSQL	PASS
+meta::relational::tests::tds::tdsWindow::testPercentileWindowFunction	8	meta::pure::functions::asserts::assertSameElements	PASS
 meta::relational::tests::typeInference::testDynaAndOrInference	0	meta::pure::functions::asserts::assertEquals	PASS
 meta::relational::tests::typeInference::testDynaCaseInference	0	meta::pure::functions::asserts::assertEquals	PASS
 meta::relational::tests::typeInference::testDynaCaseWithDecimalInference_Decimal_Double	0	meta::pure::functions::asserts::assertEquals	PASS
