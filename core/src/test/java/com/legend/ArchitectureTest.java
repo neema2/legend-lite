@@ -1307,6 +1307,10 @@ final class ArchitectureTest {
             // edge -- replayFacts, noReplayGates, extentSubset, ordered, sortKeys)
             "testplan.EngineTextPlanning#appealOn(com.legend.testplan.BodyDriver$ExecEnv)",
             "com.legend.edge.SqlTextVerdicts",
+            // the replay referee's database (2026-11-30, step 9's S7: database.Databases.REPLAY_REFEREE until then, a
+            // product constant outside the planners; the test runner's since, where the referee's copy of a seed is made):
+            // the SQL-text arm reads it to name the database its ledger is spelt in -- moved, not a new reach
+            "testplan.RefereeCopy#DATABASE", "com.legend.edge.SqlTextVerdicts",
             "testplan.EngineTextPlanning#ask(com.legend.compiler.spec.typed.TypedSpec, boolean, boolean, "
                     + "com.legend.testplan.AssertVerdicts$SpliceHook)",
             "com.legend.edge.SqlTextVerdicts",
