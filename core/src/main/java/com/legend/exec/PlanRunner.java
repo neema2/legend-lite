@@ -135,18 +135,9 @@ public final class PlanRunner {
             }
             case ExecutionPlan.Keyed keyed -> keyed(keyed, checked, sessions, new KeyedStream(sink, capacity));
             case ExecutionPlan.Sequence sequence -> {
-                // a plan of several steps: exec's one walker (step 9's S8, 2026-11-30), its answer the plan's one
-                int results = 0;
-                for (ExecutionPlan.Node step : sequence.steps()) {
-                    if (step instanceof ExecutionPlan.TdsResult || step instanceof ExecutionPlan.Keyed
-                            || step instanceof ExecutionPlan.Constant) {
-                        results++;
-                    }
-                }
-                if (results != 1) {
-                    throw new IllegalStateException("a sequence of " + results + " result steps: a plan's answer is"
-                            + " one");
-                }
+                // a plan of several steps: exec's one walker (step 9's S8, 2026-11-30), after the product door's own
+                // rules for one
+                productSequence(sequence);
                 ProgramRunner.sequence(plan.parameters(), sequence, values, sessions, sink, capacity);
             }
             case ExecutionPlan.Constant constant -> {
@@ -393,6 +384,37 @@ public final class PlanRunner {
         void end() throws IOException;
     }
 
+    /** The product door's rules for a plan of several steps, held before the walk (step 9's S8 audit, F2, 2026-11-30:
+     *  the product's own walk held them until S8 made the program runner the one walker): its answer is one result
+     *  step; it holds no load (seeds are the test door's, a target's loads its sessions'); its steps name one target,
+     *  so they run on one session, in one transaction. Each refused by name, as before. */
+    private static void productSequence(ExecutionPlan.Sequence sequence) {
+        int results = 0;
+        ExecutionPlan.Target target = null;
+        for (ExecutionPlan.Node step : sequence.steps()) {
+            if (step instanceof ExecutionPlan.TdsResult || step instanceof ExecutionPlan.Keyed
+                    || step instanceof ExecutionPlan.Constant) {
+                results++;
+            }
+            if (step instanceof ExecutionPlan.Load u) {
+                throw new NotImplementedException("a " + u.cadence() + " load in a plan the query door runs: seeds"
+                        + " are the test door's (the program runner's, ProgramRunner.run), a target's loads its"
+                        + " sessions'");
+            }
+            for (ExecutionPlan.Sql sql : statementsOf(step)) {
+                if (target == null) {
+                    target = sql.target();
+                } else if (!target.equals(sql.target())) {
+                    throw new NotImplementedException("a plan whose steps name different targets: its steps run on"
+                            + " one session, in one transaction");
+                }
+            }
+        }
+        if (results != 1) {
+            throw new IllegalStateException("a sequence of " + results + " result steps: a plan's answer is one");
+        }
+    }
+
     /** The stricter of two keyed snapshots ({@code a} null: none asked yet): a serializable transaction over a
      *  repeatable-read one, that over the database's own, that over none. */
     static ExecutionPlan.Keyed.Snapshot stricter(ExecutionPlan.Keyed.@Nullable Snapshot a,
@@ -450,13 +472,12 @@ public final class PlanRunner {
         ExecutionPlan.Effect.Script script = e.script();
         // the script under the mark its step is sent under (the test runner names its effect steps the body's; step 9's
         // S8, 2026-11-30: exec forced the test runner's label here until then, over a fixture's seeding mark too)
-        Statements body = st;
         if (script == null || inTransaction) {
-            effect(e, values, body);
+            effect(e, values, st);
             return;
         }
         try {
-            sendStatement(script.plannedBracketed(), body);
+            sendStatement(script.plannedBracketed(), st);
         } catch (DataError failed) {
             PlannedSql abort = script.plannedAbort();
             if (abort != null) {

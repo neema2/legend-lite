@@ -147,6 +147,11 @@ out of the product core, the print rule's carrier with them. Two things from 202
 
 ## 5. Parked, not forgotten
 
+- **An effect's slots are never bound** (found by step 9's S8 audit, 2026-11-30; older than step 9): `PlanRunner.effect`
+  sends `e.sql().planned()` without binding its slots, yet an effect can carry them (`OutputPlan.make`'s
+  `CREATE ... AS` copies the rows' slots; `admitSources` walks an effect's slots). A table output over a query with a
+  declared parameter or a `file:` source would be sent with unbound placeholders. Both walks did the same.
+
 - **The corpus speed work** (`claude/system-store-once-wip`; `docs/records/corpus-speed-2026-11-29.md`): 533 s to 100 s
   measured; the real fix, keeping the model's 8 MB of catalog rows out of the plans (a private catalog per runner,
   loaded once, torn down at the end), designed and not built; why 224 corpus tests are routed to the catalog where one

@@ -1258,7 +1258,7 @@ class JavaEvalLedgerTest {
                     // docs/DATA_DELIVERY_DESIGN_2026_11_10.md): deleted with the plan's rows step, the model's data
                     // statements in the plan
                     "PlanRunner.java", "PlanParameters.java", "PlanSessions.java",
-                    // 2026-11-08, the plan-as-data design's step 3 (docs/PLAN_AS_DATA_2026_11_07.md 2.8), the user's ruling: the runner's program half, its own target -- a program's steps on one
+                    // 2026-11-08, the plan-as-data design's step 3 (docs/PLAN_AS_DATA_2026_11_07.md 2.8), the user's ruling: the runner's program half, its own target until step 9's S8 (2026-11-30) folded it into exec as its one walker -- a program's steps on one
                     // session and a callback at a step it does not know; no value is computed or compared
                     "ProgramRunner.java",
                     // 2026-11-09, docs/DATA_IN_THE_PLAN_2026_11_09.md L1: a file's load, its data -- the plan's reference

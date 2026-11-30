@@ -401,8 +401,10 @@ public final class ProgramRunner {
      * sends nothing), whether it changes the database (a store write: the program's transaction), the strictest
      * snapshot its keyed steps and declared keyed reads ask, whether it answers, and the graph's system database beside
      * its own; a program that names two targets, a write's count named as a declared parameter, or more than one
-     * result step is refused before anything runs. An effect commits itself, so it opens no transaction (the
-     * transaction rule, the test-is-the-product plan's R17), and a seed step takes part, its target the program's.
+     * result step is refused before anything runs. A SCRIPT of effects brackets itself, so it opens no transaction (the
+     * transaction rule, the test-is-the-product plan's R17); an effect of one statement is a change of the program,
+     * in its one transaction (step 9's S8, 2026-11-30); a load brackets itself; a seed step takes part, its target the
+     * program's.
      */
     private record Shape(ExecutionPlan.@Nullable Target target, boolean changes,
             ExecutionPlan.Keyed.@Nullable Snapshot snapshot, boolean answers,
@@ -445,9 +447,11 @@ public final class ProgramRunner {
                         case ExecutionPlan.Check k -> sqls.add(k.sql());
                         case ExecutionPlan.Effect e -> {
                             // an effect of one statement is the program's change, in its one transaction (every
-                            // product effect: PlanMaker's staging, OutputPlan, SnapCopy); a SCRIPT brackets itself
-                            // where the session owns its transaction and the program opened none (a test body's
-                            // effects, joined by the test planner): the record says which (step 9's S8, 2026-11-30)
+                            // product effect -- PlanMaker's staging, OutputPlan, SnapCopy -- and a test program's
+                            // staged relations on a database that stages them, today ClickHouse's alone, whose
+                            // sessions take no transaction); a SCRIPT brackets itself where the session owns its
+                            // transaction and the program opened none (a test body's executeInDb effects, joined by the
+                            // test planner): the record says which (step 9's S8, 2026-11-30; the S8 audit's F3)
                             if (e.script() == null) {
                                 changes = true;
                             }
@@ -706,14 +710,26 @@ public final class ProgramRunner {
         }
     }
 
-    /** A program's own load node is a seed ({@code BEFORE_STEP}) or a load at its place ({@code AT_STEP}); a target's
-     *  load ({@code PER_ACQUISITION}, {@code ONCE}) runs where its target is acquired or made, never as a node: refused by
-     *  name (the cadence a contract exec honours or refuses: the M1 tenets audit's finding 7, 2026-11-09). */
+    /** A program's own load node is a seed ({@code BEFORE_STEP}), a load at its place ({@code AT_STEP}) or the catalog's
+     *  registration of a model's rows on the system database ({@code PER_TRANSACTION}); a target's load
+     *  ({@code PER_ACQUISITION}, {@code ONCE}) runs where its target is acquired or made, never as a node: refused by
+     *  name (the cadence a contract exec honours or refuses: the M1 tenets audit's finding 7, 2026-11-09); so is a host's
+     *  own ({@code HOST_SESSION}), which exec never runs, and a registration anywhere but the system database (step 9's
+     *  S8 audit, F2, 2026-11-30: the record's contract, now that a product plan's steps are walked here too). */
     static void refuseTargetCadence(ExecutionPlan.Load load) {
         if (load.cadence() == ExecutionPlan.Load.Cadence.PER_ACQUISITION
                 || load.cadence() == ExecutionPlan.Load.Cadence.ONCE) {
             throw new IllegalStateException("a " + load.cadence() + " load (" + load.identity() + ") is a target's,"
                     + " established where its target is acquired or made: never a program's node");
+        }
+        if (load.cadence() == ExecutionPlan.Load.Cadence.HOST_SESSION) {
+            throw new IllegalStateException("a HOST_SESSION load (" + load.identity() + ") is a host's own: exec never"
+                    + " runs it");
+        }
+        if (load.cadence() == ExecutionPlan.Load.Cadence.PER_TRANSACTION
+                && !(load.target().database() instanceof ExecutionPlan.Database.System)) {
+            throw new IllegalStateException("a PER_TRANSACTION load (" + load.identity() + ") registers a model's rows"
+                    + " on the system database: never on another");
         }
     }
 }

@@ -16,7 +16,7 @@ import java.util.Map;
  * <p>OPEN (step 9's S8, 2026-11-30, docs/records/step-9-PLAN-2026-11-28.md section 0c.4: a label names why a statement
  * ran, and nothing computes with it): a label is its NAME. Exec declares its own here -- a load's statements, a
  * session's setup, the system database, a probe of the database's metadata, a program's statement on its own, and the
- * residual; a module above exec declares its labels where it lives (the test runner's in {@code testexec.TestOrigins},
+ * residual; a module above exec declares its labels where it lives (the test runner's in {@code testexec.TestRun},
  * the referee's in the edge's harness), so exec names no caller. It was a closed enum of fifteen until then, seven of
  * them the test runner's or the referee's and four dead. Nothing decides by a label but {@link #under}, over exec's own
  * two.

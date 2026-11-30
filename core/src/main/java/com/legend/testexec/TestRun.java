@@ -75,16 +75,16 @@ final class TestRun {
         }
     }
 
-    /** {@code plan} as the runner's program: a product step a node, a frame let's eager run a node under LET (M9),
-     *  a verdict group or a branch a callback at its place, declaring its statements, under BODY where the database
-     *  judge alone judges (its fused statements, as the walk's flush sent them, M7) -- else a verdict step under the
-     *  origin its engine-text check reads our text by. */
     /** The test runner's statement labels (exec's census, opened by step 9's S8, 2026-11-30): the body's own statement
      *  (an effect step's script, the database judge's fused verdict statement) and a frame let's eager run. A side the
      *  host judge reads is labelled by name in its plan ({@code SIDE}), as the referee's are. */
     static final StatementOrigin BODY = StatementOrigin.named("BODY");
     static final StatementOrigin LET = StatementOrigin.named("LET");
 
+    /** {@code plan} as the runner's program: a product step a node, a frame let's eager run a node under LET (M9),
+     *  a verdict group or a branch a callback at its place, declaring its statements, under BODY where the database
+     *  judge alone judges (its fused statements, as the walk's flush sent them, M7) -- else a verdict step under the
+     *  origin its engine-text check reads our text by. */
     static ProgramRunner.Program program(TestPlan plan, IntFunction<@Nullable StatementOrigin> textOrigin) {
         List<ProgramRunner.Step> steps = new ArrayList<>(plan.steps().size());
         boolean databaseAlone = plan.judge() == TestPlan.Judge.DATABASE;

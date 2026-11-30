@@ -2779,6 +2779,24 @@ final class ArchitectureTest {
      * Since 2026-11-12 (the exec-id item, C4) a method may also mint ONCE ({@link #DOOR_MINT_CALLS}): the run's id --
      * the door is where an execution starts, so its id is made there and nowhere in exec.
      */
+    /**
+     * THE WALKER'S CALLBACKS ARE THE TEST RUN'S (step 9's S8 audit, F1, 2026-11-30): the program runner is exec's one
+     * walker since S8 folded {@code //core:exec_program} into {@code //core:exec}, so the build no longer keeps a product
+     * caller off its callback API ({@code ProgramRunner.run}, {@code Callbacks}, {@code Callback}, {@code OpenProgram},
+     * {@code ProgramSink}): this rule does. A product plan of several steps reaches the walker through
+     * {@code PlanRunner}'s Sequence arm alone (the package-private {@code ProgramRunner.sequence}); only exec and the
+     * test's run name it.
+     */
+    @Test
+    void theWalkersCallbacksAreReachedByExecAndTheTestsRunAlone() {
+        noClasses()
+            .that().resideOutsideOfPackages("com.legend.exec..", "com.legend.testexec..")
+            .should().dependOnClassesThat().haveNameMatching("com\\.legend\\.exec\\.ProgramRunner(\\$.*)?")
+            .as("THE WALKER'S CALLBACKS: only exec and the test's run (testexec) reach exec.ProgramRunner; a product"
+              + " plan of several steps is walked through PlanRunner's Sequence arm")
+            .check(CORE_PROD_CLASSES);
+    }
+
     @Test
     void theDoorsOnlyCompose() {
         java.util.List<String> found = new java.util.ArrayList<>();
@@ -3505,7 +3523,7 @@ final class ArchitectureTest {
     }
 
     /** The seam: the runners, the session owners and the implementations (ProgramRunner since 2026-11-08, the
-     *  plan-as-data design's step 3, the user's ruling: the runner's program half, its own target -- the program's
+     *  plan-as-data design's step 3, the user's ruling: the runner's program half, its own target until step 9's S8 folded it into exec -- the program's
      *  transaction bracket and snapshot, as the runner took them before the split). */
     private static final String SESSION_SEAM = "com\\.legend\\.exec\\.(PlanRunner|ProgramRunner|PlanSessions|Sessions"
             + "|JdbcStatements|MongoDbStatements|Statements)(\\$.*)?";
