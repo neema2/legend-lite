@@ -704,7 +704,7 @@ class EdgeOnlyMembersTest {
      *  reads as a use: it fails toward counting nothing). */
     private static Map<String, String> sources() throws IOException {
         Map<String, String> out = new TreeMap<>();
-        for (Path p : SourceFiles.under("core/src/main/java/com/legend")) {
+        for (Path p : SourceFiles.underWithMoved("core/src/main/java/com/legend")) {
             if (p.toString().endsWith(".java")) {
                 out.put(SourceFiles.path(p), Files.readString(p));
             }

@@ -88,7 +88,7 @@ class NativeCallStampGuardTest {
     @Test
     void aConstructionCarriesAStampOrIsAPinnedNewCall() throws IOException {
         String root = "core/src/main/java/com/legend";
-        List<Path> files = SourceFiles.under(root).stream().filter(p -> p.toString().endsWith(".java")).toList();
+        List<Path> files = SourceFiles.underWithMoved(root).stream().filter(p -> p.toString().endsWith(".java")).toList();
         assertTrue(!files.isEmpty(), "core's sources are not declared: " + root);
         Map<String, Integer> found = new TreeMap<>();
         for (Path f : files) {

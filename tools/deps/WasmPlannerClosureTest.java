@@ -24,7 +24,8 @@ class WasmPlannerClosureTest {
 
     /** The targets that ARE the edge, or answer legend-engine's routes through it. */
     private static final Set<String> EDGE = Set.of("//core:edge", "//core:edge_server", "//core:edge_store_words",
-            "//core:edge_service_tests", "//native:edge_entry", "//engine-client:edge", "//datacube:edge_entry",
+            "//compatibility/test-runner:service_tests", "//compatibility/test-runner:test_runner",
+            "//compatibility/test-harness:test_harness", "//native:edge_entry", "//engine-client:edge", "//datacube:edge_entry",
             "//query-store:edge_page_entry", "//wasm:edge_boundary", "//wasm:edge_tab", "//wasm:engine_planner");
 
     @Test

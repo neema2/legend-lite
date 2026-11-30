@@ -46,7 +46,10 @@ class TestMachineryLedgerTest {
     private static final List<String> RUNNER_DOORS = List.of("TestExecution.java", "ExecuteOptions.java");
     // 95 -> 94 (2026-11-30, step 9's S3): testplan/PlanStyleFacets moved to the edge's own package, so the shipped edge
     // reaches no test-planner class
-    private static final int RUNNER_FILES = 94;
+    // 94 -> 0 files, 23,206 -> 0 lines (2026-11-30, step 9's S5): the four packages and the two doors moved to
+    // test-runner/src/main/java (tools/step9/move.py, a rename: no line inside a moved file changed). The names stay
+    // listed, so a file that comes back to the core's folder is counted
+    private static final int RUNNER_FILES = 0;
     // 23,255 -> 23,259 (2026-11-30, step 9's S1): testexecutionplan/Failures reads the generator's two refusals by the
     // core's marker (error/RecordedAsAFailedAssert), where the generator implemented the test plan's Failure.Kinded
     // 23,259 -> 23,267 (2026-11-30, step 9's S8): the test runner's own statement labels, BODY and LET, declared in
@@ -54,7 +57,7 @@ class TestMachineryLedgerTest {
     // 23,267 -> 23,206 (2026-11-30, step 9's S3): PlanStyleFacets' 71 lines left with it; testexec/NoEdgeRun gained a
     // with(forms) for the third audience, a legend-engine project's own tests (+10, the compatibility host forms handed
     // in, never named)
-    private static final int RUNNER_LINES = 23_206;
+    private static final int RUNNER_LINES = 0;
 
     /** Count 2: whole files inside the core's own packages that only the test runner or a harness reaches (plan
      *  section 1.3, less the three that stay; measured by bytecode in
@@ -109,8 +112,13 @@ class TestMachineryLedgerTest {
     // tests, product code by the user's ruling D12 ("Yes running engine user tests is product"), here beside the door it
     // reads until S5 gives both compatibility/test-runner, as the plan's S3 says; HarnessText 4 lines (the arm it hands
     // the edge's styles). S5 takes the count to zero
-    private static final int HARNESS_FILES = 32;
-    private static final int HARNESS_LINES = 7_693;
+    // 32 -> 2 files, 7,693 -> 197 lines (2026-11-30, step 9's S5): core/src/edge_harness moved whole to compatibility/
+    // (tools/step9/move.py, a rename): legend-engine projects' own tests to compatibility/test-runner, the tests' harness
+    // to compatibility/test-harness. What is left is the referee's database in core's test backends (EngineH2Referee,
+    // RefereeBackend), which the backends' list names (TestBackends.referee()), so it moves with S7's referee hooks,
+    // not by a rename
+    private static final int HARNESS_FILES = 2;
+    private static final int HARNESS_LINES = 197;
 
     @Test
     void theTestRunnerInTheCoreOnlyShrinks() throws IOException {
@@ -119,7 +127,9 @@ class TestMachineryLedgerTest {
             files.addAll(java(SourceFiles.under(MAIN + pkg)));
         }
         for (String door : RUNNER_DOORS) {
-            files.add(SourceFiles.file(MAIN + door));
+            if (SourceFiles.has(MAIN + door)) {   // gone since S5; a door back in the core's folder is counted
+                files.add(SourceFiles.file(MAIN + door));
+            }
         }
         holds("count 1, the test runner's packages and doors in core/src/main", files, RUNNER_FILES, RUNNER_LINES);
     }

@@ -34,7 +34,7 @@ class RefereeAppealsCensusTest {
 
     /** The edge's test harness's sources (2026-11-26, the edition program's step 9, slice 1: the referee's SPI, the held
      *  appeals and the plan's appeals by number are test machinery, moved there from the edge's product sources). */
-    private static final String HARNESS = "core/src/edge_harness/java/com/legend/";
+    private static final String HARNESS = "compatibility/test-harness/src/main/java/com/legend/";   // core/src/edge_harness until step 9's S5
 
     /** {@link #MAIN} as the prefix of a path from the repository root, '/'-separated on every platform. */
     private static final String MAIN_DIR = "core/src/main/java/com/legend/";

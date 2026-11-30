@@ -63,7 +63,7 @@ class DialectOwnerExclusivityTest {
             // 6 -> 2 (2026-11-19, the stage-A batch of the compatibility program: measured 2 on A4's tree and on the merged
             // batch's, the file unchanged from main, the census's own advisory; a guard moving down only: approved by the
             // user 2026-11-19 ~20:45 ("Approved to move guards down"))
-            new Crossing("core/src/test/java/com/legend/exec/ExecuteInDbDuckDbTest.java", "H2", 2,
+            new Crossing("test-runner/src/test/java/com/legend/exec/ExecuteInDbDuckDbTest.java", "H2", 2,
                     "legend-engine's H2 text run on a DuckDB session, translated (D2)"),
             // 2026-11-17 (F's census line A5, D's ask): ExecuteInDbDuckDbTest's edge-road cases split into their own
             // test, the edge's: the same H2 text on the same DuckDB session, translated on the edge's road
@@ -90,7 +90,7 @@ class DialectOwnerExclusivityTest {
         // outside audit's finding 3): two owners live there now -- RawSqlBoundary, which this scan held to H2 while it
         // sat under core/src/main/java, and HarnessText, an owner of DuckDB and Postgres -- and an owner outside the
         // scanned roots is held to nothing
-        for (Path f : SourceFiles.under(MAIN_ROOTS.get(0), MAIN_ROOTS.get(1), "core/src/edge_harness/java",
+        for (Path f : SourceFiles.underWithMoved(MAIN_ROOTS.get(0), MAIN_ROOTS.get(1), "core/src/edge_harness/java",
                 "core/src/test/java", "pct/src/test/java",
                 "spec/src/test/java", "parser-equivalence/src", "warehouse/src/main/java", "warehouse/src/test/java",
                 "wasm/src/main/java/planner", "native/src/main/java", "testing/src/main/java")) {
@@ -191,7 +191,7 @@ class DialectOwnerExclusivityTest {
     @Test
     void noDialectIsDecidedByItsClass() throws IOException {
         Map<String, String> sources = new TreeMap<>();
-        for (Path f : SourceFiles.under(MAIN_ROOTS.get(0), MAIN_ROOTS.subList(1, MAIN_ROOTS.size())
+        for (Path f : SourceFiles.underWithMoved(MAIN_ROOTS.get(0), MAIN_ROOTS.subList(1, MAIN_ROOTS.size())
                 .toArray(String[]::new))) {
             String rel = SourceFiles.path(f);
             if (rel.endsWith(".java")) {
@@ -265,7 +265,7 @@ class DialectOwnerExclusivityTest {
     @Test
     void aVocabularyOwnerCarriesADatabasesNameAndDecidesNothingByIt() throws IOException {
         List<String> failures = new ArrayList<>();
-        for (Path f : SourceFiles.under(MAIN_ROOTS.get(0))) {
+        for (Path f : SourceFiles.underWithMoved(MAIN_ROOTS.get(0))) {
             String rel = SourceFiles.path(f);
             if (!rel.endsWith(".java")) {
                 continue;
@@ -313,11 +313,11 @@ class DialectOwnerExclusivityTest {
                 "/** like class Stars extends Postgres */ final class Stars { static class In extends DuckDb {} }")
                 .databases());
         // (the file's path since 2026-11-26, the edition program's step 9, slice 2: the edge's test harness)
-        assertEquals(Set.of("H2"), DatabaseOwners.of("core/src/edge_harness/java/com/legend/edge/RawSqlBoundary.java", "")
+        assertEquals(Set.of("H2"), DatabaseOwners.of("compatibility/test-harness/src/main/java/com/legend/edge/RawSqlBoundary.java", "")
                 .databases());
         // the harness's two dialects' file owns exactly the two (2026-11-26, the same slice; the outside audit's
         // finding 3: not every database, as the edge's whole registry does)
-        DatabaseOwners.Owner harness = DatabaseOwners.of("core/src/edge_harness/java/com/legend/edge/HarnessText.java", "");
+        DatabaseOwners.Owner harness = DatabaseOwners.of("compatibility/test-harness/src/main/java/com/legend/edge/HarnessText.java", "");
         assertEquals(DatabaseOwners.Kind.DIALECT, harness.kind());
         assertEquals(Set.of("DuckDB", "Postgres"), harness.databases());
         assertEquals(DatabaseOwners.Kind.VOCABULARY,

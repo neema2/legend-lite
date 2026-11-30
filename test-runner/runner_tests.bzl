@@ -91,3 +91,10 @@ def runner_test_packages():
         if src.endswith("Test.java") and top not in out:
             out.append(top)
     return sorted(out)
+
+def judged_packages():
+    """The judge matrix's packages (the asserts-as-plan-nodes program, step 7, 2026-11-04): those of a fixed list whose
+    runner tests run again under the database judge alone and under both; //core's core_tests_judges suite names their
+    targets, //test-runner defines them."""
+    return [p for p in ["exec", "integration", "lowering", "planner", "resolver", "testexec", "testplan"]
+            if p in runner_test_packages()]

@@ -332,9 +332,9 @@ class WriterCarriageGuardTest {
         // empty register so that it never spells a cell again
         // (2026-11-26, the edition program's step 9, slice 1: the runner and its writer are test machinery, in the edge's harness root
         // core/src/edge_harness; the two paths move with their files, still scanned)
-        files.add(SourceFiles.file("core/src/edge_harness/java/com/legend/edge/ServiceTestRunner.java"));
+        files.add(SourceFiles.file("compatibility/test-runner/src/main/java/com/legend/edge/ServiceTestRunner.java"));
         // legend-engine's PURE_TDSOBJECT writer, moved from result/ to the edge with its runner (D1.4, 2026-11-15)
-        files.add(SourceFiles.file("core/src/edge_harness/java/com/legend/edge/TdsObjectsWriter.java"));
+        files.add(SourceFiles.file("compatibility/test-runner/src/main/java/com/legend/edge/TdsObjectsWriter.java"));
         // legend-engine's pure/v1 writer and its receivers, and legend-engine's and legend-pure's cell text, moved from
         // result/ to the edge (W8 of docs/records/d-plan-2026-11-16.md, 2026-11-16): scanned where they live
         files.add(SourceFiles.file("core/src/main/java/com/legend/edge/PureV1Writer.java"));

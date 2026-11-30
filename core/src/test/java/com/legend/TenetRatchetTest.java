@@ -105,7 +105,7 @@ class TenetRatchetTest {
         int scanned = 0;
         // core's main sources: src/main/java and the DuckDB-only src/main/duckdb (Bazel workplan P3-27, CT-N10)
         String root = "core/src/main/java";
-        try (Stream<Path> files = SourceFiles.under(root, "core/src/main/duckdb", "core/src/main/mongodb").stream()) {
+        try (Stream<Path> files = SourceFiles.underWithMoved(root, "core/src/main/duckdb", "core/src/main/mongodb").stream()) {
             for (Path f : files.filter(p -> p.toString().endsWith(".java"))
                     .toList()) {
                 scanned++;

@@ -1,0 +1,49 @@
+# Copyright 2026 Legend Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+# THE TESTS' HARNESS UNDER THE COMPATIBILITY RULES (step 9's S5, 2026-11-30; until then core/src/edge_harness, the edition
+# program's step 9, slices 1 and 2): TEST MACHINERY, testonly -- the compatibility appeals' run side (the run's hook
+# AppealRun, the appeals it hears, their decision after the run, the referee's SPI and its raw-SQL ledger), the recorder
+# a harness hands the test planner (CompatEdge) and its records, the plan's codec for all of them (registered through
+# META-INF/services), the SQL-text assert's arm (EdgeEngineTestText, SqlTextVerdicts, SqlTextReferee) and the tests'
+# render target (HarnessText: the edge's styles with the corpus's DuckDB and Postgres hooks). Only the harnesses that run
+# under the compatibility rules take it (core's edge tests, the corpus, the PCT lanes), and no shipped artifact can. A
+# lane that decodes a plan holding the edge's records needs this jar on its classpath.
+
+load("//tools/java:defs.bzl", "legend_java_library")
+load("//tools/guards:defs.bzl", "guards_package")
+
+package(default_visibility = ["//visibility:private"])
+
+# the sources the core's source guards read (SourceFiles; //core:guardrails_sources holds them with the core's), and
+# the one file two guards read by path (the scan-order pass's installer, HarnessText.DuckDb)
+filegroup(
+    name = "srcs",
+    testonly = True,
+    srcs = glob(["src/**"], exclude = ["**/*.md"]),
+    visibility = ["//core:__pkg__"],
+)
+
+exports_files(
+    ["src/main/java/com/legend/edge/HarnessText.java"],
+    visibility = ["//core:__pkg__"],
+)
+
+legend_java_library(
+    name = "test_harness",
+    testonly = True,
+    srcs = glob(["src/main/java/com/legend/edge/*.java"]),
+    resources = glob(["src/main/resources/META-INF/**"]),
+    resource_strip_prefix = "compatibility/test-harness/src/main/resources",
+    deps = [
+        "//base", "//json", "//core:builtin", "//core:compiler", "//core:compiler_element_type", "//core:database",
+        "//core:diagnostics", "//core:edge", "//core:error", "//core:exec", "//core:execution_plan", "//core:model",
+        "//core:planner", "//core:protocol", "//core:result", "//core:sql", "//core:sql_dialect", "//core:values",
+        "//compatibility/test-runner:test_runner",
+        "//test-runner:test", "//test-runner:test_execution", "//test-runner:test_plan", "//test-runner:testexec",
+        "//test-runner:testplan",
+    ],
+    visibility = ["//core:__pkg__", "//pct:__pkg__", "//spec:__pkg__"],
+)
+
+guards_package()

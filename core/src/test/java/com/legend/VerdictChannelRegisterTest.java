@@ -36,20 +36,20 @@ class VerdictChannelRegisterTest {
             // over database rows moved out of the router verbatim; the router only
             // classifies and dispatches
             // the test's run since slice 5 (2026-11-09: the host judge's run half, out of the driver)
-            "core/src/main/java/com/legend/testexec/HostJudgments.java",
+            "test-runner/src/main/java/com/legend/testexec/HostJudgments.java",
             // message facades: the assert family's spellings, decided by the judge
-            "core/src/main/java/com/legend/testexec/PureAsserts.java",
+            "test-runner/src/main/java/com/legend/testexec/PureAsserts.java",
             // the grid compare policy (row order / multiset), cells by the judge —
             // and since 2026-09-20 its float cell rule is the judge's own
             // (Equality.withinTwoUlp; the printed-precision tolerance deleted)
-            "core/src/main/java/com/legend/testexec/TdsCompare.java",
+            "test-runner/src/main/java/com/legend/testexec/TdsCompare.java",
             // the judges and their tests under com.legend.judge since 2026-10-30 (D71), the test's run's since slice 5
-            "core/src/test/java/com/legend/testexec/EqualityJsonStrictTest.java",
+            "test-runner/src/test/java/com/legend/testexec/EqualityJsonStrictTest.java",
             // 2026-11-03, the user's ruling "no sort can be multiset compare" restored: an unsorted chain's root
             // array a multiset again, its test back beside the strict object-vs-array one
-            "core/src/test/java/com/legend/testexec/EqualityJsonUnorderedRootTest.java",
-            "core/src/test/java/com/legend/testexec/EqualityWorldsConformanceTest.java",
-            "core/src/test/java/com/legend/testexec/PureAssertsTest.java",
+            "test-runner/src/test/java/com/legend/testexec/EqualityJsonUnorderedRootTest.java",
+            "test-runner/src/test/java/com/legend/testexec/EqualityWorldsConformanceTest.java",
+            "test-runner/src/test/java/com/legend/testexec/PureAssertsTest.java",
             // (EqualityCompatEdgeTest, 2026-11-17 K14's temporary entry: gone with step 2c -- it judges through the edge's
             // door now, the run hook's HostForms, and calls no equality of the judge's)
             // (EqualToJson, RefereeVerify and UpstreamRenderedTexts: gone 2026-11-18, train 17 item 4 -- the 2-ULP bound
@@ -59,7 +59,7 @@ class VerdictChannelRegisterTest {
             // every route, so none names Equality's kinds; entered 2026-11-17 with census C1's step 2c; a shrink)
             // 2026-11-18 (census J29): the host judge's words over the verdict's own facts, deciding nothing
             // (HostWords and its two forms until 2026-11-21, item 3's S2: the host judge's failed asserts as records)
-            "core/src/main/java/com/legend/testexec/AssertRecords.java");
+            "test-runner/src/main/java/com/legend/testexec/AssertRecords.java");
 
     private static final java.util.regex.Pattern JUDGE_REF =
             java.util.regex.Pattern.compile("(?<![A-Za-z0-9_])Equality(::|\\.(?!java\\b))");
@@ -75,11 +75,11 @@ class VerdictChannelRegisterTest {
         for (String root : List.of("core/src/main/java", "core/src/main/duckdb", "core/src/test/java",
                 "pct/src/test/java", "spec/src/test/java")) {
             String dir = root;
-            if (SourceFiles.under(dir).isEmpty()) {
+            if (SourceFiles.underWithMoved(dir).isEmpty()) {
                 throw new IllegalStateException("verdict-channel scan root missing: " + dir
                         + " (Bazel: declare it as data of the test target)");
             }
-            try (Stream<Path> s = SourceFiles.under(dir).stream()) {
+            try (Stream<Path> s = SourceFiles.underWithMoved(dir).stream()) {
                 for (Path f : s.filter(p -> p.toString().endsWith(".java")).toList()) {
                     String name = f.getFileName().toString();
                     if (name.equals("VerdictChannelRegisterTest.java")

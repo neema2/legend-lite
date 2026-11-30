@@ -168,7 +168,7 @@ class UpstreamBranchesTest {
     static Map<String, Integer> found(List<String> packages) {
         Map<String, Integer> out = new TreeMap<>();
         for (String pkg : packages) {
-            for (Path f : SourceFiles.under(JAVA_ROOT + pkg)) {
+            for (Path f : SourceFiles.underWithMoved(JAVA_ROOT + pkg)) {
                 String path = SourceFiles.path(f);
                 if (!path.endsWith(".java")) {
                     continue;
@@ -179,7 +179,7 @@ class UpstreamBranchesTest {
                 } catch (IOException e) {
                     throw new UncheckedIOException(e);
                 }
-                String rel = path.substring(JAVA_ROOT.length());
+                String rel = SourceFiles.relUnder(JAVA_ROOT, path).orElseThrow();   // where its files moved too (S5)
                 String blanked = blankLiterals(code);
                 for (String site : ruleSites(blanked)) {
                     out.merge(rel + " | " + site, 1, Integer::sum);

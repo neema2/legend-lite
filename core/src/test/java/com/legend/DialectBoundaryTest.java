@@ -271,13 +271,13 @@ class DialectBoundaryTest {
     private static TreeMap<String, Integer> census(Pattern p, boolean withConnectors) throws IOException {
         TreeMap<String, Integer> out = new TreeMap<>();
         List<Path> files = new ArrayList<>();
-        SourceFiles.under(DUCKDB_MAIN).stream().filter(f -> f.toString().endsWith(".java")).forEach(files::add);
-        try (Stream<Path> s = SourceFiles.under(MAIN).stream()) {
+        SourceFiles.underWithMoved(DUCKDB_MAIN).stream().filter(f -> f.toString().endsWith(".java")).forEach(files::add);
+        try (Stream<Path> s = SourceFiles.underWithMoved(MAIN).stream()) {
             // relative to MAIN and '/'-separated: the absolute path would let the
             // checkout's directory names reach the contains(), and on Windows
             // toString() has backslashes, so "/sql/dialect/" never matched there
             s.filter(f -> f.toString().endsWith(".java"))
-                    .filter(f -> !SourceFiles.rel(MAIN, f).contains("/sql/dialect/"))
+                    .filter(f -> !SourceFiles.relWithMoved(MAIN, f).contains("/sql/dialect/"))
                     // a database's connector is its owner on the execution side, as its dialect is on the plan side
                     // (2026-10-16, the dialect program's Phase 5; DatabaseOwners holds each to its own database, in
                     // its code and its strings); the driver census walks them too (withConnectors)

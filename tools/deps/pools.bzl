@@ -39,7 +39,8 @@ POOL_USERS = {
     "maven_teavm": ["query-store", "sdlc-server", "third_party/teavm_classlib", "tools/teavm", "warehouse", "wasm"],
     # test tooling: JUnit, ArchUnit; for the packages with tests. sdlc-server also takes JGit from here, the judge
     # of the git repository it writes by hand (2026-10-04, the Studio line: no host git in tests)
-    "maven_test": ["core", "json", "parser-equivalence", "pct", "sdlc-server", "spec", "third_party/teavm_classlib", "tools/bump", "tools/deps", "tools/engine-runner", "tools/guards", "tools/junit", "tools/legend", "tools/teavm", "warehouse"],
+    # test-runner (step 9's S5, 2026-11-30): the test runner's tests and the test door's helper, moved from //core
+    "maven_test": ["core", "json", "parser-equivalence", "pct", "sdlc-server", "spec", "test-runner", "third_party/teavm_classlib", "tools/bump", "tools/deps", "tools/engine-runner", "tools/guards", "tools/junit", "tools/legend", "tools/teavm", "warehouse"],
     # compiler plugins (NullAway), never on a classpath
     "maven_tools": ["tools/nullaway"],
     # legend-engine and legend-pure: TEST INPUTS ONLY, for the packages that referee lite against them (AGENTS.md,

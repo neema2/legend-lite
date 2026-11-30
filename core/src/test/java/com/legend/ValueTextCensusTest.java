@@ -32,8 +32,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @Tag("census")
 class ValueTextCensusTest {
 
-    private static final List<String> PACKAGES = List.of("core/src/main/java/com/legend/testplan",
-            "core/src/main/java/com/legend/testexec", "core/src/main/java/com/legend/testexecutionplan");
+    private static final List<String> PACKAGES = List.of("test-runner/src/main/java/com/legend/testplan",
+            "test-runner/src/main/java/com/legend/testexec", "test-runner/src/main/java/com/legend/testexecutionplan");
 
     private static final Pattern SITE = Pattern.compile(
             "String\\.valueOf\\(|\\.toString\\(\\)|String\\.format\\(|\\.formatted\\("
@@ -47,25 +47,25 @@ class ValueTextCensusTest {
      *  design's other spellings ({@code Double.toString(x)} and its kin, {@code String.join}, {@code toPlainString()}):
      *  the counts that rose are sites that were there, now seen, not code added; the census shrinks only from here. */
     private static final Map<String, Integer> PINS = Map.ofEntries(
-            Map.entry("core/src/main/java/com/legend/testexec/LiteWords.java", 15),
+            Map.entry("test-runner/src/main/java/com/legend/testexec/LiteWords.java", 15),
             // 13 -> 9 (2026-11-23, register S401 ruled by the user, "Okay": two whole Variants refused at planning, so
             // the two-Variant record and its joins went)
-            Map.entry("core/src/main/java/com/legend/testexec/AssertRecords.java", 9),
-            Map.entry("core/src/main/java/com/legend/testexec/CanonicalForm.java", 9),
-            Map.entry("core/src/main/java/com/legend/testexec/Equality.java", 8),
-            Map.entry("core/src/main/java/com/legend/testplan/JudgePlans.java", 4),
-            Map.entry("core/src/main/java/com/legend/testplan/HostJudge.java", 3),
-            Map.entry("core/src/main/java/com/legend/testplan/DatabaseAsserts.java", 2),
-            Map.entry("core/src/main/java/com/legend/testplan/AssertVerdicts.java", 1),
-            Map.entry("core/src/main/java/com/legend/testplan/BodyKinds.java", 1),
-            Map.entry("core/src/main/java/com/legend/testplan/DatabaseJudge.java", 1),
-            Map.entry("core/src/main/java/com/legend/testplan/JudgmentFacts.java", 1),
-            Map.entry("core/src/main/java/com/legend/testplan/TestKinds.java", 1),
-            Map.entry("core/src/main/java/com/legend/testexec/AssertRuns.java", 1),
-            Map.entry("core/src/main/java/com/legend/testexec/HostJudgments.java", 1),
-            Map.entry("core/src/main/java/com/legend/testexec/LiteHostForms.java", 1),
-            Map.entry("core/src/main/java/com/legend/testexec/RootLoops.java", 1),
-            Map.entry("core/src/main/java/com/legend/testexecutionplan/TestPlanJson.java", 1));
+            Map.entry("test-runner/src/main/java/com/legend/testexec/AssertRecords.java", 9),
+            Map.entry("test-runner/src/main/java/com/legend/testexec/CanonicalForm.java", 9),
+            Map.entry("test-runner/src/main/java/com/legend/testexec/Equality.java", 8),
+            Map.entry("test-runner/src/main/java/com/legend/testplan/JudgePlans.java", 4),
+            Map.entry("test-runner/src/main/java/com/legend/testplan/HostJudge.java", 3),
+            Map.entry("test-runner/src/main/java/com/legend/testplan/DatabaseAsserts.java", 2),
+            Map.entry("test-runner/src/main/java/com/legend/testplan/AssertVerdicts.java", 1),
+            Map.entry("test-runner/src/main/java/com/legend/testplan/BodyKinds.java", 1),
+            Map.entry("test-runner/src/main/java/com/legend/testplan/DatabaseJudge.java", 1),
+            Map.entry("test-runner/src/main/java/com/legend/testplan/JudgmentFacts.java", 1),
+            Map.entry("test-runner/src/main/java/com/legend/testplan/TestKinds.java", 1),
+            Map.entry("test-runner/src/main/java/com/legend/testexec/AssertRuns.java", 1),
+            Map.entry("test-runner/src/main/java/com/legend/testexec/HostJudgments.java", 1),
+            Map.entry("test-runner/src/main/java/com/legend/testexec/LiteHostForms.java", 1),
+            Map.entry("test-runner/src/main/java/com/legend/testexec/RootLoops.java", 1),
+            Map.entry("test-runner/src/main/java/com/legend/testexecutionplan/TestPlanJson.java", 1));
 
     /** {@code src} with its comments and its string and character literals' contents removed (a literal names no
      *  site): the scan LiteralJoinCensusTest reads by (the audit of 8477c703: a pattern took the char literal

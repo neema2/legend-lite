@@ -823,11 +823,14 @@ class TaggedClassesHaveATargetTest {
         Set<String> gated = gated(uncommented(gatesText));
         List<String> out = new ArrayList<>();
         new TreeMap<>(sources).forEach((path, text) -> {
-            if (!path.startsWith(TEST_ROOT) || !path.endsWith(".java")) {
+            // from the core's test root, or from where its files moved (step 9's S5, 2026-11-30: the test runner's
+            // tests to test-runner/src/test/java, still read here until S6 splits the guards)
+            String fromRoot = SourceFiles.relUnder(TEST_ROOT, path).orElse(null);
+            if (fromRoot == null || !path.endsWith(".java")) {
                 return;
             }
-            String rel = path.substring("core/".length());
-            String cls = path.substring(TEST_ROOT.length(), path.length() - ".java".length()).replace('/', '.');
+            String rel = "src/test/java/" + fromRoot;
+            String cls = fromRoot.substring(0, fromRoot.length() - ".java".length()).replace('/', '.');
             Set<String> tags = new LinkedHashSet<>();
             Matcher m = TAG.matcher(text);
             while (m.find()) {
@@ -865,7 +868,7 @@ class TaggedClassesHaveATargetTest {
                 "//core:guardrails_edge", "//core:core_tests")) && !gated.contains("//core:seam_benchmark"),
                 "the gate's suites are read, heavy's left out: " + gated);
         Map<String, String> sources = new TreeMap<>();
-        for (Path p : SourceFiles.under("core/src/test/java")) {
+        for (Path p : SourceFiles.underWithMoved("core/src/test/java")) {
             String path = SourceFiles.path(p);
             if (path.endsWith(".java")) {
                 sources.put(path, read(p));
