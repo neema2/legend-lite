@@ -124,6 +124,15 @@ out of the product core, the print rule's carrier with them. Two things from 202
   sort and extreme ties move to the type-checker's side as the comparisons did; then the old switch machinery is
   deleted and every rule AGENTS.md still marks "[CONVENTION until ...]" gets its guard.
 - **G. Step 11.** Full rounds on every database, an outside audit, one pull request to `main`, the user's word.
+- **H. Exactly one way per edition** (the user, 2026-11-30: "How many different flags do we have that say to do things
+  in pure vs engine vs lite - seems kind of crazy? We have to put as a follow up to have exactly one way for each
+  edition"). Eight mechanisms carry the choice today, about thirty named values among them: the plan style (7 values),
+  the 14 questions a style answers, the planner's edition, the lowering's edition table, the type-checker's comparison
+  rule, the door's body rewrites, the test run's audience (host forms, run hook, audience) and the harnesses' own two
+  switches. The target is AGENTS.md's edition ruling: one edition value carried by the code, read once by the
+  type-checker, format alone at the door, and a guard pinning the reads at one. Census and steps:
+  `edition-switch-census-2026-11-30.md`. It overlaps F (the door's table into the type-checker) and is done when the
+  census reads one.
 
 ## 4. Decisions waiting on the user
 
