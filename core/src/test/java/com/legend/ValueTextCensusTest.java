@@ -69,7 +69,12 @@ class ValueTextCensusTest {
             // 2026-11-30 (step 9's S9): a body's facts left the planner for the test planner, into this census's scope
             // -- its one site (the shape's text, shape.toString() in ProgramFacts.of) was there before, unscanned: seen, not
             // added
-            Map.entry("test-runner/src/main/java/com/legend/testplan/ProgramFacts.java", 1));
+            Map.entry("test-runner/src/main/java/com/legend/testplan/ProgramFacts.java", 1),
+            // 2026-11-30 (step 9, S8's deferral): the test runner's census left the core's diagnostics for the test plan's
+            // library, into this census's scope -- its two sites (a fallback's message, String.valueOf in verdictFallback,
+            // and the frames it names, attributed's toString) were there before, in diagnostics.Census, unscanned: seen,
+            // not added
+            Map.entry("test-runner/src/main/java/com/legend/testexecutionplan/TestCensus.java", 2));
 
     /** {@code src} with its comments and its string and character literals' contents removed (a literal names no
      *  site): the scan LiteralJoinCensusTest reads by (the audit of 8477c703: a pattern took the char literal

@@ -223,9 +223,9 @@ public class MinimalCorpusTest {
                 long tStart = System.nanoTime();
                 long firingsBefore = com.legend.edge.StableScanOrder.firings();
                 java.util.Map<String, Long> originsBefore = com.legend.exec.StatementOrigin.snapshot();
-                int fallbacksBefore = com.legend.diagnostics.Census.fallbackReasons().size();
+                int fallbacksBefore = com.legend.testexecutionplan.TestCensus.fallbackReasons().size();
                 int unplannedBefore = com.legend.diagnostics.Census.unplannedAsserts().size();
-                long movedBefore = com.legend.diagnostics.Census.count(com.legend.diagnostics.Census.Key.BODIES_MOVED);
+                long movedBefore = com.legend.testexecutionplan.TestCensus.count(com.legend.testexecutionplan.TestCensus.Key.BODIES_MOVED);
                 if (TRACE) {
                     // -Dlegend.diagnostics=corpus-trace: name each test BEFORE it runs, so a
                     // run the JVM never returns from (StackOverflowError,
@@ -245,7 +245,7 @@ public class MinimalCorpusTest {
                     System.clearProperty("legend.test.current");
                 }
                 ran.add(r.fqn());
-                long movedNow = com.legend.diagnostics.Census.count(com.legend.diagnostics.Census.Key.BODIES_MOVED);
+                long movedNow = com.legend.testexecutionplan.TestCensus.count(com.legend.testexecutionplan.TestCensus.Key.BODIES_MOVED);
                 if (movedNow > movedBefore) {
                     // the tests whose run the body router moved bodies of, and how many (a test's setup program and
                     // its body each count; the test-is-the-product plan's M6, 2026-11-01: the census above counts
@@ -286,7 +286,7 @@ public class MinimalCorpusTest {
                 originRows.add(java.util.Map.entry(r.fqn(), originDelta));
                 String shape = corpus.bodyShape(r.fqn());
                 shapeRows.add(r.fqn() + "\t" + (shape == null ? "" : shape));
-                List<String> reasons = com.legend.diagnostics.Census.fallbackReasons();
+                List<String> reasons = com.legend.testexecutionplan.TestCensus.fallbackReasons();
                 for (int fi = fallbacksBefore; fi < reasons.size(); fi++) {
                     fallbackRows.add(r.fqn() + "\t" + reasons.get(fi));
                 }
@@ -365,8 +365,8 @@ public class MinimalCorpusTest {
         System.out.println("[corpus2] body-shapes pure=" + pure + " effectful=" + effectful
                 + " interleaved(effect-after-assert)=" + interleaved + " assertError=" + raising
                 + " max-asserts=" + maxAsserts + " max-frames=" + maxFrames);
-        System.out.println("[corpus2] body-compiler effect-statements-in-scripts=" + com.legend.diagnostics.Census.count(com.legend.diagnostics.Census.Key.EFFECTS_IN_SCRIPT));
-        System.out.println("[corpus2] body-router moved=" + com.legend.diagnostics.Census.count(com.legend.diagnostics.Census.Key.BODIES_MOVED));
+        System.out.println("[corpus2] body-compiler effect-statements-in-scripts=" + com.legend.testexecutionplan.TestCensus.count(com.legend.testexecutionplan.TestCensus.Key.EFFECTS_IN_SCRIPT));
+        System.out.println("[corpus2] body-router moved=" + com.legend.testexecutionplan.TestCensus.count(com.legend.testexecutionplan.TestCensus.Key.BODIES_MOVED));
         // THE UNPLANNED-ASSERT CENSUS (M10c, 2026-11-02): each assert the host planner declined, by its shape, per test
         Files.write(com.legend.testing.TestOutputs.file("corpus2-unplanned-asserts.tsv"), unplannedRows);
         java.util.Map<String, Integer> unplannedHist = new java.util.TreeMap<>();
@@ -698,8 +698,8 @@ public class MinimalCorpusTest {
         com.legend.testexecutionplan.VerdictCensus.sqlCensus().forEach(
                 (k, v) -> System.out.println("[corpus2] sql-census " + k + "=" + v));
         System.out.println("[corpus2] sql-census policy"
-                + " batch-statements=" + com.legend.diagnostics.Census.count(com.legend.diagnostics.Census.Key.VERDICT_FUSED)
-                + " batch-fallbacks=" + com.legend.diagnostics.Census.count(com.legend.diagnostics.Census.Key.VERDICT_FALLBACKS)
+                + " batch-statements=" + com.legend.testexecutionplan.TestCensus.count(com.legend.testexecutionplan.TestCensus.Key.VERDICT_FUSED)
+                + " batch-fallbacks=" + com.legend.testexecutionplan.TestCensus.count(com.legend.testexecutionplan.TestCensus.Key.VERDICT_FALLBACKS)
                 + " frames[" + com.legend.testplan.VerdictBatch.frameCensus() + "]");
         System.out.println("[corpus2] sql-census round-trips="
                 + com.legend.diagnostics.Census.count(com.legend.diagnostics.Census.Key.SQL_ROUND_TRIPS) + " (every statement the executor"

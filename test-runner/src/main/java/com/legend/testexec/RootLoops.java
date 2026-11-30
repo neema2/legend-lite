@@ -4,12 +4,12 @@
 package com.legend.testexec;
 
 
+import com.legend.testexecutionplan.TestCensus;
 import com.legend.testexecutionplan.Failures;
 
 import com.legend.testexecutionplan.AssertListener;
 
 
-import com.legend.diagnostics.Census;
 import com.legend.exec.PlanRunner;
 import com.legend.testexecutionplan.Failure;
 import com.legend.testexecutionplan.RootLoop;
@@ -84,7 +84,7 @@ public final class RootLoops {
         private void counted() {
             if (!counted) {
                 counted = true;
-                Census.inc(Census.Key.VERDICT_FLUSHES);
+                TestCensus.inc(TestCensus.Key.VERDICT_FLUSHES);
             }
         }
 
@@ -94,9 +94,9 @@ public final class RootLoops {
         public void fused(com.legend.error.@com.legend.base.Nullable DataError rejected) {
             counted();
             if (rejected == null) {
-                Census.inc(Census.Key.VERDICT_FUSED);
+                TestCensus.inc(TestCensus.Key.VERDICT_FUSED);
             } else {
-                Census.verdictFallback(rejected, loop.fragments());
+                TestCensus.verdictFallback(rejected, loop.fragments());
             }
         }
 
@@ -172,7 +172,7 @@ public final class RootLoops {
             // this root, at its turn (the slice 3 invariant audit, 2026-11-08: the census read state planning wrote)
             boolean spoke = false;
             if (r.steps().stream().noneMatch(s -> s instanceof RootLoop.Row)) {
-                Census.inc(Census.Key.VERDICT_HOST_DECIDED);
+                TestCensus.inc(TestCensus.Key.VERDICT_HOST_DECIDED);
             }
             for (RootLoop.Step s : r.steps()) {
                 try {

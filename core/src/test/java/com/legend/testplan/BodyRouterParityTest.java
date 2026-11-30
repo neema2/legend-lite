@@ -3,6 +3,7 @@
 
 package com.legend.testplan;
 
+import com.legend.testexecutionplan.TestCensus;
 import com.legend.edge.RawLedger;
 
 import com.legend.Compiler;
@@ -11,7 +12,6 @@ import com.legend.Execution;
 import com.legend.TestExecution;
 import com.legend.TypedQuery;
 import com.legend.compiler.element.ModelContext;
-import com.legend.diagnostics.Census;
 import com.legend.exec.Sessions;
 import com.legend.exec.StatementOrigin;
 import com.legend.executionplan.ExecutionPlan;
@@ -2209,8 +2209,8 @@ class BodyRouterParityTest {
                 refused = e.getClass().getSimpleName() + ": " + e.getMessage();
             }
             java.util.Map<String, Long> before = StatementOrigin.snapshot();
-            long effectsBefore = Census.count(Census.Key.EFFECTS_IN_SCRIPT);
-            long movedBefore = Census.count(Census.Key.BODIES_MOVED);
+            long effectsBefore = TestCensus.count(TestCensus.Key.EFFECTS_IN_SCRIPT);
+            long movedBefore = TestCensus.count(TestCensus.Key.BODIES_MOVED);
             String outcome = "ok";
             List<String> verdicts = new ArrayList<>();
             com.legend.testexecutionplan.AssertListener listener = new com.legend.testexecutionplan.AssertListener() {
@@ -2257,8 +2257,8 @@ class BodyRouterParityTest {
                 }
             });
             return new Run(outcome, refused, ledger, capture.toString(), delta.toString(),
-                    Census.count(Census.Key.EFFECTS_IN_SCRIPT) - effectsBefore, database(c, check),
-                    Census.count(Census.Key.BODIES_MOVED) - movedBefore, statements, verdicts, census.toString(),
+                    TestCensus.count(TestCensus.Key.EFFECTS_IN_SCRIPT) - effectsBefore, database(c, check),
+                    TestCensus.count(TestCensus.Key.BODIES_MOVED) - movedBefore, statements, verdicts, census.toString(),
                     delta.values().stream().mapToLong(Long::longValue).sum());
         }
     }

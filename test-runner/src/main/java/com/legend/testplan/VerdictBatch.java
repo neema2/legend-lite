@@ -3,12 +3,12 @@
 
 package com.legend.testplan;
 
+import com.legend.testexecutionplan.TestCensus;
 import com.legend.testexecutionplan.Failure;
 
 
 import com.legend.testexecutionplan.Row;
 
-import com.legend.diagnostics.Census;
 import com.legend.executionplan.ExecutionPlan;
 import com.legend.testexecutionplan.RootLoop;
 import com.legend.testexecutionplan.TestPlan;
@@ -155,16 +155,16 @@ public final class VerdictBatch {
 
     public static void frame(FrameRead how) {
         switch (how) {
-            case CTE -> Census.inc(Census.Key.FRAME_CTE);
-            case PASTED -> Census.inc(Census.Key.FRAME_PASTED);
-            case CLASS -> Census.inc(Census.Key.FRAME_CLASS);
-            case CLASS_CTE -> Census.inc(Census.Key.FRAME_CLASS_CTE);
+            case CTE -> TestCensus.inc(TestCensus.Key.FRAME_CTE);
+            case PASTED -> TestCensus.inc(TestCensus.Key.FRAME_PASTED);
+            case CLASS -> TestCensus.inc(TestCensus.Key.FRAME_CLASS);
+            case CLASS_CTE -> TestCensus.inc(TestCensus.Key.FRAME_CLASS_CTE);
         }
     }
 
     public static String frameCensus() {
-        return "cte=" + Census.count(Census.Key.FRAME_CTE) + " pasted=" + Census.count(Census.Key.FRAME_PASTED)
-                + " class=" + Census.count(Census.Key.FRAME_CLASS) + " class-cte=" + Census.count(Census.Key.FRAME_CLASS_CTE);
+        return "cte=" + TestCensus.count(TestCensus.Key.FRAME_CTE) + " pasted=" + TestCensus.count(TestCensus.Key.FRAME_PASTED)
+                + " class=" + TestCensus.count(TestCensus.Key.FRAME_CLASS) + " class-cte=" + TestCensus.count(TestCensus.Key.FRAME_CLASS_CTE);
     }
 
     private final Fusion fusion;
@@ -529,7 +529,7 @@ public final class VerdictBatch {
                     // keyed members' (the runner runs each verdict's wrapper); a member whose own statement the dialect
                     // cannot spell is refused at its place in the root loop, nothing sent. Until the audit the members
                     // the dialect spelled alone were dropped from every group, and the root loop found no row for them
-                    com.legend.diagnostics.Census.verdictFallback(e, fragments);
+                    com.legend.testexecutionplan.TestCensus.verdictFallback(e, fragments);
                     Group own = ownStatements(run, g.getKey(), members, unspelled, false);
                     if (own != null) {
                         out.add(own);

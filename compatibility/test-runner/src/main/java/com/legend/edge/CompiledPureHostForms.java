@@ -31,7 +31,7 @@ public enum CompiledPureHostForms implements com.legend.testexec.HostForms {
         double ulp = Math.ulp(Math.max(Math.abs(x), Math.abs(y)));
         boolean ok = Math.abs(x - y) <= FLOAT_ULPS * ulp;
         if (ok && x != y) {
-            com.legend.diagnostics.Census.inc(com.legend.diagnostics.Census.Key.ULP_FIRINGS);
+            com.legend.testexecutionplan.TestCensus.inc(com.legend.testexecutionplan.TestCensus.Key.ULP_FIRINGS);
             if (System.getenv("LL_TOL_COUNT") != null) {
                 System.err.println("[tol] ulp " + x + " vs " + y);
             }
