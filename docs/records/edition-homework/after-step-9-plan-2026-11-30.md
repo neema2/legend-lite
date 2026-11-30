@@ -41,8 +41,8 @@ diff and the rules, the database lanes at each milestone, every moved answer to 
 
 ## 2. Phase 0: land steps 8 and 9
 
-Both are being built in another account. Step 8's state (its burn-down list at `183d32082`, 92 commits ahead of
-`main`, PR #141 merged in):
+Both are being built in other sessions of this account (branches `claude/step8-*` and `claude/step9-*`, pushed
+2026-11-30). Step 8's state (its burn-down list at `183d32082`, 92 commits ahead of `main`, PR #141 merged in):
 
 - **Part A, the print rule:** mostly in progress (A3, A5 to A10, A12); A4 (delete the product's old rendered-text
   path) and A11 (a second independent audit) not started.
@@ -54,7 +54,9 @@ Both are being built in another account. Step 8's state (its burn-down list at `
 - **The audit's finding 5 closes with it:** the read before the body (the lift) is deleted on that branch
   (`3bae0e2f`) and `ArchitectureTest.thePrintDoorPlansAndRunsNothing` holds it.
 
-**Open for the user:** whether B8 and B9 stay in step 8 or move to phase 3 (both are switches of a door).
+**B8 and B9 stay in step 8** (the user, 2026-11-30: "step 8 should keep those I think, i think the session already
+has done both"; the branches `claude/step8-b8b`, `claude/step8-b8-pins` and `claude/step8-b9` were pushed that
+afternoon).
 
 When they land, `remaining-work` A applies: merge, never rebase; the grid, both guard groups and the probe sets
 against their baselines before anything else changes.
@@ -226,8 +228,16 @@ Neither is a regression: `main` answered both the same way before PR #141.
    function given literals (`->cast(@Date)`) answers false. `p::sameN($x.n, $x.m)` over an INTEGER 1 and a DOUBLE 1.0
    is true on all three, where exact against Float is never equal. The cause: `EqualityClasses.notTheQuerys` (from
    `UserCallInliner.java:450`) marks a body's comparison by clearing its source position, and both run-time checks
-   skip a call with none (`HeldKinds.java:89`, `Equalities.java:426`). **Open for the user:** refuse such a call where
-   it is planned, as the query is, or answer it by type and value when it runs.
+   skip a call with none (`HeldKinds.java:89`, `Equalities.java:426`). **Already ruled, nothing to decide** (the
+   user, 2026-11-30: "didnt we already rule that these should become runtime?"; yes): `AGENTS.md`'s equality rule,
+   "Inside a function whose types the caller gives" (the user, 2026-11-27, "the split with compile error when we
+   know"): a parameter declared `Any`, `Number` or the abstract `Date` is compared when the query runs, and "Types
+   known only at run time ... carry their type beside the value; equal means the same type and the same value". So
+   `p::same($x.day, $x.at)` and `p::sameN($x.n, $x.m)` answer false, as the same function given literals already
+   does. The fix is not costly: the two columns' kinds are known when the query is planned (the lowering reads them
+   today for `HeldKinds`), so a pair that can never be equal answers false with no work per row; the defect is only
+   that a body's comparison over columns drops that type and falls back to SQL `=`. The orderings (`p::later`) follow
+   the same run-time rule; probe the literal path's answer for `<` and match it.
 2. **An enumeration value mapped from several source codes misses the empty-side rule** (the audit's finding 2, same
    probe, all three databases). With `CONTRACT: ['FTC', 'FTO']` over a nullable column:
    `filter(e | $e.type != p::T.CONTRACT)` drops the row with no type (Pure keeps it; legend-engine's `processNotIn`
@@ -258,16 +268,30 @@ and list encodings, so it may run in a session of its own beside phase 5 if the 
 
 ## 10. Open for the user
 
-- Step 8's B8 and B9: stay in step 8, or move to phase 3 (section 2).
 - Phase 1's design record (section 3), before anything is built.
-- Phase 5's choice for a comparison in a function's body (section 7, item 1).
-- Register rows whose outcome reads pending or proposed with no ruling recorded (a text search of
-  `docs/SEMANTICS_REGISTER.md`, 2026-11-30; each to be read before it is put): S8, S13, S17, S25, S34, S121, S125,
-  S381, S382, S384, S385, S390, S391, S396, S397. `AGENTS.md`: "a row the user did not rule is a defect too".
+- **The register rows with no ruling recorded** (a text search of `docs/SEMANTICS_REGISTER.md`, 2026-11-30, each row
+  then read; `AGENTS.md`: "a row the user did not rule is a defect too"). The recommendation put to the user:
+  - *Accept as written:* S8 (legend-pure's type-inference quirk its own source calls a bug: not copied), S13 (external
+    formats out of scope), S34 (older protocol JSON's variable types, agreeing in every sample), S125 (lite's Arrow
+    columns exact where legend-engine's round or drop digits), S381 (a DuckDB test session single-threaded, so a body
+    with two failing expressions fails the same way every run: G10), S382 (a Double's last digit by the operating
+    system: the database computes it, tenet 1), S385 (lite answers with Pure's meaning where legend-engine refuses).
+  - *Already ruled in substance, mark them so:* S25 (mixed Integer and Float arithmetic typed Float: the equality
+    rule's "arithmetic keeps its typed promotion"), S384 (`toOne()` of an empty list raises Pure's error; legend-
+    engine's door answers its own way, the user, 2026-11-20).
+  - *Superseded, close it:* S17 (`splitPart` differing between DuckDB and H2): S426 (ruled 2026-11-26, "Yes match
+    split fully") makes it Pure's on every database at lite's doors.
+  - *Presentation, for step 8 to settle or record:* S121 (four print forms: a date's zone from a minute, an anonymous
+    instance's id, an element's printed name), S390 (legend-engine's error envelope: lite writes legend-pure's
+    sentence with no assert location or trace).
+  - *Accept, with the small fix each names kept as a follow-up:* S391 (a missing database's wording at a query's
+    accessor), S396 (the TypeScript host loses an Integer's digits past 2^53 in an error's text), S397 (a match
+    failure prints a date literal as `<computed>`).
 - `remaining-work` section 3's five (`is`; "the same JSON document"; `eq` over two Pairs or Lists, and `eq(1, 1D)`;
   the recorded `abs` inconsistency; slice 7's pins and its scratch branches).
-- Whether the build rebuild program (`docs/build-inventory/program/START_HERE.md`, still named "current work" at the
-  top of `AGENTS.md`'s standing documents) is alive or done.
+- The build rebuild program (`docs/build-inventory/program/START_HERE.md`, October's Bazel rebuild and upstream bump,
+  untouched since 2026-11-01) is still named "current work" in `AGENTS.md`'s standing documents; the user does not
+  know it (2026-11-30). Phase 7's rewrite of `AGENTS.md` drops that line unless someone shows it is live.
 
 ## 11. Kept so they are not lost
 
