@@ -224,7 +224,7 @@
 >    (`edge/PureRelationText`, `PureValueText`). The host judge then judges the assert it was given: it already has
 >    every assert kind, and the edge compares nothing. One named exception (2026-11-30, A12; register S131): a sort
 >    is strict on its keys and leaves its ties free, so the rows a sort ties are printed in the order the test's
->    written golden lists them (`edge/PrintedSides.Ties`); the verdict is still the host judge's equality.
+>    written golden lists them (`compat/PrintedSides.Ties`); the verdict is still the host judge's equality.
 > 4. **Basic string functions after the print are Java too:** a closed list whose Java meaning is legend-pure's own,
 >    with literal arguments (`replace`, `length`, `trim`, `startsWith`, `endsWith`, `contains`, `indexOf`, `split`;
 >    `+` with literals), applied to that text at the edge (`edge/PrintTail`); and a plain `sort()` of a printed list
@@ -241,9 +241,9 @@
 > Never: run anything in order to print (a pre-read, a query of its own); make the print a special kind of assert or
 > judgment; add a printing special case that none of 1 to 6 covers. Built: a query's answer since step 8's first
 > slices (`edge/PrintedRelations.lift`); a test body's sides since 2026-11-29 -- the door marks each print that is an
-> assert's argument (`edge/UpstreamPrints.marked`), the test planner plans its operand as any side
+> assert's argument (`compat/UpstreamPrints.marked`), the test planner plans its operand as any side
 > (`testplan/JudgePlans.plannedSide`), and the run hands the side's typed rows to the edge where it shapes them for the
-> host judge (`testexec/EdgeHearing`'s four `printed...` members, one per answer the plan states, `edge/PrintedSides`). The read before the body it replaced is deleted.
+> host judge (`testexec/EdgeHearing`'s four `printed...` members, one per answer the plan states, `compat/PrintedSides`). The read before the body it replaced is deleted.
 > The measurement (no recorded answer moved in the corpus or PCT's channel B; about 345 fewer statements a corpus run)
 > is `docs/records/edition-homework/step8/print-rule-spike-2026-11-28.md`; the design is
 > `docs/records/edition-homework/step8/printed-asserts-design-2026-11-28/README.md` (section 11); the five tenets are
@@ -434,12 +434,20 @@ Recover legacy sources via git history (last present at tag-commit
 compiler, the planner, exec, the dialects, the server, the compatibility edge's product half, and the product's own
 tests. `test-runner/` is the test runner, built on the core: the test planner (`testplan`), the test plan
 (`testexecutionplan`), the test's run (`testexec`), the Pure test runner (`test`), the test body's door
-(`TestExecution`, `ExecuteOptions`) and their tests. `compatibility/` is the test machinery under the compatibility
+(`testdoor.TestExecution`, `testdoor.ExecuteOptions`) and their tests. `compatibility/` is the test machinery under the compatibility
 rules: `compatibility/test-runner` (running a legend-engine project's own tests, its service test runner) and
 `compatibility/test-harness` (the SQL-text replay referee, the appeals, the corpus's harness hooks). A file is placed
 by what it is: product code in `core/`, the machinery that runs a Pure test body in `test-runner/`, what exists to run
-legend-engine's tests or judge against its text in `compatibility/`. What is measured, and no more (step 9's audit,
-2026-11-30):
+legend-engine's tests or judge against its text in `compatibility/`. Each module's main code has packages of its own:
+the test runner's are `testplan`, `testexecutionplan`, `testexec`, `test`, `probe` and `testdoor`; compatibility's is
+`com.legend.compat` (the compatibility edge's product half keeps `com.legend.edge`, in `core/`). What is measured, and no
+more (step 9's audit, 2026-11-30):
+- **No package is in two modules** (step 9's S11, 2026-11-30): no package the main code of the core, the test runner or
+  compatibility declares is declared by another of the three (`SystemArchitectureTest.noPackageIsInBothTheCoreAndAnotherModule`,
+  bitten by `theLockBites`), so no outer module reads the core's package-private members. Main code alone: a test of
+  another module may stand in a core package (a planted class must stand in the package of the rule it bites). The
+  tests' harness subclasses the product's own DuckDB and Postgres dialects for legend-engine's H2 text
+  (`compat.HarnessText`), and the core opens nothing for it.
 - **The core's classes reach no test runner class**: `ArchitectureTest.theCoreReachesNoTestMachinery` judges the
   core's own jars (`//core:core_jars`) against the test runner's packages. The compatibility edge's product half
   (`//core:edge`) is not in those jars; it is held by its build: its dependencies name no library of `//test-runner`
@@ -520,8 +528,8 @@ user-visible error carries one of these eight.
 | `Compiler.query(ctx, query)` | names + G, typed once → `TypedQuery` | STRICT |
 | `TypedQuery.plan(runtime)` | G½ → J (also `.resultType`, `.expression`, `.target`; the lowering's own steps are the planner's, package-private in `planner/` since 2026-11-13 and 2026-11-14 (each named in the javadoc of `SystemArchitectureTest.thePlannersAreReachedByTheirListedEntriesAlone`); from outside the planner, the test planner and the lowering, a class (the root `Compiler` too, since 2026-11-14) reaches those packages by a listed entry point alone, by its full signature from its listed callers, default-deny, `ArchitectureTest.PLANNER_ENTRIES_ONLY`; `Compiler.lowerResolved` refuses an executeInDb's read inside itself) | STRICT — **the production seam** |
 | `Execution.run(...)` | A→K: the query planned by its one planning entry (`TypedQuery.executionPlan`), the plan run by exec's product run (`ProductRun`), its rows written in the caller's `Output` (a format and a stream, data: the result library makes the writer from the plan; 2026-11-09); `Execution.runOnProjectDatabases` is the server's (pure/v1's execute) | STRICT — **the production seam** |
-| `TestExecution.facts(TypedQuery)` | a TEST BODY's facts, data (its effects, inline CSV seeds, verdicts and shape), stated by the test planner over the body as given, before any rewrite: the record its test plan carries, for a caller that chooses the body's session before it is planned (the PCT runner; C5-J, 2026-11-15). Plans, never runs: one planning call, refused inside a run | STRICT |
-| `TestExecution.runProgram(...)` | a TEST BODY planned whole by the test planner (`testplan/TestPlanner`; `testplan/BodyClass` names its class) into a test plan, which is data, and run by the test runner (`testexec/TestRunner`), its asserts judged at their verdict steps; a body the program road does not plan is refused by name (the walk was deleted 2026-11-06); the verdicts to a listener, the last statement's answer written in the caller's `Output` (data, the writer the result library's). Its halves `planBody`/`runBody` let a caller run a package's setups (`runFixture`) before a body; no fixture is provided between a body's halves (2026-11-10, census M9) | STRICT |
+| `testdoor.TestExecution.facts(TypedQuery)` | a TEST BODY's facts, data (its effects, inline CSV seeds, verdicts and shape), stated by the test planner over the body as given, before any rewrite: the record its test plan carries, for a caller that chooses the body's session before it is planned (the PCT runner; C5-J, 2026-11-15). Plans, never runs: one planning call, refused inside a run | STRICT |
+| `testdoor.TestExecution.runProgram(...)` | a TEST BODY planned whole by the test planner (`testplan/TestPlanner`; `testplan/BodyClass` names its class) into a test plan, which is data, and run by the test runner (`testexec/TestRunner`), its asserts judged at their verdict steps; a body the program road does not plan is refused by name (the walk was deleted 2026-11-06); the verdicts to a listener, the last statement's answer written in the caller's `Output` (data, the writer the result library's). Its halves `planBody`/`runBody` let a caller run a package's setups (`runFixture`) before a body; no fixture is provided between a body's halves (2026-11-10, census M9) | STRICT |
 
 The old door (`Execution.execute*`, `executeResolved`, the query service's materialized `execute`, a materialized
 `ExecutionResult` as a product answer) was deleted 2026-10-29 (the result boundary program's track D): a product
@@ -541,8 +549,9 @@ exec's program runner with the judges as its callback), which reaches no plannin
 (2026-11-06)**; a body no class admits, or whose judge's planner refuses an assert, is refused by name
 (`NotImplementedException: the program road does not plan this body`, with its kinds and the class rule's reason).
 The root package holds the public doors alone: `Compiler`, `TypedQuery`, `HeldModels` (the plan side, `//core:planner`),
-`Execution` (the product's door, `//core:execution`) and `TestExecution`, `ExecuteOptions` (the test body's door,
-`//test-runner:test_execution` since step 9's S5, 2026-11-30: the test runner -- the test planner, the test plan, the
+`Execution` (the product's door, `//core:execution`). The test body's door, `TestExecution` and `ExecuteOptions`, is the
+test runner's own package, `com.legend.testdoor` (`//test-runner:test_execution` since step 9's S5, 2026-11-30, and out
+of the root package since its S11, the same day: the test runner -- the test planner, the test plan, the
 test run, the test door and the Pure test runner -- lives in `test-runner/`, beside the core, and the tests' harness
 under the compatibility rules in `compatibility/`); each door mints its run's one execution id (C's final audit, 2026-11-12); beside the doors, only the server's two host routes mint one, `PureV1Api.arrowPlan` and `jsonPlan`, for the run a host performs, which `jsonAnswer` reads back (`SystemArchitectureTest.theServersMintsAreItsHostDoorsAlone`; the final full audit, 2026-11-12). Each door method is one planning call and one run call (`SystemArchitectureTest.theDoorsOnlyCompose`,
 `JavaEvalLedgerTest.theDoorsHoldNoLogic`); only the test door sees both halves of a test (`onlyTheDoorSeesBothHalves`),

@@ -127,6 +127,8 @@ legend_java_library(
         # the test runner (step 9's S1, 2026-11-30: off the core's umbrella, so a library that runs a test body names it;
         # test-runner/ since S5)
         "//test-runner:test_runner",
+        # the test planner's probe, which the corpus probe hands each body (step 9's S11, 2026-11-30)
+        "//test-runner:body_probe",
         # the compatibility edge the corpus's runs are handed (the plan-as-data design's step 8, 2026-11-08)
         "//core:edge",
         # the edge's test harness (2026-11-26, the edition program's step 9, slice 1: out of //core:edge; compatibility/ since step 9's S5): the corpus's
@@ -328,7 +330,7 @@ legend_java_binary(
         "-Dfile.encoding=UTF-8",
         "-Xmx4096m",
     ],
-    main_class = "com.legend.testplan.ConsumptionProbe",
+    main_class = "com.legend.rcorpus.ConsumptionProbe",
     tags = ["manual"],
     runtime_deps = [":spec_tests_lib"],
 )

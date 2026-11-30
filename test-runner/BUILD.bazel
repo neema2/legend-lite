@@ -188,6 +188,22 @@ legend_java_library(
     visibility = ["//compatibility/test-runner:__pkg__", "//core:__pkg__"],
 )
 
+# THE TEST PLANNER'S PROBE (step 9's S11, 2026-11-30): a measurement of the planner's reading of one test body, deciding
+# nothing, which spec's corpus probe (//spec:consumption_probe) hands each corpus body. The test runner's own test code,
+# in the test planner's package: until this slice spec held it there from its own tree, a package split across two
+# modules
+legend_java_library(
+    name = "body_probe",
+    nullaway = False,
+    testonly = True,
+    srcs = ["src/test/java/com/legend/testplan/BodyProbe.java"],
+    deps = [
+        "//core",
+        ":test_runner",
+    ],
+    visibility = ["//spec:__pkg__"],
+)
+
 # THE TEST RUNNER'S TESTS (step 9's S4 and S5, 2026-11-30): runner_tests.bzl's files, compiled against the test runner,
 # the test door's helper and the core's tests' library (its shared helpers: the backends, the lane floors). They run in
 # targets of their own below, one per package as the core's, each selecting its classes by name.

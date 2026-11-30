@@ -147,6 +147,15 @@ out of the product core, the print rule's carrier with them. Two things from 202
 
 ## 5. Parked, not forgotten
 
+- **Raw SQL translated as a platform feature, "n in, m out"** (the user, 2026-11-30: "that might leave only a 'take raw
+  sql and change it to another dialect' which maybe arguable could be platform feature eventually (that is our sqlglot
+  n in, m out idea)"). Today the product runs a raw statement as written (Phase 6's B4 (ii), 2026-11-17), and only the
+  tests' harness rewrites legend-engine's H2 text for DuckDB and Postgres, by regular expressions
+  (`compat.RawSqlBoundary`, through `compat.HarnessText`'s two dialects). Lite already has the "m out" half: the MIR and
+  its twelve dialects. The missing half is "n in": a SQL parser into the MIR, the statement read as the database its
+  connection declares (`writtenFor`) and written in the session's dialect. Built, it would replace the harness's
+  rewriting and reverse the "as written" ruling, so it waits for the user's word. Not designed.
+
 - **An effect's slots are never bound** (found by step 9's S8 audit, 2026-11-30; older than step 9): `PlanRunner.effect`
   sends `e.sql().planned()` without binding its slots, yet an effect can carry them (`OutputPlan.make`'s
   `CREATE ... AS` copies the rows' slots; `admitSources` walks an effect's slots). A table output over a query with a

@@ -669,8 +669,9 @@ class GuardNamesExistTest {
                 mainFiles.add(path.substring(at + 1));
             }
         }
+        // + compatibility's guard classes, whose planted classes its guards name (step 9's S11, 2026-11-30)
         Map<String, JavaClass> classes = classes("legend.product.jars", "legend.authored.jars", "legend.edge.jars",
-                "legend.test.jars");
+                "legend.test.jars", "legend.compat_guard.jars");
         assertTrue(sources.containsKey("ArchitectureTest.java") && sources.size() > 40 && classes.size() > 3000
                 && mainFiles.size() >= 3, "the guards and the jars are read: " + sources.size() + ", "
                 + classes.size() + ", " + mainFiles.size());

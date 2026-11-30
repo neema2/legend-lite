@@ -26,6 +26,75 @@ import static com.legend.ArchitectureTest.*;
 @Tag("guardrail")
 class SystemArchitectureTest {
 
+    /** THE THREE MODULES' MAIN TREES (step 9's S11, 2026-11-30): the module, then each root its main code stands under. */
+    static final java.util.List<java.util.Map.Entry<String, String>> MAIN_TREES = java.util.List.of(
+            java.util.Map.entry("core", "core/src/main"),
+            java.util.Map.entry("test-runner", "test-runner/src/main"),
+            java.util.Map.entry("compatibility", "compatibility/test-harness/src/main"),
+            java.util.Map.entry("compatibility", "compatibility/test-runner/src/main"));
+
+    private static final java.util.regex.Pattern PACKAGE =
+            java.util.regex.Pattern.compile("^package\\s+([\\w.]+)\\s*;", java.util.regex.Pattern.MULTILINE);
+
+    /** Each package that two modules' main code declares, "package [modules]", from {@code declared} (a module -> the
+     *  texts of its main sources). */
+    static java.util.List<String> splitPackages(java.util.Map<String, java.util.List<String>> declared) {
+        java.util.Map<String, java.util.Set<String>> homes = new java.util.TreeMap<>();
+        declared.forEach((module, texts) -> texts.forEach(text -> {
+            java.util.regex.Matcher m = PACKAGE.matcher(JavaText.code(text)[0]);
+            if (m.find()) {
+                homes.computeIfAbsent(m.group(1), k -> new java.util.TreeSet<>()).add(module);
+            }
+        }));
+        return homes.entrySet().stream().filter(e -> e.getValue().size() > 1)
+                .map(e -> e.getKey() + " " + e.getValue()).toList();
+    }
+
+    /**
+     * THE LOCK: NO PACKAGE IS IN BOTH THE CORE AND ANOTHER MODULE (step 9's S11, 2026-11-30; the plan's section 2.2: "a
+     * package shared across the wall lets the outer module read the core's package-private members"). Every package
+     * the main code of the core, the test runner or compatibility declares is declared by one of the three alone. The
+     * three split packages the move left are closed: the root package's test doors went to the test runner's own
+     * ({@code com.legend.testdoor}), the tests' harness and legend-engine's test runner left the edge's package for
+     * compatibility's ({@code com.legend.compat}), and spec's probe left the test planner's ({@code rcorpus}). Main
+     * code alone: a test of another module may stand in a core package -- a planted class must stand in the package
+     * the rule it bites judges.
+     */
+    @Test
+    void noPackageIsInBothTheCoreAndAnotherModule() {
+        java.util.Map<String, java.util.List<String>> declared = new java.util.TreeMap<>();
+        for (java.util.Map.Entry<String, String> tree : MAIN_TREES) {
+            for (java.nio.file.Path p : com.legend.testing.SourceFiles.under(tree.getValue())) {
+                if (p.toString().endsWith(".java")) {
+                    try {
+                        declared.computeIfAbsent(tree.getKey(), k -> new java.util.ArrayList<>())
+                                .add(java.nio.file.Files.readString(p));
+                    } catch (java.io.IOException e) {
+                        throw new java.io.UncheckedIOException(e);
+                    }
+                }
+            }
+        }
+        org.junit.jupiter.api.Assertions.assertTrue(declared.getOrDefault("core", java.util.List.of()).size() > 1000
+                && declared.getOrDefault("test-runner", java.util.List.of()).size() > 50
+                && declared.getOrDefault("compatibility", java.util.List.of()).size() > 20,
+                "the three modules' main trees are read: " + declared.entrySet().stream()
+                        .map(e -> e.getKey() + "=" + e.getValue().size()).toList());
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(), splitPackages(declared),
+                "a package two modules' main code declares: the outer one reads the other's package-private members");
+    }
+
+    /** The lock bites: a package two modules declare is named, one module's own is not, and a commented-out
+     *  declaration is no declaration. */
+    @Test
+    void theLockBites() {
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of("com.legend.edge [compatibility, core]"),
+                splitPackages(java.util.Map.of(
+                        "core", java.util.List.of("package com.legend.edge;\nclass A {}", "package com.legend.sql;"),
+                        "compatibility", java.util.List.of("// package com.legend.sql;\npackage com.legend.edge;",
+                                "package com.legend.compat;"))));
+    }
+
     /** THE PLANNERS' LISTED ENTRIES REACHED BY THE TEST RUNNER AND COMPATIBILITY (step 9's S6, count 8, 2026-11-30): the
      *  rows of {@code ArchitectureTest.PLANNER_ENTRIES} whose callers are the test runner's (the test door, the test
      *  body's options, the decision probe) or compatibility's (the SQL-text arm's facade), moved from the core's list with
