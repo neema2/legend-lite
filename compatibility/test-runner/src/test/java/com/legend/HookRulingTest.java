@@ -643,7 +643,7 @@ class HookRulingTest {
      *  extends one of the two is listed here with its jar -- a shipped class extending one fails here, where
      *  {@link #onlyTheEdgeOverridesASpellingHook} would pass it for its package. */
     @Test
-    void theProductsDuckDbAndPostgresAreSubclassedByTheEdgesAndTheHarnesssAlone() throws ClassNotFoundException {
+    void theHarnesssTwoBaseDialectsAreSubclassedByTheEdgeAndTheHarnessAlone() throws ClassNotFoundException {
         List<String> opened = List.of("com.legend.sql.dialect.DuckDb", "com.legend.sql.dialect.Postgres");
         Map<String, String> subclasses = new java.util.TreeMap<>();
         for (JavaClass c : classes("legend.product.jars", "legend.edge.jars")) {

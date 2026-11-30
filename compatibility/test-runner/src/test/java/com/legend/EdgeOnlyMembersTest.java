@@ -411,6 +411,12 @@ class EdgeOnlyMembersTest {
 
     private static final String EDGE = "com.legend.edge.";
 
+    /** Whether {@code name} is the edge's: the edge's package or, since step 9's S11 (2026-11-30), compatibility's (the
+     *  tests' harness and legend-engine's test runner, the edge's package until then; a rename, nothing read less). */
+    private static boolean ofTheEdge(String name) {
+        return name.startsWith(EDGE) || name.startsWith("com.legend.compat.");
+    }
+
     @Test
     void theEdgeOnlyMembersAreCountedOrRuled() throws IOException {
         JavaClasses classes = new ClassFileImporter().importJars(jarFiles(ConstantPools.jars("legend.product.jars",
@@ -485,7 +491,7 @@ class EdgeOnlyMembersTest {
         Map<String, List<JavaAccess<?>>> uses = new TreeMap<>();
         Map<String, List<String>> byName = new TreeMap<>();
         for (JavaClass c : classes) {
-            if (!c.getName().startsWith("com.legend.") || c.getName().startsWith(EDGE)) {
+            if (!c.getName().startsWith("com.legend.") || ofTheEdge(c.getName())) {
                 continue;
             }
             for (JavaCodeUnit u : c.getCodeUnits()) {
@@ -526,7 +532,7 @@ class EdgeOnlyMembersTest {
         // JavaScript host calls), an override and a hook's member
         Set<String> quiet = new TreeSet<>();
         for (JavaClass c : classes) {
-            if (!c.getName().startsWith("com.legend.") || c.getName().startsWith(EDGE)
+            if (!c.getName().startsWith("com.legend.") || ofTheEdge(c.getName())
                     || hooks.stream().anyMatch(h -> c.isAssignableTo(h))) {
                 continue;
             }
@@ -561,8 +567,7 @@ class EdgeOnlyMembersTest {
         while (grew) {
             grew = false;
             for (String key : held) {
-                if (!reached.contains(key) && uses.get(key).stream().anyMatch(use -> top(use.getOriginOwner().getName())
-                        .startsWith(EDGE) || origins(use, byName).stream().anyMatch(reached::contains))) {
+                if (!reached.contains(key) && uses.get(key).stream().anyMatch(use -> ofTheEdge(top(use.getOriginOwner().getName())) || origins(use, byName).stream().anyMatch(reached::contains))) {
                     reached.add(key);
                     grew = true;
                 }
@@ -570,7 +575,7 @@ class EdgeOnlyMembersTest {
         }
         Set<String> out = new TreeSet<>();
         for (JavaClass c : classes) {
-            if (!c.getName().startsWith("com.legend.") || c.getName().startsWith(EDGE) || !reachable(c)
+            if (!c.getName().startsWith("com.legend.") || ofTheEdge(c.getName()) || !reachable(c)
                     || hooks.stream().anyMatch(h -> c.isAssignableTo(h))) {
                 continue;
             }
@@ -607,7 +612,7 @@ class EdgeOnlyMembersTest {
      *  quiet (nothing uses them). */
     private static boolean edgeOrHeld(JavaAccess<?> use, String key, Set<String> held, Set<String> quiet,
             Map<String, List<String>> byName) {
-        if (top(use.getOriginOwner().getName()).startsWith(EDGE)) {
+        if (ofTheEdge(top(use.getOriginOwner().getName()))) {
             return true;
         }
         List<String> from = origins(use, byName);

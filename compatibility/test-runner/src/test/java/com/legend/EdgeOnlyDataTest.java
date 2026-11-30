@@ -61,6 +61,12 @@ class EdgeOnlyDataTest {
 
     private static final String EDGE = "com.legend.edge.";
 
+    /** Whether {@code name} is the edge's: the edge's package or, since step 9's S11 (2026-11-30), compatibility's (the
+     *  tests' harness and legend-engine's test runner, the edge's package until then; a rename, nothing read less). */
+    private static boolean ofTheEdge(String name) {
+        return name.startsWith(EDGE) || name.startsWith("com.legend.compat.");
+    }
+
     private static final String REWRITER = "com.legend.sql.SqlRewriter";
 
     /** Each piece with no real product use, "kind owner#piece: who uses it" -> its ruling, measured 2026-11-18 and ruled
@@ -211,7 +217,7 @@ class EdgeOnlyDataTest {
     static Who who(JavaAccess<?> use, JavaClass owner) {
         JavaClass origin = use.getOriginOwner();
         String name = origin.getName();
-        if (top(name).startsWith(EDGE)) {
+        if (ofTheEdge(top(name))) {
             return Who.EDGE;
         }
         if (CODECS.contains(top(name))) {
@@ -313,7 +319,7 @@ class EdgeOnlyDataTest {
         Set<String> out = new TreeSet<>();
         for (JavaClass c : classes) {
             // the codecs' own tags are their format's words, not the plan's data
-            if (!packages.contains(c.getPackageName()) || c.getName().startsWith(EDGE)
+            if (!packages.contains(c.getPackageName()) || ofTheEdge(c.getName())
                     || CODECS.contains(top(c.getName()))) {
                 continue;
             }

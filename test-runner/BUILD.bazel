@@ -461,6 +461,7 @@ core_layer_queries(not_layers = {
     "runner_tests_lib": "the test runner's tests' library, not product code",
     "runner_guards_lib": "the test runner's guards' library, not product code",
     "shadow_binding": "a test-lane ServiceLoader resource (the decision probe's binding)",
+    "body_probe": "the test planner's measurement probe, a test's, not product code (step 9's S11, 2026-11-30)",
 })
 
 guards_package()
