@@ -116,7 +116,7 @@ legend_java_library(
     runtime_deps = [
         "//core:drivers",
         "//core:query_capture",
-        "//core:shadow_binding",
+        "//test-runner:shadow_binding",
     ],
     deps = [
         ":claims",

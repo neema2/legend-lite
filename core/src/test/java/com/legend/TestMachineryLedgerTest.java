@@ -64,7 +64,7 @@ class TestMachineryLedgerTest {
      *  {@code docs/records/step-9-homework/rebaseline-8a2c6641e/}). Finish: 0 (slices S5, S10). */
     private static final List<String> TEST_ONLY_IN_CORE = List.of(
             "planner/PlanningObserver.java",
-            "result/Collector.java", "probe/Shadow.java");
+            "result/Collector.java");
     // 20 -> 19 files, 4,220 -> 4,187 lines (2026-11-30, step 9's null-cell deletion, plan section 0d.4): the test-only
     // node TypedNullCell deleted, its maker writing a String literal of the marker it lowered to
     // 19 -> 17 files, 4,187 -> 3,984 lines (2026-11-30, step 9's S9): planner/ConnectionLets (106) and
@@ -103,8 +103,12 @@ class TestMachineryLedgerTest {
     // key, read by the test planner (CanonWrapSql, JudgePlans) and the compatibility harness's StableScanOrder alone,
     // moved to testplan/ -- moved, not deleted (the user, the same day: step 9 owns the files it moves and lands before
     // step 8's part B, which merges it)
-    private static final int TEST_ONLY_FILES = 3;
-    private static final int TEST_ONLY_LINES = 388;
+    // 3 -> 2 files, 388 -> 130 lines (2026-11-30, step 9's S10): probe/Shadow (258), the decision probe the test lanes
+    // bind (its binding, a test resource), moved to the test runner (//test-runner:probe) with its binding -- moved,
+    // not deleted. What is left is the two the user ruled or rules: PlanningObserver (ruled to stay: the product calls
+    // it, only a test installs one) and Collector (the user's call)
+    private static final int TEST_ONLY_FILES = 2;
+    private static final int TEST_ONLY_LINES = 130;
 
     /** Count 3: the compatibility edge's classes that exist for running tests (plan section 1.4): the SQL-text
      *  assert's arm, the corpus's two dialect hooks, the test-body door. The edge itself stays in the core (decision

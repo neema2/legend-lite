@@ -153,7 +153,6 @@ edge_store_words	json saved_queries
 # 2026-11-26 (the edition program's step 9, slice 1): edge_service_tests is testonly, test machinery and no layer: its
 # line (base compiler edge error exec execution_plan json model planner protocol result sql test test_execution
 # test_plan testexec values) left for core/BUILD.bazel's not_layers, with the new //core:edge_harness
-probe	base builtin lowering model platform
 # 2026-10-29, the doors (docs/RESULT_BOUNDARY_START_HERE.md §4, "The doors"; the decisions log D62): testdatagen reaches
 # `execution_plan` -- the generator's statements are plan statements of the body's target (ExecutionPlan.Sql.of), its
 # read-backs typed rows of plan columns.

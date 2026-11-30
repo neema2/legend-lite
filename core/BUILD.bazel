@@ -250,12 +250,8 @@ legend_java_library(
 # (THE PROGRAM RUNNER, :exec_program, its own target since 2026-11-08: folded into :exec, step 9's S8, 2026-11-30 -- it
 # is exec's one walker, the product's plans of several steps run by it too)
 # (THE TEST'S RUN, :testexec: //test-runner:testexec since step 9's S5, 2026-11-30)
-legend_java_library(
-    name = "probe",
-    visibility = [":test_machinery"],
-    srcs = glob(["src/main/java/com/legend/probe/*.java"]),
-    deps = ["//base", ":builtin", ":lowering", ":model", ":platform"],
-)
+# (THE DECISION PROBE, :probe, probe/Shadow, and its binding, :shadow_binding: //test-runner's since step 9's S10,
+# 2026-11-30 -- bound only by the test lanes, it is test code, counted by TestMachineryLedgerTest's count 2 until then)
 legend_java_library(
     name = "testdatagen",
     visibility = [":test_machinery"],
@@ -363,10 +359,10 @@ _CORE_TARGETS = [
 ]
 
 # THE TEST RUNNER'S LIBRARIES (step 9's S1, 2026-11-30; //test-runner's since S5): what plans, runs and judges a Pure
-# test body, and the one piece of the core only it uses today (the decision probe, :probe). The product's guards still
+# test body, and the decision probe the test lanes bind (//test-runner:probe since S10). The product's guards still
 # judge them as they did (product_jars) until step 9's S6 gives the test runner its own guard target.
 _TEST_RUNNER_TARGETS = ["//test-runner:test_plan", "//test-runner:testplan", "//test-runner:testexec",
-                        "//test-runner:test_execution", "//test-runner:test", ":probe"]
+                        "//test-runner:test_execution", "//test-runner:test", "//test-runner:probe"]
 
 # THE PLAN SIDE (C2a, docs/PLAN_EXECUTION_SPLIT_AND_DATABASE_OWNER_2026_10_03.md): the planner and every library it
 # stands on, and none of execution (exec, testdatagen, driver, probe, ide, test, server_lib). A plan-only consumer
@@ -718,7 +714,6 @@ legend_java_library(
             # the #Cypher{...}# island's cases, the TCK, the snapped answers and the ledger: :cypher_parity_test's and
             # :cypher_parity_postgres_test's data, read as files
             "src/test/resources/cypher-parity/**",
-            "src/test/resources/META-INF/services/com.legend.builtin.DecisionProbe",
             # the toy section grammar's binding is :toy_grammar's, so no other core test loads it (P3-04)
             "src/test/resources/META-INF/services/com.legend.spi.SectionGrammar",
         ],
@@ -728,7 +723,8 @@ legend_java_library(
         ":duckdb_cells",
         # the lean-SQL sets' capture, a test harness's (E-1, 2026-11-12): off unless -Dlegend.capture.queries
         ":query_capture",
-        ":shadow_binding",
+        # (:shadow_binding, the decision probe's binding: the test runner's since step 9's S10, 2026-11-30 -- the core's
+        # tests bind no test code; the probe runs on the lanes that bind it, spec's and pct's)
     ],
     deps = [
         # (no edge: a product test reaches no edge class -- the edge's tests are core_edge_tests_lib's, Phase 7's build
@@ -806,17 +802,7 @@ legend_java_library(
     ],
 )
 
-# The step-3 shadow diff's binding (untangle, docs/UPSTREAM_BOUNDARY_PROGRAM.md §3 D):
-# the ServiceLoader file that makes com.legend.platform.Shadow the DecisionProbe. A
-# test-lane resource on the suites' libraries — never the product jar's, so a planner
-# build (//wasm) carries no probe and its loader is empty. Deleted at step 4.
-legend_java_library(
-    name = "shadow_binding",
-    testonly = True,
-    resources = ["src/test/resources/META-INF/services/com.legend.builtin.DecisionProbe"],
-    resource_strip_prefix = "core/src/test/resources",
-    visibility = ["//spec:__pkg__", "//pct:__pkg__"],
-)
+# (The step-3 shadow diff's binding, :shadow_binding: //test-runner:shadow_binding since step 9's S10, 2026-11-30.)
 
 # A toy section grammar and its ServiceLoader binding, for the registry's own test only: as a resource of
 # core_tests_lib it was loaded by every core test (Bazel workplan P3-04).
@@ -2634,7 +2620,6 @@ junit_test(
         # guard's tag, so this target selected none of them; and the test runner's libraries, which were here while
         # :product_jars held them -- NoEagerTypeReferencesTest LOADS every class of its list -- left the same day, when
         # this target's list became :core_jars)
-        ":probe",
         ":duckdb_cells",
         ":mongodb_connector",
         ":postgres_cells",
@@ -2783,7 +2768,7 @@ java_jars(
     testonly = True,
     rlocation_paths = True,
     transitive = False,
-    deps = _CORE_TARGETS + [":probe", "//arrow_ipc", ":duckdb_cells", ":mongodb_connector", ":postgres_cells"],
+    deps = _CORE_TARGETS + ["//arrow_ipc", ":duckdb_cells", ":mongodb_connector", ":postgres_cells"],
 )
 
 # the compatibility edge (com.legend.edge, phase D's D1.0b): a caller outside the planners, whose reach of them
@@ -3669,7 +3654,6 @@ core_layer_queries(not_layers = {
     "query_capture": "the lean-SQL sets' capture listener (E-1), a test harness's, not product code",
     "postgres_cells": "Postgres's JSON cells behind the DriverCells seam, beside the drivers (the plan path program's step 9, 2026-10-19)",
     "scale_lib": "the scale benchmark's launcher (//core:scale), not product code",
-    "shadow_binding": "a test-lane ServiceLoader resource",
     "test_backends": "each database as the tests run on it (pct and spec share it), not product code",
     "test_cases": "the test cases core's tests and postgres_arm_test share, not product code",
     "toy_grammar": "a toy section grammar for the registry's own test (section_grammar_registry_test)",

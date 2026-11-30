@@ -103,11 +103,11 @@ class CoreLayeringTest {
         return drift;
     }
 
-    /** The test runner's one library still in {@code //core} (the decision probe, counted by TestMachineryLedgerTest's
-     *  count 2): until step 9's S5 (2026-11-30) the list held the five that moved to {@code //test-runner}, which a core
-     *  line now names by their label ({@link #machinery}). ({@code exec_program} left the list with S8, 2026-11-30:
-     *  folded into exec as its one walker.) */
-    private static final List<String> TEST_RUNNER_IN_CORE = List.of("probe");
+    /** The test runner's libraries still in {@code //core}: none since step 9's S10 (2026-11-30), when the decision probe
+     *  went to {@code //test-runner:probe}. Until S5 (2026-11-30) the list held the five that moved to
+     *  {@code //test-runner}, which a core line now names by their label ({@link #machinery}). ({@code exec_program} left
+     *  the list with S8, 2026-11-30: folded into exec as its one walker.) */
+    private static final List<String> TEST_RUNNER_IN_CORE = List.of();
 
     /** Whether a short name read from a //core line or the umbrella is the test runner's or compatibility's: the probe,
      *  or a label of {@code //test-runner} or {@code //compatibility/...} (step 9's S5, 2026-11-30). */

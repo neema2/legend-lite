@@ -33,7 +33,8 @@ final class GuardSubject {
     /** Whether the class {@code className} (a top class's name) is the test runner's: its four packages and its door's
      *  two classes, which left the core with S5. */
     static boolean ofTestRunner(String className) {
-        return className.matches("com\\.legend\\.(test|testplan|testexec|testexecutionplan)\\..*")
+        // (com.legend.probe: the decision probe, the test runner's since step 9's S10, 2026-11-30)
+        return className.matches("com\\.legend\\.(test|testplan|testexec|testexecutionplan|probe)\\..*")
                 || className.equals("com.legend.TestExecution") || className.equals("com.legend.ExecuteOptions");
     }
 

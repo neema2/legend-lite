@@ -138,14 +138,17 @@ final class ArchitectureTest {
     /** The test runner's libraries among {@link #PRODUCT_LIBRARIES} (//test-runner's since step 9's S5, 2026-11-30): in
      *  {@code :product_jars} still, so every rule here judges them as before, and in none of the core's own jars. */
     private static final java.util.Set<String> TEST_RUNNER_LIBRARIES = java.util.Set.of("testexec", "test_plan",
-            "testplan", "test");
+            "testplan", "test",
+            // the decision probe, //test-runner:probe since step 9's S10 (2026-11-30; the core's :probe until then)
+            "probe");
 
     /** The core's own classes (step 9's S6, 2026-11-30): {@code :core_jars}, the product's jars less the test runner's,
      *  as the classes of {@link #CORE_PROD_CLASSES} they hold -- picked out of that import by name, never imported a
      *  second time (a second import of the whole product held twice the heap, and {@code :guardrails_edge}'s
      *  GuardNamesExistTest ran out of it, the first run of S6) -- and, apart, imported whole, a jar of {@code :core_jars}
-     *  whose classes are not all in that import (none today: {@code :probe}, the decision probe's, is in both; the
-     *  branch is for a core jar the product's would come to lack -- the audit of 2026-11-30's nit a). */
+     *  whose classes are not all in that import (none today: the decision probe, which was in both, is the test
+     *  runner's since S10; the branch is for a core jar the product's would come to lack -- the audit of 2026-11-30's
+     *  nit a). */
     private static final java.util.List<JavaClasses> CORE_ONLY_CLASSES = coreOnlyClasses();
 
     private static java.util.List<JavaClasses> coreOnlyClasses() {
@@ -185,7 +188,10 @@ final class ArchitectureTest {
      *  the test door's two classes, whose libraries left the core with S5. */
     static final com.tngtech.archunit.lang.ArchRule CORE_REACHES_NO_TEST_MACHINERY = noClasses()
             .should().dependOnClassesThat().resideInAnyPackage("com.legend.testplan..", "com.legend.testexec..",
-                    "com.legend.testexecutionplan..", "com.legend.test..")
+                    "com.legend.testexecutionplan..", "com.legend.test..",
+                    // the decision probe (step 9's S10, 2026-11-30: the test runner's; the core reaches only its hook,
+                    // builtin.DecisionProbe)
+                    "com.legend.probe..")
             .orShould().dependOnClassesThat().haveFullyQualifiedName("com.legend.TestExecution")
             .orShould().dependOnClassesThat().haveFullyQualifiedName("com.legend.ExecuteOptions")
             .as("step 9: the core reaches no test machinery -- the test runner builds on the core, never the reverse");
@@ -215,7 +221,7 @@ final class ArchitectureTest {
         org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(), missing, "core libraries :core_jars lacks");
         java.util.List<String> runner = CORE_ONLY_CLASSES.stream().flatMap(JavaClasses::stream)
                 .map(com.tngtech.archunit.core.domain.JavaClass::getName)
-                .filter(n -> n.matches("com\\.legend\\.(test|testplan|testexec|testexecutionplan)\\..*")
+                .filter(n -> n.matches("com\\.legend\\.(test|testplan|testexec|testexecutionplan|probe)\\..*")
                         || n.equals("com.legend.TestExecution") || n.equals("com.legend.ExecuteOptions"))
                 .sorted().toList();
         org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(), runner, "test-runner classes in :core_jars");

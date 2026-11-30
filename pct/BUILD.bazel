@@ -89,7 +89,7 @@ legend_java_library(
     resources = glob(["src/test/resources/**"]),
     runtime_deps = [
         "//core:query_capture",
-        "//core:shadow_binding",
+        "//test-runner:shadow_binding",
         ":adapter",
         # the three function universes and their interpreted natives
         "@maven_upstream//:org_finos_legend_engine_legend_engine_pure_runtime_java_extension_interpreted_functions_relation",

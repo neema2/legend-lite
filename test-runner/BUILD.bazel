@@ -122,10 +122,29 @@ legend_java_library(
             "//core:sql", ":test_plan", "//core:values"],
 )
 
+# THE DECISION PROBE (the untangle program's step-3 shadow diff, docs/UPSTREAM_BOUNDARY_PROGRAM.md section 3 D): at the
+# compiler's and the lowering's decision points (builtin.DecisionProbe, the core's hook), what decides today beside what
+# the declaration tables say, written to shadow.tsv when LL_SHADOW is set. Bound only by the test lanes'
+# ServiceLoader resource (:shadow_binding) -- never the product's, so a planner build carries no probe and its loader is
+# empty. //core:probe until step 9's S10, 2026-11-30 (TestMachineryLedgerTest's count 2).
+legend_java_library(
+    name = "probe",
+    visibility = _USERS,
+    srcs = glob(["src/main/java/com/legend/probe/*.java"]),
+    deps = ["//base", "//core:builtin", "//core:lowering", "//core:model", "//core:platform"],
+)
+
+legend_java_library(
+    name = "shadow_binding",
+    testonly = True,
+    resources = ["src/test/resources/META-INF/services/com.legend.builtin.DecisionProbe"],
+    resource_strip_prefix = "test-runner/src/test/resources",
+    visibility = ["//spec:__pkg__", "//pct:__pkg__"],
+)
+
 # THE TEST RUNNER'S UMBRELLA (step 9's S1, 2026-11-30, as //core:test_runner until S5): what a consumer that runs Pure
-# test bodies names, and the one piece of the core only it uses today (the decision probe, //core:probe, counted by
-# TestMachineryLedgerTest's count 2).
-_TEST_RUNNER_TARGETS = [":test_plan", ":testplan", ":testexec", ":test_execution", ":test", "//core:probe"]
+# test bodies names, and the decision probe the test lanes bind.
+_TEST_RUNNER_TARGETS = [":test_plan", ":testplan", ":testexec", ":test_execution", ":test", ":probe"]
 
 legend_java_library(
     name = "test_runner",
@@ -211,7 +230,7 @@ java_jars(
     testonly = True,
     rlocation_paths = True,
     transitive = False,
-    deps = [":test", ":test_execution", ":test_plan", ":testexec", ":testplan"],
+    deps = [":probe", ":test", ":test_execution", ":test_plan", ":testexec", ":testplan"],
 )
 
 # THE CORE'S JAR-READING GUARDS OVER THE TEST RUNNER'S JARS (step 9's S6, 2026-11-30): CompatConstantPoolTest,
@@ -404,6 +423,8 @@ core_layer_queries(not_layers = {
     "test_runner": "the test runner's umbrella: it exports the test runner's layers",
     "test_program": "the test door's helper, a test's, not product code",
     "runner_tests_lib": "the test runner's tests' library, not product code",
+    "runner_guards_lib": "the test runner's guards' library, not product code",
+    "shadow_binding": "a test-lane ServiceLoader resource (the decision probe's binding)",
 })
 
 guards_package()

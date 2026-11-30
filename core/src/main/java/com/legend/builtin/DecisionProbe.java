@@ -81,7 +81,7 @@ public interface DecisionProbe {
         }
         java.util.Iterator<DecisionProbe> provided = ServiceLoader.load(DecisionProbe.class).iterator();
         if (!provided.hasNext()) {
-            throw new IllegalStateException("LL_SHADOW set, no DecisionProbe bound (//core:shadow_binding)");
+            throw new IllegalStateException("LL_SHADOW set, no DecisionProbe bound (//test-runner:shadow_binding)");
         }
         return provided.next();
     }
