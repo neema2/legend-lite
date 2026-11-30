@@ -2651,7 +2651,9 @@ junit_test(
     runtime_deps = [
         ":core_tests_lib",
         # (//test-runner:runner_tests_lib left 2026-11-30, step 9's S6: no class of the test runner's tests carries a
-        # guard's tag, so this target selected none of them)
+        # guard's tag, so this target selected none of them.) The test runner's libraries themselves stay on the
+        # classpath while :product_jars holds them: NoEagerTypeReferencesTest LOADS every class of that list
+        "//test-runner:test_runner",
         ":duckdb_cells",
         ":mongodb_connector",
         ":postgres_cells",
@@ -3048,7 +3050,7 @@ legend_java_binary(
 genquery(
     name = "shipped_test_machinery_reach_planted",
     testonly = True,
-    expression = ("deps(set(" + " ".join(_SHIPPED_ARTIFACTS + [":planted_test_runner_artifact"]) + ")) intersect set(" +
+    expression = ("deps(set(" + " ".join(_SHIPPED_ARTIFACTS + ["//core:planted_test_runner_artifact"]) + ")) intersect set(" +
                   " ".join(_TEST_MACHINERY) + ")"),
     opts = ["--noimplicit_deps"],
     scope = _SHIPPED_ARTIFACTS + _TEST_MACHINERY + [":planted_test_runner_artifact"],

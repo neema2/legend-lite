@@ -845,12 +845,12 @@ class DataDeliveryMatrixTest {
                 // (the referee's copy made by the test runner since step 9's S7, 2026-11-30: testplan.RefereeCopy)
                 java.util.List<com.legend.setup.CsvSeed.Step> declared = com.legend.setup.CsvSeed.declaredSteps("x::RT",
                         ctx, com.legend.database.Databases.dialect(DatabaseType.DuckDB));
-                java.util.function.Supplier<com.legend.setup.LoadSteps> referee = com.legend.testplan.RefereeCopy.of(
+                java.util.function.Supplier<com.legend.setup.LoadSteps> copyOf = com.legend.testplan.RefereeCopy.of(
                         declared, com.legend.setup.CsvSeed.planned(declared,
                                 com.legend.database.Databases.dialect(DatabaseType.DuckDB)));
                 try (Connection c = session(DatabaseType.H2)) {
                     try (java.sql.Statement st = c.createStatement()) {
-                        com.legend.setup.LoadSteps refereeCopy = referee.get();
+                        com.legend.setup.LoadSteps refereeCopy = copyOf.get();
                         for (com.legend.executionplan.ExecutionPlan.LoadStep step : refereeCopy.steps()) {
                             switch (step) {
                                 case com.legend.executionplan.ExecutionPlan.LoadStep.Statement s -> st.execute(s.sql());

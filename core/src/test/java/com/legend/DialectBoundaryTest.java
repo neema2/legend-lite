@@ -92,7 +92,10 @@ class DialectBoundaryTest {
     // Sessions.java 0 -> 1 (2026-10-04, C3b): the execution side's one session owner names the in-process
     // databases it keeps a connection for (an in-memory DuckDB; SQLite, which this census does not count)
     private static final Map<String, Integer> DATABASE_TYPE_DECISIONS = Map.of(
-            "Databases.java", 2,            // PLATFORM (S27), REPLAY_REFEREE
+            // 2 -> 1 (2026-11-30, step 9's S7): REPLAY_REFEREE left for the test runner, RefereeCopy.DATABASE -- the
+            // decision moved, not added: the referee's database is the test runner's to name
+            "Databases.java", 1,            // PLATFORM (S27)
+            "RefereeCopy.java", 1,          // the replay referee's database (Databases.REPLAY_REFEREE until step 9's S7)
             // Sessions.java: 1 -> 3 (2026-10-13, the dialect program's Phase 0): not new lines -- the census counts
             // every declared type now, and Sessions also named the in-memory SQLite and, on one line, MariaDB and
             // MySQL (raisedMessage's product check); 3 -> 0, row deleted (2026-10-16, the program's Phase 5): each is

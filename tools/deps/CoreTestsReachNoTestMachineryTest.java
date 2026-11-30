@@ -31,7 +31,10 @@ class CoreTestsReachNoTestMachineryTest {
      *  leave it when the runner's rules move to its own guard target. */
     private static final Set<String> STILL_REACHED = Set.of(
             "//test-runner:test", "//test-runner:test_execution", "//test-runner:test_plan", "//test-runner:testexec",
-            "//test-runner:testplan");
+            "//test-runner:testplan",
+            // the same day: //core:guardrails carries the umbrella at run time, because NoEagerTypeReferencesTest LOADS
+            // every class of :product_jars, the test runner's among them
+            "//test-runner:test_runner");
 
     @Test
     void theCoresTestsReachNoTestMachinery() throws IOException {
@@ -41,8 +44,12 @@ class CoreTestsReachNoTestMachineryTest {
                         && labels.contains("//core:core_tests_planner") && labels.contains("//core:guardrails"),
                 () -> "the product tests' closure does not hold the product test library, core and the guards -- the"
                         + " guard is not looking: " + labels.size() + " labels");
+        // a library or a rule, not the sources the source guards read as text (the packages' :srcs filegroups and the
+        // files in them: //core:guardrails_sources declares them, so a guard that read a tree before the move reads it
+        // where its files went)
         Set<String> reached = new TreeSet<>(labels.stream()
-                .filter(l -> l.startsWith("//test-runner") || l.startsWith("//compatibility")).toList());
+                .filter(l -> l.startsWith("//test-runner") || l.startsWith("//compatibility"))
+                .filter(l -> !l.endsWith(":srcs") && !l.substring(l.indexOf(':') + 1).contains(".")).toList());
         assertEquals(new TreeSet<>(STILL_REACHED), reached, "the core's product tests reach the test runner or the tests'"
                 + " harness: a test that needs it is the test runner's (test-runner/) or the edge's (core/edge_tests.bzl,"
                 + " tagged edge_test). Fewer: delete the gone labels from STILL_REACHED in this change");

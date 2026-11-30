@@ -32,9 +32,9 @@ class SeedsOnceTest {
         var ctx = Compiler.compileModel(model);
         var statement = Compiler.query(ctx, "|#>{x::DB.T}#->select(~[ID, NAME])->from(x::RT)").body().get(0);
         var dialect = Databases.dialect(Databases.PLATFORM);
-        int fromAlone = com.legend.setup.CsvSeed.planned(com.legend.planner.LoadPlanner.seedSteps(statement, null, ctx,
+        int fromAlone = com.legend.setup.CsvSeed.planned(com.legend.planner.LoadPlanner.statementSeeds(statement, null, ctx,
                 dialect), dialect).steps().size();
-        int withTheProgram = com.legend.setup.CsvSeed.planned(com.legend.planner.LoadPlanner.seedSteps(statement, "x::RT",
+        int withTheProgram = com.legend.setup.CsvSeed.planned(com.legend.planner.LoadPlanner.statementSeeds(statement, "x::RT",
                 ctx, dialect), dialect).steps().size();
         assertEquals(fromAlone, withTheProgram, "the runtime's declared steps planned twice");
     }

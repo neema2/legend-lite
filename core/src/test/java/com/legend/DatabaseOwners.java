@@ -124,7 +124,10 @@ final class DatabaseOwners {
             // PureText, then corrected the same day by the outside audit's finding 3 (PureText is a whole registry,
             // this file names two databases; a third named here is a leak). The product's owner set is unchanged, and
             // PureText names no more databases than before
-            HARNESS + "edge/HarnessText.java", Set.of("DuckDB", "Postgres"));
+            HARNESS + "edge/HarnessText.java", Set.of("DuckDB", "Postgres"),
+            // 2026-11-30 (step 9's S7): the replay referee's database, named by the test runner where the seed's copy for
+            // it is made (database.Databases.REPLAY_REFEREE until then, a registry this table already counted)
+            "test-runner/src/main/java/com/legend/testplan/RefereeCopy.java", Set.of("H2"));
 
     /** The input languages (D11): each file and the database whose SQL it reads. 2026-10-18, the dialect program's
      *  D11: Postgres's rules that were the translator's (SqlToPure's) are its own files' (operators, casts, functions,

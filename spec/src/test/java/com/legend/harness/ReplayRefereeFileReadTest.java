@@ -33,7 +33,7 @@ class ReplayRefereeFileReadTest {
 
     @Test
     void aFilesLoadIsReadByTheRefereesOwnReader() {
-        SqlDialect referee = com.legend.database.Databases.dialect(com.legend.testplan.RefereeCopy.REPLAY_REFEREE);
+        SqlDialect referee = com.legend.database.Databases.dialect(com.legend.testplan.RefereeCopy.DATABASE);
         SqlDialect.CsvLoad load = referee.csvLoad(new SqlDml.LoadCsv(null, "PEOPLE",
                 com.legend.sql.NameQuoting.BARE, List.of("ID", "NAME"), Set.of(), TYPES, ',', '"', 500));
         byte[] csv = "ID,NAME\n1,\"Smith, \"\"Jo\"\"\"\n2,\n".getBytes(StandardCharsets.UTF_8);

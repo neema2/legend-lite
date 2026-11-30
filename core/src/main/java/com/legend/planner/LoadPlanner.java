@@ -440,7 +440,7 @@ public final class LoadPlanner {
      * planned twice, its setup SQL failing "already exists", its rows doubled; the A delta audit's note 10, 2026-11-11:
      * two from()s of one instance runtime too).
      */
-    public static List<com.legend.setup.CsvSeed.Step> seedSteps(com.legend.compiler.spec.typed.TypedSpec statement,
+    public static List<com.legend.setup.CsvSeed.Step> statementSeeds(com.legend.compiler.spec.typed.TypedSpec statement,
             @com.legend.base.Nullable String runtime, com.legend.compiler.element.ModelContext ctx,
             com.legend.sql.dialect.SqlDialect dialect) {
         List<com.legend.setup.CsvSeed.Step> setups = new java.util.ArrayList<>();

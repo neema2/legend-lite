@@ -395,7 +395,7 @@ final class TestKinds implements ProgramKinds {
             return;
         }
         Seeded planned = generated.computeIfAbsent(sources, s -> {
-            List<CsvSeed.Step> steps = com.legend.planner.LoadPlanner.seedSteps(statement, program.runtime(), ctx,
+            List<CsvSeed.Step> steps = com.legend.planner.LoadPlanner.statementSeeds(statement, program.runtime(), ctx,
                     program.dialect());
             com.legend.setup.LoadSteps load = CsvSeed.planned(steps, program.dialect());
             // the referee's copy, made from the same steps when an edge asks for it (step 9's S7, 2026-11-30)
