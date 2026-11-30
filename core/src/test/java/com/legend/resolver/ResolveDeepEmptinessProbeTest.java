@@ -3,7 +3,6 @@
 
 package com.legend.resolver;
 
-import com.legend.testing.Program;
 
 import com.legend.testbackend.TestBackends;
 import com.legend.parser.SpecParser;
@@ -28,6 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * NULL (buildExistsAsJoinWithNullCheck), never a subquery inside a SQL
  * list lambda.
  */
+// step 9's S4 (2026-11-30): the frame read of a let-bound execute is ResolveDeepEmptinessProbeProgramTest's, on the test runner's list
 class ResolveDeepEmptinessProbeTest {
 
     private static final String MODEL = """
@@ -98,26 +98,6 @@ class ResolveDeepEmptinessProbeTest {
             }
         }
         return rows;
-    }
-
-    @Test
-    @DisplayName("CLASS-rooted frame read over the deep-emptiness filter (corpus shape)")
-    void classRootedFrameRead() throws SQLException {
-        String query = "{|let result = execute("
-                + "|e::Firm.all()->filter(f|$f.employees.locations->isNotEmpty()),"
-                + " e::M, e::RT.runtimeValue, []);"
-                + " $result.values.legalName->removeDuplicates()->sort();}";
-        Object r;
-        try {
-            r = Program.last(MODEL, query, "e::RT", conn);
-        } catch (com.legend.error.DataError e) {
-            // the seam: database failures arrive as DataError now
-            System.out.println("[class-frame-read-FULL-ERR] " + e.getMessage());
-            throw e;
-        }
-        System.out.println("[class-frame-read] " + r);
-        org.junit.jupiter.api.Assertions.assertTrue(
-                String.valueOf(r).contains("A"), String.valueOf(r));
     }
 
     @Test
