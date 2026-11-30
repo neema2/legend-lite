@@ -9,6 +9,8 @@ lane 2322 = 1956 + 366; guardrails 208 = 61 + 147. Nothing runs twice, nothing d
 
 EDGE_TEST_SRCS = [
     "src/test/java/com/legend/ArchitectureTest.java",
+    # the core rule's planted reach of the test door (step 9's S6, 2026-11-30): it names the test runner, so it compiles here
+    "src/test/java/com/legend/PlantedTestMachineryReach.java",
     "src/test/java/com/legend/AssertErrorNativeTest.java",
     "src/test/java/com/legend/AssertVerdictSpliceTest.java",
     "src/test/java/com/legend/AuditRound3Test.java",

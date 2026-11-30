@@ -2683,6 +2683,8 @@ junit_test(
         ":shipped_edge_roots_planted",
         ":guardrails_sources",
         ":product_jars",
+        # the core's own jars, the product less the test runner (step 9's S6, 2026-11-30)
+        ":core_jars",
     ],
     # the two single files a guard reads, by runfiles path (Bazel workplan P1-05), and every file the source guards
     # read, as one declared list (SourceFiles, P3-27): no guard walks a directory
@@ -2693,6 +2695,7 @@ junit_test(
         "-Dcore.duckdb_dialect=$(rlocationpath //compatibility/test-harness:src/main/java/com/legend/edge/HarnessText.java)",
         "-Dlegend.sources=$(rlocationpath :guardrails_sources)",
         "-Dlegend.product.jars=$(rlocationpath :product_jars)",
+        "-Dlegend.core.jars=$(rlocationpath :core_jars)",
         "-Dlegend.test.jars=$(rlocationpath :core_test_jar)",
         "-Dlegend.authored.jars=$(rlocationpath :authored_door_jars)",
         "-Dlegend.edge.jars=$(rlocationpath :edge_jars)",
@@ -2786,6 +2789,18 @@ java_jars(
     # (_TEST_RUNNER_TARGETS beside the core's, 2026-11-30, step 9's S1: the guards judge the same classes until S6
     # gives the test runner its own guard target)
     deps = _CORE_TARGETS + _TEST_RUNNER_TARGETS + ["//arrow_ipc", ":duckdb_cells", ":mongodb_connector", ":postgres_cells"],
+)
+
+# THE CORE'S OWN JARS (step 9's S6, 2026-11-30): the product's jars less the test runner's -- what the core is, which
+# ArchitectureTest.theCoreReachesNoTestMachinery holds to name no class of the test runner. :product_jars above keeps the
+# test runner's beside them, so every rule that judged its classes judges them still, until its rules move to its own
+# guard target.
+java_jars(
+    name = "core_jars",
+    testonly = True,
+    rlocation_paths = True,
+    transitive = False,
+    deps = _CORE_TARGETS + [":probe", "//arrow_ipc", ":duckdb_cells", ":mongodb_connector", ":postgres_cells"],
 )
 
 # the compatibility edge (com.legend.edge, phase D's D1.0b): a caller outside the planners, whose reach of them
