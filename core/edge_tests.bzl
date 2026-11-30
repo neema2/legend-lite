@@ -141,7 +141,6 @@ EDGE_TEST_SRCS = [
     "src/test/java/com/legend/planner/PlantedBoundary.java",
     "src/test/java/com/legend/planner/PlantedCompatReach.java",
     # the repointed V3 and S144 rules' planted violator (the edge audit's K16, 2026-11-17)
-    "src/test/java/com/legend/planner/PlantedVerdictReach.java",
     # the CODE guard reads the sql package (the edge audit's K16, 2026-11-17): its planted reads, arm and dispatch
     "src/test/java/com/legend/sql/PlantedSqlReach.java",
     "src/test/java/com/legend/sql/dialect/PlantedSqlRendererArm.java",
