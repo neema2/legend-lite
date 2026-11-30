@@ -215,7 +215,8 @@ final class DatabaseOwners {
             // 2026-11-10, docs/DATA_DELIVERY_DESIGN_2026_11_10.md A1: the data delivery matrix, which runs every door and
             // data kind on each in-process database (and its Postgres leg) by design, its expectations each database's
             // reading of a file or a payload, as ConnectorsTest compares their connectors
-            "core/src/test/java/com/legend/integration/DataDeliveryMatrixTest.java",
+            // path moved 2026-11-30 (step 9: the edge's tests that run a test body went to compatibility/test-runner); no count moved
+            "compatibility/test-runner/src/test/java/com/legend/integration/DataDeliveryMatrixTest.java",
             // 2026-11-10, the A checkpoint's tenets audit (6): the text plan's refusal of a live source (S188), on the
             // database whose dialect reads a data: and a file: source
             "core/src/test/java/com/legend/integration/TextPlanSourceTest.java",

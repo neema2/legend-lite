@@ -13,7 +13,6 @@ EDGE_TEST_SRCS = [
     "src/test/java/com/legend/PlantedTestMachineryReach.java",
     "src/test/java/com/legend/AuditRound3Test.java",
     "src/test/java/com/legend/CellTextDirectTest.java",
-    "src/test/java/com/legend/DecimalKindsTest.java",
     "src/test/java/com/legend/EdgeSeparationTest.java",
     # no guard names what is not there (the edge audit's K16, 2026-11-17): it reads every jar the boundary guards read
     "src/test/java/com/legend/GuardNamesExistTest.java",
@@ -96,7 +95,6 @@ EDGE_TEST_SRCS = [
     "src/test/java/com/legend/edge/DynamicPivotTextRefusalTest.java",
     # a String[*] parameter's in(...) on the plan-text route, refused by name (A2's reviewer, merged into the stage-A batch
     # 2026-11-19: nothing pinned InProtocol's conditional refusal once its FreeMarker splice was deleted)
-    "src/test/java/com/legend/edge/InCollectionSpliceRefusalTest.java",
     "src/test/java/com/legend/edge/PresenterTest.java",
     "src/test/java/com/legend/edge/PureComparisonsTest.java",
     "src/test/java/com/legend/edge/EngineTablePlacementTest.java",
@@ -114,7 +112,6 @@ EDGE_TEST_SRCS = [
     "src/test/java/com/legend/integration/CatalogTurnFailureTest.java",
     "src/test/java/com/legend/integration/CsvJsonColumnTest.java",
     "src/test/java/com/legend/integration/DataReleaseTest.java",
-    "src/test/java/com/legend/integration/DeclaredQuotedTableH2Test.java",
     "src/test/java/com/legend/integration/EdgeSpellingHookTest.java",
     "src/test/java/com/legend/integration/EmbeddedDataKindsTest.java",
     "src/test/java/com/legend/integration/FloatLiteralKindTest.java",

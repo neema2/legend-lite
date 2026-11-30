@@ -67,7 +67,8 @@ class DialectOwnerExclusivityTest {
                     "legend-engine's H2 text run on a DuckDB session, translated (D2)"),
             // 2026-11-17 (F's census line A5, D's ask): ExecuteInDbDuckDbTest's edge-road cases split into their own
             // test, the edge's: the same H2 text on the same DuckDB session, translated on the edge's road
-            new Crossing("core/src/test/java/com/legend/exec/ExecuteInDbDuckDbEdgeTest.java", "H2", 6,
+            // path moved 2026-11-30 (step 9: the edge's tests that run a test body went to compatibility/test-runner); no count moved
+            new Crossing("compatibility/test-runner/src/test/java/com/legend/exec/ExecuteInDbDuckDbEdgeTest.java", "H2", 6,
                     "legend-engine's H2 text run on a DuckDB session, translated on the edge's road (B4 (ii))"));
             // (RawGridSchemaDuckDbTest's crossing gone with the test, 2026-10-30: the stamp it tested deleted, S3c)
 

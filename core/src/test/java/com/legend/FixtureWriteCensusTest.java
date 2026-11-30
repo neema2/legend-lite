@@ -99,8 +99,10 @@ class FixtureWriteCensusTest {
 
     /** Each file's literal write sends (2026-11-11, B2c: the baseline as measured). */
     private static final Map<String, Integer> PINNED = Map.ofEntries(
-            Map.entry("core/src/test/java/com/legend/AssertVerdictSpliceTest.java", 2),
-            Map.entry("core/src/test/java/com/legend/DecimalKindsTest.java", 2),
+            // path moved 2026-11-30 (step 9: the edge's tests that run a test body went to compatibility/test-runner); no count moved
+            Map.entry("compatibility/test-runner/src/test/java/com/legend/AssertVerdictSpliceTest.java", 2),
+            // path moved 2026-11-30 (step 9: the edge's tests that run a test body went to compatibility/test-runner); no count moved
+            Map.entry("compatibility/test-runner/src/test/java/com/legend/DecimalKindsTest.java", 2),
             Map.entry("core/src/test/java/com/legend/KeyedPivotKeyRoundTripTest.java", 2),
             Map.entry("core/src/test/java/com/legend/StoreTypesDuckDbTest.java", 2),
             Map.entry("core/src/test/java/com/legend/TabularFunctionTest.java", 3),
@@ -237,7 +239,8 @@ class FixtureWriteCensusTest {
             // 2026-11-11, B2d.2's audit (M4): the reload's empty-text-as-NULL case seeds a text cell holding the empty
             // text, which no CSV can seed (the test-data reader loads an empty cell as NULL). TestDataPlannerTest's two
             // (B2d, ruling 3) are its CSV now, the reader quote-aware (H2): their pin went
-            Map.entry("core/src/test/java/com/legend/testdatagen/GeneratedTestDataProgramTest.java", 1),
+            // path moved 2026-11-30 (step 9: the edge's tests that run a test body went to compatibility/test-runner); no count moved
+            Map.entry("compatibility/test-runner/src/test/java/com/legend/testdatagen/GeneratedTestDataProgramTest.java", 1),
             // 2026-11-12, the B checkpoint's G4: the reload keeps a keyless table's ('', 1) and (NULL, 1) as two rows;
             // its empty text, which no CSV can seed, written as it is (the table and its NULL row are its CSV)
             Map.entry("core/src/test/java/com/legend/testdatagen/TestDataPlannerTest.java", 1),
