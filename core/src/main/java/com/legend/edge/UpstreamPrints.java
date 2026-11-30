@@ -237,7 +237,8 @@ public final class UpstreamPrints {
     /** Whether {@code e} holds a call of {@code executeLegendQuery}. */
     private static boolean holdsALegendQuery(TypedSpec e) {
         if (e instanceof TypedNativeCall c
-                && com.legend.builtin.Pure.AT_LEGEND_EXECUTE_LEGEND_QUERY.contains(c.callee().id())) {
+                && com.legend.builtin.NativeFn.Handle.of(c.callee().id()).orElse(null)
+                        == com.legend.builtin.NativeFn.Handle.EXECUTE_LEGEND_QUERY) {
             return true;
         }
         for (TypedSpec k : e.children()) {

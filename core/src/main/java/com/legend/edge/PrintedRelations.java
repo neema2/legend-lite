@@ -731,7 +731,8 @@ public final class PrintedRelations {
             callScope = callScope.subList(0, at);
         }
         if (!(cur instanceof TypedNativeCall call) || call.args().size() < 2
-                || !com.legend.builtin.Pure.AT_LEGEND_EXECUTE_LEGEND_QUERY.contains(call.callee().id())) {
+                || com.legend.builtin.NativeFn.Handle.of(call.callee().id()).orElse(null)
+                        != com.legend.builtin.NativeFn.Handle.EXECUTE_LEGEND_QUERY) {
             return null;
         }
         List<TypedSpec> args = new ArrayList<>(call.args());
