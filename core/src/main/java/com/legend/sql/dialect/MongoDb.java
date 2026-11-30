@@ -322,7 +322,12 @@ public class MongoDb extends AnsiSqlRenderer {
             case SqlExpr.WindowCall w -> windowCall(writer, w);
             case SqlExpr.Lambda l -> lambda(writer, l);
             case SqlExpr.Cast c -> c.target() instanceof SqlType.Tagged
-                    ? writer.expr(c.value(), parentPrec) : variantAwareCast(writer, c);
+                    ? writer.expr(c.value(), parentPrec)
+                    // a value's text as the database writes it is legend-engine's door's, which MongoDB is not behind
+                    // (PureText.legendEngineHas): refused by name rather than written as lite's own text (the top-down
+                    // audit of step 8's part A, 2026-11-30)
+                    : c.reason() == SqlExpr.Reason.DATABASE_TEXT ? refuseDatabaseText(c)
+                    : variantAwareCast(writer, c);
             case SqlExpr.FoldCall f -> foldCall(writer, f);
             case SqlExpr.JsonObject j -> jsonObject(writer, j);
             case SqlExpr.JsonArray j -> jsonArray(writer, j);
@@ -2941,5 +2946,12 @@ public class MongoDb extends AnsiSqlRenderer {
                 + " {\"$reduce\": {\"input\": {\"$range\": [0, {\"$subtract\": [\"$$n\", {\"$cond\": [{\"$lt\": [\"$$p\", 0]},"
                 + " 0, {\"$subtract\": [{\"$subtract\": [{\"$strLenCP\": \"$$m\"}, \"$$p\"]}, 1]}]}]}]},"
                 + " \"initialValue\": \"\", \"in\": {\"$concat\": [\"$$value\", \"0\"]}}}, \".0\"]}}}}}]}}}}}");
+    }
+
+    /** A value's text as the database writes it ({@link SqlExpr.Reason#DATABASE_TEXT}): legend-engine's door's, which
+     *  has no MongoDB; refused by name. */
+    private static SqlWriter refuseDatabaseText(SqlExpr.Cast c) {
+        throw new UnsupportedOperationException("MongoDB writes no value's text as the database writes it (a cast of"
+                + " legend-engine's door, which has no MongoDB): " + c.target());
     }
 }

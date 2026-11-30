@@ -2029,6 +2029,43 @@ final class ArchitectureTest {
      *  hook and its last pass are deleted), but for legend-engine's H2 scan order on the corpus lanes, which orders
      *  rows and writes no text ({@code EDGE_SQL}'s ORDER), and two rewrites of legend-engine's printed plan, which is
      *  never run (PLAN TEXT: the IN protocol's temporary table, a plan variable's placeholder). */
+    /** THE EDGE'S DIALECTS OVERRIDE ONLY WHAT IS NAMED HERE, both ways (the top-down audit of step 8's part A,
+     *  2026-11-30, finding 3: {@link #noEdgeClassRewritesTheProductsSql} forbids a rewrite pass, but an edge dialect
+     *  overriding a render arm -- a Float's text, a cast -- would write presentation SQL with nothing red). Each of
+     *  PureText's dialects subclasses the product's dialect for its database; what it declares is the raw statement's
+     *  spelling (DuckDB, Postgres), legend-engine's H2 scan order on the corpus lanes (DuckDB, {@code EDGE_SQL}'s
+     *  ORDER) and SQLite's refusal of Decimal arithmetic, and nothing else. A new override is named here with its
+     *  reason, or it is the product's. */
+    private static final java.util.Map<String, java.util.Set<String>> EDGE_DIALECT_OVERRIDES = java.util.Map.of(
+            "com.legend.edge.PureText$DuckDb", java.util.Set.of("raw", "scanOrderPasses"),
+            "com.legend.edge.PureText$Postgres", java.util.Set.of("raw"),
+            "com.legend.edge.PureText$SQLite", java.util.Set.of("refusesDecimalArithmetic"));
+
+    @Test
+    void theEdgesDialectsOverrideOnlyTheirNamedMethods() {
+        java.util.Map<String, java.util.Set<String>> declared = new java.util.TreeMap<>();
+        for (com.tngtech.archunit.core.domain.JavaClass c : CORE_AND_EDGE_CLASSES) {
+            if (!c.getPackageName().equals("com.legend.edge")
+                    || !c.isAssignableTo(com.legend.sql.dialect.AnsiSqlRenderer.class)) {
+                continue;
+            }
+            java.util.Set<String> methods = new java.util.TreeSet<>();
+            for (com.tngtech.archunit.core.domain.JavaMethod m : c.getMethods()) {
+                if (!m.getName().startsWith("lambda$")
+                        && !m.getModifiers().contains(com.tngtech.archunit.core.domain.JavaModifier.SYNTHETIC)) {
+                    methods.add(m.getName());
+                }
+            }
+            if (!methods.isEmpty()) {
+                declared.put(c.getFullName(), methods);
+            }
+        }
+        org.junit.jupiter.api.Assertions.assertEquals(new java.util.TreeMap<>(EDGE_DIALECT_OVERRIDES), declared,
+                "the methods the edge's dialects declare (ArchitectureTest.EDGE_DIALECT_OVERRIDES): a render arm the"
+                        + " edge overrides would write presentation SQL; a new one is named with its reason, one that"
+                        + " goes is taken off");
+    }
+
     @Test
     void noEdgeClassRewritesTheProductsSql() {
         noClasses()

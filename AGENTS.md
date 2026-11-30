@@ -205,7 +205,8 @@
 >    wrote it: as an assert's argument, through a `let`, after an `execute(...)`'s `.values`.
 > 2. **Plan as lite plans.** What is left (the table, the value) is planned exactly as lite plans it. No second
 >    program, no second run, nothing in the planner that knows a door. The door leaves only a note of which print it
->    took off.
+>    took off (a typed record on one node of the typed tree since 2026-11-30, `compiler.spec.typed.TypedPrinted`,
+>    which the planners carry and never read).
 > 3. **Typed results back to Java.** A query's answer comes back to the door; an assert's side comes back to the HOST
 >    judge. Java at the edge prints upstream's text from the typed rows with the edge's one printer per format
 >    (`edge/PureRelationText`, `PureValueText`). The host judge then judges the assert it was given: it already has

@@ -54,6 +54,21 @@ class SnowflakeDialectTest {
     }
 
     @Test
+    void aDateTimesTextKeepsItsNineDigits() {
+        // the edition program's step 8, B3 (2026-11-28): a TIMESTAMP's text asks TO_CHAR for nine fraction digits and
+        // trims the trailing zeros, where six dropped digits seven to nine; no PCT test reaches the line, so it is
+        // pinned here (the top-down audit of part A, 2026-11-30, finding 5)
+        SqlExpr ts = SqlExpr.Column.of("t", "ts", SqlType.Scalar.TIMESTAMP, true, OutputCol.Origin.PHYSICAL);
+        String sql = new Snowflake().render(new SqlSelect(List.of(new SqlSelect.Projection(
+                new SqlExpr.Cast(ts, SqlType.Scalar.VARCHAR, SqlExpr.Reason.USER), "s", null)), false,
+                new SqlSource.Table("t", "t", List.of(new OutputCol("ts", SqlType.Scalar.TIMESTAMP, true)), false,
+                        Map.of(), com.legend.sql.NameQuoting.BARE),
+                null, List.of(), null, null, List.of(), null, null, List.of()));
+        assertTrue(sql.contains("REGEXP_REPLACE(TO_CHAR(\"t\".\"ts\", 'YYYY-MM-DD HH24:MI:SS.FF9'), '\\\\.?0+$', '')"), sql);
+        assertFalse(sql.contains("FF6"), sql);
+    }
+
+    @Test
     void aFloatsTextIsItsShortestDigitsThatReadBack() {
         SqlExpr x = SqlExpr.Column.of("t", "x", SqlType.Scalar.DOUBLE, true, OutputCol.Origin.PHYSICAL);
         String sql = new Snowflake().render(new SqlSelect(List.of(new SqlSelect.Projection(

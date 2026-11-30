@@ -2197,7 +2197,7 @@ class JavaEvalLedgerTest {
                             "UpstreamTestBodies.java",
                             // the print rule at a test body's door (the edition program's step 8, 2026-11-29; AGENTS.md,
                             // "the print rule"): each print that is an assert's own side is taken off the typed body and
-                            // its operand left under the edge's note (a marker call typed as the text it stands for); an
+                            // its operand left under the edge's typed record (a TypedPrinted node, typed as the text it stands for); an
                             // unordered printed table's assertEquals is made an explicit assertSameElements of the
                             // golden's lines and the side's lines, the golden's text cut at a literal separator -- a
                             // typed tree rewritten, nothing run, nothing computed. (Until that day, B3 step 2b's lift:
