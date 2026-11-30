@@ -779,6 +779,10 @@ A full round is 1-2 hours and a corpus regeneration about 40 minutes; one Bazel 
    background to finish"). Start every long run in the background and let its completion post back; never hold a turn
    in a foreground wait loop (`until ...; sleep`) for a run to end. The one limit is one Bazel server per container:
    while it builds, the work is whatever needs no Bazel -- code, test fixes, records, reviews.
+7. **A step's pre-push set holds three things CI runs that the fast set misses** (G2 of step 8's burn-down,
+   2026-11-30): the relational corpus against its rosters (`//spec:corpus_duckdb`, `//spec:corpus_h2`; re-blessed by
+   `//spec:update_rcorpus_*`), the corpus's lean-SQL pins (`//spec:lean_sql_corpus_*`) and the compiler's own tests
+   (`//core:core_tests_compiler`).
 
 ## The fast setup: who does what, all at once (the user, 2026-11-25)
 
