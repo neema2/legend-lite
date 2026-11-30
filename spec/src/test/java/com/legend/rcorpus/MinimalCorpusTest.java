@@ -3,6 +3,7 @@
 
 package com.legend.rcorpus;
 
+import com.legend.testbackend.RefereeBackend;
 import com.legend.testbackend.TestBackends;
 
 import org.junit.jupiter.api.Tag;
@@ -52,7 +53,7 @@ public class MinimalCorpusTest {
      * //spec:update_rcorpus_<lane>'s diff tests, never edited by hand. The pass skips its own exact check (the diff test is it), so
      * an action never reads what it writes: these files are no classpath resources. The other rcorpus files are
      * POLICY (allowances, reasons, ceilings, shrink-only work lists) and stay hand-owned with dated rows. */
-    private static final Set<String> MEASURED = Stream.of(TestBackends.platform(), TestBackends.referee())
+    private static final Set<String> MEASURED = Stream.of(TestBackends.platform(), RefereeBackend.instance())
             .flatMap(lane -> Stream.of("fail-roster", "skipped-roster", "unordered-register", "engine-order-register")
                     .map(kind -> "/rcorpus/" + lane.name() + "-" + kind + ".txt"))
             .collect(java.util.stream.Collectors.toUnmodifiableSet());
@@ -88,7 +89,7 @@ public class MinimalCorpusTest {
             return new Lane(TestBackends.platform().name(),
                     new Ceilings(PLATFORM_STRENGTH, PLATFORM_TEXT_DECIDED, PLATFORM_LENIENCY));
         }
-        if (backend.type() == TestBackends.referee().type()) {
+        if (backend.type() == RefereeBackend.instance().type()) {
             return new Lane(backend.name(), new Ceilings(REFEREE_STRENGTH, REFEREE_TEXT_DECIDED, REFEREE_LENIENCY));
         }
         return new Lane(backend.name(), null);

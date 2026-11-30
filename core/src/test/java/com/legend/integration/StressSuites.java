@@ -83,7 +83,7 @@ final class StressSuites {
         //            fresh took 27 min, shared ~30 s).
         // //core:stress_tool --sessions overrides either lane's default.
         ServiceTestRunner.Sessions policy = c.sessions() != null ? c.sessions()
-                : backend.type() == TestBackends.referee().type() ? ServiceTestRunner.Sessions.FRESH_PER_TEST
+                : backend.type() == com.legend.testbackend.RefereeBackend.instance().type() ? ServiceTestRunner.Sessions.FRESH_PER_TEST
                         : ServiceTestRunner.Sessions.SHARED;
         // each: a private in-memory database per session, as the backend opens it; H2's carries the engine's own
         // session settings (the H2 dialect's: its session statement's NON_KEYWORDS incl VALUE/YEAR, and its
