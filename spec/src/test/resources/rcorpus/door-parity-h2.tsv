@@ -1,0 +1,341 @@
+# DoorParity's pins (A10 of step 8): the counts, then each EXPLAINED body with what explains it and each UNEXPLAINED and OBSERVER_MOVED body, which are held
+#bodies=2613	IDENTICAL=483	FEWER=606	EXPLAINED=111	UNEXPLAINED=228	DOOR_REFUSES=335	PRODUCT_REFUSES=850	OBSERVER_MOVED=0
+meta::pure::graphFetch::tests::XStore::milestoning::CrossStoreGraphFetchWithRelationalMilestoned	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::pure::graphFetch::tests::XStore::milestoning::CrossStoreGraphFetchWithRelationalMilestonedAllversions	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::pure::graphFetch::tests::XStore::milestoning::CrossStoreGraphFetchWithRelationalMilestonedFlowDown	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::pure::graphFetch::tests::XStore::milestoning::CrossStoreGraphFetchWithRelationalMilestonedFlowDownM2M	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::pure::graphFetch::tests::m2m2r::milestoning::milestonedSourceToMilestonedTargetProperty::testWithHardcodedDate	UNEXPLAINED	graphKeys,form:LoweringForms	the style's own parts write it: [graphKeys, form:LoweringForms]
+meta::pure::graphFetch::tests::m2m2r::milestoning::milestonedSourceToNonMilestonedTargetProperty::testFlatten_ViaAllVersionsMapping	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::pure::graphFetch::tests::m2m2r::milestoning::milestonedSourceToNonMilestonedTargetProperty::testFlatten_ViaHardcodedDateMapping	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::pure::graphFetch::tests::m2m2r::milestoning::milestonedSourceToNonMilestonedTargetProperty::test_ViaAllVersionsMapping	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::pure::graphFetch::tests::m2m2r::milestoning::nonMilestonedSourceToMilestonedTargetProperty::testWithHardcodedDate	UNEXPLAINED	graphKeys,form:LoweringForms	the style's own parts write it: [graphKeys, form:LoweringForms]
+meta::pure::tds::tests::extensions::columnValueDifferenceTest	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL
+meta::pure::tds::tests::extensions::columnValueDifferenceWithoutPrevalTest	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL
+meta::pure::tds::tests::extensions::rowValueDifferenceTest	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL
+meta::pure::tds::tests::extensions::testExtendDigest_Relational	EXPLAINED	rows,row:FLOAT_TEXT_BY_CAST_OF_A_DOUBLE
+meta::relational::graphFetch::tests::chain::testRelationalChainExecutionFlat	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::chain::testRelationalChainExecutionWithFilter	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::chain::testRelationalChainExecutionWithInScopeVariableFilter	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::classMappingFilterWithInnerJoin::testFlatGraphFetch	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::classMappingFilterWithInnerJoin::testFlatGraphFetchWithJoin	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::classMappingFilterWithInnerJoin::testGraphFetchWithPrimitiveQualifier	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::classMappingFilterWithInnerJoin::testInnerJoinFilterClassMappingAsTarget	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::classMappingFilterWithInnerJoin::testNestedGraphFetch	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::embedded::inline::testInlineEmbeddedMapping	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::embedded::inline::testInlineEmbeddedMappingForPropertyHavingEnumAttribute	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::embedded::inline::testQualifierWithArgs	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::embedded::inline::testWithAssociationFromRootMappingWithFilter	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::embedded::otherwise::testComplexPropertyOtherwiseGetterDeepTraversal	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::embedded::otherwise::testMilestonedClassAtRootWithQualifierBD	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::embedded::otherwise::testMilestonedClassAtRootWithQualifierNormal	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::embedded::otherwise::testMilestonedPropertyAllVersions	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::embedded::otherwise::testMilestonedRootAndMilestonedProperty	UNEXPLAINED	graphKeys,form:LoweringForms	the style's own parts write it: [graphKeys, form:LoweringForms]
+meta::relational::graphFetch::tests::embedded::otherwise::testMilestonedRootWithMilestonedPropertyAllVersions	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::embedded::otherwise::testMultiLevelMilestoning	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::embedded::otherwise::testOtherwiseEmbeddedMapping	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::embedded::otherwise::testOtherwiseEmbeddedMappingBothOtherwiseAndJoinProperty	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::embedded::otherwise::testOtherwiseEmbeddedToEmbedded	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::embedded::otherwise::testOtherwiseGetterDeepTraversal	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::embedded::otherwise::testQualifierJoinProperty	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::embedded::otherwise::testQualifierPropertyExpressionWithEmbeddedPropertyandJoinProperty	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::embedded::otherwise::testQualifierPropertyWithArgs	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::embedded::testEmbeddedMappingForPropertyHavingEnumAttribute	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::embedded::testEmbeddedMappingQualifiedPropertyAccess	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::embedded::testEmbeddedToRootMapping	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::embedded::testMultiLevelEmbeddedMapping	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::embedded::testSimpleEmbeddedMapping	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::isolation::testIsolationOfPropertyTargetFilter	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::milestoning::testBiTemporalProperty	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::milestoning::testBiTemporalRoot	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::milestoning::testDatePropagationFromMilestonedRootToMilestonedProperty	UNEXPLAINED	graphKeys,form:LoweringForms	the style's own parts write it: [graphKeys, form:LoweringForms]
+meta::relational::graphFetch::tests::milestoning::testDatePropagationFromMilestonedRootToMilestonedProperty_WithPropertyAliasing	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::milestoning::testDateTimeInQuery	UNEXPLAINED	graphKeys,form:LoweringForms	the style's own parts write it: [graphKeys, form:LoweringForms]
+meta::relational::graphFetch::tests::milestoning::testInnerJoinIsolationAtChild	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::milestoning::testInnerJoinIsolationAtRoot	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::milestoning::testMilestonedClassAtRoot	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::milestoning::testMilestonedClassAtRootQualifierWithBD	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::milestoning::testMilestonedPropertyAllVersions	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::milestoning::testMilestonedRootAndMilestonedProperty	UNEXPLAINED	graphKeys,form:LoweringForms	the style's own parts write it: [graphKeys, form:LoweringForms]
+meta::relational::graphFetch::tests::milestoning::testMilestonedRootWithFilter	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::milestoning::testMilestonedRootWithMilestonedPropertyAllVersions	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::milestoning::testMultiLevelMilestoning	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::milestoning::testSnapshotMilestoning	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::qualifier::testEnumParameter	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::qualifier::testFilteringQualifier	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::qualifier::testFilteringQualifierMulti	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::qualifier::testInScopeVariable	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::qualifier::testInScopeVariableBoolean	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::qualifier::testIsEmptyInQualifier	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::qualifier::testIsNotEmptyInQualifier	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::qualifier::testNestedQualifier	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::qualifier::testQualifierWithManyMultiplicityParameter_EmptyInput	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::qualifier::testQualifierWithManyMultiplicityParameter_MultiInputs	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::qualifier::testQualifierWithManyMultiplicityParameter_OneInput	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::qualifier::testSimpleGraphFetchAliasing	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::qualifier::testSimpleGraphFetchWithQualifier	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::qualifier::testSimpleGraphFetchWithQualifierWithParameter	UNEXPLAINED	graphKeys,form:LoweringForms	the style's own parts write it: [graphKeys, form:LoweringForms]
+meta::relational::graphFetch::tests::qualifier::testSubAggregationInQualifier	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::simple::testGraphFetchDataTypes	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::simple::testGraphFetchWithGroupByViewAtChild	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::simple::testGraphFetchWithManyMultiplicityPrimitiveProperty	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::simple::testGraphFetchWithSize	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::simple::testGraphFetchWithTableMapperPostProcessor	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::simple::testGraphFetchWithViewAtChild	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::simple::testGraphFetchWithViewRootFlat	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::simple::testGraphFetchWithViewRootNested	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::simple::testGraphFetchWithViewRootNestedDeep	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::simple::testMappingFilter	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::simple::testMappingFilterForProperty	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::simple::testMultipleComplexProperties	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::simple::testOneComplexProperty	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::simple::testSelfJoinWithFilterOnPropertyHavingSameDatatypeAsRootInGraphFetchTree	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::simple::testSimpleGraphFetchCheckedWithPrimitivesOnlyNoDefects	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::simple::testSimpleGraphFetchForReservedWords	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::simple::testSimpleGraphFetchForReservedWordsAsClassName	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::simple::testSimpleGraphFetchWithPrimitivesOnly	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::simple::testSimpleGraphFetchWithPrimitivesOnlyFilterMultiObjects	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::simple::testSimpleGraphFetchWithPrimitivesOnlyFilterSingleObject	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::simple::testSimpleGraphFetchWithQuoteIdentifiers	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::simple::testToManyComplexProperty	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::subType::RootSubTypeWithRootPropertyUnion	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::subType::RootSubTypeWithSubtypeLevelAndRootLevelPropertyUnionMapping	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::subType::RootSubTypeWithSubtypeLevelPropertyUnionMapping	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::subType::subTypeWithQualifiedPropertyUnionMapping	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::subType::testCommonPropertyAtRootLevelWithSubTypeSpecificMapping	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::subType::testCommonPropertyAtSubTypeLevelWithSubTypeSpecificMapping	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::subType::testMultipleSubTypeAtRootLevel	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::subType::testSubTypeAtRootLevelWithAlloySerializationConfig	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::subType::testSubTypeAtRootLevelWithComplexProperty	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::subType::testSubTypeAtRootLevelWithFilter	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::subType::testSubTypeAtRootLevelWithSimpleProperty	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::subType::testUnionMappingWithoutSubType	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::union::propertyLevel::test1	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::union::propertyLevel::test2	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::union::propertyLevel::test3	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::union::propertyLevel::test4	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::union::propertyLevel::test5	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::union::propertyLevel::test6	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::union::propertyLevel::testUnionWithQualifiedProperty	UNEXPLAINED	graphKeys,form:LoweringForms	the style's own parts write it: [graphKeys, form:LoweringForms]
+meta::relational::graphFetch::tests::union::relationalGraphFetchUnionWithMilestoning::testMilestoningWithComplexQualifiedPropertyWithUnionMapping	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::union::relationalGraphFetchUnionWithMilestoning::testMilestoningWithMultiLevelUnionMapping	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::union::relationalGraphFetchUnionWithMilestoning::testMilestoningWithSimpleQualifiedPropertyWithUnionMapping	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::union::rootLevel::testNestedUnion_SameStore	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::union::rootLevel::testRootUnionWithOnePropertySet_SameStore	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::union::rootLevel::testSimpleUnion_CrossStore	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::union::rootLevel::testSimpleUnion_SameStore	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::graphFetch::tests::union::rootLevel::testSpecialUnion_m2m2r	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::advanced::failures::moveFilterInOnClause::failMoveFilterInOnClauseJoin	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL,row:SORT_TIES_AS_WRITTEN
+meta::relational::tests::advanced::failures::moveFilterInOnClause::failMoveFilterInOnClauseModel	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL,row:SORT_TIES_AS_WRITTEN
+meta::relational::tests::advanced::forced::qualifier::testDerivedWithFilteringTwoPropertiesForcedCorrelated	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL,row:SORT_TIES_AS_WRITTEN
+meta::relational::tests::advanced::forced::qualifier::testDerivedWithFilteringTwoPropertiesForcedOnClause	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL,row:SORT_TIES_AS_WRITTEN
+meta::relational::tests::advanced::resultSourcing::relationalResultSourcingOfList	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::advanced::structure::testQualifierWithForkAndOrWithInline	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's still differs: statement 0 at 94:  "name2", "t8"."LASTNAME" AS "name3", "t4"."LASTN...
+meta::relational::tests::aggregationAware::testRewriteAsNOP::nonAggregationAware::testRewriteGetAllQuery	UNEXPLAINED	traceCell	the style's own parts write it: [traceCell]
+meta::relational::tests::aggregationAware::testRewriteAsNOP::nonAggregationAware::testRewriteProjectColMulti	UNEXPLAINED	traceCell	the style's own parts write it: [traceCell]
+meta::relational::tests::aggregationAware::testRewriteAsNOP::nonAggregationAware::testRewriteProjectFunctionMulti	UNEXPLAINED	traceCell	the style's own parts write it: [traceCell]
+meta::relational::tests::aggregationAware::testRewriteAsNOP::nonAggregationAware::testRewriteTDSGroupBy	UNEXPLAINED	traceCell	the style's own parts write it: [traceCell]
+meta::relational::tests::aggregationAware::testRewriteAsNOP::nonAggregationAware::testRewriteTDSOperation	UNEXPLAINED	traceCell	the style's own parts write it: [traceCell]
+meta::relational::tests::aggregationAware::testRewriteAsNOP::nonGroupBy::testRewriteGetAllQuery	UNEXPLAINED	traceCell,form:RoutedQueries	the style's own parts write it: [traceCell, form:RoutedQueries]
+meta::relational::tests::aggregationAware::testRewriteAsNOP::nonGroupBy::testRewriteProjectFunctionMulti	UNEXPLAINED	traceCell,form:RoutedQueries	the style's own parts write it: [traceCell, form:RoutedQueries]
+meta::relational::tests::functions::objectReferenceIn::testObjectReferenceInEmbeddedMapping	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::functions::objectReferenceIn::testObjectReferenceInSimple	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::functions::objectReferenceIn::testObjectReferenceInWithBiTemporalMilestoning	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::functions::objectReferenceIn::testObjectReferenceInWithEmptyLists	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::functions::objectReferenceIn::testObjectReferenceInWithMilestonedProperty	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::functions::objectReferenceIn::testObjectReferneceInWithMilestonedRootClass	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::functions::pureToSqlQuery::tesIsToOneDataTypeFunctionExpressionSequence	EXPLAINED	edition
+meta::relational::tests::functions::pureToSqlQuery::tesIsToOneDataTypeFunctionExpressionSequenceWithCastExpressions	EXPLAINED	edition
+meta::relational::tests::functions::pureToSqlQuery::tesIsToOneDataTypeFunctionExpressionSequenceWithQualifiers	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's still differs: statement 4 at 5543: ll_0" FROM ( SELECT * FROM (VALUES ('fn:e5fd2d0...
+meta::relational::tests::mapping::association::inheritence::testFilterProject	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::mapping::association::inheritence::testFilterProjectBooleanInFilter	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::mapping::association::inheritence::testQuery	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::mapping::association::inheritence::testSubTypeFilter	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::mapping::classMappingFilterWithInnerJoin::testMilestoneDatePropogationThruExistsConditionalClause	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::mapping::distinct::testDistinctMappingWithDistinctInJoinWithFilterOnJoin	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::mapping::embedded::advanced::inline::nested::testInlineInEmbeddedGraphFetch	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::mapping::embedded::advanced::inline::nested::testMilestonedEmbeddedGraphFetch	UNEXPLAINED	graphKeys,form:LoweringForms	the style's own parts write it: [graphKeys, form:LoweringForms]
+meta::relational::tests::mapping::embedded::advanced::inline::nested::testMilestonedEmbeddedInlineGraphFetch	UNEXPLAINED	graphKeys,form:LoweringForms	the style's own parts write it: [graphKeys, form:LoweringForms]
+meta::relational::tests::mapping::embedded::advanced::inline::nested::testMilestonedExtendsEmbeddedGraphFetch	UNEXPLAINED	graphKeys,form:LoweringForms	the style's own parts write it: [graphKeys, form:LoweringForms]
+meta::relational::tests::mapping::embedded::advanced::inline::nested::testMilestonedInlineGraphFetchWithEnumProperty	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::mapping::enumeration::testEnumMappings	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::mapping::enumeration::testEnumMappingsWithInclude	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::mapping::enumeration::testEnumTheSame	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::mapping::inheritance::cross::testAssociation	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::mapping::inheritance::relational::testFilterProject	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::mapping::inheritance::relational::testFilterProjectBooleanInFilter	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::mapping::inheritance::relational::testQuery	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::mapping::inheritance::relational::testSubTypeFilter	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::mapping::inheritance::relational::union::testFilterProject	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::mapping::inheritance::relational::union::testFilterProjectBooleanInFilter	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::mapping::inheritance::relational::union::testQuery	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::mapping::inheritance::relational::union::testSubTypeFilter	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::mapping::modelJoin::advanced::testUnionWithExistsFilter	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::mapping::modelJoin::union::testUnionWithExistsFilter	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::mapping::relation::testAutoInferPKEmptyForAggregate	EXPLAINED	edition
+meta::relational::tests::mapping::relation::testAutoInferPKEmptyForNonAccessorLeaf	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's still differs: statement 1 at 244:        SELECT *       FROM (VALUES ('fn:41a97e2c...
+meta::relational::tests::mapping::relation::testAutoInferPKEmptyForPivot	EXPLAINED	edition
+meta::relational::tests::mapping::relation::testAutoInferPKFromGroupBy	EXPLAINED	edition
+meta::relational::tests::mapping::relation::testAutoInferPKFromInnerJoinWithExtend	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's still differs: statement 1 at 250:        SELECT *       FROM (VALUES ('fn:e29276a8...
+meta::relational::tests::mapping::relation::testAutoInferPKFromJoin	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's still differs: statement 1 at 250:        SELECT *       FROM (VALUES ('fn:eead957d...
+meta::relational::tests::mapping::relation::testAutoInferPKThroughComposedFilter	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's still differs: statement 1 at 250:        SELECT *       FROM (VALUES ('fn:1fdcaf67...
+meta::relational::tests::mapping::relation::testAutoInferPKThroughComposedGroupBy	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's still differs: statement 1 at 250:        SELECT *       FROM (VALUES ('fn:d8050faa...
+meta::relational::tests::mapping::relation::testAutoInferPKThroughComposedJoin	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's still differs: statement 1 at 250:        SELECT *       FROM (VALUES ('fn:1009a4d5...
+meta::relational::tests::mapping::relation::testAutoInferPKThroughDistinctThenFilter	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's still differs: statement 1 at 250:        SELECT *       FROM (VALUES ('fn:fc6ff9f1...
+meta::relational::tests::mapping::relation::testAutoInferPKThroughExtend	EXPLAINED	edition
+meta::relational::tests::mapping::relation::testAutoInferPKThroughExtendThenSelectDroppingPK	EXPLAINED	edition
+meta::relational::tests::mapping::relation::testAutoInferPKThroughFilter	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's still differs: statement 1 at 251:       SELECT *       FROM (VALUES ('fn:6e22506e:...
+meta::relational::tests::mapping::relation::testAutoInferPKThroughFilterExtendDistinct	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's still differs: statement 1 at 250:        SELECT *       FROM (VALUES ('fn:1cd28d4f...
+meta::relational::tests::mapping::relation::testAutoInferPKThroughFilterSortLimit	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's still differs: statement 1 at 250:        SELECT *       FROM (VALUES ('fn:a3472ec0...
+meta::relational::tests::mapping::relation::testAutoInferPKThroughFilterThenLimit	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's still differs: statement 1 at 250:        SELECT *       FROM (VALUES ('fn:8673c2a1...
+meta::relational::tests::mapping::relation::testAutoInferPKThroughFilterThenRename	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's still differs: statement 1 at 250:        SELECT *       FROM (VALUES ('fn:b059c18e...
+meta::relational::tests::mapping::relation::testAutoInferPKThroughGroupByExtendFilterSelect	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's still differs: statement 1 at 250:        SELECT *       FROM (VALUES ('fn:6895e7f9...
+meta::relational::tests::mapping::relation::testAutoInferPKThroughGroupByThenFilter	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's still differs: statement 1 at 251:       SELECT *       FROM (VALUES ('fn:7463f770:...
+meta::relational::tests::mapping::relation::testAutoInferPKThroughGroupByThenRename	EXPLAINED	edition
+meta::relational::tests::mapping::relation::testAutoInferPKThroughGroupByThenSelectDroppingPK	EXPLAINED	edition
+meta::relational::tests::mapping::relation::testAutoInferPKThroughJoinExtendFilterSelect	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's still differs: statement 1 at 250:        SELECT *       FROM (VALUES ('fn:f3ef0220...
+meta::relational::tests::mapping::relation::testAutoInferPKThroughJoinThenFilterSort	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's still differs: statement 1 at 250:        SELECT *       FROM (VALUES ('fn:74c91c11...
+meta::relational::tests::mapping::relation::testAutoInferPKThroughJoinThenGroupBy	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's still differs: statement 1 at 250:        SELECT *       FROM (VALUES ('fn:215f09c5...
+meta::relational::tests::mapping::relation::testAutoInferPKThroughRenameThenGroupBy	EXPLAINED	edition
+meta::relational::tests::mapping::relation::testAutoInferPKThroughSelectThenRenameThenFilter	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's still differs: statement 1 at 250:        SELECT *       FROM (VALUES ('fn:1b65f8a:...
+meta::relational::tests::mapping::relation::testAutoInferPKThroughSortLimitFilterRename	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's still differs: statement 1 at 250:        SELECT *       FROM (VALUES ('fn:833a3f7:...
+meta::relational::tests::mapping::sqlFunction::acos::testFilter	EXPLAINED	rows,unchecked:INVERSE_TRIG_OUT_OF_DOMAIN
+meta::relational::tests::mapping::sqlFunction::acos::testProject	EXPLAINED	rows,unchecked:INVERSE_TRIG_OUT_OF_DOMAIN
+meta::relational::tests::mapping::sqlFunction::asin::testFilter	EXPLAINED	rows,unchecked:INVERSE_TRIG_OUT_OF_DOMAIN
+meta::relational::tests::mapping::sqlFunction::asin::testProject	EXPLAINED	rows,unchecked:INVERSE_TRIG_OUT_OF_DOMAIN
+meta::relational::tests::mapping::sqlFunction::castInteger::testFilter	EXPLAINED	rows,row:TEXT_CAST_TO_INTEGER
+meta::relational::tests::mapping::sqlFunction::castInteger::testProject	EXPLAINED	rows,row:TEXT_CAST_TO_INTEGER
+meta::relational::tests::mapping::sqlFunction::isNumeric::testFilter	EXPLAINED	rows,row:TEXT_IS_PLAIN_DECIMAL
+meta::relational::tests::mapping::sqlFunction::isNumeric::testProject	EXPLAINED	rows,row:TEXT_IS_PLAIN_DECIMAL
+meta::relational::tests::mapping::sqlFunction::parseDecimal::testToSQLStringParseDecimalExecutioninH2	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::mapping::sqlFunction::parseDecimal::testToSQLStringParseDecimalSQLCompilationinH2	UNEXPLAINED	form:LoweringForms,rows,row:TRIM_AS_GIVEN	the style's own parts write it: [form:LoweringForms, rows]
+meta::relational::tests::mapping::sqlFunction::round::testFilter	EXPLAINED	rows,row:ROUND_AS_GIVEN
+meta::relational::tests::mapping::sqlFunction::round::testProject	EXPLAINED	rows,row:ROUND_AS_GIVEN
+meta::relational::tests::mapping::sqlFunction::sqrt::testFilter	EXPLAINED	rows,unchecked:SQRT_OF_NEGATIVE
+meta::relational::tests::mapping::sqlFunction::sqrt::testProject	EXPLAINED	rows,unchecked:SQRT_OF_NEGATIVE
+meta::relational::tests::mapping::sqlFunction::stringToFloat::testFilter	EXPLAINED	rows,row:TEXT_CAST_TO_FLOAT
+meta::relational::tests::mapping::sqlFunction::stringToFloat::testProject	EXPLAINED	rows,row:TEXT_CAST_TO_FLOAT
+meta::relational::tests::mapping::union::extend::testAdvancedEmbeddedInMappingQuery	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::mapping::union::extend::testSimpleQueryTo	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::mapping::union::extend::testSimpleQueryToAssociationMapping	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::mapping::union::extend::testSimpleQueryToWithJoinInMapping	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::mapping::union::extend::testSimpleQueryUnionToUnion	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::mapping::union::partial::testProject	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL
+meta::relational::tests::mapping::union::partial::testProjectAutoMap	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL
+meta::relational::tests::mapping::union::partial::testProjectShareSet	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL
+meta::relational::tests::mapping::union::partial::testSimpleQueryTo	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::mapping::union::testAdvancedEmbeddedInMappingQuery	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::mapping::union::testSimpleQueryTo	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::mapping::union::testSimpleQueryToAssociationMapping	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::mapping::union::testSimpleQueryToWithJoinInMapping	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::mapping::union::testSimpleQueryUnionToUnion	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::milestoning::businessdate::testGraphFetchMultiPrimitiveOnInlineChild	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::milestoning::businessdate::testNestedExists_NestedExistsWithEmbeddedMapping	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::milestoning::businessdate::testNestedExists_NestedExistsWithEmbeddedMappingInProject	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::milestoning::contextpropagation::testMilestoneDatePropogationThruExistsConditionalClause	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::milestoning::union::testMilestoningWithUnionOnView	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::projection::association::mixed::testAssociationMixed	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::projection::association::toMany::testAssociationToMany	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL,row:SORT_TIES_AS_WRITTEN
+meta::relational::tests::projection::association::toMany::testAssociationToManyColumnProtocol	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL,row:SORT_TIES_AS_WRITTEN
+meta::relational::tests::projection::association::toMany::testAssociationToManyColumnProtocolOneColumn	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL,row:SORT_TIES_AS_WRITTEN
+meta::relational::tests::projection::association::toMany::testAssociationToManyColumnProtocolWithDoc	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL,row:SORT_TIES_AS_WRITTEN
+meta::relational::tests::projection::association::toMany::testAssociationToManyDeepTwo	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL,row:SORT_TIES_AS_WRITTEN
+meta::relational::tests::projection::association::toOne::testAssociationToOne	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL,row:SORT_TIES_AS_WRITTEN
+meta::relational::tests::projection::association::toOne::testAssociationToOneWithQuery	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL,row:SORT_TIES_AS_WRITTEN
+meta::relational::tests::projection::exists::testExistsAsNullWithSubType	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::projection::exists::testExistsAsQualifier	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::projection::exists::testExistsAsQualifierWithFilter	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::projection::exists::testExistsAsQualifierWithFilterAndWrongJoin	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::projection::exists::testSimpleExists	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::projection::filter::testParametrizedEnumFilter	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::projection::function::date::testDateDiffZeroToOne	EXPLAINED	rows,row:DATE_DIFF_AS_GIVEN
+meta::relational::tests::projection::function::testFunctionAndPathOneSide	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL,row:SORT_TIES_AS_WRITTEN
+meta::relational::tests::projection::function::testFunctionAndPathOtherSide	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL,row:SORT_TIES_AS_WRITTEN
+meta::relational::tests::projection::function::testSimpleFunctionWithToManyMap	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL,row:SORT_TIES_AS_WRITTEN
+meta::relational::tests::projection::function::testSimpleFunctionWithToOne	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL,row:SORT_TIES_AS_WRITTEN
+meta::relational::tests::projection::function::testSimpleFunctionWithTwoToManyMap	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL,row:SORT_TIES_AS_WRITTEN
+meta::relational::tests::projection::function::testSimpleRealFunction	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL,row:SORT_TIES_AS_WRITTEN
+meta::relational::tests::projection::functionvariables::testVariableReferenceInFilterWithSameNameAsThatInParentProject	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL
+meta::relational::tests::projection::functionvariables::testVariableReferenceInMapWithNestedFilter	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL
+meta::relational::tests::projection::functionvariables::testVariableReferenceInMapWithSameNameAsThatInParentProject	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL
+meta::relational::tests::projection::functionvariables::testVariableReferenceWithNestedFilterMultiple	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL
+meta::relational::tests::projection::qualifier::testDerivedWithFiltering	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL,row:SORT_TIES_AS_WRITTEN
+meta::relational::tests::projection::qualifier::testDerivedWithFilteringTwoProperties	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL,row:SORT_TIES_AS_WRITTEN
+meta::relational::tests::projection::qualifier::testQualifierWithFilteringAndParameters	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL,row:SORT_TIES_AS_WRITTEN
+meta::relational::tests::projection::qualifier::testSimpleDerived	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL,row:SORT_TIES_AS_WRITTEN
+meta::relational::tests::projection::simple::testAllOneSimpleProperty	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL,row:SORT_TIES_AS_WRITTEN
+meta::relational::tests::projection::simple::testAllOneSimplePropertyUsingOpenVariables	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL,row:SORT_TIES_AS_WRITTEN
+meta::relational::tests::projection::simple::testAllOneSimplePropertyUsingVariable	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL,row:SORT_TIES_AS_WRITTEN
+meta::relational::tests::projection::simple::testAllOneSimplePropertyUsingVariables	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL,row:SORT_TIES_AS_WRITTEN
+meta::relational::tests::projection::simple::testAllOneSimplePropertyWithColsFromFunction	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL,row:SORT_TIES_AS_WRITTEN
+meta::relational::tests::projection::simple::testAllTwoSimpleProperties	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL,row:SORT_TIES_AS_WRITTEN
+meta::relational::tests::projection::view::testViewAllOneSimpleProperty	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL
+meta::relational::tests::query::filter::exists::testDupsFilterNoProjection	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::query::filter::exists::testDupsFilterProject	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::query::filter::exists::testInExistsCombined	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::query::filter::exists::testNestedExistsOne	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::query::filter::exists::testNestedNotExists	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::query::filter::exists::testWithFilterGroupBy	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::query::filter::exists::testWithFilterGroupByNestedAssociation	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::query::filter::exists::testWithProjectGroupByRemoveDups	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::query::filter::exists::testWithProjectGroupByRemoveDupsTwo	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::query::filter::in::tempTable::testInExecutionWithTempTableAndQueryChainingAndChainConnection	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::query::filter::in::testContainsOnToManyProperty	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::query::filter::isolation::testIsolationOfCaseStmtTrueFalseFilters	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL
+meta::relational::tests::query::filter::isolation::testIsolationOfClassFiltersOperatingOnParametersReferencedInIf	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL
+meta::relational::tests::query::filter::multipleFilters::testFilterAfterFilter	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL
+meta::relational::tests::query::filter::multipleFilters::testFilterInWithJoin	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL
+meta::relational::tests::query::filter::multipleFilters::testMultipleFilters	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL
+meta::relational::tests::query::filter::or::testOrFilterWithTypeFilter	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL
+meta::relational::tests::query::function::concatenate::testConcatenateClass	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::query::function::testFilterUsingParseDecimalFunction	UNEXPLAINED	form:LoweringForms,rows,row:SUBSTRING_AS_GIVEN	the style's own parts write it: [form:LoweringForms, rows]
+meta::relational::tests::query::function::testFilterUsingParseIntegerFunction	EXPLAINED	rows,row:SUBSTRING_AS_GIVEN,row:TEXT_CAST_TO_INTEGER
+meta::relational::tests::query::function::testFilterUsingSubstringFunction	EXPLAINED	rows,row:SUBSTRING_AS_GIVEN
+meta::relational::tests::query::simple::testSQLComments	UNEXPLAINED	traceCell	the style's own parts write it: [traceCell]
+meta::relational::tests::query::sort::testSortByLambdaAndGraphFetchDeep	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::tds::sort::testDoubleSortAsc1	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL
+meta::relational::tests::tds::sort::testDoubleSortAsc1Chain	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL
+meta::relational::tests::tds::sort::testDoubleSortAsc1Helper	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL
+meta::relational::tests::tds::sort::testDoubleSortAsc2	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL
+meta::relational::tests::tds::sort::testDoubleSortAsc2Chain	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL
+meta::relational::tests::tds::sort::testDoubleSortAsc2Helper	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL
+meta::relational::tests::tds::sort::testDoubleSortDesc1Chain	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL
+meta::relational::tests::tds::sort::testDoubleSortDesc1Helper	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL
+meta::relational::tests::tds::sort::testDoubleSortDesc2Chain	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL
+meta::relational::tests::tds::sort::testDoubleSortDesc2Helper	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL
+meta::relational::tests::tds::sort::testDoubleSortMixed	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL
+meta::relational::tests::tds::sort::testDoubleSortMixedChain	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL
+meta::relational::tests::tds::sort::testSimpleSortAsc	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL
+meta::relational::tests::tds::sort::testSimpleSortAscHelper	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL
+meta::relational::tests::tds::sort::testSimpleSortAscWithPreval	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL
+meta::relational::tests::tds::sort::testSimpleSortDesc	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL
+meta::relational::tests::tds::sort::testSimpleSortDescHelper	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL
+meta::relational::tests::tds::tabletds::testSimpleSortAsc	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL
+meta::relational::tests::tds::tdsContains::testTDSContainsType1	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::tds::tdsContains::testTDSContainsType1Negation	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::tds::tdsContains::testTDSContainsType1NegationFurtherOps	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::tds::tdsContains::testTDSContainsType1NegationWithExtendedPrimitives	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::tests::tds::tdsProject::testDropAfterLimit	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL
+meta::relational::tests::tds::tdsProject::testFilterAfterLimit	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL
+meta::relational::tests::tds::tdsProject::testLimitAfterDrop	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL
+meta::relational::tests::tds::tdsProject::testLimitAfterSlice	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL
+meta::relational::tests::tds::tdsProject::testLimitAfterTake	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL
+meta::relational::tests::tds::tdsProject::testOptionalLimit_WithValue	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL
+meta::relational::tests::tds::tdsProject::testProjectWithColumnSubSet	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL
+meta::relational::tests::tds::tdsProject::testProjectWithColumnSubSetFunctions	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL
+meta::relational::tests::tds::tdsProject::testProjectWithColumnSubSetSQLTest	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL
+meta::relational::tests::tds::tdsProject::testSliceAfterLimit	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL
+meta::relational::tests::tds::tdsProject::testTakeAfterLimit	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL
+meta::relational::tests::tds::tdsRename::testRenameColumnsAfterGroupBy	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL
+meta::relational::tests::tds::tdsRestrict::testLowerProjectColsNotEliminatedWithSort	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL
+meta::relational::tests::tds::tdsRestrictDistinct::testRestrictDistinct_JoinCutDown_ColumnSpecs	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL
+meta::relational::tests::tds::tdsRestrictDistinct::testRestrictDistinct_JoinCutDown_PostTdsOperations	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL
+meta::relational::tests::tds::tdsRestrictDistinct::testRestrictDistinct_JoinCutDown_ProjectFunctions	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL
+meta::relational::tests::tds::tdsRestrictDistinct::testRestrictDistinct_NoOptimization_NotAfterProject	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL
+meta::relational::tests::tds::tdsRestrictDistinct::testRestrictDistinct_NoOptimization_NotRestrictFollowedByDistinct	EXPLAINED	rows,row:EMPTY_CELL_TEXT_AS_TDS_NULL
+meta::relational::validation::complex::validateComplexValidation1	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::validation::complex::validateComplexValidation2	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::validation::complex::validateComplexValidation3	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::validation::complex::validateComplexValidation8	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
+meta::relational::validation::showcase::standalone::validateAllConstraints	EXPLAINED	rows,row:FLOAT_TEXT_BY_CAST_OF_A_DOUBLE
+meta::relational::validation::showcase::standalone::validateAllConstraintsWithInnerJoinInFilter	EXPLAINED	rows,row:FLOAT_TEXT_BY_CAST_OF_A_DOUBLE
+meta::relational::validation::showcase::standalone::validateAllConstraintsWithPostTDSOperation2	EXPLAINED	rows,row:FLOAT_TEXT_BY_CAST_OF_A_DOUBLE

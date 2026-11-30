@@ -70,12 +70,12 @@ public final class DoorParityPins {
     public static String text(List<DoorParity.Result> results) {
         TreeSet<String> lines = new TreeSet<>();
         for (DoorParity.Result r : results) {
-            if (r.verdict() != DoorParity.Verdict.IDENTICAL) {
+            if (held(r.verdict()) || r.verdict() == DoorParity.Verdict.EXPLAINED) {
                 lines.add(r.line());
             }
         }
-        return "# DoorParity's pins (A10 of step 8): the counts, then each body that is not IDENTICAL; the UNEXPLAINED"
-                + " and OBSERVER_MOVED bodies are held\n" + "#" + summary(results) + "\n" + String.join("\n", lines)
+        return "# DoorParity's pins (A10 of step 8): the counts, then each EXPLAINED body with what explains it and each"
+                + " UNEXPLAINED and OBSERVER_MOVED body, which are held\n" + "#" + summary(results) + "\n" + String.join("\n", lines)
                 + "\n";
     }
 

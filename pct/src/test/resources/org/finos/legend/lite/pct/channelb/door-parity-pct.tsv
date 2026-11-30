@@ -1,4 +1,4 @@
-# DoorParity's pins (A10 of step 8): the counts, then each body that is not IDENTICAL; the UNEXPLAINED and OBSERVER_MOVED bodies are held
+# DoorParity's pins (A10 of step 8): the counts, then each EXPLAINED body with what explains it and each UNEXPLAINED and OBSERVER_MOVED body, which are held
 #bodies=1249	IDENTICAL=1226	FEWER=0	EXPLAINED=8	UNEXPLAINED=12	DOOR_REFUSES=0	PRODUCT_REFUSES=3	OBSERVER_MOVED=0
 meta::pure::functions::collection::tests::greatest::testGreatest_Date	EXPLAINED	rows,row:EXTREME_KEEPS_THE_FOLDS_TIE
 meta::pure::functions::collection::tests::greatest::testGreatest_Number	EXPLAINED	rows,row:EXTREME_KEEPS_THE_FOLDS_TIE
@@ -15,11 +15,8 @@ meta::pure::functions::relation::tests::exists::testExistsOnEmptyRelation	UNEXPL
 meta::pure::functions::relation::tests::exists::testExistsOnGroupedRelation	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
 meta::pure::functions::relation::tests::exists::testExistsSelfReferencing	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
 meta::pure::functions::relation::tests::exists::testExistsWithNestedIn	UNEXPLAINED	form:LoweringForms	the style's own parts write it: [form:LoweringForms]
-meta::pure::functions::string::tests::format::testFormatIntegerWithZeroPadding	PRODUCT_REFUSES		ModelException: format's %05d is legend-pure's text, the compatibility edge's: the product's format writes %s, %d, %f and %t{}
-meta::pure::functions::string::tests::format::testFormatRepr	PRODUCT_REFUSES		ModelException: format's %r is legend-pure's text, the compatibility edge's: the product's format writes %s, %d, %f and %t{}
 meta::pure::functions::string::tests::format::testSimpleFormatDate	UNEXPLAINED	form:DateTimeTexts	the style's own parts write it: [form:DateTimeTexts]
 meta::pure::functions::string::tests::toString::testDateTimeToString	UNEXPLAINED	form:DateTimeTexts	the style's own parts write it: [form:DateTimeTexts]
 meta::pure::functions::string::tests::toString::testDateTimeWithTimezoneToString	UNEXPLAINED	form:DateTimeTexts	the style's own parts write it: [form:DateTimeTexts]
 meta::pure::functions::string::tests::toString::testPairCollectionToString	UNEXPLAINED	form:ListTexts	the style's own parts write it: [form:ListTexts]
-meta::pure::functions::string::tests::toString::testPersonToString	PRODUCT_REFUSES		ModelException: toString of an instance is legend-pure's text, the compatibility edge's: the product writes an object by graph fetch
 meta::pure::functions::string::tests::toString::testSimpleDateToString	UNEXPLAINED	form:DateTimeTexts	the style's own parts write it: [form:DateTimeTexts]
