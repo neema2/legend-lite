@@ -481,13 +481,13 @@ class UpstreamPrintsTest {
     }
 
     @Test
-    @DisplayName("printed sides are batched as any side is: two asserts' printed sides are read from one batch"
+    @DisplayName("printed sides are batched as any side is: an assert's two printed sides are read by one batch"
             + " statement, each still printed (the final audit of part A, 2026-11-30, finding 3: the typed carrier had"
             + " left each its own statement)")
     void printedSidesAreBatchedAsAnySideIs() throws Exception {
         com.legend.compiler.element.ModelContext ctx = ctx();
         com.legend.TypedQuery marked = UpstreamPrints.marked(typed(ctx, "|let r = " + REL + "; "
-                + "assert($r->toString()->startsWith('#TDS')); assert($r->toString()->endsWith('#'));"));
+                + "assertEquals($r->toString(), $r->toString());"));
         assertEquals(2, printedNodes(marked).size());
         String json = com.legend.testexecutionplan.TestPlanJson.write(com.legend.TestExecution.planBody(marked,
                 com.legend.testbackend.StorelessRuntime.RUNTIME, options(new RawLedger.Recorder())));

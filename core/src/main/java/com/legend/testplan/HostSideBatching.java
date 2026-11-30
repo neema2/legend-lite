@@ -147,7 +147,7 @@ final class HostSideBatching {
      *  their types to {@code schema}), as its fused cells by the side's place in the base; the rest keep their own
      *  statements. A side a compatibility door took a print off is batched as its operand is, and stays printed: its
      *  operand read from the batch (until the print's typed carrier, 2026-11-30, it was; the final audit of part A,
-     *  finding 3, found the carrier had left each printed side its own statement). */
+     *  finding 3, found the carrier had left an assert's printed sides a statement each). */
     private static Map<Integer, Fused> columns(HostAsserts.Planned p, BodyDriver.ExecEnv env,
             List<HostSideBatch.BatchSide> sides,
             List<com.legend.compiler.element.type.Type.RelationType.Column> schema) {
