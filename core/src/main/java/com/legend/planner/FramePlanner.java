@@ -57,6 +57,15 @@ public final class FramePlanner {
             TypedSpec runChain, boolean relationRooted, boolean legendQuery, PlanEnv env) {
     }
 
+    /** A frame's chain planned bare, as a side reads it, with no session ({@link BodyPlanner#bare} over the frame's own
+     *  planning half): the lowering a frame's planned CTE takes on the walk's identity lane. The CTE is the test
+     *  planner's to make (testplan/FrameCtePlanner since step 9's S9, 2026-11-30); the lowering stays the planner's, and
+     *  this is its one entry, so {@code BodyPlanner.bare} stays the planner's own. */
+    public static Function<TypedSpec, BodyPlanner.@Nullable Bare> bareLowering(FrameChain fc, List<TypedSpec> letPrefix,
+            SpecCompiler specs) {
+        return chain -> BodyPlanner.bare(chain, letPrefix, specs, fc.env());
+    }
+
     /** Whether the frame {@code ec} binds is RELATION-rooted (its value a relation or a TDS: one TDS in its values
      *  envelope, the fact {@link FrameChain#relationRooted} carries), decided from the query lambda's typed root
      *  without building the chain (the test-is-the-product plan's M9b audit, F5: the body-class rule asks it of every

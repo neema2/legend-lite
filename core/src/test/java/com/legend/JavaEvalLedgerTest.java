@@ -1968,6 +1968,10 @@ class JavaEvalLedgerTest {
                             "EngineProjectAudience.java",
                             "EngineSubstitutes.java",
                             "EqualToJson.java",
+                            // 2026-11-30 (step 9's S10): the lineage-tree golden's two branches, out of the test
+                            // runner's AssertVerdicts to the compatibility door -- a text over the typed tree, nothing
+                            // evaluated
+                            "LineageTreeLines.java",
                             "PrintedSides.java",
                             "ReplayGates.java",
                             "ServiceTestRunner.java",

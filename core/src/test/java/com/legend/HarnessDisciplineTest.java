@@ -262,6 +262,10 @@ class HarnessDisciplineTest {
             // not a new site): the two sorts of a verdict side's JSON object keys (a MERGE's single-key pieces, an
             // object's key-value pairs), the plan's spelling, never a result's rows
             Map.entry("JsonKeyOrder.java", 2),
+            // FrameCtePlanner (2026-11-30, step 9's S9: the frame's CTE, classExtentRows with it, moved here from the
+            // planner -- a path move, not a new site): a select's distinct() accessor, carried into the extent's rows
+            // as the fold wrote it (no reordering of a result)
+            Map.entry("FrameCtePlanner.java", 1),
             // ScanOrder (2026-11-30, step 9's S10: moved from sql/ to the test planner, so this scan reads it now -- not
             // a new site): a select's distinct() accessor, read to decline the key over a DISTINCT root (set semantics:
             // no reordering of a result)

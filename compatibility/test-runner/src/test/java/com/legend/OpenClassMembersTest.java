@@ -277,7 +277,7 @@ class OpenClassMembersTest {
         // every row names one member: a method or constructor by its signature, a field by its name (2026-11-17, after
         // the merge of C5 step A: lowering.ReprParts is listed by member too, so the rule is every owner's, not two)
         List<String> wide = new ArrayList<>();
-        for (String key : ArchitectureTest.PLANNER_ENTRIES.keySet()) {
+        for (String key : SystemArchitectureTest.ALL_PLANNER_ENTRIES.keySet()) {
             if (!key.matches("[\\w.$]+#(?:[\\w<>$]+\\(.*\\)|[A-Za-z_$][\\w$]*)") || key.endsWith("#*")) {
                 wide.add(key);
             }
@@ -297,7 +297,7 @@ class OpenClassMembersTest {
                             .collect(Collectors.joining(", ", "(", ")"));
                 }
                 String key = ArchitectureTest.entryKey(a);
-                if (!key.equals(own) || !ArchitectureTest.PLANNER_ENTRIES.getOrDefault(own, Set.of())
+                if (!key.equals(own) || !SystemArchitectureTest.ALL_PLANNER_ENTRIES.getOrDefault(own, Set.of())
                         .contains(ArchitectureTest.callerOf(a))) {
                     unlisted.add(c.getName() + " -> " + own + " (keyed " + key + ")");
                 }

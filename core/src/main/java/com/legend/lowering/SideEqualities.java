@@ -909,11 +909,6 @@ public final class SideEqualities {
     // (perElement, a quantified equality's verdict element by element: the test planner's since step 9's S10, 2026-11-30,
     // testplan/VerdictSql -- the elements' comparison is the product's, AssertConditions.judgedPairs)
 
-    private static @com.legend.base.Nullable SqlType fieldOf(SqlType.Struct struct, String name) {
-        return struct.fields().stream().filter(f -> f.name().equals(name)).map(SqlType.Struct.Field::type).findFirst()
-                .orElse(null);
-    }
-
     public static SqlSource cross(SqlSource left, SqlSource right) {
         return new SqlSource.Join(left, right, SqlSource.Join.Kind.CROSS, null);
     }

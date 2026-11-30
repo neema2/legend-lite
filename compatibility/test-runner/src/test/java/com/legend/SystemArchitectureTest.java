@@ -26,6 +26,191 @@ import static com.legend.ArchitectureTest.*;
 @Tag("guardrail")
 class SystemArchitectureTest {
 
+    /** THE PLANNERS' LISTED ENTRIES REACHED BY THE TEST RUNNER AND COMPATIBILITY (step 9's S6, count 8, 2026-11-30): the
+     *  rows of {@code ArchitectureTest.PLANNER_ENTRIES} whose callers are the test runner's (the test door, the test
+     *  body's options, the decision probe) or compatibility's (the SQL-text arm's facade), moved from the core's list with
+     *  their dated notes -- a path move. {@link #ALL_PLANNER_ENTRIES} is the two lists as one. */
+    static final java.util.Map<String, java.util.Set<String>> SYSTEM_PLANNER_ENTRIES = entries(
+            // the test door, from the root's TestExecution: a test body's plan, and its facts (C5-J item 2, 2026-11-15:
+            // the facts a runner reads before a body is planned, the record the body's plan carries)
+            "testplan.TestPlanner#plan(com.legend.TypedQuery, java.lang.String, com.legend.testplan.PlanningOptions)",
+            "com.legend.TestExecution",
+            "testplan.TestPlanner#facts(com.legend.TypedQuery)", "com.legend.TestExecution",
+            // the effect scan (2026-11-30, step 9's S9: Compiler#hasStatementEffects moved to the test door, the scan the
+            // test planner's ProgramFacts) -- the test door's one planning call, as the Compiler's row was
+            "testplan.ProgramFacts#statementEffects(com.legend.protocol.spec.ValueSpecification, "
+                    + "com.legend.compiler.element.ModelContext)",
+            "com.legend.TestExecution",
+            // the scan order's stabilizer (2026-11-30, step 9's S10: sql.ScanOrder moved to the test planner, its rewrite
+            // a test's, never the product's) -- the harness's stable scan order applies it to the plan it re-renders, as
+            // it did when the class was the core's sql package's (no row then: sql is no planner package)
+            "testplan.ScanOrder#stabilize(com.legend.sql.SqlQuery, java.util.Set)", "com.legend.edge.StableScanOrder",
+            // W9's judge half, S2c (2026-11-16; the orchestrator's ruling (b), one facade, one row): the engine-text arm
+            // is the edge's (edge.SqlTextVerdicts), and every read it makes of the test planner, the planner or the
+            // lowering is the facade's (testplan.EngineTextPlanning), each of its members admitted (until 2026-11-17) by one row --
+            // S2b's EngineTestText#arm allowance gone with the arm's move (docs/records/e-java-w9-judge-half-2026-11-16.md)
+            // C4 (2026-11-17, the orchestrator's ruling (b)): the hook's routing gates moved to the edge's
+            // implementation, EdgeEngineTestText, which reads the test planner through the same facade.
+            // Its members LISTED, no "#*" (2026-11-17, the GUARD stream's C.4; the edge audit's C.4 and the
+            // orchestrator's step-A ruling, "one named facade, members listed, no #*"): a member the edge newly reaches
+            // is a row here, by its full signature and callers; OpenClassMembersTest pins the facade's whole member set
+            // (active, defer, planSide, scalarRow, both textEquals, verdictBatch and why: the edge's engine-text rows
+            // under the database judge, deleted with its appeal path -- A4 of the compatibility program, stage A
+            // ratified by the user 2026-11-19; moved down by the user's ruling of 2026-11-19 ~20:45 ("Approved to move
+            // guards down"))
+            "testplan.EngineTextPlanning#appeal(com.legend.testplan.BodyDriver$ExecEnv, "
+                    + "java.util.function.IntFunction)",
+            "com.legend.edge.SqlTextVerdicts",
+            // 11 forwarders gone with train 16 b836ff636f (2026-11-18, re-measured by the GUARD stream): F's J40 census
+            // (e92c465d: SqlTextInputs to the edge, boundContext to edge.RuntimeContexts -- boundContext, sqlTextInputs,
+            // query, mapping, dialect, runtime) and E-Java's J40 (185d54a494: the referee's ReplayGates computed by the
+            // edge -- replayFacts, noReplayGates, extentSubset, ordered, sortKeys)
+            "testplan.EngineTextPlanning#appealOn(com.legend.testplan.BodyDriver$ExecEnv)",
+            "com.legend.edge.SqlTextVerdicts",
+            // the replay referee's database (2026-11-30, step 9's S7: database.Databases.REPLAY_REFEREE until then, a
+            // product constant outside the planners; the test runner's since, where the referee's copy of a seed is made):
+            // the SQL-text arm reads it to name the database its ledger is spelt in -- a NEW reach of the harness's edge
+            // class into the test planner (it read the core's database.Databases before), through a constant the test
+            // planner owns (the audit of 2026-11-30's nit c)
+            "testplan.RefereeCopy#DATABASE", "com.legend.edge.SqlTextVerdicts",
+            "testplan.EngineTextPlanning#ask(com.legend.compiler.spec.typed.TypedSpec, boolean, boolean, "
+                    + "com.legend.testplan.AssertVerdicts$SpliceHook)",
+            "com.legend.edge.SqlTextVerdicts",
+            "testplan.EngineTextPlanning#ask(com.legend.compiler.spec.typed.TypedSpec, boolean, boolean, "
+                    + "com.legend.testplan.AssertVerdicts$SpliceHook, com.legend.testplan.BodyDriver$ExecEnv)",
+            "com.legend.edge.SqlTextVerdicts",
+            "testplan.EngineTextPlanning#bare(com.legend.testplan.TextAsk)",
+            "com.legend.edge.EdgeEngineTestText com.legend.edge.SqlTextVerdicts",
+            "testplan.EngineTextPlanning#calleeFqn(com.legend.compiler.spec.typed.TypedSpec)",
+            "com.legend.edge.EdgeEngineTestText com.legend.edge.SqlTextVerdicts",
+            "testplan.EngineTextPlanning#check(java.util.List, com.legend.testexecutionplan.HostJudgment)",
+            "com.legend.edge.SqlTextVerdicts",
+            "testplan.EngineTextPlanning#collector(com.legend.testplan.BodyDriver$ExecEnv)",
+            "com.legend.edge.SqlTextVerdicts",
+            "testplan.EngineTextPlanning#ctx(com.legend.testplan.BodyDriver$ExecEnv)",
+            "com.legend.edge.SqlTextVerdicts",
+            "testplan.EngineTextPlanning#enumsOf(com.legend.compiler.element.ModelContext, java.lang.String, "
+                    + "java.lang.String, com.legend.testexecutionplan.SideShape)",
+            "com.legend.edge.SqlTextVerdicts",
+            "testplan.EngineTextPlanning#env(com.legend.testplan.TextAsk)", "com.legend.edge.SqlTextVerdicts",
+            "testplan.EngineTextPlanning#evalSide(com.legend.compiler.spec.typed.TypedSpec, java.util.List, "
+                    + "com.legend.compiler.spec.SpecCompiler, com.legend.testplan.BodyDriver$ExecEnv, boolean, "
+                    + "boolean, com.legend.testplan.AssertVerdicts$SpliceHook)",
+            "com.legend.edge.SqlTextVerdicts",
+            "testplan.EngineTextPlanning#frame(com.legend.testplan.BodyDriver$ExecEnv)",
+            "com.legend.edge.SqlTextVerdicts",
+            "testplan.EngineTextPlanning#hook(com.legend.testplan.TextAsk)", "com.legend.edge.SqlTextVerdicts",
+            "testplan.EngineTextPlanning#inZone(java.lang.String, java.lang.String)", "com.legend.edge.SqlTextVerdicts",
+            "testplan.EngineTextPlanning#isoTimestamp(com.legend.values.PureDateLiteral)",
+            "com.legend.edge.SqlTextVerdicts",
+            // the appeal asked of the style, never the judging rules (E-Java's c732a61c4, train 18, 2026-11-18: the
+            // orchestrator's ruling -- EngineTextPlanning#judgingRules replaced by the facade's style forwarder, its one
+            // edge caller SqlTextVerdicts.appeals; the rules deleted whole, 070c4ea3e)
+            "testplan.EngineTextPlanning#style(com.legend.testplan.BodyDriver$ExecEnv)",
+            "com.legend.edge.SqlTextVerdicts",
+            "testplan.EngineTextPlanning#judgment(com.legend.testplan.HostSides$Check)",
+            "com.legend.edge.EdgeEngineTestText",
+            "testplan.EngineTextPlanning#letPrefix(com.legend.testplan.TextAsk)",
+            "com.legend.edge.EdgeEngineTestText com.legend.edge.SqlTextVerdicts",
+            "testplan.EngineTextPlanning#marking(com.legend.testplan.BodyDriver$ExecEnv, java.lang.String, "
+                    + "boolean)",
+            "com.legend.edge.SqlTextVerdicts",
+            // (EngineTextPlanning#notAConstantError: deleted 2026-11-18 by E-Java's train-17 item 5, 645c3e4464 -- the
+            // refusal of a text side that is no constant is the edge collector's, edge.NotAConstant)
+            "testplan.EngineTextPlanning#planned(com.legend.testplan.HostSides$Check)",
+            "com.legend.edge.SqlTextVerdicts",
+            "testplan.EngineTextPlanning#plannedSide(com.legend.compiler.spec.typed.TypedSpec, java.util.List, "
+                    + "com.legend.compiler.spec.SpecCompiler, com.legend.testplan.BodyDriver$ExecEnv, boolean, "
+                    + "boolean, com.legend.testplan.AssertVerdicts$SpliceHook)",
+            "com.legend.edge.SqlTextVerdicts",
+            "testplan.EngineTextPlanning#restoreMarking(com.legend.testplan.BodyDriver$ExecEnv, java.lang.String)",
+            "com.legend.edge.SqlTextVerdicts",
+            "testplan.EngineTextPlanning#shapeOf(com.legend.testplan.JudgePlans$PlannedSide, "
+                    + "com.legend.database.PlanStyle)",
+            "com.legend.edge.SqlTextVerdicts",
+            "testplan.EngineTextPlanning#side(com.legend.testplan.JudgePlans$PlannedSide)",
+            "com.legend.edge.SqlTextVerdicts",
+            "testplan.EngineTextPlanning#specs(com.legend.testplan.TextAsk)",
+            "com.legend.edge.EdgeEngineTestText com.legend.edge.SqlTextVerdicts",
+            "testplan.EngineTextPlanning#splice(com.legend.testplan.AssertVerdicts$SpliceHook, "
+                    + "com.legend.compiler.spec.typed.TypedSpec, java.util.Set)",
+            "com.legend.edge.SqlTextVerdicts",
+            "testplan.EngineTextPlanning#tableReplace(com.legend.testplan.BodyDriver$ExecEnv)",
+            "com.legend.edge.SqlTextVerdicts",
+            "testplan.EngineTextPlanning#target(com.legend.testplan.BodyDriver$ExecEnv)",
+            "com.legend.edge.SqlTextVerdicts",
+            "testplan.EngineTextPlanning#unpagedRead(com.legend.compiler.spec.typed.TypedSpec)",
+            "com.legend.edge.SqlTextVerdicts",
+            "testplan.EngineTextPlanning#values(com.legend.testplan.JudgePlans$PlannedSide)",
+            "com.legend.edge.SqlTextVerdicts",
+            "testplan.EngineTextPlanning#withCollector(com.legend.testplan.BodyDriver$ExecEnv, "
+                    + "com.legend.testplan.TextCollector)",
+            "com.legend.edge.SqlTextVerdicts",
+            "testplan.EngineTextPlanning#withFrame(com.legend.testplan.BodyDriver$ExecEnv, "
+                    + "com.legend.compiler.spec.typed.ExecutionContext)",
+            "com.legend.edge.SqlTextVerdicts",
+            "testplan.EngineTextPlanning#withOwnLets(com.legend.testplan.BodyDriver$ExecEnv)",
+            "com.legend.edge.SqlTextVerdicts",
+            "testplan.EngineTextPlanning#withTableReplace(com.legend.testplan.BodyDriver$ExecEnv, java.util.Map)",
+            "com.legend.edge.SqlTextVerdicts",
+            // (census J29's legend-pure words of the database judge's failures, the edge's UpstreamVerdictWords, and the
+            // product parts it read -- VerdictSql#represented, gone at item 3's S0, and VerdictSql#quoted: gone from this
+            // census 2026-11-21, item 3's S3, a shrink, with UpstreamVerdictWords)
+            // (VerdictWords$Reads#CANONS until 2026-11-18, then VerdictReads#CANONS -- the enum left the two-form kind
+            // for its own type, the GUARD stream's re-cut on train 15 1931d419b1 -- deleted with legend-pure's canon
+            // reading in A4 of the compatibility program, stage A ratified by the user 2026-11-19; moved down by the
+            // user's ruling of 2026-11-19 ~20:45 ("Approved to move guards down"): the database judge reads no
+            // compatibility audience's canons, the host judge being the only judge in compatibility)
+            // the test door's options, from the root's ExecuteOptions: planning's half, a record of closed words (its
+            // PlanStyle parameter 2026-11-15, phase D's D1.0, merged with main's #101 in ca5c4338f9; dated 2026-11-17 by
+            // the GUARD stream's C.13-CI, which found the row changed with no note)
+            "testplan.PlanningOptions#<init>(com.legend.testexecutionplan.Edge, com.legend.executionplan.DataStores, "
+                    + "java.util.Set, com.legend.testplan.PlanningOptions$JudgeMode, "
+                    + "java.util.Set, com.legend.database.PlanStyle)",
+            "com.legend.ExecuteOptions",
+            // phase D's D1.0 (merged 2026-11-15): the test door's plan style, the product's or the edge's
+            "testplan.PlanningOptions#withStyle(com.legend.database.PlanStyle)", "com.legend.ExecuteOptions",
+            "testplan.PlanningOptions#edge()", "com.legend.ExecuteOptions",
+            "testplan.PlanningOptions#judgeMode()", "com.legend.ExecuteOptions",
+            // (testplan.PlanningOptions#judgingRules() gone 2026-11-18, train 17: the judging rules deleted)
+            // testplan.PlanningOptions#rules(boolean) from ExecuteOptions gone (2026-11-17, census C1: the edge hook names
+            // its run's rules, Edge.rules())
+            // (testplan.PlanningOptions#withEngineCompat(boolean) gone 2026-11-17, census C1: the rules are the edge
+            // hook's, Edge.rules())
+            "testplan.PlanningOptions#withFeatures(java.util.Set)", "com.legend.ExecuteOptions",
+            "testplan.PlanningOptions#withJudgeMode(com.legend.testplan.PlanningOptions$JudgeMode)",
+            "com.legend.ExecuteOptions",
+            "testplan.PlanningOptions#withOptions(java.util.Set)", "com.legend.ExecuteOptions",
+            "testplan.PlanningOptions$JudgeMode#HOST", "com.legend.ExecuteOptions",
+            "lowering.PlatformRegistrations#current()", "com.legend.probe.Shadow"   // the core's caller (com.legend.Compiler) is the core's row);
+
+    /** The core's rows and the system's, by entry, their callers joined: what every module's classes may reach. */
+    static final java.util.Map<String, java.util.Set<String>> ALL_PLANNER_ENTRIES = joined(PLANNER_ENTRIES,
+            SYSTEM_PLANNER_ENTRIES);
+
+    private static java.util.Map<String, java.util.Set<String>> joined(java.util.Map<String, java.util.Set<String>> a,
+            java.util.Map<String, java.util.Set<String>> b) {
+        java.util.Map<String, java.util.Set<String>> out = new java.util.TreeMap<>();
+        a.forEach((k, v) -> out.computeIfAbsent(k, x -> new java.util.TreeSet<>()).addAll(v));
+        b.forEach((k, v) -> out.computeIfAbsent(k, x -> new java.util.TreeSet<>()).addAll(v));
+        out.replaceAll((k, v) -> java.util.Set.copyOf(v));
+        return java.util.Collections.unmodifiableMap(out);
+    }
+
+    /** {@code ArchitectureTest.PLANNER_ENTRIES_ONLY} over {@link #ALL_PLANNER_ENTRIES}: the same rule, every module's
+     *  rows. */
+    static final com.tngtech.archunit.lang.ArchRule SYSTEM_PLANNER_ENTRIES_ONLY = noClasses()
+            .that(com.tngtech.archunit.base.DescribedPredicate.describe("are outside the planners",
+                    (com.tngtech.archunit.core.domain.JavaClass c) -> !plannersPackage(c.getPackageName())))
+            .should().accessTargetWhere(com.tngtech.archunit.base.DescribedPredicate.describe(
+                    "a member of the planner, the test planner or the lowering not listed in PLANNER_ENTRIES for its"
+                            + " caller, by its full signature",
+                    (com.tngtech.archunit.core.domain.JavaAccess<?> a) -> plannersPackage(a.getTargetOwner().getPackageName())
+                            && !ALL_PLANNER_ENTRIES.getOrDefault(entryKey(a), java.util.Set.of()).contains(callerOf(a))))
+            .as("J1 (2026-11-14), T3 (2026-11-14): the planners are reached from outside by their listed entry points"
+                    + " alone, each by its full signature from its listed callers (every module's)");
+
+
     /** One class of every product library (`tools/deps/core-layers.txt`, plus `:duckdb_load`), by library. */
     static final java.util.Map<String, String> PRODUCT_LIBRARIES = java.util.Map.ofEntries(
             java.util.Map.entry("spi", "com.legend.spi.ElementSink"),
@@ -332,14 +517,14 @@ class SystemArchitectureTest {
      */
     @Test
     void thePlannersAreReachedByTheirListedEntriesAlone() {
-        PLANNER_ENTRIES_ONLY.check(CORE_PROD_CLASSES);
+        SYSTEM_PLANNER_ENTRIES_ONLY.check(CORE_PROD_CLASSES);
     }
 
     /** {@link #thePlannersAreReachedByTheirListedEntriesAlone} over the hosts' doors as well (//wasm:boundary,
      *  //wasm:tab, //native:entry). */
     @Test
     void theHostsDoorsReachThePlannersByTheirListedEntriesAlone() {
-        PLANNER_ENTRIES_ONLY.check(coreAndTheHostsDoors());
+        SYSTEM_PLANNER_ENTRIES_ONLY.check(coreAndTheHostsDoors());
     }
 
     /** {@link #PLANNER_ENTRIES} is what core's classes and the hosts' doors reach, exactly: no entry unlisted (as
@@ -347,10 +532,9 @@ class SystemArchitectureTest {
      *  final fix round's T3, 2026-11-14), so the list shrinks as the entries go. */
     @Test
     void thePlannerEntriesAreTheMeasuredOnesExactly() {
-        org.junit.jupiter.api.Assertions.assertEquals(PLANNER_ENTRIES, reachedEntries(coreAndTheHostsDoors()));
+        org.junit.jupiter.api.Assertions.assertEquals(ALL_PLANNER_ENTRIES, reachedEntries(coreAndTheHostsDoors()));
     }
 
-    /** Whether {@code packageName} is the planner's, the test planner's or the lowering's, or a subpackage of one. */
     /** The classes named {@code names}, and the classes nested in one, by name: what {@code belongToAnyOf} matches,
      *  for a class a core guard names without compiling against it (step 9's S6, count 8, 2026-11-30: the test
      *  runner's and compatibility's classes, judged in the jars a rule imports, never on the core tests' classpath). */

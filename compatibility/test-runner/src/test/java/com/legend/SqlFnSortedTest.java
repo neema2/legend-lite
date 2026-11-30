@@ -219,12 +219,13 @@ class SqlFnSortedTest {
             // 2026-11-25 on H2's lateral): the conjuncts a lateral's filter is split into are joined again by AND, for
             // the join's ON and for what stays inside -- a shape rearranged, nothing computed
             Map.entry("AND", Set.of(
+                    "com.legend.testplan.CanonWrapSql",   // 2026-11-30, step 9's S10: the canon wrap (wrapWithCanon and its kin) moved from lowering.CanonicalRenderSql to the test planner, a path move
                     "com.legend.lowering.EqNot",   // 2026-11-29, phase 3: != and not(==) moved whole from NullSemantics to the equality classes
                     "com.legend.lowering.EqSame", "com.legend.lowering.EqTagged",   // 2026-11-29, the clean equality (lowering/Eq*): the product's one comparison rule's own classes write it -- the plan of that day, phase 0; the old writers leave as phases 2 and 3 delete them
                     "com.legend.lowering.SideEqualities",   // 2026-11-27, the edition program's step 6: the judge's comparison of two sides is the product's equality, moved from VerdictSql as it stood
                     "com.legend.sql.dialect.CorrelatedFiltersAsJoins",
                     "com.legend.sql.dialect.SameValuesForm",
-                    "com.legend.lowering.CalendarAgg", "com.legend.lowering.CanonicalRenderSql",
+                    "com.legend.lowering.CalendarAgg",
                     "com.legend.lowering.CollectionLanes", "com.legend.sql.ExistsJoins",
                     "com.legend.lowering.Fold", "com.legend.lowering.GraphAggDecorrelate",
                     "com.legend.lowering.KeyedCounts", "com.legend.lowering.Lowerer",
@@ -243,6 +244,7 @@ class SqlFnSortedTest {
             // comparison of two types that can never be equal still evaluates both its sides, so a side that raises still
             // raises as Pure says (Equalities.neverEqualButEvaluated: each side's text behind a different letter, compared)
             Map.entry("COALESCE", Set.of(
+                    "com.legend.testplan.CanonWrapSql",   // 2026-11-30, step 9's S10: the canon wrap (wrapWithCanon and its kin) moved from lowering.CanonicalRenderSql to the test planner, a path move
                     "com.legend.lowering.EqMember",   // 2026-11-29, phase 3: contains, in and indexOf moved whole from Scalars to the equality classes
                     "com.legend.lowering.EqOverRows",   // 2026-11-29: one value against a list bound from rows (oneBesideAList), moved from SideEqualities
                     "com.legend.lowering.EqForm", "com.legend.lowering.EqSame", "com.legend.lowering.EqTagged",   // 2026-11-29, the clean equality (lowering/Eq*): the product's one comparison rule's own classes write it -- the plan of that day, phase 0; the old writers leave as phases 2 and 3 delete them
@@ -263,6 +265,7 @@ class SqlFnSortedTest {
                     "com.legend.sql.dialect.CheckedDefectsToLists", "com.legend.sql.dialect.FoldToListReduce",
                     "com.legend.testdatagen.TestDataPlanner")),
             Map.entry("CONCAT", Set.of(
+                    "com.legend.testplan.CanonWrapSql",   // 2026-11-30, step 9's S10: the canon wrap (wrapWithCanon and its kin) moved from lowering.CanonicalRenderSql to the test planner, a path move
                     "com.legend.lowering.Equalities",   // 2026-11-27, step 6: see COALESCE above
                     "com.legend.lowering.SideEqualities",   // 2026-11-27, the edition program's step 6: the judge's comparison of two sides is the product's equality, moved from VerdictSql as it stood
                     "com.legend.lowering.AsorReaders", "com.legend.lowering.CanonicalRenderSql",
@@ -289,6 +292,7 @@ class SqlFnSortedTest {
             // compatibility doors' comparison rules are one file; the equality a built date's written precision
             // writes (a text against a literal's text) moved there from Equalities as it stood, no SQL changed
             Map.entry("EQUAL", Set.of(
+                    "com.legend.testplan.CanonWrapSql",   // 2026-11-30, step 9's S10: the canon wrap (wrapWithCanon and its kin) moved from lowering.CanonicalRenderSql to the test planner, a path move
                     "com.legend.lowering.EqEnum",   // 2026-11-29, phase 3: moved to the equality classes (EqEnum from EnumSourceValues; hasSameElements of run-time-typed lists to EqTagged)
                     "com.legend.lowering.EqDistinct",   // 2026-11-29, phase 3: the list rules that decide which values are the same one moved to the equality classes
                     "com.legend.lowering.EqNot",   // 2026-11-29, phase 3: != and not(==) moved whole from NullSemantics to the equality classes
@@ -324,12 +328,13 @@ class SqlFnSortedTest {
             // pass that read the product's node to write legend-engine's cast in its place, edge.PurePrintForms, is
             // deleted; the product's lowering.LiteralSpelling writes it alone)
             Map.entry("GREATER", Set.of(
+                    "com.legend.testplan.CanonWrapSql",   // 2026-11-30, step 9's S10: the canon wrap (wrapWithCanon and its kin) moved from lowering.CanonicalRenderSql to the test planner, a path move
                     // (2026-11-29, a shrink: VerdictSql writes no GREATER -- assertNotEmpty over a graph reads the product's isEmpty, the checker's count of root objects deleted)
                     "com.legend.lowering.EqMember",   // 2026-11-29, phase 3: contains, in and indexOf moved whole from Scalars to the equality classes
                     "com.legend.lowering.EqTagged",   // 2026-11-29, the clean equality (lowering/Eq*): the product's one comparison rule's own classes write it -- the plan of that day, phase 0; the old writers leave as phases 2 and 3 delete them
                     "com.legend.lowering.SideEqualities",   // 2026-11-27, the edition program's step 6: the judge's comparison of two sides is the product's equality, moved from VerdictSql as it stood
                     "com.legend.lowering.ProductRelationText",   // 2026-11-25, B2b S5a: lite's relation toString
-                    "com.legend.lowering.CalendarAgg", "com.legend.lowering.CanonicalRenderSql",
+                    "com.legend.lowering.CalendarAgg",
                     "com.legend.lowering.CollectionLanes", "com.legend.lowering.DateCtorRule",
                     "com.legend.lowering.DateShifts", "com.legend.lowering.Dedup", "com.legend.lowering.KeyedCounts",
                     "com.legend.lowering.ListEncodings",
@@ -369,6 +374,7 @@ class SqlFnSortedTest {
             // IS_NULL: + lowering.AsWritten (2026-11-28, step 6B's slice 7, as EQUAL above): a door's equality against
             // the written [] is the other side's absence, a line that stood in the shared equality rule
             Map.entry("IS_NULL", Set.of(
+                    "com.legend.testplan.CanonWrapSql",   // 2026-11-30, step 9's S10: the canon wrap (wrapWithCanon and its kin) moved from lowering.CanonicalRenderSql to the test planner, a path move
                     "com.legend.lowering.EqNot",   // 2026-11-29, phase 3: != and not(==) moved whole from NullSemantics to the equality classes
                     "com.legend.lowering.EqOverRows",   // 2026-11-29: one value against a list of Decimals bound from rows (oneBesideAList)
                     "com.legend.lowering.AsWritten",
@@ -769,6 +775,7 @@ class SqlFnSortedTest {
                     "com.legend.sql.dialect.CarrierStrategies", "com.legend.sql.dialect.QuantileOrder",
                     "com.legend.sql.dialect.SameValuesForm", "com.legend.testdatagen.TestDataPlanner")),
             Map.entry("MIN", Set.of(
+                    "com.legend.testplan.VerdictSql",   // 2026-11-30, step 9's S10: a quantified equality's verdict element by element (perElement) moved from lowering.SideEqualities to the test planner, a path move
                     "com.legend.lowering.SideEqualities",   // 2026-11-27, the edition program's step 6: the judge's comparison of two sides is the product's equality, moved from VerdictSql as it stood
                     "com.legend.lowering.Aggregates", "com.legend.lowering.Scalars",
                     // (lowering.VerdictSql: gone 2026-11-28, a shrink -- a side's one value is read by SideEqualities.single)

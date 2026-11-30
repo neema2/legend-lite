@@ -1148,6 +1148,9 @@ class PlannerSurfaceTest {
             Map.entry("TestExecution#planBody(TypedQuery, String, ExecuteOptions)", List.of(LAMBDA, NAME, OPTION)),
             // a test body's facts, data, before it is planned (C5-J item 2, 2026-11-15): the record its plan carries
             Map.entry("TestExecution#facts(TypedQuery)", List.of(LAMBDA)),
+            // whether a body's statements carry effects (2026-11-30, step 9's S9: Compiler#hasStatementEffects moved to
+            // the test door, the test planner's ProgramFacts.statementEffects): its kinds as the Compiler row's were
+            Map.entry("TestExecution#statementEffects(ValueSpecification, ModelContext)", List.of(LAMBDA, MODEL)),
             Map.entry("TestExecution#runProgram(TypedQuery, String, SessionSource, AssertListener, EdgeRun,"
                     + " ExecuteOptions)", List.of(LAMBDA, NAME, SESSION, CALLBACK, CALLBACK, OPTION)),
             Map.entry("TestExecution#runProgram(TypedQuery, String, SessionSource, AssertListener, EdgeRun,"
@@ -1259,6 +1262,8 @@ class PlannerSurfaceTest {
             Map.entry("TestExecution#planBody(TypedQuery, String, ExecuteOptions)", QueryRoad.TEST_ROAD),
             // it reads facts of the body and plans nothing (C5-J item 2, 2026-11-15)
             Map.entry("TestExecution#facts(TypedQuery)", QueryRoad.PLANS_NOTHING),
+            // the effect scan reads the body and plans nothing (2026-11-30, step 9's S9: the Compiler row's road)
+            Map.entry("TestExecution#statementEffects(ValueSpecification, ModelContext)", QueryRoad.PLANS_NOTHING),
             Map.entry("TestExecution#runProgram(TypedQuery, String, SessionSource, AssertListener, EdgeRun,"
                     + " ExecuteOptions)", QueryRoad.TEST_ROAD),
             Map.entry("TestExecution#runProgram(TypedQuery, String, SessionSource, AssertListener, EdgeRun,"

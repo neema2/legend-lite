@@ -107,11 +107,42 @@ COMPAT_GUARD_SRCS = [
     "src/test/java/com/legend/planner/PlantedEdgeReach.java",
 ]
 
+# The core's ArchitectureTest rules that hold of every class whatever its module: run again here, over every module's
+# jars, as they ran in //core:guardrails_edge (step 9's S6, count 8, 2026-11-30). The core's run reads the core alone.
+GENERIC_ARCHITECTURE_RULES = [
+    "cachesAreFunneledToContentAddressedStore",
+    "callsAreBuiltOnlyByTheBuilder",
+    "coreModuleHasNoDependenciesOnEngine",
+    "coreModuleHasNoUtilPackage",
+    "javaSqlIsFunnelledToTheCharteredSeam",
+    "jdbcSendsAtOneChokePoint",
+    "lexerIsPrivateToTheParser",
+    "noJdbcTypeInAPublicSignatureOutsideTheSeam",
+    "noProductClassReachesTheEdge",
+    "noThreadLocalState",
+    "onlyCheckedSitesMakeATemporalLiteral",
+    "onlyTheLoadPlannerMakesALoad",
+    "onlyThePlannersMakersMakeALoadStep",
+    "onlyThePlansReadersMintPlannedSql",
+    "onlyTheSeamMakesSessions",
+    "opaqueCarrierIsLockedToTheOverlaySeam",
+    "opaqueRecordIsLockedToTheOverlaySeam",
+    "packageDependenciesAreAcyclic",
+    "parseMachineryIsUsedOnlyWhereSanctioned",
+    "rawSqlSourceIsConstructedOnlyAtTheCharteredSeam",
+    "staticFieldsAreFinal",
+    "textTheTabWritesDifferentlyIsWrittenPortably",
+    "theMongoDbDriverSendsAtOneChokePoint",
+    "theProductBorrowsNoConnection",
+    "theRunnerIsTheOneCallerOfTheSessionsStatements",
+    "typedNodesAreMintedOnlyByCompilerLayers",
+    "upstreamJavaNeverEntersCore",
+]
+
 def compat_guard_classes():
     """The system guards' classes (each COMPAT_GUARD_SRCS file named *Test), as --select-class arguments, and the core's
-    ArchitectureTest, run here over every module's jars too (its generic rules judge the test runner and compatibility as
-    they judged them in //core:guardrails_edge)."""
-    out = ["--select-class=com.legend.ArchitectureTest"]
+    ArchitectureTest's generic rules (GENERIC_ARCHITECTURE_RULES), by method."""
+    out = ["--select-method=com.legend.ArchitectureTest#" + m for m in GENERIC_ARCHITECTURE_RULES]
     for src in COMPAT_GUARD_SRCS:
         name = src[len("src/test/java/"):-len(".java")].replace("/", ".")
         if name.endswith("Test"):

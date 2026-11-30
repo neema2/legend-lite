@@ -39,11 +39,11 @@ public final class FrameCtePlanner {
      *  preparation's system route and answered kinds are the planner's since 2026-10-31; the body driver planned it
      *  until then). */
     public static FramePlanner.Cte cte(FramePlanner.FrameChain fc, List<TypedSpec> letPrefix, SpecCompiler specs) {
-        return cte(fc, specs, chain -> com.legend.planner.BodyPlanner.bare(chain, letPrefix, specs, fc.env()));
+        return cte(fc, specs, FramePlanner.bareLowering(fc, letPrefix, specs));
     }
 
     /** {@link #cte} with the frame's chain planned by {@code lower} (null: answered with no plan, so pasted): the
-     *  walk's identity lane ({@code com.legend.planner.BodyPlanner.bare}), or the product's configuration on its program road (the
+     *  walk's identity lane ({@link FramePlanner#bareLowering}), or the product's configuration on its program road (the
      *  test-is-the-product plan's M3g, B12 item 9: the CTE lowered once at the let). */
     public static FramePlanner.Cte cte(FramePlanner.FrameChain fc, SpecCompiler specs,
             Function<TypedSpec, com.legend.planner.BodyPlanner.@Nullable Bare> lower) {

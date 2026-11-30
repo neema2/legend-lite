@@ -217,6 +217,10 @@ final class DatabaseOwners {
             // reading of a file or a payload, as ConnectorsTest compares their connectors
             // path moved 2026-11-30 (step 9: the edge's tests that run a test body went to compatibility/test-runner); no count moved
             "compatibility/test-runner/src/test/java/com/legend/integration/DataDeliveryMatrixTest.java",
+            // 2026-11-30 (step 9's S6): the matrix's model, data and product reads, out of DataDeliveryMatrixTest when it
+            // moved to compatibility/test-runner; the core's data tests read them, each database's reading by design, as
+            // the matrix's own was; no count moved (its three names were the matrix's)
+            "core/src/test/java/com/legend/integration/DeliveryFixtures.java",
             // 2026-11-10, the A checkpoint's tenets audit (6): the text plan's refusal of a live source (S188), on the
             // database whose dialect reads a data: and a file: source
             "core/src/test/java/com/legend/integration/TextPlanSourceTest.java",

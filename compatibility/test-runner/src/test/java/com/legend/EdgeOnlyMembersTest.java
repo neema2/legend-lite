@@ -122,6 +122,11 @@ class EdgeOnlyMembersTest {
                             + " audit of step 2b, finding 1); the product's planner refuses a marker through refuse()"),
             Map.entry("com.legend.TypedQuery#comparing(com.legend.compiler.spec.CrossTypeRule)",
                     "2026-11-26: a door's comparison setting for the query it admits (the edition program's step 2b)"),
+            Map.entry("com.legend.compiler.spec.typed.TypedUserCall#pos()",
+                    "2026-11-30: a user call's source position, read by edge/LineageTreeLines at the compatibility door"
+                            + " (step 9's S10: the lineage-tree golden's two branches, out of the test runner's"
+                            + " AssertVerdicts, which read it there); the product reads a typed node's position"
+                            + " through its other kinds"),
             // (Pure#AT_ASSERTS_ASSERT_SAME_ELEMENTS: deleted 2026-11-27, a shrink -- the product reads it again: the
             // typer's comparison rule reads an assert's two sides, compiler.spec.EqualityClasses)
             // (EnvelopeParts#relation/#objects, RelationParts#names/#typeNames/#cells: moved 2026-11-18 to
