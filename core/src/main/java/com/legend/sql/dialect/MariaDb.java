@@ -2340,8 +2340,10 @@ public class MariaDb extends AnsiSqlRenderer {
         }
         cls.append("]");
         String p = fn == SqlFn.TRIM ? "^" + cls + "+|" + cls + "+$" : fn == SqlFn.LTRIM ? "^" + cls + "+" : cls + "+$";
+        // (a trim's text is the user's, which may end in a line or paragraph separator; the one-sided forms here trim a
+        // value's own digits)
         return w -> w.append("REGEXP_REPLACE(").expr(a.get(0), 0).append(", " + stringLit(p) + ", ''"
-                + endAnchoredReplace() + ")");
+                + (fn == SqlFn.TRIM ? endAnchoredReplace() : "") + ")");
     }
 
     /** What follows a trim's REGEXP_REPLACE's replacement so that {@code $} is the text's end alone: nothing for
