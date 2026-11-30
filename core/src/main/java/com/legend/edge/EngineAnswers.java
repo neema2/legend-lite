@@ -51,10 +51,12 @@ public final class EngineAnswers {
             // whose type the engine's builder has no spelling of, refused by name before anything is sent
             case VALUE -> {
                 if (plan.writes()) {
-                    // a program that writes answers its count: what legend-engine's API answers for a write is unasked,
-                    // so it is refused here, before anything is sent -- its write never lands behind a refused answer
-                    throw new com.legend.error.NotImplementedException("execute: a program that writes answers a "
-                            + facts.value().shape() + " count, and legend-engine's answer of a write is unprobed");
+                    // a program that writes answers its count bare (step 8's part B, round 2, item 6 (d), 2026-11-30;
+                    // refused by name until then): ASKED of legend-engine 4.145.0 by slice R's oracle on H2 and DuckDB,
+                    // `#>{...TRADES}#->limit(1)->write(#>{...TRADES}#)->from(rt)` answers 200 and `1`, its plan one
+                    // mutation statement (`isMutationSQL`) whose count its server writes as a constant
+                    // (tools/engine-runner/src/test/resources/pure_v1/engine_{h2,duckdb}_answers.tsv, write.count)
+                    yield PureV1Writer.bare(out);
                 }
                 if (!plan.sendsTheAnswer()) {
                     yield PureV1Writer.bare(out);

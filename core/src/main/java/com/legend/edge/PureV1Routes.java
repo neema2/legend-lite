@@ -452,11 +452,14 @@ public final class PureV1Routes {
      * {@code legend.activities}, {@code legend.columns}: {@link #arrowPlan}'s), the stream wrapped as one zstd frame
      * (raw blocks, our own: {@code arrowipc/ZstdFrame}) under upstream's headers (Content-Type application/json,
      * x-legend-response-format FormatNotSet; measured 2026-10-08). A graph fetch under it is refused by name (upstream's
-     * answer unprobed; D57 (7)); a value's answer is unprobed. The columns' Arrow types are the plan's slots', not
+     * answer unprobed; D57 (7)); a store query's value is refused by name (register S460); a query with no store is
+     * answered in JSON, bare, as legend-engine answers a constant whatever the format asked (read, item 6 (a)). The columns' Arrow types are the plan's slots', not
      * upstream's JDBC-driven ones (register S125, pending the user's ruling).
      */
     public static Answer executeArrow(String body, Runner runner, Models models) {
         java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+        // a storeless query, found where the query is typed: its answer is the JSON route's (below)
+        java.util.concurrent.atomic.AtomicBoolean storeless = new java.util.concurrent.atomic.AtomicBoolean();
         Answer run = answer(500, "COMPILATION", () -> {
             Json.Obj request = request(body);
             LambdaFunction lambda = ProtocolReader.lambda(
@@ -464,9 +467,8 @@ public final class PureV1Routes {
             return ModelInput.of(request.getObj("model")).with(models, model -> {
                 com.legend.TypedQuery query = EngineComparisons.query(model, lambda);
                 if (ExecuteInputs.runtimeOrNone(request, query) == null && ExecuteInputs.readsNoStore(query)) {
-                    // a storeless query answers a value, which ARROW_IPC does not (the JSON route answers it)
-                    throw new com.legend.error.NotImplementedException("execute: a query with no store under"
-                            + " ARROW_IPC: its value is answered in the default JSON");
+                    storeless.set(true);
+                    return "";
                 }
                 String runtime = runtimeOf(request, query);
                 try {
@@ -479,6 +481,14 @@ public final class PureV1Routes {
         });
         if (run.status() != 200) {
             return run;
+        }
+        if (storeless.get()) {
+            // A QUERY WITH NO STORE under ARROW_IPC (step 8's part B, round 2, item 6 (a), 2026-11-30; until then refused
+            // by name): legend-engine's own Java computes such a lambda's ConstantResult, and its ResultManager answers a
+            // ConstantResult as its JSON whatever the format asked (READ in the pinned legend-engine sources:
+            // ResultManager.manageResultWithCustomErrorCodeImpl, a StreamingResult alone streamed in the format;
+            // ManageConstantResult.manageResult, application/json): the JSON route's answer, bare
+            return execute(body, runner, models);
         }
         return Answer.bytes(200, com.legend.arrowipc.ZstdFrame.of(out.toByteArray()), "application/json",
                 Map.of("x-legend-response-format", "FormatNotSet"));

@@ -795,6 +795,15 @@ legend-engine writes no check for these, so the database answers. Lite raises Pu
     type (and its DuckDB SQL fails); lite writes `String` and `VARCHAR(1024)`, as for an enumeration-mapped property
     (S456);
   - a `#TDS` literal relation: legend-engine's pure/v1 refuses it while planning it; lite answers its rows (S457).
+  - under `?serializationFormat=ARROW_IPC`, a query with no store is answered in JSON, bare, as legend-engine answers a
+    constant whatever the format; a store query's value there is refused by name, where legend-engine streams its
+    one column as Arrow (S460);
+  - a graph fetch over a class whose table declares no primary key: legend-engine refuses it ("Primary Key definition
+    is must in graph fetch flow"); lite answers the objects (S461);
+  - on DuckDB, where legend-engine answers DuckDB's typing of its own SQL: a date-time cut to microseconds, `6.00` for
+    `2.0 * 3.0`, `2.000` for a Decimal; lite answers Pure's values, as on H2 (S462);
+  - a program that writes: execute answers its count bare (`1`), as legend-engine does; generatePlan of it is refused
+    by name, where legend-engine answers a one-node mutation plan (S463).
 - **A value's label on other databases:** lite labels a plain read as legend-engine does on H2 and DuckDB, the two
   asked; on any other database it answers `value` (S447).
 - **A query with no store but that calls a function of yours, or reads a class or a table without naming a runtime,**

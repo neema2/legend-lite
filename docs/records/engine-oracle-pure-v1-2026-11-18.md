@@ -358,3 +358,37 @@ legend-engine sent a statement where lite folds.
 **Found on the way, legend-engine's own:** its relational `toString()` of a relation casts the first column only on H2
 and fails on DuckDB; its `map` over a store accessor fails to compile; its H2 Float division answers a DECFLOAT. Each is
 recorded where lite follows Pure (S448, S450, S452).
+
+## 10. A graph fetch, a write, Arrow and lite's net on DuckDB (2026-11-30, step 8's part B, round 2, item 6)
+
+The server door's gaps found building B11, each asked of legend-engine where a request could ask it (branch
+`claude/step8-b8-scalars`):
+
+- **(a) A value under ARROW_IPC.** READ in the pinned sources: legend-engine's `ResultManager` streams a
+  `StreamingResult` (a store query's value is a `RelationalResult`) in the format asked -- under ARROW_IPC
+  `RelationalResultToArrowIPCSerializer`, one Arrow field typed by the JDBC metadata, the `dataTypeBuilder` in
+  `legend.builder` -- and answers a `ConstantResult` (a query with no store) as its JSON whatever the format
+  (`ManageConstantResult`). Built: lite's Arrow route answers a query with no store as its JSON route does, bare
+  (`PureV1Routes.executeArrow`; `PureV1ApiTest.e8_executeArrow_aQueryWithNoStore_isAnsweredAsTheJsonRouteAnswersIt`).
+  Left refused by name, recorded: a store query's value under ARROW_IPC (S460; the bytes not asked, and the field's
+  label and type would carry S447, S28 and S125).
+- **(b) A graph fetch's objects.** Asked (`objects.graphFetch`, over the requests' `trades::h2::Trade` and
+  `TradeMapping`): legend-engine refuses it on H2 and DuckDB, "Primary Key definition is must in graph fetch flow"
+  (`relationalGraphFetch.pure`:663), the requests' table declaring no primary key; lite answers the objects (S461).
+  Not compared: objects against objects needs a table with a primary key in the requests' model, which would move the
+  model's other answers and the batteries' seed (`trades_seed.json`, its digest), left for the next round. Found:
+  lite's generatePlan of the request fails with an internal "not reached: the plan states 0 columns for 1" (burn-down
+  G13).
+- **(c) Lite's net on DuckDB.** Built: `PureV1EdgeGoldenTest.everyRequestsAnswerOnDuckDb` answers every request over
+  the requests' model with its H2 connection replaced by the oracle's DuckDB connection, on a private file seeded with
+  the model's own setup statements (the path written back as `${DUCKDB_PATH}`), recorded beside the H2 net
+  (`core/src/test/resources/edge/pure_v1_duckdb_answers.tsv`, `pure_v1_duckdb_plan_text.tsv`; `//core:update_edge_pure_v1`)
+  and set against legend-engine's DuckDB answers (`tools/engine-runner/src/test/resources/pure_v1/engine_duckdb_differences.tsv`,
+  `//tools/engine-runner:update_pure_v1_oracle`). Of the answer lines, 20 are `same`; the ones that differ are H2's
+  rows again (the precise-primitive builder type of §4, S447, S448, S450, S453, S457, S461, the error words and traces)
+  and three of DuckDB's own: a date-time cut to microseconds, `6.00` for `2.0 * 3.0`, `2.000` for a Decimal (S462).
+- **(d) A write program's count.** Asked (`write.count`, `->limit(1)->write(#>{...TRADES}#)`, last in the list so its
+  row reaches no other request): legend-engine answers 200 and `1` on H2 and DuckDB, its plan one `sql` node with
+  `"isMutationSQL":true`. Built: lite's execute answers the count bare (`EngineAnswers.engine`; until then refused by
+  name before anything was sent; `WritePlansH2Test.executeAnswersAWritesCountBare`): `write.count` is `same` on both
+  databases. Left refused by name, recorded: lite's generatePlan of a program that writes (S463).

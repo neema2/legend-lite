@@ -146,6 +146,80 @@ class PureV1EdgeGoldenTest {
     @Test
     void everyRequestsAnswer() throws IOException {
         String model = Json.toCompact(Map.of("_type", "text", "code", resource("upstream-api/trades-h2.pure")));
+        String path = System.getProperty("legend.edge.purev1");
+        String planPath = System.getProperty("legend.edge.purev1.plantext");
+        assertFalse(record(model, path, planPath, text -> text).isEmpty());
+    }
+
+    /** THE NET ON DUCKDB (step 8's part B, round 2, item 6 (c), 2026-11-30; until then H2 alone): the same requests
+     *  over the goldens' model with its H2 connection replaced by a DuckDB one, the connection slice R's oracle gives
+     *  legend-engine ({@code tools/engine-runner/src/test/resources/pure_v1/duckdb-connection.pure}) on a private file
+     *  seeded here with the H2 connection's own setup statements, so the oracle sets lite's DuckDB answers beside
+     *  legend-engine's; the file's path is written back as the oracle writes it, {@code ${DUCKDB_PATH}}. */
+    @Test
+    void everyRequestsAnswerOnDuckDb() throws Exception {
+        String path = System.getProperty("legend.edge.purev1.duckdb");
+        String planPath = System.getProperty("legend.edge.purev1.duckdb.plantext");
+        if (path == null && planPath == null) {
+            return;
+        }
+        Path file = Files.createTempDirectory("pure-v1-net-duckdb").resolve("trades.duckdb");
+        String h2 = resource("upstream-api/trades-h2.pure");
+        try (java.sql.Connection c = java.sql.DriverManager.getConnection("jdbc:duckdb:" + file);
+                java.sql.Statement s = c.createStatement()) {
+            for (String statement : setupStatements(h2)) {
+                s.execute(statement);
+            }
+        }
+        String filePath = file.toAbsolutePath().toString().replace('\\', '/');
+        String model = Json.toCompact(Map.of("_type", "text", "code", onDuckDb(h2, filePath)));
+        assertFalse(record(model, path, planPath, text -> text.replace(filePath, "${DUCKDB_PATH}")).isEmpty());
+    }
+
+    /** The H2 connection's {@code testDataSetupSqls}, each statement as its quoted text holds it. */
+    static java.util.List<String> setupStatements(String model) {
+        int from = model.indexOf("testDataSetupSqls:");
+        int to = model.indexOf("];", from);
+        if (from < 0 || to < 0) {
+            throw new IllegalStateException("the net's model holds no testDataSetupSqls list");
+        }
+        java.util.List<String> out = new java.util.ArrayList<>();
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("'((?:[^'\\\\]|\\\\.)*)'")
+                .matcher(model.substring(from, to));
+        while (m.find()) {
+            out.add(m.group(1).replace("\\'", "'"));
+        }
+        return out;
+    }
+
+    /** The net's model with its H2 connection replaced by the oracle's DuckDB connection on {@code file}. */
+    static String onDuckDb(String model, String file) {
+        int from = model.indexOf("###Connection");
+        int to = model.indexOf("###Runtime");
+        if (from < 0 || to < from) {
+            throw new IllegalStateException("the net's model holds no connection before its runtime");
+        }
+        return model.substring(0, from) + """
+                ###Connection
+                RelationalDatabaseConnection trades::h2::Conn
+                {
+                    store: trades::h2::DB;
+                    type: DuckDB;
+                    specification: DuckDB
+                    {
+                        path: '%s';
+                    };
+                    auth: Test;
+                }
+
+                """.formatted(file) + model.substring(to);
+    }
+
+    /** Every request's execute answer and generated plan over {@code model}, written to {@code path} and
+     *  {@code planPath} where given, each line through {@code mask}; the answers' text. */
+    private static String record(String model, @com.legend.base.Nullable String path,
+            @com.legend.base.Nullable String planPath, java.util.function.UnaryOperator<String> mask)
+            throws IOException {
         StringBuilder out = new StringBuilder();
         // the plan text the edge prints, lite's own SQL (S0, 2026-11-18): each execute answer's activities and each
         // generated plan, in a file of their own, so a slice that moves the SQL names that move and no answer moves
@@ -162,19 +236,17 @@ class PureV1EdgeGoldenTest {
             }
             // the execute answer, its activities (the SQL text the edge prints) in the plan-text file: Phase 6 moves
             // the edge's plan text, so it is the net's to see (the orchestrator, 2026-11-17), apart from the answers
-            line(out, r.getKey(), answer(() -> com.legend.edge.PureV1Routes.execute(body, RECORDER),
-                    activities -> line(planText, "activities." + r.getKey(), activities)));
+            line(out, r.getKey(), mask.apply(answer(() -> com.legend.edge.PureV1Routes.execute(body, RECORDER),
+                    activities -> line(planText, "activities." + r.getKey(), mask.apply(activities)))));
             // the plan the edge generates for the same request (pure/v1's generatePlan): legend-engine's plan text
-            line(planText, "plan." + r.getKey(), answer(() -> com.legend.edge.PureV1Routes.generatePlan(body)));
+            line(planText, "plan." + r.getKey(), mask.apply(answer(() -> com.legend.edge.PureV1Routes.generatePlan(body))));
         }
-        String path = System.getProperty("legend.edge.purev1");
         if (path != null) {
             Files.writeString(Path.of(path), out);
         }
-        String planPath = System.getProperty("legend.edge.purev1.plantext");
         if (planPath != null) {
             Files.writeString(Path.of(planPath), planText);
         }
-        assertFalse(out.isEmpty());
+        return out.toString();
     }
 }

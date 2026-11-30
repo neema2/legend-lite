@@ -49,3 +49,5 @@ cell.boolean	200	{"builder":{"_type":"tdsBuilder","columns":[{"name":"b","type":
 cell.stringSolidus	200	{"builder":{"_type":"tdsBuilder","columns":[{"name":"s","type":"String","relationalType":"VARCHAR(8192)"}]},"result":{"columns":["s"],"rows":[{"values":["a/b"]}]}}
 cell.stringTab	200	{"builder":{"_type":"tdsBuilder","columns":[{"name":"s","type":"String","relationalType":"VARCHAR(8192)"}]},"result":{"columns":["s"],"rows":[{"values":["a\\tb"]}]}}
 cell.stringLineSeparator	200	{"builder":{"_type":"tdsBuilder","columns":[{"name":"s","type":"String","relationalType":"VARCHAR(8192)"}]},"result":{"columns":["s"],"rows":[{"values":["a b"]}]}}
+objects.graphFetch	200	{"builder":{"_type":"json"},"values":[{"region":"AMER","year":2023,"notional":1.0},{"region":"AMER","year":2023,"notional":2.0}]}
+write.count	200	1

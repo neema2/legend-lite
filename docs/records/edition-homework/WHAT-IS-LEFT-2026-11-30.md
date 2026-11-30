@@ -112,6 +112,11 @@ out of the product core, the print rule's carrier with them. Two things from 202
    prints; storeless values), each difference a register row (S447-S455, ruled by the user 2026-11-30) or an earlier one
    (`docs/records/engine-oracle-pure-v1-2026-11-18.md`, section 9). Not yet in it: a graph fetch's objects (the
    requests' model holds no class), lite's net on DuckDB beside legend-engine's DuckDB answers.
+   **[~] Round 2 (2026-11-30, `claude/step8-b8-scalars`, BURNDOWN B12):** lite's net recorded on DuckDB and set against
+   legend-engine's DuckDB answers; a graph fetch asked (legend-engine refuses it, the requests' table has no primary
+   key: objects against objects left for a model with one); a write program's count asked and built (`1`, bare); a
+   query with no store under Arrow answered in JSON as legend-engine answers a constant; S460 to S463 drafted (the
+   oracle record's section 10).
 10. **Small items.** A guard for "one printer per format" (A10 (b)); a note at the top of the printed-asserts design
    record saying what was built instead (C4); the scratch branches deleted or named as kept (E6).
 

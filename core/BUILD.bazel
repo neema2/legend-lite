@@ -3771,20 +3771,28 @@ java_run(
         "edge/pure_v1/run.log",
         "edge/pure_v1/answers.tsv",
         "edge/pure_v1/plan_text.tsv",
+        "edge/pure_v1/duckdb_answers.tsv",
+        "edge/pure_v1/duckdb_plan_text.tsv",
     ],
     arguments = [
         "{OUT_DIR}/verdict.txt",
         "{OUT_DIR}/run.log",
         "{OUT_DIR}/answers.tsv",
         "{OUT_DIR}/plan_text.tsv",
+        "{OUT_DIR}/duckdb_answers.tsv",
+        "{OUT_DIR}/duckdb_plan_text.tsv",
         "--",
         "--select-class=com.legend.server.PureV1EdgeGoldenTest",
     ],
     # the answers, and the plan text apart (S0 of the presentation program, 2026-11-18): lite's own SQL, each execute's
-    # activities and each generated plan, in a diff file of its own, so a slice that moves the SQL names that move
+    # activities and each generated plan, in a diff file of its own, so a slice that moves the SQL names that move; and
+    # the same requests on DuckDB (step 8's part B, round 2, item 6 (c), 2026-11-30), set by slice R's oracle beside
+    # legend-engine's DuckDB answers
     jvm_flags = [
         "-Dlegend.edge.purev1={OUT_DIR}/answers.tsv",
         "-Dlegend.edge.purev1.plantext={OUT_DIR}/plan_text.tsv",
+        "-Dlegend.edge.purev1.duckdb={OUT_DIR}/duckdb_answers.tsv",
+        "-Dlegend.edge.purev1.duckdb.plantext={OUT_DIR}/duckdb_plan_text.tsv",
     ],
     main_class = "com.legend.tools.junit.JUnitAction",
     memory_mb = 2048,
@@ -3805,6 +3813,8 @@ exports_files(
     [
         "src/test/resources/edge/pure_v1_answers.tsv",
         "src/test/resources/edge/pure_v1_plan_text.tsv",
+        "src/test/resources/edge/pure_v1_duckdb_answers.tsv",
+        "src/test/resources/edge/pure_v1_duckdb_plan_text.tsv",
         "src/test/resources/edge/pure_v1_requests.tsv",
     ],
     visibility = ["//tools/engine-runner:__pkg__"],
@@ -3827,6 +3837,8 @@ write_source_files(
     files = {
         "src/test/resources/edge/pure_v1_answers.tsv": ":edge/pure_v1/answers.tsv",
         "src/test/resources/edge/pure_v1_plan_text.tsv": ":edge/pure_v1/plan_text.tsv",
+        "src/test/resources/edge/pure_v1_duckdb_answers.tsv": ":edge/pure_v1/duckdb_answers.tsv",
+        "src/test/resources/edge/pure_v1_duckdb_plan_text.tsv": ":edge/pure_v1/duckdb_plan_text.tsv",
     },
     visibility = ["//pct:__pkg__"],
 )

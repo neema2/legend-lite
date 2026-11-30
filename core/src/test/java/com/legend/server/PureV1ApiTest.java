@@ -739,6 +739,23 @@ class PureV1ApiTest {
         assertTrue(Json.parseObject(graph.json()).getString("message").contains("graph fetch"), graph.json());
     }
 
+    /** A query with no store under ARROW_IPC (step 8's part B, round 2, item 6 (a), 2026-11-30): legend-engine's own
+     *  Java answers such a lambda's ConstantResult, and its ResultManager answers a constant as its JSON whatever the
+     *  format asked (read in the pinned sources), so the Arrow route answers the JSON route's answer, bare; until then
+     *  it was refused by name. A store query's value under ARROW_IPC is still refused by name (register S460). */
+    @Test
+    void e8_executeArrow_aQueryWithNoStore_isAnsweredAsTheJsonRouteAnswersIt() {
+        String request = "{\"clientVersion\":\"vX_X_X\",\"function\":"
+                + com.legend.edge.PureV1Routes.grammarToJsonLambda("|1 + 1", false).json() + ",\"model\":" + textModel()
+                + ",\"context\":{\"_type\":\"BaseExecutionContext\"}}";
+        LiteV1Api.Answer a = com.legend.edge.PureV1Routes.route("/api/pure/v1/execution/execute",
+                "serializationFormat=ARROW_IPC", request, SHIPPED);
+        assertEquals(200, a.status(), a.json());
+        assertEquals("2", a.json());
+        assertEquals("application/json", a.contentType());
+        assertEquals(execute(request).json(), a.json(), "the JSON route's answer");
+    }
+
     /** The content of a zstd frame of raw blocks (RFC 8878: the magic, the frame header with an 8-byte content size
      *  and a window descriptor, then blocks of a 3-byte header each), as the writer lays it out. */
     private static byte[] rawBlocks(byte[] frame) {

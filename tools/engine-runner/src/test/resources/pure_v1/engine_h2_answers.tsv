@@ -50,3 +50,5 @@ cell.boolean	200	{"builder":{"_type":"tdsBuilder","columns":[{"name":"b","type":
 cell.stringSolidus	200	{"builder":{"_type":"tdsBuilder","columns":[{"name":"s","type":"String","relationalType":"VARCHAR(8192)"}]},"result":{"columns":["s"],"rows":[{"values":["a/b"]}]}}
 cell.stringTab	200	{"builder":{"_type":"tdsBuilder","columns":[{"name":"s","type":"String","relationalType":"VARCHAR(8192)"}]},"result":{"columns":["s"],"rows":[{"values":["a\\tb"]}]}}
 cell.stringLineSeparator	200	{"builder":{"_type":"tdsBuilder","columns":[{"name":"s","type":"String","relationalType":"VARCHAR(8192)"}]},"result":{"columns":["s"],"rows":[{"values":["a b"]}]}}
+objects.graphFetch	500	{"code":-1,"message":"PureAssertFailException: Assert failure at (resource:/core_relational/relational/graphFetch/relationalGraphFetch.pure line:663 column:4), \\"Primary Key definition is must in graph fetch flow\\"","status":"error","trace":"Assert failure at (resource:/core_relational/relational/graphFetch/relationalGraphFetch.pure line:663 column:4), \\"Primary Key definition is must in graph fetch flow\\"\\n<frames>"}
+write.count	200	1

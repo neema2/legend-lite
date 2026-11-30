@@ -70,3 +70,7 @@ cell.boolean	|#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->limit(1)->extend(~b: r|$
 cell.stringSolidus	|#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->limit(1)->extend(~s: r|'a/b')->select(~[s])->from(trades::h2::RT)
 cell.stringTab	|#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->limit(1)->extend(~s: r|'a\tb')->select(~[s])->from(trades::h2::RT)
 cell.stringLineSeparator	|#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->limit(1)->extend(~s: r|'a b')->select(~[s])->from(trades::h2::RT)
+# a graph fetch's objects and a write program's count (step 8's part B, round 2, item 6 (b) and (d), 2026-11-30);
+# the write last, so its row reaches no other request on a database the run keeps
+objects.graphFetch	|trades::h2::Trade.all()->filter(t|$t.notional < 3.0)->graphFetch(#{trades::h2::Trade{region,year,notional}}#)->serialize(#{trades::h2::Trade{region,year,notional}}#)->from(trades::h2::TradeMapping, trades::h2::RT)
+write.count	|#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->limit(1)->write(#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#)->from(trades::h2::RT)
