@@ -49,7 +49,7 @@ class CompatConstantPoolTest {
 
     private static final String JAVA_ROOT = "core/src/main/java/com/legend/";
 
-    private static final String BORROWED_TDS_NULL_FQN = "PlatformTypes.TDS_NULL_FQN borrowed: Pure's class"
+    static final String BORROWED_TDS_NULL_FQN = "PlatformTypes.TDS_NULL_FQN borrowed: Pure's class"
             + " meta::pure::tds::TDSNull, LANGUAGE (C5 step C, C-2, 2026-11-17; PlatformTypes' register row STAYS)";
 
     private static final String ONE_CATALOG_FOLDED = "folded in its own file: a sentence of the one catalog written"
@@ -75,7 +75,6 @@ class CompatConstantPoolTest {
             Map.entry("com.legend.lowering.EqMember | TDSNull", BORROWED_TDS_NULL_FQN),
             Map.entry("com.legend.lowering.InstanceEquality | TDSNull", BORROWED_TDS_NULL_FQN),
             Map.entry("com.legend.lowering.Lowerer | TDSNull", BORROWED_TDS_NULL_FQN),
-            Map.entry("com.legend.testplan.JudgePlans | TDSNull", BORROWED_TDS_NULL_FQN),
             // H2's session statement folded with its own list: "SET NON_KEYWORDS " + NON_KEYWORDS, one constant no
             // single literal holds -- the spelling the register's RULED row counts (S5, 2026-11-16: the user's ruling
             // on H2's lexicon, its session half)
@@ -246,13 +245,19 @@ class CompatConstantPoolTest {
 
     // ---- the tests ---------------------------------------------------------------------------------------------
 
+    /** {@code POOL_ONLY}, as this run reads it: the core's (the test runner's guard target adds its own classes':
+     *  TestRunnerCompatConstantPoolTest, step 9's S6, count 8, 2026-11-30). */
+    Map<String, String> poolOnly() {
+        return POOL_ONLY;
+    }
+
     @Test
     void theBytecodeHoldsNoSpellingItsSourceDoesNot() {
         Set<String> found = poolOnly(hits(ConstantPools.poolsOfJars(ConstantPools.jars("legend.product.jars"))),
                 registered(), coreSources());
         // the pins of this run's subject: the core's, or the test runner's (step 9's S6, 2026-11-30; GuardSubject)
         Set<String> pinned = new TreeSet<>();
-        POOL_ONLY.keySet().stream().filter(k -> GuardSubject.judges(k.substring(0, k.indexOf(" | "))))
+        poolOnly().keySet().stream().filter(k -> GuardSubject.judges(k.substring(0, k.indexOf(" | "))))
                 .forEach(pinned::add);
         assertEquals(pinned, found, "a compatibility spelling in a product class's constant"
                 + " pool that its own source does not write (folded, borrowed from another class's constant, or in a"
@@ -263,7 +268,7 @@ class CompatConstantPoolTest {
     /** Every pin names its reason and date. */
     @Test
     void everyPinIsDated() {
-        POOL_ONLY.forEach((h, why) -> assertTrue(why.matches(".*\\d{4}-\\d{2}-\\d{2}.*"), h + ": " + why));
+        poolOnly().forEach((h, why) -> assertTrue(why.matches(".*\\d{4}-\\d{2}-\\d{2}.*"), h + ": " + why));
     }
 
     /**

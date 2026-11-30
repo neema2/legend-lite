@@ -105,8 +105,31 @@ COMPAT_GUARD_SRCS = [
     # the core's source guards over the whole system: the rows that named the test runner's and compatibility's files,
     # moved here (step 9's S6, count 8, 2026-11-30); each subclasses its core guard and inherits its checks
     "src/test/java/com/legend/SystemCodeShapeGuardrailTest.java",
+    "src/test/java/com/legend/SystemComparisonDoorReadsRatchetTest.java",
+    "src/test/java/com/legend/SystemCompatSpellingGuardTest.java",
+    "src/test/java/com/legend/SystemDatabaseOwners.java",
+    "src/test/java/com/legend/SystemDialectLeakRatchetTest.java",
+    "src/test/java/com/legend/SystemDialectOwnerExclusivityTest.java",
+    "src/test/java/com/legend/SystemDialectBoundaryTest.java",
+    "src/test/java/com/legend/SystemErrorShapeGuardrailTest.java",
     "src/test/java/com/legend/SystemFixtureWriteCensusTest.java",
+    "src/test/java/com/legend/SystemHarnessDisciplineTest.java",
     "src/test/java/com/legend/SystemJavaEvalLedgerTest.java",
+    "src/test/java/com/legend/SystemLiteralJoinCensusTest.java",
+    "src/test/java/com/legend/SystemOneEqualityGuardTest.java",
+    "src/test/java/com/legend/SystemParkedWorkLedgerTest.java",
+    "src/test/java/com/legend/SystemRawSqlLedgerTest.java",
+    "src/test/java/com/legend/SystemSqlTextRatchetTest.java",
+    "src/test/java/com/legend/SystemTerminalRowsFrozenTest.java",
+    "src/test/java/com/legend/SystemTestLaneOrderGuardrailTest.java",
+    "src/test/java/com/legend/SystemWriterCarriageGuardTest.java",
+    "src/test/java/com/legend/compiler/spec/typed/SystemNativeCallStampGuardTest.java",
+    # the core's guards whose subject is the test runner's or compatibility's code alone, moved whole (step 9's S6,
+    # count 8, 2026-11-30): the host judge's callers, the referee's and appeals' reachers, and the one-equality ledger
+    # (one exact number over the product's and the test checker's comparison code, the user's: split, it would be two)
+    "src/test/java/com/legend/OneEqualityLedgerTest.java",
+    "src/test/java/com/legend/RefereeAppealsCensusTest.java",
+    "src/test/java/com/legend/VerdictChannelRegisterTest.java",
     "src/test/java/com/legend/UpstreamBranchesTest.java",
     "src/test/java/com/legend/planner/PlantedCompatReach.java",
 ]
@@ -126,7 +149,6 @@ GENERIC_ARCHITECTURE_RULES = [
     "noThreadLocalState",
     "onlyCheckedSitesMakeATemporalLiteral",
     "onlyTheLoadPlannerMakesALoad",
-    "onlyThePlannersMakersMakeALoadStep",
     "onlyThePlansReadersMintPlannedSql",
     "onlyTheSeamMakesSessions",
     "opaqueCarrierIsLockedToTheOverlaySeam",
@@ -143,6 +165,29 @@ GENERIC_ARCHITECTURE_RULES = [
     "upstreamJavaNeverEntersCore",
 ]
 
+# THE CORE'S SOURCE GUARDS WITH NO ROW OF THE TEST RUNNER'S OR COMPATIBILITY'S (step 9's S6, count 8, 2026-11-30): run
+# again here, unchanged, over the system's sources (:system_sources) -- each read the test runner's and compatibility's
+# trees from the core's run until then (SourceFiles.withMoved), and the core's run reads the core alone now
+SYSTEM_SOURCE_GUARDS = [
+    "com.legend.CarrierPurityRatchetTest",
+    "com.legend.DataMechanismCensusTest",
+    "com.legend.EdgeOnlyNodesCensusTest",
+    "com.legend.EdgePackageBoundaryTest",
+    "com.legend.IdentityGuardrailTest",
+    "com.legend.JdbcSurfaceCensusTest",
+    "com.legend.LegacyReachbackCensusTest",
+    "com.legend.ObservabilityGuardrailTest",
+    "com.legend.PlatformNamesGuardrailTest",
+    "com.legend.RaiseTextGuardTest",
+    "com.legend.SkipCensusTest",
+    "com.legend.TenetRatchetTest",
+    "com.legend.TypeHoleDeletedTest",
+    "com.legend.architecture.ParserBoundaryArchTest",
+    "com.legend.parser.DropInSurfaceTextRuleTest",
+    "com.legend.parser.PlatformSurfaceGuardrailTest",
+    "com.legend.sql.NoSaltedIterationOrderTest",
+]
+
 def compat_guard_classes():
     """The system guards' classes (each COMPAT_GUARD_SRCS file named *Test), as --select-class arguments, and the core's
     ArchitectureTest's generic rules (GENERIC_ARCHITECTURE_RULES), by method."""
@@ -151,4 +196,4 @@ def compat_guard_classes():
         name = src[len("src/test/java/"):-len(".java")].replace("/", ".")
         if name.endswith("Test"):
             out.append("--select-class=" + name)
-    return out
+    return out + ["--select-class=" + c for c in SYSTEM_SOURCE_GUARDS]

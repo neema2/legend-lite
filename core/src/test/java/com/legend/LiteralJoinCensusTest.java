@@ -50,19 +50,11 @@ class LiteralJoinCensusTest {
 
     /** The pins, measured 2026-11-23 at item 3's S7 (a file absent holds none). */
     private static final Map<String, Integer> PINS = Map.ofEntries(
-            Map.entry("test-runner/src/main/java/com/legend/testplan/TestKinds.java", 1),
-            Map.entry("test-runner/src/main/java/com/legend/testplan/BodyClass.java", 2),
-            Map.entry("test-runner/src/main/java/com/legend/testplan/Seeds.java", 4),
-            Map.entry("test-runner/src/main/java/com/legend/testplan/BodyDriver.java", 2),
             Map.entry("core/src/main/java/com/legend/compiler/spec/GeneratorSplice.java", 2),
-            Map.entry("test-runner/src/main/java/com/legend/testplan/DatabaseJudge.java", 1),
-            Map.entry("test-runner/src/main/java/com/legend/testplan/HostJudge.java", 1),
-            Map.entry("test-runner/src/main/java/com/legend/testplan/EngineTextPlanning.java", 4),
-            // (the audit of 8477c703, 2026-11-23) the edge's five calls of the fold doors (four with true, the edge's
-            // text sides; one passing the collector's flag on), and ContextReading's literal folds of a connection's
-            // URL and its test-data setup SQL and CSV -- seed and setup texts, Q-D's carve-outs (13: the two folds'
-            // definitions, their recursion and their calls)
-            Map.entry("compatibility/test-harness/src/main/java/com/legend/edge/SqlTextVerdicts.java", 5),
+            // (the audit of 8477c703, 2026-11-23) ContextReading's literal folds of a connection's URL and its test-data
+            // setup SQL and CSV -- seed and setup texts, Q-D's carve-outs (13: the two folds' definitions, their
+            // recursion and their calls); the edge's five calls of the fold doors beside them are compatibility's
+            // (SystemLiteralJoinCensusTest, step 9's S6, count 8, 2026-11-30)
             Map.entry("core/src/main/java/com/legend/compiler/spec/typed/ContextReading.java", 13));
 
     /** {@code src} with its comments and its string literals' contents (text blocks included) removed: a scan, never
@@ -107,6 +99,12 @@ class LiteralJoinCensusTest {
         return n;
     }
 
+    /** {@code PINS}, as this run reads it: the core's (compatibility's guard target adds the test runner's and
+     *  compatibility's rows: step 9's S6, count 8, 2026-11-30). */
+    Map<String, Integer> pins() {
+        return PINS;
+    }
+
     @Test
     void theLiteralJoinsServeTheCarveOutsAlone() throws IOException {
         Map<String, Integer> measured = new TreeMap<>();
@@ -121,7 +119,7 @@ class LiteralJoinCensusTest {
                 measured.put(SourceFiles.path(f), n);
             }
         }
-        assertEquals(new TreeMap<>(PINS), measured, "the literal joins' sites moved: a new one is a ruling first (the"
+        assertEquals(new TreeMap<>(pins()), measured, "the literal joins' sites moved: a new one is a ruling first (the"
                 + " user's Q-D: a compared constant is the database's to compute); one gone moves its pin down, dated");
     }
 

@@ -30,6 +30,29 @@ class SystemArchitectureTest {
      *  rows of {@code ArchitectureTest.PLANNER_ENTRIES} whose callers are the test runner's (the test door, the test
      *  body's options, the decision probe) or compatibility's (the SQL-text arm's facade), moved from the core's list with
      *  their dated notes -- a path move. {@link #ALL_PLANNER_ENTRIES} is the two lists as one. */
+    /** The spelling doors with the test runner's (step 9's S6, count 8, 2026-11-30: rows of the core's
+     *  SPELLING_DOOR_OWNERS until then): the test body's door's options and the test planner's, each handing its style on
+     *  to the planning half's. */
+    static final java.util.Set<String> SYSTEM_SPELLING_DOOR_OWNERS = java.util.Set.copyOf(java.util.stream.Stream.concat(
+            SPELLING_DOOR_OWNERS.stream(), java.util.stream.Stream.of("com.legend.ExecuteOptions",
+                    "com.legend.testplan.PlanningOptions")).toList());
+
+    static final com.tngtech.archunit.lang.ArchRule SYSTEM_ONLY_THE_EDGE_CALLS_THE_SPELLING_DOORS =
+            onlyTheEdgeCallsTheSpellingDoors(SYSTEM_SPELLING_DOOR_OWNERS, java.util.List.of("com.legend.TypedQuery",
+                    "com.legend.Execution", "com.legend.ExecuteOptions"));
+
+    /** The load-step makers with the test runner's, a test body's effects (step 9's S6, count 8, 2026-11-30: a row of the
+     *  core's LOAD_STEP_MAKERS until then). */
+    static final java.util.List<String> SYSTEM_LOAD_STEP_MAKERS = java.util.stream.Stream.concat(
+            LOAD_STEP_MAKERS.stream(), java.util.stream.Stream.of("com.legend.testplan.EffectPlanner")).toList();
+
+    /** P2, a load's steps, over the system: {@code ArchitectureTest.onlyThePlannersMakersMakeALoadStep} with the test
+     *  runner's maker (the core's rule reads the core alone). */
+    @Test
+    void onlyThePlannersMakersMakeALoadStepInTheSystem() {
+        onlyTheseMakeALoadStep(SYSTEM_LOAD_STEP_MAKERS).check(CORE_PROD_CLASSES);
+    }
+
     static final java.util.Map<String, java.util.Set<String>> SYSTEM_PLANNER_ENTRIES = entries(
             // the test door, from the root's TestExecution: a test body's plan, and its facts (C5-J item 2, 2026-11-15:
             // the facts a runner reads before a body is planned, the record the body's plan carries)
@@ -182,7 +205,8 @@ class SystemArchitectureTest {
             "com.legend.ExecuteOptions",
             "testplan.PlanningOptions#withOptions(java.util.Set)", "com.legend.ExecuteOptions",
             "testplan.PlanningOptions$JudgeMode#HOST", "com.legend.ExecuteOptions",
-            "lowering.PlatformRegistrations#current()", "com.legend.probe.Shadow"   // the core's caller (com.legend.Compiler) is the core's row);
+            // the core's caller (com.legend.Compiler) is the core's row
+            "lowering.PlatformRegistrations#current()", "com.legend.probe.Shadow");
 
     /** The core's rows and the system's, by entry, their callers joined: what every module's classes may reach. */
     static final java.util.Map<String, java.util.Set<String>> ALL_PLANNER_ENTRIES = joined(PLANNER_ENTRIES,
@@ -1966,7 +1990,7 @@ class SystemArchitectureTest {
     void everyLoadMakerOnTheListMakesOne() {
         java.util.Map<java.util.List<String>, String> lists = java.util.Map.of(
                 LOAD_MAKERS, "com\\.legend\\.executionplan\\.ExecutionPlan\\$Load",
-                LOAD_STEP_MAKERS, "com\\.legend\\.executionplan\\.ExecutionPlan\\$LoadStep\\$.*");
+                SYSTEM_LOAD_STEP_MAKERS, "com\\.legend\\.executionplan\\.ExecutionPlan\\$LoadStep\\$.*");
         lists.forEach((names, made) -> {
             for (String name : names) {
                 boolean makes = false;
@@ -2081,7 +2105,7 @@ class SystemArchitectureTest {
                     // that cannot be resolved is refused, never passed. (Load.canonical, the text a load's identity
                     // digests, returns a String no session is sent: exec verifies an identity with it.)
                     return unit.getRawReturnType().getName().matches(TEXT_CARRYING_RECORD)
-                            && !unit.resolveMember().map(ArchitectureTest::isComponentAccessor).orElse(false);
+                            && !unit.resolveMember().map(SystemArchitectureTest::isComponentAccessor).orElse(false);
                 }
             })
             .as("the run side makes no plan record that carries statement text: a statement, a target, its settings and"
@@ -2259,7 +2283,7 @@ class SystemArchitectureTest {
             out.add(new HostDoorRule("onlyTheEdgeImplementsAStylesFacet " + kind.getSimpleName(),
                     facetImplementersAreTheEdges(kind)::check, planted));
         }
-        out.add(new HostDoorRule("onlyTheEdgeCallsTheSpellingDoors", ONLY_THE_EDGE_CALLS_THE_SPELLING_DOORS::check,
+        out.add(new HostDoorRule("onlyTheEdgeCallsTheSpellingDoors", SYSTEM_ONLY_THE_EDGE_CALLS_THE_SPELLING_DOORS::check,
                 planner.PlantedHostDoors.Spells.class));
         out.add(new HostDoorRule("reflectionIsBannedInProduction", REFLECTION_BANNED::check,
                 planner.PlantedHostDoors.Reflects.class));

@@ -52,23 +52,33 @@ class TestLaneOrderGuardrailTest {
     private static final Pattern SWITCH_LITERAL = Pattern.compile("legend\\.exec\\.engineScanOrder");
     private static final Pattern STABILIZE = Pattern.compile("ScanOrder\\.stabilize\\(");
 
-    @Test
-    void rowOrderIsMintedOnlyByItsOwners() throws IOException {
-        assertEquals(new TreeSet<>(List.of(
+    /** The files that mint a row order, as this run reads them: the core's (compatibility's guard target adds the test
+     *  planner's scan order: SystemTestLaneOrderGuardrailTest, step 9's S6, count 8, 2026-11-30). */
+    TreeSet<String> rowOrderOwners() {
+        return new TreeSet<>(List.of(
                 // AliasPrefix re-spells an EXISTING key under the frame's alias prefix
                 // (never adds one); UnqualifyPivotArgs likewise re-spells
                 "com/legend/sql/AliasPrefix.java",
                 // 2026-10-18, the plan path program's step 1b (docs/PLAN_PATH_PROGRAM_2026_10_17.md §3): MirJson.readExpr rebuilds a RowOrder the planner wrote into the plan's typed
                 // tree (read back exactly); it adds no scan order of its own
                 "com/legend/executionplan/MirJson.java",
-                // the assert boundary's key (sql/ScanOrder until step 9's S10, 2026-11-30: a path move to the test planner,
-                // its only users the test planner and the compatibility harness)
-                "com/legend/testplan/ScanOrder.java",
                 "com/legend/sql/dialect/LateralExplodeToUnion.java",
                 // (com/legend/edge/StableScanOrder.java, moved to the compatibility edge 2026-11-16, W6 of
                 // docs/records/d-plan-2026-11-16.md: left these sources for the edge's test harness, 2026-11-26, the
                 // edition program's step 9, slice 2 -- no product source mints the lane's order)
-                "com/legend/sql/dialect/UnqualifyPivotArgs.java")),
+                "com/legend/sql/dialect/UnqualifyPivotArgs.java"));
+    }
+
+    /** The files that apply the scan order's stabilizer, as this run reads them: none in the core, whose renders never
+     *  order (compatibility's guard target adds the test planner's two, the judges' side and the assert's canon wrap:
+     *  SystemTestLaneOrderGuardrailTest, step 9's S6, count 8, 2026-11-30). */
+    TreeSet<String> stabilizeSites() {
+        return new TreeSet<>();
+    }
+
+    @Test
+    void rowOrderIsMintedOnlyByItsOwners() throws IOException {
+        assertEquals(rowOrderOwners(),
                 filesMatching(ROW_ORDER_MINT),
                 "SqlExpr.RowOrder is minted outside its owners: a product path is adding a"
                 + " scan order the query did not ask for (user ruling 2026-09-20) — the"
@@ -110,15 +120,7 @@ class TestLaneOrderGuardrailTest {
 
     @Test
     void assertBoundaryOrderAppliedOnlyFromTheTestSurfaces() throws IOException {
-        assertEquals(new TreeSet<>(List.of(
-                // 2026-10-18 (the plan path program's step 6, both judges on plans): the judges' canon-ordered side,
-                // the assert's own wrap over a plan -- a judge's path, no product render
-                // (the driver's until slice 5, 2026-11-09: the test's planner's since)
-                "com/legend/testplan/JudgePlans.java",
-                // (com/legend/edge/StableScanOrder.java: left these sources for the edge's test harness, 2026-11-26,
-                // the edition program's step 9, slice 2)
-                // the assert's canon wrap (lowering/CanonicalRenderSql's until step 9's S10, 2026-11-30: a path move)
-                "com/legend/testplan/CanonWrapSql.java")),
+        assertEquals(stabilizeSites(),
                 filesMatching(STABILIZE),
                 "ScanOrder.stabilize is applied from a new site: the assert canon wrap and the"
                 + " test-lane pass are the only two — a product render path must not order");

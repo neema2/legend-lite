@@ -158,14 +158,6 @@ class OneEqualityGuardTest {
             Map.entry("lowering/ToOneGuard.java", 1),
             // (the census: the plan's own 1)
             Map.entry("lowering/ValueCollections.java", 1),
-            // (the census: the user's values 6, the plan's own 9, reads a comparison 1)
-            // 17 -> 14 (2026-11-29, every assert's verdict from the product: the emptiness asserts read the
-            // product's isEmpty, the JSON assert the product's == and hasSameElements; what is left is named by
-            // method, CHECKER below)
-            // (2026-11-30, step 9's S10, a path move from lowering/CanonicalRenderSql's 3: the canon wrap's tagged root,
-            // its tag compared to a slot's index -- the plan's own)
-            Map.entry("testplan/CanonWrapSql.java", 1),
-            Map.entry("testplan/VerdictSql.java", 14),   // the lowering's until step 9's S10, 2026-11-30: a path move
             // (the census: the user's values 1, the plan's own 13, the store's language 4)
             Map.entry("testdatagen/TestDataPlanner.java", 15));
 
@@ -219,13 +211,6 @@ class OneEqualityGuardTest {
      * docs/records/edition-homework/step-6b/ONE-EQUALITY-BURNDOWN.md.
      */
     private static final Map<String, Map<String, String>> CHECKER = Map.of(
-            "testplan/VerdictSql.java", Map.of(   // a path move, step 9's S10, 2026-11-30
-                    "answered", "reads the product's one Boolean as the assert wants it",
-                    "typedInstanceOfHeld", "reads the product's one Boolean (instanceOf, planned as a side)",
-                    "typedAllOf", "reads the product's Booleans: none is otherwise than wanted",
-                    "comparesSides", "reads whether the product's lowering compared whole sides: writes nothing",
-                    "typedTdsEquivalent", "the plan's own: two tables' rows joined by position and counted, two "
-                            + "cells that both hold nothing alike; each pair of cells is the product's condition"),
             "lowering/SideEqualities.java", Map.of(
                     "whereNoList", "the plan's own: whether a side typed when the query runs holds nothing",
                     "writtenKindIs", "the plan's own: which kind of Date a written text is, for the record",
@@ -238,10 +223,22 @@ class OneEqualityGuardTest {
     private static final Pattern METHOD = Pattern.compile("^ {4}(?! )(?:(?:public|private|protected|static|final)\\s+)*"
             + "(?:@[\\w.]+\\s+)*[\\w.<>\\[\\], ?@]+?\\s+(\\w+)\\s*\\(");
 
+    /** {@code CHECKER}, as this run reads it: the core's (compatibility's guard target adds the test runner's and
+     *  compatibility's rows: step 9's S6, count 8, 2026-11-30). */
+    Map<String, Map<String, String>> checker() {
+        return CHECKER;
+    }
+
+    /** {@code OUTSIDE}, as this run reads it: the core's (compatibility's guard target adds the test runner's and
+     *  compatibility's rows: step 9's S6, count 8, 2026-11-30). */
+    Map<String, Integer> outside() {
+        return OUTSIDE;
+    }
+
     @Test
     void theTestCheckerComparesNothingOfItsOwn_onlyTheNamedMethodsWriteAComparison() throws IOException {
         List<String> wrong = new ArrayList<>();
-        for (Map.Entry<String, Map<String, String>> file : CHECKER.entrySet()) {
+        for (Map.Entry<String, Map<String, String>> file : checker().entrySet()) {
             String method = null;
             java.util.Set<String> seen = new java.util.TreeSet<>();
             // under the root, or where its files moved (step 9's S5, 2026-11-30)
@@ -292,7 +289,7 @@ class OneEqualityGuardTest {
             while (m.find()) {
                 n++;
             }
-            int pin = (dialect ? DIALECTS : pass ? PASSES : OUTSIDE).getOrDefault(rel, 0);
+            int pin = (dialect ? DIALECTS : pass ? PASSES : outside()).getOrDefault(rel, 0);
             if (n > pin) {
                 over.add(rel + ": " + n + " (pin " + pin + ")");
             } else if (n < pin) {

@@ -51,11 +51,22 @@ class DanglingStateGuardTest {
      * step 9's S5, 2026-11-30, the test runner and the compatibility trees core/src's test machinery went to), main
      * and test trees where the test target declares files in them — a slot's readers may live in another module
      * (batch 123's lesson: pct reads core's censuses). */
-    private static final List<String> ROOTS = Stream.of("core", "spec", "pct", "parser-equivalence", "test-runner",
-                    "compatibility/test-runner", "compatibility/test-harness")
-            .flatMap(m -> Stream.of(m + "/src/main/java", m + "/src/test/java"))
-            .filter(root -> !SourceFiles.under(root).isEmpty())
-            .toList();
+    private static final List<String> MODULES = List.of("core", "spec", "pct", "parser-equivalence");
+    // (the test runner and the compatibility trees, read here from step 9's S5 until S6, count 8, 2026-11-30:
+    // SystemDanglingStateGuardTest's modules -- the core's run reads the core and the modules beside it)
+
+    /** The modules' main and test trees this run reads (compatibility's guard target adds the test runner's and
+     *  compatibility's: SystemDanglingStateGuardTest, step 9's S6, count 8, 2026-11-30). */
+    List<String> modules() {
+        return MODULES;
+    }
+
+    private List<String> roots() {
+        return modules().stream()
+                .flatMap(m -> Stream.of(m + "/src/main/java", m + "/src/test/java"))
+                .filter(root -> !SourceFiles.under(root).isEmpty())
+                .toList();
+    }
 
     private static final Pattern WORD = Pattern.compile("[A-Za-z_]\\w*");
 
@@ -94,7 +105,7 @@ class DanglingStateGuardTest {
     @Test
     void everyStaticSlotHasReadersIffWriters() throws IOException {
         Map<Path, String> sources = new LinkedHashMap<>();
-        for (String root : ROOTS) {
+        for (String root : roots()) {
             try (Stream<Path> files = SourceFiles.under(root).stream()) {
                 for (Path f : files.filter(p -> p.toString().endsWith(".java")).toList()) {
                     sources.put(f, stripCommentsAndStrings(Files.readString(f)));
@@ -106,7 +117,7 @@ class DanglingStateGuardTest {
         // clean-sheet compiler), taking its main and test roots. The five left:
         // core main + test, and the test trees of spec, pct and
         // parser-equivalence, none of which has a src/main/java.
-        assertTrue(ROOTS.size() >= 5, "module roots collapsed: " + ROOTS);
+        assertTrue(roots().size() >= 5, "module roots collapsed: " + roots());
         GuardCoverage.assertFloor("DanglingStateGuardTest", sources.size(), 900);
         List<Slot> slots = new ArrayList<>();
         for (Map.Entry<Path, String> e : sources.entrySet()) {

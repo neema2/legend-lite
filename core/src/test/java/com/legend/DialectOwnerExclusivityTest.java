@@ -42,7 +42,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class DialectOwnerExclusivityTest {
 
     /** A deliberate crossing: an owner that names another database, on {@code lines} lines, and why. Shrink-only. */
-    private record Crossing(String file, String database, int lines, String reason) {
+    record Crossing(String file, String database, int lines, String reason) {
     }
 
     private static final List<Crossing> CROSSINGS = List.of(
@@ -56,20 +56,7 @@ class DialectOwnerExclusivityTest {
             // MySQL's test server is reached through MariaDB's driver, the one driver both lanes load, as MySQL's
             // connector extends MariaDB's in the product
             new Crossing("testing/src/main/java/com/legend/testing/EmbeddedMySql.java", "MariaDB", 1,
-                    "MySQL's test server is opened by MariaDB Connector/J, the one driver both lanes load"),
-            // 2026-10-16 (registered as measured, the dialect program's Phase 6, the audit of the branch): two DuckDB
-            // session tests whose subject is another database's text on that session: legend-engine's H2 SQL in an
-            // executeInDb, translated for DuckDB (D2), and a connection helper whose overloads declare H2 and DuckDB
-            // 6 -> 2 (2026-11-19, the stage-A batch of the compatibility program: measured 2 on A4's tree and on the merged
-            // batch's, the file unchanged from main, the census's own advisory; a guard moving down only: approved by the
-            // user 2026-11-19 ~20:45 ("Approved to move guards down"))
-            new Crossing("test-runner/src/test/java/com/legend/exec/ExecuteInDbDuckDbTest.java", "H2", 2,
-                    "legend-engine's H2 text run on a DuckDB session, translated (D2)"),
-            // 2026-11-17 (F's census line A5, D's ask): ExecuteInDbDuckDbTest's edge-road cases split into their own
-            // test, the edge's: the same H2 text on the same DuckDB session, translated on the edge's road
-            // path moved 2026-11-30 (step 9: the edge's tests that run a test body went to compatibility/test-runner); no count moved
-            new Crossing("compatibility/test-runner/src/test/java/com/legend/exec/ExecuteInDbDuckDbEdgeTest.java", "H2", 6,
-                    "legend-engine's H2 text run on a DuckDB session, translated on the edge's road (B4 (ii))"));
+                    "MySQL's test server is opened by MariaDB Connector/J, the one driver both lanes load"));
             // (RawGridSchemaDuckDbTest's crossing gone with the test, 2026-10-30: the stamp it tested deleted, S3c)
 
     /** {@code DatabaseType.valueOf} and {@code .values()}: the vocabulary reading a name, deciding nothing. */
@@ -81,6 +68,18 @@ class DialectOwnerExclusivityTest {
             Pattern.compile("\\bDatabaseType\\s*\\.\\s*valueOf\\s*\\(\\s*\"");
 
     private static final List<String> MAIN_ROOTS = List.of("core/src/main/java", "core/src/main/duckdb");
+
+    /** The owner {@code rel} is, as this run reads the owners: the core's table (compatibility's guard target reads its
+     *  own first: SystemDialectOwnerExclusivityTest, step 9's S6, count 8, 2026-11-30). */
+    DatabaseOwners.Owner owner(String rel, String src) {
+        return DatabaseOwners.of(rel, src);
+    }
+
+    /** {@code CROSSINGS}, as this run reads them: the core's (compatibility's guard target adds the test runner's and
+     *  compatibility's tests': step 9's S6, count 8, 2026-11-30). */
+    List<Crossing> crossings() {
+        return CROSSINGS;
+    }
 
     @Test
     void eachOwnerNamesOnlyItsOwnDatabase() throws IOException {
@@ -94,7 +93,7 @@ class DialectOwnerExclusivityTest {
         // + the referee's database, compatibility's test harness's tests since step 9's S7 (2026-11-30: EngineH2Referee
         // left core's test backends, an owner of H2 here as it was there)
         for (Path f : SourceFiles.underWithMoved(MAIN_ROOTS.get(0), MAIN_ROOTS.get(1), "core/src/edge_harness/java",
-                "core/src/test/java", "compatibility/test-harness/src/test/java", "pct/src/test/java",
+                "core/src/test/java", "pct/src/test/java",
                 "spec/src/test/java", "parser-equivalence/src", "warehouse/src/main/java", "warehouse/src/test/java",
                 "wasm/src/main/java/planner", "native/src/main/java", "testing/src/main/java")) {
             String rel = SourceFiles.path(f);
@@ -102,7 +101,7 @@ class DialectOwnerExclusivityTest {
                 continue;
             }
             String src = Files.readString(f);
-            DatabaseOwners.Owner owner = DatabaseOwners.of(rel, src);
+            DatabaseOwners.Owner owner = owner(rel, src);
             if (owner == null || owner.kind() == DatabaseOwners.Kind.EVERY
                     || owner.kind() == DatabaseOwners.Kind.VOCABULARY) {
                 continue;
@@ -130,7 +129,7 @@ class DialectOwnerExclusivityTest {
         }
         List<String> failures = new ArrayList<>();
         Map<String, Crossing> pins = new TreeMap<>();
-        CROSSINGS.forEach(c -> pins.put(c.file() + "\t" + c.database(), c));
+        crossings().forEach(c -> pins.put(c.file() + "\t" + c.database(), c));
         crossings.forEach((k, n) -> {
             Crossing pin = pins.get(k);
             if (pin == null || n > pin.lines()) {
@@ -274,7 +273,7 @@ class DialectOwnerExclusivityTest {
                 continue;
             }
             String src = Files.readString(f);
-            DatabaseOwners.Owner owner = DatabaseOwners.of(rel, src);
+            DatabaseOwners.Owner owner = owner(rel, src);
             if (owner == null || owner.kind() != DatabaseOwners.Kind.VOCABULARY) {
                 continue;
             }
@@ -315,22 +314,9 @@ class DialectOwnerExclusivityTest {
         assertEquals(Set.of(), DatabaseOwners.of(dialect + "Stars.java",
                 "/** like class Stars extends Postgres */ final class Stars { static class In extends DuckDb {} }")
                 .databases());
-        // (the file's path since 2026-11-26, the edition program's step 9, slice 2: the edge's test harness)
-        assertEquals(Set.of("H2"), DatabaseOwners.of("compatibility/test-harness/src/main/java/com/legend/edge/RawSqlBoundary.java", "")
-                .databases());
-        // the harness's two dialects' file owns exactly the two (2026-11-26, the same slice; the outside audit's
-        // finding 3: not every database, as the edge's whole registry does)
-        DatabaseOwners.Owner harness = DatabaseOwners.of("compatibility/test-harness/src/main/java/com/legend/edge/HarnessText.java", "");
-        assertEquals(DatabaseOwners.Kind.DIALECT, harness.kind());
-        assertEquals(Set.of("DuckDB", "Postgres"), harness.databases());
-        // the replay referee's copy of a seed, in the test runner, owns the referee's database alone (2026-11-30, step 9's S7)
-        DatabaseOwners.Owner referee = DatabaseOwners.of(DatabaseOwners.REFEREE_COPY, "");
-        assertEquals(DatabaseOwners.Kind.BACKEND, referee.kind());
-        assertEquals(Set.of("H2"), referee.databases());
-        // and the referee's backend, the harness's since the same slice, which hands out legend-engine's H2
-        DatabaseOwners.Owner refereeBackend = DatabaseOwners.of(DatabaseOwners.REFEREE_BACKEND, "");
-        assertEquals(DatabaseOwners.Kind.BACKEND, refereeBackend.kind());
-        assertEquals(Set.of("H2"), refereeBackend.databases());
+        // (the edge's test harness's raw-statement translation and two dialects' file, the referee's copy of a seed and its
+        // backend: compatibility's owners, checked by SystemDialectOwnerExclusivityTest since step 9's S6, count 8,
+        // 2026-11-30)
         assertEquals(DatabaseOwners.Kind.VOCABULARY,
                 DatabaseOwners.of("core/src/main/java/com/legend/parser/section/ConnectionSectionGrammar.java", "")
                         .kind());

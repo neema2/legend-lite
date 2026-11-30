@@ -114,6 +114,13 @@ class DialectLeakRatchetTest {
         }
     }
 
+    /** The owner {@code rel} is, as this run reads the owners: the core's table (compatibility's guard target reads its
+     *  own first, the test runner's and compatibility's owners: SystemDialectLeakRatchetTest, step 9's S6, count 8,
+     *  2026-11-30). */
+    DatabaseOwners.Owner owner(String rel, String src) {
+        return DatabaseOwners.of(rel, src);
+    }
+
     @Test
     void noDatabaseIsNamedOutsideItsOwners() throws IOException {
         // the ban is only as wide as what it reads (the review of D11, 2026-10-18): every root must yield Java sources,
@@ -129,7 +136,7 @@ class DialectLeakRatchetTest {
                 continue;
             }
             String src = Files.readString(f);
-            if (DatabaseOwners.of(rel, src) != null) {
+            if (owner(rel, src) != null) {
                 continue;
             }
             Lines lines = lex(src);

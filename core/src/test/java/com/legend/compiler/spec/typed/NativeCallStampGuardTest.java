@@ -62,7 +62,6 @@ class NativeCallStampGuardTest {
             // same unstamped NEW calls are built as before plus that one; built is for new calls alone, and says so
             Map.entry("compiler/spec/AssertConditions.java", 6),
             Map.entry("compiler/spec/typed/TypedNativeCall.java", 1),
-            Map.entry("edge/EngineSubstitutes.java", 1),
             Map.entry("resolver/AssociationJoins.java", 4),
             Map.entry("resolver/CastReRoot.java", 2),
             Map.entry("resolver/ChainDispatch.java", 6),
@@ -85,6 +84,12 @@ class NativeCallStampGuardTest {
             Map.entry("resolver/Substitution.java", 19),
             Map.entry("resolver/SyntheticHeads.java", 3),
             Map.entry("resolver/TemporalFrame.java", 6));
+
+    /** {@code NEW_CALLS}, as this run reads it: the core's (compatibility's guard target adds its edge's row:
+     *  SystemNativeCallStampGuardTest, step 9's S6, count 8, 2026-11-30). */
+    Map<String, Integer> newCalls() {
+        return NEW_CALLS;
+    }
 
     @Test
     void aConstructionCarriesAStampOrIsAPinnedNewCall() throws IOException {
@@ -116,11 +121,11 @@ class NativeCallStampGuardTest {
             }
         }
         List<String> grew = found.entrySet().stream()
-                .filter(e -> e.getValue() > NEW_CALLS.getOrDefault(e.getKey(), 0))
-                .map(e -> e.getKey() + ": " + e.getValue() + " > " + NEW_CALLS.getOrDefault(e.getKey(), 0)).toList();
+                .filter(e -> e.getValue() > newCalls().getOrDefault(e.getKey(), 0))
+                .map(e -> e.getKey() + ": " + e.getValue() + " > " + newCalls().getOrDefault(e.getKey(), 0)).toList();
         assertEquals(List.of(), grew, "a native call built with no stamp: a pass that rebuilds a call it was given passes"
                 + " its stamp (x.outsideStore()); a call that is new moves this file's pin, with a dated note");
-        List<String> shrank = NEW_CALLS.entrySet().stream()
+        List<String> shrank = newCalls().entrySet().stream()
                 .filter(e -> found.getOrDefault(e.getKey(), 0) < e.getValue())
                 .map(e -> e.getKey() + ": " + found.getOrDefault(e.getKey(), 0) + " < " + e.getValue()).sorted().toList();
         if (!shrank.isEmpty()) {

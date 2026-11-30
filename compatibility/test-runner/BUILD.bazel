@@ -285,6 +285,8 @@ legend_java_library(
         ":test_runner",
         "//arrow_ipc",
         "//compatibility/test-harness:test_harness",
+        # the plan styles' facet test, whose STYLES SystemArchitectureTest holds every implementer to
+        ":tests_lib",
         "//core",
         "//core:core_edge_tests_lib",
         "//core:core_tests_lib",

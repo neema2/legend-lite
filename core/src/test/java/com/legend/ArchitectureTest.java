@@ -1884,26 +1884,38 @@ final class ArchitectureTest {
      * {@link #theSpellingDoorRuleBitesAPlantedCaller} shows it bites.
      */
     static final java.util.Set<String> SPELLING_DOOR_OWNERS = java.util.Set.of("com.legend.TypedQuery",
-            "com.legend.Execution", "com.legend.ExecuteOptions", "com.legend.testplan.PlanningOptions");
+            "com.legend.Execution");
+    // (the test body's door's options and the test planner's, com.legend.ExecuteOptions and
+    // com.legend.testplan.PlanningOptions: the test runner's doors, listed with the system's rule since step 9's S6,
+    // count 8, 2026-11-30 -- SystemArchitectureTest.SYSTEM_SPELLING_DOOR_OWNERS)
 
-    static final com.tngtech.archunit.lang.ArchRule ONLY_THE_EDGE_CALLS_THE_SPELLING_DOORS = noClasses()
+    static final com.tngtech.archunit.lang.ArchRule ONLY_THE_EDGE_CALLS_THE_SPELLING_DOORS =
+            onlyTheEdgeCallsTheSpellingDoors(SPELLING_DOOR_OWNERS, java.util.List.of("com.legend.TypedQuery",
+                    "com.legend.Execution"));
+
+    /** The spelling-door rule over {@code owners}, the doors taking a style; {@code handers}, the doors that hand the
+     *  style on to the next (the doors' own overloads: one door to the next), may call one. The system's rule names the
+     *  test runner's doors too (step 9's S6, count 8, 2026-11-30). */
+    static com.tngtech.archunit.lang.ArchRule onlyTheEdgeCallsTheSpellingDoors(java.util.Set<String> owners,
+            java.util.List<String> handers) {
+        return noClasses()
             .that().resideOutsideOfPackage("com.legend.edge..")
             // the doors' own overloads hand the source on, one door to the next (ExecuteOptions to the planning half's)
-            .and().doNotHaveFullyQualifiedName("com.legend.ExecuteOptions")
-            .and().doNotHaveFullyQualifiedName("com.legend.TypedQuery")
-            .and().doNotHaveFullyQualifiedName("com.legend.Execution")
+            .and().haveNameNotMatching("(" + String.join("|", handers.stream().map(java.util.regex.Pattern::quote)
+                    .toList()) + ")")
             // (LiteV1Api's exemption, 2026-11-15's M2, went 2026-11-16 with the P2 checkpoint audit's S3: its host plan
             // halves moved to the edge's HostAnswers, so it calls no door taking a style)
             .should().callMethodWhere(new com.tngtech.archunit.base.DescribedPredicate<
                     com.tngtech.archunit.core.domain.JavaMethodCall>("a door taking a PlanStyle") {
                 @Override
                 public boolean test(com.tngtech.archunit.core.domain.JavaMethodCall call) {
-                    return SPELLING_DOOR_OWNERS.contains(call.getTargetOwner().getFullName())
+                    return owners.contains(call.getTargetOwner().getFullName())
                             && call.getTarget().getRawParameterTypes().stream().anyMatch(
                                     t -> t.isEquivalentTo(com.legend.database.PlanStyle.class));
                 }
             })
             .as("only the edge spells a plan upstream's way: the doors taking a PlanStyle are the edge's to call");
+    }
 
     /** The spelling-door rule fails on a product class calling such a door ({@code planner.PlantedDialect.Spells}, a
      *  test class planted for this alone). */
@@ -3071,7 +3083,9 @@ final class ArchitectureTest {
      *  Shrunk 2026-11-12 (the final audit) from nine names, six of which made none; each makes one
      *  ({@link #everyLoadMakerOnTheListMakesOne}). */
     static final java.util.List<String> LOAD_STEP_MAKERS = java.util.List.of("com.legend.setup.LoadSteps",
-            "com.legend.testplan.EffectPlanner", "com.legend.executionplan.PlanJson");
+            "com.legend.executionplan.PlanJson");
+    // (a test body's effects, com.legend.testplan.EffectPlanner: the test runner's maker, listed with the system's rule
+    // since step 9's S6, count 8, 2026-11-30 -- SystemArchitectureTest.SYSTEM_LOAD_STEP_MAKERS)
 
     /** P2, a load (the rule of {@link #onlyTheLoadPlannerMakesALoad}). */
     static final com.tngtech.archunit.lang.ArchRule ONLY_THE_LOAD_PLANNER_MAKES_A_LOAD = noClasses()
@@ -3328,11 +3342,17 @@ final class ArchitectureTest {
     }
 
     /** P2, a load's steps (the rule of {@link #onlyThePlannersMakersMakeALoadStep}). */
-    static final com.tngtech.archunit.lang.ArchRule ONLY_THE_PLANNERS_MAKERS_MAKE_A_LOAD_STEP = noClasses()
+    static final com.tngtech.archunit.lang.ArchRule ONLY_THE_PLANNERS_MAKERS_MAKE_A_LOAD_STEP =
+            onlyTheseMakeALoadStep(LOAD_STEP_MAKERS);
+
+    /** The load-step rule over {@code makers} (the system's rule names the test runner's maker too). */
+    static com.tngtech.archunit.lang.ArchRule onlyTheseMakeALoadStep(java.util.List<String> makers) {
+        return noClasses()
             .that().resideInAPackage("com.legend..")
-            .and().haveNameNotMatching(makers(LOAD_STEP_MAKERS))
+            .and().haveNameNotMatching(makers(makers))
             .should().accessTargetWhere(constructs("com\\.legend\\.executionplan\\.ExecutionPlan\\$LoadStep\\$.*"))
             .as("P2: a load's steps are made by the planner's makers (LoadSteps, EffectPlanner); the JSON reader rebuilds");
+    }
 
     /** P2 (the rule of {@link #execMakesNoLoad}). */
     static final com.tngtech.archunit.lang.ArchRule EXEC_MAKES_NO_LOAD = noClasses()

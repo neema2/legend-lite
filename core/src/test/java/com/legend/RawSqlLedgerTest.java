@@ -54,31 +54,18 @@ class RawSqlLedgerTest {
     // for its target directly (Ddl.createTable duck flavor); only
     // corpus-AUTHORED text crosses the translator, which is the stated
     // contract, true at last.
-    private static final Map<String, Integer> LEDGER = Map.of(
-            // CsvSeed.adaptRaw: the raw-statement boundary, moved from StatementExecutor (BodyDriver since 2026-10-29)
-            // (2026-09-27) with the setup loop it serves (CsvSeed.run); the executor's
-            // raw effects call it -- one site still
-            // 2026-10-08: CsvSeed/Ddl/RowLoad text half moved exec -> setup, execution plan boundary step 2's opening
-            // piece; docs/EXECUTION_PLAN_BOUNDARY_2026_10_05.md §9: adaptRaw is in setup/CsvSeed.java now
-            // (CsvSeed.planned calls it; exec.SetupRunner did until the doors, 2026-10-29); same file name, one site
-            // 2026-10-13 (the dialect program's Phase 1c, decision D2): CsvSeed.adaptRaw and the RawSqlAdapt pass are
-            // gone. Raw text is translated only when its connection declares the engine's H2, and only through the
-            // dialect that runs it (SqlDialect.raw -> fromEngineText): DuckDB's is the one h2ToDuckDb call (Postgres's
-            // flavor is RawSqlBoundary.h2ToPostgres, inside the boundary)
-            // 2026-10-15 (the dialect program's owner guard, docs/DIALECT_LEAK_CENSUS_AND_PLAN_2026_10_12.md D9-D11):
-            // the boundary named DuckDB and Postgres to branch on them (h2ToDuckDb, h2ToPostgres). It is one
-            // translation now, RawSqlBoundary.translated, and each dialect passes what is its own (its column types,
-            // its folding of a bare name): DuckDB's call and Postgres's, the same two translations as before
-            // 2026-11-17 (Phase 6's B4 (ii), the orchestrator's ruling (a)): the product runs a raw statement as written,
-            // as legend-engine does; the translation is the edge's, its DuckDB and Postgres dialects' raw arms
-            // (edge.PureText.DuckDb, PureText.Postgres) -- the same two translations, one file
-            // 2026-11-26 (the edition program's step 9, slice 2): the two raw arms moved to the tests' harness's DuckDB
-            // and Postgres (HarnessText, core/src/edge_harness, read below since) -- the same two translations, one
-            // file; the edge's own dialects run a raw statement as written, as the product's do
-            "HarnessText.java", 2);
+    // (the one caller, the tests' harness's DuckDB and Postgres raw arms, HarnessText 2: compatibility's, with its
+    // history, SystemRawSqlLedgerTest since step 9's S6, count 8, 2026-11-30 -- no core source calls the translation)
+    private static final Map<String, Integer> LEDGER = Map.of();
 
     private static final Pattern SITE =
             Pattern.compile("RawSqlBoundary(\\.|::)translated");
+
+    /** {@code LEDGER}, as this run reads it: the core's (compatibility's guard target adds the test runner's and
+     *  compatibility's rows: step 9's S6, count 8, 2026-11-30). */
+    Map<String, Integer> ledger() {
+        return LEDGER;
+    }
 
     @Test
     void rawSqlTranslationCallersAreLedgered() throws IOException {
@@ -104,7 +91,7 @@ class RawSqlLedgerTest {
                 }
             }
         }
-        assertEquals(new TreeMap<>(LEDGER), found,
+        assertEquals(new TreeMap<>(ledger()), found,
                 "RawSqlBoundary.translated caller set moved — the R0"
                 + " contract admits corpus-AUTHORED text only; a new"
                 + " caller is a violation, a removed caller shrinks the"

@@ -40,9 +40,8 @@ class TerminalRowsFrozenTest {
     static final Map<String, String> TERMINAL = Map.ofEntries(
             // the one catalog: upstream's compile sentences in error/CompileKind.java (stage B's BE)
             // (5 -> 6, 2026-11-21, the BE audit 2's S2: MAIN_TABLE_DATABASES_INCONSISTENT; for the user's word)
-            // item 3's S8: assertError's "nothing was raised" text, Pure's semantics (the user's Q-B, 2026-11-22)
-            Map.entry("testexecutionplan/HostJudgment.java | No error was thrown | 1 | RULED", "Q-B, the user's ruling of"
-                    + " 2026-11-22 (\"Q-S8 okay\"): an assertError expecting legend-pure's unraised text passes, as upstream"),
+            // (item 3's S8's row, testexecutionplan/HostJudgment.java: the test runner's file, its frozen row
+            // SystemTerminalRowsFrozenTest's since step 9's S6, count 8, 2026-11-30)
             // the assert catalog: legend-pure's assert sentences in error/AssertKind.java (B3 step 3, 2026-11-24: the user's rulings, ASSERT_CATALOG)
             Map.entry("error/AssertKind.java | Assert failed | 2 | RULED", ASSERT_CATALOG),
             Map.entry("error/AssertKind.java | Execution error column mismatch | 1 | RULED", ASSERT_CATALOG),
@@ -145,12 +144,22 @@ class TerminalRowsFrozenTest {
                 .map(Map.Entry::getKey).sorted().toList();
     }
 
+    /** The frozen rows and the spelling register, as this run reads them: the core's (compatibility's guard target adds
+     *  the test runner's: SystemTerminalRowsFrozenTest, step 9's S6, count 8, 2026-11-30). */
+    Map<String, String> terminalRows() {
+        return TERMINAL;
+    }
+
+    List<String> registerRows() {
+        return CompatSpellingGuardTest.REGISTER;
+    }
+
     @Test
     void theTerminalRowsAreExactlyTheRuledOnes() {
-        assertEquals(new TreeSet<>(TERMINAL.keySet()), terminal(CompatSpellingGuardTest.REGISTER), "a terminal row"
+        assertEquals(new TreeSet<>(terminalRows().keySet()), terminal(registerRows()), "a terminal row"
                 + " of the spelling register differs from the frozen set: a new one (or one relabelled) needs its ruling"
                 + " here; a gone one is deleted here");
-        assertEquals(List.of(), undated(TERMINAL), "a terminal row's ruling is dated");
+        assertEquals(List.of(), undated(terminalRows()), "a terminal row's ruling is dated");
     }
 
     /** The terminal predicate itself is pinned: widening it (a JUDGE or HOOK row out of the count) closes rows by

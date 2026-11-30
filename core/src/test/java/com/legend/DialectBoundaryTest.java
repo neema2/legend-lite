@@ -95,7 +95,6 @@ class DialectBoundaryTest {
             // 2 -> 1 (2026-11-30, step 9's S7): REPLAY_REFEREE left for the test runner, RefereeCopy.DATABASE -- the
             // decision moved, not added: the referee's database is the test runner's to name
             "Databases.java", 1,            // PLATFORM (S27)
-            "RefereeCopy.java", 1,          // the replay referee's database (Databases.REPLAY_REFEREE until step 9's S7)
             // Sessions.java: 1 -> 3 (2026-10-13, the dialect program's Phase 0): not new lines -- the census counts
             // every declared type now, and Sessions also named the in-memory SQLite and, on one line, MariaDB and
             // MySQL (raisedMessage's product check); 3 -> 0, row deleted (2026-10-16, the program's Phase 5): each is
@@ -238,6 +237,12 @@ class DialectBoundaryTest {
                 "a driver class named in core — a driver's own types live beside it (exec.DriverCells, :duckdb_load)");
     }
 
+    /** {@code DATABASE_TYPE_DECISIONS}, as this run reads it: the core's (compatibility's guard target adds the test runner's and
+     *  compatibility's rows: step 9's S6, count 8, 2026-11-30). */
+    Map<String, Integer> databaseTypeDecisions() {
+        return DATABASE_TYPE_DECISIONS;
+    }
+
     @Test
     void targetsAreDecidedInsideTheDialect() throws IOException {
         assertEquals(new TreeMap<>(RAW_H2_CALLERS),
@@ -245,7 +250,7 @@ class DialectBoundaryTest {
                 "rawH2IsNative() callers outside com.legend.sql.dialect drifted —"
                         + " a target is decided inside its dialect (render it), never by"
                         + " a ternary at the call site");
-        assertEquals(new TreeMap<>(DATABASE_TYPE_DECISIONS),
+        assertEquals(new TreeMap<>(databaseTypeDecisions()),
                 census(Pattern.compile("\\bDatabaseType\\s*\\.\\s*(" + TYPES + ")\\b")),
                 "DatabaseType comparisons outside com.legend.sql.dialect drifted —"
                         + " only dialect resolution maps a declared type to a dialect");
