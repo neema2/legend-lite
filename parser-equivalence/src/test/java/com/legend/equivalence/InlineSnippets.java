@@ -135,11 +135,12 @@ final class InlineSnippets {
     /**
      * The trees a module's test files stand in, by repository path: its own, and for the core the test runner's too,
      * where the core's tests of the test runner went (step 9's S5, 2026-11-30; its audit's finding 2: the own corpus
-     * had lost their snippets, and nothing turned red). A file keeps its path from its tree, so its snippets keep the
+     * had lost their snippets, and nothing turned red), and compatibility/test-runner's, where the tests of its classes
+     * went (S7, the same day). A file keeps its path from its tree, so its snippets keep the
      * ids they had before the move; the test runner is not a module of its own here.
      */
     static List<String> trees(String module) {
-        return module.equals("core") ? List.of("core", "test-runner") : List.of(module);
+        return module.equals("core") ? List.of("core", "test-runner", "compatibility/test-runner") : List.of(module);
     }
 
     private static List<Corpus.Source> extract(List<Path> javaFiles, java.util.function.Function<Path, String> id,

@@ -975,8 +975,10 @@ junit_test(
 
 test_suite(
     name = "core_tests",
+    # + the tests of compatibility/test-runner's classes, core's edge tests until step 9's S7 (2026-11-30): every gate
+    # that ran them runs them still
     tests = [":core_tests_" + p for p in _CORE_TEST_PACKAGES + ["root"]] +
-            [":core_edge_tests", ":core_edge_tests_as_legend_engine"],
+            [":core_edge_tests", ":core_edge_tests_as_legend_engine", "//compatibility/test-runner:tests"],
     visibility = ["//gates:__pkg__"],
 )
 

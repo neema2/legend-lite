@@ -49,8 +49,8 @@ EDGE_TEST_SRCS = [
     # product class and edge caller
     "src/test/java/com/legend/EdgeOnlyMembersTest.java",
     "src/test/java/com/legend/PlantedEdgeOnlyApi.java",
-    # the third audience, a legend-engine project's own tests (step 9's S3, 2026-11-30)
-    "src/test/java/com/legend/edge/EngineProjectAudienceTest.java",
+    # (EngineProjectAudienceTest, PrintedSidesTest, UpstreamPrintsTest and EngineSubstitutesTest: their classes'
+    # tests, compatibility/test-runner's since step 9's S7, 2026-11-30 -- //compatibility/test-runner:tests)
     "src/test/java/com/legend/edge/PlantedEdgeOnlyCaller.java",
     # L-B (the orchestrator's order, 2026-11-18): every piece of the plans' and the MIR's data has a real product use,
     # and its planted shapes (J28's and J31's), a product-package node and its edge maker
@@ -90,7 +90,6 @@ EDGE_TEST_SRCS = [
     "src/test/java/com/legend/edge/PrintedRelationsTest.java",
     # the tail of a lifted print, its closed set pinned (the edition program's step 8, 2026-11-26)
     "src/test/java/com/legend/edge/PrintTailTest.java",
-    "src/test/java/com/legend/edge/PrintedSidesTest.java",
     # a DateTime's text inside a store query at legend-engine's door, a literal's too (step 8, 2026-11-26)
     "src/test/java/com/legend/edge/EngineDateTimeTextRowTest.java",
     # a Float's text inside a store query at legend-engine's door, a row of its table (step 8, 2026-11-26)
@@ -121,10 +120,6 @@ EDGE_TEST_SRCS = [
     # a failure's words from its record, planned or live (stage B's B1, 2026-11-20)
     "src/test/java/com/legend/testexec/PlannedFailureWordsTest.java",
     "src/test/java/com/legend/edge/PureDatesArrowTest.java",
-    # the lift: a relation's printed side read before the body and substituted (B3 step 2b, 2026-11-24)
-    "src/test/java/com/legend/edge/UpstreamPrintsTest.java",
-    # the engine rewrite's substitute, typed as the typer types it, and the native it calls (A3, 2026-11-19)
-    "src/test/java/com/legend/edge/EngineSubstitutesTest.java",
     "src/test/java/com/legend/exec/ExecuteInDbDuckDbEdgeTest.java",
     "src/test/java/com/legend/exec/ExecutionTraceTest.java",
     "src/test/java/com/legend/exec/InterimEdgeSitesTest.java",

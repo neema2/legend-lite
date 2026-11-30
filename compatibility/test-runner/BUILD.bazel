@@ -10,6 +10,7 @@
 # It names the test runner and the shipped edge, never the tests' harness (//compatibility/test-harness names it).
 
 load("//tools/java:defs.bzl", "legend_java_library")
+load("//tools/junit:defs.bzl", "junit_test")
 load("//tools/guards:defs.bzl", "guards_package")
 
 package(default_visibility = ["//visibility:private"])
@@ -59,6 +60,50 @@ legend_java_library(
         "//test-runner:test", "//test-runner:test_execution", "//test-runner:test_plan", "//test-runner:testexec",
     ],
     visibility = ["//core:__pkg__"],
+)
+
+# the sources of the tests below, for the own corpus's snippet scans (//parser-equivalence: InlineSnippets.trees reads
+# them with the core's, as before they moved)
+filegroup(
+    name = "test_java",
+    srcs = glob(["src/test/**/*.java"]),
+    visibility = ["//parser-equivalence:__pkg__"],
+)
+
+# THE TESTS OF THE CLASSES ABOVE (step 9's S7, 2026-11-30; until then core's edge tests, core/edge_tests.bzl): the
+# third audience's (EngineProjectAudienceTest), the printed sides' (PrintedSidesTest), the test-body door's lift of a
+# print (UpstreamPrintsTest) and legend-engine's substitutes (EngineSubstitutesTest). Each class's test beside it, so
+# the core's folder holds no test of a compatibility class. They ran in :core_edge_tests and its engine-door twin; a
+# body here goes through no edge test helper (testing/EdgeProgram), so one run says what the two said.
+legend_java_library(
+    name = "tests_lib",
+    nullaway = False,
+    testonly = True,
+    srcs = glob(["src/test/java/**/*.java"]),
+    deps = [
+        ":test_runner",
+        "//core",
+        "//core:core_tests_lib",
+        "//core:edge",
+        "//core:test_backends",
+        "//test-runner:test_program",
+        "//test-runner:test_runner",
+        "//testing",
+        "@maven_test//:org_junit_jupiter_junit_jupiter_api",
+    ],
+)
+
+junit_test(
+    name = "tests",
+    memory_mb = 1024,
+    size = "medium",
+    select = ["--select-package=com.legend.edge"],
+    tags = ["edge_test"],
+    runtime_deps = [
+        ":tests_lib",
+        "//core:drivers",
+    ],
+    visibility = ["//core:__pkg__", "//gates:__pkg__"],
 )
 
 guards_package()
