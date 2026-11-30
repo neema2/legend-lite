@@ -403,7 +403,9 @@ class UpstreamPrintsTest {
                     let + "assertEquals(['3,A', '2,A', '1,B'], $r.rows->map(x | $x.values->makeString(',')));",
                     let + "assertEquals(['2,A', '3,A', '1,B'], $r.rows->map(x | $x.values->makeString(',')));",
                     let + "assertEquals('3,A~2,A~1,B', $r.rows->map(x | $x.values->makeString(','))->joinStrings('~'));",
-                    let + "assertEquals('2,A~3,A~1,B', $r.rows->map(x | $x.values->makeString(','))->joinStrings('~'));")) {
+                    let + "assertEquals('2,A~3,A~1,B', $r.rows->map(x | $x.values->makeString(','))->joinStrings('~'));",
+                    // a joined text is one value: assertEq compares it whole and reads its ties too
+                    let + "assertEq('3,A~2,A~1,B', $r.rows->map(x | $x.values->makeString(','))->joinStrings('~'));")) {
                 com.legend.TypedQuery marked = UpstreamPrints.marked(typed(ctx, body));
                 assertEquals(1, markers(marked).size(), body);
                 run(marked, c);
@@ -424,16 +426,26 @@ class UpstreamPrintsTest {
 
     @Test
     @DisplayName("the audit of 2026-11-30: a written print a split cuts is its pieces, written as a list; an assert that"
-            + " compares in order over a printed list whose rows have no defined order is left as written, for the"
-            + " planner to refuse by name")
+            + " compares in order over a printed list whose rows have no defined order is left as written where the"
+            + " planner refuses it by name (the other side holds more than one value), and printed where it does not")
     void theAuditsTwoDoorCases() throws Exception {
         com.legend.compiler.element.ModelContext ctx = ctx();
         try (java.sql.Connection c = com.legend.testbackend.TestBackends.platform().open()) {
             run(UpstreamPrints.marked(typed(ctx, "|assertEquals(['1', '5'], 1.5->toString()->split('.'));")), c);
         }
+        // two values on the other side: the planner refuses the order it would read, so the door leaves it for that
         com.legend.TypedQuery notEquals = typed(ctx, "|" + GROUPED
-                + " assertNotEquals(['x'], $g->toString()->split('\n'));");
+                + " assertNotEquals(['x', 'y'], $g->toString()->split('\n'));");
         assertSame(notEquals, UpstreamPrints.marked(notEquals));
+        try (java.sql.Connection c = com.legend.testbackend.TestBackends.platform().open()) {
+            com.legend.error.ModelException refused = assertThrows(com.legend.error.ModelException.class,
+                    () -> run(UpstreamPrints.marked(notEquals), c));
+            assertTrue(refused.getMessage().contains("order is not defined"), refused.getMessage());
+        }
+        // one value on the other side: an ordered and an order-free comparison agree, so the side is printed
+        com.legend.TypedQuery oneValue = typed(ctx, "|" + GROUPED
+                + " assertNotEquals(['x'], $g->toString()->split('\n'));");
+        assertEquals(1, markers(UpstreamPrints.marked(oneValue)).size());
     }
 
     @Test

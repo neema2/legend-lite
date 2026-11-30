@@ -2288,9 +2288,8 @@ final class Scalars {
 
     /** {@link NamedRule#EMPTY_CELL_TEXT_AS_TDS_NULL} and any rule like it: the call written with each cell's text
      *  through {@code cell}. A cell's own text ({@code cellText}) is {@code cell} of it; {@code makeString}'s join
-     *  writes each element's so ({@link #makeString}); a join that reads no cell's text (a {@code joinStrings} that
-     *  did not meet the row-cells form, whose cells the Lowerer writes: {@code NamedRules.rowCells}) is its own
-     *  rule's. */
+     *  writes each element's so ({@link #makeString}); a row's cells joined are the Lowerer's
+     *  ({@code Lowerer.rowCellsJoined}), and any other call is refused by name. */
     static SqlExpr cellTextsWith(TypedNativeCall n, List<SqlExpr> args, Styled styled,
             java.util.function.UnaryOperator<SqlExpr> cell) {
         com.legend.model.FunctionId id = n.callee().id();

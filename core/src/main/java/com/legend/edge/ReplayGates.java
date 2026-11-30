@@ -60,7 +60,8 @@ record ReplayGates(boolean extentSubset, boolean ordered, @com.legend.base.Nulla
     }
 
     /** The key names of the sort nearest the tail of {@code s}, read as {@link #sortKeys(TypedSpec, List, Set,
-     *  boolean)} reads them, where no limit, take, drop or slice stands after that sort; null otherwise. A printed
+     *  boolean)} reads them, where no limit, take, drop or slice, and no rename, projection or map, stands after
+     *  that sort; null otherwise. A printed
      *  side's tie runs are read by them (the burn-down list of step 8, A12): after a cut, WHICH of a sort's tied rows
      *  are kept is the database's choice too, not only their order. */
     static @com.legend.base.Nullable List<String> sortKeysUncut(TypedSpec s, List<TypedSpec> lets) {

@@ -4735,10 +4735,9 @@ public final class Lowerer {
         };
     }
 
-    /** Scalar lowering, tail arm group (same chain — see
-     * {@link #scalarRelationalArms}; sequential order preserved). */
-    /** A ROW'S CELLS JOINED ({@code $r.values->joinStrings(...)}): statically enumerated cells, a static CONCAT
-     *  interleave ({@link ValueCollections#rowCellsJoin}) -- no list machinery (burn-to-zero: the old
+    /** A ROW'S CELLS JOINED ({@code $r.values->joinStrings(...)}): statically enumerated cells
+     *  ({@link ValueCollections#rowCellsJoin}; at a door, the interleave {@code ValueCollections.rowCellsInterleaved})
+     *  -- no list machinery (burn-to-zero: the old
      *  ArrayLit-and-delegate form had TWO owners for one encoding). Each cell is lowered by its own type, so the door's
      *  rule for the call is asked here, as {@link Scalars#lower} asks it for any call: the product's own join skips an
      *  empty cell (CELL_TEXT); a door's row names the rule that writes every cell (the edition program's step 8,
@@ -4808,6 +4807,8 @@ public final class Lowerer {
                 : collected;
     }
 
+    /** Scalar lowering, tail arm group (same chain — see
+     * {@link #scalarRelationalArms}; sequential order preserved). */
     private SqlExpr scalarValueTailArms(TypedSpec spec, ColumnResolver columns) {
         return switch (spec) {
             // makeString/joinStrings over the $r.values TDSRow-cells

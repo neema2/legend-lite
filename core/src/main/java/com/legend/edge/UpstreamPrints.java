@@ -26,8 +26,8 @@ import java.util.Set;
  *       {@code let} it is bound to, the argument becomes the print's OPERAND under the edge's note of which print it
  *       was and which string functions followed ({@link PrintedSides#note}), typed as what it stands for: a text, its
  *       lines, or the Integer or Boolean the tail's last step answers. The operand reads the body's own lets; one
- *       reached through a let is bound to a let of its own placed before the assert ({@code operandAt}); nothing is
- *       inlined or run;</li>
+ *       reached through a let is bound to a let of its own placed before the print's let ({@code operandAt});
+ *       nothing is inlined or run;</li>
  *   <li><b>the rest is lite's.</b> The test planner plans the operand as it plans any side
  *       ({@code testplan.JudgePlans.plannedSide}); where the run shapes the sides for the host judge it hands the
  *       side's typed rows to the edge, which prints them ({@code testexec.EdgeHearing}'s four {@code printed...}
@@ -362,7 +362,7 @@ public final class UpstreamPrints {
             } else if (!readable(p.relation(), r.scope())) {
                 // an operand that reads a name no earlier let binds: left as written
                 rebuilt.add(k);
-            } else if (readsAnUndefinedOrder(p, r.scope(), call)) {
+            } else if (readsAnUndefinedOrder(p, r.scope(), call, b.lets)) {
                 // an assert that reads the order of a printed list whose rows have no defined order (assertNotEquals:
                 // the door's order rule leaves it, having no order-free twin): left as written, so the planner refuses
                 // it by name as before the print rule (the audit of 2026-11-30, finding 4)
@@ -455,9 +455,21 @@ public final class UpstreamPrints {
     private static boolean readsASortsTies(PrintedRelations.Side side, List<TypedSpec> lets, TypedNativeCall at) {
         // (rows' texts the test sorts are in the sort's order whatever order they arrive in; an assert that compares
         // no order -- a size, a membership -- reads no tie: the audit of 2026-11-30, finding 9)
-        return side.form() == PureRelationTextWriter.Form.ROW_TEXTS && !side.sorted() && comparesInOrder(at)
+        // a joined text is one value: every assert that compares it whole reads its ties (the audit of the audit's
+        // fixes, 2026-11-30, 2); a listed one, the asserts that compare in order
+        boolean readsTheOrder = side.rowsJoinedBy() != null ? !readsNoOrderOfAText(at) : comparesInOrder(at);
+        return side.form() == PureRelationTextWriter.Form.ROW_TEXTS && !side.sorted() && readsTheOrder
                 && com.legend.compiler.spec.OrderView.of(side.relation(), lets)
                         == com.legend.compiler.spec.OrderView.SORTED;
+    }
+
+    /** Whether {@code at} reads a text's length or a part of it, not the whole text: its size, a membership. */
+    private static boolean readsNoOrderOfAText(TypedNativeCall at) {
+        com.legend.builtin.NativeFn.Verdict v = com.legend.builtin.NativeFn.Verdict.of(
+                com.legend.compiler.spec.typed.Calls.calleeIdOf(at)).orElse(null);
+        return v == com.legend.builtin.NativeFn.Verdict.ASSERT_SIZE
+                || v == com.legend.builtin.NativeFn.Verdict.ASSERT_CONTAINS
+                || v == com.legend.builtin.NativeFn.Verdict.ASSERT_NOT_CONTAINS;
     }
 
     /** Whether {@code at} compares its two sides in order: {@code assertEquals} and {@code assertNotEquals}. */
@@ -472,14 +484,18 @@ public final class UpstreamPrints {
      *  whose order the program does not define, under an assert that compares in order: the order the database
      *  returns would decide the verdict, which lite's planner refuses by name ({@code compiler.spec.OrderedAsserts}). */
     private static boolean readsAnUndefinedOrder(PrintedRelations.Side side, List<TypedSpec> lets,
-            TypedNativeCall at) {
+            TypedNativeCall at, List<TypedSpec> beforeTheAssert) {
+        // only where the planner refuses it: with at most one value on either side an ordered and an order-free
+        // comparison agree, and the side is marked and printed (the audit of the audit's fixes, 2026-11-30, 1)
         return PrintTail.STRINGS.equals(side.answers()) && !side.sorted() && comparesInOrder(at)
                 && com.legend.compiler.spec.OrderView.of(side.relation(), lets)
-                        == com.legend.compiler.spec.OrderView.INCIDENTAL;
+                        == com.legend.compiler.spec.OrderView.INCIDENTAL
+                && com.legend.compiler.spec.OrderedAsserts.unorderedSide(at.args().get(0), at.args().get(1),
+                        beforeTheAssert) >= 0;
     }
 
     /** How the rows a sort ties in {@code side} are printed ({@link PrintedSides.Ties}): the sort's key columns, read
-     *  where no cut stands after the sort and each is a column of the side's table, and the golden {@code other}
+     *  where no cut, rename, projection or map stands after the sort and each is a column of the side's table, and the golden {@code other}
      *  written as literals -- a text where the rows' texts are joined, a list of texts where they are listed. Null
      *  where any of these is not so: the side is left as written. */
     private static PrintedSides.@com.legend.base.Nullable Ties tiesOf(PrintedRelations.Side side,
