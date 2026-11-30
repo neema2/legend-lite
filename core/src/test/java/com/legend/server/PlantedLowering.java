@@ -119,13 +119,13 @@ public final class PlantedLowering {
         }
     }
 
-    /** A seed's planning (LoadPlanner.seeds). */
+    /** A seed's planning (LoadPlanner.statementSeeds; LoadPlanner.seeds until step 9's S7). */
     public static final class Seeds {
         private Seeds() {
         }
 
         public static Object seeds() {
-            return com.legend.planner.LoadPlanner.seeds(null, null, null, null, null);
+            return com.legend.planner.LoadPlanner.statementSeeds(null, null, null, null);
         }
     }
 }

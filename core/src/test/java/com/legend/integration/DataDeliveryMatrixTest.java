@@ -842,13 +842,15 @@ class DataDeliveryMatrixTest {
             Outcome copy = attempt(() -> {
                 ModelContext ctx = Compiler.compileModel(TYPES_MODEL.formatted(DatabaseType.DuckDB, localH2(
                         "testDataSetupCSV: 'default\\nTYPES\\n" + TYPES_CSV + "'")));
-                com.legend.setup.CsvSeed.Planned planned = com.legend.setup.CsvSeed.planned(
-                        com.legend.setup.CsvSeed.declaredSteps("x::RT", ctx, com.legend.database.Databases.dialect(
-                                DatabaseType.DuckDB)), com.legend.database.Databases.dialect(DatabaseType.DuckDB),
-                        com.legend.database.Databases.dialect(com.legend.database.Databases.REPLAY_REFEREE));
+                // (the referee's copy made by the test runner since step 9's S7, 2026-11-30: testplan.RefereeCopy)
+                java.util.List<com.legend.setup.CsvSeed.Step> declared = com.legend.setup.CsvSeed.declaredSteps("x::RT",
+                        ctx, com.legend.database.Databases.dialect(DatabaseType.DuckDB));
+                java.util.function.Supplier<com.legend.setup.LoadSteps> copyOf = com.legend.testplan.RefereeCopy.of(
+                        declared, com.legend.setup.CsvSeed.planned(declared,
+                                com.legend.database.Databases.dialect(DatabaseType.DuckDB)));
                 try (Connection c = session(DatabaseType.H2)) {
                     try (java.sql.Statement st = c.createStatement()) {
-                        com.legend.setup.LoadSteps refereeCopy = planned.refereeLoad();
+                        com.legend.setup.LoadSteps refereeCopy = copyOf.get();
                         for (com.legend.executionplan.ExecutionPlan.LoadStep step : refereeCopy.steps()) {
                             switch (step) {
                                 case com.legend.executionplan.ExecutionPlan.LoadStep.Statement s -> st.execute(s.sql());

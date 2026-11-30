@@ -63,7 +63,8 @@ class PlanStyleSurfaceTest {
             "public abstract <F> F facet(java.lang.Class<F>)",
             "public abstract <F> F facet(java.lang.Class<F>, java.util.function.Supplier<? extends java.lang.RuntimeException>)",
             "public abstract <F> F twoForm(java.lang.Class<F>, F)",
-            "public abstract boolean judgesEngineText()",
+            // (judgesEngineText(): the facet question answers(Class) since step 9's S7, 2026-11-30)
+            "public abstract boolean answers(java.lang.Class<?>)",
             "public abstract com.legend.database.PlanStyle$TraceCell traceCell()",
             "public abstract com.legend.sql.dialect.SqlDialect dialect(com.legend.model.ConnectionDefinition$DatabaseType)",
             // (errorWords: deleted 2026-11-20, stage B's B1: a planned failure carries lite's message and its kinded part as data; a down move)
@@ -75,7 +76,7 @@ class PlanStyleSurfaceTest {
 
     /** Every style method by name: each style implements them all today. */
     private static final Set<String> ALL = Set.of("dialect", "facet", "graphKeyDate",
-            "graphKeyString", "judgesEngineText", "traceCell", "twoForm");
+            "graphKeyString", "answers", "traceCell", "twoForm");
 
     /** Each implementer of PlanStyle -> the style methods it declares. */
     static final Map<String, Set<String>> OVERRIDERS = Map.ofEntries(
@@ -230,7 +231,7 @@ class PlanStyleSurfaceTest {
             "$1#public F facet(java.lang.Class<F>)",
             "$1#public F facet(java.lang.Class<F>, java.util.function.Supplier<? extends java.lang.RuntimeException>)",
             "$1#public F twoForm(java.lang.Class<F>, F)",
-            "$1#public boolean judgesEngineText()",
+            "$1#public boolean answers(java.lang.Class<?>)",
             "$1#public com.legend.database.PlanStyle$TraceCell traceCell()",
             "$1#public com.legend.sql.dialect.SqlDialect dialect(com.legend.model.ConnectionDefinition$DatabaseType)",
             // ($1#errorWords: deleted 2026-11-20, stage B's B1: a planned failure carries lite's message and its kinded part as data; a down move)
@@ -249,7 +250,7 @@ class PlanStyleSurfaceTest {
             "public abstract F facet(java.lang.Class<F>)",
             "public abstract F facet(java.lang.Class<F>, java.util.function.Supplier<? extends java.lang.RuntimeException>)",
             "public abstract F twoForm(java.lang.Class<F>, F)",
-            "public abstract boolean judgesEngineText()",
+            "public abstract boolean answers(java.lang.Class<?>)",
             "public abstract com.legend.database.PlanStyle$TraceCell traceCell()",
             "public abstract com.legend.sql.dialect.SqlDialect dialect(com.legend.model.ConnectionDefinition$DatabaseType)",
             // (errorWords: deleted 2026-11-20, stage B's B1: a planned failure carries lite's message and its kinded part as data; a down move)
@@ -321,7 +322,7 @@ class PlanStyleSurfaceTest {
                 "four breaks of its own, a nested type's member, and a superinterface's default: " + breaks);
         Map<String, Set<String>> found = overriders(new ClassFileImporter().importClasses(PlantedStyle.class));
         assertEquals(1, found.size());
-        assertEquals(Set.of("judgesEngineText"), found.values().iterator().next(), "its one override is read");
+        assertEquals(Set.of("answers"), found.values().iterator().next(), "its one override is read");
     }
 
     /** A planted helper a kind extends: its default breaks (a) through the kind. */
@@ -358,7 +359,7 @@ class PlanStyleSurfaceTest {
     /** A planted style: one method overridden. */
     abstract static class PlantedStyle implements PlanStyle {
         @Override
-        public boolean judgesEngineText() {
+        public boolean answers(Class<?> kind) {
             return true;
         }
     }

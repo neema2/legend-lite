@@ -12,8 +12,8 @@ import java.util.List;
  * THE ENGINE-TEXT ASSERT'S ARM, a test-planning facet of the plan style (W9's judge half, the orchestrator's ruling of
  * 2026-11-16; docs/records/e-java-w9-judge-half-2026-11-16.md): an assert that compares legend-engine's text (a
  * golden {@code toSQLString} or plan text) with ours is upstream's form, so its planning is the compatibility edge's.
- * The test planner asks the style whether it judges engine text ({@code PlanStyle.judgesEngineText}: the product's
- * does not, and such an assert takes the ordinary path, its upstream text native refused by name at lowering) and,
+ * The test planner asks the style whether it answers this facet ({@code PlanStyle.answers}; a question of its own,
+ * {@code judgesEngineText}, until step 9's S7: the product's style does not, and such an assert takes the ordinary path, its upstream text native refused by name at lowering) and,
  * where it does, asks this facet ({@code edge.EdgeEngineTestText}). A bare hook (C4, 2026-11-17, the orchestrator's
  * ruling): signatures only; its routing gates are the edge's, its records top-level product types.
  */

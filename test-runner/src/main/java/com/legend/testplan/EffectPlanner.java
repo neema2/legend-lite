@@ -59,7 +59,7 @@ public final class EffectPlanner {
     /** The replay ledger records DDL in its referee database's spelling on EVERY session. */
     private static SqlDialect refereeDdl() {
         // one per use (2026-11-09): a dialect keeps state while it writes a statement, so none is shared statically
-        return Databases.dialect(Databases.REPLAY_REFEREE);
+        return Databases.dialect(RefereeCopy.DATABASE);
     }
 
     /** The String arguments {@code call} needs, in the order {@link #statements} takes their values; a call this

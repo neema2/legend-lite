@@ -56,6 +56,7 @@ TEST_RUNNER_TEST_SRCS = [
     "src/test/java/com/legend/testplan/ElementConsumptionTest.java",
     "src/test/java/com/legend/testplan/HostOnlyCompatibilityTest.java",
     "src/test/java/com/legend/testplan/QuantifiedRowsTest.java",
+    "src/test/java/com/legend/testplan/RefereeCopyTest.java",
     "src/test/java/com/legend/testplan/RenderedTextTest.java",
     "src/test/java/com/legend/testplan/TestDoorTest.java",
     "src/test/java/com/legend/testplan/TestPlannerIsolationTest.java",

@@ -320,6 +320,10 @@ class DialectOwnerExclusivityTest {
         DatabaseOwners.Owner harness = DatabaseOwners.of("compatibility/test-harness/src/main/java/com/legend/edge/HarnessText.java", "");
         assertEquals(DatabaseOwners.Kind.DIALECT, harness.kind());
         assertEquals(Set.of("DuckDB", "Postgres"), harness.databases());
+        // the replay referee's copy of a seed, in the test runner, owns the referee's database alone (2026-11-30, step 9's S7)
+        DatabaseOwners.Owner referee = DatabaseOwners.of(DatabaseOwners.REFEREE_COPY, "");
+        assertEquals(DatabaseOwners.Kind.BACKEND, referee.kind());
+        assertEquals(Set.of("H2"), referee.databases());
         assertEquals(DatabaseOwners.Kind.VOCABULARY,
                 DatabaseOwners.of("core/src/main/java/com/legend/parser/section/ConnectionSectionGrammar.java", "")
                         .kind());

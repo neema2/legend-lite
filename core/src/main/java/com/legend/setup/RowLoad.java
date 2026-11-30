@@ -99,12 +99,11 @@ public record RowLoad(@Nullable String schema, String table, com.legend.sql.Name
         return written(dialect);
     }
 
-    /** {@link #inserts} as THE REFEREE'S COPY writes them ({@code CsvSeed.planned}): the compatibility edge's replay of
-     *  the plan's rows on its own H2, which keeps what its columns keep -- the refusal of a cell finer than its column
-     *  is the plan's target's ({@link #statements}), never the edge's (G5: the edge depends on the product, never the
-     *  reverse; a SQLite target keeps nine digits its referee's H2 does not). */
-    public List<String> refereeStatements(com.legend.sql.dialect.SqlDialect referee) {
-        return written(referee);
+    /** {@link #inserts} as {@code dialect} writes them, with no refusal of a cell finer than its column: for a reader of
+     *  the rows that keeps what its own columns keep (the refusal is the plan's target's, {@link #statements}). Step 9's
+     *  S7 (2026-11-30): until then named for its one caller, the replay referee's copy, which is the test runner's now. */
+    public List<String> writtenIn(com.legend.sql.dialect.SqlDialect dialect) {
+        return written(dialect);
     }
 
     private List<String> written(com.legend.sql.dialect.SqlDialect dialect) {

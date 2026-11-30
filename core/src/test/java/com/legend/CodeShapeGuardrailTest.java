@@ -101,7 +101,8 @@ class CodeShapeGuardrailTest {
             // check as the driver's decoding is, whose facts (a transaction taken, an error aborting it) a run acts on
             "JdbcStatements.declared",
             // 2026-11-10, the tenets audit (8): the referee's copy of a seed, written when an edge first asks, once
-            "CsvSeed.made",
+            // (CsvSeed.made until 2026-11-30: the copy moved to the test runner with step 9's S7)
+            "RefereeCopy.made",
             "PureTestRunner.sessionConn", "PureTestRunner.sessionPkg",
             // (same date) A FRAME'S cursor, one instance per pass and never shared: the verdict batch's open root, the
             // canon rider's wrap and its decline, the lowerer's connection time zone and id minter (set at

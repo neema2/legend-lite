@@ -431,17 +431,18 @@ public final class LoadPlanner {
     }
 
     /**
-     * {@code statement}'s SEEDS as a program's load steps, final for {@code dialect}'s database (B2a, 2026-11-11: the
-     * load planner's, moved from the test planner's {@code Seeds.planned}), with the referee's own copy of them, written
-     * in {@code referee}'s dialect (A2; the edge's, until B2b replays the plan's loads): each {@code from()}'s inline test
+     * {@code statement}'s SEEDS as steps, each written for {@code dialect}'s database (B2a, 2026-11-11: the load
+     * planner's, moved from the test planner's {@code Seeds.planned}; a plan's load is {@code CsvSeed.planned} of them,
+     * and the replay referee's copy the test runner's, made from the same steps -- step 9's S7, 2026-11-30): each
+     * {@code from()}'s inline test
      * data and named runtime's declared data, then the program's {@code runtime}'s -- each runtime's once, and each
      * from()'s inline data once (the correctness audit's C3, 2026-11-10: a from()'s runtime that is the program's too was
      * planned twice, its setup SQL failing "already exists", its rows doubled; the A delta audit's note 10, 2026-11-11:
      * two from()s of one instance runtime too).
      */
-    public static com.legend.setup.CsvSeed.Planned seeds(com.legend.compiler.spec.typed.TypedSpec statement,
+    public static List<com.legend.setup.CsvSeed.Step> statementSeeds(com.legend.compiler.spec.typed.TypedSpec statement,
             @com.legend.base.Nullable String runtime, com.legend.compiler.element.ModelContext ctx,
-            com.legend.sql.dialect.SqlDialect dialect, com.legend.sql.dialect.SqlDialect referee) {
+            com.legend.sql.dialect.SqlDialect dialect) {
         List<com.legend.setup.CsvSeed.Step> setups = new java.util.ArrayList<>();
         java.util.Set<String> declared = new java.util.HashSet<>();
         java.util.Set<List<Object>> inline = new java.util.HashSet<>();
@@ -468,6 +469,6 @@ public final class LoadPlanner {
         if (runtime != null && declared.add(runtime)) {
             setups.addAll(com.legend.setup.CsvSeed.declaredSteps(runtime, ctx, dialect));
         }
-        return com.legend.setup.CsvSeed.planned(setups, dialect, referee);
+        return setups;
     }
 }

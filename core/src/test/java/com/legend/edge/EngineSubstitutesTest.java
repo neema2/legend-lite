@@ -141,8 +141,8 @@ class EngineSubstitutesTest {
         }
 
         @Override
-        public boolean judgesEngineText() {
-            return com.legend.database.PlanStyle.PRODUCT.judgesEngineText();
+        public boolean answers(Class<?> kind) {
+            return com.legend.database.PlanStyle.PRODUCT.answers(kind);
         }
 
         @Override

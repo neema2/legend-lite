@@ -117,8 +117,8 @@ class EngineTablePlacementTest {
         }
 
         @Override
-        public boolean judgesEngineText() {
-            return PureText.PURE_V1.judgesEngineText();
+        public boolean answers(Class<?> kind) {
+            return PureText.PURE_V1.answers(kind);
         }
 
         @Override

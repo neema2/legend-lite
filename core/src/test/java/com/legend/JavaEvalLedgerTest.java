@@ -2336,6 +2336,9 @@ class JavaEvalLedgerTest {
                     union(TESTPLAN_FROM_DRIVER, java.util.Set.of(
                             // the test door: a body planned whole through the program road (M3c)
                             "TestDoor.java",
+                            // the replay referee's copy of a seed, made from the steps the core hands it (step 9's S7,
+                            // 2026-11-30: the core's CsvSeed.Planned until then) -- planned texts, nothing run
+                            "RefereeCopy.java",
                             // a test's kinds on the program road: effects as script steps (M3d), the others refused
                             // by name until their sub-step
                             "TestKinds.java",

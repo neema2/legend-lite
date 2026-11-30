@@ -135,6 +135,93 @@ final class ArchitectureTest {
     }
 
 
+    /** The test runner's libraries among {@link #PRODUCT_LIBRARIES} (//test-runner's since step 9's S5, 2026-11-30): in
+     *  {@code :product_jars} still, so every rule here judges them as before, and in none of the core's own jars. */
+    private static final java.util.Set<String> TEST_RUNNER_LIBRARIES = java.util.Set.of("testexec", "test_plan",
+            "testplan", "test");
+
+    /** The core's own classes (step 9's S6, 2026-11-30): {@code :core_jars}, the product's jars less the test runner's,
+     *  as the classes of {@link #CORE_PROD_CLASSES} they hold -- picked out of that import by name, never imported a
+     *  second time (a second import of the whole product held twice the heap, and {@code :guardrails_edge}'s
+     *  GuardNamesExistTest ran out of it, the first run of S6) -- and, apart, the one core jar the product's do not
+     *  carry (the decision probe's, {@code :probe}, in the core's umbrella). */
+    private static final java.util.List<JavaClasses> CORE_ONLY_CLASSES = coreOnlyClasses();
+
+    private static java.util.List<JavaClasses> coreOnlyClasses() {
+        java.util.Set<String> inProduct = new java.util.HashSet<>();
+        java.util.List<java.util.jar.JarFile> beyond = new java.util.ArrayList<>();
+        try {
+            for (java.nio.file.Path jar : com.legend.testing.Runfile.listed("legend.core.jars")) {
+                java.util.jar.JarFile file = new java.util.jar.JarFile(jar.toFile());
+                java.util.List<String> names = file.stream().map(java.util.jar.JarEntry::getName)
+                        .filter(n -> n.endsWith(".class") && !n.endsWith("module-info.class"))
+                        .map(n -> n.substring(0, n.length() - ".class".length()).replace('/', '.')).toList();
+                if (names.stream().allMatch(CORE_PROD_CLASSES::contain)) {
+                    inProduct.addAll(names);
+                    file.close();
+                } else {
+                    beyond.add(file);
+                }
+            }
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+        java.util.List<JavaClasses> out = new java.util.ArrayList<>();
+        out.add(CORE_PROD_CLASSES.that(com.tngtech.archunit.base.DescribedPredicate.describe("in :core_jars",
+                (com.tngtech.archunit.core.domain.JavaClass c) -> inProduct.contains(c.getName()))));
+        if (!beyond.isEmpty()) {
+            out.add(new ClassFileImporter().importJars(beyond));
+        }
+        return java.util.List.copyOf(out);
+    }
+
+    private static boolean coreHolds(String className) {
+        return CORE_ONLY_CLASSES.stream().anyMatch(c -> c.contain(className));
+    }
+
+    /** THE CORE REACHES NO TEST MACHINERY (step 9's S6, 2026-11-30; the plan's section 3): no class of the core's own jars
+     *  depends on a class of the test runner -- the test planner, the test plan, the test run, the Pure test runner and
+     *  the test door's two classes, whose libraries left the core with S5. */
+    static final com.tngtech.archunit.lang.ArchRule CORE_REACHES_NO_TEST_MACHINERY = noClasses()
+            .should().dependOnClassesThat().resideInAnyPackage("com.legend.testplan..", "com.legend.testexec..",
+                    "com.legend.testexecutionplan..", "com.legend.test..")
+            .orShould().dependOnClassesThat().haveFullyQualifiedName("com.legend.TestExecution")
+            .orShould().dependOnClassesThat().haveFullyQualifiedName("com.legend.ExecuteOptions")
+            .as("step 9: the core reaches no test machinery -- the test runner builds on the core, never the reverse");
+
+    @Test
+    void theCoreReachesNoTestMachinery() {
+        CORE_ONLY_CLASSES.forEach(CORE_REACHES_NO_TEST_MACHINERY::check);
+    }
+
+    /** The rule bites a planted reach ({@link PlantedTestMachineryReach}, a core-shaped class naming the test door). */
+    @Test
+    void theCoreRuleBitesAPlantedReach() {
+        AssertionError failed = org.junit.jupiter.api.Assertions.assertThrows(AssertionError.class,
+                () -> CORE_REACHES_NO_TEST_MACHINERY.check(
+                        new ClassFileImporter().importClasses(PlantedTestMachineryReach.class)));
+        org.junit.jupiter.api.Assertions.assertTrue(failed.getMessage().contains("PlantedTestMachineryReach"),
+                failed.getMessage());
+    }
+
+    /** The core's own jars hold every product library but the test runner's, and no class of the test runner: the rule
+     *  above judges the whole core and nothing above it. */
+    @Test
+    void theCoreJarsAreTheProductLessTheTestRunner() {
+        java.util.List<String> missing = PRODUCT_LIBRARIES.entrySet().stream()
+                .filter(e -> !TEST_RUNNER_LIBRARIES.contains(e.getKey()) && !coreHolds(e.getValue()))
+                .map(e -> e.getKey() + " (" + e.getValue() + ")").sorted().toList();
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(), missing, "core libraries :core_jars lacks");
+        java.util.List<String> runner = CORE_ONLY_CLASSES.stream().flatMap(JavaClasses::stream)
+                .map(com.tngtech.archunit.core.domain.JavaClass::getName)
+                .filter(n -> n.matches("com\\.legend\\.(test|testplan|testexec|testexecutionplan)\\..*")
+                        || n.equals("com.legend.TestExecution") || n.equals("com.legend.ExecuteOptions"))
+                .sorted().toList();
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(), runner, "test-runner classes in :core_jars");
+        org.junit.jupiter.api.Assertions.assertTrue(TEST_RUNNER_LIBRARIES.stream().allMatch(PRODUCT_LIBRARIES::containsKey),
+                "a test-runner library no longer in PRODUCT_LIBRARIES: " + TEST_RUNNER_LIBRARIES);
+    }
+
     /**
      * <strong>Invariant 1 — The wall.</strong> Nothing under
      * {@code com.legend.*} may depend on anything under
@@ -1220,6 +1307,10 @@ final class ArchitectureTest {
             // edge -- replayFacts, noReplayGates, extentSubset, ordered, sortKeys)
             "testplan.EngineTextPlanning#appealOn(com.legend.testplan.BodyDriver$ExecEnv)",
             "com.legend.edge.SqlTextVerdicts",
+            // the replay referee's database (2026-11-30, step 9's S7: database.Databases.REPLAY_REFEREE until then, a
+            // product constant outside the planners; the test runner's since, where the referee's copy of a seed is made):
+            // the SQL-text arm reads it to name the database its ledger is spelt in -- moved, not a new reach
+            "testplan.RefereeCopy#DATABASE", "com.legend.edge.SqlTextVerdicts",
             "testplan.EngineTextPlanning#ask(com.legend.compiler.spec.typed.TypedSpec, boolean, boolean, "
                     + "com.legend.testplan.AssertVerdicts$SpliceHook)",
             "com.legend.edge.SqlTextVerdicts",

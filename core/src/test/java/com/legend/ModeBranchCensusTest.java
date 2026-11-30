@@ -43,7 +43,8 @@ class ModeBranchCensusTest {
     /** Today's branches, by the method each call site calls (owner and name). */
     static final List<String> BRANCHES = List.of(
             "com.legend.edge.PureText.isEdgeStyle",
-            "com.legend.database.PlanStyle.judgesEngineText",
+            // (PlanStyle.judgesEngineText until step 9's S7, 2026-11-30: the same branch, asked as the facet)
+            "com.legend.database.PlanStyle.answers",
             // (com.legend.edge.PureText.recording: deleted 2026-11-20 with stage B's B1)
             "java.lang.Boolean.getBoolean");
 

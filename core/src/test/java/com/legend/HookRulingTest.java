@@ -105,10 +105,12 @@ class HookRulingTest {
      *  SQL-text assert's arm is the harness's ({@code edge.HarnessText}, {@code PureText.withDialects}). */
     @Test
     void onlyTheEdgeJudgesEngineText() {
-        assertFalse(PlanStyle.PRODUCT.judgesEngineText());
-        assertFalse(com.legend.edge.PureText.UPSTREAM.judgesEngineText());
-        assertTrue(com.legend.edge.HarnessText.UPSTREAM.judgesEngineText());
-        assertTrue(com.legend.edge.HarnessText.ENGINE_TESTS.judgesEngineText());
+        // (asked as the facet since step 9's S7, 2026-11-30: PlanStyle.answers, a question of its own until then)
+        Class<?> engineText = com.legend.testplan.EngineTestText.class;
+        assertFalse(PlanStyle.PRODUCT.answers(engineText));
+        assertFalse(com.legend.edge.PureText.UPSTREAM.answers(engineText));
+        assertTrue(com.legend.edge.HarnessText.UPSTREAM.answers(engineText));
+        assertTrue(com.legend.edge.HarnessText.ENGINE_TESTS.answers(engineText));
     }
 
     private static final String PARTS = "2026-11-18: the ResultEnvelopes facet's argument types: the product's own toJSON"
