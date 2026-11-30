@@ -27,6 +27,7 @@ COMPAT_TEST_SRCS = [
     "src/test/java/com/legend/integration/EdgeLiveSourceTest.java",
     "src/test/java/com/legend/integration/EdgeRefereeLoadTest.java",
     "src/test/java/com/legend/integration/ServiceTestProvisionKeyTest.java",
+    "src/test/java/com/legend/planner/ProductStatementsEdgeTest.java",
     "src/test/java/com/legend/testdatagen/GeneratedTestDataPrintingTest.java",
     "src/test/java/com/legend/testdatagen/GeneratedTestDataProgramTest.java",
     "src/test/java/com/legend/testexec/EqualityCompatEdgeTest.java",
