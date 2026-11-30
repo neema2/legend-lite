@@ -1,0 +1,154 @@
+// Copyright 2026 Legend Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package com.legend;
+
+import com.legend.testing.SourceFiles;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * THE TEST CODE IN THE CORE, COUNTED UNTIL IT IS ZERO (step 9; the user, 2026-11-28: "I really want all the test code
+ * completely out of the core including all the referee work so people can start working on core"). The plan is
+ * {@code docs/records/step-9-PLAN-2026-11-28.md}; its section 3 defines each count and its finish, section 1 says why
+ * each file is on its list.
+ *
+ * <p>Each count is EXACT, so the number in this file is always the true one:
+ * <ul>
+ *   <li>a FILE count goes DOWN in the change that lowers it, and UP only on the user's own word, quoted beside it
+ *       (the same rule as {@code OneEqualityLedgerTest});</li>
+ *   <li>a LINE count is re-pinned in the change that moves it, with a dated note naming the task (the rule of
+ *       {@code JavaEvalLedgerTest.EVICT_SIZE}): test code is edited by other work, and its size is reported here so
+ *       that growth is seen, not refused.</li>
+ * </ul>
+ *
+ * <p>A file that leaves the core is COUNTED WHERE IT LANDS (the holistic audit of PR #141, its finding 9,
+ * 2026-11-30: step 9's slice 1 moved 15 files out of {@code core/src/main} and four guards stopped seeing them).
+ * "Out of {@code core/src/main}" and "deleted" are two numbers here, never one.
+ */
+@Tag("guardrail")
+class TestMachineryLedgerTest {
+
+    private static final String MAIN = "core/src/main/java/com/legend/";
+
+    /** Count 1: the test runner's own packages and its two doors (plan section 1.2): plans, runs and judges a Pure test
+     *  body. Finish: 0 in {@code core/src/main} (slice S5 moves them to {@code test-runner/}). */
+    private static final List<String> RUNNER_PACKAGES = List.of("testplan", "testexec", "testexecutionplan", "test");
+    private static final List<String> RUNNER_DOORS = List.of("TestExecution.java", "ExecuteOptions.java");
+    private static final int RUNNER_FILES = 95;
+    private static final int RUNNER_LINES = 23_255;
+
+    /** Count 2: whole files inside the core's own packages that only the test runner or a harness reaches (plan
+     *  section 1.3, less the three that stay; measured by bytecode in
+     *  {@code docs/records/step-9-homework/rebaseline-8a2c6641e/}). Finish: 0 (slices S5, S10; {@code TypedNullCell}
+     *  is deleted, section 0d.4). */
+    private static final List<String> TEST_ONLY_IN_CORE = List.of(
+            "compiler/spec/VerdictQueries.java", "compiler/spec/LineageTreeLines.java",
+            "compiler/spec/AssertMessages.java", "compiler/spec/SeededStores.java", "compiler/spec/AssertLift.java",
+            "compiler/spec/RelationCountAsserts.java", "compiler/spec/VerdictRoutes.java",
+            "compiler/spec/typed/TypedNullCell.java", "lowering/VerdictSql.java", "lowering/HostSideBatch.java",
+            "lowering/CanonRider.java", "sql/ScanOrder.java", "sql/JsonKeyOrder.java", "planner/SidePlanner.java",
+            "planner/ConnectionLets.java", "planner/ProgramFacts.java", "planner/PlanningObserver.java",
+            "result/Collector.java", "diagnostics/VerdictCensus.java", "probe/Shadow.java");
+    private static final int TEST_ONLY_FILES = 20;
+    private static final int TEST_ONLY_LINES = 4_220;
+
+    /** Count 3: the compatibility edge's classes that exist for running tests (plan section 1.4): the SQL-text
+     *  assert's arm, the corpus's two dialect hooks, the test-body door. The edge itself stays in the core (decision
+     *  D10); these leave it, to {@code compatibility/test-harness} or {@code compatibility/test-runner} (D12). Finish:
+     *  0 (slices S2, S3). */
+    private static final List<String> EDGE_TEST_FACING = List.of(
+            "SqlTextVerdicts.java", "SqlTextReferee.java", "Appeal.java", "EdgeEngineTestText.java",
+            "ReplayGates.java", "NotAConstant.java", "EngineTextJudgment.java", "StableScanOrder.java",
+            "RawSqlBoundary.java", "UpstreamTestBodies.java", "UpstreamPrints.java", "EngineSubstitutes.java");
+    private static final int EDGE_TEST_FACING_FILES = 12;
+    private static final int EDGE_TEST_FACING_LINES = 4_429;
+
+    /** Count 4: harness and referee code under {@code core/} but outside {@code core/src/main}: the edge's harness
+     *  (slice 1's move, 2026-11-26) and the referee's database in core's test tree. Out of the shipped jars already,
+     *  still in the core's folder. Finish: 0 (slice S5 moves them to {@code compatibility/}). */
+    private static final List<String> HARNESS_DIRS = List.of("core/src/edge_harness/java/com/legend/edge");
+    private static final List<String> REFEREE_IN_CORE_TESTS = List.of(
+            "core/src/test/java/com/legend/testbackend/EngineH2Referee.java",
+            "core/src/test/java/com/legend/testbackend/RefereeBackend.java");
+    private static final int HARNESS_FILES = 17;
+    private static final int HARNESS_LINES = 2_835;
+
+    @Test
+    void theTestRunnerInTheCoreOnlyShrinks() throws IOException {
+        List<Path> files = new ArrayList<>();
+        for (String pkg : RUNNER_PACKAGES) {
+            files.addAll(java(SourceFiles.under(MAIN + pkg)));
+        }
+        for (String door : RUNNER_DOORS) {
+            files.add(SourceFiles.file(MAIN + door));
+        }
+        holds("count 1, the test runner's packages and doors in core/src/main", files, RUNNER_FILES, RUNNER_LINES);
+    }
+
+    @Test
+    void theTestOnlyFilesInTheCoresPackagesOnlyShrink() throws IOException {
+        holds("count 2, the test-only files in the core's packages", present(MAIN, TEST_ONLY_IN_CORE),
+                TEST_ONLY_FILES, TEST_ONLY_LINES);
+    }
+
+    @Test
+    void theEdgesTestFacingClassesOnlyShrink() throws IOException {
+        holds("count 3, the edge's test-facing classes", present(MAIN + "edge/", EDGE_TEST_FACING),
+                EDGE_TEST_FACING_FILES, EDGE_TEST_FACING_LINES);
+    }
+
+    @Test
+    void theHarnessUnderTheCoresFolderOnlyShrinks() throws IOException {
+        List<Path> files = new ArrayList<>();
+        for (String dir : HARNESS_DIRS) {
+            files.addAll(java(SourceFiles.under(dir)));
+        }
+        files.addAll(present("", REFEREE_IN_CORE_TESTS));
+        holds("count 4, the harness and the referee under core/ outside core/src/main", files, HARNESS_FILES,
+                HARNESS_LINES);
+    }
+
+    /** {@code names} under {@code dir} that exist: a listed file that is gone is a row to delete, said so. */
+    private static List<Path> present(String dir, List<String> names) {
+        List<Path> out = new ArrayList<>();
+        List<String> gone = new ArrayList<>();
+        for (String n : names) {
+            if (SourceFiles.has(dir + n)) {
+                out.add(SourceFiles.file(dir + n));
+            } else {
+                gone.add(dir + n);
+            }
+        }
+        assertTrue(gone.isEmpty(), "listed and gone: " + gone + " -- if it moved, list it where it landed (a file"
+                + " that leaves the core is counted where it lands); if it was deleted, delete its row and lower the"
+                + " count in this change");
+        return out;
+    }
+
+    private static List<Path> java(List<Path> files) {
+        return files.stream().filter(p -> p.toString().endsWith(".java")).toList();
+    }
+
+    private static void holds(String what, List<Path> files, int pinnedFiles, int pinnedLines) throws IOException {
+        long lines = 0;
+        for (Path p : files) {
+            lines += Files.readAllLines(p).size();
+        }
+        assertEquals(pinnedFiles, files.size(), what + ": " + files.size() + " files, pinned at " + pinnedFiles
+                + ". Fewer: lower the pin in this change. More: test code came INTO the core, which needs the user's"
+                + " own word, quoted beside the pin (docs/records/step-9-PLAN-2026-11-28.md, section 3)");
+        assertEquals(pinnedLines, lines, what + ": " + lines + " lines, pinned at " + pinnedLines
+                + ". Re-pin in this change with a dated note naming the task; a file that moved out of the core"
+                + " is counted where it landed");
+    }
+}
