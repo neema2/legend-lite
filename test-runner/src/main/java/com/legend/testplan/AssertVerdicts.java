@@ -336,13 +336,8 @@ public final class AssertVerdicts {
             java.util.function.@com.legend.base.Nullable BiFunction<TypedSpec,
                     java.util.Set<String>, TypedSpec> rawHook) {
         SpliceHook hook = rawHook == null ? null : rawHook::apply;
-        // task #14 leg 1 (2026-09-21): a lineage tree print is judged as LINES —
-        // the golden brought to its canon rows here, ours the prelude's own
-        // rows; the ordinary collection verdict decides
-        TypedSpec lines = com.legend.compiler.spec.LineageTreeLines.asLines(bare, letPrefix, env.ctx());
-        if (lines != null) {
-            bare = lines;
-        }
+        // (a lineage tree print against its golden, judged as LINES: the compatibility door's rewrite since step 9's S10,
+        // 2026-11-30, edge.UpstreamTestBodies.lineageGoldensAsLines -- the body arrives here with it made)
         TypedSpec unwrapped = com.legend.compiler.spec.AssertConditions.distinctTrueWrapper(bare);
         if (unwrapped instanceof com.legend.compiler.spec.typed.TypedMap qm2) {
             TypedSide u = unrolled(qm2, letPrefix, specs, env, rawHook);
@@ -738,16 +733,7 @@ public final class AssertVerdicts {
             java.util.function.@com.legend.base.Nullable BiFunction<TypedSpec,
                     java.util.Set<String>, TypedSpec> rawHook) {
         SpliceHook hook = rawHook == null ? null : rawHook::apply;
-        TypedSpec lines = com.legend.compiler.spec.LineageTreeLines.asLines(bare, letPrefix, env.ctx());
-        if (lines != null) {
-            // a lineage tree print against its golden is judged as LINES, as the walk's adjudicate rewrites it (the
-            // golden's lines a String collection, ours the prelude's rows over the scan's handle): the rewritten
-            // assert planned as any collection equality, reported under the call the body spells (the
-            // test-is-the-product plan's M10c item 3)
-            HostAssert rewritten = planHost(lines, letPrefix, specs, env, rawHook);
-            return rewritten == null ? null : new HostAssert(listenerName(bare), rewritten.family(),
-                    rewritten.wantEqual(), rewritten.check(), rewritten.beforeTheArm());
-        }
+        // (a lineage tree print against its golden: the compatibility door's rewrite since step 9's S10, 2026-11-30)
         if (quantifiedForm(bare) != null) {
             // a quantified assert (M10c item 5): the vector forms one host check over all rows; the unroll form the
             // elements' planned asserts as ONE check (their asks in order, the composite judgment), so the statement

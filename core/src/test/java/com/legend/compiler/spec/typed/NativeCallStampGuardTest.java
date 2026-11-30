@@ -47,7 +47,8 @@ class NativeCallStampGuardTest {
             Map.entry("compiler/spec/CallNodes.java", 1),
             Map.entry("compiler/spec/GeneratorSplice.java", 1),
             Map.entry("compiler/spec/LambdaBodies.java", 2),
-            Map.entry("compiler/spec/LineageTreeLines.java", 1),
+            // (compiler/spec/LineageTreeLines, 1: moved to the compatibility door, edge/LineageTreeLines, 2026-11-30, step 9's
+            // S10 -- a legend-engine golden's canon is the door's; a path move, not a stamp added)
             Map.entry("compiler/spec/LiteralUnroll.java", 1),
             Map.entry("compiler/spec/MatchChecker.java", 2),
             Map.entry("compiler/spec/NavigateChecker.java", 1),

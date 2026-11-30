@@ -63,7 +63,6 @@ class TestMachineryLedgerTest {
      *  section 1.3, less the three that stay; measured by bytecode in
      *  {@code docs/records/step-9-homework/rebaseline-8a2c6641e/}). Finish: 0 (slices S5, S10). */
     private static final List<String> TEST_ONLY_IN_CORE = List.of(
-            "compiler/spec/LineageTreeLines.java",
             "lowering/VerdictSql.java",
             "lowering/CanonRider.java", "sql/ScanOrder.java", "sql/JsonKeyOrder.java", "planner/SidePlanner.java",
             "planner/PlanningObserver.java",
@@ -89,8 +88,11 @@ class TestMachineryLedgerTest {
     // typed condition an assert means is a product entry, part of the core's contract with the test runner, the plan's
     // D7, "I think this matches"): compiler/spec/AssertConditions (VerdictQueries until the ruling, 900), AssertMessages
     // (130) and AssertLift (57) are the compiler's definition of a platform function, not test machinery
-    private static final int TEST_ONLY_FILES = 9;
-    private static final int TEST_ONLY_LINES = 2_279;
+    // 9 -> 8 files, 2,279 -> 2,082 lines (2026-11-30, step 9's S10): compiler/spec/LineageTreeLines (197), legend-engine's
+    // lineage-tree golden canon, moved to the compatibility door (edge/LineageTreeLines, applied by
+    // UpstreamTestBodies.admitted to the body before the test planner reads it) -- moved, not deleted
+    private static final int TEST_ONLY_FILES = 8;
+    private static final int TEST_ONLY_LINES = 2_082;
 
     /** Count 3: the compatibility edge's classes that exist for running tests (plan section 1.4): the SQL-text
      *  assert's arm, the corpus's two dialect hooks, the test-body door. The edge itself stays in the core (decision

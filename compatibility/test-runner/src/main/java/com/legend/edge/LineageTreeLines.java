@@ -1,7 +1,7 @@
 // Copyright 2026 Legend Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-package com.legend.compiler.spec;
+package com.legend.edge;
 
 
 import com.legend.compiler.element.ModelContext;
@@ -27,7 +27,9 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * THE LINEAGE-TREE GOLDEN CANON (compiler layer; the verdict seam calls it) — a statement-root {@code assertEquals(<tree
+ * THE LINEAGE-TREE GOLDEN CANON (legend-engine's door; the test planner's verdict seam called it from the compiler until
+ * step 9's S10, 2026-11-30: a legend-engine golden is the compatibility door's, AGENTS.md's tenet "asserts are a
+ * product feature, run by the test runner") — a statement-root {@code assertEquals(<tree
  * print>, $tree->relationTreeAsString(…))} is REWRITTEN, at compile time, into
  * the ordinary collection assert {@code assertEquals([<line>, …],
  * $tree->relationTreeLines(…))}: the golden print's lines as a String

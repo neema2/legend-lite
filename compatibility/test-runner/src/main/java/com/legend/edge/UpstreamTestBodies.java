@@ -58,8 +58,28 @@ public final class UpstreamTestBodies {
     /** {@code typed}, a body typed under its audience's comparison setting, with the body's rewrites (above); itself
      *  where nothing is rewritten. */
     private static com.legend.TypedQuery rewritten(com.legend.TypedQuery typed) {
-        List<TypedSpec> read = rowsOrderFree(typed, joinsOrderFree(typed, jsonGoldensCleaned(countedAsOne(typed.body()))));
+        List<TypedSpec> read = rowsOrderFree(typed, joinsOrderFree(typed, jsonGoldensCleaned(countedAsOne(
+                lineageGoldensAsLines(typed, typed.body())))));
         return read == typed.body() ? typed : typed.withBody(read);
+    }
+
+    /** {@code body} with each statement-root {@code assertEquals} of a lineage tree's print against its golden
+     *  ({@link LineageTreeLines}: legend-engine's print, its join labels its SQL's decorated aliases) as the same
+     *  assert over the golden's lines and the prelude's own lines, judged as any collection equality. The test
+     *  planner's verdict seam made this rewrite at each assert until step 9's S10 (2026-11-30); a legend-engine golden
+     *  is the door's. The body itself where nothing is rewritten. */
+    static List<TypedSpec> lineageGoldensAsLines(com.legend.TypedQuery typed, List<TypedSpec> body) {
+        List<TypedSpec> out = new java.util.ArrayList<>(body.size());
+        List<TypedSpec> lets = new java.util.ArrayList<>();
+        boolean changed = false;
+        for (TypedSpec statement : body) {
+            TypedSpec lines = LineageTreeLines.asLines(statement, lets, typed.context());
+            TypedSpec r = lines != null ? lines : statement;
+            changed |= r != statement;
+            out.add(r);
+            lets.add(r);
+        }
+        return changed ? out : body;
     }
 
     /** {@code body} with each {@code assertEquals} one of whose sides has no defined order ({@code OrderView.INCIDENTAL}:
