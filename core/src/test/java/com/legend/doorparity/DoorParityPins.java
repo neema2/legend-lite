@@ -79,26 +79,18 @@ public final class DoorParityPins {
                 + "\n";
     }
 
-    /** The unexplained bodies' two plans' statements, the findings' evidence. */
+    /** The unexplained bodies' evidence: each with the parts that write its difference and where its two plans'
+     *  statements first differ, each side cut to the difference. */
     public static String findings(List<DoorParity.Result> results) {
         StringBuilder b = new StringBuilder();
         for (DoorParity.Result r : results) {
             if (!held(r.verdict())) {
                 continue;
             }
-            b.append("=== ").append(r.test()).append('\t').append(r.verdict()).append('\t')
-                    .append(String.join(",", r.explanations())).append('\t').append(r.note()).append('\n');
-            int n = Math.max(r.door().size(), r.product().size());
-            for (int i = 0; i < n; i++) {
-                String d = i < r.door().size() ? r.door().get(i) : "<none>";
-                String p = i < r.product().size() ? r.product().get(i) : "<none>";
-                if (d.equals(p)) {
-                    b.append("--- statement ").append(i).append(": the same\n");
-                    continue;
-                }
-                b.append("--- statement ").append(i).append(", the door's:\n").append(d).append('\n')
-                        .append("--- statement ").append(i).append(", the product's:\n").append(p).append('\n');
-            }
+            b.append(r.test()).append('\t').append(r.verdict()).append('\t')
+                    .append(String.join(",", r.explanations())).append('\n')
+                    .append("    ").append(r.note().contains("beyond the style") ? r.note()
+                            : DoorParity.firstDifference(r.door(), r.product())).append('\n');
         }
         return b.toString();
     }

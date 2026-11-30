@@ -88,8 +88,9 @@ public final class DoorParity {
 
         /** The result's line in a findings file: the test, its verdict, its explanations. */
         public String line() {
+            String n = note.replace('\n', ' ').replace('\t', ' ');
             return test + "\t" + verdict + "\t" + String.join(",", explanations)
-                    + (note.isEmpty() ? "" : "\t" + note.replace('\n', ' ').replace('\t', ' '));
+                    + (n.isEmpty() ? "" : "\t" + (n.length() > 160 ? n.substring(0, 160) + "..." : n));
         }
     }
 
@@ -212,7 +213,7 @@ public final class DoorParity {
     }
 
     /** Where two plans' statements first differ, each side's statement there cut short. */
-    private static String firstDifference(List<String> a, List<String> b) {
+    public static String firstDifference(List<String> a, List<String> b) {
         for (int i = 0; i < Math.max(a.size(), b.size()); i++) {
             String x = i < a.size() ? a.get(i) : "<none>";
             String y = i < b.size() ? b.get(i) : "<none>";
