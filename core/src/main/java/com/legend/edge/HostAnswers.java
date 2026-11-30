@@ -114,6 +114,10 @@ public final class HostAnswers {
      */
     private static PureV1Writer.ValueAnswer valueAnswer(com.legend.TypedQuery query) {
         com.legend.plan.ResultShape shape = com.legend.plan.ResultShape.of(query.resultType());
+        if (shape != com.legend.plan.ResultShape.SCALAR && shape != com.legend.plan.ResultShape.COLLECTION) {
+            // a relation's or a graph fetch's facts: no value's answer is written from them
+            return new PureV1Writer.ValueAnswer(shape.name(), null, "execute: a " + shape + " result is no value");
+        }
         com.legend.compiler.element.type.Type element =
                 com.legend.plan.ResultShape.valueInfo(query.resultType()).type();
         if (element instanceof com.legend.compiler.element.type.Type.Primitive) {

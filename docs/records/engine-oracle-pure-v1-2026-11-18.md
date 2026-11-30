@@ -311,3 +311,41 @@ was asked it too:
 - Every other difference is the one §4 lists; only its line moved.
 
 On DuckDB, legend-engine planned 12 of the 15 requests; on H2, 13.
+
+## 9. Values, prints and cell kinds asked, then answered (2026-11-30, the edition program's step 8, part B, items 8 and 9; BURNDOWN B11)
+
+The net's list grew by 27 requests (`core/src/test/resources/edge/pure_v1_requests.tsv`, after `cell.strictDate`), each
+ASKED of legend-engine on H2 and DuckDB by this oracle before lite answered it (branch `claude/step8-b8-scalars`). Until
+then lite's execute refused every value by name ("execute: a SCALAR result's serialization is unprobed"), the `value`
+line of §4. What each side answers now (lite's net runs on H2; the DuckDB column is legend-engine's):
+
+| request | legend-engine, H2 | legend-engine, DuckDB | lite, H2 | row |
+|---|---|---|---|---|
+| `value` (`->size()`) | `dataTypeBuilder` `Integer`, column `COUNT(*)`, 128 | column `count_star()`, 128 | the same frame, column `value`, 128 | S447 |
+| `value.computedBoolean` (`size() > 100`) | `Boolean`, `COUNT(*) > 100`, true | `(count_star() > 100)`, true | column `value`, true | S447 |
+| `value.computedString` (`size()->toString()`) | `String`, `CAST(COUNT(*) AS CHARACTER VARYING)`, "128" | `CAST(count_star() AS VARCHAR)`, "128" | column `value`, "128" | S447 |
+| `value.computedFloat` (`size() / 3`) | `Float`, `(1.0 * COUNT(*)) / 3`, 42.666666666666666666667 | 42.666666666666664 | column `value`, 42.666666666666664 | S447, S452 |
+| `value.dateTime` (`%2024-01-02T10:30:00`) | `DateTime`, `TIMESTAMP '2024-01-02 10:30:00'`, `2024-01-02T10:30:00.000000000+0000` | the same value | column `value`, the same value | S447 |
+| `value.strings`, `value.none` (`map` over a relation) | 500 COMPILATION, "Can't find property 'region' in class 'meta::pure::store::RelationStoreAccessor'" | the same | `String`, ["AMER","AMER","AMER"]; no row | S450 |
+| `value.oneString`, `value.oneBoolean` (`map(...)->toOne()`) | the same compile refusal | the same | 500, lite's H2 dialect does not write a list's positions yet | S450 |
+| `value.writtenString`, `value.writtenBoolean` (`'abc'->from(rt)`) | `select 'abc'` sent: `String`, column `'abc'`; `TRUE` | column `'abc'`; `CAST('t' AS BOOLEAN)` | folded, nothing sent: `"abc"`, `true` bare | S449 |
+| `storeless.sum`, `.string`, `.list` | `2`, `"abc"`, `[1,2,3]` bare (a `platform` node's generated Java) | the same | 500, "no runtime" | S451 |
+| `print.toString`, `print.toStringInside` | `select top 2 cast("trades_0".year as varchar)`: `String`, `["2023"]`, `["2023"]` | 500, "Unused format args. [2] arguments provided to expression \"cast(%s as varchar)\"" | lifted: `String`, column `value`, one value `#TDS\n   year,region\n   2023,AMER\n   2023,AMER\n#` | S448 |
+| `print.replace` | the same, `replace(...)` per row | the same failure | the table with `AMER` replaced, in Java | S448 |
+| `print.toCSV` | 500 COMPILATION "Function does not exist 'toCSV(Relation<(year:Int, region:Varchar(32))>[1])'" | the same | 500 COMPILATION, lite's "unknown function 'toCSV'" | S453 |
+| `cell.floatNaN`, `cell.floatInfinity` | `null` | `null` | `null` | the same (S119) |
+| `cell.decimal` (`1.50D`) | 1.5 | 1.5 | 1.50 | S104 |
+| `cell.decimalComputed` | 2 | 2.000 | 2 | the same on H2 |
+| `cell.dateTimeMidnight` | `2024-01-02T00:00:00.000000000+0000` | the same | the same | the same |
+| `cell.boolean` | true | true | true | the same |
+| `cell.stringSolidus`, `cell.stringTab`, `cell.stringLineSeparator` | `a/b`, `a\tb`, U+2028 raw; builder `VARCHAR(8192)` | the same | the same cells; builder `VARCHAR(1024)` | S454 |
+
+**Read from the differences** (`engine_h2_differences.tsv`): every new answer line is `same` or differs by a row above.
+The plan-text lines differ by lite's SQL (R-SQL) and by the value plan's result column label (S447); generatePlan of a
+value writes legend-engine's `relationalDataTypeInstantiation` root since this change, and a folded constant stays
+lite's `constant` node (S199). `activities.value.writtenString` and `.writtenBoolean` are `extra`: legend-engine sent a
+statement where lite folds.
+
+**Found on the way, legend-engine's own:** its relational `toString()` of a relation casts the first column only on H2
+and fails on DuckDB; its `map` over a store accessor fails to compile; its H2 Float division answers a DECFLOAT. Each is
+recorded where lite follows Pure (S448, S450, S452).

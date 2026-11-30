@@ -125,10 +125,7 @@ public final class PureV1Writer implements ResultSink {
      */
     public static void printed(Writer out, String type, String sql, java.util.UUID execution, Object value)
             throws IOException {
-        java.util.Map<String, Object> builder = new java.util.LinkedHashMap<>();
-        builder.put("_type", "dataTypeBuilder");
-        builder.put("type", type);
-        Envelope e = new Envelope(Json.toCompact(builder), sql, List.of(VALUE_COLUMN));
+        Envelope e = valueEnvelope(new ValueAnswer("SCALAR", type, null), sql);
         ExecutionPlan.Column column = new ExecutionPlan.Column(VALUE_COLUMN, type,
                 new ExecutionPlan.Multiplicity(1, 1), null, null, null);
         StringBuilder b = new StringBuilder();

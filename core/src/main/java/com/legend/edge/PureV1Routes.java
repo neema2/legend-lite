@@ -49,7 +49,9 @@ import static com.legend.edge.ExecuteInputs.runtimeOf;
  *   <li>C1 {@code compilation/compile}, E6 {@code compilation/lambdaReturnType}, E5
  *       {@code compilation/lambdaRelationType} ({@link UpstreamRelationType}).</li>
  *   <li>E8 {@code execution/execute}: the query run on its runtime's connection, answered in the engine's TDS JSON;
- *       in upstream's Arrow format ({@code ARROW_IPC}).</li>
+ *       a value in its relational JSON of a {@code dataTypeBuilder}, a folded one bare, and a print at the end of the
+ *       query lifted and printed in Java at the edge (step 8's part B, items 8 and 9, 2026-11-30); in upstream's
+ *       Arrow format ({@code ARROW_IPC}), a relation alone.</li>
  *   <li>E9 {@code execution/generatePlan}: the relational TDS execution plan.</li>
  *   <li>the test-data generation routes ({@link TestDataRoutes}).</li>
  * </ul>
@@ -291,9 +293,11 @@ public final class PureV1Routes {
 
     /**
      * E8: an {@code ExecuteInput} run on its runtime's connection by {@code runner} -- established first, as
-     * legend-engine does on acquisition -- answered in the engine's TDS result shape, or its JSON result for a graph
-     * fetch. The database computes every value; the engine's writer spells each typed cell as the engine's tokens
-     * ({@link PureV1Writer}).
+     * legend-engine does on acquisition -- answered in the engine's TDS result shape, its JSON result for a graph
+     * fetch, or, for a value, its relational result of a {@code dataTypeBuilder} (a value the program wrote and lite
+     * folds, bare; step 8's part B, item 8, 2026-11-30). A print at the end of the query is taken off by the door, its
+     * relation run and its text written in Java at the edge ({@link PrintedRelations}). The database computes every
+     * value; the engine's writer spells each typed cell as the engine's tokens ({@link PureV1Writer}).
      */
     public static Answer execute(String body, Runner runner) {
         return execute(body, runner, Models.COMPILED);
