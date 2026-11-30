@@ -759,7 +759,8 @@ class SqlFnSortedTest {
                     "com.legend.lowering.EqOverRows",   // 2026-11-29, the clean equality: a bound side's rows are counted once for its positions (EqOverRows.listOverRows)
                     // (2026-11-29, a shrink: SideEqualities writes no COUNT -- the test checker's own compare mode, which counted a side's kinds, was deleted that day)
                     "com.legend.lowering.Aggregates", "com.legend.lowering.CollectionLanes",
-                    "com.legend.lowering.GraphAggDecorrelate", "com.legend.lowering.HostSideBatch",
+                    // (2026-11-30, step 9's S10: the host side batch moved to the test planner, testplan.HostSideBatch)
+                    "com.legend.lowering.GraphAggDecorrelate", "com.legend.testplan.HostSideBatch",
                     "com.legend.lowering.KeyedCounts", "com.legend.lowering.KeyedPivot",
                     "com.legend.lowering.Lowerer", "com.legend.lowering.RelationPredicates",
                     "com.legend.lowering.Render", "com.legend.lowering.TaggedLists",

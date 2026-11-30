@@ -1763,6 +1763,10 @@ class JavaEvalLedgerTest {
                     // side, the lowering's HostSideBatch -- each side a batched cell of it. Plans only; sends nothing,
                     // judges nothing (the host judge reads the cells as it reads a side's own rows)
                     "HostSideBatching.java",
+                    // 2026-11-30, step 9's S10: the batch statement itself, the lowering's until then -- a UNION ALL of
+                    // one branch per side, each side's columns and a typed slot for the others', written as MIR; the
+                    // dialect renders it. Plans only; sends nothing, evaluates no value, judges nothing
+                    "HostSideBatch.java",
                     // the host judgment as DATA (the test-is-the-product plan's M8a, 2026-11-01): one sealed record per
                     // host comparison, carrying the facts the comparison needs beyond the rows -- a side's static type
                     // and kind class, the key trees and the subtype relation, the byte gates, the flat and order

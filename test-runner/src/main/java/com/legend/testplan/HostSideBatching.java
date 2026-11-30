@@ -5,7 +5,6 @@ package com.legend.testplan;
 
 import com.legend.base.Nullable;
 import com.legend.executionplan.ExecutionPlan;
-import com.legend.lowering.HostSideBatch;
 import com.legend.sql.SqlQuery;
 import com.legend.testexecutionplan.TestPlan;
 

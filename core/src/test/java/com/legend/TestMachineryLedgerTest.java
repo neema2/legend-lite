@@ -65,7 +65,7 @@ class TestMachineryLedgerTest {
     private static final List<String> TEST_ONLY_IN_CORE = List.of(
             "compiler/spec/VerdictQueries.java", "compiler/spec/LineageTreeLines.java",
             "compiler/spec/AssertMessages.java", "compiler/spec/AssertLift.java",
-            "lowering/VerdictSql.java", "lowering/HostSideBatch.java",
+            "lowering/VerdictSql.java",
             "lowering/CanonRider.java", "sql/ScanOrder.java", "sql/JsonKeyOrder.java", "planner/SidePlanner.java",
             "planner/PlanningObserver.java",
             "result/Collector.java", "probe/Shadow.java");
@@ -82,8 +82,11 @@ class TestMachineryLedgerTest {
     // 12 -> 13 files, 3,584 -> 3,641 lines (2026-11-30, step 9's audit of S6 to S10, its finding 1): AssertLift (57)
     // went back to compiler/spec -- it makes typed nodes (a TypedLet, a TypedCBoolean), which only the compiler's
     // layers may (invariant 7, ArchitectureTest.typedNodesAreMintedOnlyByCompilerLayers); it leaves with S10's typing
-    private static final int TEST_ONLY_FILES = 13;
-    private static final int TEST_ONLY_LINES = 3_641;
+    // 13 -> 12 files, 3,641 -> 3,366 lines (2026-11-30, step 9's S10): lowering/HostSideBatch (275), the host judge's
+    // side batch, read by the test planner alone (testplan/HostSideBatching), moved to testplan/ -- moved, not deleted;
+    // the lowering's SideOrdinal opened its ordinal column and defined() to it
+    private static final int TEST_ONLY_FILES = 12;
+    private static final int TEST_ONLY_LINES = 3_366;
 
     /** Count 3: the compatibility edge's classes that exist for running tests (plan section 1.4): the SQL-text
      *  assert's arm, the corpus's two dialect hooks, the test-body door. The edge itself stays in the core (decision
