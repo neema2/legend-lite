@@ -436,8 +436,9 @@ legend-engine's tests or judge against its text in `compatibility/`. What is mea
 - **The product's test targets reach neither folder**: the closure of the product's test targets
   (`//core:product_test_targets_closure`, which leaves out the targets tagged `edge_test`) names no target of
   `//test-runner` or `//compatibility` (`tools/deps/CoreTestsReachNoTestMachineryTest`). `//core:core_tests` is the
-  product's tests alone; the edge's tests that run a test body through the test runner are `//core:edge_tests`, a
-  suite of their own, still in `core/src/test` until they move to `compatibility/`.
+  product's tests alone; the edge's tests are `//core:edge_tests`, a suite of their own. The edge's tests that run a
+  test body live in `compatibility/test-runner/src/test` (since 2026-11-30); in `core/src/test` the edge's tests reach
+  the test runner only through thirteen guard classes, until S6 moves their rows.
 - **No shipped artifact carries the test runner or the harness**: `tools/deps/ShippedArtifactsHoldNoTestMachineryTest`,
   and every harness target is `testonly`.
 - **The guards still read all three folders' sources as data**: `//core:guardrails` and `//core:census` take the
