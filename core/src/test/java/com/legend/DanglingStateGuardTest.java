@@ -47,10 +47,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @Tag("census")
 class DanglingStateGuardTest {
 
-    /** Source roots, by repository path: every module of the reactor (core, spec, pct, parser-equivalence), main
+    /** Source roots, by repository path: every module of the reactor (core, spec, pct, parser-equivalence, and since
+     * step 9's S5, 2026-11-30, the test runner and the compatibility trees core/src's test machinery went to), main
      * and test trees where the test target declares files in them — a slot's readers may live in another module
      * (batch 123's lesson: pct reads core's censuses). */
-    private static final List<String> ROOTS = Stream.of("core", "spec", "pct", "parser-equivalence")
+    private static final List<String> ROOTS = Stream.of("core", "spec", "pct", "parser-equivalence", "test-runner",
+                    "compatibility/test-runner", "compatibility/test-harness")
             .flatMap(m -> Stream.of(m + "/src/main/java", m + "/src/test/java"))
             .filter(root -> !SourceFiles.under(root).isEmpty())
             .toList();

@@ -91,6 +91,10 @@ public final class SourceFiles {
     private static final List<Map.Entry<String, List<String>>> MOVED = List.of(
             Map.entry("core/src/edge_harness/java", List.of("compatibility/test-runner/src/main/java",
                     "compatibility/test-harness/src/main/java")),
+            // the harness's resources too (its services file): core/src/edge_harness held java/ and resources/, which
+            // went to each tree's src/main (before this row "core/src" answered for it, wrongly; the S5 audit's nit)
+            Map.entry("core/src/edge_harness", List.of("compatibility/test-runner/src/main",
+                    "compatibility/test-harness/src/main")),
             Map.entry("core/src/main/java", List.of("test-runner/src/main/java")),
             Map.entry("core/src/test/java", List.of("test-runner/src/test/java")),
             Map.entry("core/src/main", List.of("test-runner/src/main")),

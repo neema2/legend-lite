@@ -193,6 +193,8 @@ file_list(
         "//core:test_java",
         "//pct:test_java",
         "//spec:test_java",
+        # the core's tests of the test runner, moved there (step 9's S5, 2026-11-30): InlineSnippets.trees
+        "//test-runner:test_java",
     ],
 )
 
@@ -237,6 +239,7 @@ _INPUTS = [
     "//core:test_java",
     "//pct:test_java",
     "//spec:test_java",
+    "//test-runner:test_java",
     "//tools:oracle-pins.env",
 ]
 

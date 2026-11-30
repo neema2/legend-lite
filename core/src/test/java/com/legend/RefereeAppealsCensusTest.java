@@ -3,6 +3,7 @@
 
 package com.legend;
 
+import com.legend.testing.SourceFiles;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -30,25 +31,28 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 @Tag("guardrail")
 class RefereeAppealsCensusTest {
 
-    private static final Path MAIN = Path.of("core/src/main/java/com/legend");
+    /** The core's main tree; with the test runner's ({@link SourceFiles#withMoved}) what the census walks. */
+    private static final String MAIN_ROOT = "core/src/main/java/com/legend";
 
     /** The edge's test harness's sources (2026-11-26, the edition program's step 9, slice 1: the referee's SPI, the held
      *  appeals and the plan's appeals by number are test machinery, moved there from the edge's product sources). */
     private static final String HARNESS = "compatibility/test-harness/src/main/java/com/legend/";   // core/src/edge_harness until step 9's S5
 
-    /** {@link #MAIN} as the prefix of a path from the repository root, '/'-separated on every platform. */
-    private static final String MAIN_DIR = "core/src/main/java/com/legend/";
+    /** The core's main tree as the prefix of a path from the repository root, '/'-separated on every platform. */
+    private static final String MAIN_DIR = MAIN_ROOT + "/";
+    /** The test runner's main tree, where {@code testplan} went (step 9's S5, 2026-11-30). */
+    private static final String RUNNER_DIR = "test-runner/src/main/java/com/legend/";
 
     /** The referee and the appeals, each with its own file by its path from the repository root (2026-11-26: until
-     *  then a path under {@link #MAIN}; three of the files left it for {@link #HARNESS}, and the paths moved with
+     *  then a path under the core's main tree; three of the files left it for {@link #HARNESS}, and the paths moved with
      *  them so each names a file that is there). */
     static final Map<String, String> CLASSES = Map.of(
             "SqlReplayReferee", HARNESS + "edge/SqlReplayReferee.java",
             "Appeals", HARNESS + "edge/Appeals.java",
             "Appeal", MAIN_DIR + "edge/Appeal.java",
             "PlannedAppeals", HARNESS + "edge/PlannedAppeals.java",
-            "AppealsByVerdict", MAIN_DIR + "testplan/AppealsByVerdict.java",
-            "EngineTextAppeals", MAIN_DIR + "testplan/EngineTextAppeals.java");
+            "AppealsByVerdict", RUNNER_DIR + "testplan/AppealsByVerdict.java",
+            "EngineTextAppeals", RUNNER_DIR + "testplan/EngineTextAppeals.java");
 
     /** Each class's product reachers outside the edge: NONE (2026-11-17, census C2 closed -- the referee and the
      *  appeals moved to com.legend.edge, the run reaching them through the run hook EdgeRun in the referee's slot, the
@@ -60,18 +64,18 @@ class RefereeAppealsCensusTest {
 
     @Test
     void theRefereeAndTheAppealsAreReachedByTheirNamedEntriesAlone() throws IOException {
-        List<Path> files;
-        try (var walk = Files.walk(MAIN)) {
-            files = walk.filter(p -> p.toString().endsWith(".java"))
-                    .filter(p -> !MAIN.relativize(p).startsWith("edge")).sorted().toList();
-        }
+        // the core's main tree and the test runner's, where its files went (step 9's S5, 2026-11-30: the test road's
+        // runner, planner and doors left core/src/main for test-runner/src/main; the S5 audit's finding 1)
+        List<Path> files = SourceFiles.underWithMoved(MAIN_ROOT).stream()
+                .filter(p -> p.toString().endsWith(".java"))
+                .filter(p -> !SourceFiles.relWithMoved(MAIN_ROOT, p).startsWith("/edge/")).toList();
         GuardCoverage.assertFloor("RefereeAppealsCensusTest", files.size(), 900);
         Map<String, Set<String>> found = new TreeMap<>();
         for (Path f : files) {
-            String rel = MAIN.relativize(f).toString();
+            String rel = SourceFiles.relWithMoved(MAIN_ROOT, f).substring(1);
             String code = EdgeOnlyNodesCensusTest.code(Files.readString(f));
             for (var c : CLASSES.entrySet()) {
-                if (!(MAIN_DIR + rel.replace('\\', '/')).equals(c.getValue()) && Pattern.compile("\\b" + c.getKey() + "\\b").matcher(code).find()) {
+                if (!SourceFiles.path(f).equals(c.getValue()) && Pattern.compile("\\b" + c.getKey() + "\\b").matcher(code).find()) {
                     found.computeIfAbsent(c.getKey(), k -> new TreeSet<>()).add(rel);
                 }
             }

@@ -168,7 +168,8 @@ _CORPUS_INPUTS = [
 file_list(
     name = "core_main_sources",
     testonly = True,
-    srcs = ["//core:main_srcs"],
+    # + the test runner's, where the core's test runner went (step 9's S5, 2026-11-30; SourceFiles.withMoved)
+    srcs = ["//core:main_srcs", "//test-runner:main_srcs"],
 )
 
 junit_test(
@@ -179,6 +180,7 @@ junit_test(
     data = [
         ":core_main_sources",
         "//core:main_srcs",
+        "//test-runner:main_srcs",
     ],
     jvm_flags = ["-Dlegend.sources=$(rlocationpath :core_main_sources)"],
     exclude_tags = ["heavy"],

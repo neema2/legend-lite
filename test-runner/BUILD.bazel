@@ -12,7 +12,7 @@ load("//tools/java:defs.bzl", "legend_java_binary", "legend_java_library")
 load("//tools/junit:defs.bzl", "junit_test")
 load("//tools/guards:defs.bzl", "guards_package")
 load("//core:layers.bzl", "core_layer_queries")
-load(":runner_tests.bzl", "TEST_RUNNER_TEST_SRCS", "runner_test_classes", "runner_test_packages")
+load(":runner_tests.bzl", "TEST_RUNNER_TEST_SRCS", "judged_packages", "runner_test_classes", "runner_test_packages")
 
 package(default_visibility = ["//visibility:private"])
 
@@ -26,6 +26,22 @@ filegroup(
     testonly = True,
     srcs = glob(["src/**"], exclude = ["**/*.md"]),
     visibility = ["//core:__pkg__"],
+)
+
+# the test runner's main sources, for spec's registry test (SubsumedRegistryTest reads the core's main tree and where its
+# files went, SourceFiles.withMoved; step 9's S5 audit, finding 3)
+filegroup(
+    name = "main_srcs",
+    srcs = glob(["src/main/**"], exclude = ["**/*.md"]),
+    visibility = ["//spec:__pkg__"],
+)
+
+# the test runner's tests, for the own corpus's snippet scans (//parser-equivalence: InlineSnippets.trees reads them with
+# the core's, as before the move; step 9's S5 audit, finding 2)
+filegroup(
+    name = "test_java",
+    srcs = glob(["src/test/**/*.java"]),
+    visibility = ["//parser-equivalence:__pkg__"],
 )
 
 # THE TEST PLAN'S RECORDS (docs/PLAN_AS_DATA_2026_11_07.md 2.1, 2.4, 2.9; the design's steps 2 and 3, 2026-11-08): a test
@@ -205,8 +221,7 @@ _LANES = ["sqlite", "h2"]
 # THE JUDGE MATRIX (the asserts-as-plan-nodes program, step 7, 2026-11-04; core/BUILD.bazel's): each package's test
 # runner classes again under the database judge alone and under BOTH (testing.Program reads -Dlegend.test.judge).
 # Linux only in CI for cost (the host's run is every platform's).
-_JUDGED_PACKAGES = [p for p in ["exec", "integration", "lowering", "planner", "resolver", "testexec", "testplan"]
-                    if p in runner_test_packages()]
+_JUDGED_PACKAGES = judged_packages()   # one list: core's core_tests_judges suite names these targets by it
 
 [junit_test(
     name = "runner_tests_" + p + "_judge_" + judge.lower(),
