@@ -12,7 +12,7 @@ label=${1:?usage: tools/census/lanes.sh <label>}
 # (and pct_h2: a suite of one target per suite since 2026-11-26, its five suites in gate 7)
 expanded=$(bazel query 'tests(//core:core_tests + //core:edge_tests + //pct:pct_duckdb + //pct:pct_channel_b + //pct:pct_h2 + //spec:corpus_duckdb + //spec:corpus_h2)')
 [ -n "$expanded" ] || { echo "lanes.sh: the suites expanded to nothing" >&2; exit 1; }
-lanes=(//core:stress_suites //core:stress_suites_h2 $expanded)
+lanes=(//compatibility/test-runner:stress_suites //compatibility/test-runner:stress_suites_h2 $expanded)
 mkdir -p runs/census/$label
 bazel test "${lanes[@]}" --jvmopt=-Dlegend.diagnostics=dump-sql,pct-cases \
   --test_env=LEGEND_LITE_DUMP_SQL=1 --cache_test_results=no \

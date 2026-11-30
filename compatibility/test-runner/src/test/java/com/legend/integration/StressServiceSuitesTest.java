@@ -11,11 +11,11 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * GATE 10 on DuckDB (//core:stress_suites): the stress corpus's service suites ({@link StressSuites}) on one seeded
+ * GATE 10 on DuckDB (//compatibility/test-runner:stress_suites): the stress corpus's service suites ({@link StressSuites}) on one seeded
  * session per distinct provisioning, shared across the tests that declare it (isolation by write detection: a session
  * that executed a statement with an effect is re-seeded before the next test). The count judged EQUAL to the referee may
  * only grow: raise {@link #MIN_PASS} with every leg that burns a bucket; never lower it. The measuring knobs (data
- * overrides, row dumps, one service, a session policy) are {@code bazel run //core:stress_tool}'s (Bazel workplan
+ * overrides, row dumps, one service, a session policy) are {@code bazel run //compatibility/test-runner:stress_tool}'s (Bazel workplan
  * P3-12).
  */
 @org.junit.jupiter.api.Tag("stress")   // GATE 10: its own gate, excluded from the core suite by tag

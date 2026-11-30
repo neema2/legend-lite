@@ -319,8 +319,8 @@ test_suite(
 test_suite(
     name = "stress",
     tests = [
-        "//core:stress_suites",
-        "//core:stress_suites_h2",
+        "//compatibility/test-runner:stress_suites",
+        "//compatibility/test-runner:stress_suites_h2",
     ],
 )
 

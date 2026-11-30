@@ -6,6 +6,10 @@ tests that run a test body through the test door (the audit of S6 to S10's findi
 moved here so the core's tests compile without the test runner). Each is selected by class, as the core's edge tests
 are, so a test of another library on the classpath (the core's, the test runner's) never runs here twice."""
 
+# the tags a plain run leaves out, as the core's test targets do (core/BUILD.bazel, _CORE_TEST_EXCLUDED_TAGS): the stress
+# suites are their own gate, below
+COMPAT_EXCLUDED_TAGS = ["benchmark", "census", "differential", "guardrail", "stress", "arrow"]
+
 COMPAT_TEST_SRCS = [
     "src/test/java/com/legend/AssertErrorNativeTest.java",
     "src/test/java/com/legend/AssertVerdictSpliceTest.java",
@@ -30,6 +34,10 @@ COMPAT_TEST_SRCS = [
     "src/test/java/com/legend/integration/EmbeddedDataKindsServiceTest.java",
     "src/test/java/com/legend/integration/RelationToOneGuardEdgeTest.java",
     "src/test/java/com/legend/integration/ServiceTestProvisionKeyTest.java",
+    "src/test/java/com/legend/integration/StressServiceSuitesH2Test.java",
+    "src/test/java/com/legend/integration/StressServiceSuitesTest.java",
+    "src/test/java/com/legend/integration/StressSuites.java",
+    "src/test/java/com/legend/integration/StressTool.java",
     "src/test/java/com/legend/lowering/ToOneLaneEdgeTest.java",
     "src/test/java/com/legend/planner/ProductStatementsEdgeTest.java",
     "src/test/java/com/legend/server/CreateClassServiceTest.java",

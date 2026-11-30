@@ -17,7 +17,7 @@ import java.util.TreeMap;
  * {@link ServiceTestRunner} — seed data provisioned from the corpus's own {@code ###Data} element, the query executed
  * through the platform, the answer judged against the referee's {@code EqualToJson} expectation. The gates
  * ({@link StressServiceSuitesTest} on DuckDB, {@link StressServiceSuitesH2Test} on H2) and the measuring tool
- * ({@code bazel run //core:stress_tool}, {@link StressTool}) each run it with their own {@link Config} (Bazel workplan
+ * ({@code bazel run //compatibility/test-runner:stress_tool}, {@link StressTool}) each run it with their own {@link Config} (Bazel workplan
  * P3-12: the knobs left the test).
  */
 final class StressSuites {
@@ -81,7 +81,7 @@ final class StressSuites {
         //            a pristine seed every test and the pass count equals the
         //            fresh-per-test run's (measured 2026-09-16: 2,765 both ways;
         //            fresh took 27 min, shared ~30 s).
-        // //core:stress_tool --sessions overrides either lane's default.
+        // //compatibility/test-runner:stress_tool --sessions overrides either lane's default.
         ServiceTestRunner.Sessions policy = c.sessions() != null ? c.sessions()
                 : backend.type() == com.legend.testbackend.RefereeBackend.instance().type() ? ServiceTestRunner.Sessions.FRESH_PER_TEST
                         : ServiceTestRunner.Sessions.SHARED;

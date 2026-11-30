@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * The stress corpus's measuring tool (Bazel workplan P3-12: the knobs left the test):
  * <pre>
- *   bazel run //core:stress_tool -- [--backend NAME] [--sessions fresh|shared] [--only NAME]
+ *   bazel run //compatibility/test-runner:stress_tool -- [--backend NAME] [--sessions fresh|shared] [--only NAME]
  *       [--data FILE.pure,...] [--rows DIR] [--out DIR]
  * </pre>
  * {@code --backend}: a test backend's name ({@code TestBackends.named}), by default the platform's.
