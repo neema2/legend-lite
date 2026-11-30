@@ -54,9 +54,7 @@ public final class PlantedHostDoors {
     public abstract static class PureOnlyText implements com.legend.lowering.PureOnlyTexts {
     }
 
-    /** A host implementing the lowering's result-envelope facet. */
-    public abstract static class ResultEnvelope implements com.legend.lowering.ResultEnvelopes {
-    }
+    // (ResultEnvelope: gone 2026-11-30 with the lowering's result-envelope facet, part B's B8a; a shrink)
 
     /** A host implementing a plan style. */
     public abstract static class Style implements com.legend.database.PlanStyle {

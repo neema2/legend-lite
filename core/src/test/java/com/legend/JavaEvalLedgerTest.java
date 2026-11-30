@@ -2028,10 +2028,9 @@ class JavaEvalLedgerTest {
                             // down"))
                             // (RawLedger.java, the referee's raw-SQL ledger moved from sql.dialect's RawSqlBoundary by
                             // Phase 6's B4 (i), 2026-11-17: left for the harness, 2026-11-26, the edition program's step 9, slice 1)
-                            // legend-engine's result envelopes (tdsBuilder, classBuilder, the json builder), moved from
-                            // lowering.JsonEmission (Phase 6's B5, 2026-11-17): composes the envelope's SQL from the
-                            // product's parts, decides nothing
-                            "EngineResultEnvelopes.java",
+                            // (EngineResultEnvelopes.java, legend-engine's result envelopes composed in SQL, moved from
+                            // lowering.JsonEmission by Phase 6's B5, 2026-11-17: deleted 2026-11-30, part B's B8a --
+                            // the result JSON is printed in Java at the edge, PrintedSides and JsonWalk below; a shrink)
                             // the two-form hook DateTimeTexts' edge form (census B9, 2026-11-17): names legend-pure's
                             // DateTime node, decides nothing
                             "EdgeDateTimeTexts.java",
@@ -2093,6 +2092,17 @@ class JavaEvalLedgerTest {
                             // exception were ruled by the user, 2026-11-26 ~13:57: "yes should add guard"; pinned by
                             // edge.PrintTailTest
                             "PrintTail.java",
+                            // a test's walk over legend-engine's result JSON (the edition program's step 8, part B's
+                            // B8a, 2026-11-30; the user that day: "put JSON and helper reach first in B"): the print
+                            // rule's item 4 for legend-pure's JSON functions -- a closed list (parseJSON, a cast to a
+                            // kind, a member by a written key, every member, a member's value, an array's elements, a
+                            // string's text, toOne, toCompactJSONString), each legend-pure's own Java for it (read in
+                            // the pinned sources: json-simple's HashMap order and number tokens, json.pure's compact
+                            // text), applied to the JSON the edge's printer wrote from the side's typed rows -- upstream's
+                            // text, which no database holds. Like PrintTail.java, it computes only over that text (a
+                            // member chosen by its key, legend-pure's errors of a cast and a toOne); pinned by
+                            // edge.JsonWalkTest
+                            "JsonWalk.java",
                             // the record a door leaves where it took a print off a test body's side, and the print of
                             // that side's typed rows (the edition program's step 8, 2026-11-28; AGENTS.md, "the print
                             // rule", the user: "get typed results back to the host java judge that would then print

@@ -82,9 +82,8 @@ class HookRulingTest {
             // routine table moved to planner.PlanTextRoutines
             Map.entry(com.legend.planner.UpstreamPlans.class, List.of(
                     () -> PlanStyle.PRODUCT.facet(com.legend.planner.UpstreamPlans.class))),
-            // census B5, 2026-11-17 (Phase 6): legend-engine's result envelope, composed at lowering
-            Map.entry(com.legend.lowering.ResultEnvelopes.class, List.of(
-                    () -> PlanStyle.PRODUCT.facet(com.legend.lowering.ResultEnvelopes.class))),
+            // (census B5, 2026-11-17 (Phase 6), lowering.ResultEnvelopes, legend-engine's result envelope composed at
+            // lowering: gone 2026-11-30 with the facet, part B's B8a -- printed at the edge where a test reads it; a shrink)
             // census B8 (i), 2026-11-17: the texts only legend-pure writes, composed at lowering
             Map.entry(com.legend.lowering.PureOnlyTexts.class, List.of(
                     () -> PlanStyle.PRODUCT.facet(com.legend.lowering.PureOnlyTexts.class))),
@@ -107,10 +106,6 @@ class HookRulingTest {
         assertTrue(com.legend.edge.PureText.UPSTREAM.judgesEngineText());
     }
 
-    private static final String PARTS = "2026-11-18: the ResultEnvelopes facet's argument types: the product's own toJSON"
-            + " names, types and cells and its graph emission, filled by the product and read only by the facet's forms"
-            + " (orchestrator, 2026-11-18)";
-
     private static final String SITES = "2026-11-18: LoweringForms.existsJoin's argument type: the lowering's alias"
             + " minter and each conjunct's resolver zones, filled by the product and read only by the edge's form that"
             + " writes legend-engine's EXISTS join (the parts' ruling, orchestrator, 2026-11-18)";
@@ -128,14 +123,8 @@ class HookRulingTest {
             // edge, is not a finding -- the product answers none (PlanStyle.traceCell())
             Map.entry("com.legend.database.PlanStyle$TraceCell#<init>(java.lang.String, java.lang.String)",
                     "2026-11-18: a hook type -- PlanStyle.traceCell()'s result, constructed by the edge's styles alone (the orchestrator's ruling on E-SQL's five)"),
-            // the orchestrator's ruling of 2026-11-18 (train 18, L-B.TypedJsonResult, E-Java's ef7ee2b69d): HOOK_ENTRIES,
-            // not READ_API -- the parts exist only as the ResultEnvelopes facet's argument types; READ_API would announce
-            // them as general product API
-            Map.entry("com.legend.lowering.EnvelopeParts#relation()", PARTS),
-            Map.entry("com.legend.lowering.EnvelopeParts#objects()", PARTS),
-            Map.entry("com.legend.lowering.RelationParts#names()", PARTS),
-            Map.entry("com.legend.lowering.RelationParts#typeNames()", PARTS),
-            Map.entry("com.legend.lowering.RelationParts#cells()", PARTS),
+            // (the ResultEnvelopes facet's argument types, lowering.EnvelopeParts and RelationParts, HOOK_ENTRIES by the
+            // orchestrator's ruling of 2026-11-18: gone 2026-11-30 with the facet, part B's B8a; a shrink)
             // E-SQL's fold move (612b194708, 2026-11-18, the lens audit's item 1): the statement's sites, the argument
             // type of the LoweringForms two-form kind's existsJoin, beside it -- the parts' case (filed here by the GUARD
             // stream on that ruling, in place of the READ_API rows the branch proposed)
@@ -152,7 +141,8 @@ class HookRulingTest {
     }
 
     /** A hook's ARGUMENT types declared beside it -- in the hook's own package -- and the types their methods return,
-     *  also beside it (the orchestrator's ruling of 2026-11-18 on the ResultEnvelopes facet's parts): the product fills
+     *  also beside it (the orchestrator's ruling of 2026-11-18 on the ResultEnvelopes facet's parts, which went with the
+     *  facet on 2026-11-30): the product fills
      *  them and hands them to the hook. A general type (Type, SqlExpr, String) is in another package and is none. */
     static Set<Class<?>> hookArgumentTypes(List<Class<?>> hooks) {
         Set<Class<?>> out = new java.util.HashSet<>();
@@ -222,13 +212,13 @@ class HookRulingTest {
         }
     }
 
-    /** The argument-type shape is tight: the facet's parts are admitted, a general type in a hook's signature is not. */
+    /** The argument-type shape is tight: the forms' sites are admitted, a general type in a hook's signature is not
+     *  (the result-envelope facet's parts, admitted here too: gone 2026-11-30 with the facet, part B's B8a). */
     @Test
     void aHooksArgumentTypesAreThoseBesideIt() {
         Set<Class<?>> args = hookArgumentTypes(hooks());
-        org.junit.jupiter.api.Assertions.assertTrue(args.contains(com.legend.lowering.EnvelopeParts.class)
-                && args.contains(com.legend.lowering.RelationParts.class)
-                && args.contains(com.legend.lowering.ExistsSites.class), "the facet's parts, the forms' sites: " + args);
+        org.junit.jupiter.api.Assertions.assertTrue(args.contains(com.legend.lowering.ExistsSites.class),
+                "the forms' sites: " + args);
         org.junit.jupiter.api.Assertions.assertFalse(args.contains(com.legend.compiler.element.type.Type.class)
                 || args.contains(String.class) || args.contains(com.legend.sql.SqlExpr.class), "a general type is no"
                 + " hook argument type: " + args);
@@ -562,7 +552,7 @@ class HookRulingTest {
                 "EdgeRun <- com.legend.edge.AppealRun",
                 "Edge <- com.legend.edge.CompatEdge",
                 "PureOnlyTexts <- com.legend.edge.EdgePureOnlyTexts",
-                "ResultEnvelopes <- com.legend.edge.EngineResultEnvelopes",
+                // (ResultEnvelopes <- com.legend.edge.EngineResultEnvelopes: gone 2026-11-30, part B's B8a)
                 "UpstreamPlans <- com.legend.edge.EnginePlans$1",
                 "EngineTestText <- com.legend.edge.EdgeEngineTestText",
                 "TextCollector <- com.legend.edge.SqlTextVerdicts$Deferring",

@@ -278,25 +278,8 @@ public final class Lowerer {
         return s;
     }
 
-    /** legend-engine's result envelope ({@link ResultEnvelopes}, Phase 6's B5, 2026-11-17): the plan style's facet,
-     *  asked only when an {@code executeLegendQuery} envelope is lowered, with its refusal. A Lowerer no planner handed a
-     *  style refuses it the same way. */
-    private java.util.function.Function<java.util.function.Supplier<? extends RuntimeException>, ResultEnvelopes>
-            resultEnvelopes = refusal -> {
-                throw refusal.get();
-            };
-
-    /** The plan style's result-envelope facet, {@code style} its request ({@code (refusal) -> style.facet(..)}). */
-    public Lowerer withResultEnvelopes(
-            java.util.function.Function<java.util.function.Supplier<? extends RuntimeException>, ResultEnvelopes> style) {
-        this.resultEnvelopes = style;
-        return this;
-    }
-
-    /** The result-envelope facet, the product's refusal {@code refusal}. */
-    ResultEnvelopes resultEnvelopes(java.util.function.Supplier<? extends RuntimeException> refusal) {
-        return resultEnvelopes.apply(refusal);
-    }
+    // (legend-engine's result envelope, the plan style's ResultEnvelopes facet: gone 2026-11-30, part B's B8a -- a
+    // compatibility door prints it at the edge where a test reads it, edge.UpstreamPrints and edge.JsonWalk)
 
     /** A RELATION READ MORE THAN ONCE IS WRITTEN ONCE (2026-11-04, {@link SharedRelations}): a let's value is one node
      *  of the statement's tree wherever its name is read, and it lowers once, a common table expression ({@code

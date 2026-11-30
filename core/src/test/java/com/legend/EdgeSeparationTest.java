@@ -54,7 +54,7 @@ class EdgeSeparationTest {
             // (B17, com.legend.lowering.RelationTexts: gone 2026-11-25 with the facet, stage B's B2b S5c; a shrink)
             // (sql.dialect.DateTimePrintText: deleted 2026-11-17, census B12 -- the edge composes legend-pure's DateTime
             // print, edge.PureDateTimePrint)
-            Map.entry("com.legend.lowering.ResultEnvelopes", "B5"),
+            // (B5, com.legend.lowering.ResultEnvelopes: gone 2026-11-30 with the facet, part B's B8a; a shrink)
             Map.entry("com.legend.lowering.PureOnlyTexts", "B8"),
             // (com.legend.lowering.Repr: deleted 2026-11-17, census B12's 2b -- legend-pure's representation the edge's
             // EdgePureOnlyTexts, toRepresentation's since C5 step A, format's %r's since 2b)
@@ -144,15 +144,8 @@ class EdgeSeparationTest {
             // TestPlanner: asks the hook for the test-data generator's timestamp text when one is printed (B13)
             // TestPlanner -> UpstreamPlans gone (census C1, 2026-11-17: the test-data timestamp text is the two-form
             // TestDataPlanner.Printing kind, asked of the style)
-            // B5, 2026-11-17 (Phase 6): legend-engine's result envelope, a hook from birth -- the interface, and the
-            // product's code that only asks the style for it with the call's refusal
-            Map.entry("com.legend.lowering.ResultEnvelopes -> (stands in a product package)", "B5 HOOK-RULED 2026-11-17"),
-            Map.entry("com.legend.lowering.Lowerer -> com.legend.lowering.ResultEnvelopes", "B5 HOOK-RULED 2026-11-17"),
-            Map.entry("com.legend.lowering.JsonEmission -> com.legend.lowering.ResultEnvelopes",
-                    "B5 HOOK-RULED 2026-11-17"),
-            Map.entry("com.legend.planner.PlanEnv -> com.legend.lowering.ResultEnvelopes", "B5 HOOK-RULED 2026-11-17"),
-            Map.entry("com.legend.testplan.PlanStyleFacets -> com.legend.lowering.ResultEnvelopes",
-                    "B5 HOOK-RULED 2026-11-17"),
+            // (B5, 2026-11-17 (Phase 6): legend-engine's result envelope, a hook from birth -- the interface and the five
+            // product classes that asked the style for it: gone 2026-11-30 with the facet, part B's B8a; a shrink)
             Map.entry("com.legend.testplan.PlanStyleFacets -> (stands in a product package)",
                     "C4 HOOK-RULED 2026-11-17"),
             // B8 (i), 2026-11-17: the texts only legend-pure writes, a hook from birth -- the interface, and the

@@ -1324,15 +1324,9 @@ final class ArchitectureTest {
                     + "com.legend.sql.SqlExpr)", "com.legend.edge.EdgePureOnlyTexts com.legend.edge.PureListTexts",
             // (lowering.ReprParts#heldAsInteger left 2026-11-24, B2a's end design audit: since B2a the product prints
             // every Float by one rule, so the integer-held question is the edge's alone, EdgePureOnlyTexts; a shrink)
-            // the styled string entry's parts, asked by the edge's ResultEnvelopes facet (L-B.TypedJsonResult, the
-            // orchestrator's ruling (A) of 2026-11-18, E-Java's ef7ee2b69d: the product hands its own parts -- a
-            // relation's names, types' simple names and cells, the product's toJSON vocabulary, or a class root's objects
-            // -- and the facet writes legend-engine's envelope over them; until then the facet took them as arguments)
-            "lowering.EnvelopeParts#relation()", "com.legend.edge.EngineResultEnvelopes",
-            "lowering.EnvelopeParts#objects()", "com.legend.edge.EngineResultEnvelopes",
-            "lowering.RelationParts#names()", "com.legend.edge.EngineResultEnvelopes",
-            "lowering.RelationParts#typeNames()", "com.legend.edge.EngineResultEnvelopes",
-            "lowering.RelationParts#cells()", "com.legend.edge.EngineResultEnvelopes",
+            // (the styled string entry's parts, lowering.EnvelopeParts and RelationParts, asked by the edge's
+            // ResultEnvelopes facet since 2026-11-18: gone 2026-11-30 with the facet, part B's B8a -- legend-engine's
+            // result JSON is printed at the edge where a test reads it, edge.UpstreamPrints and edge.JsonWalk; a shrink)
             "lowering.ReprParts#dateLiteralText(com.legend.compiler.spec.typed.TypedSpec)",
             "com.legend.edge.EdgePureOnlyTexts",
             "lowering.DateTimeTexts#dateTimeText(com.legend.sql.SqlExpr, java.lang.String)",
@@ -1951,7 +1945,8 @@ final class ArchitectureTest {
      *   <li>CONSTANT: a text the compiler folds from what is written, no SQL computes it;</li>
      *   <li>DIALECT, SETTINGS, TEST DATA, ROUTE: the edge's own statements, which carry no value's text;</li>
      *   <li>ORDER: legend-engine's H2 scan order on the corpus lanes (a measured step of its own, part B);</li>
-     *   <li>OPEN: presentation still composed in SQL, each named with what moves it to Java.</li>
+     *   <li>OPEN: presentation still composed in SQL, each named with what moves it to Java (none since part B's B8a,
+     *       2026-11-30, when the last, legend-engine's result JSON, moved to the edge's Java).</li>
      * </ul>
      * What it holds: a direct dependency of the compiled class on the SQL tree or a dialect. What it does not: that a
      * named class writes only what its kind allows -- that is the reviewer's, and the drift alarm is the register.
@@ -1977,13 +1972,11 @@ final class ArchitectureTest {
             java.util.Map.entry("com.legend.edge.TestDataRoutes", "TEST DATA"),
             java.util.Map.entry("com.legend.edge.TestDataFetches", "TEST DATA"),
             java.util.Map.entry("com.legend.edge.PureV1Routes", "ROUTE"),
-            java.util.Map.entry("com.legend.edge.StableScanOrder", "ORDER"),
-            java.util.Map.entry("com.legend.edge.EngineResultEnvelopes", "OPEN: legend-engine's result serializer"
-                    + " (executeLegendQuery's JSON) composed by the database and read back by the corpus's tests through"
-                    + " parseJSON -- presentation in SQL. The first item of part B (the user, 2026-11-30: \"put JSON and"
-                    + " helper reach first in B\"): the JSON printed in Java at the edge from the query's typed rows and"
-                    + " walked there by a closed list of steps, the door reading through helpers by the product's own"
-                    + " inliner; then this class is deleted"));
+            java.util.Map.entry("com.legend.edge.StableScanOrder", "ORDER"));
+            // (com.legend.edge.EngineResultEnvelopes, the one OPEN entry -- legend-engine's result serializer composed by
+            // the database and read back through parseJSON: deleted 2026-11-30, part B's B8a, the user's "put JSON and
+            // helper reach first in B": the JSON is printed in Java at the edge from the query's typed rows and walked
+            // there by a closed list of steps, edge.JsonWalk; a shrink)
 
     @Test
     void theEdgesSqlWritersAreEachNamedWithTheirKind() {
@@ -5499,12 +5492,12 @@ final class ArchitectureTest {
     }
 
     /** The test-planning facets' planted host implementers, one per kind of {@code PlanStyleFacets.KINDS} (the relation
-     *  text's gone 2026-11-25 with its facet, stage B's B2b S5c; a shrink). */
+     *  text's gone 2026-11-25 with its facet, stage B's B2b S5c; the result envelope's 2026-11-30 with its facet, part
+     *  B's B8a; shrinks). */
     private static final java.util.Map<Class<?>, Class<?>> FACET_PLANTS = java.util.Map.of(
             com.legend.planner.UpstreamPlans.class, planner.PlantedHostDoors.Facet.class,
             com.legend.testplan.EngineTestText.class, planner.PlantedHostDoors.TestText.class,
-            com.legend.lowering.PureOnlyTexts.class, planner.PlantedHostDoors.PureOnlyText.class,
-            com.legend.lowering.ResultEnvelopes.class, planner.PlantedHostDoors.ResultEnvelope.class);
+            com.legend.lowering.PureOnlyTexts.class, planner.PlantedHostDoors.PureOnlyText.class);
 
     /**
      * THE RULES OVER THE HOSTS' DOORS (the GUARD stream's C.5, 2026-11-17; one table since the C.5 review's MUST-FIX
@@ -5581,7 +5574,6 @@ final class ArchitectureTest {
                 "theHostsDoorsReachNoEdge", "dialectsAreTheProductsOrTheEdges",
                 "onlyTheEdgeImplementsAStylesFacet UpstreamPlans", "onlyTheEdgeImplementsAStylesFacet EngineTestText",
                 "onlyTheEdgeImplementsAStylesFacet PureOnlyTexts",
-                "onlyTheEdgeImplementsAStylesFacet ResultEnvelopes",
                 "onlyTheEdgeCallsTheSpellingDoors", "reflectionIsBannedInProduction",
                 "onlyTheEdgeImplementsTheHooksUpstreamSide")), names, "the rules over the hosts' doors");
     }
