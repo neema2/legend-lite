@@ -28,6 +28,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -56,8 +57,14 @@ public final class EqualityMeasure {
      *  this JVM starts), so the value matrix runs on any of them; the store matrix's rows are loaded the in-process
      *  way, so it runs on those alone. */
     private static final List<com.legend.testbackend.TestBackend> BACKENDS = backends();
+    /** The databases asked: those named in {@code EQUALITY_DATABASES} (a comma-separated list) -- the inner loop of
+     *  a step being written (the user, 2026-11-28: "just do quick iteration on duckdb only then we can add more
+     *  backends") -- or, where none is named (the pin test), every one but SQLite, which is out of the equality
+     *  work (the user, 2026-11-29: "we can skip sqllite for this whole thing"; its PCT lane still runs). */
     private static final List<DatabaseType> DATABASES = BACKENDS.stream()
-            .map(com.legend.testbackend.TestBackend::type).toList();
+            .map(com.legend.testbackend.TestBackend::type)
+            .filter(t -> System.getenv("EQUALITY_DATABASES") == null ? !t.name().equals("SQLite")
+                    : List.of(System.getenv("EQUALITY_DATABASES").split(",")).contains(t.name())).toList();
 
     private static List<com.legend.testbackend.TestBackend> backends() {
         String named = System.getProperty("measure.backends");
@@ -189,7 +196,8 @@ public final class EqualityMeasure {
                     String json = com.legend.testexecutionplan.TestPlanJson.write(TestExecution.planBody(typed,
                             StorelessRuntime.RUNTIME, ExecuteOptions.NONE.withJudgeMode(JudgeMode.DATABASE)));
                     StringBuilder b = new StringBuilder();
-                    Matcher m = Pattern.compile("\"(?:sql|statement)\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"").matcher(json);
+                    // (possessive: a statement of a hundred thousand characters overflowed the backtracking form)
+                    Matcher m = Pattern.compile("\"(?:sql|statement)\"\\s*:\\s*\"((?:[^\"\\\\]++|\\\\.)*+)\"").matcher(json);
                     while (m.find()) {
                         b.append(unesc(m.group(1))).append("\n--\n");
                     }
@@ -375,7 +383,11 @@ public final class EqualityMeasure {
                     "^t::N(q=^t::Q(id=1, amt=1.00D, note='y'), tag='t', note='b')",
                     "^t::N(q=^t::Q(id=2), tag='t')"),
             new Kind("object keyed by a date-time", "^t::D(on=%2020-01-01T10:00:00.000, note='a')",
-                    "^t::D(on=%2020-01-01T10:00:00, note='b')", "^t::D(on=%2020-01-01T10:00:01)"));
+                    "^t::D(on=%2020-01-01T10:00:00, note='b')", "^t::D(on=%2020-01-01T10:00:01)"),
+            // (2026-11-28: a key that is itself a list, in every container -- asked alone until now, "objects: a
+            // key of many values")
+            new Kind("object keyed by a list", "^t::M(ids=[1, 2], note='a')", "^t::M(ids=[1, 2], note='b')",
+                    "^t::M(ids=[2, 1])"));
 
     private static final List<Holder> HOLDERS = List.of(
             new Holder("a Pair's first", true, v -> "pair(" + v + ", 'k')"),
@@ -386,7 +398,23 @@ public final class EqualityMeasure {
             new Holder("a list in a list", true, v -> "list([" + v + ", " + v + "])"),
             new Holder("a computed list", false, v -> "[" + v + ", " + v + "]->filter(e | true)"),
             new Holder("a computed list of Pairs", false, v -> "[pair(" + v + ", 'k'), pair(" + v
-                    + ", 'j')]->filter(e | true)"));
+                    + ", 'j')]->filter(e | true)"),
+            // CONTAINERS IN CONTAINERS (2026-11-28, before the whole-side forms are deleted; the user: "beef up
+            // grid for all container stuff"): until these rows a value was asked one container deep, and two deep
+            // only as a Pair in a Pair and a list in a list
+            new Holder("a list in a list in a list", true, v -> "list([list([" + v + ", " + v + "])])"),
+            new Holder("a list in a Pair", true, v -> "pair(list([" + v + ", " + v + "]), 'k')"),
+            new Holder("a list as a map's value", true, v -> "newMap([pair('k', list([" + v + ", " + v + "]))])"),
+            new Holder("a Pair as a map's value", true, v -> "newMap([pair('k', pair('j', " + v + "))])"),
+            new Holder("a map in a map", true, v -> "newMap([pair('k', newMap([pair('j', " + v + ")]))])"),
+            new Holder("a map in a Pair", true, v -> "pair(newMap([pair('j', " + v + ")]), 'k')"),
+            new Holder("a written list", false, v -> "[" + v + ", " + v + "]"),
+            new Holder("a computed list of lists", false, v -> "[list([" + v + "]), list([" + v + ", " + v
+                    + "])]->filter(e | true)"),
+            new Holder("a computed list of maps", false, v -> "[newMap([pair('k', " + v + ")]), newMap([pair('j', "
+                    + v + ")])]->filter(e | true)"),
+            new Holder("a mixed list", false, v -> "[" + v + ", 'zz', 7]->filter(e | true)"),
+            new Holder("a list typed Any", false, v -> "[" + v + ", " + v + "]->cast(@Any)"));
 
     /** How a single value reaches the comparison ({@link #types}): its name and the expression over the value as
      *  written. {@code typedAs}: the type the source declares it, where that is filled in only when the query runs
@@ -459,6 +487,57 @@ public final class EqualityMeasure {
                 }
             }
         }
+        // THE TWO SIDES ARRIVING DIFFERENT WAYS (2026-11-28, the clean equality's step 1 opens with the grid: until
+        // these rows both sides of every comparison above came the same way). One side written, the other from
+        // each other source that holds its kind, in both orders -- so a side typed Number or Date also meets every
+        // kind outside its family. Two kinds: a compile error where both types are known (N; a number literal
+        // against a computed number of the other family reads as that family or is refused), and false where one
+        // side's type is known only when the query runs (F: an upcast the query writes is compared by what it
+        // holds, the user's ruling of 2026-11-28, "false ... wherever it is written").
+        for (Source source : SOURCES.subList(1, SOURCES.size())) {
+            for (Kind typed : plain) {
+                if (source.typedAs() != null && !holds(source.typedAs(), typed)) {
+                    continue;
+                }
+                for (Kind written : plain) {
+                    boolean one = typed.name().equals(written.name());
+                    boolean exact = !one && !typed.name().equals("Float") && !written.name().equals("Float")
+                            && NUMBERS.contains(typed.name()) && NUMBERS.contains(written.name());
+                    boolean partial = !one && DATES.contains(typed.name()) && DATES.contains(written.name())
+                            && (typed.name().equals("year") || written.name().equals("year"));
+                    for (boolean typedFirst : new boolean[] {true, false}) {
+                        String name = "sources: " + (typedFirst ? typed.name() + " " + source.name() + " and "
+                                + written.name() + " written" : written.name() + " written and " + typed.name()
+                                + " " + source.name());
+                        String t = source.of().apply(typed.a());
+                        if (one || exact) {
+                            String same = one ? java.util.Objects.requireNonNull(written.same()) : written.a();
+                            out.add(new Sides(name + ", the same", "T", typedFirst ? t : same, typedFirst ? same : t));
+                            out.add(new Sides(name + ", another", "F", typedFirst ? t : written.other(),
+                                    typedFirst ? written.other() : t));
+                        } else {
+                            // (a whole-number literal against a computed Float, a literal with a point
+                            // against a computed Decimal: the literal reads as the other side's type, exactly,
+                            // so the two are compared and differ -- the literal rule, AGENTS.md)
+                            boolean read = source.typedAs() == null && (written.name().equals("Integer")
+                                    && typed.name().equals("Float") || written.name().equals("Float")
+                                    && typed.name().equals("Decimal"));
+                            // (a side typed Number or Date against a kind outside that family: two types
+                            // that can never be equal, a compile error however the side came by its type)
+                            boolean outside = source.typedAs() != null && !source.typedAs().equals("Any")
+                                    && !holds(source.typedAs(), written);
+                            // (read: false where the literal stands against the value; through a let or a
+                            // lambda's element it is a value of its own type and the two are a compile error -- two
+                            // right answers by place, which one expected answer cannot say: "?")
+                            out.add(new Sides(name, read ? "?" : !outside && (partial || source.typedAs() != null)
+                                    ? "F" : "N",
+                                    typedFirst ? t : written.a(),
+                                    typedFirst ? written.a() : t));
+                        }
+                    }
+                }
+            }
+        }
         // ordering: the smaller, a second writing of it, the larger
         List<Kind> ordered = List.of(new Kind("Integer", "1", "1", "2"), new Kind("Decimal", "1.0D", "1.00D", "1.5D"),
                 new Kind("Float", "1.5", "1.5", "2.5"), new Kind("String", "'a'", "'a'", "'b'"),
@@ -482,7 +561,38 @@ public final class EqualityMeasure {
                     + lo, "true"));
             out.add(new Sides(name + "the smaller is the min", "T", "[" + hi + ", " + lo + "]->min() == " + lo,
                     "true"));
+            // PHASE 1 of the plan of 2026-11-29 (the record's B4): the ordering functions the matrix never asked,
+            // and the law that two EQUAL values never order apart (one value in two writings: neither is before
+            // the other, each is at most and at least the other, their comparison is zero)
+            out.add(new Sides(name + "compare, smaller against larger, is negative", "T", "(" + lo + "->compare(" + hi
+                    + ") < 0)", "true"));
+            out.add(new Sides(name + "compare, larger against smaller, is positive", "T", "(" + hi + "->compare(" + lo
+                    + ") > 0)", "true"));
+            out.add(new Sides(name + "compare of one value in two writings is zero", "T", "(" + lo + "->compare("
+                    + same + ") == 0)", "true"));
+            out.add(new Sides(name + "one value >= itself in another writing", "T", "(" + lo + " >= " + same + ")",
+                    "true"));
+            out.add(new Sides(name + "one value > itself in another writing", "F", "(" + lo + " > " + same + ")",
+                    "true"));
+            out.add(new Sides(name + "the larger is the greatest", "T", "greatest([" + lo + ", " + hi + "]) == " + hi,
+                    "true"));
+            out.add(new Sides(name + "the smaller is the least", "T", "least([" + hi + ", " + lo + "]) == " + lo,
+                    "true"));
+            out.add(new Sides(name + "sorted descending, the larger first", "T", "[" + lo + ", " + hi
+                    + "]->sort({a, b | $b->compare($a)})->at(0) == " + hi, "true"));
+            out.add(new Sides(name + "sortBy, the smaller first", "T", "[" + hi + ", " + lo
+                    + "]->sortBy(x | $x)->at(0) == " + lo, "true"));
         }
+        // (an Integer and a Decimal of one value are equal, so they never order apart; either orders against a
+        // larger one of the other type by value)
+        out.add(new Sides("order: Integer and Decimal of one value, at most each other", "T",
+                "((1 <= 1.0D) && (1.0D <= 1))", "true"));
+        out.add(new Sides("order: Integer and Decimal of one value, neither before the other", "F",
+                "((1 < 1.0D) || (1.0D < 1))", "true"));
+        out.add(new Sides("order: Integer and Decimal of one value, compare is zero", "T", "(1->compare(1.0D) == 0)",
+                "true"));
+        out.add(new Sides("order: the max of an Integer and a larger Decimal", "T", "[1, 1.5D]->max() == 1.5D",
+                "true"));
         for (int i = 0; i < ordered.size(); i++) {
             for (int j = 0; j < ordered.size(); j++) {
                 if (i == j) {
@@ -522,7 +632,9 @@ public final class EqualityMeasure {
         out.add(new Sides("objects: eq of two keyed objects written alike", "F",
                 "eq(^t::Q(id=1), ^t::Q(id=1))", "true"));
         out.add(new Sides("objects: eq of two whole numbers", "T", "eq(1, 1)", "true"));
-        out.add(new Sides("objects: eq of a whole number and a Decimal", "T", "eq(1, 1.0D)", "true"));
+        // (false: eq is the same TYPE and the same value -- the user's ruling of 2026-11-29, "Yes to all decision";
+        // it answered true until then, and this row expected it)
+        out.add(new Sides("objects: eq of a whole number and a Decimal", "F", "eq(1, 1.0D)", "true"));
         out.add(new Sides("objects: eq of two Strings that differ", "F", "eq('a', 'b')", "true"));
     }
 
@@ -603,11 +715,11 @@ public final class EqualityMeasure {
                 "hasSameElements(#TDS\n id, s\n 1, x\n 1, x\n#, #TDS\n id, s\n 1, x\n#)", "true"));
         out.add(new Sides("tables: a whole-number column and a Decimal column", "T", table("Integer", "1", "2"),
                 table("Decimal", "1.0", "2.00")));
-        out.add(new Sides("tables: a whole-number column and a Float column", "N", table("Integer", "1", "2"),
+        out.add(new Sides("tables: a whole-number column and a Float column", "F", table("Integer", "1", "2"),
                 table("Float", "1.0", "2.0")));
-        out.add(new Sides("tables: a whole-number column and a String column", "N", table("Integer", "1", "2"),
+        out.add(new Sides("tables: a whole-number column and a String column", "F", table("Integer", "1", "2"),
                 table("String", "1", "2")));
-        out.add(new Sides("tables: a day column and a date-time column", "N", table("StrictDate", "2020-01-01"),
+        out.add(new Sides("tables: a day column and a date-time column", "F", table("StrictDate", "2020-01-01"),
                 table("DateTime", "2020-01-01T00:00:00")));
         out.add(new Sides("tables: computed, sorted, the same", "T", ab + "->sort(~id->ascending())", ab));
         out.add(new Sides("tables: computed, filtered to one row", "T", ab + "->filter(r | $r.id == 1)",
@@ -718,6 +830,19 @@ public final class EqualityMeasure {
         out.add(new Sides("float sum not exact", "F", "0.1 + 0.2", "0.3"));
         out.add(new Sides("float differ", "F", "1.5", "2.5"));
         out.add(new Sides("integers past 2^53 differ", "F", "9007199254740993", "9007199254740992"));
+        // (phase 1, 2026-11-29: the kinds never asked -- a time of day, and a type as a value. A byte has no
+        // writing in lite, a unit of measure no lowering, and a query's own parameter no road through this
+        // measure: recorded in the burn-down record as not asked)
+        out.add(new Sides("time same", "T", "%10:00:00", "%10:00:00"));
+        out.add(new Sides("time written to another precision", "T", "%10:00:00", "%10:00:00.000"));
+        out.add(new Sides("time differ", "F", "%10:00:00", "%10:00:01"));
+        out.add(new Sides("time and date-time", "N", "%10:00:00", "%2020-01-01T10:00:00"));
+        out.add(new Sides("time and string", "N", "%10:00:00", "'10:00:00'"));
+        out.add(new Sides("type same", "T", "Integer", "Integer"));
+        out.add(new Sides("type differ", "F", "Integer", "String"));
+        out.add(new Sides("class as a value, same", "T", "t::Q", "t::Q"));
+        out.add(new Sides("class as a value, differ", "F", "t::Q", "t::K"));
+        out.add(new Sides("enumeration as a value, same", "T", "t::E", "t::E"));
         out.add(new Sides("int and decimal differ", "F", "1", "1.5D"));
         out.add(new Sides("decimal differ", "F", "1.0D", "1.5D"));
         out.add(new Sides("decimal sum exact", "T", "0.1D + 0.2D", "0.3D"));
@@ -792,6 +917,15 @@ public final class EqualityMeasure {
         // (inside a function over one type variable: false too, when the query runs -- a year's own type is the
         // abstract Date, which the rule lists among the types known only then)
         out.add(new Sides("year and string through Any", "F", "%2020->cast(@Any)", "'2020'->cast(@Any)"));
+        // an enumeration's value under Any against the String of its name: two types, never equal (found by
+        // AssertBarTest on H2, 2026-11-29: the database's assert passed)
+        out.add(new Sides("enum through Any and the String of its name", "F", "t::E.A->cast(@Any)", "'A'"));
+        out.add(new Sides("the String of an enum's name and the enum through Any", "F", "'A'", "t::E.A->cast(@Any)"));
+        out.add(new Sides("enum and the String of its name, both through Any", "F", "t::E.A->cast(@Any)",
+                "'A'->cast(@Any)"));
+        // a Variant equals nothing of another type, an upcast value too (AssertBarTest on H2, 2026-11-29: the
+        // database's assert read the upcast side's kind column alone)
+        out.add(new Sides("an upcast Integer and a Variant of its text", "F", "1->cast(@Any)", "'1'->fromJson()"));
         // the literal rule against a computed value
         out.add(new Sides("computed Float and whole literal", "T@F;moved=R;generic=R", "1.5 + 0.5", "2"));
         out.add(new Sides("computed Decimal and Float literal", "T@F;moved=R;generic=R", "0.1D + 0.2D", "0.3"));
@@ -802,6 +936,18 @@ public final class EqualityMeasure {
         out.add(new Sides("Decimal arithmetic with a Float literal", "T", "1.0D * 0.1", "0.1D"));
         // types inside pairs and lists; dates
         out.add(new Sides("pairs, Integer and Float", "N", "pair(1, 'a')", "pair(1.0, 'a')"));
+        // the second audit's findings (2026-11-29), each a comparison the matrix did not ask: a Decimal a table's
+        // column holds (its root prints it as a text; t::decimalColumn, t::decimalCell in the model), a List of
+        // plain values held in a mixed list, a cast that raises
+        out.add(new Sides("a table's Decimal column, the same value", "T", "1.5D", "t::decimalCell()"));
+        out.add(new Sides("a table's Decimal column, another value", "F", "1.7D", "t::decimalCell()"));
+        out.add(new Sides("a table's Decimal column as a list, the same", "T", "[1.5D, 2D]", "t::decimalColumn()"));
+        out.add(new Sides("a table's Decimal column as a list, another", "F", "[1.5D, 2.1D]", "t::decimalColumn()"));
+        out.add(new Sides("a List of a String and of an Integer, each in a mixed list", "F", "[list(['1']), 'x']",
+                "[list([1]), 'x']"));
+        out.add(new Sides("a List of one Decimal at two scales, each in a mixed list", "T", "[list([1.0D]), 7]",
+                "[list([1.00D]), 7]"));
+        out.add(new Sides("a day cast to Number, and an Integer", "E", "1", "%2020-01-01->cast(@Number)"));
         out.add(new Sides("built to the hour, sides swapped", "T", "%2015-04-16T14:00:00", "date(2015, 4, 16, 14)"));
         out.add(new Sides("year and day", "F", "%2020", "%2020-01-01"));
         out.add(new Sides("date-time with a time zone", "T", "%2020-01-01T10:00:00+0100", "%2020-01-01T09:00:00"));
@@ -955,6 +1101,11 @@ public final class EqualityMeasure {
                 "[^t::Q(id=1, amt=1.0D), ^t::Q(id=2)]->filter(q | true)", "[^t::Q(id=2), ^t::Q(id=1, amt=1.0D)]"));
         out.add(new Sides("lists of a child and a parent, against two parents", "F",
                 "[^t::Q2(id=1), ^t::Q(id=2)]->filter(q | true)", "[^t::Q(id=1), ^t::Q(id=2)]"));
+        // the class an object IS, whatever it is declared (the audit of 2026-11-29, H2)
+        out.add(new Sides("a list of a child declared its parent's type, and the child declared its own", "T",
+                "[^t::Q2(id=1, extra='x')]->cast(@t::Q)->filter(q | true)", "[^t::Q2(id=1, extra='y')]"));
+        out.add(new Sides("a Pair holding a child declared its parent's type, and its own", "T",
+                "pair('k', ^t::Q2(id=1, extra='x')->cast(@t::Q))", "pair('k', ^t::Q2(id=1, extra='y'))"));
         out.add(new Sides("lists of a child and a parent, the same", "T",
                 "[^t::Q2(id=1), ^t::Q(id=2)]->filter(q | true)", "[^t::Q2(id=1, extra='z'), ^t::Q(id=2)]"));
         out.add(new Sides("lists of pairs, Integer and Decimal", "T", "[pair(1, 1D), pair(2, 2.00D)]->filter(p | true)",
@@ -987,6 +1138,7 @@ public final class EqualityMeasure {
             valuePositions(out, pool, Files.readString(model, StandardCharsets.UTF_8), only);
             functionPositions(out, pool, Files.readString(model, StandardCharsets.UTF_8), only);
             storePositions(out, pool, Files.readString(storeModel, StandardCharsets.UTF_8), only);
+            tablePositions(out, Files.readString(storeModel, StandardCharsets.UTF_8), only);
         } finally {
             pool[0].shutdownNow();
         }
@@ -1028,7 +1180,26 @@ public final class EqualityMeasure {
                 new Position("assertSameElements", false, true, (l, r) -> "{|assertSameElements([(" + l + "), (" + l
                         + ")], [(" + r + "), (" + r + ")])}"),
                 new Position("assertContains", false, true,
-                        (l, r) -> "{|assertContains([" + r + ", " + r + "], " + l + ")}"));
+                        (l, r) -> "{|assertContains([" + r + ", " + r + "], " + l + ")}"),
+                // PHASE 1 of the plan of 2026-11-29: the functions the matrix never asked, each of which decides
+                // "are these two the same" and so must answer as L == R does (the record's part B: B1, B3)
+                new Position("eq", false, false, (l, r) -> "{|eq((" + l + "), (" + r + "))}"),
+                new Position("distinct", false, false,
+                        (l, r) -> "{|[(" + r + "), (" + l + ")]->distinct()->size() == 1}"),
+                new Position("removeDuplicatesBy", false, false,
+                        (l, r) -> "{|[(" + r + "), (" + l + ")]->removeDuplicatesBy(x | $x)->size() == 1}"),
+                new Position("removeDuplicates-by-a-function", false, false, (l, r) -> "{|[(" + r + "), (" + l
+                        + ")]->removeDuplicates({a, b | $a == $b})->size() == 1}"),
+                new Position("union", false, false,
+                        (l, r) -> "{|[(" + l + ")]->union([(" + r + ")])->size() == 1}"),
+                new Position("map-key-found", false, false,
+                        (l, r) -> "{|newMap([pair((" + l + "), 1)])->get((" + r + "))->isNotEmpty()}"),
+                new Position("map-keys-are-one", false, false, (l, r) -> "{|newMap([pair((" + l + "), 1), pair(("
+                        + r + "), 2)])->keys()->size() == 1}"),
+                new Position("assertEq", false, true, (l, r) -> "{|assertEq((" + l + "), (" + r + "))}"),
+                new Position("assertNotEq", true, true, (l, r) -> "{|assertNotEq((" + l + "), (" + r + "))}"),
+                new Position("assertNotContains", true, true,
+                        (l, r) -> "{|assertNotContains([" + r + ", " + r + "], " + l + ")}"));
     }
 
     /** THE POSITION MATRIX OVER THE OTHER COMPARING FUNCTIONS (step 6B's slice 5, its measure): each comparison of
@@ -1148,6 +1319,25 @@ public final class EqualityMeasure {
                 // the kind of the value it holds: the Integer 1 it answers here equals the Integer column)
                 new StoreSides("conditional number and integer column", "1,2,4", "if($r.id > 0, |1, |2.5)", "$r.i")));
         storeColumnPairs(out);
+        // (phase 1, 2026-11-29: the sized column types -- TI TINYINT 1, 2, none, 1, none; F4 REAL 1.0, 2.5, none,
+        // 1.0, none; C5 CHAR(5) a, b, none, a, none; N4 NUMERIC(12, 4) 1.0000, 1.5001, 1.0000, none, none. A CHAR's
+        // value is its characters as written or as the database pads them: not plain from the rule, to rule)
+        out.add(new StoreSides("sized: tinyint and integer columns", "1,3,4,5", "$r.ti", "$r.i"));
+        out.add(new StoreSides("sized: tinyint column and literal", "1,4", "$r.ti", "1"));
+        out.add(new StoreSides("sized: real and double columns", "1,3,4,5", "$r.f4", "$r.f"));
+        out.add(new StoreSides("sized: real column and literal", "1,4", "$r.f4", "1.0"));
+        out.add(new StoreSides("sized: numeric columns of two scales", "1,3,4,5", "$r.n4", "$r.d"));
+        out.add(new StoreSides("sized: numeric column and literal at another scale", "1,3", "$r.n4", "1D"));
+        out.add(new StoreSides("sized: tinyint and numeric columns", "1,5", "$r.ti", "$r.n4"));
+        out.add(new StoreSides("sized: char and varchar columns", "?", "$r.c5", "$r.s"));
+        out.add(new StoreSides("sized: char column and literal", "?", "$r.c5", "'a'"));
+        // (the same day: an enumeration mapped from a column's values, compared with the enumeration's value --
+        // the mapping writes the match of the column against the source values 1 and 2, or 'a' and 'b'. An
+        // Integer source value against a Float column is the mapping's own comparison: to rule)
+        out.add(new StoreSides("mapped enumeration over an integer column", "1,2,4", "$r.e_i", "t::Num.ONE"));
+        out.add(new StoreSides("mapped enumeration over a decimal column", "1,3", "$r.e_d", "t::Num.ONE"));
+        out.add(new StoreSides("mapped enumeration over a string column", "1,2,4", "$r.e_s", "t::Num.ONE"));
+        out.add(new StoreSides("mapped enumeration over a float column", "?", "$r.e_f", "t::Num.ONE"));
         // a column's value sought in a written list, asked as "the membership is true" so every place asks it: by
         // value within a family (a whole-number column among Decimals, a Decimal column among whole numbers or
         // Decimals at another scale), a date-time by its instant; a row whose column holds nothing is in no list
@@ -1177,6 +1367,13 @@ public final class EqualityMeasure {
      * pair is true for are computed from the table's five rows (positions-store-model.txt).
      */
     private static void storeColumnPairs(List<StoreSides> out) {
+        storeColumnPairs(out, false);
+    }
+
+    /** {@code member}: the pair's sides are the two columns' names, and an exact pair's expected rows carry {@code
+     *  ;member=} and the rows a MEMBERSHIP is true for (the equality's, less the rows where both hold nothing: a
+     *  value that is not there is in no table). */
+    private static void storeColumnPairs(List<StoreSides> out, boolean member) {
         String[] names = {"i", "d", "f", "s", "day", "at"};
         String[] kinds = {"Integer", "Decimal", "Float", "String", "day", "date-time"};
         // (each column's five values, as numbers or texts that are equal where the values are; null: none)
@@ -1201,8 +1398,12 @@ public final class EqualityMeasure {
                         same.add(String.valueOf(row + 1));
                     }
                 }
-                out.add(new StoreSides("columns: " + kinds[a] + " and " + kinds[b], exact ? String.join(",", same)
-                        : "N@" + String.join(",", bothNone), "$r." + names[a], "$r." + names[b]));
+                List<String> held = new ArrayList<>(same);
+                held.removeAll(bothNone);
+                String expected = exact ? String.join(",", same) + (member ? ";member=" + String.join(",", held) : "")
+                        : "N@" + String.join(",", bothNone);
+                out.add(new StoreSides("columns: " + kinds[a] + " and " + kinds[b], expected,
+                        member ? names[a] : "$r." + names[a], member ? names[b] : "$r." + names[b]));
             }
         }
     }
@@ -1267,6 +1468,126 @@ public final class EqualityMeasure {
             batch.writeTo(w);
         }
         System.err.printf("store positions: %d runs in %.0f s%n", runs, (System.nanoTime() - t0) / 1e9);
+    }
+
+    /**
+     * THE TABLE OPERATIONS (phase 1, 2026-11-29; the burn-down list's B2 and N5): two COLUMNS of the store's table
+     * compared by an operation over tables, each body answering the ids of the rows the two columns are the same
+     * in. Three kinds of place: a comparison WRITTEN over two tables' rows (a join's and an asOfJoin's condition); a
+     * MEMBERSHIP of one column's value in the other's table ({@code in}, {@code equalAny}, {@code tdsContains} --
+     * true for the same rows, less those where both hold nothing); and the two columns UNITED into one
+     * ({@code concatenate}) and then grouped, deduplicated, partitioned or ranked, where the rule answers as it
+     * does for values typed when the query runs. A pivot's keys are not asked: its answer's columns are data.
+     */
+    private static List<StoreSides> tableSidesList() {
+        List<StoreSides> out = new ArrayList<>(List.of(
+                new StoreSides("columns: two Integers", "1,5;member=1", "i", "i2"),
+                new StoreSides("columns: two Strings", "1,5;member=1", "s", "s2")));
+        storeColumnPairs(out, true);
+        return out;
+    }
+
+    private static List<StorePosition> tablePositionList() {
+        java.util.function.UnaryOperator<String> left = l -> "t::R.all()->project(~[id: r|$r.id, l: r|$r." + l + "])";
+        java.util.function.UnaryOperator<String> right =
+                r -> "t::R.all()->project(~[id2: r|$r.id, r: r|$r." + r + "])";
+        java.util.function.BinaryOperator<String> united = (l, r) -> "t::R.all()->project(~[id: r|$r.id, v: r|$r." + l
+                + "])->concatenate(t::R.all()->project(~[id: r|$r.id, v: r|$r." + r + "]))";
+        java.util.function.BinaryOperator<String> ofItsRow =
+                (r, column) -> right.apply(r) + "->filter(b|$b.id2 == $a.id)->select(~" + column + ")";
+        String on = "{a, b | ($a.id == $b.id2) && ($a.l == $b.r)}";
+        String ranked = "->groupBy(~id, ~m: x|$x.k : y|$y->max())->filter(x|$x.m == 1)->select(~id)}";
+        return List.of(
+                new StorePosition("table-join", false, (l, r) -> "{|" + left.apply(l) + "->join(" + right.apply(r)
+                        + ", JoinKind.INNER, " + on + ")->select(~id)}"),
+                // (over the table itself: a class's query under an asOfJoin is refused by name)
+                new StorePosition("table-asof-join", false, (l, r) -> "{|#>{t::DB.R}#->select(~[ID, "
+                        + l.toUpperCase(Locale.ROOT) + "])->rename(~ID, ~id)->rename(~" + l.toUpperCase(Locale.ROOT)
+                        + ", ~l)->asOfJoin(#>{t::DB.R}#->select(~[ID, " + r.toUpperCase(Locale.ROOT)
+                        + "])->rename(~ID, ~id2)->rename(~" + r.toUpperCase(Locale.ROOT) + ", ~r), {a, b | $a.id >= $b.id2}, "
+                        + on + ")->filter(x | $x.id2->isNotEmpty())->select(~id)}"),
+                new StorePosition("table-in", false, (l, r) -> "{|" + left.apply(l) + "->filter(a | $a.l->in("
+                        + ofItsRow.apply(r, "r") + "))->select(~id)}"),
+                new StorePosition("table-equalAny", false, (l, r) -> "{|" + left.apply(l)
+                        + "->filter(a | $a.l->equalAny(" + ofItsRow.apply(r, "r") + "))->select(~id)}"),
+                new StorePosition("table-tdsContains", false, (l, r) -> "{|t::R.all()->filter(r | $r->tdsContains([r | $r."
+                        + l + "], t::R.all()->filter(x | $x.id == $r.id)->project([x|$x." + r
+                        + "],['v'])))->project([r|$r.id],['id'])}"),
+                new StorePosition("table-group-key", false, (l, r) -> "{|" + united.apply(l, r)
+                        + "->groupBy(~[id, v], ~n: x|$x.id : y|$y->count())->filter(x|$x.n == 2)->select(~id)}"),
+                new StorePosition("table-distinct", false, (l, r) -> "{|" + united.apply(l, r)
+                        + "->distinct()->groupBy(~id, ~n: x|$x.id : y|$y->count())->filter(x|$x.n == 1)->select(~id)}"),
+                new StorePosition("table-partition", false, (l, r) -> "{|" + united.apply(l, r)
+                        + "->extend(over(~[id, v]), ~n:{p,w,r|$r.id}:y|$y->count())->filter(x|$x.n == 2)->select(~id)"
+                        + "->distinct()}"),
+                new StorePosition("table-rank-tie", false, (l, r) -> "{|" + united.apply(l, r)
+                        + "->extend(over(~id, ~v->ascending()), ~k:{p,w,r|$p->rank($w,$r)})" + ranked),
+                new StorePosition("table-dense-rank-tie", false, (l, r) -> "{|" + united.apply(l, r)
+                        + "->extend(over(~id, ~v->ascending()), ~k:{p,w,r|$p->denseRank($w,$r)})" + ranked));
+    }
+
+    /**
+     * THE COMPARISONS A MAPPING WRITES (phase 1, 2026-11-29; the burn-down list's B5): a mapping's join and a
+     * mapping's filter over two columns of the store's table, written in the store's own language ({@code R.I =
+     * R.F}), each asked as the ids of the rows it holds for. Two columns of one kind, or an Integer and a Decimal:
+     * the rows the equality is true for, less those where both hold nothing (the database's own comparison). Two
+     * kinds that are never equal by the rule are the mapping author's comparison in the database's language: not
+     * plain from the rule, to rule. Not asked: a milestoned class's date filter, a graph fetch's parent-to-child
+     * match and an object compared by its primary key (each needs a store of its own).
+     */
+    private static List<StoreSides> mappedSidesList() {
+        String[][] pairs = {{"i_i2", "two Integer columns", "1"}, {"i_d", "an Integer and a Decimal column", "1"},
+                {"s_s2", "two String columns", "1"}, {"i_f", "an Integer and a Float column", "?"},
+                {"day_at", "a day and a date-time column", "?"}};
+        String[] filtered = {"Fii", "Fid", "Fss", "Fif", "Fda"};
+        List<StoreSides> out = new ArrayList<>();
+        for (int i = 0; i < pairs.length; i++) {
+            out.add(new StoreSides("mapping join: " + pairs[i][1], pairs[i][2], "{|t::R.all()->filter(r | $r.j_"
+                    + pairs[i][0] + "->isNotEmpty())->project([r | $r.id], ['id'])}", ""));
+            out.add(new StoreSides("mapping filter: " + pairs[i][1], pairs[i][2], "{|t::" + filtered[i]
+                    + ".all()->project([r | $r.id], ['id'])}", ""));
+        }
+        return out;
+    }
+
+    private static void tablePositions(Path out, String text, @com.legend.base.Nullable Pattern only)
+            throws IOException {
+        long t0 = System.nanoTime();
+        int runs = 0;
+        Contexts contexts = new Contexts(db -> text.replace("%s", db.name()));
+        runs += storeSection(out.resolve("positions-tables.tsv"), contexts, tableSidesList(), tablePositionList(),
+                only);
+        runs += storeSection(out.resolve("positions-mapped.tsv"), contexts, mappedSidesList(),
+                List.of(new StorePosition("mapped", false, (l, r) -> l)), only);
+        System.err.printf("table and mapped positions: %d runs in %.0f s%n", runs, (System.nanoTime() - t0) / 1e9);
+    }
+
+    private static int storeSection(Path file, Contexts contexts, List<StoreSides> sides,
+            List<StorePosition> positions, @com.legend.base.Nullable Pattern only) throws IOException {
+        int runs = 0;
+        Batch batch = new Batch();
+        try (PrintWriter w = new PrintWriter(Files.newBufferedWriter(file, StandardCharsets.UTF_8))) {
+            w.println("comparison\texpected\tleft\tright\tposition\tnegated\tdatabase\toutcome\tanswer");
+            for (DatabaseType db : DATABASES) {
+                if (!TestBackends.of(db).inProcess()) {
+                    continue;
+                }
+                for (StoreSides s : sides) {
+                    if (only != null && !only.matcher(s.id()).find()) {
+                        continue;
+                    }
+                    for (StorePosition p : positions) {
+                        String body = p.body().apply(s.left(), s.right());
+                        batch.ask(() -> answer(contexts.of(db), body, db, "t::RT"),
+                                o -> String.join("\t", s.id(), s.expected(), clean(s.left()), clean(s.right()), p.id(),
+                                        String.valueOf(p.negated()), db.name(), o.kind(), clean(o.detail())));
+                        runs++;
+                    }
+                }
+            }
+            batch.writeTo(w);
+        }
+        return runs;
     }
 
     /** {@code body}'s answer on {@code db}: a body with no assert, which the test planner plans as a product query

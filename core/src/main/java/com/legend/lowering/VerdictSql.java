@@ -37,36 +37,9 @@ public final class VerdictSql {
      *  computed. */
     public static final String MESSAGE = "__message";
 
-    /** One canon-wrapped side: the wrapped plan, the name of the canon column that decides (one of
-     *  {@code __canon<i>}), whether the side is a collection, and whether its elements order by canon text (the
-     *  multiset forms) or by arrival (an ordered assert). {@code decimalByValue}: a Decimal side compared by its value,
-     *  the scale dropped from its canon (register S139). */
-    public record Side(SqlQuery wrapped, String canonColumn, boolean many,
-            boolean byCanonText, boolean isFloat, boolean decimalByValue) {
-        public Side(SqlQuery wrapped, String canonColumn, boolean many, boolean byCanonText, boolean isFloat) {
-            this(wrapped, canonColumn, many, byCanonText, isFloat, false);
-        }
-    }
-
-    /** A Decimal canon's text with its scale dropped ({@code 0.30} and {@code 0.3} one value, {@code 1.00} and
-     *  {@code 1.0} one): the trailing zeros of a fraction cut, then a bare point (S139). */
-    private static SqlExpr decimalValue(SqlExpr canon) {
-        SqlExpr trimmed = SqlExpr.Call.of(SqlFn.REGEXP_REPLACE, SqlExpr.Call.of(SqlFn.REGEXP_REPLACE, canon,
-                new SqlExpr.StringLit("0+$"), new SqlExpr.StringLit("")), new SqlExpr.StringLit("[.]$"),
-                new SqlExpr.StringLit(""));
-        return new SqlExpr.Case(List.of(new SqlExpr.Case.When(SqlExpr.Call.of(SqlFn.GREATER,
-                SqlExpr.Call.of(SqlFn.STRPOS, canon, new SqlExpr.StringLit(".")), new SqlExpr.IntLit(0)), trimmed)),
-                canon, SqlExpr.Reason.JUDGE);
-    }
-
-    private static SqlExpr canonOf(Side s, SqlExpr canon) {
-        return s.decimalByValue() ? decimalValue(canon) : canon;
-    }
-
     private static final String C = "__c";
     private static final String RN = SideEqualities.RN;
     /** The NAMED wrapped grid(s) a grid verdict reads (see {@link SideEqualities#over}). */
-    private static final String GRID = "__wg";
     private static final String GRID_E = SideEqualities.GRID_E;
     private static final String GRID_A = SideEqualities.GRID_A;
     private static final String V = "__v";
@@ -114,46 +87,19 @@ public final class VerdictSql {
         return typedRow(compared.ctes(), compared.from(), compared.holds(want), values, once);
     }
 
-    /** {@code assertContains}'s member over instances of one class ({@link SideEqualities#containsInstances}). */
-    public static @com.legend.base.Nullable TypedRow typedContainsInstances(SqlQuery collWrapped, Type collKind,
-            SqlQuery valWrapped, Type valKind, com.legend.compiler.element.@com.legend.base.Nullable EqualityKeys keys,
-            boolean want) {
-        return typed(SideEqualities.containsInstances(collWrapped, collKind, valWrapped, valKind, keys), want);
-    }
-
-    /** {@code assertContains}'s member where the values carry their kinds ({@link SideEqualities#containsTagged}). */
-    public static @com.legend.base.Nullable TypedRow typedContainsTagged(SqlQuery collWrapped, Type collKind,
-            SqlQuery valWrapped, Type valKind, boolean want) {
-        return typed(SideEqualities.containsTagged(collWrapped, collKind, valWrapped, valKind), want);
-    }
-
-    /** {@code assertContains}'s member over typed values ({@link SideEqualities#contains}). */
-    public static @com.legend.base.Nullable TypedRow typedContains(SqlQuery collWrapped, Type collKind,
-            SqlQuery valWrapped, Type valKind, boolean want) {
-        return typed(SideEqualities.contains(collWrapped, collKind, valWrapped, valKind), want);
-    }
-
-    /** A condition's {@code $need->forAll(n | $have->contains($n))} fold ({@link SideEqualities#subset}); its record
-     *  the condition's, fixed at planning. */
-    public static @com.legend.base.Nullable TypedRow typedSubset(SqlQuery needWrapped, SqlQuery haveWrapped,
-            Type kind, boolean wantTrue) {
-        return typed(SideEqualities.subset(needWrapped, haveWrapped, kind), wantTrue);
-    }
-
     /** A quantified equality judged element by element ({@link SideEqualities#perElement}): where an element fails,
      *  the first failing one's two operands and its index ride the failure. */
     public static @com.legend.base.Nullable TypedRow typedPerElement(SqlQuery pairs, Type expectedKind,
-            Type actualKind, boolean neverEqual) {
-        return typed(SideEqualities.perElement(pairs, expectedKind, actualKind, neverEqual), true);
+            Type actualKind) {
+        return typed(SideEqualities.perElement(pairs, expectedKind, actualKind), true);
     }
 
-    /** {@code assertEquals} and {@code assertNotEquals} over two tables ({@link SideEqualities#grids}). */
-    public static @com.legend.base.Nullable TypedRow typedGridPair(SideEqualities.GridSide e, List<Type> eKinds,
-            SideEqualities.GridSide a, List<Type> aKinds, boolean multiset, boolean wantEqual, boolean schemasDiffer,
-            Type eRows, Type aRows) {
-        return typed(SideEqualities.grids(e, eKinds, a, aKinds, multiset, schemasDiffer, eRows, aRows), wantEqual);
+    /** An assert of two tables: the product's {@code ==} or {@code hasSameElements} of them
+     *  ({@link SideEqualities#tables}, the one entry both take), each table's rows riding the failure. */
+    public static @com.legend.base.Nullable TypedRow typedTables(SqlQuery e, Type.RelationType eRows, SqlQuery a,
+            Type.RelationType aRows, boolean multiset, boolean wantEqual) {
+        return typed(SideEqualities.tables(e, eRows, a, aRows, multiset), wantEqual);
     }
-
 
     private static final String K = SideEqualities.K;
 
@@ -165,10 +111,25 @@ public final class VerdictSql {
         if (rows == null) {
             return null;
         }
+        return answered(rows, wantTrue, List.of(), null, List.of());
+    }
+
+    /** A verdict that is the PRODUCT's own answer: {@code rows}, the one Boolean it computed for the condition the
+     *  assert means, read as {@code want} wants it. {@code list} (alias {@code a}), {@code values}: the record's. */
+    private static TypedRow answered(SqlQuery rows, boolean want, List<SqlWith.Cte> ctes,
+            @com.legend.base.Nullable SqlQuery list, List<Valued> values) {
         SqlQuery one = SideEqualities.single("__c", rows);
-        return typedRow(List.of(new SqlWith.Cte("__c", rows)), new SqlSource.Subselect(one, "c", null),
+        List<SqlWith.Cte> all = new ArrayList<>(ctes);
+        all.add(new SqlWith.Cte("__c", rows));
+        SqlSource read = new SqlSource.Subselect(one, "c", null);
+        return typedRow(all, list == null ? read : SideEqualities.cross(new SqlSource.Subselect(list, "a", null), read),
                 SqlExpr.Call.of(SqlFn.NULL_SAFE_EQUAL, SqlExpr.Column.of("c", one.outputs(), SINGLE),
-                        new SqlExpr.BoolLit(wantTrue)), List.of());
+                        new SqlExpr.BoolLit(want)), values);
+    }
+
+    /** {@code holds}, the product's Boolean, false where a side held no value (its NULL). */
+    public static SqlExpr falseWhereNoValue(SqlExpr holds) {
+        return SqlExpr.Call.of(SqlFn.COALESCE, holds, new SqlExpr.BoolLit(false));
     }
 
     /** One side of an assert planned as the condition it means ({@link #typedOverValues}): the name it stands under
@@ -220,121 +181,68 @@ public final class VerdictSql {
         return typedRow(ctes, from, holds.apply(java.util.Collections.unmodifiableMap(bound)), values);
     }
 
-    /** {@code assertEmpty} over a graph side, TYPED (item 3's S4, the last families): its count of root objects zero;
-     *  its documents ride the failure as JSON, their root objects read as instances where the record is built, as the
-     *  host reads a graph side ({@code Family.EMPTY_GRAPH}; no row per element, which every database spells). Null where
-     *  the graph's plan has no value column. */
-    public static @com.legend.base.Nullable TypedRow typedEmptyGraph(SqlQuery graphPlan, Type kind) {
-        SqlQuery raw = SideEqualities.documentTexts(graphPlan);
-        SqlQuery rows = raw == null ? null : SideEqualities.valueRows(raw);
-        if (rows == null) {
+    /** A failure's record that lists no value: an {@code assertNotEmpty}'s (the side being empty), a side of no type. */
+    private static Valued noValues(Type kind) {
+        return new Valued(TYPED_ACTUAL, SideEqualities.nullOf(new SqlType.Array(SqlType.Scalar.VARCHAR)),
+                new SqlType.Array(SqlType.Scalar.VARCHAR), kind, true);
+    }
+
+    /** {@code assertEmpty} / {@code assertNotEmpty}, TYPED: the verdict is the PRODUCT's {@code isEmpty}. An
+     *  {@code assertEmpty} of values reads the side once: its list rides the failure and {@code emptyOf}, the
+     *  product's {@code isEmpty} lowered over that list, is the verdict. An {@code assertNotEmpty}, a side of no
+     *  type and a {@code graph} read {@code isEmpty}, the product's plan of {@code isEmpty(side)}. */
+    public static @com.legend.base.Nullable TypedRow typedEmpty(@com.legend.base.Nullable SqlQuery isEmpty,
+            SqlQuery wrapped, Type kind, boolean wantEmpty, boolean graph, boolean plain,
+            java.util.function.UnaryOperator<SqlExpr> emptyOf) {
+        boolean kinded = !graph && !plain && !wrapped.outputs().isEmpty()
+                && wrapped.outputs().get(0).type() instanceof SqlType.Tagged;
+        if (!graph && !plain && !kinded) {
             return null;
         }
-        SqlQuery docs = SideEqualities.jsonDocuments("__xg", rows);
-        SqlQuery list = SideEqualities.listed("__dg", docs);
-        return typedRow(List.of(new SqlWith.Cte("__xg", rows), new SqlWith.Cte("__dg", docs)),
-                new SqlSource.Subselect(list, "a", null), SqlExpr.Call.of(SqlFn.EQUAL, graphCount(graphPlan),
-                        new SqlExpr.IntLit(0)), List.of(listValue(TYPED_ACTUAL, "a", list, kind)));
-    }
-
-    /** {@code assertNotEmpty} over a graph side, TYPED (item 3's S4): its count of root objects not zero -- a failure
-     *  names no value, the side being empty. */
-    public static TypedRow typedNotEmptyGraph(SqlQuery graphPlan) {
-        return typedRow(List.of(), new SqlSource.Dual(), SqlExpr.Call.of(SqlFn.GREATER, graphCount(graphPlan),
-                new SqlExpr.IntLit(0)), List.of(new Valued(TYPED_ACTUAL, SideEqualities.nullOf(new SqlType.Array(SqlType.Scalar.VARCHAR)),
-                new SqlType.Array(SqlType.Scalar.VARCHAR), Type.Primitive.STRING, true)));
-    }
-
-    /** A graph side's count of root objects, as a scalar subquery over the fold (item 3's S4: a graph's size, typed). */
-    private static SqlExpr graphCount(SqlQuery graphPlan) {
-        // the canon wrap over a graph side is a pass-through select (the
-        // document column beside its canon) around the fold: descend to it
-        SqlQuery fold = graphPlan;
-        for (int depth = 0; depth < 4 && fold instanceof SqlSelect w
-                && !w.projections().isEmpty()
-                && w.projections().get(0).expr() instanceof SqlExpr.Column
-                && w.from() instanceof SqlSource.Subselect inner; depth++) {
-            fold = inner.inner();
-        }
-        if (!(fold instanceof SqlSelect ps) || ps.projections().size() != 1
-                || !ps.groupBy().isEmpty()) {
-            throw new IllegalStateException("graph side: not the fold's one-projection select: "
-                    + fold.getClass().getSimpleName()
-                    + (fold instanceof SqlSelect gs ? " projections=" + gs.projections().stream()
-                            .map(pr -> pr.alias() + ":" + pr.expr().getClass().getSimpleName()).toList()
-                            + " groupBy=" + gs.groupBy().size() + " from=" + gs.from().getClass().getSimpleName()
-                            : ""));
-        }
-        SqlExpr top = ps.projections().get(0).expr();
-        while (true) {
-            if (top instanceof SqlExpr.Cast c) {
-                top = c.value();
-            } else if (top instanceof SqlExpr.Call k && k.fn() == SqlFn.COALESCE
-                    && !k.args().isEmpty()) {
-                top = k.args().get(0);
-            } else {
-                break;
+        if (isEmpty != null) {
+            SqlQuery answer = SideEqualities.valueRows(isEmpty);
+            SqlQuery raw = wantEmpty && graph ? SideEqualities.documentTexts(wrapped) : null;
+            SqlQuery rows = raw == null ? null : SideEqualities.valueRows(raw);
+            if (answer == null || wantEmpty && graph && rows == null) {
+                return null;
             }
+            if (rows == null) {
+                // (an answer the product gave when it planned, isEmpty of a written empty list, is read here)
+                SqlQuery asked = isEmpty instanceof SqlSelect w && w.where() == null
+                        && w.from() instanceof SqlSource.Subselect read ? read.inner() : isEmpty;
+                return asked instanceof SqlSelect s && s.from() instanceof SqlSource.Dual && s.where() == null
+                        && s.projections().size() == 1 && s.projections().get(0).expr() instanceof SqlExpr.BoolLit b
+                        ? typedRow(List.of(), new SqlSource.Dual(), new SqlExpr.BoolLit(b.value() == wantEmpty),
+                                List.of(noValues(kind)))
+                        : answered(answer, wantEmpty, List.of(), null, List.of(noValues(kind)));
+            }
+            SqlQuery docs = SideEqualities.jsonDocuments("__xg", rows);
+            SqlQuery list = SideEqualities.listed("__dg", docs);
+            return answered(answer, true, List.of(new SqlWith.Cte("__xg", rows), new SqlWith.Cte("__dg", docs)), list,
+                    List.of(listValue(TYPED_ACTUAL, "a", list, kind)));
         }
-        OutputCol n = new OutputCol("__n", SqlType.Scalar.BIGINT, false);
-        SqlSelect.Projection countStar = new SqlSelect.Projection(
-                new SqlAgg.Reducer(SqlAgg.Fn.COUNT, List.of(), false, List.of()), "__n", n);
-        // a value that aggregates its rows into an array (the array itself, or any form a style writes over it -- the
-        // edge's one-object-bare choice among them): the same rows, counted the same way (one object bare is one, the
-        // host rule's 1). Read by the value's own structure, never by the edge's shape (L-A.foldedAggregate, the
-        // lens audit, 2026-11-18)
-        if (aggregatesRowsIntoAnArray(top)) {
-            return new SqlExpr.ScalarSubquery(ps.withProjections(List.of(countStar)));
+        List<SqlWith.Cte> ctes;
+        SqlQuery list;
+        if (kinded) {
+            java.util.TreeMap<String, SqlType> held = new java.util.TreeMap<>();
+            SqlQuery h = SideEqualities.kindsOf(wrapped, kind, held) ? SideEqualities.kindedRows(wrapped, kind, held)
+                    : null;
+            if (h == null) {
+                return null;
+            }
+            SqlQuery structs = SideEqualities.structRows(SideEqualities.cteRows("__gg", h));
+            list = SideEqualities.listed("__hg", structs);
+            ctes = List.of(new SqlWith.Cte("__gg", h), new SqlWith.Cte("__hg", structs));
+        } else {
+            SqlQuery rows = SideEqualities.valueRows(wrapped);
+            if (rows == null) {
+                return null;
+            }
+            list = SideEqualities.listed("__a", rows);
+            ctes = List.of(new SqlWith.Cte("__a", rows));
         }
-        OutputCol one = new OutputCol("__one", SqlType.Scalar.BIGINT, false);
-        SqlSelect first = new SqlSelect(
-                List.of(new SqlSelect.Projection(new SqlExpr.IntLit(1), "__one", one)),
-                ps.distinct(), ps.from(), ps.where(), ps.groupBy(), ps.having(), ps.qualify(),
-                ps.orderBy(), 1L, ps.offset(), List.of(one));
-        return new SqlExpr.ScalarSubquery(new SqlSelect(List.of(countStar), false,
-                new SqlSource.Subselect(first, "w", null), null, List.of(), null, null,
-                List.of(), null, null, List.of(n)));
-    }
-
-    /** Whether {@code e} holds the array aggregate of its select's rows outside any subquery. */
-    private static boolean aggregatesRowsIntoAnArray(SqlExpr e) {
-        return e instanceof SqlExpr.JsonArrayAgg
-                || e.children().stream().anyMatch(VerdictSql::aggregatesRowsIntoAnArray);
-    }
-
-    /** {@code assertEmpty} / {@code assertNotEmpty}'s TYPED member (item 3's S4): the side's values as one list (an empty
-     *  side's NULL); the verdict its emptiness under {@code wantEmpty}; the list rides the failure. */
-    public static @com.legend.base.Nullable TypedRow typedEmpty(SqlQuery wrapped, Type kind, boolean wantEmpty) {
-        if (PlatformTypes.isNil(kind)) {
-            // a side the types say holds nothing (Nil): empty, a fact of its type -- decided, as the host decides it
-            return typedRow(List.of(), new SqlSource.Dual(), new SqlExpr.BoolLit(wantEmpty), List.of(new Valued(
-                    TYPED_ACTUAL, SideEqualities.nullOf(new SqlType.Array(SqlType.Scalar.VARCHAR)),
-                    new SqlType.Array(SqlType.Scalar.VARCHAR), kind, true)));
-        }
-        SqlQuery rows = SideEqualities.valueRows(wrapped);
-        if (rows == null) {
-            return null;
-        }
-        SqlQuery list = SideEqualities.listed("__a", rows);
-        SqlExpr empty = SideEqualities.noRows("__a", rows);
-        return typedRow(List.of(new SqlWith.Cte("__a", rows)), new SqlSource.Subselect(list, "a", null),
-                wantEmpty ? empty : SqlExpr.Call.of(SqlFn.NOT, empty),
-                List.of(listValue(TYPED_ACTUAL, "a", list, kind)));
-    }
-
-    /** {@code assertEmpty} / {@code assertNotEmpty} over a tagged side (the audit of 946d16f2: a mixed list's filter):
-     *  its emptiness the verdict, its values -- each its kind and its value -- riding the failure
-     *  ({@code Family.EMPTY_TAGGED}). Null where the side has no kinded reading. */
-    public static @com.legend.base.Nullable TypedRow typedEmptyTagged(SqlQuery wrapped, Type kind, boolean wantEmpty) {
-        java.util.TreeMap<String, SqlType> held = new java.util.TreeMap<>();
-        SqlQuery h = SideEqualities.kindsOf(wrapped, kind, held, true) ? SideEqualities.kindedRows(wrapped, kind, held, true) : null;
-        if (h == null) {
-            return null;
-        }
-        SqlQuery list = SideEqualities.listed("__hg", SideEqualities.structRows(SideEqualities.cteRows("__gg", h)));
-        SqlExpr empty = SideEqualities.noRows("__gg", h);
-        return typedRow(List.of(new SqlWith.Cte("__gg", h), new SqlWith.Cte("__hg", SideEqualities.structRows(SideEqualities.cteRows("__gg", h)))),
-                new SqlSource.Subselect(list, "a", null), wantEmpty ? empty : SqlExpr.Call.of(SqlFn.NOT, empty),
+        return typedRow(ctes, new SqlSource.Subselect(list, "a", null),
+                emptyOf.apply(SqlExpr.Column.of("a", list.outputs(), LISTED)),
                 List.of(listValue(TYPED_ACTUAL, "a", list, kind)));
     }
 
@@ -418,13 +326,16 @@ public final class VerdictSql {
     /**
      * {@code assertJsonStringsEqual}'s TYPED member (item 3's S4, the last families): the golden's canonical text
      * ({@code goldenCanon}: compact, its keys sorted) against the document's ({@code actualCanon}, built with its keys
-     * sorted) as two Strings the database compares -- or, where the document's root has no defined order
-     * ({@code goldenElements}: the golden root's elements), the two roots' elements as a multiset of texts; the
+     * sorted) as two Strings -- or, where the document's root has no defined order ({@code goldenElements}: the
+     * golden root's elements), the two roots' elements as two lists of texts; {@code same} is the PRODUCT's own
+     * comparison of the two bound sides (its {@code ==} of two Strings, its {@code hasSameElements} of two lists:
+     * nothing is compared here, 2026-11-29); the
      * golden's text and the document's as its plan writes it ({@code actualRaw}) ride the failure, the host's record
      * ({@code AssertRecords.jsonDiffers}). Null where a side has no typed value column.
      */
     public static @com.legend.base.Nullable TypedRow typedJson(SqlQuery goldenCanon, SqlQuery actualCanon,
-            SqlQuery actualRaw, String golden, @com.legend.base.Nullable SqlQuery goldenElements) {
+            SqlQuery actualRaw, String golden, @com.legend.base.Nullable SqlQuery goldenElements,
+            java.util.function.BiFunction<SideEqualities.Bound, SideEqualities.Bound, SqlExpr> same) {
         SqlQuery aCan = SideEqualities.valueRows(actualCanon);
         SqlQuery aRaw = SideEqualities.valueRows(actualRaw);
         SqlQuery eCan = goldenElements == null ? SideEqualities.valueRows(goldenCanon) : SideEqualities.valueRows(goldenElements);
@@ -439,11 +350,10 @@ public final class VerdictSql {
         if (goldenElements == null) {
             SqlQuery e1 = SideEqualities.single("__e", eCan);
             SqlQuery a1 = SideEqualities.single("__a", aCan);
-            holds = SqlExpr.Call.of(SqlFn.NULL_SAFE_EQUAL,
-                    new SqlExpr.Cast(SqlExpr.Column.of("e", e1.outputs(), SINGLE), SqlType.Scalar.VARCHAR,
-                            SqlExpr.Reason.JUDGE),
-                    new SqlExpr.Cast(SqlExpr.Column.of("a", a1.outputs(), SINGLE), SqlType.Scalar.VARCHAR,
-                            SqlExpr.Reason.JUDGE));
+            holds = same.apply(new SideEqualities.Bound(new SqlExpr.Cast(SqlExpr.Column.of("e", e1.outputs(), SINGLE),
+                    SqlType.Scalar.VARCHAR, SqlExpr.Reason.JUDGE), SideEqualities.cteRows("__e", eCan)),
+                    new SideEqualities.Bound(new SqlExpr.Cast(SqlExpr.Column.of("a", a1.outputs(), SINGLE),
+                            SqlType.Scalar.VARCHAR, SqlExpr.Reason.JUDGE), SideEqualities.cteRows("__a", aCan)));
             from = SideEqualities.cross(new SqlSource.Subselect(e1, "e", null), new SqlSource.Subselect(a1, "a", null));
         } else {
             // the document's root elements, each its canonical text, in the document's order
@@ -464,9 +374,9 @@ public final class VerdictSql {
             ctes.add(new SqlWith.Cte("__ae", aEl));
             SqlQuery eList = SideEqualities.listed("__e", eCan);
             SqlQuery aList = SideEqualities.listed("__ae", aEl);
-            holds = SqlExpr.Call.of(SqlFn.SAME_IN_ANY_ORDER, SqlExpr.Column.of("e", eList.outputs(), LISTED),
-                    SqlExpr.Column.of("a", aList.outputs(), LISTED), new SqlExpr.ScalarSubquery(SideEqualities.cteRows("__e", eCan)),
-                    new SqlExpr.ScalarSubquery(SideEqualities.cteRows("__ae", aEl)));
+            holds = same.apply(new SideEqualities.Bound(SqlExpr.Column.of("e", eList.outputs(), LISTED),
+                    SideEqualities.cteRows("__e", eCan)), new SideEqualities.Bound(SqlExpr.Column.of("a",
+                            aList.outputs(), LISTED), SideEqualities.cteRows("__ae", aEl)));
             from = SideEqualities.cross(new SqlSource.Subselect(eList, "e", null), new SqlSource.Subselect(aList, "a", null));
         }
         return typedRow(ctes, SideEqualities.cross(from, new SqlSource.Subselect(rawList, "r", null)), holds, List.of(
@@ -489,7 +399,7 @@ public final class VerdictSql {
         SqlQuery vList;
         if (valWrapped.outputs().get(0).type() instanceof SqlType.Tagged) {
             java.util.TreeMap<String, SqlType> held = new java.util.TreeMap<>();
-            SqlQuery h = SideEqualities.kindsOf(valWrapped, kind, held, true) ? SideEqualities.kindedRows(valWrapped, kind, held, true) : null;
+            SqlQuery h = SideEqualities.kindsOf(valWrapped, kind, held) ? SideEqualities.kindedRows(valWrapped, kind, held) : null;
             if (h == null) {
                 return null;
             }
@@ -509,36 +419,6 @@ public final class VerdictSql {
                 SqlExpr.Call.of(SqlFn.NULL_SAFE_EQUAL, SqlExpr.Column.of("c", one.outputs(), SINGLE),
                         new SqlExpr.BoolLit(true)), List.of(listValue(TYPED_ACTUAL, "v", vList, kind), new Valued("__t",
                         new SqlExpr.StringLit(type), SqlType.Scalar.VARCHAR, Type.Primitive.STRING, false)));
-    }
-
-    /** {@code assertEqWithinTolerance}'s TYPED member (item 3's S4): the three numbers as their plans type them, the
-     *  verdict {@code |e - a| <= t} computed in {@code arithmetic} (a NULL operand fails); each number rides the failure
-     *  as its own kind. Null where a side has no typed value column. */
-    public static @com.legend.base.Nullable TypedRow typedTolerance(SqlQuery eWrapped, Type eKind, SqlQuery aWrapped,
-            Type aKind, SqlQuery tWrapped, Type tKind, SqlType arithmetic) {
-        SqlQuery eRows = SideEqualities.valueRows(eWrapped);
-        SqlQuery aRows = SideEqualities.valueRows(aWrapped);
-        SqlQuery tRows = SideEqualities.valueRows(tWrapped);
-        if (eRows == null || aRows == null || tRows == null) {
-            return null;
-        }
-        SqlQuery ev = SideEqualities.single("__e", eRows);
-        SqlQuery av = SideEqualities.single("__a", aRows);
-        SqlQuery tv = SideEqualities.single("__t", tRows);
-        SqlExpr e = SqlExpr.Column.of("e", ev.outputs(), SINGLE);
-        SqlExpr a = SqlExpr.Column.of("a", av.outputs(), SINGLE);
-        SqlExpr t = SqlExpr.Column.of("t", tv.outputs(), SINGLE);
-        SqlExpr within = SqlExpr.Call.of(SqlFn.LESS_EQUAL, SqlExpr.Call.of(SqlFn.ABS, SqlExpr.Call.of(SqlFn.MINUS,
-                new SqlExpr.Cast(e, arithmetic, SqlExpr.Reason.JUDGE), new SqlExpr.Cast(a, arithmetic,
-                        SqlExpr.Reason.JUDGE))), new SqlExpr.Cast(t, arithmetic, SqlExpr.Reason.JUDGE));
-        return typedRow(List.of(new SqlWith.Cte("__e", eRows), new SqlWith.Cte("__a", aRows),
-                        new SqlWith.Cte("__t", tRows)),
-                SideEqualities.cross(SideEqualities.cross(new SqlSource.Subselect(ev, "e", null), new SqlSource.Subselect(av, "a", null)),
-                        new SqlSource.Subselect(tv, "t", null)),
-                SqlExpr.Call.of(SqlFn.COALESCE, within, new SqlExpr.BoolLit(false)), List.of(
-                        new Valued(TYPED_EXPECTED, e, ev.outputs().get(0).type(), eKind, false),
-                        new Valued(TYPED_ACTUAL, a, av.outputs().get(0).type(), aKind, false),
-                        new Valued("__t", t, tv.outputs().get(0).type(), tKind, false)));
     }
 
     /** A quantified {@code assert} / {@code assertFalse}'s vector form, TYPED (item 3's S4): the predicate's Booleans
@@ -717,14 +597,6 @@ public final class VerdictSql {
                 SqlExpr.Reason.JUDGE);
     }
 
-    // ── the ONE-LINE families (leg 3.1c): size / empty / contains / a boolean
-    // condition / the tolerance assert / the forAll-contains subset — each a
-    // predicate over the same row sources, returned in the same verdict row.
-
-    /** {@code assertSize}: the side's row count against {@code n} (the size
-     * side's one canon text as a BIGINT); {@code envelope} = the read is a
-     * relation-rooted execute's {@code .values}, which holds ONE TDS. */
-
     /** A GRAPH-shaped side (a class collection serialized as ONE JSON
      * document): its size is the number of ROOT ROWS the fold aggregates —
      * the host rule ({@code p instanceof List ? size : 1}) read off the
@@ -764,157 +636,97 @@ public final class VerdictSql {
                 ps.qualify(), ps.orderBy(), ps.limit(), ps.offset(), root.outputs());
     }
 
-    /** {@code assertEmpty} / {@code assertNotEmpty}: the side's row count. {@code written}: the rows carry each element
-     *  as the failure message writes it ({@link #writtenRows}), else the message names the count alone. */
-
-    /** {@code assertContains}: some element's canon equals the value's. {@code valueWritten}: the value's message
-     *  (its kind and the planning style), where the collection's rows are {@link #writtenRows} and the message writes
-     *  both; null, the canons'. */
-
     /**
-     * A quantified EQUALITY judged element by element (the asserts-as-plan-nodes program, step 5, 2026-11-04):
-     * {@code pairs}, the plan of {@code source->map(x | pair(expected, actual))} -- each element's two operands one row's
-     * {@code {first, second}}, in the source's order -- and the verdict that every element's operands are equal by the
-     * database judge's own spelling of their kinds ({@link LiteralSpelling#leaf}: a Decimal's scale kept); a failure's
-     * texts the FIRST failing element's, each as upstream's {@code %r} writes it ({@link Repr}), so the row's message is
-     * upstream's {@code '\nexpected: %r\nactual:   %r'} for that element. {@code neverEqual}: the two kinds are never
-     * equal under the run's rules (register S127): every element fails, an empty source holds. {@code floats}: both are
-     * Floats, two finite doubles within 2 ULP equal too (S15, as the scalar equality's leniency). Null where a kind has no
-     * spelling (the caller declines by name). One statement: the pairs read once, numbered in their own select.
+     * {@code assertTdsEquivalent}'s TYPED member: the two tables' rows joined by position, and no pair of cells that
+     * is not {@code within} -- the PRODUCT's condition for the column, lowered by the product over the two cells
+     * and the two tolerances by their names (legend-pure's definition, read in its pinned source: two numbers within
+     * the tolerance, two dates within the seconds, any other two the same; until 2026-11-29 the judge's own
+     * arithmetic over every cell cast to a Float). Two cells that both hold nothing are alike; the row counts are
+     * the same; false at planning where the columns differ. Where it fails, each table's rows and the tolerance
+     * ride back for the record. Null where a table's plan names no cells or a column has no typed comparison.
      */
-
-    /** {@code assertEqWithinTolerance(e, a, tol)}: {@code |e − a| ≤ tol} over the three sides' canon texts, computed
-     *  in {@code arithmetic} -- the sides' own kind (the user's ruling, 2026-11-03: never more lenient than upstream's
-     *  exact {@code abs($e-$a) <= abs($delta)}): BIGINT for Integers, DECIMAL for Decimals, DOUBLE where a side is a
-     *  Float (the database's Float). */
-
-    /**
-     * {@code assertTdsEquivalent}'s TYPED member (item 3's S4, tables): the verdict the database computes over each
-     * grid's typed cells, as before -- the same count of cells, and no pair of cells joined by position that is not
-     * within: two numbers within {@code |delta|}, two dates within {@code |timeDelta|} seconds, any other two the same,
-     * two NULLs alike (the host's {@code TdsCompare.tdsEquivalent}) -- or false at planning where the two grids'
-     * columns differ ({@code columnsDiffer}). Where it fails, each grid's rows ride back as a list of row structs in its
-     * order, and the delta, for the host's record ({@code AssertKind.TDS_EQUIVALENT}); until then the row's sentence
-     * written in SQL. {@code eRows}, {@code aRows}: each grid's relation type, the kind its rows decode by.
-     */
-    public static @com.legend.base.Nullable TypedRow typedTdsEquivalent(SideEqualities.GridSide one, SideEqualities.GridSide two, List<Type> kinds,
-            List<Type> twoKinds, SqlQuery deltaRows, SqlQuery timeDeltaRows, boolean columnsDiffer, Type eRows,
-            Type aRows) {
-        if (!SideEqualities.carriesCells(one) || !SideEqualities.carriesCells(two)) {
+    public static @com.legend.base.Nullable TypedRow typedTdsEquivalent(SqlQuery expected, Type.RelationType eRows,
+            SqlQuery actual, Type.RelationType aRows, SqlQuery delta, SqlQuery timeDelta, CellCondition within) {
+        SideEqualities.GridSide one = new SideEqualities.GridSide(expected, eRows.columns().size());
+        SideEqualities.GridSide two = new SideEqualities.GridSide(actual, aRows.columns().size());
+        List<Type> kinds = eRows.columns().stream().map(c -> c.type()).toList();
+        List<Type> twoKinds = aRows.columns().stream().map(c -> c.type()).toList();
+        boolean columnsDiffer = SideEqualities.columnsDiffer(eRows, aRows);
+        SqlQuery dRows = SideEqualities.valueRows(delta);
+        SqlQuery tRows = SideEqualities.valueRows(timeDelta);
+        if (!SideEqualities.carriesCells(one) || !SideEqualities.carriesCells(two) || dRows == null || tRows == null) {
             return null;
         }
-        SqlQuery e = toleranceCells(one, kinds, GRID_E);
-        SqlQuery a = toleranceCells(two, twoKinds, GRID_A);
-        SqlExpr delta = new SqlExpr.Cast(scalarOver("__d", col("__d", C), "__one",
-                SqlType.Scalar.VARCHAR, 1L), SqlType.Scalar.DOUBLE, SqlExpr.Reason.JUDGE);
-        SqlExpr timeDelta = new SqlExpr.Cast(scalarOver("__t", col("__t", C), "__one",
-                SqlType.Scalar.VARCHAR, 1L), SqlType.Scalar.DOUBLE, SqlExpr.Reason.JUDGE);
-        SqlExpr en = SqlExpr.Column.of("__e", "__n", SqlType.Scalar.DOUBLE, true, OutputCol.Origin.DERIVED);
-        SqlExpr an = SqlExpr.Column.of("__a", "__n", SqlType.Scalar.DOUBLE, true, OutputCol.Origin.DERIVED);
-        SqlExpr es = SqlExpr.Column.of("__e", "__s", SqlType.Scalar.DOUBLE, true, OutputCol.Origin.DERIVED);
-        SqlExpr as = SqlExpr.Column.of("__a", "__s", SqlType.Scalar.DOUBLE, true, OutputCol.Origin.DERIVED);
-        SqlExpr within = SqlExpr.Call.of(SqlFn.OR,
-                SqlExpr.Call.of(SqlFn.OR,
-                        SqlExpr.Call.of(SqlFn.AND,
-                                SqlExpr.Call.of(SqlFn.AND, SqlExpr.Call.of(SqlFn.IS_NOT_NULL, en),
-                                        SqlExpr.Call.of(SqlFn.IS_NOT_NULL, an)),
-                                SqlExpr.Call.of(SqlFn.LESS_EQUAL,
-                                        SqlExpr.Call.of(SqlFn.ABS, SqlExpr.Call.of(SqlFn.MINUS, en, an)),
-                                        SqlExpr.Call.of(SqlFn.ABS, delta))),
-                        SqlExpr.Call.of(SqlFn.AND,
-                                SqlExpr.Call.of(SqlFn.AND, SqlExpr.Call.of(SqlFn.IS_NOT_NULL, es),
-                                        SqlExpr.Call.of(SqlFn.IS_NOT_NULL, as)),
-                                SqlExpr.Call.of(SqlFn.LESS_EQUAL,
-                                        SqlExpr.Call.of(SqlFn.ABS, SqlExpr.Call.of(SqlFn.MINUS, es, as)),
-                                        SqlExpr.Call.of(SqlFn.ABS, timeDelta)))),
-                SqlExpr.Call.of(SqlFn.NULL_SAFE_EQUAL, col("__e", C), col("__a", C)));
-        // the BAD pairs: cells joined by position that are not within
+        List<SqlWith.Cte> ctes = new ArrayList<>(List.of(new SqlWith.Cte(GRID_E, one.wrapped()),
+                new SqlWith.Cte(GRID_A, two.wrapped()), new SqlWith.Cte("__d", dRows), new SqlWith.Cte("__t", tRows)));
+        // (a table that prints a store-read Decimal: its cells read before the print, a table of its own)
+        SideEqualities.GridSide eNumbers = SideEqualities.unprintedGrid(one);
+        SideEqualities.GridSide aNumbers = SideEqualities.unprintedGrid(two);
+        if (eNumbers != one) {
+            ctes.add(new SqlWith.Cte("__ne", eNumbers.wrapped()));
+        }
+        if (aNumbers != two) {
+            ctes.add(new SqlWith.Cte("__na", aNumbers.wrapped()));
+        }
+        SqlQuery e = SideEqualities.valueCells(eNumbers, eNumbers == one ? GRID_E : "__ne", kinds);
+        SqlQuery a = SideEqualities.valueCells(aNumbers, aNumbers == two ? GRID_A : "__na", twoKinds);
+        SqlQuery d1 = SideEqualities.single("__d", dRows);
+        SqlQuery t1 = SideEqualities.single("__t", tRows);
+        SqlExpr tolerance = SqlExpr.Column.of("d", d1.outputs(), SINGLE);
+        SqlExpr alike = new SqlExpr.BoolLit(!columnsDiffer);
+        for (int i = 0; !columnsDiffer && i < Math.min(kinds.size(), twoKinds.size()); i++) {
+            SqlExpr ec = SqlExpr.Column.of("e", e.outputs(), "c" + i);
+            SqlExpr ac = SqlExpr.Column.of("a", a.outputs(), "c" + i);
+            SqlExpr cell = within.over(kinds.get(i), twoKinds.get(i), java.util.Map.of(
+                    com.legend.compiler.spec.VerdictQueries.EXPECTED, ec,
+                    com.legend.compiler.spec.VerdictQueries.ACTUAL, ac,
+                    com.legend.compiler.spec.VerdictQueries.TOLERANCE, tolerance,
+                    com.legend.compiler.spec.VerdictQueries.SECONDS, SqlExpr.Column.of("t", t1.outputs(), SINGLE)));
+            if (cell == null) {
+                return null;
+            }
+            alike = SqlExpr.Call.of(SqlFn.AND, alike, SqlExpr.Call.of(SqlFn.OR, SqlExpr.Call.of(SqlFn.AND,
+                    SqlExpr.Call.of(SqlFn.IS_NULL, ec), SqlExpr.Call.of(SqlFn.IS_NULL, ac)), falseWhereNoValue(cell)));
+        }
+        ctes.add(new SqlWith.Cte("__ce", e));
+        ctes.add(new SqlWith.Cte("__ca", a));
+        // the BAD rows: two rows joined by position of which a pair of cells is not within
         OutputCol rnOut = new OutputCol(RN, SqlType.Scalar.BIGINT, false);
-        SqlSelect bad = new SqlSelect(List.of(new SqlSelect.Projection(col("__e", RN), RN, rnOut)), false,
-                new SqlSource.Join(cte("__e"), cte("__a"), SqlSource.Join.Kind.INNER,
-                        SqlExpr.Call.of(SqlFn.EQUAL, col("__e", RN), col("__a", RN))),
-                SqlExpr.Call.of(SqlFn.NOT, SqlExpr.Call.of(SqlFn.COALESCE, within, new SqlExpr.BoolLit(false))),
-                List.of(), null, null, List.of(), null, null, List.of(rnOut));
+        SqlSource pairs = SideEqualities.cross(SideEqualities.cross(new SqlSource.Join(
+                new SqlSource.Table("__ce", "e", e.outputs(), false, java.util.Map.of(), com.legend.sql.NameQuoting.BARE),
+                new SqlSource.Table("__ca", "a", a.outputs(), false, java.util.Map.of(), com.legend.sql.NameQuoting.BARE),
+                SqlSource.Join.Kind.INNER, SqlExpr.Call.of(SqlFn.EQUAL, SqlExpr.Column.of("e", e.outputs(), RN),
+                        SqlExpr.Column.of("a", a.outputs(), RN))), new SqlSource.Subselect(d1, "d", null)),
+                new SqlSource.Subselect(t1, "t", null));
+        ctes.add(new SqlWith.Cte(P, new SqlSelect(List.of(new SqlSelect.Projection(SqlExpr.Column.of("e", e.outputs(),
+                RN), RN, rnOut)), false, pairs, SqlExpr.Call.of(SqlFn.NOT, alike), List.of(), null, null, List.of(),
+                null, null, List.of(rnOut))));
         SqlExpr holds = columnsDiffer ? new SqlExpr.BoolLit(false) : SqlExpr.Call.of(SqlFn.AND,
-                SqlExpr.Call.of(SqlFn.EQUAL, count("__e"), count("__a")),
-                SqlExpr.Call.of(SqlFn.EQUAL, count("__p"), new SqlExpr.IntLit(0)));
+                SqlExpr.Call.of(SqlFn.EQUAL, count("__ce"), count("__ca")),
+                SqlExpr.Call.of(SqlFn.EQUAL, count(P), new SqlExpr.IntLit(0)));
         OutputCol hOut = new OutputCol(SAME_H, SqlType.Scalar.BOOLEAN, false);
         SqlSelect same = new SqlSelect(List.of(new SqlSelect.Projection(holds, SAME_H, hOut)), false,
                 new SqlSource.Dual(), null, List.of(), null, null, List.of(), null, null, List.of(hOut));
+        ctes.add(new SqlWith.Cte("__ge", SideEqualities.rowStructs(one, GRID_E, kinds)));
+        ctes.add(new SqlWith.Cte("__ga", SideEqualities.rowStructs(two, GRID_A, twoKinds)));
         SqlQuery eList = SideEqualities.listed("__ge", SideEqualities.rowStructs(one, GRID_E, kinds));
         SqlQuery aList = SideEqualities.listed("__ga", SideEqualities.rowStructs(two, GRID_A, twoKinds));
-        OutputCol dOut = new OutputCol("__dv", SqlType.Scalar.DOUBLE, true);
-        SqlSelect deltaValue = new SqlSelect(List.of(new SqlSelect.Projection(delta, "__dv", dOut)), false,
-                new SqlSource.Dual(), null, List.of(), null, null, List.of(), null, null, List.of(dOut));
-        List<SqlWith.Cte> ctes = List.of(new SqlWith.Cte(GRID_E, one.wrapped()), new SqlWith.Cte(GRID_A, two.wrapped()),
-                new SqlWith.Cte("__e", e), new SqlWith.Cte("__a", a), new SqlWith.Cte("__d", deltaRows),
-                new SqlWith.Cte("__t", timeDeltaRows), new SqlWith.Cte("__p", bad),
-                new SqlWith.Cte("__ge", SideEqualities.rowStructs(one, GRID_E, kinds)),
-                new SqlWith.Cte("__ga", SideEqualities.rowStructs(two, GRID_A, twoKinds)));
-        return typedRow(ctes, SideEqualities.cross(SideEqualities.cross(SideEqualities.cross(new SqlSource.Subselect(same, "q", null),
-                        new SqlSource.Subselect(eList, "e", null)), new SqlSource.Subselect(aList, "a", null)),
-                        new SqlSource.Subselect(deltaValue, "d", null)),
+        return typedRow(ctes, SideEqualities.cross(SideEqualities.cross(SideEqualities.cross(
+                        new SqlSource.Subselect(same, "q", null), new SqlSource.Subselect(eList, "e", null)),
+                        new SqlSource.Subselect(aList, "a", null)), new SqlSource.Subselect(d1, "d", null)),
                 SqlExpr.Column.of("q", same.outputs(), SAME_H), List.of(listValue(TYPED_EXPECTED, "e", eList, eRows),
-                        listValue(TYPED_ACTUAL, "a", aList, aRows), new Valued("__dv", SqlExpr.Column.of("d",
-                                deltaValue.outputs(), "__dv"), SqlType.Scalar.DOUBLE, Type.Primitive.FLOAT, false)));
+                        listValue(TYPED_ACTUAL, "a", aList, aRows), new Valued("__dv", new SqlExpr.Cast(tolerance,
+                                SqlType.Scalar.DOUBLE, SqlExpr.Reason.JUDGE), SqlType.Scalar.DOUBLE,
+                                Type.Primitive.FLOAT, false)));
+    }
+
+    /** One column's condition of two tables: over a cell of each (their kinds), the cells and the two tolerances
+     *  by the names the condition reads them under. Null where the product lowers none. */
+    public interface CellCondition {
+        @com.legend.base.Nullable SqlExpr over(Type expected, Type actual, java.util.Map<String, SqlExpr> bound);
     }
 
     private static final String SAME_H = "__holds";
-
-    /** A grid's cells row-major with a NUMERIC value ({@code __n}, any
-     * numeric kind) and a TEMPORAL value in epoch seconds ({@code __s}). */
-    private static SqlQuery toleranceCells(SideEqualities.GridSide grid, List<Type> kinds, String named) {
-        OutputCol cOut = new OutputCol(C, SqlType.Scalar.VARCHAR, true);
-        OutputCol rnOut = new OutputCol(RN, SqlType.Scalar.BIGINT, false);
-        OutputCol nOut = new OutputCol("__n", SqlType.Scalar.DOUBLE, true);
-        OutputCol sOut = new OutputCol("__s", SqlType.Scalar.DOUBLE, true);
-        List<SqlSelect.Projection> values = grid.wrapped() instanceof SqlSelect ws
-                ? ws.projections().subList(0, Math.min(grid.width(), ws.projections().size()))
-                : List.of();
-        List<SqlExpr> cells = new ArrayList<>();
-        List<SqlExpr> ns = new ArrayList<>();
-        List<SqlExpr> secs = new ArrayList<>();
-        for (int i = 0; i < grid.width(); i++) {
-            cells.add(gridCell(grid, i));
-            Type k = i < kinds.size() ? kinds.get(i) : null;
-            String alias = i < values.size() ? values.get(i).alias() : null;
-            boolean numeric = k == Type.Primitive.INTEGER || k == Type.Primitive.FLOAT
-                    || k == Type.Primitive.DECIMAL || k == Type.Primitive.NUMBER
-                    || k instanceof Type.PrecisionDecimal;
-            boolean temporal = k == Type.Primitive.DATE_TIME || k == Type.Primitive.STRICT_DATE
-                    || k == Type.Primitive.DATE;
-            // a cell the side carries as a temporal value is read as one (a literal grid's timestamp: a text cast of
-            // it is no timestamp's on Trino), any other as the text it arrives as
-            SqlExpr raw = alias == null ? null
-                    : temporal && carriedTemporal(grid.wrapped().outputs(), alias)
-                            ? SqlExpr.Column.of("w", grid.wrapped().outputs(), alias)
-                            : SqlExpr.Column.of("w", alias, SqlType.Scalar.VARCHAR, true, OutputCol.Origin.DERIVED);
-            ns.add(raw != null && numeric ? new SqlExpr.Cast(raw, SqlType.Scalar.DOUBLE, SqlExpr.Reason.JUDGE)
-                    : new SqlExpr.NullLit());
-            // a temporal cell casts to a timestamp for its epoch: a computed
-            // one arrives DECODED as text (the fetch conformance: nine-digit
-            // temporals)
-            secs.add(raw != null && temporal
-                    ? new SqlExpr.Cast(SqlExpr.Call.of(SqlFn.EPOCH_SECONDS,
-                            new SqlExpr.Cast(raw, SqlType.Scalar.TIMESTAMP, SqlExpr.Reason.JUDGE)), SqlType.Scalar.DOUBLE, SqlExpr.Reason.JUDGE)
-                    : new SqlExpr.NullLit());
-        }
-        return new SqlSelect(List.of(
-                        new SqlSelect.Projection(pick(cells), C, cOut),
-                        new SqlSelect.Projection(position(grid.width()), RN, rnOut),
-                        new SqlSelect.Projection(pick(ns), "__n", nOut),
-                        new SqlSelect.Projection(pick(secs), "__s", sOut)),
-                false, unpivot(grid, named), null,
-                List.of(), null, null, List.of(), null, null, List.of(cOut, rnOut, nOut, sOut));
-    }
-
-    /** Whether {@code name} among {@code outs} is a date or a timestamp value (not its text). */
-    private static boolean carriedTemporal(List<OutputCol> outs, String name) {
-        return outs.stream().anyMatch(o -> o.name().equals(name)
-                && (o.type() == SqlType.Scalar.TIMESTAMP || o.type() == SqlType.Scalar.TIMESTAMPTZ
-                        || o.type() == SqlType.Scalar.DATE));
-    }
-
     private static final String P = "__p";
 
     /** {@code plan}'s first output as a one-row relation {@code (value)} (a one-row seed LEFT JOINed to the plan, so an
@@ -931,13 +743,6 @@ public final class VerdictSql {
                 new SqlExpr.BoolLit(true));
         return new SqlSelect(List.of(new SqlSelect.Projection(SqlExpr.Column.of("w", plan.outputs(), first.name()),
                 "value", vOut)), false, from, null, List.of(), null, null, List.of(), null, null, List.of(vOut));
-    }
-
-    /** A side's rows for the predicate forms: a grid's row canons, or a
-     * scalar / collection side's canons (NULL values dropped). */
-    public static SqlQuery sideRows(SqlQuery wrapped, boolean grid, String canonColumn, boolean many) {
-        return grid ? gridRowCanons(wrapped)
-                : canonRows(new Side(wrapped, canonColumn, many, false, false));
     }
 
     /** A HOST-CONSTANT side (a compile-time fact the pipeline answered
@@ -1183,15 +988,16 @@ public final class VerdictSql {
     /**
      * ASSERTERROR'S VERDICT ROW, TYPED (the user's ruling S135, 2026-11-05: the host catches, the database judges; item
      * 3's S4, the last families): what the function raised ({@code raised}, read once through a one-row derived table)
-     * compared with the expected message, line and column BY THE DATABASE -- nothing raised holds only where the assert
-     * expects upstream's own "nothing was raised" text ({@code passesUnraised}, decided at planning; item 3's S8, Q-B);
-     * else the message, then the line, then the column, each only where it is expected, an expected position over a
-     * raise that carried none failing, as upstream's {@code si.line->toOne()} does -- the row its verdict and the three
-     * raised values ({@link #errorSchema}), the run's record the host's builders' ({@code AssertErrorRuns}). No word is
-     * in the statement.
+     * judged BY THE DATABASE -- nothing raised holds only where the assert expects upstream's own "nothing was raised"
+     * text ({@code passesUnraised}, decided at planning; item 3's S8, Q-B); else {@code matches}, the PRODUCT's
+     * condition over the raised message, line and column by their names (the assert as legend-pure defines it,
+     * {@code VerdictQueries.raisedAs}; until 2026-11-29 the judge's own {@code =} of each), an expected position
+     * ({@code position}) over a raise that carried none failing, as upstream's {@code si.line->toOne()} does -- the row
+     * its verdict and the three raised values ({@link #errorSchema}), the run's record the host's builders'
+     * ({@code AssertErrorRuns}). No word is in the statement.
      */
-    public static SqlQuery assertError(String expected, @com.legend.base.Nullable Long line,
-            @com.legend.base.Nullable Long column, Raised raised, boolean passesUnraised) {
+    public static SqlQuery assertError(boolean position, Raised raised, boolean passesUnraised,
+            java.util.function.Function<java.util.Map<String, SqlExpr>, SqlExpr> matches) {
         OutputCol mOut = new OutputCol("m", SqlType.Scalar.VARCHAR, true);
         OutputCol lOut = new OutputCol("l", SqlType.Scalar.BIGINT, true);
         OutputCol cOut = new OutputCol("c", SqlType.Scalar.BIGINT, true);
@@ -1202,17 +1008,13 @@ public final class VerdictSql {
         SqlExpr m = SqlExpr.Column.of("o", mOut);
         SqlExpr l = SqlExpr.Column.of("o", lOut);
         SqlExpr c = SqlExpr.Column.of("o", cOut);
-        SqlExpr matched = SqlExpr.Call.of(SqlFn.EQUAL, m, new SqlExpr.StringLit(expected));
-        if (line != null || column != null) {
+        SqlExpr matched = matches.apply(java.util.Map.of(com.legend.compiler.spec.VerdictQueries.RAISED_MESSAGE, m,
+                com.legend.compiler.spec.VerdictQueries.RAISED_LINE, l,
+                com.legend.compiler.spec.VerdictQueries.RAISED_COLUMN, c));
+        if (position) {
             // a position is its line and its column, both carried (AssertRecords.errorFailure reads the two)
             matched = SqlExpr.Call.of(SqlFn.AND, matched, SqlExpr.Call.of(SqlFn.AND, SqlExpr.Call.of(SqlFn.IS_NOT_NULL, l),
                     SqlExpr.Call.of(SqlFn.IS_NOT_NULL, c)));
-        }
-        if (line != null) {
-            matched = SqlExpr.Call.of(SqlFn.AND, matched, SqlExpr.Call.of(SqlFn.EQUAL, l, new SqlExpr.IntLit(line)));
-        }
-        if (column != null) {
-            matched = SqlExpr.Call.of(SqlFn.AND, matched, SqlExpr.Call.of(SqlFn.EQUAL, c, new SqlExpr.IntLit(column)));
         }
         SqlExpr holds = new SqlExpr.Case(List.of(new SqlExpr.Case.When(SqlExpr.Call.of(SqlFn.IS_NULL, m),
                 new SqlExpr.BoolLit(passesUnraised))), SqlExpr.Call.of(SqlFn.COALESCE, matched,
@@ -1274,253 +1076,11 @@ public final class VerdictSql {
                         new com.legend.compiler.element.type.Multiplicity.Bounded(1, 1))));
     }
 
-    /** {@code SELECT canon AS __c, row_number() OVER () AS __rn FROM (wrapped) w}
-     * — the side reduced to its deciding canon texts in arrival order. */
-    /** The wrap's projection named {@code alias}, or null. */
-    private static SqlSelect.@com.legend.base.Nullable Projection projectionOf(SqlSelect ws, String alias) {
-        for (SqlSelect.Projection p : ws.projections()) {
-            if (alias.equals(p.alias())) {
-                return p;
-            }
-        }
-        return null;
-    }
-
     /** TEXT by contract: a cast to VARCHAR unless the expression is one already. */
 
     private static SqlExpr asText(SqlExpr e) {
         return e instanceof SqlExpr.Cast c && c.target() == SqlType.Scalar.VARCHAR ? e
                 : new SqlExpr.Cast(e, SqlType.Scalar.VARCHAR, SqlExpr.Reason.JUDGE);
-    }
-
-
-    private static SqlQuery canonRows(Side s) {
-        return canonRows(s, false);
-    }
-
-    /** {@code withValues}: the PAIR may be judged with the 2-ULP leniency,
-     * so this side carries the value column — its Float value, or a typed
-     * NULL when it has none (the column belongs to the pair, not the side). */
-    private static SqlQuery canonRows(Side s, boolean withValues) {
-        SqlSelect ws = (SqlSelect) s.wrapped();
-        if (!SideEqualities.plainProjection(ws)) {
-            return canonRowsLayered(s, ws, withValues);
-        }
-        SqlExpr valueRef = ws.projections().get(0).expr();
-        SqlExpr canon = canonOf(s, asText(java.util.Objects.requireNonNull(
-                projectionOf(ws, s.canonColumn()), "canon column").expr()));
-        // pure has no null VALUE: a NULL row of a value collection is dropped
-        // and a NULL scalar reads as the EMPTY collection — the side drops the
-        // row, so an empty [] frames '[]' and never counts as a null canon
-        // cell (a NULL canon over a non-null value stays unjudged)
-        SqlExpr where = SqlExpr.Call.of(SqlFn.IS_NOT_NULL, valueRef);
-        // a canon-ordered side re-orders by __c in the aggregate; the wrap's
-        // own ORDER BY is the row number's window otherwise
-        List<SqlSelect.SortKey> order = s.byCanonText() ? List.of() : ws.orderBy();
-        SqlSource from = ws.from();
-        if (!s.byCanonText() && order.isEmpty() && from instanceof SqlSource.Subselect sub
-                && SideOrdinal.defined(sub.inner()) instanceof SqlQuery ordered) {
-            // the order the side's own plan defines (its sort, a literal's rows), numbered inside it (SideOrdinal),
-            // never its rows' arrival through the derived table, which a database need not keep: Snowflake numbered
-            // sort's testSimpleSortShared [2, 3, 1, 1, 5, 4, 2] by ORDER BY NULL at 81960bf7 (and Trino, the residue
-            // GATES records), where 9dfb0ae1 had fixed a layered side only (2026-10-22)
-            from = new SqlSource.Subselect(ordered, sub.alias(), sub.frameName());
-            order = List.of(new SqlSelect.SortKey(SqlExpr.Column.of(sub.alias(), ordered.outputs(), SideOrdinal.ORD),
-                    true, null, null));
-        }
-        SqlExpr rn = new SqlExpr.WindowCall(new SqlAgg.RankingFn(SqlAgg.Fn.ROW_NUMBER, List.of()),
-                List.of(), order, null);
-        OutputCol cOut = new OutputCol(C, SqlType.Scalar.VARCHAR, true);
-        OutputCol rnOut = new OutputCol(RN, SqlType.Scalar.BIGINT, false);
-        List<SqlSelect.Projection> ps = new ArrayList<>();
-        ps.add(new SqlSelect.Projection(canon, C, cOut));
-        ps.add(new SqlSelect.Projection(rn, RN, rnOut));
-        List<OutputCol> outs = new ArrayList<>(List.of(cOut, rnOut));
-        if (withValues) {
-            OutputCol vOut = new OutputCol(V, SqlType.Scalar.DOUBLE, true);
-            ps.add(new SqlSelect.Projection(valueColumn(valueRef, s.isFloat()), V, vOut));
-            outs.add(vOut);
-        }
-        return new SqlSelect(ps, false, from, where, List.of(), null, null, List.of(),
-                null, null, List.copyOf(outs));
-    }
-
-    /** A wrap that must stay a layer (an aggregate value, a filtered or
-     * capped wrap): trimmed to its value and the ONE canon the side reads,
-     * the rows read over it under {@code w}. */
-    /** The pair's value column for one side: the Float value as DOUBLE, or a
-     * typed NULL for a side that has none. */
-    private static SqlExpr valueColumn(SqlExpr valueRef, boolean isFloat) {
-        return isFloat ? new SqlExpr.Cast(valueRef, SqlType.Scalar.DOUBLE, SqlExpr.Reason.JUDGE)
-                : new SqlExpr.Cast(new SqlExpr.NullLit(), SqlType.Scalar.DOUBLE, SqlExpr.Reason.JUDGE);
-    }
-
-    private static SqlQuery canonRowsLayered(Side s, SqlSelect ws, boolean withValues) {
-        SqlSelect.Projection value = ws.projections().get(0);
-        SqlSelect.Projection chosen = java.util.Objects.requireNonNull(
-                projectionOf(ws, s.canonColumn()), "canon column");
-        List<SqlSelect.Projection> kept = chosen == value ? List.of(value) : List.of(value, chosen);
-        List<OutputCol> keptOuts = kept.stream().map(SqlSelect.Projection::out)
-                .filter(java.util.Objects::nonNull).toList();
-        // a canon-ordered side re-orders by __c in the aggregate; the wrap's
-        // own ORDER BY stays for an ordered compare (the row number follows it)
-        List<SqlSelect.SortKey> order = s.byCanonText() ? List.of() : ws.orderBy();
-        SqlSelect trimmed = new SqlSelect(kept, ws.distinct(), ws.from(), ws.where(), ws.groupBy(),
-                ws.having(), ws.qualify(), order, ws.limit(), ws.offset(), keptOuts);
-        // an ordered side's rows numbered by its own order, inside it (SideOrdinal), never by their arrival through
-        // the derived table: a database need not keep a derived table's order (Snowflake's numbering of the arrival,
-        // ORDER BY NULL, and Trino's lost sort's testSimpleSortShared and testSimpleSort_MultipleExpressions, measured
-        // 2026-10-21; the grid sides' own fix of 2026-10-20)
-        SqlQuery read = order.isEmpty() ? trimmed : SideOrdinal.withOrdinal(trimmed);
-        List<OutputCol> readOuts = read.outputs();
-        SqlExpr canon = canonOf(s, asText(SqlExpr.Column.of("w", readOuts, s.canonColumn())));
-        SqlExpr valueRef = SqlExpr.Column.of("w", readOuts, java.util.Objects.requireNonNull(value.alias()));
-        SqlExpr rn = SideEqualities.rowNumber(readOuts);
-        OutputCol cOut = new OutputCol(C, SqlType.Scalar.VARCHAR, true);
-        OutputCol rnOut = new OutputCol(RN, SqlType.Scalar.BIGINT, false);
-        List<SqlSelect.Projection> ps = new ArrayList<>();
-        ps.add(new SqlSelect.Projection(canon, C, cOut));
-        ps.add(new SqlSelect.Projection(rn, RN, rnOut));
-        List<OutputCol> outs = new ArrayList<>(List.of(cOut, rnOut));
-        if (withValues) {
-            OutputCol vOut = new OutputCol(V, SqlType.Scalar.DOUBLE, true);
-            ps.add(new SqlSelect.Projection(valueColumn(valueRef, s.isFloat()), V, vOut));
-            outs.add(vOut);
-        }
-        return new SqlSelect(ps, false, new SqlSource.Subselect(read, "w", null),
-                SqlExpr.Call.of(SqlFn.IS_NOT_NULL, valueRef), List.of(), null, null, List.of(),
-                null, null, List.copyOf(outs));
-    }
-
-    /** A grid side's row canons in arrival order: {@code SELECT
-     * CAST(w.__rowcanon AS VARCHAR) AS __c, row_number() OVER () AS __rn}. */
-    private static SqlQuery gridRowCanons(SqlQuery wrapped) {
-        return rowsOf(new SqlExpr.Cast(
-                SqlExpr.Column.of("w", wrapped.outputs(), CanonicalRenderSql.ROW_CANON),
-                SqlType.Scalar.VARCHAR, SqlExpr.Reason.JUDGE), wrapped);
-    }
-
-    /** A grid's row canons; under a column's empty-is-NULL equivalence the
-     * row canon is rebuilt from the cell canons ({@code __cell<i>} joined by
-     * the cell separator, as the wrap builds {@code __rowcanon}). */
-
-    private static SqlQuery gridRowCanons(SideEqualities.GridSide grid, String named) {
-        if (grid.emptyIsNull().stream().noneMatch(b -> b)) {
-            return rowsOf(new SqlExpr.Cast(
-                    SqlExpr.Column.of("w", grid.wrapped().outputs(), CanonicalRenderSql.ROW_CANON),
-                    SqlType.Scalar.VARCHAR, SqlExpr.Reason.JUDGE), new SqlExpr.NullLit(), SideEqualities.over(grid, named), null);
-        }
-        SqlExpr row = null;
-        for (int i = 0; i < grid.width(); i++) {
-            SqlExpr cell = gridCell(grid, i);
-            row = row == null ? cell : SqlExpr.Call.of(SqlFn.CONCAT,
-                    SqlExpr.Call.of(SqlFn.CONCAT, row,
-                            new SqlExpr.StringLit(CanonicalRenderSql.TDS_CELL_SEP)), cell);
-        }
-        return rowsOf(java.util.Objects.requireNonNull(row), new SqlExpr.NullLit(), SideEqualities.over(grid, named), null);
-    }
-
-    /** One cell canon of a grid, the empty String canon ({@code ''}) read as
-     * the sentinel where the column's grammar conflates it with NULL. */
-    private static SqlExpr gridCell(SideEqualities.GridSide grid, int i) {
-        SqlExpr cell = new SqlExpr.Cast(SqlExpr.Column.of("w", grid.wrapped().outputs(),
-                CanonicalRenderSql.CELL_CANON + i), SqlType.Scalar.VARCHAR, SqlExpr.Reason.JUDGE);
-        if (!grid.emptyIsNullAt(i)) {
-            return cell;
-        }
-        return new SqlExpr.Case(List.of(new SqlExpr.Case.When(
-                SqlExpr.Call.of(SqlFn.EQUAL, cell, new SqlExpr.StringLit("''")),
-                new SqlExpr.StringLit(CanonicalRenderSql.NULL_CELL))), cell, SqlExpr.Reason.JUDGE);
-    }
-
-    /** {@code SELECT <canon> AS __c, row_number() OVER () AS __rn, <value> AS __v
-     * FROM (source) w} — {@code value} the cell's DOUBLE value when the cell
-     * IS a Float (the leniency's operand), NULL otherwise. */
-    private static SqlQuery rowsOf(SqlExpr canon, SqlQuery source) {
-        return rowsOf(canon, new SqlExpr.NullLit(), source, null);
-    }
-
-    private static SqlQuery rowsOf(SqlExpr canon, SqlExpr value, SqlQuery source,
-            @com.legend.base.Nullable SqlExpr where) {
-        return rowsOf(canon, value, new SqlSource.Subselect(source, "w", null), where);
-    }
-
-    private static SqlQuery rowsOf(SqlExpr canon, SqlExpr value, SqlSource source,
-            @com.legend.base.Nullable SqlExpr where) {
-        SqlExpr rn = SideEqualities.rowNumber(source.outputs());
-        OutputCol cOut = new OutputCol(C, SqlType.Scalar.VARCHAR, true);
-        OutputCol rnOut = new OutputCol(RN, SqlType.Scalar.BIGINT, false);
-        OutputCol vOut = new OutputCol(V, SqlType.Scalar.DOUBLE, true);
-        return new SqlSelect(List.of(
-                        new SqlSelect.Projection(canon, C, cOut),
-                        new SqlSelect.Projection(rn, RN, rnOut),
-                        new SqlSelect.Projection(value, V, vOut)),
-                false, source, where,
-                List.of(), null, null, List.of(), null, null,
-                List.of(cOut, rnOut, vOut));
-    }
-
-    // ── THE UNPIVOT (2026-09-23): a grid as one row per cell, reading the grid
-    // ONCE. It was one UNION ALL branch per column, each re-reading the grid
-    // and numbering its rows on its own: width references to the grid, which
-    // H2 re-expands per reference while planning (an 8-column grid needed
-    // gigabytes to plan), and width row numberings that had to agree on
-    // arrival order. Now: the grid's rows numbered once (__r), cross-joined
-    // with the column positions 1..width (k.__i); each output row picks its
-    // cell by position.
-
-    private static final String ROW = "__r";
-    private static final String POS = "__i";
-
-    /** {@code (SELECT w.*, ROW_NUMBER() OVER () AS __r FROM <grid> w) w
-     * CROSS JOIN (VALUES 1, …, width) k(__i)}. */
-    private static SqlSource unpivot(SideEqualities.GridSide grid, String named) {
-        List<OutputCol> outs = new ArrayList<>(grid.wrapped().outputs());
-        List<SqlSelect.Projection> ps = new ArrayList<>();
-        for (OutputCol o : grid.wrapped().outputs()) {
-            ps.add(new SqlSelect.Projection(
-                    SqlExpr.Column.of("w", grid.wrapped().outputs(), o.name()), o.name(), o));
-        }
-        OutputCol r = new OutputCol(ROW, SqlType.Scalar.BIGINT, false);
-        ps.add(new SqlSelect.Projection(SideEqualities.rowNumber(grid.wrapped().outputs()), ROW, r));
-        outs.add(r);
-        SqlSource rows = new SqlSource.Subselect(new SqlSelect(ps, false, SideEqualities.over(grid, named), null,
-                List.of(), null, null, List.of(), null, null, List.copyOf(outs)), "w", null);
-        List<List<SqlExpr>> positions = new ArrayList<>();
-        for (int p = 1; p <= grid.width(); p++) {
-            positions.add(List.of(new SqlExpr.IntLit(p)));
-        }
-        SqlSource k = new SqlSource.Values(positions, List.of(POS), "k",
-                List.of(new OutputCol(POS, SqlType.Scalar.INTEGER, false)));
-        return new SqlSource.Join(rows, k, SqlSource.Join.Kind.CROSS, null);
-    }
-
-    private static SqlExpr pos() {
-        return SqlExpr.Column.of("k", List.of(new OutputCol(POS, SqlType.Scalar.INTEGER, false)), POS);
-    }
-
-    /** {@code CASE WHEN k.__i = 1 THEN e1 … END}: the cell at this row's position
-     * (NULL when every candidate is NULL). */
-    private static SqlExpr pick(List<SqlExpr> perColumn) {
-        if (perColumn.stream().allMatch(e -> e instanceof SqlExpr.NullLit)) {
-            return new SqlExpr.NullLit();
-        }
-        List<SqlExpr.Case.When> whens = new ArrayList<>();
-        for (int i = 0; i < perColumn.size(); i++) {
-            whens.add(new SqlExpr.Case.When(
-                    SqlExpr.Call.of(SqlFn.EQUAL, pos(), new SqlExpr.IntLit(i + 1)), perColumn.get(i)));
-        }
-        return new SqlExpr.Case(whens, null, SqlExpr.Reason.JUDGE);
-    }
-
-    /** {@code (w.__r - 1) * width + k.__i}: the cell's row-major position. */
-    private static SqlExpr position(int width) {
-        SqlExpr r = SqlExpr.Column.of("w", ROW, SqlType.Scalar.BIGINT, false, OutputCol.Origin.DERIVED);
-        return SqlExpr.Call.of(SqlFn.PLUS,
-                SqlExpr.Call.of(SqlFn.TIMES,
-                        SqlExpr.Call.of(SqlFn.MINUS, r, new SqlExpr.IntLit(1)),
-                        new SqlExpr.IntLit(width)),
-                pos());
     }
 
     private static List<OutputCol> cteOutputs() {

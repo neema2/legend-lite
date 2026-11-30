@@ -3,6 +3,7 @@
 
 package com.legend.lowering;
 
+import com.legend.compiler.element.type.EqualityFacts;
 import com.legend.compiler.element.type.PlatformTypes;
 import com.legend.compiler.element.type.Type;
 import com.legend.compiler.spec.typed.TypedCollection;
@@ -138,20 +139,49 @@ final class Equalities {
         }
         // a side whose type says it holds nothing (the written empty list, a list typed Nil): the two hold the same
         // elements only where the other is empty too, each side still evaluated -- as == answers such a pair
-        if (PlatformTypes.isNil(n.args().get(0).info().type()) || PlatformTypes.isNil(n.args().get(1).info().type())) {
+        if (PlatformTypes.isNil(valueType(n.args().get(0))) || PlatformTypes.isNil(valueType(n.args().get(1)))) {
             return sameOnlyWhereBothEmpty(holdsNothing(n.args().get(0), sides.get(0)),
                     holdsNothing(n.args().get(1), sides.get(1)));
+        }
+        SqlExpr dates = datesByTheirForms(n, sides, SqlFn.SAME_IN_ANY_ORDER);
+        if (dates != null) {
+            return dates;
         }
         List<SqlExpr> instants = asInstants(n, sides);
         List<SqlExpr> values = instants == null ? sides : instants;
         // (a list of days or of date-times held any other way than the value form reads it -- a text column, a day
         // column under a property declared DateTime: the planner's statement reads each row as its instant, which
         // this form does not; RootComparison.heldAsTheValueFormReads asks the same of ==)
-        if (!heldAsItsDateKind(n.args().get(0).info().type(), values.get(0))
-                || !heldAsItsDateKind(n.args().get(1).info().type(), values.get(1))) {
+        // (one value beside a list -- a written [3] the SQL writes as its one value: the list of it, as == reads it;
+        // read so BEFORE the holding is asked: a written list of one day was no list of days by its SQL type, and
+        // assertSameElements([two days], [one day]) was refused -- core's AssertBarTest, 2026-11-29)
+        List<SqlExpr> lists = oneValueAsItsList(n, values);
+        if (!heldAsItsDateKind(valueType(n.args().get(0)), lists.get(0))
+                || !heldAsItsDateKind(valueType(n.args().get(1)), lists.get(1))) {
             return null;
         }
-        return sameValues(n, values, sideRows, SqlFn.SAME_IN_ANY_ORDER, false);
+        return sameValues(n, lists, sideRows, SqlFn.SAME_IN_ANY_ORDER, false);
+    }
+
+    /** Whether two sides of these types are dates of which one at least is typed the abstract Date: compared by the
+     *  forms of their holdings ({@link EqForm#dateForm}). */
+    static boolean datesReadByTheirForms(Type lt, Type rt) {
+        return EqualityFacts.aDate(lt) && EqualityFacts.aDate(rt) && (lt == Type.Primitive.DATE || rt == Type.Primitive.DATE);
+    }
+
+    /** {@code n}'s two sides, both typed the abstract Date, compared by {@code same} over the lists of their forms
+     *  ({@link EqForm#dateForms}); null where a side is no such date or its holding states no form. */
+    private static @com.legend.base.Nullable SqlExpr datesByTheirForms(TypedNativeCall n, List<SqlExpr> sides, SqlFn same) {
+        Type lt = valueType(n.args().get(0));
+        Type rt = valueType(n.args().get(1));
+        // (two dates of which one at least is typed the abstract Date: a day's or a date-time's side beside it is
+        // read by the same form)
+        if (!datesReadByTheirForms(lt, rt)) {
+            return null;
+        }
+        SqlExpr l = EqForm.dateForms(sides.get(0));
+        SqlExpr r = EqForm.dateForms(sides.get(1));
+        return l == null || r == null ? null : new SqlExpr.Call(same, List.of(l, r));
     }
 
     /** Whether the list {@code value} of {@code type} is held as the value form compares that type: days as the
@@ -166,8 +196,15 @@ final class Equalities {
     private static @com.legend.base.Nullable SqlExpr sameValues(TypedNativeCall n, List<SqlExpr> values,
             java.util.function.Function<TypedSpec, com.legend.sql.@com.legend.base.Nullable SqlQuery> sideRows,
             SqlFn same, boolean boundSides) {
-        if (!plainList(values.get(0)) || !plainList(values.get(1))
-                || !(SideEqualities.comparedAsValues(n.args().get(0).info().type(), n.args().get(1).info().type())
+        // (in any order, a side whose SQL type the lowering does not state -- a list read from a store through a
+        // sub-query -- is taken on its Pure type's word, as == over the same two values is left as written
+        // (asSameValues): until the planner's whole-side statement for it was deleted, 2026-11-29, that statement
+        // answered hasSameElements over such a side, and without it the call was refused -- core's
+        // RootComparisonTest.anUnsortedListIsRefusedUnderEquals)
+        boolean anyOrder = same == SqlFn.SAME_IN_ANY_ORDER;
+        if (!(plainList(values.get(0)) || anyOrder && unstated(values.get(0)))
+                || !(plainList(values.get(1)) || anyOrder && unstated(values.get(1)))
+                || !(SideEqualities.comparedAsValues(valueType(n.args().get(0)), valueType(n.args().get(1)))
                         || heldAsOneKind(n, values))) {
             return null;
         }
@@ -181,15 +218,15 @@ final class Equalities {
         // of slice 5, finding 1: without them two written lists of Strings under hasSameElements, which the
         // planner's statement answered until then, were refused on every such database)
         boolean rows = boundSides || same == SqlFn.SAME_IN_ANY_ORDER || !written
-                || SideEqualities.exactNumber(n.args().get(0).info().type());
+                || EqualityFacts.exactNumber(valueType(n.args().get(0)));
         // (each side's rows read as its VALUE is compared: a day or a date-time by its instant, a text carried as
         // written parsed, a held one in the database's one form -- SideEqualities.instants, the reading the planner's
         // own statement gave these sides; review 4 of slice 3a, blocker 1: the raw rows met a text against a
         // TIMESTAMP on a database that compares rows)
         com.legend.sql.SqlQuery left = rows
-                ? SideEqualities.instants(sideRows.apply(n.args().get(0)), n.args().get(0).info().type()) : null;
+                ? SideEqualities.instants(sideRows.apply(n.args().get(0)), valueType(n.args().get(0))) : null;
         com.legend.sql.SqlQuery right = left == null ? null
-                : SideEqualities.instants(sideRows.apply(n.args().get(1)), n.args().get(1).info().type());
+                : SideEqualities.instants(sideRows.apply(n.args().get(1)), valueType(n.args().get(1)));
         // (the two VALUES with their empty slots dropped: a list's SQL value holds a NULL where an element was empty,
         // which is no element of the Pure list -- the rows that ride have dropped them already, SideEqualities
         // .valueRows; review 6 of slice 3, and slice 1's own miss)
@@ -216,7 +253,7 @@ final class Equalities {
      *  here. It takes NO optional-operand guards deliberately (T1.4): equal is a total native ({@code [] == []} is
      *  true; the guard would spell it false). The residual both-NULL divergence (SQL NULL where Pure says true) is
      *  the reference engine's own behaviour (a bare {@code =}). */
-    static SqlExpr equal(TypedNativeCall n, List<SqlExpr> args) {
+    static SqlExpr equal(TypedNativeCall n, List<SqlExpr> args, KindFamilies families) {
         // ENGINE-VERBATIM empty ladder (pureToSQLQuery.pure
         // nullSafeEqualsOperation: "a literal empty ([])
         // operand degenerates to a null check on the other
@@ -228,6 +265,12 @@ final class Equalities {
         // subtype navigations [0..0] that still read real
         // columns (the gate-4 mapping-family regression
         // pinned that narrowing at burn slice 4).
+        if (EqForm.oneMap(n.args().get(0)) && EqForm.oneMap(n.args().get(1))) {
+            return EqSame.sameMaps(args.get(0), args.get(1));
+        }
+        if (EqTagged.anEnumAgainstAnotherType(n.args().get(0), n.args().get(1))) {
+            return neverEqualButEvaluated(args.get(0), args.get(1));
+        }
         boolean le = writtenEmpty(n.args().get(0));
         boolean re = writtenEmpty(n.args().get(1));
         // A side whose TYPE is Nil and that is no written [] (the empty list through a filter or a map; step 6B,
@@ -263,23 +306,23 @@ final class Equalities {
         // elements the same channel's values, an element against a value of a static kind that
         // channel's value, two lists element by element; a kind no channel holds is never equal
         SqlExpr taggedEq = taggedEquality(n.args().get(0), args.get(0), n.args().get(1), args.get(1),
-                KindFamilies.EXACT_TOGETHER);
+                families);
         if (taggedEq != null) {
             return taggedEq;
         }
-        // a written year or year-month against a LIST of such texts, computed (a year passed through a filter): the
-        // written one as the list of it, the two lists compared (step 6B, 2026-11-28: read as "a full date" it
-        // answered false with no read, where the comparison written with no filter is true)
-        Integer p0 = Scalars.partialPrecision(n.args().get(0));
-        Integer p1 = Scalars.partialPrecision(n.args().get(1));
-        int o = p0 != null ? 1 : 0;
-        if ((p0 == null) != (p1 == null) && n.args().get(o).info().type() == Type.Primitive.DATE
-                && listOf(args.get(o), SqlType.Scalar.TEMPORAL_TEXT)) {
-            return new SqlExpr.Call(SqlFn.EQUAL, o == 0
-                    ? List.of(args.get(0), PureSql.asList(args.get(1), false))
-                    : List.of(PureSql.asList(args.get(0), false), args.get(1)));
+        // two dates typed the abstract Date where a side is a LIST (a year passed through a filter, a list of days):
+        // the two lists of their comparable forms (EqForm.dateForm: one reading for every holding -- a text, a
+        // day, an instant), in order
+        if (aList(args.get(0)) || aList(args.get(1))) {
+            SqlExpr dates = datesByTheirForms(n, args, SqlFn.EQUAL);
+            if (dates != null) {
+                return dates;
+            }
         }
         SqlExpr partial = partialDates(n, args);
+        if (partial == null) {
+            partial = EqTagged.dayAgainstText(n.args(), args);
+        }
         if (partial != null) {
             return partial;
         }
@@ -290,9 +333,15 @@ final class Equalities {
         // (a LIST of such texts too, against one held date-time or a list of them: each read as its instant -- step
         // 6B, 2026-11-28: a date built to the hour, passed through a filter, never equalled the literal it equals
         // where it stands alone)
+        // (two single dates bound for an assert, one at least typed the abstract Date, both carried as their written
+        // texts: by their forms, EqForm.sameBoundDates)
+        SqlExpr bound = EqForm.sameBoundDates(n, args);
+        if (bound != null) {
+            return bound;
+        }
         List<SqlExpr> instants = asInstants(n, args);
         List<SqlExpr> cargs = wired(n, instants == null ? args : instants);
-        SqlExpr inv = EnumSourceValues.decodeInvert(n.args().get(0), n.args().get(1), cargs.get(0), cargs.get(1));
+        SqlExpr inv = EqEnum.decodeInvert(n.args().get(0), n.args().get(1), cargs.get(0), cargs.get(1));
         if (inv != null) {
             return inv;
         }
@@ -307,14 +356,14 @@ final class Equalities {
      *  the two sides' precisions or kinds give it; null where neither side is one, or the other side is typed only
      *  when the query runs. */
     static @com.legend.base.Nullable SqlExpr partialDates(TypedNativeCall n, List<SqlExpr> args) {
-        Integer p0 = Scalars.partialPrecision(n.args().get(0));
-        Integer p1 = Scalars.partialPrecision(n.args().get(1));
+        Integer p0 = Scalars.partialPrecision(EqForm.held(n.args().get(0)));
+        Integer p1 = Scalars.partialPrecision(EqForm.held(n.args().get(1)));
         if (p0 != null || p1 != null) {
             if (Objects.equals(p0, p1)) {
                 return new SqlExpr.Call(SqlFn.EQUAL, args);
             }
             int o = p0 != null ? 1 : 0;
-            Type other = n.args().get(o).info().type();
+            Type other = EqForm.held(n.args().get(o)).info().type();
             // a year or a year-month COMPUTED (date(1973), a partial's datePart, a partial moved by years or by
             // months) is typed the abstract Date and carried, as the literal is, as the text it prints
             // (TEMPORAL_TEXT): the two texts are compared, equal at the same precision and value alone. Until the
@@ -328,7 +377,7 @@ final class Equalities {
             // Covers both a full-precision opposite side AND a
             // different-precision partial (whose static type is
             // also Date) — never equal.
-            if (isFullPrecisionDate(other)) {
+            if (EqualityFacts.aDate(other)) {
                 return new SqlExpr.BoolLit(false);
             }
             // A Date is never equal to a NON-date kind — the
@@ -361,6 +410,27 @@ final class Equalities {
                 ? List.of(PureSql.asList(sides.get(0), list0), PureSql.asList(sides.get(1), list1)) : sides;
     }
 
+    /** Whether {@code l} and {@code r} are of two kinds that are never the same value, where the QUERY's author wrote
+     *  their comparison ({@code n.pos()}: one lite writes itself -- a mapping's translation, a milestoning filter, a
+     *  function's body -- is not read so). A side is typed only when the query runs, or both are written (two
+     *  written values that reach here in two types are two the type-checker met as values typed at run time: a
+     *  let's cast is gone once the let is read where it is used, probed 2026-11-28); the query's text names both
+     *  kinds ({@code lk}, {@code rk}: a column's kind is its column's, {@link HeldKinds}' to refuse; a conditional's
+     *  or arithmetic's SQL type is a promotion, never read as one); the two are of two families; and no number
+     *  literal reads as the other's family (the literal rule, {@link HeldKinds#readsAs}; two literals never do).
+     *  THE ONE STATEMENT of it, for {@code ==} ({@link #heldApart}) and for a membership ({@link #member}): until
+     *  2026-11-29 each wrote it out. */
+    private static boolean kindsApart(TypedNativeCall n, TypedSpec l, @com.legend.base.Nullable String lk, TypedSpec r,
+            @com.legend.base.Nullable String rk) {
+        boolean bothWritten = literal(l) && literal(r);
+        if (n.pos() == null || lk == null || rk == null || KindFamilies.EXACT_TOGETHER.canEqual(lk, rk) || !bothWritten
+                && !EqualityFacts.declaredOpen(l.info().type()) && !EqualityFacts.declaredOpen(r.info().type())) {
+            return false;
+        }
+        return bothWritten || !(MixedEncoding.numberTypePlace(lk) >= 0 && MixedEncoding.numberTypePlace(rk) >= 0
+                && (HeldKinds.readsAs(l, rk) || HeldKinds.readsAs(r, lk)));
+    }
+
     /**
      * TWO VALUES TYPED ONLY WHEN THE QUERY RUNS, HELD IN TWO TYPES THAT ARE NEVER EQUAL (step 6B, ahead of slice 3,
      * 2026-11-28): a side declared {@code Number}, {@code Any} or the abstract {@code Date} is compared by the type
@@ -377,34 +447,9 @@ final class Equalities {
      * type (JSON, a date as its text, a tagged value: their own comparisons).
      */
     private static @com.legend.base.Nullable SqlExpr heldApart(TypedNativeCall n, List<SqlExpr> sides) {
-        if (n.pos() == null) {
-            return null;   // a comparison lite writes itself (a mapping's translation, a milestoning filter): as HeldKinds
-        }
         TypedSpec l = n.args().get(0);
         TypedSpec r = n.args().get(1);
-        // two WRITTEN values that reach here in two types are two the type-checker met as values typed at run time:
-        // a let's cast is gone once the let is read where it is used (probed 2026-11-28: `let a = 1->cast(@Number);
-        // let b = 1.0->cast(@Number); $a == $b` arrives as the literals 1 and 1.0, and no record of the comparison
-        // having been kept for its types). A value read through such a let against a COLUMN is not caught here: the
-        // literal rule below reads it as the column's type (review 4 of slice 3a, note 9: open)
-        boolean bothWritten = literal(l) && literal(r);
-        if (!bothWritten && !(typedAtRunTime(l) || typedAtRunTime(r))) {
-            return null;
-        }
-        // each side's kind where the query's own TEXT names it (MixedEncoding.kindThroughUpcasts: its Pure type, the
-        // value under an upcast, through a filter), and whether two kinds can be equal by the product's number rule.
-        // A column's kind is its column's, and two columns are HeldKinds' to refuse, not this rule's to answer; a
-        // conditional's or arithmetic's SQL type is a promotion of several kinds, never read as one (review 5 of
-        // slice 3, blocker 1 and note 6). No kind named: the comparison as it was
-        String left = MixedEncoding.kindThroughUpcasts(l);
-        String right = MixedEncoding.kindThroughUpcasts(r);
-        if (left == null || right == null || KindFamilies.EXACT_TOGETHER.canEqual(left, right)) {
-            return null;
-        }
-        // a NUMBER literal the query writes against a value of the other number family reads as that family where
-        // it is exact there (the literal rule, HeldKinds.readsAs); two literals never do
-        if (!bothWritten && MixedEncoding.numberTypePlace(left) >= 0 && MixedEncoding.numberTypePlace(right) >= 0
-                && (HeldKinds.readsAs(l, right) || HeldKinds.readsAs(r, left))) {
+        if (!kindsApart(n, l, MixedEncoding.kindThroughUpcasts(l), r, MixedEncoding.kindThroughUpcasts(r))) {
             return null;
         }
         if (aList(sides.get(0)) || aList(sides.get(1))) {
@@ -433,7 +478,7 @@ final class Equalities {
      *  (a NULL list none), a tagged list by its size, any other value by its absence -- chosen by what the SQL
      *  holds, never by the side's declared multiplicity (a to-many navigation's column is one value a row; review 4
      *  of slice 3a, note 6). */
-    private static SqlExpr holdsNothing(TypedSpec side, SqlExpr lowered) {
+    static SqlExpr holdsNothing(TypedSpec side, SqlExpr lowered) {
         if (lowered instanceof SqlExpr.TaggedList) {
             return Scalars.emptiness(side, lowered);
         }
@@ -466,24 +511,29 @@ final class Equalities {
     static Member member(TypedNativeCall n, TypedSpec listSpec, SqlExpr list, TypedSpec needleSpec, SqlExpr needle) {
         // (two WRITTEN sides that reach here in two kinds are two the type-checker met as values typed at run time,
         // their upcasts gone: heldApart's own reading)
-        boolean bothWritten = literal(listSpec) && literal(needleSpec);
-        // (only a membership the QUERY's author wrote, as heldApart reads == : one in a function's body is the
-        // function's, its literals read against the caller's value by the literal rule where the call is typed --
-        // `f(v: Float[1]) { $v->in([0, 1]) }` called as f(1.0) arrives here as two literals of two families, the
-        // whole numbers left as written because every database reads them as the Float exactly. Read as "two kinds
-        // named by the text" it answered false; LiteralRuleAnswersTest, the first full round of slice 5)
-        if (n.pos() != null && (bothWritten || typedAtRunTime(listSpec) || typedAtRunTime(needleSpec))) {
-            String elements = MixedEncoding.kindOfElements(listSpec);
-            String sought = MixedEncoding.kindThroughUpcasts(needleSpec);
-            boolean numbers = elements != null && sought != null && MixedEncoding.numberTypePlace(elements) >= 0
-                    && MixedEncoding.numberTypePlace(sought) >= 0;
-            if (elements != null && sought != null && !KindFamilies.EXACT_TOGETHER.canEqual(elements, sought)
-                    && (bothWritten || !(numbers && (HeldKinds.readsAs(needleSpec, elements)
-                            || HeldKinds.readsAs(listSpec, sought))))) {
-                // (false, the list and the needle still evaluated: the list by its emptiness, never as a text --
-                // not every database casts a list to one; the review of slice 5, finding 4)
-                return new Member(neverAmongButEvaluated(List.of(aList(list) ? Scalars.noElements(list) : list,
-                        needle), false), list, needle);
+        if (EqTagged.apartByPrecision(listSpec, needleSpec)) {
+            return new Member(neverAmongButEvaluated(List.of(aList(list) ? Scalars.noElements(list) : list, needle),
+                    false), list, needle);
+        }
+        // (`f(v: Float[1]) { $v->in([0, 1]) }` called as f(1.0) arrives here as two literals of two families: a
+        // function's body, not the query's author's, so not read as "two kinds" -- LiteralRuleAnswersTest)
+        if (kindsApart(n, listSpec, MixedEncoding.kindOfElements(listSpec), needleSpec,
+                MixedEncoding.kindThroughUpcasts(needleSpec))) {
+            // (false, the list and the needle still evaluated: the list by its emptiness, never as a text --
+            // not every database casts a list to one; the review of slice 5, finding 4)
+            return new Member(neverAmongButEvaluated(List.of(aList(list) ? Scalars.noElements(list) : list,
+                    needle), false), list, needle);
+        }
+        // two dates of which one is typed the abstract Date: by their forms, as == and hasSameElements read two such
+        // (datesByTheirForms; until 2026-11-29 a membership read them as they were held, and a day's text met a
+        // date-time the database holds)
+        if (datesReadByTheirForms(listSpec.info().type(), needleSpec.info().type()) && !EqForm.heldAlike(list, needle)) {
+            SqlExpr forms = EqForm.dateForms(list);
+            SqlExpr form = EqForm.dateFormOf(needle);
+            if (forms != null && form != null) {
+                // (stated a list of texts: what reads the membership asks whether its list is one)
+                return new Member(null, new SqlExpr.Cast(forms, new SqlType.Array(SqlType.Scalar.VARCHAR),
+                        SqlExpr.Reason.OPERATOR), form);
             }
         }
         // a date-time carried as its written text against ones the database holds: by their instants, as == reads
@@ -548,11 +598,6 @@ final class Equalities {
         return lowered;
     }
 
-    private static boolean typedAtRunTime(TypedSpec side) {
-        Type t = side.info().type();
-        return t == Type.Primitive.NUMBER || t == Type.Primitive.DATE || PlatformTypes.isAny(t);
-    }
-
     private static boolean literal(TypedSpec side) {
         return side instanceof com.legend.compiler.spec.typed.TypedCInteger
                 || side instanceof com.legend.compiler.spec.typed.TypedCFloat
@@ -588,10 +633,15 @@ final class Equalities {
      * computing them; a side that holds no value makes the comparison NULL, which is false too. A constant false
      * here would let the database, and lite, leave a side unevaluated, and an error it raises unraised.
      */
+    /** {@code side} as one value a text can be made of: a value carried with its kind, by its variant. */
+    private static SqlExpr read(SqlExpr side) {
+        return MixedEncoding.unwrapVariant(side) instanceof SqlExpr.Tagged t ? EqTagged.asVariant(t) : side;
+    }
+
     static SqlExpr neverEqualButEvaluated(SqlExpr left, SqlExpr right) {
-        SqlExpr l = SqlExpr.Call.of(SqlFn.CONCAT, new SqlExpr.StringLit("l"), new SqlExpr.Cast(left,
+        SqlExpr l = SqlExpr.Call.of(SqlFn.CONCAT, new SqlExpr.StringLit("l"), new SqlExpr.Cast(read(left),
                 SqlType.Scalar.VARCHAR, SqlExpr.Reason.OPERATOR));
-        SqlExpr r = SqlExpr.Call.of(SqlFn.CONCAT, new SqlExpr.StringLit("r"), new SqlExpr.Cast(right,
+        SqlExpr r = SqlExpr.Call.of(SqlFn.CONCAT, new SqlExpr.StringLit("r"), new SqlExpr.Cast(read(right),
                 SqlType.Scalar.VARCHAR, SqlExpr.Reason.OPERATOR));
         return SqlExpr.Call.of(SqlFn.COALESCE, SqlExpr.Call.of(SqlFn.EQUAL, l, r), new SqlExpr.BoolLit(false));
     }
@@ -625,7 +675,7 @@ final class Equalities {
     static SqlExpr neverAmongButEvaluated(List<SqlExpr> singles, boolean index) {
         SqlExpr read = new SqlExpr.StringLit("l");
         for (SqlExpr single : singles) {
-            read = SqlExpr.Call.of(SqlFn.CONCAT, read, new SqlExpr.Cast(single, SqlType.Scalar.VARCHAR,
+            read = SqlExpr.Call.of(SqlFn.CONCAT, read, new SqlExpr.Cast(read(single), SqlType.Scalar.VARCHAR,
                     SqlExpr.Reason.OPERATOR));
         }
         SqlExpr never = SqlExpr.Call.of(SqlFn.COALESCE, SqlExpr.Call.of(SqlFn.EQUAL, read, new SqlExpr.StringLit("r")),
@@ -636,6 +686,10 @@ final class Equalities {
 
     /** Whether {@code e}'s SQL type is known to be a list of {@code element}. */
     private static boolean listOf(SqlExpr e, SqlType element) {
+        // (through "or the empty list": a side bound once whose list may be none reads as the list it is)
+        if (e instanceof SqlExpr.Call or && or.fn() == SqlFn.COALESCE && !or.args().isEmpty()) {
+            return listOf(or.args().get(0), element);
+        }
         return e.type() instanceof com.legend.sql.TypeFact.Typed t && t.type() instanceof SqlType.Array a
                 && a.element() == element;
     }
@@ -759,12 +813,6 @@ final class Equalities {
         return e.type() instanceof com.legend.sql.TypeFact.Typed t && t.type() == type;
     }
 
-    /** A date type whose VALUES are always full-precision (columns, full literals). */
-    private static boolean isFullPrecisionDate(Type t) {
-        return t == Type.Primitive.STRICT_DATE || t == Type.Primitive.DATE_TIME
-                || t == Type.Primitive.DATE;
-    }
-
     /** Equality where a side is a tagged value or a tagged list (track L); null where neither is. */
     static @com.legend.base.Nullable SqlExpr taggedEquality(TypedSpec s0, SqlExpr a, TypedSpec s1, SqlExpr b,
             KindFamilies families) {
@@ -788,30 +836,20 @@ final class Equalities {
             SqlExpr.TaggedList tl = java.util.Objects.requireNonNull(la != null ? la : lb);
             TypedSpec otherSpec = la != null ? s1 : s0;
             SqlExpr other = la != null ? b : a;
-            // a list of ONE declared kind that is not a literal collection (a String[*] variable, a map's result):
-            // its kind is its element type's (the L1 audit, 2026-10-29)
-            String kind = otherSpec instanceof TypedCollection ? null : MixedEncoding.kindOf(otherSpec);
-            if (otherSpec instanceof TypedCollection oc && !oc.elements().isEmpty()) {
+            if (otherSpec instanceof TypedCollection oc && !oc.elements().isEmpty()
+                    && other instanceof SqlExpr.ArrayLit oal && oal.elements().size() == oc.elements().size()) {
                 // a row's cells (the Typer's rowCells collection, on the variant carrier for its NULL cells) are a
                 // literal collection of static kinds: read as a tagged list, the two compare kind by kind
-                if (other instanceof SqlExpr.ArrayLit oal && oal.elements().size() == oc.elements().size()) {
-                    SqlExpr.TaggedList ot = MixedEncoding.taggedList(oc, oal.elements());
-                    if (ot != null) {
-                        return sameTaggedLists(la != null ? s0 : s1, tl, otherSpec, ot, families);
-                    }
-                }
-                // a list of ONE static kind (one family: a date-time at any written precision is a DateTime)
-                for (TypedSpec el : oc.elements()) {
-                    String k = MixedEncoding.kindOf(el);
-                    if (k == null || (kind != null && !kind.equals(MixedEncoding.family(k)))) {
-                        kind = null;
-                        break;
-                    }
-                    kind = MixedEncoding.family(k);
+                SqlExpr.TaggedList ot = MixedEncoding.taggedList(oc, oal.elements());
+                if (ot != null) {
+                    return sameTaggedLists(la != null ? s0 : s1, tl, otherSpec, ot, families);
                 }
             }
+            // a list of ONE kind: a written list's elements' one family, any other list's element type's (a String[*]
+            // variable, a map's result -- the L1 audit, 2026-10-29)
+            String kind = EqTagged.oneKindOf(otherSpec);
             if (kind != null) {
-                return TaggedLists.sameListOfKind(tl, kind, other, families);
+                return EqTagged.sameListOfKind(tl, kind, other, families);
             }
             if (variantList(other)) {
                 // against a list on the VARIANT carrier (a row's cells read in a lambda, an Any value): the mixed
@@ -839,7 +877,7 @@ final class Equalities {
             }
         }
         return la.identityPositions() && lb.identityPositions() && TaggedLists.oneChannelPerFamily(families, la, lb)
-                ? TaggedLists.sameListByKinds(la, lb) : TaggedLists.sameList(la, lb, families);
+                ? TaggedLists.sameListByKinds(la, lb) : EqTagged.sameLists(la, lb, families);
     }
 
     /** Whether the SQL carries {@code e} as a list of plain typed values: an array whose elements are a scalar type
@@ -849,6 +887,21 @@ final class Equalities {
                 && (a.element() instanceof SqlType.Decimal || a.element() instanceof SqlType.Scalar s
                         && s != SqlType.Scalar.JSON && s != SqlType.Scalar.DECIMAL_TEXT
                         && s != SqlType.Scalar.TEMPORAL_TEXT);
+    }
+
+    /** The type of {@code side}'s VALUES: its own; or, where it is ROWS READ AS VALUES, their one column's. A store's
+     *  rows mapped to one value each ({@code p::Party.all()->map(p | $p.name)}) reach the lowering, once the store
+     *  is resolved, as a relation of one column and many rows: a list of that column's values, no table (the
+     *  planner's reading, {@code RootComparison.valueType}). */
+    static Type valueType(TypedSpec side) {
+        Type t = side.info().type();
+        return side.info().multiplicity().isMany() && Type.schemaView(t) instanceof Type.RelationType rows
+                && rows.columns().size() == 1 ? rows.columns().get(0).type() : t;
+    }
+
+    /** Whether the lowering states no SQL type for {@code e} (a sub-query's value). */
+    private static boolean unstated(SqlExpr e) {
+        return !(e.type() instanceof com.legend.sql.TypeFact.Typed);
     }
 
     /** Whether the SQL carries {@code e} as a list: its type says an array. */
@@ -865,7 +918,7 @@ final class Equalities {
 
     /** A list on the variant carrier: typed JSON or an array of JSON, or a literal array of variant-wrapped
      *  elements (a row's cells as the Typer synthesizes them). */
-    private static boolean variantList(SqlExpr e) {
+    static boolean variantList(SqlExpr e) {
         if (e.type() instanceof com.legend.sql.TypeFact.Typed t
                 && (t.type() == SqlType.Scalar.JSON
                         || (t.type() instanceof SqlType.Array a && a.element() == SqlType.Scalar.JSON))) {
@@ -920,7 +973,7 @@ final class Equalities {
         // the legacy printer writes the same `is not distinct from`) -- unless an
         // enumeration is compared: that routes the engine's enum machinery and
         // never becomes nullSafeEqual (enumInvolved below)
-        if (ops.size() == 2 && !NullSemantics.enumInvolved(n)
+        if (ops.size() == 2 && !EqNot.enumInvolved(n)
                 && ops.stream().anyMatch(o -> o instanceof SqlExpr.PlanParam p && p.optional())) {
             return new SqlExpr.Call(SqlFn.NULL_SAFE_EQUAL, ops);
         }

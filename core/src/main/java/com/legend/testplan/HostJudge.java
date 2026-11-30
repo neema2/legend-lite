@@ -94,6 +94,43 @@ final class HostJudge {
                 new HostJudgment.Contains(facts(args.get(0)), facts(args.get(1)), keys));
     }
 
+    /** THE SHAPES THE HOST'S ROWS DO NOT CARRY YET (measured by the equality grid, 2026-11-29; a list to burn down,
+     *  never to grow): a map whose keys are not Strings (its row's keys are their texts), and a List inside a Pair.
+     *  Two more, by the assert ({@code AssertVerdicts}'s host arms): {@code assertSameElements} over a side typed a
+     *  List (the host's rows have no order over a List to sort by), and {@code assertContains} among containers
+     *  holding an object. An assert over any of these judges the product's own comparison, so on these shapes alone
+     *  the host is no second, independent judge. Every other value the host reads and compares by its own rules ({@code testexec.Equality}:
+     *  an object, wherever it is held, by the class it is and its keys). */
+    static boolean readerGap(TypedSpec one, TypedSpec other) {
+        return readerGap(one.info().type()) || readerGap(other.info().type());
+    }
+
+    /** {@link #readerGap}, or a side typed a List: what {@code assertSameElements} does not sort in the host. */
+    static boolean sameElementsGap(TypedSpec one, TypedSpec other) {
+        return readerGap(one, other) || com.legend.compiler.element.type.PlatformTypes.isListCarrier(one.info().type())
+                || com.legend.compiler.element.type.PlatformTypes.isListCarrier(other.info().type());
+    }
+
+    /** {@link #readerGap}, or containers holding an object: what {@code assertContains} does not find in the host. */
+    static boolean containsGap(TypedSpec one, TypedSpec other) {
+        return readerGap(one, other) || com.legend.lowering.EqForm.eitherHoldsAnObject(one, other);
+    }
+
+    private static boolean readerGap(com.legend.compiler.element.type.Type t) {
+        if (!(t instanceof com.legend.compiler.element.type.Type.GenericType held)) {
+            return false;
+        }
+        var types = held.arguments();
+        boolean pair = com.legend.compiler.element.type.PlatformTypes.isPairCarrier(t);
+        boolean map = com.legend.compiler.element.type.PlatformTypes.isMapCarrier(t);
+        if (map && types.get(0) != com.legend.compiler.element.type.Type.Primitive.STRING
+                || pair && types.stream().anyMatch(com.legend.compiler.element.type.PlatformTypes::isListCarrier)) {
+            return true;
+        }
+        return (pair || map || com.legend.compiler.element.type.PlatformTypes.isListCarrier(t))
+                && types.stream().anyMatch(HostJudge::readerGap);
+    }
+
     /** Whether {@code s} is typed by a class (a model class's, a Pair's), not Any: its values are instances. */
     private static boolean instance(TypedSpec s) {
         return com.legend.compiler.element.EqualityKeys.fqnOf(s.info().type()) != null
@@ -156,6 +193,14 @@ final class HostJudge {
         HostJudgment.Keys keys = JudgmentFacts.keys(args.get(0), args.get(1), env.ctx());
         return new HostSides.Check(List.of(canonAsk(args.get(0), hook), canonAsk(args.get(1), hook)),
                 new HostJudgment.Eq(e, a, keys));
+    }
+
+    /** {@code assertEq} of two sides {@code eq} never calls the same -- an Integer beside a Decimal ({@code eq} is
+     *  the same type and the same value: the user's ruling of 2026-11-29, {@code EqSame.ofTwoExactTypes}). It never
+     *  holds, and fails as {@code assertEq} does, with the two values: a decided verdict negated, worded {@code EQ}. */
+    static HostSides.Check planNeverEq(List<TypedSpec> args, @com.legend.base.Nullable AssertVerdicts.SpliceHook hook) {
+        return new HostSides.Check(List.of(canonAsk(args.get(0), hook), canonAsk(args.get(1), hook)),
+                new HostJudgment.Negated(new HostJudgment.Decided(true, null), "EQ"));
     }
 
     static HostSides.Check planInstanceOf(List<TypedSpec> args, BodyDriver.ExecEnv env,

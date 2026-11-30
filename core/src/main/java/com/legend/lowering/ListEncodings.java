@@ -111,6 +111,14 @@ final class ListEncodings {
             return new SqlExpr.NullLit();
         }
         SqlExpr mSrc = lw.scalar(m.source(), columns);
+        // A LIST OF MIXED KINDS IS READ AS ITS KINDS UNDER map, as filter reads it (Lowerer's TypedFilter arm): the
+        // function's parameter is then the element with its kind, and a comparison inside the function is the
+        // rule's. Until 2026-11-29 a written list of two number kinds was read on its JSON carrier here, and
+        // [1D, 2]->map(n | $n == 1) compared two JSON texts: false for the Decimal 1.
+        SqlExpr.TaggedList mixedSource = Scalars.asTaggedList(m.source(), mSrc);
+        if (mixedSource != null) {
+            mSrc = mixedSource;
+        }
         // A FUNCTION IS NOT APPLIED TO AN EMPTY SLOT (step 6B, slice 5): a list built by a map whose function may
         // answer nothing holds a NULL slot for each element it answered nothing for, which is no element of the Pure
         // list -- so a map OVER such a list reads it with those slots dropped. Until then
@@ -307,7 +315,7 @@ final class ListEncodings {
                     List.of(), null, null, List.of(), null, null, List.of());
             return new SqlExpr.ScalarSubquery(new com.legend.sql.SqlSelect(
                     List.of(new com.legend.sql.SqlSelect.Projection(
-                            dedupFilter(l), "v",
+                            EqForm.firstOfEach(l, null), "v",
                             new com.legend.sql.OutputCol("v", t.type(),
                                     t.nullable()))),
                     false, new com.legend.sql.SqlSource.Subselect(carry,
@@ -315,16 +323,7 @@ final class ListEncodings {
                     null, List.of(), null, null, List.of(), null, null,
                     List.of()));
         }
-        return dedupFilter(list);
-    }
-
-    private static SqlExpr dedupFilter(SqlExpr list) {
-        return new SqlExpr.Call(SqlFn.LIST_FILTER, List.of(list,
-                new SqlExpr.Lambda(List.of("_ddx", "_ddi"),
-                        new SqlExpr.Call(SqlFn.EQUAL, List.of(
-                                SqlExpr.Call.of(SqlFn.LIST_POSITION, list,
-                                        SqlExpr.Column.derived(null, "_ddx")),
-                                SqlExpr.Column.derived(null, "_ddi"))))));
+        return EqForm.firstOfEach(list, null);
     }
 
     private static boolean hasSubquery(SqlExpr e) {

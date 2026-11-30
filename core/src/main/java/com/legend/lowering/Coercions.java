@@ -65,6 +65,12 @@ final class Coercions {
                     return SqlExpr.Call.of(SqlFn.ERROR, SqlExpr.RaiseText.placed(
                             com.legend.sql.RaiseKind.SIZE_NOT_MULTIPLICITY, "[1]"));
                 }
+                if (args.get(0) instanceof SqlExpr.TaggedList mixed) {
+                    // the one element of a list whose elements carry their kinds: the element at its one position,
+                    // the positions counted as any list is (the clean equality, step 1)
+                    return mixed.element(new SqlExpr.CheckedOne(mixed.positions(), false, false,
+                            Scalars.exactSize(n.args().get(0))));
+                }
                 // VALUE-LANE collections raise pure's size error in the
                 // database. Lane from the TYPED OPERAND (CollectionLanes
                 // — audit §1a); the guard counts the COMPACTED carrier;

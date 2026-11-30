@@ -21,8 +21,7 @@ import java.util.Map;
  *
  * <p>A pass that reads a comparison's STRUCTURE (a join's condition, a rewrite to EXISTS, a membership's list, a fold
  * of two written values) asks a family here, never one function's id list or name, and so treats every function of
- * the family alike. A step that is lite's alone (a refusal only lite makes, lite's plan of two whole sides) asks
- * {@link #aDoors} and stands aside for a door's function. The lowering has one rule a function.
+ * the family alike. The lowering has one rule a function.
  */
 public final class Comparisons {
 
@@ -153,11 +152,6 @@ public final class Comparisons {
     /** Every door's function: what the lowering registers the doors' one rule against. */
     public static java.util.Set<FunctionId> doors() {
         return java.util.Collections.unmodifiableSet(LITES.keySet());
-    }
-
-    /** Whether {@code id} is a door's function (either door's). */
-    public static boolean aDoors(FunctionId id) {
-        return LITES.containsKey(id);
     }
 
     /** Whether {@code id} is legend-engine's equality: its empty side is answered by where the call runs. */

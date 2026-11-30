@@ -317,6 +317,11 @@
 >   as legend-engine does, by where the comparison runs (legend-engine's equality is a function of its own,
 >   `Pure.Lite.EQUAL_AS_WRITTEN_IN_PLACE`, read with the call's stamp in `Lowerer.written`; step 6B's slice 7,
 >   2026-11-28: until then the lowering asked the door's table, `EditionTable.emptySideIsFalse`).
+> - **`eq`** (the user, 2026-11-29, to the two answers put that day: "Yes to all decision"): `eq` is the same type
+>   and the same value, as legend-pure defines it -- `eq(1, 1D)` is false where `1 == 1D` is true -- and an object's
+>   identity (two instances written apart are never `eq`, whatever their keys). Two Pairs or Lists built apart,
+>   never `eq` in legend-pure, are compared by their values in lite, which holds no identity for a written value
+>   (register S436). A whole-number literal against a Decimal value still reads as a Decimal (`lowering.EqSame.eq`).
 > - **NOT ONE EQUALITY YET, and how it is measured** (the user, 2026-11-28: "Each time I ask the bad code somehow
 >   keeps going up ... How do we make this actually real one equality for real?"): the code that compares two values
 >   was 12,556 lines before step 6B and 13,470 when its slices 1 to 6 landed; the answers converged, the code did
@@ -334,6 +339,19 @@
 > - **An assert is the comparison it means** (the user, 2026-11-26: "yes compile
 >   error"): on lite's own door an assert of two written types is refused when the
 >   body is compiled.
+> - **A test's verdict is the product's own answer** (the user, 2026-11-29: "the tests actually reflect and TEST
+>   what the product/platform actually does not its own implementation of what the product does (except the java
+>   host which is exactly explicitly that carved out exception as a check on the product)"): under the database
+>   checker an assert is the Pure condition it means (`compiler.spec.VerdictQueries`), lowered by the product
+>   (`planner.SidePlanner.over`, `overSides`) or planned as a side whose one Boolean the checker reads; the
+>   checker builds the failure's record and decides nothing. A move that exposes a wrong answer or an error on a
+>   database with lists is a product bug, fixed in the product; a refusal that is H2's own (no list functions) is
+>   accepted and recorded, and the Java host judges there (the user, the same day). Every assert is moved: two
+>   tables take the product's own table comparison (the one `==` of two tables takes), `assertEqWithinTolerance`
+>   and `assertTdsEquivalent` are the conditions legend-pure defines with no kind cast (`abs($e - $a) - abs($t) <= 0`;
+>   the user, "Go"), and `assertError`'s match of what was raised is the product's `==`. Guard:
+>   `OneEqualityGuardTest.theTestCheckerComparesNothingOfItsOwn_onlyTheNamedMethodsWriteAComparison`; the list is
+>   section 6 of `docs/records/edition-homework/step-6b/ONE-EQUALITY-BURNDOWN.md`.
 > - **A number literal reads as the type of the value it is written against** (the
 >   user, 2026-11-26: "okay for float/decimal literal compare"): `$x.qty > 0` over a
 >   Float is `> 0.0`, `$x.salary < 50000` over a Decimal is `< 50000D`, when the

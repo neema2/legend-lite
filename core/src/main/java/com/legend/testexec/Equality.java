@@ -379,10 +379,43 @@ public final class Equality {
         return java.util.Objects.equals(e, a);
     }
 
+    /** Whether {@code row} is an object's whose keys' value is carried and whole: the carried field, and no
+     *  mark of a key with no comparable text in it (a value that carries the mark is compared field by field, as any
+     *  row -- two equal marks are no two equal keys; the audit of 2026-11-29, M2). */
+    private static boolean keyed(Map<?, ?> row) {
+        return row.containsKey(OBJECT_KEYS) && !marked(row.get(OBJECT_KEYS));
+    }
+
+    /** Whether {@code keys}, an object's keys' value as its row carries it (a text, or the tree it was read as),
+     *  holds the mark anywhere. */
+    private static boolean marked(@com.legend.base.Nullable Object keys) {
+        return switch (keys) {
+            case String text -> text.contains(NO_COMPARABLE_TEXT);
+            case Map<?, ?> tree -> tree.values().stream().anyMatch(Equality::marked);
+            case List<?> list -> list.stream().anyMatch(Equality::marked);
+            case null, default -> false;
+        };
+    }
+
+    /** The mark the keys' value carries where a key has no comparable text ({@code CanonicalRenderSql.TREE_MARKER}). */
+    private static final String NO_COMPARABLE_TEXT = "\u0001tree";
+
+    /** The fields an object's row carries beside its properties: its keys' value and the class it is. */
+    private static final String OBJECT_KEYS = "__canon";
+    private static final String OBJECT_CLASS = "__type";
+
     static @com.legend.base.Nullable String firstDiff(@com.legend.base.Nullable Object e,
             @com.legend.base.Nullable Object a, String path,
             java.util.function.BiPredicate<Object, Object> leaf) {
         if (e instanceof Map<?, ?> em && a instanceof Map<?, ?> am) {
+            if (keyed(em) && keyed(am)) {
+                // two objects of keyed classes, wherever they are held (in a Pair, a list, a map): the same where the
+                // class each IS and its keys are -- never field by field (the equality rule: the run-time class is
+                // part of the value, then the keys of a keyed class)
+                return java.util.Objects.equals(em.get(OBJECT_CLASS), am.get(OBJECT_CLASS))
+                        && java.util.Objects.equals(em.get(OBJECT_KEYS), am.get(OBJECT_KEYS)) ? null
+                        : path + " expected another object (by its class and keys)";
+            }
             if (!em.keySet().equals(am.keySet())) {
                 return path + " expected keys " + em.keySet() + ", got " + am.keySet();
             }

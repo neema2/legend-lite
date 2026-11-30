@@ -412,7 +412,7 @@ class UpstreamTiesTest {
         for (Object function : functions.keySet()) {
             com.legend.model.FunctionId id = (com.legend.model.FunctionId) function;
             if (!com.legend.builtin.Comparisons.readByADoor(id)
-                    || !com.legend.builtin.Comparisons.aDoors(com.legend.builtin.Comparisons.asWritten(id))
+                    || !com.legend.builtin.Comparisons.doors().contains(com.legend.builtin.Comparisons.asWritten(id))
                     || UpstreamTies.rule(com.legend.builtin.Comparisons.asWritten(id)) != null) {
                 without.add(String.valueOf(function));
             }

@@ -44,7 +44,7 @@ Legend: **[ ]** open, **[~]** in progress, **[x]** done (commit), **[?]** a ques
 
 | # | State | Item | Done when |
 |---|---|---|---|
-| C1 | [~] | Register rows S436 (a Float's text) and S437 (a DateTime's text) described the read before the body | amended 2026-11-29: what "the end" is at a test body (an assert's own side, through a `let`, under an `assert` of `==`; the closed list with `split` and `+`; each cell of a row's text), what "the middle" is, and the year-below-1000 note; lands with the batch they describe |
+| C1 | [~] | Register rows S437 (a Float's text) and S438 (a DateTime's text) described the read before the body | amended 2026-11-29: what "the end" is at a test body (an assert's own side, through a `let`, under an `assert` of `==`; the closed list with `split` and `+`; each cell of a row's text), what "the middle" is, and the year-below-1000 note; lands with the batch they describe |
 | C2 | [~] | Recorded differences that came with the print rule: the `format` lift is dropped (this reverses decision D7 for `%s` and `%r`; the user, 2026-11-29: "drop the format lift and record it"); the door no longer replaces a print that is no assert's side | written into S436 and item 30 of `DIFFERENCES_FROM_LEGEND_ENGINE.md` 2026-11-29; lands with the batch |
 | C3 | [~] | Register S131 (an unordered printed table's lines) named the old place | amended 2026-11-29: the door marks, the run prints, the judge compares; what is compared as written (another assert, a golden that is no literal, a row's text); lands with the batch |
 | C4 | [ ] | `printed-asserts-design-2026-11-28/README.md` sections 2.2, 2.3, 3.3 and 3.4 describe a design that was not what was built | a note at its top: what was built, and that 3.3 (the four H2 tests) was the probe's own artefact |
@@ -75,7 +75,7 @@ Legend: **[ ]** open, **[~]** in progress, **[x]** done (commit), **[?]** a ques
 | What | Commit |
 |---|---|
 | The five tenets and the measurements behind them | `5e2650ec`, `64155c3a` |
-| Decision D8's four differences as register rows (now S438 to S441) | `37e84d47` |
+| Decision D8's four differences as register rows (now S439 to S442) | `37e84d47` |
 | D10 measured on all six databases, legend-engine's own SQL beside lite's | `b085d0a3` to `263a9b59` |
 | "H2 has no lists" corrected wherever it was written; AGENTS.md common mistake 12 | `b6e78ace`, `79d230c5` |
 | The print rule written into AGENTS.md | `ac58adef` |

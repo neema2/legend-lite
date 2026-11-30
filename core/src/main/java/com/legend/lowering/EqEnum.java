@@ -4,17 +4,16 @@
 package com.legend.lowering;
 
 import com.legend.sql.SqlExpr;
-
-import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Enum toSourceValues (engine pureToSQLQuery:5866): the mapping's enum
- * DECODE emission compares by SOURCE value, never by decoded name.
+ * ONE EQUALITY, AN ENUMERATION MAPPED FROM A COLUMN'S VALUES (the one-equality plan's phase 3, 2026-11-29): two such
+ * properties, or one against a written value, are compared by the column's own source values where the mapping's
+ * table lets them be. Moved here whole from {@code EnumSourceValues}, a comparison of the user's values written
+ * outside the equality classes (the census of 2026-11-29; {@code OneEqualityGuardTest}).
  */
-final class EnumSourceValues {
-
-    private EnumSourceValues() {
+final class EqEnum {
+    private EqEnum() {
     }
 
     /**
@@ -91,7 +90,7 @@ final class EnumSourceValues {
 
     /** Same (source literal -> name) rows, in order — one enum mapping
      * emitted twice. Source EXPRESSIONS may differ (two columns). */
-    private static boolean sameDecodeTable(List<SqlExpr.Case.When> a,
+    static boolean sameDecodeTable(List<SqlExpr.Case.When> a,
             List<SqlExpr.Case.When> b) {
         if (a.size() != b.size()) {
             return false;
@@ -110,5 +109,4 @@ final class EnumSourceValues {
         }
         return true;
     }
-
 }

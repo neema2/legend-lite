@@ -252,10 +252,15 @@ final class TaggedLists {
                 SqlExpr.Call.of(SqlFn.GREATER_EQUAL, index, size),
                 SqlExpr.Call.of(SqlFn.LESS, index, new SqlExpr.IntLit(0)));
         SqlExpr position = SqlExpr.Call.of(SqlFn.LIST_GET, tl.positions(), plusOne(index));
-        return Scalars.guarded(oob,
+        // (the guard rides the element's TAG, which every reader of the element reads first: the element stays the
+        // tagged value it is, so a comparison, a membership or a root reads it as one -- 2026-11-29: wrapped whole
+        // in the guard it was a CASE no reader knew, and `$mixed->at(i) == x` inside a list's function met the
+        // renderer)
+        SqlExpr.Tagged element = tl.element(position);
+        return new SqlExpr.Tagged(Scalars.guarded(oob,
                 new SqlExpr.RaiseText(com.legend.sql.RaiseKind.INDEX_OUT_OF_BOUNDS,
                         List.of(index, Scalars.statedSize(list, size))),
-                tl.element(position), pos);
+                element.tag(), pos), element.comparable(), element.candidates());
     }
 
     /** The first element (NULL over an empty list). */
@@ -616,19 +621,7 @@ final class TaggedLists {
      *  written precision) that is the same channel, read once. */
     static SqlExpr sameElement(SqlExpr.TaggedList tl, SqlExpr p, SqlExpr q, KindFamilies families) {
         if (!oneChannelPerFamily(families, tl)) {
-            List<SqlExpr> arms = new ArrayList<>();
-            for (int k = 0; k < tl.channels().size(); k++) {
-                for (int j = 0; j < tl.channels().size(); j++) {
-                    if (families.canEqual(tl.channels().get(k).kind(), tl.channels().get(j).kind())) {
-                        arms.add(SqlExpr.Call.of(SqlFn.AND,
-                                SqlExpr.Call.of(SqlFn.AND,
-                                        SqlExpr.Call.of(SqlFn.EQUAL, tl.tagAt(p), new SqlExpr.IntLit(k + 1)),
-                                        SqlExpr.Call.of(SqlFn.EQUAL, tl.tagAt(q), new SqlExpr.IntLit(j + 1))),
-                                SqlExpr.Call.of(SqlFn.EQUAL, tl.channelAt(k, p), tl.channelAt(j, q))));
-                    }
-                }
-            }
-            return anyOf(arms);
+            return sameElement(tl.element(p), tl.element(q), families);   // (the two elements as two tagged values)
         }
         List<SqlExpr.Case.When> whens = new ArrayList<>(tl.channels().size());
         for (int k = 0; k < tl.channels().size(); k++) {
@@ -668,7 +661,7 @@ final class TaggedLists {
     static SqlExpr sameList(SqlExpr.TaggedList a, SqlExpr.TaggedList b, KindFamilies families) {
         String p = "_tlp";
         String i = "_tli";
-        SqlExpr.Tagged other = b.element(SqlExpr.Call.of(SqlFn.LIST_GET, b.positions(), SqlExpr.Column.derived(null, i)));
+        SqlExpr.Tagged other = b.element(EqTagged.positionAt(b, SqlExpr.Column.derived(null, i)));
         SqlExpr differing = SqlExpr.Call.of(SqlFn.LIST_FILTER, a.positions(),
                 new SqlExpr.Lambda(List.of(p, i), SqlExpr.Call.of(SqlFn.NOT,
                         sameElement(a.element(SqlExpr.Column.derived(null, p)), other, families))));

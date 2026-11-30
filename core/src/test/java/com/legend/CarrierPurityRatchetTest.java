@@ -113,7 +113,13 @@ class   CarrierPurityRatchetTest {
             // (TaggedLists.nullChannel).
             // 45 -> 42 (track L's L2, 2026-10-29): the LITERAL spelling carrier's emissions deleted
             // (LiteralSpelling.mixedNumericArray, printedFormatSlots, the sort's spelled ids).
-            "new SqlExpr\\.ArrayLit\\(", 42,
+            // 42 -> 48 (2026-11-29, the clean equality, lowering/Eq*): a written list's elements each as
+            // its comparable form where it is written (no list function: a database with none answers it), a side
+            // of one value as the list of it under hasSameElements and the list functions, the one-element tagged
+            // list of a value carried with its kind (three arrays: positions, tags, comparables), and a written
+            // list's upcast element read by its kind. Designed carriers of the one rule, none a shape guess. To the
+            // user at landing (the record's "what moves" list).
+            "new SqlExpr\\.ArrayLit\\(", 48,
             // 1 -> 2 (track L, 2026-10-29, D50): the tagged list's sort orders its positions by the comparable
             // (TaggedLists.sort), the same ordered aggregate the spelling carrier's sort used; L2 deletes that one.
             // 2 -> 5 (track L, 2026-10-29, D50d): the row-major flatten's arrays are ordered aggregates over its
@@ -124,7 +130,12 @@ class   CarrierPurityRatchetTest {
             // 4 -> 3 (2026-11-06, the corpus's strictdate::testProject): a list over its rows has ONE construction
             // (ValueCollections.overCells: every array one ordered aggregate over the cells, the rank struct's too),
             // the row-major flatten's and the sort's over its renumbered cells (TaggedLists.sortRows).
-            "new SqlExpr\\.OrderedListAgg\\(", 3,
+            // 3 -> 4 (2026-11-29, the one-equality plan's phase 0, a temporary ceiling at the measured count, the
+            // user: "Pins are okay"): a list bound as rows and compared whole is gathered channel by channel,
+            // each one ordered aggregate over its cells (EqOverRows.listOverRows), as ValueCollections.overCells
+            // gathers a list; phase 3's one rule reads rows through one adapter and the final number goes back to
+            // the user then.
+            "new SqlExpr\\.OrderedListAgg\\(", 4,
             // 136→137 (2026-08-19): ListEncodings.map's LIST_GET — the
             // map SEMANTIC NODE's wire-shape rule (a to-one result
             // unwraps from its singleton transform; Phase 4 channel B),
@@ -219,7 +230,27 @@ class   CarrierPurityRatchetTest {
             // (TaggedLists.presentPositions) and membership of a tagged value (containsElement).
             // 173 -> 172 (2026-11-22, item 3's S4 step 4, a shrink under the user's standing word for cleanups: the
             // database judge's sentence rows deleted)
-            "SqlFn\\.LIST_", 172,
+            // 172 -> 182 (2026-11-29, the clean equality, lowering/Eq*): THE COMPARABLE FORM is written with
+            // the list instructions -- a list's elements each transformed to its form, a map's entries zipped and
+            // sorted into one order, a position found among forms, a list filtered to the first of each form --
+            // net of the old object comparison's five deleted functions (InstanceEquality 497 -> 307 lines). The
+            // dialects' own writing of these (H2 and the others with no list functions refuse them by name) is the
+            // scale-out step. To the user at landing.
+            // 182 -> 195 (2026-11-29, the one-equality plan's phase 0, a temporary ceiling at the measured count,
+            // the user: "Pins are okay"): after the two reverts the clean classes hold EqForm 4, EqSame 8 (an
+            // object's typed leaves, list by list), EqTagged 15 (a mixed list's elements compared in place; a
+            // one-kind list read as variants beside a variant list), InstanceEquality 5 -> 1. Phase 3's one rule
+            // asks the dialect for an element's key, so these sites go to the dialects; the final number goes back
+            // to the user at the end of phase 3.
+            // 195 -> 193 (2026-11-29, the same phase, a shrink: isDistinct over objects is the one all-distinct
+            // instruction every dialect writes, no list function of its own)
+            // 193 -> 198 (2026-11-29, the one-equality plan's phase 4, the same temporary ceiling at the measured
+            // count, the user: "Pins are okay"): a map's keys are compared as == compares (legend-pure: by equal),
+            // so a lookup finds the LAST entry of a key among the keys' forms (EqSame.overMapKeys: the position from
+            // the end, four list instructions), and "the first of each value" is one helper for the elements and
+            // for their forms (EqForm.firstOfEach, three where the plain filter had two). Put to the user with its
+            // reason the same day: "Yes to all decision".
+            "SqlFn\\.LIST_", 198,
             // 12→13 (disagree-9 burn 2026-08-31): staticTemporalText
             // SEE-THROUGH pattern-MATCHES the existing literal-list
             // egress (UNNEST/LIST_FILTER wrappers) to restore written

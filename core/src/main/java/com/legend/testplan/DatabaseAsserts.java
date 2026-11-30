@@ -260,7 +260,7 @@ final class DatabaseAsserts implements TestDoor.Asserts {
                 if (step == null) {
                     return null;
                 }
-                TestPlan.Verdicts judged = errorVerdict(step, env,
+                TestPlan.Verdicts judged = errorVerdict(step, env, specs,
                         () -> innerSole(statement, letPrefix, frames, specs, env));
                 if (judged != null) {
                     // the user's ruling S135 (2026-11-05): the host catches, the database judges
@@ -358,7 +358,7 @@ final class DatabaseAsserts implements TestDoor.Asserts {
      * host planner until it is a raising statement), or a planning raise no arm takes (a wall raised at its turn).
      */
     private static TestPlan.@Nullable Verdicts errorVerdict(HostAsserts.Planned step, BodyDriver.ExecEnv env,
-            java.util.function.Supplier<com.legend.testplan.VerdictBatch.@Nullable Sole> innerSole) {
+            SpecCompiler specs, java.util.function.Supplier<com.legend.testplan.VerdictBatch.@Nullable Sole> innerSole) {
         AssertVerdicts.HostAssert a = step.assertion();
         if (a.beforeTheArm() != null
                 || !(HostJudgment.core(a.check().judgment()) instanceof HostJudgment.AssertError ae)) {
@@ -403,8 +403,13 @@ final class DatabaseAsserts implements TestDoor.Asserts {
             base = step.verdict().base();
             raises = true;
         }
-        ExecutionPlan.Node wrapper = JudgePlans.rowsPlan(com.legend.lowering.VerdictSql.assertError(ae.expected(),
-                ae.line(), ae.column(), raised, HostJudgment.AssertError.expectsUnraised(ae.expected())),
+        // THE CONDITION THE ASSERT MEANS over what was raised (legend-pure's own definition; the user, 2026-11-29:
+        // "move all the asserts"): the product's == of the two messages, the two lines, the two columns
+        TypedSpec as = com.legend.compiler.spec.VerdictQueries.raisedAs(ae.expected(), ae.line(), ae.column(), specs);
+        ExecutionPlan.Node wrapper = JudgePlans.rowsPlan(com.legend.lowering.VerdictSql.assertError(
+                ae.line() != null || ae.column() != null, raised,
+                HostJudgment.AssertError.expectsUnraised(ae.expected()),
+                bound -> com.legend.planner.SidePlanner.over(as, bound, env.plan())),
                 com.legend.lowering.VerdictSql.errorSchema(), env);
         // the host's verdict rebuilt as the raising one: the same verdict, so the same id
         TestPlan.Verdict v = new TestPlan.Verdict(step.verdict().id(), step.verdict().name(),

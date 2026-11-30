@@ -50,8 +50,17 @@ final class PositionReport {
             "refused NotImplementedException", "refused TypeInferenceException", "unjudged");
     // (a deduplication and a distinctness test are over ONE written list: two kinds in it make a mixed list, no
     // comparison of two written types, so the rule answers there as it does where types are known at run time)
+    // (phase 1, 2026-11-29: the other functions over one written list, or over two lists or a map's keys whose one
+    // type variable takes both types -- the rule answers there when the query runs, as it does for the two above)
     private static final Set<String> RUN_TIME_PLACES = Set.of("function-any", "filter-function-any",
-            "removeDuplicates", "isDistinct");
+            "removeDuplicates", "isDistinct", "distinct", "removeDuplicatesBy", "removeDuplicates-by-a-function",
+            "union", "map-key-found", "map-keys-are-one",
+            // (the table operations over two columns united into one: the column's type is the two kinds' common
+            // one, so the rule answers when the query runs)
+            "table-group-key", "table-distinct", "table-partition", "table-rank-tie", "table-dense-rank-tie");
+    /** A membership of one column's value in another's table: true for the rows an equality is true for, less the
+     *  rows where both hold nothing ({@code x;member=y}). */
+    private static final Set<String> MEMBER_PLACES = Set.of("table-in", "table-equalAny", "table-tdsContains");
     private static final Set<Integer> ALL_ROWS = Set.of(1, 2, 3, 4, 5);
     /** The exact shapes of an answer (the JSON rows a run writes): one row of one Boolean; rows of an id; rows of an
      *  id and a two-valued "same". */
@@ -102,6 +111,14 @@ final class PositionReport {
         if (Files.exists(out.resolve("positions-store.tsv"))) {
             section(md, totals, kinds, "store", "A store's rows: a comparison that reads the row it stands in",
                     read(out.resolve("positions-store.tsv")), true);
+        }
+        if (Files.exists(out.resolve("positions-tables.tsv"))) {
+            section(md, totals, kinds, "tables", "Table operations: two columns compared by a join, a membership, a"
+                    + " group, a distinct, a partition or a rank", read(out.resolve("positions-tables.tsv")), true);
+        }
+        if (Files.exists(out.resolve("positions-mapped.tsv"))) {
+            section(md, totals, kinds, "mapped", "The comparisons a mapping writes: a join's and a filter's over two"
+                    + " columns", read(out.resolve("positions-mapped.tsv")), true);
         }
         Files.writeString(out.resolve("positions.md"), md, StandardCharsets.UTF_8);
         // the counts, for a status line: 'right everywhere' should only rise, every other column only fall
@@ -201,10 +218,10 @@ final class PositionReport {
                         // answer in a left-out place was read by nobody)
                         return;
                     }
-                    String verdict = judge(v, a.expected(), p, store);
+                    String verdict = judge(v, expectedOf(a, p), p, store);
                     verdicts.add(verdict);
                     if (isAnswer(v, store)) {
-                        answers.computeIfAbsent(expectedAt(a.expected(), p), x -> new LinkedHashSet<>()).add(v);
+                        answers.computeIfAbsent(expectedAt(expectedOf(a, p), p), x -> new LinkedHashSet<>()).add(v);
                     }
                     groups.computeIfAbsent((v.isEmpty() ? "no row" : v) + " [" + verdict + "]", x -> new ArrayList<>())
                             .add(p);
@@ -274,12 +291,65 @@ final class PositionReport {
             }
             expected = expected.replace(";generic=R", "");
         }
+        int member = expected.indexOf(";member=");
+        if (member >= 0) {
+            if (MEMBER_PLACES.contains(place.split(" ")[0])) {
+                return expected.substring(member + ";member=".length());
+            }
+            expected = expected.substring(0, member);
+        }
         int at = expected.indexOf('@');
         if (at >= 0) {
             return RUN_TIME_PLACES.contains(place.split(" ")[0]) ? expected.substring(at + 1)
                     : expected.substring(0, at);
         }
         return expected;
+    }
+
+    /** {@code a}'s expected answer in {@code place}. It is the comparison's own but under {@code eq} and its assert,
+     *  {@code assertEq}, which is the same TYPE and the same value, and IDENTITY for an instance (legend-pure's
+     *  definition, read from its pinned sources 2026-11-29:
+     *  {@code docs/records/edition-homework/step-6b/pure-equality-definitions-2026-11-29.md}; the user's rulings of
+     *  that day, "Yes to all decision"): two instances of a class written apart are never {@code eq}, whatever their
+     *  keys, and neither are an Integer and a Decimal, which {@code ==} compares by value. A Pair, a List or a map
+     *  built apart is compared by its values in lite, as under {@code ==} (register S436). */
+    private static String expectedOf(Asked a, String place) {
+        String asked = place.split(" ")[0];
+        if ((asked.equals("eq") || asked.equals("assertEq"))
+                && (a.expected().startsWith("T") || a.expected().startsWith("F"))) {
+            if ((a.left() + " " + a.right()).contains("^t::") || twoExactTypes(a.left(), a.right())) {
+                return "F";
+            }
+        }
+        return a.expected();
+    }
+
+    private static final Pattern WHOLE = Pattern.compile("-?\\d+");
+    private static final Pattern DECIMAL = Pattern.compile("-?\\d+(\\.\\d+)?D");
+
+    /** Whether the two sides, as the grid writes them, are an Integer and a Decimal that {@code eq} reads as two
+     *  types: each a literal, a literal under an upcast, or a computed value of one ({@code [1]->filter(z | true)
+     *  ->toOne()}) -- but for a whole-number literal against a computed Decimal, which reads as a Decimal (the
+     *  literal rule). */
+    private static boolean twoExactTypes(String left, String right) {
+        String[] l = numberOf(left);
+        String[] r = numberOf(right);
+        if (l == null || r == null || l[0].equals(r[0])) {
+            return false;
+        }
+        String[] whole = l[0].equals("Integer") ? l : r;
+        String[] decimal = l[0].equals("Integer") ? r : l;
+        return !(whole[1].equals("written") && decimal[1].equals("computed"));
+    }
+
+    /** {type, written or computed} of a side that is one number as the grid writes it; null for any other side. */
+    private static String @com.legend.base.Nullable [] numberOf(String side) {
+        String s = side.strip();
+        boolean computed = s.startsWith("[") && s.endsWith("]->filter(z | true)->toOne()");
+        String value = computed ? s.substring(1, s.length() - "]->filter(z | true)->toOne()".length())
+                : s.replaceFirst("->cast\\(@\\w+\\)$", "");
+        return WHOLE.matcher(value).matches() ? new String[] {"Integer", computed ? "computed" : "written"}
+                : DECIMAL.matcher(value).matches() ? new String[] {"Decimal", computed ? "computed" : "written"} : null;
     }
 
     /** What one place's outcome is against the expected answer: right, wrong, refused (by name) or failed. */

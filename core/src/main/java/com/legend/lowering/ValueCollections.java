@@ -178,14 +178,44 @@ final class ValueCollections {
         SqlExpr rn = nCell.apply("__rn");
         SqlExpr pos = SqlExpr.Call.of(SqlFn.PLUS, SqlExpr.Call.of(SqlFn.TIMES,
                 SqlExpr.Call.of(SqlFn.MINUS, rn, new SqlExpr.IntLit(1)), new SqlExpr.IntLit(w)), i);
+        List<SqlExpr> whens = new ArrayList<>(w);
+        List<Type> kinds = new ArrayList<>(w);
+        List<SqlExpr> values = new ArrayList<>(w);
+        for (int k = 0; k < w; k++) {
+            whens.add(SqlExpr.Call.of(SqlFn.EQUAL, i, new SqlExpr.IntLit(k + 1)));
+            kinds.add(rt.columns().get(k).type());
+            values.add(nCell.apply(rt.columns().get(k).name()));
+        }
+        SqlSelect cellsRel = cells(from, pos, whens, kinds, values, channelOf, channels);
+        return cellsRel == null ? null : overCells(cellsRel, channels, alias.get());
+    }
+
+    /**
+     * THE CELLS RELATION of a list whose elements are read from {@code from}, one row per element: its position
+     * {@code pos}; and, by which of {@code whens} holds for the row (arm {@code k}: the element is of {@code kinds[k]},
+     * its value {@code values[k]}, held in channel {@code channelOf[k]}), its tag, its comparable
+     * ({@link MixedEncoding#rankedComparableOf}) and every channel's value. Shared by the row-major flatten (an arm
+     * per column) and a side bound to its typed rows (an arm per kind: {@code EqOverRows.listOverRows}). Null where
+     * a kind has no rank.
+     */
+    static @com.legend.base.Nullable SqlSelect cells(SqlSource from, SqlExpr pos, List<SqlExpr> whens, List<Type> kinds,
+            List<SqlExpr> values, List<Integer> channelOf, List<SqlType.Tagged.Slot> channels) {
+        return cells(from, pos, whens, kinds, values, channelOf, channels,
+                (kind, value) -> MixedEncoding.rankedComparableOf(kind, null, value));
+    }
+
+    /** {@link #cells}, each element's rank by {@code rankOf} (a side bound to its rows ranks a date held as its
+     *  text by its instant where it is one: {@code EqOverRows.listOverRows}). */
+    static @com.legend.base.Nullable SqlSelect cells(SqlSource from, SqlExpr pos, List<SqlExpr> whens, List<Type> kinds,
+            List<SqlExpr> values, List<Integer> channelOf, List<SqlType.Tagged.Slot> channels,
+            java.util.function.BiFunction<Type, SqlExpr, SqlExpr> rankOf) {
+        int w = whens.size();
         List<SqlExpr.Case.When> tagArms = new ArrayList<>(w);
         List<SqlExpr> ranks = new ArrayList<>(w);
         java.util.Set<Integer> groups = new java.util.HashSet<>();
         for (int k = 0; k < w; k++) {
-            Type.Column c = rt.columns().get(k);
-            tagArms.add(new SqlExpr.Case.When(SqlExpr.Call.of(SqlFn.EQUAL, i, new SqlExpr.IntLit(k + 1)),
-                    new SqlExpr.IntLit(channelOf.get(k) + 1)));
-            SqlExpr rank = MixedEncoding.rankedComparableOf(c.type(), null, nCell.apply(c.name()));
+            tagArms.add(new SqlExpr.Case.When(whens.get(k), new SqlExpr.IntLit(channelOf.get(k) + 1)));
+            SqlExpr rank = rankOf.apply(kinds.get(k), values.get(k));
             if (rank == null) {
                 return null;
             }
@@ -226,7 +256,7 @@ final class ValueCollections {
             List<SqlExpr.Case.When> arms = new ArrayList<>(w);
             for (int k = 0; k < w; k++) {
                 SqlExpr field = struct ? ((SqlExpr.StructLit) ranks.get(k)).fields().get(f).value() : ranks.get(k);
-                arms.add(new SqlExpr.Case.When(SqlExpr.Call.of(SqlFn.EQUAL, i, new SqlExpr.IntLit(k + 1)), field));
+                arms.add(new SqlExpr.Case.When(whens.get(k), field));
             }
             String name = struct ? SqlExpr.TaggedList.ROW_COMPARABLE + "_" + rankFields.get(f)
                     : SqlExpr.TaggedList.ROW_COMPARABLE;
@@ -240,18 +270,21 @@ final class ValueCollections {
             List<SqlExpr.Case.When> arms = new ArrayList<>();
             for (int k = 0; k < w; k++) {
                 if (channelOf.get(k) == j) {
-                    arms.add(new SqlExpr.Case.When(SqlExpr.Call.of(SqlFn.EQUAL, i, new SqlExpr.IntLit(k + 1)),
-                            MixedEncoding.columnCell(ch, nCell.apply(rt.columns().get(k).name()))));
+                    arms.add(new SqlExpr.Case.When(whens.get(k), MixedEncoding.columnCell(ch, values.get(k))));
                 }
             }
             OutputCol chOut = new OutputCol(SqlExpr.TaggedList.ROW_CHANNEL(j), ch.type(), true);
-            cells.add(new SqlSelect.Projection(new SqlExpr.Cast(new SqlExpr.Case(arms, null, SqlExpr.Reason.CARRIER), ch.type(), SqlExpr.Reason.CARRIER),
-                    chOut.name(), chOut));
+            // (a channel of date-times written past the microsecond is not narrowed to its slot's SQL type, which
+            // holds six digits where a database's plain date-time does: its values keep the type their own statement
+            // gave them. Bound for an assert, .123456789 was cut to .123456 and equalled it -- core's
+            // AssertBarTest.aDateTimeIsComparedAtEveryDigitItCarries, 2026-11-29)
+            Integer digits = MixedEncoding.writtenDigits(ch.kind());
+            SqlExpr cell = new SqlExpr.Case(arms, null, SqlExpr.Reason.CARRIER);
+            cells.add(new SqlSelect.Projection(digits != null && digits > 6 ? cell
+                    : new SqlExpr.Cast(cell, ch.type(), SqlExpr.Reason.CARRIER), chOut.name(), chOut));
             cellOuts.add(chOut);
         }
-        SqlSelect cellsRel = new SqlSelect(cells, false, from, null, List.of(), null, null, List.of(), null, null,
-                cellOuts);
-        return overCells(cellsRel, channels, alias.get());
+        return new SqlSelect(cells, false, from, null, List.of(), null, null, List.of(), null, null, cellOuts);
     }
 
     /**

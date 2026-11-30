@@ -704,6 +704,16 @@ public final class CanonicalRenderSql {
         return SqlExpr.Column.of(null, "__e", type, true, com.legend.sql.OutputCol.Origin.DERIVED);
     }
 
+    /** The class an object IS, where its record carries it (the object layouts' own field: an object declared its
+     *  parent's class is the class it was built as); the class it is declared where its record carries none (an
+     *  object read from a store). The run-time class is part of the value (the equality rule). */
+    private static SqlExpr classItIs(SqlExpr v, com.legend.compiler.element.EqualityKeys keys, SqlType layout) {
+        return layout instanceof SqlType.Struct st && st.fields().stream().anyMatch(f ->
+                com.legend.compiler.element.ClassLayouts.SYNTHETIC_TYPE.equals(f.name()))
+                ? SqlExpr.StructGet.of(v, com.legend.compiler.element.ClassLayouts.SYNTHETIC_TYPE)
+                : new SqlExpr.StringLit(keys.classFqn());
+    }
+
     static @com.legend.base.Nullable SqlExpr instanceCanon(SqlExpr v,
             com.legend.compiler.element.EqualityKeys keys, SqlType layout) {
         // the BARE-ARRAY carrier (List<T>): the SQL value IS the one
@@ -747,7 +757,7 @@ public final class CanonicalRenderSql {
         // equality over the element texts.
         List<SqlExpr> kv = new java.util.ArrayList<>();
         kv.add(new SqlExpr.StringLit("_type"));
-        kv.add(new SqlExpr.StringLit(keys.classFqn()));
+        kv.add(classItIs(v, keys, layout));
         for (var k : keys.keys()) {
             SqlType ft = st.fields().stream()
                     .filter(f -> f.name().equals(k.name()))
@@ -863,7 +873,10 @@ public final class CanonicalRenderSql {
         if (kind == null) {
             return null;
         }
-        SqlExpr lit = literalCanon(field, kind);
+        // (a Decimal key by its NUMBER, at one scale, so two writings of one value are one key: 1.0D and 1.00D --
+        // the equality rule; until 2026-11-28 the key was its text at its own scale, and two lists of such objects
+        // were never equal)
+        SqlExpr lit = literalCanon(byItsNumber(field, ft, kind), kind);
         // a NULL field canons NULL like a JSON-carried one (the caller's
         // coalesce spells both '[]'): DuckDB's concat swallows a NULL
         // operand, so an unguarded String spelling read '' — the NULL
@@ -966,7 +979,8 @@ public final class CanonicalRenderSql {
             return jsonSlotCanon(v, k.objectOnly());
         }
         Type kind = t == null ? null : Type.kindOfSqlType(t);
-        SqlExpr lit = kind == null ? null : literalCanon(v, kind);
+        // (a Decimal key by its NUMBER, at one scale, as taggedLeaf's: 1.0D and 1.00D are one key)
+        SqlExpr lit = kind == null ? null : literalCanon(byItsNumber(v, t, kind), kind);
         if (lit == null) {
             return new SqlExpr.StringLit(TREE_MARKER);
         }
@@ -1010,6 +1024,16 @@ public final class CanonicalRenderSql {
                         new SqlExpr.StringLit("'" + NULL_CELL_WIRE + "'"))),
                         new SqlExpr.StringLit(TREE_MARKER), SqlExpr.Reason.PRINT)
                         : anyJsonCanon(v), SqlExpr.Reason.PRINT);
+    }
+
+    /** A Decimal key by its NUMBER, at one scale, so two writings of one value are one key ({@code 1.0D},
+     *  {@code 1.00D}): where the column's own DECIMAL(p,s) fits the one scale with nothing lost (at most 18 decimal
+     *  places and 20 whole digits). A wider column keeps its own text -- never a cast that could overflow or round
+     *  (the audit of 2026-11-29, M4). Any other kind as it is. */
+    private static SqlExpr byItsNumber(SqlExpr v, @com.legend.base.Nullable SqlType held, Type kind) {
+        return kind == Type.Primitive.DECIMAL && held instanceof SqlType.Decimal d && d.scale() <= 18
+                && d.precision() - d.scale() <= 20 ? new SqlExpr.Cast(v, new SqlType.Decimal(38, 18),
+                        SqlExpr.Reason.OPERATOR) : v;
     }
 
     /** PURE'S OWN LITERAL SPELLING of a scalar (user ruling 2026-08-22

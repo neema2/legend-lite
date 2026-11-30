@@ -443,7 +443,7 @@ public final class Lowerer {
     private SqlExpr written(TypedNativeCall call, List<SqlExpr> args) {
         SqlExpr e = Scalars.lower(call, args, features, implementations, styled());
         if (verbatimEquality || legacyNullUnsafeEquals) {
-            return NullSemantics.verbatim(true, e);
+            return EqNot.verbatim(true, e);
         }
         if (isFamily(call, Pure.AT_BOOLEAN_EQUAL) && call.args().size() == 2) {
             // the product's own == of two lists of one compared kind: the one "same values" instruction over the
@@ -505,20 +505,162 @@ public final class Lowerer {
         if (n.args().size() != 2) {
             return null;
         }
+        refuseVariantsHoldingAnObject(n);
+        SqlExpr formed = sameElementsByForm(n, columns);
+        if (formed != null) {
+            return formed;   // (containers and objects: by their comparable forms, the planner's statement first)
+        }
         TypedSpec left = n.args().get(0);
         TypedSpec right = n.args().get(1);
         // (a side the types say holds nothing, the written empty list: the two hold the same elements only where
         // the other is empty too -- Equalities.asSameElements answers it over the two values, with no statement of
         // its own)
         boolean nil = PlatformTypes.isNil(left.info().type()) || PlatformTypes.isNil(right.info().type());
-        if (Type.isRelation(left.info().type()) || Type.isRelation(right.info().type())
-                || !(nil || SideEqualities.comparedAsValues(left.info().type(), right.info().type())
-                        || SideEqualities.heldInOneKind(left, right))) {
+        // (a table has no value. A store's rows read as values -- a relation of one column and many rows -- are the
+        // list of that column's values, Equalities.valueType: until the planner's whole-side statement for them was
+        // deleted, 2026-11-29, it answered hasSameElements over such a side)
+        Type lt = Equalities.valueType(left);
+        Type rt = Equalities.valueType(right);
+        if (Type.isRelation(lt) || Type.isRelation(rt)) {
             return null;
+        }
+        if (!nil && !Stamps.isMany(left) && !Stamps.isMany(right)) {
+            // two sides that each hold at most ONE value: the rule's own answer for them (Scalars' rule: the one
+            // equality of two single values)
+            return written(n, List.of(scalar(left, columns), scalar(right, columns)));
+        }
+        if (!(nil || SideEqualities.comparedAsValues(lt, rt)
+                || SideEqualities.heldInOneKind(left, right)
+                || Equalities.datesReadByTheirForms(lt, rt))) {
+            // lists typed when the query runs (mixed lists), two of them or one beside a list of one kind: every
+            // element as many times in the one as in the other (EqTagged.sameMixedInAnyOrder; 2026-11-29: until
+            // now only a statement of its own answered this, the whole-side form TAGGED's reading of them)
+            SqlExpr l = scalar(left, columns);
+            SqlExpr r = scalar(right, columns);
+            return EqTagged.sameElementsTypedAtRunTime(left, l, right, r);
         }
         WholeComparisons planner = wholeComparisons;
         return Equalities.asSameElements(n, List.of(scalar(left, columns), scalar(right, columns)),
                 side -> planner == null ? null : planner.sideRows(side));
+    }
+
+    /** {@code hasSameElements} of two sides compared by their forms (containers, objects): the planner's statement
+     *  first, wherever it has one (it runs on every database) -- never for a container holding an object, which its
+     *  rows carry as a record -- else their comparable forms in any order ({@link EqForm#form}). Null for any
+     *  other sides. */
+    private @com.legend.base.Nullable SqlExpr sameElementsByForm(TypedNativeCall n, ColumnResolver columns) {
+        if (instanceKeysOf == null || n.args().size() != 2 || !EqForm.comparedByForm(n.args().get(0))
+                || !EqForm.comparedByForm(n.args().get(1))) {
+            return null;
+        }
+        SqlExpr planned = EqForm.containerHoldingAnObject(n.args().get(0))
+                || EqForm.containerHoldingAnObject(n.args().get(1)) ? null : wholeSides(n);
+        return planned != null ? planned : EqSame.sameElementsByForm(n.args().get(0),
+                scalar(n.args().get(0), columns), n.args().get(1), scalar(n.args().get(1), columns), instanceKeysOf,
+                this::sqlTypeOf);
+    }
+
+    /** Whether {@code n} is {@code ==} of two lists of objects an author upcast to Any: compared as the objects they
+     *  hold, by their forms ({@link #comparedByForms}); the planner has no statement for them. */
+    private boolean objectsUnderAny(TypedNativeCall n) {
+        return isFamily(n, Pure.AT_BOOLEAN_EQUAL) && n.args().size() == 2
+                && EqSame.objectsUnderAny(n.args().get(0)) != null
+                && EqSame.objectsUnderAny(n.args().get(1)) != null;
+    }
+
+    /** {@code n} where containers are compared by their comparable forms: {@code ==} of two that hold a map or an
+     *  object (a map by its entries in one order, an object by its class and keys, never as the record it is
+     *  carried as), and the comparing functions over a list of them. Null for any other call. */
+    private @com.legend.base.Nullable SqlExpr comparedByForms(TypedNativeCall n, ColumnResolver columns) {
+        if (instanceKeysOf == null) {
+            return null;
+        }
+        refuseVariantsHoldingAnObject(n);
+        try {
+            return byForms(n, columns, instanceKeysOf);
+        } catch (EqForm.NoForm none) {
+            // (an object whose key has no canonical text: the call's own rule, as before the forms stood -- the
+            // landed behaviour, which six corpus tests of the SQL printer's own model pass by; phase 0 of the plan
+            // of 2026-11-29, a revert. Phase 4 gives such a key its rule)
+            return null;
+        }
+    }
+
+    /** A written list the SQL carries as variants (its elements meet at Any, or at a class with no one layout) that
+     *  holds an object or a container, under a comparing function: REFUSED BY NAME. Each element is carried as its
+     *  JSON, and JSON is not what an object is compared by (its class and keys; its identity). Measured 2026-11-29
+     *  without this: {@code [^Q(id=1), 'x'] == [^Q(id=1), 'x']} answered false, and so did contains, indexOf,
+     *  hasSameElements and removeDuplicates; the landed code refused the comparison when it ran. The rule that
+     *  answers it is phase 4's. A list of objects of ONE class an author upcast to Any is compared by their forms
+     *  ({@link EqSame#objectsUnderAny}). */
+    private void refuseVariantsHoldingAnObject(TypedNativeCall n) {
+        String callee = com.legend.builtin.Comparisons.name(n.callee().qualifiedName());
+        boolean compares = isFamily(n, Pure.AT_BOOLEAN_EQUAL)
+                || Pure.AT_LEGEND_LITE_HAS_SAME_ELEMENTS.contains(n.callee().id())
+                || EqSame.IN.equals(callee) || EqSame.CONTAINS.equals(callee) || EqSame.INDEX_OF.equals(callee)
+                || EqSame.IS_DISTINCT.equals(callee) || EqSame.REMOVE_DUPLICATES.equals(callee)
+                || EqSame.DISTINCT.equals(callee);
+        if (!compares) {
+            return;
+        }
+        for (TypedSpec side : n.args()) {
+            TypedSpec at = EqForm.held(side);
+            while (at instanceof TypedFilter kept) {
+                at = kept.source();
+            }
+            if (at instanceof TypedCollection c && c.info().type() instanceof Type.ClassType ct
+                    && !PlatformTypes.isVariant(ct) && !PlatformTypes.isNil(ct) && classLayout.apply(ct).isEmpty()
+                    && c.elements().stream().anyMatch(this::comparedByMoreThanItsJson)
+                    && EqSame.objectsUnderAny(side) == null) {
+                throw new NotImplementedException(callee + " over a list that holds an object or a container beside"
+                        + " values of other types: no rule compares it yet"
+                        + " (each element is carried as its JSON, which is not what an object is compared by) --"
+                        + " compare the objects and the other values apart");
+            }
+        }
+    }
+
+    /** Whether an element carried as its JSON is compared by something its JSON does not say: a container (its
+     *  elements each by their own rule), or an object of a KEYED class (its class and keys, where its JSON holds its
+     *  other fields and its identity too). An object of a class with no key is compared by its identity, which its
+     *  JSON carries: two such are the same exactly where their JSON is (core's StructValueTest: an object IS found
+     *  in a list of mixed kinds, another built alike is not it). */
+    private boolean comparedByMoreThanItsJson(TypedSpec element) {
+        return EqForm.aContainer(element) || EqForm.anObject(element) && instanceKeysOf != null
+                && instanceKeysOf.apply(element.info().type()) != null;
+    }
+
+    private @com.legend.base.Nullable SqlExpr byForms(TypedNativeCall n, ColumnResolver columns,
+            java.util.function.Function<Type, com.legend.compiler.element.@com.legend.base.Nullable EqualityKeys> keysOf) {
+        if (objectsUnderAny(n)) {
+            return EqSame.sameObjectLists(n.args().get(0), scalar(n.args().get(0), columns), n.args().get(1),
+                    scalar(n.args().get(1), columns), keysOf, this::sqlTypeOf);
+        }
+        // (two objects of which one may hold nothing -- an optional property's, a first(): each by the class it is
+        // and its keys, two that hold nothing the same; until 2026-11-29 only two sides declared to hold exactly
+        // one were compared so, and an optional one was compared as the record it is carried as, its other fields
+        // read too)
+        if (isFamily(n, Pure.AT_BOOLEAN_EQUAL) && n.args().size() == 2
+                && EqForm.anObject(n.args().get(0)) && EqForm.anObject(n.args().get(1))
+                && !Stamps.isMany(n.args().get(0)) && !Stamps.isMany(n.args().get(1))
+                && !(Stamps.exactlyOne(n.args().get(0)) && Stamps.exactlyOne(n.args().get(1)))
+                // (a class with no key is compared by its identity, which only the lanes that track it can read:
+                // as before, the rule below)
+                && keysOf.apply(n.args().get(0).info().type()) != null
+                && keysOf.apply(n.args().get(1).info().type()) != null) {
+            return EqSame.sameByForm(n.args().get(0), scalar(n.args().get(0), columns), n.args().get(1),
+                    scalar(n.args().get(1), columns), keysOf, this::sqlTypeOf);
+        }
+        // (every two containers of one shape, a plain one too: two sides that hold nothing are the same, which the
+        // forms' comparison answers and a plain = of two lists that are no list does not)
+        if (isFamily(n, Pure.AT_BOOLEAN_EQUAL) && n.args().size() == 2
+                && EqForm.aContainer(n.args().get(0)) && EqForm.aContainer(n.args().get(1))
+                && Stamps.isMany(n.args().get(0)) == Stamps.isMany(n.args().get(1))) {
+            return EqSame.sameByForm(n.args().get(0), scalar(n.args().get(0), columns), n.args().get(1),
+                    scalar(n.args().get(1), columns), keysOf, this::sqlTypeOf);
+        }
+        SqlExpr keyed = EqSame.overMapKeys(n, s -> scalar(s, columns), keysOf, this::sqlTypeOf);
+        return keyed != null ? keyed : EqSame.overForms(n, s -> scalar(s, columns), keysOf, this::sqlTypeOf);
     }
 
     /** {@code n}, met inside an expression, as the planner's statement for a comparison of two whole sides, one
@@ -526,7 +668,7 @@ public final class Lowerer {
     private @com.legend.base.Nullable SqlExpr wholeSides(TypedNativeCall n) {
         // (asked only for lite's own == and hasSameElements, each named where this is called: a compatibility
         // door's comparison is another function, lowered by its own rule, and never reaches here)
-        if (wholeComparisons == null) {
+        if (wholeComparisons == null || objectsUnderAny(n)) {
             return null;
         }
         @com.legend.base.Nullable SqlQuery planned = wholeComparisons.insideAnExpression(n);
@@ -1120,7 +1262,11 @@ public final class Lowerer {
         // the root's SQL type, computed ONCE: the stamp test and the label
         // below both read it (it unfolded a class root's whole nested
         // struct twice, once only to compare it with JSON)
-        SqlType rootType = sqlTypeOf(spec.info().type());
+        // (a container holding an object written in the query: its layout is its expression's, never a declared
+        // class's -- a class has none until an object of it is lowered)
+        SqlType rootType = EqForm.containerHoldingAnObject(spec)
+                && e.type() instanceof com.legend.sql.TypeFact.Typed stated ? stated.type()
+                : sqlTypeOf(spec.info().type());
         if (declaredEgress && e.type() instanceof com.legend.sql.TypeFact.Typed full
                 && !full.type().equals(MixedEncoding.declaredType(full.type()))) {
             e = MixedEncoding.declaredOnly(e);
@@ -4111,7 +4257,7 @@ public final class Lowerer {
                     // the tagged value itself
                     java.util.List<SqlExpr> lowered = new java.util.ArrayList<>(c.elements().size());
                     for (TypedSpec el : c.elements()) {
-                        lowered.add(scalar(el, columns));
+                        lowered.add(EqTagged.withItsKind(el, scalar(el, columns)));
                     }
                     SqlExpr.TaggedList tl = MixedEncoding.taggedList(c, lowered);
                     if (tl != null) {
@@ -4535,7 +4681,8 @@ public final class Lowerer {
             // C1: a scalar-stamped source conforms by EMISSION (asList).
             case TypedFilter f when !Type.relationValued(f.source().info()) -> {
                 SqlExpr src = scalar(f.source(), columns);
-                SqlExpr.TaggedList mixed = Scalars.asTaggedList(f.source(), src);
+                SqlExpr.TaggedList mixed = src instanceof SqlExpr.Tagged one ? EqTagged.listOfOne(one)
+                        : Scalars.asTaggedList(f.source(), src);
                 if (mixed != null && f.predicate().parameters().size() == 1) {
                     // a mixed list (track L; the L2 audit, 2026-10-29): the predicate over the element at each
                     // position, its parameter the element there (LambdaBinding.mapElemResolver)
@@ -4730,6 +4877,9 @@ public final class Lowerer {
             // owner of the relation — the same canon the verdict layer byte-judges with. eq = identity (__id
             // compare); equal = key-tree canon (keyed) or identity (keyless). A claimed shape it cannot lower is
             // refused by name, never compared as a struct (AGENTS.md invariant 4); the claim is type-only.
+            // containers compared by their comparable forms: == of two that hold a map or an object, and the
+            // comparing functions over a list of them (EqSame; the clean equality, 2026-11-28)
+            case TypedNativeCall n when comparedByForms(n, columns) instanceof SqlExpr same -> same;
             case TypedNativeCall n when instanceKeysOf != null
                     && InstanceEquality.claims(n) -> {
                 SqlExpr ie = InstanceEquality.lower(n, instanceKeysOf,
@@ -5279,7 +5429,7 @@ public final class Lowerer {
         if (negate) {
             // (an equality answered false for its empty side negates to ONE null-safe operator, "is distinct from":
             // NullSemantics.negate; any other predicate is negated as it was)
-            SqlExpr twoValued = Equalities.guardedSides(pred) == null ? null : NullSemantics.negate(pred, false);
+            SqlExpr twoValued = Equalities.guardedSides(pred) == null ? null : EqNot.negate(pred, false);
             pred = twoValued != null ? twoValued : SqlExpr.Call.of(SqlFn.NOT, pred);
         }
         // the exists PREDICATE is user-zone: it seeds the subselect's

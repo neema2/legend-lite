@@ -345,11 +345,14 @@ class RootComparisonTest {
         // two unrelated classes (the third review of 2026-11-27, M6)
         refused.put("|hasSameElements([^p::K(name='a')], [^p::Party(id=1, name='a')])",
                 "hasSameElements compares p::K with p::Party");
-        // (sides that read the element and have no one list value -- instances, here a Pair: two lists of plain
-        // values are answered there since step 6B's slice 5, below)
-        refused.put("|[1, 2]->map(x | hasSameElements([pair($x, 1)], [pair(1, 1)]))",
-                "hasSameElements over values of the row or element");
         refused.put("|hasSameElements(#TDS\n id\n 1\n#, [1])", "hasSameElements: a table against a side that is no table");
+        // sides that read the element and are containers (here a Pair) are ANSWERED where they stand, by their
+        // comparable forms (the clean equality, 2026-11-29: until then refused by name, "hasSameElements over values
+        // of the row or element")
+        try (Connection connection = backend.open()) {
+            assertEquals(List.of(List.of(true), List.of(false)), Lean.established(model,
+                    "|[1, 2]->map(x | hasSameElements([pair($x, 1)], [pair(1, 1)]))", "p::RT", connection).rows());
+        }
         for (Map.Entry<String, String> c : refused.entrySet()) {
             try (Connection connection = backend.open()) {
                 RuntimeException e = org.junit.jupiter.api.Assertions.assertThrows(RuntimeException.class,
@@ -501,9 +504,10 @@ class RootComparisonTest {
         assertEquals(List.of(), wrong, "every case");
     }
 
-    /** A MAP COMPARED WHERE NO STATEMENT OF ITS OWN ANSWERS IT IS REFUSED BY NAME (the closing batch; the user,
-     *  2026-11-27: "per row refused okay"): read from the element it stands in, it was the database's own map
-     *  comparison, its entries by the order they were written in. And two maps whose entries have no typed
+    /** A MAP COMPARED WHERE NO STATEMENT OF ITS OWN ANSWERS IT IS RIGHT, OR REFUSED BY NAME (the closing batch; the
+     *  user, 2026-11-27: "per row refused okay"; answered since the clean equality, 2026-11-29, by the maps'
+     *  entries in any order): read from the element it stands in, it was the database's own map comparison, its
+     *  entries by the order they were written in. And two maps whose entries have no typed
      *  comparison (Decimals written at two scales) are refused the same way, never answered by that comparison
      *  (the architecture audit of step 6: it answered false where Pure says true). Never a wrong answer. */
     @Test
@@ -513,23 +517,21 @@ class RootComparisonTest {
         String scales = "|newMap([pair('a', 1.5D), pair('b', 2.0D)]) == newMap([pair('b', 2.00D), pair('a', 1.50D)])";
         for (var backend : TestBackends.inProcess()) {
             String model = MODEL.formatted(backend.type());
-            try (Connection connection = backend.open()) {
-                wrong.add(backend.type() + ": " + perElement + " -> "
-                        + Lean.established(model, perElement, "p::RT", connection).rows());
-            } catch (com.legend.error.NotImplementedException | com.legend.sql.DialectCapability e) {
-                // refused by name: the map's own refusal, or a database that holds no map where the element is read
-                if (e instanceof com.legend.error.NotImplementedException
-                        && !String.valueOf(e.getMessage()).contains("== over a map read from the row")) {
-                    wrong.add(backend.type() + ": " + perElement + " -> " + e.getMessage());
-                }
+            // answered where it stands by the maps' entries in any order (the clean equality, 2026-11-29); a database
+            // that holds no list where the element is read (H2) refuses the entries' form by its own name, and only
+            // so (the user, 2026-11-30, F4: the expectation tightened back from "any refusal")
+            boolean holdsNoList = backend.type().name().equals("H2");
+            String each = outcome(backend, model, perElement);
+            if (!each.equals(holdsNoList ? "DialectCapability" : "[[true], [false]]")) {
+                wrong.add(backend.type() + ": " + perElement + " -> " + each);
             }
-            // the same two maps written at two scales: the same (Pure's answer), or refused by name -- never false
+            // the same two maps written at two scales: the same (Pure's answer) -- never false
             String got = outcome(backend, model, scales);
-            if (!got.equals("[[true]]") && !got.equals("NotImplementedException") && !got.equals("DialectCapability")) {
+            if (!got.equals(holdsNoList ? "DialectCapability" : "[[true]]")) {
                 wrong.add(backend.type() + ": " + scales + " -> " + got);
             }
         }
-        assertEquals(List.of(), wrong, "refused by name, or right");
+        assertEquals(List.of(), wrong, "right, or refused by the database's own name where it holds no list");
     }
 
     /** TWO LISTS OF EXACT NUMBERS WRITTEN AT TWO SCALES, COMPARED WHERE THEY READ THE ELEMENT THEY STAND IN, are

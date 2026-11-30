@@ -6,6 +6,7 @@ package com.legend.planner;
 import com.legend.base.Nullable;
 import com.legend.builtin.Pure;
 import com.legend.compiler.element.ModelContext;
+import com.legend.compiler.element.type.EqualityFacts;
 import com.legend.compiler.element.type.PlatformTypes;
 import com.legend.compiler.element.type.Type;
 import com.legend.compiler.spec.typed.TypedNativeCall;
@@ -89,8 +90,8 @@ final class RootComparison {
                 && !java.util.Objects.equals(SideEqualities.typedClass(valueType(left)),
                         SideEqualities.typedClass(valueType(right)))
                 // (an Integer side against a Decimal side is one comparison, by value: two exact numbers)
-                && !(SideEqualities.exactNumber(valueType(left))
-                        && SideEqualities.exactNumber(valueType(right)))) {
+                && !(EqualityFacts.exactNumber(valueType(left))
+                        && EqualityFacts.exactNumber(valueType(right)))) {
             // two known types: == is whatever the door that admitted the code made of it (refused on lite's own, the
             // database's by value on legend-engine's), which stands as it is lowered. hasSameElements of two known
             // types is refused where it is typed, at every door (EqualityClasses.litesOwn); one that reached here
@@ -105,45 +106,14 @@ final class RootComparison {
         if (!anyOrder) {
             refuseUnordered(left, right, named, "lists");
         }
-        boolean asValues = !anyOrder && !Type.isRelation(left.info().type()) && !Type.isRelation(right.info().type())
-                && SideEqualities.comparedAsValues(valueType(left), valueType(right));
-        if (asValues && !dates(valueType(left)) && !dates(valueType(right))) {
-            // two lists of exact numbers, or of Strings (step 6B, slice 1): no statement of their own. The lowering
-            // writes the one "same values" instruction over the two side values where the comparison stands
-            // (Equalities.asSameValues), so a query's answer, an if, a lambda and a filter get the same comparison
-            return null;
-        }
-        SqlQuery leftPlan = lowered.apply(with(lets, left));
-        SqlQuery rightPlan = lowered.apply(with(lets, right));
-        if (asValues && heldAsTheValueFormReads(left, leftPlan) && heldAsTheValueFormReads(right, rightPlan)) {
-            // two lists of days or of date-times each of which its own statement holds as the value form reads it (a
-            // day as the database's DATE, a date-time as its TIMESTAMP or as its written text): no statement of their
-            // own. Held any other way (a text column, a day column under a property declared DateTime, a zoned
-            // date-time), the statement below reads each row as its instant, which the value form does not do for
-            // that carrier (review 6 of slice 3, finding 2)
-            return null;
-        }
-        if (!anyOrder && heldAsOneKind(left, leftPlan, right, rightPlan)) {
-            // two sides, one declared Number, each of which its own statement holds in ONE number type, the two of
-            // one family (step 6B, slice 3: [1, 2]->cast(@Number) == [1D, 2D]->cast(@Number)):
-            // no statement of their own either -- the lowering writes the same instruction over the two values
-            // (Equalities.heldAsOneKind reads the same family off the two values' types)
-            return null;
-        }
-        SideEqualities.Pair pair = SideEqualities.pair(left, kind(left, leftPlan), leftPlan, right,
-                kind(right, rightPlan), rightPlan, ctx);
-        SideEqualities.Compared compared = pair == null ? null : pair.compared(leftPlan, rightPlan, anyOrder);
-        if (compared == null && !anyOrder && (PlatformTypes.isMapCarrier(left.info().type())
-                || PlatformTypes.isMapCarrier(right.info().type()))) {
-            // two MAPS with no typed comparison here (their values carried as two SQL types: Decimals written at
-            // two scales): never the database's own map comparison, which is by the order the entries were written
-            // in -- refused by name (the architecture audit of step 6: it answered false where Pure says true)
-            throw new com.legend.error.NotImplementedException("== of two maps whose entries have no typed"
-                    + " comparison here (" + left.info().type().typeName() + " and " + right.info().type().typeName()
-                    + "): not supported yet -- write their values in one type");
-        }
-        return compared == null ? unplanned(anyOrder, "its sides (" + valueType(left).typeName() + " and "
-                + valueType(right).typeName() + ") have no typed comparison") : answer(compared, negated);
+        // EVERY COMPARISON OF TWO SIDES THAT ARE NO TABLE HAS NO STATEMENT OF ITS OWN (2026-11-29): the lowering
+        // compares them where they stand, by the one rule (lowering.Equalities for single values and plain lists,
+        // lowering.EqForm and EqSame for objects, containers and lists typed when the query runs). Until now a side held
+        // another way (a date as its text, a value typed when the query runs, an empty side, an instance carried as
+        // a document) was the whole-side forms' (SideEqualities.pair), a second reading of every kind. Measured,
+        // DuckDB, the whole grid: every == the same; hasSameElements of two single values, which only the forms
+        // answered, is the lowering's now (Lowerer.sameElementsOfTwoValues).
+        return null;
     }
 
     /**
@@ -182,17 +152,31 @@ final class RootComparison {
             lambdaBound(body.get(body.size() - 1), bound);
         }
         readable.removeAll(bound);
+        // the comparisons that stand inside a list's function: compared where they stand, as the values they are (no
+        // statement of its own can be read there on a database whose list functions run no sub-query, and one
+        // equality answers the same in both -- lowering.EqForm and EqSame; the clean equality, 2026-11-28)
+        java.util.Set<TypedSpec> inAListFunction = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        for (TypedSpec statement : body) {
+            insideLambdas(statement, false, inAListFunction);
+        }
         java.util.Map<String, TypedSpec> seededLets =
                 java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(seeded));
         return new WholeComparisons() {
             @Override
             public @Nullable SqlQuery asTheStatement(TypedNativeCall comparison, boolean negated) {
+                if (holdsAnObjectInAContainer(comparison)) {
+                    return null;
+                }
                 return plan(lets, comparison, negated, seededLets, parameters, lowered, ctx);
             }
 
             @Override
             public @Nullable SqlQuery insideAnExpression(TypedNativeCall comparison) {
-                if (comparison.args().size() != 2) {
+                if (inAListFunction.contains(comparison) && comparison.args().stream().noneMatch(side ->
+                        com.legend.compiler.element.type.Type.isRelation(side.info().type()))) {
+                    return null;
+                }
+                if (comparison.args().size() != 2 || holdsAnObjectInAContainer(comparison)) {
                     return null;
                 }
                 boolean anyOrder = Pure.AT_LEGEND_LITE_HAS_SAME_ELEMENTS.contains(comparison.callee().id());
@@ -207,13 +191,6 @@ final class RootComparison {
                     // row refused okay"; the fix is the database follow-up's row D8). A relation-typed side is NOT
                     // refused: a row's cell, a frame's values and a navigation's rows are typed so and are compared
                     // rightly where they stand (refused with the maps for one run, it stopped two such tests)
-                    if (!anyOrder && comparison.args().stream().anyMatch(side ->
-                            PlatformTypes.isMapCarrier(side.info().type()))) {
-                        throw new com.legend.error.NotImplementedException("== over a map read from the row or the"
-                                + " element it stands in: only a database's own comparison could answer it there,"
-                                + " which is not Pure's (a map's entries in any order); not supported yet -- compare"
-                                + " them as a query's answer, or in a let the comparison reads");
-                    }
                     return null;
                 }
                 return plan(lets, comparison, false, seededLets, parameters, lowered, ctx);
@@ -260,6 +237,27 @@ final class RootComparison {
         return false;
     }
 
+    /** Whether a side of {@code comparison} is a container holding an object (a Pair, a list or a map of them): the
+     *  rows this class plans carry such a value as its record, never by its class and keys, so it has no statement
+     *  for the comparison and the lowering compares the sides where they stand, by their comparable forms. */
+    private static boolean holdsAnObjectInAContainer(TypedNativeCall comparison) {
+        return comparison.args().stream().anyMatch(com.legend.lowering.EqForm::containerHoldingAnObject);
+    }
+
+    /** Every call beneath {@code n} that stands inside the lambda of a LIST's function (a relation's filter or
+     *  extend runs a statement of its own as any query does), into {@code out}. */
+    private static void insideLambdas(TypedSpec n, boolean inside, java.util.Set<TypedSpec> out) {
+        if (inside && n instanceof TypedNativeCall) {
+            out.add(n);
+        }
+        boolean overARelation = n.children().stream().anyMatch(c -> !(c instanceof
+                com.legend.compiler.spec.typed.TypedLambda) && com.legend.compiler.element.type.Type.isRelation(
+                        c.info().type()));
+        for (TypedSpec c : n.children()) {
+            insideLambdas(c, inside || c instanceof com.legend.compiler.spec.typed.TypedLambda && !overARelation, out);
+        }
+    }
+
     /** Every name a lambda or a match beneath {@code n} binds. */
     private static void lambdaBound(TypedSpec n, java.util.Set<String> out) {
         switch (n) {
@@ -300,45 +298,6 @@ final class RootComparison {
         Type t = side.info().type();
         return side.info().multiplicity().isMany() && Type.schemaView(t) instanceof Type.RelationType rows
                 && rows.columns().size() == 1 ? rows.columns().get(0).type() : t;
-    }
-
-    /** Whether the two sides, one of them declared {@code Number}, each hold one kind the query's text names, the two
-     *  of one family ({@code SideEqualities.heldInOneKind}: the reading the lowering asks too), and each side's own
-     *  statement gives its values as rows of a number's own SQL type (never a Decimal carried as its text). */
-    private static boolean heldAsOneKind(TypedSpec left, SqlQuery leftPlan, TypedSpec right, SqlQuery rightPlan) {
-        return SideEqualities.heldInOneKind(left, right) && numbersAsThemselves(SideEqualities.typedRows(leftPlan))
-                && numbersAsThemselves(SideEqualities.typedRows(rightPlan));
-    }
-
-    private static boolean dates(Type kind) {
-        return kind == Type.Primitive.STRICT_DATE || kind == Type.Primitive.DATE_TIME;
-    }
-
-    /** Whether {@code side}, a list of days or of date-times (or the written empty list), is held by its own
-     *  statement's typed rows as the lowering's value form reads it: a day as DATE, a date-time as TIMESTAMP or as
-     *  its written text. */
-    private static boolean heldAsTheValueFormReads(TypedSpec side, SqlQuery plan) {
-        Type kind = valueType(side);
-        if (!dates(kind)) {
-            return true;   // (the other side of a pair comparedAsValues admits: the written empty list)
-        }
-        SqlQuery rows = SideEqualities.typedRows(plan);
-        if (rows == null) {
-            return false;
-        }
-        com.legend.sql.SqlType held = rows.outputs().get(0).type();
-        return kind == Type.Primitive.STRICT_DATE ? held == com.legend.sql.SqlType.Scalar.DATE
-                : held == com.legend.sql.SqlType.Scalar.TIMESTAMP || held == com.legend.sql.SqlType.Scalar.TEMPORAL_TEXT;
-    }
-
-    private static boolean numbersAsThemselves(@Nullable SqlQuery rows) {
-        if (rows == null) {
-            return false;
-        }
-        com.legend.sql.SqlType held = rows.outputs().get(0).type();
-        return held instanceof com.legend.sql.SqlType.Decimal || held == com.legend.sql.SqlType.Scalar.BIGINT
-                || held == com.legend.sql.SqlType.Scalar.INTEGER || held == com.legend.sql.SqlType.Scalar.HUGEINT
-                || held == com.legend.sql.SqlType.Scalar.DOUBLE;
     }
 
     /** Whether {@code side} is a table: relation-typed, and no rows read as values ({@link #valueType}). */
@@ -468,19 +427,6 @@ final class RootComparison {
             case com.legend.compiler.spec.typed.TypedEnumValue e -> true;
             default -> false;
         };
-    }
-
-    /** The kind a side's values are compared as: its type, a {@code Number} side's the number type its plan's column
-     *  holds where that names one (the fact the database judge's side reads, {@code CanonicalRenderSql}). */
-    private static Type kind(TypedSpec side, SqlQuery plan) {
-        Type t = valueType(side);
-        if (t == Type.Primitive.NUMBER && !plan.outputs().isEmpty()) {
-            Type held = Type.kindOfSqlType(plan.outputs().get(0).type());
-            if (held == Type.Primitive.INTEGER || held == Type.Primitive.FLOAT || held == Type.Primitive.DECIMAL) {
-                return held;
-            }
-        }
-        return PlatformTypes.isAny(t) ? com.legend.compiler.spec.typed.VariantEquality.sideType(side) : t;
     }
 
     private static List<TypedSpec> with(List<TypedSpec> lets, TypedSpec side) {

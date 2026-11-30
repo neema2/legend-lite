@@ -576,7 +576,7 @@ legend-engine writes no check for these, so the database answers. Lite raises Pu
   okay after that you came up with"; "agreed on float/date text for engine".
 - **Measured:** no recorded PCT, corpus, pure/v1 or edge-case answer moves on DuckDB, H2 or SQLite
   (`docs/records/edition-homework/step8/slice3-float-text-deletion.md`).
-- **Register:** S436.
+- **Register:** S437.
 
 ### 31. A date-time's text: the database's at legend-engine's door, lite's own in the middle of a program (the edition program's step 8, 2026-11-26)
 - **You write** a DateTime's `toString()`.
@@ -603,7 +603,7 @@ legend-engine writes no check for these, so the database answers. Lite raises Pu
 - **Measured:** every recorded answer that depended on the edge's date-time text was a literal's
   (`docs/records/edition-homework/step8/moves-if-date-text-is-lites.md`); run on DuckDB, H2 and SQLite. Not measured:
   the cast's text on Postgres, Trino, Snowflake, ClickHouse, Databricks and BigQuery beside legend-engine's.
-- **Register:** S437.
+- **Register:** S438.
 
 ## Gaps lite has today (not differences by design)
 
@@ -723,3 +723,12 @@ legend-engine writes no check for these, so the database answers. Lite raises Pu
   date's written precision is part of its value. None of these is legend-engine's midnight.
 - **What to do:** write the date-time in full (`%2015-04-16T14:00:00`); every door and legend-engine then agree.
 - Register S434 (the snapshot) and S435 (the memberships).
+
+### 30. `eq` of two Pairs or Lists built apart (the one-equality plan, 2026-11-29)
+- **You write** `eq(pair(1, 'a'), pair(1, 'a'))`, or `eq` of two Lists or two maps, each side built on its own.
+- **legend-pure** (read in its sources) answers false: `eq` is identity for an instance, and a Pair or a List is one.
+- **Lite** answers by the two values, as `==` does: true here. It holds no identity for a written container.
+- **The same in both:** `eq` of two objects of a class written apart is false, whatever their keys; `eq` of two
+  primitives needs the same type and the same value, so `eq(1, 1D)` is false where `1 == 1D` is true.
+- **What to do:** use `==` where you mean "the same value"; nothing in lite answers "the same Pair instance".
+- Register S436.
