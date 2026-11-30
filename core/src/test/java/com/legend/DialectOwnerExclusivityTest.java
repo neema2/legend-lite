@@ -326,6 +326,10 @@ class DialectOwnerExclusivityTest {
         DatabaseOwners.Owner referee = DatabaseOwners.of(DatabaseOwners.REFEREE_COPY, "");
         assertEquals(DatabaseOwners.Kind.BACKEND, referee.kind());
         assertEquals(Set.of("H2"), referee.databases());
+        // and the referee's backend, the harness's since the same slice, which hands out legend-engine's H2
+        DatabaseOwners.Owner refereeBackend = DatabaseOwners.of(DatabaseOwners.REFEREE_BACKEND, "");
+        assertEquals(DatabaseOwners.Kind.BACKEND, refereeBackend.kind());
+        assertEquals(Set.of("H2"), refereeBackend.databases());
         assertEquals(DatabaseOwners.Kind.VOCABULARY,
                 DatabaseOwners.of("core/src/main/java/com/legend/parser/section/ConnectionSectionGrammar.java", "")
                         .kind());
