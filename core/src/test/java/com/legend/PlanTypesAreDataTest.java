@@ -221,6 +221,14 @@ class PlanTypesAreDataTest {
                     "TestPlan$Verdicts$Savepoint.release", "TestPlan$Verdicts$Savepoint.rollbackTo",
                     "TestPlan$Verdicts$Savepoint.set")),
             Map.entry("a value the program or its data wrote, an error record's values", Set.of(
+                    // a print a door took off a test body's side, the edge's typed record (step 8, part A,
+                    // 2026-11-30): the literal arguments the PROGRAM wrote after the print, its separator and a row's
+                    // literal parts, as written, and the golden the test wrote (a sort's ties are written in its order)
+                    "PrintTail$Contains.part", "PrintTail$EndsWith.suffix", "PrintTail$IndexOf.part",
+                    "PrintTail$Joined.after", "PrintTail$Joined.before", "PrintTail$Replace.replacement",
+                    "PrintTail$Replace.target", "PrintTail$Split.token", "PrintTail$StartsWith.prefix",
+                    "PrintedSides$Print.rowsJoinedBy", "PrintedSides$Ties.rows", "PrintedSides$Ties.text",
+                    "PureRelationText$RowPart$Literal.text",
                     "Appeal$InListSeed.values", "Appeal$TempTable.values", "ErrorRecord$Frame.values",
                     "ErrorRecord.position", "ErrorRecord.values", "ExecutionPlan$Constant.cells",
                     "ExecutionPlan$Keyed.admitted", "ExecutionPlan$Load.content",
@@ -283,6 +291,8 @@ class PlanTypesAreDataTest {
                     "SqlSource$Table.storedTypes", "SqlType$Tagged$Slot.kind", "TestPlan$Verdict.arm")),
                     // (TestPlan.words, the plan's audience's words' name: gone 2026-11-21, item 3's S3)
             Map.entry("a name: an element's, a column's, a table's, an alias, a path", Set.of(
+                    // a printed side's columns: a row's cell and a sort's keys (step 8, part A, 2026-11-30)
+                    "PrintedSides$Ties.keys", "PureRelationText$RowPart$Cell.column",
                     "Appeal$Enums.enums", "Appeal$Enums.properties", "Appeal$Rows.classFqn",
                     "Appeal$Rows.mappingFqn", "Appeal$TempTable.name", "Appeal$Unlisted.simpleName", "Appeal.name",
                     "Assertion.listenerName", "EngineTextJudgment.name", "ExecutionPlan$Column.name",

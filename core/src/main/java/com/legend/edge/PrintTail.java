@@ -118,7 +118,7 @@ public sealed interface PrintTail permits PrintTail.Replace, PrintTail.Length, P
     /** {@code indexOf(part)} and {@code indexOf(part, from)}: {@code String.indexOf} ({@code CompiledSupport.indexOf}),
      *  a UTF-16 index, -1 where absent; a {@code from} out of range is clamped by Java, never an error, and is read as
      *  an int as legend-pure reads it ({@code from.intValue()}). */
-    record IndexOf(String part, @com.legend.base.Nullable Number from) implements PrintTail {
+    record IndexOf(String part, @com.legend.base.Nullable Long from) implements PrintTail {
         @Override
         public Object applied(String text) {
             return (long) (from == null ? text.indexOf(part) : text.indexOf(part, from.intValue()));
@@ -263,7 +263,7 @@ public sealed interface PrintTail permits PrintTail.Replace, PrintTail.Length, P
             if (id.equals(Declared.INDEX_OF_FROM)
                     && a.get(2) instanceof TypedCInteger from
                     && (from.value() instanceof Long || from.value() instanceof Integer)) {
-                return new IndexOf(s.value(), from.value());
+                return new IndexOf(s.value(), from.value().longValue());
             }
         }
         return null;

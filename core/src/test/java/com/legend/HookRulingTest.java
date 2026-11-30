@@ -858,9 +858,9 @@ class HookRulingTest {
         return out;
     }
 
-    /** A print record for the product's hearing to refuse: it reads none. */
-    private static com.legend.testexecutionplan.Extension anyPrint() {
-        return new com.legend.testexecutionplan.Extension() {
-        };
+    /** A print record for the product's hearing to refuse: it reads none, so none is given (a type of the test's own
+     *  that implemented the plan's extension would be a type a plan could hold, PlanTypesAreDataTest). */
+    private static com.legend.testexecutionplan.@com.legend.base.Nullable Extension anyPrint() {
+        return null;
     }
 }

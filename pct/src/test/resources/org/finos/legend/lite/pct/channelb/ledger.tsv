@@ -212,7 +212,7 @@ bigquery	Relation	meta::pure::functions::relation::tests::extend::testVariantCol
 # a regular expression with a non-literal pattern: the database has none -- channel A passes, no engine manifest for it (a true wire bug pinned since 2026-10-11)
 # an ORDER BY past a DISTINCT: BigQuery refuses a sort key the DISTINCT does not select (pinned since 2026-10-21)
 # 2026-11-24, B3 step 2b (the lift): the row's alias re-recorded (_tds3 -> _tds0), the verdict unmoved -- the failing statement is now the printed side's read before the body (measured by its warm lane on 9b1e194f)
-bigquery	Relation	meta::pure::functions::relation::tests::composition::testProjectDistinct	DataError: BigQueryException during runQuery ⏎ ORDER BY clause expression references _tds0.name which is not visible after SELECT DISTINCT
+bigquery	Relation	meta::pure::functions::relation::tests::composition::testProjectDistinct	.name which is not visible after SELECT DISTINCT
 # BigQuery has no Jaro-Winkler similarity
 bigquery	Unclassified	meta::pure::functions::string::tests::jaroWinklerSimilarity::testJaroWinklerSimilarityEqual	DialectCapability: JARO_WINKLER reached BigQuery: BigQuery has no Jaro-Winkler similarity
 bigquery	Unclassified	meta::pure::functions::string::tests::jaroWinklerSimilarity::testJaroWinklerSimilarityNotEqual	DialectCapability: JARO_WINKLER reached BigQuery: BigQuery has no Jaro-Winkler similarity
@@ -227,15 +227,16 @@ databricks	Essential	meta::pure::functions::date::tests::testAdjustByHoursBigNum
 # a decimal literal past Databricks' DECIMAL (38 digits of precision)
 # 2026-11-17 (Phase 5b, register S20 built; round 76): databricks testComplexPow PASSES and leaves -- its literal is the double, so the judge no longer writes a 47-digit decimal
 # a DISTINCT relation's sort key Spark cannot resolve after the DISTINCT (an unresolved column, sqlState 42703) -- channel A and the engine's Databricks manifest both pass it (true wire bugs pinned since 2026-10-12)
+# 2026-11-30 (the edition program's step 8, part A; the lanes' round on 183d32082): the 8 databricks rows below and bigquery's testProjectDistinct no longer quote lite's own table alias (`_tds0` until now, `_tds2`/`_tds3` at 183d32082: the print rule plans the printed table as any side, so the failing statement's aliases are numbered afresh); each row keeps the column and the database's words, which do not move with lite's planning. Verdicts unmoved
 # 2026-11-24, B3 step 2b (the lift): 8 databricks Relation rows' texts re-recorded, the verdicts unmoved -- the failing statement is now the printed side's read before the body, whose table alias is `_tds0` where the body's own statement named it `_tds2`/`_tds3` (the same UNRESOLVED_COLUMN: Databricks cannot ORDER BY the FROM alias after DISTINCT; measured by its warm lane on 9b1e194f)
-databricks	Relation	meta::pure::functions::relation::tests::distinct::testDistinctSingle	[UNRESOLVED_COLUMN.WITH_SUGGESTION] A column, variable, or function parameter with name `_tds0`.`val` cannot be resolved.
-databricks	Relation	meta::pure::functions::relation::tests::distinct::testDistinctSingle_MultipleExpressions	[UNRESOLVED_COLUMN.WITH_SUGGESTION] A column, variable, or function parameter with name `_tds0`.`val` cannot be resolved.
-databricks	Relation	meta::pure::functions::relation::tests::distinct::testDistinctMultiple	[UNRESOLVED_COLUMN.WITH_SUGGESTION] A column, variable, or function parameter with name `_tds0`.`val` cannot be resolved.
-databricks	Relation	meta::pure::functions::relation::tests::distinct::testDistinctMultiple_MultipleExpressions	[UNRESOLVED_COLUMN.WITH_SUGGESTION] A column, variable, or function parameter with name `_tds0`.`val` cannot be resolved.
-databricks	Relation	meta::pure::functions::relation::tests::distinct::testDistinctAll	[UNRESOLVED_COLUMN.WITH_SUGGESTION] A column, variable, or function parameter with name `_tds0`.`val` cannot be resolved.
-databricks	Relation	meta::pure::functions::relation::tests::distinct::testDistinctAll_MultipleExpressions	[UNRESOLVED_COLUMN.WITH_SUGGESTION] A column, variable, or function parameter with name `_tds0`.`val` cannot be resolved.
-databricks	Relation	meta::pure::functions::relation::tests::composition::test_GroupBy_Distinct	[UNRESOLVED_COLUMN.WITH_SUGGESTION] A column, variable, or function parameter with name `_tds0`.`str` cannot be resolved.
-databricks	Relation	meta::pure::functions::relation::tests::composition::testProjectDistinct	[UNRESOLVED_COLUMN.WITH_SUGGESTION] A column, variable, or function parameter with name `_tds0`.`id` cannot be resolved.
+databricks	Relation	meta::pure::functions::relation::tests::distinct::testDistinctSingle	`.`val` cannot be resolved.
+databricks	Relation	meta::pure::functions::relation::tests::distinct::testDistinctSingle_MultipleExpressions	`.`val` cannot be resolved.
+databricks	Relation	meta::pure::functions::relation::tests::distinct::testDistinctMultiple	`.`val` cannot be resolved.
+databricks	Relation	meta::pure::functions::relation::tests::distinct::testDistinctMultiple_MultipleExpressions	`.`val` cannot be resolved.
+databricks	Relation	meta::pure::functions::relation::tests::distinct::testDistinctAll	`.`val` cannot be resolved.
+databricks	Relation	meta::pure::functions::relation::tests::distinct::testDistinctAll_MultipleExpressions	`.`val` cannot be resolved.
+databricks	Relation	meta::pure::functions::relation::tests::composition::test_GroupBy_Distinct	`.`str` cannot be resolved.
+databricks	Relation	meta::pure::functions::relation::tests::composition::testProjectDistinct	`.`id` cannot be resolved.
 
 # 2026-11-11, the user's ruling on round 34 ("I guess refuse for now and put this on feature list for after total
 # separation complete"): refused, never cut (S181): the lane's database keeps 6 digits of a second; pending the

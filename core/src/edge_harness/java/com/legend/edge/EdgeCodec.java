@@ -127,7 +127,7 @@ public final class EdgeCodec implements ExtensionCodec {
                 case PrintTail.IndexOf i -> {
                     so.put("step", "indexOf");
                     so.put("part", i.part());
-                    so.put("from", i.from() == null ? null : i.from().longValue());
+                    so.put("from", i.from());
                 }
                 case PrintTail.Split sp -> {
                     so.put("step", "split");
