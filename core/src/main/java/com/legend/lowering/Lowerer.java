@@ -4755,12 +4755,9 @@ public final class Lowerer {
         // (an empty cell as TDSNull), the texts its first argument (Scalars.rowCellTexts). Until 2026-11-30 this path
         // asked the door's table itself, the one rule picked outside that one place (the top-down audit of step 8's
         // part A, finding 6; the user: "we have to fix this Properly")
-        List<SqlExpr> texts = new ArrayList<>(tc.elements().size());
-        for (TypedSpec e : tc.elements()) {
-            texts.add(Fold.cellText(e.info().type(), scalar(e, columns)));
-        }
         List<SqlExpr> args = new ArrayList<>(n.args().size());
-        args.add(new SqlExpr.ArrayLit(texts));
+        // the collection lowered as the list it is (its one construction site), each cell by its own type's text
+        args.add(listLiteral(tc, e -> Fold.cellText(e.info().type(), scalar(e, columns))));
         for (int i = 1; i < n.args().size(); i++) {
             args.add(scalar(n.args().get(i), columns));
         }
