@@ -140,8 +140,44 @@ final class ArchitectureTest {
     private static final java.util.Set<String> TEST_RUNNER_LIBRARIES = java.util.Set.of("testexec", "test_plan",
             "testplan", "test");
 
-    /** The core's own classes (step 9's S6, 2026-11-30): {@code :core_jars}, the product's jars less the test runner's. */
-    private static final JavaClasses CORE_ONLY_CLASSES = importJars("legend.core.jars");
+    /** The core's own classes (step 9's S6, 2026-11-30): {@code :core_jars}, the product's jars less the test runner's,
+     *  as the classes of {@link #CORE_PROD_CLASSES} they hold -- picked out of that import by name, never imported a
+     *  second time (a second import of the whole product held twice the heap, and {@code :guardrails_edge}'s
+     *  GuardNamesExistTest ran out of it, the first run of S6) -- and, apart, the one core jar the product's do not
+     *  carry (the decision probe's, {@code :probe}, in the core's umbrella). */
+    private static final java.util.List<JavaClasses> CORE_ONLY_CLASSES = coreOnlyClasses();
+
+    private static java.util.List<JavaClasses> coreOnlyClasses() {
+        java.util.Set<String> inProduct = new java.util.HashSet<>();
+        java.util.List<java.util.jar.JarFile> beyond = new java.util.ArrayList<>();
+        try {
+            for (java.nio.file.Path jar : com.legend.testing.Runfile.listed("legend.core.jars")) {
+                java.util.jar.JarFile file = new java.util.jar.JarFile(jar.toFile());
+                java.util.List<String> names = file.stream().map(java.util.jar.JarEntry::getName)
+                        .filter(n -> n.endsWith(".class") && !n.endsWith("module-info.class"))
+                        .map(n -> n.substring(0, n.length() - ".class".length()).replace('/', '.')).toList();
+                if (names.stream().allMatch(CORE_PROD_CLASSES::contain)) {
+                    inProduct.addAll(names);
+                    file.close();
+                } else {
+                    beyond.add(file);
+                }
+            }
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+        java.util.List<JavaClasses> out = new java.util.ArrayList<>();
+        out.add(CORE_PROD_CLASSES.that(com.tngtech.archunit.base.DescribedPredicate.describe("in :core_jars",
+                (com.tngtech.archunit.core.domain.JavaClass c) -> inProduct.contains(c.getName()))));
+        if (!beyond.isEmpty()) {
+            out.add(new ClassFileImporter().importJars(beyond));
+        }
+        return java.util.List.copyOf(out);
+    }
+
+    private static boolean coreHolds(String className) {
+        return CORE_ONLY_CLASSES.stream().anyMatch(c -> c.contain(className));
+    }
 
     /** THE CORE REACHES NO TEST MACHINERY (step 9's S6, 2026-11-30; the plan's section 3): no class of the core's own jars
      *  depends on a class of the test runner -- the test planner, the test plan, the test run, the Pure test runner and
@@ -155,7 +191,7 @@ final class ArchitectureTest {
 
     @Test
     void theCoreReachesNoTestMachinery() {
-        CORE_REACHES_NO_TEST_MACHINERY.check(CORE_ONLY_CLASSES);
+        CORE_ONLY_CLASSES.forEach(CORE_REACHES_NO_TEST_MACHINERY::check);
     }
 
     /** The rule bites a planted reach ({@link PlantedTestMachineryReach}, a core-shaped class naming the test door). */
@@ -173,10 +209,11 @@ final class ArchitectureTest {
     @Test
     void theCoreJarsAreTheProductLessTheTestRunner() {
         java.util.List<String> missing = PRODUCT_LIBRARIES.entrySet().stream()
-                .filter(e -> !TEST_RUNNER_LIBRARIES.contains(e.getKey()) && !CORE_ONLY_CLASSES.contain(e.getValue()))
+                .filter(e -> !TEST_RUNNER_LIBRARIES.contains(e.getKey()) && !coreHolds(e.getValue()))
                 .map(e -> e.getKey() + " (" + e.getValue() + ")").sorted().toList();
         org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(), missing, "core libraries :core_jars lacks");
-        java.util.List<String> runner = CORE_ONLY_CLASSES.stream().map(com.tngtech.archunit.core.domain.JavaClass::getName)
+        java.util.List<String> runner = CORE_ONLY_CLASSES.stream().flatMap(JavaClasses::stream)
+                .map(com.tngtech.archunit.core.domain.JavaClass::getName)
                 .filter(n -> n.matches("com\\.legend\\.(test|testplan|testexec|testexecutionplan)\\..*")
                         || n.equals("com.legend.TestExecution") || n.equals("com.legend.ExecuteOptions"))
                 .sorted().toList();
