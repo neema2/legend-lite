@@ -1,0 +1,81 @@
+# SPIKE A, slice S4's final shape (never landed): the product's test targets carry core_tests_lib alone again; the
+# 64 files that need the test runner run in one target of their own; the edge's test library names what it uses.
+p = 'core/BUILD.bazel'
+s = open(p, encoding='utf-8').read()
+
+a = '''    runtime_deps = [
+        ":core_tests_lib",
+        ":core_runner_tests_lib",
+        ":drivers",
+    ],
+) for p in _CORE_TEST_PACKAGES]'''
+assert s.count(a) == 1
+s = s.replace(a, '''    runtime_deps = [
+        ":core_tests_lib",
+        ":drivers",
+    ],
+) for p in _CORE_TEST_PACKAGES]''')
+
+a = '''    select = ["--select-package=com.legend"] + ["--exclude-package=com.legend." + p for p in _CORE_TEST_PACKAGES],
+    exclude_tags = _CORE_TEST_EXCLUDED_TAGS,
+    runtime_deps = [
+        ":core_tests_lib",
+        ":core_runner_tests_lib",
+        ":drivers",
+    ],'''
+assert s.count(a) == 1
+s = s.replace(a, '''    select = ["--select-package=com.legend"] + ["--exclude-package=com.legend." + p for p in _CORE_TEST_PACKAGES],
+    exclude_tags = _CORE_TEST_EXCLUDED_TAGS,
+    runtime_deps = [
+        ":core_tests_lib",
+        ":drivers",
+    ],''')
+
+a = '''test_suite(
+    name = "core_tests",'''
+assert s.count(a) == 1
+s = s.replace(a, '''# SPIKE A: the tests that need the test runner, selected by class, so a product test never runs here
+junit_test(
+    name = "core_runner_tests",
+    memory_mb = 1024,
+    size = "large",
+    select = ["--select-class=" + src[len("src/test/java/"):-len(".java")].replace("/", ".")
+              for src in TEST_RUNNER_TEST_SRCS if src.endswith("Test.java")] +
+             ["--exclude-classname=" + c for p in _CORE_MANUAL_PROBES for c in _CORE_MANUAL_PROBES[p]],
+    exclude_tags = _CORE_TEST_EXCLUDED_TAGS,
+    runtime_deps = [
+        ":core_runner_tests_lib",
+        ":drivers",
+    ],
+)
+
+''' + a)
+
+a = '''        # legend-engine's service tests (D1.4, 2026-11-15: ServiceTestRunner moved to the edge)
+        ":edge_service_tests",
+        ":core",
+        ":test_backends",
+        ":test_cases",
+        "//arrow_ipc",
+        "//testing",
+        "//wasm:boundary",
+        "@maven_test//:com_tngtech_archunit_archunit",
+        "@h2//jar",
+        "@maven_test//:com_tngtech_archunit_archunit_junit5",
+        "@maven_test//:org_junit_jupiter_junit_jupiter",
+        "@maven_test//:org_junit_jupiter_junit_jupiter_api",
+        "@maven_test//:org_junit_jupiter_junit_jupiter_params",
+    ],
+)'''
+assert s.count(a) == 1
+s = s.replace(a, a.replace('''        ":test_cases",
+''', '''        ":test_cases",
+        ":test_program",
+        ":core_runner_tests_lib",
+''').replace('''        "@maven_test//:org_junit_jupiter_junit_jupiter_params",
+    ],
+)''', '''        "@maven_test//:org_junit_jupiter_junit_jupiter_params",
+    ] + _TEST_MACHINERY,
+)'''))
+open(p, 'w', encoding='utf-8').write(s)
+print('ok')

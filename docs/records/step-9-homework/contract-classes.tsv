@@ -1,0 +1,241 @@
+com.legend.Compiler	com.legend.test.PureTestRunner com.legend.testplan.BodyDriver com.legend.testplan.GeneratedTestData com.legend.testplan.TestPlanner
+com.legend.TypedQuery	com.legend.TestExecution com.legend.test.Audience com.legend.testplan.AssertBranch com.legend.testplan.BodyClass com.legend.testplan.BodyDriver com.legend.testplan.BodyKinds com.legend.testplan.DatabaseAsserts com.legend.testplan.GeneratedTestData com.legend.testplan.HostAsserts com.legend.testplan.TestDoor com.legend.testplan.TestKinds com.legend.testplan.TestPlanner
+com.legend.base.Attribution	com.legend.testexec.CanonicalDivergence
+com.legend.base.DataSize	com.legend.testplan.TestKinds
+com.legend.base.Nullable	com.legend.TestExecution com.legend.test.PureTestRunner com.legend.test.TestObserver com.legend.testexec.AssertErrorRuns com.legend.testexec.AssertRecords com.legend.testexec.AssertRuns com.legend.testexec.BodyRun com.legend.testexec.CanonicalDivergence com.legend.testexec.CanonicalForm com.legend.testexec.EdgeHearing com.legend.testexec.EdgeRun com.legend.testexec.Equality com.legend.testexec.HostJudgments com.legend.testexec.IsolatedRun com.legend.testexec.LiteWords com.legend.testexec.NoEdgeRun com.legend.testexec.PureAsserts com.legend.testexec.RootLoops com.legend.testexec.SideShapes com.legend.testexec.TdsCompare com.legend.testexec.TestRun com.legend.testexec.TestRunner com.legend.testexecutionplan.AssertListener com.legend.testexecutionplan.Assertion com.legend.testexecutionplan.ExtensionCodec com.legend.testexecutionplan.Failure com.legend.testexecutionplan.HostJudgment com.legend.testexecutionplan.JsonGrammar com.legend.testexecutionplan.JudgeJson com.legend.testexecutionplan.KeyTree com.legend.testexecutionplan.RootLoop com.legend.testexecutionplan.TestPlan com.legend.testexecutionplan.TestPlanJson com.legend.testexecutionplan.TypedSide com.legend.testexecutionplan.Verdicts com.legend.testplan.AssertBranch com.legend.testplan.AssertErrorNative com.legend.testplan.AssertVerdicts com.legend.testplan.BodyClass com.legend.testplan.BodyDriver com.legend.testplan.BodyKinds com.legend.testplan.DatabaseAsserts com.legend.testplan.DatabaseJudge com.legend.testplan.EngineTestText com.legend.testplan.EngineTextGates com.legend.testplan.EngineTextPlanning com.legend.testplan.GeneratedTestData com.legend.testplan.HostAsserts com.legend.testplan.HostJudge com.legend.testplan.HostSides com.legend.testplan.JudgePlans com.legend.testplan.JudgmentFacts com.legend.testplan.LiteralFold com.legend.testplan.Seeds com.legend.testplan.TestDoor com.legend.testplan.TestPlanner com.legend.testplan.TextCollector com.legend.testplan.VerdictArm com.legend.testplan.VerdictBatch
+com.legend.base.RunScope	com.legend.testexec.IsolatedRun com.legend.testexec.TestRunner com.legend.testplan.TestPlanner
+com.legend.builtin.Comparisons	com.legend.testplan.AssertVerdicts com.legend.testplan.BodyClass
+com.legend.builtin.NativeFn	com.legend.testplan.AssertVerdicts com.legend.testplan.BodyClass com.legend.testplan.BodyDriver com.legend.testplan.BodyKinds com.legend.testplan.DatabaseJudge com.legend.testplan.EffectPlanner com.legend.testplan.ElementConsumption com.legend.testplan.HostAsserts com.legend.testplan.HostJudge com.legend.testplan.Seeds com.legend.testplan.TestKinds
+com.legend.builtin.Pure	com.legend.testplan.AssertVerdicts com.legend.testplan.EffectPlanner
+com.legend.builtin.Subsumed	com.legend.testplan.ElementConsumption
+com.legend.builtin.SystemMetamodel	com.legend.testplan.BodyClass
+com.legend.compiler.element.EqualityKeys	com.legend.testplan.AssertVerdicts com.legend.testplan.DatabaseJudge com.legend.testplan.HostJudge com.legend.testplan.JudgmentFacts
+com.legend.compiler.element.ModelContext	com.legend.test.PureTestRunner com.legend.testplan.AssertVerdicts com.legend.testplan.BodyClass com.legend.testplan.BodyDriver com.legend.testplan.DatabaseJudge com.legend.testplan.EffectPlanner com.legend.testplan.ElementConsumption com.legend.testplan.EngineTextPlanning com.legend.testplan.GeneratedTestData com.legend.testplan.HostJudge com.legend.testplan.JudgmentFacts com.legend.testplan.SeedSqlForms com.legend.testplan.Seeds
+com.legend.compiler.element.Property	com.legend.testplan.JudgmentFacts
+com.legend.compiler.element.StoreCompiler	com.legend.testplan.EffectPlanner
+com.legend.compiler.element.Temporal	com.legend.testplan.BodyClass
+com.legend.compiler.element.TypedClass	com.legend.testplan.JudgmentFacts
+com.legend.compiler.element.TypedEnum	com.legend.testplan.JudgmentFacts
+com.legend.compiler.element.TypedFunction	com.legend.testplan.AssertVerdicts com.legend.testplan.BodyClass com.legend.testplan.BodyDriver com.legend.testplan.BodyKinds com.legend.testplan.DatabaseAsserts com.legend.testplan.EffectPlanner com.legend.testplan.ElementConsumption com.legend.testplan.HostAsserts com.legend.testplan.HostJudge com.legend.testplan.JudgePlans com.legend.testplan.SeedSqlForms com.legend.testplan.Seeds com.legend.testplan.TestKinds
+com.legend.compiler.element.TypedParameter	com.legend.testplan.ElementConsumption
+com.legend.compiler.element.type.ExprType	com.legend.testplan.AssertVerdicts com.legend.testplan.BodyClass com.legend.testplan.BodyDriver com.legend.testplan.DatabaseJudge com.legend.testplan.ElementConsumption com.legend.testplan.HostJudge com.legend.testplan.JudgePlans com.legend.testplan.JudgmentFacts com.legend.testplan.LiteralFold com.legend.testplan.TestKinds com.legend.testplan.VerdictArm
+com.legend.compiler.element.type.Multiplicity	com.legend.testplan.AssertVerdicts com.legend.testplan.DatabaseJudge com.legend.testplan.HostSideBatching com.legend.testplan.JudgePlans
+com.legend.compiler.element.type.PlatformTypes	com.legend.testplan.AssertVerdicts com.legend.testplan.BodyClass com.legend.testplan.DatabaseJudge com.legend.testplan.HostJudge com.legend.testplan.JudgePlans com.legend.testplan.JudgmentFacts
+com.legend.compiler.element.type.Type	com.legend.testplan.AssertVerdicts com.legend.testplan.BodyClass com.legend.testplan.BodyDriver com.legend.testplan.DatabaseJudge com.legend.testplan.EffectPlanner com.legend.testplan.ElementConsumption com.legend.testplan.HostSideBatching com.legend.testplan.JudgePlans com.legend.testplan.JudgmentFacts com.legend.testplan.LiteralFold com.legend.testplan.TestKinds com.legend.testplan.VerdictBatch
+com.legend.compiler.spec.AssertLift	com.legend.testplan.TestPlanner
+com.legend.compiler.spec.AssertMessages	com.legend.testplan.AssertBranch com.legend.testplan.AssertVerdicts com.legend.testplan.BodyDriver
+com.legend.compiler.spec.CompiledFunction	com.legend.testplan.BodyClass com.legend.testplan.BodyDriver com.legend.testplan.ElementConsumption
+com.legend.compiler.spec.CrossTypeComparisons	com.legend.testplan.TestPlanner
+com.legend.compiler.spec.ExecuteChainAssembly	com.legend.testplan.AssertVerdicts
+com.legend.compiler.spec.GeneratorSplice	com.legend.testplan.GeneratedTestData
+com.legend.compiler.spec.LineageTreeLines	com.legend.testplan.AssertVerdicts
+com.legend.compiler.spec.NativeDispatch	com.legend.testplan.BodyDriver
+com.legend.compiler.spec.OrderView	com.legend.testplan.AssertVerdicts com.legend.testplan.DatabaseJudge com.legend.testplan.HostJudge
+com.legend.compiler.spec.OrderedAsserts	com.legend.testplan.BodyDriver com.legend.testplan.TestPlanner
+com.legend.compiler.spec.RelationCountAsserts	com.legend.testplan.TestPlanner
+com.legend.compiler.spec.ResultEnvelopeSplice	com.legend.testplan.BodyClass com.legend.testplan.BodyDriver
+com.legend.compiler.spec.SpecCompiler	com.legend.testplan.AssertBranch com.legend.testplan.AssertVerdicts com.legend.testplan.BodyClass com.legend.testplan.BodyDriver com.legend.testplan.DatabaseAsserts com.legend.testplan.DatabaseJudge com.legend.testplan.ElementConsumption com.legend.testplan.EngineTestText com.legend.testplan.EngineTextGates com.legend.testplan.EngineTextPlanning com.legend.testplan.HostAsserts com.legend.testplan.HostJudge com.legend.testplan.HostSides com.legend.testplan.JudgePlans com.legend.testplan.TextAsk com.legend.testplan.TextCollector com.legend.testplan.VerdictArm
+com.legend.compiler.spec.StatementEffects	com.legend.testplan.AssertVerdicts com.legend.testplan.BodyClass com.legend.testplan.BodyDriver com.legend.testplan.BodyKinds com.legend.testplan.DatabaseAsserts com.legend.testplan.TestKinds
+com.legend.compiler.spec.UserCallInliner	com.legend.testplan.AssertVerdicts com.legend.testplan.Seeds com.legend.testplan.TestKinds
+com.legend.compiler.spec.VerdictQueries	com.legend.testplan.AssertVerdicts com.legend.testplan.DatabaseJudge com.legend.testplan.HostJudge
+com.legend.compiler.spec.VerdictRoutes	com.legend.testplan.BodyDriver
+com.legend.compiler.spec.typed.Calls	com.legend.testplan.AssertVerdicts com.legend.testplan.DatabaseJudge com.legend.testplan.HostAsserts com.legend.testplan.HostJudge
+com.legend.compiler.spec.typed.ExecutionContext	com.legend.testplan.BodyDriver com.legend.testplan.EffectPlanner com.legend.testplan.EngineTextPlanning com.legend.testplan.Seeds
+com.legend.compiler.spec.typed.FreeVars	com.legend.testplan.BodyClass com.legend.testplan.TestKinds
+com.legend.compiler.spec.typed.Lets	com.legend.testplan.AssertVerdicts com.legend.testplan.BodyClass com.legend.testplan.BodyDriver com.legend.testplan.DatabaseAsserts com.legend.testplan.EffectPlanner com.legend.testplan.HostAsserts com.legend.testplan.HostJudge com.legend.testplan.Seeds
+com.legend.compiler.spec.typed.Literals	com.legend.testplan.AssertErrorNative com.legend.testplan.BodyClass com.legend.testplan.BodyDriver com.legend.testplan.DatabaseJudge com.legend.testplan.Seeds com.legend.testplan.TestKinds
+com.legend.compiler.spec.typed.StoreElementIdentity	com.legend.testplan.EffectPlanner
+com.legend.compiler.spec.typed.TypedCBoolean	com.legend.testplan.AssertBranch com.legend.testplan.BodyClass com.legend.testplan.BodyDriver com.legend.testplan.DatabaseJudge com.legend.testplan.HostJudge com.legend.testplan.LiteralFold
+com.legend.compiler.spec.typed.TypedCFloat	com.legend.testplan.HostJudge
+com.legend.compiler.spec.typed.TypedCInteger	com.legend.testplan.AssertErrorNative com.legend.testplan.AssertVerdicts com.legend.testplan.EffectPlanner com.legend.testplan.HostJudge
+com.legend.compiler.spec.typed.TypedCString	com.legend.testplan.AssertErrorNative com.legend.testplan.AssertVerdicts com.legend.testplan.BodyClass com.legend.testplan.EffectPlanner com.legend.testplan.HostJudge com.legend.testplan.LiteralFold com.legend.testplan.SeedSqlForms com.legend.testplan.Seeds
+com.legend.compiler.spec.typed.TypedCast	com.legend.testplan.AssertVerdicts com.legend.testplan.HostJudge
+com.legend.compiler.spec.typed.TypedCatalogGrid	com.legend.testplan.BodyClass
+com.legend.compiler.spec.typed.TypedCollection	com.legend.testplan.AssertBranch com.legend.testplan.AssertErrorNative com.legend.testplan.AssertVerdicts com.legend.testplan.EffectPlanner com.legend.testplan.SeedSqlForms com.legend.testplan.Seeds
+com.legend.compiler.spec.typed.TypedCopyInstance	com.legend.testplan.BodyClass
+com.legend.compiler.spec.typed.TypedCsvCensus	com.legend.testplan.BodyClass com.legend.testplan.GeneratedTestData
+com.legend.compiler.spec.typed.TypedDistinct	com.legend.testplan.AssertVerdicts
+com.legend.compiler.spec.typed.TypedDrop	com.legend.testplan.AssertVerdicts
+com.legend.compiler.spec.typed.TypedFilter	com.legend.testplan.AssertVerdicts
+com.legend.compiler.spec.typed.TypedFrom	com.legend.testplan.AssertVerdicts com.legend.testplan.BodyClass com.legend.testplan.BodyDriver com.legend.testplan.ElementConsumption com.legend.testplan.Seeds com.legend.testplan.TestKinds
+com.legend.compiler.spec.typed.TypedGetAll	com.legend.testplan.BodyClass
+com.legend.compiler.spec.typed.TypedGraphFetch	com.legend.testplan.BodyClass
+com.legend.compiler.spec.typed.TypedIf	com.legend.testplan.AssertBranch com.legend.testplan.AssertVerdicts
+com.legend.compiler.spec.typed.TypedJsonAccess	com.legend.testplan.BodyDriver
+com.legend.compiler.spec.typed.TypedJsonResult	com.legend.testplan.BodyDriver
+com.legend.compiler.spec.typed.TypedLambda	com.legend.testplan.AssertErrorNative com.legend.testplan.AssertVerdicts com.legend.testplan.BodyClass com.legend.testplan.DatabaseJudge com.legend.testplan.HostAsserts com.legend.testplan.HostJudge com.legend.testplan.Seeds com.legend.testplan.TestKinds com.legend.testplan.VerdictArm
+com.legend.compiler.spec.typed.TypedLet	com.legend.testplan.AssertVerdicts com.legend.testplan.BodyClass com.legend.testplan.BodyDriver com.legend.testplan.BodyKinds com.legend.testplan.DatabaseAsserts com.legend.testplan.ElementConsumption com.legend.testplan.GeneratedTestData com.legend.testplan.HostAsserts com.legend.testplan.TestKinds
+com.legend.compiler.spec.typed.TypedLimit	com.legend.testplan.AssertVerdicts
+com.legend.compiler.spec.typed.TypedMap	com.legend.testplan.AssertVerdicts com.legend.testplan.BodyClass com.legend.testplan.BodyKinds com.legend.testplan.Seeds com.legend.testplan.TestKinds
+com.legend.compiler.spec.typed.TypedNativeCall	com.legend.testplan.AssertErrorNative com.legend.testplan.AssertVerdicts com.legend.testplan.BodyClass com.legend.testplan.BodyDriver com.legend.testplan.BodyKinds com.legend.testplan.DatabaseAsserts com.legend.testplan.EffectPlanner com.legend.testplan.ElementConsumption com.legend.testplan.HostAsserts com.legend.testplan.HostJudge com.legend.testplan.JudgePlans com.legend.testplan.SeedSqlForms com.legend.testplan.Seeds com.legend.testplan.TestKinds
+com.legend.compiler.spec.typed.TypedNavigate	com.legend.testplan.AssertVerdicts
+com.legend.compiler.spec.typed.TypedNewInstance	com.legend.testplan.AssertVerdicts com.legend.testplan.BodyClass com.legend.testplan.EffectPlanner
+com.legend.compiler.spec.typed.TypedPackageableRef	com.legend.testplan.AssertVerdicts com.legend.testplan.BodyClass com.legend.testplan.EffectPlanner com.legend.testplan.GeneratedTestData com.legend.testplan.SeedSqlForms com.legend.testplan.Seeds
+com.legend.compiler.spec.typed.TypedPlannedValue	com.legend.testplan.BodyClass
+com.legend.compiler.spec.typed.TypedProject	com.legend.testplan.AssertVerdicts
+com.legend.compiler.spec.typed.TypedPropertyAccess	com.legend.testplan.AssertVerdicts com.legend.testplan.BodyClass com.legend.testplan.BodyDriver com.legend.testplan.GeneratedTestData com.legend.testplan.HostJudge
+com.legend.compiler.spec.typed.TypedRawSqlRelation	com.legend.testplan.BodyClass
+com.legend.compiler.spec.typed.TypedRename	com.legend.testplan.AssertVerdicts
+com.legend.compiler.spec.typed.TypedSelect	com.legend.testplan.AssertVerdicts
+com.legend.compiler.spec.typed.TypedSerialize	com.legend.testplan.BodyClass
+com.legend.compiler.spec.typed.TypedSerializeGraph	com.legend.testplan.BodyClass
+com.legend.compiler.spec.typed.TypedSlice	com.legend.testplan.AssertVerdicts
+com.legend.compiler.spec.typed.TypedSort	com.legend.testplan.AssertVerdicts
+com.legend.compiler.spec.typed.TypedSortBy	com.legend.testplan.AssertVerdicts
+com.legend.compiler.spec.typed.TypedSpec	com.legend.testplan.AssertBranch com.legend.testplan.AssertErrorNative com.legend.testplan.AssertVerdicts com.legend.testplan.BodyClass com.legend.testplan.BodyDriver com.legend.testplan.DatabaseAsserts com.legend.testplan.DatabaseJudge com.legend.testplan.EffectPlanner com.legend.testplan.ElementConsumption com.legend.testplan.EngineTestText com.legend.testplan.EngineTextGates com.legend.testplan.EngineTextPlanning com.legend.testplan.GeneratedTestData com.legend.testplan.HostAsserts com.legend.testplan.HostJudge com.legend.testplan.HostSides com.legend.testplan.JudgePlans com.legend.testplan.JudgmentFacts com.legend.testplan.LiteralFold com.legend.testplan.SeedSqlForms com.legend.testplan.Seeds com.legend.testplan.TestKinds com.legend.testplan.TextAsk com.legend.testplan.TextCollector com.legend.testplan.VerdictArm
+com.legend.compiler.spec.typed.TypedTableReference	com.legend.testplan.BodyClass
+com.legend.compiler.spec.typed.TypedTestDataGen	com.legend.testplan.BodyClass com.legend.testplan.GeneratedTestData
+com.legend.compiler.spec.typed.TypedTypeRef	com.legend.testplan.AssertVerdicts
+com.legend.compiler.spec.typed.TypedUserCall	com.legend.testplan.AssertVerdicts com.legend.testplan.BodyClass com.legend.testplan.BodyDriver com.legend.testplan.DatabaseAsserts com.legend.testplan.ElementConsumption com.legend.testplan.JudgePlans
+com.legend.compiler.spec.typed.TypedVariable	com.legend.testplan.AssertVerdicts com.legend.testplan.BodyClass com.legend.testplan.BodyKinds com.legend.testplan.ElementConsumption com.legend.testplan.GeneratedTestData com.legend.testplan.HostJudge com.legend.testplan.Seeds
+com.legend.compiler.spec.typed.VariantEquality	com.legend.testplan.HostSides com.legend.testplan.JudgmentFacts
+com.legend.database.Databases	com.legend.testplan.EffectPlanner com.legend.testplan.TestKinds
+com.legend.database.PlanStyle	com.legend.ExecuteOptions com.legend.testplan.BodyDriver com.legend.testplan.EngineTextGates com.legend.testplan.EngineTextPlanning com.legend.testplan.GeneratedTestData com.legend.testplan.JudgePlans com.legend.testplan.PlanningOptions com.legend.testplan.SeedSqlForms com.legend.testplan.Seeds com.legend.testplan.TestDoor com.legend.testplan.TestPlanner
+com.legend.database.Target	com.legend.testplan.BodyDriver com.legend.testplan.JudgePlans com.legend.testplan.TestPlanner
+com.legend.diagnostics.Census	com.legend.testexec.CanonicalDivergence com.legend.testexec.RootLoops com.legend.testexec.TestRunner com.legend.testplan.AssertVerdicts com.legend.testplan.HostAsserts com.legend.testplan.TestPlanner com.legend.testplan.VerdictBatch
+com.legend.diagnostics.Diagnostics	com.legend.testexec.RootLoops com.legend.testplan.AssertVerdicts com.legend.testplan.DatabaseAsserts com.legend.testplan.HostAsserts com.legend.testplan.TestPlanner
+com.legend.diagnostics.VerdictCensus	com.legend.testexec.AssertRuns com.legend.testexec.DatabaseVerdicts com.legend.testexec.HostJudgments com.legend.testexec.RootLoops com.legend.testplan.AssertVerdicts com.legend.testplan.DatabaseJudge
+com.legend.error.AssertFailed	com.legend.testexec.AssertErrorRuns com.legend.testexec.AssertRecords com.legend.testexec.AssertRuns com.legend.testexec.DatabaseVerdicts com.legend.testexec.HostJudgments com.legend.testexec.IsolatedRun com.legend.testexec.RootLoops com.legend.testexecutionplan.Failures com.legend.testexecutionplan.Verdicts com.legend.testplan.DatabaseJudge
+com.legend.error.AssertKind	com.legend.testexec.AssertRecords com.legend.testexec.HostJudgments com.legend.testexec.LiteWords com.legend.testexec.RootLoops com.legend.testexecutionplan.Failure com.legend.testexecutionplan.HostJson com.legend.testexecutionplan.HostJudgment com.legend.testexecutionplan.RootLoop com.legend.testplan.AssertVerdicts com.legend.testplan.DatabaseJudge
+com.legend.error.CompileKind	com.legend.testexecutionplan.Failure com.legend.testexecutionplan.Failures com.legend.testexecutionplan.HostJson
+com.legend.error.DataError	com.legend.testexec.AssertErrorRuns com.legend.testexec.RootLoops com.legend.testexec.TestRun com.legend.testexec.TestRunner com.legend.testexecutionplan.Failures com.legend.testplan.TestKinds
+com.legend.error.ErrorCode	com.legend.testexecutionplan.Failure com.legend.testexecutionplan.HostJson com.legend.testexecutionplan.HostJudgment
+com.legend.error.ErrorKind	com.legend.testexecutionplan.Failure com.legend.testexecutionplan.HostJson
+com.legend.error.ErrorRecord	com.legend.testexec.AssertRecords com.legend.testexec.HostJudgments com.legend.testexec.IsolatedRun com.legend.testexec.LiteWords com.legend.testexecutionplan.Failure com.legend.testexecutionplan.Failures com.legend.testexecutionplan.HostJson com.legend.testexecutionplan.HostJudgment com.legend.testexecutionplan.RootLoop com.legend.testexecutionplan.Verdicts com.legend.testplan.DatabaseJudge com.legend.testplan.HostJudge com.legend.testplan.VerdictArm
+com.legend.error.FrameKind	com.legend.testexec.AssertRecords com.legend.testexecutionplan.HostJson
+com.legend.error.IslandSyntaxException	com.legend.testexecutionplan.Failures
+com.legend.error.LegendCompileException	com.legend.testexecutionplan.Failure com.legend.testexecutionplan.Failures com.legend.testexecutionplan.HostJson
+com.legend.error.LegendError	com.legend.testexecutionplan.Failures
+com.legend.error.MappingResolutionException	com.legend.testexecutionplan.Failures
+com.legend.error.ModelException	com.legend.testexec.TestRun com.legend.testexecutionplan.Failures
+com.legend.error.NotImplementedException	com.legend.testexec.AssertErrorRuns com.legend.testexec.HostJudgments com.legend.testexec.LiteWords com.legend.testexec.NoEdgeRun com.legend.testexec.PureAsserts com.legend.testexec.RootLoops com.legend.testexec.TestRunner com.legend.testexecutionplan.Failures com.legend.testexecutionplan.NoEdge com.legend.testexecutionplan.Verdicts com.legend.testplan.AssertErrorNative com.legend.testplan.AssertVerdicts com.legend.testplan.BodyDriver com.legend.testplan.DatabaseJudge com.legend.testplan.EffectPlanner com.legend.testplan.GeneratedTestData com.legend.testplan.HostSides com.legend.testplan.JudgePlans com.legend.testplan.TestKinds com.legend.testplan.TestPlanner com.legend.testplan.VerdictBatch
+com.legend.error.RawSqlRefusal	com.legend.testexecutionplan.Failures
+com.legend.error.ResolutionException	com.legend.testexecutionplan.Failures
+com.legend.error.SchemaInvariantException	com.legend.testexecutionplan.Failures
+com.legend.error.TypeInferenceException	com.legend.testexecutionplan.Failures
+com.legend.error.WalledBodyException	com.legend.testexecutionplan.Failures
+com.legend.exec.PlanParameters	com.legend.testexec.TestRun
+com.legend.exec.PlanRunner	com.legend.testexec.BodyRun com.legend.testexec.HostSideShapes com.legend.testexec.RootLoops com.legend.testexec.SideReader com.legend.testexec.SideShapes com.legend.testexec.TestRun com.legend.testexec.TestRunner
+com.legend.exec.PlanSessions	com.legend.testexec.TestRun com.legend.testexec.TestRunner
+com.legend.exec.ProgramRunner	com.legend.testexec.TestRun com.legend.testexec.TestRunner
+com.legend.exec.RaisedErrors	com.legend.testexec.AssertErrorRuns com.legend.testexec.TestRun
+com.legend.exec.SessionSource	com.legend.TestExecution com.legend.testexec.IsolatedRun com.legend.testexec.TestRunner
+com.legend.exec.Sessions	com.legend.TestExecution com.legend.test.PureTestRunner com.legend.test.TestObserver com.legend.testexec.EdgeHearing com.legend.testexec.IsolatedRun com.legend.testexec.NoEdgeRun com.legend.testexec.TestRunner
+com.legend.exec.StatementOrigin	com.legend.TestExecution com.legend.testexec.TestRun com.legend.testexec.TestRunner
+com.legend.exec.SystemDatabase	com.legend.testexec.EdgeHearing com.legend.testexec.NoEdgeRun com.legend.testexec.TestRunner
+com.legend.exec.WireTypes	com.legend.testexec.SideShapes
+com.legend.executionplan.ColumnFacts	com.legend.testplan.JudgePlans
+com.legend.executionplan.DataRef	com.legend.testplan.EffectPlanner com.legend.testplan.TestKinds
+com.legend.executionplan.DataStores	com.legend.ExecuteOptions com.legend.testexec.TestRun com.legend.testexec.TestRunner com.legend.testplan.PlanningOptions com.legend.testplan.TestDoor com.legend.testplan.TestKinds
+com.legend.executionplan.DatabaseType	com.legend.testplan.BodyDriver
+com.legend.executionplan.ExecutionPlan	com.legend.testexec.EdgeHearing com.legend.testexec.NoEdgeRun com.legend.testexec.SideShapes com.legend.testexec.SizeRefusal com.legend.testexec.TestRun com.legend.testexec.TestRunner com.legend.testexecutionplan.Column com.legend.testexecutionplan.Edge com.legend.testexecutionplan.HostJson com.legend.testexecutionplan.NoEdge com.legend.testexecutionplan.SideShape com.legend.testexecutionplan.TestPlan com.legend.testexecutionplan.TestPlanJson com.legend.testplan.BodyDriver com.legend.testplan.DatabaseAsserts com.legend.testplan.DatabaseJudge com.legend.testplan.EffectPlanner com.legend.testplan.EngineTextPlanning com.legend.testplan.HostAsserts com.legend.testplan.HostSideBatching com.legend.testplan.HostSides com.legend.testplan.JudgePlans com.legend.testplan.TestDoor com.legend.testplan.TestKinds com.legend.testplan.VerdictBatch
+com.legend.executionplan.Operand	com.legend.testexec.SizeRefusal
+com.legend.executionplan.PlanJson	com.legend.testexecutionplan.TestPlanJson
+com.legend.executionplan.PlannedSql	com.legend.testexecutionplan.TestPlan
+com.legend.json.Json	com.legend.testexec.SideShapes com.legend.testexecutionplan.ExtensionCodec com.legend.testexecutionplan.HostJson com.legend.testexecutionplan.JudgeJson com.legend.testexecutionplan.RecordJson com.legend.testexecutionplan.TestPlanJson
+com.legend.lowering.CanonRider	com.legend.testplan.BodyDriver com.legend.testplan.DatabaseJudge
+com.legend.lowering.CanonicalRenderSql	com.legend.testplan.DatabaseJudge
+com.legend.lowering.DateTimeTexts	com.legend.testplan.PlanStyleFacets
+com.legend.lowering.HostSideBatch	com.legend.testplan.HostSideBatching
+com.legend.lowering.KeyedPivot	com.legend.testplan.JudgePlans
+com.legend.lowering.ListTexts	com.legend.testplan.PlanStyleFacets
+com.legend.lowering.LiteralSpelling	com.legend.testplan.EngineTextPlanning
+com.legend.lowering.LoweringForms	com.legend.testplan.PlanStyleFacets
+com.legend.lowering.PureOnlyTexts	com.legend.testplan.PlanStyleFacets
+com.legend.lowering.ResultEnvelopes	com.legend.testplan.PlanStyleFacets
+com.legend.lowering.SideEqualities	com.legend.testplan.AssertVerdicts com.legend.testplan.DatabaseJudge com.legend.testplan.JudgmentFacts
+com.legend.lowering.TypedRows	com.legend.testplan.HostSideBatching com.legend.testplan.JudgePlans
+com.legend.lowering.VerdictSql	com.legend.testplan.AssertVerdicts com.legend.testplan.BodyDriver com.legend.testplan.DatabaseAsserts com.legend.testplan.DatabaseJudge com.legend.testplan.HostSideBatching com.legend.testplan.JudgePlans com.legend.testplan.JudgmentFacts com.legend.testplan.VerdictBatch
+com.legend.model.ConnectionDefinition	com.legend.testplan.Seeds
+com.legend.model.DatabaseDefinition	com.legend.testplan.EffectPlanner
+com.legend.model.EnumerationMapping	com.legend.testplan.JudgmentFacts
+com.legend.model.FunctionDefinition	com.legend.test.PureTestRunner com.legend.test.PureTests
+com.legend.model.FunctionId	com.legend.testplan.BodyClass com.legend.testplan.ElementConsumption
+com.legend.model.ImportScope	com.legend.test.PureTestRunner com.legend.test.PureTests
+com.legend.model.MappingDefinition	com.legend.testplan.AssertVerdicts com.legend.testplan.BodyClass
+com.legend.model.NativeFunctionDefinition	com.legend.testplan.AssertVerdicts
+com.legend.model.PackageableElement	com.legend.test.PureTests
+com.legend.model.ParsedModel	com.legend.test.PureTests
+com.legend.model.RelationalDataType	com.legend.testplan.EffectPlanner
+com.legend.model.RuntimeDefinition	com.legend.testplan.Seeds
+com.legend.model.StereotypeApplication	com.legend.test.PureTests
+com.legend.plan.EnumMappings	com.legend.testplan.JudgmentFacts
+com.legend.plan.PlanColumns	com.legend.testplan.JudgePlans
+com.legend.plan.PlanRows	com.legend.testplan.BodyDriver
+com.legend.plan.ResultShape	com.legend.testplan.AssertVerdicts com.legend.testplan.BodyDriver com.legend.testplan.DatabaseJudge com.legend.testplan.JudgePlans
+com.legend.planner.ActivityTexts	com.legend.testplan.PlanStyleFacets
+com.legend.planner.BodyPlanner	com.legend.testplan.BodyClass com.legend.testplan.BodyDriver com.legend.testplan.BodyKinds com.legend.testplan.ElementConsumption com.legend.testplan.GeneratedTestData com.legend.testplan.TestKinds
+com.legend.planner.ConnectionLets	com.legend.testplan.BodyClass com.legend.testplan.TestKinds
+com.legend.planner.ConnectionPlans	com.legend.testplan.BodyDriver com.legend.testplan.JudgePlans
+com.legend.planner.DataSources	com.legend.testplan.BodyDriver
+com.legend.planner.Edition	com.legend.testplan.PlanStyleFacets
+com.legend.planner.ExecutedValues	com.legend.testplan.PlanStyleFacets
+com.legend.planner.FramePlanner	com.legend.testplan.BodyClass com.legend.testplan.BodyDriver com.legend.testplan.BodyKinds com.legend.testplan.TestKinds
+com.legend.planner.LetPlanner	com.legend.testplan.BodyClass com.legend.testplan.BodyKinds com.legend.testplan.DatabaseAsserts com.legend.testplan.HostAsserts com.legend.testplan.TestKinds com.legend.testplan.TestPlanner
+com.legend.planner.LoadPlanner	com.legend.testplan.TestKinds
+com.legend.planner.PlanAllocations	com.legend.testplan.BodyDriver com.legend.testplan.DatabaseAsserts com.legend.testplan.HostAsserts com.legend.testplan.TestKinds
+com.legend.planner.PlanEnv	com.legend.testplan.BodyDriver com.legend.testplan.DatabaseAsserts com.legend.testplan.EffectPlanner com.legend.testplan.EngineTextGates com.legend.testplan.EngineTextPlanning com.legend.testplan.GeneratedTestData com.legend.testplan.JudgePlans com.legend.testplan.SeedSqlForms com.legend.testplan.Seeds com.legend.testplan.TestKinds com.legend.testplan.TestPlanner
+com.legend.planner.PlanMaker	com.legend.testplan.DatabaseAsserts com.legend.testplan.HostAsserts com.legend.testplan.JudgePlans com.legend.testplan.TestDoor com.legend.testplan.TestKinds com.legend.testplan.TestPlanner
+com.legend.planner.PlanTextRoutines	com.legend.testplan.BodyDriver
+com.legend.planner.PlannedStep	com.legend.testplan.TestDoor
+com.legend.planner.Prepared	com.legend.testplan.BodyDriver com.legend.testplan.TestKinds
+com.legend.planner.ProductStatements	com.legend.testplan.BodyClass com.legend.testplan.GeneratedTestData com.legend.testplan.LiteralFold com.legend.testplan.Seeds com.legend.testplan.TestKinds
+com.legend.planner.ProgramFacts	com.legend.testplan.TestPlanner
+com.legend.planner.ProgramFrames	com.legend.testplan.TestKinds
+com.legend.planner.ProgramKinds	com.legend.testplan.TestKinds
+com.legend.planner.ProgramState	com.legend.testplan.TestKinds
+com.legend.planner.QueryDoor	com.legend.testplan.AssertBranch com.legend.testplan.BodyClass com.legend.testplan.BodyKinds com.legend.testplan.DatabaseAsserts com.legend.testplan.HostAsserts com.legend.testplan.TestKinds
+com.legend.planner.RoutedQueries	com.legend.testplan.PlanStyleFacets
+com.legend.planner.SidePlanner	com.legend.testplan.BodyDriver com.legend.testplan.DatabaseJudge
+com.legend.planner.SystemCatalog	com.legend.testplan.BodyDriver
+com.legend.planner.SystemRoutes	com.legend.testplan.BodyDriver
+com.legend.planner.Targets	com.legend.testplan.JudgePlans
+com.legend.planner.UpstreamPlans	com.legend.testplan.BodyDriver com.legend.testplan.PlanStyleFacets com.legend.testplan.SeedSqlForms com.legend.testplan.Seeds
+com.legend.platform.Feature	com.legend.ExecuteOptions com.legend.testplan.PlanningOptions com.legend.testplan.TestDoor
+com.legend.platform.PlanOption	com.legend.ExecuteOptions com.legend.testplan.PlanningOptions com.legend.testplan.TestPlanner
+com.legend.protocol.spec.AppliedFunction	com.legend.test.PureTestRunner
+com.legend.protocol.spec.AppliedProperty	com.legend.testplan.GeneratedTestData
+com.legend.protocol.spec.CBoolean	com.legend.test.PureTestRunner
+com.legend.protocol.spec.EnumValue	com.legend.testplan.GeneratedTestData
+com.legend.protocol.spec.LambdaFunction	com.legend.testplan.BodyDriver
+com.legend.protocol.spec.PackageableElementPtr	com.legend.testplan.GeneratedTestData
+com.legend.protocol.spec.PureCollection	com.legend.testplan.GeneratedTestData
+com.legend.protocol.spec.ValueSpecification	com.legend.test.PureTestRunner com.legend.testplan.BodyDriver com.legend.testplan.GeneratedTestData
+com.legend.protocol.spec.Variable	com.legend.testplan.GeneratedTestData
+com.legend.resolver.ChainNormalizer	com.legend.testplan.DatabaseJudge com.legend.testplan.HostJudge
+com.legend.resolver.StagedRows	com.legend.testplan.BodyDriver com.legend.testplan.DatabaseAsserts com.legend.testplan.HostAsserts
+com.legend.result.Batch	com.legend.testexec.SideShapes com.legend.testexec.TestRunner
+com.legend.result.Batcher	com.legend.testexec.SideShapes
+com.legend.result.CellText	com.legend.testexec.LiteWords
+com.legend.result.Output	com.legend.TestExecution com.legend.test.Audience com.legend.testexec.IsolatedRun com.legend.testexec.SideShapes com.legend.testexec.TestRunner
+com.legend.result.RaiseWords	com.legend.testexec.SizeRefusal
+com.legend.result.ResultSink	com.legend.testexec.SideShapes com.legend.testexec.TestRunner
+com.legend.setup.CsvSeed	com.legend.testplan.EffectPlanner com.legend.testplan.GeneratedTestData com.legend.testplan.SeedSqlForms com.legend.testplan.Seeds com.legend.testplan.TestKinds
+com.legend.setup.Ddl	com.legend.testplan.EffectPlanner
+com.legend.setup.LoadSteps	com.legend.testplan.EffectPlanner com.legend.testplan.TestDoor com.legend.testplan.TestKinds
+com.legend.sql.AliasPrefix	com.legend.testplan.VerdictBatch
+com.legend.sql.DialectCapability	com.legend.testexecutionplan.Failures com.legend.testplan.EffectPlanner com.legend.testplan.VerdictBatch
+com.legend.sql.FrameCtes	com.legend.testplan.JudgePlans com.legend.testplan.VerdictBatch
+com.legend.sql.Json	com.legend.testexec.AssertRuns com.legend.testexec.HostJudgments com.legend.testexec.LiteWords com.legend.testexecutionplan.JudgeJson com.legend.testexecutionplan.Verdicts
+com.legend.sql.NameQuoting	com.legend.testplan.EffectPlanner
+com.legend.sql.OutputCol	com.legend.testplan.DatabaseJudge com.legend.testplan.HostSideBatching com.legend.testplan.JudgePlans com.legend.testplan.JudgmentFacts
+com.legend.sql.RaiseKind	com.legend.testexec.SizeRefusal
+com.legend.sql.RawSql	com.legend.testplan.EffectPlanner com.legend.testplan.TestKinds
+com.legend.sql.ScanOrder	com.legend.testplan.JudgePlans
+com.legend.sql.SqlDdl	com.legend.testplan.EffectPlanner
+com.legend.sql.SqlDml	com.legend.testplan.EffectPlanner
+com.legend.sql.SqlExpr	com.legend.testplan.VerdictBatch
+com.legend.sql.SqlQuery	com.legend.testplan.AssertVerdicts com.legend.testplan.BodyDriver com.legend.testplan.DatabaseJudge com.legend.testplan.GeneratedTestData com.legend.testplan.HostSideBatching com.legend.testplan.JudgePlans com.legend.testplan.JudgmentFacts com.legend.testplan.VerdictBatch
+com.legend.sql.SqlRewriter	com.legend.testplan.VerdictBatch
+com.legend.sql.SqlSelect	com.legend.testplan.BodyDriver
+com.legend.sql.SqlSource	com.legend.testexec.SideShapes com.legend.testplan.BodyDriver
+com.legend.sql.SqlType	com.legend.testplan.DatabaseJudge com.legend.testplan.JudgmentFacts
+com.legend.sql.dialect.DatabaseSettingsForm	com.legend.testplan.PlanStyleFacets
+com.legend.sql.dialect.RenderedStatement	com.legend.testplan.JudgePlans
+com.legend.sql.dialect.SharedRelationsInPlace	com.legend.testplan.BodyDriver
+com.legend.sql.dialect.SqlDialect	com.legend.testplan.BodyDriver com.legend.testplan.DatabaseJudge com.legend.testplan.EffectPlanner com.legend.testplan.GeneratedTestData com.legend.testplan.HostAsserts com.legend.testplan.JudgePlans com.legend.testplan.Seeds com.legend.testplan.TestKinds com.legend.testplan.TestPlanner
+com.legend.testdatagen.LitePrinting	com.legend.testplan.TestPlanner
+com.legend.testdatagen.TestDataCensus	com.legend.testplan.GeneratedTestData
+com.legend.testdatagen.TestDataGenerationNatives	com.legend.testplan.GeneratedTestData
+com.legend.testdatagen.TestDataPlanner	com.legend.testplan.GeneratedTestData com.legend.testplan.PlanStyleFacets com.legend.testplan.TestPlanner
+com.legend.values.PureDateLiteral	com.legend.testexec.CanonicalForm com.legend.testexec.Equality com.legend.testexec.LiteHostForms com.legend.testexec.LiteWords com.legend.testexec.PureAsserts com.legend.testexec.SideShapes com.legend.testexec.TdsCompare com.legend.testplan.EngineTextPlanning

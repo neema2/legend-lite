@@ -1,0 +1,12 @@
+# EXPERIMENT (never landed as it stands): is the test-only node TypedNullCell needed? Its one maker writes, in its
+# place, a String literal holding the same marker the node lowers to (SqlExpr.NULL_CELL_WIRE, U+2400). The node and
+# its arms are left in place, unreached.
+p = 'core/src/main/java/com/legend/compiler/spec/VerdictQueries.java'
+s = open(p, encoding='utf-8').read()
+a = '''                out.add(new com.legend.compiler.spec.typed.TypedNullCell(
+                        new com.legend.compiler.element.type.ExprType('''
+assert s.count(a) == 1
+s = s.replace(a, '''                out.add(new com.legend.compiler.spec.typed.TypedCString(com.legend.sql.SqlExpr.NULL_CELL_WIRE,
+                        new com.legend.compiler.element.type.ExprType(''')
+open(p, 'w', encoding='utf-8').write(s)
+print('ok')
