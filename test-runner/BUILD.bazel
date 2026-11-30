@@ -8,7 +8,7 @@
 # this package names //core's, never the reverse). The core's targets it reaches carry //core:test_machinery in their
 # visibility, which is the build's view of the contract between the two.
 
-load("//tools/java:defs.bzl", "legend_java_library")
+load("//tools/java:defs.bzl", "legend_java_binary", "legend_java_library")
 load("//tools/junit:defs.bzl", "junit_test")
 load("//tools/guards:defs.bzl", "guards_package")
 load("//core:layers.bzl", "core_layer_queries")
@@ -237,6 +237,68 @@ _JUDGED_PACKAGES = [p for p in ["exec", "integration", "lowering", "planner", "r
     ],
     visibility = ["//core:__pkg__"],
 ) for judge in ["DATABASE", "BOTH"]]
+
+# THE EQUALITY MEASUREMENT (step 6.0 of the edition program, tools/equality-measure/README.md; //core's until step 9's
+# S6, 2026-11-30 -- it runs Pure test bodies through the test door): every collected assert body as written and as its
+# plain comparison, under the host and database judges on DuckDB, H2 and SQLite. Manual:
+# bazel run //test-runner:equality_measure -- <bodies.tsv> <out dir> [<id regex>]
+legend_java_binary(
+    name = "equality_measure",
+    testonly = True,
+    srcs = [
+        "src/test/java/com/legend/equalitymeasure/EqualityMeasure.java",
+        "src/test/java/com/legend/equalitymeasure/PositionReport.java",
+    ],
+    jvm_flags = ["-Xmx3g"],
+    main_class = "com.legend.equalitymeasure.EqualityMeasure",
+    tags = ["manual"],
+    runtime_deps = ["//core:drivers"],
+    # (:test_runner since step 9's S6: the core's umbrella carries none of it since S1)
+    deps = [
+        "//core",
+        ":test_runner",
+        "//core:test_backends",
+    ],
+)
+
+# THE POSITION MATRIX, PINNED (step 6B's slice 2, 2026-11-28; tools/equality-measure/README.md): one comparison asked
+# in every place a comparison can stand, on every in-process database, its result required to EQUAL
+# tools/equality-measure/positions-baseline.tsv line for line -- a comparison that gets worse fails, and one that gets
+# better fails until the baseline is regenerated in the same commit. About 5,800 runs, a minute on Linux.
+junit_test(
+    name = "equality_positions_pin_test",
+    memory_mb = 3072,
+    size = "large",
+    srcs = [
+        "src/test/java/com/legend/equalitymeasure/EqualityMeasure.java",
+        "src/test/java/com/legend/equalitymeasure/EqualityPositionsPinTest.java",
+        "src/test/java/com/legend/equalitymeasure/PositionReport.java",
+    ],
+    data = [
+        "//tools/equality-measure:positions-baseline.tsv",
+        "//tools/equality-measure:positions-model.txt",
+        "//tools/equality-measure:positions-store-model.txt",
+    ],
+    jvm_flags = [
+        "-Dequality.positions.baseline=$(rlocationpath //tools/equality-measure:positions-baseline.tsv)",
+        "-Dequality.positions.model=$(rlocationpath //tools/equality-measure:positions-model.txt)",
+        "-Dequality.positions.store_model=$(rlocationpath //tools/equality-measure:positions-store-model.txt)",
+        # four workers, each keeping one session for its storeless runs: the same answers line for line as a
+        # database opened per query (measured 2026-11-28), in a third of the time -- the grid is 1,648 comparisons now
+        "-Dmeasure.threads=4",
+        "-Dmeasure.reuse=true",
+    ],
+    select = ["--select-class=com.legend.equalitymeasure.EqualityPositionsPinTest"],
+    runtime_deps = ["//core:drivers"],
+    deps = [
+        "//core",
+        ":test_runner",
+        "//core:test_backends",
+        "//testing",
+        "@maven_test//:org_junit_jupiter_junit_jupiter_api",
+    ],
+    visibility = ["//gates:__pkg__"],
+)
 
 # each library's direct deps, held by //tools/deps:core_layering_test against tools/deps/test-runner-layers.txt
 core_layer_queries(not_layers = {

@@ -522,6 +522,22 @@ junit_test(
     ],
 )
 
+# THE CORE'S TESTS REACH NO TEST MACHINERY (step 9's S6, 2026-11-30; docs/records/step-9-PLAN-2026-11-28.md section 3):
+# the same closure, met with //test-runner's and //compatibility's targets -- a pinned set that only shrinks.
+junit_test(
+    name = "core_tests_reach_no_test_machinery_test",
+    memory_mb = 768,
+    size = "small",
+    srcs = ["CoreTestsReachNoTestMachineryTest.java"],
+    data = ["//core:product_test_targets_closure"],
+    jvm_flags = ["-Dclosure.product_tests_closure=$(rlocationpath //core:product_test_targets_closure)"],
+    select = ["--select-class=com.legend.tools.deps.CoreTestsReachNoTestMachineryTest"],
+    deps = [
+        "//testing",
+        "@maven_test//:org_junit_jupiter_junit_jupiter_api",
+    ],
+)
+
 # THE QUERY-STORE PAGE IS A PRODUCT ROOT (the user's K2 ruling, ~06:00 2026-11-18: "Product root, edge opt-in"; H6 made
 # the page lite's, at lite's route in lite's words): every target and source the page module's build reaches, Bazel's own
 # answer, for QueryStorePageClosureTest to hold no edge library and no com.legend.edge class.

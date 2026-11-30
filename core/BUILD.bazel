@@ -601,8 +601,8 @@ legend_java_library(
             # docs/records/lite-api-v1-2026-11-17.md §5, the user's go of 2026-11-17)
             "src/test/java/com/legend/planner/LiteApiConformanceTest.java",
             "src/test/java/com/legend/server/PostgresArmTest.java",
-            # the equality measurement is :equality_measure's and :equality_positions_pin_test's alone
-            # (tools/equality-measure, step 6.0 of the edition program; the pin, step 6B's slice 2)
+            # the product's SQL dump is :sql_dump's alone (tools/equality-measure); the measurement and its pin are
+            # //test-runner's since step 9's S6, 2026-11-30
             "src/test/java/com/legend/equalitymeasure/*.java",
             # isNumeric's one rule run on four databases, Postgres among them: :is_numeric_probe_test's alone (J20)
             "src/test/java/com/legend/planner/IsNumericProbeTest.java",
@@ -2650,8 +2650,8 @@ junit_test(
     ],
     runtime_deps = [
         ":core_tests_lib",
-        # the guards that hold a class literal of the test runner are on its test list until step 9's S6 splits them
-        "//test-runner:runner_tests_lib",
+        # (//test-runner:runner_tests_lib left 2026-11-30, step 9's S6: no class of the test runner's tests carries a
+        # guard's tag, so this target selected none of them)
         ":duckdb_cells",
         ":mongodb_connector",
         ":postgres_cells",
@@ -3104,8 +3104,9 @@ junit_test(
         "--select-package=com.legend",
         "--include-tag=census",
     ],
-    # the census classes on the test runner's test list (step 9's S4) until step 9's S6 splits the guards
-    runtime_deps = [":core_tests_lib", "//test-runner:runner_tests_lib"],
+    # (//test-runner:runner_tests_lib left 2026-11-30, step 9's S6: no class of the test runner's tests carries the
+    # census's tag)
+    runtime_deps = [":core_tests_lib"],
     visibility = ["//gates:__pkg__"],
 )
 
@@ -3861,65 +3862,8 @@ product_tests_closure(
     extra = ["//core:core_tests_lib", "//core:test_cases"],
 )
 
-# THE EQUALITY MEASUREMENT (step 6.0 of the edition program, tools/equality-measure/README.md): every collected assert
-# body as written and as its plain comparison, under the host and database judges on DuckDB, H2 and SQLite. Manual:
-# bazel run //core:equality_measure -- <bodies.tsv> <out dir> [<id regex>]
-legend_java_binary(
-    name = "equality_measure",
-    testonly = True,
-    srcs = [
-        "src/test/java/com/legend/equalitymeasure/EqualityMeasure.java",
-        "src/test/java/com/legend/equalitymeasure/PositionReport.java",
-    ],
-    jvm_flags = ["-Xmx3g"],
-    main_class = "com.legend.equalitymeasure.EqualityMeasure",
-    tags = ["manual"],
-    runtime_deps = [":drivers"],
-    deps = [
-        ":core",
-        ":test_backends",
-    ],
-)
-
-# THE POSITION MATRIX, PINNED (step 6B's slice 2, 2026-11-28; tools/equality-measure/README.md): one comparison asked
-# in every place a comparison can stand, on every in-process database, its result required to EQUAL
-# tools/equality-measure/positions-baseline.tsv line for line -- a comparison that gets worse fails, and one that gets
-# better fails until the baseline is regenerated in the same commit. About 5,800 runs, a minute on Linux.
-junit_test(
-    name = "equality_positions_pin_test",
-    memory_mb = 3072,
-    size = "large",
-    srcs = [
-        "src/test/java/com/legend/equalitymeasure/EqualityMeasure.java",
-        "src/test/java/com/legend/equalitymeasure/EqualityPositionsPinTest.java",
-        "src/test/java/com/legend/equalitymeasure/PositionReport.java",
-    ],
-    data = [
-        "//tools/equality-measure:positions-baseline.tsv",
-        "//tools/equality-measure:positions-model.txt",
-        "//tools/equality-measure:positions-store-model.txt",
-    ],
-    jvm_flags = [
-        "-Dequality.positions.baseline=$(rlocationpath //tools/equality-measure:positions-baseline.tsv)",
-        "-Dequality.positions.model=$(rlocationpath //tools/equality-measure:positions-model.txt)",
-        "-Dequality.positions.store_model=$(rlocationpath //tools/equality-measure:positions-store-model.txt)",
-        # four workers, each keeping one session for its storeless runs: the same answers line for line as a
-        # database opened per query (measured 2026-11-28), in a third of the time -- the grid is 1,648 comparisons now
-        "-Dmeasure.threads=4",
-        "-Dmeasure.reuse=true",
-    ],
-    select = ["--select-class=com.legend.equalitymeasure.EqualityPositionsPinTest"],
-    runtime_deps = [":drivers"],
-    deps = [
-        ":core",
-        # the test runner (step 9's S1, 2026-11-30: off the core's umbrella, so a library that runs a test body names it)
-        "//test-runner:test_runner",
-        ":test_backends",
-        "//testing",
-        "@maven_test//:org_junit_jupiter_junit_jupiter_api",
-    ],
-    visibility = ["//gates:__pkg__"],
-)
+# (THE EQUALITY MEASUREMENT, :equality_measure, and THE POSITION MATRIX, PINNED, :equality_positions_pin_test: //test-runner's
+# since step 9's S6, 2026-11-30 -- each runs Pure test bodies through the test door)
 
 # THE PRODUCT'S SQL, DUMPED (the equality program, tools/equality-measure/README.md): every query of the lean-SQL sets
 # planned by the product's one planning entry, its SQL text or its refusal, for tools/equality-measure/sql-changes.sh.
