@@ -45,6 +45,10 @@ print.toString	|#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->select(~[year, region]
 print.toStringInside	|#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->select(~[year, region])->limit(2)->toString()->from(trades::h2::RT)
 print.toCSV	|#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->select(~[year, region])->limit(2)->from(trades::h2::RT)->toCSV()
 print.replace	|#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->select(~[year, region])->limit(2)->from(trades::h2::RT)->toString()->replace('A', 'B')
+# a relation's print the door does not lift (the independent audit of items 8 and 9, 2026-11-30, its should-fix 4):
+# refused by name, never lite's own text at legend-engine's door
+print.toStringTyped	|#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->select(~[year, region])->limit(2)->from(trades::h2::RT)->toString(true)
+print.replaceOutsideFrom	|#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->select(~[year, region])->limit(2)->toString()->from(trades::h2::RT)->replace('A', 'B')
 cell.floatNaN	|#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->limit(1)->extend(~f: r|'NaN'->parseFloat())->select(~[f])->from(trades::h2::RT)
 cell.floatInfinity	|#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->limit(1)->extend(~f: r|'Infinity'->parseFloat())->select(~[f])->from(trades::h2::RT)
 cell.decimal	|#>{trades::h2::DB.TRADES_SCHEMA.TRADES}#->limit(1)->extend(~d: r|1.50D)->select(~[d])->from(trades::h2::RT)

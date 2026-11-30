@@ -139,14 +139,6 @@ public final class PureV1Writer implements ResultSink {
         out.flush();
     }
 
-    /** One value written bare onto {@code out}, as legend-engine's server writes a {@code ConstantResult} (the standard
-     *  object mapper's text of the value; {@link #bare}): a print the door wrote with nothing run. */
-    public static void bareValue(Writer out, String type, Object value) throws IOException {
-        out.write(Json.toCompact(Presenter.engine(value, new ExecutionPlan.Column(VALUE_COLUMN, type,
-                new ExecutionPlan.Multiplicity(1, 1), null, null, null))));
-        out.flush();
-    }
-
     /** A relational answer's frame up to its first row (legend-engine's {@code RelationalResultToJsonDefaultSerializer}
      *  byte for byte): the builder, the activities naming {@code execution}, the columns' names. */
     private static String head(Envelope e, java.util.UUID execution) {
@@ -172,7 +164,7 @@ public final class PureV1Writer implements ResultSink {
 
     private static final class Bare implements ResultSink {
         private final Writer out;
-        private @com.legend.base.Nullable ExecutionPlan.Column column;
+        private @com.legend.base.Nullable ExecutionPlan.Column bareColumn;
         private final List<Json.Node> values = new java.util.ArrayList<>();
 
         Bare(Writer out) {
@@ -184,12 +176,12 @@ public final class PureV1Writer implements ResultSink {
             if (columns.size() != 1) {
                 throw new IllegalStateException("a constant answer is one column; given " + columns.size());
             }
-            column = columns.get(0);
+            bareColumn = columns.get(0);
         }
 
         @Override
         public void batch(Batch batch) {
-            ExecutionPlan.Column c = java.util.Objects.requireNonNull(column, "the columns come before a batch");
+            ExecutionPlan.Column c = java.util.Objects.requireNonNull(bareColumn, "the columns come before a batch");
             for (int r = 0; r < batch.size(); r++) {
                 values.add(Presenter.engine(batch.get(r, 0), c));
             }
@@ -197,7 +189,7 @@ public final class PureV1Writer implements ResultSink {
 
         @Override
         public void end() throws IOException {
-            ExecutionPlan.Column c = java.util.Objects.requireNonNull(column, "the columns come before the end");
+            ExecutionPlan.Column c = java.util.Objects.requireNonNull(bareColumn, "the columns come before the end");
             Integer upper = c.multiplicity().upper();
             boolean one = upper != null && upper <= 1;
             if (one && values.size() > 1) {

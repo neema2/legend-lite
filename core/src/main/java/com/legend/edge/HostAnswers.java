@@ -120,7 +120,9 @@ public final class HostAnswers {
         }
         com.legend.compiler.element.type.Type element =
                 com.legend.plan.ResultShape.valueInfo(query.resultType()).type();
-        if (element instanceof com.legend.compiler.element.type.Type.Primitive) {
+        // a store-precision Decimal (a DECIMAL(p, s) column's) is spelled Decimal, as the TDS builder spells it
+        if (element instanceof com.legend.compiler.element.type.Type.Primitive
+                || element instanceof com.legend.compiler.element.type.Type.PrecisionDecimal) {
             String type = com.legend.plan.PureSpelling.typePath(element);
             if (VALUE_TYPES.contains(type)) {
                 return new PureV1Writer.ValueAnswer(shape.name(), type, null);
@@ -131,7 +133,12 @@ public final class HostAnswers {
     }
 
     /** The element types a value's answer spells, as the engine's {@code dataTypeBuilder} names them: the primitives
-     *  its relational result writes (the TDS builder's, {@code UpstreamRelationType.relationalSpelling}). */
+     *  its relational result writes (the TDS builder's, {@code UpstreamRelationType.relationalSpelling}). ASKED as a
+     *  value's builder type of legend-engine 4.145.0 (slice R's oracle, the pure/v1 net's {@code value.*} requests):
+     *  {@code Integer}, {@code String}, {@code Boolean}, {@code Float}, {@code DateTime}. The rest -- {@code Decimal},
+     *  {@code Number}, {@code StrictDate}, {@code Date} -- follow the rule READ in its source: the builder's type is
+     *  the plan root's data type ({@code DataTypeBuilder}: {@code node.getDataTypeResultType()},
+     *  {@code ExecutionNode.java}:118-121), the primitive's name as its protocol writes it. */
     private static final java.util.Set<String> VALUE_TYPES = java.util.Set.of("Integer", "Float", "Decimal", "Number",
             "String", "Boolean", "StrictDate", "DateTime", "Date");
 
@@ -300,6 +307,11 @@ public final class HostAnswers {
         PureText.requirePureV1(style);
         return answer(500, "COMPILATION", () -> {
             Hosted hosted = hosted(body, models);
+            // a relation's print the door does not lift: refused by name, as the server's execute refuses it
+            String unlifted = PrintedRelations.unliftedPrint(hosted.query());
+            if (unlifted != null) {
+                throw new com.legend.error.NotImplementedException(unlifted);
+            }
             if (PrintedRelations.lift(hosted.query()) != null) {
                 // a print at the end of the query is taken off by the server's door and printed in Java from the
                 // relation's rows (PureV1Routes.execute; step 8's part B, item 8, 2026-11-30): a host running the

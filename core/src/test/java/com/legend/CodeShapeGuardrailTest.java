@@ -257,7 +257,8 @@ class CodeShapeGuardrailTest {
             // constant's bare writer (PureV1Writer.Bare: the one column as announced) and the lifted print's witness
             // (PrintedRelations.Witnessed: the statement that answered and the execution that ran it, as the run tells
             // them before any column, read once the print is written), as EngineAnswers.execution is
-            "PureV1Writer.column", "PrintedRelations.statement", "PrintedRelations.execution",
+            // (Bare's field named bareColumn, so its key allows no field of PureV1Writer itself: the audit of 2026-11-30)
+            "PureV1Writer.bareColumn", "PrintedRelations.statement", "PrintedRelations.execution",
             // the streamed answer's cardinality sink (com.legend.testexec.SideShapes.Cardinality, the doors, door 1, 2026-10-29): the rows
             // seen so far on their way to the writer, the same cursor shape, scoped to one answer's stream
             "SideShapes.rows",

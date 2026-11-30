@@ -289,6 +289,41 @@ public final class PrintedRelations {
         return new Lifted(query.withBody(lifted), side.form(), side.tail(), letsAlone ? side.written() : null);
     }
 
+    /**
+     * Why {@code query} is refused at legend-engine's door, or null (the independent audit of step 8's part B, items 8
+     * and 9, 2026-11-30, its should-fix 4): its last statement ends in a relation's PRINT -- a relation's
+     * {@code toString} of either arity, a TDS's {@code toCSV} of any arity or its {@code csv}, under the calls of the
+     * closed tail's set and a {@code ->from()} at any place among them -- that this door does not lift
+     * ({@link #lift}, {@code values} false: {@code toString(rel, true)}, a relation whose columns the compiler does not
+     * know, a tail step past {@code replace}, a {@code from} inside the tail). Left to the run, such a print would answer
+     * lite's own text of the relation, which the product's SQL composes, where legend-engine's answer is its own: lite's
+     * text for upstream's print never reaches legend-engine's door unrecorded, so it is refused by name.
+     */
+    public static @com.legend.base.Nullable String unliftedPrint(com.legend.TypedQuery query) {
+        List<TypedSpec> body = query.body();
+        if (body.isEmpty() || lift(query) != null) {
+            return null;
+        }
+        TypedSpec e = body.get(body.size() - 1);
+        while (true) {
+            TypedSpec next = e instanceof com.legend.compiler.spec.typed.TypedFrom f ? f.source()
+                    : PrintTail.beneath(e, new ArrayList<>());
+            if (next == e) {
+                break;
+            }
+            e = next;
+        }
+        boolean print = e instanceof TypedNativeCall c && !c.args().isEmpty()
+                && (c.callee().qualifiedName().equals(RELATION_TO_STRING)
+                        || c.callee().qualifiedName().equals(PlatformTypes.TO_CSV))
+                || e instanceof TypedPropertyAccess p
+                        && PlatformTypes.isTdsCsvRead(p.property(), p.source().info().type(), p.info());
+        return print ? "execute: this query ends in a relation's print that legend-engine's door does not lift"
+                + " (toString(rel, true), a relation whose columns the compiler does not know, a tail step past replace,"
+                + " or a from() inside the tail): lite's own text of a relation is not legend-engine's print, and is not"
+                + " answered there" : null;
+    }
+
     /** The double a Float literal is, or null: the literal itself, or the literal under a unary minus (Pure writes
      *  {@code -1.5} as {@code minus(1.5)}). */
     private static @com.legend.base.Nullable Double floatLiteral(TypedSpec e) {

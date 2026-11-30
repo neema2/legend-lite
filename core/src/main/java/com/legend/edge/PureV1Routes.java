@@ -270,7 +270,14 @@ public final class PureV1Routes {
             LambdaFunction lambda = ProtocolReader.lambda(request.getObj("function"));
             // compiled and typed once: the target it names and its plan come off the one typed query
             return model.with(models, ctx -> {
-                com.legend.TypedQuery query = EngineComparisons.query(ctx, lambda);
+                com.legend.TypedQuery typed = EngineComparisons.query(ctx, lambda);
+                // one request, one program (the independent audit of step 8's part B, items 8 and 9, 2026-11-30): a
+                // print at the end of the query is lifted here as execute lifts it, and the plan is the relation's,
+                // the program execute runs -- the print is the door's, in Java at the edge, and no plan node (S448);
+                // a relation's print the door does not lift is refused by name, as execute refuses it
+                refuseAnUnliftedPrint(typed);
+                PrintedRelations.Lifted lifted = PrintedRelations.lift(typed);
+                com.legend.TypedQuery query = lifted != null ? lifted.relation() : typed;
                 String runtime = runtimeOf(request, query);
                 // a value the program wrote and folds (a String or Boolean literal, a model's DDL text): upstream's own
                 // constant node (M5, the user's ruling); a diagnostic's (print) stays refused below, as upstream refuses
@@ -321,18 +328,27 @@ public final class PureV1Routes {
                 // its replaces), the relation run by this route's runner as lite plans it, and the text written in Java
                 // at the edge from its typed rows. legend-engine answers such a query otherwise (register S448)
                 PrintedRelations.Lifted lifted = PrintedRelations.lift(query);
+                refuseAnUnliftedPrint(query);
                 try {
                     if (lifted != null) {
+                        if (lifted.written() != null) {
+                            // this door lifts a relation's print alone (lift with no values), never a literal's,
+                            // which is the one print the door writes with nothing run
+                            throw new IllegalStateException("not reached: legend-engine's door writes no print itself;"
+                                    + " it lifts a relation's, whose rows are run");
+                        }
                         PrintedRelations.Answered printed = lifted.printed(sink -> runner.run(lifted.relation(), runtime,
                                 new com.legend.result.Output.Rows(sink)));
-                        if (printed.statement() != null && printed.execution() != null) {
-                            // in the frame legend-engine answers that query in, its activity the relation's statement
-                            PureV1Writer.printed(out, printed.type(), printed.statement(), printed.execution(),
-                                    printed.value());
-                        } else {
-                            // a print the door wrote itself (a literal's): nothing ran, so bare, as a constant
-                            PureV1Writer.bareValue(out, printed.type(), printed.value());
+                        if (printed.statement() == null || printed.execution() == null) {
+                            // the relation was run: the run tells its receiver the plan's statement and its execution
+                            // before any column, and the answer's activity reports both
+                            throw new IllegalStateException("the lifted print's run told no "
+                                    + (printed.statement() == null ? "statement" : "execution")
+                                    + ": its answer's activity reports the statement that ran and its execution");
                         }
+                        // in the frame legend-engine answers that query in, its activity the relation's statement
+                        PureV1Writer.printed(out, printed.type(), printed.statement(), printed.execution(),
+                                printed.value());
                     } else {
                         runner.run(query, runtime, new com.legend.result.Output.Rows(
                                 EngineAnswers.engine(out, facts(query))));
@@ -343,6 +359,15 @@ public final class PureV1Routes {
                 return out.toString();
             });
         });
+    }
+
+    /** {@code query} refused by name where it ends in a relation's print this door does not lift
+     *  ({@link PrintedRelations#unliftedPrint}): lite's text of a relation never answers legend-engine's print here. */
+    static void refuseAnUnliftedPrint(com.legend.TypedQuery query) {
+        String refused = PrintedRelations.unliftedPrint(query);
+        if (refused != null) {
+            throw new com.legend.error.NotImplementedException(refused);
+        }
     }
 
     /** LEGEND-ENGINE'S MEANING AT THIS DOOR (the user's ruling of 2026-11-20 ~07:55, "Delete the settings, make engine

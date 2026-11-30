@@ -263,6 +263,25 @@ class PureV1ApiTest {
                 + "->toString()->replace('A', 'B')");
         assertEquals(200, replaced.status(), replaced.json());
         assertTrue(replaced.json().contains(Json.toCompact(table.replace('A', 'B'))), replaced.json());
+        // one request, one program: generatePlan of a lifted print plans the relation, the statement execute ran
+        String printQuery = "|" + trades + "->select(~[year, region])->limit(2)->from(trades::h2::RT)->toString()";
+        LiteV1Api.Answer printPlan = com.legend.edge.PureV1Routes.generatePlan("{\"clientVersion\":\"vX_X_X\","
+                + "\"function\":" + com.legend.edge.PureV1Routes.grammarToJsonLambda(printQuery, false).json()
+                + ",\"model\":" + textModel() + ",\"context\":{\"_type\":\"BaseExecutionContext\"}}");
+        assertEquals(200, printPlan.status(), printPlan.json());
+        Json.Obj printRoot = Json.parseObject(printPlan.json()).getObj("rootExecutionNode");
+        assertEquals("relationalTdsInstantiation", printRoot.getString("_type"), printPlan.json());
+        assertEquals(activitySql(Json.parseObject(run.apply(printQuery).json())),
+                sqlNode(Json.parseObject(printPlan.json())).getString("sqlQuery"));
+        // a relation's print the door does not lift: refused by name, never lite's own text of the relation
+        for (String unlifted : List.of(trades + "->select(~[year, region])->limit(2)->from(trades::h2::RT)->toString(true)",
+                trades + "->select(~[year, region])->limit(2)->toString()->from(trades::h2::RT)->replace('A', 'B')",
+                trades + "->select(~[year, region])->limit(2)->from(trades::h2::RT)->toString()->length()")) {
+            LiteV1Api.Answer refused = run.apply("|" + unlifted);
+            assertEquals(500, refused.status(), refused.json());
+            assertTrue(refused.json().contains("a relation's print that legend-engine's door does not lift"),
+                    unlifted + ": " + refused.json());
+        }
         // a storeless value: refused by name (legend-engine runs it in Java it generates)
         LiteV1Api.Answer storeless = run.apply("|1 + 1");
         assertEquals(500, storeless.status(), storeless.json());

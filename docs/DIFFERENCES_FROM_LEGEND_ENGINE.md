@@ -773,13 +773,22 @@ legend-engine writes no check for these, so the database answers. Lite raises Pu
 - **A relation's `toString()` at the end**: legend-engine casts the relation's first column to text, one value a row,
   on H2, and fails on DuckDB; lite prints the table as Pure does (`#TDS\n   year,region\n   2023,AMER\n ...#`), in
   Java from the relation's rows, the `replace`s after it applied in Java too, and answers it as one String in the same
-  frame (S448).
+  frame; generatePlan answers the relation's plan, what runs. A print lite does not print this way
+  (`toString(rel, true)`, a relation whose columns are not known when it is compiled, another call after the print
+  than `replace`) is refused by name (S448).
 - **A `map` over a relation**: legend-engine refuses it at compile ("Can't find property 'region' in class
   'meta::pure::store::RelationStoreAccessor'"); lite answers the values (S450).
 - **A query with no store** (`|1 + 1`): legend-engine runs it in Java it generates and answers `2`; lite refuses it
   by name, "no runtime" (S451).
 - **A Float division on H2**: legend-engine answers a DECFLOAT's digits (`42.666666666666666666667`); lite the double
   (`42.666666666666664`), as legend-engine does on DuckDB (S452).
+- **A call to a function that does not exist** (`rel->toCSV()` over a relation): both refuse it when they compile it,
+  500 COMPILATION; the sentence is lite's own (S453).
+- **The relational type a TDS builder gives a computed column**: legend-engine says `VARCHAR(8192)` for a computed
+  String and `BIGINT` for a computed Integer; lite says `VARCHAR(1024)` and `INTEGER`, as for a stored one. The cells
+  are the same (S454).
+- **The trace comment**: legend-engine sends none on a statement that reads no table (`select TIMESTAMP'...'`); lite
+  sends it on every statement (S455).
 - **What to do:** read a value's answer by its rows, never by its column's label. A client that parses the relational
   frame for a written String or Boolean under `->from` reads a bare value from lite.
 
