@@ -329,9 +329,7 @@ final class ArchitectureTest {
             // it discovers tests in a model and runs them through Compiler
             .and().resideOutsideOfPackage("com.legend.test..")
             .and().resideInAPackage("com.legend..")
-            .should().dependOnClassesThat().belongToAnyOf(
-                    com.legend.Compiler.class,
-                    com.legend.testplan.BodyDriver.class)
+            .should().dependOnClassesThat(namedAnyOf("com.legend.Compiler", "com.legend.testplan.BodyDriver"))
             .as("Invariant 4c: the root's doors, the planner and the test's planner are the top"
                     + " layer — audit 19; step C, D73; slice 5 (the driver deleted, 2026-11-09)")
             .check(CORE_PROD_CLASSES);
@@ -1723,6 +1721,16 @@ final class ArchitectureTest {
     }
 
     /** Whether {@code packageName} is the planner's, the test planner's or the lowering's, or a subpackage of one. */
+    /** The classes named {@code names}, and the classes nested in one, by name: what {@code belongToAnyOf} matches,
+     *  for a class a core guard names without compiling against it (step 9's S6, count 8, 2026-11-30: the test
+     *  runner's and compatibility's classes, judged in the jars a rule imports, never on the core tests' classpath). */
+    static com.tngtech.archunit.base.DescribedPredicate<com.tngtech.archunit.core.domain.JavaClass> namedAnyOf(
+            String... names) {
+        java.util.List<String> all = java.util.List.of(names);
+        return com.tngtech.archunit.base.DescribedPredicate.describe("belong to any of " + all,
+                c -> all.stream().anyMatch(n -> c.getName().equals(n) || c.getName().startsWith(n + "$")));
+    }
+
     static boolean plannersPackage(String packageName) {
         return packageName.matches("com\\.legend\\.(planner|testplan|lowering)(\\..*)?");
     }
@@ -2098,7 +2106,7 @@ final class ArchitectureTest {
     void aDoorsPrintIsAPlanExtension() {
         classes()
             .that().implement(com.legend.compiler.spec.typed.TypedPrinted.Print.class)
-            .should().implement(com.legend.testexecutionplan.Extension.class)
+            .should().implement("com.legend.testexecutionplan.Extension")
             .as("a door's print record is the test plan's extension too (the one seam between the typed tree and the"
                     + " plan, step 8 part A)")
             .allowEmptyShould(false)
@@ -2400,9 +2408,8 @@ final class ArchitectureTest {
                             .Predicates.resideInAnyPackage("com.legend.result..", "com.legend.executionplan..",
                                     "com.legend.values..", "com.legend.json..", "com.legend.base..",
                                     "com.legend.error..", "com.legend.arrowipc..")))
-                    .and(com.tngtech.archunit.base.DescribedPredicate.not(com.tngtech.archunit.core.domain.JavaClass
-                            .Predicates.belongToAnyOf(com.legend.edge.PureV1Writer.class,
-                                    com.legend.edge.TdsObjectsWriter.class, com.legend.edge.Presenter.class))))
+                    .and(com.tngtech.archunit.base.DescribedPredicate.not(namedAnyOf("com.legend.edge.PureV1Writer",
+                            "com.legend.edge.TdsObjectsWriter", "com.legend.edge.Presenter"))))
             .as("the edge's writers are carriage only (R3, S4): the plan's column facts and the typed batch, no planning"
                     + " or server class")
             .check(CORE_AND_EDGE_CLASSES);
@@ -2507,7 +2514,7 @@ final class ArchitectureTest {
         java.util.List<String> outside = new java.util.ArrayList<>();
         int providers = 0;
         java.util.Enumeration<java.net.URL> files = ArchitectureTest.class.getClassLoader()
-                .getResources("META-INF/services/" + com.legend.testexecutionplan.ExtensionCodec.class.getName());
+                .getResources("META-INF/services/com.legend.testexecutionplan.ExtensionCodec");
         while (files.hasMoreElements()) {
             java.net.URL file = files.nextElement();
             try (var in = file.openStream()) {
@@ -2567,8 +2574,8 @@ final class ArchitectureTest {
             .that().resideInAnyPackage("com.legend.testplan..", "com.legend.planner..", "com.legend.testdatagen..",
                     "com.legend.compiler..", "com.legend.lowering..", "com.legend.resolver..")
             .should().dependOnClassesThat().resideInAnyPackage("com.legend.exec..", "com.legend.testexec..")
-            .orShould().dependOnClassesThat().belongToAnyOf(com.legend.Execution.class, com.legend.TestExecution.class,
-                    com.legend.ExecuteOptions.class)
+            .orShould().dependOnClassesThat(namedAnyOf("com.legend.Execution", "com.legend.TestExecution",
+                    "com.legend.ExecuteOptions"))
             .as("R2, slice 5: planning reaches no runtime class and not the door")
             .check(CORE_PROD_CLASSES);
     }
