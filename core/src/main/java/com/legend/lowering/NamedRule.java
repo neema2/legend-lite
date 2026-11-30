@@ -35,6 +35,11 @@ public enum NamedRule {
      *  database's STRPOS; the rule of {@code meta::legend::lite::sqlPosition}). */
     SQL_POSITION,
 
+    /** The target database's own one-argument TRIM ({@code SqlFn.TRIM} with no set): the characters that database
+     *  trims by default -- spaces on most; white space more widely on BigQuery, Trino and MongoDB. Not the product's
+     *  {@code trim}, Pure's, which strips every white-space character up to a space on every database. */
+    TRIM_AS_GIVEN,
+
     /** The operand as it is, with no check that it holds exactly one value: SQL's null passes through (the rule of
      *  {@code meta::legend::lite::trustOne}). */
     TRUST_ONE,

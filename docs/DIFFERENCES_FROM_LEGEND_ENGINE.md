@@ -732,3 +732,18 @@ legend-engine writes no check for these, so the database answers. Lite raises Pu
   primitives needs the same type and the same value, so `eq(1, 1D)` is false where `1 == 1D` is true.
 - **What to do:** use `==` where you mean "the same value"; nothing in lite answers "the same Pair instance".
 - Register S436.
+
+### 32. `trim` strips white space as Pure does (the edition program's step 8, B6, 2026-11-30)
+- **You write** `$p.name->trim()` over a text that begins or ends with a tab or a line break.
+- **legend-pure** (read in its sources) strips every character up to a space at both ends: Java's `String.trim`.
+- **legend-engine** sends the database's own `trim(%s)` inside a query sent to the database: spaces alone on most
+  databases, so the tab and the line break stay. Its own Java, outside such a query, answers as legend-pure does.
+- **Lite** strips the six white-space characters (a tab, the line breaks, a vertical tab, a form feed, a space) on
+  every database, on its own route and at legend-pure's door; a control character that is no white space stays
+  (register S443). At legend-engine's door, inside a query sent to the database, it sends the database's own trim, as
+  legend-engine does (register S445).
+- **The SQL front-ends** (Postgres and IQ) mean SQL's `trim`, the spaces: they call lite's `sqlTrim`, never Pure's.
+- **Not changed:** `ltrim` and `rtrim` are the database's own, spaces alone on most; legend-pure strips Java's white
+  space there (register S444).
+- **What to do:** nothing for text whose ends are spaces. Where a store's text ends with a tab or a line break, lite's
+  route trims it and legend-engine's database does not.

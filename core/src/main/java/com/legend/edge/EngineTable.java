@@ -33,6 +33,9 @@ import java.util.Set;
  *       ({@code SUBSTR_AS_GIVEN}: legend-engine's processSubstr);</li>
  *   <li>{@code substr}: always corrected ({@code SUBSTR_AS_GIVEN});</li>
  *   <li>the two-argument String {@code indexOf}: the database's position ({@code SQL_POSITION});</li>
+ *   <li>{@code trim}: the database's own one-argument TRIM ({@code TRIM_AS_GIVEN}; legend-engine's
+ *       {@code trim(%s)}, {@code extensionDefaults.pure:297}), spaces alone on most databases, where Pure's strips
+ *       every white-space character up to a space (register S445; B6 of the edition program's step 8);</li>
  *   <li>{@code toOne} of an operand that is always empty: no check, the operand's SQL null ({@code TRUST_ONE}:
  *       legend-engine's processNoOp);</li>
  *   <li>{@code round}: the database's own ROUND, which on DuckDB and H2 sends a half away from zero
@@ -162,6 +165,11 @@ final class EngineTable implements EditionTable, Edition {
         each(given, Pure.AT_STRING_SUBSTR, NamedRule.SUBSTR_AS_GIVEN, "substr/2", "substr/3");
         given.put(FunctionId.of(Pure.INDEX_OF__STRING_1__STRING_1),
                 List.of(new Row(NamedRule.SQL_POSITION, "indexOf/2")));
+        // trim: legend-engine writes trim(%s) for every database (extensionDefaults.pure:297, read 2026-11-30 in the
+        // pinned 4.145.0 sources), the database's own characters; outside a store query its own Java is Pure's
+        // String.trim, so the call keeps the product's rule there (B6; the user, 2026-11-29: "the database's own inside
+        // a store query at legend-engine's door")
+        each(given, Pure.AT_STRING_TRIM, NamedRule.TRIM_AS_GIVEN, "trim/1");
         each(given, Pure.AT_MATH_ROUND, NamedRule.ROUND_AS_GIVEN, "round/2", "round/2", "round/1");
         // isNumeric: the regular expression legend-engine's dialect translation writes (toPostgresModel.pure:367,
         // through sqlDialectDefaults.pure:894-897, 966-970: a plain decimal's text), or its lower(s) = upper(s)

@@ -1183,7 +1183,10 @@ public class Trino extends AnsiSqlRenderer {
         if (a.size() == 1) {
             return writer.append(fn + "(").expr(a.get(0), 0).append(")");
         }
-        return writer.append(fn + "(").expr(a.get(0), 0).append(", ").expr(a.get(1), 0).append(")");
+        // a set of characters to trim: the standard's form, which Trino documents (its ltrim and rtrim take none);
+        // until 2026-11-30 written trim(x, chars), which no Trino run had sent (B6)
+        String side = c.fn() == SqlFn.TRIM ? "BOTH" : c.fn() == SqlFn.LTRIM ? "LEADING" : "TRAILING";
+        return writer.append("trim(" + side + " ").expr(a.get(1), 0).append(" FROM ").expr(a.get(0), 0).append(")");
     }
 
     /** The {@code DATE_TRUNC} arm of {@link #call}. */

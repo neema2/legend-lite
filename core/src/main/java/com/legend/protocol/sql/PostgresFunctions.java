@@ -61,9 +61,12 @@ final class PostgresFunctions {
         for (String length : List.of("length", "char_length", "character_length")) {
             m.put(length, (t, f, a, s, r) -> text1(f, a, "length", Kind.INTEGER));
         }
-        // the spaces at an end (Postgres's default characters to trim, named or not): Pure's trims; other characters
-        // to trim are not supported yet
-        String[][] trims = {{"trim", "trim"}, {"btrim", "trim"}, {"ltrim", "ltrim"}, {"rtrim", "rtrim"}};
+        // the spaces at an end (Postgres's default characters to trim, named or not): SQL's TRIM by name at both
+        // ends (sqlTrim: Pure's trim strips every white-space character, a tab and a line break too, since B6 of the
+        // edition program's step 8), Pure's ltrim and rtrim at one (the database's, spaces alone: register S444);
+        // other characters to trim are not supported yet
+        String[][] trims = {{"trim", SqlToPure.SQL_TRIM}, {"btrim", SqlToPure.SQL_TRIM}, {"ltrim", "ltrim"},
+                {"rtrim", "rtrim"}};
         for (String[] trim : trims) {
             String pure = trim[1];
             m.put(trim[0], (t, f, a, s, r) -> {

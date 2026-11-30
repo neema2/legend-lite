@@ -80,6 +80,15 @@ final class Scalars {
     private static final com.legend.base.Sealed.SealedMap<com.legend.model.FunctionId, Rule> RULES =
             com.legend.base.Sealed.map(new HashMap<>());
 
+    /** The characters Pure's {@code trim} strips that a text holds as white space: a tab, a line feed, a vertical
+     *  tab, a form feed, a carriage return and a space -- each at most U+0020, the bound of Java's
+     *  {@code String.trim}, which is legend-pure's {@code trim} (legend-pure 5.99.0: {@code CoreHelper.java:1236},
+     *  {@code return str.trim();}). The other control characters below a space are not in it (register S443). */
+    static final String PURE_WHITE_SPACE = "\t\n\u000B\f\r ";
+
+    /** The space, SQL's TRIM's default character ({@code meta::legend::lite::sqlTrim}). */
+    private static final String SPACE = " ";
+
     private Scalars() {
     }
 
@@ -505,7 +514,7 @@ final class Scalars {
                 Map.entry(Pure.AT_STRING_MATCHES, SqlFn.REGEXP_FULL_MATCH),
                 Map.entry(Pure.AT_STRING_LEFT, SqlFn.LEFT), Map.entry(Pure.AT_STRING_RIGHT, SqlFn.RIGHT),
 
-                Map.entry(Pure.AT_STRING_TRIM, SqlFn.TRIM), Map.entry(Pure.AT_STRING_LTRIM, SqlFn.LTRIM),
+                Map.entry(Pure.AT_STRING_LTRIM, SqlFn.LTRIM),
                 Map.entry(Pure.AT_STRING_RTRIM, SqlFn.RTRIM), Map.entry(Pure.AT_STRING_REPLACE, SqlFn.REPLACE),
                 Map.entry(Pure.AT_STRING_SPLIT, SqlFn.SPLIT),
                 Map.entry(Pure.AT_STRING_REVERSE_STRING, SqlFn.REVERSE_STRING),
@@ -527,6 +536,21 @@ final class Scalars {
 
                 Map.entry(Pure.AT_VARIANT_CONVERT_TO_VARIANT, SqlFn.TO_VARIANT)).entrySet()) {
             family(e.getValue(), e.getKey());
+        }
+        // trim, one function per meaning (B6 of the edition program's step 8; the user, 2026-11-29: "can we use our
+        // rewrite door mechanism to match pure and engine and lite all faithfully at the doors"): Pure's trim strips
+        // every white-space character at either end -- its set given to the database's trim -- on lite's door and
+        // legend-pure's; until 2026-11-30 it was the database's one-argument trim, spaces alone, so '\ta\n'->trim()
+        // answered three characters on every database. SQL's TRIM is sqlTrim, the Postgres and IQ islands' (the space
+        // written as the set, since a database's one-argument TRIM strips more on some); legend-engine's door names the
+        // database's own inside a store query (edge.EngineTable, NamedRule.TRIM_AS_GIVEN). ltrim and rtrim are other
+        // functions with another set in legend-pure (commons-lang's stripStart and stripEnd) and keep the database's
+        // (register S444)
+        for (com.legend.model.FunctionId f : Pure.AT_STRING_TRIM) {
+            RULES.put(f, (n, args) -> SqlExpr.Call.of(SqlFn.TRIM, args.get(0), new SqlExpr.StringLit(PURE_WHITE_SPACE)));
+        }
+        for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_SQL_TRIM) {
+            RULES.put(f, (n, args) -> SqlExpr.Call.of(SqlFn.TRIM, args.get(0), new SqlExpr.StringLit(SPACE)));
         }
         // a MIXED list's hash (track L, 2026-10-29): the hash of its elements' hashes, each element hashed in its
         // own kind -- never of a spelling

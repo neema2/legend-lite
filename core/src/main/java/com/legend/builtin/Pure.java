@@ -463,6 +463,15 @@ public final class Pure {
          *  and the {@code indexOf} and {@code position} dynaFunctions write. Pure's {@code indexOf} is 0-based, -1
          *  on a miss. */
         public static final String SQL_POSITION = PKG + "sqlPosition";
+        /** SQL's TRIM, by name (B6 of the edition program's step 8; the user, 2026-11-29: "can we use our rewrite door
+         *  mechanism to match pure and engine and lite all faithfully at the doors", ruled the same day as "one
+         *  function per meaning through the doors"): {@code sqlTrim(s)} is {@code s} without the SPACES at either end,
+         *  the SQL language's TRIM with its default characters, which the Postgres and IQ islands write wherever they
+         *  mean it. Pure's own {@code trim} strips every white-space character up to a space ({@code String.trim}),
+         *  a tab and a line break too, so the islands say SQL's meaning by this name, as {@link #SQL_SUBSTRING}. It is
+         *  lite's one SQL meaning on every database: the space written as the set to trim, never a database's own
+         *  one-argument TRIM, which strips other white space on some (BigQuery, Trino, MongoDB). */
+        public static final String SQL_TRIM = PKG + "sqlTrim";
         /** A temporal value in text carriage (2026-10-18, the Cypher island's nanosecond values as a date and a time
          *  of day, docs/CYPHER_TCK_TO_ZERO_PLAN_2026_10_17.md W13): {@code dateTimeOfText(text)} is the date-time,
          *  {@code timeOfText(text)} the time of day, the database's ISO text spells, carried to the caller as that
@@ -741,7 +750,7 @@ public final class Pure {
                     Lite.INSTANT_IN,
                     Lite.LOCAL_IN,
                     Lite.ELEMENT_ID, Lite.IS_KIND, Lite.MIN_BY, Lite.MAX_BY, Lite.DATE_TIME_OF_TEXT, Lite.TIME_OF_TEXT,
-                    Lite.QUOTIENT, Lite.SQL_SUBSTRING, Lite.SQL_POSITION)
+                    Lite.QUOTIENT, Lite.SQL_SUBSTRING, Lite.SQL_POSITION, Lite.SQL_TRIM)
                     .map(Pure::liteLocalName)
                     .collect(java.util.stream.Collectors.collectingAndThen(java.util.stream.Collectors.toCollection(java.util.LinkedHashSet::new), java.util.Collections::unmodifiableSet));
 
@@ -1304,6 +1313,8 @@ public final class Pure {
     public static final NativeFunctionDefinition SQL_SUBSTRING__STRING_1__INTEGER_1 = signature("native function meta::legend::lite::sqlSubstring(str:meta::pure::metamodel::type::String[1], start:meta::pure::metamodel::type::Integer[1]):meta::pure::metamodel::type::String[1];");
     public static final NativeFunctionDefinition SQL_SUBSTRING__STRING_1__INTEGER_1__INTEGER_1 = signature("native function meta::legend::lite::sqlSubstring(str:meta::pure::metamodel::type::String[1], start:meta::pure::metamodel::type::Integer[1], length:meta::pure::metamodel::type::Integer[1]):meta::pure::metamodel::type::String[1];");
     public static final NativeFunctionDefinition SQL_POSITION__STRING_1__STRING_1 = signature("native function meta::legend::lite::sqlPosition(str:meta::pure::metamodel::type::String[1], toFind:meta::pure::metamodel::type::String[1]):meta::pure::metamodel::type::Integer[1];");
+    /** SQL's TRIM by name ({@link Lite#SQL_TRIM}): B6, 2026-11-30. */
+    public static final NativeFunctionDefinition SQL_TRIM__STRING_1 = signature("native function meta::legend::lite::sqlTrim(str:meta::pure::metamodel::type::String[1]):meta::pure::metamodel::type::String[1];");
     public static final NativeFunctionDefinition INSTANT_IN__DATE_1__STRING_1 = signature("native function meta::legend::lite::instantIn(local:meta::pure::metamodel::type::Date[1], zone:meta::pure::metamodel::type::String[1]):meta::pure::metamodel::type::DateTime[1];");
     public static final NativeFunctionDefinition LOCAL_IN__DATE_1__STRING_1 = signature("native function meta::legend::lite::localIn(instant:meta::pure::metamodel::type::Date[1], zone:meta::pure::metamodel::type::String[1]):meta::pure::metamodel::type::DateTime[1];");
     public static final NativeFunctionDefinition CONVERT_TIME_ZONE_FORMAT__DATE_0_1__STRING_1__STRING_1 = signature("native function meta::legend::lite::convertTimeZoneFormat(d:meta::pure::metamodel::type::DateTime[0..1], tz:meta::pure::metamodel::type::String[1], fmt:meta::pure::metamodel::type::String[1]):meta::pure::metamodel::type::String[0..1];");
@@ -2792,6 +2803,7 @@ public final class Pure {
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_SOURCE_URL = com.legend.model.FunctionId.ofAll(SOURCE_URL__STRING_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_SQL_POSITION = com.legend.model.FunctionId.ofAll(SQL_POSITION__STRING_1__STRING_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_SQL_SUBSTRING = com.legend.model.FunctionId.ofAll(SQL_SUBSTRING__STRING_1__INTEGER_1, SQL_SUBSTRING__STRING_1__INTEGER_1__INTEGER_1);
+    public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_SQL_TRIM = com.legend.model.FunctionId.ofAll(SQL_TRIM__STRING_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_STAGE = com.legend.model.FunctionId.ofAll(STAGE__RELATION_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_TDS = com.legend.model.FunctionId.ofAll(TDS__STRING_1__STRING_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_TDS_CONTAINS_AS_WRITTEN = com.legend.model.FunctionId.ofAll(TDS_CONTAINS_AS_WRITTEN__T_1__FUNCTION_MANY__TDS_1, TDS_CONTAINS_AS_WRITTEN__T_1__FUNCTION_MANY__STRING_MANY__TDS_1__FUNCTION_1);
