@@ -152,6 +152,29 @@ class PrintedRelationsTest {
         assertNull(PrintedRelations.lift(typed("|'a'->toString()->length()"), true));
     }
 
+    /** A Decimal's print (G5 of step 8's burn-down, 2026-11-30): at legend-pure's doors a Decimal's toString is
+     *  lifted, printed as legend-pure prints a Decimal (BigDecimal.toPlainString, at the value's own scale), a
+     *  literal's written at the door from the typed literal; its toRepresentation is another text and is not lifted;
+     *  legend-engine's door lifts no value. */
+    @Test
+    void aDecimalsToStringIsLiftedAtLegendPuresDoorsAlone() {
+        PrintedRelations.Lifted lifted = PrintedRelations.lift(typed("|(1.5D * 2)->toString()->length()"), true);
+        assertNotNull(lifted);
+        assertEquals(PureRelationTextWriter.Form.VALUE, lifted.form());
+        assertEquals(List.of(new PrintTail.Length()), lifted.tail());
+        assertNull(lifted.written());
+        assertEquals("1.50", PrintedRelations.lift(typed("|1.50D->toString()"), true).written());
+        assertEquals("-1.50", PrintedRelations.lift(typed("|(-1.50D)->toString()"), true).written());
+        assertEquals("0.000010", PrintedRelations.lift(typed("{|let d = 0.000010D; $d->toString();}"), true).written());
+        assertNull(PrintedRelations.lift(typed("|(1.5D * 2)->toString()")));
+        assertNull(PrintedRelations.lift(typed("|toRepresentation(1.50D)"), true));
+        // the run's decimal printed at its own scale, as legend-pure prints one
+        com.legend.executionplan.ExecutionPlan.Column decimal = new com.legend.executionplan.ExecutionPlan.Column("v",
+                "Decimal", new com.legend.executionplan.ExecutionPlan.Multiplicity(1, 1), "DECIMAL(4,2)", null, null);
+        assertEquals("3.00", PureValueText.value(new java.math.BigDecimal("3.00"), decimal));
+        assertEquals("0.0000001", PureValueText.value(new java.math.BigDecimal("1E-7"), decimal));
+    }
+
     /** A DateTime's print (the edition program's step 8, 2026-11-26): at legend-pure's doors the toString of a
      *  DateTime that is no literal is lifted, the program that remains computing the instant. A literal's is not,
      *  where it stands or through the let it is bound to: legend-pure prints it at its written precision, which the

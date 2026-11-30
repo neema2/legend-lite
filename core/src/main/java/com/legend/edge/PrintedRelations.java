@@ -338,6 +338,19 @@ public final class PrintedRelations {
         return null;
     }
 
+    /** The decimal a Decimal literal is, or null: the literal itself, or the literal under a unary minus. */
+    private static java.math.@com.legend.base.Nullable BigDecimal decimalLiteral(TypedSpec e) {
+        if (e instanceof com.legend.compiler.spec.typed.TypedCDecimal literal) {
+            return literal.value();
+        }
+        if (e instanceof TypedNativeCall minus && com.legend.builtin.Pure.AT_MATH_MINUS.contains(minus.callee().id())
+                && minus.args().size() == 1
+                && minus.args().get(0) instanceof com.legend.compiler.spec.typed.TypedCDecimal literal) {
+            return literal.value().negate();
+        }
+        return null;
+    }
+
     /** Whether a date the program SPELLED may be {@code e}'s value when the lowering reads it. The compiler folds
      *  literal structure and nothing else (a pick from a spelled list, a cast of a literal, a spelled instance's
      *  field: {@code compiler.spec.LiteralUnroll}, "no fold produces a new value"), so a spelled date reaches
@@ -620,7 +633,8 @@ public final class PrintedRelations {
     }
 
     /** {@code e} as a print the printer writes, or null: a relation's, or with {@code values} the {@code toString}
-     *  of a Float (its {@code toRepresentation} too, the same text) or of a DateTime that is no literal. Only a relation whose columns the compiler knows is lifted
+     *  of a Float (its {@code toRepresentation} too, the same text), of a Decimal (G5, 2026-11-30) or of a DateTime
+     *  that is no literal. Only a relation whose columns the compiler knows is lifted
      *  ({@link #knownColumns}); the lowering's own special shapes stay the run's. */
     private static @com.legend.base.Nullable Printed printed(TypedSpec e, boolean values, List<TypedSpec> lets) {
         if (values && rowTextsOrJoined(e) instanceof Printed rows) {
@@ -650,6 +664,18 @@ public final class PrintedRelations {
                     Double literal = floatLiteral(com.legend.compiler.spec.typed.Lets.bound(operand, lets));
                     return new Printed(operand, PureRelationTextWriter.Form.VALUE,
                             literal == null ? null : PureValueText.pureFloat(literal));
+                }
+                // a Decimal's too (G5 of step 8's burn-down, 2026-11-30: the text rule names a Decimal's scale as
+                // upstream's Java spelling): legend-pure prints a Decimal as BigDecimal.toPlainString (READ: compiled
+                // CompiledSupport.primitiveToString(BigDecimal), interpreted SimpleDecimalCoreInstance.getName), at the
+                // scale its value carries -- printed in Java from the decimal the database computed
+                // (PureValueText.value), a literal's from the typed literal, as a Float's is. Not its toRepresentation,
+                // which is another text (1.50D)
+                if (!representation && (type == com.legend.compiler.element.type.Type.Primitive.DECIMAL
+                        || type instanceof com.legend.compiler.element.type.Type.PrecisionDecimal)) {
+                    java.math.BigDecimal literal = decimalLiteral(com.legend.compiler.spec.typed.Lets.bound(operand, lets));
+                    return new Printed(operand, PureRelationTextWriter.Form.VALUE,
+                            literal == null ? null : literal.toPlainString());
                 }
                 // a DateTime's too, from the instant the database computed -- where the lowering can never read the
                 // operand as a LITERAL. legend-pure prints a literal at its WRITTEN precision

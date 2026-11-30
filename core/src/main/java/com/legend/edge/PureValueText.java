@@ -77,12 +77,22 @@ final class PureValueText {
      * 2026-11-25: a print at a last step is Java's, with upstream's text, from the typed value the database computed):
      * a Float as the double it is declared, by legend-pure's print ({@link #pureFloat}) -- {@code 0.000000013421},
      * where the edge's SQL pass wrote legend-engine's in-query cast of it; a DateTime the database computed by the
-     * rule the edge's SQL composition has ({@link #dateTime}). Any other type is refused by name: the door lifts these
-     * alone.
+     * rule the edge's SQL composition has ({@link #dateTime}); a Decimal at the scale the database computed it
+     * ({@code toPlainString}, legend-pure's Decimal print, as {@link #cell} writes one; G5 of step 8's burn-down,
+     * 2026-11-30). Any other type is refused by name: the door lifts these alone.
      */
     static String value(Object v, ExecutionPlan.Column c) {
         if (c.type().equals("Float")) {
             return asFloat(v, c);
+        }
+        if (c.type().equals("Decimal") || c.type().startsWith("Decimal(")) {
+            return switch (v) {
+                case BigDecimal d -> d.toPlainString();
+                case Long l -> Long.toString(l);
+                case Integer i -> Integer.toString(i);
+                case BigInteger i -> i.toString();
+                default -> throw refused("value toString", v, c);
+            };
         }
         if (c.type().equals("DateTime") && v instanceof PureDateLiteral d) {
             if (hasTime(d)) {
