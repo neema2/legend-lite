@@ -3,10 +3,8 @@ package com.legend.integration;
 import com.legend.testing.LaneFloor;
 
 import com.legend.testing.Lean;
-import com.legend.testing.Program;
 import com.legend.testbackend.StorelessRuntime;
 
-import com.legend.Compiler;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -38,13 +36,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * declared on a superclass mapped on a subclass's set.
  *
  * <p>The witness {@code testMainTableForB1} itself lands in
- * {@link #witnessMainTableForB1} (the navigation-depth leg, 2026-09-02).
+ * {@code MetamodelMappingStoreAssertsTest.witnessMainTableForB1} (the navigation-depth leg, 2026-09-02): a body that
+ * asserts is a test's, run by the test runner (step 9's S4, 2026-11-30).
  */
 @DisplayName("Metamodel store: the mapping metamodel as relations")
 @org.junit.jupiter.api.extension.ExtendWith(LaneFloor.class)
 class MetamodelMappingStoreTest {
 
-    private static final String MODEL = """
+    static final String MODEL = """
             Class ext::A { id: Integer[1]; aName: String[1]; }
             Class ext::B extends ext::A { bName: String[1]; }
             Class ext::C extends ext::B { cName: String[1]; }
@@ -70,10 +69,10 @@ class MetamodelMappingStoreTest {
             Mapping ext::BMappingWithNothingAMappingWithDistinct ( include AMappingWithDistinct  ext::B[b] extends [a] : Relational { bName : [ext::testDatabase]ABC.bName } )
             """;
 
-    private static final String ROOT_SET =
+    static final String ROOT_SET =
             "meta::relational::mapping::RootRelationalInstanceSetImplementation";
-    private static final String BY_ID = "meta::pure::mapping::classMappingById";
-    private static final String MAIN_TABLE = "meta::relational::metamodel::mainTable";
+    static final String BY_ID = "meta::pure::mapping::classMappingById";
+    static final String MAIN_TABLE = "meta::relational::metamodel::mainTable";
 
     private Connection connection;
 
@@ -87,8 +86,11 @@ class MetamodelMappingStoreTest {
         connection.close();
     }
 
+    /** {@code query} through the product's door (step 9's S4, 2026-11-30: through the test door until then; the two
+     *  tests whose body asserts are {@link MetamodelMappingStoreAssertsTest}'s, on the test runner's list). */
     private Lean.Result run(String query) throws SQLException {
-        return Program.last(StorelessRuntime.with(MODEL, LaneFloor.backend().type()), query, StorelessRuntime.RUNTIME, connection);
+        return Lean.run(StorelessRuntime.with(MODEL, LaneFloor.backend().type()), query, StorelessRuntime.RUNTIME,
+                connection);
     }
 
     private List<Object> values(String query) throws SQLException {
@@ -163,21 +165,6 @@ class MetamodelMappingStoreTest {
                 + "()).name"));
     }
 
-    @Test
-    @DisplayName("THE WITNESS testMainTableForB1: two mappings' main tables compared as rows in the database")
-    void witnessMainTableForB1() throws SQLException {
-        String witness = "{| let mainTable = ext::B1Mapping->" + BY_ID
-                + "('b1')->cast(@" + ROOT_SET + ")->map(x|$x->" + MAIN_TABLE + "());"
-                + " let superMappingMainTable = ext::AMapping->" + BY_ID
-                + "('a')->cast(@" + ROOT_SET + ")->map(x|$x->" + MAIN_TABLE + "());"
-                + " assertEquals($superMappingMainTable, $mainTable); }";
-        var r = run(witness);
-        assertEquals(Boolean.TRUE, r.one());
-        // the main-table instances themselves, as rows
-        assertEquals(List.of("ABC"), values("ext::C1Mapping->" + BY_ID
-                + "('c1')->cast(@" + ROOT_SET + ")->map(x|$x->" + MAIN_TABLE + "()).name"));
-    }
-
     private static final String PMI = "meta::pure::mapping::PropertyMappingsImplementation";
 
     @Test
@@ -242,21 +229,11 @@ class MetamodelMappingStoreTest {
     }
 
     @Test
-    @DisplayName("a FAILING assert over instance rows renders the spec's <id instanceOf Type> form")
-    void instanceFailureMessageRenders() {
-        var ex = assertThrows(com.legend.error.AssertFailed.class, () -> run(
-                "{| assertEquals(ext::AMapping->" + BY_ID + "('a'), ext::B1Mapping->"
-                        + BY_ID + "('b1')); }"));
-        // lite's own sentence: an instance as its class and its properties (the orchestrator's ruling, 2026-11-17)
-        assertTrue(ex.getMessage().startsWith("expected: meta::pure::mapping::SetImplementation {\"id\":\"a\""),
-                ex.getMessage());
-    }
-
-    @Test
     @DisplayName("a user class with no execution context keeps the loud wall (D1 boundary)")
     void userClassWithoutContextStillWalls() {
+        // the product's wall (step 9's S4: the test door's own, Compiler.NO_RUNTIME, until then)
         var ex = assertThrows(com.legend.error.MappingResolutionException.class,
-                () -> Program.last(MODEL, "ext::A.all()->size()", null, connection));
-        assertEquals(Compiler.NO_RUNTIME, ex.getMessage());
+                () -> Lean.run(MODEL, "ext::A.all()->size()", null, connection));
+        assertTrue(ex.getMessage().startsWith("class query requires an execution context"), ex.getMessage());
     }
 }
