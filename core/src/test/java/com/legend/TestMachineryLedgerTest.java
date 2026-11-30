@@ -73,11 +73,13 @@ class TestMachineryLedgerTest {
      *  0 (slices S2, S3). */
     private static final List<String> EDGE_TEST_FACING = List.of(
             "SqlTextVerdicts.java", "SqlTextReferee.java", "Appeal.java", "EdgeEngineTestText.java",
-            "ReplayGates.java", "NotAConstant.java", "EngineTextJudgment.java", "StableScanOrder.java",
-            "RawSqlBoundary.java", "UpstreamTestBodies.java", "UpstreamPrints.java", "EngineSubstitutes.java");
-    private static final int EDGE_TEST_FACING_FILES = 12;
+            "ReplayGates.java", "NotAConstant.java", "EngineTextJudgment.java", "UpstreamTestBodies.java",
+            "UpstreamPrints.java", "EngineSubstitutes.java");
     // 4,429 -> 4,428 (2026-11-30, step 9's null-cell deletion): UpstreamTestBodies' arm for the deleted node
-    private static final int EDGE_TEST_FACING_LINES = 4_428;
+    // 12 -> 10 files, 4,428 -> 3,609 lines (2026-11-30, step 9's S2, the slice-2 commits of 2026-11-26 re-based): the
+    // corpus's two dialect hooks, StableScanOrder and RawSqlBoundary, left for the harness -- counted there (count 4)
+    private static final int EDGE_TEST_FACING_FILES = 10;
+    private static final int EDGE_TEST_FACING_LINES = 3_609;
 
     /** Count 4: harness and referee code under {@code core/} but outside {@code core/src/main}: the edge's harness
      *  (slice 1's move, 2026-11-26) and the referee's database in core's test tree. Out of the shipped jars already,
@@ -86,8 +88,12 @@ class TestMachineryLedgerTest {
     private static final List<String> REFEREE_IN_CORE_TESTS = List.of(
             "core/src/test/java/com/legend/testbackend/EngineH2Referee.java",
             "core/src/test/java/com/legend/testbackend/RefereeBackend.java");
-    private static final int HARNESS_FILES = 17;
-    private static final int HARNESS_LINES = 2_835;
+    // 17 -> 20 files, 2,835 -> 3,744 lines (2026-11-30, step 9's S2): StableScanOrder and RawSqlBoundary arrived from
+    // count 3 (moved, not added), and HarnessText (88 lines), the harness's own styles over the edge's dialects, which
+    // slice 2 wrote (audited 2026-11-26, 0 blockers) and the plan's S2 names, in the order the user agreed on
+    // 2026-11-30 ("I think we should get started")
+    private static final int HARNESS_FILES = 20;
+    private static final int HARNESS_LINES = 3_744;
 
     @Test
     void theTestRunnerInTheCoreOnlyShrinks() throws IOException {
