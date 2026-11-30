@@ -1654,10 +1654,13 @@ public class H2 extends AnsiSqlRenderer {
 
     /** The {@code REGEXP_REPLACE} arm of the call switch: the call's options are DuckDB's, as every dialect reads them
      *  (MariaDb's, SQLite's and Postgres's arms) -- {@code 'g'} every match, {@code 'i'} and {@code 'c'} the case.
-     *  H2's {@code REGEXP_REPLACE} replaces every match and takes the case as its own flags ({@code 'i'}, {@code 'c'}):
-     *  a call without {@code 'g'}, the first match alone, has no H2 spelling and is refused by name (until 2026-11-30 the
-     *  options were passed as H2's flags, and H2 refuses a {@code 'g'}: the edge's {@code parseJSON} failed on every H2
-     *  lane, part B's B8). */
+     *  H2's {@code REGEXP_REPLACE} is Java's {@code String.replaceAll} (its replacement Java's, {@code $n} a group, as
+     *  Pure's own {@code regexpReplace} reads it) and takes the case as its own flags ({@code 'i'}, {@code 'c'}). The
+     *  first match alone is written as MariaDb's arm writes it: the pattern anchored after the shortest prefix,
+     *  {@code ^([\s\S]*?)(pattern)}, replaced by the prefix ({@code $1}) and the replacement with its group references
+     *  moved by two -- a literal pattern and replacement, a group past 7 refused by name. Until 2026-11-30 the options
+     *  reached H2 as its flags, which refuse {@code 'g'} (the edge's {@code parseJSON} failed on every H2 lane, part B's
+     *  B8), and a first match replaced every match (PCT's {@code testregexpReplace}: {@code aXX} for {@code aXc}). */
     private SqlWriter regexpReplace(SqlWriter writer, SqlExpr.Call c) {
         List<SqlExpr> a = c.args();
         String options = "";
@@ -1678,8 +1681,35 @@ public class H2 extends AnsiSqlRenderer {
             }
         }
         if (!global) {
-            throw new DialectCapability("a regexp_replace of the first match alone reached H2, whose REGEXP_REPLACE"
-                    + " replaces every match");
+            if (!(a.get(1) instanceof SqlExpr.StringLit pattern) || !(a.get(2) instanceof SqlExpr.StringLit replacement)) {
+                throw new DialectCapability("a regexp_replace of the first match alone, its pattern or replacement no"
+                        + " literal, reached H2, whose REGEXP_REPLACE replaces every match");
+            }
+            StringBuilder moved = new StringBuilder("$1");
+            String r = replacement.value();
+            for (int i = 0; i < r.length(); i++) {
+                char ch = r.charAt(i);
+                if (ch == '\\' && i + 1 < r.length()) {
+                    moved.append(ch).append(r.charAt(++i));
+                } else if (ch == '$' && i + 1 < r.length() && Character.isDigit(r.charAt(i + 1))) {
+                    int k = r.charAt(++i) - '0';
+                    if (k + 2 > 9 || i + 1 < r.length() && Character.isDigit(r.charAt(i + 1))) {
+                        throw new DialectCapability("regexp_replace of group " + k + " (first match only) reached H2");
+                    }
+                    moved.append('$').append(k + 2);
+                } else if (ch == '$') {
+                    throw new DialectCapability("regexp_replace's named group (first match only) reached H2");
+                } else {
+                    moved.append(ch);
+                }
+            }
+            writer.append("REGEXP_REPLACE(").expr(a.get(0), 0).append(", ")
+                    .expr(new SqlExpr.StringLit("^([\\s\\S]*?)(" + pattern.value() + ")"), 0).append(", ")
+                    .expr(new SqlExpr.StringLit(moved.toString()), 0);
+            if (!flags.isEmpty()) {
+                writer.append(", '" + flags + "'");
+            }
+            return writer.append(")");
         }
         writer.append("REGEXP_REPLACE(").expr(a.get(0), 0).append(", ").expr(a.get(1), 0).append(", ")
                 .expr(a.get(2), 0);
