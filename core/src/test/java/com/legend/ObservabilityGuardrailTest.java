@@ -79,7 +79,10 @@ class ObservabilityGuardrailTest {
     // stamp-discipline census instrument (counting family, same as the
     // [tol]/[ord] prints); both retire when the census flips to the
     // failing invariant at zero.
-    private static final int STDERR_PRINTS = 30;   // 34 -> 30 (2026-11-26, the edition program's step 9, slice 1, by the orchestrator's word: set to the measurement, a ceiling with slack hides the next growth -- the count was 31 before this slice, and one print left core/src/main with CompiledPureHostForms, moved to the edge's test harness)  // E4 census instrument removed at program close (was 33); re-pinned 2026-08-16 F1.2: harness left src/main (was 43)
+    // 30 -> 31 (2026-11-30, step 9's S0, the PR #141 audit's finding 9: the guard scans core/src/edge_harness again, and
+    // the one print there, CompiledPureHostForms.withinUlps's "[tol]" line, counts again; slice 1 had lowered the ceiling
+    // by the four prints that left the scan, three of which were deleted since)
+    private static final int STDERR_PRINTS = 31;   // 34 -> 30 (2026-11-26, the edition program's step 9, slice 1, by the orchestrator's word: set to the measurement, a ceiling with slack hides the next growth -- the count was 31 before this slice, and one print left core/src/main with CompiledPureHostForms, moved to the edge's test harness)  // E4 census instrument removed at program close (was 33); re-pinned 2026-08-16 F1.2: harness left src/main (was 43)
     // 111: ObjectRefs' extraction-plumbing recognizers (raw-AST harness
     // vocabulary — generateObjectReferences/decodePkMaps idioms match
     // engine test spellings structurally; reviewed)
@@ -138,7 +141,10 @@ class ObservabilityGuardrailTest {
     private static java.util.List<Path> mainSources() throws IOException {
         // core's main sources: src/main/java and the DuckDB-only src/main/duckdb (Bazel workplan P3-27, CT-N10)
         String root = "core/src/main/java";
-        try (Stream<Path> s = SourceFiles.under(root, "core/src/main/duckdb").stream()) {
+        try (Stream<Path> s = SourceFiles.under(root, "core/src/main/duckdb",
+                // the test machinery's main sources outside core/src/main are scanned too (2026-11-30, step 9's S0,
+                // the PR #141 audit's finding 9: a file that moves out of core/src/main stays under this guard)
+                "core/src/edge_harness/java").stream()) {
             java.util.List<Path> out = s
                     .filter(f -> f.toString().endsWith(".java")).toList();
             GuardCoverage.assertFloor(/* 499->498: HostEval DELETED, Phase 1 batch 2 */ "ObservabilityGuardrailTest",

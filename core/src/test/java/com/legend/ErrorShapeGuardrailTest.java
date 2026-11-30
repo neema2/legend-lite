@@ -51,9 +51,11 @@ class ErrorShapeGuardrailTest {
             // abort the run on the next kind); the harness carried these
             // same four before the extraction
             Map.entry("PureTestRunner.java", 4),
-            // (ServiceTestRunner.java, 4 -- the service test-suite runner's four designed boundaries of
-            // 2026-09-16: GONE DOWN, 2026-11-26, the edition program's step 9, slice 1: test machinery, moved unchanged out
-            // of core/src/main to the testonly //core:edge_service_tests, core/src/edge_harness, so out of this scan)
+            // the service test-suite runner's four designed boundaries of 2026-09-16, in core/src/edge_harness since
+            // 2026-11-26 (the edition program's step 9, slice 1). BACK (2026-11-30, step 9's S0, the PR #141 audit's
+            // finding 9: the guard scans core/src/edge_harness again; slice 1's "GONE DOWN" removed the row when the
+            // file left the scan, and a row moves with its file)
+            Map.entry("ServiceTestRunner.java", 4),
             // F3.1b (2026-08-16): isValidJson delegates the VARIANT gate
             // to the platform reader; ANY parse failure means not-JSON —
             // a designed total catch (the reader throws ISE/SIOOBE/NFE
@@ -90,9 +92,11 @@ class ErrorShapeGuardrailTest {
             // moved 2026-11-17 with the hook's gates (census C4: reachesThroughHelpers's un-inlinable helper), from
             // testplan/EngineTestText.java to the edge's implementation
             Map.entry("EdgeEngineTestText.java", 1),
-            // (SqlTextRuns.java, 1 -- the rows leg's read of our rows, decided after the run: GONE DOWN,
-            // 2026-11-26, the edition program's step 9, slice 1: test machinery, moved unchanged out of core/src/main to the
-            // testonly //core:edge_harness, core/src/edge_harness, so out of this scan)
+            // the rows leg's read of our rows, decided after the run, in core/src/edge_harness since 2026-11-26 (the
+            // edition program's step 9, slice 1). BACK (2026-11-30, step 9's S0, the PR #141 audit's finding 9: the
+            // guard scans core/src/edge_harness again; slice 1's "GONE DOWN" removed the row when the file left the
+            // scan, and a row moves with its file)
+            Map.entry("SqlTextRuns.java", 1),
             // (AgreementArm.java's 1 went: 2026-11-17, (b) of the orchestrator's order: the fused agreement path deleted; IsolatedRun's one, below, takes its place: net 0)
             // 2026-11-17 (isolated BOTH, the orchestrator's ruling): IsolatedRun.runAlone records how a judge's run
             // ENDED -- the failure is data compared with the other judge's -- then the host's failure is rethrown or
@@ -499,7 +503,10 @@ class ErrorShapeGuardrailTest {
     private static List<Path> mainSources() throws IOException {
         // core's main sources: src/main/java and the DuckDB-only src/main/duckdb (Bazel workplan P3-27, CT-N10)
         String root = "core/src/main/java";
-        try (Stream<Path> s = SourceFiles.under(root, "core/src/main/duckdb").stream()) {
+        try (Stream<Path> s = SourceFiles.under(root, "core/src/main/duckdb",
+                // the test machinery's main sources outside core/src/main are scanned too (2026-11-30, step 9's S0,
+                // the PR #141 audit's finding 9: a file that moves out of core/src/main stays under this guard)
+                "core/src/edge_harness/java").stream()) {
             List<Path> out = s.filter(p -> p.toString().endsWith(".java"))
                     .toList();
             GuardCoverage.assertFloor(/* 499->498: HostEval DELETED, Phase 1 batch 2 */ "ErrorShapeGuardrailTest",

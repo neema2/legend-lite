@@ -66,11 +66,13 @@ class CodeShapeGuardrailTest {
             "ProgramState.catalogRegistered", "ProgramState.registration",
             // (2026-11-11, the JSON pass: "DataSources.home", the one body's data: tables' home database, left with the
             // tables themselves -- a payload is its statement's own, bound or inline, and the rewrite holds no state)
-            // GONE DOWN (2026-11-26, the edition program's step 9, slice 1: test machinery moved unchanged out of core/src/main to
-            // the testonly //core:edge_harness and //core:edge_service_tests, core/src/edge_harness, so out of this
-            // scan): the eight rows ServiceTestRunner.writer, ServiceTestRunner.execution, Appeals.deciding,
-            // Appeals.wrote, Appeals.wroteAfterHold, TdsObjectsWriter.columns, TdsObjectsWriter.toOne and
-            // TdsObjectsWriter.rows
+            // The eight rows of the test machinery slice 1 moved to core/src/edge_harness (2026-11-26, the edition
+            // program's step 9, slice 1): the service test runner's writer and execution, the appeals' three latches,
+            // the TDS-objects writer's cursor. BACK (2026-11-30, step 9's S0, the PR #141 audit's finding 9: the
+            // guard scans core/src/edge_harness again; slice 1's "GONE DOWN" removed the row when the file left the
+            // scan, and a row moves with its file)
+            "ServiceTestRunner.writer", "ServiceTestRunner.execution", "Appeals.deciding", "Appeals.wrote",
+            "Appeals.wroteAfterHold", "TdsObjectsWriter.columns", "TdsObjectsWriter.toOne", "TdsObjectsWriter.rows",
             // 2026-11-01, the test-is-the-product plan's M5 audit: until then a field whose TYPE carried an annotation
             // (@Nullable, Outer.@Nullable Inner, Object @Nullable []) was outside this scan; the scan learned them and
             // found these, each listed with what it is. LAZY, set once from the instance's own inputs and read back
@@ -538,7 +540,10 @@ class CodeShapeGuardrailTest {
     private static List<Path> mainSources() throws IOException {
         // core's main sources: src/main/java and the DuckDB-only src/main/duckdb (Bazel workplan P3-27, CT-N10)
         String root = "core/src/main/java";
-        try (Stream<Path> s = SourceFiles.under(root, "core/src/main/duckdb").stream()) {
+        try (Stream<Path> s = SourceFiles.under(root, "core/src/main/duckdb",
+                // the test machinery's main sources outside core/src/main are scanned too (2026-11-30, step 9's S0,
+                // the PR #141 audit's finding 9: a file that moves out of core/src/main stays under this guard)
+                "core/src/edge_harness/java").stream()) {
             List<Path> out = s.filter(p -> p.toString().endsWith(".java"))
                     .toList();
             GuardCoverage.assertFloor(/* 499->498: HostEval DELETED, Phase 1 batch 2 */ "CodeShapeGuardrailTest",
