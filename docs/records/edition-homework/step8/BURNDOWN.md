@@ -9,6 +9,9 @@ added HERE in the commit that finds it. The rule the work serves is AGENTS.md's 
 *State when written: `claude/edition-step8` at `6c725a54` (the print rule built for a test body's sides, the
 independent audit's fixes, `split` and `assert(print == x)`), step 7 merged in at `ec4e388b`.*
 
+*What is left after part A, with the rest of the program, is one list in plain English:*
+*`docs/records/edition-homework/WHAT-IS-LEFT-2026-11-30.md`.*
+
 Legend: **[ ]** open, **[~]** in progress, **[x]** done (commit), **[?]** a question for the user before it can be done.
 
 ## A. Finish the print rule

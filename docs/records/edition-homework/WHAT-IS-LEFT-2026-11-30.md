@@ -1,0 +1,114 @@
+# What is left after step 8's part A (2026-11-30)
+
+*Written at the user's request (2026-11-30: "What is left after part A? Clearly with detail in plain English", then
+"do we have it written down anywhere like this consolidated and detailed in English"). Until this page the list lived
+in three places: step 8's burn-down list (`step8/BURNDOWN.md`), the plan PR #141 landed with
+(`remaining-work-2026-11-30.md`), and the conversation. This page is the one consolidated list, in order. The detail of
+each item stays in its own record, named in brackets; an item leaves this page only by being done or by the user's
+word. Where this page and a record disagree, the record is out of date: fix it.*
+
+*State when written: PR #141 merged into `main` (`8d6bc27c`, a merge commit). Step 8's part A is on
+`claude/step8-carrier`, being checked for its pull request: the print rule finished for a test body's sides, the
+`TDSNull` word a row of the doors' tables, a sort's ties printed in the golden's order, the print carried as typed data
+end to end, and the guards that the edge writes no presentation SQL.*
+
+## 1. Step 9: test machinery out of the core
+
+Runs in its own session; it waited only for part A to land. It moves the test planner, the test runner and the judges
+out of the product core, the print rule's carrier with them. Two things from 2026-11-30 belong in its brief:
+
+- **Keep the printed side its own kind of plan side** (`TestPlan.Side.Printed`, the print the edge's typed record), never
+  a string note or a field every side carries. The user asked for this design in part A ("Have to fix this properly in
+  A") and it must survive the move.
+- **Delete the test checker's own row numbering** (`lowering/SideOrdinal`) with the verdict-only lane (below, B2 of
+  section 3). The user asked to remove "all this rowid stuff"; the numbering the checker adds to zip two sides by place
+  is that, where nothing defines the order.
+
+## 2. Step 8, part B: beside step 9, none of it blocks step 9
+
+1. **The result JSON and the door's reach into helpers (first, the user's ruling: "put JSON and helper reach first in
+   B").** `meta::legend::executeLegendQuery` answers legend-engine's result serializer's JSON, and lite composes it in the
+   database today (`edge/EngineResultEnvelopes`), which is presentation in SQL. The five corpus tests that pass read it
+   back through `parseJSON` and walk to the rows' values; four do it inside a helper (`runLegendTest`). The fix: the
+   JSON written in Java at the edge from the query's typed rows (`edge/PureV1Writer` writes that envelope already), the
+   JSON walk a closed list of steps with literal arguments (`parseJSON`, the three casts, a key read by a literal name,
+   `values`, `value`, `toCompactJSONString`), anything else refused by name; the door reads through helper functions by
+   the product's own inliner (`compiler/spec/UserCallInliner`), never by naming a test's helper. Then
+   `EngineResultEnvelopes`, the lowering's STYLED path and their facet are deleted. Measured on those five tests on both
+   lanes (four fail on H2 today) and on the up to 167 corpus tests that print inside a helper, whose answers may move,
+   each read. *(BURNDOWN B8 and C5.)*
+2. **The corpus's imitation of H2's row order.** About 600 lines (`edge/StableScanOrder`, `sql/ScanOrder`) make DuckDB
+   return rows in H2's insertion order so upstream's positional goldens match. With unordered results compared as
+   multisets (register S131) and a sort's ties left free (A12), much of it may be unneeded; a test that reads a place in
+   unordered rows (`at(0)`, `first()`) still leans on it. A measured step: delete it, see which tests move, keep only
+   what is truly needed, each kept case named. *(BURNDOWN B9.)*
+3. **`trim`, one meaning per door.** Pure's `trim` strips every white-space character, the SQL language's strips spaces;
+   each door's meaning a row of its table, the differences recorded (control characters, `ltrim`/`rtrim`, Cypher's).
+   A draft exists on `claude/step-8-edit`, with its audit. *(BURNDOWN B6.)*
+4. **Record what the database cast leaves different.** A date-time's text inside a store query is now each database's
+   own cast, as legend-engine sends it (B1, with Snowflake's nine digits, B3). What stays different gets a register
+   row, upstream's answer read or run: a literal on ClickHouse (legend-engine's is a millisecond type), Snowflake's text
+   following a session setting, Trino's literal (read, never run), a stored column (never run on any lane). *(BURNDOWN B2,
+   B7.)*
+5. **The proof that the edge writes no presentation SQL.** Plan every test body of PCT and the corpus at lite's own door
+   and at legend-pure's, with no database (planning only), and require the SQL to be identical except where a named row
+   of the door's table applies; a difference no row explains is presentation in SQL. Part A's guards catch drift (every
+   edge class that builds SQL named with its kind; no edge rewrite of the product's SQL); this proves it. *(BURNDOWN A10.)*
+6. **One statement per body for the host judge.** The host judge sends a statement per side where the database judge
+   sends one per body; the user asked for the single statement. A change to the test planner. *(BURNDOWN D2.)*
+7. **Small items.** A guard for "one printer per format" (A10 (b)); a note at the top of the printed-asserts design
+   record saying what was built instead (C4); the scratch branches deleted or named as kept (E6).
+
+## 3. After steps 8 and 9 land: the plan PR #141 landed with
+
+*(`remaining-work-2026-11-30.md`, sections A to G; its own wording governs.)*
+
+- **A. Take steps 8 and 9 in.** Merge `main` into the working branch; the equality grid, both guard groups and the probe
+  sets against their baselines before anything else changes.
+- **B. The test machinery decides nothing** (the user, 2026-11-29: the tests must "actually reflect and TEST what the
+  product/platform actually does"; the Java host judge is the one ruled exception). In order:
+  1. let the database checker's reports reach the lanes' ledgers (today they are compared and dropped);
+  2. plan every side exactly as the product plans a query: delete the verdict-only lane and the wrapper that adds its
+     own columns and orderings, the side's kinds from the type-checker alone;
+  3. make asserts run the product's real functions: the lineage tree's printer, `assertJsonStringsEqual` (and decide
+     whether "the same JSON document" is a product function), `assertTestData`;
+  4. decide no verdict in Java: `assertIs` and `assertInstanceOf`;
+  5. delete the checker's give-up paths that never fire (about 35);
+  6. the small ones (Java constants written as rows, the `TDSNull` sentinel string, a cast that loses a Decimal's scale
+     past 18, a failure record's spelling);
+  7. widen the guard so none of this comes back;
+  8. the test environments: PCT's value converter (re-spells only, or recorded) and the Java functions the corpus
+     registers into H2, which the product's H2 never has;
+  9. the host judge's enumeration leniency (F2), legend-engine's door answering as legend-engine does.
+- **C. One equality, as code.** Fold the old comparison files into the clean classes, one carrier at a time, until one
+  class writes the comparison of two values; the ledger proves the code shrank (it is 44 lines over its start until
+  this is done). Then the deferred audit items: a fallback kept for six corpus tests, type decisions left in the lowering,
+  a guard that only prints, the probes owed.
+- **D. Wrong answers by database.** The equality grid's wrong places, DuckDB 123 and H2 416 (most of H2's are list
+  operations lite's H2 dialect does not write yet: H2 has arrays, AGENTS.md common mistake 12); ClickHouse's grid errors
+  (three dialect fixes parked unverified); Postgres's empty side bound as text. Dialect-only fixes can run beside B.
+- **E. Part 2, re-read.** Class instances, tables and mixed lists: whatever C and D did not already do, item by item.
+- **F. The rest of the door's table into the type-checker, then step 10.** `round`, `substring`, the raise checks and the
+  sort and extreme ties move to the type-checker's side as the comparisons did; then the old switch machinery is
+  deleted and every rule AGENTS.md still marks "[CONVENTION until ...]" gets its guard.
+- **G. Step 11.** Full rounds on every database, an outside audit, one pull request to `main`, the user's word.
+
+## 4. Decisions waiting on the user
+
+- **`is`:** the product answers identity (it has object identities), or `is` is a refusal by name on lite's own door.
+- **"The same JSON document":** a product function, or the assert's own definition (today's record).
+- **`eq` of two Pairs or Lists built apart:** confirm the recorded difference (Pure: identity, false; lite: by value).
+- **A recorded inconsistency, not fixed:** `abs(1.5 - 2.5)->cast(@Number) <= 1->cast(@Number)` is false while
+  `abs((1.5)->cast(@Number) - (2.5)->cast(@Number)) <= 1->cast(@Number)` is true.
+- **Slice 7:** the explicit yes to its pins (314 / 17 / 102), and deleting its scratch branches.
+
+## 5. Parked, not forgotten
+
+- **The corpus speed work** (`claude/system-store-once-wip`; `docs/records/corpus-speed-2026-11-29.md`): 533 s to 100 s
+  measured; the real fix, keeping the model's 8 MB of catalog rows out of the plans (a private catalog per runner,
+  loaded once, torn down at the end), designed and not built; why 224 corpus tests are routed to the catalog where one
+  reads it, uninvestigated.
+- **Lean SQL on every database** (`docs/records/database-recheck-2026-11-26/START_HERE.md`): researched, fourteen
+  ranked fixes, nothing built.
+- **About sixty time-series words** whose refusal check sits on rows a later filter drops.
+- **The `map` guard's gap** inside nested filters.
