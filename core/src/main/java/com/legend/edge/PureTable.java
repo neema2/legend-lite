@@ -46,13 +46,15 @@ final class PureTable implements EditionTable, Edition {
 
     /** legend-pure checks as the product does: every check is written. */
     @Override
-    public String emptyCellWord() {
-        return Presenter.TDS_NULL;
-    }
-
-    @Override
     public boolean checks(com.legend.sql.RaiseKind kind, @Nullable TypedNativeCall call) {
         return true;
+    }
+
+    /** legend-engine's word for an empty TDS cell's text ({@link EmptyCellTexts}): the edge's, so no product source
+     *  spells it. */
+    @Override
+    public String emptyCellWord() {
+        return Presenter.TDS_NULL;
     }
 
     // ---- the planner's edition --------------------------------------------------------------------------------------

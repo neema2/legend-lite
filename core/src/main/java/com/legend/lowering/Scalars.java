@@ -2300,7 +2300,10 @@ final class Scalars {
         if (Pure.AT_STRING_MAKE_STRING.contains(id)) {
             return makeString(n, args, styled, cell);
         }
-        return ruleOf(n.callee().id()).apply(n, args, styled);
+        // a row's cells joined are the Lowerer's (rowCellsJoined): a call that reaches here reads no cell's text the rule
+        // knows how to write, and is refused by name (invariant 4; the audit of 2026-11-30, finding 10)
+        throw new IllegalStateException("a door's empty-cell rule is named for " + n.callee().qualifiedName()
+                + ", whose cells it does not write here");
     }
 
     /**

@@ -2099,7 +2099,9 @@ class JavaEvalLedgerTest {
                             // all the presentation stuff in java"). It WRITES upstream's text of rows the side's own
                             // statement fetched (PureRelationText, PureValueText: presentation, tenet 3 of the six)
                             // and applies the print's tail to that text (PrintTail.java above, the registered class
-                            // that computes); it compares nothing and decides nothing about a value. It replaces the
+                            // that computes); it decides nothing about a value, and compares one thing only: a
+                            // sort's tied rows against the written golden, to write them in its order (A12,
+                            // 2026-11-30; register S131). It replaces the
                             // read before the body (UpstreamPrints until that day), which ran each printed table twice
                             "PrintedSides.java",
                             // legend-engine's scan order for the corpus lanes (W6 of docs/records/d-plan-2026-11-16.md,

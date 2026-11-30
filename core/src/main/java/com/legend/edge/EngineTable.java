@@ -288,11 +288,6 @@ final class EngineTable implements EditionTable, Edition {
      *  the call and raises as Pure does, so the check is written. A check that is no call's own (a cast that can never
      *  succeed, a slice) carries no stamp. */
     @Override
-    public String emptyCellWord() {
-        return Presenter.TDS_NULL;
-    }
-
-    @Override
     public boolean checks(com.legend.sql.RaiseKind kind, @Nullable TypedNativeCall call) {
         if (!table) {
             throw new IllegalStateException("legend-engine's edition was asked about a check: the planner makes the"
@@ -306,6 +301,13 @@ final class EngineTable implements EditionTable, Edition {
             return testBodies || !PureText.ENGINE_UNCHECKED.contains(kind);
         }
         return call.outsideStore() || !PureText.ENGINE_UNCHECKED.contains(kind);
+    }
+
+    /** legend-engine's word for an empty TDS cell's text ({@link EmptyCellTexts}): the edge's, so no product source
+     *  spells it. */
+    @Override
+    public String emptyCellWord() {
+        return Presenter.TDS_NULL;
     }
 
     private @Nullable List<Row> rows(TypedNativeCall call, Set<Feature> features) {

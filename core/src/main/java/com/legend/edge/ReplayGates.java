@@ -59,10 +59,6 @@ record ReplayGates(boolean extentSubset, boolean ordered, @com.legend.base.Nulla
         };
     }
 
-    /** The key names of the sort NEAREST THE TAIL (the engine's own
-     * last-sort-wins semantics), through the same order-preserving tails
-     * OrderView descends; null = underivable (a computed key,
-     * a native sort spelling, a value the compared output cannot carry). */
     /** The key names of the sort nearest the tail of {@code s}, read as {@link #sortKeys(TypedSpec, List, Set,
      *  boolean)} reads them, where no limit, take, drop or slice stands after that sort; null otherwise. A printed
      *  side's tie runs are read by them (the burn-down list of step 8, A12): after a cut, WHICH of a sort's tied rows
@@ -71,12 +67,21 @@ record ReplayGates(boolean extentSubset, boolean ordered, @com.legend.base.Nulla
         return sortKeys(s, lets, new java.util.HashSet<>(), true);
     }
 
+    /** The key names of the sort NEAREST THE TAIL (the engine's own
+     * last-sort-wins semantics), through the same order-preserving tails
+     * OrderView descends; null = underivable (a computed key,
+     * a native sort spelling, a value the compared output cannot carry). */
     private static @com.legend.base.Nullable List<String> sortKeys(TypedSpec s,
             List<TypedSpec> lets, java.util.Set<String> seen, boolean uncut) {
+        // limit, take, drop and slice are each their own typed node, of a list and of a table alike (the typer's
+        // SlicingChecker); and a key read past a rename, a projection or a map may name another column (the audit of
+        // 2026-11-30, finding 8)
         if (uncut && (s instanceof com.legend.compiler.spec.typed.TypedLimit
                 || s instanceof com.legend.compiler.spec.typed.TypedSlice
                 || s instanceof com.legend.compiler.spec.typed.TypedDrop
-                || s instanceof TypedNativeCall cut && CUTS.contains(cut.callee().id()))) {
+                || s instanceof com.legend.compiler.spec.typed.TypedRename
+                || s instanceof com.legend.compiler.spec.typed.TypedProject
+                || s instanceof com.legend.compiler.spec.typed.TypedMap)) {
             return null;
         }
         if (s instanceof com.legend.compiler.spec.typed.TypedSort so) {
@@ -132,13 +137,4 @@ record ReplayGates(boolean extentSubset, boolean ordered, @com.legend.base.Nulla
         }
         return null;
     }
-
-    /** The functions that keep some of a list's or a table's rows by their places. */
-    private static final List<com.legend.model.FunctionId> CUTS = com.legend.model.FunctionId.all(
-            com.legend.builtin.Pure.AT_COLLECTION_TAKE, com.legend.builtin.Pure.AT_COLLECTION_LIMIT,
-            com.legend.builtin.Pure.AT_COLLECTION_DROP, com.legend.builtin.Pure.AT_COLLECTION_SLICE,
-            com.legend.builtin.Pure.AT_COLLECTION_FIRST, com.legend.builtin.Pure.AT_COLLECTION_LAST,
-            com.legend.builtin.Pure.AT_COLLECTION_HEAD, com.legend.builtin.Pure.AT_COLLECTION_TAIL,
-            com.legend.builtin.Pure.AT_RELATION_LIMIT, com.legend.builtin.Pure.AT_RELATION_DROP,
-            com.legend.builtin.Pure.AT_RELATION_SLICE, com.legend.builtin.Pure.AT_TDS_LIMIT);
 }

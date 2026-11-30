@@ -423,6 +423,20 @@ class UpstreamPrintsTest {
     }
 
     @Test
+    @DisplayName("the audit of 2026-11-30: a written print a split cuts is its pieces, written as a list; an assert that"
+            + " compares in order over a printed list whose rows have no defined order is left as written, for the"
+            + " planner to refuse by name")
+    void theAuditsTwoDoorCases() throws Exception {
+        com.legend.compiler.element.ModelContext ctx = ctx();
+        try (java.sql.Connection c = com.legend.testbackend.TestBackends.platform().open()) {
+            run(UpstreamPrints.marked(typed(ctx, "|assertEquals(['1', '5'], 1.5->toString()->split('.'));")), c);
+        }
+        com.legend.TypedQuery notEquals = typed(ctx, "|" + GROUPED
+                + " assertNotEquals(['x'], $g->toString()->split('\n'));");
+        assertSame(notEquals, UpstreamPrints.marked(notEquals));
+    }
+
+    @Test
     @DisplayName("nothing is run in order to print (the print rule): a body whose prints the door took off sends no"
             + " more statements than the body as written -- the side's own statement fetches what is printed")
     void aMarkedBodySendsNoMoreStatements() throws Exception {

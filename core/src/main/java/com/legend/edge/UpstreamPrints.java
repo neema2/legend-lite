@@ -25,8 +25,9 @@ import java.util.Set;
  *   <li><b>the print is taken off.</b> Where a print is an assert's own argument, where it stands or through the
  *       {@code let} it is bound to, the argument becomes the print's OPERAND under the edge's note of which print it
  *       was and which string functions followed ({@link PrintedSides#note}), typed as what it stands for: a text, its
- *       lines, or the Integer or Boolean the tail's last step answers. The operand is read in place: it reads the
- *       body's own lets, and nothing is inlined, rebound or run;</li>
+ *       lines, or the Integer or Boolean the tail's last step answers. The operand reads the body's own lets; one
+ *       reached through a let is bound to a let of its own placed before the assert ({@code operandAt}); nothing is
+ *       inlined or run;</li>
  *   <li><b>the rest is lite's.</b> The test planner plans the operand as it plans any side
  *       ({@code testplan.JudgePlans.plannedSide}); where the run shapes the sides for the host judge it hands the
  *       side's typed rows to the edge, which prints them ({@code testexec.EdgeHearing}'s four {@code printed...}
@@ -83,8 +84,18 @@ public final class UpstreamPrints {
             case String s -> new TypedCString(s, info);
             case Long l -> new com.legend.compiler.spec.typed.TypedCInteger(l, info);
             case Boolean b -> new com.legend.compiler.spec.typed.TypedCBoolean(b, info);
-            default -> throw new IllegalStateException("a printed side answers a String, an Integer or a Boolean, not "
-                    + answer.getClass().getSimpleName());
+            // a final split's pieces (the audit of 2026-11-30, finding 2: 1.5->toString()->split('.') raised here)
+            case List<?> pieces -> {
+                List<TypedSpec> texts = new ArrayList<>(pieces.size());
+                com.legend.compiler.element.type.ExprType one = com.legend.compiler.element.type.ExprType.one(
+                        com.legend.compiler.element.type.Type.Primitive.STRING);
+                for (Object piece : pieces) {
+                    texts.add(new TypedCString((String) piece, one));
+                }
+                yield new com.legend.compiler.spec.typed.TypedCollection(texts, info);
+            }
+            default -> throw new IllegalStateException("a printed side answers a String, a list of them, an Integer or a"
+                    + " Boolean, not " + answer.getClass().getSimpleName());
         };
     }
 
@@ -351,11 +362,17 @@ public final class UpstreamPrints {
             } else if (!readable(p.relation(), r.scope())) {
                 // an operand that reads a name no earlier let binds: left as written
                 rebuilt.add(k);
+            } else if (readsAnUndefinedOrder(p, r.scope(), call)) {
+                // an assert that reads the order of a printed list whose rows have no defined order (assertNotEquals:
+                // the door's order rule leaves it, having no order-free twin): left as written, so the planner refuses
+                // it by name as before the print rule (the audit of 2026-11-30, finding 4)
+                rebuilt.add(k);
             } else if (readsASortsTies(p, r.scope(), call)) {
                 // a row's text whose order is a sort's: its tied rows printed in the order the golden writes them
                 // (PrintedSides.Ties); where the golden is no written text or list, or the sort's keys are not read
                 // (a computed key, a cut after the sort), left as written
-                PrintedSides.Ties ties = i < 2 && sides == 2 ? tiesOf(p, call.args().get(1 - i), b.lets) : null;
+                PrintedSides.Ties ties = i < 2 && sides == 2 ? tiesOf(p, r.scope(), call.args().get(1 - i), b.lets)
+                        : null;
                 if (ties == null) {
                     rebuilt.add(k);
                 } else {
@@ -436,22 +453,40 @@ public final class UpstreamPrints {
      *  lhs_lastName} where the list statement orders by the key and then by each row's place). Such a side's tied rows
      *  are printed in the golden's order ({@link #tiesOf}, the burn-down list's A12). */
     private static boolean readsASortsTies(PrintedRelations.Side side, List<TypedSpec> lets, TypedNativeCall at) {
-        // (rows' texts the test sorts are in the sort's order whatever order they arrive in)
-        return side.form() == PureRelationTextWriter.Form.ROW_TEXTS && !side.sorted()
-                && (side.rowsJoinedBy() != null || com.legend.builtin.NativeFn.Verdict.of(
-                        com.legend.compiler.spec.typed.Calls.calleeIdOf(at)).orElse(null)
-                        != com.legend.builtin.NativeFn.Verdict.ASSERT_SAME_ELEMENTS)
+        // (rows' texts the test sorts are in the sort's order whatever order they arrive in; an assert that compares
+        // no order -- a size, a membership -- reads no tie: the audit of 2026-11-30, finding 9)
+        return side.form() == PureRelationTextWriter.Form.ROW_TEXTS && !side.sorted() && comparesInOrder(at)
                 && com.legend.compiler.spec.OrderView.of(side.relation(), lets)
                         == com.legend.compiler.spec.OrderView.SORTED;
+    }
+
+    /** Whether {@code at} compares its two sides in order: {@code assertEquals} and {@code assertNotEquals}. */
+    private static boolean comparesInOrder(TypedNativeCall at) {
+        com.legend.builtin.NativeFn.Verdict v = com.legend.builtin.NativeFn.Verdict.of(
+                com.legend.compiler.spec.typed.Calls.calleeIdOf(at)).orElse(null);
+        return v == com.legend.builtin.NativeFn.Verdict.ASSERT_EQUALS
+                || v == com.legend.builtin.NativeFn.Verdict.ASSERT_NOT_EQUALS;
+    }
+
+    /** Whether {@code side} is a printed list (the rows' texts, a split's pieces) the print does not sort, over rows
+     *  whose order the program does not define, under an assert that compares in order: the order the database
+     *  returns would decide the verdict, which lite's planner refuses by name ({@code compiler.spec.OrderedAsserts}). */
+    private static boolean readsAnUndefinedOrder(PrintedRelations.Side side, List<TypedSpec> lets,
+            TypedNativeCall at) {
+        return PrintTail.STRINGS.equals(side.answers()) && !side.sorted() && comparesInOrder(at)
+                && com.legend.compiler.spec.OrderView.of(side.relation(), lets)
+                        == com.legend.compiler.spec.OrderView.INCIDENTAL;
     }
 
     /** How the rows a sort ties in {@code side} are printed ({@link PrintedSides.Ties}): the sort's key columns, read
      *  where no cut stands after the sort and each is a column of the side's table, and the golden {@code other}
      *  written as literals -- a text where the rows' texts are joined, a list of texts where they are listed. Null
      *  where any of these is not so: the side is left as written. */
-    private static PrintedSides.@com.legend.base.Nullable Ties tiesOf(PrintedRelations.Side side, TypedSpec other,
-            List<TypedSpec> lets) {
-        List<String> keys = ReplayGates.sortKeysUncut(side.relation(), lets);
+    private static PrintedSides.@com.legend.base.Nullable Ties tiesOf(PrintedRelations.Side side,
+            List<TypedSpec> scope, TypedSpec other, List<TypedSpec> lets) {
+        // the keys in the print's own scope (a name bound again after the print's let is another table: the audit of
+        // 2026-11-30, finding 7); the golden with every let before the assert
+        List<String> keys = ReplayGates.sortKeysUncut(side.relation(), scope);
         if (keys == null || !side.tail().isEmpty()
                 || !(com.legend.compiler.element.type.Type.relationSchema(side.relation().info().type())
                         instanceof com.legend.compiler.element.type.Type.RelationType schema)

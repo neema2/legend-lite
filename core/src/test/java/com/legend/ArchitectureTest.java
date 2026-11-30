@@ -1979,7 +1979,9 @@ final class ArchitectureTest {
             java.util.Map.entry("com.legend.edge.PureV1Routes", "ROUTE"),
             java.util.Map.entry("com.legend.edge.StableScanOrder", "ORDER"),
             java.util.Map.entry("com.legend.edge.EngineResultEnvelopes", "OPEN: legend-engine's result JSON for"
-                    + " executeLegendQuery, composed by the database; to Java at the edge (edge.EngineEnvelope)"));
+                    + " executeLegendQuery, composed by the database and read by the corpus's tests through parseJSON"
+                    + " in the middle of their computation; the user's choice, put 2026-11-30: keep it as a format the"
+                    + " function defines, or move it"));
 
     @Test
     void theEdgesSqlWritersAreEachNamedWithTheirKind() {
@@ -2038,12 +2040,14 @@ final class ArchitectureTest {
         java.util.Set<String> reads = java.util.Set.of("body", "specs", "withBody");
         noClasses()
             .that().haveNameMatching("com\\.legend\\.edge\\.(UpstreamPrints|PrintedSides|PrintTail|PureRelationText"
-                    + "|PureValueText)(\\$.*)?")
+                    // PrintedRelations, the reader the door delegates to (the audit of 2026-11-30, finding 6)
+                    + "|PureValueText|PrintedRelations)(\\$.*)?")
             .should().dependOnClassesThat().resideInAnyPackage("com.legend.exec..", "com.legend.planner..",
                     "com.legend.testplan..", "com.legend.testexec..", "com.legend.lowering..", "com.legend.resolver..",
                     "java.sql..")
             .orShould().dependOnClassesThat()
-            .haveNameMatching("com\\.legend\\.(Execution|TestExecution|ExecuteOptions)(\\$.*)?")
+            // the planner's doors too (the same finding): Compiler and HeldModels plan
+            .haveNameMatching("com\\.legend\\.(Execution|TestExecution|ExecuteOptions|Compiler|HeldModels)(\\$.*)?")
             .orShould().callMethodWhere(com.tngtech.archunit.base.DescribedPredicate.describe(
                     "a method of com.legend.TypedQuery other than body, specs and withBody",
                     call -> call.getTargetOwner().getFullName().equals("com.legend.TypedQuery")
