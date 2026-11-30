@@ -127,7 +127,7 @@ public final class JudgePlans {
 
             @Override
             public TestPlan.Verdicts.@com.legend.base.Nullable Savepoint savepoint() {
-                com.legend.sql.dialect.SqlDialect.VerdictSavepoint s = env.dialect().verdictSavepoint();
+                com.legend.sql.dialect.SqlDialect.Savepoint s = env.dialect().failureSavepoint();
                 return s == null ? null : new TestPlan.Verdicts.Savepoint(s.set(), s.rollbackTo(), s.release());
             }
 
@@ -138,12 +138,12 @@ public final class JudgePlans {
 
             @Override
             public int fusedBudget() {
-                return env.dialect().fusedStatementBudget();
+                return env.dialect().statementCharacterBudget();
             }
 
             @Override
             public int fusedMembers() {
-                return env.dialect().fusedMembers();
+                return env.dialect().unionMemberBudget();
             }
         };
     }

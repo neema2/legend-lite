@@ -81,12 +81,12 @@ public final class VerdictBatch {
         int chars(SqlQuery statement);
 
         /** The most characters a fused statement may have on the body's database ({@code SqlDialect
-         *  .fusedStatementBudget}); a longer group is planned as several fused statements. */
+         *  .statementCharacterBudget}); a longer group is planned as several fused statements. */
         default int fusedBudget() {
             return Integer.MAX_VALUE;
         }
 
-        /** The most members one fused statement may hold on the body's database ({@code SqlDialect.fusedMembers}): a
+        /** The most members one fused statement may hold on the body's database ({@code SqlDialect.unionMemberBudget}): a
          *  member is a branch of its {@code UNION ALL}; a larger group is halved as an over-budget one is. */
         default int fusedMembers() {
             return Integer.MAX_VALUE;
@@ -94,7 +94,7 @@ public final class VerdictBatch {
 
         /** The savepoint that guards a fused statement inside a transaction where the body's database aborts one on a
          *  failing statement (F11, the test-is-the-product plan's B12), or null where none is needed or none exists
-         *  ({@code SqlDialect.verdictSavepoint}). */
+         *  ({@code SqlDialect.failureSavepoint}). */
         TestPlan.Verdicts.@com.legend.base.Nullable Savepoint savepoint();
     }
 

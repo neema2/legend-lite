@@ -240,7 +240,7 @@ public class DuckDb extends AnsiSqlRenderer {
      *  setting: a test plan's target, whose session statements are not a product plan's, never shares an in-memory
      *  database with one. */
     @Override
-    public java.util.List<String> testSessionSetup() {
+    public java.util.List<String> repeatableSessionSetup() {
         return java.util.List.of("SET threads TO 1");
     }
 
@@ -1468,7 +1468,7 @@ public class DuckDb extends AnsiSqlRenderer {
      *  verdict statement it rejects inside a transaction cannot fall back to the verdicts' own wrappers -- a named
      *  limit (M3a counted 0 such rejections in the corpora). */
     @Override
-    public @com.legend.base.Nullable VerdictSavepoint verdictSavepoint() {
+    public @com.legend.base.Nullable Savepoint failureSavepoint() {
         return null;
     }
 

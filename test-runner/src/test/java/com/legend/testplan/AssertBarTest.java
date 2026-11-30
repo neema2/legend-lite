@@ -1483,7 +1483,7 @@ class AssertBarTest {
      *  statement raised either assert's error, or either side's, by how DuckDB scheduled its threads (G10), and its
      *  rejection failed the run with no assert reported, where the host reported its first assert's failure: under
      *  lite's rules the judges disagreed. Now a test plan's DuckDB session runs single-threaded (its target's test
-     *  session statement, {@code SqlDialect.testSessionSetup}), each verdict row reads its expected side before its
+     *  session statement, {@code SqlDialect.repeatableSessionSetup}), each verdict row reads its expected side before its
      *  actual (the side DuckDB builds first is a cross join's right), as the host's side batch reads them, and a
      *  rejected fused statement is its first assert's failure, the run ending with the database's own text. On the
      *  platform's database, the PCT lanes' (H2 writes its whole statement into its error's text, so two judges' texts of
