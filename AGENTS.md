@@ -449,14 +449,26 @@ legend-engine's tests or judge against its text in `compatibility/`. What is mea
   (`//core:product_test_targets_closure`, which leaves out the targets tagged `edge_test`) names no target of
   `//test-runner` or `//compatibility` (`tools/deps/CoreTestsReachNoTestMachineryTest`). `//core:core_tests` is the
   product's tests alone; the edge's tests are `//core:edge_tests`, a suite of their own. The edge's tests that run a
-  test body live in `compatibility/test-runner/src/test` (since 2026-11-30); in `core/src/test` the edge's tests reach
-  the test runner only through thirteen guard classes, until S6 moves their rows.
+  test body live in `compatibility/test-runner/src/test` (since 2026-11-30); `//core:core_edge_tests_lib` depends on no
+  target of `//test-runner` or `//compatibility` (step 9's S6, 2026-11-30).
 - **No shipped artifact carries the test runner or the harness**: `tools/deps/ShippedArtifactsHoldNoTestMachineryTest`,
   and every harness target is `testonly`.
-- **The guards still read all three folders' sources as data**: `//core:guardrails` and `//core:census` take the
-  moved folders' sources in their runfiles (`_MOVED_READS` in `core/BUILD.bazel`), so a guard keeps judging a file
-  wherever it moved; three of the jar-reading guards run again over the test runner's jars
-  (`//test-runner:guardrails`, `-Dlegend.guard.subject=test-runner`).
+- **The core's guards read the core alone; compatibility's guard target reads the whole system** (step 9's S6,
+  2026-11-30). `//core:guardrails`, `//core:census` and the core's edge guard targets declare the core's sources and
+  jars only (`//core:guard_reads` hands them to the other two targets), and no row of a core guard registers a
+  test-runner or compatibility class or file. `//compatibility/test-runner:guardrails` reads every module's sources
+  (`:system_sources`) and jars (`:system_product_jars`, `:system_edge_jars`) and runs: the rules whose subject is the
+  test runner or compatibility (`SystemArchitectureTest`, and the guard classes that moved whole, among them
+  `OneEqualityLedgerTest`, whose one number spans the product's and the test checker's comparison code); the core's
+  generic architecture rules and its source guards with no such row, again, unchanged (`tests.bzl`,
+  `GENERIC_ARCHITECTURE_RULES`, `SYSTEM_SOURCE_GUARDS`); and, for each core guard whose rows named one, a subclass
+  that adds those rows and inherits every check (`System<Guard>`, rows read through one overridable method).
+  `//test-runner:guardrails` runs three jar-reading guards over the test runner's jars
+  (`-Dlegend.guard.subject=test-runner`). What still names the test machinery in the core's guards, by design: the
+  wall that forbids reaching it (`theCoreReachesNoTestMachinery`) and the generic rules' package exemptions, the bans
+  (the spellings, patterns and deleted mechanisms a scan must not find), `GuardSubject` (which leaves a test-runner
+  class's row to its own run), `TestMachineryLedgerTest` (step 9's ledger of what must leave), and one planted class
+  in the test runner's package name (`testexec.PlantedRunValue`), the wall's bite.
 
 What is left of step 9 is in the plan's PROGRESS block.
 
