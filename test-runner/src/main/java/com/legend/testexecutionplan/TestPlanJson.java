@@ -124,12 +124,25 @@ public final class TestPlanJson {
 
     /** G11's guard for a test body's plan: it survives its JSON, or it is refused by name, never run. */
     public static void requireRoundTrip(TestPlan plan) {
+        readBack(plan);
+    }
+
+    /** The plan a test body RUNS (step 8's F1, done by step 9, 2026-11-30: guard 3 of docs/PLAN_AS_DATA_2026_11_07.md
+     *  2.10, hard everywhere, where it had been the corpus lanes' switch alone): {@code plan} written to its JSON and
+     *  read back, never the planner's objects -- so a run that reads anything but the plan's data cannot exist, by
+     *  construction. Refused by name, never run, where the read-back is not equal to the plan (G11), or where the plan
+     *  names an appeal it does not carry. One write and one read, as the guard alone made. */
+    public static TestPlan readBack(TestPlan plan) {
         // the plan is self-contained: every appeal its verdicts name, it carries (the slice 2 invariant audit's D2)
         NamedExtensions.requireCarried(plan);
-        String why = roundTripDifference(plan);
-        if (why != null) {
-            throw new IllegalStateException("a test plan that is not portable data (G11): " + why);
+        String json = write(plan);
+        TestPlan back = read(json);
+        if (!back.equals(plan)) {
+            throw new IllegalStateException("a test plan that is not portable data (G11): " + (write(back).equals(json)
+                    ? "read back unequal, its JSON the same (a field the JSON does not carry)"
+                    : "read back with different JSON"));
         }
+        return back;
     }
 
     // ---- write ------------------------------------------------------------------------------------------------------

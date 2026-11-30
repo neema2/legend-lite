@@ -109,8 +109,8 @@ public final class TestPlanner {
         TestPlan both = new TestPlan(List.of(), List.of(new TestPlan.Isolated(host, database)),
                 TestPlan.Judge.AGREEMENT, java.util.Map.of(), java.util.Map.of(), host.answersLastVerdict(),
                 host.session(), host.facts());
-        com.legend.testexecutionplan.TestPlanJson.requireRoundTrip(both);
-        return both;
+        // run as read back from its JSON (F1), as each half was
+        return com.legend.testexecutionplan.TestPlanJson.readBack(both);
     }
 
     /**
@@ -216,13 +216,10 @@ public final class TestPlanner {
             // carry is refused (PlannedAppeals.requireCarried, the slice 2 invariant audit's D2)
             plan = plan.withExtensionsByVerdict(textAppeals.byVerdict(plan));
         }
-        com.legend.testexecutionplan.TestPlanJson.requireRoundTrip(plan);
-        if (com.legend.diagnostics.Diagnostics.on("decoded-plan")) {
-            // guard 3 in report mode (docs/PLAN_AS_DATA_2026_11_07.md 2.10, from the design's step 3, 2026-11-08; hard
-            // from step 9): the run reads the plan READ BACK from its JSON, never the planner's objects -- a lookup by
-            // a planned object's identity, not its data, shows as a verdict that changes on the lane run so
-            plan = com.legend.testexecutionplan.TestPlanJson.read(com.legend.testexecutionplan.TestPlanJson.write(plan));
-        }
+        // guard 3, hard everywhere (docs/PLAN_AS_DATA_2026_11_07.md 2.10; step 8's F1, done by step 9, 2026-11-30): the
+        // run reads the plan READ BACK from its JSON, never the planner's objects -- on every lane, where it had been the
+        // corpus lanes' switch (-Dlegend.diagnostics=decoded-plan) and every other run read the planner's objects
+        plan = com.legend.testexecutionplan.TestPlanJson.readBack(plan);
         if (com.legend.diagnostics.Diagnostics.on("plan-json")) {
             // the plan as data, printed whole (the plan-as-data design, 2026-11-07: what the run reads)
             System.out.println("[plan-json] " + com.legend.testexecutionplan.TestPlanJson.write(plan));

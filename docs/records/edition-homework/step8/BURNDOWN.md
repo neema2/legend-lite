@@ -70,7 +70,7 @@ Legend: **[ ]** open, **[~]** in progress, **[x]** done (commit), **[?]** a ques
 
 | # | State | Item |
 |---|---|---|
-| F1 | [ ] | The run reads the planner's objects, not the plan read back from its JSON, except on the corpus lanes (`-Dlegend.diagnostics=decoded-plan`, `spec/BUILD.bazel`). Every plan is checked equal to its read-back (`TestPlanJson.requireRoundTrip`), so no answer can differ; running the read-back everywhere (PCT's channel B holds most printed sides) makes it so by construction |
+| F1 | [x] | The run reads the planner's objects, not the plan read back from its JSON, except on the corpus lanes (`-Dlegend.diagnostics=decoded-plan`, `spec/BUILD.bazel`). Every plan is checked equal to its read-back (`TestPlanJson.requireRoundTrip`), so no answer can differ; running the read-back everywhere (PCT's channel B holds most printed sides) makes it so by construction. **Done by step 9 (2026-11-30):** every test body runs the plan read back from its JSON (`testexecutionplan/TestPlanJson.readBack`, the one write and read the guard already made); the switch is deleted |
 | F2 | [ ] | A sort's ties copy the written golden into the print record (`PrintedSides.Ties`), where the plan holds it already as the assert's other side. It cannot change a verdict (the judge still compares the whole value); it goes if B10 is ruled |
 
 ## G. Found landing part A (2026-11-30)
