@@ -43,14 +43,18 @@ import java.util.concurrent.LinkedBlockingQueue;
  */
 public final class QueryLog implements PlanningObserver, AutoCloseable {
 
-    /** The line that tells the writer to finish: no JSON line is empty. */
-    private static final String END = "";
+    /** The item that tells the writer to finish. */
+    private static final Object END = new Object();
+
+    /** An item that the writer answers once every line handed over before it is written and flushed. */
+    private record Synced(java.util.concurrent.CountDownLatch done) {
+    }
 
     private final Path file;
 
     private final Writer out;
 
-    private final LinkedBlockingQueue<String> lines = new LinkedBlockingQueue<>();
+    private final LinkedBlockingQueue<Object> lines = new LinkedBlockingQueue<>();
 
     private final Thread writer;
 
@@ -110,11 +114,16 @@ public final class QueryLog implements PlanningObserver, AutoCloseable {
     private void write() {
         try {
             while (true) {
-                String line = lines.take();
-                if (line.equals(END)) {
+                Object item = lines.take();
+                if (item == END) {
                     break;
                 }
-                out.write(line);
+                if (item instanceof Synced synced) {
+                    out.flush();
+                    synced.done().countDown();
+                    continue;
+                }
+                out.write((String) item);
                 if (lines.isEmpty()) {
                     out.flush();
                 }
@@ -124,6 +133,23 @@ public final class QueryLog implements PlanningObserver, AutoCloseable {
             stopped.set(true);
             lines.clear();
             System.err.println("legend-lite: the query log " + file + " stopped: " + e.getMessage());
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    /** Returns once every line handed over so far is written and flushed (a reader of the file, the capture's test,
+     *  reads after it); a log that has stopped or closed has nothing to write. */
+    public void sync() {
+        if (stopped.get() || !writer.isAlive()) {
+            return;
+        }
+        Synced synced = new Synced(new java.util.concurrent.CountDownLatch(1));
+        lines.add(synced);
+        try {
+            if (!synced.done().await(1, java.util.concurrent.TimeUnit.MINUTES) && !stopped.get()) {
+                throw new IllegalStateException("the query log " + file + " did not write its lines in a minute");
+            }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
