@@ -164,9 +164,19 @@ public final class UpstreamPrints {
             TypedSpec value = statement instanceof TypedLet let ? let.value() : statement;
             if (value instanceof com.legend.compiler.spec.typed.TypedUserCall && mayHoldAPrint(statement)) {
                 // inlined as the statement it is: its own evaluations under its place's mark, so two calls that build
-                // an object build two (UserCallInliner.inlineBody's statement; the independent audit of B8a)
-                TypedSpec inlined = new com.legend.compiler.spec.UserCallInliner(typed.specs())
-                        .inlineBody(List.of(value), i).get(0);
+                // an object build two (UserCallInliner.inlineBody's statement; the independent audit of B8a). A helper
+                // the inliner refuses as written -- a body lite's type-checker refuses in an arm the planner's own
+                // reading never reaches, a recursion -- is not read through: the statement stays as written, planned as
+                // before (the round of B8 on DuckDB, 2026-11-30: toPostgresModel's testConvertSubqueryPredicates, whose
+                // assertConversion reaches convertSemiStructuredArrayFlatten). Only those two named refusals
+                TypedSpec inlined;
+                try {
+                    inlined = new com.legend.compiler.spec.UserCallInliner(typed.specs())
+                            .inlineBody(List.of(value), i).get(0);
+                } catch (com.legend.error.LegendCompileException | com.legend.error.NotImplementedException refused) {
+                    out.add(statement);
+                    continue;
+                }
                 TypedSpec read = statement instanceof TypedLet let ? new TypedLet(let.name(), inlined, let.info())
                         : inlined;
                 if (marksAPrint(read, out, typed)) {
