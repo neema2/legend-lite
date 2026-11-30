@@ -444,4 +444,13 @@ public class MySql extends MariaDb {
                 .append("))) - 20), '.0') END");
         return writer;
     }
+
+    /** {@inheritDoc} MySQL's regular expressions are ICU's, whose {@code $} also matches before a final U+0085, U+2028
+     *  or U+2029, so a set's white space before one of those would be trimmed where Pure keeps it ({@code 'a \u2028'}):
+     *  every match ({@code 0}) from the first character ({@code 1}), with only the line feed ending a line ({@code 'u'})
+     *  (B6 of the edition program's step 8; the independent audit of the first draft, item 7). */
+    @Override
+    protected String endAnchoredReplace() {
+        return ", 1, 0, 'u'";
+    }
 }

@@ -84,7 +84,7 @@ final class Scalars {
      *  tab, a form feed, a carriage return and a space -- each at most U+0020, the bound of Java's
      *  {@code String.trim}, which is legend-pure's {@code trim} (legend-pure 5.99.0: {@code CoreHelper.java:1236},
      *  {@code return str.trim();}). The other control characters below a space are not in it (register S443). */
-    static final String PURE_WHITE_SPACE = "\t\n\u000B\f\r ";
+    private static final String PURE_WHITE_SPACE = "\t\n\u000B\f\r ";
 
     /** The space, SQL's TRIM's default character ({@code meta::legend::lite::sqlTrim}). */
     private static final String SPACE = " ";

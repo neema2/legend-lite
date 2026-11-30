@@ -40,7 +40,8 @@ import java.util.Map;
  *       test had accepted any of several): {@code tail.*}, the calls of a print's tail ({@code edge.PrintTail}) as
  *       each database's own SQL answers them over a text, on the inputs where Java -- legend-pure's answer,
  *       {@code PrintTailTest} -- and a database part (a character above U+FFFF, an empty target, a control character
- *       in {@code trim}, a start past an int) and some where they must not (an empty needle, an empty text, a needle
+ *       that is no white space in {@code trim} (register S443; a tab and a line feed are trimmed as Pure trims them
+ *       since B6, 2026-11-30), a start past an int) and some where they must not (an empty needle, an empty text, a needle
  *       that a pattern would read specially); and {@code float.*}, a Float the DATABASE computes, printed at a last step: legend-pure's print
  *       in Java under the edge's legend-pure style, whose door lifts it, and the database's own text under
  *       legend-engine's -- a negative zero, the largest and the smallest doubles, the exponent-form boundaries, a
@@ -70,6 +71,8 @@ class EdgeCasesGoldenTest {
         CASES.put("tail.indexOf.aboveFFFF", "|'" + astral + "'->indexOf('b')");
         CASES.put("tail.replace.emptyTarget", "|'abc'->replace('', 'x')");
         CASES.put("tail.trim.controlCharacters", "|'\\ta\\n'->trim()->length()");
+        // a control character that is no white space, which legend-pure's trim strips and lite's keeps (S443; B6)
+        CASES.put("tail.trim.otherControlCharacter", "|(char(1) + 'a')->trim()->length()");
         CASES.put("tail.indexOf.fromPastAnInt", "|'abcb'->indexOf('b', 2147483648)");
         CASES.put("tail.indexOf.emptyNeedle", "|'abc'->indexOf('')");
         CASES.put("tail.startsWith.emptyNeedle", "|'abc'->startsWith('')");

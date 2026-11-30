@@ -2340,7 +2340,15 @@ public class MariaDb extends AnsiSqlRenderer {
         }
         cls.append("]");
         String p = fn == SqlFn.TRIM ? "^" + cls + "+|" + cls + "+$" : fn == SqlFn.LTRIM ? "^" + cls + "+" : cls + "+$";
-        return w -> w.append("REGEXP_REPLACE(").expr(a.get(0), 0).append(", " + stringLit(p) + ", '')");
+        return w -> w.append("REGEXP_REPLACE(").expr(a.get(0), 0).append(", " + stringLit(p) + ", ''"
+                + endAnchoredReplace() + ")");
+    }
+
+    /** What follows a trim's REGEXP_REPLACE's replacement so that {@code $} is the text's end alone: nothing for
+     *  MariaDB, whose PCRE {@code $} also matches before a final line feed, which every set to trim with it holds or
+     *  which the class reads first. */
+    protected String endAnchoredReplace() {
+        return "";
     }
 
     /** printf, through MariaDB's SFORMAT (its fmt codes): each conversion of a literal format translated (a literal

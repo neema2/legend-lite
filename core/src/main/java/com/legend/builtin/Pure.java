@@ -470,7 +470,8 @@ public final class Pure {
          *  mean it. Pure's own {@code trim} strips every white-space character up to a space ({@code String.trim}),
          *  a tab and a line break too, so the islands say SQL's meaning by this name, as {@link #SQL_SUBSTRING}. It is
          *  lite's one SQL meaning on every database: the space written as the set to trim, never a database's own
-         *  one-argument TRIM, which strips other white space on some (BigQuery, Trino, MongoDB). */
+         *  one-argument TRIM, which strips other white space on some (Unicode's spaces on DuckDB; white space on
+         *  BigQuery, Trino and MongoDB). */
         public static final String SQL_TRIM = PKG + "sqlTrim";
         /** A temporal value in text carriage (2026-10-18, the Cypher island's nanosecond values as a date and a time
          *  of day, docs/CYPHER_TCK_TO_ZERO_PLAN_2026_10_17.md W13): {@code dateTimeOfText(text)} is the date-time,

@@ -741,7 +741,7 @@ legend-engine writes no check for these, so the database answers. Lite raises Pu
 - **Lite** strips the six white-space characters (a tab, the line breaks, a vertical tab, a form feed, a space) on
   every database, on its own route and at legend-pure's door; a control character that is no white space stays
   (register S443). At legend-engine's door, inside a query sent to the database, it sends the database's own trim, as
-  legend-engine does (register S445).
+  legend-engine does, on every database legend-engine has; on one it does not have, Pure's (register S445).
 - **The SQL front-ends** (Postgres and IQ) mean SQL's `trim`, the spaces: they call lite's `sqlTrim`, never Pure's.
 - **Not changed:** `ltrim` and `rtrim` are the database's own, spaces alone on most; legend-pure strips Java's white
   space there (register S444).

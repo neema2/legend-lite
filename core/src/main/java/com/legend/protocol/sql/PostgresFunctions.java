@@ -63,8 +63,9 @@ final class PostgresFunctions {
         }
         // the spaces at an end (Postgres's default characters to trim, named or not): SQL's TRIM by name at both
         // ends (sqlTrim: Pure's trim strips every white-space character, a tab and a line break too, since B6 of the
-        // edition program's step 8), Pure's ltrim and rtrim at one (the database's, spaces alone: register S444);
-        // other characters to trim are not supported yet
+        // edition program's step 8), Pure's ltrim and rtrim at one (the database's own: the space on Postgres, Unicode's
+        // spaces too on DuckDB; register S444, whose ruling decides whether they become SQL's by name too); other
+        // characters to trim are not supported yet
         String[][] trims = {{"trim", SqlToPure.SQL_TRIM}, {"btrim", SqlToPure.SQL_TRIM}, {"ltrim", "ltrim"},
                 {"rtrim", "rtrim"}};
         for (String[] trim : trims) {
