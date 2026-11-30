@@ -3,7 +3,9 @@
 # by short name, //base and //json as base and json -- held exactly by //tools/deps:core_layering_test as
 # core-layers.txt holds //core's. A new edge is added here in the same push, with its reason; their history is
 # core-layers.txt's, where these five lines stood until the move.
-test_plan	base error execution_plan json sql values
+# test_plan + diagnostics (2026-11-30, step 9, S8's deferral): VerdictCensus, moved here from the core's diagnostics,
+# reports a decline through its switchboard (Diagnostics.judgeDecline)
+test_plan	base diagnostics error execution_plan json sql values
 testexec	base diagnostics error exec execution_plan json result sql test_plan values
 testplan	base builtin cache compiler compiler_element_type database diagnostics door error execution_plan json lineage lowering model normalizer parser plan planner platform protocol resolver setup sql sql_dialect test_plan testdatagen validation values
 test_execution	base database exec execution_plan planner platform result test_plan testexec testplan

@@ -88,7 +88,7 @@ public final class VerdictCensus {
     /** Leg 3.1: database mode could NOT decide the assert — the assert
      * failed with this reason; the per-mode ceiling the register pins. */
     public static void sqlUnjudged(String family, String reason) {
-        Diagnostics.judgeDecline("unjudged", family, reason);
+        com.legend.diagnostics.Diagnostics.judgeDecline("unjudged", family, reason);
         int c = reason.indexOf(':');
         String head = c < 0 ? reason : reason.substring(0, c);
         SQL_CENSUS.merge("unjudged " + family + " " + head, 1L, Long::sum);
