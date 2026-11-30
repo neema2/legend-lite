@@ -299,7 +299,7 @@ public final class BodyDriver {
         }
         // the planner's one inlining of a side (the lets spliced, its lets kept for the resolver; a test body's own
         // code stamped where the door's edition stamps test bodies)
-        java.util.List<TypedSpec> body = TestSides.inlinedSide(bare, letPrefix, specs, env.plan(),
+        java.util.List<TypedSpec> body = com.legend.planner.BodyPlanner.inlinedSide(bare, letPrefix, specs, env.plan(),
                 hook);
         final java.util.List<TypedSpec> stageEnv = body;
         body.replaceAll(b -> com.legend.compiler.spec.NativeDispatch
@@ -744,7 +744,7 @@ public final class BodyDriver {
             com.legend.compiler.spec.SpecCompiler specs, ExecEnv env, boolean identity, HostSides.Fold fold,
             java.util.function.@com.legend.base.Nullable BiFunction<TypedSpec,
                     java.util.Set<String>, TypedSpec> hook) {
-        java.util.List<TypedSpec> inlined = TestSides.inlinedSide(value, letPrefix, specs, env.plan(), hook);
+        java.util.List<TypedSpec> inlined = com.legend.planner.BodyPlanner.inlinedSide(value, letPrefix, specs, env.plan(), hook);
         TypedSide constant = fold.any() ? foldedSide(inlined.get(inlined.size() - 1),
                 inlined.subList(0, inlined.size() - 1), fold) : null;
         if (constant != null) {
@@ -794,7 +794,7 @@ public final class BodyDriver {
             com.legend.lowering.@com.legend.base.Nullable CanonRider rider,
             java.util.function.@com.legend.base.Nullable BiFunction<TypedSpec,
                     java.util.Set<String>, TypedSpec> hook) {
-        return planStaged(TestSides.sideBody(value, letPrefix, specs, env.plan(), hook), value, env, rider, false, false);
+        return planStaged(com.legend.planner.BodyPlanner.sideBody(value, letPrefix, specs, env.plan(), hook), value, env, rider, false, false);
     }
 
     /** {@link #planBare} over a side already inlined, staged and resolved ({@code body}); {@code identityLane} the
