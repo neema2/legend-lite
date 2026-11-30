@@ -10,7 +10,7 @@ import com.legend.compiler.element.ModelContext;
 import com.legend.exec.SessionSource;
 import com.legend.executionplan.DataStores;
 import com.legend.model.ConnectionDefinition.DatabaseType;
-import com.legend.testexec.Collector;
+import com.legend.testing.Collector;
 import com.legend.result.Output;
 import com.legend.testbackend.TestSessions;
 import org.junit.jupiter.api.Test;

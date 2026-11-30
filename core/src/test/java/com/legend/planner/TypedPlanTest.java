@@ -49,12 +49,12 @@ class TypedPlanTest {
         };
     }
 
-    private static com.legend.testing.Rows rows(DatabaseType type, String query) throws Exception {
+    private static com.legend.testing.PlanRows rows(DatabaseType type, String query) throws Exception {
         ExecutionPlan plan = plan(type, query);
         // the plan reads back from its JSON as it was made (format 12: the typed result's shape)
         assertEquals(PlanJson.write(plan), PlanJson.write(PlanJson.read(PlanJson.write(plan))));
         try (Connection c = TestBackends.of(type).open()) {
-            return com.legend.testing.Rows.of(plan, Map.of(), PlanSessions.acquired(com.legend.testbackend.TestSessions.over(c), target(plan)), java.util.UUID.randomUUID());
+            return com.legend.testing.PlanRows.of(plan, Map.of(), PlanSessions.acquired(com.legend.testbackend.TestSessions.over(c), target(plan)), java.util.UUID.randomUUID());
         }
     }
 
@@ -67,7 +67,7 @@ class TypedPlanTest {
         for (DatabaseType type : PlanMakerTest.IN_PROCESS) {
             String q = "|#>{s::DB.T}#->select(~[ID, NAME, PRICE])->sort(~ID->ascending())";
             assertEquals(ExecutionPlan.TdsResult.Shape.RELATION, shape(type, q), type.name());
-            com.legend.testing.Rows r = rows(type, q);
+            com.legend.testing.PlanRows r = rows(type, q);
             assertEquals(List.of("ID", "NAME", "PRICE"), r.columns().stream().map(ExecutionPlan.Column::name).toList());
             assertEquals(3, r.rows().size(), type.name());
             assertEquals(1L, r.rows().get(0).get(0), type.name());
@@ -81,10 +81,10 @@ class TypedPlanTest {
     void aValueAnswersItsElements_inTheOneColumnValue() throws Exception {
         for (DatabaseType type : PlanMakerTest.IN_PROCESS) {
             assertEquals(ExecutionPlan.TdsResult.Shape.VALUE, shape(type, "|1 + 2"), type.name());
-            com.legend.testing.Rows scalar = rows(type, "|1 + 2");
+            com.legend.testing.PlanRows scalar = rows(type, "|1 + 2");
             assertEquals(List.of(List.of(3L)), scalar.rows(), type.name());
             assertEquals("value", scalar.columns().get(0).name(), type.name());
-            com.legend.testing.Rows many = rows(type, "|s::Item.all()->map(i|$i.id)->sort()");
+            com.legend.testing.PlanRows many = rows(type, "|s::Item.all()->map(i|$i.id)->sort()");
             assertEquals(List.of(List.of(1L), List.of(2L), List.of(3L)), many.rows(), type.name());
             assertEquals(new ExecutionPlan.Multiplicity(0, null), many.columns().get(0).multiplicity(), type.name());
         }
@@ -95,7 +95,7 @@ class TypedPlanTest {
         for (DatabaseType type : PlanMakerTest.IN_PROCESS) {
             String q = "|s::Item.all()->graphFetch(#{s::Item{id, name}}#)->serialize(#{s::Item{id, name}}#)";
             assertEquals(ExecutionPlan.TdsResult.Shape.OBJECTS, shape(type, q), type.name());
-            com.legend.testing.Rows r = rows(type, q);
+            com.legend.testing.PlanRows r = rows(type, q);
             assertEquals(3, r.rows().size(), type.name());
             for (List<Object> row : r.rows()) {
                 assertTrue(row.get(0) instanceof String s && s.startsWith("{") && s.contains("\"id\""),
@@ -112,7 +112,7 @@ class TypedPlanTest {
                 + "->sort(~city->ascending())";
         for (DatabaseType type : PlanMakerTest.IN_PROCESS) {
             assertTrue(plan(type, q).root() instanceof ExecutionPlan.Keyed, type.name());
-            com.legend.testing.Rows r = rows(type, q);
+            com.legend.testing.PlanRows r = rows(type, q);
             assertEquals("city", r.columns().get(0).name(), type.name());
             assertEquals(3, r.columns().size(), type.name() + ": " + r.columns());
             assertEquals(2, r.rows().size(), type.name());

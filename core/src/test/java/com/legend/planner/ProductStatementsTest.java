@@ -58,7 +58,7 @@ class ProductStatementsTest {
 
     private static List<List<Object>> rows(ExecutionPlan plan) throws Exception {
         try (Connection c = TestBackends.platform().open()) {
-            return com.legend.testing.Rows.of(plan, Map.of(), plan.sendsTheAnswer()
+            return com.legend.testing.PlanRows.of(plan, Map.of(), plan.sendsTheAnswer()
                     ? PlanSessions.acquired(TestSessions.over(c), plan.answerSql().target())
                     : PlanSessions.of(TestSessions.over(c)), java.util.UUID.randomUUID()).rows();
         }

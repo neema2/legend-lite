@@ -115,7 +115,7 @@ class DuckDbOutputPlanTest {
     /** The count {@code plan} answers, run by Java's exec on {@code c}. */
     private static long run(Connection c, ExecutionPlan plan) throws Exception {
         ExecutionPlan.Target target = sqls(plan).get(0).target();
-        com.legend.testing.Rows rows = com.legend.testing.Rows.of(plan, Map.of(), PlanSessions.acquired(TestSessions.over(c), target),
+        com.legend.testing.PlanRows rows = com.legend.testing.PlanRows.of(plan, Map.of(), PlanSessions.acquired(TestSessions.over(c), target),
                 java.util.UUID.randomUUID());
         assertEquals(1, rows.rows().size(), String.valueOf(rows.rows()));
         return ((Number) rows.rows().get(0).get(0)).longValue();

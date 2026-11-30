@@ -178,7 +178,7 @@ class PlanRunnerTest {
     void aPlanWhoseParametersFailOpensNoSession() {
         ExecutionPlan given = ExecutionPlan.reading(List.of(declared("n", "Integer", 1, 1)),
                 counting(inMemory("s::C", Databases.PLATFORM, new ConnectionSpecification.InMemory()), "UNOPENED_T").root());
-        var refused = assertThrows(IllegalArgumentException.class, () -> com.legend.testing.Rows.of(given, Map.of("n", "1"),
+        var refused = assertThrows(IllegalArgumentException.class, () -> com.legend.testing.PlanRows.of(given, Map.of("n", "1"),
                 com.legend.exec.PlanSessions.refusing("a session was opened"), java.util.UUID.randomUUID()));
         assertEquals(invalid("parameter 'n' (Integer[1]): given \"1\" (String): an Integer is a Long"),
                 refused.getMessage());
@@ -211,7 +211,7 @@ class PlanRunnerTest {
         ExecutionPlan bad = ExecutionPlan.reading(List.of(declared("n", "Integer", 0, 1)), cell(
                 new ExecutionPlan.Sql("SELECT CAST(? AS VARCHAR)", List.of(new ExecutionPlan.Slot("n",
                         new ExecutionPlan.Binding.One("NOT_A_TYPE", null))), target, null)));
-        var refused = assertThrows(IllegalStateException.class, () -> com.legend.testing.Rows.of(bad, Map.of(),
+        var refused = assertThrows(IllegalStateException.class, () -> com.legend.testing.PlanRows.of(bad, Map.of(),
                 com.legend.exec.PlanSessions.refusing("a session was opened"), java.util.UUID.randomUUID()));
         assertEquals("slot of 'n': its null type 'NOT_A_TYPE' is no JDBC type", refused.getMessage());
     }
@@ -241,7 +241,7 @@ class PlanRunnerTest {
     /** {@link #run(ExecutionPlan, PlanSessions.Source)} with {@code values}. */
     static @com.legend.base.Nullable String run(ExecutionPlan plan, Map<String, ?> values, PlanSessions.Source sessions)
             throws Exception {
-        List<List<Object>> rows = com.legend.testing.Rows.of(plan, values, sessions, java.util.UUID.randomUUID()).rows();
+        List<List<Object>> rows = com.legend.testing.PlanRows.of(plan, values, sessions, java.util.UUID.randomUUID()).rows();
         assertEquals(1, rows.size(), "one row");
         return (String) rows.get(0).get(0);
     }
