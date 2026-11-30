@@ -85,7 +85,7 @@ final class PureValueText {
         if (c.type().equals("Float")) {
             return asFloat(v, c);
         }
-        if (c.type().equals("Decimal") || c.type().startsWith("Decimal(")) {
+        if (c.type().equals("Decimal") || c.decimal() != null) {
             return switch (v) {
                 case BigDecimal d -> d.toPlainString();
                 case Long l -> Long.toString(l);
