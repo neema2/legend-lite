@@ -77,7 +77,7 @@ public final class CsvSeed {
         }
     }
 
-    // (THE REFEREE'S COPY of a seed, Planned and its once-made supplier: the test runner's since step 9's S7, 2026-11-30 --
+    // (THE SQL-TEXT REPLAY'S COPY of a seed, Planned and its once-made supplier: the test runner's since step 9's S7, 2026-11-30 --
     // testplan.RefereeCopy, made from the steps and their plan this class hands it)
 
     /**

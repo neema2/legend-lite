@@ -13,7 +13,7 @@ import java.util.List;
  * canonical renders ride the side query itself as appended VARCHAR
  * projections ({@code SELECT value, canon(value) ...}), the m2m
  * in-query JSON precedent — ONE execution produces both the values
- * (host referee, kind gates, declared policies) and the canon texts
+ * (host judge, kind gates, declared policies) and the canon texts
  * (the byte verdict of record). The double-execution machinery
  * (prepCanon/runCanon) and its soundness obligation are DELETED.
  *

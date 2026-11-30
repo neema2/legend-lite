@@ -934,7 +934,7 @@ final class Equalities {
      * testConsistencyWithNulls col-to-col golden). Approximated by
      * operand shape (both plain columns, both optional operands) — the
      * engine's callingFromFilter flag has no analog at this layer; the
-     * corpus goldens referee. Anything else stays the bare EQUAL. */
+     * corpus goldens arbitrate. Anything else stays the bare EQUAL. */
     static SqlExpr nullArms(
             com.legend.compiler.spec.typed.TypedNativeCall n,
             java.util.List<SqlExpr> ops) {

@@ -245,7 +245,7 @@ public class DuckDb extends AnsiSqlRenderer {
     }
 
     /** An effect segment runs as one transaction: DuckDB's DDL is transactional, so a
-     *  failing statement applies nothing and the referee's ledger records nothing
+     *  failing statement applies nothing and the SQL-text replay's ledger records nothing
      *  (homework §19). */
     @Override
     public String script(java.util.List<String> statements) {

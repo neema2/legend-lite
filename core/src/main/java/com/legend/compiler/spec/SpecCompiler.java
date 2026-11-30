@@ -75,7 +75,7 @@ public final class SpecCompiler {
     }
 
     /** The model this compiler compiles against (the literal unroll's
-     * class-hierarchy referee). */
+     * class-hierarchy arbiter). */
     public ModelContext ctx() {
         return ctx;
     }

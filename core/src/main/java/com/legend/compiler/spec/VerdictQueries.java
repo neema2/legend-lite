@@ -245,7 +245,7 @@ public final class VerdictQueries {
     /** The frame variable's {@code .activities} read — the node the
      * splice hook resolves to the frame's own execute() call (the
      * verdict arms recover a frame's mapping through it). */
-    // (extentSubset, the referee's replay gate: moved to the edge's ReplayGates, 2026-11-18, the edge audit's J40)
+    // (extentSubset, the SQL-text replay's gate: moved to the edge's ReplayGates, 2026-11-18, the edge audit's J40)
 
     /** {@code forAll(coll, x | <assert>)} — the engine's per-element
      * assert idiom (stringToFloat testProject: {@code [123.456, 100.001]

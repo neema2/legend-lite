@@ -101,7 +101,7 @@ public record RowLoad(@Nullable String schema, String table, com.legend.sql.Name
 
     /** {@link #inserts} as {@code dialect} writes them, with no refusal of a cell finer than its column: for a reader of
      *  the rows that keeps what its own columns keep (the refusal is the plan's target's, {@link #statements}). Step 9's
-     *  S7 (2026-11-30): until then named for its one caller, the replay referee's copy, which is the test runner's now. */
+     *  S7 (2026-11-30): until then named for its one caller, the SQL-text replay's copy, which is the test runner's now. */
     public List<String> writtenIn(com.legend.sql.dialect.SqlDialect dialect) {
         return written(dialect);
     }

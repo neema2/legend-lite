@@ -94,7 +94,7 @@ import com.legend.compiler.spec.typed.TypedWrite;
  * DEEP_AUDIT_2026_08_21 caught the first draft's {@code default ->
  * false} whitelist missing {@code TypedLimit} (a working
  * {@code take(1)->toOne()} became a compile abort), the exact
- * blind-spot class the whitelist replaced. javac is now the referee: a
+ * blind-spot class the whitelist replaced. javac is now the arbiter: a
  * NEW node type refuses to compile until it is classified here.
  */
 final class CollectionLanes {
