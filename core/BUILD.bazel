@@ -358,11 +358,8 @@ _CORE_TARGETS = [
     ":server_lib",
 ]
 
-# THE TEST RUNNER'S LIBRARIES (step 9's S1, 2026-11-30; //test-runner's since S5): what plans, runs and judges a Pure
-# test body, and the decision probe the test lanes bind (//test-runner:probe since S10). The product's guards still
-# judge them as they did (product_jars) until step 9's S6 gives the test runner its own guard target.
-_TEST_RUNNER_TARGETS = ["//test-runner:test_plan", "//test-runner:testplan", "//test-runner:testexec",
-                        "//test-runner:test_execution", "//test-runner:test", "//test-runner:probe"]
+# (THE TEST RUNNER'S LIBRARIES, _TEST_RUNNER_TARGETS: //test-runner's since step 9's S5; the core's jar lists stopped
+# naming them with S6's count 8, 2026-11-30 -- the test runner's guard target judges //test-runner:jars)
 
 # THE PLAN SIDE (C2a, docs/PLAN_EXECUTION_SPLIT_AND_DATABASE_OWNER_2026_10_03.md): the planner and every library it
 # stands on, and none of execution (exec, testdatagen, driver, probe, ide, test, server_lib). A plan-only consumer
@@ -437,6 +434,7 @@ legend_java_library(
         ":core",
         "@postgresql//jar",
     ],
+    visibility = ["//compatibility/test-runner:__pkg__"],
 )
 
 # THE COMPATIBILITY EDGE (docs/PLAN_AS_DATA_2026_11_07.md 2.7, the plan-as-data design's step 8, 2026-11-08): the
@@ -511,6 +509,7 @@ legend_java_library(
         "@mongodb_driver_sync//jar",
     ],
     runtime_deps = ["@bson_record_codec//jar"],
+    visibility = ["//compatibility/test-runner:__pkg__"],
 )
 
 # DuckDB's own cell types behind core's DriverCells seam, found by ServiceLoader: it rides with the drivers, so core
@@ -526,6 +525,7 @@ legend_java_library(
         ":core",
         "@duckdb_jdbc//jar",
     ],
+    visibility = ["//compatibility/test-runner:__pkg__"],
 )
 
 # THE PRODUCT, runnable: the HTTP server (LSP, query execution, SQL, diagrams) with
@@ -763,7 +763,7 @@ legend_java_library(
     testonly = True,
     # the edge's tests that run a test body, moved to compatibility/test-runner (step 9, 2026-11-30), read the edge tests'
     # helpers here
-    visibility = ["//compatibility/test-runner:__pkg__"],
+    visibility = ["//compatibility/test-runner:__pkg__", "//test-runner:__pkg__"],
     # (testing/EdgeProgram, the edge's test harness, went to compatibility/test-runner with the last test that ran a body
     # through it, step 9, 2026-11-30)
     srcs = EDGE_TEST_SRCS,
@@ -772,24 +772,13 @@ legend_java_library(
         ":edge",
         # the shipped server's root (D1.0b, 2026-11-12): the HTTP tests start the server legend-engine's clients call
         ":edge_server",
-        # the edge's test harness: the appeals' run side, the recorder and the plan's codec (2026-11-26, the edition
-        # program's step 9, slice 1: out of :edge)
-        "//compatibility/test-harness:test_harness",
-        # the replay referee's database, legend-engine's H2 (step 9's S7, 2026-11-30: out of :test_backends): the stress
-        # suites and the pure/v1 tests replay legend-engine's text on it
-        "//compatibility/test-harness:referee_backend",
-        # legend-engine projects' own tests (step 9's S5, 2026-11-30: compatibility/test-runner) and legend-engine's
-        # service tests (D1.4, 2026-11-15: ServiceTestRunner moved to the edge)
-        "//compatibility/test-runner:test_runner",
-        "//compatibility/test-runner:service_tests",
+        # (the tests' harness, the replay referee's database, legend-engine projects' own tests and their service tests,
+        # the test runner, the test door's helper and the test runner's tests: none since step 9's S6, count 8,
+        # 2026-11-30 -- the guards and tests that read them are compatibility's, //compatibility/test-runner, so the
+        # core's edge tests compile and run without the other two folders)
         ":core",
-        # the test runner (step 9's S1, 2026-11-30: off the core's umbrella; test-runner/ since S5)
-        "//test-runner:test_runner",
         ":test_backends",
         ":test_cases",
-        # the test door's helper and the test runner's tests (step 9's S4, 2026-11-30)
-        "//test-runner:test_program",
-        "//test-runner:runner_tests_lib",
         "//arrow_ipc",
         "//testing",
         "//wasm:boundary",
@@ -2592,7 +2581,6 @@ junit_test(
         "edge_tests.bzl",
         "//gates:BUILD.bazel",
         "src/main/java/com/legend/compiler/spec/LiteralUnroll.java",
-        "//compatibility/test-harness:src/main/java/com/legend/edge/HarnessText.java",
         ":guardrails_sources",
         # the core's own jars (step 9's S6, 2026-11-30: :product_jars until then, which held the test runner's): the
         # three guards here that read jars judge the core; //test-runner:guardrails runs them over the test runner's
@@ -2604,9 +2592,6 @@ junit_test(
         "-Dcore.edge_tests_bzl=$(rlocationpath edge_tests.bzl)",
         "-Dcore.gates_build_file=$(rlocationpath //gates:BUILD.bazel)",
         "-Dcore.literal_unroll=$(rlocationpath src/main/java/com/legend/compiler/spec/LiteralUnroll.java)",
-        # (2026-11-26, the edition program's step 9, slice 2: the scan-order pass is installed by the tests' harness's
-        # DuckDB, HarnessText.DuckDb, no longer by the edge's in PureText)
-        "-Dcore.duckdb_dialect=$(rlocationpath //compatibility/test-harness:src/main/java/com/legend/edge/HarnessText.java)",
         "-Dlegend.sources=$(rlocationpath :guardrails_sources)",
         "-Dlegend.product.jars=$(rlocationpath :core_jars)",
     ],
@@ -2637,7 +2622,6 @@ junit_test(
     # single files, and the jar lists
     data = [
         "src/main/java/com/legend/compiler/spec/LiteralUnroll.java",
-        "//compatibility/test-harness:src/main/java/com/legend/edge/HarnessText.java",
         ":authored_door_jars",
         ":build_time_jars",
         ":core_test_jar",
@@ -2658,9 +2642,6 @@ junit_test(
     # read, as one declared list (SourceFiles, P3-27): no guard walks a directory
     jvm_flags = [
         "-Dcore.literal_unroll=$(rlocationpath src/main/java/com/legend/compiler/spec/LiteralUnroll.java)",
-        # (2026-11-26, the edition program's step 9, slice 2: the scan-order pass is installed by the tests' harness's
-        # DuckDB, HarnessText.DuckDb, no longer by the edge's in PureText)
-        "-Dcore.duckdb_dialect=$(rlocationpath //compatibility/test-harness:src/main/java/com/legend/edge/HarnessText.java)",
         "-Dlegend.sources=$(rlocationpath :guardrails_sources)",
         "-Dlegend.product.jars=$(rlocationpath :product_jars)",
         "-Dlegend.core.jars=$(rlocationpath :core_jars)",
@@ -2679,40 +2660,22 @@ junit_test(
     # 2026-11-17: the edge half of the guardrails; the product's guards are :guardrails)
     select = [
         "--select-class=com.legend.ArchitectureTest",
-        "--select-class=com.legend.EdgeSeparationTest",
-        # the ruled hooks' implementers, read from the edge's jars (Phase 6's HookRulingTest)
-        "--select-class=com.legend.HookRulingTest",
-        "--select-class=com.legend.HookRulingsAgreeTest",
-        # no guard names what is not there (the edge audit's K16, 2026-11-17)
-        "--select-class=com.legend.GuardNamesExistTest",
-        # (JudgingRulesReachTest: deleted 2026-11-18, train 17, with the judging rules themselves)
-        "--select-class=com.legend.OpenClassMembersTest",
-        "--select-class=com.legend.OpenLineMarkedTest",
-        "--select-class=com.legend.PlanStyleSurfaceTest",
-        "--select-class=com.legend.ServiceLoaderSitesTest",
-        "--select-class=com.legend.SqlFnSortedTest",
-        "--select-class=com.legend.HookLambdasTest",
-        # L-A (2026-11-18): a product form handed a function it never calls, upstream's form built for the edge alone
-        "--select-class=com.legend.ProductFormsUseTheirArgumentsTest",
+        # (the guards whose evidence spans the core, the test runner and compatibility -- EdgeSeparationTest, the hooks'
+        # guards, GuardNamesExistTest, OpenClassMembersTest, OpenLineMarkedTest, PlanStyleSurfaceTest,
+        # ServiceLoaderSitesTest, SqlFnSortedTest, ProductFormsUseTheirArgumentsTest, EdgeOnlyMembersTest,
+        # EdgeOnlyDataTest, PlanTypesAreDataTest, UpstreamBranchesTest -- and ArchitectureTest's rules whose subject or rows
+        # span them, SystemArchitectureTest: compatibility's system guards since step 9's S6, count 8, 2026-11-30,
+        # //compatibility/test-runner:guardrails, which reads every module's jars as this target did. This one reads the
+        # core's jars and its shipped edge's alone, so the core's guards run without the other two folders)
         "--select-class=com.legend.EdgePackageBoundaryTest",
-        # a public product member the edge alone uses, counted (J40 of the edge audit, 2026-11-18)
-        "--select-class=com.legend.EdgeOnlyMembersTest",
-        # L-B (2026-11-18): the plans' and the MIR's data, each piece with a real product use
-        "--select-class=com.legend.EdgeOnlyDataTest",
         # the presentation program's guards, report-only from S0 (2026-11-18, docs/records/presentation-program-design-
         # 2026-11-18.md §6): G6 counts today's mode branches, G1 the text-producing MIR the edge builds or reaches
         "--select-class=com.legend.ModeBranchCensusTest",
         "--select-class=com.legend.OnePlanGuardTest",
         # K2 (the user's ruling of 2026-11-18, product root, edge opt-in): every shipped artifact starts at the product
         "--select-class=com.legend.ShippedArtifactRootsTest",
-        # every implementation of the test plan's Extension is the edge's (census C2, 2026-11-17), so the guard that
-        # walks them as data reads them here
-        "--select-class=com.legend.PlanTypesAreDataTest",
         # the dialect vocabulary: it loads the edge's dialects by name, so it is the edge's test (core/edge_tests.bzl)
         "--select-class=com.legend.sql.dialect.DialectVocabularyTest",
-        # the upstream branches' guard reads the edge's facet list (edge.PlanStyleFacets, step 9's S3), so it is the
-        # edge's test (core/edge_tests.bzl, step 9's S4, 2026-11-30)
-        "--select-class=com.legend.UpstreamBranchesTest",
     ],
     # :duckdb_cells too: ArchitectureTest judges every product library (theImportIsEveryProductLibrary);
     # :postgres_cells since 2026-10-30 (D69: a registered JDBC class the guards had never judged)
@@ -2743,6 +2706,7 @@ legend_java_library(
         "@mongodb_driver_core//jar",
         "@mongodb_driver_sync//jar",
     ],
+    visibility = ["//compatibility/test-runner:__pkg__"],
 )
 
 # THE PRODUCT'S JARS, declared: what ArchitectureTest imports and NoEagerTypeReferencesTest loads (Bazel workplan
@@ -2754,9 +2718,9 @@ java_jars(
     transitive = False,
     # //arrow_ipc (2026-11-09, the follow-up audit): the result library's framer is the product's too, so the static
     # state guard holds its constants
-    # (_TEST_RUNNER_TARGETS beside the core's, 2026-11-30, step 9's S1: the guards judge the same classes until S6
-    # gives the test runner its own guard target)
-    deps = _CORE_TARGETS + _TEST_RUNNER_TARGETS + ["//arrow_ipc", ":duckdb_cells", ":mongodb_connector", ":postgres_cells"],
+    # (_TEST_RUNNER_TARGETS beside the core's from step 9's S1 until S6's count 8, 2026-11-30: the product's jars are
+    # the product's -- the test runner's are //test-runner:jars, judged by the test runner's own guard target)
+    deps = _CORE_TARGETS + ["//arrow_ipc", ":duckdb_cells", ":mongodb_connector", ":postgres_cells"],
 )
 
 # THE CORE'S OWN JARS (step 9's S6, 2026-11-30): the product's jars less the test runner's -- what the core is, which
@@ -2769,6 +2733,9 @@ java_jars(
     rlocation_paths = True,
     transitive = False,
     deps = _CORE_TARGETS + ["//arrow_ipc", ":duckdb_cells", ":mongodb_connector", ":postgres_cells"],
+    # the test runner's and compatibility's guard targets read the core's classes beside their own (step 9's S6, count
+    # 8, 2026-11-30): a reachability rule follows a call into the core
+    visibility = ["//compatibility/test-runner:__pkg__", "//test-runner:__pkg__"],
 )
 
 # the compatibility edge (com.legend.edge, phase D's D1.0b): a caller outside the planners, whose reach of them
@@ -2784,15 +2751,15 @@ java_jars(
     # hosts' edge entries (//native:edge_entry, //query-store's page) come with C.11's one list, after the host train
     # + the edge's test harness (2026-11-26, the edition program's step 9, slice 1): the classes that left :edge for
     # :edge_harness are still the edge's (com.legend.edge), so every jar-reading guard reads the same classes
+    # (the harness and legend-engine projects' own tests, compatibility/ since step 9's S5: their jars are
+    # //compatibility/test-runner:jars since S6's count 8, 2026-11-30, judged by compatibility's own guard target --
+    # this list is the core's shipped edge alone)
     deps = [
         ":edge",
-        # (the harness and legend-engine projects' own tests, compatibility/ since step 9's S5, 2026-11-30)
-        "//compatibility/test-harness:test_harness",
-        "//compatibility/test-runner:service_tests",
-        "//compatibility/test-runner:test_runner",
         ":edge_server",
         ":edge_store_words",
     ],
+    visibility = ["//compatibility/test-runner:__pkg__", "//test-runner:__pkg__"],
 )
 
 # the hosts' doors to the authored statement, by class: the boundary, the tab's adapter and the native entry, whose
@@ -2845,6 +2812,7 @@ genquery(
                                       "//core:edge_server", "//compatibility/test-runner:service_tests",
                                       "//compatibility/test-runner:test_runner", "//core:edge_store_words",
                                       "//wasm:edge_boundary", "//wasm:edge_tab"],
+    visibility = ["//compatibility/test-runner:__pkg__"],
 )
 
 # THE BUILD GUARD'S BITE (A1, 2026-11-17: the last product target reaching the edge left, so the guard is proven on a
@@ -2870,6 +2838,7 @@ genquery(
                                       "//compatibility/test-runner:service_tests",
                                       "//compatibility/test-runner:test_runner", "//core:edge_store_words",
                                       "//wasm:edge_boundary", "//wasm:edge_tab"],
+    visibility = ["//compatibility/test-runner:__pkg__"],
 )
 
 # K2, THE SHIPPED ARTIFACTS' ROOTS (the user's ruling of 2026-11-18, ~06:00, cited by the orchestrator: "Product root,
@@ -2918,6 +2887,7 @@ genquery(
                  " ".join(_EDGE_OPT_IN) + "), 1) except (" + _EDGE_TARGETS + ")",
     opts = ["--noimplicit_deps"],
     scope = _SHIPPED_ARTIFACTS + _EDGE_TARGET_LIST + _OPT_IN_SCOPE,
+    visibility = ["//compatibility/test-runner:__pkg__"],
 )
 
 # a target in a shipped artifact's closure whose main class is the edge's -- but a declared opt-in module (2026-11-18,
@@ -2943,6 +2913,7 @@ genquery(
     expression = (_EDGE_ROOTED + " except " + _OPT_IN_MODULES) % (" ".join(_SHIPPED_ARTIFACTS), " ".join(_SHIPPED_ARTIFACTS)),
     opts = ["--noimplicit_deps"],
     scope = _SHIPPED_ARTIFACTS + _EDGE_TARGET_LIST + _OPT_IN_SCOPE,
+    visibility = ["//compatibility/test-runner:__pkg__"],
 )
 
 # THE ROOT CHECK'S BITE: a planted shipped artifact rooted at the edge, its main class EdgeServer and its runtime the
@@ -2975,6 +2946,7 @@ genquery(
                  _EDGE_TARGETS + ") except set(" + " ".join(_EDGE_OPT_IN) + "), 1) except (" + _EDGE_TARGETS + ")",
     opts = ["--noimplicit_deps"],
     scope = _SHIPPED_ARTIFACTS + _EDGE_TARGET_LIST + _OPT_IN_SCOPE + _PLANTED_ARTIFACTS,
+    visibility = ["//compatibility/test-runner:__pkg__"],
 )
 
 # NO SHIPPED ARTIFACT CARRIES THE TEST RUNNER OR THE TESTS' HARNESS (step 9's S6, 2026-11-30; the plan's section 3, "the
@@ -3036,6 +3008,7 @@ genquery(
     ),
     opts = ["--noimplicit_deps"],
     scope = _SHIPPED_ARTIFACTS + _EDGE_TARGET_LIST + _OPT_IN_SCOPE + _PLANTED_ARTIFACTS,
+    visibility = ["//compatibility/test-runner:__pkg__"],
 )
 
 java_jars(
@@ -3061,6 +3034,7 @@ java_jars(
         "//wasm:tab",
         "//wasm:zone_main",
     ],
+    visibility = ["//compatibility/test-runner:__pkg__"],
 )
 
 # THE BUILD-TIME CODE THAT PARSES (C5-J's last round, A2, 2026-11-15): the generators that write the platform's
@@ -3079,6 +3053,7 @@ java_jars(
         "//tools/census:render_census_lib",
         "//tools/engine-runner:runner",
     ],
+    visibility = ["//compatibility/test-runner:__pkg__"],
 )
 
 # core's test classes, for the one rule that checks them too (ArchitectureTest.upstreamJavaNeverEntersCore)
@@ -3088,6 +3063,7 @@ java_jars(
     rlocation_paths = True,
     transitive = False,
     deps = [":core_tests_lib", ":core_edge_tests_lib"],
+    visibility = ["//compatibility/test-runner:__pkg__"],
 )
 
 # what the source guards and censuses read, declared (SourceFiles; Bazel workplan P3-27)
@@ -3095,7 +3071,7 @@ file_list(
     name = "guardrails_sources",
     testonly = True,
     # + the test runner's guard target, which runs three of these guards over its jars (step 9's S6, 2026-11-30)
-    visibility = ["//test-runner:__pkg__"],
+    visibility = ["//test-runner:__pkg__", "//compatibility/test-runner:__pkg__"],
     # + the Python host's sources (2026-11-18, the GUARD stream's re-cut on train 15 1931d419b1): the edge audit's host
     # item H5 (EdgeAuditOpenTest, a guardrail) stands at python/legend_lite/engine.py, and an item's file must be a
     # declared source; the guards that scan python/ are census-tagged and read :census_sources, which already holds it

@@ -28,6 +28,10 @@ COMPAT_TEST_SRCS = [
     "src/test/java/com/legend/exec/TaggedListEdgeTest.java",
     "src/test/java/com/legend/integration/CatalogTurnFailureTest.java",
     "src/test/java/com/legend/integration/DataDeliveryMatrixTest.java",
+    # the harness's styles' facets and spelling hooks (step 9's S6, count 8, 2026-11-30: core's edge tests until then;
+    # they run HarnessText, compatibility's)
+    "src/test/java/com/legend/integration/EdgeSpellingHookTest.java",
+    "src/test/java/com/legend/PlanStyleFacetsTest.java",
     "src/test/java/com/legend/integration/DeclaredQuotedTableH2Test.java",
     "src/test/java/com/legend/integration/EdgeCasesGoldenTest.java",
     "src/test/java/com/legend/integration/EdgeLiveSourceTest.java",
@@ -73,4 +77,43 @@ def compat_test_classes(packages = None):
         if packages != None and top not in packages:
             continue
         out.append("--select-class=" + name)
+    return out
+
+# COMPATIBILITY'S SYSTEM GUARDS (step 9's S6, count 8, 2026-11-30): the guards whose evidence spans the core, the test
+# runner and compatibility -- who reads a piece of the core, who implements a hook, who calls a planner's entry, what a
+# jar of any module holds. They were the core's edge guards (//core:guardrails_edge); here they read every module's jars,
+# as they did there, so nothing is read less, and the core's own guards compile and run without the other two folders.
+# With them: the planted classes that name compatibility's classes.
+COMPAT_GUARD_SRCS = [
+    "src/test/java/com/legend/EdgeOnlyDataTest.java",
+    "src/test/java/com/legend/EdgeOnlyMembersTest.java",
+    "src/test/java/com/legend/EdgeSeparationTest.java",
+    "src/test/java/com/legend/GuardNamesExistTest.java",
+    "src/test/java/com/legend/HarnessScanOrderInstallTest.java",
+    "src/test/java/com/legend/HookLambdasTest.java",
+    "src/test/java/com/legend/HookRulingTest.java",
+    "src/test/java/com/legend/HookRulingsAgreeTest.java",
+    "src/test/java/com/legend/OpenClassMembersTest.java",
+    "src/test/java/com/legend/OpenLineMarkedTest.java",
+    "src/test/java/com/legend/PlanStyleSurfaceTest.java",
+    "src/test/java/com/legend/PlanTypesAreDataTest.java",
+    "src/test/java/com/legend/PlannerSurfaceTest.java",
+    "src/test/java/com/legend/ProductFormsUseTheirArgumentsTest.java",
+    "src/test/java/com/legend/ServiceLoaderSitesTest.java",
+    "src/test/java/com/legend/SqlFnSortedTest.java",
+    "src/test/java/com/legend/SystemArchitectureTest.java",
+    "src/test/java/com/legend/UpstreamBranchesTest.java",
+    "src/test/java/com/legend/planner/PlantedCompatReach.java",
+    "src/test/java/com/legend/planner/PlantedEdgeReach.java",
+]
+
+def compat_guard_classes():
+    """The system guards' classes (each COMPAT_GUARD_SRCS file named *Test), as --select-class arguments, and the core's
+    ArchitectureTest, run here over every module's jars too (its generic rules judge the test runner and compatibility as
+    they judged them in //core:guardrails_edge)."""
+    out = ["--select-class=com.legend.ArchitectureTest"]
+    for src in COMPAT_GUARD_SRCS:
+        name = src[len("src/test/java/"):-len(".java")].replace("/", ".")
+        if name.endswith("Test"):
+            out.append("--select-class=" + name)
     return out

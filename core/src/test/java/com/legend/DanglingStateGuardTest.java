@@ -121,7 +121,7 @@ class DanglingStateGuardTest {
         // the floor 36 -> 19 (2026-11-09, the user's "fix all of it", mutable static state): the measured count after
         // the static state left -- the five per-census test labels (one, base.Attribution), the two dead censuses
         // (SqlTypeCensus, PrimitiveCensus), the mute and suspend switches, the product's statement observer, the
-        // startup registries sealed (a constant is no slot); ArchitectureTest.staticStateIsConstantOrRegistered
+        // startup registries sealed (a constant is no slot); SystemArchitectureTest.staticStateIsConstantOrRegistered
         // registers what remains
         assertTrue(slots.size() >= 19, "slot census collapsed: " + slots.size()
                 + " static slots found — the declaration regex rotted");

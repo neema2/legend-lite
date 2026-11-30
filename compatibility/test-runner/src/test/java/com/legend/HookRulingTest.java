@@ -153,8 +153,8 @@ class HookRulingTest {
     static List<Class<?>> hooks() {
         List<Class<?>> hooks = new java.util.ArrayList<>(List.of(com.legend.database.PlanStyle.class));
         // every facet kind, the tests' harness's SQL-text arm included (step 9's S3, 2026-11-30: off the shipped
-        // edge's list, still a hook; ArchitectureTest.FACET_KINDS)
-        hooks.addAll(ArchitectureTest.FACET_KINDS);
+        // edge's list, still a hook; SystemArchitectureTest.FACET_KINDS)
+        hooks.addAll(SystemArchitectureTest.FACET_KINDS);
         hooks.addAll(com.legend.edge.PlanStyleFacets.TWO_FORMS);
         return hooks;
     }
@@ -319,7 +319,7 @@ class HookRulingTest {
         for (java.lang.reflect.Constructor<?> c : registry.getDeclaredConstructors()) {
             assertTrue(Modifier.isPrivate(c.getModifiers()) && c.getParameterCount() == 0, c.toString());
         }
-        for (Class<?> kind : ArchitectureTest.FACET_KINDS) {
+        for (Class<?> kind : SystemArchitectureTest.FACET_KINDS) {
             assertTrue(kind.isInterface(), kind + " is no interface");
         }
         for (Class<?> kind : com.legend.edge.PlanStyleFacets.TWO_FORMS) {

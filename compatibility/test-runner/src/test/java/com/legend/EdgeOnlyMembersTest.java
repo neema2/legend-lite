@@ -387,15 +387,15 @@ class EdgeOnlyMembersTest {
      *  alone), each with its dated reason. Not counted. */
     static final Map<String, String> RULED_J21 = Map.ofEntries(
             Map.entry("com.legend.door.Parse#engineDocumentJson(java.lang.String)",
-                    "J21 (2026-11-18): one parser (G1), its legend-engine level reached by the edge alone (ArchitectureTest.legendEnginesGrammarIsTheEdgesAlone); the user's \"parse legend-pure and legend-engine projects as-is\""),
+                    "J21 (2026-11-18): one parser (G1), its legend-engine level reached by the edge alone (SystemArchitectureTest.legendEnginesGrammarIsTheEdgesAlone); the user's \"parse legend-pure and legend-engine projects as-is\""),
             Map.entry("com.legend.door.Parse#engineLambdaJson(java.lang.String)",
-                    "J21 (2026-11-18): one parser (G1), its legend-engine level reached by the edge alone (ArchitectureTest.legendEnginesGrammarIsTheEdgesAlone); the user's \"parse legend-pure and legend-engine projects as-is\""),
+                    "J21 (2026-11-18): one parser (G1), its legend-engine level reached by the edge alone (SystemArchitectureTest.legendEnginesGrammarIsTheEdgesAlone); the user's \"parse legend-pure and legend-engine projects as-is\""),
             Map.entry("com.legend.door.Parse#engineRecords(java.lang.String)",
-                    "J21 (2026-11-18): one parser (G1), its legend-engine level reached by the edge alone (ArchitectureTest.legendEnginesGrammarIsTheEdgesAlone); the user's \"parse legend-pure and legend-engine projects as-is\""),
+                    "J21 (2026-11-18): one parser (G1), its legend-engine level reached by the edge alone (SystemArchitectureTest.legendEnginesGrammarIsTheEdgesAlone); the user's \"parse legend-pure and legend-engine projects as-is\""),
             Map.entry("com.legend.parser.PmcdParser#parseDocument(java.lang.String, boolean)",
-                    "J21 (2026-11-18): one parser (G1), its legend-engine level reached by the edge alone (ArchitectureTest.legendEnginesGrammarIsTheEdgesAlone); the user's \"parse legend-pure and legend-engine projects as-is\""),
+                    "J21 (2026-11-18): one parser (G1), its legend-engine level reached by the edge alone (SystemArchitectureTest.legendEnginesGrammarIsTheEdgesAlone); the user's \"parse legend-pure and legend-engine projects as-is\""),
             Map.entry("com.legend.parser.SpecParser#lambdaJson(java.lang.String, boolean)",
-                    "J21 (2026-11-18): one parser (G1), its legend-engine level reached by the edge alone (ArchitectureTest.legendEnginesGrammarIsTheEdgesAlone); the user's \"parse legend-pure and legend-engine projects as-is\""));
+                    "J21 (2026-11-18): one parser (G1), its legend-engine level reached by the edge alone (SystemArchitectureTest.legendEnginesGrammarIsTheEdgesAlone); the user's \"parse legend-pure and legend-engine projects as-is\""));
 
     /** The census lines: one per class holding a member of {@link #OPEN}. */
     static Set<String> lines() {

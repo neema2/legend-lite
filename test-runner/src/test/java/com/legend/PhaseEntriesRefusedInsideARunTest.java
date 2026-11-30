@@ -36,7 +36,7 @@ import org.junit.jupiter.api.Test;
  * included, and the model's own door ({@code ModelFromProtocol}) is pure data (6j). They still cannot ask; their
  * callers cannot reach them but through the parse doors -- {@code door.Parse}, {@code door.ModelFromText} and the IDE's
  * {@code ide.DocumentParse} -- each of
- * which asks first ({@code ArchitectureTest.everyParseIsReachedThroughADoorThatAsks}). So a run lexes nothing, parses no
+ * which asks first ({@code SystemArchitectureTest.everyParseIsReachedThroughADoorThatAsks}). So a run lexes nothing, parses no
  * model, no element, no import, no query and no lambda, and reads no model's records, each refused by its phase's name:
  * the doors below, and the product's callers of them (the compiler's query parse, the IDE's document).
  *

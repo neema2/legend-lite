@@ -5,8 +5,8 @@ package planner;
 
 /**
  * Classes PLANTED in a host's package (the boundary's, {@code planner}) for tests alone (the GUARD stream's C.5,
- * 2026-11-17): each a defect one rule of {@code ArchitectureTest.hostDoorRules} refuses
- * ({@code ArchitectureTest.theWidenedRulesBiteAPlantedHostDoor}; the edge reach's is {@code PlantedHostEdgeReach}, in
+ * 2026-11-17): each a defect one rule of {@code SystemArchitectureTest.hostDoorRules} refuses
+ * ({@code SystemArchitectureTest.theWidenedRulesBiteAPlantedHostDoor}; the edge reach's is {@code PlantedHostEdgeReach}, in
  * the edge's test library). Test classes: the rules' real checks read the product's and the hosts' jars, never these.
  */
 public final class PlantedHostDoors {

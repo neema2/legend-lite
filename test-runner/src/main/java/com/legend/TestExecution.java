@@ -19,14 +19,14 @@ import com.legend.testplan.TestPlanner;
  * test body planned whole by the test planner ({@link TestPlanner}, which never touches a database), and its test plan
  * run by the test runner ({@link TestRunner}, which plans nothing). The one class that sees both halves
  * ({@code ArchitectureTest.onlyTheDoorSeesBothHalves}); each method is one planning call and one run call, or one of
- * them -- no logic, no state ({@code ArchitectureTest.theDoorsOnlyCompose}). Its own library
+ * them -- no logic, no state ({@code SystemArchitectureTest.theDoorsOnlyCompose}). Its own library
  * ({@code //test-runner:test_execution}, {@code //core:test_execution} until step 9's S5): the product's door
  * ({@link Execution}) carries none of the test's machinery.
  *
  * <p>EACH CALL IS ONE EXECUTION (a body run, or a fixture run; the user's ruling of 2026-11-12, "Do the exec id as part
  * of C"): the door mints its id ({@code java.util.UUID.randomUUID}) and hands it to exec, which binds it to the
  * statements' stamps and tells it to the listener, and makes no value of its own
- * ({@code ArchitectureTest.execMakesNoValueOfItsOwn}). No caller supplies an id.
+ * ({@code SystemArchitectureTest.execMakesNoValueOfItsOwn}). No caller supplies an id.
  */
 public final class TestExecution {
 
@@ -61,7 +61,7 @@ public final class TestExecution {
      *  item 2, 2026-11-15; the C5-J audit's SHOULD 1): the same record the body's plan carries, for a caller that
      *  chooses the body's session before it is planned. Planning only, refused inside a run: the facts planner asks
      *  the run's wall first ({@code TestPlanner.facts}), since a door holds one planning call and no other statement
-     *  ({@code ArchitectureTest.theDoorsOnlyCompose}). */
+     *  ({@code SystemArchitectureTest.theDoorsOnlyCompose}). */
     public static com.legend.testexecutionplan.BodyFacts facts(TypedQuery typed) {
         return TestPlanner.facts(typed);
     }

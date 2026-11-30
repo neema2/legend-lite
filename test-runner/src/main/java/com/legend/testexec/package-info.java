@@ -10,7 +10,7 @@
  * rule and the held appeals decided after the run. It reads the plan (the records of
  * {@code com.legend.testexecutionplan}) and the rows the database returned; it reaches no planning library
  * ({@code ArchitectureTest.theRunReachesNoPlanning}) and planning reaches none of it
- * ({@code ArchitectureTest.planningReachesNoRun}). The judge and driver packages' run halves until slice 5; a closed
+ * ({@code SystemArchitectureTest.planningReachesNoRun}). The judge and driver packages' run halves until slice 5; a closed
  * register ({@code JavaEvalLedgerTest.TESTEXEC_CLASSES}).
  */
 package com.legend.testexec;

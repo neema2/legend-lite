@@ -8,7 +8,7 @@ import com.legend.model.ConnectionDefinition.DatabaseType;
 import com.legend.sql.dialect.SqlDialect;
 
 /**
- * A PLANTED VIOLATOR, a test class for {@code ArchitectureTest.theHookRuleBitesAPlantedStyle} alone: a plan style
+ * A PLANTED VIOLATOR, a test class for {@code SystemArchitectureTest.theHookRuleBitesAPlantedStyle} alone: a plan style
  * outside {@code com.legend.edge}, which the hook rule ({@code ArchitectureTest.onlyTheEdgeImplementsTheHooksUpstreamSide})
  * names. Never used.
  */

@@ -197,7 +197,7 @@ class DataMechanismCensusTest {
                     List.of("fixturesByStore", "provideFixtures", "provideFixture(", "isolateFixture",
                             "fixtureIsolated", "fixtureProvided", "FixtureAside", "setFixtureAside", "replayAside",
                             "replayRestore", "fixture_aside_postgres_test"),
-                    "ArchitectureTest.theDoorsOnlyCompose")),
+                    "SystemArchitectureTest.theDoorsOnlyCompose")),
             // L6, 2026-11-10 (the user's rulings: a file: source is a pointer, as a table is; data written in the
             // model travels with the plan, through one load at every size): the file: source's path pasted into the
             // statement, and the data: payload as a SQL literal

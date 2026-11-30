@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class PlanStyleFacetsTest {
 
-    /** Every style ({@code ArchitectureTest.theFacetTestsHoldEveryStyle} holds it to the imported implementers). */
+    /** Every style ({@code SystemArchitectureTest.theFacetTestsHoldEveryStyle} holds it to the imported implementers). */
     static final List<PlanStyle> STYLES = List.of(PlanStyle.PRODUCT, com.legend.edge.PureText.UPSTREAM,
             com.legend.edge.PureText.PURE_V1,
             // legend-engine's own tests' style, the relational corpus's door (the edition program's step 3, 2026-11-26)

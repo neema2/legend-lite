@@ -231,6 +231,8 @@ java_jars(
     rlocation_paths = True,
     transitive = False,
     deps = [":probe", ":test", ":test_execution", ":test_plan", ":testexec", ":testplan"],
+    # compatibility's system guards read the test runner's classes beside the core's (step 9's S6, count 8, 2026-11-30)
+    visibility = ["//compatibility/test-runner:__pkg__"],
 )
 
 # THE CORE'S JAR-READING GUARDS OVER THE TEST RUNNER'S JARS (step 9's S6, 2026-11-30): CompatConstantPoolTest,

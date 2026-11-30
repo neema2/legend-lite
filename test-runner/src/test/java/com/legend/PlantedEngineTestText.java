@@ -10,7 +10,7 @@ import com.legend.testplan.EngineTestText;
 import java.util.List;
 
 /** A test-planning facet PLANTED outside the edge, for one test alone (W9's judge half, 2026-11-16):
- *  {@code ArchitectureTest.theHookRuleBitesAPlantedFacet} shows the edge-only rule fails on it. Narrowed with the hook
+ *  {@code SystemArchitectureTest.theHookRuleBitesAPlantedFacet} shows the edge-only rule fails on it. Narrowed with the hook
  *  (A4 of the compatibility program, stage A ratified by the user 2026-11-19: the database judge's five asks gone). */
 final class PlantedEngineTestText implements EngineTestText {
 

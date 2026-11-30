@@ -6,7 +6,7 @@ package com.legend.planner;
 /**
  * Classes PLANTED in the planner's package to make values of their own, for one test alone:
  * {@code ArchitectureTest.theNoValueRuleBitesAPlantedPlanningClock} shows
- * {@code ArchitectureTest.planningMakesNoValueOfItsOwn} fails on each. Test classes: the rule's real check reads the
+ * {@code SystemArchitectureTest.planningMakesNoValueOfItsOwn} fails on each. Test classes: the rule's real check reads the
  * product's classes, never these.
  */
 public final class PlantedPlanningValue {

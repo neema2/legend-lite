@@ -15,8 +15,9 @@ load("//tools/java:defs.bzl", "legend_java_binary", "legend_java_library")
 load("//tools/java_run:defs.bzl", "java_run")
 load("//tools/junit:defs.bzl", "junit_test")
 load("//tools/postgres:defs.bzl", "EMBEDDED_POSTGRES_COMPATIBLE")
-load(":tests.bzl", "COMPAT_EXCLUDED_TAGS", "COMPAT_TEST_SRCS", "compat_test_classes")
+load(":tests.bzl", "COMPAT_EXCLUDED_TAGS", "COMPAT_GUARD_SRCS", "COMPAT_TEST_SRCS", "compat_guard_classes", "compat_test_classes")
 load("//tools/guards:defs.bzl", "guards_package")
+load("//tools/jars:defs.bzl", "java_jars")
 
 package(default_visibility = ["//visibility:private"])
 
@@ -237,6 +238,142 @@ junit_test(
         "@maven_test//:org_junit_jupiter_junit_jupiter_params",
     ],
     visibility = ["//gates:__pkg__"],
+)
+
+
+# COMPATIBILITY'S JARS (step 9's S6, count 8, 2026-11-30): the tests' harness, legend-engine projects' own tests and
+# their service tests -- what compatibility's guard target judges. Until then they rode //core:edge_jars, judged by the
+# core's edge guards.
+java_jars(
+    name = "jars",
+    testonly = True,
+    rlocation_paths = True,
+    transitive = False,
+    deps = [
+        ":service_tests",
+        ":test_runner",
+        "//compatibility/test-harness:test_harness",
+    ],
+)
+
+# THE SYSTEM GUARDS (step 9's S6, count 8, 2026-11-30): the guards whose evidence spans the core, the test runner and
+# compatibility (tests.bzl, COMPAT_GUARD_SRCS), and the core's ArchitectureTest again, here over every module's jars. They
+# ran in //core:guardrails_edge, over the product's jars (the core and the test runner) and the edge's (the core's edge
+# and compatibility); they read exactly those here, so nothing is read less -- and the core's own guards compile and run
+# without the other two folders.
+legend_java_library(
+    name = "guards_lib",
+    nullaway = False,
+    testonly = True,
+    srcs = COMPAT_GUARD_SRCS,
+    deps = [
+        ":service_tests",
+        ":test_runner",
+        "//arrow_ipc",
+        "//compatibility/test-harness:test_harness",
+        "//core",
+        "//core:core_edge_tests_lib",
+        "//core:core_tests_lib",
+        "//core:edge",
+        "//core:edge_server",
+        "//core:test_backends",
+        "//core:test_cases",
+        "//test-runner:runner_tests_lib",
+        "//test-runner:test_program",
+        "//test-runner:test_runner",
+        "//testing",
+        "//wasm:boundary",
+        "@maven_test//:com_tngtech_archunit_archunit",
+        "@maven_test//:com_tngtech_archunit_archunit_junit5",
+        "@maven_test//:org_junit_jupiter_junit_jupiter",
+        "@maven_test//:org_junit_jupiter_junit_jupiter_api",
+        "@maven_test//:org_junit_jupiter_junit_jupiter_params",
+    ],
+)
+
+# the system's product (the core and the test runner) and the system's edge (the core's shipped edge and compatibility):
+# each module's list, one after the other -- what //core:product_jars and :edge_jars listed until count 8
+genrule(
+    name = "system_product_jars",
+    testonly = True,
+    srcs = ["//core:core_jars", "//test-runner:jars"],
+    outs = ["system_product.jars"],
+    cmd = "cat $(SRCS) > $@",
+)
+
+genrule(
+    name = "system_edge_jars",
+    testonly = True,
+    srcs = ["//core:edge_jars", ":jars"],
+    outs = ["system_edge.jars"],
+    cmd = "cat $(SRCS) > $@",
+)
+
+junit_test(
+    name = "guardrails",
+    memory_mb = 1536,
+    # large, as :guardrails_edge was (about 200 s alone; PR #118 fix round, 2026-11-18)
+    size = "large",
+    data = [
+        ":jars",
+        ":system_edge_jars",
+        ":system_product_jars",
+        "//compatibility/test-harness:src/main/java/com/legend/edge/HarnessText.java",
+        "//core:authored_door_jars",
+        "//core:build_time_jars",
+        "//core:core_jars",
+        "//core:core_test_jar",
+        "//core:edge_direct_dependents",
+        "//core:edge_direct_dependents_planted",
+        "//core:edge_jars",
+        "//core:guardrails_sources",
+        "//core:shipped_edge_reach",
+        "//core:shipped_edge_reach_planted",
+        "//core:shipped_edge_roots",
+        "//core:shipped_edge_roots_planted",
+        "//test-runner:jars",
+    ],
+    jvm_flags = [
+        "-Dcore.duckdb_dialect=$(rlocationpath //compatibility/test-harness:src/main/java/com/legend/edge/HarnessText.java)",
+        "-Dlegend.sources=$(rlocationpath //core:guardrails_sources)",
+        "-Dlegend.product.jars=$(rlocationpath :system_product_jars)",
+        "-Dlegend.core.jars=$(rlocationpath //core:core_jars)",
+        "-Dlegend.test.jars=$(rlocationpath //core:core_test_jar)",
+        "-Dlegend.authored.jars=$(rlocationpath //core:authored_door_jars)",
+        "-Dlegend.edge.jars=$(rlocationpath :system_edge_jars)",
+        "-Dlegend.edge_dependents=$(rlocationpath //core:edge_direct_dependents)",
+        "-Dlegend.edge_dependents_planted=$(rlocationpath //core:edge_direct_dependents_planted)",
+        "-Dlegend.shipped_edge_reach=$(rlocationpath //core:shipped_edge_reach)",
+        "-Dlegend.shipped_edge_reach_planted=$(rlocationpath //core:shipped_edge_reach_planted)",
+        "-Dlegend.shipped_edge_roots=$(rlocationpath //core:shipped_edge_roots)",
+        "-Dlegend.shipped_edge_roots_planted=$(rlocationpath //core:shipped_edge_roots_planted)",
+        "-Dlegend.build_time.jars=$(rlocationpath //core:build_time_jars)",
+    ],
+    select = compat_guard_classes(),
+    tags = ["edge_test"],
+    runtime_deps = [
+        ":guards_lib",
+        ":jars_runtime",
+    ],
+    visibility = ["//gates:__pkg__"],
+)
+
+# what the system guards load besides reading: each module's classes and what they stand on (a rule that asks a class
+# object of a row's name), as :guardrails_edge's classpath carried them
+legend_java_library(
+    name = "jars_runtime",
+    testonly = True,
+    runtime_deps = [
+        ":service_tests",
+        ":test_runner",
+        "//compatibility/test-harness:test_harness",
+        "//core:drivers",
+        "//core:duckdb_cells",
+        "//core:mongodb_connector",
+        "//core:mongodb_planted",
+        "//core:postgres_cells",
+        "//test-runner:test_runner",
+    ],
 )
 
 guards_package()

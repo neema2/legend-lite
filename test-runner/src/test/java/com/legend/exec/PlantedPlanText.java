@@ -12,10 +12,10 @@ import java.util.function.Function;
 
 /**
  * Classes PLANTED in exec's package to write statement text of their own, for two tests alone (the C final audit's J2,
- * 2026-11-12): {@code ArchitectureTest.theMintRuleBitesAPlantedMint} shows
+ * 2026-11-12): {@code SystemArchitectureTest.theMintRuleBitesAPlantedMint} shows
  * {@code ArchitectureTest.onlyThePlansReadersMintPlannedSql} fails on {@link Mints} and {@link MintsByReference}, and
- * {@code ArchitectureTest.theRunSideRuleBitesAPlantedPlanText} shows
- * {@code ArchitectureTest.theRunSideMakesNoPlanRecordThatCarriesText} fails on {@link Factory}, {@link Constructs},
+ * {@code SystemArchitectureTest.theRunSideRuleBitesAPlantedPlanText} shows
+ * {@code SystemArchitectureTest.theRunSideMakesNoPlanRecordThatCarriesText} fails on {@link Factory}, {@link Constructs},
  * {@link ByReference}, and (the re-audit's note 7, 2026-11-12) {@link Derives}, {@link DerivesByReference},
  * {@link ReadsAPlan} and {@link ReadsATestPlan}, and (SHOULD-FIX 3) {@link ReadsANode} and {@link MakesAPlan}, and passes
  * {@link ReadsOnly}. Test classes: the rules' real checks read

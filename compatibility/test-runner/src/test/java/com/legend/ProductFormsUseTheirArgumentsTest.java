@@ -452,7 +452,7 @@ class ProductFormsUseTheirArgumentsTest {
     @Test
     void theStyleRecordsAreStyles() {
         Set<Class<?>> hooks = new java.util.HashSet<>(com.legend.edge.PlanStyleFacets.TWO_FORMS);
-        hooks.addAll(ArchitectureTest.FACET_KINDS);   // the harness's SQL-text arm included (step 9's S3, 2026-11-30)
+        hooks.addAll(SystemArchitectureTest.FACET_KINDS);   // the harness's SQL-text arm included (step 9's S3, 2026-11-30)
         for (String name : STYLE_RECORDS.keySet()) {
             Class<?> c = load(name);
             assertTrue(c.isRecord() && Arrays.stream(c.getRecordComponents()).anyMatch(rc -> hooks.contains(rc.getType())),

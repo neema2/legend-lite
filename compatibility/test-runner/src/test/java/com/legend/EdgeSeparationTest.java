@@ -412,17 +412,7 @@ class EdgeSeparationTest {
     }
 
     static Set<String> buildFound(String property) {
-        try {
-            Set<String> out = new TreeSet<>();
-            for (String l : java.nio.file.Files.readAllLines(com.legend.testing.Runfile.property(property))) {
-                if (!l.isBlank()) {
-                    out.add(l.trim());
-                }
-            }
-            return out;
-        } catch (java.io.IOException e) {
-            throw new java.io.UncheckedIOException(e);
-        }
+        return BuildAnswers.lines(property);
     }
 
     @Test

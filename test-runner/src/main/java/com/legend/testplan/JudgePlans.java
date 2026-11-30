@@ -229,7 +229,7 @@ public final class JudgePlans {
         // to its edge with the operand's rows (TestPlan.Side.Printed). Nothing here knows which door, or which print
         if (value instanceof com.legend.compiler.spec.typed.TypedPrinted printed) {
             // the one place that sees both the compiler's and the plan's types (THE WALL keeps each from the other):
-            // the door's record is both, which ArchitectureTest.aDoorsPrintIsAPlanExtension holds where it is compiled
+            // the door's record is both, which SystemArchitectureTest.aDoorsPrintIsAPlanExtension holds where it is compiled
             if (!(printed.print() instanceof com.legend.testexecutionplan.Extension print)) {
                 throw new IllegalStateException("a door's print record is no test plan extension: "
                         + printed.print().getClass().getName());

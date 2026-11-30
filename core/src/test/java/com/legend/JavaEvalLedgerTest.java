@@ -1566,7 +1566,7 @@ class JavaEvalLedgerTest {
     /** THE TEST RUNNER'S ROOT, closed (step 9's S5, 2026-11-30: the test body's two doors, moved from the core's root
      *  package's folder to test-runner/src/main/java/com/legend). 2026-11-09, slice 5 (the user's word: "split the
      *  door"): the test body's door, its own library beside the product's -- a body planned by the test planner, its
-     *  plan run by the test runner; it holds no logic (theDoorsHoldNoLogic; ArchitectureTest.theDoorsOnlyCompose). */
+     *  plan run by the test runner; it holds no logic (theDoorsHoldNoLogic; SystemArchitectureTest.theDoorsOnlyCompose). */
     private static final java.util.Set<String> TEST_RUNNER_ROOT_CLASSES =
             java.util.Set.of("ExecuteOptions.java", "TestExecution.java");
 
@@ -1854,7 +1854,7 @@ class JavaEvalLedgerTest {
     /** The RESULT PACKAGE is a CLOSED REGISTER too (2026-10-28, the result boundary program's R3 and R8; the start
      * page's S1.4 item 3, approved by the user 2026-10-28): the typed result as a stream of batches, and the writers
      * at the edge, where every value leaves as text. A writer spells the typed value it was handed and decides none
-     * ({@code ArchitectureTest.writersAreCarriageOnly} keeps it off every other layer, {@code WriterCarriageGuardTest}
+     * ({@code SystemArchitectureTest.writersAreCarriageOnly} keeps it off every other layer, {@code WriterCarriageGuardTest}
      * keeps arithmetic and comparison out of it); a NEW class here is a new place a value meets text and registers
      * consciously with its tenet argument. Exact in both directions. */
     private static final java.util.Set<String> RESULT_CLASSES =
@@ -2486,7 +2486,7 @@ class JavaEvalLedgerTest {
     /** The files that hold a SESSION and never its connection (the result boundary program's track B, B1b,
      *  2026-10-29): the body driver, the judges and their arms, the seed and error natives, the generator and its
      *  natives.
-     *  {@code ArchitectureTest.theBodyDriverAndTheJudgesHoldNoJdbc} pins their bytecode to no {@code java.sql}; an
+     *  {@code SystemArchitectureTest.theBodyDriverAndTheJudgesHoldNoJdbc} pins their bytecode to no {@code java.sql}; an
      *  ArchUnit dependency rule cannot see a {@code .connection()} call chained into a {@code com.legend} callee
      *  (the B1b audit's finding 2), so the SPELLING is pinned at zero here, in comment-stripped source. */
     private static final java.util.List<String> SESSION_ONLY_FILES = java.util.List.of(
@@ -2533,7 +2533,7 @@ class JavaEvalLedgerTest {
     /** THE DOORS HOLD NO LOGIC (slice 5, 2026-11-09): in comment-stripped source, a door spells no branch, loop, catch,
      *  throw, lambda, method reference, ternary or {@code new}, and each method is ONE statement -- its run call, the
      *  planning call an argument of it
-     *  ({@code ArchitectureTest.theDoorsOnlyCompose} pins which calls, in bytecode; a branch is invisible there). Pinned
+     *  ({@code SystemArchitectureTest.theDoorsOnlyCompose} pins which calls, in bytecode; a branch is invisible there). Pinned
      *  at zero, no register: a door that needs a decision has found work for the planner or the runner. */
     @Test
     void theDoorsHoldNoLogic() throws IOException {

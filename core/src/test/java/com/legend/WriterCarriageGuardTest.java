@@ -44,7 +44,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * <p>Limits, stated: a scan catches drift, not an adversary (bare primitive arithmetic and comparison are invisible to
  * it, as the JUDGMENT-ONLY pin in {@code JavaEvalLedgerTest} records of itself; a {@code BigDecimal.add} on a receiver
  * that reads like a list too, since {@code add} is a collection's word here). The dependency half of R3 is
- * {@code ArchitectureTest.writersAreCarriageOnly}.
+ * {@code SystemArchitectureTest.writersAreCarriageOnly}.
  */
 @Tag("guardrail")
 class WriterCarriageGuardTest {
@@ -186,7 +186,7 @@ class WriterCarriageGuardTest {
             // its vocabulary; its one hit was indexOf's intValue). What holds the tail: its closed set is pinned
             // (edge.PrintTailTest), it is the edge's one registered class that computes a value (JavaEvalLedgerTest,
             // the user's "yes should add guard"), and no writer may depend on it:
-            // ArchitectureTest.noWriterDependsOnAPrintsTail. A LOOSENING of this scan, stated as one: a class that
+            // SystemArchitectureTest.noWriterDependsOnAPrintsTail. A LOOSENING of this scan, stated as one: a class that
             // computes is no longer read by it; it is held by those three instead.)
             Map.entry("RaiseWords.java", Map.ofEntries(
                     Map.entry("intValue", 1),
@@ -319,7 +319,7 @@ class WriterCarriageGuardTest {
     // (noWriterAppliesAPrintsTail, a source scan for the tail's name in a list of writer files, stood here for one day,
     // 2026-11-26. The audit's re-check of step 8's slice 2 (R3) showed what it missed: a writer applying a step by
     // another spelling, or a writer outside the list. It is a dependency rule over the compiled classes now,
-    // ArchitectureTest.noWriterDependsOnAPrintsTail: no class that implements the result sink, and none of the result
+    // SystemArchitectureTest.noWriterDependsOnAPrintsTail: no class that implements the result sink, and none of the result
     // library or of exec, depends on edge.PrintTail or on the door that applies it.)
 
     @Test

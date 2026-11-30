@@ -212,8 +212,12 @@ test_suite(
         # the core's jar-reading guards over the test runner's jars (step 9's S6, 2026-11-30: //core:guardrails reads the
         # core's own)
         "//test-runner:guardrails",
-        # the guardrails' edge half: the boundary's own guards (F's census line A5, 2026-11-17)
+        # the guardrails' edge half: the boundary's own guards (F's census line A5, 2026-11-17), the core's alone since
+        # step 9's S6, count 8 (2026-11-30)
         "//core:guardrails_edge",
+        # the system guards: the boundary's guards whose evidence spans the core, the test runner and compatibility, over
+        # every module's jars (step 9's S6, count 8, 2026-11-30: //core:guardrails_edge's until then)
+        "//compatibility/test-runner:guardrails",
         "//core:census",
         # the edge's test library's census classes (PlannerSurfaceTest), 2026-11-17
         "//core:census_edge",

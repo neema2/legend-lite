@@ -4,7 +4,6 @@
 package com.legend;
 
 import com.legend.testing.SourceFiles;
-import com.legend.testing.Runfile;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.IOException;
@@ -92,7 +91,13 @@ class TestLaneOrderGuardrailTest {
                 filesMatching(SWITCH_LITERAL),
                 "legend.exec.engineScanOrder is named in the product's sources: only the corpus lanes'"
                 + " build flags (spec/corpus.bzl) set it, only the tests' harness's DuckDB reads it");
-        String duck = Files.readString(Runfile.property("core.duckdb_dialect"));
+        // (the harness's own file -- the switch read once, the pass installed once and only behind it, never set: its
+        // subject is compatibility's HarnessText, so the check is compatibility's system guards',
+        // HarnessScanOrderInstallTest, since step 9's S6, count 8, 2026-11-30 -- the core's guard reads the core alone)
+    }
+
+    /** The harness's DuckDB file's checks (HarnessScanOrderInstallTest reads them over compatibility's file). */
+    static void installedOnceBehindTheSwitch(String duck) {
         assertEquals(1, count(SWITCH_READ, duck), "the switch is read exactly once");
         assertEquals(1, count(PASS_INSTALL, duck), "the pass is installed exactly once");
         String shape = duck.replaceAll("\\s+", " ");

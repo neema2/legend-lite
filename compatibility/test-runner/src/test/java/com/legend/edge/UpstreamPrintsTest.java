@@ -470,7 +470,7 @@ class UpstreamPrintsTest {
     @Test
     @DisplayName("nothing is run in order to print (the print rule): a body whose prints the door took off records no"
             + " more seeds or effects than the body as written (the edge's ledger holds those alone; the rule itself is"
-            + " ArchitectureTest.thePrintDoorPlansAndRunsNothing)")
+            + " SystemArchitectureTest.thePrintDoorPlansAndRunsNothing)")
     void aMarkedBodySendsNoMoreStatements() throws Exception {
         com.legend.compiler.element.ModelContext ctx = ctx();
         String let = "|let r = " + REL + "; ";
