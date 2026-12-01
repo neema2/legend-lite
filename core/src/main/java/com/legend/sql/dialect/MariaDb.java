@@ -479,6 +479,9 @@ public class MariaDb extends AnsiSqlRenderer {
                 .withProjections(ps);
     }
 
+    /** A list's position, a column of its own (never a Pure name). */
+    private static final String POSITION = "__lpos";
+
     private static final com.legend.sql.OutputCol POSITION_OUT =
             new com.legend.sql.OutputCol(POSITION, SqlType.Scalar.BIGINT, false);
 
@@ -532,8 +535,6 @@ public class MariaDb extends AnsiSqlRenderer {
                 b.limit(), b.offset(), outs);
     }
 
-    /** A literal list's branch's position, a column of its own (never a Pure name). */
-    private static final String POSITION = "__lpos";
 
     /** Whether {@code e} numbers rows by their arrival: {@code ROW_NUMBER() OVER ()}. */
     private static boolean arrivalNumber(SqlExpr e) {
