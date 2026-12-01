@@ -180,7 +180,7 @@ class PrintedRelationsTest {
      *  where it stands or through the let it is bound to: legend-pure prints it at its written precision, which the
      *  lowering writes as a constant. A value whose declared type is the abstract Date is not a DateTime. */
     @Test
-    void aDateTimesToStringIsLiftedUnlessItIsALiteral() {
+    void aDateTimesToStringIsLifted_aLiteralsWrittenAtTheDoor() {
         String computed = "%2014-01-01T10:20:30.250+0000->adjust(1, meta::pure::functions::date::DurationUnit.HOURS)"
                 + "->cast(@DateTime)";
         PrintedRelations.Lifted lifted = PrintedRelations.lift(typed("|" + computed + "->toString()->length()"), true);
@@ -188,10 +188,17 @@ class PrintedRelationsTest {
         assertEquals(PureRelationTextWriter.Form.VALUE, lifted.form());
         assertEquals(List.of(new PrintTail.Length()), lifted.tail());
         assertEquals(typed("|" + computed).resultType(), lifted.relation().resultType());
-        // through a let that binds a computed value: lifted; through one that binds a literal: not
+        // through a let that binds a computed value: lifted; a literal's print is WRITTEN at the door, legend-pure's
+        // text of the literal (step 8's round 2, R1 (c), 2026-12-01: until then left to the lowering, which wrote it as
+        // a constant in SQL, edge.EdgeDateTimeTexts)
         assertNotNull(PrintedRelations.lift(typed("{|let d = " + computed + "; $d->toString();}"), true));
-        assertNull(PrintedRelations.lift(typed("{|let d = %2014-01-01T00:00:00.000+0000; $d->toString();}"), true));
-        assertNull(PrintedRelations.lift(typed("|%2014-01-01T00:00:00.000+0000->toString()"), true));
+        assertEquals("2014-01-01T00:00:00.000+0000", PrintedRelations.lift(
+                typed("{|let d = %2014-01-01T00:00:00.000+0000; $d->toString();}"), true).written());
+        assertEquals("2014-01-01T00:00:00.000+0000", PrintedRelations.lift(
+                typed("|%2014-01-01T00:00:00.000+0000->toString()"), true).written());
+        // a zone-carrying literal: its instant in GMT, as legend-pure's parser shifts it
+        assertEquals("2014-01-02T01:54:27.352+0000", PrintedRelations.lift(
+                typed("|%2014-01-01T20:54:27.352-0500->toString()"), true).written());
         // an operand the planner may yet turn into a literal (a function's call, which it inlines) is left to the run:
         // only a computation whose root stays one -- a native's call, a cast -- is lifted
         com.legend.compiler.element.ModelContext returning = com.legend.Compiler.compileModel(
@@ -204,14 +211,17 @@ class PrintedRelationsTest {
         // lowering writes its written text: such an operand is left to the run -- where a spelled date may be the
         // value, the door does not lift. A function over the literal that computes (adjust) is lifted, above
         String literal = "%2014-01-01T00:00:00.00";
-        for (String handedOn : List.of("|[" + literal + "]->toOne()->toString()",
-                "|" + literal + "->cast(@DateTime)->toString()",
+        // ...a literal picked from a spelled list the compiler folds (PrintedRelations.picked, as a Float's) is the
+        // literal: its print written at the door, at its written precision (R1 (c))
+        for (String picked : List.of("|[" + literal + "]->toOne()->toString()",
                 "|" + literal + "->toOne()->toString()",
                 "|[" + literal + ", %2015-01-01T00:00:00.00]->at(0)->toString()",
-                "|[" + literal + "]->first()->toOne()->toString()",
                 "{|let d = [" + literal + "]->toOne(); $d->toString();}",
-                // one of two values, the other computed: the pick may be the spelled one
                 "|[" + literal + ", " + computed + "]->at(0)->toString()")) {
+            assertEquals("2014-01-01T00:00:00.00+0000", PrintedRelations.lift(typed(picked), true).written(), picked);
+        }
+        // ...under a cast, or a pick the compiler does not fold, it is left to the run
+        for (String handedOn : List.of("|" + literal + "->cast(@DateTime)->toString()")) {
             assertNull(PrintedRelations.lift(typed(handedOn), true), handedOn);
         }
         // a user function's call and a class's property declared Any hand on whatever their body holds, under a cast
