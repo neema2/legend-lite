@@ -5,6 +5,8 @@ order the user set the same hour (section 1). It replaces the ORDER of section 2
 `remaining-work-2026-11-30.md`; that page's items (B1 to B9, C, D, E, F, G), its open questions (section 3) and its
 way of working (section 4) keep their content and are referenced here, not repeated.*
 
+*2026-12-01: **the running list is `WHAT-IS-LEFT-2026-11-30.md`** (section 3 there: these phases in the user's order, with step 9's follow-ups placed in them). This page holds each phase's detail; where the two disagree, fix the older.*
+
 *What it was built from, all of 2026-11-30: the holistic audit of PR #141 (`audits/holistic-pr141-2026-11-30.md`);
 two read-only censuses of `main` at `8d6bc27c` (every switch that makes lite, legend-pure and legend-engine behave
 differently; how the system database is seeded); step 8's burn-down list (`step8/BURNDOWN.md` on
@@ -84,6 +86,10 @@ against their baselines before anything else changes.
 **Timings recorded:** `corpus_duckdb` 36.6 s (2026-09-23, GATES.md); 76.9 s and 81.9 s DuckDB and H2 (2026-09-27);
 185 s and 213 s (2026-10-30); a corpus regeneration about 40 minutes (2026-11-24). Nothing has been measured since
 the per-run registration landed (L4b, 2026-11-09): it is the likely cause, not a measured one.
+
+### Already found (2026-11-29, not on `main`)
+
+`docs/records/corpus-speed-2026-11-29.md` on `claude/system-store-once-wip` (and `claude/system-store-once`, 14 commits beside `main`): the DuckDB lane measured at 533 s alone; 82% of it 224 tests that read the model itself, each registering the corpus model's rows again and rolling them back (9,746 catalog statements); 9% the test door's JSON round trip of every plan; about 15% lite's own planning. A kept turn plus the round trip as a gate measured 180 s (DuckDB) and 139 s (H2), then the kept turn was taken back (`595aebacd`); a runner-owned hold on the catalog is work in progress (`CatalogHoldTest`, 5 tests). Not done: the model's rows still ride inline in the plans; when the lane went from 77 s to nine minutes was never established. The session starts by reading that record and those branches.
 
 ### The session's work
 
@@ -165,6 +171,8 @@ meanings reach legend-pure's door** (DECIMAL(5,2) for `parseDecimal`, the lenien
 
 **Its guard exempts the lowering and the edge whole** (`ArchitectureTest.EDITION_READS_ARE_LISTED`, around
 :3691-3693; the audit's finding 4). `ModeBranchCensusTest` counts and fails on nothing.
+
+**A second census, of the same day:** `edition-switch-census-2026-11-30.md` (step 9's branch) counts eight mechanisms with about thirty values; the table above counts sixteen because it also lists `platform.Feature`, the `outsideStore` stamp, `GrammarLevel`, the server's door, the presenters and the harness properties. Read both; the phase is done when both read one.
 
 ### The work, in order
 

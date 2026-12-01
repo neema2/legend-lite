@@ -5,7 +5,7 @@ that after 8 and 9 land"). Steps 8 and 9 are being built in another account on t
 the order for everything else once they land. It replaces the order in `edition-wrap-up-plan-2026-11-28.md` for the
 work that page lists after step 7; the rules of "What makes a step done" there still hold.*
 
-*2026-11-30, later: the ORDER of section 2 is replaced by `after-step-9-plan-2026-11-30.md` (the user's order of that
+*2026-11-30, later: the ORDER of section 2 is replaced by the running list, `WHAT-IS-LEFT-2026-11-30.md` section 3 (its detail `after-step-9-plan-2026-11-30.md`) (the user's order of that
 day: the test suites fast again, then B, then one edition, then C, then the types together). Section 2's items,
 section 3's questions and section 4's way of working stand as written; that plan points to them.*
 

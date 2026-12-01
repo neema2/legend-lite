@@ -14,6 +14,11 @@ end to end, and the guards that the edge writes no presentation SQL.*
 
 ## 1. Step 9: test machinery out of the core
 
+**DONE: landed on `main` 2026-12-01 (PR #144, merge `e0381aa5e`), merged by the user.** Its follow-ups are in
+section 3, each in the phase it belongs to (the step 9 session sent them, 2026-12-01, at the user's request: "tell the
+pr141 session what you have for follow-ups so it can add the follow-ups to our running list and prioritize"). What
+follows is the brief it ran on.
+
 Runs in its own session; it waited only for part A to land. It moves the test planner, the test runner and the judges
 out of the product core, the print rule's carrier with them. Two things from 2026-11-30 belong in its brief:
 
@@ -77,6 +82,8 @@ out of the product core, the print rule's carrier with them. Two things from 202
    edge class that builds SQL named with its kind; no edge rewrite of the product's SQL); this proves it. *(BURNDOWN A10.)*
 6. **One statement per body for the host judge.** The host judge sends a statement per side where the database judge
    sends one per body; the user asked for the single statement. A change to the test planner. *(BURNDOWN D2.)*
+   **DEFERRED by the user, 2026-11-30** ("can defer host judge statment work"; reported by the step 9 session): in
+   section 5.
 7. **Read the golden instead of printing the actual (put to the user 2026-11-30; PARKED until step 9 is done, the user:
    "Agree, park B10 until step 9 is done").** Where an assert compares
    a print with a text the test wrote, the door would read that text at compile time into a typed value of the
@@ -100,81 +107,145 @@ out of the product core, the print rule's carrier with them. Two things from 202
 10. **Small items.** A guard for "one printer per format" (A10 (b)); a note at the top of the printed-asserts design
    record saying what was built instead (C4); the scratch branches deleted or named as kept (E6).
 
-## 3. After steps 8 and 9 land: the plan PR #141 landed with
+## 3. After steps 8 and 9: the order the user set (2026-11-30)
 
-*(`remaining-work-2026-11-30.md`, sections A to G; its own wording governs.)*
+*The user's order, 2026-11-30: the test suites fast again first ("after step 8 and 9, we should try to do one session
+for corpus fast again"), "then right after that P3, P4 as the highest priorities" (B, then one edition), "then P5 as
+you say" (one equality as code), and the wrong answers with part 2 after those foundations ("even though wrong answer
+feel bad right now and Part 2 class instances/tables/mixed list - i would do those all after P3, P4 with solid
+foundations"; "i would move P1 to P7 where we fix all the types together"). Each phase's detail, with files, lines and
+what "done" means, is `after-step-9-plan-2026-11-30.md`; the items of the plan PR #141 landed with keep their wording
+in `remaining-work-2026-11-30.md` section 2; the holistic audit of PR #141 is `audits/holistic-pr141-2026-11-30.md`;
+step 9's follow-ups are in its records (`step-9-PLAN-2026-11-28.md`'s last "Left of step 9" bullet;
+`step-9-homework/contract-research-2026-11-30/`).*
 
-- **A. Take steps 8 and 9 in.** Merge `main` into the working branch; the equality grid, both guard groups and the probe
-  sets against their baselines before anything else changes.
-- **B. The test machinery decides nothing** (the user, 2026-11-29: the tests must "actually reflect and TEST what the
-  product/platform actually does"; the Java host judge is the one ruled exception). In order:
-  1. let the database checker's reports reach the lanes' ledgers (today they are compared and dropped);
-  2. plan every side exactly as the product plans a query: delete the verdict-only lane and the wrapper that adds its
-     own columns and orderings, the side's kinds from the type-checker alone;
-  3. make asserts run the product's real functions: the lineage tree's printer, `assertJsonStringsEqual` (and decide
-     whether "the same JSON document" is a product function), `assertTestData`;
-  4. decide no verdict in Java: `assertIs` and `assertInstanceOf`;
-  5. delete the checker's give-up paths that never fire (about 35);
-  6. the small ones (Java constants written as rows, the `TDSNull` sentinel string, a cast that loses a Decimal's scale
-     past 18, a failure record's spelling);
-  7. widen the guard so none of this comes back;
-  8. the test environments: PCT's value converter (re-spells only, or recorded) and the Java functions the corpus
-     registers into H2, which the product's H2 never has;
-  9. the host judge's enumeration leniency (F2), legend-engine's door answering as legend-engine does.
-- **C. One equality, as code.** Fold the old comparison files into the clean classes, one carrier at a time, until one
-  class writes the comparison of two values; the ledger proves the code shrank (it is 44 lines over its start until
-  this is done). Then the deferred audit items: a fallback kept for six corpus tests, type decisions left in the lowering,
-  a guard that only prints, the probes owed.
-- **D. Wrong answers by database.** The equality grid's wrong places, DuckDB 123 and H2 416 (most of H2's are list
-  operations lite's H2 dialect does not write yet: H2 has arrays, AGENTS.md common mistake 12); ClickHouse's grid errors
-  (three dialect fixes parked unverified); Postgres's empty side bound as text. Dialect-only fixes can run beside B.
-- **E. Part 2, re-read.** Class instances, tables and mixed lists: whatever C and D did not already do, item by item.
-- **F. The rest of the door's table into the type-checker, then step 10.** `round`, `substring`, the raise checks and the
-  sort and extreme ties move to the type-checker's side as the comparisons did; then the old switch machinery is
-  deleted and every rule AGENTS.md still marks "[CONVENTION until ...]" gets its guard.
-- **G. Step 11.** Full rounds on every database, an outside audit, one pull request to `main`, the user's word.
-- **H. Exactly one way per edition** (the user, 2026-11-30: "How many different flags do we have that say to do things
-  in pure vs engine vs lite - seems kind of crazy? We have to put as a follow up to have exactly one way for each
-  edition"). Eight mechanisms carry the choice today, about thirty named values among them: the plan style (7 values),
-  the 14 questions a style answers, the planner's edition, the lowering's edition table, the type-checker's comparison
-  rule, the door's body rewrites, the test run's audience (host forms, run hook, audience) and the harnesses' own two
-  switches. The target is AGENTS.md's edition ruling: one edition value carried by the code, read once by the
-  type-checker, format alone at the door, and a guard pinning the reads at one. Census and steps:
-  `edition-switch-census-2026-11-30.md`. It overlaps F (the door's table into the type-checker) and is done when the
-  census reads one.
+### Phase 1. The test suites fast again (one session; a design ruled before building)
+
+- **Start from what was already found** (`docs/records/corpus-speed-2026-11-29.md` on `claude/system-store-once-wip`,
+  not on `main`): the DuckDB lane measured at 533 s alone (77 s in October); 82% of it 224 tests that read the model
+  itself, each registering the corpus model's catalog rows again and rolling them back; 9% writing each test plan to
+  JSON and reading it back. A first fix (a kept turn, and the round trip as a gate) measured 180 s and 139 s and was
+  then taken back (`595aebacd`); a runner-owned hold on the catalog is work in progress there. The real fix, the
+  model's rows (about 8 MB) out of the plans, is designed and not built.
+- **Measure all three suites first** (the user: "measure core tests and PCT, maybe they also ballooned? to for same
+  reasons").
+- **The design, for the user's ruling** (the user: "this needs a design bc for small product queries we probably do
+  not want too different plans we probably DO want everything inlined MAYBE but for corpus we obviously want to run it
+  exactly ONE time in the right way"); then built across product and test.
+
+### Phase 2. B: the test machinery decides nothing, through the core's real API for it
+
+0. **First, the guards on the boundary this phase moves** (step 9's follow-ups E1 to E3 and its weak guards): rules
+   for the ten classes that moved into `testplan` (`VerdictSql`, `CanonRider`, `HostSideBatch`, `ScanOrder`,
+   `JsonKeyOrder`, `RelationCountAsserts`, `SeededStores`, `VerdictRoutes`, `ConnectionLets`, `ProgramFacts`: they left
+   the lowering's, the planner's and `sql`'s rules and nothing stands in); a check that every test runner test has a
+   target; `//core:ladder_report` inside what `CoreTestsReachNoTestMachineryTest` measures, its stale exemption gone;
+   `TestMachineryLedgerTest`'s two empty counts, `GuardNamesExistTest`'s silent skip, a planted bite for
+   `CoreTestsReachNoTestMachineryTest`; and whether the compatibility code that left the core (the holistic audit's
+   finding 9) is under a shape and evaluation guard. **With the user's word, the shrink-only script that follows a
+   renamed file** (step 9's F: built and tested, 46 tests, uncommitted in step 9's worktree on
+   `claude/shrink-only-renames-xm1q5`; one fix left, the grow-only lookup by the listed path; its own small PR).
+1. **The core's real public API for the test runner** (step 9's A; the user: "we have to think about how to truly
+   shrink - so we have real set of public APIs in core"): the test runner and compatibility reach 1,325 of the core's
+   members and 240 test-only units (`CoreContractLedgerTest` pins both, shrink-only); about a dozen entries, one a
+   feature (the assert's meaning, the core planning the verdict, an opaque plan context, the test data planner, the
+   effect and seed plans, statement effects, the error), about 1,290 reaches down to about 360. **Its decisions A to H
+   are the user's** (the largest: A, the core plans the verdict statement). B's items below are carried out AS these
+   entries, in the proposal's order: the assert's meaning and the core planning the verdict first (they are B2 to B4),
+   then the rest, then the deletions.
+2. **B1 to B9** of `remaining-work-2026-11-30.md`: the database checker's reports heard; every side planned exactly as
+   the product plans a query (the verdict-only lane, its wrapper and `lowering/SideOrdinal`'s row numbering deleted);
+   the product's real functions run (the lineage tree's printer, `assertJsonStringsEqual`, `assertTestData`); no verdict
+   decided in Java (`assertIs`, `assertInstanceOf`); the give-up paths that never fire deleted; the small re-encodings;
+   the guard widened; the test environments' converters; the host judge's enumeration leniency (F2).
+3. **The let frames become a product feature** (step 9's B; the user: "leave the frame code for now with follow
+   up"): the eager let in the product, the test planner's frame entries (`FramePlanner`, `ProgramFrames`, about 47
+   reaches) deleted.
+
+### Phase 3. One edition (the user, 2026-11-30: "We have to put as a follow up to have exactly one way for each edition")
+
+- **Two censuses, to be read together:** `edition-switch-census-2026-11-30.md` (eight mechanisms, about thirty values)
+  and the holistic audit's (`after-step-9-plan-2026-11-30.md` section 5), which counts some the first does not:
+  `platform.Feature`'s flags (one read twice, some that change nothing), the `outsideStore` stamp the lowering reads,
+  `parser/GrammarLevel`, the server's door. And a defect: legend-engine's meanings reach legend-pure's door (one edge
+  form of `LoweringForms` serves every compatibility style: DECIMAL(5,2) for `parseDecimal`, the lenient `parseJSON`).
+- **In order:** stop the growth first (`ArchitectureTest.EDITION_READS_ARE_LISTED` exempts the lowering and the edge
+  whole: the holistic audit's finding 4); the edition value and its one package; every reader after the type-checker
+  made an ordinary typed call the type-checker chooses (`round`, `substring`, the raise checks, the sort and extreme
+  ties, the stamp, the flags, `LoweringForms`, H2's settings, the texts: the old item F); `PlanStyle` deleted; the
+  guards. Done when the census reads one.
+
+### Phase 4. One equality, as code
+
+The old item C (the old comparison files folded into the clean classes, one carrier at a time; the landing audit's
+deferred items), with the holistic audit's findings 3 (one type rule, in the type-checker, and one registry of the
+functions that compare), 6 (the clean classes depend on nothing old), 7 (one ledger counting every bucket against a
+stated base) and 8 (no lowering that silently takes the plain comparison).
+
+### Phase 5. The types together, and the wrong answers by database
+
+1. **The holistic audit's two wrong answers** (probed on DuckDB, H2 and SQLite): a comparison in a function's body
+   over `Date` or `Number` parameters given columns answers by the database's own `=`, differently per database (ALREADY
+   RULED: compared when the query runs, by type and value, so false); an enumeration value mapped from several source
+   codes misses the empty-side rule (`!=` drops the row with no value).
+2. **Part 2:** class instances, tables and mixed lists (`claude/step-6b-next`), whatever phases 3 and 4 did not do.
+3. **The wrong answers by database:** the grid's DuckDB 123 and H2 416 (most of H2's are list operations its dialect
+   does not write yet); ClickHouse's grid errors (three dialect fixes parked); Postgres's empty side bound as text;
+   **MariaDB PCT channel B** (step 9's G1, older than step 9: an assert's two sides come back in different orders, 9 to
+   29 failures a run, 2 or 3 every run; likely an aggregate or list with no ORDER BY in lite's MariaDB SQL);
+   **BigQuery PCT channel B** (step 9's G2: 19 tests, "Column N in UNION ALL has incompatible types: INT64, STRING").
+   The dialect-only ones may run in a session beside, if the user wants.
+4. **An effect's slots are never bound** (step 9's S8 audit; older than step 9; was parked): `PlanRunner.effect` sends
+   its SQL without binding its slots, so a table output over a query with a declared parameter or a `file:` source
+   would be sent with unbound placeholders.
+
+### Phase 6. Lean SQL on every database
+
+`docs/records/database-recheck-2026-11-26/START_HERE.md`: researched, fourteen ranked fixes, nothing built.
+
+### Phase 7. Close
+
+A guard for every rule `AGENTS.md` still marks "convention" (step 10); `AGENTS.md` rewritten to what is true (among
+the false today: "two codes still, until step 6B", the edition seen after the type-checker, `AgreementAsserts`, which no
+longer exists, the build rebuild named "current work"); step 9's small items (the stale comments its final audit
+lists; the query log's unbounded queue, opt-in; a product sequence of reads alone would run without a transaction,
+unreachable today); the scratch branches; full rounds on every database, an outside audit, one pull request to `main`,
+the user's word (step 11).
+
+### Any time (small, no phase)
+
+- `//spec:reference_lane` fails: `reference-lane/reasons.tsv` has no reason for the disagreement class `PACKAGE`
+  (step 9's G3).
 
 ## 4. Decisions waiting on the user
 
+- **Phase 1's design:** the plans of a product query and of a test body, and how a model's catalog rows enter a
+  database exactly once.
+- **The core's API for the test runner:** the proposal's decisions A to H (`core-public-api-proposal.md`).
+- **The shrink-only script following a renamed file** (phase 2, item 0): a change to a guard.
 - **`is`:** the product answers identity (it has object identities), or `is` is a refusal by name on lite's own door.
 - **"The same JSON document":** a product function, or the assert's own definition (today's record).
 - **`eq` of two Pairs or Lists built apart:** confirm the recorded difference (Pure: identity, false; lite: by value).
 - **A recorded inconsistency, not fixed:** `abs(1.5 - 2.5)->cast(@Number) <= 1->cast(@Number)` is false while
   `abs((1.5)->cast(@Number) - (2.5)->cast(@Number)) <= 1->cast(@Number)` is true.
-- **Read the golden instead of printing the actual** (section 2, item 7): a change to the print rule's item 3; parked
-  until step 9 is done.
+- **Read the golden instead of printing the actual** (section 2, item 7): parked until step 9 was done, which it now
+  is; ready to put.
 - **Slice 7:** the explicit yes to its pins (314 / 17 / 102), and deleting its scratch branches.
 
 ## 5. Parked, not forgotten
 
 - **Raw SQL translated as a platform feature, "n in, m out"** (the user, 2026-11-30: "that might leave only a 'take raw
   sql and change it to another dialect' which maybe arguable could be platform feature eventually (that is our sqlglot
-  n in, m out idea)"). Today the product runs a raw statement as written (Phase 6's B4 (ii), 2026-11-17), and only the
-  tests' harness rewrites legend-engine's H2 text for DuckDB and Postgres, by regular expressions
-  (`compat.RawSqlBoundary`, through `compat.HarnessText`'s two dialects). Lite already has the "m out" half: the MIR and
-  its twelve dialects. The missing half is "n in": a SQL parser into the MIR, the statement read as the database its
-  connection declares (`writtenFor`) and written in the session's dialect. Built, it would replace the harness's
-  rewriting and reverse the "as written" ruling, so it waits for the user's word. Not designed.
-
-- **An effect's slots are never bound** (found by step 9's S8 audit, 2026-11-30; older than step 9): `PlanRunner.effect`
-  sends `e.sql().planned()` without binding its slots, yet an effect can carry them (`OutputPlan.make`'s
-  `CREATE ... AS` copies the rows' slots; `admitSources` walks an effect's slots). A table output over a query with a
-  declared parameter or a `file:` source would be sent with unbound placeholders. Both walks did the same.
-
-- **The corpus speed work** (`claude/system-store-once-wip`; `docs/records/corpus-speed-2026-11-29.md`): 533 s to 100 s
-  measured; the real fix, keeping the model's 8 MB of catalog rows out of the plans (a private catalog per runner,
-  loaded once, torn down at the end), designed and not built; why 224 corpus tests are routed to the catalog where one
-  reads it, uninvestigated.
-- **Lean SQL on every database** (`docs/records/database-recheck-2026-11-26/START_HERE.md`): researched, fourteen
-  ranked fixes, nothing built.
+  n in, m out idea)"; and "park raw sql translation"). Today the product runs a raw statement as written (Phase 6's B4
+  (ii), 2026-11-17), and only the tests' harness rewrites legend-engine's H2 text for DuckDB and Postgres, by regular
+  expressions (`compat.RawSqlBoundary`, through `compat.HarnessText`'s two dialects). Lite already has the "m out" half:
+  the MIR and its twelve dialects. The missing half is "n in": a SQL parser into the MIR, the statement read as the
+  database its connection declares (`writtenFor`) and written in the session's dialect. Built, it would replace the
+  harness's rewriting and reverse the "as written" ruling, so it waits for the user's word. Not designed.
+- **One statement per body for the host judge** (section 2, item 6; the user: "can defer host judge statment work").
+- **legend-engine projects' own SQL-text asserts,** refused by name (CP-4): a ruled follow-up recorded in step 9's
+  plan.
+- **The automated upstream upgrade** (the user, 2026-11-30: "Ah eventually we want automated upgrade but later"):
+  October's build rebuild program (`docs/REBUILD_PROGRAM_2026_10_06.md`), read against the code as it is then.
 - **About sixty time-series words** whose refusal check sits on rows a later filter drops.
 - **The `map` guard's gap** inside nested filters.
