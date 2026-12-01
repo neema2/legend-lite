@@ -167,14 +167,14 @@ every answer that moves is brought to the user with its register row. Round 2's 
 |---|---|---|
 | E-1 | **Stop the growth.** Every read of the edition, its table and the style after the type-checker listed, shrink-only, with no package exempt: the lowering's and the edge's reads, and the planner's 19 reads of the style | `ArchitectureTest` only |
 | E-2 | **The one value.** `compiler.spec.edition.Edition { LITE, PURE, ENGINE }`, handed to the type-checker once in place of `TypedQuery.comparing(CrossTypeRule)`; the three comparison settings become the comparison row inside the package; `Edition.setting()` and `refuseAnothersSetting` deleted (the door hands one value, so there is nothing to disagree) | `PureTable` and `EngineTable` lightly (`setting()`) |
-| E-3 | **Placement as door input.** `EngineTable.DOOR`, `TESTS`, `PCT` become the `engine` edition plus the door's placement; the stamp computed without asking an edition | yes (after round 2) |
+| E-3 | **`engine` is one edition** (the user, 2026-12-01): the database's answer inside a store query, Pure's outside. The planner marks where each call runs as a fact of the program, for every edition, asking none; only the functions `engine` chose read the mark. `EngineTable.DOOR`, `TESTS`, `PCT` and the edition's four placement questions are deleted, nothing added; PCT's legend-engine door hands its case as the store query legend-engine's adapter sends (an input rewrite). Measured first: the mark is part of a node's equality | yes (after round 2) |
 | E-4 | **The table into the type-checker, one family at a time:** `substring`/`substr`/`indexOf`/`round`/`dateDiff`; the corrected `substring` with its flag; `toOne` of empty; Float and DateTime `toString`; `isNumeric`; the per-database rows; the ties and extremes; the raise checks | yes |
 | E-5 | **The lowering forms:** the meaning ones made rows of `pure` or `engine` apart (fixing defect 1); the shape-only ones (`existsJoin`, `whereZones`) deleted unless a measured test needs them (design §10b-2, item 10) | yes |
 | E-6 | **The feature flags** (3.4) | `FeatureRules`, `Lowerer` |
 | E-7 | **The texts written in SQL for upstream** (3.2's fourth and fifth rows), under the print rule and the text rule: at the end, the edge's Java; in the middle of a computation, lite's text with a register row, or a ruled row of an edition | `Scalars` |
 | E-8 | **Connection data and dialects:** H2's settings stated by the door as legend-engine's connection; the edge's SQLite override and the empty edge dialects deleted | `PureText` |
 | E-9 | **`PlanStyle` deleted:** the formats to the door's presenters; the harness's styles and facets to compatibility; the test runner's audience becomes the edition, the door's presenter and the judge; the four harness properties read one value | yes |
-| E-10 | **The guards:** only `compiler.spec.edition` references `Edition`; no edition field in a plan; the registry and its ceiling in code; the edition matrix test, every row in every edition | no |
+| E-10 | **The guards:** only `compiler.spec.edition` references `Edition`; no edition field in a plan; the registry and its ceiling in code; the edition matrix test, every row in every edition, and a MIXED case (a lite query calling a function of an `engine` project: each body means what its own edition says; the user, 2026-12-01: "Will this way work when we want to mix project editions") | no |
 
 **Done when** a door hands the core one value for meaning, read in one package; `PlanStyle`, `planner.Edition`,
 `EditionTable`, the edition-dependent stamp and the lowering's `Feature` reads are deleted; and the guards hold.
@@ -183,8 +183,10 @@ every answer that moves is brought to the user with its register row. Round 2's 
 
 Blocking nothing until E-3; asked now so the design is settled before the slices reach it.
 
-1. **Placement (section 5):** is "where legend-engine's runner runs this code" door input beside the one edition,
-   rather than more editions? Recommended: yes.
+1. **Placement (section 5):** answered by the user, 2026-12-01: "I actually think the 'engine' edition is ONE edition
+   that means engine answers from database and pure answers outside". So `engine` is one edition whose rule is "the
+   database's answer inside a store query, Pure's outside", and where a piece of code runs is a fact of the program,
+   not a flag: no placement enum (option (a) of the draft, withdrawn), and the three engine variants go (E-3).
 2. **Per-database answers (section 5):** the type-checker chooses "legend-engine's `trim`", and after it the statement's
    database decides whether that call answers or is refused by name, as data the edge's database owner keeps
    (today's `PureText` sets), never by edition. Recommended.
