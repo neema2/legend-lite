@@ -46,6 +46,27 @@ public final class EditionRules {
     }
 
     /**
+     * SPIKE (2026-12-01): THE FUNCTION A CALL IS IN ITS EDITION, for a function whose meaning differs by edition and is
+     * no comparison: null for the call's own; in legend-engine's, its own function where it has one -- each meaning
+     * "the database's function inside a store query, Pure's outside one" (the user, 2026-12-01: "the 'engine' edition is
+     * ONE edition that means engine answers from database and pure answers outside"), the inside or outside read where
+     * the call is lowered, from the planner's mark.
+     */
+    public static @Nullable FunctionId calledFunction(Edition edition, FunctionId called) {
+        return switch (edition) {
+            case LITE, PURE -> null;
+            case ENGINE -> ENGINES.get(called);
+        };
+    }
+
+    /** legend-engine's own functions, by the function each stands for. */
+    private static final java.util.Map<FunctionId, FunctionId> ENGINES = java.util.Map.of(
+            FunctionId.of(com.legend.builtin.Pure.SUBSTRING__STRING_1__INTEGER_1),
+            FunctionId.of(com.legend.builtin.Pure.SUBSTRING_IN_PLACE__STRING_1__INTEGER_1),
+            FunctionId.of(com.legend.builtin.Pure.SUBSTRING__STRING_1__INTEGER_1__INTEGER_1),
+            FunctionId.of(com.legend.builtin.Pure.SUBSTRING_IN_PLACE__STRING_1__INTEGER_1__INTEGER_1));
+
+    /**
      * THE FUNCTION A COMPARISON IS (step 6B's slice 7, 2026-11-28: a compatibility door's comparison is a function of
      * its own, {@code builtin.Comparisons}), for a call of one of lite's comparison families ({@code lites}): null for
      * lite's own, the call kept; legend-pure's by each side's written form ({@code ...AsWritten}); legend-engine's the
