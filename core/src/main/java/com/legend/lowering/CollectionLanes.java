@@ -344,13 +344,11 @@ final class CollectionLanes {
             .unmodifiableSet(new java.util.LinkedHashSet<>(java.util.stream.Stream.of(
                     com.legend.builtin.Pure.AT_COLLECTION_SORT, com.legend.builtin.Pure.AT_COLLECTION_SORT_BY,
                     com.legend.builtin.Pure.AT_COLLECTION_SORT_BY_REVERSED, com.legend.builtin.Pure.AT_COLLECTION_REVERSE,
-                    com.legend.builtin.Pure.AT_COLLECTION_REMOVE_DUPLICATES,
+                    com.legend.builtin.Comparisons.REMOVE_DUPLICATES,
                     com.legend.builtin.Pure.AT_COLLECTION_REMOVE_DUPLICATES_BY,
                     com.legend.builtin.Pure.AT_COLLECTION_DISTINCT, com.legend.builtin.Pure.AT_COLLECTION_TAKE,
                     com.legend.builtin.Pure.AT_COLLECTION_DROP, com.legend.builtin.Pure.AT_COLLECTION_SLICE,
-                    com.legend.builtin.Pure.AT_COLLECTION_LIMIT, com.legend.builtin.Pure.AT_COLLECTION_CONCATENATE,
-                    java.util.List.of(com.legend.model.FunctionId.of(
-                            com.legend.builtin.Pure.REMOVE_DUPLICATES_AS_WRITTEN__T_MANY)))
+                    com.legend.builtin.Pure.AT_COLLECTION_LIMIT, com.legend.builtin.Pure.AT_COLLECTION_CONCATENATE)
                     .flatMap(java.util.List::stream).toList()));
 
     /** {@code lowered}, the list {@code spec} lowers to, with its empty slots dropped where it carries them
