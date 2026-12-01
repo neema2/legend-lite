@@ -44,7 +44,10 @@ Its limits, named:
 - A note is text: the check proves a dated note was written, not that it is true.
 - The head is a committed revision (--head, default HEAD) or, with --worktree, the working tree.
 - A watched file renamed in the change is compared with its old path's text at the merge-base (git's rename
-  detection, -M).
+  detection, -M). A watched file this script's list names at a path it has left in the change is read where git's
+  rename detection finds it (step 9's guard files that moved to compatibility/test-runner, 2026-12-01: before, the
+  merge-base's list named a path gone at the head and every move failed); with no rename found it is gone, and fails.
+  A pin of WATCHED or GROW_ONLY whose file is renamed in the change and listed at its new path is not dropped.
 - CI and //tools/guards:shrink_only_check run the merge-base's copy of this script, so a change's own script never
   judges it; a base without one runs the head's (the check's first landing). WHAT CHOOSES THE COPY IS THE CHANGE'S OWN
   (the review of the guard line, G, SHOULD 3 and NOTE 2, 2026-11-18): under //gates:local the wrapper and its target
@@ -62,10 +65,11 @@ have, and a job-level edit lay outside every step), or to the gate's lines namin
 comment block above it: G's SHOULD 4) carries a note in that file's changed part, new in the change and holding a
 YYYY-MM-DD, so a loosening is a reviewed, dated act. main() reads WATCHED and GROW_ONLY from this script's own text (its literals, never the module's globals), and
 the wrapper chooses the merge-base's copy by its fixed path with git alone, reading nothing from the head's module first.
-Remaining, named: what chooses the copy is the change's own (the limits above); a watched file renamed or a pin removed
-fails under the merge-base's copy whatever the head's lists say, so such a move takes two changes (the lists first, with
-their notes), and between the two landings every other change fails too ("a watched guard file is gone at the head":
-closed, never open; G's NOTE 3); git blame runs with -w -M -C (a whitespace edit, a line moved or copied keeps its
+Remaining, named: what chooses the copy is the change's own (the limits above); a pin removed fails under the
+merge-base's copy whatever the head's lists say, so such a move takes two changes (the lists first, with their notes),
+and between the two landings every other change fails too (closed, never open; G's NOTE 3); a watched file renamed is
+read at its new path since 2026-12-01 (above), and one git's rename detection does not find (a move that rewrites most
+of the file) still fails as gone at the head; git blame runs with -w -M -C (a whitespace edit, a line moved or copied keeps its
 origin), but a date typed by hand on a new line is a new note; inside a Java text block a line starting with // reads
 as a comment (latent: no watched pin is a text block).
 
@@ -712,8 +716,10 @@ def watched_lists(script):
     return out
 
 
-def watched_shrinks(base_script, head_script, since, fresh=None):
-    """A pin dropped from WATCHED or GROW_ONLY since the merge-base, with no note in this script naming it."""
+def watched_shrinks(base_script, head_script, since, fresh=None, renamed=None):
+    """A pin dropped from WATCHED or GROW_ONLY since the merge-base, with no note in this script naming it. `renamed`
+    maps a merge-base path to the head path git's rename detection finds it moved to: a pin listed at its file's new
+    path is the same pin (2026-12-01, step 9's moved guard files)."""
     if base_script is None:
         return []        # this script is new at the head: its lists are the change's own
     failures = []
@@ -723,8 +729,11 @@ def watched_shrinks(base_script, head_script, since, fresh=None):
         return [f"{SELF}: its WATCHED or GROW_ONLY list cannot be read ({e})"]
     lines = head_script.split("\n")
     notes = [(n, ln) for n, ln in enumerate(lines, 1) if ln.strip().startswith("#") or " # " in ln]
+    moved = renamed or {}
     for listed in LISTS:
         for path, name in sorted(base.get(listed, set()) - head.get(listed, set())):
+            if path in moved and (moved[path], name) in head.get(listed, set()):
+                continue        # the same pin, listed where its file moved (2026-12-01)
             if not any(noted(lines, n, since, fresh) and names_it(ln, name) for n, ln in notes):
                 failures.append(f"{SELF}: {name} ({path}) dropped from {listed} -- a pin leaves the list only with a"
                                 f" note in this file naming it (new in this change, holding a YYYY-MM-DD)")
@@ -829,9 +838,13 @@ def own_files_moved(read_base, read_head, since, fresh):
     return failures
 
 
-def check(read_base, read_head, since, watched=None, grow_only=None, self_check=True, fresh=None):
+def check(read_base, read_head, since, watched=None, grow_only=None, self_check=True, fresh=None, renamed=None):
     """Every move without a note, as messages naming the entry and the rule. `fresh(path)` gives the head's lines new
-    in the change (git blame); None reads a note's date against `since` instead."""
+    in the change (git blame); None reads a note's date against `since` instead. `renamed` maps a merge-base path to
+    the head path git's rename detection finds it moved to: a watched file the list names at a path it left is read
+    there (2026-12-01, step 9's guard files moved to compatibility/test-runner); `read_base` reads a head path's old
+    text."""
+    renamed = renamed or {}
     failures = []
     new = (lambda path: fresh(path)) if fresh is not None else (lambda path: None)
     if self_check:
@@ -839,13 +852,18 @@ def check(read_base, read_head, since, watched=None, grow_only=None, self_check=
         if head_script is None:
             failures.append(f"{SELF}: this script is gone at the head")
         else:
-            failures += watched_shrinks(read_base(SELF), head_script, since, new(SELF))
+            failures += watched_shrinks(read_base(SELF), head_script, since, new(SELF), renamed)
         failures += own_files_moved(read_base, read_head, since, fresh)
     grow_only = GROW_ONLY if grow_only is None else grow_only
-    for path, names in (WATCHED if watched is None else watched).items():
-        head_source = read_head(path)
+    for listed, names in (WATCHED if watched is None else watched).items():
+        head_source = read_head(listed)
+        path = listed
+        if head_source is None and listed in renamed:
+            # the file moved in the change: read where git's rename detection finds it (2026-12-01)
+            path = renamed[listed]
+            head_source = read_head(path)
         if head_source is None:
-            failures.append(f"{path}: a watched guard file is gone at the head: move its pins and this list with a"
+            failures.append(f"{listed}: a watched guard file is gone at the head: move its pins and this list with a"
                             f" dated note ({SELF})")
             continue
         base_source = read_base(path)
@@ -871,7 +889,7 @@ def check(read_base, read_head, since, watched=None, grow_only=None, self_check=
             base = base_read[0]
             if head_new is None:
                 head_new = new(path)
-            if name in grow_only.get(path, ()):
+            if name in grow_only.get(listed, ()):
                 for fact in removed(base, head):
                     if not named(head_source, span, fact, since, head_new):
                         failures.append(f"{path}:{span[2]}: {name} entry \"{' / '.join(fact.path)}\" -- {REMOVED_RULE}"
@@ -981,7 +999,8 @@ def main(argv):
 
         watched, grow_only = own_lists()
         failures = check(read_base, read_worktree if args.worktree else reader(repo, head), since, watched=watched,
-                         grow_only=grow_only, fresh=blamed_new(repo, merge_base, head, args.worktree))
+                         grow_only=grow_only, fresh=blamed_new(repo, merge_base, head, args.worktree),
+                         renamed={old: new for new, old in moved.items()})
     except HistoryError as e:
         print(f"shrink_only: the history cannot be read ({e}): a full clone with {args.base} is needed",
               file=sys.stderr)
