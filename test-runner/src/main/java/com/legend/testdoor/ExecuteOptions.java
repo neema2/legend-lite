@@ -76,6 +76,14 @@ public record ExecuteOptions(PlanningOptions planning, com.legend.executionplan.
         return new ExecuteOptions(planning.withStyle(style), stores);
     }
 
+    /** These options over a catalog that holds the body's model already ({@code preloaded}, the proof only the test
+     *  door's preload makes; the corpus's, 2026-12-01): the body's program places no registration of the model's rows,
+     *  which its catalog steps read where the preload committed them. */
+    public ExecuteOptions withPreloadedCatalog(PreloadedCatalog preloaded) {
+        java.util.Objects.requireNonNull(preloaded, "preloaded: the test door's preload makes it");
+        return new ExecuteOptions(planning.withCatalogPreloaded(), stores);
+    }
+
     /** The raw-SQL ledger this execution appends to (Phase 2b) and the data stores its loads resolve through
      *  (2026-11-09: a resource by its name under the store's root, its digest checked; the reference checkout stays
      *  spec, never runtime): the caller owns both, the executor keeps neither. */

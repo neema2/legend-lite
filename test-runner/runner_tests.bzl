@@ -17,6 +17,8 @@ TEST_RUNNER_TEST_SRCS = [
     "src/test/java/com/legend/PhaseEntriesRefusedInsideARunTest.java",
     "src/test/java/com/legend/PlantedEngineTestText.java",
     "src/test/java/com/legend/RelationCountAssertsTest.java",
+    # its own package, so its own JVM: the catalog preload it commits is the process's (2026-12-01, the corpus's)
+    "src/test/java/com/legend/catalogpreload/CatalogPreloadTest.java",
     "src/test/java/com/legend/exec/AuditTier1PipelineProgramTest.java",
     "src/test/java/com/legend/exec/ExecuteFrameTest.java",
     "src/test/java/com/legend/exec/ExecuteInDbDuckDbTest.java",

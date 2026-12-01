@@ -92,6 +92,7 @@ legend_java_library(
     visibility = _USERS,
     srcs = [
         "src/main/java/com/legend/testdoor/ExecuteOptions.java",
+        "src/main/java/com/legend/testdoor/PreloadedCatalog.java",
         "src/main/java/com/legend/testdoor/TestExecution.java",
     ],
     deps = [

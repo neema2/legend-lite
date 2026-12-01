@@ -203,7 +203,7 @@ public final class TestPlanner {
         try (var p = com.legend.base.RunScope.plans("a test body's program")) {
             plan = TestDoor.planned(typed, runtimeFqn, options.features(),
                     asserts == null ? TestDoor.Asserts.NONE : asserts, systemRouted, options.stores(),
-                    options.edge(), options.style(), facts);
+                    options.edge(), options.style(), facts, options.catalogPreloaded());
         }
         // the caller's sink for an answer a statement sends is asked for before anything is sent, as the walk asks
         // for it before its last statement runs (M5f's audit S1: a caller may refuse the shape); a constant's when the
@@ -238,6 +238,18 @@ public final class TestPlanner {
         com.legend.base.RunScope.planning("state a test body's facts");
         ProgramFacts f = ProgramFacts.of(given.body(), given.specs());
         return new com.legend.testexecutionplan.BodyFacts(f.effects(), f.seedsInlineCsv(), f.verdicts(), f.shape());
+    }
+
+    /** THE CORPUS'S PRELOAD, PLANNED (2026-12-01; docs/records/corpus-catalog-preload-2026-12-01.md): the registration
+     *  of {@code model}'s own rows on the catalog a body on {@code runtimeFqn} reads -- the very load each such body's
+     *  plan places ahead of its catalog steps (the same route, {@link BodyDriver#systemTarget}, and the same rows,
+     *  {@code SystemCatalog.seeds}), which the test door's preload runs once and commits. Null where the model adds no
+     *  row to the platform's. Planning only: nothing is sent. */
+    public static com.legend.executionplan.ExecutionPlan.@Nullable Load catalogRegistration(
+            com.legend.compiler.element.ModelContext model, String runtimeFqn) {
+        com.legend.base.RunScope.planning("plan a model's catalog preload");
+        return com.legend.planner.SystemCatalog.seeds(model,
+                BodyDriver.systemTarget(model, BodyDriver.systemRouteOf(model, runtimeFqn)));
     }
 
     /** {@code given} as every road sees it: the lift (the asserts-as-plan-nodes program, step 4: an assert in a value's

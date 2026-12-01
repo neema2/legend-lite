@@ -132,8 +132,31 @@ public final class PureTestRunner implements AutoCloseable {
     public PureTestRunner(ModelContext ctx, String runtimeFqn, Sessions sessions,
             List<String> sharedSetups, Map<String, List<String>> setupsByPackage, TestObserver observer,
             ExecuteOptions judging) {
+        this(ctx, runtimeFqn, null, sessions, sharedSetups, setupsByPackage, observer, judging);
+    }
+
+    /**
+     * A runner over a model whose catalog rows are PRELOADED (the corpus's, 2026-12-01;
+     * docs/records/corpus-catalog-preload-2026-12-01.md): its model and runtime are the preload's own, so its bodies are
+     * planned against the model that was loaded, on the runtime whose catalog holds it, and every body's options say
+     * so ({@link ExecuteOptions#withPreloadedCatalog}): no body registers the model's rows again.
+     *
+     * @param preloaded the test door's proof of the preload ({@code TestExecution.preloadCatalog})
+     */
+    public PureTestRunner(com.legend.testdoor.PreloadedCatalog preloaded, Sessions sessions,
+            List<String> sharedSetups, Map<String, List<String>> setupsByPackage, TestObserver observer,
+            ExecuteOptions judging) {
+        this(preloaded.model(), preloaded.runtimeFqn(), preloaded, sessions, sharedSetups, setupsByPackage, observer,
+                judging);
+    }
+
+    private PureTestRunner(ModelContext ctx, String runtimeFqn,
+            com.legend.testdoor.@com.legend.base.Nullable PreloadedCatalog preloaded, Sessions sessions,
+            List<String> sharedSetups, Map<String, List<String>> setupsByPackage, TestObserver observer,
+            ExecuteOptions judging) {
         this.ctx = ctx;
         this.runtimeFqn = runtimeFqn;
+        this.preloaded = preloaded;
         this.sessions = sessions;
         this.sharedSetups = List.copyOf(sharedSetups);
         this.setupsByPackage = java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(setupsByPackage));
@@ -142,6 +165,14 @@ public final class PureTestRunner implements AutoCloseable {
     }
 
     private final ExecuteOptions judging;
+
+    /** The proof that the model's catalog rows are preloaded, or null: each body registers them in its run's turn. */
+    private final com.legend.testdoor.@com.legend.base.Nullable PreloadedCatalog preloaded;
+
+    /** {@code options} as this runner's bodies are planned: over its preloaded catalog where it has one. */
+    private ExecuteOptions overCatalog(ExecuteOptions options) {
+        return preloaded == null ? options : options.withPreloadedCatalog(preloaded);
+    }
 
     /** The setups the platform derived as INERT (no statement effects) and
      *  so never ran — a caller pins the count: an effect analysis that wrongly
@@ -302,7 +333,7 @@ public final class PureTestRunner implements AutoCloseable {
         boolean shared = !facts.seedsInlineCsv();
         observer.privateWorkspace(!shared);
         com.legend.exec.Sessions.Session conn = shared ? java.util.Objects.requireNonNull(sessionConn, "session") : sessions.open();
-        ExecuteOptions options = audience.options(shared).judgedAs(judging);
+        ExecuteOptions options = overCatalog(audience.options(shared).judgedAs(judging));
         com.legend.testexec.EdgeRun referee = audience.edgeRun();
         try {
             // a setup that fails FAILS every test depending on it: the engine's

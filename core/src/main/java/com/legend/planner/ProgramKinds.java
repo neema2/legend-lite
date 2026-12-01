@@ -42,6 +42,16 @@ public interface ProgramKinds {
         return false;
     }
 
+    /** Whether the process's catalog already HOLDS the program's model, committed (the corpus's preload, 2026-12-01,
+     *  docs/records/corpus-catalog-preload-2026-12-01.md): the program then places no registration of the model's rows
+     *  ahead of the steps that read the catalog -- they read the rows where the preload put them. True only for a test
+     *  body whose runner preloaded its one model and holds the token that says so (the test door's
+     *  {@code PreloadedCatalog}, which only the preload makes). False, the query door's and every other test body's: the
+     *  model's rows are registered in the run's turn and rolled back with it. */
+    default boolean catalogPreloaded() {
+        return false;
+    }
+
     /** Whether the program's last statement ANSWERS AS A TEST BODY'S does (the test-is-the-product plan's M5): a value
      *  it wrote with no value answers no row ({@link ProductStatements#asATestAnswers}); an orchestration handle
      *  answers no value, where the query door refuses one as an answer; an {@code execute(...)} of a relation-rooted

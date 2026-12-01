@@ -75,6 +75,18 @@ public final class TestExecution {
         return com.legend.testplan.ProgramFacts.statementEffects(resolved, ctx);
     }
 
+    /** THE CORPUS'S PRELOAD (2026-12-01; docs/records/corpus-catalog-preload-2026-12-01.md): {@code model}'s own rows
+     *  committed, once, in the process's catalog that bodies on {@code runtimeFqn} read -- one planning call (the rows'
+     *  registration, the load each such body's plan would place: {@code TestPlanner.catalogRegistration}) and one run
+     *  call (exec's {@code SystemDatabase.preload}, which commits it; a model that adds no row to the platform's
+     *  preloads none) -- and the proof that it ran, which alone lets a body's options skip the registration
+     *  ({@link ExecuteOptions#withPreloadedCatalog}). For a runner made for ONE model whose bodies all read it (the
+     *  relational corpus): a second model's preload in the process is refused by name. */
+    public static PreloadedCatalog preloadCatalog(com.legend.compiler.element.ModelContext model, String runtimeFqn) {
+        com.legend.exec.SystemDatabase.preload(TestPlanner.catalogRegistration(model, runtimeFqn));
+        return new PreloadedCatalog(model, runtimeFqn);
+    }
+
     /** A test body PLANNED WHOLE, with no session and nothing told to anyone (hole 4, 2026-11-08): run by
      *  {@link #runBody}. A body the program road does not plan is refused by name. */
     public static TestPlan planBody(TypedQuery typed, @Nullable String runtimeFqn, ExecuteOptions options) {

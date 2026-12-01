@@ -58,6 +58,9 @@ public final class SystemDatabase {
         /** Guarded by {@link #turn}: the catalog's ONCE loads ran ({@code made}), or failed part-way ({@code broken}). */
         boolean made;
         boolean broken;
+        /** Guarded by {@link #turn}: the identity of the model registration {@link #preload} committed here, or null
+         *  (the corpus's preload, 2026-12-01: one model a process). */
+        @com.legend.base.Nullable String preloaded;
 
         Held(String key, Sessions.Session session) {
             this.key = key;
@@ -71,6 +74,44 @@ public final class SystemDatabase {
     /** A run's leases of the system databases its plan names; closed when the run ends. */
     public static Leases leases() {
         return new Leases();
+    }
+
+    /**
+     * THE CORPUS'S PRELOAD (2026-12-01; docs/records/corpus-catalog-preload-2026-12-01.md): {@code registration} -- a
+     * model's own rows, the very load a test body's plan places ahead of its catalog steps ({@code SystemCatalog.seeds})
+     * -- run ONCE on its catalog and COMMITTED, outside every run's turn, so each later run reads the rows where they are
+     * (its plan made over the preload places no registration: the planner's {@code ProgramKinds.catalogPreloaded}). A
+     * load's own run ({@code RunScope.enter}): the catalog made first where it is not (its ONCE loads), a turn taken,
+     * the rows inserted in the turn's transaction, committed, the turn ended -- a failure commits nothing and leaves the
+     * catalog unpreloaded. One model a process: the same model's preload again sends nothing; another model's is refused
+     * by name (its rows would sit beside the first's, and each model's {@code Class.all()} would list the other's). The
+     * run path is untouched: a run's turn reads the catalog as it is and rolls back only its own. Null, a model that
+     * adds no row to the platform's: nothing to preload.
+     */
+    public static void preload(com.legend.executionplan.ExecutionPlan.@com.legend.base.Nullable Load registration) {
+        if (registration == null) {
+            return;
+        }
+        if (registration.cadence() != com.legend.executionplan.ExecutionPlan.Load.Cadence.PER_TRANSACTION
+                || !(registration.target().database() instanceof com.legend.executionplan.ExecutionPlan.Database.System)) {
+            throw new IllegalArgumentException("a catalog preload is a model's registration on the process's catalog"
+                    + " (PER_TRANSACTION, a system target): " + registration.identity() + " is "
+                    + registration.cadence() + " on " + registration.target().database());
+        }
+        try (var run = com.legend.base.RunScope.enter(); Leases leases = new Leases()) {
+            Sessions.Session session = leases.sessionFor(registration.target());
+            Held catalog = leases.turns.get(0);
+            if (catalog.preloaded != null) {
+                if (catalog.preloaded.equals(registration.identity())) {
+                    return;
+                }
+                throw new IllegalStateException("a second model preloaded into the process's catalog: it holds "
+                        + catalog.preloaded + " (one model a process), and a preload names " + registration.identity());
+            }
+            PlanRunner.establishOn(registration, session);
+            Sessions.commitTurn(session);
+            catalog.preloaded = registration.identity();
+        }
     }
 
     /** One run's leases: its turns on the catalogs its steps reach, held until {@link #close} and rolled back then. */

@@ -100,11 +100,24 @@ final class TestKinds implements ProgramKinds {
      *  docs/DATA_IN_THE_PLAN_2026_11_09.md L1, 2026-11-09; a resolver function to a local path until then). */
     private final com.legend.executionplan.DataStores stores;
 
-    TestKinds(TypedQuery body, String runtime, TestDoor.Asserts asserts, com.legend.executionplan.DataStores stores) {
+    /** Whether the process's catalog holds the body's model already, committed by its runner's preload
+     *  ({@link #catalogPreloaded}). */
+    private final boolean catalogPreloaded;
+
+    TestKinds(TypedQuery body, String runtime, TestDoor.Asserts asserts, com.legend.executionplan.DataStores stores,
+            boolean catalogPreloaded) {
         this.scan = new QueryDoor.Scan(body, runtime);
         this.asserts = asserts;
         this.body = body;
         this.stores = stores;
+        this.catalogPreloaded = catalogPreloaded;
+    }
+
+    /** The planning options' word (2026-12-01, the corpus's preload): set only through the test door's options from
+     *  the token its preload makes ({@code ExecuteOptions.withPreloadedCatalog}). */
+    @Override
+    public boolean catalogPreloaded() {
+        return catalogPreloaded;
     }
 
     /** A test body's program owns its target (R17 C6): no setup on it, its seeds its own steps, its session repeatable

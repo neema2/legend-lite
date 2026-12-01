@@ -457,7 +457,11 @@ public final class PlanMaker {
         // ahead of every one, not the first alone, so a turn rolled back after a failed statement registers again) --
         // the program's own target, or the catalog beside it (per-statement routing), or the steps planned ahead of
         // the program that read it (an assert's side, its message, a branch's)
-        if (!kinds.ownsItsTarget() && systemRouted) {
+        if (kinds.catalogPreloaded()) {
+            // the catalog holds the model already, committed by its runner's preload (2026-12-01, the corpus's): no
+            // registration placed, and every later decision below finds the program's registration decided
+            state.registerOnTheCatalog(null);
+        } else if (!kinds.ownsItsTarget() && systemRouted) {
             // the catalog target's own acquisition load holds the model's registration
             state.registerOnTheCatalog(null);
         } else if (target.database() instanceof ExecutionPlan.Database.System) {
