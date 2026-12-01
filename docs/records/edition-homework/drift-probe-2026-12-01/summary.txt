@@ -1,0 +1,373 @@
+lane                   judge     role    total         same        same~ both-raised=    different product-raised  lane-raised prod-refused      skipped  unsupported
+pct/essential          database  bound    1433         1246            1           16            0            0            0            0            0          170
+pct/essential          database  side     1594         1570            8           16            0            0            0            0            0            0
+pct/essential          host      side     1558         1514            8           21            0            0            0            0           15            0
+pct/grammar            database  bound     318          286            0            0            0            0            0            0            0           32
+pct/grammar            database  side      649          638           10            0            0            0            0            0            1            0
+pct/grammar            host      side      648          635           10            1            0            0            0            0            2            0
+pct/relation           database  bound     774          774            0            0            0            0            0            0            0            0
+pct/relation           database  side     1116         1116            0            0            0            0            0            0            0            0
+pct/relation           host      side     1025         1025            0            0            0            0            0            0            0            0
+pct/standard           database  bound    1088          924           32            0            0            0            0            0            0          132
+pct/standard           database  side     1384         1383            0            0            1            0            0            0            0            0
+pct/standard           host      side     1380         1377            0            2            1            0            0            0            0            0
+pct/unclassified       database  bound     200          182            2            0            0            0            0            0            0           16
+pct/unclassified       database  side      219          219            0            0            0            0            0            0            0            0
+pct/unclassified       host      side      218          218            0            0            0            0            0            0            0            0
+runner/exec            database  bound      34            6            0            0            0            0            0            1            4           23
+runner/exec            database  side       37           16            0            0            0            0            0            1           20            0
+runner/exec            host      side       38           18            0            0            0            0            0            2           18            0
+runner/integration     database  bound       8            0            0            0            0            0            0            0            0            8
+runner/integration     database  side       12            2            0            0            0            0            0            2            8            0
+runner/integration     host      side       16            2            0            0            0            0            0            2           12            0
+runner/testplan        database  bound    2302         1464           24           80            0            0            0            0            0          734
+runner/testplan        database  side     3134         2772          192           80            0            0            0            0           16           74
+runner/testplan        host      side     3012         2681          206           61            0            0            0            0           64            0
+corpus/h2              host      side    10586         7631          126            0            0            0            0         2826            3            0
+corpus/duckdb          host      side    11150         7273          161            0            1            0            0         2612         1103            0
+
+===== /tmp/claude-0/-home-user-legend-lite/199e217a-214c-5c79-8889-cd0a43d7f175/scratchpad/final/pct/essential.tsv 7956 rows
+  database  bound-a  same                                625
+  database  bound-a  bound-unsupported                    80
+  database  bound-a  both-raised(same)                     8
+  database  bound-a  same-null-as-empty                    1
+  database  bound-e  same                                621
+  database  bound-e  bound-unsupported                    90
+  database  bound-e  both-raised(same)                     8
+  database  side     same                               1570
+  database  side     both-raised(same)                    16
+  database  side     same-but-synthetic                    8
+  host      side     same                               1514
+  host      side     both-raised(same)                    21
+  host      side     skipped-notarget                     15
+  host      side     same-but-synthetic                    8
+  -- static: lane/product kind, sqlEqual
+  database  bound-a  stmt/const   false      18
+  database  bound-a  stmt/stmt    false     616
+  database  bound-e  stmt/const   false     190
+  database  bound-e  stmt/stmt    false     439
+  database  side     stmt/const   false     217
+  database  side     stmt/stmt    false      26
+  database  side     stmt/stmt    true     1351
+  host      side     stmt/const   false     194
+  host      side     stmt/stmt    false      26
+  host      side     stmt/stmt    true     1323
+  -- planning rows (deduped by body+assert)
+  database  asserts  PLANNED                                          837
+  database  skip     decided-at-planning database                       4
+  host      asserts  Condition                                        100
+  host      asserts  Decided                                            4
+  host      asserts  Empty                                             21
+  host      asserts  Eq                                               250
+  host      asserts  Equals                                           426
+  host      asserts  InstanceOf                                         2
+  host      asserts  Tolerance                                         37
+  host      skip     decided-at-planning Decided                        4
+===== /tmp/claude-0/-home-user-legend-lite/199e217a-214c-5c79-8889-cd0a43d7f175/scratchpad/final/pct/grammar.tsv 3609 rows
+  database  bound-a  same                                146
+  database  bound-a  bound-unsupported                    10
+  database  bound-e  same                                140
+  database  bound-e  bound-unsupported                    22
+  database  side     same                                638
+  database  side     same-but-synthetic                   10
+  database  side     skipped-txn                           1
+  host      side     same                                635
+  host      side     same-but-synthetic                   10
+  host      side     skipped-notarget                      1
+  host      side     skipped-txn                           1
+  host      side     both-raised(same)                     1
+  -- static: lane/product kind, sqlEqual
+  database  bound-a  stmt/const   false      17
+  database  bound-a  stmt/stmt    false     129
+  database  bound-e  stmt/const   false      27
+  database  bound-e  stmt/stmt    false     113
+  database  side     stmt/const   false     154
+  database  side     stmt/stmt    false      85
+  database  side     stmt/stmt    true      410
+  host      side     const/const  true      109
+  host      side     stmt/const   false      44
+  host      side     stmt/stmt    false      85
+  host      side     stmt/stmt    true      409
+  -- planning rows (deduped by body+assert)
+  database  asserts  PLANNED                                          492
+  database  skip     decided-at-planning database                       6
+  host      asserts  Condition                                        328
+  host      asserts  Decided                                            6
+  host      asserts  Empty                                              2
+  host      asserts  Eq                                                98
+  host      asserts  Equals                                            53
+  host      asserts  Tolerance                                          5
+  host      skip     decided-at-planning Decided                        6
+===== /tmp/claude-0/-home-user-legend-lite/199e217a-214c-5c79-8889-cd0a43d7f175/scratchpad/final/pct/relation.tsv 4812 rows
+  database  bound-a  same                                387
+  database  bound-e  same                                387
+  database  side     same                               1116
+  host      side     same                               1025
+  -- static: lane/product kind, sqlEqual
+  database  bound-a  stmt/stmt    false     387
+  database  bound-e  stmt/const   false       2
+  database  bound-e  stmt/stmt    false     385
+  database  side     stmt/const   false       2
+  database  side     stmt/stmt    alias     552
+  database  side     stmt/stmt    false       5
+  database  side     stmt/stmt    true      557
+  host      side     const/stmt   false       4
+  host      side     stmt/const   false       2
+  host      side     stmt/stmt    alias     548
+  host      side     stmt/stmt    false       5
+  host      side     stmt/stmt    true      466
+  -- planning rows (deduped by body+assert)
+  database  asserts  PLANNED                                          474
+  host      asserts  Condition                                          2
+  host      asserts  Equals                                           387
+  host      asserts  TdsEquivalent                                     85
+===== /tmp/claude-0/-home-user-legend-lite/199e217a-214c-5c79-8889-cd0a43d7f175/scratchpad/final/pct/standard.tsv 6577 rows
+  database  bound-a  same                                449
+  database  bound-a  bound-unsupported                    36
+  database  bound-a  same-null-as-empty                   32
+  database  bound-a  bound-unplanned                      24
+  database  bound-e  same                                475
+  database  bound-e  bound-unsupported                    72
+  database  side     same                               1383
+  database  side     different                             1
+  host      side     same                               1377
+  host      side     both-raised(same)                     2
+  host      side     different                             1
+  -- static: lane/product kind, sqlEqual
+  database  bound-a  stmt/const   false       1
+  database  bound-a  stmt/stmt    false     480
+  database  bound-e  stmt/const   false      43
+  database  bound-e  stmt/stmt    false     432
+  database  side     stmt/const   false      52
+  database  side     stmt/stmt    alias      68
+  database  side     stmt/stmt    true     1264
+  host      side     const/const  true        8
+  host      side     const/stmt   false       2
+  host      side     stmt/const   false      44
+  host      side     stmt/stmt    alias      68
+  host      side     stmt/stmt    true     1258
+  -- planning rows (deduped by body+assert)
+  database  asserts  PLANNED                                          681
+  host      asserts  Condition                                         73
+  host      asserts  Empty                                              2
+  host      asserts  Eq                                                35
+  host      asserts  Equals                                           476
+  host      asserts  InstanceOf                                         2
+  host      asserts  TdsEquivalent                                      4
+  host      asserts  Tolerance                                         89
+===== /tmp/claude-0/-home-user-legend-lite/199e217a-214c-5c79-8889-cd0a43d7f175/scratchpad/final/pct/unclassified.tsv 1126 rows
+  database  bound-a  same                                 91
+  database  bound-a  bound-unsupported                     6
+  database  bound-a  same-null-as-empty                    2
+  database  bound-e  same                                 91
+  database  bound-e  bound-unsupported                    10
+  database  side     same                                219
+  host      side     same                                218
+  -- static: lane/product kind, sqlEqual
+  database  bound-a  stmt/stmt    false      93
+  database  bound-e  stmt/const   false      55
+  database  bound-e  stmt/stmt    false      36
+  database  side     stmt/const   false      55
+  database  side     stmt/stmt    true      164
+  host      side     stmt/const   false      55
+  host      side     stmt/stmt    true      163
+  -- planning rows (deduped by body+assert)
+  database  asserts  PLANNED                                          122
+  host      asserts  Condition                                         25
+  host      asserts  Empty                                              1
+  host      asserts  Equals                                            96
+===== /tmp/claude-0/-home-user-legend-lite/199e217a-214c-5c79-8889-cd0a43d7f175/scratchpad/final/runner/exec.tsv 147 rows
+  database  bound-a  bound-unsupported                    13
+  database  bound-a  same                                  3
+  database  bound-a  product-refused                       1
+  database  bound-e  bound-unsupported                    10
+  database  bound-e  skipped-txn                           4
+  database  bound-e  same                                  3
+  database  side     skipped-txn                          20
+  database  side     same                                 16
+  database  side     product-refused                       1
+  host      side     same                                 18
+  host      side     skipped-txn                          18
+  host      side     product-refused                       2
+  -- static: lane/product kind, sqlEqual
+  database  bound-a  stmt/const   false       1
+  database  bound-a  stmt/stmt    false       2
+  database  bound-e  stmt/const   false       1
+  database  bound-e  stmt/stmt    false       6
+  database  side     stmt/const   false       2
+  database  side     stmt/stmt    true       24
+  host      side     const/stmt   false       4
+  host      side     stmt/const   false       2
+  host      side     stmt/stmt    true       21
+  -- planning rows (deduped by body+assert)
+  database  asserts  PLANNED                                            8
+  host      asserts  Equals                                             5
+  host      asserts  SameElements                                       2
+  host      asserts  Size                                               1
+===== /tmp/claude-0/-home-user-legend-lite/199e217a-214c-5c79-8889-cd0a43d7f175/scratchpad/final/runner/integration.tsv 55 rows
+  database  bound-a  bound-unsupported                     4
+  database  bound-e  bound-unsupported                     4
+  database  side     skipped-txn                           8
+  database  side     same                                  2
+  database  side     product-refused                       2
+  host      side     skipped-txn                          12
+  host      side     same                                  2
+  host      side     product-refused                       2
+  -- static: lane/product kind, sqlEqual
+  database  side     stmt/stmt    false       4
+  database  side     stmt/stmt    true        6
+  host      side     stmt/stmt    false       4
+  host      side     stmt/stmt    true       10
+  -- planning rows (deduped by body+assert)
+  database  asserts  PLANNED                                            5
+  host      asserts  Equals                                             4
+  host      asserts  Messaged                                           1
+===== /tmp/claude-0/-home-user-legend-lite/199e217a-214c-5c79-8889-cd0a43d7f175/scratchpad/final/runner/testplan.tsv 12004 rows
+  database  bound-a  same                                727
+  database  bound-a  bound-unsupported                   344
+  database  bound-a  both-raised(same)                    40
+  database  bound-a  same-by-value                        24
+  database  bound-a  bound-unplanned                      19
+  database  bound-e  same                                737
+  database  bound-e  bound-unsupported                   369
+  database  bound-e  both-raised(same)                    40
+  database  bound-e  bound-unplanned                       2
+  database  side     same                               2772
+  database  side     same-but-synthetic                  120
+  database  side     both-raised(same)                    80
+  database  side     lane-unplanned                       74
+  database  side     same-as-json                         72
+  database  side     skipped-txn                          16
+  host      side     same                               2681
+  host      side     same-but-synthetic                  128
+  host      side     same-as-json                         76
+  host      side     both-raised(same)                    61
+  host      side     skipped-notarget                     48
+  host      side     skipped-txn                          16
+  host      side     same-null-as-empty                    2
+  -- static: lane/product kind, sqlEqual
+  database  bound-a  stmt/const   false      59
+  database  bound-a  stmt/stmt    false     732
+  database  bound-e  stmt/const   false      71
+  database  bound-e  stmt/stmt    false     706
+  database  side     stmt/const   false     215
+  database  side     stmt/stmt    false     212
+  database  side     stmt/stmt    true     2633
+  host      side     const/const  true       84
+  host      side     const/stmt   false     144
+  host      side     stmt/const   false     124
+  host      side     stmt/stmt    false     224
+  host      side     stmt/stmt    true     2388
+  -- planning rows (deduped by body+assert)
+  database  asserts  PLANNED                                          120
+  database  skip     decided-at-planning database                       1
+  database  skip     json-canon-in-java database actual literal         2
+  database  skip     json-canon-in-java database golden                 2
+  database  skip     json-canon-in-java database golden (none)          1
+  database  skip     json-canon-in-java host                            3
+  host      asserts  AllRows                                            3
+  host      asserts  Condition                                          6
+  host      asserts  Contains                                           6
+  host      asserts  Decided                                            1
+  host      asserts  Empty                                              8
+  host      asserts  Eq                                                 6
+  host      asserts  Equals                                            38
+  host      asserts  GridPair                                           4
+  host      asserts  InstanceOf                                         3
+  host      asserts  Json                                               1
+  host      asserts  Messaged                                          13
+  host      asserts  Negated                                           12
+  host      asserts  Rows                                               3
+  host      asserts  SameElements                                       5
+  host      asserts  Size                                               5
+  host      asserts  Subset                                             2
+  host      asserts  TdsEquivalent                                      2
+  host      asserts  Tolerance                                          3
+  host      asserts  Unrolled                                           6
+  host      skip     decided-at-planning Decided                        1
+  host      skip     decided-at-planning Unrolled                       1
+  host      skip     json-canon-in-java host                            1
+===== /tmp/claude-0/-home-user-legend-lite/199e217a-214c-5c79-8889-cd0a43d7f175/scratchpad/final/corpus/h2.tsv 16594 rows
+  host      side     same                               7631
+  host      side     product-refused                    2611
+  host      side     skipped-target                      215
+  host      side     same-as-json                        125
+  host      side     skipped-txn                           3
+  host      side     same-null-as-empty                    1
+  -- static: lane/product kind, sqlEqual
+  host      side     const/const  true     3555
+  host      side     const/stmt   false     800
+  host      side     stmt/const   false     269
+  host      side     stmt/stmt    alias     246
+  host      side     stmt/stmt    false     189
+  host      side     stmt/stmt    true     2698
+  -- planning rows (deduped by body+assert)
+  door      skip     lineage-tree-lines                               138
+  host      asserts  AllRows                                            2
+  host      asserts  Condition                                         61
+  host      asserts  Contains                                          17
+  host      asserts  EdgeJudged                                      1650
+  host      asserts  Empty                                             31
+  host      asserts  Eq                                                 6
+  host      asserts  Equals                                          1492
+  host      asserts  GridPair                                          58
+  host      asserts  Is                                                 4
+  host      asserts  Json                                             175
+  host      asserts  Messaged                                         193
+  host      asserts  Rows                                               1
+  host      asserts  SameElements                                    1134
+  host      asserts  Size                                             682
+  host      asserts  TdsEquivalent                                      2
+  host      asserts  Tolerance                                          8
+  host      asserts  Unrolled                                         144
+  host      skip     json-canon-in-java host                          175
+  planner   skip     testdata-compared-in-java meta::relational::testDataGeneration::tests::model::db      2
+  planner   skip     testdata-compared-in-java meta::relational::tests::db     12
+  planner   skip     testdata-compared-in-java meta::relational::tests::dbInc      3
+  planner   skip     testdata-compared-in-java meta::relational::tests::mapping::inheritance::myDB      7
+  planner   skip     testdata-compared-in-java meta::relational::tests::mapping::union::myDB      4
+  planner   skip     testdata-compared-in-java meta::relational::tests::milestoning::db      6
+===== /tmp/claude-0/-home-user-legend-lite/199e217a-214c-5c79-8889-cd0a43d7f175/scratchpad/final/corpus/duckdb.tsv 17239 rows
+  host      side     same                               7273
+  host      side     product-refused                    2611
+  host      side     skipped-txn                        1103
+  host      side     same-as-json                        132
+  host      side     same-but-synthetic                   18
+  host      side     same-unordered                       10
+  host      side     different                             1
+  host      side     skipped-target                        1
+  host      side     same-null-as-empty                    1
+  -- static: lane/product kind, sqlEqual
+  host      side     const/const  true     3637
+  host      side     const/stmt   false     814
+  host      side     stmt/const   false     279
+  host      side     stmt/stmt    alias     249
+  host      side     stmt/stmt    false     237
+  host      side     stmt/stmt    true     2876
+  -- planning rows (deduped by body+assert)
+  door      skip     lineage-tree-lines                               138
+  host      asserts  AllRows                                            2
+  host      asserts  Condition                                         61
+  host      asserts  Contains                                          17
+  host      asserts  EdgeJudged                                      1666
+  host      asserts  Empty                                             31
+  host      asserts  Eq                                                 6
+  host      asserts  Equals                                          1532
+  host      asserts  GridPair                                          58
+  host      asserts  InstanceOf                                         1
+  host      asserts  Is                                                 4
+  host      asserts  Json                                             177
+  host      asserts  Messaged                                         193
+  host      asserts  Rows                                               1
+  host      asserts  SameElements                                    1151
+  host      asserts  Size                                             683
+  host      asserts  TdsEquivalent                                      2
+  host      asserts  Tolerance                                          9
+  host      asserts  Unrolled                                         144
+  host      skip     json-canon-in-java host                          177
+  planner   skip     testdata-compared-in-java meta::relational::testDataGeneration::tests::model::db      2
+  planner   skip     testdata-compared-in-java meta::relational::tests::db     12
+  planner   skip     testdata-compared-in-java meta::relational::tests::dbInc      3
+  planner   skip     testdata-compared-in-java meta::relational::tests::mapping::inheritance::myDB      7
+  planner   skip     testdata-compared-in-java meta::relational::tests::mapping::union::myDB      4
+  planner   skip     testdata-compared-in-java meta::relational::tests::milestoning::db      6
