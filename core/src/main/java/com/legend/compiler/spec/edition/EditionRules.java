@@ -59,12 +59,52 @@ public final class EditionRules {
         };
     }
 
+    /**
+     * SPIKE 3 (2026-12-01): A CAST THAT CAN NEVER SUCCEED (two concrete primitives of different kind families, neither
+     * a conversion the product's contract makes: text to or from a number or a date), as its edition means it: in
+     * lite's and legend-pure's, the cast, which raises; in legend-engine's, its own function (a no-op inside a store
+     * query, the raise outside one). A fact of the two types, decided where they are known: here.
+     */
+    public static boolean castIsItsOwnFunction(Edition edition, com.legend.compiler.element.type.Type source,
+            com.legend.compiler.element.type.Type target) {
+        return switch (edition) {
+            case LITE, PURE -> false;
+            case ENGINE -> neverSucceeds(source, target);
+        };
+    }
+
+    private static boolean neverSucceeds(com.legend.compiler.element.type.Type source,
+            com.legend.compiler.element.type.Type target) {
+        var sf = familyOf(source);
+        var tf = familyOf(target);
+        if (sf == null || tf == null || sf == tf) {
+            return false;
+        }
+        var text = com.legend.compiler.element.type.Type.Primitive.Family.TEXT;
+        var numeric = com.legend.compiler.element.type.Type.Primitive.Family.NUMERIC;
+        var temporal = com.legend.compiler.element.type.Type.Primitive.Family.TEMPORAL;
+        return !(sf == text && (tf == numeric || tf == temporal) || tf == text && (sf == numeric || sf == temporal));
+    }
+
+    private static com.legend.compiler.element.type.Type.Primitive.@Nullable Family familyOf(
+            com.legend.compiler.element.type.Type t) {
+        if (t instanceof com.legend.compiler.element.type.Type.PrecisionDecimal) {
+            return com.legend.compiler.element.type.Type.Primitive.Family.NUMERIC;
+        }
+        return t instanceof com.legend.compiler.element.type.Type.Primitive p ? p.family() : null;
+    }
+
     /** legend-engine's own functions, by the function each stands for. */
     private static final java.util.Map<FunctionId, FunctionId> ENGINES = java.util.Map.of(
             FunctionId.of(com.legend.builtin.Pure.SUBSTRING__STRING_1__INTEGER_1),
             FunctionId.of(com.legend.builtin.Pure.SUBSTRING_IN_PLACE__STRING_1__INTEGER_1),
             FunctionId.of(com.legend.builtin.Pure.SUBSTRING__STRING_1__INTEGER_1__INTEGER_1),
-            FunctionId.of(com.legend.builtin.Pure.SUBSTRING_IN_PLACE__STRING_1__INTEGER_1__INTEGER_1));
+            FunctionId.of(com.legend.builtin.Pure.SUBSTRING_IN_PLACE__STRING_1__INTEGER_1__INTEGER_1),
+            // SPIKE 2: a check legend-engine writes none for inside a store query
+            FunctionId.of(com.legend.builtin.Pure.DIVIDE__NUMBER_1__NUMBER_1),
+            FunctionId.of(com.legend.builtin.Pure.DIVIDE_IN_PLACE__NUMBER_1__NUMBER_1),
+            FunctionId.of(com.legend.builtin.Pure.DIVIDE__DECIMAL_1__DECIMAL_1__INTEGER_1),
+            FunctionId.of(com.legend.builtin.Pure.DIVIDE_IN_PLACE__DECIMAL_1__DECIMAL_1__INTEGER_1));
 
     /**
      * THE FUNCTION A COMPARISON IS (step 6B's slice 7, 2026-11-28: a compatibility door's comparison is a function of
