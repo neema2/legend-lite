@@ -285,6 +285,12 @@ public final class PureV1Routes {
         });
     }
 
+    /** Why generatePlan answers no plan for a graph fetch: legend-engine's plan of one (its graph fetch nodes) is not
+     *  written by lite; execute answers the objects. legend-engine refuses the net's one such request too, its table
+     *  declaring no primary key (register S461). */
+    static final String GRAPH_FETCH_PLAN = "generatePlan: a graph fetch: legend-engine's plan of one is not written by"
+            + " lite (execute answers its objects)";
+
     /** generatePlan's answer for {@code typed} over {@code model}: legend-engine's plan of the program execute runs, on
      *  {@code runtime} where the door chose it (a storeless query's), else on the request's or the query's own. */
     private static String planned(Json.Obj request, ModelInput model, com.legend.TypedQuery typed,
@@ -317,6 +323,11 @@ public final class PureV1Routes {
         }
         com.legend.Compiler.Target target = query.target();
         QueryPlan plan = query.plan(on, PureText.PURE_V1);
+        if (plan.plan().answerShape() == com.legend.executionplan.ExecutionPlan.TdsResult.Shape.OBJECTS) {
+            // a graph fetch: refused by name (step 8's burn-down G13, 2026-12-01; until then an internal error, "not
+            // reached: the plan states 0 columns for 1"), its objects answered by execute
+            throw new com.legend.error.NotImplementedException(GRAPH_FETCH_PLAN);
+        }
         // upstream's plan and nothing beside it (M5, the user's ruling of 2026-11-11: "yes, take out of
         // compatibility plan"): legend-engine's SingleExecutionPlan reader fails on an unknown field, and
         // lite's own plan -- what runs a data: payload, a file: path, a pivot's keys -- reaches a lite host by
