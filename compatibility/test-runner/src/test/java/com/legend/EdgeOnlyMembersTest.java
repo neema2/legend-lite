@@ -120,8 +120,10 @@ class EdgeOnlyMembersTest {
                     "2026-11-26: the markers a typed body holds, read by legend-pure's door to refuse by name the one"
                             + " comparison its setting cannot answer yet, once the query is typed (the independent"
                             + " audit of step 2b, finding 1); the product's planner refuses a marker through refuse()"),
-            Map.entry("com.legend.TypedQuery#comparing(com.legend.compiler.spec.CrossTypeRule)",
-                    "2026-11-26: a door's comparison setting for the query it admits (the edition program's step 2b)"),
+            Map.entry("com.legend.TypedQuery#inEdition(com.legend.compiler.spec.edition.Edition)",
+                    "2026-11-26, 2026-12-01: the edition a door types the query it admits in (the edition program's step"
+                            + " 2b, as a comparison setting, comparing(CrossTypeRule); the one value since the"
+                            + " one-edition program's E-2)"),
             Map.entry("com.legend.compiler.spec.typed.TypedUserCall#pos()",
                     "2026-11-30: a user call's source position, read by compat/LineageTreeLines at the compatibility door"
                             + " (step 9's S10: the lineage-tree golden's two branches, out of the test runner's"
@@ -255,10 +257,10 @@ class EdgeOnlyMembersTest {
             // (2026-11-26, the edition program's step 4: the two-argument form went; the route passes its door's
             // comparison setting too, so that lite's strictness inside bodies does not reach legend-engine's compile
             // route -- the same door, the same ruling, one more argument; the text form's twin joins it)
-            Map.entry("com.legend.Compiler#compileErrors(com.legend.protocol.Protocol$PureModelContextData, java.util.function.Function, com.legend.compiler.spec.CrossTypeRule)",
-                    "2026-11-18, 2026-11-26: lite's compiler door over its own protocol records, the caller wording each error and naming its comparison setting (the orchestrator's ruling)"),
-            Map.entry("com.legend.Compiler#compileErrors(java.lang.String, java.util.function.Function, com.legend.compiler.spec.CrossTypeRule)",
-                    "2026-11-26: the same door over a model's text, for legend-engine's compile route (the edition program's step 4)"),
+            Map.entry("com.legend.Compiler#compileErrors(com.legend.protocol.Protocol$PureModelContextData, java.util.function.Function, com.legend.compiler.spec.edition.Edition)",
+                    "2026-11-18, 2026-11-26, 2026-12-01: lite's compiler door over its own protocol records, the caller wording each error and naming its edition (the orchestrator's ruling; an edition since the one-edition program's E-2)"),
+            Map.entry("com.legend.Compiler#compileErrors(java.lang.String, java.util.function.Function, com.legend.compiler.spec.edition.Edition)",
+                    "2026-11-26, 2026-12-01: the same door over a model's text, for legend-engine's compile route (the edition program's step 4; an edition since E-2)"),
             // stage B's B1 (2026-11-20, errors as records; D2, the user's pre-approval of B1's guard moves, ~17:00): a raised
             // error's site record, read by type (the edge's WebAssembly planner holds no exec class) -- the edge words
             // legend-pure's sentence from it after the run

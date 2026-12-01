@@ -327,10 +327,10 @@ class UpstreamTiesTest {
      *  6B's slice 7). */
     private static String planned(String body, PlanStyle style) {
         TypedQuery given = Compiler.query(CONTEXT, body);
-        TypedQuery typed = switch (com.legend.testing.Lean.settingOf(style).comparing()) {
-            case LITES -> EngineTablePlacementTest.asWrittenWithNoRow(given);
-            case BY_WRITTEN_FORM -> UpstreamTestBodies.admittedForPure(given);
-            case BY_WRITTEN_FORM_IN_PLACE -> UpstreamTestBodies.admitted(given);
+        TypedQuery typed = switch (com.legend.testing.Lean.editionOf(style)) {
+            case LITE -> EngineTablePlacementTest.asWrittenWithNoRow(given);
+            case PURE -> UpstreamTestBodies.admittedForPure(given);
+            case ENGINE -> UpstreamTestBodies.admitted(given);
         };
         return com.legend.testexecutionplan.TestPlanJson.write(com.legend.testdoor.TestExecution.planBody(typed, "s::RT",
                 com.legend.testdoor.ExecuteOptions.NONE.withStyle(style)
@@ -677,8 +677,7 @@ class UpstreamTiesTest {
         // under one door's setting and planned in another's style is refused since step 6B's slice 7, and "no row
         // at all" is the product's own reading throughout)
         TypedQuery typed = Compiler.query(CONTEXT, query);
-        boolean productsEdition = com.legend.testing.Lean.settingOf(style)
-                == com.legend.compiler.spec.LiteCrossTypeRule.INSTANCE;
+        boolean productsEdition = com.legend.testing.Lean.editionOf(style) == com.legend.compiler.spec.edition.Edition.LITE;
         return (productsEdition ? EngineTablePlacementTest.asWrittenWithNoRow(typed) : door.admitted(typed)).plan("s::RT", style).sql();
     }
 

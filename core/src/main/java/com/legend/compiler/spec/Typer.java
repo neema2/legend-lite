@@ -134,14 +134,18 @@ final class Typer {
         }
     }
 
-    /** A typer with lite's own comparison setting ({@link LiteCrossTypeRule}). */
+    /** A typer of lite's own edition, with its comparison setting ({@link LiteCrossTypeRule}). */
     Typer(ModelContext ctx, InferenceKernel kernel) {
-        this(ctx, kernel, LiteCrossTypeRule.INSTANCE);
+        this(ctx, kernel, com.legend.compiler.spec.edition.Edition.LITE, LiteCrossTypeRule.INSTANCE);
     }
 
-    Typer(ModelContext ctx, InferenceKernel kernel, CrossTypeRule crossTypes) {
+    /** A typer of {@code edition}'s code, comparing across types by {@code crossTypes}: the edition's own setting
+     *  ({@code EditionRules.crossTypes}), or one that checks nothing for a reading that is no compile check. */
+    Typer(ModelContext ctx, InferenceKernel kernel, com.legend.compiler.spec.edition.Edition edition,
+            CrossTypeRule crossTypes) {
         this.ctx = ctx;
         this.kernel = kernel;
+        this.edition = java.util.Objects.requireNonNull(edition);
         this.crossTypes = crossTypes;
         this.annotations = new TypeAnnotations(ctx);
         this.desugars = new TdsDesugars(this);
@@ -185,7 +189,11 @@ final class Typer {
         GENERIC_BODY
     }
 
-    /** The door's comparison setting for everything this typer types. */
+    /** The edition of everything this typer types: whose meaning its code is written for, handed by the door that
+     *  admitted it, and read only through {@code compiler.spec.edition.EditionRules}. */
+    private final com.legend.compiler.spec.edition.Edition edition;
+
+    /** The comparison setting for everything this typer types: its edition's, or one that checks nothing. */
     private final CrossTypeRule crossTypes;
 
     /** Whose code is being typed now. */
@@ -295,7 +303,8 @@ final class Typer {
         // a comparison in a compatibility door's code is the door's own function (step 6B, slice 7), called where
         // the call is typed -- in the query, a body, a mapping's code and a planner's own call alike -- before
         // anything wraps or keeps the call
-        call = doorsOwn(call, rule.comparing());
+        call = doorsOwn(call, EqualityClasses.litesOwn(chosen) ? com.legend.compiler.spec.edition.Edition.LITE
+                : edition);
         if (compared == Compared.UNREAD && rule.readsBodies()) {
             // code the setting is never asked about (an island's translation, a planner's own frame) is not the
             // query's own either: its comparison without the position the planning-time refusal reads
@@ -310,27 +319,29 @@ final class Typer {
         return compared == Compared.QUERY ? answer : EqualityClasses.notTheQuerys(answer);
     }
 
-    /** The functions this type-checker's code compares by: its setting's. */
-    CrossTypeRule.Comparing comparingBy() {
-        return crossTypes.comparing();
+    /** The edition of the code this type-checker types. */
+    com.legend.compiler.spec.edition.Edition edition() {
+        return edition;
     }
 
-    /** {@code call} as a call of the function its door compares by ({@link CrossTypeRule#comparing}), where it is
-     *  one of lite's overloads of the comparison families ({@code builtin.Comparisons}); itself otherwise. */
+    /** {@code call} as a call of the function its edition compares by
+     *  ({@code EditionRules.comparisonFunction}), where it is one of lite's overloads of the comparison families
+     *  ({@code builtin.Comparisons}); itself otherwise. */
     TypedSpec doorsOwn(TypedSpec call) {
-        return doorsOwn(call, crossTypes.comparing());
+        return doorsOwn(call, edition);
     }
 
-    private TypedSpec doorsOwn(TypedSpec call, CrossTypeRule.Comparing how) {
-        if (how == CrossTypeRule.Comparing.LITES
-                || !(call instanceof com.legend.compiler.spec.typed.TypedNativeCall c)
+    private TypedSpec doorsOwn(TypedSpec call, com.legend.compiler.spec.edition.Edition in) {
+        if (!(call instanceof com.legend.compiler.spec.typed.TypedNativeCall c)
                 || c.callee().definition() == null
                 || !com.legend.builtin.Comparisons.readByADoor(c.callee().id())) {
             return call;
         }
-        com.legend.model.FunctionId door = how == CrossTypeRule.Comparing.BY_WRITTEN_FORM
-                ? com.legend.builtin.Comparisons.asWritten(c.callee().id())
-                : com.legend.builtin.Comparisons.asWrittenInPlace(c.callee().id());
+        com.legend.model.FunctionId door = com.legend.compiler.spec.edition.EditionRules.comparisonFunction(in,
+                c.callee().id());
+        if (door == null) {
+            return call;
+        }
         List<com.legend.compiler.element.TypedFunction> found = ctx.findFunctionById(door.qualified());
         if (found.size() != 1) {
             throw new IllegalStateException("the door's comparison " + door + " is declared " + found.size()
@@ -1355,7 +1366,7 @@ final class Typer {
             ExprType out = new ExprType(fn.returnType(), fn.returnMultiplicity());
             // (a comparison named as a value, eq_Any_1__Any_1_, is its door's function too: the type-checker's
             // second mint of a comparison, which never passes compared())
-            TypedSpec body = doorsOwn(CallNodes.mint(ctx.implementations(), fn, argRefs, out), crossTypes.comparing());
+            TypedSpec body = doorsOwn(CallNodes.mint(ctx.implementations(), fn, argRefs, out), edition);
             var ft = new Type.FunctionType(ftParams,
                     new Type.FunctionType.Param(fn.returnType(), fn.returnMultiplicity()));
             // The eta-expanded VALUE is a lambda, but the reference's m3

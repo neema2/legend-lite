@@ -52,7 +52,11 @@ class EditionReadsLedgerTest {
             "com.legend.lowering.LiteEditionTable",
             "com.legend.database.PlanStyle",
             "com.legend.compiler.spec.CrossTypeRule",
-            "com.legend.compiler.spec.CrossTypeRule$Comparing",
+            // the one value and its rules (the one-edition program's E-2, 2026-12-01; CrossTypeRule's Comparing, the
+            // functions a setting compared by, went into them): read by the type-checker alone, so every read here is
+            // a door handing its code's edition or a reader after the type-checker still to move
+            "com.legend.compiler.spec.edition.Edition",
+            "com.legend.compiler.spec.edition.EditionRules",
             "com.legend.platform.Feature");
 
     /** Every carrier: the named ones, and each facet and two-form kind the style hands out. */

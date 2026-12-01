@@ -444,8 +444,8 @@ public final class DoorParity {
         }
 
         @Override
-        public com.legend.compiler.spec.CrossTypeRule setting() {
-            return base.setting();
+        public com.legend.compiler.spec.edition.Edition typedIn() {
+            return base.typedIn();
         }
 
         @Override

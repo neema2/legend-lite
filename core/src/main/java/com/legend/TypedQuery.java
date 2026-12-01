@@ -50,18 +50,30 @@ public final class TypedQuery {
         return q;
     }
 
-    /** This query typed under {@code rule}, a door's comparison setting ({@link com.legend.compiler.spec.CrossTypeRule};
-     *  the edition program's step 2b, 2026-11-26): what a comparison across types is, in the query and in every body
-     *  it reaches. A new query with its own spec compiler -- typed bodies are remembered per query, so a model held for
-     *  two audiences never hands one the other's typing -- and nothing typed yet; a door asks for it where it types the
-     *  query, before anything reads the body. Refused for a query whose body was rewritten ({@link #withBody}): the
-     *  rewrite would be lost. */
-    public TypedQuery comparing(com.legend.compiler.spec.CrossTypeRule rule) {
+    /** This query typed in {@code edition}: the one value a door hands the core for meaning (the one-edition
+     *  program's E-2, 2026-12-01; until then a comparison setting, {@code comparing(CrossTypeRule)}): what each
+     *  edition-dependent construct means, in the query and in every body it reaches
+     *  ({@code compiler.spec.edition.EditionRules}). A new query with its own spec compiler -- typed bodies are
+     *  remembered per query, so a model held for two audiences never hands one the other's typing -- and nothing typed
+     *  yet; a door asks for it where it types the query, before anything reads the body. Refused for a query whose body
+     *  was rewritten ({@link #withBody}): the rewrite would be lost. */
+    public TypedQuery inEdition(com.legend.compiler.spec.edition.Edition edition) {
+        return retyped(new SpecCompiler(ctx, edition));
+    }
+
+    /** This query typed for a reading that is no compile check ({@code SpecCompiler.unchecked}): lite's comparison
+     *  functions, and no comparison across types checked -- for a measurement that plans a compatibility door's code in
+     *  the product's style. */
+    public TypedQuery unchecked() {
+        return retyped(SpecCompiler.unchecked(ctx));
+    }
+
+    private TypedQuery retyped(SpecCompiler with) {
         if (bodyRewritten) {
-            throw new IllegalStateException("a query whose body was rewritten is not typed again under another"
-                    + " comparison setting: the door sets it where it types the query");
+            throw new IllegalStateException("a query whose body was rewritten is not typed again in another edition:"
+                    + " the door sets it where it types the query");
         }
-        return new TypedQuery(ctx, resolved, new SpecCompiler(ctx, rule), options, false);
+        return new TypedQuery(ctx, resolved, with, options, false);
     }
 
     /** This query planned under lite's own planning options ({@link com.legend.platform.PlanOption}: each off unless

@@ -85,8 +85,8 @@ final class PureTable implements EditionTable, Edition {
     }
 
     @Override
-    public com.legend.compiler.spec.CrossTypeRule setting() {
-        return PureComparisons.RULE;
+    public com.legend.compiler.spec.edition.Edition typedIn() {
+        return com.legend.compiler.spec.edition.Edition.PURE;
     }
 
     @Override

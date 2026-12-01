@@ -133,7 +133,7 @@ public final class ProductStatements {
         // the query's own planning options (TypedQuery.withOptions), its lowering's
         PlanEnv made = runtimeRenames.isEmpty() ? env(ctx, runtime, features, rows, style).withOptions(query.options())
                 : env(ctx, runtime, features, rows, style).withTableReplace(runtimeRenames).withOptions(query.options());
-        made.refuseAnothersSetting(specs);
+        made.refuseAnothersEdition(specs);
         // the door's edition (the edition program's step 2): what it stamps, and which of the flags the statements
         // themselves carry it reads (withFeatureFlags, legend-engine's second carrier). legend-engine's door reads the
         // one its table has a row for; lite's own never read any, and do not. Read here as written, because the

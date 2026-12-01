@@ -662,7 +662,8 @@ class SystemArchitectureTest {
     /**
      * <strong>LEGEND-ENGINE'S DOOR TYPES A QUERY THROUGH ITS SETTING (2026-11-26, the audit of the edition program's
      * steps 4 and 5).</strong> A query typed by {@code Compiler.query} alone is typed under lite's comparison setting,
-     * the default; a compatibility door hands its own ({@code TypedQuery.comparing}) before anything reads the query's
+     * the default; a compatibility door hands its own (since the one-edition program's E-2, 2026-12-01, its edition,
+     * {@code TypedQuery.inEdition}) before anything reads the query's
      * body or a body it reaches. That was a thing each route had to remember, and two did not: the test-data routes
      * typed their query for the door's raw-SQL check, which types the bodies the query reaches, so once lite read
      * bodies (step 4) they refused a legend-engine model whose function compares across types. Now the door has one

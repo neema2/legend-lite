@@ -23,7 +23,7 @@ class TestDataRoutesTest {
     /** The shipped pure/v1 runner ({@code edge.EdgeServer.runner}: the product's door planned in legend-engine's
      *  style), every file readable. Until step 6B's slice 7 these tests handed the route the server's OTHER runner
      *  ({@code ConnectionResolver.RUNNER}, lite's own style): a query the route types under legend-engine's
-     *  comparison setting, planned in lite's style, which is refused now ({@code planner.PlanEnv.refuseAnothersSetting}). */
+     *  comparison setting, planned in lite's style, which is refused now ({@code planner.PlanEnv.refuseAnothersEdition}). */
     private static final LiteV1Api.Runner SHIPPED = com.legend.edge.EdgeServer.runner(null);
 
     private static String model;

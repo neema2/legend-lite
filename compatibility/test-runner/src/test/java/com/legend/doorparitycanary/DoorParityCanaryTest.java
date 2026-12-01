@@ -182,8 +182,8 @@ class DoorParityCanaryTest {
         }
 
         @Override
-        public com.legend.compiler.spec.CrossTypeRule setting() {
-            return LiteEdition.INSTANCE.setting();
+        public com.legend.compiler.spec.edition.Edition typedIn() {
+            return LiteEdition.INSTANCE.typedIn();
         }
 
         @Override

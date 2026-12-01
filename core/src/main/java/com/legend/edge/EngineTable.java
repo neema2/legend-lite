@@ -392,8 +392,8 @@ final class EngineTable implements EditionTable, Edition {
     }
 
     @Override
-    public com.legend.compiler.spec.CrossTypeRule setting() {
-        return EngineComparisons.RULE;
+    public com.legend.compiler.spec.edition.Edition typedIn() {
+        return com.legend.compiler.spec.edition.Edition.ENGINE;
     }
 
     /** Each row's answer is the database's own function's, checked per database. */

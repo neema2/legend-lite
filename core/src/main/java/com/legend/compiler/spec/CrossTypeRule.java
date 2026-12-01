@@ -13,10 +13,17 @@ import com.legend.compiler.spec.typed.TypedSpec;
  * rule: two values are equal only when they have the same type and the same value), legend-engine sends it to the
  * database as written, legend-pure answers it by the types alone -- and the type-checker is the one place that sees
  * every piece of code a query reaches: the query, a function's body when the function is used, a mapping's Pure when
- * the store is resolved. So the door hands the type-checker its setting for the query ({@code TypedQuery.comparing}),
- * and the type-checker asks it where it types such a comparison ({@code Overloads.applyGeneric}); the answer is typed
- * code that means the same to everything after it. Until this step a door rewrote the typed query once, after it was
- * typed (the edge's EngineComparisons and PureComparisons walks), which never reached a body.
+ * the store is resolved. So the type-checker asks the setting where it types such a comparison
+ * ({@code Overloads.applyGeneric}); the answer is typed code that means the same to everything after it. Until step 2b
+ * a door rewrote the typed query once, after it was typed (the edge's EngineComparisons and PureComparisons walks),
+ * which never reached a body.
+ *
+ * <p>A door does not hand a setting: it hands its code's {@link com.legend.compiler.spec.edition.Edition}
+ * ({@code TypedQuery.inEdition}), and the setting is that edition's row ({@code EditionRules.crossTypes}; the
+ * one-edition program's E-2, 2026-12-01: until then each door handed a setting of its own, and the plan style an
+ * edition naming it again, which the planner checked agreed). Which FUNCTION a comparison is in the edition (lite's, or
+ * legend-pure's or legend-engine's as written: step 6B's slice 7) is the edition's too
+ * ({@code EditionRules.comparisonFunction}), so a setting says only what a comparison across types is.
  *
  * <p>The crossing handed in is the typer's record of the comparison: the call it typed, which comparison it is, the two
  * types, where it was written. A rule returns the call, another typed node of the call's type, the record itself (a
@@ -51,23 +58,6 @@ public interface CrossTypeRule {
         }
     };
 
-
-    /** Which functions the comparisons of a setting's code are (step 6B, slice 7, 2026-11-28: a compatibility
-     *  door's comparison is a function of its own, {@code builtin.Comparisons}). */
-    enum Comparing {
-        /** lite's own: the one equality */
-        LITES,
-        /** legend-pure's: a number by its written type, a date by its written precision ({@code ...AsWritten}) */
-        BY_WRITTEN_FORM,
-        /** legend-engine's: the same, and an equality's empty side answered by where the call runs */
-        BY_WRITTEN_FORM_IN_PLACE
-    }
-
-    /** Which functions this setting's code compares by; the type-checker calls them where it types a comparison
-     *  ({@code Typer.compared}), so nothing after it asks which door admitted the code. */
-    default Comparing comparing() {
-        return Comparing.LITES;
-    }
 
     /** A comparison across types written in the query or test body the door receives. */
     TypedSpec inQuery(TypedCrossTypeComparison crossing);

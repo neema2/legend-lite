@@ -239,7 +239,7 @@ class ProductStatementsTest {
                 com.legend.error.NotImplementedException.class, () -> typed.executionPlan(StorelessRuntime.RUNTIME));
         assertTrue(refused.getMessage().contains("compatibility edge"), refused.getMessage());
         ExecutionPlan.Constant c = assertInstanceOf(ExecutionPlan.Constant.class,
-                typed.comparing(com.legend.testing.Lean.settingOf(com.legend.edge.PureText.UPSTREAM))
+                typed.inEdition(com.legend.testing.Lean.editionOf(com.legend.edge.PureText.UPSTREAM))
                         .executionPlan(StorelessRuntime.RUNTIME, java.util.Set.of(), com.legend.edge.PureText.UPSTREAM)
                         .root());
         assertTrue(c.cells().get(0).get(0).toUpperCase(java.util.Locale.ROOT).startsWith("CREATE TABLE"),

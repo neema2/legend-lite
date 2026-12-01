@@ -278,7 +278,7 @@ class EngineSubstitutesTest {
     void substrAsGivenLowersToTheDatabasesSubstringOverSqlArithmetic_noFoldNoClampNoCheck() {
         ModelContext ctx = Compiler.compileModel(model("type: H2; specification: LocalH2 { }; auth: DefaultH2;"));
         TypedQuery q = Compiler.query(ctx, "|" + TABLE + "->extend(~a: r|" + COLUMN + "->substr(1, 3))->from(t::RT)")
-                .comparing(com.legend.testing.Lean.settingOf(com.legend.edge.PureText.PURE_V1));
+                .inEdition(com.legend.testing.Lean.editionOf(com.legend.edge.PureText.PURE_V1));
         String sql = q.plan("t::RT", com.legend.edge.PureText.PURE_V1).sql().toLowerCase(java.util.Locale.ROOT);
         assertTrue(sql.matches("(?s).*substr(ing)?\\(\"?[a-z0-9_]*\"?\\.?desk, \\(?1 \\+ 1\\)?, \\(?3 - 1\\)?\\).*"), sql);
         assertFalse(sql.contains("case"), sql);

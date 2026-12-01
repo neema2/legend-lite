@@ -153,7 +153,7 @@ public final class TestPlanner {
             BodyDriver.ExecEnv env = bodyEnv;
             if (bodyEnv != null) {
                 // (a body typed under one door's comparison setting is planned in that door's style, or refused)
-                bodyEnv.plan().refuseAnothersSetting(typed.specs());
+                bodyEnv.plan().refuseAnothersEdition(typed.specs());
             }
             textAppeals = bodyEnv == null ? null : bodyEnv.appeals();
             if (systemRouted) {

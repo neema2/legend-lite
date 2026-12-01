@@ -2483,8 +2483,9 @@ final class ArchitectureTest {
             "com.legend.planner.PlanEnv table",
             // + 2026-11-28, step 6B's slice 7 (the user's ruling that day, "Slice 2 yes refuse"): the comparison
             // setting of the door whose style a query is planned in, read to REFUSE a query typed under another's
-            // (PlanEnv.refuseAnothersSetting); nothing is chosen by it
-            "com.legend.planner.PlanEnv setting");
+            // (PlanEnv.refuseAnothersEdition); nothing is chosen by it. Renamed 2026-12-01 (the one-edition program's
+            // E-2): the style's edition is asked the edition its code is typed in, typedIn, no longer a setting
+            "com.legend.planner.PlanEnv typedIn");
 
     /** The rule of {@link #thePlannersReadsOfTheEditionAreItsListedOnes}. */
     static final com.tngtech.archunit.lang.ArchRule EDITION_READS_ARE_LISTED = noClasses()

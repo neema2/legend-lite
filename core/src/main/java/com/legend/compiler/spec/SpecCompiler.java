@@ -49,15 +49,33 @@ public final class SpecCompiler {
 
     private final ModelContext ctx;
 
+    /** A compiler of lite's own edition. */
     public SpecCompiler(ModelContext ctx) {
-        this(ctx, LiteCrossTypeRule.INSTANCE);
+        this(ctx, com.legend.compiler.spec.edition.Edition.LITE);
     }
 
-    /** A compiler whose comparisons across types are {@code crossTypes}'s: a door's setting for the query it admits
-     *  ({@link CrossTypeRule}; {@code TypedQuery.comparing}). */
-    public SpecCompiler(ModelContext ctx, CrossTypeRule crossTypes) {
+    /** A compiler of {@code edition}'s code: the one value a door hands the type-checker for meaning
+     *  ({@code TypedQuery.inEdition}; the one-edition program's E-2, 2026-12-01). */
+    public SpecCompiler(ModelContext ctx, com.legend.compiler.spec.edition.Edition edition) {
+        this(ctx, edition, com.legend.compiler.spec.edition.EditionRules.crossTypes(edition));
+    }
+
+    /** A compiler whose comparisons across types are {@code crossTypes}'s, in lite's edition otherwise: the type-checker's
+     *  own tests drive its setting through here ({@code CrossTypeRuleTest}). A door hands an edition, never a setting. */
+    SpecCompiler(ModelContext ctx, CrossTypeRule crossTypes) {
+        this(ctx, com.legend.compiler.spec.edition.Edition.LITE, crossTypes);
+    }
+
+    private SpecCompiler(ModelContext ctx, com.legend.compiler.spec.edition.Edition edition, CrossTypeRule crossTypes) {
         this.ctx = ctx;
-        this.typer = new Typer(ctx, new InferenceKernel(ctx), java.util.Objects.requireNonNull(crossTypes));
+        this.typer = new Typer(ctx, new InferenceKernel(ctx), edition, java.util.Objects.requireNonNull(crossTypes));
+    }
+
+    /** A compiler for a reading that is no compile check ({@link CrossTypeRule#AS_WRITTEN}): the planner's own account of
+     *  a program (its facts, a nested query's lineage), where the code was or will be checked by the door that admitted
+     *  it. Lite's comparison functions, and no comparison across types checked. */
+    public static SpecCompiler unchecked(ModelContext ctx) {
+        return new SpecCompiler(ctx, CrossTypeRule.AS_WRITTEN);
     }
 
     private TypedSpec viewBody(TypedFunction fn) {
@@ -341,9 +359,9 @@ public final class SpecCompiler {
         return typer.comparing(Typer.Compared.QUERY, () -> typer.compared(call, call.callee(), call.args(), call.pos()));
     }
 
-    /** The functions this compiler's code compares by: its comparison setting's ({@link CrossTypeRule#comparing}). */
-    public CrossTypeRule.Comparing comparing() {
-        return typer.comparingBy();
+    /** The edition of the code this compiler types. */
+    public com.legend.compiler.spec.edition.Edition edition() {
+        return typer.edition();
     }
 
     /** {@code comparison}, one written in a function between values whose types the caller gives, answered by the
