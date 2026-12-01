@@ -272,6 +272,17 @@
 >    middle of a computation it is lite's spelling, a row of the register.
 > 3. *Test:* can the format be said in one line without "as Java prints it"? Then SQL. Otherwise the edge.
 >
+> **Amended 2026-12-01 (the user: "Yup", to "date-times allowed in SQL at the doors as one native function a value,
+> floats excluded"; asked first: "For datetime, is it cheap/easy to print the upstream value correctly in SQL?").** A
+> date-time leaves item 2: its upstream spelling (the date, the time to the precision its TYPE fixes, `+0000`) is one
+> native format call a value on every database, so where a print is in the MIDDLE of a computation at a compatibility
+> door it is written in SQL as upstream spells it, a row of the door's table (the mechanism `trim` and `TDSNull` use);
+> a literal's upstream spelling is a constant read from its written token. A print at the END is still printed in Java
+> at the edge (the print rule: no door SQL at all is better than cheap door SQL). A Float's digits stay in item 2, never
+> imitated in SQL (legend-engine's own plain cast to text is a row of its door's table, meaning, not printing). What
+> lite does not carry stays a recorded difference: a value's own precision where one column's values differ in it, and
+> fraction digits a database does not keep.
+>
 > Applied 2026-11-29: `format`'s zero padding, `%r` and `toRepresentation`'s quotes, `%` and `D` are formats the
 > function defines and stay in SQL (`edge/EdgePureOnlyTexts`; an instance's `toString` stays there too, legend-pure's
 > own name for an instance, compatibility only); each row's text in test code (`$r.values->makeString(',')`, a cell's
