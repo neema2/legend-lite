@@ -74,10 +74,43 @@ public final class DoorParity {
      *  </ul> */
     public static final Set<String> UNCOMPARED = Set.of("extensions", "appeal", "settings");
 
+    /** What two plans may differ by and still be read as the same, each a non-leak ACCEPTED BY NAME (step 8's round 2,
+     *  R3; the user's ruling of 2026-12-01: "A10's non-leaks accepted by the harness"), named in a body's explanations
+     *  where it accounts for a difference:
+     *  <ul>
+     *    <li>{@code accepted:contentId}: a function body's content id ({@code resolver.FunctionBodyRows.scopeId},
+     *        {@code fn:<hash>:<length>}), hashed from the body as typed under the door's comparison setting, which the
+     *        harness cannot give the product's answer (A10's findings 11 and 13). The id is masked in both plans; a
+     *        leak in the body it names moves the body's own SQL, which is compared.</li>
+     *    <li>{@code accepted:dialect.raw}: a test's raw setup SQL as the door's dialect writes it, where that dialect
+     *        is the product's own but for overrides named in {@link #ACCEPTED_DIALECT_OVERRIDES} (A10's finding 4: the
+     *        tests' harness's {@code raw}, legend-engine's H2 text translated for the lane's database; test data,
+     *        named in {@code SystemArchitectureTest.EDGE_DIALECT_OVERRIDES}). The door's plan is read with the
+     *        product's dialect in its place; any other part is compared as before.</li>
+     *  </ul>
+     *  (A10's finding 12, H2's session mode, is {@link #UNCOMPARED}'s {@code settings}: not test data but the lane's
+     *  database setting, compared once by the lane's own runs, not accepted here.) */
+    public static final List<String> ACCEPTED = List.of("accepted:contentId", "accepted:dialect.raw");
+
+    /** The dialect overrides a door may hold and its dialect still be read as the product's (R3): each a method that
+     *  writes a test's own setup text, never a query's. */
+    static final Set<String> ACCEPTED_DIALECT_OVERRIDES = Set.of("raw");
+
+    /** A function body's content id in a plan's text ({@code FunctionBodyRows.scopeId}). */
+    private static final java.util.regex.Pattern CONTENT_ID = java.util.regex.Pattern.compile("fn:[0-9a-f]{1,8}:\\d+");
+
+    /** {@code text} with each content id masked. */
+    static String masked(String text) {
+        return CONTENT_ID.matcher(text).replaceAll("fn:<content id>");
+    }
+
     /** A body's verdict. */
     public enum Verdict {
         /** The door's plan is the product's. */
         IDENTICAL,
+        /** The door's plan is the product's but for what {@link #ACCEPTED} names, each a non-leak accepted by name and
+         *  listed with the body (step 8's round 2, R3). */
+        ACCEPTED,
         /** The door's statements are each one the product's plan sends, in order, and fewer: work the product does in a
          *  statement the door does in Java at the edge (a SQL text judged there). Attributed and held. */
         FEWER,
@@ -123,7 +156,10 @@ public final class DoorParity {
 
     /** A plan as compared: its JSON with the uncompared fields taken out, and its string fields in order (the
      *  statements, the loads' SQL, the bindings, the cells), the texts a door could write. */
-    record Planned(String json, List<String> texts) {
+    record Planned(String json, List<String> texts, String raw) {
+        Planned(String json, List<String> texts) {
+            this(json, texts, json);
+        }
     }
 
     /** {@code query} planned with {@code options}; its refusal thrown. */
@@ -133,7 +169,8 @@ public final class DoorParity {
         com.legend.json.Json.Node kept = without(com.legend.json.Json.parse(json));
         List<String> texts = new ArrayList<>();
         texts(kept, texts);
-        return new Planned(com.legend.json.Json.toCompact(kept), texts);
+        String raw = com.legend.json.Json.toCompact(kept);
+        return new Planned(masked(raw), texts.stream().map(DoorParity::masked).toList(), raw);
     }
 
     /** {@code n} with the uncompared fields taken out. */
@@ -200,8 +237,14 @@ public final class DoorParity {
                 return new Result(test, Verdict.PRODUCT_REFUSES, List.of(), List.of(), List.of(), refusal(e));
             }
         }
+        // the content ids are masked in the plans compared (ACCEPTED): where only they differ, the body is ACCEPTED
+        List<String> accepted = new ArrayList<>();
+        if (!doorPlan.raw().equals(productPlan.raw())) {
+            accepted.add(ACCEPTED.get(0));
+        }
         if (doorPlan.json().equals(productPlan.json())) {
-            return new Result(test, Verdict.IDENTICAL, List.of(), List.of(), List.of(), against);
+            return accepted.isEmpty() ? new Result(test, Verdict.IDENTICAL, List.of(), List.of(), List.of(), against)
+                    : new Result(test, Verdict.ACCEPTED, accepted, List.of(), List.of(), against);
         }
         // the door's plan observed: the forms its style is asked for, each row its table names and each check it
         // leaves out
@@ -217,26 +260,43 @@ public final class DoorParity {
                     "the observed plan is not the door's: " + cut(doorPlan.json(), observedPlan.json()) + " | "
                             + cut(observedPlan.json(), doorPlan.json()));
         }
-        // the door's own parts: every part of its style the plan reads but its edition
+        // the door's dialect read as the product's where it differs only by accepted overrides (ACCEPTED): the door's
+        // plan with the product's dialect is what is compared from here
+        Set<String> base = new java.util.LinkedHashSet<>();
+        if (observed.dialectsAccepted()) {
+            Planned rawAccepted = plannedOrRefused(door, runtime, doorOptions, style, Set.of(DIALECT));
+            if (!rawAccepted.json().equals(doorPlan.json())) {
+                accepted.add(ACCEPTED.get(1));
+                base.add(DIALECT);
+                doorPlan = rawAccepted;
+                if (doorPlan.json().equals(productPlan.json())) {
+                    return new Result(test, Verdict.ACCEPTED, accepted, List.of(), List.of(), against);
+                }
+            }
+        }
+        // the door's own parts: every part of its style the plan reads but its edition (and an accepted dialect)
         List<String> own = new ArrayList<>(List.of(DIALECT, GRAPH_KEYS, ENGINE_TEXT, TRACE_CELL));
+        own.removeAll(base);
         own.addAll(observed.forms);
         Set<String> all = new java.util.LinkedHashSet<>(own);
+        all.addAll(base);
         all.add(EDITION);
         all.add(ROWS);
         Planned allProduct = plannedOrRefused(door, runtime, doorOptions, style, all);
         if (!allProduct.json().equals(productPlan.json())) {
-            return new Result(test, Verdict.UNEXPLAINED, List.copyOf(observed.asked), doorPlan.texts(),
+            return new Result(test, Verdict.UNEXPLAINED, with(accepted, observed.asked), doorPlan.texts(),
                     productPlan.texts(), "beyond the style: the door's plan with every part of its style the product's"
                             + " is not the product's: " + firstDifference(allProduct.texts(), productPlan.texts())
                             + (against.isEmpty() ? "" : "; " + against));
         }
         // (a): the door's own parts the product's, its edition and rows the door's
-        boolean edition = plannedOrRefused(door, runtime, doorOptions, style, Set.copyOf(own)).json()
+        boolean edition = plannedOrRefused(door, runtime, doorOptions, style, with(base, own)).json()
                 .equals(doorPlan.json());
-        boolean rowsNeeded = !plannedOrRefused(door, runtime, doorOptions, style, Set.of(ROWS)).json()
+        boolean rowsNeeded = !plannedOrRefused(door, runtime, doorOptions, style, with(base, List.of(ROWS))).json()
                 .equals(doorPlan.json());
         if (edition) {
-            List<String> explanations = new ArrayList<>(List.of(EDITION));
+            List<String> explanations = new ArrayList<>(accepted);
+            explanations.add(EDITION);
             if (rowsNeeded) {
                 // every row and unchecked kind the plan asked, not only those the difference needs
                 explanations.addAll(observed.asked);
@@ -245,13 +305,14 @@ public final class DoorParity {
                     productPlan.texts(), against);
         }
         // each part whose product answer alone moves the door's plan
-        List<String> moving = new ArrayList<>();
+        List<String> moving = new ArrayList<>(accepted);
         for (String part : own) {
-            if (!plannedOrRefused(door, runtime, doorOptions, style, Set.of(part)).json().equals(doorPlan.json())) {
+            if (!plannedOrRefused(door, runtime, doorOptions, style, with(base, List.of(part))).json()
+                    .equals(doorPlan.json())) {
                 moving.add(part);
             }
         }
-        if (!plannedOrRefused(door, runtime, doorOptions, style, Set.of(EDITION, ROWS)).json()
+        if (!plannedOrRefused(door, runtime, doorOptions, style, with(base, List.of(EDITION, ROWS))).json()
                 .equals(doorPlan.json())) {
             moving.add(EDITION);
         }
@@ -262,6 +323,20 @@ public final class DoorParity {
         return new Result(test, fewer ? Verdict.FEWER : Verdict.UNEXPLAINED, moving, doorPlan.texts(),
                 productPlan.texts(), (fewer ? "" : "the style's own parts write it")
                         + (against.isEmpty() ? "" : (fewer ? "" : "; ") + against));
+    }
+
+    /** {@code first} then {@code then}, as a set in that order. */
+    private static Set<String> with(java.util.Collection<String> first, java.util.Collection<String> then) {
+        Set<String> out = new java.util.LinkedHashSet<>(first);
+        out.addAll(then);
+        return out;
+    }
+
+    /** {@code accepted} then {@code asked}, as the explanations' list. */
+    private static List<String> with(List<String> accepted, Set<String> asked) {
+        List<String> out = new ArrayList<>(accepted);
+        out.addAll(asked);
+        return out;
     }
 
     /** The parts of a door's style: its dialect, its graph keys' spelling, its judging of upstream's SQL text, its trace
@@ -355,9 +430,35 @@ public final class DoorParity {
             this.product = product;
         }
 
+        /** The databases whose dialect the plan asked for. */
+        final Set<DatabaseType> dialects = java.util.EnumSet.noneOf(DatabaseType.class);
+
         @Override
         public SqlDialect dialect(DatabaseType type) {
+            dialects.add(type);
             return product.contains(DIALECT) ? PlanStyle.PRODUCT.dialect(type) : base.dialect(type);
+        }
+
+        /** Whether each dialect the plan asked for is the product's own but for the accepted overrides
+         *  ({@link #ACCEPTED_DIALECT_OVERRIDES}): its class the product dialect's own subclass, declaring no other
+         *  method. */
+        boolean dialectsAccepted() {
+            if (dialects.isEmpty()) {
+                return false;
+            }
+            for (DatabaseType type : dialects) {
+                Class<?> door = base.dialect(type).getClass();
+                if (door.getSuperclass() != PlanStyle.PRODUCT.dialect(type).getClass()) {
+                    return false;
+                }
+                for (java.lang.reflect.Method m : door.getDeclaredMethods()) {
+                    if (!m.isSynthetic() && !m.getName().startsWith("lambda$")
+                            && !ACCEPTED_DIALECT_OVERRIDES.contains(m.getName())) {
+                        return false;
+                    }
+                }
+            }
+            return true;
         }
 
         @Override

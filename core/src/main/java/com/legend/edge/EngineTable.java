@@ -275,6 +275,16 @@ final class EngineTable implements EditionTable, Edition {
         if (cell != null) {
             return cell;
         }
+        // a filter's EXISTS as a join to the distinct keys and parseDecimal's DECIMAL(5, 2): every door's, on every
+        // database and on both sides of the stamp (UpstreamStatementRows; step 8's round 2, R2: until then the edge's
+        // lowering forms)
+        NamedRule statement = UpstreamStatementRows.exists(call);
+        if (statement == null) {
+            statement = UpstreamStatementRows.parseDecimal(call);
+        }
+        if (statement != null) {
+            return statement;
+        }
         if (call.outsideStore()) {
             return null;
         }

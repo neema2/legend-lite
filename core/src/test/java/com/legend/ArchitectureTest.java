@@ -1022,11 +1022,15 @@ final class ArchitectureTest {
             // 2026-11-19: A2 of the compatibility program, stage A ratified by the user 2026-11-19: legend-engine's
             // statement shape, EngineShape, deleted with its SQL text, CP-4) (a guard moving down only: approved by the
             // user 2026-11-19 ~20:45 ("Approved to move guards down"))
-            // the product's building blocks the edge's forms compose with (2026-11-18, the lens audit's item 1 and the
-            // orchestrator's ruling on L6: a two-form kind holds types only, the product hands its statement and sites,
-            // never upstream's composition; legend-engine's one-object-bare fold is the edge's own code): the
-            // statement's EXISTS sites
-            "lowering.ExistsSites#alias()", "com.legend.edge.EdgeLoweringForms",
+            // (lowering.ExistsSites#alias() from EdgeLoweringForms, the statement's EXISTS sites the edge's exists form
+            // composed with, 2026-11-18: gone 2026-12-01 with step 8's round 2, R2 -- a filter's EXISTS as a join is a
+            // row of every door's table, NamedRule.EXISTS_AS_A_JOIN_TO_THE_DISTINCT_KEYS, and the Lowerer writes it)
+            // 2026-12-01, step 8's round 2, R2 (the user's ruling that day: "A10's meaning findings as rows of the door's
+            // table"): a filter's EXISTS as a join to the distinct keys and parseDecimal's DECIMAL(5, 2), until then two
+            // forms of the edge's lowering (EdgeLoweringForms), named in ONE class of the edge that every door's table
+            // reads (edge.UpstreamStatementRows, as UpstreamTies and EmptyCellTexts are read)
+            "lowering.NamedRule#EXISTS_AS_A_JOIN_TO_THE_DISTINCT_KEYS", "com.legend.edge.UpstreamStatementRows",
+            "lowering.NamedRule#TEXT_CAST_TO_DECIMAL_FIVE_TWO", "com.legend.edge.UpstreamStatementRows",
             // the rules an edition's table may name (2026-11-26, the edition program's step 5): legend-engine's
             // door's table reads each constant it maps a call to -- data, a name of a rule the lowering holds
             // (lowering.NamedRules); anEditionsTableAloneNamesARule keeps every other namer out
@@ -1071,9 +1075,9 @@ final class ArchitectureTest {
             // step 6B's slice 7 -- a compatibility door's comparison is a function of its own, builtin.Comparisons,
             // with its own rule in the lowering, and the doors' tables name no rule for a comparison)
             "lowering.NamedRule#SORT_TIES_AS_WRITTEN", "com.legend.edge.UpstreamTies",
-            // ExistsSites#zones() -> #keysWhere() (2026-11-18, F's L10 61e5205d1: the WHERE merges' key-subselect writer in
-            // place of the resolver zones, legend-engine's zone order the edge's EngineWhereZones; the same entry, renamed)
-            "lowering.ExistsSites#keysWhere()", "com.legend.edge.EdgeLoweringForms",
+            // (lowering.ExistsSites#keysWhere() from EdgeLoweringForms, 2026-11-18, F's L10: gone 2026-12-01 with
+            // ExistsSites, step 8's round 2, R2; legend-engine's zone order is still the edge's EngineWhereZones, which the
+            // Lowerer's exists join reads through the door's WHERE merges)
             // (lowering.SubselectPrune#prune(SqlQuery, boolean) from EdgeLoweringForms: gone 2026-11-25 with the edition
             // program's dead two-form choices -- computedPruning was identical in both forms and is deleted, the
             // product's pruning written in the Lowerer; a shrink)

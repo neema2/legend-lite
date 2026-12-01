@@ -36,24 +36,10 @@ public final class ProductLoweringForms implements LoweringForms {
 
 
 
-    /** An exact decimal at the product's Decimal precision ({@code PureSql.type(DECIMAL)}). */
-    @Override
-    public SqlExpr parsedDecimal(SqlExpr text) {
-        return new SqlExpr.Cast(text, PureSql.type(com.legend.compiler.element.type.Type.Primitive.DECIMAL),
-                SqlExpr.Reason.USER);
-    }
-
     /** The text as written, read as JSON. */
     @Override
     public SqlExpr parsedJson(SqlExpr text) {
         return new SqlExpr.Cast(text, com.legend.sql.SqlType.Scalar.JSON, SqlExpr.Reason.CARRIER);
-    }
-
-    /** The correlated EXISTS as lowered, the leanest SQL with the same answer (the edge audit's J19 (a), 2026-11-18,
-     *  register S367): a dialect that cannot correlate one decomposes it at render (ClickHouse). */
-    @Override
-    public SqlSelect existsJoin(SqlSelect filtered, ExistsSites sites) {
-        return filtered;
     }
 
     /** THE REFUSAL of legend-engine's result envelope (Phase 6's B5, 2026-11-17, the orchestrator's ruling): by name,
@@ -70,7 +56,7 @@ public final class ProductLoweringForms implements LoweringForms {
 
 
     /** Each predicate appended, no zones kept (L10): conjunct order is no answer's, and the product's EXISTS is lowered
-     *  as it is ({@link #existsJoin}). */
+     *  as it is (its table names no {@code NamedRule.EXISTS_AS_A_JOIN_TO_THE_DISTINCT_KEYS}). */
     @Override
     public WhereZones whereZones() {
         return APPENDED;

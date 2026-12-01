@@ -2025,16 +2025,11 @@ final class Scalars {
                     return new SqlExpr.Cast(in, new SqlType.Decimal(
                             (int) p.value(), (int) s.value()), SqlExpr.Reason.USER);
                 }
-                if (args.get(0) instanceof SqlExpr.StringLit lit) {
-                    String clean = lit.value().replaceAll("[dD]$", "");
-                    return new SqlExpr.Cast(new SqlExpr.StringLit(clean),
-                            new SqlType.Decimal(38, literalScale(clean)), SqlExpr.Reason.USER);
-                }
-                // NON-LITERAL (column) argument: the scale of the string is runtime data SQL cannot carry -- the style's
-                // form (the audit's J1, RULED by the user 2026-11-17): the product's an exact decimal at its Decimal's
-                // precision, legend-engine's H2 its hardcoded decimal(5, 2) (the edge's)
-                return styled.forms().parsedDecimal(
-                        SqlExpr.Call.of(SqlFn.RTRIM, args.get(0), new SqlExpr.StringLit("dD")));
+                // NON-LITERAL (column) argument: the scale of the string is runtime data SQL cannot carry -- an exact
+                // decimal at the product's Decimal precision (the audit's J1, RULED by the user 2026-11-17; a door's
+                // table may name legend-engine's fixed DECIMAL(5, 2), NamedRule.TEXT_CAST_TO_DECIMAL_FIVE_TWO)
+                return parsedDecimalOfOne(args.get(0),
+                        PureSql.type(com.legend.compiler.element.type.Type.Primitive.DECIMAL));
             });
         }
         castFamily(Type.Primitive.BOOLEAN, Pure.AT_STRING_PARSE_BOOLEAN);
@@ -2348,6 +2343,19 @@ final class Scalars {
                 ? texts.elements() : null;
     }
 
+    /** {@code parseDecimal} of one argument: a written text read at its own digits' scale, anything else its trailing
+     *  {@code d} or {@code D} trimmed and read as {@code type} (the product's Decimal, or the rule a door's table names,
+     *  {@link NamedRule#TEXT_CAST_TO_DECIMAL_FIVE_TWO}). */
+    static SqlExpr parsedDecimalOfOne(SqlExpr text, SqlType type) {
+        if (text instanceof SqlExpr.StringLit lit) {
+            String clean = lit.value().replaceAll("[dD]$", "");
+            return new SqlExpr.Cast(new SqlExpr.StringLit(clean),
+                    new SqlType.Decimal(38, literalScale(clean)), SqlExpr.Reason.USER);
+        }
+        return new SqlExpr.Cast(SqlExpr.Call.of(SqlFn.RTRIM, text, new SqlExpr.StringLit("dD")), type,
+                SqlExpr.Reason.USER);
+    }
+
     /** The product's join of a row's cells: each cell's text ({@link SqlFn#CELL_TEXT}, an empty cell skipped), the
      *  call's other arguments as written. */
     private static SqlExpr rowCellsJoined(List<SqlExpr> cells, List<SqlExpr> args) {
@@ -2379,7 +2387,9 @@ final class Scalars {
         // the edition's table (EditionTable): a door's row names another rule of the product's that lowers this call
         // (NamedRule), by the call's stamp; the product's table has no row
         NamedRule named = doorsRule(call, features, styled);
-        if (named != null) {
+        // a row that shapes the statement (a filter's EXISTS as a join) is read where the statement is shaped; as a
+        // scalar the call is its own rule's
+        if (named != null && !NamedRules.shapesTheStatement(named)) {
             com.legend.builtin.DecisionProbe.pick(call.callee().definition(), "SCALAR");
             return NamedRules.lower(named, call, loweredArgs, styled);
         }

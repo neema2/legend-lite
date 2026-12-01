@@ -64,7 +64,7 @@ public final class DoorParityPins {
 
     /** Whether a verdict's bodies are listed. */
     static boolean listed(DoorParity.Verdict v) {
-        return held(v) || v == DoorParity.Verdict.EXPLAINED;
+        return held(v) || v == DoorParity.Verdict.EXPLAINED || v == DoorParity.Verdict.ACCEPTED;
     }
 
     /** The held lines of {@code lines}: a held verdict's test, verdict and parts. */
@@ -105,8 +105,8 @@ public final class DoorParityPins {
                 lines.add(r.line());
             }
         }
-        return "# DoorParity's pins (A10 of step 8): the counts, then each EXPLAINED body with what explains it and each"
-                + " held body (FEWER, STAMPS, UNEXPLAINED, OBSERVER_MOVED) with the parts that account for it; the"
+        return "# DoorParity's pins (A10 of step 8): the counts, then each EXPLAINED or ACCEPTED body with what explains it and"
+                + " each held body (FEWER, STAMPS, UNEXPLAINED, OBSERVER_MOVED) with the parts that account for it; the"
                 + " refusals' counts are ceilings\n# " + why + "\n#" + summary(results) + "\n"
                 + String.join("\n", lines) + "\n";
     }

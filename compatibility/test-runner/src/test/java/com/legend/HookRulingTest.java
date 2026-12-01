@@ -112,10 +112,6 @@ class HookRulingTest {
         assertTrue(com.legend.compat.HarnessText.ENGINE_TESTS.answers(engineText));
     }
 
-    private static final String SITES = "2026-11-18: LoweringForms.existsJoin's argument type: the lowering's alias"
-            + " minter and each conjunct's resolver zones, filled by the product and read only by the edge's form that"
-            + " writes legend-engine's EXISTS join (the parts' ruling, orchestrator, 2026-11-18)";
-
     /** THE HOOK ENTRIES (the orchestrator's ruling of 2026-11-18, (6)): a product method that differs only by taking a
      *  hook type -- a PlanStyle or a facet -- and runs the product's own pipeline with it is the designed hook entry, not
      *  edge work in the product (EdgeOnlyMembersTest reads this list; its members are not counted). Each checked to hold
@@ -125,18 +121,15 @@ class HookRulingTest {
                     "2026-11-18: a hook entry -- the product's own pipeline handed a PlanStyle, no legend-engine logic in its body (the orchestrator's ruling (6))"),
             Map.entry("com.legend.TypedQuery#projectPlan(java.lang.String, com.legend.database.PlanStyle)",
                     "2026-11-18: a hook entry -- the product's own pipeline handed a PlanStyle, no legend-engine logic in its body (the orchestrator's ruling (6))"),
+            // (the ResultEnvelopes facet's argument types, lowering.EnvelopeParts and RelationParts, HOOK_ENTRIES by the
+            // orchestrator's ruling of 2026-11-18: gone 2026-11-30 with the facet, part B's B8a; a shrink)
+            // (lowering.ExistsSites#alias() and #keysWhere(), the statement's sites the LoweringForms two-form kind's
+            // existsJoin took, 2026-11-18: gone 2026-12-01 with the form, step 8's round 2, R2 -- a filter's EXISTS as a
+            // join is a row of every door's table, NamedRule.EXISTS_AS_A_JOIN_TO_THE_DISTINCT_KEYS; a shrink)
             // the orchestrator's ruling on E-SQL's five (2026-11-18): a hook's own result type, constructed only by the
             // edge, is not a finding -- the product answers none (PlanStyle.traceCell())
             Map.entry("com.legend.database.PlanStyle$TraceCell#<init>(java.lang.String, java.lang.String)",
-                    "2026-11-18: a hook type -- PlanStyle.traceCell()'s result, constructed by the edge's styles alone (the orchestrator's ruling on E-SQL's five)"),
-            // (the ResultEnvelopes facet's argument types, lowering.EnvelopeParts and RelationParts, HOOK_ENTRIES by the
-            // orchestrator's ruling of 2026-11-18: gone 2026-11-30 with the facet, part B's B8a; a shrink)
-            // E-SQL's fold move (612b194708, 2026-11-18, the lens audit's item 1): the statement's sites, the argument
-            // type of the LoweringForms two-form kind's existsJoin, beside it -- the parts' case (filed here by the GUARD
-            // stream on that ruling, in place of the READ_API rows the branch proposed)
-            Map.entry("com.legend.lowering.ExistsSites#alias()", SITES),
-            // ExistsSites#zones() -> #keysWhere() (2026-11-18, F's L10 61e5205d1: the same argument type's accessor, renamed)
-            Map.entry("com.legend.lowering.ExistsSites#keysWhere()", SITES));
+                    "2026-11-18: a hook type -- PlanStyle.traceCell()'s result, constructed by the edge's styles alone (the orchestrator's ruling on E-SQL's five)"));
 
     /** The hooks: PlanStyle, the facet kinds and the two-form kinds. */
     static List<Class<?>> hooks() {
@@ -220,13 +213,12 @@ class HookRulingTest {
         }
     }
 
-    /** The argument-type shape is tight: the forms' sites are admitted, a general type in a hook's signature is not
-     *  (the result-envelope facet's parts, admitted here too: gone 2026-11-30 with the facet, part B's B8a). */
+    /** The argument-type shape is tight: a general type in a hook's signature is not admitted (the forms' sites,
+     *  lowering.ExistsSites, admitted here until 2026-12-01: gone with the exists form, step 8's round 2, R2; the
+     *  result-envelope facet's parts, gone 2026-11-30 with the facet, part B's B8a). */
     @Test
     void aHooksArgumentTypesAreThoseBesideIt() {
         Set<Class<?>> args = hookArgumentTypes(hooks());
-        org.junit.jupiter.api.Assertions.assertTrue(args.contains(com.legend.lowering.ExistsSites.class),
-                "the forms' sites: " + args);
         org.junit.jupiter.api.Assertions.assertFalse(args.contains(com.legend.compiler.element.type.Type.class)
                 || args.contains(String.class) || args.contains(com.legend.sql.SqlExpr.class), "a general type is no"
                 + " hook argument type: " + args);
