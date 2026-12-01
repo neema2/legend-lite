@@ -699,6 +699,34 @@ class UpstreamPrintsTest {
     }
 
     @Test
+    @DisplayName("a literal's print reached through the spelled list it is picked from ([lit]->toOne(), at, first,"
+            + " last, through a let) is written at the door in legend-pure's text, nothing fetched: no printed side is"
+            + " left whose operand the compiler answers (the burn-down list's G6)")
+    void aLiteralsPrintThroughTheListItIsPickedFrom() throws Exception {
+        com.legend.compiler.element.ModelContext ctx = ctx();
+        List<String> bodies = List.of(
+                "|assertEquals('1.5', [1.5]->toOne()->toString());",
+                "|assertEquals('2.5', [1.5, 2.5]->at(1)->toString());",
+                "|assertEquals('1.5', [1.5, 2.5]->first()->toOne()->toString());",
+                "|assertEquals('2.5', [1.5, 2.5]->last()->toOne()->toString());",
+                "|assertEquals('-1.5', [-1.5]->toOne()->toString());",
+                "|let x = [1.5, 2.5]; assertEquals('1.5', $x->at(0)->toString());",
+                // legend-pure's text, not lite's: a literal below 10^-3
+                "|assertEquals('0.0000001', [1.0E-7]->toOne()->toString());",
+                // a Decimal's at the scale it is written (G5)
+                "|assertEquals('1.50', [1.50D]->toOne()->toString());");
+        try (java.sql.Connection c = com.legend.testbackend.TestBackends.platform().open()) {
+            for (String body : bodies) {
+                com.legend.TypedQuery marked = UpstreamPrints.marked(typed(ctx, body));
+                assertTrue(printedNodes(marked).isEmpty(), body + ": written at the door, nothing fetched");
+                run(marked, c);
+            }
+            assertThrows(com.legend.error.AssertFailed.class, () -> run(UpstreamPrints.marked(typed(ctx,
+                    "|assertEquals('1.50', [1.5]->toOne()->toString());")), c));
+        }
+    }
+
+    @Test
     @DisplayName("a body that writes is marked like any other: nothing is read twice, so nothing has to be guarded")
     void aBodyThatWritesIsNoException() {
         // (until 2026-11-28 the read before the body skipped a body that writes: its second reading could see what

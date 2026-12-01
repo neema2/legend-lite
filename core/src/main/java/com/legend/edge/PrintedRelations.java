@@ -325,30 +325,72 @@ public final class PrintedRelations {
     }
 
     /** The double a Float literal is, or null: the literal itself, or the literal under a unary minus (Pure writes
-     *  {@code -1.5} as {@code minus(1.5)}). */
-    private static @com.legend.base.Nullable Double floatLiteral(TypedSpec e) {
-        if (e instanceof com.legend.compiler.spec.typed.TypedCFloat literal) {
+     *  {@code -1.5} as {@code minus(1.5)}), where {@code e} stands or as it is picked from a spelled list
+     *  ({@link #picked}). */
+    private static @com.legend.base.Nullable Double floatLiteral(TypedSpec e, List<TypedSpec> lets) {
+        TypedSpec n = picked(e, lets);
+        if (n instanceof com.legend.compiler.spec.typed.TypedCFloat literal) {
             return literal.value();
         }
-        if (e instanceof TypedNativeCall minus && com.legend.builtin.Pure.AT_MATH_MINUS.contains(minus.callee().id())
+        if (n instanceof TypedNativeCall minus && com.legend.builtin.Pure.AT_MATH_MINUS.contains(minus.callee().id())
                 && minus.args().size() == 1
-                && minus.args().get(0) instanceof com.legend.compiler.spec.typed.TypedCFloat literal) {
+                && picked(minus.args().get(0), lets) instanceof com.legend.compiler.spec.typed.TypedCFloat literal) {
             return -literal.value();
         }
         return null;
     }
 
-    /** The decimal a Decimal literal is, or null: the literal itself, or the literal under a unary minus. */
-    private static java.math.@com.legend.base.Nullable BigDecimal decimalLiteral(TypedSpec e) {
-        if (e instanceof com.legend.compiler.spec.typed.TypedCDecimal literal) {
+    /** The decimal a Decimal literal is, or null: the literal itself, or the literal under a unary minus, where
+     *  {@code e} stands or as it is picked from a spelled list ({@link #picked}). */
+    private static java.math.@com.legend.base.Nullable BigDecimal decimalLiteral(TypedSpec e, List<TypedSpec> lets) {
+        TypedSpec n = picked(e, lets);
+        if (n instanceof com.legend.compiler.spec.typed.TypedCDecimal literal) {
             return literal.value();
         }
-        if (e instanceof TypedNativeCall minus && com.legend.builtin.Pure.AT_MATH_MINUS.contains(minus.callee().id())
+        if (n instanceof TypedNativeCall minus && com.legend.builtin.Pure.AT_MATH_MINUS.contains(minus.callee().id())
                 && minus.args().size() == 1
-                && minus.args().get(0) instanceof com.legend.compiler.spec.typed.TypedCDecimal literal) {
+                && picked(minus.args().get(0), lets) instanceof com.legend.compiler.spec.typed.TypedCDecimal literal) {
             return literal.value().negate();
         }
         return null;
+    }
+
+    /** {@code e} where it stands, or the element it picks from a list the program SPELLED: through the lets it is bound
+     *  to, a list of one, and {@code toOne}, {@code first}, {@code last} or {@code at} with a written position over a
+     *  spelled list (a value is a list of one) -- the picks the compiler folds before the lowering reads them
+     *  ({@code compiler.spec.LiteralUnroll}, "list shape over a spelled list"), each handing an element on as it is.
+     *  So a literal's print reached through one ({@code [1.5]->toOne()->toString()}) is written at the door, where it
+     *  was marked as a printed side whose operand the planner then found folded to the literal, nothing to fetch (the
+     *  burn-down list of step 8, G6). Nothing is computed: a pick the compiler does not fold is {@code e} itself. */
+    private static TypedSpec picked(TypedSpec e, List<TypedSpec> lets) {
+        TypedSpec n = com.legend.compiler.spec.typed.Lets.bound(e, lets);
+        if (n instanceof com.legend.compiler.spec.typed.TypedCollection list) {
+            return list.elements().size() == 1 ? picked(list.elements().get(0), lets) : n;
+        }
+        if (!(n instanceof TypedNativeCall c) || c.args().isEmpty()) {
+            return n;
+        }
+        TypedSpec source = com.legend.compiler.spec.typed.Lets.bound(c.args().get(0), lets);
+        List<TypedSpec> elements = source instanceof com.legend.compiler.spec.typed.TypedCollection list
+                ? list.elements() : List.of(source);
+        if (elements.isEmpty() || elements.stream().anyMatch(com.legend.compiler.spec.typed.TypedCollection.class::isInstance)) {
+            // (a nested list flattens: its positions are not its elements')
+            return n;
+        }
+        com.legend.model.FunctionId id = c.callee().id();
+        if (com.legend.builtin.Pure.AT_MULTIPLICITY_TO_ONE.contains(id) && elements.size() == 1
+                || com.legend.builtin.Pure.AT_COLLECTION_FIRST.contains(id) && c.args().size() == 1) {
+            return picked(elements.get(0), lets);
+        }
+        if (com.legend.builtin.Pure.AT_COLLECTION_LAST.contains(id) && c.args().size() == 1) {
+            return picked(elements.get(elements.size() - 1), lets);
+        }
+        if (com.legend.builtin.Pure.AT_COLLECTION_AT.contains(id) && c.args().size() == 2
+                && c.args().get(1) instanceof com.legend.compiler.spec.typed.TypedCInteger k
+                && k.big().signum() >= 0 && k.big().compareTo(java.math.BigInteger.valueOf(elements.size())) < 0) {
+            return picked(elements.get(k.big().intValue()), lets);
+        }
+        return n;
     }
 
     /** Whether a date the program SPELLED may be {@code e}'s value when the lowering reads it. The compiler folds
@@ -661,7 +703,7 @@ public final class PrintedRelations {
                     // stands or through the let it is bound to, so no database parses the literal and hands a double
                     // back for it (the independent audit of slice 2, 2026-11-26: a lane's one-digit-off parse of a
                     // literal reached the text; a computed value is the database's to compute)
-                    Double literal = floatLiteral(com.legend.compiler.spec.typed.Lets.bound(operand, lets));
+                    Double literal = floatLiteral(operand, lets);
                     return new Printed(operand, PureRelationTextWriter.Form.VALUE,
                             literal == null ? null : PureValueText.pureFloat(literal));
                 }
@@ -673,7 +715,7 @@ public final class PrintedRelations {
                 // which is another text (1.50D)
                 if (!representation && (type == com.legend.compiler.element.type.Type.Primitive.DECIMAL
                         || type instanceof com.legend.compiler.element.type.Type.PrecisionDecimal)) {
-                    java.math.BigDecimal literal = decimalLiteral(com.legend.compiler.spec.typed.Lets.bound(operand, lets));
+                    java.math.BigDecimal literal = decimalLiteral(operand, lets);
                     return new Printed(operand, PureRelationTextWriter.Form.VALUE,
                             literal == null ? null : literal.toPlainString());
                 }
