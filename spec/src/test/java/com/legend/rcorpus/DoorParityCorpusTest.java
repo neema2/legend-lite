@@ -36,8 +36,8 @@ class DoorParityCorpusTest {
     /** Every corpus body compared. */
     static List<DoorParity.Result> measure() throws IOException {
         MinimalCorpus corpus = new MinimalCorpus();
-        com.legend.ExecuteOptions door = options().withStyle(com.legend.edge.PureText.ENGINE_TESTS);
-        com.legend.ExecuteOptions product = options();
+        com.legend.testdoor.ExecuteOptions door = options().withStyle(com.legend.edge.PureText.ENGINE_TESTS);
+        com.legend.testdoor.ExecuteOptions product = options();
         List<DoorParity.Result> out = new ArrayList<>();
         String only = System.getProperty("doorparity.only");
         for (com.legend.test.PureTests.TestCase t : corpus.tests()) {
@@ -48,7 +48,7 @@ class DoorParityCorpusTest {
             com.legend.TypedQuery own;
             try {
                 var resolved = Compiler.resolveQuery(List.copyOf(t.fn().body()), t.imports(), corpus.context());
-                admitted = com.legend.edge.UpstreamPrints.marked(com.legend.edge.UpstreamTestBodies.admitted(
+                admitted = com.legend.compat.UpstreamPrints.marked(com.legend.compat.UpstreamTestBodies.admitted(
                         Compiler.queryResolved(corpus.context(), resolved)));
                 own = Compiler.queryResolved(corpus.context(), resolved);
                 admitted.body();
@@ -67,8 +67,8 @@ class DoorParityCorpusTest {
      *  {@code NoEdge.NONE}, as {@link LeanSqlCorpusTest} plans: the corpus's runner carries the compatibility edge
      *  ({@code MinimalCorpus}'s options, {@code CompatEdge}), which hears a run's appeals and plans no statement the
      *  proof compares (its appeal legs are the plan's extensions, uncompared: {@code DoorParity.UNCOMPARED}). */
-    private static com.legend.ExecuteOptions options() {
-        return new com.legend.ExecuteOptions(com.legend.testexecutionplan.NoEdge.NONE,
+    private static com.legend.testdoor.ExecuteOptions options() {
+        return new com.legend.testdoor.ExecuteOptions(com.legend.testexecutionplan.NoEdge.NONE,
                 com.legend.executionplan.DataStores.resources(Corpus.RELATIONAL.getParent().getParent()),
                 java.util.Set.of()).withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.HOST);
     }

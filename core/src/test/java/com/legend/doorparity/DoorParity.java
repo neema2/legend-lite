@@ -3,8 +3,8 @@
 
 package com.legend.doorparity;
 
-import com.legend.ExecuteOptions;
-import com.legend.TestExecution;
+import com.legend.testdoor.ExecuteOptions;
+import com.legend.testdoor.TestExecution;
 import com.legend.TypedQuery;
 import com.legend.base.Nullable;
 import com.legend.compiler.spec.typed.TypedNativeCall;
@@ -394,8 +394,10 @@ public final class DoorParity {
         }
 
         @Override
-        public boolean judgesEngineText() {
-            return product.contains(ENGINE_TEXT) ? PlanStyle.PRODUCT.judgesEngineText() : base.judgesEngineText();
+        public boolean answers(Class<?> kind) {
+            // the style's answer to a facet only some styles answer (step 9's S7: whether it judges legend-engine's
+            // text, until then judgesEngineText): one part, ENGINE_TEXT, as it was
+            return product.contains(ENGINE_TEXT) ? PlanStyle.PRODUCT.answers(kind) : base.answers(kind);
         }
 
         @Override

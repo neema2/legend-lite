@@ -3243,6 +3243,8 @@ legend_java_library(
     srcs = glob(["src/test/java/com/legend/doorparity/*.java"]),
     deps = [
         ":core",
+        # the test door, its options and the test plan (step 9 moved them out of the core, 2026-11-30)
+        "//test-runner:test_runner",
         "//json",
         "@maven_test//:org_junit_jupiter_junit_jupiter_api",
     ],
@@ -3260,6 +3262,7 @@ junit_test(
         ":core",
         ":door_parity_lib",
         ":test_backends",
+        "//test-runner:test_runner",
         "//json",
         "@maven_test//:org_junit_jupiter_junit_jupiter_api",
     ],

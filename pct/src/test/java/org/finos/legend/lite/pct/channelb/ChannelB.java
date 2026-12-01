@@ -341,18 +341,18 @@ public final class ChannelB {
      *  under lite's own setting with nothing read yet ({@code door} false): A10's two halves. */
     static com.legend.TypedQuery typedAt(ModelContext ctx, ValueSpecification resolved, boolean door) {
         com.legend.TypedQuery typed = com.legend.Compiler.queryResolved(ctx, resolved);
-        return door ? com.legend.edge.UpstreamPrints.marked(com.legend.edge.UpstreamTestBodies.admittedForPure(typed))
+        return door ? com.legend.compat.UpstreamPrints.marked(com.legend.compat.UpstreamTestBodies.admittedForPure(typed))
                 : typed;
     }
 
     /** Channel B's options under the compatibility rules (legend-pure's door) and the same with the product's style
      *  and no edge (A10's product half): the host judge both. */
-    static com.legend.ExecuteOptions doorOptions() {
+    static com.legend.testdoor.ExecuteOptions doorOptions() {
         return COMPAT_OPTIONS;
     }
 
-    static com.legend.ExecuteOptions productOptions() {
-        return com.legend.ExecuteOptions.NONE
+    static com.legend.testdoor.ExecuteOptions productOptions() {
+        return com.legend.testdoor.ExecuteOptions.NONE
                 .withOptions(java.util.Set.of(com.legend.platform.PlanOption.DETERMINISTIC_AS_OF))
                 .withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.HOST);
     }

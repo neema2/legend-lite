@@ -4,7 +4,7 @@
 package com.legend.doorparitycanary;
 
 import com.legend.Compiler;
-import com.legend.ExecuteOptions;
+import com.legend.testdoor.ExecuteOptions;
 import com.legend.TypedQuery;
 import com.legend.base.Nullable;
 import com.legend.compiler.spec.typed.TypedNativeCall;
@@ -120,8 +120,8 @@ class DoorParityCanaryTest {
         }
 
         @Override
-        public boolean judgesEngineText() {
-            return PlanStyle.PRODUCT.judgesEngineText();
+        public boolean answers(Class<?> kind) {
+            return PlanStyle.PRODUCT.answers(kind);
         }
 
         @Override
