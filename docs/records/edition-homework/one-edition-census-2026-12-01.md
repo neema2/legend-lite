@@ -202,10 +202,16 @@ Blocking nothing until E-3; asked now so the design is settled before the slices
   site once, shrink-only; `SystemEditionReadsLedgerTest` adds the test runner's and compatibility's rows over the whole
   system. Measured on `main` at `ffe5acf73`: 107 kinds of read (150 call sites) in the core and its edge, 25 (28) in the
   test runner and compatibility. The three guard targets green.
-- **E-2, written, being built and measured (2026-12-01, `d2226d553`):** `compiler.spec.edition.Edition` is the one value a door hands the
-  type-checker for meaning (`TypedQuery.inEdition`, `Compiler.compileErrors`, `SpecCompiler`); `EditionRules` is the one
-  place it is read and holds the two rows that existed (what a comparison across types is; which function a comparison
-  is). `TypedQuery.comparing(CrossTypeRule)` and `CrossTypeRule.Comparing` are deleted; legend-pure's and
-  legend-engine's comparison answers moved from the edge into the edition's package; the planner's style says the
-  edition its code is typed in (`typedIn`), compared by `PlanEnv.refuseAnothersEdition` until E-9. No answer changes by
-  design: each door's edition maps to the setting it handed before.
+- **E-2, done (2026-12-01, `d2226d553` to `c28a19606`):** `compiler.spec.edition.Edition` is the one value a door
+  hands the type-checker for meaning (`TypedQuery.inEdition`, `Compiler.compileErrors`, `SpecCompiler`); `EditionRules`
+  is where the type-checker reads it and holds the two rows that existed (what a comparison across types is: lite's
+  setting, legend-pure's, moved from the edge, and legend-engine's, which is `CrossTypeRule.AS_WRITTEN`; which
+  function a comparison is). `TypedQuery.comparing(CrossTypeRule)`, `CrossTypeRule.Comparing` and the edge's two
+  settings are deleted; a reading with no compile check is `TypedQuery.unchecked()`. One reader after the
+  type-checker remains, the planner's check that a query is typed in the edition of the style it is planned in
+  (`PlanEnv.refuseAnothersEdition`, until E-9). The ledger: 150 to 140 call sites in the core (the settings' reads
+  gone, a door naming its edition come), 28 to 25 in the test runner and compatibility; the core's contract with the
+  test runner 1,361 to 1,360. An independent review found no behaviour change and no missed caller; its should-fixes
+  are in. Checked: the three guard targets, the core's, the edge's, the test runner's and compatibility's suites (38
+  targets), PCT on DuckDB (five suites) and the relational corpus on DuckDB (verdict 0, rosters unchanged): no answer
+  moved.
