@@ -1,5 +1,5 @@
 # DoorParity's pins (A10 of step 8): the counts, then each EXPLAINED body with what explains it and each held body (FEWER, STAMPS, UNEXPLAINED, OBSERVER_MOVED) with the parts that account for it; the refusals' counts are ceilings
-# 2026-12-01: A10's pins re-measured after the independent audit's fixes (the whole plan compared but its appeal fields and the lane's session settings, the edition rule in no order, FEWER and STAMPS held with their parts, the refusals' ceilings)
+# 2026-12-01: A10's pins measured on step 9's tree (claude/step8-part-b-s9 074ab63ea merged into claude/step8-a10)
 #bodies=1249	IDENTICAL=1228	FEWER=0	EXPLAINED=8	STAMPS=0	UNEXPLAINED=13	DOOR_REFUSES=0	PRODUCT_REFUSES=0	OBSERVER_MOVED=0
 meta::pure::functions::collection::tests::greatest::testGreatest_Date	EXPLAINED	edition,row:EXTREME_KEEPS_THE_FOLDS_TIE
 meta::pure::functions::collection::tests::greatest::testGreatest_Number	EXPLAINED	edition,row:EXTREME_KEEPS_THE_FOLDS_TIE
