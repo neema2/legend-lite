@@ -791,9 +791,8 @@ legend-engine writes no check for these, so the database answers. Lite raises Pu
   - the trace comment: legend-engine sends none on a statement that reads no table (`select TIMESTAMP'...'`); lite
     sends it on every statement (S455).
 - **Recorded, for the user's word:**
-  - a computed enumeration column's builder: legend-engine writes its type as the enumeration's path and no relational
-    type (and its DuckDB SQL fails); lite writes `String` and `VARCHAR(1024)`, as for an enumeration-mapped property
-    (S456);
+  - a computed enumeration column on DuckDB: legend-engine's SQL fails (`select BUY as "k"`); lite answers the row,
+    as both do on H2 (S464, drafted);
   - a `#TDS` literal relation: legend-engine's pure/v1 refuses it while planning it; lite answers its rows (S457).
   - under `?serializationFormat=ARROW_IPC`, a query with no store is answered in JSON, bare, as legend-engine answers a
     constant whatever the format; a store query's value there is refused by name, where legend-engine streams its

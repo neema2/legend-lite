@@ -333,7 +333,8 @@ public final class PureV1Routes {
         // lite's own plan -- what runs a data: payload, a file: path, a pivot's keys -- reaches a lite host by
         // lite's own routes (the planner's text plan's `plan`, arrowPlan's and jsonPlan's `plan`, the planner
         // protocol's executionPlan)
-        return Json.toCompact(executionPlan(plan, connectionOf(EngineGrammar.records(model), on, target.store())));
+        return Json.toCompact(executionPlan(plan, connectionOf(EngineGrammar.records(model), on, target.store()),
+                HostAnswers.enumerationPropertyReads(query.expression())));
     }
 
     /**
@@ -510,7 +511,8 @@ public final class PureV1Routes {
      * {@code relationalTdsInstantiation} root over one {@code sql} node. Key order is the
      * engine's ({@code _type} first, then alphabetical).
      */
-    static Map<String, Object> executionPlan(QueryPlan plan, Map<String, Object> connection) {
+    static Map<String, Object> executionPlan(QueryPlan plan, Map<String, Object> connection,
+            java.util.Set<String> propertyReads) {
         List<Map<String, Object>> tdsColumns = new ArrayList<>();
         List<Map<String, Object>> resultColumns = new ArrayList<>();
         List<com.legend.compiler.element.type.Type.Column> typed = com.legend.plan.PureSpelling.relationColumns(plan.rootType());
@@ -533,13 +535,24 @@ public final class PureV1Routes {
             // VARCHAR(32) store column's is VARCHAR(1024)), a computed column's by legend-engine's rule for one
             // (PureV1Writer.builderRelational: a String VARCHAR(8192), an Integer BIGINT; the user's ruling of
             // 2026-11-30 on the computed column's type, register S454 until then); the physical type rides resultColumns below
-            col.put("relationalType", keyed ? UpstreamRelationType.relationalSpelling(c.type())
-                    : PureV1Writer.builderRelational(c.type() instanceof com.legend.compiler.element.type.Type.EnumType
-                            ? PureV1Writer.ColumnType.spelledEnumeration(UpstreamRelationType.tdsTypePath(c.type()),
-                                    UpstreamRelationType.relationalSpelling(c.type()))
-                            : PureV1Writer.ColumnType.spelled(UpstreamRelationType.tdsTypePath(c.type()),
-                                    UpstreamRelationType.relationalSpelling(c.type())), store == null));
-            col.put("type", UpstreamRelationType.tdsTypePath(c.type()));
+            // (a computed enumeration's type is its path and it has no relational type, as legend-engine writes it:
+            // PureV1Writer.builderRelational, step 8's burn-down R6)
+            if (keyed) {
+                col.put("relationalType", UpstreamRelationType.relationalSpelling(c.type()));
+                col.put("type", UpstreamRelationType.tdsTypePath(c.type()));
+            } else {
+                PureV1Writer.ColumnType spelled = c.type() instanceof com.legend.compiler.element.type.Type.EnumType
+                        ? PureV1Writer.ColumnType.spelledEnumeration(UpstreamRelationType.tdsTypePath(c.type()),
+                                UpstreamRelationType.relationalSpelling(c.type()),
+                                propertyReads.contains(c.name()) ? null : com.legend.plan.PureSpelling.typePath(c.type()))
+                        : PureV1Writer.ColumnType.spelled(UpstreamRelationType.tdsTypePath(c.type()),
+                                UpstreamRelationType.relationalSpelling(c.type()));
+                String relational = PureV1Writer.builderRelational(spelled, store == null);
+                if (relational != null) {
+                    col.put("relationalType", relational);
+                }
+                col.put("type", PureV1Writer.builderType(spelled, store == null));
+            }
             tdsColumns.add(col);
             Map<String, Object> rc = new LinkedHashMap<>();
             rc.put("dataType", store == null ? "" : com.legend.executionplan.ColumnFacts.store(store));

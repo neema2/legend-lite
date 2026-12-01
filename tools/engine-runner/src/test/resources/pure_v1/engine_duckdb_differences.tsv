@@ -120,7 +120,7 @@ plan.relation.tdsLiteral	differs	status 200/500, -$._type, -$.authDependent, -$.
 activities.relation.extendCopy	differs	$[0].sql
 plan.relation.extendCopy	differs	$.rootExecutionNode.executionNodes[0].connection.authenticationStrategy._type, $.rootExecutionNode.executionNodes[0].sqlQuery, $.rootExecutionNode.resultType.tdsColumns[0].type, $.rootExecutionNode.resultType.tdsColumns[1].type
 activities.cell.enumeration	missing	the runner made no answer of this name
-plan.cell.enumeration	differs	$.rootExecutionNode.executionNodes[0].connection.authenticationStrategy._type, $.rootExecutionNode.executionNodes[0].sqlQuery, -$.rootExecutionNode.resultType.tdsColumns[0].relationalType, $.rootExecutionNode.resultType.tdsColumns[0].type
+plan.cell.enumeration	differs	$.rootExecutionNode.executionNodes[0].connection.authenticationStrategy._type, $.rootExecutionNode.executionNodes[0].sqlQuery
 activities.cell.floatNaN	differs	$[0].sql
 plan.cell.floatNaN	differs	$.rootExecutionNode.executionNodes[0].connection.authenticationStrategy._type, $.rootExecutionNode.executionNodes[0].sqlQuery
 activities.cell.floatInfinity	differs	$[0].sql

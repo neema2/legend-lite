@@ -43,7 +43,8 @@ public final class PureV1Writer implements ResultSink {
     /** A column's type as the engine's TDS builder spells it ({@code type}, {@code relationalType}), or why the engine
      *  has no spelling of it ({@code refusal}, raised where the column is answered). */
     public record ColumnType(@com.legend.base.Nullable String type, @com.legend.base.Nullable String relationalType,
-            @com.legend.base.Nullable String refusal, boolean enumeration) {
+            @com.legend.base.Nullable String refusal, boolean enumeration,
+            @com.legend.base.Nullable String enumerationPath) {
         public ColumnType {
             if ((refusal == null) == (type == null || relationalType == null)) {
                 throw new IllegalArgumentException("a column type is its two spellings or a refusal, not both");
@@ -51,16 +52,19 @@ public final class PureV1Writer implements ResultSink {
         }
 
         public static ColumnType spelled(String type, String relationalType) {
-            return new ColumnType(type, relationalType, null, false);
+            return new ColumnType(type, relationalType, null, false, null);
         }
 
-        /** An enumeration's spelling ({@link #builderRelational} leaves it as it is). */
-        public static ColumnType spelledEnumeration(String type, String relationalType) {
-            return new ColumnType(type, relationalType, null, true);
+        /** An enumeration's spelling: a stored column's builder entry, and a mapped property's read
+         *  ({@code enumerationPath} null), is its two spellings ({@link #builderRelational} leaves it as it is); any
+         *  other computed one's is its path alone, {@code enumerationPath} ({@link #builderType}). */
+        public static ColumnType spelledEnumeration(String type, String relationalType,
+                @com.legend.base.Nullable String enumerationPath) {
+            return new ColumnType(type, relationalType, null, true, enumerationPath);
         }
 
         public static ColumnType refused(String why) {
-            return new ColumnType(null, null, why, false);
+            return new ColumnType(null, null, why, false, null);
         }
     }
 
@@ -259,11 +263,20 @@ public final class PureV1Writer implements ResultSink {
      * column's {@code VARCHAR(1024)} and {@code INTEGER}, the {@code tds} request; a computed one's {@code VARCHAR(8192)}
      * and {@code BIGINT}, the {@code cell.*} and {@code raise.toOneOfEmpty} requests).
      */
-    static String builderRelational(ColumnType t, boolean computed) {
+    static @com.legend.base.Nullable String builderRelational(ColumnType t, boolean computed) {
         String general = java.util.Objects.requireNonNull(t.relationalType(), "a spelled column's relational type");
-        if (!computed || t.enumeration()) {
-            // a stored column, and an enumeration's (whose builder lite writes as a String, an enumeration-mapped
-            // property's as legend-engine does; a computed one's legend-engine writes otherwise, register S456)
+        if (t.enumeration()) {
+            // an enumeration: a stored column's builder entry is lite's String with the general map's type, an
+            // enumeration-mapped property's as legend-engine writes it; a COMPUTED one's has no relational type, as
+            // legend-engine writes it (READ, 4.145.0: inferSourceDataType answers nothing for an enumeration,
+            // relationalMappingExecution.pure:888-902, and its result mapper leaves the null out; ASKED,
+            // `extend(~k: r|trades::h2::Side.BUY)` answers {"name":"k","type":"trades::h2::Side"}; a register row
+            // until the user's ruling of 2026-12-01 to match it, step 8's burn-down R6). A mapped property's read is
+            // computed in lite's statement (the enumeration mapping's decode) and keeps its spelling: legend-engine
+            // types it by its property mapping's column
+            return computed && t.enumerationPath() != null ? null : general;
+        }
+        if (!computed) {
             return general;
         }
         return switch (java.util.Objects.requireNonNull(t.type(), "a spelled column's type")) {
@@ -271,6 +284,22 @@ public final class PureV1Writer implements ResultSink {
             case "Integer" -> "BIGINT";
             default -> general;
         };
+    }
+
+    /** The type legend-engine's TDS builder gives a column: its spelled type, a computed enumeration's its path
+     *  ({@link #builderRelational}'s rule, step 8's burn-down R6). */
+    static String builderType(ColumnType t, boolean computed) {
+        return computed && t.enumerationPath() != null ? t.enumerationPath()
+                : java.util.Objects.requireNonNull(t.type(), "a spelled column's type");
+    }
+
+    /** A builder column's two spellings into {@code col}: its type, and its relational type where it has one. */
+    static void putBuilderTypes(java.util.Map<String, Object> col, ColumnType t, boolean computed) {
+        col.put("type", builderType(t, computed));
+        String relational = builderRelational(t, computed);
+        if (relational != null) {
+            col.put("relationalType", relational);
+        }
     }
 
     /** A relation's envelope for the columns the run announced: each column's builder entry by the type the compiler
@@ -302,8 +331,7 @@ public final class PureV1Writer implements ResultSink {
             }
             java.util.Map<String, Object> col = new java.util.LinkedHashMap<>();
             col.put("name", name);
-            col.put("type", t.type());
-            col.put("relationalType", builderRelational(t, c.store() == null));
+            putBuilderTypes(col, t, c.store() == null);
             builderColumns.add(col);
             names.add(name);
         }
