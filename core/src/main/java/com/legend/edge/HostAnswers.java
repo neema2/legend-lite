@@ -190,8 +190,9 @@ public final class HostAnswers {
      */
     public static PureV1Writer.Facts facts(com.legend.TypedQuery query) {
         Map<String, PureV1Writer.ColumnType> declared = new LinkedHashMap<>();
+        java.util.Set<String> read = enumerationPropertyReads(query.body());
         for (var c : com.legend.plan.PureSpelling.relationColumns(query.resultType())) {
-            declared.put(c.name(), columnType(c.type()));
+            declared.put(c.name(), columnType(c.type(), read.contains(c.name())));
         }
         return new PureV1Writer.Facts(declared, PRIMITIVES,
                 com.legend.compiler.element.type.Type.RelationType.PIVOT_SEPARATOR, valueAnswer(query));
@@ -212,8 +213,38 @@ public final class HostAnswers {
         return java.util.Collections.unmodifiableMap(out);
     }
 
+    /** The columns of {@code query} a project defines as a read of an enumeration-typed property (a mapped
+     *  property's, {@code x|$x.region}): legend-engine's builder types such a column by its property mapping's column,
+     *  any other enumeration column it computes by its path ({@link PureV1Writer#builderRelational}; step 8's burn-down
+     *  R6, 2026-12-01). Read from the query's typed statements (typed once, the query's own), before the run: lite's statement computes both (a mapped enumeration
+     *  is its mapping's decode), so the plan cannot tell them apart. */
+    static java.util.Set<String> enumerationPropertyReads(List<com.legend.compiler.spec.typed.TypedSpec> statements) {
+        java.util.Set<String> out = new java.util.HashSet<>();
+        java.util.ArrayDeque<com.legend.compiler.spec.typed.TypedSpec> todo = new java.util.ArrayDeque<>(statements);
+        while (!todo.isEmpty()) {
+            com.legend.compiler.spec.typed.TypedSpec s = todo.pop();
+            if (s instanceof com.legend.compiler.spec.typed.TypedProject p) {
+                for (var c : p.columns()) {
+                    List<com.legend.compiler.spec.typed.TypedSpec> body = c.fn().body();
+                    if (!body.isEmpty()
+                            && body.get(body.size() - 1) instanceof com.legend.compiler.spec.typed.TypedPropertyAccess a
+                            && a.info().type() instanceof com.legend.compiler.element.type.Type.EnumType) {
+                        out.add(c.name());
+                    }
+                }
+            }
+            s.children().forEach(todo::push);
+        }
+        return out;
+    }
+
     /** {@code type}'s builder spelling, or the engine's refusal of it (it has no relational spelling of the type). */
     private static PureV1Writer.ColumnType columnType(com.legend.compiler.element.type.Type type) {
+        return columnType(type, false);
+    }
+
+    /** {@code type}'s builder spelling, {@code propertyRead} whether a mapped property's read defines the column. */
+    static PureV1Writer.ColumnType columnType(com.legend.compiler.element.type.Type type, boolean propertyRead) {
         String tds = UpstreamRelationType.tdsTypePath(type);
         String relational;
         try {
@@ -224,7 +255,8 @@ public final class HostAnswers {
                     java.util.Objects.requireNonNull(refused.getMessage(), "the refusal names its type"));
         }
         return type instanceof com.legend.compiler.element.type.Type.EnumType
-                ? PureV1Writer.ColumnType.spelledEnumeration(tds, relational)
+                ? PureV1Writer.ColumnType.spelledEnumeration(tds, relational,
+                        propertyRead ? null : com.legend.plan.PureSpelling.typePath(type))
                 : PureV1Writer.ColumnType.spelled(tds, relational);
     }
 
@@ -308,7 +340,8 @@ public final class HostAnswers {
                         + " answered in JSON");
             }
             Map<String, Object> metadata = new LinkedHashMap<>();
-            metadata.put("legend.builder", Json.toCompact(tdsBuilder(plan)));
+            metadata.put("legend.builder", Json.toCompact(tdsBuilder(plan,
+                    enumerationPropertyReads(hosted.query().body()))));
             // the host's execution: it keeps no trace of its own, so its id is minted with the plan half it runs
             metadata.put("legend.activities", Json.toCompact(List.of(PureV1Writer.activity(
                     plan.sql(), false, java.util.UUID.randomUUID()))));
@@ -530,7 +563,7 @@ public final class HostAnswers {
 
     /** The TDS builder (moved from server.LiteV1Api, the P2 checkpoint audit's S5, 2026-11-16: legend-engine's
      *  {@code tdsBuilder}, the edge's alone): each column's name, Pure type and relational spelling. */
-    private static Map<String, Object> tdsBuilder(QueryPlan plan) {
+    private static Map<String, Object> tdsBuilder(QueryPlan plan, java.util.Set<String> propertyReads) {
         List<Map<String, Object>> columns = new ArrayList<>();
         List<com.legend.compiler.element.type.Type.Column> typed =
                 com.legend.plan.PureSpelling.relationColumns(plan.rootType());
@@ -541,7 +574,8 @@ public final class HostAnswers {
                 throw new IllegalStateException("not reached: the plan states " + plan.columns().size()
                         + " columns for " + typed.size());
             }
-            columns.add(builderColumn(typed.get(i).name(), typed.get(i).type(), plan.columns().get(i).store() == null));
+            columns.add(builderColumn(typed.get(i).name(), typed.get(i).type(), plan.columns().get(i).store() == null,
+                    propertyReads.contains(typed.get(i).name())));
         }
         Map<String, Object> builder = new LinkedHashMap<>();
         builder.put("_type", "tdsBuilder");
@@ -551,15 +585,14 @@ public final class HostAnswers {
 
     /** One column of the TDS builder: its name, its Pure type as the builder writes it, its relational spelling. */
     private static Map<String, Object> builderColumn(String name, com.legend.compiler.element.type.Type type,
-            boolean computed) {
+            boolean computed, boolean propertyRead) {
         Map<String, Object> col = new LinkedHashMap<>();
         col.put("name", name);
-        col.put("type", UpstreamRelationType.tdsTypePath(type));
-        PureV1Writer.ColumnType spelled = columnType(type);
+        PureV1Writer.ColumnType spelled = columnType(type, propertyRead);
         if (spelled.refusal() != null) {
             throw new com.legend.error.NotImplementedException(spelled.refusal());
         }
-        col.put("relationalType", PureV1Writer.builderRelational(spelled, computed));
+        PureV1Writer.putBuilderTypes(col, spelled, computed);
         return col;
     }
 

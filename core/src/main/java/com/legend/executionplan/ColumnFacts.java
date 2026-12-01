@@ -296,15 +296,29 @@ public final class ColumnFacts {
         // a select of no projection is SELECT *: each of its source's columns passes through (2026-11-30, the edition
         // program's step 8, part B: a limit's subselect is one, and the columns above it read none as stored until then
         // -- pure/v1's net, relation.extendCopy, where legend-engine's plan types them by their store column)
-        boolean star = s.projections().isEmpty();
+        if (s.projections().isEmpty()) {
+            return storedInSource(s.from(), null, name, ctes);
+        }
         for (SqlSelect.Projection p : s.projections()) {
-            if (p.expr() instanceof SqlExpr.Star || p.expr() instanceof SqlExpr.StarExcept) {
-                star = true;
-            } else if (name.equals(p.outputName())) {
+            if (!(p.expr() instanceof SqlExpr.Star || p.expr() instanceof SqlExpr.StarExcept)
+                    && name.equals(p.outputName())) {
                 return storedInExpr(p.expr(), s.from(), ctes);
             }
         }
-        return star ? storedInSource(s.from(), null, name, ctes) : null;
+        // a star reads the side its table names (`t1.*` in a join): a column both sides hold is the named side's
+        // (2026-12-01, step 8's burn-down G15: until then every star read the join's first side by the column's name)
+        for (SqlSelect.Projection p : s.projections()) {
+            SqlDdl.ColumnType t = switch (p.expr()) {
+                case SqlExpr.Star st -> storedInSource(s.from(), st.table(), name, ctes);
+                case SqlExpr.StarExcept st -> st.except().contains(name) ? null
+                        : storedInSource(s.from(), st.table(), name, ctes);
+                default -> null;
+            };
+            if (t != null) {
+                return t;
+            }
+        }
+        return null;
     }
 
     /** A plain column read, or a stored read, is its column's declared type; any other expression is computed. */

@@ -120,7 +120,7 @@ plan.relation.tdsLiteral	differs	status 200/500, -$._type, -$.authDependent, -$.
 activities.relation.extendCopy	differs	$[0].sql
 plan.relation.extendCopy	differs	$.rootExecutionNode.executionNodes[0].connection.authenticationStrategy._type, $.rootExecutionNode.executionNodes[0].sqlQuery, $.rootExecutionNode.resultType.tdsColumns[0].type, $.rootExecutionNode.resultType.tdsColumns[1].type
 activities.cell.enumeration	missing	the runner made no answer of this name
-plan.cell.enumeration	differs	$.rootExecutionNode.executionNodes[0].connection.authenticationStrategy._type, $.rootExecutionNode.executionNodes[0].sqlQuery, -$.rootExecutionNode.resultType.tdsColumns[0].relationalType, $.rootExecutionNode.resultType.tdsColumns[0].type
+plan.cell.enumeration	differs	$.rootExecutionNode.executionNodes[0].connection.authenticationStrategy._type, $.rootExecutionNode.executionNodes[0].sqlQuery
 activities.cell.floatNaN	differs	$[0].sql
 plan.cell.floatNaN	differs	$.rootExecutionNode.executionNodes[0].connection.authenticationStrategy._type, $.rootExecutionNode.executionNodes[0].sqlQuery
 activities.cell.floatInfinity	differs	$[0].sql
@@ -139,7 +139,7 @@ activities.cell.stringTab	differs	$[0].sql
 plan.cell.stringTab	differs	$.rootExecutionNode.executionNodes[0].connection.authenticationStrategy._type, $.rootExecutionNode.executionNodes[0].sqlQuery
 activities.cell.stringLineSeparator	differs	$[0].sql
 plan.cell.stringLineSeparator	differs	$.rootExecutionNode.executionNodes[0].connection.authenticationStrategy._type, $.rootExecutionNode.executionNodes[0].sqlQuery
-plan.objects.graphFetch	differs	$.message, +$.trace
+plan.objects.graphFetch	differs	-$.errorType, $.message, +$.trace
 plan.write.count	differs	status 500/200, -$.code, -$.errorType, -$.message, -$.status, +$._type, +$.authDependent, +$.rootExecutionNode, +$.serializer, +$.templateFunctions
 activities.value.writtenString	extra	no golden of this name
 activities.value.writtenBoolean	extra	no golden of this name

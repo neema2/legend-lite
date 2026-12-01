@@ -152,6 +152,23 @@ class PureV1EdgeGoldenTest {
         assertFalse(record(model, path, planPath, text -> text).isEmpty());
     }
 
+    /** generatePlan of a graph fetch is refused by name (step 8's burn-down G13, 2026-12-01; until then an internal
+     *  error, "not reached: the plan states 0 columns for 1"), where execute answers its objects. */
+    @Test
+    void aGraphFetchsPlanIsRefusedByName_itsObjectsExecuted() throws IOException {
+        String model = Json.toCompact(Map.of("_type", "text", "code", resource("upstream-api/trades-h2.pure")));
+        String function = com.legend.edge.PureV1Routes.grammarToJsonLambda(REQUESTS.get("objects.graphFetch"), false)
+                .json();
+        String body = "{\"clientVersion\":\"vX_X_X\",\"function\":" + function + ",\"model\":" + model
+                + ",\"context\":{\"_type\":\"BaseExecutionContext\"}}";
+        String plan = answer(() -> com.legend.edge.PureV1Routes.generatePlan(body));
+        org.junit.jupiter.api.Assertions.assertTrue(plan.startsWith("500\t") && plan.contains(
+                "generatePlan: a graph fetch: legend-engine's plan of one is not written by"
+                + " lite (execute answers its objects)"), plan);
+        String executed = answer(() -> com.legend.edge.PureV1Routes.execute(body, RECORDER));
+        org.junit.jupiter.api.Assertions.assertTrue(executed.startsWith("200\t"), executed);
+    }
+
     /** THE NET ON A SEEDED FILE (step 8's part B, round 2, item 6 (c), 2026-11-30; until then H2 alone): the same
      *  requests over the requests' model with its connection pointed at a file, as the PCT batteries run it -- the model
      *  {@code //tools/engine-runner:lite_battery_model} composes (the goldens' model on the connection slice R's oracle
