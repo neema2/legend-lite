@@ -441,9 +441,9 @@ public class MariaDb extends AnsiSqlRenderer {
      * {@code s} with each {@code ROW_NUMBER() OVER ()} -- a numbering by arrival, no partition and no order -- over a
      * list it reads as a derived table (where it stands, or as a join's left: the batch's later sides read the first
      * side's count beside it) numbered by the list's positions: over an explosion marker by its positions'
-     * {@code key} (JSON_TABLE's {@code FOR ORDINALITY}, which {@link #source} writes the marker as), and over a literal
-     * list's UNION ALL of one-row branches ({@code CarrierStrategies}' literal explode) by a position each branch
-     * carries. MariaDB's window sorts its input with a filesort that keeps no arrival order: numbered by arrival, a
+     * {@code key} (JSON_TABLE's {@code FOR ORDINALITY}, which {@link #source} writes the marker as), and over any other
+     * list whose order this reads ({@link #positioned}: a literal list's UNION ALL, a select ordered by its own keys,
+     * a star over either) by the position it carries. MariaDB's window sorts its input with a filesort that keeps no arrival order: numbered by arrival, a
      * list's rows came back rotated, a different set of PCT channel B's list asserts failing each run (testValues,
      * sort, zip, range, fold; step 8's round 2, item 6, measured on the lane 2026-12-01: the numbering is the test
      * planner's batch, {@code testplan.HostSideBatch}). {@code s} itself where it holds no such numbering.
@@ -462,27 +462,13 @@ public class MariaDb extends AnsiSqlRenderer {
         SqlSource from = sub;
         if (isMarker(sub.inner())) {
             by = new SqlSelect.SortKey(SqlExpr.Column.derived(sub.alias(), "key"), true, null, null);
-        } else if (sub.inner() instanceof com.legend.sql.SqlUnion u && u.all() && u.branches().stream().allMatch(
-                b -> b instanceof SqlSelect bs && bs.from() instanceof SqlSource.Dual && bs.where() == null
-                        && bs.groupBy().isEmpty() && bs.orderBy().isEmpty() && bs.limit() == null)) {
-            com.legend.sql.OutputCol posOut = new com.legend.sql.OutputCol(POSITION, SqlType.Scalar.BIGINT, false);
-            List<com.legend.sql.SqlQuery> branches = new ArrayList<>(u.branches().size());
-            for (int i = 0; i < u.branches().size(); i++) {
-                SqlSelect b = (SqlSelect) u.branches().get(i);
-                List<SqlSelect.Projection> ps = new ArrayList<>(b.projections());
-                ps.add(new SqlSelect.Projection(new SqlExpr.IntLit(i + 1), POSITION, posOut));
-                List<com.legend.sql.OutputCol> bOuts = new ArrayList<>(b.outputs());
-                bOuts.add(posOut);
-                branches.add(new SqlSelect(ps, b.distinct(), b.from(), b.where(), b.groupBy(), b.having(), b.qualify(),
-                        b.orderBy(), b.limit(), b.offset(), bOuts));
-            }
-            List<com.legend.sql.OutputCol> outs = new ArrayList<>(u.outputs());
-            outs.add(posOut);
-            from = new SqlSource.Subselect(new com.legend.sql.SqlUnion(branches, true, outs), sub.alias(),
-                    sub.frameName());
-            by = new SqlSelect.SortKey(SqlExpr.Column.derived(sub.alias(), POSITION), true, null, null);
         } else {
-            return s;
+            com.legend.sql.SqlQuery positioned = positioned(sub.inner());
+            if (positioned == null) {
+                return s;
+            }
+            from = new SqlSource.Subselect(positioned, sub.alias(), sub.frameName());
+            by = new SqlSelect.SortKey(SqlExpr.Column.derived(sub.alias(), POSITION), true, null, null);
         }
         List<SqlSelect.Projection> ps = new ArrayList<>(s.projections().size());
         for (SqlSelect.Projection p : s.projections()) {
@@ -491,6 +477,59 @@ public class MariaDb extends AnsiSqlRenderer {
         }
         return s.withFrom(join != null ? new SqlSource.Join(from, join.right(), join.kind(), join.on()) : from)
                 .withProjections(ps);
+    }
+
+    private static final com.legend.sql.OutputCol POSITION_OUT =
+            new com.legend.sql.OutputCol(POSITION, SqlType.Scalar.BIGINT, false);
+
+    /**
+     * {@code q}, a list's rows, with its position as a last column {@link #POSITION}, or null where its order is none
+     * this reads: a literal list's UNION ALL of one-row branches over Dual (a branch with no rows, {@code WHERE FALSE},
+     * the typed empty seed, included), each branch its place; a select ordered by its own keys (a deduplication that
+     * keeps the first of each value, its order by the index it reads), the position {@code ROW_NUMBER()} over those
+     * keys; a plain {@code SELECT *} over either, the position passed through (the lane's remaining shapes, item 6).
+     */
+    private static com.legend.sql.@com.legend.base.Nullable SqlQuery positioned(com.legend.sql.SqlQuery q) {
+        if (q instanceof com.legend.sql.SqlUnion u && u.all() && u.branches().stream().allMatch(
+                b -> b instanceof SqlSelect bs && bs.from() instanceof SqlSource.Dual
+                        && (bs.where() == null || bs.where() instanceof SqlExpr.BoolLit f && !f.value())
+                        && bs.groupBy().isEmpty() && bs.orderBy().isEmpty() && bs.limit() == null)) {
+            List<com.legend.sql.SqlQuery> branches = new ArrayList<>(u.branches().size());
+            for (int i = 0; i < u.branches().size(); i++) {
+                branches.add(withPosition((SqlSelect) u.branches().get(i), new SqlExpr.IntLit(i + 1)));
+            }
+            List<com.legend.sql.OutputCol> outs = new ArrayList<>(u.outputs());
+            outs.add(POSITION_OUT);
+            return new com.legend.sql.SqlUnion(branches, true, outs);
+        }
+        if (!(q instanceof SqlSelect sel) || sel.distinct() || !sel.groupBy().isEmpty() || sel.having() != null) {
+            return null;
+        }
+        if (!sel.orderBy().isEmpty() && !sel.projections().isEmpty()) {
+            return withPosition(sel, new SqlExpr.WindowCall(new SqlAgg.RankingFn(SqlAgg.Fn.ROW_NUMBER, List.of()),
+                    List.of(), sel.orderBy(), null));
+        }
+        if (sel.projections().isEmpty() && sel.orderBy().isEmpty() && sel.where() == null && sel.limit() == null
+                && sel.offset() == null && sel.qualify() == null && sel.from() instanceof SqlSource.Subselect inner) {
+            com.legend.sql.SqlQuery below = positioned(inner.inner());
+            if (below == null) {
+                return null;
+            }
+            SqlSource.Subselect from = new SqlSource.Subselect(below, inner.alias(), inner.frameName());
+            return new SqlSelect(List.of(), false, from, null, List.of(), null, null, List.of(), null, null,
+                    from.outputs());
+        }
+        return null;
+    }
+
+    /** {@code b} with {@code position} as its last column, {@link #POSITION}. */
+    private static SqlSelect withPosition(SqlSelect b, SqlExpr position) {
+        List<SqlSelect.Projection> ps = new ArrayList<>(b.projections());
+        ps.add(new SqlSelect.Projection(position, POSITION, POSITION_OUT));
+        List<com.legend.sql.OutputCol> outs = new ArrayList<>(b.outputs());
+        outs.add(POSITION_OUT);
+        return new SqlSelect(ps, b.distinct(), b.from(), b.where(), b.groupBy(), b.having(), b.qualify(), b.orderBy(),
+                b.limit(), b.offset(), outs);
     }
 
     /** A literal list's branch's position, a column of its own (never a Pure name). */

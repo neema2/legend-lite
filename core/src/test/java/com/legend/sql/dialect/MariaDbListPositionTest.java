@@ -69,4 +69,31 @@ class MariaDbListPositionTest {
         assertTrue(sql.contains("CROSS JOIN"), sql);
         assertFalse(sql.contains("OVER ()"), sql);
     }
+
+    private static String numberedOver(com.legend.sql.SqlQuery list) {
+        SqlExpr rn = new SqlExpr.WindowCall(new SqlAgg.RankingFn(SqlAgg.Fn.ROW_NUMBER, List.of()), List.of(),
+                List.of(), null);
+        OutputCol rnOut = new OutputCol("__rn", SqlType.Scalar.BIGINT, false);
+        return new MariaDb().render(new SqlSelect(List.of(
+                new SqlSelect.Projection(SqlExpr.Column.derived("__b", "value"), "value", VALUE),
+                new SqlSelect.Projection(rn, "__rn", rnOut)), false, new SqlSource.Subselect(list, "__b", null), null,
+                List.of(), null, null, List.of(), null, null, List.of(VALUE, rnOut)));
+    }
+
+    /** The typed empty seed (a branch {@code WHERE FALSE}) and a star over the union keep the positions (the lane's
+     *  remaining shapes: fold's empty accumulator, a variant's flatten). */
+    @Test
+    void anEmptySeedBranchAndAStarOverTheListKeepThePositions() {
+        SqlSelect seed = one(0).withWhere(new SqlExpr.BoolLit(false));
+        String seeded = numberedOver(new SqlUnion(List.of(seed, one(1), one(2)), true, List.of(VALUE)));
+        assertTrue(seeded.contains("ORDER BY") && seeded.contains("__lpos"), seeded);
+        assertFalse(seeded.contains("OVER ()"), seeded);
+        SqlSource.Subselect union = new SqlSource.Subselect(new SqlUnion(List.of(one(1), one(2)), true,
+                List.of(VALUE)), "t1", null);
+        SqlSelect star = new SqlSelect(List.of(), false, union, null, List.of(), null, null, List.of(), null, null,
+                union.outputs());
+        String starred = numberedOver(star);
+        assertTrue(starred.contains("__lpos"), starred);
+        assertFalse(starred.contains("OVER ()"), starred);
+    }
 }
