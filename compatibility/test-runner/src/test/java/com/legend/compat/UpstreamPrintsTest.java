@@ -643,6 +643,40 @@ class UpstreamPrintsTest {
     }
 
     @Test
+    @DisplayName("a joined golden whose cells hold the separator is never mis-cut by the cell count: a CSV's cells are"
+            + " read by its quotes, so its rows are cut exactly and compared in any order; a TDS text's lines must each"
+            + " be the indented line a row is, else the assert is left as written, as where the count does not divide"
+            + " (the burn-down list's G7: the extra separators, a multiple of the row width, were taken for rows)")
+    void aJoinedGoldenWhoseCellsHoldTheSeparator() throws Exception {
+        com.legend.compiler.element.ModelContext ctx = ctx();
+        // two rows in no defined order, each label holding the separator: two extra cells, a multiple of the width 2
+        String commas = "let g = " + REL + "->extend(~l: x | $x.name + ',' + $x.name)->groupBy(~l, ~n: x | $x.id"
+                + " : y | $y->count());";
+        // legend-engine's toCSV quotes a cell that holds the separator (escapeCSVString): its quotes keep it whole
+        String csv = "->meta::relational::tests::csv::toCSV()->replace('\\n', ',')";
+        try (java.sql.Connection c = com.legend.testbackend.TestBackends.platform().open()) {
+            for (String golden : List.of("'l,n,\"A,A\",1,\"B,B\",1,'", "'l,n,\"B,B\",1,\"A,A\",1,'")) {
+                com.legend.TypedQuery marked = UpstreamPrints.marked(typed(ctx, "|" + commas + " assertEquals(" + golden
+                        + ", $g" + csv + ");"));
+                assertEquals(com.legend.builtin.NativeFn.Verdict.ASSERT_SAME_ELEMENTS,
+                        com.legend.builtin.NativeFn.Verdict.of(com.legend.compiler.spec.typed.Calls.calleeIdOf(
+                                marked.body().get(1))).orElseThrow(), golden);
+                run(marked, c);
+            }
+            // a row that is not the table's does not hold
+            assertThrows(com.legend.error.AssertFailed.class, () -> run(UpstreamPrints.marked(typed(ctx, "|" + commas
+                    + " assertEquals('l,n,\"A,A\",1,\"B,C\",1,', $g" + csv + ");")), c));
+        }
+        // a #TDS text quotes no such cell: the count's cut leaves a line that is no row ('1,   B'), so no cut is made
+        // and the assert stays the assertEquals it is, its text in the order the rows arrive
+        com.legend.TypedQuery uncut = UpstreamPrints.marked(typed(ctx, "|" + commas
+                + " assertEquals('#TDS,   l,n,   A,A,1,   B,B,1,#', $g->toString()->replace('\\n', ','));"));
+        assertEquals(com.legend.builtin.NativeFn.Verdict.ASSERT_EQUALS, com.legend.builtin.NativeFn.Verdict.of(
+                com.legend.compiler.spec.typed.Calls.calleeIdOf(uncut.body().get(1))).orElseThrow());
+        assertEquals("TEXT", answers(printedNodes(uncut).get(0)));
+    }
+
+    @Test
     @DisplayName("a body that writes is marked like any other: nothing is read twice, so nothing has to be guarded")
     void aBodyThatWritesIsNoException() {
         // (until 2026-11-28 the read before the body skipped a body that writes: its second reading could see what

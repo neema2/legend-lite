@@ -761,7 +761,7 @@ public final class UpstreamPrints {
                         instanceof com.legend.compiler.element.type.Type.RelationType schema
                         ? schema.columns().size() : -1;
                 List<String> cut = joining == rs.size() - 1 && rs.get(joining).replacement().equals(",") && width >= 1
-                        ? rowsOf(List.of(golden.split(",", -1)), width, p.form()) : null;
+                        ? rowsOf(golden, width, p.form()) : null;
                 if (cut == null) {
                     return null;
                 }
@@ -784,13 +784,22 @@ public final class UpstreamPrints {
         return null;
     }
 
-    /** A joined golden's {@code cells} cut back into the printed text's lines, each row {@code width} cells; null
-     *  where they are not that text's: a {@code #TDS} text opens with {@code #TDS} and closes with {@code #}, a CSV
-     *  text ends with a line break (its last line is empty), and a TDS's {@code csv} is not cut. */
-    private static @com.legend.base.Nullable List<String> rowsOf(List<String> cells, int width,
+    /** A joined golden cut back into the printed text's lines, each row {@code width} cells; null where it is not that
+     *  text's, or where the cut cannot be told to be the text's rows: a {@code #TDS} text opens with {@code #TDS},
+     *  closes with {@code #} and writes three spaces before each of its other lines (toString.pure), a CSV text ends
+     *  with a line break (its last line is empty), and a TDS's {@code csv} is not cut. A cell that holds the separator
+     *  adds cells: a CSV's is quoted (legend-engine's {@code escapeCSVString}), so its cells are read by its quotes and
+     *  the cut is exact; a {@code #TDS} text's is not, so a cut whose lines are not each the indented line a row is --
+     *  the extra cells a multiple of the width, which the count alone took for rows (the burn-down list of step 8, G7)
+     *  -- is no cut, and the assert is left as written, as where the count does not divide (A7). */
+    private static @com.legend.base.Nullable List<String> rowsOf(String golden, int width,
             PureRelationTextWriter.Form form) {
         boolean tds = form == PureRelationTextWriter.Form.TO_STRING;
         if (!tds && form != PureRelationTextWriter.Form.TO_CSV && form != PureRelationTextWriter.Form.TO_CSV_TDS_NULL) {
+            return null;
+        }
+        List<String> cells = tds ? List.of(golden.split(",", -1)) : csvCells(golden);
+        if (cells == null) {
             return null;
         }
         int head = tds ? 1 : 0;
@@ -804,9 +813,38 @@ public final class UpstreamPrints {
             out.add(cells.get(0));
         }
         for (int i = head; i + width < n; i += width) {
-            out.add(String.join(",", cells.subList(i, i + width)));
+            String line = String.join(",", cells.subList(i, i + width));
+            if (tds && !line.startsWith(TDS_INDENT)) {
+                return null;
+            }
+            out.add(line);
         }
         out.add(cells.get(n - 1));
+        return out;
+    }
+
+    /** The indentation legend-pure's {@code toString} of a relation writes before its header and each of its rows. */
+    private static final String TDS_INDENT = "   ";
+
+    /** A joined CSV text's cells: cut at each separator outside a quoted cell ({@code "..."}, a quote in it doubled);
+     *  null where a quote is left open. */
+    private static @com.legend.base.Nullable List<String> csvCells(String text) {
+        List<String> out = new ArrayList<>();
+        boolean quoted = false;
+        int from = 0;
+        for (int i = 0; i < text.length(); i++) {
+            char ch = text.charAt(i);
+            if (ch == '"') {
+                quoted = !quoted;
+            } else if (ch == ',' && !quoted) {
+                out.add(text.substring(from, i));
+                from = i + 1;
+            }
+        }
+        if (quoted) {
+            return null;
+        }
+        out.add(text.substring(from));
         return out;
     }
 

@@ -58,6 +58,33 @@ class PrintedSidesTest {
     }
 
     @Test
+    @DisplayName("a run is the rows the sort ties, by the key's value as the database compares it: -0.0 and 0.0 are one"
+            + " run, and so is a NaN with a NaN and a Decimal with its value at another scale (the burn-down list's G7:"
+            + " -0.0 and 0.0 were two runs, so their rows kept the database's order where the golden wrote the other)")
+    void aRunIsTheRowsTheSortTiesByValue() {
+        List<ExecutionPlan.Column> columns = List.of(
+                new ExecutionPlan.Column("x", "Float", new ExecutionPlan.Multiplicity(1, 1), null, null, null),
+                column("first"));
+        assertArrayEquals(new int[] {0, 0, 1, 1, 2}, PrintedSides.runs(columns, List.of(
+                Arrays.asList((Object) 0.0, "a"), Arrays.asList((Object) (-0.0), "b"),
+                Arrays.asList((Object) Double.NaN, "c"), Arrays.asList((Object) Double.NaN, "d"),
+                Arrays.asList((Object) 1.0, "e")), List.of("x")));
+        List<ExecutionPlan.Column> decimals = List.of(
+                new ExecutionPlan.Column("d", "Decimal", new ExecutionPlan.Multiplicity(1, 1), null, null, null),
+                column("first"));
+        assertArrayEquals(new int[] {0, 0, 1}, PrintedSides.runs(decimals, List.of(
+                Arrays.asList((Object) new java.math.BigDecimal("1.0"), "a"),
+                Arrays.asList((Object) new java.math.BigDecimal("1.00"), "b"),
+                Arrays.asList((Object) new java.math.BigDecimal("2"), "c")), List.of("d")));
+        // written in the golden's order: the run of -0.0 and 0.0 is one, so the golden's order of its rows is taken
+        PrintedSides.Ties ties = new PrintedSides.Ties(List.of("x"), List.of("-0.0,b", "0.0,a", "1.0,e"), null);
+        List<List<Object>> rows = List.of(Arrays.asList((Object) 0.0, "a"), Arrays.asList((Object) (-0.0), "b"),
+                Arrays.asList((Object) 1.0, "e"));
+        assertEquals(List.of("-0.0,b", "0.0,a", "1.0,e"), PrintedSides.tiesAsTheGolden(
+                List.of("0.0,a", "-0.0,b", "1.0,e"), PrintedSides.runs(columns, rows, List.of("x")), ties, null));
+    }
+
+    @Test
     @DisplayName("a listed golden: each run in the golden's order where the golden holds that run's rows at its place")
     void aListedGolden() {
         List<String> texts = List.of("Hill|John", "Hill|Oliver", "Roberts|Fabrice");
