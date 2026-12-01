@@ -23,12 +23,12 @@ class TextPlanSourceTest {
 
     @Test
     void aLiveSourceIsCarriedByTheTextPlanAsItsExecutionPlanCarriesIt() {
-        var ctx = Compiler.compileModel(DataDeliveryMatrixTest.model(DataDeliveryMatrixTest.bareConnection(
+        var ctx = Compiler.compileModel(DeliveryFixtures.model(DeliveryFixtures.bareConnection(
                 DatabaseType.DuckDB), ""));
         // a data: payload: its statement's bound parameter, named by its digest, its text the statement's content (the
         // JSON pass, 2026-11-11: no session table, no load)
-        var data = Compiler.query(ctx, "|sourceUrl('" + DataDeliveryMatrixTest.PAYLOAD + "')"
-                + DataDeliveryMatrixTest.FROM_JSON);
+        var data = Compiler.query(ctx, "|sourceUrl('" + DeliveryFixtures.PAYLOAD + "')"
+                + DeliveryFixtures.FROM_JSON);
         var text = data.plan("x::RT");
         assertEquals(data.executionPlan("x::RT").answerSql(), text.statement());
         assertFalse(text.textAlone(), text.sql());
@@ -43,7 +43,7 @@ class TextPlanSourceTest {
         assertTrue(text.bindsPayload(), text.sql());
         // a file: source: its path a slot the run binds, never the statement's text
         String file = "file:///no/such/rows.json";
-        var read = Compiler.query(ctx, "|sourceUrl('" + file + "')" + DataDeliveryMatrixTest.FROM_JSON);
+        var read = Compiler.query(ctx, "|sourceUrl('" + file + "')" + DeliveryFixtures.FROM_JSON);
         var fileText = read.plan("x::RT");
         assertEquals(read.executionPlan("x::RT").answerSql(), fileText.statement());
         assertFalse(fileText.textAlone(), fileText.sql());
@@ -63,12 +63,12 @@ class TextPlanSourceTest {
     @Test
     void aCatalogReadDoesNotRunAsItsText() {
         for (DatabaseType db : java.util.List.of(DatabaseType.H2, DatabaseType.Postgres)) {
-            String model = DataDeliveryMatrixTest.model(DataDeliveryMatrixTest.connection(db,
-                    DataDeliveryMatrixTest.localH2("testDataSetupCSV: ''")), "");
-            var query = Compiler.query(Compiler.compileModel(model), "|" + DataDeliveryMatrixTest.CATALOG);
+            String model = DeliveryFixtures.model(DeliveryFixtures.connection(db,
+                    DeliveryFixtures.localH2("testDataSetupCSV: ''")), "");
+            var query = Compiler.query(Compiler.compileModel(model), "|" + DeliveryFixtures.CATALOG);
             assertTrue(query.plan("x::RT").target().database()
                     instanceof com.legend.executionplan.ExecutionPlan.Database.System, db.name());
-            String lambda = com.legend.edge.PureV1Routes.grammarToJsonLambda("|" + DataDeliveryMatrixTest.CATALOG,
+            String lambda = com.legend.edge.PureV1Routes.grammarToJsonLambda("|" + DeliveryFixtures.CATALOG,
                     false).json();
             String request = "{\"clientVersion\":\"vX_X_X\",\"function\":" + lambda + ",\"model\":"
                     + com.legend.json.Json.toCompact(java.util.Map.of("_type", "text", "code", model))
@@ -95,13 +95,13 @@ class TextPlanSourceTest {
      *  binds it. */
     @Test
     void generatePlanAnswersTheEnginesPlanAlone_arrowPlanCarriesLitesPlan() {
-        String model = DataDeliveryMatrixTest.model(DataDeliveryMatrixTest.bareConnection(DatabaseType.DuckDB), "");
+        String model = DeliveryFixtures.model(DeliveryFixtures.bareConnection(DatabaseType.DuckDB), "");
         java.util.function.Function<String, String> request = text -> "{\"clientVersion\":\"vX_X_X\",\"function\":"
                 + com.legend.edge.PureV1Routes.grammarToJsonLambda(text, false).json() + ",\"model\":"
                 + com.legend.json.Json.toCompact(java.util.Map.of("_type", "text", "code", model))
                 + ",\"runtime\":{\"runtime\":\"x::RT\"},\"context\":{\"_type\":\"BaseExecutionContext\"}}";
-        String payload = "|sourceUrl('" + DataDeliveryMatrixTest.PAYLOAD + "')" + DataDeliveryMatrixTest.FROM_JSON;
-        String file = "|sourceUrl('file:///no/such/rows.json')" + DataDeliveryMatrixTest.FROM_JSON;
+        String payload = "|sourceUrl('" + DeliveryFixtures.PAYLOAD + "')" + DeliveryFixtures.FROM_JSON;
+        String file = "|sourceUrl('file:///no/such/rows.json')" + DeliveryFixtures.FROM_JSON;
         String pivot = "|#TDS{\ndept, city, name\nA, NYC, x\nA, SAN, y\nB, NYC, z\n}#"
                 + "->pivot(~[city], ~[names:r|$r.name:y|$y->joinStrings(',')])->from(x::RT)";
         for (String query : java.util.List.of(payload, file, pivot)) {

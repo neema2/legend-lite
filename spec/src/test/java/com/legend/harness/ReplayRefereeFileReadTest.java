@@ -3,11 +3,11 @@
 
 package com.legend.harness;
 
-import com.legend.edge.RawLedger;
+import com.legend.compat.RawLedger;
 
 import com.legend.sql.SqlDdl;
 import com.legend.sql.SqlDml;
-import com.legend.edge.RawSqlBoundary;
+import com.legend.compat.RawSqlBoundary;
 import com.legend.sql.dialect.SqlDialect;
 import org.junit.jupiter.api.Test;
 
@@ -33,7 +33,7 @@ class ReplayRefereeFileReadTest {
 
     @Test
     void aFilesLoadIsReadByTheRefereesOwnReader() {
-        SqlDialect referee = com.legend.database.Databases.dialect(com.legend.database.Databases.REPLAY_REFEREE);
+        SqlDialect referee = com.legend.database.Databases.dialect(com.legend.testplan.RefereeCopy.DATABASE);
         SqlDialect.CsvLoad load = referee.csvLoad(new SqlDml.LoadCsv(null, "PEOPLE",
                 com.legend.sql.NameQuoting.BARE, List.of("ID", "NAME"), Set.of(), TYPES, ',', '"', 500));
         byte[] csv = "ID,NAME\n1,\"Smith, \"\"Jo\"\"\"\n2,\n".getBytes(StandardCharsets.UTF_8);
@@ -41,10 +41,10 @@ class ReplayRefereeFileReadTest {
         recorder.recordExecuted("CREATE TABLE PEOPLE (ID INTEGER, NAME VARCHAR(40))", false);
         recorder.recordRead(new RawLedger.FileRead(csv, load.statements(), load.after()));
         ReplayReferee r = new ReplayReferee(recorder);
-        com.legend.edge.SqlReplayReferee.RefereeRows rows = r.rows("SELECT ID, NAME FROM PEOPLE ORDER BY ID");
+        com.legend.compat.SqlReplayReferee.RefereeRows rows = r.rows("SELECT ID, NAME FROM PEOPLE ORDER BY ID");
         assertEquals(List.of(List.of(1, "Smith, \"Jo\""), java.util.Arrays.asList(2, null)), rows.rows());
         // the undo ran: the session holds no path of the copy
-        com.legend.edge.SqlReplayReferee.RefereeRows path = r.rows("SELECT @legend_csv");
+        com.legend.compat.SqlReplayReferee.RefereeRows path = r.rows("SELECT @legend_csv");
         assertTrue(path.rows().size() == 1 && path.rows().get(0).get(0) == null, String.valueOf(path.rows()));
     }
 

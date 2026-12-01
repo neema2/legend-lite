@@ -11,6 +11,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.regex.Matcher;
@@ -70,21 +71,6 @@ class SqlTextRatchetTest {
             new LinkedHashMap<>();
 
     static {
-        // (StatementExecutor.java, BodyDriver since 2026-10-29: its two sites were the record-only PRIMARY KEY
-        // ALTER strings of a write-only meta ledger — deleted in batch 137)
-        // (LineageTreeVerdicts.java: its one site — the tree-print → rows
-        // query, DuckDB-only — DELETED in task #14 leg 1, 2026-09-21: the
-        // golden print is brought to its lines at compile time and the
-        // ordinary collection verdict judges them against the prelude's
-        // own rows)
-        // batch 67 (2026-09-05): the exec-read arm RECOGNIZES the engine's
-        // population statement (`select distinct <col> from <table>`) in
-        // a GOLDEN — a referee's read of the spec text's shape (the let
-        // it populates supplies our rows), never an emission of ours.
-        // (moved 2026-11-09, slice 5: the driver deleted; the recognizer is one of the helpers both halves call, the
-        // test plan's Verdicts -- the planner and the run's text arm read it alike)
-        // (moved 2026-11-18, J33: the recognizer is the edge's, SqlTextReferee -- only the SQL-text arm and its run call it)
-        REGISTER.put("edge/SqlTextReferee.java", 1);
         // 0 -> 2 (2026-10-13, the dialect program's Phase 0, docs/DIALECT_LEAK_CENSUS_AND_PLAN_2026_10_12.md): not new
         // sites -- the rule now sees `create schema`, and two were there: dropAndCreateSchemaInDb's H2 text and a
         // schema's create in the module DDL. They go to the dialect (a SqlDdl node) with the program's Phase 3
@@ -159,34 +145,53 @@ class SqlTextRatchetTest {
         REGISTER.put("protocol/ts/TsPrinter.java", 1);
     }
 
+    /** The register, as this run reads it: the core's (compatibility's guard target adds the SQL-text referee's site:
+     *  SystemSqlTextRatchetTest, step 9's S6, count 8, 2026-11-30). */
+    Map<String, Integer> register() {
+        return REGISTER;
+    }
+
+    /** Whether a file under a walk root is the dialect layer's, outside the ratchet (the dialects, and the edge's own
+     *  dialects); compatibility's guard target adds the tests' harness's raw-statement translation, a dialect's hook
+     *  (SystemSqlTextRatchetTest, step 9's S6, count 8, 2026-11-30). */
+    boolean exempt(String rel) {
+        return rel.startsWith("sql/dialect/") || rel.matches("edge/EngineStyle\\w+\\.java");
+    }
+
     @Test
     void sqlTextOutsideTheDialectLayerOnlyShrinks() throws IOException {
-        String root = "core/src/main/java/com/legend";
         Map<String, Integer> actual = new TreeMap<>();
         int scanned = 0;
-        try (Stream<Path> s = SourceFiles.under(root).stream()) {
-            for (Path p : s.filter(f -> f.toString().endsWith(".java"))
-                    .toList()) {
-                String rel = SourceFiles.rel(root, p).substring(1);
-                // the dialect layer, and the edge's own dialects: legend-engine's text printers (EngineStyle*) moved
-                // from sql/dialect to com.legend.edge (2026-11-13, phase D's O3) and are dialects still
-                // and legend-engine's H2 text translation, moved from sql/dialect to the edge (Phase 6's B4 (ii), 2026-11-17)
-                if (rel.startsWith("sql/dialect/") || rel.matches("edge/(EngineStyle\\w+|RawSqlBoundary)\\.java")) {
-                    continue;
-                }
-                scanned++;
-                String src = stripComments(Files.readString(p));
-                int n = 0;
-                Matcher m = LITERAL.matcher(src);
-                while (m.find()) {
-                    String lit = m.group();
-                    if (!lit.contains("::") && SQL_SHAPE.matcher(lit)
-                            .find()) {
-                        n++;
+        // the product's sources and the tests' harness's (step 9's S3, 2026-11-30: the scan reads where a row's file
+        // stands -- SqlTextReferee left the edge's product sources for the harness and its row went with it; a row is
+        // never dropped because its file left the scan)
+        for (String root : List.of("core/src/main/java/com/legend", "core/src/edge_harness/java/com/legend")) {
+            try (Stream<Path> s = SourceFiles.underWithMoved(root).stream()) {
+                for (Path p : s.filter(f -> f.toString().endsWith(".java"))
+                        .toList()) {
+                    String rel = SourceFiles.relWithMoved(root, p).substring(1);
+                    // the dialect layer, and the edge's own dialects: legend-engine's text printers (EngineStyle*) moved
+                    // from sql/dialect to com.legend.edge (2026-11-13, phase D's O3) and are dialects still
+                    // and legend-engine's H2 text translation, moved from sql/dialect to the edge (Phase 6's B4 (ii), 2026-11-17)
+                    // and to the edge's test harness with the edition program's step 9, slice 2 (2026-11-26): a dialect's
+                    // hook still, read where it stands since step 9's S3 (2026-11-30)
+                    if (exempt(rel)) {
+                        continue;
                     }
-                }
-                if (n > 0) {
-                    actual.put(rel, n);
+                    scanned++;
+                    String src = stripComments(Files.readString(p));
+                    int n = 0;
+                    Matcher m = LITERAL.matcher(src);
+                    while (m.find()) {
+                        String lit = m.group();
+                        if (!lit.contains("::") && SQL_SHAPE.matcher(lit)
+                                .find()) {
+                            n++;
+                        }
+                    }
+                    if (n > 0) {
+                        actual.put(rel, n);
+                    }
                 }
             }
         }
@@ -198,7 +203,7 @@ class SqlTextRatchetTest {
 
         StringBuilder drift = new StringBuilder();
         for (var e : actual.entrySet()) {
-            Integer pinned = REGISTER.get(e.getKey());
+            Integer pinned = register().get(e.getKey());
             if (pinned == null) {
                 drift.append("\n  NEW shadow SQL producer: ")
                         .append(e.getKey()).append(" (").append(
@@ -217,7 +222,7 @@ class SqlTextRatchetTest {
                                 : " — sites died: shrink this pin");
             }
         }
-        for (String f : REGISTER.keySet()) {
+        for (String f : register().keySet()) {
             if (!actual.containsKey(f)) {
                 drift.append("\n  ").append(f)
                         .append(" builds no SQL text anymore — delete"

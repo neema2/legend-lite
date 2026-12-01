@@ -33,6 +33,11 @@ test_suite(
         # the probe and the planner it also reads are not its inputs (tools/metrics/README.md)
         "//tools/metrics:tools_build_test",
         "//core:core_tests",
+        # the edge's tests that run a test body, and compatibility/test-runner's (step 9's audit, finding 2, 2026-11-30:
+        # out of //core:core_tests, so that suite is the product's alone)
+        "//core:edge_tests",
+        # the test runner's tests (step 9's S4, 2026-11-30: split from core_tests by door; test-runner/ since S5)
+        "//test-runner:runner_tests",
         # the judge matrix (the asserts-as-plan-nodes program, step 7, 2026-11-04): the packages that run bodies, under
         # the database judge alone and under BOTH
         "//core:core_tests_judges",
@@ -69,7 +74,7 @@ test_suite(
         "//core:data_loads_postgres_test",
         # the data delivery matrix on the embedded Postgres 16, unprivileged: every door's data kinds and failure cells
         # (A1, 2026-11-10; in no gate suite until the A checkpoint's tenets audit, 12)
-        "//core:data_delivery_matrix_postgres_test",
+        "//compatibility/test-runner:data_delivery_matrix_postgres_test",
         # the legend-engine door's test-data route on Postgres (A3, 2026-11-20)
         "//core:pure_meaning_postgres_test",
         # upstream's Postgres parity corpus (legend-engine 4.145.0's e2e cases) as #SQL{}# islands, on DuckDB and on
@@ -81,7 +86,7 @@ test_suite(
         "//core:timeseries_library_test",
         # the position matrix, pinned (step 6B's slice 2, 2026-11-28): one comparison asked in every place a comparison
         # can stand, on every in-process database, equal to tools/equality-measure/positions-baseline.tsv
-        "//core:equality_positions_pin_test",
+        "//test-runner:equality_positions_pin_test",
         # the #TS{...}# island (docs/TS_LANGUAGE_BUILD_2026_10_30.md P2): its queries answer as the library's calls
         "//core:ts_island_test",
         # the adversarial markets fixture's traps on DuckDB, each case's status held by ts-adversarial/ledger.tsv; the
@@ -144,6 +149,10 @@ test_suite(
         "//tools/deps:core_layering_test",
         # the product's tests reach no edge (F's census lines A5 and A6, 2026-11-17)
         "//tools/deps:edge_separation_closure_test",
+        # the core's product tests reach no test machinery but a pinned, shrinking set (step 9's S6, 2026-11-30)
+        "//tools/deps:core_tests_reach_no_test_machinery_test",
+        # no shipped artifact carries the test runner or the tests' harness (step 9's S6, 2026-11-30)
+        "//tools/deps:shipped_artifacts_hold_no_test_machinery_test",
         # the query-store page is a product root: its module's closure holds no edge (the user's K2 ruling, 2026-11-18)
         "//tools/deps:query_store_page_closure_test",
         # the shrink-only reader and rule on planted pins (the GUARD stream's C.13-CI, 2026-11-17)
@@ -200,11 +209,18 @@ test_suite(
         "//scripts/corpus:quarantine_test",
         "//scripts/corpus:run_test",
         "//core:guardrails",
-        # the guardrails' edge half: the boundary's own guards (F's census line A5, 2026-11-17)
+        # the core's jar-reading guards over the test runner's jars (step 9's S6, 2026-11-30: //core:guardrails reads the
+        # core's own)
+        "//test-runner:guardrails",
+        # the guardrails' edge half: the boundary's own guards (F's census line A5, 2026-11-17), the core's alone since
+        # step 9's S6, count 8 (2026-11-30)
         "//core:guardrails_edge",
+        # the system guards: the boundary's guards whose evidence spans the core, the test runner and compatibility, over
+        # every module's jars (step 9's S6, count 8, 2026-11-30: //core:guardrails_edge's until then)
+        "//compatibility/test-runner:guardrails",
         "//core:census",
-        # the edge's test library's census classes (PlannerSurfaceTest), 2026-11-17
-        "//core:census_edge",
+        # (//core:census_edge, the edge's test library's census classes: deleted 2026-11-30, step 9's S6 -- its one
+        # class, PlannerSurfaceTest, runs in //compatibility/test-runner:guardrails)
         # the product-SQL size baseline (G3's guard; E3, ruled 2026-11-12): fixed query sets planned on every database,
         # shrink-only pins per set, database and family over the statements, their characters and the plans' JSON
         "//core:cast_case_census_test",
@@ -312,8 +328,8 @@ test_suite(
 test_suite(
     name = "stress",
     tests = [
-        "//core:stress_suites",
-        "//core:stress_suites_h2",
+        "//compatibility/test-runner:stress_suites",
+        "//compatibility/test-runner:stress_suites_h2",
     ],
 )
 

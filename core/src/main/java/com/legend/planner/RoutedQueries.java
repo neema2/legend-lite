@@ -9,7 +9,7 @@ import com.legend.compiler.spec.typed.TypedSpec;
 
 /**
  * AN EXECUTE'S ROUTING ACTIVITY TEXT, A TWO-FORM HOOK OF THE PLAN STYLE (J5 of the edge audit, 2026-11-17,
- * {@code testplan.PlanStyleFacets.TWO_FORMS}): the text an execute's activity rows record for a query routed through an
+ * {@code edge.PlanStyleFacets.TWO_FORMS}): the text an execute's activity rows record for a query routed through an
  * aggregation-aware mapping. The product's form records no routing activity -- lite's activities are the statements it
  * runs ({@link PlanAllocations#NO_ROUTING_ACTIVITY}); the compatibility edge's is legend-engine's
  * {@code AggregationAwareActivity}, the routed query's print.

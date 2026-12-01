@@ -56,7 +56,7 @@ public class ClickHouse extends AnsiSqlRenderer {
     /** {@inheritDoc} -- ClickHouse: one assert's statement (up to ~45K characters, measured) parses well
      *  under its AST limit; 1.3M characters fused passed neither the limit nor, raised, the memory (10-12 GB). */
     @Override
-    public int fusedStatementBudget() {
+    public int statementCharacterBudget() {
         return 100_000;
     }
 

@@ -116,7 +116,7 @@ class ParserBoundaryArchTest {
     void theCompilerLayerNeverTouchesTheParser() throws IOException {
         List<String> violations = new ArrayList<>();
         for (String root : roots()) {
-            try (var walk = SourceFiles.under(root).stream()) {
+            try (var walk = SourceFiles.underWithMoved(root).stream()) {
                 for (Path f : walk.filter(p -> p.toString().endsWith(".java"))
                         .toList()) {
                     String rel = rel(root, f);
@@ -147,7 +147,7 @@ class ParserBoundaryArchTest {
         }
         List<String> violations = new ArrayList<>();
         for (String root : roots()) {
-            try (var walk = SourceFiles.under(root).stream()) {
+            try (var walk = SourceFiles.underWithMoved(root).stream()) {
                 for (Path f : walk.filter(p -> p.toString().endsWith(".java"))
                         .toList()) {
                     String rel = rel(root, f);
@@ -182,7 +182,7 @@ class ParserBoundaryArchTest {
         // every root this guard claims to cover must be there: a missing one fails, naming it, instead of
         // shrinking the scan silently (Bazel workplan P3-14; the long-gone "server/src" sat here as a no-op)
         for (String sibling : new String[] {"pct/src", "parser-equivalence/src"}) {
-            if (SourceFiles.under(sibling).isEmpty()) {
+            if (SourceFiles.underWithMoved(sibling).isEmpty()) {
                 throw new IllegalStateException("ParserBoundaryArchTest's root " + sibling
                         + " is not among its inputs: declare it, or drop it from the guard with a reason");
             }
@@ -192,7 +192,7 @@ class ParserBoundaryArchTest {
     }
 
     private static String rel(String root, Path f) {
-        String s = SourceFiles.rel(root, f).substring(1);
+        String s = SourceFiles.relWithMoved(root, f).substring(1);
         int i = s.indexOf("java/");
         return i >= 0 ? s.substring(i + 5) : s;
     }

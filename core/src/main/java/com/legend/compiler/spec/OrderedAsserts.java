@@ -22,7 +22,7 @@ import java.util.List;
  * or past a grouping, a join, a union) arrives in whatever order the database chose, so the verdict would be the
  * database's luck. Lite's planner refuses it, naming the two fixes: a sort, or {@code assertSameElements} when the order
  * does not matter. Upstream's such asserts (its judge compared them as multisets) are rewritten to the explicit
- * order-free assert by the compatibility edge's test-body door before planning ({@code edge.UpstreamTestBodies}), by the
+ * order-free assert by the compatibility edge's test-body door before planning ({@code compat.UpstreamTestBodies}), by the
  * same walk ({@link #rewrite}), so the door rewrites exactly what the planner would refuse.
  *
  * <p>The walk's scope (step 4's review, M3, 2026-11-24): inside a lambda its parameters are values the walk cannot see

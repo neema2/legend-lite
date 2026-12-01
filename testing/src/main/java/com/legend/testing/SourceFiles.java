@@ -82,6 +82,103 @@ public final class SourceFiles {
         return all;
     }
 
+    /**
+     * WHERE A ROOT'S FILES STAND SINCE THE MOVE (step 9's S5, 2026-11-30): the test runner left the core's folder for
+     * {@code test-runner/}, and the tests' harness under the compatibility rules ({@code core/src/edge_harness}) for
+     * {@code compatibility/test-runner} and {@code compatibility/test-harness}. Each row is an old root and the roots its
+     * files went to.
+     */
+    private static final List<Map.Entry<String, List<String>>> MOVED = List.of(
+            Map.entry("core/src/edge_harness/java", List.of("compatibility/test-runner/src/main/java",
+                    "compatibility/test-harness/src/main/java")),
+            // the harness's resources too (its services file): core/src/edge_harness held java/ and resources/, which
+            // went to each tree's src/main (before this row "core/src" answered for it, wrongly; the S5 audit's nit)
+            Map.entry("core/src/edge_harness", List.of("compatibility/test-runner/src/main",
+                    "compatibility/test-harness/src/main")),
+            Map.entry("core/src/main/java", List.of("test-runner/src/main/java")),
+            // + the tests step 9's S7 moved beside their classes (2026-11-30; its audit's finding 3): the compatibility
+            // test runner's four edge tests and the referee's backend
+            Map.entry("core/src/test/java", List.of("test-runner/src/test/java", "compatibility/test-runner/src/test/java",
+                    "compatibility/test-harness/src/test/java")),
+            Map.entry("core/src/main", List.of("test-runner/src/main")),
+            Map.entry("core/src", List.of("test-runner/src", "compatibility/test-runner/src",
+                    "compatibility/test-harness/src")));
+
+    /**
+     * {@code root} and the roots its files moved to (step 9's S5, 2026-11-30; {@link #MOVED}, the longest old root that
+     * holds it): what a guard rooted at the core's folder read before the move, so the move narrows no scan. Step 9's
+     * S6 splits the guards by their subject, and a guard of the core alone then scans {@code root} alone.
+     */
+    public static List<String> withMoved(String root) {
+        String r = root.endsWith("/") ? root.substring(0, root.length() - 1) : root;
+        List<String> out = new ArrayList<>(List.of(r));
+        for (Map.Entry<String, List<String>> m : MOVED) {
+            if (r.equals(m.getKey()) || r.startsWith(m.getKey() + "/")) {
+                for (String to : m.getValue()) {
+                    out.add(to + r.substring(m.getKey().length()));
+                }
+                return out;
+            }
+        }
+        return out;
+    }
+
+    /** Every declared file under {@code root} and each of {@code more}, and under where their files moved
+     *  ({@link #withMoved}). */
+    public static List<Path> underWithMoved(String root, String... more) {
+        List<String> trees = new ArrayList<>();
+        for (String r : prepend(root, more)) {
+            trees.addAll(withMoved(r));
+        }
+        return under(trees.get(0), trees.subList(1, trees.size()).toArray(String[]::new));
+    }
+
+    /** {@code file}'s path ({@link #rel}'s form) from {@code root}, or from the root its files moved to that holds it. */
+    public static String relWithMoved(String root, Path file) {
+        String path = path(file);
+        for (String tree : withMoved(root)) {
+            if (path.startsWith(tree + "/")) {
+                return rel(tree, file);
+            }
+        }
+        throw new IllegalArgumentException(path + " is not under " + withMoved(root));
+    }
+
+    /** The declared file {@code relative} under {@code root} or under the one root its files moved to that holds it. */
+    public static Path fileWithMoved(String root, String relative) {
+        String r = relative.startsWith("/") ? relative.substring(1) : relative;
+        List<String> found = new ArrayList<>();
+        for (String tree : withMoved(root)) {
+            if (has(tree + "/" + r)) {
+                found.add(tree + "/" + r);
+            }
+        }
+        if (found.size() != 1) {
+            throw new IllegalArgumentException(r + " under " + withMoved(root) + ": " + found.size()
+                    + " declared sources (-D" + PROPERTY + ")");
+        }
+        return file(found.get(0));
+    }
+
+    /** The repository path {@code path} from {@code root} (no leading '/'), or from the root its files moved to that
+     *  holds it ({@link #withMoved}); empty when it is under none: a path-string guard's key, the same before and after
+     *  the move. */
+    public static java.util.Optional<String> relUnder(String root, String path) {
+        for (String tree : withMoved(root)) {
+            String prefix = tree.endsWith("/") ? tree : tree + "/";
+            if (path.startsWith(prefix)) {
+                return java.util.Optional.of(path.substring(prefix.length()));
+            }
+        }
+        return java.util.Optional.empty();
+    }
+
+    /** Whether {@code relative} is a declared source under {@code root} or under a root its files moved to. */
+    public static boolean hasWithMoved(String root, String relative) {
+        String r = relative.startsWith("/") ? relative.substring(1) : relative;
+        return withMoved(root).stream().anyMatch(tree -> has(tree + "/" + r));
+    }
+
     /** The files directly in the repository directory {@code dir}, not in its subdirectories, in path order. */
     public static List<Path> in(String dir) {
         String prefix = dir.endsWith("/") ? dir : dir + "/";

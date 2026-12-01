@@ -7,7 +7,7 @@ import java.util.List;
 
 /**
  * Classes PLANTED in the planner's package that write a file, for one test alone (2026-11-15, PR1's review):
- * {@code ArchitectureTest.thePlannerFileRuleBitesAPlantedWrite} shows {@code ArchitectureTest.thePlannerWritesNoFile}
+ * {@code ArchitectureTest.thePlannerFileRuleBitesAPlantedWrite} shows {@code SystemArchitectureTest.thePlannerWritesNoFile}
  * fails on each. A test class: the rule's real check reads the product's classes, never this one.
  *
  * <p>ONE CLAUSE PER CLASS (the PR1 re-review's A3, 2026-11-16): the rule fails if any clause fires, so a violator that

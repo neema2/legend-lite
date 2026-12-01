@@ -38,7 +38,7 @@ final class PctPlanRoute {
      *  The edge golden net's recorder writes it, so its normalizer keeps the rows' order across distinct keys
      *  (S0 of the presentation program, docs/records/presentation-program-design-2026-11-18.md §4 (d)); it is a fact
      *  of the plan, read here, never an ordering this module does. */
-    record Answer(ExecutionPlan.TdsResult.Shape shape, PlanRunner.Rows rows, ExprType resultType,
+    record Answer(ExecutionPlan.TdsResult.Shape shape, com.legend.testexec.Rows rows, ExprType resultType,
             @com.legend.base.Nullable String engineJson, java.util.@com.legend.base.Nullable List<String> order) {
     }
 
@@ -135,7 +135,7 @@ final class PctPlanRoute {
         // the user, 2026-11-07: "our tests should use the option")
         TypedQuery typed = Compiler.query(Compiler.compileModel(PctBackend.withStorelessRuntime(model)), expression)
                 .withOptions(java.util.Set.of(com.legend.platform.PlanOption.DETERMINISTIC_AS_OF));
-        com.legend.result.Collector collector = new com.legend.result.Collector();
+        com.legend.testexec.Collector collector = new com.legend.testexec.Collector();
         java.io.StringWriter json = new java.io.StringWriter();
         // THE AUDIENCE, one of three (audience, above): legend-pure's by default, legend-engine's under
         // -Dpct.audience=engine (the ENGINE lane, H7), lite's own rules under -Dpct.channela.rules=LITE (the LITE-PCT
@@ -190,7 +190,7 @@ final class PctPlanRoute {
             };
             ExecutionPlan.Column value = new ExecutionPlan.Column("value", lifted.answers(),
                     new ExecutionPlan.Multiplicity(1, 1), slot, null, null);
-            return new Answer(ExecutionPlan.TdsResult.Shape.VALUE, new PlanRunner.Rows(java.util.List.of(value),
+            return new Answer(ExecutionPlan.TdsResult.Shape.VALUE, new com.legend.testexec.Rows(java.util.List.of(value),
                     java.util.List.of(java.util.List.<Object>of(answered))), query.resultType(), null, null);
         }
         // the lane's session for the query, as its sessions choose it for the query's plan (PctBackend.executionSource):
@@ -205,7 +205,7 @@ final class PctPlanRoute {
                 // the PCT compares against legend-pure's texts: the plan is spelled by the edge (phase D's D1.0)
                 audience.style(),
                 new com.legend.result.Output.Rows(collector), com.legend.result.Batcher.DEFAULT_CAPACITY);
-        com.legend.result.Collector.Collected c = collector.collected();
+        com.legend.testexec.Collector.Collected c = collector.collected();
         boolean relation = plan.answerShape() == ExecutionPlan.TdsResult.Shape.RELATION;
         if (relation) {
             // a relation crosses as legend-engine's PCT adapter reads one (the result boundary program's stage 1, step
@@ -223,7 +223,7 @@ final class PctPlanRoute {
             batcher.end();
         }
         PctCaseRecorder.onePlan(() -> onePlan(query, features));
-        return new Answer(plan.answerShape(), new PlanRunner.Rows(c.columns(), c.rows()), query.resultType(),
+        return new Answer(plan.answerShape(), new com.legend.testexec.Rows(c.columns(), c.rows()), query.resultType(),
                 relation ? json.toString() : null, relation ? rootOrder(plan) : null);
     }
 

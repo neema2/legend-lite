@@ -110,9 +110,9 @@ public final class PureRelationTextWriter implements ResultSink {
             case TDS_CSV -> PureRelationText.tdsCsvProperty(cols, rows);
             case VALUE -> one(cols);
             case ROW_TEXTS -> throw new IllegalStateException("a row's text is printed for a test body's side alone"
-                    + " (edge.PrintedSides); no query's answer is one");
+                    + " (compat.PrintedSides); no query's answer is one");
             case ENGINE_RESULT -> throw new IllegalStateException("a walk over legend-engine's result JSON is printed"
-                    + " for a test body's side alone (edge.PrintedSides); no query's answer is one");
+                    + " for a test body's side alone (compat.PrintedSides); no query's answer is one");
         };
         receiver.accept(text);
     }

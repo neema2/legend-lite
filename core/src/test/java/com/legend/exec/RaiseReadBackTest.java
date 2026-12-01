@@ -150,10 +150,10 @@ class RaiseReadBackTest {
         List<String> sent = new ArrayList<>();
         try (Connection c = RecordingConnection.wrap(TestBackends.of(DatabaseType.H2).open(), sent);
                 var run = com.legend.base.RunScope.enter()) {
-            long before = StatementOrigin.snapshot()[StatementOrigin.SESSION.ordinal()];
+            long before = StatementOrigin.counted(StatementOrigin.SESSION);
             assertThrows(SQLException.class, () -> JdbcStatements.held(c, unreadable, statements()));
             assertEquals(List.of(unreadable.read(), unreadable.reset()), sent, "the reset follows the failed read");
-            assertEquals(2, StatementOrigin.snapshot()[StatementOrigin.SESSION.ordinal()] - before,
+            assertEquals(2, StatementOrigin.counted(StatementOrigin.SESSION) - before,
                     "the read and the reset, each a session's statement");
             sent.clear();
             assertNull(JdbcStatements.held(c, MARIADB, statements()));

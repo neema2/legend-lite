@@ -23,25 +23,11 @@ public final class Census {
     }
 
     public enum Key {
-        VERDICT_FUSED("verdict.fused"),
-        VERDICT_FALLBACKS("verdict.fallbacks"),
-        VERDICT_FLUSHES("verdict.flushes"),
-        VERDICT_HOST_DECIDED("verdict.host-decided"),
-        FRAME_CTE("frame.cte"),
-        FRAME_PASTED("frame.pasted"),
-        FRAME_CLASS("frame.class"),
-        FRAME_CLASS_CTE("frame.class-cte"),
         SQL_ROUND_TRIPS("sql.round-trips"),
-        SQL_CHARS("sql.chars"),
-        ULP_FIRINGS("host.ulp-firings"),
-        EFFECTS_IN_SCRIPT("effects.in-script"),
-        /** Test bodies the body router moved whole onto the program road (the test-is-the-product plan's M5, R16). */
-        BODIES_MOVED("bodies.moved"),
-        DIVERGENCE_AGREE("divergence.agree"),
-        DIVERGENCE_DISAGREE("divergence.disagree"),
-        DIVERGENCE_RESIDUE("divergence.residue"),
-        ROW_ORDER_CANON("sql-verdict.row-order-canon");
+        SQL_CHARS("sql.chars");
         // (DECIMAL_SCALE_ONLY: deleted 2026-11-24 with the scale-sensitive rule it counted, B3 step 1a)
+        // (VERDICT_*, FRAME_*, ULP_FIRINGS, EFFECTS_IN_SCRIPT, BODIES_MOVED, DIVERGENCE_* and ROW_ORDER_CANON: the test
+        // runner's census since step 9, 2026-11-30 -- testexecutionplan.TestCensus; no class of the core counted them)
 
         private final String label;
 
@@ -63,18 +49,8 @@ public final class Census {
         }
     }
 
-    /** The fused statement's fallback reasons, appended by the batch's split rung AT PLANNING (a fused statement the
-     * dialect cannot spell, each member planned its own statement; P1.2, 2026-11-07) -- a named list beside the
-     * counts (the lanes attribute them per test). */
-    private static final List<String> FALLBACK_REASONS =
-            java.util.Collections.synchronizedList(new java.util.ArrayList<>());
-
-    /** The fallback reasons counted so far, a copy (the lanes read the ones a test added). */
-    public static List<String> fallbackReasons() {
-        synchronized (FALLBACK_REASONS) {
-            return List.copyOf(FALLBACK_REASONS);
-        }
-    }
+    // (FALLBACK_REASONS, fallbackReasons and verdictFallback: the test runner's census since step 9, 2026-11-30 --
+    // testexecutionplan.TestCensus)
 
     /** The asserts the host planner declined to plan for the program road, each by the shape it declined (the
      * test-is-the-product plan's M10c, 2026-11-02): a named list (the lanes attribute them per test and histogram
@@ -90,30 +66,8 @@ public final class Census {
         }
     }
 
-    /** A fused verdict group the database rejected, falling back to its rows one by one (the batch's split rung, at
-     *  planning or at its turn): counted, with the reason's head and the frames the message names (moved here from
-     *  the root loop, slice 5, 2026-11-09: both halves count it, so it is the census's). */
-    public static void verdictFallback(RuntimeException e, java.util.Map<String, String> fragments) {
-        inc(Key.VERDICT_FALLBACKS);
-        String m = String.valueOf(e.getMessage());
-        FALLBACK_REASONS.add(e.getClass().getSimpleName() + ": "
-                + m.substring(0, Math.min(m.length(), 160)).replace('\n', ' ')
-                + attributed(m, fragments));
-    }
-
-    /** The fragments a database message names (a frame alias appears in DuckDB's binder errors and H2's column
-     *  errors), or an empty string. */
-    private static String attributed(String message, java.util.Map<String, String> fragments) {
-        StringBuilder sb = new StringBuilder();
-        for (var e : fragments.entrySet()) {
-            if (e.getKey().startsWith("frame_") && message.contains(e.getKey())) {
-                sb.append(sb.length() == 0 ? " — near " : ", ").append(e.getValue());
-            }
-        }
-        return sb.toString();
-    }
-
-    /** {@link #UNPLANNED_ASSERTS}: one declined assert, by its shape. */
+    /** {@link #UNPLANNED_ASSERTS}: one declined assert, by its shape. (The test planner's alone; it stays here until its
+     *  caller in testplan/AssertVerdicts, one of step 6B's files, can change -- step 9's S10.) */
     public static void unplannedAssert(String shape) {
         com.legend.diagnostics.Diagnostics.judgeDecline("unplanned", "", shape);
         UNPLANNED_ASSERTS.add(shape);

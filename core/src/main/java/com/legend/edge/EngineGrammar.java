@@ -8,7 +8,7 @@ package com.legend.edge;
  * product has one grammar, legend-lite's; where the edge reads legend-engine's protocol -- pure/v1's
  * {@code grammar/grammarToJson} routes and its model input's records -- it parses at legend-engine's level, its
  * refusals and its shapes, byte for byte, through the parse door's engine entries, which only the edge reaches
- * ({@code ArchitectureTest.legendEnginesGrammarIsTheEdgesAlone}).
+ * ({@code SystemArchitectureTest.legendEnginesGrammarIsTheEdgesAlone}).
  */
 public final class EngineGrammar {
 

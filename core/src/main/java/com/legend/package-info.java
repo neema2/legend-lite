@@ -29,9 +29,10 @@
  *   <li>{@code testexec/}   — a test plan run and judged (slice 5: the driver's and the judges' runs; the judge package's verdict layer)</li>
  * </ol>
  * This package holds the doors alone: {@link com.legend.Compiler}, {@link com.legend.TypedQuery},
- * {@link com.legend.HeldModels} (the plan side, {@code //core:planner}), {@link com.legend.Execution} (the product's
- * door, {@code //core:execution}) and {@link com.legend.TestExecution}, {@link com.legend.ExecuteOptions} (the test
- * body's door, {@code //core:test_execution}; the two doors split in slice 5, 2026-11-09).
+ * {@link com.legend.HeldModels} (the plan side, {@code //core:planner}) and {@link com.legend.Execution} (the product's
+ * door, {@code //core:execution}). The test body's door, {@code TestExecution} and {@code ExecuteOptions}, is the test
+ * runner's ({@code //test-runner:test_execution}, test-runner/ since step 9's S5, 2026-11-30; the two doors split in
+ * slice 5, 2026-11-09).
  *
  * <h2>Invariants</h2>
  * See {@code core/README.md §Strong invariants} for the authoritative

@@ -4,7 +4,7 @@
 package org.finos.legend.lite.pct.channelb;
 
 import com.legend.Compiler;
-import com.legend.TestExecution;
+import com.legend.testdoor.TestExecution;
 import com.legend.compiler.NameResolver;
 import com.legend.compiler.element.ModelContext;
 import com.legend.model.FunctionDefinition;
@@ -467,27 +467,27 @@ public final class ChannelB {
     }
 
     /** {@code resolved} typed over {@code ctx}, as the run's audience reads a body: under the compatibility rules the
-     *  edge's test-body door admits it (upstream's reading, {@code edge.UpstreamTestBodies}: B3 step 2, 2026-11-24)
-     *  and takes each print off an assert's argument ({@code edge.UpstreamPrints.marked}: the print rule, 2026-11-28
+     *  edge's test-body door admits it (upstream's reading, {@code compat.UpstreamTestBodies}: B3 step 2, 2026-11-24)
+     *  and takes each print off an assert's argument ({@code compat.UpstreamPrints.marked}: the print rule, 2026-11-28
      *  -- until then each printed text was read on the connection before the body and pasted back); under lite's own
      *  rules the body itself. */
     private static com.legend.TypedQuery typed(ModelContext ctx, ValueSpecification resolved) {
         com.legend.TypedQuery typed = com.legend.Compiler.queryResolved(ctx, resolved);
-        return lite() ? typed : com.legend.edge.UpstreamPrints.marked(
-                com.legend.edge.UpstreamTestBodies.admittedForPure(typed));
+        return lite() ? typed : com.legend.compat.UpstreamPrints.marked(
+                com.legend.compat.UpstreamTestBodies.admittedForPure(typed));
     }
 
     /** The run hook: the compatibility edge's appeals (COMPAT), or none -- lite's own runs hear no appeal (LITE). */
     private static com.legend.testexec.EdgeRun referee() {
-        return lite() ? com.legend.testexec.NoEdgeRun.NONE : com.legend.edge.AppealRun.with(null);
+        return lite() ? com.legend.testexec.NoEdgeRun.NONE : com.legend.compat.AppealRun.with(null);
     }
 
     /** Channel B's options under the compatibility rules: the corpus's runtime features, the judge
      *  {@code -Dpct.channelb.judge} names, compatibility mode and upstream's spellings. */
-    private static final com.legend.ExecuteOptions COMPAT_OPTIONS = com.legend.ExecuteOptions.recording(
+    private static final com.legend.testdoor.ExecuteOptions COMPAT_OPTIONS = com.legend.testdoor.ExecuteOptions.recording(
                     // the compatibility rules' runs carry the compatibility edge, which names its rules (census C1,
                     // the orchestrator's ruling of 2026-11-17), never the product's NoEdge with a style
-                    new com.legend.edge.CompatEdge(new com.legend.edge.RawLedger.Recorder(),
+                    new com.legend.compat.CompatEdge(new com.legend.compat.RawLedger.Recorder(),
                             com.legend.executionplan.DataStores.none()), com.legend.executionplan.DataStores.none())
             // no feature flag (A3 of the compatibility program, 2026-11-19: substring is Pure's by default, so the
             // 2026-09-12 deviation of setting CORRECT_SQL_SUBSTRING_INDEXING is reversed; register S130)
@@ -519,12 +519,12 @@ public final class ChannelB {
     /** Channel B's options under lite's own rules (the compatibility judges homework's prototype, H6-judges.md 5.1):
      *  the product's (no edge, the product's style and default features), as-of joins the same row on every database,
      *  and the judge {@code -Dpct.channelb.judge} names, BOTH by default. */
-    private static final com.legend.ExecuteOptions LITE_OPTIONS = com.legend.ExecuteOptions.NONE
+    private static final com.legend.testdoor.ExecuteOptions LITE_OPTIONS = com.legend.testdoor.ExecuteOptions.NONE
             .withOptions(java.util.Set.of(com.legend.platform.PlanOption.DETERMINISTIC_AS_OF))
             .withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.valueOf(
                     System.getProperty("pct.channelb.judge", "BOTH")));
 
-    private static final com.legend.ExecuteOptions OPTIONS = lite() ? LITE_OPTIONS : COMPAT_OPTIONS;
+    private static final com.legend.testdoor.ExecuteOptions OPTIONS = lite() ? LITE_OPTIONS : COMPAT_OPTIONS;
 
     /**
      * G10'S GUARD FOR A TEST BODY (O5's term, the user's ruling of 2026-11-13: "a body planned and run twice answers the

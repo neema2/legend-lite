@@ -1,7 +1,6 @@
 package com.legend;
 
 import com.legend.planner.CrossStoreGuard;
-import com.legend.planner.ProgramFacts;
 
 import com.legend.compiler.KnowledgeLayer;
 import com.legend.compiler.ModelBuilder;
@@ -87,7 +86,7 @@ public final class Compiler {
                 com.legend.parser.GrammarLevel.LEGEND_LITE));
         com.legend.planner.PlanningObserver seen = com.legend.planner.PlanningObserver.installed();
         if (seen != null) {
-            seen.modelCompiled(ctx, model);   // a test harness's observer (E-1): none in the product
+            seen.modelCompiled(ctx, model);   // the planner's observer (E-1): the server's query log, when named
         }
         return ctx;
     }
@@ -124,8 +123,15 @@ public final class Compiler {
                                     + " library it is compiled over", id.qualified());
                 }
             }
-            return PureModelContext.from(layer.model(), layer.index(), null, lib.checked().without(layer.adopted()),
-                    com.legend.lowering.PlatformRegistrations.current());
+            ModelContext ctx = PureModelContext.from(layer.model(), layer.index(), null,
+                    lib.checked().without(layer.adopted()), com.legend.lowering.PlatformRegistrations.current());
+            com.legend.planner.PlanningObserver seen = com.legend.planner.PlanningObserver.installed();
+            if (seen != null) {
+                // the one text this model is (above), so a logged query replays over the same model (the audit of step
+                // 9's S11, 2026-11-30, S3(d): a model held over a library was never told)
+                seen.modelCompiled(ctx, model + "\n" + library);
+            }
+            return ctx;
         } catch (com.legend.error.ModelException e) {
             java.util.Optional<String> where = e.element() == null ? java.util.Optional.empty()
                     : parsed.position(e.element());
@@ -751,7 +757,7 @@ public final class Compiler {
         TypedQuery typed = query(ctx, parseQuery(query));
         com.legend.planner.PlanningObserver seen = com.legend.planner.PlanningObserver.installed();
         if (seen != null) {
-            seen.queryTyped(typed, query);   // a test harness's observer (E-1): none in the product
+            seen.queryTyped(typed, query);   // the planner's observer (E-1): the server's query log, when named
         }
         return typed;
     }
@@ -896,26 +902,9 @@ public final class Compiler {
 
 
 
-    /**
-     * COMPILED-STATE effect query over a resolved statement body: does
-     * executing it WRITE (DDL/executeInDb, transitively through compiled
-     * user-function bodies — owner: the compiler's
-     * {@link com.legend.compiler.spec.StatementEffects} scan over the
-     * native catalog)? TDG
-     * generators count as effectful here: their carrier materializes
-     * temp tables. The flip probe's re-run safety fact — derived from
-     * the program, never from harness heuristics.
-     */
-    public static boolean hasStatementEffects(
-            com.legend.protocol.spec.ValueSpecification resolved,
-            ModelContext ctx) {
-        // the platform's facts about the program ({@link ProgramFacts}), in one typing pass; programFacts, the public
-        // door that answered them all, went 2026-11-15 (C5-J's last round, A3): the PCT runner reads them off its test
-        // plan, and no caller was left
-        // a reading of the program's facts, no compile check: the door that admitted the program checks its code
-        SpecCompiler specs = new SpecCompiler(ctx, com.legend.compiler.spec.CrossTypeRule.AS_WRITTEN);
-        return ProgramFacts.of(specs.typeQueryBody(resolved), specs).effects();
-    }
+    // (hasStatementEffects, whether a program's statements carry effects: the test planner's since step 9's S9
+    // (2026-11-30), TestExecution.statementEffects, over testplan.ProgramFacts.statementEffects -- its callers were the test runner's, the service test
+    // runner's and the corpus's; a core tool asks the compiler's effect scan, StatementEffects, itself)
 
 
 

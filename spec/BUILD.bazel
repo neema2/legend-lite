@@ -115,7 +115,7 @@ legend_java_library(
     runtime_deps = [
         "//core:drivers",
         "//core:query_capture",
-        "//core:shadow_binding",
+        "//test-runner:shadow_binding",
     ],
     deps = [
         ":claims",
@@ -123,12 +123,22 @@ legend_java_library(
         ":imports_generator",
         ":source_tree",
         "//core",
+        # the test runner (step 9's S1, 2026-11-30: off the core's umbrella, so a library that runs a test body names it;
+        # test-runner/ since S5)
+        "//test-runner:test_runner",
+        # the test planner's probe, which the corpus probe hands each body (step 9's S11, 2026-11-30)
+        "//test-runner:body_probe",
         # the compatibility edge the corpus's runs are handed (the plan-as-data design's step 8, 2026-11-08)
         "//core:edge",
-        # the edge's test harness (2026-11-26, the edition program's step 9, slice 1: out of //core:edge): the corpus's
+        # the edge's test harness (2026-11-26, the edition program's step 9, slice 1: out of //core:edge; compatibility/ since step 9's S5): the corpus's
         # recorder, run hook and referee SPI (CompatEdge, AppealRun, SqlReplayReferee, RawLedger), and the plan's codec
         # for the edge's records -- every lane that decodes a plan holding appeals needs it on its classpath
-        "//core:edge_harness",
+        "//compatibility/test-harness:test_harness",
+        # the replay referee's database, legend-engine's H2 (step 9's S7, 2026-11-30: out of //core:test_backends)
+        "//compatibility/test-harness:referee_backend",
+        # legend-engine projects' own tests, the door its bodies come in by (step 9's S5, 2026-11-30: with the harness
+        # until then)
+        "//compatibility/test-runner:test_runner",
         # the corpus lanes' databases: each lane's workspaces, fixture asides and the replay referee's sessions
         "//core:test_backends",
         # the corpus's product-SQL size baseline measures with the product set's rule (LeanSqlCorpusTest; E3,
@@ -163,7 +173,8 @@ _CORPUS_INPUTS = [
 file_list(
     name = "core_main_sources",
     testonly = True,
-    srcs = ["//core:main_srcs"],
+    # + the test runner's, where the core's test runner went (step 9's S5, 2026-11-30; SourceFiles.withMoved)
+    srcs = ["//core:main_srcs", "//test-runner:main_srcs"],
 )
 
 junit_test(
@@ -174,6 +185,7 @@ junit_test(
     data = [
         ":core_main_sources",
         "//core:main_srcs",
+        "//test-runner:main_srcs",
     ],
     jvm_flags = ["-Dlegend.sources=$(rlocationpath :core_main_sources)"],
     exclude_tags = ["heavy"],
@@ -193,10 +205,8 @@ corpus_lane(
     name = "corpus_duckdb",
     memory_mb = 1024,
     data = _CORPUS_INPUTS,
-    # guard 3, hard (docs/PLAN_AS_DATA_2026_11_07.md 2.10, the plan-as-data design's step 9, 2026-11-08): every body runs
-    # the test plan READ BACK from its JSON, never the planner's objects -- a run that reads anything but the plan's data
-    # shows here as a verdict that moves, against the committed rosters
-    jvm_flags = ["-Dlegend.diagnostics=decoded-plan"],
+    # (guard 3's switch, -Dlegend.diagnostics=decoded-plan, went with step 8's F1, done by step 9, 2026-11-30: every body
+    # on every lane runs the test plan read back from its JSON, testexecutionplan/TestPlanJson.readBack)
     rosters = "duckdb",
     runtime_deps = [":spec_tests_lib"],
 )
@@ -358,7 +368,7 @@ legend_java_binary(
         "-Dfile.encoding=UTF-8",
         "-Xmx4096m",
     ],
-    main_class = "com.legend.testplan.ConsumptionProbe",
+    main_class = "com.legend.rcorpus.ConsumptionProbe",
     tags = ["manual"],
     runtime_deps = [":spec_tests_lib"],
 )

@@ -3,7 +3,6 @@ package com.legend.integration;
 import com.legend.testing.LaneFloor;
 
 import com.legend.testing.Lean;
-import com.legend.testing.Program;
 import com.legend.testbackend.StorelessRuntime;
 
 import org.junit.jupiter.api.AfterEach;
@@ -35,7 +34,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 @org.junit.jupiter.api.extension.ExtendWith(LaneFloor.class)
 class MetamodelQueryFunctionsTest {
 
-    private static final String MODEL = """
+    static final String MODEL = """
             Class ext::A { id: Integer[1]; aName: String[1]; }
             Class ext::B extends ext::A { bName: String[1]; amount: Float[1]; flag: Boolean[0..1]; }
             Class ext::Org { name: String[1]; }
@@ -97,8 +96,10 @@ class MetamodelQueryFunctionsTest {
         connection.close();
     }
 
+    /** {@code query} through the product's door (step 9's S4, 2026-11-30: through the test door until then; the asserts
+     *  under each judge are {@link MetamodelQueryFunctionsAssertsTest}'s, on the test runner's list). */
     private List<Object> values(String query) throws SQLException {
-        Lean.Result r = Program.last(StorelessRuntime.with(MODEL, LaneFloor.backend().type()), query, StorelessRuntime.RUNTIME, connection);
+        Lean.Result r = Lean.run(StorelessRuntime.with(MODEL, LaneFloor.backend().type()), query, StorelessRuntime.RUNTIME, connection);
         return r.values();
     }
 
@@ -224,9 +225,9 @@ class MetamodelQueryFunctionsTest {
     }
     /** upstream's getQualifiedTableName ({@code core_relational/relational/testDataGeneration/testDataGeneration.pure}):
      *  an if whose condition reads a table's schema name, a value the database decides. */
-    private static final String QUALIFIED = "if($t.schema.name == 'default', | '', | $t.schema.name + '.')"
+    static final String QUALIFIED = "if($t.schema.name == 'default', | '', | $t.schema.name + '.')"
             + " + $t.name->toOne()";
-    private static final String TABLE = "let t = ext::testDatabase->meta::relational::metamodel::schema('s2')->toOne()"
+    static final String TABLE = "let t = ext::testDatabase->meta::relational::metamodel::schema('s2')->toOne()"
             + "->meta::relational::metamodel::table('T2')->toOne();";
 
     @Test
@@ -237,18 +238,6 @@ class MetamodelQueryFunctionsTest {
         // under if() with a runtime condition"), so the host judge refused 15 corpus bodies whose helper's assert
         // message spells a table's name this way, while the database judge passed them
         assertEquals(List.of("s2.T2"), values("{|" + TABLE + " " + QUALIFIED + ";}"));
-        String model = StorelessRuntime.with(MODEL, LaneFloor.backend().type());
-        for (com.legend.testplan.PlanningOptions.JudgeMode judge : com.legend.testplan.PlanningOptions.JudgeMode.values()) {
-            com.legend.ExecuteOptions options = com.legend.ExecuteOptions.NONE.withJudgeMode(judge);
-            Program.Report holds = Program.run(model, "{|" + TABLE + " assert($t.name == 'T2', | 'Table : ' + "
-                    + QUALIFIED + " + ' missing');}", StorelessRuntime.RUNTIME, connection, options);
-            assertEquals(List.of(true), holds.verdicts().stream().map(Program.Verdict::pass).toList(),
-                    judge + ": " + holds.verdicts());
-            com.legend.error.AssertFailed fails = org.junit.jupiter.api.Assertions.assertThrows(
-                    com.legend.error.AssertFailed.class, () -> Program.run(model, "{|" + TABLE
-                            + " assert($t.name == 'nope', | 'Table : ' + " + QUALIFIED + " + ' missing');}",
-                            StorelessRuntime.RUNTIME, connection, options), judge.name());
-            assertEquals("Table : s2.T2 missing", fails.getMessage(), judge.name());
-        }
+        // (as an assert's message under every judge: MetamodelQueryFunctionsAssertsTest, step 9's S4)
     }
 }

@@ -34,7 +34,7 @@ class LetBindingTest {
 
     private static List<List<Object>> rows(String query) throws Exception {
         try (java.sql.Connection c = com.legend.testbackend.TestBackends.platform().open()) {
-            com.legend.result.Collector collector = new com.legend.result.Collector();
+            com.legend.testing.Collector collector = new com.legend.testing.Collector();
             var session = com.legend.testbackend.TestSessions.over(c);
             com.legend.Execution.run(MODEL, query, StorelessRuntime.RUNTIME,
                     com.legend.exec.SessionSource.given(session), com.legend.exec.PlanSessions.of(session),

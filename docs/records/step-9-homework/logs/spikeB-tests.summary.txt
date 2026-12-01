@@ -1,0 +1,32 @@
+ERROR: /home/user/legend-lite/core/BUILD.bazel:826:20: Building core/libcore_edge_tests_lib.jar (176 source files) failed: (Exit 1): java failed: error executing Javac command (from java_library rule target //core:core_edge_tests_lib) exter
+ERROR: Build did NOT complete successfully
+//core:core_edge_tests                                          FAILED TO BUILD
+//core:core_edge_tests_as_legend_engine                         FAILED TO BUILD
+//core:core_tests_architecture                                           PASSED in 2.7s
+//core:core_tests_builtin                                                PASSED in 3.1s
+//core:core_tests_cache                                                  PASSED in 1.8s
+//core:core_tests_compiler                                               PASSED in 14.6s
+//core:core_tests_exec                                                   PASSED in 51.8s
+//core:core_tests_ide                                                    PASSED in 2.2s
+//core:core_tests_integration                                            PASSED in 115.6s
+//core:core_tests_ladder                                                 PASSED in 5.1s
+//core:core_tests_lexer                                                  PASSED in 2.5s
+//core:core_tests_lineage                                                PASSED in 2.0s
+//core:core_tests_lowering                                               PASSED in 18.1s
+//core:core_tests_model                                                  PASSED in 5.1s
+//core:core_tests_normalizer                                             PASSED in 7.1s
+//core:core_tests_parser                                                 PASSED in 3.8s
+//core:core_tests_planner                                                PASSED in 28.2s
+//core:core_tests_platform                                               PASSED in 2.7s
+//core:core_tests_protocol                                               PASSED in 10.6s
+//core:core_tests_resolver                                               PASSED in 12.5s
+//core:core_tests_root                                                   PASSED in 39.7s
+//core:core_tests_server                                                 PASSED in 13.8s
+//core:core_tests_setup                                                  PASSED in 4.3s
+//core:core_tests_sql                                                    PASSED in 27.0s
+//core:core_tests_test                                                   PASSED in 4.1s
+//core:core_tests_testdatagen                                            PASSED in 4.6s
+//core:core_tests_testexec                                               PASSED in 6.9s
+//core:core_tests_testing                                                PASSED in 1.9s
+//core:core_tests_testplan                                               PASSED in 103.6s
+Executed 27 out of 29 tests: 27 tests pass and 2 fail to build.

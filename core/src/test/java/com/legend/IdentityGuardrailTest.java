@@ -171,10 +171,10 @@ class IdentityGuardrailTest {
         SHAPES.keySet().forEach(k -> counts.put(k, 0));
         List<String> sites = new ArrayList<>();
         sites.add("shape\tsite\tcode");
-        try (Stream<Path> files = SourceFiles.under(MAIN).stream()) {
+        try (Stream<Path> files = SourceFiles.underWithMoved(MAIN).stream()) {
             for (Path f : files.filter(p -> p.toString().endsWith(".java")).sorted().toList()) {
                 String code = withoutComments(Files.readString(f));
-                String rel = SourceFiles.rel(MAIN, f);
+                String rel = SourceFiles.relWithMoved(MAIN, f);
                 for (var shape : SHAPES.entrySet()) {
                     // the parser and the wire emitters compare PARSE PRODUCTS
                     // (grammar keywords, protocol tags), never a resolved name

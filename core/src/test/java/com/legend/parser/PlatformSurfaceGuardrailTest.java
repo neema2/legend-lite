@@ -58,7 +58,7 @@ class PlatformSurfaceGuardrailTest {
     void platformSurfaceCallersAreWhitelisted() throws IOException {
         String root = "core/src/main/java";
         List<String> offenders;
-        try (Stream<Path> files = SourceFiles.under(root).stream()) {
+        try (Stream<Path> files = SourceFiles.underWithMoved(root).stream()) {
             offenders = files
                     .filter(p -> p.toString().endsWith(".java"))
                     .filter(p -> {
@@ -74,7 +74,7 @@ class PlatformSurfaceGuardrailTest {
                     // on Windows (com\legend\...) NOTHING matches and every
                     // legitimate caller reads as a new offender (Windows CI,
                     // 2026-09-09).
-                    .map(p -> SourceFiles.rel(root, p).substring(1))
+                    .map(p -> SourceFiles.relWithMoved(root, p).substring(1))
                     .filter(p -> !WHITELIST.contains(p))
                     .toList();
         }

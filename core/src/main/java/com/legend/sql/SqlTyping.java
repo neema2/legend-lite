@@ -180,7 +180,7 @@ public final class SqlTyping {
      * and its star-tail shift are subsumed — every slot arrives already
      * paired). KIND: equal or ADMITTED keeps the pure-contract erasure;
      * a label lie ADOPTS the wire. (A third CONFORM-by-emitted-cast
-     * verdict was tried at this seam and REVERTED by the referee — a
+     * verdict was tried at this seam and REVERTED by the reference engine — a
      * type-pair cannot distinguish the concrete-Float conversion from
      * the abstract-Number identity carrier; conformance by emission
      * lives at the STAMP-GUARDED mapping-read seam in the lowering —

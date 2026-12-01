@@ -35,10 +35,10 @@ class NoSaltedIterationOrderTest {
     @Test
     void noSaltedCopiesWhereOrderReachesTextOrIds() throws IOException {
         String root = "core/src/main/java/com/legend";
-        assertTrue(!SourceFiles.under(root).isEmpty(), "core's sources are not declared: " + root);
+        assertTrue(!SourceFiles.underWithMoved(root).isEmpty(), "core's sources are not declared: " + root);
         List<String> sites = new ArrayList<>();
         for (String pkg : PACKAGES) {
-            List<Path> under = SourceFiles.under(pkg.isEmpty() ? root : root + "/" + pkg);
+            List<Path> under = SourceFiles.underWithMoved(pkg.isEmpty() ? root : root + "/" + pkg);
             assertTrue(!under.isEmpty(), "no sources under " + root + "/" + pkg + ": the tree moved; move this rule with it");
             try (Stream<Path> files = under.stream()) {
                 for (Path f : files.filter(p -> p.toString().endsWith(".java")).toList()) {
