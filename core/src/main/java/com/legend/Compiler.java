@@ -941,8 +941,6 @@ public final class Compiler {
         // seed's one entry refuse it: this lowers on its own (the follow-up audit's G1, 2026-11-14)
         com.legend.planner.QueryDoor.refuseRawSql(body, specs);
         body = new com.legend.compiler.spec.UserCallInliner(specs).inlineBody(body);
-        boolean temporalRoot = com.legend.compiler.element.Temporal
-                .anyTemporalGetAll(body, ctx);
         body = new com.legend.resolver.StoreResolver(ctx, specs)
                 .resolve(body, runtimeFqn, explicitMappingFqn);
         CrossStoreGuard.check(body, ctx, runtimeFqn);
@@ -958,10 +956,6 @@ public final class Compiler {
                 // a Float literal as the runtime's database computes it in the product (register S20, Phase 5b)
                 .withFloatLiteralKind(() -> runtimeFqn == null ? null : com.legend.database.PlanStyle.PRODUCT
                         .dialect(executesOn(ctx, runtimeFqn).type()).floatLiteralKind());
-        if (!temporalRoot) {
-            // the style's forms decide its shape (J19, S367): the product's keeps the EXISTS
-            lw = lw.withExistsJoinable();
-        }
         return lw.lower(body);
     }
 

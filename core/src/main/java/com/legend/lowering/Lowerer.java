@@ -208,10 +208,6 @@ public final class Lowerer {
      * resolves through the ordinary let-binding channel. */
     /** VERBATIM equality under the mapping's own definition (NullSemantics.verbatim). */
     private boolean verbatimEquality;
-    /** A filter's correlated EXISTS over a to-many join may be written as a join to the distinct keys, where the plan
-     *  style's forms choose ({@link LoweringForms#existsJoin}): the planner's own fact of the statement (the edge audit's
-     *  J19; a LoweringShape's field until J40, 2026-11-18, when the shape's forms became the plan style's alone). */
-    private boolean existsJoinable;
     /** The query's execution feature flags (FeatureRules): builder-style like
      *  the style; LEGACY_SQL_NULL_UNSAFE_EQUALS selects the verbatim equality
      *  form (plain {@code =}) at the four scalar sites. */
@@ -681,12 +677,6 @@ public final class Lowerer {
         return wholeComparisons.asTheStatement(comparison, negated);
     }
 
-    /** A filter's correlated EXISTS over a to-many join is one the plan style's forms may write as a join to the distinct
-     *  keys ({@link LoweringForms#existsJoin}; the edge audit's J19: the product's form keeps the EXISTS). */
-    public Lowerer withExistsJoinable() {
-        this.existsJoinable = true;
-        return this;
-    }
 
     /** STREAMING graph root (driver opt-in) — see {@link
      *  StreamingGraphRoot}; nested serializes keep aggregating. */
@@ -2571,9 +2561,9 @@ public final class Lowerer {
             case WHERE -> {
                 SqlSelect m = src.withWhere(
                         mergeWhere(src.where(), predicate, f.stamp()));
-                // the product's EXISTS as lowered, legend-engine's shape a join to the distinct keys (J19, S367)
-                yield existsJoinable ? styled().forms().existsJoin(m,
-                        new ExistsSites(this::nextAlias, whereZones()::keysWhere)) : m;
+                // the EXISTS as lowered on every door (legend-engine's join to the distinct keys, J19, S367, was the
+                // edge's form until step 8's round 2's measurement of 2026-12-01: the same answer, a statement shape)
+                yield m;
             }
             case HAVING -> src.withHaving(src.having() == null ? predicate
                     : Fold.mergeAnd(src.having(), predicate));

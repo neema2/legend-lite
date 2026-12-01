@@ -481,10 +481,6 @@ public final class ProductStatements {
                 f -> ctx.findClass(f).isPresent(), ctx.implementations())
                 .withInstanceKeys(t -> com.legend.compiler.element.EqualityKeys.resolve(ctx, t))
                 .withObjectIdentity(sites::idOf);
-        if (!temporal) {
-            // the style's forms decide its shape (J19, S367): the product's keeps the EXISTS
-            planLw = planLw.withExistsJoinable();
-        }
         if (streaming) {
             planLw = planLw.withStreamingGraphRoot();
         }

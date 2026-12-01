@@ -1017,7 +1017,8 @@ final class ArchitectureTest {
             // withExistsAsJoinDistinct renamed, the choice the plan style's forms')
             // EnginePlans asks the Lowerer's own in place of LoweringShape#withExistsJoinable, gone (2026-11-18, J40, the
             // orchestrator's ruling (7), E-SQL's c0093e9749)
-            "lowering.Lowerer#withExistsJoinable()", "com.legend.Compiler com.legend.edge.EnginePlans",
+            // (lowering.Lowerer#withExistsJoinable() from Compiler and EnginePlans: gone 2026-12-01 with the exists form,
+            // step 8's round 2's measurement; a shrink)
             // (lowering.Styled#<init>, legend-engine's statement shape as the edge's Styled since 2026-11-18, J40, left
             // 2026-11-19: A2 of the compatibility program, stage A ratified by the user 2026-11-19: legend-engine's
             // statement shape, EngineShape, deleted with its SQL text, CP-4) (a guard moving down only: approved by the
@@ -1026,7 +1027,8 @@ final class ArchitectureTest {
             // orchestrator's ruling on L6: a two-form kind holds types only, the product hands its statement and sites,
             // never upstream's composition; legend-engine's one-object-bare fold is the edge's own code): the
             // statement's EXISTS sites
-            "lowering.ExistsSites#alias()", "com.legend.edge.EdgeLoweringForms",
+            // (lowering.ExistsSites#alias() from EdgeLoweringForms: gone 2026-12-01 with the exists form, step 8's round
+            // 2's measurement -- every door takes the EXISTS as lowered, S367; a shrink)
             // 2026-12-01, step 8's round 2, R2 (the user's ruling that day: "A10's meaning findings as rows of the door's
             // table"): parseDecimal's DECIMAL(5, 2), until then a form of the edge's lowering (EdgeLoweringForms), a row
             // of legend-engine's doors' table (edge.EngineTable.parseDecimalRow)
@@ -1077,7 +1079,7 @@ final class ArchitectureTest {
             "lowering.NamedRule#SORT_TIES_AS_WRITTEN", "com.legend.edge.UpstreamTies",
             // ExistsSites#zones() -> #keysWhere() (2026-11-18, F's L10 61e5205d1: the WHERE merges' key-subselect writer in
             // place of the resolver zones, legend-engine's zone order the edge's EngineWhereZones; the same entry, renamed)
-            "lowering.ExistsSites#keysWhere()", "com.legend.edge.EdgeLoweringForms",
+            // (lowering.ExistsSites#keysWhere() from EdgeLoweringForms: gone 2026-12-01 with the exists form; a shrink)
             // (lowering.SubselectPrune#prune(SqlQuery, boolean) from EdgeLoweringForms: gone 2026-11-25 with the edition
             // program's dead two-form choices -- computedPruning was identical in both forms and is deleted, the
             // product's pruning written in the Lowerer; a shrink)

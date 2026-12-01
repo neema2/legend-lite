@@ -154,8 +154,6 @@ public final class EnginePlans {
         java.util.List<TypedSpec> body =
                 new com.legend.compiler.spec.UserCallInliner(specs)
                         .inlineBody(raw);
-        boolean temporalRoot = com.legend.compiler.element.Temporal
-                .anyTemporalGetAll(body, env.ctx());
         // the same resolver the frame runs with: the caller's lets (a
         // let-bound milestoning date) and the registered rows ride the
         // render too
@@ -169,9 +167,6 @@ public final class EnginePlans {
                 f -> env.ctx().findClass(f).isPresent(), env.ctx().implementations())
                 .withFeatures(BodyPlanner.featuresOf(env, body)).withOptions(env.options())
                 .withFloatLiteralKind(env::floatLiteralKind).withStyled(env.styled());
-        if (!temporalRoot) {
-            lw = lw.withExistsJoinable();
-        }
         // a field read through a parameter is legend-engine's dotted placeholder, resolved here (the audit's J31)
         EngineParams.Resolved dotted = planParams.resolveDotted(body);
         EngineParams params = dotted.params();
