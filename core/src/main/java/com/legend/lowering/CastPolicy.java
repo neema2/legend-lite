@@ -30,7 +30,7 @@ final class CastPolicy {
     private CastPolicy() {
     }
 
-    // T4 LEG 1 — THREE REFEREE VERDICTS (2026-08-24, recorded in
+    // T4 LEG 1 — THREE REFERENCE-ENGINE VERDICTS (2026-08-24, recorded in
     // TYPED_SQL_IR.md): the mapping-read conformance (concrete
     // Float/String contracts convert IN SQL — the user ruling stands)
     // was applied at the PROJECTION boundary by OUTPUT-NAME lookup and
@@ -211,7 +211,7 @@ final class CastPolicy {
             return null;
         }
         // STRING interconverts with NUMERIC and TEMPORAL — the standing
-        // PRODUCT conversion contract, referee-pinned
+        // PRODUCT conversion contract, reference-pinned
         // (TypeConversionCheckerTest$StringToInteger IS the
         // String->Integer pin; the view family pins Integer->String;
         // temporal strings are the wire carrier). The remaining cross

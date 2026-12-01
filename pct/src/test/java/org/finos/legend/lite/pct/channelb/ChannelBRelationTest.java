@@ -145,15 +145,15 @@ class ChannelBRelationTest {
         // this pin guards is the asserts the DATABASE judge names UNJUDGED, printed here and pinned by the lane
         // (ChannelBLane) once measured
         System.out.println("[chB relation] database judge: judged="
-                + com.legend.diagnostics.VerdictCensus.sqlJudgedInDatabaseCount() + " unjudged="
-                + com.legend.diagnostics.VerdictCensus.sqlUnjudgedCount() + " "
-                + com.legend.diagnostics.VerdictCensus.sqlCensus().entrySet().stream()
+                + com.legend.testexecutionplan.VerdictCensus.sqlJudgedInDatabaseCount() + " unjudged="
+                + com.legend.testexecutionplan.VerdictCensus.sqlUnjudgedCount() + " "
+                + com.legend.testexecutionplan.VerdictCensus.sqlCensus().entrySet().stream()
                         .filter(e -> e.getKey().startsWith("unjudged ")).toList() + " | "
                 + com.legend.testexec.CanonicalDivergence.summary());
         // the UNJUDGED ceiling, shrink-only (measured 2026-10-18 under the agreement gate: 5)
-        assertTrue(com.legend.diagnostics.VerdictCensus.sqlUnjudgedCount() <= 5,
+        assertTrue(com.legend.testexecutionplan.VerdictCensus.sqlUnjudgedCount() <= 5,
                 "the database judge's UNJUDGED asserts grew past the measured residue (5): "
-                        + com.legend.diagnostics.VerdictCensus.sqlCensus());
+                        + com.legend.testexecutionplan.VerdictCensus.sqlCensus());
         // CONTRACT PROGRAM wire ratchets (adjudicated 2026-08-23,
         // shrink-only): DIVERGE = the true residue (hash UBIGINT,
         // percentile input-type, Number-erasure decimal delivery —

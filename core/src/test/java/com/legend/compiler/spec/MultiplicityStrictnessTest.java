@@ -3,7 +3,6 @@
 
 package com.legend.compiler.spec;
 
-import com.legend.testing.Program;
 
 import com.legend.testing.Lean;
 
@@ -106,7 +105,7 @@ class MultiplicityStrictnessTest {
             assertTrue(String.valueOf(e.getMessage())
                             .contains("Cannot cast a collection of size"),
                     e.getMessage());
-            edgeSize(c, "{| [1,2]->toOne() }", "2");
+            // (its size error at the edge: MultiplicityStrictnessEdgeTest, compatibility/test-runner, step 9, 2026-11-30)
             // the singleton extracts — the guard is size-exact
             var ok = Lean.run(StorelessRuntime.with("", Databases.PLATFORM), "{| [7]->toOne() }", StorelessRuntime.RUNTIME, c);
             assertEquals(7L, ((Number) ok.one()).longValue());
@@ -121,8 +120,7 @@ class MultiplicityStrictnessTest {
             assertTrue(String.valueOf(e.getMessage())
                             .contains("Cannot cast a collection of size"),
                     e.getMessage());
-            // a size only the database counted (0): <computed> in the edge's words (D1, register S389; B1, 2026-11-20)
-            edgeSize(c, "{| [1,2,3]->filter(x|$x > 10)->toOne() }", com.legend.result.RaiseWords.COMPUTED);
+            // (a size only the database counted, <computed> in the edge's words: MultiplicityStrictnessEdgeTest)
         }
     }
 
@@ -160,17 +158,8 @@ class MultiplicityStrictnessTest {
     @DisplayName("egress slice A: a [1..*]-declared collection result with ZERO rows raises")
     void collectionEgressLowerBoundRaisesOnZeroRows() throws Exception {
         try (Connection c = TestBackends.platform().open()) {
-            // the judges raise Pure's error; the plan path writes [] (the T-b2 ledger, D46: queued to track F)
-            Exception e = assertThrows(Exception.class, () -> Program.last(StorelessRuntime.with("", Databases.PLATFORM),
-                    "{| #TDS\n  x:Integer\n  1\n#"
-                            + "->filter(r|$r.x > 5)->map(r|$r.x)"
-                            + "->toOneMany() }", StorelessRuntime.RUNTIME, c));
-            assertTrue(String.valueOf(e.getMessage())
-                            // the host judge's own shaping of an empty [1..*] result (testexec.SideShapes, the test road's
-                            // registered JUDGE raise, D2), not a product raise: worded at planning by the product's style,
-                            // lite's own sentence (C5's step E, 2026-11-17; legend-pure's is the edge style's)
-                            .contains("to multiplicity [1..*]"),
-                    e.getMessage());
+            // (the judges' raise of Pure's error for the empty [1..*] result: MultiplicityStrictnessEdgeTest, which runs the
+            // test body, compatibility/test-runner, step 9, 2026-11-30)
             // control: satisfied [1..*] still yields the collection
             var ok = Lean.run(StorelessRuntime.with("", Databases.PLATFORM),
                     "{| #TDS\n  x:Integer\n  7\n  9\n#"
@@ -205,15 +194,5 @@ class MultiplicityStrictnessTest {
         // the reference's own corpus compiles sortBy over optional
         // association paths; only the VALUE slots are strict
         Compiler.query(Compiler.compileModel(MODEL), "m::Person.all()->sortBy(p|$p.middleName)").expression();
-    }
-
-    /** {@code query}'s size error at the edge, in its formatter's words after the run (stage B's B1, 2026-11-20): the
-     *  size the typed multiplicity states, else {@code <computed>} (D1, register S389; until B1 the edge's SQL wrote the
-     *  size the database counted, the D part 1 audit's S5, 2026-11-15). */
-    private static void edgeSize(Connection c, String query, String size) {
-        Exception edge = assertThrows(Exception.class, () -> com.legend.testing.EdgeProgram.last(StorelessRuntime.with("",
-                Databases.PLATFORM), query, StorelessRuntime.RUNTIME, c, com.legend.testing.EdgeProgram.upstream()));
-        String words = com.legend.edge.PureMessages.compile(edge);
-        assertTrue(words.contains("Cannot cast a collection of size " + size + " to"), query + " at the edge: " + words);
     }
 }

@@ -44,7 +44,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * <p>Limits, stated: a scan catches drift, not an adversary (bare primitive arithmetic and comparison are invisible to
  * it, as the JUDGMENT-ONLY pin in {@code JavaEvalLedgerTest} records of itself; a {@code BigDecimal.add} on a receiver
  * that reads like a list too, since {@code add} is a collection's word here). The dependency half of R3 is
- * {@code ArchitectureTest.writersAreCarriageOnly}.
+ * {@code SystemArchitectureTest.writersAreCarriageOnly}.
  */
 @Tag("guardrail")
 class WriterCarriageGuardTest {
@@ -186,7 +186,7 @@ class WriterCarriageGuardTest {
             // its vocabulary; its one hit was indexOf's intValue). What holds the tail: its closed set is pinned
             // (edge.PrintTailTest), it is the edge's one registered class that computes a value (JavaEvalLedgerTest,
             // the user's "yes should add guard"), and no writer may depend on it:
-            // ArchitectureTest.noWriterDependsOnAPrintsTail. A LOOSENING of this scan, stated as one: a class that
+            // SystemArchitectureTest.noWriterDependsOnAPrintsTail. A LOOSENING of this scan, stated as one: a class that
             // computes is no longer read by it; it is held by those three instead.)
             Map.entry("RaiseWords.java", Map.ofEntries(
                     Map.entry("intValue", 1),
@@ -319,22 +319,24 @@ class WriterCarriageGuardTest {
     // (noWriterAppliesAPrintsTail, a source scan for the tail's name in a list of writer files, stood here for one day,
     // 2026-11-26. The audit's re-check of step 8's slice 2 (R3) showed what it missed: a writer applying a step by
     // another spelling, or a writer outside the list. It is a dependency rule over the compiled classes now,
-    // ArchitectureTest.noWriterDependsOnAPrintsTail: no class that implements the result sink, and none of the result
+    // SystemArchitectureTest.noWriterDependsOnAPrintsTail: no class that implements the result sink, and none of the result
     // library or of exec, depends on edge.PrintTail or on the door that applies it.)
+
+    /** Writers outside the result and exec packages this run reads too: none in the core (compatibility's guard target
+     *  adds its service test runner and its PURE_TDSOBJECT writer: SystemWriterCarriageGuardTest, step 9's S6, count 8,
+     *  2026-11-30). */
+    List<Path> moreWriters() {
+        return List.of();
+    }
 
     @Test
     void theWritersCarryAndDecideNothing() throws IOException {
         List<Path> files = new java.util.ArrayList<>(
                 SourceFiles.under(RESULT, EXEC.toArray(String[]::new)).stream()
                         .filter(p -> p.toString().endsWith(".java")).toList());
-        // track Z, 2026-10-29 (the final audit's finding 2): the service test runner spelled a program's last side
-        // itself; since door 1 (2026-10-29) it reads its answer from the boundary's writers -- scanned here with an
-        // empty register so that it never spells a cell again
-        // (2026-11-26, the edition program's step 9, slice 1: the runner and its writer are test machinery, in the edge's harness root
-        // core/src/edge_harness; the two paths move with their files, still scanned)
-        files.add(SourceFiles.file("core/src/edge_harness/java/com/legend/edge/ServiceTestRunner.java"));
-        // legend-engine's PURE_TDSOBJECT writer, moved from result/ to the edge with its runner (D1.4, 2026-11-15)
-        files.add(SourceFiles.file("core/src/edge_harness/java/com/legend/edge/TdsObjectsWriter.java"));
+        // (the service test runner and legend-engine's PURE_TDSOBJECT writer: compatibility's, scanned by
+        // SystemWriterCarriageGuardTest since step 9's S6, count 8, 2026-11-30)
+        files.addAll(moreWriters());
         // legend-engine's pure/v1 writer and its receivers, and legend-engine's and legend-pure's cell text, moved from
         // result/ to the edge (W8 of docs/records/d-plan-2026-11-16.md, 2026-11-16): scanned where they live
         files.add(SourceFiles.file("core/src/main/java/com/legend/edge/PureV1Writer.java"));

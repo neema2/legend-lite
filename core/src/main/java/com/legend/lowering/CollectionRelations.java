@@ -39,7 +39,7 @@ import java.util.List;
  *       the database computes both the list and its rows (batch 76).</li>
  * </ul>
  */
-final class CollectionRelations {
+public final class CollectionRelations {
     private CollectionRelations() {
     }
 
@@ -86,7 +86,7 @@ final class CollectionRelations {
     }
 
     /** The explode over a named source (a verdict's document rows). */
-    static SqlSelect rows(SqlExpr list, String column,
+    public static SqlSelect rows(SqlExpr list, String column,
             @com.legend.base.Nullable OutputCol out, List<OutputCol> outputs, SqlSource from) {
         return new SqlSelect(List.of(new SqlSelect.Projection(
                         SqlExpr.Call.of(SqlFn.UNNEST, list), column, out)),

@@ -19,13 +19,13 @@ import java.util.Set;
  * planner never touches a database) and the plan run by exec's product run ({@link ProductRun}: the plan alone says
  * where it runs). Each method is one statement: its run call, its planning calls the run's argument (a query's
  * text compiled, then planned), or a call of another of them -- no logic, no state
- * ({@code ArchitectureTest.theDoorsOnlyCompose}, {@code JavaEvalLedgerTest.theDoorsHoldNoLogic}). Its own library ({@code //core:execution}); a test body's door
+ * ({@code SystemArchitectureTest.theDoorsOnlyCompose}, {@code JavaEvalLedgerTest.theDoorsHoldNoLogic}). Its own library ({@code //core:execution}); a test body's door
  * is {@link TestExecution}, its own.
  *
  * <p>EACH CALL IS ONE EXECUTION (a query run; the user's ruling of 2026-11-12, "Do the exec id as part
  * of C"): the door mints its id ({@code java.util.UUID.randomUUID}) and hands it to exec, which binds it to the
  * statements' stamps and tells it to the listener, and makes no value of its own
- * ({@code ArchitectureTest.execMakesNoValueOfItsOwn}). No caller supplies an id.
+ * ({@code SystemArchitectureTest.execMakesNoValueOfItsOwn}). No caller supplies an id.
  */
 public final class Execution {
 

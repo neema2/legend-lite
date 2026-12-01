@@ -87,7 +87,9 @@ class OneEqualityGuardTest {
             // (the census: the plan's own 2)
             // 2 -> 3 (2026-11-29: the guard now sees a map's lookup, MAP_EXTRACT; no site is new -- a printed
             // record's field read by its name, the plan's own)
-            Map.entry("lowering/CanonicalRenderSql.java", 3),
+            // 3 -> 2 (2026-11-30, step 9's S10, a path move: the canon wrap's tagged root -- its tag compared to a
+            // slot's index -- went with the wrap to testplan/CanonWrapSql, counted there)
+            Map.entry("lowering/CanonicalRenderSql.java", 2),
             // (the census: the user's values 1, the plan's own 3)
             Map.entry("lowering/CollectionLanes.java", 3),
             // (the census: the plan's own 1)
@@ -156,11 +158,6 @@ class OneEqualityGuardTest {
             Map.entry("lowering/ToOneGuard.java", 1),
             // (the census: the plan's own 1)
             Map.entry("lowering/ValueCollections.java", 1),
-            // (the census: the user's values 6, the plan's own 9, reads a comparison 1)
-            // 17 -> 14 (2026-11-29, every assert's verdict from the product: the emptiness asserts read the
-            // product's isEmpty, the JSON assert the product's == and hasSameElements; what is left is named by
-            // method, CHECKER below)
-            Map.entry("lowering/VerdictSql.java", 14),
             // (the census: the user's values 1, the plan's own 13, the store's language 4)
             Map.entry("testdatagen/TestDataPlanner.java", 15));
 
@@ -209,18 +206,11 @@ class OneEqualityGuardTest {
      * comparison ({@code SideEqualities.grids}, which {@code ==} and {@code hasSameElements} of two tables plan
      * through {@code planner.RootComparison}); {@code assertEqWithinTolerance}, each column of
      * {@code assertTdsEquivalent} and what an {@code assertError}'s function raised by the product's condition
-     * ({@code VerdictQueries.withinTolerance}, {@code cellsAlike}, {@code raisedAs}; the user, 2026-11-29: "You need
+     * ({@code AssertConditions.withinTolerance}, {@code cellsAlike}, {@code raisedAs}; the user, 2026-11-29: "You need
      * to move all the asserts", then "Go"), recorded in
      * docs/records/edition-homework/step-6b/ONE-EQUALITY-BURNDOWN.md.
      */
     private static final Map<String, Map<String, String>> CHECKER = Map.of(
-            "lowering/VerdictSql.java", Map.of(
-                    "answered", "reads the product's one Boolean as the assert wants it",
-                    "typedInstanceOfHeld", "reads the product's one Boolean (instanceOf, planned as a side)",
-                    "typedAllOf", "reads the product's Booleans: none is otherwise than wanted",
-                    "comparesSides", "reads whether the product's lowering compared whole sides: writes nothing",
-                    "typedTdsEquivalent", "the plan's own: two tables' rows joined by position and counted, two "
-                            + "cells that both hold nothing alike; each pair of cells is the product's condition"),
             "lowering/SideEqualities.java", Map.of(
                     "whereNoList", "the plan's own: whether a side typed when the query runs holds nothing",
                     "writtenKindIs", "the plan's own: which kind of Date a written text is, for the record",
@@ -233,13 +223,26 @@ class OneEqualityGuardTest {
     private static final Pattern METHOD = Pattern.compile("^ {4}(?! )(?:(?:public|private|protected|static|final)\\s+)*"
             + "(?:@[\\w.]+\\s+)*[\\w.<>\\[\\], ?@]+?\\s+(\\w+)\\s*\\(");
 
+    /** {@code CHECKER}, as this run reads it: the core's (compatibility's guard target adds the test runner's and
+     *  compatibility's rows: step 9's S6, count 8, 2026-11-30). */
+    Map<String, Map<String, String>> checker() {
+        return CHECKER;
+    }
+
+    /** {@code OUTSIDE}, as this run reads it: the core's (compatibility's guard target adds the test runner's and
+     *  compatibility's rows: step 9's S6, count 8, 2026-11-30). */
+    Map<String, Integer> outside() {
+        return OUTSIDE;
+    }
+
     @Test
     void theTestCheckerComparesNothingOfItsOwn_onlyTheNamedMethodsWriteAComparison() throws IOException {
         List<String> wrong = new ArrayList<>();
-        for (Map.Entry<String, Map<String, String>> file : CHECKER.entrySet()) {
+        for (Map.Entry<String, Map<String, String>> file : checker().entrySet()) {
             String method = null;
             java.util.Set<String> seen = new java.util.TreeSet<>();
-            for (String line : Files.readAllLines(SourceFiles.file(ROOT + "/" + file.getKey()))) {
+            // under the root, or where its files moved (step 9's S5, 2026-11-30)
+            for (String line : Files.readAllLines(SourceFiles.fileWithMoved(ROOT, file.getKey()))) {
                 Matcher d = METHOD.matcher(line);
                 if (d.find()) {
                     method = d.group(1);
@@ -258,7 +261,7 @@ class OneEqualityGuardTest {
             }
         }
         assertTrue(wrong.isEmpty(), "the test checker compares nothing of its own: an assert's verdict is the product's"
-                + " own function over the assert's sides (VerdictQueries builds the condition, SidePlanner lowers it)."
+                + " own function over the assert's sides (AssertConditions builds the condition, SidePlanner lowers it)."
                 + " Not on the named list:\n  " + String.join("\n  ", wrong));
     }
 
@@ -266,13 +269,13 @@ class OneEqualityGuardTest {
     void onlyTheEqualityClassesWriteAComparison_everyOtherPlaceIsPinnedAndOnlyShrinks() throws IOException {
         List<String> over = new ArrayList<>();
         int scanned = 0;
-        for (Path f : SourceFiles.under(ROOT)) {
+        for (Path f : SourceFiles.underWithMoved(ROOT)) {
             if (!f.toString().endsWith(".java")) {
                 continue;
             }
             scanned++;
             // ('/' always, and relative to the walk's root: CarrierPurityRatchetTest says why)
-            String rel = SourceFiles.rel(ROOT, f);
+            String rel = SourceFiles.relWithMoved(ROOT, f);
             rel = rel.startsWith("/") ? rel.substring(1) : rel;
             boolean dialect = rel.startsWith("sql/dialect/");
             // (sql/ itself declares the instructions and rebuilds nodes it copies: there, as in the dialects, only
@@ -286,7 +289,7 @@ class OneEqualityGuardTest {
             while (m.find()) {
                 n++;
             }
-            int pin = (dialect ? DIALECTS : pass ? PASSES : OUTSIDE).getOrDefault(rel, 0);
+            int pin = (dialect ? DIALECTS : pass ? PASSES : outside()).getOrDefault(rel, 0);
             if (n > pin) {
                 over.add(rel + ": " + n + " (pin " + pin + ")");
             } else if (n < pin) {

@@ -110,18 +110,37 @@ final class InlineSnippets {
     /** {@link #extract(Path, String, Pattern)} over one of THIS repository's modules ({@code core}, {@code spec}, ...),
      *  read as the running program may (ModuleFiles: a test's declared list, Bazel workplan P3-27b). */
     static List<Corpus.Source> extract(String module, String tier, Pattern candidate) {
-        List<Path> javaFiles = new ArrayList<>();
-        for (Path p : ModuleFiles.under(module + "/src/test")) {
-            String rel = ModuleFiles.rel(module, p);
-            if (rel.endsWith(".java") && !rel.contains("/target/")) {
-                javaFiles.add(p);
+        // each file by its path from the tree that holds it, in that path's order: the core's and the test runner's
+        // files read as one module, as they did before the move
+        java.util.TreeMap<String, Path> byRel = new java.util.TreeMap<>();
+        for (String tree : trees(module)) {
+            for (Path p : ModuleFiles.under(tree + "/src/test")) {
+                String rel = ModuleFiles.rel(tree, p);
+                if (rel.endsWith(".java") && !rel.contains("/target/")) {
+                    if (byRel.put(rel, p) != null) {
+                        throw new IllegalStateException("InlineSnippets: " + rel + " stands in two of " + trees(module));
+                    }
+                }
             }
         }
-        if (javaFiles.isEmpty()) {
+        if (byRel.isEmpty()) {
             throw new IllegalStateException("InlineSnippets: no test sources of " + module
                     + " among the inputs: declare them (Bazel workplan P3-14: a missing root failed silently)");
         }
-        return extract(javaFiles, p -> ModuleFiles.rel(module, p).substring(1), tier, candidate);
+        Map<Path, String> ids = new java.util.HashMap<>();
+        byRel.forEach((rel, p) -> ids.put(p, rel.substring(1)));
+        return extract(new ArrayList<>(byRel.values()), ids::get, tier, candidate);
+    }
+
+    /**
+     * The trees a module's test files stand in, by repository path: its own, and for the core the test runner's too,
+     * where the core's tests of the test runner went (step 9's S5, 2026-11-30; its audit's finding 2: the own corpus
+     * had lost their snippets, and nothing turned red), and compatibility/test-runner's, where the tests of its classes
+     * went (S7, the same day). A file keeps its path from its tree, so its snippets keep the
+     * ids they had before the move; the test runner is not a module of its own here.
+     */
+    static List<String> trees(String module) {
+        return module.equals("core") ? List.of("core", "test-runner", "compatibility/test-runner") : List.of(module);
     }
 
     private static List<Corpus.Source> extract(List<Path> javaFiles, java.util.function.Function<Path, String> id,

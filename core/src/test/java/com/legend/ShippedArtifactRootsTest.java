@@ -61,10 +61,10 @@ class ShippedArtifactRootsTest {
 
     @Test
     void eachShippedArtifactStartsAtTheProduct() {
-        assertEquals(new TreeSet<>(REACH_OPEN.keySet()), EdgeSeparationTest.buildFound("legend.shipped_edge_reach"),
+        assertEquals(new TreeSet<>(REACH_OPEN.keySet()), BuildAnswers.lines("legend.shipped_edge_reach"),
                 "a shipped artifact depends on an edge target outside a declared opt-in module (a new one is a"
                         + " regression; one re-rooted closes: delete its entry)");
-        assertEquals(new TreeSet<>(ROOTS_OPEN.keySet()), EdgeSeparationTest.buildFound("legend.shipped_edge_roots"),
+        assertEquals(new TreeSet<>(ROOTS_OPEN.keySet()), BuildAnswers.lines("legend.shipped_edge_roots"),
                 "a shipped artifact's main class is the edge's (a new one is a regression; one re-rooted closes:"
                         + " delete its entry)");
     }
@@ -78,8 +78,8 @@ class ShippedArtifactRootsTest {
 
     @Test
     void theRootCheckBites() {
-        Set<String> reach = EdgeSeparationTest.buildFound("legend.shipped_edge_reach_planted");
-        Set<String> roots = EdgeSeparationTest.buildFound("legend.shipped_edge_roots_planted");
+        Set<String> reach = BuildAnswers.lines("legend.shipped_edge_reach_planted");
+        Set<String> roots = BuildAnswers.lines("legend.shipped_edge_roots_planted");
         assertTrue(reach.contains("//core:planted_edge_rooted_artifact"), "the planted artifact's edge reach: " + reach);
         assertTrue(roots.contains("//core:planted_edge_rooted_artifact"), "the planted artifact's edge root: " + roots);
         // the opt-in exemption is for declared modules alone (2026-11-18, the GUARD stream's narrowing): a product

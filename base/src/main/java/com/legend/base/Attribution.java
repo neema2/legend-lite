@@ -11,7 +11,7 @@ import java.util.concurrent.atomic.AtomicReference;
  * test ({@link #to}). Measurement only, never read by a decision. It lives in base so every census reads the same label
  * whatever library it measures in (lowering's stamp census, the decision probes, the canonical instruments) -- where
  * five censuses each held a hook of their own (2026-11-09, no mutable static state but the register's:
- * {@code ArchitectureTest.staticStateIsConstantOrRegistered}, kind MEASUREMENT).
+ * {@code SystemArchitectureTest.staticStateIsConstantOrRegistered}, kind MEASUREMENT).
  */
 public final class Attribution {
 

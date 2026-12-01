@@ -10,7 +10,6 @@ import com.legend.executionplan.ColumnFacts;
 import com.legend.executionplan.ExecutionPlan;
 import com.legend.executionplan.PlannedSql;
 import com.legend.result.Batcher;
-import com.legend.result.Collector;
 import com.legend.result.ResultSink;
 
 import java.io.IOException;
@@ -45,27 +44,9 @@ public final class PlanRunner {
     private PlanRunner() {
     }
 
-    /** A plan's typed rows: the columns, with their three type facts, and each row's cells decoded by them. */
-    public record Rows(List<ExecutionPlan.Column> columns, List<List<Object>> rows) {
-        public Rows {
-            columns = List.copyOf(columns);
-            rows = List.copyOf(rows);
-        }
-    }
-
-    /**
-     * Runs {@code plan}, whose answer is typed rows, with {@code values}, on a session of {@code sessions}, and
-     * collects the whole answer ({@link com.legend.result.Collector}: the judges', the harnesses' and the tests'
-     * writer, docs/RESULT_BOUNDARY_PROGRAM_2026_10_26.md R8): each row's cells read by the session's typed method
-     * ({@link Statements#rows}: from the driver by the plan's columns).
-     */
-    public static Rows rows(ExecutionPlan plan, Map<String, ?> values, PlanSessions.Source sessions,
-            java.util.UUID execution) throws IOException {
-        Collector collector = new Collector();
-        stream(plan, values, sessions, collector, com.legend.result.Batcher.DEFAULT_CAPACITY, execution);
-        Collector.Collected c = collector.collected();
-        return new Rows(c.columns(), c.rows());
-    }
+    // (Rows, a plan's whole typed answer held in memory, and rows(...), which collected one: gone from exec with the
+    // collector, step 9's S11, 2026-11-30, the user's ruling "Option A for Collector - yes": exec streams every answer
+    // to the writer its caller hands it; holding a whole answer is the test runner's (testexec.Collector, testexec.Rows))
 
     /** {@link #stream(ExecutionPlan, Map, PlanSessions.Source, com.legend.result.ResultSink, int, java.util.UUID)} in
      *  batches of {@link com.legend.result.Batcher#DEFAULT_CAPACITY} rows. */
@@ -135,13 +116,10 @@ public final class PlanRunner {
             }
             case ExecutionPlan.Keyed keyed -> keyed(keyed, checked, sessions, new KeyedStream(sink, capacity));
             case ExecutionPlan.Sequence sequence -> {
-                Held held = new Held();
-                sequence(sequence, checked, sessions, held);
-                Streamed streamed = new Streamed(held.columns, sink, capacity);
-                for (List<Object> row : held.rows) {
-                    streamed.row(row);
-                }
-                streamed.end();
+                // a plan of several steps: exec's one walker (step 9's S8, 2026-11-30), after the product door's own
+                // rules for one
+                productSequence(sequence);
+                ProgramRunner.sequence(plan.parameters(), sequence, values, sessions, sink, capacity);
             }
             case ExecutionPlan.Constant constant -> {
                 // a value the program wrote: answered with nothing sent, no session opened
@@ -175,8 +153,8 @@ public final class PlanRunner {
     }
 
     /** The program's held answer streamed to {@code sink}, once its steps have run (and its changes committed). */
-    static void streamHeld(Held held, ResultSink sink) throws IOException {
-        Streamed streamed = new Streamed(held.columns, sink, Batcher.DEFAULT_CAPACITY);
+    static void streamHeld(Held held, ResultSink sink, int capacity) throws IOException {
+        Streamed streamed = new Streamed(held.columns, sink, capacity);
         for (List<Object> row : held.rows) {
             streamed.row(row);
         }
@@ -356,19 +334,8 @@ public final class PlanRunner {
         }
     }
 
-    /** {@code held}'s rows as {@link #rows} hands them: through the result's batches and the collector, so a cell
-     *  reaches a judge as it reaches every other reader of a typed result (a tagged column's value, not its carrier;
-     *  the seam program's S2f, 2026-10-30: the held rows of a verdict's sides and of the fused statement go this way). */
-    static Rows collected(Held held) throws IOException {
-        Collector collector = new Collector();
-        Streamed streamed = new Streamed(held.columns, collector, Batcher.DEFAULT_CAPACITY);
-        for (List<Object> row : held.rows) {
-            streamed.row(row);
-        }
-        streamed.end();
-        Collector.Collected c = collector.collected();
-        return new Rows(c.columns(), c.rows());
-    }
+    // (collected(Held): a read step's held rows collected whole for the walker's callback -- gone with the collector,
+    // step 9's S11, 2026-11-30: the walker streams them to the callback's writer, streamHeld, as it streams the answer)
 
     /** A plan of several steps' answer, held until its changes have committed: its typed rows. */
     static final class Held {
@@ -387,109 +354,34 @@ public final class PlanRunner {
         void end() throws IOException;
     }
 
-    /**
-     * A plan of several steps (main's write plans, docs/WRITES_DESIGN_2026_10_18.md §8, leg 7; merged 2026-10-26):
-     * every step on one session, in order, through the session's own statements ({@link Statements}) as every other
-     * plan's are; where a step changes the database, all of them in one transaction ({@link Statements#inTransaction}:
-     * a caller's open one joined), each change's count kept under its name for the slots after it. Its answer is its
-     * one result step's typed rows, held until the steps have all run (and their changes committed), then handed on.
-     */
-    private static void sequence(ExecutionPlan.Sequence sequence, Map<String, PlanParameters.Checked> checked,
-            PlanSessions.Source sessions, Held held) throws IOException {
-        ExecutionPlan.Target target = null;
+    /** The product door's rules for a plan of several steps, held before the walk (step 9's S8 audit, F2, 2026-11-30:
+     *  the product's own walk held them until S8 made the program runner the one walker): its answer is one result
+     *  step; it holds no load (seeds are the test door's, a target's loads its sessions'); its steps name one target,
+     *  so they run on one session, in one transaction. Each refused by name, as before. */
+    private static void productSequence(ExecutionPlan.Sequence sequence) {
         int results = 0;
-        boolean changes = false;
-        ExecutionPlan.Keyed.Snapshot snapshot = null;
+        ExecutionPlan.Target target = null;
         for (ExecutionPlan.Node step : sequence.steps()) {
-            if (step instanceof ExecutionPlan.Constant) {
-                // a value the program wrote: the answer, with nothing sent
+            if (step instanceof ExecutionPlan.TdsResult || step instanceof ExecutionPlan.Keyed
+                    || step instanceof ExecutionPlan.Constant) {
                 results++;
-                continue;
             }
             if (step instanceof ExecutionPlan.Load u) {
-                // a program's own load at its place: it writes the session, on the sequence's one target; a seed or a
-                // target's load is the program runner's or the source's, refused by name
-                if (u.cadence() != ExecutionPlan.Load.Cadence.AT_STEP) {
-                    throw new NotImplementedException("a " + u.cadence() + " load in a plan the query door runs:"
-                            + " seeds are the test door's (the program runner's, ProgramRunner.run), a target's loads"
-                            + " its sessions'");
-                }
-                changes = true;
-                if (target == null) {
-                    target = u.target();
-                } else if (!target.equals(u.target())) {
-                    throw new NotImplementedException("a plan whose steps name different targets: its"
-                            + " steps run on one session, in one transaction");
-                }
-                continue;
+                throw new NotImplementedException("a " + u.cadence() + " load in a plan the query door runs: seeds"
+                        + " are the test door's (the program runner's, ProgramRunner.run), a target's loads its"
+                        + " sessions'");
             }
-            ExecutionPlan.Sql sql = switch (step) {
-                case ExecutionPlan.Update u -> {
-                    changes = true;
-                    if (u.count() != null && checked.containsKey(u.count())) {
-                        throw new IllegalStateException("a write's count is named '" + u.count() + "', as a declared"
-                                + " parameter is");
-                    }
-                    yield u.sql();
+            for (ExecutionPlan.Sql sql : statementsOf(step)) {
+                if (target == null) {
+                    target = sql.target();
+                } else if (!target.equals(sql.target())) {
+                    throw new NotImplementedException("a plan whose steps name different targets: its steps run on"
+                            + " one session, in one transaction");
                 }
-                case ExecutionPlan.Check k -> k.sql();
-                case ExecutionPlan.Effect e -> {
-                    changes = true;
-                    yield e.sql();
-                }
-                case ExecutionPlan.Load u -> throw new IllegalStateException("not reached: a load is taken above");
-                case ExecutionPlan.TdsResult t -> {
-                    results++;
-                    yield t.sql();
-                }
-                case ExecutionPlan.Keyed k -> {
-                    // a keyed result among the steps (the seam program's S1a, 2026-10-30; refused by name until then):
-                    // its two statements run on the sequence's session, its snapshot the sequence's one transaction,
-                    // opened at the strictest isolation a keyed step asks (below); the body's null types checked here,
-                    // the keys' as the step's statement; one target for both is the record's own rule
-                    results++;
-                    nullTypes(k.body());
-                    snapshot = stricter(snapshot, k.snapshot());
-                    yield k.keys();
-                }
-                case ExecutionPlan.Constant c -> throw new IllegalStateException("not reached: a constant step sends"
-                        + " nothing");
-                case ExecutionPlan.Sequence s -> throw new IllegalStateException("a sequence inside a sequence: a"
-                        + " plan's steps are one list");
-            };
-            nullTypes(sql);
-            if (target == null) {
-                target = sql.target();
-            } else if (!target.equals(sql.target())) {
-                throw new NotImplementedException("a plan whose steps name different targets: its"
-                        + " steps run on one session, in one transaction");
             }
         }
         if (results != 1) {
             throw new IllegalStateException("a sequence of " + results + " result steps: a plan's answer is one");
-        }
-        ExecutionPlan.Target on = Objects.requireNonNull(target, "a sequence has a step");
-        try (Sessions.Session session = changes ? sessions.openToChange(on) : sessions.open(on)) {
-            Statements st = opened(session, on, sessions.mark());
-            if (snapshot != null && snapshot != ExecutionPlan.Keyed.Snapshot.NONE && st.ownsTransaction()) {
-                // a keyed step's snapshot is the sequence's own transaction, at the isolation the step asks, set
-                // before its first statement (Postgres refuses an isolation changed mid-transaction); a transaction a
-                // caller holds is joined as it is below, and is the snapshot then
-                st.inSnapshot(snapshot, () -> steps(sequence, checked, session, st, held));
-                return;
-            }
-            try {
-                st.inTransaction(() -> {
-                    try {
-                        steps(sequence, checked, session, st, held);
-                    } catch (IOException e) {
-                        throw new UncheckedIOException(e);
-                    }
-                    return null;
-                });
-            } catch (UncheckedIOException e) {
-                throw e.getCause();
-            }
         }
     }
 
@@ -510,28 +402,6 @@ public final class PlanRunner {
             case REPEATABLE_READ -> 2;
             case SERIALIZABLE -> 3;
         };
-    }
-
-    /** The steps, each at its turn on {@code st}: a change's count bound under its name for the slots after it; a
-     *  check's rows read and dropped (the database computes what it may raise); the result's typed rows to
-     *  {@code held}. */
-    private static void steps(ExecutionPlan.Sequence sequence, Map<String, PlanParameters.Checked> checked,
-            Sessions.Session session, Statements st, Held held) throws IOException {
-        Map<String, PlanParameters.Checked> values = new HashMap<>(checked);
-        for (ExecutionPlan.Node step : sequence.steps()) {
-            switch (step) {
-                case ExecutionPlan.Update u -> update(u, values, st);
-                case ExecutionPlan.Check k -> check(k, values, st);
-                case ExecutionPlan.Effect e -> effect(e, values, st);
-                // a program's own load (AT_STEP, checked above), its steps in the sequence's transaction
-                case ExecutionPlan.Load u -> seed(u, session, st, com.legend.executionplan.DataStores.none(),
-                        answered -> { });
-                case ExecutionPlan.TdsResult t -> result(t, values, st, held);
-                case ExecutionPlan.Constant c -> constant(c, held);
-                case ExecutionPlan.Keyed k -> keyedOn(k, values, st, heldSink(held));
-                case ExecutionPlan.Sequence s -> throw new IllegalStateException("a sequence inside a sequence");
-            }
-        }
     }
 
     /** A change's statement on {@code st}, its count bound under its name for the slots after it. */
@@ -570,14 +440,14 @@ public final class PlanRunner {
             boolean inTransaction) {
         unstamped(e.sql());
         ExecutionPlan.Effect.Script script = e.script();
-        // the script is the body's statement, whatever mark is in force (a fixture's seeding); its abort is not
-        Statements body = Statements.marked(st, StatementOrigin.BODY);
+        // the script under the mark its step is sent under (the test runner names its effect steps the body's; step 9's
+        // S8, 2026-11-30: exec forced the test runner's label here until then, over a fixture's seeding mark too)
         if (script == null || inTransaction) {
-            effect(e, values, body);
+            effect(e, values, st);
             return;
         }
         try {
-            sendStatement(script.plannedBracketed(), body);
+            sendStatement(script.plannedBracketed(), st);
         } catch (DataError failed) {
             PlannedSql abort = script.plannedAbort();
             if (abort != null) {

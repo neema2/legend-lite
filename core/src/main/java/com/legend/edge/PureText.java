@@ -92,10 +92,10 @@ public final class PureText {
         return ENGINE_DATABASES.contains(database);
     }
 
-    /** The edge's dialect source: upstream's spellings over the product's dialect of each database. */
     /** Whether {@code style} is one of the edge's ({@link #UPSTREAM}, {@link #PURE_V1}, {@link #ENGINE_TESTS},
-     *  {@link #ENGINE_PCT}): a plan in legend-pure's words,
-     *  which only the edge's hook hears (TestRunner refuses a mixed run by them; train 17, 2026-11-18). */
+     *  {@link #ENGINE_PCT}): a plan in legend-pure's words, which only the edge's hook hears (train 17, 2026-11-18).
+     *  The tests' harness's styles wrap two of these and are known by its
+     *  own class (step 9's S11, 2026-11-30: they were this class's {@code Redialected} until then). */
     public static boolean isEdgeStyle(PlanStyle style) {
         return style == UPSTREAM || style == PURE_V1 || style == ENGINE_TESTS || style == ENGINE_PCT;
     }
@@ -108,22 +108,22 @@ public final class PureText {
 
 
 
-        /** The closed list's kinds ({@code testplan.PlanStyleFacets.KINDS}), each the edge's own; any other by name. */
+        /** The declared kinds ({@link PlanStyleFacets#KINDS}). The shipped edge judges no engine text (step 9's S3,
+         *  2026-11-30): the SQL-text assert's facet is the tests' harness's, whose styles answer it
+         *  ({@code compat.HarnessText}); under this style such an assert takes the ordinary path, where its upstream text
+         *  native is refused by name at lowering. */
         @Override
-        public boolean judgesEngineText() {
-            return true;
+        public boolean answers(Class<?> kind) {
+            return PlanStyleFacets.KINDS.contains(kind);
         }
 
         @Override
         public <F> F facet(Class<F> kind) {
             // the closed list first (the P2 checkpoint audit's S2, 2026-11-16): a kind outside it is refused by name
             // before any answer, so an answer added below without its declaration is unreachable
-            if (!com.legend.testplan.PlanStyleFacets.KINDS.contains(kind)) {
+            if (!PlanStyleFacets.KINDS.contains(kind)) {
                 throw new com.legend.error.NotImplementedException("the test-planning facet " + kind.getName()
-                        + " is none of the declared kinds (com.legend.testplan.PlanStyleFacets.KINDS)");
-            }
-            if (kind == com.legend.testplan.EngineTestText.class) {
-                return kind.cast(EdgeEngineTestText.INSTANCE);
+                        + " is none of the declared kinds (com.legend.edge.PlanStyleFacets.KINDS)");
             }
             if (kind == com.legend.planner.UpstreamPlans.class) {
                 return kind.cast(EnginePlans.FACET);
@@ -138,7 +138,7 @@ public final class PureText {
                 return kind.cast(EngineResultEnvelopes.INSTANCE);
             }
             throw new com.legend.error.NotImplementedException("the test-planning facet " + kind.getName()
-                    + " is none of the declared kinds (com.legend.testplan.PlanStyleFacets.KINDS)");
+                    + " is none of the declared kinds (com.legend.edge.PlanStyleFacets.KINDS)");
         }
 
         @Override
@@ -193,7 +193,7 @@ public final class PureText {
                 return kind.cast(PureTable.DOOR);
             }
             throw new com.legend.error.NotImplementedException("the two-form kind " + kind.getName()
-                    + " is none of the declared kinds (com.legend.testplan.PlanStyleFacets.TWO_FORMS)");
+                    + " is none of the declared kinds (com.legend.edge.PlanStyleFacets.TWO_FORMS)");
         }
 
 
@@ -245,13 +245,19 @@ public final class PureText {
             return UPSTREAM.dialect(type);
         }
 
-        /** Refused by name (census C4, 2026-11-17, the orchestrator's ruling): the pure/v1 routes plan a query, never a
-         *  test body, so no judge asks this style whether it judges legend-engine's text; a judge that did is a bug. */
+        /** The declared kinds, as {@link #UPSTREAM}'s (census C4, 2026-11-17: the pure/v1 routes plan a query, never a
+         *  test body's asserts, so no judge asks this style; the SQL-text assert's facet is none of its). */
         @Override
-        public boolean judgesEngineText() {
-            throw new com.legend.error.NotImplementedException("judging legend-engine's text under the pure/v1 route's"
-                    + " style: the pure/v1 routes plan queries, never a test body's asserts (PCT and the corpus plan"
-                    + " under UPSTREAM)");
+        public boolean answers(Class<?> kind) {
+            if (!PlanStyleFacets.KINDS.contains(kind)) {
+                // a kind outside the edge's list -- the SQL-text assert's, the one a judge asks about -- is refused by
+                // name, as judgesEngineText was until step 9's S7 (its audit's finding 4: the refusal had become a quiet
+                // "no", and lowering refused the native later in other words)
+                throw new com.legend.error.NotImplementedException("judging legend-engine's text under the pure/v1"
+                        + " route's style: the pure/v1 routes plan queries, never a test body's asserts (PCT and the"
+                        + " corpus plan under UPSTREAM)");
+            }
+            return true;
         }
 
         @Override
@@ -348,8 +354,8 @@ public final class PureText {
             }
 
             @Override
-            public boolean judgesEngineText() {
-                return base.judgesEngineText();
+            public boolean answers(Class<?> kind) {
+                return base.answers(kind);
             }
 
             @Override
@@ -426,25 +432,6 @@ public final class PureText {
     /** DuckDB, spelled as upstream spells it. */
     public static final class DuckDb extends com.legend.sql.dialect.DuckDb {
 
-        /** legend-engine's H2 text (its connection declares {@link RawSqlBoundary#ENGINE_TEXT}, as legend-engine's test
-         *  corpus's executeInDb calls do) translated for DuckDB ({@link RawSqlBoundary#translated}: keyword column names
-         *  quoted, H2's type kinds mapped, {@code CURRENT_TIMESTAMP()} without parens); the product runs a raw statement
-         *  as written (Phase 6's B4 (ii), 2026-11-17). */
-        @Override
-        public String raw(String statement, @com.legend.base.Nullable String writtenFor) {
-            return RawSqlBoundary.ENGINE_TEXT.equals(writtenFor)
-                    ? RawSqlBoundary.translated(statement, types -> types, bare -> bare) : statement;
-        }
-
-        /** legend-engine's scan order made explicit for its corpus's replay (StableScanOrder, behind the corpus lanes'
-         *  {@code legend.exec.engineScanOrder}; moved here from the product's dialect, W6, 2026-11-16). */
-        @Override
-        protected java.util.List<com.legend.sql.SqlRewriter> scanOrderPasses() {
-            return Boolean.getBoolean("legend.exec.engineScanOrder") ? java.util.List.of(new StableScanOrder())
-                    : java.util.List.of();
-        }
-
-
     }
 
     /** H2, spelled as upstream spells it. */
@@ -461,21 +448,6 @@ public final class PureText {
 
     /** Postgres, spelled as upstream spells it. */
     public static final class Postgres extends com.legend.sql.dialect.Postgres {
-
-        /** legend-engine's H2 text translated in the flavor DuckDB shares, its column types Postgres's (2026-10-12,
-         *  docs/CLOUD_BACKENDS_PCT_2026_10_11.md §20: the 8-byte double is DOUBLE PRECISION, and SMALLINT is the
-         *  smallest integer, there is no TINYINT) and a bare column name in lower case, as Postgres folds a bare name
-         *  and spells a store's (decision D8); the product runs a raw statement as written (Phase 6's B4 (ii)). */
-        @Override
-        public String raw(String statement, @com.legend.base.Nullable String writtenFor) {
-            return RawSqlBoundary.ENGINE_TEXT.equals(writtenFor)
-                    ? RawSqlBoundary.translated(statement,
-                            types -> types.replaceAll("(?i)\\bDOUBLE\\b(?!\\s+PRECISION)", "DOUBLE PRECISION")
-                                    .replaceAll("(?i)\\bTINYINT\\b", "SMALLINT"),
-                            bare -> bare.toLowerCase(java.util.Locale.ROOT))
-                    : statement;
-        }
-
 
     }
 

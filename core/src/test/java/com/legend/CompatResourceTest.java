@@ -83,6 +83,12 @@ class CompatResourceTest {
     @Test
     void theResourcesHoldOnlyThePinnedSpellings() {
         Map<String, String> resources = ConstantPools.resourcesOfJars(ConstantPools.jars("legend.product.jars"));
+        if (GuardSubject.testRunner()) {
+            // the test runner's jars (step 9's S6, 2026-11-30; GuardSubject): they carry no resource today, and a
+            // resource they come to carry holds no compatibility spelling
+            assertEquals(Map.of(), hits(resources), "a compatibility spelling in a resource of the test runner's");
+            return;
+        }
         assertTrue(resources.size() >= RESOURCE_FLOOR && resources.keySet().stream().anyMatch(k -> k.endsWith(
                 "!/com/legend/builtin/prelude.pure")), "the scan read the product's resources: " + resources.keySet());
         Map<String, Integer> found = hits(resources);

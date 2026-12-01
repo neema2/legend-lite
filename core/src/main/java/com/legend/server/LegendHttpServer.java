@@ -535,7 +535,7 @@ public class LegendHttpServer {
 
     /** The server's command line, its {@code --help}. */
     static final String USAGE = """
-            legend-lite server: [PORT] [--query-store DIR] [--sources DIR]... [--engine NAME] [--help]
+            legend-lite server: [PORT] [--query-store DIR] [--sources DIR]... [--engine NAME] [--query-log FILE] [--help]
               PORT                the port to listen on (or $PORT; 8080 by default)
               --query-store DIR   the saved queries' directory (DataCube's saved pages in DIR/dataCube)
               --sources DIR       a folder a model's file: sources may read, repeatable (or $LEGEND_LITE_SOURCE_DIRS,
@@ -543,6 +543,9 @@ public class LegendHttpServer {
                                   server reads no file: source: each is refused by name
               --engine NAME       mount the module NAME beside lite's own API: legend-engine
                                   serves legend-engine's /api/pure/v1; none by default, an unknown name refused
+              --query-log FILE    append one JSON line per query the server plans from text to FILE: its model, its
+                                  query and its runtime's name, as written (a secret written into a model's text is
+                                  in the file: a file the server makes is its owner's alone); none by default
             Environment: LEGEND_LITE_BIND (the listen address, loopback by default), LEGEND_LITE_ALLOWED_ORIGINS (the
             pages beside loopback that may call it), LEGEND_LITE_SOURCE_DIRS (as
             --sources).""";
@@ -669,6 +672,14 @@ public class LegendHttpServer {
                 i++;   // read by main (engineOf), which chose the module to mount
             } else if ("--sources".equals(args[i]) && i + 1 < args.length) {
                 i++;   // read by sources(args, ...) below
+            } else if ("--query-log".equals(args[i]) && i + 1 < args.length) {
+                // the query log (step 9's S11, 2026-11-30): the planner's typed observer heard by the server, which
+                // owns the file; off unless named
+                QueryLog log = new QueryLog(java.nio.file.Path.of(args[++i]));
+                com.legend.planner.PlanningObserver.install(log);
+                // every line handed over is written before the process ends (the audit of step 9's S11, 2026-11-30: the
+                // log's writer is a thread of its own)
+                Runtime.getRuntime().addShutdownHook(new Thread(log::close));
             } else {
                 try {
                     port = Integer.parseInt(args[i]);

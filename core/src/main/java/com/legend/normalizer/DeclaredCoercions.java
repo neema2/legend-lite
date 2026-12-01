@@ -186,13 +186,13 @@ final class DeclaredCoercions {
             // compiled ResultSetValueHandlers getBigDecimal().doubleValue())
             // — we lower that same conversion into the SQL instead of the
             // host. Float over an INTEGER-family column stays IDENTITY —
-            // referee receipt (this slice's own first sweep): the
+            // reference receipt (this slice's own first sweep): the
             // validation showcase golden prints the raw 'Quantity not in
             // range: 1000000' (Float-declared quantity over an INT column,
             // toString computed IN SQL); the engine has NO int->float
             // fetch rule, so emission there would invent semantics — those
             // rows belong to the carry-through tolerance (§4bZ plan).
-            // Abstract Number (identity carrier — castErasure referee)
+            // Abstract Number (identity carrier — castErasure reference)
             // and Integer-declared likewise stay type-only assertions.
             // NUMERIC CHARTER Rule 1 + 2 (docs/NUMERIC_CHARTER_2026_09_17.md):
             // a Float property over a DECIMAL column is a TYPE assertion, never

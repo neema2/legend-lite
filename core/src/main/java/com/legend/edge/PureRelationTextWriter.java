@@ -106,7 +106,7 @@ public final class PureRelationTextWriter implements ResultSink {
             case TDS_CSV -> PureRelationText.tdsCsvProperty(cols, rows);
             case VALUE -> one(cols);
             case ROW_TEXTS -> throw new IllegalStateException("a row's text is printed for a test body's side alone"
-                    + " (edge.PrintedSides); no query's answer is one");
+                    + " (compat.PrintedSides); no query's answer is one");
         };
         receiver.accept(text);
     }

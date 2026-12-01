@@ -37,7 +37,7 @@ meta::json::getValue	function	core	core/external/format/json/jsonExtension.pure	
 meta::json::tdsToJSONKeyValueObjectString	function	core	core/external/format/json/toJSON.pure	lowered	CoreFn,TdsJsonChecker		1	1
 meta::json::toCompactJSONString	function	core	core/external/format/json/json.pure	lowered			0	1
 meta::json::toJSON	function	core	core/external/format/json/toJSON.pure	lowered	CoreFn,TdsJsonChecker		1	2
-meta::json::toPrettyJSONString	function	core	core/external/format/json/json.pure	lowered	SqlFn,VerdictQueries		0	1
+meta::json::toPrettyJSONString	function	core	core/external/format/json/json.pure	lowered	SqlFn,AssertConditions		0	1
 meta::legend::compile	native function	core_external_compiler	core_external_compiler/compiler.pure	java	QuotedSpecParser	meta::pure::functions::lang::evaluate	4	4
 meta::legend::compilePMCD	native function	core_external_compiler	core_external_compiler/compiler.pure	untraced			0	0
 meta::legend::compileVS	native function	core_external_compiler	core_external_compiler/compiler.pure	untraced			0	0

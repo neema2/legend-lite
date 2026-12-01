@@ -89,7 +89,7 @@ legend_java_library(
     resources = glob(["src/test/resources/**"]),
     runtime_deps = [
         "//core:query_capture",
-        "//core:shadow_binding",
+        "//test-runner:shadow_binding",
         ":adapter",
         # the three function universes and their interpreted natives
         "@maven_upstream//:org_finos_legend_engine_legend_engine_pure_runtime_java_extension_interpreted_functions_relation",
@@ -104,11 +104,17 @@ legend_java_library(
         "@maven_upstream//:org_finos_legend_engine_legend_engine_pure_functions_standard_pure",
         "@maven_upstream//:org_finos_legend_engine_legend_engine_pure_functions_relation_pure",
         "//core",
+        # the test runner (step 9's S1, 2026-11-30: off the core's umbrella, so a library that runs a test body names it;
+        # test-runner/ since S5)
+        "//test-runner:test_runner",
         # the edge's dialects (phase D's D1.0): both channels spell their plans as legend-pure does
         "//core:edge",
-        # the edge's test harness (2026-11-26, the edition program's step 9, slice 1: out of //core:edge): channel B's
+        # the edge's test harness (2026-11-26, the edition program's step 9, slice 1: out of //core:edge; compatibility/ since step 9's S5): channel B's
         # recorder (CompatEdge) and run hook (AppealRun), and the plan's codec for the edge's records
-        "//core:edge_harness",
+        "//compatibility/test-harness:test_harness",
+        # legend-engine projects' own tests, the door its bodies come in by (step 9's S5, 2026-11-30: with the harness
+        # until then)
+        "//compatibility/test-runner:test_runner",
         "//core:test_backends",
         "//testing",
         "@maven_test//:org_junit_jupiter_junit_jupiter_api",
@@ -1007,7 +1013,7 @@ test_suite(
         "//core:update_edge_pure_v1_tests",
         # the missing cases and the net's own proof (S0 of the presentation program, 2026-11-18): the recorder's half
         # here, the normalizer's in //tools/guards (the review of PR #123, 2026-11-19)
-        "//core:update_edge_cases_tests",
+        "//compatibility/test-runner:update_edge_cases_tests",
         ":pct_edge_net_planted_test",
         "//tools/guards:edge_normalize_test",
     ],
@@ -1253,7 +1259,7 @@ test_suite(
     tests = [
         ":update_edge_contract_tests",
         "//core:update_edge_pure_v1_tests",
-        "//core:update_edge_cases_tests",
+        "//compatibility/test-runner:update_edge_cases_tests",
         ":pct_edge_net_planted_test",
         "//tools/guards:edge_normalize_test",
     ],

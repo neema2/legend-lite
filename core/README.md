@@ -216,8 +216,8 @@ core/src/main/java/com/legend/
 │   └── SystemDatabase.java                  WireProbe); the graph's system database (D72). //core:driver
 │
 └── (the root)                         THE FIVE DOORS, and nothing else since D73: Compiler, TypedQuery, HeldModels
-                                       (the plan side) and Execution, ExecuteOptions (the execution side); the
-                                       product's API, the five classes named outside core. Execution.Source (D72):
+                                       (the plan side) and Execution (the execution side); ExecuteOptions left
+                                       with the test body's door for test-runner's com.legend.testdoor (step 9). Execution.Source (D72):
                                        where execution gets the session for the target the compiler decided
 ```
 

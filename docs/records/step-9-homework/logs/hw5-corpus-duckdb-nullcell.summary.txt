@@ -1,0 +1,7 @@
+INFO: Build completed successfully, 36 total actions
+//spec:corpus_duckdb_verdict                                             PASSED in 0.7s
+//spec:update_rcorpus_duckdb_0_test                                      PASSED in 0.0s
+//spec:update_rcorpus_duckdb_1_test                                      PASSED in 0.1s
+//spec:update_rcorpus_duckdb_2_test                                      PASSED in 0.0s
+//spec:update_rcorpus_duckdb_3_test                                      PASSED in 0.1s
+Executed 5 out of 5 tests: 5 tests pass.

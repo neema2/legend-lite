@@ -2251,7 +2251,7 @@ final class Scalars {
         // LIST position, WRAP-BY-STAMP (burn-to-zero): stamps
         // are enforced-true; the h2 side is carried by the
         // CarrierStrategies list encodings (the 320 floor is
-        // the referee).
+        // the arbiter).
         // audit §4: an HONEST [0..1] source that is empty at
         // runtime makeStrings to '' — pure's identity; the
         // 'TDSNull' spelling is the TDS CELL convention and
@@ -3515,7 +3515,7 @@ final class Scalars {
      * column value there (tree.pure asserts Long over a String-declared
      * property; the goldens never spell wire casts). Non-String targets
      * keep the cast (boolean.pure asserts true over a 'true'/'false'
-     * STRING mapping — the engine converts TOWARD Boolean, referee-
+     * STRING mapping — the engine converts TOWARD Boolean, reference-
      * proven: unscoped unwrap regressed tests/mapping 9->7). CONSUMED
      * positions keep the cast always (audit 19 F7: DuckDB does not
      * wire-convert where H2 does). */

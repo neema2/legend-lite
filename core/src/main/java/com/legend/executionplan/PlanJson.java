@@ -937,7 +937,7 @@ public final class PlanJson {
         return ref;
     }
 
-    /** A load step's JSON, as a plan's load writes it: the compatibility edge's record of the referee's copy of a load
+    /** A load step's JSON, as a plan's load writes it: the compatibility edge's record of the SQL-text replay's copy of a load
      *  writes its steps so (B2b, 2026-11-11). A PRODUCT API, stated (J40 of the edge audit, 2026-11-18): the lite plan
      *  format's own spelling of a load step; the edge's records reuse it rather than spell the format a second time. */
     public static Map<String, Object> loadStepJson(LoadStep step) {

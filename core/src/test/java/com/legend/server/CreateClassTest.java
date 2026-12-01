@@ -4,15 +4,12 @@
 package com.legend.server;
 
 import com.legend.database.Databases;
-import com.legend.testbackend.TestBackends;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.legend.json.Json;
 import com.legend.model.ConnectionDefinition;
-import com.legend.model.ServiceDefinition;
-import com.legend.edge.ServiceTestRunner;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -53,7 +50,7 @@ class CreateClassTest {
     }
 
     /** A source as the tab's table model writes it: a Database, its connection, a runtime. */
-    private static final String TAB = """
+    static final String TAB = """
             ###Relational
             Database local::DB
             (
@@ -82,10 +79,10 @@ class CreateClassTest {
             Runtime local::RT { mappings: []; connections: [ local::DB: [ c1: local::Conn ] ]; }
             """;
 
-    private static final String QUERY =
+    static final String QUERY =
             "|#>{local::DB.trades_2}#->filter(x|$x.region != 'APAC')->extend(~big: x|$x.notional > 100)";
 
-    private static final String WHERE = """
+    static final String WHERE = """
             "where": {"from": "local::DB", "runtime": "local::RT", "as": "Browser",
               "samples": {"trades_2": {"columns": ["trade_id", "customer_id", "region", "Trade Note", "notional"],
                 "rows": [["1", "10", "EMEA", "first, of two", "150.50"], ["2", null, "APAC", "say \\"hi\\"", "20"],
@@ -96,7 +93,7 @@ class CreateClassTest {
     private static final String UNSAMPLED = """
             "where": {"from": "local::DB", "runtime": "local::RT", "as": "Browser"}""";
 
-    private static final String KEYED = "\"columns\": {\"customer_id\": {\"as\": \"key\"}}";
+    static final String KEYED = "\"columns\": {\"customer_id\": {\"as\": \"key\"}}";
 
     /** A createClass request: the project's files (`project`), and the class over the grid's own model (`source`). */
     private static String body(String project, String source, String query, String name, String extra) {
@@ -107,12 +104,12 @@ class CreateClassTest {
                         com.legend.parser.SpecParser.lambdaJson(query, false), name, extra);
     }
 
-    private static Map<String, Object> make(String project, String source, String query, String name, String extra) {
+    static Map<String, Object> make(String project, String source, String query, String name, String extra) {
         return ModelChanges.createClass(Json.parseObject(body(project, source, query, name, extra)));
     }
 
     /** The answer's one class made. */
-    private static Map<?, ?> made(Map<String, Object> answer) {
+    static Map<?, ?> made(Map<String, Object> answer) {
         return (Map<?, ?>) ((List<?>) answer.get("classes")).get(0);
     }
 
@@ -126,7 +123,7 @@ class CreateClassTest {
         return out;
     }
 
-    private static String file(Map<String, Object> answer, String path) {
+    static String file(Map<String, Object> answer, String path) {
         for (Object c : (List<?>) answer.get("changes")) {
             Map<?, ?> m = (Map<?, ?>) c;
             if (path.equals(m.get("path"))) {
@@ -138,7 +135,7 @@ class CreateClassTest {
 
     /** The project the answers' files make, each file as the SDLC holds it: the later answer's file wins. */
     @SafeVarargs
-    private static String project(Map<String, Object>... answers) {
+    static String project(Map<String, Object>... answers) {
         Map<String, String> files = new java.util.LinkedHashMap<>();
         for (Map<String, Object> a : answers) {
             for (Object c : (List<?>) a.get("changes")) {
@@ -236,67 +233,8 @@ class CreateClassTest {
                   }#
                 }
                 """, file(a, "trades::data::Trades_2Sample"));
-        // a service over the class, its test's data the sample: run by lite's service test runner on DuckDB
-        String model = project(a) + """
-                ###Service
-                Service trades::Check
-                {
-                  pattern: '/check';
-                  documentation: '';
-                  execution: Single
-                  {
-                    query: |%s;
-                    mapping: trades::mapping::Model;
-                    runtime: trades::runtime::Browser;
-                  }
-                  testSuites:
-                  [
-                    sample:
-                    {
-                      data:
-                      [
-                        connections:
-                        [
-                          browser:
-                            Reference
-                            #{
-                              trades::data::Trades_2Sample
-                            }#
-                        ]
-                      ]
-                      tests:
-                      [
-                        rows:
-                        {
-                          serializationFormat: PURE_TDSOBJECT;
-                          asserts:
-                          [
-                            rows:
-                              EqualToJson
-                              #{
-                                expected:
-                                  ExternalFormat
-                                  #{
-                                    contentType: 'application/json';
-                                    data: '[{"trade_id":1,"region":"EMEA","Trade Note":"first, of two","notional":150.50,\
-                "big":true},{"trade_id":3,"region":"AMER","Trade Note":null,"notional":300,"big":true}]';
-                                  }#;
-                              }#
-                          ]
-                        }
-                      ]
-                    }
-                  ]
-                }
-                """.formatted(made(a).get("query"));
-        ServiceDefinition service = com.legend.testing.Own.model(model).elements().stream()
-                .filter(e -> e instanceof ServiceDefinition s && s.qualifiedName().equals("trades::Check"))
-                .map(e -> (ServiceDefinition) e).findFirst().orElseThrow();
-        List<ServiceTestRunner.Result> results = new ServiceTestRunner(com.legend.Compiler.compileModel(model),
-                TestBackends.platform()::openSession, ServiceTestRunner.Sessions.FRESH_PER_TEST,
-                Databases.PLATFORM).run(service);
-        assertEquals(1, results.size(), results.toString());
-        assertTrue(results.get(0).pass(), results.toString());
+        // (a service over the class, its test's data the sample, run by legend-engine's service test runner:
+        // CreateClassServiceTest, compatibility/test-runner -- step 9, 2026-11-30)
     }
 
     @Test

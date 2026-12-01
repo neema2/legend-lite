@@ -8,13 +8,14 @@ load("//tools/junit:defs.bzl", "junit_test")
 
 _SELECT = ["--select-class=com.legend.rcorpus.MinimalCorpusTest"]
 
-# the engine's scan order, which the corpus goldens were written under: every pass of every lane, set by the build
-# and read once by DuckDb's pass list (TestLaneOrderGuardrailTest)
-_SCAN_ORDER = "-Dlegend.exec.engineScanOrder=true"
+# (no scan order is imitated: the corpus lanes compare the database's own order, and a test that depends on an order
+# its query does not define fails, a row of the lane's fail roster; the imitation of H2's scan order, its build flag
+# and its engine-order register were deleted 2026-11-30, part B's B9 -- the user: "okay lets fail that test - seems
+# like a bad test to depend on without ordering")
 
 # what each pass MEASURES (MinimalCorpusTest.MEASURED): generated into its outputs, held to the committed
 # spec/src/test/resources/rcorpus/ copies by the lane's diff tests; never edited by hand
-_HOST_MEASURED = ["fail-roster", "skipped-roster", "unordered-register", "engine-order-register"]
+_HOST_MEASURED = ["fail-roster", "skipped-roster", "unordered-register"]
 
 # THE CORPUS's PLATFORM OVERLAYS (2026-11-26; the user approved an overlay for the macOS corpus lanes that day, "yes
 # Macos"): the goldens are Linux's; on macOS DuckDB's acos, asin, atan2 and tan differ from Linux in the last place, so
@@ -59,7 +60,6 @@ def _pass_flags(golden):
         "-Dlegend.referee.h2=$(execpath @h2_engine//jar:file)",
         # DuckDB's JDBC driver loads its library: allowed, so the JDK prints no warning on the build's console
         "--enable-native-access=ALL-UNNAMED",
-        _SCAN_ORDER,
     ] + (["-Drcorpus.measured.out={OUT_DIR}"] if golden else [])
 
 def corpus_lane(

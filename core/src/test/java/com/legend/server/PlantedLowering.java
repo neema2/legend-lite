@@ -59,8 +59,7 @@ public final class PlantedLowering {
         /** {@code staged}'s form as a function. */
         public interface Staging {
             SidePlanner.Staged staged(java.util.List<com.legend.compiler.spec.typed.TypedSpec> body,
-                    com.legend.planner.PlanEnv env, com.legend.lowering.CanonRider rider, boolean identityLane,
-                    boolean hostSide);
+                    com.legend.planner.PlanEnv env, boolean identityLane);
         }
 
         public static Staging staging() {
@@ -98,13 +97,14 @@ public final class PlantedLowering {
         }
     }
 
-    /** A frame's CTE (FramePlanner.cte). */
+    /** A frame's chain planned bare (FramePlanner.bareLowering: a frame's CTE, FramePlanner.cte, until it left for the
+     *  test planner with step 9's S9, 2026-11-30 -- its planner entry, the frame's bare lowering, planted in its place). */
     public static final class FrameCte {
         private FrameCte() {
         }
 
         public static Object cte() {
-            return com.legend.planner.FramePlanner.cte(null, java.util.List.of(), null);
+            return com.legend.planner.FramePlanner.bareLowering(null, java.util.List.of(), null);
         }
     }
 
@@ -119,13 +119,13 @@ public final class PlantedLowering {
         }
     }
 
-    /** A seed's planning (LoadPlanner.seeds). */
+    /** A seed's planning (LoadPlanner.statementSeeds; LoadPlanner.seeds until step 9's S7). */
     public static final class Seeds {
         private Seeds() {
         }
 
         public static Object seeds() {
-            return com.legend.planner.LoadPlanner.seeds(null, null, null, null, null);
+            return com.legend.planner.LoadPlanner.statementSeeds(null, null, null, null);
         }
     }
 }

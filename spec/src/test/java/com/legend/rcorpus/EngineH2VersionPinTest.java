@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package com.legend.rcorpus;
 
-import com.legend.edge.RawSqlBoundary;
+import com.legend.compat.RawSqlBoundary;
 import org.junit.jupiter.api.Test;
 
 import java.nio.file.Files;
