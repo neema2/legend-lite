@@ -70,16 +70,59 @@ class UpstreamPrintsTest {
                 com.legend.executionplan.DataStores.none()).withStyle(PureText.UPSTREAM);
     }
 
-    /** The statements a run of {@code body} sends; an assert that does not hold has sent its statements all the
-     *  same. */
-    private static int sent(com.legend.TypedQuery body, java.sql.Connection c) {
-        RawLedger.Recorder sent = new RawLedger.Recorder();
+    /** The statements a run of {@code body} sends on its session, as {@code SentStatementsAreThePlansTest} witnesses
+     *  them (every statement executed on the connection, recorded by it); an assert that does not hold has sent its
+     *  statements all the same. (Until G3 of step 8's burn-down list, 2026-12-01, the edge's ledger was counted, which
+     *  records the referee's copies of seeds and effects alone.) */
+    private static List<String> sent(com.legend.TypedQuery body, java.sql.Connection c) {
+        List<String> sent = new java.util.ArrayList<>();
         try {
-            run(body, c, sent);
+            run(body, com.legend.testbackend.RecordingConnection.wrap(c, sent), new RawLedger.Recorder());
         } catch (com.legend.error.AssertFailed notHeld) {
             // the count is what is measured, not the verdict: as written the side is lite's own text
         }
-        return sent.entries().size();
+        return sent;
+    }
+
+    /** {@code plan} run on {@code c} through the public test door with the compatibility edge, every statement the
+     *  session sends recorded in {@code sent} and every verdict told to {@code verdicts} as its pass and the assert's
+     *  name. */
+    private static void runRecorded(com.legend.testexecutionplan.TestPlan plan, java.sql.Connection c,
+            List<String> sent, List<String> verdicts) {
+        com.legend.testdoor.TestExecution.runBody(plan, com.legend.testbackend.TestSessions.over(
+                com.legend.testbackend.RecordingConnection.wrap(c, sent)),
+                (name, pass, detail) -> verdicts.add(pass + " " + name), AppealRun.with(null),
+                options(new RawLedger.Recorder()), null);
+    }
+
+    /** The one statement {@code plan}'s one verdict group reads its host batch by: the assert's batched sides'. */
+    private static String batchStatement(com.legend.testexecutionplan.TestPlan plan) {
+        List<String> batches = new java.util.ArrayList<>();
+        for (com.legend.testexecutionplan.TestPlan.TestStep step : plan.steps()) {
+            if (step instanceof com.legend.testexecutionplan.TestPlan.Verdicts v && v.fused() != null) {
+                batches.add(v.fused().sql().statement());
+            }
+        }
+        assertEquals(1, batches.size(), "one verdict group reads a host batch: " + batches);
+        return batches.get(0);
+    }
+
+    /** The statements of {@code sent} that {@code plan}'s verdict groups hold (each statement a group may read: its
+     *  batch, a side's own, a message's), in the order they were sent: what the asserts sent. */
+    private static List<String> asserts(List<String> sent, com.legend.testexecutionplan.TestPlan plan) {
+        java.util.Set<String> groups = new java.util.HashSet<>();
+        for (com.legend.testexecutionplan.TestPlan.TestStep step : plan.steps()) {
+            if (step instanceof com.legend.testexecutionplan.TestPlan.Verdicts v) {
+                for (com.legend.executionplan.ExecutionPlan.Node node
+                        : com.legend.testexecutionplan.TestPlan.statements(v)) {
+                    if (!(node instanceof com.legend.executionplan.ExecutionPlan.TdsResult t)) {
+                        throw new AssertionError("a verdict group of these bodies reads typed rows: " + node);
+                    }
+                    groups.add(t.sql().statement());
+                }
+            }
+        }
+        return sent.stream().filter(groups::contains).toList();
     }
 
     /** The first printed side in {@code q}'s statements, or null. */
@@ -473,9 +516,9 @@ class UpstreamPrintsTest {
     }
 
     @Test
-    @DisplayName("nothing is run in order to print (the print rule): a body whose prints the door took off records no"
-            + " more seeds or effects than the body as written (the edge's ledger holds those alone; the rule itself is"
-            + " SystemArchitectureTest.thePrintDoorPlansAndRunsNothing)")
+    @DisplayName("nothing is run in order to print (the print rule): a body whose prints the door took off sends its"
+            + " session no more statements than the body as written, each counted where the connection executes it"
+            + " (the rule itself is SystemArchitectureTest.thePrintDoorPlansAndRunsNothing; the burn-down list's G3)")
     void aMarkedBodySendsNoMoreStatements() throws Exception {
         com.legend.compiler.element.ModelContext ctx = ctx();
         String let = "|let r = " + REL + "; ";
@@ -491,10 +534,12 @@ class UpstreamPrintsTest {
                 com.legend.TypedQuery written = typed(ctx, body);
                 com.legend.TypedQuery marked = UpstreamPrints.marked(written);
                 assertFalse(printedNodes(marked).isEmpty(), body);
-                int asWritten = sent(written, c);
-                int taken = sent(marked, c);
-                assertTrue(taken <= asWritten, body + ": " + taken + " statements with its prints taken off, "
-                        + asWritten + " as written");
+                List<String> asWritten = sent(written, c);
+                List<String> taken = sent(marked, c);
+                assertFalse(taken.isEmpty(), body + ": the recording saw the run's statements");
+                assertTrue(taken.size() <= asWritten.size(), body + ": " + taken.size() + " statements with its prints"
+                        + " taken off, " + asWritten.size() + " as written:\n" + String.join("\n---\n", taken)
+                        + "\n=== as written:\n" + String.join("\n---\n", asWritten));
             }
         }
     }
@@ -518,15 +563,48 @@ class UpstreamPrintsTest {
             assertEquals(2, count(json, "\"operand\"\\s*:\\s*\\{\\s*\"_type\"\\s*:\\s*\"fusedCell\""), json);
         }
         try (java.sql.Connection c = com.legend.testbackend.TestBackends.platform().open()) {
-            com.legend.TypedQuery holds = UpstreamPrints.marked(typed(ctx,
-                    let + "assertNotEquals($r->toString(), $r->limit(1)->toString());"));
-            // (both sides read by the one batch statement: the plan's fused cells above; the edge's ledger records the
-            // referee's copies of seeds and effects alone, so it cannot count an assert's statements)
-            run(holds, c);
+            // both sides read by the one batch statement, as the session is sent it (the burn-down list's G3: until
+            // then the plan's fused cells alone said so, the edge's ledger recording no assert's statement)
+            com.legend.testexecutionplan.TestPlan holds = com.legend.testdoor.TestExecution.planBody(
+                    UpstreamPrints.marked(typed(ctx, let + "assertNotEquals($r->toString(), $r->limit(1)->toString());")),
+                    com.legend.testbackend.StorelessRuntime.RUNTIME, options(new RawLedger.Recorder()));
+            List<String> sent = new java.util.ArrayList<>();
+            List<String> verdicts = new java.util.ArrayList<>();
+            runRecorded(holds, c, sent, verdicts);
+            assertEquals(List.of(batchStatement(holds)), asserts(sent, holds), "the assert sent its batch, once, alone");
+            assertEquals(1, verdicts.size(), verdicts.toString());
+            assertTrue(verdicts.get(0).startsWith("true "), verdicts.toString());
             com.legend.TypedQuery fails = UpstreamPrints.marked(typed(ctx,
                     let + "assertEquals($r->toString(), $r->limit(1)->toString());"));
             assertThrows(com.legend.error.AssertFailed.class, () -> run(fails, c));
         }
+    }
+
+    @Test
+    @DisplayName("a database error inside a batch whose batched sides are all printed is its assert's failure: the"
+            + " batch sent once, nothing retried, the assert reported failed with the database's error (the burn-down"
+            + " list's G3; TestRun.hostBatch reads a printed side's batch cell through its print)")
+    void aBatchsDatabaseErrorIsItsAssertsFailure() throws Exception {
+        com.legend.compiler.element.ModelContext ctx = ctx();
+        String let = "|let r = " + REL + "; ";
+        // two printed sides, both read by the batch; one of them raises in the database (a name that is no integer)
+        com.legend.TypedQuery marked = UpstreamPrints.marked(typed(ctx, let
+                + "assertEquals($r->extend(~p: x | $x.name->parseInteger())->toString(), $r->toString());"));
+        assertEquals(2, printedNodes(marked).size());
+        com.legend.testexecutionplan.TestPlan plan = com.legend.testdoor.TestExecution.planBody(marked,
+                com.legend.testbackend.StorelessRuntime.RUNTIME, options(new RawLedger.Recorder()));
+        String json = com.legend.testexecutionplan.TestPlanJson.write(plan);
+        assertEquals(2, count(json, "\"operand\"\\s*:\\s*\\{\\s*\"_type\"\\s*:\\s*\"fusedCell\""), json);
+        List<String> sent = new java.util.ArrayList<>();
+        List<String> verdicts = new java.util.ArrayList<>();
+        try (java.sql.Connection c = com.legend.testbackend.TestBackends.platform().open()) {
+            com.legend.error.DataError raised = assertThrows(com.legend.error.DataError.class,
+                    () -> runRecorded(plan, c, sent, verdicts));
+            assertNotNull(raised.getMessage());
+        }
+        assertEquals(List.of(batchStatement(plan)), asserts(sent, plan), "the batch sent once, nothing retried");
+        assertEquals(1, verdicts.size(), "the assert reported, its failure the batch's: " + verdicts);
+        assertTrue(verdicts.get(0).startsWith("false "), verdicts.toString());
     }
 
     private static int count(String text, String regex) {
