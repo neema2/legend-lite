@@ -431,8 +431,7 @@ public final class ValueCollections {
     static com.legend.sql.SqlExpr rowCellsJoin(
             java.util.List<com.legend.sql.SqlExpr> cells,
             java.util.List<com.legend.sql.SqlExpr> rest) {
-        com.legend.sql.SqlExpr sep = rest.size() == 1 ? rest.get(0)
-                : rest.size() == 3 ? rest.get(1) : new com.legend.sql.SqlExpr.StringLit("");
+        com.legend.sql.SqlExpr sep = separatorOf(rest);
         com.legend.sql.SqlExpr joined = com.legend.sql.SqlExpr.Call.of(com.legend.sql.SqlFn.COALESCE,
                 new com.legend.sql.SqlExpr.ReduceCollection(com.legend.sql.SqlAgg.Fn.STRING_AGG,
                         new com.legend.sql.SqlExpr.ArrayLit(cells), java.util.List.of(sep)),
@@ -456,7 +455,7 @@ public final class ValueCollections {
         if (texts.isEmpty()) {
             return rowCellsJoin(texts, rest);
         }
-        com.legend.sql.SqlExpr given = rest.size() == 1 ? rest.get(0) : rest.size() == 3 ? rest.get(1) : null;
+        com.legend.sql.SqlExpr given = separatorOf(rest);
         com.legend.sql.SqlExpr sep = given instanceof com.legend.sql.SqlExpr.StringLit s && s.value().isEmpty()
                 ? null : given;
         java.util.List<com.legend.sql.SqlExpr> parts = new java.util.ArrayList<>();
@@ -473,6 +472,22 @@ public final class ValueCollections {
                     com.legend.sql.SqlExpr.Call.of(com.legend.sql.SqlFn.CONCAT, joined, rest.get(2)));
         }
         return joined;
+    }
+
+    /** The separator a row's cells are joined by, from the call's arguments after the cells: none (the one-argument
+     *  {@code makeString}'s empty text), the separator, or the start, the separator and the end -- the three overloads
+     *  {@code makeString} and {@code joinStrings} have. Any other count is refused by name (invariant 4; the burn-down
+     *  list of step 8, G7: two arguments joined the cells with no separator in the interleave, and with the empty text
+     *  in the product's join). */
+    private static com.legend.sql.SqlExpr separatorOf(java.util.List<com.legend.sql.SqlExpr> rest) {
+        return switch (rest.size()) {
+            case 0 -> new com.legend.sql.SqlExpr.StringLit("");
+            case 1 -> rest.get(0);
+            case 3 -> rest.get(1);
+            default -> throw new IllegalStateException("a row's cells joined with " + rest.size() + " arguments after"
+                    + " the cells: makeString and joinStrings take none, a separator, or a start, a separator and an"
+                    + " end");
+        };
     }
 
     static boolean isCollectionMapper(TypedLambda ml) {

@@ -634,6 +634,24 @@ public record TestPlan(List<ExecutionPlan.Parameter> parameters, List<TestStep> 
             /** What a printed side answers: the text, the text's lines or pieces, or the Integer or Boolean the
              *  string functions after the print answer. */
             public enum Answers { TEXT, LINES, INTEGER, BOOLEAN }
+
+            /** The one column the side answers, named {@code value}: of the type the print answers -- a String for a
+             *  text or its lines, an Integer or a Boolean where the string functions after the print end in one --
+             *  one value, or the lines, any number. What the print answers is mapped to a type here alone: the side's
+             *  shape is planned from it ({@code testplan.JudgePlans.shapeOf}) and the run hands the judge the print
+             *  under it ({@code testexec.TestRunner}); until the burn-down list of step 8's G8 each wrote the mapping
+             *  itself. */
+            public Column value() {
+                boolean lines = answers == Answers.LINES;
+                String type = switch (answers) {
+                    case TEXT, LINES -> "String";
+                    case INTEGER -> "Integer";
+                    case BOOLEAN -> "Boolean";
+                };
+                return new Column("value", type,
+                        new ExecutionPlan.Multiplicity(lines ? 0 : 1, lines ? null : Integer.valueOf(1)), null, null,
+                        null);
+            }
         }
 
         /**

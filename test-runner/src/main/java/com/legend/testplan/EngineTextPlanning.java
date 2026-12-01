@@ -158,9 +158,11 @@ import java.util.List;
         return p.side();
     }
 
-    /** Whether {@code p} is a side of values ({@code JudgePlans.Kind.VALUES}). */
+    /** Whether {@code p} reads a statement of values ({@code JudgePlans.Kind.VALUES}): a printed side's operand
+     *  does, or does not, as it is planned ({@code JudgePlans.PlannedSide#read}; G8 of step 8's burn-down list, the
+     *  answer unchanged: until then a printed side's own kind was its operand's). */
     public static boolean values(JudgePlans.PlannedSide p) {
-        return p.kind() == JudgePlans.Kind.VALUES;
+        return p.read().kind() == JudgePlans.Kind.VALUES;
     }
 
     public static com.legend.testexecutionplan.SideShape shapeOf(JudgePlans.PlannedSide p, com.legend.database.PlanStyle style) {

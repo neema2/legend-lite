@@ -14,11 +14,14 @@ import com.legend.sql.dialect.SqlDialect;
  * product's typed plan is spelled as legend-pure and legend-engine spell it. Each dialect here SUBCLASSES the
  * product's (open recursion: an arm the product's renderer reaches from inside its own walk is overridden, which a
  * wrapper could not do) and overrides ONLY the arms that spell upstream's text; an override that changes a product
- * semantic (a cast, a null rule, an order) is a defect unless it is a ruled register row. The arms each class
- * overrides are pinned ({@code PureTextOverridesTest}): D1.2-D1.5 move each compatibility arm here from the product
- * dialect, and the product's arm then spells lite's own form.
+ * semantic (a cast, a null rule, an order) is a defect unless it is a ruled register row. The methods each class
+ * declares are pinned both ways ({@code SystemArchitectureTest.theEdgesDialectsOverrideOnlyTheirNamedMethods}): today
+ * SQLite's refusal of Decimal arithmetic alone, and H2's constructor (legend-engine's database settings).
  *
- * <p>A class keeps its product dialect's simple name, so a refusal that names the dialect reads the same on both.
+ * <p>The other classes declare nothing, and are classes still: the edge plans no database with the product's own
+ * dialect object ({@code HookRulingTest.theEdgesDialectIsNeverTheProducts}), so an arm the edge must spell has its
+ * class to go in, and a class keeps its product dialect's simple name, so a refusal that names the dialect reads the
+ * same on both. (Their bodies were left as empty lines where their arms moved out: the burn-down list of step 8, G8.)
  */
 public final class PureText {
 
@@ -105,8 +108,6 @@ public final class PureText {
         public SqlDialect dialect(DatabaseType type) {
             return PureText.dialect(type);
         }
-
-
 
         /** The declared kinds ({@link PlanStyleFacets#KINDS}). The shipped edge judges no engine text (step 9's S3,
          *  2026-11-30): the SQL-text assert's facet is the tests' harness's, whose styles answer it
@@ -435,45 +436,36 @@ public final class PureText {
         return dialect(com.legend.database.Databases.named(target.database().type().name())).bareNameLabel(name);
     }
 
-    /** DuckDB, spelled as upstream spells it. */
+    /** DuckDB's: the product's spelling, nothing of its own. */
     public static final class DuckDb extends com.legend.sql.dialect.DuckDb {
-
     }
 
-    /** H2, spelled as upstream spells it. */
+    /** H2's: the product's spelling, on legend-engine's H2 database. */
     public static final class H2 extends com.legend.sql.dialect.H2 {
         /** On legend-engine's H2 database: the style's two-form {@code DatabaseSettingsForm} (the audit's J22, 2026-11-17). */
         public H2() {
             super(UPSTREAM.twoForm(com.legend.sql.dialect.DatabaseSettingsForm.class,
                     com.legend.sql.dialect.ProductDatabaseSettings.INSTANCE));
         }
-
-
-
     }
 
-    /** Postgres, spelled as upstream spells it. */
+    /** Postgres's: the product's spelling, nothing of its own. */
     public static final class Postgres extends com.legend.sql.dialect.Postgres {
-
     }
 
-    /** Databricks, spelled as upstream spells it. */
+    /** Databricks's: the product's spelling, nothing of its own. */
     public static final class Databricks extends com.legend.sql.dialect.Databricks {
-
-
     }
 
-    /** Snowflake, spelled as upstream spells it. */
+    /** Snowflake's: the product's spelling, nothing of its own. */
     public static final class Snowflake extends com.legend.sql.dialect.Snowflake {
-
     }
 
-    /** BigQuery, spelled as upstream spells it. */
+    /** BigQuery's: the product's spelling, nothing of its own. */
     public static final class BigQuery extends com.legend.sql.dialect.BigQuery {
-
     }
 
-    /** SQLite, spelled as upstream spells it. */
+    /** SQLite's: the product's spelling, but a Decimal's arithmetic. */
     public static final class SQLite extends com.legend.sql.dialect.SQLite {
         /** A Decimal's arithmetic as REAL arithmetic, as legend-engine would write it here, where the product refuses it by
          *  name (no exact decimal: the edge program's §6 row 22, the orchestrator's ruling (c) of 2026-11-17, under the
@@ -482,37 +474,28 @@ public final class PureText {
         protected boolean refusesDecimalArithmetic() {
             return false;
         }
-
-
     }
 
-    /** MariaDB, spelled as upstream spells it. */
+    /** MariaDB's: the product's spelling, nothing of its own. */
     public static final class MariaDb extends com.legend.sql.dialect.MariaDb {
-
     }
 
-    /** MySQL, spelled as upstream spells it. */
+    /** MySQL's: the product's spelling, nothing of its own. */
     public static final class MySql extends com.legend.sql.dialect.MySql {
-
     }
 
-    /** Trino, spelled as upstream spells it. */
+    /** Trino's: the product's spelling, nothing of its own. */
     public static final class Trino extends com.legend.sql.dialect.Trino {
-
-
     }
 
-    /** ClickHouse, spelled as upstream spells it. */
+    /** ClickHouse's: the product's spelling, nothing of its own. */
     public static final class ClickHouse extends com.legend.sql.dialect.ClickHouse {
-
     }
 
-    /** MongoDB, spelled as upstream spells it. */
+    /** MongoDB's: the product's spelling, nothing of its own. (Its {@code dateTimeFormat}, legend-pure's text of a
+     *  date-time to the millisecond with +0000, went 2026-11-26, the edition program's step 8: a date-time's text the
+     *  program goes on computing with is lite's own on every database, the product's format; the user's ruling of that
+     *  day, "go with lite in the middle".) */
     public static final class MongoDb extends com.legend.sql.dialect.MongoDb {
-        // (dateTimeFormat, legend-pure's text of a date-time to the millisecond with +0000: gone 2026-11-26, the
-        // edition program's step 8 -- a date-time's text the program goes on computing with is lite's own on every
-        // database, the product's format; the user's ruling of that day, "go with lite in the middle")
-
-
     }
 }

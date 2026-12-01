@@ -243,8 +243,8 @@ public final class PrintedSides {
         return List.of(((String) answer).split("\n", -1));
     }
 
-    /** Each row's run: rows next to each other whose cells under {@code keys} are the same are one run, numbered from
-     *  0 in the rows' order. */
+    /** Each row's run: rows next to each other whose cells under {@code keys} the sort ties ({@link #tied}) are one
+     *  run, numbered from 0 in the rows' order. */
     static int[] runs(List<ExecutionPlan.Column> columns, List<List<Object>> rows, List<String> keys) {
         int[] at = new int[keys.size()];
         for (int k = 0; k < keys.size(); k++) {
@@ -263,11 +263,25 @@ public final class PrintedSides {
         for (int r = 1; r < rows.size(); r++) {
             boolean tied = true;
             for (int c : at) {
-                tied &= java.util.Objects.equals(rows.get(r).get(c), rows.get(r - 1).get(c));
+                tied &= tied(rows.get(r).get(c), rows.get(r - 1).get(c));
             }
             run[r] = tied ? run[r - 1] : run[r - 1] + 1;
         }
         return run;
+    }
+
+    /** Whether a sort ties two cells of one key column: by their value as the database compares them when it sorts,
+     *  never by their Java object's equality -- a Float's {@code -0.0} and {@code 0.0} are one value there (Java's
+     *  {@code Double.equals} tells them apart: the burn-down list of step 8, G7, found them split into two runs), a NaN
+     *  sorts with a NaN, and a Decimal is its number at any scale (S139); an empty cell ties with an empty cell. */
+    static boolean tied(@com.legend.base.Nullable Object a, @com.legend.base.Nullable Object b) {
+        if (a instanceof Double x && b instanceof Double y) {
+            return x.doubleValue() == y.doubleValue() || x.isNaN() && y.isNaN();
+        }
+        if (a instanceof java.math.BigDecimal x && b instanceof java.math.BigDecimal y) {
+            return x.compareTo(y) == 0;
+        }
+        return java.util.Objects.equals(a, b);
     }
 
     /** {@code texts}, each run of {@code run} written in the order the golden of {@code ties} writes those rows where
