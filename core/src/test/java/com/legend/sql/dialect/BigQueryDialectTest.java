@@ -152,15 +152,15 @@ class BigQueryDialectTest {
     @Test
     void aNullUnderAScalarLabelIsTypedAsTheLabel() {
         OutputCol text = new OutputCol("v", SqlType.Scalar.VARCHAR, true);
-        assertTrue(render(new SqlExpr.NullLit(), text).contains("CAST(NULL AS STRING) AS v"),
+        assertTrue(render(new SqlExpr.NullLit(), text).contains("CAST(NULL AS STRING) AS `v`"),
                 render(new SqlExpr.NullLit(), text));
         SqlExpr nulls = SqlExpr.Call.of(SqlFn.COALESCE, new SqlExpr.NullLit(), new SqlExpr.NullLit());
-        assertTrue(render(nulls, text).contains("CAST(NULL AS STRING) AS v"), render(nulls, text));
+        assertTrue(render(nulls, text).contains("CAST(NULL AS STRING) AS `v`"), render(nulls, text));
         SqlExpr temporal = new SqlExpr.Cast(new SqlExpr.NullLit(), SqlType.Scalar.TEMPORAL_TEXT, SqlExpr.Reason.SLOT);
         String t = render(temporal, new OutputCol("v", SqlType.Scalar.TEMPORAL_TEXT, true));
-        assertTrue(t.contains("CAST(NULL AS STRING) AS v"), t);
+        assertTrue(t.contains("CAST(NULL AS STRING) AS `v`"), t);
         String n = render(new SqlExpr.NullLit(), new OutputCol("v", SqlType.Scalar.BIGINT, true));
-        assertTrue(n.contains("CAST(NULL AS INT64) AS v"), n);
+        assertTrue(n.contains("CAST(NULL AS INT64) AS `v`"), n);
         assertFalse(render(new SqlExpr.NullLit(), null).contains("CAST("), "no label, no type to give it");
     }
 }
