@@ -12,8 +12,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * THE PROOF THAT LEGEND-PURE'S DOOR WRITES NO PRESENTATION SQL, ON PCT (A10 of step 8, part B, round 1;
- * {@link DoorParity}): every PCT test body channel B discovers, in its five suites, admitted as the compatibility rules'
+ * LEGEND-PURE'S DOOR-VERSUS-PRODUCT PLAN COMPARISON, ON PCT (A10 of step 8, part B, round 1; {@link DoorParity}): every
+ * door-versus-product plan difference attributed to a named part of the door's style and pinned -- every PCT test body channel B discovers, in its five suites, admitted as the compatibility rules'
  * run admits it (legend-pure's door: {@code UpstreamTestBodies.admittedForPure}, the print door's marks) and planned,
  * with no database, in legend-pure's style ({@code PureText.UPSTREAM}, channel B's) and in the product's, the host
  * judge both, on the lane's database (DuckDB unless {@code LEGENDLITE_PCT_BACKEND} names another). The bodies whose
@@ -68,7 +68,7 @@ class DoorParityPctTest {
     }
 
     @Test
-    void legendPuresDoorWritesNoSqlItsRowsDoNotName() throws Exception {
+    void everyDoorVersusProductPlanDifferenceIsAttributedAndPinned() throws Exception {
         DoorParityPins.hold(measure(), DoorParityPctTest.class.getResourceAsStream(pinsResource()), pins(),
                 "bazel run //pct:update_door_parity_pct -- '<the date and the reason>'");
     }

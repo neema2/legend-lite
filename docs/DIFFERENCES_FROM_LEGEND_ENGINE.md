@@ -756,7 +756,7 @@ legend-engine writes no check for these, so the database answers. Lite raises Pu
   another order than H2's (`GS-Mod-S2*GS-Mod-S1` where the golden says `GS-Mod-S1*GS-Mod-S2`).
 - **What to do:** sort the group's values before joining them where the order matters. Register S446.
 
-### 34. One value, or a print at the end of a query, from `pure/v1`'s execute (the edition program's step 8, part B, items 8 and 9; ruled by the user 2026-11-30)
+### 34. One value, or a print at the end of a query, from `pure/v1`'s execute (the edition program's step 8, part B, items 8 and 9, 2026-11-30; ruled by the user 2026-11-30, register S447-S454)
 - **You send** `pure/v1/execution/execute` a query whose answer is one value or a list of values (`->size()`, a
   comparison, a `toString()` of a number, a written date-time, a `map` over a class or a relation, a query with no
   store such as `|1 + 1`), or a query that ends in a relation's `toString()`. Until 2026-11-30 lite refused every such

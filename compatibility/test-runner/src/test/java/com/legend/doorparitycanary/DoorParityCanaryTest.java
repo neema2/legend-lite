@@ -26,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * THE PROOF'S CANARIES (A10 of step 8; the audit of 2026-12-01, S7): {@link DoorParity} is run on a door built here
+ * THE COMPARISON'S CANARIES (A10 of step 8; the audit of 2026-12-01, S7): {@link DoorParity} is run on a door built here
  * whose leak is planted, and must name it. A door whose dialect spells a type its own way is UNEXPLAINED, naming the
  * dialect; a door whose table names a row is EXPLAINED by that row; and a door whose dialect leaks ONLY where its
  * table's row is asked -- the interaction that an attribution in some order would hand to the edition (the audit's
