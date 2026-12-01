@@ -2681,6 +2681,9 @@ junit_test(
         # the presentation program's guards, report-only from S0 (2026-11-18, docs/records/presentation-program-design-
         # 2026-11-18.md §6): G6 counts today's mode branches, G1 the text-producing MIR the edge builds or reaches
         "--select-class=com.legend.OnePlanGuardTest",
+        # the one-edition program's E-1 (2026-12-01): every read of the edition after the type-checker, counted,
+        # shrink-only, over the core's jars and its edge's
+        "--select-class=com.legend.EditionReadsLedgerTest",
         # K2 (the user's ruling of 2026-11-18, product root, edge opt-in): every shipped artifact starts at the product
         "--select-class=com.legend.ShippedArtifactRootsTest",
         # the dialect vocabulary: it loads the edge's dialects by name, so it is the edge's test (core/edge_tests.bzl)

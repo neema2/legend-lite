@@ -21,6 +21,9 @@ EDGE_TEST_SRCS = [
     # the presentation program's guards, report-only from S0 (2026-11-18): G6, today's mode branches counted; G1, the
     # text-producing MIR the edge builds or reaches
     "src/test/java/com/legend/OnePlanGuardTest.java",
+    # the one-edition program's E-1 (2026-12-01): every read of the edition after the type-checker, counted; it reads
+    # the style's kinds off the edge's PlanStyleFacets, so it compiles here
+    "src/test/java/com/legend/EditionReadsLedgerTest.java",
     # the edge's package a boundary: no dotless prefix check, no edge class in a product jar (the GUARD stream, C.14)
     "src/test/java/com/legend/EdgePackageBoundaryTest.java",
     # the planted product class and edge caller of EdgeOnlyMembersTest (compatibility's system guards since step 9's S6,
