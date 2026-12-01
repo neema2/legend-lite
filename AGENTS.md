@@ -230,7 +230,11 @@
 >    `+` with literals), applied to that text at the edge (`edge/PrintTail`); and a plain `sort()` of a printed list
 >    (the rows' texts, a split's pieces: `edge/PrintedRelations.PLAIN_SORT`; the user, 2026-11-29: "Let's apply our
 >    tenet/rule for the sort case - what comes before the sort?" -- a print does, so the sort is after it, and left to
->    the database the order itself would follow lite's spelling).
+>    the database the order itself would follow lite's spelling). And a second closed list, **the JSON walk** (the
+>    user, 2026-12-01: "Okay add it"): where a legend-engine test reads into `executeLegendQuery`'s result, the JSON
+>    text legend-engine prints, with legend-pure's JSON functions (`parseJSON`, `get`, `keyValuePairs`, `toOne`,
+>    `size`, `cast`), the door prints that JSON in Java from the typed rows and the walk runs on it in Java at the edge
+>    (`edge/JsonWalk`, `compat/PrintedSides`; step 8's B8). legend-engine's door only; the product never walks JSON.
 > 5. **The one recorded difference:** a print in the MIDDLE of a computation (its text is computed with further by
 >    the database: per row, inside a lambda, under any function outside the list) is lite's own text, a row of the
 >    register.
