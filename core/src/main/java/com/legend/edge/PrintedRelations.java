@@ -676,7 +676,7 @@ public final class PrintedRelations {
 
     /** {@code e} as a print the printer writes, or null: a relation's, or with {@code values} the {@code toString}
      *  of a Float (its {@code toRepresentation} too, the same text), of a Decimal (G5, 2026-11-30) or of a DateTime
-     *  that is no literal. Only a relation whose columns the compiler knows is lifted
+     *  (a literal's written at the door, R1 (c), 2026-12-01). Only a relation whose columns the compiler knows is lifted
      *  ({@link #knownColumns}); the lowering's own special shapes stay the run's. */
     private static @com.legend.base.Nullable Printed printed(TypedSpec e, boolean values, List<TypedSpec> lets) {
         if (values && rowTextsOrJoined(e) instanceof Printed rows) {
@@ -732,6 +732,15 @@ public final class PrintedRelations {
                 // [a, b]->at(0) are each the literal there: probed 2026-11-26, the outside audit of slices 3 and 4),
                 // and the lowering then writes the literal's written text, which is legend-pure's own
                 if (type == com.legend.compiler.element.type.Type.Primitive.DATE_TIME) {
+                    // a LITERAL's print is a fact of the program, as a Float's is: legend-pure's text of the literal,
+                    // its written text (the parser already shifted a zone-carrying literal to GMT) and +0000, written
+                    // here from the typed literal where it stands, through the let it is bound to or picked from a
+                    // spelled list (step 8's round 2, R1 (c), 2026-12-01: until then the constant the lowering wrote in
+                    // SQL, edge.EdgeDateTimeTexts, the two-door proof's form:DateTimeTexts)
+                    if (picked(operand, lets) instanceof com.legend.compiler.spec.typed.TypedCDate date) {
+                        return new Printed(operand, PureRelationTextWriter.Form.VALUE,
+                                date.value().canonicalText() + "+0000");
+                    }
                     TypedSpec bound = com.legend.compiler.spec.typed.Lets.bound(operand, lets);
                     if ((bound instanceof TypedNativeCall || bound instanceof com.legend.compiler.spec.typed.TypedCast)
                             && !mayBeASpelledDate(bound, lets, java.util.Collections.newSetFromMap(
