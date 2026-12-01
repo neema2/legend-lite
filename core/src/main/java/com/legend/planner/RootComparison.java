@@ -360,8 +360,8 @@ final class RootComparison {
         // each column by the kind its plan's output decides where its declaration leaves it open (a String, a Number,
         // an Any: the reading an assert's judge gives a table's cells); hasSameElements: the rows as a multiset
         SideEqualities.Compared compared = SideEqualities.tables(leftPlan,
-                com.legend.compiler.spec.VerdictQueries.wireDecidedKinds(l, leftPlan.outputs()), rightPlan,
-                com.legend.compiler.spec.VerdictQueries.wireDecidedKinds(r, rightPlan.outputs()), anyOrder);
+                com.legend.compiler.spec.AssertConditions.wireDecidedKinds(l, leftPlan.outputs()), rightPlan,
+                com.legend.compiler.spec.AssertConditions.wireDecidedKinds(r, rightPlan.outputs()), anyOrder);
         return compared == null ? unplanned(anyOrder, "a column of its tables has no typed comparison")
                 : answer(compared, negated);
     }

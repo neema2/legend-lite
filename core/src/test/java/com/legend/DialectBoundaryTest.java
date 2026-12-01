@@ -92,7 +92,9 @@ class DialectBoundaryTest {
     // Sessions.java 0 -> 1 (2026-10-04, C3b): the execution side's one session owner names the in-process
     // databases it keeps a connection for (an in-memory DuckDB; SQLite, which this census does not count)
     private static final Map<String, Integer> DATABASE_TYPE_DECISIONS = Map.of(
-            "Databases.java", 2,            // PLATFORM (S27), REPLAY_REFEREE
+            // 2 -> 1 (2026-11-30, step 9's S7): REPLAY_REFEREE left for the test runner, RefereeCopy.DATABASE -- the
+            // decision moved, not added: the referee's database is the test runner's to name
+            "Databases.java", 1,            // PLATFORM (S27)
             // Sessions.java: 1 -> 3 (2026-10-13, the dialect program's Phase 0): not new lines -- the census counts
             // every declared type now, and Sessions also named the in-memory SQLite and, on one line, MariaDB and
             // MySQL (raisedMessage's product check); 3 -> 0, row deleted (2026-10-16, the program's Phase 5): each is
@@ -235,6 +237,12 @@ class DialectBoundaryTest {
                 "a driver class named in core — a driver's own types live beside it (exec.DriverCells, :duckdb_load)");
     }
 
+    /** {@code DATABASE_TYPE_DECISIONS}, as this run reads it: the core's (compatibility's guard target adds the test runner's and
+     *  compatibility's rows: step 9's S6, count 8, 2026-11-30). */
+    Map<String, Integer> databaseTypeDecisions() {
+        return DATABASE_TYPE_DECISIONS;
+    }
+
     @Test
     void targetsAreDecidedInsideTheDialect() throws IOException {
         assertEquals(new TreeMap<>(RAW_H2_CALLERS),
@@ -242,7 +250,7 @@ class DialectBoundaryTest {
                 "rawH2IsNative() callers outside com.legend.sql.dialect drifted —"
                         + " a target is decided inside its dialect (render it), never by"
                         + " a ternary at the call site");
-        assertEquals(new TreeMap<>(DATABASE_TYPE_DECISIONS),
+        assertEquals(new TreeMap<>(databaseTypeDecisions()),
                 census(Pattern.compile("\\bDatabaseType\\s*\\.\\s*(" + TYPES + ")\\b")),
                 "DatabaseType comparisons outside com.legend.sql.dialect drifted —"
                         + " only dialect resolution maps a declared type to a dialect");
@@ -271,13 +279,13 @@ class DialectBoundaryTest {
     private static TreeMap<String, Integer> census(Pattern p, boolean withConnectors) throws IOException {
         TreeMap<String, Integer> out = new TreeMap<>();
         List<Path> files = new ArrayList<>();
-        SourceFiles.under(DUCKDB_MAIN).stream().filter(f -> f.toString().endsWith(".java")).forEach(files::add);
-        try (Stream<Path> s = SourceFiles.under(MAIN).stream()) {
+        SourceFiles.underWithMoved(DUCKDB_MAIN).stream().filter(f -> f.toString().endsWith(".java")).forEach(files::add);
+        try (Stream<Path> s = SourceFiles.underWithMoved(MAIN).stream()) {
             // relative to MAIN and '/'-separated: the absolute path would let the
             // checkout's directory names reach the contains(), and on Windows
             // toString() has backslashes, so "/sql/dialect/" never matched there
             s.filter(f -> f.toString().endsWith(".java"))
-                    .filter(f -> !SourceFiles.rel(MAIN, f).contains("/sql/dialect/"))
+                    .filter(f -> !SourceFiles.relWithMoved(MAIN, f).contains("/sql/dialect/"))
                     // a database's connector is its owner on the execution side, as its dialect is on the plan side
                     // (2026-10-16, the dialect program's Phase 5; DatabaseOwners holds each to its own database, in
                     // its code and its strings); the driver census walks them too (withConnectors)

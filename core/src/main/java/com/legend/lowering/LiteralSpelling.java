@@ -81,7 +81,7 @@ public final class LiteralSpelling {
         }
         if (t == Type.Primitive.FLOAT) {
             // (NUMERIC CHARTER Rule 2 is applied by the CALLER for a
-            // Float-DECLARED side — CanonicalRenderSql.wrapWithCanon —
+            // Float-DECLARED side — the test planner's CanonWrapSql.wrapWithCanon —
             // never here: this leaf also spells the FLOAT candidate of
             // an unrefined Number side, whose wire kind is the answer)
             return floatValueText(v);

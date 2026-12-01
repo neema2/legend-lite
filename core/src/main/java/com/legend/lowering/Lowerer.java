@@ -2335,7 +2335,7 @@ public final class Lowerer {
         // product emits none (user ruling 2026-09-20: product SQL carries no
         // ordering it did not ask for). A corpus golden that captured H2's
         // insertion order is no one's to reproduce (the test lane's imitation
-        // went 2026-11-30, part B's B9: register row S446).
+        // went 2026-11-30, step 8's part B's B9, carried by step 9: register row S446).
         // joinStrings(prefix, sep, suffix): STRING_AGG takes only the
         // separator — prefix/suffix concatenate AROUND the aggregate.
         if (fn == SqlAgg.Fn.STRING_AGG && extra.size() == 3) {
@@ -4190,7 +4190,6 @@ public final class Lowerer {
                     : new SqlExpr.IntLit(c.value().longValue());
             case TypedCString c -> new SqlExpr.StringLit(c.value());
             // an expected present null cell (C5 step C): lite's null-cell marker, which the judges' canon reads as null
-            case com.legend.compiler.spec.typed.TypedNullCell ignoredCell -> new SqlExpr.StringLit(CanonicalRenderSql.NULL_CELL_WIRE);
             case TypedCBoolean c -> new SqlExpr.BoolLit(c.value());
             // a value a planned statement answers (B2d.2, 2026-11-11): its statement, read where the value stands
             case com.legend.compiler.spec.typed.TypedPlannedValue v -> new SqlExpr.ScalarSubquery(v.statement());

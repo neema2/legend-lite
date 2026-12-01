@@ -17,7 +17,7 @@ import java.util.List;
 
 /**
  * The ADVISORY SECOND TARGET (#67), the replay referee's verification: golden engine SQL executes on the referee's
- * database ({@code testbackend.TestBackends.referee()}, the engine's own) over the SAME raw seed statements the test ran
+ * database ({@code testbackend.com.legend.testbackend.RefereeBackend.instance()}, the engine's own) over the SAME raw seed statements the test ran
  * (recorded verbatim at the RawSqlBoundary, in the referee's spelling BY DEFINITION), and its rows verify against the
  * rows our pipeline produced on the corpus lane's database. Row-set equality is the contract; a divergence is an honest
  * FAIL naming both sides. The referee's driver is a TEST-SCOPED dependency of the corpus harness only: without it
@@ -29,6 +29,14 @@ public final class RefereeVerify {
 
     private RefereeVerify() {
     }
+
+    /** The referee's statement labels (exec's census, opened by step 9's S8, 2026-11-30: exec's enum named them until
+     *  then): the referee running our plan or text for rows; replaying the engine's golden SQL and its seeds; its H2
+     *  mirror replaying the seed ledger. */
+    public static final com.legend.exec.StatementOrigin REFEREE_OURS = com.legend.exec.StatementOrigin.named("REFEREE_OURS");
+    public static final com.legend.exec.StatementOrigin REFEREE_GOLDEN =
+            com.legend.exec.StatementOrigin.named("REFEREE_GOLDEN");
+    public static final com.legend.exec.StatementOrigin MIRROR_SEED = com.legend.exec.StatementOrigin.named("MIRROR_SEED");
 
     /** Verification could not run (driver absent, seed replay failed,
      * golden text not executable) — the caller stays advisory. */
@@ -64,7 +72,7 @@ public final class RefereeVerify {
         }
     }
 
-    private static final boolean READY = com.legend.testbackend.TestBackends.referee().available();
+    private static final boolean READY = com.legend.testbackend.RefereeBackend.instance().available();
 
     public static boolean ready() {
         return READY;
@@ -340,7 +348,7 @@ public final class RefereeVerify {
             String goldenSql, TypedSide ours,
             java.util.Map<Integer, java.util.Map<String, String>> enumDecode,
             java.util.function.Function<String, java.util.Map<String, String>> graphEnumProp,
-            com.legend.edge.SqlReplayReferee.ReplayFacts facts)
+            com.legend.compat.SqlReplayReferee.ReplayFacts facts)
             throws SQLException {
         if (facts.population() != null) {
             // a PAGED chain (batch 0.5b): the page's contents over ties or
@@ -443,7 +451,7 @@ public final class RefereeVerify {
             String goldenSql, TypedSide.Graph g,
             java.util.function.Function<String,
                     java.util.Map<String, String>> enumProp,
-            com.legend.edge.SqlReplayReferee.ReplayFacts facts) {
+            com.legend.compat.SqlReplayReferee.ReplayFacts facts) {
         java.util.TreeSet<String> keys = new java.util.TreeSet<>();
         List<java.util.Map<String, Object>> objs = flatObjects(g, keys);
         // the PAGE-MEMBERSHIP population (batch 0.5b): our unpaged frame,
@@ -484,7 +492,7 @@ public final class RefereeVerify {
         boolean hasPk = false;
         List<String> dataLabels = new ArrayList<>();
         java.util.Set<String> temporal = new java.util.HashSet<>();
-        com.legend.exec.StatementOrigin.count(com.legend.exec.StatementOrigin.REFEREE_GOLDEN);
+        com.legend.exec.StatementOrigin.count(REFEREE_GOLDEN);
         try (ResultSet rs = st.executeQuery(goldenSql)) {
             var md = rs.getMetaData();
             int n = md.getColumnCount();
@@ -699,7 +707,7 @@ public final class RefereeVerify {
     private static @com.legend.base.Nullable String goldenRowsCompare(Statement st,
             String goldenSql, TypedSide tab,
             java.util.Map<Integer, java.util.Map<String, String>> enumDecode,
-            com.legend.edge.SqlReplayReferee.ReplayFacts facts)
+            com.legend.compat.SqlReplayReferee.ReplayFacts facts)
             throws SQLException {
                 List<Cells> theirs = new ArrayList<>();
                 int[] theirsCols = {0};
@@ -727,7 +735,7 @@ public final class RefereeVerify {
                                 .map(c -> c.name()).toList(), facts.sortKeys())
                         : null;
                 List<Cells> theirKeys = new ArrayList<>();
-                com.legend.exec.StatementOrigin.count(com.legend.exec.StatementOrigin.REFEREE_GOLDEN);
+                com.legend.exec.StatementOrigin.count(REFEREE_GOLDEN);
                 try (ResultSet rs = st.executeQuery(goldenSql)) {
                     int n = rs.getMetaData().getColumnCount();
                     theirsCols[0] = n;
@@ -953,7 +961,7 @@ public final class RefereeVerify {
         }
         try {
             // the ONE home of the rule (Equality, §5a)
-            return com.legend.edge.CompiledPureHostForms.withinUlps(Double.parseDouble(a), Double.parseDouble(b));
+            return com.legend.compat.CompiledPureHostForms.withinUlps(Double.parseDouble(a), Double.parseDouble(b));
         } catch (NumberFormatException e) {
             return false;
         }

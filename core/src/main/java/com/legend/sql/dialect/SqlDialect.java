@@ -42,12 +42,13 @@ public interface SqlDialect {
         return java.util.List.of();
     }
 
-    /** The statements a TEST plan's session runs after {@link #sessionSetup}, so a test body's outcome is one on every
-     *  run (G10; the compatibility owner's ruling of 2026-11-19, option (a)): where the database would otherwise answer
-     *  by how it schedules its threads. A product plan's session never runs them. A fact, as {@link #sessionSetup}:
-     *  the planner writes it into a test plan's target ({@code planner.Targets#forTest}) and the runner sends it as the
-     *  target's session statements. Default: none. */
-    default java.util.List<String> testSessionSetup() {
+    /** The statements that make this database's answers on a session REPEATABLE, run after {@link #sessionSetup}:
+     *  where the database would otherwise answer by how it schedules its threads (G10; the compatibility owner's ruling
+     *  of 2026-11-19, option (a)). A fact, as {@link #sessionSetup}: a plan that must answer the same on every run (a
+     *  test body's, whose target {@code planner.Targets#repeatable} writes) sends them as its target's session
+     *  statements; a product plan's session does not. Named for what it is since step 9's S9 (2026-11-30; until then
+     *  {@code testSessionSetup}). Default: none. */
+    default java.util.List<String> repeatableSessionSetup() {
         return java.util.List.of();
     }
 
@@ -362,8 +363,8 @@ public interface SqlDialect {
      * orchestrator under the user's "match engine": legend-engine sends executeInDb's text untranslated -- legend-pure
      * 5.99.0's interpreted ExecuteInDb.java:127 takes the text and :191 runs statement.execute(sql); legend-engine
      * 4.145.0's relationalExtension.pure:31-33 hands it there). {@code writtenFor} is the database its connection
-     * declares; the compatibility edge's dialects translate legend-engine's H2 text for DuckDB and Postgres
-     * ({@code edge.PureText.DuckDb}, {@code edge.PureText.Postgres}), the product never.
+     * declares; the tests' harness's dialects translate legend-engine's H2 text for DuckDB and Postgres
+     * (the harness's own subclasses of the product's two, {@code compat.HarnessText}), the product and the edge never.
      */
     default String raw(String statement, @com.legend.base.Nullable String writtenFor) {
         return statement;
@@ -412,36 +413,39 @@ public interface SqlDialect {
         return null;
     }
 
-    /** The texts that guard a fused verdict statement sent inside a transaction (F11, the test-is-the-product plan's
-     *  B12): where this database ABORTS a transaction on a failing statement, a savepoint set before the statement and
-     *  rolled back to when the database rejects it, so the verdicts' own wrappers can still run; released otherwise.
+    /** The texts that guard a statement sent inside a transaction where this database ABORTS the transaction on a failing
+     *  statement (F11, the test-is-the-product plan's B12): a savepoint set before the statement and rolled back to when
+     *  the database rejects it, so what the transaction does next can still run; released otherwise. The test runner's
+     *  fused verdict statement is guarded so (named for what it is since step 9's S9, 2026-11-30; until then
+     *  {@code verdictSavepoint}).
      *  Null where none is written: measured for DuckDB (it aborts and has no savepoint, M3a, which says so itself) and
      *  H2 (it survives a failing statement, M3a); for every other database NOT measured -- today's behaviour kept, no
      *  savepoint sent, its F11 rung unproven until a lane measures it (the M3 audit: a null here is not a fact about
      *  those databases). */
-    default @com.legend.base.Nullable VerdictSavepoint verdictSavepoint() {
+    default @com.legend.base.Nullable Savepoint failureSavepoint() {
         return null;
     }
 
-    /** The most characters a FUSED verdict statement may have on this database (the verdict batch's statement over
-     *  several asserts, {@code VerdictBatch}): a group whose fused text is longer is planned as several fused
-     *  statements, halved until each fits -- the same verdicts, more statements. Unbounded where the database has no
-     *  limit a body meets; a database with a hard limit on a statement's text or its parse says so (PCT rounds 21-22,
-     *  2026-11-05: ClickHouse refused a 1.3M-character statement at its AST limit, and with the limit raised its
+    /** The most characters a statement may have on this database: unbounded where the database has no limit a statement
+     *  meets; a database with a hard limit on a statement's text or its parse says so. The test runner's fused verdict
+     *  statement over several asserts ({@code VerdictBatch}) is halved until it fits -- the same verdicts, more
+     *  statements (named for what it is since step 9's S9, 2026-11-30; until then {@code fusedStatementBudget}; PCT
+     *  rounds 21-22, 2026-11-05: ClickHouse refused a 1.3M-character statement at its AST limit, and with the limit raised its
      *  analyzer took 10-12 GB; SQLite and BigQuery cap a statement near 1M characters). */
-    default int fusedStatementBudget() {
+    default int statementCharacterBudget() {
         return Integer.MAX_VALUE;
     }
 
-    /** The most members a FUSED verdict statement may hold on this database: each member a branch of its
-     *  {@code UNION ALL} (item 3's S4, 2026-11-22), so a database with a cap on a compound statement's terms says so;
-     *  unbounded elsewhere. A larger group is planned as several fused statements, halved as an over-budget one is. */
-    default int fusedMembers() {
+    /** The most branches a {@code UNION ALL} may hold on this database: a database with a cap on a compound statement's
+     *  terms says so; unbounded elsewhere (item 3's S4, 2026-11-22). The test runner's fused verdict statement, one
+     *  branch a member, is halved to fit as an over-budget one is (named for what it is since step 9's S9, 2026-11-30;
+     *  until then {@code fusedMembers}). */
+    default int unionMemberBudget() {
         return Integer.MAX_VALUE;
     }
 
-    /** {@link #verdictSavepoint}'s three texts. */
-    record VerdictSavepoint(String set, String rollbackTo, String release) {
+    /** {@link #failureSavepoint}'s three texts. */
+    record Savepoint(String set, String rollbackTo, String release) {
     }
 
     /** DDL rendered like a query (2026-09-16): the dialect spells the

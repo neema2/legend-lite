@@ -21,9 +21,11 @@ import java.math.BigInteger;
  * ({@link #value}; S6a's lift, held on 2026-11-25 because alone it left a print used further to the edge's SQL passes,
  * returned with the print's tail, {@link PrintTail}). A printer only: the database computed every value, and this
  * class chooses only how each is written (tenet 3; G6, small Java formatting at the edge); a value it has no rule for
- * is refused by name (AGENTS.md invariant 4).
+ * is refused by name (AGENTS.md invariant 4). Public since step 9's S11 (2026-11-30): the edge's one value printer, which
+ * the print rule hands every caller printing upstream's text of a value (compatibility's printed sides too), so none
+ * writes a second (the user's print rule, 2026-11-28, step 3).
  */
-final class PureValueText {
+public final class PureValueText {
 
     private PureValueText() {
     }
@@ -81,7 +83,7 @@ final class PureValueText {
      * ({@code toPlainString}, legend-pure's Decimal print, as {@link #cell} writes one; G5 of step 8's burn-down,
      * 2026-11-30). Any other type is refused by name: the door lifts these alone.
      */
-    static String value(Object v, ExecutionPlan.Column c) {
+    public static String value(Object v, ExecutionPlan.Column c) {
         if (c.type().equals("Float")) {
             return asFloat(v, c);
         }

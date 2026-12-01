@@ -378,8 +378,8 @@ public final class ResultEnvelopeSplice {
         // read re-roots at the call, the resolver serves the rows. A
         // frame that lost its call (an alias) keeps the loud wall — no
         // activity is invented. (The sql()/sqlRemoveFormatting arms above
-        // stay: they are the SQL-TEXT REFEREE's classification — a
-        // text-divergent render still row-verifies through the referee.)
+        // stay: they are the SQL-TEXT REPLAY's classification — a
+        // text-divergent render still row-verifies through that replay.)
         TypedSpec rows = activitiesRowsRead(n, frames);
         if (rows != null) {
             return rows;
@@ -499,7 +499,7 @@ public final class ResultEnvelopeSplice {
         } else {
             // the corpus sql() body inlined over a USER-CALL frame
             // (let r = executeInternal(...)): the execute call stands
-            // inline — the referee's text still classifies
+            // inline — the SQL-text replay's text still classifies
             TypedSpec execSrc = ap.source();
             while (execSrc instanceof TypedFrom sf) {
                 execSrc = sf.source();

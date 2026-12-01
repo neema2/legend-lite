@@ -58,7 +58,7 @@ class ProductStatementsTest {
 
     private static List<List<Object>> rows(ExecutionPlan plan) throws Exception {
         try (Connection c = TestBackends.platform().open()) {
-            return PlanRunner.rows(plan, Map.of(), plan.sendsTheAnswer()
+            return com.legend.testing.PlanRows.of(plan, Map.of(), plan.sendsTheAnswer()
                     ? PlanSessions.acquired(TestSessions.over(c), plan.answerSql().target())
                     : PlanSessions.of(TestSessions.over(c)), java.util.UUID.randomUUID()).rows();
         }
@@ -111,27 +111,9 @@ class ProductStatementsTest {
             Mapping test::M ( )
             """;
 
-    @Test
-    void aStagedToSqlStringIsThePlansConstantAndTheTestRoadsText() throws Exception {
-        // D14: toSQLString's engine text is a plan-time value (staged), so a plan answers it as its own constant; the
-        // text is the test road's for the same statement. Legend-engine's text is the edge's (phase D's O3, S309,
-        // 2026-11-13): the edge's plan style answers it, the product's refuses it by name
-        String query = "|meta::relational::functions::sqlstring::toSQLString(|#>{test::DB.T}#->select(~[id, name]),"
-                + " test::M, meta::relational::runtime::DatabaseType.H2, [])";
-        String model = StorelessRuntime.with(LEGACY, Databases.PLATFORM);
-        com.legend.TypedQuery typed = Compiler.query(Compiler.compileModel(model), query);
-        com.legend.error.NotImplementedException refused = assertThrows(
-                com.legend.error.NotImplementedException.class, () -> typed.executionPlan(StorelessRuntime.RUNTIME));
-        assertTrue(refused.getMessage().contains("compatibility edge"), refused.getMessage());
-        ExecutionPlan plan = typed.comparing(com.legend.testing.Lean.settingOf(com.legend.edge.PureText.UPSTREAM))
-                .executionPlan(StorelessRuntime.RUNTIME, java.util.Set.of(), com.legend.edge.PureText.UPSTREAM);
-        ExecutionPlan.Constant c = assertInstanceOf(ExecutionPlan.Constant.class, plan.root());
-        try (Connection conn = TestBackends.platform().open()) {
-            assertEquals(String.valueOf(com.legend.testing.EdgeProgram.last(model, query, StorelessRuntime.RUNTIME, conn, com.legend.testing.EdgeProgram.upstream()).one()), c.cells().get(0).get(0));
-        }
-        // lite's own text since A2 (2026-11-19, CP-4)
-        assertTrue(c.cells().get(0).get(0).startsWith("SELECT "), c.cells().toString());
-    }
+    // (aStagedToSqlStringIsThePlansConstantAndTheTestRoadsText, which compares the plan's constant with the text a test
+    // body answers at the edge's door, went to compatibility/test-runner's ProductStatementsEdgeTest, step 9,
+    // 2026-11-30: it runs a test body)
 
     /** The test-data seed's one entry (the user's ruling of 2026-11-13, option (b): it replaces TypedQuery.lower for the
      *  generator's two callers) refuses a query reaching a statement's own SQL text by name, inside itself, as every
@@ -272,7 +254,7 @@ class ProductStatementsTest {
     void aProgramOfConstantsAloneRunsWithNoSession() throws Exception {
         // B2: a program that sends nothing answers its constant; no session is opened
         ExecutionPlan plan = plan("|'alone'");
-        com.legend.result.Collector collector = new com.legend.result.Collector();
+        com.legend.testing.Collector collector = new com.legend.testing.Collector();
         PlanSessions.Source none = PlanSessions.refusing("a program that sends nothing opened a session");
         // a product plan of one constant: a program of that one step (the plan-as-data design's step 3, 2026-11-08: exec's
         // program runner, its verdict steps the test plan's)

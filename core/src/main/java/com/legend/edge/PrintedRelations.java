@@ -812,7 +812,7 @@ public final class PrintedRelations {
         boolean count = JsonWalk.answersACount(steps);
         if (envelope == null || !(steps.isEmpty() ? envelope == JsonWalk.Envelope.JSON
                         : JsonWalk.answersText(steps) || count)
-                || envelope == JsonWalk.Envelope.TDS && !PrintedSides.readsTheResult(steps)
+                || envelope == JsonWalk.Envelope.TDS && !JsonWalk.readsTheResult(steps)
                 || e.info().type() != (count ? com.legend.compiler.element.type.Type.Primitive.INTEGER
                         : com.legend.compiler.element.type.Type.Primitive.STRING)) {
             return null;
@@ -844,8 +844,9 @@ public final class PrintedRelations {
     /** The lets a side read as a walk over legend-engine's result JSON passes through, from {@code e} to its
      *  {@code executeLegendQuery} call, each read with the lets before it, as {@link #engineResult} reads them: the
      *  statements whose value is the result text or a step of the walk over it, which nothing reads once the door has
-     *  taken the walk off (UpstreamPrints drops each that nothing else reads). */
-    static List<com.legend.compiler.spec.typed.TypedLet> spineLets(TypedSpec e, List<TypedSpec> lets) {
+     *  taken the walk off (UpstreamPrints drops each that nothing else reads). Public since 2026-12-01, the merge of step 9
+     *  into part B: its one caller, the test-body door, is compatibility's ({@code compat.UpstreamPrints}) since step 9. */
+    public static List<com.legend.compiler.spec.typed.TypedLet> spineLets(TypedSpec e, List<TypedSpec> lets) {
         List<com.legend.compiler.spec.typed.TypedLet> out = new ArrayList<>();
         TypedSpec cur = e;
         List<TypedSpec> scope = lets;

@@ -269,8 +269,8 @@ public class Postgres extends AnsiSqlRenderer {
     /** Postgres aborts a transaction on a failing statement (every later statement is refused until a rollback), and
      *  has savepoints: a fused verdict statement inside a transaction is guarded by one (F11). */
     @Override
-    public VerdictSavepoint verdictSavepoint() {
-        return new VerdictSavepoint("SAVEPOINT legend_verdicts", "ROLLBACK TO SAVEPOINT legend_verdicts",
+    public Savepoint failureSavepoint() {
+        return new Savepoint("SAVEPOINT legend_verdicts", "ROLLBACK TO SAVEPOINT legend_verdicts",
                 "RELEASE SAVEPOINT legend_verdicts");
     }
 

@@ -50,10 +50,9 @@ public final class Diagnostics {
             // (testplan/BodyClass, which reads the switch by name: the test-planning library depends on no switchboard)
             "body-class",
             // the plan-as-data design (2026-11-07): each test body's plan printed as its JSON (TestPlanner)
-            "plan-json",
-            // guard 3 in report mode (the plan-as-data design's step 3, 2026-11-08): every test body run on its plan
-            // READ BACK from its JSON, never the planner's objects (TestPlanner)
-            "decoded-plan");
+            // ("decoded-plan", guard 3's switch, went with step 8's F1, done by step 9, 2026-11-30: every test body runs
+            // its plan read back from its JSON, on every lane, with no switch)
+            "plan-json");
 
     private static final Map<String, String> ON = java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(parse(System.getProperty("legend.diagnostics", ""))));
 

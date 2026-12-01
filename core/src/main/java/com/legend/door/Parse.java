@@ -26,7 +26,7 @@ import com.legend.protocol.ts.TsParser;
  * is the parser's and the IDE's alone, invariant 6f), each asking the same way -- and each door asks FIRST, then makes
  * the one call: inside a run each is refused by its phase's name, as phases D to J are. A door holds no lambda, no reference and
  * no state, so its question is asked when the parse runs, never when a callback is made
- * ({@code ArchitectureTest.everyParseIsReachedThroughADoorThatAsks}); the rule that keeps every other class away is
+ * ({@code SystemArchitectureTest.everyParseIsReachedThroughADoorThatAsks}); the rule that keeps every other class away is
  * {@code ArchitectureTest.PARSE_BY_THE_DOORS}, and {@code PhaseEntriesRefusedInsideARunTest} pins each door's refusal.
  *
  * <p>The embedded languages' readers come here too (C5-J's last round, A1, 2026-11-15): an island's text -- a
@@ -42,7 +42,7 @@ public final class Parse {
 
     /** A model's text as its records (phases A and B) at LEGEND-ENGINE'S grammar (its refusals and its shapes): the
      *  edge's pure/v1 model input, where the edge reads legend-engine's protocol -- the edge's alone (J21 of the edge
-     *  audit, 2026-11-17; {@code ArchitectureTest.legendEnginesGrammarIsTheEdgesAlone}). */
+     *  audit, 2026-11-17; {@code SystemArchitectureTest.legendEnginesGrammarIsTheEdgesAlone}). */
     public static Protocol.PureModelContextData engineRecords(String source) {
         com.legend.base.RunScope.planning("parse a model (phases A and B)");
         return PmcdParser.parseModel(source);
@@ -59,7 +59,7 @@ public final class Parse {
 
     /** A model's text as its protocol JSON at LEGEND-ENGINE'S grammar (its refusals and its shapes): the edge's
      *  {@code grammar/grammarToJson/model}, where the edge parses legend-engine's protocol -- the edge's alone
-     *  (J21, 2026-11-17; {@code ArchitectureTest.legendEnginesGrammarIsTheEdgesAlone}). */
+     *  (J21, 2026-11-17; {@code SystemArchitectureTest.legendEnginesGrammarIsTheEdgesAlone}). */
     public static String engineDocumentJson(String source) {
         com.legend.base.RunScope.planning("parse a model (phases A and B)");
         // with its source information: legend-engine's form without it is the edge's (edge.EngineSpans, J35's residue)
@@ -81,7 +81,7 @@ public final class Parse {
     }
 
     /** A lambda's text as its protocol JSON at LEGEND-ENGINE'S grammar: the edge's {@code grammar/grammarToJson/lambda}
-     *  -- the edge's alone (J21, 2026-11-17; {@code ArchitectureTest.legendEnginesGrammarIsTheEdgesAlone}). */
+     *  -- the edge's alone (J21, 2026-11-17; {@code SystemArchitectureTest.legendEnginesGrammarIsTheEdgesAlone}). */
     public static String engineLambdaJson(String source) {
         com.legend.base.RunScope.planning("parse a lambda (phase C)");
         // with its source information (J35's residue: legend-engine's form without it is the edge's)

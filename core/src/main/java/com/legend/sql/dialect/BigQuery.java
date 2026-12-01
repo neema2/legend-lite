@@ -83,7 +83,7 @@ public class BigQuery extends AnsiSqlRenderer {
 
     /** {@inheritDoc} -- BigQuery: half its 1,024K-character query limit. */
     @Override
-    public int fusedStatementBudget() {
+    public int statementCharacterBudget() {
         return 500_000;
     }
 

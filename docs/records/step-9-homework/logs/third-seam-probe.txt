@@ -1,0 +1,4 @@
+SPIKE-SEAM3 a call to a one-expression function [|probe::oneExpression(3)] -> ROWS [[8]]
+SPIKE-SEAM3 a call to a two-statement function [|probe::twoStatements(3)] -> ROWS [[8]]
+SPIKE-SEAM3 a let, then a call to a two-statement function [|let a = probe::twoStatements(3); $a + 1;] -> ROWS [[9]]
+SPIKE-SEAM3 a map over a written list [|[1, 2, 3]->map(i|probe::twoStatements($i))] -> ROWS [[4], [6], [8]]

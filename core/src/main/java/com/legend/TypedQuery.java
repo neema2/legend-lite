@@ -275,7 +275,7 @@ public final class TypedQuery {
                     style);
             com.legend.planner.PlanningObserver seen = com.legend.planner.PlanningObserver.installed();
             if (seen != null) {
-                seen.planned(this, runtime);   // a test harness's observer (E-1): none in the product
+                seen.planned(this, runtime);   // the planner's observer (E-1): the server's query log, when named
             }
             if (Boolean.getBoolean("legend.plan.roundtrip")) {
                 com.legend.executionplan.PlanJson.requireRoundTrip(plan);

@@ -301,7 +301,7 @@ class   CarrierPurityRatchetTest {
     private static java.util.List<Path> preDialectSources()
             throws IOException {
         String root = "core/src/main/java/com/legend";
-        try (Stream<Path> s = SourceFiles.under(root).stream()) {
+        try (Stream<Path> s = SourceFiles.underWithMoved(root).stream()) {
             java.util.List<Path> out = s
                     .filter(f -> f.toString().endsWith(".java"))
                     .filter(f -> {
@@ -314,7 +314,7 @@ class   CarrierPurityRatchetTest {
                         // root is absolute, so the checkout's own directory
                         // names would otherwise reach these contains() —
                         // a checkout under .../plan/ would match every file.
-                        String path = SourceFiles.rel(root, f);
+                        String path = SourceFiles.relWithMoved(root, f);
                         return (path.contains("/lowering/")
                                 || path.contains("/resolver/")
                                 || path.contains("/plan/"))

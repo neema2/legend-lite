@@ -1,0 +1,21 @@
+edge	com.legend.edge.Appeal	testexecutionplan.EnumFacts testexecutionplan.Extension testexecutionplan.Failure testexecutionplan.SideShape testexecutionplan.TestPlan
+edge	com.legend.edge.EdgeEngineTestText	testexecutionplan.Failure testexecutionplan.HostJudgment testplan.EngineTestText testplan.EngineTextPlanning testplan.HostSides testplan.TextAsk testplan.TextPlanned
+edge	com.legend.edge.EngineTextJudgment	testexecutionplan.Extension
+edge	com.legend.edge.NotAConstant	testexecutionplan.Failure
+edge	com.legend.edge.PureText	testplan.EngineTestText testplan.PlanStyleFacets
+edge	com.legend.edge.SqlTextReferee	testexecutionplan.TypedSide
+edge	com.legend.edge.SqlTextVerdicts	testexecutionplan.Extension testexecutionplan.Failure testexecutionplan.Failures testexecutionplan.HostJudgment testexecutionplan.TypedSide testexecutionplan.Verdicts testplan.AssertVerdicts testplan.BodyDriver testplan.EngineTextPlanning testplan.HostSides testplan.JudgePlans testplan.TextAsk testplan.TextCollector testplan.TextPlanned
+edge	com.legend.edge.UpstreamTestBodies	testexecutionplan.JudgeJson
+harness	com.legend.edge.AppealJson	testexecutionplan.RecordJson
+harness	com.legend.edge.AppealRun	testexec.EdgeHearing testexec.EdgeRun testexecutionplan.AssertListener testexecutionplan.TestPlan
+harness	com.legend.edge.Appeals	testexec.EdgeHearing testexec.HostForms testexec.SideReader testexecutionplan.AssertListener testexecutionplan.HostJudgment testexecutionplan.TestPlan testexecutionplan.TypedSide testexecutionplan.Verdicts
+harness	com.legend.edge.CompatEdge	testexecutionplan.Edge testexecutionplan.Extension
+harness	com.legend.edge.CompiledPureHostForms	testexec.EdgeHearing testexec.HostForms
+harness	com.legend.edge.EdgeCodec	testexecutionplan.Extension testexecutionplan.ExtensionCodec
+harness	com.legend.edge.EffectTexts	testexecutionplan.Extension
+harness	com.legend.edge.PlannedAppeals	testexecutionplan.NamedExtensions testexecutionplan.TestPlan
+harness	com.legend.edge.RefereeLoad	testexecutionplan.Extension
+harness	com.legend.edge.ServiceTestRunner	ExecuteOptions TestExecution test.PureTestRunner testexec.NoEdgeRun testexecutionplan.TestPlanJson
+harness	com.legend.edge.SqlReplayReferee	testexecutionplan.TypedSide
+harness	com.legend.edge.SqlTextRuns	testexec.SideReader testexec.SideShapes testexecutionplan.AssertListener testexecutionplan.Failures testexecutionplan.TestPlan testexecutionplan.TypedSide testexecutionplan.Verdicts
+product	com.legend.testdatagen.TestDataPlanner	testexecutionplan.Failure

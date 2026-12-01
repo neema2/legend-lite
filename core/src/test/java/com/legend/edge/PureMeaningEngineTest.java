@@ -264,7 +264,7 @@ class PureMeaningEngineTest {
      *  audit of the edition program's steps 4 and 5, 2026-11-26: the test-data routes typed their query without the
      *  door's comparison setting, so their raw-SQL check, which types the bodies a query reaches, refused this model
      *  under lite's rule). The door types every query through one admission now ({@code EngineComparisons.query};
-     *  {@code ArchitectureTest.legendEnginesDoorTypesAQueryThroughItsSetting}). */
+     *  {@code SystemArchitectureTest.legendEnginesDoorTypesAQueryThroughItsSetting}). */
     @Test
     void aBodyComparingAcrossTypesIsAdmittedOnEveryRoute_litesStrictnessIsLitesDoorsAlone() {
         String loose = MODEL.replace("function t::position(",

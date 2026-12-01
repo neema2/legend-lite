@@ -92,13 +92,26 @@ class ComparisonDoorReadsRatchetTest {
 
     private static final String THE_DOORS_FILE = "lowering/AsWritten.java";
 
+    /** The trees after the type-checker, as this run reads them: the core's (compatibility's guard target adds the test
+     *  planner, which plans an assert's sides after it: SystemComparisonDoorReadsRatchetTest, step 9's S6, count 8,
+     *  2026-11-30). */
+    java.util.List<String> afterTheTypeChecker() {
+        return AFTER_THE_TYPE_CHECKER;
+    }
+
+    /** {@link #afterTheTypeChecker} and the store resolver. */
+    java.util.List<String> andTheResolver() {
+        return java.util.stream.Stream.concat(afterTheTypeChecker().stream(),
+                java.util.stream.Stream.of("core/src/main/java/com/legend/resolver")).toList();
+    }
+
     @Test
     void theDoorsComparisonRulesAreOneFile() throws IOException {
         boolean found = false;
         for (String pattern : ONLY_IN_THE_DOORS_FILE) {
             Pattern p = Pattern.compile(pattern);
-            for (String root : AND_THE_RESOLVER) {
-                for (Path f : SourceFiles.under(root)) {
+            for (String root : andTheResolver()) {
+                for (Path f : SourceFiles.underWithMoved(root)) {
                     String at = f.toString().replace('\\', '/');
                     if (!at.endsWith(".java")) {
                         continue;
@@ -118,14 +131,11 @@ class ComparisonDoorReadsRatchetTest {
 
     private static final java.util.List<String> AFTER_THE_TYPE_CHECKER = java.util.List.of(
             "core/src/main/java/com/legend/lowering", "core/src/main/java/com/legend/planner",
-            "core/src/main/java/com/legend/testplan", "core/src/main/java/com/legend/sql");
+            "core/src/main/java/com/legend/sql");
 
-    /** The doors' file's rule reads the store resolver too (the third audit of slice 7, 2026-11-28: it runs after
-     *  the type-checker and was not scanned). The pins above do not: the resolver CARRIES the planner's stamp from
-     *  node to node (nine sites) and reads it for no comparison. */
-    private static final java.util.List<String> AND_THE_RESOLVER = java.util.stream.Stream.concat(
-            AFTER_THE_TYPE_CHECKER.stream(), java.util.stream.Stream.of("core/src/main/java/com/legend/resolver"))
-            .toList();
+    // (AND_THE_RESOLVER, the doors' file's rule's trees -- the store resolver too, the third audit of slice 7,
+    // 2026-11-28: it runs after the type-checker and was not scanned; the pins do not read it, since the resolver CARRIES
+    // the planner's stamp from node to node and reads it for no comparison -- andTheResolver() since step 9's S6)
 
     @Test
     void theLoweringsReadsOfTheDoorForAComparisonOnlyShrink() throws IOException {
@@ -133,8 +143,8 @@ class ComparisonDoorReadsRatchetTest {
             Pattern p = Pattern.compile(pin.getKey());
             int n = 0;
             int files = 0;
-            for (String root : AFTER_THE_TYPE_CHECKER) {
-                for (Path f : SourceFiles.under(root)) {
+            for (String root : afterTheTypeChecker()) {
+                for (Path f : SourceFiles.underWithMoved(root)) {
                     if (!f.toString().endsWith(".java")) {
                         continue;
                     }

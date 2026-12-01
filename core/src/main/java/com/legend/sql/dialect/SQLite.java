@@ -78,13 +78,13 @@ public class SQLite extends AnsiSqlRenderer {
 
     /** {@inheritDoc} -- SQLite: half its SQLITE_MAX_SQL_LENGTH (1,000,000 bytes), a margin for multi-byte text. */
     @Override
-    public int fusedStatementBudget() {
+    public int statementCharacterBudget() {
         return 500_000;
     }
 
     /** {@inheritDoc} -- SQLite: SQLITE_MAX_COMPOUND_SELECT, 500 terms of a compound SELECT by default. */
     @Override
-    public int fusedMembers() {
+    public int unionMemberBudget() {
         return 500;
     }
 

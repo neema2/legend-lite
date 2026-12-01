@@ -55,7 +55,7 @@ class EdgePackageBoundaryTest {
     /** The dotless prefix checks in {@code source} (comments aside, strings kept), "path: the literal". */
     static List<String> dotless(String path, String source) {
         List<String> out = new ArrayList<>();
-        Matcher m = DOTLESS.matcher(OpenLineMarkedTest.code(source)[0]);
+        Matcher m = DOTLESS.matcher(JavaText.code(source)[0]);
         while (m.find()) {
             out.add(path + ": startsWith(\"" + m.group(1) + "\") -- a prefix with no separator");
         }
@@ -74,7 +74,7 @@ class EdgePackageBoundaryTest {
     void noPackagePrefixCheckLacksItsSeparator() {
         List<String> found = new ArrayList<>();
         // every tree of core/src (main, test, the drivers' and the scale trees: the review of C.14, 2026-11-17)
-        for (Path p : SourceFiles.under("core/src")) {
+        for (Path p : SourceFiles.underWithMoved("core/src")) {
             String path = SourceFiles.path(p);
             if (path.endsWith(".java") && !path.endsWith("/EdgePackageBoundaryTest.java")) {
                 found.addAll(dotless(path, read(p)));
@@ -100,7 +100,8 @@ class EdgePackageBoundaryTest {
 
     private static boolean edgeEntry(String entry) {
         String n = entry.substring(entry.indexOf("!/") + 2).replaceFirst("^META-INF/versions/\\d+/", "");
-        return n.startsWith("com/legend/edge/");
+        // compatibility's package as the edge's (step 9's S11, 2026-11-30: the edge's package until then; a rename): its jars ride the system's edge list (compatibility's guard run)
+        return n.startsWith("com/legend/edge/") || n.startsWith("com/legend/compat/");
     }
 
     /** The edge's jars the hosts' list carries, set aside from the product's scan: the edge library and the edge's

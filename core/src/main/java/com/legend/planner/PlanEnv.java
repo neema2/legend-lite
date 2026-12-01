@@ -89,7 +89,7 @@ public record PlanEnv(ModelContext ctx, @Nullable String runtimeFqn,
     }
 
     /** This environment recording its consumed lets in {@code lets}, its own: a planning that must leave none in the
-     *  body's accumulator -- the referee's made-up plan-parameter values, which an appeal's rows are planned under
+     *  body's accumulator -- the SQL-text replay's made-up plan-parameter values, which an appeal's rows are planned under
      *  (G10, 2026-11-16: the body's map took them, and a later read of the body's plan text resolved its parameter by
      *  them, on whichever arm ran after). */
     /** This environment with a copy of its query lets of its own (a planning that adds lets leaves this one's alone). */

@@ -3,6 +3,7 @@
 
 package com.legend.rcorpus;
 
+import com.legend.testbackend.RefereeBackend;
 import com.legend.testbackend.TestBackends;
 
 import org.junit.jupiter.api.Tag;
@@ -52,7 +53,7 @@ public class MinimalCorpusTest {
      * //spec:update_rcorpus_<lane>'s diff tests, never edited by hand. The pass skips its own exact check (the diff test is it), so
      * an action never reads what it writes: these files are no classpath resources. The other rcorpus files are
      * POLICY (allowances, reasons, ceilings, shrink-only work lists) and stay hand-owned with dated rows. */
-    private static final Set<String> MEASURED = Stream.of(TestBackends.platform(), TestBackends.referee())
+    private static final Set<String> MEASURED = Stream.of(TestBackends.platform(), RefereeBackend.instance())
             .flatMap(lane -> Stream.of("fail-roster", "skipped-roster", "unordered-register")
                     .map(kind -> "/rcorpus/" + lane.name() + "-" + kind + ".txt"))
             .collect(java.util.stream.Collectors.toUnmodifiableSet());
@@ -88,7 +89,7 @@ public class MinimalCorpusTest {
             return new Lane(TestBackends.platform().name(),
                     new Ceilings(PLATFORM_STRENGTH, PLATFORM_TEXT_DECIDED, PLATFORM_LENIENCY));
         }
-        if (backend.type() == TestBackends.referee().type()) {
+        if (backend.type() == RefereeBackend.instance().type()) {
             return new Lane(backend.name(), new Ceilings(REFEREE_STRENGTH, REFEREE_TEXT_DECIDED, REFEREE_LENIENCY));
         }
         return new Lane(backend.name(), null);
@@ -192,12 +193,14 @@ public class MinimalCorpusTest {
         /** every test that RAN, in discovery order, pass or fail */
         List<String> ran = new ArrayList<>();
         java.util.Map<String, Long> elapsed = new java.util.LinkedHashMap<>();
-        List<String> originRows = new ArrayList<>();
+        // each test's statements by label (the labels are names since step 9's S8, 2026-11-30): its row written once
+        // every label counted in the run is known
+        List<java.util.Map.Entry<String, java.util.Map<String, Long>>> originRows = new ArrayList<>();
         List<String> shapeRows = new ArrayList<>();
         List<String> fallbackRows = new ArrayList<>();
         // each assert the host planner declined, by its shape, per test (the test-is-the-product plan's M10c)
         List<String> unplannedRows = new ArrayList<>();
-        java.util.Map<com.legend.exec.StatementOrigin, java.util.Map<String, Long>> originTop = new java.util.EnumMap<>(com.legend.exec.StatementOrigin.class);
+        java.util.Map<String, java.util.Map<String, Long>> originTop = new java.util.TreeMap<>();
         long t0 = System.nanoTime();
         try {
             for (com.legend.test.PureTests.TestCase t : corpus.tests()) {
@@ -209,10 +212,10 @@ public class MinimalCorpusTest {
                 }
                 MinimalCorpus.Result r;
                 long tStart = System.nanoTime();
-                long[] originsBefore = com.legend.exec.StatementOrigin.snapshot();
-                int fallbacksBefore = com.legend.diagnostics.Census.fallbackReasons().size();
+                java.util.Map<String, Long> originsBefore = com.legend.exec.StatementOrigin.snapshot();
+                int fallbacksBefore = com.legend.testexecutionplan.TestCensus.fallbackReasons().size();
                 int unplannedBefore = com.legend.diagnostics.Census.unplannedAsserts().size();
-                long movedBefore = com.legend.diagnostics.Census.count(com.legend.diagnostics.Census.Key.BODIES_MOVED);
+                long movedBefore = com.legend.testexecutionplan.TestCensus.count(com.legend.testexecutionplan.TestCensus.Key.BODIES_MOVED);
                 if (TRACE) {
                     // -Dlegend.diagnostics=corpus-trace: name each test BEFORE it runs, so a
                     // run the JVM never returns from (StackOverflowError,
@@ -232,7 +235,7 @@ public class MinimalCorpusTest {
                     System.clearProperty("legend.test.current");
                 }
                 ran.add(r.fqn());
-                long movedNow = com.legend.diagnostics.Census.count(com.legend.diagnostics.Census.Key.BODIES_MOVED);
+                long movedNow = com.legend.testexecutionplan.TestCensus.count(com.legend.testexecutionplan.TestCensus.Key.BODIES_MOVED);
                 if (movedNow > movedBefore) {
                     // the tests whose run the body router moved bodies of, and how many (a test's setup program and
                     // its body each count; the test-is-the-product plan's M6, 2026-11-01: the census above counts
@@ -261,19 +264,19 @@ public class MinimalCorpusTest {
                     case ACCEPTED -> accepted.add(r.fqn() + " :: " + r.reason());
                 }
                 elapsed.put(r.fqn(), (System.nanoTime() - tStart) / 1_000_000L);
-                long[] originsAfter = com.legend.exec.StatementOrigin.snapshot();
-                StringBuilder originRow = new StringBuilder(r.fqn());
-                for (var o : com.legend.exec.StatementOrigin.values()) {
-                    long d = originsAfter[o.ordinal()] - originsBefore[o.ordinal()];
-                    originRow.append('\t').append(d);
+                java.util.Map<String, Long> originDelta = new java.util.TreeMap<>();
+                String fqn = r.fqn();
+                com.legend.exec.StatementOrigin.snapshot().forEach((name, n) -> {
+                    long d = n - originsBefore.getOrDefault(name, 0L);
+                    originDelta.put(name, d);
                     if (d > 0) {
-                        originTop.computeIfAbsent(o, k -> new java.util.HashMap<>()).merge(r.fqn(), d, Long::sum);
+                        originTop.computeIfAbsent(name, k -> new java.util.HashMap<>()).merge(fqn, d, Long::sum);
                     }
-                }
-                originRows.add(originRow.toString());
+                });
+                originRows.add(java.util.Map.entry(r.fqn(), originDelta));
                 String shape = corpus.bodyShape(r.fqn());
                 shapeRows.add(r.fqn() + "\t" + (shape == null ? "" : shape));
-                List<String> reasons = com.legend.diagnostics.Census.fallbackReasons();
+                List<String> reasons = com.legend.testexecutionplan.TestCensus.fallbackReasons();
                 for (int fi = fallbacksBefore; fi < reasons.size(); fi++) {
                     fallbackRows.add(r.fqn() + "\t" + reasons.get(fi));
                 }
@@ -305,9 +308,17 @@ public class MinimalCorpusTest {
         // THE STATEMENT-ORIGIN CENSUS (2026-09-20): every statement sent this
         // JVM by where it came from, and per test — the north star is ONE
         // statement per body, so every origin but BODY is what is left outside it
-        originRows.add(0, "test\t" + String.join("\t", java.util.Arrays.stream(
-                com.legend.exec.StatementOrigin.values()).map(Enum::name).toList()));
-        Files.write(com.legend.testing.TestOutputs.file("corpus2-statement-origins.tsv"), originRows);
+        java.util.SortedSet<String> labels = new java.util.TreeSet<>(com.legend.exec.StatementOrigin.snapshot().keySet());
+        List<String> originLines = new ArrayList<>();
+        originLines.add("test\t" + String.join("\t", labels));
+        for (var row : originRows) {
+            StringBuilder line = new StringBuilder(row.getKey());
+            for (String label : labels) {
+                line.append('\t').append(row.getValue().getOrDefault(label, 0L));
+            }
+            originLines.add(line.toString());
+        }
+        Files.write(com.legend.testing.TestOutputs.file("corpus2-statement-origins.tsv"), originLines);
         // THE BODY-SHAPE CENSUS (block-compiler homework 2026-09-21): one letter per
         // statement (F frame let, L let, A assert, X assertError, E effect, O other)
         Files.write(com.legend.testing.TestOutputs.file("corpus2-body-shapes.tsv"), shapeRows);
@@ -339,8 +350,8 @@ public class MinimalCorpusTest {
         System.out.println("[corpus2] body-shapes pure=" + pure + " effectful=" + effectful
                 + " interleaved(effect-after-assert)=" + interleaved + " assertError=" + raising
                 + " max-asserts=" + maxAsserts + " max-frames=" + maxFrames);
-        System.out.println("[corpus2] body-compiler effect-statements-in-scripts=" + com.legend.diagnostics.Census.count(com.legend.diagnostics.Census.Key.EFFECTS_IN_SCRIPT));
-        System.out.println("[corpus2] body-router moved=" + com.legend.diagnostics.Census.count(com.legend.diagnostics.Census.Key.BODIES_MOVED));
+        System.out.println("[corpus2] body-compiler effect-statements-in-scripts=" + com.legend.testexecutionplan.TestCensus.count(com.legend.testexecutionplan.TestCensus.Key.EFFECTS_IN_SCRIPT));
+        System.out.println("[corpus2] body-router moved=" + com.legend.testexecutionplan.TestCensus.count(com.legend.testexecutionplan.TestCensus.Key.BODIES_MOVED));
         // THE UNPLANNED-ASSERT CENSUS (M10c, 2026-11-02): each assert the host planner declined, by its shape, per test
         Files.write(com.legend.testing.TestOutputs.file("corpus2-unplanned-asserts.tsv"), unplannedRows);
         java.util.Map<String, Integer> unplannedHist = new java.util.TreeMap<>();
@@ -359,9 +370,9 @@ public class MinimalCorpusTest {
         fallbackByReason.forEach((k, v) -> System.out.println("[corpus2] fallback-reason " + v + " " + k));
         System.out.println("[corpus2] statement-origins " + com.legend.exec.StatementOrigin.census(
                 com.legend.exec.StatementOrigin.snapshot()));
-        for (var o : com.legend.exec.StatementOrigin.values()) {
-            var per = originTop.getOrDefault(o, java.util.Map.of());
-            if (per.isEmpty() || o == com.legend.exec.StatementOrigin.BODY) {
+        for (String o : originTop.keySet()) {
+            var per = originTop.get(o);
+            if (per.isEmpty() || o.equals("BODY")) {
                 continue;
             }
             long sum = per.values().stream().mapToLong(Long::longValue).sum();
@@ -369,7 +380,7 @@ public class MinimalCorpusTest {
                     .sorted((x, y) -> Long.compare(y.getValue(), x.getValue())).limit(5)
                     .map(e -> e.getKey().replaceFirst("^meta::", "") + "=" + e.getValue())
                     .collect(java.util.stream.Collectors.joining(", "));
-            System.out.println("[corpus2] statement-origin " + o.name().toLowerCase(java.util.Locale.ROOT)
+            System.out.println("[corpus2] statement-origin " + o.toLowerCase(java.util.Locale.ROOT)
                     + " tests=" + per.size() + " statements=" + sum + " top: " + top);
         }
         System.out.println("[corpus2] pass=" + pass.size() + " fail=" + fail.size()
@@ -649,11 +660,11 @@ public class MinimalCorpusTest {
         // leg 3.0 (docs/DATABASE_MODE_HOMEWORK_2026_09_18.md §4): the SQL
         // canon's census per assert family and route, the policy counts.
         // Printed only.
-        com.legend.diagnostics.VerdictCensus.sqlCensus().forEach(
+        com.legend.testexecutionplan.VerdictCensus.sqlCensus().forEach(
                 (k, v) -> System.out.println("[corpus2] sql-census " + k + "=" + v));
         System.out.println("[corpus2] sql-census policy"
-                + " batch-statements=" + com.legend.diagnostics.Census.count(com.legend.diagnostics.Census.Key.VERDICT_FUSED)
-                + " batch-fallbacks=" + com.legend.diagnostics.Census.count(com.legend.diagnostics.Census.Key.VERDICT_FALLBACKS)
+                + " batch-statements=" + com.legend.testexecutionplan.TestCensus.count(com.legend.testexecutionplan.TestCensus.Key.VERDICT_FUSED)
+                + " batch-fallbacks=" + com.legend.testexecutionplan.TestCensus.count(com.legend.testexecutionplan.TestCensus.Key.VERDICT_FALLBACKS)
                 + " frames[" + com.legend.testplan.VerdictBatch.frameCensus() + "]");
         System.out.println("[corpus2] sql-census round-trips="
                 + com.legend.diagnostics.Census.count(com.legend.diagnostics.Census.Key.SQL_ROUND_TRIPS) + " (every statement the executor"

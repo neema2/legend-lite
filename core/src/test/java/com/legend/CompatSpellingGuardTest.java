@@ -82,10 +82,9 @@ class CompatSpellingGuardTest {
             "Invalid window frame boundary",
             // K9 and K7: Pure's print forms and the engine's trace comment
             "+0000", "@_", "executionTraceID",
-            // K4: the engine corpus's scan order flag (the flag and the imitation it switched on, edge.StableScanOrder,
-            // deleted 2026-11-30, part B's B9 (the user: "okay lets fail that test - seems like a bad test to depend on
-            // without ordering"): the scan-order imitation deleted; the word stays listed, as the deleted printers'
-            // names below do, so neither comes back into the product unseen)
+            // K4: the engine corpus's scan order flag (the flag and the imitation it switched on, StableScanOrder,
+            // deleted 2026-11-30, step 8's part B's B9, carried by step 9: the word stays listed, as the deleted
+            // printers' names below do, so neither comes back into the product unseen)
             "legend.exec.engineScanOrder",
             // legend-engine's TDS builder's type, and the session statement freeing the engine's words on H2 (the P2
             // checkpoint audit's S5, 2026-11-16: until then caught by no list). "TDSNull" is not listed yet: as a
@@ -111,8 +110,8 @@ class CompatSpellingGuardTest {
     static final List<String> SYMBOLS = List.of(
             "FLOAT_PRINT", "FLOAT_CANON", "TDS_NULL_CELL", "dateLiteralPrint", "signedZeroPad", "Repr",
             "presentedName", "PureV1Writer", "TdsObjectsWriter", "traceComment",
-            // (StableScanOrder: deleted 2026-11-30, part B's B9, with its flag above; listed still, so it does not
-            // come back into the product unseen)
+            // (StableScanOrder: deleted 2026-11-30, step 8's part B's B9, carried by step 9, with its flag above; listed
+            // still, so it does not come back into the product unseen)
             "StableScanOrder", "ENGINE_LEXICON",
             "withEngineText", "EngineText", "EnginePlans", "EngineTextDialect", "EngineStyleH2", "EngineStyleDB2",
             "EngineStyleComposite", "RawSqlBoundary",
@@ -223,11 +222,9 @@ class CompatSpellingGuardTest {
             // C1 and Q-S6, the six other guards' lite wording the R1 note queued: an in-body guard with no message of its
             // caller's raises its assert kind (ASSERT_TRUE, ASSERT_FALSE, ASSERT_NOT_EMPTY), a site the one catalog words
             // on every route (Q15 = A); the plan carries no sentence, and the plan style's assertFailed went with it)
-            // item 3's S8 (2026-11-22): assertError's "nothing was raised" text, legend-pure's native's own message, which
-            // its matcher reads (AssertError.java:62, CoreGen.java:350, assertError.pure:74): an assertError expecting it
-            // passes, as upstream -- Pure's semantics, not a word; RULED by the user, Q-B ("Q-S8 okay", 2026-11-22)
-            "testexecutionplan/HostJudgment.java | No error was thrown | 1 | RULED",
-            // (compiler/spec/VerdictQueries.java | Assert failed | STAYS: gone 2026-11-18, PR #118's fix round, N2 -- the
+            // (testexecutionplan/HostJudgment.java | No error was thrown | 1 | RULED: the test runner's file, its row
+            // SystemCompatSpellingGuardTest's since step 9's S6, count 8, 2026-11-30)
+            // (compiler/spec/AssertConditions.java | Assert failed | STAYS: gone 2026-11-18, PR #118's fix round, N2 -- the
             // user's R1, "For 118 r1-r3 are fine": the product's default is lite's own sentence; a vector assert with no
             // message fails in the run's words, legend-pure's "Assert failed" the edge's alone)
             // D1.6's compile messages, gone 2026-11-16 (W7 of docs/records/d-plan-2026-11-16.md): ModelIntegrity,
@@ -398,7 +395,7 @@ class CompatSpellingGuardTest {
             // itself; upstream's is the UpstreamPlans facet's
             // (the EngineText rows of AssertRuns, HostJudgments, HostJson, HostJudgment, NamedExtensions, Verdicts and
             // AssertVerdicts: gone 2026-11-17, census C3 -- the engine-text comparison the edge's own record
-            // (edge/EngineTextJudgment), held by the product's neutral HostJudgment.EdgeJudged)
+            // (compat/EngineTextJudgment), held by the product's neutral HostJudgment.EdgeJudged)
             // (testexec/CanonicalForm.java | +0000 gone 2026-11-17, census C5, E-Java: the instrument renders a date's own
             // GMT-normalized text; legend-pure's suffix is the edge's)
             // testexec/SideShapes.java | Cannot cast a collection of size | GONE 2026-11-17 (C5's step E, E-P5): a side's
@@ -456,12 +453,24 @@ class CompatSpellingGuardTest {
             // (testexecutionplan.Verdicts.pureText, W10's) and the edge's (Presenter)
     );
 
+    /** {@code REGISTER}, as this run reads it: the core's (compatibility's guard target adds the test runner's row:
+     *  SystemCompatSpellingGuardTest, step 9's S6, count 8, 2026-11-30). */
+    List<String> register() {
+        return REGISTER;
+    }
+
+    /** {@code WORDED_BY_HOOK}, as this run reads it: none in the core (compatibility's guard target adds the test
+     *  runner's PureAsserts: SystemCompatSpellingGuardTest, step 9's S6, count 8, 2026-11-30). */
+    Map<String, String> wordedByHook() {
+        return WORDED_BY_HOOK;
+    }
+
     @Test
     void noCompatibilitySpellingLeaksIntoTheProduct() throws IOException {
         Map<String, Map<String, Integer>> found = scan();
         Map<String, Map<String, Integer>> pinned = new TreeMap<>();
         StringBuilder drift = new StringBuilder();
-        for (String row : REGISTER) {
+        for (String row : register()) {
             String[] cells = row.split(" \\| ", -1);
             assertEquals(4, cells.length, "a register row is 'file | spelling | count | step': " + row);
             assertTrue(STEPS.contains(cells[3]), "a register row names a known step: " + row);
@@ -504,21 +513,23 @@ class CompatSpellingGuardTest {
      *  step B). A literal outside a refusal ({@code throw new ...;}) is a bare name (a Pure type's, which the platform
      *  owns) and nothing else: a sentence, a separator or a print form here would be upstream's format back in the
      *  product, which the LITERALS list above cannot see unless it is listed. File, then its census line. */
-    static final Map<String, String> WORDED_BY_HOOK = Map.of(
-            "testexec/PureAsserts.java", "J17 2026-11-18 (its failures records of the one catalog since item 3's S2)");
+    static final Map<String, String> WORDED_BY_HOOK = Map.of();   // (testexec/PureAsserts.java, the test runner's:
+    // SystemCompatSpellingGuardTest's since step 9's S6, count 8, 2026-11-30)
 
     @Test
     void theHookWordedClassesWriteNoWord() throws IOException {
         Map<String, String> sources = new TreeMap<>();
-        for (Path f : SourceFiles.under(MAIN)) {
+        for (Path f : SourceFiles.underWithMoved(MAIN)) {
             String path = SourceFiles.path(f);
-            if (path.startsWith(JAVA_ROOT) && WORDED_BY_HOOK.containsKey(path.substring(JAVA_ROOT.length()))) {
-                sources.put(path.substring(JAVA_ROOT.length()), Files.readString(f));
+            // keyed from the java root, or from where its files moved (step 9's S5, 2026-11-30)
+            String rel = SourceFiles.relUnder(JAVA_ROOT, path).orElse(null);
+            if (rel != null && wordedByHook().containsKey(rel)) {
+                sources.put(rel, Files.readString(f));
             }
         }
-        assertEquals(WORDED_BY_HOOK.keySet(), sources.keySet(), "every mapped class is a main source");
+        assertEquals(wordedByHook().keySet(), sources.keySet(), "every mapped class is a main source");
         sources.forEach((file, source) -> assertEquals(List.of(), words(source),
-                file + " writes words of its own (" + WORDED_BY_HOOK.get(file) + "): ask the hook"));
+                file + " writes words of its own (" + wordedByHook().get(file) + "): ask the hook"));
     }
 
     /** The hook-worded check bites: a sentence, a separator and a print form are found; a refusal's text and a
@@ -569,7 +580,7 @@ class CompatSpellingGuardTest {
     private static Map<String, Map<String, Integer>> scan() throws IOException {
         Map<String, Map<String, Integer>> found = new TreeMap<>();
         int scanned = 0;
-        for (Path f : SourceFiles.under(MAIN)) {
+        for (Path f : SourceFiles.underWithMoved(MAIN)) {
             String path = SourceFiles.path(f);
             if (!path.endsWith(".java") || path.startsWith(EDGE)) {
                 continue;
@@ -577,8 +588,9 @@ class CompatSpellingGuardTest {
             scanned++;
             Map<String, Integer> h = hits(Files.readString(f));
             if (!h.isEmpty()) {
-                found.put(path.startsWith(JAVA_ROOT) ? path.substring(JAVA_ROOT.length())
-                        : path.substring(MAIN.length() + 1), h);
+                // keyed from the java root, or from where its files moved (step 9's S5, 2026-11-30)
+                found.put(SourceFiles.relUnder(JAVA_ROOT, path).orElseGet(()
+                        -> SourceFiles.relUnder(MAIN, path).orElseThrow()), h);
             }
         }
         GuardCoverage.assertFloor("CompatSpellingGuardTest", scanned, 1000);
