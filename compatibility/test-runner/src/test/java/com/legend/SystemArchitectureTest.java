@@ -997,7 +997,8 @@ class SystemArchitectureTest {
             // two classes that spell a WRITTEN literal, never a value the database computed (measured 2026-11-30):
             java.util.Map.entry("com.legend.edge.EngineAllocations",
                     "PLAN TEXT: a let's written literal as legend-engine's printed plan allocates it, never run"),
-            java.util.Map.entry("com.legend.edge.UpstreamTestBodies",
+            // (com.legend.compat since step 9's S5, 2026-11-30: the test harness's)
+            java.util.Map.entry("com.legend.compat.UpstreamTestBodies",
                     "a golden's written cells re-spelled as written into a table literal (asRows, register S131)"));
 
     /** The JDK's spellers of a value: a call of one writes the value's text. */
@@ -1026,7 +1027,8 @@ class SystemArchitectureTest {
     void theEdgesValueSpellersAreItsNamedPrinters() {
         java.util.Map<String, java.util.Set<String>> spellers = new java.util.TreeMap<>();
         for (com.tngtech.archunit.core.domain.JavaClass c : CORE_AND_EDGE_CLASSES) {
-            if (!c.getPackageName().equals("com.legend.edge")) {
+            // the edge and its test harness (com.legend.compat, step 9's S5, 2026-11-30)
+            if (!c.getPackageName().equals("com.legend.edge") && !c.getPackageName().equals("com.legend.compat")) {
                 continue;
             }
             for (com.tngtech.archunit.core.domain.JavaMethodCall call : c.getMethodCallsFromSelf()) {
@@ -1052,10 +1054,11 @@ class SystemArchitectureTest {
     private static final java.util.Map<String, String> ENGINE_CELL_WRITER_CALLERS = java.util.Map.ofEntries(
             java.util.Map.entry("com.legend.edge.PureV1Writer",
                     "pure/v1's answer, streamed as legend-engine's server writes it"),
-            java.util.Map.entry("com.legend.edge.PrintedSides",
+            // (PrintedSides and TdsObjectsWriter in com.legend.compat since step 9's S5, 2026-11-30: the test harness's)
+            java.util.Map.entry("com.legend.compat.PrintedSides",
                     "the result JSON a test's walk reads (B8a): the frame written as a tree, its cells by the one writer"),
             // the edge harness's (core/src/edge_harness): a service test's TDS objects, legend-engine's
-            java.util.Map.entry("com.legend.edge.TdsObjectsWriter",
+            java.util.Map.entry("com.legend.compat.TdsObjectsWriter",
                     "a service test's TDS objects, as legend-engine's service test runner writes them (the harness)"));
 
     @Test
