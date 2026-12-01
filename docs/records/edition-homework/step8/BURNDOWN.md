@@ -135,6 +135,7 @@ Also open from A10 (b): legend-engine's result frame written twice (above).
 |---|---|---|
 | F1 | [x] | The run reads the planner's objects, not the plan read back from its JSON, except on the corpus lanes (`-Dlegend.diagnostics=decoded-plan`, `spec/BUILD.bazel`). Every plan is checked equal to its read-back (`TestPlanJson.requireRoundTrip`), so no answer can differ; running the read-back everywhere (PCT's channel B holds most printed sides) makes it so by construction. **Done by step 9 (2026-11-30):** every test body runs the plan read back from its JSON (`testexecutionplan/TestPlanJson.readBack`, the one write and read the guard already made); the switch is deleted |
 | F2 | [ ] | A sort's ties copy the written golden into the print record (`PrintedSides.Ties`), where the plan holds it already as the assert's other side. It cannot change a verdict (the judge still compares the whole value); it goes if B10 is ruled |
+| F3 | [ ] | The product tests' closure (`//core:product_test_targets_closure`, read by `tools/deps/CoreTestsReachNoTestMachineryTest`) may not see every `junit_test` macro's target as a `java_test` kind, so it can measure less than AGENTS.md says ("the product's test targets reach neither folder"): A10's canary in `//core` passed it on one local run (a cached result, the orchestrator's second reading) and failed it on CI (2026-12-01, round 1's final audit, B1). Check which kinds the closure takes and that every `junit_test` in `//core` is one of them |
 
 ## G. Found landing part A (2026-11-30)
 
