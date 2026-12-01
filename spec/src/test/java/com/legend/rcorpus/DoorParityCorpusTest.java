@@ -63,7 +63,10 @@ class DoorParityCorpusTest {
     }
 
     /** The corpus's planning options under the host judge, the product's style (a door's is given by
-     *  {@code withStyle}): its resource store, as its run has, so a body that loads a CSV plans its load. */
+     *  {@code withStyle}): its resource store, as its run has, so a body that loads a CSV plans its load. The edge is
+     *  {@code NoEdge.NONE}, as {@link LeanSqlCorpusTest} plans: the corpus's runner carries the compatibility edge
+     *  ({@code MinimalCorpus}'s options, {@code CompatEdge}), which hears a run's appeals and plans no statement the
+     *  proof compares (its appeal legs are the plan's extensions, uncompared: {@code DoorParity.UNCOMPARED}). */
     private static com.legend.ExecuteOptions options() {
         return new com.legend.ExecuteOptions(com.legend.testexecutionplan.NoEdge.NONE,
                 com.legend.executionplan.DataStores.resources(Corpus.RELATIONAL.getParent().getParent()),
@@ -74,14 +77,15 @@ class DoorParityCorpusTest {
     void theCorpusDoorWritesNoSqlItsRowsDoNotName() throws Exception {
         DoorParityPins.hold(measure(), DoorParityCorpusTest.class.getResourceAsStream(
                 "/rcorpus/door-parity-" + MinimalCorpus.BACKEND.type().name().toLowerCase(java.util.Locale.ROOT)
-                        + ".tsv"), pins(), "bazel run //spec:update_door_parity_corpus_<lane>");
+                        + ".tsv"), pins(), "bazel run //spec:update_door_parity_corpus_<lane> -- '<the date and the reason>'");
     }
 
     /** {@code bazel run //spec:update_door_parity_corpus_<lane>}: the lane's pins and findings written again. */
     public static void main(String[] args) throws IOException {
         String workspace = System.getenv("BUILD_WORKSPACE_DIRECTORY");
-        if (workspace == null) {
-            throw new IllegalStateException("run it with bazel run //spec:update_door_parity_corpus_<lane>");
+        if (workspace == null || args.length != 1) {
+            throw new IllegalStateException("run it with bazel run //spec:update_door_parity_corpus_<lane> -- '<the date"
+                    + " and the reason>' (each pinning is justified, AGENTS.md: guard files move with a dated reason)");
         }
         long t0 = System.nanoTime();
         List<DoorParity.Result> results = measure();
@@ -91,7 +95,7 @@ class DoorParityCorpusTest {
             System.out.println(DoorParityPins.findings(results));
             return;
         }
-        DoorParityPins.write(results, Path.of(workspace, pins()));
+        DoorParityPins.write(results, Path.of(workspace, pins()), args[0]);
         System.out.println(DoorParityPins.summary(results) + " in " + (System.nanoTime() - t0) / 1_000_000 + " ms");
     }
 }

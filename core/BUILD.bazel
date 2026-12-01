@@ -667,6 +667,8 @@ legend_java_library(
             "src/test/java/com/legend/sql/dialect/PassedTrees.java",
             # the proof that a door writes no presentation SQL is :door_parity_lib's (A10 of step 8, 2026-11-30)
             "src/test/java/com/legend/doorparity/*.java",
+            # its canaries are :door_parity_canary_test's (the audit of 2026-12-01, S7)
+            "src/test/java/com/legend/doorparitycanary/*.java",
             # the keyed expansion's one fixture is :keyed_expansion_conformance_test's alone: it reads the fixture
             # (the C final audit's H8, 2026-11-12)
             "src/test/java/com/legend/exec/KeyedExpansionConformanceTest.java",
@@ -3317,6 +3319,24 @@ legend_java_library(
         "//json",
         "@maven_test//:org_junit_jupiter_junit_jupiter_api",
     ],
+)
+
+# the proof's canaries (the audit of 2026-12-01, S7): a door with a planted dialect leak is UNEXPLAINED, a door whose
+# table names a row is EXPLAINED by it, and a leak seen only under the row is still UNEXPLAINED. Planning only.
+junit_test(
+    name = "door_parity_canary_test",
+    memory_mb = 1024,
+    size = "small",
+    srcs = glob(["src/test/java/com/legend/doorparitycanary/*.java"]),
+    select = ["--select-class=com.legend.doorparitycanary.DoorParityCanaryTest"],
+    deps = [
+        ":core",
+        ":door_parity_lib",
+        ":test_backends",
+        "//json",
+        "@maven_test//:org_junit_jupiter_junit_jupiter_api",
+    ],
+    visibility = ["//gates:__pkg__"],
 )
 
 junit_test(

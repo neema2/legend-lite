@@ -2078,9 +2078,14 @@ final class ArchitectureTest {
      * a Float its own way beside {@code PureValueText}) fails here until it is named with a reason, and one that stops
      * is taken off. Beside it, {@link #legendEnginesResultJsonHasOneCellWriter}.
      *
-     * <p>What it holds: a direct call of a JDK speller from the compiled class. What it does not: a printer that
-     * spells a value by hand (digit by digit) -- the reviewer's; and the product's own spellings, which are the
-     * database's or the result writers' (the text rule, item 2), outside the edge.
+     * <p>What it holds: a direct, statically typed call of a JDK speller from the compiled class. Its blind spots (the
+     * audit of 2026-12-01, S9), each the reviewer's: a string concatenation of a number ({@code "x" + aDouble}, which
+     * javac compiles to an invokedynamic of StringConcatFactory), {@code String.valueOf(Object)}, a {@code toString()}
+     * called on a {@code Number} or an {@code Object} (as {@code EqualToJson.decimal}'s {@code n.toString()}),
+     * {@code String.format}, {@code Formatter} and {@code DecimalFormat}, {@code Year} and {@code YearMonth}, and a
+     * printer that spells a value by hand (digit by digit); and the product's own spellings, which are the database's
+     * or the result writers' (the text rule, item 2), outside the edge. Two named entries are no format's printer:
+     * {@code EngineAllocations} and {@code UpstreamTestBodies} re-spell a WRITTEN literal.
      */
     private static final java.util.Map<String, String> EDGE_VALUE_SPELLERS = java.util.Map.ofEntries(
             java.util.Map.entry("com.legend.edge.PureValueText",
@@ -2136,9 +2141,12 @@ final class ArchitectureTest {
                         + " Measured: " + spellers);
     }
 
-    /** LEGEND-ENGINE'S RESULT JSON HAS ONE CELL WRITER (A10 (b), 2026-11-30): a cell of legend-engine's result JSON is
-     *  written by {@code Presenter.engine}/{@code writeEngine} alone, and they are called by exactly the classes named
-     *  here, each with what it writes (exact both ways). */
+    /** LEGEND-ENGINE'S RESULT JSON'S CELL WRITER HAS NAMED CALLERS (A10 (b), 2026-11-30): {@code Presenter.engine} and
+     *  {@code writeEngine} are called by exactly the classes named here, each with what it writes (exact both ways).
+     *  What it does not hold: that no other class writes a cell of that JSON without calling them -- the speller rule
+     *  above sees a class that spells a value with the JDK, not one that copies a cell's text; and the result's FRAME
+     *  ({@code {"result": {"columns", "rows"}}}) is written twice, streamed by PureV1Writer and built as a tree by
+     *  PrintedSides for the walk (an open follow-up, BURNDOWN's A10). */
     private static final java.util.Map<String, String> ENGINE_CELL_WRITER_CALLERS = java.util.Map.ofEntries(
             java.util.Map.entry("com.legend.edge.PureV1Writer",
                     "pure/v1's answer, streamed as legend-engine's server writes it"),

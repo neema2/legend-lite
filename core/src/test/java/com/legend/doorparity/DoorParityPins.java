@@ -12,17 +12,25 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.TreeSet;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * THE PINS OF {@link DoorParity}'S PROOF: a file per suite and database, its first line the verdicts' counts, then
- * one line per body that is not IDENTICAL (its test, verdict and explanations), sorted. What is HELD is the set of
- * bodies a door's SQL differs on where no row names it ({@code UNEXPLAINED}) and of bodies whose observation moved
- * the plan ({@code OBSERVER_MOVED}): a new one fails, and so does one that went away (re-pinned, the list read). The
- * counts and the other lines are recorded, for the reader. Beside the pins, the updater writes the unexplained
- * bodies' two plans' statements ({@code <pins>.findings.txt}), the evidence a finding is read from.
+ * THE PINS OF {@link DoorParity}'S PROOF: a file per suite and database. Its lines: a dated justification, the
+ * verdicts' counts, then one line per body that is neither IDENTICAL nor refused (its test, verdict and the parts or
+ * rows that account for it), sorted. What is HELD:
+ * <ul>
+ *   <li>every body that is FEWER, STAMPS, UNEXPLAINED or OBSERVER_MOVED, WITH the parts named: a new one fails, one
+ *       that went away fails, and a held body whose parts change fails (a further leak in a body already held moves
+ *       its pin);</li>
+ *   <li>the refusals' counts as ceilings: DOOR_REFUSES and PRODUCT_REFUSES may not grow (the proof's coverage cannot
+ *       shrink in silence), and a shrink re-pins.</li>
+ * </ul>
+ * EXPLAINED bodies and their rows are recorded, for the reader. Beside the pins the updater writes the findings
+ * ({@code <pins>.findings.txt}): each held body's parts and where its two plans first differ, and every refusal grouped
+ * by its first line, with the tests it holds.
  */
 public final class DoorParityPins {
 
@@ -30,7 +38,7 @@ public final class DoorParityPins {
     }
 
     /** The verdicts' counts, in the verdicts' order. */
-    public static String summary(List<DoorParity.Result> results) {
+    public static Map<DoorParity.Verdict, Integer> counts(List<DoorParity.Result> results) {
         Map<DoorParity.Verdict, Integer> counts = new EnumMap<>(DoorParity.Verdict.class);
         for (DoorParity.Verdict v : DoorParity.Verdict.values()) {
             counts.put(v, 0);
@@ -38,49 +46,73 @@ public final class DoorParityPins {
         for (DoorParity.Result r : results) {
             counts.merge(r.verdict(), 1, Integer::sum);
         }
+        return counts;
+    }
+
+    /** The verdicts' counts as one line. */
+    public static String summary(List<DoorParity.Result> results) {
         StringBuilder b = new StringBuilder("bodies=" + results.size());
-        counts.forEach((v, n) -> b.append('\t').append(v).append('=').append(n));
+        counts(results).forEach((v, n) -> b.append('\t').append(v).append('=').append(n));
         return b.toString();
     }
 
-    /** Whether a verdict is held by the pins. */
+    /** Whether a verdict's bodies are held by the pins. */
     static boolean held(DoorParity.Verdict v) {
-        return v == DoorParity.Verdict.UNEXPLAINED || v == DoorParity.Verdict.OBSERVER_MOVED;
+        return v == DoorParity.Verdict.UNEXPLAINED || v == DoorParity.Verdict.OBSERVER_MOVED
+                || v == DoorParity.Verdict.FEWER || v == DoorParity.Verdict.STAMPS;
     }
 
-    /** The held lines of {@code lines}: a held verdict's test and verdict alone. */
+    /** Whether a verdict's bodies are listed. */
+    static boolean listed(DoorParity.Verdict v) {
+        return held(v) || v == DoorParity.Verdict.EXPLAINED;
+    }
+
+    /** The held lines of {@code lines}: a held verdict's test, verdict and parts. */
     private static TreeSet<String> heldOf(List<String> lines) {
         TreeSet<String> out = new TreeSet<>();
         for (String l : lines) {
             String[] f = l.split("\t", -1);
-            if (f.length > 1 && !l.startsWith("#")) {
-                try {
-                    if (held(DoorParity.Verdict.valueOf(f[1]))) {
-                        out.add(f[0] + "\t" + f[1]);
-                    }
-                } catch (IllegalArgumentException notAVerdict) {
-                    // the counts' line
+            if (f.length > 2 && !l.startsWith("#")) {
+                if (held(DoorParity.Verdict.valueOf(f[1]))) {
+                    out.add(f[0] + "\t" + f[1] + "\t" + f[2]);
                 }
             }
         }
         return out;
     }
 
-    /** The pins' text for {@code results}. */
-    public static String text(List<DoorParity.Result> results) {
+    /** The refusals' pinned counts of {@code lines}: the counts line's DOOR_REFUSES and PRODUCT_REFUSES. */
+    private static Map<String, Integer> ceilingsOf(List<String> lines) {
+        Map<String, Integer> out = new TreeMap<>();
+        for (String l : lines) {
+            if (l.startsWith("#bodies=")) {
+                for (String field : l.substring(1).split("\t")) {
+                    String[] kv = field.split("=");
+                    if (kv[0].equals("DOOR_REFUSES") || kv[0].equals("PRODUCT_REFUSES")) {
+                        out.put(kv[0], Integer.parseInt(kv[1]));
+                    }
+                }
+            }
+        }
+        return out;
+    }
+
+    /** The pins' text for {@code results}, its first line {@code why}: the dated justification of this pinning. */
+    public static String text(List<DoorParity.Result> results, String why) {
         TreeSet<String> lines = new TreeSet<>();
         for (DoorParity.Result r : results) {
-            if (held(r.verdict()) || r.verdict() == DoorParity.Verdict.EXPLAINED) {
+            if (listed(r.verdict())) {
                 lines.add(r.line());
             }
         }
         return "# DoorParity's pins (A10 of step 8): the counts, then each EXPLAINED body with what explains it and each"
-                + " UNEXPLAINED and OBSERVER_MOVED body, which are held\n" + "#" + summary(results) + "\n" + String.join("\n", lines)
-                + "\n";
+                + " held body (FEWER, STAMPS, UNEXPLAINED, OBSERVER_MOVED) with the parts that account for it; the"
+                + " refusals' counts are ceilings\n# " + why + "\n#" + summary(results) + "\n"
+                + String.join("\n", lines) + "\n";
     }
 
-    /** The unexplained bodies' evidence: each with the parts that write its difference and where its two plans'
-     *  statements first differ, each side cut to the difference. */
+    /** The evidence: each held body with its parts and where its two plans first differ, then every refusal grouped
+     *  by its first line. */
     public static String findings(List<DoorParity.Result> results) {
         StringBuilder b = new StringBuilder();
         for (DoorParity.Result r : results) {
@@ -92,12 +124,30 @@ public final class DoorParityPins {
                     .append("    ").append(r.note().contains("beyond the style") ? r.note()
                             : DoorParity.firstDifference(r.door(), r.product())).append('\n');
         }
+        Map<String, List<String>> refused = new TreeMap<>();
+        for (DoorParity.Result r : results) {
+            if (r.verdict() == DoorParity.Verdict.DOOR_REFUSES || r.verdict() == DoorParity.Verdict.PRODUCT_REFUSES) {
+                String reason = r.note().replaceAll("[0-9a-f]{8}-[0-9a-f-]{27}", "<id>");
+                refused.computeIfAbsent(r.verdict() + "\t" + (reason.length() > 200 ? reason.substring(0, 200)
+                        : reason), k -> new ArrayList<>()).add(r.test());
+            }
+        }
+        if (!refused.isEmpty()) {
+            b.append("=== the refusals, by their first line (count, then the tests)\n");
+            refused.entrySet().stream()
+                    .sorted((x, y) -> x.getValue().size() != y.getValue().size()
+                            ? Integer.compare(y.getValue().size(), x.getValue().size()) : x.getKey().compareTo(y.getKey()))
+                    .forEach(e -> {
+                        b.append(e.getValue().size()).append('\t').append(e.getKey()).append('\n');
+                        e.getValue().forEach(t -> b.append("    ").append(t).append('\n'));
+                    });
+        }
         return b.toString();
     }
 
-    /** {@code results} written to {@code file}, and their findings beside it. */
-    public static void write(List<DoorParity.Result> results, Path file) throws IOException {
-        Files.writeString(file, text(results), StandardCharsets.UTF_8);
+    /** {@code results} written to {@code file} under {@code why}, and their findings beside it. */
+    public static void write(List<DoorParity.Result> results, Path file, String why) throws IOException {
+        Files.writeString(file, text(results, why), StandardCharsets.UTF_8);
         Path findings = file.resolveSibling(file.getFileName() + ".findings.txt");
         String f = findings(results);
         if (f.isEmpty()) {
@@ -107,7 +157,8 @@ public final class DoorParityPins {
         }
     }
 
-    /** {@code results} held to the pins {@code pinned} (null where there is no file): the held bodies exactly. */
+    /** {@code results} held to the pins {@code pinned} (null where there is no file): the held bodies with their parts
+     *  exactly, and the refusals' counts no higher than pinned. */
     public static void hold(List<DoorParity.Result> results, java.io.@com.legend.base.Nullable InputStream pinned,
             String pinsFile, String repin) throws IOException {
         List<String> was = new ArrayList<>();
@@ -116,7 +167,7 @@ public final class DoorParityPins {
                 was.addAll(List.of(new String(in.readAllBytes(), StandardCharsets.UTF_8).split("\n")));
             }
         }
-        TreeSet<String> now = heldOf(List.of(text(results).split("\n")));
+        TreeSet<String> now = heldOf(List.of(text(results, "").split("\n")));
         TreeSet<String> before = heldOf(was);
         TreeSet<String> added = new TreeSet<>(now);
         added.removeAll(before);
@@ -124,13 +175,22 @@ public final class DoorParityPins {
         gone.removeAll(now);
         StringBuilder evidence = new StringBuilder();
         for (DoorParity.Result r : results) {
-            if (added.contains(r.test() + "\t" + r.verdict())) {
+            if (added.contains(r.test() + "\t" + r.verdict() + "\t" + String.join(",", r.explanations()))) {
                 evidence.append(findings(List.of(r)));
             }
         }
-        assertTrue(added.isEmpty() && gone.isEmpty(), "the door's SQL differs from the product's where no row of its"
-                + " table names it (" + pinsFile + "; " + summary(results) + "):\n  new: " + String.join("\n       ",
-                        added) + "\n  gone (re-pin, " + repin + "): " + String.join("\n       ", gone) + "\n"
-                + evidence);
+        List<String> grown = new ArrayList<>();
+        Map<DoorParity.Verdict, Integer> counts = counts(results);
+        ceilingsOf(was).forEach((verdict, ceiling) -> {
+            int n = counts.get(DoorParity.Verdict.valueOf(verdict));
+            if (n != ceiling) {
+                grown.add(verdict + " " + ceiling + " -> " + n);
+            }
+        });
+        assertTrue(added.isEmpty() && gone.isEmpty() && grown.isEmpty(), "the door's plans left their pins ("
+                + pinsFile + "; " + summary(results) + "):\n  new: " + String.join("\n       ", added)
+                + "\n  gone: " + String.join("\n       ", gone)
+                + "\n  refusals moved (a growth is coverage lost; a shrink re-pins): " + grown
+                + "\n  (re-pin with " + repin + ", the list read and the reason dated)\n" + evidence);
     }
 }
