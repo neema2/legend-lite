@@ -1500,7 +1500,7 @@ DuckDb	DuckDB	call	BIT_SHIFT_RIGHT	spelled	an operator (>>)	via DuckDb.bitOp	10
 DuckDb	DuckDB	call	BIT_NOT	emulated	bitNot		15
 DuckDb	DuckDB	call	REGEXP_EXTRACT	spelled	regexp_extract		45
 DuckDb	DuckDB	call	REGEXP_EXTRACT_ALL	spelled	regexp_extract_all		13
-DuckDb	DuckDB	call	REGEXP_REPLACE	spelled	regexp_replace		8
+DuckDb	DuckDB	call	REGEXP_REPLACE	emulated	regexpReplaceArgs: …regexp_replace		8
 DuckDb	DuckDB	call	REGEXP_FULL_MATCH	spelled	regexp_full_match		49
 DuckDb	DuckDB	call	IS_NUMERIC	emulated	isNumeric		0
 DuckDb	DuckDB	call	MAP_FROM_LISTS	spelled	map		3

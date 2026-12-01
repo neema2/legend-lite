@@ -43,7 +43,7 @@ input).
 | Trino ([functions](functions.md#trino), [aggregates](aggregates.md#trino)) | Trino | 85 | 129 | 5 | 18 | 48 |
 | BigQuery ([functions](functions.md#bigquery), [aggregates](aggregates.md#bigquery)) | BigQuery | 72 | 135 | 12 | 18 | 45 |
 | Databricks ([functions](functions.md#databricks), [aggregates](aggregates.md#databricks)) | Databricks | 99 | 113 | 7 | 18 | 46 |
-| DuckDb ([functions](functions.md#duckdb), [aggregates](aggregates.md#duckdb)) | DuckDB | 148 | 71 | 0 | 18 | 54 |
+| DuckDb ([functions](functions.md#duckdb), [aggregates](aggregates.md#duckdb)) | DuckDB | 147 | 72 | 0 | 18 | 54 |
 | ClickHouse ([functions](functions.md#clickhouse), [aggregates](aggregates.md#clickhouse)) | ClickHouse | 67 | 145 | 7 | 18 | 46 |
 | SQLite ([functions](functions.md#sqlite), [aggregates](aggregates.md#sqlite)) | SQLite | 59 | 153 | 7 | 18 | 48 |
 | MariaDb ([functions](functions.md#mariadb), [aggregates](aggregates.md#mariadb)) | MariaDB | 55 | 156 | 8 | 18 | 47 |
@@ -130,7 +130,7 @@ input).
 | `BIT_NOT` | R | E | S | E | E | E | E | E | E | E | E | E· |
 | `REGEXP_EXTRACT` | E | E | E | E | E | E | S | E | E | E | E | E· |
 | `REGEXP_EXTRACT_ALL` | S | E | E | E | E | E | S | E | E | E | E | E· |
-| `REGEXP_REPLACE` | E | E | E | E | E | E | S | E | E | E | E | E· |
+| `REGEXP_REPLACE` | E | E | E | E | E | E | E | E | E | E | E | E· |
 | `REGEXP_FULL_MATCH` | E | E | E | E | E | E | S | E | E | E | E | E· |
 | `IS_NUMERIC` | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· |
 | `MAP_FROM_LISTS` | S | E | E | S | E | S | S | S | E | E | E | E· |

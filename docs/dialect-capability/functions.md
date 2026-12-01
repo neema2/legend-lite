@@ -1324,7 +1324,7 @@ Database types planned with it: DuckDB.
 | `BIT_NOT` | emulated | `bitNot` |  | 15 |
 | `REGEXP_EXTRACT` | spelled | `regexp_extract` |  | 45 |
 | `REGEXP_EXTRACT_ALL` | spelled | `regexp_extract_all` |  | 13 |
-| `REGEXP_REPLACE` | spelled | `regexp_replace` |  | 8 |
+| `REGEXP_REPLACE` | emulated | `regexpReplaceArgs: …regexp_replace` |  | 8 |
 | `REGEXP_FULL_MATCH` | spelled | `regexp_full_match` |  | 49 |
 | `IS_NUMERIC` | emulated | `isNumeric` |  | 0 |
 | `MAP_FROM_LISTS` | spelled | `map` |  | 3 |

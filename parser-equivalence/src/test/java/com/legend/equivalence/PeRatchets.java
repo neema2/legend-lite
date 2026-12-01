@@ -232,7 +232,12 @@ public final class PeRatchets {
                     + " enumeration, a class and a mapping (trades-h2.pure: trades::h2::Side, Trade, TradeMapping, for the"
                     + " user's rulings on S447 and the review's ask of a computed enumeration), and PureV1ApiTest's new"
                     + " models (a Data element's, a quoted column's) match the reference grammar; a floor rising, the"
-                    + " user's standing word of 2026-11-24 (\"parser bumps are always okay\"); UP)");
+                    + " user's standing word of 2026-11-24 (\"parser bumps are always okay\"); UP)",
+            "own_corpus.matched 3381 -> 3384 (2026-11-30, step 8's part B, round 2, G12, on claude/step8-b8-scalars,"
+                    + " measured by //parser-equivalence:update_ratchets on its tree: the round's new test models"
+                    + " (RegexpReplacementTest's relational and MongoDB models) match the reference grammar; as measured,"
+                    + " not attributed one by one; a floor rising, the user's standing word of 2026-11-24 (\"parser bumps are"
+                    + " always okay\"); UP)");
 
     public static void main(String[] args) throws Exception {
         if (args.length != 1) {
