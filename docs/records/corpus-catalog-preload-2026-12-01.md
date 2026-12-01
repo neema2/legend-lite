@@ -65,15 +65,20 @@ mismatches answered silently. This shape is the audit's own suggestion: put the 
 - `MinimalCorpus`'s constructor preloads, so a planning-only use of it (`LeanSqlCorpusTest`, the probes) makes the
   catalog too (about 1.4 s on DuckDB, once).
 
-## Measured (commit 6880b1b8; a 4-core container, each lane alone, nothing else running)
+## Measured (the final code; a 4-core container, each lane alone, nothing else running)
 
 | Lane | Host pass | Bazel action | Pass | Fail | Skipped | Catalog statements | Lane's tests |
 |---|---|---|---|---|---|---|---|
-| `//spec:corpus_duckdb` | 103 s | 115 s | 2279 | 278 | 7 | 157 | 4 of 4 pass (verdict, rosters) |
-| `//spec:corpus_h2` | 65 s | 74 s | 2145 | 417 | 7 | 157 | 4 of 4 pass (verdict, rosters) |
+| `//spec:corpus_duckdb` | 95 s | 105 s | 2279 | 278 | 7 | 157 | 4 of 4 pass (verdict, rosters) |
+| `//spec:corpus_h2` | 58 s | 68 s | 2145 | 417 | 7 | 157 | 4 of 4 pass (verdict, rosters) |
 
 Before: about 10 minutes on DuckDB (the user's figure on `main`); the older record measured 533 to 635 s on DuckDB and 182
 to 197 s on H2, and 9,746 catalog statements on DuckDB. The four planning fixes carried from the WIP branch are in both
-runs above. The 157 catalog statements are the platform's one-time load and the preload, once each.
+runs. The 157 catalog statements are the preload's two ONCE loads, sent once. The first shape of this change (a
+committed registration and a proof object, 6880b1b8) measured 103 s and 65 s; this one carries no catalog load in any
+body's plan at all, the platform's included.
 
-`//test-runner:runner_tests_catalogpreload` passes: its four steps, the loud refusal by the catalog's keys included.
+Also passing on the final code: `//core:guardrails`, `//core:census`, `//test-runner:guardrails`,
+`//compatibility/test-runner:guardrails` (with the core-contract pin moved 240 -> 242, its reason in the test),
+`//core:core_tests_exec`, `//core:core_tests_planner`, `//core:core_tests_integration`,
+`//test-runner:runner_tests_testplan`, `//test-runner:runner_tests_root`, `//test-runner:runner_tests_catalogpreload`.

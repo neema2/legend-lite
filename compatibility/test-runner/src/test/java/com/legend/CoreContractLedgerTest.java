@@ -69,8 +69,14 @@ class CoreContractLedgerTest {
 
     /** Count 5's public face: the core's test-only units the test runner and compatibility call directly. Measured
      *  2026-11-30, as above: 240 (of 442 test-only units in all: the count 5 research's 769, less the collector's and
-     *  the //base and //json libraries'). The finish: zero, or each on the core's named contract list. */
-    static final int TEST_ONLY_DOORS = 240;
+     *  the //base and //json libraries'). The finish: zero, or each on the core's named contract list.
+     *  240 -> 242 (2026-12-01, the corpus's catalog preload, docs/records/corpus-catalog-preload-2026-12-01.md; the
+     *  user's go of that day, "Let's do it", to the contract growing for the preload, and "we should pull in the platform
+     *  fixes too"): planner.SystemCatalog#preload, the preloaded catalog's target with the loads that make it, called by
+     *  testplan.TestPlanner.catalogPreload; and compiler.spec.typed.ExecutionContext$Reader#csvSetups, the inline-CSV
+     *  read in one walk where testplan.ProgramFacts read a whole execution context (ten walks) -- one of the four
+     *  planning fixes carried from claude/system-store-once-wip (012a8394). Count 9 is unchanged (1,325). */
+    static final int TEST_ONLY_DOORS = 242;
 
     static final Set<String> MACHINERY_PACKAGES = Set.of("com.legend.testplan", "com.legend.testexec",
             "com.legend.testexecutionplan", "com.legend.test", "com.legend.testdoor", "com.legend.probe");
