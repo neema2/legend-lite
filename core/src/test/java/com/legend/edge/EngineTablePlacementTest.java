@@ -478,6 +478,30 @@ class EngineTablePlacementTest {
 
     /** A call a row would answer is refused by name while the statement is planned, never answered with a guess; a
      *  query no row answers plans as it did. */
+    /** SPIKE 3 probe (2026-12-01): a cast that can never succeed, at legend-engine's door, inside a store query and in
+     *  a host-side let. Prints both, and the product's. */
+    @Test
+    void spikeThreeAnImpossibleCast() {
+        String store = "|" + TABLE + "->extend(~b: r|$r.ID->cast(@Boolean))->from(t::RT)";
+        String host = "{|let x = 7->cast(@Boolean); " + TABLE + "->extend(~b: r|$x)->from(t::RT);}";
+        for (String q : java.util.List.of(store, host)) {
+            String e;
+            try {
+                e = engines(q);
+            } catch (RuntimeException ex) {
+                e = "REFUSED " + ex.getMessage();
+            }
+            String p;
+            try {
+                p = asWritten(q);
+            } catch (RuntimeException ex) {
+                p = "REFUSED " + ex.getMessage();
+            }
+            System.out.println("SPIKE3 " + (q == store ? "STORE" : "HOST") + " engine raises=" + e.contains("LG#")
+                    + " product raises=" + p.contains("LG#") + "\n  engine: " + e + "\n  product: " + p);
+        }
+    }
+
     @Test
     void onADatabaseNotYetCheckedACallARowAnswersIsRefusedByName() {
         ModelContext unchecked = Compiler.compileModel(UNCHECKED);
