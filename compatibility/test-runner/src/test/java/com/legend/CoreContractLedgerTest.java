@@ -74,9 +74,9 @@ class CoreContractLedgerTest {
      *  reading through a test's helpers and running legend-engine's query as written (compat.UpstreamPrints:
      *  UserCallInliner#inlineBody(List, Integer), ExecuteChainAssembly#prepareLegendQuery and Prepared#lam,
      *  NativeFn.Handle#fqn, and the protocol nodes it builds, AppliedProperty, KeyExpression, NewInstance and its
-     *  KeyBinding; 8). A rise of a shrink-only pin, held for the user's word: part B's reaches were written before the
-     *  contract was pinned (step 9 landed first), and each goes through an entry of the core's named contract when it
-     *  is made. */
+     *  KeyBinding; 8). A rise of a shrink-only pin, moved on the user's word (2026-12-01: "You can move the contract
+     *  count yes"): part B's reaches were written before the contract was pinned (step 9 landed first), and each goes
+     *  through an entry of the core's named contract when it is made (the public-API proposal above). */
     static final int CONTRACT_MEMBERS = 1361;
 
     /** Count 5's public face: the core's test-only units the test runner and compatibility call directly. Measured
