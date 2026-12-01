@@ -20,13 +20,11 @@ import java.util.function.Supplier;
  *                  the edition's table with the edition program's step 3, 2026-11-26: {@link EditionTable#checks}.)
  * @param dateTimes a DateTime's text in a message, a two-form hook ({@link DateTimeTexts}, census B9, 2026-11-17): the
  *                  product's lite text, the edge's legend-pure's
- * @param lists     a list's text, a two-form kind ({@link ListTexts}, census B8, 2026-11-17): the product's JSON array,
- *                  the edge's {@code [a, b]}
  * @param edition   the edition's table ({@link EditionTable}, the edition program's step 2, 2026-11-25): the product's
  *                  has no row; a compatibility door's names, per native, the product rule its audience means
  */
 public record Styled(Function<Supplier<? extends RuntimeException>, PureOnlyTexts> pureOnly,
-        LoweringForms forms, DateTimeTexts dateTimes, ListTexts lists, EditionTable edition) {
+        LoweringForms forms, DateTimeTexts dateTimes, EditionTable edition) {
 
     /** The product's form of a DateTime's text: lite's canonical text, {@code DATETIME_TO_TEXT}, the value alone. A
      *  literal's written text is the edge's alone (legend-pure prints a literal at its written precision): the product's
@@ -39,5 +37,5 @@ public record Styled(Function<Supplier<? extends RuntimeException>, PureOnlyText
      *  lite's written (no plain raise, {@link ProductLoweringForms}); lite's text of a DateTime. */
     public static final Styled PRODUCT = new Styled(refusal -> {
         throw refusal.get();
-    }, ProductLoweringForms.INSTANCE, LITE_DATE_TIMES, ProductListTexts.INSTANCE, LiteEditionTable.INSTANCE);
+    }, ProductLoweringForms.INSTANCE, LITE_DATE_TIMES, LiteEditionTable.INSTANCE);
 }

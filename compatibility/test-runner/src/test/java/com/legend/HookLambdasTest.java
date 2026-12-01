@@ -54,11 +54,12 @@ class HookLambdasTest {
     /** "caller#method(params)" -> the class objects named beside its twoForm call, and its number of reaches (calls and
      *  references). Measured 2026-11-17. */
     static final Map<String, Set<String>> TWO_FORM_CALLERS = Map.ofEntries(
-            // the lowering's style: a DateTime's and a list's texts (and the PureOnlyTexts facet beside them)
+            // the lowering's style: a DateTime's text (and the PureOnlyTexts facet beside it; a list's text, ListTexts,
+            // gone 2026-12-01, step 8's burn-down R5: legend-pure's [a, b] the one format; a shrink)
             Map.entry("com.legend.planner.PlanEnv#styled()", Set.of("com.legend.lowering.DateTimeTexts",
-                    "com.legend.lowering.ListTexts", "com.legend.lowering.PureOnlyTexts",
+                    "com.legend.lowering.PureOnlyTexts",
                     // + LoweringForms (K5, train 5)
-                    "com.legend.lowering.LoweringForms", "(twoForm reaches 3)")),
+                    "com.legend.lowering.LoweringForms", "(twoForm reaches 2)")),
             // the door's edition (the edition program's step 2, 2026-11-25; its own method since 2026-11-26, when the
             // kind became the planner's Edition: the statement road asks it what to stamp before a lowering is made)
             Map.entry("com.legend.planner.PlanEnv#edition()", Set.of("com.legend.planner.Edition",
@@ -105,7 +106,7 @@ class HookLambdasTest {
             // array (F's B8); a judge's JSON grammar, strict JSON (S144); two number kinds compared (S127)
             // (RelationCountAsserts -> RelationCounting: gone 2026-11-24, B3 step 2 -- the kind deleted, the planner's
             // refusal a static check and upstream's count the edge's test-body door's; a guard moving down)
-            Map.entry("com.legend.lowering.ProductListTexts", Set.of("com.legend.lowering.ListTexts")),
+            // (ProductListTexts: gone 2026-12-01 with the ListTexts kind, step 8's burn-down R5; a shrink)
             // (JudgeJson -> JsonGrammar: no hook type's implementer now -- JsonGrammar is no two-form kind since the
             // database judge reads strict JSON directly, and the host judge's grammar is the edge hearing's to answer;
             // and LiteCrossKindNumbers deleted with its kind: A4 of the compatibility program, stage A ratified by the
@@ -177,7 +178,7 @@ class HookLambdasTest {
             // the lowering helpers' Pure-only texts, asked with its call's refusal (B8); the kinds beside it are
             // twoForm's, named in the same method
             Map.entry("com.legend.planner.PlanEnv#styled()",
-                    Set.of("(facet reaches 1)", "com.legend.lowering.DateTimeTexts", "com.legend.lowering.ListTexts",
+                    Set.of("(facet reaches 1)", "com.legend.lowering.DateTimeTexts",
                             "com.legend.lowering.LoweringForms", "com.legend.lowering.PureOnlyTexts")),
             // the plan-text natives' routines, each asking when called: a body naming none plans on any style
             Map.entry("com.legend.planner.PlanTextRoutines#of(com.legend.compiler.spec.SpecCompiler,"
@@ -471,7 +472,7 @@ class HookLambdasTest {
                         + " ask(int)'s, the nested Twice's), a sub-interface's too; a Supplier, a Function, a BiFunction"
                         + " or a Runnable of other types is no hook");
         assertEquals(Map.of(PlantedSubTexts.class.getName(), Set.of("com.legend.lowering.DateTimeTexts"),
-                PlantedTwoForm.class.getName(), Set.of("com.legend.lowering.ListTexts"),
+                PlantedTwoForm.class.getName(), Set.of("com.legend.lowering.LoweringForms"),
                 PlantedRunForm.class.getName(), Set.of("com.legend.testexec.HostForms")), classHooks(classes,
                 hookTypes()), "a class implementing a two-form kind, a sub-interface of one and a run's form are read");
         assertEquals(Set.of(PlantedFactory.class.getName() + "#proxy()", PlantedFactory.class.getName()
@@ -489,7 +490,7 @@ class HookLambdasTest {
         assertEquals(Map.of(p + "#ask(com.legend.database.PlanStyle)", Set.of("com.legend.lowering.DateTimeTexts",
                         "(twoForm reaches 1)"),
                 p + "#ask(com.legend.database.PlanStyle, int)", Set.of("com.legend.lowering.DateTimeTexts",
-                        "com.legend.lowering.ListTexts", "(twoForm reaches 2)"),
+                        "com.legend.lowering.LoweringForms", "(twoForm reaches 2)"),
                 p + "#byReference(com.legend.database.PlanStyle)", Set.of("(twoForm reaches 1)")),
                 twoFormCallers(new ClassFileImporter().importClasses(PlantedHookLambda.class)));
         // J16 (2026-11-18): a facet's asks, either overload or a reference, with the kinds named; a forwarder of one
@@ -531,7 +532,7 @@ class HookLambdasTest {
     }
 
     /** A planted class implementing a two-form kind. */
-    abstract static class PlantedTwoForm implements com.legend.lowering.ListTexts {
+    abstract static class PlantedTwoForm implements com.legend.lowering.LoweringForms {
     }
 
     /** Planted direct factories: an interface's instance with no class and no lambda. */
@@ -614,7 +615,7 @@ class HookLambdasTest {
             // each lambda's body its own: a site count that holds without line numbers too (-g:none dedupes equal ones)
             return List.of(style.twoForm(com.legend.lowering.DateTimeTexts.class, (x, written) -> written != null ? x
                     : null),
-                    style.twoForm(com.legend.lowering.ListTexts.class, null));
+                    style.twoForm(com.legend.lowering.LoweringForms.class, null));
         }
 
         static java.util.function.BiFunction<Class<com.legend.lowering.DateTimeTexts>, com.legend.lowering.DateTimeTexts,

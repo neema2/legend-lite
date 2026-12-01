@@ -860,7 +860,6 @@ class SystemArchitectureTest {
             java.util.Map.entry("com.legend.edge.TestDataPlanText", "PLAN TEXT"),
             java.util.Map.entry("com.legend.edge.EdgeLoweringForms", "MEANING"),
             java.util.Map.entry("com.legend.edge.EdgePureOnlyTexts", "FORMAT THE FUNCTION DEFINES"),
-            java.util.Map.entry("com.legend.edge.PureListTexts", "FORMAT THE FUNCTION DEFINES"),
             java.util.Map.entry("com.legend.edge.EdgeDateTimeTexts", "CONSTANT"),
             java.util.Map.entry("com.legend.edge.PureText", "DIALECT"),
             // the tests' render target, the edge's dialects with the corpus's two hooks (the edition program's step 9,

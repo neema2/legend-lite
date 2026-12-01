@@ -245,7 +245,8 @@ public enum SqlFn {
     // writes legend-pure's representation at lowering through the plan style's PureOnlyTexts facet; the product
     // refuses at lowering)
     // (a value's text in two forms: gone 2026-11-17, the separation census's B8 -- a list's text is the
-    // plan style's two-form kind lowering.ListTexts: the product's JSON array, the edge's legend-pure [a, b])
+    // plan style's two-form kind lowering.ListTexts until 2026-12-01, when legend-pure's [a, b] became the one format,
+    // step 8's burn-down R5)
     // (an execution's trace text: gone 2026-11-17, the separation census's B8 (ii) -- the plan style's
     // traceText, the product's the id, the edge's legend-engine's comment, written at lowering)
     // Variant navigation: logical JSON access; text-extraction idioms are rendering

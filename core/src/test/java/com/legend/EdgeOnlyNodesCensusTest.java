@@ -61,8 +61,8 @@ class EdgeOnlyNodesCensusTest {
             // (RELATION_TEXT: gone from SqlFn 2026-11-17, B8 -- the edge's RelationTextLowering returned the text
             // itself and the product refused through the RelationTexts facet, both deleted 2026-11-25, stage B's B2b
             // S5c)
-            // (TEXT_FORMS: gone from SqlFn 2026-11-17, B8 -- a list's text is the two-form hook ListTexts, the
-            // product's form ProductListTexts, the edge's PureListTexts; HookRulingTest pins it)
+            // (TEXT_FORMS: gone from SqlFn 2026-11-17, B8 -- a list's text was the two-form hook ListTexts until
+            // 2026-12-01, when legend-pure's [a, b] became the one format, step 8's burn-down R5)
             // (TRACE_TEXT: gone from SqlFn 2026-11-17, B8 (ii) -- the plan style's traceText, HookRulingTest)
 
     @Test
@@ -143,5 +143,6 @@ class EdgeOnlyNodesCensusTest {
 
     // theProductRefusesLegendPuresTextsByName and theProductWritesItsOwnFormNeverUpstreamsText went 2026-11-17 with
     // RELATION_TEXT and TEXT_FORMS (B8): no dialect meets either now; the product's refusal of a relation's text and
-    // its own list text are HookRulingTest's (the ListTexts two-form kind; the RelationTexts facet gone 2026-11-25, B2b S5c).
+    // its own list text are HookRulingTest's (the RelationTexts facet gone 2026-11-25, B2b S5c; the ListTexts two-form
+    // kind 2026-12-01, R5).
 }

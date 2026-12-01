@@ -2519,9 +2519,10 @@ final class Scalars {
                     SqlExpr.Call.of(SqlFn.EQUAL,
                             SqlExpr.Call.of(SqlFn.JSON_TYPE, x),
                             new SqlExpr.JsonKindLit(com.legend.sql.JsonKind.ARRAY)),
-                    // a list's text, the style's two-form kind (B8, 2026-11-17): the product's JSON array (the user's
-                    // ruling of 2026-11-10), legend-pure's [a, b] the edge's
-                    styled.lists().anyList(x))),
+                    // a list's text, legend-pure's [a, b] on every door (step 8's burn-down R5, the user, 2026-12-01:
+                    // "option a is fine"; until then the product's JSON array beside the edge's [a, b])
+                    bracketedList(new SqlExpr.Cast(x, new com.legend.sql.SqlType.Array(
+                            com.legend.sql.SqlType.Scalar.VARCHAR), SqlExpr.Reason.CARRIER)))),
                     new SqlExpr.Cast(
                             SqlExpr.Call.of(SqlFn.VARIANT_GET, x, new SqlExpr.StringLit("$")),
                             PureSql.type(Type.Primitive.STRING), SqlExpr.Reason.CARRIER), SqlExpr.Reason.CARRIER);
@@ -2618,6 +2619,17 @@ final class Scalars {
             return SqlExpr.Call.of(SqlFn.DECIMAL_TO_TEXT, x);
         }
         return new SqlExpr.Cast(x, PureSql.type(Type.Primitive.STRING), SqlExpr.Reason.CARRIER);
+    }
+
+    /** A list's text as Pure writes it, {@code [a, b]}: {@code texts} (a list of each element's text) joined
+     *  {@code ', '} in brackets -- a format the function defines (the text rule's 1), the same on every door (step 8's
+     *  burn-down R5, 2026-12-01). */
+    static SqlExpr bracketedList(SqlExpr texts) {
+        SqlExpr joined = SqlExpr.Call.of(SqlFn.COALESCE,
+                new SqlExpr.ReduceCollection(SqlAgg.Fn.STRING_AGG, texts, List.of(new SqlExpr.StringLit(", "))),
+                new SqlExpr.StringLit(""));
+        return SqlExpr.Call.of(SqlFn.CONCAT, SqlExpr.Call.of(SqlFn.CONCAT, new SqlExpr.StringLit("["), joined),
+                new SqlExpr.StringLit("]"));
     }
 
     /** datePrecision, or null where the abstract Date makes it undecidable. */
