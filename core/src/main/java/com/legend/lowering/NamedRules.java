@@ -88,7 +88,7 @@ final class NamedRules {
 
     /** SUBSTRING_AS_GIVEN over {@code start + 1} and {@code end - start}: the positions are SQL arithmetic the
      *  database computes, a literal index included (no fold here), and no pass rewrites the call. */
-    private static SqlExpr substrAsGiven(List<SqlExpr> args) {
+    static SqlExpr substrAsGiven(List<SqlExpr> args) {
         SqlExpr start1 = SqlExpr.Call.of(SqlFn.PLUS, args.get(1), new SqlExpr.IntLit(1));
         if (args.size() == 2) {
             return new SqlExpr.Call(SqlFn.SUBSTRING_AS_GIVEN, List.of(args.get(0), start1));

@@ -1292,6 +1292,12 @@ final class Scalars {
         for (com.legend.model.FunctionId f : Pure.AT_STRING_SUBSTR) {
             RULES.put(f, FeatureRules.PURE_SUBSTRING);
         }
+        // SPIKE (the one-edition program, 2026-12-01): legend-engine's substring, which the type-checker writes in the
+        // engine edition: Pure's outside a store query, the database's SUBSTRING inside one (the planner's mark)
+        for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_SUBSTRING_IN_PLACE) {
+            RULES.put(f, (StyledRule) (n, args, styled) -> n.outsideStore() ? pureSubstring(n, args, styled)
+                    : new SqlExpr.Call(SqlFn.SUBSTRING_AS_GIVEN, args));
+        }
         for (com.legend.model.FunctionId f : com.legend.model.FunctionId.all(Pure.AT_STRING_INDEX_OF, Pure.AT_COLLECTION_INDEX_OF)) {
             RULES.put(f, EqMember::indexOf);
         }
