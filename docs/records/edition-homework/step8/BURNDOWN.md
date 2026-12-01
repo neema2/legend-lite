@@ -14,6 +14,22 @@ independent audit's fixes, `split` and `assert(print == x)`), step 7 merged in a
 
 Legend: **[ ]** open, **[~]** in progress, **[x]** done (commit), **[?]** a question for the user before it can be done.
 
+## Round 2's rulings and additions (the user, 2026-12-01)
+
+The user, on the decisions put that morning: "1 Repin okay", "2 Okay I guess add to round 2 to fix", "3 dunno is it
+super complex sql? Low priority to switch right now if working", "4 option a is fine", "5 fine". Added to round 2:
+
+| # | State | Item | Done when |
+|---|---|---|---|
+| R1 | [ ] | **A10's presentation findings, fixed** (the two-door proof's UNEXPLAINED causes; the list as the proof's re-run states it): a graph fetch's JSON layout (one root as an object, several as an array) composed in SQL -> written in Java at the edge as B8 writes the result JSON; legend-engine's date-time text in a graph fetch's key composed in SQL -> the edge; legend-pure's spelling of a date-time literal folded into SQL (four PCT tests) -> the print door takes it off | the proof's held set loses each, no answer moves (or each move brought to the user) |
+| R2 | [ ] | **A10's meaning findings as rows of the door's table**: `exists` as a distinct left join (legend-engine's and legend-pure's meaning, register S367) and `parseDecimal`'s type and trim, today edge forms | each a `NamedRule` row the proof reads as EXPLAINED |
+| R3 | [ ] | **A10's non-leaks accepted by the harness**: a test's raw setup SQL kept as written (`PureText$DuckDb.raw`, a named override) and the content hash of a function typed under each door's setting | the proof counts each as explained, by name |
+| R4 | [ ] | (LOW PRIORITY, the user: "Low priority to switch right now if working") legend-engine's activity texts (`$result.activities`) written as string constants in a `VALUES` row of the SQL (register S361) -> built in Java at the edge | when there is time |
+| R5 | [ ] | **A Pair's and a list's text as lite's own format on every door** (the user: "option a is fine"): the function defines the format (text rule 1: "a Pair prints as `<first, second>`"), so lite's product prints a Pair `<a, b>` as legend-pure does, and the door's own form (`PureListTexts`) goes; PCT's `testPairCollectionToString` | the product's Pair/list `toString` the one format; the door form deleted; answers that move brought to the user |
+| R6 | [ ] | **S456 matched**: a computed enumeration column in a TDS builder spelled as legend-engine does (its path, no relational type) | the oracle shows no difference; S456 deleted |
+| R7 | [ ] | **S462's `6.00` checked**: `2.0 * 3.0` answering `6.00` on DuckDB looks like lite reading a Float literal as DuckDB's DECIMAL (open PR #140) | fixed or ruled |
+| G14 | [x] | re-pinned on the user's word, 2026-12-01 ("1 Repin okay") | done |
+
 ## A. Finish the print rule
 
 | # | State | Item | Done when |
