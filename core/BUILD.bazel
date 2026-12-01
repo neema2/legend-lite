@@ -2965,6 +2965,8 @@ _TEST_MACHINERY = [
     "//compatibility/test-harness:test_harness",
     "//compatibility/test-runner:service_tests",
     "//compatibility/test-runner:test_runner",
+    # the decision probe's library, the test runner's and not testonly (2026-12-01, the final audit of step 9, S5)
+    "//test-runner:probe",
     "//test-runner:test",
     "//test-runner:test_execution",
     "//test-runner:test_plan",

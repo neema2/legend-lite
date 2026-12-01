@@ -131,7 +131,18 @@ public final class QueryLog implements PlanningObserver, AutoCloseable {
             out.close();
         } catch (IOException e) {
             stopped.set(true);
+            // a reader waiting in sync() is answered now, never left to its minute (the final audit of step 9, 2026-12-01)
+            for (Object item : lines) {
+                if (item instanceof Synced synced) {
+                    synced.done().countDown();
+                }
+            }
             lines.clear();
+            try {
+                out.close();
+            } catch (IOException closing) {
+                e.addSuppressed(closing);
+            }
             System.err.println("legend-lite: the query log " + file + " stopped: " + e.getMessage());
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();

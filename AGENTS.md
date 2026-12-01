@@ -453,7 +453,7 @@ more (step 9's audit, 2026-11-30):
   helpers (the guards' twins, shared fixtures) is test code sharing test code, outside the rule.
 - **The core collects no answer for a caller** `[CONVENTION: no guard measures it]`: exec writes every answer to the
   writer its caller hands it, a read step of a program included (`ProgramRunner.OpenProgram.read` takes a
-  `ResultSink`; a step's rows are held only until the program's changes commit, then streamed to that writer);
+  `ResultSink`; exec still holds a read step's rows whole, `PlanRunner.Held`, and then streams them to that writer);
   collecting a whole answer is the test runner's (`testexec.Collector`, `testexec.Rows`; the core's own tests have
   `testing.Collector`, `testing.PlanRows`). The planner's one observer hook has a product user, the server's query log
   (`server.QueryLog`, `--query-log FILE`, written by a thread of its own, never on the planning thread).
@@ -468,7 +468,9 @@ more (step 9's audit, 2026-11-30):
   do not carry).
 - **The product's test targets reach neither folder**: the closure of the product's test targets
   (`//core:product_test_targets_closure`, which leaves out the targets tagged `edge_test`) names no target of
-  `//test-runner` or `//compatibility` (`tools/deps/CoreTestsReachNoTestMachineryTest`). `//core:core_tests` is the
+  `//test-runner` or `//compatibility` (`tools/deps/CoreTestsReachNoTestMachineryTest`; it measures java_test and
+  testonly java_binary targets: `//core:ladder_report`, a testonly java_run, still names the test runner's test library,
+  a follow-up named by step 9's final audit, 2026-12-01). `//core:core_tests` is the
   product's tests alone; the edge's tests are `//core:edge_tests`, a suite of their own. The edge's tests that run a
   test body live in `compatibility/test-runner/src/test` (since 2026-11-30); `//core:core_edge_tests_lib` depends on no
   target of `//test-runner` or `//compatibility` (step 9's S6, 2026-11-30).

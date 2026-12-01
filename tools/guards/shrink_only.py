@@ -135,6 +135,13 @@ WATCHED = {
     "compatibility/test-runner/src/test/java/com/legend/HookRulingsAgreeTest.java": ["RULED_NOT_HOOKS", "RULED_UNCOUNTED"],
     "core/src/test/java/com/legend/EdgePackageBoundaryTest.java": ["EDGE_JARS_IN_THE_HOSTS_LIST"],
     "core/src/test/java/com/legend/ArchitectureTest.java": ["PLANNER_ENTRIES"],
+    # the rows of the core's watched pins that moved to the system's guards and the test runner's (step 9's S6, count 8),
+    # watched where they stand (2026-12-01, the final audit of step 9, M1: until then they could grow with no dated note)
+    "compatibility/test-runner/src/test/java/com/legend/SystemJavaEvalLedgerTest.java": ["EVICT_SIZE"],
+    "compatibility/test-runner/src/test/java/com/legend/SystemArchitectureTest.java": ["SYSTEM_PLANNER_ENTRIES"],
+    "compatibility/test-runner/src/test/java/com/legend/SystemTerminalRowsFrozenTest.java": ["TERMINAL"],
+    # (SystemCompatSpellingGuardTest.REGISTER is this list by name)
+    "test-runner/src/test/java/com/legend/TestRunnerSpellingRows.java": ["REGISTER"],
 }
 
 # THE GROW-ONLY PINS (the review of C.13-CI, S5, 2026-11-18): vocabularies EdgeSeparationTest.found() flags by

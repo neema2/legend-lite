@@ -1005,10 +1005,13 @@ class SystemArchitectureTest {
                     + "|PureValueText|PrintedRelations)(\\$.*)?")
             .should().dependOnClassesThat().resideInAnyPackage("com.legend.exec..", "com.legend.planner..",
                     "com.legend.testplan..", "com.legend.testexec..", "com.legend.lowering..", "com.legend.resolver..",
+                    // the test body's door since step 9's S11 (the final audit of step 9, 2026-12-01, M2: the name
+                    // below read the root package, where TestExecution and ExecuteOptions no longer stand)
+                    "com.legend.testdoor..",
                     "java.sql..")
             .orShould().dependOnClassesThat()
             // the planner's doors too (the same finding): Compiler and HeldModels plan
-            .haveNameMatching("com\\.legend\\.(Execution|TestExecution|ExecuteOptions|Compiler|HeldModels)(\\$.*)?")
+            .haveNameMatching("com\\.legend\\.(Execution|Compiler|HeldModels)(\\$.*)?")
             .orShould().callMethodWhere(com.tngtech.archunit.base.DescribedPredicate.describe(
                     "a method of com.legend.TypedQuery other than body, specs and withBody",
                     call -> call.getTargetOwner().getFullName().equals("com.legend.TypedQuery")

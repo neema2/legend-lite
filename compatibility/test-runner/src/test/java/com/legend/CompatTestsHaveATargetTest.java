@@ -25,9 +25,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * test sources (tests.bzl's {@code COMPAT_TEST_SRCS} and {@code COMPAT_GUARD_SRCS}, and BUILD.bazel's inline
  * {@code srcs}); its build globs none of {@code src/test}. A file under {@code src/test/java} that no list names is
  * named here. The build files are read as text, their comments left out (the core's own reader,
- * {@link TaggedClassesHaveATargetTest#uncommented}). The test runner's tests are compiled by a glob
- * ({@code //test-runner:runner_tests_lib}) and the harness's by the targets that name their package, so neither can be
- * left out this way.
+ * {@link TaggedClassesHaveATargetTest#uncommented}). Not read here, a named gap (the final audit of step 9, 2026-12-01,
+ * S3): the test runner's tests, which {@code test-runner/runner_tests.bzl} lists by name (TEST_RUNNER_TEST_SRCS), and
+ * the harness's, which its targets glob by package.
  */
 @Tag("guardrail")
 class CompatTestsHaveATargetTest {

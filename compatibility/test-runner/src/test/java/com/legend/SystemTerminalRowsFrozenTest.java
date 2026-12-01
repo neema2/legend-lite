@@ -19,13 +19,17 @@ class SystemTerminalRowsFrozenTest extends TerminalRowsFrozenTest {
 
     private static final String MOVED = "moved from the core's TerminalRowsFrozenTest by step 9's S6, count 8, 2026-11-30: a path move";
 
-    /** The test runner's frozen row ({@value #MOVED}). */
+    /** The test runner's frozen rows ({@value #MOVED}): a constant, so the shrink-only check reads it (the final audit
+     *  of step 9, 2026-12-01, M1). */
+    static final Map<String, String> TERMINAL = Map.ofEntries(
+            // item 3's S8: assertError's "nothing was raised" text, Pure's semantics (the user's Q-B, 2026-11-22)
+            Map.entry("testexecutionplan/HostJudgment.java | No error was thrown | 1 | RULED", "Q-B, the user's ruling of"
+                    + " 2026-11-22 (\"Q-S8 okay\"): an assertError expecting legend-pure's unraised text passes, as upstream"));
+
     @Override
     Map<String, String> terminalRows() {
         Map<String, String> all = new HashMap<>(super.terminalRows());
-        // item 3's S8: assertError's "nothing was raised" text, Pure's semantics (the user's Q-B, 2026-11-22)
-        all.put("testexecutionplan/HostJudgment.java | No error was thrown | 1 | RULED", "Q-B, the user's ruling of"
-                    + " 2026-11-22 (\"Q-S8 okay\"): an assertError expecting legend-pure's unraised text passes, as upstream");
+        all.putAll(TERMINAL);
         return all;
     }
 

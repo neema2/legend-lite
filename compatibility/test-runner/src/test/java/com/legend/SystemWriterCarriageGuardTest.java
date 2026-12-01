@@ -31,6 +31,10 @@ class SystemWriterCarriageGuardTest extends WriterCarriageGuardTest {
         more.add(SourceFiles.file("compatibility/test-runner/src/main/java/com/legend/compat/ServiceTestRunner.java"));
         // legend-engine's PURE_TDSOBJECT writer, moved from result/ to the edge with its runner (D1.4, 2026-11-15)
         more.add(SourceFiles.file("compatibility/test-runner/src/main/java/com/legend/compat/TdsObjectsWriter.java"));
+        // the collector and its rows, scanned under the core's result/ and exec/ until they left for the test runner
+        // (step 9's S11): scanned where they stand (2026-12-01, the final audit of step 9, S1)
+        more.add(SourceFiles.file("test-runner/src/main/java/com/legend/testexec/Collector.java"));
+        more.add(SourceFiles.file("test-runner/src/main/java/com/legend/testexec/Rows.java"));
         return more;
     }
 }
