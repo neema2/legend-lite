@@ -75,6 +75,20 @@ final class ContextReading {
                 java.util.Set.of());
     }
 
+    /** The inline CSV test data {@code runtimeArg} carries, and nothing else of its context: {@link #read}'s
+     *  {@code csvSetups}, for a caller that asks only whether there is any ({@code ProgramFacts.of}, of every
+     *  statement of every body). One walk of the argument, where a whole context is ten (2026-11-29). */
+    List<ExecutionContext.CsvSetup> csvSetups(TypedSpec runtimeArg) {
+        if (runtimeArg instanceof TypedPackageableRef) {
+            return List.of();
+        }
+        scope(runtimeArg, java.util.Set.of());
+        scoped.add(runtimeArg);
+        List<ExecutionContext.CsvSetup> csv = new ArrayList<>();
+        collectSetups(runtimeArg, new ArrayList<>(), csv, null);
+        return csv;
+    }
+
     /** The connection's SQL post-processors (sqlQueryPostProcessors /
      * sqlQueryPostProcessorsConnectionAware hooks, MapperPostProcessor
      * postProcessors) as the frame's post-processor facts. */

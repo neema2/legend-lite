@@ -58,7 +58,8 @@ public final class CrossStoreGuard {
         // name (it rode the session connection before C3b -- legend-engine's connectionByElement at(0);
         // SEMANTICS_REGISTER S27)
         var conns = new TreeMap<String, String>();
-        var unbound = new TreeSet<String>();
+        // (in the touched stores' order, which is sorted: the refusal names them in one order)
+        var unbound = new java.util.ArrayList<String>();
         for (String store : touched) {
             java.util.List<String> bound = bindings.get(store);
             if (bound == null) {

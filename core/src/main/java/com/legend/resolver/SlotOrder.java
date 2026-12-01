@@ -66,39 +66,58 @@ final class SlotOrder {
         }
         List<TypedSpec> original = new ArrayList<>(topDown);
         java.util.Collections.reverse(original);   // bottom-up: chain order
-        Set<String> aliases = new LinkedHashSet<>();
+        // each step read ONCE: its alias, the sibling steps it must follow (one walk of its own condition, and
+        // mustFollow) and its place in the first-read order
+        int n = original.size();
+        List<String> names = new ArrayList<>(n);
         for (TypedSpec s : original) {
-            aliases.add(alias(s));
+            names.add(alias(s));
         }
-        List<TypedSpec> placed = new ArrayList<>();
+        Set<String> aliases = new LinkedHashSet<>(names);
+        int[] unmet = new int[n];
+        int[] rank = new int[n];
+        Map<String, List<Integer>> waitingOn = new java.util.HashMap<>();
+        for (int i = 0; i < n; i++) {
+            Set<String> deps = dependencies(original.get(i), aliases);
+            deps.addAll(mustFollow.getOrDefault(names.get(i), Set.of()));
+            deps.retainAll(aliases);
+            unmet[i] = deps.size();
+            for (String dep : deps) {
+                waitingOn.computeIfAbsent(dep, k -> new ArrayList<>()).add(i);
+            }
+            int r = order.indexOf(names.get(i));
+            rank[i] = r < 0 ? Integer.MAX_VALUE - 1 : r;
+        }
+        // a topological order: of the steps whose dependencies are all placed, the one the query reads first comes
+        // next (a step the order does not name after every one it names, in chain order); placing a step releases
+        // the steps that waited on its alias
+        java.util.PriorityQueue<Integer> ready = new java.util.PriorityQueue<>(
+                java.util.Comparator.<Integer>comparingInt(i -> rank[i]).thenComparingInt(i -> i));
+        for (int i = 0; i < n; i++) {
+            if (unmet[i] == 0) {
+                ready.add(i);
+            }
+        }
+        List<TypedSpec> placed = new ArrayList<>(n);
         Set<String> placedAliases = new LinkedHashSet<>();
-        List<TypedSpec> pending = new ArrayList<>(original);
-        while (!pending.isEmpty()) {
-            TypedSpec pick = null;
-            int pickRank = Integer.MAX_VALUE;
-            for (TypedSpec s : pending) {
-                Set<String> deps = dependencies(s, aliases);
-                deps.addAll(mustFollow.getOrDefault(alias(s), Set.of()));
-                deps.retainAll(aliases);
-                if (!placedAliases.containsAll(deps)) {
-                    continue;
-                }
-                int r = order.indexOf(alias(s));
-                int rr = r < 0 ? Integer.MAX_VALUE - 1 : r;
-                if (pick == null || rr < pickRank) {
-                    pick = s;
-                    pickRank = rr;
+        boolean moved = false;
+        while (!ready.isEmpty()) {
+            int pick = ready.poll();
+            moved |= pick != placed.size();
+            placed.add(original.get(pick));
+            if (placedAliases.add(names.get(pick))) {
+                for (int waiter : waitingOn.getOrDefault(names.get(pick), List.of())) {
+                    if (--unmet[waiter] == 0) {
+                        ready.add(waiter);
+                    }
                 }
             }
-            if (pick == null) {
-                throw new IllegalStateException("resolver bug: step dependencies form a cycle among "
-                        + aliases);
-            }
-            pending.remove(pick);
-            placed.add(pick);
-            placedAliases.add(alias(pick));
         }
-        if (placed.equals(original)) {
+        if (placed.size() < n) {
+            throw new IllegalStateException("resolver bug: step dependencies form a cycle among "
+                    + aliases);
+        }
+        if (!moved) {
             return pipeline;
         }
         // rebuild the chain over the base; each step's row = the left row
@@ -139,7 +158,7 @@ final class SlotOrder {
         return step instanceof TypedNavigate nv ? nv.source() : ((TypedJoinSlot) step).source();
     }
 
-    /** The sibling steps {@code step}'s own condition reads on its left row. */
+    /** The sibling steps {@code step}'s own condition reads on its left row: one walk of the condition. */
     private static Set<String> dependencies(TypedSpec step, Set<String> aliases) {
         TypedLambda cond = step instanceof TypedNavigate nv ? nv.predicate()
                 : ((TypedJoinSlot) step).condition();
@@ -148,18 +167,10 @@ final class SlotOrder {
             return deps;
         }
         String leftParam = cond.parameters().get(0);
-        String own = alias(step);
-        for (String other : aliases) {
-            if (other.equals(own)) {
-                continue;
-            }
-            for (TypedSpec b : cond.body()) {
-                if (Pipelines.referencesAliasOn(b, leftParam, Set.of(other))) {
-                    deps.add(other);
-                    break;
-                }
-            }
+        for (TypedSpec b : cond.body()) {
+            Pipelines.aliasesReadOn(b, leftParam, aliases, deps);
         }
+        deps.remove(alias(step));
         return deps;
     }
 }
