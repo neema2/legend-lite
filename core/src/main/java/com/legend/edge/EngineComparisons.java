@@ -9,7 +9,7 @@ import com.legend.compiler.spec.edition.Edition;
 /**
  * LEGEND-ENGINE'S DOOR TYPES A QUERY IN LEGEND-ENGINE'S EDITION (B3 step 5, the one equality; the user's ruling of
  * 2026-11-24, "Love it": strict typing is lite's alone). legend-engine sends a comparison to the database as written;
- * that meaning is the edition's own row ({@code compiler.spec.edition.EngineCrossTypes}, the door's comparison setting
+ * that meaning is the edition's own row ({@code compiler.spec.edition.EditionRules.crossTypes}, the door's comparison setting
  * until the one-edition program's E-2, 2026-12-01, which moved it there): the door hands the type-checker one value,
  * {@link Edition#ENGINE}, in the query and in every body the query reaches.
  */

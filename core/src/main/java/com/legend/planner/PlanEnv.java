@@ -200,8 +200,9 @@ public record PlanEnv(ModelContext ctx, @Nullable String runtimeFqn,
      */
     public void refuseAnothersEdition(com.legend.compiler.spec.SpecCompiler specs) {
         com.legend.compiler.spec.edition.Edition styles = edition().typedIn();
-        if (specs.edition() != styles) {
-            throw new IllegalStateException("a query typed in one door's edition (" + specs.edition()
+        com.legend.compiler.spec.edition.Edition typed = specs.edition();
+        if (typed != styles) {
+            throw new IllegalStateException("a query typed in one door's edition (" + typed
                     + ") is planned in another's style (" + styles + "): type it in the edition of the style it is"
                     + " planned in (TypedQuery.inEdition), as the door does");
         }

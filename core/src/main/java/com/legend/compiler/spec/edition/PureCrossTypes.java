@@ -11,26 +11,26 @@ import com.legend.compiler.spec.typed.TypedCrossTypeComparison;
 import com.legend.compiler.spec.typed.TypedSpec;
 
 /**
- * LEGEND-PURE'S COMPARISONS ACROSS TYPES, the {@link Edition#PURE} edition's answer to the comparison row of
- * {@link EditionRules#crossTypes} (B3 step 5, the one equality; the user's ruling of 2026-11-24, "Love it": strict typing
- * is lite's alone; the door's setting since the edition program's step 2b, 2026-11-26, moved here from the edge's
- * {@code PureComparisons} by the one-edition program's E-2, 2026-12-01). In legend-pure two values of different types are
+ * LEGEND-PURE'S COMPARISONS ACROSS TYPES, the {@link Edition#PURE} edition's answer to the comparison row of {@link
+ * EditionRules#crossTypes} (B3 step 5, the one equality; the user's ruling of 2026-11-24, "Love it": strict typing is
+ * lite's alone; the door's setting since the edition program's step 2b, 2026-11-26, moved here from the edge's {@code
+ * PureComparisons} by the one-edition program's E-2, 2026-12-01). In legend-pure two values of different types are
  * never equal ({@code 1 == 1.0} is false, as an enumeration is never its name), so in this edition an equality across
- * types is {@code false}, a membership across types finds nothing ({@code in} and {@code contains} false, {@code indexOf}
- * -1), and an ordering across types is the database's comparison (legend-pure orders numbers by value, as the database
- * does; a day against a date-time at one instant is the recorded exception: legend-pure orders the day first, the
- * database ties them). The types decide it: nothing is computed from a value. A side answered by its types alone is not
- * evaluated (legend-pure evaluates it, so a side that raises raises there).
+ * types is {@code false}, a membership across types finds nothing ({@code in} and {@code contains} false, {@code
+ * indexOf} -1), and an ordering across types is the database's comparison (legend-pure orders numbers by value, as the
+ * database does; a day against a date-time at one instant is the recorded exception: legend-pure orders the day first,
+ * the database ties them). The types decide it: nothing is computed from a value. A side answered by its types alone is
+ * not evaluated (legend-pure evaluates it, so a side that raises raises there).
  *
  * <p>In a body the query reaches it is legend-pure's answer too (the edition program's step 6; the user, 2026-11-27,
- * "yes we should measure and hopefully fix": until then the database's comparison, so
- * {@code same(a: Number, b: Number) {$a == $b}} answered true for {@code same(1, 1.0)} where both legend-pure runtimes
- * answer false, run 2026-11-26, {@code upstream-step6/answers.md} group D): a comparison of two declared types where the
- * body is typed, and one whose sides' types its caller gives once the functions the query reaches stand in it
- * ({@link #atTheCall}). A written literal is NOT read as the other side's type here: {@code amongWholes(1.0)} over
- * {@code $a->in([0, 1])} is false in legend-pure. One case keeps the database's comparison in a body: an equality both of
- * whose sides may be empty, which the query's form leaves as its marker (refused by name by legend-pure's door,
- * {@code edge.PureComparisons.asPures}) and a body cannot.
+ * "yes we should measure and hopefully fix": until then the database's comparison, so {@code same(a: Number, b: Number)
+ * {$a == $b}} answered true for {@code same(1, 1.0)} where both legend-pure runtimes answer false, run 2026-11-26,
+ * {@code upstream-step6/answers.md} group D): a comparison of two declared types where the body is typed, and one whose
+ * sides' types its caller gives once the functions the query reaches stand in it ({@link #atTheCall}). A written
+ * literal is NOT read as the other side's type here: {@code amongWholes(1.0)} over {@code $a->in([0, 1])} is false in
+ * legend-pure. One case keeps the database's comparison in a body: an equality both of whose sides may be empty, which
+ * the query's form leaves as its marker (refused by name by legend-pure's door, {@code edge.PureComparisons.asPures})
+ * and a body cannot.
  */
 final class PureCrossTypes implements CrossTypeRule {
 

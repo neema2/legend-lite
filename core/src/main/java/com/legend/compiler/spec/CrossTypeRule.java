@@ -21,7 +21,7 @@ import com.legend.compiler.spec.typed.TypedSpec;
  * <p>A door does not hand a setting: it hands its code's {@link com.legend.compiler.spec.edition.Edition}
  * ({@code TypedQuery.inEdition}), and the setting is that edition's row ({@code EditionRules.crossTypes}; the
  * one-edition program's E-2, 2026-12-01: until then each door handed a setting of its own, and the plan style an
- * edition naming it again, which the planner checked agreed). Which FUNCTION a comparison is in the edition (lite's, or
+ * edition naming it again, which the planner checks agree). Which FUNCTION a comparison is in the edition (lite's, or
  * legend-pure's or legend-engine's as written: step 6B's slice 7) is the edition's too
  * ({@code EditionRules.comparisonFunction}), so a setting says only what a comparison across types is.
  *
@@ -36,11 +36,12 @@ public interface CrossTypeRule {
 
     /** THE SETTING THAT CHECKS NOTHING: a comparison across types is the call as written, in the query and in every
      *  body. For a reading that is no compile check -- the planner's own account of a program (its facts, a nested
-     *  query's lineage), where the code was or will be checked by the door that admitted it -- and for an audience
-     *  that sends every comparison to the database as written. A compile check takes the door's own setting
-     *  ({@code Compiler.compileErrors}'s), never this by default (the edition program's step 4, 2026-11-26: until
-     *  that day a type-checker made for such a reading carried lite's setting, which read no body; once lite's
-     *  setting reads bodies, it would have refused a compatibility door's code from inside the planner). */
+     *  query's lineage), where the code was or will be checked by the door that admitted it -- and legend-engine's
+     *  edition's, which sends every comparison to the database as written ({@code EditionRules.crossTypes}). A compile
+     *  check takes the setting of the edition its door names ({@code Compiler.compileErrors}'s), never this by
+     *  default (the edition program's step 4, 2026-11-26: until that day a type-checker made for such a reading
+     *  carried lite's setting, which read no body; once lite's setting reads bodies, it would have refused a
+     *  compatibility door's code from inside the planner). */
     CrossTypeRule AS_WRITTEN = new CrossTypeRule() {
         @Override
         public TypedSpec inQuery(TypedCrossTypeComparison crossing) {

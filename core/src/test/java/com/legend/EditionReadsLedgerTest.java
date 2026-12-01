@@ -59,6 +59,11 @@ class EditionReadsLedgerTest {
             "com.legend.compiler.spec.edition.EditionRules",
             "com.legend.platform.Feature");
 
+    /** Members that hand out a carrier's value from a class that is no carrier itself: the spec compiler's edition
+     *  (the one-edition program's E-2, 2026-12-01; the independent review's should-fix of that day: a read of it after
+     *  the type-checker, the planner's check of the style's edition, went uncounted). "owner.member". */
+    private static final Set<String> CARRIER_MEMBERS = Set.of("com.legend.compiler.spec.SpecCompiler.edition");
+
     /** Every carrier: the named ones, and each facet and two-form kind the style hands out. */
     static Set<String> carriers() {
         Set<String> all = new LinkedHashSet<>(NAMED_CARRIERS);
@@ -197,7 +202,8 @@ class EditionReadsLedgerTest {
             }
             for (JavaAccess<?> access : c.getAccessesFromSelf()) {
                 JavaClass owner = access.getTargetOwner();
-                if (top(owner.getName()).equals(reader) || !carries(owner, carriers)) {
+                if (top(owner.getName()).equals(reader) || !carries(owner, carriers)
+                        && !CARRIER_MEMBERS.contains(owner.getName() + "." + access.getName())) {
                     continue;
                 }
                 counted.merge(shortName(reader) + " -> " + shortName(owner.getName()) + "." + access.getName(), 1,
