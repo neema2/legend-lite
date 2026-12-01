@@ -67,24 +67,28 @@ class EditionReadsLedgerTest {
         return all;
     }
 
-    /** "reader -> Carrier.member" -> its call sites, measured 2026-12-01 on {@code main} at {@code ffe5acf73}. */
+    /** "reader -> Carrier.member" -> its call sites, measured 2026-12-01 on {@code main} at {@code ffe5acf73}: 107
+     *  kinds of read, 150 call sites. 150 -> 139, E-2 (2026-12-01, the one value): gone, the doors' comparison settings
+     *  (EngineComparisons.RULE and PureComparisons.RULE, read 4 times; CrossTypeRule's Comparing, 2; the planner's
+     *  Edition.setting and CrossTypeRule.comparing, 2; the compiler's LiteCrossTypeRule.INSTANCE and AS_WRITTEN, 5), and
+     *  the 11 calls of the door's helpers (EngineComparisons.query and asTheDatabases), counted while those classes were
+     *  settings themselves; come, a door naming its code's edition (Edition.LITE, PURE or ENGINE, 12) and the planner's
+     *  check of the style's edition (Edition.typedIn, 1). 101 kinds. */
     private static final Map<String, Integer> CORE_READS = Map.ofEntries(
             // the doors at the core's front: the compiler's entries and the typed query
-            Map.entry("Compiler -> compiler.spec.CrossTypeRule.AS_WRITTEN", 1),
-            Map.entry("Compiler -> compiler.spec.LiteCrossTypeRule.INSTANCE", 4),
+            Map.entry("Compiler -> compiler.spec.edition.Edition.LITE", 4),
             Map.entry("Compiler -> database.PlanStyle.PRODUCT", 1),
             Map.entry("Compiler -> database.PlanStyle.dialect", 1),
             Map.entry("TypedQuery -> database.PlanStyle.PRODUCT", 3),
-            // the edge: the styles, the doors' comparison settings, legend-engine's feature flags
+            // the edge: the styles, the doors' editions, legend-engine's feature flags
             Map.entry("edge.EdgePureOnlyTexts -> lowering.DateTimeTexts.dateTimeText", 2),
-            Map.entry("edge.EngineComparisons -> compiler.spec.CrossTypeRule$Comparing.BY_WRITTEN_FORM_IN_PLACE", 1),
+            Map.entry("edge.EngineComparisons -> compiler.spec.edition.Edition.ENGINE", 3),
             Map.entry("edge.EnginePlans -> platform.Feature.PUSH_DOWN_ENUM_TRANSFORM", 3),
-            Map.entry("edge.EngineTable -> edge.EngineComparisons.RULE", 1),
+            Map.entry("edge.EngineTable -> compiler.spec.edition.Edition.ENGINE", 1),
             Map.entry("edge.EngineTable -> platform.Feature.CORRECT_SQL_SUBSTRING_INDEXING", 2),
-            Map.entry("edge.HostAnswers -> edge.EngineComparisons.query", 1),
-            Map.entry("edge.ModelInput -> edge.EngineComparisons.RULE", 2),
-            Map.entry("edge.PureComparisons -> compiler.spec.CrossTypeRule$Comparing.BY_WRITTEN_FORM", 1),
-            Map.entry("edge.PureTable -> edge.PureComparisons.RULE", 1),
+            Map.entry("edge.ModelInput -> compiler.spec.edition.Edition.ENGINE", 2),
+            Map.entry("edge.PureComparisons -> compiler.spec.edition.Edition.PURE", 1),
+            Map.entry("edge.PureTable -> compiler.spec.edition.Edition.PURE", 1),
             Map.entry("edge.PureText -> database.PlanStyle.answers", 1),
             Map.entry("edge.PureText -> database.PlanStyle.dialect", 2),
             Map.entry("edge.PureText -> database.PlanStyle.facet", 4),
@@ -102,9 +106,6 @@ class EditionReadsLedgerTest {
             Map.entry("edge.PureText -> edge.PureListTexts.INSTANCE", 1),
             Map.entry("edge.PureText -> edge.PureTable.DOOR", 1),
             Map.entry("edge.PureText -> sql.dialect.ProductDatabaseSettings.INSTANCE", 1),
-            Map.entry("edge.PureV1Routes -> edge.EngineComparisons.asTheDatabases", 1),
-            Map.entry("edge.PureV1Routes -> edge.EngineComparisons.query", 5),
-            Map.entry("edge.TestDataRoutes -> edge.EngineComparisons.query", 4),
             Map.entry("edge.TestDataRoutes -> testdatagen.LitePrinting.INSTANCE", 1),
             Map.entry("edge.TestDataRoutes -> testdatagen.TestDataPlanner$Printing.checkTree", 1),
             Map.entry("edge.TestDataRoutes -> testdatagen.TestDataPlanner$Printing.headerName", 1),
@@ -126,7 +127,6 @@ class EditionReadsLedgerTest {
             Map.entry("planner.PlanAllocations -> planner.ActivityTexts.activitySql", 1),
             Map.entry("planner.PlanAllocations -> planner.RoutedQueries.routingActivity", 1),
             Map.entry("planner.PlanAllocations -> planner.UpstreamPlans.planRows", 1),
-            Map.entry("planner.PlanEnv -> compiler.spec.CrossTypeRule.comparing", 1),
             Map.entry("planner.PlanEnv -> database.PlanStyle.dialect", 1),
             Map.entry("planner.PlanEnv -> database.PlanStyle.facet", 1),
             Map.entry("planner.PlanEnv -> database.PlanStyle.traceCell", 1),
@@ -134,8 +134,8 @@ class EditionReadsLedgerTest {
             Map.entry("planner.PlanEnv -> lowering.ProductListTexts.INSTANCE", 1),
             Map.entry("planner.PlanEnv -> lowering.ProductLoweringForms.INSTANCE", 1),
             Map.entry("planner.PlanEnv -> planner.Edition.rowsByDatabase", 1),
-            Map.entry("planner.PlanEnv -> planner.Edition.setting", 1),
             Map.entry("planner.PlanEnv -> planner.Edition.table", 2),
+            Map.entry("planner.PlanEnv -> planner.Edition.typedIn", 1),
             Map.entry("planner.PlanEnv -> planner.LiteEdition.INSTANCE", 1),
             Map.entry("planner.PlanMaker -> database.PlanStyle.PRODUCT", 3),
             Map.entry("planner.PlanMaker -> database.PlanStyle.dialect", 1),

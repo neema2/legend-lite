@@ -76,8 +76,11 @@ class CoreContractLedgerTest {
      *  NativeFn.Handle#fqn, and the protocol nodes it builds, AppliedProperty, KeyExpression, NewInstance and its
      *  KeyBinding; 8). A rise of a shrink-only pin, moved on the user's word (2026-12-01: "You can move the contract
      *  count yes"): part B's reaches were written before the contract was pinned (step 9 landed first), and each goes
-     *  through an entry of the core's named contract when it is made (the public-API proposal above). */
-    static final int CONTRACT_MEMBERS = 1361;
+     *  through an entry of the core's named contract when it is made (the public-API proposal above).
+     *  1,361 -> 1,360 (2026-12-01, the one-edition program's E-2; a shrink): the test planner's reading with no compile
+     *  check (testplan.ProgramFacts) reached the spec compiler's constructor with a comparison setting and
+     *  CrossTypeRule#AS_WRITTEN; it reaches SpecCompiler#unchecked alone, a door hands an edition and never a setting. */
+    static final int CONTRACT_MEMBERS = 1360;
 
     /** Count 5's public face: the core's test-only units the test runner and compatibility call directly. Measured
      *  2026-11-30, as above: 240 (of 442 test-only units in all: the count 5 research's 769, less the collector's and
