@@ -5,10 +5,16 @@ package com.legend.executionplan;
 
 import com.legend.executionplan.ExecutionPlan.Precision;
 import com.legend.executionplan.ExecutionPlan.TdsResult.Shape;
+import com.legend.sql.NameQuoting;
+import com.legend.sql.SqlDdl;
+import com.legend.sql.SqlExpr;
+import com.legend.sql.SqlSelect;
+import com.legend.sql.SqlSource;
 import com.legend.sql.SqlType;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -25,6 +31,27 @@ class ColumnFactsTest {
 
     private static Precision fact(String type, SqlType slot, Shape shape) {
         return ColumnFacts.precision(type, slot, shape);
+    }
+
+    @Test
+    void aTableQualifiedStarReadsItsOwnSide_whenBothSidesHoldTheColumn() {
+        // step 8's burn-down G15 (2026-12-01): `t1.*` in a join read the join's first side by the column's name
+        SqlDdl.ColumnType left = new SqlDdl.ColumnType.Plain(SqlDdl.ColumnType.Kind.INTEGER);
+        SqlDdl.ColumnType right = new SqlDdl.ColumnType.Sized("VARCHAR", 20);
+        SqlSource t0 = new SqlSource.Table("A", "t0", List.of(), false, Map.of("ID", left), NameQuoting.BARE);
+        SqlSource t1 = new SqlSource.Table("B", "t1", List.of(), false, Map.of("ID", right), NameQuoting.BARE);
+        SqlSource join = new SqlSource.Join(t0, t1, SqlSource.Join.Kind.CROSS, null);
+        assertEquals(right, ColumnFacts.stored(starsOf(join, "t1"), "ID", Map.of()));
+        assertEquals(left, ColumnFacts.stored(starsOf(join, "t0"), "ID", Map.of()));
+        assertEquals(right, ColumnFacts.stored(starsOf(join, "t1", "t0"), "ID", Map.of()));
+    }
+
+    private static SqlSelect starsOf(SqlSource from, String... tables) {
+        List<SqlSelect.Projection> stars = new java.util.ArrayList<>();
+        for (String t : tables) {
+            stars.add(new SqlSelect.Projection(new SqlExpr.Star(t), null, null));
+        }
+        return new SqlSelect(stars, false, from, null, List.of(), null, null, List.of(), null, null, List.of());
     }
 
     @Test
