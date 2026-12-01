@@ -4,6 +4,7 @@
 package com.legend.compat;
 
 import com.legend.executionplan.ExecutionPlan;
+import com.legend.testexecutionplan.TestPlan;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -129,5 +130,25 @@ class PrintedSidesTest {
         // a separator of more than one character
         assertEquals(List.of("b", "a"), PrintedSides.tiesAsTheGolden(List.of("a", "b"), new int[] {0, 0},
                 new PrintedSides.Ties(List.of("last"), null, "b, a"), ", "));
+    }
+
+    @Test
+    @DisplayName("a printed side answers one column, value, of the type its print answers -- a String, its lines, an"
+            + " Integer or a Boolean -- the one mapping the planned shape and the run's print both read (the burn-down"
+            + " list's G8)")
+    void aPrintedSideAnswersOneColumnOfItsPrintsType() {
+        TestPlan.Side operand = new TestPlan.Side.FusedCell(0, 0, List.of(column("last")));
+        PrintedSides.Print print = new PrintedSides.Print(com.legend.edge.PureRelationTextWriter.Form.TO_STRING, false,
+                false, List.of(), null, null, List.of(), List.of(), null);
+        java.util.Map<TestPlan.Side.Printed.Answers, String> expected = java.util.Map.of(
+                TestPlan.Side.Printed.Answers.TEXT, "value String [1]",
+                TestPlan.Side.Printed.Answers.LINES, "value String [*]",
+                TestPlan.Side.Printed.Answers.INTEGER, "value Integer [1]",
+                TestPlan.Side.Printed.Answers.BOOLEAN, "value Boolean [1]");
+        for (TestPlan.Side.Printed.Answers answers : TestPlan.Side.Printed.Answers.values()) {
+            ExecutionPlan.Column value = new TestPlan.Side.Printed(operand, answers, false, print).value();
+            assertEquals(expected.get(answers), value.name() + " " + value.type() + " " + value.multiplicity().text(),
+                    answers.toString());
+        }
     }
 }

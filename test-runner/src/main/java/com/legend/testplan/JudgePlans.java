@@ -208,13 +208,36 @@ public final class JudgePlans {
      * hand them to the runner as one verdict's base and take each back by position ({@link HostSides});
      * {@link #evalSide} plans, runs and shapes one side in place for the two shapes one pass cannot plan (the
      * quantified unroll, the two-branch if; the user's ruling of 2026-10-30, S4's) and the engine-text asserts (S2i).
+     * A side a door took a print off ({@link TestPlan.Side.Printed}) is of the {@code kind} its shape is, VALUES (the
+     * text, its lines, or the Integer or Boolean the print answers), and holds its {@code operand}'s planned side, the
+     * statement it reads ({@link #read}); every other side holds none (until the burn-down list of step 8's G8 a
+     * printed side kept its operand's kind, TABULAR for a table, where its shape was VALUES).
      */
     public record PlannedSide(TestPlan.Side side, Kind kind, BodyDriver.@com.legend.base.Nullable WrappedSide wrapped,
             @com.legend.base.Nullable TypedSide answered, @com.legend.base.Nullable TypedSpec root,
-            Type.@com.legend.base.Nullable RelationType schema) {
+            Type.@com.legend.base.Nullable RelationType schema, @com.legend.base.Nullable PlannedSide operand) {
+
+        public PlannedSide {
+            if ((operand != null) != side instanceof TestPlan.Side.Printed || operand != null && kind != Kind.VALUES) {
+                throw new IllegalStateException("a printed side, and it alone, holds its operand's planned side, and"
+                        + " is of the VALUES its print answers");
+            }
+        }
+
+        /** A side no print was taken off. */
+        PlannedSide(TestPlan.Side side, Kind kind, BodyDriver.@com.legend.base.Nullable WrappedSide wrapped,
+                @com.legend.base.Nullable TypedSide answered, @com.legend.base.Nullable TypedSpec root,
+                Type.@com.legend.base.Nullable RelationType schema) {
+            this(side, kind, wrapped, answered, root, schema, null);
+        }
 
         BodyDriver.WrappedSide wrappedSide() {
             return java.util.Objects.requireNonNull(wrapped, "a planned side with no plan: a constant");
+        }
+
+        /** The side as the statement it reads is planned: a printed side's operand, any other side itself. */
+        PlannedSide read() {
+            return operand != null ? operand : this;
         }
     }
 
@@ -251,8 +274,9 @@ public final class JudgePlans {
             }
             // a print of one value: an operand that holds none leaves the side empty where one value is declared
             boolean oneValue = p.kind() == Kind.VALUES && !printed.operand().info().multiplicity().isMany();
-            return new PlannedSide(new TestPlan.Side.Printed(p.side(), kind, oneValue, print), p.kind(), p.wrapped(),
-                    p.answered(), p.root(), p.schema());
+            // the side is the value the print answers; the statement it reads, its operand's (G8)
+            return new PlannedSide(new TestPlan.Side.Printed(p.side(), kind, oneValue, print), Kind.VALUES,
+                    p.wrapped(), null, p.root(), null, p);
         }
         BodyDriver.PlannedValue pv = BodyDriver.planHostSide(value, letPrefix, specs, env, identity, fold, hook);
         BodyDriver.WrappedSide side = pv.side();
@@ -304,15 +328,13 @@ public final class JudgePlans {
     static com.legend.testexecutionplan.SideShape shapeOf(PlannedSide p, com.legend.database.PlanStyle style) {
         if (p.side() instanceof TestPlan.Side.Printed printed) {
             // the side the judge is handed is the value the print answers: one String, Integer or Boolean, or the
-            // text's lines (the run hands it the edge's print of the operand's rows, TestRunner.printed)
-            boolean lines = printed.answers() == TestPlan.Side.Printed.Answers.LINES;
-            String type = switch (printed.answers()) {
-                case TEXT, LINES -> "String";
-                case INTEGER -> "Integer";
-                case BOOLEAN -> "Boolean";
-            };
-            return new com.legend.testexecutionplan.SideShape(com.legend.testexecutionplan.SideShape.Kind.VALUES, type,
-                    List.of(), List.of(), false, !lines, lines ? 0 : 1, lines ? "[*]" : "[1]", false, false, false);
+            // text's lines, as its one column states them (the run hands it the edge's print of the operand's rows
+            // under that column, TestRunner.printed)
+            ExecutionPlan.Column value = printed.value();
+            Integer upper = value.multiplicity().upper();
+            return new com.legend.testexecutionplan.SideShape(com.legend.testexecutionplan.SideShape.Kind.VALUES,
+                    value.type(), List.of(), List.of(), false, upper != null && upper <= 1,
+                    value.multiplicity().lower(), value.multiplicity().text(), false, false, false);
         }
         return switch (p.kind()) {
             case CONSTANT -> {

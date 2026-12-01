@@ -155,16 +155,17 @@ final class HostSideBatching {
         Map<Integer, Fused> own = new LinkedHashMap<>();
         for (int k = 0; k < base.size() && k < planned.size(); k++) {
             JudgePlans.PlannedSide side = planned.get(k);
-            BodyDriver.@Nullable WrappedSide w = side.wrapped();
+            // the statement the side reads, as it is planned: a printed side's operand's (G8)
+            JudgePlans.PlannedSide read = side.read();
+            BodyDriver.@Nullable WrappedSide w = read.wrapped();
             TestPlan.Side.@Nullable Printed printed = side.side() instanceof TestPlan.Side.Printed pr ? pr : null;
-            TestPlan.Side read = printed == null ? side.side() : printed.operand();
-            if (side.side() != base.get(k) || w == null || !(read instanceof TestPlan.Side.Rows rows)
+            if (side.side() != base.get(k) || w == null || !(read.side() instanceof TestPlan.Side.Rows rows)
                     || !w.storeFree() && !w.target().equals(env.target())) {
                 continue;
             }
-            List<com.legend.compiler.element.type.Type.RelationType.Column> typed = switch (side.kind()) {
+            List<com.legend.compiler.element.type.Type.RelationType.Column> typed = switch (read.kind()) {
                 case VALUES -> com.legend.lowering.TypedRows.schema(w.shapeInfo()).columns();
-                case TABULAR -> side.schema() == null ? null : side.schema().columns();
+                case TABULAR -> read.schema() == null ? null : read.schema().columns();
                 default -> null;
             };
             List<ExecutionPlan.Column> columns = rows.result().columns();

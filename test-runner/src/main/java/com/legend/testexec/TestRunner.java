@@ -380,16 +380,7 @@ public final class TestRunner {
          *  value is declared, and the shaping and the judge answer it as they answer any (a refusal by its record, or
          *  an assert that does not hold). */
         private Rows printed(TestPlan.Side.Printed side, Rows operand) {
-            boolean lines = side.answers() == TestPlan.Side.Printed.Answers.LINES;
-            String type = switch (side.answers()) {
-                case TEXT, LINES -> "String";
-                case INTEGER -> "Integer";
-                case BOOLEAN -> "Boolean";
-            };
-            List<com.legend.executionplan.ExecutionPlan.Column> value = List.of(
-                    new com.legend.executionplan.ExecutionPlan.Column("value", type,
-                            new com.legend.executionplan.ExecutionPlan.Multiplicity(lines ? 0 : 1,
-                                    lines ? null : Integer.valueOf(1)), null, null, null));
+            List<com.legend.executionplan.ExecutionPlan.Column> value = List.of(side.value());
             List<List<Object>> fetched = operand.rows();
             if (side.oneValue() && (fetched.isEmpty() || fetched.get(0).get(0) == null)) {
                 return new Rows(value, List.of());
