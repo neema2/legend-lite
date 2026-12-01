@@ -929,7 +929,7 @@ public class BigQuery extends AnsiSqlRenderer {
         if (scalarNull) {
             // a value carried as text (a temporal or a decimal text) is a STRING whatever its label names
             SqlType.Scalar t = p.expr() instanceof SqlExpr.Cast c ? (SqlType.Scalar) c.target()
-                    : (SqlType.Scalar) out.type();
+                    : (SqlType.Scalar) java.util.Objects.requireNonNull(out, "a scalar NULL's label").type();
             writer.append("CAST(NULL AS ").append(t == SqlType.Scalar.DECIMAL_TEXT ? "STRING" : bqType(t)).append(")");
             String alias = p.alias();
             String label = alias != null ? aliasIdent(alias) : implicitLabel(p);
