@@ -333,12 +333,14 @@ final class Typer {
 
     private TypedSpec doorsOwn(TypedSpec call, com.legend.compiler.spec.edition.Edition in) {
         if (!(call instanceof com.legend.compiler.spec.typed.TypedNativeCall c)
-                || c.callee().definition() == null
-                || !com.legend.builtin.Comparisons.readByADoor(c.callee().id())) {
+                || c.callee().definition() == null) {
             return call;
         }
-        com.legend.model.FunctionId door = com.legend.compiler.spec.edition.EditionRules.comparisonFunction(in,
-                c.callee().id());
+        // SPIKE (2026-12-01): a function whose meaning differs by edition is its edition's own function, chosen here
+        // as a comparison is
+        com.legend.model.FunctionId door = com.legend.builtin.Comparisons.readByADoor(c.callee().id())
+                ? com.legend.compiler.spec.edition.EditionRules.comparisonFunction(in, c.callee().id())
+                : com.legend.compiler.spec.edition.EditionRules.calledFunction(in, c.callee().id());
         if (door == null) {
             return call;
         }

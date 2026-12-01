@@ -700,6 +700,10 @@ public final class Pure {
         public static final String LESS_THAN_EQUAL_AS_WRITTEN = PKG + "lessThanEqualAsWritten";
         public static final String GREATER_THAN_AS_WRITTEN = PKG + "greaterThanAsWritten";
         public static final String GREATER_THAN_EQUAL_AS_WRITTEN = PKG + "greaterThanEqualAsWritten";
+        /** SPIKE (the one-edition program, 2026-12-01): legend-engine's {@code substring}, which the type-checker
+         *  writes in the engine edition -- the database's SUBSTRING where the call runs inside a store query, Pure's
+         *  outside one (the planner's mark, {@code TypedNativeCall.outsideStore}). */
+        public static final String SUBSTRING_IN_PLACE = PKG + "substringInPlace";
 
         private Lite() {
         }
@@ -728,6 +732,7 @@ public final class Pure {
         java.util.Set<String> own = new java.util.LinkedHashSet<>(
                 List.of(Lite.TYPE_RAISE, Lite.CELL_TEXT, Lite.ASSERT_RAISE));
         own.addAll(DOORS_COMPARISONS);
+        own.add(Lite.SUBSTRING_IN_PLACE);
         return java.util.Collections.unmodifiableSet(own);
     }
 
@@ -1110,6 +1115,8 @@ public final class Pure {
     public static final NativeFunctionDefinition LESS_THAN_EQUAL_AS_WRITTEN__ANY_0_1__ANY_0_1 = signature("native function meta::legend::lite::lessThanEqualAsWritten(left:meta::pure::metamodel::type::Any[0..1], right:meta::pure::metamodel::type::Any[0..1]):meta::pure::metamodel::type::Boolean[1];");
     public static final NativeFunctionDefinition GREATER_THAN_AS_WRITTEN__ANY_0_1__ANY_0_1 = signature("native function meta::legend::lite::greaterThanAsWritten(left:meta::pure::metamodel::type::Any[0..1], right:meta::pure::metamodel::type::Any[0..1]):meta::pure::metamodel::type::Boolean[1];");
     public static final NativeFunctionDefinition GREATER_THAN_EQUAL_AS_WRITTEN__ANY_0_1__ANY_0_1 = signature("native function meta::legend::lite::greaterThanEqualAsWritten(left:meta::pure::metamodel::type::Any[0..1], right:meta::pure::metamodel::type::Any[0..1]):meta::pure::metamodel::type::Boolean[1];");
+    public static final NativeFunctionDefinition SUBSTRING_IN_PLACE__STRING_1__INTEGER_1 = signature("native function meta::legend::lite::substringInPlace(str:meta::pure::metamodel::type::String[1], start:meta::pure::metamodel::type::Integer[1]):meta::pure::metamodel::type::String[1];");
+    public static final NativeFunctionDefinition SUBSTRING_IN_PLACE__STRING_1__INTEGER_1__INTEGER_1 = signature("native function meta::legend::lite::substringInPlace(str:meta::pure::metamodel::type::String[1], start:meta::pure::metamodel::type::Integer[1], end:meta::pure::metamodel::type::Integer[1]):meta::pure::metamodel::type::String[1];");
     /** The engine id of every overload of the compiler's own natives ({@link #COMPILER_OWN}), each to its function's
      *  name -- a lookup table only, beside the declarations it is read off ({@code SignatureMangle.mangle}): the name
      *  resolver refuses a call or a reference by a signature id by it, never by cutting the user's name
@@ -1120,6 +1127,7 @@ public final class Pure {
         java.util.Map<String, String> ids = new java.util.LinkedHashMap<>();
         for (NativeFunctionDefinition own : List.of(TYPE_RAISE__STRING_1__STRING_1__STRING_1, CELL_TEXT__STRING_0_1,
                 ASSERT_RAISE__STRING_1,
+                SUBSTRING_IN_PLACE__STRING_1__INTEGER_1, SUBSTRING_IN_PLACE__STRING_1__INTEGER_1__INTEGER_1,
                 // the doors' comparisons, every overload (step 6B, slice 7)
                 EQUAL_AS_WRITTEN__ANY_MANY__ANY_MANY, EQUAL_AS_WRITTEN_IN_PLACE__ANY_MANY__ANY_MANY,
                 EQ_AS_WRITTEN__ANY_1__ANY_1, CONTAINS_AS_WRITTEN__ANY_MANY__ANY_1,
@@ -2803,6 +2811,7 @@ public final class Pure {
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_ROUTE = com.legend.model.FunctionId.ofAll(ROUTE__C_MANY__RELATION_1__FUNCTION_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_SOURCE_URL = com.legend.model.FunctionId.ofAll(SOURCE_URL__STRING_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_SQL_POSITION = com.legend.model.FunctionId.ofAll(SQL_POSITION__STRING_1__STRING_1);
+    public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_SUBSTRING_IN_PLACE = com.legend.model.FunctionId.ofAll(SUBSTRING_IN_PLACE__STRING_1__INTEGER_1, SUBSTRING_IN_PLACE__STRING_1__INTEGER_1__INTEGER_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_SQL_SUBSTRING = com.legend.model.FunctionId.ofAll(SQL_SUBSTRING__STRING_1__INTEGER_1, SQL_SUBSTRING__STRING_1__INTEGER_1__INTEGER_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_SQL_TRIM = com.legend.model.FunctionId.ofAll(SQL_TRIM__STRING_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_STAGE = com.legend.model.FunctionId.ofAll(STAGE__RELATION_1);
