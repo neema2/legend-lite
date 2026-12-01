@@ -373,8 +373,11 @@ public final class PrintedRelations {
         TypedSpec source = com.legend.compiler.spec.typed.Lets.bound(c.args().get(0), lets);
         List<TypedSpec> elements = source instanceof com.legend.compiler.spec.typed.TypedCollection list
                 ? list.elements() : List.of(source);
-        if (elements.isEmpty() || elements.stream().anyMatch(com.legend.compiler.spec.typed.TypedCollection.class::isInstance)) {
-            // (a nested list flattens: its positions are not its elements')
+        if (elements.isEmpty() || elements.stream().anyMatch(el -> el instanceof com.legend.compiler.spec.typed.TypedCollection
+                || !exactlyOne(el))) {
+            // (a nested list flattens: its positions are not its elements'; nor are they where an element may hold
+            // none or several values, a let-bound list or a filter's -- the compiler folds a pick only from a list of
+            // single values, LiteralUnroll.spelledList; the round-2 audit, S1, 2026-12-01)
             return n;
         }
         com.legend.model.FunctionId id = c.callee().id();
@@ -391,6 +394,12 @@ public final class PrintedRelations {
             return picked(elements.get(k.big().intValue()), lets);
         }
         return n;
+    }
+
+    /** Whether {@code e} holds exactly one value by its type ({@code [1]}). */
+    private static boolean exactlyOne(TypedSpec e) {
+        return e.info().multiplicity() instanceof com.legend.compiler.element.type.Multiplicity.Bounded b
+                && b.lower() == 1 && b.upper() != null && b.upper() == 1;
     }
 
     /** Whether a date the program SPELLED may be {@code e}'s value when the lowering reads it. The compiler folds
@@ -738,8 +747,11 @@ public final class PrintedRelations {
                     // spelled list (step 8's round 2, R1 (c), 2026-12-01: until then the constant the lowering wrote in
                     // SQL, edge.EdgeDateTimeTexts, the two-door proof's form:DateTimeTexts)
                     if (picked(operand, lets) instanceof com.legend.compiler.spec.typed.TypedCDate date) {
+                        // ...the zone written after a minute alone, as legend-pure's DateFormat.append does (an
+                        // hour-only DateTime prints with none; the round-2 audit, S2)
+                        String written = date.value().canonicalText();
                         return new Printed(operand, PureRelationTextWriter.Form.VALUE,
-                                date.value().canonicalText() + "+0000");
+                                written.indexOf(':') >= 0 ? written + "+0000" : written);
                     }
                     TypedSpec bound = com.legend.compiler.spec.typed.Lets.bound(operand, lets);
                     if ((bound instanceof TypedNativeCall || bound instanceof com.legend.compiler.spec.typed.TypedCast)

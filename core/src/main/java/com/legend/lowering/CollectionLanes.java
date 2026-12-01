@@ -320,6 +320,9 @@ final class CollectionLanes {
             return true;
         }
         return switch (list) {
+            // a cast and a filter keep a list's slots, as buildsEmptySlots reads them (the round-2 audit, S4)
+            case com.legend.compiler.spec.typed.TypedCast c -> carriesEmptySlots(c.source());
+            case com.legend.compiler.spec.typed.TypedFilter f -> optionalOne(f.source()) || carriesEmptySlots(f.source());
             case com.legend.compiler.spec.typed.TypedLimit t -> carriesEmptySlots(t.source());
             case com.legend.compiler.spec.typed.TypedDrop d -> carriesEmptySlots(d.source());
             case com.legend.compiler.spec.typed.TypedSlice sl -> carriesEmptySlots(sl.source());

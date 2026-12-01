@@ -47,6 +47,16 @@ class EmptySlotsTest {
                 {SLOTS + "->drop(1)->makeString(',')", "c"},
                 {SLOTS + "->slice(0, 2)->makeString(',')", "a,c"},
                 {"[1, 2, 3]->map(i | if($i == 2, |[], |$i))->makeString(',')", "1,3"},
+                // through a cast, a sortBy, a limit, a distinct, a concatenation with the slots on the right (the
+                // round-2 audit, S4 and its missing tests)
+                {SLOTS + "->reverse()->cast(@String)->take(2)->makeString(',')", "c,a"},
+                {SLOTS + "->sortBy(s | $s)->makeString(',')", "a,c"},
+                {SLOTS + "->limit(2)->makeString(',')", "a,c"},
+                {SLOTS + "->distinct()->makeString(',')", "a,c"},
+                {"['d']->concatenate(" + SLOTS + ")->makeString(',')", "d,a,c"},
+                // a map over such a list, and its emptiness
+                {SLOTS + "->sort()->map(s | $s + '!')->makeString(',')", "a!,c!"},
+                {"['b']->map(s | if($s == 'b', |[], |$s))->sort()->isEmpty()->toString()", "true"},
         };
         try (Connection c = backend.open()) {
             for (String[] k : cases) {

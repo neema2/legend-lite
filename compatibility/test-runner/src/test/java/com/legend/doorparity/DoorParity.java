@@ -113,9 +113,19 @@ public final class DoorParity {
         return ids;
     }
 
-    /** {@code text} with each content id masked. */
+    /** {@code text} with each content id masked by the order it is first seen ({@code fn:#1}, {@code fn:#2}), so two
+     *  plans that name their bodies alike compare equal and one that merges two bodies' ids into one does not (the
+     *  round-2 audit, 2026-12-01: one mask for every id hid that). */
     static String masked(String text) {
-        return CONTENT_ID.matcher(text).replaceAll("fn:<content id>");
+        java.util.Map<String, String> seen = new java.util.LinkedHashMap<>();
+        java.util.regex.Matcher m = CONTENT_ID.matcher(text);
+        StringBuilder out = new StringBuilder();
+        while (m.find()) {
+            String id = seen.computeIfAbsent(m.group(), k -> "fn:#" + (seen.size() + 1));
+            m.appendReplacement(out, java.util.regex.Matcher.quoteReplacement(id));
+        }
+        m.appendTail(out);
+        return out.toString();
     }
 
     /** A body's verdict. */

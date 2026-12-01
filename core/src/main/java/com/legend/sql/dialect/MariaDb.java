@@ -453,8 +453,9 @@ public class MariaDb extends AnsiSqlRenderer {
         // count of the first side's rows)
         SqlSource.Join join = s.from() instanceof SqlSource.Join j && j.left() instanceof SqlSource.Subselect ? j : null;
         SqlSource read = join != null ? join.left() : s.from();
-        if (!(read instanceof SqlSource.Subselect sub) || s.projections().stream().noneMatch(
-                p -> arrivalNumber(p.expr()))) {
+        if (!(read instanceof SqlSource.Subselect sub) || s.distinct() || !s.groupBy().isEmpty() || s.having() != null
+                || s.projections().stream().noneMatch(p -> arrivalNumber(p.expr()))) {
+            // (a grouped select's window would read a position its groups consumed: left as written)
             return s;
         }
         SqlSelect.SortKey by;
@@ -470,7 +471,10 @@ public class MariaDb extends AnsiSqlRenderer {
                 SqlSelect b = (SqlSelect) u.branches().get(i);
                 List<SqlSelect.Projection> ps = new ArrayList<>(b.projections());
                 ps.add(new SqlSelect.Projection(new SqlExpr.IntLit(i + 1), POSITION, posOut));
-                branches.add(b.withProjections(ps));
+                List<com.legend.sql.OutputCol> bOuts = new ArrayList<>(b.outputs());
+                bOuts.add(posOut);
+                branches.add(new SqlSelect(ps, b.distinct(), b.from(), b.where(), b.groupBy(), b.having(), b.qualify(),
+                        b.orderBy(), b.limit(), b.offset(), bOuts));
             }
             List<com.legend.sql.OutputCol> outs = new ArrayList<>(u.outputs());
             outs.add(posOut);
