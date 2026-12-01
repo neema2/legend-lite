@@ -38,7 +38,7 @@ final class PctPlanRoute {
      *  The edge golden net's recorder writes it, so its normalizer keeps the rows' order across distinct keys
      *  (S0 of the presentation program, docs/records/presentation-program-design-2026-11-18.md §4 (d)); it is a fact
      *  of the plan, read here, never an ordering this module does. */
-    record Answer(ExecutionPlan.TdsResult.Shape shape, PlanRunner.Rows rows, ExprType resultType,
+    record Answer(ExecutionPlan.TdsResult.Shape shape, com.legend.testexec.Rows rows, ExprType resultType,
             @com.legend.base.Nullable String engineJson, java.util.@com.legend.base.Nullable List<String> order) {
     }
 
@@ -135,7 +135,7 @@ final class PctPlanRoute {
         // the user, 2026-11-07: "our tests should use the option")
         TypedQuery typed = Compiler.query(Compiler.compileModel(PctBackend.withStorelessRuntime(model)), expression)
                 .withOptions(java.util.Set.of(com.legend.platform.PlanOption.DETERMINISTIC_AS_OF));
-        com.legend.result.Collector collector = new com.legend.result.Collector();
+        com.legend.testexec.Collector collector = new com.legend.testexec.Collector();
         java.io.StringWriter json = new java.io.StringWriter();
         // THE AUDIENCE, one of three (audience, above): legend-pure's by default, legend-engine's under
         // -Dpct.audience=engine (the ENGINE lane, H7), lite's own rules under -Dpct.channela.rules=LITE (the LITE-PCT
@@ -161,24 +161,35 @@ final class PctPlanRoute {
         // printed in Java from the relation's typed rows (edge.PrintedRelations, edge.PureRelationText) -- lite's own
         // rules keep the run's answer (lite's route prints a relation in the database, B2b's S5). Since the edition
         // program's step 8 (2026-11-26; tenet 1 as amended 2026-11-25) legend-pure's audience has a last step's print of
-        // a value lifted too -- a Float's toString, legend-pure's print in Java (edge.PureValueText) -- and either
-        // audience the print's tail, the calls of one closed set after it (edge.PrintTail), whose answer may be an
-        // Integer or a Boolean. legend-engine's audience keeps a value's print in the query: its database's cast is
-        // legend-engine's own answer
+        // a value lifted too -- a Float's toString, or a computed DateTime's, printed in Java (edge.PureValueText) --
+        // and the print's tail, the calls of one closed set after it (edge.PrintTail), whose answer may be an Integer
+        // or a Boolean. legend-engine's audience keeps a value's print in the query (its database's cast is
+        // legend-engine's own answer) and, after a relation's print, lifts the replaces alone, as before the tail
         com.legend.edge.PrintedRelations.Lifted lifted = audience == Audience.LITE ? null
                 : com.legend.edge.PrintedRelations.lift(query, audience == Audience.LEGEND_PURE);
         if (lifted != null) {
-            java.util.List<Object> text = new java.util.ArrayList<>(1);
-            com.legend.Execution.run(lifted.relation(), com.legend.testbackend.StorelessRuntime.RUNTIME,
-                    PctBackend.executionSource(), PctBackend.planSessions(),
-                    com.legend.exec.ProductRun.Establish.DECLARED_SETUP, features, audience.style(),
-                    new com.legend.result.Output.Rows(lifted.writer(text::add)), com.legend.result.Batcher.DEFAULT_CAPACITY);
-            // the plans compared are the ones the case ran: the relation's (the review of 54d922e92: the print's own
-            // query, which the product refuses at lowering, reported every lifted case as PRODUCT_REFUSES)
+            java.util.List<String> text = new java.util.ArrayList<>(1);
+            if (lifted.written() != null) {
+                // a literal's print, written at the door from the typed literal (edge.PrintedRelations): nothing is
+                // run for it, so no database's parse of the literal reaches the text (the independent audit of step
+                // 8's slice 2, 2026-11-26)
+                text.add(lifted.written());
+            } else {
+                com.legend.Execution.run(lifted.relation(), com.legend.testbackend.StorelessRuntime.RUNTIME,
+                        PctBackend.executionSource(), PctBackend.planSessions(),
+                        com.legend.exec.ProductRun.Establish.DECLARED_SETUP, features, audience.style(),
+                        new com.legend.result.Output.Rows(lifted.writer(text::add)),
+                        com.legend.result.Batcher.DEFAULT_CAPACITY);
+            }
+            // the plans compared are the relation's (the review of 54d922e92: the print's own query, which the product
+            // refuses at lowering, reported every lifted case as PRODUCT_REFUSES): the ones the case ran, or for a
+            // literal the door wrote itself, the plan of the literal, which was not run
             PctCaseRecorder.onePlan(() -> onePlan(lifted.relation(), features));
             if (text.size() != 1) {
                 throw new IllegalStateException("a lifted print answers one value; got " + text.size());
             }
+            // the tail is applied here, at the door: the writer wrote the text and nothing else
+            Object answered = lifted.answer(text.get(0));
             String slot = switch (lifted.answers()) {
                 case "String" -> "VARCHAR";
                 case "Integer" -> "BIGINT";
@@ -188,8 +199,8 @@ final class PctPlanRoute {
             };
             ExecutionPlan.Column value = new ExecutionPlan.Column("value", lifted.answers(),
                     new ExecutionPlan.Multiplicity(1, 1), slot, null, null);
-            return new Answer(ExecutionPlan.TdsResult.Shape.VALUE, new PlanRunner.Rows(java.util.List.of(value),
-                    java.util.List.of(java.util.List.<Object>of(text.get(0)))), query.resultType(), null, null);
+            return new Answer(ExecutionPlan.TdsResult.Shape.VALUE, new com.legend.testexec.Rows(java.util.List.of(value),
+                    java.util.List.of(java.util.List.<Object>of(answered))), query.resultType(), null, null);
         }
         // the lane's session for the query, as its sessions choose it for the query's plan (PctBackend.executionSource):
         // a lane holding a session (a cloud's) asks the plan's answering target first
@@ -203,7 +214,7 @@ final class PctPlanRoute {
                 // the PCT compares against legend-pure's texts: the plan is spelled by the edge (phase D's D1.0)
                 audience.style(),
                 new com.legend.result.Output.Rows(collector), com.legend.result.Batcher.DEFAULT_CAPACITY);
-        com.legend.result.Collector.Collected c = collector.collected();
+        com.legend.testexec.Collector.Collected c = collector.collected();
         boolean relation = plan.answerShape() == ExecutionPlan.TdsResult.Shape.RELATION;
         if (relation) {
             // a relation crosses as legend-engine's PCT adapter reads one (the result boundary program's stage 1, step
@@ -221,7 +232,7 @@ final class PctPlanRoute {
             batcher.end();
         }
         PctCaseRecorder.onePlan(() -> onePlan(query, features));
-        return new Answer(plan.answerShape(), new PlanRunner.Rows(c.columns(), c.rows()), query.resultType(),
+        return new Answer(plan.answerShape(), new com.legend.testexec.Rows(c.columns(), c.rows()), query.resultType(),
                 relation ? json.toString() : null, relation ? rootOrder(plan) : null);
     }
 

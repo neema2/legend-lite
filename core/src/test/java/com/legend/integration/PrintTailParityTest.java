@@ -4,7 +4,6 @@
 package com.legend.integration;
 
 import com.legend.edge.PrintTail;
-import com.legend.edge.PureRelationText;
 import com.legend.testbackend.StorelessRuntime;
 import com.legend.testbackend.TestBackend;
 import com.legend.testing.LaneFloor;
@@ -29,6 +28,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * {@code String.trim}, which strips them, where lite's own SQL strips spaces alone (measured here 2026-11-26 on DuckDB,
  * H2 and SQLite: {@code 'id,name\n1,A\n2,B\n'->trim()} keeps its last line break in lite's SQL). So {@code trim} is compared
  * on the texts whose ends are spaces or printable.
+ *
+ * <p>WHERE THEY PART, each database's answer is RECORDED, one per case per database (the audit's re-check of slice 2,
+ * 2026-11-26, its S7: a test here had accepted any of several answers and any exception): the {@code tail.*} cases of
+ * {@code EdgeCasesGoldenTest}, in {@code edge_cases_answers.tsv}, on every database the platform runs in-process; and
+ * Java's, legend-pure's own answer for the same inputs, is {@code PrintTailTest}'s.
  */
 @org.junit.jupiter.api.extension.ExtendWith(LaneFloor.class)
 class PrintTailParityTest {
@@ -39,8 +43,8 @@ class PrintTailParityTest {
         String model = backend.withStorelessRuntime("Class s::P { name: String[1]; }\n");
         // the call as Pure writes it after the text -> the step
         Map<String, PrintTail> steps = new LinkedHashMap<>();
-        steps.put("->replace('\\n', ';')", new PureRelationText.Replace("\n", ";"));
-        steps.put("->replace(',', '')", new PureRelationText.Replace(",", ""));
+        steps.put("->replace('\\n', ';')", new PrintTail.Replace("\n", ";"));
+        steps.put("->replace(',', '')", new PrintTail.Replace(",", ""));
         steps.put("->length()", new PrintTail.Length());
         steps.put("->trim()", new PrintTail.Trim());
         steps.put("->startsWith('#TDS')", new PrintTail.StartsWith("#TDS"));
@@ -64,6 +68,13 @@ class PrintTailParityTest {
                     Object database = Lean.run(model, query, StorelessRuntime.RUNTIME, c).rows().get(0).get(0);
                     assertEquals(String.valueOf(e.getValue().applied(text)), String.valueOf(database),
                             backend.name() + ": " + query);
+                    // and the edge's own plan of the same call over the same text (the independent audit of slice 2,
+                    // 2026-11-26): legend-pure's door ran the call in the edge's SQL before the tail was lifted --
+                    // over lite's text of the relation there, over this literal here
+                    Object edges = Lean.runInStyle(model, query, StorelessRuntime.RUNTIME, backend,
+                            com.legend.edge.PureText.UPSTREAM).rows().get(0).get(0);
+                    assertEquals(String.valueOf(e.getValue().applied(text)), String.valueOf(edges),
+                            backend.name() + " at legend-pure's door: " + query);
                 }
             }
         }

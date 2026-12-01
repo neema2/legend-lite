@@ -44,7 +44,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * <p>Limits, stated: a scan catches drift, not an adversary (bare primitive arithmetic and comparison are invisible to
  * it, as the JUDGMENT-ONLY pin in {@code JavaEvalLedgerTest} records of itself; a {@code BigDecimal.add} on a receiver
  * that reads like a list too, since {@code add} is a collection's word here). The dependency half of R3 is
- * {@code ArchitectureTest.writersAreCarriageOnly}.
+ * {@code SystemArchitectureTest.writersAreCarriageOnly}.
  */
 @Tag("guardrail")
 class WriterCarriageGuardTest {
@@ -179,12 +179,15 @@ class WriterCarriageGuardTest {
             Map.entry("PureValueText.java", Map.ofEntries(
                     Map.entry("atLeast", 1),
                     Map.entry("doubleValue", 5))),
-            // the tail of a lifted print (the edition program's step 8, 2026-11-26; the user's words that day, "maybe
-            // small set up string/count functions chained should all be in java", and on the set and its guard
-            // exception, ~13:57, "yes should add guard"): indexOf's start read as an int, as
-            // legend-pure's own Java reads it (CompiledSupport.indexOf: from.intValue()) -- the program's literal, not
-            // a value the database computed
-            Map.entry("PrintTail.java", Map.of("intValue", 1)),
+            // (PrintTail.java, the tail of a lifted print: its row is GONE, 2026-11-26, the independent audit of step
+            // 8's slice 2. It was scanned here "with the printers it follows" while a writer applied it; a writer
+            // writes, so the tail is applied at the door now (PrintedRelations.Side.answer, Lifted.answer) and is no
+            // writer's part. This scan never saw what the tail computes anyway (a length, a trim, a replace are not in
+            // its vocabulary; its one hit was indexOf's intValue). What holds the tail: its closed set is pinned
+            // (edge.PrintTailTest), it is the edge's one registered class that computes a value (JavaEvalLedgerTest,
+            // the user's "yes should add guard"), and no writer may depend on it:
+            // SystemArchitectureTest.noWriterDependsOnAPrintsTail. A LOOSENING of this scan, stated as one: a class that
+            // computes is no longer read by it; it is held by those three instead.)
             Map.entry("RaiseWords.java", Map.ofEntries(
                     Map.entry("intValue", 1),
                     Map.entry("doubleValue", 1),
@@ -313,19 +316,27 @@ class WriterCarriageGuardTest {
             Map.entry("WireTypes.java", Map.of("Math.", 1, "startsWith(\"\")", 1, "contains(\"\")", 1,
                     "endsWith(\"\")", 2)));
 
+    // (noWriterAppliesAPrintsTail, a source scan for the tail's name in a list of writer files, stood here for one day,
+    // 2026-11-26. The audit's re-check of step 8's slice 2 (R3) showed what it missed: a writer applying a step by
+    // another spelling, or a writer outside the list. It is a dependency rule over the compiled classes now,
+    // SystemArchitectureTest.noWriterDependsOnAPrintsTail: no class that implements the result sink, and none of the result
+    // library or of exec, depends on edge.PrintTail or on the door that applies it.)
+
+    /** Writers outside the result and exec packages this run reads too: none in the core (compatibility's guard target
+     *  adds its service test runner and its PURE_TDSOBJECT writer: SystemWriterCarriageGuardTest, step 9's S6, count 8,
+     *  2026-11-30). */
+    List<Path> moreWriters() {
+        return List.of();
+    }
+
     @Test
     void theWritersCarryAndDecideNothing() throws IOException {
         List<Path> files = new java.util.ArrayList<>(
                 SourceFiles.under(RESULT, EXEC.toArray(String[]::new)).stream()
                         .filter(p -> p.toString().endsWith(".java")).toList());
-        // track Z, 2026-10-29 (the final audit's finding 2): the service test runner spelled a program's last side
-        // itself; since door 1 (2026-10-29) it reads its answer from the boundary's writers -- scanned here with an
-        // empty register so that it never spells a cell again
-        // (2026-11-26, the edition program's step 9, slice 1: the runner and its writer are test machinery, in the edge's harness root
-        // core/src/edge_harness; the two paths move with their files, still scanned)
-        files.add(SourceFiles.file("core/src/edge_harness/java/com/legend/edge/ServiceTestRunner.java"));
-        // legend-engine's PURE_TDSOBJECT writer, moved from result/ to the edge with its runner (D1.4, 2026-11-15)
-        files.add(SourceFiles.file("core/src/edge_harness/java/com/legend/edge/TdsObjectsWriter.java"));
+        // (the service test runner and legend-engine's PURE_TDSOBJECT writer: compatibility's, scanned by
+        // SystemWriterCarriageGuardTest since step 9's S6, count 8, 2026-11-30)
+        files.addAll(moreWriters());
         // legend-engine's pure/v1 writer and its receivers, and legend-engine's and legend-pure's cell text, moved from
         // result/ to the edge (W8 of docs/records/d-plan-2026-11-16.md, 2026-11-16): scanned where they live
         files.add(SourceFiles.file("core/src/main/java/com/legend/edge/PureV1Writer.java"));
@@ -337,8 +348,7 @@ class WriterCarriageGuardTest {
         files.add(SourceFiles.file("core/src/main/java/com/legend/edge/PureRelationTextWriter.java"));
         // the edge's value printer, the cell rules moved out of PureRelationText (B2b S6a, 2026-11-25)
         files.add(SourceFiles.file("core/src/main/java/com/legend/edge/PureValueText.java"));
-        // the tail of a lifted print (the edition program's step 8, 2026-11-26): scanned with the printers it follows
-        files.add(SourceFiles.file("core/src/main/java/com/legend/edge/PrintTail.java"));
+        // (PrintTail.java left this scan 2026-11-26: the note at its old row, above)
         // 10 -> 50 (E2, 2026-11-12): exec's sources joined the scan
         GuardCoverage.assertFloor("WriterCarriageGuardTest", files.size(), 50);
         StringBuilder drift = new StringBuilder();

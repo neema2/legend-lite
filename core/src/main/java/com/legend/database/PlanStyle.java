@@ -42,7 +42,7 @@ public interface PlanStyle {
      *  PRODUCT form, lite's one canonical form ({@code productForm}, the caller's, passed explicitly every time: no
      *  default), and an upstream form only the compatibility edge holds. The product's style answers
      *  {@code productForm}; the edge's answers its own implementation of {@code kind}. The kinds are a CLOSED list,
-     *  declared beside the test planner ({@code testplan.PlanStyleFacets.TWO_FORMS}: this layer cannot name them); a
+     *  declared beside the test planner ({@code edge.PlanStyleFacets.TWO_FORMS}: this layer cannot name them); a
      *  kind outside it is refused by name by the edge, and {@code HookRulingTest} pins the list as an exact set. */
     <F> F twoForm(Class<F> kind, F productForm);
 
@@ -64,16 +64,16 @@ public interface PlanStyle {
 
     /** A TEST-PLANNING FACET of the style (W9's judge half, the orchestrator's ruling of 2026-11-16): the one hook's
      *  typed accessor for the parts of a test's planning that are upstream's -- an engine-text assert's arm. The kinds
-     *  are a CLOSED list, declared beside the test planner ({@code testplan.PlanStyleFacets.KINDS}: this layer cannot
+     *  are a CLOSED list, declared beside the test planner ({@code edge.PlanStyleFacets.KINDS}: this layer cannot
      *  name them); a style answers exactly those, and a kind outside the list fails BY NAME at the call, never null and
      *  never a default. The product answers none: each is the compatibility edge's, refused by name. */
     <F> F facet(Class<F> kind);
 
-    /** Whether this style judges an assert over legend-engine's text (census C4, the orchestrator's ruling of
-     *  2026-11-17: a capability, types only): the edge's does, through its {@code EngineTestText} facet; the
-     *  product's does not, so such an assert takes the ordinary path and its upstream text native is refused by name
-     *  at lowering. */
-    boolean judgesEngineText();
+    /** Whether this style answers the facet {@code kind} (step 9's S7, 2026-11-30: a capability asked before a facet that
+     *  is not every style's; until then one such question by name, whether the style judged legend-engine's text, census
+     *  C4's). The product's style answers none; a test planner asks before it asks {@link #facet(Class)} for a kind
+     *  that only some styles answer, and takes the ordinary path where the answer is no. */
+    boolean answers(Class<?> kind);
 
     /** {@link #facet(Class)}, asked where the call that needs it is known (the separation census's B17, 2026-11-17, for
      *  a lowering facet; {@code lowering.ResultEnvelopes} since B2b S5c deleted {@code lowering.RelationTexts}): the
@@ -91,7 +91,7 @@ public interface PlanStyle {
 
 
         @Override
-        public boolean judgesEngineText() {
+        public boolean answers(Class<?> kind) {
             return false;
         }
 

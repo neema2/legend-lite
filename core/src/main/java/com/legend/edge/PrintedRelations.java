@@ -25,19 +25,21 @@ import java.util.List;
  * knows, followed by a tail of calls of one closed set with literal arguments ({@link PrintTail}: {@code replace} since
  * 2026-11-24, the rest since the edition program's step 8, 2026-11-26), answers the query that computes the
  * relation and the print the run's receiver performs ({@link PureRelationTextWriter}). At legend-pure's doors a
- * value's print is lifted too ({@code values}): a Float's {@code toString}, printed in Java by legend-pure's rule
- * ({@link PureValueText#value}) with the same tail -- tenet 1 as the user amended it on 2026-11-25, a print at a last
+ * value's print is lifted too ({@code values}): a Float's {@code toString}, and that of a DateTime that is a
+ * computation (never a literal's), printed in Java ({@link PureValueText#value}) with the same tail -- tenet 1 as the user amended it on 2026-11-25, a print at a last
  * step is Java's. (B2b S6a lifted it and was held, 2026-11-25: alone it left a print used further to the edge's SQL
- * passes, two printers at one door; the tail answers that for every function of the set.) At legend-engine's door a
- * value's print inside a store query is legend-engine's own answer, a row of its table, and is not lifted. (The tail
- * after a RELATION's print is Java's at that door too: legend-engine has no SQL for a relation's text, so the print
- * and everything after it run in its own Java, which is legend-pure's.) Anything else is not lifted: the
+ * passes, two printers at one door. Since step 8 a print used further is lite's own text, register S437.) At legend-engine's door a
+ * value's print inside a store query is legend-engine's own answer, a row of its table, and is not lifted; and after
+ * a RELATION's print that door lifts the literal {@code replace}s alone, as before the tail's set grew ({@link #lift}:
+ * what legend-engine itself answers for another call of the set there has not been asked of it). Anything else is not
+ * lifted: the
  * query is the door's as it was, and a print the door leaves is lite's own text, computed by the database
  * ({@code lowering.ProductRelationText}, B2b S5a and S5b; until S6 its Float and DateTime cells the edge's value texts,
  * the progress record's S5a window), and a TDS's {@code csv} the door does not lift lite's CSV, as {@code toCSV(t)}
  * writes it (the user's ruling of 2026-11-25, S405; refused by name from B2b S5c until then). It
- * computes no value and plans nothing; the run computes the rows, the printer spells them, and the tail's steps are
- * applied to the printed text by the receiver ({@link PrintTail}).
+ * plans nothing; the run computes the rows, the printer spells them and hands back the text, and the tail's steps
+ * are applied to that text here, at the door ({@link Lifted#answer}, {@link Side#answer}; {@link PrintTail}), never
+ * by the run's receiver.
  */
 public final class PrintedRelations {
 
@@ -45,17 +47,23 @@ public final class PrintedRelations {
     }
 
     /** The lifted program: {@code relation} computes the rows (its last statement the printed relation, or under
-     *  {@link PureRelationTextWriter.Form#VALUE} the printed value), and {@code form} and {@code tail} are the print the
-     *  receiver performs on them and the steps it applies to the text. */
-    public record Lifted(com.legend.TypedQuery relation, PureRelationTextWriter.Form form, List<PrintTail> tail) {
+     *  {@link PureRelationTextWriter.Form#VALUE} the printed value), {@code form} is the print the receiver performs
+     *  on them, and {@code tail} the steps the DOOR applies to the receiver's text ({@link #answer}). */
+    public record Lifted(com.legend.TypedQuery relation, PureRelationTextWriter.Form form, List<PrintTail> tail,
+            @com.legend.base.Nullable String written) {
         public Lifted {
             tail = List.copyOf(tail);
         }
 
-        /** The receiver that prints this program's rows, applies the tail and hands the answer to {@code receiver}: a
-         *  String, or what the tail's last step answers ({@link #answers}). */
-        public PureRelationTextWriter writer(java.util.function.Consumer<Object> receiver) {
-            return new PureRelationTextWriter(form, tail, receiver);
+        /** The receiver that prints this program's rows and hands the text to {@code receiver}. */
+        public PureRelationTextWriter writer(java.util.function.Consumer<String> receiver) {
+            return new PureRelationTextWriter(form, receiver);
+        }
+
+        /** The door's answer from the printed {@code text}: the tail applied, here at the door ({@link PrintTail}) --
+         *  a String, or what the tail's last step answers ({@link #answers}). */
+        public Object answer(String text) {
+            return PrintTail.applied(text, tail);
         }
 
         /** The Pure type of the answer: {@code String}, or {@code Integer} or {@code Boolean} by the tail's last step. */
@@ -66,9 +74,29 @@ public final class PrintedRelations {
 
     /** One expression read as a print: the relation (or the value), the print, and the tail after it, in the program's
      *  order. */
-    public record Side(TypedSpec relation, PureRelationTextWriter.Form form, List<PrintTail> tail) {
+    public record Side(TypedSpec relation, PureRelationTextWriter.Form form, List<PrintTail> tail,
+            @com.legend.base.Nullable String written, List<PureRelationText.RowPart> row,
+            @com.legend.base.Nullable String rowsJoinedBy, boolean sorted) {
         public Side {
             tail = List.copyOf(tail);
+            row = List.copyOf(row);
+        }
+
+        /** A side with nothing written at the door: its print is of what the run answers. */
+        public Side(TypedSpec relation, PureRelationTextWriter.Form form, List<PrintTail> tail) {
+            this(relation, form, tail, null, List.of(), null, false);
+        }
+
+        /** The Pure type the side answers: its tail's ({@link PrintTail#answers}); the rows' texts that nothing
+         *  joins are a list ({@link PrintTail#STRINGS}). */
+        public String answers() {
+            return form == PureRelationTextWriter.Form.ROW_TEXTS && rowsJoinedBy == null ? PrintTail.STRINGS
+                    : PrintTail.answers(tail);
+        }
+
+        /** The door's answer from the printed {@code text}: the tail applied, here at the door. */
+        public Object answer(String text) {
+            return PrintTail.applied(text, tail);
         }
     }
 
@@ -84,9 +112,30 @@ public final class PrintedRelations {
      *  a call outside the closed set, or one of it with an argument that is no literal, ends the tail, and what is
      *  beneath must be a print -- a relation's, or with {@code values} (legend-pure's doors) a value's -- else null. */
     public static @com.legend.base.Nullable Side side(TypedSpec e, boolean values) {
+        return side(e, values, List.of());
+    }
+
+    /** {@link #side(TypedSpec, boolean)} where {@code e} stands after {@code lets}, the statements before it: a value
+     *  that is a literal through the let it is bound to is a literal ({@link #printed}). */
+    public static @com.legend.base.Nullable Side side(TypedSpec e, boolean values, List<TypedSpec> lets) {
         List<PrintTail> tail = new ArrayList<>();
-        Printed printed = printed(PrintTail.beneath(e, tail), values);
-        return printed == null ? null : new Side(printed.relation(), printed.form(), tail);
+        if (values && plainSortOf(e) instanceof TypedSpec list) {
+            // a plain sort() of a printed list -- the rows' texts, a split's pieces -- is the list's one function
+            // (PLAIN_SORT, below): the list is sorted where it is printed
+            Side printed = side(list, true, lets);
+            return printed != null && printed.answers().equals(PrintTail.STRINGS) && !printed.sorted()
+                    && printed.written() == null
+                    ? new Side(printed.relation(), printed.form(), printed.tail(), null, printed.row(),
+                            printed.rowsJoinedBy(), true) : null;
+        }
+        Printed printed = printed(PrintTail.beneath(e, tail), values, lets);
+        if (printed == null || (printed.form() == PureRelationTextWriter.Form.ROW_TEXTS
+                && printed.rowsJoinedBy() == null && !tail.isEmpty())) {
+            // (the rows' texts that nothing joins are a list: no string function reads one)
+            return null;
+        }
+        return new Side(printed.relation(), printed.form(), tail, printed.written(), printed.row(),
+                printed.rowsJoinedBy(), printed.sorted());
     }
 
     /** {@code query} lifted, or null where its last statement is no print of a relation this door lifts ({@link #side}). */
@@ -95,39 +144,386 @@ public final class PrintedRelations {
     }
 
     /** {@code query} lifted, or null where its last statement is no print this door lifts
-     *  ({@link #side(TypedSpec, boolean)}). */
+     *  ({@link #side(TypedSpec, boolean)}). {@code values}: legend-pure's door, which lifts a value's print and the
+     *  whole tail. legend-engine's door ({@code values} false) lifts a relation's print with its {@code replace}s
+     *  alone (the user's ruling of 2026-11-24, "also do the replace in java too"): a print followed by another call
+     *  of the set is left to the run there, as before the tail, where {@code indexOf} is the door's own rule (the
+     *  database's position, register S134) -- what legend-engine itself answers for such a call after a relation's
+     *  print has not been asked of it, so the door's answer does not move (the independent audit of step 8's slice
+     *  2, 2026-11-26). */
     public static @com.legend.base.Nullable Lifted lift(com.legend.TypedQuery query, boolean values) {
         List<TypedSpec> body = query.body();
         if (body.isEmpty()) {
             return null;
         }
-        Side side = side(body.get(body.size() - 1), values);
+        Side side = side(body.get(body.size() - 1), values, body.subList(0, body.size() - 1));
         if (side == null) {
+            return null;
+        }
+        if (!values && !side.tail().stream().allMatch(step -> step instanceof PrintTail.Replace)) {
+            return null;
+        }
+        if (side.answers().equals(PrintTail.STRINGS) || side.form() == PureRelationTextWriter.Form.ROW_TEXTS) {
+            // a tail that ends in split answers a list: a query's door answers one value from the text, and no
+            // recorded query ends so; a test body's side is the place a list is judged (UpstreamPrints). And a row's
+            // text is a test body's side's alone: no recorded query ends in one
             return null;
         }
         List<TypedSpec> lifted = new ArrayList<>(body.subList(0, body.size() - 1));
         lifted.add(side.relation());
+        // a literal's print is written at the door, and then NOTHING is run: so only where nothing before it would
+        // have run. A let is computed where it is read, and a literal's print reads none that computes (measured:
+        // PctPlanRoutePrintTest, a let that would raise beside a written and a run print); behind any other earlier
+        // statement the print is the run's to answer, with that statement (the audit's re-check of slice 2, N1)
+        boolean letsAlone = lifted.subList(0, lifted.size() - 1).stream()
+                .allMatch(com.legend.compiler.spec.typed.TypedLet.class::isInstance);
         // withBody keeps the query's model, options and parameters: only the body changes
-        return new Lifted(query.withBody(lifted), side.form(), side.tail());
+        return new Lifted(query.withBody(lifted), side.form(), side.tail(), letsAlone ? side.written() : null);
+    }
+
+    /** The double a Float literal is, or null: the literal itself, or the literal under a unary minus (Pure writes
+     *  {@code -1.5} as {@code minus(1.5)}). */
+    private static @com.legend.base.Nullable Double floatLiteral(TypedSpec e) {
+        if (e instanceof com.legend.compiler.spec.typed.TypedCFloat literal) {
+            return literal.value();
+        }
+        if (e instanceof TypedNativeCall minus && com.legend.builtin.Pure.AT_MATH_MINUS.contains(minus.callee().id())
+                && minus.args().size() == 1
+                && minus.args().get(0) instanceof com.legend.compiler.spec.typed.TypedCFloat literal) {
+            return -literal.value();
+        }
+        return null;
+    }
+
+    /** Whether a date the program SPELLED may be {@code e}'s value when the lowering reads it. The compiler folds
+     *  literal structure and nothing else (a pick from a spelled list, a cast of a literal, a spelled instance's
+     *  field: {@code compiler.spec.LiteralUnroll}, "no fold produces a new value"), so a spelled date reaches
+     *  {@code e}'s place only through nodes that hand a value on. It errs to yes: a node is taken to hand a date on
+     *  unless it cannot -- its own value is of a type that is no date; it is {@code adjust}, which computes a new
+     *  instant; it is a relation's column or a lambda's own parameter, whose values are data or are read at their
+     *  source. A date-typed node this door does not know (a user function's call, a class's property, an
+     *  {@code if}) is taken to be one, and so is a user function's call or a class's property of any type that is no
+     *  primitive ({@code Any}, a class): the print is then the run's. */
+    private static boolean mayBeASpelledDate(TypedSpec e, List<TypedSpec> lets, java.util.Set<TypedSpec> seen) {
+        TypedSpec n = com.legend.compiler.spec.typed.Lets.bound(e, lets);
+        if (!seen.add(n)) {
+            return false;
+        }
+        com.legend.compiler.element.type.Type type = n.info().type();
+        boolean date = type == com.legend.compiler.element.type.Type.Primitive.DATE
+                || type == com.legend.compiler.element.type.Type.Primitive.DATE_TIME
+                || type == com.legend.compiler.element.type.Type.Primitive.STRICT_DATE;
+        if (type instanceof com.legend.compiler.element.type.Type.Primitive && !date) {
+            return false;
+        }
+        if (n instanceof com.legend.compiler.spec.typed.TypedVariable) {
+            return false;
+        }
+        if (n instanceof TypedNativeCall c && com.legend.builtin.Pure.AT_DATE_ADJUST.contains(c.callee().id())) {
+            return false;
+        }
+        if (n instanceof com.legend.compiler.spec.typed.TypedPropertyAccess column
+                && (column.source().info().type() instanceof com.legend.compiler.element.type.Type.RelationType
+                        || com.legend.compiler.element.type.Type.isRelation(column.source().info().type()))) {
+            return false;
+        }
+        // a user function's call (a derived property's read is one) and a class's property hand on whatever their
+        // body or their mapping holds, which is not in sight here, whatever type they declare: an Any-typed function
+        // that returns a spelled date, under a cast, is that date when the lowering reads it (the second independent
+        // review of step 8's slices 3 and 4, 2026-11-26, its finding 2; applied 2026-11-29: a node that was no date
+        // and no primitive only had its children walked)
+        if (!(type instanceof com.legend.compiler.element.type.Type.Primitive)
+                && (n instanceof com.legend.compiler.spec.typed.TypedUserCall || n instanceof TypedPropertyAccess)) {
+            return true;
+        }
+        boolean handsOn = !date || n instanceof TypedNativeCall || n instanceof com.legend.compiler.spec.typed.TypedCast
+                || n instanceof com.legend.compiler.spec.typed.TypedCollection;
+        if (!handsOn) {
+            return true;
+        }
+        for (TypedSpec child : n.children()) {
+            if (mayBeASpelledDate(child, lets, seen)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** legend-engine's relation functions' {@code toString} (toString.pure), the name the lowering matches too. */
     private static final String RELATION_TO_STRING = "meta::pure::functions::relation::toString";
 
-    private record Printed(TypedSpec relation, PureRelationTextWriter.Form form) {
+    /** {@code written}: the print itself where the door writes it from the program's own text (a literal's), null
+     *  where it is of what the run answers. */
+    private record Printed(TypedSpec relation, PureRelationTextWriter.Form form, @com.legend.base.Nullable String written,
+            List<PureRelationText.RowPart> row, @com.legend.base.Nullable String rowsJoinedBy, boolean sorted) {
+        Printed(TypedSpec relation, PureRelationTextWriter.Form form) {
+            this(relation, form, null, List.of(), null, false);
+        }
+
+        Printed(TypedSpec relation, PureRelationTextWriter.Form form, @com.legend.base.Nullable String written) {
+            this(relation, form, written, List.of(), null, false);
+        }
     }
 
-    /** {@code e} as a print the printer writes, or null: a relation's, or with {@code values} a Float's
-     *  {@code toString}. Only a relation whose columns the compiler knows is lifted ({@link #knownColumns}); the
-     *  lowering's own special shapes stay the run's. */
-    private static @com.legend.base.Nullable Printed printed(TypedSpec e, boolean values) {
+    /**
+     * THE ONE FUNCTION OF A PRINTED LIST: A PLAIN {@code sort()} (the user, 2026-11-29, of the corpus's
+     * {@code rows->map(r | $r.values->makeString(','))->sort()}: "Let's apply our tenet/rule for the sort case - what
+     * comes before the sort?"). What comes before it, in every one of the corpus's cases, is the print: the rows'
+     * texts. So the sort is a function AFTER a print at the end of a chain, the print rule's item 4, and it meets that
+     * list's test: with no key and no comparator it is a function of the printed texts alone, legend-pure's own Java
+     * for it is {@code String.compareTo} over each pair (legend-pure 5.99.0, READ 2026-11-29: sort.pure:60-63,
+     * {@code sort($col, [], [])}; {@code CompiledSupport.toSorted}:907-919 with {@code compareInt}:550-587, which for
+     * two values of one {@code Comparable} class is {@code left.compareTo(right)}), it has no error case and depends
+     * on nothing of the machine. Left to the database it would sort LITE's texts, and the order itself would follow
+     * the spelling (a row that starts {@code TDSNull} sorts elsewhere than one that starts with nothing): 18 sides of
+     * the corpus, 12 of them over a column that may be empty
+     * (docs/records/edition-homework/step8/print-census-2026-11-29.md). A sort with a key or a comparator runs a
+     * lambda and is no member.
+     */
+    private static final com.legend.model.FunctionId PLAIN_SORT =
+            com.legend.model.FunctionId.of(com.legend.builtin.Pure.SORT__T_m);
+
+    /** The list {@code e} sorts, where {@code e} is a plain {@code sort()} ({@link #PLAIN_SORT}); else null. */
+    private static @com.legend.base.Nullable TypedSpec plainSortOf(TypedSpec e) {
+        return e instanceof TypedNativeCall c && c.args().size() == 1 && c.callee().id().equals(PLAIN_SORT)
+                ? c.args().get(0) : null;
+    }
+
+    // ---- EACH ROW PRINTED BY THE TEXT THE TEST WROTE FOR IT (the edition program's step 8, 2026-11-29; the user that
+    // ---- day, of rows->map(r | $r.values->makeString(',')): "measure it, seems better in java"). Measured in the
+    // ---- relational corpus: 314 sides print each row's values, 154 of them over a column that may be empty (the
+    // ---- TDSNull word) and 22 over a Float or a Number; 46 more write the row's text from single cells and literals.
+    // ---- Each cell's text is a value's own spelling, the edge's to write where the print is at the end (the text
+    // ---- rule); the literals and the order are the program's.
+
+    /** Whether a row's text may print a cell of type {@code t} by a rule read from upstream
+     *  ({@link PureValueText#cell}): text, numbers, a Boolean, an enumeration's value, a day. A date-time is not among
+     *  them: what a legacy TDS's date-time prints as depends on the precision legend-engine read it at, which the
+     *  corpus's goldens do not show (none holds one), so a row's text over such a column is left as written. */
+    private static boolean rowTextPrints(com.legend.compiler.element.type.Type t) {
+        return t == com.legend.compiler.element.type.Type.Primitive.STRING
+                || t == com.legend.compiler.element.type.Type.Primitive.INTEGER
+                || t == com.legend.compiler.element.type.Type.Primitive.FLOAT
+                || t == com.legend.compiler.element.type.Type.Primitive.DECIMAL
+                || t == com.legend.compiler.element.type.Type.Primitive.NUMBER
+                || t == com.legend.compiler.element.type.Type.Primitive.BOOLEAN
+                || t == com.legend.compiler.element.type.Type.Primitive.STRICT_DATE
+                || t instanceof com.legend.compiler.element.type.Type.PrecisionDecimal
+                || t instanceof com.legend.compiler.element.type.Type.EnumType;
+    }
+
+    /** {@code e} under the type-checker's one-value read wrap, if it stands under one. */
+    private static TypedSpec unwrapped(TypedSpec e) {
+        return e instanceof TypedNativeCall one && one.args().size() == 1
+                && one.callee().qualifiedName().equals(com.legend.builtin.Pure.Lite.TRUST_ONE) ? one.args().get(0) : e;
+    }
+
+    /** {@code e} read as the cell of a column of the row {@code row}, or null: {@code $row.<column>}, where it
+     *  stands or under the one-value read wrap, the column one this printer has a rule for. */
+    private static @com.legend.base.Nullable String cellOf(TypedSpec e, String row,
+            com.legend.compiler.element.type.Type.RelationType schema) {
+        if (!(unwrapped(e) instanceof TypedPropertyAccess cell)
+                || !(cell.source() instanceof com.legend.compiler.spec.typed.TypedVariable v) || !v.name().equals(row)) {
+            return null;
+        }
+        for (com.legend.compiler.element.type.Type.RelationType.Column c : schema.columns()) {
+            if (c.name().equals(cell.property())) {
+                return rowTextPrints(c.type()) ? c.name() : null;
+            }
+        }
+        return null;
+    }
+
+    /** The parts of {@code e}, a text built for one row, added to {@code parts}; false where {@code e} is no such
+     *  text. A literal; a cell's {@code toString()} -- of a value of any type ({@code $r.get('c')->toString()}, the
+     *  type-checker's cell text: {@code TDSNull} where empty) or of a typed getter's; a String cell itself; a
+     *  {@code +} of these; or the row's values joined ({@code $r.values->makeString(sep)}, with a prefix and a suffix
+     *  where the call gives them). */
+    private static boolean rowParts(TypedSpec e, String row, com.legend.compiler.element.type.Type.RelationType schema,
+            List<PureRelationText.RowPart> parts, CellRead bare) {
+        if (e instanceof TypedCString literal) {
+            parts.add(new PureRelationText.RowPart.Literal(literal.value()));
+            return true;
+        }
+        TypedSpec s = unwrapped(e);
+        if (s instanceof TypedNativeCall c) {
+            String name = c.callee().qualifiedName();
+            if (name.equals(com.legend.builtin.Pure.Lite.CELL_TEXT) && c.args().size() == 1
+                    && c.args().get(0) instanceof TypedNativeCall text && text.args().size() == 1
+                    && text.callee().qualifiedName().equals(PlatformTypes.TO_STRING)
+                    && cellOf(text.args().get(0), row, schema) instanceof String column) {
+                parts.add(new PureRelationText.RowPart.Cell(column, true));
+                return true;
+            }
+            if (name.equals(PlatformTypes.TO_STRING) && c.args().size() == 1
+                    && cellOf(c.args().get(0), row, schema) instanceof String column) {
+                parts.add(new PureRelationText.RowPart.Cell(column, false));
+                return true;
+            }
+            if (com.legend.builtin.Pure.AT_STRING_PLUS.contains(c.callee().id()) && c.args().size() == 1
+                    && c.args().get(0) instanceof com.legend.compiler.spec.typed.TypedCollection run) {
+                for (TypedSpec element : run.elements()) {
+                    if (!rowParts(element, row, schema, parts, CellRead.IN_A_RUN)) {
+                        return false;
+                    }
+                }
+                return !run.elements().isEmpty();
+            }
+            boolean makeString = com.legend.builtin.Pure.AT_STRING_MAKE_STRING.contains(c.callee().id());
+            boolean joinStrings = com.legend.builtin.Pure.AT_STRING_JOIN_STRINGS.contains(c.callee().id());
+            if ((makeString || joinStrings) && !c.args().isEmpty()
+                    && c.args().get(0) instanceof com.legend.compiler.spec.typed.TypedCollection cells
+                    && cells.rowCells() && c.args().subList(1, c.args().size()).stream()
+                            .allMatch(TypedCString.class::isInstance)) {
+                List<String> words = c.args().subList(1, c.args().size()).stream()
+                        .map(a -> ((TypedCString) a).value()).toList();
+                // makeString(), (separator), (prefix, separator, suffix): legend-pure's three forms
+                if (words.size() == 2 || words.size() > 3 || (joinStrings && words.size() == 0)) {
+                    return false;
+                }
+                String separator = words.isEmpty() ? "" : words.get(words.size() == 3 ? 1 : 0);
+                if (words.size() == 3) {
+                    parts.add(new PureRelationText.RowPart.Literal(words.get(0)));
+                }
+                for (int i = 0; i < cells.elements().size(); i++) {
+                    if (!(cellOf(cells.elements().get(i), row, schema) instanceof String column)) {
+                        return false;
+                    }
+                    if (i > 0 && !separator.isEmpty()) {
+                        parts.add(new PureRelationText.RowPart.Literal(separator));
+                    }
+                    parts.add(new PureRelationText.RowPart.Cell(column, true));
+                }
+                if (words.size() == 3) {
+                    parts.add(new PureRelationText.RowPart.Literal(words.get(2)));
+                }
+                return !cells.elements().isEmpty();
+            }
+            return false;
+        }
+        // a cell with no print of its own is a VALUE, and a text only where the test goes on to print it:
+        if (bare == CellRead.NO_PRINT || !(cellOf(e, row, schema) instanceof String column)) {
+            return false;
+        }
+        if (bare == CellRead.JOINED) {
+            // the join prints each value by its toString, an empty cell the TDSNull a TDS holds there
+            // ($tds->columnValues('gsn')->makeString(',') is '987123,TDSNull', testEnumerationMapping). The
+            // type-checker writes get, getString and columnValues' read as one node, so a typed getter's cell is
+            // read so too: upstream's cast of an empty one fails, and no golden holds what it would print
+            parts.add(new PureRelationText.RowPart.Cell(column, true));
+            return true;
+        }
+        // one part of a + run: a String a getter read is its own text; an empty one is refused where it is printed
+        // (upstream's cast of it fails)
+        if (e != s && e.info().type() == com.legend.compiler.element.type.Type.Primitive.STRING) {
+            parts.add(new PureRelationText.RowPart.Cell(column, false));
+            return true;
+        }
+        return false;
+    }
+
+    /** Where a cell with no print of its own stands in a row's text: the whole text of rows nothing joins (a list of
+     *  VALUES, no print: {@code rows->map(r | $r.getNullableString('c'))} drops its empty cells, and is the
+     *  database's), the whole text of rows a join prints, or one part of a {@code +} run. */
+    private enum CellRead { NO_PRINT, JOINED, IN_A_RUN }
+
+    /** {@code e} read as {@code <table>.rows->map(r | <a text built for r>)}: the table and the text's parts
+     *  ({@link #rowParts}), or null. */
+    private static @com.legend.base.Nullable Printed rowTexts(TypedSpec e0, @com.legend.base.Nullable String joinedBy) {
+        // the rows' texts sorted before they are joined (rows->map(...)->sort()->makeString(sep)): the printed list's
+        // one function (PLAIN_SORT); a sort of the list itself is read where the side is (side)
+        boolean sorted = joinedBy != null && plainSortOf(e0) != null;
+        TypedSpec e = sorted ? java.util.Objects.requireNonNull(plainSortOf(e0)) : e0;
+        if (!(e instanceof com.legend.compiler.spec.typed.TypedMap map)
+                || map.mapper().parameters().size() != 1 || map.mapper().body().size() != 1) {
+            return null;
+        }
+        TypedSpec source = map.source();
+        TypedSpec table = source instanceof TypedPropertyAccess rows && rows.property().equals("rows")
+                ? rows.source() : source;
+        if (!knownColumns(table) || !(com.legend.compiler.element.type.Type.relationSchema(table.info().type())
+                instanceof com.legend.compiler.element.type.Type.RelationType schema)) {
+            return null;
+        }
+        List<PureRelationText.RowPart> parts = new ArrayList<>();
+        if (!rowParts(map.mapper().body().get(0), map.mapper().parameters().get(0), schema, parts,
+                joinedBy == null ? CellRead.NO_PRINT : CellRead.JOINED)
+                || parts.stream().noneMatch(PureRelationText.RowPart.Cell.class::isInstance)) {
+            return null;
+        }
+        return new Printed(table, PureRelationTextWriter.Form.ROW_TEXTS, null, parts, joinedBy, sorted);
+    }
+
+    /** {@code e} read as a table's rows each printed by a text the test wrote ({@link #rowTexts}): the rows' texts, a
+     *  list; or those joined by a literal separator ({@code ->makeString(sep)}, {@code ->joinStrings(sep)},
+     *  {@code ->makeString()}), one text. Null for anything else. */
+    private static @com.legend.base.Nullable Printed rowTextsOrJoined(TypedSpec e) {
+        Printed rows = rowTexts(e, null);
+        if (rows != null) {
+            return rows;
+        }
+        if (unwrapped(e) instanceof TypedNativeCall j && !j.args().isEmpty()) {
+            boolean makeString = com.legend.builtin.Pure.AT_STRING_MAKE_STRING.contains(j.callee().id());
+            boolean joinStrings = com.legend.builtin.Pure.AT_STRING_JOIN_STRINGS.contains(j.callee().id());
+            if (makeString && j.args().size() == 1) {
+                return rowTexts(j.args().get(0), "");
+            }
+            if ((makeString || joinStrings) && j.args().size() == 2 && j.args().get(1) instanceof TypedCString sep) {
+                return rowTexts(j.args().get(0), sep.value());
+            }
+        }
+        return null;
+    }
+
+    /** {@code e} as a print the printer writes, or null: a relation's, or with {@code values} the {@code toString}
+     *  of a Float (its {@code toRepresentation} too, the same text) or of a DateTime that is no literal. Only a relation whose columns the compiler knows is lifted
+     *  ({@link #knownColumns}); the lowering's own special shapes stay the run's. */
+    private static @com.legend.base.Nullable Printed printed(TypedSpec e, boolean values, List<TypedSpec> lets) {
+        if (values && rowTextsOrJoined(e) instanceof Printed rows) {
+            return rows;
+        }
         if (e instanceof TypedNativeCall c) {
             String name = c.callee().qualifiedName();
             // a value's toString at legend-pure's doors (the edition program's step 8, 2026-11-26): a Float's, printed
             // by legend-pure's rule in Java from the double the database computed (PureValueText.value)
-            if (values && name.equals(PlatformTypes.TO_STRING) && c.args().size() == 1
-                    && c.args().get(0).info().type() == com.legend.compiler.element.type.Type.Primitive.FLOAT) {
-                return new Printed(c.args().get(0), PureRelationTextWriter.Form.VALUE);
+            // ...and a Float's toRepresentation, which legend-pure defines as its toString (toRepresentation.pure:
+            // n:Number[1] | $n->toString(); a Decimal's, a date's and a text's are other texts and are not lifted):
+            // the outside audit of slices 3 and 4, 2026-11-26, its B2 (a)
+            boolean representation = c.args().size() == 1
+                    && com.legend.builtin.Pure.AT_STRING_TO_REPRESENTATION.contains(c.callee().id())
+                    && c.args().get(0).info().type() == com.legend.compiler.element.type.Type.Primitive.FLOAT;
+            if (values && (name.equals(PlatformTypes.TO_STRING) && c.args().size() == 1 || representation)) {
+                TypedSpec operand = c.args().get(0);
+                com.legend.compiler.element.type.Type type = operand.info().type();
+                if (type == com.legend.compiler.element.type.Type.Primitive.FLOAT) {
+                    // a LITERAL's print is a fact of the program: written here from the typed literal, where it
+                    // stands or through the let it is bound to, so no database parses the literal and hands a double
+                    // back for it (the independent audit of slice 2, 2026-11-26: a lane's one-digit-off parse of a
+                    // literal reached the text; a computed value is the database's to compute)
+                    Double literal = floatLiteral(com.legend.compiler.spec.typed.Lets.bound(operand, lets));
+                    return new Printed(operand, PureRelationTextWriter.Form.VALUE,
+                            literal == null ? null : PureValueText.pureFloat(literal));
+                }
+                // a DateTime's too, from the instant the database computed -- where the lowering can never read the
+                // operand as a LITERAL. legend-pure prints a literal at its WRITTEN precision
+                // (%2014-01-01T00:00:00.00 prints '.00'), which no instant carries, so a literal's text stays the
+                // constant the lowering writes (edge.EdgeDateTimeTexts); and the lowering reads the operand after the
+                // planner has inlined it, where a variable, a user function's call, a derived or a mapped property
+                // may each have become a literal the door cannot see (the independent review of 2026-11-26). So only
+                // a computation whose root stays a computation is lifted: a native's call or a cast, where it stands
+                // or through the let it is bound to. Anything else is left to the run, as before.
+                // ...and only where no SPELLED literal can be that computation's value: the compiler rearranges
+                // literal structure before the lowering reads it ([lit]->toOne(), lit->cast(@DateTime),
+                // [a, b]->at(0) are each the literal there: probed 2026-11-26, the outside audit of slices 3 and 4),
+                // and the lowering then writes the literal's written text, which is legend-pure's own
+                if (type == com.legend.compiler.element.type.Type.Primitive.DATE_TIME) {
+                    TypedSpec bound = com.legend.compiler.spec.typed.Lets.bound(operand, lets);
+                    if ((bound instanceof TypedNativeCall || bound instanceof com.legend.compiler.spec.typed.TypedCast)
+                            && !mayBeASpelledDate(bound, lets, java.util.Collections.newSetFromMap(
+                                    new java.util.IdentityHashMap<>()))) {
+                        return new Printed(operand, PureRelationTextWriter.Form.VALUE);
+                    }
+                }
             }
             if (c.args().isEmpty() || !knownColumns(c.args().get(0))) {
                 return null;

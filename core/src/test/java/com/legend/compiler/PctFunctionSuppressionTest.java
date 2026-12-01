@@ -4,7 +4,6 @@
 package com.legend.compiler;
 
 import com.legend.testing.Lean;
-import com.legend.testing.Program;
 
 import com.legend.database.Databases;
 import com.legend.testbackend.TestBackends;
@@ -52,7 +51,7 @@ class PctFunctionSuppressionTest {
         String model = "function <<meta::pure::test::pct::PCT.function>>"
                 + " meta::pure::functions::collection::or(vals:Boolean[*]):Boolean[1]"
                 + " { $vals->fold({i,a|false}, false) }";
-        Lean.Result r = Program.last(StorelessRuntime.with(model, Databases.PLATFORM),
+        Lean.Result r = Lean.run(StorelessRuntime.with(model, Databases.PLATFORM),
                 "{|or([true, false])}", StorelessRuntime.RUNTIME, conn);
         assertEquals(Boolean.TRUE, r.one(),
                 "the native must own the platform FQN — the reference"
@@ -64,7 +63,7 @@ class PctFunctionSuppressionTest {
     void unownedKeepsBody() throws Exception {
         String model = "function <<meta::pure::test::pct::PCT.function>>"
                 + " my::pkg::triple(x:Integer[1]):Integer[1] { $x * 3 }";
-        Lean.Result r = Program.last(StorelessRuntime.with(model, Databases.PLATFORM),
+        Lean.Result r = Lean.run(StorelessRuntime.with(model, Databases.PLATFORM),
                 "{|my::pkg::triple(2)}", StorelessRuntime.RUNTIME, conn);
         assertEquals(6L, ((Number) r.one())
                 .longValue());

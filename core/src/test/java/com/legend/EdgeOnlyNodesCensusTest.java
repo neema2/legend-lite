@@ -4,6 +4,7 @@
 package com.legend;
 
 import com.legend.sql.SqlFn;
+import com.legend.testing.SourceFiles;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -36,12 +37,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @Tag("guardrail")
 class EdgeOnlyNodesCensusTest {
 
-    private static final Path MAIN = Path.of("core/src/main/java/com/legend");
+    /** The core's main tree; with the test runner's ({@link SourceFiles#withMoved}) what the census walks. */
+    private static final String MAIN = "core/src/main/java/com/legend";
 
-    /** The edge-only members (FLOAT_PRINT was renamed FLOAT_SHORTEST_TEXT, a product node, 2026-11-17, census B9). */
+    /** The edge-only members (FLOAT_PRINT was renamed FLOAT_SHORTEST_TEXT, a product node, 2026-11-17, census B9; that
+     *  node deleted 2026-11-26, the edition program's step 8: the edge composes its text at lowering). */
     static final List<SqlFn> EDGE_ONLY = List.of();   // DATETIME_PRINT gone 2026-11-17 (census B12: the edge composes it)
 
-    /** Each member's emitting sites, "file (under core/src/main/java/com/legend)" -> occurrences in code, measured on
+    /** Each member's emitting sites, "file (under core/src/main/java/com/legend, or test-runner/src/main/java/com/legend since step 9's S5)" -> occurrences in code, measured on
      *  d-stage 885328d0 (2026-11-17, the census's B8); a member with no product site has no entry. */
     static final Map<SqlFn, Map<String, Integer>> EMITTERS = Map.of(
             // legend-pure's DateTime print: the judges' (a literal's written text kept), its product rendering the
@@ -65,12 +68,14 @@ class EdgeOnlyNodesCensusTest {
     @Test
     void eachEdgeOnlyNodeIsWrittenAtItsPinnedSitesAlone() throws IOException {
         Map<SqlFn, Map<String, Integer>> found = new TreeMap<>();
-        List<Path> files;
-        try (var walk = Files.walk(MAIN)) {
-            files = walk.filter(p -> p.toString().endsWith(".java"))
-                    .filter(p -> !MAIN.relativize(p).startsWith("edge") && !MAIN.relativize(p).startsWith("sql"))
-                    .sorted().toList();
-        }
+        // the core's main tree and the test runner's, where its files went (step 9's S5, 2026-11-30; the S5 audit)
+        List<Path> files = SourceFiles.underWithMoved(MAIN).stream()
+                .filter(p -> p.toString().endsWith(".java"))
+                // the edge's files and compatibility's (step 9's S11, 2026-11-30: the edge's package until then)
+                .filter(p -> !SourceFiles.relWithMoved(MAIN, p).startsWith("/edge/")
+                        && !SourceFiles.relWithMoved(MAIN, p).startsWith("/compat/")
+                        && !SourceFiles.relWithMoved(MAIN, p).startsWith("/sql/"))
+                .toList();
         GuardCoverage.assertFloor("EdgeOnlyNodesCensusTest", files.size(), 500);
         for (Path f : files) {
             String code = code(Files.readString(f));
@@ -81,7 +86,7 @@ class EdgeOnlyNodesCensusTest {
                     n++;
                 }
                 if (n > 0) {
-                    found.computeIfAbsent(fn, k -> new TreeMap<>()).put(MAIN.relativize(f).toString(), n);
+                    found.computeIfAbsent(fn, k -> new TreeMap<>()).put(SourceFiles.relWithMoved(MAIN, f).substring(1), n);
                 }
             }
         }

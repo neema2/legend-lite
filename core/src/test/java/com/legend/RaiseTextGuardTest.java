@@ -58,14 +58,15 @@ class RaiseTextGuardTest {
     @Test
     void everyProductRaiseIsAKind() throws IOException {
         Map<String, Integer> found = new TreeMap<>();
-        for (Path f : SourceFiles.under("core/src/main")) {
+        for (Path f : SourceFiles.underWithMoved("core/src/main")) {
             String path = SourceFiles.path(f);
             if (!path.endsWith(".java") || path.startsWith(MAIN + "edge/")) {
                 continue;
             }
             int n = count(Files.readString(f));
             if (n > 0) {
-                found.put(path.startsWith(MAIN) ? path.substring(MAIN.length()) : path, n);
+                // keyed from the java root, or from where its files moved (step 9's S5, 2026-11-30)
+                found.put(SourceFiles.relUnder(MAIN, path).orElse(path), n);
             }
         }
         assertEquals(new TreeMap<>(EXEMPT), found, "a product raise of free text (D1.1: raise a SqlExpr.RaiseText of its"

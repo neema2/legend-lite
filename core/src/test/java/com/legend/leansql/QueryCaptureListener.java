@@ -3,21 +3,11 @@
 
 package com.legend.leansql;
 
-import com.legend.TypedQuery;
-import com.legend.compiler.element.ModelContext;
 import com.legend.planner.PlanningObserver;
 import org.junit.platform.launcher.TestExecutionListener;
 import org.junit.platform.launcher.TestPlan;
 
-import java.io.IOException;
-import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardOpenOption;
-import java.util.Collections;
-import java.util.Map;
-import java.util.WeakHashMap;
 
 /**
  * THE LEAN-SQL SETS' CAPTURE, a TEST HARNESS's (E-1 of the total-wall program, the user's ruling of 2026-11-12: the
@@ -42,76 +32,19 @@ public final class QueryCaptureListener implements TestExecutionListener {
         if (file.strip().isEmpty()) {
             throw new IllegalArgumentException("-D" + PROPERTY + "=FILE names the file it writes to, never a default");
         }
-        PlanningObserver.install(new Capture(Path.of(file)));
+        PlanningObserver.install(new com.legend.server.QueryLog(Path.of(file)));
     }
 
     @Override
     public void testPlanExecutionFinished(TestPlan plan) {
-        if (PlanningObserver.installed() instanceof Capture) {
+        if (PlanningObserver.installed() instanceof com.legend.server.QueryLog log) {
             PlanningObserver.install(null);
+            log.close();   // its writer is a thread of its own: every line out before the run ends
         }
     }
 
-    /** The capturing observer: each model's and query's source text, weak and by identity, and a line per plan. */
-    static final class Capture implements PlanningObserver {
+    // (Capture, the capturing observer -- each model's and query's source text, weak and by identity, and a line per
+    // plan: the server's QueryLog since step 9's S11, 2026-11-30, the product's own writer of the same line, which the
+    // server's --query-log installs; the capture installs it here)
 
-        private final Path file;
-        private final Map<Object, String> sources = Collections.synchronizedMap(new WeakHashMap<>());
-
-        Capture(Path file) {
-            this.file = file;
-        }
-
-        @Override
-        public void modelCompiled(ModelContext model, String text) {
-            sources.put(model, text);
-        }
-
-        @Override
-        public void queryTyped(TypedQuery query, String text) {
-            sources.put(query, text);
-        }
-
-        @Override
-        public void planned(TypedQuery query, String runtime) {
-            String m = sources.get(query.context());
-            String q = sources.get(query);
-            if (m == null || q == null) {
-                return;
-            }
-            String line = "{\"model\":" + quoted(m) + ",\"query\":" + quoted(q) + ",\"runtime\":"
-                    + quoted(runtime == null ? "" : runtime) + "}\n";
-            synchronized (this) {
-                try {
-                    Files.writeString(file, line, StandardCharsets.UTF_8, StandardOpenOption.CREATE,
-                            StandardOpenOption.APPEND);
-                } catch (IOException e) {
-                    throw new UncheckedIOException(e);
-                }
-            }
-        }
-    }
-
-    /** {@code text} as a JSON string. */
-    static String quoted(String text) {
-        StringBuilder b = new StringBuilder(text.length() + 2).append('"');
-        for (int i = 0; i < text.length(); i++) {
-            char c = text.charAt(i);
-            switch (c) {
-                case '"' -> b.append("\\\"");
-                case '\\' -> b.append("\\\\");
-                case '\n' -> b.append("\\n");
-                case '\r' -> b.append("\\r");
-                case '\t' -> b.append("\\t");
-                default -> {
-                    if (c < 0x20) {
-                        b.append(String.format(java.util.Locale.ROOT, "\\u%04x", (int) c));
-                    } else {
-                        b.append(c);
-                    }
-                }
-            }
-        }
-        return b.append('"').toString();
-    }
 }

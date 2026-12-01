@@ -20,9 +20,18 @@ load("//tools/platforms:defs.bzl", "compatible_with")
 load(":layers.bzl", "core_layer_queries")
 load(":stress.bzl", "LINKED_PROJECTS", "STRESS_GENERATED", "stress_index", "stress_layout")
 load(":edge_tests.bzl", "EDGE_TEST_SRCS", "edge_test_classes", "product_tests_closure")
+load("//test-runner:runner_tests.bzl", "judged_packages")
 
 # PRIVATE BY DEFAULT (Bazel workplan P1-20): a target is visible outside core only where it says to whom.
 package(default_visibility = ["//visibility:private"])
+
+# THE TEST RUNNER AND COMPATIBILITY (step 9's S5, 2026-11-30): the packages that build on the core and that the core never
+# names -- the test runner (test-runner/), a legend-engine project's own tests and the tests' harness under the
+# compatibility rules (compatibility/). Each core target they build on carries this group in its visibility.
+package_group(
+    name = "test_machinery",
+    packages = ["//compatibility/test-harness", "//compatibility/test-runner", "//test-runner"],
+)
 
 # legend-engine's own Arrow answer to execute (4.145.0, recorded with upstream-api/e8-arrow-groupby-sort.json): DataCube's
 # remote client reads it in //datacube:python_engine_test, as it reads Python's engine
@@ -74,32 +83,29 @@ filegroup(
 # until they choose a narrower target deliberately.
 
 legend_java_library(name = "spi", srcs = glob(["src/main/java/com/legend/spi/*.java"]))
-legend_java_library(name = "cache", srcs = glob(["src/main/java/com/legend/cache/*.java"]), deps = ["//base"])
-legend_java_library(name = "values", srcs = glob(["src/main/java/com/legend/values/*.java"]), deps = ["//base"])
+legend_java_library(name = "cache", visibility = [":test_machinery"], srcs = glob(["src/main/java/com/legend/cache/*.java"]), deps = ["//base"])
+legend_java_library(name = "values", visibility = [":test_machinery"], srcs = glob(["src/main/java/com/legend/values/*.java"]), deps = ["//base"])
 # THE EXECUTION PLAN's records and the lite plan format (docs/EXECUTION_PLAN_BOUNDARY_2026_10_05.md): what the planner
 # produces and exec runs -- read by both sides, depending on neither
 # :error since 2026-11-15 (phase D's option (D)): a plan words its raises from ErrorKind, the one source (PlanJson.raises)
-legend_java_library(name = "execution_plan", srcs = glob(["src/main/java/com/legend/executionplan/*.java"]), deps = ["//base", "//json", ":cache", ":error", ":sql"])
-# THE TEST PLAN'S RECORDS (docs/PLAN_AS_DATA_2026_11_07.md 2.1, 2.4, 2.9; the design's steps 2 and 3, 2026-11-08): a test
-# body's plan as data, around the product's (:execution_plan) -- its steps, its verdict groups and branches, an error known
-# at planning (Failure) -- and its JSON. Data alone: it depends on no planning or runtime library.
-legend_java_library(name = "test_plan", srcs = glob(["src/main/java/com/legend/testexecutionplan/*.java"]), deps = ["//base", "//json", ":error", ":execution_plan", ":sql", ":values"])
+legend_java_library(name = "execution_plan", visibility = [":test_machinery"], srcs = glob(["src/main/java/com/legend/executionplan/*.java"]), deps = ["//base", "//json", ":cache", ":error", ":sql"])
+# (THE TEST PLAN'S RECORDS, :test_plan: //test-runner:test_plan since step 9's S5, 2026-11-30)
 # a plan's TYPED RESULT as a stream of batches, and the writers at the edge (docs/RESULT_BOUNDARY_PROGRAM_2026_10_26.md
 # R3, R8; 2026-10-27): the plan side, so the browser's and Python's planners write the answers the server writes
 # result reaches //arrow_ipc (track A, 2026-10-29: ArrowWriter frames a result's batches as Arrow IPC); so does
 # lite_v1 below (the ARROW_IPC execute); the layer map tools/deps/core-layers.txt carries the same two rows
-legend_java_library(name = "result", srcs = glob(["src/main/java/com/legend/result/**/*.java"]), deps = ["//arrow_ipc", "//base", "//json", ":error", ":execution_plan", ":values"])
+legend_java_library(name = "result", visibility = [":test_machinery"], srcs = glob(["src/main/java/com/legend/result/**/*.java"]), deps = ["//arrow_ipc", "//base", "//json", ":error", ":execution_plan", ":values"])
 # //engine-client: lite's sentence of each raise kind, generated for the hosts (stage B's B1, 2026-11-20: the plan carries
 # a site's facts and no words, so each host words a raise from error.ErrorKind's table, as Java's runner does)
-legend_java_library(name = "error", srcs = glob(["src/main/java/com/legend/error/*.java"]), visibility = ["//engine-client:__pkg__"], deps = ["//base"])
+legend_java_library(name = "error", srcs = glob(["src/main/java/com/legend/error/*.java"]), visibility = [":test_machinery", "//engine-client:__pkg__"], deps = ["//base"])
 # THE COMPATIBILITY FORMS A RUN IS HANDED (phase D's W9/W10, 2026-11-16): the hook the edge implements and the planner
 # and the test planner read -- interfaces only
 # the diagnostics switchboard (-Dlegend.diagnostics, Bazel workplan P3-13): what lowering, exec and driver may turn on
 # parser-equivalence's corpus machinery reads one switch of it (Corpus.load)
-legend_java_library(name = "diagnostics", srcs = glob(["src/main/java/com/legend/diagnostics/*.java"]), deps = ["//base"], visibility = ["//parser-equivalence:__pkg__"])
+legend_java_library(name = "diagnostics", srcs = glob(["src/main/java/com/legend/diagnostics/*.java"]), deps = ["//base"], visibility = [":test_machinery", "//parser-equivalence:__pkg__"])
 legend_java_library(name = "lexer", srcs = glob(["src/main/java/com/legend/lexer/*.java"]), deps = ["//base"])
 # //engine-client: the raise kind's mark, for the hosts' words of a product raise (#104's M2(b), 2026-11-15)
-legend_java_library(name = "sql", srcs = glob(["src/main/java/com/legend/sql/*.java"]), visibility = ["//engine-client:__pkg__"], deps = ["//base"])
+legend_java_library(name = "sql", srcs = glob(["src/main/java/com/legend/sql/*.java"]), visibility = [":test_machinery", "//engine-client:__pkg__"], deps = ["//base"])
 # legend-engine's query store's rules (/api/pure/v1/query) over a records interface
 # (docs/ONE_PLATFORM_PROGRAM_2026_10_12.md B5): the one implementation legend-lite's server, Python's native library
 # and the page's module answer with, the storage each host's own (a directory, or the page's records handed in).
@@ -119,24 +125,25 @@ legend_java_library(
     deps = ["//json", ":saved_queries"],
     visibility = ["//native:__pkg__", "//query-store:__pkg__"],
 )
-legend_java_library(name = "protocol", srcs = glob(["src/main/java/com/legend/protocol/**/*.java"]), deps = ["//base", "//json", ":values"], visibility = ["//datacube:__pkg__"])
-legend_java_library(name = "model", srcs = glob(["src/main/java/com/legend/model/*.java"]), deps = ["//base", ":protocol"])
+legend_java_library(name = "protocol", srcs = glob(["src/main/java/com/legend/protocol/**/*.java"]), deps = ["//base", "//json", ":values"], visibility = [":test_machinery", "//datacube:__pkg__"])
+legend_java_library(name = "model", visibility = [":test_machinery"], srcs = glob(["src/main/java/com/legend/model/*.java"]), deps = ["//base", ":protocol"])
 legend_java_library(
     name = "parser",
     srcs = glob(["src/main/java/com/legend/parser/**/*.java"]),
-    visibility = ["//datacube:__pkg__"],
+    visibility = [":test_machinery", "//datacube:__pkg__"],
     deps = ["//base", ":error", ":lexer", ":protocol", ":spi", ":values"],
 )
 
 # THE TEXT'S DOOR (docs/PROTOCOL_PROGRAM_2026_10_05.md, leg 8's last step): a text's records (the parser's) made the
 # compiler's model (ModelFromProtocol) -- the one place the two meet, so the parser depends on no model
-legend_java_library(name = "door", srcs = glob(["src/main/java/com/legend/door/*.java"]), deps = ["//base", ":model", ":parser", ":protocol"])
+legend_java_library(name = "door", visibility = [":test_machinery"], srcs = glob(["src/main/java/com/legend/door/*.java"]), deps = ["//base", ":model", ":parser", ":protocol"])
 
 # the platform's declarations, generated from the pinned upstream; the four
 # resources (prelude, handler surface, imports, membership) ride here because
 # this is the code that loads them
 legend_java_library(
     name = "builtin",
+    visibility = [":test_machinery"],
     srcs = glob(["src/main/java/com/legend/builtin/*.java"]),
     # native-claims.tsv is generated here under the drift test but READ only by
     # the spec module's claim tests: it is not product data (retiring at step 5)
@@ -148,17 +155,17 @@ legend_java_library(
 )
 # :error since 2026-10-09 (build rebuild Phase 3b, item 1b): PlatformPure.adopt refuses a declaration whose parameter
 # names differ from the platform's own version with a ModelException, the model error it is
-legend_java_library(name = "platform", srcs = glob(["src/main/java/com/legend/platform/*.java"]), deps = ["//base", ":builtin", ":error", ":model"])
+legend_java_library(name = "platform", visibility = [":test_machinery"], srcs = glob(["src/main/java/com/legend/platform/*.java"]), deps = ["//base", ":builtin", ":error", ":model"])
 legend_java_library(
     name = "compiler_element_type",
-    visibility = ["//datacube:__pkg__", "//engine-client:__pkg__"],
+    visibility = [":test_machinery", "//datacube:__pkg__", "//engine-client:__pkg__"],
     srcs = glob(["src/main/java/com/legend/compiler/element/type/*.java"]),
     deps = ["//base", ":builtin", ":model", ":platform", ":protocol", ":sql"],
 )
 legend_java_library(
     name = "sql_dialect",
     srcs = glob(["src/main/java/com/legend/sql/dialect/*.java"]),
-    visibility = ["//datacube:__pkg__"],
+    visibility = [":test_machinery", "//datacube:__pkg__"],
     deps = ["//base", ":sql"],
 )
 
@@ -168,14 +175,14 @@ legend_java_library(
 legend_java_library(
     name = "database",
     srcs = glob(["src/main/java/com/legend/database/*.java"]),
-    visibility = ["//datacube:__pkg__"],
+    visibility = [":test_machinery", "//datacube:__pkg__"],
     deps = ["//base", ":error", ":model", ":sql", ":sql_dialect"],
 )
 
 # the compiler quartet: resolver-of-names, element compiler, typer, typed tree
 legend_java_library(
     name = "compiler",
-    visibility = ["//datacube:__pkg__"],
+    visibility = [":test_machinery", "//datacube:__pkg__"],
     srcs = glob(["src/main/java/com/legend/compiler/**/*.java"], exclude = ["src/main/java/com/legend/compiler/element/type/*.java"]),
     # :door since 2026-11-15 (C5-J's last round, A1): an island's text (#SQL, #IQ, #TS, #Cypher) is read through the
     # parse doors, which ask the run's wall; its readers sit in the protocol layer, which cannot ask (invariant 7b)
@@ -183,33 +190,37 @@ legend_java_library(
 )
 legend_java_library(
     name = "normalizer",
+    visibility = [":test_machinery"],
     srcs = glob(["src/main/java/com/legend/normalizer/*.java"]),
     deps = ["//base", ":builtin", ":compiler", ":compiler_element_type", ":error", ":model", ":platform", ":protocol"],
 )
 legend_java_library(
     name = "lineage",
+    visibility = [":test_machinery"],
     srcs = glob(["src/main/java/com/legend/lineage/*.java"]),
     deps = ["//base", ":builtin", ":compiler", ":compiler_element_type", ":error", ":model", ":platform", ":protocol", ":sql"],
 )
 legend_java_library(
     name = "validation",
+    visibility = [":test_machinery"],
     srcs = glob(["src/main/java/com/legend/validation/*.java"]),
     deps = ["//base", ":builtin", ":compiler", ":compiler_element_type", ":error", ":model", ":protocol"],
 )
 legend_java_library(
     name = "lowering",
-    visibility = ["//wasm:__pkg__"],
+    visibility = [":test_machinery", "//wasm:__pkg__"],
     srcs = glob(["src/main/java/com/legend/lowering/*.java"]),
     deps = ["//base", ":builtin", ":compiler", ":compiler_element_type", ":error", ":model", ":platform", ":protocol", ":sql", ":values"],
 )
 legend_java_library(
     name = "plan",
-    visibility = ["//datacube:__pkg__"],
+    visibility = [":test_machinery", "//datacube:__pkg__"],
     srcs = glob(["src/main/java/com/legend/plan/*.java"]),
     deps = ["//base", ":builtin", ":compiler", ":compiler_element_type", ":error", ":execution_plan", ":lineage", ":model", ":sql"],
 )
 legend_java_library(
     name = "resolver",
+    visibility = [":test_machinery"],
     srcs = glob(["src/main/java/com/legend/resolver/*.java"]),
     deps = ["//base", ":builtin", ":compiler", ":compiler_element_type", ":error", ":model", ":plan", ":platform", ":sql", ":values"],
 )
@@ -218,15 +229,17 @@ legend_java_library(
 # writes it into the plan, the browser planner hands the tab the server's exact statements, exec runs it (SetupRunner)
 legend_java_library(
     name = "setup",
+    visibility = [":test_machinery"],
     srcs = glob(["src/main/java/com/legend/setup/*.java"]),
     deps = ["//base", ":cache", ":compiler", ":error", ":execution_plan", ":model", ":protocol", ":sql", ":sql_dialect"],
 )
 legend_java_library(
     name = "exec",
-    # the program runner is its own target, the package's (below)
-    srcs = glob(["src/main/java/com/legend/exec/*.java"], exclude = ["src/main/java/com/legend/exec/ProgramRunner.java"]),
+    # the program runner, exec's one walker of a plan of several steps, is exec's own (step 9's S8, 2026-11-30: its own
+    # target, :exec_program, until then)
+    srcs = glob(["src/main/java/com/legend/exec/*.java"]),
     # //engine-client: a product raise's envelope marks, for the hosts' words of one (#104's M2(b), 2026-11-15)
-    visibility = ["//engine-client:__pkg__"],
+    visibility = [":test_machinery", "//engine-client:__pkg__"],
     # THE WALL (D72, 2026-10-30, the seam-and-wall program's B2; D71 the day before took the judges and the probes out):
     # the runtime depends on no planning library -- not the compiler, not lowering, not a dialect, not the plan side's
     # setup or database facts. A plan and a session in, typed rows out: the plan records (:execution_plan) carry every
@@ -234,39 +247,20 @@ legend_java_library(
     # says it at the class level; tools/deps/core-layers.txt pins this list.
     deps = ["//base", "//json", ":cache", ":diagnostics", ":error", ":execution_plan", ":result", ":sql", ":values"],
 )
-# THE PROGRAM RUNNER (docs/PLAN_AS_DATA_2026_11_07.md 2.8 and 2.9, the user's ruling of 2026-11-08: its own target, the
-# exec package's): a program's steps in order on one session, a step exec does not know a callback at its place (a test
-# body's verdict group or branch), reading only what it declared. A product caller that runs plans (the server, the query
-# door) reaches none of it: they depend on :exec alone.
-legend_java_library(
-    name = "exec_program",
-    srcs = ["src/main/java/com/legend/exec/ProgramRunner.java"],
-    deps = ["//base", ":error", ":exec", ":execution_plan", ":result"],
-)
-# THE TEST'S RUN (docs/PLAN_AS_DATA_2026_11_07.md 2.9 and section 11's slice 5, 2026-11-09): a test plan run on its
-# sessions and judged -- the run sink, the root loop, the agreement rule, the held appeals, the host judge's
-# comparisons (equality, the asserts, the TDS compare, the canonical form), the verdict row's reading. It replaced
-# `judge` (D71's verdict layer) and the run half of the driver. It depends on no planning library -- not the compiler,
-# lowering, the resolver, the planner, testplan, a dialect, the database facts -- pinned here, in
-# tools/deps/core-layers.txt, and by ArchitectureTest's split rules: the plan's data and the database's rows are all it
-# reads.
-legend_java_library(
-    name = "testexec",
-    srcs = glob(["src/main/java/com/legend/testexec/*.java"]),
-    deps = ["//base", "//json", ":diagnostics", ":error", ":exec", ":exec_program", ":execution_plan", ":result", ":sql",
-            ":test_plan", ":values"],
-)
-legend_java_library(
-    name = "probe",
-    srcs = glob(["src/main/java/com/legend/probe/*.java"]),
-    deps = ["//base", ":builtin", ":lowering", ":model", ":platform"],
-)
+# (THE PROGRAM RUNNER, :exec_program, its own target since 2026-11-08: folded into :exec, step 9's S8, 2026-11-30 -- it
+# is exec's one walker, the product's plans of several steps run by it too)
+# (THE TEST'S RUN, :testexec: //test-runner:testexec since step 9's S5, 2026-11-30)
+# (THE DECISION PROBE, :probe, probe/Shadow, and its binding, :shadow_binding: //test-runner's since step 9's S10,
+# 2026-11-30 -- bound only by the test lanes, it is test code, counted by TestMachineryLedgerTest's count 2 until then)
 legend_java_library(
     name = "testdatagen",
+    visibility = [":test_machinery"],
     srcs = glob(["src/main/java/com/legend/testdatagen/*.java"]),
     # planning alone since slice 5 (2026-11-09); since B2d.2 (2026-11-11) the generator is one planned read-only
     # statement (TestDataPlanner) on the test road, and its interleaved run (the tests' TestDataGeneratorRun) is deleted
-    deps = ["//base", ":builtin", ":compiler", ":compiler_element_type", ":error", ":lineage", ":model", ":plan", ":protocol", ":test_plan", ":sql", ":sql_dialect", ":values"],
+    # (:test_plan left 2026-11-30, step 9's S1: the generator's two refusals say "a failed assert" through
+    # error.RecordedAsAFailedAssert, which the test plan reads, so the product's generator names no test-plan type)
+    deps = ["//base", ":builtin", ":compiler", ":compiler_element_type", ":error", ":lineage", ":model", ":plan", ":protocol", ":sql", ":sql_dialect", ":values"],
 )
 
 # THE PLANNER (C2a, docs/PLAN_EXECUTION_SPLIT_AND_DATABASE_OWNER_2026_10_03.md): the root package's plan side --
@@ -285,7 +279,7 @@ _PLANNER_SRCS = _PLANNER_DOORS + glob(["src/main/java/com/legend/planner/*.java"
 
 legend_java_library(
     name = "planner",
-    visibility = ["//datacube:__pkg__"],
+    visibility = [":test_machinery", "//datacube:__pkg__"],
     srcs = _PLANNER_SRCS,
     deps = [
         "//base", ":builtin", ":cache", ":compiler", ":compiler_element_type", ":database", ":door", ":error",
@@ -308,67 +302,11 @@ legend_java_library(
     ],
     deps = ["//base", ":compiler", ":database", ":exec", ":execution_plan", ":planner", ":platform", ":result"],
 )
-# THE TEST BODY'S DOOR and its options: a body planned by testplan's entry (TestPlanner), run by testexec's
-# (TestRunner) -- the one library that sees both halves of a test.
-legend_java_library(
-    name = "test_execution",
-    srcs = [
-        "src/main/java/com/legend/ExecuteOptions.java",
-        "src/main/java/com/legend/TestExecution.java",
-    ],
-    deps = [
-        "//base", ":database", ":exec", ":execution_plan", ":planner", ":platform", ":result", ":test_plan",
-        ":testexec", ":testplan",
-    ],
-)
-# THE TEST-PLANNING LIBRARY (the test-is-the-product plan's B4, brought forward to M3 by R17 C7; brief B12 items 1
-# and 3): the test door (TestDoor) and the kinds only a test's program holds -- effects, seeds, the eager run, asserts
-# -- planned on the product's program road through the planner's extension point (planner.ProgramKinds). Not on the
-# plan side: the WebAssembly and native planners, and the product's query door, carry none of it
-# (ArchitectureTest.theTestPlanningLibraryIsTheDriversAlone).
-legend_java_library(
-    name = "testplan",
-    srcs = glob(["src/main/java/com/legend/testplan/*.java"]),
-    # the effects' statements (EffectPlanner, M3d): the store model, the DDL and the dialects that write them; the
-    # seeds' content key (Seeds, M3e): :cache's Hash
-    # since slice 5 (2026-11-09) every planning class of a test body (the asserts' planners, the arms, the router's
-    # classify-and-plan, the verdict batch): it reaches no runtime library -- not exec, not testexec, not the door
-    deps = [
-        "//base", "//json", ":builtin", ":cache", ":compiler", ":compiler_element_type", ":database", ":diagnostics",
-        ":door", ":error", ":execution_plan", ":lineage", ":lowering", ":model", ":normalizer", ":parser", ":plan",
-        ":planner", ":platform", ":protocol", ":resolver", ":setup", ":sql", ":sql_dialect", ":test_plan",
-        ":testdatagen", ":validation", ":values",
-    ],
-)
+# (THE TEST BODY'S DOOR, :test_execution, and THE TEST-PLANNING LIBRARY, :testplan: //test-runner's since step 9's S5,
+# 2026-11-30)
 legend_java_library(name = "ide", srcs = glob(["src/main/java/com/legend/ide/*.java"]), deps = ["//base", ":door", ":lexer", ":model", ":parser"])
-# the service tests' three files in the edge's harness root (2026-11-26, the edition program's step 9, slice 1)
-_EDGE_SERVICE_TEST_SRCS = [
-    "src/edge_harness/java/com/legend/edge/EqualToJson.java",
-    "src/edge_harness/java/com/legend/edge/ServiceTestRunner.java",
-    "src/edge_harness/java/com/legend/edge/TdsObjectsWriter.java",
-]
-
-# legend-engine's service tests at the compatibility edge (phase D's D1.4, 2026-11-15): the service test runner and its
-# writer of legend-engine's PURE_TDSOBJECT, moved from //core:test and //core:result -- a run of a Legend service's
-# test, so its own library beside the edge's planning half (as edge_server is), reaching exec as //core:test does.
-# 2026-11-26 (the edition program's step 9, slice 1): TEST MACHINERY, out of the product's sources -- testonly, its
-# sources under src/edge_harness (the package name kept), the service-test comparator EqualToJson with it (from :edge,
-# whose one caller is the runner). No shipped artifact held it before; none can now.
-legend_java_library(
-    name = "edge_service_tests",
-    testonly = True,
-    srcs = _EDGE_SERVICE_TEST_SRCS,
-    deps = ["//base", "//json", ":compiler", ":edge", ":error", ":exec", ":test_execution", ":execution_plan", ":testexec", ":model", ":planner", ":protocol", ":result", ":sql", ":test", ":test_plan", ":values"],
-)
-legend_java_library(
-    name = "test",
-    srcs = glob(["src/main/java/com/legend/test/*.java"]),
-    # track Z, 2026-10-29: the service test runner spells a cell through the boundary's writer (result's CellText),
-    # never by rules of its own
-    # 2026-11-08 (docs/PLAN_AS_DATA_2026_11_07.md §11, slice 3, hole 4): the test runner reads the stores a body's planned
-    # appeals name from the plan's data (PlannedAppeals.stores) and seeds them between the body's plan and its run
-    deps = ["//base", "//json", ":compiler", ":error", ":exec", ":test_execution", ":execution_plan", ":testexec", ":model", ":planner", ":protocol", ":result", ":sql", ":test_plan", ":values"],
-)
+# (legend-engine's service tests, :edge_service_tests: //compatibility/test-runner:service_tests since step 9's S5,
+# 2026-11-30; the Pure test runner, :test: //test-runner:test)
 # legend-lite's own API (server/LiteV1Api.java; B7, 2026-11-17: its legend-engine content moved to the edge): THE PLAN SIDE -- no database and
 # no driver, so the compiler's boundary (//wasm:boundary, and Python's engine through //native:compiler) answers
 # with the same code as the server. execute's run is its host's: the server hands in its product door under its file
@@ -387,7 +325,7 @@ legend_java_library(
         "src/main/java/com/legend/server/TsTree.java",
     ],
     # door (C5-J item 1, 2026-11-15): its parses through the parse doors, which ask the run's wall
-    deps = ["//arrow_ipc", "//base", "//json", ":compiler", ":compiler_element_type", ":database", ":door", ":error", ":execution_plan", ":model", ":parser", ":plan", ":planner", ":protocol", ":result", ":sql", ":sql_dialect", ":testdatagen"],
+    deps = ["//arrow_ipc", "//base", "//json", ":compiler", ":compiler_element_type", ":database", ":door", ":error", ":execution_plan", ":model", ":parser", ":plan", ":planner", ":protocol", ":result", ":sql", ":sql_dialect"],
 )
 legend_java_library(
     name = "server_lib",
@@ -408,14 +346,20 @@ legend_java_library(
     deps = ["//base", "//json", ":compiler", ":compiler_element_type", ":database", ":error", ":execution", ":execution_plan", ":model", ":parser", ":plan", ":planner", ":protocol", ":lite_v1", ":result", ":saved_queries", ":sql_dialect"],
 )
 
+# THE CORE'S LIBRARIES (step 9's S1, 2026-11-30, docs/records/step-9-PLAN-2026-11-28.md): the product, and no test
+# runner. The test runner's libraries are //test-runner's since step 9's S5 (2026-11-30); a consumer that runs Pure test
+# bodies names //test-runner:test_runner.
 _CORE_TARGETS = [
     "//base", "//json", ":spi", ":cache", ":values", ":error", ":diagnostics", ":lexer", ":sql", ":protocol", ":model", ":parser", ":door",
     ":builtin", ":platform", ":compiler_element_type", ":sql_dialect", ":database", ":compiler", ":normalizer",
-    ":lineage", ":validation", ":lowering", ":plan", ":resolver", ":setup", ":exec", ":testexec", ":probe", ":testdatagen",
-    ":execution_plan", ":result", ":planner", ":lite_v1", ":saved_queries", ":testplan", ":execution",
-    ":test_execution", ":ide", ":test",
-    ":server_lib", ":test_plan", ":exec_program",
+    ":lineage", ":validation", ":lowering", ":plan", ":resolver", ":setup", ":exec", ":testdatagen",
+    ":execution_plan", ":result", ":planner", ":lite_v1", ":saved_queries", ":execution",
+    ":ide",
+    ":server_lib",
 ]
+
+# (THE TEST RUNNER'S LIBRARIES, _TEST_RUNNER_TARGETS: //test-runner's since step 9's S5; the core's jar lists stopped
+# naming them with S6's count 8, 2026-11-30 -- the test runner's guard target judges //test-runner:jars)
 
 # THE PLAN SIDE (C2a, docs/PLAN_EXECUTION_SPLIT_AND_DATABASE_OWNER_2026_10_03.md): the planner and every library it
 # stands on, and none of execution (exec, testdatagen, driver, probe, ide, test, server_lib). A plan-only consumer
@@ -433,6 +377,8 @@ legend_java_library(
     visibility = ["//sdlc-server/grammar:__pkg__", "//wasm:__pkg__"],
 )
 
+# (THE TEST RUNNER'S UMBRELLA, :test_runner: //test-runner:test_runner since step 9's S5, 2026-11-30)
+
 # THE UMBRELLA: what every consumer depends on today and keeps depending on.
 # It compiles nothing; it exports the targets above. A consumer that needs only
 # the front end may later depend on `:parser` and stop carrying exec and server.
@@ -442,7 +388,16 @@ legend_java_library(
     # //datacube, //engine-client and //wasm name narrower targets (the build rebuild's Phase 1), so the whole of core
     # is not theirs to reach again by accident; nor SDLC-lite's, whose compiler is //sdlc-server/grammar's, on the plan
     # side (the protocol program's leg 7, 2026-10-10)
-    visibility = ["//parser-equivalence:__pkg__", "//pct:__pkg__", "//spec:__pkg__", "//tools/census:__pkg__", "//tools/engine-runner:__pkg__", "//tools/legend:__pkg__"],
+    visibility = [":test_machinery", "//parser-equivalence:__pkg__", "//pct:__pkg__", "//spec:__pkg__", "//tools/census:__pkg__", "//tools/engine-runner:__pkg__", "//tools/legend:__pkg__"],
+)
+
+# What the core's umbrella exports, as Bazel resolves it (step 9's S1, 2026-11-30): CoreLayeringTest holds it to carry no
+# library of the test runner, so a product consumer of //core never receives the test runner by the umbrella
+genquery(
+    name = "umbrella_exports",
+    expression = "labels(exports, //core:core)",
+    scope = [":core"],
+    visibility = ["//tools/deps:__pkg__"],
 )
 
 # THE JDBC DRIVERS, as their own target. core never compiles against a driver: it
@@ -465,7 +420,7 @@ legend_java_library(
         "@postgresql//jar",
         "@sqlite_jdbc//jar",
     ],
-    visibility = ["//datacube:__pkg__", "//pct:__pkg__", "//spec:__pkg__"],
+    visibility = [":test_machinery", "//datacube:__pkg__", "//pct:__pkg__", "//spec:__pkg__"],
 )
 
 # Postgres's JSON cells (a json or jsonb PGobject as its JSON text) behind core's DriverCells seam, found by
@@ -479,6 +434,7 @@ legend_java_library(
         ":core",
         "@postgresql//jar",
     ],
+    visibility = ["//compatibility/test-runner:__pkg__"],
 )
 
 # THE COMPATIBILITY EDGE (docs/PLAN_AS_DATA_2026_11_07.md 2.7, the plan-as-data design's step 8, 2026-11-08): the
@@ -493,7 +449,7 @@ legend_java_library(
         "src/main/java/com/legend/edge/StoreWords.java",
     ]),
     # //wasm (D1.0b, 2026-11-12): the compiler's boundary answers legend-engine's routes in the tab and Python
-    visibility = ["//parser-equivalence:__pkg__", "//spec:__pkg__", "//pct:__pkg__", "//tools/census:__pkg__", "//wasm:__pkg__"],
+    visibility = [":test_machinery", "//parser-equivalence:__pkg__", "//spec:__pkg__", "//pct:__pkg__", "//tools/census:__pkg__", "//wasm:__pkg__"],
     # (no resources: the plan's extension codec and its META-INF/services file went to :edge_harness with the appeals'
     # run side, 2026-11-26, the edition program's step 9, slice 1)
     # the plan's records (B2b, 2026-11-11): a seed's referee's copy is a load, its steps written by the plan's codec;
@@ -505,29 +461,16 @@ legend_java_library(
     # values (W8, 2026-11-16): legend-engine's and legend-pure's cell text (Presenter) reads a date's own value
     deps = ["//arrow_ipc", "//base", "//json", ":compiler", ":compiler_element_type", ":database", ":door", ":error",
             ":execution_plan", ":model", ":parser", ":plan", ":planner", ":protocol", ":lite_v1", ":result", ":sql",
-            ":sql_dialect", ":test_plan", ":testdatagen", ":testplan", ":values", ":setup", ":resolver", ":platform", ":lowering", ":lineage", ":builtin"],
+            ":sql_dialect", ":testdatagen", ":values", ":setup", ":resolver", ":platform", ":lowering", ":lineage", ":builtin"],
+    # (no :testplan, :test_plan: step 9's S3, 2026-11-30 -- the SQL-text assert's arm, the test-body door and the
+    # printed sides went to :edge_harness, the facet list came here; the shipped edge reaches no test library)
     # (no :testexec, :exec, :diagnostics: the compatibility appeals' run and their referee, census C2's of 2026-11-17,
     # went to :edge_harness, 2026-11-26, the edition program's step 9, slice 1 -- the shipped edge library reaches no
     # runtime library)
 )
 
-# THE EDGE'S TEST HARNESS (2026-11-26, the edition program's step 9, slice 1; the brief
-# docs/records/edition-homework/r3/research-step9-inventory.md, section E item 1): TEST MACHINERY, out of the product's
-# sources -- the compatibility appeals' run side (the run's hook AppealRun, the appeals it hears, their decision after
-# the run, the referee's SPI and its raw-SQL ledger), the recorder a harness hands the test planner (CompatEdge) and its
-# records, and the plan's codec for all of them, registered through META-INF/services. Testonly, its sources under
-# src/edge_harness with the package name kept (com.legend.edge), as :test_backends is the tests' databases: only the
-# harnesses that run under the compatibility rules take it (core's edge tests, the corpus, the PCT lanes), and no
-# shipped artifact can. A lane that decodes a plan holding the edge's records needs this jar on its classpath.
-legend_java_library(
-    name = "edge_harness",
-    testonly = True,
-    srcs = glob(["src/edge_harness/java/com/legend/edge/*.java"], exclude = _EDGE_SERVICE_TEST_SRCS),
-    resources = glob(["src/edge_harness/resources/META-INF/**"]),
-    resource_strip_prefix = "core/src/edge_harness/resources",
-    visibility = ["//spec:__pkg__", "//pct:__pkg__"],
-    deps = ["//base", "//json", ":diagnostics", ":edge", ":error", ":exec", ":execution_plan", ":test_plan", ":testexec"],
-)
+# (THE EDGE'S TEST HARNESS, :edge_harness: //compatibility/test-harness:test_harness since step 9's S5, 2026-11-30;
+# its door and audience for a legend-engine project's own tests //compatibility/test-runner:test_runner)
 
 # THE SHIPPED SERVER'S ROOT (phase D's D1.0b, 2026-11-12): lite's own server with legend-engine's API mounted beside
 # it (edge/EdgeServer.java), its run the product's door in the edge's dialects. Its own target: the edge's routes are
@@ -539,7 +482,8 @@ legend_java_library(
     # the user's ruling of 2026-11-18: "Product root, edge opt-in"; com.legend.server.MountProvider)
     resources = glob(["src/main/edge_server/META-INF/**"]),
     resource_strip_prefix = "core/src/main/edge_server",
-    visibility = ["//spec:__pkg__", "//pct:__pkg__"],
+    # compatibility/test-runner's tests: the pure/v1 API test starts the server (step 9, 2026-11-30)
+    visibility = ["//compatibility/test-runner:__pkg__", "//spec:__pkg__", "//pct:__pkg__"],
     deps = ["//base", ":edge", ":edge_store_words", ":execution", ":lite_v1", ":saved_queries", ":server_lib"],
 )
 
@@ -565,6 +509,7 @@ legend_java_library(
         "@mongodb_driver_sync//jar",
     ],
     runtime_deps = ["@bson_record_codec//jar"],
+    visibility = ["//compatibility/test-runner:__pkg__"],
 )
 
 # DuckDB's own cell types behind core's DriverCells seam, found by ServiceLoader: it rides with the drivers, so core
@@ -580,6 +525,7 @@ legend_java_library(
         ":core",
         "@duckdb_jdbc//jar",
     ],
+    visibility = ["//compatibility/test-runner:__pkg__"],
 )
 
 # THE PRODUCT, runnable: the HTTP server (LSP, query execution, SQL, diagrams) with
@@ -614,6 +560,10 @@ legend_java_binary(
 # core's whole source tree, as the source guards scan it (their declared lists below)
 _CORE_READS = glob(["src/**"], exclude = ["**/*.md"])
 
+# (the trees that left core/src with step 9's S5, 2026-11-30 -- test-runner/ and compatibility/ -- were read here too
+# until S6, count 8, 2026-11-30: the core's guards read the core alone, and the guard targets of the test runner and of
+# compatibility declare the core's reads with their own, //test-runner:runner_sources and
+# //compatibility/test-runner:system_sources, where the core's guard classes run again over them)
 _CENSUS_READS = _CORE_READS + [
     # the host's plan runner, whose plan version the census holds equal to the planner's (P7, 2026-11-09)
     "//engine-client:plan_runner_src",
@@ -635,6 +585,7 @@ _CENSUS_READS = _CORE_READS + [
 # core's tests, compiled ONCE; every lane below runs from this library.
 legend_java_library(
     name = "core_tests_lib",
+    visibility = [":test_machinery"],
     # not yet written to the null discipline (Bazel workplan P1-20: NullAway forced on everywhere, 2026-10-04, found 792 errors in the first wave)
     nullaway = False,
     testonly = True,
@@ -648,8 +599,8 @@ legend_java_library(
             # docs/records/lite-api-v1-2026-11-17.md §5, the user's go of 2026-11-17)
             "src/test/java/com/legend/planner/LiteApiConformanceTest.java",
             "src/test/java/com/legend/server/PostgresArmTest.java",
-            # the equality measurement is :equality_measure's and :equality_positions_pin_test's alone
-            # (tools/equality-measure, step 6.0 of the edition program; the pin, step 6B's slice 2)
+            # the product's SQL dump is :sql_dump's alone (tools/equality-measure); the measurement and its pin are
+            # //test-runner's since step 9's S6, 2026-11-30
             "src/test/java/com/legend/equalitymeasure/*.java",
             # isNumeric's one rule run on four databases, Postgres among them: :is_numeric_probe_test's alone (J20)
             "src/test/java/com/legend/planner/IsNumericProbeTest.java",
@@ -671,8 +622,6 @@ legend_java_library(
             # a product raise's envelope fixture is :raise_envelope_conformance_test's alone (#104's M2(b), 2026-11-15)
             "src/test/java/com/legend/exec/RaiseEnvelopeConformanceTest.java",
             "src/test/java/com/legend/exec/DataLoadsPostgresTest.java",
-            # the data delivery matrix on Postgres is :data_delivery_matrix_postgres_test's alone (A1, 2026-11-10)
-            "src/test/java/com/legend/integration/DataDeliveryMatrixPostgresTest.java",
             # the legend-engine door's test-data route on Postgres is :pure_meaning_postgres_test's alone (A3, 2026-11-20)
             "src/test/java/com/legend/edge/PureMeaningPostgresTest.java",
             "src/test/java/com/legend/integration/SqlParityTest.java",
@@ -738,13 +687,14 @@ legend_java_library(
             "src/test/java/com/legend/testing/Lean.java",
             "src/test/java/com/legend/testing/Program.java",
             "src/test/java/com/legend/testing/LaneFloor.java",
+            "src/test/java/com/legend/testing/Collector.java",
+            "src/test/java/com/legend/testing/PlanRows.java",
             # the tests' databases are :test_backends's
             "src/test/java/com/legend/testbackend/*.java",
             # the toy section grammar and its test are :toy_grammar's and :section_grammar_registry_test's (P3-04)
             "src/test/java/com/legend/parser/SectionGrammarRegistryTest.java",
             "src/test/java/com/legend/parser/ToySectionGrammar.java",
             # the edge's tests are core_edge_tests_lib's (Phase 7's build half, 2026-11-17)
-            "src/test/java/com/legend/testing/EdgeProgram.java",
         ] + EDGE_TEST_SRCS,
     ),
     # the stress corpus is read ONE way, as classpath resources (Bazel workplan P3-05, A11): its files (under
@@ -767,7 +717,6 @@ legend_java_library(
             # the #Cypher{...}# island's cases, the TCK, the snapped answers and the ledger: :cypher_parity_test's and
             # :cypher_parity_postgres_test's data, read as files
             "src/test/resources/cypher-parity/**",
-            "src/test/resources/META-INF/services/com.legend.builtin.DecisionProbe",
             # the toy section grammar's binding is :toy_grammar's, so no other core test loads it (P3-04)
             "src/test/resources/META-INF/services/com.legend.spi.SectionGrammar",
         ],
@@ -777,12 +726,15 @@ legend_java_library(
         ":duckdb_cells",
         # the lean-SQL sets' capture, a test harness's (E-1, 2026-11-12): off unless -Dlegend.capture.queries
         ":query_capture",
-        ":shadow_binding",
+        # (:shadow_binding, the decision probe's binding: the test runner's since step 9's S10, 2026-11-30 -- the core's
+        # tests bind no test code; the probe runs on the lanes that bind it, spec's and pct's)
     ],
     deps = [
         # (no edge: a product test reaches no edge class -- the edge's tests are core_edge_tests_lib's, Phase 7's build
         # half, 2026-11-17)
         ":core",
+        # (no test runner: step 9's S4, 2026-11-30 -- the tests that run a Pure test body are core_runner_tests_lib's,
+        # test-runner/runner_tests.bzl; a product test cannot reach the test runner)
         ":test_backends",
         ":test_cases",
         # the Arrow writer's gate frames the stream it checks (ZstdFrame; track A, 2026-10-29)
@@ -801,6 +753,8 @@ legend_java_library(
     ],
 )
 
+# (THE TEST RUNNER'S TESTS, :core_runner_tests_lib: //test-runner:runner_tests_lib since step 9's S5, 2026-11-30)
+
 # THE EDGE'S TESTS (Phase 7's build half, 2026-11-17; the separation census's A5): the core test files that reach an edge
 # class, by the explicit list EDGE_TEST_SRCS (core/edge_tests.bzl), and the edge's test harness (testing/EdgeProgram),
 # compiled against the edge. core_tests_lib, the product's tests, compiles without it: a product test cannot reach the
@@ -810,17 +764,21 @@ legend_java_library(
     name = "core_edge_tests_lib",
     nullaway = False,
     testonly = True,
-    srcs = EDGE_TEST_SRCS + ["src/test/java/com/legend/testing/EdgeProgram.java"],
+    # the edge's tests that run a test body, moved to compatibility/test-runner (step 9, 2026-11-30), read the edge tests'
+    # helpers here
+    visibility = ["//compatibility/test-runner:__pkg__", "//test-runner:__pkg__"],
+    # (testing/EdgeProgram, the edge's test harness, went to compatibility/test-runner with the last test that ran a body
+    # through it, step 9, 2026-11-30)
+    srcs = EDGE_TEST_SRCS,
     deps = [
         ":core_tests_lib",
         ":edge",
         # the shipped server's root (D1.0b, 2026-11-12): the HTTP tests start the server legend-engine's clients call
         ":edge_server",
-        # the edge's test harness: the appeals' run side, the recorder and the plan's codec (2026-11-26, the edition
-        # program's step 9, slice 1: out of :edge)
-        ":edge_harness",
-        # legend-engine's service tests (D1.4, 2026-11-15: ServiceTestRunner moved to the edge)
-        ":edge_service_tests",
+        # (the tests' harness, the replay referee's database, legend-engine projects' own tests and their service tests,
+        # the test runner, the test door's helper and the test runner's tests: none since step 9's S6, count 8,
+        # 2026-11-30 -- the guards and tests that read them are compatibility's, //compatibility/test-runner, so the
+        # core's edge tests compile and run without the other two folders)
         ":core",
         ":test_backends",
         ":test_cases",
@@ -836,17 +794,7 @@ legend_java_library(
     ],
 )
 
-# The step-3 shadow diff's binding (untangle, docs/UPSTREAM_BOUNDARY_PROGRAM.md §3 D):
-# the ServiceLoader file that makes com.legend.platform.Shadow the DecisionProbe. A
-# test-lane resource on the suites' libraries — never the product jar's, so a planner
-# build (//wasm) carries no probe and its loader is empty. Deleted at step 4.
-legend_java_library(
-    name = "shadow_binding",
-    testonly = True,
-    resources = ["src/test/resources/META-INF/services/com.legend.builtin.DecisionProbe"],
-    resource_strip_prefix = "core/src/test/resources",
-    visibility = ["//spec:__pkg__", "//pct:__pkg__"],
-)
+# (The step-3 shadow diff's binding, :shadow_binding: //test-runner:shadow_binding since step 9's S10, 2026-11-30.)
 
 # A toy section grammar and its ServiceLoader binding, for the registry's own test only: as a resource of
 # core_tests_lib it was loaded by every core test (Bazel workplan P3-04).
@@ -888,7 +836,7 @@ _CORE_TEST_PACKAGES = [
     "exec",
     "ide",
     "integration",
-    "ladder",
+    # ("ladder" left 2026-11-30, step 9's S4: every test of the folder runs a Pure test body -- core_runner_tests_ladder)
     "lexer",
     "lineage",
     "lowering",
@@ -902,13 +850,11 @@ _CORE_TEST_PACKAGES = [
     "server",
     "setup",
     "sql",
-    "test",
+    # ("test" left 2026-11-30, step 9's S4: every test of the folder tests the Pure test runner -- core_runner_tests_test)
     "testdatagen",
     "testing",
-    # the test-planning library's door (the test-is-the-product plan's M3c, 2026-10-31)
-    "testplan",
-    # the test's run (docs/PLAN_AS_DATA_2026_11_07.md section 11, slice 5, 2026-11-09): judge's tests and the run's
-    "testexec",
+    # ("testplan" and "testexec" left 2026-11-30, step 9's S4: each test of the two folders is the test runner's --
+    # core_runner_tests_testplan, core_runner_tests_testexec -- or the edge's, core/edge_tests.bzl)
     # ("values" left 2026-10-29 with its one test, LiteralTextTest, track L's L2: the package has no test)
 ]
 
@@ -1005,10 +951,28 @@ junit_test(
     ],
 )
 
+# (THE TEST RUNNER'S TESTS' TARGETS, core_runner_tests_<package> and their suite: //test-runner:runner_tests_<package>
+# and //test-runner:runner_tests since step 9's S5, 2026-11-30)
+
 test_suite(
     name = "core_tests",
-    tests = [":core_tests_" + p for p in _CORE_TEST_PACKAGES + ["root"]] +
-            [":core_edge_tests", ":core_edge_tests_as_legend_engine"],
+    # the product's own tests alone (step 9's audit, finding 2, 2026-11-30): the edge's tests, whose library reaches the
+    # test runner and the harness, are :edge_tests' below, so this suite's closure names no target of //test-runner or
+    # //compatibility
+    tests = [":core_tests_" + p for p in _CORE_TEST_PACKAGES + ["root"]],
+    visibility = ["//gates:__pkg__"],
+)
+
+# THE EDGE'S TESTS (step 9's audit, finding 2, 2026-11-30): the tests of the compatibility edge's product half that run
+# a test body through the test runner (their library depends on //test-runner and //compatibility/test-harness), and
+# the tests of compatibility/test-runner's classes (core's edge tests until step 9's S7). Taken out of :core_tests so
+# that suite is the product's alone; the gate's core suite lists this one beside it, so every gate that ran them runs
+# them still. What is left to move: the edge's tests that need the test runner go to compatibility/ (the plan's
+# PROGRESS block).
+test_suite(
+    name = "edge_tests",
+    tests = [":core_edge_tests", "//compatibility/test-runner:tests",
+             "//compatibility/test-runner:tests_as_legend_engine"],
     visibility = ["//gates:__pkg__"],
 )
 
@@ -1042,10 +1006,15 @@ _CORE_LANES = {
     visibility = ["//gates:__pkg__"],
 ) for lane, (data, flags, tags, compatible) in _CORE_LANES.items()]
 
+# (the test runner's lanes: //test-runner:runner_tests_integration_<lane> since step 9's S5, 2026-11-30)
+
 test_suite(
     name = "core_tests_lanes",
     tests = [":core_tests_integration_" + lane for lane in ["sqlite", "h2"]] +
-            [":core_edge_tests_integration_" + lane for lane in ["sqlite", "h2"]],
+            ["//test-runner:runner_tests_integration_" + lane for lane in ["sqlite", "h2"]] +
+            [":core_edge_tests_integration_" + lane for lane in ["sqlite", "h2"]] +
+            # the edge's integration tests that run a test body (compatibility/test-runner since step 9, 2026-11-30)
+            ["//compatibility/test-runner:tests_integration_" + lane for lane in ["sqlite", "h2"]],
     visibility = ["//gates:__pkg__"],
 )
 
@@ -1055,38 +1024,12 @@ test_suite(
 # and their agreement, as the host's run holds it. Measured that day: the packages importing testing.Program or
 # LaneFloor, and the root package (its testcases); core under each judge ran 28 of 28 at 6038d060. Linux only in CI
 # for cost (the host's run is every platform's).
-_JUDGED_PACKAGES = ["compiler", "exec", "integration", "lowering", "normalizer", "planner",
-                    "resolver", "server", "sql", "testexec", "testing", "testplan"]
-
-[junit_test(
-    name = "core_tests_" + p + "_judge_" + judge.lower(),
-    memory_mb = _CORE_TEST_MEMORY_MB,
-    jvm_flags = ["-Dlegend.test.judge=" + judge],
-    size = "large" if p in _CORE_TEST_LARGE else "medium",
-    select = ["--select-package=com.legend." + p] + (
-        ["--exclude-classname=.*CorpusDifferentialTest"] if p == "integration" else []
-    ) + ["--exclude-classname=" + c for c in _CORE_MANUAL_PROBES.get(p, [])],
-    exclude_tags = _CORE_TEST_EXCLUDED_TAGS,
-    tags = ["ci-linux-only"],
-    runtime_deps = [
-        ":core_tests_lib",
-        ":drivers",
-    ],
-) for p in _JUDGED_PACKAGES for judge in ["DATABASE", "BOTH"]]
-
-[junit_test(
-    name = "core_tests_root_judge_" + judge.lower(),
-    memory_mb = _CORE_TEST_MEMORY_MB,
-    jvm_flags = ["-Dlegend.test.judge=" + judge],
-    size = "medium",
-    select = ["--select-package=com.legend"] + ["--exclude-package=com.legend." + p for p in _CORE_TEST_PACKAGES],
-    exclude_tags = _CORE_TEST_EXCLUDED_TAGS,
-    tags = ["ci-linux-only"],
-    runtime_deps = [
-        ":core_tests_lib",
-        ":drivers",
-    ],
-) for judge in ["DATABASE", "BOTH"]]
+# Step 9's S4 (2026-11-30): the flag is read by the test door's helper alone, so each judged lane runs the test runner's
+# classes of its package (test-runner/runner_tests.bzl) from core_runner_tests_lib; a package with none has no judged
+# lane (compiler, normalizer, server, sql and testing left then: their tests no longer pass through the test door, and
+# under a judge they ran the same tests a second and third time for nothing).
+# (the judged targets: //test-runner:runner_tests_<package>_judge_<judge> since step 9's S5, 2026-11-30, its
+# _JUDGED_PACKAGES with them)
 
 # THE EDGE'S TESTS (F's census line A5, 2026-11-17): the test classes that reach the edge (core/edge_tests.bzl),
 # compiled in core_edge_tests_lib, run here, one target per shard family above -- the host's run, the twin's lanes and
@@ -1106,24 +1049,10 @@ junit_test(
     ],
 )
 
-# THE EDGE'S TESTS AT LEGEND-ENGINE'S OWN TESTS' DOOR (step 6B's slice 7, 2026-11-28; the user: "Shouldn't we run it
-# in both modes then?"): the same classes with the edge's test helper admitting and planning a body as legend-engine's
-# runners do (testing/EdgeProgram, -Dlegend.edge.program.door=engine), where :core_edge_tests runs them as legend-pure's
-# own tests' door. Only the helper reads the flag: a test that goes through no helper runs the same twice.
-junit_test(
-    name = "core_edge_tests_as_legend_engine",
-    memory_mb = 1024,
-    size = "large",
-    select = edge_test_classes() + ["--exclude-classname=.*CorpusDifferentialTest"] +
-             ["--exclude-classname=" + c for p in _CORE_MANUAL_PROBES for c in _CORE_MANUAL_PROBES[p]],
-    exclude_tags = _CORE_TEST_EXCLUDED_TAGS,
-    jvm_flags = ["-Dlegend.edge.program.door=engine"],
-    tags = ["edge_test"],
-    runtime_deps = [
-        ":core_edge_tests_lib",
-        ":drivers",
-    ],
-)
+# (THE EDGE'S TESTS AT LEGEND-ENGINE'S OWN TESTS' DOOR, :core_edge_tests_as_legend_engine (step 6B's slice 7, 2026-11-28):
+# its flag, -Dlegend.edge.program.door, is read by testing/EdgeProgram alone, which left the core's tests with every test
+# that ran a body through it (step 9, 2026-11-30); //compatibility/test-runner:tests_as_legend_engine runs them there)
+
 
 [junit_test(
     name = "core_edge_tests_integration_" + lane,
@@ -1149,7 +1078,7 @@ junit_test(
 
 test_suite(
     name = "core_tests_judges",
-    tests = [":core_tests_" + p + "_judge_" + judge.lower() for p in _JUDGED_PACKAGES + ["root"]
+    tests = ["//test-runner:runner_tests_" + p + "_judge_" + judge.lower() for p in judged_packages() + ["root"]
              for judge in ["DATABASE", "BOTH"]],
     visibility = ["//gates:__pkg__"],
 )
@@ -1542,40 +1471,9 @@ junit_test(
     visibility = ["//gates:__pkg__"],
 )
 
-# the data delivery matrix (docs/DATA_DELIVERY_DESIGN_2026_11_10.md §5, A1) on the embedded Postgres 16, run as an
-# unprivileged user: every door, data kind and failure case, with Postgres's own red list
-junit_test(
-    name = "data_delivery_matrix_postgres_test",
-    tags = ["edge_test"],
-    memory_mb = 1536,
-    size = "medium",
-    srcs = [
-        "src/test/java/com/legend/integration/DataDeliveryMatrixPostgresTest.java",
-        # each payload form read back on Postgres (the JSON pass, 2026-11-11)
-        "src/test/java/com/legend/integration/JsonPayloadFormsTest.java",
-    ],
-    data = [
-        "@embedded_postgres//:pg/PG_ROOT",
-        "@embedded_postgres//:postgres",
-    ],
-    jvm_flags = ["-Dembedded.postgres.root=$(rlocationpath @embedded_postgres//:pg/PG_ROOT)"],
-    select = ["--select-class=com.legend.integration.DataDeliveryMatrixPostgresTest"],
-    runtime_deps = [":drivers"],
-    target_compatible_with = EMBEDDED_POSTGRES_COMPATIBLE,
-    deps = [
-        "//json",
-        ":core",
-        ":core_tests_lib",
-        # the matrix (DataDeliveryMatrixTest, CsvJsonColumnTest) is the edge's test -- it runs the service tests'
-        # runner, at the edge since D1.4 -- so it is core_edge_tests_lib's; this target names no edge library itself
-        # (F's census line A6, 2026-11-17)
-        ":core_edge_tests_lib",
-        ":test_backends",
-        "@maven_test//:org_junit_jupiter_junit_jupiter_api",
-        "@maven_test//:org_junit_jupiter_junit_jupiter_params",
-    ],
-    visibility = ["//gates:__pkg__"],
-)
+# (THE DATA DELIVERY MATRIX ON POSTGRES, :data_delivery_matrix_postgres_test (A1, 2026-11-10): the matrix runs every door,
+# the test door among them, so it is compatibility/test-runner's since step 9, 2026-11-30, with this leg)
+
 
 # the legend-engine door on a database where legend-engine's answer is not yet checked (A3, the reviewer's should on
 # 67fa4df51, 2026-11-20): generateTestData_WithSeed, whose rows are the identifiers', answers the same CSV with a flagged
@@ -2628,22 +2526,29 @@ junit_test(
 # store writes on Postgres failed to build at 9ca7482f with the reader in core_tests_lib alone: GATES, T-b's gate)
 legend_java_library(
     name = "test_cases",
+    visibility = [":test_machinery"],
     # not yet written to the null discipline (Bazel workplan P1-20), as core_tests_lib
     nullaway = False,
     testonly = True,
     srcs = glob(["src/test/java/com/legend/testcases/*.java"]) + [
         "src/test/java/com/legend/testing/Lean.java",
-        "src/test/java/com/legend/testing/Program.java",
         "src/test/java/com/legend/testing/LaneFloor.java",   # the lanes (T-d2): every integration test is on one
+        # a whole answer collected, for the core's tests (step 9's S11, 2026-11-30: the core's result/Collector and
+        # exec's PlanRunner.rows until then)
+        "src/test/java/com/legend/testing/Collector.java",
+        "src/test/java/com/legend/testing/PlanRows.java",
     ],
     deps = [
         ":core",
+        # (no test runner: testing/Program.java, the test door's helper, is :test_program's, step 9's S4, 2026-11-30)
         # (the edge's plan style went to testing/EdgeProgram, the edge's test harness: Phase 7's build half, 2026-11-17)
         # the cases' tables are created on a test backend's database, by its dialect
         ":test_backends",
         "@maven_test//:org_junit_jupiter_junit_jupiter_api",
     ],
 )
+
+# (THE TEST DOOR'S HELPER, :test_program: //test-runner:test_program since step 9's S5, 2026-11-30)
 
 # THE TESTS' DATABASES (the dialect program's Phase 6, 2026-10-16): a TestBackend per database the platform executes on
 # (its session, its storeless runtime, a server's system connection) and TestBackends, the registry -- the harness
@@ -2654,7 +2559,7 @@ legend_java_library(
     nullaway = False,
     testonly = True,
     srcs = glob(["src/test/java/com/legend/testbackend/*.java"]),
-    visibility = ["//pct:__pkg__", "//spec:__pkg__", "//tools/census:__pkg__"],
+    visibility = [":test_machinery", "//pct:__pkg__", "//spec:__pkg__", "//tools/census:__pkg__"],
     deps = [
         ":core",
         "//testing",
@@ -2683,9 +2588,10 @@ junit_test(
         "edge_tests.bzl",
         "//gates:BUILD.bazel",
         "src/main/java/com/legend/compiler/spec/LiteralUnroll.java",
-        "src/main/java/com/legend/edge/PureText.java",
         ":guardrails_sources",
-        ":product_jars",
+        # the core's own jars (step 9's S6, 2026-11-30: :product_jars until then, which held the test runner's): the
+        # three guards here that read jars judge the core; //test-runner:guardrails runs them over the test runner's
+        ":core_jars",
     ],
     # the build files TaggedClassesHaveATargetTest reads: every census and guardrail class has a target (2026-11-17)
     jvm_flags = [
@@ -2693,9 +2599,8 @@ junit_test(
         "-Dcore.edge_tests_bzl=$(rlocationpath edge_tests.bzl)",
         "-Dcore.gates_build_file=$(rlocationpath //gates:BUILD.bazel)",
         "-Dcore.literal_unroll=$(rlocationpath src/main/java/com/legend/compiler/spec/LiteralUnroll.java)",
-        "-Dcore.duckdb_dialect=$(rlocationpath src/main/java/com/legend/edge/PureText.java)",
         "-Dlegend.sources=$(rlocationpath :guardrails_sources)",
-        "-Dlegend.product.jars=$(rlocationpath :product_jars)",
+        "-Dlegend.product.jars=$(rlocationpath :core_jars)",
     ],
     select = [
         "--select-package=com.legend",
@@ -2703,6 +2608,10 @@ junit_test(
     ],
     runtime_deps = [
         ":core_tests_lib",
+        # (//test-runner:runner_tests_lib left 2026-11-30, step 9's S6: no class of the test runner's tests carries a
+        # guard's tag, so this target selected none of them; and the test runner's libraries, which were here while
+        # :product_jars held them -- NoEagerTypeReferencesTest LOADS every class of its list -- left the same day, when
+        # this target's list became :core_jars)
         ":duckdb_cells",
         ":mongodb_connector",
         ":postgres_cells",
@@ -2720,7 +2629,6 @@ junit_test(
     # single files, and the jar lists
     data = [
         "src/main/java/com/legend/compiler/spec/LiteralUnroll.java",
-        "src/main/java/com/legend/edge/PureText.java",
         ":authored_door_jars",
         ":build_time_jars",
         ":core_test_jar",
@@ -2734,14 +2642,16 @@ junit_test(
         ":shipped_edge_roots_planted",
         ":guardrails_sources",
         ":product_jars",
+        # the core's own jars, the product less the test runner (step 9's S6, 2026-11-30)
+        ":core_jars",
     ],
     # the two single files a guard reads, by runfiles path (Bazel workplan P1-05), and every file the source guards
     # read, as one declared list (SourceFiles, P3-27): no guard walks a directory
     jvm_flags = [
         "-Dcore.literal_unroll=$(rlocationpath src/main/java/com/legend/compiler/spec/LiteralUnroll.java)",
-        "-Dcore.duckdb_dialect=$(rlocationpath src/main/java/com/legend/edge/PureText.java)",
         "-Dlegend.sources=$(rlocationpath :guardrails_sources)",
         "-Dlegend.product.jars=$(rlocationpath :product_jars)",
+        "-Dlegend.core.jars=$(rlocationpath :core_jars)",
         "-Dlegend.test.jars=$(rlocationpath :core_test_jar)",
         "-Dlegend.authored.jars=$(rlocationpath :authored_door_jars)",
         "-Dlegend.edge.jars=$(rlocationpath :edge_jars)",
@@ -2757,35 +2667,19 @@ junit_test(
     # 2026-11-17: the edge half of the guardrails; the product's guards are :guardrails)
     select = [
         "--select-class=com.legend.ArchitectureTest",
-        "--select-class=com.legend.EdgeSeparationTest",
-        # the ruled hooks' implementers, read from the edge's jars (Phase 6's HookRulingTest)
-        "--select-class=com.legend.HookRulingTest",
-        "--select-class=com.legend.HookRulingsAgreeTest",
-        # no guard names what is not there (the edge audit's K16, 2026-11-17)
-        "--select-class=com.legend.GuardNamesExistTest",
-        # (JudgingRulesReachTest: deleted 2026-11-18, train 17, with the judging rules themselves)
-        "--select-class=com.legend.OpenClassMembersTest",
-        "--select-class=com.legend.OpenLineMarkedTest",
-        "--select-class=com.legend.PlanStyleSurfaceTest",
-        "--select-class=com.legend.ServiceLoaderSitesTest",
-        "--select-class=com.legend.SqlFnSortedTest",
-        "--select-class=com.legend.HookLambdasTest",
-        # L-A (2026-11-18): a product form handed a function it never calls, upstream's form built for the edge alone
-        "--select-class=com.legend.ProductFormsUseTheirArgumentsTest",
+        # (the guards whose evidence spans the core, the test runner and compatibility -- EdgeSeparationTest, the hooks'
+        # guards, GuardNamesExistTest, OpenClassMembersTest, OpenLineMarkedTest, PlanStyleSurfaceTest,
+        # ServiceLoaderSitesTest, SqlFnSortedTest, ProductFormsUseTheirArgumentsTest, EdgeOnlyMembersTest,
+        # EdgeOnlyDataTest, PlanTypesAreDataTest, UpstreamBranchesTest -- and ArchitectureTest's rules whose subject or rows
+        # span them, SystemArchitectureTest: compatibility's system guards since step 9's S6, count 8, 2026-11-30,
+        # //compatibility/test-runner:guardrails, which reads every module's jars as this target did. This one reads the
+        # core's jars and its shipped edge's alone, so the core's guards run without the other two folders)
         "--select-class=com.legend.EdgePackageBoundaryTest",
-        # a public product member the edge alone uses, counted (J40 of the edge audit, 2026-11-18)
-        "--select-class=com.legend.EdgeOnlyMembersTest",
-        # L-B (2026-11-18): the plans' and the MIR's data, each piece with a real product use
-        "--select-class=com.legend.EdgeOnlyDataTest",
         # the presentation program's guards, report-only from S0 (2026-11-18, docs/records/presentation-program-design-
         # 2026-11-18.md §6): G6 counts today's mode branches, G1 the text-producing MIR the edge builds or reaches
-        "--select-class=com.legend.ModeBranchCensusTest",
         "--select-class=com.legend.OnePlanGuardTest",
         # K2 (the user's ruling of 2026-11-18, product root, edge opt-in): every shipped artifact starts at the product
         "--select-class=com.legend.ShippedArtifactRootsTest",
-        # every implementation of the test plan's Extension is the edge's (census C2, 2026-11-17), so the guard that
-        # walks them as data reads them here
-        "--select-class=com.legend.PlanTypesAreDataTest",
         # the dialect vocabulary: it loads the edge's dialects by name, so it is the edge's test (core/edge_tests.bzl)
         "--select-class=com.legend.sql.dialect.DialectVocabularyTest",
     ],
@@ -2818,6 +2712,7 @@ legend_java_library(
         "@mongodb_driver_core//jar",
         "@mongodb_driver_sync//jar",
     ],
+    visibility = ["//compatibility/test-runner:__pkg__"],
 )
 
 # THE PRODUCT'S JARS, declared: what ArchitectureTest imports and NoEagerTypeReferencesTest loads (Bazel workplan
@@ -2829,7 +2724,24 @@ java_jars(
     transitive = False,
     # //arrow_ipc (2026-11-09, the follow-up audit): the result library's framer is the product's too, so the static
     # state guard holds its constants
+    # (_TEST_RUNNER_TARGETS beside the core's from step 9's S1 until S6's count 8, 2026-11-30: the product's jars are
+    # the product's -- the test runner's are //test-runner:jars, judged by the test runner's own guard target)
     deps = _CORE_TARGETS + ["//arrow_ipc", ":duckdb_cells", ":mongodb_connector", ":postgres_cells"],
+)
+
+# THE CORE'S OWN JARS (step 9's S6, 2026-11-30): the product's jars less the test runner's -- what the core is, which
+# ArchitectureTest.theCoreReachesNoTestMachinery holds to name no class of the test runner. :product_jars above keeps the
+# test runner's beside them, so every rule that judged its classes judges them still, until its rules move to its own
+# guard target.
+java_jars(
+    name = "core_jars",
+    testonly = True,
+    rlocation_paths = True,
+    transitive = False,
+    deps = _CORE_TARGETS + ["//arrow_ipc", ":duckdb_cells", ":mongodb_connector", ":postgres_cells"],
+    # the test runner's and compatibility's guard targets read the core's classes beside their own (step 9's S6, count
+    # 8, 2026-11-30): a reachability rule follows a call into the core
+    visibility = ["//compatibility/test-runner:__pkg__", "//test-runner:__pkg__"],
 )
 
 # the compatibility edge (com.legend.edge, phase D's D1.0b): a caller outside the planners, whose reach of them
@@ -2845,13 +2757,15 @@ java_jars(
     # hosts' edge entries (//native:edge_entry, //query-store's page) come with C.11's one list, after the host train
     # + the edge's test harness (2026-11-26, the edition program's step 9, slice 1): the classes that left :edge for
     # :edge_harness are still the edge's (com.legend.edge), so every jar-reading guard reads the same classes
+    # (the harness and legend-engine projects' own tests, compatibility/ since step 9's S5: their jars are
+    # //compatibility/test-runner:jars since S6's count 8, 2026-11-30, judged by compatibility's own guard target --
+    # this list is the core's shipped edge alone)
     deps = [
         ":edge",
-        ":edge_harness",
         ":edge_server",
-        ":edge_service_tests",
         ":edge_store_words",
     ],
+    visibility = ["//compatibility/test-runner:__pkg__", "//test-runner:__pkg__"],
 )
 
 # the hosts' doors to the authored statement, by class: the boundary, the tab's adapter and the native entry, whose
@@ -2871,7 +2785,9 @@ java_jars(
 # the embedded hosts' engine routes and the tab's module entry are the edge's too (A1, 2026-11-17)
 # + //core:edge_harness (2026-11-26, the edition program's step 9, slice 1): the edge's test harness is an edge target
 # too -- testonly, so no product library can depend on it at all; named here so the list is every edge target
-_EDGE_TARGETS = ("//core:edge + //core:edge_harness + //core:edge_server + //core:edge_service_tests + " +
+# (step 9's S5, 2026-11-30: the harness and the service tests compatibility/'s, beside legend-engine projects' own tests)
+_EDGE_TARGETS = ("//core:edge + //compatibility/test-harness:test_harness + //core:edge_server + " +
+                 "//compatibility/test-runner:service_tests + //compatibility/test-runner:test_runner + " +
                  "//core:edge_store_words + //native:edge_entry + //wasm:edge_boundary + //wasm:edge_tab")
 
 _EDGE_SEPARATION_ROOTS = [
@@ -2898,9 +2814,11 @@ genquery(
     # the edge's own entries outside core named in the expression (A2, A3): in scope, never roots
     # the edge's targets in scope too: a root reaching one through no other root still finds it (2026-11-17, A6's
     # roots left: they had brought //core:edge_server into the scope)
-    scope = _EDGE_SEPARATION_ROOTS + ["//native:edge_entry", "//core:edge", "//core:edge_harness",
-                                      "//core:edge_server", "//core:edge_service_tests", "//core:edge_store_words",
+    scope = _EDGE_SEPARATION_ROOTS + ["//native:edge_entry", "//core:edge", "//compatibility/test-harness:test_harness",
+                                      "//core:edge_server", "//compatibility/test-runner:service_tests",
+                                      "//compatibility/test-runner:test_runner", "//core:edge_store_words",
                                       "//wasm:edge_boundary", "//wasm:edge_tab"],
+    visibility = ["//compatibility/test-runner:__pkg__"],
 )
 
 # THE BUILD GUARD'S BITE (A1, 2026-11-17: the last product target reaching the edge left, so the guard is proven on a
@@ -2921,9 +2839,12 @@ genquery(
     # the edge's own entries outside core named in the expression (A2, A3): in scope, never roots
     # the edge's targets in scope too: a root reaching one through no other root still finds it (2026-11-17, A6's
     # roots left: they had brought //core:edge_server into the scope)
-    scope = _EDGE_SEPARATION_ROOTS + [":planted_edge_reach", "//native:edge_entry", "//core:edge", "//core:edge_harness",
-                                      "//core:edge_server", "//core:edge_service_tests", "//core:edge_store_words",
+    scope = _EDGE_SEPARATION_ROOTS + [":planted_edge_reach", "//native:edge_entry", "//core:edge",
+                                      "//compatibility/test-harness:test_harness", "//core:edge_server",
+                                      "//compatibility/test-runner:service_tests",
+                                      "//compatibility/test-runner:test_runner", "//core:edge_store_words",
                                       "//wasm:edge_boundary", "//wasm:edge_tab"],
+    visibility = ["//compatibility/test-runner:__pkg__"],
 )
 
 # K2, THE SHIPPED ARTIFACTS' ROOTS (the user's ruling of 2026-11-18, ~06:00, cited by the orchestrator: "Product root,
@@ -2956,8 +2877,9 @@ _EDGE_OPT_IN = ["//core:edge_server", "//native:engine", "//wasm:edge_tab"]
 # (//query-store:edge_page_entry: gone with H6, 2026-11-17 -- the queries page answers lite's own route from
 # :page_entry; dropped here 2026-11-18 at the host train's merge of train 18, as _EDGE_TARGETS above)
 # (+ //core:edge_harness, 2026-11-26, the edition program's step 9, slice 1: as _EDGE_TARGETS above)
-_EDGE_TARGET_LIST = ["//core:edge", "//core:edge_harness", "//core:edge_server", "//core:edge_service_tests", "//core:edge_store_words",
-                     "//native:edge_entry", "//wasm:edge_boundary", "//wasm:edge_tab"]
+_EDGE_TARGET_LIST = ["//core:edge", "//compatibility/test-harness:test_harness", "//core:edge_server",
+                     "//compatibility/test-runner:service_tests", "//compatibility/test-runner:test_runner",
+                     "//core:edge_store_words", "//native:edge_entry", "//wasm:edge_boundary", "//wasm:edge_tab"]
 
 # the declared opt-in modules the edge's list does not name, in every query's scope: //native:engine, a shipped opt-in
 # artifact of its own (K2's native half, 2026-11-18)
@@ -2971,6 +2893,7 @@ genquery(
                  " ".join(_EDGE_OPT_IN) + "), 1) except (" + _EDGE_TARGETS + ")",
     opts = ["--noimplicit_deps"],
     scope = _SHIPPED_ARTIFACTS + _EDGE_TARGET_LIST + _OPT_IN_SCOPE,
+    visibility = ["//compatibility/test-runner:__pkg__"],
 )
 
 # a target in a shipped artifact's closure whose main class is the edge's -- but a declared opt-in module (2026-11-18,
@@ -2996,6 +2919,7 @@ genquery(
     expression = (_EDGE_ROOTED + " except " + _OPT_IN_MODULES) % (" ".join(_SHIPPED_ARTIFACTS), " ".join(_SHIPPED_ARTIFACTS)),
     opts = ["--noimplicit_deps"],
     scope = _SHIPPED_ARTIFACTS + _EDGE_TARGET_LIST + _OPT_IN_SCOPE,
+    visibility = ["//compatibility/test-runner:__pkg__"],
 )
 
 # THE ROOT CHECK'S BITE: a planted shipped artifact rooted at the edge, its main class EdgeServer and its runtime the
@@ -3028,6 +2952,56 @@ genquery(
                  _EDGE_TARGETS + ") except set(" + " ".join(_EDGE_OPT_IN) + "), 1) except (" + _EDGE_TARGETS + ")",
     opts = ["--noimplicit_deps"],
     scope = _SHIPPED_ARTIFACTS + _EDGE_TARGET_LIST + _OPT_IN_SCOPE + _PLANTED_ARTIFACTS,
+    visibility = ["//compatibility/test-runner:__pkg__"],
+)
+
+# NO SHIPPED ARTIFACT CARRIES THE TEST RUNNER OR THE TESTS' HARNESS (step 9's S6, 2026-11-30; the plan's section 3, "the
+# two builds", 2): what the shipped artifacts reach, met with //test-runner's and //compatibility's libraries -- empty
+# until the user rules a door for user tests, which names its one artifact here. The compatibility libraries are
+# testonly (Bazel refuses them in a shipped artifact already); the test runner's are not. Read by
+# //tools/deps:shipped_artifacts_hold_no_test_machinery_test, whose planted artifact proves the query bites.
+_TEST_MACHINERY = [
+    "//compatibility/test-harness:referee_backend",
+    "//compatibility/test-harness:test_harness",
+    "//compatibility/test-runner:service_tests",
+    "//compatibility/test-runner:test_runner",
+    # the decision probe's library, the test runner's and not testonly (2026-12-01, the final audit of step 9, S5)
+    "//test-runner:probe",
+    "//test-runner:test",
+    "//test-runner:test_execution",
+    "//test-runner:test_plan",
+    "//test-runner:test_runner",
+    "//test-runner:testexec",
+    "//test-runner:testplan",
+]
+
+genquery(
+    name = "shipped_test_machinery_reach",
+    testonly = True,
+    expression = "deps(set(" + " ".join(_SHIPPED_ARTIFACTS) + ")) intersect set(" + " ".join(_TEST_MACHINERY) + ")",
+    opts = ["--noimplicit_deps"],
+    scope = _SHIPPED_ARTIFACTS + _TEST_MACHINERY,
+    visibility = ["//tools/deps:__pkg__"],
+)
+
+# the query's bite: a planted artifact carrying the test runner, found by the planted query alone
+legend_java_binary(
+    name = "planted_test_runner_artifact",
+    testonly = True,
+    main_class = "com.legend.test.PureTestRunner",
+    runtime_deps = ["//test-runner:test_runner"],
+    # a plant, never a product test target (product_tests_closure leaves edge_test out)
+    tags = ["edge_test"],
+)
+
+genquery(
+    name = "shipped_test_machinery_reach_planted",
+    testonly = True,
+    expression = ("deps(set(" + " ".join(_SHIPPED_ARTIFACTS + ["//core:planted_test_runner_artifact"]) + ")) intersect set(" +
+                  " ".join(_TEST_MACHINERY) + ")"),
+    opts = ["--noimplicit_deps"],
+    scope = _SHIPPED_ARTIFACTS + _TEST_MACHINERY + [":planted_test_runner_artifact"],
+    visibility = ["//tools/deps:__pkg__"],
 )
 
 genquery(
@@ -3042,6 +3016,7 @@ genquery(
     ),
     opts = ["--noimplicit_deps"],
     scope = _SHIPPED_ARTIFACTS + _EDGE_TARGET_LIST + _OPT_IN_SCOPE + _PLANTED_ARTIFACTS,
+    visibility = ["//compatibility/test-runner:__pkg__"],
 )
 
 java_jars(
@@ -3067,6 +3042,7 @@ java_jars(
         "//wasm:tab",
         "//wasm:zone_main",
     ],
+    visibility = ["//compatibility/test-runner:__pkg__"],
 )
 
 # THE BUILD-TIME CODE THAT PARSES (C5-J's last round, A2, 2026-11-15): the generators that write the platform's
@@ -3085,6 +3061,7 @@ java_jars(
         "//tools/census:render_census_lib",
         "//tools/engine-runner:runner",
     ],
+    visibility = ["//compatibility/test-runner:__pkg__"],
 )
 
 # core's test classes, for the one rule that checks them too (ArchitectureTest.upstreamJavaNeverEntersCore)
@@ -3094,6 +3071,7 @@ java_jars(
     rlocation_paths = True,
     transitive = False,
     deps = [":core_tests_lib", ":core_edge_tests_lib"],
+    visibility = ["//compatibility/test-runner:__pkg__"],
 )
 
 # what the source guards and censuses read, declared (SourceFiles; Bazel workplan P3-27)
@@ -3103,6 +3081,8 @@ file_list(
     # + the Python host's sources (2026-11-18, the GUARD stream's re-cut on train 15 1931d419b1): the edge audit's host
     # item H5 (EdgeAuditOpenTest, a guardrail) stands at python/legend_lite/engine.py, and an item's file must be a
     # declared source; the guards that scan python/ are census-tagged and read :census_sources, which already holds it
+    # (the test runner's and compatibility's trees, read here from step 9's S5 until S6, count 8, 2026-11-30: the core's
+    # guards read the core alone; :guard_reads hands the core's reads to the two guard targets that read them with theirs)
     srcs = _CORE_READS + ["//python:census_src"],
 )
 
@@ -3110,6 +3090,16 @@ file_list(
     name = "census_sources",
     testonly = True,
     srcs = _CENSUS_READS,
+)
+
+# THE CORE'S READS, for the guard targets of the test runner and of compatibility (step 9's S6, count 8, 2026-11-30):
+# each declares them with its own trees (//test-runner:runner_sources, //compatibility/test-runner:system_sources), so
+# the core's guard classes it runs read the core and what left it, as they read both before the move
+filegroup(
+    name = "guard_reads",
+    testonly = True,
+    srcs = _CENSUS_READS,
+    visibility = ["//compatibility/test-runner:__pkg__", "//test-runner:__pkg__"],
 )
 
 junit_test(
@@ -3123,37 +3113,15 @@ junit_test(
         "--select-package=com.legend",
         "--include-tag=census",
     ],
+    # (//test-runner:runner_tests_lib left 2026-11-30, step 9's S6: no class of the test runner's tests carries the
+    # census's tag)
     runtime_deps = [":core_tests_lib"],
     visibility = ["//gates:__pkg__"],
 )
 
-# THE EDGE'S CENSUS (the orchestrator's priority, 2026-11-17 20:55): the census-tagged classes of the edge's test
-# library (core/edge_tests.bzl) -- PlannerSurfaceTest -- which :census, carrying the product's test library alone,
-# cannot run and :core_edge_tests leaves out by tag. Every edge class selected by name and the census tag filtering
-# them, so a census class added to the edge's library runs here; TaggedClassesHaveATargetTest holds that every census
-# and guardrail class has its target. Tagged edge_test (the product's closure proof reads the tag).
-junit_test(
-    name = "census_edge",
-    memory_mb = 1024,
-    size = "medium",
-    # the authored doors' jars (2026-11-17, the review of 5911e970e1): PlannerSurfaceTest holds its reading of the edge
-    # boundary's source to the boundary's bytecode, javac's own reading
-    data = [
-        ":authored_door_jars",
-        ":census_sources",
-    ],
-    jvm_flags = [
-        "-Dlegend.sources=$(rlocationpath :census_sources)",
-        "-Dlegend.authored.jars=$(rlocationpath :authored_door_jars)",
-    ],
-    select = edge_test_classes() + ["--include-tag=census"],
-    tags = ["edge_test"],
-    runtime_deps = [
-        ":core_edge_tests_lib",
-        ":drivers",
-    ],
-    visibility = ["//gates:__pkg__"],
-)
+# (THE EDGE'S CENSUS, //core:census_edge, the census-tagged classes of the edge's test library: deleted 2026-11-30, step 9's
+# S6, count 8 -- its one class, PlannerSurfaceTest, moved to compatibility's guard target with the system's rules, and the
+# edge's library holds no census class; TaggedClassesHaveATargetTest sends a new one to a target that runs it)
 
 # THE SCALE BENCHMARK (Bazel workplan P3-05, A11): generated models far past the 1K baseline — 10K, 100K, dense links,
 # complex multi-hop queries, 100K chaotic classes, and the 100K parse-vs-compile profile. They assert nothing beyond "no
@@ -3187,54 +3155,9 @@ legend_java_binary(
     ],
 )
 
-# Gate 10: THE STRESS CORPUS — every stress service suite on DuckDB shared
-# sessions, held by the MIN_PASS ratchet inside StressServiceSuitesTest (no -D modes: the knobs are
-# //core:stress_tool's). Its own lane: the stress group is what gate 1 leaves out.
-junit_test(
-    name = "stress_suites",
-    tags = ["edge_test"],
-    memory_mb = 768,
-    size = "enormous",
-    select = ["--select-class=com.legend.integration.StressServiceSuitesTest"],
-    runtime_deps = [
-        ":core_tests_lib",
-        ":core_edge_tests_lib",
-        ":drivers",
-    ],
-)
-
-# Gate 10 on H2 (Bazel workplan P3-12): the same suites on H2, a fresh, freshly seeded session per test (the engine's
-# shape), held by StressServiceSuitesH2Test.MIN_PASS. Until 2026-10-05 the H2 floor was enforced by no lane.
-junit_test(
-    name = "stress_suites_h2",
-    tags = ["edge_test"],
-    # live peak 232 MB, 692 MB before a collection (measured 2026-10-05 at -Xmx1024m): stress_suites' 768 holds it
-    memory_mb = 768,
-    size = "enormous",
-    select = ["--select-class=com.legend.integration.StressServiceSuitesH2Test"],
-    runtime_deps = [
-        ":core_tests_lib",
-        ":core_edge_tests_lib",
-        ":drivers",
-    ],
-)
-
-# The stress corpus's measuring tool (StressTool: data overrides, row dumps, one service, a session policy):
-#   bazel run //core:stress_tool -- [--backend NAME] [--sessions fresh|shared] [--only NAME] [--data F.pure,...]
-#       [--rows DIR] [--out DIR]
-legend_java_binary(
-    name = "stress_tool",
-    testonly = True,
-    # the corpus is core_tests_lib's classpath resources (P3-05)
-    jvm_flags = ["-Duser.timezone=GMT"],
-    main_class = "com.legend.integration.StressTool",
-    tags = ["manual", "edge_test"],
-    runtime_deps = [
-        ":core_tests_lib",
-        ":core_edge_tests_lib",
-        ":drivers",
-    ],
-)
+# (Gate 10, THE STRESS CORPUS -- :stress_suites, :stress_suites_h2 and the measuring tool :stress_tool: legend-engine's
+# service suites run by its service test runner, and replayed on its H2 -- are compatibility/test-runner's since step 9,
+# 2026-11-30; the corpus stays the core's tests' classpath resources, read from there)
 
 # COMPILE-ONLY LATENCY (the compiler plan's W1.0b under D25): what a user feels per query, no database; the stress
 # corpus's service tests or a NAME-TAB-QUERY set against a model. A measuring tool for a quiet machine, never a test:
@@ -3568,7 +3491,8 @@ java_run(
     main_class = "com.legend.ladder.LadderRender",
     mnemonic = "Generate",
     deps = [
-        ":core_tests_lib",
+        # the ladder runs Pure test bodies: its renderer is the test runner's test (step 9's S4 and S5, 2026-11-30)
+        "//test-runner:runner_tests_lib",
         ":drivers",
     ],
 )
@@ -3687,10 +3611,8 @@ core_layer_queries(not_layers = {
     "core_next_prelude": "core_next's regenerated prelude resource",
     "core_tests_lib": "the tests' library, not product code",
     "core_edge_tests_lib": "the edge's tests' library (core/edge_tests.bzl; F's census lines A5/A6, 2026-11-17), not product code",
-    # 2026-11-26 (the edition program's step 9, slice 1): the edge's test machinery, testonly -- :edge_harness new, and
-    # :edge_service_tests no layer any more (its line left tools/deps/core-layers.txt: an entry moved, not added)
-    "edge_harness": "the edge's test harness (the appeals' run side, the recorder, the plan's codec), testonly, not product code",
-    "edge_service_tests": "legend-engine's service tests' runner at the edge, testonly since 2026-11-26, not product code",
+    # (:test_runner, :edge_harness, :edge_service_tests, :core_runner_tests_lib, :test_program: gone with step 9's S5,
+    # 2026-11-30 -- test-runner/ and compatibility/)
     "mongodb_planted": "a test class planted for ArchitectureTest's MongoDB choke rule, not product code",
     "drivers": "the JDBC drivers a running core is given (//tools/deps:drivers_closure holds them)",
     "duckdb_cells": "the drivers' DuckDB cell types, beside the layers",
@@ -3700,7 +3622,6 @@ core_layer_queries(not_layers = {
     "query_capture": "the lean-SQL sets' capture listener (E-1), a test harness's, not product code",
     "postgres_cells": "Postgres's JSON cells behind the DriverCells seam, beside the drivers (the plan path program's step 9, 2026-10-19)",
     "scale_lib": "the scale benchmark's launcher (//core:scale), not product code",
-    "shadow_binding": "a test-lane ServiceLoader resource",
     "test_backends": "each database as the tests run on it (pct and spec share it), not product code",
     "test_cases": "the test cases core's tests and postgres_arm_test share, not product code",
     "toy_grammar": "a toy section grammar for the registry's own test (section_grammar_registry_test)",
@@ -3832,45 +3753,9 @@ write_source_files(
     visibility = ["//pct:__pkg__"],
 )
 
-# THE EDGE GOLDEN NET's missing cases (S0 of the presentation program, 2026-11-18,
-# docs/records/presentation-program-design-2026-11-18.md §4 (d)): EdgeCasesGoldenTest's texts the PR #118 audit found
-# wrong or unwatched (EDGE-1 to EDGE-3), each answered on DuckDB and H2 under both edge styles, diffed against the
-# golden recorded at the base (bazel run //core:update_edge_cases, a ruled move citing its ruling).
-java_run(
-    name = "edge_cases",
-    tags = ["edge_test"],
-    testonly = True,
-    outs = [
-        "edge/cases/verdict.txt",
-        "edge/cases/run.log",
-        "edge/cases/answers.tsv",
-    ],
-    arguments = [
-        "{OUT_DIR}/verdict.txt",
-        "{OUT_DIR}/run.log",
-        "{OUT_DIR}/answers.tsv",
-        "--",
-        "--select-class=com.legend.integration.EdgeCasesGoldenTest",
-    ],
-    jvm_flags = ["-Dlegend.edge.cases={OUT_DIR}/answers.tsv"],
-    main_class = "com.legend.tools.junit.JUnitAction",
-    memory_mb = 2048,
-    mnemonic = "EdgeContractCases",
-    deps = [
-        ":core_tests_lib",
-        ":core_edge_tests_lib",
-        ":drivers",
-        "//tools/junit",
-    ],
-)
-
-write_source_files(
-    name = "update_edge_cases",
-    testonly = True,
-    diff_test_failure_message = "{{DEFAULT_MESSAGE}}\nAn edge text moved (the edge golden net's missing cases): in the diff, < is this tree (generated) and > the golden (the reference); a regression unless it is a ruled move -- then bazel run //core:update_edge_cases, citing the ruling",
-    files = {"src/test/resources/edge/edge_cases_answers.tsv": ":edge/cases/answers.tsv"},
-    visibility = ["//pct:__pkg__"],
-)
+# (THE EDGE GOLDEN NET's missing cases, :edge_cases and :update_edge_cases, with their golden: compatibility/test-runner's
+# since step 9, 2026-11-30 -- EdgeCasesGoldenTest, the test they run, left the core's tests with the edge's tests that run
+# a test body)
 
 # THE PRODUCT'S TEST TARGETS reach no edge (F's census line A5, 2026-11-17): every test target here not tagged
 # edge_test, with the product test library and its cases, as one closure; //tools/deps:edge_separation_closure_test
@@ -3880,63 +3765,8 @@ product_tests_closure(
     extra = ["//core:core_tests_lib", "//core:test_cases"],
 )
 
-# THE EQUALITY MEASUREMENT (step 6.0 of the edition program, tools/equality-measure/README.md): every collected assert
-# body as written and as its plain comparison, under the host and database judges on DuckDB, H2 and SQLite. Manual:
-# bazel run //core:equality_measure -- <bodies.tsv> <out dir> [<id regex>]
-legend_java_binary(
-    name = "equality_measure",
-    testonly = True,
-    srcs = [
-        "src/test/java/com/legend/equalitymeasure/EqualityMeasure.java",
-        "src/test/java/com/legend/equalitymeasure/PositionReport.java",
-    ],
-    jvm_flags = ["-Xmx3g"],
-    main_class = "com.legend.equalitymeasure.EqualityMeasure",
-    tags = ["manual"],
-    runtime_deps = [":drivers"],
-    deps = [
-        ":core",
-        ":test_backends",
-    ],
-)
-
-# THE POSITION MATRIX, PINNED (step 6B's slice 2, 2026-11-28; tools/equality-measure/README.md): one comparison asked
-# in every place a comparison can stand, on every in-process database, its result required to EQUAL
-# tools/equality-measure/positions-baseline.tsv line for line -- a comparison that gets worse fails, and one that gets
-# better fails until the baseline is regenerated in the same commit. About 5,800 runs, a minute on Linux.
-junit_test(
-    name = "equality_positions_pin_test",
-    memory_mb = 3072,
-    size = "large",
-    srcs = [
-        "src/test/java/com/legend/equalitymeasure/EqualityMeasure.java",
-        "src/test/java/com/legend/equalitymeasure/EqualityPositionsPinTest.java",
-        "src/test/java/com/legend/equalitymeasure/PositionReport.java",
-    ],
-    data = [
-        "//tools/equality-measure:positions-baseline.tsv",
-        "//tools/equality-measure:positions-model.txt",
-        "//tools/equality-measure:positions-store-model.txt",
-    ],
-    jvm_flags = [
-        "-Dequality.positions.baseline=$(rlocationpath //tools/equality-measure:positions-baseline.tsv)",
-        "-Dequality.positions.model=$(rlocationpath //tools/equality-measure:positions-model.txt)",
-        "-Dequality.positions.store_model=$(rlocationpath //tools/equality-measure:positions-store-model.txt)",
-        # four workers, each keeping one session for its storeless runs: the same answers line for line as a
-        # database opened per query (measured 2026-11-28), in a third of the time -- the grid is 1,648 comparisons now
-        "-Dmeasure.threads=4",
-        "-Dmeasure.reuse=true",
-    ],
-    select = ["--select-class=com.legend.equalitymeasure.EqualityPositionsPinTest"],
-    runtime_deps = [":drivers"],
-    deps = [
-        ":core",
-        ":test_backends",
-        "//testing",
-        "@maven_test//:org_junit_jupiter_junit_jupiter_api",
-    ],
-    visibility = ["//gates:__pkg__"],
-)
+# (THE EQUALITY MEASUREMENT, :equality_measure, and THE POSITION MATRIX, PINNED, :equality_positions_pin_test: //test-runner's
+# since step 9's S6, 2026-11-30 -- each runs Pure test bodies through the test door)
 
 # THE PRODUCT'S SQL, DUMPED (the equality program, tools/equality-measure/README.md): every query of the lean-SQL sets
 # planned by the product's one planning entry, its SQL text or its refusal, for tools/equality-measure/sql-changes.sh.

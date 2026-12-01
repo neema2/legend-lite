@@ -1,0 +1,73 @@
+lines by label: {'REST': 12409, 'EDGE': 971, 'HOST': 6651, 'DB': 3131}
+
+== who (not HOST) names a HOST class:
+  AssertErrorNative     [testplan/REST] -> HostJudgment
+  AssertErrorRuns       [testexec/REST] -> AssertRecords, HostJudgment, HostJudgments
+  AssertVerdicts        [testplan/REST] -> HostJudge, HostJudgment, HostSides
+  BodyDriver            [testplan/REST] -> HostSides
+  BodyRun               [testexec/REST] -> HostJudgment, SideReader, SideShapes
+  DatabaseAsserts       [testplan/DB] -> HostAsserts, HostJudgment, HostSides
+  DatabaseJudge         [testplan/DB] -> HostSides
+  DatabaseVerdicts      [testexec/DB] -> AssertRecords, HostJudgment
+  EdgeHearing           [testexec/EDGE] -> HostForms, HostJudgment
+  EngineTestText        [testplan/EDGE] -> HostSides
+  EngineTextGates       [testplan/EDGE] -> HostSides
+  EngineTextPlanning    [testplan/EDGE] -> HostJudgment, HostSides
+  JudgePlans            [testplan/REST] -> HostSides
+  JudgmentFacts         [testplan/DB] -> HostJudgment
+  NamedExtensions       [testexecutionplan/EDGE] -> HostJudgment
+  NoEdgeRun             [testexec/EDGE] -> HostForms, HostJudgment, LiteHostForms
+  RecordJson            [testexecutionplan/REST] -> HostJson
+  RootLoop              [testexecutionplan/REST] -> HostJudgment
+  RootLoops             [testexec/REST] -> AssertRecords, SideReader
+  TestPlan              [testexecutionplan/REST] -> HostJudgment
+  TestPlanJson          [testexecutionplan/REST] -> HostJson
+  TestPlanner           [testplan/REST] -> HostAsserts
+  TestRun               [testexec/REST] -> SideReader
+  TestRunner            [testexec/REST] -> AssertRuns, HostJudgment, HostSideShapes, SideReader, SideShapes
+  TextPlanned           [testplan/EDGE] -> HostSides
+  Verdicts              [testexecutionplan/REST] -> HostJudgment
+
+== HOST classes: what non-HOST machinery they name:
+  AssertRecords         [testexec 411] -> KindClass, RootLoop, Row, TypedSide
+  AssertRuns            [testexec 197] -> AssertListener, Assertion, BodyRun, DatabaseVerdicts, Failure, Failures, Row, TestPlan, TypedSide, Verdicts
+  CanonicalDivergence   [testexec 488] -> Row
+  CanonicalForm         [testexec 122] -> 
+  Equality              [testexec 455] -> 
+  HostAsserts           [testplan 583] -> AssertBranch, AssertErrorNative, AssertVerdicts, BodyDriver, Failure, Failures, JudgePlans, SideShape, TestDoor, TestPlan, Verdicts
+  HostForms             [testexec 30] -> EdgeHearing
+  HostJson              [testexecutionplan 1239] -> Assertion, Column, Extension, Failure, KeyTree, KindClass, RootLoop, Row, SideShape, TestPlan, TestPlanJson
+  HostJudge             [testplan 353] -> AssertVerdicts, BodyDriver, JudgmentFacts
+  HostJudgment          [testexecutionplan 313] -> Assertion, Extension, Failure, KeyTree, KindClass, SideShape, TestPlan
+  HostJudgments         [testexec 889] -> AssertErrorRuns, BodyRun, Column, Failure, Failures, JsonGrammar, JudgeJson, KeyTree, Row, TestPlan, TypedSide, Verdicts
+  HostRules             [testexec 20] -> 
+  HostSideBatching      [testplan 195] -> BodyDriver, Column, JudgePlans, TestPlan, Verdicts
+  HostSideShapes        [testexec 42] -> SideShape, TypedSide
+  HostSides             [testplan 174] -> AssertVerdicts, BodyDriver, Failures, JudgePlans, TestPlan
+  LiteHostForms         [testexec 47] -> EdgeHearing
+  LiteWords             [testexec 384] -> KindClass
+  PureAsserts           [testexec 160] -> Verdicts
+  SideReader            [testexec 17] -> TestPlan
+  SideShapes            [testexec 353] -> Column, Row, SideShape, SizeRefusal, TypedSide, Verdicts
+  TdsCompare            [testexec 179] -> TypedSide
+
+== who (not EDGE) names an EDGE class:
+  AssertVerdicts        [testplan/REST] -> EngineTextGates
+  Audience              [test/REST] -> EdgeRun, NoEdgeRun
+  BodyDriver            [testplan/REST] -> EngineTextGates, NumberedExtensions, TextCollector
+  BodyRun               [testexec/REST] -> EdgeHearing
+  DatabaseAsserts       [testplan/DB] -> EngineTextGates
+  ExecuteOptions        [(root)/REST] -> Edge, NoEdge
+  HostForms             [testexec/HOST] -> EdgeHearing
+  HostJson              [testexecutionplan/HOST] -> Extension
+  HostJudgment          [testexecutionplan/HOST] -> Extension
+  JudgePlans            [testplan/REST] -> TextCollector
+  LiteHostForms         [testexec/HOST] -> EdgeHearing
+  PlanningOptions       [testplan/REST] -> Edge
+  PureTestRunner        [test/REST] -> EdgeRun
+  TestDoor              [testplan/REST] -> Edge, Extension, NoEdge
+  TestExecution         [(root)/REST] -> EdgeRun
+  TestPlan              [testexecutionplan/REST] -> Extension
+  TestPlanJson          [testexecutionplan/REST] -> Extension, ExtensionCodec, NamedExtensions
+  TestPlanner           [testplan/REST] -> NumberedExtensions
+  TestRunner            [testexec/REST] -> Edge, EdgeHearing, EdgeRun, Extension

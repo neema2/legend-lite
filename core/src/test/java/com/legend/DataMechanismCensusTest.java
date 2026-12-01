@@ -197,7 +197,7 @@ class DataMechanismCensusTest {
                     List.of("fixturesByStore", "provideFixtures", "provideFixture(", "isolateFixture",
                             "fixtureIsolated", "fixtureProvided", "FixtureAside", "setFixtureAside", "replayAside",
                             "replayRestore", "fixture_aside_postgres_test"),
-                    "ArchitectureTest.theDoorsOnlyCompose")),
+                    "SystemArchitectureTest.theDoorsOnlyCompose")),
             // L6, 2026-11-10 (the user's rulings: a file: source is a pointer, as a table is; data written in the
             // model travels with the plan, through one load at every size): the file: source's path pasted into the
             // statement, and the data: payload as a SQL literal
@@ -368,7 +368,7 @@ class DataMechanismCensusTest {
     private static List<Path> hostSources() {
         List<Path> out = new ArrayList<>();
         for (String tree : List.of("datacube/src", "datacube/demo", "engine-client/src", "python/legend_lite")) {
-            List<Path> files = SourceFiles.under(tree);
+            List<Path> files = SourceFiles.underWithMoved(tree);
             assertTrue(!files.isEmpty(), "the census read nothing under " + tree);
             out.addAll(files);
         }
@@ -405,12 +405,12 @@ class DataMechanismCensusTest {
     private static List<Path> sources() {
         for (String required : List.of("core/src/main/java", "core/src/test/java", "spec/src/test/java",
                 "pct/src")) {
-            assertTrue(!SourceFiles.under(required).isEmpty(), "the census read nothing under " + required);
+            assertTrue(!SourceFiles.underWithMoved(required).isEmpty(), "the census read nothing under " + required);
         }
         List<Path> out = new ArrayList<>();
         for (String module : List.of("core", "spec", "pct", "parser-equivalence", "native", "testing", "warehouse",
                 "wasm")) {
-            out.addAll(SourceFiles.under(module));
+            out.addAll(SourceFiles.underWithMoved(module));
         }
         // the census names the symbols it counts, and is no use of them
         out.removeIf(p -> p.getFileName().toString().equals("DataMechanismCensusTest.java"));

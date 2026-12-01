@@ -112,7 +112,8 @@ setup	base cache compiler error execution_plan model protocol sql sql_dialect
 exec	base cache diagnostics error execution_plan json result sql values
 # 2026-11-08 (docs/PLAN_AS_DATA_2026_11_07.md, step 3, the user's ruling): `exec_program`, the program runner -- the exec
 # package's program half, its own target; the driver reaches it.
-exec_program	base error exec execution_plan result
+# 2026-11-30 (step 9's S8, the user's ruling D6): `exec_program` folded into `exec` -- the program runner is exec's one
+# walker, the product's plans of several steps run by it too; its line gone, testexec's edge to it with it.
 # 2026-11-08 (docs/PLAN_AS_DATA_2026_11_07.md 2.7, the plan-as-data design's step 8): `edge`, the compatibility edge --
 # its records in a test plan (the referee's ledger texts), their codec and the edge a harness hands a run; the product
 # reaches it not at all (G5), the harnesses do. 2026-11-11 (B2b, docs/DATA_DELIVERY_DESIGN_2026_11_10.md §6): it reaches
@@ -138,7 +139,10 @@ exec_program	base error exec execution_plan result
 # 2026-11-26 (the edition program's step 9, slice 1): DOWN -- diagnostics, exec and testexec removed. The appeals' run
 # side, the recorder and the plan's codec left `edge` for the testonly //core:edge_harness (no layer: core/BUILD.bazel's
 # not_layers), so the shipped edge library reaches no runtime library (G4).
-edge	arrow_ipc base builtin compiler compiler_element_type database door error execution_plan json lineage lite_v1 lowering model parser plan planner platform protocol resolver result setup sql sql_dialect test_plan testdatagen testplan values
+# 2026-11-30 (step 9's S3): DOWN -- test_plan and testplan removed. The SQL-text assert's arm, the test-body door and
+# the printed sides went to the tests' harness (:edge_harness); the facet list came from testplan to the edge; the
+# shipped edge's styles judge no engine text. The shipped edge reaches no library of the test runner.
+edge	arrow_ipc base builtin compiler compiler_element_type database door error execution_plan json lineage lite_v1 lowering model parser plan planner platform protocol resolver result setup sql sql_dialect testdatagen values
 # 2026-11-16 (the P2 checkpoint audit's M2): edge_store_words -- legend-engine's query-store sentences, their own target
 edge_server	base edge edge_store_words execution lite_v1 saved_queries server_lib
 # 2026-11-18 (J40.SavedQueries): edge_store_words reads lite's refusal answer itself (SavedQueries.reshaped moved
@@ -149,11 +153,12 @@ edge_store_words	json saved_queries
 # 2026-11-26 (the edition program's step 9, slice 1): edge_service_tests is testonly, test machinery and no layer: its
 # line (base compiler edge error exec execution_plan json model planner protocol result sql test test_execution
 # test_plan testexec values) left for core/BUILD.bazel's not_layers, with the new //core:edge_harness
-probe	base builtin lowering model platform
 # 2026-10-29, the doors (docs/RESULT_BOUNDARY_START_HERE.md §4, "The doors"; the decisions log D62): testdatagen reaches
 # `execution_plan` -- the generator's statements are plan statements of the body's target (ExecutionPlan.Sql.of), its
 # read-backs typed rows of plan columns.
-testdatagen	base builtin compiler compiler_element_type error lineage model plan protocol sql sql_dialect test_plan values
+# 2026-11-30 (step 9's S1): testdatagen no longer reaches test_plan -- its two refusals say "a failed assert" through
+# error.RecordedAsAFailedAssert, and the test plan reads that
+testdatagen	base builtin compiler compiler_element_type error lineage model plan protocol sql sql_dialect values
 # 2026-11-10 (docs/DATA_IN_THE_PLAN_2026_11_09.md L6c): `execution_plan` reaches `cache` -- a load verifies its bundle
 # against each text's digest with the one portable SHA-256 (cache.Hash: the planner runs on WebAssembly, which has no
 # MessageDigest).
@@ -167,8 +172,8 @@ execution_plan	base cache error json sql
 # run classes and the driver's run halves, and reaches no planning library. `test_plan` reaches `sql` and `values` (the
 # verdicts' shared vocabulary: a side's values, a value's printed form, the compatibility JSON reader); `testplan`
 # reaches `diagnostics` (the verdict batch, moved in from `judge`); `testdatagen` prints a value through `test_plan`.
-testexec	base diagnostics error exec exec_program execution_plan json result sql test_plan values
-test_plan	base error execution_plan json sql values
+# (testexec: tools/deps/test-runner-layers.txt since step 9's S5, 2026-11-30 -- //test-runner:testexec)
+# (test_plan: tools/deps/test-runner-layers.txt since step 9's S5, 2026-11-30 -- //test-runner:test_plan)
 result	arrow_ipc base error execution_plan json values
 planner	base builtin cache compiler compiler_element_type database door error execution_plan lineage lowering model normalizer parser plan platform protocol resolver setup sql sql_dialect validation values
 # 2026-11-12 (the total wall's B2d.3e, the generator's product doors; docs/data-delivery-homework/
@@ -185,7 +190,9 @@ planner	base builtin cache compiler compiler_element_type database door error ex
 # 2026-11-17 (B7 of the separation census, D's split by content): `pure_v1` is `lite_v1` -- the product's API kit
 # (server/LiteV1Api, lite's own routes, answer and refusal kinds); legend-engine's ExecuteInput binding moved to the edge
 # (edge.ExecuteInputs). The same reach, renamed.
-lite_v1	arrow_ipc base compiler compiler_element_type database door error execution_plan json model parser plan planner protocol result sql sql_dialect testdatagen
+# 2026-11-30 (step 9's S1): lite_v1 no longer lists testdatagen -- no file of the server names it (an unused dependency;
+# the server reaches the generator through the edge's test-data routes)
+lite_v1	arrow_ipc base compiler compiler_element_type database door error execution_plan json model parser plan planner protocol result sql sql_dialect
 # 2026-10-29, the doors, door 1 (docs/RESULT_BOUNDARY_START_HERE.md §4; the decisions log D63): driver reaches `json` -- the
 # body driver writes a graph fetch's objects as host rows, one per object of the array the database built (BodyDriver.host).
 # 2026-11-09 (docs/PLAN_AS_DATA_2026_11_07.md section 11, slice 5): `driver` deleted. Its planning classes are
@@ -200,7 +207,7 @@ execution	base compiler database exec execution_plan planner platform result
 # 2026-11-09 (the user's question "why do we have any callbacks?"): the test door takes the answer's Output, the
 # result library's data, where it took a factory of testexec's.
 # 2026-11-12 (phase D's D1.0): the two doors reach `database` -- the spelling hook (SqlSpelling) a caller hands them.
-test_execution	base database exec execution_plan planner platform result test_plan testexec testplan
+# (test_execution: tools/deps/test-runner-layers.txt since step 9's S5, 2026-11-30 -- //test-runner:test_execution)
 # 2026-10-31, the test-is-the-product plan's M3c (B4 brought forward by R17 C7; brief B12 items 1 and 3): `testplan`, the
 # test-planning library -- the test door and a test's kinds on the product's program road, through the planner's
 # extension point; nothing on the plan side reaches it.
@@ -209,12 +216,12 @@ test_execution	base database exec execution_plan planner platform result test_pl
 # library for them.
 # 2026-10-31, M3e: the seeds' owner moves in (Seeds, from the body driver), named in a plan by their content: `cache`
 # (Hash).
-testplan	base builtin cache compiler compiler_element_type database diagnostics door error execution_plan json lineage lowering model normalizer parser plan planner platform protocol resolver setup sql sql_dialect test_plan testdatagen validation values
+# (testplan: tools/deps/test-runner-layers.txt since step 9's S5, 2026-11-30 -- //test-runner:testplan)
 ide	base door lexer model parser
 # 2026-11-08 (docs/PLAN_AS_DATA_2026_11_07.md §11, slice 3, hole 4): `test` reaches `test_plan` -- the test runner reads
 # the stores a body's planned appeals name from the plan's data (PlannedAppeals.stores) and provides their fixtures
 # between the body's plan and its run, where the run used to ask its listener for them.
-test	base compiler error exec execution_plan json model planner protocol result sql test_execution test_plan testexec values
+# (test: tools/deps/test-runner-layers.txt since step 9's S5, 2026-11-30 -- //test-runner:test)
 saved_queries	base json
 # 2026-11-09 (the full audit): `server_lib` reaches no runtime library -- the server hands pure/v1 the product door;
 # `cache`, `lowering` and `setup` were declared and unused.

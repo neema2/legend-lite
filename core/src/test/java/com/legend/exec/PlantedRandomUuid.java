@@ -5,7 +5,7 @@ package com.legend.exec;
 
 /**
  * Classes PLANTED in exec's package to make an id (drawn, built, parsed, named), for one test alone: {@code ArchitectureTest
- * .theNoValueRuleBitesAPlantedRandomUuid} shows {@code ArchitectureTest.execMakesNoValueOfItsOwn} fails on it. A test
+ * .theNoValueRuleBitesAPlantedRandomUuid} shows {@code SystemArchitectureTest.execMakesNoValueOfItsOwn} fails on it. A test
  * class: the rule's real check reads the product's classes, never this one.
  */
 public final class PlantedRandomUuid {

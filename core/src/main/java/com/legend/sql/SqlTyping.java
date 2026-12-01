@@ -180,7 +180,7 @@ public final class SqlTyping {
      * and its star-tail shift are subsumed — every slot arrives already
      * paired). KIND: equal or ADMITTED keeps the pure-contract erasure;
      * a label lie ADOPTS the wire. (A third CONFORM-by-emitted-cast
-     * verdict was tried at this seam and REVERTED by the referee — a
+     * verdict was tried at this seam and REVERTED by the reference engine — a
      * type-pair cannot distinguish the concrete-Float conversion from
      * the abstract-Number identity carrier; conformance by emission
      * lives at the STAMP-GUARDED mapping-read seam in the lowering —
@@ -404,7 +404,7 @@ public final class SqlTyping {
                     REVERSE_STRING, UC_FIRST, LC_FIRST, SPLIT_PART, PURE_SPLIT_PART,
                     REGEXP_EXTRACT, REGEXP_REPLACE, CHR, ENCODE_BASE64,
                     DECODE_BASE64, MD5, SHA1, SHA256, GUID, DAYNAME,
-                    MONTHNAME, STRFTIME, TYPEOF, BOOL_TO_TEXT, DECIMAL_TO_TEXT, FLOAT_SHORTEST_TEXT, FLOAT_TO_TEXT, FLOAT_FULL_TEXT, DATETIME_TO_TEXT, DATETIME_CANON_TEXT, CELL_TEXT,
+                    MONTHNAME, STRFTIME, TYPEOF, BOOL_TO_TEXT, DECIMAL_TO_TEXT, FLOAT_TO_TEXT, FLOAT_FULL_TEXT, DATETIME_TO_TEXT, DATETIME_CANON_TEXT, CELL_TEXT,
                     FORMAT,
                     JSON_TYPE, JSON_PRETTY, CURRENT_USER_FN, REPEAT_STR, BINARY_COLLATE -> T_VARCHAR;
             case LENGTH, STRPOS, ASCII_CODE, LEVENSHTEIN, LIST_LENGTH,

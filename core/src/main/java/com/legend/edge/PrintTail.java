@@ -29,7 +29,11 @@ import java.util.List;
  * set's seven members and the guard exception they need on 2026-11-26: "yes should add guard". They are pinned
  * ({@code PrintTailTest}): one is added with the user's word or not at all.
  *
- * <p>{@code replace} is {@link PureRelationText.Replace}, the set's first member.
+ * <p>{@code replace} is {@link Replace}, the set's first member. {@code split} ({@link Split}) and a {@code +} with
+ * literal Strings ({@link Joined}) are the eighth and ninth, by the user's words of 2026-11-29 (the print rule's item 4).
+ * One function reads a printed LIST and not a text, so it is no record here: a plain {@code sort()} of the rows'
+ * texts or of a split's pieces, by the same test ({@code PrintedRelations.PLAIN_SORT}; the user that day, "Let's
+ * apply our tenet/rule for the sort case").
  *
  * <p>Java's answer is legend-pure's, which is not always lite's own SQL's for the same call: {@code length} counts
  * UTF-16 units where a database counts characters, and {@code trim} strips a line break at either end where lite's SQL
@@ -38,13 +42,38 @@ import java.util.List;
  * Java's {@code trim} strips, as legend-pure's does, and lite's SQL keeps.
  *
  * <p>A step answers a String, an Integer or a Boolean. Only a String can be read further, so a step that answers
- * another type is a tail's last (the typer already holds a program to that).
+ * another type is a tail's last: {@link #beneath} takes such a step at the root alone, which is what {@link #applied}'s
+ * cast relies on.
+ *
+ * <p>Applied at the DOOR that lifted the print ({@code PrintedRelations.Side.answer}, {@code Lifted.answer}), from
+ * the text the writer handed it; never by a result writer, which writes and computes nothing (the independent audit
+ * of slice 2, 2026-11-26; {@code SystemArchitectureTest.noWriterDependsOnAPrintsTail}). At legend-pure's doors alone
+ * for every member but {@code replace}: legend-engine's door lifts a relation's print with its replaces, as before
+ * the set grew, since what legend-engine itself answers for another member after a relation's print has not been
+ * asked of it ({@code PrintedRelations.lift}).
  */
-public sealed interface PrintTail permits PureRelationText.Replace, PrintTail.Length, PrintTail.Trim,
-        PrintTail.StartsWith, PrintTail.EndsWith, PrintTail.Contains, PrintTail.IndexOf {
+public sealed interface PrintTail permits PrintTail.Replace, PrintTail.Length, PrintTail.Trim,
+        PrintTail.StartsWith, PrintTail.EndsWith, PrintTail.Contains, PrintTail.IndexOf, PrintTail.Split,
+        PrintTail.Joined {
 
     /** This step applied to {@code text}. */
     Object applied(String text);
+
+    /** {@code replace(target, replacement)}: {@code String.replace} ({@code CompiledSupport.replace}), every
+     *  occurrence, left to right, the target read as text and never as a pattern. The set's first member (the user's
+     *  ruling of 2026-11-24, "also do the replace in java too"; it was {@code PureRelationText}'s nested record until
+     *  2026-11-26). */
+    record Replace(String target, String replacement) implements PrintTail {
+        public Replace {
+            java.util.Objects.requireNonNull(target, "target");
+            java.util.Objects.requireNonNull(replacement, "replacement");
+        }
+
+        @Override
+        public Object applied(String text) {
+            return text.replace(target, replacement);
+        }
+    }
 
     /** {@code length()}: {@code String.length} ({@code CompiledSupport.length}), UTF-16 units as legend-pure counts. */
     record Length() implements PrintTail {
@@ -89,26 +118,100 @@ public sealed interface PrintTail permits PureRelationText.Replace, PrintTail.Le
     /** {@code indexOf(part)} and {@code indexOf(part, from)}: {@code String.indexOf} ({@code CompiledSupport.indexOf}),
      *  a UTF-16 index, -1 where absent; a {@code from} out of range is clamped by Java, never an error, and is read as
      *  an int as legend-pure reads it ({@code from.intValue()}). */
-    record IndexOf(String part, @com.legend.base.Nullable Number from) implements PrintTail {
+    record IndexOf(String part, @com.legend.base.Nullable Long from) implements PrintTail {
         @Override
         public Object applied(String text) {
             return (long) (from == null ? text.indexOf(part) : text.indexOf(part, from.intValue()));
         }
     }
 
-    /** The Pure type a tail of {@code steps} answers over a text: the last step's, a String's where there is none. */
+    /** {@code split(token)}: legend-pure's own Java for it, a {@code java.util.StringTokenizer} over the text with
+     *  {@code token} as its delimiters ({@code CompiledSupport.split}, and the interpreter's {@code Split}, read
+     *  2026-11-29 in legend-pure 5.99.0): EACH CHARACTER of the token is a delimiter, and an empty piece is no piece
+     *  (two delimiters side by side, or one at either end, give none). It answers the pieces, a list, so it is a
+     *  tail's last step. The eighth member (the user, 2026-11-29, of {@code toCSV()->split(...)}: "isn't that exactly
+     *  the same as the replace shape?"): left out on 2026-11-26 because it answers a list, which a lifted print could
+     *  not then be; a test body's side can (the print rule's lines). Not lifted at a query's door
+     *  ({@code PrintedRelations.lift}). */
+    record Split(String token) implements PrintTail {
+        public Split {
+            java.util.Objects.requireNonNull(token, "token");
+        }
+
+        @Override
+        public Object applied(String text) {
+            List<String> pieces = new java.util.ArrayList<>();
+            java.util.StringTokenizer tokenizer = new java.util.StringTokenizer(text, token);
+            while (tokenizer.hasMoreTokens()) {
+                pieces.add(tokenizer.nextToken());
+            }
+            return List.copyOf(pieces);
+        }
+    }
+
+    /** {@code 'before' + <the text> + 'after'}: a String's {@code +} with literal Strings alone around the text
+     *  (AGENTS.md, the print rule's item 4: "{@code +} with literals"; the user's ruling of 2026-11-29). Pure reads a
+     *  run of {@code +} over Strings as {@code plus(String[*])}, whose Java in legend-pure appends each String in the
+     *  order written ({@code CompiledSupport.plus}, the interpreter's {@code Plus}: a {@code StringBuilder}); so the
+     *  literals before the text and the literals after it, each joined as written. A {@code +} with another computed
+     *  text is no member: that text is the database's. */
+    record Joined(String before, String after) implements PrintTail {
+        public Joined {
+            java.util.Objects.requireNonNull(before, "before");
+            java.util.Objects.requireNonNull(after, "after");
+        }
+
+        @Override
+        public Object applied(String text) {
+            return before + text + after;
+        }
+    }
+
+    /** A call read as a step with the text it is applied to. */
+    record Read(PrintTail step, TypedSpec text) {
+    }
+
+    /** {@code c} read as a {@link Joined} over the one element of its run that is no literal, or null: a String
+     *  {@code +} whose run holds exactly one such element, every other a String literal. */
+    static @com.legend.base.Nullable Read joined(TypedNativeCall c) {
+        if (!com.legend.builtin.Pure.AT_STRING_PLUS.contains(c.callee().id()) || c.args().size() != 1
+                || !(c.args().get(0) instanceof com.legend.compiler.spec.typed.TypedCollection run)) {
+            return null;
+        }
+        StringBuilder before = new StringBuilder();
+        StringBuilder after = new StringBuilder();
+        TypedSpec text = null;
+        for (TypedSpec element : run.elements()) {
+            if (element instanceof TypedCString literal) {
+                (text == null ? before : after).append(literal.value());
+            } else if (text == null) {
+                text = element;
+            } else {
+                return null;
+            }
+        }
+        return text == null ? null : new Read(new Joined(before.toString(), after.toString()), text);
+    }
+
+    /** What a tail that ends in a {@link Split} answers: the text's pieces, a list of Strings. */
+    static final String STRINGS = "String*";
+
+    /** The Pure type a tail of {@code steps} answers over a text: the last step's, a String's where there is none
+     *  ({@link #STRINGS} for a list of them). */
     static String answers(List<PrintTail> steps) {
         if (steps.isEmpty()) {
             return "String";
         }
         return switch (steps.get(steps.size() - 1)) {
-            case PureRelationText.Replace r -> "String";
+            case PrintTail.Replace r -> "String";
             case Trim t -> "String";
+            case Joined j -> "String";
             case Length l -> "Integer";
             case IndexOf i -> "Integer";
             case StartsWith s -> "Boolean";
             case EndsWith e -> "Boolean";
             case Contains c -> "Boolean";
+            case Split s -> STRINGS;
         };
     }
 
@@ -116,8 +219,8 @@ public sealed interface PrintTail permits PureRelationText.Replace, PrintTail.Le
     static Object applied(String text, List<PrintTail> steps) {
         Object out = text;
         for (PrintTail step : steps) {
-            // only a String is read further: the typer holds a program to that, and the reader below takes no step
-            // above one that answers another type
+            // only a String is read further: the reader below (beneath) takes no step above one that answers another
+            // type
             out = step.applied((String) out);
         }
         return out;
@@ -147,17 +250,20 @@ public sealed interface PrintTail permits PureRelationText.Replace, PrintTail.Le
             if (id.equals(Declared.INDEX_OF)) {
                 return new IndexOf(s.value(), null);
             }
+            if (id.equals(Declared.SPLIT)) {
+                return new Split(s.value());
+            }
             return null;
         }
         if (a.size() == 3 && a.get(1) instanceof TypedCString s) {
             if (id.equals(Declared.REPLACE)
                     && a.get(2) instanceof TypedCString with) {
-                return new PureRelationText.Replace(s.value(), with.value());
+                return new PrintTail.Replace(s.value(), with.value());
             }
             if (id.equals(Declared.INDEX_OF_FROM)
                     && a.get(2) instanceof TypedCInteger from
                     && (from.value() instanceof Long || from.value() instanceof Integer)) {
-                return new IndexOf(s.value(), from.value());
+                return new IndexOf(s.value(), from.value().longValue());
             }
         }
         return null;
@@ -182,6 +288,8 @@ public sealed interface PrintTail permits PureRelationText.Replace, PrintTail.Le
                 com.legend.model.FunctionId.of(com.legend.builtin.Pure.CONTAINS__STRING_1__STRING_1);
         static final com.legend.model.FunctionId INDEX_OF =
                 com.legend.model.FunctionId.of(com.legend.builtin.Pure.INDEX_OF__STRING_1__STRING_1);
+        static final com.legend.model.FunctionId SPLIT =
+                com.legend.model.FunctionId.of(com.legend.builtin.Pure.SPLIT__STRING_1__STRING_1);
         static final com.legend.model.FunctionId INDEX_OF_FROM =
                 com.legend.model.FunctionId.of(com.legend.builtin.Pure.INDEX_OF__STRING_1__STRING_1__INTEGER_1);
     }
@@ -192,11 +300,12 @@ public sealed interface PrintTail permits PureRelationText.Replace, PrintTail.Le
         TypedSpec last = e;
         while (last instanceof TypedNativeCall c && !c.args().isEmpty()) {
             PrintTail step = step(c);
-            if (step == null || (!steps.isEmpty() && !answers(List.of(step)).equals("String"))) {
+            Read read = step != null ? new Read(step, c.args().get(0)) : joined(c);
+            if (read == null || (!steps.isEmpty() && !answers(List.of(read.step())).equals("String"))) {
                 break;
             }
-            steps.add(0, step);
-            last = c.args().get(0);
+            steps.add(0, read.step());
+            last = read.text();
         }
         return last;
     }

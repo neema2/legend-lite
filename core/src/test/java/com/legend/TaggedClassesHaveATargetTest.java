@@ -333,7 +333,9 @@ class TaggedClassesHaveATargetTest {
             throw new IllegalStateException("core_tests_lib's srcs are not glob([\"src/test/java/**/*.java\"], exclude"
                     + " = [...] + EDGE_TEST_SRCS): the check does not read them");
         }
-        if (!srcs.group(2).strip().equals("+ EDGE_TEST_SRCS,")) {
+        // + TEST_RUNNER_TEST_SRCS since step 9's S4 (2026-11-30): the test runner's tests, compiled in
+        // core_runner_tests_lib; none carries a tag, and the guard and census targets carry that library too
+        if (!List.of("+ EDGE_TEST_SRCS,", "+ EDGE_TEST_SRCS + TEST_RUNNER_TEST_SRCS,").contains(srcs.group(2).strip())) {
             throw new IllegalStateException("core_tests_lib's exclude list is joined with text the check does not"
                     + " read: " + srcs.group(2).strip());
         }
@@ -821,11 +823,14 @@ class TaggedClassesHaveATargetTest {
         Set<String> gated = gated(uncommented(gatesText));
         List<String> out = new ArrayList<>();
         new TreeMap<>(sources).forEach((path, text) -> {
-            if (!path.startsWith(TEST_ROOT) || !path.endsWith(".java")) {
+            // from the core's test root, or from where its files moved (step 9's S5, 2026-11-30: the test runner's
+            // tests to test-runner/src/test/java, still read here until S6 splits the guards)
+            String fromRoot = SourceFiles.relUnder(TEST_ROOT, path).orElse(null);
+            if (fromRoot == null || !path.endsWith(".java")) {
                 return;
             }
-            String rel = path.substring("core/".length());
-            String cls = path.substring(TEST_ROOT.length(), path.length() - ".java".length()).replace('/', '.');
+            String rel = "src/test/java/" + fromRoot;
+            String cls = fromRoot.substring(0, fromRoot.length() - ".java".length()).replace('/', '.');
             Set<String> tags = new LinkedHashSet<>();
             Matcher m = TAG.matcher(text);
             while (m.find()) {
@@ -856,14 +861,15 @@ class TaggedClassesHaveATargetTest {
                 && libraryExcludes(library).size() > 20, "core_tests_lib's exclude list is read");
         Set<String> targets = new TreeSet<>();
         targets(uncommented(build)).forEach(t -> targets.add(t.name()));
-        assertTrue(targets.containsAll(List.of("census", "census_edge", "guardrails", "guardrails_edge")),
+        // (census_edge left the list 2026-11-30, step 9's S6: the target went, the edge's library holding no census class)
+        assertTrue(targets.containsAll(List.of("census", "guardrails", "guardrails_edge")),
                 "the targets are read: " + targets);
         Set<String> gated = gated(uncommented(gates));
-        assertTrue(gated.containsAll(List.of("//core:census", "//core:census_edge", "//core:guardrails",
+        assertTrue(gated.containsAll(List.of("//core:census", "//core:guardrails",
                 "//core:guardrails_edge", "//core:core_tests")) && !gated.contains("//core:seam_benchmark"),
                 "the gate's suites are read, heavy's left out: " + gated);
         Map<String, String> sources = new TreeMap<>();
-        for (Path p : SourceFiles.under("core/src/test/java")) {
+        for (Path p : SourceFiles.underWithMoved("core/src/test/java")) {
             String path = SourceFiles.path(p);
             if (path.endsWith(".java")) {
                 sources.put(path, read(p));

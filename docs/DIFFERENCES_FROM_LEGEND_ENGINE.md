@@ -548,6 +548,63 @@ legend-engine writes no check for these, so the database answers. Lite raises Pu
   tables are equal there, where legend-pure says they are not.
 - Register row S430.
 
+### 30. A Float's text used further in a program is lite's own (the edition program's step 8, 2026-11-26)
+- **You write** a Float's `toString()`, or `format` with `%s`, `%f` or `%r`, or `toRepresentation()`, and go on
+  computing with the text (join it, put it in a list, compare it).
+- **legend-pure and legend-engine's own Java write** every digit of the double: `0.30000000000000004` for
+  `0.1 + 0.2`, `0.000000013421` for `1.3421e-8`.
+- **lite writes** its own text, computed by the database: six decimals, trailing zeros trimmed, a whole value
+  keeping one (`0.3`, `0.0`).
+- **Unchanged:**
+  - a `toString` that is the program's last step, or is followed only by `replace`, `length`, `trim`, `startsWith`,
+    `endsWith`, `contains`, `indexOf` or `split` with literal arguments, or by a `+` with literal texts, is
+    legend-pure's text at legend-pure's door (PCT, the corpus's test code), written in Java from the value. In a
+    test, the last step is an assert's own side (2026-11-29: where it stands, through the `let` it is bound to, or
+    under an `assert` of `==`), and each cell of a row's text a test writes for a table
+    (`$r.values->makeString(',')`) is printed the same way;
+  - not that: `format`'s `%s` and `%r` of a computed Float, even as a last step, is lite's text (the user's ruling
+    of 2026-11-29, "drop the format lift and record it");
+  - a `toString` inside a query sent to the database at legend-engine's door is the database's cast, as legend-engine
+    writes it, on every database legend-engine has.
+- **At legend-engine's door, also lite's text:**
+  - a Float's `toString` in code outside a query sent to the database (it is always used further there: that door
+    answers no scalar today);
+  - inside such a query, `format`'s `%s` and `%f` of a Float (legend-engine has no `format` there), and the
+    `toString` of a Float held in a Number or an Any, where legend-engine writes the database's cast (open: the
+    edition program's step 6).
+- **Ruled:** by the user on 2026-11-26: "yes that's right but remember we have a list of chained functions that are
+  okay after that you came up with"; "agreed on float/date text for engine".
+- **Measured:** no recorded PCT, corpus, pure/v1 or edge-case answer moves on DuckDB, H2 or SQLite
+  (`docs/records/edition-homework/step8/slice3-float-text-deletion.md`).
+- **Register:** S437.
+
+### 31. A date-time's text: the database's at legend-engine's door, lite's own in the middle of a program (the edition program's step 8, 2026-11-26)
+- **You write** a DateTime's `toString()`.
+- **Inside a query sent to the database, at legend-engine's door,** lite answers legend-engine's: the database's own
+  cast of the timestamp, `2014-01-01 10:20:30.25` on DuckDB and H2 (a space, the fraction the value holds, no zone),
+  a literal's too, on every database legend-engine has. legend-pure's text of the same value is
+  `2014-01-01T10:20:30.250+0000`; legend-engine itself fails PCT's three `toString` tests of a DateTime, and so does
+  lite at that door, since 2026-11-26.
+- **At legend-pure's door** (PCT, the corpus's test code):
+  - a literal's text is its written text and `+0000`, as legend-pure prints it;
+  - a computed DateTime's `toString` at a last step, where the door can read it as a computation (a built-in
+    function's call or a cast, directly or through a `let`), is written in Java: its seconds, the fraction without
+    its trailing zeros, `+0000`. legend-pure keeps the precision the value carries (`.250+0000` where lite writes
+    `.25+0000`): an instant from a database carries none;
+  - every other text of a computed DateTime is lite's own, ISO 8601 with nine fraction digits and `Z`
+    (`2014-01-01T10:20:30.250000000Z`): a `toString` the program goes on computing with, `format`'s `%s` and `%r`,
+    `toRepresentation`, a `joinStrings` or a table's text used further, and a last-step `toString` of a value the
+    door cannot read as a computation (your own function's result, a property).
+- **`format`'s `%s` and `%r` of a DateTime literal** keep its written text at both doors.
+- **Ruled:** by the user on 2026-11-26: "agreed on float/date text for engine"; "match engine for engine";
+  "datetime for engine should use engines database form, datetime for pure is there a cheap format in database we can
+  use or no? If there is a cheap standard format we can use maybe we should use everywhere for pure - if not go with
+  lite in the middle".
+- **Measured:** every recorded answer that depended on the edge's date-time text was a literal's
+  (`docs/records/edition-homework/step8/moves-if-date-text-is-lites.md`); run on DuckDB, H2 and SQLite. Not measured:
+  the cast's text on Postgres, Trino, Snowflake, ClickHouse, Databricks and BigQuery beside legend-engine's.
+- **Register:** S438.
+
 ## Gaps lite has today (not differences by design)
 
 - **H2 functions lite does not write yet** are refused by name, never answered wrongly: `greatest`, `least`, `mode`,

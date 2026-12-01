@@ -337,7 +337,7 @@ class ResultWritersTest {
     void aHostsTextIsReadAsTheServerReadsTheValue() throws IOException {
         List<Column> columns = List.of(col("V", "meta::pure::metamodel::variant::Variant", "JSON"),
                 col("S", "model::Item", "STRUCT<price DECIMAL(10,2), qty BIGINT>"), col("R", "Float", "REAL"));
-        com.legend.result.Collector rows = new com.legend.result.Collector();
+        com.legend.testing.Collector rows = new com.legend.testing.Collector();
         com.legend.result.HostRows.stream("[{\"V\":\"{\\\"a\\\":1}\",\"S\":\"{\\\"price\\\":\\\"1.50\\\",\\\"qty\\\":2}\","
                 + "\"R\":0.10000000149011612},{\"V\":\"null\",\"S\":null,\"R\":null}]", columns, rows);
         List<List<Object>> got = rows.collected().rows();

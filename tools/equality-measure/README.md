@@ -2,7 +2,7 @@
 
 Every assert-holding test body run as written and rewritten to its plain comparison
 (`docs/records/edition-homework/r3/research-step6-equality.md` §4), under the HOST and DATABASE judges, on DuckDB, H2
-and SQLite. Tooling only: it edits no product code and is no test (its target `//core:equality_measure` is manual).
+and SQLite. Tooling only: it edits no product code and is no test (its target `//test-runner:equality_measure` is manual).
 
 **Run it all:** `tools/equality-measure/run.sh <out dir> [<body id regex>]` (about 5 minutes after a warm build;
 the first run clones the pinned upstream `.pure` files into `<out dir>/upstream`). It writes, in `<out dir>`:
@@ -23,7 +23,7 @@ the first run clones the pinned upstream `.pure` files into `<out dir>/upstream`
   by `e`, the file's and its imported test packages' declarations as the model, its imports as the body's scope.
 - `rewrite.py`: the rewrite, on the text (brackets and quotes respected, recursive into lambdas); a body holding a
   non-plain assert (JSON, TDS, error asserts, `assertIs`, instance-of) is left out and counted by name.
-- `//core:equality_measure` (`core/src/test/java/com/legend/equalitymeasure/EqualityMeasure.java`): runs each body
+- `//test-runner:equality_measure` (`test-runner/src/test/java/com/legend/equalitymeasure/EqualityMeasure.java`): runs each body
   through `TestExecution.planBody` (a throw is `REFUSED`) and `TestExecution.runProgram` on a fresh session per use.
 - `helpers.py`, `report.py`: the census and the summary.
 
@@ -37,7 +37,7 @@ list's lambda, a side that reads the lambda's element, inside a function whose p
 (`Any`, and a type variable), a table's filter and a table's column, and a test's `assertEquals` and `assert` under
 each judge. Nothing is expected of an answer: the measure is whether the answers agree.
 
-    bazel run //core:equality_measure -- --positions <out dir> [<comparison name regex>]
+    bazel run //test-runner:equality_measure -- --positions <out dir> [<comparison name regex>]
 
 `positions.tsv` and `positions-store.tsv` hold every outcome as it came. The report is written by the same run
 (`PositionReport`; `--report <out dir>` writes it again from a run already made):
@@ -53,18 +53,18 @@ true, `?` where the rule does not say). The comparisons and the places are the l
 (`sidesList`, `positionList`, `storeSidesList`, `storePositionList`): add a row to widen the measure. "One equality"
 is done when every comparison is right everywhere on every database.
 
-**The pin.** `//core:equality_positions_pin_test` (CI's core lane) runs the matrix and requires its
+**The pin.** `//test-runner:equality_positions_pin_test` (CI's core lane) runs the matrix and requires its
 `positions-kinds.tsv` to equal `positions-baseline.tsv` line for line. A comparison that gets worse fails the test;
 one that gets better fails it too, until the baseline is regenerated in the same commit, so every move of the measure
 is a line of a reviewed diff:
 
-    bazel run //core:equality_measure -- --positions <out dir>
+    bazel run //test-runner:equality_measure -- --positions <out dir>
     cp <out dir>/positions-kinds.tsv tools/equality-measure/positions-baseline.tsv
 
 The baseline is a guard file: a line that says a comparison got worse moves only with a dated reason in the commit.
 
 **On a server database** (a database lane's run; the pin holds the in-process databases alone): name the test
-backends by their lane names, `bazel run //core:equality_measure -- --jvm_flag=-Dmeasure.backends=postgres --positions
+backends by their lane names, `bazel run //test-runner:equality_measure -- --jvm_flag=-Dmeasure.backends=postgres --positions
 <out dir>` (Postgres through `tools/postgres/as_unprivileged.sh` where the container runs as root, the out dir one
 that user can write). The value matrix runs there; the store matrix's rows are loaded the in-process way, so it is
 left out and the run says so. The lane keeps each commit's `positions-kinds.tsv` and compares it with the last.

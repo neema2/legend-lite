@@ -2350,9 +2350,9 @@ public final class Lowerer {
         }
         // ORDER: an un-ordered group concat has NO order in pure; the
         // product emits none (user ruling 2026-09-20: product SQL carries no
-        // ordering it did not ask for). The engine's H2 insertion order the
-        // corpus goldens captured is the TEST LANE's to reproduce
-        // (StableScanOrder, switched on by the corpus runner only).
+        // ordering it did not ask for). A corpus golden that captured H2's
+        // insertion order is no one's to reproduce (the test lane's imitation
+        // went 2026-11-30, step 8's part B's B9, carried by step 9: register row S446).
         // joinStrings(prefix, sep, suffix): STRING_AGG takes only the
         // separator — prefix/suffix concatenate AROUND the aggregate.
         if (fn == SqlAgg.Fn.STRING_AGG && extra.size() == 3) {
@@ -4046,6 +4046,13 @@ public final class Lowerer {
     }
 
     SqlExpr scalar(TypedSpec spec, ColumnResolver columns) {
+        if (spec instanceof com.legend.compiler.spec.typed.TypedPrinted printed) {
+            // (the edition program's step 8, "the print rule": the host judge's planner plans a print's operand in its
+            // place; here it stood where no judge's side stands)
+            throw new com.legend.error.NotImplementedException("a side a compatibility door took a print off is judged"
+                    + " by the host judge from its typed rows and is never lowered: it stands only as an assert's own"
+                    + " argument, under the compatibility rules (" + printed.info() + ")");
+        }
         if (boundSides != null) {
             SqlExpr bound = boundSides.get(spec);
             if (bound != null) {
@@ -4200,7 +4207,6 @@ public final class Lowerer {
                     : new SqlExpr.IntLit(c.value().longValue());
             case TypedCString c -> new SqlExpr.StringLit(c.value());
             // an expected present null cell (C5 step C): lite's null-cell marker, which the judges' canon reads as null
-            case com.legend.compiler.spec.typed.TypedNullCell ignoredCell -> new SqlExpr.StringLit(CanonicalRenderSql.NULL_CELL_WIRE);
             case TypedCBoolean c -> new SqlExpr.BoolLit(c.value());
             // a value a planned statement answers (B2d.2, 2026-11-11): its statement, read where the value stands
             case com.legend.compiler.spec.typed.TypedPlannedValue v -> new SqlExpr.ScalarSubquery(v.statement());
@@ -4735,8 +4741,28 @@ public final class Lowerer {
         };
     }
 
-    /** Scalar lowering, tail arm group (same chain — see
-     * {@link #scalarRelationalArms}; sequential order preserved). */
+    /** A ROW'S CELLS JOINED ({@code $r.values->joinStrings(...)}): statically enumerated cells
+     *  ({@link ValueCollections#rowCellsJoin}; at a door, the interleave {@code ValueCollections.rowCellsInterleaved})
+     *  -- no list machinery (burn-to-zero: the old
+     *  ArrayLit-and-delegate form had TWO owners for one encoding). Each cell is lowered by its own type, so the door's
+     *  rule for the call is asked here, as {@link Scalars#lower} asks it for any call: the product's own join skips an
+     *  empty cell (CELL_TEXT); a door's row names the rule that writes every cell (the edition program's step 8,
+     *  2026-11-28: until then the compatibility edge's SQL pass rewrote this join after it). */
+    private SqlExpr rowCellsJoined(TypedNativeCall n, TypedCollection tc, ColumnResolver columns) {
+        // a row's cells are lowered each by its own type, never as one list; the call then takes its rule where every
+        // call does (written, Scalars.lower): the product's join of the cells' texts, or a door's row of its table
+        // (an empty cell as TDSNull), the texts its first argument (Scalars.rowCellTexts). Until 2026-11-30 this path
+        // asked the door's table itself, the one rule picked outside that one place (the top-down audit of step 8's
+        // part A, finding 6; the user: "we have to fix this Properly")
+        List<SqlExpr> args = new ArrayList<>(n.args().size());
+        // the collection lowered as the list it is (its one construction site), each cell by its own type's text
+        args.add(listLiteral(tc, e -> Fold.cellText(e.info().type(), scalar(e, columns))));
+        for (int i = 1; i < n.args().size(); i++) {
+            args.add(scalar(n.args().get(i), columns));
+        }
+        return written(n, args);
+    }
+
     /** {@code relation->map(row|scalar)} consumed as a VALUE COLLECTION (makeString/joinStrings tails): the projected
      *  column aggregated to a LIST value by a scalar subquery ({@link #scalarValueTailArms}' arm, its own method since
      *  2026-10-22: the arm grew the method past the shape limit). */
@@ -4787,6 +4813,8 @@ public final class Lowerer {
                 : collected;
     }
 
+    /** Scalar lowering, tail arm group (same chain — see
+     * {@link #scalarRelationalArms}; sequential order preserved). */
     private SqlExpr scalarValueTailArms(TypedSpec spec, ColumnResolver columns) {
         return switch (spec) {
             // makeString/joinStrings over the $r.values TDSRow-cells
@@ -4800,20 +4828,7 @@ public final class Lowerer {
                     && n.args().get(0)
                             instanceof TypedCollection tc
                     && tc.rowCells() -> {
-                // Statically-enumerated cells: a static CONCAT interleave
-                // (ValueCollections.rowCellsJoin) — no list machinery
-                // (burn-to-zero: the old ArrayLit-and-delegate form had
-                // TWO owners for one encoding).
-                List<SqlExpr> cells = new ArrayList<>(tc.elements().size());
-                for (TypedSpec e : tc.elements()) {
-                    cells.add(SqlExpr.Call.of(SqlFn.CELL_TEXT,
-                            Fold.cellText(e.info().type(), scalar(e, columns))));
-                }
-                List<SqlExpr> rest = new ArrayList<>();
-                for (int i = 1; i < n.args().size(); i++) {
-                    rest.add(scalar(n.args().get(i), columns));
-                }
-                yield ValueCollections.rowCellsJoin(cells, rest);
+                yield rowCellsJoined(n, tc, columns);
             }
             // statically-decided instanceOf folds (Scalars owns the rule)
             case TypedNativeCall n

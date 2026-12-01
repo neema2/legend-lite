@@ -120,7 +120,7 @@ OFF-REGISTRY IMPL	meta::pure::functions::asserts::assert	AssertVerdicts; LambdaB
 OFF-REGISTRY IMPL	meta::pure::functions::asserts::assertContains	AssertVerdicts
 OFF-REGISTRY IMPL	meta::pure::functions::asserts::assertEmpty	AssertVerdicts; LambdaBodies
 OFF-REGISTRY IMPL	meta::pure::functions::asserts::assertEq	AssertVerdicts
-OFF-REGISTRY IMPL	meta::pure::functions::asserts::assertEqWithinTolerance	AssertVerdicts; VerdictQueries
+OFF-REGISTRY IMPL	meta::pure::functions::asserts::assertEqWithinTolerance	AssertVerdicts; AssertConditions
 OFF-REGISTRY IMPL	meta::pure::functions::asserts::assertEquals	AssertVerdicts; LineageTreeVerdicts; LambdaBodies
 OFF-REGISTRY IMPL	meta::pure::functions::asserts::assertFalse	AssertVerdicts; LambdaBodies
 OFF-REGISTRY IMPL	meta::pure::functions::asserts::assertInstanceOf	AssertVerdicts; LiteralUnroll

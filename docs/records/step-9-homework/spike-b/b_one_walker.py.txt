@@ -1,0 +1,99 @@
+# SPIKE B (never landed): the product's multi-step plan (ExecutionPlan.Sequence) walked by ProgramRunner, so exec has
+# one walker. PlanRunner.sequence and PlanRunner.steps are left in place, unreached.
+p='core/src/main/java/com/legend/exec/PlanRunner.java'
+s=open(p,encoding='utf-8').read()
+a='''            case ExecutionPlan.Sequence sequence -> {
+                Held held = new Held();
+                sequence(sequence, checked, sessions, held);
+                Streamed streamed = new Streamed(held.columns, sink, capacity);
+                for (List<Object> row : held.rows) {
+                    streamed.row(row);
+                }
+                streamed.end();
+            }'''
+assert s.count(a)==1
+b='''            case ExecutionPlan.Sequence sequence -> {
+                if (Boolean.getBoolean("legend.spike.twoWalkers")) {
+                    Held held = new Held();
+                    sequence(sequence, checked, sessions, held);
+                    Streamed streamed = new Streamed(held.columns, sink, capacity);
+                    for (List<Object> row : held.rows) {
+                        streamed.row(row);
+                    }
+                    streamed.end();
+                } else {
+                    ProgramRunner.sequenceAsProgram(plan.parameters(), sequence, values, sessions, sink);
+                }
+            }'''
+s=s.replace(a,b)
+open(p,'w',encoding='utf-8').write(s)
+p='core/src/main/java/com/legend/exec/ProgramRunner.java'
+s=open(p,encoding='utf-8').read()
+a='''    private static void programRun(Program program, Map<String, ?> values, PlanSessions.Source sessions,'''
+assert s.count(a)==1
+b='''    /** SPIKE B: a product plan's sequence as a program of nodes with no callback: the one walker. */
+    static void sequenceAsProgram(List<ExecutionPlan.Parameter> parameters, ExecutionPlan.Sequence sequence,
+            Map<String, ?> values, PlanSessions.Source sessions, com.legend.result.ResultSink sink)
+            throws IOException {
+        List<Step> steps = new ArrayList<>();
+        for (ExecutionPlan.Node n : sequence.steps()) {
+            steps.add(new Node(n, null));
+        }
+        ProgramSink through = new ProgramSink() {
+            @Override
+            public void answers(ExecutionPlan.TdsResult.Shape shape) {
+                sink.answers(shape);
+            }
+
+            @Override
+            public void execution(java.util.UUID id) {
+                sink.execution(id);
+            }
+
+            @Override
+            public void planned(ExecutionPlan plan) {
+                sink.planned(plan);
+            }
+
+            @Override
+            public boolean needsAPlan() {
+                return sink.needsAPlan();
+            }
+
+            @Override
+            public void columns(List<ExecutionPlan.Column> columns) throws IOException {
+                sink.columns(columns);
+            }
+
+            @Override
+            public void batch(com.legend.result.Batch batch) throws IOException {
+                sink.batch(batch);
+            }
+
+            @Override
+            public void end() throws IOException {
+                sink.end();
+            }
+        };
+        programRun(new Program(parameters, steps), values, sessions, com.legend.executionplan.DataStores.none(),
+                (id, open) -> {
+                    throw new IllegalStateException("a product sequence holds no callback");
+                }, through);
+    }
+
+''' + a
+s=s.replace(a,b)
+open(p,'w',encoding='utf-8').write(s)
+p='core/BUILD.bazel'
+s=open(p,encoding='utf-8').read()
+a='''    srcs = glob(["src/main/java/com/legend/exec/*.java"], exclude = ["src/main/java/com/legend/exec/ProgramRunner.java"]),'''
+assert s.count(a)==1
+s=s.replace(a,'''    srcs = glob(["src/main/java/com/legend/exec/*.java"]),''')
+a='''    name = "exec_program",
+    srcs = ["src/main/java/com/legend/exec/ProgramRunner.java"],
+    deps = ["//base", ":error", ":exec", ":execution_plan", ":result"],'''
+assert s.count(a)==1
+s=s.replace(a,'''    name = "exec_program",
+    exports = [":exec"],''')
+open(p,'w',encoding='utf-8').write(s)
+print('ok')

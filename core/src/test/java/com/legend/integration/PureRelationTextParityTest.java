@@ -115,6 +115,66 @@ class PureRelationTextParityTest {
         }
     }
 
+    /**
+     * A COMPUTED DATETIME'S LAST-STEP PRINT, ONCE HELD EQUAL TO THE EDGE'S SQL (the edition program's step 8,
+     * 2026-11-26): the text the door's lift prints in Java from the instant the lane's database computed
+     * ({@code edge.PrintedRelations}, {@code PureValueText}) -- whole seconds, a fraction with trailing zeros, a finer
+     * one, a midnight. Each was held equal on every lane (DuckDB, H2, SQLite) to the text the edge's SQL composition
+     * wrote for the same query ({@code edge.PureDateTimePrint}), in the tree and run, before that SQL was deleted the
+     * same day (the user's ruling: "go with lite in the middle"); the texts stay pinned. The same query not lifted is
+     * lite's own text now, the product's.
+     */
+    @Test
+    void aComputedDateTimesLastStepPrintIsTheTextTheEdgesSqlWrote() throws Exception {
+        TestBackend backend = LaneFloor.backend();
+        String model = backend.withStorelessRuntime("");
+        String hours = "->adjust(1, meta::pure::functions::date::DurationUnit.HOURS)->cast(@DateTime)";
+        java.util.Map<String, String> texts = new java.util.LinkedHashMap<>();
+        java.util.Map<String, String> lites = new java.util.LinkedHashMap<>();
+        texts.put("%2014-01-01T10:20:30.250+0000" + hours, "2014-01-01T11:20:30.25+0000");
+        lites.put("%2014-01-01T10:20:30.250+0000" + hours, "2014-01-01T11:20:30.250000000Z");
+        texts.put("%2014-01-01T10:20:30+0000" + hours, "2014-01-01T11:20:30+0000");
+        lites.put("%2014-01-01T10:20:30+0000" + hours, "2014-01-01T11:20:30.000000000Z");
+        texts.put("%2014-01-01T10:20:30.123456+0000" + hours, "2014-01-01T11:20:30.123456+0000");
+        lites.put("%2014-01-01T10:20:30.123456+0000" + hours, "2014-01-01T11:20:30.123456000Z");
+        texts.put("%2014-01-01T23:00:00.000+0000" + hours, "2014-01-02T00:00:00+0000");
+        lites.put("%2014-01-01T23:00:00.000+0000" + hours, "2014-01-02T00:00:00.000000000Z");
+        try (Connection c = backend.open(PureText.UPSTREAM)) {
+            for (var e : texts.entrySet()) {
+                String query = "|" + e.getKey() + "->toString()";
+                assertEquals(e.getValue(), lifted(model, query, c), backend.name() + " the Java print: " + query);
+                // not lifted, the edge's plan writes the product's text of the instant (each style on a session of
+                // its own: the product's and the edge's sessions are opened differently on one lane)
+                Object edges = Lean.runInStyle(model, query, StorelessRuntime.RUNTIME, backend, PureText.UPSTREAM).rows()
+                        .get(0).get(0);
+                assertEquals(lites.get(e.getKey()), edges, backend.name() + " used further: " + query);
+                assertEquals(Lean.runInStyle(model, query, StorelessRuntime.RUNTIME, backend,
+                        com.legend.database.PlanStyle.PRODUCT).rows().get(0).get(0), edges,
+                        backend.name() + " used further, the product's: " + query);
+            }
+        }
+    }
+
+    /** {@code query}'s last-step print as legend-pure's door lifts it: the value computed on {@code c} in the edge's
+     *  style, printed by the Java printer. */
+    private static String lifted(String model, String query, Connection c) throws Exception {
+        com.legend.edge.PrintedRelations.Lifted lifted = com.legend.edge.PrintedRelations.lift(
+                // typed under the setting of the style it is run in (step 6B's slice 7: the door does the same)
+                com.legend.Compiler.query(com.legend.Compiler.compileModel(LaneFloor.model(model, c)), query)
+                        .comparing(Lean.settingOf(PureText.UPSTREAM)), true);
+        org.junit.jupiter.api.Assertions.assertNotNull(lifted, query);
+        List<String> text = new ArrayList<>();
+        com.legend.Execution.run(lifted.relation().withOptions(Lean.TEST_OPTIONS), StorelessRuntime.RUNTIME,
+                com.legend.exec.SessionSource.given(com.legend.testbackend.TestSessions.over(c)),
+                com.legend.exec.PlanSessions.of(com.legend.testbackend.TestSessions.over(c)),
+                com.legend.exec.ProductRun.Establish.DECLARED_SETUP, java.util.Set.of(), PureText.UPSTREAM,
+                new com.legend.result.Output.Rows(lifted.writer(text::add)), com.legend.result.Batcher.DEFAULT_CAPACITY);
+        if (text.size() != 1) {
+            throw new IllegalStateException("the printer answered " + text.size() + " texts");
+        }
+        return (String) lifted.answer(text.get(0));
+    }
+
     /** {@code rel}'s rows, run on {@code c} in the edge's style, printed by the Java printer. */
     private static String printed(String model, String rel, Connection c) throws Exception {
         return printed(model, rel, c, PureRelationTextWriter.Form.TO_STRING);
@@ -123,18 +183,18 @@ class PureRelationTextParityTest {
     /** {@code rel}'s rows, run on {@code c} in the edge's style, printed by the Java printer in {@code form}. */
     private static String printed(String model, String rel, Connection c, PureRelationTextWriter.Form form)
             throws Exception {
-        List<Object> text = new ArrayList<>();
+        List<String> text = new ArrayList<>();
         com.legend.Execution.run(com.legend.Compiler.query(com.legend.Compiler.compileModel(LaneFloor.model(model, c)),
                                 "|" + rel).comparing(Lean.settingOf(PureText.UPSTREAM)).withOptions(Lean.TEST_OPTIONS),
                 StorelessRuntime.RUNTIME,
                 com.legend.exec.SessionSource.given(com.legend.testbackend.TestSessions.over(c)),
                 com.legend.exec.PlanSessions.of(com.legend.testbackend.TestSessions.over(c)),
                 com.legend.exec.ProductRun.Establish.DECLARED_SETUP, java.util.Set.of(), PureText.UPSTREAM,
-                new com.legend.result.Output.Rows(new PureRelationTextWriter(form, List.of(), text::add)),
+                new com.legend.result.Output.Rows(new PureRelationTextWriter(form, text::add)),
                 com.legend.result.Batcher.DEFAULT_CAPACITY);
         if (text.size() != 1) {
             throw new IllegalStateException("the printer answered " + text.size() + " texts");
         }
-        return (String) text.get(0);
+        return text.get(0);
     }
 }

@@ -1,0 +1,231 @@
+// Copyright 2026 Legend Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package com.legend.compat;
+
+import com.legend.edge.PrintTail;
+import com.legend.edge.PureRelationText;
+import com.legend.edge.PureRelationTextWriter;
+
+import com.legend.base.Nullable;
+import com.legend.json.Json;
+import com.legend.testexecutionplan.Extension;
+import com.legend.testexecutionplan.ExtensionCodec;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * The JSON of the compatibility edge's records (docs/PLAN_AS_DATA_2026_11_07.md 2.7), registered for the test plan's
+ * format through {@code META-INF/services}: each record an object tagged by its kind.
+ */
+public final class EdgeCodec implements ExtensionCodec {
+
+    private static final String TAG = "_type";
+
+    /** The tags of the edge's records, one spelling for the writer and the reader. */
+    private enum Tag { effectTexts, refereeLoad, appeal, engineText, print }
+
+    @Override
+    public @Nullable Map<String, Object> write(Extension e) {
+        Map<String, Object> o = new LinkedHashMap<>();
+        switch (e) {
+            case EffectTexts t -> {
+                o.put(TAG, Tag.effectTexts.name());
+                List<Object> statements = new ArrayList<>(t.statements().size());
+                for (EffectTexts.Statement s : t.statements()) {
+                    Map<String, Object> so = new LinkedHashMap<>();
+                    so.put("text", s.text());
+                    so.put("query", s.query());
+                    statements.add(so);
+                }
+                o.put("statements", statements);
+            }
+            case RefereeLoad r -> {
+                o.put(TAG, Tag.refereeLoad.name());
+                List<Object> steps = new ArrayList<>(r.steps().size());
+                for (com.legend.executionplan.ExecutionPlan.LoadStep step : r.steps()) {
+                    steps.add(com.legend.executionplan.PlanJson.loadStepJson(step));
+                }
+                o.put("steps", steps);
+                // the bundle inline, sorted by digest: the edge's data, one blob of inserts per table
+                o.put("content", new java.util.TreeMap<String, Object>(r.content()));
+            }
+            case Appeal a -> {
+                // an engine-text assert's appeal (step 8b; moved to the edge with C2, 2026-11-17)
+                o.put(TAG, Tag.appeal.name());
+                o.putAll(AppealJson.wAppeal(a));
+            }
+            case EngineTextJudgment j -> {
+                // an engine-text assert's comparison, held by its verdict's EdgeJudged judgment (census C3, 2026-11-17)
+                o.put(TAG, Tag.engineText.name());
+                o.putAll(AppealJson.wEngineTextJudgment(j));
+            }
+            case PrintedSides.Print p -> {
+                // a print a door took off a test body's side (the print rule; its typed record since 2026-11-30)
+                o.put(TAG, Tag.print.name());
+                o.putAll(printJson(p));
+            }
+            default -> {
+                return null;   // another codec's record
+            }
+        }
+        return o;
+    }
+
+    /** A print's parts, each as written: its form, a row's parts, the tail's steps, a sort's ties. */
+    private static Map<String, Object> printJson(PrintedSides.Print p) {
+        Map<String, Object> o = new LinkedHashMap<>();
+        o.put("form", p.form().name());
+        o.put("lines", p.lines());
+        o.put("sorted", p.sorted());
+        List<Object> row = new ArrayList<>();
+        for (PureRelationText.RowPart part : p.row()) {
+            Map<String, Object> po = new LinkedHashMap<>();
+            switch (part) {
+                case PureRelationText.RowPart.Literal l -> po.put("literal", l.text());
+                case PureRelationText.RowPart.Cell c -> {
+                    po.put("cell", c.column());
+                    po.put("orTdsNull", c.orTdsNull());
+                }
+            }
+            row.add(po);
+        }
+        o.put("row", row);
+        o.put("rowsJoinedBy", p.rowsJoinedBy());
+        PrintedSides.Ties ties = p.ties();
+        if (ties == null) {
+            o.put("ties", null);
+        } else {
+            Map<String, Object> to = new LinkedHashMap<>();
+            to.put("keys", ties.keys());
+            to.put("rows", ties.rows());
+            to.put("text", ties.text());
+            o.put("ties", to);
+        }
+        List<Object> tail = new ArrayList<>();
+        for (PrintTail step : p.tail()) {
+            Map<String, Object> so = new LinkedHashMap<>();
+            switch (step) {
+                case PrintTail.Replace r -> {
+                    so.put("step", "replace");
+                    so.put("target", r.target());
+                    so.put("replacement", r.replacement());
+                }
+                case PrintTail.Trim t -> so.put("step", "trim");
+                case PrintTail.Length l -> so.put("step", "length");
+                case PrintTail.StartsWith w -> {
+                    so.put("step", "startsWith");
+                    so.put("prefix", w.prefix());
+                }
+                case PrintTail.EndsWith w -> {
+                    so.put("step", "endsWith");
+                    so.put("suffix", w.suffix());
+                }
+                case PrintTail.Contains c -> {
+                    so.put("step", "contains");
+                    so.put("part", c.part());
+                }
+                case PrintTail.IndexOf i -> {
+                    so.put("step", "indexOf");
+                    so.put("part", i.part());
+                    so.put("from", i.from());
+                }
+                case PrintTail.Split sp -> {
+                    so.put("step", "split");
+                    so.put("token", sp.token());
+                }
+                case PrintTail.Joined j -> {
+                    so.put("step", "joined");
+                    so.put("before", j.before());
+                    so.put("after", j.after());
+                }
+            }
+            tail.add(so);
+        }
+        o.put("tail", tail);
+        return o;
+    }
+
+    /** {@link #printJson} read back. */
+    private static PrintedSides.Print readPrint(Json.Obj o) {
+        List<PureRelationText.RowPart> row = new ArrayList<>();
+        for (Json.Node n : o.getArr("row").items()) {
+            Json.Obj po = (Json.Obj) n;
+            row.add(po.getStringOr("literal", null) != null
+                    ? new PureRelationText.RowPart.Literal(po.getString("literal"))
+                    : new PureRelationText.RowPart.Cell(po.getString("cell"), po.getBool("orTdsNull")));
+        }
+        PrintedSides.Ties ties = null;
+        if (o.get("ties") instanceof Json.Obj to) {
+            List<String> keys = new ArrayList<>();
+            for (Json.Node k : to.getArr("keys").items()) {
+                keys.add(((Json.Str) k).value());
+            }
+            List<String> rows = null;
+            if (to.get("rows") instanceof Json.Arr ra) {
+                rows = new ArrayList<>();
+                for (Json.Node r : ra.items()) {
+                    rows.add(((Json.Str) r).value());
+                }
+            }
+            ties = new PrintedSides.Ties(keys, rows, to.getStringOr("text", null));
+        }
+        List<PrintTail> tail = new ArrayList<>();
+        for (Json.Node n : o.getArr("tail").items()) {
+            Json.Obj so = (Json.Obj) n;
+            tail.add(switch (so.getString("step")) {
+                case "replace" -> new PrintTail.Replace(so.getString("target"), so.getString("replacement"));
+                case "trim" -> new PrintTail.Trim();
+                case "length" -> new PrintTail.Length();
+                case "startsWith" -> new PrintTail.StartsWith(so.getString("prefix"));
+                case "endsWith" -> new PrintTail.EndsWith(so.getString("suffix"));
+                case "contains" -> new PrintTail.Contains(so.getString("part"));
+                case "indexOf" -> new PrintTail.IndexOf(so.getString("part"),
+                        so.get("from") instanceof Json.Num ? Long.valueOf(so.getLong("from")) : null);
+                case "split" -> new PrintTail.Split(so.getString("token"));
+                case "joined" -> new PrintTail.Joined(so.getString("before"), so.getString("after"));
+                default -> throw new IllegalArgumentException("a print's step '" + so.getString("step")
+                        + "' is none of the closed list");
+            });
+        }
+        return new PrintedSides.Print(PureRelationTextWriter.Form.valueOf(o.getString("form")), o.getBool("lines"),
+                o.getBool("sorted"), row, o.getStringOr("rowsJoinedBy", null), ties, tail);
+    }
+
+    @Override
+    public @Nullable Extension read(String tag, Json.Obj o) {
+        Tag t = null;
+        for (Tag each : Tag.values()) {
+            if (each.name().equals(tag)) {
+                t = each;
+            }
+        }
+        if (t == null) {
+            return null;   // another codec's tag
+        }
+        return switch (t) {
+            case effectTexts -> {
+                List<EffectTexts.Statement> statements = new ArrayList<>();
+                for (Json.Node n : o.getArr("statements").items()) {
+                    Json.Obj so = (Json.Obj) n;
+                    statements.add(new EffectTexts.Statement(so.getString("text"), so.getBool("query")));
+                }
+                yield new EffectTexts(statements);
+            }
+            case refereeLoad -> {
+                List<com.legend.executionplan.ExecutionPlan.LoadStep> steps = new ArrayList<>();
+                for (Json.Node n : o.getArr("steps").items()) {
+                    steps.add(com.legend.executionplan.PlanJson.loadStepOf((Json.Obj) n));
+                }
+                yield new RefereeLoad(steps, com.legend.executionplan.PlanJson.contentOf(o.getObj("content"),
+                        "the referee's copy of a load"));
+            }
+            case appeal -> AppealJson.rAppeal(o);
+            case engineText -> AppealJson.rEngineTextJudgment(o);
+            case print -> readPrint(o);
+        };
+    }
+}

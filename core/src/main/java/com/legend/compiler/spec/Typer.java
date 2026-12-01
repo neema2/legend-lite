@@ -1606,7 +1606,7 @@ final class Typer {
             // temporals) needed carrier compensation — gate-caught and
             // REVERTED same day. Consumers map onto the grid instead:
             // at(k)/size() by row-major arithmetic (tdsRowCellIndexRead,
-            // ledger cluster 33), grid-vs-list asserts by the referee's
+            // ledger cluster 33), grid-vs-list asserts by the SQL-text replay's
             // row-major cell walk (the engine's own text-compare
             // convention for this family). CARRIER RULE (the lesson):
             // pick the carrier by the contract's required properties —

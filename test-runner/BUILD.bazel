@@ -1,0 +1,468 @@
+# Copyright 2026 Legend Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+# THE TEST RUNNER (step 9's S5, 2026-11-30; docs/records/step-9-PLAN-2026-11-28.md): what plans, runs and judges a Pure
+# test body -- the test plan's records, the test planner, the test run, the test door and the Pure test runner -- out of
+# the core's folder, beside it. A product feature of its own (the user, 2026-11-28: "user tests ... definitely a product
+# feature"), so not testonly; the core depends on none of it (the core's targets are not visible from here downward:
+# this package names //core's, never the reverse). The core's targets it reaches carry //core:test_machinery in their
+# visibility, which is the build's view of the contract between the two.
+
+load("//tools/java:defs.bzl", "legend_java_binary", "legend_java_library")
+load("//tools/junit:defs.bzl", "junit_test")
+load("//tools/guards:defs.bzl", "guards_package")
+load("//tools/jars:defs.bzl", "file_list", "java_jars")
+load("//core:layers.bzl", "core_layer_queries")
+load(":runner_tests.bzl", "TEST_RUNNER_TEST_SRCS", "judged_packages", "runner_test_classes", "runner_test_packages")
+
+package(default_visibility = ["//visibility:private"])
+
+# the packages that build on the test runner's libraries: the core's guards and edge tests (which judge and run them
+# until step 9's S6 splits the guards) and compatibility's two (legend-engine projects' own tests, the tests' harness)
+_USERS = ["//compatibility/test-harness:__pkg__", "//compatibility/test-runner:__pkg__", "//core:__pkg__"]
+
+# the test runner's sources, as the source guards read them (SourceFiles): its own guard target's, with the core's
+# (:runner_sources), and compatibility's, with the core's and its own (//compatibility/test-runner:system_sources);
+# //core reads them no more (step 9's S6, count 8, 2026-11-30)
+filegroup(
+    name = "srcs",
+    testonly = True,
+    srcs = glob(["src/**"], exclude = ["**/*.md"]),
+    visibility = ["//compatibility/test-runner:__pkg__"],
+)
+
+# what this package's guard target reads: the core's reads and the test runner's own (step 9's S6, count 8, 2026-11-30)
+file_list(
+    name = "runner_sources",
+    testonly = True,
+    srcs = [
+        ":srcs",
+        "//core:guard_reads",
+    ],
+)
+
+# the test runner's main sources, for spec's registry test (SubsumedRegistryTest reads the core's main tree and where its
+# files went, SourceFiles.withMoved; step 9's S5 audit, finding 3)
+filegroup(
+    name = "main_srcs",
+    srcs = glob(["src/main/**"], exclude = ["**/*.md"]),
+    visibility = ["//spec:__pkg__"],
+)
+
+# the test runner's tests, for the own corpus's snippet scans (//parser-equivalence: InlineSnippets.trees reads them with
+# the core's, as before the move; step 9's S5 audit, finding 2)
+filegroup(
+    name = "test_java",
+    srcs = glob(["src/test/**/*.java"]),
+    visibility = ["//parser-equivalence:__pkg__"],
+)
+
+# THE TEST PLAN'S RECORDS (docs/PLAN_AS_DATA_2026_11_07.md 2.1, 2.4, 2.9; the design's steps 2 and 3, 2026-11-08): a test
+# body's plan as data, around the product's (//core:execution_plan) -- its steps, its verdict groups and branches, an error
+# known at planning (Failure) -- and its JSON. Data, and the test runner's census beside it (VerdictCensus, TestCensus:
+# counters both halves of the test runner bump, step 9's S8 deferral, 2026-11-30): it depends on no planning or runtime
+# library, and on the core's diagnostics for the census's switch (tools/deps/test-runner-layers.txt says why).
+legend_java_library(
+    name = "test_plan",
+    visibility = _USERS,
+    srcs = glob(["src/main/java/com/legend/testexecutionplan/*.java"]),
+    # + the diagnostics' switchboard (2026-11-30, step 9: VerdictCensus, moved here from it, reports a decline there)
+    deps = ["//base", "//json", "//core:diagnostics", "//core:error", "//core:execution_plan", "//core:sql",
+            "//core:values"],
+)
+
+# THE TEST'S RUN (docs/PLAN_AS_DATA_2026_11_07.md 2.9 and section 11's slice 5, 2026-11-09): a test plan run on its
+# sessions and judged -- the run sink, the root loop, the agreement rule, the held appeals, the host judge's
+# comparisons (equality, the asserts, the TDS compare, the canonical form), the verdict row's reading. It depends on no
+# planning library -- not the compiler, lowering, the resolver, the planner, testplan, a dialect, the database facts --
+# pinned here, in tools/deps/test-runner-layers.txt, and by ArchitectureTest's split rules: the plan's data and the
+# database's rows are all it reads.
+legend_java_library(
+    name = "testexec",
+    visibility = _USERS,
+    srcs = glob(["src/main/java/com/legend/testexec/*.java"]),
+    deps = ["//base", "//json", "//core:diagnostics", "//core:error", "//core:exec", "//core:execution_plan",
+            "//core:result", "//core:sql", ":test_plan", "//core:values"],
+)
+
+# THE TEST BODY'S DOOR and its options: a body planned by testplan's entry (TestPlanner), run by testexec's
+# (TestRunner) -- the one library that sees both halves of a test.
+legend_java_library(
+    name = "test_execution",
+    visibility = _USERS,
+    srcs = [
+        "src/main/java/com/legend/testdoor/ExecuteOptions.java",
+        "src/main/java/com/legend/testdoor/TestExecution.java",
+    ],
+    deps = [
+        "//base", "//core:database", "//core:exec", "//core:execution_plan", "//core:planner", "//core:platform",
+        "//core:result", ":test_plan", ":testexec", ":testplan",
+        # statementEffects' two types (step 9's S9, 2026-11-30: the program and its model)
+        "//core:compiler", "//core:protocol",
+    ],
+)
+
+# THE TEST-PLANNING LIBRARY (the test-is-the-product plan's B4, brought forward to M3 by R17 C7; brief B12 items 1
+# and 3): the test door (TestDoor) and the kinds only a test's program holds -- effects, seeds, the eager run, asserts
+# -- planned on the product's program road through the planner's extension point (planner.ProgramKinds). Not on the
+# plan side: the WebAssembly and native planners, and the product's query door, carry none of it.
+# Since slice 5 (2026-11-09) every planning class of a test body (the asserts' planners, the arms, the router's
+# classify-and-plan, the verdict batch): it reaches no runtime library -- not exec, not testexec, not the door.
+legend_java_library(
+    name = "testplan",
+    visibility = _USERS,
+    srcs = glob(["src/main/java/com/legend/testplan/*.java"]),
+    deps = [
+        "//base", "//json", "//core:builtin", "//core:cache", "//core:compiler", "//core:compiler_element_type",
+        "//core:database", "//core:diagnostics", "//core:door", "//core:error", "//core:execution_plan",
+        "//core:lineage", "//core:lowering", "//core:model", "//core:normalizer", "//core:parser", "//core:plan",
+        "//core:planner", "//core:platform", "//core:protocol", "//core:resolver", "//core:setup", "//core:sql",
+        "//core:sql_dialect", ":test_plan", "//core:testdatagen", "//core:validation", "//core:values",
+    ],
+)
+
+# THE PURE TEST RUNNER: a project's Pure tests found, planned and run through the test door. track Z, 2026-10-29: the
+# service test runner spells a cell through the boundary's writer (result's CellText), never by rules of its own;
+# 2026-11-08 (docs/PLAN_AS_DATA_2026_11_07.md section 11, slice 3, hole 4): the test runner reads the stores a body's
+# planned appeals name from the plan's data (PlannedAppeals.stores) and seeds them between the body's plan and its run.
+legend_java_library(
+    name = "test",
+    visibility = _USERS,
+    srcs = glob(["src/main/java/com/legend/test/*.java"]),
+    deps = ["//base", "//json", "//core:compiler", "//core:error", "//core:exec", ":test_execution",
+            "//core:execution_plan", ":testexec", "//core:model", "//core:planner", "//core:protocol", "//core:result",
+            "//core:sql", ":test_plan", "//core:values"],
+)
+
+# THE DECISION PROBE (the untangle program's step-3 shadow diff, docs/UPSTREAM_BOUNDARY_PROGRAM.md section 3 D): at the
+# compiler's and the lowering's decision points (builtin.DecisionProbe, the core's hook), what decides today beside what
+# the declaration tables say, written to shadow.tsv when LL_SHADOW is set. Bound only by the test lanes'
+# ServiceLoader resource (:shadow_binding) -- never the product's, so a planner build carries no probe and its loader is
+# empty. //core:probe until step 9's S10, 2026-11-30 (TestMachineryLedgerTest's count 2).
+legend_java_library(
+    name = "probe",
+    visibility = _USERS,
+    srcs = glob(["src/main/java/com/legend/probe/*.java"]),
+    deps = ["//base", "//core:builtin", "//core:lowering", "//core:model", "//core:platform"],
+)
+
+legend_java_library(
+    name = "shadow_binding",
+    testonly = True,
+    resources = ["src/test/resources/META-INF/services/com.legend.builtin.DecisionProbe"],
+    resource_strip_prefix = "test-runner/src/test/resources",
+    visibility = ["//spec:__pkg__", "//pct:__pkg__"],
+)
+
+# THE TEST RUNNER'S UMBRELLA (step 9's S1, 2026-11-30, as //core:test_runner until S5): what a consumer that runs Pure
+# test bodies names, and the decision probe the test lanes bind.
+_TEST_RUNNER_TARGETS = [":test_plan", ":testplan", ":testexec", ":test_execution", ":test", ":probe"]
+
+legend_java_library(
+    name = "test_runner",
+    exports = _TEST_RUNNER_TARGETS,
+    visibility = [
+        "//compatibility/test-harness:__pkg__",
+        "//compatibility/test-runner:__pkg__",
+        "//core:__pkg__",
+        "//pct:__pkg__",
+        "//spec:__pkg__",
+    ],
+)
+
+# THE TEST DOOR'S HELPER (step 9's S4, 2026-11-30): testing/Program.java, the one helper every test that runs a Pure
+# body goes through -- the test runner's tests here, the edge's tests in core (core/edge_tests.bzl)
+legend_java_library(
+    name = "test_program",
+    nullaway = False,
+    testonly = True,
+    srcs = ["src/test/java/com/legend/testing/Program.java"],
+    deps = [
+        "//core",
+        ":test_runner",
+        "//core:test_backends",
+        "//core:test_cases",
+        "@maven_test//:org_junit_jupiter_junit_jupiter_api",
+    ],
+    # + compatibility/test-runner's tests (step 9's S7, 2026-11-30: EngineProjectAudienceTest runs a body through it)
+    visibility = ["//compatibility/test-runner:__pkg__", "//core:__pkg__"],
+)
+
+# THE TEST PLANNER'S PROBE (step 9's S11, 2026-11-30): a measurement of the planner's reading of one test body, deciding
+# nothing, which spec's corpus probe (//spec:consumption_probe) hands each corpus body. The test runner's own test code,
+# in the test planner's package: until this slice spec held it there from its own tree, a package split across two
+# modules
+legend_java_library(
+    name = "body_probe",
+    nullaway = False,
+    testonly = True,
+    srcs = ["src/test/java/com/legend/testplan/BodyProbe.java"],
+    deps = [
+        "//core",
+        ":test_runner",
+    ],
+    # + compatibility's guard target, which reads every test library of the two outer modules (step 9's S11)
+    visibility = ["//compatibility/test-runner:__pkg__", "//spec:__pkg__"],
+)
+
+# THE TEST RUNNER'S TESTS (step 9's S4 and S5, 2026-11-30): runner_tests.bzl's files, compiled against the test runner,
+# the test door's helper and the core's tests' library (its shared helpers: the backends, the lane floors). They run in
+# targets of their own below, one per package as the core's, each selecting its classes by name.
+legend_java_library(
+    name = "runner_tests_lib",
+    nullaway = False,
+    testonly = True,
+    srcs = TEST_RUNNER_TEST_SRCS,
+    deps = [
+        "//core:core_tests_lib",
+        "//core",
+        ":test_runner",
+        ":test_program",
+        "//core:test_backends",
+        "//core:test_cases",
+        "//testing",
+        # (no ArchUnit, no H2 and no Arrow framer: none of the test runner's tests names one -- they stayed with the
+        # core's tests' library, step 9's S5, 2026-11-30)
+        "@maven_test//:org_junit_jupiter_junit_jupiter",
+        "@maven_test//:org_junit_jupiter_junit_jupiter_api",
+        "@maven_test//:org_junit_jupiter_junit_jupiter_params",
+    ],
+    # compatibility/test-runner's tests read the test door's helper (testing.Program) from here (step 9, 2026-11-30)
+    visibility = ["//compatibility/test-runner:__pkg__", "//core:__pkg__"],
+)
+
+# as the core's package targets (core/BUILD.bazel's _CORE_TEST_MEMORY_MB, _CORE_TEST_LARGE, _CORE_TEST_EXCLUDED_TAGS):
+# 512 MB each; testplan and integration `large` (AssertBarTest reached medium's 300 s on CI's Windows runner, f9e74256)
+_MEMORY_MB = 512
+
+_LARGE = ["integration", "testplan"]
+
+_EXCLUDED_TAGS = ["benchmark", "census", "differential", "guardrail", "stress", "arrow"]
+
+[junit_test(
+    name = "runner_tests_" + p,
+    memory_mb = _MEMORY_MB,
+    size = "large" if p in _LARGE else "medium",
+    select = (runner_test_classes([p]) if p != "root" else runner_test_classes([], root_besides = runner_test_packages())) +
+             ["--exclude-classname=.*CorpusDifferentialTest"],
+    exclude_tags = _EXCLUDED_TAGS,
+    runtime_deps = [
+        ":runner_tests_lib",
+        "//core:drivers",
+    ],
+) for p in runner_test_packages()]
+
+# THE TEST RUNNER'S JARS (step 9's S6, 2026-11-30): its five libraries, each its own jar -- what its guards judge, as
+# //core:core_jars is what the core's judge. Until then they were judged as part of //core:product_jars.
+java_jars(
+    name = "jars",
+    testonly = True,
+    rlocation_paths = True,
+    transitive = False,
+    deps = [":probe", ":test", ":test_execution", ":test_plan", ":testexec", ":testplan"],
+    # compatibility's system guards read the test runner's classes beside the core's (step 9's S6, count 8, 2026-11-30)
+    visibility = ["//compatibility/test-runner:__pkg__"],
+)
+
+# THE CORE'S JAR-READING GUARDS OVER THE TEST RUNNER'S JARS (step 9's S6, 2026-11-30): CompatConstantPoolTest,
+# CompatResourceTest and NoEagerTypeReferencesTest read -Dlegend.product.jars; //core:guardrails hands them the core's
+# own jars, so it builds and runs without the test runner, and this target the test runner's, with
+# -Dlegend.guard.subject=test-runner (com.legend.GuardSubject: a row is the run's whose class is). The two runs judge
+# what one run over :product_jars judged before. The guard classes stay the core's, read here from its tests' library.
+# THE TEST RUNNER'S OWN ARCHITECTURE RULES (step 9's S6, 2026-11-30): the rules whose subject is the test runner alone,
+# out of the core's ArchitectureTest with their bite (TestRunnerArchitectureTest; planner/PlantedVerdictReach, the
+# class planted for the host verdict rule). ArchUnit is this library's alone among the test runner's tests.
+legend_java_library(
+    name = "runner_guards_lib",
+    nullaway = False,
+    testonly = True,
+    srcs = [
+        "src/test/java/com/legend/TestRunnerArchitectureTest.java",
+        "src/test/java/com/legend/TestRunnerCompatConstantPoolTest.java",
+        "src/test/java/com/legend/TestRunnerSpellingRows.java",
+        "src/test/java/com/legend/ValueTextCensusTest.java",
+        "src/test/java/com/legend/planner/PlantedVerdictReach.java",
+    ],
+    deps = [
+        ":testexec",
+        # the packages the two classes are declared in (com.legend, com.legend.planner): strict deps asks for them --
+        # com.legend's package-info is //core:execution's, which the core's umbrella exports (round twelve, 2026-11-30)
+        ":test_execution",
+        "//core",
+        "//core:planner",
+        # LiteralJoinCensusTest.stripped, the scan ValueTextCensusTest reads by
+        "//core:core_tests_lib",
+        "//testing",
+        "@maven_test//:com_tngtech_archunit_archunit",
+        "@maven_test//:org_junit_jupiter_junit_jupiter",
+        "@maven_test//:org_junit_jupiter_junit_jupiter_api",
+    ],
+    # compatibility's spelling guard reads the test runner's register rows (step 9's S6, count 8, 2026-11-30)
+    visibility = ["//compatibility/test-runner:__pkg__"],
+)
+
+junit_test(
+    name = "guardrails",
+    memory_mb = 1024,
+    size = "medium",
+    data = [
+        ":jars",
+        ":runner_sources",
+    ],
+    jvm_flags = [
+        "-Dlegend.sources=$(rlocationpath :runner_sources)",
+        "-Dlegend.product.jars=$(rlocationpath :jars)",
+        "-Dlegend.guard.subject=test-runner",
+    ],
+    select = [
+        # the constant-pool guard with the test runner's row (step 9's S6, count 8, 2026-11-30: the core's class until
+        # then, its row named the test planner's JudgePlans)
+        "--select-class=com.legend.TestRunnerCompatConstantPoolTest",
+        "--select-class=com.legend.CompatResourceTest",
+        "--select-class=com.legend.architecture.NoEagerTypeReferencesTest",
+        # the test runner's own architecture rules (step 9's S6, 2026-11-30)
+        "--select-class=com.legend.TestRunnerArchitectureTest",
+        # the value-text census, whose subject is the test runner's packages alone (S6, 2026-11-30: the core's census's
+        # until then)
+        "--select-class=com.legend.ValueTextCensusTest",
+    ],
+    # NoEagerTypeReferencesTest LOADS every class of the list: the test runner and what it stands on
+    runtime_deps = [
+        ":runner_guards_lib",
+        ":test_runner",
+        "//core:core_tests_lib",
+    ],
+    visibility = ["//gates:__pkg__"],
+)
+
+test_suite(
+    name = "runner_tests",
+    tests = [":runner_tests_" + p for p in runner_test_packages()],
+    visibility = ["//gates:__pkg__"],
+)
+
+# the twin's lanes (core/BUILD.bazel's _CORE_LANES): the test runner's integration tests on each in-process database
+_LANES = ["sqlite", "h2"]
+
+[junit_test(
+    name = "runner_tests_integration_" + lane,
+    memory_mb = _MEMORY_MB,
+    size = "large",
+    select = runner_test_classes(["integration"]) + ["--exclude-classname=.*CorpusDifferentialTest"],
+    exclude_tags = _EXCLUDED_TAGS,
+    jvm_flags = ["-Dlegend.test.lane=" + lane],
+    runtime_deps = [
+        ":runner_tests_lib",
+        "//core:drivers",
+    ],
+    visibility = ["//core:__pkg__", "//gates:__pkg__"],
+) for lane in _LANES]
+
+# THE JUDGE MATRIX (the asserts-as-plan-nodes program, step 7, 2026-11-04; core/BUILD.bazel's): each package's test
+# runner classes again under the database judge alone and under BOTH (testing.Program reads -Dlegend.test.judge).
+# Linux only in CI for cost (the host's run is every platform's).
+_JUDGED_PACKAGES = judged_packages()   # one list: core's core_tests_judges suite names these targets by it
+
+[junit_test(
+    name = "runner_tests_" + p + "_judge_" + judge.lower(),
+    memory_mb = _MEMORY_MB,
+    jvm_flags = ["-Dlegend.test.judge=" + judge],
+    size = "large" if p in _LARGE else "medium",
+    select = runner_test_classes([p]) + ["--exclude-classname=.*CorpusDifferentialTest"],
+    exclude_tags = _EXCLUDED_TAGS,
+    tags = ["ci-linux-only"],
+    runtime_deps = [
+        ":runner_tests_lib",
+        "//core:drivers",
+    ],
+    visibility = ["//core:__pkg__"],
+) for p in _JUDGED_PACKAGES for judge in ["DATABASE", "BOTH"]]
+
+[junit_test(
+    name = "runner_tests_root_judge_" + judge.lower(),
+    memory_mb = _MEMORY_MB,
+    jvm_flags = ["-Dlegend.test.judge=" + judge],
+    size = "medium",
+    select = runner_test_classes([], root_besides = runner_test_packages()),
+    exclude_tags = _EXCLUDED_TAGS,
+    tags = ["ci-linux-only"],
+    runtime_deps = [
+        ":runner_tests_lib",
+        "//core:drivers",
+    ],
+    visibility = ["//core:__pkg__"],
+) for judge in ["DATABASE", "BOTH"]]
+
+# THE EQUALITY MEASUREMENT (step 6.0 of the edition program, tools/equality-measure/README.md; //core's until step 9's
+# S6, 2026-11-30 -- it runs Pure test bodies through the test door): every collected assert body as written and as its
+# plain comparison, under the host and database judges on DuckDB, H2 and SQLite. Manual:
+# bazel run //test-runner:equality_measure -- <bodies.tsv> <out dir> [<id regex>]
+legend_java_binary(
+    name = "equality_measure",
+    testonly = True,
+    srcs = [
+        "src/test/java/com/legend/equalitymeasure/EqualityMeasure.java",
+        "src/test/java/com/legend/equalitymeasure/PositionReport.java",
+    ],
+    jvm_flags = ["-Xmx3g"],
+    main_class = "com.legend.equalitymeasure.EqualityMeasure",
+    tags = ["manual"],
+    runtime_deps = ["//core:drivers"],
+    # (:test_runner since step 9's S6: the core's umbrella carries none of it since S1)
+    deps = [
+        "//core",
+        ":test_runner",
+        "//core:test_backends",
+    ],
+)
+
+# THE POSITION MATRIX, PINNED (step 6B's slice 2, 2026-11-28; tools/equality-measure/README.md): one comparison asked
+# in every place a comparison can stand, on every in-process database, its result required to EQUAL
+# tools/equality-measure/positions-baseline.tsv line for line -- a comparison that gets worse fails, and one that gets
+# better fails until the baseline is regenerated in the same commit. About 5,800 runs, a minute on Linux.
+junit_test(
+    name = "equality_positions_pin_test",
+    memory_mb = 3072,
+    size = "large",
+    srcs = [
+        "src/test/java/com/legend/equalitymeasure/EqualityMeasure.java",
+        "src/test/java/com/legend/equalitymeasure/EqualityPositionsPinTest.java",
+        "src/test/java/com/legend/equalitymeasure/PositionReport.java",
+    ],
+    data = [
+        "//tools/equality-measure:positions-baseline.tsv",
+        "//tools/equality-measure:positions-model.txt",
+        "//tools/equality-measure:positions-store-model.txt",
+    ],
+    jvm_flags = [
+        "-Dequality.positions.baseline=$(rlocationpath //tools/equality-measure:positions-baseline.tsv)",
+        "-Dequality.positions.model=$(rlocationpath //tools/equality-measure:positions-model.txt)",
+        "-Dequality.positions.store_model=$(rlocationpath //tools/equality-measure:positions-store-model.txt)",
+        # four workers, each keeping one session for its storeless runs: the same answers line for line as a
+        # database opened per query (measured 2026-11-28), in a third of the time -- the grid is 1,648 comparisons now
+        "-Dmeasure.threads=4",
+        "-Dmeasure.reuse=true",
+    ],
+    select = ["--select-class=com.legend.equalitymeasure.EqualityPositionsPinTest"],
+    runtime_deps = ["//core:drivers"],
+    deps = [
+        "//core",
+        ":test_runner",
+        "//core:test_backends",
+        "//testing",
+        "@maven_test//:org_junit_jupiter_junit_jupiter_api",
+    ],
+    visibility = ["//gates:__pkg__"],
+)
+
+# each library's direct deps, held by //tools/deps:core_layering_test against tools/deps/test-runner-layers.txt
+core_layer_queries(not_layers = {
+    "test_runner": "the test runner's umbrella: it exports the test runner's layers",
+    "test_program": "the test door's helper, a test's, not product code",
+    "runner_tests_lib": "the test runner's tests' library, not product code",
+    "runner_guards_lib": "the test runner's guards' library, not product code",
+    "shadow_binding": "a test-lane ServiceLoader resource (the decision probe's binding)",
+    "body_probe": "the test planner's measurement probe, a test's, not product code (step 9's S11, 2026-11-30)",
+})
+
+guards_package()

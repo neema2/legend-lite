@@ -248,7 +248,7 @@ public final class PlanCases {
      *  its cells comma-joined in Pure's print forms ({@code result.CellText.pure}: the writers' one rule), a null
      *  {@code null}: the value text a judge of a value compares. */
     public static String pureText(ExecutionPlan plan, Connection c) throws java.io.IOException {
-        com.legend.exec.PlanRunner.Rows rows = com.legend.exec.PlanRunner.rows(plan, java.util.Map.of(),
+        com.legend.testing.PlanRows rows = com.legend.testing.PlanRows.of(plan, java.util.Map.of(),
                 com.legend.exec.PlanSessions.acquired(com.legend.testbackend.TestSessions.over(c), plan.answerSql().target()), java.util.UUID.randomUUID());
         StringBuilder out = new StringBuilder();
         for (List<Object> row : rows.rows()) {

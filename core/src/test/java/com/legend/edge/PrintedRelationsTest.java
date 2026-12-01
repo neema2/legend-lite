@@ -47,7 +47,7 @@ class PrintedRelationsTest {
         PrintedRelations.Lifted lifted = PrintedRelations.lift(typed("|" + REL
                 + "->toString()->replace('\\n', ',')->replace('x', 'y')"));
         assertNotNull(lifted);
-        assertEquals(List.of(new PureRelationText.Replace("\n", ","), new PureRelationText.Replace("x", "y")),
+        assertEquals(List.of(new PrintTail.Replace("\n", ","), new PrintTail.Replace("x", "y")),
                 lifted.tail());
     }
 
@@ -62,30 +62,48 @@ class PrintedRelationsTest {
         assertNull(PrintedRelations.lift(typed("|" + REL + "->filter(r|$r.a == 1)")));
         // a print followed by a call outside the tail's closed set (PrintTail), or by one of the set whose argument is
         // no literal
-        assertNull(PrintedRelations.lift(typed("|" + REL + "->toString()->toUpper()")));
-        assertNull(PrintedRelations.lift(typed("|let s = 'q'; " + REL + "->toString()->contains($s);")));
+        assertNull(PrintedRelations.lift(typed("|" + REL + "->toString()->toUpper()"), true));
+        assertNull(PrintedRelations.lift(typed("|let s = 'q'; " + REL + "->toString()->contains($s);"), true));
         // a step of the set above one that answers no String: only a String is read further
-        assertNull(PrintedRelations.lift(typed("|" + REL + "->toString()->length()->toString()")));
+        assertNull(PrintedRelations.lift(typed("|" + REL + "->toString()->length()->toString()"), true));
     }
 
-    /** The tail (the edition program's step 8, 2026-11-26): the calls of the closed set after a print are lifted with
-     *  it, in the program's order, and the answer's type is the last step's. */
+    /** The tail (the edition program's step 8, 2026-11-26): at legend-pure's door the calls of the closed set after a
+     *  print are lifted with it, in the program's order, and the answer's type is the last step's. */
     @Test
-    void theTailAfterAPrintIsLiftedWithIt() {
+    void theTailAfterAPrintIsLiftedWithItAtLegendPuresDoor() {
         PrintedRelations.Lifted length = PrintedRelations.lift(typed("|" + REL
-                + "->toString()->replace('\\n', ',')->trim()->length()"));
+                + "->toString()->replace('\\n', ',')->trim()->length()"), true);
         assertNotNull(length);
-        assertEquals(List.of(new PureRelationText.Replace("\n", ","), new PrintTail.Trim(), new PrintTail.Length()),
+        assertEquals(List.of(new PrintTail.Replace("\n", ","), new PrintTail.Trim(), new PrintTail.Length()),
                 length.tail());
         assertEquals("Integer", length.answers());
-        PrintedRelations.Lifted contains = PrintedRelations.lift(typed("|" + REL + CSV + "()->contains('x')"));
+        PrintedRelations.Lifted contains = PrintedRelations.lift(typed("|" + REL + CSV + "()->contains('x')"), true);
         assertNotNull(contains);
         assertEquals(List.of(new PrintTail.Contains("x")), contains.tail());
         assertEquals("Boolean", contains.answers());
-        PrintedRelations.Lifted index = PrintedRelations.lift(typed("|" + REL + "->toString()->indexOf('a', 2)"));
+        PrintedRelations.Lifted index = PrintedRelations.lift(typed("|" + REL + "->toString()->indexOf('a', 2)"),
+                true);
         assertNotNull(index);
         assertEquals(List.of(new PrintTail.IndexOf("a", 2L)), index.tail());
         assertEquals("String", PrintedRelations.lift(typed("|" + REL + "->toString()")).answers());
+        // the door applies the tail to the text the writer hands it
+        assertEquals(2L, index.answer("xyaza"));
+        assertEquals(true, contains.answer("axb"));
+    }
+
+    /** LEGEND-ENGINE'S DOOR LIFTS A RELATION'S PRINT WITH ITS REPLACES ALONE (the independent audit of slice 2,
+     *  2026-11-26): a print followed by another call of the set is left to the run there, as before the set grew --
+     *  the door's own rule answers {@code indexOf} (the database's position, register S134) -- since what
+     *  legend-engine itself answers for such a call after a relation's print has not been asked of it. */
+    @Test
+    void legendEnginesDoorLiftsThePrintWithItsReplacesAlone() {
+        assertNotNull(PrintedRelations.lift(typed("|" + REL + "->toString()->replace('x', 'y')")));
+        for (String tail : List.of("->indexOf('a')", "->length()", "->trim()", "->startsWith('#')", "->endsWith('#')",
+                "->contains('a')", "->replace('x', 'y')->length()")) {
+            assertNull(PrintedRelations.lift(typed("|" + REL + "->toString()" + tail)), tail);
+            assertNotNull(PrintedRelations.lift(typed("|" + REL + "->toString()" + tail), true), tail);
+        }
     }
 
     /** A value's print (the edition program's step 8, 2026-11-26): at legend-pure's doors ({@code values}) a Float's
@@ -98,10 +116,103 @@ class PrintedRelationsTest {
         assertEquals(PureRelationTextWriter.Form.VALUE, lifted.form());
         assertEquals(List.of(new PrintTail.Length()), lifted.tail());
         assertEquals(typed("|1.5 * 2.0").resultType(), lifted.relation().resultType());
-        assertNotNull(PrintedRelations.lift(typed("|1.3421e-8->toString()"), true));
+        // a computed value is the run's to answer: nothing is written at the door
+        assertNull(lifted.written());
+        // a LITERAL's print is written at the door from the typed literal, where it stands or through its let: no
+        // database parses the literal and hands a double back for it (the independent audit of slice 2, 2026-11-26)
+        assertEquals("0.000000013421", PrintedRelations.lift(typed("|1.3421e-8->toString()"), true).written());
+        assertEquals("134210000.0", PrintedRelations.lift(typed("|1.3421e8->toString()"), true).written());
+        // a negative literal, which Pure writes as minus(literal), is a literal too
+        assertEquals("-0.000000013421", PrintedRelations.lift(typed("|(-1.3421e-8)->toString()"), true).written());
+        assertEquals("0.0", PrintedRelations.lift(typed("|(-0.0)->toString()"), true).written());
+        PrintedRelations.Lifted bound = PrintedRelations.lift(typed("{|let x = 1.3421e-8; $x->toString()->length();}"),
+                true);
+        assertEquals("0.000000013421", bound.written());
+        assertEquals(14L, bound.answer(bound.written()));
+        assertNull(PrintedRelations.lift(typed("{|let x = 1.3421e-8 * 1.0; $x->toString();}"), true).written());
+        // behind an earlier statement that is no let, the literal's print is the run's: writing it at the door would
+        // run nothing, that statement included (the audit's re-check of slice 2, N1)
+        PrintedRelations.Lifted behind = PrintedRelations.lift(typed("{|assert(1 == 1, 'ok'); 1.3421e-8->toString();}"),
+                true);
+        assertNotNull(behind);
+        assertNull(behind.written());
+        // a Float's toRepresentation is its toString in legend-pure (toRepresentation.pure): lifted alike, a literal's
+        // written; a Decimal's and a text's are other texts, and legend-engine's door lifts no value (the outside
+        // audit of slices 3 and 4, B2 (a))
+        PrintedRelations.Lifted represented = PrintedRelations.lift(typed("|toRepresentation(0.1 + 0.2)"), true);
+        assertNotNull(represented);
+        assertEquals(PureRelationTextWriter.Form.VALUE, represented.form());
+        assertNull(represented.written());
+        assertEquals("0.000000013421", PrintedRelations.lift(typed("|1.3421e-8->toRepresentation()"), true).written());
+        assertNull(PrintedRelations.lift(typed("|toRepresentation(1.5D * 2)"), true));
+        assertNull(PrintedRelations.lift(typed("|toRepresentation('a')"), true));
+        assertNull(PrintedRelations.lift(typed("|toRepresentation(0.1 + 0.2)")));
         assertNull(PrintedRelations.lift(typed("|(1.5 * 2.0)->toString()")));
         assertNull(PrintedRelations.lift(typed("|1->toString()"), true));
         assertNull(PrintedRelations.lift(typed("|'a'->toString()->length()"), true));
+    }
+
+    /** A DateTime's print (the edition program's step 8, 2026-11-26): at legend-pure's doors the toString of a
+     *  DateTime that is no literal is lifted, the program that remains computing the instant. A literal's is not,
+     *  where it stands or through the let it is bound to: legend-pure prints it at its written precision, which the
+     *  lowering writes as a constant. A value whose declared type is the abstract Date is not a DateTime. */
+    @Test
+    void aDateTimesToStringIsLiftedUnlessItIsALiteral() {
+        String computed = "%2014-01-01T10:20:30.250+0000->adjust(1, meta::pure::functions::date::DurationUnit.HOURS)"
+                + "->cast(@DateTime)";
+        PrintedRelations.Lifted lifted = PrintedRelations.lift(typed("|" + computed + "->toString()->length()"), true);
+        assertNotNull(lifted);
+        assertEquals(PureRelationTextWriter.Form.VALUE, lifted.form());
+        assertEquals(List.of(new PrintTail.Length()), lifted.tail());
+        assertEquals(typed("|" + computed).resultType(), lifted.relation().resultType());
+        // through a let that binds a computed value: lifted; through one that binds a literal: not
+        assertNotNull(PrintedRelations.lift(typed("{|let d = " + computed + "; $d->toString();}"), true));
+        assertNull(PrintedRelations.lift(typed("{|let d = %2014-01-01T00:00:00.000+0000; $d->toString();}"), true));
+        assertNull(PrintedRelations.lift(typed("|%2014-01-01T00:00:00.000+0000->toString()"), true));
+        // an operand the planner may yet turn into a literal (a function's call, which it inlines) is left to the run:
+        // only a computation whose root stays one -- a native's call, a cast -- is lifted
+        com.legend.compiler.element.ModelContext returning = com.legend.Compiler.compileModel(
+                "function f::d(): DateTime[1] { %2014-01-01T00:00:00.000+0000 }");
+        assertNull(PrintedRelations.lift(com.legend.Compiler.query(returning, "|f::d()->toString()"), true));
+        assertNull(PrintedRelations.lift(com.legend.Compiler.query(returning, "{|let d = f::d(); $d->toString();}"),
+                true));
+        // a literal UNDER a call or a cast that hands a value on is the literal when the lowering reads it (the
+        // compiler rearranges literal structure: probed 2026-11-26, the outside audit of slices 3 and 4), and the
+        // lowering writes its written text: such an operand is left to the run -- where a spelled date may be the
+        // value, the door does not lift. A function over the literal that computes (adjust) is lifted, above
+        String literal = "%2014-01-01T00:00:00.00";
+        for (String handedOn : List.of("|[" + literal + "]->toOne()->toString()",
+                "|" + literal + "->cast(@DateTime)->toString()",
+                "|" + literal + "->toOne()->toString()",
+                "|[" + literal + ", %2015-01-01T00:00:00.00]->at(0)->toString()",
+                "|[" + literal + "]->first()->toOne()->toString()",
+                "{|let d = [" + literal + "]->toOne(); $d->toString();}",
+                // one of two values, the other computed: the pick may be the spelled one
+                "|[" + literal + ", " + computed + "]->at(0)->toString()")) {
+            assertNull(PrintedRelations.lift(typed(handedOn), true), handedOn);
+        }
+        // a user function's call and a class's property declared Any hand on whatever their body holds, under a cast
+        // too: the planner inlines the body and the lowering may read the spelled date (the second independent review
+        // of slices 3 and 4, its finding 2: such a node only had its children walked, and the print was lifted)
+        com.legend.compiler.element.ModelContext any = com.legend.Compiler.compileModel(
+                "function f::a(): Any[1] { " + literal + " }\n"
+                        + "function f::n(): Integer[1] { 1 }\n"
+                        + "Class f::Box { d() { " + literal + " }: Any[1]; }");
+        for (String handedOn : List.of("|f::a()->cast(@DateTime)->toString()",
+                "{|let d = f::a()->cast(@DateTime); $d->toString();}",
+                "{|let a = f::a(); $a->cast(@DateTime)->toString();}",
+                "|^f::Box().d->cast(@DateTime)->toString()")) {
+            assertNull(PrintedRelations.lift(com.legend.Compiler.query(any, handedOn), true), handedOn);
+        }
+        // ...and a function of a primitive type that is no date hands no date on: a computation over it is lifted
+        assertNotNull(PrintedRelations.lift(com.legend.Compiler.query(any, "|[" + literal + "->adjust(f::n(),"
+                + " meta::pure::functions::date::DurationUnit.HOURS)->cast(@DateTime)]->at(f::n() - 1)->toString()"),
+                true));
+        // legend-engine's door's rule lifts no value; the abstract Date and a StrictDate are not lifted
+        assertNull(PrintedRelations.lift(typed("|" + computed + "->toString()")));
+        assertNull(PrintedRelations.lift(typed("|%2014-01-01T10:20:30+0000->adjust(1,"
+                + " meta::pure::functions::date::DurationUnit.HOURS)->toString()"), true));
+        assertNull(PrintedRelations.lift(typed("|%2014-01-01->toString()"), true));
     }
 
     /** A relation's column named csv is that column's cells, never the TDS's csv (the review of d6e94cdfe, 2026-11-25:
@@ -121,7 +232,7 @@ class PrintedRelationsTest {
         PrintedRelations.Side side = PrintedRelations.side(printed);
         assertNotNull(side);
         assertEquals(PureRelationTextWriter.Form.TO_STRING, side.form());
-        assertEquals(List.of(new PureRelationText.Replace("x", "y")), side.tail());
+        assertEquals(List.of(new PrintTail.Replace("x", "y")), side.tail());
         assertEquals(((com.legend.compiler.spec.typed.TypedNativeCall) ((com.legend.compiler.spec.typed.TypedNativeCall)
                 printed).args().get(0)).args().get(0), side.relation());
         assertNull(PrintedRelations.side(typed("|" + REL + "->filter(r|$r.a == 1)").body().get(0)));

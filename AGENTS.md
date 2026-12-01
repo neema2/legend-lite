@@ -195,6 +195,85 @@
 > raised error's record is lite's typed output, so compatibility may word
 > upstream's sentence in Java from it (tenet 3).
 >
+> **Asserts are a product feature, run by the test runner** (the user, 2026-11-30: "Yes love it", to the wording below;
+> before it, "I think the tenet is that asserts are a product feature executed by test-runner - bc we will want users
+> to write their own tests too and those tests would also run through the test-runner") `[CONVENTION]`. An assert is a
+> platform function: the core defines what it computes, a typed condition and message over the product's own
+> comparison, planned and computed like any query (the entry is part of the core's contract with the test runner, the
+> step-9 plan's D7: the user, the same day, "I think this matches"). Running a test is the test runner's, a product
+> feature above the core that runs every Pure test (users' own, PCT, the corpus): it reads the typed answer, decides
+> pass or fail, words the failure and throws, in Java, the way a writer formats output -- never in SQL (the text rule:
+> a failure's sentence is the values' own spelling). Compatibility only adapts legend-engine's tests at its door. Not
+> decided by this tenet: shipping the test runner (a user-test door is its own ruling, adding that artifact by name),
+> and whether a product query may call an assert (the query door refuses one today).
+>
+> **The print rule — how compatibility writes upstream's text (the user, 2026-11-28: "we strip toString and toCSV off
+> the end of everything and then plan exactly like lite would plan nothing different and then get typed results back
+> to the host java judge that would then print all the presentation stuff in java"; and, of this rule being lost and
+> re-derived more than once: "why do we keep losing this plan?") `[ENFORCED in part since step 8's part A, 2026-11-30: nothing is run to print (`SystemArchitectureTest.thePrintDoorPlansAndRunsNothing`); every edge class that builds SQL is named with its kind (`theEdgesSqlWritersAreEachNamedWithTheirKind`); no edge class rewrites the product's SQL after lowering (`noEdgeClassRewritesTheProductsSql`). One printer per format is still convention]`.** It is tenet 1
+> of the six made concrete. Do not re-derive it; do not replace it with a mechanism of your own.
+> 1. **Strip.** At a compatibility door, a print at the END of what is answered or compared (a relation's
+>    `toString()`, `toCSV(...)`, a TDS's `csv`, a Float's `toString()`) is taken off by the door, however the test
+>    wrote it: as an assert's argument, through a `let`, after an `execute(...)`'s `.values`.
+> 2. **Plan as lite plans.** What is left (the table, the value) is planned exactly as lite plans it. No second
+>    program, no second run, nothing in the planner that knows a door. The door leaves only a note of which print it
+>    took off (a typed record on one node of the typed tree since 2026-11-30, `compiler.spec.typed.TypedPrinted`,
+>    which the planners carry and never read).
+> 3. **Typed results back to Java.** A query's answer comes back to the door; an assert's side comes back to the HOST
+>    judge. Java at the edge prints upstream's text from the typed rows with the edge's one printer per format
+>    (`edge/PureRelationText`, `PureValueText`). The host judge then judges the assert it was given: it already has
+>    every assert kind, and the edge compares nothing. One named exception (2026-11-30, A12; register S131): a sort
+>    is strict on its keys and leaves its ties free, so the rows a sort ties are printed in the order the test's
+>    written golden lists them (`compat/PrintedSides.Ties`); the verdict is still the host judge's equality.
+> 4. **Basic string functions after the print are Java too:** a closed list whose Java meaning is legend-pure's own,
+>    with literal arguments (`replace`, `length`, `trim`, `startsWith`, `endsWith`, `contains`, `indexOf`, `split`;
+>    `+` with literals), applied to that text at the edge (`edge/PrintTail`); and a plain `sort()` of a printed list
+>    (the rows' texts, a split's pieces: `edge/PrintedRelations.PLAIN_SORT`; the user, 2026-11-29: "Let's apply our
+>    tenet/rule for the sort case - what comes before the sort?" -- a print does, so the sort is after it, and left to
+>    the database the order itself would follow lite's spelling).
+> 5. **The one recorded difference:** a print in the MIDDLE of a computation (its text is computed with further by
+>    the database: per row, inside a lambda, under any function outside the list) is lite's own text, a row of the
+>    register.
+> 6. **The product's SQL never imitates upstream's text.** What legend-engine itself sends to the database inside a
+>    store query (its plain casts to text, its `TDSNull` word, its `trim`) is MEANING, a row of the door's table, not
+>    printing.
+>
+> Never: run anything in order to print (a pre-read, a query of its own); make the print a special kind of assert or
+> judgment; add a printing special case that none of 1 to 6 covers. Built: a query's answer since step 8's first
+> slices (`edge/PrintedRelations.lift`); a test body's sides since 2026-11-29 -- the door marks each print that is an
+> assert's argument (`compat/UpstreamPrints.marked`), the test planner plans its operand as any side
+> (`testplan/JudgePlans.plannedSide`), and the run hands the side's typed rows to the edge where it shapes them for the
+> host judge (`testexec/EdgeHearing`'s four `printed...` members, one per answer the plan states, `compat/PrintedSides`). The read before the body it replaced is deleted.
+> The measurement (no recorded answer moved in the corpus or PCT's channel B; about 345 fewer statements a corpus run)
+> is `docs/records/edition-homework/step8/print-rule-spike-2026-11-28.md`; the design is
+> `docs/records/edition-homework/step8/printed-asserts-design-2026-11-28/README.md` (section 11); the five tenets are
+> in `docs/records/edition-homework/step8/clean-sheet-2026-11-28/README.md`.
+> **What is left of step 8 is ONE list: `docs/records/edition-homework/step8/BURNDOWN.md`** (the user, 2026-11-29: "Do
+> we have all of these follow ups written down on a list somewhere to burn down all of them?"). A follow-up is added
+> there in the commit that finds it and leaves only by being done or by the user's word.
+>
+> **The text rule — which texts the database writes and which the edge writes (the user, 2026-11-29: "pure functions
+> that print well specified things that are cheap in SQL are fine, it's the whole 'try to print a float like java in
+> SQL' that I'm really trying to get rid of - the rule could even be 'things that java prints like floats that are
+> expensive to replicate in SQL should be pushed to the edge in JAVA' what do you think the rule should be"; the wording
+> below was put back to them and ruled the same day: "Yes") `[CONVENTION]`.** The line is drawn at WHO DEFINES THE
+> FORMAT, with cost as the second test ("expensive" drifts: a cheap-enough CASE tree on one database is how Java's
+> print got imitated per dialect).
+> 1. **The function defines the format** (pad to a width, wrap in quotes and escape, a fixed prefix or suffix, join
+>    with a separator): the database writes it, on every door, where it costs a cast or one native function a value.
+>    A format of this kind that would need a CASE tree per dialect goes to the edge or is refused.
+> 2. **Upstream's Java runtime defines the format** (a value's own spelling: a Float's digits, a Decimal's scale, a
+>    date-time's precision): never imitated in SQL. The product has one spelling a type, the database's cheapest;
+>    upstream's spelling is written in Java at the edge where the print is at the end (the print rule), and in the
+>    middle of a computation it is lite's spelling, a row of the register.
+> 3. *Test:* can the format be said in one line without "as Java prints it"? Then SQL. Otherwise the edge.
+>
+> Applied 2026-11-29: `format`'s zero padding, `%r` and `toRepresentation`'s quotes, `%` and `D` are formats the
+> function defines and stay in SQL (`edge/EdgePureOnlyTexts`; an instance's `toString` stays there too, legend-pure's
+> own name for an instance, compatibility only); each row's text in test code (`$r.values->makeString(',')`, a cell's
+> `toString()` joined to literals) is a value's own spelling, the edge's (`edge/PureRelationText.rowTexts`). Measured:
+> `docs/records/edition-homework/step8/print-census-2026-11-29.md`.
+>
 > **The equality rule — strict typing (ruled by the user, 2026-11-24: "Love it";
 > `docs/records/compat-stage-b-plan-2026-11-24.md`) `[CONVENTION until B3 step 3]`.**
 > Two values are equal only when they have the same type and the same value; a
@@ -278,7 +357,7 @@
 > - **A test's verdict is the product's own answer** (the user, 2026-11-29: "the tests actually reflect and TEST
 >   what the product/platform actually does not its own implementation of what the product does (except the java
 >   host which is exactly explicitly that carved out exception as a check on the product)"): under the database
->   checker an assert is the Pure condition it means (`compiler.spec.VerdictQueries`), lowered by the product
+>   checker an assert is the Pure condition it means (`compiler.spec.AssertConditions`), lowered by the product
 >   (`planner.SidePlanner.over`, `overSides`) or planned as a side whose one Boolean the checker reads; the
 >   checker builds the failure's record and decides nothing. A move that exposes a wrong answer or an error on a
 >   database with lists is a product bug, fixed in the product; a refusal that is H2's own (no list functions) is
@@ -351,6 +430,71 @@ was deleted after everything real moved in:
 Recover legacy sources via git history (last present at tag-commit
 `4e3f0552`'s parent chain). Do not resurrect them.
 
+**Three folders since step 9 (2026-11-30, `docs/records/step-9-PLAN-2026-11-28.md`):** `core/` is the product: the
+compiler, the planner, exec, the dialects, the server, the compatibility edge's product half, and the product's own
+tests. `test-runner/` is the test runner, built on the core: the test planner (`testplan`), the test plan
+(`testexecutionplan`), the test's run (`testexec`), the Pure test runner (`test`), the test body's door
+(`testdoor.TestExecution`, `testdoor.ExecuteOptions`) and their tests. `compatibility/` is the test machinery under the compatibility
+rules: `compatibility/test-runner` (running a legend-engine project's own tests, its service test runner) and
+`compatibility/test-harness` (the SQL-text replay referee, the appeals, the corpus's harness hooks). A file is placed
+by what it is: product code in `core/`, the machinery that runs a Pure test body in `test-runner/`, what exists to run
+legend-engine's tests or judge against its text in `compatibility/`. Each module's main code has packages of its own:
+the test runner's are `testplan`, `testexecutionplan`, `testexec`, `test`, `probe` and `testdoor`; compatibility's is
+`com.legend.compat` (the compatibility edge's product half keeps `com.legend.edge`, in `core/`). What is measured, and no
+more (step 9's audit, 2026-11-30):
+- **No package is in two modules** (step 9's S11, 2026-11-30): no package the main code of the core, the test runner or
+  compatibility declares is declared by another of the three (`SystemArchitectureTest.noPackageIsInBothTheCoreAndAnotherModule`,
+  bitten by `theLockBites`), so no outer module reads the core's package-private members. Main code alone: a test of
+  another module may stand in a core package (a planted class must stand in the package of the rule it bites). The
+  tests' harness subclasses the product's own DuckDB and Postgres dialects for legend-engine's H2 text
+  (`compat.HarnessText`), and the core opens nothing for it. And no TEST of those two modules reaches a part of the
+  core's main code that is not public (`SystemArchitectureTest.noOuterTestReachesTheCoresPackagePrivateCode`, bitten by
+  `theOuterTestsLockBites`; reflection and inlined constants are not seen). Their tests' sharing of the core's own test
+  helpers (the guards' twins, shared fixtures) is test code sharing test code, outside the rule.
+- **The core collects no answer for a caller** `[CONVENTION: no guard measures it]`: exec writes every answer to the
+  writer its caller hands it, a read step of a program included (`ProgramRunner.OpenProgram.read` takes a
+  `ResultSink`; exec still holds a read step's rows whole, `PlanRunner.Held`, and then streams them to that writer);
+  collecting a whole answer is the test runner's (`testexec.Collector`, `testexec.Rows`; the core's own tests have
+  `testing.Collector`, `testing.PlanRows`). The planner's one observer hook has a product user, the server's query log
+  (`server.QueryLog`, `--query-log FILE`, written by a thread of its own, never on the planning thread).
+- **The core's contract with the test runner only shrinks** (`CoreContractLedgerTest`, compatibility's system guards;
+  the user, 2026-11-30): count 9, the core's members the test runner and compatibility call directly, and count 5's
+  directly-called test-only units, each pinned exactly -- a new reach is refused, a shrink is pinned down in its
+  change. The proposal for the real public API (one entry per feature the test runner uses) is the follow-up step.
+- **The core's classes reach no test runner class**: `ArchitectureTest.theCoreReachesNoTestMachinery` judges the
+  core's own jars (`//core:core_jars`) against the test runner's packages. The compatibility edge's product half
+  (`//core:edge`) is not in those jars; it is held by its build: its dependencies name no library of `//test-runner`
+  or `//compatibility`, and no other `//core` library does either (Bazel refuses an import a target's dependencies
+  do not carry).
+- **The product's test targets reach neither folder**: the closure of the product's test targets
+  (`//core:product_test_targets_closure`, which leaves out the targets tagged `edge_test`) names no target of
+  `//test-runner` or `//compatibility` (`tools/deps/CoreTestsReachNoTestMachineryTest`; it measures java_test and
+  testonly java_binary targets: `//core:ladder_report`, a testonly java_run, still names the test runner's test library,
+  a follow-up named by step 9's final audit, 2026-12-01). `//core:core_tests` is the
+  product's tests alone; the edge's tests are `//core:edge_tests`, a suite of their own. The edge's tests that run a
+  test body live in `compatibility/test-runner/src/test` (since 2026-11-30); `//core:core_edge_tests_lib` depends on no
+  target of `//test-runner` or `//compatibility` (step 9's S6, 2026-11-30).
+- **No shipped artifact carries the test runner or the harness**: `tools/deps/ShippedArtifactsHoldNoTestMachineryTest`,
+  and every harness target is `testonly`.
+- **The core's guards read the core alone; compatibility's guard target reads the whole system** (step 9's S6,
+  2026-11-30). `//core:guardrails`, `//core:census` and the core's edge guard targets declare the core's sources and
+  jars only (`//core:guard_reads` hands them to the other two targets), and no row of a core guard registers a
+  test-runner or compatibility class or file. `//compatibility/test-runner:guardrails` reads every module's sources
+  (`:system_sources`) and jars (`:system_product_jars`, `:system_edge_jars`) and runs: the rules whose subject is the
+  test runner or compatibility (`SystemArchitectureTest`, and the guard classes that moved whole, among them
+  `OneEqualityLedgerTest`, whose one number spans the product's and the test checker's comparison code); the core's
+  generic architecture rules and its source guards with no such row, again, unchanged (`tests.bzl`,
+  `GENERIC_ARCHITECTURE_RULES`, `SYSTEM_SOURCE_GUARDS`); and, for each core guard whose rows named one, a subclass
+  that adds those rows and inherits every check (`System<Guard>`, rows read through one overridable method).
+  `//test-runner:guardrails` runs three jar-reading guards over the test runner's jars
+  (`-Dlegend.guard.subject=test-runner`). What still names the test machinery in the core's guards, by design: the
+  wall that forbids reaching it (`theCoreReachesNoTestMachinery`) and the generic rules' package exemptions, the bans
+  (the spellings, patterns and deleted mechanisms a scan must not find), `GuardSubject` (which leaves a test-runner
+  class's row to its own run), `TestMachineryLedgerTest` (step 9's ledger of what must leave), and one planted class
+  in the test runner's package name (`testexec.PlantedRunValue`), the wall's bite.
+
+What is left of step 9 is in the plan's PROGRESS block.
+
 ## Pipeline — 11 steps, one driver
 
 `com.legend.Compiler` (the planner, `//core:planner`) owns step ordering through J;
@@ -397,10 +541,10 @@ user-visible error carries one of these eight.
 | `Compiler.compileAllBodies(ctx)` | eager G over all bodies | **never throws**, returns walls |
 | `Compiler.compileErrors(String)` | A→F, then eager G over all bodies: a whole model | its errors as a list: the first element error alone, else every body's; both `compilation/compile` routes answer from it |
 | `Compiler.query(ctx, query)` | names + G, typed once → `TypedQuery` | STRICT |
-| `TypedQuery.plan(runtime)` | G½ → J (also `.resultType`, `.expression`, `.target`; the lowering's own steps are the planner's, package-private in `planner/` since 2026-11-13 and 2026-11-14 (each named in the javadoc of `ArchitectureTest.thePlannersAreReachedByTheirListedEntriesAlone`); from outside the planner, the test planner and the lowering, a class (the root `Compiler` too, since 2026-11-14) reaches those packages by a listed entry point alone, by its full signature from its listed callers, default-deny, `ArchitectureTest.PLANNER_ENTRIES_ONLY`; `Compiler.lowerResolved` refuses an executeInDb's read inside itself) | STRICT — **the production seam** |
+| `TypedQuery.plan(runtime)` | G½ → J (also `.resultType`, `.expression`, `.target`; the lowering's own steps are the planner's, package-private in `planner/` since 2026-11-13 and 2026-11-14 (each named in the javadoc of `SystemArchitectureTest.thePlannersAreReachedByTheirListedEntriesAlone`); from outside the planner, the test planner and the lowering, a class (the root `Compiler` too, since 2026-11-14) reaches those packages by a listed entry point alone, by its full signature from its listed callers, default-deny, `ArchitectureTest.PLANNER_ENTRIES_ONLY`; `Compiler.lowerResolved` refuses an executeInDb's read inside itself) | STRICT — **the production seam** |
 | `Execution.run(...)` | A→K: the query planned by its one planning entry (`TypedQuery.executionPlan`), the plan run by exec's product run (`ProductRun`), its rows written in the caller's `Output` (a format and a stream, data: the result library makes the writer from the plan; 2026-11-09); `Execution.runOnProjectDatabases` is the server's (pure/v1's execute) | STRICT — **the production seam** |
-| `TestExecution.facts(TypedQuery)` | a TEST BODY's facts, data (its effects, inline CSV seeds, verdicts and shape), stated by the test planner over the body as given, before any rewrite: the record its test plan carries, for a caller that chooses the body's session before it is planned (the PCT runner; C5-J, 2026-11-15). Plans, never runs: one planning call, refused inside a run | STRICT |
-| `TestExecution.runProgram(...)` | a TEST BODY planned whole by the test planner (`testplan/TestPlanner`; `testplan/BodyClass` names its class) into a test plan, which is data, and run by the test runner (`testexec/TestRunner`), its asserts judged at their verdict steps; a body the program road does not plan is refused by name (the walk was deleted 2026-11-06); the verdicts to a listener, the last statement's answer written in the caller's `Output` (data, the writer the result library's). Its halves `planBody`/`runBody` let a caller run a package's setups (`runFixture`) before a body; no fixture is provided between a body's halves (2026-11-10, census M9) | STRICT |
+| `testdoor.TestExecution.facts(TypedQuery)` | a TEST BODY's facts, data (its effects, inline CSV seeds, verdicts and shape), stated by the test planner over the body as given, before any rewrite: the record its test plan carries, for a caller that chooses the body's session before it is planned (the PCT runner; C5-J, 2026-11-15). Plans, never runs: one planning call, refused inside a run | STRICT |
+| `testdoor.TestExecution.runProgram(...)` | a TEST BODY planned whole by the test planner (`testplan/TestPlanner`; `testplan/BodyClass` names its class) into a test plan, which is data, and run by the test runner (`testexec/TestRunner`), its asserts judged at their verdict steps; a body the program road does not plan is refused by name (the walk was deleted 2026-11-06); the verdicts to a listener, the last statement's answer written in the caller's `Output` (data, the writer the result library's). Its halves `planBody`/`runBody` let a caller run a package's setups (`runFixture`) before a body; no fixture is provided between a body's halves (2026-11-10, census M9) | STRICT |
 
 The old door (`Execution.execute*`, `executeResolved`, the query service's materialized `execute`, a materialized
 `ExecutionResult` as a product answer) was deleted 2026-10-29 (the result boundary program's track D): a product
@@ -420,8 +564,11 @@ exec's program runner with the judges as its callback), which reaches no plannin
 (2026-11-06)**; a body no class admits, or whose judge's planner refuses an assert, is refused by name
 (`NotImplementedException: the program road does not plan this body`, with its kinds and the class rule's reason).
 The root package holds the public doors alone: `Compiler`, `TypedQuery`, `HeldModels` (the plan side, `//core:planner`),
-`Execution` (the product's door, `//core:execution`) and `TestExecution`, `ExecuteOptions` (the test body's door,
-`//core:test_execution`); each door mints its run's one execution id (C's final audit, 2026-11-12); beside the doors, only the server's two host routes mint one, `PureV1Api.arrowPlan` and `jsonPlan`, for the run a host performs, which `jsonAnswer` reads back (`ArchitectureTest.theServersMintsAreItsHostDoorsAlone`; the final full audit, 2026-11-12). Each door method is one planning call and one run call (`ArchitectureTest.theDoorsOnlyCompose`,
+`Execution` (the product's door, `//core:execution`). The test body's door, `TestExecution` and `ExecuteOptions`, is the
+test runner's own package, `com.legend.testdoor` (`//test-runner:test_execution` since step 9's S5, 2026-11-30, and out
+of the root package since its S11, the same day: the test runner -- the test planner, the test plan, the
+test run, the test door and the Pure test runner -- lives in `test-runner/`, beside the core, and the tests' harness
+under the compatibility rules in `compatibility/`); each door mints its run's one execution id (C's final audit, 2026-11-12); beside the doors, only the server's two host routes mint one, `PureV1Api.arrowPlan` and `jsonPlan`, for the run a host performs, which `jsonAnswer` reads back (`SystemArchitectureTest.theServersMintsAreItsHostDoorsAlone`; the final full audit, 2026-11-12). Each door method is one planning call and one run call (`SystemArchitectureTest.theDoorsOnlyCompose`,
 `JavaEvalLedgerTest.theDoorsHoldNoLogic`); only the test door sees both halves of a test (`onlyTheDoorSeesBothHalves`),
 and a class above the doors reaches each side through its public types alone (`onlyTheDoorsCompose`). The planner depends
 on no execution class (`plannerIsExecutionFree`).
@@ -440,7 +587,7 @@ on no execution class (`plannerIsExecutionFree`).
 | **Lowerer** | `TypedSpec` → `SqlQuery` | naming SQL functions; SQL syntax; importing a dialect; any `String` field encoding a SQL operation |
 | **SqlDialect** | `SqlQuery` → SQL string | inferring types; rewriting HIR; consulting the model |
 | **PlanRunner / the writers** | a plan + a session → typed rows; a cell's text at the boundary (`result/`) | everything above; a writer decides nothing (`WriterCarriageGuardTest`) |
-| **The judges** (`judge/`, D71 2026-10-30) | a test body's verdict over typed rows: the host lattice, the grid compare, the canonical instruments, the referee, the verdict batch | sending a statement; reaching a connection; a product query's path (reachable from the verdict seam alone: `hostVerdictIsReachableOnlyFromTheVerdictSeam`) |
+| **The judges** (the test runner's `testplan/` and `testexec/`, in `test-runner/` since step 9's S5; `judge/` from D71, 2026-10-30, until slice 5, 2026-11-09) | a test body's verdict over typed rows: the host lattice, the grid compare, the canonical instruments, the verdict batch (the SQL-text replay referee is compatibility's, `compatibility/test-harness`) | sending a statement; reaching a connection; a product query's path (reachable from the verdict seam alone: `hostVerdictIsReachableOnlyFromTheVerdictSeam`) |
 
 ## Invariants
 
@@ -665,6 +812,7 @@ otherwise, which is how it drifted:
 
 | Doc | What it is |
 |---|---|
+| `docs/records/edition-homework/WHAT-IS-LEFT-2026-11-30.md` | **What is left after step 8's part A, in one list, in order** (the user, 2026-11-30: "do we have it written down anywhere like this consolidated and detailed in English"): step 9, step 8's part B, the plan PR #141 landed with (its parts A to G), the decisions waiting on the user, and what is parked |
 | `docs/records/edition-wrap-up-plan-2026-11-28.md` | **How the edition program is wrapped up** (the user, 2026-11-28): where each step stands, what is true today and what may not be claimed yet, the order of what is left (land 6B's slices, the doors, part 2, step 8 re-specified, step 9, step 10, `main`), and what makes a step done |
 | `docs/records/edition-program-START-HERE-2026-11-25.md` | **Start here for the edition program** (the user's rulings of 2026-11-25; branches `claude/compat-b3-nufdlk` and `claude/compat-b2-nufdlk`): every piece of code carries an edition (`lite`, `pure`, `engine`) read only by the typer; the whole context for a session with none -- background, every approach tried and why it was rejected, the rulings verbatim, the measurements, the open decisions, the phases E0c-E7 step by step, how to run every check, the traps. The design is `docs/records/edition-design-2026-11-25.md`, the census `docs/records/edition-census-2026-11-25.md` |
 | `docs/records/database-recheck-2026-11-26/START_HERE.md` | **Start here for lean SQL on every database** (the follow-up to Stage B; the user, 2026-11-26: "we should write down all the research and all the context and any artifacts so we can do it next as a follow up right after B is done"): researched, nothing built. Where each database's SQL blows up and why (a list written more than once per operation; ClickHouse's settings on every statement), fourteen fixes ranked with estimates, every "this database cannot" of ours checked against the vendor and the database, versions against the latest, the defects found, the probe programs, the rules a slice is held to |
@@ -887,3 +1035,12 @@ the owner merges it by bypass.
     from source on every `bazel test`; there is no installed jar to go stale. The
     lesson that remains: a gate result is only about the target that produced it
     — `bazel test //...` for the whole chain (docs/GATES.md).
+12. **"H2 has no lists" (the user, 2026-11-28: "h2 can do lists, we have to change wherever it says it can't bc
+    every single session keeps getting this wrong").** H2 2.5 HAS arrays: a literal, an element by position, its
+    size, membership, concatenation, a slice, `ARRAY_AGG` with an order and a filter, `UNNEST` of a constant array
+    (with its ordinal), arrays of rows and of arrays (run: `docs/records/database-recheck-2026-11-26/h2-arrays-run-2026-11-28.md`).
+    What H2 lacks is `LATERAL` and an `UNNEST` of ANOTHER table's column; a row's array is still read by position
+    over `SYSTEM_RANGE`. The refusal `... reached a dialect without a list encoding` on H2 is LITE'S dialect not
+    writing the operation yet (`sql/dialect/H2.java`, `listCall`; the fix is researched as D7 of
+    `docs/records/database-recheck-2026-11-26/START_HERE.md`). Never write "H2 cannot" for a list: write "lite's H2
+    dialect does not write it yet", and never design around it as if it were H2's limit.

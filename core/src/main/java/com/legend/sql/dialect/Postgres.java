@@ -269,8 +269,8 @@ public class Postgres extends AnsiSqlRenderer {
     /** Postgres aborts a transaction on a failing statement (every later statement is refused until a rollback), and
      *  has savepoints: a fused verdict statement inside a transaction is guarded by one (F11). */
     @Override
-    public VerdictSavepoint verdictSavepoint() {
-        return new VerdictSavepoint("SAVEPOINT legend_verdicts", "ROLLBACK TO SAVEPOINT legend_verdicts",
+    public Savepoint failureSavepoint() {
+        return new Savepoint("SAVEPOINT legend_verdicts", "ROLLBACK TO SAVEPOINT legend_verdicts",
                 "RELEASE SAVEPOINT legend_verdicts");
     }
 
@@ -829,7 +829,6 @@ public class Postgres extends AnsiSqlRenderer {
             case DATE_TRUNC_DAY -> castAs(writer, c.args().get(0), "DATE");
             case DECIMAL_TO_TEXT -> writer.expr(varcharCast(c.args().get(0)), parentPrec);
             case BOOL_TO_TEXT -> castAs(writer, c.args().get(0), "VARCHAR");
-            case FLOAT_SHORTEST_TEXT -> floatShortestTextByCast(writer, c, parentPrec);
             case FLOAT_TO_TEXT -> floatToText(writer, c.args().get(0));
             case FLOAT_FULL_TEXT -> castAs(writer, c.args().get(0), "VARCHAR");   // its own cast: SqlFn's javadoc
             case DATETIME_TO_TEXT, DATETIME_CANON_TEXT, CELL_TEXT ->
@@ -852,7 +851,6 @@ public class Postgres extends AnsiSqlRenderer {
             case COSH -> writer.function("cosh", c.args());
             case COT -> writer.function("cot", c.args());
             case DEGREES -> writer.function("degrees", c.args());
-            case FLOOR_RAW -> writer.function("floor", c.args());
             case GREATEST -> writer.function("greatest", c.args());
             case LEAST -> writer.function("least", c.args());
             case LEFT -> writer.function("left", c.args());

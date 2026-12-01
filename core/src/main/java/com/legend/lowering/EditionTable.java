@@ -46,4 +46,11 @@ public interface EditionTable {
      *  @param call the call the check belongs to, whose stamp may decide it (a call outside any store query is the
      *              audience's own Java's, which checks); null where the check is no call's own (a cast, a slice) */
     boolean checks(com.legend.sql.RaiseKind kind, @com.legend.base.Nullable TypedNativeCall call);
+
+    /** The word an empty TDS cell's text is written as by {@link NamedRule#EMPTY_CELL_TEXT_AS_TDS_NULL}: upstream's,
+     *  so the table of a door that names the rule holds it, at the edge (tenet 3 of the six; the audit of the draft,
+     *  2026-11-28, finding A1, fix (c)). A table that names no such row is never asked. */
+    default String emptyCellWord() {
+        throw new IllegalStateException("an empty cell's word is asked of a table that names no rule writing one");
+    }
 }

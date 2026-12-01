@@ -49,7 +49,7 @@ class CompatConstantPoolTest {
 
     private static final String JAVA_ROOT = "core/src/main/java/com/legend/";
 
-    private static final String BORROWED_TDS_NULL_FQN = "PlatformTypes.TDS_NULL_FQN borrowed: Pure's class"
+    static final String BORROWED_TDS_NULL_FQN = "PlatformTypes.TDS_NULL_FQN borrowed: Pure's class"
             + " meta::pure::tds::TDSNull, LANGUAGE (C5 step C, C-2, 2026-11-17; PlatformTypes' register row STAYS)";
 
     private static final String ONE_CATALOG_FOLDED = "folded in its own file: a sentence of the one catalog written"
@@ -63,11 +63,11 @@ class CompatConstantPoolTest {
     static final Map<String, String> POOL_ONLY = Map.ofEntries(
             // the Pure class's name, borrowed (javac inlines PlatformTypes.TDS_NULL_FQN into each user's pool): the
             // register's PlatformTypes row (STAYS) is its one source; each user names the constant, not the spelling
-            // (Scalars and VerdictQueries too, whose own TDSNull rows count only their own literals: the review of
+            // (Scalars and AssertConditions too, whose own TDSNull rows count only their own literals: the review of
             // e62be0f430, 2026-11-17)
             Map.entry("com.legend.compiler.spec.LiteralUnroll | TDSNull", BORROWED_TDS_NULL_FQN),
             Map.entry("com.legend.compiler.spec.TdsDesugars | TDSNull", BORROWED_TDS_NULL_FQN),
-            Map.entry("com.legend.compiler.spec.VerdictQueries | TDSNull", BORROWED_TDS_NULL_FQN),
+            Map.entry("com.legend.compiler.spec.AssertConditions | TDSNull", BORROWED_TDS_NULL_FQN),
             Map.entry("com.legend.lowering.CollectionLanes | TDSNull", BORROWED_TDS_NULL_FQN),
             // (EqMember since 2026-11-29, the one-equality plan's phase 3: the membership rules, which name the
             // constant for a ^TDSNull()-typed needle, moved there whole from Scalars, whose pin went with them --
@@ -75,7 +75,6 @@ class CompatConstantPoolTest {
             Map.entry("com.legend.lowering.EqMember | TDSNull", BORROWED_TDS_NULL_FQN),
             Map.entry("com.legend.lowering.InstanceEquality | TDSNull", BORROWED_TDS_NULL_FQN),
             Map.entry("com.legend.lowering.Lowerer | TDSNull", BORROWED_TDS_NULL_FQN),
-            Map.entry("com.legend.testplan.JudgePlans | TDSNull", BORROWED_TDS_NULL_FQN),
             // H2's session statement folded with its own list: "SET NON_KEYWORDS " + NON_KEYWORDS, one constant no
             // single literal holds -- the spelling the register's RULED row counts (S5, 2026-11-16: the user's ruling
             // on H2's lexicon, its session half)
@@ -114,7 +113,8 @@ class CompatConstantPoolTest {
     static List<Hit> hits(Map<String, ConstantPools.Pool> pools) {
         List<Hit> out = new ArrayList<>();
         pools.forEach((name, pool) -> {
-            if (name.startsWith("com.legend.edge.")) {
+            // the edge's classes and compatibility's (step 9's S11, 2026-11-30: the edge's package until then)
+            if (name.startsWith("com.legend.edge.") || name.startsWith("com.legend.compat.")) {
                 return;
             }
             for (String s : pool.strings()) {
@@ -196,9 +196,9 @@ class CompatConstantPoolTest {
     /** The register's "file | spelling" pairs (every step), each spelling exactly as the register writes it -- split
      *  as the register's own scan splits a row (2026-11-21, stage B's BE: trimmed, a spelling ending in a space, the
      *  catalog's "Cannot divide ", never matched its row). */
-    static Set<String> registered() {
+    static Set<String> registered(List<String> register) {
         Set<String> out = new TreeSet<>();
-        for (String row : CompatSpellingGuardTest.REGISTER) {
+        for (String row : register) {
             String[] p = row.split(" \\| ", -1);
             out.add(p[0] + " | " + p[1]);
         }
@@ -210,12 +210,13 @@ class CompatConstantPoolTest {
     private static Function<String, Source> coreSources() {
         Map<String, Path> byClass = new HashMap<>();
         Set<String> twice = new HashSet<>();
-        for (Path f : SourceFiles.under("core/src/main")) {
+        for (Path f : SourceFiles.underWithMoved("core/src/main")) {
             String path = SourceFiles.path(f);
             if (!path.endsWith(".java")) {
                 continue;
             }
-            String rest = path.substring(MAIN.length());
+            // from the main root, or from where its files moved (step 9's S5, 2026-11-30)
+            String rest = SourceFiles.relUnder(MAIN, path).orElseThrow();
             String cls = rest.substring(rest.indexOf('/') + 1, rest.length() - ".java".length()).replace('/', '.');
             if (byClass.put(cls, f) != null) {
                 twice.add(cls);
@@ -232,7 +233,8 @@ class CompatConstantPoolTest {
             }
             return cache.computeIfAbsent(cls, k -> {
                 String path = SourceFiles.path(f);
-                String key = path.startsWith(JAVA_ROOT) ? path.substring(JAVA_ROOT.length()) : path.substring(MAIN.length());
+                String key = SourceFiles.relUnder(JAVA_ROOT, path).orElseGet(() -> SourceFiles.relUnder(MAIN, path)
+                        .orElseThrow());
                 try {
                     return source(key, Files.readString(f));
                 } catch (IOException e) {
@@ -244,11 +246,27 @@ class CompatConstantPoolTest {
 
     // ---- the tests ---------------------------------------------------------------------------------------------
 
+    /** {@code POOL_ONLY}, as this run reads it: the core's (the test runner's guard target adds its own classes':
+     *  TestRunnerCompatConstantPoolTest, step 9's S6, count 8, 2026-11-30). */
+    Map<String, String> poolOnly() {
+        return POOL_ONLY;
+    }
+
+    /** The spelling register's rows, as this run reads them: the core's (the test runner's guard target adds the test
+     *  runner's rows, TestRunnerSpellingRows: step 9's S6, count 8, 2026-11-30). */
+    List<String> spellingRegister() {
+        return CompatSpellingGuardTest.REGISTER;
+    }
+
     @Test
     void theBytecodeHoldsNoSpellingItsSourceDoesNot() {
         Set<String> found = poolOnly(hits(ConstantPools.poolsOfJars(ConstantPools.jars("legend.product.jars"))),
-                registered(), coreSources());
-        assertEquals(new TreeSet<>(POOL_ONLY.keySet()), found, "a compatibility spelling in a product class's constant"
+                registered(spellingRegister()), coreSources());
+        // the pins of this run's subject: the core's, or the test runner's (step 9's S6, 2026-11-30; GuardSubject)
+        Set<String> pinned = new TreeSet<>();
+        poolOnly().keySet().stream().filter(k -> GuardSubject.judges(k.substring(0, k.indexOf(" | "))))
+                .forEach(pinned::add);
+        assertEquals(pinned, found, "a compatibility spelling in a product class's constant"
                 + " pool that its own source does not write (folded, borrowed from another class's constant, or in a"
                 + " library outside core's sources): spell it at the edge, or pin it here with its reason; a pin gone is"
                 + " deleted");
@@ -257,7 +275,7 @@ class CompatConstantPoolTest {
     /** Every pin names its reason and date. */
     @Test
     void everyPinIsDated() {
-        POOL_ONLY.forEach((h, why) -> assertTrue(why.matches(".*\\d{4}-\\d{2}-\\d{2}.*"), h + ": " + why));
+        poolOnly().forEach((h, why) -> assertTrue(why.matches(".*\\d{4}-\\d{2}-\\d{2}.*"), h + ": " + why));
     }
 
     /**

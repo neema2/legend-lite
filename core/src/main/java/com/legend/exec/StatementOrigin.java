@@ -4,60 +4,56 @@ package com.legend.exec;
 
 import com.legend.diagnostics.Census;
 
+import java.util.Map;
+
 /**
- * CENSUS: where every statement the platform or the test harness sends to a
- * database comes from — measurement only, printed by the corpus lanes, read by
- * no verdict. The north star (lean ladder, 2026-09-20) is ONE statement per test
- * body: every origin but {@link #BODY} is a statement outside it, and the census
- * names them by kind and by test so the next leg is chosen by count, not by
- * intuition. The origin is a mark the site that decides WHY a statement runs hands
- * down explicitly -- on the statements and the session source it passes
- * ({@code Statements.mark}, {@code PlanSessions.Source.mark}; a thread-scoped mark
- * until slice 5, 2026-11-09); the runner counts every statement under its mark
- * ({@link #sent}); harness senders that bypass the runner count themselves under
- * the origin they name ({@link #count}).
+ * CENSUS: where every statement sent to a database comes from -- measurement only, printed by the corpus lanes, read
+ * by no verdict. The origin is a LABEL the site that decides WHY a statement runs hands down explicitly -- on the
+ * statements and the session source it passes ({@code Statements.mark}, {@code PlanSessions.Source.mark}); the runner
+ * counts every statement under its label ({@link #sent}); a sender outside the runner counts itself under the label it
+ * names ({@link #count}).
+ *
+ * <p>OPEN (step 9's S8, 2026-11-30, docs/records/step-9-PLAN-2026-11-28.md section 0c.4: a label names why a statement
+ * ran, and nothing computes with it): a label is its NAME. Exec declares its own here -- a load's statements, a
+ * session's setup, the system database, a probe of the database's metadata, a program's statement on its own, and the
+ * residual; a module above exec declares its labels where it lives (the test runner's in {@code testexec.TestRun},
+ * the SQL-text replay's in the compatibility harness), so exec names no caller. It was a closed enum of fifteen until then, seven of
+ * them the test runner's or the SQL-text replay's and four dead. Nothing decides by a label but {@link #under}, over exec's own
+ * two.
  */
-public enum StatementOrigin {
-    /** The body's fused verdict statement (one per test body). */
-    BODY,
-    /** A let's frame RUN at the let (the host judge's path). */
-    LET,
-    /** A value-position execute: its result IS the value asked for. */
-    VALUE,
-    /** Seeding as RAW text: a fixture's executeInDb blobs, a runtime's declared setups. */
-    SEED,
-    /** Seeding GENERATED from data or the model: CSV loads, dropAndCreate DDL under a fixture. */
-    SEED_GENERATED,
+public record StatementOrigin(String name) {
+
+    public StatementOrigin {
+        if (!name.matches("[A-Z][A-Z_]*")) {
+            throw new IllegalArgumentException("a statement origin is named in capitals: '" + name + "'");
+        }
+    }
+
+    /** The label {@code name}: a module's own, declared where it lives, or one a plan carries by name. */
+    public static StatementOrigin named(String name) {
+        return new StatementOrigin(name);
+    }
+
+    /** A load's statements (PlanRunner.seed: a program's seeds and own loads, a target's), and what a caller seeding a
+     *  session runs under it (a fixture's setup). */
+    public static final StatementOrigin SEED = named("SEED");
     /** Session setup: attach / use / settings / extension aliases. */
-    SESSION,
+    public static final StatementOrigin SESSION = named("SESSION");
     /** The read-only system metamodel database. */
-    SYSTEM,
-    /** The SQL-text referee running OUR plan or text for rows. */
-    REFEREE_OURS,
-    /** The SQL-text referee replaying the engine's golden SQL (and its seeds). */
-    REFEREE_GOLDEN,
-    /** A body's raw statement native ({@code executeInDb}, {@code dropAndCreate…InDb}) outside a fixture. */
-    RAW,
-    /** A verdict SIDE the judge evaluates outside the body's statement (the host judge's
-     * sides; a database-mode shape the batch declined). */
-    SIDE,
-    /** A body statement that is neither a let frame nor an assert, executed on its own. */
-    STATEMENT,
-    /** The referee's H2 mirror replaying the seed ledger (the referee's cost, not the product's). */
-    MIRROR_SEED,
+    public static final StatementOrigin SYSTEM = named("SYSTEM");
+    /** A program's statement run on its own, which no site named: the weak outer mark ({@link #under}). */
+    public static final StatementOrigin STATEMENT = named("STATEMENT");
     /** A metadata probe: reported columns, pivot keys. */
-    PROBE,
-    // (TDG, the test-data generator's interleaved run, went 2026-11-11 with B2d.2: the generator is one planned
-    // statement, sent as any statement of its body)
-    /** No site claimed the statement — the census's own residual. */
-    OTHER;
+    public static final StatementOrigin PROBE = named("PROBE");
+    /** No site claimed the statement: the census's own residual. */
+    public static final StatementOrigin OTHER = named("OTHER");
 
     /** The origin a site names for what it runs, under {@code inForce}, the mark the caller handed down: the site's
-     *  own where no site has marked it yet; {@link #STATEMENT} is the weak outer mark of a body statement, a raw native
-     *  or a side evaluated inside one naming itself over it (the rule a thread-scoped mark followed until slice 5,
-     *  2026-11-09: the mark is passed explicitly now). */
+     *  own where no site has marked it yet; {@link #STATEMENT} is the weak outer mark of a program's statement, a label
+     *  a site names inside one standing over it (the rule a thread-scoped mark followed until slice 5, 2026-11-09: the
+     *  mark is passed explicitly now). */
     public static StatementOrigin under(StatementOrigin inForce, StatementOrigin origin) {
-        return inForce == OTHER || inForce == STATEMENT && origin != STATEMENT ? origin : inForce;
+        return inForce.equals(OTHER) || inForce.equals(STATEMENT) && !origin.equals(STATEMENT) ? origin : inForce;
     }
 
     // (the statement observer, OBSERVED and observing(), deleted 2026-11-09: process-wide mutable state a parity test
@@ -97,25 +93,24 @@ public enum StatementOrigin {
         Census.incKeyed("statements", origin.name());
     }
 
-    /** The counts so far, by ordinal. */
-    public static long[] snapshot() {
-        StatementOrigin[] all = values();
-        long[] out = new long[all.length];
-        for (int i = 0; i < out.length; i++) {
-            out[i] = Census.keyed("statements", all[i].name());
-        }
-        return out;
+    /** The statements counted under {@code origin} so far. */
+    public static long counted(StatementOrigin origin) {
+        return Census.keyed("statements", origin.name());
     }
 
-    /** {@code name=count …} for a snapshot (or a delta of two). */
-    public static String census(long[] counts) {
+    /** The counts so far, by the name of every label counted, sorted by name. */
+    public static Map<String, Long> snapshot() {
+        return Census.family("statements");
+    }
+
+    /** {@code name=count ...} for a snapshot (or a delta of two), by name. */
+    public static String census(Map<String, Long> counts) {
         StringBuilder sb = new StringBuilder();
-        for (StatementOrigin o : values()) {
+        for (Map.Entry<String, Long> e : counts.entrySet()) {
             if (sb.length() > 0) {
                 sb.append(' ');
             }
-            sb.append(o.name().toLowerCase(java.util.Locale.ROOT)).append('=')
-                    .append(counts[o.ordinal()]);
+            sb.append(e.getKey().toLowerCase(java.util.Locale.ROOT)).append('=').append(e.getValue());
         }
         return sb.toString();
     }

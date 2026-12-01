@@ -30,7 +30,9 @@ import static org.finos.legend.engine.test.shared.framework.PureTestHelperFramew
  *
  * <p>Measured 2026-09-23 against legend-engine's own H2 manifest at the pinned
  * release (pct-manifests/relational-h2/RelationFunctions_manifest.json): 21 of
- * these 27 fail there too — H2 has no list type, no UNNEST, no LATERAL — and 6
+ * these 27 fail there too — each needs a list operation lite's H2 dialect does not write yet, an UNNEST of a
+ * row's own array, or a LATERAL (corrected 2026-11-28: H2 HAS arrays; it lacks only the last two, run on 2.5.252,
+ * docs/records/database-recheck-2026-11-26/h2-arrays-run-2026-11-28.md) — and 6
  * fail only here (marked). The engine fails 37 relation tests on H2 that lite
  * passes (pivots, as-of joins, flatten).
  */
@@ -43,7 +45,8 @@ public class Test_LegendLite_H2_RelationFunctions_PCT extends PCTReportConfigura
     // Pinned by a STABLE part of the message: several carry a per-run
     // execution trace id, and the runner matches by containment.
     private static final MutableList<ExclusionSpecification> expectedFailures = Lists.mutable.with(
-            // H2 has no list type: the list functions have no encoding on this dialect
+            // lite's H2 dialect does not write these list functions yet (H2 has arrays: a gap of ours, not H2's;
+            // corrected 2026-11-28, database-recheck D7)
             one("meta::pure::functions::relation::variant::tests::flatten::testFlatten_LateralJoin_Nested_Extend_Function_1__Boolean_1_", "LIST_FILTER reached a dialect without a list encoding"),
             one("meta::pure::functions::relation::tests::extend::testVariantColumn_filter_Function_1__Boolean_1_", "LIST_FILTER reached a dialect without a list encoding"),
             one("meta::pure::functions::relation::tests::filter::testVariantColumn_filterOutputFromLambda_Function_1__Boolean_1_", "LIST_FILTER reached a dialect without a list encoding"),

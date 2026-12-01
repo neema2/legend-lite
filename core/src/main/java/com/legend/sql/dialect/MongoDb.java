@@ -322,7 +322,12 @@ public class MongoDb extends AnsiSqlRenderer {
             case SqlExpr.WindowCall w -> windowCall(writer, w);
             case SqlExpr.Lambda l -> lambda(writer, l);
             case SqlExpr.Cast c -> c.target() instanceof SqlType.Tagged
-                    ? writer.expr(c.value(), parentPrec) : variantAwareCast(writer, c);
+                    ? writer.expr(c.value(), parentPrec)
+                    // a value's text as the database writes it is legend-engine's door's, which MongoDB is not behind
+                    // (PureText.legendEngineHas): refused by name rather than written as lite's own text (the top-down
+                    // audit of step 8's part A, 2026-11-30)
+                    : c.reason() == SqlExpr.Reason.DATABASE_TEXT ? refuseDatabaseText(c)
+                    : variantAwareCast(writer, c);
             case SqlExpr.FoldCall f -> foldCall(writer, f);
             case SqlExpr.JsonObject j -> jsonObject(writer, j);
             case SqlExpr.JsonArray j -> jsonArray(writer, j);
@@ -826,12 +831,13 @@ public class MongoDb extends AnsiSqlRenderer {
         return temporal(e) == SqlType.Scalar.DATE ? "%Y-%m-%d" : dateTimeFormat();
     }
 
-    /** The {@code $dateToString} format of a date-time's text: the product's, ISO 8601 in UTC with six fraction digits
-     *  and {@code Z} (the user's ruling of 2026-11-10, register S312; MongoDB keeps milliseconds, so the last three of
-     *  the six are its zeros); the compatibility edge writes legend-pure's ({@code +0000}) instead (phase D's D1.2,
-     *  2026-11-15: until then Pure's was the product's here). */
-    @SpellingArm
-    protected String dateTimeFormat() {
+    /** The {@code $dateToString} format of a date-time's text: lite's, ISO 8601 in UTC with six fraction digits and
+     *  {@code Z} (the user's ruling of 2026-11-10, register S312; MongoDB keeps milliseconds, so the last three of the
+     *  six are its zeros). (A spelling hook from phase D's D1.2, 2026-11-15, to 2026-11-26: the compatibility edge's
+     *  MongoDB overrode it with legend-pure's {@code +0000} text; that override went with the edition program's step
+     *  8 -- a date-time's text the program goes on computing with is lite's own on every database -- and with its
+     *  one overrider the hook.) */
+    private static String dateTimeFormat() {
         return "%Y-%m-%dT%H:%M:%S.%L000Z";
     }
 
@@ -1106,7 +1112,6 @@ public class MongoDb extends AnsiSqlRenderer {
             case DEGREES -> MongoJson.op1(writer, "$radiansToDegrees", a.get(0));
             case CEILING -> longOf(writer, "$ceil", a);
             case FLOOR -> longOf(writer, "$floor", a);
-            case FLOOR_RAW -> MongoJson.op1(writer, "$floor", a.get(0));
             case ROUND -> roundHalfEven(writer, a);
             case ROUND_HALF_UP -> roundHalfUp(writer, a);
             case ROUND_RAW, DECIMAL_RAW -> throw new DialectCapability("the database's own function as given ("
@@ -1273,7 +1278,6 @@ public class MongoDb extends AnsiSqlRenderer {
                     + " no JSON text operator");
             case DECIMAL_TO_TEXT -> writer.expr(varcharCast(c.args().get(0)), parentPrec);
             case BOOL_TO_TEXT -> MongoJson.op1(writer, "$toString", a.get(0));
-            case FLOAT_SHORTEST_TEXT -> floatShortestTextByCast(writer, c, parentPrec);
             case FLOAT_TO_TEXT -> floatToText(writer, a.get(0));
             // a Float's full-precision text: the pipeline's own $toString (1e+20, 2: numberText's javadoc), never
             // laid out
@@ -2942,5 +2946,12 @@ public class MongoDb extends AnsiSqlRenderer {
                 + " {\"$reduce\": {\"input\": {\"$range\": [0, {\"$subtract\": [\"$$n\", {\"$cond\": [{\"$lt\": [\"$$p\", 0]},"
                 + " 0, {\"$subtract\": [{\"$subtract\": [{\"$strLenCP\": \"$$m\"}, \"$$p\"]}, 1]}]}]}]},"
                 + " \"initialValue\": \"\", \"in\": {\"$concat\": [\"$$value\", \"0\"]}}}, \".0\"]}}}}}]}}}}}");
+    }
+
+    /** A value's text as the database writes it ({@link SqlExpr.Reason#DATABASE_TEXT}): legend-engine's door's, which
+     *  has no MongoDB; refused by name. */
+    private static SqlWriter refuseDatabaseText(SqlExpr.Cast c) {
+        throw new UnsupportedOperationException("MongoDB writes no value's text as the database writes it (a cast of"
+                + " legend-engine's door, which has no MongoDB): " + c.target());
     }
 }

@@ -671,7 +671,9 @@ body in Java, which channel B sends to the database:
 - **A regular expression with a non-literal pattern (SQLite 10, MariaDB 9, BigQuery 10):** the tests' own checks
   (`chunk(1)->sort()->joinStrings('')` over a group's text) build the pattern in the query; these dialects translate a
   pattern only when it is a literal. The likely fix: `chunk` with a literal size spells its pattern as one literal.
-- **Lists in a test's own check on H2 (14):** H2 has no list type (§ the H2 lane).
+- **Lists in a test's own check on H2 (14):** lite's H2 dialect writes no list operation (§ the H2 lane). *Corrected
+  2026-11-28: this line said "H2 has no list type". H2 has arrays; the gap is lite's dialect's
+  (`docs/records/database-recheck-2026-11-26/h2-arrays-run-2026-11-28.md`).*
 - **A pivot's column order (SQLite, MariaDB, Snowflake, BigQuery: 2 each):** the columns come back in another order
   than DuckDB's.
 - **Databricks' 10 Relation rows:** the warehouse fails them with no error detail ("no error details from server");

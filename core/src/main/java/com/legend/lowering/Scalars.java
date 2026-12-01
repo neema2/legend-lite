@@ -901,58 +901,20 @@ final class Scalars {
         }
         // makeString: the Any[*] joiner. Elements stringify; an empty element
         // is skipped (the user's ruling of 2026-11-10; phase D's D1.3,
-        // 2026-11-15: CELL_TEXT), legend-engine's 'TDSNull' cell the
-        // compatibility edge's.
+        // 2026-11-15: CELL_TEXT); legend-engine's 'TDSNull' cell is a row
+        // of the compatibility doors' tables (NamedRule.EMPTY_CELL_TEXT_AS_TDS_NULL).
         for (com.legend.model.FunctionId f : Pure.AT_STRING_MAKE_STRING) {
-            RULES.put(f, (StyledRule) (n, args, styled) -> {
-                SqlExpr sep = args.size() == 2 ? args.get(1)
-                        : args.size() == 4 ? args.get(2) : new SqlExpr.StringLit("");
-                // LIST position, WRAP-BY-STAMP (burn-to-zero): stamps
-                // are enforced-true; the h2 side is carried by the
-                // CarrierStrategies list encodings (the 320 floor is
-                // the referee).
-                // audit §4: an HONEST [0..1] source that is empty at
-                // runtime makeStrings to '' — pure's identity; the
-                // 'TDSNull' spelling is the TDS CELL convention and
-                // belongs to [1..1]-stamped (trust-wrapped) cell reads
-                // and the many-element arm ONLY. The leak of the
-                // sentinel as user data dies here.
-                boolean optionalScalar = !Stamps.exactlyOne(n.args().get(0))
-                        && isToOne(n.args().get(0));
-                SqlExpr strs;
-                SqlExpr.TaggedList mixed = asTaggedList(n.args().get(0), args.get(0));
-                if (mixed != null) {
-                    // a mixed list (track L): each element printed as its kind
-                    strs = SqlExpr.Call.of(SqlFn.LIST_TRANSFORM, mixed.positions(),
-                            new SqlExpr.Lambda(List.of("_tlp"), pureToString(styled, Type.Primitive.STRING,
-                                    mixed.element(SqlExpr.Column.derived(null, "_tlp")))));
-                } else {
-                    SqlExpr coll = PureSql.asList(args.get(0),
-                            !isToOne(n.args().get(0)));
-                    SqlExpr text = PureSql.elementText(n.args().get(0), coll,
-                            SqlExpr.Column.param("x", coll));
-                    // an empty element: skipped by the product's join (CELL_TEXT, D1.3 2026-11-15; legend-engine's
-                    // TDSNull is the edge's), '' from an honest [0..1] source
-                    strs = SqlExpr.Call.of(SqlFn.LIST_TRANSFORM, coll,
-                            new SqlExpr.Lambda(List.of("x"), optionalScalar
-                                    ? SqlExpr.Call.of(SqlFn.COALESCE, text, new SqlExpr.StringLit(""))
-                                    : SqlExpr.Call.of(SqlFn.CELL_TEXT, text)));
-                }
-                SqlExpr joined = SqlExpr.Call.of(SqlFn.COALESCE,
-                        new SqlExpr.ReduceCollection(SqlAgg.Fn.STRING_AGG, strs,
-                                List.of(sep)),
-                        new SqlExpr.StringLit(""));
-                if (args.size() == 4) {
-                    return SqlExpr.Call.of(SqlFn.CONCAT, args.get(1),
-                            SqlExpr.Call.of(SqlFn.CONCAT, joined, args.get(3)));
-                }
-                return joined;
-            });
+            RULES.put(f, (StyledRule) (n, args, styled) -> rowCellTexts(n, args) instanceof List<SqlExpr> cells
+                    ? rowCellsJoined(cells, args)
+                    : makeString(n, args, styled, text -> SqlExpr.Call.of(SqlFn.CELL_TEXT, text)));
         }
         // joinStrings over a LIST value: (list), (list, sep), or
         // (list, prefix, sep, suffix).
         for (com.legend.model.FunctionId f : com.legend.model.FunctionId.all(Pure.AT_STRING_JOIN_STRINGS, Pure.AT_RELATION_JOIN_STRINGS)) {
             RULES.put(f, (n, args) -> {
+                if (rowCellTexts(n, args) instanceof List<SqlExpr> cells) {
+                    return rowCellsJoined(cells, args);
+                }
                 // VALUE position over a literal element list: the engine
                 // INTERLEAVES the separator (CONCAT_JOIN; the TDS channel
                 // keeps the append-form STRING_AGG below)
@@ -1966,8 +1928,9 @@ final class Scalars {
                                     com.legend.sql.SqlSelect.SYNTH_MAP_COL)));
                 }
                 // a DateTime's text, the style's two-form text (the audit's K15, 2026-11-17): the product's lite's
-                // (D1.2, 2026-11-15: ISO 8601 with Z), the value alone; the edge's legend-pure's print form, a literal at
-                // its written precision (%2014-01-01T00:00:00.00 prints '.00' there, which no timestamp carrier retains)
+                // (D1.2, 2026-11-15: ISO 8601 with Z), the value alone; the edge's the same for a computed value since
+                // 2026-11-26, and for a literal its written text, as legend-pure prints it
+                // (%2014-01-01T00:00:00.00 prints '.00' there, which no timestamp carrier retains)
                 if (t == Type.Primitive.DATE_TIME) {
                     return dateTimeOf(styled, n.args().get(0), args.get(0));
                 }
@@ -2277,6 +2240,97 @@ final class Scalars {
         return new SqlExpr.BoolLit(true);
     }
 
+    /** {@code makeString}'s join, {@code cell} writing the text of an element that may be an empty CELL: the
+     *  product's {@link SqlFn#CELL_TEXT}, which its join skips, or a door's rule's
+     *  ({@link NamedRule#EMPTY_CELL_TEXT_AS_TDS_NULL}). The honest {@code [0..1]} source and a mixed list's elements
+     *  are written the same under either. */
+    private static SqlExpr makeString(TypedNativeCall n, List<SqlExpr> args, Styled styled,
+            java.util.function.UnaryOperator<SqlExpr> cell) {
+        SqlExpr sep = args.size() == 2 ? args.get(1)
+                : args.size() == 4 ? args.get(2) : new SqlExpr.StringLit("");
+        // LIST position, WRAP-BY-STAMP (burn-to-zero): stamps
+        // are enforced-true; the h2 side is carried by the
+        // CarrierStrategies list encodings (the 320 floor is
+        // the arbiter).
+        // audit §4: an HONEST [0..1] source that is empty at
+        // runtime makeStrings to '' — pure's identity; the
+        // 'TDSNull' spelling is the TDS CELL convention and
+        // belongs to [1..1]-stamped (trust-wrapped) cell reads
+        // and the many-element arm ONLY. The leak of the
+        // sentinel as user data dies here.
+        boolean optionalScalar = !Stamps.exactlyOne(n.args().get(0))
+                && isToOne(n.args().get(0));
+        SqlExpr strs;
+        SqlExpr.TaggedList mixed = asTaggedList(n.args().get(0), args.get(0));
+        if (mixed != null) {
+            // a mixed list (track L): each element printed as its kind
+            strs = SqlExpr.Call.of(SqlFn.LIST_TRANSFORM, mixed.positions(),
+                    new SqlExpr.Lambda(List.of("_tlp"), pureToString(styled, Type.Primitive.STRING,
+                            mixed.element(SqlExpr.Column.derived(null, "_tlp")))));
+        } else {
+            SqlExpr coll = PureSql.asList(args.get(0),
+                    !isToOne(n.args().get(0)));
+            SqlExpr text = PureSql.elementText(n.args().get(0), coll,
+                    SqlExpr.Column.param("x", coll));
+            // an empty element: skipped by the product's join (CELL_TEXT, D1.3 2026-11-15; legend-engine's
+            // TDSNull is a row of the doors' tables), '' from an honest [0..1] source
+            strs = SqlExpr.Call.of(SqlFn.LIST_TRANSFORM, coll,
+                    new SqlExpr.Lambda(List.of("x"), optionalScalar
+                            ? SqlExpr.Call.of(SqlFn.COALESCE, text, new SqlExpr.StringLit(""))
+                            : cell.apply(text)));
+        }
+        SqlExpr joined = SqlExpr.Call.of(SqlFn.COALESCE,
+                new SqlExpr.ReduceCollection(SqlAgg.Fn.STRING_AGG, strs,
+                        List.of(sep)),
+                new SqlExpr.StringLit(""));
+        if (args.size() == 4) {
+            return SqlExpr.Call.of(SqlFn.CONCAT, args.get(1),
+                    SqlExpr.Call.of(SqlFn.CONCAT, joined, args.get(3)));
+        }
+        return joined;
+    }
+
+    /** {@link NamedRule#EMPTY_CELL_TEXT_AS_TDS_NULL} and any rule like it: the call written with each cell's text
+     *  through {@code cell}. A cell's own text ({@code cellText}) is {@code cell} of it; {@code makeString}'s join
+     *  writes each element's so ({@link #makeString}); a row's cells joined are the Lowerer's
+     *  ({@code Lowerer.rowCellsJoined}), and any other call is refused by name. */
+    static SqlExpr cellTextsWith(TypedNativeCall n, List<SqlExpr> args, Styled styled,
+            java.util.function.UnaryOperator<SqlExpr> cell) {
+        com.legend.model.FunctionId id = n.callee().id();
+        if (Pure.AT_LEGEND_LITE_CELL_TEXT.contains(id)) {
+            return cell.apply(args.get(0));
+        }
+        // a row's cells joined (makeString or joinStrings over $r.values): each cell's text written by the rule, the
+        // separator between them
+        if (rowCellTexts(n, args) instanceof List<SqlExpr> cells) {
+            return ValueCollections.rowCellsInterleaved(cells.stream().map(cell).toList(),
+                    args.subList(1, args.size()));
+        }
+        if (Pure.AT_STRING_MAKE_STRING.contains(id)) {
+            return makeString(n, args, styled, cell);
+        }
+        // any other call reads no cell's text the rule knows how to write, and is refused by name (invariant 4; the
+        // audit of 2026-11-30, finding 10)
+        throw new IllegalStateException("a door's empty-cell rule is named for " + n.callee().qualifiedName()
+                + ", whose cells it does not write here");
+    }
+
+    /** A ROW'S CELLS JOINED: the cells' texts where {@code n} joins the cells of {@code $r.values} (a collection the
+     *  type-checker marks, {@code TypedCollection.rowCells}), which the Lowerer lowers each by its own type and hands
+     *  here as the call's first argument ({@code Lowerer.rowCellsJoined}); null for any other call. */
+    static @com.legend.base.Nullable List<SqlExpr> rowCellTexts(TypedNativeCall n, List<SqlExpr> args) {
+        return !n.args().isEmpty() && n.args().get(0) instanceof com.legend.compiler.spec.typed.TypedCollection tc
+                && tc.rowCells() && !args.isEmpty() && args.get(0) instanceof SqlExpr.ArrayLit texts
+                ? texts.elements() : null;
+    }
+
+    /** The product's join of a row's cells: each cell's text ({@link SqlFn#CELL_TEXT}, an empty cell skipped), the
+     *  call's other arguments as written. */
+    private static SqlExpr rowCellsJoined(List<SqlExpr> cells, List<SqlExpr> args) {
+        return ValueCollections.rowCellsJoin(cells.stream()
+                .map(text -> (SqlExpr) SqlExpr.Call.of(SqlFn.CELL_TEXT, text)).toList(), args.subList(1, args.size()));
+    }
+
     /**
      * THE LOWERING'S ONE QUESTION TO THE DOOR ABOUT A CALL (the edition program's step 5: "the lowering's side is one
      * lookup"): the rule the door's table names for {@code call}, or null where it names none and the call is lowered
@@ -2303,7 +2357,7 @@ final class Scalars {
         NamedRule named = doorsRule(call, features, styled);
         if (named != null) {
             com.legend.builtin.DecisionProbe.pick(call.callee().definition(), "SCALAR");
-            return NamedRules.lower(named, call, loweredArgs);
+            return NamedRules.lower(named, call, loweredArgs, styled);
         }
         // the product's own comparison of numbers whose types only their columns give: two families are refused
         // here, where the columns are known (a door's row names its own rule for these calls, above)
@@ -3461,7 +3515,7 @@ final class Scalars {
      * column value there (tree.pure asserts Long over a String-declared
      * property; the goldens never spell wire casts). Non-String targets
      * keep the cast (boolean.pure asserts true over a 'true'/'false'
-     * STRING mapping — the engine converts TOWARD Boolean, referee-
+     * STRING mapping — the engine converts TOWARD Boolean, reference-
      * proven: unscoped unwrap regressed tests/mapping 9->7). CONSUMED
      * positions keep the cast always (audit 19 F7: DuckDB does not
      * wire-convert where H2 does). */

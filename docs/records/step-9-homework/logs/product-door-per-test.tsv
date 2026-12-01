@@ -1,0 +1,97 @@
+class	test	through the product's door	why not
+SubstrIndexingTest	substrAlwaysCorrected()	passes	
+compiler.PctFunctionSuppressionTest	nativeOwnedSuppresses()	passes	
+compiler.PctFunctionSuppressionTest	unownedKeepsBody()	passes	
+exec.SubstringRangeTest	substrAndTheFlaggedSubstringRaiseToo()	passes	
+exec.ExecuteInDbDuckDbTest	queryShapedLetReadsBack()	refused or fails	an executeInDb's SQL in a query: a statement's own SQL text is the test road's (PCT and the corpus); the product's one authored SQL is the playground, and the product's q
+exec.ExecuteInDbDuckDbTest	brokenStatementFailsLoudly()	refused or fails	Unexpected exception type thrown, expected: <com.legend.error.DataError> but was: <com.legend.error.NotImplementedException>
+exec.ExecuteInDbProbeCountTest	valuesProbesNothing()	refused or fails	an executeInDb's SQL in a query: a statement's own SQL text is the test road's (PCT and the corpus); the product's one authored SQL is the playground, and the product's q
+exec.ExecuteInDbDuckDbTest	aComputedEffectTextIsRefused()	refused or fails	an effect in a query: effects run in a test's program, and the product's query door plans none ==> expected: <true> but was: <false>
+exec.ExecuteFrameTest	relationRootAtOneIsLoud()	refused or fails	Unexpected exception type thrown, expected: <java.lang.IllegalStateException> but was: <com.legend.error.NotImplementedException>
+exec.ExecuteInDbDuckDbTest	ownDatabaseTextRunsAsWritten()	refused or fails	an effect in a query: effects run in a test's program, and the product's query door plans none
+exec.ExecuteInDbDuckDbTest	effectfulSetupFunctionSequences()	refused or fails	an effect in a query: effects run in a test's program, and the product's query door plans none
+exec.SubstringRangeTest	anEmptySearchPastTheEndFindsTheLength()	passes	
+exec.Phase1AuditTest	rowsSizeIsOrdinary()	refused or fails	an executeInDb's SQL in a query: a statement's own SQL text is the test road's (PCT and the corpus); the product's one authored SQL is the playground, and the product's q
+exec.ExecuteInDbProbeCountTest	columnNamesProbesNothing()	refused or fails	an executeInDb's SQL in a query: a statement's own SQL text is the test road's (PCT and the corpus); the product's one authored SQL is the playground, and the product's q
+exec.ExecuteFrameTest	envelopeAliasSize()	refused or fails	a let-bound execute(...) in a query: Pure runs it at the let, a test's eager run; a query reads an execute(...)'s result inline, and the product's query door plans none
+exec.Phase1AuditTest	bareRowsAreRealRows()	refused or fails	an executeInDb's SQL in a query: a statement's own SQL text is the test road's (PCT and the corpus); the product's one authored SQL is the playground, and the product's q
+exec.ExecuteInDbDuckDbTest	effectfulLetReadIsLoud()	refused or fails	Unexpected exception type thrown, expected: <java.lang.IllegalStateException> but was: <com.legend.error.NotImplementedException>
+exec.ExecuteFrameTest	relationRootOpsOverAtZero()	refused or fails	a let-bound execute(...) in a query: Pure runs it at the let, a test's eager run; a query reads an execute(...)'s result inline, and the product's query door plans none
+exec.Phase1AuditTest	filterViaSpecAccessorComposes()	refused or fails	an executeInDb's SQL in a query: a statement's own SQL text is the test road's (PCT and the corpus); the product's one authored SQL is the playground, and the product's q
+exec.ExecuteInDbDuckDbTest	multiStatementBlobWithKeywordColumns()	passes	
+exec.ExecuteFrameTest	eagerRunSurfacesAtLet()	passes	
+exec.ExecuteInDbDuckDbTest	dropAndCreateFromStoreModel()	refused or fails	an effect in a query: effects run in a test's program, and the product's query door plans none
+exec.SubstringRangeTest	substringAndIndexOfArePures()	passes	
+exec.ExecuteInDbProbeCountTest	undemandedGridSingleQuery()	refused or fails	an executeInDb's SQL in a query: a statement's own SQL text is the test road's (PCT and the corpus); the product's one authored SQL is the playground, and the product's q
+exec.Phase1AuditTest	columnNamesIsASchemaFact()	refused or fails	an executeInDb's SQL in a query: a statement's own SQL text is the test road's (PCT and the corpus); the product's one authored SQL is the playground, and the product's q
+exec.ExecuteFrameTest	executeInResultPosition()	refused or fails	no scalar lowering registered for resolved overload 'meta::pure::router::execute': implemented by [Handle], not as a scalar
+exec.ExecuteInDbDuckDbTest	sqlArgumentEvaluatedThroughPipeline()	refused or fails	an effect in a query: effects run in a test's program, and the product's query door plans none
+exec.ExecuteFrameTest	relationRootComposes()	refused or fails	a let-bound execute(...) in a query: Pure runs it at the let, a test's eager run; a query reads an execute(...)'s result inline, and the product's query door plans none
+exec.Phase1AuditTest	fetchDbGridComposes()	passes	
+exec.ExecuteFrameTest	letBoundQueryLambda()	refused or fails	a let-bound execute(...) in a query: Pure runs it at the let, a test's eager run; a query reads an execute(...)'s result inline, and the product's query door plans none
+exec.AuditTier1PipelineTest	lowerBoundShrinkWallsLoudly()	passes	
+exec.SubstringRangeTest	aComputedIndexIsCheckedOnEachRow()	passes	
+exec.AuditTier1PipelineTest	realCellToStringReads()	refused or fails	an executeInDb's SQL in a query: a statement's own SQL text is the test road's (PCT and the corpus); the product's one authored SQL is the playground, and the product's q
+exec.ExecuteInDbProbeCountTest	namedReadOfTextIsTheText()	refused or fails	an executeInDb's SQL in a query: a statement's own SQL text is the test road's (PCT and the corpus); the product's one authored SQL is the playground, and the product's q
+exec.ExecuteInDbDuckDbTest	effectfulLetExecutesOnce()	refused or fails	an effect in a query: effects run in a test's program, and the product's query door plans none
+exec.SubstringRangeTest	anOutOfRangeSubstringRaises()	passes	
+exec.AuditTier1PipelineTest	nullCellToStringIsEmpty()	refused or fails	an executeInDb's SQL in a query: a statement's own SQL text is the test road's (PCT and the corpus); the product's one authored SQL is the playground, and the product's q
+exec.ExecuteFrameTest	relationRootAtZeroCollapses()	refused or fails	a let-bound execute(...) in a query: Pure runs it at the let, a test's eager run; a query reads an execute(...)'s result inline, and the product's query door plans none
+exec.ExecuteFrameTest	relationRootValues()	refused or fails	a let-bound execute(...) in a query: Pure runs it at the let, a test's eager run; a query reads an execute(...)'s result inline, and the product's query door plans none
+exec.ExecuteInDbProbeCountTest	namedReadProbesNothing()	refused or fails	an executeInDb's SQL in a query: a statement's own SQL text is the test road's (PCT and the corpus); the product's one authored SQL is the playground, and the product's q
+exec.AuditTier1PipelineTest	satisfiedLowerBoundFlows()	passes	
+integration.MetamodelStoreTest	aModelsRowsLeaveWithItsRun()	passes	
+integration.MetamodelStoreSubstitutionTest	extractDbsNamesTheReferencedStore()	passes	
+integration.MetamodelStoreTest	extentFollowsTheActiveContext()	passes	
+integration.MetamodelStoreTest	filterByNameOverCompiledModel()	passes	
+integration.StagedRowsTest	aDeleteOfTheRowsAnotherRelationNames()	passes	
+integration.MetamodelMappingStoreTest	mappingExtentIsSeeded()	passes	
+integration.MetamodelStoreTest	classExtentIsNonEmpty()	passes	
+integration.MetamodelMappingStoreTest	tableExtentIsSeeded()	passes	
+integration.StagedRowsTest	aStagedLetHoldsItsRowsAcrossTheWritesAfterIt()	passes	
+integration.MetamodelStoreSubstitutionTest	resolveStoreThroughIncludes()	passes	
+integration.MetamodelStoreSubstitutionTest	corpusAssertShapes()	passes	
+integration.MetamodelStoreTest	mixedChainKeepsTheWall()	passes	
+integration.MetamodelMappingStoreTest	setImplementationExtentThroughInheritanceOp()	passes	
+integration.MetamodelMappingStoreTest	witnessMainTableForB1()	refused or fails	an assert in a query: asserts are a test's, and the product's query door plans none
+integration.MetamodelMappingStoreTest	extendsChainAsRows()	passes	
+integration.MetamodelMappingStoreTest	instanceFailureMessageRenders()	refused or fails	Unexpected exception type thrown, expected: <com.legend.error.AssertFailed> but was: <com.legend.error.NotImplementedException>
+integration.MetamodelStoreTest	mapNameContainment()	passes	
+integration.MetamodelStoreSubstitutionTest	includeCycleIsLoud()	passes	
+integration.MetamodelMappingStoreTest	classMappingByIdIsAQuery()	passes	
+integration.MetamodelMappingStoreTest	mainTableFunctionOverASetRow()	passes	
+integration.MetamodelMappingStoreTest	mainTableNavigation()	passes	
+integration.MetamodelMappingStoreTest	resolvePrimaryKeyPrecedence()	passes	
+integration.MetamodelMappingStoreTest	elementReferenceIsItsRow()	passes	
+integration.MetamodelMappingStoreTest	viewAsMainTable()	passes	
+integration.MetamodelStoreTest	classExtentIsEmptyIsFalse()	passes	
+integration.MetamodelMappingStoreTest	userClassWithoutContextStillWalls()	refused or fails	expected: <a query executes on its runtime's declared connection, and none was given: add ->from(mapping, runtime) or supply a runtime> but was: <class query requires an 
+integration.MetamodelStoreTest	userClassWithoutContextStillWalls()	refused or fails	expected: <a query executes on its runtime's declared connection, and none was given: add ->from(mapping, runtime) or supply a runtime> but was: <class query requires an 
+resolver.ResolveDeepEmptinessProbeTest	deepIsNotEmptyInFilter()	passes	
+resolver.ResolveDeepEmptinessProbeTest	classRootedFrameRead()	refused or fails	a let-bound execute(...) in a query: Pure runs it at the let, a test's eager run; a query reads an execute(...)'s result inline, and the product's query door plans none
+resolver.ResolveDeepEmptinessProbeTest	groupByAfterEmptinessFilter()	passes	
+exec.TaggedListTest	aMixedListFiltersByItsElements()	passes	
+exec.TaggedListTest	anEnumerationsValueIsItsOwnKind()	passes	
+exec.TaggedListTest	sortOrdersByPuresCompare_dedupKeepsTheFirstOfEachKind()	passes	
+exec.TaggedListTest	equalNumbersOfDifferentTypesSortInOneOrder()	passes	
+exec.TaggedListTest	aValueTypedOnlyAtRunTimeComparesByTheTypeItHolds()	passes	
+exec.TaggedListTest	mapAndAnEmptyElement()	passes	
+exec.TaggedListTest	theElementsAreReadInTheirOwnKinds()	passes	
+exec.TaggedListTest	membershipInAWrittenListIsAPlainInOverTheElementsOfTheValuesType()	passes	
+exec.TaggedListTest	anExactNumberNeverEqualsAFloatInAMixedList_andTwoExactNumbersAreEqualByValue()	passes	
+exec.TaggedListTest	indexingSizeAndPrintReadTheKinds()	passes	
+exec.TaggedListTest	membershipIsByTheNeedlesKind()	passes	
+exec.TaggedListTest	thePlanCarriesTheKindsAsSlots_andSpellsNoValue()	passes	
+exec.TaggedListTest	aFailingMultisetOverARawGridFailsUnderEachJudge()	passes	
+exec.TaggedListTest	aRawGridCellBesideAFusedAssertHoldsUnderBoth()	passes	
+exec.TaggedListTest	aTypedRelationsCellsKeepTheRelationsOrder()	refused or fails	a let-bound execute(...) in a query: Pure runs it at the let, a test's eager run; a query reads an execute(...)'s result inline, and the product's query door plans none
+exec.TaggedListTest	equalityIsExactInKind_andByTheValueWithinOne()	passes	
+exec.TaggedListTest	anUntypedGridsCellsAreReadOnTheVariantLane()	passes	
+integration.MetamodelQueryFunctionsTest	aRuntimeIfOverATableChoosesAValue()	passes	
+integration.MetamodelQueryFunctionsTest	propertyMappingsByName()	passes	
+integration.MetamodelQueryFunctionsTest	classMappingsByClass()	passes	
+integration.MetamodelQueryFunctionsTest	propertyMappingInference()	passes	
+integration.MetamodelQueryFunctionsTest	constructedInstances()	passes	
+integration.MetamodelQueryFunctionsTest	schemasAndViews()	passes	
+integration.MetamodelQueryFunctionsTest	columnTypes()	passes	
+integration.MetamodelQueryFunctionsTest	viewColumnInference()	passes	

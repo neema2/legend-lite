@@ -263,7 +263,7 @@ class CatalogModelTest {
                     + " TIMESTAMPTZ '2024-01-02 10:30:00+05:00' AS \"at\"");
             CatalogModel.Database db = CatalogModel.database("t::DB", "main", "orders",
                     columnsOf(st, "main", "orders"), new DuckDb(), false);
-            com.legend.result.Collector collector = new com.legend.result.Collector();
+            com.legend.testing.Collector collector = new com.legend.testing.Collector();
             var session = com.legend.testbackend.TestSessions.over(conn);
             com.legend.Execution.run(db.text() + WRAPPER, db.accessor() + "->select(~[id, at])", "t::RT",
                     com.legend.exec.SessionSource.given(session), com.legend.exec.PlanSessions.of(session),

@@ -4,12 +4,9 @@
 package com.legend.integration;
 
 import com.legend.Compiler;
-import com.legend.model.ServiceDefinition;
 import com.legend.protocol.Protocol;
 import com.legend.setup.ProjectData;
-import com.legend.edge.ServiceTestRunner;
 import com.legend.testing.LaneFloor;
-import com.legend.testing.Own;
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
@@ -79,7 +76,7 @@ class EmbeddedDataKindsTest {
         assertTrue(ProjectData.fillSteps(ctx, com.legend.testbackend.TestBackends.platform().dialect()).size() > 0);
     }
 
-    private static final String SERVICE = """
+    static final String SERVICE = """
             ###Pure
             Class local::P { name: String[1]; }
             ###Relational
@@ -145,22 +142,6 @@ class EmbeddedDataKindsTest {
             }
             """;
 
-    /** A service test whose data is a document for a relational store: refused as not implemented yet, naming the kind
-     *  and the store (until B2e a skip, "not provisioned by this runner"). */
-    @Test
-    void aServiceTestsDataOfAnotherKindIsNotImplementedYet_byName() {
-        var ctx = Compiler.compileModel(SERVICE);
-        ServiceDefinition svc = Own.model(SERVICE).elements().stream()
-                .filter(e -> e instanceof ServiceDefinition)
-                .map(e -> (ServiceDefinition) e).findFirst().orElseThrow();
-        try (ServiceTestRunner runner = new ServiceTestRunner(ctx, () -> LaneFloor.backend().openSession(),
-                ServiceTestRunner.Sessions.FRESH_PER_TEST, LaneFloor.backend().type())) {
-            List<ServiceTestRunner.Result> results = runner.run(svc);
-            assertEquals(1, results.size(), results.toString());
-            ServiceTestRunner.Result r = results.get(0);
-            assertEquals(ServiceTestRunner.Status.FAIL, r.status(), r.reason());
-            assertTrue(r.reason().contains("ExternalFormat (a document of application/json) data is not implemented yet")
-                    && r.reason().contains("local::DB"), r.reason());
-        }
-    }
+    // (aServiceTestsDataOfAnotherKindIsNotImplementedYet_byName, run by legend-engine's service test runner, went to
+    // compatibility/test-runner's EmbeddedDataKindsServiceTest, step 9, 2026-11-30)
 }

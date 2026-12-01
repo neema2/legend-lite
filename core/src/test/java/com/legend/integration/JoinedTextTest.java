@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * A JOIN SKIPS AN EMPTY ELEMENT ON THE PRODUCT ROAD (phase D's D1.3, 2026-11-15; register S313, the user's ruling of
  * 2026-11-10: "makeString skips empty elements"): a row's cells joined ({@code $r.values->makeString}) leave an empty
  * cell out, separator and all, on each lane's database (DuckDB, H2, SQLite). legend-engine prints the empty cell as
- * {@code TDSNull}: the compatibility edge's ({@code edge.PurePrintForms}), pinned beside it.
+ * {@code TDSNull}: a row of the compatibility doors' tables ({@code edge.EmptyCellTexts}), pinned beside it.
  */
 @org.junit.jupiter.api.extension.ExtendWith(LaneFloor.class)
 class CellTextsTest {

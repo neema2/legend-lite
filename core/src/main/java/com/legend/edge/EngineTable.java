@@ -55,6 +55,14 @@ import java.util.Set;
  *   <li>the relational {@code isNumeric}: legend-engine's own form on each database, a row for each form (a plain
  *       decimal's text where its dialect translation writes a regular expression, no cased letter where it writes
  *       {@code lower = upper}), where the product's is one numeric check on every database (register S370).</li>
+ *   <li>{@code toString} of a Float: the database's own cast to text ({@code FLOAT_TEXT_BY_CAST}, and
+ *       {@code FLOAT_TEXT_BY_CAST_OF_A_DOUBLE} where legend-engine's literal processor reads a Float literal as a
+ *       double), on every database legend-engine has, where the product's is six decimals (the edition program's
+ *       step 8, 2026-11-26; the user's ruling that day, "agreed on float/date text for engine").</li>
+ *   <li>{@code toString} of a DateTime, a literal's too: the database's own cast to text
+ *       ({@code DATE_TIME_TEXT_BY_CAST}), on every database legend-engine has, where the product's is ISO 8601
+ *       with {@code Z} (the same step; the user's rulings of that day, "datetime for engine should use engines
+ *       database form" and "match engine for engine").</li>
  * </ul>
  * Outside any store query (the planner's stamp) legend-engine's own Java computes them, with Pure's meaning: no row.
  * That is a store-free {@code let}, and a model-to-model mapping's transforms under a graph fetch or over a model
@@ -103,6 +111,38 @@ final class EngineTable implements EditionTable, Edition {
 
     private static final FunctionId TO_ONE = FunctionId.of(Pure.TO_ONE__T_MANY);
     private static final List<Row> TO_ONE_OF_EMPTY = List.of(new Row(NamedRule.TRUST_ONE, "toOne(empty)"));
+
+    /** {@code toString} of a Float: the database's own cast to text ({@code cast(%s as varchar)}, legend-engine's
+     *  {@code toString} dynaFunction on every database it has: each lane's reading,
+     *  docs/records/edition-homework/lanes/engine-templates-2026-11-26.md), a Float literal as its literal processor
+     *  writes it -- read as a double first where its processor casts it ({@link PureText#ENGINE_FLOAT_LITERAL_AS_DOUBLE}),
+     *  bare everywhere else. The user's ruling of 2026-11-26, "agreed on float/date text for engine": a row of this
+     *  table, not presentation. On a database legend-engine does not have there is no row and the call keeps its own
+     *  rule, lite's text. Until that day a pass of the edge's dialects wrote this cast for every Float text of every
+     *  compatibility plan ({@code PurePrintForms}); the three tests it holds are PCT's legend-engine
+     *  lane's {@code testFloatToStringWithNegativeExponent} (DuckDB) and
+     *  {@code testFloatToStringWithPositiveExponent} (H2, {@code 1.3421E8}, failing as legend-engine's H2 does) and
+     *  the corpus's validation showcase ({@code Quantity not in range: 1000000}), measured
+     *  (docs/records/edition-homework/step8/). The row answers a call whose operand's declared type is Float; a
+     *  Float reached through a Number or an Any has no row and keeps lite's text. */
+    private static final FunctionId TO_STRING = FunctionId.of(Pure.TO_STRING__ANY_1);
+    /** {@code toString} of a DateTime, inside a store query: legend-engine writes {@code cast(%s as varchar)} for
+     *  every type on every database lite shares with it (legend-engine 4.145.0, each extension's {@code toString}:
+     *  {@code varchar}, or {@code String} on ClickHouse and {@code string} on Databricks and BigQuery; no extension
+     *  writes a DateTime's another way, and {@code pureToSQLQuery.pure} sends the call there for every type), so the
+     *  database's own text of the timestamp is its answer ({@code 2014-01-02 10:20:30.25} on most). The user's
+     *  rulings of 2026-11-26: "agreed on float/date text for engine", "datetime for engine should use engines
+     *  database form", and for a LITERAL, which legend-engine writes as a timestamp on every one of those databases
+     *  (each extension's literal processor) and casts the same way, "match engine for engine": so the row answers a
+     *  literal too, and PCT's legend-engine lane fails {@code testDateTimeToString},
+     *  {@code testDateTimeWithTimezoneToString} and {@code testSimpleDateToString} as legend-engine itself does
+     *  (until that day a literal's text was its written text and {@code +0000} at this door, legend-pure's print). On
+     *  a database legend-engine does not have there is no row and the call keeps its own rule. */
+    private static final List<Row> DATE_TIME_TO_STRING = List.of(
+            new Row(NamedRule.DATE_TIME_TEXT_BY_CAST, "toString(DateTime)", PureText.ENGINE_DATABASES));
+    private static final List<Row> FLOAT_TO_STRING = List.of(
+            new Row(NamedRule.FLOAT_TEXT_BY_CAST_OF_A_DOUBLE, "toString(Float)", PureText.ENGINE_FLOAT_LITERAL_AS_DOUBLE),
+            new Row(NamedRule.FLOAT_TEXT_BY_CAST, "toString(Float)", PureText.ENGINE_DATABASES));
 
     /** Each call to its rows, in order: the first that answers on the statement's database lowers the call. One row
      *  for most; one per form where legend-engine writes the function its own way on each database. */
@@ -218,6 +258,12 @@ final class EngineTable implements EditionTable, Edition {
         if (tie != null) {
             return tie;
         }
+        // an empty TDS cell's text: upstream's own Pure, the same inside a store query and outside one and on every
+        // database, so asked before the stamp too and never a per-database row (EmptyCellTexts; step 8, 2026-11-28)
+        NamedRule cell = EmptyCellTexts.rule(call);
+        if (cell != null) {
+            return cell;
+        }
         if (call.outsideStore()) {
             return null;
         }
@@ -257,10 +303,28 @@ final class EngineTable implements EditionTable, Edition {
         return call.outsideStore() || !PureText.ENGINE_UNCHECKED.contains(kind);
     }
 
+    /** legend-engine's word for an empty TDS cell's text ({@link EmptyCellTexts}): the edge's, so no product source
+     *  spells it. */
+    @Override
+    public String emptyCellWord() {
+        return Presenter.TDS_NULL;
+    }
+
     private @Nullable List<Row> rows(TypedNativeCall call, Set<Feature> features) {
         FunctionId key = call.callee().id();
         if (TO_ONE.equals(key)) {
             return alwaysEmpty(call.args().get(0)) ? TO_ONE_OF_EMPTY : null;
+        }
+        if (TO_STRING.equals(key)) {
+            // a Float's and a DateTime's, where legend-engine has the database: no row is the call's own rule
+            if (!PureText.ENGINE_DATABASES.contains(database)) {
+                return null;
+            }
+            com.legend.compiler.element.type.Type type = call.args().get(0).info().type();
+            if (type == com.legend.compiler.element.type.Type.Primitive.FLOAT) {
+                return FLOAT_TO_STRING;
+            }
+            return type == com.legend.compiler.element.type.Type.Primitive.DATE_TIME ? DATE_TIME_TO_STRING : null;
         }
         Row written = WHERE_WRITTEN.get(key);
         if (written != null) {

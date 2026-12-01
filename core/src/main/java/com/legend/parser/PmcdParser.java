@@ -149,7 +149,7 @@ public final class PmcdParser {
 
     /** {@link #parseDocument(String, boolean)} at {@code dialect}: the product's door parses at legend-lite's one
      *  grammar (J21 of the edge audit, 2026-11-17, the user's "yes to the rule"); this class's level-less entries are
-     *  legend-engine's, which the edge's door alone reaches ({@code ArchitectureTest.legendEnginesGrammarIsTheEdgesAlone}). */
+     *  legend-engine's, which the edge's door alone reaches ({@code SystemArchitectureTest.legendEnginesGrammarIsTheEdgesAlone}). */
     public static String parseDocument(String source, boolean sourceInformation, GrammarLevel dialect) {
         String json = ProtocolEmitter.emit(parse(source, dialect).model());
         return sourceInformation ? json : com.legend.protocol.SourceInformation.stripAll(json);

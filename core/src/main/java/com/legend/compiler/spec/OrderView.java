@@ -127,6 +127,16 @@ public enum OrderView {
                 || s instanceof com.legend.compiler.spec.typed.TypedSortBy) {
             return OrderView.SORTED;
         }
+        // a compatibility door's print (TypedPrinted, the edition program's step 8): it answers in the order its door
+        // gave it -- the door read the side as the test wrote it, print and all, made each assert over an undefined
+        // order order-free before it took the print off (compat.UpstreamTestBodies.rowsOrderFree), leaves as written one
+        // it cannot make order-free where this planner refuses it (an assertNotEquals: compat.UpstreamPrints, the audit
+        // of 2026-11-30, finding 4), and a plain sort() after the print is the print's own (2026-11-30: read again
+        // here, the table under the print looked unsorted and a sorted print's assert was refused, the corpus's
+        // milestoning::distinct::testDistinctUsageAtRootOfMilestonedQuery among five)
+        if (s instanceof com.legend.compiler.spec.typed.TypedPrinted) {
+            return OrderView.DEFINED;
+        }
         if (s instanceof TypedNativeCall c) {
             String fqn = c.callee().qualifiedName();
             if (SORT_FQNS.contains(fqn)) {
@@ -208,10 +218,10 @@ public enum OrderView {
             }
             // unresolvable binding = an execution frame ($result): with the
             // splice in hand its values read IS the frame's chain (a
-            // compiler-minted read, VerdictQueries.valuesRead); without it,
+            // compiler-minted read, AssertConditions.valuesRead); without it,
             // a store query by construction
             if (hook != null) {
-                TypedSpec read = com.legend.compiler.spec.VerdictQueries.valuesRead(v);
+                TypedSpec read = com.legend.compiler.spec.AssertConditions.valuesRead(v);
                 TypedSpec chain = hook.apply(read, java.util.Set.of());
                 if (chain != read) {
                     return of(chain, lets, seen, hook);

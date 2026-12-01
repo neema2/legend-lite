@@ -1,0 +1,212 @@
+# Copyright 2026 Legend Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+"""The tests of compatibility/test-runner (step 9, 2026-11-30): the four of its own classes' tests (S7) and the edge's
+tests that run a test body through the test door (the audit of S6 to S10's finding 2: core's edge tests until then,
+moved here so the core's tests compile without the test runner). Each is selected by class, as the core's edge tests
+are, so a test of another library on the classpath (the core's, the test runner's) never runs here twice."""
+
+# the tags a plain run leaves out, as the core's test targets do (core/BUILD.bazel, _CORE_TEST_EXCLUDED_TAGS): the stress
+# suites are their own gate, below
+COMPAT_EXCLUDED_TAGS = ["benchmark", "census", "differential", "guardrail", "stress", "arrow"]
+
+COMPAT_TEST_SRCS = [
+    "src/test/java/com/legend/AssertErrorNativeTest.java",
+    "src/test/java/com/legend/AssertVerdictSpliceTest.java",
+    "src/test/java/com/legend/DecimalKindsTest.java",
+    "src/test/java/com/legend/RelationCountAssertsEdgeTest.java",
+    "src/test/java/com/legend/compiler/spec/MultiplicityStrictnessEdgeTest.java",
+    "src/test/java/com/legend/compat/EngineProjectAudienceTest.java",
+    "src/test/java/com/legend/edge/EngineSubstitutesTest.java",
+    "src/test/java/com/legend/edge/EngineTestsStyleTest.java",
+    "src/test/java/com/legend/edge/InCollectionSpliceRefusalTest.java",
+    "src/test/java/com/legend/compat/PrintedSidesTest.java",
+    "src/test/java/com/legend/compat/UpstreamPrintsTest.java",
+    "src/test/java/com/legend/edge/UpstreamTiesTest.java",
+    "src/test/java/com/legend/exec/ExecuteInDbDuckDbEdgeTest.java",
+    "src/test/java/com/legend/exec/ExecutionTraceTest.java",
+    "src/test/java/com/legend/exec/TaggedListEdgeTest.java",
+    "src/test/java/com/legend/integration/CatalogTurnFailureTest.java",
+    "src/test/java/com/legend/integration/DataDeliveryMatrixTest.java",
+    # the harness's styles' facets and spelling hooks (step 9's S6, count 8, 2026-11-30: core's edge tests until then;
+    # they run HarnessText, compatibility's)
+    "src/test/java/com/legend/integration/EdgeSpellingHookTest.java",
+    "src/test/java/com/legend/PlanStyleFacetsTest.java",
+    "src/test/java/com/legend/integration/DeclaredQuotedTableH2Test.java",
+    "src/test/java/com/legend/integration/EdgeCasesGoldenTest.java",
+    "src/test/java/com/legend/integration/EdgeLiveSourceTest.java",
+    "src/test/java/com/legend/integration/EdgeRefereeLoadTest.java",
+    "src/test/java/com/legend/integration/EmbeddedDataKindsServiceTest.java",
+    "src/test/java/com/legend/integration/RelationToOneGuardEdgeTest.java",
+    "src/test/java/com/legend/integration/ServiceTestProvisionKeyTest.java",
+    "src/test/java/com/legend/integration/StressServiceSuitesH2Test.java",
+    "src/test/java/com/legend/integration/StressServiceSuitesTest.java",
+    "src/test/java/com/legend/integration/StressSuites.java",
+    "src/test/java/com/legend/integration/StressTool.java",
+    "src/test/java/com/legend/lowering/ToOneLaneEdgeTest.java",
+    "src/test/java/com/legend/planner/ProductStatementsEdgeTest.java",
+    "src/test/java/com/legend/server/CreateClassServiceTest.java",
+    "src/test/java/com/legend/server/PureV1ApiTest.java",
+    "src/test/java/com/legend/testdatagen/GeneratedTestDataPrintingTest.java",
+    "src/test/java/com/legend/testdatagen/GeneratedTestDataProgramTest.java",
+    "src/test/java/com/legend/testexec/EqualityCompatEdgeTest.java",
+    "src/test/java/com/legend/testexec/MixedRunRefusalTest.java",
+    "src/test/java/com/legend/testexec/PlannedFailureWordsTest.java",
+    "src/test/java/com/legend/testing/EdgeProgram.java",
+    "src/test/java/com/legend/testplan/BodyRouterParityTest.java",
+    "src/test/java/com/legend/testplan/DatabaseHalfDe5Test.java",
+    "src/test/java/com/legend/testplan/ExecEnvCatalogTest.java",
+    "src/test/java/com/legend/testplan/FailureKindsTest.java",
+    "src/test/java/com/legend/testplan/HostSideOrderTest.java",
+    "src/test/java/com/legend/testplan/JudgeJsonTest.java",
+    "src/test/java/com/legend/testplan/NumberKindsEdgeTest.java",
+    "src/test/java/com/legend/testplan/RenderedTextEdgeTest.java",
+    "src/test/java/com/legend/testplan/TestPlanJsonRoundTripTest.java",
+]
+
+def compat_test_classes(packages = None):
+    """The classes of COMPAT_TEST_SRCS named *Test, as --select-class arguments: those in `packages`
+    (com.legend.<p>) when given, every one otherwise."""
+    out = []
+    for src in COMPAT_TEST_SRCS:
+        name = src[len("src/test/java/"):-len(".java")].replace("/", ".")
+        if not name.endswith("Test"):
+            continue
+        parts = name[len("com.legend."):].split(".")
+        top = parts[0] if len(parts) > 1 else None
+        if packages != None and top not in packages:
+            continue
+        out.append("--select-class=" + name)
+    return out
+
+# COMPATIBILITY'S SYSTEM GUARDS (step 9's S6, count 8, 2026-11-30): the guards whose evidence spans the core, the test
+# runner and compatibility -- who reads a piece of the core, who implements a hook, who calls a planner's entry, what a
+# jar of any module holds. They were the core's edge guards (//core:guardrails_edge); here they read every module's jars,
+# as they did there, so nothing is read less, and the core's own guards compile and run without the other two folders.
+# With them: the planted classes that name compatibility's classes.
+COMPAT_GUARD_SRCS = [
+    # every test source here is a target's (2026-11-30, the audit of step 9's S11, M1)
+    "src/test/java/com/legend/CompatTestsHaveATargetTest.java",
+    "src/test/java/com/legend/CoreContractLedgerTest.java",
+    "src/test/java/com/legend/EdgeOnlyDataTest.java",
+    "src/test/java/com/legend/EdgeOnlyMembersTest.java",
+    "src/test/java/com/legend/EdgeSeparationTest.java",
+    "src/test/java/com/legend/GuardNamesExistTest.java",
+    "src/test/java/com/legend/HookLambdasTest.java",
+    "src/test/java/com/legend/HookRulingTest.java",
+    "src/test/java/com/legend/HookRulingsAgreeTest.java",
+    "src/test/java/com/legend/OpenClassMembersTest.java",
+    "src/test/java/com/legend/OpenLineMarkedTest.java",
+    "src/test/java/com/legend/PlanStyleSurfaceTest.java",
+    "src/test/java/com/legend/PlanTypesAreDataTest.java",
+    "src/test/java/com/legend/PlannerSurfaceTest.java",
+    "src/test/java/com/legend/ProductFormsUseTheirArgumentsTest.java",
+    "src/test/java/com/legend/ServiceLoaderSitesTest.java",
+    "src/test/java/com/legend/SqlFnSortedTest.java",
+    "src/test/java/com/legend/SystemArchitectureTest.java",
+    # the core's source guards over the whole system: the rows that named the test runner's and compatibility's files,
+    # moved here (step 9's S6, count 8, 2026-11-30); each subclasses its core guard and inherits its checks
+    "src/test/java/com/legend/SystemCodeShapeGuardrailTest.java",
+    "src/test/java/com/legend/SystemComparisonDoorReadsRatchetTest.java",
+    "src/test/java/com/legend/SystemCompatSpellingGuardTest.java",
+    # (listed 2026-11-30, the audit of step 9's S11, M1: written with count 8 and named by no target until then)
+    "src/test/java/com/legend/SystemDanglingStateGuardTest.java",
+    "src/test/java/com/legend/SystemDatabaseOwners.java",
+    "src/test/java/com/legend/SystemDialectLeakRatchetTest.java",
+    "src/test/java/com/legend/SystemDialectOwnerExclusivityTest.java",
+    "src/test/java/com/legend/SystemDialectBoundaryTest.java",
+    "src/test/java/com/legend/SystemErrorShapeGuardrailTest.java",
+    "src/test/java/com/legend/SystemFixtureWriteCensusTest.java",
+    "src/test/java/com/legend/SystemHarnessDisciplineTest.java",
+    "src/test/java/com/legend/SystemJavaEvalLedgerTest.java",
+    "src/test/java/com/legend/SystemLiteralJoinCensusTest.java",
+    "src/test/java/com/legend/SystemOneEqualityGuardTest.java",
+    "src/test/java/com/legend/SystemParkedWorkLedgerTest.java",
+    "src/test/java/com/legend/SystemRawSqlLedgerTest.java",
+    "src/test/java/com/legend/SystemSqlTextRatchetTest.java",
+    "src/test/java/com/legend/SystemTerminalRowsFrozenTest.java",
+    "src/test/java/com/legend/SystemTestLaneOrderGuardrailTest.java",
+    "src/test/java/com/legend/SystemWriterCarriageGuardTest.java",
+    "src/test/java/com/legend/compiler/spec/typed/SystemNativeCallStampGuardTest.java",
+    # the core's guards whose subject is the test runner's or compatibility's code alone, moved whole (step 9's S6,
+    # count 8, 2026-11-30): the host judge's callers, the referee's and appeals' reachers, and the one-equality ledger
+    # (one exact number over the product's and the test checker's comparison code, the user's: split, it would be two)
+    # the edge-style branches' report (step 9's S6, count 8, 2026-11-30): their callers are the harness's, so the census
+    # sees them over the system's jars alone
+    "src/test/java/com/legend/ModeBranchCensusTest.java",
+    "src/test/java/com/legend/OneEqualityLedgerTest.java",
+    "src/test/java/com/legend/RefereeAppealsCensusTest.java",
+    "src/test/java/com/legend/VerdictChannelRegisterTest.java",
+    "src/test/java/com/legend/UpstreamBranchesTest.java",
+    "src/test/java/com/legend/planner/PlantedCompatReach.java",
+    "src/test/java/com/legend/edge/PlantedCoreInternalsReach.java",
+]
+
+# The core's ArchitectureTest rules that hold of every class whatever its module: run again here, over every module's
+# jars, as they ran in //core:guardrails_edge (step 9's S6, count 8, 2026-11-30). The core's run reads the core alone.
+GENERIC_ARCHITECTURE_RULES = [
+    "cachesAreFunneledToContentAddressedStore",
+    "callsAreBuiltOnlyByTheBuilder",
+    "coreModuleHasNoDependenciesOnEngine",
+    "coreModuleHasNoUtilPackage",
+    "javaSqlIsFunnelledToTheCharteredSeam",
+    "jdbcSendsAtOneChokePoint",
+    "lexerIsPrivateToTheParser",
+    "noJdbcTypeInAPublicSignatureOutsideTheSeam",
+    "noProductClassReachesTheEdge",
+    "noThreadLocalState",
+    "onlyCheckedSitesMakeATemporalLiteral",
+    "onlyTheLoadPlannerMakesALoad",
+    "onlyThePlansReadersMintPlannedSql",
+    "onlyTheSeamMakesSessions",
+    "opaqueCarrierIsLockedToTheOverlaySeam",
+    "opaqueRecordIsLockedToTheOverlaySeam",
+    "packageDependenciesAreAcyclic",
+    "parseMachineryIsUsedOnlyWhereSanctioned",
+    "rawSqlSourceIsConstructedOnlyAtTheCharteredSeam",
+    "staticFieldsAreFinal",
+    "textTheTabWritesDifferentlyIsWrittenPortably",
+    "theMongoDbDriverSendsAtOneChokePoint",
+    "theProductBorrowsNoConnection",
+    # run again over the system's jars (the audit of step 9's S11, 2026-11-30, S1: the core's run reads the core's edge
+    # alone since count 8, so a PURE_V1 reader in compat or the test runner went unseen)
+    "thePureV1StyleIsSelectedByThePureV1RoutesAlone",
+    "theRunnerIsTheOneCallerOfTheSessionsStatements",
+    "typedNodesAreMintedOnlyByCompilerLayers",
+    "upstreamJavaNeverEntersCore",
+]
+
+# THE CORE'S SOURCE GUARDS WITH NO ROW OF THE TEST RUNNER'S OR COMPATIBILITY'S (step 9's S6, count 8, 2026-11-30): run
+# again here, unchanged, over the system's sources (:system_sources) -- each read the test runner's and compatibility's
+# trees from the core's run until then (SourceFiles.withMoved), and the core's run reads the core alone now
+SYSTEM_SOURCE_GUARDS = [
+    "com.legend.CarrierPurityRatchetTest",
+    "com.legend.DataMechanismCensusTest",
+    "com.legend.EdgeOnlyNodesCensusTest",
+    "com.legend.EdgePackageBoundaryTest",
+    "com.legend.IdentityGuardrailTest",
+    "com.legend.JdbcSurfaceCensusTest",
+    "com.legend.LegacyReachbackCensusTest",
+    "com.legend.ObservabilityGuardrailTest",
+    # G1's report over the system's jars, compat's classes in it (the audit of step 9's S11, 2026-11-30, S5)
+    "com.legend.OnePlanGuardTest",
+    "com.legend.PlatformNamesGuardrailTest",
+    "com.legend.RaiseTextGuardTest",
+    "com.legend.SkipCensusTest",
+    "com.legend.TenetRatchetTest",
+    "com.legend.TypeHoleDeletedTest",
+    "com.legend.architecture.ParserBoundaryArchTest",
+    "com.legend.parser.DropInSurfaceTextRuleTest",
+    "com.legend.parser.PlatformSurfaceGuardrailTest",
+    "com.legend.sql.NoSaltedIterationOrderTest",
+]
+
+def compat_guard_classes():
+    """The system guards' classes (each COMPAT_GUARD_SRCS file named *Test), as --select-class arguments, and the core's
+    ArchitectureTest's generic rules (GENERIC_ARCHITECTURE_RULES), by method."""
+    out = ["--select-method=com.legend.ArchitectureTest#" + m for m in GENERIC_ARCHITECTURE_RULES]
+    for src in COMPAT_GUARD_SRCS:
+        name = src[len("src/test/java/"):-len(".java")].replace("/", ".")
+        if name.endswith("Test"):
+            out.append("--select-class=" + name)
+    return out + ["--select-class=" + c for c in SYSTEM_SOURCE_GUARDS]

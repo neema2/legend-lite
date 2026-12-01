@@ -1,0 +1,7 @@
+INFO: Build completed successfully, 133 total actions
+//core:core_tests_compiler                                               PASSED in 14.3s
+//core:core_tests_lowering                                               PASSED in 15.3s
+//core:core_tests_planner                                                PASSED in 35.5s
+//core:core_tests_resolver                                               PASSED in 13.9s
+//core:core_tests_sql                                                    PASSED in 23.3s
+Executed 5 out of 5 tests: 5 tests pass.

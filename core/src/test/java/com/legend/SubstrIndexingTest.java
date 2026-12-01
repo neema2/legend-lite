@@ -3,7 +3,6 @@
 
 package com.legend;
 
-import com.legend.testing.Program;
 
 import com.legend.testing.Lean;
 import com.legend.testbackend.TestBackends;
@@ -56,8 +55,7 @@ class SubstrIndexingTest {
             }
             """;
 
-    private static final ExecuteOptions CORRECTED =
-            ExecuteOptions.NONE.withFeatures(Set.of(Feature.CORRECT_SQL_SUBSTRING_INDEXING));
+    private static final Set<Feature> CORRECTED = Set.of(Feature.CORRECT_SQL_SUBSTRING_INDEXING);
 
     @Test
     @DisplayName("substr and substring are Pure's, corrected with or without the flag")
@@ -73,10 +71,10 @@ class SubstrIndexingTest {
             assertEquals("quick", scalar(Lean.run(MODEL,
                     "|'the quick brown fox'->substring(4, 9)", "t::RT", c)));
             // … and the same under the flag
-            assertEquals("quick", scalar(Program.last(MODEL,
+            assertEquals("quick", scalar(Lean.run(MODEL,
                     "|'the quick brown fox'->substring(4, 9)", "t::RT", c, CORRECTED)));
             // the flag never changes substr
-            assertEquals("quick", scalar(Program.last(MODEL,
+            assertEquals("quick", scalar(Lean.run(MODEL,
                     "|'the quick brown fox'->substr(4, 9)", "t::RT", c, CORRECTED)));
         }
     }

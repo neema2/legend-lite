@@ -194,59 +194,159 @@ class PureRelationTextTest {
 
     /** The corpus's calendar cases print {@code toCSV(...)->replace('\n', ',')}: the replace applies to the printed
      *  text, every occurrence, in order. */
+    /** Each row by the text a test wrote for it: its values joined (an empty cell {@code TDSNull}, a Float by
+     *  legend-pure's print: the corpus's goldens, e.g. testGroupBy's {@code 'TDSNull|7.0|7.0|7.0'} and
+     *  {@code '2014-12-05,2,33.49999999999999'}), or cells and literals in the order written. */
+    @Test
+    void aRowsTextIsItsPartsInOrder() {
+        List<ExecutionPlan.Column> cols = List.of(col("firm", "String"), col("n", "Integer"), col("q", "Float"));
+        List<List<Object>> rows = List.of(java.util.Arrays.asList("Firm X", 3L, 33.49999999999999),
+                java.util.Arrays.asList(null, 2L, 7.0));
+        List<PureRelationText.RowPart> values = List.of(
+                new PureRelationText.RowPart.Cell("firm", true), new PureRelationText.RowPart.Literal("|"),
+                new PureRelationText.RowPart.Cell("n", true), new PureRelationText.RowPart.Literal("|"),
+                new PureRelationText.RowPart.Cell("q", true));
+        assertEquals(List.of("Firm X|3|33.49999999999999", "TDSNull|2|7.0"), PureRelationText.rowTexts(cols, rows, values));
+        // cells and literals as written, a column read twice, a column left out
+        assertEquals(List.of("3 of Firm X (3)"), PureRelationText.rowTexts(cols, rows.subList(0, 1), List.of(
+                new PureRelationText.RowPart.Cell("n", false), new PureRelationText.RowPart.Literal(" of "),
+                new PureRelationText.RowPart.Cell("firm", false), new PureRelationText.RowPart.Literal(" ("),
+                new PureRelationText.RowPart.Cell("n", false), new PureRelationText.RowPart.Literal(")"))));
+        // an empty cell under a typed getter is refused by name: upstream's cast of it fails
+        assertThrows(com.legend.error.NotImplementedException.class, () -> PureRelationText.rowTexts(cols, rows,
+                List.of(new PureRelationText.RowPart.Cell("firm", false))));
+        // a column the rows do not hold is the door's and the plan's disagreement, raised
+        assertThrows(IllegalStateException.class, () -> PureRelationText.rowTexts(cols, rows,
+                List.of(new PureRelationText.RowPart.Cell("absent", true))));
+    }
+
     @Test
     void literalReplacesApplyInOrder() {
         String csv = PureRelationText.csv(List.of(col("a", "Integer")), List.of(row(1L), row(2L)));
-        assertEquals("a,1,2,", PrintTail.applied(csv, List.of(new PureRelationText.Replace("\n", ","))));
-        assertEquals("b-1", PrintTail.applied("a-1", List.of(new PureRelationText.Replace("a", "b"))));
-        assertEquals("cc", PrintTail.applied("aa", List.of(new PureRelationText.Replace("a", "b"),
-                new PureRelationText.Replace("b", "c"))));
+        assertEquals("a,1,2,", PrintTail.applied(csv, List.of(new PrintTail.Replace("\n", ","))));
+        assertEquals("b-1", PrintTail.applied("a-1", List.of(new PrintTail.Replace("a", "b"))));
+        assertEquals("cc", PrintTail.applied("aa", List.of(new PrintTail.Replace("a", "b"),
+                new PrintTail.Replace("b", "c"))));
         // an empty target is Java's String.replace's, which Pure's replace is: before and after each character
-        assertEquals("xax", PrintTail.applied("a", List.of(new PureRelationText.Replace("", "x"))));
+        assertEquals("xax", PrintTail.applied("a", List.of(new PrintTail.Replace("", "x"))));
     }
 
     // ---- the writer: a run's receiver ----------------------------------------------------------------------------
 
     @Test
     void theWriterPrintsTheRowsAtTheEnd() throws Exception {
-        List<Object> got = new ArrayList<>();
-        PureRelationTextWriter w = new PureRelationTextWriter(PureRelationTextWriter.Form.TO_CSV,
-                List.of(new PureRelationText.Replace("\n", ",")), got::add);
+        List<String> got = new ArrayList<>();
+        PureRelationTextWriter w = new PureRelationTextWriter(PureRelationTextWriter.Form.TO_CSV, got::add);
         w.answers(ExecutionPlan.TdsResult.Shape.RELATION);
         w.columns(List.of(col("a", "Integer")));
         w.end();
-        assertEquals(List.of("a,,"), got);
+        // the text, and the text alone: a print's tail is the door's to apply (below)
+        assertEquals(List.of("a\n\n"), got);
         assertThrows(IllegalStateException.class, w::end);
         assertThrows(IllegalStateException.class, () -> new PureRelationTextWriter(PureRelationTextWriter.Form.TO_CSV,
-                List.of(), got::add).end());
+                got::add).end());
         assertThrows(IllegalStateException.class, () -> new PureRelationTextWriter(
-                PureRelationTextWriter.Form.TO_STRING, List.of(), got::add).answers(ExecutionPlan.TdsResult.Shape.VALUE));
+                PureRelationTextWriter.Form.TO_STRING, got::add).answers(ExecutionPlan.TdsResult.Shape.VALUE));
     }
 
-    /** A value's print and a tail (the edition program's step 8, 2026-11-26): the answer's one cell printed by
-     *  legend-pure's rule, the tail applied, and the receiver handed what the tail's last step answers. */
+    /** A value's print (the edition program's step 8, 2026-11-26): the answer's one cell printed by legend-pure's
+     *  rule, and handed to the receiver as the text it is. A print's tail is the DOOR's to apply to that text
+     *  ({@link PrintedRelations.Side#answer}, {@link PrintedRelations.Lifted#answer}), never the writer's: a writer
+     *  writes (the independent audit of slice 2, 2026-11-26; until then the writer applied it and handed back an
+     *  Integer or a Boolean). */
     @Test
-    void theWriterPrintsAValueAndAppliesTheTail() throws Exception {
-        List<Object> got = new ArrayList<>();
+    void theWriterPrintsAValue_andTheDoorAppliesTheTail() throws Exception {
+        List<String> got = new ArrayList<>();
         ExecutionPlan.Column f = new ExecutionPlan.Column("value", "Float", new ExecutionPlan.Multiplicity(1, 1),
                 "DOUBLE", null, null);
-        for (List<PrintTail> tail : List.of(List.<PrintTail>of(), List.<PrintTail>of(new PrintTail.Length()))) {
-            PureRelationTextWriter w = new PureRelationTextWriter(PureRelationTextWriter.Form.VALUE, tail, got::add);
-            w.answers(ExecutionPlan.TdsResult.Shape.VALUE);
-            w.columns(List.of(f));
-            w.batch(one(f, 1.3421e-8));
-            w.end();
-        }
-        assertEquals(List.<Object>of("0.000000013421", 14L), got);
+        PureRelationTextWriter w = new PureRelationTextWriter(PureRelationTextWriter.Form.VALUE, got::add);
+        w.answers(ExecutionPlan.TdsResult.Shape.VALUE);
+        w.columns(List.of(f));
+        w.batch(one(f, 1.3421e-8));
+        w.end();
+        assertEquals(List.of("0.000000013421"), got);
+        com.legend.compiler.element.ModelContext none = com.legend.Compiler.compileModel("");
+        assertEquals(14L, PrintedRelations.lift(com.legend.Compiler.query(none, "|(1.5 * 2.0)->toString()->length()"),
+                true).answer(got.get(0)));
+        assertEquals("0.000000013421", PrintedRelations.lift(com.legend.Compiler.query(none,
+                "|(1.5 * 2.0)->toString()"), true).answer(got.get(0)));
         // a relation's rows do not answer a value's print, and no other type's value is printed
         assertThrows(IllegalStateException.class, () -> new PureRelationTextWriter(
-                PureRelationTextWriter.Form.VALUE, List.of(), got::add).answers(ExecutionPlan.TdsResult.Shape.RELATION));
+                PureRelationTextWriter.Form.VALUE, got::add).answers(ExecutionPlan.TdsResult.Shape.RELATION));
         ExecutionPlan.Column i = new ExecutionPlan.Column("value", "Integer", new ExecutionPlan.Multiplicity(1, 1),
                 "BIGINT", null, null);
-        PureRelationTextWriter integer = new PureRelationTextWriter(PureRelationTextWriter.Form.VALUE, List.of(), got::add);
+        PureRelationTextWriter integer = new PureRelationTextWriter(PureRelationTextWriter.Form.VALUE, got::add);
         integer.columns(List.of(i));
         integer.batch(one(i, 1L));
         assertThrows(com.legend.error.NotImplementedException.class, integer::end);
+    }
+
+    /** A FLOAT'S LAST-STEP PRINT, VALUE BY VALUE (the independent audit of slice 2, 2026-11-26, its list): legend-pure's
+     *  print ({@code CompiledSupport}'s {@code DecimalFormat("0.0")}, English, 340 fraction digits) of the double a
+     *  database computed, whatever carrier it arrived in -- a point always, never an exponent at any magnitude, either
+     *  zero {@code 0.0}, the value the double IS where a literal named one it cannot hold. Each text was run on the
+     *  JDK the build pins (remotejdk_25: 25.0.4), which is what this print is held to: legend-pure's own print is the
+     *  same code on whichever JDK it runs on (its build accepts 11, 17, 21 and 25), and a DecimalFormat's digits for
+     *  some doubles are the JDK's ({@code 2.0E23} below). */
+    @Test
+    void aFloatsValuePrintIsLegendPuresOnTheBuildsJdk() {
+        ExecutionPlan.Column f = new ExecutionPlan.Column("value", "Float", new ExecutionPlan.Multiplicity(1, 1),
+                "DOUBLE", null, null);
+        java.util.Map<Object, String> texts = new java.util.LinkedHashMap<>();
+        texts.put(-0.0d, "0.0");
+        texts.put(1.0E7d, "10000000.0");
+        texts.put(1.0E-4d, "0.0001");
+        texts.put(1.0E15d, "1000000000000000.0");
+        texts.put(1.0E16d, "10000000000000000.0");
+        texts.put(9007199254740993.0d, "9007199254740992.0");
+        texts.put(1.7976931348623157E308d, "17976931348623157" + "0".repeat(292) + ".0");
+        texts.put(4.9E-324d, "0." + "0".repeat(323) + "49");
+        texts.put(1.0E23d, "99999999999999990000000.0");
+        texts.put(2.0E23d, "199999999999999980000000.0");
+        texts.put(0.1d + 0.2d, "0.30000000000000004");
+        texts.put(Double.NaN, "NaN");
+        texts.put(Double.POSITIVE_INFINITY, "\u221e");
+        texts.put(Double.NEGATIVE_INFINITY, "-\u221e");
+        // a Float a database hands back in another carrier: an integer (a store's INT column under a Float), a decimal
+        texts.put(1000000L, "1000000.0");
+        texts.put(7, "7.0");
+        texts.put(java.math.BigInteger.valueOf(12), "12.0");
+        texts.put(new BigDecimal("81.180"), "81.18");
+        texts.put(new BigDecimal("0.3"), "0.3");
+        for (var e : texts.entrySet()) {
+            assertEquals(e.getValue(), PureValueText.value(e.getKey(), f), String.valueOf(e.getKey()));
+        }
+        assertThrows(com.legend.error.NotImplementedException.class, () -> PureValueText.value("1.5", f));
+    }
+
+    /** A DateTime the database computed, printed at a last step (the edition program's step 8, 2026-11-26): its
+     *  seconds, the fraction without its trailing zeros (none: no point), and {@code +0000}, the text the edge's SQL
+     *  composition wrote until it was deleted that day. A DateTime the database holds as a day is its midnight, as
+     *  that SQL printed it; a month or a text is no DateTime's value: refused by name. */
+    @Test
+    void aComputedDateTimeIsItsSecondsAndTrimmedFraction() {
+        ExecutionPlan.Column at = new ExecutionPlan.Column("value", "DateTime", new ExecutionPlan.Multiplicity(1, 1),
+                "TIMESTAMP", null, null);
+        java.util.Map<String, String> texts = new java.util.LinkedHashMap<>();
+        texts.put("2014-01-02T00:00:00.000000000", "2014-01-02T00:00:00+0000");
+        texts.put("2014-01-01T11:20:30.250000000", "2014-01-01T11:20:30.25+0000");
+        texts.put("2014-01-01T10:20:32.123456000", "2014-01-01T10:20:32.123456+0000");
+        texts.put("2014-01-01T10:20:32.000000001", "2014-01-01T10:20:32.000000001+0000");
+        texts.put("2014-01-01T10:20:30", "2014-01-01T10:20:30+0000");
+        texts.put("2014-01-01T10:20", "2014-01-01T10:20:00+0000");
+        // a year below 1000 is written as the number it is, unpadded: legend-pure's own print
+        // (legend-pure-m4 DateFormat.append, line 240: safeAppendable.append(date.getYear()), an int; the outside
+        // audit of slices 3 and 4, S3)
+        texts.put("0999-03-04T10:20:30.500000000", "999-03-04T10:20:30.5+0000");
+        for (var e : texts.entrySet()) {
+            assertEquals(e.getValue(), PureValueText.value(com.legend.values.PureDateLiteral.parse(e.getKey()), at),
+                    e.getKey());
+        }
+        assertEquals("2014-01-01T00:00:00+0000",
+                PureValueText.value(com.legend.values.PureDateLiteral.parse("2014-01-01"), at));
+        assertThrows(com.legend.error.NotImplementedException.class,
+                () -> PureValueText.value(com.legend.values.PureDateLiteral.parse("2014-01"), at));
+        assertThrows(com.legend.error.NotImplementedException.class, () -> PureValueText.value("2014-01-01", at));
     }
 
     /** A batch of one row of one cell. */

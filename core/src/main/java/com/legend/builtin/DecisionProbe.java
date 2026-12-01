@@ -70,7 +70,7 @@ public interface DecisionProbe {
 
 
     /** The installed probe, or null. The binding (META-INF/services) is a TEST-LANE
-     *  resource (//core:shadow_binding on the suites' libraries), never the product
+     *  resource (//test-runner:shadow_binding on the suites' libraries), never the product
      *  jar's: a planner build carries this interface and the Shadow class, never
      *  the binding, so its loader is empty. */
     @Nullable DecisionProbe INSTALLED = installed();
@@ -81,7 +81,7 @@ public interface DecisionProbe {
         }
         java.util.Iterator<DecisionProbe> provided = ServiceLoader.load(DecisionProbe.class).iterator();
         if (!provided.hasNext()) {
-            throw new IllegalStateException("LL_SHADOW set, no DecisionProbe bound (//core:shadow_binding)");
+            throw new IllegalStateException("LL_SHADOW set, no DecisionProbe bound (//test-runner:shadow_binding)");
         }
         return provided.next();
     }

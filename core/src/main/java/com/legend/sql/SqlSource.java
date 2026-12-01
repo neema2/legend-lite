@@ -135,8 +135,7 @@ public sealed interface SqlSource {
 
     /** A reference to a CTE the statement defines (leg 3.4 step 2: a planned
      * execute() frame every assert side reads) — NOT a base table: it has no
-     * physical row order of its own (no rowid; the scan-order pass re-exports
-     * the ordinals its definition threads), and no store to replace. */
+     * physical row order of its own (no rowid), and no store to replace. */
     record Cte(String name, String alias, List<OutputCol> outputs) implements SqlSource {
     }
 

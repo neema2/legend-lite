@@ -338,17 +338,20 @@ class FixtureAdjudicationTest {
         // (cd31b9f3) and the silent isDirectory-skip made this walk half-dead
         // (deep-audit #2); batch 7b (2026-09-11) moved the corpus harness and
         // the generators — and the Pure fixtures their tests embed — to spec
+        // + the test runner's, where the core's tests of it went (step 9's S5, 2026-11-30; InlineSnippets.trees)
         for (String module : new String[] {"core", "spec"}) {
-            String dir = module + "/src/test/java";
-            List<Path> files = ModuleFiles.under(dir);
-            if (files.isEmpty()) {
-                throw new IllegalStateException(module + " test tree missing: " + dir
-                        + " is not among the inputs");
+            for (String tree : InlineSnippets.trees(module)) {
+                String dir = tree + "/src/test/java";
+                List<Path> files = ModuleFiles.under(dir);
+                if (files.isEmpty()) {
+                    throw new IllegalStateException(tree + " test tree missing: " + dir
+                            + " is not among the inputs");
+                }
+                files.stream()
+                        .filter(f -> f.toString().endsWith(".java"))
+                        .filter(f -> !ModuleFiles.rel(dir, f).contains("/target/"))
+                        .forEach(out::add);
             }
-            files.stream()
-                    .filter(f -> f.toString().endsWith(".java"))
-                    .filter(f -> !ModuleFiles.rel(dir, f).contains("/target/"))
-                    .forEach(out::add);
         }
         return out;
     }

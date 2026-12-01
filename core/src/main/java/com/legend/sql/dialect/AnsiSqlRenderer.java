@@ -258,11 +258,11 @@ public abstract class AnsiSqlRenderer implements SqlDialect {
      *  dialect's pass list can leave the reads out. */
     protected final java.util.List<com.legend.sql.SqlRewriter> renderPasses() {
         java.util.List<com.legend.sql.SqlRewriter> ps = new java.util.ArrayList<>();
-        // the compatibility edge's spellings, expanded before every other pass (legend-pure's print form of a Float:
-        // phase D's D1.2, 2026-11-15); the product's dialects add none
-        ps.addAll(spellingPasses());
-        // a DateTime's texts (phase D's D1.2, 2026-11-15): the product's, a STRFTIME (the edge's spelling passes wrote
-        // legend-pure's node for it first, if any); legend-pure's, the judges' and the edge's, its composition
+        // (the compatibility edge's spelling passes, a hook run before every other pass: gone 2026-11-28, the edition
+        // program's step 8 -- its last pass, legend-engine's TDSNull, is a row of the doors' tables written at
+        // lowering, lowering.NamedRule.EMPTY_CELL_TEXT_AS_TDS_NULL; no dialect rewrites the tree for an audience)
+        // a DateTime's text (phase D's D1.2, 2026-11-15): the product's, a STRFTIME, at the compatibility edge too
+        // (until 2026-11-26 the edge's spelling passes rewrote the node to legend-pure's print form first)
         ps.add(new DateTimeText.Expansion());
         // the judges' canon of a timestamp, lite's spelling (census C5's step C, 2026-11-17)
         ps.add(new DateTimeCanonText.Expansion());
@@ -272,11 +272,8 @@ public abstract class AnsiSqlRenderer implements SqlDialect {
         ps.add(new CellTexts.Rest());
         // (TextForms.Product and PureOnlyText.Refusal: gone 2026-11-17 with B8 -- a list's text is the style's two-form
         // kind, and every text only legend-pure writes is refused at lowering)
-        // lite's canonical text of a Float (a message's; the edge's text of a Float too), expanded before every other
-        // pass unless this dialect spells it itself
-        if (!spellsFloatShortestText()) {
-            ps.add(new FloatShortestText.Expansion(readsLongTextOnce()));
-        }
+        // (FloatShortestText.Expansion: gone 2026-11-26, the edition program's step 8 -- legend-pure's print of a Float
+        // is Java's at a last step, at the edge; no SQL composes it)
         ps.addAll(passes());
         ps.add(new StoredReads(this::readsStored));
         return java.util.List.copyOf(ps);
@@ -287,33 +284,12 @@ public abstract class AnsiSqlRenderer implements SqlDialect {
         return v.toPlainString();
     }
 
-    /** Whether this dialect writes {@link com.legend.sql.SqlFn#FLOAT_SHORTEST_TEXT} itself; else it is expanded before every
-     *  other pass ({@link FloatShortestText.Expansion}) to the portable spelling over the double's text. */
-    protected boolean spellsFloatShortestText() {
-        return false;
-    }
-
-    /** Whether a composition that reads a value's text more than once reads the value and its text from a one-row
-     *  derived table, each written once (a dialect whose text of a value is a long expression and whose derived tables
-     *  read the row around them; renamed from bindsFloatPrint 2026-11-17, census B9: a generic size capability). */
-    protected boolean readsLongTextOnce() {
-        return false;
-    }
-
-    /** The passes the compatibility edge runs before every other ({@code com.legend.edge}: legend-pure's print form
-     *  of a Float, {@code FLOAT_SHORTEST_TEXT}, written for the product's {@code FLOAT_TO_TEXT}: phase D's D1.2, 2026-11-15).
-     *  The product's dialects run none: they write each node lite's own way. */
     /** {@inheritDoc} A raw statement AS WRITTEN (Phase 6's B4 (ii), 2026-11-17): a SPELLING arm -- the statement's
-     *  text, no decision -- so the compatibility edge's DuckDB and Postgres translate legend-engine's H2 text here. */
+     *  text, no decision -- so the tests' harness's DuckDB and Postgres translate legend-engine's H2 text here. */
     @SpellingArm
     @Override
     public String raw(String statement, @com.legend.base.Nullable String writtenFor) {
         return statement;
-    }
-
-    @SpellingArm
-    protected java.util.List<com.legend.sql.SqlRewriter> spellingPasses() {
-        return java.util.List.of();
     }
 
     /** Whether this dialect reads a column STORED as {@code t} other than as the database holds
@@ -889,6 +865,21 @@ public abstract class AnsiSqlRenderer implements SqlDialect {
     }
 
     /**
+     * A VALUE'S TEXT AS THE DATABASE WRITES IT ({@link SqlExpr.Reason#DATABASE_TEXT}): the plain cast to this
+     * database's text type, as legend-engine writes {@code cast(%s as varchar)} inside a store query. Final: a dialect
+     * that wrote its own text here (Snowflake's and BigQuery's formatted date-time, their Float text) would answer
+     * lite's text where legend-engine's door promises the database's (measured on the lanes, 2026-11-28:
+     * docs/records/edition-homework/step8/probe-engine-date-time-cast-on-a-lane.md).
+     */
+    protected final SqlWriter databaseText(SqlWriter writer, SqlExpr.Cast c) {
+        if (c.target() != com.legend.sql.SqlType.Scalar.VARCHAR) {
+            throw new IllegalStateException("a value's text as the database writes it is a cast to text, not to "
+                    + c.target());
+        }
+        return writer.append("CAST(").expr(c.value(), 0).append(" AS ").append(castTypeName(c.target())).append(")");
+    }
+
+    /**
      * THE FLOAT CARRIER (Phase 8, 2026-11-16, the edge program's §7): a Float carried as text that must read back as
      * the same double -- a carrier's cast, never a print (a print is the edge's, in Java). A database whose own cast of
      * a double to text reads back writes that cast (the default: DuckDB's and Postgres's, measured); a database whose
@@ -934,7 +925,7 @@ public abstract class AnsiSqlRenderer implements SqlDialect {
         return switch (c.fn()) {
             case ROUND, ROUND_HALF_UP, ROUND_RAW -> c.args().size() == 1
                     || (c.args().size() == 2 && c.args().get(1) instanceof SqlExpr.IntLit i && i.value() == 0);
-            case FLOOR, CEILING, FLOOR_RAW -> c.args().size() == 1;
+            case FLOOR, CEILING -> c.args().size() == 1;
             default -> false;
         };
     }
@@ -1081,6 +1072,7 @@ public abstract class AnsiSqlRenderer implements SqlDialect {
             case SqlExpr.Cast c -> c.target() instanceof com.legend.sql.SqlType.Tagged
                     ? writer.expr(c.value(), parentPrec)
                     : judgesAsHeld(c) ? writer.append("(").expr(c.value(), 0).append(")")
+                    : c.reason() == SqlExpr.Reason.DATABASE_TEXT ? databaseText(writer, c)
                     : carriesFloatAsText(c) ? exactFloatText(writer, c) : variantAwareCast(writer, c);
             case SqlExpr.FoldCall f -> foldCall(writer, f);
             case SqlExpr.JsonObject j -> jsonObject(writer, j);
@@ -1583,12 +1575,6 @@ public abstract class AnsiSqlRenderer implements SqlDialect {
                 + ": the lowering's bug");
     }
 
-    /** Lite's canonical text of a Float ({@code c} a {@link com.legend.sql.SqlFn#FLOAT_SHORTEST_TEXT} call): the portable decomposition
-     *  over the double's text (a dialect whose double text is long spells it once, its own way). */
-    protected final SqlWriter floatShortestTextByCast(SqlWriter writer, SqlExpr.Call c, int parentPrec) {
-        return writer.expr(FloatShortestText.of(c.args().get(0)), parentPrec);
-    }
-
     /** A call the base renderer's first passes expand or refuse ({@link com.legend.sql.SqlFn#DATETIME_TO_TEXT},
      *  {@link com.legend.sql.SqlFn#CELL_TEXT},
      *  {@link DateTimeText}, {@link CellTexts}): one reaching a dialect's arm is a renderer
@@ -1602,8 +1588,9 @@ public abstract class AnsiSqlRenderer implements SqlDialect {
      * D's D1.2, 2026-11-15): six decimals, the trailing zeros trimmed, a whole value keeping one ({@code 1.5},
      * {@code 2.0}, {@code 0.333333}; S311 amended by the user's ruling of 2026-11-23), NaN and the infinities by
      * name ({@code NaN}, {@code Infinity},
-     * {@code -Infinity}). Each dialect writes it in one format call (measured on each database: register S311); the
-     * compatibility edge writes legend-engine's in-query cast instead (edge/PurePrintForms). A function-call form: no
+     * {@code -Infinity}). Each dialect writes it in one format call (measured on each database: register S311); inside a
+     * store query at legend-engine's door a row of its table writes legend-engine's cast instead
+     * ({@code NamedRule.FLOAT_TEXT_BY_CAST}). A function-call form: no
      * parenthesis is needed.
      */
     @SpellingArm
@@ -3042,8 +3029,8 @@ public abstract class AnsiSqlRenderer implements SqlDialect {
     /** A Float literal of the DECIMAL kind: its plain digits, a DECIMAL of them, or an extreme magnitude in exponent
      *  form, a DOUBLE ({@link #plainFloat}, the numeric charter's Rule 1: the text every Float literal had before S20).
      *  The edge writes legend-engine's literal so; legend-engine writes an extreme one positionally too, which DuckDB
-     *  reads as a DECIMAL up to 38 digits (a pre-existing difference at |x| < 1e-6 and >= 1e15; under a toString the
-     *  edge writes legend-pure's print, edge.PurePrintForms). */
+     *  reads as a DECIMAL up to 38 digits (a pre-existing difference at |x| < 1e-6 and >= 1e15; a toString at a last
+     *  step is legend-pure's print, written in Java at the edge from the typed value). */
     protected String decimalFloatLiteral(double v) {
         return plainFloat(v);
     }

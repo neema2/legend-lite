@@ -94,7 +94,7 @@ import com.legend.compiler.spec.typed.TypedWrite;
  * DEEP_AUDIT_2026_08_21 caught the first draft's {@code default ->
  * false} whitelist missing {@code TypedLimit} (a working
  * {@code take(1)->toOne()} became a compile abort), the exact
- * blind-spot class the whitelist replaced. javac is now the referee: a
+ * blind-spot class the whitelist replaced. javac is now the arbiter: a
  * NEW node type refuses to compile until it is classified here.
  */
 final class CollectionLanes {
@@ -112,7 +112,6 @@ final class CollectionLanes {
             case TypedCFloat ignored -> true;
             case TypedCDecimal ignored -> true;
             case TypedCString ignored -> true;
-            case com.legend.compiler.spec.typed.TypedNullCell ignored -> true;   // an expected present null cell (C5 step C)
             case TypedCBoolean ignored -> true;
             case TypedCDate ignored -> true;
             case TypedCTime ignored -> true;
@@ -189,6 +188,11 @@ final class CollectionLanes {
             case TypedNavigate ignored -> false;
             case TypedTableReference ignored -> false;
             case TypedRawSqlRelation ignored -> false;
+            // a compatibility door's print is judged by the host judge from its operand's rows, never lowered: refused
+            // by name, as Lowerer.scalar refuses it (the final audit of part A, 2026-11-30, finding 6)
+            case com.legend.compiler.spec.typed.TypedPrinted printed -> throw new com.legend.error
+                    .NotImplementedException("a side a compatibility door took a print off is judged by the host judge"
+                    + " from its typed rows and is never lowered: it stands only as an assert's own side");
             case com.legend.compiler.spec.typed.TypedCatalogGrid ignored -> false;
             case com.legend.compiler.spec.typed.TypedFrameRef ignored -> false;
             // a relation read over a reloaded slice's rows (B2d.2): its source's lane

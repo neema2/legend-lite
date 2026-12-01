@@ -240,12 +240,12 @@ public class DuckDb extends AnsiSqlRenderer {
      *  setting: a test plan's target, whose session statements are not a product plan's, never shares an in-memory
      *  database with one. */
     @Override
-    public java.util.List<String> testSessionSetup() {
+    public java.util.List<String> repeatableSessionSetup() {
         return java.util.List.of("SET threads TO 1");
     }
 
     /** An effect segment runs as one transaction: DuckDB's DDL is transactional, so a
-     *  failing statement applies nothing and the referee's ledger records nothing
+     *  failing statement applies nothing and the SQL-text replay's ledger records nothing
      *  (homework §19). */
     @Override
     public String script(java.util.List<String> statements) {
@@ -624,7 +624,6 @@ public class DuckDb extends AnsiSqlRenderer {
             case ERROR -> raiseEnvelope(writer, c.args(), "error");
             case DECIMAL_TO_TEXT -> writer.expr(varcharCast(c.args().get(0)), parentPrec);
             case BOOL_TO_TEXT -> castAs(writer, c.args().get(0), "VARCHAR");
-            case FLOAT_SHORTEST_TEXT -> floatShortestTextByCast(writer, c, parentPrec);
             case FLOAT_TO_TEXT -> floatToText(writer, c.args().get(0));
             // a Float's full-precision text: DuckDB's own cast (its shortest digits, which read back)
             case FLOAT_FULL_TEXT -> castAs(writer, c.args().get(0), "VARCHAR");
@@ -728,7 +727,6 @@ public class DuckDb extends AnsiSqlRenderer {
             case LIST_LENGTH -> writer.function("len", c.args());
             case STRFTIME -> strftime(writer, c.args());
             case STRPTIME -> writer.function("strptime", c.args());
-            case FLOOR_RAW -> writer.function("floor", c.args());
             case JSON_TYPE -> writer.function("json_type", c.args());
             case JSON_ARRAY_LENGTH -> writer.function("json_array_length", c.args());
             case JSON_PRETTY -> writer.function("json_pretty", c.args());
@@ -762,23 +760,13 @@ public class DuckDb extends AnsiSqlRenderer {
         return dateTruncDateGrained(writer, c.args(), spelled);
     }
 
-    /** The passes that make an implicit scan order explicit, where {@link #passes} runs them: none in the product (a
-     *  statement carries no order it did not ask for, the user's ruling of 2026-09-20); the compatibility edge's DuckDB
-     *  supplies legend-engine's ({@code edge.StableScanOrder}, the corpus replay's; W6, 2026-11-16). A spelling arm: the
-     *  order it adds is legend-engine's text of a statement the product leaves unordered, decided by no plan. */
-    @SpellingArm
-    protected java.util.List<com.legend.sql.SqlRewriter> scanOrderPasses() {
-        return java.util.List.of();
-    }
-
     @Override
     protected java.util.List<com.legend.sql.SqlRewriter> passes() {
         // carrier strategies FIRST (base contract), then this dialect's
         // structural rewrites
-        // the engine's scan order (edge.StableScanOrder) is ENGINE-CORPUS-COMPAT ONLY (user ruling, 2026-08-29): the
-        // engine's own tests assert positionally while relying on H2's implicit scan order -- replaying them on DuckDB
-        // needs the order made explicit. The product stays order-honest (no sort demanded = no order guaranteed); the
-        // compatibility edge's DuckDB supplies it, the corpus runner opting in (scanOrderPasses; W6, 2026-11-16).
+        // (a statement carries no order it did not ask for, on every road: the corpus replay compares DuckDB's own
+        // order since the imitation of H2's scan order the tests' harness once added here was deleted, 2026-11-30, step
+        // 8's part B's B9, carried by step 9)
         java.util.List<com.legend.sql.SqlRewriter> ps =
                 new java.util.ArrayList<>(java.util.List.of(
                         new CarrierStrategies(CAPS),
@@ -795,9 +783,6 @@ public class DuckDb extends AnsiSqlRenderer {
         // a chain of levels laid out again, each value once at its lowest level: two words' identical windows one
         // (SelectLayers, 2026-11-04, #169)
         ps.add(new SelectLayers(java.util.function.UnaryOperator.identity()));
-        // the scan-order passes the compatibility edge supplies (legend-engine's corpus replay; W6, 2026-11-16): none in
-        // the product, which carries no order it did not ask for
-        ps.addAll(scanOrderPasses());
         // last of this dialect's passes (StoredReads follows), on the statement root only: a stored Variant
         // column leaving through a star is read as JSON (docs/VARIANT_STORAGE_CENSUS_2026_09_27.md, the 2026-10-12
         // addendum)
@@ -1470,7 +1455,7 @@ public class DuckDb extends AnsiSqlRenderer {
      *  verdict statement it rejects inside a transaction cannot fall back to the verdicts' own wrappers -- a named
      *  limit (M3a counted 0 such rejections in the corpora). */
     @Override
-    public @com.legend.base.Nullable VerdictSavepoint verdictSavepoint() {
+    public @com.legend.base.Nullable Savepoint failureSavepoint() {
         return null;
     }
 
@@ -1524,13 +1509,16 @@ public class DuckDb extends AnsiSqlRenderer {
         return true;
     }
 
-    /** {@inheritDoc} {@code printf}'s six decimals, trimmed; its {@code nan} and {@code inf} by Pure's names (measured on 1.5, 2026-11-15). */
+    /** {@inheritDoc} {@code printf}'s six decimals, trimmed; its {@code nan} and {@code inf} by Pure's names (measured on 1.5, 2026-11-15).
+     *  A NaN has no sign in Pure, but {@code printf} writes the one its bits carry, and 0/0 sets it on x86 and not on
+     *  ARM: {@code -nan} and {@code nan} are both {@code NaN}, so the text is the same on every machine (the edge cases'
+     *  net on macOS, 2026-11-30, G10; the user's word for the nine characters a site, "Approve both"). */
     @Override
     @SpellingArm
     protected SqlWriter floatToText(SqlWriter writer, SqlExpr x) {
-        writer.append("replace(replace(");
+        writer.append("replace(regexp_replace(");
         trimmedSix(writer, "rtrim", w -> w.append("printf('%.6f', ").expr(asDouble(x), 0).append(")"));
-        return writer.append(", 'nan', 'NaN'), 'inf', 'Infinity')");
+        return writer.append(", '-?nan', 'NaN'), 'inf', 'Infinity')");
     }
 
 }
