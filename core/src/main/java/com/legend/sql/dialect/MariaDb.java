@@ -439,7 +439,8 @@ public class MariaDb extends AnsiSqlRenderer {
 
     /**
      * {@code s} with each {@code ROW_NUMBER() OVER ()} -- a numbering by arrival, no partition and no order -- over a
-     * list it reads as a derived table numbered by the list's positions: over an explosion marker by its positions'
+     * list it reads as a derived table (where it stands, or as a join's left: the batch's later sides read the first
+     * side's count beside it) numbered by the list's positions: over an explosion marker by its positions'
      * {@code key} (JSON_TABLE's {@code FOR ORDINALITY}, which {@link #source} writes the marker as), and over a literal
      * list's UNION ALL of one-row branches ({@code CarrierStrategies}' literal explode) by a position each branch
      * carries. MariaDB's window sorts its input with a filesort that keeps no arrival order: numbered by arrival, a
@@ -448,7 +449,11 @@ public class MariaDb extends AnsiSqlRenderer {
      * planner's batch, {@code testplan.HostSideBatch}). {@code s} itself where it holds no such numbering.
      */
     private static SqlSelect numberedByPosition(SqlSelect s) {
-        if (!(s.from() instanceof SqlSource.Subselect sub) || s.projections().stream().noneMatch(
+        // the list read where it stands, or as the left of a join (the batch's later sides: the list CROSS JOIN its
+        // count of the first side's rows)
+        SqlSource.Join join = s.from() instanceof SqlSource.Join j && j.left() instanceof SqlSource.Subselect ? j : null;
+        SqlSource read = join != null ? join.left() : s.from();
+        if (!(read instanceof SqlSource.Subselect sub) || s.projections().stream().noneMatch(
                 p -> arrivalNumber(p.expr()))) {
             return s;
         }
@@ -480,7 +485,8 @@ public class MariaDb extends AnsiSqlRenderer {
             ps.add(arrivalNumber(p.expr()) ? new SqlSelect.Projection(new SqlExpr.WindowCall(
                     ((SqlExpr.WindowCall) p.expr()).fn(), List.of(), List.of(by), null), p.alias(), p.out()) : p);
         }
-        return s.withFrom(from).withProjections(ps);
+        return s.withFrom(join != null ? new SqlSource.Join(from, join.right(), join.kind(), join.on()) : from)
+                .withProjections(ps);
     }
 
     /** A literal list's branch's position, a column of its own (never a Pure name). */

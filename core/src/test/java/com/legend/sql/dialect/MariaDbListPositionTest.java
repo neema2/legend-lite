@@ -47,4 +47,26 @@ class MariaDbListPositionTest {
         assertTrue(sql.contains("__lpos"), sql);
         assertFalse(sql.contains("OVER ()"), sql);
     }
+
+    /** The batch's later sides read their list as a join's left, beside the first side's count: numbered so too. */
+    @Test
+    void aListReadAsAJoinsLeftIsNumberedByItsBranchOrder() {
+        SqlUnion list = new SqlUnion(List.of(one(1), one(2), one(3)), true, List.of(VALUE));
+        OutputCol nOut = new OutputCol("__n", SqlType.Scalar.BIGINT, false);
+        SqlSelect count = new SqlSelect(List.of(new SqlSelect.Projection(new SqlExpr.IntLit(3), "__n", nOut)), false,
+                new SqlSource.Dual(), null, List.of(), null, null, List.of(), null, null, List.of(nOut));
+        SqlSource from = new SqlSource.Join(new SqlSource.Subselect(list, "__b", null),
+                new SqlSource.Subselect(count, "__g0", null), SqlSource.Join.Kind.CROSS, null);
+        SqlExpr rn = new SqlExpr.WindowCall(new SqlAgg.RankingFn(SqlAgg.Fn.ROW_NUMBER, List.of()), List.of(),
+                List.of(), null);
+        OutputCol rnOut = new OutputCol("__rn", SqlType.Scalar.BIGINT, false);
+        SqlSelect numbered = new SqlSelect(List.of(
+                new SqlSelect.Projection(SqlExpr.Column.derived("__b", "value"), "value", VALUE),
+                new SqlSelect.Projection(rn, "__rn", rnOut)), false, from, null, List.of(), null, null, List.of(),
+                null, null, List.of(VALUE, rnOut));
+        String sql = new MariaDb().render(numbered);
+        assertTrue(sql.contains("ROW_NUMBER() OVER (ORDER BY") && sql.contains("__lpos"), sql);
+        assertTrue(sql.contains("CROSS JOIN"), sql);
+        assertFalse(sql.contains("OVER ()"), sql);
+    }
 }
