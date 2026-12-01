@@ -64,7 +64,7 @@ class ParkedWorkLedgerTest {
             // 2026-10-18, the plan path program's step 1b (docs/PLAN_PATH_PROGRAM_2026_10_17.md §3): MirJson.readQuery rebuilds a WITH from the plan's JSON (the typed tree read
             // back), no common-subexpression pass; PARK-2 stays parked
             Map.entry("PARK-2 union common-subexpression pass (construction)",
-                    new Anchor("new SqlWith\\(", List.of("MirJson.java", "SqlWith.java", "VerdictSql.java"))),
+                    new Anchor("new SqlWith\\(", List.of("MirJson.java", "SqlWith.java"))),
             // PARK-3: the relational toString renders as the DATABASE's cast
             // in the engine; ours passes through to pure's ISO form. The
             // obvious arm collapses multiplicity (it LOST a corpus row), so
@@ -203,6 +203,12 @@ class ParkedWorkLedgerTest {
     private record Anchor(String pattern, List<String> files) {
     }
 
+    /** A row's anchor files, as this run reads them: the core's (compatibility's guard target adds the test planner's
+     *  verdict statements to PARK-2's: SystemParkedWorkLedgerTest, step 9's S6, count 8, 2026-11-30). */
+    List<String> anchorFiles(String row, List<String> files) {
+        return files;
+    }
+
     @Test
     @DisplayName("every parked row's anchor still holds (docs/PARKED_WORK_LEDGER.md)")
     void parkedRowsStillHold() throws IOException {
@@ -217,7 +223,7 @@ class ParkedWorkLedgerTest {
                 }
             }
             java.util.Collections.sort(found);
-            List<String> expected = anchor.files().stream().sorted().toList();
+            List<String> expected = anchorFiles(row.getKey(), anchor.files()).stream().sorted().toList();
             assertEquals(expected, found, () -> "PARKED WORK CHANGED — " + row.getKey()
                     + ": the anchor /" + anchor.pattern() + "/ no longer sits in exactly "
                     + expected + ". If you CLOSED this item, delete its row here and in"
@@ -228,7 +234,7 @@ class ParkedWorkLedgerTest {
     }
 
     private static List<Path> mainSources() throws IOException {
-        try (Stream<Path> s = SourceFiles.under("core/src/main/java").stream()) {
+        try (Stream<Path> s = SourceFiles.underWithMoved("core/src/main/java").stream()) {
             List<Path> out = s.filter(p -> p.toString().endsWith(".java")).toList();
             GuardCoverage.assertFloor("ParkedWorkLedgerTest", out.size(), 490);
             return out;

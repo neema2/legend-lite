@@ -50,17 +50,8 @@ class RelationToOneGuardTest {
         assertTrue(String.valueOf(e.getMessage()).contains("Cannot cast a collection of size "
                 + com.legend.result.RaiseWords.COMPUTED + " to multiplicity [1]"), query + " (size " + size + "): "
                 + e.getMessage());
-        // the size, a row count only the database knows, prints <computed> in the edge's words, its formatter's after
-        // the run (stage B's B1, 2026-11-20; D1, register S389): until B1 the edge's SQL wrote the count (the D part 1
-        // audit's S5, 2026-11-15)
-        Exception edge;
-        try (Connection edgeSession = backend.open(com.legend.edge.PureText.UPSTREAM)) {   // the edge's database (the audit's J22)
-            edge = assertThrows(Exception.class, () -> com.legend.testing.EdgeProgram.last(model, query,
-                    StorelessRuntime.RUNTIME, edgeSession, com.legend.testing.EdgeProgram.upstream()), query);
-        }
-        String words = com.legend.edge.PureMessages.compile(edge);
-        assertTrue(words.contains("Cannot cast a collection of size " + com.legend.result.RaiseWords.COMPUTED + " to"),
-                query + " (size " + size + ") at the edge: " + words);
+        // (the same query's size in the edge's words, after the run: RelationToOneGuardEdgeTest, compatibility/test-runner,
+        // which runs it as a test body at the edge's door -- step 9, 2026-11-30)
     }
 
     @Test

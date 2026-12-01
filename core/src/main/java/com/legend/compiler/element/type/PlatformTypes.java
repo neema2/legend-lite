@@ -39,7 +39,7 @@ public final class PlatformTypes {
 
 
     // (TDS_NULL_CELL, legend-pure's "TDSNull" sentinel: gone 2026-11-17, census C5's step C, C-2 -- an expected
-    // present null cell is typed, TypedNullCell, its wire value lite's SqlExpr.NULL_CELL_WIRE)
+    // present null cell is a String literal of lite's marker, SqlExpr.NULL_CELL_WIRE: its own node until step 9, 2026-11-30)
 
     /** The TDS null-cell CLASS (engine tds.pure:127) — {@code ^TDSNull()}
      * types as an instance of it, stamped [1] (a VALUE, never an empty). */

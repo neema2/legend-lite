@@ -47,7 +47,7 @@ import java.util.List;
  *
  * <p>Applied at the DOOR that lifted the print ({@code PrintedRelations.Side.answer}, {@code Lifted.answer}), from
  * the text the writer handed it; never by a result writer, which writes and computes nothing (the independent audit
- * of slice 2, 2026-11-26; {@code ArchitectureTest.noWriterDependsOnAPrintsTail}). At legend-pure's doors alone
+ * of slice 2, 2026-11-26; {@code SystemArchitectureTest.noWriterDependsOnAPrintsTail}). At legend-pure's doors alone
  * for every member but {@code replace}: legend-engine's door lifts a relation's print with its replaces, as before
  * the set grew, since what legend-engine itself answers for another member after a relation's print has not been
  * asked of it ({@code PrintedRelations.lift}).

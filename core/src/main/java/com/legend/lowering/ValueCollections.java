@@ -27,7 +27,7 @@ import java.util.List;
  * {@code $result.values.rows.values}). Pure SQL-IR construction; the
  * Lowerer supplies the lowered relation and the enclosing-scope channel.
  */
-final class ValueCollections {
+public final class ValueCollections {
 
     private ValueCollections() {
     }
@@ -100,7 +100,7 @@ final class ValueCollections {
      * equality compares channel arrays: lambda-free, every database. Null where a column's kind has no channel (a
      * class; the caller keeps the variant lane).
      */
-    static SqlExpr.@com.legend.base.Nullable TaggedList rowMajorTaggedList(SqlSelect rel, Type.RelationType rt,
+    public static SqlExpr.@com.legend.base.Nullable TaggedList rowMajorTaggedList(SqlSelect rel, Type.RelationType rt,
             java.util.function.Supplier<String> alias) {
         int w = rt.columns().size();
         List<SqlType.Tagged.Slot> channels = new ArrayList<>();

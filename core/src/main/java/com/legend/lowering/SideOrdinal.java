@@ -37,11 +37,14 @@ import java.util.List;
  * re-parses a derived table's text for each plan it weighs, and a wrapper per grid side took the corpus's
  * columnValueDifferenceTest from 2,164 MB to 3,593 MB of heap in H2's database pass, the pass from under its 4 GB to
  * out of it (an OutOfMemoryError in H2's tokenizer, measured 2026-10-21).
+ *
+ * <p>Public since step 9's S10 (2026-11-30): its ordinal column and {@link #defined} are read by the test runner's host
+ * side batch ({@code testplan.HostSideBatch}, the lowering's until then); the rest stays the lowering's.
  */
-final class SideOrdinal {
+public final class SideOrdinal {
 
     /** The ordinal's column. */
-    static final String ORD = "__ord";
+    public static final String ORD = "__ord";
 
     private static final OutputCol ORD_OUT = new OutputCol(ORD, SqlType.Scalar.BIGINT, false);
 
@@ -49,7 +52,7 @@ final class SideOrdinal {
     }
 
     /** {@code q} with its rows' ordinal as its last output. */
-    static SqlQuery withOrdinal(SqlQuery q) {
+    public static SqlQuery withOrdinal(SqlQuery q) {
         SqlQuery defined = defined(q);
         if (defined != null) {
             return defined;
@@ -61,7 +64,7 @@ final class SideOrdinal {
     }
 
     /** {@code q} with the ordinal its plan defines, or null where it defines none. */
-    static @com.legend.base.Nullable SqlQuery defined(SqlQuery q) {
+    public static @com.legend.base.Nullable SqlQuery defined(SqlQuery q) {
         if (q.outputs().stream().anyMatch(o -> o.name().equals(ORD))) {
             // numbered already (a side's plan its reader numbered): its ordinal kept, never a second one beside it (the
             // audit of 3f2fe452's fixes: H2 refuses the duplicate column)
@@ -146,7 +149,7 @@ final class SideOrdinal {
      * union's order is not defined (a branch that carries no ordinal: the database judge's order is the database's
      * there too).
      */
-    static SqlQuery inBranchOrder(SqlQuery q) {
+    public static SqlQuery inBranchOrder(SqlQuery q) {
         if (!unionUnderPassThrough(q)
                 || q.outputs().stream().anyMatch(o -> ORD.equals(o.name()) || BRANCH.equals(o.name()))) {
             // no union, or a side that already carries an ordinal (numbered where its plan defined one)

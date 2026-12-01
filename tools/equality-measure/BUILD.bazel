@@ -1,5 +1,5 @@
 # The equality measure's files a test reads (tools/equality-measure/README.md): the position matrix's two models and
-# its pinned result, //core:equality_positions_pin_test's data (step 6B's slice 2, 2026-11-28).
+# its pinned result, //test-runner:equality_positions_pin_test's data (step 6B's slice 2, 2026-11-28).
 load("//tools/guards:defs.bzl", "guards_package")
 
 exports_files(
@@ -8,7 +8,7 @@ exports_files(
         "positions-model.txt",
         "positions-store-model.txt",
     ],
-    visibility = ["//core:__pkg__"],
+    visibility = ["//core:__pkg__", "//test-runner:__pkg__"],
 )
 
 guards_package()

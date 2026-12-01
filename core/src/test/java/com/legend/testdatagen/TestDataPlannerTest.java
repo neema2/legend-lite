@@ -137,7 +137,7 @@ class TestDataPlannerTest {
                         LitePrinting.INSTANCE));
         assertEquals("test data generation: the table PERSON is given row identifiers more than once", e.getMessage());
         assertEquals("PERSON", e.table());
-        assertEquals(com.legend.testexecutionplan.Failure.Kind.ASSERT_FAILED, e.failureKind());
+        assertTrue(e instanceof com.legend.error.RecordedAsAFailedAssert);
         assertEquals("Multiple table row identifiers passed for the table: PERSON",
                 com.legend.edge.PureMessages.compile(e));
     }
@@ -764,7 +764,7 @@ class TestDataPlannerTest {
         assertEquals(null, root.view());
         assertEquals(List.of("ID"), root.keys().stream().map(com.legend.model.DatabaseDefinition.ColumnDefinition::name)
                 .toList());
-        assertEquals(com.legend.testexecutionplan.Failure.Kind.ASSERT_FAILED, root.failureKind());
+        assertTrue(root instanceof com.legend.error.RecordedAsAFailedAssert);
         assertEquals("Row Identifers should be provided for the root table: t::DB.ORDERS [ID:INT]\nExample:\n"
                 + "  meta::relational::testDataGeneration::createTableRowIdentifiers(t::DB, 'default', 'ORDERS', [\n\n"
                 + "  ])\n", com.legend.edge.PureMessages.compile(root));

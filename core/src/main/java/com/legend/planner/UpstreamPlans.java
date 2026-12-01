@@ -16,7 +16,7 @@ import java.util.List;
  * {@code toDDL} statement's, the node model behind a {@code $plan} handle's rows, an execute's activity SQL. All of it is
  * compatibility, so the compatibility edge implements it ({@code com.legend.edge}) and the product's style refuses it by
  * name ({@code PlanStyle.facet}); the planner names none of upstream's text. A declared kind of the closed list
- * ({@code testplan.PlanStyleFacets.KINDS}). A hook of signatures only (the terminal-hook criteria, 2026-11-17): the
+ * ({@code edge.PlanStyleFacets.KINDS}). A hook of signatures only (the terminal-hook criteria, 2026-11-17): the
  * plan-text natives' routine table that asks it is the planner's, {@link PlanTextRoutines}, holding no text and no logic
  * of upstream's (the dispatch and the unformatted form's strip are the edge's).
  */

@@ -42,7 +42,7 @@ class PlanMakerDuckDbTest {
     void aTestPlansSessionRunsSingleThreaded_aProductPlansDoesNot() {
         var dialect = com.legend.database.Databases.dialect(DUCKDB);
         var database = new ExecutionPlan.Database.Platform(ConnectionPlans.type(DUCKDB), null);
-        assertEquals(List.of("SET TimeZone='UTC'", "SET threads TO 1"), Targets.forTest(database, dialect).session());
+        assertEquals(List.of("SET TimeZone='UTC'", "SET threads TO 1"), Targets.repeatable(database, dialect).session());
         assertEquals(List.of("SET TimeZone='UTC'"), Targets.of(database, dialect).session());
     }
 
@@ -59,8 +59,8 @@ class PlanMakerDuckDbTest {
         var memory = new ExecutionPlan.Database.Declared(new com.legend.executionplan.Connection("t::Memory", null, type,
                 new com.legend.executionplan.ConnectionSpecification.InMemory(),
                 new com.legend.executionplan.AuthenticationSpec.NoAuth()), null);
-        assertEquals(List.of("SET TimeZone='UTC'"), Targets.forTest(file, dialect).session());
-        assertEquals(List.of("SET TimeZone='UTC'", "SET threads TO 1"), Targets.forTest(memory, dialect).session());
+        assertEquals(List.of("SET TimeZone='UTC'"), Targets.repeatable(file, dialect).session());
+        assertEquals(List.of("SET TimeZone='UTC'", "SET threads TO 1"), Targets.repeatable(memory, dialect).session());
     }
 
     /** DuckDB binds a parameter typed by its value bare, as the database types the value (H2 casts it to a type hole:

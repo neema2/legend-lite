@@ -51,7 +51,7 @@ import java.util.stream.Stream;
  *     (the engine's grouping), the package's setups run THROUGH THE
  *     PLATFORM once per session, every raw SQL a body executes recorded
  *     for the referee (the platform's {@link
- *     com.legend.edge.RawSqlBoundary} ledger); a test that carries
+ *     com.legend.compat.RawSqlBoundary} ledger); a test that carries
  *     its own inline data runs on a private workspace;</li>
  * <li><b>run + judge</b> — the PRODUCT's test runner ({@link PureTestRunner},
  *     upstream boundary batch 7a): sessions, setups, the body through the ONE
@@ -325,7 +325,7 @@ public final class MinimalCorpus {
                 ValueSpecification resolved = Compiler.resolveQuery(
                         List.of(new AppliedFunction(f.qualifiedName(), List.of())),
                         new ImportScope(List.of()), ctx);
-                if (Compiler.hasStatementEffects(resolved, ctx)) {
+                if (com.legend.testdoor.TestExecution.statementEffects(resolved, ctx)) {
                     sharedSetups.add(f.qualifiedName());
                     sharedSetupPrograms.put(f.qualifiedName(), resolved);
                 }
@@ -346,7 +346,7 @@ public final class MinimalCorpus {
                 discovery.setupsByPackage(), new CorpusObserver(),
                 // the judge mode alone: the style is the audience's (B3 step 2b, 2026-11-24 -- a style set here was
                 // dropped by judgedAs, which keeps the judge mode alone: the review of step 2's M1)
-                com.legend.ExecuteOptions.NONE.withJudgeMode(judgeMode));
+                com.legend.testdoor.ExecuteOptions.NONE.withJudgeMode(judgeMode));
         sharedSetupPrograms.forEach(runner::registerSetup);
     }
 
@@ -495,7 +495,7 @@ public final class MinimalCorpus {
      *  beside it. No lane since 2026-11-05: the referee is legend-engine's H2 (2.1.214), loaded apart from lite's, so
      *  the H2 lane's goldens replay on a mirror as every lane's. */
     static boolean refereeLane() {
-        return BACKEND == TestBackends.referee();
+        return BACKEND == com.legend.testbackend.RefereeBackend.instance();
     }
 
     public void endSession() {
@@ -536,10 +536,10 @@ public final class MinimalCorpus {
         private @com.legend.base.Nullable Connection mirrorConn;
         /** The session's non-query statements so far — the referee's seed
          * ledger prefix for every later test of the session. */
-        private final List<com.legend.edge.RawLedger.Raw> seedLedger = new ArrayList<>();
-        private @com.legend.base.Nullable com.legend.edge.RawLedger.Recorder recorder;
+        private final List<com.legend.compat.RawLedger.Raw> seedLedger = new ArrayList<>();
+        private @com.legend.base.Nullable com.legend.compat.RawLedger.Recorder recorder;
         private @com.legend.base.Nullable com.legend.harness.ReplayReferee referee;
-        private com.legend.edge.RawLedger.Recorder.@com.legend.base.Nullable Mark mark;
+        private com.legend.compat.RawLedger.Recorder.@com.legend.base.Nullable Mark mark;
         private @com.legend.base.Nullable String currentTest;
 
         @Override
@@ -562,7 +562,7 @@ public final class MinimalCorpus {
             // own lane the session IS the referee's engine and needs no mirror
             if (!refereeLane() && com.legend.harness.RefereeVerify.ready()) {
                 try {
-                    mirrorConn = TestBackends.referee().openReferee("c2Mirror" + MIRROR_IDS.getAndIncrement());
+                    mirrorConn = com.legend.testbackend.RefereeBackend.instance().openReferee("c2Mirror" + MIRROR_IDS.getAndIncrement());
                 } catch (SQLException e) {
                     throw new com.legend.error.DataError(String.valueOf(e.getMessage()), e);
                 }
@@ -596,11 +596,11 @@ public final class MinimalCorpus {
         public com.legend.test.Audience audience(PureTests.TestCase t) {
             return new com.legend.test.Audience() {
                 @Override
-                public com.legend.ExecuteOptions options(boolean shared) {
+                public com.legend.testdoor.ExecuteOptions options(boolean shared) {
                     // the raw-SQL ledger of THIS test (Phase 2b): the session's seed
                     // prefix, then everything the setups and the body execute; the
                     // executor appends through the options, the referee reads it
-                    recorder = new com.legend.edge.RawLedger.Recorder(
+                    recorder = new com.legend.compat.RawLedger.Recorder(
                             shared ? seedLedger : List.of());
                     referee = new com.legend.harness.ReplayReferee(recorder);
                     // the test resources ride the same options as a store (data: docs/DATA_IN_THE_PLAN_2026_11_09.md
@@ -609,17 +609,19 @@ public final class MinimalCorpus {
                     // read (B2b)
                     com.legend.executionplan.DataStores stores = com.legend.executionplan.DataStores.resources(
                             Corpus.RELATIONAL.getParent().getParent());
-                    return com.legend.ExecuteOptions.recording(new com.legend.edge.CompatEdge(recorder, stores), stores)
+                    return com.legend.testdoor.ExecuteOptions.recording(new com.legend.compat.CompatEdge(recorder, stores), stores)
                             // legend-engine's texts, spelled by the edge (phase D's D1.0); legend-engine's own
                             // tests' style since the edition program's step 3 (2026-11-26): the queries a test's
-                            // execute()s run get legend-engine's meaning, the test's own code Pure's
-                            .withStyle(com.legend.edge.PureText.ENGINE_TESTS);
+                            // execute()s run get legend-engine's meaning, the test's own code Pure's; in the tests'
+                            // harness's dialects since the edition program's step 9, slice 2 (2026-11-26): the lane's
+                            // H2 text translated and its scan order are the harness's, no longer the edge's
+                            .withStyle(com.legend.compat.HarnessText.ENGINE_TESTS);
                 }
 
                 @Override
                 public com.legend.testexec.EdgeRun edgeRun() {
                     // the corpus's appeals heard at the edge, decided by its referee (census C2, 2026-11-17)
-                    return com.legend.edge.AppealRun.with(referee);
+                    return com.legend.compat.AppealRun.with(referee);
                 }
 
                 @Override
@@ -627,7 +629,7 @@ public final class MinimalCorpus {
                     // legend-engine's tests read as its runner reads them: the edge's test-body door (B3 step 2), and
                     // each print that is an assert's argument taken off (the print rule, 2026-11-28: the side's own
                     // statement fetches its rows and the edge prints them where the judge is handed them)
-                    return com.legend.edge.UpstreamPrints.marked(com.legend.edge.UpstreamTestBodies.admitted(typed));
+                    return com.legend.compat.UpstreamPrints.marked(com.legend.compat.UpstreamTestBodies.admitted(typed));
                 }
             };
         }
@@ -669,7 +671,7 @@ public final class MinimalCorpus {
         }
 
         @Override
-        public void bodyFinished(PureTests.TestCase t, boolean shared, com.legend.ExecuteOptions options) {
+        public void bodyFinished(PureTests.TestCase t, boolean shared, com.legend.testdoor.ExecuteOptions options) {
             if (shared && recorder != null) {
                 seedLedger.clear();
                 for (var stmt : recorder.entries()) {
@@ -692,7 +694,7 @@ public final class MinimalCorpus {
 
     /** Run one test through the product's runner and score it for the rosters
      *  (the strength ladder is read off the runner's verdict log). */
-    /** The body's shape letters ({@link com.legend.planner.ProgramFacts#shape()}) of a test this
+    /** The body's shape letters ({@link com.legend.testplan.ProgramFacts#shape()}) of a test this
      * corpus ran — the block-compiler homework's census. */
     public @com.legend.base.Nullable String bodyShape(String fqn) {
         return runner.bodyShape(fqn);

@@ -240,12 +240,12 @@ public class DuckDb extends AnsiSqlRenderer {
      *  setting: a test plan's target, whose session statements are not a product plan's, never shares an in-memory
      *  database with one. */
     @Override
-    public java.util.List<String> testSessionSetup() {
+    public java.util.List<String> repeatableSessionSetup() {
         return java.util.List.of("SET threads TO 1");
     }
 
     /** An effect segment runs as one transaction: DuckDB's DDL is transactional, so a
-     *  failing statement applies nothing and the referee's ledger records nothing
+     *  failing statement applies nothing and the SQL-text replay's ledger records nothing
      *  (homework §19). */
     @Override
     public String script(java.util.List<String> statements) {
@@ -765,7 +765,8 @@ public class DuckDb extends AnsiSqlRenderer {
         // carrier strategies FIRST (base contract), then this dialect's
         // structural rewrites
         // (a statement carries no order it did not ask for, on every road: the corpus replay compares DuckDB's own
-        // order since the imitation of H2's scan order it once added here was deleted, 2026-11-30, part B's B9)
+        // order since the imitation of H2's scan order the tests' harness once added here was deleted, 2026-11-30, step
+        // 8's part B's B9, carried by step 9)
         java.util.List<com.legend.sql.SqlRewriter> ps =
                 new java.util.ArrayList<>(java.util.List.of(
                         new CarrierStrategies(CAPS),
@@ -1454,7 +1455,7 @@ public class DuckDb extends AnsiSqlRenderer {
      *  verdict statement it rejects inside a transaction cannot fall back to the verdicts' own wrappers -- a named
      *  limit (M3a counted 0 such rejections in the corpora). */
     @Override
-    public @com.legend.base.Nullable VerdictSavepoint verdictSavepoint() {
+    public @com.legend.base.Nullable Savepoint failureSavepoint() {
         return null;
     }
 

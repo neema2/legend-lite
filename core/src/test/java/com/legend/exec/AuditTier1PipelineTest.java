@@ -4,7 +4,6 @@
 package com.legend.exec;
 
 import com.legend.testing.Lean;
-import com.legend.testing.Program;
 import com.legend.database.Databases;
 import com.legend.testbackend.TestBackends;
 import com.legend.testbackend.StorelessRuntime;
@@ -35,6 +34,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * declared lower bound (NULL cells dropped, rows missing) is a LOUD
  * defect, never a quiet count.
  */
+// step 9's S4 (2026-11-30): the tests that read an executeInDb grid's cells are AuditTier1PipelineProgramTest's, on the test runner's list
 class AuditTier1PipelineTest {
 
     private static final String CONN_LET =
@@ -54,35 +54,13 @@ class AuditTier1PipelineTest {
     }
 
     @Test
-    @DisplayName("B: a NULL grid cell through ->toString() is EMPTY, not the text \"null\"")
-    void nullCellToStringIsEmpty() throws Exception {
-        Lean.Result r = Program.last(StorelessRuntime.with("", Databases.PLATFORM), CONN_LET
-                + "meta::relational::metamodel::execute::executeInDb("
-                + "'select null as X', $c, 0, 1000)"
-                + ".rows->at(0).value('X')->toString();}", StorelessRuntime.RUNTIME, conn);
-        Object v = r.value();
-        assertNull(v, "String.valueOf(null) used to fabricate the text"
-                + " \"null\" here — a NULL cell is a pure EMPTY");
-    }
-
-    @Test
-    @DisplayName("B control: a real cell through ->toString() still reads its text")
-    void realCellToStringReads() throws Exception {
-        Lean.Result r = Program.last(StorelessRuntime.with("", Databases.PLATFORM), CONN_LET
-                + "meta::relational::metamodel::execute::executeInDb("
-                + "'select \\'hi\\' as X', $c, 0, 1000)"
-                + ".rows->at(0).value('X')->toString();}", StorelessRuntime.RUNTIME, conn);
-        assertEquals("hi", r.one());
-    }
-
-    @Test
     @DisplayName("F: a [1..*]-typed result with zero values raises IN SQL")
     void lowerBoundShrinkWallsLoudly() {
         // multiplicity audit slice 3: toOneMany is CHECKED at-least-one
         // in the emitted SQL (tenet #1 — the database raises, with
         // pure's own message), replacing the old egress-side wall.
         Exception e = assertThrows(Exception.class,
-                () -> Program.last(StorelessRuntime.with("", Databases.PLATFORM),
+                () -> Lean.run(StorelessRuntime.with("", Databases.PLATFORM),
                         "{|[1, 2, 3]->filter(x | $x > 10)->toOneMany();}", StorelessRuntime.RUNTIME,
                         conn));
         assertTrue(String.valueOf(e.getMessage())
@@ -94,7 +72,7 @@ class AuditTier1PipelineTest {
     @Test
     @DisplayName("F control: a satisfied [1..*] collection still flows")
     void satisfiedLowerBoundFlows() throws Exception {
-        Lean.Result r = Program.last(StorelessRuntime.with("", Databases.PLATFORM),
+        Lean.Result r = Lean.run(StorelessRuntime.with("", Databases.PLATFORM),
                 "{|[1, 2, 3]->filter(x | $x > 2)->toOneMany();}", StorelessRuntime.RUNTIME, conn);
         java.util.List<Object> values = r.values();
         assertEquals(1, values.size());

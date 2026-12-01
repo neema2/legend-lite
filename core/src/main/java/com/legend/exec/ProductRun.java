@@ -138,7 +138,7 @@ public final class ProductRun {
         }
     }
 
-    /** The one target a writing plan's steps run on (the runner holds them to one: {@code PlanRunner.sequence}). */
+    /** The one target a writing plan's steps run on (the product door holds them to one: {@code PlanRunner.productSequence}). */
     private static ExecutionPlan.Target home(ExecutionPlan plan) {
         if (!(plan.root() instanceof ExecutionPlan.Sequence s)) {
             throw new IllegalStateException("a plan that writes is a sequence of steps");

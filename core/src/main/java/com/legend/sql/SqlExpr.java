@@ -29,7 +29,7 @@ public sealed interface SqlExpr
 
     /**
      * A PRESENT NULL CELL's value on the wire (census C5's step C, C-2, 2026-11-17, the orchestrator's ruling (B);
-     * legend-pure's {@code "TDSNull"} sentinel until then): an expected side's {@code TypedNullCell} lowers to it, a
+     * legend-pure's {@code "TDSNull"} sentinel until then): an expected side's {@code ^TDSNull()} is written as it, a
      * marker no expected String is written as (U+2400, the symbol for null), which the judges' canon reads as its bare
      * {@code null} token ({@code lowering.CanonicalRenderSql.NULL_CELL}) and the host judge as the null cell it stands
      * for. An ABSENT element is SQL NULL, a different thing. Here, in the leaf {@code sql} package, so the host judge

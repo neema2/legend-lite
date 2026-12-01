@@ -55,6 +55,10 @@ class QueryCaptureTest {
     @Test
     void theCaptureRecordsTextAndNamesAndChangesNoPlan() throws Exception {
         String planned = PlanJson.write(Compiler.query(Compiler.compileModel(MODEL), QUERY).executionPlan("m::RT"));
+        // the log writes on a thread of its own (the audit of step 9's S11, 2026-11-30): every line out before reading
+        if (com.legend.planner.PlanningObserver.installed() instanceof com.legend.server.QueryLog log) {
+            log.sync();
+        }
         Json.Obj recorded = null;
         for (String line : Files.readAllLines(file(), StandardCharsets.UTF_8)) {
             Json.Obj o = Json.parseObject(line);

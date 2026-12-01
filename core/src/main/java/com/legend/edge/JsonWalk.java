@@ -14,8 +14,8 @@ import java.util.List;
  * {@code meta::legend::executeLegendQuery}'s JSON text with legend-pure's JSON functions: {@code parseJSON}, a cast to
  * a kind, a member by its key ({@code keyValuePairs->filter(kv | $kv.key.value == 'k')}), every member, a member's
  * value, an array's elements, a string's text, {@code toOne()} and {@code toCompactJSONString()}. The door
- * ({@link UpstreamPrints}) takes such a walk off as a print, and this applies it, step by step, to the JSON the edge
- * writes from the query's typed rows ({@link PrintedSides}): a closed list, each step with legend-pure's meaning,
+ * ({@code compat.UpstreamPrints}) takes such a walk off as a print, and this applies it, step by step, to the JSON the edge
+ * writes from the query's typed rows ({@code compat.PrintedSides}): a closed list, each step with legend-pure's meaning,
  * READ in the pinned sources (2026-11-30), never recalled:
  *
  * <ul>
@@ -133,6 +133,18 @@ public final class JsonWalk {
             }
         }
         return !steps.isEmpty() && steps.get(steps.size() - 1) instanceof Size;
+    }
+
+    /** The member of legend-engine's result JSON that holds a relation's columns and rows. */
+    public static final String RESULT = "result";
+
+    /** Whether {@code walk} reads the document's {@code result} member first: the edge writes that member alone
+     *  ({@code compat.PrintedSides.engineResult}; legend-engine's {@code builder} and {@code activities} are B8b's).
+     *  (compat.PrintedSides's until 2026-12-01, the merge of step 9 into part B: the door's lift reads it too
+     *  ({@link PrintedRelations}), and the shipped edge reaches no class of the tests' harness.) */
+    public static boolean readsTheResult(List<Step> walk) {
+        return walk.size() >= 2 && walk.get(0).equals(new Cast(Kind.OBJECT))
+                && walk.get(1).equals(new Member(RESULT));
     }
 
     /** A member of a parsed object: its key and its value. */

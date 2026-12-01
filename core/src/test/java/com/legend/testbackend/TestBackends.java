@@ -82,12 +82,8 @@ public final class TestBackends {
         return of(Databases.PLATFORM);
     }
 
-    /** The database the SQL-text replay referee runs on ({@code Databases.REPLAY_REFEREE}, H2): legend-engine's own
-     *  H2, 2.1.214, loaded apart from lite's (2.5.252) -- the referee stands in for the engine's database (the user,
-     *  2026-11-05; {@link EngineH2Referee}). */
-    public static RefereeBackend referee() {
-        return EngineH2Referee.INSTANCE;
-    }
+    // (referee(), the database the SQL-text replay referee runs on: compatibility's test harness's since step 9's S7,
+    // 2026-11-30 -- testbackend.RefereeBackend.instance(), in compatibility/test-harness/src/test)
 
     /** The backend {@code session} is on: the database whose connector names the product its driver reports
      *  ({@code exec.Sessions.jdbcProduct}). A session on no database the platform executes on is refused, as an

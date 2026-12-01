@@ -310,7 +310,7 @@ public final class Sessions {
 
     /** The identity of the session {@code session} is or views: an opaque token, the same for every view of one
      *  session and for the session itself, and nothing else -- not the session, whose close is its owner's. A test
-     *  harness keeps its own connection per session it opened by this ({@code TestSessions}: the corpus's referee
+     *  harness keeps its own connection per session it opened by this ({@code TestSessions}: the corpus's SQL-text replay
      *  and fixture asides send their own JDBC on the body's connection); the product asks nothing of it. */
     public static Object identity(Session session) {
         return session.identity();

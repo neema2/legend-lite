@@ -5351,7 +5351,7 @@ a join slot outside its home is the resolver's own escapee wall. `RelationalType
 resolves columns through the include closure and treats an unsafe pair as untypeable, as the
 engine does.
 
-**The rule.** `ArchitectureTest.protocolNodesAreConstructedOnlyByTheParserAndTheNormalizer`:
+**The rule.** `SystemArchitectureTest.protocolNodesAreConstructedOnlyByTheParserAndTheNormalizer`:
 protocol nodes are constructed by the parser, the normalizer and the protocol package — nowhere
 else; the compiler-layer desugaring sites that construct protocol today are a measured
 shrink-only register (34 classes / 389 constructor calls, from bytecode), owed.
@@ -15382,7 +15382,7 @@ in its order: item 2, then 1, then 3, then 4. No output spelling moves but the o
    `2026-01-07T00:00:00+0000`), which no session decides alone: kept, registered by name in the guard (item 3), the
    question in this entry's report.
 3. **Item 3, the guards (approved 2026-10-28, "yes add this to the plan"):**
-   - `ArchitectureTest.writersAreCarriageOnly`: no class of `com.legend.result` depends on a `com.legend` class outside
+   - `SystemArchitectureTest.writersAreCarriageOnly`: no class of `com.legend.result` depends on a `com.legend` class outside
      `result`, `executionplan`, `values`, `json`, `base` and `error` (so never, directly, the compiler, the lowering, the SQL tree
      or a dialect, `exec`, the resolver, the setup, the plan side, the server); true when written, as the Bazel
      target's deps already said.
@@ -15693,7 +15693,7 @@ D35). After B1a the body driver sent nothing itself; after B1b it HOLDS no `java
    `BodyCompiler`, `SqlTextVerdicts` read `session()`. `Execution` is the one JDBC-aware caller. Three unused
    `Connection` locals deleted.
 3. **Guards, dated:** `ArchitectureTest.rootJavaSqlSurfaceIsPinned` shrinks to `{Execution}`;
-   `ArchitectureTest.theBodyDriverAndTheJudgesHoldNoJdbc` (new) pins `StatementExecutor`, `BodyCompiler`, `HostJudge`,
+   `SystemArchitectureTest.theBodyDriverAndTheJudgesHoldNoJdbc` (new) pins `StatementExecutor`, `BodyCompiler`, `HostJudge`,
    `DatabaseJudge`, `JudgePlans`, `AssertVerdicts`, `SqlTextVerdicts`, `AgreementArm`, `VerdictArm`, `CsvLoad`,
    `SeedSqlForms`, `AssertErrorNative`, `TestDataGenerationNatives` to no `java.sql` and no driver API; the JDBC
    census loses `StatementExecutor`, `exec/VerdictBatch`, `testdatagen/TestDataGenerationNatives`; the ledger re-pins
@@ -16157,7 +16157,7 @@ program (but no arrow dependencies in compiler!)").
    corrected (`[2^62, 2^63-1]` rode as a BigInteger; a long holds 63 bits beside its sign). Guards:
    `//tools/deps:arrow_closure_test` (R9: no repository named for Arrow in the plan side's, the WebAssembly planner's,
    the native library's or the native image's closure; the framer on java.base and `//base` alone),
-   `WarehouseClosureTest`, `ArchitectureTest.writersAreCarriageOnly` (`com.legend.arrowipc..` admitted),
+   `WarehouseClosureTest`, `SystemArchitectureTest.writersAreCarriageOnly` (`com.legend.arrowipc..` admitted),
    `WriterCarriageGuardTest` (ArrowWriter's rows; `abs` in the vocabulary), `JavaEvalLedgerTest` (the result register's
    `ArrowWriter.java` and `TaggedCell.java`), `tools/deps/core-layers.txt` (`result` and `pure_v1` reach `arrow_ipc`),
    `CodeShapeGuardrailTest` (`ArrowWriter.encoders`). Gate: `//core:arrow_writer_test` (`result/ArrowWriterTest`,
@@ -21428,7 +21428,7 @@ with no assert's verdict where the split rung used to record each assert): four 
     `testbackend.RecordingConnection`); five per-census test labels replaced by one (`base.Attribution`);
   - two dead censuses deleted (`SqlTypeCensus`, `PrimitiveCensus`: no feeder, every count zero by construction) and
     the PCT gates that pinned them -- dead gates; the dead mute and suspend switches deleted;
-  - the guard `ArchitectureTest.staticStateIsConstantOrRegistered` replaces the collections-only one: every static
+  - the guard `SystemArchitectureTest.staticStateIsConstantOrRegistered` replaces the collections-only one: every static
     field's object after its class initialised is constant or in the register by kind (the run guard, resources,
     caches, measurement, constant arrays) and private; exact both ways.
 - **A run takes data from its caller (`ea82b7bb`):**
@@ -21440,7 +21440,7 @@ with no assert's verdict where the split rung used to record each assert): four 
     interprets; the PCT lanes' session rule (a harness function) is exec's (`SessionSource.Held`, `PlanSessions.lane`);
     the system sessions are the run's leases, not a function; the PCT's engine answer is written after the run from the
     collected rows;
-  - the guard `ArchitectureTest.aRunTakesDataSealedSourcesAndNamedReceiversAlone`: every parameter of the product's and
+  - the guard `SystemArchitectureTest.aRunTakesDataSealedSourcesAndNamedReceiversAlone`: every parameter of the product's and
     the test's run, and every record component inside one, is a value, a sealed set, or a named receiver or resource
     (the answer's and the verdicts' receivers, the edge, the host's connection); no function type. Planning's resource
     resolver (a CSV load's path) is D3's.
@@ -22298,7 +22298,7 @@ item is red on revert.
   - The lexer stays JDK-only, the parser's layer reaches nothing above it, and the model package stays pure data.
   - Why a door rather than an ask at each caller: ArchUnit folds a lambda's calls into its enclosing method, and
     PureV1Api's grammar routes parse in lambdas.
-  - Guards: `ArchitectureTest.everyParseIsReachedThroughADoorThatAsks` (`PARSE_BY_THE_DOORS`, default-deny over core and
+  - Guards: `SystemArchitectureTest.everyParseIsReachedThroughADoorThatAsks` (`PARSE_BY_THE_DOORS`, default-deny over core and
     the hosts' doors; `parseDoorViolations`: asks before its first parse, holds no lambda, makes no reference, has no
     nested class), with planted violators.
   - 6i's sanctioned users are now the doors and the IDE.
@@ -22857,7 +22857,7 @@ each down or re-recorded with its rows read:
   //:update_generated`): `substringAsGiven` and `substrAsGiven` are rules of the lowering's (`lowering/NamedRule`),
   no natives.
 - `ClaimRegistryTest`'s two claim pins for those natives (the user's rulings of 2026-11-19 and 2026-11-20) are
-  replaced by `ArchitectureTest.anEditionsTableAloneNamesARule`, with its planted violation
+  replaced by `SystemArchitectureTest.anEditionsTableAloneNamesARule`, with its planted violation
   (`lowering/PlantedNamedRule`); put to the user.
 - `PlanStyleFacetsTest.STYLES` gains `PureText.ENGINE_PCT`; `PlanStyleSurfaceTest`'s `PureText$3` is the class of
   both `ENGINE_TESTS` and `ENGINE_PCT` (one helper, two styles).

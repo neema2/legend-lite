@@ -27,8 +27,8 @@ public final class Databases {
      *  (a {@code ModelStore}'s JSON, instances): its own in-process engine (SEMANTICS_REGISTER S27, decision D3). */
     public static final DatabaseType PLATFORM = DatabaseType.DuckDB;
 
-    /** The database the SQL-text replay referee runs on: its ledger records DDL in this database's spelling. */
-    public static final DatabaseType REPLAY_REFEREE = DatabaseType.H2;
+    // (REPLAY_REFEREE, the database the SQL-text replay runs on: the test runner's since step 9's S7, 2026-11-30 --
+    // testplan.RefereeCopy.DATABASE)
 
     /** A {@code DatabaseType} by its Pure enum name ({@code meta::relational::runtime::DatabaseType.DB2} → DB2).
      *  The Pure enum also has {@code SparkSQL} and {@code DebugPrint}, which this platform does not model: refused. */

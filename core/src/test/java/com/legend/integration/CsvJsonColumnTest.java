@@ -27,7 +27,7 @@ class CsvJsonColumnTest {
                 ###Relational
                 Database x::DB ( Table J (ID INTEGER PRIMARY KEY, DOC SEMISTRUCTURED) )
                 ###Connection
-                """ + DataDeliveryMatrixTest.connection(db, DataDeliveryMatrixTest.localH2("testDataSetupCSV: '"
+                """ + DeliveryFixtures.connection(db, DeliveryFixtures.localH2("testDataSetupCSV: '"
                 + "default\\nJ\\nID,DOC\\n"
                 + "1,\"{\"\"a\"\":\"\"x,y\"\",\"\"n\"\":{\"\"k\"\":7}}\"\\n"
                 + "2,\\n"
@@ -47,7 +47,7 @@ class CsvJsonColumnTest {
 
     @Test
     void eachInProcessDatabaseReadsTheJsonCellsByPath() throws Exception {
-        for (DatabaseType db : DataDeliveryMatrixTest.DATABASES) {
+        for (DatabaseType db : DeliveryFixtures.DATABASES) {
             check(db);
         }
     }
@@ -58,7 +58,7 @@ class CsvJsonColumnTest {
     }
 
     private static void check(DatabaseType db) throws Exception {
-        DataDeliveryMatrixTest.Data data = new DataDeliveryMatrixTest.Data(model(db), QUERY, ROWS, "x::RT");
-        assertEquals(ROWS, DataDeliveryMatrixTest.read(data, QUERY, db), db + ": the JSON cells by path");
+        DeliveryFixtures.Data data = new DeliveryFixtures.Data(model(db), QUERY, ROWS, "x::RT");
+        assertEquals(ROWS, DeliveryFixtures.read(data, QUERY, db), db + ": the JSON cells by path");
     }
 }

@@ -6,8 +6,6 @@ package com.legend;
 import com.legend.database.Databases;
 import com.legend.executionplan.ExecutionPlan;
 import com.legend.model.ConnectionDefinition.DatabaseType;
-import com.legend.testexecutionplan.TestPlan;
-import com.legend.testplan.PlanningOptions;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -26,6 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * reading the store alone is routed there beside the body's own database. Planning only: the embedded and cloud
  * servers run these on their lanes (the Postgres matrix's catalog cells, {@code DataDeliveryMatrixPostgresTest}).
  */
+// step 9's S4 (2026-11-30): the three tests that plan a test body are CatalogOnEveryDatabaseProgramTest's, on the test runner's list
 class CatalogOnEveryDatabaseTest {
 
     private static final String CATALOG = "meta::pure::metamodel::type::Class.all()->filter(c|$c.name == 'Item')"
@@ -81,109 +80,6 @@ class CatalogOnEveryDatabaseTest {
         }
     }
 
-    /** A test body reading the store alone, under every judge: every statement of its program and its asserts the
-     *  catalog's, as the catalog's own engine plans them. */
-    @Test
-    void aSystemRoutedTestBodyRunsOnTheCatalogUnderEveryJudge() {
-        String body = "{| assertEquals(['Item'], " + CATALOG + "->sort(~name->ascending())->map(r|$r.name));}";
-        for (DatabaseType type : Databases.relational()) {
-            var ctx = Compiler.compileModel(model(type));
-            var onCatalog = Compiler.compileModel(model(catalogOf(type)));
-            for (PlanningOptions.JudgeMode mode : PlanningOptions.JudgeMode.values()) {
-                ExecuteOptions options = ExecuteOptions.NONE.withJudgeMode(mode);
-                TestPlan plan = TestExecution.planBody(Compiler.query(ctx, body), "s::RT", options);
-                List<ExecutionPlan.Sql> sqls = sqls(plan);
-                assertFalse(sqls.isEmpty(), type + " " + mode);
-                for (ExecutionPlan.Sql sql : sqls) {
-                    assertTrue(onTheCatalogOf(sql.target(), type), type + " " + mode + ": " + sql.target());
-                }
-                // every statement and its target as the catalog's own engine plans them (the plan's session is the
-                // body's runtime's own, which a system-routed body's statements do not use)
-                List<ExecutionPlan.Sql> catalogs = sqls(TestExecution.planBody(Compiler.query(onCatalog, body),
-                        "s::RT", options));
-                assertEquals(catalogs.stream().map(q -> q.statement() + " @ " + q.target()).toList(),
-                        sqls.stream().map(q -> q.statement() + " @ " + q.target()).toList(), type + " " + mode);
-            }
-        }
-    }
-
-    /** A body reading the user's store and, in an assert of its own, the system store: that assert's statement routed
-     *  to the catalog beside the body's database (per-statement routing), written as the catalog's own engine writes
-     *  it; the other on the body's database. */
-    @Test
-    void aStatementReadingTheStoreAloneIsRoutedToTheCatalogBesideItsBody() {
-        // (the host judge's: the database judge's verdict groups on two sessions are not planned, by name)
-        String body = "{| assertEquals('M', s::M.name); assertSize(s::Item.all(), 0);}";
-        for (DatabaseType type : Databases.relational()) {
-            var ctx = Compiler.compileModel(model(type));
-            var onCatalog = Compiler.compileModel(model(catalogOf(type)));
-            TestPlan plan = TestExecution.planBody(Compiler.query(ctx, body), "s::RT", ExecuteOptions.NONE);
-            List<String> routed = new ArrayList<>();
-            boolean own = false;
-            for (ExecutionPlan.Sql sql : sqls(plan)) {
-                if (sql.target().database() instanceof ExecutionPlan.Database.System) {
-                    assertTrue(onTheCatalogOf(sql.target(), type), type + ": " + sql.target());
-                    routed.add(sql.statement());
-                } else {
-                    own = true;
-                }
-            }
-            assertFalse(routed.isEmpty(), type + ": no statement routed to the catalog");
-            assertTrue(own, type + ": no statement on the body's own database");
-            List<String> catalogs = new ArrayList<>();
-            for (ExecutionPlan.Sql sql : sqls(TestExecution.planBody(Compiler.query(onCatalog, body), "s::RT",
-                    ExecuteOptions.NONE))) {
-                if (sql.target().database() instanceof ExecutionPlan.Database.System) {
-                    catalogs.add(sql.statement());
-                }
-            }
-            assertEquals(catalogs, routed, type.name());
-        }
-    }
-
-    /**
-     * A user's table named as ANY table of the system metamodel store is the user's (the B4 audit's finding 1, and the
-     * user's ruling of 2026-11-11: "Why are we keying anything system metamodel by table name? That seems bad"): on
-     * every relational database, a query, a writing program and a test body reading it stay on the runtime's own
-     * database -- the decision is the statements' resolved stores' identity, never a table's name. (A database whose
-     * dialect stages no query's rows refuses the program by its own name.) The genuine catalog reads are routed to the
-     * catalog by the other tests of this class.
-     */
-    @Test
-    void aUsersTableNamedAsAnyMetamodelTableIsTheUsers() {
-        java.util.Set<String> names = new java.util.TreeSet<>();
-        for (var schema : Compiler.compileModel("").findDatabase(com.legend.builtin.SystemMetamodel.STORE_FQN)
-                .orElseThrow().schemas()) {
-            for (var def : schema.tables()) {
-                names.add(def.name());
-            }
-        }
-        assertTrue(names.containsAll(List.of("classes", "results", "activities", "plans", "functions", "mappings")),
-                names.toString());
-        for (String table : names) {
-            for (DatabaseType type : Databases.relational()) {
-                var ctx = Compiler.compileModel(model(type).replace("Table T", "Table " + table)
-                        .replace("[s::DB] T", "[s::DB] " + table));
-                String where = type + " " + table;
-                List<ExecutionPlan.Sql> sent = new ArrayList<>(sqls(Compiler.query(ctx,
-                        "|s::Item.all()->project(~[n:x|$x.name])").executionPlan("s::RT").root()));
-                try {
-                    sent.addAll(sqls(Compiler.query(ctx, "{| let r = s::Item.all()->project(~[n:x|$x.name])"
-                            + "->meta::legend::lite::stage(); $r;}").executionPlan("s::RT").root()));
-                } catch (com.legend.sql.DialectCapability refused) {
-                    assertTrue(refused.getMessage().contains("temporary table"), where + ": " + refused.getMessage());
-                }
-                sent.addAll(sqls(TestExecution.planBody(Compiler.query(ctx,
-                        "{| assertEquals(0, s::Item.all()->size());}"), "s::RT", ExecuteOptions.NONE)));
-                assertFalse(sent.isEmpty(), where);
-                for (ExecutionPlan.Sql sql : sent) {
-                    assertFalse(sql.target().database() instanceof ExecutionPlan.Database.System,
-                            where + ": " + sql.statement());
-                }
-            }
-        }
-    }
-
     /**
      * A writing program reading the system store in one statement and the user's store in another is refused by name
      * on every database, whichever comes first (the B4 audit's finding 3): as the second statement is prepared, before
@@ -224,21 +120,4 @@ class CatalogOnEveryDatabaseTest {
         };
     }
 
-    /** Every SQL statement a test plan's steps send. */
-    private static List<ExecutionPlan.Sql> sqls(TestPlan plan) {
-        List<ExecutionPlan.Sql> out = new ArrayList<>();
-        for (TestPlan.TestStep step : plan.steps()) {
-            switch (step) {
-                case TestPlan.Run r -> out.addAll(sqls(r.node()));
-                case TestPlan.FrameRun f -> out.add(f.check().sql());
-                case TestPlan.Verdicts v -> TestPlan.statements(v).forEach(n -> out.addAll(sqls(n)));
-                case TestPlan.Branch b -> TestPlan.statements(b).forEach(n -> out.addAll(sqls(n)));
-                case TestPlan.Isolated p -> {
-                    out.addAll(sqls(p.host()));
-                    out.addAll(sqls(p.database()));
-                }
-            }
-        }
-        return out;
-    }
 }

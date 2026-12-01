@@ -22,8 +22,9 @@ import org.junit.jupiter.api.Test;
 class EdgeSeparationClosureTest {
 
     /** The targets that ARE the edge, or reach it by design (the boundary answers the edge's routes). */
-    private static final Set<String> EDGE = Set.of("//core:edge", "//core:edge_server", "//core:edge_service_tests",
-            "//core:core_edge_tests_lib", "//wasm:boundary");
+    private static final Set<String> EDGE = Set.of("//core:edge", "//core:edge_server",
+            "//compatibility/test-runner:service_tests", "//compatibility/test-runner:test_runner",
+            "//compatibility/test-harness:test_harness", "//core:core_edge_tests_lib", "//wasm:boundary");
 
     @Test
     void productTestsReachNoEdge() throws IOException {

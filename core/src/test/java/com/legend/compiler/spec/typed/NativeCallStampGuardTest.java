@@ -10,6 +10,7 @@ import com.legend.testing.SourceFiles;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -47,7 +48,9 @@ class NativeCallStampGuardTest {
             Map.entry("compiler/spec/CallNodes.java", 1),
             Map.entry("compiler/spec/GeneratorSplice.java", 1),
             Map.entry("compiler/spec/LambdaBodies.java", 2),
-            Map.entry("compiler/spec/LineageTreeLines.java", 1),
+            // (compiler/spec/LineageTreeLines, 1: moved to the compatibility door, compat/LineageTreeLines, 2026-11-30, step
+            // 9's S10 -- a legend-engine golden's canon is the door's; a path move, not a stamp added; its row is
+            // SystemNativeCallStampGuardTest's)
             Map.entry("compiler/spec/LiteralUnroll.java", 1),
             Map.entry("compiler/spec/MatchChecker.java", 2),
             Map.entry("compiler/spec/NavigateChecker.java", 1),
@@ -56,12 +59,11 @@ class NativeCallStampGuardTest {
             Map.entry("compiler/spec/Typer.java", 1),
             Map.entry("compiler/spec/UserCallInliner.java", 3),
             // 7 -> 6 (2026-11-26, the audit of the equality program's first slice): ONE construction was ADDED (an
-            // assert's condition built from the exact declared function, VerdictQueries.declared, which would have
-            // read 8) and three were folded into one (declared, native1 and native2 share VerdictQueries.built). The
+            // assert's condition built from the exact declared function, AssertConditions.declared, which would have
+            // read 8) and three were folded into one (declared, native1 and native2 share AssertConditions.built). The
             // same unstamped NEW calls are built as before plus that one; built is for new calls alone, and says so
-            Map.entry("compiler/spec/VerdictQueries.java", 6),
+            Map.entry("compiler/spec/AssertConditions.java", 6),
             Map.entry("compiler/spec/typed/TypedNativeCall.java", 1),
-            Map.entry("edge/EngineSubstitutes.java", 1),
             Map.entry("resolver/AssociationJoins.java", 4),
             Map.entry("resolver/CastReRoot.java", 2),
             Map.entry("resolver/ChainDispatch.java", 6),
@@ -85,11 +87,34 @@ class NativeCallStampGuardTest {
             Map.entry("resolver/SyntheticHeads.java", 3),
             Map.entry("resolver/TemporalFrame.java", 6));
 
+    /** {@code NEW_CALLS}, as this run reads it: the core's (compatibility's guard target adds its edge's row:
+     *  SystemNativeCallStampGuardTest, step 9's S6, count 8, 2026-11-30). */
+    Map<String, Integer> newCalls() {
+        return NEW_CALLS;
+    }
+
+    /** The main trees this run reads: the core's (compatibility's guard target adds compatibility's two, which the
+     *  core's root never reached through {@link SourceFiles#withMoved}: the audit of step 9's S11, 2026-11-30, M2). */
+    List<String> roots() {
+        return List.of("core/src/main/java/com/legend");
+    }
+
+    /** A file's key: its path under its tree's {@code java/com/legend/} ("compiler/spec/Typer.java",
+     *  "compat/EngineSubstitutes.java"). */
+    private static String key(String path) {
+        String at = "/java/com/legend/";
+        return path.substring(path.indexOf(at) + at.length());
+    }
+
     @Test
     void aConstructionCarriesAStampOrIsAPinnedNewCall() throws IOException {
-        String root = "core/src/main/java/com/legend";
-        List<Path> files = SourceFiles.under(root).stream().filter(p -> p.toString().endsWith(".java")).toList();
-        assertTrue(!files.isEmpty(), "core's sources are not declared: " + root);
+        List<Path> files = new ArrayList<>();
+        for (String root : roots()) {
+            List<Path> under = SourceFiles.underWithMoved(root).stream().filter(p -> p.toString().endsWith(".java"))
+                    .toList();
+            assertTrue(!under.isEmpty(), "the sources are not declared: " + root);
+            files.addAll(under);
+        }
         Map<String, Integer> found = new TreeMap<>();
         for (Path f : files) {
             List<String> lines = Files.readAllLines(f);
@@ -108,18 +133,17 @@ class NativeCallStampGuardTest {
                     int end = window.indexOf(";");
                     String statement = end < 0 ? window.toString() : window.substring(0, end);
                     if (!statement.contains("outsideStore")) {
-                        String path = SourceFiles.path(f);
-                        found.merge(path.substring(path.indexOf(root) + root.length() + 1), 1, Integer::sum);
+                        found.merge(key(SourceFiles.path(f)), 1, Integer::sum);
                     }
                 }
             }
         }
         List<String> grew = found.entrySet().stream()
-                .filter(e -> e.getValue() > NEW_CALLS.getOrDefault(e.getKey(), 0))
-                .map(e -> e.getKey() + ": " + e.getValue() + " > " + NEW_CALLS.getOrDefault(e.getKey(), 0)).toList();
+                .filter(e -> e.getValue() > newCalls().getOrDefault(e.getKey(), 0))
+                .map(e -> e.getKey() + ": " + e.getValue() + " > " + newCalls().getOrDefault(e.getKey(), 0)).toList();
         assertEquals(List.of(), grew, "a native call built with no stamp: a pass that rebuilds a call it was given passes"
                 + " its stamp (x.outsideStore()); a call that is new moves this file's pin, with a dated note");
-        List<String> shrank = NEW_CALLS.entrySet().stream()
+        List<String> shrank = newCalls().entrySet().stream()
                 .filter(e -> found.getOrDefault(e.getKey(), 0) < e.getValue())
                 .map(e -> e.getKey() + ": " + found.getOrDefault(e.getKey(), 0) + " < " + e.getValue()).sorted().toList();
         if (!shrank.isEmpty()) {

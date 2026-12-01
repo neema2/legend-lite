@@ -10,7 +10,7 @@ import com.legend.exec.ProductRun;
 import com.legend.exec.SessionSource;
 import com.legend.executionplan.ExecutionPlan;
 import com.legend.model.ConnectionDefinition.DatabaseType;
-import com.legend.result.Collector;
+import com.legend.testing.Collector;
 import com.legend.result.Output;
 import com.legend.testbackend.TestSessions;
 import org.junit.jupiter.api.Test;
@@ -40,15 +40,15 @@ class DataReleaseTest {
 
     /** A new row written (key 3), then the payload written over the declared rows' keys (1 and 2): the second write
      *  fails at run, and the run's transaction takes the first back. */
-    private static final String PROGRAM = "{|sourceUrl('" + THIRD + "')" + DataDeliveryMatrixTest.FROM_JSON
-            + "->write(#>{x::DB.T}#); sourceUrl('" + DataDeliveryMatrixTest.PAYLOAD + "')"
-            + DataDeliveryMatrixTest.FROM_JSON + "->write(#>{x::DB.T}#);}";
+    private static final String PROGRAM = "{|sourceUrl('" + THIRD + "')" + DeliveryFixtures.FROM_JSON
+            + "->write(#>{x::DB.T}#); sourceUrl('" + DeliveryFixtures.PAYLOAD + "')"
+            + DeliveryFixtures.FROM_JSON + "->write(#>{x::DB.T}#);}";
 
     @Test
     void aProgramReadingPayloadsPlansNoLoadAndNoRelease() throws Exception {
         for (DatabaseType db : List.of(DatabaseType.DuckDB, DatabaseType.H2)) {
-            String model = DataDeliveryMatrixTest.model(DataDeliveryMatrixTest.connection(db,
-                    DataDeliveryMatrixTest.localH2("testDataSetupCSV: 'default\\nT\\n" + DataDeliveryMatrixTest.ROWS_CSV
+            String model = DeliveryFixtures.model(DeliveryFixtures.connection(db,
+                    DeliveryFixtures.localH2("testDataSetupCSV: 'default\\nT\\n" + DeliveryFixtures.ROWS_CSV
                             + "'")), "");
             var query = Compiler.query(Compiler.compileModel(model), PROGRAM);
             ExecutionPlan plan = query.executionPlan("x::RT");
@@ -59,7 +59,7 @@ class DataReleaseTest {
                 assertFalse(step instanceof ExecutionPlan.Load, db + ": no load of a payload's: " + step);
             }
             // the run: the write fails, the first write rolled back with the run; no table of a payload's
-            try (Connection c = DataDeliveryMatrixTest.session(db); Statement s = c.createStatement()) {
+            try (Connection c = DeliveryFixtures.session(db); Statement s = c.createStatement()) {
                 RuntimeException failed = assertThrows(RuntimeException.class, () -> Execution.run(query, "x::RT",
                         SessionSource.given(TestSessions.over(c)), PlanSessions.of(TestSessions.over(c)),
                         ProductRun.Establish.DECLARED_SETUP, new Output.Rows(new Collector())), db.name());

@@ -1,0 +1,1126 @@
+category	cluster	member	callers
+A	A1 verdict SQL composed by the test runner	compiler.element.type.Type#kindOfSqlType(com.legend.sql.SqlType)	testplan.CanonWrapSql
+A	A1 verdict SQL composed by the test runner	lowering.CanonicalRenderSql#anyJsonCanon(com.legend.sql.SqlExpr)	testplan.CanonWrapSql
+A	A1 verdict SQL composed by the test runner	lowering.CanonicalRenderSql#declaredDouble(com.legend.sql.SqlExpr)	testplan.CanonWrapSql
+A	A1 verdict SQL composed by the test runner	lowering.CanonicalRenderSql#gridEgress(com.legend.sql.SqlSelect)	testplan.CanonWrapSql
+A	A1 verdict SQL composed by the test runner	lowering.CanonicalRenderSql#hasCanonField(com.legend.sql.SqlType$Struct)	testplan.CanonWrapSql
+A	A1 verdict SQL composed by the test runner	lowering.CanonicalRenderSql#identityCanon(com.legend.sql.SqlExpr, java.lang.String, com.legend.sql.SqlType)	testplan.CanonWrapSql
+A	A1 verdict SQL composed by the test runner	lowering.CanonicalRenderSql#instanceCanon(com.legend.sql.SqlExpr, com.legend.compiler.element.EqualityKeys, com.legend.sql.SqlType)	testplan.CanonWrapSql
+A	A1 verdict SQL composed by the test runner	lowering.CanonicalRenderSql#literalCanon(com.legend.sql.SqlExpr, com.legend.compiler.element.type.Type)	testplan.CanonWrapSql
+A	A1 verdict SQL composed by the test runner	lowering.CanonicalRenderSql#mapCanon(com.legend.sql.SqlExpr, com.legend.sql.SqlType, java.lang.String)	testplan.CanonWrapSql
+A	A1 verdict SQL composed by the test runner	lowering.CanonicalRenderSql#scalarCanon(com.legend.sql.SqlExpr, com.legend.compiler.element.type.Type)	testplan.CanonWrapSql
+A	A1 verdict SQL composed by the test runner	lowering.CanonicalRenderSql#slotCanon(com.legend.sql.SqlExpr, java.lang.String)	testplan.CanonWrapSql
+A	A1 verdict SQL composed by the test runner	lowering.CollectionRelations#rows(com.legend.sql.SqlExpr, java.lang.String, com.legend.sql.OutputCol, java.util.List, com.legend.sql.SqlSource)	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	lowering.LiteralSpelling#literal(com.legend.sql.SqlExpr, com.legend.compiler.element.type.Type)	testplan.CanonWrapSql
+A	A1 verdict SQL composed by the test runner	lowering.SideEqualities#carriesCells(com.legend.lowering.SideEqualities$GridSide)	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	lowering.SideEqualities#columnsDiffer(com.legend.compiler.element.type.Type$RelationType, com.legend.compiler.element.type.Type$RelationType)	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	lowering.SideEqualities#cross(com.legend.sql.SqlSource, com.legend.sql.SqlSource)	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	lowering.SideEqualities#cteRows(java.lang.String, com.legend.sql.SqlQuery)	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	lowering.SideEqualities#documentTexts(com.legend.sql.SqlQuery)	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	lowering.SideEqualities#jsonDocuments(java.lang.String, com.legend.sql.SqlQuery)	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	lowering.SideEqualities#kindedRows(com.legend.sql.SqlQuery, com.legend.compiler.element.type.Type, java.util.SortedMap)	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	lowering.SideEqualities#kindsOf(com.legend.sql.SqlQuery, com.legend.compiler.element.type.Type, java.util.Map)	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	lowering.SideEqualities#listed(java.lang.String, com.legend.sql.SqlQuery)	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	lowering.SideEqualities#nullOf(com.legend.sql.SqlType)	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	lowering.SideEqualities#plainProjection(com.legend.sql.SqlSelect)	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	lowering.SideEqualities#rowStructs(com.legend.lowering.SideEqualities$GridSide, java.lang.String, java.util.List)	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	lowering.SideEqualities#single(java.lang.String, com.legend.sql.SqlQuery)	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	lowering.SideEqualities#structRows(com.legend.sql.SqlQuery)	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	lowering.SideEqualities#tables(com.legend.sql.SqlQuery, com.legend.compiler.element.type.Type$RelationType, com.legend.sql.SqlQuery, com.legend.compiler.element.type.Type$RelationType, boolean)	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	lowering.SideEqualities#unprintedGrid(com.legend.lowering.SideEqualities$GridSide)	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	lowering.SideEqualities#valueCells(com.legend.lowering.SideEqualities$GridSide, java.lang.String, java.util.List)	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	lowering.SideEqualities#valueRows(com.legend.sql.SqlQuery)	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	lowering.SideEqualities$Bound#<init>(com.legend.sql.SqlExpr, com.legend.sql.SqlQuery)	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	lowering.SideEqualities$Compared#<init>(java.util.List, com.legend.sql.SqlSource, com.legend.sql.SqlExpr, java.util.List)	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	lowering.SideEqualities$Compared#ctes()	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	lowering.SideEqualities$Compared#from()	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	lowering.SideEqualities$Compared#held()	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	lowering.SideEqualities$Compared#holds(boolean)	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	lowering.SideEqualities$GridSide#<init>(com.legend.sql.SqlQuery, int)	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	lowering.SideEqualities$GridSide#wrapped()	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	lowering.SideEqualities$Held#<init>(com.legend.sql.SqlExpr, com.legend.sql.SqlType, com.legend.compiler.element.type.Type, boolean)	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	lowering.SideEqualities$Held#kind()	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	lowering.SideEqualities$Held#many()	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	lowering.SideEqualities$Held#type()	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	lowering.SideEqualities$Held#value()	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	lowering.SideOrdinal#defined(com.legend.sql.SqlQuery)	testplan.HostSideBatch testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	lowering.SideOrdinal#inBranchOrder(com.legend.sql.SqlQuery)	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	lowering.SideOrdinal#withOrdinal(com.legend.sql.SqlQuery)	testplan.CanonWrapSql testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	lowering.TaggedLists#root(com.legend.sql.SqlExpr$TaggedList, boolean, java.lang.String)	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	lowering.ValueCollections#rowMajorTaggedList(com.legend.sql.SqlSelect, com.legend.compiler.element.type.Type$RelationType, java.util.function.Supplier)	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.AliasPrefix#apply(java.lang.String, com.legend.sql.SqlQuery)	testplan.HostSideBatch testplan.VerdictBatch
+A	A1 verdict SQL composed by the test runner	sql.AliasPrefix#frameBody(java.lang.String)	testplan.VerdictBatch
+A	A1 verdict SQL composed by the test runner	sql.NameQuoting#BARE	testplan.EffectPlanner testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.OutputCol#<init>(java.lang.String, com.legend.sql.SqlType, boolean)	testplan.CanonWrapSql testplan.HostSideBatch testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.OutputCol#<init>(java.lang.String, com.legend.sql.SqlType, boolean, com.legend.sql.OutputCol$Origin)	testplan.HostSideBatch
+A	A1 verdict SQL composed by the test runner	sql.OutputCol#name()	testplan.CanonWrapSql testplan.HostSideBatch testplan.HostSideBatching testplan.JudgePlans testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.OutputCol#nullable()	testplan.HostSideBatch
+A	A1 verdict SQL composed by the test runner	sql.OutputCol#type()	testplan.CanonWrapSql testplan.DatabaseJudge testplan.HostSideBatch testplan.JudgePlans testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.OutputCol$Origin#DERIVED	testplan.CanonWrapSql testplan.HostSideBatch
+A	A1 verdict SQL composed by the test runner	sql.SqlAgg$Fn#ARG_MIN	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlAgg$Fn#COUNT	testplan.HostSideBatch testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlAgg$Fn#MIN	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlAgg$Fn#ROW_NUMBER	testplan.HostSideBatch testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlAgg$RankingFn#<init>(com.legend.sql.SqlAgg$Fn, java.util.List)	testplan.HostSideBatch testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlAgg$Reducer#<init>(com.legend.sql.SqlAgg$Fn, java.util.List, boolean, java.util.List)	testplan.HostSideBatch testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlExpr#children()	testplan.ScanOrder
+A	A1 verdict SQL composed by the test runner	sql.SqlExpr#raisesItself(com.legend.sql.SqlExpr)	testplan.VerdictBatch
+A	A1 verdict SQL composed by the test runner	sql.SqlExpr#raisesNothing(com.legend.sql.SqlExpr)	testplan.HostSideBatch
+A	A1 verdict SQL composed by the test runner	sql.SqlExpr$BoolLit#<init>(boolean)	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlExpr$BoolLit#value()	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlExpr$Call#<init>(com.legend.sql.SqlFn, java.util.List)	testplan.JsonKeyOrder
+A	A1 verdict SQL composed by the test runner	sql.SqlExpr$Call#args()	testplan.JsonKeyOrder testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlExpr$Call#fn()	testplan.JsonKeyOrder testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlExpr$Call#of(com.legend.sql.SqlFn, [Lcom.legend.sql.SqlExpr;)	testplan.CanonWrapSql testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlExpr$Case#<init>(java.util.List, com.legend.sql.SqlExpr, com.legend.sql.SqlExpr$Reason)	testplan.CanonWrapSql testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlExpr$Case$When#<init>(com.legend.sql.SqlExpr, com.legend.sql.SqlExpr)	testplan.CanonWrapSql testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlExpr$Cast#<init>(com.legend.sql.SqlExpr, com.legend.sql.SqlType, com.legend.sql.SqlExpr$Reason)	testplan.CanonWrapSql testplan.HostSideBatch testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlExpr$Cast#reason()	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlExpr$Cast#target()	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlExpr$Cast#value()	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlExpr$Column#of(java.lang.String, com.legend.sql.OutputCol)	testplan.CanonWrapSql testplan.HostSideBatch testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlExpr$Column#of(java.lang.String, java.lang.String, com.legend.sql.SqlType, boolean, com.legend.sql.OutputCol$Origin)	testplan.CanonWrapSql
+A	A1 verdict SQL composed by the test runner	sql.SqlExpr$Column#of(java.lang.String, java.util.List, java.lang.String)	testplan.CanonWrapSql testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlExpr$Column#table()	testplan.HostSideBatch
+A	A1 verdict SQL composed by the test runner	sql.SqlExpr$IntLit#<init>(long)	testplan.CanonWrapSql testplan.HostSideBatch testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlExpr$JsonObject#<init>(java.util.List)	testplan.JsonKeyOrder
+A	A1 verdict SQL composed by the test runner	sql.SqlExpr$JsonObject#kv()	testplan.JsonKeyOrder
+A	A1 verdict SQL composed by the test runner	sql.SqlExpr$NullLit#<init>()	testplan.CanonWrapSql testplan.HostSideBatch testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlExpr$NullLit#<init>(com.legend.sql.TypeFact)	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlExpr$PlanParam#<init>(java.lang.String, com.legend.sql.SqlExpr$PlanParam$ValueType, boolean, com.legend.sql.TypeFact, com.legend.sql.DeclaredKind)	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlExpr$PlanParam$ValueType#OTHER	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlExpr$PlanParam$ValueType#STRING	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlExpr$Reason#JUDGE	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlExpr$Reason#JUDGE_NANOS	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlExpr$Reason#PRINT	testplan.CanonWrapSql
+A	A1 verdict SQL composed by the test runner	sql.SqlExpr$Reason#SLOT	testplan.HostSideBatch
+A	A1 verdict SQL composed by the test runner	sql.SqlExpr$RowOrder#<init>(java.lang.String)	testplan.ScanOrder
+A	A1 verdict SQL composed by the test runner	sql.SqlExpr$ScalarSubquery#<init>(com.legend.sql.SqlQuery)	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlExpr$StringLit#<init>(java.lang.String)	testplan.CanonWrapSql testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlExpr$StringLit#value()	testplan.JsonKeyOrder testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlExpr$StructGet#of(com.legend.sql.SqlExpr, java.lang.String)	testplan.CanonWrapSql testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlExpr$TimestampLit#iso()	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlExpr$WindowCall#<init>(com.legend.sql.SqlAgg, java.util.List, java.util.List, com.legend.sql.SqlExpr$WindowCall$Frame)	testplan.HostSideBatch testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlFn#AND	testplan.CanonWrapSql testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlFn#COALESCE	testplan.CanonWrapSql testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlFn#CONCAT	testplan.CanonWrapSql
+A	A1 verdict SQL composed by the test runner	sql.SqlFn#EQUAL	testplan.CanonWrapSql testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlFn#FROM_EPOCH_NS	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlFn#GREATER	testplan.CanonWrapSql
+A	A1 verdict SQL composed by the test runner	sql.SqlFn#IS_NOT_NULL	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlFn#IS_NULL	testplan.CanonWrapSql testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlFn#JSON_MERGE_PATCH	testplan.JsonKeyOrder
+A	A1 verdict SQL composed by the test runner	sql.SqlFn#MINUS	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlFn#NOT	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlFn#NULL_SAFE_EQUAL	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlFn#OR	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlFn#SAME_IN_ANY_ORDER	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlFn#SAME_IN_ORDER	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlFn#STARTS_WITH	testplan.CanonWrapSql
+A	A1 verdict SQL composed by the test runner	sql.SqlFn#STRPOS	testplan.CanonWrapSql
+A	A1 verdict SQL composed by the test runner	sql.SqlFn#TO_VARIANT	testplan.CanonWrapSql
+A	A1 verdict SQL composed by the test runner	sql.SqlFn#VARIANT_ELEMENTS	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlFn#VARIANT_GET	testplan.CanonWrapSql
+A	A1 verdict SQL composed by the test runner	sql.SqlQuery#equals(java.lang.Object)	testplan.VerdictBatch
+A	A1 verdict SQL composed by the test runner	sql.SqlQuery#getClass()	testplan.CanonWrapSql
+A	A1 verdict SQL composed by the test runner	sql.SqlQuery#outputs()	testplan.AssertVerdicts testplan.CanonWrapSql testplan.DatabaseJudge testplan.FrameCtePlanner testplan.HostSideBatch testplan.HostSideBatching testplan.JudgePlans testplan.SideWrap testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlRewriter#<init>()	testplan.HostSideBatch testplan.JsonKeyOrder testplan.VerdictBatch testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlSelect#<init>(java.util.List, boolean, com.legend.sql.SqlSource, com.legend.sql.SqlExpr, java.util.List, com.legend.sql.SqlExpr, com.legend.sql.SqlExpr, java.util.List, java.lang.Long, java.lang.Long, java.util.List)	testplan.CanonWrapSql testplan.FrameCtePlanner testplan.HostSideBatch testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlSelect#distinct()	testplan.FrameCtePlanner testplan.HostSideBatch testplan.ScanOrder
+A	A1 verdict SQL composed by the test runner	sql.SqlSelect#from()	testplan.CanonWrapSql testplan.FrameCtePlanner testplan.HostSideBatch testplan.ScanOrder testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlSelect#groupBy()	testplan.FrameCtePlanner testplan.HostSideBatch testplan.ScanOrder
+A	A1 verdict SQL composed by the test runner	sql.SqlSelect#having()	testplan.FrameCtePlanner testplan.HostSideBatch
+A	A1 verdict SQL composed by the test runner	sql.SqlSelect#limit()	testplan.FrameCtePlanner testplan.HostSideBatch testplan.ScanOrder
+A	A1 verdict SQL composed by the test runner	sql.SqlSelect#offset()	testplan.FrameCtePlanner testplan.HostSideBatch testplan.ScanOrder
+A	A1 verdict SQL composed by the test runner	sql.SqlSelect#orderBy()	testplan.FrameCtePlanner testplan.HostSideBatch testplan.ScanOrder testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlSelect#outputs()	testplan.HostSideBatch testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlSelect#projections()	testplan.FrameCtePlanner testplan.HostSideBatch testplan.ScanOrder testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlSelect#qualify()	testplan.FrameCtePlanner testplan.HostSideBatch testplan.ScanOrder
+A	A1 verdict SQL composed by the test runner	sql.SqlSelect#starOf(com.legend.sql.SqlSource)	testplan.BodyDriver testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlSelect#where()	testplan.FrameCtePlanner testplan.HostSideBatch testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlSelect#withFrom(com.legend.sql.SqlSource)	testplan.ScanOrder
+A	A1 verdict SQL composed by the test runner	sql.SqlSelect#withOrderBy(java.util.List)	testplan.ScanOrder
+A	A1 verdict SQL composed by the test runner	sql.SqlSelect#withProjections(java.util.List)	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlSelect$Projection#<init>(com.legend.sql.SqlExpr, java.lang.String, com.legend.sql.OutputCol)	testplan.CanonWrapSql testplan.FrameCtePlanner testplan.HostSideBatch testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlSelect$Projection#expr()	testplan.FrameCtePlanner testplan.HostSideBatch testplan.ScanOrder testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlSelect$Projection#out()	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlSelect$SortKey#<init>(com.legend.sql.SqlExpr, boolean, com.legend.sql.SqlSelect$SortKey$NullOrder, java.lang.String)	testplan.CanonWrapSql testplan.HostSideBatch testplan.ScanOrder testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlSource$Cte#<init>(java.lang.String, java.lang.String, java.util.List)	testplan.HostSideBatch
+A	A1 verdict SQL composed by the test runner	sql.SqlSource$Dual#<init>()	testplan.BodyDriver testplan.HostSideBatch testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlSource$Join#<init>(com.legend.sql.SqlSource, com.legend.sql.SqlSource, com.legend.sql.SqlSource$Join$Kind, com.legend.sql.SqlExpr)	testplan.HostSideBatch testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlSource$Join#left()	testplan.FrameCtePlanner testplan.ScanOrder
+A	A1 verdict SQL composed by the test runner	sql.SqlSource$Join#right()	testplan.ScanOrder
+A	A1 verdict SQL composed by the test runner	sql.SqlSource$Join$Kind#CROSS	testplan.HostSideBatch
+A	A1 verdict SQL composed by the test runner	sql.SqlSource$Join$Kind#INNER	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlSource$Join$Kind#LEFT	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlSource$Subselect#<init>(com.legend.sql.SqlQuery, java.lang.String, java.lang.String)	testplan.CanonWrapSql testplan.HostSideBatch testplan.ScanOrder testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlSource$Subselect#alias()	testplan.CanonWrapSql testplan.ScanOrder testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlSource$Subselect#frameName()	testplan.ScanOrder testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlSource$Subselect#inner()	testplan.CanonWrapSql testplan.FrameCtePlanner testplan.HostSideBatch testplan.ScanOrder testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlSource$Table#<init>(java.lang.String, java.lang.String, java.util.List, boolean, java.util.Map, com.legend.sql.NameQuoting)	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlSource$Table#alias()	testplan.FrameCtePlanner testplan.ScanOrder testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlSource$Table#call()	testplan.ScanOrder testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlSource$Table#name()	testplan.ScanOrder testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlSource$Table#outputs()	testplan.FrameCtePlanner testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlSource$Table#quoting()	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlSource$Table#storedTypes()	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlSource$Values#<init>(java.util.List, java.util.List, java.lang.String, java.util.List)	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlType$Array#<init>(com.legend.sql.SqlType)	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlType$Scalar#BIGINT	testplan.HostSideBatch testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlType$Scalar#BOOLEAN	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlType$Scalar#DOUBLE	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlType$Scalar#JSON	testplan.CanonWrapSql testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlType$Scalar#TEMPORAL_TEXT	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlType$Scalar#TIMESTAMP	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlType$Scalar#VARCHAR	testplan.CanonWrapSql testplan.DatabaseJudge testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlType$Struct#fields()	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlType$Struct$Field#name()	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlType$Struct$Field#type()	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlType$Tagged#slotColumn(java.lang.String, int)	testplan.CanonWrapSql
+A	A1 verdict SQL composed by the test runner	sql.SqlType$Tagged#slots()	testplan.CanonWrapSql
+A	A1 verdict SQL composed by the test runner	sql.SqlType$Tagged$Slot#kind()	testplan.CanonWrapSql
+A	A1 verdict SQL composed by the test runner	sql.SqlType$Tagged$Slot#type()	testplan.CanonWrapSql
+A	A1 verdict SQL composed by the test runner	sql.SqlTyping#typed(com.legend.sql.SqlType)	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlUnion#<init>(java.util.List, boolean, java.util.List)	testplan.HostSideBatch testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlUnion#branches()	testplan.HostSideBatch
+A	A1 verdict SQL composed by the test runner	sql.SqlWith#<init>(java.util.List, com.legend.sql.SqlQuery)	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlWith#body()	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlWith#ctes()	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlWith#prepend(java.util.List, com.legend.sql.SqlQuery)	testplan.HostSideBatch
+A	A1 verdict SQL composed by the test runner	sql.SqlWith$Cte#<init>(java.lang.String, com.legend.sql.SqlQuery)	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlWith$Cte#<init>(java.lang.String, com.legend.sql.SqlQuery, boolean)	testplan.HostSideBatch testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlWith$Cte#materialized()	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlWith$Cte#name()	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.SqlWith$Cte#query()	testplan.VerdictSql
+A	A1 verdict SQL composed by the test runner	sql.dialect.SqlDialect#statementCharacterBudget()	testplan.JudgePlans
+A	A1 verdict SQL composed by the test runner	sql.dialect.SqlDialect#unionMemberBudget()	testplan.JudgePlans
+A	A10 test words in the core switchboards (Census, Diagnostics)	diagnostics.Census#unplannedAssert(java.lang.String)	testplan.AssertVerdicts testplan.HostAsserts
+A	A10 test words in the core switchboards (Census, Diagnostics)	diagnostics.Diagnostics#judgeDecline(java.lang.String, java.lang.String, java.lang.String)	testexecutionplan.VerdictCensus testplan.AssertVerdicts testplan.DatabaseAsserts testplan.HostAsserts
+A	A10 test words in the core switchboards (Census, Diagnostics)	diagnostics.Diagnostics#judgeSend(java.lang.String, java.lang.String)	testexec.RootLoops testplan.DatabaseAsserts
+A	A10 test words in the core switchboards (Census, Diagnostics)	diagnostics.Diagnostics#on(java.lang.String)	testplan.TestPlanner
+A	A2 planner internals	exec.WireTypes#NAMES	testexec.SideShapes
+A	A2 planner internals	executionplan.ColumnFacts#slot(com.legend.sql.SqlType)	testplan.JudgePlans
+A	A2 planner internals	lowering.KeyedPivot#dynamic(com.legend.sql.SqlQuery)	testplan.JudgePlans
+A	A2 planner internals	lowering.TypedRows#dynamicPivotUnnamed(com.legend.sql.SqlQuery, com.legend.compiler.element.type.Type$RelationType)	testplan.JudgePlans
+A	A2 planner internals	lowering.TypedRows#flat(com.legend.compiler.element.type.Type$RelationType)	testplan.JudgePlans
+A	A2 planner internals	lowering.TypedRows#schema(com.legend.compiler.element.type.ExprType)	testplan.HostSideBatching testplan.JudgePlans
+A	A2 planner internals	lowering.TypedRows#statement(com.legend.sql.SqlQuery)	testplan.JudgePlans
+A	A2 planner internals	plan.PlanColumns#multiplicity(com.legend.compiler.element.type.Multiplicity)	testplan.JudgePlans
+A	A2 planner internals	plan.PlanColumns#of(com.legend.compiler.element.type.Type$RelationType, com.legend.sql.SqlQuery, com.legend.executionplan.ExecutionPlan$TdsResult$Shape)	testplan.JudgePlans
+A	A2 planner internals	planner.BodyPlanner#handleType(com.legend.compiler.spec.typed.TypedSpec, com.legend.compiler.element.ModelContext)	testplan.BodyClass testplan.BodyKinds testplan.ElementConsumption
+A	A2 planner internals	planner.BodyPlanner#inlinedSide(com.legend.compiler.spec.typed.TypedSpec, java.util.List, com.legend.compiler.spec.SpecCompiler, com.legend.planner.PlanEnv, java.util.function.BiFunction)	testplan.BodyDriver
+A	A2 planner internals	planner.BodyPlanner#sideBody(com.legend.compiler.spec.typed.TypedSpec, java.util.List, com.legend.compiler.spec.SpecCompiler, com.legend.planner.PlanEnv, java.util.function.BiFunction)	testplan.BodyDriver
+A	A2 planner internals	planner.BodyPlanner#stagedSide(java.util.List, com.legend.compiler.spec.SpecCompiler, com.legend.planner.PlanEnv)	testplan.BodyDriver
+A	A2 planner internals	planner.ConnectionPlans#model(com.legend.executionplan.DatabaseType)	testplan.BodyDriver
+A	A2 planner internals	planner.ConnectionPlans#of(com.legend.model.ConnectionDefinition)	testplan.JudgePlans
+A	A2 planner internals	planner.ConnectionPlans#type(com.legend.model.ConnectionDefinition$DatabaseType)	testplan.BodyDriver testplan.JudgePlans
+A	A2 planner internals	planner.DataSources#read(com.legend.sql.SqlQuery, com.legend.sql.dialect.SqlDialect)	testplan.BodyDriver
+A	A2 planner internals	planner.LetPlanner#aliasOf(com.legend.compiler.spec.typed.TypedSpec, java.util.function.Predicate)	testplan.DatabaseAsserts testplan.HostAsserts
+A	A2 planner internals	planner.LetPlanner#badAliasIndex(com.legend.compiler.spec.typed.TypedSpec, java.util.function.Predicate)	testplan.BodyClass testplan.BodyKinds
+A	A2 planner internals	planner.LetPlanner#doesNoWork(com.legend.compiler.spec.typed.TypedSpec, java.util.List, com.legend.compiler.element.ModelContext)	testplan.HostAsserts
+A	A2 planner internals	planner.LetPlanner#kind(com.legend.compiler.spec.typed.TypedLet, java.util.List, int, com.legend.compiler.spec.SpecCompiler, java.util.Map, java.util.function.Predicate)	testplan.BodyClass testplan.BodyKinds testplan.DatabaseAsserts testplan.HostAsserts
+A	A2 planner internals	planner.LetPlanner#rhs(com.legend.compiler.spec.typed.TypedLet)	testplan.BodyClass testplan.BodyKinds testplan.DatabaseAsserts testplan.HostAsserts testplan.TestKinds
+A	A2 planner internals	planner.LetPlanner#unreadAsStatements(java.util.List, com.legend.protocol.spec.ValueSpecification, com.legend.compiler.element.ModelContext)	testplan.TestPlanner
+A	A2 planner internals	planner.LetPlanner$Kind#ALIAS	testplan.BodyClass testplan.BodyKinds testplan.DatabaseAsserts testplan.HostAsserts
+A	A2 planner internals	planner.LetPlanner$Kind#STAGED	testplan.BodyClass
+A	A2 planner internals	planner.LetPlanner$Kind#STAGED_GRID	testplan.BodyClass testplan.DatabaseAsserts testplan.HostAsserts
+A	A2 planner internals	planner.LetPlanner$Kind#VALUE	testplan.BodyClass testplan.BodyKinds
+A	A2 planner internals	planner.LetPlanner$Kind#name()	testplan.BodyKinds
+A	A2 planner internals	planner.PlanEnv#ctx()	testplan.BodyDriver testplan.EffectPlanner testplan.SideWrap
+A	A2 planner internals	planner.PlanEnv#features()	testplan.DatabaseAsserts
+A	A2 planner internals	planner.PlanEnv#of(com.legend.compiler.element.ModelContext, java.lang.String, com.legend.sql.dialect.SqlDialect, com.legend.database.PlanStyle, java.util.Set, java.util.function.Function)	testplan.BodyDriver testplan.DatabaseAsserts testplan.GeneratedTestData
+A	A2 planner internals	planner.PlanEnv#options()	testplan.DatabaseAsserts
+A	A2 planner internals	planner.PlanEnv#postProcessors()	testplan.BodyDriver
+A	A2 planner internals	planner.PlanEnv#protocolBody()	testplan.BodyDriver
+A	A2 planner internals	planner.PlanEnv#queryLets()	testplan.BodyDriver testplan.TestKinds
+A	A2 planner internals	planner.PlanEnv#refuseAnothersSetting(com.legend.compiler.spec.SpecCompiler)	testplan.TestPlanner
+A	A2 planner internals	planner.PlanEnv#runtimeFqn()	testplan.BodyDriver
+A	A2 planner internals	planner.PlanEnv#style()	testplan.DatabaseAsserts testplan.EngineTextGates testplan.JudgePlans testplan.SeedSqlForms testplan.Seeds
+A	A2 planner internals	planner.PlanEnv#tableReplace()	testplan.BodyDriver testplan.TestKinds
+A	A2 planner internals	planner.PlanEnv#timeZone()	testplan.BodyDriver
+A	A2 planner internals	planner.PlanEnv#withDialect(com.legend.sql.dialect.SqlDialect)	testplan.BodyDriver testplan.TestKinds
+A	A2 planner internals	planner.PlanEnv#withFeatures(java.util.Set)	testplan.BodyDriver
+A	A2 planner internals	planner.PlanEnv#withOptions(java.util.Set)	testplan.BodyDriver testplan.DatabaseAsserts
+A	A2 planner internals	planner.PlanEnv#withProtocolBody(java.util.List)	testplan.BodyDriver
+A	A2 planner internals	planner.PlanEnv#withTableReplace(java.util.Map)	testplan.BodyDriver
+A	A2 planner internals	planner.PlanEnv#writtenIn()	testplan.BodyDriver testplan.EffectPlanner
+A	A2 planner internals	planner.PlanMaker#gridRead(java.lang.String, com.legend.sql.dialect.SqlDialect)	testplan.DatabaseAsserts testplan.HostAsserts
+A	A2 planner internals	planner.PlanMaker#keyed(com.legend.sql.SqlQuery, com.legend.sql.SqlSource$Pivot, com.legend.compiler.element.type.Type$RelationType, com.legend.sql.dialect.SqlDialect, com.legend.executionplan.ExecutionPlan$Target, com.legend.database.PlanStyle)	testplan.JudgePlans
+A	A2 planner internals	planner.PlanMaker#readsGridReport(com.legend.sql.SqlQuery)	testplan.JudgePlans
+A	A2 planner internals	planner.PlanMaker#repeatableTarget(com.legend.compiler.element.ModelContext, java.lang.String, com.legend.database.PlanStyle)	testplan.TestDoor
+A	A2 planner internals	planner.PlanMaker#rowsOrGridKeyed(com.legend.executionplan.ExecutionPlan$TdsResult$Shape, java.util.List, com.legend.sql.SqlQuery, com.legend.sql.dialect.SqlDialect, com.legend.executionplan.ExecutionPlan$Target, com.legend.database.PlanStyle)	testplan.JudgePlans
+A	A2 planner internals	planner.PlanMaker#runtimeOf(com.legend.TypedQuery, java.lang.String)	testplan.TestPlanner
+A	A2 planner internals	planner.PlanMaker#sql(com.legend.sql.SqlQuery, com.legend.sql.dialect.SqlDialect, com.legend.executionplan.ExecutionPlan$Target)	testplan.JudgePlans
+A	A2 planner internals	planner.PlanMaker#systemBeside(com.legend.executionplan.ExecutionPlan$Target, com.legend.compiler.element.ModelContext)	testplan.TestKinds
+A	A2 planner internals	planner.PlanTextRoutines#of(com.legend.compiler.spec.SpecCompiler, com.legend.planner.PlanEnv)	testplan.BodyDriver
+A	A2 planner internals	planner.Prepared#getClass()	testplan.TestKinds
+A	A2 planner internals	planner.Prepared$DdlText#text()	testplan.BodyDriver
+A	A2 planner internals	planner.Prepared$DdlText#type()	testplan.BodyDriver
+A	A2 planner internals	planner.Prepared$DdlTexts#texts()	testplan.BodyDriver
+A	A2 planner internals	planner.Prepared$Effect#body()	testplan.BodyDriver testplan.TestKinds
+A	A2 planner internals	planner.Prepared$Effect#call()	testplan.BodyDriver testplan.TestKinds
+A	A2 planner internals	planner.Prepared$Effect#env()	testplan.BodyDriver testplan.TestKinds
+A	A2 planner internals	planner.Prepared$Handle#type()	testplan.BodyDriver
+A	A2 planner internals	planner.Prepared$Planned#root()	testplan.TestKinds
+A	A2 planner internals	planner.ProductStatements#ADMITTED	testplan.LiteralFold
+A	A2 planner internals	planner.ProductStatements#asATestAnswers(com.legend.executionplan.ExecutionPlan$Constant)	testplan.TestKinds
+A	A2 planner internals	planner.ProductStatements#env(com.legend.compiler.element.ModelContext, java.lang.String, java.util.Set, java.util.Map, com.legend.database.PlanStyle)	testplan.Seeds testplan.TestKinds
+A	A2 planner internals	planner.ProductStatements#prepare(com.legend.TypedQuery, java.util.List, java.lang.String, java.lang.Integer, java.util.Set, com.legend.database.PlanStyle)	testplan.TestKinds
+A	A2 planner internals	planner.ProductStatements#prepare(com.legend.TypedQuery, java.util.List, java.lang.String, java.lang.Integer, java.util.Set, com.legend.planner.ProgramFrames, java.util.Map, com.legend.database.PlanStyle)	testplan.TestKinds
+A	A2 planner internals	planner.ProductStatements#scalar(java.lang.String, java.lang.String)	testplan.TestKinds
+A	A2 planner internals	planner.ProductStatements#toOneReader(com.legend.compiler.spec.typed.TypedSpec)	testplan.BodyClass
+A	A2 planner internals	planner.ProductStatements$Statement#prepared()	testplan.TestKinds
+A	A2 planner internals	planner.QueryDoor#declaresTestData(java.lang.String, com.legend.compiler.element.ModelContext)	testplan.BodyKinds
+A	A2 planner internals	planner.SystemCatalog#target(com.legend.compiler.element.ModelContext, com.legend.executionplan.DatabaseType)	testplan.BodyDriver
+A	A2 planner internals	planner.SystemRoutes#route(com.legend.compiler.element.ModelContext, java.lang.String)	testplan.BodyDriver
+A	A2 planner internals	planner.SystemRoutes$Route#engine()	testplan.BodyDriver
+A	A2 planner internals	planner.Targets#repeatable(com.legend.executionplan.ExecutionPlan$Database, com.legend.sql.dialect.SqlDialect)	testplan.JudgePlans
+A	A2 planner internals	resolver.StagedRows#gridBoundTo(java.lang.String, java.lang.String, com.legend.compiler.spec.typed.TypedRawSqlRelation, com.legend.compiler.element.type.ExprType)	testplan.DatabaseAsserts testplan.HostAsserts
+A	A2 planner internals	resolver.StagedRows#gridTable(java.lang.String, int)	testplan.DatabaseAsserts testplan.HostAsserts
+A	A2 planner internals	resolver.StagedRows#storeOf(java.util.List, com.legend.compiler.element.ModelContext, java.lang.String)	testplan.BodyDriver
+A	A2 planner internals	sql.dialect.RenderedStatement#sql()	testplan.JudgePlans
+A	A2 planner internals	sql.dialect.SharedRelationsInPlace#all()	testplan.BodyDriver
+A	A2 planner internals	sql.dialect.SharedRelationsInPlace#rewriteRoot(com.legend.sql.SqlQuery)	testplan.BodyDriver
+A	A2 planner internals	sql.dialect.SqlDialect#renderStatement(com.legend.sql.SqlQuery)	testplan.DatabaseJudge testplan.JudgePlans
+A	A3 equality/assert decisions read piecemeal	compiler.spec.CrossTypeComparisons#refuse(java.util.List)	testplan.TestPlanner
+A	A3 equality/assert decisions read piecemeal	compiler.spec.EqualityClasses#neverEqual(com.legend.compiler.element.type.Type, com.legend.compiler.element.type.Type, com.legend.compiler.element.ModelContext)	testplan.DatabaseJudge
+A	A3 equality/assert decisions read piecemeal	compiler.spec.ExecuteChainAssembly#narrowSideStamps(java.util.List, java.util.List, com.legend.compiler.spec.SpecCompiler)	testplan.AssertVerdicts
+A	A3 equality/assert decisions read piecemeal	compiler.spec.OrderView#INCIDENTAL	testplan.AssertVerdicts testplan.DatabaseJudge testplan.HostJudge
+A	A3 equality/assert decisions read piecemeal	compiler.spec.OrderView#ORDER_PRESERVING	testplan.AssertVerdicts
+A	A3 equality/assert decisions read piecemeal	compiler.spec.OrderView#of(com.legend.compiler.spec.typed.TypedSpec, java.util.List)	testplan.AssertVerdicts testplan.DatabaseJudge testplan.HostJudge
+A	A3 equality/assert decisions read piecemeal	compiler.spec.OrderedAsserts#refuse(java.util.List)	testplan.TestPlanner
+A	A3 equality/assert decisions read piecemeal	compiler.spec.OrderedAsserts#refused(com.legend.compiler.spec.typed.TypedNativeCall, com.legend.builtin.NativeFn$Verdict, int, java.util.List)	testplan.BodyDriver
+A	A3 equality/assert decisions read piecemeal	compiler.spec.OrderedAsserts#rewrite(com.legend.compiler.spec.typed.TypedSpec, java.util.List, com.legend.compiler.spec.OrderedAsserts$AtAssert)	testplan.BodyDriver
+A	A3 equality/assert decisions read piecemeal	compiler.spec.StatementEffects#callsVerdict(com.legend.compiler.spec.typed.TypedSpec, com.legend.compiler.spec.SpecCompiler, java.util.Map)	testplan.AssertVerdicts testplan.ProgramFacts
+A	A3 equality/assert decisions read piecemeal	compiler.spec.UserCallInliner#forVerdictSource(com.legend.compiler.spec.SpecCompiler, java.util.function.BiFunction)	testplan.AssertVerdicts
+A	A3 equality/assert decisions read piecemeal	compiler.spec.UserCallInliner#reduceVerdictSource(com.legend.compiler.spec.typed.TypedSpec, java.util.List)	testplan.AssertVerdicts
+A	A3 equality/assert decisions read piecemeal	compiler.spec.typed.VariantEquality#asItsVariant(com.legend.compiler.spec.typed.TypedSpec)	testplan.HostSides
+A	A3 equality/assert decisions read piecemeal	compiler.spec.typed.VariantEquality#refuseVariantKeys(com.legend.compiler.element.EqualityKeys)	testplan.JudgmentFacts
+A	A3 equality/assert decisions read piecemeal	compiler.spec.typed.VariantEquality#sideType(com.legend.compiler.spec.typed.TypedSpec)	testplan.JudgmentFacts
+A	A3 equality/assert decisions read piecemeal	compiler.spec.typed.VariantEquality$Verdict#COMPUTED	testplan.JudgmentFacts
+A	A3 equality/assert decisions read piecemeal	compiler.spec.typed.VariantEquality$Verdict#DISJOINT	testplan.JudgmentFacts
+A	A3 equality/assert decisions read piecemeal	lowering.EqForm#aContainer(com.legend.compiler.spec.typed.TypedSpec)	testplan.DatabaseJudge
+A	A3 equality/assert decisions read piecemeal	lowering.EqForm#anObject(com.legend.compiler.spec.typed.TypedSpec)	testplan.DatabaseJudge
+A	A3 equality/assert decisions read piecemeal	lowering.EqForm#eitherHoldsAnObject(com.legend.compiler.spec.typed.TypedSpec, com.legend.compiler.spec.typed.TypedSpec)	testplan.DatabaseJudge testplan.HostJudge
+A	A3 equality/assert decisions read piecemeal	lowering.EqForm#held(java.util.List)	testplan.AssertVerdicts
+A	A3 equality/assert decisions read piecemeal	lowering.EqSame#ofTwoExactTypes(com.legend.compiler.spec.typed.TypedSpec, com.legend.compiler.spec.typed.TypedSpec)	testplan.AssertVerdicts testplan.DatabaseJudge
+A	A3 equality/assert decisions read piecemeal	lowering.EqTagged#numbersOfOneFamily(com.legend.compiler.spec.typed.TypedSpec, com.legend.compiler.spec.typed.TypedSpec)	testplan.DatabaseJudge
+A	A3 equality/assert decisions read piecemeal	lowering.SideEqualities#emptyKind(com.legend.compiler.element.type.Type, com.legend.sql.SqlQuery)	testplan.DatabaseJudge
+A	A3 equality/assert decisions read piecemeal	lowering.SideEqualities#refuseIdentityOnly(com.legend.compiler.spec.typed.TypedSpec, com.legend.compiler.spec.typed.TypedSpec)	testplan.JudgmentFacts
+A	A3 equality/assert decisions read piecemeal	lowering.SideEqualities#typedClass(com.legend.compiler.element.type.Type)	testplan.DatabaseJudge
+A	A3 equality/assert decisions read piecemeal	resolver.ChainNormalizer#identityCondition(com.legend.compiler.element.ModelContext, com.legend.compiler.spec.typed.TypedSpec, com.legend.compiler.spec.typed.TypedSpec)	testplan.DatabaseJudge testplan.HostJudge
+A	A4 effects and seeds planned by the test runner	base.DataSize#requireSize(java.lang.String, [B, int)	testplan.TestKinds
+A	A4 effects and seeds planned by the test runner	base.DataSize$TooLarge#bytes()	testplan.TestKinds
+A	A4 effects and seeds planned by the test runner	base.DataSize$TooLarge#characters()	testplan.TestKinds
+A	A4 effects and seeds planned by the test runner	base.DataSize$TooLarge#limitMegabytes()	testplan.TestKinds
+A	A4 effects and seeds planned by the test runner	base.DataSize$TooLarge#path()	testplan.TestKinds
+A	A4 effects and seeds planned by the test runner	compiler.element.StoreCompiler#declaredType(com.legend.model.RelationalDataType)	testplan.EffectPlanner
+A	A4 effects and seeds planned by the test runner	compiler.spec.typed.StoreElementIdentity#tableRef(com.legend.compiler.spec.typed.TypedSpec, java.util.function.UnaryOperator)	testplan.EffectPlanner
+A	A4 effects and seeds planned by the test runner	compiler.spec.typed.StoreElementIdentity$TableRef#dbFqn()	testplan.EffectPlanner
+A	A4 effects and seeds planned by the test runner	compiler.spec.typed.StoreElementIdentity$TableRef#schema()	testplan.EffectPlanner
+A	A4 effects and seeds planned by the test runner	compiler.spec.typed.StoreElementIdentity$TableRef#table()	testplan.EffectPlanner
+A	A4 effects and seeds planned by the test runner	database.Databases#dialect(com.legend.model.ConnectionDefinition$DatabaseType)	testplan.EffectPlanner testplan.RefereeCopy
+A	A4 effects and seeds planned by the test runner	executionplan.DataRef#<init>(com.legend.executionplan.DataRef$Namespace, java.lang.String, java.lang.String, long, com.legend.executionplan.DataRef$Format)	testplan.TestKinds
+A	A4 effects and seeds planned by the test runner	executionplan.DataRef#format()	testplan.EffectPlanner
+A	A4 effects and seeds planned by the test runner	executionplan.DataRef#name()	testplan.EffectPlanner
+A	A4 effects and seeds planned by the test runner	executionplan.DataRef$Csv#DEFAULT	testplan.TestKinds
+A	A4 effects and seeds planned by the test runner	executionplan.DataRef$Csv#delimiter()	testplan.EffectPlanner
+A	A4 effects and seeds planned by the test runner	executionplan.DataRef$Csv#quote()	testplan.EffectPlanner
+A	A4 effects and seeds planned by the test runner	executionplan.DataRef$Format#getClass()	testplan.EffectPlanner
+A	A4 effects and seeds planned by the test runner	executionplan.DataRef$Namespace#RESOURCE	testplan.TestKinds
+A	A4 effects and seeds planned by the test runner	executionplan.DataStores#read(com.legend.executionplan.DataRef$Namespace, java.lang.String)	testplan.TestKinds
+A	A4 effects and seeds planned by the test runner	executionplan.DataStores#sha256([B)	testplan.TestKinds
+A	A4 effects and seeds planned by the test runner	model.DatabaseDefinition$ColumnDefinition#dataType()	testplan.EffectPlanner
+A	A4 effects and seeds planned by the test runner	model.DatabaseDefinition$ColumnDefinition#name()	testplan.EffectPlanner
+A	A4 effects and seeds planned by the test runner	model.DatabaseDefinition$TableDefinition#columns()	testplan.EffectPlanner
+A	A4 effects and seeds planned by the test runner	model.RelationalDataType$BigInt#<init>()	testplan.EffectPlanner
+A	A4 effects and seeds planned by the test runner	model.RelationalDataType$Binary#<init>(int)	testplan.EffectPlanner
+A	A4 effects and seeds planned by the test runner	model.RelationalDataType$Bit#<init>()	testplan.EffectPlanner
+A	A4 effects and seeds planned by the test runner	model.RelationalDataType$Char_#<init>(int)	testplan.EffectPlanner
+A	A4 effects and seeds planned by the test runner	model.RelationalDataType$Date_#<init>()	testplan.EffectPlanner
+A	A4 effects and seeds planned by the test runner	model.RelationalDataType$Decimal#<init>(int, int)	testplan.EffectPlanner
+A	A4 effects and seeds planned by the test runner	model.RelationalDataType$Distinct#<init>()	testplan.EffectPlanner
+A	A4 effects and seeds planned by the test runner	model.RelationalDataType$Double_#<init>()	testplan.EffectPlanner
+A	A4 effects and seeds planned by the test runner	model.RelationalDataType$Float_#<init>()	testplan.EffectPlanner
+A	A4 effects and seeds planned by the test runner	model.RelationalDataType$Integer_#<init>()	testplan.EffectPlanner
+A	A4 effects and seeds planned by the test runner	model.RelationalDataType$Numeric#<init>(int, int)	testplan.EffectPlanner
+A	A4 effects and seeds planned by the test runner	model.RelationalDataType$Other#<init>()	testplan.EffectPlanner
+A	A4 effects and seeds planned by the test runner	model.RelationalDataType$Real#<init>()	testplan.EffectPlanner
+A	A4 effects and seeds planned by the test runner	model.RelationalDataType$SemiStructured#<init>()	testplan.EffectPlanner
+A	A4 effects and seeds planned by the test runner	model.RelationalDataType$SmallInt#<init>()	testplan.EffectPlanner
+A	A4 effects and seeds planned by the test runner	model.RelationalDataType$Time#<init>()	testplan.EffectPlanner
+A	A4 effects and seeds planned by the test runner	model.RelationalDataType$Timestamp#<init>()	testplan.EffectPlanner
+A	A4 effects and seeds planned by the test runner	model.RelationalDataType$TimestampNs#<init>()	testplan.EffectPlanner
+A	A4 effects and seeds planned by the test runner	model.RelationalDataType$TinyInt#<init>()	testplan.EffectPlanner
+A	A4 effects and seeds planned by the test runner	model.RelationalDataType$Varbinary#<init>(int)	testplan.EffectPlanner
+A	A4 effects and seeds planned by the test runner	model.RelationalDataType$Varchar#<init>(int)	testplan.EffectPlanner
+A	A4 effects and seeds planned by the test runner	model.RuntimeDefinition#connectionBindings()	testplan.Seeds
+A	A4 effects and seeds planned by the test runner	planner.LoadPlanner#load(com.legend.executionplan.ExecutionPlan$Load$Cadence, com.legend.setup.LoadSteps, com.legend.executionplan.ExecutionPlan$Target)	testplan.TestKinds
+A	A4 effects and seeds planned by the test runner	planner.LoadPlanner#load(com.legend.executionplan.ExecutionPlan$Load$Cadence, java.util.List, com.legend.executionplan.ExecutionPlan$Target)	testplan.TestKinds
+A	A4 effects and seeds planned by the test runner	planner.LoadPlanner#statementSeeds(com.legend.compiler.spec.typed.TypedSpec, java.lang.String, com.legend.compiler.element.ModelContext, com.legend.sql.dialect.SqlDialect)	testplan.TestKinds
+A	A4 effects and seeds planned by the test runner	setup.CsvSeed#blocks(java.lang.String)	testplan.GeneratedTestData
+A	A4 effects and seeds planned by the test runner	setup.CsvSeed#planned(java.util.List, com.legend.sql.dialect.SqlDialect)	testplan.TestKinds
+A	A4 effects and seeds planned by the test runner	setup.CsvSeed#quotedColumns(com.legend.model.DatabaseDefinition$TableDefinition)	testplan.EffectPlanner
+A	A4 effects and seeds planned by the test runner	setup.CsvSeed#sqls(java.lang.String, java.lang.String, com.legend.compiler.element.ModelContext, com.legend.sql.dialect.SqlDialect)	testplan.SeedSqlForms testplan.Seeds
+A	A4 effects and seeds planned by the test runner	setup.CsvSeed$Block#header()	testplan.GeneratedTestData
+A	A4 effects and seeds planned by the test runner	setup.CsvSeed$Block#rows()	testplan.GeneratedTestData
+A	A4 effects and seeds planned by the test runner	setup.CsvSeed$Block#schema()	testplan.GeneratedTestData
+A	A4 effects and seeds planned by the test runner	setup.CsvSeed$Block#table()	testplan.GeneratedTestData
+A	A4 effects and seeds planned by the test runner	setup.CsvSeed$Malformed#getMessage()	testplan.GeneratedTestData
+A	A4 effects and seeds planned by the test runner	setup.Ddl#createTable(com.legend.model.DatabaseDefinition$TableDefinition, java.lang.String)	testplan.EffectPlanner
+A	A4 effects and seeds planned by the test runner	setup.Ddl#dropDeclaredTable(com.legend.model.DatabaseDefinition$TableDefinition, java.lang.String)	testplan.EffectPlanner
+A	A4 effects and seeds planned by the test runner	setup.Ddl#dropTable(java.lang.String, java.lang.String)	testplan.EffectPlanner
+A	A4 effects and seeds planned by the test runner	setup.Ddl#quoting(com.legend.model.DatabaseDefinition$TableDefinition, java.lang.String)	testplan.EffectPlanner
+A	A4 effects and seeds planned by the test runner	setup.LoadSteps#content()	testplan.TestDoor
+A	A4 effects and seeds planned by the test runner	setup.LoadSteps#isEmpty()	testplan.TestKinds
+A	A4 effects and seeds planned by the test runner	setup.LoadSteps#of(java.util.List)	testplan.TestKinds
+A	A4 effects and seeds planned by the test runner	setup.LoadSteps#reads(com.legend.sql.dialect.SqlDialect$CsvLoad)	testplan.EffectPlanner
+A	A4 effects and seeds planned by the test runner	setup.LoadSteps#steps()	testplan.RefereeCopy testplan.TestDoor
+A	A4 effects and seeds planned by the test runner	sql.DialectCapability#getMessage()	testplan.EffectPlanner
+A	A4 effects and seeds planned by the test runner	sql.RawSql#isSingleQuery(java.lang.String)	testplan.TestKinds
+A	A4 effects and seeds planned by the test runner	sql.RawSql#splitStatements(java.lang.String)	testplan.EffectPlanner testplan.RefereeCopy
+A	A4 effects and seeds planned by the test runner	sql.SqlDdl$Column#<init>(java.lang.String, boolean, com.legend.sql.SqlDdl$ColumnType, boolean, boolean)	testplan.EffectPlanner
+A	A4 effects and seeds planned by the test runner	sql.SqlDdl$CreateSchema#<init>(java.lang.String, boolean)	testplan.EffectPlanner
+A	A4 effects and seeds planned by the test runner	sql.SqlDdl$CreateTable#<init>(java.lang.String, java.lang.String, com.legend.sql.NameQuoting, java.util.List, boolean)	testplan.EffectPlanner
+A	A4 effects and seeds planned by the test runner	sql.SqlDml$LoadCsv#<init>(java.lang.String, java.lang.String, com.legend.sql.NameQuoting, java.util.List, java.util.Set, java.util.List, char, char, int)	testplan.EffectPlanner
+A	A4 effects and seeds planned by the test runner	sql.dialect.SqlDialect#csvLoad(com.legend.sql.SqlDml$LoadCsv)	testplan.EffectPlanner
+A	A4 effects and seeds planned by the test runner	sql.dialect.SqlDialect#raw(java.lang.String, java.lang.String)	testplan.EffectPlanner
+A	A4 effects and seeds planned by the test runner	sql.dialect.SqlDialect#render(com.legend.sql.SqlDdl)	testplan.EffectPlanner
+A	A4 effects and seeds planned by the test runner	sql.dialect.SqlDialect#script(java.util.List)	testplan.TestKinds
+A	A4 effects and seeds planned by the test runner	sql.dialect.SqlDialect#scriptAbort()	testplan.TestKinds
+A	A5 body analysis through compiler internals	compiler.element.Temporal#strategyOf(com.legend.compiler.element.ModelContext, java.lang.String)	testplan.BodyClass
+A	A5 body analysis through compiler internals	compiler.spec.CompiledFunction#body()	testplan.BodyClass testplan.BodyDriver testplan.ElementConsumption testplan.SeededStores
+A	A5 body analysis through compiler internals	compiler.spec.CrossTypeRule#AS_WRITTEN	testplan.ProgramFacts
+A	A5 body analysis through compiler internals	compiler.spec.NativeDispatch#stage(com.legend.compiler.spec.typed.TypedSpec, java.util.List, java.util.Map)	testplan.BodyDriver
+A	A5 body analysis through compiler internals	compiler.spec.SpecCompiler#<init>(com.legend.compiler.element.ModelContext, com.legend.compiler.spec.CrossTypeRule)	testplan.ProgramFacts
+A	A5 body analysis through compiler internals	compiler.spec.SpecCompiler#compile(com.legend.compiler.element.TypedFunction)	testplan.BodyClass testplan.BodyDriver testplan.ElementConsumption testplan.SeededStores
+A	A5 body analysis through compiler internals	compiler.spec.SpecCompiler#typeQueryBody(com.legend.protocol.spec.ValueSpecification)	testplan.ProgramFacts
+A	A5 body analysis through compiler internals	compiler.spec.StatementEffects#containsEffect(com.legend.compiler.spec.typed.TypedSpec, com.legend.compiler.spec.SpecCompiler, java.util.Map)	testplan.ProgramFacts
+A	A5 body analysis through compiler internals	compiler.spec.StatementEffects#containsTdgGenerator(com.legend.compiler.spec.typed.TypedSpec)	testplan.BodyClass testplan.BodyKinds testplan.ProgramFacts
+A	A5 body analysis through compiler internals	compiler.spec.StatementEffects#isStoreWrite(com.legend.compiler.spec.typed.TypedSpec)	testplan.BodyClass
+A	A5 body analysis through compiler internals	compiler.spec.StatementEffects#reaches(com.legend.compiler.spec.typed.TypedSpec, java.util.function.Predicate, com.legend.compiler.spec.SpecCompiler, java.util.Map)	testplan.AssertErrorRoots testplan.BodyClass testplan.BodyDriver testplan.BodyKinds testplan.DatabaseAsserts testplan.TestKinds
+A	A5 body analysis through compiler internals	compiler.spec.StatementEffects#writesStore(com.legend.compiler.spec.typed.TypedSpec, com.legend.compiler.spec.SpecCompiler, java.util.Map)	testplan.BodyClass
+A	A5 body analysis through compiler internals	compiler.spec.UserCallInliner#<init>(com.legend.compiler.spec.SpecCompiler)	testplan.TestKinds
+A	A5 body analysis through compiler internals	compiler.spec.UserCallInliner#bindStringParam(com.legend.compiler.spec.typed.TypedSpec, java.lang.String, java.lang.String)	testplan.TestKinds
+A	A5 body analysis through compiler internals	compiler.spec.UserCallInliner#inlineBody(java.util.List)	testplan.TestKinds
+A	A5 body analysis through compiler internals	compiler.spec.UserCallInliner#referencesVar(com.legend.compiler.spec.typed.TypedSpec, java.lang.String)	testplan.Seeds
+A	A6 generated test data (a product feature reached through its internals)	compiler.spec.GeneratorSplice#holdsAGenerator(java.util.List)	testplan.GeneratedTestData
+A	A6 generated test data (a product feature reached through its internals)	compiler.spec.GeneratorSplice#plannedValue(com.legend.sql.SqlQuery, com.legend.compiler.element.type.ExprType)	testplan.GeneratedTestData
+A	A6 generated test data (a product feature reached through its internals)	compiler.spec.GeneratorSplice#refuseEffectsBeforeAReadOf(java.util.List, java.util.Set, com.legend.compiler.spec.SpecCompiler)	testplan.GeneratedTestData
+A	A6 generated test data (a product feature reached through its internals)	compiler.spec.GeneratorSplice#relationalCsvData(java.util.List)	testplan.GeneratedTestData
+A	A6 generated test data (a product feature reached through its internals)	compiler.spec.GeneratorSplice#spliced(java.util.List, com.legend.compiler.element.ModelContext, com.legend.compiler.spec.SpecCompiler, com.legend.compiler.spec.GeneratorSplice$Generator)	testplan.GeneratedTestData
+A	A6 generated test data (a product feature reached through its internals)	compiler.spec.GeneratorSplice$Same$Compared#<init>(com.legend.sql.SqlQuery, com.legend.sql.SqlQuery)	testplan.GeneratedTestData
+A	A6 generated test data (a product feature reached through its internals)	compiler.spec.GeneratorSplice$Same$Fails#<init>(java.lang.String)	testplan.GeneratedTestData
+A	A6 generated test data (a product feature reached through its internals)	compiler.spec.GeneratorSplice$Slice#<init>(java.util.Set, java.util.Map)	testplan.GeneratedTestData
+A	A6 generated test data (a product feature reached through its internals)	compiler.spec.typed.TypedCsvCensus#mappingFqn()	testplan.GeneratedTestData
+A	A6 generated test data (a product feature reached through its internals)	compiler.spec.typed.TypedCsvCensus#query()	testplan.GeneratedTestData
+A	A6 generated test data (a product feature reached through its internals)	compiler.spec.typed.TypedTestDataGen#info()	testplan.GeneratedTestData
+A	A6 generated test data (a product feature reached through its internals)	compiler.spec.typed.TypedTestDataGen#params()	testplan.GeneratedTestData
+A	A6 generated test data (a product feature reached through its internals)	planner.BodyPlanner#viewFetch(java.lang.String, java.lang.String, java.util.Set, java.util.Map, com.legend.compiler.spec.SpecCompiler, com.legend.planner.PlanEnv)	testplan.GeneratedTestData
+A	A6 generated test data (a product feature reached through its internals)	planner.PlanEnv#generatorPlanText()	testplan.DatabaseAsserts
+A	A6 generated test data (a product feature reached through its internals)	planner.ProductStatements#lowerTestDataSeed(com.legend.TypedQuery, java.lang.String)	testplan.GeneratedTestData
+A	A6 generated test data (a product feature reached through its internals)	planner.ProductStatements#noGenerator(com.legend.compiler.spec.typed.TypedTestDataGen)	testplan.GeneratedTestData
+A	A6 generated test data (a product feature reached through its internals)	sql.dialect.SqlDialect#render(com.legend.sql.SqlQuery)	testplan.GeneratedTestData
+A	A6 generated test data (a product feature reached through its internals)	testdatagen.LitePrinting#INSTANCE	testplan.TestPlanner
+A	A6 generated test data (a product feature reached through its internals)	testdatagen.TestDataCensus#rows(com.legend.compiler.element.ModelContext, com.legend.protocol.spec.LambdaFunction, java.lang.String)	testplan.GeneratedTestData
+A	A6 generated test data (a product feature reached through its internals)	testdatagen.TestDataGenerationNatives#classifyArg(com.legend.protocol.spec.ValueSpecification, java.util.List, [Lcom.legend.testdatagen.TestDataGenerator$MilestoningDates;, [Z)	testplan.GeneratedTestData
+A	A6 generated test data (a product feature reached through its internals)	testdatagen.TestDataPlanner#plan(com.legend.compiler.element.ModelContext, com.legend.protocol.spec.LambdaFunction, java.lang.String, java.util.List, com.legend.testdatagen.TestDataGenerator$MilestoningDates, boolean, com.legend.testdatagen.TestDataPlanner$Views, com.legend.testdatagen.TestDataPlanner$Printing)	testplan.GeneratedTestData
+A	A6 generated test data (a product feature reached through its internals)	testdatagen.TestDataPlanner#reads(com.legend.compiler.element.ModelContext, java.lang.String)	testplan.GeneratedTestData
+A	A6 generated test data (a product feature reached through its internals)	testdatagen.TestDataPlanner#same(com.legend.testdatagen.TestDataPlanner$Planned, java.util.List, com.legend.compiler.element.ModelContext, java.lang.String, java.lang.String)	testplan.GeneratedTestData
+A	A6 generated test data (a product feature reached through its internals)	testdatagen.TestDataPlanner#seed(com.legend.compiler.element.ModelContext, com.legend.protocol.spec.LambdaFunction, java.lang.String, boolean, com.legend.testdatagen.TestDataPlanner$Queries)	testplan.GeneratedTestData
+A	A6 generated test data (a product feature reached through its internals)	testdatagen.TestDataPlanner#seedString(com.legend.compiler.element.ModelContext, com.legend.testdatagen.TestDataPlanner$Seed)	testplan.GeneratedTestData
+A	A6 generated test data (a product feature reached through its internals)	testdatagen.TestDataPlanner#slice(com.legend.testdatagen.TestDataPlanner$Planned, com.legend.compiler.element.ModelContext, java.lang.String)	testplan.GeneratedTestData
+A	A6 generated test data (a product feature reached through its internals)	testdatagen.TestDataPlanner#underMapping(com.legend.protocol.spec.LambdaFunction, java.lang.String, java.lang.String, java.util.function.Function)	testplan.GeneratedTestData
+A	A6 generated test data (a product feature reached through its internals)	testdatagen.TestDataPlanner$Comparison#differences()	testplan.GeneratedTestData
+A	A6 generated test data (a product feature reached through its internals)	testdatagen.TestDataPlanner$Comparison#fails()	testplan.GeneratedTestData
+A	A6 generated test data (a product feature reached through its internals)	testdatagen.TestDataPlanner$Comparison#holds()	testplan.GeneratedTestData
+A	A6 generated test data (a product feature reached through its internals)	testdatagen.TestDataPlanner$Expected#<init>(java.lang.String, java.lang.String, java.util.List, java.util.List)	testplan.GeneratedTestData
+A	A6 generated test data (a product feature reached through its internals)	testdatagen.TestDataPlanner$Planned#csv()	testplan.GeneratedTestData
+A	A6 generated test data (a product feature reached through its internals)	testdatagen.TestDataPlanner$Planned#fetches()	testplan.GeneratedTestData
+A	A7 let frames (ruled follow-up: delete)	compiler.spec.ResultEnvelopeSplice#SIZE_FQNS	testplan.BodyClass
+A	A7 let frames (ruled follow-up: delete)	compiler.spec.ResultEnvelopeSplice#hook(com.legend.compiler.spec.ResultEnvelopeSplice$Frames)	testplan.BodyDriver
+A	A7 let frames (ruled follow-up: delete)	compiler.spec.ResultEnvelopeSplice#plainExtentRoot(com.legend.compiler.spec.typed.TypedSpec)	testplan.FrameCtePlanner
+A	A7 let frames (ruled follow-up: delete)	compiler.spec.ResultEnvelopeSplice$View#<init>(com.legend.compiler.spec.typed.TypedSpec, boolean, com.legend.compiler.spec.typed.TypedNativeCall)	testplan.BodyDriver
+A	A7 let frames (ruled follow-up: delete)	compiler.spec.ResultEnvelopeSplice$View#<init>(com.legend.compiler.spec.typed.TypedSpec, boolean, com.legend.compiler.spec.typed.TypedNativeCall, java.lang.String, com.legend.sql.SqlQuery, com.legend.compiler.element.type.ExprType)	testplan.BodyDriver
+A	A7 let frames (ruled follow-up: delete)	plan.PlanRows#scopeId(com.legend.compiler.spec.typed.TypedNativeCall)	testplan.BodyDriver
+A	A7 let frames (ruled follow-up: delete)	planner.BodyPlanner#resolver(com.legend.compiler.spec.SpecCompiler, com.legend.planner.PlanEnv, com.legend.resolver.StampedCode)	testplan.FrameCtePlanner
+A	A7 let frames (ruled follow-up: delete)	planner.BodyPlanner$Bare#<init>(com.legend.sql.SqlQuery, com.legend.compiler.spec.typed.TypedSpec)	testplan.TestKinds
+A	A7 let frames (ruled follow-up: delete)	planner.BodyPlanner$Bare#plan()	testplan.FrameCtePlanner
+A	A7 let frames (ruled follow-up: delete)	planner.BodyPlanner$Bare#root()	testplan.FrameCtePlanner
+A	A7 let frames (ruled follow-up: delete)	planner.FramePlanner#bareLowering(com.legend.planner.FramePlanner$FrameChain, java.util.List, com.legend.compiler.spec.SpecCompiler)	testplan.FrameCtePlanner
+A	A7 let frames (ruled follow-up: delete)	planner.FramePlanner#chain(com.legend.compiler.spec.typed.TypedNativeCall, java.util.List, com.legend.compiler.spec.SpecCompiler, com.legend.planner.PlanEnv)	testplan.BodyDriver testplan.TestKinds
+A	A7 let frames (ruled follow-up: delete)	planner.FramePlanner#relationRooted(com.legend.compiler.spec.typed.TypedNativeCall, java.util.List, com.legend.compiler.spec.SpecCompiler)	testplan.BodyClass testplan.BodyKinds
+A	A7 let frames (ruled follow-up: delete)	planner.FramePlanner#renames(com.legend.compiler.spec.typed.TypedSpec, java.util.Map, java.util.Map, java.util.List, com.legend.compiler.spec.SpecCompiler)	testplan.BodyDriver
+A	A7 let frames (ruled follow-up: delete)	planner.FramePlanner$Cte#<init>(com.legend.sql.SqlQuery, com.legend.compiler.element.type.ExprType, com.legend.sql.SqlSelect)	testplan.FrameCtePlanner
+A	A7 let frames (ruled follow-up: delete)	planner.FramePlanner$Cte#NONE	testplan.BodyDriver testplan.FrameCtePlanner testplan.TestKinds
+A	A7 let frames (ruled follow-up: delete)	planner.FramePlanner$Cte#extentRows()	testplan.BodyDriver
+A	A7 let frames (ruled follow-up: delete)	planner.FramePlanner$Cte#plan()	testplan.BodyDriver
+A	A7 let frames (ruled follow-up: delete)	planner.FramePlanner$Cte#plannedInfo()	testplan.BodyDriver
+A	A7 let frames (ruled follow-up: delete)	planner.FramePlanner$FrameChain#chain()	testplan.BodyDriver testplan.FrameCtePlanner testplan.TestKinds
+A	A7 let frames (ruled follow-up: delete)	planner.FramePlanner$FrameChain#env()	testplan.BodyDriver testplan.FrameCtePlanner testplan.TestKinds
+A	A7 let frames (ruled follow-up: delete)	planner.FramePlanner$FrameChain#legendQuery()	testplan.BodyDriver testplan.TestKinds
+A	A7 let frames (ruled follow-up: delete)	planner.FramePlanner$FrameChain#relationRooted()	testplan.BodyDriver testplan.FrameCtePlanner testplan.TestKinds
+A	A7 let frames (ruled follow-up: delete)	planner.FramePlanner$FrameChain#runChain()	testplan.TestKinds
+A	A7 let frames (ruled follow-up: delete)	planner.FramePlanner$FrameChain#source()	testplan.BodyDriver testplan.TestKinds
+A	A7 let frames (ruled follow-up: delete)	planner.LetPlanner$Kind#FRAME	testplan.BodyClass testplan.BodyKinds testplan.DatabaseAsserts testplan.HostAsserts
+A	A7 let frames (ruled follow-up: delete)	planner.PlanAllocations#activitySql(com.legend.compiler.spec.typed.TypedNativeCall, com.legend.compiler.spec.typed.TypedSpec, java.util.List, com.legend.compiler.spec.SpecCompiler, com.legend.planner.PlanEnv)	testplan.BodyDriver
+A	A7 let frames (ruled follow-up: delete)	planner.PlanAllocations#registerActivityRows(com.legend.compiler.spec.typed.TypedNativeCall, com.legend.compiler.spec.typed.TypedSpec, java.util.List, com.legend.compiler.spec.SpecCompiler, java.lang.String, java.lang.String, com.legend.planner.PlanEnv)	testplan.BodyDriver testplan.TestKinds
+A	A7 let frames (ruled follow-up: delete)	planner.PlanAllocations#registerHandlesIn(java.lang.String, com.legend.compiler.spec.typed.TypedSpec, java.util.List, com.legend.compiler.spec.SpecCompiler, com.legend.planner.PlanEnv)	testplan.DatabaseAsserts testplan.HostAsserts
+A	A7 let frames (ruled follow-up: delete)	planner.PlanEnv#frame()	testplan.BodyDriver
+A	A7 let frames (ruled follow-up: delete)	planner.PlanEnv#planRows()	testplan.BodyDriver
+A	A7 let frames (ruled follow-up: delete)	planner.PlanEnv#stamp(java.lang.String)	testplan.BodyDriver
+A	A7 let frames (ruled follow-up: delete)	planner.PlanEnv#withFrame(com.legend.compiler.spec.typed.ExecutionContext)	testplan.BodyDriver
+A	A7 let frames (ruled follow-up: delete)	planner.PlannedStep$FrameRun#check()	testplan.TestDoor
+A	A7 let frames (ruled follow-up: delete)	planner.ProgramFrames#adoptStamp(java.lang.String)	testplan.TestKinds
+A	A7 let frames (ruled follow-up: delete)	planner.ProgramFrames#consumed(java.util.Map)	testplan.TestKinds
+A	A7 let frames (ruled follow-up: delete)	planner.ProgramFrames#let(java.lang.String, com.legend.planner.ProgramFrames$Frame)	testplan.TestKinds
+A	A7 let frames (ruled follow-up: delete)	planner.ProgramFrames#newStamp()	testplan.TestKinds
+A	A7 let frames (ruled follow-up: delete)	planner.ProgramFrames#planRows()	testplan.TestKinds
+A	A7 let frames (ruled follow-up: delete)	planner.ProgramFrames$Frame#<init>(com.legend.compiler.spec.typed.TypedSpec, boolean, com.legend.compiler.spec.typed.TypedNativeCall, java.util.Map, com.legend.planner.FramePlanner$Cte, java.lang.String)	testplan.TestKinds
+A	A7 let frames (ruled follow-up: delete)	planner.ProgramState#addFrameRun(com.legend.executionplan.ExecutionPlan$Check)	testplan.TestKinds
+A	A7 let frames (ruled follow-up: delete)	planner.ProgramState#frames()	testplan.TestKinds
+A	A7 let frames (ruled follow-up: delete)	resolver.StampedCode#NONE	testplan.FrameCtePlanner
+A	A7 let frames (ruled follow-up: delete)	resolver.StoreResolver#plainClassPipeline(com.legend.compiler.spec.typed.TypedFrom, com.legend.compiler.spec.typed.TypedGetAll)	testplan.FrameCtePlanner
+A	A7 let frames (ruled follow-up: delete)	sql.FrameCtes#attach(com.legend.sql.SqlQuery, java.util.Map)	testplan.JudgePlans testplan.VerdictBatch
+A	A7 let frames (ruled follow-up: delete)	sql.FrameCtes#referenced(com.legend.sql.SqlQuery)	testplan.VerdictSql
+A	A7 let frames (ruled follow-up: delete)	sql.SqlExpr$Star#<init>(java.lang.String)	testplan.FrameCtePlanner
+A	A8 measurement probes (probe.Shadow, CanonicalDivergence)	base.Attribution#now()	probe.Shadow testexec.CanonicalDivergence
+A	A8 measurement probes (probe.Shadow, CanonicalDivergence)	builtin.Pure#all()	probe.Shadow
+A	A8 measurement probes (probe.Shadow, CanonicalDivergence)	builtin.Pure#userResolvableFunctionFqns()	probe.Shadow
+A	A8 measurement probes (probe.Shadow, CanonicalDivergence)	lowering.PlatformRegistrations#current()	probe.Shadow
+A	A8 measurement probes (probe.Shadow, CanonicalDivergence)	model.FunctionId#of(com.legend.model.Function)	probe.Shadow
+A	A8 measurement probes (probe.Shadow, CanonicalDivergence)	model.FunctionId#qualified()	probe.Shadow
+A	A8 measurement probes (probe.Shadow, CanonicalDivergence)	platform.CoreFn#name()	probe.Shadow
+A	A8 measurement probes (probe.Shadow, CanonicalDivergence)	platform.DeclarationTable#at(java.lang.String)	probe.Shadow
+A	A8 measurement probes (probe.Shadow, CanonicalDivergence)	platform.DeclarationTable#duplicates()	probe.Shadow
+A	A8 measurement probes (probe.Shadow, CanonicalDivergence)	platform.DeclarationTable#of(java.util.Collection)	probe.Shadow
+A	A8 measurement probes (probe.Shadow, CanonicalDivergence)	platform.Implementation$Form#alsoLowered()	probe.Shadow
+A	A8 measurement probes (probe.Shadow, CanonicalDivergence)	platform.Implementation$Form#form()	probe.Shadow
+A	A8 measurement probes (probe.Shadow, CanonicalDivergence)	platform.Implementation$Intrinsic#families()	probe.Shadow
+A	A8 measurement probes (probe.Shadow, CanonicalDivergence)	platform.Implementation$Intrinsic#positions()	probe.Shadow
+A	A8 measurement probes (probe.Shadow, CanonicalDivergence)	platform.Implementation$Position#SCALAR	probe.Shadow
+A	A8 measurement probes (probe.Shadow, CanonicalDivergence)	platform.Implementation$Position#name()	probe.Shadow
+A	A8 measurement probes (probe.Shadow, CanonicalDivergence)	platform.Implementation$Refused#reason()	probe.Shadow
+A	A8 measurement probes (probe.Shadow, CanonicalDivergence)	platform.Implementation$Unimplemented#<init>()	probe.Shadow
+A	A8 measurement probes (probe.Shadow, CanonicalDivergence)	platform.ImplementationTable#build(com.legend.platform.DeclarationTable, com.legend.platform.Registrations)	probe.Shadow
+A	A8 measurement probes (probe.Shadow, CanonicalDivergence)	platform.ImplementationTable#of(com.legend.model.FunctionId)	probe.Shadow
+A	A8 measurement probes (probe.Shadow, CanonicalDivergence)	platform.Registrations#forms()	probe.Shadow
+A	A9 every exception rebuilt from a record by hand	error.AssertFailed#<init>(java.lang.String)	testexecutionplan.Failures
+A	A9 every exception rebuilt from a record by hand	error.DataError#<init>(com.legend.error.ErrorRecord)	testexecutionplan.Failures
+A	A9 every exception rebuilt from a record by hand	error.DataError#<init>(java.lang.String)	testexecutionplan.Failures
+A	A9 every exception rebuilt from a record by hand	error.IslandSyntaxException#<init>(com.legend.error.ErrorRecord)	testexecutionplan.Failures
+A	A9 every exception rebuilt from a record by hand	error.IslandSyntaxException#<init>(java.lang.String)	testexecutionplan.Failures
+A	A9 every exception rebuilt from a record by hand	error.LegendCompileException#element()	testexecutionplan.Failures
+A	A9 every exception rebuilt from a record by hand	error.LegendCompileException#phase()	testexecutionplan.Failures
+A	A9 every exception rebuilt from a record by hand	error.LegendError#record()	testexecutionplan.Failures
+A	A9 every exception rebuilt from a record by hand	error.MappingResolutionException#<init>(com.legend.error.ErrorRecord, java.lang.String)	testexecutionplan.Failures
+A	A9 every exception rebuilt from a record by hand	error.MappingResolutionException#<init>(java.lang.String, java.lang.String)	testexecutionplan.Failures
+A	A9 every exception rebuilt from a record by hand	error.ModelException#<init>(com.legend.error.LegendCompileException$Phase, com.legend.error.ErrorRecord, java.lang.String)	testexecutionplan.Failures
+A	A9 every exception rebuilt from a record by hand	error.ModelException#<init>(com.legend.error.LegendCompileException$Phase, java.lang.String, java.lang.String)	testexecutionplan.Failures
+A	A9 every exception rebuilt from a record by hand	error.RawSqlRefusal#<init>(java.lang.String)	testexecutionplan.Failures
+A	A9 every exception rebuilt from a record by hand	error.ResolutionException#<init>(com.legend.error.ErrorRecord)	testexecutionplan.Failures
+A	A9 every exception rebuilt from a record by hand	error.ResolutionException#<init>(java.lang.String)	testexecutionplan.Failures
+A	A9 every exception rebuilt from a record by hand	error.SchemaInvariantException#<init>(com.legend.error.ErrorRecord)	testexecutionplan.Failures
+A	A9 every exception rebuilt from a record by hand	error.SchemaInvariantException#<init>(java.lang.String)	testexecutionplan.Failures
+A	A9 every exception rebuilt from a record by hand	error.TypeInferenceException#<init>(com.legend.error.ErrorRecord)	testexecutionplan.Failures
+A	A9 every exception rebuilt from a record by hand	error.TypeInferenceException#<init>(java.lang.String)	testexecutionplan.Failures
+A	A9 every exception rebuilt from a record by hand	error.WalledBodyException#<init>(java.lang.String)	testexecutionplan.Failures
+C	C1 compat-serving test-runner classes (SQL-text arm facade, engine-text gates, referee copy)	compiler.spec.typed.ExecutionContext$PostProcessors#tableReplace()	testplan.EngineTextPlanning
+C	C1 compat-serving test-runner classes (SQL-text arm facade, engine-text gates, referee copy)	database.PlanStyle#answers(java.lang.Class)	testplan.EngineTextGates
+C	C1 compat-serving test-runner classes (SQL-text arm facade, engine-text gates, referee copy)	lowering.LiteralSpelling#inZone(java.lang.String, java.lang.String)	testplan.EngineTextPlanning
+C	C1 compat-serving test-runner classes (SQL-text arm facade, engine-text gates, referee copy)	lowering.LiteralSpelling#isoTimestamp(com.legend.values.PureDateLiteral)	testplan.EngineTextPlanning
+C	C1 compat-serving test-runner classes (SQL-text arm facade, engine-text gates, referee copy)	model.ConnectionDefinition$DatabaseType#H2	testplan.RefereeCopy
+C	C1 compat-serving test-runner classes (SQL-text arm facade, engine-text gates, referee copy)	planner.PlanEnv#withOwnQueryLets()	testplan.EngineTextPlanning
+C	C1 compat-serving test-runner classes (SQL-text arm facade, engine-text gates, referee copy)	setup.CsvSeed$Step#texts(com.legend.sql.dialect.SqlDialect)	testplan.RefereeCopy
+C	C1 compat-serving test-runner classes (SQL-text arm facade, engine-text gates, referee copy)	setup.CsvSeed$Step$Rows#load()	testplan.RefereeCopy
+C	C1 compat-serving test-runner classes (SQL-text arm facade, engine-text gates, referee copy)	setup.CsvSeed$Step$Sql#text()	testplan.RefereeCopy
+C	C1 compat-serving test-runner classes (SQL-text arm facade, engine-text gates, referee copy)	setup.LoadSteps#blob(java.util.List, java.lang.String)	testplan.RefereeCopy
+C	C1 compat-serving test-runner classes (SQL-text arm facade, engine-text gates, referee copy)	setup.LoadSteps$Builder#<init>()	testplan.RefereeCopy
+C	C1 compat-serving test-runner classes (SQL-text arm facade, engine-text gates, referee copy)	setup.LoadSteps$Builder#add(com.legend.setup.LoadSteps)	testplan.RefereeCopy
+C	C1 compat-serving test-runner classes (SQL-text arm facade, engine-text gates, referee copy)	setup.LoadSteps$Builder#build()	testplan.RefereeCopy
+C	C1 compat-serving test-runner classes (SQL-text arm facade, engine-text gates, referee copy)	setup.LoadSteps$Builder#statement(java.lang.String)	testplan.RefereeCopy
+C	C1 compat-serving test-runner classes (SQL-text arm facade, engine-text gates, referee copy)	setup.RowLoad#where()	testplan.RefereeCopy
+C	C1 compat-serving test-runner classes (SQL-text arm facade, engine-text gates, referee copy)	setup.RowLoad#writtenIn(com.legend.sql.dialect.SqlDialect)	testplan.RefereeCopy
+C	C2 upstream text asked through the plan style (UpstreamPlans facet)	database.PlanStyle#facet(java.lang.Class)	testplan.BodyDriver testplan.EngineTextGates testplan.SeedSqlForms testplan.Seeds
+C	C2 upstream text asked through the plan style (UpstreamPlans facet)	planner.UpstreamPlans#ddlText(com.legend.compiler.spec.typed.TypedNativeCall, com.legend.planner.PlanEnv)	testplan.Seeds
+C	C2 upstream text asked through the plan style (UpstreamPlans facet)	planner.UpstreamPlans#engineSeedSql(java.lang.String, com.legend.model.DatabaseDefinition, java.util.function.Function)	testplan.SeedSqlForms
+C	C2 upstream text asked through the plan style (UpstreamPlans facet)	planner.UpstreamPlans#engineSeedSqlFromRecords(java.util.List, com.legend.model.DatabaseDefinition, java.util.function.Function)	testplan.SeedSqlForms
+C	C2 upstream text asked through the plan style (UpstreamPlans facet)	planner.UpstreamPlans#generatedTestDataPlan(com.legend.compiler.spec.typed.TypedTestDataGen, com.legend.compiler.element.ModelContext)	testplan.BodyDriver
+D	D1 model facts read	compiler.element.EqualityKeys#classFqn()	testplan.JudgmentFacts
+D	D1 model facts read	compiler.element.EqualityKeys#declaresKeys(com.legend.compiler.element.ModelContext, java.lang.String)	testplan.JudgmentFacts
+D	D1 model facts read	compiler.element.EqualityKeys#fqnOf(com.legend.compiler.element.type.Type)	testplan.AssertVerdicts testplan.CanonWrapSql testplan.DatabaseJudge testplan.HostJudge testplan.JudgmentFacts
+D	D1 model facts read	compiler.element.EqualityKeys#keys()	testplan.JudgmentFacts
+D	D1 model facts read	compiler.element.EqualityKeys#resolve(com.legend.compiler.element.ModelContext, com.legend.compiler.element.type.Type)	testplan.AssertVerdicts testplan.DatabaseJudge testplan.JudgmentFacts testplan.SideWrap
+D	D1 model facts read	compiler.element.EqualityKeys#resolve(com.legend.compiler.element.ModelContext, java.lang.String)	testplan.JudgmentFacts
+D	D1 model facts read	compiler.element.EqualityKeys$Key#declaredClass()	testplan.JudgmentFacts
+D	D1 model facts read	compiler.element.EqualityKeys$Key#many()	testplan.JudgmentFacts
+D	D1 model facts read	compiler.element.EqualityKeys$Key#name()	testplan.JudgmentFacts
+D	D1 model facts read	compiler.element.EqualityKeys$Key#nested()	testplan.JudgmentFacts
+D	D1 model facts read	compiler.element.EqualityKeys$Key#objectOnly()	testplan.JudgmentFacts
+D	D1 model facts read	compiler.element.Property#name()	testplan.JudgmentFacts
+D	D1 model facts read	compiler.element.Property#type()	testplan.JudgmentFacts
+D	D1 model facts read	compiler.element.TypedClass#properties()	testplan.JudgmentFacts
+D	D1 model facts read	compiler.element.TypedClass#superClassFqns()	testplan.JudgmentFacts
+D	D1 model facts read	compiler.element.TypedEnum#values()	testplan.JudgmentFacts
+D	D1 model facts read	compiler.element.TypedFunction#id()	testplan.AssertErrorRoots testplan.AssertVerdicts testplan.BodyClass testplan.BodyDriver testplan.BodyKinds testplan.EffectPlanner testplan.ElementConsumption testplan.HostAsserts testplan.ProgramFacts testplan.SeededStores testplan.Seeds testplan.TestKinds
+D	D1 model facts read	compiler.element.TypedFunction#parameters()	testplan.ElementConsumption
+D	D1 model facts read	compiler.element.TypedFunction#qualifiedName()	testplan.AssertVerdicts testplan.BodyClass testplan.BodyDriver testplan.ConnectionLets testplan.DatabaseAsserts testplan.EffectPlanner testplan.ElementConsumption testplan.HostAsserts testplan.HostJudge testplan.JudgePlans testplan.SeedSqlForms testplan.SeededStores testplan.Seeds testplan.TestKinds testplan.VerdictRoutes
+D	D1 model facts read	compiler.element.TypedFunction#returnType()	testplan.BodyClass
+D	D1 model facts read	compiler.element.TypedParameter#name()	testplan.ElementConsumption
+D	D1 model facts read	model.EnumerationMapping#valueMappings()	testplan.JudgmentFacts
+D	D1 model facts read	model.EnumerationMapping$EnumValueMapping#enumValue()	testplan.JudgmentFacts
+D	D1 model facts read	model.EnumerationMapping$EnumValueMapping#sourceValues()	testplan.JudgmentFacts
+D	D1 model facts read	model.EnumerationMapping$SourceValue$IntegerValue#value()	testplan.JudgmentFacts
+D	D1 model facts read	model.EnumerationMapping$SourceValue$StringValue#value()	testplan.JudgmentFacts
+D	D1 model facts read	model.MappingDefinition#classBindings()	testplan.AssertVerdicts testplan.BodyClass
+D	D1 model facts read	model.MappingDefinition$ClassBinding#classFqn()	testplan.AssertVerdicts testplan.BodyClass
+D	D1 model facts read	model.NativeFunctionDefinition#qualifiedName()	probe.Shadow testplan.AssertVerdicts
+D	D1 model facts read	plan.EnumMappings#of(com.legend.compiler.element.ModelContext, java.lang.String, java.lang.String)	testplan.JudgmentFacts
+D	D2 protocol/typed tree read	compiler.element.type.ExprType#<init>(com.legend.compiler.element.type.Type, com.legend.compiler.element.type.Multiplicity)	testplan.FrameCtePlanner
+D	D2 protocol/typed tree read	compiler.element.type.ExprType#multiplicity()	testplan.AssertVerdicts testplan.CanonWrapSql testplan.DatabaseJudge testplan.FrameCtePlanner testplan.JudgePlans
+D	D2 protocol/typed tree read	compiler.element.type.ExprType#type()	testplan.AssertVerdicts testplan.BodyClass testplan.BodyDriver testplan.CanonWrapSql testplan.DatabaseJudge testplan.ElementConsumption testplan.FrameCtePlanner testplan.HostJudge testplan.JudgePlans testplan.JudgmentFacts testplan.LiteralFold testplan.RelationCountAsserts testplan.SideWrap testplan.TestKinds testplan.VerdictRoutes
+D	D2 protocol/typed tree read	compiler.element.type.Multiplicity#isMany()	testplan.AssertVerdicts testplan.JudgePlans testplan.VerdictSql
+D	D2 protocol/typed tree read	compiler.element.type.Multiplicity#requireBounded(java.lang.String)	testplan.CanonWrapSql testplan.JudgePlans
+D	D2 protocol/typed tree read	compiler.element.type.Multiplicity#text()	testplan.JudgePlans
+D	D2 protocol/typed tree read	compiler.element.type.Multiplicity$Bounded#<init>(int, java.lang.Integer)	testplan.HostSideBatching testplan.VerdictSql
+D	D2 protocol/typed tree read	compiler.element.type.Multiplicity$Bounded#ONE	testplan.VerdictSql
+D	D2 protocol/typed tree read	compiler.element.type.Multiplicity$Bounded#ZERO_MANY	testplan.VerdictSql
+D	D2 protocol/typed tree read	compiler.element.type.Multiplicity$Bounded#ZERO_ONE	testplan.VerdictSql
+D	D2 protocol/typed tree read	compiler.element.type.Multiplicity$Bounded#isToOne()	testplan.AssertVerdicts
+D	D2 protocol/typed tree read	compiler.element.type.Multiplicity$Bounded#lower()	testplan.AssertVerdicts testplan.JudgePlans
+D	D2 protocol/typed tree read	compiler.element.type.Multiplicity$Bounded#upper()	testplan.CanonWrapSql testplan.DatabaseJudge
+D	D2 protocol/typed tree read	compiler.element.type.PlatformTypes#RELATION_CARRIERS	testplan.FrameCtePlanner
+D	D2 protocol/typed tree read	compiler.element.type.PlatformTypes#handleRowClass(com.legend.model.FunctionId, com.legend.compiler.element.type.Type)	testplan.BodyClass
+D	D2 protocol/typed tree read	compiler.element.type.PlatformTypes#isAny(com.legend.compiler.element.type.Type)	testplan.AssertVerdicts testplan.CanonWrapSql testplan.DatabaseJudge testplan.HostJudge testplan.JudgePlans
+D	D2 protocol/typed tree read	compiler.element.type.PlatformTypes#isListCarrier(com.legend.compiler.element.type.Type)	testplan.HostJudge testplan.JudgePlans
+D	D2 protocol/typed tree read	compiler.element.type.PlatformTypes#isMapCarrier(com.legend.compiler.element.type.Type)	testplan.CanonWrapSql testplan.HostJudge testplan.JudgmentFacts testplan.VerdictRoutes
+D	D2 protocol/typed tree read	compiler.element.type.PlatformTypes#isNil(com.legend.compiler.element.type.Type)	testplan.BodyClass testplan.CanonWrapSql testplan.DatabaseJudge testplan.JudgmentFacts
+D	D2 protocol/typed tree read	compiler.element.type.PlatformTypes#isPairCarrier(com.legend.compiler.element.type.Type)	testplan.HostJudge
+D	D2 protocol/typed tree read	compiler.element.type.PlatformTypes#isTdsShaped(com.legend.compiler.element.type.Type)	testplan.AssertVerdicts
+D	D2 protocol/typed tree read	compiler.element.type.PlatformTypes#isTdsType(com.legend.compiler.element.type.Type)	testplan.JudgePlans
+D	D2 protocol/typed tree read	compiler.element.type.PlatformTypes#isTypeClassifier(java.lang.String)	testplan.AssertVerdicts testplan.CanonWrapSql
+D	D2 protocol/typed tree read	compiler.element.type.PlatformTypes#isVariant(com.legend.compiler.element.type.Type)	testplan.BodyClass testplan.CanonWrapSql testplan.JudgePlans testplan.JudgmentFacts
+D	D2 protocol/typed tree read	compiler.element.type.Type#equals(java.lang.Object)	testplan.JudgePlans
+D	D2 protocol/typed tree read	compiler.element.type.Type#getClass()	testplan.AssertVerdicts
+D	D2 protocol/typed tree read	compiler.element.type.Type#isRelation(com.legend.compiler.element.type.Type)	testplan.AssertVerdicts testplan.BodyClass testplan.DatabaseJudge testplan.RelationCountAsserts testplan.VerdictRoutes
+D	D2 protocol/typed tree read	compiler.element.type.Type#schemaView(com.legend.compiler.element.type.Type)	testplan.AssertVerdicts testplan.FrameCtePlanner testplan.JudgePlans testplan.SideWrap
+D	D2 protocol/typed tree read	compiler.element.type.Type#typeName()	testplan.AssertVerdicts testplan.BodyDriver testplan.CanonWrapSql testplan.DatabaseJudge testplan.JudgePlans testplan.JudgmentFacts testplan.LiteralFold testplan.TestKinds
+D	D2 protocol/typed tree read	compiler.element.type.Type$ClassType#<init>(java.lang.String)	testplan.DatabaseJudge testplan.JudgePlans
+D	D2 protocol/typed tree read	compiler.element.type.Type$ClassType#fqn()	testplan.AssertVerdicts testplan.BodyClass testplan.ElementConsumption testplan.VerdictRoutes
+D	D2 protocol/typed tree read	compiler.element.type.Type$Column#<init>(java.lang.String, com.legend.compiler.element.type.Type, com.legend.compiler.element.type.Multiplicity)	testplan.HostSideBatching testplan.VerdictSql
+D	D2 protocol/typed tree read	compiler.element.type.Type$Column#multiplicity()	testplan.JudgePlans testplan.VerdictSql
+D	D2 protocol/typed tree read	compiler.element.type.Type$Column#name()	testplan.DatabaseJudge testplan.EffectPlanner testplan.JudgePlans testplan.VerdictSql
+D	D2 protocol/typed tree read	compiler.element.type.Type$Column#type()	testplan.CanonWrapSql testplan.DatabaseJudge testplan.HostSideBatching testplan.JudgePlans testplan.VerdictSql
+D	D2 protocol/typed tree read	compiler.element.type.Type$EnumType#fqn()	testplan.CanonWrapSql testplan.JudgmentFacts
+D	D2 protocol/typed tree read	compiler.element.type.Type$GenericType#<init>(java.lang.String, java.util.List, java.util.List)	testplan.FrameCtePlanner
+D	D2 protocol/typed tree read	compiler.element.type.Type$GenericType#arguments()	testplan.HostJudge
+D	D2 protocol/typed tree read	compiler.element.type.Type$GenericType#multArguments()	testplan.FrameCtePlanner
+D	D2 protocol/typed tree read	compiler.element.type.Type$GenericType#rawFqn()	testplan.AssertVerdicts testplan.FrameCtePlanner
+D	D2 protocol/typed tree read	compiler.element.type.Type$Primitive#BOOLEAN	testplan.DatabaseJudge testplan.JudgePlans testplan.JudgmentFacts testplan.VerdictSql
+D	D2 protocol/typed tree read	compiler.element.type.Type$Primitive#DATE	testplan.DatabaseJudge testplan.JudgmentFacts
+D	D2 protocol/typed tree read	compiler.element.type.Type$Primitive#DATE_TIME	testplan.DatabaseJudge testplan.JudgmentFacts
+D	D2 protocol/typed tree read	compiler.element.type.Type$Primitive#DECIMAL	testplan.CanonWrapSql testplan.DatabaseJudge testplan.JudgmentFacts
+D	D2 protocol/typed tree read	compiler.element.type.Type$Primitive#FLOAT	testplan.CanonWrapSql testplan.DatabaseJudge testplan.JudgmentFacts testplan.VerdictSql
+D	D2 protocol/typed tree read	compiler.element.type.Type$Primitive#INTEGER	testplan.CanonWrapSql testplan.DatabaseJudge testplan.HostSideBatching testplan.JudgePlans testplan.JudgmentFacts testplan.VerdictSql
+D	D2 protocol/typed tree read	compiler.element.type.Type$Primitive#NUMBER	testplan.CanonWrapSql testplan.JudgmentFacts
+D	D2 protocol/typed tree read	compiler.element.type.Type$Primitive#STRICT_DATE	testplan.DatabaseJudge testplan.JudgmentFacts
+D	D2 protocol/typed tree read	compiler.element.type.Type$Primitive#STRING	testplan.AssertVerdicts testplan.CanonWrapSql testplan.DatabaseJudge testplan.HostJudge testplan.JudgePlans testplan.JudgmentFacts testplan.VerdictSql
+D	D2 protocol/typed tree read	compiler.element.type.Type$RelationType#<init>(java.util.List)	testplan.HostSideBatching testplan.JudgePlans testplan.VerdictSql
+D	D2 protocol/typed tree read	compiler.element.type.Type$RelationType#columns()	testplan.AssertVerdicts testplan.CanonWrapSql testplan.DatabaseJudge testplan.EffectPlanner testplan.FrameCtePlanner testplan.HostSideBatching testplan.JudgePlans testplan.VerdictSql
+D	D2 protocol/typed tree read	compiler.element.type.Type$RelationType#dynamicColumns()	testplan.AssertVerdicts testplan.FrameCtePlanner testplan.JudgePlans
+D	D2 protocol/typed tree read	compiler.element.type.Type$RelationType#isLateBound()	testplan.AssertVerdicts testplan.CanonWrapSql testplan.FrameCtePlanner testplan.JudgePlans
+D	D2 protocol/typed tree read	compiler.spec.typed.Calls#argsOf(com.legend.compiler.spec.typed.TypedSpec)	testplan.AssertVerdicts testplan.HostJudge testplan.RelationCountAsserts
+D	D2 protocol/typed tree read	compiler.spec.typed.Calls#calleeIdOf(com.legend.compiler.spec.typed.TypedSpec)	testplan.AssertVerdicts testplan.DatabaseJudge testplan.HostAsserts testplan.HostJudge testplan.RelationCountAsserts
+D	D2 protocol/typed tree read	compiler.spec.typed.Calls#calleeOf(com.legend.compiler.spec.typed.TypedSpec)	testplan.AssertVerdicts
+D	D2 protocol/typed tree read	compiler.spec.typed.ExecutionContext#csvSetups()	testplan.ProgramFacts
+D	D2 protocol/typed tree read	compiler.spec.typed.ExecutionContext#froms(com.legend.compiler.spec.typed.TypedSpec)	testplan.Seeds
+D	D2 protocol/typed tree read	compiler.spec.typed.ExecutionContext#rawLanguage(com.legend.compiler.spec.typed.TypedSpec)	testplan.EffectPlanner
+D	D2 protocol/typed tree read	compiler.spec.typed.ExecutionContext#reader()	testplan.ProgramFacts
+D	D2 protocol/typed tree read	compiler.spec.typed.ExecutionContext#runtime()	testplan.Seeds
+D	D2 protocol/typed tree read	compiler.spec.typed.ExecutionContext$Reader#bind(java.util.function.UnaryOperator)	testplan.ProgramFacts
+D	D2 protocol/typed tree read	compiler.spec.typed.ExecutionContext$Reader#read(java.util.Optional, com.legend.compiler.spec.typed.TypedSpec)	testplan.ProgramFacts
+D	D2 protocol/typed tree read	compiler.spec.typed.FreeVars#of(com.legend.compiler.spec.typed.TypedSpec)	testplan.BodyClass testplan.TestKinds
+D	D2 protocol/typed tree read	compiler.spec.typed.Lets#bare(com.legend.compiler.spec.typed.TypedSpec)	testplan.BodyClass testplan.BodyDriver testplan.DatabaseAsserts testplan.HostAsserts
+D	D2 protocol/typed tree read	compiler.spec.typed.Lets#binds(java.util.List, java.lang.String)	testplan.AssertVerdicts
+D	D2 protocol/typed tree read	compiler.spec.typed.Lets#bound(com.legend.compiler.spec.typed.TypedSpec, java.util.List)	testplan.AssertVerdicts testplan.BodyClass testplan.EffectPlanner testplan.HostJudge testplan.ProgramFacts testplan.Seeds
+D	D2 protocol/typed tree read	compiler.spec.typed.Literals#bare(com.legend.compiler.spec.typed.TypedSpec, java.util.List)	testplan.BodyDriver
+D	D2 protocol/typed tree read	compiler.spec.typed.Literals#isConstant(com.legend.compiler.spec.typed.TypedSpec, java.util.List)	testplan.AssertErrorNative testplan.BodyClass
+D	D2 protocol/typed tree read	compiler.spec.typed.Literals#joined(com.legend.compiler.spec.typed.TypedSpec, java.util.List)	testplan.BodyClass testplan.BodyDriver testplan.DatabaseJudge testplan.Seeds testplan.TestKinds
+D	D2 protocol/typed tree read	compiler.spec.typed.Literals#tokens(com.legend.compiler.spec.typed.TypedSpec, java.util.List)	testplan.AssertErrorNative testplan.BodyDriver
+D	D2 protocol/typed tree read	compiler.spec.typed.TypedCBoolean#value()	testplan.AssertBranch testplan.BodyDriver testplan.DatabaseJudge testplan.HostJudge testplan.LiteralFold
+D	D2 protocol/typed tree read	compiler.spec.typed.TypedCFloat#value()	testplan.HostJudge
+D	D2 protocol/typed tree read	compiler.spec.typed.TypedCInteger#value()	testplan.AssertErrorNative testplan.AssertVerdicts testplan.EffectPlanner testplan.HostJudge
+D	D2 protocol/typed tree read	compiler.spec.typed.TypedCString#value()	testplan.AssertErrorNative testplan.AssertVerdicts testplan.EffectPlanner testplan.HostJudge testplan.LiteralFold testplan.SeedSqlForms
+D	D2 protocol/typed tree read	compiler.spec.typed.TypedCast#source()	testplan.HostJudge
+D	D2 protocol/typed tree read	compiler.spec.typed.TypedCollection#elements()	testplan.AssertBranch testplan.AssertErrorNative testplan.AssertVerdicts testplan.EffectPlanner testplan.SeedSqlForms testplan.Seeds
+D	D2 protocol/typed tree read	compiler.spec.typed.TypedDrop#source()	testplan.AssertVerdicts
+D	D2 protocol/typed tree read	compiler.spec.typed.TypedFrom#context()	testplan.Seeds
+D	D2 protocol/typed tree read	compiler.spec.typed.TypedFrom#csvSetups()	testplan.Seeds
+D	D2 protocol/typed tree read	compiler.spec.typed.TypedFrom#info()	testplan.FrameCtePlanner
+D	D2 protocol/typed tree read	compiler.spec.typed.TypedFrom#source()	testplan.BodyClass testplan.BodyDriver testplan.ElementConsumption testplan.FrameCtePlanner testplan.ProgramFacts testplan.TestKinds
+D	D2 protocol/typed tree read	compiler.spec.typed.TypedFrom#sqlSetups()	testplan.Seeds
+D	D2 protocol/typed tree read	compiler.spec.typed.TypedGetAll#classFqn()	testplan.BodyClass
+D	D2 protocol/typed tree read	compiler.spec.typed.TypedIf#condition()	testplan.AssertBranch
+D	D2 protocol/typed tree read	compiler.spec.typed.TypedIf#elseBranch()	testplan.AssertBranch
+D	D2 protocol/typed tree read	compiler.spec.typed.TypedIf#thenBranch()	testplan.AssertBranch
+D	D2 protocol/typed tree read	compiler.spec.typed.TypedLambda#body()	testplan.AssertErrorRoots testplan.AssertVerdicts testplan.BodyClass testplan.HostAsserts testplan.Seeds testplan.TestKinds
+D	D2 protocol/typed tree read	compiler.spec.typed.TypedLambda#parameters()	testplan.AssertErrorNative testplan.AssertErrorRoots testplan.AssertVerdicts testplan.BodyClass testplan.HostJudge testplan.Seeds testplan.TestKinds
+D	D2 protocol/typed tree read	compiler.spec.typed.TypedLet#info()	testplan.DatabaseAsserts testplan.HostAsserts
+D	D2 protocol/typed tree read	compiler.spec.typed.TypedLet#name()	testplan.AssertVerdicts testplan.BodyClass testplan.BodyKinds testplan.ConnectionLets testplan.DatabaseAsserts testplan.ElementConsumption testplan.GeneratedTestData testplan.HostAsserts testplan.SeededStores testplan.TestKinds
+D	D2 protocol/typed tree read	compiler.spec.typed.TypedLet#value()	testplan.AssertVerdicts testplan.BodyClass testplan.BodyKinds testplan.ConnectionLets testplan.DatabaseAsserts testplan.ElementConsumption testplan.GeneratedTestData testplan.HostAsserts testplan.ProgramFacts testplan.SeededStores testplan.TestKinds
+D	D2 protocol/typed tree read	compiler.spec.typed.TypedLimit#source()	testplan.AssertVerdicts
+D	D2 protocol/typed tree read	compiler.spec.typed.TypedMap#mapper()	testplan.AssertVerdicts testplan.Seeds testplan.TestKinds
+D	D2 protocol/typed tree read	compiler.spec.typed.TypedMap#source()	testplan.AssertVerdicts testplan.Seeds
+D	D2 protocol/typed tree read	compiler.spec.typed.TypedNativeCall#args()	testplan.AssertErrorNative testplan.AssertErrorRoots testplan.AssertVerdicts testplan.BodyClass testplan.BodyDriver testplan.BodyKinds testplan.ConnectionLets testplan.EffectPlanner testplan.ElementConsumption testplan.HostJudge testplan.SeedSqlForms testplan.SeededStores testplan.Seeds testplan.TestKinds testplan.VerdictRoutes
+D	D2 protocol/typed tree read	compiler.spec.typed.TypedNativeCall#callee()	testplan.AssertErrorRoots testplan.AssertVerdicts testplan.BodyClass testplan.BodyDriver testplan.BodyKinds testplan.ConnectionLets testplan.DatabaseAsserts testplan.EffectPlanner testplan.ElementConsumption testplan.HostAsserts testplan.HostJudge testplan.JudgePlans testplan.ProgramFacts testplan.SeedSqlForms testplan.SeededStores testplan.Seeds testplan.TestKinds testplan.VerdictRoutes
+D	D2 protocol/typed tree read	compiler.spec.typed.TypedNativeCall#info()	testplan.BodyDriver
+D	D2 protocol/typed tree read	compiler.spec.typed.TypedNewInstance#classFqn()	testplan.EffectPlanner
+D	D2 protocol/typed tree read	compiler.spec.typed.TypedNewInstance#properties()	testplan.AssertVerdicts testplan.EffectPlanner
+D	D2 protocol/typed tree read	compiler.spec.typed.TypedPackageableRef#fullPath()	testplan.AssertVerdicts testplan.EffectPlanner testplan.GeneratedTestData testplan.SeedSqlForms testplan.SeededStores testplan.Seeds
+D	D2 protocol/typed tree read	compiler.spec.typed.TypedPackageableRef#info()	testplan.AssertVerdicts testplan.BodyClass
+D	D2 protocol/typed tree read	compiler.spec.typed.TypedPrinted#info()	testplan.JudgePlans
+D	D2 protocol/typed tree read	compiler.spec.typed.TypedPrinted#operand()	testplan.JudgePlans
+D	D2 protocol/typed tree read	compiler.spec.typed.TypedPrinted#print()	testplan.JudgePlans
+D	D2 protocol/typed tree read	compiler.spec.typed.TypedPrinted$Print#getClass()	testplan.JudgePlans
+D	D2 protocol/typed tree read	compiler.spec.typed.TypedPropertyAccess#property()	testplan.AssertVerdicts testplan.BodyClass testplan.BodyDriver testplan.GeneratedTestData testplan.HostJudge
+D	D2 protocol/typed tree read	compiler.spec.typed.TypedPropertyAccess#source()	testplan.AssertVerdicts testplan.BodyClass testplan.BodyDriver testplan.GeneratedTestData testplan.HostJudge
+D	D2 protocol/typed tree read	compiler.spec.typed.TypedSlice#source()	testplan.AssertVerdicts
+D	D2 protocol/typed tree read	compiler.spec.typed.TypedSpec#children()	testplan.AssertVerdicts testplan.BodyClass testplan.BodyDriver testplan.ConnectionLets testplan.ElementConsumption testplan.GeneratedTestData testplan.RelationCountAsserts testplan.SeededStores testplan.TestKinds testplan.VerdictRoutes
+D	D2 protocol/typed tree read	compiler.spec.typed.TypedSpec#getClass()	testplan.AssertVerdicts testplan.BodyClass testplan.DatabaseJudge testplan.EffectPlanner testplan.GeneratedTestData testplan.JudgePlans
+D	D2 protocol/typed tree read	compiler.spec.typed.TypedSpec#info()	testplan.AssertVerdicts testplan.BodyClass testplan.BodyDriver testplan.DatabaseJudge testplan.ElementConsumption testplan.FrameCtePlanner testplan.HostJudge testplan.JudgePlans testplan.JudgmentFacts testplan.LiteralFold testplan.RelationCountAsserts testplan.SideWrap testplan.TestKinds testplan.VerdictRoutes
+D	D2 protocol/typed tree read	compiler.spec.typed.TypedSpec#withChildren(java.util.List)	testplan.AssertVerdicts testplan.BodyClass testplan.GeneratedTestData
+D	D2 protocol/typed tree read	compiler.spec.typed.TypedTableReference#store()	testplan.BodyClass
+D	D2 protocol/typed tree read	compiler.spec.typed.TypedTestDataGen#flavor()	testplan.BodyClass testplan.GeneratedTestData
+D	D2 protocol/typed tree read	compiler.spec.typed.TypedTypeRef#target()	testplan.AssertVerdicts
+D	D2 protocol/typed tree read	compiler.spec.typed.TypedUserCall#args()	testplan.AssertVerdicts testplan.ConnectionLets testplan.DatabaseAsserts testplan.ElementConsumption
+D	D2 protocol/typed tree read	compiler.spec.typed.TypedUserCall#callee()	testplan.BodyClass testplan.BodyDriver testplan.ConnectionLets testplan.DatabaseAsserts testplan.ElementConsumption testplan.JudgePlans testplan.SeededStores
+D	D2 protocol/typed tree read	compiler.spec.typed.TypedVariable#name()	testplan.AssertVerdicts testplan.BodyClass testplan.BodyKinds testplan.ConnectionLets testplan.ElementConsumption testplan.GeneratedTestData testplan.HostJudge testplan.SeededStores testplan.Seeds
+D	D2 protocol/typed tree read	protocol.spec.AppliedProperty#property()	testplan.GeneratedTestData
+D	D2 protocol/typed tree read	protocol.spec.AppliedProperty#receiver()	testplan.GeneratedTestData
+D	D2 protocol/typed tree read	protocol.spec.EnumValue#fullPath()	testplan.GeneratedTestData
+D	D2 protocol/typed tree read	protocol.spec.EnumValue#value()	testplan.GeneratedTestData
+D	D2 protocol/typed tree read	protocol.spec.LambdaFunction#body()	testplan.BodyDriver
+D	D2 protocol/typed tree read	protocol.spec.LambdaFunction#parameters()	testplan.BodyDriver
+D	D2 protocol/typed tree read	protocol.spec.PackageableElementPtr#fullPath()	testplan.GeneratedTestData
+D	D2 protocol/typed tree read	protocol.spec.PureCollection#values()	testplan.GeneratedTestData
+D	D2 protocol/typed tree read	protocol.spec.ValueSpecification#getClass()	testplan.GeneratedTestData
+D	D2 protocol/typed tree read	protocol.spec.Variable#name()	testplan.GeneratedTestData
+D	D3 plan as data	executionplan.DataStores#none()	testdoor.ExecuteOptions testplan.TestDoor
+D	D3 plan as data	executionplan.ExecutionPlan#answerShape()	testexecutionplan.TestPlan
+D	D3 plan as data	executionplan.ExecutionPlan#reading(java.util.List, com.legend.executionplan.ExecutionPlan$Node)	testexecutionplan.TestPlan
+D	D3 plan as data	executionplan.ExecutionPlan$Check#<init>(com.legend.executionplan.ExecutionPlan$Sql)	testplan.TestKinds
+D	D3 plan as data	executionplan.ExecutionPlan$Check#sql()	testexecutionplan.TestPlan
+D	D3 plan as data	executionplan.ExecutionPlan$Column#<init>(java.lang.String, java.lang.String, com.legend.executionplan.ExecutionPlan$Multiplicity, java.lang.String, com.legend.sql.SqlDdl$ColumnType, com.legend.executionplan.ExecutionPlan$Precision)	testexec.SideShapes testexec.TestRunner testplan.JudgePlans
+D	D3 plan as data	executionplan.ExecutionPlan$Column#<init>(java.lang.String, java.lang.String, com.legend.executionplan.ExecutionPlan$Multiplicity, java.lang.String, com.legend.sql.SqlDdl$ColumnType, com.legend.executionplan.ExecutionPlan$Precision, com.legend.executionplan.ExecutionPlan$DecimalDigits)	testplan.HostSideBatching
+D	D3 plan as data	executionplan.ExecutionPlan$Column#decimal()	testplan.HostSideBatching
+D	D3 plan as data	executionplan.ExecutionPlan$Column#multiplicity()	testexec.SideShapes testexec.TestRunner testplan.HostSideBatching
+D	D3 plan as data	executionplan.ExecutionPlan$Column#name()	testexec.SideShapes testexecutionplan.TestPlan testplan.HostSideBatching testplan.JudgePlans
+D	D3 plan as data	executionplan.ExecutionPlan$Column#precision()	testplan.HostSideBatching
+D	D3 plan as data	executionplan.ExecutionPlan$Column#slot()	testexec.SideShapes testplan.HostSideBatching
+D	D3 plan as data	executionplan.ExecutionPlan$Column#store()	testplan.HostSideBatching
+D	D3 plan as data	executionplan.ExecutionPlan$Column#type()	testexec.SideShapes testplan.HostSideBatching testplan.JudgePlans
+D	D3 plan as data	executionplan.ExecutionPlan$Database$Declared#<init>(com.legend.executionplan.Connection, com.legend.executionplan.ExecutionPlan$Project)	testplan.JudgePlans
+D	D3 plan as data	executionplan.ExecutionPlan$Database$Platform#<init>(com.legend.executionplan.DatabaseType, com.legend.executionplan.ExecutionPlan$Project)	testplan.JudgePlans
+D	D3 plan as data	executionplan.ExecutionPlan$Database$System#type()	testplan.BodyDriver
+D	D3 plan as data	executionplan.ExecutionPlan$Effect#<init>(com.legend.executionplan.ExecutionPlan$Sql, com.legend.executionplan.ExecutionPlan$Effect$Script)	testplan.TestKinds
+D	D3 plan as data	executionplan.ExecutionPlan$Effect#script()	testexec.TestRunner
+D	D3 plan as data	executionplan.ExecutionPlan$Effect#sql()	testexecutionplan.TestPlan
+D	D3 plan as data	executionplan.ExecutionPlan$Effect$Script#<init>(java.util.List, java.lang.String, java.lang.String)	testplan.TestKinds
+D	D3 plan as data	executionplan.ExecutionPlan$Effect$Script#statements()	testexec.TestRunner
+D	D3 plan as data	executionplan.ExecutionPlan$Keyed#body()	testexecutionplan.TestPlan
+D	D3 plan as data	executionplan.ExecutionPlan$Keyed#keys()	testexecutionplan.TestPlan
+D	D3 plan as data	executionplan.ExecutionPlan$Load#identity()	testplan.TestDoor
+D	D3 plan as data	executionplan.ExecutionPlan$Load#steps()	testexecutionplan.TestPlan
+D	D3 plan as data	executionplan.ExecutionPlan$Load#target()	testexec.TestRunner testexecutionplan.TestPlan testplan.TestDoor
+D	D3 plan as data	executionplan.ExecutionPlan$Load$Cadence#AT_STEP	testplan.TestKinds
+D	D3 plan as data	executionplan.ExecutionPlan$Load$Cadence#BEFORE_STEP	testplan.TestKinds
+D	D3 plan as data	executionplan.ExecutionPlan$LoadStep$Delivery$Reads#statements()	testexecutionplan.TestPlan
+D	D3 plan as data	executionplan.ExecutionPlan$LoadStep$File#<init>(com.legend.executionplan.DataRef, com.legend.executionplan.ExecutionPlan$LoadStep$Delivery, int)	testplan.EffectPlanner
+D	D3 plan as data	executionplan.ExecutionPlan$LoadStep$File#delivery()	testexecutionplan.TestPlan
+D	D3 plan as data	executionplan.ExecutionPlan$Multiplicity#<init>(int, java.lang.Integer)	testexec.SideShapes testexec.TestRunner testexecutionplan.HostJson testplan.JudgePlans
+D	D3 plan as data	executionplan.ExecutionPlan$Multiplicity#lower()	testexec.SideShapes testexec.TestRunner testexecutionplan.HostJson
+D	D3 plan as data	executionplan.ExecutionPlan$Multiplicity#text()	testexec.TestRunner
+D	D3 plan as data	executionplan.ExecutionPlan$Multiplicity#upper()	testexec.TestRunner testexecutionplan.HostJson
+D	D3 plan as data	executionplan.ExecutionPlan$Node#getClass()	testplan.VerdictBatch
+D	D3 plan as data	executionplan.ExecutionPlan$Sequence#steps()	testexecutionplan.TestPlan
+D	D3 plan as data	executionplan.ExecutionPlan$Site#<init>(int, com.legend.sql.RaiseKind, java.util.List)	testexec.SizeRefusal
+D	D3 plan as data	executionplan.ExecutionPlan$Sql#<init>(java.lang.String, java.util.List, com.legend.executionplan.ExecutionPlan$Target, com.legend.sql.SqlQuery, java.util.List)	testplan.TestKinds
+D	D3 plan as data	executionplan.ExecutionPlan$Sql#stamped(java.lang.String)	testplan.TestKinds
+D	D3 plan as data	executionplan.ExecutionPlan$Sql#statement()	testexecutionplan.TestPlan testplan.VerdictBatch
+D	D3 plan as data	executionplan.ExecutionPlan$Sql#target()	testexecutionplan.TestPlan
+D	D3 plan as data	executionplan.ExecutionPlan$Target#database()	testexec.TestRunner testexecutionplan.TestPlan testplan.BodyDriver testplan.DatabaseAsserts testplan.HostAsserts testplan.TestDoor testplan.TestKinds
+D	D3 plan as data	executionplan.ExecutionPlan$Target#equals(java.lang.Object)	testplan.BodyDriver testplan.DatabaseAsserts testplan.DatabaseJudge testplan.HostAsserts testplan.HostSideBatching testplan.HostSides
+D	D3 plan as data	executionplan.ExecutionPlan$Target#loads()	testexecutionplan.TestPlan
+D	D3 plan as data	executionplan.ExecutionPlan$TdsResult#<init>(com.legend.executionplan.ExecutionPlan$TdsResult$Shape, java.util.List, com.legend.executionplan.ExecutionPlan$Sql)	testplan.HostSideBatching testplan.JudgePlans
+D	D3 plan as data	executionplan.ExecutionPlan$TdsResult#columns()	testexecutionplan.TestPlan testplan.HostSideBatching
+D	D3 plan as data	executionplan.ExecutionPlan$TdsResult#shape()	testexecutionplan.TestPlan testplan.HostSideBatching
+D	D3 plan as data	executionplan.ExecutionPlan$TdsResult#sql()	testexecutionplan.TestPlan testplan.HostSideBatching testplan.VerdictBatch
+D	D3 plan as data	executionplan.ExecutionPlan$TdsResult$Shape#OBJECTS	testexec.SideShapes testexec.TestRunner
+D	D3 plan as data	executionplan.ExecutionPlan$TdsResult$Shape#RELATION	testexec.SideShapes testexec.TestRunner testexecutionplan.TestPlan testplan.JudgePlans
+D	D3 plan as data	executionplan.ExecutionPlan$TdsResult$Shape#VALUE	testexec.SideShapes testexec.TestRunner testplan.JudgePlans
+D	D3 plan as data	executionplan.ExecutionPlan$TdsResult$Shape#ordinal()	testexec.TestRunner
+D	D3 plan as data	executionplan.ExecutionPlan$TdsResult$Shape#values()	testexec.TestRunner
+D	D3 plan as data	executionplan.ExecutionPlan$Update#sql()	testexecutionplan.TestPlan
+D	D3 plan as data	executionplan.Operand$Text#<init>(java.lang.String)	testexec.SizeRefusal
+D	D3 plan as data	executionplan.PlannedSql#fromPlan(java.lang.String)	testexecutionplan.TestPlan
+D	D3 plan as data	sql.SqlSource$Pivot#presented(java.lang.String)	testexec.SideShapes
+D	D3 plan as data (PlanJson: 10 wrappers)	executionplan.PlanJson#columnsJson(java.util.List)	testexecutionplan.TestPlanJson
+D	D3 plan as data (PlanJson: 10 wrappers)	executionplan.PlanJson#columnsOf(com.legend.json.Json$Arr)	testexecutionplan.TestPlanJson
+D	D3 plan as data (PlanJson: 10 wrappers)	executionplan.PlanJson#hoistLoads(java.util.Map)	testexecutionplan.TestPlanJson
+D	D3 plan as data (PlanJson: 10 wrappers)	executionplan.PlanJson#inlineLoads(com.legend.json.Json$Node, com.legend.json.Json$Arr)	testexecutionplan.TestPlanJson
+D	D3 plan as data (PlanJson: 10 wrappers)	executionplan.PlanJson#nodeJson(com.legend.executionplan.ExecutionPlan$Node)	testexecutionplan.TestPlanJson
+D	D3 plan as data (PlanJson: 10 wrappers)	executionplan.PlanJson#nodeOf(com.legend.json.Json$Obj)	testexecutionplan.TestPlanJson
+D	D3 plan as data (PlanJson: 10 wrappers)	executionplan.PlanJson#parameterJson(com.legend.executionplan.ExecutionPlan$Parameter)	testexecutionplan.TestPlanJson
+D	D3 plan as data (PlanJson: 10 wrappers)	executionplan.PlanJson#parameterOf(com.legend.json.Json$Obj)	testexecutionplan.TestPlanJson
+D	D3 plan as data (PlanJson: 10 wrappers)	executionplan.PlanJson#targetJson(com.legend.executionplan.ExecutionPlan$Target)	testexecutionplan.TestPlanJson
+D	D3 plan as data (PlanJson: 10 wrappers)	executionplan.PlanJson#targetOf(com.legend.json.Json$Obj)	testexecutionplan.TestPlanJson
+D	D3 plan as data (PlanJson: 10 wrappers)	executionplan.PlanJson#textCells(com.legend.json.Json$Arr, java.lang.String)	testexecutionplan.TestPlanJson
+D	D4 values and catalogue	builtin.Comparisons#name(java.lang.String)	testplan.AssertVerdicts testplan.BodyClass
+D	D4 values and catalogue	builtin.NativeFn$ContextOwner#of(com.legend.model.FunctionId)	testplan.AssertErrorRoots testplan.BodyDriver testplan.ProgramFacts
+D	D4 values and catalogue	builtin.NativeFn$DdlStatement#of(com.legend.model.FunctionId)	testplan.Seeds
+D	D4 values and catalogue	builtin.NativeFn$Effect#CONNECTION_BY_ELEMENT	testplan.BodyDriver
+D	D4 values and catalogue	builtin.NativeFn$Effect#CREATE_TEMP_TABLE	testplan.BodyDriver testplan.EffectPlanner
+D	D4 values and catalogue	builtin.NativeFn$Effect#DROP_AND_CREATE_SCHEMA_IN_DB	testplan.BodyDriver testplan.EffectPlanner testplan.TestKinds
+D	D4 values and catalogue	builtin.NativeFn$Effect#DROP_AND_CREATE_TABLE_IN_DB	testplan.BodyDriver testplan.EffectPlanner testplan.TestKinds
+D	D4 values and catalogue	builtin.NativeFn$Effect#DROP_TEMP_TABLE	testplan.BodyDriver testplan.EffectPlanner
+D	D4 values and catalogue	builtin.NativeFn$Effect#EXECUTE_IN_DB	testplan.BodyDriver testplan.EffectPlanner
+D	D4 values and catalogue	builtin.NativeFn$Effect#LOAD_CSV_TO_DB_TABLE	testplan.BodyDriver testplan.BodyKinds testplan.EffectPlanner testplan.Seeds testplan.TestKinds
+D	D4 values and catalogue	builtin.NativeFn$Effect#PRINT	testplan.BodyDriver
+D	D4 values and catalogue	builtin.NativeFn$Effect#PRINTLN	testplan.BodyDriver
+D	D4 values and catalogue	builtin.NativeFn$Effect#SET_UP_DATA_SQLS	testplan.BodyDriver
+D	D4 values and catalogue	builtin.NativeFn$Effect#argumentReadAtPlanning(com.legend.model.FunctionId, int)	testplan.BodyClass testplan.ElementConsumption
+D	D4 values and catalogue	builtin.NativeFn$Effect#fqn()	testplan.BodyDriver
+D	D4 values and catalogue	builtin.NativeFn$Effect#isDbEffect(com.legend.model.FunctionId)	testplan.BodyClass testplan.BodyKinds testplan.ElementConsumption testplan.Seeds
+D	D4 values and catalogue	builtin.NativeFn$Effect#isInertDiagnostic(com.legend.model.FunctionId)	testplan.BodyClass
+D	D4 values and catalogue	builtin.NativeFn$Effect#of(com.legend.model.FunctionId)	testplan.BodyKinds testplan.EffectPlanner testplan.Seeds testplan.TestKinds
+D	D4 values and catalogue	builtin.NativeFn$Effect#ordinal()	testplan.EffectPlanner
+D	D4 values and catalogue	builtin.NativeFn$Effect#readsArgumentsAtPlanning(com.legend.model.FunctionId)	testplan.BodyClass testplan.ElementConsumption
+D	D4 values and catalogue	builtin.NativeFn$Effect#values()	testplan.EffectPlanner
+D	D4 values and catalogue	builtin.NativeFn$Handle#EXECUTE	testplan.BodyClass
+D	D4 values and catalogue	builtin.NativeFn$Handle#isExecute(com.legend.model.FunctionId)	testplan.BodyClass testplan.ProgramFacts
+D	D4 values and catalogue	builtin.NativeFn$Handle#of(com.legend.model.FunctionId)	testplan.BodyClass testplan.ElementConsumption
+D	D4 values and catalogue	builtin.NativeFn$Handle#runsAFrame(com.legend.model.FunctionId)	testplan.BodyClass testplan.HostAsserts testplan.TestKinds
+D	D4 values and catalogue	builtin.NativeFn$JavaRoutine#PLAN_TO_STRING	testplan.BodyDriver
+D	D4 values and catalogue	builtin.NativeFn$JavaRoutine#PLAN_TO_STRING_WITHOUT_FORMATTING	testplan.BodyDriver
+D	D4 values and catalogue	builtin.NativeFn$JavaRoutine#TO_NON_EXECUTABLE_SQL_STRING	testplan.BodyDriver
+D	D4 values and catalogue	builtin.NativeFn$JavaRoutine#TO_SQL_STRING	testplan.BodyDriver
+D	D4 values and catalogue	builtin.NativeFn$JavaRoutine#TO_SQL_STRING_PRETTY	testplan.BodyDriver
+D	D4 values and catalogue	builtin.NativeFn$JavaRoutine#fqn()	testplan.BodyDriver
+D	D4 values and catalogue	builtin.NativeFn$JavaRoutine#of(com.legend.model.FunctionId)	testplan.BodyClass testplan.ElementConsumption
+D	D4 values and catalogue	builtin.NativeFn$Member#bareName()	testplan.AssertVerdicts
+D	D4 values and catalogue	builtin.NativeFn$SubtypeForm#GENERIC_TYPE	testplan.AssertVerdicts
+D	D4 values and catalogue	builtin.NativeFn$SubtypeForm#of(com.legend.model.FunctionId)	testplan.AssertVerdicts
+D	D4 values and catalogue	builtin.NativeFn$Verdict#ASSERT	testplan.AssertVerdicts testplan.DatabaseJudge
+D	D4 values and catalogue	builtin.NativeFn$Verdict#ASSERT_CONTAINS	testplan.AssertVerdicts
+D	D4 values and catalogue	builtin.NativeFn$Verdict#ASSERT_EMPTY	testplan.AssertVerdicts testplan.RelationCountAsserts
+D	D4 values and catalogue	builtin.NativeFn$Verdict#ASSERT_EQ	testplan.AssertVerdicts
+D	D4 values and catalogue	builtin.NativeFn$Verdict#ASSERT_EQUALS	testplan.AssertVerdicts testplan.DatabaseJudge testplan.HostJudge
+D	D4 values and catalogue	builtin.NativeFn$Verdict#ASSERT_EQ_WITHIN_TOLERANCE	testplan.AssertVerdicts testplan.DatabaseJudge testplan.HostJudge
+D	D4 values and catalogue	builtin.NativeFn$Verdict#ASSERT_FALSE	testplan.AssertVerdicts testplan.DatabaseJudge
+D	D4 values and catalogue	builtin.NativeFn$Verdict#ASSERT_INSTANCE_OF	testplan.AssertVerdicts testplan.HostAsserts
+D	D4 values and catalogue	builtin.NativeFn$Verdict#ASSERT_IS	testplan.AssertVerdicts testplan.HostAsserts
+D	D4 values and catalogue	builtin.NativeFn$Verdict#ASSERT_IS_NOT	testplan.AssertVerdicts
+D	D4 values and catalogue	builtin.NativeFn$Verdict#ASSERT_JSON_STRINGS_EQUAL	testplan.AssertVerdicts
+D	D4 values and catalogue	builtin.NativeFn$Verdict#ASSERT_NOT_CONTAINS	testplan.AssertVerdicts
+D	D4 values and catalogue	builtin.NativeFn$Verdict#ASSERT_NOT_EMPTY	testplan.AssertVerdicts testplan.RelationCountAsserts
+D	D4 values and catalogue	builtin.NativeFn$Verdict#ASSERT_NOT_EQ	testplan.AssertVerdicts
+D	D4 values and catalogue	builtin.NativeFn$Verdict#ASSERT_NOT_EQUALS	testplan.AssertVerdicts
+D	D4 values and catalogue	builtin.NativeFn$Verdict#ASSERT_NOT_SIZE	testplan.AssertVerdicts testplan.RelationCountAsserts
+D	D4 values and catalogue	builtin.NativeFn$Verdict#ASSERT_SAME_ELEMENTS	testplan.AssertVerdicts
+D	D4 values and catalogue	builtin.NativeFn$Verdict#ASSERT_SIZE	testplan.AssertVerdicts testplan.RelationCountAsserts
+D	D4 values and catalogue	builtin.NativeFn$Verdict#ASSERT_TDS_EQUIVALENT	testplan.AssertVerdicts testplan.BodyDriver
+D	D4 values and catalogue	builtin.NativeFn$Verdict#TO_CSV	testplan.AssertVerdicts testplan.BodyDriver
+D	D4 values and catalogue	builtin.NativeFn$Verdict#bareName()	testplan.AssertVerdicts testplan.RelationCountAsserts
+D	D4 values and catalogue	builtin.NativeFn$Verdict#of(com.legend.model.FunctionId)	testplan.AssertVerdicts testplan.BodyDriver testplan.DatabaseJudge testplan.HostAsserts testplan.HostJudge testplan.RelationCountAsserts
+D	D4 values and catalogue	builtin.NativeFn$Verdict#ordinal()	testplan.AssertVerdicts
+D	D4 values and catalogue	builtin.NativeFn$Verdict#values()	testplan.AssertVerdicts
+D	D4 values and catalogue	builtin.Pure#AT__T_MANY__INTEGER_1	testplan.AssertVerdicts
+D	D4 values and catalogue	builtin.Pure#TO_ONE__T_MANY	testplan.AssertVerdicts
+D	D4 values and catalogue	builtin.Pure#isToOneCall(java.lang.String)	testplan.AssertVerdicts testplan.EffectPlanner
+D	D4 values and catalogue	builtin.Subsumed#of(java.lang.String)	testplan.ElementConsumption testplan.SeededStores
+D	D4 values and catalogue	builtin.SystemMetamodel#functionIds()	testplan.BodyClass
+D	D4 values and catalogue	builtin.SystemMetamodel#isSystemElement(java.lang.String)	testplan.BodyClass
+D	D4 values and catalogue	plan.ResultShape#COLLECTION	testplan.DatabaseJudge testplan.JudgePlans testplan.SideWrap
+D	D4 values and catalogue	plan.ResultShape#GRAPH	testplan.DatabaseJudge testplan.JudgePlans
+D	D4 values and catalogue	plan.ResultShape#SCALAR	testplan.JudgePlans
+D	D4 values and catalogue	plan.ResultShape#TABULAR	testplan.AssertVerdicts testplan.JudgePlans testplan.SideWrap
+D	D4 values and catalogue	plan.ResultShape#of(com.legend.compiler.spec.typed.TypedSpec)	testplan.AssertVerdicts testplan.SideWrap
+D	D4 values and catalogue	plan.ResultShape#ordinal()	testplan.JudgePlans
+D	D4 values and catalogue	plan.ResultShape#valueInfo(com.legend.compiler.element.type.ExprType)	testplan.SideWrap
+D	D4 values and catalogue	plan.ResultShape#values()	testplan.JudgePlans
+D	D4 values and catalogue	sql.Json#canonical(java.lang.Object)	testexec.LiteWords
+D	D4 values and catalogue	sql.Json#parse(java.lang.String)	testexec.AssertRuns testexec.HostJudgments testexecutionplan.JudgeJson testexecutionplan.Verdicts
+D	D4 values and catalogue	values.PureDateLiteral#canonicalText()	testexec.CanonicalForm
+D	D4 values and catalogue	values.PureDateLiteral#precision()	testexec.LiteHostForms testexec.LiteWords
+D	D4 values and catalogue	values.PureDateLiteral#toInstantFloor()	testexec.Equality testexec.LiteHostForms testexec.LiteWords testexec.TdsCompare
+D	D4 values and catalogue	values.PureDateLiteral#trimmed()	testexec.SideShapes
+D	D4 values and catalogue	values.PureDateLiteral$Precision#DAY	testexec.LiteWords
+D	D4 values and catalogue	values.PureDateLiteral$Precision#HOUR	testexec.LiteHostForms testexec.LiteWords
+D	D4 values and catalogue	values.PureDateLiteral$Precision#atLeast(com.legend.values.PureDateLiteral$Precision)	testexec.LiteHostForms testexec.LiteWords
+D	D4 values and catalogue	values.PureDateLiteral$Precision#name()	testexec.LiteWords
+D	D5 shared base libraries (not core: //json, //base)	json.Json#parse(java.lang.String)	testexec.SideShapes testexecutionplan.JudgeJson
+D	D5 shared base libraries (not core: //json, //base)	json.Json#parse(java.lang.String, com.legend.json.Json$Config)	testexecutionplan.TestPlanJson
+D	D5 shared base libraries (not core: //json, //base)	json.Json#toCompact(java.lang.Object)	testexec.SideShapes testexecutionplan.TestPlanJson
+D	D5 shared base libraries (not core: //json, //base)	json.Json$Arr#items()	testexec.SideShapes testexecutionplan.HostJson testexecutionplan.TestPlanJson
+D	D5 shared base libraries (not core: //json, //base)	json.Json$Bool#value()	testexecutionplan.HostJson
+D	D5 shared base libraries (not core: //json, //base)	json.Json$Config#<init>(int)	testexecutionplan.TestPlanJson
+D	D5 shared base libraries (not core: //json, //base)	json.Json$Num#isInteger()	testexecutionplan.HostJson
+D	D5 shared base libraries (not core: //json, //base)	json.Json$Num#longValue()	testexecutionplan.HostJson testexecutionplan.TestPlanJson
+D	D5 shared base libraries (not core: //json, //base)	json.Json$Obj#fields()	testexecutionplan.HostJson testexecutionplan.TestPlanJson
+D	D5 shared base libraries (not core: //json, //base)	json.Json$Obj#get(java.lang.String)	testexecutionplan.HostJson
+D	D5 shared base libraries (not core: //json, //base)	json.Json$Obj#getArr(java.lang.String)	testexecutionplan.TestPlanJson
+D	D5 shared base libraries (not core: //json, //base)	json.Json$Obj#getArrOr(java.lang.String, com.legend.json.Json$Arr)	testexecutionplan.TestPlanJson
+D	D5 shared base libraries (not core: //json, //base)	json.Json$Obj#getBool(java.lang.String)	testexecutionplan.TestPlanJson
+D	D5 shared base libraries (not core: //json, //base)	json.Json$Obj#getBoolOr(java.lang.String, boolean)	testexecutionplan.TestPlanJson
+D	D5 shared base libraries (not core: //json, //base)	json.Json$Obj#getInt(java.lang.String)	testexecutionplan.HostJson testexecutionplan.TestPlanJson
+D	D5 shared base libraries (not core: //json, //base)	json.Json$Obj#getIntOr(java.lang.String, int)	testexecutionplan.TestPlanJson
+D	D5 shared base libraries (not core: //json, //base)	json.Json$Obj#getObj(java.lang.String)	testexecutionplan.TestPlanJson
+D	D5 shared base libraries (not core: //json, //base)	json.Json$Obj#getObjOr(java.lang.String, com.legend.json.Json$Obj)	testexecutionplan.TestPlanJson
+D	D5 shared base libraries (not core: //json, //base)	json.Json$Obj#getString(java.lang.String)	testexecutionplan.HostJson testexecutionplan.TestPlanJson
+D	D5 shared base libraries (not core: //json, //base)	json.Json$Obj#getStringOr(java.lang.String, java.lang.String)	testexecutionplan.TestPlanJson
+D	D5 shared base libraries (not core: //json, //base)	json.Json$Obj#has(java.lang.String)	testexecutionplan.HostJson
+D	D5 shared base libraries (not core: //json, //base)	json.Json$Str#value()	testexecutionplan.HostJson
+G	G1 typed code in	Compiler#executesOn(com.legend.compiler.element.ModelContext, java.lang.String)	testplan.BodyDriver testplan.TestPlanner
+G	G1 typed code in	Compiler#parseQuery(java.lang.String)	testplan.GeneratedTestData
+G	G1 typed code in	Compiler#query(com.legend.compiler.element.ModelContext, com.legend.protocol.spec.ValueSpecification)	testplan.GeneratedTestData
+G	G1 typed code in	Compiler#queryResolved(com.legend.compiler.element.ModelContext, com.legend.protocol.spec.ValueSpecification)	test.PureTestRunner
+G	G1 typed code in	Compiler#resolveQuery(java.util.List, com.legend.model.ImportScope, com.legend.compiler.element.ModelContext)	test.PureTestRunner
+G	G1 typed code in	TypedQuery#body()	testplan.BodyClass testplan.BodyDriver testplan.BodyKinds testplan.DatabaseAsserts testplan.GeneratedTestData testplan.HostAsserts testplan.TestDoor testplan.TestKinds testplan.TestPlanner
+G	G1 typed code in	TypedQuery#context()	testplan.BodyClass testplan.BodyDriver testplan.BodyKinds testplan.GeneratedTestData testplan.TestDoor testplan.TestKinds testplan.TestPlanner
+G	G1 typed code in	TypedQuery#options()	testplan.TestPlanner
+G	G1 typed code in	TypedQuery#resolved()	testplan.BodyDriver testplan.TestPlanner
+G	G1 typed code in	TypedQuery#specs()	testplan.BodyClass testplan.BodyKinds testplan.DatabaseAsserts testplan.GeneratedTestData testplan.HostAsserts testplan.TestKinds testplan.TestPlanner
+G	G1 typed code in	TypedQuery#withBody(java.util.List)	testplan.AssertBranch testplan.GeneratedTestData testplan.TestPlanner
+G	G1 typed code in	TypedQuery#withOptions(java.util.Set)	testplan.TestPlanner
+G	G1 typed code in	compiler.element.ModelContext#findClass(java.lang.String)	testplan.JudgmentFacts
+G	G1 typed code in	compiler.element.ModelContext#findConnection(java.lang.String)	testplan.Seeds
+G	G1 typed code in	compiler.element.ModelContext#findDatabase(java.lang.String)	testplan.SeedSqlForms
+G	G1 typed code in	compiler.element.ModelContext#findEnum(java.lang.String)	testplan.JudgmentFacts
+G	G1 typed code in	compiler.element.ModelContext#findMapping(java.lang.String)	testplan.AssertVerdicts testplan.BodyClass
+G	G1 typed code in	compiler.element.ModelContext#findRuntime(java.lang.String)	testplan.Seeds
+G	G1 typed code in	compiler.element.ModelContext#findTable(java.lang.String, java.lang.String)	testplan.EffectPlanner
+G	G1 typed code in	compiler.element.ModelContext#findTableDefinition(java.lang.String, java.lang.String)	testplan.EffectPlanner
+G	G1 typed code in	compiler.element.ModelContext#isSubtype(java.lang.String, java.lang.String)	testplan.AssertVerdicts testplan.DatabaseJudge testplan.JudgmentFacts
+G	G1 typed code in	compiler.element.ModelContext#resolutionUniverse()	testplan.JudgmentFacts
+G	G1 typed code in	compiler.element.ModelContext#subtree(java.lang.String)	testplan.HostJudge testplan.JudgmentFacts
+G	G1 typed code in	compiler.element.ModelContext#tracksClassifier(java.lang.String)	testplan.AssertVerdicts testplan.BodyClass testplan.DatabaseJudge testplan.ElementConsumption testplan.SideWrap
+G	G1 typed code in	compiler.spec.SpecCompiler#ctx()	testplan.AssertVerdicts testplan.DatabaseJudge testplan.HostJudge
+G	G1 typed code in	model.FunctionDefinition#body()	test.PureTestRunner
+G	G1 typed code in	model.FunctionDefinition#parameters()	test.PureTests
+G	G1 typed code in	model.FunctionDefinition#qualifiedName()	test.PureTests
+G	G1 typed code in	model.FunctionDefinition#stereotypes()	test.PureTests
+G	G1 typed code in	model.ImportScope#<init>(java.util.List)	test.PureTestRunner test.PureTests
+G	G1 typed code in	model.ImportScope#wildcards()	test.PureTests
+G	G1 typed code in	model.PackageableElement#qualifiedName()	test.PureTests
+G	G1 typed code in	model.ParsedModel#elementImports()	test.PureTests
+G	G1 typed code in	model.ParsedModel#elements()	test.PureTests
+G	G1 typed code in	model.ParsedModel#keyOf(com.legend.model.PackageableElement)	test.PureTests
+G	G1 typed code in	model.StereotypeApplication#profileName()	test.PureTests
+G	G1 typed code in	model.StereotypeApplication#stereotypeName()	test.PureTests
+G	G1 typed code in	protocol.spec.AppliedFunction#<init>(java.lang.String, java.util.List)	test.PureTestRunner
+G	G1 typed code in	protocol.spec.CBoolean#<init>(boolean)	test.PureTestRunner
+G	G2 assert meaning (D7) -- too wide	compiler.spec.AssertConditions#assertAsPredicate(com.legend.compiler.spec.typed.TypedSpec, com.legend.compiler.spec.SpecCompiler)	testplan.AssertVerdicts
+G	G2 assert meaning (D7) -- too wide	compiler.spec.AssertConditions#assertEqualsOf(com.legend.compiler.spec.typed.TypedSpec, com.legend.compiler.spec.typed.TypedSpec, com.legend.compiler.spec.SpecCompiler)	testplan.AssertVerdicts
+G	G2 assert meaning (D7) -- too wide	compiler.spec.AssertConditions#atMostOne(com.legend.compiler.spec.typed.TypedSpec)	testplan.DatabaseJudge
+G	G2 assert meaning (D7) -- too wide	compiler.spec.AssertConditions#boundSide(java.lang.String, com.legend.compiler.element.type.Type, boolean)	testplan.DatabaseJudge
+G	G2 assert meaning (D7) -- too wide	compiler.spec.AssertConditions#callerMessage(com.legend.compiler.spec.typed.TypedSpec)	testplan.AssertVerdicts testplan.DatabaseJudge
+G	G2 assert meaning (D7) -- too wide	compiler.spec.AssertConditions#canonicalJsonGolden(java.lang.Object)	testplan.DatabaseJudge
+G	G2 assert meaning (D7) -- too wide	compiler.spec.AssertConditions#cellsAlike(com.legend.compiler.element.type.Type, com.legend.compiler.element.type.Type, com.legend.compiler.element.type.Type, com.legend.compiler.element.type.Type, boolean, com.legend.compiler.spec.SpecCompiler)	testplan.DatabaseJudge
+G	G2 assert meaning (D7) -- too wide	compiler.spec.AssertConditions#containsOf(com.legend.compiler.spec.typed.TypedSpec, com.legend.compiler.spec.typed.TypedSpec, com.legend.compiler.spec.SpecCompiler)	testplan.AssertVerdicts testplan.DatabaseJudge
+G	G2 assert meaning (D7) -- too wide	compiler.spec.AssertConditions#distinctTrueWrapper(com.legend.compiler.spec.typed.TypedSpec)	testplan.AssertVerdicts
+G	G2 assert meaning (D7) -- too wide	compiler.spec.AssertConditions#forAllAsQuantified(com.legend.compiler.spec.typed.TypedSpec)	testplan.AssertVerdicts
+G	G2 assert meaning (D7) -- too wide	compiler.spec.AssertConditions#holdsNothing(com.legend.compiler.spec.typed.TypedSpec, com.legend.compiler.spec.SpecCompiler)	testplan.DatabaseJudge
+G	G2 assert meaning (D7) -- too wide	compiler.spec.AssertConditions#instanceOfCondition(com.legend.compiler.spec.typed.TypedSpec, com.legend.compiler.spec.typed.TypedSpec, com.legend.compiler.spec.SpecCompiler)	testplan.DatabaseJudge
+G	G2 assert meaning (D7) -- too wide	compiler.spec.AssertConditions#jsonRootElements(java.lang.Object)	testplan.DatabaseJudge
+G	G2 assert meaning (D7) -- too wide	compiler.spec.AssertConditions#judgedPairs(com.legend.compiler.spec.typed.TypedMap, boolean, com.legend.compiler.spec.SpecCompiler)	testplan.DatabaseJudge
+G	G2 assert meaning (D7) -- too wide	compiler.spec.AssertConditions#pairsVector(com.legend.compiler.spec.typed.TypedSpec, com.legend.compiler.spec.typed.TypedLambda, com.legend.compiler.spec.typed.TypedSpec, com.legend.compiler.spec.typed.TypedSpec, com.legend.compiler.element.ModelContext)	testplan.AssertVerdicts
+G	G2 assert meaning (D7) -- too wide	compiler.spec.AssertConditions#predicateVector(com.legend.compiler.spec.typed.TypedMap, com.legend.compiler.spec.typed.TypedLambda, com.legend.compiler.spec.typed.TypedSpec)	testplan.AssertVerdicts
+G	G2 assert meaning (D7) -- too wide	compiler.spec.AssertConditions#predicateVectorOver(com.legend.compiler.spec.typed.TypedSpec, com.legend.compiler.spec.typed.TypedMap, com.legend.compiler.spec.typed.TypedLambda, com.legend.compiler.spec.typed.TypedSpec)	testplan.AssertVerdicts
+G	G2 assert meaning (D7) -- too wide	compiler.spec.AssertConditions#raisedAs(java.lang.String, java.lang.Long, java.lang.Long, com.legend.compiler.spec.SpecCompiler)	testplan.DatabaseAsserts
+G	G2 assert meaning (D7) -- too wide	compiler.spec.AssertConditions#renderedSide(com.legend.compiler.spec.typed.TypedSpec, java.util.function.UnaryOperator)	testplan.AssertVerdicts
+G	G2 assert meaning (D7) -- too wide	compiler.spec.AssertConditions#sameElements(com.legend.compiler.spec.typed.TypedSpec, com.legend.compiler.spec.typed.TypedSpec, com.legend.compiler.spec.SpecCompiler)	testplan.AssertVerdicts testplan.DatabaseJudge
+G	G2 assert meaning (D7) -- too wide	compiler.spec.AssertConditions#sameOnlyWhereBothEmpty(com.legend.compiler.spec.typed.TypedSpec, com.legend.compiler.spec.typed.TypedSpec, com.legend.compiler.spec.SpecCompiler)	testplan.DatabaseJudge
+G	G2 assert meaning (D7) -- too wide	compiler.spec.AssertConditions#sameSides(com.legend.compiler.spec.typed.TypedSpec, com.legend.compiler.spec.typed.TypedSpec, com.legend.compiler.spec.SpecCompiler)	testplan.AssertVerdicts testplan.DatabaseJudge
+G	G2 assert meaning (D7) -- too wide	compiler.spec.AssertConditions#sameValue(com.legend.compiler.element.type.ExprType, com.legend.compiler.element.type.ExprType, boolean, com.legend.compiler.spec.SpecCompiler)	testplan.DatabaseJudge
+G	G2 assert meaning (D7) -- too wide	compiler.spec.AssertConditions#sizeOf(com.legend.compiler.spec.typed.TypedSpec, com.legend.compiler.spec.SpecCompiler)	testplan.DatabaseJudge
+G	G2 assert meaning (D7) -- too wide	compiler.spec.AssertConditions#stringToken(com.legend.compiler.spec.typed.TypedSpec)	testplan.DatabaseJudge
+G	G2 assert meaning (D7) -- too wide	compiler.spec.AssertConditions#tdsNullSentinel(com.legend.compiler.spec.typed.TypedSpec)	testplan.DatabaseJudge testplan.HostJudge
+G	G2 assert meaning (D7) -- too wide	compiler.spec.AssertConditions#throughJsonPrettyPrint(com.legend.compiler.spec.typed.TypedSpec)	testplan.DatabaseJudge
+G	G2 assert meaning (D7) -- too wide	compiler.spec.AssertConditions#unrollElements(com.legend.compiler.spec.typed.TypedSpec, java.util.List, com.legend.compiler.element.ModelContext)	testplan.AssertVerdicts testplan.DatabaseJudge
+G	G2 assert meaning (D7) -- too wide	compiler.spec.AssertConditions#unrolledElement(com.legend.compiler.spec.SpecCompiler, java.util.List, com.legend.compiler.spec.typed.TypedLambda, com.legend.compiler.spec.typed.TypedSpec, java.util.function.BiFunction)	testplan.AssertVerdicts
+G	G2 assert meaning (D7) -- too wide	compiler.spec.AssertConditions#valuesOf(com.legend.compiler.spec.typed.TypedSpec, com.legend.compiler.element.type.Type)	testplan.DatabaseJudge
+G	G2 assert meaning (D7) -- too wide	compiler.spec.AssertConditions#vectorContract(com.legend.compiler.spec.typed.TypedSpec, com.legend.compiler.spec.typed.TypedLambda, com.legend.compiler.spec.typed.TypedSpec, com.legend.compiler.spec.typed.TypedSpec)	testplan.AssertVerdicts
+G	G2 assert meaning (D7) -- too wide	compiler.spec.AssertConditions#wireDecidedKinds(com.legend.compiler.element.type.Type$RelationType, java.util.List)	testplan.AssertVerdicts
+G	G2 assert meaning (D7) -- too wide	compiler.spec.AssertConditions#withinTolerance(com.legend.compiler.element.type.Type, com.legend.compiler.element.type.Type, com.legend.compiler.element.type.Type, com.legend.compiler.spec.SpecCompiler)	testplan.DatabaseJudge
+G	G2 assert meaning (D7) -- too wide	compiler.spec.AssertConditions#zeroLiteral()	testplan.DatabaseJudge
+G	G2 assert meaning (D7) -- too wide	compiler.spec.AssertConditions$RenderedSide#grid()	testplan.AssertVerdicts
+G	G2 assert meaning (D7) -- too wide	compiler.spec.AssertConditions$RenderedSide#value()	testplan.AssertVerdicts
+G	G2 assert meaning (D7) -- too wide	compiler.spec.AssertLift#lift(java.util.List)	testplan.TestPlanner
+G	G2 assert meaning (D7) -- too wide	compiler.spec.AssertMessages#holds(com.legend.compiler.spec.SpecCompiler)	testplan.AssertBranch testplan.BodyDriver
+G	G2 assert meaning (D7) -- too wide	compiler.spec.AssertMessages#split(com.legend.compiler.spec.typed.TypedSpec, com.legend.compiler.spec.SpecCompiler)	testplan.AssertVerdicts
+G	G2 assert meaning (D7) -- too wide	compiler.spec.AssertMessages$Split#base()	testplan.AssertVerdicts
+G	G2 assert meaning (D7) -- too wide	compiler.spec.AssertMessages$Split#message()	testplan.AssertVerdicts
+G	G3 program road extension point (D6)	planner.PlanMaker#program(com.legend.TypedQuery, java.lang.String, java.util.Set, com.legend.planner.ProgramKinds, boolean, com.legend.database.PlanStyle)	testplan.TestDoor
+G	G3 program road extension point (D6)	planner.PlanMaker$Program#parameters()	testplan.TestDoor
+G	G3 program road extension point (D6)	planner.PlanMaker$Program#steps()	testplan.TestDoor
+G	G3 program road extension point (D6)	planner.PlannedStep$Extension#handle()	testplan.TestDoor
+G	G3 program road extension point (D6)	planner.PlannedStep$Product#node()	testplan.TestDoor
+G	G3 program road extension point (D6)	planner.ProgramState#add(com.legend.executionplan.ExecutionPlan$Node)	testplan.TestKinds
+G	G3 program road extension point (D6)	planner.ProgramState#addExtension(int, java.util.List)	testplan.TestKinds
+G	G3 program road extension point (D6)	planner.ProgramState#dialect()	testplan.TestKinds
+G	G3 program road extension point (D6)	planner.ProgramState#features()	testplan.TestKinds
+G	G3 program road extension point (D6)	planner.ProgramState#lets()	testplan.TestKinds
+G	G3 program road extension point (D6)	planner.ProgramState#lowered(com.legend.planner.ProductStatements$Statement, boolean)	testplan.TestKinds
+G	G3 program road extension point (D6)	planner.ProgramState#query()	testplan.TestKinds
+G	G3 program road extension point (D6)	planner.ProgramState#runtime()	testplan.TestKinds
+G	G3 program road extension point (D6)	planner.ProgramState#statement(com.legend.sql.SqlQuery)	testplan.TestKinds
+G	G3 program road extension point (D6)	planner.ProgramState#style()	testplan.TestKinds
+G	G3 program road extension point (D6)	planner.ProgramState#target()	testplan.TestKinds
+G	G3 program road extension point (D6)	planner.QueryDoor#isAssert(com.legend.compiler.spec.typed.TypedSpec)	testplan.AssertErrorRoots
+G	G3 program road extension point (D6)	planner.QueryDoor$Scan#<init>(com.legend.TypedQuery, java.lang.String)	testplan.BodyClass testplan.BodyKinds testplan.DatabaseAsserts testplan.HostAsserts testplan.TestKinds
+G	G3 program road extension point (D6)	planner.QueryDoor$Scan#kinds(com.legend.compiler.spec.typed.TypedSpec)	testplan.AssertBranch testplan.BodyClass testplan.BodyKinds testplan.DatabaseAsserts testplan.HostAsserts testplan.TestKinds
+G	G3 program road extension point (D6)	planner.QueryDoor$TestOnly#ASSERT	testplan.AssertBranch testplan.BodyClass testplan.BodyKinds testplan.DatabaseAsserts testplan.HostAsserts testplan.TestKinds
+G	G3 program road extension point (D6)	planner.QueryDoor$TestOnly#ASSERT_ERROR	testplan.TestKinds
+G	G3 program road extension point (D6)	planner.QueryDoor$TestOnly#EFFECT	testplan.BodyClass testplan.BodyKinds testplan.DatabaseAsserts testplan.HostAsserts testplan.TestKinds
+G	G3 program road extension point (D6)	planner.QueryDoor$TestOnly#INLINE_SEEDS	testplan.BodyClass testplan.TestKinds
+G	G3 program road extension point (D6)	planner.QueryDoor$TestOnly#LET_EXECUTE	testplan.BodyClass testplan.BodyKinds testplan.HostAsserts testplan.TestKinds
+G	G3 program road extension point (D6)	planner.QueryDoor$TestOnly#RAW_SQL	testplan.TestKinds
+G	G3 program road extension point (D6)	planner.QueryDoor$TestOnly#RUNTIME_SEEDS	testplan.TestKinds
+G	G3 program road extension point (D6)	planner.QueryDoor$TestOnly#name()	testplan.BodyKinds
+G	G3 program road extension point (D6)	planner.QueryDoor$TestOnly#ordinal()	testplan.TestKinds
+G	G3 program road extension point (D6)	planner.QueryDoor$TestOnly#values()	testplan.TestKinds
+G	G3 program road extension point (D6)	planner.QueryDoor$TestOnly#what()	testplan.TestKinds
+G	G4 plan a side / a condition (ruled product entry)	lowering.SideEqualities#boundOnce(com.legend.sql.SqlQuery, com.legend.compiler.element.type.Type, boolean, com.legend.sql.SqlQuery, com.legend.compiler.element.type.Type, boolean, java.util.function.BiFunction)	testplan.DatabaseJudge
+G	G4 plan a side / a condition (ruled product entry)	lowering.SideEqualities#boundOnce(com.legend.sql.SqlQuery, com.legend.compiler.element.type.Type, boolean, com.legend.sql.SqlQuery, com.legend.compiler.element.type.Type, boolean, java.util.function.BiFunction, com.legend.compiler.element.EqualityKeys, com.legend.compiler.element.EqualityKeys)	testplan.DatabaseJudge
+G	G4 plan a side / a condition (ruled product entry)	lowering.SideEqualities$Bound#rows()	testplan.DatabaseJudge
+G	G4 plan a side / a condition (ruled product entry)	lowering.SideEqualities$Bound#value()	testplan.DatabaseJudge
+G	G4 plan a side / a condition (ruled product entry)	planner.SidePlanner#over(com.legend.compiler.spec.typed.TypedSpec, java.util.Map, com.legend.planner.PlanEnv)	testplan.DatabaseAsserts testplan.DatabaseJudge
+G	G4 plan a side / a condition (ruled product entry)	planner.SidePlanner#overSides(com.legend.compiler.spec.typed.TypedSpec, java.util.IdentityHashMap, java.util.IdentityHashMap, com.legend.planner.PlanEnv)	testplan.DatabaseJudge
+G	G4 plan a side / a condition (ruled product entry)	planner.SidePlanner#staged(java.util.List, com.legend.planner.PlanEnv, boolean)	testplan.BodyDriver
+G	G4 plan a side / a condition (ruled product entry)	planner.SidePlanner$Bare#declaredInfo()	testplan.BodyDriver
+G	G4 plan a side / a condition (ruled product entry)	planner.SidePlanner$Bare#env()	testplan.BodyDriver
+G	G4 plan a side / a condition (ruled product entry)	planner.SidePlanner$Bare#plan()	testplan.BodyDriver
+G	G4 plan a side / a condition (ruled product entry)	planner.SidePlanner$Bare#root()	testplan.BodyDriver
+G	G4 plan a side / a condition (ruled product entry)	planner.SidePlanner$Bare#storeFree()	testplan.BodyDriver
+G	G4 plan a side / a condition (ruled product entry)	planner.SidePlanner$Staged#route()	testplan.BodyDriver
+G	G4 plan a side / a condition (ruled product entry)	planner.SidePlanner$Unplanned#prepared()	testplan.BodyDriver
+G	G5 run: target, dialect facts, sessions, typed rows	base.RunScope#callingBack()	testexec.IsolatedRun testexec.TestRunner
+G	G5 run: target, dialect facts, sessions, typed rows	base.RunScope#planning(java.lang.String)	testplan.TestPlanner
+G	G5 run: target, dialect facts, sessions, typed rows	base.RunScope#plans(java.lang.String)	testplan.TestPlanner
+G	G5 run: target, dialect facts, sessions, typed rows	base.RunScope$Judging#close()	testexec.IsolatedRun testexec.TestRunner
+G	G5 run: target, dialect facts, sessions, typed rows	base.RunScope$Planning#close()	testplan.TestPlanner
+G	G5 run: target, dialect facts, sessions, typed rows	database.PlanStyle#PRODUCT	testdoor.ExecuteOptions testplan.TestDoor testplan.TestPlanner
+G	G5 run: target, dialect facts, sessions, typed rows	database.PlanStyle#dialect(com.legend.model.ConnectionDefinition$DatabaseType)	testplan.BodyDriver testplan.TestPlanner
+G	G5 run: target, dialect facts, sessions, typed rows	database.PlanStyle#twoForm(java.lang.Class, java.lang.Object)	testplan.TestPlanner
+G	G5 run: target, dialect facts, sessions, typed rows	database.Target#type()	testplan.BodyDriver testplan.TestPlanner
+G	G5 run: target, dialect facts, sessions, typed rows	database.Target$Declared#connections()	testplan.JudgePlans
+G	G5 run: target, dialect facts, sessions, typed rows	database.Target$Platform#type()	testplan.JudgePlans
+G	G5 run: target, dialect facts, sessions, typed rows	exec.PlanParameters$None#<init>()	testexec.TestRun
+G	G5 run: target, dialect facts, sessions, typed rows	exec.PlanParameters$One#<init>(java.lang.Object)	testexec.TestRun
+G	G5 run: target, dialect facts, sessions, typed rows	exec.PlanRunner#constantRows(java.util.List, java.util.List)	testexec.TestRun
+G	G5 run: target, dialect facts, sessions, typed rows	exec.PlanRunner$Rows#<init>(java.util.List, java.util.List)	testexec.SideShapes testexec.TestRun testexec.TestRunner
+G	G5 run: target, dialect facts, sessions, typed rows	exec.PlanRunner$Rows#columns()	testexec.SideShapes testexec.TestRunner
+G	G5 run: target, dialect facts, sessions, typed rows	exec.PlanRunner$Rows#rows()	testexec.RootLoops testexec.SideShapes testexec.TestRun testexec.TestRunner
+G	G5 run: target, dialect facts, sessions, typed rows	exec.PlanSessions#marked(com.legend.exec.PlanSessions$Source, com.legend.exec.StatementOrigin)	testexec.TestRunner
+G	G5 run: target, dialect facts, sessions, typed rows	exec.PlanSessions#of(com.legend.exec.Sessions$Session, com.legend.exec.SystemDatabase$Leases)	testexec.TestRunner
+G	G5 run: target, dialect facts, sessions, typed rows	exec.ProgramRunner#run(com.legend.exec.ProgramRunner$Program, java.util.Map, com.legend.exec.PlanSessions$Source, com.legend.executionplan.DataStores, com.legend.exec.ProgramRunner$Callbacks, com.legend.exec.ProgramRunner$ProgramSink, java.util.UUID)	testexec.TestRun
+G	G5 run: target, dialect facts, sessions, typed rows	exec.ProgramRunner$Callback#<init>(int, java.util.List, com.legend.exec.StatementOrigin)	testexec.TestRun
+G	G5 run: target, dialect facts, sessions, typed rows	exec.ProgramRunner$Node#<init>(com.legend.executionplan.ExecutionPlan$Node, com.legend.exec.StatementOrigin)	testexec.TestRun
+G	G5 run: target, dialect facts, sessions, typed rows	exec.ProgramRunner$OpenProgram#guarded(com.legend.exec.ProgramRunner$Savepoint, com.legend.exec.ProgramRunner$Work, com.legend.exec.ProgramRunner$Failed)	testexec.TestRun
+G	G5 run: target, dialect facts, sessions, typed rows	exec.ProgramRunner$OpenProgram#insideATransaction()	testexec.TestRun
+G	G5 run: target, dialect facts, sessions, typed rows	exec.ProgramRunner$OpenProgram#read(com.legend.executionplan.ExecutionPlan$Node, com.legend.exec.StatementOrigin, java.util.Map)	testexec.TestRun
+G	G5 run: target, dialect facts, sessions, typed rows	exec.ProgramRunner$Program#<init>(java.util.List, java.util.List)	testexec.TestRun
+G	G5 run: target, dialect facts, sessions, typed rows	exec.ProgramRunner$Savepoint#<init>(com.legend.executionplan.PlannedSql, com.legend.executionplan.PlannedSql, com.legend.executionplan.PlannedSql)	testexec.TestRun
+G	G5 run: target, dialect facts, sessions, typed rows	exec.RaisedErrors$Positioned#column()	testexec.AssertErrorRuns testexec.TestRun
+G	G5 run: target, dialect facts, sessions, typed rows	exec.RaisedErrors$Positioned#line()	testexec.AssertErrorRuns testexec.TestRun
+G	G5 run: target, dialect facts, sessions, typed rows	exec.SessionSource#given(com.legend.exec.Sessions$Session)	testexec.TestRunner
+G	G5 run: target, dialect facts, sessions, typed rows	exec.SessionSource#open(com.legend.executionplan.ExecutionPlan$Target)	testexec.IsolatedRun testexec.TestRunner
+G	G5 run: target, dialect facts, sessions, typed rows	exec.Sessions$Session#close()	test.PureTestRunner testexec.IsolatedRun testexec.TestRunner
+G	G5 run: target, dialect facts, sessions, typed rows	exec.StatementOrigin#OTHER	testdoor.TestExecution testexec.TestRunner
+G	G5 run: target, dialect facts, sessions, typed rows	exec.StatementOrigin#SEED	testdoor.TestExecution
+G	G5 run: target, dialect facts, sessions, typed rows	exec.StatementOrigin#STATEMENT	testexec.TestRun
+G	G5 run: target, dialect facts, sessions, typed rows	exec.StatementOrigin#named(java.lang.String)	testexec.TestRun testexec.TestRunner
+G	G5 run: target, dialect facts, sessions, typed rows	exec.SystemDatabase#leases()	testexec.TestRunner
+G	G5 run: target, dialect facts, sessions, typed rows	exec.SystemDatabase$Leases#close()	testexec.TestRunner
+G	G5 run: target, dialect facts, sessions, typed rows	exec.SystemDatabase$Leases#sessionFor(com.legend.executionplan.ExecutionPlan$Target)	testexec.TestRunner
+G	G5 run: target, dialect facts, sessions, typed rows	result.Batch#size()	testexec.SideShapes
+G	G5 run: target, dialect facts, sessions, typed rows	result.Batcher#<init>(java.util.List, com.legend.result.ResultSink, int)	testexec.SideShapes
+G	G5 run: target, dialect facts, sessions, typed rows	result.Batcher#end()	testexec.SideShapes
+G	G5 run: target, dialect facts, sessions, typed rows	result.Batcher#row(java.util.List)	testexec.SideShapes
+G	G5 run: target, dialect facts, sessions, typed rows	result.Batcher#start()	testexec.SideShapes
+G	G5 run: target, dialect facts, sessions, typed rows	result.CellText#dayText(com.legend.values.PureDateLiteral)	testexec.LiteWords
+G	G5 run: target, dialect facts, sessions, typed rows	result.Output#writerFor(com.legend.executionplan.ExecutionPlan$TdsResult$Shape)	testexec.SideShapes testexec.TestRunner
+G	G5 run: target, dialect facts, sessions, typed rows	result.Output$Rows#sink()	testexec.TestRunner
+G	G5 run: target, dialect facts, sessions, typed rows	result.RaiseWords#sentence(com.legend.executionplan.ExecutionPlan$Site)	testexec.SizeRefusal
+G	G5 run: target, dialect facts, sessions, typed rows	result.ResultSink#answers(com.legend.executionplan.ExecutionPlan$TdsResult$Shape)	testexec.SideShapes
+G	G5 run: target, dialect facts, sessions, typed rows	result.ResultSink#batch(com.legend.result.Batch)	testexec.SideShapes testexec.TestRunner
+G	G5 run: target, dialect facts, sessions, typed rows	result.ResultSink#columns(java.util.List)	testexec.SideShapes testexec.TestRunner
+G	G5 run: target, dialect facts, sessions, typed rows	result.ResultSink#end()	testexec.SideShapes testexec.TestRunner
+G	G5 run: target, dialect facts, sessions, typed rows	result.ResultSink#execution(java.util.UUID)	testexec.SideShapes
+G	G5 run: target, dialect facts, sessions, typed rows	result.ResultSink#needsAPlan()	testexec.TestRunner
+G	G5 run: target, dialect facts, sessions, typed rows	sql.dialect.SqlDialect#failureSavepoint()	testplan.HostAsserts testplan.JudgePlans
+G	G5 run: target, dialect facts, sessions, typed rows	sql.dialect.SqlDialect$Savepoint#release()	testplan.HostAsserts testplan.JudgePlans
+G	G5 run: target, dialect facts, sessions, typed rows	sql.dialect.SqlDialect$Savepoint#rollbackTo()	testplan.HostAsserts testplan.JudgePlans
+G	G5 run: target, dialect facts, sessions, typed rows	sql.dialect.SqlDialect$Savepoint#set()	testplan.HostAsserts testplan.JudgePlans
+G	G6 errors as records	error.AssertFailed#<init>(com.legend.error.ErrorRecord)	testexec.AssertErrorRuns testexec.AssertRecords testexec.DatabaseVerdicts testexec.HostJudgments testexec.RootLoops testexecutionplan.Failures testexecutionplan.Verdicts
+G	G6 errors as records	error.AssertFailed#record()	testexec.AssertRecords testexec.IsolatedRun
+G	G6 errors as records	error.AssertFailed#unjudged(java.lang.String, java.lang.String)	testexecutionplan.Failures testplan.DatabaseJudge
+G	G6 errors as records	error.AssertFailed#unjudgedReason()	testexec.AssertRecords testexec.AssertRuns testexec.HostJudgments testexec.RootLoops testexecutionplan.Failures
+G	G6 errors as records	error.AssertKind#CONTAINS	testexec.AssertRecords
+G	G6 errors as records	error.AssertKind#EMPTY	testexec.AssertRecords
+G	G6 errors as records	error.AssertKind#EQUALS	testexec.AssertRecords testexec.LiteWords testplan.AssertVerdicts
+G	G6 errors as records	error.AssertKind#EQUALS_KINDS	testexec.LiteWords
+G	G6 errors as records	error.AssertKind#ERROR	testexec.AssertRecords
+G	G6 errors as records	error.AssertKind#ERROR_COLUMN	testexec.AssertRecords
+G	G6 errors as records	error.AssertKind#ERROR_LINE	testexec.AssertRecords
+G	G6 errors as records	error.AssertKind#ERROR_NO_POSITION	testexec.AssertRecords
+G	G6 errors as records	error.AssertKind#FALSE	testexec.AssertRecords
+G	G6 errors as records	error.AssertKind#INSTANCE_OF	testexec.AssertRecords
+G	G6 errors as records	error.AssertKind#IS_NOT	testexec.AssertRecords
+G	G6 errors as records	error.AssertKind#JSON_EQUALS	testexec.AssertRecords
+G	G6 errors as records	error.AssertKind#MESSAGE	testexec.AssertRecords testexec.HostJudgments testexec.RootLoops testplan.DatabaseJudge
+G	G6 errors as records	error.AssertKind#NOT_CONTAINS	testexec.AssertRecords
+G	G6 errors as records	error.AssertKind#NOT_EMPTY	testexec.AssertRecords
+G	G6 errors as records	error.AssertKind#NOT_EQUALS	testexec.AssertRecords
+G	G6 errors as records	error.AssertKind#NOT_SIZE	testexec.AssertRecords
+G	G6 errors as records	error.AssertKind#NO_ERROR	testexec.AssertRecords
+G	G6 errors as records	error.AssertKind#SAME_ELEMENTS	testexec.AssertRecords
+G	G6 errors as records	error.AssertKind#SAME_INSTANCE	testexec.AssertRecords testplan.DatabaseJudge
+G	G6 errors as records	error.AssertKind#SIZE	testexec.AssertRecords
+G	G6 errors as records	error.AssertKind#TDS_EQUIVALENT	testexec.AssertRecords
+G	G6 errors as records	error.AssertKind#TRUE	testexec.AssertRecords
+G	G6 errors as records	error.AssertKind#WITHIN_TOLERANCE	testexec.AssertRecords
+G	G6 errors as records	error.AssertKind#arity()	testexecutionplan.HostJson
+G	G6 errors as records	error.AssertKind#condition(boolean, java.lang.String)	testplan.AssertVerdicts testplan.DatabaseJudge
+G	G6 errors as records	error.AssertKind#qualified()	testexecutionplan.HostJson
+G	G6 errors as records	error.AssertKind#record()	testexec.AssertRecords testplan.DatabaseJudge
+G	G6 errors as records	error.AssertKind#record(java.util.Map)	testexec.HostJudgments testexec.LiteWords testexec.RootLoops testplan.AssertVerdicts testplan.DatabaseJudge
+G	G6 errors as records	error.CompileKind#arity()	testexecutionplan.HostJson
+G	G6 errors as records	error.CompileKind#atRun()	testexecutionplan.Failures
+G	G6 errors as records	error.CompileKind#qualified()	testexecutionplan.HostJson
+G	G6 errors as records	error.DataError#<init>(java.lang.String, java.lang.Throwable)	testplan.TestKinds
+G	G6 errors as records	error.DataError#fileTooLarge(java.lang.String, long, long, int, java.lang.Throwable)	testplan.TestKinds
+G	G6 errors as records	error.DataError#getCause()	testexec.TestRun
+G	G6 errors as records	error.ErrorCode#named(java.lang.String)	testexecutionplan.HostJson
+G	G6 errors as records	error.ErrorCode#qualified()	testexecutionplan.Failure testexecutionplan.HostJson testexecutionplan.HostJudgment
+G	G6 errors as records	error.ErrorKind#form(int, java.util.function.IntPredicate)	testexecutionplan.HostJson
+G	G6 errors as records	error.ErrorKind#qualified()	testexecutionplan.HostJson
+G	G6 errors as records	error.ErrorRecord#<init>(com.legend.error.ErrorCode, java.util.List, java.lang.String, java.util.List)	testexecutionplan.HostJson
+G	G6 errors as records	error.ErrorRecord#code()	testexec.AssertRecords testexecutionplan.Failure testexecutionplan.Failures testexecutionplan.HostJson testexecutionplan.HostJudgment testexecutionplan.RootLoop
+G	G6 errors as records	error.ErrorRecord#framed(com.legend.error.ErrorRecord$Frame)	testexec.AssertRecords
+G	G6 errors as records	error.ErrorRecord#frames()	testexecutionplan.HostJson
+G	G6 errors as records	error.ErrorRecord#position()	testexecutionplan.HostJson
+G	G6 errors as records	error.ErrorRecord#sentence()	testexecutionplan.Failure testexecutionplan.Failures
+G	G6 errors as records	error.ErrorRecord#values()	testexecutionplan.HostJson
+G	G6 errors as records	error.ErrorRecord$Frame#<init>(com.legend.error.FrameKind, java.util.List)	testexec.AssertRecords testexecutionplan.HostJson
+G	G6 errors as records	error.ErrorRecord$Frame#kind()	testexecutionplan.HostJson
+G	G6 errors as records	error.ErrorRecord$Frame#values()	testexecutionplan.HostJson
+G	G6 errors as records	error.FrameKind#AT_INDEX	testexec.AssertRecords
+G	G6 errors as records	error.FrameKind#qualified()	testexecutionplan.HostJson
+G	G6 errors as records	error.LegendCompileException$Phase#TYPE	testplan.RelationCountAsserts
+G	G6 errors as records	error.LegendCompileException$Phase#name()	testexecutionplan.HostJson
+G	G6 errors as records	error.LegendCompileException$Phase#valueOf(java.lang.String)	testexecutionplan.HostJson
+G	G6 errors as records	error.ModelException#<init>(com.legend.error.LegendCompileException$Phase, java.lang.String)	testplan.RelationCountAsserts
+G	G6 errors as records	error.NotImplementedException#<init>(java.lang.String)	testexec.AssertErrorRuns testexec.HostJudgments testexec.LiteWords testexec.NoEdgeRun testexec.PureAsserts testexec.RootLoops testexec.TestRunner testexecutionplan.Failures testexecutionplan.NoEdge testexecutionplan.Verdicts testplan.AssertErrorNative testplan.AssertVerdicts testplan.BodyDriver testplan.DatabaseJudge testplan.EffectPlanner testplan.GeneratedTestData testplan.HostSides testplan.JudgePlans testplan.TestKinds testplan.TestPlanner testplan.VerdictBatch
+G	G6 errors as records	sql.DialectCapability#<init>(java.lang.String)	testexecutionplan.Failures testplan.EffectPlanner
+G	G6 errors as records	sql.RaiseKind#SIZE_NOT_MULTIPLICITY	testexec.SizeRefusal

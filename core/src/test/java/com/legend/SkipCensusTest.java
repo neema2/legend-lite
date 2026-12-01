@@ -147,10 +147,10 @@ class SkipCensusTest {
                 "parser-equivalence/src/test/java",
                 "pct/src/test/java",
                 "warehouse/src/test/java")) {
-            if (SourceFiles.under(root).isEmpty()) {
+            if (SourceFiles.underWithMoved(root).isEmpty()) {
                 throw new IllegalStateException("SkipCensusTest root " + root + " is not among its inputs: declare it (Bazel workplan P3-14: a missing root failed silently)");
             }
-            try (Stream<Path> s = SourceFiles.under(root).stream()) {
+            try (Stream<Path> s = SourceFiles.underWithMoved(root).stream()) {
                 out.addAll(s.filter(p -> p.toString().endsWith(".java"))
                         .toList());
             }
