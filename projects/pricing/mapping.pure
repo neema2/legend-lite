@@ -1,0 +1,105 @@
+###Mapping
+
+Mapping pricing::Mapping
+(
+   pricing::PrInterpMethod: EnumerationMapping PrInterpMethodCode
+   {
+      LOG_LINEAR_DF: ['LOG_LINEAR_DF'],
+      LINEAR_ZERO: ['LINEAR_ZERO'],
+      LINEAR_DF: ['LINEAR_DF']
+   }
+
+   pricing::PrCouponType: EnumerationMapping PrCouponTypeCode
+   {
+      FIXED: ['FIXED'],
+      TERM_INDEX: ['TERM_INDEX']
+   }
+
+   pricing::PrScenario[prScenario]: Relational
+   {
+      ~primaryKey ([pricing::Store]PR_SCENARIO.SCENARIO_ID)
+      ~mainTable [pricing::Store]PR_SCENARIO
+      scenarioId: [pricing::Store]PR_SCENARIO.SCENARIO_ID,
+      valuationDate: [pricing::Store]PR_SCENARIO.VALUATION_DATE,
+      valuationTs: [pricing::Store]PR_SCENARIO.VALUATION_TS,
+      marketId: [pricing::Store]PR_SCENARIO.MARKET_ID
+   }
+
+   pricing::PrCurveKnot[prCurveKnot]: Relational
+   {
+      ~primaryKey
+      (
+         [pricing::Store]PR_CURVE_KNOT.MODEL_ID,
+         [pricing::Store]PR_CURVE_KNOT.MARKET_ID,
+         [pricing::Store]PR_CURVE_KNOT.CURVE_ID,
+         [pricing::Store]PR_CURVE_KNOT.KNOT_IDX
+      )
+      ~mainTable [pricing::Store]PR_CURVE_KNOT
+      modelId: [pricing::Store]PR_CURVE_KNOT.MODEL_ID,
+      marketId: [pricing::Store]PR_CURVE_KNOT.MARKET_ID,
+      scenarioId: [pricing::Store]@Pr_CurveKnotScenario | [pricing::Store]PR_SCENARIO.SCENARIO_ID,
+      curveId: [pricing::Store]PR_CURVE_KNOT.CURVE_ID,
+      knotIdx: [pricing::Store]PR_CURVE_KNOT.KNOT_IDX,
+      knotDate: [pricing::Store]PR_CURVE_KNOT.KNOT_DATE,
+      zeroRate: [pricing::Store]PR_CURVE_KNOT.ZERO_RATE,
+      interpMethod: EnumerationMapping PrInterpMethodCode: [pricing::Store]PR_CURVE_KNOT.INTERP_METHOD
+   }
+
+   pricing::PrDiscountBinding[prDiscountBinding]: Relational
+   {
+      ~primaryKey
+      (
+         [pricing::Store]PR_DISCOUNT_BINDING.MODEL_ID,
+         [pricing::Store]PR_DISCOUNT_BINDING.CCY,
+         [pricing::Store]PR_DISCOUNT_BINDING.CSA
+      )
+      ~mainTable [pricing::Store]PR_DISCOUNT_BINDING
+      modelId: [pricing::Store]PR_DISCOUNT_BINDING.MODEL_ID,
+      currency: [pricing::Store]PR_DISCOUNT_BINDING.CCY,
+      csa: [pricing::Store]PR_DISCOUNT_BINDING.CSA,
+      discountCurveId: [pricing::Store]PR_DISCOUNT_BINDING.DISCOUNT_CURVE_ID
+   }
+
+   pricing::PrIndexBinding[prIndexBinding]: Relational
+   {
+      ~primaryKey
+      (
+         [pricing::Store]PR_INDEX_BINDING.MODEL_ID,
+         [pricing::Store]PR_INDEX_BINDING.RATE_INDEX
+      )
+      ~mainTable [pricing::Store]PR_INDEX_BINDING
+      modelId: [pricing::Store]PR_INDEX_BINDING.MODEL_ID,
+      rateIndex: [pricing::Store]PR_INDEX_BINDING.RATE_INDEX,
+      projCurveId: [pricing::Store]PR_INDEX_BINDING.PROJ_CURVE_ID
+   }
+
+   pricing::PrCashflow[prCashflow]: Relational
+   {
+      ~primaryKey
+      (
+         [pricing::Store]PR_CASHFLOW.TRADE_ID,
+         [pricing::Store]PR_CASHFLOW.LEG_ID,
+         [pricing::Store]PR_CASHFLOW.CF_IDX
+      )
+      ~mainTable [pricing::Store]PR_CASHFLOW
+      tradeId: [pricing::Store]PR_CASHFLOW.TRADE_ID,
+      legId: [pricing::Store]PR_CASHFLOW.LEG_ID,
+      cfIdx: [pricing::Store]PR_CASHFLOW.CF_IDX,
+      currency: [pricing::Store]PR_CASHFLOW.CCY,
+      csa: [pricing::Store]PR_CASHFLOW.CSA,
+      couponType: EnumerationMapping PrCouponTypeCode: [pricing::Store]PR_CASHFLOW.COUPON_TYPE,
+      rateIndex: [pricing::Store]PR_CASHFLOW.RATE_INDEX,
+      accrualStartDate: [pricing::Store]PR_CASHFLOW.ACCRUAL_START_DATE,
+      accrualEndDate: [pricing::Store]PR_CASHFLOW.ACCRUAL_END_DATE,
+      fixingDate: [pricing::Store]PR_CASHFLOW.FIXING_DATE,
+      obsStartDate: [pricing::Store]PR_CASHFLOW.OBS_START_DATE,
+      obsEndDate: [pricing::Store]PR_CASHFLOW.OBS_END_DATE,
+      payDate: [pricing::Store]PR_CASHFLOW.PAY_DATE,
+      dcf: [pricing::Store]PR_CASHFLOW.DCF,
+      obsDcf: [pricing::Store]PR_CASHFLOW.OBS_DCF,
+      notional: [pricing::Store]PR_CASHFLOW.NOTIONAL,
+      fixedRate: [pricing::Store]PR_CASHFLOW.FIXED_RATE,
+      spread: [pricing::Store]PR_CASHFLOW.SPREAD,
+      payReceive: [pricing::Store]PR_CASHFLOW.PAY_RECEIVE
+   }
+)

@@ -1,0 +1,651 @@
+###Pure
+// ============================================================================
+// pricing -- Model-independent linear rates valuation in Pure
+// ============================================================================
+// Design invariants:
+//   - Contractual trade facts (PR_CASHFLOW) hold adjusted StrictDates, ISDA DCFs,
+//     CCY, CSA, and RATE_INDEX -- zero valuation dates, float times, or curve IDs.
+//   - PR_SCENARIO owns VALUATION_DATE; market curves and bindings carry MODEL_ID
+//     so challenger curve models compare side-by-side over shared market shocks.
+//   - Curve evaluation works in integrated-rate space I(t) = -ln P(0, t).
+//   - All domain violations fail loudly by name via fail('CODE: the row'), the code first.
+//   - A discount factor is asked of one function, pricing::discountFactorFacts: it answers each distinct key with
+//     its discount factor or its named refusal as data and never fails; the caller raises, naming what asked.
+
+Enum pricing::PrInterpMethod
+{
+   LOG_LINEAR_DF,
+   LINEAR_ZERO,
+   LINEAR_DF
+}
+
+Enum pricing::PrCouponType
+{
+   FIXED,
+   TERM_INDEX
+}
+
+Class pricing::PrScenario
+{
+   scenarioId: String[1];
+   valuationDate: StrictDate[1];
+   valuationTs: DateTime[1];
+   marketId: String[1];
+}
+
+Class pricing::PrCurveKnot
+{
+   modelId: String[1];
+   marketId: String[1];
+   scenarioId: String[1];
+   curveId: String[1];
+   knotIdx: Integer[1];
+   knotDate: StrictDate[1];
+   zeroRate: Float[1];
+   interpMethod: pricing::PrInterpMethod[1];
+}
+
+Class pricing::PrDiscountBinding
+{
+   modelId: String[1];
+   currency: String[1];
+   csa: String[1];
+   discountCurveId: String[1];
+}
+
+Class pricing::PrIndexBinding
+{
+   modelId: String[1];
+   rateIndex: String[1];
+   projCurveId: String[1];
+}
+
+Class pricing::PrCashflow
+{
+   tradeId: String[1];
+   legId: String[1];
+   cfIdx: Integer[1];
+   currency: String[1];
+   csa: String[1];
+   couponType: pricing::PrCouponType[1];
+   rateIndex: String[0..1];
+   accrualStartDate: StrictDate[1];
+   accrualEndDate: StrictDate[1];
+   fixingDate: StrictDate[0..1];
+   obsStartDate: StrictDate[0..1];
+   obsEndDate: StrictDate[0..1];
+   payDate: StrictDate[1];
+   dcf: Float[1];
+   obsDcf: Float[0..1];
+   notional: Float[1];
+   fixedRate: Float[1];
+   spread: Float[1];
+   payReceive: Float[1];
+}
+
+function {meta::pure::profiles::doc.doc = 'A cashflow row\'s key as text, trade/leg/index, for a refusal\'s message'}
+pricing::flowRef(tradeId: String[1], legId: String[1], cfIdx: Integer[1]): String[1]
+{
+   $tradeId + '/' + $legId + '/' + $cfIdx->toString();
+}
+
+function {meta::pure::profiles::doc.doc = 'Portable finite-float check rejecting NaN and +/-Infinity'}
+pricing::isFinite(x: Float[1]): Boolean[1]
+{
+   ($x == $x) && (($x - $x) == 0.0);
+}
+
+function {meta::pure::profiles::doc.doc = 'Return 0 when a curve knot satisfies strict date ordering, finite rate, and uniform-method checks, else 1'}
+pricing::curveKnotBadFlag(
+   knotDate: StrictDate[1],
+   zeroRate: Float[1],
+   method: pricing::PrInterpMethod[1],
+   prevDate: StrictDate[0..1],
+   nextDate: StrictDate[0..1],
+   prevMethod: pricing::PrInterpMethod[0..1]
+): Integer[1]
+{
+   let validMethod = ($method == pricing::PrInterpMethod.LOG_LINEAR_DF)
+      || ($method == pricing::PrInterpMethod.LINEAR_ZERO)
+      || ($method == pricing::PrInterpMethod.LINEAR_DF);
+   let ok = pricing::isFinite($zeroRate)
+      && $validMethod
+      && ($prevDate->isEmpty() || ($knotDate > $prevDate->toOne()))
+      && ($nextDate->isEmpty() || ($nextDate->toOne() > $knotDate))
+      && ($prevMethod->isEmpty() || ($prevMethod->toOne() == $method));
+   if($ok, |0, |1);
+}
+
+function {meta::pure::profiles::doc.doc = 'Evaluate integrated forward rate I(t) = -ln P(0, t) for a pre-validated curve segment'}
+pricing::evalIntegratedRate(
+   t: Float[1],
+   t0: Float[1],
+   r0: Float[1],
+   t1: Float[1],
+   r1: Float[1],
+   method: pricing::PrInterpMethod[1]
+): Float[1]
+{
+   let tau = $t - $t0;
+   let w = $tau / if($t1 > $t0, |$t1 - $t0, |1.0);
+   let df0 = if(($r0->abs() * $t0) <= 709.0, |(-$r0 * $t0)->exp(), |1.0);
+   let df1 = if(($r1->abs() * $t1) <= 709.0, |(-$r1 * $t1)->exp(), |1.0);
+   let dfLin = $df0 + $w * ($df1 - $df0);
+   let iLin = -((if($dfLin > 0.0, |$dfLin, |1.0))->log());
+   let iLogDf = $r0 * $t0 + $w * ($r1 * $t1 - $r0 * $t0);
+   let iLinZero = ($r0 + $w * ($r1 - $r0)) * $t;
+   let iInterp = if(
+      $method == pricing::PrInterpMethod.LOG_LINEAR_DF,
+      |$iLogDf,
+      |if($method == pricing::PrInterpMethod.LINEAR_DF, |$iLin, |$iLinZero)
+   );
+   if($t <= 0.0, |0.0, |if($t <= $t0, |$r0 * $t, |if(($t1 <= $t0) || ($t >= $t1), |$r1 * $t, |$iInterp)));
+}
+
+function {meta::pure::profiles::doc.doc = 'The one discount-factor lookup. For distinct keys (modelId, scenarioId, curveId, d) it answers each key once: its discount factor P(valuationDate, d), or its named refusal as data (MISSING_SCENARIO, MISSING_CURVE_KNOTS, CURVE_KNOT_INVALID, DUPLICATE_KEY for a scenario loaded twice). It never fails: the caller raises the refusal, naming what asked. Curves are read by their own key, MARKET_ID: a scenario names its market, and a market\'s curve is built once however many scenarios name it.'}
+pricing::discountFactorFacts(
+   keys: meta::pure::metamodel::relation::Relation<(modelId:String[1], scenarioId:String[1], curveId:String[1], d:StrictDate[1])>[1]
+): meta::pure::metamodel::relation::Relation<(modelId:String[1], scenarioId:String[1], curveId:String[1], d:StrictDate[1], df:Float[0..1], refusal:String[0..1])>[1]
+{
+   let scenarios = pricing::PrScenario.all()
+      ->project(~[sScenarioId: s | $s.scenarioId, valuationDate: s | $s.valuationDate, marketId: s | $s.marketId])
+      ->groupBy(
+         ~[sScenarioId],
+         ~[scenRows: x | 1: y | $y->sum(), valuationDate: x | $x.valuationDate: y | $y->min(), marketId: x | $x.marketId: y | $y->min()]
+      );
+   let targetsWithVal = $keys
+      ->join(
+         $scenarios,
+         meta::pure::functions::relation::JoinKind.LEFT,
+         {l, r | $l.scenarioId == $r.sScenarioId}
+      )
+      ->project(~[
+         modelId: x | $x.modelId,
+         scenarioId: x | $x.scenarioId,
+         curveId: x | $x.curveId,
+         d: x | $x.d,
+         valDate: x | $x.valuationDate,
+         marketId: x | $x.marketId,
+         scenRows: x | $x.scenRows
+      ]);
+   let segments = pricing::PrCurveKnot.all()
+      ->project(~[
+         modelId: k | $k.modelId,
+         marketId: k | $k.marketId,
+         curveId: k | $k.curveId,
+         knotIdx: k | $k.knotIdx,
+         knotDate: k | $k.knotDate,
+         zeroRate: k | $k.zeroRate,
+         interpMethod: k | $k.interpMethod
+      ])
+      ->extend(
+         over(~[modelId, marketId, curveId], [~knotDate->ascending(), ~knotIdx->ascending()]),
+         ~[
+            prevDate: {p, f, r | $p->lag($r, 1).knotDate},
+            prevKnotIdx: {p, f, r | $p->lag($r, 1).knotIdx},
+            nextDate: {p, f, r | $p->lead($r, 1).knotDate},
+            nextRate: {p, f, r | $p->lead($r, 1).zeroRate},
+            prevMethod: {p, f, r | $p->lag($r, 1).interpMethod}
+         ]
+      )
+      ->extend(
+         over(~[modelId, marketId, curveId]),
+         ~[
+            curveBadCount: {p, w, r |
+               pricing::curveKnotBadFlag(
+                  $r.knotDate, $r.zeroRate, $r.interpMethod,
+                  $r.prevDate, $r.nextDate, $r.prevMethod
+               ) + if($r.prevKnotIdx->isNotEmpty() && ($r.knotIdx <= $r.prevKnotIdx->toOne()), |1, |0)
+            }: y | $y->sum(),
+            minKnotDate: {p, w, r | $r.knotDate}: y | $y->min()
+         ]
+      )
+      ->project(~[
+         segModelId: s | $s.modelId,
+         segMarketId: s | $s.marketId,
+         segCurveId: s | $s.curveId,
+         knotDate: s | $s.knotDate,
+         prevDate: s | $s.prevDate,
+         nextDate: s | $s.nextDate,
+         zeroRate: s | $s.zeroRate,
+         effNextDate: s | if($s.nextDate->isEmpty(), |$s.knotDate, |$s.nextDate->toOne()),
+         effR1: s | if($s.nextRate->isEmpty(), |$s.zeroRate, |$s.nextRate->toOne()),
+         interpMethod: s | $s.interpMethod,
+         curveBadCount: s | $s.curveBadCount->toOne(),
+         minKnotDate: s | $s.minKnotDate->toOne()
+      ]);
+   $targetsWithVal
+      ->join(
+         $segments,
+         meta::pure::functions::relation::JoinKind.LEFT,
+         {l, r |
+            ($l.modelId == $r.segModelId) &&
+            $l.marketId->isNotEmpty() && ($l.marketId->toOne() == $r.segMarketId) &&
+            ($l.curveId == $r.segCurveId) &&
+            ($r.prevDate->isEmpty() || ($l.d >= $r.knotDate)) &&
+            ($r.nextDate->isEmpty() || ($l.d < $r.nextDate->toOne()))
+         }
+      )
+      ->project(~[
+         modelId: x | $x.modelId,
+         scenarioId: x | $x.scenarioId,
+         curveId: x | $x.curveId,
+         d: x | $x.d,
+         scenRows: x | if($x.scenRows->isNotEmpty(), |$x.scenRows->toOne(), |0),
+         hasSeg: x | if($x.knotDate->isNotEmpty(), |1, |0),
+         curveBad: { x |
+            if(
+               $x.valDate->isNotEmpty() && $x.knotDate->isNotEmpty(),
+               |$x.curveBadCount->toOne() + if($x.minKnotDate->toOne() <= $x.valDate->toOne(), |1, |0),
+               |0
+            );
+         },
+         t: x | if($x.valDate->isNotEmpty(), |(($x.valDate->toOne()->dateDiff($x.d, meta::pure::functions::date::DurationUnit.DAYS) * 1.0) / 365.0), |0.0),
+         t0: x | if($x.valDate->isNotEmpty() && $x.knotDate->isNotEmpty(), |(($x.valDate->toOne()->dateDiff($x.knotDate->toOne(), meta::pure::functions::date::DurationUnit.DAYS) * 1.0) / 365.0), |1.0),
+         t1: x | if($x.valDate->isNotEmpty() && $x.effNextDate->isNotEmpty(), |(($x.valDate->toOne()->dateDiff($x.effNextDate->toOne(), meta::pure::functions::date::DurationUnit.DAYS) * 1.0) / 365.0), |1.0),
+         r0: x | if($x.zeroRate->isNotEmpty(), |$x.zeroRate->toOne(), |0.0),
+         r1: x | if($x.effR1->isNotEmpty(), |$x.effR1->toOne(), |0.0),
+         m: x | if($x.interpMethod->isNotEmpty(), |$x.interpMethod->toOne(), |pricing::PrInterpMethod.LOG_LINEAR_DF)
+      ])
+      ->project(~[
+         modelId: x | $x.modelId,
+         scenarioId: x | $x.scenarioId,
+         curveId: x | $x.curveId,
+         d: x | $x.d,
+         scenRows: x | $x.scenRows,
+         hasSeg: x | $x.hasSeg,
+         curveBad: x | $x.curveBad,
+         rateBad: { x |
+            let active = ($x.scenRows == 1) && ($x.hasSeg == 1);
+            let ok = !$active || (
+               ($x.t >= 0.0)
+               && pricing::isFinite($x.t)
+               && pricing::isFinite($x.r0)
+               && pricing::isFinite($x.r1)
+               && (($x.r0->abs() * (if($x.t > $x.t0, |$x.t, |$x.t0))) <= 709.0)
+               && (($x.r1->abs() * (if($x.t > $x.t1, |$x.t, |$x.t1))) <= 709.0)
+            );
+            if($ok, |0, |1);
+         },
+         segI: x | if(
+            ($x.scenRows == 1) && ($x.hasSeg == 1) && ($x.curveBad == 0) && ($x.t >= 0.0),
+            |pricing::evalIntegratedRate($x.t, $x.t0, $x.r0, $x.t1, $x.r1, $x.m),
+            |0.0
+         )
+      ])
+      ->groupBy(
+         ~[modelId, scenarioId, curveId, d],
+         ~[
+            minScenRows: x | $x.scenRows: y | $y->min(),
+            segCount: x | $x.hasSeg: y | $y->sum(),
+            maxCurveBad: x | $x.curveBad: y | $y->max(),
+            maxRateBad: x | $x.rateBad: y | $y->max(),
+            minI: x | $x.segI: y | $y->min()
+         ]
+      )
+      ->project(~[
+         modelId: x | $x.modelId,
+         scenarioId: x | $x.scenarioId,
+         curveId: x | $x.curveId,
+         d: x | $x.d,
+         i: x | $x.minI->toOne(),
+         refusal: x | if(
+            $x.minScenRows->toOne() != 1,
+            |if($x.minScenRows->toOne() == 0, |'MISSING_SCENARIO: scenario ' + $x.scenarioId, |'DUPLICATE_KEY: PR_SCENARIO ' + $x.scenarioId),
+            |if(
+               $x.segCount->toOne() == 0,
+               |'MISSING_CURVE_KNOTS: model ' + $x.modelId + ', scenario ' + $x.scenarioId + ', curve ' + $x.curveId,
+               |if(
+                  ($x.segCount->toOne() != 1) || ($x.maxCurveBad->toOne() > 0) || ($x.maxRateBad->toOne() > 0),
+                  |'CURVE_KNOT_INVALID: model ' + $x.modelId + ', scenario ' + $x.scenarioId + ', curve ' + $x.curveId,
+                  |[]
+               )
+            )
+         )
+      ])
+      ->project(~[
+         modelId: x | $x.modelId,
+         scenarioId: x | $x.scenarioId,
+         curveId: x | $x.curveId,
+         d: x | $x.d,
+         df: x | if($x.refusal->isEmpty(), |(-$x.i)->exp(), |[]),
+         refusal: x | $x.refusal
+      ]);
+}
+
+function {meta::pure::profiles::doc.doc = 'Discount factors for distinct keys, each key\'s refusal raised as the lookup worded it: for a caller with nothing of its own to name. A caller that can name what asked reads pricing::discountFactorFacts and raises the refusal itself.'}
+pricing::requiredDiscountFactors(
+   keys: meta::pure::metamodel::relation::Relation<(modelId:String[1], scenarioId:String[1], curveId:String[1], d:StrictDate[1])>[1]
+): meta::pure::metamodel::relation::Relation<(modelId:String[1], scenarioId:String[1], curveId:String[1], d:StrictDate[1], df:Float[1])>[1]
+{
+   pricing::discountFactorFacts($keys)
+      ->project(~[
+         modelId: x | $x.modelId,
+         scenarioId: x | $x.scenarioId,
+         curveId: x | $x.curveId,
+         d: x | $x.d,
+         df: x | if($x.refusal->isNotEmpty(), |if(fail($x.refusal->toOne()), |0.0, |0.0), |$x.df->toOne())
+      ]);
+}
+
+function {meta::pure::profiles::doc.doc = 'Interpolate discount factors P(valuationDate, d) across targets (deduplicating before lookup); raises the lookup\'s refusal by name: a missing scenario, missing knots, or an invalid curve'}
+pricing::curveDiscountFactors(
+   targets: meta::pure::metamodel::relation::Relation<(modelId:String[1], scenarioId:String[1], curveId:String[1], d:StrictDate[1])>[1]
+): meta::pure::metamodel::relation::Relation<(modelId:String[1], scenarioId:String[1], curveId:String[1], d:StrictDate[1], df:Float[1])>[1]
+{
+   let uniqueTargets = $targets->groupBy(~[modelId, scenarioId, curveId, d], ~[]);
+   let evaluatedUnique = pricing::requiredDiscountFactors($uniqueTargets)
+      ->project(~[eModelId: x | $x.modelId, eScenarioId: x | $x.scenarioId, eCurveId: x | $x.curveId, eDate: x | $x.d, df: x | $x.df]);
+   $targets
+      ->join(
+         $evaluatedUnique,
+         meta::pure::functions::relation::JoinKind.INNER,
+         {l, r |
+            ($l.modelId == $r.eModelId) &&
+            ($l.scenarioId == $r.eScenarioId) &&
+            ($l.curveId == $r.eCurveId) &&
+            ($l.d == $r.eDate)
+         }
+      )
+      ->project(~[
+         modelId: x | $x.modelId,
+         scenarioId: x | $x.scenarioId,
+         curveId: x | $x.curveId,
+         d: x | $x.d,
+         df: x | $x.df
+      ]);
+}
+
+function {meta::pure::profiles::doc.doc = 'Value all active contractual cashflows across all (modelId, scenarioId) pairs; raises named failures on missing/invalid inputs'}
+pricing::cashflowPvs(): meta::pure::metamodel::relation::Relation<(
+   modelId:String[1],
+   scenarioId:String[1],
+   tradeId:String[1],
+   ccy:String[1],
+   csa:String[1],
+   npv:Float[1]
+)>[1]
+{
+   let models = pricing::PrDiscountBinding.all()
+      ->project(~[modelId: d | $d.modelId])
+      ->concatenate(pricing::PrCurveKnot.all()->project(~[modelId: k | $k.modelId]))
+      ->concatenate(pricing::PrIndexBinding.all()->project(~[modelId: i | $i.modelId]))
+      ->groupBy(~[modelId], ~[]);
+   let scenarios = pricing::PrScenario.all()
+      ->project(~[scenarioId: s | $s.scenarioId, valuationDate: s | $s.valuationDate]);
+   let modelScenarios = $scenarios
+      ->join(
+         $models,
+         meta::pure::functions::relation::JoinKind.LEFT,
+         {s, m | true}
+      )
+      ->project(~[modelId: x | $x.modelId, scenarioId: x | $x.scenarioId, valuationDate: x | $x.valuationDate]);
+   let cashflows = pricing::PrCashflow.all()
+      ->project(~[
+         tradeId: cf | $cf.tradeId,
+         legId: cf | $cf.legId,
+         cfIdx: cf | $cf.cfIdx,
+         currency: cf | $cf.currency,
+         csa: cf | $cf.csa,
+         couponType: cf | $cf.couponType,
+         rateIndex: cf | $cf.rateIndex,
+         accrualStartDate: cf | $cf.accrualStartDate,
+         accrualEndDate: cf | $cf.accrualEndDate,
+         fixingDate: cf | $cf.fixingDate,
+         obsStartDate: cf | $cf.obsStartDate,
+         obsEndDate: cf | $cf.obsEndDate,
+         payDate: cf | $cf.payDate,
+         dcf: cf | $cf.dcf,
+         obsDcf: cf | $cf.obsDcf,
+         notional: cf | $cf.notional,
+         fixedRate: cf | $cf.fixedRate,
+         spread: cf | $cf.spread,
+         payReceive: cf | $cf.payReceive
+      ])
+      // a cashflow key is counted before anything is looked up for it, and a duplicate refused by name
+      ->extend(over(~[tradeId, legId, cfIdx]), ~[keyCount: {p, w, r | 1}: y | $y->sum()]);
+   let discBindings = pricing::PrDiscountBinding.all()
+      ->project(~[dbModelId: b | $b.modelId, dbCurrency: b | $b.currency, dbCsa: b | $b.csa, discountCurveId: b | $b.discountCurveId]);
+   let idxBindings = pricing::PrIndexBinding.all()
+      ->project(~[ibModelId: b | $b.modelId, ibRateIndex: b | $b.rateIndex, projCurveId: b | $b.projCurveId]);
+   let activeFlows = $modelScenarios
+      ->join(
+         $cashflows,
+         meta::pure::functions::relation::JoinKind.INNER,
+         {ms, cf | $cf.payDate > $ms.valuationDate}
+      )
+      ->join(
+         $discBindings,
+         meta::pure::functions::relation::JoinKind.LEFT,
+         {l, r | $l.modelId->isNotEmpty() && ($l.modelId->toOne() == $r.dbModelId) && ($l.currency == $r.dbCurrency) && ($l.csa == $r.dbCsa)}
+      )
+      ->join(
+         $idxBindings,
+         meta::pure::functions::relation::JoinKind.LEFT,
+         {l, r | $l.modelId->isNotEmpty() && ($l.modelId->toOne() == $r.ibModelId) && ($l.rateIndex->isNotEmpty()) && ($l.rateIndex->toOne() == $r.ibRateIndex)}
+      )
+      ->project(~[
+         modelId: x | if($x.modelId->isEmpty(), |if(fail('MISSING_DISCOUNT_BINDING: no model has a binding or a curve, for ' + pricing::flowRef($x.tradeId, $x.legId, $x.cfIdx)), |'', |''), |$x.modelId->toOne()),
+         scenarioId: x | $x.scenarioId,
+         valuationDate: x | $x.valuationDate,
+         tradeId: x | if($x.keyCount->toOne() > 1, |if(fail('DUPLICATE_KEY: PR_CASHFLOW ' + pricing::flowRef($x.tradeId, $x.legId, $x.cfIdx)), |'', |''), |$x.tradeId),
+         legId: x | $x.legId,
+         cfIdx: x | $x.cfIdx,
+         ccy: x | $x.currency,
+         csa: x | $x.csa,
+         couponType: x | $x.couponType,
+         rateIndex: x | $x.rateIndex,
+         accrualStartDate: x | $x.accrualStartDate,
+         accrualEndDate: x | $x.accrualEndDate,
+         fixingDate: x | $x.fixingDate,
+         obsStartDate: x | $x.obsStartDate,
+         obsEndDate: x | $x.obsEndDate,
+         payDate: x | $x.payDate,
+         dcf: x | $x.dcf,
+         obsDcf: x | $x.obsDcf,
+         notional: x | $x.notional,
+         fixedRate: x | $x.fixedRate,
+         spread: x | $x.spread,
+         payReceive: x | $x.payReceive,
+         discountCurveId: x | if(
+            $x.discountCurveId->isEmpty(),
+            |if(fail('MISSING_DISCOUNT_BINDING: model ' + $x.modelId->toOne() + ', ' + $x.currency + ' under CSA ' + $x.csa + ', for ' + pricing::flowRef($x.tradeId, $x.legId, $x.cfIdx)), |'', |''),
+            |$x.discountCurveId->toOne()
+         ),
+         projCurveId: x | if(
+            $x.couponType == pricing::PrCouponType.TERM_INDEX && $x.projCurveId->isEmpty(),
+            |if(fail('MISSING_INDEX_BINDING: model ' + $x.modelId->toOne() + ', for ' + pricing::flowRef($x.tradeId, $x.legId, $x.cfIdx)), |'', |''),
+            |if($x.projCurveId->isNotEmpty(), |$x.projCurveId->toOne(), |'')
+         )
+      ]);
+   // every discount factor a flow needs is one lookup row: PAY on its discount curve; START and END on its
+   // projection curve for a term coupon still to fix. The distinct (model, scenario, curve, date) keys are asked of
+   // pricing::discountFactorFacts once; the answers are joined back to one row per flow, and a key's refusal is
+   // raised there, naming the cashflow that needed it.
+   let roles = #TDS
+      role
+      PAY
+      START
+      END
+   #;
+   let lookups = $activeFlows
+      ->join($roles, meta::pure::functions::relation::JoinKind.INNER, {l, r | true})
+      ->filter(x |
+         let toFix = ($x.couponType == pricing::PrCouponType.TERM_INDEX)
+            && ($x.fixingDate->isEmpty() || ($x.fixingDate->toOne() > $x.valuationDate));
+         ($x.role == 'PAY')
+            || (($x.role == 'START') && $toFix && $x.obsStartDate->isNotEmpty() && ($x.obsStartDate->toOne() >= $x.valuationDate))
+            || (($x.role == 'END') && $toFix && $x.obsEndDate->isNotEmpty() && ($x.obsEndDate->toOne() >= $x.valuationDate));
+      )
+      ->project(~[
+         modelId: x | $x.modelId,
+         scenarioId: x | $x.scenarioId,
+         tradeId: x | $x.tradeId,
+         legId: x | $x.legId,
+         cfIdx: x | $x.cfIdx,
+         role: x | $x.role,
+         curveId: x | if($x.role == 'PAY', |$x.discountCurveId, |$x.projCurveId),
+         d: x | if($x.role == 'PAY', |$x.payDate, |if($x.role == 'START', |$x.obsStartDate->toOne(), |$x.obsEndDate->toOne()))
+      ]);
+   // the distinct keys are asked once; a key's refusal is raised where its answer is joined back (in the first
+   // aggregate below), naming the cashflow
+   let facts = pricing::discountFactorFacts($lookups->groupBy(~[modelId, scenarioId, curveId, d], ~[]))
+      ->project(~[uModelId: x | $x.modelId, uScenarioId: x | $x.scenarioId, uCurveId: x | $x.curveId, uD: x | $x.d, uDf: x | $x.df, uRefusal: x | $x.refusal]);
+   let flowDfs = $lookups
+      ->join(
+         $facts,
+         meta::pure::functions::relation::JoinKind.INNER,
+         {l, r | ($l.modelId == $r.uModelId) && ($l.scenarioId == $r.uScenarioId) && ($l.curveId == $r.uCurveId) && ($l.d == $r.uD)}
+      )
+      ->groupBy(
+         ~[modelId, scenarioId, tradeId, legId, cfIdx],
+         ~[
+            payN: x | if(
+               $x.uRefusal->isNotEmpty(),
+               |if(fail($x.uRefusal->toOne() + ', for ' + pricing::flowRef($x.tradeId, $x.legId, $x.cfIdx)), |0, |0),
+               |if($x.role == 'PAY', |1, |0)
+            ): y | $y->sum(),
+            startN: x | if($x.role == 'START', |1, |0): y | $y->sum(),
+            endN: x | if($x.role == 'END', |1, |0): y | $y->sum(),
+            payDf: x | if($x.role == 'PAY', |$x.uDf, |0.0): y | $y->max(),
+            startDf: x | if($x.role == 'START', |$x.uDf, |0.0): y | $y->max(),
+            endDf: x | if($x.role == 'END', |$x.uDf, |0.0): y | $y->max()
+         ]
+      )
+      ->project(~[
+         fModelId: x | $x.modelId,
+         fScenarioId: x | $x.scenarioId,
+         fTradeId: x | $x.tradeId,
+         fLegId: x | $x.legId,
+         fCfIdx: x | $x.cfIdx,
+         payN: x | $x.payN->toOne(),
+         startN: x | $x.startN->toOne(),
+         endN: x | $x.endN->toOne(),
+         payDf: x | $x.payDf->toOne(),
+         startDf: x | $x.startDf->toOne(),
+         endDf: x | $x.endDf->toOne()
+      ]);
+   $activeFlows
+      ->join(
+         $flowDfs,
+         meta::pure::functions::relation::JoinKind.LEFT,
+         {l, r | ($l.modelId == $r.fModelId) && ($l.scenarioId == $r.fScenarioId) && ($l.tradeId == $r.fTradeId)
+            && ($l.legId == $r.fLegId) && ($l.cfIdx == $r.fCfIdx)}
+      )
+      ->project(~[
+         modelId: x | $x.modelId,
+         scenarioId: x | $x.scenarioId,
+         valuationDate: x | $x.valuationDate,
+         tradeId: x | $x.tradeId,
+         legId: x | $x.legId,
+         cfIdx: x | $x.cfIdx,
+         ccy: x | $x.ccy,
+         csa: x | $x.csa,
+         couponType: x | $x.couponType,
+         rateIndex: x | $x.rateIndex,
+         accrualStartDate: x | $x.accrualStartDate,
+         accrualEndDate: x | $x.accrualEndDate,
+         fixingDate: x | $x.fixingDate,
+         obsStartDate: x | $x.obsStartDate,
+         obsEndDate: x | $x.obsEndDate,
+         payDate: x | $x.payDate,
+         dcf: x | $x.dcf,
+         obsDcf: x | $x.obsDcf,
+         notional: x | $x.notional,
+         fixedRate: x | $x.fixedRate,
+         spread: x | $x.spread,
+         payReceive: x | $x.payReceive,
+         dfPay: x | if($x.payN->isNotEmpty() && ($x.payN->toOne() > 0), |$x.payDf->toOne(), |[]),
+         dfStart: x | if($x.startN->isNotEmpty() && ($x.startN->toOne() > 0), |$x.startDf->toOne(), |[]),
+         dfEnd: x | if($x.endN->isNotEmpty() && ($x.endN->toOne() > 0), |$x.endDf->toOne(), |[])
+      ])
+      ->project(~[
+         modelId: x | $x.modelId,
+         scenarioId: x | $x.scenarioId,
+         tradeId: x | $x.tradeId,
+         legId: x | $x.legId,
+         cfIdx: x | $x.cfIdx,
+         ccy: x | $x.ccy,
+         csa: x | $x.csa,
+         pv: { x |
+            let validCode = ($x.couponType == pricing::PrCouponType.FIXED)
+               || ($x.couponType == pricing::PrCouponType.TERM_INDEX);
+            let commonOk = $validCode
+               && pricing::isFinite($x.dcf)
+               && ($x.dcf > 0.0)
+               && pricing::isFinite($x.notional)
+               && pricing::isFinite($x.fixedRate)
+               && pricing::isFinite($x.spread)
+               && (($x.payReceive == 1.0) || ($x.payReceive == -1.0))
+               && ($x.accrualEndDate > $x.accrualStartDate)
+               && ($x.payDate >= $x.accrualStartDate);
+            let floatOk = if(
+               $x.couponType == pricing::PrCouponType.TERM_INDEX,
+               |$x.rateIndex->isNotEmpty()
+                  && $x.obsStartDate->isNotEmpty()
+                  && $x.obsEndDate->isNotEmpty()
+                  && ($x.obsEndDate->toOne() > $x.obsStartDate->toOne())
+                  && $x.obsDcf->isNotEmpty()
+                  && pricing::isFinite($x.obsDcf->toOne())
+                  && ($x.obsDcf->toOne() > 0.0),
+               |true
+            );
+            let isTerm = $x.couponType == pricing::PrCouponType.TERM_INDEX;
+            let econValid = if($commonOk && $floatOk, |1, |0);
+            let fixingMissing = $isTerm
+               && (
+                  ($x.fixingDate->isNotEmpty() && ($x.fixingDate->toOne() <= $x.valuationDate))
+                  || ($x.fixingDate->isEmpty() && $x.obsStartDate->isNotEmpty() && ($x.obsStartDate->toOne() < $x.valuationDate))
+               );
+            let projMissing = $x.dfPay->isEmpty()
+               || (
+                  $isTerm
+                  && !$fixingMissing
+                  && (
+                     ($x.obsStartDate->isNotEmpty() && ($x.obsStartDate->toOne() < $x.valuationDate))
+                     || ($x.obsEndDate->isNotEmpty() && ($x.obsEndDate->toOne() < $x.valuationDate))
+                     || $x.dfStart->isEmpty()
+                     || $x.dfEnd->isEmpty()
+                  )
+               );
+            if(
+               $econValid == 0,
+               |if(fail('INVALID_CASHFLOW: ' + pricing::flowRef($x.tradeId, $x.legId, $x.cfIdx)), |0.0, |0.0),
+               |if(
+                  $fixingMissing,
+                  |if(fail('MISSING_FIXING: ' + pricing::flowRef($x.tradeId, $x.legId, $x.cfIdx)), |0.0, |0.0),
+                  |if(
+                     $projMissing,
+                     |if(fail('INVALID_CASHFLOW: ' + pricing::flowRef($x.tradeId, $x.legId, $x.cfIdx) + ', a discount factor it needs is missing'), |0.0, |0.0),
+                     |if(
+                        $x.couponType == pricing::PrCouponType.FIXED,
+                        |$x.notional * $x.fixedRate * $x.dcf * $x.payReceive * $x.dfPay->toOne(),
+                        |$x.notional * (((($x.dfStart->toOne() / $x.dfEnd->toOne()) - 1.0) / $x.obsDcf->toOne()) + $x.spread) * $x.dcf * $x.payReceive * $x.dfPay->toOne()
+                     )
+                  )
+               )
+            );
+         }
+      ])
+      // a cashflow's key is unique (counted above), so its currency and CSA are too: more than one row in a flow's
+      // group is a scenario, binding or market row that repeats, and is refused
+      ->groupBy(
+         ~[modelId, scenarioId, tradeId, legId, cfIdx, ccy, csa],
+         ~[
+            rowCnt: x | 1: y | $y->sum(),
+            pvSum: x | $x.pv: y | $y->sum()
+         ]
+      )
+      ->project(~[
+         modelId: x | $x.modelId,
+         scenarioId: x | $x.scenarioId,
+         tradeId: x | $x.tradeId,
+         ccy: x | $x.ccy,
+         csa: x | $x.csa,
+         pv: x | if($x.rowCnt->toOne() > 1, |if(fail('DUPLICATE_KEY: a scenario, binding or market row repeats, for ' + pricing::flowRef($x.tradeId, $x.legId, $x.cfIdx)), |0.0, |0.0), |$x.pvSum->toOne())
+      ])
+      ->groupBy(
+         ~[modelId, scenarioId, tradeId, ccy, csa],
+         ~[npv: x | $x.pv: y | $y->sum()]
+      );
+}
