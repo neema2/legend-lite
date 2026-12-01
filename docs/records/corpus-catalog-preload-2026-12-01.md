@@ -52,6 +52,15 @@ other runner plan and run as before.
   model loads its catalog once; plans carry nothing; a server-wide catalog) was discussed at length this session and is
   NOT built; this preload is its shape for one caller.
 
-## Measured
+## Measured (commit 6880b1b8; a 4-core container, each lane alone, nothing else running)
 
-(to be filled from the corpus lanes on this branch)
+| Lane | Host pass | Bazel action | Pass | Fail | Skipped | Catalog statements | Lane's tests |
+|---|---|---|---|---|---|---|---|
+| `//spec:corpus_duckdb` | 103 s | 115 s | 2279 | 278 | 7 | 157 | 4 of 4 pass (verdict, rosters) |
+| `//spec:corpus_h2` | 65 s | 74 s | 2145 | 417 | 7 | 157 | 4 of 4 pass (verdict, rosters) |
+
+Before: about 10 minutes on DuckDB (the user's figure on `main`); the older record measured 533 to 635 s on DuckDB and 182
+to 197 s on H2, and 9,746 catalog statements on DuckDB. The four planning fixes carried from the WIP branch are in both
+runs above. The 157 catalog statements are the platform's one-time load and the preload, once each.
+
+`//test-runner:runner_tests_catalogpreload` passes: its four steps, the loud refusal by the catalog's keys included.
