@@ -334,7 +334,7 @@ public final class PureV1Routes {
         // lite's own routes (the planner's text plan's `plan`, arrowPlan's and jsonPlan's `plan`, the planner
         // protocol's executionPlan)
         return Json.toCompact(executionPlan(plan, connectionOf(EngineGrammar.records(model), on, target.store()),
-                HostAnswers.enumerationPropertyReads(query.expression())));
+                HostAnswers.enumerationPropertyReads(query.body())));
     }
 
     /**

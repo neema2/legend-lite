@@ -190,7 +190,7 @@ public final class HostAnswers {
      */
     public static PureV1Writer.Facts facts(com.legend.TypedQuery query) {
         Map<String, PureV1Writer.ColumnType> declared = new LinkedHashMap<>();
-        java.util.Set<String> read = enumerationPropertyReads(query.expression());
+        java.util.Set<String> read = enumerationPropertyReads(query.body());
         for (var c : com.legend.plan.PureSpelling.relationColumns(query.resultType())) {
             declared.put(c.name(), columnType(c.type(), read.contains(c.name())));
         }
@@ -216,12 +216,11 @@ public final class HostAnswers {
     /** The columns of {@code query} a project defines as a read of an enumeration-typed property (a mapped
      *  property's, {@code x|$x.region}): legend-engine's builder types such a column by its property mapping's column,
      *  any other enumeration column it computes by its path ({@link PureV1Writer#builderRelational}; step 8's burn-down
-     *  R6, 2026-12-01). Read from the typed tree, before the run: lite's statement computes both (a mapped enumeration
+     *  R6, 2026-12-01). Read from the query's typed statements (typed once, the query's own), before the run: lite's statement computes both (a mapped enumeration
      *  is its mapping's decode), so the plan cannot tell them apart. */
-    public static java.util.Set<String> enumerationPropertyReads(com.legend.compiler.spec.typed.TypedSpec root) {
+    static java.util.Set<String> enumerationPropertyReads(List<com.legend.compiler.spec.typed.TypedSpec> statements) {
         java.util.Set<String> out = new java.util.HashSet<>();
-        java.util.ArrayDeque<com.legend.compiler.spec.typed.TypedSpec> todo = new java.util.ArrayDeque<>();
-        todo.push(root);
+        java.util.ArrayDeque<com.legend.compiler.spec.typed.TypedSpec> todo = new java.util.ArrayDeque<>(statements);
         while (!todo.isEmpty()) {
             com.legend.compiler.spec.typed.TypedSpec s = todo.pop();
             if (s instanceof com.legend.compiler.spec.typed.TypedProject p) {
@@ -342,7 +341,7 @@ public final class HostAnswers {
             }
             Map<String, Object> metadata = new LinkedHashMap<>();
             metadata.put("legend.builder", Json.toCompact(tdsBuilder(plan,
-                    enumerationPropertyReads(hosted.query().expression()))));
+                    enumerationPropertyReads(hosted.query().body()))));
             // the host's execution: it keeps no trace of its own, so its id is minted with the plan half it runs
             metadata.put("legend.activities", Json.toCompact(List.of(PureV1Writer.activity(
                     plan.sql(), false, java.util.UUID.randomUUID()))));
