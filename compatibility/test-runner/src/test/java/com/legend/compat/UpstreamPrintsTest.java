@@ -677,6 +677,28 @@ class UpstreamPrintsTest {
     }
 
     @Test
+    @DisplayName("a sort's ties are read only where the row's text prints every key of the sort: where it prints none"
+            + " of them, a lite bug that made the keys equal would let any order pass, so the side is left as written"
+            + " (the burn-down list's G4)")
+    void aSortsTiesAreReadOnlyWhereItsKeysArePrinted() {
+        com.legend.compiler.element.ModelContext ctx = ctx();
+        String let = "|let r = #TDS\n  id, name\n  1, B\n  2, A\n  3, A\n#->sort('name'); ";
+        // the key printed in the row's text: its ties read, in the golden's order
+        com.legend.TypedQuery keyed = UpstreamPrints.marked(typed(ctx, let + "assertEquals(['A 3', 'A 2', 'B 1'],"
+                + " $r.rows->map(x | $x.get('name')->toString() + ' ' + $x.get('id')->toString()));"));
+        assertEquals(1, printedNodes(keyed).size());
+        assertEquals(List.of("name"), ((PrintedSides.Print) printedNodes(keyed).get(0).print()).ties().keys());
+        // the key printed by none of the row's cells: left as written, lite's own text in the database's order (until
+        // G4 these were marked, their ties read from the 'name' cells the text does not show)
+        for (String body : List.of(
+                let + "assertEquals(['3', '2', '1'], $r.rows->map(x | $x.get('id')->toString()));",
+                let + "assertEquals('3~2~1', $r.rows->map(x | $x.get('id')->toString())->joinStrings('~'));")) {
+            com.legend.TypedQuery unkeyed = typed(ctx, body);
+            assertSame(unkeyed, UpstreamPrints.marked(unkeyed), body);
+        }
+    }
+
+    @Test
     @DisplayName("a body that writes is marked like any other: nothing is read twice, so nothing has to be guarded")
     void aBodyThatWritesIsNoException() {
         // (until 2026-11-28 the read before the body skipped a body that writes: its second reading could see what

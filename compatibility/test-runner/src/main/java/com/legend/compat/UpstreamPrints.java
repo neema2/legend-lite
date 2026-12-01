@@ -641,9 +641,13 @@ public final class UpstreamPrints {
     }
 
     /** How the rows a sort ties in {@code side} are printed ({@link PrintedSides.Ties}): the sort's key columns, read
-     *  where no cut, rename, projection or map stands after the sort and each is a column of the side's table, and the golden {@code other}
-     *  written as literals -- a text where the rows' texts are joined, a list of texts where they are listed. Null
-     *  where any of these is not so: the side is left as written. */
+     *  where no cut, rename, projection or map stands after the sort and each is a column of the side's table that the
+     *  row's text prints, and the golden {@code other} written as literals -- a text where the rows' texts are joined, a
+     *  list of texts where they are listed. Null where any of these is not so: the side is left as written. A key the
+     *  row's text does not print is read from lite's own cells alone, so a lite bug that made two rows' keys equal
+     *  would let the golden's order of any rows pass, the judge seeing nothing of the keys (the burn-down list of step
+     *  8, G4, the top-down audit's finding 2): ties are read only where every key is printed, its value then compared
+     *  by the judge as written. */
     private static PrintedSides.@com.legend.base.Nullable Ties tiesOf(PrintedRelations.Side side,
             List<TypedSpec> scope, TypedSpec other, List<TypedSpec> lets) {
         // the keys in the print's own scope (a name bound again after the print's let is another table: the audit of
@@ -653,7 +657,8 @@ public final class UpstreamPrints {
                 || !(com.legend.compiler.element.type.Type.relationSchema(side.relation().info().type())
                         instanceof com.legend.compiler.element.type.Type.RelationType schema)
                 || !schema.columns().stream().map(com.legend.compiler.element.type.Type.Column::name).toList()
-                        .containsAll(keys)) {
+                        .containsAll(keys)
+                || !printedColumns(side).containsAll(keys)) {
             return null;
         }
         TypedSpec golden = com.legend.compiler.spec.typed.Lets.bound(other, lets);
@@ -680,6 +685,17 @@ public final class UpstreamPrints {
             rows.add(c.value());
         }
         return new PrintedSides.Ties(keys, rows, null);
+    }
+
+    /** The columns whose cells {@code side}'s row text prints. */
+    private static Set<String> printedColumns(PrintedRelations.Side side) {
+        Set<String> out = new java.util.HashSet<>();
+        for (com.legend.edge.PureRelationText.RowPart part : side.row()) {
+            if (part instanceof com.legend.edge.PureRelationText.RowPart.Cell cell) {
+                out.add(cell.column());
+            }
+        }
+        return out;
     }
 
     private static boolean incidental(PrintedRelations.Side side, List<TypedSpec> lets) {
