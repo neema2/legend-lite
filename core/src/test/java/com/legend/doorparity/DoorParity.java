@@ -88,10 +88,23 @@ public final class DoorParity {
         OBSERVER_MOVED
     }
 
-    /** One body's comparison: its verdict, the parts (and rows) that account for a difference, the two plans' compared
-     *  texts where they differ (empty where they do not), and a note. */
+    /** One body's comparison: its verdict, the parts (and rows) that account for a difference, the two plans' first
+     *  differing texts (each cut to the difference; empty where they do not differ), and a note. */
     public record Result(String test, Verdict verdict, List<String> explanations, List<String> door,
             List<String> product, String note) {
+
+        public Result {
+            // only the first difference is kept, cut short: a corpus run holds every result (a plan's texts hold its
+            // seed rows; holding them all ran out of memory, 2026-12-01)
+            int i = 0;
+            while (i < door.size() && i < product.size() && door.get(i).equals(product.get(i))) {
+                i++;
+            }
+            String d = i < door.size() ? door.get(i) : null;
+            String p = i < product.size() ? product.get(i) : null;
+            door = d == null ? List.of() : List.of(cut(d, p == null ? "" : p));
+            product = p == null ? List.of() : List.of(cut(p, d == null ? "" : d));
+        }
 
         /** The result's line in a pins file: the test, its verdict, its explanations, its note cut short. */
         public String line() {
@@ -283,6 +296,16 @@ public final class DoorParity {
             at++;
         }
         return true;
+    }
+
+    /** {@code x} cut to 400 characters around where it parts from {@code y}. */
+    private static String cut(String x, String y) {
+        int at = 0;
+        while (at < Math.min(x.length(), y.length()) && x.charAt(at) == y.charAt(at)) {
+            at++;
+        }
+        int from = Math.max(0, at - 120);
+        return (from > 0 ? "..." : "") + x.substring(from, Math.min(x.length(), at + 280));
     }
 
     /** Where two plans' statements first differ, each side's statement there cut short. */
