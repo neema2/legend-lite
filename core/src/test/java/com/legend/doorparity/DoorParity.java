@@ -64,8 +64,15 @@ public final class DoorParity {
      *    <li>{@code extensions}: the edge's hearing of a verdict (an appeal's rows leg re-reads a side the product
      *        planned, on a failed verdict alone, at the edge's style alone, {@code SqlTextVerdicts.appeals}): the
      *        product's plan has no place for it. Recorded as a gap in BURNDOWN's A10.</li>
+     *    <li>{@code appeal}: an edge-judged verdict's appeal number ({@code HostJson}), its key into the extensions
+     *        above, written at the edge's style alone.</li>
+     *    <li>{@code settings}: the target's session settings, one per lane and not per body (on H2 the door's are
+     *        legend-engine's, {@code MODE=LEGACY}, the product's lite's, {@code REGULAR}: {@code EngineDatabaseSettings},
+     *        the SETTINGS kind of {@code ArchitectureTest.EDGE_SQL}); compared once, by the lane's own runs, and
+     *        recorded as one finding in BURNDOWN's A10, not body by body, where it would mask every other
+     *        difference.</li>
      *  </ul> */
-    public static final Set<String> UNCOMPARED = Set.of("extensions");
+    public static final Set<String> UNCOMPARED = Set.of("extensions", "appeal", "settings");
 
     /** A body's verdict. */
     public enum Verdict {
@@ -207,7 +214,8 @@ public final class DoorParity {
         }
         if (!observedPlan.json().equals(doorPlan.json())) {
             return new Result(test, Verdict.OBSERVER_MOVED, List.of(), doorPlan.texts(), observedPlan.texts(),
-                    "the observed plan is not the door's (the product's column holds the observed plan's)");
+                    "the observed plan is not the door's: " + cut(doorPlan.json(), observedPlan.json()) + " | "
+                            + cut(observedPlan.json(), doorPlan.json()));
         }
         // the door's own parts: every part of its style the plan reads but its edition
         List<String> own = new ArrayList<>(List.of(DIALECT, GRAPH_KEYS, ENGINE_TEXT, TRACE_CELL));
