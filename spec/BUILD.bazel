@@ -286,6 +286,9 @@ corpus_lane(
 [junit_test(
     name = "door_parity_corpus_" + lane,
     memory_mb = 4096,
+    # enormous (3600 s): about 16 minutes on DuckDB and 10 on H2 (measured 2026-12-01: each differing body re-planned
+    # once per part of the door's style), past large's 900 s
+    size = "enormous",
     data = _CORPUS_INPUTS,
     jvm_flags = ["-Drcorpus.backend=" + lane],
     runtime_deps = [":spec_tests_lib"],
