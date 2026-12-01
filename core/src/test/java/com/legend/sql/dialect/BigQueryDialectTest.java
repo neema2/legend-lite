@@ -145,4 +145,22 @@ class BigQueryDialectTest {
         assertTrue(render(new SqlExpr.DateLit("9999-12-31"), null).contains("DATE '9999-12-31'"));
         assertTrue(render(new SqlExpr.TimestampLit("2024-01-02T10:30:00"), null).contains("DATETIME '2024-01-02 10:30:00'"));
     }
+
+    /** A NULL under a scalar label is typed as the label wherever it stands (a bare NULL is an INT64, and a UNION ALL
+     *  of it with the label's type is refused: PCT's channel B on the lane, step 8's round 2, item 7); a NULL carried as
+     *  a temporal or decimal text is a STRING. */
+    @Test
+    void aNullUnderAScalarLabelIsTypedAsTheLabel() {
+        OutputCol text = new OutputCol("v", SqlType.Scalar.VARCHAR, true);
+        assertTrue(render(new SqlExpr.NullLit(), text).contains("CAST(NULL AS STRING) AS v"),
+                render(new SqlExpr.NullLit(), text));
+        SqlExpr nulls = SqlExpr.Call.of(SqlFn.COALESCE, new SqlExpr.NullLit(), new SqlExpr.NullLit());
+        assertTrue(render(nulls, text).contains("CAST(NULL AS STRING) AS v"), render(nulls, text));
+        SqlExpr temporal = new SqlExpr.Cast(new SqlExpr.NullLit(), SqlType.Scalar.TEMPORAL_TEXT, SqlExpr.Reason.SLOT);
+        String t = render(temporal, new OutputCol("v", SqlType.Scalar.TEMPORAL_TEXT, true));
+        assertTrue(t.contains("CAST(NULL AS STRING) AS v"), t);
+        String n = render(new SqlExpr.NullLit(), new OutputCol("v", SqlType.Scalar.BIGINT, true));
+        assertTrue(n.contains("CAST(NULL AS INT64) AS v"), n);
+        assertFalse(render(new SqlExpr.NullLit(), null).contains("CAST("), "no label, no type to give it");
+    }
 }

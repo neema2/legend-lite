@@ -912,10 +912,29 @@ public class BigQuery extends AnsiSqlRenderer {
         return super.projectionValue(writer, p);
     }
 
-    /** A NULL under a list, struct or decimal slot is typed as the slot (a bare NULL is an INT64). */
+    /** A NULL under a list, struct or decimal slot is typed as the slot (a bare NULL is an INT64). So is, at every
+     *  depth, a NULL under a scalar label that is NULL by its shape ({@link #nullValued}) or a NULL cast to a text a
+     *  temporal or decimal value is carried as (written bare by the base: {@code variantAwareCast}): in a UNION ALL
+     *  whose other arms hold the label's type, a bare NULL arm is an INT64 column and the union is refused ("Column N
+     *  in UNION ALL has incompatible types: INT64, STRING": PCT's channel B, date::testDateFrom*, parseDate::*,
+     *  coalesce*_AllEmpty, on the lane; step 8's round 2, item 7, 2026-12-01). Until then only the root's NULLs were
+     *  typed ({@link #rootNulls}). */
     @Override
     protected SqlWriter projection(SqlWriter writer, SqlSelect.Projection p) {
         com.legend.sql.OutputCol out = p.out();
+        boolean scalarNull = out != null && out.type() instanceof SqlType.Scalar
+                && (p.expr() instanceof SqlExpr.NullLit || nullValued(p.expr())
+                        || p.expr() instanceof SqlExpr.Cast c && c.value() instanceof SqlExpr.NullLit
+                                && (c.target() == SqlType.Scalar.TEMPORAL_TEXT || c.target() == SqlType.Scalar.DECIMAL_TEXT));
+        if (scalarNull) {
+            // a value carried as text (a temporal or a decimal text) is a STRING whatever its label names
+            SqlType.Scalar t = p.expr() instanceof SqlExpr.Cast c ? (SqlType.Scalar) c.target()
+                    : (SqlType.Scalar) out.type();
+            writer.append("CAST(NULL AS ").append(t == SqlType.Scalar.DECIMAL_TEXT ? "STRING" : bqType(t)).append(")");
+            String alias = p.alias();
+            String label = alias != null ? aliasIdent(alias) : implicitLabel(p);
+            return label == null ? writer : writer.append(" AS ").append(label);
+        }
         if (p.expr() instanceof SqlExpr.NullLit && out != null && (out.type() instanceof SqlType.Array
                 || out.type() instanceof SqlType.Struct || out.type() instanceof SqlType.Decimal)) {
             writer.append("CAST(NULL AS ").append(bqType(out.type())).append(")");
