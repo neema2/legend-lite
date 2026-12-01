@@ -274,6 +274,15 @@ class ShrinkOnlyTest(unittest.TestCase):
         self.assertEqual([], shrink_only.watched_shrinks(base, noted, SINCE))
         self.assertEqual([], shrink_only.watched_shrinks(None, head, SINCE))
 
+    def test_a_pin_listed_where_its_file_moved_is_not_dropped(self):
+        # 2026-12-01, step 9's guard files moved to compatibility/test-runner: the same pin at its file's new path
+        base = 'WATCHED = {\n    "a/X.java": ["ONE"],\n}\nGROW_ONLY = {}\n'
+        head = 'WATCHED = {\n    "b/X.java": ["ONE"],\n}\nGROW_ONLY = {}\n'
+        self.assertEqual(1, len(shrink_only.watched_shrinks(base, head, SINCE)))
+        self.assertEqual([], shrink_only.watched_shrinks(base, head, SINCE, renamed={"a/X.java": "b/X.java"}))
+        # another path is no rename of it
+        self.assertEqual(1, len(shrink_only.watched_shrinks(base, head, SINCE, renamed={"a/X.java": "c/X.java"})))
+
     def test_this_scripts_own_lists_are_read(self):
         with open(os.path.realpath(shrink_only.__file__), encoding="utf-8") as f:
             lists = shrink_only.watched_lists(f.read())
@@ -590,6 +599,25 @@ class HistoryTest(unittest.TestCase):
             self.assertEqual(1, shrink_only.main(["--repo", self.repo, "--base", "main~1", "--head", "change"]))
         finally:
             shrink_only.WATCHED, shrink_only.GROW_ONLY = saved
+
+    def test_a_watched_file_moved_is_read_at_its_new_path(self):
+        # 2026-12-01, step 9: the merge-base's list names the old path and the change moved the file; git's rename
+        # detection finds it, so it is read there -- a pin raised in it without a note is still named, and a file gone
+        # with no rename found still fails
+        git(self.repo, "checkout", "-q", "change")
+        moved = PATH.replace("core/src/test", "compatibility/test-runner/src/test")
+        os.makedirs(os.path.dirname(os.path.join(self.repo, moved)), exist_ok=True)
+        git(self.repo, "mv", PATH, moved)
+        git(self.repo, "commit", "-q", "-m", "moved", date="2026-11-14")
+        self.assertEqual(0, self.main_on(["SIZES"], "--base", "main~1", "--head", "change"))
+        with open(os.path.join(self.repo, moved), encoding="utf-8") as f:
+            text = f.read()
+        self.write(moved, text.replace('"y/Small.java", 3', '"y/Small.java", 9'))
+        git(self.repo, "commit", "-q", "-am", "raised", date="2026-11-15")
+        self.assertEqual(1, self.main_on(["SIZES"], "--base", "main~1", "--head", "change"))
+        git(self.repo, "rm", "-q", moved)
+        git(self.repo, "commit", "-q", "-m", "gone", date="2026-11-16")
+        self.assertEqual(1, self.main_on(["SIZES"], "--base", "main~1", "--head", "change"))
 
     def test_an_absent_path_is_absent_and_a_bad_revision_exits_2(self):
         read = shrink_only.reader(self.repo, "main")
