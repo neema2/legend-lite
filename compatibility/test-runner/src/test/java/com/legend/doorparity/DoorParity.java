@@ -23,8 +23,11 @@ import java.util.Set;
 import java.util.TreeSet;
 
 /**
- * THE PROOF THAT A COMPATIBILITY DOOR WRITES NO PRESENTATION SQL (A10 of step 8, part B, round 1; the user, 2026-11-30:
- * "Is there some helpful/useful guard we can have after A to prove no presentation sql?", then "yes A10 in round 1").
+ * A COMPATIBILITY DOOR'S PLANS COMPARED WITH THE PRODUCT'S (A10 of step 8, part B, round 1; the user, 2026-11-30: "Is
+ * there some helpful/useful guard we can have after A to prove no presentation sql?", then "yes A10 in round 1"): every
+ * door-versus-product plan difference attributed to a named part of the door's style and pinned. Not a proof that the
+ * door writes no presentation SQL: the unexplained differences are findings (BURNDOWN's A10), and its gaps are named
+ * there (a facet's SQL compared door to door where the product refuses; a second leak through a part already named).
  * Planning only, no database: a test body as the door admits it is planned in the door's style and in the product's,
  * and the two test plans are compared WHOLE -- every field of the plan's JSON, its statements, its loads (their SQL,
  * their prepares, a delivery's statements and seed rows), each slot's binding, a constant node's cells -- but the
@@ -48,7 +51,8 @@ import java.util.TreeSet;
  * Otherwise each part whose product answer alone moves the door's plan is named, and the body is FEWER (the door's
  * statements are each one the product's sends, in order: the door writes no SQL of its own and does the rest in Java)
  * or UNEXPLAINED (a finding: SQL the door's style writes that its edition does not name). The parts named are held
- * with the body, so a further leak in a held body moves its pin.
+ * with the body, so a leak through a part NOT named yet moves its pin; a second leak through a part already named does
+ * not (the pins hold the part's name, not its SQL: a gap, BURNDOWN's A10).
  *
  * <p>The observers wrap the door's style; a wrapped style is not the edge's by identity ({@code PureText.isEdgeStyle}),
  * so each body's observed plan is checked to be the door's own, and a body whose observation moved it is reported as

@@ -18,15 +18,15 @@ import java.util.TreeSet;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * THE PINS OF {@link DoorParity}'S PROOF: a file per suite and database. Its lines: a dated justification, the
+ * THE PINS OF {@link DoorParity}'S COMPARISON: a file per suite and database. Its lines: a dated justification, the
  * verdicts' counts, then one line per body that is neither IDENTICAL nor refused (its test, verdict and the parts or
  * rows that account for it), sorted. What is HELD:
  * <ul>
  *   <li>every body that is FEWER, STAMPS, UNEXPLAINED or OBSERVER_MOVED, WITH the parts named: a new one fails, one
- *       that went away fails, and a held body whose parts change fails (a further leak in a body already held moves
- *       its pin);</li>
- *   <li>the refusals' counts as ceilings: DOOR_REFUSES and PRODUCT_REFUSES may not grow (the proof's coverage cannot
- *       shrink in silence), and a shrink re-pins.</li>
+ *       that went away fails, and a held body whose parts change fails (a leak through a part not yet named in a body
+ *       already held moves its pin; a second leak through a part already named does not: a gap, BURNDOWN's A10);</li>
+ *   <li>the refusals' counts, exactly: DOOR_REFUSES and PRODUCT_REFUSES may not grow (the comparison's coverage
+ *       cannot shrink in silence), and a shrink re-pins.</li>
  * </ul>
  * EXPLAINED bodies and their rows are recorded, for the reader. Beside the pins the updater writes the findings
  * ({@code <pins>.findings.txt}): each held body's parts and where its two plans first differ, and every refusal grouped

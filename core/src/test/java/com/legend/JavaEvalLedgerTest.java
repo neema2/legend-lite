@@ -1247,7 +1247,7 @@ class JavaEvalLedgerTest {
                             // B8a, 2026-11-30; the user that day: "put JSON and helper reach first in B"): the print
                             // rule's item 4 for legend-pure's JSON functions -- a closed list (parseJSON, a cast to a
                             // kind, a member by a written key, every member, a member's value, an array's elements, a
-                            // string's text, toOne, toCompactJSONString), each legend-pure's own Java for it (read in
+                            // string's text, toOne, toCompactJSONString, size), each legend-pure's own Java for it (read in
                             // the pinned sources: json-simple's HashMap order and number tokens, json.pure's compact
                             // text), applied to the JSON the edge's printer wrote from the side's typed rows -- upstream's
                             // text, which no database holds. Like PrintTail.java, it computes only over that text (a
