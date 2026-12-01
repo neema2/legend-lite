@@ -132,28 +132,26 @@ public final class PureTestRunner implements AutoCloseable {
     public PureTestRunner(ModelContext ctx, String runtimeFqn, Sessions sessions,
             List<String> sharedSetups, Map<String, List<String>> setupsByPackage, TestObserver observer,
             ExecuteOptions judging) {
-        this(ctx, runtimeFqn, null, sessions, sharedSetups, setupsByPackage, observer, judging);
+        this(ctx, runtimeFqn, sessions, sharedSetups, setupsByPackage, observer, judging, null);
     }
 
     /**
      * A runner over a model whose catalog rows are PRELOADED (the corpus's, 2026-12-01;
-     * docs/records/corpus-catalog-preload-2026-12-01.md): its model and runtime are the preload's own, so its bodies are
-     * planned against the model that was loaded, on the runtime whose catalog holds it, and every body's options say
-     * so ({@link ExecuteOptions#withPreloadedCatalog}): no body registers the model's rows again.
+     * docs/records/corpus-catalog-preload-2026-12-01.md): every body's options say so
+     * ({@link ExecuteOptions#withPreloadedCatalog}), so no body registers the model's rows again; a body whose model is
+     * not the preloaded one is refused by name where it is planned.
      *
      * @param preloaded the test door's proof of the preload ({@code TestExecution.preloadCatalog})
      */
-    public PureTestRunner(com.legend.testdoor.PreloadedCatalog preloaded, Sessions sessions,
-            List<String> sharedSetups, Map<String, List<String>> setupsByPackage, TestObserver observer,
-            ExecuteOptions judging) {
-        this(preloaded.model(), preloaded.runtimeFqn(), preloaded, sessions, sharedSetups, setupsByPackage, observer,
-                judging);
+    public PureTestRunner(ModelContext ctx, String runtimeFqn, com.legend.testexec.PreloadedCatalog preloaded,
+            Sessions sessions, List<String> sharedSetups, Map<String, List<String>> setupsByPackage,
+            TestObserver observer, ExecuteOptions judging) {
+        this(ctx, runtimeFqn, sessions, sharedSetups, setupsByPackage, observer, judging, preloaded);
     }
 
-    private PureTestRunner(ModelContext ctx, String runtimeFqn,
-            com.legend.testdoor.@com.legend.base.Nullable PreloadedCatalog preloaded, Sessions sessions,
+    private PureTestRunner(ModelContext ctx, String runtimeFqn, Sessions sessions,
             List<String> sharedSetups, Map<String, List<String>> setupsByPackage, TestObserver observer,
-            ExecuteOptions judging) {
+            ExecuteOptions judging, com.legend.testexec.@com.legend.base.Nullable PreloadedCatalog preloaded) {
         this.ctx = ctx;
         this.runtimeFqn = runtimeFqn;
         this.preloaded = preloaded;
@@ -167,7 +165,7 @@ public final class PureTestRunner implements AutoCloseable {
     private final ExecuteOptions judging;
 
     /** The proof that the model's catalog rows are preloaded, or null: each body registers them in its run's turn. */
-    private final com.legend.testdoor.@com.legend.base.Nullable PreloadedCatalog preloaded;
+    private final com.legend.testexec.@com.legend.base.Nullable PreloadedCatalog preloaded;
 
     /** {@code options} as this runner's bodies are planned: over its preloaded catalog where it has one. */
     private ExecuteOptions overCatalog(ExecuteOptions options) {

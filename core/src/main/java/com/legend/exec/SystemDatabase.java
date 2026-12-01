@@ -85,13 +85,9 @@ public final class SystemDatabase {
      * the rows inserted in the turn's transaction, committed, the turn ended -- a failure commits nothing and leaves the
      * catalog unpreloaded. One model a process: the same model's preload again sends nothing; another model's is refused
      * by name (its rows would sit beside the first's, and each model's {@code Class.all()} would list the other's). The
-     * run path is untouched: a run's turn reads the catalog as it is and rolls back only its own. Null, a model that
-     * adds no row to the platform's: nothing to preload.
+     * run path is untouched: a run's turn reads the catalog as it is and rolls back only its own.
      */
-    public static void preload(com.legend.executionplan.ExecutionPlan.@com.legend.base.Nullable Load registration) {
-        if (registration == null) {
-            return;
-        }
+    public static void preload(com.legend.executionplan.ExecutionPlan.Load registration) {
         if (registration.cadence() != com.legend.executionplan.ExecutionPlan.Load.Cadence.PER_TRANSACTION
                 || !(registration.target().database() instanceof com.legend.executionplan.ExecutionPlan.Database.System)) {
             throw new IllegalArgumentException("a catalog preload is a model's registration on the process's catalog"

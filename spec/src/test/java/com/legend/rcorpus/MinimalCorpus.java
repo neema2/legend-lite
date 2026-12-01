@@ -345,7 +345,7 @@ public final class MinimalCorpus {
         // the corpus is ONE model every body reads: its catalog rows committed once, before any body, and every body
         // planned over them -- none registers them again (2026-12-01, docs/records/corpus-catalog-preload-2026-12-01.md;
         // until then each body that read the catalog inserted the model's 8 MB of rows and rolled them back)
-        runner = new PureTestRunner(com.legend.testdoor.TestExecution.preloadCatalog(ctx, RUNTIME),
+        runner = new PureTestRunner(ctx, RUNTIME, com.legend.testdoor.TestExecution.preloadCatalog(ctx, RUNTIME),
                 MinimalCorpus::openWorkspace, sharedSetups,
                 discovery.setupsByPackage(), new CorpusObserver(),
                 // the judge mode alone: the style is the audience's (B3 step 2b, 2026-11-24 -- a style set here was

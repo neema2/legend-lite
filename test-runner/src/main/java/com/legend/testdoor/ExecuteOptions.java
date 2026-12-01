@@ -76,12 +76,12 @@ public record ExecuteOptions(PlanningOptions planning, com.legend.executionplan.
         return new ExecuteOptions(planning.withStyle(style), stores);
     }
 
-    /** These options over a catalog that holds the body's model already ({@code preloaded}, the proof only the test
-     *  door's preload makes; the corpus's, 2026-12-01): the body's program places no registration of the model's rows,
-     *  which its catalog steps read where the preload committed them. */
-    public ExecuteOptions withPreloadedCatalog(PreloadedCatalog preloaded) {
-        java.util.Objects.requireNonNull(preloaded, "preloaded: the test door's preload makes it");
-        return new ExecuteOptions(planning.withCatalogPreloaded(), stores);
+    /** These options over a catalog that holds a model already ({@code preloaded}, the proof only the test door's
+     *  preload makes; the corpus's, 2026-12-01): a body of that model places no registration of its rows, which its
+     *  catalog steps read where the preload committed them; a body of another model is refused by name
+     *  ({@code TestPlanner.plan}). */
+    public ExecuteOptions withPreloadedCatalog(com.legend.testexec.PreloadedCatalog preloaded) {
+        return new ExecuteOptions(planning.withCatalogPreloaded(preloaded.registration()), stores);
     }
 
     /** The raw-SQL ledger this execution appends to (Phase 2b) and the data stores its loads resolve through

@@ -47,6 +47,15 @@ public final class TestRunner {
      * caller's own session, {@code SessionSource.given}, is a view: closing it closes nothing). The test door's
      * {@code runProgram}: no fixture is provided between the body's plan and its run.
      */
+    /** THE CORPUS'S PRELOAD, RUN (2026-12-01; docs/records/corpus-catalog-preload-2026-12-01.md): {@code registration}
+     *  -- a model's own catalog rows, as the test planner planned them ({@code TestPlanner.catalogRegistration}) --
+     *  committed once in the process's catalog by exec ({@code SystemDatabase.preload}), and the proof that it was
+     *  ({@link PreloadedCatalog}), made only here, after the commit. */
+    public static PreloadedCatalog preload(com.legend.executionplan.ExecutionPlan.Load registration) {
+        com.legend.exec.SystemDatabase.preload(registration);
+        return new PreloadedCatalog(registration.identity());
+    }
+
     public static void runOpening(TestPlan plan, com.legend.exec.SessionSource sessions,
             com.legend.executionplan.DataStores stores, Edge edge,
             @Nullable AssertListener callers, EdgeRun edgeRun, @Nullable Output answer,

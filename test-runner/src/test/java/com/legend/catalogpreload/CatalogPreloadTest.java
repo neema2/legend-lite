@@ -11,9 +11,9 @@ import com.legend.testbackend.StorelessRuntime;
 import com.legend.testbackend.TestBackends;
 import com.legend.testbackend.TestSessions;
 import com.legend.testdoor.ExecuteOptions;
-import com.legend.testdoor.PreloadedCatalog;
 import com.legend.testdoor.TestExecution;
 import com.legend.testexec.NoEdgeRun;
+import com.legend.testexec.PreloadedCatalog;
 import com.legend.testexecutionplan.TestPlan;
 import com.legend.testexecutionplan.TestPlanJson;
 import org.junit.jupiter.api.Test;
@@ -30,7 +30,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * commits that model's catalog rows once ({@code TestExecution.preloadCatalog}), and every body planned with the proof it
  * returns places no registration of them -- its plan carries no rows and its run sends the catalog nothing, its reads
  * finding the rows where the preload put them. Every other path is loud: a body of the same model planned without the
- * proof registers the rows again, and the catalog's keys refuse them; a second model's preload is refused by name.
+ * proof registers the rows again, and the catalog's keys refuse them; a body of another model planned with the proof is
+ * refused where it is planned; a second model's preload is refused by name.
  *
  * <p>The preload is the PROCESS's (one model a process, as the corpus runs), so the whole story is one test, in order, in
  * a package of its own: this class's JVM is its alone ({@code runner_tests_catalogpreload}), and no other test sees the
@@ -93,8 +94,14 @@ class CatalogPreloadTest {
                 "refused by the catalog's keys: " + refused.getMessage());
         assertEquals(0, registrationsSent(person, over), "the catalog as the preload left it");
 
-        // 4. another model's preload in the process is refused by name: its rows would sit beside the first's
+        // 4. a body of ANOTHER model planned with the proof is refused where it is planned: it would read the preloaded
+        //    model's rows as its own
         var trade = Compiler.compileModel(StorelessRuntime.with(TRADE, Databases.PLATFORM));
+        IllegalStateException another = assertThrows(IllegalStateException.class,
+                () -> plan(trade, counts(1, "Trade"), over));
+        assertTrue(another.getMessage().contains("preload of another model"), another.getMessage());
+
+        // 5. another model's preload in the process is refused by name: its rows would sit beside the first's
         IllegalStateException second = assertThrows(IllegalStateException.class,
                 () -> TestExecution.preloadCatalog(trade, StorelessRuntime.RUNTIME));
         assertTrue(second.getMessage().contains("one model a process"), second.getMessage());
