@@ -392,6 +392,20 @@ final class Scalars {
             // (Part-1 fix — pure's BigDecimal lane raises)
             RULES.put(f, (StyledRule) DecimalKindRules::divide);
         }
+        // SPIKE 3 (2026-12-01): legend-engine's cast that can never succeed: Pure's raise outside a store query, the
+        // value itself inside one (legend-engine's processCast of a scalar)
+        for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_IMPOSSIBLE_CAST_IN_PLACE) {
+            RULES.put(f, (n, args) -> n.outsideStore()
+                    ? SqlExpr.Call.of(SqlFn.ERROR, new SqlExpr.RaiseText(com.legend.sql.RaiseKind.CAST_IMPOSSIBLE,
+                            List.of(new SqlExpr.StringLit(n.args().get(0).info().type().typeName()),
+                                    new SqlExpr.StringLit(n.info().type().typeName()))))
+                    : args.get(0));
+        }
+        // SPIKE 2 (2026-12-01): legend-engine's divide, the type-checker's choice in the engine edition: divide's own
+        // rule, whose zero-divisor check reads the function and the planner's mark (guarded)
+        for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_DIVIDE_IN_PLACE) {
+            RULES.put(f, (StyledRule) DecimalKindRules::divide);
+        }
         family(SqlFn.MOD, Pure.AT_MATH_MOD);
         // rem(a, 0): real pure raises 'Cannot divide 5 by zero'
         for (com.legend.model.FunctionId f : Pure.AT_MATH_REM) {
@@ -2725,8 +2739,18 @@ final class Scalars {
      *  {@code LoweringForms.raise}, which knew the kind and not the call): a check the audience does not write is the
      *  operation alone, the database's own error passing through. {@code n}: the call the check belongs to. */
     static SqlExpr guarded(TypedNativeCall n, SqlExpr cond, SqlExpr.RaiseText msg, SqlExpr value, Styled styled) {
+        // SPIKE 2 (2026-12-01): legend-engine's own function, which the type-checker chose in the engine edition, writes
+        // no check where it runs inside a store query (the database's own answer), and Pure's outside one: read from
+        // the function and the planner's mark, never from who is asking
+        if (n != null && ENGINES_UNCHECKED_INSIDE.contains(n.callee().id())) {
+            return n.outsideStore() ? guarded(cond, msg, value) : value;
+        }
         return styled.edition().checks(msg.kind(), n) ? guarded(cond, msg, value) : value;
     }
+
+    /** SPIKE 2: legend-engine's own functions whose checks are the database's inside a store query. */
+    private static final java.util.Set<com.legend.model.FunctionId> ENGINES_UNCHECKED_INSIDE =
+            java.util.Set.copyOf(Pure.AT_LEGEND_LITE_DIVIDE_IN_PLACE);
 
     /** {@code CASE WHEN cond THEN error(msg) ELSE value END} — a DATABASE-raised guard. */
     static SqlExpr guarded(SqlExpr cond, SqlExpr.RaiseText msg, SqlExpr value) {
