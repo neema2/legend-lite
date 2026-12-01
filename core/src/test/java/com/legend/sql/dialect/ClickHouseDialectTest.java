@@ -261,4 +261,15 @@ class ClickHouseDialectTest {
                 town = head.indexOf("AS \"town\"");
         assertTrue(id >= 0 && id < xs && xs < x && x < town, sql);
     }
+
+    /** A NaN's text is {@code NaN} whatever sign its bits carry: {@code printf} writes 0/0 as {@code -nan} on x86, and
+     *  the text replaces {@code -?nan} (step 8's G1, measured on the lane 2026-12-01: until then {@code -NaN}). */
+    @Test
+    void aNansTextCarriesNoSign() {
+        String sql = render(select(table("t", "t", "x", SqlType.Scalar.DOUBLE), null, com.legend.sql.SqlExpr.Call.of(
+                com.legend.sql.SqlFn.FLOAT_TO_TEXT, SqlExpr.Column.of("t", "x", SqlType.Scalar.DOUBLE, true,
+                        OutputCol.Origin.PHYSICAL))));
+        assertTrue(sql.contains("replaceRegexpAll(") && sql.contains(", '-?nan', 'NaN')"), sql);
+        assertFalse(sql.contains(", 'nan', 'NaN')"), sql);
+    }
 }

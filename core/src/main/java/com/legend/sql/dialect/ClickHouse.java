@@ -3479,12 +3479,15 @@ public class ClickHouse extends AnsiSqlRenderer {
         return label == com.legend.sql.SqlType.Scalar.JSON && wire.equals("VARCHAR");
     }
 
-    /** {@inheritDoc} {@code printf}'s six decimals, trimmed by the standard's trailing trim; its {@code nan} and {@code inf} by Pure's names (measured on 25.8, 2026-11-15). */
+    /** {@inheritDoc} {@code printf}'s six decimals, trimmed by the standard's trailing trim; its {@code nan} and {@code inf} by Pure's names (measured on 25.8, 2026-11-15).
+     *  A NaN has no sign in Pure, but {@code printf} writes the one its bits carry, and 0/0 sets it on x86: {@code -nan}
+     *  and {@code nan} are both {@code NaN}, as DuckDB's (step 8's G1, measured on the lane 2026-12-01: 0.0/0.0's
+     *  text and {@code format}'s {@code %f} of it answered {@code -NaN}). */
     @Override
     @SpellingArm
     protected SqlWriter floatToText(SqlWriter writer, SqlExpr x) {
-        writer.append("replaceAll(replaceAll(");
+        writer.append("replaceAll(replaceRegexpAll(");
         trimmedSixStandard(writer, w -> w.append("printf('%.6f', ").expr(asDouble(x), 0).append(")"));
-        return writer.append(", 'nan', 'NaN'), 'inf', 'Infinity')");
+        return writer.append(", '-?nan', 'NaN'), 'inf', 'Infinity')");
     }
 }
