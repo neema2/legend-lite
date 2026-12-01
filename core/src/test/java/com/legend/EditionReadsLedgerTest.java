@@ -141,6 +141,10 @@ class EditionReadsLedgerTest {
             Map.entry("planner.PlanEnv -> planner.Edition.rowsByDatabase", 1),
             Map.entry("planner.PlanEnv -> planner.Edition.table", 2),
             Map.entry("planner.PlanEnv -> planner.Edition.typedIn", 1),
+            // + 2026-12-01 (E-2, the independent review's should-fix): the typed query's edition, read by the same
+            // check against the style's (PlanEnv.refuseAnothersEdition), counted since SpecCompiler.edition is a
+            // carrier member; it goes with the check, E-9
+            Map.entry("planner.PlanEnv -> compiler.spec.SpecCompiler.edition", 1),
             Map.entry("planner.PlanEnv -> planner.LiteEdition.INSTANCE", 1),
             Map.entry("planner.PlanMaker -> database.PlanStyle.PRODUCT", 3),
             Map.entry("planner.PlanMaker -> database.PlanStyle.dialect", 1),
