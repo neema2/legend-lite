@@ -64,13 +64,28 @@ class CoreContractLedgerTest {
     /** Count 9: the core's members the test runner and compatibility call directly. Measured 2026-11-30 (step 9's S11
      *  head, the collector moved, the server's query log added): 1,325 -- the count 9 research's estimate, about 1,290
      *  with compatibility counted. The finish: the core's named entries alone (the public-API proposal,
-     *  docs/records/step-9-homework/contract-research-2026-11-30/core-public-api-proposal.md: about 360). */
-    static final int CONTRACT_MEMBERS = 1325;
+     *  docs/records/step-9-homework/contract-research-2026-11-30/core-public-api-proposal.md: about 360).
+     *  1,325 -> 1,361 (2026-12-01, the merge of step 9 into part B, re-measured on the merged tree, none gone): step 8's
+     *  part B, B8, whose compatibility code reaches the core where step 9 had moved it -- the JSON walk's steps and
+     *  answers (edge.JsonWalk: its nine step records, Kind, Envelope, Answers, answers, answersText, answersACount,
+     *  applied, readsTheResult; 24 members), a printed side's walk and envelope (PrintedRelations.Side#walk,
+     *  #envelope), its print form (PureRelationTextWriter.Form#ENGINE_RESULT) and the door's spine (PrintedRelations
+     *  #spineLets), read by compat.PrintedSides, compat.UpstreamPrints and compat.EdgeCodec (28 in all); and the door
+     *  reading through a test's helpers and running legend-engine's query as written (compat.UpstreamPrints:
+     *  UserCallInliner#inlineBody(List, Integer), ExecuteChainAssembly#prepareLegendQuery and Prepared#lam,
+     *  NativeFn.Handle#fqn, and the protocol nodes it builds, AppliedProperty, KeyExpression, NewInstance and its
+     *  KeyBinding; 8). A rise of a shrink-only pin, moved on the user's word (2026-12-01: "You can move the contract
+     *  count yes"): part B's reaches were written before the contract was pinned (step 9 landed first), and each goes
+     *  through an entry of the core's named contract when it is made (the public-API proposal above). */
+    static final int CONTRACT_MEMBERS = 1361;
 
     /** Count 5's public face: the core's test-only units the test runner and compatibility call directly. Measured
      *  2026-11-30, as above: 240 (of 442 test-only units in all: the count 5 research's 769, less the collector's and
-     *  the //base and //json libraries'). The finish: zero, or each on the core's named contract list. */
-    static final int TEST_ONLY_DOORS = 240;
+     *  the //base and //json libraries'). The finish: zero, or each on the core's named contract list.
+     *  240 -> 238 (2026-12-01, the merge of step 9 into part B, re-measured on the merged tree; a shrink): Lets#bare and
+     *  ResultSink#needsAPlan (with ProgramRunner.Through#needsAPlan behind it: 442 -> 439 units in all) are no longer
+     *  test-only -- part B's items 8 and 9 (B11) reach them from the server's pure/v1 execute, a shipped surface. */
+    static final int TEST_ONLY_DOORS = 238;
 
     static final Set<String> MACHINERY_PACKAGES = Set.of("com.legend.testplan", "com.legend.testexec",
             "com.legend.testexecutionplan", "com.legend.test", "com.legend.testdoor", "com.legend.probe");

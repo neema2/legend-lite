@@ -64,7 +64,8 @@ public final class HostAnswers {
                         + "jsonPlan's");
             }
             if (!shape.value().equals("RELATION")) {
-                throw new IllegalArgumentException("ARROW_IPC answers a relation query; a graph fetch is answered in JSON");
+                throw new IllegalArgumentException("ARROW_IPC answers a relation query; a graph fetch and a value are"
+                        + " answered in JSON");
             }
             if (!(planned.has("columns") && planned.get("columns") instanceof Json.Arr names
                     && planned.has("activities") && planned.get("activities") instanceof Json.Arr activities
@@ -95,14 +96,51 @@ public final class HostAnswers {
                 Map.of("x-legend-response-format", "FormatNotSet"));
     }
 
-    /** The refusal of a value's answer (a scalar, a collection), whose serialization by the engine is unprobed. */
-    private static com.legend.error.NotImplementedException unprobed(com.legend.TypedQuery query) {
-        return new com.legend.error.NotImplementedException(unprobedMessage(query));
+    /** The refusal of a value's answer (a scalar, a collection) under ARROW_IPC, whose serialization by the engine is
+     *  unasked; the default JSON answers it (step 8's part B, item 8, 2026-11-30: until then the JSON refused it too). */
+    private static com.legend.error.NotImplementedException arrowUnprobed(com.legend.TypedQuery query) {
+        return new com.legend.error.NotImplementedException("execute: a "
+                + com.legend.plan.ResultShape.of(query.resultType())
+                + " result's ARROW_IPC serialization is unprobed (it is answered in the default JSON)");
     }
 
-    private static String unprobedMessage(com.legend.TypedQuery query) {
-        return "execute: a " + com.legend.plan.ResultShape.of(query.resultType()) + " result's serialization is unprobed";
+    /**
+     * A VALUE'S ANSWER as legend-engine's {@code dataTypeBuilder} spells it (step 8's part B, items 8 and 9,
+     * 2026-11-30; {@link PureV1Writer.ValueAnswer}): the query's result shape, and its element's type -- the plan root's
+     * {@code DataTypeResultType}, a primitive's short name (ASKED of legend-engine 4.145.0 on H2 and DuckDB: the pure/v1
+     * net's {@code value} requests, {@code Integer}, {@code String}, {@code Boolean}, {@code Float}, {@code DateTime}) --
+     * or, for any other element (a class instance, an enumeration, a structure, a variant), a refusal by name: what
+     * legend-engine answers for those has not been asked.
+     */
+    private static PureV1Writer.ValueAnswer valueAnswer(com.legend.TypedQuery query) {
+        com.legend.plan.ResultShape shape = com.legend.plan.ResultShape.of(query.resultType());
+        if (shape != com.legend.plan.ResultShape.SCALAR && shape != com.legend.plan.ResultShape.COLLECTION) {
+            // a relation's or a graph fetch's facts: no value's answer is written from them
+            return new PureV1Writer.ValueAnswer(shape.name(), null, "execute: a " + shape + " result is no value");
+        }
+        com.legend.compiler.element.type.Type element =
+                com.legend.plan.ResultShape.valueInfo(query.resultType()).type();
+        // a store-precision Decimal (a DECIMAL(p, s) column's) is spelled Decimal, as the TDS builder spells it
+        if (element instanceof com.legend.compiler.element.type.Type.Primitive
+                || element instanceof com.legend.compiler.element.type.Type.PrecisionDecimal) {
+            String type = com.legend.plan.PureSpelling.typePath(element);
+            if (VALUE_TYPES.contains(type)) {
+                return new PureV1Writer.ValueAnswer(shape.name(), type, null);
+            }
+        }
+        return new PureV1Writer.ValueAnswer(shape.name(), null, "execute: a " + shape + " result of "
+                + com.legend.plan.PureSpelling.typePath(element) + ": legend-engine's answer of it is unprobed");
     }
+
+    /** The element types a value's answer spells, as the engine's {@code dataTypeBuilder} names them: the primitives
+     *  its relational result writes (the TDS builder's, {@code UpstreamRelationType.relationalSpelling}). ASKED as a
+     *  value's builder type of legend-engine 4.145.0 (slice R's oracle, the pure/v1 net's {@code value.*} requests):
+     *  {@code Integer}, {@code String}, {@code Boolean}, {@code Float}, {@code DateTime}. The rest -- {@code Decimal},
+     *  {@code Number}, {@code StrictDate}, {@code Date} -- follow the rule READ in its source: the builder's type is
+     *  the plan root's data type ({@code DataTypeBuilder}: {@code node.getDataTypeResultType()},
+     *  {@code ExecutionNode.java}:118-121), the primitive's name as its protocol writes it. */
+    private static final java.util.Set<String> VALUE_TYPES = java.util.Set.of("Integer", "Float", "Decimal", "Number",
+            "String", "Boolean", "StrictDate", "DateTime", "Date");
 
     /**
      * What the engine's envelope knows of {@code query}, read from it before the run as data
@@ -117,7 +155,7 @@ public final class HostAnswers {
             declared.put(c.name(), columnType(c.type()));
         }
         return new PureV1Writer.Facts(declared, PRIMITIVES,
-                com.legend.compiler.element.type.Type.RelationType.PIVOT_SEPARATOR, unprobedMessage(query));
+                com.legend.compiler.element.type.Type.RelationType.PIVOT_SEPARATOR, valueAnswer(query));
     }
 
     /** Each primitive's builder spelling, by the plan's short name of it (the type a dynamic pivot's generated column
@@ -221,11 +259,12 @@ public final class HostAnswers {
                         + " query's plan does not run as its text: " + refused + "; legend-lite's server runs it");
             }
             if (plan.shape() != com.legend.plan.ResultShape.TABULAR && plan.shape() != com.legend.plan.ResultShape.GRAPH) {
-                throw unprobed(hosted.query());
+                throw arrowUnprobed(hosted.query());
             }
             if (plan.shape() == com.legend.plan.ResultShape.GRAPH) {
                 // upstream's Arrow answer is a relational result's (RelationalResultToArrowIPCSerializer)
-                throw new IllegalArgumentException("ARROW_IPC answers a relation query; a graph fetch is answered in JSON");
+                throw new IllegalArgumentException("ARROW_IPC answers a relation query; a graph fetch and a value are"
+                        + " answered in JSON");
             }
             Map<String, Object> metadata = new LinkedHashMap<>();
             metadata.put("legend.builder", Json.toCompact(tdsBuilder(plan)));
@@ -254,10 +293,12 @@ public final class HostAnswers {
      * Python's engine; docs/ONE_PLATFORM_PROGRAM_2026_10_12.md C1): the {@code ExecuteInput} read, bound and planned
      * as {@code com.legend.edge.PureV1Routes#execute} plans it -- as typed rows -- and answered with what {@link #jsonAnswer} needs to write the
      * answer the server writes from the host's rows: {@code run}, the one statement to run (also {@code sql}); the
-     * answer's {@code shape} ({@code RELATION}, or {@code OBJECTS} for a graph fetch); {@code resultColumns}, the
-     * statement's result columns with their type facts, by which the rows decode; and a relation's envelope (the TDS
-     * builder, the activities and the columns' names as the JSON answer writes them), or a graph fetch's builder
-     * {@code {"_type": "json"}}. {@code models} are the only models the host runs, as {@link #arrowPlan}'s. A plan
+     * answer's {@code shape} ({@code RELATION}, {@code VALUE} for a value's elements since step 8's part B, item 8,
+     * 2026-11-30, or {@code OBJECTS} for a graph fetch); {@code resultColumns}, the statement's result columns with
+     * their type facts, by which the rows decode; and a relation's or a value's envelope (the TDS builder or the
+     * {@code dataTypeBuilder}, the activities and the columns' names as the JSON answer writes them), or a graph fetch's
+     * builder {@code {"_type": "json"}}. A query that ends in a print the server's door lifts, and a value the program
+     * wrote (answered with nothing sent), are refused by name: legend-lite's server answers them. {@code models} are the only models the host runs, as {@link #arrowPlan}'s. A plan
      * the host cannot run as one statement of text -- a pivot whose columns the data names (its keys are read first),
      * a program that writes, a statement that binds values -- is refused by name: legend-lite's server runs it. {@code style}: the plan's, as {@link #arrowPlan}'s.
      */
@@ -266,17 +307,25 @@ public final class HostAnswers {
         PureText.requirePureV1(style);
         return answer(500, "COMPILATION", () -> {
             Hosted hosted = hosted(body, models);
+            // a relation's print the door does not lift: refused by name, as the server's execute refuses it
+            String unlifted = PrintedRelations.unliftedPrint(hosted.query());
+            if (unlifted != null) {
+                throw new com.legend.error.NotImplementedException(unlifted);
+            }
+            if (PrintedRelations.lift(hosted.query()) != null) {
+                // a print at the end of the query is taken off by the server's door and printed in Java from the
+                // relation's rows (PureV1Routes.execute; step 8's part B, item 8, 2026-11-30): a host running the
+                // query's own statement would answer another text
+                throw new com.legend.error.NotImplementedException("a host runs one statement, and this query ends in"
+                        + " a print, which the door prints from the relation's rows; legend-lite's server runs it");
+            }
             com.legend.executionplan.ExecutionPlan plan = hosted.query().executionPlan(hosted.runtime(),
                     java.util.Set.of(), style);
-            if (plan.answerShape() == com.legend.executionplan.ExecutionPlan.TdsResult.Shape.VALUE) {
-                // as the server's execute refuses it (Output.Engine): a value's answer is not one the engine was
-                // measured on
-                throw unprobed(hosted.query());
-            }
             if (!(plan.root() instanceof com.legend.executionplan.ExecutionPlan.TdsResult result)) {
                 throw new com.legend.error.NotImplementedException("a host runs one statement, and this query's plan "
                         + "is not one (" + plan.root().getClass().getSimpleName() + ": a pivot whose columns the data "
-                        + "names, or a program that writes); legend-lite's server runs it");
+                        + "names, a program that writes, or a value the program wrote, answered with nothing sent);"
+                        + " legend-lite's server runs it");
             }
             // a data: payload is the plan's own value, which the host binds from the plan carried below (the tenets
             // audit's M3, 2026-11-11); any other value -- a parameter, a key's cell, a file's path -- a host does not bind
@@ -314,8 +363,11 @@ public final class HostAnswers {
             if (result.shape() == com.legend.executionplan.ExecutionPlan.TdsResult.Shape.OBJECTS) {
                 out.put("builder", Map.of("_type", "json"));
             } else {
-                PureV1Writer.Envelope e = PureV1Writer.envelope(
-                        facts(hosted.query()), statement, result.columns());
+                // a relation's envelope, or a value's (step 8's part B, item 8, 2026-11-30: legend-engine's relational
+                // frame of a dataTypeBuilder, as the server's execute writes it)
+                PureV1Writer.Envelope e = result.shape() == com.legend.executionplan.ExecutionPlan.TdsResult.Shape.VALUE
+                        ? PureV1Writer.valueEnvelope(facts(hosted.query()).value(), statement)
+                        : PureV1Writer.envelope(facts(hosted.query()), statement, result.columns());
                 // the host's execution: it keeps no trace of its own, so its id is minted with the plan half it runs,
                 // and the answer the server writes from its rows (jsonAnswer, arrowAnswer) reports the same id
                 java.util.UUID execution = java.util.UUID.randomUUID();
@@ -359,7 +411,7 @@ public final class HostAnswers {
             com.legend.result.ResultSink sink;
             switch (shape.value()) {
                 case "OBJECTS" -> sink = PureV1Writer.objects(out);
-                case "RELATION" -> {
+                case "RELATION", "VALUE" -> {
                     if (!(planned.has("columns") && planned.get("columns") instanceof Json.Arr names
                             && planned.has("activities") && planned.get("activities") instanceof Json.Arr activities)) {
                         throw new IllegalArgumentException("the plan answers no columns or activities: it is not "
@@ -377,8 +429,10 @@ public final class HostAnswers {
                     }
                     PureV1Writer.Envelope envelope = new PureV1Writer.Envelope(
                             Json.toCompact(builder), sql.value(), labels);
-                    // the execution jsonPlan named, its door's id, carried by the plan the host ran
-                    sink = PureV1Writer.relation(out, announced -> envelope, hostExecution(planned));
+                    // the execution jsonPlan named, its door's id, carried by the plan the host ran; a value's
+                    // elements in the same frame (step 8's part B, item 8, 2026-11-30)
+                    sink = shape.value().equals("VALUE") ? PureV1Writer.value(out, envelope, hostExecution(planned))
+                            : PureV1Writer.relation(out, announced -> envelope, hostExecution(planned));
                 }
                 default -> throw new IllegalArgumentException("the plan's shape '" + shape.value()
                         + "' is none jsonPlan answers");

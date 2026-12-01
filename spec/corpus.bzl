@@ -8,7 +8,8 @@ load("//tools/junit:defs.bzl", "junit_test")
 
 _SELECT = ["--select-class=com.legend.rcorpus.MinimalCorpusTest"]
 
-# (no scan order is imitated: the corpus lanes compare the database's own order, and a test that depends on an order
+# (no scan order is imitated beyond the assert boundary's (register S14): the corpus lanes compare the database's own
+# order, and a test that depends on an order
 # its query does not define fails, a row of the lane's fail roster; the imitation of H2's scan order, its build flag
 # and its engine-order register were deleted 2026-11-30, part B's B9 -- the user: "okay lets fail that test - seems
 # like a bad test to depend on without ordering")

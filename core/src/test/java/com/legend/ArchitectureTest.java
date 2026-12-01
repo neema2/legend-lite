@@ -969,15 +969,9 @@ final class ArchitectureTest {
                     + "com.legend.sql.SqlExpr)", "com.legend.edge.EdgePureOnlyTexts com.legend.edge.PureListTexts",
             // (lowering.ReprParts#heldAsInteger left 2026-11-24, B2a's end design audit: since B2a the product prints
             // every Float by one rule, so the integer-held question is the edge's alone, EdgePureOnlyTexts; a shrink)
-            // the styled string entry's parts, asked by the edge's ResultEnvelopes facet (L-B.TypedJsonResult, the
-            // orchestrator's ruling (A) of 2026-11-18, E-Java's ef7ee2b69d: the product hands its own parts -- a
-            // relation's names, types' simple names and cells, the product's toJSON vocabulary, or a class root's objects
-            // -- and the facet writes legend-engine's envelope over them; until then the facet took them as arguments)
-            "lowering.EnvelopeParts#relation()", "com.legend.edge.EngineResultEnvelopes",
-            "lowering.EnvelopeParts#objects()", "com.legend.edge.EngineResultEnvelopes",
-            "lowering.RelationParts#names()", "com.legend.edge.EngineResultEnvelopes",
-            "lowering.RelationParts#typeNames()", "com.legend.edge.EngineResultEnvelopes",
-            "lowering.RelationParts#cells()", "com.legend.edge.EngineResultEnvelopes",
+            // (the styled string entry's parts, lowering.EnvelopeParts and RelationParts, asked by the edge's
+            // ResultEnvelopes facet since 2026-11-18: gone 2026-11-30 with the facet, part B's B8a -- legend-engine's
+            // result JSON is printed at the edge where a test reads it, edge.UpstreamPrints and edge.JsonWalk; a shrink)
             "lowering.ReprParts#dateLiteralText(com.legend.compiler.spec.typed.TypedSpec)",
             "com.legend.edge.EdgePureOnlyTexts",
             "lowering.DateTimeTexts#dateTimeText(com.legend.sql.SqlExpr, java.lang.String)",
@@ -1052,6 +1046,9 @@ final class ArchitectureTest {
             "lowering.NamedRule#ROUND_AS_GIVEN", "com.legend.edge.EngineTable",
             "lowering.NamedRule#SPLIT_PART_AS_GIVEN", "com.legend.edge.EngineTable",
             "lowering.NamedRule#SQL_POSITION", "com.legend.edge.EngineTable",
+            // 2026-11-30, B6 of the edition program's step 8 (the user, 2026-11-29: "the database's own inside a store
+            // query at legend-engine's door, as a row"): trim inside a store query, the database's one-argument TRIM
+            "lowering.NamedRule#TRIM_AS_GIVEN", "com.legend.edge.EngineTable",
             "lowering.NamedRule#SUBSTRING_AS_GIVEN", "com.legend.edge.EngineTable",
             "lowering.NamedRule#SUBSTR_AS_GIVEN", "com.legend.edge.EngineTable",
             "lowering.NamedRule#TEXT_CAST_TO_FLOAT", "com.legend.edge.EngineTable",

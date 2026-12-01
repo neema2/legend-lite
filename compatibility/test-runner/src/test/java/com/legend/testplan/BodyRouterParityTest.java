@@ -1579,15 +1579,18 @@ class BodyRouterParityTest {
         String inline = "let r = meta::pure::router::execute(|x::Firm.all()->" + gf + ", x::M, x::RT.runtimeValue, []);";
         String letBound = "let func = {|x::Firm.all()->" + gf + "}; let r = meta::pure::router::execute($func, x::M,"
                 + " x::RT.runtimeValue, []);";
-        String filtered = "let func = {n: String[1]|x::Firm.all()->filter(f|$f.name == $n)->" + gf + "->from(x::M,"
-                + " x::RT.runtimeValue)}; let r = meta::legend::executeLegendQuery($func, [pair('n', 'Acme')],"
-                + " ^meta::pure::runtime::ExecutionContext(), []);";
-        String qualified = "let func = {s: String[1]|x::Firm.all()->" + tagged + "->from(x::M, x::RT.runtimeValue)};"
-                + " let r = meta::legend::executeLegendQuery($func, [pair('s', '!')],"
-                + " ^meta::pure::runtime::ExecutionContext(), []);";
+        // the corpus's executeLegendQuery as the compatibility door plans it since part B's B8b (2026-11-30): its query,
+        // the pairs bound as lets inside it (ExecuteChainAssembly.prepareLegendQuery), run by execute with the empty
+        // mapping sentinel, the frame read for its value (edge.UpstreamPrints; legend-engine's json builder printed at
+        // the edge). Until then the string entry itself was planned here, its envelope composed in SQL
+        String sentinel = "^meta::pure::mapping::Mapping(name = ''), ^meta::core::runtime::Runtime(), []);";
+        String filtered = "let r = meta::pure::router::execute({|let n = 'Acme'; x::Firm.all()->filter(f|$f.name == $n)->"
+                + gf + "->from(x::M, x::RT.runtimeValue);}, " + sentinel;
+        String qualified = "let r = meta::pure::router::execute({|let s = '!'; x::Firm.all()->" + tagged
+                + "->from(x::M, x::RT.runtimeValue);}, " + sentinel;
         for (var c : List.of(java.util.Map.entry(inline, "$r.values->toOne()"),
-                java.util.Map.entry(letBound, "$r.values->toOne()"), java.util.Map.entry(filtered, "$r"),
-                java.util.Map.entry(qualified, "$r"))) {
+                java.util.Map.entry(letBound, "$r.values->toOne()"), java.util.Map.entry(filtered, "$r.values->toOne()"),
+                java.util.Map.entry(qualified, "$r.values->toOne()"))) {
             // the qualified frame's golden read off an assert's failure (the body answering the frame's value alone is
             // not planned: a serialize leaf over a whole variable)
             String golden = c.getKey() == qualified ? actualOf(backend, ctx, "x::RT", c.getKey(), c.getValue(), FIRM_ROWS)
@@ -1604,6 +1607,39 @@ class BodyRouterParityTest {
                 assertTrue(failed.outcome.startsWith("AssertFailed"), mode + ": " + failed.outcome);
             }
         }
+        // the corpus's executeLegendQuery THROUGH THE DOOR (edge.UpstreamPrints.marked, part B's B8, 2026-11-30): its
+        // query run by the frame above, legend-engine's json builder printed at the edge around the serialize's text and
+        // judged under both judges (the final audit of B8: the two cases above are the frame the door writes, written by
+        // hand; these are the door's own rewrite of the string entry). The golden is read off the door's own failing
+        // assert, as actualOf reads one: a serialize of one object is that object in legend-engine's json builder
+        // ({"values":{"name":"Acme"}}, the corpus's testParametrizedEnumFilter's golden's shape), where the frame's
+        // toOne() read above answers it as a list
+        String filteredEntry = "let func = {n: String[1]|x::Firm.all()->filter(f|$f.name == $n)->" + gf + "->from(x::M,"
+                + " x::RT.runtimeValue)}; let r = meta::legend::executeLegendQuery($func, [pair('n', 'Acme')],"
+                + " ^meta::pure::runtime::ExecutionContext(), []);";
+        String qualifiedEntry = "let func = {s: String[1]|x::Firm.all()->" + tagged + "->from(x::M, x::RT.runtimeValue)};"
+                + " let r = meta::legend::executeLegendQuery($func, [pair('s', '!')],"
+                + " ^meta::pure::runtime::ExecutionContext(), []);";
+        for (var d : List.of(java.util.Map.entry(filteredEntry, "Acme"), java.util.Map.entry(qualifiedEntry, "Acme!"))) {
+            String read = assertParity(backend, ctx, "x::RT", "{| " + d.getKey() + " assertEquals('none', $r);}",
+                    "select count(*) from FIRM", FIRM_ROWS, com.legend.testplan.PlanningOptions.JudgeMode.HOST,
+                    com.legend.compat.UpstreamPrints::marked).outcome;
+            java.util.regex.Matcher actual = java.util.regex.Pattern.compile("actual: \"((?:[^\"\\\\]|\\\\.)*)\"")
+                    .matcher(read);
+            assertTrue(actual.find(), read);
+            String builder = actual.group(1).replace("\\\"", "\"").replace("\\\\", "\\");
+            assertTrue(builder.startsWith("{\"builder\":{\"_type\":\"json\"},\"values\":")
+                    && builder.contains(d.getValue()), "legend-engine's json builder around the value bound: " + builder);
+            for (com.legend.testplan.PlanningOptions.JudgeMode mode : List.of(com.legend.testplan.PlanningOptions.JudgeMode.HOST,
+                    com.legend.testplan.PlanningOptions.JudgeMode.DATABASE)) {
+                Run held = assertParity(backend, ctx, "x::RT", "{| " + d.getKey() + " assertEquals('" + pure(builder)
+                        + "', $r);}", "select count(*) from FIRM", FIRM_ROWS, mode, com.legend.compat.UpstreamPrints::marked);
+                assertEquals("ok", held.outcome, mode + ": " + d.getKey());
+                Run failed = assertParity(backend, ctx, "x::RT", "{| " + d.getKey() + " assertEquals('" + pure(builder)
+                        + "x', $r);}", "select count(*) from FIRM", FIRM_ROWS, mode, com.legend.compat.UpstreamPrints::marked);
+                assertTrue(failed.outcome.startsWith("AssertFailed"), mode + ": " + failed.outcome);
+            }
+        }
         // two frames over ONE lambda with different pairs, each read: upstream reads each frame with its own binding;
         // the walk's frames shared one environment's query lets (`$r1` read '?': the walk's defect, the item's audit
         // F1) -- refused by name by the class rule, the walk that ran it deleted (2026-11-06)
@@ -1614,6 +1650,13 @@ class BodyRouterParityTest {
                 + " ^meta::pure::runtime::ExecutionContext(), []);";
         assertNull(BodyClass.of(typed(ctx, "{| " + twice + " assertEquals('x', $r1); assertEquals('y', $r2);}"),
                 "x::RT", true), "refused by the class rule");
+        // the string entry's text itself, which no door took off: legend-engine's json builder, refused by name on
+        // every door (part B's B8b, 2026-11-30: printed at the edge where a test reads it)
+        Run envelope = run(backend, ctx, "x::RT", "{| let func = {n: String[1]|x::Firm.all()->filter(f|$f.name == $n)->"
+                + gf + "->from(x::M, x::RT.runtimeValue)}; let r = meta::legend::executeLegendQuery($func,"
+                + " [pair('n', 'Acme')], ^meta::pure::runtime::ExecutionContext(), []); assertEquals('x', $r);}",
+                "select count(*) from FIRM", FIRM_ROWS, com.legend.testplan.PlanningOptions.JudgeMode.HOST);
+        assertTrue(envelope.outcome.contains("executeLegendQuery's result is legend-engine's JSON"), envelope.outcome);
         // the PRODUCT's door: a query whose graph tree reads a let -- planned (an unbound variable before this item)
         typed(ctx, "{| let s = '!'; x::Firm.all()->" + tagged + ";}").plan("x::RT");
     }
@@ -2010,9 +2053,18 @@ class BodyRouterParityTest {
      *  and run as one plan. Until 2026-11-06 it ran on the walk too, every boundary compared; the walk is deleted. */
     private static Run assertParity(TestBackend backend, ModelContext ctx, String runtime, String body, String check,
             List<String> setup, com.legend.testplan.PlanningOptions.JudgeMode mode) throws Exception {
-        assertNotNull(BodyClass.of(unreadAsStatements(typed(ctx, body)), runtime, true),
+        return assertParity(backend, ctx, runtime, body, check, setup, mode, java.util.function.UnaryOperator.identity());
+    }
+
+    /** {@link #assertParity(TestBackend, ModelContext, String, String, String, List,
+     *  com.legend.testplan.PlanningOptions.JudgeMode)}, the typed body passed through {@code door} first: a
+     *  compatibility door's rewrite ({@code edge.UpstreamPrints.marked}, part B's B8). */
+    private static Run assertParity(TestBackend backend, ModelContext ctx, String runtime, String body, String check,
+            List<String> setup, com.legend.testplan.PlanningOptions.JudgeMode mode,
+            java.util.function.UnaryOperator<TypedQuery> door) throws Exception {
+        assertNotNull(BodyClass.of(unreadAsStatements(door.apply(typed(ctx, body))), runtime, true),
                 "the body is a moved class's under one judge: " + body);
-        Run moved = run(backend, ctx, runtime, body, check, setup, mode);
+        Run moved = run(backend, ctx, runtime, body, check, setup, mode, door);
         // BOTH plans the body once per judge, each alone (isolated BOTH, 2026-11-17); the edge's style one judge (A4)
         assertMoved(backend, body, moved, judgeFor(body, mode) == com.legend.testplan.PlanningOptions.JudgeMode.BOTH ? 2 : 1,
                 "the router moved the body: " + body + " -> " + moved.outcome);
@@ -2164,6 +2216,12 @@ class BodyRouterParityTest {
 
     private static Run run(TestBackend backend, ModelContext ctx, String runtime, String body,
             String check, List<String> setup, com.legend.testplan.PlanningOptions.JudgeMode mode) throws Exception {
+        return run(backend, ctx, runtime, body, check, setup, mode, java.util.function.UnaryOperator.identity());
+    }
+
+    private static Run run(TestBackend backend, ModelContext ctx, String runtime, String body,
+            String check, List<String> setup, com.legend.testplan.PlanningOptions.JudgeMode mode,
+            java.util.function.UnaryOperator<TypedQuery> door) throws Exception {
         // the session is the database the run's style plans for (the audit's J22, 2026-11-17: H2's settings are the
         // style's): the edge's where the run below is handed the edge's style
         boolean edgeStyle = edgeStyle(body);
@@ -2193,7 +2251,7 @@ class BodyRouterParityTest {
                             : ExecuteOptions.NONE).withJudgeMode(judgeFor(body, mode));
             // (typed under the setting of the door whose style the options plan in, as that door types a body: one
             // typed under one setting and planned in another's style is refused since step 6B's slice 7)
-            TypedQuery q = com.legend.testing.Program.asItsStylesDoorTypes(options).apply(typed(ctx, body));
+            TypedQuery q = door.apply(com.legend.testing.Program.asItsStylesDoorTypes(options).apply(typed(ctx, body)));
             Capture capture = new Capture();
             // every statement the body sends, recorded on the connection it is handed (2026-11-09: the product's
             // process-wide observer is gone)

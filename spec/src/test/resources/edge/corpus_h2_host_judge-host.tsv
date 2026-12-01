@@ -2252,7 +2252,6 @@ meta::relational::tests::mapping::relation::testMixedTemporalMappingWithAllVersi
 meta::relational::tests::mapping::relation::testMultipleEnumerationMappings	0	meta::pure::functions::asserts::assertEquals	PASS
 meta::relational::tests::mapping::relation::testMultipleEnumerationMappingsWithFilter	0	meta::pure::functions::asserts::assertEquals	PASS
 meta::relational::tests::mapping::relation::testNullableSalaryMapping	0	meta::pure::functions::asserts::assertEquals	PASS
-meta::relational::tests::mapping::relation::testRelationStoreAccessorOnView	0	meta::pure::functions::asserts::assert	FAIL	AssertFailed: Assert failed
 meta::relational::tests::mapping::relation::testRfpmLiftMixedConcat	0	meta::pure::functions::asserts::assertEquals	PASS
 meta::relational::tests::mapping::relation::testSimpleMappingQuery	0	meta::pure::functions::asserts::assertEquals	PASS
 meta::relational::tests::mapping::relation::testSimpleMappingQueryWithFilterInProject	0	meta::pure::functions::asserts::assertEquals	FAIL	AssertFailed: expected: "#TDS\\n   name1,name2\\n   David,null\\n   Fabrice,null\\n   John,John\\n   Oliver,Fabrice\\n   Oliver,Oliver\\n#", actual: "#TDS\\n   name1,name2\\n   David,null\\n   Fabrice,Oliver\\n   John,John\\n   Oliver,Oliver\\n#"
@@ -3852,13 +3851,14 @@ meta::relational::tests::query::association::toOne::testTwoAssociationsToOneBran
 meta::relational::tests::query::association::toOne::testTwoAssociationsToOneDeep	0	meta::pure::functions::asserts::assertSize	PASS
 meta::relational::tests::query::association::toOne::testTwoAssociationsToOneDeep	1	meta::pure::functions::asserts::assertEquals	PASS
 meta::relational::tests::query::association::toOne::testTwoAssociationsToOneDeep	2	meta::pure::functions::asserts::assertEquals	PASS
+meta::relational::tests::query::drop::testDropWithVariables	0	meta::pure::functions::asserts::assertEquals	PASS
 meta::relational::tests::query::drop::testSimpleDrop	0	meta::pure::functions::asserts::assertEquals	PASS
 meta::relational::tests::query::drop::testSimpleDrop	1	meta::pure::functions::asserts::assertSize	PASS
 meta::relational::tests::query::drop::testSimpleDrop	2	meta::pure::functions::asserts::assertEquals	PASS
 meta::relational::tests::query::drop::testSimpleDrop	3	meta::pure::functions::asserts::assertSize	PASS
 meta::relational::tests::query::enumPushDown::testPushDownProject	0	meta::pure::functions::asserts::assertSameElements	PASS
 meta::relational::tests::query::enumPushDown::testPushDownProject	1	meta::pure::functions::asserts::assertSize	PASS
-meta::relational::tests::query::enumPushDown::testPushDownProjectWithParameter	0	meta::pure::functions::asserts::assertEquals	FAIL	DataError: Invalid value "g" for parameter {1}; SQL statement: | SELECT CAST(CASE WHEN ((regexp_replace((SELECT CAST(concat('{"builder": ', CAST(JSON_OBJECT('_type': 'tdsBuilder', 'columns': JSON_ARRAY(JSON_OBJECT('name': 'syntype', 'type': 'ProductSynonymType'), JSON_OBJECT('name': 'name', 'type': 'String'))) AS VARCHAR), ', "activities": ', CAST(JSON_ARRAY(JSON_OBJECT('_type': 'relational', 'sql': 'SELECT "t0".TYPE AS "syntype", "t0".NAME AS "name" | FROM productSchema.synonymTable AS "t0" | WHERE "t0".TYPE = ''CUSIP''')) AS VARCHAR), ', "result" : {"columns" : ', CAST(JSON_ARRAY('syntype', 'name') AS VARCHAR), ', "rows" : [', coalesce(STRING_AGG(concat('{"values": ', CAST(JSON_ARRAY(CASE WHEN "t0".TYPE = 'CUSIP' THEN 'CUSIP' WHEN "t0".TYPE = 'ISIN' THEN 'ISIN' ELSE NULL END, "t0".NAME) AS VARCHAR), '}'), ','), ''), ']}}') AS VARCHAR) AS "value" FROM productSchema.synonymTable AS "t0" WHERE "t0".TYPE = 'CUSIP'), '\\}\\s*\\{', '},{', 'g') FORMAT JSON))."result" IS NULL THEN SIGNAL('45000', CHAR(31) || ('LG#1') || CHAR(31)) ELSE ((regexp_replace((SELECT CAST(concat('{"builder": ', CAST(JSON_OBJECT('_type': 'tdsBuilder', 'columns': JSON_ARRAY(JSON_OBJECT('name': 'syntype', 'type': 'ProductSynonymType'), JSON_OBJECT('name': 'name', 'type': 'String'))) AS VARCHAR), ', "activities": ', CAST(JSON_ARRAY(JSON_OBJECT('_type': 'relational', 'sql': 'SELECT "t0".TYPE AS "syntype", "t0".NAME AS "name" | FROM productSchema.synonymTable AS "t0" | WHERE "t0".TYPE = ''CUSIP''')) AS VARCHAR), ', "result" : {"columns" : ', CAST(JSON_ARRAY('syntype', 'name') AS VARCHAR), ', "rows" : [', coalesce(STRING_AGG(concat('{"values": ', CAST(JSON_ARRAY(CASE WHEN "t0".TYPE = 'CUSIP' THEN 'CUSIP' WHEN "t0".TYPE = 'ISIN' THEN 'ISIN' ELSE NULL END, "t0".NAME) AS VARCHAR), '}'), ','), ''), ']}}') AS VARCHAR) AS "value" FROM productSchema.synonymTable AS "t0" WHERE "t0".TYPE = 'CUSIP'), '\\}\\s*\\{', '},{', 'g') FORMAT JSON))."result" END AS VARCHAR) AS "value" [90008-252]
+meta::relational::tests::query::enumPushDown::testPushDownProjectWithParameter	0	meta::pure::functions::asserts::assertEquals	PASS
 meta::relational::tests::query::enumeration::testAggregationFunctionWithEnum	0	meta::pure::functions::asserts::assertEquals	PASS
 meta::relational::tests::query::enumeration::testInQueryWithEnum	0	meta::pure::functions::asserts::assertEquals	PASS
 meta::relational::tests::query::enumeration::testInQueryWithEnum	1	meta::pure::functions::asserts::assertSameElements	PASS
@@ -4322,6 +4322,7 @@ meta::relational::tests::query::function::testFilterUsingToUpperFunction	1	meta:
 meta::relational::tests::query::function::testFilterUsingToUpperFunction	2	meta::pure::functions::asserts::assertEquals	PASS
 meta::relational::tests::query::legacyNullUnsafeEquals::testDefaultProjectionIsNullSafe	0	meta::pure::functions::asserts::assert	FAIL	AssertFailed: expected null-safe comparison in plan, got: Relational | ( | type = TDS[(name, String, VARCHAR(200), ""), (match, Boolean, BIT, "")] | resultColumns = [("name", VARCHAR(200)), ("match", "")] | sql = SELECT "t0".FIRSTNAME AS "name", ("t0".AGE IS NOT DISTINCT FROM "t1".AGE) AS "match" | FROM personTable AS "t0" | LEFT OUTER JOIN personTable AS "t1" ON "t0".MANAGERID = "t1".ID | connection = TestDatabaseConnection(type = "H2") | )
 meta::relational::tests::query::legacyNullUnsafeEquals::testLegacyFlagProjectionEmitsPlainEquals	0	meta::pure::functions::asserts::assert	FAIL	AssertFailed: expected plain equals in plan, got: Relational | ( | type = TDS[(name, String, VARCHAR(200), ""), (match, Boolean, BIT, "")] | resultColumns = [("name", VARCHAR(200)), ("match", "")] | sql = SELECT "t0".FIRSTNAME AS "name", "t0".AGE = "t1".AGE AS "match" | FROM personTable AS "t0" | LEFT OUTER JOIN personTable AS "t1" ON "t0".MANAGERID = "t1".ID | connection = TestDatabaseConnection(type = "H2") | )
+meta::relational::tests::query::limit::testLimitWithVariables	0	meta::pure::functions::asserts::assertEquals	PASS
 meta::relational::tests::query::limit::testSimpleLimit	0	meta::pure::functions::asserts::assertEquals	PASS
 meta::relational::tests::query::limit::testSimpleLimit	1	meta::pure::functions::asserts::assertSize	PASS
 meta::relational::tests::query::limit::testSimpleLimit	2	meta::pure::functions::asserts::assertEquals	PASS
@@ -4487,6 +4488,9 @@ meta::relational::tests::query::slice::testSlice	4	meta::pure::functions::assert
 meta::relational::tests::query::slice::testSlice	5	meta::pure::functions::asserts::assertSize	PASS
 meta::relational::tests::query::slice::testSlice	6	meta::pure::functions::asserts::assertEquals	PASS
 meta::relational::tests::query::slice::testSlice	7	meta::pure::functions::asserts::assertSize	PASS
+meta::relational::tests::query::slice::testSliceWithVariables	0	meta::pure::functions::asserts::assertEquals	PASS
+meta::relational::tests::query::slice::testSliceWithVariables	1	meta::pure::functions::asserts::assertEquals	PASS
+meta::relational::tests::query::slice::testSliceWithVariables	2	meta::pure::functions::asserts::assertEquals	PASS
 meta::relational::tests::query::sort::testSortByLambdaAndGraphFetchDeep	0	meta::pure::functions::asserts::assertJsonStringsEqual	PASS
 meta::relational::tests::query::sort::testSortByLambdaColumnAddition	0	meta::pure::functions::asserts::assertSize	PASS
 meta::relational::tests::query::sort::testSortByLambdaColumnAddition	1	meta::pure::functions::asserts::assertEquals	PASS
@@ -4522,6 +4526,7 @@ meta::relational::tests::query::take::testSimpleTake	2	meta::pure::functions::as
 meta::relational::tests::query::take::testSimpleTake	3	meta::pure::functions::asserts::assertSize	PASS
 meta::relational::tests::query::take::testSliceByVendor	0	meta::pure::functions::asserts::assertEquals	PASS
 meta::relational::tests::query::take::testTakeByVendor	0	meta::pure::functions::asserts::assertEquals	PASS
+meta::relational::tests::query::take::testTakeWithVariables	0	meta::pure::functions::asserts::assertEquals	PASS
 meta::relational::tests::query::view::testAllWithJoinToView	0	meta::pure::functions::asserts::assertSameElements	PASS
 meta::relational::tests::query::view::testAllWithJoinToView	1	meta::pure::functions::asserts::assertEquals	PASS
 meta::relational::tests::query::view::testDistinctOnlyIncludesTopLevelColumns	0	meta::pure::functions::asserts::assertSameElements	PASS

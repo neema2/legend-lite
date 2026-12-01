@@ -61,8 +61,9 @@ class WritePlansH2Test {
         assertEquals(before, WritePlansTest.run(read, PlanSessions.shared(), Map.of()));
     }
 
-    /** Over upstream's execute (E8), a program whose answer is a count (a value, whose serialization there is unprobed,
-     *  as a read's is) is refused by name before its plan runs: its write never lands behind the refused answer. */
+    /** Over upstream's execute (E8), a program whose answer is a count (a write's, whose answer there is unprobed;
+     *  since step 8's part B, item 8, 2026-11-30, a read's value is answered) is refused by name before its plan runs:
+     *  its write never lands behind the refused answer. */
     @Test
     void executeRefusesACountAnswerBeforeItsWriteRuns() throws Exception {
         TestBackend h2 = TestBackends.of(DatabaseType.H2);
@@ -81,7 +82,7 @@ class WritePlansH2Test {
                             com.legend.exec.ProductRun.Establish.DECLARED_SETUP, new com.legend.result.Output.Rows(
                                     com.legend.edge.EngineAnswers.engine(new StringWriter(),
                                             com.legend.edge.HostAnswers.facts(delete)))));
-            assertTrue(refused.getMessage().contains("SCALAR result's serialization is unprobed"),
+            assertTrue(refused.getMessage().contains("legend-engine's answer of a write is unprobed"),
                     refused.getMessage());
             try (Statement s = c.createStatement(); ResultSet rs = s.executeQuery("SELECT COUNT(*) FROM T")) {
                 assertTrue(rs.next());

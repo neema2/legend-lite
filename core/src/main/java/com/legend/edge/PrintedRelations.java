@@ -70,26 +70,125 @@ public final class PrintedRelations {
         public String answers() {
             return PrintTail.answers(tail);
         }
+
+        /**
+         * THE ONE COMPOSITION OF A LIFTED PRINT (step 8's part B, item 8, 2026-11-30: the server's legend-engine door and
+         * PCT's route compose it alike, where each wrote its own until then): the print's answer -- written at the door
+         * where the print is a literal's ({@link #written}: nothing is run), else the rows of {@link #relation} printed
+         * by {@link #writer} and the tail applied here ({@link #answer}). The CALLER runs the relation: {@code run} is
+         * handed the one receiver and runs {@link #relation} into it, once, by its own runner (the run stays in the
+         * caller: this edge plans nothing and runs nothing, {@code ArchitectureTest.thePrintDoorPlansAndRunsNothing}).
+         * What the run said of itself rides beside the answer for a door that reports it: the statement that answered
+         * and the execution that ran it, both null where nothing ran.
+         */
+        public Answered printed(Run run) throws java.io.IOException {
+            if (written != null) {
+                return new Answered(answer(written), answers(), null, null);
+            }
+            List<String> text = new ArrayList<>(1);
+            Witnessed sink = new Witnessed(writer(text::add));
+            run.into(sink);
+            if (text.size() != 1) {
+                throw new IllegalStateException("a lifted print answers one value; got " + text.size());
+            }
+            return new Answered(answer(text.get(0)), answers(), sink.statement, sink.execution);
+        }
+    }
+
+    /** The caller's run of a lifted print's relation into the receiver {@link Lifted#printed} hands it: its own runner,
+     *  once. */
+    @FunctionalInterface
+    public interface Run {
+        void into(com.legend.result.ResultSink receiver) throws java.io.IOException;
+    }
+
+    /** A lifted print's answer ({@link Lifted#printed}): the value (the print's text with the tail applied: a String, or
+     *  the Integer or Boolean the tail's last step answers), its Pure {@code type}, and the statement that answered the
+     *  relation and the execution that ran it (null where the door wrote the print and nothing ran). */
+    public record Answered(Object value, String type, @com.legend.base.Nullable String statement,
+            java.util.@com.legend.base.Nullable UUID execution) {
+        public Answered {
+            java.util.Objects.requireNonNull(value, "value");
+            java.util.Objects.requireNonNull(type, "type");
+        }
+    }
+
+    /** The printer's receiver, passed every call, noting what the run tells it of itself: the plan's answering statement
+     *  and the execution's id. It writes nothing. */
+    private static final class Witnessed implements com.legend.result.ResultSink {
+        private final com.legend.result.ResultSink printer;
+        private @com.legend.base.Nullable String statement;
+        private java.util.@com.legend.base.Nullable UUID execution;
+
+        Witnessed(com.legend.result.ResultSink printer) {
+            this.printer = printer;
+        }
+
+        @Override
+        public void answers(com.legend.executionplan.ExecutionPlan.TdsResult.Shape shape) {
+            printer.answers(shape);
+        }
+
+        @Override
+        public void execution(java.util.UUID id) {
+            execution = id;
+            printer.execution(id);
+        }
+
+        @Override
+        public void planned(com.legend.executionplan.ExecutionPlan plan) {
+            if (plan.sendsTheAnswer()) {
+                statement = plan.answerSql().statement();
+            }
+            printer.planned(plan);
+        }
+
+        @Override
+        public boolean needsAPlan() {
+            return printer.needsAPlan();
+        }
+
+        @Override
+        public void columns(List<com.legend.executionplan.ExecutionPlan.Column> columns) throws java.io.IOException {
+            printer.columns(columns);
+        }
+
+        @Override
+        public void batch(com.legend.result.Batch batch) throws java.io.IOException {
+            printer.batch(batch);
+        }
+
+        @Override
+        public void end() throws java.io.IOException {
+            printer.end();
+        }
     }
 
     /** One expression read as a print: the relation (or the value), the print, and the tail after it, in the program's
      *  order. */
     public record Side(TypedSpec relation, PureRelationTextWriter.Form form, List<PrintTail> tail,
             @com.legend.base.Nullable String written, List<PureRelationText.RowPart> row,
-            @com.legend.base.Nullable String rowsJoinedBy, boolean sorted) {
+            @com.legend.base.Nullable String rowsJoinedBy, boolean sorted, List<JsonWalk.Step> walk,
+            JsonWalk.@com.legend.base.Nullable Envelope envelope) {
         public Side {
             tail = List.copyOf(tail);
             row = List.copyOf(row);
+            walk = List.copyOf(walk);
         }
 
         /** A side with nothing written at the door: its print is of what the run answers. */
         public Side(TypedSpec relation, PureRelationTextWriter.Form form, List<PrintTail> tail) {
-            this(relation, form, tail, null, List.of(), null, false);
+            this(relation, form, tail, null, List.of(), null, false, List.of(), null);
         }
 
         /** The Pure type the side answers: its tail's ({@link PrintTail#answers}); the rows' texts that nothing
-         *  joins are a list ({@link PrintTail#STRINGS}). */
+         *  joins are a list ({@link PrintTail#STRINGS}), and legend-engine's result JSON what its walk's steps answer
+         *  (a text, a list of them, or a count), or the whole text. */
         public String answers() {
+            if (form == PureRelationTextWriter.Form.ENGINE_RESULT) {
+                return JsonWalk.answersACount(walk) ? "Integer"
+                        : JsonWalk.answers(walk) == JsonWalk.Answers.MANY ? PrintTail.STRINGS : "String";
+            }
             return form == PureRelationTextWriter.Form.ROW_TEXTS && rowsJoinedBy == null ? PrintTail.STRINGS
                     : PrintTail.answers(tail);
         }
@@ -124,18 +223,20 @@ public final class PrintedRelations {
             // (PLAIN_SORT, below): the list is sorted where it is printed
             Side printed = side(list, true, lets);
             return printed != null && printed.answers().equals(PrintTail.STRINGS) && !printed.sorted()
-                    && printed.written() == null
+                    && printed.written() == null && printed.form() != PureRelationTextWriter.Form.ENGINE_RESULT
                     ? new Side(printed.relation(), printed.form(), printed.tail(), null, printed.row(),
-                            printed.rowsJoinedBy(), true) : null;
+                            printed.rowsJoinedBy(), true, List.of(), null) : null;
         }
         Printed printed = printed(PrintTail.beneath(e, tail), values, lets);
         if (printed == null || (printed.form() == PureRelationTextWriter.Form.ROW_TEXTS
-                && printed.rowsJoinedBy() == null && !tail.isEmpty())) {
+                && printed.rowsJoinedBy() == null && !tail.isEmpty())
+                // (a JSON walk ends the print: the closed list's string functions are not read after it)
+                || (printed.form() == PureRelationTextWriter.Form.ENGINE_RESULT && !tail.isEmpty())) {
             // (the rows' texts that nothing joins are a list: no string function reads one)
             return null;
         }
         return new Side(printed.relation(), printed.form(), tail, printed.written(), printed.row(),
-                printed.rowsJoinedBy(), printed.sorted());
+                printed.rowsJoinedBy(), printed.sorted(), printed.walk(), printed.envelope());
     }
 
     /** {@code query} lifted, or null where its last statement is no print of a relation this door lifts ({@link #side}). */
@@ -156,21 +257,28 @@ public final class PrintedRelations {
         if (body.isEmpty()) {
             return null;
         }
-        Side side = side(body.get(body.size() - 1), values, body.subList(0, body.size() - 1));
+        // a print bound to its runtime outside it (`rel->toString()->from(rt)`) is the program `rel->from(rt)
+        // ->toString()`: the from is kept over what the door hands the run (step 8's part B, item 8, 2026-11-30;
+        // legend-engine answers the two alike, ASKED: the pure/v1 net's print.toString and print.toStringInside)
+        TypedSpec last = body.get(body.size() - 1);
+        com.legend.compiler.spec.typed.TypedFrom from = last instanceof com.legend.compiler.spec.typed.TypedFrom f
+                && !f.executedExtent() ? f : null;
+        Side side = side(from != null ? from.source() : last, values, body.subList(0, body.size() - 1));
         if (side == null) {
             return null;
         }
         if (!values && !side.tail().stream().allMatch(step -> step instanceof PrintTail.Replace)) {
             return null;
         }
-        if (side.answers().equals(PrintTail.STRINGS) || side.form() == PureRelationTextWriter.Form.ROW_TEXTS) {
+        if (side.answers().equals(PrintTail.STRINGS) || side.form() == PureRelationTextWriter.Form.ROW_TEXTS
+                || side.form() == PureRelationTextWriter.Form.ENGINE_RESULT) {
             // a tail that ends in split answers a list: a query's door answers one value from the text, and no
             // recorded query ends so; a test body's side is the place a list is judged (UpstreamPrints). And a row's
-            // text is a test body's side's alone: no recorded query ends in one
+            // text, and legend-engine's result JSON, are a test body's side's alone: no recorded query ends in one
             return null;
         }
         List<TypedSpec> lifted = new ArrayList<>(body.subList(0, body.size() - 1));
-        lifted.add(side.relation());
+        lifted.add(from != null ? from.withSource(side.relation(), side.relation().info()) : side.relation());
         // a literal's print is written at the door, and then NOTHING is run: so only where nothing before it would
         // have run. A let is computed where it is read, and a literal's print reads none that computes (measured:
         // PctPlanRoutePrintTest, a let that would raise beside a written and a run print); behind any other earlier
@@ -179,6 +287,41 @@ public final class PrintedRelations {
                 .allMatch(com.legend.compiler.spec.typed.TypedLet.class::isInstance);
         // withBody keeps the query's model, options and parameters: only the body changes
         return new Lifted(query.withBody(lifted), side.form(), side.tail(), letsAlone ? side.written() : null);
+    }
+
+    /**
+     * Why {@code query} is refused at legend-engine's door, or null (the independent audit of step 8's part B, items 8
+     * and 9, 2026-11-30, its should-fix 4): its last statement ends in a relation's PRINT -- a relation's
+     * {@code toString} of either arity, a TDS's {@code toCSV} of any arity or its {@code csv}, under the calls of the
+     * closed tail's set and a {@code ->from()} at any place among them -- that this door does not lift
+     * ({@link #lift}, {@code values} false: {@code toString(rel, true)}, a relation whose columns the compiler does not
+     * know, a tail step past {@code replace}, a {@code from} inside the tail). Left to the run, such a print would answer
+     * lite's own text of the relation, which the product's SQL composes, where legend-engine's answer is its own: lite's
+     * text for upstream's print never reaches legend-engine's door unrecorded, so it is refused by name.
+     */
+    public static @com.legend.base.Nullable String unliftedPrint(com.legend.TypedQuery query) {
+        List<TypedSpec> body = query.body();
+        if (body.isEmpty() || lift(query) != null) {
+            return null;
+        }
+        TypedSpec e = body.get(body.size() - 1);
+        while (true) {
+            TypedSpec next = e instanceof com.legend.compiler.spec.typed.TypedFrom f ? f.source()
+                    : PrintTail.beneath(e, new ArrayList<>());
+            if (next == e) {
+                break;
+            }
+            e = next;
+        }
+        boolean print = e instanceof TypedNativeCall c && !c.args().isEmpty()
+                && (c.callee().qualifiedName().equals(RELATION_TO_STRING)
+                        || c.callee().qualifiedName().equals(PlatformTypes.TO_CSV))
+                || e instanceof TypedPropertyAccess p
+                        && PlatformTypes.isTdsCsvRead(p.property(), p.source().info().type(), p.info());
+        return print ? "execute: this query ends in a relation's print that legend-engine's door does not lift"
+                + " (toString(rel, true), a relation whose columns the compiler does not know, a tail step past replace,"
+                + " or a from() inside the tail): lite's own text of a relation is not legend-engine's print, and is not"
+                + " answered there" : null;
     }
 
     /** The double a Float literal is, or null: the literal itself, or the literal under a unary minus (Pure writes
@@ -255,13 +398,14 @@ public final class PrintedRelations {
     /** {@code written}: the print itself where the door writes it from the program's own text (a literal's), null
      *  where it is of what the run answers. */
     private record Printed(TypedSpec relation, PureRelationTextWriter.Form form, @com.legend.base.Nullable String written,
-            List<PureRelationText.RowPart> row, @com.legend.base.Nullable String rowsJoinedBy, boolean sorted) {
+            List<PureRelationText.RowPart> row, @com.legend.base.Nullable String rowsJoinedBy, boolean sorted,
+            List<JsonWalk.Step> walk, JsonWalk.@com.legend.base.Nullable Envelope envelope) {
         Printed(TypedSpec relation, PureRelationTextWriter.Form form) {
-            this(relation, form, null, List.of(), null, false);
+            this(relation, form, null, List.of(), null, false, List.of(), null);
         }
 
         Printed(TypedSpec relation, PureRelationTextWriter.Form form, @com.legend.base.Nullable String written) {
-            this(relation, form, written, List.of(), null, false);
+            this(relation, form, written, List.of(), null, false, List.of(), null);
         }
     }
 
@@ -451,7 +595,7 @@ public final class PrintedRelations {
                 || parts.stream().noneMatch(PureRelationText.RowPart.Cell.class::isInstance)) {
             return null;
         }
-        return new Printed(table, PureRelationTextWriter.Form.ROW_TEXTS, null, parts, joinedBy, sorted);
+        return new Printed(table, PureRelationTextWriter.Form.ROW_TEXTS, null, parts, joinedBy, sorted, List.of(), null);
     }
 
     /** {@code e} read as a table's rows each printed by a text the test wrote ({@link #rowTexts}): the rows' texts, a
@@ -481,6 +625,9 @@ public final class PrintedRelations {
     private static @com.legend.base.Nullable Printed printed(TypedSpec e, boolean values, List<TypedSpec> lets) {
         if (values && rowTextsOrJoined(e) instanceof Printed rows) {
             return rows;
+        }
+        if (values && engineResult(e, lets) instanceof Printed json) {
+            return json;
         }
         if (e instanceof TypedNativeCall c) {
             String name = c.callee().qualifiedName();
@@ -570,6 +717,248 @@ public final class PrintedRelations {
             }
         }
         return null;
+    }
+
+    // ---- LEGEND-ENGINE'S RESULT JSON READ BY A WALK (the edition program's step 8, part B's B8, 2026-11-30;
+    // ---- docs/records/edition-homework/step8/B8-design-2026-11-30.md). meta::legend::executeLegendQuery answers
+    // ---- legend-engine's result JSON, a text its server's serializer writes: a print. A test reads it with
+    // ---- legend-pure's JSON functions; the walk, read here as a closed list of steps (JsonWalk), is applied at the
+    // ---- edge to the JSON the edge writes from the query's typed rows, and the query is planned as lite plans it.
+
+    /** {@code e} read as a walk over the result JSON of a query, or null: from {@code parseJSON} of an
+     *  {@code executeLegendQuery} call (where it stands or through the lets it is bound to, the lets before each), each
+     *  step of {@link JsonWalk}'s closed list -- reading the document's {@code result} first -- to a text, one or a
+     *  list as the type-checker typed it. The side's {@code relation} is the call, its query and its variables read
+     *  through the lets they are bound to. */
+    private static @com.legend.base.Nullable Printed engineResult(TypedSpec e, List<TypedSpec> lets) {
+        List<JsonWalk.Step> backwards = new ArrayList<>();
+        TypedSpec cur = e;
+        List<TypedSpec> scope = lets;
+        while (true) {
+            if (cur instanceof com.legend.compiler.spec.typed.TypedVariable v) {
+                int at = bindingOf(v.name(), scope);
+                if (at < 0) {
+                    return null;
+                }
+                cur = ((com.legend.compiler.spec.typed.TypedLet) scope.get(at)).value();
+                scope = scope.subList(0, at);
+                continue;
+            }
+            Stepped s = stepped(cur);
+            if (s != null) {
+                backwards.add(s.step());
+                cur = s.source();
+                continue;
+            }
+            if (cur instanceof com.legend.compiler.spec.typed.TypedMap map) {
+                // a step over many values, each mapped (the type-checker's map over a many receiver): the steps the
+                // lambda takes over its parameter, toOne() and size() excepted (one of each value, or its count, is
+                // not the list's)
+                List<JsonWalk.Step> each = mapped(map);
+                if (each == null || each.stream().anyMatch(step -> step instanceof JsonWalk.ToOne
+                        || step instanceof JsonWalk.Size)) {
+                    return null;
+                }
+                for (int i = each.size() - 1; i >= 0; i--) {
+                    backwards.add(each.get(i));
+                }
+                cur = map.source();
+                continue;
+            }
+            break;
+        }
+        TypedNativeCall query;
+        if (cur instanceof TypedNativeCall parse && parse.args().size() == 1
+                && com.legend.builtin.Pure.AT_JSON_PARSE_JSON.contains(parse.callee().id())) {
+            query = legendQuery(parse.args().get(0), scope, lets);
+        } else if (backwards.isEmpty()) {
+            // the whole text, with no walk: a serialized root's alone (a relation's carries legend-engine's SQL)
+            query = legendQuery(cur, scope, lets);
+        } else {
+            return null;
+        }
+        List<JsonWalk.Step> steps = new ArrayList<>(backwards);
+        java.util.Collections.reverse(steps);
+        if (query == null) {
+            return null;
+        }
+        JsonWalk.Envelope envelope = envelopeOf(query);
+        boolean count = JsonWalk.answersACount(steps);
+        if (envelope == null || !(steps.isEmpty() ? envelope == JsonWalk.Envelope.JSON
+                        : JsonWalk.answersText(steps) || count)
+                || envelope == JsonWalk.Envelope.TDS && !JsonWalk.readsTheResult(steps)
+                || e.info().type() != (count ? com.legend.compiler.element.type.Type.Primitive.INTEGER
+                        : com.legend.compiler.element.type.Type.Primitive.STRING)) {
+            return null;
+        }
+        JsonWalk.Answers answers = JsonWalk.answers(steps);
+        boolean many = e.info().multiplicity().isMany();
+        if (answers == JsonWalk.Answers.ZERO_OR_ONE || many != (answers == JsonWalk.Answers.MANY)) {
+            return null;
+        }
+        return new Printed(query, PureRelationTextWriter.Form.ENGINE_RESULT, null, List.of(), null, false, steps,
+                envelope);
+    }
+
+    /** Which of legend-engine's result envelopes {@code query}'s answer is, by its query lambda's last statement as
+     *  written: a relation's ({@code tdsBuilder}), a serialize's (the json builder); null for any other (a class's
+     *  objects, legend-engine's classBuilder with its SQL; a value, lite's own text; a query that is no lambda written
+     *  in place). */
+    private static JsonWalk.@com.legend.base.Nullable Envelope envelopeOf(TypedNativeCall query) {
+        if (!(query.args().get(0) instanceof com.legend.compiler.spec.typed.TypedLambda lambda)
+                || lambda.body().isEmpty()) {
+            return null;
+        }
+        TypedSpec last = com.legend.compiler.spec.typed.Lets.bare(lambda.body().get(lambda.body().size() - 1));
+        return com.legend.compiler.spec.ExecuteChainAssembly.serializedRoot(last) ? JsonWalk.Envelope.JSON
+                : com.legend.compiler.element.type.Type.isRelation(last.info().type()) ? JsonWalk.Envelope.TDS
+                : null;
+    }
+
+    /** The lets a side read as a walk over legend-engine's result JSON passes through, from {@code e} to its
+     *  {@code executeLegendQuery} call, each read with the lets before it, as {@link #engineResult} reads them: the
+     *  statements whose value is the result text or a step of the walk over it, which nothing reads once the door has
+     *  taken the walk off (UpstreamPrints drops each that nothing else reads). Public since 2026-12-01, the merge of step 9
+     *  into part B: its one caller, the test-body door, is compatibility's ({@code compat.UpstreamPrints}) since step 9. */
+    public static List<com.legend.compiler.spec.typed.TypedLet> spineLets(TypedSpec e, List<TypedSpec> lets) {
+        List<com.legend.compiler.spec.typed.TypedLet> out = new ArrayList<>();
+        TypedSpec cur = e;
+        List<TypedSpec> scope = lets;
+        while (true) {
+            if (cur instanceof com.legend.compiler.spec.typed.TypedVariable v) {
+                int at = bindingOf(v.name(), scope);
+                if (at < 0) {
+                    return out;
+                }
+                com.legend.compiler.spec.typed.TypedLet let = (com.legend.compiler.spec.typed.TypedLet) scope.get(at);
+                out.add(let);
+                cur = let.value();
+                scope = scope.subList(0, at);
+            } else if (stepped(cur) instanceof Stepped s) {
+                cur = s.source();
+            } else if (cur instanceof com.legend.compiler.spec.typed.TypedMap map) {
+                cur = map.source();
+            } else if (cur instanceof TypedNativeCall parse && parse.args().size() == 1
+                    && com.legend.builtin.Pure.AT_JSON_PARSE_JSON.contains(parse.callee().id())) {
+                cur = parse.args().get(0);
+            } else {
+                return out;
+            }
+        }
+    }
+
+    /** One step of a walk and the expression it is taken over. */
+    private record Stepped(TypedSpec source, JsonWalk.Step step) {
+    }
+
+    /** {@code e} read as one step of {@link JsonWalk}'s closed list, or null: {@code toCompactJSONString()},
+     *  {@code toOne()}, a cast to a JSON kind, and the type-checker's reads of an object's member by a literal key, its
+     *  members, a member's value, an array's elements and a string's text. */
+    private static @com.legend.base.Nullable Stepped stepped(TypedSpec e) {
+        if (e instanceof TypedNativeCall c && c.args().size() == 1) {
+            if (com.legend.builtin.Pure.AT_JSON_TO_COMPACT_JSONSTRING.contains(c.callee().id())) {
+                return new Stepped(c.args().get(0), new JsonWalk.Compact());
+            }
+            if (c.callee().id().equals(com.legend.model.FunctionId.of(com.legend.builtin.Pure.TO_ONE__T_MANY))) {
+                return new Stepped(c.args().get(0), new JsonWalk.ToOne());
+            }
+            if (c.callee().id().equals(com.legend.model.FunctionId.of(com.legend.builtin.Pure.SIZE__ANY_MANY))) {
+                return new Stepped(c.args().get(0), new JsonWalk.Size());
+            }
+            return null;
+        }
+        if (e instanceof com.legend.compiler.spec.typed.TypedCast cast && !cast.wire()
+                && cast.target() instanceof com.legend.compiler.element.type.Type.ClassType k) {
+            JsonWalk.Kind kind = switch (k.fqn()) {
+                case PlatformTypes.JSON_OBJECT -> JsonWalk.Kind.OBJECT;
+                case PlatformTypes.JSON_ARRAY -> JsonWalk.Kind.ARRAY;
+                case PlatformTypes.JSON_STRING -> JsonWalk.Kind.STRING;
+                default -> null;
+            };
+            return kind == null ? null : new Stepped(cast.source(), new JsonWalk.Cast(kind));
+        }
+        if (e instanceof com.legend.compiler.spec.typed.TypedJsonAccess j) {
+            JsonWalk.Step step = switch (j.op()) {
+                case MEMBER -> j.key() instanceof TypedCString key ? new JsonWalk.Member(key.value()) : null;
+                case MEMBERS -> new JsonWalk.Members();
+                case IDENTITY -> new JsonWalk.Value();
+                case ELEMENTS -> new JsonWalk.Elements();
+                case TEXT -> new JsonWalk.Text();
+                case NUMBER, BOOLEAN -> null;
+            };
+            return step == null ? null : new Stepped(j.source(), step);
+        }
+        return null;
+    }
+
+    /** The steps {@code map}'s lambda takes over its one parameter, in order, or null where its body is no walk of
+     *  the closed list from that parameter. */
+    private static @com.legend.base.Nullable List<JsonWalk.Step> mapped(com.legend.compiler.spec.typed.TypedMap map) {
+        if (map.mapper().parameters().size() != 1 || map.mapper().body().size() != 1) {
+            return null;
+        }
+        String parameter = map.mapper().parameters().get(0);
+        List<JsonWalk.Step> backwards = new ArrayList<>();
+        TypedSpec cur = map.mapper().body().get(0);
+        while (!(cur instanceof com.legend.compiler.spec.typed.TypedVariable v && v.name().equals(parameter))) {
+            Stepped s = stepped(cur);
+            if (s != null) {
+                backwards.add(s.step());
+                cur = s.source();
+            } else if (cur instanceof com.legend.compiler.spec.typed.TypedMap inner && mapped(inner) instanceof List<JsonWalk.Step> each) {
+                for (int i = each.size() - 1; i >= 0; i--) {
+                    backwards.add(each.get(i));
+                }
+                cur = inner.source();
+            } else {
+                return null;
+            }
+        }
+        java.util.Collections.reverse(backwards);
+        return backwards;
+    }
+
+    /** {@code e}, read with the lets {@code scope}, as an {@code executeLegendQuery} call whose query and variables
+     *  are read through the lets they are bound to, or null. Null too where a name the call then reads is bound again
+     *  between {@code scope} and the end of {@code lets}: the side's operand is read where the side stands. */
+    private static @com.legend.base.Nullable TypedNativeCall legendQuery(TypedSpec e, List<TypedSpec> scope,
+            List<TypedSpec> lets) {
+        TypedSpec cur = e;
+        List<TypedSpec> callScope = scope;
+        while (cur instanceof com.legend.compiler.spec.typed.TypedVariable v) {
+            int at = bindingOf(v.name(), callScope);
+            if (at < 0) {
+                return null;
+            }
+            cur = ((com.legend.compiler.spec.typed.TypedLet) callScope.get(at)).value();
+            callScope = callScope.subList(0, at);
+        }
+        if (!(cur instanceof TypedNativeCall call) || call.args().size() < 2
+                || com.legend.builtin.NativeFn.Handle.of(call.callee().id()).orElse(null)
+                        != com.legend.builtin.NativeFn.Handle.EXECUTE_LEGEND_QUERY) {
+            return null;
+        }
+        List<TypedSpec> args = new ArrayList<>(call.args());
+        args.set(0, com.legend.compiler.spec.typed.Lets.bound(args.get(0), callScope));
+        args.set(1, com.legend.compiler.spec.typed.Lets.bound(args.get(1), callScope));
+        TypedNativeCall read = (TypedNativeCall) call.withChildren(args);
+        // (callScope is a prefix of lets: a let's place is the same in both)
+        for (String name : com.legend.compiler.spec.typed.FreeVars.of(read)) {
+            if (bindingOf(name, callScope) != bindingOf(name, lets)) {
+                return null;
+            }
+        }
+        return read;
+    }
+
+    /** The place in {@code lets} of the last let that binds {@code name}, or -1. */
+    private static int bindingOf(String name, List<TypedSpec> lets) {
+        for (int i = lets.size() - 1; i >= 0; i--) {
+            if (lets.get(i) instanceof com.legend.compiler.spec.typed.TypedLet let && let.name().equals(name)) {
+                return i;
+            }
+        }
+        return -1;
     }
 
     /** Whether {@code relation} is a relation whose columns the compiler knows: a relation type with at least one

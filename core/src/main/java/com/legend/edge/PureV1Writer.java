@@ -63,16 +63,140 @@ public final class PureV1Writer implements ResultSink {
      * WHAT THE ENVELOPE KNOWS OF THE QUERY, as data read before the run (2026-11-09, the user's question "why do we have
      * any callbacks?": the writer was a factory the run called with the plan, reading the compiled query): each column
      * the compiler typed, by name, its builder spelling; each primitive by the plan's short name, for a column only the
-     * data names (a dynamic pivot's generated one, named with {@code pivotSeparator}); and the refusal of a value's
-     * answer, whose serialization by the engine is unprobed.
+     * data names (a dynamic pivot's generated one, named with {@code pivotSeparator}); and a value's answer, its type as
+     * the engine's {@code dataTypeBuilder} spells it or why lite writes no engine answer of it ({@link ValueAnswer}).
      */
     public record Facts(java.util.Map<String, ColumnType> declared, java.util.Map<String, ColumnType> primitives,
-            String pivotSeparator, String valueRefusal) {
+            String pivotSeparator, ValueAnswer value) {
         public Facts {
             declared = java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(declared));
             primitives = java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(primitives));
             java.util.Objects.requireNonNull(pivotSeparator, "pivotSeparator");
-            java.util.Objects.requireNonNull(valueRefusal, "valueRefusal");
+            java.util.Objects.requireNonNull(value, "value");
+        }
+    }
+
+    /**
+     * A VALUE'S ANSWER, as data read before the run (step 8's part B, items 8 and 9, 2026-11-30): the query's result
+     * {@code shape} ({@code SCALAR} or {@code COLLECTION}: {@code plan.ResultShape}'s name) and its element's type as
+     * legend-engine's {@code dataTypeBuilder} spells it ({@code type}: the plan root's {@code DataTypeResultType}, a
+     * primitive's short name -- ASKED of legend-engine 4.145.0, slice R's oracle: {@code Integer}, {@code String},
+     * {@code Boolean}, {@code Float}, {@code DateTime}), or why lite writes no engine answer of it ({@code refusal}: a
+     * class instance, an enumeration, a structure -- what legend-engine answers for those is unasked).
+     */
+    public record ValueAnswer(String shape, @com.legend.base.Nullable String type,
+            @com.legend.base.Nullable String refusal) {
+        public ValueAnswer {
+            java.util.Objects.requireNonNull(shape, "shape");
+            if ((type == null) == (refusal == null)) {
+                throw new IllegalArgumentException("a value's answer is its type or a refusal, not both");
+            }
+        }
+    }
+
+    /** A value's envelope (step 8's part B, item 8, 2026-11-30): legend-engine's relational result whose builder is a
+     *  {@code dataTypeBuilder} (4.145.0, READ: {@code RelationalResult.java}:354-365, {@code DataTypeBuilder.java}:
+     *  {@code _type} then {@code type}, the plan root's result type), in the same frame as a relation's
+     *  ({@code RelationalResultToJsonDefaultSerializer}): the activity carrying {@code sql}, and one column, labelled as
+     *  the statement that answered labels it -- legend-engine's label is its own SQL's (the JDBC column label,
+     *  {@code RelationalResult.java}:174: {@code COUNT(*)} on H2, {@code count_star()} on DuckDB), lite's the
+     *  {@code value} its own statement names (register S447: SQL text is never promised, CP-4). */
+    public static Envelope valueEnvelope(ValueAnswer value, String sql) {
+        if (value.refusal() != null) {
+            throw new com.legend.error.NotImplementedException(value.refusal());
+        }
+        java.util.Map<String, Object> builder = new java.util.LinkedHashMap<>();
+        builder.put("_type", "dataTypeBuilder");
+        builder.put("type", value.type());
+        return new Envelope(Json.toCompact(builder), sql, List.of(VALUE_COLUMN));
+    }
+
+    /** The one column a value's answer carries, named as the plan names it ({@code ExecutionPlan.TdsResult}: a value's
+     *  elements are the rows of the column {@code value}). */
+    public static final String VALUE_COLUMN = "value";
+
+    /**
+     * A PRINTED VALUE'S ANSWER (step 8's part B, item 8, 2026-11-30): a print at the end of a query, lifted at the door
+     * ({@code PrintedRelations.lift}), its relation run and its text written in Java at the edge -- answered in the frame
+     * legend-engine answers that query in (a relational result of a {@code dataTypeBuilder} of the print's type: ASKED,
+     * legend-engine 4.145.0 on H2, the {@code print.*} requests), its activity the relation's statement, which is what
+     * ran; its one value the print's, legend-pure's text of the relation (register S448: legend-engine's own value is
+     * the cast of the relation's first column, one per row).
+     */
+    public static void printed(Writer out, String type, String sql, java.util.UUID execution, Object value)
+            throws IOException {
+        Envelope e = valueEnvelope(new ValueAnswer("SCALAR", type, null), sql);
+        ExecutionPlan.Column column = new ExecutionPlan.Column(VALUE_COLUMN, type,
+                new ExecutionPlan.Multiplicity(1, 1), null, null, null);
+        StringBuilder b = new StringBuilder();
+        b.append(head(e, execution)).append("{\"values\": ");
+        Json.Writer values = Json.compactWriter(b);
+        values.beginArray();
+        Presenter.writeEngine(values, value, column);
+        values.endArray();
+        b.append('}').append(TAIL);
+        out.write(b.toString());
+        out.flush();
+    }
+
+    /** A relational answer's frame up to its first row (legend-engine's {@code RelationalResultToJsonDefaultSerializer}
+     *  byte for byte): the builder, the activities naming {@code execution}, the columns' names. */
+    private static String head(Envelope e, java.util.UUID execution) {
+        return "{\"builder\": " + e.builder() + ", \"activities\": " + e.activities(execution)
+                + ", \"result\" : {\"columns\" : " + Json.toCompact(e.names()) + ", \"rows\" : [";
+    }
+
+    /** A relational answer's frame after its last row. */
+    private static final String TAIL = "]}}";
+
+    /**
+     * A VALUE THE PROGRAM WROTE, answered with nothing sent (step 8's part B, item 8, 2026-11-30): a plan's constant
+     * answer ({@code ExecutionPlan.Constant}: a String or Boolean literal lite folds, register S199) written bare, as
+     * legend-engine's server writes the {@code ConstantResult} its executor answers for a constant plan (4.145.0, READ:
+     * {@code ManageConstantResult.java}:28-43, the standard object mapper's text of the value; ASKED: {@code |'abc'}
+     * answers {@code "abc"}, {@code |[1,2,3]} answers {@code [1,2,3]}): one value bare where the value is at most one,
+     * else a JSON array. legend-engine itself sends a written value under {@code ->from} to the database and answers
+     * the relational envelope (register S449).
+     */
+    public static ResultSink bare(Writer out) {
+        return new Bare(out);
+    }
+
+    private static final class Bare implements ResultSink {
+        private final Writer out;
+        private @com.legend.base.Nullable ExecutionPlan.Column bareColumn;
+        private final List<Json.Node> values = new java.util.ArrayList<>();
+
+        Bare(Writer out) {
+            this.out = out;
+        }
+
+        @Override
+        public void columns(List<ExecutionPlan.Column> columns) {
+            if (columns.size() != 1) {
+                throw new IllegalStateException("a constant answer is one column; given " + columns.size());
+            }
+            bareColumn = columns.get(0);
+        }
+
+        @Override
+        public void batch(Batch batch) {
+            ExecutionPlan.Column c = java.util.Objects.requireNonNull(bareColumn, "the columns come before a batch");
+            for (int r = 0; r < batch.size(); r++) {
+                values.add(Presenter.engine(batch.get(r, 0), c));
+            }
+        }
+
+        @Override
+        public void end() throws IOException {
+            ExecutionPlan.Column c = java.util.Objects.requireNonNull(bareColumn, "the columns come before the end");
+            Integer upper = c.multiplicity().upper();
+            boolean one = upper != null && upper <= 1;
+            if (one && values.size() > 1) {
+                throw new IllegalStateException("a constant of at most one value answered " + values.size());
+            }
+            out.write(Json.toCompact(one ? (values.isEmpty() ? Json.nil() : values.get(0)) : new Json.Arr(values)));
+            out.flush();
         }
     }
 
@@ -192,6 +316,13 @@ public final class PureV1Writer implements ResultSink {
         return new PureV1Writer(out, ExecutionPlan.TdsResult.Shape.RELATION, envelope, ran(execution));
     }
 
+    /** A value's answer (step 8's part B, item 8, 2026-11-30): the elements a statement answered, one a row, under
+     *  {@code envelope} ({@link #valueEnvelope}), in a relation's frame, as legend-engine's default serializer writes a
+     *  relational result of a {@code dataTypeBuilder}. */
+    public static PureV1Writer value(Writer out, Envelope envelope, java.util.@com.legend.base.Nullable UUID execution) {
+        return new PureV1Writer(out, ExecutionPlan.TdsResult.Shape.VALUE, columns -> envelope, ran(execution));
+    }
+
     /** {@code execution}, refused by name where there is none: an answer's activity reports the execution that ran its
      *  SQL. */
     public static java.util.UUID ran(java.util.@com.legend.base.Nullable UUID execution) {
@@ -242,9 +373,7 @@ public final class PureV1Writer implements ResultSink {
                         + columns.stream().map(ExecutionPlan.Column::name).toList());
             }
         }
-        java.util.UUID ran = ran(execution);
-        out.write("{\"builder\": " + e.builder() + ", \"activities\": " + e.activities(ran)
-                + ", \"result\" : {\"columns\" : " + Json.toCompact(names) + ", \"rows\" : [");
+        out.write(head(e, ran(execution)));
     }
 
     @Override
@@ -301,7 +430,7 @@ public final class PureV1Writer implements ResultSink {
             out.flush();
             return;
         }
-        out.write("]}}");
+        out.write(TAIL);
         out.flush();
     }
 }
