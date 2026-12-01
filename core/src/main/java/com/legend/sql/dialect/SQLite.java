@@ -242,6 +242,11 @@ public class SQLite extends AnsiSqlRenderer {
     }
 
     @Override
+    protected boolean bindsErfArg() {
+        return true;
+    }
+
+    @Override
     public boolean needsStaticPivot() {
         return true;
     }
@@ -1727,7 +1732,7 @@ public class SQLite extends AnsiSqlRenderer {
             // a Float's full-precision text: SQLite's own printf at seventeen significant digits (its cast writes
             // fifteen), the NULL kept
             case FLOAT_FULL_TEXT -> writer.piece(exactText(w -> w.expr(c.args().get(0), 0)));
-            case DATETIME_TO_TEXT, DATETIME_CANON_TEXT, CELL_TEXT ->
+            case DATETIME_TO_TEXT, DATETIME_CANON_TEXT, CELL_TEXT, ERF ->
                     throw expandedFirst(c);
             // the hooks: this dialect's own (or the base's refusal)
             case HASH -> hashSigned(writer, c.args());

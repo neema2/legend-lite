@@ -286,6 +286,9 @@ public abstract class AnsiSqlRenderer implements SqlDialect {
         // edition by the type-checker since L4, 2026-12-02)
         // (FloatShortestText.Expansion: gone 2026-11-26, the edition program's step 8 -- legend-pure's print of a Float
         // is Java's at a last step, at the edge; no SQL composes it)
+        if (!spellsErf()) {
+            ps.add(new ErfMath.Expansion(bindsErfArg(), expandsErfInline()));
+        }
         ps.addAll(passes());
         ps.add(new StoredReads(this::readsStored));
         return java.util.List.copyOf(ps);
@@ -298,6 +301,23 @@ public abstract class AnsiSqlRenderer implements SqlDialect {
 
     // (raw, a raw statement as written, the spelling arm the tests' harness's dialects overrode: deleted by the setup-SQL
     // build, 2026-12-05, with SqlDialect.raw)
+
+    /** Whether this dialect writes {@link com.legend.sql.SqlFn#ERF} natively; else it is expanded via {@link ErfMath}. */
+    protected boolean spellsErf() {
+        return false;
+    }
+
+    /** Whether {@link ErfMath.Expansion} binds compound arguments once via a one-row derived table ({@link SQLite},
+     *  {@link BigQuery}). */
+    protected boolean bindsErfArg() {
+        return false;
+    }
+
+    /** Whether {@link ErfMath.Expansion} expands compound arguments inline because this dialect deduplicates repeated
+     *  subexpressions itself (DuckDB). */
+    protected boolean expandsErfInline() {
+        return false;
+    }
 
     /** Whether this dialect reads a column STORED as {@code t} other than as the database holds
      *  it ({@link SqlExpr.StoredRead}). Base: a type Pure cannot name ({@code OTHER},
@@ -1637,8 +1657,8 @@ public abstract class AnsiSqlRenderer implements SqlDialect {
     }
 
     /** A call the base renderer's first passes expand or refuse ({@link com.legend.sql.SqlFn#DATETIME_TO_TEXT},
-     *  {@link com.legend.sql.SqlFn#CELL_TEXT},
-     *  {@link DateTimeText}, {@link CellTexts}): one reaching a dialect's arm is a renderer
+     *  {@link com.legend.sql.SqlFn#CELL_TEXT}, {@link com.legend.sql.SqlFn#ERF},
+     *  {@link DateTimeText}, {@link CellTexts}, {@link ErfMath}): one reaching a dialect's arm is a renderer
      *  bug, refused by name. */
     protected static IllegalStateException expandedFirst(SqlExpr.Call c) {
         return new IllegalStateException("renderer bug: " + c.fn() + " is expanded before any dialect reads it");

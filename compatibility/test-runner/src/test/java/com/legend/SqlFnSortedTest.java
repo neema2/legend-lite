@@ -53,7 +53,7 @@ class SqlFnSortedTest {
     // (DATETIME_PRINT gone 2026-11-17 with train 7's B12 close, a8b7e2e32e: legend-pure's DateTime print the edge's
     // dialects' over the product's DATETIME_TO_TEXT, no MIR function of its own)
 
-    /** Every other function, the product's: 189, sorted 2026-11-17 by the measured list (a new one is sorted here; IS_NUMERIC
+    /** Every other function, the product's: 190, sorted 2026-11-17 by the measured list (a new one is sorted here; IS_NUMERIC
      *  2026-11-18, J20; SUBSTRING_AS_GIVEN 2026-11-19, A3 of the compatibility program, the user's ruling ~21:10 "Yes to
      *  all three for substring": written by Scalars, the product's, and rendered by every dialect -- not EDGE_ONLY, which
      *  is the product's dialects refusing it by name; SAME_IN_ORDER and SAME_IN_ANY_ORDER 2026-11-22, item 3's S4, by the
@@ -65,7 +65,8 @@ class SqlFnSortedTest {
      *  function only product code writes is sorted PRODUCT with a dated note and reported): written by NullSemantics (a Variant's ==) and
      *  SameValuesForm (two lists of Variants), DuckDB's VARIANT and Postgres's jsonb writing it, every other dialect
      *  refusing it by name) -- its entry gone the same day: register S401 ruled by the user 2026-11-23 ("Okay"), two whole
-     *  Variants refused by name at planning, so no plan compares two JSON documents. */
+     *  Variants refused by name at planning, so no plan compares two JSON documents; ERF 2026-12-12, register: erf:
+     *  meta::legend::lite::erf, lowered by Scalars, expanded by ErfMath$Expansion). */
     static final Set<String> PRODUCT = Set.of(
             "ABS", "ACOS",
             // ACOS_IN_DOMAIN, ASIN_IN_DOMAIN (2026-11-26; the user's ruling of 2026-11-25 that acos and asin raise outside
@@ -83,7 +84,7 @@ class SqlFnSortedTest {
             "CONCAT_WS", "COS", "COSH", "COT", "CURRENT_USER_FN", "DATETIME_CANON_TEXT", "DATETIME_TO_TEXT",
             "DATE_AT_TIME", "DATE_DIFF", "DATE_TRUNC", "DATE_TRUNC_DAY", "DAYNAME", "DECIMAL_TO_TEXT",
             "DECODE_BASE64", "DEGREES", "DIVIDE", "ENCODE_BASE64", "ENDS_WITH", "EPOCH_MS", "EPOCH_NS",
-            "EPOCH_SECONDS", "EQUAL", "ERROR", "EXP", "EXTRACT", "FLOAT_TO_TEXT",
+            "EPOCH_SECONDS", "EQUAL", "ERF", "ERROR", "EXP", "EXTRACT", "FLOAT_TO_TEXT",
             // FLOAT_FULL_TEXT added 2026-11-25 (B2b, toCSV's Float cell exact; the user's ruling "okay make exact" and
             // B3's (B) the same day, under the standing rule that a new function only product code writes is sorted
             // PRODUCT with a dated note and reported): the database's own full-precision text of a double, written by
@@ -281,6 +282,7 @@ class SqlFnSortedTest {
             // IS_NULL: + lowering.AsWritten (2026-11-28, step 6B's slice 7, as EQUAL above): a door's equality against
             // the written [] is the other side's absence, a line that stood in the shared equality rule
             Map.entry("IS_NULL", Set.of(
+                    "com.legend.sql.dialect.ErfMath",   // 2026-12-12, register: erf: the expansion's NULL guard; a product writer added, nothing moved to the edge
                     "com.legend.testplan.CanonWrapSql",   // 2026-11-30, step 9's S10: the canon wrap (wrapWithCanon and its kin) moved from lowering.CanonicalRenderSql to the test planner, a path move
                     "com.legend.lowering.EqNot",   // 2026-11-29, phase 3: != and not(==) moved whole from NullSemantics to the equality classes
                     "com.legend.lowering.EqOverRows",   // 2026-11-29: one value against a list of Decimals bound from rows (oneBesideAList)
