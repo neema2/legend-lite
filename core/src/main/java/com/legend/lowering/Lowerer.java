@@ -4116,7 +4116,7 @@ public final class Lowerer {
         // (only where the query's text shows the list is built with such slots: this is a count, no comparison of
         // two list values, and a filter written on suspicion grew two of core's statements -- the SQL size pin)
         return Equalities.aList(where) && !(where instanceof SqlExpr.TaggedList || where instanceof SqlExpr.CompactList)
-                && CollectionLanes.buildsEmptySlots(side) ? new SqlExpr.CompactList(where) : where;
+                && CollectionLanes.carriesEmptySlots(side) ? new SqlExpr.CompactList(where) : where;
     }
 
     /** {@code side}, declared many and read by no statement of its own, evaluated where it stands: the one value
@@ -4691,16 +4691,18 @@ public final class Lowerer {
             // slice/drop/take consume the LIST carrier — a to-one-stamped
             // source ([7], the c1 collapse) BOXES by stamp (DEEP_AUDIT §3:
             // six collection ops were hard Binder errors on singletons)
+            // ...each over the list with the empty slots a map's function left dropped (CollectionLanes.carriesEmptySlots;
+            // step 8's round 2, item 4: take(2) of [a, <empty>, c] was [a])
             case TypedSlice s when !Type.relationValued(s.source().info()) ->
                     ListEncodings.slice(
-                            PureSql.asList(scalar(s.source(), columns),
-                                    !CollectionLanes.c1Literal(s.source())),
+                            CollectionLanes.withoutEmptySlots(s.source(), PureSql.asList(scalar(s.source(), columns),
+                                    !CollectionLanes.c1Literal(s.source()))),
                             scalar(s.start(), columns),
                             scalar(s.stop(), columns), styled().edition());
             // drop(n): the suffix from n+1; negative n drops nothing (PCT).
             case TypedDrop d when !Type.relationValued(d.source().info()) -> {
-                SqlExpr src = PureSql.asList(scalar(d.source(), columns),
-                        !CollectionLanes.c1Literal(d.source()));
+                SqlExpr src = CollectionLanes.withoutEmptySlots(d.source(), PureSql.asList(scalar(d.source(), columns),
+                        !CollectionLanes.c1Literal(d.source())));
                 yield SqlExpr.Call.of(SqlFn.LIST_SLICE, src,
                         ListEncodings.onePlus(ListEncodings.clamp0(scalar(d.count(), columns))),
                         SqlExpr.Call.of(SqlFn.LIST_LENGTH, src));
@@ -4709,8 +4711,8 @@ public final class Lowerer {
             // matters because DuckDB reads a negative bound FROM THE END.
             case TypedLimit t when !Type.relationValued(t.source().info()) ->
                     SqlExpr.Call.of(SqlFn.LIST_SLICE,
-                            PureSql.asList(scalar(t.source(), columns),
-                                    !CollectionLanes.c1Literal(t.source())),
+                            CollectionLanes.withoutEmptySlots(t.source(), PureSql.asList(scalar(t.source(), columns),
+                                    !CollectionLanes.c1Literal(t.source()))),
                             new SqlExpr.IntLit(1),
                             ListEncodings.clamp0(scalar(t.count(), columns)));
             // A let in EXPRESSION position (a callee shape the statement
