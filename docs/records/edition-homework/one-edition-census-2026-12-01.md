@@ -193,3 +193,19 @@ Blocking nothing until E-3; asked now so the design is settled before the slices
 4. **Round 2's door-read ceiling** (step 8, R2, waiting on the user): the EXISTS row is an answer-neutral SQL shape
    kept for byte-exact text (S367, 2026-11-17), which CP-4 (2026-11-19) stopped promising. Deleting it, measured,
    instead of raising the ceiling saves E-5 a move.
+
+## 8. Progress
+
+- **E-1, done (2026-12-01, `c4305df6f`):** `EditionReadsLedgerTest` counts every access to an edition carrier (the
+  planner's edition and the lowering's table, the plan style and every kind `PlanStyleFacets` hands out, the comparison
+  setting, the feature flags; since E-2 the edition and its rules) by every class outside the type-checker, each call
+  site once, shrink-only; `SystemEditionReadsLedgerTest` adds the test runner's and compatibility's rows over the whole
+  system. Measured on `main` at `ffe5acf73`: 107 kinds of read (150 call sites) in the core and its edge, 25 (28) in the
+  test runner and compatibility. The three guard targets green.
+- **E-2, written, being built and measured (2026-12-01, `d2226d553`):** `compiler.spec.edition.Edition` is the one value a door hands the
+  type-checker for meaning (`TypedQuery.inEdition`, `Compiler.compileErrors`, `SpecCompiler`); `EditionRules` is the one
+  place it is read and holds the two rows that existed (what a comparison across types is; which function a comparison
+  is). `TypedQuery.comparing(CrossTypeRule)` and `CrossTypeRule.Comparing` are deleted; legend-pure's and
+  legend-engine's comparison answers moved from the edge into the edition's package; the planner's style says the
+  edition its code is typed in (`typedIn`), compared by `PlanEnv.refuseAnothersEdition` until E-9. No answer changes by
+  design: each door's edition maps to the setting it handed before.
