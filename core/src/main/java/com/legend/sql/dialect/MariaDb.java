@@ -438,6 +438,62 @@ public class MariaDb extends AnsiSqlRenderer {
     }
 
     /**
+     * {@code s} with each {@code ROW_NUMBER() OVER ()} -- a numbering by arrival, no partition and no order -- over a
+     * list it reads as a derived table numbered by the list's positions: over an explosion marker by its positions'
+     * {@code key} (JSON_TABLE's {@code FOR ORDINALITY}, which {@link #source} writes the marker as), and over a literal
+     * list's UNION ALL of one-row branches ({@code CarrierStrategies}' literal explode) by a position each branch
+     * carries. MariaDB's window sorts its input with a filesort that keeps no arrival order: numbered by arrival, a
+     * list's rows came back rotated, a different set of PCT channel B's list asserts failing each run (testValues,
+     * sort, zip, range, fold; step 8's round 2, item 6, measured on the lane 2026-12-01: the numbering is the test
+     * planner's batch, {@code testplan.HostSideBatch}). {@code s} itself where it holds no such numbering.
+     */
+    private static SqlSelect numberedByPosition(SqlSelect s) {
+        if (!(s.from() instanceof SqlSource.Subselect sub) || s.projections().stream().noneMatch(
+                p -> arrivalNumber(p.expr()))) {
+            return s;
+        }
+        SqlSelect.SortKey by;
+        SqlSource from = sub;
+        if (isMarker(sub.inner())) {
+            by = new SqlSelect.SortKey(SqlExpr.Column.derived(sub.alias(), "key"), true, null, null);
+        } else if (sub.inner() instanceof com.legend.sql.SqlUnion u && u.all() && u.branches().stream().allMatch(
+                b -> b instanceof SqlSelect bs && bs.from() instanceof SqlSource.Dual && bs.where() == null
+                        && bs.groupBy().isEmpty() && bs.orderBy().isEmpty() && bs.limit() == null)) {
+            com.legend.sql.OutputCol posOut = new com.legend.sql.OutputCol(POSITION, SqlType.Scalar.BIGINT, false);
+            List<com.legend.sql.SqlQuery> branches = new ArrayList<>(u.branches().size());
+            for (int i = 0; i < u.branches().size(); i++) {
+                SqlSelect b = (SqlSelect) u.branches().get(i);
+                List<SqlSelect.Projection> ps = new ArrayList<>(b.projections());
+                ps.add(new SqlSelect.Projection(new SqlExpr.IntLit(i + 1), POSITION, posOut));
+                branches.add(b.withProjections(ps));
+            }
+            List<com.legend.sql.OutputCol> outs = new ArrayList<>(u.outputs());
+            outs.add(posOut);
+            from = new SqlSource.Subselect(new com.legend.sql.SqlUnion(branches, true, outs), sub.alias(),
+                    sub.frameName());
+            by = new SqlSelect.SortKey(SqlExpr.Column.derived(sub.alias(), POSITION), true, null, null);
+        } else {
+            return s;
+        }
+        List<SqlSelect.Projection> ps = new ArrayList<>(s.projections().size());
+        for (SqlSelect.Projection p : s.projections()) {
+            ps.add(arrivalNumber(p.expr()) ? new SqlSelect.Projection(new SqlExpr.WindowCall(
+                    ((SqlExpr.WindowCall) p.expr()).fn(), List.of(), List.of(by), null), p.alias(), p.out()) : p);
+        }
+        return s.withFrom(from).withProjections(ps);
+    }
+
+    /** A literal list's branch's position, a column of its own (never a Pure name). */
+    private static final String POSITION = "__lpos";
+
+    /** Whether {@code e} numbers rows by their arrival: {@code ROW_NUMBER() OVER ()}. */
+    private static boolean arrivalNumber(SqlExpr e) {
+        return e instanceof SqlExpr.WindowCall w && w.fn() instanceof SqlAgg.RankingFn r
+                && r.fn() == SqlAgg.Fn.ROW_NUMBER && w.partitionBy().isEmpty() && w.orderBy().isEmpty()
+                && w.frame() == null;
+    }
+
+    /**
      * A select that only explodes lists (an explosion marker) is its reads over the marker's positions, in order; the
      * markers of a FROM are in scope of its column reads, and a star over one is spelled out. A root select's values
      * are delivered as their labels say ({@link #delivered}). An OFFSET takes a LIMIT here.
@@ -461,6 +517,10 @@ public class MariaDb extends AnsiSqlRenderer {
                 top.put(over, Boolean.TRUE);
             }
             return select(writer, over, depth);
+        }
+        SqlSelect positioned = numberedByPosition(s);
+        if (positioned != s) {
+            return select(writer, positioned, depth);
         }
         Map<SqlExpr, List<SqlExpr>> counts = new LinkedHashMap<>();
         SqlSelect counted = modesCounted(s, counts);

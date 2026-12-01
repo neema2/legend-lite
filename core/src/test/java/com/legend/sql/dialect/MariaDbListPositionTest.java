@@ -1,0 +1,50 @@
+// Copyright 2026 Legend Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package com.legend.sql.dialect;
+
+import com.legend.sql.OutputCol;
+import com.legend.sql.SqlAgg;
+import com.legend.sql.SqlExpr;
+import com.legend.sql.SqlSelect;
+import com.legend.sql.SqlSource;
+import com.legend.sql.SqlType;
+import com.legend.sql.SqlUnion;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * A LIST'S ROWS NUMBERED BY THEIR POSITIONS ON MARIADB (step 8's round 2, item 6, 2026-12-01): a {@code ROW_NUMBER()
+ * OVER ()} over a literal list's UNION ALL is ordered by a position each branch carries, since MariaDB's window sorts
+ * its input with a filesort that keeps no arrival order (PCT channel B's list asserts failed in a different set each
+ * run, the lists rotated). Planning only: the SQL is read, nothing runs.
+ */
+class MariaDbListPositionTest {
+
+    private static final OutputCol VALUE = new OutputCol("value", SqlType.Scalar.BIGINT, true);
+
+    private static SqlSelect one(long v) {
+        return new SqlSelect(List.of(new SqlSelect.Projection(new SqlExpr.IntLit(v), "value", VALUE)), false,
+                new SqlSource.Dual(), null, List.of(), null, null, List.of(), null, null, List.of(VALUE));
+    }
+
+    @Test
+    void anArrivalNumberOverALiteralListIsItsBranchOrder() {
+        SqlUnion list = new SqlUnion(List.of(one(1), one(2), one(3)), true, List.of(VALUE));
+        SqlExpr rn = new SqlExpr.WindowCall(new SqlAgg.RankingFn(SqlAgg.Fn.ROW_NUMBER, List.of()), List.of(),
+                List.of(), null);
+        OutputCol rnOut = new OutputCol("__rn", SqlType.Scalar.BIGINT, false);
+        SqlSelect numbered = new SqlSelect(List.of(
+                new SqlSelect.Projection(SqlExpr.Column.derived("__b", "value"), "value", VALUE),
+                new SqlSelect.Projection(rn, "__rn", rnOut)), false, new SqlSource.Subselect(list, "__b", null), null,
+                List.of(), null, null, List.of(), null, null, List.of(VALUE, rnOut));
+        String sql = new MariaDb().render(numbered);
+        assertTrue(sql.contains("ROW_NUMBER() OVER (ORDER BY"), sql);
+        assertTrue(sql.contains("__lpos"), sql);
+        assertFalse(sql.contains("OVER ()"), sql);
+    }
+}
