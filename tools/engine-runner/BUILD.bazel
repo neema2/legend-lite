@@ -460,7 +460,11 @@ java_run(
     ],
     main_class = "com.legend.tools.enginelane.Batteries",
     mnemonic = "LiteBatteries",
-    visibility = ["//pct:__pkg__"],
+    visibility = [
+        # the pure/v1 net on DuckDB (//core:edge_pure_v1; step 8's part B, round 2, item 6 (c), 2026-11-30)
+        "//core:__pkg__",
+        "//pct:__pkg__",
+    ],
     deps = [
         ":enginelane",
         "@duckdb_jdbc//jar",
@@ -483,7 +487,11 @@ java_run(
     ],
     main_class = "com.legend.tools.enginelane.Batteries",
     mnemonic = "LiteBatteries",
-    visibility = ["//pct:__pkg__"],
+    visibility = [
+        # the pure/v1 net on DuckDB (//core:edge_pure_v1; step 8's part B, round 2, item 6 (c), 2026-11-30)
+        "//core:__pkg__",
+        "//pct:__pkg__",
+    ],
     deps = [":enginelane"],
 )
 

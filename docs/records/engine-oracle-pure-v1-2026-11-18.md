@@ -379,9 +379,11 @@ The server door's gaps found building B11, each asked of legend-engine where a r
   model's other answers and the batteries' seed (`trades_seed.json`, its digest), left for the next round. Found:
   lite's generatePlan of the request fails with an internal "not reached: the plan states 0 columns for 1" (burn-down
   G13).
-- **(c) Lite's net on DuckDB.** Built: `PureV1EdgeGoldenTest.everyRequestsAnswerOnDuckDb` answers every request over
-  the requests' model with its H2 connection replaced by the oracle's DuckDB connection, on a private file seeded with
-  the model's own setup statements (the path written back as `${DUCKDB_PATH}`), recorded beside the H2 net
+- **(c) Lite's net on DuckDB.** Built: `PureV1EdgeGoldenTest.everyRequestsAnswerOnTheSeededFile` answers every request
+  over the model and the file the PCT batteries run on DuckDB (`//tools/engine-runner:lite_battery_model`, the requests'
+  model on the oracle's DuckDB connection; `lite_battery_seed`, lite's own seed of the same statements), on a private
+  copy, the path written back as `${DUCKDB_PATH}` (the test names no database: the census's leak ratchet), recorded
+  beside the H2 net
   (`core/src/test/resources/edge/pure_v1_duckdb_answers.tsv`, `pure_v1_duckdb_plan_text.tsv`; `//core:update_edge_pure_v1`)
   and set against legend-engine's DuckDB answers (`tools/engine-runner/src/test/resources/pure_v1/engine_duckdb_differences.tsv`,
   `//tools/engine-runner:update_pure_v1_oracle`). Of the answer lines, 20 are `same`; the ones that differ are H2's

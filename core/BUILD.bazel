@@ -3766,6 +3766,11 @@ java_run(
     name = "edge_pure_v1",
     tags = ["edge_test"],
     testonly = True,
+    # the DuckDB net's model and file, as the PCT batteries run them (lite's own seed of the goldens' statements)
+    srcs = [
+        "//tools/engine-runner:batteries/lite/trades-duckdb.pure",
+        "//tools/engine-runner:batteries/lite/trades.duckdb",
+    ],
     outs = [
         "edge/pure_v1/verdict.txt",
         "edge/pure_v1/run.log",
@@ -3791,8 +3796,10 @@ java_run(
     jvm_flags = [
         "-Dlegend.edge.purev1={OUT_DIR}/answers.tsv",
         "-Dlegend.edge.purev1.plantext={OUT_DIR}/plan_text.tsv",
-        "-Dlegend.edge.purev1.duckdb={OUT_DIR}/duckdb_answers.tsv",
-        "-Dlegend.edge.purev1.duckdb.plantext={OUT_DIR}/duckdb_plan_text.tsv",
+        "-Dlegend.edge.purev1.file={OUT_DIR}/duckdb_answers.tsv",
+        "-Dlegend.edge.purev1.file.plantext={OUT_DIR}/duckdb_plan_text.tsv",
+        "-Dlegend.edge.purev1.file.model=$(execpath //tools/engine-runner:batteries/lite/trades-duckdb.pure)",
+        "-Dlegend.edge.purev1.file.database=$(execpath //tools/engine-runner:batteries/lite/trades.duckdb)",
     ],
     main_class = "com.legend.tools.junit.JUnitAction",
     memory_mb = 2048,

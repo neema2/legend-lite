@@ -15,6 +15,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * THE EDGE GOLDEN NET's pure/v1 answers (2026-11-16, the edge program's Phase 0, item (d)): a fixed list of execute
@@ -151,69 +152,32 @@ class PureV1EdgeGoldenTest {
         assertFalse(record(model, path, planPath, text -> text).isEmpty());
     }
 
-    /** THE NET ON DUCKDB (step 8's part B, round 2, item 6 (c), 2026-11-30; until then H2 alone): the same requests
-     *  over the goldens' model with its H2 connection replaced by a DuckDB one, the connection slice R's oracle gives
-     *  legend-engine ({@code tools/engine-runner/src/test/resources/pure_v1/duckdb-connection.pure}) on a private file
-     *  seeded here with the H2 connection's own setup statements, so the oracle sets lite's DuckDB answers beside
-     *  legend-engine's; the file's path is written back as the oracle writes it, {@code ${DUCKDB_PATH}}. */
+    /** THE NET ON A SEEDED FILE (step 8's part B, round 2, item 6 (c), 2026-11-30; until then H2 alone): the same
+     *  requests over the requests' model with its connection pointed at a file, as the PCT batteries run it -- the model
+     *  {@code //tools/engine-runner:lite_battery_model} composes (the goldens' model on the connection slice R's oracle
+     *  gives legend-engine) and the file {@code lite_battery_seed} seeds from the same statements -- on a private copy,
+     *  its path written back as the oracle writes it ({@code ${DUCKDB_PATH}}), so the oracle sets these answers beside
+     *  legend-engine's on that database. The database is the build's to name: no product is named here. */
     @Test
-    void everyRequestsAnswerOnDuckDb() throws Exception {
-        String path = System.getProperty("legend.edge.purev1.duckdb");
-        String planPath = System.getProperty("legend.edge.purev1.duckdb.plantext");
-        if (path == null && planPath == null) {
+    void everyRequestsAnswerOnTheSeededFile() throws Exception {
+        String path = System.getProperty("legend.edge.purev1.file");
+        String planPath = System.getProperty("legend.edge.purev1.file.plantext");
+        String modelFile = System.getProperty("legend.edge.purev1.file.model");
+        String database = System.getProperty("legend.edge.purev1.file.database");
+        if (path == null || planPath == null || modelFile == null || database == null) {
             return;
         }
-        Path file = Files.createTempDirectory("pure-v1-net-duckdb").resolve("trades.duckdb");
-        String h2 = resource("upstream-api/trades-h2.pure");
-        try (java.sql.Connection c = java.sql.DriverManager.getConnection("jdbc:duckdb:" + file);
-                java.sql.Statement s = c.createStatement()) {
-            for (String statement : setupStatements(h2)) {
-                s.execute(statement);
-            }
-        }
-        String filePath = file.toAbsolutePath().toString().replace('\\', '/');
-        String model = Json.toCompact(Map.of("_type", "text", "code", onDuckDb(h2, filePath)));
-        assertFalse(record(model, path, planPath, text -> text.replace(filePath, "${DUCKDB_PATH}")).isEmpty());
+        Path copy = Files.createTempDirectory("pure-v1-net").resolve(Path.of(database).getFileName().toString());
+        Files.copy(Path.of(database), copy);
+        assertTrue(copy.toFile().setWritable(true), "the copy is the run's to open");
+        String filePath = copy.toAbsolutePath().toString().replace('\\', '/');
+        String model = Json.toCompact(Map.of("_type", "text", "code",
+                Files.readString(Path.of(modelFile)).replace(FILE_TOKEN, filePath)));
+        assertFalse(record(model, path, planPath, text -> text.replace(filePath, FILE_TOKEN)).isEmpty());
     }
 
-    /** The H2 connection's {@code testDataSetupSqls}, each statement as its quoted text holds it. */
-    static java.util.List<String> setupStatements(String model) {
-        int from = model.indexOf("testDataSetupSqls:");
-        int to = model.indexOf("];", from);
-        if (from < 0 || to < 0) {
-            throw new IllegalStateException("the net's model holds no testDataSetupSqls list");
-        }
-        java.util.List<String> out = new java.util.ArrayList<>();
-        java.util.regex.Matcher m = java.util.regex.Pattern.compile("'((?:[^'\\\\]|\\\\.)*)'")
-                .matcher(model.substring(from, to));
-        while (m.find()) {
-            out.add(m.group(1).replace("\\'", "'"));
-        }
-        return out;
-    }
-
-    /** The net's model with its H2 connection replaced by the oracle's DuckDB connection on {@code file}. */
-    static String onDuckDb(String model, String file) {
-        int from = model.indexOf("###Connection");
-        int to = model.indexOf("###Runtime");
-        if (from < 0 || to < from) {
-            throw new IllegalStateException("the net's model holds no connection before its runtime");
-        }
-        return model.substring(0, from) + """
-                ###Connection
-                RelationalDatabaseConnection trades::h2::Conn
-                {
-                    store: trades::h2::DB;
-                    type: DuckDB;
-                    specification: DuckDB
-                    {
-                        path: '%s';
-                    };
-                    auth: Test;
-                }
-
-                """.formatted(file) + model.substring(to);
-    }
+    /** The composed model's token for the file's path, and the net's for it in what it records (the oracle's). */
+    private static final String FILE_TOKEN = "${DUCKDB_PATH}";
 
     /** Every request's execute answer and generated plan over {@code model}, written to {@code path} and
      *  {@code planPath} where given, each line through {@code mask}; the answers' text. */
