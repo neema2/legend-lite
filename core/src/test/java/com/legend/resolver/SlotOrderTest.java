@@ -24,9 +24,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * THE ORDER OF A PIPELINE'S STEP JOINS ({@link SlotOrder#byFirstRead}), pinned when its placement became a
- * topological order over dependencies read once (2026-11-29; until then every round of the placement re-read every
- * pending step's condition once per sibling alias). The rule it holds: a step comes after the sibling steps its own
+ * THE ORDER OF A PIPELINE'S STEP JOINS ({@link SlotOrder#byFirstRead}), pinned when a step's dependencies came to
+ * be read once, before the placement (2026-11-29; until then every round of the placement re-read every pending
+ * step's condition once per sibling alias). The rule it holds: a step comes after the sibling steps its own
  * condition reads on its left row and after the steps {@code mustFollow} names; among the steps free to come next,
  * the one the query reads first; a step the order does not name after every one it names, in chain order.
  */
