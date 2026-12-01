@@ -373,11 +373,10 @@ public final class PrintedRelations {
         TypedSpec source = com.legend.compiler.spec.typed.Lets.bound(c.args().get(0), lets);
         List<TypedSpec> elements = source instanceof com.legend.compiler.spec.typed.TypedCollection list
                 ? list.elements() : List.of(source);
-        if (elements.isEmpty() || elements.stream().anyMatch(el -> el instanceof com.legend.compiler.spec.typed.TypedCollection
-                || !exactlyOne(el))) {
-            // (a nested list flattens: its positions are not its elements'; nor are they where an element may hold
-            // none or several values, a let-bound list or a filter's -- the compiler folds a pick only from a list of
-            // single values, LiteralUnroll.spelledList; the round-2 audit, S1, 2026-12-01)
+        if (elements.isEmpty() || elements.stream().anyMatch(com.legend.compiler.spec.typed.TypedCollection.class::isInstance)) {
+            // (a nested list flattens: its positions are not its elements'. An element of none or several values is
+            // refused by the typer -- "Collection element must have a multiplicity [1]" -- so a spelled list's positions
+            // are its elements'; the round-2 audit's S1, 2026-12-01, measured so)
             return n;
         }
         com.legend.model.FunctionId id = c.callee().id();
@@ -394,12 +393,6 @@ public final class PrintedRelations {
             return picked(elements.get(k.big().intValue()), lets);
         }
         return n;
-    }
-
-    /** Whether {@code e} holds exactly one value by its type ({@code [1]}). */
-    private static boolean exactlyOne(TypedSpec e) {
-        return e.info().multiplicity() instanceof com.legend.compiler.element.type.Multiplicity.Bounded b
-                && b.lower() == 1 && b.upper() != null && b.upper() == 1;
     }
 
     /** Whether a date the program SPELLED may be {@code e}'s value when the lowering reads it. The compiler folds

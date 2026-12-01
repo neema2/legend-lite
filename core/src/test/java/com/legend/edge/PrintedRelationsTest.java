@@ -222,10 +222,6 @@ class PrintedRelationsTest {
         }
         // ...an hour-only DateTime prints with no zone, as legend-pure's DateFormat writes the zone after a minute alone
         assertEquals("2014-01-01T10", PrintedRelations.lift(typed("|%2014-01-01T10->toString()"), true).written());
-        // ...and a pick past an element that may hold none or several values is no literal's position: left to the run
-        // (Pure flattens the list; the round-2 audit, S1)
-        assertNull(PrintedRelations.lift(typed("{|let xs = [" + literal + ", %2015-01-01T00:00:00.00]; [$xs, "
-                + "%2016-01-01T00:00:00.00]->at(1)->toString();}"), true));
         // ...under a cast, or a pick the compiler does not fold, it is left to the run
         for (String handedOn : List.of("|" + literal + "->cast(@DateTime)->toString()")) {
             assertNull(PrintedRelations.lift(typed(handedOn), true), handedOn);
