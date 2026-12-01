@@ -181,6 +181,7 @@ class EngineTablePlacementTest {
         STORE_BOUND.put("a literal start of 0", cut("substring(0, 3)"));
         STORE_BOUND.put("a literal start of 0, two arguments", cut("substring(0)"));
         STORE_BOUND.put("a computed index", cut("substr(1, $r.NAME->toOne()->length() + 1)"));
+        STORE_BOUND.put("trim", cut("trim()"));
         STORE_BOUND.put("toOne of an operand that is always empty",
                 "|" + TABLE + "->limit(1)->extend(~o: r|[]->cast(@Integer)->toOne())->select(~[o])->from(t::RT)");
         STORE_BOUND.put("a literal inside the routed query",
@@ -240,6 +241,12 @@ class EngineTablePlacementTest {
         String toOne = engines(STORE_BOUND.get("toOne of an operand that is always empty"));
         assertFalse(toOne.contains("LG#"), toOne);
         assertTrue(asWritten(STORE_BOUND.get("toOne of an operand that is always empty")).contains("LG#"));
+        // trim (B6 of step 8, 2026-11-30): the database's own one-argument TRIM inside the store query, where the
+        // product's is Pure's, the six white-space characters given as the set
+        String trim = engines(cut("trim()"));
+        assertTrue(trim.contains("trim(\"t0\".NAME)"), trim);
+        String pures = asWritten(cut("trim()"));
+        assertTrue(pures.contains("trim(\"t0\".NAME, '\t\n\u000B\f\r ')"), pures);
         String graph = engines(STORE_BOUND.get("a graph fetch's qualified property"));
         assertTrue(graph.contains("substr(\"t0\".NAME, 1, 2)") && graph.contains("LOCATE('c', \"t0\".NAME)"), graph);
     }
@@ -258,6 +265,8 @@ class EngineTablePlacementTest {
                 "{|let x = 'abcdef'->substr(1, 3); " + TABLE + "->filter(r|$r.NAME == $x)->from(t::RT);}");
         AS_PURE.put("a host-side let's indexOf",
                 "{|let x = 'abc'->indexOf('b'); " + TABLE + "->filter(r|$r.ID == $x)->from(t::RT);}");
+        AS_PURE.put("a host-side let's trim",
+                "{|let x = ' abc\\t'->trim(); " + TABLE + "->filter(r|$r.NAME == $x)->from(t::RT);}");
         AS_PURE.put("a host-side let's toOne of empty",
                 "{|let x = []->cast(@Integer)->toOne(); " + TABLE + "->filter(r|$r.ID == $x)->from(t::RT);}");
         AS_PURE.put("a host-side let's call of a user function",

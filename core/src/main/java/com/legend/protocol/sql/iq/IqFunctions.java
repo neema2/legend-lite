@@ -4506,8 +4506,9 @@ final class IqFunctions {
     private static Tx stringToReal(Tx x, IqType type) {
         String past = IqDialect.REFUSED_AT_RUN_TIME + "a string past the largest REAL read as one: IQ answers Infinity";
         Tx r = SqlToPure.strict(Kind.FLOAT, List.of(x), v -> {
-            ValueSpecification bare = SqlToPure.call("trim", SqlToPure.call("replace", v.get(0), new CString("\t"),
-                    new CString("")));
+            // blanks alone are 0.0: the spaces, SQL's TRIM by name (Pure's trim strips a line break too, B6)
+            ValueSpecification bare = SqlToPure.call(SqlToPure.SQL_TRIM, SqlToPure.call("replace", v.get(0),
+                    new CString("\t"), new CString("")));
             ValueSpecification parsed = SqlToPure.call("parseFloat", bare);
             ValueSpecification read = refusedPast(SqlToPure.call("greaterThan", SqlToPure.call("abs", parsed),
                     new CFloat(SINGLE_MAX)), past, single(parsed), raise("Float"));

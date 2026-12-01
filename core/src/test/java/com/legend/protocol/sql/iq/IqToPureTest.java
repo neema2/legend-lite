@@ -80,6 +80,15 @@ class IqToPureTest {
     // ------------------------------------------------------------------ shapes and names
 
     @Test
+    void aStringReadAsARealTestsItsBlanksBySqlsTrim() {
+        // blanks alone read as 0.0: the spaces at either end, SQL's TRIM by name -- never Pure's trim, which strips a
+        // line break too (B6 of the edition program's step 8, 2026-11-30)
+        String real = pure("select cast(vc as real) as r from " + T);
+        assertTrue(real.contains("meta::legend::lite::sqlTrim("), real);
+        assertFalse(real.contains("->trim()"), real);
+    }
+
+    @Test
     void aPlainQueryIsFilterSortSelect_withNullTheLowestValue() {
         assertEquals("#>{s::DB.T}#->filter(r|$r.id > 2)"
                         + "->sort([~sm->descending(meta::pure::functions::relation::NullOrder.LAST),"

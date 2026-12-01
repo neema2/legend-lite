@@ -33,6 +33,7 @@ final class NamedRules {
             case SUBSTRING_AS_GIVEN -> new SqlExpr.Call(SqlFn.SUBSTRING_AS_GIVEN, args);
             case SUBSTR_AS_GIVEN -> substrAsGiven(args);
             case SQL_POSITION -> new SqlExpr.Call(SqlFn.STRPOS, args);
+            case TRIM_AS_GIVEN -> SqlExpr.Call.of(SqlFn.TRIM, args.get(0));
             case TRUST_ONE -> args.get(0);
             case ROUND_AS_GIVEN -> DecimalKindRules.roundAsGiven(call, args);
             case CAST_TO_BARE_DECIMAL -> new SqlExpr.Call(SqlFn.DECIMAL_RAW, args);

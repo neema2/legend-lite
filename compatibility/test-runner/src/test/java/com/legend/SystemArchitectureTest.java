@@ -844,8 +844,16 @@ class SystemArchitectureTest {
      *       on every door);</li>
      *   <li>CONSTANT: a text the compiler folds from what is written, no SQL computes it;</li>
      *   <li>DIALECT, SETTINGS, TEST DATA, ROUTE: the edge's own statements, which carry no value's text;</li>
-     *   <li>ORDER: legend-engine's H2 scan order on the corpus lanes (a measured step of its own, part B);</li>
-     *   <li>OPEN: presentation still composed in SQL, each named with what moves it to Java.</li>
+     *   <li>(ORDER, legend-engine's H2 scan order on the corpus lanes, StableScanOrder: none since 2026-11-30,
+     *       part B's B9 (the user: "okay lets fail that test - seems like a bad test to depend on without
+     *       ordering"): the scan-order imitation deleted; the corpus lanes compare the database's own order);</li>
+     *   <li>OPEN: presentation still composed in SQL, each named with what moves it to Java. No class of the register is
+     *       OPEN since part B's B8a (2026-11-30, when legend-engine's result JSON moved to the edge's Java), but three
+     *       presentations in SQL are open inside classes named with another kind, found by A10's door-versus-product
+     *       comparison (BURNDOWN's A10, findings 2, 5 and 8), each moved by round 2's R1: a graph fetch's one root
+     *       written as a JSON object (legend-engine's serializer's layout; {@code EdgeLoweringForms}, MEANING), a
+     *       graph fetch key's date-time in legend-engine's spelling (the style's graph keys), and legend-pure's
+     *       date-time text folded into a SQL literal ({@code EdgeDateTimeTexts}, CONSTANT).</li>
      * </ul>
      * What it holds: a direct dependency of the compiled class on the SQL tree or a dialect. What it does not: that a
      * named class writes only what its kind allows -- that is the reviewer's, and the drift alarm is the register.
@@ -876,14 +884,13 @@ class SystemArchitectureTest {
             java.util.Map.entry("com.legend.edge.EngineDatabaseSettings", "SETTINGS"),
             java.util.Map.entry("com.legend.edge.TestDataRoutes", "TEST DATA"),
             java.util.Map.entry("com.legend.edge.TestDataFetches", "TEST DATA"),
-            java.util.Map.entry("com.legend.edge.PureV1Routes", "ROUTE"),
+            java.util.Map.entry("com.legend.edge.PureV1Routes", "ROUTE"));
             // (com.legend.compat.StableScanOrder, "ORDER": 2026-11-30, step 8's part B's B9, carried by step 9, the scan-order imitation deleted)
-            java.util.Map.entry("com.legend.edge.EngineResultEnvelopes", "OPEN: legend-engine's result serializer"
-                    + " (executeLegendQuery's JSON) composed by the database and read back by the corpus's tests through"
-                    + " parseJSON -- presentation in SQL. The first item of part B (the user, 2026-11-30: \"put JSON and"
-                    + " helper reach first in B\"): the JSON printed in Java at the edge from the query's typed rows and"
-                    + " walked there by a closed list of steps, the door reading through helpers by the product's own"
-                    + " inliner; then this class is deleted"));
+            // (com.legend.edge.EngineResultEnvelopes, the one OPEN entry -- legend-engine's result serializer composed by
+            // the database and read back through parseJSON: deleted 2026-11-30, part B's B8a, the user's "put JSON and
+            // helper reach first in B": the JSON is printed in Java at the edge from the query's typed rows and walked
+            // there by a closed list of steps, edge.JsonWalk; a shrink; carried here by the merge of step 9 into part B,
+            // 2026-12-01)
 
     @Test
     void theEdgesSqlWritersAreEachNamedWithTheirKind() {
@@ -927,18 +934,20 @@ class SystemArchitectureTest {
     }
 
     /** No class of the edge rewrites the product's SQL after it is lowered (part A of step 8, 2026-11-30: the spelling
-     *  hook and its last pass are deleted), but for legend-engine's H2 scan order on the corpus lanes, which orders
-     *  rows and writes no text ({@code EDGE_SQL}'s ORDER), and two rewrites of legend-engine's printed plan, which is
-     *  never run (PLAN TEXT: the IN protocol's temporary table, a plan variable's placeholder). */
+     *  hook and its last pass are deleted), but for two rewrites of legend-engine's printed plan, which is never run
+     *  (PLAN TEXT: the IN protocol's temporary table, a plan variable's placeholder). (Legend-engine's H2 scan order on
+     *  the corpus lanes, StableScanOrder, the third: 2026-11-30, part B's B9 (the user: "okay lets fail that test -
+     *  seems like a bad test to depend on without ordering"): the scan-order imitation deleted.) */
     /** THE EDGE'S DIALECTS OVERRIDE ONLY WHAT IS NAMED HERE, both ways (the top-down audit of step 8's part A,
      *  2026-11-30, finding 3: {@link #noEdgeClassRewritesTheProductsSql} forbids a rewrite pass, but an edge dialect
      *  overriding a render arm -- a Float's text, a cast -- would write presentation SQL with nothing red). Each of
      *  PureText's dialects subclasses the product's dialect for its database; what it declares is SQLite's refusal of
      *  Decimal arithmetic, and the tests' harness's (HarnessText's: the edition program's step 9, slice 2, 2026-11-26,
      *  moved them from PureText's; re-pointed here when slice 2 was re-based onto this rule, 2026-11-30) the raw
-     *  statement's spelling (DuckDB, Postgres) and legend-engine's H2 scan order on the corpus lanes (DuckDB,
-     *  {@code EDGE_SQL}'s ORDER), and nothing else. A new override is named here with its reason, or it is the
-     *  product's. */
+     *  statement's spelling (DuckDB, Postgres), and nothing else (DuckDB's {@code scanOrderPasses}, legend-engine's
+     *  H2 scan order on the corpus lanes: 2026-11-30, part B's B9 (the user: "okay lets fail that test - seems like a
+     *  bad test to depend on without ordering"): the scan-order imitation deleted). A new override is named here with
+     *  its reason, or it is the product's. */
     static final java.util.Map<String, java.util.Set<String>> EDGE_DIALECT_OVERRIDES = java.util.Map.of(
             // the tests' harness's own subclasses of the product's DuckDB and Postgres, in compatibility's package since
             // step 9's S11, 2026-11-30 (the edge's package until then; a rename of the two rows)
@@ -971,6 +980,115 @@ class SystemArchitectureTest {
                 "the methods the edge's dialects declare (ArchitectureTest.EDGE_DIALECT_OVERRIDES): a render arm the"
                         + " edge overrides would write presentation SQL; a new one is named with its reason, one that"
                         + " goes is taken off");
+    }
+
+    /**
+     * ONE PRINTER PER FORMAT (A10 (b) of step 8, part B, round 1, 2026-11-30; AGENTS.md, the print rule: "Java at the
+     * edge prints upstream's text from the typed rows with the edge's one printer per format"). A value's own spelling
+     * is upstream's Java runtime's (the text rule, item 2): a Float's digits, a Decimal's scale, a date-time's
+     * precision. At the edge exactly the classes named here spell a value with the JDK's own spellers -- a double's or
+     * a float's text, a BigDecimal's, a java.time value's or a formatter's, a StringBuilder's append of a double -- each
+     * named with the format it is the printer of: exact both ways, so a second printer of a format (a class that spells
+     * a Float its own way beside {@code PureValueText}) fails here until it is named with a reason, and one that stops
+     * is taken off. Beside it, {@link #legendEnginesResultJsonHasOneCellWriter}.
+     *
+     * <p>What it holds: a direct, statically typed call of a JDK speller from the compiled class. Its blind spots (the
+     * audit of 2026-12-01, S9), each the reviewer's: a string concatenation of a number ({@code "x" + aDouble}, which
+     * javac compiles to an invokedynamic of StringConcatFactory), {@code String.valueOf(Object)}, a {@code toString()}
+     * called on a {@code Number} or an {@code Object} (as {@code EqualToJson.decimal}'s {@code n.toString()}),
+     * {@code String.format}, {@code Formatter} and {@code DecimalFormat}, {@code Year} and {@code YearMonth}, and a
+     * printer that spells a value by hand (digit by digit); and the product's own spellings, which are the database's
+     * or the result writers' (the text rule, item 2), outside the edge. Two named entries are no format's printer:
+     * {@code EngineAllocations} and {@code UpstreamTestBodies} re-spell a WRITTEN literal.
+     */
+    private static final java.util.Map<String, String> EDGE_VALUE_SPELLERS = java.util.Map.ofEntries(
+            java.util.Map.entry("com.legend.edge.PureValueText",
+                    "legend-pure's text of a value: a Float's digits, a Decimal's, a date-time's (the print rule)"),
+            java.util.Map.entry("com.legend.edge.Presenter",
+                    "legend-engine's JSON of a cell: pure/v1's answer and the walk's one cell writer"),
+            // two classes that spell a WRITTEN literal, never a value the database computed (measured 2026-11-30):
+            java.util.Map.entry("com.legend.edge.EngineAllocations",
+                    "PLAN TEXT: a let's written literal as legend-engine's printed plan allocates it, never run"),
+            // (com.legend.compat since step 9's S5, 2026-11-30: the test harness's)
+            java.util.Map.entry("com.legend.compat.UpstreamTestBodies",
+                    "a golden's written cells re-spelled as written into a table literal (asRows, register S131)"));
+
+    /** The JDK's spellers of a value: a call of one writes the value's text. */
+    private static boolean spellsAValue(com.tngtech.archunit.core.domain.JavaCall<?> call) {
+        String owner = call.getTargetOwner().getFullName();
+        String name = call.getTarget().getName();
+        java.util.List<String> params = call.getTarget().getRawParameterTypes().stream()
+                .map(com.tngtech.archunit.core.domain.JavaClass::getName).toList();
+        boolean aDouble = params.equals(java.util.List.of("double")) || params.equals(java.util.List.of("float"));
+        return switch (owner) {
+            case "java.lang.Double", "java.lang.Float" -> name.equals("toString");
+            case "java.lang.String" -> name.equals("valueOf") && aDouble;
+            case "java.lang.StringBuilder" -> (name.equals("append") || name.equals("insert"))
+                    && (params.contains("double") || params.contains("float"));
+            case "java.math.BigDecimal" -> name.equals("toPlainString") || name.equals("toString")
+                    || name.equals("toEngineeringString");
+            case "java.time.format.DateTimeFormatter" -> name.equals("format");
+            case "java.time.Instant", "java.time.LocalDate", "java.time.LocalDateTime", "java.time.LocalTime",
+                 "java.time.OffsetDateTime", "java.time.ZonedDateTime", "java.time.OffsetTime" ->
+                    name.equals("toString") || name.equals("format");
+            default -> false;
+        };
+    }
+
+    @Test
+    void theEdgesValueSpellersAreItsNamedPrinters() {
+        java.util.Map<String, java.util.Set<String>> spellers = new java.util.TreeMap<>();
+        for (com.tngtech.archunit.core.domain.JavaClass c : CORE_AND_EDGE_CLASSES) {
+            // the edge and its test harness (com.legend.compat, step 9's S5, 2026-11-30)
+            if (!c.getPackageName().equals("com.legend.edge") && !c.getPackageName().equals("com.legend.compat")) {
+                continue;
+            }
+            for (com.tngtech.archunit.core.domain.JavaMethodCall call : c.getMethodCallsFromSelf()) {
+                if (spellsAValue(call)) {
+                    spellers.computeIfAbsent(topLevel(c), k -> new java.util.TreeSet<>())
+                            .add(call.getTargetOwner().getSimpleName() + "." + call.getTarget().getName());
+                }
+            }
+        }
+        org.junit.jupiter.api.Assertions.assertEquals(new java.util.TreeSet<>(EDGE_VALUE_SPELLERS.keySet()),
+                spellers.keySet(), "the edge's classes that spell a value with the JDK's spellers, each the one printer"
+                        + " of its format (SystemArchitectureTest.EDGE_VALUE_SPELLERS; A10 (b)): a new one is a second printer,"
+                        + " named with a reason or folded into its format's printer; one that stops is taken off."
+                        + " Measured: " + spellers);
+    }
+
+    /** LEGEND-ENGINE'S RESULT JSON'S CELL WRITER HAS NAMED CALLERS (A10 (b), 2026-11-30): {@code Presenter.engine} and
+     *  {@code writeEngine} are called by exactly the classes named here, each with what it writes (exact both ways).
+     *  What it does not hold: that no other class writes a cell of that JSON without calling them -- the speller rule
+     *  above sees a class that spells a value with the JDK, not one that copies a cell's text; and the result's FRAME
+     *  ({@code {"result": {"columns", "rows"}}}) is written twice, streamed by PureV1Writer and built as a tree by
+     *  PrintedSides for the walk (an open follow-up, BURNDOWN's A10). */
+    private static final java.util.Map<String, String> ENGINE_CELL_WRITER_CALLERS = java.util.Map.ofEntries(
+            java.util.Map.entry("com.legend.edge.PureV1Writer",
+                    "pure/v1's answer, streamed as legend-engine's server writes it"),
+            // (PrintedSides and TdsObjectsWriter in com.legend.compat since step 9's S5, 2026-11-30: the test harness's)
+            java.util.Map.entry("com.legend.compat.PrintedSides",
+                    "the result JSON a test's walk reads (B8a): the frame written as a tree, its cells by the one writer"),
+            // the edge harness's (core/src/edge_harness): a service test's TDS objects, legend-engine's
+            java.util.Map.entry("com.legend.compat.TdsObjectsWriter",
+                    "a service test's TDS objects, as legend-engine's service test runner writes them (the harness)"));
+
+    @Test
+    void legendEnginesResultJsonHasOneCellWriter() {
+        java.util.Set<String> callers = new java.util.TreeSet<>();
+        for (com.tngtech.archunit.core.domain.JavaClass c : CORE_AND_EDGE_CLASSES) {
+            for (com.tngtech.archunit.core.domain.JavaMethodCall call : c.getMethodCallsFromSelf()) {
+                if (call.getTargetOwner().getFullName().equals("com.legend.edge.Presenter")
+                        && (call.getTarget().getName().equals("engine")
+                                || call.getTarget().getName().equals("writeEngine"))
+                        && !topLevel(c).equals("com.legend.edge.Presenter")) {
+                    callers.add(topLevel(c));
+                }
+            }
+        }
+        org.junit.jupiter.api.Assertions.assertEquals(new java.util.TreeSet<>(ENGINE_CELL_WRITER_CALLERS.keySet()),
+                callers, "the callers of legend-engine's one JSON cell writer, Presenter.engine (A10 (b)): a new one"
+                        + " is named with what it writes; one that stops is taken off");
     }
 
     @Test
@@ -1862,7 +1980,8 @@ class SystemArchitectureTest {
      * review of the closing batch, S3): an edition passed on unread is no read; a public method of the lowering
      * that answered a fact of the door's table for the planner would not be seen here (none exists:
      * {@code Lowerer} has no method returning one); and the planner's other per-door forms, older than the
-     * edition ({@code ActivityTexts}, {@code RoutedQueries}, {@code ExecutedValues}), are step 10's.
+     * edition ({@code ActivityTexts}, {@code RoutedQueries}; {@code ExecutedValues} went 2026-11-30, part B's B8b),
+     * are step 10's.
      */
     @Test
     void thePlannersReadsOfTheEditionAreItsListedOnes() {
@@ -2045,7 +2164,8 @@ class SystemArchitectureTest {
     void staticStateIsConstantOrRegistered() throws Exception {
         java.util.List<String> violations = new java.util.ArrayList<>();
         java.util.Set<String> seen = new java.util.TreeSet<>();
-        // the edge's classes too (W6, 2026-11-16: StableScanOrder's census moved to com.legend.edge, its own jar)
+        // the edge's classes too (W6, 2026-11-16: StableScanOrder's census moved to com.legend.edge, its own jar; the
+        // class and its census went 2026-11-30, part B's B9, and the edge's classes stay checked)
         for (com.tngtech.archunit.core.domain.JavaClass jc : CORE_AND_EDGE_CLASSES) {
             Class<?> cls = loadedOrFound(jc.getName(), ArchitectureTest.class.getClassLoader(), violations);
             if (cls == null) {
@@ -2504,12 +2624,12 @@ class SystemArchitectureTest {
             .toList();
 
     /** The test-planning facets' planted host implementers, one per kind of {@link #FACET_KINDS} (the relation
-     *  text's gone 2026-11-25 with its facet, stage B's B2b S5c; a shrink). */
+     *  text's gone 2026-11-25 with its facet, stage B's B2b S5c; the result envelope's 2026-11-30 with its facet, part
+     *  B's B8a; shrinks). */
     static final java.util.Map<Class<?>, Class<?>> FACET_PLANTS = java.util.Map.of(
             com.legend.planner.UpstreamPlans.class, planner.PlantedHostDoors.Facet.class,
             com.legend.testplan.EngineTestText.class, planner.PlantedHostDoors.TestText.class,
-            com.legend.lowering.PureOnlyTexts.class, planner.PlantedHostDoors.PureOnlyText.class,
-            com.legend.lowering.ResultEnvelopes.class, planner.PlantedHostDoors.ResultEnvelope.class);
+            com.legend.lowering.PureOnlyTexts.class, planner.PlantedHostDoors.PureOnlyText.class);
 
     /**
      * THE RULES OVER THE HOSTS' DOORS (the GUARD stream's C.5, 2026-11-17; one table since the C.5 review's MUST-FIX
@@ -2586,7 +2706,6 @@ class SystemArchitectureTest {
                 "theHostsDoorsReachNoEdge", "dialectsAreTheProductsOrTheEdges",
                 "onlyTheEdgeImplementsAStylesFacet UpstreamPlans", "onlyTheEdgeImplementsAStylesFacet EngineTestText",
                 "onlyTheEdgeImplementsAStylesFacet PureOnlyTexts",
-                "onlyTheEdgeImplementsAStylesFacet ResultEnvelopes",
                 "onlyTheEdgeCallsTheSpellingDoors", "reflectionIsBannedInProduction",
                 "onlyTheEdgeImplementsTheHooksUpstreamSide")), names, "the rules over the hosts' doors");
     }

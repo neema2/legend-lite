@@ -76,7 +76,8 @@ public interface PlanStyle {
     boolean answers(Class<?> kind);
 
     /** {@link #facet(Class)}, asked where the call that needs it is known (the separation census's B17, 2026-11-17, for
-     *  a lowering facet; {@code lowering.ResultEnvelopes} since B2b S5c deleted {@code lowering.RelationTexts}): the
+     *  a lowering facet; {@code lowering.PureOnlyTexts} since part B's B8a deleted {@code lowering.ResultEnvelopes},
+     *  2026-11-30): the
      *  product's style throws {@code refusal}'s exception -- the
      *  call's own sentence, a user can act on, and its phase -- the edge's answers as {@link #facet(Class)} does. */
     <F> F facet(Class<F> kind, java.util.function.Supplier<? extends RuntimeException> refusal);

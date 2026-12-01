@@ -139,19 +139,25 @@ public final class FramePlanner {
         if ((NativeFn.Handle.of(ec.callee().id()).orElse(null) == NativeFn.Handle.EXECUTE_LEGEND_QUERY)) {
             var lq = ExecuteChainAssembly
                     .prepareLegendQuery(ec, letPrefix, specs);
+            // legend-engine's result JSON of a relation, of a serialized root and of a class root's objects is its
+            // server's text, which a compatibility door prints at the edge where a test reads it (edge.UpstreamPrints,
+            // edge.JsonWalk; part B's B8a and B8b, 2026-11-30: until then the plan style's envelope in SQL, the planner's
+            // two-form ExecutedValues kind); read any other way it is refused here by name, on every door -- as written before
+            // any chain is assembled, and as the chain resolves it. Any other root is the compiler's
+            List<TypedSpec> query = lq.lam().body();
+            TypedSpec written = Lets.bare(query.get(query.size() - 1));
+            if (Type.isRelation(written.info().type()) || ExecuteChainAssembly.serializedRoot(written)) {
+                throw com.legend.lowering.ProductLoweringForms.envelopeRefused();
+            }
             var lqChain = ExecuteChainAssembly
                     .chain(lq, ec, letPrefix, specs, env.runtimeFqn(),
                             env.queryLets(), env.edition().stampsTestBodies());
-            // the string entry's value is the plan style's (train 17 item 2, 2026-11-18): the edge writes legend-engine's
-            // envelope -- a relation's and a class root's with the activity's SQL, rendered only when the edge's form
-            // asks (activitySql) -- the product refuses each by name; any other root is the compiler's
-            ExecutedValues form = env.style().twoForm(ExecutedValues.class, RefusedExecutedValues.REFUSED);
             TypedSpec c = lqChain.chain();
-            SpecCompiler frameSpecs = specs; PlanEnv frameEnv = env;
-            TypedSpec envelope = ExecuteChainAssembly.serializedRoot(c) ? form.values(c, env.ctx())
-                    : Type.isRelation(c.info().type()) ? form.relation(c, () -> activitySql(lqChain, frameSpecs, frameEnv))
-                    : ExecuteChainAssembly.classesRoot(c) ? form.classes(c, () -> activitySql(lqChain, frameSpecs, frameEnv))
-                    : ExecuteChainAssembly.legendQueryEnvelope(c, env.ctx());
+            if (ExecuteChainAssembly.serializedRoot(c) || Type.isRelation(c.info().type())
+                    || ExecuteChainAssembly.classesRoot(c)) {
+                throw com.legend.lowering.ProductLoweringForms.envelopeRefused();
+            }
+            TypedSpec envelope = ExecuteChainAssembly.legendQueryEnvelope(c, env.ctx());
             return new FrameChain(ec, envelope, lqChain.chain(), false, true, env);
         }
         var prepared = ExecuteChainAssembly
@@ -186,32 +192,6 @@ public final class FramePlanner {
         return new FrameChain(ec, assembled.chain(), assembled.chain(), assembled.relationRooted(), false, env);
     }
 
-
-    /** The activity's SQL of a string entry over {@code lq} (the engine records the SQL it generated -- goldens are
-     *  engine-H2-spelled): the engine-style render of the same chain, null where none exists. Asked by the edge's form
-     *  of ExecutedValues alone (train 17 item 2, 2026-11-18: until then rendered for every string entry). A
-     *  RELATION-rooted chain renders without a mapping; a class-rooted chain needs its mapping. The rule is execute()'s,
-     *  PlanAllocations.activityOrNone (the C5-J audit, 2026-11-15): a reduction its dialect cannot encode records no SQL,
-     *  anything else fails the body by name (G7); S310 (the user, 2026-11-14): the style picks the SQL. */
-    private static @Nullable String activitySql(ExecuteChainAssembly.Chain lq, SpecCompiler specs, PlanEnv env) {
-        String mappingFqn = firstMappingFqn(lq.chain());
-        return mappingFqn == null && !lq.relationRooted() ? null : PlanAllocations.activityOrNone(() -> PlanAllocations.activitySql(List.of(lq.chain()), mappingFqn, specs, env, false));
-    }
-
-    /** The first from() mapping reference in the chain (pre-order), or null. */
-    private static @Nullable String firstMappingFqn(TypedSpec n) {
-        if (n instanceof TypedFrom fr
-                && fr.mapping().isPresent()) {
-            return fr.mapping().get().fullPath();
-        }
-        for (TypedSpec c : n.children()) {
-            String m = firstMappingFqn(c);
-            if (m != null) {
-                return m;
-            }
-        }
-        return null;
-    }
 
     /** A frame's planned CTE under the database judge (leg 3.4 step 2, rung 12): the plan its readers reference instead
      *  of pasting the chain, the type a reader sees it at, and, for a plain class frame, its extent rows. NONE: pasted. */

@@ -210,7 +210,7 @@
 > **The print rule — how compatibility writes upstream's text (the user, 2026-11-28: "we strip toString and toCSV off
 > the end of everything and then plan exactly like lite would plan nothing different and then get typed results back
 > to the host java judge that would then print all the presentation stuff in java"; and, of this rule being lost and
-> re-derived more than once: "why do we keep losing this plan?") `[ENFORCED in part since step 8's part A, 2026-11-30: nothing is run to print (`SystemArchitectureTest.thePrintDoorPlansAndRunsNothing`); every edge class that builds SQL is named with its kind (`theEdgesSqlWritersAreEachNamedWithTheirKind`); no edge class rewrites the product's SQL after lowering (`noEdgeClassRewritesTheProductsSql`). One printer per format is still convention]`.** It is tenet 1
+> re-derived more than once: "why do we keep losing this plan?") `[ENFORCED in part since step 8's part A, 2026-11-30: nothing is run to print (`SystemArchitectureTest.thePrintDoorPlansAndRunsNothing`); every edge class that builds SQL is named with its kind (`theEdgesSqlWritersAreEachNamedWithTheirKind`); no edge class rewrites the product's SQL after lowering (`noEdgeClassRewritesTheProductsSql`). One printer per format, in part, since part B's A10 (b), 2026-11-30: the edge's classes that spell a value with a statically typed JDK speller are named, each the printer of its format but two that re-spell a written literal (`SystemArchitectureTest.theEdgesValueSpellersAreItsNamedPrinters`), and the callers of legend-engine's JSON cell writer are named (`legendEnginesResultJsonHasOneCellWriter`); a concatenation, `String.format`, an `Object`'s `toString()` or a printer that spells by hand is still the reviewer's, and legend-engine's result frame is written twice (BURNDOWN A10)]`.** It is tenet 1
 > of the six made concrete. Do not re-derive it; do not replace it with a mechanism of your own.
 > 1. **Strip.** At a compatibility door, a print at the END of what is answered or compared (a relation's
 >    `toString()`, `toCSV(...)`, a TDS's `csv`, a Float's `toString()`) is taken off by the door, however the test
@@ -230,7 +230,11 @@
 >    `+` with literals), applied to that text at the edge (`edge/PrintTail`); and a plain `sort()` of a printed list
 >    (the rows' texts, a split's pieces: `edge/PrintedRelations.PLAIN_SORT`; the user, 2026-11-29: "Let's apply our
 >    tenet/rule for the sort case - what comes before the sort?" -- a print does, so the sort is after it, and left to
->    the database the order itself would follow lite's spelling).
+>    the database the order itself would follow lite's spelling). And a second closed list, **the JSON walk** (the
+>    user, 2026-12-01: "Okay add it"): where a legend-engine test reads into `executeLegendQuery`'s result, the JSON
+>    text legend-engine prints, with legend-pure's JSON functions (`parseJSON`, `get`, `keyValuePairs`, `toOne`,
+>    `size`, `cast`), the door prints that JSON in Java from the typed rows and the walk runs on it in Java at the edge
+>    (`edge/JsonWalk`, `compat/PrintedSides`; step 8's B8). legend-engine's door only; the product never walks JSON.
 > 5. **The one recorded difference:** a print in the MIDDLE of a computation (its text is computed with further by
 >    the database: per row, inside a lambda, under any function outside the list) is lite's own text, a row of the
 >    register.

@@ -16,9 +16,13 @@ import java.util.List;
  * {@code pure/v1} execute answer ({@link PureV1Writer}) and its Arrow answer, written by the compatibility edge through
  * the run's {@code Output.Rows}, where the result library's own engine variants made them until then. The run tells the
  * receiver the answer's shape, its execution and the plan's stated answer before any statement runs
- * ({@link ResultSink#planned}), so a relation's envelope is made -- and a column with no builder entry, a value, a graph
- * fetch under Arrow refused -- before a write program changes anything, as before. A receiver no plan was told (a test
- * body's answer) refuses by name ({@link ResultSink#needsAPlan}).
+ * ({@link ResultSink#planned}), so a relation's envelope is made -- and a column with no builder entry, a value whose
+ * type the engine's builder has no spelling of, a value or a graph fetch under Arrow refused -- before a write program
+ * changes anything, as before. A receiver no plan was told (a test body's answer) refuses by name
+ * ({@link ResultSink#needsAPlan}). Since step 8's part B (items 8 and 9, 2026-11-30) a value is answered too: a
+ * statement's elements in legend-engine's relational frame of a {@code dataTypeBuilder}, and a folded constant bare
+ * ({@link PureV1Writer#value}, {@link PureV1Writer#bare}); a print at the end of a query is the door's
+ * ({@code PureV1Routes.execute}), written by {@link PureV1Writer#printed}.
  */
 public final class EngineAnswers {
 
@@ -41,7 +45,27 @@ public final class EngineAnswers {
                 PureV1Writer.Envelope made = PureV1Writer.envelope(facts, sql, stated);
                 yield PureV1Writer.relation(out, columns -> made, execution);
             }
-            case VALUE -> throw new com.legend.error.NotImplementedException(facts.valueRefusal());
+            // a value (step 8's part B, item 8, 2026-11-30): the elements a statement answered, in legend-engine's
+            // relational frame of a dataTypeBuilder; a value the program wrote and the plan answers with nothing sent
+            // (a folded String or Boolean, register S199), bare, as legend-engine writes a ConstantResult; a value
+            // whose type the engine's builder has no spelling of, refused by name before anything is sent
+            case VALUE -> {
+                if (plan.writes()) {
+                    // a program that writes answers its count: what legend-engine's API answers for a write is unasked,
+                    // so it is refused here, before anything is sent -- its write never lands behind a refused answer
+                    throw new com.legend.error.NotImplementedException("execute: a program that writes answers a "
+                            + facts.value().shape() + " count, and legend-engine's answer of a write is unprobed");
+                }
+                if (!plan.sendsTheAnswer()) {
+                    yield PureV1Writer.bare(out);
+                }
+                if (plan.answerColumns() == null) {
+                    throw new com.legend.error.NotImplementedException("execute: a value whose columns the data names"
+                            + " (a raw grid's report) has no legend-engine answer");
+                }
+                yield PureV1Writer.value(out, PureV1Writer.valueEnvelope(facts.value(), plan.answerSql().statement()),
+                        execution);
+            }
         }, "the engine's answer");
     }
 
@@ -64,7 +88,9 @@ public final class EngineAnswers {
                 yield new ArrowWriter(out, columns -> PureV1Writer.arrowMetadata(facts, sql, stated, ran),
                         Presenter.LEGEND_PURE);
             }
-            case VALUE -> throw new com.legend.error.NotImplementedException(facts.valueRefusal());
+            // a value under ARROW_IPC: what legend-engine answers is unasked, so refused by name (answered in JSON)
+            case VALUE -> throw new com.legend.error.NotImplementedException("execute: a " + facts.value().shape()
+                    + " result's ARROW_IPC serialization is unprobed (it is answered in the default JSON)");
         }, "the engine's Arrow answer");
     }
 

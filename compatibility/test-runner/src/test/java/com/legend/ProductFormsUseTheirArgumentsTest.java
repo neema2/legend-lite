@@ -72,14 +72,10 @@ class ProductFormsUseTheirArgumentsTest {
             "NoEdgeRun$Hearing#decide(Session, Leases, Function) arg 2", "2026-11-18: the run's session lookup; the"
                     + " product's run has no appeals to decide",
             "NoEdgeRun$Hearing#afterFailure(RuntimeException, Session, Leases, Function) arg 3", "2026-11-18: the run's"
-                    + " session lookup; the product's run has no appeals to decide",
-            // the orchestrator's ruling of 2026-11-18 (train 18, E-Java's item 2b, 11bb6517d3): the supplier computes lite's
-            // own activity SQL (S310), not upstream's alternative, and the product's form refuses legend-engine's
-            // envelopes before it would need it -- a refusal's consequence, as NoEdgeRun$Hearing's
-            "RefusedExecutedValues.REFUSED#relation(TypedSpec, Supplier) arg 1", "2026-11-18: the activity's SQL, lite's"
-                    + " own (S310); the product's form refuses legend-engine's tdsBuilder envelope before it would need it",
-            "RefusedExecutedValues.REFUSED#classes(TypedSpec, Supplier) arg 1", "2026-11-18: the activity's SQL, lite's"
-                    + " own (S310); the product's form refuses legend-engine's classBuilder envelope before it would need it");
+                    + " session lookup; the product's run has no appeals to decide");
+            // (RefusedExecutedValues.REFUSED#relation and #classes, arg 1, the activity's SQL a refusal never needed --
+            // ruled 2026-11-18, train 18, E-Java's item 2b: gone 2026-11-30 with the two methods, part B's B8a, which
+            // refuses a relation's and a class's envelope at the frame planner on every door; a shrink)
 
     /** The census lines this guard holds: one per form with a finding. */
     static Set<String> lines() {

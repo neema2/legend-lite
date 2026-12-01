@@ -57,9 +57,14 @@ class LeanSqlCorpusTest {
             List<ExecutionPlan.Node> productNodes = new ArrayList<>();
             try {
                 var resolved = Compiler.resolveQuery(List.copyOf(t.fn().body()), t.imports(), corpus.context());
-                // admitted by the edge's test-body door, as the corpus's runner admits it (B3 step 2, 2026-11-24)
-                TestPlan plan = com.legend.testdoor.TestExecution.planBody(com.legend.compat.UpstreamTestBodies.admitted(
-                        Compiler.queryResolved(corpus.context(), resolved)), MinimalCorpus.RUNTIME, options);
+                // admitted by the edge's test-body door, as the corpus's runner admits it (B3 step 2, 2026-11-24), and
+                // each print that is an assert's argument taken off by the print door, as the runner takes it off
+                // (step 8's G11, part B's B8, 2026-11-30: until then the measure planned the bodies without the print
+                // door, so it measured lite's own SQL for a print CI's run never sends, and counted a string entry the
+                // door rewrites as refused)
+                TestPlan plan = com.legend.testdoor.TestExecution.planBody(com.legend.compat.UpstreamPrints.marked(
+                        com.legend.compat.UpstreamTestBodies.admitted(Compiler.queryResolved(corpus.context(), resolved))),
+                        MinimalCorpus.RUNTIME, options);
                 steps(plan.steps(), productSql, productNodes);
             } catch (RuntimeException e) {
                 if (!com.legend.leansql.LeanSqlBaseline.isRefusal(e)) {

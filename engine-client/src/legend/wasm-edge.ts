@@ -68,7 +68,7 @@ function httpAnswer(folded: string): { status: number; type: string; body: strin
 
 /**
  * Execute's plan half in the engine's JSON (PureV1Api.jsonPlan; docs/ONE_PLATFORM_PROGRAM_2026_10_12.md C1): `run`, the
- * typed statement the tab runs -- a relation's rows, or a graph fetch's objects, one per row -- its answer's shape and
+ * typed statement the tab runs -- a relation's rows, a value's elements, or a graph fetch's objects, one per row -- its answer's shape and
  * result columns, and the answer's every part but its rows (its text, for the planner's executeAnswer).
  */
 export interface ExecutePlan {
@@ -76,8 +76,8 @@ export interface ExecutePlan {
   readonly sql: string;
   /** What the host runs: the same statement, its rows handed back to executeAnswer (typed where the answer is read). */
   readonly run: PlannedSql;
-  /** A relation's rows, or a graph fetch's objects. */
-  readonly shape: 'RELATION' | 'OBJECTS';
+  /** A relation's rows, a value's elements (one a row: step 8's part B, item 8, 2026-11-30), or a graph fetch's objects. */
+  readonly shape: 'RELATION' | 'VALUE' | 'OBJECTS';
   /** The statement's result columns with their type facts, by which the planner reads the rows back. */
   readonly resultColumns: readonly unknown[];
   readonly builder: { readonly _type: string };

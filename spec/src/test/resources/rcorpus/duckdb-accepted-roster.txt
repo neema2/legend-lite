@@ -46,4 +46,5 @@ meta::relational::tests::mapping::relation::testSimpleMappingQueryWithFilterInPr
 meta::relational::tests::mapping::union::relation::testUnionTwoRelationMappings_ManyColumnProject ||| engine-golden-defect:empty-string-as-null ||| Anand,null
 meta::relational::tests::mapping::union::relation::testUnionTwoRelationMappings_ManyColumnProjectGeneratesSingleUnion ||| engine-golden-defect:empty-string-as-null ||| Anand,null
 meta::relational::tests::milestoning::businessdate::testBusinessDateInjectionFromVarReferenceInProjectUsingExternalFunction ||| engine-golden-defect:unfiltered-root-projection ||| golden-only [1], ours-only [<null>]
+meta::relational::tests::milestoning::businessdate::testMilestoningQueryWithGroupByFilterWithMilestoning ||| by-design:unordered-group-joinStrings(S446) ||| GS-Mod-S2*GS-Mod-S1
 meta::relational::tests::tds::tdsJoin::alloy::testJoinWithExtendWithDigestOnColumnsOnBothQueries ||| engine-golden-defect:digest-joinStrings ||| ee0af362d8c1e4fa8c805dfeadd1aa37

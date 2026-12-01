@@ -16,3 +16,12 @@ their files are these.
 
 The two numbers are held from here by `compatibility/test-runner/src/test/java/com/legend/CoreContractLedgerTest.java`
 (count 9 and count 5's directly-called units, shrink-only), which ports the probe.
+
+**Moved on the user's word, 2026-12-01** ("You can move the contract count yes"): the merge of step 9 into step 8's
+part B (`claude/step8-part-b-s9`) re-measured count 9 at 1,361 (+36, none gone) and count 5's doors at 238 (-2). The 36
+are part B's compatibility code, written before the contract was pinned: the JSON walk and its printed sides (28:
+`edge.JsonWalk`'s steps and answers, `PrintedRelations.Side#walk` and `#envelope`, `PureRelationTextWriter.Form#ENGINE_RESULT`,
+`PrintedRelations#spineLets`), and legend-engine's door reading through a test's helpers and running its query as
+written (8: `UserCallInliner#inlineBody(List, Integer)`, `ExecuteChainAssembly#prepareLegendQuery`, `Prepared#lam`,
+`NativeFn.Handle#fqn`, and the protocol nodes `AppliedProperty`, `KeyExpression`, `NewInstance`, its `KeyBinding`).
+They join the proposal's list: the follow-up step routes each through an entry of the core's named contract.

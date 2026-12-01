@@ -84,11 +84,9 @@ class HookLambdasTest {
             // (E-Java's 21a9734475, train 14) renamed the kind VerdictWords (lowering) and DatabaseJudge#lite #words --
             // the same two callers, re-measured 2026-11-18 on train 15 1931d419b1 by the GUARD stream's re-cut
             // (DatabaseJudge#words: no style asked since 2026-11-21, item 3's S3 -- the database judge plans for lite's flow alone)
-            // a serialized root's string-entry value (E-Java's train-17 item 2, VALUES half, b70d85ab9, train 18,
-            // 2026-11-18: ResultEnvelopes.values deleted, the frame planner asks the ExecutedValues two-form kind)
-            Map.entry("com.legend.planner.FramePlanner#chain(com.legend.compiler.spec.typed.TypedNativeCall,"
-                    + " java.util.List, com.legend.compiler.spec.SpecCompiler, com.legend.planner.PlanEnv)",
-                    Set.of("com.legend.planner.ExecutedValues", "(twoForm reaches 1)")),
+            // (FramePlanner#chain, a serialized root's string-entry value asked of the ExecutedValues two-form kind --
+            // E-Java's train-17 item 2, VALUES half, b70d85ab9, 2026-11-18: gone 2026-11-30 with the kind, part B's B8b,
+            // which prints legend-engine's json-builder envelope at the edge; a shrink)
             // (TestDoor#planned: the plan's words, VerdictWords' name, went 2026-11-21, item 3's S3)
             // the test planner: a test-data timestamp's text (L9); (TestPlanner#lifted, a relation counted by an assert,
             // S137: no style asked since 2026-11-24, B3 step 2 -- upstream's count is the edge's test-body door's, a body
@@ -125,9 +123,8 @@ class HookLambdasTest {
             // (two numbers' equality's product form, LiteVerdictNumbers, deleted with its kind: A4 of the compatibility
             // program, stage A ratified by the user 2026-11-19; moved down by the user's ruling of 2026-11-19 ~20:45
             // ("Approved to move guards down"))
-            // a serialized root's string-entry value's product form: refused, by today's sentence, at planning (E-Java's
-            // train-17 item 2, VALUES half, b70d85ab9, train 18, 2026-11-18; the edge's form EngineExecutedValues)
-            Map.entry("com.legend.planner.RefusedExecutedValues", Set.of("com.legend.planner.ExecutedValues")),
+            // (RefusedExecutedValues, a serialized root's string-entry value's product form, E-Java's train-17 item 2,
+            // 2026-11-18: gone 2026-11-30 with the kind, part B's B8b; a shrink)
             // a database's settings' product form, H2's own defaults (J22, the user's ruling of 2026-11-17 23:05;
             // 59719a0153's train, train 11; HookRulingTest pins the kind; measured 2026-11-18)
             Map.entry("com.legend.sql.dialect.ProductDatabaseSettings", Set.of("com.legend.sql.dialect.DatabaseSettingsForm")),
@@ -175,10 +172,8 @@ class HookLambdasTest {
                     Set.of("(facet reaches 1)", "com.legend.planner.UpstreamPlans")),
             // (PlanAllocations$1#engines(): gone 2026-11-18, J40.PlanStyle -- the activity's upstream text is the edge's
             // form of the two-form ActivityTexts, which asks its own facet)
-            // the Lowerer's result-envelope facet, asked with its call's refusal (B8; the relation-text facet gone
-            // 2026-11-25, stage B's B2b S5c, a shrink)
-            Map.entry("com.legend.planner.PlanEnv#configure(com.legend.lowering.Lowerer)",
-                    Set.of("(facet reaches 1)", "com.legend.lowering.ResultEnvelopes")),
+            // (PlanEnv#configure, the Lowerer's result-envelope facet asked with its call's refusal: gone 2026-11-30 with
+            // the facet, part B's B8a; the relation-text facet gone 2026-11-25, stage B's B2b S5c; shrinks)
             // the lowering helpers' Pure-only texts, asked with its call's refusal (B8); the kinds beside it are
             // twoForm's, named in the same method
             Map.entry("com.legend.planner.PlanEnv#styled()",
@@ -215,9 +210,8 @@ class HookLambdasTest {
     // measured 2026-11-18 (J16, the batch's build: the pin was written empty and unmeasured): five, each handing on what
     // an ask pinned in FACET_CALLERS returned
     static final Map<String, String> FACET_FORWARDERS = Map.ofEntries(
-            // the Lowerer's result-envelope request, the style's facet that PlanEnv.configure hands in
-            Map.entry("com.legend.lowering.Lowerer#resultEnvelopes(java.util.function.Supplier)",
-                    "com.legend.lowering.ResultEnvelopes"),
+            // (Lowerer#resultEnvelopes, the style's facet that PlanEnv.configure handed in: gone 2026-11-30 with the
+            // facet, part B's B8a; a shrink)
             // the environment's accessor for the collector the engine-text facet handed out (none on the product's style)
             Map.entry("com.legend.testplan.BodyDriver$ExecEnv#engineText()", "com.legend.testplan.TextCollector"),
             // (the database judge's batch, EngineTextGates#batchTexts -> BatchTexts: deleted with the hook, A4 of the
@@ -504,7 +498,7 @@ class HookLambdasTest {
         assertEquals(Map.of(f + "#plans(com.legend.database.PlanStyle)", Set.of("com.legend.planner.UpstreamPlans",
                         "(facet reaches 1)"),
                 f + "#both(com.legend.database.PlanStyle)", Set.of("com.legend.lowering.PureOnlyTexts",
-                        "com.legend.lowering.ResultEnvelopes", "(facet reaches 2)"),
+                        "com.legend.planner.UpstreamPlans", "(facet reaches 2)"),
                 f + "#byReference(com.legend.database.PlanStyle)", Set.of("(facet reaches 1)")),
                 facetCallers(facets), "a facet's asks are read: a call of either overload and a reference");
         assertEquals(Map.of(f + "#plans(com.legend.database.PlanStyle)", "com.legend.planner.UpstreamPlans",
@@ -566,15 +560,15 @@ class HookLambdasTest {
             return style.facet(com.legend.planner.UpstreamPlans.class);
         }
 
-        // (its second facet ResultEnvelopes since 2026-11-25, stage B's B2b S5c: RelationTexts, the one it asked
-        // before, was deleted; the planted reach is the same, two facets with a refusal's overload)
+        // (its facets: RelationTexts deleted 2026-11-25, stage B's B2b S5c, and ResultEnvelopes 2026-11-30, part B's
+        // B8a; the planted reach is the same, two facets, one by the refusal's overload)
         static Object both(PlanStyle style) {
-            return List.of(style.facet(com.legend.lowering.PureOnlyTexts.class),
-                    style.facet(com.legend.lowering.ResultEnvelopes.class, IllegalStateException::new));
+            return List.of(style.facet(com.legend.planner.UpstreamPlans.class),
+                    style.facet(com.legend.lowering.PureOnlyTexts.class, IllegalStateException::new));
         }
 
-        static java.util.function.Function<Class<com.legend.lowering.ResultEnvelopes>,
-                com.legend.lowering.ResultEnvelopes> byReference(PlanStyle style) {
+        static java.util.function.Function<Class<com.legend.lowering.PureOnlyTexts>,
+                com.legend.lowering.PureOnlyTexts> byReference(PlanStyle style) {
             return style::facet;
         }
 

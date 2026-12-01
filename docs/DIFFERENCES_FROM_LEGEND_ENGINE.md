@@ -732,3 +732,63 @@ legend-engine writes no check for these, so the database answers. Lite raises Pu
   primitives needs the same type and the same value, so `eq(1, 1D)` is false where `1 == 1D` is true.
 - **What to do:** use `==` where you mean "the same value"; nothing in lite answers "the same Pair instance".
 - Register S436.
+
+### 32. `trim` strips white space as Pure does (the edition program's step 8, B6, 2026-11-30)
+- **You write** `$p.name->trim()` over a text that begins or ends with a tab or a line break.
+- **legend-pure** (read in its sources) strips every character up to a space at both ends: Java's `String.trim`.
+- **legend-engine** sends the database's own `trim(%s)` inside a query sent to the database: spaces alone on most
+  databases, so the tab and the line break stay. Its own Java, outside such a query, answers as legend-pure does.
+- **Lite** strips the six white-space characters (a tab, the line breaks, a vertical tab, a form feed, a space) on
+  every database, on its own route and at legend-pure's door; a control character that is no white space stays
+  (register S443). At legend-engine's door, inside a query sent to the database, it sends the database's own trim, as
+  legend-engine does, on every database legend-engine has; on one it does not have, Pure's (register S445).
+- **The SQL front-ends** (Postgres and IQ) mean SQL's `trim`, the spaces: they call lite's `sqlTrim`, never Pure's.
+- **Not changed:** `ltrim` and `rtrim` are the database's own, spaces alone on most; legend-pure strips Java's white
+  space there (register S444).
+- **What to do:** nothing for text whose ends are spaces. Where a store's text ends with a tab or a line break, lite's
+  route trims it and legend-engine's database does not.
+
+### 33. A text joined over a group, in an order the query does not give (the edition program's step 8, B9, 2026-11-30)
+- **You write** `->groupBy(..., agg(x|$x.name, y|$y->joinStrings('*')), ...)` with no sort before the join.
+- **legend-engine** sends the database's `group_concat` with no order: on H2 the rows' insertion order, which upstream's
+  test goldens record.
+- **Lite** sends the same, with no order it was not asked for: the database's own. On DuckDB the pieces can come in
+  another order than H2's (`GS-Mod-S2*GS-Mod-S1` where the golden says `GS-Mod-S1*GS-Mod-S2`).
+- **What to do:** sort the group's values before joining them where the order matters. Register S446.
+
+### 34. One value, or a print at the end of a query, from `pure/v1`'s execute (the edition program's step 8, part B, items 8 and 9, 2026-11-30; ruled by the user 2026-11-30, register S447-S454)
+- **You send** `pure/v1/execution/execute` a query whose answer is one value or a list of values (`->size()`, a
+  comparison, a `toString()` of a number, a written date-time, a `map` over a relation), or a query that ends in a
+  relation's `toString()`. Until 2026-11-30 lite refused every such query by name ("a SCALAR result's serialization is
+  unprobed").
+- **legend-engine** (asked of 4.145.0 on H2 and DuckDB) answers a value its store query computes in its relational
+  result of a `dataTypeBuilder`: `{"builder":{"_type":"dataTypeBuilder","type":"Integer"},"activities":[...],"result":
+  {"columns":["COUNT(*)"],"rows":[{"values":[128]}]}}`, its column labelled by its own SQL (`COUNT(*)` on H2,
+  `count_star()` on DuckDB).
+- **Lite** answers the same frame, builder and values, its column labelled `value`, the name its own statement gives
+  it (register S447). Arrow still refuses a value by name.
+- **A String or a Boolean you wrote** (`'abc'->from(rt)`): legend-engine sends `select 'abc'` and answers the frame
+  above; lite sends nothing and answers the bare value, `"abc"`, as legend-engine itself answers a constant plan
+  (S449).
+- **A relation's `toString()` at the end**: legend-engine casts the relation's first column to text, one value a row,
+  on H2, and fails on DuckDB; lite prints the table as Pure does (`#TDS\n   year,region\n   2023,AMER\n ...#`), in
+  Java from the relation's rows, the `replace`s after it applied in Java too, and answers it as one String in the same
+  frame; generatePlan answers the relation's plan, what runs. A print lite does not print this way
+  (`toString(rel, true)`, a relation whose columns are not known when it is compiled, another call after the print
+  than `replace`) is refused by name (S448).
+- **A `map` over a relation**: legend-engine refuses it at compile ("Can't find property 'region' in class
+  'meta::pure::store::RelationStoreAccessor'"); lite answers the values (S450).
+- **A query with no store** (`|1 + 1`): legend-engine runs it in Java it generates and answers `2`; lite refuses it
+  by name, "no runtime" (S451).
+- **A Float division on H2**: legend-engine answers a DECFLOAT's digits (`42.666666666666666666667`); lite the double
+  (`42.666666666666664`), as legend-engine does on DuckDB (S452).
+- **A call to a function that does not exist** (`rel->toCSV()` over a relation): both refuse it when they compile it,
+  500 COMPILATION; the sentence is lite's own (S453).
+- **The relational type a TDS builder gives a computed column**: legend-engine says `VARCHAR(8192)` for a computed
+  String and `BIGINT` for a computed Integer; lite says `VARCHAR(1024)` and `INTEGER`, as for a stored one. The cells
+  are the same (S454).
+- **The trace comment**: legend-engine sends none on a statement that reads no table (`select TIMESTAMP'...'`); lite
+  sends it on every statement (S455).
+- **What to do:** read a value's answer by its rows, never by its column's label. A client that parses the relational
+  frame for a written String or Boolean under `->from` reads a bare value from lite.
+

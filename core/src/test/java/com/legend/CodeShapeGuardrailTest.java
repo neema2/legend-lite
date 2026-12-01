@@ -200,6 +200,16 @@ class CodeShapeGuardrailTest {
             // legend-pure's text of a relation, a run's receiver (stage B's B2, B2b S1, 2026-11-24): the columns as
             // announced and whether the result has ended -- the same one-answer cursor shape, scoped to one run
             "PureRelationTextWriter.columns", "PureRelationTextWriter.ended",
+            // 2026-11-30 (the edition program's step 8, part B, items 8 and 9 / BURNDOWN B11; the user's direction of
+            // 2026-11-30, "make it do something sane and cheap in lite and record the difference"): pure/v1 execute's
+            // value answers, two run receivers of the same one-answer cursor shape, one instance per run -- a folded
+            // constant's bare writer (PureV1Writer.Bare: the one column as announced) and the lifted print's witness
+            // (PrintedRelations.Witnessed: the statement that answered and the execution that ran it, as the run tells
+            // them before any column, read once the print is written), as EngineAnswers.execution is
+            // (Bare's field named bareColumn, so its key allows no field of PureV1Writer itself: the audit of 2026-11-30)
+            "PureV1Writer.bareColumn", "PrintedRelations.statement", "PrintedRelations.execution",
+            // (SideShapes.rows, the streamed answer's cardinality sink: with the test runner to
+            // SystemCodeShapeGuardrailTest, step 9's S6, count 8, 2026-11-30)
             // parser cursors + scope state
             "Lexer.pos", "Lexer.islandDepth", "Lexer.types", "Lexer.starts",
             "Lexer.ends", "Lexer.count",

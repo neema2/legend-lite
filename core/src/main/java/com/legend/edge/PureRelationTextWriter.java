@@ -42,7 +42,11 @@ public final class PureRelationTextWriter implements ResultSink {
          *  {@code ...->map(r | $r.get('a')->toString() + ' ' + $r.getString('b'))}; the edition program's step 8,
          *  2026-11-29): a test body's side alone ({@link PrintedSides}), never a query's answer -- this writer refuses
          *  it. */
-        ROW_TEXTS
+        ROW_TEXTS,
+        /** legend-engine's result JSON of a query ({@code meta::legend::executeLegendQuery}) read by a walk of
+         *  legend-pure's JSON functions (the edition program's step 8, part B's B8, 2026-11-30): a test body's side
+         *  alone ({@link PrintedSides}, {@link JsonWalk}), never a query's answer -- this writer refuses it. */
+        ENGINE_RESULT
     }
 
     private final Form form;
@@ -107,6 +111,8 @@ public final class PureRelationTextWriter implements ResultSink {
             case VALUE -> one(cols);
             case ROW_TEXTS -> throw new IllegalStateException("a row's text is printed for a test body's side alone"
                     + " (compat.PrintedSides); no query's answer is one");
+            case ENGINE_RESULT -> throw new IllegalStateException("a walk over legend-engine's result JSON is printed"
+                    + " for a test body's side alone (compat.PrintedSides); no query's answer is one");
         };
         receiver.accept(text);
     }

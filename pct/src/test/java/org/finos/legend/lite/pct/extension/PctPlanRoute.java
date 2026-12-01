@@ -168,28 +168,19 @@ final class PctPlanRoute {
         com.legend.edge.PrintedRelations.Lifted lifted = audience == Audience.LITE ? null
                 : com.legend.edge.PrintedRelations.lift(query, audience == Audience.LEGEND_PURE);
         if (lifted != null) {
-            java.util.List<String> text = new java.util.ArrayList<>(1);
-            if (lifted.written() != null) {
-                // a literal's print, written at the door from the typed literal (edge.PrintedRelations): nothing is
-                // run for it, so no database's parse of the literal reaches the text (the independent audit of step
-                // 8's slice 2, 2026-11-26)
-                text.add(lifted.written());
-            } else {
-                com.legend.Execution.run(lifted.relation(), com.legend.testbackend.StorelessRuntime.RUNTIME,
-                        PctBackend.executionSource(), PctBackend.planSessions(),
-                        com.legend.exec.ProductRun.Establish.DECLARED_SETUP, features, audience.style(),
-                        new com.legend.result.Output.Rows(lifted.writer(text::add)),
-                        com.legend.result.Batcher.DEFAULT_CAPACITY);
-            }
+            // THE ONE COMPOSITION of a lifted print, the server's legend-engine door's too (edge.PrintedRelations
+            // .Lifted.printed; step 8's part B, item 8, 2026-11-30): a literal's print written at the door from the
+            // typed literal, nothing run (the independent audit of step 8's slice 2, 2026-11-26); else the relation
+            // run HERE, by the lane's own run, into the one receiver the door hands, and the tail applied at the door
+            Object answered = lifted.printed(sink -> com.legend.Execution.run(lifted.relation(),
+                    com.legend.testbackend.StorelessRuntime.RUNTIME, PctBackend.executionSource(),
+                    PctBackend.planSessions(), com.legend.exec.ProductRun.Establish.DECLARED_SETUP, features,
+                    audience.style(), new com.legend.result.Output.Rows(sink),
+                    com.legend.result.Batcher.DEFAULT_CAPACITY)).value();
             // the plans compared are the relation's (the review of 54d922e92: the print's own query, which the product
             // refuses at lowering, reported every lifted case as PRODUCT_REFUSES): the ones the case ran, or for a
             // literal the door wrote itself, the plan of the literal, which was not run
             PctCaseRecorder.onePlan(() -> onePlan(lifted.relation(), features));
-            if (text.size() != 1) {
-                throw new IllegalStateException("a lifted print answers one value; got " + text.size());
-            }
-            // the tail is applied here, at the door: the writer wrote the text and nothing else
-            Object answered = lifted.answer(text.get(0));
             String slot = switch (lifted.answers()) {
                 case "String" -> "VARCHAR";
                 case "Integer" -> "BIGINT";

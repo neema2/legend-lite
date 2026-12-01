@@ -37,7 +37,7 @@ input).
 
 | dialect | database types | spelled | emulated | refused | not here | written, not reached by PCT |
 |---|---|---:|---:|---:|---:|---:|
-| H2 ([functions](functions.md#h2), [aggregates](aggregates.md#h2)) | H2 | 81 | 88 | 50 | 18 | 38 |
+| H2 ([functions](functions.md#h2), [aggregates](aggregates.md#h2)) | H2 | 80 | 89 | 50 | 18 | 38 |
 | Postgres ([functions](functions.md#postgres), [aggregates](aggregates.md#postgres)) | Postgres | 75 | 136 | 8 | 18 | 45 |
 | Snowflake ([functions](functions.md#snowflake), [aggregates](aggregates.md#snowflake)) | Snowflake | 96 | 117 | 6 | 18 | 48 |
 | Trino ([functions](functions.md#trino), [aggregates](aggregates.md#trino)) | Trino | 85 | 129 | 5 | 18 | 48 |
@@ -130,7 +130,7 @@ input).
 | `BIT_NOT` | R | E | S | E | E | E | E | E | E | E | E | E· |
 | `REGEXP_EXTRACT` | E | E | E | E | E | E | S | E | E | E | E | E· |
 | `REGEXP_EXTRACT_ALL` | S | E | E | E | E | E | S | E | E | E | E | E· |
-| `REGEXP_REPLACE` | S | E | E | E | E | E | S | E | E | E | E | E· |
+| `REGEXP_REPLACE` | E | E | E | E | E | E | S | E | E | E | E | E· |
 | `REGEXP_FULL_MATCH` | E | E | E | E | E | E | S | E | E | E | E | E· |
 | `IS_NUMERIC` | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· |
 | `MAP_FROM_LISTS` | S | E | E | S | E | S | S | S | E | E | E | E· |

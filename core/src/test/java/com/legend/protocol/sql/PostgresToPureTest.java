@@ -442,6 +442,15 @@ class PostgresToPureTest {
     }
 
     @Test
+    void sqlsTrimIsTheSpacesByName() {
+        // Postgres's trim and btrim strip spaces alone: SQL's TRIM by name, never Pure's trim, which strips a tab and a
+        // line break too (B6 of the edition program's step 8, 2026-11-30); ltrim and rtrim keep Pure's, the spaces
+        assertEquals("#>{s::DB.T}#->extend(~[t:r|$r.dept->meta::legend::lite::sqlTrim(), u:r|$r.dept->meta::legend::lite"
+                + "::sqlTrim(), l:r|$r.dept->ltrim()])->select(~[t, u, l])",
+                pure("select trim(dept) as t, btrim(dept, ' ') as u, ltrim(dept) as l from tb('s::DB.T')"));
+    }
+
+    @Test
     void aStringComparedWithARealIsRefused() {
         List<Col> real = List.of(new Col("f", "Float", false, "REAL"), new Col("d", "Float", false, "DOUBLE"));
         // Postgres reads '1004.3' as a real there, which Pure's Float is not

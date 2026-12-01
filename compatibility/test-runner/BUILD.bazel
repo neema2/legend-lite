@@ -127,6 +127,51 @@ legend_java_library(
     ],
 )
 
+# A10 OF STEP 8 (part B, round 1, 2026-11-30): THE DOOR-VERSUS-PRODUCT PLAN COMPARISON (DoorParity): a test body as a
+# compatibility door admits it planned, with no database, in the door's style and in the product's, every difference
+# between the two plans attributed to a named part of the door's style and pinned. Its corpus and PCT runs are their
+# packages' own (//spec:door_parity_corpus_<lane>, //pct:door_parity_pct). Here since 2026-12-01 (round 1's final audit,
+# B1: it reaches the test door, //test-runner:test_runner, so it is no product test of the core's).
+legend_java_library(
+    name = "door_parity_lib",
+    nullaway = False,
+    testonly = True,
+    srcs = [
+        "src/test/java/com/legend/doorparity/DoorParity.java",
+        "src/test/java/com/legend/doorparity/DoorParityPins.java",
+    ],
+    deps = [
+        "//core",
+        "//json",
+        "//test-runner:test_runner",
+        "@maven_test//:org_junit_jupiter_junit_jupiter_api",
+    ],
+    visibility = [
+        "//pct:__pkg__",
+        "//spec:__pkg__",
+    ],
+)
+
+# the comparison's canaries (the audit of 2026-12-01, S7): a door with a planted dialect leak is UNEXPLAINED, a door
+# whose table names a row is EXPLAINED by it, and a leak seen only under the row is still UNEXPLAINED. Planning only.
+junit_test(
+    name = "door_parity_canary_test",
+    memory_mb = 1024,
+    size = "small",
+    srcs = ["src/test/java/com/legend/doorparitycanary/DoorParityCanaryTest.java"],
+    select = ["--select-class=com.legend.doorparitycanary.DoorParityCanaryTest"],
+    tags = ["edge_test"],
+    deps = [
+        ":door_parity_lib",
+        "//core",
+        "//core:test_backends",
+        "//json",
+        "//test-runner:test_runner",
+        "@maven_test//:org_junit_jupiter_junit_jupiter_api",
+    ],
+    visibility = ["//gates:__pkg__"],
+)
+
 # the tests, by class (the edge's tests that moved here ran in //core:core_edge_tests and its legend-engine twin until
 # then, the integration ones in //core:core_edge_tests_integration_<lane> too: each run kept, below)
 junit_test(
