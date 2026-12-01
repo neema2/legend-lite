@@ -156,6 +156,10 @@ public final class HostSides {
                     a.identity(), a.fold(), a.hook());
             planned.add(p);
             base.add(p.side());
+            if (DriftShadow.ON) {
+                // THE DRIFT PROBE (throwaway): the side shadowed by the product's plan of the same expression
+                DriftShadow.hostSide(a, p, letPrefix, a.at() != null ? a.at() : env);
+            }
             if (p.wrapped() != null) {
                 ExecutionPlan.Target s = p.wrapped().target();
                 if (p.wrapped().storeFree()) {

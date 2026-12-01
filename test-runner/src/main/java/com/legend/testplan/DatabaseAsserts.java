@@ -99,6 +99,17 @@ final class DatabaseAsserts implements TestDoor.Asserts {
      *  stamps named under {@code place} (the side's place in the outer body: no two fused statements share a stamp). */
     private static @Nullable DatabaseAsserts plan(TypedQuery typed, String runtime, BodyDriver.ExecEnv env,
             boolean systemRouted, BodyDriver.@Nullable ExecEnv bodyEnv, List<TypedSpec> lets, String place) {
+        // THE DRIFT PROBE (throwaway): only the body's own level is shadowed, never a branch's side
+        DriftShadow.enter();
+        try {
+            return planShadowed(typed, runtime, env, systemRouted, bodyEnv, lets, place);
+        } finally {
+            DriftShadow.exit();
+        }
+    }
+
+    private static @Nullable DatabaseAsserts planShadowed(TypedQuery typed, String runtime, BodyDriver.ExecEnv env,
+            boolean systemRouted, BodyDriver.@Nullable ExecEnv bodyEnv, List<TypedSpec> lets, String place) {
         SpecCompiler specs = typed.specs();
         if (!plannable(typed, systemRouted, env)) {
             com.legend.diagnostics.Diagnostics.judgeDecline("unplanned", "", "the body reaches a lineage scan");
@@ -311,7 +322,13 @@ final class DatabaseAsserts implements TestDoor.Asserts {
                     // a system-routed body (above): an engine-text assert's appeal planned on the body's environment
                     at = at.withAppealOn(bodyEnv);
                 }
-                outcome = AssertVerdicts.planDatabase(batch, bare, letPrefix, specs, at, hook);
+                DriftShadow.at(i, AssertVerdicts.listenerName(bare));
+                try {
+                    outcome = AssertVerdicts.planDatabase(batch, bare, letPrefix, specs, at, hook);
+                    DriftShadow.note("assert", "database", String.valueOf(outcome));
+                } finally {
+                    DriftShadow.off();
+                }
             } catch (RuntimeException e) {
                 // the gate's own classification raised (a side's planning): an error upstream raises at run is a wall
                 // at the root's place, raised at the assert's turn after the roots before it reported; any other

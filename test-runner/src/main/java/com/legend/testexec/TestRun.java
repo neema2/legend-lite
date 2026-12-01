@@ -156,6 +156,11 @@ final class TestRun {
          *  verdict's own wrapper where the plan fused none; a rejected fused statement fails the program) and the HOST
          *  judge's sides, each verdict's rows to the judges in the group's order. */
         private void verdicts(TestPlan.Verdicts group, ProgramRunner.OpenProgram open) throws IOException {
+            if (DriftRun.isDrift(group)) {
+                // THE DRIFT PROBE (throwaway, LL_DRIFT): read and logged, never judged
+                DriftRun.run(group, open);
+                return;
+            }
             if (group.verdicts().stream().anyMatch(TestPlan.Verdict::raises)) {
                 raisingVerdict(group, open);
                 return;

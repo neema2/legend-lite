@@ -114,6 +114,18 @@ final class HostAsserts implements TestDoor.Asserts {
     private static @Nullable HostAsserts plan(TypedQuery typed, String runtime, BodyDriver.ExecEnv env,
             BodyDriver.@Nullable ExecEnv bodyEnv, List<TypedSpec> lets,
             Map<String, BodyDriver.ExecFrame> knownFrames) {
+        // THE DRIFT PROBE (throwaway): only the body's own level is shadowed, never a branch's side
+        DriftShadow.enter();
+        try {
+            return planShadowed(typed, runtime, env, bodyEnv, lets, knownFrames);
+        } finally {
+            DriftShadow.exit();
+        }
+    }
+
+    private static @Nullable HostAsserts planShadowed(TypedQuery typed, String runtime, BodyDriver.ExecEnv env,
+            BodyDriver.@Nullable ExecEnv bodyEnv, List<TypedSpec> lets,
+            Map<String, BodyDriver.ExecFrame> knownFrames) {
         SpecCompiler specs = typed.specs();
         QueryDoor.Scan scan = new QueryDoor.Scan(typed, runtime);
         List<TypedSpec> body = typed.body();
@@ -208,7 +220,7 @@ final class HostAsserts implements TestDoor.Asserts {
                         ? planned(AssertVerdicts.HostAssert.raisingBeforeTheArm(AssertVerdicts.listenerName(bare),
                                 com.legend.testexecutionplan.Failures.planned(pendingLet, "HostAsserts.plan: a let's handle registration")),
                                 HostSides.Planned.NONE, env)
-                        : planAssertError(statement, bare, letPrefix, frames, specs, env);
+                        : planAssertErrorShadowed(i, statement, bare, letPrefix, frames, specs, env);
                 if (p == null) {
                     return null;
                 }
@@ -227,7 +239,12 @@ final class HostAsserts implements TestDoor.Asserts {
                         HostSides.Planned.NONE, env);
                 raisedByAnAssert = true;
             } else {
-                p = planAssert(statement, bare, letPrefix, frames, specs, env, env);
+                DriftShadow.at(i, AssertVerdicts.listenerName(bare));
+                try {
+                    p = planAssert(statement, bare, letPrefix, frames, specs, env, env);
+                } finally {
+                    DriftShadow.off();
+                }
                 if (p != null && bodyEnv != null && AssertVerdicts.holdsEdgeJudged(p.assertion().check().judgment())) {
                     // an engine-text assert of a system-routed body: its arm planned on the program's environment, its
                     // compatibility APPEAL on the body's -- the user's tables, the referee, the store provision
@@ -359,6 +376,15 @@ final class HostAsserts implements TestDoor.Asserts {
         try {
             BodyDriver.ExecEnv sidesAt = program == env ? at
                     : BodyDriver.frameReplaceEnv(statement, frames, program, before, specs);
+            if (DriftShadow.ON) {
+                // THE DRIFT PROBE (throwaway): the assert planned, its judgment and how many sides it reads
+                DriftShadow.note("assert", assertion.check().judgment().getClass().getSimpleName(),
+                        "asks=" + assertion.check().asks().size());
+                if (assertion.check().asks().isEmpty()) {
+                    DriftShadow.note("skip", "decided-at-planning",
+                            assertion.check().judgment().getClass().getSimpleName());
+                }
+            }
             HostSides.PlannedCheck pc = HostSides.planChecked(assertion.name(), assertion.check(), before, specs,
                     sidesAt);
             sides = pc.planned();
@@ -399,6 +425,17 @@ final class HostAsserts implements TestDoor.Asserts {
      * an error. Null where f holds a statement before its last that is no let, or its side is on a session the body
      * cannot reach: the walk.
      */
+    private static @Nullable Planned planAssertErrorShadowed(int i, TypedSpec statement, TypedSpec bare,
+            List<TypedSpec> letPrefix, Map<String, BodyDriver.ExecFrame> frames, SpecCompiler specs,
+            BodyDriver.ExecEnv env) {
+        DriftShadow.at(i, AssertVerdicts.listenerName(bare));
+        try {
+            return planAssertError(statement, bare, letPrefix, frames, specs, env);
+        } finally {
+            DriftShadow.off();
+        }
+    }
+
     static @Nullable Planned planAssertError(TypedSpec statement, TypedSpec bare, List<TypedSpec> letPrefix,
             Map<String, BodyDriver.ExecFrame> frames, SpecCompiler specs, BodyDriver.ExecEnv env) {
         String name = AssertVerdicts.listenerName(bare);

@@ -130,6 +130,7 @@ public final class TestPlanner {
         // the body's engine-text appeals as its arms planned them, by number: the plan carries those its verdicts name
         // (step 8b, 2026-11-08)
         NumberedExtensions textAppeals = null;
+        java.util.Map<Integer, List<TestPlan.TestStep>> drift = java.util.Map.of();
         // THE WALL's rule 2 (2026-11-06): the body is PLANNED -- lifted, classed, its environment made, its asserts
         // planned -- with no run started, no session opened and no statement sent, each refused by name (until then
         // only the asserts' planning was scoped, and the system database's session was opened just before it)
@@ -177,17 +178,28 @@ public final class TestPlanner {
                 // planner composes frames into verdict statements and splices none into an answer (ExecuteFrameTest
                 // under the database judge alone)
                 boolean judgesNothing = bodyClass == BodyClass.FRAME_PROGRAM && !BodyClass.anAssert(typed, runtime);
-                switch (judgesNothing ? PlanningOptions.JudgeMode.HOST : mode) {
-                    case HOST -> host = HostAsserts.plan(typed, runtime, on, systemRouted ? bodyEnv : null);
-                    case DATABASE -> database = DatabaseAsserts.plan(typed, runtime, on, systemRouted ? bodyEnv : null);
-                    // both judges are planned ISOLATED, each alone (planIsolated): the fused agreement is deleted
-                    // (the orchestrator's (b), 2026-11-17)
-                    case BOTH -> throw new IllegalStateException("BOTH is planned isolated, each judge alone");
+                PlanningOptions.JudgeMode judging = judgesNothing ? PlanningOptions.JudgeMode.HOST : mode;
+                // THE DRIFT PROBE (throwaway, LL_DRIFT): each side shadowed by the product's plan of it
+                DriftShadow.open(typed, runtime, judging.name().toLowerCase(java.util.Locale.ROOT));
+                try {
+                    switch (judging) {
+                        case HOST -> host = HostAsserts.plan(typed, runtime, on, systemRouted ? bodyEnv : null);
+                        case DATABASE -> database = DatabaseAsserts.plan(typed, runtime, on,
+                                systemRouted ? bodyEnv : null);
+                        // both judges are planned ISOLATED, each alone (planIsolated): the fused agreement is deleted
+                        // (the orchestrator's (b), 2026-11-17)
+                        case BOTH -> throw new IllegalStateException("BOTH is planned isolated, each judge alone");
+                    }
+                } finally {
+                    drift = DriftShadow.take();
                 }
             }
         }
         boolean assertsPlanned = bodyClass == BodyClass.ASSERT_PROGRAM || bodyClass == BodyClass.FRAME_PROGRAM;
         TestDoor.Asserts asserts = host != null ? host : database;
+        if (asserts != null) {
+            asserts = DriftShadow.decorate(asserts, drift);
+        }
         if (runtimeFqn == null || bodyClass == null || assertsPlanned && asserts == null) {
             String queryRule = runtimeFqn == null || bodyClass != null ? null : BodyClass.queryRuleRefusal(typed, runtimeFqn);
             String why = (runtimeFqn == null ? "no runtime" : bodyClass == null ? "no class admits the body"
@@ -219,7 +231,7 @@ public final class TestPlanner {
         // guard 3, hard everywhere (docs/PLAN_AS_DATA_2026_11_07.md 2.10; step 8's F1, done by step 9, 2026-11-30): the
         // run reads the plan READ BACK from its JSON, never the planner's objects -- on every lane, where it had been the
         // corpus lanes' switch (-Dlegend.diagnostics=decoded-plan) and every other run read the planner's objects
-        plan = com.legend.testexecutionplan.TestPlanJson.readBack(plan);
+        plan = com.legend.testexecutionplan.TestPlanJson.readBack(DriftShadow.finish(plan));
         if (com.legend.diagnostics.Diagnostics.on("plan-json")) {
             // the plan as data, printed whole (the plan-as-data design, 2026-11-07: what the run reads)
             System.out.println("[plan-json] " + com.legend.testexecutionplan.TestPlanJson.write(plan));

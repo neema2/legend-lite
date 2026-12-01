@@ -77,6 +77,10 @@ public final class UpstreamTestBodies {
         boolean changed = false;
         for (TypedSpec statement : body) {
             TypedSpec lines = LineageTreeLines.asLines(statement, lets, typed.context());
+            if (lines != null) {
+                // THE DRIFT PROBE (throwaway): a lineage tree's print compared as the golden's lines
+                com.legend.testexecutionplan.DriftLog.skip("door", "assertEquals", "lineage-tree-lines", "");
+            }
             TypedSpec r = lines != null ? lines : statement;
             changed |= r != statement;
             out.add(r);

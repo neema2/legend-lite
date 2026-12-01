@@ -307,6 +307,10 @@ public final class DatabaseJudge {
                 ePlan, eKind, atMostOne(expected), aPlan, aKind, atMostOne(actual),
                 (e, a) -> overBound(same, expected, e, actual, a, env), keysOfObjects(eSpec, env),
                 keysOfObjects(aSpec, env));
+        if (DriftShadow.ON && compared != null) {
+            // THE DRIFT PROBE (throwaway), hook B: the two sides as bound for the comparison, beside the product's
+            DriftShadow.bound(compared, eSpec, eKind, aSpec, aKind, env, runOn);
+        }
         VerdictSql.TypedRow typed = VerdictSql.typed(compared, wantEqual,
                 true);
         // (a container holding an object: its record lists each keyed instance by its class and keys, as the host
@@ -882,6 +886,9 @@ public final class DatabaseJudge {
      *  turn (J39, 2026-11-18, the orchestrator's ruling (b): until then counted here, as it was planned). The database
      *  judge plans under its body's verdict batch, always. */
     static void staticallyDecided(BodyDriver.ExecEnv env) {
+        if (DriftShadow.ON) {
+            DriftShadow.note("skip", "decided-at-planning", "database");
+        }
         java.util.Objects.requireNonNull(env.verdictBatch(), "a static verdict planned with no verdict batch").judged();
     }
 
@@ -1148,6 +1155,18 @@ public final class DatabaseJudge {
                 .stringToken(AssertVerdicts.chaseLets(
                         com.legend.compiler.spec.AssertConditions.throughJsonPrettyPrint(
                                 AssertVerdicts.chaseLets(args.get(0), letPrefix)), letPrefix));
+        if (DriftShadow.ON) {
+            // THE DRIFT PROBE (throwaway): a pretty-print the golden or the actual is passed through, never run
+            TypedSpec g0 = AssertVerdicts.chaseLets(args.get(0), letPrefix);
+            if (com.legend.compiler.spec.AssertConditions.throughJsonPrettyPrint(g0) != g0) {
+                DriftShadow.note("skip", "json-prettyprint-skipped", "golden");
+            }
+            TypedSpec a0 = AssertVerdicts.chaseLets(args.get(1), letPrefix);
+            if (com.legend.compiler.spec.AssertConditions.throughJsonPrettyPrint(a0) != a0) {
+                DriftShadow.note("skip", "json-prettyprint-skipped", "actual");
+            }
+            DriftShadow.note("skip", "json-canon-in-java", "database golden" + (goldenText == null ? " (none)" : ""));
+        }
         if (goldenText == null) {
             return unjudged(name, "json golden is not one literal (a join of literals is the database's: not planned)");
         }
@@ -1172,6 +1191,9 @@ public final class DatabaseJudge {
         // 946d16f2: its keys were compared in their written order); a computed one the database builds keys sorted
         TypedSpec writtenActual = actualJson;
         String actualText = com.legend.compiler.spec.AssertConditions.stringToken(actualJson);
+        if (actualText != null && DriftShadow.ON) {
+            DriftShadow.note("skip", "json-canon-in-java", "database actual literal");
+        }
         if (actualText != null) {
             // (an actual that does not parse raises at planning, as a golden that does not parse does -- before the
             // body's earlier asserts, where the host raises at the assert's own turn: the audit of 3f2fe452, recorded)

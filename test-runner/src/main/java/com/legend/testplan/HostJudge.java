@@ -375,6 +375,10 @@ final class HostJudge {
 
     static HostSides.Check planJsonStringsEqual(List<TypedSpec> args, List<TypedSpec> letPrefix,
             @com.legend.base.Nullable AssertVerdicts.SpliceHook hook) {
+        if (DriftShadow.ON) {
+            // THE DRIFT PROBE (throwaway): the two texts read as JSON and compared in Java by the host judge
+            DriftShadow.note("skip", "json-canon-in-java", "host");
+        }
         return new HostSides.Check(List.of(valueAsk(args.get(0), hook), valueAsk(args.get(1), hook)),
                 new HostJudgment.Json(com.legend.compiler.spec.OrderView.of(args.get(1), letPrefix)
                         == com.legend.compiler.spec.OrderView.INCIDENTAL));

@@ -353,6 +353,11 @@ public final class ChannelB {
                 judgeSql(pair.database().steps());
                 continue;
             }
+            if (step instanceof com.legend.testexecutionplan.TestPlan.Verdicts drift
+                    && drift.verdicts().get(0).name().startsWith("__drift")) {
+                // THE DRIFT PROBE (throwaway): its shadow groups are no judge's statements
+                continue;
+            }
             if (step instanceof com.legend.testexecutionplan.TestPlan.Verdicts
                     || step instanceof com.legend.testexecutionplan.TestPlan.Branch) {
                 for (com.legend.executionplan.ExecutionPlan.Node n : com.legend.testexecutionplan.TestPlan.sent(step)) {

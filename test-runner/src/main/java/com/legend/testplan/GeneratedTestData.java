@@ -57,6 +57,9 @@ final class GeneratedTestData {
             @Override
             public GeneratorSplice.Same same(GeneratorSplice.Generated generated, String expected, String dbFqn,
                     String lead) {
+                // THE DRIFT PROBE (throwaway): the expected test data compared with the planned text in Java
+                com.legend.testexecutionplan.DriftLog.skip("planner", "assertTestData", "testdata-compared-in-java",
+                        dbFqn);
                 return compared(((Generated) generated).planned(), expected, ctx, dbFqn, lead);
             }
 

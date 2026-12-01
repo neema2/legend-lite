@@ -729,6 +729,21 @@ public final class BodyDriver {
             b = new BarePlan(null, com.legend.sql.dialect.SharedRelationsInPlace.all().rewriteRoot(b.plan()), b.root(),
                     b.declaredInfo(), b.env(), b.storeFree());
         }
+        if (DriftShadow.ON && DriftShadow.shadowing()) {
+            // THE DRIFT PROBE (throwaway): the database judge's side before its canon wrap, beside the product's plan
+            com.legend.testexecutionplan.TestPlan.Side lane = null;
+            String failure = null;
+            try {
+                lane = b.answered() != null ? JudgePlans.constantSide(b.answered(), false)
+                        : JudgePlans.plannedOf(java.util.Objects.requireNonNull(planned(b, null).side()), env, true,
+                                b.root()).side();
+            } catch (RuntimeException e) {
+                failure = String.valueOf(e);
+            }
+            DriftShadow.databaseSide(value, lane, failure, letPrefix, env, "rider=" + (rider != null)
+                    + (rider != null && rider.canonicalJsonKeys() ? ",jsonkeys" : "")
+                    + (b.answered() != null ? ",answered" : "") + (hook != null ? ",hook" : ""));
+        }
         return planned(b, rider);
     }
 
