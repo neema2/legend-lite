@@ -25,11 +25,11 @@ public final class PlanStyleFacets {
     /** The facet kinds, in the order they were added: (the engine-text assert's arm, W9's judge half, 2026-11-16: the
      *  harness's since step 9's S3, 2026-11-30); upstream's plan text at planning (W9's planner half, 2026-11-16: {@code planner.UpstreamPlans}); (a relation's
      *  text at lowering, the separation census's B17's {@code lowering.RelationTexts}: gone 2026-11-25, stage B's B2b
-     *  S5c, a shrink); a text only legend-pure writes at lowering (B8 (i), 2026-11-17: {@code lowering.PureOnlyTexts}); legend-engine's result
-     *  envelope at lowering (Phase 6's B5, 2026-11-17: {@code lowering.ResultEnvelopes}, asked with its call's refusal). */
+     *  S5c, a shrink); a text only legend-pure writes at lowering (B8 (i), 2026-11-17: {@code lowering.PureOnlyTexts});
+     *  (legend-engine's result envelope at lowering, Phase 6's B5, 2026-11-17: {@code lowering.ResultEnvelopes}, gone
+     *  2026-11-30, part B's B8a, a shrink: printed at the edge where a test reads it). */
     public static final List<Class<?>> KINDS = List.of(com.legend.planner.UpstreamPlans.class,
-            com.legend.lowering.PureOnlyTexts.class,
-            com.legend.lowering.ResultEnvelopes.class);
+            com.legend.lowering.PureOnlyTexts.class);
 
     /** The TWO-FORM kinds ({@code PlanStyle.twoForm}, the orchestrator's ruling of 2026-11-17, census B9): each a value
      *  the product answers in its own canonical form and the edge in upstream's. A closed list, each kind added with its
@@ -49,9 +49,9 @@ public final class PlanStyleFacets {
             // a test-data generator's timestamp text (census C1, 2026-11-17, L9): the product's clean form, the
             // edge's legend-engine test-data CSV
             com.legend.testdatagen.TestDataPlanner.Printing.class,
-            // the string entry's value of a serialized root (train 17 item 2, the orchestrator's ruling of 2026-11-18):
-            // the product refuses it by name, the edge writes legend-engine's json-builder envelope
-            com.legend.planner.ExecutedValues.class,
+            // (the string entry's value of a serialized root, planner.ExecutedValues, train 17 item 2, the
+            // orchestrator's ruling of 2026-11-18: gone 2026-11-30, part B's B8b -- the edge prints legend-engine's
+            // json-builder envelope where a test reads it, and the frame planner refuses any other reading; a shrink)
             // an execute's routing activity (J5 of the edge audit, 2026-11-17): the product records none, the edge
             // legend-engine's AggregationAwareActivity, the routed query's print
             com.legend.planner.RoutedQueries.class,

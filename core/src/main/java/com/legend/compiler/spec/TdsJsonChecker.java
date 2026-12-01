@@ -61,6 +61,6 @@ final class TdsJsonChecker {
         // validate against the REGISTERED native signature — never bypassed
         t.kernel().resolveOverload(t.model().findFunction(fqn),
                 List.of(arg.info()));
-        return new TypedJsonResult(arg, kind, null, out);
+        return new TypedJsonResult(arg, kind, out);
     }
 }

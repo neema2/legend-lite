@@ -121,7 +121,7 @@ corpus	DuckDB	meta::relational::tests::mapping::modelJoin::union	8	6368	57774	8	
 corpus	DuckDB	meta::relational::tests::mapping::multigrain	5	1801	48643	4	0	0
 corpus	DuckDB	meta::relational::tests::mapping::propertyfunc::simple	3	983	17058	0	166	0
 corpus	DuckDB	meta::relational::tests::mapping::propertyfunc::withjoin	3	1557	25598	0	338	0
-corpus	DuckDB	meta::relational::tests::mapping::relation	66	15996	364740	70	0	0
+corpus	DuckDB	meta::relational::tests::mapping::relation	65	15915	361750	70	0	1
 corpus	DuckDB	meta::relational::tests::mapping::relation::aggregation	0	0	0	0	0	0
 corpus	DuckDB	meta::relational::tests::mapping::selfJoin	3	1172	25618	4	0	0
 corpus	DuckDB	meta::relational::tests::mapping::sqlFunction	1	59	3940	0	0	0
@@ -278,7 +278,7 @@ corpus	DuckDB	meta::relational::tests::query::function::toString	1	564	9593	1	0	
 corpus	DuckDB	meta::relational::tests::query::legacyNullUnsafeEquals	0	0	0	0	0	2
 corpus	DuckDB	meta::relational::tests::query::limit	3	526	11310	2	0	0
 corpus	DuckDB	meta::relational::tests::query::openvariables	3	932	17805	2	0	0
-corpus	DuckDB	meta::relational::tests::query::paginate	9	2237	41042	9	0	0
+corpus	DuckDB	meta::relational::tests::query::paginate	0	0	0	0	0	2
 corpus	DuckDB	meta::relational::tests::query::qualifier	11	4743	89242	11	0	0
 corpus	DuckDB	meta::relational::tests::query::qualifier::advanced	25	8700	243794	22	0	0
 corpus	DuckDB	meta::relational::tests::query::routing	19	3103	98532	5	32	2
@@ -434,7 +434,7 @@ corpus	H2	meta::relational::tests::mapping::modelJoin::union	8	6350	60626	8	933	
 corpus	H2	meta::relational::tests::mapping::multigrain	5	1965	51526	4	0	0
 corpus	H2	meta::relational::tests::mapping::propertyfunc::simple	3	1001	18669	0	167	0
 corpus	H2	meta::relational::tests::mapping::propertyfunc::withjoin	3	1608	27288	0	338	0
-corpus	H2	meta::relational::tests::mapping::relation	66	18583	402855	70	0	0
+corpus	H2	meta::relational::tests::mapping::relation	65	18488	399326	70	0	1
 corpus	H2	meta::relational::tests::mapping::relation::aggregation	0	0	0	0	0	0
 corpus	H2	meta::relational::tests::mapping::selfJoin	3	1336	27479	4	0	0
 corpus	H2	meta::relational::tests::mapping::sqlFunction	0	0	0	0	0	1
@@ -546,7 +546,7 @@ corpus	H2	meta::relational::tests::projection::view	9	7011	172522	18	0	0
 corpus	H2	meta::relational::tests::query::association::mixed	0	0	0	0	0	2
 corpus	H2	meta::relational::tests::query::association::toMany	7	3043	63086	11	0	0
 corpus	H2	meta::relational::tests::query::association::toOne	6	2212	53094	1	0	0
-corpus	H2	meta::relational::tests::query::drop	2	508	10216	2	0	1
+corpus	H2	meta::relational::tests::query::drop	3	573	12966	2	0	0
 corpus	H2	meta::relational::tests::query::enumPushDown	2	395	8732	0	0	0
 corpus	H2	meta::relational::tests::query::enumeration	7	6424	107924	0	0	0
 corpus	H2	meta::relational::tests::query::eval	2	608	12720	0	0	0
@@ -589,7 +589,7 @@ corpus	H2	meta::relational::tests::query::function::sqrt	1	649	10172	1	0	0
 corpus	H2	meta::relational::tests::query::function::tan	1	676	10204	1	0	0
 corpus	H2	meta::relational::tests::query::function::toString	1	662	10244	1	0	0
 corpus	H2	meta::relational::tests::query::legacyNullUnsafeEquals	0	0	0	0	0	2
-corpus	H2	meta::relational::tests::query::limit	2	506	10186	2	0	1
+corpus	H2	meta::relational::tests::query::limit	3	570	12921	2	0	0
 corpus	H2	meta::relational::tests::query::openvariables	3	1043	19525	2	0	0
 corpus	H2	meta::relational::tests::query::paginate	0	0	0	0	0	2
 corpus	H2	meta::relational::tests::query::qualifier	11	5331	95785	11	0	0
@@ -597,9 +597,9 @@ corpus	H2	meta::relational::tests::query::qualifier::advanced	25	9676	258413	22	
 corpus	H2	meta::relational::tests::query::routing	19	3394	108830	5	36	2
 corpus	H2	meta::relational::tests::query::routing::multipleexpressions	0	0	0	0	0	2
 corpus	H2	meta::relational::tests::query::simple	4	761	17744	3	0	0
-corpus	H2	meta::relational::tests::query::slice	4	1045	20441	4	0	1
+corpus	H2	meta::relational::tests::query::slice	7	1264	28709	4	0	0
 corpus	H2	meta::relational::tests::query::sort	8	2729	54170	10	0	2
-corpus	H2	meta::relational::tests::query::take	4	896	18753	3	0	1
+corpus	H2	meta::relational::tests::query::take	5	960	21488	3	0	0
 corpus	H2	meta::relational::tests::query::view	7	3988	88759	7	0	0
 corpus	H2	meta::relational::tests::runtime::extractDBs	0	0	0	0	0	0
 corpus	H2	meta::relational::tests::semistructured::explode	0	0	0	0	0	0

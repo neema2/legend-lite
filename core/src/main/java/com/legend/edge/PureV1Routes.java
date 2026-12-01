@@ -49,7 +49,9 @@ import static com.legend.edge.ExecuteInputs.runtimeOf;
  *   <li>C1 {@code compilation/compile}, E6 {@code compilation/lambdaReturnType}, E5
  *       {@code compilation/lambdaRelationType} ({@link UpstreamRelationType}).</li>
  *   <li>E8 {@code execution/execute}: the query run on its runtime's connection, answered in the engine's TDS JSON;
- *       in upstream's Arrow format ({@code ARROW_IPC}).</li>
+ *       a value in its relational JSON of a {@code dataTypeBuilder}, a folded one bare, and a print at the end of the
+ *       query lifted and printed in Java at the edge (step 8's part B, items 8 and 9, 2026-11-30); in upstream's
+ *       Arrow format ({@code ARROW_IPC}), a relation alone.</li>
  *   <li>E9 {@code execution/generatePlan}: the relational TDS execution plan.</li>
  *   <li>the test-data generation routes ({@link TestDataRoutes}).</li>
  * </ul>
@@ -268,7 +270,14 @@ public final class PureV1Routes {
             LambdaFunction lambda = ProtocolReader.lambda(request.getObj("function"));
             // compiled and typed once: the target it names and its plan come off the one typed query
             return model.with(models, ctx -> {
-                com.legend.TypedQuery query = EngineComparisons.query(ctx, lambda);
+                com.legend.TypedQuery typed = EngineComparisons.query(ctx, lambda);
+                // one request, one program (the independent audit of step 8's part B, items 8 and 9, 2026-11-30): a
+                // print at the end of the query is lifted here as execute lifts it, and the plan is the relation's,
+                // the program execute runs -- the print is the door's, in Java at the edge, and no plan node (S448);
+                // a relation's print the door does not lift is refused by name, as execute refuses it
+                refuseAnUnliftedPrint(typed);
+                PrintedRelations.Lifted lifted = PrintedRelations.lift(typed);
+                com.legend.TypedQuery query = lifted != null ? lifted.relation() : typed;
                 String runtime = runtimeOf(request, query);
                 // a value the program wrote and folds (a String or Boolean literal, a model's DDL text): upstream's own
                 // constant node (M5, the user's ruling); a diagnostic's (print) stays refused below, as upstream refuses
@@ -291,9 +300,11 @@ public final class PureV1Routes {
 
     /**
      * E8: an {@code ExecuteInput} run on its runtime's connection by {@code runner} -- established first, as
-     * legend-engine does on acquisition -- answered in the engine's TDS result shape, or its JSON result for a graph
-     * fetch. The database computes every value; the engine's writer spells each typed cell as the engine's tokens
-     * ({@link PureV1Writer}).
+     * legend-engine does on acquisition -- answered in the engine's TDS result shape, its JSON result for a graph
+     * fetch, or, for a value, its relational result of a {@code dataTypeBuilder} (a value the program wrote and lite
+     * folds, bare; step 8's part B, item 8, 2026-11-30). A print at the end of the query is taken off by the door, its
+     * relation run and its text written in Java at the edge ({@link PrintedRelations}). The database computes every
+     * value; the engine's writer spells each typed cell as the engine's tokens ({@link PureV1Writer}).
      */
     public static Answer execute(String body, Runner runner) {
         return execute(body, runner, Models.COMPILED);
@@ -311,14 +322,52 @@ public final class PureV1Routes {
                 com.legend.TypedQuery query = EngineComparisons.query(model, lambda);
                 String runtime = runtimeOf(request, query);
                 java.io.StringWriter out = new java.io.StringWriter();
+                // A PRINT AT THE END OF THE QUERY (step 8's part B, item 8, 2026-11-30; the user: "it's not just hard
+                // coded for tests right?"): taken off by the door, as at PCT's legend-engine lane (the print rule's
+                // items 1 to 3, and legend-engine's door's own rule, PrintedRelations.lift: a relation's toString with
+                // its replaces), the relation run by this route's runner as lite plans it, and the text written in Java
+                // at the edge from its typed rows. legend-engine answers such a query otherwise (register S448)
+                PrintedRelations.Lifted lifted = PrintedRelations.lift(query);
+                refuseAnUnliftedPrint(query);
                 try {
-                    runner.run(query, runtime, new com.legend.result.Output.Rows(EngineAnswers.engine(out, facts(query))));
+                    if (lifted != null) {
+                        if (lifted.written() != null) {
+                            // this door lifts a relation's print alone (lift with no values), never a literal's,
+                            // which is the one print the door writes with nothing run
+                            throw new IllegalStateException("not reached: legend-engine's door writes no print itself;"
+                                    + " it lifts a relation's, whose rows are run");
+                        }
+                        PrintedRelations.Answered printed = lifted.printed(sink -> runner.run(lifted.relation(), runtime,
+                                new com.legend.result.Output.Rows(sink)));
+                        if (printed.statement() == null || printed.execution() == null) {
+                            // the relation was run: the run tells its receiver the plan's statement and its execution
+                            // before any column, and the answer's activity reports both
+                            throw new IllegalStateException("the lifted print's run told no "
+                                    + (printed.statement() == null ? "statement" : "execution")
+                                    + ": its answer's activity reports the statement that ran and its execution");
+                        }
+                        // in the frame legend-engine answers that query in, its activity the relation's statement
+                        PureV1Writer.printed(out, printed.type(), printed.statement(), printed.execution(),
+                                printed.value());
+                    } else {
+                        runner.run(query, runtime, new com.legend.result.Output.Rows(
+                                EngineAnswers.engine(out, facts(query))));
+                    }
                 } catch (java.io.IOException e) {
                     throw new java.io.UncheckedIOException(e);
                 }
                 return out.toString();
             });
         });
+    }
+
+    /** {@code query} refused by name where it ends in a relation's print this door does not lift
+     *  ({@link PrintedRelations#unliftedPrint}): lite's text of a relation never answers legend-engine's print here. */
+    static void refuseAnUnliftedPrint(com.legend.TypedQuery query) {
+        String refused = PrintedRelations.unliftedPrint(query);
+        if (refused != null) {
+            throw new com.legend.error.NotImplementedException(refused);
+        }
     }
 
     /** LEGEND-ENGINE'S MEANING AT THIS DOOR (the user's ruling of 2026-11-20 ~07:55, "Delete the settings, make engine
@@ -423,14 +472,37 @@ public final class PureV1Routes {
         sql.put("resultType", anyType);
         sql.put("sqlComment", "-- \"executionTraceID\" : \"${execID}\"");
         sql.put("sqlQuery", plan.sql());
-        Map<String, Object> tds = new LinkedHashMap<>();
-        tds.put("_type", "tds");
-        tds.put("tdsColumns", tdsColumns);
         Map<String, Object> root = new LinkedHashMap<>();
-        root.put("_type", "relationalTdsInstantiation");
-        root.put("authDependent", false);
-        root.put("executionNodes", List.of(sql));
-        root.put("resultType", tds);
+        if (plan.shape() == com.legend.plan.ResultShape.SCALAR || plan.shape() == com.legend.plan.ResultShape.COLLECTION) {
+            // A VALUE's plan (step 8's part B, item 9, 2026-11-30): legend-engine's relational data-type root, as it
+            // plans one (ASKED, 4.145.0 on H2 and DuckDB, the pure/v1 net's value requests): its result size range the
+            // value's multiplicity (an unbounded upper bound left out, as its mapper leaves out a null), its result type
+            // the value's type; around lite's statement, whose column keeps lite's label (register S447)
+            com.legend.compiler.element.type.Multiplicity.Bounded m =
+                    plan.rootType().multiplicity().requireBounded("a value's plan");
+            Map<String, Object> range = new LinkedHashMap<>();
+            range.put("lowerBound", m.lower());
+            if (m.upper() != null) {
+                range.put("upperBound", m.upper());
+            }
+            Map<String, Object> dataType = new LinkedHashMap<>();
+            dataType.put("_type", "dataType");
+            dataType.put("dataType", com.legend.plan.PureSpelling.typePath(
+                    com.legend.plan.ResultShape.valueInfo(plan.rootType()).type()));
+            root.put("_type", "relationalDataTypeInstantiation");
+            root.put("authDependent", false);
+            root.put("executionNodes", List.of(sql));
+            root.put("resultSizeRange", range);
+            root.put("resultType", dataType);
+        } else {
+            Map<String, Object> tds = new LinkedHashMap<>();
+            tds.put("_type", "tds");
+            tds.put("tdsColumns", tdsColumns);
+            root.put("_type", "relationalTdsInstantiation");
+            root.put("authDependent", false);
+            root.put("executionNodes", List.of(sql));
+            root.put("resultType", tds);
+        }
         Map<String, Object> serializer = new LinkedHashMap<>();
         serializer.put("name", "pure");
         serializer.put("version", "vX_X_X");

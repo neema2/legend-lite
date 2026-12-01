@@ -144,6 +144,8 @@ legend_java_library(
         # the corpus's product-SQL size baseline measures with the product set's rule (LeanSqlCorpusTest; E3,
         # 2026-11-12)
         "//core:lean_sql_baseline_lib",
+        # A10's proof, the corpus's run (2026-11-30)
+        "//compatibility/test-runner:door_parity_lib",
         "//testing",
         # CorpusOne runs a corpus pass through JUnitAction
         "//tools/junit",
@@ -283,6 +285,45 @@ corpus_lane(
         "-Xmx4096m",
     ],
     main_class = "com.legend.rcorpus.LeanSqlCorpusTest",
+    tags = ["manual"],
+    runtime_deps = [":spec_tests_lib"],
+) for lane in ["duckdb", "h2"]]
+
+# A10 OF STEP 8 (part B, round 1, 2026-11-30): THE CORPUS'S DOOR-VERSUS-PRODUCT PLAN COMPARISON. Every corpus body planned,
+# with no database, in the corpus's door's style (legend-engine's tests' style, HarnessText.ENGINE_TESTS) and in the
+# product's; every door-versus-product plan difference attributed to a named part of the door's style and pinned in
+# rcorpus/door-parity-<lane>.tsv (DoorParityCorpusTest), the unexplained ones findings (BURNDOWN's A10). 926 bodies on
+# DuckDB (1019 on H2) are refused, by the door or the product, and not compared; their counts are held. Re-pin with
+# bazel run //spec:update_door_parity_corpus_<lane> -- '<the date and the reason>'. Planning only.
+[junit_test(
+    name = "door_parity_corpus_" + lane,
+    memory_mb = 4096,
+    # enormous (3600 s): about 16 minutes on DuckDB and 10 on H2 (measured 2026-12-01: each differing body re-planned
+    # once per part of the door's style), past large's 900 s
+    size = "enormous",
+    data = _CORPUS_INPUTS,
+    jvm_flags = ["-Drcorpus.backend=" + lane],
+    runtime_deps = [":spec_tests_lib"],
+    select = ["--select-class=com.legend.rcorpus.DoorParityCorpusTest"],
+    upstream = True,
+    visibility = ["//gates:__pkg__"],
+) for lane in ["duckdb", "h2"]]
+
+[legend_java_binary(
+    name = "update_door_parity_corpus_" + lane,
+    testonly = True,
+    data = _INPUTS + UPSTREAM_TREES,
+    jvm_flags = [
+        "-Drcorpus.backend=" + lane,
+        "-Dlegend.engine.root.rlocation=$(rlocationpath @legend_engine_src//:pom.xml)",
+        "-Dlegend.pure.root.rlocation=$(rlocationpath @legend_pure_src//:pom.xml)",
+        "-Duser.timezone=GMT",
+        "-Duser.language=en",
+        "-Duser.country=US",
+        "-Dfile.encoding=UTF-8",
+        "-Xmx4096m",
+    ],
+    main_class = "com.legend.rcorpus.DoorParityCorpusTest",
     tags = ["manual"],
     runtime_deps = [":spec_tests_lib"],
 ) for lane in ["duckdb", "h2"]]

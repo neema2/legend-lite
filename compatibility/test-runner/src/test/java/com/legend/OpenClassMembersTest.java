@@ -52,12 +52,8 @@ class OpenClassMembersTest {
             // TDS's csv was refused by name (lite's CSV since the ruling of 2026-11-25, S405); a shrink)
             // (com.legend.lowering.Repr: gone 2026-11-17, C5 step A -- legend-pure's representation moved to the
             // edge, edge.EdgePureOnlyTexts; its product parts the listed facade lowering.ReprParts)
-            // B5 (a ruled hook)
-            Map.entry("com.legend.lowering.ResultEnvelopes", Set.of(
-                    // (values: deleted 2026-11-18, E-Java's b70d85ab9, train 18 -- a serialized root's string-entry value
-                    // is the plan style's ExecutedValues two-form kind; tds and classes: replaced 2026-11-18 by one
-                    // types-only method, L-B.TypedJsonResult, the orchestrator's ruling (A), E-Java's ef7ee2b69d)
-                    "public abstract com.legend.sql.SqlExpr styled(com.legend.compiler.element.type.Type, java.lang.String, com.legend.lowering.EnvelopeParts)")),
+            // (B5, com.legend.lowering.ResultEnvelopes, a ruled hook: gone 2026-11-30 with the facet, part B's B8a --
+            // legend-engine's result JSON is printed at the edge where a test reads it, edge.JsonWalk; a shrink)
             // B2
             Map.entry("com.legend.planner.UpstreamPlans", Set.of(
                     // planModel -> planRows (2026-11-17, J4/K3 by 0001a56387, D's train 4: the facet answers the

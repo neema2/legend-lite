@@ -288,7 +288,12 @@ class CatalogUpstreamDiffTest {
     // 106 -> 102 (2026-11-30, the edition program's step 8, part A, a shrink: the four markers are deleted -- a print a
     // door takes off a side is a node of the typed tree, compiler.spec.typed.TypedPrinted, its record the edge's,
     // which the user ruled the right fix for the text note the markers carried: "Have to fix this properly in A")
-    private static final int NOT_UPSTREAM_MAX = 102;
+    // 102 -> 103 (2026-11-30, the edition program's step 8, part B's B6; the user, 2026-11-29: "can we use our rewrite
+    // door mechanism to match pure and engine and lite all faithfully at the doors", ruled as one function per
+    // meaning through the doors): meta::legend::lite::sqlTrim, SQL's TRIM by name (the spaces), lite-INTERNAL, which
+    // the #SQL and #IQ islands write so that Pure's trim takes Pure's meaning -- as sqlSubstring and sqlPosition.
+    // Upstream has the meaning (the SQL language's trim) and no such name
+    private static final int NOT_UPSTREAM_MAX = 103;
     private static final int MISSING_MAX = 191;
     private static final int UNREADABLE_MAX = 16;
 

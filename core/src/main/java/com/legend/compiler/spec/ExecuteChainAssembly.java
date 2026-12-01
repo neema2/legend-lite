@@ -371,10 +371,10 @@ public final class ExecuteChainAssembly {
             com.legend.compiler.element.ModelContext model) {
         ExprType str = ExprType.one(Type.Primitive.STRING);
         if (serializedRoot(chain) || Type.isRelation(chain.info().type()) || classesRoot(chain)) {
-            // legend-engine's envelopes (json, tdsBuilder, classBuilder): the plan style's, asked by the planner (train
-            // 17 item 2, 2026-11-18: the planner's ExecutedValues kind), never minted here
-            throw new IllegalStateException("a serialized, relation or class root's envelope is the plan style's"
-                    + " (planner.ExecutedValues)");
+            // legend-engine's envelopes (json, tdsBuilder, classBuilder): printed at the edge where a test reads them,
+            // refused by the frame planner otherwise (part B's B8a and B8b, 2026-11-30), never minted here
+            throw new IllegalStateException("a serialized, relation or class root's envelope is legend-engine's text,"
+                    + " refused by the frame planner before it is asked here");
         }
         Type t = chain.info().type();
         if (t instanceof Type.Primitive p
@@ -404,14 +404,8 @@ public final class ExecuteChainAssembly {
         return root instanceof com.legend.compiler.spec.typed.TypedSerialize;
     }
 
-    /** The platform's {@code string::plus} over {@code texts}, each a String to one, typed: one String (train 17 item 2,
-     *  2026-11-18: the string entry's envelope a plan style writes around a value). */
-    public static TypedSpec concatenated(com.legend.compiler.element.ModelContext model, List<TypedSpec> texts) {
-        ExprType str = ExprType.one(Type.Primitive.STRING);
-        TypedSpec all = new TypedCollection(texts, new ExprType(Type.Primitive.STRING,
-                new Multiplicity.Bounded(texts.size(), texts.size())));
-        return call(model, com.legend.builtin.NativeFn.OperatorRun.STRING_PLUS.fqn(), List.of(all), str);
-    }
+    // (concatenated, the platform's string::plus over texts that the edge's string-entry envelope wrote around a
+    // serialized root: gone 2026-11-30 with it, part B's B8b)
 
     private static TypedSpec call(com.legend.compiler.element.ModelContext model,
             String fqn, List<TypedSpec> args, ExprType out) {

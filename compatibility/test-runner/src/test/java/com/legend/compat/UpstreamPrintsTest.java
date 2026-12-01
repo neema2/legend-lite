@@ -611,4 +611,93 @@ class UpstreamPrintsTest {
             assertTrue(String.valueOf(lowered.getMessage()).contains("never lowered"), lowered.toString());
         }
     }
+
+    // ---- legend-engine's result JSON read by a walk (part B's B8a, 2026-11-30): edge.JsonWalk
+
+    /** The walk to the result member's value, as legend-engine's tests write it. */
+    private static final String RESULT = "->meta::json::parseJSON()->cast(@meta::json::JSONObject).keyValuePairs"
+            + "->filter(kv|$kv.key.value == 'result').value->toOne()";
+
+    /** A model with a test's own helper that reads legend-engine's result JSON by a walk, runLegendTest's shape
+     *  (testSliceTakeLimitDrop.pure:127-134): each row's values, as texts. */
+    private static final String HELPER_MODEL = MODEL
+            + "function t::values(f:FunctionDefinition<Any>[1], vars:Pair<String, Any>[*], expected:String[*]):Boolean[1]\n"
+            + "{\n"
+            + "  let json = meta::legend::executeLegendQuery($f, $vars, []);\n"
+            + "  let result = $json" + RESULT + ";\n"
+            + "  let rows = $result->cast(@meta::json::JSONObject).keyValuePairs->filter(kv|$kv.key.value == 'rows')"
+            + ".value->cast(@meta::json::JSONArray).values->cast(@meta::json::JSONObject);\n"
+            + "  let values = $rows.keyValuePairs.value->cast(@meta::json::JSONArray).values"
+            + "->cast(@meta::json::JSONString).value;\n"
+            + "  assertEquals($expected, $values);\n"
+            + "}\n";
+
+    /** The names {@code q}'s lets bind, in order. */
+    private static List<String> letNames(com.legend.TypedQuery q) {
+        return q.body().stream().filter(com.legend.compiler.spec.typed.TypedLet.class::isInstance)
+                .map(l -> ((com.legend.compiler.spec.typed.TypedLet) l).name()).toList();
+    }
+
+    @Test
+    @DisplayName("legend-engine's result JSON read by a walk is a print: the query planned as lite plans it, its"
+            + " parameter a let before the assert, the lets that read the text gone, the JSON written and walked at"
+            + " the edge")
+    void aWalkOverTheResultJson() throws Exception {
+        com.legend.compiler.element.ModelContext ctx = ctx();
+        // (the query carries its ->from(), as upstream's string entry requires: every branch its own)
+        String let = "|let q = {n:Integer[1] | " + REL + "->filter(r | $r.id > $n)->from("
+                + com.legend.testbackend.StorelessRuntime.RUNTIME + ")};"
+                + " let json = meta::legend::executeLegendQuery($q, [pair('n', 1)], []);"
+                + " let result = $json" + RESULT + "->meta::json::toCompactJSONString();";
+        String golden = "{\"columns\":[\"id\",\"name\"],\"rows\":[{\"values\":[2,\"B\"]}]}";
+        com.legend.TypedQuery marked = UpstreamPrints.marked(typed(ctx, let + " assertEquals('" + golden
+                + "', $result);"));
+        List<com.legend.compiler.spec.typed.TypedPrinted> printed = printedNodes(marked);
+        assertEquals(1, printed.size());
+        assertEquals("TEXT", answers(printed.get(0)));
+        assertEquals(PureRelationTextWriter.Form.ENGINE_RESULT, ((PrintedSides.Print) printed.get(0).print()).form());
+        assertEquals(List.of("q", "legendQuery0"), letNames(marked), "the query run by its frame before the assert"
+                + " (its parameter a let inside it); the lets that read the result text gone");
+        // the record crosses into the plan as the edge's data: the walk's steps and its envelope
+        String json = com.legend.testexecutionplan.TestPlanJson.write(com.legend.testdoor.TestExecution.planBody(marked,
+                com.legend.testbackend.StorelessRuntime.RUNTIME, options(new RawLedger.Recorder())));
+        assertEquals(1, count(json, "\"form\"\\s*:\\s*\"ENGINE_RESULT\""), json);
+        assertEquals(1, count(json, "\"key\"\\s*:\\s*\"result\""), json);
+        assertEquals(1, count(json, "\"envelope\"\\s*:\\s*\"TDS\""), json);
+        try (java.sql.Connection c = com.legend.testbackend.TestBackends.platform().open()) {
+            run(marked, c);
+            assertThrows(com.legend.error.AssertFailed.class, () -> run(UpstreamPrints.marked(typed(ctx, let
+                    + " assertEquals('{}', $result);")), c));
+            // read any other way, the result JSON is refused by name, on every door: nothing composes it in SQL
+            com.legend.error.ModelException refused = assertThrows(com.legend.error.ModelException.class,
+                    () -> run(typed(ctx, let + " assertEquals('" + golden + "', $result);"), c));
+            assertTrue(String.valueOf(refused.getMessage()).startsWith("executeLegendQuery's result is"
+                    + " legend-engine's JSON"), refused.toString());
+        }
+    }
+
+    @Test
+    @DisplayName("the door reads through a test's helper by the product's inliner: each call a print of its own,"
+            + " its query run by a frame of its own")
+    void throughAHelper() throws Exception {
+        com.legend.compiler.element.ModelContext ctx = com.legend.Compiler.compileModel(
+                com.legend.testbackend.StorelessRuntime.with(HELPER_MODEL, com.legend.database.Databases.PLATFORM));
+        String q = "{n:Integer[1] | " + REL + "->filter(r | $r.id > $n)->select(~name)->from("
+                + com.legend.testbackend.StorelessRuntime.RUNTIME + ")}";
+        com.legend.TypedQuery marked = UpstreamPrints.marked(typed(ctx, "|let q1 = " + q + ";"
+                + " t::values($q1, [pair('n', 0)], ['A', 'B']);"
+                + " let q2 = " + q + "; t::values($q2, [pair('n', 1)], ['B']);"));
+        List<com.legend.compiler.spec.typed.TypedPrinted> printed = printedNodes(marked);
+        assertEquals(List.of("LINES", "LINES"), printed.stream().map(UpstreamPrintsTest::answers).toList());
+        assertEquals(List.of("q1", "legendQuery0", "q2", "legendQuery1"), letNames(marked),
+                "each call's query run by a frame of its own, its parameter a let inside it");
+        try (java.sql.Connection c = com.legend.testbackend.TestBackends.platform().open()) {
+            run(marked, c);
+            assertThrows(com.legend.error.AssertFailed.class, () -> run(UpstreamPrints.marked(typed(ctx,
+                    "|let q1 = " + q + "; t::values($q1, [pair('n', 0)], ['B', 'A']);")), c));
+        }
+        // a helper whose inlined form holds no print the door marks is left as written
+        com.legend.TypedQuery plain = typed(ctx, "|assertEquals(1, 1);");
+        assertSame(plain, UpstreamPrints.marked(plain));
+    }
 }

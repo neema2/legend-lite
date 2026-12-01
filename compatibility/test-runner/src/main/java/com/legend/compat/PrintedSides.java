@@ -3,6 +3,8 @@
 
 package com.legend.compat;
 
+import com.legend.edge.JsonWalk;
+import com.legend.edge.Presenter;
 import com.legend.edge.PrintTail;
 import com.legend.edge.PrintedRelations;
 import com.legend.edge.PureRelationText;
@@ -56,24 +58,82 @@ public final class PrintedSides {
      */
     public record Print(PureRelationTextWriter.Form form, boolean lines, boolean sorted,
             List<PureRelationText.RowPart> row, @com.legend.base.Nullable String rowsJoinedBy,
-            @com.legend.base.Nullable Ties ties, List<PrintTail> tail)
+            @com.legend.base.Nullable Ties ties, List<PrintTail> tail, List<JsonWalk.Step> walk,
+            JsonWalk.@com.legend.base.Nullable Envelope envelope)
             implements com.legend.compiler.spec.typed.TypedPrinted.Print, com.legend.testexecutionplan.Extension {
         public Print {
             java.util.Objects.requireNonNull(form, "form");
             row = List.copyOf(row);
             tail = List.copyOf(tail);
+            walk = List.copyOf(walk);
             if (ties != null && (form != PureRelationTextWriter.Form.ROW_TEXTS || !tail.isEmpty()
                     || (ties.text() == null) != (rowsJoinedBy == null))) {
                 throw new IllegalStateException("a sort's ties are read in the rows' texts alone, joined by the"
                         + " golden's text or listed by its rows, with nothing after them");
             }
+            boolean json = form == PureRelationTextWriter.Form.ENGINE_RESULT;
+            if (json != (envelope != null) || !json && !walk.isEmpty()) {
+                throw new IllegalStateException("a JSON walk and its envelope are legend-engine's result JSON's print,"
+                        + " and that print's alone");
+            }
+            if (json && (lines || sorted || !row.isEmpty() || rowsJoinedBy != null || ties != null || !tail.isEmpty()
+                    || !(walk.isEmpty() || JsonWalk.answersText(walk) || JsonWalk.answersACount(walk))
+                    || JsonWalk.answers(walk) == JsonWalk.Answers.ZERO_OR_ONE
+                    || envelope == JsonWalk.Envelope.TDS && !JsonWalk.readsTheResult(walk))) {
+                throw new IllegalStateException("a print of legend-engine's result JSON is the whole of a serialized"
+                        + " root's, or a walk -- a relation's reading its result first -- that ends in a text, one or"
+                        + " many, or a count, with nothing after it: " + envelope + " " + walk);
+            }
         }
     }
+
+    // (readsTheResult and RESULT, whether a walk reads the document's result member first and that member's key:
+    // JsonWalk's since 2026-12-01, the merge of step 9 into part B -- the door's lift in the shipped edge reads them too)
 
     /** The print of {@code side}: whether the judge is handed the text's lines, and its rows' ties written by
      *  {@code ties} where it is not null. */
     static Print printOf(PrintedRelations.Side side, boolean lines, @com.legend.base.Nullable Ties ties) {
-        return new Print(side.form(), lines, side.sorted(), side.row(), side.rowsJoinedBy(), ties, side.tail());
+        return new Print(side.form(), lines, side.sorted(), side.row(), side.rowsJoinedBy(), ties, side.tail(),
+                side.walk(), side.envelope());
+    }
+
+    /** legend-engine's json-builder envelope around a serialized root's text, as its result serializer writes it
+     *  ({@code {"builder":{"_type":"json"},"values":} + the text + {@code }}; part B's B8b, 2026-11-30: until then
+     *  composed in SQL, the edge's form of the planner's {@code ExecutedValues} kind): {@code rows} is the serialize's
+     *  one text, the database's. */
+    static String jsonBuilder(List<ExecutionPlan.Column> columns, List<List<Object>> rows) {
+        if (columns.size() != 1 || rows.size() != 1 || !(rows.get(0).get(0) instanceof String text)) {
+            throw new IllegalStateException("a serialized root's answer is its one text; the side holds " + rows.size()
+                    + " row(s) of " + columns.size() + " column(s)");
+        }
+        return "{\"builder\":{\"_type\":\"json\"},\"values\":" + text + "}";
+    }
+
+    /** legend-engine's result JSON of a relation's {@code rows}, as far as a walk that reads its {@code result} sees
+     *  it: {@code {"result": {"columns": [...], "rows": [{"values": [...]}, ...]}}}, each column's name as the engine
+     *  labels it and each cell its JSON token, by the one cell writer {@code pure/v1}'s answer uses
+     *  ({@link Presenter#engine}, {@link PureV1Writer}). */
+    static com.legend.json.Json.Node engineResult(List<ExecutionPlan.Column> columns, List<List<Object>> rows) {
+        List<com.legend.json.Json.Node> names = new ArrayList<>(columns.size());
+        for (ExecutionPlan.Column c : columns) {
+            names.add(com.legend.json.Json.str(Presenter.presentedName(c.name())));
+        }
+        List<com.legend.json.Json.Node> objects = new ArrayList<>(rows.size());
+        for (List<Object> r : rows) {
+            List<com.legend.json.Json.Node> values = new ArrayList<>(columns.size());
+            for (int i = 0; i < columns.size(); i++) {
+                values.add(Presenter.engine(r.get(i), columns.get(i)));
+            }
+            java.util.LinkedHashMap<String, com.legend.json.Json.Node> row = new java.util.LinkedHashMap<>();
+            row.put("values", new com.legend.json.Json.Arr(values));
+            objects.add(new com.legend.json.Json.Obj(row));
+        }
+        java.util.LinkedHashMap<String, com.legend.json.Json.Node> result = new java.util.LinkedHashMap<>();
+        result.put("columns", new com.legend.json.Json.Arr(names));
+        result.put("rows", new com.legend.json.Json.Arr(objects));
+        java.util.LinkedHashMap<String, com.legend.json.Json.Node> document = new java.util.LinkedHashMap<>();
+        document.put(JsonWalk.RESULT, new com.legend.json.Json.Obj(result));
+        return new com.legend.json.Json.Obj(document);
     }
 
     /** {@code print} as the edge's record; another record is the plan and its edge disagreeing, raised by name. */
@@ -136,6 +196,22 @@ public final class PrintedSides {
         String rowsJoinedBy = print.rowsJoinedBy();
         Ties ties = print.ties();
         List<PrintTail> tail = print.tail();
+        if (form == PureRelationTextWriter.Form.ENGINE_RESULT) {
+            // legend-engine's result JSON, whole or read by the test's walk (JsonWalk): one text, the list the walk
+            // answers, or its count
+            com.legend.json.Json.Node document;
+            if (print.envelope() == JsonWalk.Envelope.JSON) {
+                String whole = jsonBuilder(columns, rows);
+                if (print.walk().isEmpty()) {
+                    return whole;
+                }
+                document = com.legend.json.Json.parse(whole);
+            } else {
+                document = engineResult(columns, rows);
+            }
+            List<Object> answers = JsonWalk.applied(document, print.walk());
+            return JsonWalk.answers(print.walk()) == JsonWalk.Answers.MANY ? answers : answers.get(0);
+        }
         List<String> rowTexts = form != PureRelationTextWriter.Form.ROW_TEXTS ? List.of()
                 : ties == null ? PureRelationText.rowTexts(columns, rows, row)
                 : tiesAsTheGolden(PureRelationText.rowTexts(columns, rows, row), runs(columns, rows, ties.keys()), ties,
@@ -157,6 +233,7 @@ public final class PrintedSides {
                 }
                 yield PureValueText.value(rows.get(0).get(0), columns.get(0));
             }
+            case ENGINE_RESULT -> throw new IllegalStateException("not reached: a JSON walk's answer is returned above");
         };
         Object answer = PrintTail.applied(text, tail);
         if (!lines) {

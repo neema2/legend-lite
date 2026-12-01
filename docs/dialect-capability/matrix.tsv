@@ -78,7 +78,7 @@ H2	H2	call	BIT_SHIFT_RIGHT	refused	reached a dialect without bit-op support	via 
 H2	H2	call	BIT_NOT	refused	bitNot reached H2, which has no xor()		15
 H2	H2	call	REGEXP_EXTRACT	emulated	regexpExtractArm		45
 H2	H2	call	REGEXP_EXTRACT_ALL	spelled	regexp_extract_all		13
-H2	H2	call	REGEXP_REPLACE	spelled	regexp_replace		8
+H2	H2	call	REGEXP_REPLACE	emulated	regexpReplace		8
 H2	H2	call	REGEXP_FULL_MATCH	emulated	regexpFullMatch		49
 H2	H2	call	IS_NUMERIC	emulated	isNumeric		0
 H2	H2	call	MAP_FROM_LISTS	spelled	map		3

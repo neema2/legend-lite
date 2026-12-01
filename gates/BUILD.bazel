@@ -230,6 +230,13 @@ test_suite(
         # the corpus's set (E3, 2026-11-12): every corpus body planned on DuckDB and H2, its product statements pinned
         "//spec:lean_sql_corpus_duckdb",
         "//spec:lean_sql_corpus_h2",
+        # A10 of step 8 (part B, round 1, 2026-11-30): on PCT, every channel B body planned at legend-pure's door and in
+        # the product's style, every door-versus-product plan difference attributed to a named part of the door's style
+        # and pinned (planning only, about 25 s). Not a proof that the door writes no presentation SQL: its findings
+        # are BURNDOWN's A10
+        "//pct:door_parity_pct",
+        # the comparison's canaries: a planted leak is named (the audit of 2026-12-01, S7)
+        "//compatibility/test-runner:door_parity_canary_test",
         "//pct:pct_discipline",
         # every hand tool compiles (L1b): the manual binaries of each package, built and not run; the three whose
         # closures hold the native image or the WebAssembly planner sit in the lanes that build those anyway
@@ -497,6 +504,14 @@ test_suite(
         # the LITE-PCT lane's channel A (the compatibility program's A4, 2026-11-19): manual, its five suites per push
         # only if CI shows they fit pct_duckdb's lane (the compatibility owner's ruling)
         "//pct:pct_duckdb_lite",
+        # A10 of step 8 (part B, round 1, 2026-11-30): every corpus body planned at the corpus's door (legend-engine's
+        # tests' style, HarnessText.ENGINE_TESTS) and in the product's style, every door-versus-product plan difference
+        # attributed to a named part of the door's style and pinned; 926 bodies on DuckDB (1019 on H2) are refused and
+        # not compared. Planning only, but about 9 minutes on DuckDB and 6 on H2 (measured 2026-12-01, the attribution
+        # re-plans each differing body once per part): here until CI shows they fit the checks lane beside
+        # lean_sql_corpus_<lane>
+        "//spec:door_parity_corpus_duckdb",
+        "//spec:door_parity_corpus_h2",
         "//spec:reference_lane",
         "//spec:update_reference_lane_test",
         "//spec:corpus_warehouse_verdict",

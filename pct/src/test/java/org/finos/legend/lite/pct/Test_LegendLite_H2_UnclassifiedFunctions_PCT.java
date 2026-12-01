@@ -60,8 +60,9 @@ public class Test_LegendLite_H2_UnclassifiedFunctions_PCT extends PCTReportConfi
             one("meta::pure::functions::string::tests::regexpCount::testRegexpCount_Function_1__Boolean_1_", "Function \"REGEXP_EXTRACT_ALL\" not found"),
             // (b) a wrong answer, or SQL H2 cannot read: the value differs from Pure's. Delete the row with the fix.
             one("meta::pure::functions::string::tests::ascii::testAsciiEmptyChar_Function_1__Boolean_1_", "Cannot cast a collection of size 0 to multiplicity [1]"),
-            one("meta::pure::functions::string::tests::regexpReplace::testregexpReplaceAll_Function_1__Boolean_1_", "Invalid value \"g\" for parameter {1}"),
-            one("meta::pure::functions::string::tests::regexpReplace::testregexpReplace_Function_1__Boolean_1_", "expected: 'aXc'\nactual:   'aXX'"),
+            // (testregexpReplaceAll, H2's refusal of a 'g' flag, and testregexpReplace, a first match that replaced
+            // every match: fixed 2026-11-30, part B's B8 -- H2 reads regexp_replace's options as every dialect does and
+            // writes a first match as MariaDb does)
             one("meta::pure::functions::string::tests::rpad::testRpadMultiChar_Function_1__Boolean_1_", "expected: 'ppxox'\nactual:   'ppxxx'")
     );
 

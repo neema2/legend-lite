@@ -156,7 +156,8 @@ public class MinimalCorpusTest {
     @Test
     void corpus() throws Exception {
         org.junit.jupiter.api.Assertions.assertTrue(Corpus.available(), "legend-engine checkout not present");
-        // the rows come in the database's own order: no scan order is imitated (2026-11-30, part B's B9)
+        // the rows come in the database's own order: no scan order is imitated beyond the assert boundary's (register
+        // S14; 2026-11-30, part B's B9)
         run();
     }
 

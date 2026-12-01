@@ -198,7 +198,12 @@ class NativeCatalogGovernanceTest {
         // more -- the door's table names a rule of the lowering's (lowering.NamedRule) where it named a native, a relic
         // of the door's rewrite of the typed query (deleted 2026-11-25); the table's later rows (round and the rest)
         // add rules and no native
-        assertTrue(Pure.INTERNAL_DESUGAR.size() <= 40,
+        // 40 -> 41 (2026-11-30, B6 of the edition program's step 8; the user, 2026-11-29: "can we use our rewrite door
+        // mechanism to match pure and engine and lite all faithfully at the doors", ruled as one function per meaning
+        // through the doors): sqlTrim, SQL's TRIM by name (the spaces), which the #SQL and #IQ islands write so that
+        // Pure's trim takes Pure's meaning (every white-space character up to a space; register S443) -- as sqlSubstring
+        // and sqlPosition above
+        assertTrue(Pure.INTERNAL_DESUGAR.size() <= 41,
                 "INTERNAL_DESUGAR grew: " + Pure.INTERNAL_DESUGAR);
         // +4 2026-08-16: lessThan/lessThanEqual/greaterThan/
         // greaterThanEqual Any-shims — engine DynaFunc ordering

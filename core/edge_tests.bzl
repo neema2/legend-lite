@@ -61,6 +61,8 @@ EDGE_TEST_SRCS = [
     "src/test/java/com/legend/edge/PureRelationTextTest.java",
     # a program's final toString/toCSV of a relation lifted at the doors (stage B's B2b S2, 2026-11-24)
     "src/test/java/com/legend/edge/PrintedRelationsTest.java",
+    # a test's walk over legend-engine's result JSON, its closed list pinned (step 8's part B, B8a, 2026-11-30)
+    "src/test/java/com/legend/edge/JsonWalkTest.java",
     # the tail of a lifted print, its closed set pinned (the edition program's step 8, 2026-11-26)
     "src/test/java/com/legend/edge/PrintTailTest.java",
     # a DateTime's text inside a store query at legend-engine's door, a literal's too (step 8, 2026-11-26)

@@ -5948,6 +5948,11 @@ public final class SqlToPure {
      *  0 when the text does not occur; Pure's {@code indexOf} is 0-based, -1 on a miss. */
     public static final String SQL_POSITION = "meta::legend::lite::sqlPosition";
 
+    /** SQL's TRIM by name (B6 of the edition program's step 8, as {@link #SQL_SUBSTRING}): lite's
+     *  {@code meta::legend::lite::sqlTrim}, the spaces at either end; Pure's {@code trim} strips every white-space
+     *  character up to a space, a tab and a line break too. */
+    public static final String SQL_TRIM = "meta::legend::lite::sqlTrim";
+
     public static AppliedFunction call(String fn, ValueSpecification... args) {
         return call(fn, List.of(args));
     }
