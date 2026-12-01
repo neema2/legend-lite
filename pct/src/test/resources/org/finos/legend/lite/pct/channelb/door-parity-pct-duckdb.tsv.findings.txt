@@ -2,12 +2,6 @@ meta::pure::functions::string::tests::format::testSimpleFormatDate	UNEXPLAINED	f
     statement 0 at 123: rown %s jumps over the lazy %s', 'fox', '2014-01-01T00:00:00.000+0000') AS __h1_0   FROM (     SELECT COUNT(1) AS __n    | rown %s jumps over the lazy %s', 'fox', (strftime(TIMESTAMP '2014-01-01T00:00:00.000', '%Y-%m-%dT%H:%M:%S.%n') || 'Z')) 
 meta::pure::functions::string::tests::format::testFormatRepr	UNEXPLAINED	form:DateTimeTexts
     statement 0 at 123: s over the lazy %s', 'fox', concat('%', '2014-01-01T00:00:00.000+0000')) AS __h1_0   FROM (     SELECT COUNT(1) AS __n   | s over the lazy %s', 'fox', concat('%', (strftime(TIMESTAMP '2014-01-01T00:00:00.000', '%Y-%m-%dT%H:%M:%S.%n') || 'Z')))
-meta::pure::functions::string::tests::toString::testSimpleDateToString	UNEXPLAINED	form:DateTimeTexts
-    statement 0 at 123:  __rn, CAST(NULL AS VARCHAR) AS __h0_0, '2014-01-02T01:54:27.352+0000' AS __h1_0   FROM (     SELECT COUNT(1) AS __n     |  __rn, CAST(NULL AS VARCHAR) AS __h0_0, (strftime(TIMESTAMP '2014-01-02T01:54:27.352', '%Y-%m-%dT%H:%M:%S.%n') || 'Z') A
-meta::pure::functions::string::tests::toString::testDateTimeWithTimezoneToString	UNEXPLAINED	form:DateTimeTexts
-    statement 0 at 123:  __rn, CAST(NULL AS VARCHAR) AS __h0_0, '2014-01-01T00:00:00.0000+0000' AS __h1_0   FROM (     SELECT COUNT(1) AS __n    |  __rn, CAST(NULL AS VARCHAR) AS __h0_0, (strftime(TIMESTAMP '2014-01-01T00:00:00.0000', '%Y-%m-%dT%H:%M:%S.%n') || 'Z') 
-meta::pure::functions::string::tests::toString::testDateTimeToString	UNEXPLAINED	form:DateTimeTexts
-    statement 0 at 123:  __rn, CAST(NULL AS VARCHAR) AS __h0_0, '2014-01-01T00:00:00.000+0000' AS __h1_0   FROM (     SELECT COUNT(1) AS __n     |  __rn, CAST(NULL AS VARCHAR) AS __h0_0, (strftime(TIMESTAMP '2014-01-01T00:00:00.000', '%Y-%m-%dT%H:%M:%S.%n') || 'Z') A
 meta::pure::functions::string::tests::toString::testPairCollectionToString	UNEXPLAINED	form:ListTexts
     statement 0 at 123: WHEN json_type(p.second) = 'ARRAY' THEN concat('[', coalesce(list_aggregate(CAST(p.second AS VARCHAR[]), 'string_agg', ' | WHEN json_type(p.second) = 'ARRAY' THEN CAST(to_json(CAST(p.second AS JSON)) AS VARCHAR) ELSE CAST((p.second ->> '$') AS
 meta::pure::functions::relation::tests::exists::testExistsCorrelated	UNEXPLAINED	form:LoweringForms

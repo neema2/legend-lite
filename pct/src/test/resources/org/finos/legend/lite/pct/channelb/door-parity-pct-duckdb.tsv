@@ -1,6 +1,6 @@
-# DoorParity's pins (A10 of step 8): the counts, then each EXPLAINED body with what explains it and each held body (FEWER, STAMPS, UNEXPLAINED, OBSERVER_MOVED) with the parts that account for it; the refusals' counts are ceilings
-# 2026-12-01: A10's pins measured on step 9's tree (claude/step8-part-b-s9 074ab63ea merged into claude/step8-a10)
-#bodies=1249	IDENTICAL=1228	FEWER=0	EXPLAINED=8	STAMPS=0	UNEXPLAINED=13	DOOR_REFUSES=0	PRODUCT_REFUSES=0	OBSERVER_MOVED=0
+# DoorParity's pins (A10 of step 8): the counts, then each EXPLAINED or ACCEPTED body with what explains it and each held body (FEWER, STAMPS, UNEXPLAINED, OBSERVER_MOVED) with the parts that account for it; the refusals' counts are ceilings
+# 2026-12-01: step 8's round 2, R1 (c) -- a DateTime literal's toString written at legend-pure's door (testDateTimeToString, testDateTimeWithTimezoneToString, testSimpleDateToString leave the held set); after the merge of origin/main (ffe5acf73)
+#bodies=1249	IDENTICAL=1231	ACCEPTED=0	FEWER=0	EXPLAINED=8	STAMPS=0	UNEXPLAINED=10	DOOR_REFUSES=0	PRODUCT_REFUSES=0	OBSERVER_MOVED=0
 meta::pure::functions::collection::tests::greatest::testGreatest_Date	EXPLAINED	edition,row:EXTREME_KEEPS_THE_FOLDS_TIE
 meta::pure::functions::collection::tests::greatest::testGreatest_Number	EXPLAINED	edition,row:EXTREME_KEEPS_THE_FOLDS_TIE
 meta::pure::functions::collection::tests::least::testLeast_Number	EXPLAINED	edition,row:EXTREME_KEEPS_THE_FOLDS_TIE
@@ -18,7 +18,4 @@ meta::pure::functions::relation::tests::exists::testExistsSelfReferencing	UNEXPL
 meta::pure::functions::relation::tests::exists::testExistsWithNestedIn	UNEXPLAINED	form:LoweringForms	the style's own parts write it
 meta::pure::functions::string::tests::format::testFormatRepr	UNEXPLAINED	form:DateTimeTexts	the style's own parts write it; against the door's query in the product's style (the product refuses: ModelException: format's %r is legend-pure's text, the com...
 meta::pure::functions::string::tests::format::testSimpleFormatDate	UNEXPLAINED	form:DateTimeTexts	the style's own parts write it
-meta::pure::functions::string::tests::toString::testDateTimeToString	UNEXPLAINED	form:DateTimeTexts	the style's own parts write it
-meta::pure::functions::string::tests::toString::testDateTimeWithTimezoneToString	UNEXPLAINED	form:DateTimeTexts	the style's own parts write it
 meta::pure::functions::string::tests::toString::testPairCollectionToString	UNEXPLAINED	form:ListTexts	the style's own parts write it
-meta::pure::functions::string::tests::toString::testSimpleDateToString	UNEXPLAINED	form:DateTimeTexts	the style's own parts write it
