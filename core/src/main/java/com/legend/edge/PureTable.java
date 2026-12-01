@@ -61,22 +61,23 @@ final class PureTable implements EditionTable, Edition {
 
     @Override
     public boolean stampsOutsideStore() {
-        return false;
+        // SPIKE 6 (2026-12-01): where code runs is a fact of the program, marked for every edition
+        return true;
     }
 
     @Override
     public boolean stampsTestBodies() {
-        return false;
+        return true;
     }
 
     @Override
     public boolean constraintsOutsideStore() {
-        return false;
+        return true;
     }
 
     @Override
     public boolean transformsOutsideStore(boolean fetchesAGraph, boolean chained) {
-        return false;
+        return fetchesAGraph || !chained;
     }
 
     @Override
