@@ -430,12 +430,12 @@ public final class DoorParity {
             this.product = product;
         }
 
-        /** The databases whose dialect the plan asked for. */
-        final Set<DatabaseType> dialects = java.util.EnumSet.noneOf(DatabaseType.class);
+        /** Each dialect the plan asked for: the door's, then the product's for the same database. */
+        final List<SqlDialect[]> dialects = new ArrayList<>();
 
         @Override
         public SqlDialect dialect(DatabaseType type) {
-            dialects.add(type);
+            dialects.add(new SqlDialect[] {base.dialect(type), PlanStyle.PRODUCT.dialect(type)});
             return product.contains(DIALECT) ? PlanStyle.PRODUCT.dialect(type) : base.dialect(type);
         }
 
@@ -446,9 +446,9 @@ public final class DoorParity {
             if (dialects.isEmpty()) {
                 return false;
             }
-            for (DatabaseType type : dialects) {
-                Class<?> door = base.dialect(type).getClass();
-                if (door.getSuperclass() != PlanStyle.PRODUCT.dialect(type).getClass()) {
+            for (SqlDialect[] pair : dialects) {
+                Class<?> door = pair[0].getClass();
+                if (door.getSuperclass() != pair[1].getClass()) {
                     return false;
                 }
                 for (java.lang.reflect.Method m : door.getDeclaredMethods()) {

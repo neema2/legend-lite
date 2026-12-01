@@ -1028,9 +1028,9 @@ final class ArchitectureTest {
             // 2026-12-01, step 8's round 2, R2 (the user's ruling that day: "A10's meaning findings as rows of the door's
             // table"): a filter's EXISTS as a join to the distinct keys and parseDecimal's DECIMAL(5, 2), until then two
             // forms of the edge's lowering (EdgeLoweringForms), named in ONE class of the edge that every door's table
-            // reads (edge.UpstreamStatementRows, as UpstreamTies and EmptyCellTexts are read)
-            "lowering.NamedRule#EXISTS_AS_A_JOIN_TO_THE_DISTINCT_KEYS", "com.legend.edge.UpstreamStatementRows",
-            "lowering.NamedRule#TEXT_CAST_TO_DECIMAL_FIVE_TWO", "com.legend.edge.UpstreamStatementRows",
+            // reads (edge.EngineTable, existsRow and parseDecimalRow, which PureTable reads too)
+            "lowering.NamedRule#EXISTS_AS_A_JOIN_TO_THE_DISTINCT_KEYS", "com.legend.edge.EngineTable",
+            "lowering.NamedRule#TEXT_CAST_TO_DECIMAL_FIVE_TWO", "com.legend.edge.EngineTable",
             // the rules an edition's table may name (2026-11-26, the edition program's step 5): legend-engine's
             // door's table reads each constant it maps a call to -- data, a name of a rule the lowering holds
             // (lowering.NamedRules); anEditionsTableAloneNamesARule keeps every other namer out

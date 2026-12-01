@@ -54,7 +54,9 @@ class EdgeSeparationTest {
             // (B17, com.legend.lowering.RelationTexts: gone 2026-11-25 with the facet, stage B's B2b S5c; a shrink)
             // (sql.dialect.DateTimePrintText: deleted 2026-11-17, census B12 -- the edge composes legend-pure's DateTime
             // print, edge.PureDateTimePrint)
-            // (B5, com.legend.lowering.ResultEnvelopes: gone 2026-11-30 with the facet, part B's B8a; a shrink)
+            // (B5, com.legend.lowering.ResultEnvelopes: gone 2026-11-30 with the facet, part B's B8a; a shrink -- noted
+            // again 2026-12-01 in round 2, the merge of round 1, where the shrink-only check read this note's line as
+            // older than the change)
             Map.entry("com.legend.lowering.PureOnlyTexts", "B8"),
             // (com.legend.lowering.Repr: deleted 2026-11-17, census B12's 2b -- legend-pure's representation the edge's
             // EdgePureOnlyTexts, toRepresentation's since C5 step A, format's %r's since 2b)
