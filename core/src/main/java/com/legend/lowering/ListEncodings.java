@@ -126,7 +126,7 @@ final class ListEncodings {
         // source builds such slots: any other list is read as it is, and no statement that has no such source
         // grows (compacting every mapped list where it is built added a filter to statements that never read the
         // slots: the SQL size pins, the slice's first round).
-        if (CollectionLanes.buildsEmptySlots(m.source()) && !(mSrc instanceof SqlExpr.CompactList)
+        if (CollectionLanes.carriesEmptySlots(m.source()) && !(mSrc instanceof SqlExpr.CompactList)
                 && !(mSrc instanceof SqlExpr.TaggedList)) {
             mSrc = new SqlExpr.CompactList(mSrc);
         }

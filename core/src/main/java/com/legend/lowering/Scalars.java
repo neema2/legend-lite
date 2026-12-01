@@ -2287,8 +2287,11 @@ final class Scalars {
                     new SqlExpr.Lambda(List.of("_tlp"), pureToString(styled, Type.Primitive.STRING,
                             mixed.element(SqlExpr.Column.derived(null, "_tlp")))));
         } else {
-            SqlExpr coll = PureSql.asList(args.get(0),
-                    !isToOne(n.args().get(0)));
+            // a list a map's function left empty slots in (through a sort, a cut, a concatenation...) is joined with
+            // them dropped: an empty slot is no element of the Pure list, so no door's join writes a word for one
+            // (TDSNull is a TDS cell's) -- step 8's round 2, item 4, 2026-12-01
+            SqlExpr coll = CollectionLanes.withoutEmptySlots(n.args().get(0), PureSql.asList(args.get(0),
+                    !isToOne(n.args().get(0))));
             SqlExpr text = PureSql.elementText(n.args().get(0), coll,
                     SqlExpr.Column.param("x", coll));
             // an empty element: skipped by the product's join (CELL_TEXT, D1.3 2026-11-15; legend-engine's

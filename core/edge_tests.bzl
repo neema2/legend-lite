@@ -105,6 +105,9 @@ EDGE_TEST_SRCS = [
     "src/test/java/com/legend/integration/PureRelationTextParityTest.java",
     "src/test/java/com/legend/integration/GraphKeyTextTest.java",
     "src/test/java/com/legend/integration/JoinedTextTest.java",
+    # an empty slot a map's function left is no element, at lite's door and the compatibility doors (step 8's round 2,
+    # item 4, 2026-12-01)
+    "src/test/java/com/legend/integration/EmptySlotsTest.java",
     # the edge golden net's missing cases, EDGE-1 to EDGE-3 on DuckDB and H2 under both edge styles (S0 of the
     # presentation program, 2026-11-18)
     "src/test/java/com/legend/integration/PureOnlyTextTest.java",

@@ -309,6 +309,55 @@ final class CollectionLanes {
         };
     }
 
+    /** Whether {@code list} carries a NULL slot for an element a map's function answered nothing for: a list that
+     *  {@link #buildsEmptySlots builds} them, or one a step that keeps its elements' slots hands on -- a sort, a
+     *  reverse, a deduplication, a cut ({@code take}, {@code drop}, {@code slice}, {@code limit}) or a concatenation
+     *  of such a list (step 8's round 2, item 4, 2026-12-01: through these a join or a cut read the empty slots as
+     *  elements -- {@code take(2)} counted one, and a door's {@code makeString} wrote {@code TDSNull} for one). Read
+     *  from the program's text alone, as {@link #buildsEmptySlots} is: any other list is read as it is. */
+    static boolean carriesEmptySlots(TypedSpec list) {
+        if (buildsEmptySlots(list)) {
+            return true;
+        }
+        return switch (list) {
+            case com.legend.compiler.spec.typed.TypedLimit t -> carriesEmptySlots(t.source());
+            case com.legend.compiler.spec.typed.TypedDrop d -> carriesEmptySlots(d.source());
+            case com.legend.compiler.spec.typed.TypedSlice sl -> carriesEmptySlots(sl.source());
+            case com.legend.compiler.spec.typed.TypedSortBy sb -> carriesEmptySlots(sb.source());
+            case com.legend.compiler.spec.typed.TypedSort so -> carriesEmptySlots(so.source());
+            case com.legend.compiler.spec.typed.TypedDistinct di -> carriesEmptySlots(di.source());
+            case com.legend.compiler.spec.typed.TypedConcatenate c -> carriesEmptySlots(c.left())
+                    || carriesEmptySlots(c.right());
+            case com.legend.compiler.spec.typed.TypedNativeCall c when !c.args().isEmpty()
+                    && KEEPS_SLOTS.contains(c.callee().id()) -> c.callee().id().equals(CONCATENATE)
+                            ? c.args().stream().anyMatch(CollectionLanes::carriesEmptySlots)
+                            : carriesEmptySlots(c.args().get(0));
+            default -> false;
+        };
+    }
+
+    private static final com.legend.model.FunctionId CONCATENATE =
+            com.legend.builtin.Pure.AT_COLLECTION_CONCATENATE.get(0);
+
+    /** The natives whose answer keeps the slots of their first list (both lists of a concatenation). */
+    private static final java.util.Set<com.legend.model.FunctionId> KEEPS_SLOTS = java.util.Collections
+            .unmodifiableSet(new java.util.LinkedHashSet<>(java.util.stream.Stream.of(
+                    com.legend.builtin.Pure.AT_COLLECTION_SORT, com.legend.builtin.Pure.AT_COLLECTION_SORT_BY,
+                    com.legend.builtin.Pure.AT_COLLECTION_SORT_BY_REVERSED, com.legend.builtin.Pure.AT_COLLECTION_REVERSE,
+                    com.legend.builtin.Comparisons.REMOVE_DUPLICATES,
+                    com.legend.builtin.Pure.AT_COLLECTION_REMOVE_DUPLICATES_BY,
+                    com.legend.builtin.Pure.AT_COLLECTION_DISTINCT, com.legend.builtin.Pure.AT_COLLECTION_TAKE,
+                    com.legend.builtin.Pure.AT_COLLECTION_DROP, com.legend.builtin.Pure.AT_COLLECTION_SLICE,
+                    com.legend.builtin.Pure.AT_COLLECTION_LIMIT, com.legend.builtin.Pure.AT_COLLECTION_CONCATENATE)
+                    .flatMap(java.util.List::stream).toList()));
+
+    /** {@code lowered}, the list {@code spec} lowers to, with its empty slots dropped where it carries them
+     *  ({@link #carriesEmptySlots}); as it is otherwise. */
+    static com.legend.sql.SqlExpr withoutEmptySlots(TypedSpec spec, com.legend.sql.SqlExpr lowered) {
+        return lowered instanceof com.legend.sql.SqlExpr.CompactList || !carriesEmptySlots(spec) ? lowered
+                : new com.legend.sql.SqlExpr.CompactList(lowered);
+    }
+
     /** Whether {@code spec} is declared to hold at most one value and possibly none (through an upcast). */
     private static boolean optionalOne(TypedSpec spec) {
         return spec.info().multiplicity() instanceof com.legend.compiler.element.type.Multiplicity.Bounded b
