@@ -141,6 +141,13 @@ public final class PureValueText {
     /** legend-pure's print of a Float (legend-pure 5.99.0's {@code CompiledSupport}, lines 130-137 and 1271-1274):
      *  {@code 0.0} for a zero of either sign, else {@code DecimalFormat("0.0")} in English with up to 340 fraction
      *  digits -- a point always, never an exponent; an infinity {@code ∞}, as that format writes it. */
+    /** legend-pure's print of a Decimal: {@code BigDecimal.toPlainString}, at the scale the value carries (G5 of step
+     *  8's burn-down); the one place the edge's value printer spells one for a literal a door writes
+     *  ({@link PrintedRelations}; the merge of rounds 1 and 2, 2026-12-01: A10 (b)'s one printer per format). */
+    static String pureDecimal(BigDecimal d) {
+        return d.toPlainString();
+    }
+
     static String pureFloat(double d) {
         if (d == 0.0d) {
             return "0.0";

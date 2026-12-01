@@ -147,18 +147,6 @@ public enum NamedRule {
      *  complex and costly". */
     EXTREME_OF_TWO_IN_THE_DATABASES_TYPE,
 
-    /** A relation predicate's {@code EXISTS} ({@code exists}, {@code forAll}, {@code isEmpty}, {@code isNotEmpty}, a
-     *  quantified comparison) that stands as a conjunct of a filter's WHERE, written as a LEFT JOIN to the distinct keys
-     *  of its subquery with a NULL check on a key ({@code sql.ExistsJoins}: {@code LEFT JOIN (SELECT DISTINCT <keys>
-     *  FROM <inner> WHERE <local>) ON <outer = key...> WHERE <key> IS [NOT] NULL}), where its subquery is a plain
-     *  filtered select correlated by equalities alone; any other EXISTS as lowered. The same answer as the correlated
-     *  EXISTS: legend-engine's "second exists emission" (pureToSQLQuery's {@code buildExistsAsJoinWithNullCheck};
-     *  register S367). A statement shape, not a scalar's value: where the call is lowered as a scalar (no filter's
-     *  conjunct), its own rule writes it ({@code NamedRules.shapesTheStatement}). Not the product's EXISTS, the leanest SQL with
-     *  the same answer. (Until 2026-12-01 a two-form of the edge's lowering forms, {@code LoweringForms.existsJoin};
-     *  round 2's R2 of step 8.) */
-    EXISTS_AS_A_JOIN_TO_THE_DISTINCT_KEYS,
-
     /** A text read as the database's {@code DECIMAL(5, 2)} ({@code parseDecimal} of one argument that is no written
      *  text: its trailing {@code d} or {@code D} trimmed, then the cast), so a value rounds to two places and one of
      *  more than three whole digits is the database's overflow; a written text keeps its own digits, as the call's own

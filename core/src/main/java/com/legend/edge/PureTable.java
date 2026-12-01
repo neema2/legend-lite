@@ -19,9 +19,8 @@ import java.util.Set;
  * ({@link EditionTable}). The door is the style {@link PureText#UPSTREAM}: PCT's legend-pure run and every plan made
  * in that style. Until this slice that style handed the product's own edition.
  *
- * <p>Its rows are {@link UpstreamTies}' (where equal numbers of different types land in a sort and which of them
- * {@code max}, {@code min}, {@code greatest} and {@code least} keep), {@link EmptyCellTexts}' and
- * {@code EngineTable.existsRow}'. Everything else is the product's own rule,
+ * <p>Its only rows are {@link UpstreamTies}': where equal numbers of different types land in a sort and which of
+ * them {@code max}, {@code min}, {@code greatest} and {@code least} keep. Everything else is the product's own rule,
  * and every check the product writes is written.
  *
  * <p>Everything at this door is one audience's code, legend-pure's, so nothing is stamped and no flag is read, as at
@@ -40,16 +39,9 @@ final class PureTable implements EditionTable, Edition {
     @Override
     public @Nullable NamedRule lowersAs(TypedNativeCall call, Set<Feature> features) {
         NamedRule tie = UpstreamTies.rule(call);
-        if (tie != null) {
-            return tie;
-        }
-        // ...an empty TDS cell's text, legend-engine's TDS's own Pure, which legend-pure runs in a relational test's own
-        // code (EmptyCellTexts; the edition program's step 8, 2026-11-28)
-        NamedRule cell = EmptyCellTexts.rule(call);
-        // ...and a filter's EXISTS as a join to the distinct keys, every door's (EngineTable.existsRow; step 8's round 2,
-        // R2: until then a form of the edge's lowering, on this door too). parseDecimal is legend-pure's exact parse,
-        // the product's rule (register S365): no row
-        return cell != null ? cell : EngineTable.existsRow(call);
+        // ...and an empty TDS cell's text, legend-engine's TDS's own Pure, which legend-pure runs in a relational
+        // test's own code (EmptyCellTexts; the edition program's step 8, 2026-11-28)
+        return tie != null ? tie : EmptyCellTexts.rule(call);
     }
 
     /** legend-pure checks as the product does: every check is written. */

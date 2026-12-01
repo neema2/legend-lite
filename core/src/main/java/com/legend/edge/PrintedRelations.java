@@ -717,7 +717,7 @@ public final class PrintedRelations {
                         || type instanceof com.legend.compiler.element.type.Type.PrecisionDecimal)) {
                     java.math.BigDecimal literal = decimalLiteral(operand, lets);
                     return new Printed(operand, PureRelationTextWriter.Form.VALUE,
-                            literal == null ? null : literal.toPlainString());
+                            literal == null ? null : PureValueText.pureDecimal(literal));
                 }
                 // a DateTime's too, from the instant the database computed -- where the lowering can never read the
                 // operand as a LITERAL. legend-pure prints a literal at its WRITTEN precision

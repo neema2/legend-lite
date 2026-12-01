@@ -42,6 +42,13 @@ public final class ProductLoweringForms implements LoweringForms {
         return new SqlExpr.Cast(text, com.legend.sql.SqlType.Scalar.JSON, SqlExpr.Reason.CARRIER);
     }
 
+    /** The correlated EXISTS as lowered, the leanest SQL with the same answer (the edge audit's J19 (a), 2026-11-18,
+     *  register S367): a dialect that cannot correlate one decomposes it at render (ClickHouse). */
+    @Override
+    public SqlSelect existsJoin(SqlSelect filtered, ExistsSites sites) {
+        return filtered;
+    }
+
     /** THE REFUSAL of legend-engine's result envelope (Phase 6's B5, 2026-11-17, the orchestrator's ruling): by name,
      *  pointing to the product's result writers -- at planning, on every door, for a relation's, a serialized root's
      *  and a class root's envelope that no door printed at the edge (part B's B8a and B8b, 2026-11-30: until then the
@@ -56,7 +63,7 @@ public final class ProductLoweringForms implements LoweringForms {
 
 
     /** Each predicate appended, no zones kept (L10): conjunct order is no answer's, and the product's EXISTS is lowered
-     *  as it is (its table names no {@code NamedRule.EXISTS_AS_A_JOIN_TO_THE_DISTINCT_KEYS}). */
+     *  as it is ({@link #existsJoin}). */
     @Override
     public WhereZones whereZones() {
         return APPENDED;

@@ -209,14 +209,9 @@ public final class Lowerer {
     /** VERBATIM equality under the mapping's own definition (NullSemantics.verbatim). */
     private boolean verbatimEquality;
     /** A filter's correlated EXISTS over a to-many join may be written as a join to the distinct keys, where the plan
-     *  door's table names it ({@code NamedRule.EXISTS_AS_A_JOIN_TO_THE_DISTINCT_KEYS}): the planner's own fact of the statement (the edge audit's
+     *  style's forms choose ({@link LoweringForms#existsJoin}): the planner's own fact of the statement (the edge audit's
      *  J19; a LoweringShape's field until J40, 2026-11-18, when the shape's forms became the plan style's alone). */
     private boolean existsJoinable;
-    /** The EXISTS a relation predicate lowered to where the door's table names the join to the distinct keys for its
-     *  call ({@code NamedRule.EXISTS_AS_A_JOIN_TO_THE_DISTINCT_KEYS}): a filter's WHERE writes each of them so where
-     *  the statement may take it ({@link #existsJoinable}). Compared by value, so a predicate lowered twice (a
-     *  retried resolution) is the same EXISTS. */
-    private final java.util.Set<SqlExpr.Exists> existsAsJoins = new java.util.HashSet<>();
     /** The query's execution feature flags (FeatureRules): builder-style like
      *  the style; LEGACY_SQL_NULL_UNSAFE_EQUALS selects the verbatim equality
      *  form (plain {@code =}) at the four scalar sites. */
@@ -687,8 +682,7 @@ public final class Lowerer {
     }
 
     /** A filter's correlated EXISTS over a to-many join is one the plan style's forms may write as a join to the distinct
-     *  keys ({@code NamedRule.EXISTS_AS_A_JOIN_TO_THE_DISTINCT_KEYS}; the edge audit's J19: the product's table names no
-     *  row, so its EXISTS stays). */
+     *  keys ({@link LoweringForms#existsJoin}; the edge audit's J19: the product's form keeps the EXISTS). */
     public Lowerer withExistsJoinable() {
         this.existsJoinable = true;
         return this;
@@ -2577,10 +2571,9 @@ public final class Lowerer {
             case WHERE -> {
                 SqlSelect m = src.withWhere(
                         mergeWhere(src.where(), predicate, f.stamp()));
-                // the product's EXISTS as lowered; where the door's table named a relation predicate's EXISTS a join
-                // to the distinct keys (NamedRule.EXISTS_AS_A_JOIN_TO_THE_DISTINCT_KEYS; J19, S367), that join
-                yield existsJoinable && !existsAsJoins.isEmpty() ? com.legend.sql.ExistsJoins.rewrite(m,
-                        this::nextAlias, whereZones()::keysWhere, existsAsJoins::contains) : m;
+                // the product's EXISTS as lowered, legend-engine's shape a join to the distinct keys (J19, S367)
+                yield existsJoinable ? styled().forms().existsJoin(m,
+                        new ExistsSites(this::nextAlias, whereZones()::keysWhere)) : m;
             }
             case HAVING -> src.withHaving(src.having() == null ? predicate
                     : Fold.mergeAnd(src.having(), predicate));
@@ -4567,7 +4560,7 @@ public final class Lowerer {
                 var predicate = Objects.requireNonNull(RelationPredicates.of(n));
                 enclosing.push(columns);
                 try {
-                    yield existsAsAJoin(n, predicate.lower(this, n));
+                    yield predicate.lower(this, n);
                 } finally {
                     enclosing.pop();
                 }
@@ -5387,23 +5380,6 @@ public final class Lowerer {
 
     interface RelationPredicate {
         SqlExpr lower(Lowerer lowerer, TypedNativeCall call);
-    }
-
-    /** {@code lowered}, the EXISTS {@code call} lowered to (bare or under NOT), recorded for a filter's WHERE to write
-     *  as a join to the distinct keys where the door's table names that rule for the call (the one question to the
-     *  door about a call, {@link Scalars#doorsRule}); the product's table names none. */
-    private SqlExpr existsAsAJoin(TypedNativeCall call, SqlExpr lowered) {
-        if (!NamedRules.shapesTheStatement(Scalars.doorsRule(call, features, styled()))) {
-            return lowered;
-        }
-        SqlExpr e = lowered;
-        if (e instanceof SqlExpr.Call not && not.fn() == com.legend.sql.SqlFn.NOT && not.args().size() == 1) {
-            e = not.args().get(0);
-        }
-        if (e instanceof SqlExpr.Exists ex) {
-            existsAsJoins.add(ex);
-        }
-        return lowered;
     }
 
     /** Whether {@code n}'s callee is one of the declarations in {@code groups}

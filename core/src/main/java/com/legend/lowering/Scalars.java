@@ -2387,9 +2387,7 @@ final class Scalars {
         // the edition's table (EditionTable): a door's row names another rule of the product's that lowers this call
         // (NamedRule), by the call's stamp; the product's table has no row
         NamedRule named = doorsRule(call, features, styled);
-        // a row that shapes the statement (a filter's EXISTS as a join) is read where the statement is shaped; as a
-        // scalar the call is its own rule's
-        if (named != null && !NamedRules.shapesTheStatement(named)) {
+        if (named != null) {
             com.legend.builtin.DecisionProbe.pick(call.callee().definition(), "SCALAR");
             return NamedRules.lower(named, call, loweredArgs, styled);
         }

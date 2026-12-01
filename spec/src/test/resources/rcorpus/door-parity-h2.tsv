@@ -1,6 +1,6 @@
-# DoorParity's pins (A10 of step 8): the counts, then each EXPLAINED body with what explains it and each held body (FEWER, STAMPS, UNEXPLAINED, OBSERVER_MOVED) with the parts that account for it; the refusals' counts are ceilings
-# 2026-12-01: A10's pins measured on step 9's tree (claude/step8-part-b-s9 eaddf9ded merged into claude/step8-a10), the corpus's door in the harness's style (HarnessText.ENGINE_TESTS) as its runner plans it
-#bodies=2613	IDENTICAL=528	FEWER=0	EXPLAINED=15	STAMPS=10	UNEXPLAINED=1041	DOOR_REFUSES=335	PRODUCT_REFUSES=684	OBSERVER_MOVED=0
+# DoorParity's pins (A10 of step 8): the counts, then each EXPLAINED or ACCEPTED body with what explains it and each held body (FEWER, STAMPS, UNEXPLAINED, OBSERVER_MOVED) with the parts that account for it; the refusals' counts are ceilings
+# 2026-12-01: step 8's round 2, R2 and R3 -- parseDecimal's DECIMAL(5, 2) a row of legend-engine's doors' table (row:TEXT_CAST_TO_DECIMAL_FIVE_TWO in place of form:LoweringForms); the harness accepts by name a function body's content id and its dialect's raw override (ACCEPTED)
+#bodies=2613	IDENTICAL=528	ACCEPTED=30	FEWER=0	EXPLAINED=15	STAMPS=0	UNEXPLAINED=1021	DOOR_REFUSES=335	PRODUCT_REFUSES=684	OBSERVER_MOVED=0
 meta::external::store::relational::modelJoins::test::testJoinWithConstantDate	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
 meta::external::store::relational::modelJoins::test::testJoinWithConstantDouble	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
 meta::external::store::relational::modelJoins::test::testJoinWithConstantString	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
@@ -232,9 +232,9 @@ meta::relational::tests::functions::objectReferenceIn::testObjectReferenceInWith
 meta::relational::tests::functions::objectReferenceIn::testObjectReferenceInWithEmptyLists	UNEXPLAINED	form:LoweringForms	the style's own parts write it
 meta::relational::tests::functions::objectReferenceIn::testObjectReferenceInWithMilestonedProperty	UNEXPLAINED	form:LoweringForms	the style's own parts write it
 meta::relational::tests::functions::objectReferenceIn::testObjectReferneceInWithMilestonedRootClass	UNEXPLAINED	form:LoweringForms	the style's own parts write it
-meta::relational::tests::functions::pureToSqlQuery::tesIsToOneDataTypeFunctionExpressionSequence	STAMPS	edition
-meta::relational::tests::functions::pureToSqlQuery::tesIsToOneDataTypeFunctionExpressionSequenceWithCastExpressions	STAMPS	edition
-meta::relational::tests::functions::pureToSqlQuery::tesIsToOneDataTypeFunctionExpressionSequenceWithQualifiers	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 37661 at 5543: ll_0" FROM ( SELECT * FROM (VALUES (...
+meta::relational::tests::functions::pureToSqlQuery::tesIsToOneDataTypeFunctionExpressionSequence	ACCEPTED	accepted:contentId
+meta::relational::tests::functions::pureToSqlQuery::tesIsToOneDataTypeFunctionExpressionSequenceWithCastExpressions	ACCEPTED	accepted:contentId
+meta::relational::tests::functions::pureToSqlQuery::tesIsToOneDataTypeFunctionExpressionSequenceWithQualifiers	ACCEPTED	accepted:contentId
 meta::relational::tests::functions::sqlstring::testEnumPropertyEqualityIsNotNullSafe	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
 meta::relational::tests::functions::sqlstring::testEqualityInFilterOnOptionalProperties	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
 meta::relational::tests::functions::sqlstring::testGenerateDateDiffExpressionForH2ForDifferenceInDays	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
@@ -491,33 +491,33 @@ meta::relational::tests::mapping::propertyfunc::simple::testSimplePropertyFuncGe
 meta::relational::tests::mapping::propertyfunc::simple::testSimplePropertyFuncProject	UNEXPLAINED	engineText	the style's own parts write it
 meta::relational::tests::mapping::propertyfunc::withjoin::testSimplePropertyFuncProjectWithJoin	UNEXPLAINED	engineText	the style's own parts write it
 meta::relational::tests::mapping::propertyfunc::withjoin::testSimplePropertyFuncQueryWithJoin	UNEXPLAINED	engineText	the style's own parts write it
-meta::relational::tests::mapping::relation::testAutoInferPKEmptyForAggregate	STAMPS	edition
-meta::relational::tests::mapping::relation::testAutoInferPKEmptyForNonAccessorLeaf	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 178 at 244:        SELECT *       FROM (VALUES ('fn...
-meta::relational::tests::mapping::relation::testAutoInferPKEmptyForPivot	STAMPS	edition
-meta::relational::tests::mapping::relation::testAutoInferPKFromGroupBy	STAMPS	edition
-meta::relational::tests::mapping::relation::testAutoInferPKFromInnerJoinWithExtend	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 201 at 250:        SELECT *       FROM (VALUES ('fn...
-meta::relational::tests::mapping::relation::testAutoInferPKFromJoin	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 201 at 250:        SELECT *       FROM (VALUES ('fn...
-meta::relational::tests::mapping::relation::testAutoInferPKThroughComposedFilter	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 181 at 250:        SELECT *       FROM (VALUES ('fn...
-meta::relational::tests::mapping::relation::testAutoInferPKThroughComposedGroupBy	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 181 at 250:        SELECT *       FROM (VALUES ('fn...
-meta::relational::tests::mapping::relation::testAutoInferPKThroughComposedJoin	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 201 at 250:        SELECT *       FROM (VALUES ('fn...
-meta::relational::tests::mapping::relation::testAutoInferPKThroughDistinctThenFilter	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 201 at 250:        SELECT *       FROM (VALUES ('fn...
-meta::relational::tests::mapping::relation::testAutoInferPKThroughExtend	STAMPS	edition
-meta::relational::tests::mapping::relation::testAutoInferPKThroughExtendThenSelectDroppingPK	STAMPS	edition
-meta::relational::tests::mapping::relation::testAutoInferPKThroughFilter	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 181 at 251:       SELECT *       FROM (VALUES ('fn:...
-meta::relational::tests::mapping::relation::testAutoInferPKThroughFilterExtendDistinct	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 181 at 250:        SELECT *       FROM (VALUES ('fn...
-meta::relational::tests::mapping::relation::testAutoInferPKThroughFilterSortLimit	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 181 at 250:        SELECT *       FROM (VALUES ('fn...
-meta::relational::tests::mapping::relation::testAutoInferPKThroughFilterThenLimit	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 181 at 250:        SELECT *       FROM (VALUES ('fn...
-meta::relational::tests::mapping::relation::testAutoInferPKThroughFilterThenRename	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 181 at 250:        SELECT *       FROM (VALUES ('fn...
-meta::relational::tests::mapping::relation::testAutoInferPKThroughGroupByExtendFilterSelect	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 181 at 250:        SELECT *       FROM (VALUES ('fn...
-meta::relational::tests::mapping::relation::testAutoInferPKThroughGroupByThenFilter	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 181 at 251:       SELECT *       FROM (VALUES ('fn:...
-meta::relational::tests::mapping::relation::testAutoInferPKThroughGroupByThenRename	STAMPS	edition
-meta::relational::tests::mapping::relation::testAutoInferPKThroughGroupByThenSelectDroppingPK	STAMPS	edition
-meta::relational::tests::mapping::relation::testAutoInferPKThroughJoinExtendFilterSelect	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 201 at 250:        SELECT *       FROM (VALUES ('fn...
-meta::relational::tests::mapping::relation::testAutoInferPKThroughJoinThenFilterSort	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 201 at 250:        SELECT *       FROM (VALUES ('fn...
-meta::relational::tests::mapping::relation::testAutoInferPKThroughJoinThenGroupBy	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 181 at 250:        SELECT *       FROM (VALUES ('fn...
-meta::relational::tests::mapping::relation::testAutoInferPKThroughRenameThenGroupBy	STAMPS	edition
-meta::relational::tests::mapping::relation::testAutoInferPKThroughSelectThenRenameThenFilter	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 181 at 250:        SELECT *       FROM (VALUES ('fn...
-meta::relational::tests::mapping::relation::testAutoInferPKThroughSortLimitFilterRename	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 181 at 250:        SELECT *       FROM (VALUES ('fn...
+meta::relational::tests::mapping::relation::testAutoInferPKEmptyForAggregate	ACCEPTED	accepted:contentId
+meta::relational::tests::mapping::relation::testAutoInferPKEmptyForNonAccessorLeaf	ACCEPTED	accepted:contentId
+meta::relational::tests::mapping::relation::testAutoInferPKEmptyForPivot	ACCEPTED	accepted:contentId
+meta::relational::tests::mapping::relation::testAutoInferPKFromGroupBy	ACCEPTED	accepted:contentId
+meta::relational::tests::mapping::relation::testAutoInferPKFromInnerJoinWithExtend	ACCEPTED	accepted:contentId
+meta::relational::tests::mapping::relation::testAutoInferPKFromJoin	ACCEPTED	accepted:contentId
+meta::relational::tests::mapping::relation::testAutoInferPKThroughComposedFilter	ACCEPTED	accepted:contentId
+meta::relational::tests::mapping::relation::testAutoInferPKThroughComposedGroupBy	ACCEPTED	accepted:contentId
+meta::relational::tests::mapping::relation::testAutoInferPKThroughComposedJoin	ACCEPTED	accepted:contentId
+meta::relational::tests::mapping::relation::testAutoInferPKThroughDistinctThenFilter	ACCEPTED	accepted:contentId
+meta::relational::tests::mapping::relation::testAutoInferPKThroughExtend	ACCEPTED	accepted:contentId
+meta::relational::tests::mapping::relation::testAutoInferPKThroughExtendThenSelectDroppingPK	ACCEPTED	accepted:contentId
+meta::relational::tests::mapping::relation::testAutoInferPKThroughFilter	ACCEPTED	accepted:contentId
+meta::relational::tests::mapping::relation::testAutoInferPKThroughFilterExtendDistinct	ACCEPTED	accepted:contentId
+meta::relational::tests::mapping::relation::testAutoInferPKThroughFilterSortLimit	ACCEPTED	accepted:contentId
+meta::relational::tests::mapping::relation::testAutoInferPKThroughFilterThenLimit	ACCEPTED	accepted:contentId
+meta::relational::tests::mapping::relation::testAutoInferPKThroughFilterThenRename	ACCEPTED	accepted:contentId
+meta::relational::tests::mapping::relation::testAutoInferPKThroughGroupByExtendFilterSelect	ACCEPTED	accepted:contentId
+meta::relational::tests::mapping::relation::testAutoInferPKThroughGroupByThenFilter	ACCEPTED	accepted:contentId
+meta::relational::tests::mapping::relation::testAutoInferPKThroughGroupByThenRename	ACCEPTED	accepted:contentId
+meta::relational::tests::mapping::relation::testAutoInferPKThroughGroupByThenSelectDroppingPK	ACCEPTED	accepted:contentId
+meta::relational::tests::mapping::relation::testAutoInferPKThroughJoinExtendFilterSelect	ACCEPTED	accepted:contentId
+meta::relational::tests::mapping::relation::testAutoInferPKThroughJoinThenFilterSort	ACCEPTED	accepted:contentId
+meta::relational::tests::mapping::relation::testAutoInferPKThroughJoinThenGroupBy	ACCEPTED	accepted:contentId
+meta::relational::tests::mapping::relation::testAutoInferPKThroughRenameThenGroupBy	ACCEPTED	accepted:contentId
+meta::relational::tests::mapping::relation::testAutoInferPKThroughSelectThenRenameThenFilter	ACCEPTED	accepted:contentId
+meta::relational::tests::mapping::relation::testAutoInferPKThroughSortLimitFilterRename	ACCEPTED	accepted:contentId
 meta::relational::tests::mapping::selfJoin::testSelfJoinPropertyMappingOverlap	UNEXPLAINED	engineText	the style's own parts write it
 meta::relational::tests::mapping::selfJoin::testSelfJoinPropertyMappingWithDynaFunction	UNEXPLAINED	engineText	the style's own parts write it
 meta::relational::tests::mapping::sqlFunction::acos::testFilter	UNEXPLAINED	engineText,edition,rows	the style's own parts write it
@@ -550,8 +550,8 @@ meta::relational::tests::mapping::sqlFunction::ltrim::testFilter	UNEXPLAINED	eng
 meta::relational::tests::mapping::sqlFunction::ltrim::testProject	UNEXPLAINED	engineText	the style's own parts write it
 meta::relational::tests::mapping::sqlFunction::mod::testFilter	UNEXPLAINED	engineText	the style's own parts write it
 meta::relational::tests::mapping::sqlFunction::mod::testProject	UNEXPLAINED	engineText	the style's own parts write it
-meta::relational::tests::mapping::sqlFunction::parseDecimal::testToSQLStringParseDecimalExecutioninH2	UNEXPLAINED	engineText,form:LoweringForms	the style's own parts write it
-meta::relational::tests::mapping::sqlFunction::parseDecimal::testToSQLStringParseDecimalSQLCompilationinH2	UNEXPLAINED	engineText,form:LoweringForms,edition,rows	the style's own parts write it
+meta::relational::tests::mapping::sqlFunction::parseDecimal::testToSQLStringParseDecimalExecutioninH2	UNEXPLAINED	engineText,edition,rows	the style's own parts write it
+meta::relational::tests::mapping::sqlFunction::parseDecimal::testToSQLStringParseDecimalSQLCompilationinH2	UNEXPLAINED	engineText,edition,rows	the style's own parts write it
 meta::relational::tests::mapping::sqlFunction::parseInteger::testToSQLStringParseIntegerinH2	UNEXPLAINED	engineText,edition,rows	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
 meta::relational::tests::mapping::sqlFunction::pow::testProject	UNEXPLAINED	engineText	the style's own parts write it
 meta::relational::tests::mapping::sqlFunction::rem::testFilter	UNEXPLAINED	engineText	the style's own parts write it
@@ -849,7 +849,7 @@ meta::relational::tests::query::function::testFilterUsingFunctionWithVariable	UN
 meta::relational::tests::query::function::testFilterUsingIfFunction	UNEXPLAINED	engineText	the style's own parts write it
 meta::relational::tests::query::function::testFilterUsingLengthFunction	UNEXPLAINED	engineText	the style's own parts write it
 meta::relational::tests::query::function::testFilterUsingMatchesFunction	UNEXPLAINED	engineText	the style's own parts write it
-meta::relational::tests::query::function::testFilterUsingParseDecimalFunction	UNEXPLAINED	engineText,form:LoweringForms,edition,rows	the style's own parts write it
+meta::relational::tests::query::function::testFilterUsingParseDecimalFunction	UNEXPLAINED	engineText,edition,rows	the style's own parts write it
 meta::relational::tests::query::function::testFilterUsingParseIntegerFunction	UNEXPLAINED	engineText,edition,rows	the style's own parts write it
 meta::relational::tests::query::function::testFilterUsingPlusFunction	UNEXPLAINED	engineText	the style's own parts write it
 meta::relational::tests::query::function::testFilterUsingStartsWithFunction	UNEXPLAINED	engineText	the style's own parts write it

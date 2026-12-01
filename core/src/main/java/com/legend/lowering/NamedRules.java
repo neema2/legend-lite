@@ -28,13 +28,6 @@ final class NamedRules {
 
     /** {@code call} written by {@code rule} over its lowered arguments, {@code styled} the plan style's text facets
      *  for a rule that hands the call to its own ({@link Scalars.StyledRule}). */
-    /** Whether {@code rule} shapes the statement around its call rather than writing the call's value (a filter's EXISTS
-     *  as a join, read where the filter's WHERE is written: {@code Lowerer.existsAsAJoin}); a call lowered as a scalar
-     *  is written by its own rule. */
-    static boolean shapesTheStatement(@com.legend.base.Nullable NamedRule rule) {
-        return rule == NamedRule.EXISTS_AS_A_JOIN_TO_THE_DISTINCT_KEYS;
-    }
-
     static SqlExpr lower(NamedRule rule, TypedNativeCall call, List<SqlExpr> args, Styled styled) {
         return switch (rule) {
             case SUBSTRING_AS_GIVEN -> new SqlExpr.Call(SqlFn.SUBSTRING_AS_GIVEN, args);
@@ -62,8 +55,6 @@ final class NamedRules {
             case SORT_TIES_AS_WRITTEN -> AsWritten.sortTies(call, args);
             case EXTREME_KEEPS_THE_FOLDS_TIE -> AsWritten.extreme(call, args);
             case EXTREME_OF_TWO_IN_THE_DATABASES_TYPE -> AsWritten.extremeOfTwoInTheDatabasesType(call, args);
-            case EXISTS_AS_A_JOIN_TO_THE_DISTINCT_KEYS -> throw new IllegalStateException(
-                    "a filter's EXISTS as a join shapes the statement: it is no scalar's rule (Lowerer.existsAsAJoin)");
             case TEXT_CAST_TO_DECIMAL_FIVE_TWO -> {
                 if (args.size() != 1) {
                     throw new IllegalStateException("a text read as DECIMAL(5, 2) is parseDecimal of one argument: "

@@ -1,6 +1,6 @@
-# DoorParity's pins (A10 of step 8): the counts, then each EXPLAINED body with what explains it and each held body (FEWER, STAMPS, UNEXPLAINED, OBSERVER_MOVED) with the parts that account for it; the refusals' counts are ceilings
-# 2026-12-01: A10's pins measured on step 9's tree (claude/step8-part-b-s9 eaddf9ded merged into claude/step8-a10), the corpus's door in the harness's style (HarnessText.ENGINE_TESTS) as its runner plans it
-#bodies=2613	IDENTICAL=523	FEWER=0	EXPLAINED=15	STAMPS=10	UNEXPLAINED=1139	DOOR_REFUSES=212	PRODUCT_REFUSES=714	OBSERVER_MOVED=0
+# DoorParity's pins (A10 of step 8): the counts, then each EXPLAINED or ACCEPTED body with what explains it and each held body (FEWER, STAMPS, UNEXPLAINED, OBSERVER_MOVED) with the parts that account for it; the refusals' counts are ceilings
+# 2026-12-01: step 8's round 2, R2 and R3 -- parseDecimal's DECIMAL(5, 2) a row of legend-engine's doors' table (row:TEXT_CAST_TO_DECIMAL_FIVE_TWO in place of form:LoweringForms); the harness accepts by name a function body's content id and its dialect's raw override (ACCEPTED)
+#bodies=2613	IDENTICAL=523	ACCEPTED=97	FEWER=0	EXPLAINED=15	STAMPS=0	UNEXPLAINED=1052	DOOR_REFUSES=212	PRODUCT_REFUSES=714	OBSERVER_MOVED=0
 meta::external::store::relational::modelJoins::test::testJoinWithConstantDate	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
 meta::external::store::relational::modelJoins::test::testJoinWithConstantDouble	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
 meta::external::store::relational::modelJoins::test::testJoinWithConstantString	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
@@ -16,7 +16,7 @@ meta::pure::alloy::connections::tests::relationalMapper::testRelationalMapperWit
 meta::pure::alloy::connections::tests::relationalMapper::testRelationalSchemaMapper	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
 meta::pure::alloy::connections::tests::relationalMapper::testRelationalSchemaTableMapper	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
 meta::pure::alloy::connections::tests::relationalMapper::testRelationalTableMapper	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
-meta::pure::executionPlan::m2m2r::tests::executeProjectWithNestedDerivedProperty	UNEXPLAINED	dialect,engineText,edition,rows	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
+meta::pure::executionPlan::m2m2r::tests::executeProjectWithNestedDerivedProperty	UNEXPLAINED	accepted:dialect.raw,engineText,edition,rows	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
 meta::pure::executionPlan::m2m2r::tests::planProjectWithDerivedProperty	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
 meta::pure::executionPlan::m2m2r::tests::planProjectWithDerivedProperty1	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
 meta::pure::executionPlan::m2m2r::tests::planProjectWithNestedDerivedProperty	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
@@ -60,10 +60,10 @@ meta::pure::graphFetch::tests::XStore::inMemoryAndRelational::testMultipleCrossD
 meta::pure::graphFetch::tests::XStore::inMemoryAndRelational::testSameStoreAndCrossStorePropertyAcceses	UNEXPLAINED	form:LoweringForms	the style's own parts write it; against the door's query in the product's style (the product refuses: IllegalStateException: resolver bug: row-read rewrite hit ...
 meta::pure::graphFetch::tests::XStore::inMemoryAndRelational::testSimpleCrossDBPropertyAccess	UNEXPLAINED	form:LoweringForms	the style's own parts write it; against the door's query in the product's style (the product refuses: IllegalStateException: resolver bug: row-read rewrite hit ...
 meta::pure::graphFetch::tests::XStore::inMemoryAndRelational::testSimpleCrossDBPropertyAccessWithAddedDefaults	UNEXPLAINED	form:LoweringForms	the style's own parts write it; against the door's query in the product's style (the product refuses: IllegalStateException: resolver bug: row-read rewrite hit ...
-meta::pure::graphFetch::tests::XStore::milestoning::CrossStoreGraphFetchWithRelationalMilestoned	UNEXPLAINED	dialect,form:LoweringForms	the style's own parts write it
-meta::pure::graphFetch::tests::XStore::milestoning::CrossStoreGraphFetchWithRelationalMilestonedAllversions	UNEXPLAINED	dialect,form:LoweringForms	the style's own parts write it
-meta::pure::graphFetch::tests::XStore::milestoning::CrossStoreGraphFetchWithRelationalMilestonedFlowDown	UNEXPLAINED	dialect,form:LoweringForms	the style's own parts write it
-meta::pure::graphFetch::tests::XStore::milestoning::CrossStoreGraphFetchWithRelationalMilestonedFlowDownM2M	UNEXPLAINED	dialect,form:LoweringForms	the style's own parts write it
+meta::pure::graphFetch::tests::XStore::milestoning::CrossStoreGraphFetchWithRelationalMilestoned	UNEXPLAINED	accepted:dialect.raw,form:LoweringForms	the style's own parts write it
+meta::pure::graphFetch::tests::XStore::milestoning::CrossStoreGraphFetchWithRelationalMilestonedAllversions	UNEXPLAINED	accepted:dialect.raw,form:LoweringForms	the style's own parts write it
+meta::pure::graphFetch::tests::XStore::milestoning::CrossStoreGraphFetchWithRelationalMilestonedFlowDown	UNEXPLAINED	accepted:dialect.raw,form:LoweringForms	the style's own parts write it
+meta::pure::graphFetch::tests::XStore::milestoning::CrossStoreGraphFetchWithRelationalMilestonedFlowDownM2M	UNEXPLAINED	accepted:dialect.raw,form:LoweringForms	the style's own parts write it
 meta::pure::graphFetch::tests::XStore::ordered::testOrderedCrossStoreGraphFetchWithComplexQualifierExpression	UNEXPLAINED	form:LoweringForms,edition,rows	the style's own parts write it; against the door's query in the product's style (the product refuses: IllegalStateException: resolver bug: row-read rewrite hit ...
 meta::pure::graphFetch::tests::XStore::ordered::testOrderedCrossStoreGraphFetchWithComplexQualifierExpressionReuse	UNEXPLAINED	form:LoweringForms,edition,rows	the style's own parts write it; against the door's query in the product's style (the product refuses: IllegalStateException: resolver bug: row-read rewrite hit ...
 meta::pure::graphFetch::tests::XStore::ordered::testSimpleOrderedCrossStoreGraphFetchMissingProperty	UNEXPLAINED	form:LoweringForms	the style's own parts write it; against the door's query in the product's style (the product refuses: IllegalStateException: resolver bug: row-read rewrite hit ...
@@ -76,11 +76,11 @@ meta::pure::graphFetch::tests::XStoreUnion::inMemoryAndRelational::testNestedUni
 meta::pure::graphFetch::tests::XStoreUnion::inMemoryAndRelational::testNestedUnionOnMultipleSetsCrossStore	UNEXPLAINED	form:LoweringForms	the style's own parts write it
 meta::pure::graphFetch::tests::XStoreUnion::inMemoryAndRelational::testSimpleUnionCrossStore	UNEXPLAINED	form:LoweringForms	the style's own parts write it
 meta::pure::graphFetch::tests::XStoreUnion::inMemoryAndRelational::testSimpleUnionOnMultipleSetsCrossStore	UNEXPLAINED	form:LoweringForms	the style's own parts write it
-meta::pure::graphFetch::tests::m2m2r::milestoning::milestonedSourceToMilestonedTargetProperty::testWithHardcodedDate	UNEXPLAINED	dialect,graphKeys,form:LoweringForms	the style's own parts write it
-meta::pure::graphFetch::tests::m2m2r::milestoning::milestonedSourceToNonMilestonedTargetProperty::testFlatten_ViaAllVersionsMapping	UNEXPLAINED	dialect,form:LoweringForms	the style's own parts write it
-meta::pure::graphFetch::tests::m2m2r::milestoning::milestonedSourceToNonMilestonedTargetProperty::testFlatten_ViaHardcodedDateMapping	UNEXPLAINED	dialect,form:LoweringForms	the style's own parts write it
-meta::pure::graphFetch::tests::m2m2r::milestoning::milestonedSourceToNonMilestonedTargetProperty::test_ViaAllVersionsMapping	UNEXPLAINED	dialect,form:LoweringForms	the style's own parts write it
-meta::pure::graphFetch::tests::m2m2r::milestoning::nonMilestonedSourceToMilestonedTargetProperty::testWithHardcodedDate	UNEXPLAINED	dialect,graphKeys,form:LoweringForms	the style's own parts write it
+meta::pure::graphFetch::tests::m2m2r::milestoning::milestonedSourceToMilestonedTargetProperty::testWithHardcodedDate	UNEXPLAINED	accepted:dialect.raw,graphKeys,form:LoweringForms	the style's own parts write it
+meta::pure::graphFetch::tests::m2m2r::milestoning::milestonedSourceToNonMilestonedTargetProperty::testFlatten_ViaAllVersionsMapping	UNEXPLAINED	accepted:dialect.raw,form:LoweringForms	the style's own parts write it
+meta::pure::graphFetch::tests::m2m2r::milestoning::milestonedSourceToNonMilestonedTargetProperty::testFlatten_ViaHardcodedDateMapping	UNEXPLAINED	accepted:dialect.raw,form:LoweringForms	the style's own parts write it
+meta::pure::graphFetch::tests::m2m2r::milestoning::milestonedSourceToNonMilestonedTargetProperty::test_ViaAllVersionsMapping	UNEXPLAINED	accepted:dialect.raw,form:LoweringForms	the style's own parts write it
+meta::pure::graphFetch::tests::m2m2r::milestoning::nonMilestonedSourceToMilestonedTargetProperty::testWithHardcodedDate	UNEXPLAINED	accepted:dialect.raw,graphKeys,form:LoweringForms	the style's own parts write it
 meta::pure::tds::tests::extensions::columnValueDifferenceTest	EXPLAINED	edition,row:EMPTY_CELL_TEXT_AS_TDS_NULL
 meta::pure::tds::tests::extensions::columnValueDifferenceWithoutPrevalTest	EXPLAINED	edition,row:EMPTY_CELL_TEXT_AS_TDS_NULL
 meta::pure::tds::tests::extensions::rowValueDifferenceTest	EXPLAINED	edition,row:EMPTY_CELL_TEXT_AS_TDS_NULL
@@ -118,7 +118,7 @@ meta::relational::graphFetch::tests::embedded::testEmbeddedMappingQualifiedPrope
 meta::relational::graphFetch::tests::embedded::testEmbeddedToRootMapping	UNEXPLAINED	form:LoweringForms	the style's own parts write it
 meta::relational::graphFetch::tests::embedded::testMultiLevelEmbeddedMapping	UNEXPLAINED	form:LoweringForms	the style's own parts write it
 meta::relational::graphFetch::tests::embedded::testSimpleEmbeddedMapping	UNEXPLAINED	form:LoweringForms	the style's own parts write it
-meta::relational::graphFetch::tests::isolation::testIsolationOfPropertyTargetFilter	UNEXPLAINED	dialect,form:LoweringForms	the style's own parts write it
+meta::relational::graphFetch::tests::isolation::testIsolationOfPropertyTargetFilter	UNEXPLAINED	accepted:dialect.raw,form:LoweringForms	the style's own parts write it
 meta::relational::graphFetch::tests::milestoning::testBiTemporalProperty	UNEXPLAINED	form:LoweringForms	the style's own parts write it
 meta::relational::graphFetch::tests::milestoning::testBiTemporalRoot	UNEXPLAINED	form:LoweringForms	the style's own parts write it
 meta::relational::graphFetch::tests::milestoning::testDatePropagationFromMilestonedRootToMilestonedProperty	UNEXPLAINED	graphKeys,form:LoweringForms	the style's own parts write it
@@ -152,14 +152,14 @@ meta::relational::graphFetch::tests::qualifier::testSimpleGraphFetchAliasing	UNE
 meta::relational::graphFetch::tests::qualifier::testSimpleGraphFetchWithQualifier	UNEXPLAINED	form:LoweringForms	the style's own parts write it
 meta::relational::graphFetch::tests::qualifier::testSimpleGraphFetchWithQualifierWithParameter	UNEXPLAINED	graphKeys,form:LoweringForms	the style's own parts write it
 meta::relational::graphFetch::tests::qualifier::testSubAggregationInQualifier	UNEXPLAINED	form:LoweringForms	the style's own parts write it
-meta::relational::graphFetch::tests::resultSourcing::testSourcingJsonResultToQuery	UNEXPLAINED	dialect	the style's own parts write it
-meta::relational::graphFetch::tests::resultSourcing::testSourcingJsonResultToQueryWithFiltersInMapping	UNEXPLAINED	dialect	the style's own parts write it
-meta::relational::graphFetch::tests::resultSourcing::testSourcingJsonResultToQueryWithParametersInUrl	UNEXPLAINED	dialect	the style's own parts write it
-meta::relational::graphFetch::tests::resultSourcing::testSourcingJsonResultToQueryWithPureDateAsParam	UNEXPLAINED	dialect	the style's own parts write it
+meta::relational::graphFetch::tests::resultSourcing::testSourcingJsonResultToQuery	ACCEPTED	accepted:dialect.raw
+meta::relational::graphFetch::tests::resultSourcing::testSourcingJsonResultToQueryWithFiltersInMapping	ACCEPTED	accepted:dialect.raw
+meta::relational::graphFetch::tests::resultSourcing::testSourcingJsonResultToQueryWithParametersInUrl	ACCEPTED	accepted:dialect.raw
+meta::relational::graphFetch::tests::resultSourcing::testSourcingJsonResultToQueryWithPureDateAsParam	ACCEPTED	accepted:dialect.raw
 meta::relational::graphFetch::tests::simple::testCheckedOneComplexProperty	UNEXPLAINED	form:LoweringForms	the style's own parts write it
 meta::relational::graphFetch::tests::simple::testCheckedWithCircularConstraints	UNEXPLAINED	form:LoweringForms	the style's own parts write it
 meta::relational::graphFetch::tests::simple::testGraphFetchCheckedWithSize	UNEXPLAINED	form:LoweringForms	the style's own parts write it
-meta::relational::graphFetch::tests::simple::testGraphFetchDataTypes	UNEXPLAINED	dialect,form:LoweringForms	the style's own parts write it
+meta::relational::graphFetch::tests::simple::testGraphFetchDataTypes	UNEXPLAINED	accepted:dialect.raw,form:LoweringForms	the style's own parts write it
 meta::relational::graphFetch::tests::simple::testGraphFetchWithGroupByViewAtChild	UNEXPLAINED	form:LoweringForms	the style's own parts write it
 meta::relational::graphFetch::tests::simple::testGraphFetchWithManyMultiplicityPrimitiveProperty	UNEXPLAINED	form:LoweringForms	the style's own parts write it
 meta::relational::graphFetch::tests::simple::testGraphFetchWithSize	UNEXPLAINED	form:LoweringForms	the style's own parts write it
@@ -214,57 +214,57 @@ meta::relational::graphFetch::tests::union::rootLevel::testRootUnionWithOnePrope
 meta::relational::graphFetch::tests::union::rootLevel::testSimpleUnion_CrossStore	UNEXPLAINED	form:LoweringForms	the style's own parts write it
 meta::relational::graphFetch::tests::union::rootLevel::testSimpleUnion_SameStore	UNEXPLAINED	form:LoweringForms	the style's own parts write it
 meta::relational::graphFetch::tests::union::rootLevel::testSpecialUnion_m2m2r	UNEXPLAINED	form:LoweringForms	the style's own parts write it
-meta::relational::testDataGeneration::tests::alloy::testAlloyTestDatGenForNestedViews	UNEXPLAINED	dialect	the style's own parts write it
-meta::relational::testDataGeneration::tests::alloy::testConstant_Alloy	UNEXPLAINED	dialect	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
-meta::relational::testDataGeneration::tests::alloy::testErrorDueToNoSeedForRoot	UNEXPLAINED	dialect	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
-meta::relational::testDataGeneration::tests::alloy::testInheritanceMultipleLevel_Alloy	UNEXPLAINED	dialect	the style's own parts write it
-meta::relational::testDataGeneration::tests::alloy::testInheritanceMultipleTableJoin_Alloy	UNEXPLAINED	dialect	the style's own parts write it
-meta::relational::testDataGeneration::tests::alloy::testQualifier_Alloy	UNEXPLAINED	dialect	the style's own parts write it
-meta::relational::testDataGeneration::tests::alloy::testSelfJoin_Alloy	UNEXPLAINED	dialect	the style's own parts write it
-meta::relational::testDataGeneration::tests::alloy::testSimpleSingleTableWithNoDataToInsert_Alloy	UNEXPLAINED	dialect	the style's own parts write it
-meta::relational::testDataGeneration::tests::alloy::testSimpleSingleTable_Alloy	UNEXPLAINED	dialect	the style's own parts write it
-meta::relational::testDataGeneration::tests::alloy::testSimpleTableToViewJoin_Alloy	UNEXPLAINED	dialect	the style's own parts write it
-meta::relational::testDataGeneration::tests::alloy::testSimpleTwoTableMultipleStartRows_Alloy	UNEXPLAINED	dialect	the style's own parts write it
-meta::relational::testDataGeneration::tests::alloy::testSimpleTwoTable_Alloy	UNEXPLAINED	dialect	the style's own parts write it
-meta::relational::testDataGeneration::tests::alloy::testSimpleViewRootToJoin_Alloy	UNEXPLAINED	dialect	the style's own parts write it
-meta::relational::testDataGeneration::tests::alloy::testTableToTDSMultipleJoins	UNEXPLAINED	dialect	the style's own parts write it
-meta::relational::testDataGeneration::tests::alloy::testTableToTdsWithConcatenate	UNEXPLAINED	dialect	the style's own parts write it
-meta::relational::testDataGeneration::tests::alloy::testTableToTdsWithJoinAndUnion	UNEXPLAINED	dialect	the style's own parts write it
-meta::relational::testDataGeneration::tests::alloy::testUnionToUnionMultipleLevelsWithStringHashing_Alloy	UNEXPLAINED	dialect	the style's own parts write it
-meta::relational::testDataGeneration::tests::alloy::testUnionToUnionMultipleLevels_Alloy	UNEXPLAINED	dialect	the style's own parts write it
-meta::relational::testDataGeneration::tests::alloy::testViewChild_Alloy	UNEXPLAINED	dialect	the style's own parts write it
-meta::relational::testDataGeneration::tests::alloy::testViewEmbeddedInChainedJoin_Alloy	UNEXPLAINED	dialect	the style's own parts write it
-meta::relational::testDataGeneration::tests::testConstant	UNEXPLAINED	dialect	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
-meta::relational::testDataGeneration::tests::testDataGenerationWithBiTemporalMilestoning	UNEXPLAINED	dialect	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
-meta::relational::testDataGeneration::tests::testDataGenerationWithBiTemporalMilestoning_WithMilestoningDates	UNEXPLAINED	dialect	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
-meta::relational::testDataGeneration::tests::testDataGenerationWithBusinessDateMilestoning	UNEXPLAINED	dialect	the style's own parts write it
-meta::relational::testDataGeneration::tests::testDataGenerationWithSnapshotMilestoning	UNEXPLAINED	dialect	the style's own parts write it
-meta::relational::testDataGeneration::tests::testDataGenerationWithSnapshotMilestoning_WithMilestoningDates	UNEXPLAINED	dialect	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
-meta::relational::testDataGeneration::tests::testGenerateSeedDataWithQuotedColumns	UNEXPLAINED	dialect	the style's own parts write it
-meta::relational::testDataGeneration::tests::testInheritanceMultipleLevel	UNEXPLAINED	dialect	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
-meta::relational::testDataGeneration::tests::testInheritanceMultipleTableJoin	UNEXPLAINED	dialect	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
-meta::relational::testDataGeneration::tests::testSelfJoin	UNEXPLAINED	dialect	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
-meta::relational::testDataGeneration::tests::testSimpleSingleTable	UNEXPLAINED	dialect	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
-meta::relational::testDataGeneration::tests::testSimpleSingleTableWithNoDataToInsert	UNEXPLAINED	dialect	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
-meta::relational::testDataGeneration::tests::testSimpleTableToViewJoin	UNEXPLAINED	dialect	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
-meta::relational::testDataGeneration::tests::testSimpleTwoTable	UNEXPLAINED	dialect	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
-meta::relational::testDataGeneration::tests::testSimpleTwoTableMultipleStartRows	UNEXPLAINED	dialect	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
-meta::relational::testDataGeneration::tests::testSimpleViewRoot	UNEXPLAINED	dialect	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
-meta::relational::testDataGeneration::tests::testSimpleViewRootToJoin	UNEXPLAINED	dialect,form:Printing	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
-meta::relational::testDataGeneration::tests::testTableToTDSMultipleJoins	UNEXPLAINED	dialect	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
-meta::relational::testDataGeneration::tests::testTableToTDSSimple	UNEXPLAINED	dialect	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
-meta::relational::testDataGeneration::tests::testTableToTdsWithAppliedFunctions	UNEXPLAINED	dialect	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
-meta::relational::testDataGeneration::tests::testTableToTdsWithConcatenate	UNEXPLAINED	dialect	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
-meta::relational::testDataGeneration::tests::testTableToTdsWithGroupBy	UNEXPLAINED	dialect	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
-meta::relational::testDataGeneration::tests::testTableToTdsWithJoinAndOLAPGroupBy	UNEXPLAINED	dialect	the style's own parts write it
-meta::relational::testDataGeneration::tests::testTableToTdsWithJoinAndUnion	UNEXPLAINED	dialect	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
-meta::relational::testDataGeneration::tests::testTableToTdsWithJoinToSameTable	UNEXPLAINED	dialect	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
-meta::relational::testDataGeneration::tests::testUnion	UNEXPLAINED	dialect	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
-meta::relational::testDataGeneration::tests::testUnionToUnion	UNEXPLAINED	dialect	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
-meta::relational::testDataGeneration::tests::testUnionToUnionMultipleLevels	UNEXPLAINED	dialect	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
-meta::relational::testDataGeneration::tests::testUnionToUnionMultipleLevelsWithStringHashing	UNEXPLAINED	dialect	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
-meta::relational::testDataGeneration::tests::testUnionViewOnView	UNEXPLAINED	dialect,form:Printing	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
-meta::relational::testDataGeneration::tests::testViewEmbeddedInChainedJoin	UNEXPLAINED	dialect	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
+meta::relational::testDataGeneration::tests::alloy::testAlloyTestDatGenForNestedViews	ACCEPTED	accepted:dialect.raw
+meta::relational::testDataGeneration::tests::alloy::testConstant_Alloy	ACCEPTED	accepted:dialect.raw	against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legend.planner.UpstreamPlans: upstrea...
+meta::relational::testDataGeneration::tests::alloy::testErrorDueToNoSeedForRoot	ACCEPTED	accepted:dialect.raw	against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legend.planner.UpstreamPlans: upstrea...
+meta::relational::testDataGeneration::tests::alloy::testInheritanceMultipleLevel_Alloy	ACCEPTED	accepted:dialect.raw
+meta::relational::testDataGeneration::tests::alloy::testInheritanceMultipleTableJoin_Alloy	ACCEPTED	accepted:dialect.raw
+meta::relational::testDataGeneration::tests::alloy::testQualifier_Alloy	ACCEPTED	accepted:dialect.raw
+meta::relational::testDataGeneration::tests::alloy::testSelfJoin_Alloy	ACCEPTED	accepted:dialect.raw
+meta::relational::testDataGeneration::tests::alloy::testSimpleSingleTableWithNoDataToInsert_Alloy	ACCEPTED	accepted:dialect.raw
+meta::relational::testDataGeneration::tests::alloy::testSimpleSingleTable_Alloy	ACCEPTED	accepted:dialect.raw
+meta::relational::testDataGeneration::tests::alloy::testSimpleTableToViewJoin_Alloy	ACCEPTED	accepted:dialect.raw
+meta::relational::testDataGeneration::tests::alloy::testSimpleTwoTableMultipleStartRows_Alloy	ACCEPTED	accepted:dialect.raw
+meta::relational::testDataGeneration::tests::alloy::testSimpleTwoTable_Alloy	ACCEPTED	accepted:dialect.raw
+meta::relational::testDataGeneration::tests::alloy::testSimpleViewRootToJoin_Alloy	ACCEPTED	accepted:dialect.raw
+meta::relational::testDataGeneration::tests::alloy::testTableToTDSMultipleJoins	ACCEPTED	accepted:dialect.raw
+meta::relational::testDataGeneration::tests::alloy::testTableToTdsWithConcatenate	ACCEPTED	accepted:dialect.raw
+meta::relational::testDataGeneration::tests::alloy::testTableToTdsWithJoinAndUnion	ACCEPTED	accepted:dialect.raw
+meta::relational::testDataGeneration::tests::alloy::testUnionToUnionMultipleLevelsWithStringHashing_Alloy	ACCEPTED	accepted:dialect.raw
+meta::relational::testDataGeneration::tests::alloy::testUnionToUnionMultipleLevels_Alloy	ACCEPTED	accepted:dialect.raw
+meta::relational::testDataGeneration::tests::alloy::testViewChild_Alloy	ACCEPTED	accepted:dialect.raw
+meta::relational::testDataGeneration::tests::alloy::testViewEmbeddedInChainedJoin_Alloy	ACCEPTED	accepted:dialect.raw
+meta::relational::testDataGeneration::tests::testConstant	ACCEPTED	accepted:dialect.raw	against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legend.planner.UpstreamPlans: upstrea...
+meta::relational::testDataGeneration::tests::testDataGenerationWithBiTemporalMilestoning	ACCEPTED	accepted:dialect.raw	against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legend.planner.UpstreamPlans: upstrea...
+meta::relational::testDataGeneration::tests::testDataGenerationWithBiTemporalMilestoning_WithMilestoningDates	ACCEPTED	accepted:dialect.raw	against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legend.planner.UpstreamPlans: upstrea...
+meta::relational::testDataGeneration::tests::testDataGenerationWithBusinessDateMilestoning	ACCEPTED	accepted:dialect.raw
+meta::relational::testDataGeneration::tests::testDataGenerationWithSnapshotMilestoning	ACCEPTED	accepted:dialect.raw
+meta::relational::testDataGeneration::tests::testDataGenerationWithSnapshotMilestoning_WithMilestoningDates	ACCEPTED	accepted:dialect.raw	against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legend.planner.UpstreamPlans: upstrea...
+meta::relational::testDataGeneration::tests::testGenerateSeedDataWithQuotedColumns	ACCEPTED	accepted:dialect.raw
+meta::relational::testDataGeneration::tests::testInheritanceMultipleLevel	ACCEPTED	accepted:dialect.raw	against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legend.planner.UpstreamPlans: upstrea...
+meta::relational::testDataGeneration::tests::testInheritanceMultipleTableJoin	ACCEPTED	accepted:dialect.raw	against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legend.planner.UpstreamPlans: upstrea...
+meta::relational::testDataGeneration::tests::testSelfJoin	ACCEPTED	accepted:dialect.raw	against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legend.planner.UpstreamPlans: upstrea...
+meta::relational::testDataGeneration::tests::testSimpleSingleTable	ACCEPTED	accepted:dialect.raw	against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legend.planner.UpstreamPlans: upstrea...
+meta::relational::testDataGeneration::tests::testSimpleSingleTableWithNoDataToInsert	ACCEPTED	accepted:dialect.raw	against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legend.planner.UpstreamPlans: upstrea...
+meta::relational::testDataGeneration::tests::testSimpleTableToViewJoin	ACCEPTED	accepted:dialect.raw	against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legend.planner.UpstreamPlans: upstrea...
+meta::relational::testDataGeneration::tests::testSimpleTwoTable	ACCEPTED	accepted:dialect.raw	against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legend.planner.UpstreamPlans: upstrea...
+meta::relational::testDataGeneration::tests::testSimpleTwoTableMultipleStartRows	ACCEPTED	accepted:dialect.raw	against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legend.planner.UpstreamPlans: upstrea...
+meta::relational::testDataGeneration::tests::testSimpleViewRoot	ACCEPTED	accepted:dialect.raw	against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legend.planner.UpstreamPlans: upstrea...
+meta::relational::testDataGeneration::tests::testSimpleViewRootToJoin	UNEXPLAINED	accepted:dialect.raw,form:Printing	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
+meta::relational::testDataGeneration::tests::testTableToTDSMultipleJoins	ACCEPTED	accepted:dialect.raw	against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legend.planner.UpstreamPlans: upstrea...
+meta::relational::testDataGeneration::tests::testTableToTDSSimple	ACCEPTED	accepted:dialect.raw	against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legend.planner.UpstreamPlans: upstrea...
+meta::relational::testDataGeneration::tests::testTableToTdsWithAppliedFunctions	ACCEPTED	accepted:dialect.raw	against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legend.planner.UpstreamPlans: upstrea...
+meta::relational::testDataGeneration::tests::testTableToTdsWithConcatenate	ACCEPTED	accepted:dialect.raw	against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legend.planner.UpstreamPlans: upstrea...
+meta::relational::testDataGeneration::tests::testTableToTdsWithGroupBy	ACCEPTED	accepted:dialect.raw	against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legend.planner.UpstreamPlans: upstrea...
+meta::relational::testDataGeneration::tests::testTableToTdsWithJoinAndOLAPGroupBy	ACCEPTED	accepted:dialect.raw
+meta::relational::testDataGeneration::tests::testTableToTdsWithJoinAndUnion	ACCEPTED	accepted:dialect.raw	against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legend.planner.UpstreamPlans: upstrea...
+meta::relational::testDataGeneration::tests::testTableToTdsWithJoinToSameTable	ACCEPTED	accepted:dialect.raw	against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legend.planner.UpstreamPlans: upstrea...
+meta::relational::testDataGeneration::tests::testUnion	ACCEPTED	accepted:dialect.raw	against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legend.planner.UpstreamPlans: upstrea...
+meta::relational::testDataGeneration::tests::testUnionToUnion	ACCEPTED	accepted:dialect.raw	against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legend.planner.UpstreamPlans: upstrea...
+meta::relational::testDataGeneration::tests::testUnionToUnionMultipleLevels	ACCEPTED	accepted:dialect.raw	against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legend.planner.UpstreamPlans: upstrea...
+meta::relational::testDataGeneration::tests::testUnionToUnionMultipleLevelsWithStringHashing	ACCEPTED	accepted:dialect.raw	against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legend.planner.UpstreamPlans: upstrea...
+meta::relational::testDataGeneration::tests::testUnionViewOnView	UNEXPLAINED	accepted:dialect.raw,form:Printing	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
+meta::relational::testDataGeneration::tests::testViewEmbeddedInChainedJoin	ACCEPTED	accepted:dialect.raw	against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legend.planner.UpstreamPlans: upstrea...
 meta::relational::tests::advanced::failures::moveFilterInOnClause::failMoveFilterInOnClauseJoin	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
 meta::relational::tests::advanced::failures::moveFilterInOnClause::failMoveFilterInOnClauseModel	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
 meta::relational::tests::advanced::forced::filter::testFilterMappingWithProjectionOverlappForcedCorrelated	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
@@ -276,8 +276,8 @@ meta::relational::tests::advanced::forced::structure::testQualifierQueryWithOr	U
 meta::relational::tests::advanced::forced::structure::testQualifierWithOperation	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::advanced::forced::structure::testTwoQualifiersWithOperation	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::advanced::forcedselfjoin::isolationTest	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::advanced::resultSourcing::relationalResultSourcingOfDateList	UNEXPLAINED	dialect	the style's own parts write it
-meta::relational::tests::advanced::resultSourcing::relationalResultSourcingOfList	UNEXPLAINED	dialect,form:LoweringForms	the style's own parts write it
+meta::relational::tests::advanced::resultSourcing::relationalResultSourcingOfDateList	ACCEPTED	accepted:dialect.raw
+meta::relational::tests::advanced::resultSourcing::relationalResultSourcingOfList	UNEXPLAINED	accepted:dialect.raw,form:LoweringForms	the style's own parts write it
 meta::relational::tests::advanced::structure::testQualifierQuery	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::advanced::structure::testQualifierQueryWithOr	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::advanced::structure::testQualifierWithForkAndOrWithInline	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 15 at 75: STNAME AS name2, t8.LASTNAME AS name3, t4...
@@ -296,16 +296,16 @@ meta::relational::tests::aggregationAware::testRewriteAsNOP::nonAggregationAware
 meta::relational::tests::aggregationAware::testRewriteAsNOP::nonGroupBy::testRewriteGetAllQuery	UNEXPLAINED	engineText,traceCell,form:ActivityTexts,form:RoutedQueries	the style's own parts write it
 meta::relational::tests::aggregationAware::testRewriteAsNOP::nonGroupBy::testRewriteProjectColMulti	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::aggregationAware::testRewriteAsNOP::nonGroupBy::testRewriteProjectFunctionMulti	UNEXPLAINED	engineText,traceCell,form:ActivityTexts,form:RoutedQueries	the style's own parts write it
-meta::relational::tests::ddl::dropAndCreateTable	UNEXPLAINED	dialect	the style's own parts write it
+meta::relational::tests::ddl::dropAndCreateTable	ACCEPTED	accepted:dialect.raw
 meta::relational::tests::fromMapping::testClassMappingsAreCorrectlyIsolated	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::fromMapping::testClassMappingsWithUnions	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::fromMapping::testFromWithMapping	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::fromMapping::testFromWithMappingAndIntermediateFuncCall	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::fromMapping::testMappingFromQueriesViaMappingWithAssociationsOnly	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::functions::fetchDbMetaData::testFetchDbColumnsMetaData	UNEXPLAINED	dialect	the style's own parts write it
-meta::relational::tests::functions::fetchDbMetaData::testFetchDbPrimaryKeysMetaData	UNEXPLAINED	dialect	the style's own parts write it
-meta::relational::tests::functions::fetchDbMetaData::testFetchDbSchemasMetaData	UNEXPLAINED	dialect	the style's own parts write it
-meta::relational::tests::functions::fetchDbMetaData::testFetchDbTablesMetaData	UNEXPLAINED	dialect	the style's own parts write it
+meta::relational::tests::functions::fetchDbMetaData::testFetchDbColumnsMetaData	ACCEPTED	accepted:dialect.raw
+meta::relational::tests::functions::fetchDbMetaData::testFetchDbPrimaryKeysMetaData	ACCEPTED	accepted:dialect.raw
+meta::relational::tests::functions::fetchDbMetaData::testFetchDbSchemasMetaData	ACCEPTED	accepted:dialect.raw
+meta::relational::tests::functions::fetchDbMetaData::testFetchDbTablesMetaData	ACCEPTED	accepted:dialect.raw
 meta::relational::tests::functions::objectReferenceIn::testObjectReferenceInEmbeddedMapping	UNEXPLAINED	form:LoweringForms	the style's own parts write it
 meta::relational::tests::functions::objectReferenceIn::testObjectReferenceInSimple	UNEXPLAINED	form:LoweringForms	the style's own parts write it
 meta::relational::tests::functions::objectReferenceIn::testObjectReferenceInWithBiTemporalMilestoning	UNEXPLAINED	form:LoweringForms	the style's own parts write it
@@ -313,9 +313,9 @@ meta::relational::tests::functions::objectReferenceIn::testObjectReferenceInWith
 meta::relational::tests::functions::objectReferenceIn::testObjectReferenceInWithMilestonedProperty	UNEXPLAINED	form:LoweringForms	the style's own parts write it
 meta::relational::tests::functions::objectReferenceIn::testObjectReferenceInWithObjReferenceOutput	UNEXPLAINED	form:LoweringForms	the style's own parts write it
 meta::relational::tests::functions::objectReferenceIn::testObjectReferneceInWithMilestonedRootClass	UNEXPLAINED	form:LoweringForms	the style's own parts write it
-meta::relational::tests::functions::pureToSqlQuery::tesIsToOneDataTypeFunctionExpressionSequence	STAMPS	edition
-meta::relational::tests::functions::pureToSqlQuery::tesIsToOneDataTypeFunctionExpressionSequenceWithCastExpressions	STAMPS	edition
-meta::relational::tests::functions::pureToSqlQuery::tesIsToOneDataTypeFunctionExpressionSequenceWithQualifiers	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 37692 at 5169: all_0 FROM ( SELECT * FROM (VALUES (...
+meta::relational::tests::functions::pureToSqlQuery::tesIsToOneDataTypeFunctionExpressionSequence	ACCEPTED	accepted:contentId
+meta::relational::tests::functions::pureToSqlQuery::tesIsToOneDataTypeFunctionExpressionSequenceWithCastExpressions	ACCEPTED	accepted:contentId
+meta::relational::tests::functions::pureToSqlQuery::tesIsToOneDataTypeFunctionExpressionSequenceWithQualifiers	ACCEPTED	accepted:contentId
 meta::relational::tests::functions::sqlstring::testEnumPropertyEqualityIsNotNullSafe	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
 meta::relational::tests::functions::sqlstring::testEqualityInFilterOnOptionalProperties	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
 meta::relational::tests::functions::sqlstring::testGenerateDateDiffExpressionForH2ForDifferenceInDays	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
@@ -368,7 +368,7 @@ meta::relational::tests::map::testFilterWithProperty	UNEXPLAINED	engineText,form
 meta::relational::tests::map::testGlobalAggregation	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::map::testIntegerMultiply	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::map::testOperation	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::map::testSequenceMapWithConfusingSetImplementation	UNEXPLAINED	dialect,engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::map::testSequenceMapWithConfusingSetImplementation	UNEXPLAINED	accepted:dialect.raw,engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::map::testSimpleAutoMap	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::map::testSimpleDerivedProperty	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::map::testSimpleExplicitMap	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
@@ -524,84 +524,84 @@ meta::relational::tests::mapping::inheritance::relational::union::testQuery	UNEX
 meta::relational::tests::mapping::inheritance::relational::union::testSubTypeFilter	UNEXPLAINED	form:LoweringForms	the style's own parts write it
 meta::relational::tests::mapping::innerjoin::isolation::testIsolationForFiltersWithoutAliasAndInnerJoins	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::mapping::innerjoin::isolation::testIsolationOfInnerJoins	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::mapping::modelJoin::advanced::testChainedTwoHops	UNEXPLAINED	dialect,engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::mapping::modelJoin::advanced::testColumnCollisionInSubselect	UNEXPLAINED	dialect,engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::mapping::modelJoin::advanced::testComplexRelationFunction	UNEXPLAINED	dialect,engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::mapping::modelJoin::advanced::testDirectPropertyAccess	UNEXPLAINED	dialect,engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::mapping::modelJoin::advanced::testDistinctOnTarget	UNEXPLAINED	dialect,engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::mapping::modelJoin::advanced::testDoubleNestedBothSides	UNEXPLAINED	dialect,engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::mapping::modelJoin::advanced::testFilterOnTarget	UNEXPLAINED	dialect,engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::mapping::modelJoin::advanced::testFilterOnTargetNestedCondition	UNEXPLAINED	dialect,engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::mapping::modelJoin::advanced::testFilterOnTargetReverse	UNEXPLAINED	dialect,engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::mapping::modelJoin::advanced::testFilterWithInnerJoinOnTarget	UNEXPLAINED	dialect,engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::mapping::modelJoin::advanced::testInCondition	UNEXPLAINED	dialect,engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::mapping::modelJoin::advanced::testMixedMappingEmployeeToFirm	UNEXPLAINED	dialect,engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::mapping::modelJoin::advanced::testMixedMappingFirmToEmployee	UNEXPLAINED	dialect,engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::mapping::modelJoin::advanced::testNestedInFilter	UNEXPLAINED	dialect,engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::mapping::modelJoin::advanced::testNestedPropertyChain	UNEXPLAINED	dialect,engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::mapping::modelJoin::advanced::testQualifiedPropertyInQuery	UNEXPLAINED	dialect	the style's own parts write it
-meta::relational::tests::mapping::modelJoin::advanced::testRelationalDoubleNestedBothSides	UNEXPLAINED	dialect,engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::mapping::modelJoin::advanced::testRelationalNestedInFilter	UNEXPLAINED	dialect,engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::mapping::modelJoin::advanced::testRelationalNestedPropertyChain	UNEXPLAINED	dialect,engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::mapping::modelJoin::advanced::testSubAggregation	UNEXPLAINED	dialect	the style's own parts write it
-meta::relational::tests::mapping::modelJoin::advanced::testSubAggregationRelational	UNEXPLAINED	dialect,engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::mapping::modelJoin::advanced::testSubFilter	UNEXPLAINED	dialect	the style's own parts write it
-meta::relational::tests::mapping::modelJoin::advanced::testUnionWithExistsFilter	UNEXPLAINED	dialect,engineText,form:ActivityTexts,form:LoweringForms	the style's own parts write it
-meta::relational::tests::mapping::modelJoin::advanced::testUnionWithSubtypeQuery	UNEXPLAINED	dialect,engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::mapping::modelJoin::milestoning::testMilestonedContract	UNEXPLAINED	dialect,engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::mapping::modelJoin::milestoning::testMilestoningDiffScheme	UNEXPLAINED	dialect,engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::mapping::modelJoin::milestoning::testMilestoningSameScheme	UNEXPLAINED	dialect,engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::mapping::modelJoin::milestoning::testMilestoningSourceOnly	UNEXPLAINED	dialect,engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::mapping::modelJoin::milestoning::testMilestoningTargetOnly	UNEXPLAINED	dialect,engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::mapping::modelJoin::milestoning::testRelationalMilestoningDiffScheme	UNEXPLAINED	dialect,engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::mapping::modelJoin::milestoning::testRelationalMilestoningSameScheme	UNEXPLAINED	dialect,engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::mapping::modelJoin::milestoning::testRelationalMilestoningSourceOnly	UNEXPLAINED	dialect,engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::mapping::modelJoin::milestoning::testRelationalMilestoningTargetOnly	UNEXPLAINED	dialect,engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::mapping::modelJoin::simple::testArithmeticCondition	UNEXPLAINED	dialect,engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::mapping::modelJoin::simple::testConcatCondition	UNEXPLAINED	dialect,engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::mapping::modelJoin::simple::testDerivedPropertyInCondition	UNEXPLAINED	dialect,engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::mapping::modelJoin::simple::testFunctionInCondition	UNEXPLAINED	dialect,engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::mapping::modelJoin::simple::testInCondition	UNEXPLAINED	dialect,engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::mapping::modelJoin::simple::testMultipleAndConditions	UNEXPLAINED	dialect,engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::mapping::modelJoin::simple::testNullableSalaryMapping	UNEXPLAINED	dialect,engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::mapping::modelJoin::simple::testOrConditions	UNEXPLAINED	dialect,engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::mapping::modelJoin::simple::testRelationalSimpleEquality	UNEXPLAINED	dialect,engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::mapping::modelJoin::simple::testSimpleEquality	UNEXPLAINED	dialect,engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::mapping::modelJoin::union::testRelationalUnionBothSides	UNEXPLAINED	dialect,engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::mapping::modelJoin::union::testRelationalUnionSource	UNEXPLAINED	dialect,engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::mapping::modelJoin::union::testRelationalUnionSubAggregation	UNEXPLAINED	dialect,engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::mapping::modelJoin::union::testUnionWithExistsFilter	UNEXPLAINED	dialect,engineText,form:ActivityTexts,form:LoweringForms	the style's own parts write it
+meta::relational::tests::mapping::modelJoin::advanced::testChainedTwoHops	UNEXPLAINED	accepted:dialect.raw,engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::mapping::modelJoin::advanced::testColumnCollisionInSubselect	UNEXPLAINED	accepted:dialect.raw,engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::mapping::modelJoin::advanced::testComplexRelationFunction	UNEXPLAINED	accepted:dialect.raw,engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::mapping::modelJoin::advanced::testDirectPropertyAccess	UNEXPLAINED	accepted:dialect.raw,engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::mapping::modelJoin::advanced::testDistinctOnTarget	UNEXPLAINED	accepted:dialect.raw,engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::mapping::modelJoin::advanced::testDoubleNestedBothSides	UNEXPLAINED	accepted:dialect.raw,engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::mapping::modelJoin::advanced::testFilterOnTarget	UNEXPLAINED	accepted:dialect.raw,engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::mapping::modelJoin::advanced::testFilterOnTargetNestedCondition	UNEXPLAINED	accepted:dialect.raw,engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::mapping::modelJoin::advanced::testFilterOnTargetReverse	UNEXPLAINED	accepted:dialect.raw,engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::mapping::modelJoin::advanced::testFilterWithInnerJoinOnTarget	UNEXPLAINED	accepted:dialect.raw,engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::mapping::modelJoin::advanced::testInCondition	UNEXPLAINED	accepted:dialect.raw,engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::mapping::modelJoin::advanced::testMixedMappingEmployeeToFirm	UNEXPLAINED	accepted:dialect.raw,engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::mapping::modelJoin::advanced::testMixedMappingFirmToEmployee	UNEXPLAINED	accepted:dialect.raw,engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::mapping::modelJoin::advanced::testNestedInFilter	UNEXPLAINED	accepted:dialect.raw,engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::mapping::modelJoin::advanced::testNestedPropertyChain	UNEXPLAINED	accepted:dialect.raw,engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::mapping::modelJoin::advanced::testQualifiedPropertyInQuery	ACCEPTED	accepted:dialect.raw
+meta::relational::tests::mapping::modelJoin::advanced::testRelationalDoubleNestedBothSides	UNEXPLAINED	accepted:dialect.raw,engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::mapping::modelJoin::advanced::testRelationalNestedInFilter	UNEXPLAINED	accepted:dialect.raw,engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::mapping::modelJoin::advanced::testRelationalNestedPropertyChain	UNEXPLAINED	accepted:dialect.raw,engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::mapping::modelJoin::advanced::testSubAggregation	ACCEPTED	accepted:dialect.raw
+meta::relational::tests::mapping::modelJoin::advanced::testSubAggregationRelational	UNEXPLAINED	accepted:dialect.raw,engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::mapping::modelJoin::advanced::testSubFilter	ACCEPTED	accepted:dialect.raw
+meta::relational::tests::mapping::modelJoin::advanced::testUnionWithExistsFilter	UNEXPLAINED	accepted:dialect.raw,engineText,form:ActivityTexts,form:LoweringForms	the style's own parts write it
+meta::relational::tests::mapping::modelJoin::advanced::testUnionWithSubtypeQuery	UNEXPLAINED	accepted:dialect.raw,engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::mapping::modelJoin::milestoning::testMilestonedContract	UNEXPLAINED	accepted:dialect.raw,engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::mapping::modelJoin::milestoning::testMilestoningDiffScheme	UNEXPLAINED	accepted:dialect.raw,engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::mapping::modelJoin::milestoning::testMilestoningSameScheme	UNEXPLAINED	accepted:dialect.raw,engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::mapping::modelJoin::milestoning::testMilestoningSourceOnly	UNEXPLAINED	accepted:dialect.raw,engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::mapping::modelJoin::milestoning::testMilestoningTargetOnly	UNEXPLAINED	accepted:dialect.raw,engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::mapping::modelJoin::milestoning::testRelationalMilestoningDiffScheme	UNEXPLAINED	accepted:dialect.raw,engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::mapping::modelJoin::milestoning::testRelationalMilestoningSameScheme	UNEXPLAINED	accepted:dialect.raw,engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::mapping::modelJoin::milestoning::testRelationalMilestoningSourceOnly	UNEXPLAINED	accepted:dialect.raw,engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::mapping::modelJoin::milestoning::testRelationalMilestoningTargetOnly	UNEXPLAINED	accepted:dialect.raw,engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::mapping::modelJoin::simple::testArithmeticCondition	UNEXPLAINED	accepted:dialect.raw,engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::mapping::modelJoin::simple::testConcatCondition	UNEXPLAINED	accepted:dialect.raw,engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::mapping::modelJoin::simple::testDerivedPropertyInCondition	UNEXPLAINED	accepted:dialect.raw,engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::mapping::modelJoin::simple::testFunctionInCondition	UNEXPLAINED	accepted:dialect.raw,engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::mapping::modelJoin::simple::testInCondition	UNEXPLAINED	accepted:dialect.raw,engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::mapping::modelJoin::simple::testMultipleAndConditions	UNEXPLAINED	accepted:dialect.raw,engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::mapping::modelJoin::simple::testNullableSalaryMapping	UNEXPLAINED	accepted:dialect.raw,engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::mapping::modelJoin::simple::testOrConditions	UNEXPLAINED	accepted:dialect.raw,engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::mapping::modelJoin::simple::testRelationalSimpleEquality	UNEXPLAINED	accepted:dialect.raw,engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::mapping::modelJoin::simple::testSimpleEquality	UNEXPLAINED	accepted:dialect.raw,engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::mapping::modelJoin::union::testRelationalUnionBothSides	UNEXPLAINED	accepted:dialect.raw,engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::mapping::modelJoin::union::testRelationalUnionSource	UNEXPLAINED	accepted:dialect.raw,engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::mapping::modelJoin::union::testRelationalUnionSubAggregation	UNEXPLAINED	accepted:dialect.raw,engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::mapping::modelJoin::union::testUnionWithExistsFilter	UNEXPLAINED	accepted:dialect.raw,engineText,form:ActivityTexts,form:LoweringForms	the style's own parts write it
 meta::relational::tests::mapping::propertyfunc::simple::testSimplePropertyFuncGetAll	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::mapping::propertyfunc::simple::testSimplePropertyFuncProject	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::mapping::propertyfunc::withjoin::testSimplePropertyFuncProjectWithJoin	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::mapping::propertyfunc::withjoin::testSimplePropertyFuncQueryWithJoin	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::mapping::relation::testAutoInferPKEmptyForAggregate	STAMPS	edition
-meta::relational::tests::mapping::relation::testAutoInferPKEmptyForNonAccessorLeaf	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 188 at 220:        SELECT *       FROM (VALUES ('fn...
-meta::relational::tests::mapping::relation::testAutoInferPKEmptyForPivot	STAMPS	edition
-meta::relational::tests::mapping::relation::testAutoInferPKFromGroupBy	STAMPS	edition
-meta::relational::tests::mapping::relation::testAutoInferPKFromInnerJoinWithExtend	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 211 at 226:        SELECT *       FROM (VALUES ('fn...
-meta::relational::tests::mapping::relation::testAutoInferPKFromJoin	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 211 at 226:        SELECT *       FROM (VALUES ('fn...
-meta::relational::tests::mapping::relation::testAutoInferPKThroughComposedFilter	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 191 at 226:        SELECT *       FROM (VALUES ('fn...
-meta::relational::tests::mapping::relation::testAutoInferPKThroughComposedGroupBy	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 191 at 226:        SELECT *       FROM (VALUES ('fn...
-meta::relational::tests::mapping::relation::testAutoInferPKThroughComposedJoin	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 211 at 226:        SELECT *       FROM (VALUES ('fn...
-meta::relational::tests::mapping::relation::testAutoInferPKThroughDistinctThenFilter	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 211 at 226:        SELECT *       FROM (VALUES ('fn...
-meta::relational::tests::mapping::relation::testAutoInferPKThroughExtend	STAMPS	edition
-meta::relational::tests::mapping::relation::testAutoInferPKThroughExtendThenSelectDroppingPK	STAMPS	edition
-meta::relational::tests::mapping::relation::testAutoInferPKThroughFilter	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 191 at 227:       SELECT *       FROM (VALUES ('fn:...
-meta::relational::tests::mapping::relation::testAutoInferPKThroughFilterExtendDistinct	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 191 at 226:        SELECT *       FROM (VALUES ('fn...
-meta::relational::tests::mapping::relation::testAutoInferPKThroughFilterSortLimit	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 191 at 226:        SELECT *       FROM (VALUES ('fn...
-meta::relational::tests::mapping::relation::testAutoInferPKThroughFilterThenLimit	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 191 at 226:        SELECT *       FROM (VALUES ('fn...
-meta::relational::tests::mapping::relation::testAutoInferPKThroughFilterThenRename	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 191 at 226:        SELECT *       FROM (VALUES ('fn...
-meta::relational::tests::mapping::relation::testAutoInferPKThroughGroupByExtendFilterSelect	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 191 at 226:        SELECT *       FROM (VALUES ('fn...
-meta::relational::tests::mapping::relation::testAutoInferPKThroughGroupByThenFilter	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 191 at 227:       SELECT *       FROM (VALUES ('fn:...
-meta::relational::tests::mapping::relation::testAutoInferPKThroughGroupByThenRename	STAMPS	edition
-meta::relational::tests::mapping::relation::testAutoInferPKThroughGroupByThenSelectDroppingPK	STAMPS	edition
-meta::relational::tests::mapping::relation::testAutoInferPKThroughJoinExtendFilterSelect	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 211 at 226:        SELECT *       FROM (VALUES ('fn...
-meta::relational::tests::mapping::relation::testAutoInferPKThroughJoinThenFilterSort	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 211 at 226:        SELECT *       FROM (VALUES ('fn...
-meta::relational::tests::mapping::relation::testAutoInferPKThroughJoinThenGroupBy	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 191 at 226:        SELECT *       FROM (VALUES ('fn...
-meta::relational::tests::mapping::relation::testAutoInferPKThroughRenameThenGroupBy	STAMPS	edition
-meta::relational::tests::mapping::relation::testAutoInferPKThroughSelectThenRenameThenFilter	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 191 at 226:        SELECT *       FROM (VALUES ('fn...
-meta::relational::tests::mapping::relation::testAutoInferPKThroughSortLimitFilterRename	UNEXPLAINED		beyond the style: the door's plan with every part of its style the product's is not the product's: statement 191 at 226:        SELECT *       FROM (VALUES ('fn...
+meta::relational::tests::mapping::relation::testAutoInferPKEmptyForAggregate	ACCEPTED	accepted:contentId
+meta::relational::tests::mapping::relation::testAutoInferPKEmptyForNonAccessorLeaf	ACCEPTED	accepted:contentId
+meta::relational::tests::mapping::relation::testAutoInferPKEmptyForPivot	ACCEPTED	accepted:contentId
+meta::relational::tests::mapping::relation::testAutoInferPKFromGroupBy	ACCEPTED	accepted:contentId
+meta::relational::tests::mapping::relation::testAutoInferPKFromInnerJoinWithExtend	ACCEPTED	accepted:contentId
+meta::relational::tests::mapping::relation::testAutoInferPKFromJoin	ACCEPTED	accepted:contentId
+meta::relational::tests::mapping::relation::testAutoInferPKThroughComposedFilter	ACCEPTED	accepted:contentId
+meta::relational::tests::mapping::relation::testAutoInferPKThroughComposedGroupBy	ACCEPTED	accepted:contentId
+meta::relational::tests::mapping::relation::testAutoInferPKThroughComposedJoin	ACCEPTED	accepted:contentId
+meta::relational::tests::mapping::relation::testAutoInferPKThroughDistinctThenFilter	ACCEPTED	accepted:contentId
+meta::relational::tests::mapping::relation::testAutoInferPKThroughExtend	ACCEPTED	accepted:contentId
+meta::relational::tests::mapping::relation::testAutoInferPKThroughExtendThenSelectDroppingPK	ACCEPTED	accepted:contentId
+meta::relational::tests::mapping::relation::testAutoInferPKThroughFilter	ACCEPTED	accepted:contentId
+meta::relational::tests::mapping::relation::testAutoInferPKThroughFilterExtendDistinct	ACCEPTED	accepted:contentId
+meta::relational::tests::mapping::relation::testAutoInferPKThroughFilterSortLimit	ACCEPTED	accepted:contentId
+meta::relational::tests::mapping::relation::testAutoInferPKThroughFilterThenLimit	ACCEPTED	accepted:contentId
+meta::relational::tests::mapping::relation::testAutoInferPKThroughFilterThenRename	ACCEPTED	accepted:contentId
+meta::relational::tests::mapping::relation::testAutoInferPKThroughGroupByExtendFilterSelect	ACCEPTED	accepted:contentId
+meta::relational::tests::mapping::relation::testAutoInferPKThroughGroupByThenFilter	ACCEPTED	accepted:contentId
+meta::relational::tests::mapping::relation::testAutoInferPKThroughGroupByThenRename	ACCEPTED	accepted:contentId
+meta::relational::tests::mapping::relation::testAutoInferPKThroughGroupByThenSelectDroppingPK	ACCEPTED	accepted:contentId
+meta::relational::tests::mapping::relation::testAutoInferPKThroughJoinExtendFilterSelect	ACCEPTED	accepted:contentId
+meta::relational::tests::mapping::relation::testAutoInferPKThroughJoinThenFilterSort	ACCEPTED	accepted:contentId
+meta::relational::tests::mapping::relation::testAutoInferPKThroughJoinThenGroupBy	ACCEPTED	accepted:contentId
+meta::relational::tests::mapping::relation::testAutoInferPKThroughRenameThenGroupBy	ACCEPTED	accepted:contentId
+meta::relational::tests::mapping::relation::testAutoInferPKThroughSelectThenRenameThenFilter	ACCEPTED	accepted:contentId
+meta::relational::tests::mapping::relation::testAutoInferPKThroughSortLimitFilterRename	ACCEPTED	accepted:contentId
 meta::relational::tests::mapping::selfJoin::testSelfJoinPropertyMappingOverlap	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::mapping::selfJoin::testSelfJoinPropertyMappingWithDynaFunction	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::mapping::sqlFunction::acos::testFilter	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
@@ -636,8 +636,8 @@ meta::relational::tests::mapping::sqlFunction::mod::testFilter	UNEXPLAINED	engin
 meta::relational::tests::mapping::sqlFunction::mod::testProject	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::mapping::sqlFunction::parseDate::testToSQLStringParseDateForH2	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::mapping::sqlFunction::parseDate::testToSQLStringWithParseDateInQueryForH2	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::mapping::sqlFunction::parseDecimal::testToSQLStringParseDecimalExecutioninH2	UNEXPLAINED	engineText,form:ActivityTexts,form:LoweringForms	the style's own parts write it
-meta::relational::tests::mapping::sqlFunction::parseDecimal::testToSQLStringParseDecimalSQLCompilationinH2	UNEXPLAINED	engineText,form:ActivityTexts,form:LoweringForms,edition,rows	the style's own parts write it
+meta::relational::tests::mapping::sqlFunction::parseDecimal::testToSQLStringParseDecimalExecutioninH2	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
+meta::relational::tests::mapping::sqlFunction::parseDecimal::testToSQLStringParseDecimalSQLCompilationinH2	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
 meta::relational::tests::mapping::sqlFunction::parseInteger::testToSQLStringParseIntegerinH2	UNEXPLAINED	engineText,edition,rows	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
 meta::relational::tests::mapping::sqlFunction::pow::testProject	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::mapping::sqlFunction::rem::testFilter	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
@@ -699,7 +699,7 @@ meta::relational::tests::mapping::union::testSimpleQueryUnionToUnion	UNEXPLAINED
 meta::relational::tests::milestoning::businessdate::testBusinessDateInjectionFromVarReferenceWithUnion	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::milestoning::businessdate::testGraphFetchMultiPrimitiveOnInlineChild	UNEXPLAINED	form:LoweringForms	the style's own parts write it
 meta::relational::tests::milestoning::businessdate::testMilestonedChainedJoinsWithAlias	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::milestoning::businessdate::testMilestoningFiltersPreservedInTdsJoinWithConcatenate	UNEXPLAINED	dialect	the style's own parts write it
+meta::relational::tests::milestoning::businessdate::testMilestoningFiltersPreservedInTdsJoinWithConcatenate	ACCEPTED	accepted:dialect.raw
 meta::relational::tests::milestoning::businessdate::testMultiLevelIsolatedToSubSelectHasCorrectExtraColumns	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::milestoning::businessdate::testNestedExists_NestedExistsWithEmbeddedMapping	UNEXPLAINED	form:LoweringForms	the style's own parts write it
 meta::relational::tests::milestoning::businessdate::testNestedExists_NestedExistsWithEmbeddedMappingInProject	UNEXPLAINED	form:LoweringForms	the style's own parts write it
@@ -709,10 +709,10 @@ meta::relational::tests::milestoning::union::testHybridMilestoningUnionOperation
 meta::relational::tests::milestoning::union::testMilestoningWithUnionOnView	UNEXPLAINED	form:LoweringForms	the style's own parts write it
 meta::relational::tests::milestoning::union::testPlanHybridMilestoningUnionOperationWithNonTemporalRootWithPropagation	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::milestoning::union::testPlanHybridMilestoningUnionOperationWithTemporalRootWithPropagation	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::platform::operations::testIsEmptyForRelational_returnsFalse	UNEXPLAINED	dialect	the style's own parts write it
-meta::relational::tests::platform::operations::testIsEmptyForRelational_returnsTrue	UNEXPLAINED	dialect	the style's own parts write it
-meta::relational::tests::platform::operations::testIsNotEmptyForRelational_returnsFalse	UNEXPLAINED	dialect	the style's own parts write it
-meta::relational::tests::platform::operations::testIsNotEmptyForRelational_returnsTrue	UNEXPLAINED	dialect	the style's own parts write it
+meta::relational::tests::platform::operations::testIsEmptyForRelational_returnsFalse	ACCEPTED	accepted:dialect.raw
+meta::relational::tests::platform::operations::testIsEmptyForRelational_returnsTrue	ACCEPTED	accepted:dialect.raw
+meta::relational::tests::platform::operations::testIsNotEmptyForRelational_returnsFalse	ACCEPTED	accepted:dialect.raw
+meta::relational::tests::platform::operations::testIsNotEmptyForRelational_returnsTrue	ACCEPTED	accepted:dialect.raw
 meta::relational::tests::postProcessor::testSQLRealiasCaseSensitiveTableNames	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::postProcessor::testSqlRealiasViews	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::postProcessor::testToSqlStringReplaceTablesPostProcessor	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
@@ -945,7 +945,7 @@ meta::relational::tests::query::function::testFilterUsingFunctionWithVariable	UN
 meta::relational::tests::query::function::testFilterUsingIfFunction	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::query::function::testFilterUsingLengthFunction	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::query::function::testFilterUsingMatchesFunction	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::query::function::testFilterUsingParseDecimalFunction	UNEXPLAINED	engineText,form:ActivityTexts,form:LoweringForms,edition,rows	the style's own parts write it
+meta::relational::tests::query::function::testFilterUsingParseDecimalFunction	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
 meta::relational::tests::query::function::testFilterUsingParseIntegerFunction	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
 meta::relational::tests::query::function::testFilterUsingPlusFunction	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
 meta::relational::tests::query::function::testFilterUsingStartsWithFunction	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it

@@ -81,9 +81,15 @@ final class EdgeLoweringForms implements com.legend.lowering.LoweringForms {
                 com.legend.sql.SqlType.Scalar.JSON, SqlExpr.Reason.CARRIER);
     }
 
-    /** legend-engine's conjunct zones, on every edge style (L10): its exists join reads them (the door's row
-     *  {@code NamedRule.EXISTS_AS_A_JOIN_TO_THE_DISTINCT_KEYS}, J19 -- user conditions, then correlation, then
-     *  temporal). */
+    /** legend-engine's "second exists emission", on every edge style, where the planner's statement may take it (J19,
+     *  register S367). */
+    @Override
+    public SqlSelect existsJoin(SqlSelect filtered, com.legend.lowering.ExistsSites sites) {
+        return com.legend.sql.ExistsJoins.rewrite(filtered, sites.alias(), sites.keysWhere(), ex -> true);
+    }
+
+    /** legend-engine's conjunct zones, on every edge style (L10): its exists form reads them ({@code existsJoin}, J19 --
+     *  user conditions, then correlation, then temporal). */
     @Override
     public com.legend.lowering.WhereZones whereZones() {
         return new EngineWhereZones();

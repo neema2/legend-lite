@@ -99,6 +99,16 @@ public final class DoorParity {
     /** A function body's content id in a plan's text ({@code FunctionBodyRows.scopeId}). */
     private static final java.util.regex.Pattern CONTENT_ID = java.util.regex.Pattern.compile("fn:[0-9a-f]{1,8}:\\d+");
 
+    /** The content ids of {@code text}, in order. */
+    static List<String> contentIds(String text) {
+        List<String> ids = new ArrayList<>();
+        java.util.regex.Matcher m = CONTENT_ID.matcher(text);
+        while (m.find()) {
+            ids.add(m.group());
+        }
+        return ids;
+    }
+
     /** {@code text} with each content id masked. */
     static String masked(String text) {
         return CONTENT_ID.matcher(text).replaceAll("fn:<content id>");
@@ -239,7 +249,7 @@ public final class DoorParity {
         }
         // the content ids are masked in the plans compared (ACCEPTED): where only they differ, the body is ACCEPTED
         List<String> accepted = new ArrayList<>();
-        if (!doorPlan.raw().equals(productPlan.raw())) {
+        if (!contentIds(doorPlan.raw()).equals(contentIds(productPlan.raw()))) {
             accepted.add(ACCEPTED.get(0));
         }
         if (doorPlan.json().equals(productPlan.json())) {

@@ -25,9 +25,10 @@ import com.legend.sql.SqlSelect;
  * audit's L6, 2026-11-18: until then folded unconditionally) -- the product's stays the array, lite's own (the user's
  * ruling of 2026-11-03: "the right clean thing in lite, the backward-compatible thing in compatibility mode");
  * legend-engine's JsonBuilder writes exactly one object bare, the edge folding the wrapped array itself.</li>
- * <li>(a filter's {@code EXISTS} as a join to the distinct keys was {@code existsJoin} here, and {@code parseDecimal}'s
- * fixed {@code DECIMAL(5, 2)} {@code parsedDecimal}, until 2026-12-01: rows of a door's table since step 8's round 2,
- * R2, {@code NamedRule.EXISTS_AS_A_JOIN_TO_THE_DISTINCT_KEYS} and {@code TEXT_CAST_TO_DECIMAL_FIVE_TWO}.)</li>
+ * <li>{@link #existsJoin} (the edge audit's J19, the user's ruling of 2026-11-17, "Yes to the rule"; register S367): a
+ * filter's correlated {@code EXISTS} over a to-many join -- legend-engine's SQL writes its "second exists emission", a
+ * join to the distinct keys ({@code ExistsJoinForm}), the edge's forms; the product's form the EXISTS as lowered, the
+ * leanest SQL, a dialect that cannot correlate one decomposing it at render (ClickHouse, {@code sql.ExistsJoins}).</li>
  * <li>(the relational isNumeric was a form here until 2026-11-26: legend-engine's own check on each database is a
  * row of its door's table now, {@code edge.EngineTable}, and the product's one numeric check is the function's own
  * rule.)</li>
@@ -49,7 +50,12 @@ public interface LoweringForms {
      *  written; legend-engine's with its parser's one tolerance, {@code '}{'} read as {@code '},{'}. */
     SqlExpr parsedJson(SqlExpr text);
 
+    /** A filtered select ({@code filtered}) whose {@code EXISTS} conjuncts are kept as lowered, or written as joins to the
+     *  distinct keys over the statement's {@code sites} (the lens audit's item 1, 2026-11-18: the lowering hands its
+     *  sites, never the rewrite; the edge's form calls the product's building block, sql.ExistsJoins). */
+    SqlSelect existsJoin(SqlSelect filtered, ExistsSites sites);
+
     /** A fresh statement's WHERE merges (L10): the product's appends each predicate and keeps no zones; legend-engine's
-     *  orders the conjuncts by zone and keeps each split for its exists join ({@link WhereZones}). */
+     *  orders the conjuncts by zone and keeps each split for its exists form ({@link WhereZones}). */
     WhereZones whereZones();
 }

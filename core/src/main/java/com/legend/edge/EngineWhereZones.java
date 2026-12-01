@@ -11,7 +11,7 @@ import com.legend.sql.SqlExpr;
  * LEGEND-ENGINE'S WHERE CONJUNCT ZONES (moved from lowering.WhereMerge, L10, the lens audit's L-A.unionAlias,
  * 2026-11-18): user conditions first, then exists CORRELATION conditions, then MILESTONING type filters --
  * {@code buildExistsPredicate} seeds the subselect with the user predicate, the join correlation appends, and
- * {@code applyMilestoningTypeFilters} appends LAST. The join-to-distinct-keys exists row ({@code NamedRule.EXISTS_AS_A_JOIN_TO_THE_DISTINCT_KEYS}) spells the
+ * {@code applyMilestoningTypeFilters} appends LAST. The join-to-distinct-keys exists form ({@code existsJoin}) spells the
  * opposite order (temporal first), so it reads each merged WHERE's split ({@link #of}). One per lowering: the
  * registry is keyed by the WHERE's identity.
  */
