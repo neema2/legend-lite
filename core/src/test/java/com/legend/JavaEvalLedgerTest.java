@@ -1302,10 +1302,9 @@ class JavaEvalLedgerTest {
                             // product's nodes (the separation census's B8 (i), 2026-11-17): the plan style's
                             // PureOnlyTexts facet -- planning work, no session, no value computed
                             "EdgePureOnlyTexts.java",
-                            // legend-pure's text of a list (a list's toString, a mixed list's elements printed), the
-                            // edge's form of the two-form ListTexts kind (the separation census's B8, TEXT_FORMS gone
-                            // from SqlFn 2026-11-17) -- planning work, no session, no value computed
-                            "PureListTexts.java",
+                            // (PureListTexts.java, legend-pure's text of a list as the edge's form of the two-form
+                            // ListTexts kind: deleted 2026-12-01, step 8's burn-down R5 -- [a, b] is the product's one
+                            // format, the user: "option a is fine"; a shrink)
                             // (PureDateTimePrint.java, legend-pure's print form of a DateTime composed from the
                             // product's nodes, census B12: deleted 2026-11-26, the edition program's step 8 -- a
                             // computed DateTime's print is Java's at a last step and lite's own text used further,

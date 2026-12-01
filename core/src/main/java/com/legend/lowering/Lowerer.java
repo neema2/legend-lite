@@ -254,8 +254,8 @@ public final class Lowerer {
 
     /** The plan style's text facets and plain raises (the separation census's B8 and B7, 2026-11-17): the texts only
      *  legend-pure writes ({@link PureOnlyTexts}), asked only when a native's rule meets one, with that call's own
-     *  refusal; a DateTime's text in a message and a list's text, the style's forms of the two-form {@link DateTimeTexts}
-     *  and {@link ListTexts}; and THE DOOR'S EDITION'S TABLE ({@link EditionTable}): the rows, and the checks its
+     *  refusal; a DateTime's text in a message, the style's forms of the two-form {@link DateTimeTexts} (a
+     *  list's text was one until 2026-12-01, step 8's burn-down R5); and THE DOOR'S EDITION'S TABLE ({@link EditionTable}): the rows, and the checks its
      *  audience does not write, where a check is the operation alone, the database's own error passing through (the
      *  edge's pure/v1 style, legend-engine's census class A, inside a store query). A Lowerer no planner handed a style
      *  has none and refuses by name when a rule asks (the audit's K6, 2026-11-17: no implicit "no edge" default, G7);

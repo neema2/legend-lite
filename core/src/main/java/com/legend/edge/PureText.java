@@ -151,9 +151,6 @@ public final class PureText {
         @Override
         public <F> F twoForm(Class<F> kind, F productForm) {
             java.util.Objects.requireNonNull(productForm, "a two-form hook's product form");
-            if (kind == com.legend.lowering.ListTexts.class) {
-                return kind.cast(PureListTexts.INSTANCE);
-            }
             if (kind == com.legend.sql.dialect.DatabaseSettingsForm.class) {
                 // legend-engine's H2 database settings (the audit's J22, 2026-11-17)
                 return kind.cast(EngineDatabaseSettings.INSTANCE);

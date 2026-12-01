@@ -41,8 +41,8 @@ public final class PlanStyleFacets {
     // -- JsonGrammar's planning read, CrossKindNumbers, VerdictNumbers, RenderedTextRule, DateLiteralTexts,
     // GoldenNullWord
     public static final List<Class<?>> TWO_FORMS = List.of(com.legend.lowering.DateTimeTexts.class,
-            // a list's text (F's B8, 2026-11-17: TEXT_FORMS left the MIR): the product's JSON array, the edge's [a, b]
-            com.legend.lowering.ListTexts.class,
+            // (a list's text, F's B8 of 2026-11-17: gone 2026-12-01, step 8's burn-down R5 -- legend-pure's [a, b] is
+            // the one format on every door, the user: "option a is fine")
             // (RelationCounting, how a test counts a relation passed to assertSize/assertEmpty/assertNotEmpty, census
             // C1's of 2026-11-17, register S137: left 2026-11-24, B3 step 2 -- the planner refuses it, and upstream's
             // count is a body rewritten by the edge's test-body door before planning, compat.UpstreamTestBodies)

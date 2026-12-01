@@ -955,18 +955,18 @@ final class ArchitectureTest {
             // shrink)
             // (B17 of the separation census, lowering.RelationTexts#kindType and #pureToString: gone 2026-11-25 with the
             // facet, stage B's B2b S5c -- a relation's toString and toCSV are lite's own texts, ProductRelationText, and
-            // a TDS's csv was refused by name (lite's CSV since the ruling of 2026-11-25, S405); the edge's list text, PureListTexts, reads the same pureToString through
-            // the representation's facade below)
+            // a TDS's csv was refused by name (lite's CSV since the ruling of 2026-11-25, S405); the edge's list text, PureListTexts, read the same pureToString through
+            // the representation's facade below until 2026-12-01, step 8's burn-down R5)
             // C5 step A (2026-11-17, the orchestrator's ruling: one facade, each member listed, no #*): legend-pure's
             // representation (toRepresentation, an assert's message) is the edge's (edge.EdgePureOnlyTexts), and the
             // product parts it is built from -- a concatenation, a Pure toString, a date
             // literal's text -- are the facade's (lowering.ReprParts); a date-time's text and the style's date-time
             // facet are the lowering's own readers
             "lowering.ReprParts#cat([Lcom.legend.sql.SqlExpr;)", "com.legend.edge.EdgePureOnlyTexts",
-            // + edge.PureListTexts (2026-11-25, stage B's B2b S5c: its mixed list's elements printed by this same
-            // pureToString, which it read through lowering.RelationTexts until that facade was deleted)
+            // (edge.PureListTexts, 2026-11-25 to 2026-12-01: gone with the two-form list text, step 8's burn-down R5,
+            // legend-pure's [a, b] the product's one format; a shrink)
             "lowering.ReprParts#pureToString(com.legend.lowering.Styled, com.legend.compiler.element.type.Type, "
-                    + "com.legend.sql.SqlExpr)", "com.legend.edge.EdgePureOnlyTexts com.legend.edge.PureListTexts",
+                    + "com.legend.sql.SqlExpr)", "com.legend.edge.EdgePureOnlyTexts",
             // (lowering.ReprParts#heldAsInteger left 2026-11-24, B2a's end design audit: since B2a the product prints
             // every Float by one rule, so the integer-held question is the edge's alone, EdgePureOnlyTexts; a shrink)
             // (the styled string entry's parts, lowering.EnvelopeParts and RelationParts, asked by the edge's

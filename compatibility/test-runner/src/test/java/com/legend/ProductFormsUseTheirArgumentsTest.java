@@ -188,8 +188,8 @@ class ProductFormsUseTheirArgumentsTest {
     static final Map<String, String> STYLE_RECORDS = Map.of(
             "com.legend.lowering.Styled", "2026-11-18 (the GUARD stream's widening, train 18): the plan style's text"
                     + " facets as the lowering reads them; pureOnly is the PureOnlyTexts facet -- Styled.PRODUCT's throws"
-                    + " the call's refusal, the edge's style answers legend-pure's texts -- so ListTexts#mixedList's and"
-                    + " VerdictWords#elementText's product forms rightly never ask it");
+                    + " the call's refusal, the edge's style answers legend-pure's texts -- so VerdictWords#elementText's"
+                    + " product form rightly never asks it");
 
     /** One sentinel call record: which function was called, by its slot ("arg N", or "arg N.component" for a
      *  function inside a record argument). */
