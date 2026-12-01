@@ -23,7 +23,7 @@ public record PlanningOptions(
         JudgeMode judgeMode,
         java.util.Set<com.legend.platform.PlanOption> options,
         com.legend.database.PlanStyle style,
-        @com.legend.base.Nullable String catalogPreloaded) {
+        boolean catalogPreloaded) {
 
     public PlanningOptions {
         java.util.Objects.requireNonNull(edge, "edge");
@@ -39,7 +39,7 @@ public record PlanningOptions(
     public PlanningOptions(com.legend.testexecutionplan.Edge edge, com.legend.executionplan.DataStores stores,
             java.util.Set<com.legend.platform.Feature> features, JudgeMode judgeMode,
             java.util.Set<com.legend.platform.PlanOption> options, com.legend.database.PlanStyle style) {
-        this(edge, stores, features, judgeMode, options, style, null);
+        this(edge, stores, features, judgeMode, options, style, false);
     }
 
     /** The assert judge of a RUN (docs/JUDGING_TWO_MODES): HOST -- the verdict of record, judged in Java over each
@@ -50,14 +50,12 @@ public record PlanningOptions(
      *  options kept a copy of it, mapped by a switch). */
     public enum JudgeMode { HOST, DATABASE, BOTH }
 
-    /** These options over a catalog that holds a model already, committed by its runner's preload (2026-12-01, the
-     *  corpus's; docs/records/corpus-catalog-preload-2026-12-01.md): {@code registration}, the preloaded registration's
-     *  identity. A body of that model places no registration of its rows; a body of another is refused by name
-     *  ({@link TestPlanner#plan}). Reached only through the test door's {@code ExecuteOptions.withPreloadedCatalog},
-     *  which takes the proof the preload alone makes. */
-    public PlanningOptions withCatalogPreloaded(String registration) {
-        return new PlanningOptions(edge, stores, features, judgeMode, options, style,
-                java.util.Objects.requireNonNull(registration, "registration"));
+    /** These options over the corpus's PRELOADED catalog (2026-12-01; docs/records/corpus-catalog-preload-2026-12-01.md):
+     *  the body names the catalog named for its model ({@code SystemCatalog.preloaded}) and places no registration of
+     *  the model's rows. Nothing is trusted: where no preload made that catalog in the process, or the process's catalog
+     *  is another, exec refuses the run by the catalog's name. */
+    public PlanningOptions withCatalogPreloaded() {
+        return new PlanningOptions(edge, stores, features, judgeMode, options, style, true);
     }
 
     public PlanningOptions withJudgeMode(JudgeMode mode) {

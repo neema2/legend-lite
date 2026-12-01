@@ -455,18 +455,6 @@ public final class Sessions {
         session.state().turnBegan();
     }
 
-    /** A turn's work KEPT (the corpus's preload, 2026-12-01: {@code SystemDatabase.preload}, the one write on the catalog
-     *  that outlives its turn): the turn's transaction committed. The turn still ends ({@link #endTurn}); its rollback
-     *  then undoes nothing. */
-    static void commitTurn(Session session) {
-        com.legend.base.RunScope.opening("a catalog's turn");
-        try {
-            session.connection().commit();
-        } catch (SQLException e) {
-            throw new com.legend.error.DataError(String.valueOf(e.getMessage()), e);
-        }
-    }
-
     /** A run's turn on the catalog ends: its transaction rolled back -- whatever the run registered or read -- and
      *  autocommit restored; the session's memo forgets what ran inside it (a registration, a session statement). */
     static void endTurn(Session session) {

@@ -695,10 +695,6 @@ class SystemJavaEvalLedgerTest {
      * Java judges a value and registers consciously. Exact in both directions. */
     private static final java.util.Set<String> TESTEXEC_CLASSES =
             java.util.Set.of(
-                    // the proof of the corpus's catalog preload (2026-12-01, docs/records/corpus-catalog-preload-2026-12-01.md):
-                    // a record of the committed registration's identity, made by TestRunner.preload after the commit --
-                    // no value judged or computed
-                    "PreloadedCatalog.java",
                     // a whole result collected into memory, and a plan's typed rows held whole -- what a judge compares
                     // (step 9's S11, 2026-11-30: the core's result/Collector and exec's PlanRunner.Rows until then, moved
                     // here, the user: "Option A for Collector - yes"); a writer and a record, no value computed

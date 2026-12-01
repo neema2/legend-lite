@@ -94,16 +94,19 @@ final class ProgramRunnerTest {
         }
     }
 
-    /** A system database's target names the process's catalog by the load that makes it (B4, 2026-11-11, the audit's
-     *  finding 5): a target with none -- a graph's own system database, which no plan names since -- is refused by
-     *  name. */
+    /** A system database's target names a catalog the process made, or one its own ONCE loads make (B4, 2026-11-11, the
+     *  audit's finding 5; since 2026-12-01 the catalog is named by the plan's name for it, so a target with no load may
+     *  name one a preload made): a target with none, naming a catalog nothing made -- a graph's own system database,
+     *  which no plan names since -- is refused by name: as a second catalog where the process holds one already, else
+     *  as one no load makes. Either way it registers nothing (the catalog the process holds reads as before). */
     @Test
     void aSystemTargetThatMakesNoCatalogIsRefusedByName() {
         ExecutionPlan.Target bare = new ExecutionPlan.Target(new ExecutionPlan.Database.System(
                 com.legend.planner.ConnectionPlans.type(Databases.PLATFORM), "a-graph"), List.of(), List.of(), null, null, null);
         try (SystemDatabase.Leases leases = SystemDatabase.leases()) {
             var refused = assertThrows(IllegalStateException.class, () -> leases.sessionFor(bare));
-            assertTrue(refused.getMessage().contains("makes the catalog"), refused.getMessage());
+            assertTrue(refused.getMessage().contains("makes the catalog") || refused.getMessage().contains(
+                    "a second catalog"), refused.getMessage());
         }
     }
 

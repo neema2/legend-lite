@@ -15,42 +15,55 @@ The corpus is one model, so about 224 bodies each inserted the same 43 statement
 DuckDB) and threw them away; and since step 9 every test plan is written to JSON and read back, so each of those plans
 copied the 8.2 MB through JSON too (`docs/records/corpus-speed-2026-11-29.md` measured both on an older base).
 
-## What was done: a preload, for the corpus only
+## What was done: a preloaded catalog, named for the model, for the corpus only
 
-1. **The corpus harness preloads once.** `MinimalCorpus`, right after compiling the model, calls
-   `TestExecution.preloadCatalog(ctx, RUNTIME)`: one planning call (`TestPlanner.catalogRegistration`, the very load a
-   body's plan would place: the same route, `BodyDriver.systemTarget`, and the same rows, `SystemCatalog.seeds`) and one
-   run call (`SystemDatabase.preload`: a load's own run that takes a turn, inserts the rows and COMMITS them).
-2. **The runner is built from the preload's proof.** `preloadCatalog` returns a `PreloadedCatalog`, which only it can
-   make (a package-private constructor). `PureTestRunner(PreloadedCatalog, ...)` takes its model and runtime from it,
-   and every body's options get `ExecuteOptions.withPreloadedCatalog(proof)`.
-3. **Those bodies place no registration.** The options say so to the test planner (`PlanningOptions.catalogPreloaded`),
-   its program kinds to the planner (`ProgramKinds.catalogPreloaded`), and `PlanMaker` marks the program's registration
-   decided with none (`registerOnTheCatalog(null)`, the form a product query's catalog target already used). The plans
-   carry no rows; exec sends the catalog no insert; each body's turn reads the committed rows and rolls back only its own.
+1. **The catalog is named for the model.** `SystemCatalog.preloaded(ctx, runtime)` names the process's catalog for the
+   platform's rows AND the model's own rows' identity (`Platform.KEY + " preloaded " + <the registration's identity>`),
+   with no load. A body planned over the preload names that catalog and carries no rows; it places no registration
+   (`ProgramKinds.catalogPreloaded` -> `PlanMaker`: `registerOnTheCatalog(null)`, and every catalog target it names is
+   the preloaded one: `PlanMaker.systemBeside`, `BodyDriver.systemTarget`).
+2. **The preload makes it, with exec's existing mechanism.** `SystemCatalog.preload(ctx, runtime)` is the same catalog's
+   target with the loads that make it, both ONCE: the platform's rows, then the model's own. `TestExecution.preloadCatalog`
+   is one planning call (`TestPlanner.catalogPreload`) inside one run call (`TestRunner.preload`, which opens the
+   catalog for that target): exec makes the catalog with its ONCE loads the first time it is opened, outside every
+   run's turn, so they stay -- as it makes every catalog. No new exec method.
+3. **Exec names a catalog by the plan's name for it** (its graph key; until now the key plus its ONCE loads'
+   identities, equivalent while every catalog was the platform's), and refuses to MAKE one from a target with no ONCE
+   load (until now refused before the lookup; now where the catalog is made, so a body naming a made catalog with no
+   load finds it).
+4. **The corpus harness preloads and plans every body over it.** `MinimalCorpus` calls the door right after compiling
+   the model, and its runner's options carry `withCatalogPreloaded()`, which `PureTestRunner` applies to every body's
+   options.
 
 Nothing changes for any other caller: only the corpus harness preloads, so product queries, core's tests, PCT and every
-other runner plan and run as before.
+other runner plan and run as before (their catalog keeps the platform's name).
 
 ## Why it cannot go quietly wrong
 
-- **No proof, no skip.** The only way to plan a body with no registration is options made from the proof, and the proof
-  exists only where the preload ran (Java's visibility).
-- **No model or runtime mismatch.** The runner's model and runtime are the proof's.
-- **A missing flag is loud.** A body of the same model planned without the proof places the registration as before; its
-  rows are already committed, and the catalog's tables carry the store's declared primary keys, so the database refuses
-  the duplicates and the body fails (`CatalogPreloadTest`, step 3).
-- **One model a process.** A second model's preload is refused by name (its rows would sit beside the first's, and
-  `Class.all()` would list both); the same model's again sends nothing. This is the one check added to exec, in the
-  preload itself, at setup; the run path is untouched.
+Every mistake is refused by the catalog's name, by exec's existing refusals; nothing is trusted and nothing new is
+checked:
+
+- **A body planned over a preload nothing made** names a catalog no target in the process can make (its target has no
+  load): refused, "nothing in the process made it". Never answered from the platform's rows alone.
+- **A body planned without the preload, in a process that holds one,** names the platform's catalog: refused, "a second
+  catalog". Never a second copy of the rows.
+- **A body of another model planned over the preload** names its own model's catalog: refused, "a second catalog". Never
+  the first model's rows as its own.
+- **A second model's preload**: refused, "a second catalog".
+
+`CatalogPreloadTest` (its own package, so its own JVM) runs all four, in order, around the preload.
+
+The independent audit of 2026-12-01 (before this shape) found that the first shape's guarantees did not hold: a proof
+object meant to make the skip impossible without a preload could be bypassed through public planning types, and two
+mismatches answered silently. This shape is the audit's own suggestion: put the model in the catalog's name.
 
 ## What is not done
 
-- The plans of catalog-reading bodies still carry the platform's one-time load (about 330K characters) in their
-  catalog target, which the JSON copy writes and reads; measured below.
-- It is a second road for the corpus alone. Everything else still registers per run. The general design (whoever owns a
-  model loads its catalog once; plans carry nothing; a server-wide catalog) was discussed at length this session and is
-  NOT built; this preload is its shape for one caller.
+- It is a second road for the corpus alone. Everything else still registers per run. The general design (whoever owns
+  a model loads its catalog once; plans carry nothing; a server-wide catalog) was discussed at length this session and
+  is NOT built; this preload is its shape for one caller.
+- `MinimalCorpus`'s constructor preloads, so a planning-only use of it (`LeanSqlCorpusTest`, the probes) makes the
+  catalog too (about 1.4 s on DuckDB, once).
 
 ## Measured (commit 6880b1b8; a 4-core container, each lane alone, nothing else running)
 

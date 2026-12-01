@@ -75,15 +75,14 @@ public final class TestExecution {
         return com.legend.testplan.ProgramFacts.statementEffects(resolved, ctx);
     }
 
-    /** THE CORPUS'S PRELOAD (2026-12-01; docs/records/corpus-catalog-preload-2026-12-01.md): {@code model}'s own rows
-     *  committed, once, in the process's catalog that bodies on {@code runtimeFqn} read -- one planning call (the rows'
-     *  registration, the load each such body's plan would place: {@code TestPlanner.catalogRegistration}) and one run
-     *  call ({@link TestRunner#preload}: exec commits it) -- and the proof that it ran, which alone lets a body's options
-     *  skip the registration ({@link ExecuteOptions#withPreloadedCatalog}). For a runner made for ONE model whose bodies
-     *  all read it (the relational corpus): a second model's preload in the process is refused by name. */
-    public static com.legend.testexec.PreloadedCatalog preloadCatalog(com.legend.compiler.element.ModelContext model,
-            String runtimeFqn) {
-        return TestRunner.preload(TestPlanner.catalogRegistration(model, runtimeFqn));
+    /** THE CORPUS'S PRELOAD (2026-12-01; docs/records/corpus-catalog-preload-2026-12-01.md): {@code model}'s own
+     *  catalog rows put, once, in the process's catalog that bodies on {@code runtimeFqn} read -- the catalog named for
+     *  the model -- one planning call ({@code TestPlanner.catalogPreload}: that catalog's target with the loads that make
+     *  it) and one run call ({@link TestRunner#preload}: exec makes the catalog with them). For a runner made for ONE
+     *  model whose bodies all read it (the relational corpus); its bodies are then planned over it
+     *  ({@link ExecuteOptions#withCatalogPreloaded}). */
+    public static void preloadCatalog(com.legend.compiler.element.ModelContext model, String runtimeFqn) {
+        TestRunner.preload(TestPlanner.catalogPreload(model, runtimeFqn));
     }
 
     /** A test body PLANNED WHOLE, with no session and nothing told to anyone (hole 4, 2026-11-08): run by

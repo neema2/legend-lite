@@ -342,15 +342,17 @@ public final class MinimalCorpus {
                     + System.getProperty("legend.judge.mode") + "': 'host' (the corpus's database pass left 2026-11-17; its"
                     + " agreement gate with A4, 2026-11-19: the host judge is the only judge in compatibility)");
         };
-        // the corpus is ONE model every body reads: its catalog rows committed once, before any body, and every body
-        // planned over them -- none registers them again (2026-12-01, docs/records/corpus-catalog-preload-2026-12-01.md;
-        // until then each body that read the catalog inserted the model's 8 MB of rows and rolled them back)
-        runner = new PureTestRunner(ctx, RUNTIME, com.legend.testdoor.TestExecution.preloadCatalog(ctx, RUNTIME),
-                MinimalCorpus::openWorkspace, sharedSetups,
+        // the corpus is ONE model every body reads: its catalog made once, before any body, with the model's rows, and
+        // every body planned over it -- none registers them again (2026-12-01,
+        // docs/records/corpus-catalog-preload-2026-12-01.md; until then each body that read the catalog inserted the
+        // model's 8 MB of rows and rolled them back)
+        com.legend.testdoor.TestExecution.preloadCatalog(ctx, RUNTIME);
+        runner = new PureTestRunner(ctx, RUNTIME, MinimalCorpus::openWorkspace, sharedSetups,
                 discovery.setupsByPackage(), new CorpusObserver(),
                 // the judge mode alone: the style is the audience's (B3 step 2b, 2026-11-24 -- a style set here was
-                // dropped by judgedAs, which keeps the judge mode alone: the review of step 2's M1)
-                com.legend.testdoor.ExecuteOptions.NONE.withJudgeMode(judgeMode));
+                // dropped by judgedAs, which keeps the judge mode alone: the review of step 2's M1); and the preloaded
+                // catalog, which every body is planned over
+                com.legend.testdoor.ExecuteOptions.NONE.withJudgeMode(judgeMode).withCatalogPreloaded());
         sharedSetupPrograms.forEach(runner::registerSetup);
     }
 

@@ -45,7 +45,7 @@ class ExecEnvCatalogTest {
                     ExecuteOptions.NONE.planning());
             SystemRoutes.Route route = SystemRoutes.route(ctx, "s::RT");
             Class<?> catalog = Databases.dialect(ConnectionPlans.model(route.engine())).getClass();
-            BodyDriver.ExecEnv on = env.withTarget(BodyDriver.systemTarget(ctx, route));
+            BodyDriver.ExecEnv on = env.withTarget(BodyDriver.systemTarget(ctx, route, false));
             assertEquals(catalog, on.dialect().getClass(), type + ": on the catalog");
             BodyDriver.ExecEnv back = on.withTarget(env.target());
             assertEquals(env.target(), back.target(), type.name());

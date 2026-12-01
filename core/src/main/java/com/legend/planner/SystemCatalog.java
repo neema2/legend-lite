@@ -82,6 +82,64 @@ public final class SystemCatalog {
         return seeded.steps().isEmpty() ? null : seeded.load(cadence, system);
     }
 
+    /** {@link #target}, or the corpus's {@link #preloaded} catalog where the program is planned over the preload
+     *  ({@code preloaded}, 2026-12-01): the one place a test body's catalog target is chosen. */
+    public static com.legend.executionplan.ExecutionPlan.Target target(com.legend.compiler.element.ModelContext ctx,
+            com.legend.executionplan.DatabaseType runtime, boolean preloaded) {
+        return preloaded ? preloaded(ctx, runtime) : target(ctx, runtime);
+    }
+
+    /**
+     * THE CORPUS'S PRELOADED CATALOG (2026-12-01; docs/records/corpus-catalog-preload-2026-12-01.md): the process's
+     * catalog on {@code runtime}'s engine NAMED for the platform AND {@code ctx}'s own rows ({@link #preloadedKey}), with
+     * no load: a body planned over the preload names it, and reads the model's rows where the preload committed them --
+     * its plan carries none. Exec opens a catalog by its name and makes one only from its target's ONCE loads, so where
+     * nothing made this one (no preload in the process) the run is refused by name, and where the process's catalog is
+     * another (not preloaded, or another model's) the run is refused by name too ({@code SystemDatabase.Leases}). The
+     * model's match is the name's: never a check of its own.
+     */
+    public static com.legend.executionplan.ExecutionPlan.Target preloaded(com.legend.compiler.element.ModelContext ctx,
+            com.legend.executionplan.DatabaseType runtime) {
+        return Targets.of(new com.legend.executionplan.ExecutionPlan.Database.System(engine(runtime),
+                preloadedKey(ctx, runtime)), catalogDialect(engine(runtime)));
+    }
+
+    /**
+     * THE PRELOAD'S TARGET (2026-12-01, the corpus's): {@link #preloaded}'s catalog with the loads that MAKE it, both
+     * ONCE -- the platform's tables and rows, then {@code ctx}'s own rows -- which exec runs once, when it first opens
+     * the catalog, outside every run's turn, so they stay. Acquiring a session for it is the preload; nothing else ever
+     * names these loads, so no plan of a body carries the model's rows. A model that adds no row to the platform's has
+     * nothing to preload, refused by name.
+     */
+    public static com.legend.executionplan.ExecutionPlan.Target preload(com.legend.compiler.element.ModelContext ctx,
+            com.legend.executionplan.DatabaseType runtime) {
+        com.legend.executionplan.ExecutionPlan.Target named = preloaded(ctx, runtime);
+        com.legend.executionplan.DatabaseType type = engine(runtime);
+        var once = com.legend.executionplan.ExecutionPlan.Load.Cadence.ONCE;
+        SeedMemo memo = ctx.derived(SeedMemo.class, c -> new SeedMemo());
+        target(ctx, runtime);   // the platform's steps, made once per engine
+        Seeded own = memo.preloaded.computeIfAbsent(type, engine -> {
+            var steps = steps(store(ctx), catalogDialect(engine), false, table -> ownRows(ctx, table));
+            return new Seeded(steps.isEmpty() ? "" : LoadPlanner.identity(once, steps.steps()), steps);
+        });
+        return new com.legend.executionplan.ExecutionPlan.Target(named.database(), named.session(),
+                java.util.List.of(java.util.Objects.requireNonNull(memo.platform.get(type)).load(once, named),
+                        own.load(once, named)),
+                named.raiseReadBack(), named.settings(), named.transaction());
+    }
+
+    /** The name of {@code ctx}'s preloaded catalog on {@code runtime}'s engine: the platform's key and the identity of
+     *  the model's own rows' registration ({@link #seeds}), which digests them; a model that adds no row refused. */
+    private static String preloadedKey(com.legend.compiler.element.ModelContext ctx,
+            com.legend.executionplan.DatabaseType runtime) {
+        com.legend.executionplan.ExecutionPlan.Load own = seeds(ctx, target(ctx, runtime));
+        if (own == null) {
+            throw new IllegalArgumentException("a catalog preload of a model that adds no row to the platform's:"
+                    + " nothing to preload");
+        }
+        return Platform.KEY + " preloaded " + own.identity();
+    }
+
     /** The dialect of the catalog on {@code engine} (a system target's engine, always one the platform runs in process:
      *  {@link #engine}); another refused by name. */
     private static com.legend.sql.dialect.SqlDialect catalogDialect(com.legend.executionplan.DatabaseType engine) {
@@ -231,6 +289,9 @@ public final class SystemCatalog {
         private final java.util.Map<com.legend.executionplan.DatabaseType, Seeded> platform =
                 new java.util.concurrent.ConcurrentHashMap<>();
         private final java.util.Map<com.legend.executionplan.DatabaseType, Seeded> acquired =
+                new java.util.concurrent.ConcurrentHashMap<>();
+        /** The model's own rows as the preload's ONCE load (2026-12-01, the corpus's: {@link #preload}). */
+        private final java.util.Map<com.legend.executionplan.DatabaseType, Seeded> preloaded =
                 new java.util.concurrent.ConcurrentHashMap<>();
     }
 

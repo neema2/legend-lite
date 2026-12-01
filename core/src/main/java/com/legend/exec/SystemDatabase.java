@@ -58,9 +58,6 @@ public final class SystemDatabase {
         /** Guarded by {@link #turn}: the catalog's ONCE loads ran ({@code made}), or failed part-way ({@code broken}). */
         boolean made;
         boolean broken;
-        /** Guarded by {@link #turn}: the identity of the model registration {@link #preload} committed here, or null
-         *  (the corpus's preload, 2026-12-01: one model a process). */
-        @com.legend.base.Nullable String preloaded;
 
         Held(String key, Sessions.Session session) {
             this.key = key;
@@ -76,37 +73,15 @@ public final class SystemDatabase {
         return new Leases();
     }
 
-    /**
-     * THE CORPUS'S PRELOAD (2026-12-01; docs/records/corpus-catalog-preload-2026-12-01.md): {@code registration} -- a
-     * model's own rows, the very load a test body's plan places ahead of its catalog steps ({@code SystemCatalog.seeds})
-     * -- run ONCE on its catalog and COMMITTED, outside every run's turn, so each later run reads the rows where they are
-     * (its plan made over the preload places no registration: the planner's {@code ProgramKinds.catalogPreloaded}). A
-     * load's own run ({@code RunScope.enter}): the catalog made first where it is not (its ONCE loads), a turn taken,
-     * the rows inserted in the turn's transaction, committed, the turn ended -- a failure commits nothing and leaves the
-     * catalog unpreloaded. One model a process: the same model's preload again sends nothing; another model's is refused
-     * by name (its rows would sit beside the first's, and each model's {@code Class.all()} would list the other's). The
-     * run path is untouched: a run's turn reads the catalog as it is and rolls back only its own.
-     */
-    public static void preload(com.legend.executionplan.ExecutionPlan.Load registration) {
-        if (registration.cadence() != com.legend.executionplan.ExecutionPlan.Load.Cadence.PER_TRANSACTION
-                || !(registration.target().database() instanceof com.legend.executionplan.ExecutionPlan.Database.System)) {
-            throw new IllegalArgumentException("a catalog preload is a model's registration on the process's catalog"
-                    + " (PER_TRANSACTION, a system target): " + registration.identity() + " is "
-                    + registration.cadence() + " on " + registration.target().database());
-        }
-        try (var run = com.legend.base.RunScope.enter(); Leases leases = new Leases()) {
-            Sessions.Session session = leases.sessionFor(registration.target());
-            Held catalog = leases.turns.get(0);
-            if (catalog.preloaded != null) {
-                if (catalog.preloaded.equals(registration.identity())) {
-                    return;
-                }
-                throw new IllegalStateException("a second model preloaded into the process's catalog: it holds "
-                        + catalog.preloaded + " (one model a process), and a preload names " + registration.identity());
-            }
-            PlanRunner.establishOn(registration, session);
-            Sessions.commitTurn(session);
-            catalog.preloaded = registration.identity();
+    /** {@code target} can make its catalog -- it holds the catalog's ONCE loads -- or is refused by name: a target that
+     *  names a catalog with no load (a body planned over the corpus's preload, 2026-12-01) reads one something else
+     *  made, and nothing in the process did. */
+    private static void refuseUnmakeable(com.legend.executionplan.ExecutionPlan.Target target) {
+        if (target.loads().stream().noneMatch(load -> load.cadence()
+                == com.legend.executionplan.ExecutionPlan.Load.Cadence.ONCE)) {
+            throw new IllegalStateException("a system database's target with no load that makes the catalog ("
+                    + target.database() + "), and nothing in the process made it: the process's catalog is made by its"
+                    + " target's ONCE loads (a preloaded catalog by its preload)");
         }
     }
 
@@ -134,27 +109,21 @@ public final class SystemDatabase {
                 throw new IllegalStateException("a system database on " + engine + ": the process's catalog is made on"
                         + " a database the platform runs in process");
             }
-            // the catalog is named by what it is made with (its ONCE loads): a product query's model registration
+            // the catalog is named by the plan's NAME for it (its graph key: the platform's content, and for the
+            // corpus's preloaded catalog the model's rows' too -- SystemCatalog.preloaded, 2026-12-01); its ONCE loads
+            // make it the first time it is opened ({@link #take}), and a target that names it with none (a body
+            // planned over a preload) finds it made or is refused there. A product query's model registration
             // (PER_ACQUISITION, L4's product half) is the run's own, run in its turn, and names no other catalog
-            StringBuilder key = new StringBuilder(system.graphKey());
-            boolean made = false;
-            for (var load : target.loads()) {
-                if (load.cadence() == com.legend.executionplan.ExecutionPlan.Load.Cadence.ONCE) {
-                    key.append(' ').append(load.identity());
-                    made = true;
-                }
-            }
-            if (!made) {
-                throw new IllegalStateException("a system database's target with no load that makes the catalog ("
-                        + target.database() + "): the process's catalog is made by its target's ONCE load");
-            }
+            String key = system.graphKey();
             Held current;
             synchronized (SystemDatabase.class) {
                 current = CURRENT.get(engine);
                 if (current == null) {
-                    current = new Held(key.toString(), Sessions.lazy(() -> openPrivate(engine, target.settings())));
+                    // made only by a target that can make it: a catalog no load makes is never registered
+                    refuseUnmakeable(target);
+                    current = new Held(key, Sessions.lazy(() -> openPrivate(engine, target.settings())));
                     CURRENT.put(engine, current);
-                } else if (!current.key.equals(key.toString())) {
+                } else if (!current.key.equals(key)) {
                     throw new IllegalStateException("a second catalog on " + engine + ": the process's catalog is made"
                             + " once, by " + current.key + ", and a target names " + key);
                 }
@@ -181,6 +150,8 @@ public final class SystemDatabase {
                             + " again (some of their steps ran)");
                 }
                 if (!catalog.made) {
+                    // (another run's target registered it and has not made it yet: this one must make it)
+                    refuseUnmakeable(target);
                     catalog.broken = true;
                     for (var load : target.loads()) {
                         if (load.cadence() == com.legend.executionplan.ExecutionPlan.Load.Cadence.ONCE) {

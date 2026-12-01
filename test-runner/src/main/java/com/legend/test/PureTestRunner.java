@@ -132,29 +132,8 @@ public final class PureTestRunner implements AutoCloseable {
     public PureTestRunner(ModelContext ctx, String runtimeFqn, Sessions sessions,
             List<String> sharedSetups, Map<String, List<String>> setupsByPackage, TestObserver observer,
             ExecuteOptions judging) {
-        this(ctx, runtimeFqn, sessions, sharedSetups, setupsByPackage, observer, judging, null);
-    }
-
-    /**
-     * A runner over a model whose catalog rows are PRELOADED (the corpus's, 2026-12-01;
-     * docs/records/corpus-catalog-preload-2026-12-01.md): every body's options say so
-     * ({@link ExecuteOptions#withPreloadedCatalog}), so no body registers the model's rows again; a body whose model is
-     * not the preloaded one is refused by name where it is planned.
-     *
-     * @param preloaded the test door's proof of the preload ({@code TestExecution.preloadCatalog})
-     */
-    public PureTestRunner(ModelContext ctx, String runtimeFqn, com.legend.testexec.PreloadedCatalog preloaded,
-            Sessions sessions, List<String> sharedSetups, Map<String, List<String>> setupsByPackage,
-            TestObserver observer, ExecuteOptions judging) {
-        this(ctx, runtimeFqn, sessions, sharedSetups, setupsByPackage, observer, judging, preloaded);
-    }
-
-    private PureTestRunner(ModelContext ctx, String runtimeFqn, Sessions sessions,
-            List<String> sharedSetups, Map<String, List<String>> setupsByPackage, TestObserver observer,
-            ExecuteOptions judging, com.legend.testexec.@com.legend.base.Nullable PreloadedCatalog preloaded) {
         this.ctx = ctx;
         this.runtimeFqn = runtimeFqn;
-        this.preloaded = preloaded;
         this.sessions = sessions;
         this.sharedSetups = List.copyOf(sharedSetups);
         this.setupsByPackage = java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(setupsByPackage));
@@ -164,12 +143,10 @@ public final class PureTestRunner implements AutoCloseable {
 
     private final ExecuteOptions judging;
 
-    /** The proof that the model's catalog rows are preloaded, or null: each body registers them in its run's turn. */
-    private final com.legend.testexec.@com.legend.base.Nullable PreloadedCatalog preloaded;
-
-    /** {@code options} as this runner's bodies are planned: over its preloaded catalog where it has one. */
+    /** {@code options} as this runner's bodies are planned: over the preloaded catalog where the run's options say so
+     *  ({@code judging}: the corpus's, 2026-12-01, {@code TestExecution.preloadCatalog}). */
     private ExecuteOptions overCatalog(ExecuteOptions options) {
-        return preloaded == null ? options : options.withPreloadedCatalog(preloaded);
+        return judging.catalogPreloaded() ? options.withCatalogPreloaded() : options;
     }
 
     /** The setups the platform derived as INERT (no statement effects) and

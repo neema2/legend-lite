@@ -113,8 +113,8 @@ final class TestKinds implements ProgramKinds {
         this.catalogPreloaded = catalogPreloaded;
     }
 
-    /** The planning options' word (2026-12-01, the corpus's preload): set only through the test door's options from
-     *  the token its preload makes ({@code ExecuteOptions.withPreloadedCatalog}). */
+    /** The planning options' word (2026-12-01, the corpus's preload): the body is planned over the preloaded catalog
+     *  ({@code PlanningOptions.withCatalogPreloaded}). */
     @Override
     public boolean catalogPreloaded() {
         return catalogPreloaded;
@@ -143,7 +143,7 @@ final class TestKinds implements ProgramKinds {
                 || BodyClass.storesOf(statement, body, index) != BodyClass.Stores.SYSTEM) {
             return null;
         }
-        return com.legend.planner.PlanMaker.systemBeside(program.target(), body.context());
+        return com.legend.planner.PlanMaker.systemBeside(program.target(), body.context(), catalogPreloaded);
     }
 
     /** The statements of the asserts' steps, as their judge planned them before the program (the statements' in

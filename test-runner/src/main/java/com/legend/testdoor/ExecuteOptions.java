@@ -76,12 +76,16 @@ public record ExecuteOptions(PlanningOptions planning, com.legend.executionplan.
         return new ExecuteOptions(planning.withStyle(style), stores);
     }
 
-    /** These options over a catalog that holds a model already ({@code preloaded}, the proof only the test door's
-     *  preload makes; the corpus's, 2026-12-01): a body of that model places no registration of its rows, which its
-     *  catalog steps read where the preload committed them; a body of another model is refused by name
-     *  ({@code TestPlanner.plan}). */
-    public ExecuteOptions withPreloadedCatalog(com.legend.testexec.PreloadedCatalog preloaded) {
-        return new ExecuteOptions(planning.withCatalogPreloaded(preloaded.registration()), stores);
+    /** These options over the corpus's PRELOADED catalog (2026-12-01; {@code TestExecution.preloadCatalog}): the body
+     *  names the catalog named for its model and places no registration of the model's rows. Nothing is trusted: where
+     *  no preload made that catalog, or the process's catalog is another, exec refuses the run by the catalog's name. */
+    public ExecuteOptions withCatalogPreloaded() {
+        return new ExecuteOptions(planning.withCatalogPreloaded(), stores);
+    }
+
+    /** Whether these options plan a body over the preloaded catalog ({@link #withCatalogPreloaded}). */
+    public boolean catalogPreloaded() {
+        return planning.catalogPreloaded();
     }
 
     /** The raw-SQL ledger this execution appends to (Phase 2b) and the data stores its loads resolve through

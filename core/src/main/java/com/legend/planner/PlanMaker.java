@@ -435,7 +435,8 @@ public final class PlanMaker {
         // registration the catalog target's acquisition load (A5, as a query's: SystemCatalog.forQuery)
         ExecutionPlan.Target target = kinds.ownsItsTarget()
                 ? systemRouted
-                        ? SystemCatalog.target(query.context(), runsOn)
+                        // (the corpus's preloaded catalog where the program is planned over it, 2026-12-01)
+                        ? SystemCatalog.target(query.context(), runsOn, kinds.catalogPreloaded())
                         : Targets.repeatable(database(decided.target(), null), dialect)
                 : systemRouted
                         ? SystemCatalog.forQuery(query.context(), runsOn)
@@ -458,7 +459,8 @@ public final class PlanMaker {
         // the program's own target, or the catalog beside it (per-statement routing), or the steps planned ahead of
         // the program that read it (an assert's side, its message, a branch's)
         if (kinds.catalogPreloaded()) {
-            // the catalog holds the model already, committed by its runner's preload (2026-12-01, the corpus's): no
+            // the catalog holds the model already, made by its runner's preload (2026-12-01, the corpus's), and every
+            // catalog target the program names is that catalog's, named for the model (SystemCatalog.preloaded): no
             // registration placed, and every later decision below finds the program's registration decided
             state.registerOnTheCatalog(null);
         } else if (!kinds.ownsItsTarget() && systemRouted) {
@@ -882,15 +884,17 @@ public final class PlanMaker {
 
     /** The process's CATALOG beside {@code home} (a program's own target): a statement reading the system metamodel
      *  store alone runs there (per-statement routing, 2026-11-03), on the catalog of {@code home}'s engine
-     *  ({@link SystemCatalog#engine}: the same engine in this process, DuckDB beside a server, B4 2026-11-11). */
+     *  ({@link SystemCatalog#engine}: the same engine in this process, DuckDB beside a server, B4 2026-11-11);
+     *  {@code preloaded}: the corpus's preloaded catalog, named for {@code ctx}'s model (2026-12-01,
+     *  {@link SystemCatalog#preloaded}). */
     public static ExecutionPlan.Target systemBeside(ExecutionPlan.Target home,
-            com.legend.compiler.element.ModelContext ctx) {
+            com.legend.compiler.element.ModelContext ctx, boolean preloaded) {
         com.legend.executionplan.DatabaseType type = switch (home.database()) {
             case ExecutionPlan.Database.Declared d -> d.connection().databaseType();
             case ExecutionPlan.Database.Platform p -> p.type();
             case ExecutionPlan.Database.System s -> s.type();
         };
-        return SystemCatalog.target(ctx, type);
+        return SystemCatalog.target(ctx, type, preloaded);
     }
 
     /** The engine of {@code system}, a target naming the process's catalog; another target refused by name. */
