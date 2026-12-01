@@ -710,6 +710,9 @@ public final class Pure {
         /** SPIKE 3: legend-engine's cast that can never succeed: the value itself inside a store query (its
          *  processCast of a scalar is a no-op), Pure's raise outside one. The node's own type is the target's. */
         public static final String IMPOSSIBLE_CAST_IN_PLACE = PKG + "impossibleCastInPlace";
+        /** SPIKE 4: legend-engine's {@code trim}: the database's TRIM inside a store query on the databases legend-engine
+         *  writes it so, Pure's elsewhere and outside a store query. */
+        public static final String TRIM_IN_PLACE = PKG + "trimInPlace";
 
         private Lite() {
         }
@@ -741,6 +744,7 @@ public final class Pure {
         own.add(Lite.SUBSTRING_IN_PLACE);
         own.add(Lite.DIVIDE_IN_PLACE);
         own.add(Lite.IMPOSSIBLE_CAST_IN_PLACE);
+        own.add(Lite.TRIM_IN_PLACE);
         return java.util.Collections.unmodifiableSet(own);
     }
 
@@ -1123,6 +1127,7 @@ public final class Pure {
     public static final NativeFunctionDefinition LESS_THAN_EQUAL_AS_WRITTEN__ANY_0_1__ANY_0_1 = signature("native function meta::legend::lite::lessThanEqualAsWritten(left:meta::pure::metamodel::type::Any[0..1], right:meta::pure::metamodel::type::Any[0..1]):meta::pure::metamodel::type::Boolean[1];");
     public static final NativeFunctionDefinition GREATER_THAN_AS_WRITTEN__ANY_0_1__ANY_0_1 = signature("native function meta::legend::lite::greaterThanAsWritten(left:meta::pure::metamodel::type::Any[0..1], right:meta::pure::metamodel::type::Any[0..1]):meta::pure::metamodel::type::Boolean[1];");
     public static final NativeFunctionDefinition GREATER_THAN_EQUAL_AS_WRITTEN__ANY_0_1__ANY_0_1 = signature("native function meta::legend::lite::greaterThanEqualAsWritten(left:meta::pure::metamodel::type::Any[0..1], right:meta::pure::metamodel::type::Any[0..1]):meta::pure::metamodel::type::Boolean[1];");
+    public static final NativeFunctionDefinition TRIM_IN_PLACE__STRING_1 = signature("native function meta::legend::lite::trimInPlace(str:meta::pure::metamodel::type::String[1]):meta::pure::metamodel::type::String[1];");
     public static final NativeFunctionDefinition IMPOSSIBLE_CAST_IN_PLACE__ANY_MANY = signature("native function meta::legend::lite::impossibleCastInPlace(source:meta::pure::metamodel::type::Any[*]):meta::pure::metamodel::type::Any[*];");
     public static final NativeFunctionDefinition DIVIDE_IN_PLACE__NUMBER_1__NUMBER_1 = signature("native function meta::legend::lite::divideInPlace(left:meta::pure::metamodel::type::Number[1], right:meta::pure::metamodel::type::Number[1]):meta::pure::metamodel::type::Float[1];");
     public static final NativeFunctionDefinition DIVIDE_IN_PLACE__DECIMAL_1__DECIMAL_1__INTEGER_1 = signature("native function meta::legend::lite::divideInPlace(left:meta::pure::metamodel::type::Decimal[1], right:meta::pure::metamodel::type::Decimal[1], scale:meta::pure::metamodel::type::Integer[1]):meta::pure::metamodel::type::Decimal[1];");
@@ -1140,7 +1145,7 @@ public final class Pure {
                 ASSERT_RAISE__STRING_1,
                 SUBSTRING_IN_PLACE__STRING_1__INTEGER_1, SUBSTRING_IN_PLACE__STRING_1__INTEGER_1__INTEGER_1,
                 DIVIDE_IN_PLACE__NUMBER_1__NUMBER_1, DIVIDE_IN_PLACE__DECIMAL_1__DECIMAL_1__INTEGER_1,
-                IMPOSSIBLE_CAST_IN_PLACE__ANY_MANY,
+                IMPOSSIBLE_CAST_IN_PLACE__ANY_MANY, TRIM_IN_PLACE__STRING_1,
                 // the doors' comparisons, every overload (step 6B, slice 7)
                 EQUAL_AS_WRITTEN__ANY_MANY__ANY_MANY, EQUAL_AS_WRITTEN_IN_PLACE__ANY_MANY__ANY_MANY,
                 EQ_AS_WRITTEN__ANY_1__ANY_1, CONTAINS_AS_WRITTEN__ANY_MANY__ANY_1,
@@ -2824,6 +2829,7 @@ public final class Pure {
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_ROUTE = com.legend.model.FunctionId.ofAll(ROUTE__C_MANY__RELATION_1__FUNCTION_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_SOURCE_URL = com.legend.model.FunctionId.ofAll(SOURCE_URL__STRING_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_SQL_POSITION = com.legend.model.FunctionId.ofAll(SQL_POSITION__STRING_1__STRING_1);
+    public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_TRIM_IN_PLACE = com.legend.model.FunctionId.ofAll(TRIM_IN_PLACE__STRING_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_IMPOSSIBLE_CAST_IN_PLACE = com.legend.model.FunctionId.ofAll(IMPOSSIBLE_CAST_IN_PLACE__ANY_MANY);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_DIVIDE_IN_PLACE = com.legend.model.FunctionId.ofAll(DIVIDE_IN_PLACE__NUMBER_1__NUMBER_1, DIVIDE_IN_PLACE__DECIMAL_1__DECIMAL_1__INTEGER_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_SUBSTRING_IN_PLACE = com.legend.model.FunctionId.ofAll(SUBSTRING_IN_PLACE__STRING_1__INTEGER_1, SUBSTRING_IN_PLACE__STRING_1__INTEGER_1__INTEGER_1);

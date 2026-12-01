@@ -100,6 +100,9 @@ public final class EditionRules {
             FunctionId.of(com.legend.builtin.Pure.SUBSTRING_IN_PLACE__STRING_1__INTEGER_1),
             FunctionId.of(com.legend.builtin.Pure.SUBSTRING__STRING_1__INTEGER_1__INTEGER_1),
             FunctionId.of(com.legend.builtin.Pure.SUBSTRING_IN_PLACE__STRING_1__INTEGER_1__INTEGER_1),
+            // SPIKE 4: a function legend-engine writes as the database's own on some databases only
+            FunctionId.of(com.legend.builtin.Pure.TRIM__STRING_1),
+            FunctionId.of(com.legend.builtin.Pure.TRIM_IN_PLACE__STRING_1),
             // SPIKE 2: a check legend-engine writes none for inside a store query
             FunctionId.of(com.legend.builtin.Pure.DIVIDE__NUMBER_1__NUMBER_1),
             FunctionId.of(com.legend.builtin.Pure.DIVIDE_IN_PLACE__NUMBER_1__NUMBER_1),
