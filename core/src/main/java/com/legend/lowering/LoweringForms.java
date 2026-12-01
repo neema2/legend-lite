@@ -20,27 +20,21 @@ import com.legend.sql.SqlSelect;
  * <ul>
  * <li>(a check the plan writes -- {@code raise}, until the edition program's step 3, 2026-11-26: the door's table says
  * which checks its audience writes, by the call's stamp, {@link EditionTable#checks}.)</li>
- * <li>{@link #executeValues}: a serialize's values where legend-engine's cardinality rule could apply -- the root of an
- * engine {@code execute(...)}'s values read (the audit's J3, 2026-11-17) and a serialize in scalar position (the lens
- * audit's L6, 2026-11-18: until then folded unconditionally) -- the product's stays the array, lite's own (the user's
- * ruling of 2026-11-03: "the right clean thing in lite, the backward-compatible thing in compatibility mode");
- * legend-engine's JsonBuilder writes exactly one object bare, the edge folding the wrapped array itself.</li>
+ * <li>(a serialize's values under legend-engine's cardinality rule, exactly one object bare, was {@code executeValues}
+ * here until 2026-12-01: the product answers its array on every door and the edge writes the one object bare in Java
+ * where a test reads the values, step 8's round 2, R1 (a), {@code compat.PrintedSides.oneRootBare}.)</li>
  * <li>{@link #existsJoin} (the edge audit's J19, the user's ruling of 2026-11-17, "Yes to the rule"; register S367): a
  * filter's correlated {@code EXISTS} over a to-many join -- legend-engine's SQL writes its "second exists emission", a
  * join to the distinct keys ({@code ExistsJoinForm}), the edge's forms; the product's form the EXISTS as lowered, the
  * leanest SQL, a dialect that cannot correlate one decomposing it at render (ClickHouse, {@code sql.ExistsJoins}).</li>
+ * <li>(parseDecimal's fixed {@code DECIMAL(5, 2)} was {@code parsedDecimal} here until 2026-12-01: a row of
+ * legend-engine's doors' table since step 8's round 2, R2, {@code NamedRule.TEXT_CAST_TO_DECIMAL_FIVE_TWO}.)</li>
  * <li>(the relational isNumeric was a form here until 2026-11-26: legend-engine's own check on each database is a
  * row of its door's table now, {@code edge.EngineTable}, and the product's one numeric check is the function's own
  * rule.)</li>
  * </ul>
  */
 public interface LoweringForms {
-
-    /** A serialize's values as the product answers them ({@code own}: the object where the graph is to-one, the array
-     *  where it is many -- the product's multiplicity fact): the product's form returns them unchanged; legend-engine's
-     *  writes its JsonBuilder cardinality rule over them, in the edge's own code (the orchestrator's ruling of 2026-11-18,
-     *  L-A.LoweringForms: the product hands the form its own answer and nothing it never uses). */
-    SqlSelect executeValues(SqlSelect own);
 
     /** An object reference's connection segment (the audit's J12, 2026-11-17): the product's names no connection, the
      *  empty text; legend-engine's its H2 test-connection JSON, whatever the database. */

@@ -41,36 +41,6 @@ final class EdgeLoweringForms implements com.legend.lowering.LoweringForms {
         return ENGINE_TEST_CONNECTION;
     }
 
-    /** legend-engine's JsonBuilder cardinality rule (the engine's {@code execute()} contract; the audit's J3,
-     *  2026-11-17): exactly one object bare, zero or several as the array. */
-    @Override
-    public SqlSelect executeValues(SqlSelect own) {
-        // a many graph's array folded to one object bare where it holds one; a to-one graph's object is already bare
-        return oneBare(own);
-    }
-
-    /** legend-engine's JsonBuilder cardinality rule over a wrapped array's values: a singleton the bare object, anything
-     *  else the array (the corpus goldens pin the dynamic unwrap). Moved from lowering.SnapshotEnvelope.fold (the
-     *  orchestrator's ruling on L6, 2026-11-18: a two-form kind holds types only, and the fold is upstream's). */
-    static SqlSelect oneBare(SqlSelect wrapped) {
-        SqlSelect.Projection p = wrapped.projections().get(0);
-        if (!(p.expr() instanceof SqlExpr.JsonArrayAgg ja)) {
-            return wrapped;
-        }
-        SqlExpr count = new com.legend.sql.SqlAgg.Reducer(com.legend.sql.SqlAgg.Fn.COUNT, java.util.List.of(), false,
-                java.util.List.of());
-        SqlExpr sole = new com.legend.sql.SqlAgg.Reducer(com.legend.sql.SqlAgg.Fn.MIN, java.util.List.of(ja.value()),
-                false, java.util.List.of());
-        SqlExpr chosen = new SqlExpr.Case(java.util.List.of(new SqlExpr.Case.When(new SqlExpr.Call(
-                com.legend.sql.SqlFn.EQUAL, java.util.List.of(count, new SqlExpr.IntLit(1))), sole)), ja,
-                SqlExpr.Reason.CARRIER);
-        return wrapped.withProjections(java.util.List.of(new SqlSelect.Projection(chosen, "result",
-                new com.legend.sql.OutputCol("result", com.legend.sql.SqlType.Scalar.VARCHAR, false))));
-    }
-
-
-
-
     /** legend-engine's parser's one tolerance (Json.parseOne lenient: corpus goldens with a missing comma between array
      *  object elements, testSubTypeAtRootLevelWithInheritanceMapping's expected text): {@code '}{'} reads as
      *  {@code '},{'} before the strict JSON cast (the audit's J2, moved from the product's lowering). */

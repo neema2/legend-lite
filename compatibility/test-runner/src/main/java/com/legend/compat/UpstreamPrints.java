@@ -729,7 +729,8 @@ public final class UpstreamPrints {
         PrintedRelations.Side ps = second.print();
         if (pf != null && ps != null && pf.written() == null && ps.written() == null && pf.form() == ps.form()
                 && pf.form() != PureRelationTextWriter.Form.ROW_TEXTS
-                && pf.form() != PureRelationTextWriter.Form.ENGINE_RESULT && pf.tail().isEmpty() && ps.tail().isEmpty()
+                && pf.form() != PureRelationTextWriter.Form.ENGINE_RESULT
+                && pf.form() != PureRelationTextWriter.Form.GRAPH_VALUES && pf.tail().isEmpty() && ps.tail().isEmpty()
                 && readable(pf.relation(), first.scope()) && readable(ps.relation(), second.scope())
                 && (incidental(pf, first.scope()) || incidental(ps, second.scope()))) {
             // the side reached through the later let first: binding an operand of its own before a let moves the
@@ -756,6 +757,8 @@ public final class UpstreamPrints {
                     // legend-engine's result JSON as the walk lists it
                     || p.form() == PureRelationTextWriter.Form.ROW_TEXTS
                     || p.form() == PureRelationTextWriter.Form.ENGINE_RESULT
+                    // (and a serialize's values, a JSON text the judge compares as JSON)
+                    || p.form() == PureRelationTextWriter.Form.GRAPH_VALUES
                     // lines are cut from a text: a tail that holds a step other than a replace is left as written
                     || !p.tail().stream().allMatch(t -> t instanceof PrintTail.Replace)) {
                 continue;

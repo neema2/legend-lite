@@ -35,7 +35,7 @@ public final class Lowered {
     }
 
     /** {@link #lower(TypedQuery, String, boolean)} planned under {@code style} (the audit's J3, 2026-11-17: a root's
-     *  form is the style's, {@code LoweringForms#executeValues}). */
+     *  form is the style's, {@code the edge's print, compat.PrintedSides.oneRootBare, since step 8's round 2, R1 (a)}). */
     public static Compiler.LoweredQuery lower(TypedQuery query, String runtime, boolean streaming,
             com.legend.database.PlanStyle style) {
         QueryDoor.refuseRawSql(query);

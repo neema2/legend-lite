@@ -151,4 +151,17 @@ class PrintedSidesTest {
                     answers.toString());
         }
     }
+
+    /** A serialize's values as legend-engine's JsonBuilder writes them (step 8's round 2, R1 (a)): one root bare, cut
+     *  from the database's array as written (no number spelled again); none or several the array; an object as is. */
+    @Test
+    void aSerializesValuesWriteOneRootBare_cutAsTheDatabaseWroteIt() {
+        assertEquals("{\"a\":1.50,\"b\":[1,2]}", PrintedSides.oneRootBare("[{\"a\":1.50,\"b\":[1,2]}]"));
+        assertEquals("{\"a\":1}", PrintedSides.oneRootBare(" [ {\"a\":1} ] "));
+        assertEquals("[{\"a\":1},{\"a\":2}]", PrintedSides.oneRootBare("[{\"a\":1},{\"a\":2}]"));
+        assertEquals("[]", PrintedSides.oneRootBare("[]"));
+        assertEquals("{\"a\":[1]}", PrintedSides.oneRootBare("{\"a\":[1]}"));
+        assertEquals("{\"builder\":{\"_type\":\"json\"},\"values\":{\"a\":1}}",
+                PrintedSides.jsonBuilder(List.of(column("result")), List.of(List.of("[{\"a\":1}]"))));
+    }
 }

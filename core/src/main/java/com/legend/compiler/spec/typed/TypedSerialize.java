@@ -21,7 +21,7 @@ import java.util.Optional;
  *               {@code TypedTableReference#accessor}; until then a field named
  *               for legend-engine's rule). Set by the result-envelope splice
  *               alone; the resolver carries it to its graph. How such a root is
- *               presented is the plan style's ({@code LoweringForms#executeValues}):
+ *               presented is the plan style's ({@code the edge's print, compat.PrintedSides.oneRootBare, since step 8's round 2, R1 (a)}):
  *               lite's array in the product, legend-engine's one-object fold at
  *               the edge.
  */

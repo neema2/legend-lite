@@ -44,7 +44,7 @@ import java.util.List;
  *                  {@link TypedSerialize#readThroughExecuteValues} by the
  *                  resolver: this graph is the values of an {@code execute(...)}
  *                  call; its root's presentation is the plan style's
- *                  ({@code LoweringForms#executeValues})
+ *                  ({@code the edge's print, compat.PrintedSides.oneRootBare, since step 8's round 2, R1 (a)})
  */
 public record TypedSerializeGraph(TypedSpec source, String rowVar,
                                   List<TypedFuncCol> leaves, List<Child> nested,

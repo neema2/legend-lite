@@ -224,14 +224,17 @@ public final class PrintedRelations {
             Side printed = side(list, true, lets);
             return printed != null && printed.answers().equals(PrintTail.STRINGS) && !printed.sorted()
                     && printed.written() == null && printed.form() != PureRelationTextWriter.Form.ENGINE_RESULT
+                    && printed.form() != PureRelationTextWriter.Form.GRAPH_VALUES
                     ? new Side(printed.relation(), printed.form(), printed.tail(), null, printed.row(),
                             printed.rowsJoinedBy(), true, List.of(), null) : null;
         }
         Printed printed = printed(PrintTail.beneath(e, tail), values, lets);
         if (printed == null || (printed.form() == PureRelationTextWriter.Form.ROW_TEXTS
                 && printed.rowsJoinedBy() == null && !tail.isEmpty())
-                // (a JSON walk ends the print: the closed list's string functions are not read after it)
-                || (printed.form() == PureRelationTextWriter.Form.ENGINE_RESULT && !tail.isEmpty())) {
+                // (a JSON walk ends the print: the closed list's string functions are not read after it; nor after a
+                // serialize's values, a JSON text the test compares whole)
+                || ((printed.form() == PureRelationTextWriter.Form.ENGINE_RESULT
+                        || printed.form() == PureRelationTextWriter.Form.GRAPH_VALUES) && !tail.isEmpty())) {
             // (the rows' texts that nothing joins are a list: no string function reads one)
             return null;
         }
@@ -271,7 +274,8 @@ public final class PrintedRelations {
             return null;
         }
         if (side.answers().equals(PrintTail.STRINGS) || side.form() == PureRelationTextWriter.Form.ROW_TEXTS
-                || side.form() == PureRelationTextWriter.Form.ENGINE_RESULT) {
+                || side.form() == PureRelationTextWriter.Form.ENGINE_RESULT
+                || side.form() == PureRelationTextWriter.Form.GRAPH_VALUES) {
             // a tail that ends in split answers a list: a query's door answers one value from the text, and no
             // recorded query ends so; a test body's side is the place a list is judged (UpstreamPrints). And a row's
             // text, and legend-engine's result JSON, are a test body's side's alone: no recorded query ends in one
@@ -676,7 +680,7 @@ public final class PrintedRelations {
 
     /** {@code e} as a print the printer writes, or null: a relation's, or with {@code values} the {@code toString}
      *  of a Float (its {@code toRepresentation} too, the same text), of a Decimal (G5, 2026-11-30) or of a DateTime
-     *  that is no literal. Only a relation whose columns the compiler knows is lifted
+     *  (a literal's written at the door, R1 (c), 2026-12-01). Only a relation whose columns the compiler knows is lifted
      *  ({@link #knownColumns}); the lowering's own special shapes stay the run's. */
     private static @com.legend.base.Nullable Printed printed(TypedSpec e, boolean values, List<TypedSpec> lets) {
         if (values && rowTextsOrJoined(e) instanceof Printed rows) {
@@ -684,6 +688,11 @@ public final class PrintedRelations {
         }
         if (values && engineResult(e, lets) instanceof Printed json) {
             return json;
+        }
+        if (values && graphValues(e)) {
+            // the values of an execute(...) of a serialize: legend-engine's JsonBuilder writes one root bare, which the
+            // edge writes in Java from the product's array (R1 (a) of step 8's round 2)
+            return new Printed(e, PureRelationTextWriter.Form.GRAPH_VALUES);
         }
         if (e instanceof TypedNativeCall c) {
             String name = c.callee().qualifiedName();
@@ -732,6 +741,15 @@ public final class PrintedRelations {
                 // [a, b]->at(0) are each the literal there: probed 2026-11-26, the outside audit of slices 3 and 4),
                 // and the lowering then writes the literal's written text, which is legend-pure's own
                 if (type == com.legend.compiler.element.type.Type.Primitive.DATE_TIME) {
+                    // a LITERAL's print is a fact of the program, as a Float's is: legend-pure's text of the literal,
+                    // its written text (the parser already shifted a zone-carrying literal to GMT) and +0000, written
+                    // here from the typed literal where it stands, through the let it is bound to or picked from a
+                    // spelled list (step 8's round 2, R1 (c), 2026-12-01: until then the constant the lowering wrote in
+                    // SQL, edge.EdgeDateTimeTexts, the two-door proof's form:DateTimeTexts)
+                    if (picked(operand, lets) instanceof com.legend.compiler.spec.typed.TypedCDate date) {
+                        return new Printed(operand, PureRelationTextWriter.Form.VALUE,
+                                date.value().canonicalText() + "+0000");
+                    }
                     TypedSpec bound = com.legend.compiler.spec.typed.Lets.bound(operand, lets);
                     if ((bound instanceof TypedNativeCall || bound instanceof com.legend.compiler.spec.typed.TypedCast)
                             && !mayBeASpelledDate(bound, lets, java.util.Collections.newSetFromMap(
@@ -785,6 +803,18 @@ public final class PrintedRelations {
             }
         }
         return null;
+    }
+
+    /** Whether {@code e} is the values of an {@code execute(...)} whose query is a {@code serialize}: the serialize the
+     *  splice marked read through them ({@code ResultEnvelopeSplice.readThroughExecuteValues}, the one place the fact
+     *  is set), under its {@code from()} envelopes. Read where it stands (the door's caller reads a variable through
+     *  the let it is bound to). */
+    private static boolean graphValues(TypedSpec e) {
+        TypedSpec chain = e;
+        while (chain instanceof com.legend.compiler.spec.typed.TypedFrom f) {
+            chain = f.source();
+        }
+        return chain instanceof com.legend.compiler.spec.typed.TypedSerialize s && s.readThroughExecuteValues();
     }
 
     // ---- LEGEND-ENGINE'S RESULT JSON READ BY A WALK (the edition program's step 8, part B's B8, 2026-11-30;

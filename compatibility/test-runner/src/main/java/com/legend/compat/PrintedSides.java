@@ -106,7 +106,30 @@ public final class PrintedSides {
             throw new IllegalStateException("a serialized root's answer is its one text; the side holds " + rows.size()
                     + " row(s) of " + columns.size() + " column(s)");
         }
-        return "{\"builder\":{\"_type\":\"json\"},\"values\":" + text + "}";
+        return "{\"builder\":{\"_type\":\"json\"},\"values\":" + oneRootBare(text) + "}";
+    }
+
+    /** A serialize's values as legend-engine's JsonBuilder writes them (step 8's round 2, R1 (a), 2026-12-01: until
+     *  then a CASE over the count composed in SQL, the edge's form {@code LoweringForms.executeValues}): exactly one
+     *  root bare, none or several the array. {@code text} is the product's array, the database's text; the one root
+     *  is cut from it as the database wrote it, so no value is spelled again here. A text that is no array (a to-one
+     *  graph's object, already bare) is as written. */
+    static String oneRootBare(String text) {
+        String t = text.strip();
+        if (!t.startsWith("[") || !t.endsWith("]")
+                || !(com.legend.json.Json.parse(t) instanceof com.legend.json.Json.Arr a) || a.items().size() != 1) {
+            return text;
+        }
+        return t.substring(1, t.length() - 1).strip();
+    }
+
+    /** The side's one text, a serialize's values ({@link PureRelationTextWriter.Form#GRAPH_VALUES}). */
+    private static String graphValues(List<ExecutionPlan.Column> columns, List<List<Object>> rows) {
+        if (columns.size() != 1 || rows.size() != 1 || !(rows.get(0).get(0) instanceof String text)) {
+            throw new IllegalStateException("a serialize's values are its one text; the side holds " + rows.size()
+                    + " row(s) of " + columns.size() + " column(s)");
+        }
+        return oneRootBare(text);
     }
 
     /** legend-engine's result JSON of a relation's {@code rows}, as far as a walk that reads its {@code result} sees
@@ -212,6 +235,9 @@ public final class PrintedSides {
             List<Object> answers = JsonWalk.applied(document, print.walk());
             return JsonWalk.answers(print.walk()) == JsonWalk.Answers.MANY ? answers : answers.get(0);
         }
+        if (form == PureRelationTextWriter.Form.GRAPH_VALUES) {
+            return graphValues(columns, rows);
+        }
         List<String> rowTexts = form != PureRelationTextWriter.Form.ROW_TEXTS ? List.of()
                 : ties == null ? PureRelationText.rowTexts(columns, rows, row)
                 : tiesAsTheGolden(PureRelationText.rowTexts(columns, rows, row), runs(columns, rows, ties.keys()), ties,
@@ -233,7 +259,8 @@ public final class PrintedSides {
                 }
                 yield PureValueText.value(rows.get(0).get(0), columns.get(0));
             }
-            case ENGINE_RESULT -> throw new IllegalStateException("not reached: a JSON walk's answer is returned above");
+            case ENGINE_RESULT, GRAPH_VALUES -> throw new IllegalStateException(
+                    "not reached: a JSON walk's answer and a serialize's values are returned above");
         };
         Object answer = PrintTail.applied(text, tail);
         if (!lines) {

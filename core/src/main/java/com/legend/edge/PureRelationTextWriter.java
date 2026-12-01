@@ -46,7 +46,13 @@ public final class PureRelationTextWriter implements ResultSink {
         /** legend-engine's result JSON of a query ({@code meta::legend::executeLegendQuery}) read by a walk of
          *  legend-pure's JSON functions (the edition program's step 8, part B's B8, 2026-11-30): a test body's side
          *  alone ({@link PrintedSides}, {@link JsonWalk}), never a query's answer -- this writer refuses it. */
-        ENGINE_RESULT
+        ENGINE_RESULT,
+        /** the values of an {@code execute(...)} whose query is a {@code serialize}, as legend-engine's JsonBuilder
+         *  writes them: exactly one object bare, none or several the array (step 8's round 2, R1 (a), 2026-12-01: until
+         *  then a CASE over the count composed in SQL, the edge's form {@code LoweringForms.executeValues}). The product
+         *  answers the array; the edge writes the one root bare in Java ({@code compat.PrintedSides}). A test body's
+         *  side alone, never a query's answer -- this writer refuses it. */
+        GRAPH_VALUES
     }
 
     private final Form form;
@@ -111,7 +117,7 @@ public final class PureRelationTextWriter implements ResultSink {
             case VALUE -> one(cols);
             case ROW_TEXTS -> throw new IllegalStateException("a row's text is printed for a test body's side alone"
                     + " (compat.PrintedSides); no query's answer is one");
-            case ENGINE_RESULT -> throw new IllegalStateException("a walk over legend-engine's result JSON is printed"
+            case ENGINE_RESULT, GRAPH_VALUES -> throw new IllegalStateException("a walk over legend-engine's result JSON is printed"
                     + " for a test body's side alone (compat.PrintedSides); no query's answer is one");
         };
         receiver.accept(text);

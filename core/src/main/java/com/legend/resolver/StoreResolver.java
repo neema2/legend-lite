@@ -1695,7 +1695,7 @@ public final class StoreResolver {
     /** A serialize read as an {@code execute(...)}'s values
      * ({@code TypedSerialize.readThroughExecuteValues}, what the program wrote)
      * resolves to a graph carrying the same fact; its root's presentation is the
-     * plan style's (LoweringForms#executeValues). A serialize terminal always
+     * plan style's (the edge's print, compat.PrintedSides.oneRootBare, since step 8's round 2, R1 (a)). A serialize terminal always
      * resolves to its graph; anything else is a resolver bug, loud (Invariant 4:
      * the fact is never dropped silently). */
     private static TypedSpec readThroughExecuteValues(TypedSpec top, TypedSpec resolved) {

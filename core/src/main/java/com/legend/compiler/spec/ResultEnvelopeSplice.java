@@ -656,7 +656,7 @@ public final class ResultEnvelopeSplice {
      * (the chain's root under its from() envelopes): the serialize carries what
      * the program wrote, {@code TypedSerialize.readThroughExecuteValues} (train
      * 17 item 1, 2026-11-18: a fact, the product's; its presentation is the plan
-     * style's, LoweringForms#executeValues). This splice is the ONE place it is
+     * style's, the edge's print, compat.PrintedSides.oneRootBare, since step 8's round 2, R1 (a)). This splice is the ONE place it is
      * set. Any other chain stands as it is (the same instance). */
     private static TypedSpec readThroughExecuteValues(TypedSpec chain) {
         if (chain instanceof TypedFrom fr) {

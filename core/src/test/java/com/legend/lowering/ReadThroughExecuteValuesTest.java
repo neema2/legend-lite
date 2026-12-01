@@ -58,7 +58,7 @@ class ReadThroughExecuteValuesTest {
             + "->serialize(#{s::Item{id, name}}#)";
 
     @Test
-    void aGraphReadAsAnExecutesValuesFoldsAtTheEdge_liteKeepsTheArray() {
+    void aGraphReadAsAnExecutesValuesIsTheArrayAtEveryDoor_theEdgeFoldsInJava() {
         ModelContext ctx = Compiler.compileModel(MODEL);
         TypedQuery q = Compiler.query(ctx, GRAPH);
         TypedSpec chain = q.body().get(q.body().size() - 1);
@@ -83,9 +83,11 @@ class ReadThroughExecuteValuesTest {
         TypedSpec edgeSpliced = valuesRead(edge.body().get(edge.body().size() - 1));
         Compiler.LoweredQuery compat = com.legend.planner.Lowered.lower(edge.withBody(List.of(edgeSpliced)), "s::RT",
                 false, com.legend.edge.PureText.UPSTREAM);
+        // (step 8's round 2, R1 (a), 2026-12-01: the door's root is lite's array too; legend-engine's one object bare
+        // is written in Java at the edge where a test reads the values, compat.PrintedSides.oneRootBare)
         SqlExpr folded = top(compat.plan());
-        assertInstanceOf(SqlExpr.Case.class, folded);
-        assertTrue(foldOverTheArray(folded), "the singleton fold over the array aggregate");
+        assertInstanceOf(SqlExpr.JsonArrayAgg.class, folded, "the door's root is lite's array: no fold in SQL");
+        assertFalse(foldOverTheArray(folded), "no singleton fold over the array aggregate");
 
         // the streaming root (one object per row) never folds
         SqlExpr streamed = top(com.legend.planner.Lowered.lower(edge.withBody(List.of(edgeSpliced)), "s::RT", true,
@@ -112,7 +114,9 @@ class ReadThroughExecuteValuesTest {
         assertInstanceOf(SqlExpr.JsonArrayAgg.class, direct, "the direct serialize keeps the array at the edge");
         SqlExpr values = top(com.legend.planner.Lowered.lower(q.withBody(List.of(spliced)), "s::RT", false,
                 com.legend.edge.PureText.UPSTREAM).plan());
-        assertTrue(foldOverTheArray(values), "the values read folds at the edge");
+        assertFalse(foldOverTheArray(values), "the values read is lite's array at the edge too (R1 (a): the fold is"
+                + " the edge's Java)");
+        assertInstanceOf(SqlExpr.JsonArrayAgg.class, values);
     }
 
     @Test
@@ -191,7 +195,7 @@ class ReadThroughExecuteValuesTest {
         }
     }
 
-    /** The edge's singleton fold (edge.EdgeLoweringForms.oneBare): a choice whose otherwise is the rows' array aggregate
+    /** The edge's singleton fold as it was written in SQL until 2026-12-01 (edge.EdgeLoweringForms.oneBare): a choice whose otherwise is the rows' array aggregate
      *  (SnapshotEnvelope.foldedAggregate until 2026-11-18, L-A.foldedAggregate: the product reads no edge shape). */
     private static boolean foldOverTheArray(SqlExpr e) {
         return e instanceof SqlExpr.Case c && c.otherwise() instanceof SqlExpr.JsonArrayAgg;
