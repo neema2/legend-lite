@@ -1,5 +1,5 @@
 # DoorParity's pins (A10 of step 8): the counts, then each EXPLAINED body with what explains it and each held body (FEWER, STAMPS, UNEXPLAINED, OBSERVER_MOVED) with the parts that account for it; the refusals' counts are ceilings
-# 2026-12-01: A10's pins re-measured after the independent audit's fixes (the whole plan compared but its appeal fields and the lane's session settings, the edition rule in no order, FEWER and STAMPS held with their parts, the refusals' ceilings)
+# 2026-12-01: A10's pins measured on step 9's tree (claude/step8-part-b-s9 eaddf9ded merged into claude/step8-a10), the corpus's door in the harness's style (HarnessText.ENGINE_TESTS) as its runner plans it
 #bodies=2613	IDENTICAL=528	FEWER=0	EXPLAINED=15	STAMPS=10	UNEXPLAINED=1041	DOOR_REFUSES=335	PRODUCT_REFUSES=684	OBSERVER_MOVED=0
 meta::external::store::relational::modelJoins::test::testJoinWithConstantDate	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
 meta::external::store::relational::modelJoins::test::testJoinWithConstantDouble	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
