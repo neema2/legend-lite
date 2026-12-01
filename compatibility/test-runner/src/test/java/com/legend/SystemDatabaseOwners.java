@@ -57,6 +57,10 @@ final class SystemDatabaseOwners {
             // reading of a file or a payload, as ConnectorsTest compares their connectors
             // path moved 2026-11-30 (step 9: the edge's tests that run a test body went to compatibility/test-runner); no count moved
             "compatibility/test-runner/src/test/java/com/legend/integration/DataDeliveryMatrixTest.java",
+            // 2026-12-01, A10 of step 8 (the comparison's canaries, the independent audit's S7): a door with a planted
+            // dialect leak, which subclasses one database's dialect (DuckDB's) to plant it, by design (the core's row
+            // until round 1's final audit, B1, the same day, moved here with the file)
+            "compatibility/test-runner/src/test/java/com/legend/doorparitycanary/DoorParityCanaryTest.java",
             // 2026-11-12 (phase D's D1.0, the spelling hook): the edge's dialect registry's test, which compares every
             // database's spellings by design
             "compatibility/test-runner/src/test/java/com/legend/integration/EdgeSpellingHookTest.java",

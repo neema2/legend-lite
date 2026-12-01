@@ -15,14 +15,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * THE PROOF THAT THE CORPUS'S DOOR WRITES NO PRESENTATION SQL (A10 of step 8, part B, round 1; {@link DoorParity}):
+ * THE CORPUS'S DOOR-VERSUS-PRODUCT PLAN COMPARISON (A10 of step 8, part B, round 1; {@link DoorParity}): every
+ * door-versus-product plan difference attributed to a named part of the door's style and pinned. The corpus's door is
+ * legend-engine's tests' style, not legend-pure's; 926 bodies on DuckDB (1019 on H2) are refused and not compared.
  * every corpus body, as the corpus's runner admits it ({@code UpstreamPrints.marked(UpstreamTestBodies.admitted(...))},
  * as {@link LeanSqlCorpusTest} plans it, G11), planned with no database in its door's style
  * ({@code HarnessText.ENGINE_TESTS}, as the corpus's runner plans it: legend-engine's own tests' edition, the corpus's door) and in the product's, under
- * the host judge both. The bodies whose two plans differ where no row of the door's table explains it are pinned in
- * {@code rcorpus/door-parity-<lane>.tsv} ({@link DoorParityPins}): a new one fails, and so does one that went away
- * (re-pin with {@code bazel run //spec:update_door_parity_corpus_<lane>}, the unexplained list read and dated in the
- * commit). The other verdicts' counts are recorded in the file, not held.
+ * the host judge both. The bodies whose two plans differ where the door's edition does not explain it are pinned with
+ * their parts in {@code rcorpus/door-parity-<lane>.tsv} ({@link DoorParityPins}): a new one fails, and so does one that
+ * went away (re-pin with {@code bazel run //spec:update_door_parity_corpus_<lane> -- '<the date and the reason>'}, the
+ * list read). The refusals' counts are held exactly; the other verdicts' counts are recorded.
  */
 @Tag("heavy")
 class DoorParityCorpusTest {
@@ -74,7 +76,7 @@ class DoorParityCorpusTest {
     }
 
     @Test
-    void theCorpusDoorWritesNoSqlItsRowsDoNotName() throws Exception {
+    void everyDoorVersusProductPlanDifferenceIsAttributedAndPinned() throws Exception {
         DoorParityPins.hold(measure(), DoorParityCorpusTest.class.getResourceAsStream(
                 "/rcorpus/door-parity-" + MinimalCorpus.BACKEND.type().name().toLowerCase(java.util.Locale.ROOT)
                         + ".tsv"), pins(), "bazel run //spec:update_door_parity_corpus_<lane> -- '<the date and the reason>'");
