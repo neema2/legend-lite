@@ -200,6 +200,19 @@ Every landing step reports these numbers first, before and after. The guard that
      values the program does not show (a table's cell, which legend-engine's corpus holds equal to the enumeration) is
      read as before.
 
+24. **Lite will depend on legend-engine projects: keep that door open** (the user, 2026-12-02: "Eventually we want lite
+   to be able to depend on engine projects so let's make sure we don't close the door to that"). What already holds it
+   open: meaning follows the code, per function body (P4: a lite query calling a legend-engine library's function runs
+   that body in `engine`, its own code in `lite`, each placed by the program's shape, P10 -- `EditionMixingTest`); format
+   follows the door; legend-engine's edition rows ship in the product's server artifact, not only in the test machinery.
+   What would close it, and so may not survive the program: anything after the type-checker keyed on the door rather
+   than the code (`PlanStyle`, L9; P10's two transitional door facts, L4 and L5) -- the finish line already counts them.
+   What the program adds for it: (a) the open question of where a project declares its edition (section 6) is answered
+   so that a dependency carries its own edition AND its own grammar (legend-engine's projects are written in legend-engine's
+   grammar; item 9 made the grammar a door input, which for a dependency is the dependency's project, never the door that
+   admits the query); (b) L10's mixed case is a real one: a lite project depending on a legend-engine project whose
+   source is in legend-engine's grammar, called from a lite query and from a lite test.
+
 ## 3. What is proven (branch `claude/edition-proof-z7trsb`, draft PR #147 for CI)
 
 | Kind | Proof |
@@ -231,7 +244,7 @@ rows it deletes, the numbers before and after, and the guard pins it moves (each
 | L7 | **Formats to the doors' presenters.** Trace cell, graph keys, plan texts (to the harness), test-data printing, activities, routing, spans, error and store words, cell texts, writer hooks, `executeValues`, object-reference connection. And C07a, each door's admission list as a door input with its guard (section 2 item 15). | C05, C06, C07b, C12c, C12d, C13, C14, C15, C24, C29b, C34, C35, C38, C39 | the style's two-form kinds and facets |
 | L8 | **The harness behind one setting naming the door.** The engine-text assert arm, the run hook, the plan's compatibility extensions, the ledger recorder, the test audience, the corpus's configuration; the judge's choice loses its link to the style. | C09, C26 (link), C27, C28, C30, C31, C40, H01-H05 | `test.Audience`, the identity checks on styles, the four harness properties |
 | L9 | **`PlanStyle` deleted,** and the planner's `Edition` with its interim check. First, its own slice: C04, legend-engine's raw H2 SQL translated as the corpus door's input, the harness's own dialects deleted (section 2 item 19). | C01, C16a | `PlanStyle`, `planner.Edition` |
-| L10 | **The matrix test:** every edition row in every edition, and a mixed case (a lite query calling a legend-engine library). Section 1's targets met; the census re-run from the code reads them. | all | - |
+| L10 | **The matrix test:** every edition row in every edition, and a mixed case (a lite project depending on a legend-engine project, its source in legend-engine's grammar, called from a lite query and a lite test: item 24). Section 1's targets met; the census re-run from the code reads them. | all | - |
 
 **The order, amended 2026-12-02 by L8's dependency read** (a read-only review of `main`'s code, recorded here): L8
 needs nothing from L2-L7, so it comes right after L1 (L7 is easier after it: the plan texts it hands to the harness
