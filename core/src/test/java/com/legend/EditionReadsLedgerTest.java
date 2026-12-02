@@ -103,7 +103,9 @@ class EditionReadsLedgerTest {
      *  Edition.setting and CrossTypeRule.comparing, 2; the compiler's LiteCrossTypeRule.INSTANCE and AS_WRITTEN, 5), and
      *  the 11 calls of the door's helpers (EngineComparisons.query and asTheDatabases), counted while those classes were
      *  settings themselves; come, a door naming its code's edition (Edition.LITE, PURE or ENGINE, 12) and the planner's
-     *  check of the style's edition (Edition.typedIn, 1). 101 kinds. */
+     *  check of the style's edition (Edition.typedIn, 1). 101 kinds. 140 -> 231 call sites, 102 -> 168 kinds, L1 (2026-12-02,
+     *  the one-edition finish line): the carriers widened to every mechanism of the code census, nothing moved but the
+     *  count. */
     private static final Map<String, Integer> CORE_READS = Map.ofEntries(
             // the doors at the core's front: the compiler's entries and the typed query
             Map.entry("Compiler -> compiler.spec.edition.Edition.LITE", 4),
@@ -214,7 +216,77 @@ class EditionReadsLedgerTest {
             Map.entry("lowering.TaggedLists -> lowering.ListTexts.mixedList", 1),
             // the dialects
             Map.entry("sql.dialect.H2 -> sql.dialect.DatabaseSettingsForm.required", 1),
-            Map.entry("sql.dialect.H2 -> sql.dialect.ProductDatabaseSettings.INSTANCE", 1));
+            Map.entry("sql.dialect.H2 -> sql.dialect.ProductDatabaseSettings.INSTANCE", 1),
+            // L1 (2026-12-02, the one-edition program's finish line): the census's other mechanisms counted -- the
+            // rules the edition's table names (C18, NamedRule: its switch reads an ordinal per arm), the outside-any-store
+            // stamp (C19), the writer hooks only the edge's writers use (C35), the harness's raw-SQL hook (C04): 66
+            // kinds, 91 call sites
+            Map.entry("edge.EmptyCellTexts -> lowering.NamedRule.EMPTY_CELL_TEXT_AS_TDS_NULL", 1),
+            Map.entry("edge.EngineAnswers -> result.ResultSink.execution", 2),
+            Map.entry("edge.EngineAnswers -> result.ResultSink.planned", 1),
+            Map.entry("edge.EngineTable -> compiler.spec.typed.TypedNativeCall.outsideStore", 3),
+            Map.entry("edge.EngineTable -> lowering.NamedRule.CAST_TO_BARE_DECIMAL", 1),
+            Map.entry("edge.EngineTable -> lowering.NamedRule.DATE_DIFF_AS_GIVEN", 1),
+            Map.entry("edge.EngineTable -> lowering.NamedRule.DATE_TIME_TEXT_BY_CAST", 1),
+            Map.entry("edge.EngineTable -> lowering.NamedRule.EXTREME_OF_TWO_IN_THE_DATABASES_TYPE", 1),
+            Map.entry("edge.EngineTable -> lowering.NamedRule.FLOAT_TEXT_BY_CAST", 1),
+            Map.entry("edge.EngineTable -> lowering.NamedRule.FLOAT_TEXT_BY_CAST_OF_A_DOUBLE", 1),
+            Map.entry("edge.EngineTable -> lowering.NamedRule.ROUND_AS_GIVEN", 1),
+            Map.entry("edge.EngineTable -> lowering.NamedRule.SPLIT_PART_AS_GIVEN", 1),
+            Map.entry("edge.EngineTable -> lowering.NamedRule.SQL_POSITION", 1),
+            Map.entry("edge.EngineTable -> lowering.NamedRule.SUBSTRING_AS_GIVEN", 1),
+            Map.entry("edge.EngineTable -> lowering.NamedRule.SUBSTR_AS_GIVEN", 2),
+            Map.entry("edge.EngineTable -> lowering.NamedRule.TEXT_CAST_TO_FLOAT", 1),
+            Map.entry("edge.EngineTable -> lowering.NamedRule.TEXT_CAST_TO_INTEGER", 1),
+            Map.entry("edge.EngineTable -> lowering.NamedRule.TEXT_HAS_NO_CASED_LETTER", 1),
+            Map.entry("edge.EngineTable -> lowering.NamedRule.TEXT_IS_PLAIN_DECIMAL", 1),
+            Map.entry("edge.EngineTable -> lowering.NamedRule.TRIM_AS_GIVEN", 1),
+            Map.entry("edge.EngineTable -> lowering.NamedRule.TRUST_ONE", 1),
+            Map.entry("edge.PrintedRelations -> result.ResultSink.execution", 1),
+            Map.entry("edge.PrintedRelations -> result.ResultSink.needsAPlan", 1),
+            Map.entry("edge.PrintedRelations -> result.ResultSink.planned", 1),
+            Map.entry("edge.UpstreamTies -> lowering.NamedRule.EXTREME_KEEPS_THE_FOLDS_TIE", 1),
+            Map.entry("edge.UpstreamTies -> lowering.NamedRule.SORT_TIES_AS_WRITTEN", 1),
+            Map.entry("exec.PlanRunner -> result.ResultSink.execution", 1),
+            Map.entry("exec.ProgramRunner -> result.ResultSink.execution", 1),
+            Map.entry("exec.ProgramRunner -> result.ResultSink.needsAPlan", 1),
+            Map.entry("exec.ProgramRunner -> result.ResultSink.planned", 1),
+            Map.entry("lowering.DateShifts -> compiler.spec.typed.TypedNativeCall.outsideStore", 1),
+            Map.entry("lowering.Lowerer -> compiler.spec.typed.TypedNativeCall.outsideStore", 1),
+            Map.entry("lowering.NamedRules -> lowering.NamedRule.CAST_TO_BARE_DECIMAL", 1),
+            Map.entry("lowering.NamedRules -> lowering.NamedRule.DATE_DIFF_AS_GIVEN", 1),
+            Map.entry("lowering.NamedRules -> lowering.NamedRule.DATE_TIME_TEXT_BY_CAST", 1),
+            Map.entry("lowering.NamedRules -> lowering.NamedRule.EMPTY_CELL_TEXT_AS_TDS_NULL", 1),
+            Map.entry("lowering.NamedRules -> lowering.NamedRule.EXTREME_KEEPS_THE_FOLDS_TIE", 1),
+            Map.entry("lowering.NamedRules -> lowering.NamedRule.EXTREME_OF_TWO_IN_THE_DATABASES_TYPE", 1),
+            Map.entry("lowering.NamedRules -> lowering.NamedRule.FLOAT_TEXT_BY_CAST", 1),
+            Map.entry("lowering.NamedRules -> lowering.NamedRule.FLOAT_TEXT_BY_CAST_OF_A_DOUBLE", 1),
+            Map.entry("lowering.NamedRules -> lowering.NamedRule.ROUND_AS_GIVEN", 1),
+            Map.entry("lowering.NamedRules -> lowering.NamedRule.SORT_TIES_AS_WRITTEN", 1),
+            Map.entry("lowering.NamedRules -> lowering.NamedRule.SPLIT_PART_AS_GIVEN", 1),
+            Map.entry("lowering.NamedRules -> lowering.NamedRule.SQL_POSITION", 1),
+            Map.entry("lowering.NamedRules -> lowering.NamedRule.SUBSTRING_AS_GIVEN", 1),
+            Map.entry("lowering.NamedRules -> lowering.NamedRule.SUBSTR_AS_GIVEN", 1),
+            Map.entry("lowering.NamedRules -> lowering.NamedRule.TEXT_CAST_TO_FLOAT", 1),
+            Map.entry("lowering.NamedRules -> lowering.NamedRule.TEXT_CAST_TO_INTEGER", 1),
+            Map.entry("lowering.NamedRules -> lowering.NamedRule.TEXT_HAS_NO_CASED_LETTER", 1),
+            Map.entry("lowering.NamedRules -> lowering.NamedRule.TEXT_IS_PLAIN_DECIMAL", 1),
+            Map.entry("lowering.NamedRules -> lowering.NamedRule.TRIM_AS_GIVEN", 1),
+            Map.entry("lowering.NamedRules -> lowering.NamedRule.TRUST_ONE", 1),
+            Map.entry("lowering.NamedRules -> lowering.NamedRule.ordinal", 21),
+            Map.entry("lowering.NamedRules -> lowering.NamedRule.values", 1),
+            Map.entry("resolver.ChainNormalizer -> compiler.spec.typed.TypedNativeCall.outsideStore", 2),
+            Map.entry("resolver.ClassSources -> compiler.spec.typed.TypedNativeCall.stampedOutsideStore", 1),
+            Map.entry("resolver.DriverPkAppend -> compiler.spec.typed.TypedNativeCall.outsideStore", 1),
+            Map.entry("resolver.GraphEmission -> compiler.spec.typed.TypedNativeCall.outsideStore", 1),
+            Map.entry("resolver.StackBuilder -> compiler.spec.typed.TypedNativeCall.outsideStore", 1),
+            Map.entry("resolver.SubQueryLift -> compiler.spec.typed.TypedNativeCall.outsideStore", 1),
+            Map.entry("resolver.Substitution -> compiler.spec.typed.TypedNativeCall.outsideStore", 1),
+            Map.entry("resolver.SyntheticHeads -> compiler.spec.typed.TypedNativeCall.outsideStore", 1),
+            Map.entry("resolver.TemporalFrame -> compiler.spec.typed.TypedNativeCall.outsideStore", 1),
+            Map.entry("result.Output -> result.ResultSink.execution", 1),
+            Map.entry("result.Output -> result.ResultSink.planned", 1),
+            Map.entry("setup.CsvSeed -> sql.dialect.SqlDialect.raw", 1));
 
     /** The ledger this run holds the measure to: the core's rows here, the system's in its subclass. */
     protected Map<String, Integer> ledger() {

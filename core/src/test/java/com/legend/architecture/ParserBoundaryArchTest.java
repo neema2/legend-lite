@@ -110,7 +110,13 @@ class ParserBoundaryArchTest {
             "com/legend/equivalence/PctParseCensusTest.java",
             // Phase 4: channel B parses the PCT M3 sources — the same
             // front-door dialect decision the census names
-            "org/finos/legend/lite/pct/channelb/ChannelB.java");
+            "org/finos/legend/lite/pct/channelb/ChannelB.java",
+            // the one-edition program's L1 (2026-12-02): the door's inputs' registry names the grammar level as its
+            // second registered input (the user's ruling that day: a door input, not the edition), the finish line names
+            // it as the census's row C23, and the registry's bite plants a planning class reading it
+            "com/legend/DoorInputsRegistryTest.java",
+            "com/legend/OneEditionFinishLineTest.java",
+            "com/legend/planner/PlantedDoorInputReader.java");
 
     @Test
     void theCompilerLayerNeverTouchesTheParser() throws IOException {

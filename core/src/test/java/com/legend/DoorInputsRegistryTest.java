@@ -59,7 +59,18 @@ class DoorInputsRegistryTest {
 
     /** Each input's type -> the classes outside its reader that touch it (the doors handing it in), measured 2026-12-02
      *  (L1) on claude/jolly-dirac-z7trsb. */
-    private static final Map<String, Set<String>> CORE_DOORS = Map.of();
+    private static final Map<String, Set<String>> CORE_DOORS = Map.of(
+            // the doors naming their code's edition (E-2, 2026-12-01), the typed query's own, and the planner's interim
+            // check of the style's edition (planner.Edition and LiteEdition, C16a: deleted with planner.Edition, L9)
+            "com.legend.compiler.spec.edition.Edition", Set.of("com.legend.Compiler", "com.legend.TypedQuery",
+                    "com.legend.edge.EngineComparisons", "com.legend.edge.EngineTable", "com.legend.edge.ModelInput",
+                    "com.legend.edge.PureComparisons", "com.legend.edge.PureTable", "com.legend.planner.Edition",
+                    "com.legend.planner.LiteEdition"),
+            // the doors that read text: the compiler's entries, the platform's own sources (the prelude, the catalog,
+            // the system metamodel: legend-pure's grammar), the model and query doors, and the editor's
+            "com.legend.parser.GrammarLevel", Set.of("com.legend.Compiler", "com.legend.builtin.Prelude",
+                    "com.legend.builtin.Pure", "com.legend.builtin.SystemMetamodel", "com.legend.door.ModelFromText",
+                    "com.legend.door.Parse", "com.legend.ide.DocumentParse", "com.legend.ide.ModelOrchestrator"));
 
     /** The doors pinned. */
     protected Map<String, Set<String>> doors() {

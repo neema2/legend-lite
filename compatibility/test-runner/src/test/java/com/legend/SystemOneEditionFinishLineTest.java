@@ -43,8 +43,11 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
             live("C30 the test audience", "com.legend.test.Audience", Fate.DELETED),
             live("C31 the plan's opaque compatibility data", "com.legend.testexecutionplan.Extension",
                     Fate.HARNESS_HOOK),
+            // KEEP, not the census's HARNESS (L8's dependency read, 2026-12-02): the catalog's preload is a fact of the
+            // run any caller may set (the planner reads it: planner.ProgramKinds, PlanMaker, SystemCatalog), not a
+            // choice by who is asking; keyed on the door it would put a door's choice in the planner
             live("C40 the corpus's run configuration", "com.legend.testplan.PlanningOptions#catalogPreloaded",
-                    Fate.HARNESS_HOOK),
+                    Fate.KEEP),
             live("C41 the test-body rewrites at the compatibility door", "com.legend.compat.UpstreamTestBodies",
                     Fate.KEEP),
             live("C42 a two-form kind of one form", "com.legend.testexecutionplan.JsonGrammar", Fate.DELETED),
@@ -102,8 +105,56 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
      *  census's switches among them (H01 pct.audience and pct.channela.rules, H02 pct.channelb.rules, H04
      *  legend.edge.program.door, H05 legend.judge.mode) become the harness's one setting naming the door in L8; the
      *  rest are its lanes and measurements, kept (H03, H06, H07, H09, H10). A new name fails: a switch on who is asking
-     *  is not added as a property (the one-edition finish line); a name that goes is unpinned in its change. */
-    private static final Map<String, Integer> HARNESS_PROPERTIES = Map.of();
+     *  is not added as a property (the one-edition finish line); a name that goes is unpinned in its change. The one
+     *  planned addition is L8's: the harness's one setting naming the door ({@code legend.harness.door}, read by one
+     *  class), which replaces H01, H02 and H04 in the same change; H05 is deleted (only {@code host} is accepted). */
+    private static final Map<String, Integer> HARNESS_PROPERTIES = Map.ofEntries(
+            Map.entry("LEGENDLITE_PCT_BACKEND", 1),
+            Map.entry("LEGENDLITE_PCT_CLOUD_PROPERTIES", 1),
+            Map.entry("LEGENDLITE_PROBE_CLOUD", 1),
+            Map.entry("LEGENDLITE_PROBE_DATABASE", 1),
+            Map.entry("legend.edge.activities", 1),
+            Map.entry("legend.edge.answers", 1),
+            Map.entry("legend.edge.cases", 1),
+            Map.entry("legend.edge.channelb", 1),
+            Map.entry("legend.edge.jars", 13),
+            Map.entry("legend.edge.oneplan", 1),
+            Map.entry("legend.edge.program.door", 1),
+            Map.entry("legend.edge.purev1", 1),
+            Map.entry("legend.edge.purev1.plantext", 1),
+            Map.entry("legend.judge.host.log", 1),
+            Map.entry("legend.judge.host.verdict", 1),
+            Map.entry("legend.judge.ledger", 1),
+            Map.entry("legend.judge.mode", 4),
+            Map.entry("legend.test.current", 5),
+            Map.entry("legend.test.id", 1),
+            Map.entry("legend.test.jars", 2),
+            Map.entry("legend.test.judge", 1),
+            Map.entry("legend.test.lane", 1),
+            Map.entry("pct.audience", 2),
+            Map.entry("pct.channela.rules", 2),
+            Map.entry("pct.channelb.judge", 1),
+            Map.entry("pct.channelb.judgeSql", 2),
+            Map.entry("pct.channelb.rules", 2),
+            Map.entry("pct.channelb.twice", 1),
+            Map.entry("pct.engine.suite", 1),
+            Map.entry("pct.oracle.", 1),
+            Map.entry("pct.oracle.Essential", 1),
+            Map.entry("pct.oracle.Grammar", 1),
+            Map.entry("pct.oracle.Relation", 1),
+            Map.entry("pct.oracle.Standard", 1),
+            Map.entry("pct.oracle.Unclassified", 1),
+            Map.entry("pct.suite.", 1),
+            Map.entry("pct.suite.Essential", 1),
+            Map.entry("pct.suite.Grammar", 1),
+            Map.entry("pct.suite.Relation", 1),
+            Map.entry("pct.suite.Standard", 1),
+            Map.entry("pct.suite.Unclassified", 1),
+            Map.entry("rcorpus.backend", 3),
+            Map.entry("rcorpus.committed", 1),
+            Map.entry("rcorpus.measured.out", 1),
+            Map.entry("rcorpus.test", 2),
+            Map.entry("rcorpus.tests", 2));
 
     @Test
     void everyHarnessPropertyIsPinned() {

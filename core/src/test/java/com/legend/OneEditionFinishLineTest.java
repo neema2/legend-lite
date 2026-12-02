@@ -266,23 +266,34 @@ class OneEditionFinishLineTest {
                 + " finish line, L1)");
     }
 
-    /** {@code hooks}' implementations in {@code classes}: every named class assignable to a hook, the hook itself and
-     *  other interfaces left out. */
+    /** {@code hooks}' implementations in {@code classes}: every class assignable to a hook, the hook itself and other
+     *  interfaces left out. A named class by its name; anonymous ones by the top-level class they are written in, with
+     *  their count ("Outer (anonymous, n)"), since their numbered names move with any edit of that class. */
     static Map<String, Set<String>> implementations(JavaClasses classes, Set<String> hooks) {
+        Map<String, Map<String, Integer>> anonymous = new TreeMap<>();
         Map<String, Set<String>> found = new TreeMap<>();
         for (String hook : hooks) {
             found.put(hook, new TreeSet<>());
+            anonymous.put(hook, new TreeMap<>());
         }
         for (JavaClass c : classes) {
-            if (c.isInterface() || c.isAnonymousClass()) {
+            if (c.isInterface()) {
                 continue;
             }
             for (String hook : hooks) {
-                if (!c.getName().equals(hook) && c.isAssignableTo(hook)) {
+                if (c.getName().equals(hook) || !c.isAssignableTo(hook)) {
+                    continue;
+                }
+                if (c.isAnonymousClass()) {
+                    int nested = c.getName().indexOf('$');
+                    anonymous.get(hook).merge(c.getName().substring(0, nested), 1, Integer::sum);
+                } else {
                     found.get(hook).add(c.getName());
                 }
             }
         }
+        anonymous.forEach((hook, outers) -> outers.forEach((outer, n) ->
+                found.get(hook).add(outer + " (anonymous, " + n + ")")));
         return found;
     }
 

@@ -88,6 +88,9 @@ class GuardNamesExistTest {
             // the planted cases' made-up names: each guard's bite test plants a class that is nowhere
             Map.entry("HookRulingsAgreeTest.java | com.legend.lowering.Repr", "planted (Repr deleted, B12 2b), 2026-11-17"),
             Map.entry("HookRulingsAgreeTest.java | com.legend.planner.PlantedHook", "planted, 2026-11-17"),
+            // the one-edition finish line's bite (L1, 2026-12-02): an absent member of the planted reader reads absent
+            Map.entry("OneEditionFinishLineTest.java | com.legend.planner.PlantedEditionReader#noSuchMember",
+                    "planted, 2026-12-02"),
             // (JudgingRulesReachTest's planted rules, a prefix: gone 2026-11-18 with the test, E-Java's 070c4ea3e, train 18)
             Map.entry("OpenLineMarkedTest.java | com.legend.edge.Moved", "planted, 2026-11-17"),
             Map.entry("OpenLineMarkedTest.java | com.legend.lowering.Imported", "planted, 2026-11-17"),

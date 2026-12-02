@@ -46,14 +46,15 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             Map.entry("compat.HarnessText -> database.PlanStyle.twoForm", 1));
 
     /** The test runner's carriers of a door's choice (the one-edition program's L1, 2026-12-02, the code census's rows
-     *  C09, C26-C31, C40, C42, C43): the engine-text assert arm and its collector, the SQL-text ledger recorder, the run
-     *  hook and its hearing, the host judge's forms, the test audience, the plan's opaque compatibility data. */
+     *  C09, C26-C30, C40, C42, C43): the engine-text assert arm and its collector, the SQL-text ledger recorder, the run
+     *  hook and its hearing, the host judge's forms, the test audience. Not C31, the plan's opaque compatibility data
+     *  ({@code testexecutionplan.Extension}): its sites decide on plan data, not on who is asking (L8's dependency read,
+     *  2026-12-02), and every read of compatibility's own records would count; it is the finish line's anchor and a
+     *  closed hook there. */
     private static final Set<String> SYSTEM_CARRIERS = Set.of(
             "com.legend.testplan.EngineTestText", "com.legend.testplan.TextCollector",
             "com.legend.testexecutionplan.Edge", "com.legend.testexec.EdgeRun", "com.legend.testexec.EdgeHearing",
-            "com.legend.testexec.HostForms", "com.legend.test.Audience", "com.legend.testexecutionplan.Extension",
-            "com.legend.testexecutionplan.ExtensionCodec", "com.legend.testexecutionplan.HostJudgment$EdgeJudged",
-            "com.legend.testexecutionplan.JsonGrammar");
+            "com.legend.testexec.HostForms", "com.legend.test.Audience", "com.legend.testexecutionplan.JsonGrammar");
 
     /** The test runner's members that carry a door's choice (L1): the judge's link to the audience (C26), the corpus's
      *  run configuration (C40), the style a side's shape is asked with (C43). */

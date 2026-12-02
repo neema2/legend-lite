@@ -145,6 +145,22 @@ rows it deletes, the numbers before and after, and the guard pins it moves (each
 | L9 | **`PlanStyle` deleted,** and the planner's `Edition` with its interim check. | C01, C16a | `PlanStyle`, `planner.Edition` |
 | L10 | **The matrix test:** every edition row in every edition, and a mixed case (a lite query calling a legend-engine library). Section 1's targets met; the census re-run from the code reads them. | all | - |
 
+**The order, amended 2026-12-02 by L8's dependency read** (a read-only review of `main`'s code, recorded here): L8
+needs nothing from L2-L7, so it comes right after L1 (L7 is easier after it: the plan texts it hands to the harness
+need the harness's home). The read's corrections:
+- **C40, the catalog's preload, stays a plain run option** (the planner reads it: `planner.ProgramKinds`, `PlanMaker`,
+  `SystemCatalog`); keyed on the door it would put a door's choice in the planner. L1's table marks it KEEP.
+- **Two rows had no step:** C04 (raw SQL in the harness's dialects, which keeps `HarnessText.Style` alive) goes to L8, as
+  the corpus door's input translated before planning; C07a (admitting legend-engine's plan-text functions) goes to L7,
+  as the query doors' refusal by name. Without them L9 cannot delete `PlanStyle`.
+- **Few of L8's sites ask who is asking:** of C09's 29, two (`EngineTextGates`, `SqlTextVerdicts`' identity gate); the
+  rest key on whether the arm is installed, and stay. `PlanStyle.answers` has one caller and goes in L8 with its three
+  implementations (and defect F03).
+- **L8's order:** delete H05 (`legend.judge.mode`, only `host` accepted); one property for H01, H02 and H04
+  (`legend.harness.door`, read by one class, each harness's default today's); a `TestHarness` setting in `testdoor` whose
+  hooks carry C27 and C28; C09 onto it (`PlanStyle.answers`, the identity gates deleted); C26's link onto the setting's
+  judges; C30 (`test.Audience`) folded in; C04; then the re-pins. F01 lands before the run-hook move or with it.
+
 The two product bugs the census found go in early as small fixes of their own:
 - F01: a legend-engine project's test whose assert prints always fails.
 - F02: legend-engine's door compiles models in lite's grammar.
