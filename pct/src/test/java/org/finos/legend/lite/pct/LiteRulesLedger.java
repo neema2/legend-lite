@@ -49,7 +49,6 @@ final class LiteRulesLedger {
     /** The LITE ledgers run under lite's rules alone: refused by name under any other. */
     static void requireLite(String suite) {
         // the LITE ledger runs at lite's own door alone: any other, named or not, refused by name
-        com.legend.compat.HarnessDoor.current(com.legend.compat.HarnessDoor.PURE,
-                java.util.EnumSet.of(com.legend.compat.HarnessDoor.LITE));
+        com.legend.compat.HarnessDoor.require(com.legend.compat.HarnessDoor.LITE, com.legend.compat.Harness.PCT_CASES);
     }
 }

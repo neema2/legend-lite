@@ -368,24 +368,30 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
     private static final Pattern DOOR_NAMED = Pattern.compile(
             "HarnessDoor\\.(?:LITE|PURE|ENGINE)\\b|case (?:LITE|PURE|ENGINE|LEGEND_PURE|LEGEND_ENGINE)(?:\\s*,\\s*\\w+)* ->");
 
-    /** Each harness file -> the places it names a door, measured 2026-12-02 (L8.3): the harness's one setting
-     *  ({@code compat.HarnessDoor}) and each harness's one table from the door to what it gives (the edge tests'
-     *  {@code EdgeProgram.door}, channel B's {@code ChannelB.door}, channel A's {@code PctPlanRoute.Audience}), and the
-     *  harness's own tests of them; nowhere else. A new place fails: a harness asks its door's record, never which door
+    /** Each harness file -> the places it names a door, measured 2026-12-02 (L8, the two axes): the doors defined
+     *  once ({@code compat.HarnessDoor}) and the harnesses defined once ({@code compat.Harness}); every harness -- PCT's
+     *  channels A and B, the edge's tests, the corpus -- asks its run's door for its parts. Named elsewhere only where a
+     *  run's identity is a door (door parity's legend-pure comparison, the two one-door lanes, the LITE ratchet's
+     *  generator) and in the doors' tests. A new place fails: a harness asks its door's record, never which door
      *  it is (the user, 2026-12-02: "Want to make sure we don't just replace one if with another if"). */
     private static final Map<String, Integer> DOOR_NAMINGS = Map.ofEntries(
-            // the tables: channel B's (three arms, and the run's door read with its default and the doors it runs),
-            // the edge tests' (the same), channel A's audience (a constructor line each, and the run's door read)
-            Map.entry("ChannelB.java", 6),
-            Map.entry("EdgeProgram.java", 6),
-            Map.entry("PctPlanRoute.java", 4),
-            // the lanes that run at one door alone, refused at any other by the setting itself (a default and one door)
-            Map.entry("LiteRulesLedger.java", 2),
+            // the harnesses' definition: each harness's default door and the doors it runs (compat.Harness); the doors'
+            // own definition names none by its type (compat.HarnessDoor: its constants are its own)
+            Map.entry("Harness.java", 10),
+            // door parity's explicit comparison of legend-pure's door with the product (A10): the door named, its
+            // parts asked
+            Map.entry("ChannelB.java", 2),
+            // the lanes that run at one door alone, refused at any other by HarnessDoor.require
+            Map.entry("LiteRulesLedger.java", 1),
             Map.entry("Test_LegendLite_Engine_PCT.java", 2),
             // the LITE-PCT ratchet's generator sets lite's own door before channel B is first read
             Map.entry("PctRatchets.java", 1),
-            // the tests of channel A's audience and of the setting's refusals
-            Map.entry("PctPlanRouteAudienceTest.java", 13));
+            // the tests of the doors: channel A's, and the edge's ties at each edition
+            Map.entry("PctPlanRouteAudienceTest.java", 6),
+            Map.entry("UpstreamTiesTest.java", 3),
+            // not a door: a switch arm of the dyna-function registry's own enum that shares the name PURE
+            Map.entry("DynaFnRegistryTest.java", 1));
+
 
     @Test
     void everyPlaceAHarnessNamesADoorIsPinned() {

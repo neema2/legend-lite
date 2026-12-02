@@ -70,6 +70,14 @@ import java.util.stream.Stream;
  */
 public final class MinimalCorpus {
 
+    /** The door the corpus runs at (the one-edition program's L8, 2026-12-02): the harness's one setting, read for the
+     *  corpus's harness ({@code compat.Harness.CORPUS}: legend-engine's door by default, the lanes' and their pins';
+     *  legend-pure's a measurement with no pins of its own yet). The corpus asks it for its parts and never which door
+     *  it is. */
+    private static final com.legend.compat.HarnessDoor DOOR = com.legend.compat.HarnessDoor.current(
+            com.legend.compat.Harness.CORPUS);
+
+
     /** A test's outcome. SKIPPED (Phase 0.3): the body ran without a
      * failure but adjudicated NO verdict and the platform states the
      * program reaches no verdict function — such a test proves nothing
@@ -344,8 +352,7 @@ public final class MinimalCorpus {
                 // (the judge: the host's, the corpus being a compatibility audience (rule 4 of the rules of record); the
                 // -Dlegend.judge.mode property that named it, whose one accepted value was host, deleted 2026-12-02, the
                 // one-edition program's L8, the census's H05)
-                com.legend.testdoor.ExecuteOptions.NONE.withJudgeMode(
-                        com.legend.testplan.PlanningOptions.JudgeMode.HOST).withCatalogPreloaded());
+                com.legend.testdoor.ExecuteOptions.NONE.withJudgeMode(DOOR.judge(null)).withCatalogPreloaded());
         sharedSetupPrograms.forEach(runner::registerSetup);
     }
 
@@ -608,19 +615,17 @@ public final class MinimalCorpus {
                     // read (B2b)
                     com.legend.executionplan.DataStores stores = com.legend.executionplan.DataStores.resources(
                             Corpus.RELATIONAL.getParent().getParent());
-                    return com.legend.testdoor.ExecuteOptions.recording(new com.legend.compat.CompatEdge(recorder, stores), stores)
-                            // legend-engine's texts, spelled by the edge (phase D's D1.0); legend-engine's own
-                            // tests' style since the edition program's step 3 (2026-11-26): the queries a test's
-                            // execute()s run get legend-engine's meaning, the test's own code Pure's; in the tests'
-                            // harness's dialects since the edition program's step 9, slice 2 (2026-11-26): the lane's
-                            // H2 text translated and its scan order are the harness's, no longer the edge's
-                            .withStyle(com.legend.compat.HarnessText.ENGINE_TESTS);
+                    // the door's options and style for the corpus (the one-edition program's L8, 2026-12-02: the
+                    // door defined once, compat.HarnessDoor; legend-engine's by default -- its own tests' style, the
+                    // queries a test's execute()s run with legend-engine's meaning and the test's own code Pure's, in
+                    // the harness's dialects: the lane's H2 text translated and its scan order the harness's)
+                    return DOOR.options(recorder, stores).withStyle(DOOR.style(com.legend.compat.Harness.CORPUS));
                 }
 
                 @Override
                 public com.legend.testexec.EdgeRun edgeRun() {
-                    // the corpus's appeals heard at the edge, decided by its referee (census C2, 2026-11-17)
-                    return com.legend.compat.AppealRun.with(referee);
+                    // the door's appeals heard at the edge, decided by the corpus's referee (census C2, 2026-11-17)
+                    return DOOR.run(referee);
                 }
 
                 @Override
@@ -628,7 +633,7 @@ public final class MinimalCorpus {
                     // legend-engine's tests read as its runner reads them: the edge's test-body door (B3 step 2), and
                     // each print that is an assert's argument taken off (the print rule, 2026-11-28: the side's own
                     // statement fetches its rows and the edge prints them where the judge is handed them)
-                    return com.legend.compat.UpstreamPrints.marked(com.legend.compat.UpstreamTestBodies.admitted(typed));
+                    return DOOR.admittedBody(typed, com.legend.compat.Harness.CORPUS);
                 }
             };
         }

@@ -1,0 +1,74 @@
+// Copyright 2026 Legend Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package com.legend.compat;
+
+import java.util.EnumSet;
+import java.util.Set;
+
+/**
+ * THE HARNESSES, EACH DEFINED ONCE (the one-edition program's L8, 2026-12-02): which tests a run runs, the other axis
+ * beside the door ({@link HarnessDoor}: whose rules read and judge them). A harness's facts are its constant's arguments:
+ * the door it runs at by default and the doors it runs at, how upstream itself ran its tests, whether its setup SQL is
+ * written for H2 (so it plans in the harness's dialects, {@code compat.HarnessText}), and whether its door takes a final
+ * print off an assert's argument. Nothing outside this file and {@code HarnessDoor} names a door or a harness's door
+ * facts (the finish line's guard, {@code SystemOneEditionFinishLineTest.DOOR_NAMINGS}).
+ */
+public enum Harness {
+    /** PCT's channel A: each case one query, sent by legend-engine's own PCT adapter to the database whole. */
+    PCT_CASES(HarnessDoor.PURE, EnumSet.allOf(HarnessDoor.class), true, false, false),
+    /** PCT's channel B: legend-pure's tests' bodies, run whole. */
+    PCT_BODIES(HarnessDoor.PURE, EnumSet.of(HarnessDoor.PURE, HarnessDoor.LITE), false, false, true),
+    /** The edge's own tests (compatibility/test-runner): each door's parts tested one at a time, a body admitted with its
+     *  prints as written (the review's to revisit: the print rule takes a final print off at every compatibility door). */
+    EDGE_TESTS(HarnessDoor.PURE, EnumSet.of(HarnessDoor.PURE, HarnessDoor.ENGINE), false, false, false),
+    /** legend-engine's own relational tests (the corpus): a body on the host, its execute()s' queries in the store, its
+     *  setup SQL H2's; legend-engine's door by default, legend-pure's a measurement (no pins of its own yet). */
+    CORPUS(HarnessDoor.ENGINE, EnumSet.of(HarnessDoor.ENGINE, HarnessDoor.PURE), false, true, true);
+
+    private final HarnessDoor byDefault;
+    private final Set<HarnessDoor> doors;
+    private final boolean wholeInTheStore;
+    private final boolean setupSqlIsH2s;
+    private final boolean marksPrints;
+
+    Harness(HarnessDoor byDefault, Set<HarnessDoor> doors, boolean wholeInTheStore, boolean setupSqlIsH2s,
+            boolean marksPrints) {
+        this.byDefault = byDefault;
+        this.doors = doors;
+        this.wholeInTheStore = wholeInTheStore;
+        this.setupSqlIsH2s = setupSqlIsH2s;
+        this.marksPrints = marksPrints;
+    }
+
+    /** The door this harness runs at when the property names none. */
+    public HarnessDoor byDefault() {
+        return byDefault;
+    }
+
+    /** The doors this harness runs at. */
+    public Set<HarnessDoor> doors() {
+        return doors;
+    }
+
+    /** Whether upstream sent each of this harness's programs to the database whole (a PCT case by legend-engine's
+     *  adapter), rather than a body on the host with its queries in the store. */
+    public boolean wholeInTheStore() {
+        return wholeInTheStore;
+    }
+
+    /** Whether this harness's setup SQL is written for H2 (legend-engine's tests'), planned in the harness's dialects. */
+    public boolean setupSqlIsH2s() {
+        return setupSqlIsH2s;
+    }
+
+    /** Whether this harness's door takes a final print off an assert's argument (the print rule). */
+    public boolean marksPrints() {
+        return marksPrints;
+    }
+
+    /** Whether {@code door} keeps this harness's reference pins (the default door's, on the reference database). */
+    public boolean keepsTheReferencePins(HarnessDoor door) {
+        return door == byDefault;
+    }
+}

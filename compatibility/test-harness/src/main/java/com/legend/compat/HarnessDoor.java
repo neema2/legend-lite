@@ -3,44 +3,113 @@
 
 package com.legend.compat;
 
+import com.legend.TypedQuery;
+import com.legend.base.Nullable;
+import com.legend.database.PlanStyle;
+import com.legend.testplan.PlanningOptions.JudgeMode;
+
+import java.util.EnumSet;
 import java.util.Locale;
 import java.util.Set;
+import java.util.function.Function;
+import java.util.function.UnaryOperator;
 
 /**
- * THE HARNESS'S ONE SETTING NAMING THE DOOR (the one-edition program's L8, 2026-12-02; the plan of record,
- * docs/records/edition-homework/one-edition-PLAN-2026-12-02.md, step L8): which door a test run's bodies come in through
- * -- lite's own, legend-pure's or legend-engine's -- read from one property, {@value #PROPERTY}, by this class alone.
+ * THE DOORS, EACH DEFINED ONCE (the one-edition program's L8, 2026-12-02; the plan of record,
+ * docs/records/edition-homework/one-edition-PLAN-2026-12-02.md, step L8). A test run is a harness ({@link Harness}:
+ * which tests) at a door (this: whose rules read and judge them) on a database; the two are independent, each defined
+ * in one place, and nothing else names either (the user, 2026-12-02: "I thought we wanted one PLACE that all decisions
+ * were made not only that the Door is made once but that is also the only place that ever even references"; then of the
+ * two axes, "Yes that is the design").
  *
- * <p>It replaced the harness's three switches on who is asking (the code census's H01, H02 and H04):
- * {@code -Dpct.audience} with {@code -Dpct.channela.rules} (PCT's channel A), {@code -Dpct.channelb.rules} (channel B)
- * and {@code -Dlegend.edge.program.door} (the edge's tests). Each harness names its default and the doors it runs; a
- * door it does not run is refused by name, never answered as another. The finish line pins the property
- * ({@code SystemOneEditionFinishLineTest.HARNESS_PROPERTIES}): a switch on who is asking is not added as a property.
+ * <p>A door's parts are its constant's arguments: how it admits a test body and a query, its error words, how it lifts a
+ * final print, its plan styles, its options' edge, its run hook, and the judges it allows. A harness asks its run's door
+ * for its parts and never asks which door it is. The door is read from one property, {@value #PROPERTY}, here alone; it
+ * replaced the harness's switches on who is asking (the code census's H01, H02 and H04), and each harness declares its
+ * default door and the doors it runs in {@link Harness}.
+ *
+ * <p>Two styles remain for legend-engine's door until L5: a PCT case is sent to the database whole by legend-engine's
+ * own adapter ({@code PureText.ENGINE_PCT}), a legend-engine test's body runs on the host with its store queries in the
+ * database ({@code PureText.ENGINE_TESTS}). That is a fact of the harness ({@link Harness#wholeInTheStore}), not of the
+ * door; the style it picks goes when the planner works out where code runs from the program's shape alone (P10, L5).
  */
 public enum HarnessDoor {
-    /** Lite's own door: the product's style and rules, lite's own words. */
-    LITE,
-    /** Legend-pure's door: its tests read as legend-pure reads them. */
-    PURE,
-    /** Legend-engine's door: its tests read as legend-engine's runners read them. */
-    ENGINE;
+    // lite's own door: the body and the query as written, lite's own words, no print lifted (lite's route prints in the
+    // database), the product's style, no edge recorded and no appeal heard, any judge
+    LITE(typed -> typed, typed -> typed, e -> String.valueOf(e.getMessage()), query -> null,
+            PlanStyle.PRODUCT, PlanStyle.PRODUCT, null, false, EnumSet.allOf(JudgeMode.class), JudgeMode.BOTH),
+    // legend-pure's door: a body read as legend-pure's tests read it (the edge's test-body door, B3 step 2, 2026-11-24),
+    // a query's comparisons across types answered Pure's way, legend-pure's words, a final print lifted (a value's too),
+    // legend-pure's style (UPSTREAM, in the harness's dialects where its setup SQL is H2's), the compatibility edge, the
+    // host judge alone (rule 4 of the compatibility program's rules of record)
+    PURE(UpstreamTestBodies::admittedForPure, com.legend.edge.PureComparisons::asPures,
+            com.legend.edge.PureMessages::compile, query -> com.legend.edge.PrintedRelations.lift(query, true),
+            com.legend.edge.PureText.UPSTREAM, com.legend.edge.PureText.UPSTREAM, HarnessText.UPSTREAM, true,
+            EnumSet.of(JudgeMode.HOST), JudgeMode.HOST),
+    // legend-engine's door: a body read as legend-engine's runners read it, a query's comparisons the database's,
+    // legend-pure's words, a relation's final print lifted (a value's stays in the query: its database's cast is
+    // legend-engine's own answer), legend-engine's styles (a body's, and a case sent whole: see the class's note), the
+    // compatibility edge, the host judge alone
+    ENGINE(UpstreamTestBodies::admitted, com.legend.edge.EngineComparisons::asTheDatabases,
+            com.legend.edge.PureMessages::compile, query -> com.legend.edge.PrintedRelations.lift(query, false),
+            com.legend.edge.PureText.ENGINE_TESTS, com.legend.edge.PureText.ENGINE_PCT, HarnessText.ENGINE_TESTS,
+            true, EnumSet.of(JudgeMode.HOST), JudgeMode.HOST);
 
     /** The property, read here alone. */
     public static final String PROPERTY = "legend.harness.door";
 
-    /** The door this run's JVM names, {@code byDefault} when it names none; a door outside {@code runs} refused by
-     *  name. */
-    public static HarnessDoor current(HarnessDoor byDefault, Set<HarnessDoor> runs) {
-        return named(System.getProperty(PROPERTY), byDefault, runs);
+    /** A query's final print lifted to the door, or none. */
+    public interface Lift {
+        com.legend.edge.PrintedRelations.@Nullable Lifted of(TypedQuery query);
     }
 
-    /** The door {@code named} names (the property's value), {@code byDefault} when it is absent; any other value, or a
-     *  door outside {@code runs}, refused by name. */
-    public static HarnessDoor named(@com.legend.base.Nullable String named, HarnessDoor byDefault,
-            Set<HarnessDoor> runs) {
+    private final UnaryOperator<TypedQuery> admitsBody;
+    private final UnaryOperator<TypedQuery> admitsQuery;
+    private final Function<Throwable, String> words;
+    private final Lift lifts;
+    private final PlanStyle bodyStyle;
+    private final PlanStyle caseStyle;
+    private final @Nullable PlanStyle harnessStyle;
+    private final boolean compatibility;
+    private final Set<JudgeMode> judges;
+    private final JudgeMode judge;
+
+    HarnessDoor(UnaryOperator<TypedQuery> admitsBody, UnaryOperator<TypedQuery> admitsQuery,
+            Function<Throwable, String> words, Lift lifts, PlanStyle bodyStyle, PlanStyle caseStyle,
+            @Nullable PlanStyle harnessStyle, boolean compatibility, Set<JudgeMode> judges, JudgeMode judge) {
+        this.admitsBody = admitsBody;
+        this.admitsQuery = admitsQuery;
+        this.words = words;
+        this.lifts = lifts;
+        this.bodyStyle = bodyStyle;
+        this.caseStyle = caseStyle;
+        this.harnessStyle = harnessStyle;
+        this.compatibility = compatibility;
+        this.judges = judges;
+        this.judge = judge;
+    }
+
+    /** The door {@code harness} runs at: the property's, its default when the property names none; a door the harness
+     *  does not run refused by name. */
+    public static HarnessDoor current(Harness harness) {
+        return named(System.getProperty(PROPERTY), harness);
+    }
+
+    /** {@code door}, where {@code harness}'s run is at it; any other refused by name (a lane that runs at one door). */
+    public static HarnessDoor require(HarnessDoor door, Harness harness) {
+        HarnessDoor current = current(harness);
+        if (current != door) {
+            throw new IllegalArgumentException("this lane runs " + harness + " at " + door.value() + "'s door alone: -D"
+                    + PROPERTY + "=" + door.value() + ", not " + current.value());
+        }
+        return door;
+    }
+
+    /** The door {@code named} names for {@code harness} ({@link #current} without the property: tests). */
+    public static HarnessDoor named(@Nullable String named, Harness harness) {
         HarnessDoor door;
         if (named == null) {
-            door = byDefault;
+            door = harness.byDefault();
         } else {
             try {
                 door = valueOf(named.toUpperCase(Locale.ROOT));
@@ -48,9 +117,9 @@ public enum HarnessDoor {
                 throw new IllegalArgumentException("-D" + PROPERTY + "=" + named + ": lite, pure or engine", e);
             }
         }
-        if (!runs.contains(door)) {
-            throw new IllegalArgumentException("-D" + PROPERTY + "=" + door.value() + ": this harness runs " + runs
-                    + " only");
+        if (!harness.doors().contains(door)) {
+            throw new IllegalArgumentException("-D" + PROPERTY + "=" + door.value() + ": " + harness
+                    + " runs at " + harness.doors() + " only");
         }
         return door;
     }
@@ -58,5 +127,80 @@ public enum HarnessDoor {
     /** This door's value for {@value #PROPERTY}. */
     public String value() {
         return name().toLowerCase(Locale.ROOT);
+    }
+
+    /** The lane suffix of this door for {@code harness}: none at its default door, else the door's value. */
+    public String laneSuffix(Harness harness) {
+        return this == harness.byDefault() ? "" : "-" + value();
+    }
+
+    /** A test body as this door reads it, before it is planned; where the harness asks for it, each print that is an
+     *  assert's argument taken off (the print rule, 2026-11-28: {@code compat.UpstreamPrints.marked}). */
+    public TypedQuery admittedBody(TypedQuery typed, Harness harness) {
+        TypedQuery admitted = admitsBody.apply(typed);
+        return compatibility && harness.marksPrints() ? UpstreamPrints.marked(admitted) : admitted;
+    }
+
+    /** A query (a PCT case) as this door admits each comparison across types in it (B3 step 5, the one equality). */
+    public TypedQuery admittedQuery(TypedQuery typed) {
+        return admitsQuery.apply(typed);
+    }
+
+    /** Any error of a case in this door's words. */
+    public String words(Throwable e) {
+        return words.apply(e);
+    }
+
+    /** A query's final print lifted to the door ({@code edge.PrintedRelations}), or none. */
+    public com.legend.edge.PrintedRelations.@Nullable Lifted lifted(TypedQuery query) {
+        return lifts.of(query);
+    }
+
+    /** The plan style of this door for {@code harness}: its case style where upstream sent the program to the store
+     *  whole, its body style otherwise; in the harness's dialects where the harness's setup SQL is H2's. */
+    public PlanStyle style(Harness harness) {
+        if (harness.setupSqlIsH2s()) {
+            if (harnessStyle == null) {
+                throw new IllegalArgumentException(harness + " at " + this + "'s door: no style of this door in the"
+                        + " harness's dialects (its setup SQL is H2's)");
+            }
+            return harnessStyle;
+        }
+        return harness.wholeInTheStore() ? caseStyle : bodyStyle;
+    }
+
+    /** This door's style in the harness's dialects ({@code compat.HarnessText}: a test that sends legend-engine's H2
+     *  text to another database plans in it); refused by name at a door that has none. */
+    public PlanStyle harnessStyle() {
+        if (harnessStyle == null) {
+            throw new IllegalArgumentException(value() + "'s door has no style in the harness's dialects");
+        }
+        return harnessStyle;
+    }
+
+    /** The options a run at this door starts from: the compatibility edge recording into {@code recorder} with
+     *  {@code stores} at a compatibility door, the product's otherwise. */
+    public com.legend.testdoor.ExecuteOptions options(RawLedger.Recorder recorder,
+            com.legend.executionplan.DataStores stores) {
+        return compatibility ? com.legend.testdoor.ExecuteOptions.recording(new CompatEdge(recorder, stores), stores)
+                : com.legend.testdoor.ExecuteOptions.NONE;
+    }
+
+    /** The run hook at this door: the compatibility edge's appeals, decided by {@code referee} where the harness has
+     *  one; none at lite's own door. */
+    public com.legend.testexec.EdgeRun run(@Nullable SqlReplayReferee referee) {
+        return compatibility ? AppealRun.with(referee) : com.legend.testexec.NoEdgeRun.NONE;
+    }
+
+    /** The judge {@code asked} names ({@code null}: this door's own), refused by name where this door does not allow it
+     *  (the host judge is compatibility's only judge, rule 4). */
+    public JudgeMode judge(@Nullable String asked) {
+        JudgeMode mode = asked == null ? judge : JudgeMode.valueOf(asked);
+        if (!judges.contains(mode)) {
+            throw new IllegalArgumentException("the judge " + mode + " at " + value() + "'s door: it allows " + judges
+                    + " (the host judge is compatibility's only judge, rule 4 of the compatibility program's rules of"
+                    + " record)");
+        }
+        return mode;
     }
 }

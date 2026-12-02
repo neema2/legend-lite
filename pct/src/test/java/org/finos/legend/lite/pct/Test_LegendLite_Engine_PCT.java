@@ -58,8 +58,7 @@ public class Test_LegendLite_Engine_PCT extends PCTReportConfiguration {
 
     public static Test suite() {
         // the ENGINE lane runs at legend-engine's door alone: any other, named or not, refused by name
-        com.legend.compat.HarnessDoor.current(com.legend.compat.HarnessDoor.PURE,
-                java.util.EnumSet.of(com.legend.compat.HarnessDoor.ENGINE));
+        com.legend.compat.HarnessDoor.require(com.legend.compat.HarnessDoor.ENGINE, com.legend.compat.Harness.PCT_CASES);
         ReportScope reportScope = scope();
         TestSuite lane = new TestSuite(LANE);
         lane.addTest(wrapSuite(
@@ -94,8 +93,8 @@ public class Test_LegendLite_Engine_PCT extends PCTReportConfiguration {
 
         @Override
         protected void runTest() {
-            long asEngine = RouteAudience.plannedAsLegendEngine();
-            long otherwise = RouteAudience.plannedOtherwise();
+            long asEngine = RouteAudience.plannedAt(com.legend.compat.HarnessDoor.ENGINE);
+            long otherwise = RouteAudience.planned() - asEngine;
             assertTrue("channel A planned " + asEngine + " cases as legend-engine's audience and " + otherwise
                     + " otherwise", asEngine > 0 && otherwise == 0);
         }

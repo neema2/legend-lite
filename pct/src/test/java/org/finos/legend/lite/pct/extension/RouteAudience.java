@@ -14,25 +14,37 @@ import java.util.concurrent.atomic.AtomicLong;
  */
 public final class RouteAudience {
 
-    private static final AtomicLong AS_LEGEND_ENGINE = new AtomicLong();
+    /** Each door's cases planned with no feature flag, and every case planned (the one-edition program's L8,
+     *  2026-12-02: counted by the door the route was handed, so neither the route nor this counter names one). */
+    private static final java.util.Map<com.legend.compat.HarnessDoor, AtomicLong> PLAIN =
+            new java.util.EnumMap<>(com.legend.compat.HarnessDoor.class);
 
-    private static final AtomicLong OTHERWISE = new AtomicLong();
+    private static final AtomicLong ALL = new AtomicLong();
+
+    static {
+        for (com.legend.compat.HarnessDoor door : com.legend.compat.HarnessDoor.values()) {
+            PLAIN.put(door, new AtomicLong());
+        }
+    }
 
     private RouteAudience() {
     }
 
-    /** One case planned: as legend-engine's audience (the pure/v1 route's text, no feature flag), or otherwise. */
-    static void planned(boolean asLegendEngine) {
-        (asLegendEngine ? AS_LEGEND_ENGINE : OTHERWISE).incrementAndGet();
+    /** One case planned at {@code door}, handed {@code features}. */
+    static void planned(com.legend.compat.HarnessDoor door, java.util.Set<com.legend.platform.Feature> features) {
+        ALL.incrementAndGet();
+        if (features.isEmpty()) {
+            PLAIN.get(door).incrementAndGet();
+        }
     }
 
-    /** The cases planned as legend-engine's audience in this JVM. */
-    public static long plannedAsLegendEngine() {
-        return AS_LEGEND_ENGINE.get();
+    /** The cases planned at {@code door} with no feature flag, in this JVM. */
+    public static long plannedAt(com.legend.compat.HarnessDoor door) {
+        return PLAIN.get(door).get();
     }
 
-    /** The cases planned as any other audience in this JVM. */
-    public static long plannedOtherwise() {
-        return OTHERWISE.get();
+    /** The cases planned in this JVM, at any door. */
+    public static long planned() {
+        return ALL.get();
     }
 }

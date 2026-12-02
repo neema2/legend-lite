@@ -69,104 +69,13 @@ final class PctPlanRoute {
         return "?";
     }
 
-    /** Whom channel A plans a case for, one choice of three (PR #127's review, 2026-11-19: #124's ENGINE lane and the
-     *  LITE-PCT lane chose on the same lines): legend-pure's audience, the PCT's own and the default (the edge's
-     *  UPSTREAM text, under the substring flag: S130); legend-engine's ({@code -Dlegend.harness.door=engine}, the ENGINE lane,
-     *  H7: the pure/v1 route's text, no feature flag, as its own PCT adapters run a case); or lite's own rules
-     *  ({@code -Dlegend.harness.door=lite}, the LITE-PCT lane's channel A, the compatibility program's A4 gate: the
-     *  product's style and default features, every error in lite's own words). The lane chooses its audience
-     *  ONCE, and the audience is the one place a run's style and an error's words are chosen ({@link #current},
-     *  {@link #words}: stage B's B1, 2026-11-21, the user's ruling on PR #130 -- no second test of the lane, none by
-     *  the error's kind). */
-    enum Audience {
-        // ONE LINE A DOOR (the one-edition program's L8, 2026-12-02; the user that day: "is the Door thing just renamed
-        // lite() thing? Or did we actually make it only have single place where all decisions made?"): each door's
-        // choices are its constant's arguments, and no method of the audience, nor any call site, asks which door it is.
-        // legend-pure's door: the edge's UPSTREAM text, legend-pure's words, Pure's answer to a comparison across
-        // types, a final print lifted to the door (a value's too)
-        LEGEND_PURE(com.legend.compat.HarnessDoor.PURE, com.legend.edge.PureText.UPSTREAM,
-                com.legend.edge.PureMessages::compile, com.legend.edge.PureComparisons::asPures,
-                query -> com.legend.edge.PrintedRelations.lift(query, true), false),
-        // legend-engine's door: the pure/v1 route's text with PCT's legend-engine run's edition (a case is the one
-        // expression its own PCT adapter sends to the database: the edition program's step 3, 2026-11-26),
-        // legend-pure's words, the database's comparison, a relation's final print lifted (a value's print stays in the
-        // query: its database's cast is legend-engine's own answer); its cases counted for the ENGINE lane's check
-        LEGEND_ENGINE(com.legend.compat.HarnessDoor.ENGINE, com.legend.edge.PureText.ENGINE_PCT,
-                com.legend.edge.PureMessages::compile, com.legend.edge.EngineComparisons::asTheDatabases,
-                query -> com.legend.edge.PrintedRelations.lift(query, false), true),
-        // lite's own door: the product's style, lite's own words, a comparison as written (refused across two types),
-        // no print lifted (lite's route prints in the database)
-        LITE(com.legend.compat.HarnessDoor.LITE, com.legend.database.PlanStyle.PRODUCT,
-                e -> String.valueOf(e.getMessage()), typed -> typed, query -> null, false);
-
-        /** A case's final print lifted to the door, or none. */
-        interface Lift {
-            com.legend.edge.PrintedRelations.@com.legend.base.Nullable Lifted of(TypedQuery query);
-        }
-
-        private final com.legend.compat.HarnessDoor door;
-        private final com.legend.database.PlanStyle style;
-        private final java.util.function.Function<Throwable, String> words;
-        private final java.util.function.UnaryOperator<TypedQuery> admits;
-        private final Lift lifts;
-        private final boolean countedAsLegendEngines;
-
-        Audience(com.legend.compat.HarnessDoor door, com.legend.database.PlanStyle style,
-                java.util.function.Function<Throwable, String> words, java.util.function.UnaryOperator<TypedQuery> admits,
-                Lift lifts, boolean countedAsLegendEngines) {
-            this.door = door;
-            this.style = style;
-            this.words = words;
-            this.admits = admits;
-            this.lifts = lifts;
-            this.countedAsLegendEngines = countedAsLegendEngines;
-        }
-
-        /** The lane's audience: the door the harness's one setting names ({@code compat.HarnessDoor}, the one-edition
-         *  program's L8, 2026-12-02; until then two properties, -Dpct.audience and -Dpct.channela.rules, whose one
-         *  forbidden pair is gone with them), legend-pure's when it names none. */
-        static Audience current() {
-            return of(com.legend.compat.HarnessDoor.current(com.legend.compat.HarnessDoor.PURE,
-                    java.util.EnumSet.allOf(com.legend.compat.HarnessDoor.class)));
-        }
-
-        /** The audience of a door: the one whose line names it. */
-        static Audience of(com.legend.compat.HarnessDoor door) {
-            for (Audience a : values()) {
-                if (a.door == door) {
-                    return a;
-                }
-            }
-            throw new IllegalStateException("no audience for the door " + door);
-        }
-
-        /** The style the audience's cases are planned in. */
-        com.legend.database.PlanStyle style() {
-            return style;
-        }
-
-        /** Any error of a case, in this audience's words, every error alike (stage B's B1, 2026-11-21: no second test
-         *  of the lane, none by the error's kind). */
-        String words(Throwable e) {
-            return words.apply(e);
-        }
-
-        /** A case's typed query as this audience's door admits each comparison across types in it (B3 step 5, the one
-         *  equality; the user's ruling of 2026-11-24). */
-        TypedQuery admitted(TypedQuery typed) {
-            return admits.apply(typed);
-        }
-
-        /** A case's final print lifted to the door (edge.PrintedRelations), or none. */
-        com.legend.edge.PrintedRelations.@com.legend.base.Nullable Lifted lifted(TypedQuery query) {
-            return lifts.of(query);
-        }
-
-        /** One case planned, counted for the ENGINE lane's check ({@link RouteAudience}): as legend-engine's audience
-         *  when this is legend-engine's and the run is handed no feature flag. */
-        void counted(java.util.Set<com.legend.platform.Feature> features) {
-            RouteAudience.planned(countedAsLegendEngines && features.isEmpty());
-        }
+    /** The lane's door (the one-edition program's L8, 2026-12-02): the harness's one setting, read for channel A's
+     *  harness ({@code compat.Harness.PCT_CASES}: legend-pure's door by default, legend-engine's the ENGINE lane's, H7,
+     *  lite's own the LITE-PCT lane's channel A). The door is the one place a case's style, its admission of comparisons,
+     *  its print lift and an error's words are chosen ({@code compat.HarnessDoor}); channel A asks it for them and never
+     *  which door it is. Until L8 this was channel A's own audience (stage B's B1, 2026-11-21: the lane chooses ONCE). */
+    static com.legend.compat.HarnessDoor door() {
+        return com.legend.compat.HarnessDoor.current(com.legend.compat.Harness.PCT_CASES);
     }
 
     static Answer execute(String model, String expression) throws IOException {
@@ -179,17 +88,17 @@ final class PctPlanRoute {
         // THE AUDIENCE, one of three (audience, above): legend-pure's by default, legend-engine's under
         // -Dlegend.harness.door=engine (the ENGINE lane, H7), lite's own rules under -Dlegend.harness.door=lite (the LITE-PCT
         // lane's channel A); a combination refused by name
-        Audience audience = Audience.current();
+        com.legend.compat.HarnessDoor door = door();
         // each comparison across types as the audience's door answers it (B3 step 5, the one equality; the user's ruling
         // of 2026-11-24): legend-pure's Pure's answer, legend-engine's the database's comparison, lite's own refused
-        TypedQuery query = audience.admitted(typed);
+        TypedQuery query = door.admittedQuery(typed);
         // no feature flag for any audience (A3 of the compatibility program, piece 2, 2026-11-19: substring is Pure's by
         // default; S130), as upstream's own PCT adapters set none. Until then legend-pure's audience set
         // CORRECT_SQL_SUBSTRING_INDEXING; piece 2's change applied to #124's audience at the stage-A batch's merge,
         // 2026-11-20
         java.util.Set<com.legend.platform.Feature> features = java.util.Set.of();
         // counted as chosen here, the text and the flags the run is handed, for the ENGINE lane's check (RouteAudience)
-        audience.counted(features);
+        RouteAudience.planned(door, features);
         // B2b S2 (stage B's B2, 2026-11-24; the plan of record's B2 and E0 = A, "E0 - yes": at legend-pure's and
         // legend-engine's doors the edge removes a final toString()/toCSV() and hands the run a table printer as its
         // receiver): a compatibility audience's case whose last step prints a relation answers legend-pure's text,
@@ -200,7 +109,7 @@ final class PctPlanRoute {
         // and the print's tail, the calls of one closed set after it (edge.PrintTail), whose answer may be an Integer
         // or a Boolean. legend-engine's audience keeps a value's print in the query (its database's cast is
         // legend-engine's own answer) and, after a relation's print, lifts the replaces alone, as before the tail
-        com.legend.edge.PrintedRelations.Lifted lifted = audience.lifted(query);
+        com.legend.edge.PrintedRelations.Lifted lifted = door.lifted(query);
         if (lifted != null) {
             // THE ONE COMPOSITION of a lifted print, the server's legend-engine door's too (edge.PrintedRelations
             // .Lifted.printed; step 8's part B, item 8, 2026-11-30): a literal's print written at the door from the
@@ -209,7 +118,7 @@ final class PctPlanRoute {
             Object answered = lifted.printed(sink -> com.legend.Execution.run(lifted.relation(),
                     com.legend.testbackend.StorelessRuntime.RUNTIME, PctBackend.executionSource(),
                     PctBackend.planSessions(), com.legend.exec.ProductRun.Establish.DECLARED_SETUP, features,
-                    audience.style(), new com.legend.result.Output.Rows(sink),
+                    door.style(com.legend.compat.Harness.PCT_CASES), new com.legend.result.Output.Rows(sink),
                     com.legend.result.Batcher.DEFAULT_CAPACITY)).value();
             // the plans compared are the relation's (the review of 54d922e92: the print's own query, which the product
             // refuses at lowering, reported every lifted case as PRODUCT_REFUSES): the ones the case ran, or for a
@@ -237,7 +146,7 @@ final class PctPlanRoute {
                 PctBackend.executionSource(),
                 PctBackend.planSessions(), com.legend.exec.ProductRun.Establish.DECLARED_SETUP, features,
                 // the PCT compares against legend-pure's texts: the plan is spelled by the edge (phase D's D1.0)
-                audience.style(),
+                door.style(com.legend.compat.Harness.PCT_CASES),
                 new com.legend.result.Output.Rows(collector), com.legend.result.Batcher.DEFAULT_CAPACITY);
         com.legend.testexec.Collector.Collected c = collector.collected();
         boolean relation = plan.answerShape() == ExecutionPlan.TdsResult.Shape.RELATION;
