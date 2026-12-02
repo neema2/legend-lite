@@ -120,6 +120,10 @@ COMPAT_GUARD_SRCS = [
     "src/test/java/com/legend/SystemDialectBoundaryTest.java",
     # the one-edition program's E-1 (2026-12-01): the edition's reads after the type-checker, over every module's jars
     "src/test/java/com/legend/SystemEditionReadsLedgerTest.java",
+    # the one-edition program's L1 (2026-12-02): the finish line and the door's inputs' registry, over every module's
+    # jars, and the harness's properties over its sources (:harness_sources)
+    "src/test/java/com/legend/SystemOneEditionFinishLineTest.java",
+    "src/test/java/com/legend/SystemDoorInputsRegistryTest.java",
     "src/test/java/com/legend/SystemErrorShapeGuardrailTest.java",
     "src/test/java/com/legend/SystemFixtureWriteCensusTest.java",
     "src/test/java/com/legend/SystemHarnessDisciplineTest.java",

@@ -43,6 +43,21 @@ file_list(
     ],
 )
 
+# the harness's sources, for the one-edition finish line's scan of its properties (L1, 2026-12-02): PCT's, the corpus's,
+# the test runner's and compatibility's, and the core's (its test lanes' floor)
+file_list(
+    name = "harness_sources",
+    testonly = True,
+    srcs = [
+        ":srcs",
+        "//compatibility/test-harness:srcs",
+        "//core:guard_reads",
+        "//pct:srcs",
+        "//spec:srcs",
+        "//test-runner:srcs",
+    ],
+)
+
 # legend-engine's service tests (phase D's D1.4, 2026-11-15; testonly since 2026-11-26): the service test runner, its
 # writer of legend-engine's PURE_TDSOBJECT and the service-test comparator
 _SERVICE_TEST_SRCS = [
@@ -422,6 +437,7 @@ junit_test(
         "//core:edge_direct_dependents_planted",
         "//core:edge_jars",
         ":system_sources",
+        ":harness_sources",
         "//core:shipped_edge_reach",
         "//core:shipped_edge_reach_planted",
         "//core:shipped_edge_roots",
@@ -433,6 +449,7 @@ junit_test(
     ],
     jvm_flags = [
         "-Dlegend.sources=$(rlocationpath :system_sources)",
+        "-Dlegend.harness_sources=$(rlocationpath :harness_sources)",
         "-Dlegend.compat.build_file=$(rlocationpath BUILD.bazel)",
         "-Dlegend.compat.tests_bzl=$(rlocationpath tests.bzl)",
         "-Dlegend.product.jars=$(rlocationpath :system_product_jars)",

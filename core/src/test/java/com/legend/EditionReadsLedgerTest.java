@@ -57,19 +57,44 @@ class EditionReadsLedgerTest {
             // a door handing its code's edition or a reader after the type-checker still to move
             "com.legend.compiler.spec.edition.Edition",
             "com.legend.compiler.spec.edition.EditionRules",
-            "com.legend.platform.Feature");
+            "com.legend.platform.Feature",
+            // widened to every mechanism of the code census (the one-edition program's L1, 2026-12-02,
+            // docs/records/edition-homework/one-edition-code-census-2026-12-02.md): the rules the edition's table names
+            // (C18) and the product writers' cell texts (C34); the style's kinds were counted already
+            "com.legend.lowering.NamedRule",
+            "com.legend.result.CellText$Forms");
 
     /** Members that hand out a carrier's value from a class that is no carrier itself: the spec compiler's edition
      *  (the one-edition program's E-2, 2026-12-01; the independent review's should-fix of that day: a read of it after
      *  the type-checker, the planner's check of the style's edition, went uncounted). "owner.member". */
-    private static final Set<String> CARRIER_MEMBERS = Set.of("com.legend.compiler.spec.SpecCompiler.edition");
+    private static final Set<String> CARRIER_MEMBERS = Set.of("com.legend.compiler.spec.SpecCompiler.edition",
+            // the census's mechanisms that are a member, not a type (L1, 2026-12-02): SQLite's Decimal arithmetic (C02),
+            // the harness's raw-SQL translation (C04), the outside-any-store stamp (C19), the writer hooks only the
+            // edge's writers use (C35), a quirk constant (C44), and exec's hooks for the harness's recorder and run
+            // (C27, C28)
+            "com.legend.sql.dialect.SQLite.refusesDecimalArithmetic",
+            "com.legend.sql.dialect.SqlDialect.raw",
+            "com.legend.compiler.spec.typed.TypedNativeCall.outsideStore",
+            "com.legend.compiler.spec.typed.TypedNativeCall.stampedOutsideStore",
+            "com.legend.result.ResultSink.execution", "com.legend.result.ResultSink.planned",
+            "com.legend.result.ResultSink.needsAPlan",
+            "com.legend.parser.EngineQuirks.RELATIONAL_ARITH_MISASSOCIATION",
+            "com.legend.exec.ProgramRunner$ProgramSink.seeded", "com.legend.exec.ProgramRunner$ProgramSink.effectRan",
+            "com.legend.exec.ProgramRunner$ProgramSink.writing");
 
-    /** Every carrier: the named ones, and each facet and two-form kind the style hands out. */
-    static Set<String> carriers() {
+    /** Every carrier: the named ones, and each facet and two-form kind the style hands out ({@code
+     *  SystemEditionReadsLedgerTest} adds the test runner's, L1). */
+    protected Set<String> carriers() {
         Set<String> all = new LinkedHashSet<>(NAMED_CARRIERS);
         com.legend.edge.PlanStyleFacets.KINDS.forEach(k -> all.add(k.getName()));
         com.legend.edge.PlanStyleFacets.TWO_FORMS.forEach(k -> all.add(k.getName()));
         return all;
+    }
+
+    /** The members that hand out a carrier's value, "owner.member" ({@code SystemEditionReadsLedgerTest} adds the test
+     *  runner's, L1). */
+    protected Set<String> carrierMembers() {
+        return CARRIER_MEMBERS;
     }
 
     /** "reader -> Carrier.member" -> its call sites, measured 2026-12-01 on {@code main} at {@code ffe5acf73}: 107
@@ -197,7 +222,7 @@ class EditionReadsLedgerTest {
     }
 
     /** {@code classes}' reads of a carrier, outside the type-checker and outside the carrier's own class. */
-    static Map<String, Integer> reads(JavaClasses classes, Set<String> carriers) {
+    static Map<String, Integer> reads(JavaClasses classes, Set<String> carriers, Set<String> members) {
         Map<String, Integer> counted = new TreeMap<>();
         for (JavaClass c : classes) {
             String reader = top(c.getName());
@@ -207,7 +232,7 @@ class EditionReadsLedgerTest {
             for (JavaAccess<?> access : c.getAccessesFromSelf()) {
                 JavaClass owner = access.getTargetOwner();
                 if (top(owner.getName()).equals(reader) || !carries(owner, carriers)
-                        && !CARRIER_MEMBERS.contains(owner.getName() + "." + access.getName())) {
+                        && !members.contains(owner.getName() + "." + access.getName())) {
                     continue;
                 }
                 counted.merge(shortName(reader) + " -> " + shortName(owner.getName()) + "." + access.getName(), 1,
@@ -249,7 +274,7 @@ class EditionReadsLedgerTest {
 
     @Test
     void everyReadOfTheEditionAfterTheTypeCheckerIsInTheLedger() {
-        Map<String, Integer> measured = reads(ArchitectureTest.coreAndTheHostsDoors(), carriers());
+        Map<String, Integer> measured = reads(ArchitectureTest.coreAndTheHostsDoors(), carriers(), carrierMembers());
         Map<String, Integer> held = ledger();
         Map<String, String> grown = new TreeMap<>();
         Map<String, String> shrunk = new TreeMap<>();
@@ -276,7 +301,8 @@ class EditionReadsLedgerTest {
     @Test
     void theLedgerSeesAPlantedReader() {
         Map<String, Integer> planted = reads(
-                new ClassFileImporter().importClasses(com.legend.planner.PlantedEditionReader.class), carriers());
+                new ClassFileImporter().importClasses(com.legend.planner.PlantedEditionReader.class), carriers(),
+                carrierMembers());
         assertTrue(planted.containsKey("planner.PlantedEditionReader -> planner.Edition.stampsTestBodies"),
                 "the ledger did not see the planted reader: " + planted);
     }

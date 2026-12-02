@@ -24,6 +24,11 @@ EDGE_TEST_SRCS = [
     # the one-edition program's E-1 (2026-12-01): every read of the edition after the type-checker, counted; it reads
     # the style's kinds off the edge's PlanStyleFacets, so it compiles here
     "src/test/java/com/legend/EditionReadsLedgerTest.java",
+    # the one-edition program's L1 (2026-12-02): the finish line (every census mechanism live or gone as pinned, the
+    # count still to leave shrink-only, no edition in a plan, the hooks' implementations closed; it reads the style's
+    # kinds off the edge's PlanStyleFacets, so it compiles here) and the door's inputs' closed registry
+    "src/test/java/com/legend/OneEditionFinishLineTest.java",
+    "src/test/java/com/legend/DoorInputsRegistryTest.java",
     # the edge's package a boundary: no dotless prefix check, no edge class in a product jar (the GUARD stream, C.14)
     "src/test/java/com/legend/EdgePackageBoundaryTest.java",
     # the planted product class and edge caller of EdgeOnlyMembersTest (compatibility's system guards since step 9's S6,

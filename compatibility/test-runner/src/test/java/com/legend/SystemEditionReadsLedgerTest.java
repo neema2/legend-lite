@@ -5,6 +5,7 @@ package com.legend;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * EVERY READ OF THE EDITION AFTER THE TYPE-CHECKER, OVER THE WHOLE SYSTEM (the one-edition program's E-1, 2026-12-01):
@@ -43,6 +44,38 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             Map.entry("compat.HarnessText -> database.PlanStyle.graphKeyString", 1),
             Map.entry("compat.HarnessText -> database.PlanStyle.traceCell", 1),
             Map.entry("compat.HarnessText -> database.PlanStyle.twoForm", 1));
+
+    /** The test runner's carriers of a door's choice (the one-edition program's L1, 2026-12-02, the code census's rows
+     *  C09, C26-C31, C40, C42, C43): the engine-text assert arm and its collector, the SQL-text ledger recorder, the run
+     *  hook and its hearing, the host judge's forms, the test audience, the plan's opaque compatibility data. */
+    private static final Set<String> SYSTEM_CARRIERS = Set.of(
+            "com.legend.testplan.EngineTestText", "com.legend.testplan.TextCollector",
+            "com.legend.testexecutionplan.Edge", "com.legend.testexec.EdgeRun", "com.legend.testexec.EdgeHearing",
+            "com.legend.testexec.HostForms", "com.legend.test.Audience", "com.legend.testexecutionplan.Extension",
+            "com.legend.testexecutionplan.ExtensionCodec", "com.legend.testexecutionplan.HostJudgment$EdgeJudged",
+            "com.legend.testexecutionplan.JsonGrammar");
+
+    /** The test runner's members that carry a door's choice (L1): the judge's link to the audience (C26), the corpus's
+     *  run configuration (C40), the style a side's shape is asked with (C43). */
+    private static final Set<String> SYSTEM_MEMBERS = Set.of(
+            "com.legend.testplan.TestPlanner.refuseTheDatabaseJudgeInCompatibility",
+            "com.legend.testplan.PlanningOptions.catalogPreloaded",
+            "com.legend.testplan.PlanningOptions.withCatalogPreloaded",
+            "com.legend.testplan.JudgePlans.shapeOf", "com.legend.testplan.EngineTextPlanning.shapeOf");
+
+    @Override
+    protected Set<String> carriers() {
+        Set<String> all = new java.util.LinkedHashSet<>(super.carriers());
+        all.addAll(SYSTEM_CARRIERS);
+        return all;
+    }
+
+    @Override
+    protected Set<String> carrierMembers() {
+        Set<String> all = new java.util.HashSet<>(super.carrierMembers());
+        all.addAll(SYSTEM_MEMBERS);
+        return all;
+    }
 
     @Override
     protected Map<String, Integer> ledger() {

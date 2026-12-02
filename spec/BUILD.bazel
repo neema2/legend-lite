@@ -39,7 +39,8 @@ filegroup(
 filegroup(
     name = "srcs",
     srcs = glob(["src/**"]),
-    visibility = ["//core:__pkg__", "//parser-equivalence:__pkg__"],
+    # compatibility's guard target scans them for the harness's properties (the one-edition finish line, L1, 2026-12-02)
+    visibility = ["//compatibility/test-runner:__pkg__", "//core:__pkg__", "//parser-equivalence:__pkg__"],
 )
 
 # THE GENERATOR PROGRAMS (see "THE GENERATORS" below), in src/gen/java, out of the test tree (Bazel workplan P7-12):
