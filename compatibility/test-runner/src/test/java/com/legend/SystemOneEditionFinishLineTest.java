@@ -373,14 +373,27 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
      *  {@code EdgeProgram.door}, channel B's {@code ChannelB.door}, channel A's {@code PctPlanRoute.Audience}), and the
      *  harness's own tests of them; nowhere else. A new place fails: a harness asks its door's record, never which door
      *  it is (the user, 2026-12-02: "Want to make sure we don't just replace one if with another if"). */
-    private static final Map<String, Integer> DOOR_NAMINGS = Map.of();
+    private static final Map<String, Integer> DOOR_NAMINGS = Map.ofEntries(
+            // the tables: channel B's (three arms, and the run's door read with its default and the doors it runs),
+            // the edge tests' (the same), channel A's audience (a constructor line each, and the run's door read)
+            Map.entry("ChannelB.java", 6),
+            Map.entry("EdgeProgram.java", 6),
+            Map.entry("PctPlanRoute.java", 4),
+            // the lanes that run at one door alone, refused at any other by the setting itself (a default and one door)
+            Map.entry("LiteRulesLedger.java", 2),
+            Map.entry("Test_LegendLite_Engine_PCT.java", 2),
+            // the LITE-PCT ratchet's generator sets lite's own door before channel B is first read
+            Map.entry("PctRatchets.java", 1),
+            // the tests of channel A's audience and of the setting's refusals
+            Map.entry("PctPlanRouteAudienceTest.java", 13));
 
     @Test
     void everyPlaceAHarnessNamesADoorIsPinned() {
         Map<String, Integer> measured = new TreeMap<>();
         for (Path file : harnessSources()) {
-            if (file.toString().replace('\\', '/').contains("/core/src/main/")) {
-                // the product's own arms over the edition are the type-checker's, held by EditionReadsLedgerTest
+            if (file.toString().replace('\\', '/').contains("/core/src/")) {
+                // the core's: its arms over the edition are the type-checker's (EditionReadsLedgerTest), its tests'
+                // over other enums no harness's
                 continue;
             }
             Matcher m = DOOR_NAMED.matcher(read(file));

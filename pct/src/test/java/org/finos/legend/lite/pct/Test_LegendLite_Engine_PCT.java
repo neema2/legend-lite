@@ -57,11 +57,9 @@ public class Test_LegendLite_Engine_PCT extends PCTReportConfiguration {
     }
 
     public static Test suite() {
-        if (com.legend.compat.HarnessDoor.current(com.legend.compat.HarnessDoor.PURE,
-                java.util.EnumSet.allOf(com.legend.compat.HarnessDoor.class)) != com.legend.compat.HarnessDoor.ENGINE) {
-            throw new IllegalStateException("the ENGINE lane runs at legend-engine's door: -D"
-                    + com.legend.compat.HarnessDoor.PROPERTY + "=engine");
-        }
+        // the ENGINE lane runs at legend-engine's door alone: any other, named or not, refused by name
+        com.legend.compat.HarnessDoor.current(com.legend.compat.HarnessDoor.PURE,
+                java.util.EnumSet.of(com.legend.compat.HarnessDoor.ENGINE));
         ReportScope reportScope = scope();
         TestSuite lane = new TestSuite(LANE);
         lane.addTest(wrapSuite(
