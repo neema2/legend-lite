@@ -378,8 +378,8 @@ class HookRulingTest {
                 // LoweringForms (the audit's K5, 2026-11-17: the lowering's two-form choices, a raise among them)
                 com.legend.lowering.LoweringForms.class,
                 // (VerdictWords, census J29's: left 2026-11-21, item 3's S3 -- one catalog words every assert failure)
-                // DatabaseSettingsForm (the audit's J22, RULED by the user 2026-11-17: a database's settings)
-                com.legend.sql.dialect.DatabaseSettingsForm.class,
+                // (DatabaseSettingsForm, a database's settings: the door's connection data since P8 of the one-edition
+                // proof, 2026-12-02, no style's kind; a shrink)
                 // Edition (the edition program's step 2, 2026-11-25;
                 // docs/records/edition-plan-to-finish-stage-b-2026-11-25.md sections 2.2 and 2.3: per native, the product
                 // rule a door's audience means, and where the audience's own code runs; the product's has no row and
@@ -424,13 +424,16 @@ class HookRulingTest {
         assertTrue(PlanStyle.PRODUCT.twoForm(com.legend.lowering.LoweringForms.class,
                 com.legend.lowering.ProductLoweringForms.INSTANCE) == com.legend.lowering.ProductLoweringForms.INSTANCE,
                 "the product lowers in its own forms");
-        assertTrue(PlanStyle.PRODUCT.twoForm(com.legend.sql.dialect.DatabaseSettingsForm.class,
-                com.legend.sql.dialect.ProductDatabaseSettings.INSTANCE) == com.legend.sql.dialect.ProductDatabaseSettings.INSTANCE,
+        // a database's settings are its connection's (P8, 2026-12-02): the product's H2 its own defaults, legend-engine's
+        // door's H2 legend-engine's, both on the product's one H2 dialect
+        assertEquals(new com.legend.sql.dialect.H2().databaseSettings(),
+                PlanStyle.PRODUCT.dialect(com.legend.model.ConnectionDefinition.DatabaseType.H2).databaseSettings(),
                 "the product's database has its own settings");
-        Object edgeSettings = com.legend.edge.PureText.UPSTREAM.twoForm(com.legend.sql.dialect.DatabaseSettingsForm.class,
-                com.legend.sql.dialect.ProductDatabaseSettings.INSTANCE);
-        assertTrue(edgeSettings != com.legend.sql.dialect.ProductDatabaseSettings.INSTANCE
-                && edgeSettings.getClass().getPackageName().equals("com.legend.edge"), "the edge's database has legend-engine's");
+        assertEquals(com.legend.sql.dialect.H2.class,
+                com.legend.edge.PureText.dialect(com.legend.model.ConnectionDefinition.DatabaseType.H2).getClass(),
+                "the edge's H2 is the product's dialect");
+        assertTrue(com.legend.edge.PureText.dialect(com.legend.model.ConnectionDefinition.DatabaseType.H2)
+                .databaseSettings().toString().contains("LEGACY"), "the edge's database has legend-engine's");
         Object edgeForms = com.legend.edge.PureText.UPSTREAM.twoForm(com.legend.lowering.LoweringForms.class,
                 com.legend.lowering.ProductLoweringForms.INSTANCE);
         assertTrue(edgeForms != com.legend.lowering.ProductLoweringForms.INSTANCE

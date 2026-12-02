@@ -237,8 +237,10 @@ public class H2 extends AnsiSqlRenderer {
         this(ProductDatabaseSettings.INSTANCE);
     }
 
-    /** H2 on a database with {@code settings}, the plan style's two-form {@link DatabaseSettingsForm} (data, not an override). */
-    protected H2(DatabaseSettingsForm settings) {
+    /** H2 on a database with {@code settings}: the connection's data, which the door that admits the query states (P8
+     *  of the one-edition proof, 2026-12-02: legend-engine's door's H2 is legend-engine's database; until then the plan
+     *  style's two-form {@link DatabaseSettingsForm}, which an edge subclass read). */
+    public H2(DatabaseSettingsForm settings) {
         super(LEXICON);
         this.settings = settings(settings.required());
     }

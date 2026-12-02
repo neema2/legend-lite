@@ -64,9 +64,8 @@ public final class PlanStyleFacets {
             com.legend.lowering.LoweringForms.class,
             // (VerdictWords, the database judge's words of a failure, census J29's: left 2026-11-21, item 3's S3 -- one
             // catalog words every assert failure, and the database judge plans for lite's flow alone)
-            // the settings an H2 database has (the audit's J22, RULED by the user 2026-11-17): the product's H2's own
-            // defaults, the edge's legend-engine's MODE=LEGACY and DEFAULT_NULL_ORDERING=HIGH
-            com.legend.sql.dialect.DatabaseSettingsForm.class,
+            // (DatabaseSettingsForm, the settings an H2 database has: the door's connection data since P8 of the
+            // one-edition proof, 2026-12-02, no style's kind -- PureText.dialect(H2) on legend-engine's database; a shrink)
             // the door's edition (the edition program's step 2, 2026-11-25;
             // docs/records/edition-plan-to-finish-stage-b-2026-11-25.md sections 2.2 and 2.3): the product's has no
             // row and stamps nothing; a compatibility door's names, per native, the product rule its audience means,
