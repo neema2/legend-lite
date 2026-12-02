@@ -118,11 +118,8 @@ public enum NamedRule {
      *  downsides if treat as table row? Seems like no brainer ?".) */
     EMPTY_CELL_TEXT_AS_TDS_NULL,
 
-    /** A sort with no key and no comparator whose EQUAL NUMBERS OF DIFFERENT TYPES keep the order they were written
-     *  in (a stable sort that compares {@code 3} and {@code 3.0} as equal): {@code [3.0, 3, 1]->sort()} is
-     *  {@code [1, 3.0, 3]}. Not the product's {@code sort}, which orders equal numbers by their type (Integer, Float,
-     *  Decimal). Every other sort is written by its own rule. */
-    SORT_TIES_AS_WRITTEN,
+    // (SORT_TIES_AS_WRITTEN, a plain sort keeping a tie of value in the order written: a function of the core's since
+    // P5 of the one-edition proof, 2026-12-02, Pure.Lite.SORT_TIES_AS_WRITTEN, which the type-checker writes)
 
     /** {@code max}, {@code min}, {@code greatest} and {@code least} keeping, where several elements hold the winning
      *  value, the element the function's own Pure body keeps. A Number or a date list's {@code max} and {@code min}

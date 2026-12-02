@@ -58,6 +58,12 @@ public final class EngineEditionRows implements EditionRows {
         return CALLED;
     }
 
+    /** A plain sort keeps a tie of value in the order written, as legend-pure's (UpstreamTies; P5, 2026-12-02). */
+    @Override
+    public Map<FunctionId, FunctionId> tieFunctions() {
+        return UpstreamTies.FUNCTIONS;
+    }
+
     /** legend-engine's processCast of a scalar is the value itself (pureToSQLQuery.pure:3160-3183). */
     @Override
     public boolean impossibleCastIsTheDatabases() {

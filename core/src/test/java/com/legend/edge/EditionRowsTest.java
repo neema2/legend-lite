@@ -59,6 +59,41 @@ class EditionRowsTest {
     }
 
     @Test
+    @DisplayName("P5: a plain sort is the core's sortTiesAsWritten in legend-pure's and legend-engine's editions, only"
+            + " where its list can hold a tie of value; lite's sort is its own")
+    void aPlainSortKeepsItsTiesAsWrittenWhereItsListCanHoldOne() {
+        var ctx = Compiler.compileModel(MODEL);
+        String ties = Pure.Lite.SORT_TIES_AS_WRITTEN;
+        String sort = "meta::pure::functions::collection::sort";
+        for (Edition e : List.of(Edition.PURE, Edition.ENGINE)) {
+            assertEquals(List.of(ties), called(Compiler.query(ctx, "|[3.0, 3, 1]->sort()").inEdition(e), ties, sort));
+            assertEquals(List.of(ties), called(Compiler.query(ctx, "|[3.0, 'a', 3]->sort()").inEdition(e), ties, sort));
+            // a list of one type keeps the plain sort, and so does a sort by a key
+            assertEquals(List.of(sort), called(Compiler.query(ctx, "|[3, 1, 2]->sort()").inEdition(e), ties, sort));
+            assertEquals(List.of(sort), called(Compiler.query(ctx, "|['b', 'a']->sort()").inEdition(e), ties, sort));
+            assertEquals(List.of(sort),
+                    called(Compiler.query(ctx, "|[3.0, 3, 1]->sort({a, b | $a->compare($b)})").inEdition(e), ties, sort));
+        }
+        assertEquals(List.of(sort), called(Compiler.query(ctx, "|[3.0, 3, 1]->sort()"), ties, sort));
+    }
+
+    /** The calls in {@code q}'s typed body of the functions named {@code fqns}, by name, in the order met. */
+    private static List<String> called(com.legend.TypedQuery q, String... fqns) {
+        List<String> found = new java.util.ArrayList<>();
+        java.util.Set<String> wanted = java.util.Set.of(fqns);
+        java.util.ArrayDeque<com.legend.compiler.spec.typed.TypedSpec> todo = new java.util.ArrayDeque<>(q.body());
+        while (!todo.isEmpty()) {
+            var n = todo.pop();
+            if (n instanceof com.legend.compiler.spec.typed.TypedNativeCall c
+                    && wanted.contains(c.callee().qualifiedName())) {
+                found.add(c.callee().qualifiedName());
+            }
+            n.children().forEach(todo::push);
+        }
+        return found;
+    }
+
+    @Test
     @DisplayName("every database row settles a function the edition's calls name, into one of the core's functions")
     void everyDatabaseRowSettlesANamedFunction() {
         var rows = new EngineEditionRows();

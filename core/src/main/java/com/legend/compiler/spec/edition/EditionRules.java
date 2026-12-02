@@ -80,6 +80,26 @@ public final class EditionRules {
         };
     }
 
+    /** P5: THE FUNCTION A CALL IS IN ITS EDITION where its list can mix number types ({@code list}, the list's type):
+     *  null for the call's own -- lite's, and any list whose type holds one kind of value. */
+    public static @Nullable FunctionId tieFunction(Edition edition, FunctionId called,
+            com.legend.compiler.element.type.Type list) {
+        return switch (edition) {
+            case LITE -> null;
+            case PURE, ENGINE -> canHoldATie(list) ? rows(edition).tieFunctions().get(called) : null;
+        };
+    }
+
+    /** A list of this type can hold two equal values of different types: a Number, an abstract Date, Any, or a type
+     *  variable (a generic body's list, which its call may fill with any of them). */
+    private static boolean canHoldATie(com.legend.compiler.element.type.Type t) {
+        return t == com.legend.compiler.element.type.Type.Primitive.NUMBER
+                || t instanceof com.legend.compiler.element.type.Type.TypeVar
+                || t == com.legend.compiler.element.type.Type.Primitive.DATE
+                || t instanceof com.legend.compiler.element.type.Type.ClassType ct
+                        && com.legend.compiler.element.type.PlatformTypes.isAny(ct);
+    }
+
     /** A CAST THAT CAN NEVER SUCCEED (two concrete primitives of different kind families, neither a conversion the
      *  product's contract makes), as its edition means it: lite's, the cast, which raises; another edition's, the
      *  core's cast-as-the-database where its rows say so. A fact of the two types, decided where they are known. */

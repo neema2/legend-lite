@@ -57,18 +57,25 @@ public final class SpecCompiler {
     /** A compiler of {@code edition}'s code: the one value a door hands the type-checker for meaning
      *  ({@code TypedQuery.inEdition}; the one-edition program's E-2, 2026-12-01). */
     public SpecCompiler(ModelContext ctx, com.legend.compiler.spec.edition.Edition edition) {
-        this(ctx, edition, com.legend.compiler.spec.edition.EditionRules.crossTypes(edition));
+        this(ctx, com.legend.compiler.spec.edition.Editions.all(edition));
+    }
+
+    /** A compiler of code in more than one edition (P4, 2026-12-02): the query in the admitted edition, each function's
+     *  body in its package's ({@link com.legend.compiler.spec.edition.Editions}). */
+    public SpecCompiler(ModelContext ctx, com.legend.compiler.spec.edition.Editions editions) {
+        this(ctx, editions, com.legend.compiler.spec.edition.EditionRules.crossTypes(editions.admitted()));
     }
 
     /** A compiler whose comparisons across types are {@code crossTypes}'s, in lite's edition otherwise: the type-checker's
      *  own tests drive its setting through here ({@code CrossTypeRuleTest}). A door hands an edition, never a setting. */
     SpecCompiler(ModelContext ctx, CrossTypeRule crossTypes) {
-        this(ctx, com.legend.compiler.spec.edition.Edition.LITE, crossTypes);
+        this(ctx, com.legend.compiler.spec.edition.Editions.all(com.legend.compiler.spec.edition.Edition.LITE),
+                crossTypes);
     }
 
-    private SpecCompiler(ModelContext ctx, com.legend.compiler.spec.edition.Edition edition, CrossTypeRule crossTypes) {
+    private SpecCompiler(ModelContext ctx, com.legend.compiler.spec.edition.Editions editions, CrossTypeRule crossTypes) {
         this.ctx = ctx;
-        this.typer = new Typer(ctx, new InferenceKernel(ctx), edition, java.util.Objects.requireNonNull(crossTypes));
+        this.typer = new Typer(ctx, new InferenceKernel(ctx), editions, java.util.Objects.requireNonNull(crossTypes));
     }
 
     /** A compiler for a reading that is no compile check ({@link CrossTypeRule#AS_WRITTEN}): the planner's own account of

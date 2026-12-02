@@ -717,6 +717,10 @@ public final class Pure {
          *  functions the planner settles the two above into, for a statement's database. */
         public static final String SUBSTRING_OF_THE_DATABASE = PKG + "substringOfTheDatabase";
         public static final String TRIM_OF_THE_DATABASE = PKG + "trimOfTheDatabase";
+        /** P5 (the one-edition program's proof, 2026-12-02): a plain sort whose equal numbers of different types keep
+         *  the order they were written in ({@code [3.0, 3, 1]} sorts to {@code [1, 3.0, 3]}), legend-pure's and
+         *  legend-engine's sort: a lasting function, the same on every database and wherever it runs. */
+        public static final String SORT_TIES_AS_WRITTEN = PKG + "sortTiesAsWritten";
 
         private Lite() {
         }
@@ -751,6 +755,7 @@ public final class Pure {
         own.add(Lite.TRIM_AS_THE_DATABASE);
         own.add(Lite.SUBSTRING_OF_THE_DATABASE);
         own.add(Lite.TRIM_OF_THE_DATABASE);
+        own.add(Lite.SORT_TIES_AS_WRITTEN);
         return java.util.Collections.unmodifiableSet(own);
     }
 
@@ -1135,6 +1140,7 @@ public final class Pure {
     public static final NativeFunctionDefinition GREATER_THAN_EQUAL_AS_WRITTEN__ANY_0_1__ANY_0_1 = signature("native function meta::legend::lite::greaterThanEqualAsWritten(left:meta::pure::metamodel::type::Any[0..1], right:meta::pure::metamodel::type::Any[0..1]):meta::pure::metamodel::type::Boolean[1];");
     public static final NativeFunctionDefinition SUBSTRING_OF_THE_DATABASE__STRING_1__INTEGER_1 = signature("native function meta::legend::lite::substringOfTheDatabase(str:meta::pure::metamodel::type::String[1], start:meta::pure::metamodel::type::Integer[1]):meta::pure::metamodel::type::String[1];");
     public static final NativeFunctionDefinition SUBSTRING_OF_THE_DATABASE__STRING_1__INTEGER_1__INTEGER_1 = signature("native function meta::legend::lite::substringOfTheDatabase(str:meta::pure::metamodel::type::String[1], start:meta::pure::metamodel::type::Integer[1], end:meta::pure::metamodel::type::Integer[1]):meta::pure::metamodel::type::String[1];");
+    public static final NativeFunctionDefinition SORT_TIES_AS_WRITTEN__T_m = signature("native function meta::legend::lite::sortTiesAsWritten<T|m>(col:T[m]):T[m];");
     public static final NativeFunctionDefinition TRIM_OF_THE_DATABASE__STRING_1 = signature("native function meta::legend::lite::trimOfTheDatabase(str:meta::pure::metamodel::type::String[1]):meta::pure::metamodel::type::String[1];");
     public static final NativeFunctionDefinition TRIM_AS_THE_DATABASE__STRING_1 = signature("native function meta::legend::lite::trimAsTheDatabase(str:meta::pure::metamodel::type::String[1]):meta::pure::metamodel::type::String[1];");
     public static final NativeFunctionDefinition CAST_AS_THE_DATABASE__ANY_MANY = signature("native function meta::legend::lite::castAsTheDatabase(source:meta::pure::metamodel::type::Any[*]):meta::pure::metamodel::type::Any[*];");
@@ -1156,7 +1162,7 @@ public final class Pure {
                 DIVIDE_AS_THE_DATABASE__NUMBER_1__NUMBER_1, DIVIDE_AS_THE_DATABASE__DECIMAL_1__DECIMAL_1__INTEGER_1,
                 CAST_AS_THE_DATABASE__ANY_MANY, TRIM_AS_THE_DATABASE__STRING_1,
                 SUBSTRING_OF_THE_DATABASE__STRING_1__INTEGER_1, SUBSTRING_OF_THE_DATABASE__STRING_1__INTEGER_1__INTEGER_1,
-                TRIM_OF_THE_DATABASE__STRING_1,
+                TRIM_OF_THE_DATABASE__STRING_1, SORT_TIES_AS_WRITTEN__T_m,
                 // the doors' comparisons, every overload (step 6B, slice 7)
                 EQUAL_AS_WRITTEN__ANY_MANY__ANY_MANY, EQUAL_AS_WRITTEN_IN_PLACE__ANY_MANY__ANY_MANY,
                 EQ_AS_WRITTEN__ANY_1__ANY_1, CONTAINS_AS_WRITTEN__ANY_MANY__ANY_1,
@@ -2842,6 +2848,7 @@ public final class Pure {
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_SQL_POSITION = com.legend.model.FunctionId.ofAll(SQL_POSITION__STRING_1__STRING_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_SUBSTRING_OF_THE_DATABASE = com.legend.model.FunctionId.ofAll(SUBSTRING_OF_THE_DATABASE__STRING_1__INTEGER_1, SUBSTRING_OF_THE_DATABASE__STRING_1__INTEGER_1__INTEGER_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_TRIM_OF_THE_DATABASE = com.legend.model.FunctionId.ofAll(TRIM_OF_THE_DATABASE__STRING_1);
+    public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_SORT_TIES_AS_WRITTEN = com.legend.model.FunctionId.ofAll(SORT_TIES_AS_WRITTEN__T_m);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_TRIM_AS_THE_DATABASE = com.legend.model.FunctionId.ofAll(TRIM_AS_THE_DATABASE__STRING_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_CAST_AS_THE_DATABASE = com.legend.model.FunctionId.ofAll(CAST_AS_THE_DATABASE__ANY_MANY);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_DIVIDE_AS_THE_DATABASE = com.legend.model.FunctionId.ofAll(DIVIDE_AS_THE_DATABASE__NUMBER_1__NUMBER_1, DIVIDE_AS_THE_DATABASE__DECIMAL_1__DECIMAL_1__INTEGER_1);
