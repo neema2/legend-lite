@@ -2059,31 +2059,23 @@ final class Scalars {
                 }
                 // NON-LITERAL (column) argument: the scale of the string is runtime data SQL cannot carry -- an exact
                 // decimal at the product's Decimal precision (PureSql.type(DECIMAL)), Pure's parseDecimal in every edition
-                // (the parseDecimal spike, 2026-12-02: legend-engine's one is a function of its own, below; until then
-                // the style's form, LoweringForms.parsedDecimal, which also gave legend-pure's door H2's DECIMAL(5, 2))
+                // (the user's ruling of 2026-12-02, "Agree with fixing parseDecimal in engine mode using option A":
+                // legend-engine's one-argument form, H2's decimal(5, 2) and every other database's bare decimal, drops
+                // digits; lite answers Pure's way, register S365; until then the style's form,
+                // LoweringForms.parsedDecimal, which gave every edge door H2's DECIMAL(5, 2) on every database)
                 return new SqlExpr.Cast(SqlExpr.Call.of(SqlFn.RTRIM, args.get(0), new SqlExpr.StringLit("dD")),
                         PureSql.type(Type.Primitive.DECIMAL), SqlExpr.Reason.USER);
             });
         }
-        // legend-engine's one-argument parseDecimal, settled per database (the parseDecimal spike, 2026-12-02): the
-        // database's own DECIMAL with no precision written (legend-engine's default transformParseDecimal), and H2's
-        // hardcoded DECIMAL(5, 2) (transformParseDecimalH2) -- a literal argument too, as legend-engine writes it
         // legend-engine's "as the database" functions whose answer depends on the statement's database: the planner
         // settles each into a plain function before the lowering (compiler.spec.edition.OfTheDatabase), so one that
         // reaches here unsettled is a planner bug, refused by name (no fallback: AGENTS.md invariant 4)
         for (com.legend.model.FunctionId f : com.legend.model.FunctionId.all(Pure.AT_LEGEND_LITE_SUBSTRING_AS_THE_DATABASE,
-                Pure.AT_LEGEND_LITE_TRIM_AS_THE_DATABASE, Pure.AT_LEGEND_LITE_PARSE_DECIMAL_AS_THE_DATABASE)) {
+                Pure.AT_LEGEND_LITE_TRIM_AS_THE_DATABASE)) {
             RULES.put(f, (n, args) -> {
                 throw new IllegalStateException(n.callee().qualifiedName() + " reached the lowering unsettled: the"
                         + " planner settles it for the statement's database (compiler.spec.edition.OfTheDatabase)");
             });
-        }
-        for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_PARSE_DECIMAL_OF_THE_DATABASE) {
-            RULES.put(f, (n, args) -> new SqlExpr.Call(SqlFn.DECIMAL_RAW, List.of(withoutDecimalSuffix(args.get(0)))));
-        }
-        for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_PARSE_DECIMAL_AS_DECIMAL52) {
-            RULES.put(f, (n, args) -> new SqlExpr.Cast(withoutDecimalSuffix(args.get(0)), new SqlType.Decimal(5, 2),
-                    SqlExpr.Reason.USER));
         }
         castFamily(Type.Primitive.BOOLEAN, Pure.AT_STRING_PARSE_BOOLEAN);
         // parseDate accepts PARTIAL-time text ('2015-04-15T17') — pad the
@@ -2781,12 +2773,6 @@ final class Scalars {
     /** SPIKE 2: legend-engine's own functions whose checks are the database's inside a store query. */
     private static final java.util.Set<com.legend.model.FunctionId> ENGINES_UNCHECKED_INSIDE =
             java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(Pure.AT_LEGEND_LITE_DIVIDE_AS_THE_DATABASE));
-
-    /** A decimal text without Pure's {@code d}/{@code D} suffix: a literal's, cut as written; a column's, trimmed. */
-    private static SqlExpr withoutDecimalSuffix(SqlExpr text) {
-        return text instanceof SqlExpr.StringLit lit ? new SqlExpr.StringLit(lit.value().replaceAll("[dD]$", ""))
-                : SqlExpr.Call.of(SqlFn.RTRIM, text, new SqlExpr.StringLit("dD"));
-    }
 
     /** {@code CASE WHEN cond THEN error(msg) ELSE value END} — a DATABASE-raised guard. */
     static SqlExpr guarded(SqlExpr cond, SqlExpr.RaiseText msg, SqlExpr value) {

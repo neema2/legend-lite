@@ -297,7 +297,10 @@ class CatalogUpstreamDiffTest {
     // editions' functions, lite-INTERNAL, which the type-checker writes for an edition's meaning and the planner
     // settles (substring, divide, cast, trim and parseDecimal "as the database", the plain functions they settle into,
     // and sortKeepingTies) -- Pure.EDITIONS_FUNCTIONS. Upstream has the meanings and no such names
-    private static final int NOT_UPSTREAM_MAX = 116;
+    // 116 -> 113 (2026-12-02, the user's ruling "Agree with fixing parseDecimal in engine mode using option A"): the
+    // three parseDecimal functions deleted (parseDecimalAsTheDatabase, parseDecimalOfTheDatabase,
+    // parseDecimalAsDecimal52); parseDecimal is Pure's exact parse in every edition, register S365
+    private static final int NOT_UPSTREAM_MAX = 113;
     private static final int MISSING_MAX = 191;
     private static final int UNREADABLE_MAX = 16;
 
