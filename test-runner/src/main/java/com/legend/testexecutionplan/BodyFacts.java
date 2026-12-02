@@ -17,7 +17,8 @@ import java.util.Objects;
  * carries them ({@link TestPlan#facts}), and a runner that chooses the body's session before the body is planned reads
  * the same record from the test door ({@code TestExecution.facts}).
  */
-public record BodyFacts(boolean effects, boolean seedsInlineCsv, boolean verdicts, String shape) {
+public record BodyFacts(boolean effects, boolean seedsInlineCsv, boolean verdicts, String shape,
+        boolean litesEquality) {
 
     public BodyFacts {
         Objects.requireNonNull(shape, "shape");

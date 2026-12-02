@@ -366,6 +366,14 @@ public final class SpecCompiler {
         return typer.comparing(Typer.Compared.QUERY, () -> typer.compared(call, call.callee(), call.args(), call.pos()));
     }
 
+    /** P7 (the one-edition program's proof, 2026-12-02): whether this code's equality is lite's own ({@code 1 == 1D}
+     *  true: exact numbers equal by their value), as the type-checker answers an equality written in it -- lite's
+     *  function kept, or the function its edition compares by. The host judge reads it as data, never an audience. */
+    public boolean comparesByLitesEquality() {
+        return com.legend.compiler.spec.edition.EditionRules.comparisonFunction(typer.edition(),
+                com.legend.model.FunctionId.of(com.legend.builtin.Pure.EQUAL__ANY_MANY__ANY_MANY)) == null;
+    }
+
     /** The edition of the code this compiler types. */
     public com.legend.compiler.spec.edition.Edition edition() {
         return typer.edition();

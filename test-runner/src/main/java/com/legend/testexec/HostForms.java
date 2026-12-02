@@ -22,9 +22,7 @@ public interface HostForms {
      *  assert words, deleted). */
     String caught(RuntimeException error, EdgeHearing hearing);
 
-    /** Whether an Integer and a Decimal of one value are equal: the product's rule (numbers are of two families,
-     *  exact and approximate; the user's ruling of 2026-11-27), so lite's runs answer yes. The edge answers no: there
-     *  an Integer, a Float and a Decimal stay three types never equal, as its asserts were judged before that ruling
-     *  ("legend-pure's and legend-engine's modes keep their own behaviour"). */
-    boolean exactNumbersByValue();
+    // (exactNumbersByValue, whether an Integer and a Decimal of one value are equal, asked of the run's audience: the
+    // body's own equality since P7 of the one-edition proof, 2026-12-02 -- the function its code compares by, stated
+    // in its plan, HostRules.exactNumbersByValue)
 }

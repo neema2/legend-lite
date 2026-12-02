@@ -93,7 +93,7 @@ class TestPlanJsonRoundTripTest {
                 new TestPlan.Host(ASSERTION, new HostJudgment.Raise(ASSERT_FAILURE), List.of(shape())));
         TestPlan plan = new TestPlan(List.of(), List.of(new TestPlan.Verdicts(List.of(v), null, null)),
                 TestPlan.Judge.HOST, Map.of(), Map.of(), false, anyTarget(),
-                new com.legend.testexecutionplan.BodyFacts(true, false, true, "A"));
+                new com.legend.testexecutionplan.BodyFacts(true, false, true, "A", true));
         String json = com.legend.testexecutionplan.TestPlanJson.write(plan);
         String one = json.replaceFirst("\\[\"1\",\\s*\"2\"\\]", "[\"1\"]");
         org.junit.jupiter.api.Assertions.assertNotEquals(json, one, "the record's two values were found");
@@ -140,7 +140,7 @@ class TestPlanJsonRoundTripTest {
         byVerdict.put(1, List.of(rowsAppeal(), new Appeal(2, "contract", Appeal.Kind.CONTRACT, "words",
                 null)));
         TestPlan plan = new TestPlan(List.of(), List.of(group, branch), TestPlan.Judge.DATABASE, byStep,
-                byVerdict, true, anyTarget(), new com.legend.testexecutionplan.BodyFacts(true, false, true, "FLAXEO"));
+                byVerdict, true, anyTarget(), new com.legend.testexecutionplan.BodyFacts(true, false, true, "FLAXEO", true));
 
         assertNull(TestPlanJson.roundTripDifference(plan));
     }

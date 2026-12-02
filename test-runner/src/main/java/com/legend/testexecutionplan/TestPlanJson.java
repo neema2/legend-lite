@@ -160,6 +160,7 @@ public final class TestPlanJson {
         facts.put("seedsInlineCsv", plan.facts().seedsInlineCsv());
         facts.put("verdicts", plan.facts().verdicts());
         facts.put("shape", plan.facts().shape());
+        facts.put("litesEquality", plan.facts().litesEquality());
         out.put("facts", facts);
         out.put("parameters", plan.parameters().stream().map(PlanJson::parameterJson).toList());
         out.put("steps", steps(plan.steps()));
@@ -333,7 +334,7 @@ public final class TestPlanJson {
 
     private static BodyFacts factsOf(Json.Obj f) {
         return new BodyFacts(f.getBool("effects"), f.getBool("seedsInlineCsv"), f.getBool("verdicts"),
-                f.getString("shape"));
+                f.getString("shape"), f.getBool("litesEquality"));
     }
 
     // ---- the edge's records (the plan-as-data design's step 8, 2.7) ------------------------------------------------
