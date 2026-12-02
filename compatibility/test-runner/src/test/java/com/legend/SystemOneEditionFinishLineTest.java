@@ -40,6 +40,7 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
             live("C29a the host judge's equality by audience", "com.legend.testexec.HostForms#exactNumbersByValue",
                     Fate.EDITION_ROW),
             live("C29b a caught error's words", "com.legend.testexec.HostForms#caught", Fate.PRESENTER),
+            // the census's HARNESS; DELETED here: folded into the harness's one setting (the plan, L8's order, 2026-12-02)
             live("C30 the test audience", "com.legend.test.Audience", Fate.DELETED),
             live("C31 the plan's opaque compatibility data", "com.legend.testexecutionplan.Extension",
                     Fate.HARNESS_HOOK),
@@ -54,9 +55,32 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
             live("C43 the style a side's shape is asked with",
                     "com.legend.testplan.JudgePlans#shapeOf(com.legend.database.PlanStyle)", Fate.DELETED));
 
-    /** The rows still to leave over the whole system: measured 2026-12-02 (L1), 40 of 55 (the core's 34, and C26's
-     *  link, C29a, C29b, C30, C42 and C43). The finish line is 0. */
-    private static final int SYSTEM_TO_GO = 40;
+    /** The harness's switches the census found in code no jar holds (PCT's and the corpus's tests, the edge's test
+     *  helper), each anchored on its text in the harness's sources (the review of L1: until then the count could reach
+     *  0 with them present): a property's quoted name, or a method's name and its parenthesis. Their kept neighbours
+     *  (H03, H06-H10: lanes and measurements) are the property pin's alone. */
+    record SourceRow(String id, String file, String text, Fate fate, boolean live) {
+    }
+
+    private static final List<SourceRow> SOURCE_ROWS = List.of(
+            new SourceRow("H01 PCT channel A's audience", "pct/extension/PctPlanRoute.java", "\"pct.audience\"",
+                    Fate.DELETED, true),
+            new SourceRow("H01 PCT channel A's rules", "pct/extension/PctPlanRoute.java", "\"pct.channela.rules\"",
+                    Fate.DELETED, true),
+            new SourceRow("H02 PCT channel B's rules", "pct/channelb/ChannelB.java", "\"pct.channelb.rules\"",
+                    Fate.DELETED, true),
+            new SourceRow("H04 the edge tests' door", "com/legend/testing/EdgeProgram.java",
+                    "\"legend.edge.program.door\"", Fate.DELETED, true),
+            new SourceRow("H05 the corpus's judge", "com/legend/rcorpus/MinimalCorpus.java", "\"legend.judge.mode\"",
+                    Fate.DELETED, true),
+            new SourceRow("H11 the corpus's referee lane", "com/legend/rcorpus/MinimalCorpus.java", "refereeLane(",
+                    Fate.DELETED, true),
+            new SourceRow("H12 PCT's backend through the plan", "pct/extension/PctBackend.java", "throughThePlan(",
+                    Fate.DELETED, true));
+
+    /** The rows still to leave over the whole system: measured 2026-12-02 (L1), 50 of 65 (the core's 37; C26's link,
+     *  C29a, C29b, C30, C42 and C43; and H01 twice, H02, H04, H05, H11 and H12). The finish line is 0. */
+    private static final int SYSTEM_TO_GO = 50;
 
     @Override
     protected List<Row> rows() {
@@ -67,7 +91,46 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
 
     @Override
     protected int toGo() {
-        return SYSTEM_TO_GO;
+        return SYSTEM_TO_GO - (int) SOURCE_ROWS.stream().filter(r -> r.live() && r.fate().leaves()).count();
+    }
+
+    @Test
+    void everyHarnessSourceRowIsLiveOrGoneAsPinned() {
+        List<String> moved = new ArrayList<>();
+        for (SourceRow row : SOURCE_ROWS) {
+            boolean present = false;
+            for (Path file : harnessSources()) {
+                if (file.toString().endsWith(row.file()) && read(file).contains(row.text())) {
+                    present = true;
+                    break;
+                }
+            }
+            if (present != row.live()) {
+                moved.add(row.id() + (present ? " is back" : " left") + " (" + row.file() + ": " + row.text() + ")");
+            }
+        }
+        assertEquals(List.of(), moved, "a harness switch moved: one that left is pinned gone with the date and the step"
+                + " (and the count still to leave lowered); one that came back fails");
+    }
+
+    private static List<Path> harnessSources() {
+        List<Path> out = new ArrayList<>();
+        for (Path file : com.legend.testing.Runfile.listed("legend.harness_sources")) {
+            if (file.toString().endsWith(".java")
+                    && !file.getFileName().toString().equals("SystemOneEditionFinishLineTest.java")) {
+                // this guard's own file holds every name in its pins: it is not a harness that reads them
+                out.add(file);
+            }
+        }
+        return out;
+    }
+
+    private static String read(Path file) {
+        try {
+            return Files.readString(file);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     @Override
@@ -78,11 +141,26 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
     }
 
     @Override
+    protected Set<String> notInAPlan() {
+        Set<String> all = new TreeSet<>(super.notInAPlan());
+        // the test runner's carriers a test plan never names (L1's review): the audience, the run hook and its hearing,
+        // the host judge's forms, the engine-text arm and its collector
+        all.addAll(Set.of("com.legend.test.Audience", "com.legend.testexec.EdgeRun", "com.legend.testexec.EdgeHearing",
+                "com.legend.testexec.HostForms", "com.legend.testplan.EngineTestText",
+                "com.legend.testplan.TextCollector"));
+        return all;
+    }
+
+    @Override
     protected Set<String> hookTypes() {
         Set<String> all = new TreeSet<>(super.hookTypes());
         all.addAll(Set.of("com.legend.testexec.EdgeRun", "com.legend.testexecutionplan.Edge",
                 "com.legend.testexec.HostForms", "com.legend.testexecutionplan.Extension",
-                "com.legend.testplan.EngineTestText"));
+                "com.legend.testplan.EngineTestText",
+                // closed over the census (L1's review): the audience, the one-form JSON grammar, the engine-text
+                // collector, the run hook's hearing
+                "com.legend.test.Audience", "com.legend.testexecutionplan.JsonGrammar",
+                "com.legend.testplan.TextCollector", "com.legend.testexec.EdgeHearing"));
         return all;
     }
 
@@ -112,11 +190,16 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
         return all;
     }
 
-    /** A property name of the harness's: a namespace the harness's switches and measurements are read under. */
-    private static final Pattern PROPERTY = Pattern.compile(
-            "\"((?:pct|rcorpus)\\.[A-Za-z0-9_.]+|legend\\.(?:judge|edge|test)\\.[A-Za-z0-9_.]+|LEGENDLITE_[A-Z0-9_]+)\"");
+    /** A name in a namespace the harness's switches and measurements are read under; a path list's name (a guard's
+     *  plumbing, {@code *.jars}) left out. */
+    private static final Pattern NAMESPACED = Pattern.compile("\"((?:pct|rcorpus|doorparity)\\.[A-Za-z0-9_.]+"
+            + "|legend\\.(?:judge|edge|test|harness|compat)\\.[A-Za-z0-9_.]+|(?:LEGENDLITE|LEGEND_LITE|LL)_[A-Z0-9_]+)\"");
 
-    /** Every property name the harness's sources write, -> the files that write it, measured 2026-12-02 (L1). The
+    /** A property or variable read by its written name, whatever the name (the review of L1). */
+    private static final Pattern READ = Pattern.compile("(?:System\\.getProperty|System\\.getenv|Boolean\\.getBoolean"
+            + "|Integer\\.getInteger|Long\\.getLong)\\(\\s*\"([^\"]+)\"");
+
+    /** Every property name the harness's sources write or read, -> its occurrences, measured 2026-12-02 (L1). The
      *  census's switches among them (H01 pct.audience and pct.channela.rules, H02 pct.channelb.rules, H04
      *  legend.edge.program.door, H05 legend.judge.mode) become the harness's one setting naming the door in L8; the
      *  rest are its lanes and measurements, kept (H03, H06, H07, H09, H10). A new name fails: a switch on who is asking
@@ -174,31 +257,28 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
     @Test
     void everyHarnessPropertyIsPinned() {
         Map<String, Integer> measured = new TreeMap<>();
-        for (Path file : com.legend.testing.Runfile.listed("legend.harness_sources")) {
-            if (!file.toString().endsWith(".java")
-                    || file.getFileName().toString().equals("SystemOneEditionFinishLineTest.java")) {
-                // this guard's own file holds every name in its pin: it is not a harness that reads them
-                continue;
-            }
-            String text;
-            try {
-                text = Files.readString(file);
-            } catch (IOException e) {
-                throw new UncheckedIOException(e);
-            }
-            Set<String> inFile = new TreeSet<>();
-            Matcher m = PROPERTY.matcher(text);
+        for (Path file : harnessSources()) {
+            String text = read(file);
+            Matcher m = NAMESPACED.matcher(text);
             while (m.find()) {
-                inFile.add(m.group(1));
+                if (!m.group(1).endsWith(".jars")) {
+                    measured.merge(m.group(1), 1, Integer::sum);
+                }
             }
-            inFile.forEach(name -> measured.merge(name, 1, Integer::sum));
+            Matcher r = READ.matcher(text);
+            while (r.find()) {
+                // a read under another name (a namespaced one was counted above)
+                if (!NAMESPACED.matcher("\"" + r.group(1) + "\"").matches()) {
+                    measured.merge(r.group(1), 1, Integer::sum);
+                }
+            }
         }
         StringBuilder asPinned = new StringBuilder();
         measured.forEach((k, v) -> asPinned.append("            Map.entry(\"").append(k).append("\", ").append(v)
                 .append("),\n"));
         assertEquals(new TreeMap<>(HARNESS_PROPERTIES), measured, "the harness's properties moved: a new one is a"
                 + " switch by another road (the one-edition finish line, L1; L8 puts the harness behind one setting"
-                + " naming the door); one that went is unpinned in its change. Each name -> the files that write it:\n"
+                + " naming the door); one that went is unpinned in its change. Each name -> its occurrences:\n"
                 + asPinned);
     }
 }

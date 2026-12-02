@@ -38,10 +38,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *   <li>the rows still to leave (live, and a fate other than {@link Fate#KEEP} or {@link Fate#HARNESS_HOOK}) are
  *       counted and pinned, shrink-only. The finish line is that count at zero.</li>
  * </ul>
- * A mechanism the census did not find cannot grow unseen either: {@code EditionReadsLedgerTest} counts every read of
- * every carrier after the type-checker, {@link #everyHookImplementationIsPinned} closes the hooks' implementations, and
- * {@code DoorInputsRegistryTest} closes the door's inputs. Two more of the design's structural rules are held here:
- * {@link #noPlanHoldsTheEdition}. Measured over the jars {@link ArchitectureTest#coreAndTheHostsDoors()} imports (the
+ * Around the rows, what L1 closes, and its limits (the independent review of L1, 2026-12-02): {@code EditionReadsLedgerTest}
+ * counts every read, after the type-checker, of every carrier the census named; {@link #everyHookImplementationIsPinned}
+ * closes the implementations of every hook the census named -- classes, anonymous classes and lambdas or method
+ * references -- in the jars imported; {@code DoorInputsRegistryTest} closes the door's inputs and their values; the
+ * system twin pins the harness's properties. These are keyed on the types the census named: a NEW type carrying a
+ * door's choice (a new enum or boolean handed to the planner, a new flag on a typed node) is seen by none of them, nor
+ * is harness code outside the imported jars (PCT's and the corpus's tests) but for its properties; those stay the
+ * review's, as AGENTS.md's conventions are. One more of the design's structural rules is held here:
+ * {@link #noPlanHoldsTheEdition}. The count still to leave is the finish line's proxy: section 1's decision points,
+ * doors and lines are measured again by the census, from the code, in each step's report and at L10. Measured over the jars {@link ArchitectureTest#coreAndTheHostsDoors()} imports (the
  * core's and its edge's in {@code //core:guardrails_edge}); {@code SystemOneEditionFinishLineTest}, in compatibility's
  * guard target, adds the test runner's and compatibility's rows. A pin moves only with a dated note naming its step
  * (AGENTS.md, "Guard files are load-bearing"): down with the change that removes a mechanism, up never but on the
@@ -95,8 +101,11 @@ class OneEditionFinishLineTest {
                     Fate.DOOR_INPUT),
             live("C05 the trace cell's text", "com.legend.database.PlanStyle#traceCell", Fate.PRESENTER),
             live("C06 a graph fetch's key text", "com.legend.database.PlanStyle#graphKeyDate", Fate.PRESENTER),
-            live("C07 legend-engine's plan-text functions (admission and values)", "com.legend.planner.UpstreamPlans",
-                    Fate.PRESENTER),
+            // C07 in its census's two halves (the review of L1): the admission is the query doors' input, the values the
+            // test door's presenter; one anchor, the facet kind both go through
+            live("C07a admitting legend-engine's plan-text functions", "com.legend.planner.UpstreamPlans",
+                    Fate.DOOR_INPUT),
+            live("C07b those functions' values", "com.legend.planner.UpstreamPlans", Fate.PRESENTER),
             live("C08 legend-pure-only texts", "com.legend.lowering.PureOnlyTexts", Fate.EDITION_ROW),
             live("C10 a list's text in SQL", "com.legend.lowering.ListTexts", Fate.PRESENTER),
             live("C11 a date-time literal's text in SQL", "com.legend.lowering.DateTimeTexts", Fate.PRESENTER),
@@ -112,7 +121,8 @@ class OneEditionFinishLineTest {
                     Fate.PRESENTER),
             live("C14 an activity's SQL text", "com.legend.planner.ActivityTexts", Fate.PRESENTER),
             live("C15 the routing activity", "com.legend.planner.RoutedQueries", Fate.PRESENTER),
-            live("C16a the planner's edition and its check", "com.legend.planner.Edition#typedIn", Fate.DELETED),
+            // anchored on the type (the review of L1): its check, typedIn, may go first (E-9) while the type lives
+            live("C16a the planner's edition and its check", "com.legend.planner.Edition", Fate.DELETED),
             live("C16b where the audience's code runs", "com.legend.planner.Edition#stampsOutsideStore", Fate.PLANNER),
             live("C16c written feature flags honoured", "com.legend.planner.Edition#writtenFlagsRead",
                     Fate.EDITION_ROW),
@@ -125,12 +135,19 @@ class OneEditionFinishLineTest {
             live("C21 the cross-type comparison rule", "com.legend.compiler.spec.CrossTypeRule", Fate.KEEP),
             live("C22 the door comparison functions", "com.legend.builtin.Comparisons", Fate.KEEP),
             live("C23 the grammar level (a door input, ruled 2026-12-02)", "com.legend.parser.GrammarLevel", Fate.KEEP),
+            // the census's PRESENTER, "already at the door": nothing left to move
             live("C24 source spans in grammarToJson (at the door)", "com.legend.edge.EngineGrammar", Fate.KEEP),
             live("C25 legend-engine's execution feature flags", "com.legend.platform.Feature", Fate.EDITION_ROW),
             live("C32 the print rule's typed note", "com.legend.compiler.spec.typed.TypedPrinted", Fate.KEEP),
+            // the census's DOOR'S INPUT, already at the door (each door its own strip rule): kept there
             live("C33 the print-strip rule per door", "com.legend.edge.PrintedRelations#lift", Fate.KEEP),
             live("C34 a cell's text in the product writers", "com.legend.result.CellText$Forms", Fate.PRESENTER),
-            live("C35 writer hooks only the edge's writers use", "com.legend.result.ResultSink#needsAPlan",
+            // its three members, each its own anchor (the review of L1: one could outlive another)
+            live("C35 writer hooks only the edge's writers use: execution", "com.legend.result.ResultSink#execution",
+                    Fate.PRESENTER),
+            live("C35 writer hooks only the edge's writers use: planned", "com.legend.result.ResultSink#planned",
+                    Fate.PRESENTER),
+            live("C35 writer hooks only the edge's writers use: needsAPlan", "com.legend.result.ResultSink#needsAPlan",
                     Fate.PRESENTER),
             live("C36 which doors a server serves", "com.legend.server.LegendHttpServer$Mount", Fate.KEEP),
             live("C37 the pure/v1-only guard", "com.legend.edge.PureText#requirePureV1", Fate.DELETED),
@@ -141,8 +158,8 @@ class OneEditionFinishLineTest {
             live("C44 a quirk constant", "com.legend.parser.EngineQuirks#RELATIONAL_ARITH_MISASSOCIATION",
                     Fate.DELETED));
 
-    /** The rows still to leave, over the core's rows: measured 2026-12-02 (L1), 34 of 42. The finish line is 0. */
-    private static final int CORE_TO_GO = 34;
+    /** The rows still to leave, over the core's rows: measured 2026-12-02 (L1), 37 of 45. The finish line is 0. */
+    private static final int CORE_TO_GO = 37;
 
     /** The rows this measure holds. */
     protected List<Row> rows() {
@@ -159,15 +176,24 @@ class OneEditionFinishLineTest {
         return List.of("com.legend.executionplan.");
     }
 
-    /** What a plan never names: the edition and every carrier of a door's choice. */
-    static final Set<String> NOT_IN_A_PLAN = Set.of(
-            "com.legend.compiler.spec.edition.Edition", "com.legend.compiler.spec.edition.EditionRules",
-            "com.legend.compiler.spec.CrossTypeRule", "com.legend.planner.Edition", "com.legend.database.PlanStyle",
-            "com.legend.lowering.EditionTable", "com.legend.platform.Feature", "com.legend.parser.GrammarLevel");
+    /** What a plan never names: the edition, the door's inputs, and every carrier of a door's choice the census named
+     *  (the style's kinds included; the system twin adds the test runner's). */
+    protected Set<String> notInAPlan() {
+        Set<String> all = new TreeSet<>(Set.of(
+                "com.legend.compiler.spec.edition.Edition", "com.legend.compiler.spec.edition.EditionRules",
+                "com.legend.compiler.spec.CrossTypeRule", "com.legend.planner.Edition", "com.legend.planner.LiteEdition",
+                "com.legend.database.PlanStyle", "com.legend.lowering.EditionTable", "com.legend.lowering.LiteEditionTable",
+                "com.legend.lowering.NamedRule", "com.legend.platform.Feature", "com.legend.parser.GrammarLevel",
+                "com.legend.result.CellText$Forms"));
+        com.legend.edge.PlanStyleFacets.KINDS.forEach(k -> all.add(k.getName()));
+        com.legend.edge.PlanStyleFacets.TWO_FORMS.forEach(k -> all.add(k.getName()));
+        return all;
+    }
 
-    /** Each hook a door's choice is carried through -> the classes that implement it (named classes; a lambda's is
-     *  {@code HookLambdasTest}'s), measured 2026-12-02 (L1). A new implementation fails: a door's choice is not
-     *  carried by a new class; one that goes is unpinned in its change. */
+    /** Each hook a door's choice is carried through -> what implements it: named classes, anonymous ones and lambdas
+     *  or method references, each of the last two counted by the top-level class it is written in; measured 2026-12-02
+     *  (L1). A new implementation fails: a door's choice is not carried by a new class or lambda; one that goes is
+     *  unpinned in its change. */
     private static final Map<String, Set<String>> CORE_HOOKS = Map.ofEntries(
             // (ActivityTexts and RoutedQueries: lambdas alone, HookLambdasTest's)
             Map.entry("com.legend.database.PlanStyle", Set.of("com.legend.database.PlanStyle (anonymous, 1)", "com.legend.edge.PureText (anonymous, 3)")),
@@ -225,9 +251,26 @@ class OneEditionFinishLineTest {
         return false;
     }
 
-    /** The classes measured: the jars of the target this runs in. */
-    protected JavaClasses imported() {
-        return ArchitectureTest.coreAndTheHostsDoors();
+    private static JavaClasses importedClasses;
+
+    private static Map<String, ConstantPools.Pool> importedPools;
+
+    /** The classes measured: the jars of the target this runs in, imported once (the review of L1: an import is the
+     *  guard targets' largest cost). */
+    protected static synchronized JavaClasses imported() {
+        if (importedClasses == null) {
+            importedClasses = ArchitectureTest.coreAndTheHostsDoors();
+        }
+        return importedClasses;
+    }
+
+    /** The same jars' constant pools, for the lambdas and method references that implement a hook. */
+    protected static synchronized Map<String, ConstantPools.Pool> pools() {
+        if (importedPools == null) {
+            importedPools = ConstantPools.poolsOfJars(ConstantPools.jars("legend.product.jars", "legend.authored.jars",
+                    "legend.edge.jars"));
+        }
+        return importedPools;
     }
 
     @Test
@@ -260,22 +303,28 @@ class OneEditionFinishLineTest {
                 + " a mechanism, never up but on the user's word). Still to leave, by fate:" + report);
     }
 
-    @Test
-    void noPlanHoldsTheEdition() {
+    /** {@code classes}' plan classes naming a type of {@code forbidden}, by its full or its top-level name. */
+    static Map<String, Set<String>> planNames(JavaClasses classes, List<String> packages, Set<String> forbidden) {
         Map<String, Set<String>> named = new TreeMap<>();
-        for (JavaClass c : imported()) {
-            if (planPackages().stream().noneMatch(p -> c.getName().startsWith(p))) {
+        for (JavaClass c : classes) {
+            if (packages.stream().noneMatch(p -> c.getName().startsWith(p))) {
                 continue;
             }
             for (Dependency d : c.getDirectDependenciesFromSelf()) {
                 String target = d.getTargetClass().getName();
                 int nested = target.indexOf('$');
                 String top = nested < 0 ? target : target.substring(0, nested);
-                if (NOT_IN_A_PLAN.contains(top)) {
-                    named.computeIfAbsent(c.getName(), k -> new TreeSet<>()).add(top);
+                if (forbidden.contains(target) || forbidden.contains(top)) {
+                    named.computeIfAbsent(c.getName(), k -> new TreeSet<>()).add(target);
                 }
             }
         }
+        return named;
+    }
+
+    @Test
+    void noPlanHoldsTheEdition() {
+        Map<String, Set<String>> named = planNames(imported(), planPackages(), notInAPlan());
         assertEquals(Map.of(), named, "a plan names the edition or a door's carrier: the plan is data a door's choice"
                 + " never reaches (the edition design's rule, docs/records/edition-design-2026-11-25.md; the one-edition"
                 + " finish line, L1)");
@@ -284,7 +333,8 @@ class OneEditionFinishLineTest {
     /** {@code hooks}' implementations in {@code classes}: every class assignable to a hook, the hook itself and other
      *  interfaces left out. A named class by its name; anonymous ones by the top-level class they are written in, with
      *  their count ("Outer (anonymous, n)"), since their numbered names move with any edit of that class. */
-    static Map<String, Set<String>> implementations(JavaClasses classes, Set<String> hooks) {
+    static Map<String, Set<String>> implementations(JavaClasses classes, Set<String> hooks,
+            Map<String, ConstantPools.Pool> pools) {
         Map<String, Map<String, Integer>> anonymous = new TreeMap<>();
         Map<String, Set<String>> found = new TreeMap<>();
         for (String hook : hooks) {
@@ -309,6 +359,21 @@ class OneEditionFinishLineTest {
         }
         anonymous.forEach((hook, outers) -> outers.forEach((outer, n) ->
                 found.get(hook).add(outer + " (anonymous, " + n + ")")));
+        // lambdas and method references (the review of L1: an edge or compatibility lambda of a hook was seen by
+        // nothing -- HookLambdasTest leaves the edge out by design): each invokedynamic call site's interface type, from
+        // the constant pool, counted by the top-level class it is written in
+        Map<String, Map<String, Integer>> lambdas = new TreeMap<>();
+        pools.forEach((name, pool) -> pool.indySites().forEach((type, n) -> {
+            for (String hook : hooks) {
+                if (type.equals(hook) || classes.contain(type) && classes.get(type).isAssignableTo(hook)) {
+                    int nested = name.indexOf('$');
+                    lambdas.computeIfAbsent(hook, k -> new TreeMap<>())
+                            .merge(nested < 0 ? name : name.substring(0, nested), n, Integer::sum);
+                }
+            }
+        }));
+        lambdas.forEach((hook, outers) -> outers.forEach((outer, n) ->
+                found.get(hook).add(outer + " (lambda, " + n + ")")));
         return found;
     }
 
@@ -317,7 +382,11 @@ class OneEditionFinishLineTest {
         Set<String> all = new TreeSet<>(Set.of(
                 "com.legend.database.PlanStyle", "com.legend.planner.Edition", "com.legend.lowering.EditionTable",
                 "com.legend.lowering.LoweringForms", "com.legend.sql.dialect.DatabaseSettingsForm",
-                "com.legend.result.CellText$Forms", "com.legend.exec.ProgramRunner$ProgramSink"));
+                "com.legend.result.CellText$Forms", "com.legend.exec.ProgramRunner$ProgramSink",
+                // closed over the census (the review of L1): the comparison rule, the where-zones form, the server's
+                // doors
+                "com.legend.compiler.spec.CrossTypeRule", "com.legend.lowering.WhereZones",
+                "com.legend.server.MountProvider"));
         com.legend.edge.PlanStyleFacets.KINDS.forEach(k -> all.add(k.getName()));
         com.legend.edge.PlanStyleFacets.TWO_FORMS.forEach(k -> all.add(k.getName()));
         return all;
@@ -325,13 +394,23 @@ class OneEditionFinishLineTest {
 
     @Test
     void everyHookImplementationIsPinned() {
-        Map<String, Set<String>> measured = implementations(imported(), hookTypes());
+        Map<String, Set<String>> measured = implementations(imported(), hookTypes(), pools());
         StringBuilder asPinned = new StringBuilder();
         measured.forEach((hook, impls) -> asPinned.append("            Map.entry(\"").append(hook).append("\", Set.of(")
                 .append(String.join(", ", impls.stream().map(i -> "\"" + i + "\"").toList())).append(")),\n"));
         assertEquals(new TreeMap<>(hooks()), measured, "a hook's implementations moved: a new one carries a door's"
                 + " choice by a new class (refused: the one-edition finish line, L1); one that went is unpinned in its"
                 + " change. The measure:\n" + asPinned);
+    }
+
+    /** The plan rule sees a planted plan class naming the style (the review of L1: a mistyped package would pass
+     *  vacuously). */
+    @Test
+    void thePlanRuleSeesAPlantedPlanClass() {
+        JavaClasses planted = new ClassFileImporter().importClasses(
+                com.legend.executionplan.PlantedStyleInAPlan.class);
+        assertEquals(Map.of("com.legend.executionplan.PlantedStyleInAPlan", Set.of("com.legend.database.PlanStyle")),
+                planNames(planted, List.of("com.legend.executionplan."), notInAPlan()));
     }
 
     /** The finish line sees a planted mechanism: an anchor that is present. */

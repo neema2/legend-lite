@@ -20,8 +20,7 @@ load("//tools/jars:defs.bzl", "file_list")
 filegroup(
     name = "srcs",
     srcs = glob(["src/**"]),
-    # compatibility's guard target scans them for the harness's properties (the one-edition finish line, L1, 2026-12-02)
-    visibility = ["//compatibility/test-runner:__pkg__", "//core:__pkg__", "//parser-equivalence:__pkg__"],
+    visibility = ["//core:__pkg__", "//parser-equivalence:__pkg__"],
 )
 
 # the test sources as files: parser-equivalence's own corpus is the Pure snippets they embed (InlineSnippets reads

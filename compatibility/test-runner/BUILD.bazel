@@ -43,17 +43,16 @@ file_list(
     ],
 )
 
-# the harness's sources, for the one-edition finish line's scan of its properties (L1, 2026-12-02): PCT's, the corpus's,
-# the test runner's and compatibility's, and the core's (its test lanes' floor)
+# the harness's sources, for the one-edition finish line's scan of its properties (L1, 2026-12-02): the test runner's,
+# compatibility's, and the core's reads (PCT's and the corpus's sources among them, and the core's test lanes' floor)
 file_list(
     name = "harness_sources",
     testonly = True,
     srcs = [
         ":srcs",
         "//compatibility/test-harness:srcs",
+        # the core's reads, PCT's and the corpus's sources among them
         "//core:guard_reads",
-        "//pct:srcs",
-        "//spec:srcs",
         "//test-runner:srcs",
     ],
 )

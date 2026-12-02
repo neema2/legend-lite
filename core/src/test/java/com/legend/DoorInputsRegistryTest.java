@@ -30,7 +30,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * its values, default, owner, reader, reason and removal date; its size is held under a ceiling of 5, moved only on the
  * user's word with a dated note. Each entry's type is touched outside its reader only by the doors pinned here (the
  * classes that hand the input in); a new class touching it fails, one that stops is unpinned in its change.
- * {@code SystemDoorInputsRegistryTest} adds the test runner's and compatibility's doors.
+ * {@code SystemDoorInputsRegistryTest} adds the test runner's and compatibility's doors. Its measure is keyed on the
+ * registered types: a new input carried by a type of its own (an enum or a flag a door hands past the type-checker) is
+ * the review's to catch, not this test's (the independent review of L1, 2026-12-02); {@code EditionReadsLedgerTest} and
+ * {@code OneEditionFinishLineTest} hold the census's named carriers.
  */
 @Tag("guardrail")
 class DoorInputsRegistryTest {
@@ -44,7 +47,7 @@ class DoorInputsRegistryTest {
     /** The registry. Two entries of a ceiling of 5. */
     static final List<Input> REGISTRY = List.of(
             new Input("edition", "com.legend.compiler.spec.edition.Edition", "lite, pure, engine", "lite",
-                    "the compatibility program", List.of("com.legend.compiler."),
+                    "the compatibility program", List.of("com.legend.compiler.spec.edition."),
                     "what code means: a property of the code (per package), read by the type-checker alone, which turns"
                             + " each edition-dependent construct into ordinary typed calls",
                     "none: permanent (the user, 2026-11-25: \"Edition seems best of all options\")"),
@@ -78,7 +81,7 @@ class DoorInputsRegistryTest {
     }
 
     protected JavaClasses imported() {
-        return ArchitectureTest.coreAndTheHostsDoors();
+        return OneEditionFinishLineTest.imported();
     }
 
     @Test
@@ -112,6 +115,19 @@ class DoorInputsRegistryTest {
     private static String top(String name) {
         int nested = name.indexOf('$');
         return nested < 0 ? name : name.substring(0, nested);
+    }
+
+    /** Each entry's values are its type's constants (the review of L1, S5: a new constant is a new value of a door
+     *  input, the user's word). */
+    @Test
+    void eachInputsValuesAreItsTypesConstants() throws ClassNotFoundException {
+        for (Input input : REGISTRY) {
+            Object[] constants = Class.forName(input.type()).getEnumConstants();
+            List<String> named = java.util.Arrays.stream(input.values().split(","))
+                    .map(v -> v.trim().toUpperCase(java.util.Locale.ROOT)).toList();
+            List<String> declared = java.util.Arrays.stream(constants).map(c -> ((Enum<?>) c).name()).toList();
+            assertEquals(declared, named, input.name() + ": the registry's values are its type's constants, in order");
+        }
     }
 
     @Test

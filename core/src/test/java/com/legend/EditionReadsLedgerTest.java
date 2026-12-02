@@ -103,9 +103,11 @@ class EditionReadsLedgerTest {
      *  Edition.setting and CrossTypeRule.comparing, 2; the compiler's LiteCrossTypeRule.INSTANCE and AS_WRITTEN, 5), and
      *  the 11 calls of the door's helpers (EngineComparisons.query and asTheDatabases), counted while those classes were
      *  settings themselves; come, a door naming its code's edition (Edition.LITE, PURE or ENGINE, 12) and the planner's
-     *  check of the style's edition (Edition.typedIn, 1). 101 kinds. 140 -> 231 call sites, 102 -> 168 kinds, L1 (2026-12-02,
-     *  the one-edition finish line): the carriers widened to every mechanism of the code census, nothing moved but the
-     *  count. */
+     *  check of the style's edition (Edition.typedIn, 1). 101 kinds. (Measured again at L1: 140 call sites and 102 kinds
+     *  before its widening -- E-2's note was one short of each.) 140 -> 231 call sites, 102 -> 168 kinds, L1 (2026-12-02,
+     *  the one-edition finish line, the user's go that day, "Yes let's go", on the plan whose L1 is this): the carriers
+     *  widened to every mechanism of the code census, nothing moved but the count; then the compiler's classes outside
+     *  the edition's package counted and members matched through subtypes (the review of L1, M2 and S6). */
     private static final Map<String, Integer> CORE_READS = Map.ofEntries(
             // the doors at the core's front: the compiler's entries and the typed query
             Map.entry("Compiler -> compiler.spec.edition.Edition.LITE", 4),
@@ -293,18 +295,21 @@ class EditionReadsLedgerTest {
         return CORE_READS;
     }
 
-    /** {@code classes}' reads of a carrier, outside the type-checker and outside the carrier's own class. */
+    /** {@code classes}' reads of a carrier, outside the edition's own package and outside the carrier's own class. Until
+     *  L1 (2026-12-02) the whole compiler was left out; the plan's rule is that the edition's package alone reads it,
+     *  so the compiler's other classes count too (the independent review of L1, M2: the inliner, step G-half, after the
+     *  type-checker, and the typer's classes outside the package, which the design moves into it). */
     static Map<String, Integer> reads(JavaClasses classes, Set<String> carriers, Set<String> members) {
         Map<String, Integer> counted = new TreeMap<>();
         for (JavaClass c : classes) {
             String reader = top(c.getName());
-            if (reader.startsWith("com.legend.compiler.") || carriers.contains(reader)) {
+            if (reader.startsWith("com.legend.compiler.spec.edition.") || carriers.contains(reader)) {
                 continue;
             }
             for (JavaAccess<?> access : c.getAccessesFromSelf()) {
                 JavaClass owner = access.getTargetOwner();
                 if (top(owner.getName()).equals(reader) || !carries(owner, carriers)
-                        && !members.contains(owner.getName() + "." + access.getName())) {
+                        && !carriesMember(owner, access.getName(), members)) {
                     continue;
                 }
                 counted.merge(shortName(reader) + " -> " + shortName(owner.getName()) + "." + access.getName(), 1,
@@ -312,6 +317,19 @@ class EditionReadsLedgerTest {
             }
         }
         return counted;
+    }
+
+    /** Whether {@code name} on {@code owner} is one of {@code members} ("Owner.member"): by the declaring type or any of
+     *  its subtypes a call is made through (the review of L1, S6: {@code duckDb.raw(..)} names DuckDb, not SqlDialect). */
+    private static boolean carriesMember(JavaClass owner, String name, Set<String> members) {
+        for (String member : members) {
+            int dot = member.lastIndexOf('.');
+            if (member.substring(dot + 1).equals(name)
+                    && (owner.getName().equals(member.substring(0, dot)) || owner.isAssignableTo(member.substring(0, dot)))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Whether {@code owner} is a carrier or implements one. */
