@@ -24,7 +24,7 @@ import static org.finos.legend.engine.test.shared.framework.PureTestHelperFramew
 /**
  * THE ENGINE LANE (H7, slice 0.3 of docs/records/compat-program-plan-2026-11-19.md; report-only): one PCT suite, named
  * by {@code -Dpct.engine.suite} (Essential, Grammar, Relation, Standard or Unclassified), run on channel A as
- * legend-engine's audience ({@code -Dpct.audience=engine}: {@code PctPlanRoute} plans under the pure/v1 route's style,
+ * legend-engine's audience ({@code -Dlegend.harness.door=engine}: {@code PctPlanRoute} plans under the pure/v1 route's style,
  * with no feature flag, as legend-engine's own PCT adapters run a case) with NO expected failures, so each test's
  * outcome is the run's own. The lane records each outcome by the test's full name ({@code JUnitMain}'s
  * {@code -Dlegend.junit.outcomes.full}); the classification against legend-engine's manifests is made outside this
@@ -57,8 +57,10 @@ public class Test_LegendLite_Engine_PCT extends PCTReportConfiguration {
     }
 
     public static Test suite() {
-        if (!"engine".equals(System.getProperty("pct.audience"))) {
-            throw new IllegalStateException("the ENGINE lane runs as legend-engine's audience: -Dpct.audience=engine");
+        if (com.legend.compat.HarnessDoor.current(com.legend.compat.HarnessDoor.PURE,
+                java.util.EnumSet.allOf(com.legend.compat.HarnessDoor.class)) != com.legend.compat.HarnessDoor.ENGINE) {
+            throw new IllegalStateException("the ENGINE lane runs at legend-engine's door: -D"
+                    + com.legend.compat.HarnessDoor.PROPERTY + "=engine");
         }
         ReportScope reportScope = scope();
         TestSuite lane = new TestSuite(LANE);

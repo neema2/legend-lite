@@ -18,13 +18,15 @@ public final class EdgeProgram {
     /** WHICH COMPATIBILITY DOOR THIS RUN OF THE EDGE'S TESTS IS (the user, 2026-11-28, of the choice between the two:
      *  "Shouldn't we run it in both modes then?"): legend-pure's own tests' door by default -- a body admitted as
      *  legend-pure's tests read it and planned in legend-pure's style, as PCT's legend-pure run does -- and
-     *  legend-engine's own tests' door under {@code -Dlegend.edge.program.door=engine} -- admitted as legend-engine's
+     *  legend-engine's own tests' door under {@code -Dlegend.harness.door=engine} (the harness's one setting, {@code compat.HarnessDoor}, since the one-edition program's L8, 2026-12-02; until then {@code -Dlegend.edge.program.door=engine}) -- admitted as legend-engine's
      *  runners read it and planned in legend-engine's tests' style, as the relational corpus does. The edge's tests
      *  run under each ({@code //compatibility/test-runner:tests}, {@code :tests_as_legend_engine}); a test that
      *  holds at one door alone says so. Until step 6B's slice 7 this helper was neither: it admitted as
      *  legend-engine and planned in legend-pure's style, which is refused now
      *  ({@code planner.PlanEnv.refuseAnothersEdition}). */
-    private static final boolean LEGEND_ENGINES = "engine".equals(System.getProperty("legend.edge.program.door"));
+    private static final boolean LEGEND_ENGINES = com.legend.compat.HarnessDoor.current(com.legend.compat.HarnessDoor.PURE,
+            java.util.EnumSet.of(com.legend.compat.HarnessDoor.PURE, com.legend.compat.HarnessDoor.ENGINE))
+            == com.legend.compat.HarnessDoor.ENGINE;
 
     /** The plan style of the door this run is ({@link #LEGEND_ENGINES}). */
     public static com.legend.database.PlanStyle style() {

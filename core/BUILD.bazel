@@ -1050,7 +1050,7 @@ junit_test(
 )
 
 # (THE EDGE'S TESTS AT LEGEND-ENGINE'S OWN TESTS' DOOR, :core_edge_tests_as_legend_engine (step 6B's slice 7, 2026-11-28):
-# its flag, -Dlegend.edge.program.door, is read by testing/EdgeProgram alone, which left the core's tests with every test
+# its flag, -Dlegend.harness.door (until L8 of 2026-12-02, -Dlegend.edge.program.door), is read through testing/EdgeProgram alone, which left the core's tests with every test
 # that ran a body through it (step 9, 2026-11-30); //compatibility/test-runner:tests_as_legend_engine runs them there)
 
 

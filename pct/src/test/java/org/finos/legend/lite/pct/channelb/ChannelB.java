@@ -449,21 +449,18 @@ public final class ChannelB {
         JUDGE_SQL[1] += statement.length();
     }
 
-    /** The rules the bodies run under ({@code -Dpct.channelb.rules}): COMPAT, the compatibility edge's (the lanes'
-     *  default), or LITE, lite's own (the LITE-PCT lane, the compatibility program's A4 gate: "lite's two judges agree
-     *  on the PCT", 2026-11-19). Any other value is refused by name. */
-    private static final String RULES = rules(System.getProperty("pct.channelb.rules", "COMPAT"));
+    /** The door the bodies come in through ({@code compat.HarnessDoor}, the harness's one setting, the one-edition
+     *  program's L8, 2026-12-02; until then {@code -Dpct.channelb.rules}, COMPAT or LITE): legend-pure's, the
+     *  compatibility edge's rules (the lanes' default), or lite's own (the LITE-PCT lane, the compatibility program's A4
+     *  gate: "lite's two judges agree on the PCT", 2026-11-19). Legend-engine's door is refused by name: channel B runs
+     *  legend-pure's tests. */
+    private static final com.legend.compat.HarnessDoor DOOR = com.legend.compat.HarnessDoor.current(
+            com.legend.compat.HarnessDoor.PURE,
+            java.util.EnumSet.of(com.legend.compat.HarnessDoor.PURE, com.legend.compat.HarnessDoor.LITE));
 
-    private static String rules(String named) {
-        if (!named.equals("COMPAT") && !named.equals("LITE")) {
-            throw new IllegalArgumentException("-Dpct.channelb.rules=" + named + ": COMPAT or LITE");
-        }
-        return named;
-    }
-
-    /** Whether this run judges the bodies under lite's own rules ({@code -Dpct.channelb.rules=LITE}). */
+    /** Whether this run judges the bodies at lite's own door ({@code -Dlegend.harness.door=lite}). */
     static boolean lite() {
-        return RULES.equals("LITE");
+        return DOOR == com.legend.compat.HarnessDoor.LITE;
     }
 
     /** {@code resolved} typed over {@code ctx}, as the run's audience reads a body: under the compatibility rules the
@@ -505,13 +502,13 @@ public final class ChannelB {
      *  {@code -Dpct.channelb.judge} was this runner's judge switch until A4. Set to anything but HOST under these
      *  rules, it is refused by name rather than ignored, so a run asked for the database judge never reports a host
      *  run in its place (invariant 4; the reviewer's S2, 2026-11-19; the corpus's MinimalCorpus refuses its 'both' the
-     *  same way). Lite's own rules ({@code -Dpct.channelb.rules=LITE}) still read it ({@link #LITE_OPTIONS}). */
+     *  same way). Lite's own door ({@code -Dlegend.harness.door=lite}) still reads it ({@link #LITE_OPTIONS}). */
     private static com.legend.testplan.PlanningOptions.JudgeMode compatJudge() {
         String asked = System.getProperty("pct.channelb.judge");
         if (!lite() && asked != null && !asked.equals("HOST")) {
             throw new IllegalArgumentException("-Dpct.channelb.judge=" + asked + ": under the compatibility rules the"
                     + " host judge is the only judge (rule 4 of the compatibility program's rules of record); the"
-                    + " database judge runs under lite's own rules, -Dpct.channelb.rules=LITE");
+                    + " database judge runs at lite's own door, -D" + com.legend.compat.HarnessDoor.PROPERTY + "=lite");
         }
         return com.legend.testplan.PlanningOptions.JudgeMode.HOST;
     }

@@ -3,36 +3,47 @@
 
 package org.finos.legend.lite.pct.extension;
 
+import com.legend.compat.HarnessDoor;
 import org.junit.jupiter.api.Test;
+
+import java.util.EnumSet;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Channel A's one audience a run (PR #127's review, 2026-11-19: #124's ENGINE lane and the LITE-PCT lane chose on the
- *  same lines of PctPlanRoute.execute): each property alone names its audience, and the two together, or any other
- *  value, are refused by name. */
+/** Channel A's one audience a run (PR #127's review, 2026-11-19), named since the one-edition program's L8
+ *  (2026-12-02) by the harness's one setting, the door ({@code compat.HarnessDoor}; until then two properties whose
+ *  one forbidden pair is gone with them): each door names its audience, legend-pure's when none is named, and any other
+ *  value is refused by name. */
 class PctPlanRouteAudienceTest {
 
+    private static final EnumSet<HarnessDoor> RUNS = EnumSet.allOf(HarnessDoor.class);
+
     @Test
-    void eachPropertyAloneNamesItsAudience() {
-        assertEquals(PctPlanRoute.Audience.LEGEND_PURE, PctPlanRoute.audience(null, "COMPAT"));
-        assertEquals(PctPlanRoute.Audience.LEGEND_ENGINE, PctPlanRoute.audience(PctPlanRoute.ENGINE_AUDIENCE, "COMPAT"));
-        assertEquals(PctPlanRoute.Audience.LITE, PctPlanRoute.audience(null, "LITE"));
+    void eachDoorNamesItsAudience() {
+        assertEquals(PctPlanRoute.Audience.LEGEND_PURE, PctPlanRoute.Audience.of(HarnessDoor.PURE));
+        assertEquals(PctPlanRoute.Audience.LEGEND_ENGINE, PctPlanRoute.Audience.of(HarnessDoor.ENGINE));
+        assertEquals(PctPlanRoute.Audience.LITE, PctPlanRoute.Audience.of(HarnessDoor.LITE));
     }
 
     @Test
-    void legendEnginesAudienceUnderLitesRulesIsRefusedByName() {
-        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
-                () -> PctPlanRoute.audience(PctPlanRoute.ENGINE_AUDIENCE, "LITE"));
-        assertTrue(e.getMessage().contains("-Dpct.audience=engine with -Dpct.channela.rules=LITE"), e.getMessage());
+    void noDoorNamedIsLegendPures() {
+        assertEquals(HarnessDoor.PURE, HarnessDoor.named(null, HarnessDoor.PURE, RUNS));
+        assertEquals(HarnessDoor.ENGINE, HarnessDoor.named("engine", HarnessDoor.PURE, RUNS));
+        assertEquals(HarnessDoor.LITE, HarnessDoor.named("lite", HarnessDoor.PURE, RUNS));
     }
 
     @Test
     void anyOtherValueIsRefusedByName() {
-        assertTrue(assertThrows(IllegalArgumentException.class, () -> PctPlanRoute.audience("pure", "COMPAT"))
-                .getMessage().contains("-Dpct.audience=pure"));
-        assertTrue(assertThrows(IllegalArgumentException.class, () -> PctPlanRoute.audience(null, "lite"))
-                .getMessage().contains("-Dpct.channela.rules=lite"));
+        assertTrue(assertThrows(IllegalArgumentException.class, () -> HarnessDoor.named("compat", HarnessDoor.PURE, RUNS))
+                .getMessage().contains("-D" + HarnessDoor.PROPERTY + "=compat: lite, pure or engine"));
+    }
+
+    @Test
+    void aDoorTheHarnessDoesNotRunIsRefusedByName() {
+        assertTrue(assertThrows(IllegalArgumentException.class,
+                () -> HarnessDoor.named("engine", HarnessDoor.PURE, EnumSet.of(HarnessDoor.PURE, HarnessDoor.LITE)))
+                .getMessage().contains("this harness runs"));
     }
 }

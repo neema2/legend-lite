@@ -13,7 +13,7 @@ import java.util.Set;
 
 /**
  * THE LITE-PCT LANE'S CHANNEL A LEDGERS (the compatibility program's stage A, step A4's gate, 2026-11-19): channel A
- * under lite's own rules ({@code -Dpct.channela.rules=LITE}, PctPlanRoute: the product's style and default features,
+ * under lite's own rules ({@code -Dlegend.harness.door=lite}, PctPlanRoute: the product's style and default features,
  * every error in lite's own words), legend-pure's interpreter judging lite's answers by value. Each suite's expected
  * failures are its COMPAT ledger's ({@code Test_LegendLite_<Suite>Functions_PCT}) with lite's own rows in place: a
  * test the LITE rows name is theirs alone, every other keeps its COMPAT row. Measured at claude/compat-judges-parity, 2026-11-19:
@@ -48,8 +48,10 @@ final class LiteRulesLedger {
 
     /** The LITE ledgers run under lite's rules alone: refused by name under any other. */
     static void requireLite(String suite) {
-        if (!"LITE".equals(System.getProperty("pct.channela.rules"))) {
-            throw new IllegalStateException(suite + "'s LITE ledger runs under -Dpct.channela.rules=LITE alone");
+        if (com.legend.compat.HarnessDoor.current(com.legend.compat.HarnessDoor.PURE,
+                java.util.EnumSet.allOf(com.legend.compat.HarnessDoor.class)) != com.legend.compat.HarnessDoor.LITE) {
+            throw new IllegalStateException(suite + "'s LITE ledger runs at lite's own door alone: -D"
+                    + com.legend.compat.HarnessDoor.PROPERTY + "=lite");
         }
     }
 }

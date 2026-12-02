@@ -63,14 +63,15 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
     }
 
     private static final List<SourceRow> SOURCE_ROWS = List.of(
+            // H01, H02 and H04 gone 2026-12-02, L8.2: the harness's one setting naming the door replaced them
             new SourceRow("H01 PCT channel A's audience", "pct/extension/PctPlanRoute.java", "\"pct.audience\"",
-                    Fate.DELETED, true),
+                    Fate.DELETED, false),
             new SourceRow("H01 PCT channel A's rules", "pct/extension/PctPlanRoute.java", "\"pct.channela.rules\"",
-                    Fate.DELETED, true),
+                    Fate.DELETED, false),
             new SourceRow("H02 PCT channel B's rules", "pct/channelb/ChannelB.java", "\"pct.channelb.rules\"",
-                    Fate.DELETED, true),
+                    Fate.DELETED, false),
             new SourceRow("H04 the edge tests' door", "com/legend/testing/EdgeProgram.java",
-                    "\"legend.edge.program.door\"", Fate.DELETED, true),
+                    "\"legend.edge.program.door\"", Fate.DELETED, false),
             // gone 2026-12-02, L8.1: the corpus's judge-mode property deleted (its one accepted value was host)
             new SourceRow("H05 the corpus's judge", "com/legend/rcorpus/MinimalCorpus.java", "\"legend.judge.mode\"",
                     Fate.DELETED, false),
@@ -81,7 +82,7 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
 
     /** The rows still to leave over the whole system: measured 2026-12-02 (L1), 50 of 65 (the core's 37; C26's link,
      *  C29a, C29b, C30, C42 and C43; and H01 twice, H02, H04, H05, H11 and H12). The finish line is 0. */
-    private static final int SYSTEM_TO_GO = 49;   // 50 -> 49, L8.1 (2026-12-02): H05 left
+    private static final int SYSTEM_TO_GO = 45;   // 50 -> 49, L8.1 (2026-12-02): H05 left; 49 -> 45, L8.2: H01 twice, H02, H04
 
     @Override
     protected List<Row> rows() {
@@ -280,9 +281,11 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
             Map.entry("legend.edge.cases", 1),
             Map.entry("legend.edge.channelb", 1),
             Map.entry("legend.edge.oneplan", 1),
-            Map.entry("legend.edge.program.door", 1),
             Map.entry("legend.edge.purev1", 1),
             Map.entry("legend.edge.purev1.plantext", 1),
+            // the harness's one setting naming the door (L8.2, 2026-12-02), read by compat.HarnessDoor alone: it replaced
+            // pct.audience and pct.channela.rules (H01), pct.channelb.rules (H02) and legend.edge.program.door (H04)
+            Map.entry("legend.harness.door", 1),
             Map.entry("legend.engine.fixtures", 1),
             Map.entry("legend.guard.subject", 2),
             Map.entry("legend.judge.host.log", 1),
@@ -305,11 +308,8 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
             Map.entry("measure.threads", 1),
             Map.entry("measure.timeout", 1),
             Map.entry("natives.debug", 1),
-            Map.entry("pct.audience", 2),
-            Map.entry("pct.channela.rules", 2),
             Map.entry("pct.channelb.judge", 2),
             Map.entry("pct.channelb.judgeSql", 2),
-            Map.entry("pct.channelb.rules", 2),
             Map.entry("pct.channelb.twice", 2),
             Map.entry("pct.engine.suite", 1),
             Map.entry("pct.oracle.", 2),
