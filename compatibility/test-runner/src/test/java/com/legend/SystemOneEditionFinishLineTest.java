@@ -391,7 +391,7 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
     void everyPlaceAHarnessNamesADoorIsPinned() {
         Map<String, Integer> measured = new TreeMap<>();
         for (Path file : harnessSources()) {
-            if (file.toString().replace('\\', '/').contains("/core/src/")) {
+            if (("/" + file.toString().replace('\\', '/')).contains("/core/src/")) {
                 // the core's: its arms over the edition are the type-checker's (EditionReadsLedgerTest), its tests'
                 // over other enums no harness's
                 continue;
