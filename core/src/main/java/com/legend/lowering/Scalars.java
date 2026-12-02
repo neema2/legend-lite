@@ -563,6 +563,11 @@ final class Scalars {
         // it so (the planner's answer for the statement's database), Pure's elsewhere and outside one
         // P2 (2026-12-02): the database's own one-argument TRIM, which the planner settles legend-engine's trim into on
         // the databases recorded (OfTheDatabase); legend-engine's trim itself has no rule here: unsettled, it is refused
+        // P5 (2026-12-02): legend-pure's and legend-engine's plain sort, its equal numbers of different types in the
+        // order written (the type-checker writes it only for a list that can mix number types)
+        for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_SORT_TIES_AS_WRITTEN) {
+            RULES.put(f, AsWritten::sortTiesAsWritten);
+        }
         for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_TRIM_OF_THE_DATABASE) {
             RULES.put(f, (n, args) -> SqlExpr.Call.of(SqlFn.TRIM, args.get(0)));
         }

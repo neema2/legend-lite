@@ -42,6 +42,12 @@ public final class PureEditionRows implements EditionRows {
         return Map.of();
     }
 
+    /** A plain sort keeps a tie of value in the order written (UpstreamTies; P5, 2026-12-02). */
+    @Override
+    public Map<FunctionId, FunctionId> tieFunctions() {
+        return UpstreamTies.FUNCTIONS;
+    }
+
     @Override
     public boolean impossibleCastIsTheDatabases() {
         return false;

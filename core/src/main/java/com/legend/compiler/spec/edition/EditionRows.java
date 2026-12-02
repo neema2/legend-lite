@@ -32,6 +32,11 @@ public interface EditionRows {
     /** Each function whose meaning is this edition's own, to the core's function it becomes. */
     Map<FunctionId, FunctionId> calledFunctions();
 
+    /** P5: each function whose meaning is this edition's own only where its list can hold numbers of different types
+     *  (a tie between {@code 3} and {@code 3.0}), to the core's function it becomes there: a fact of the list's type,
+     *  decided where the call is typed; a list of one type keeps the call's own function. */
+    Map<FunctionId, FunctionId> tieFunctions();
+
     /** Whether a cast that can never succeed is the core's cast-as-the-database in this edition. */
     boolean impossibleCastIsTheDatabases();
 

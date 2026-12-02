@@ -1070,7 +1070,9 @@ final class ArchitectureTest {
             // an Integer, a Float and a Decimal stay three types at both doors, 2026-11-27: gone 2026-11-28 with
             // step 6B's slice 7 -- a compatibility door's comparison is a function of its own, builtin.Comparisons,
             // with its own rule in the lowering, and the doors' tables name no rule for a comparison)
-            "lowering.NamedRule#SORT_TIES_AS_WRITTEN", "com.legend.edge.UpstreamTies",
+            // (lowering.NamedRule#SORT_TIES_AS_WRITTEN from UpstreamTies: gone 2026-12-02 with P5 of the one-edition
+            // proof -- a plain sort keeping a tie of value is a function of the core's the type-checker writes,
+            // Pure.Lite.SORT_TIES_AS_WRITTEN, and the edge's rows name the function; a shrink)
             // ExistsSites#zones() -> #keysWhere() (2026-11-18, F's L10 61e5205d1: the WHERE merges' key-subselect writer in
             // place of the resolver zones, legend-engine's zone order the edge's EngineWhereZones; the same entry, renamed)
             // (lowering.ExistsSites#keysWhere(): deleted 2026-12-02, the one-edition program's L2, census C12e/C12f: every door writes the EXISTS as lowered and appends its conjuncts (S367 amended by the user's word); a down move)

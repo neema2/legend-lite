@@ -52,7 +52,6 @@ final class NamedRules {
                     SqlExpr.Reason.DATABASE_TEXT);
             case EMPTY_CELL_TEXT_AS_TDS_NULL -> Scalars.cellTextsWith(call, args, styled,
                     t -> emptyAsWord(t, styled.edition().emptyCellWord()));
-            case SORT_TIES_AS_WRITTEN -> AsWritten.sortTies(call, args);
             case EXTREME_KEEPS_THE_FOLDS_TIE -> AsWritten.extreme(call, args);
             case EXTREME_OF_TWO_IN_THE_DATABASES_TYPE -> AsWritten.extremeOfTwoInTheDatabasesType(call, args);
         };

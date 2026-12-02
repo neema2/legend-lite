@@ -35,6 +35,8 @@ public enum OrderView {
 
     public static final java.util.Set<String> SORT_FQNS = java.util.Set.of(
             "meta::pure::functions::collection::sort",
+            // P5 (2026-12-02): legend-pure's and legend-engine's plain sort of a list that can hold a tie of value
+            com.legend.builtin.Pure.Lite.SORT_TIES_AS_WRITTEN,
             "meta::pure::functions::collection::sortBy",
             "meta::pure::functions::collection::sortByReversed",
             "meta::pure::functions::relation::sort",

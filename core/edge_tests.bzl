@@ -31,6 +31,8 @@ EDGE_TEST_SRCS = [
     "src/test/java/com/legend/DoorInputsRegistryTest.java",
     # P3 (the one-edition program's proof, 2026-12-02): legend-pure's and legend-engine's editions as the edge's rows
     "src/test/java/com/legend/edge/EditionRowsTest.java",
+    # P4 (the one-edition program's proof, 2026-12-02): code of two editions typed together
+    "src/test/java/com/legend/edge/EditionMixingTest.java",
     # the edge's package a boundary: no dotless prefix check, no edge class in a product jar (the GUARD stream, C.14)
     "src/test/java/com/legend/EdgePackageBoundaryTest.java",
     # the planted product class and edge caller of EdgeOnlyMembersTest (compatibility's system guards since step 9's S6,

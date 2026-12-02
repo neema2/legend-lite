@@ -61,6 +61,12 @@ public final class TypedQuery {
         return retyped(() -> new SpecCompiler(ctx, edition));
     }
 
+    /** This query typed in the admitted edition, each function's body it reaches in its own package's (P4, the
+     *  one-edition program's proof, 2026-12-02: mixed editions). */
+    public TypedQuery inEditions(com.legend.compiler.spec.edition.Editions editions) {
+        return retyped(() -> new SpecCompiler(ctx, editions));
+    }
+
     /** This query typed for a reading that is no compile check ({@code SpecCompiler.unchecked}): lite's comparison
      *  functions, and no comparison across types checked -- for a measurement that plans a compatibility door's code in
      *  the product's style. */

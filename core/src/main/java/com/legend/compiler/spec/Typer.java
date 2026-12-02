@@ -136,17 +136,19 @@ final class Typer {
 
     /** A typer of lite's own edition, with its comparison setting ({@link LiteCrossTypeRule}). */
     Typer(ModelContext ctx, InferenceKernel kernel) {
-        this(ctx, kernel, com.legend.compiler.spec.edition.Edition.LITE, LiteCrossTypeRule.INSTANCE);
+        this(ctx, kernel, com.legend.compiler.spec.edition.Editions.all(com.legend.compiler.spec.edition.Edition.LITE),
+                LiteCrossTypeRule.INSTANCE);
     }
 
     /** A typer of {@code edition}'s code, comparing across types by {@code crossTypes}: the edition's own setting
      *  ({@code EditionRules.crossTypes}), or one that checks nothing for a reading that is no compile check. */
-    Typer(ModelContext ctx, InferenceKernel kernel, com.legend.compiler.spec.edition.Edition edition,
+    Typer(ModelContext ctx, InferenceKernel kernel, com.legend.compiler.spec.edition.Editions editions,
             CrossTypeRule crossTypes) {
         this.ctx = ctx;
         this.kernel = kernel;
-        this.edition = java.util.Objects.requireNonNull(edition);
-        this.crossTypes = crossTypes;
+        this.editions = java.util.Objects.requireNonNull(editions);
+        this.edition = editions.admitted();
+        this.crossTypes = java.util.Objects.requireNonNull(crossTypes);
         this.annotations = new TypeAnnotations(ctx);
         this.desugars = new TdsDesugars(this);
         this.overloads = new Overloads(this, ctx, kernel);
@@ -160,8 +162,30 @@ final class Typer {
         rigid.addAll(fn.multiplicityParameters());
         // a function's body is a body the query reaches: its comparisons across types are the door's setting's for a
         // body (the edition program's step 2b, 2026-11-26; until then never read, B3 step 5)
-        return comparing(bodyOf(fn), fn.qualifiedName(), () -> annotations.inFrame(fn.typeParameters(),
-                () -> kernel.withRigid(rigid, body)));
+        return inEditionOf(fn, () -> comparing(bodyOf(fn), fn.qualifiedName(),
+                () -> annotations.inFrame(fn.typeParameters(), () -> kernel.withRigid(rigid, body))));
+    }
+
+    /** {@code body}, the typing of {@code fn}'s code, in {@code fn}'s own edition (P4, 2026-12-02: mixed editions):
+     *  its package's project's, which may not be the edition of the code that calls it. */
+    <R> R inEditionOf(com.legend.compiler.element.TypedFunction fn, java.util.function.Supplier<R> body) {
+        return inEdition(editions.of(fn.qualifiedName()), body);
+    }
+
+    private <R> R inEdition(com.legend.compiler.spec.edition.Edition e, java.util.function.Supplier<R> body) {
+        if (e == edition) {
+            return body.get();
+        }
+        com.legend.compiler.spec.edition.Edition was = edition;
+        CrossTypeRule wasRule = crossTypes;
+        edition = e;
+        crossTypes = com.legend.compiler.spec.edition.EditionRules.crossTypes(e);
+        try {
+            return body.get();
+        } finally {
+            edition = was;
+            crossTypes = wasRule;
+        }
     }
 
     /** Whose code {@code fn}'s body is, for the comparison setting: a body the query reaches, unless it is the
@@ -189,12 +213,16 @@ final class Typer {
         GENERIC_BODY
     }
 
-    /** The edition of everything this typer types: whose meaning its code is written for, handed by the door that
-     *  admitted it, and read only through {@code compiler.spec.edition.EditionRules}. */
-    private final com.legend.compiler.spec.edition.Edition edition;
+    /** Whose edition each piece of code this typer types is: the door's for the query, each function's package's
+     *  for its body (P4, 2026-12-02). */
+    private final com.legend.compiler.spec.edition.Editions editions;
 
-    /** The comparison setting for everything this typer types: its edition's, or one that checks nothing. */
-    private final CrossTypeRule crossTypes;
+    /** The edition of the code being typed now: whose meaning it is written for, read only through
+     *  {@code compiler.spec.edition.EditionRules}. */
+    private com.legend.compiler.spec.edition.Edition edition;
+
+    /** The comparison setting for the code being typed now: its edition's, or one that checks nothing. */
+    private CrossTypeRule crossTypes;
 
     /** Whose code is being typed now. */
     private Compared compared = Compared.UNREAD;
@@ -223,7 +251,8 @@ final class Typer {
     private @com.legend.base.Nullable String comparedIn;
 
     /** Whose code a lambda is: the code that was being typed where it was written. */
-    private record Author(Compared whose, @com.legend.base.Nullable String function) {
+    private record Author(Compared whose, @com.legend.base.Nullable String function,
+            com.legend.compiler.spec.edition.Edition edition) {
     }
 
     /** The lambdas a caller wrote into a call whose function's body is typed into the call
@@ -243,7 +272,7 @@ final class Typer {
         if (compared != Compared.QUERY && compared != Compared.BODY) {
             return;
         }
-        markLambdas(argument, new Author(compared, comparedIn));
+        markLambdas(argument, new Author(compared, comparedIn, edition));
     }
 
     private void markLambdas(ValueSpecification v, Author author) {
@@ -268,7 +297,9 @@ final class Typer {
     <R> R asItsAuthors(LambdaFunction lambda, java.util.function.Supplier<R> body) {
         Author author = compared != Compared.GENERIC_BODY || callerLambdas.isEmpty() ? null
                 : callerLambdas.get(lambda);
-        return author == null ? body.get() : comparing(author.whose(), author.function(), body);
+        // (and in its author's edition: P4, a caller's lambda in a body of another edition)
+        return author == null ? body.get()
+                : inEdition(author.edition(), () -> comparing(author.whose(), author.function(), body));
     }
 
     /** {@code body} typed as {@code whose} code, the body of {@code function}, for the comparison setting. */
@@ -341,6 +372,11 @@ final class Typer {
         com.legend.model.FunctionId door = com.legend.builtin.Comparisons.readByADoor(c.callee().id())
                 ? com.legend.compiler.spec.edition.EditionRules.comparisonFunction(in, c.callee().id())
                 : com.legend.compiler.spec.edition.EditionRules.calledFunction(in, c.callee().id());
+        if (door == null && c.args().size() == 1) {
+            // P5 (2026-12-02): a function whose meaning differs only where its list can hold a tie of value
+            door = com.legend.compiler.spec.edition.EditionRules.tieFunction(in, c.callee().id(),
+                    c.args().get(0).info().type());
+        }
         if (door == null) {
             return call;
         }
