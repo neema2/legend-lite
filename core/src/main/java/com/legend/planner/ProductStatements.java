@@ -144,9 +144,9 @@ public final class ProductStatements {
         // the stamp: asked for by a door whose table's two columns differ, never the product
         // P10 (2026-12-02): where code runs, for every program (Placement); a program's statement (it has a mark) is a
         // test body's own code around its frames, a query's is placed by the query rule
-        boolean outside = Placement.anyOutside(edition);
+        boolean placed = Placement.anyOutside(edition);
         Inlined inlined = inline(specs, statements, mark, frames.recorder(lets, specs, env, rows), frameAnswered,
-                outside, !frame && mark != null && outside, edition.marksOutsideStore());
+                placed, !frame && mark != null && placed, edition.marksOutsideStore());
         // the consumed lets the body still READS free (a graph-tree qualifier's argument keeps its source spelling):
         // the resolver's bindings and the lowering's seeds. A let dissolved everywhere is neither -- bound in the
         // resolver it would rename a lambda parameter of its name, seeded it would spend alias numbers
