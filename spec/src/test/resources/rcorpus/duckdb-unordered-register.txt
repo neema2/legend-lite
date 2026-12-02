@@ -464,8 +464,6 @@ unordered-chain meta::relational::tests::mapping::sqlFunction::mod::testFilter
 unordered-chain meta::relational::tests::mapping::sqlFunction::mod::testProject
 unordered-chain meta::relational::tests::mapping::sqlFunction::parseDate::testToSQLStringParseDateForH2
 unordered-chain meta::relational::tests::mapping::sqlFunction::parseDate::testToSQLStringWithParseDateInQueryForH2
-unordered-chain meta::relational::tests::mapping::sqlFunction::parseDecimal::testToSQLStringParseDecimalExecutioninH2
-unordered-chain meta::relational::tests::mapping::sqlFunction::parseDecimal::testToSQLStringParseDecimalSQLCompilationinH2
 unordered-chain meta::relational::tests::mapping::sqlFunction::parseInteger::testToSQLStringParseIntegerinH2
 unordered-chain meta::relational::tests::mapping::sqlFunction::pow::testFilter
 unordered-chain meta::relational::tests::mapping::sqlFunction::pow::testProject
