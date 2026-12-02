@@ -1,5 +1,5 @@
 # DoorParity's pins (A10 of step 8): the counts, then each EXPLAINED body with what explains it and each held body (FEWER, STAMPS, UNEXPLAINED, OBSERVER_MOVED) with the parts that account for it; the refusals' counts are ceilings
-# 2026-12-01: A10's pins measured on step 9's tree (claude/step8-part-b-s9 eaddf9ded merged into claude/step8-a10), the corpus's door in the harness's style (HarnessText.ENGINE_TESTS) as its runner plans it
+# 2026-12-02, the one-edition program's L8 (census C09): the SQL-text arm installed in a run's options by the door definition and its appeal gate by style identity deleted, so door parity's observed style no longer changes an engine-text body's plan
 #bodies=2613	IDENTICAL=528	FEWER=0	EXPLAINED=15	STAMPS=10	UNEXPLAINED=1041	DOOR_REFUSES=335	PRODUCT_REFUSES=684	OBSERVER_MOVED=0
 meta::external::store::relational::modelJoins::test::testJoinWithConstantDate	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
 meta::external::store::relational::modelJoins::test::testJoinWithConstantDouble	UNEXPLAINED	engineText	the style's own parts write it; against the door's query in the product's style (the product refuses: NotImplementedException: the test-planning facet com.legen...
@@ -923,7 +923,7 @@ meta::relational::tests::tds::groupBy::simpleGroupConstantAggregates	UNEXPLAINED
 meta::relational::tests::tds::groupBy::simpleGroupCount	UNEXPLAINED	engineText	the style's own parts write it
 meta::relational::tests::tds::groupBy::simpleGroupDistinctCount	UNEXPLAINED	engineText	the style's own parts write it
 meta::relational::tests::tds::groupBy::simpleGroupDistinctCountWithExtendedPrimitives	UNEXPLAINED	engineText	the style's own parts write it
-meta::relational::tests::tds::groupBy::testTableToTDSWithQuotedColumns	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::tds::groupBy::testTableToTDSWithQuotedColumns	UNEXPLAINED	engineText	the style's own parts write it
 meta::relational::tests::tds::slice::testSimpleSlice	UNEXPLAINED	engineText	the style's own parts write it
 meta::relational::tests::tds::sort::testDoubleSortAsc1	UNEXPLAINED	engineText,edition,rows	the style's own parts write it
 meta::relational::tests::tds::sort::testDoubleSortAsc1Chain	UNEXPLAINED	engineText,edition,rows	the style's own parts write it
@@ -943,7 +943,7 @@ meta::relational::tests::tds::sort::testSimpleSortAscInputToProject	UNEXPLAINED	
 meta::relational::tests::tds::sort::testSimpleSortAscWithPreval	UNEXPLAINED	engineText,edition,rows	the style's own parts write it
 meta::relational::tests::tds::sort::testSimpleSortDesc	UNEXPLAINED	engineText,edition,rows	the style's own parts write it
 meta::relational::tests::tds::sort::testSimpleSortDescHelper	UNEXPLAINED	engineText,edition,rows	the style's own parts write it
-meta::relational::tests::tds::sort::testTableToTDSWithQuotes	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::tds::sort::testTableToTDSWithQuotes	UNEXPLAINED	engineText	the style's own parts write it
 meta::relational::tests::tds::tabletds::testExtendStringLiteral	UNEXPLAINED	engineText	the style's own parts write it
 meta::relational::tests::tds::tabletds::testProjectStringColumn	UNEXPLAINED	engineText	the style's own parts write it
 meta::relational::tests::tds::tabletds::testSimpleConcatenate	UNEXPLAINED	engineText	the style's own parts write it
@@ -969,7 +969,7 @@ meta::relational::tests::tds::tdsExtend::testDecimal	UNEXPLAINED	engineText	the 
 meta::relational::tests::tds::tdsExtend::testExtendAndExtendAgain	UNEXPLAINED	engineText	the style's own parts write it
 meta::relational::tests::tds::tdsExtend::testExtendOnDynaFunctionColumn	UNEXPLAINED	engineText	the style's own parts write it
 meta::relational::tests::tds::tdsExtend::testExtendOnMultiple	UNEXPLAINED	engineText	the style's own parts write it
-meta::relational::tests::tds::tdsExtend::testExtendWithQuotedColumnWithTableToTDS	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::tds::tdsExtend::testExtendWithQuotedColumnWithTableToTDS	UNEXPLAINED	engineText	the style's own parts write it
 meta::relational::tests::tds::tdsExtend::testExtendsWithInClause	UNEXPLAINED	engineText	the style's own parts write it
 meta::relational::tests::tds::tdsExtend::testFirstNotNullFunction	UNEXPLAINED	engineText	the style's own parts write it
 meta::relational::tests::tds::tdsExtend::testFunctionOnStringColumn	UNEXPLAINED	engineText	the style's own parts write it
@@ -991,7 +991,7 @@ meta::relational::tests::tds::tdsFilter::testFilterOnAssociatedClassAggValueAfte
 meta::relational::tests::tds::tdsFilter::testFilterOnDecimal	UNEXPLAINED	engineText	the style's own parts write it
 meta::relational::tests::tds::tdsFilter::testFilterOnDynaFunctionColumn	UNEXPLAINED	engineText	the style's own parts write it
 meta::relational::tests::tds::tdsFilter::testFilterOnEnum	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
-meta::relational::tests::tds::tdsFilter::testFilterOnQuotedColumnFromTableToTds	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::tds::tdsFilter::testFilterOnQuotedColumnFromTableToTds	UNEXPLAINED	engineText	the style's own parts write it
 meta::relational::tests::tds::tdsFilter::testFilterOnRootClassAggValueAfterGroupBy	UNEXPLAINED	engineText	the style's own parts write it
 meta::relational::tests::tds::tdsFilter::testFilterOnRootClassAggValueAfterGroupByWithHavingMultipleFilters	UNEXPLAINED	engineText	the style's own parts write it
 meta::relational::tests::tds::tdsFilter::testFilterTwoExpressions	UNEXPLAINED	engineText	the style's own parts write it
@@ -1001,7 +1001,7 @@ meta::relational::tests::tds::tdsFilter::testFilterWithStringConcat	UNEXPLAINED	
 meta::relational::tests::tds::tdsFilter::testFirstNotNullFunction	UNEXPLAINED	engineText	the style's own parts write it
 meta::relational::tests::tds::tdsFilter::testInOnColumnInSubselect	UNEXPLAINED	engineText	the style's own parts write it
 meta::relational::tests::tds::tdsFilter::testSimpleFilter	UNEXPLAINED	engineText	the style's own parts write it
-meta::relational::tests::tds::tdsJoin::testTableToTDSWithQuotesGroupBy	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::tds::tdsJoin::testTableToTDSWithQuotesGroupBy	UNEXPLAINED	engineText	the style's own parts write it
 meta::relational::tests::tds::tdsProject::testDropAfterLimit	UNEXPLAINED	engineText,edition,rows	the style's own parts write it
 meta::relational::tests::tds::tdsProject::testFilterAfterLimit	UNEXPLAINED	engineText,edition,rows	the style's own parts write it
 meta::relational::tests::tds::tdsProject::testFilterAfterLimit2	UNEXPLAINED	engineText	the style's own parts write it
@@ -1026,7 +1026,7 @@ meta::relational::tests::tds::tdsProject::testProjectWithAdjustFunction	UNEXPLAI
 meta::relational::tests::tds::tdsProject::testProjectWithColumnSubSet	UNEXPLAINED	engineText,edition,rows	the style's own parts write it
 meta::relational::tests::tds::tdsProject::testProjectWithColumnSubSetFunctions	UNEXPLAINED	engineText,edition,rows	the style's own parts write it
 meta::relational::tests::tds::tdsProject::testProjectWithColumnSubSetSQLTest	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows	the style's own parts write it
-meta::relational::tests::tds::tdsProject::testProjectWithQuotedColumnFromTableToTDS	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::tds::tdsProject::testProjectWithQuotedColumnFromTableToTDS	UNEXPLAINED	engineText	the style's own parts write it
 meta::relational::tests::tds::tdsProject::testSliceAfterLimit	UNEXPLAINED	engineText,edition,rows	the style's own parts write it
 meta::relational::tests::tds::tdsProject::testSortAfterLimit	UNEXPLAINED	engineText	the style's own parts write it
 meta::relational::tests::tds::tdsProject::testTakeAfterLimit	UNEXPLAINED	engineText,edition,rows	the style's own parts write it
@@ -1034,7 +1034,7 @@ meta::relational::tests::tds::tdsRename::testChainedRenameColumns	UNEXPLAINED	en
 meta::relational::tests::tds::tdsRename::testRenameColumns	UNEXPLAINED	engineText	the style's own parts write it
 meta::relational::tests::tds::tdsRename::testRenameColumnsAfterConcatenate	UNEXPLAINED	engineText	the style's own parts write it
 meta::relational::tests::tds::tdsRename::testRenameColumnsAfterGroupBy	UNEXPLAINED	engineText,edition,rows	the style's own parts write it
-meta::relational::tests::tds::tdsRename::testRenameColumnsWithQuotes	UNEXPLAINED	engineText,form:ActivityTexts	the style's own parts write it
+meta::relational::tests::tds::tdsRename::testRenameColumnsWithQuotes	UNEXPLAINED	engineText	the style's own parts write it
 meta::relational::tests::tds::tdsRestrict::testLowerProjectColsEliminated	UNEXPLAINED	engineText	the style's own parts write it
 meta::relational::tests::tds::tdsRestrict::testLowerProjectColsNotEliminatedWithDistinct	UNEXPLAINED	engineText	the style's own parts write it
 meta::relational::tests::tds::tdsRestrict::testLowerProjectColsNotEliminatedWithSort	UNEXPLAINED	engineText,edition,rows	the style's own parts write it

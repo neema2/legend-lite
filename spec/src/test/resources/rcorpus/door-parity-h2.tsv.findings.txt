@@ -745,11 +745,11 @@ meta::relational::tests::mapping::embedded::testMapEmbeddedQualifierWithIfTwoEmb
 meta::relational::tests::mapping::embedded::testProjectToEmbedded	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::mapping::enumeration::testEnumMappings	UNEXPLAINED	form:LoweringForms
-    statement 0 at 123: umerationMappings_name" = "t12".em_name LEFT OUTER JOIN (   SELECT DISTINCT "t13".mapping_fqn AS "mapping_fqn", "t13".em | umerationMappings_name" = "t12".em_name WHERE EXISTS (SELECT * FROM metamodel.enum_value_sources AS "t13" WHERE "t12".ma
+    statement 0 at 123: numerationMappings_name" = "t8".em_name LEFT OUTER JOIN (   SELECT DISTINCT "t9".mapping_fqn AS "mapping_fqn", "t9".em_n | numerationMappings_name" = "t8".em_name WHERE EXISTS (SELECT * FROM metamodel.enum_value_sources AS "t9" WHERE "t8".mapp
 meta::relational::tests::mapping::enumeration::testEnumMappingsWithInclude	UNEXPLAINED	form:LoweringForms
-    statement 0 at 123: umerationMappings_name" = "t12".em_name LEFT OUTER JOIN (   SELECT DISTINCT "t13".mapping_fqn AS "mapping_fqn", "t13".em | umerationMappings_name" = "t12".em_name WHERE EXISTS (SELECT * FROM metamodel.enum_value_sources AS "t13" WHERE "t12".ma
+    statement 0 at 123: numerationMappings_name" = "t8".em_name LEFT OUTER JOIN (   SELECT DISTINCT "t9".mapping_fqn AS "mapping_fqn", "t9".em_n | numerationMappings_name" = "t8".em_name WHERE EXISTS (SELECT * FROM metamodel.enum_value_sources AS "t9" WHERE "t8".mapp
 meta::relational::tests::mapping::enumeration::testEnumTheSame	UNEXPLAINED	form:LoweringForms
-    statement 0 at 123: numerationMappings_name" = "t6".em_name LEFT OUTER JOIN (   SELECT DISTINCT "t7".mapping_fqn AS "mapping_fqn", "t7".em_n | numerationMappings_name" = "t6".em_name WHERE EXISTS (SELECT * FROM metamodel.enum_value_sources AS "t7" WHERE "t6".mapp
+    statement 0 at 123: numerationMappings_name" = "t4".em_name LEFT OUTER JOIN (   SELECT DISTINCT "t5".mapping_fqn AS "mapping_fqn", "t5".em_n | numerationMappings_name" = "t4".em_name WHERE EXISTS (SELECT * FROM metamodel.enum_value_sources AS "t5" WHERE "t4".mapp
 meta::relational::tests::mapping::enumeration::testNestedCaseFlattensToSingleCase	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::mapping::enumeration::testNestedIfFlattensToSingleCase	UNEXPLAINED	engineText
@@ -1818,7 +1818,7 @@ meta::relational::tests::tds::groupBy::simpleGroupDistinctCount	UNEXPLAINED	engi
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::tds::groupBy::simpleGroupDistinctCountWithExtendedPrimitives	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::tds::groupBy::testTableToTDSWithQuotedColumns	UNEXPLAINED	engineText,form:ActivityTexts
+meta::relational::tests::tds::groupBy::testTableToTDSWithQuotedColumns	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::tds::slice::testSimpleSlice	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
@@ -1858,7 +1858,7 @@ meta::relational::tests::tds::sort::testSimpleSortDesc	UNEXPLAINED	engineText,ed
     statement 0 at 35: SELECT coalesce((SELECT STRING_AGG(coalesce(CAST("t1"."value" AS VARCHAR), 'TDSNull'), ',') AS "value" FROM ( SELEC | SELECT coalesce((SELECT STRING_AGG(CAST("t1"."value" AS VARCHAR), ',') AS "value" FROM ( SELECT "t0".FIRSTNAME AS "
 meta::relational::tests::tds::sort::testSimpleSortDescHelper	UNEXPLAINED	engineText,edition,rows
     statement 0 at 35: SELECT coalesce((SELECT STRING_AGG(coalesce(CAST("t1"."value" AS VARCHAR), 'TDSNull'), ',') AS "value" FROM ( SELEC | SELECT coalesce((SELECT STRING_AGG(CAST("t1"."value" AS VARCHAR), ',') AS "value" FROM ( SELECT "t0".FIRSTNAME AS "
-meta::relational::tests::tds::sort::testTableToTDSWithQuotes	UNEXPLAINED	engineText,form:ActivityTexts
+meta::relational::tests::tds::sort::testTableToTDSWithQuotes	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::tds::tabletds::testExtendStringLiteral	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
@@ -1910,7 +1910,7 @@ meta::relational::tests::tds::tdsExtend::testExtendOnDynaFunctionColumn	UNEXPLAI
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::tds::tdsExtend::testExtendOnMultiple	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::tds::tdsExtend::testExtendWithQuotedColumnWithTableToTDS	UNEXPLAINED	engineText,form:ActivityTexts
+meta::relational::tests::tds::tdsExtend::testExtendWithQuotedColumnWithTableToTDS	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::tds::tdsExtend::testExtendsWithInClause	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
@@ -1954,7 +1954,7 @@ meta::relational::tests::tds::tdsFilter::testFilterOnDynaFunctionColumn	UNEXPLAI
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::tds::tdsFilter::testFilterOnEnum	UNEXPLAINED	engineText,form:ActivityTexts
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::tds::tdsFilter::testFilterOnQuotedColumnFromTableToTds	UNEXPLAINED	engineText,form:ActivityTexts
+meta::relational::tests::tds::tdsFilter::testFilterOnQuotedColumnFromTableToTds	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::tds::tdsFilter::testFilterOnRootClassAggValueAfterGroupBy	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
@@ -1974,7 +1974,7 @@ meta::relational::tests::tds::tdsFilter::testInOnColumnInSubselect	UNEXPLAINED	e
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::tds::tdsFilter::testSimpleFilter	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::tds::tdsJoin::testTableToTDSWithQuotesGroupBy	UNEXPLAINED	engineText,form:ActivityTexts
+meta::relational::tests::tds::tdsJoin::testTableToTDSWithQuotesGroupBy	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::tds::tdsProject::testDropAfterLimit	UNEXPLAINED	engineText,edition,rows
     statement 0 at 35: SELECT coalesce((SELECT STRING_AGG(coalesce(CAST("t3"."value" AS VARCHAR), 'TDSNull'), ',') AS "value" FROM ( SELEC | SELECT coalesce((SELECT STRING_AGG(CAST("t3"."value" AS VARCHAR), ',') AS "value" FROM ( SELECT coalesce(CAST("t2".
@@ -2024,7 +2024,7 @@ meta::relational::tests::tds::tdsProject::testProjectWithColumnSubSetFunctions	U
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::tds::tdsProject::testProjectWithColumnSubSetSQLTest	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::tds::tdsProject::testProjectWithQuotedColumnFromTableToTDS	UNEXPLAINED	engineText,form:ActivityTexts
+meta::relational::tests::tds::tdsProject::testProjectWithQuotedColumnFromTableToTDS	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::tds::tdsProject::testSliceAfterLimit	UNEXPLAINED	engineText,edition,rows
     statement 0 at 35: SELECT coalesce((SELECT STRING_AGG(coalesce(CAST("t3"."value" AS VARCHAR), 'TDSNull'), ',') AS "value" FROM ( SELEC | SELECT coalesce((SELECT STRING_AGG(CAST("t3"."value" AS VARCHAR), ',') AS "value" FROM ( SELECT coalesce(CAST("t2".
@@ -2040,7 +2040,7 @@ meta::relational::tests::tds::tdsRename::testRenameColumnsAfterConcatenate	UNEXP
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::tds::tdsRename::testRenameColumnsAfterGroupBy	UNEXPLAINED	engineText,edition,rows
     statement 0 at 35: SELECT coalesce((SELECT STRING_AGG(coalesce(CAST("t2"."value" AS VARCHAR), 'TDSNull'), ',') AS "value" FROM ( SELEC | SELECT coalesce((SELECT STRING_AGG(CAST("t2"."value" AS VARCHAR), ',') AS "value" FROM ( SELECT concat_ws('|', CAST
-meta::relational::tests::tds::tdsRename::testRenameColumnsWithQuotes	UNEXPLAINED	engineText,form:ActivityTexts
+meta::relational::tests::tds::tdsRename::testRenameColumnsWithQuotes	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::tds::tdsRestrict::testLowerProjectColsEliminated	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
@@ -3038,6 +3038,10 @@ meta::relational::validation::complex::validateComplexValidation8	UNEXPLAINED	fo
     meta::relational::functions::sqlQueryToString::default::testProcessIdentifierWithQuoteChar
     meta::relational::tests::functions::pureToSqlQuery::simpleFunctionExpressionTranslationAdjust
     meta::relational::tests::functions::pureToSqlQuery::simpleFunctionExpressionTranslationNow
+3	DOOR_REFUSES	WalledBodyException: walled body 'meta::relational::functions::sqlQueryToString::sqlQueryToString': the engine's SQL printer — the platform's compiler is the implementation (the post-processor design 
+    meta::relational::tests::postProcessor::filterPushDown::testPushFiltersDownToJoinsPostProcessorToSQL
+    meta::relational::tests::postProcessor::testDb2ColumnRename
+    meta::relational::tests::postProcessor::testPostProcessTransformJoinOp
 3	PRODUCT_REFUSES	MappingResolutionException: property 'activities' of class 'meta::relational::tests::model::simple::Person' is not mapped in mapping 'meta::relational::tests::simpleRelationalMappingWithFilter'
     meta::relational::tests::query::filter::isempty::testInputNotIsolatedWhenPropertyPathIsToOne
     meta::relational::tests::query::filter::isempty::testIsolationOfInputToIsEmptyWithForcedFiltersOnInput
@@ -3104,9 +3108,6 @@ meta::relational::validation::complex::validateComplexValidation8	UNEXPLAINED	fo
 2	DOOR_REFUSES	TypeInferenceException: in function 'meta::relational::functions::toPostgresModel::convertSemiStructuredArrayFlatten': expected meta::external::query::sql::metamodel::QuerySpecification, got meta::ext
     meta::relational::functions::toPostgresModel::tests::testConvertJoinTreeNode
     meta::relational::functions::toPostgresModel::tests::testConvertSelectSQLQuery
-2	DOOR_REFUSES	WalledBodyException: walled body 'meta::relational::functions::sqlQueryToString::sqlQueryToString': the engine's SQL printer — the platform's compiler is the implementation (the post-processor design 
-    meta::relational::tests::postProcessor::filterPushDown::testPushFiltersDownToJoinsPostProcessorToSQL
-    meta::relational::tests::postProcessor::testDb2ColumnRename
 2	PRODUCT_REFUSES	MappingResolutionException: property 'activities' of class 'meta::relational::tests::mapping::join::model::domain::TypeBuiltOutOfMultipleJoins' is not mapped in mapping 'meta::relational::tests::mappi
     meta::relational::tests::mapping::join::testMultipleJoinsInPropertyMapping
     meta::relational::tests::mapping::join::testMultipleJoinsInPropertyMappingWithDateInJoin
@@ -3191,8 +3192,6 @@ meta::relational::validation::complex::validateComplexValidation8	UNEXPLAINED	fo
     meta::pure::executionPlan::tests::inheritance
 1	DOOR_REFUSES	NotImplementedException: planToString: no getAll or table root (multi-node plans pending)
     meta::pure::executionPlan::tests::testViewToTDS
-1	DOOR_REFUSES	NotImplementedException: sqlQueryPostProcessorsConnectionAware hook shape is not a replaceTables lambda — post-processor recognizer pending for: TypedLambda[parameters=[query], body=[TypedUserCall[cal
-    meta::relational::tests::postProcessor::testPostProcessTransformJoinOp
 1	DOOR_REFUSES	NotImplementedException: store resolution left user call 'meta::relational::functions::pureToSqlQuery::buildAndTransformJoinMetaData' uninlined — the call shape is not supported by the resolver yet [a
     meta::relational::tests::functions::pureToSqlQuery::testReAliasMergedJoinOperations
 1	DOOR_REFUSES	NotImplementedException: testDataGen: view-backed relation 'AltID_View' — view slice pending
