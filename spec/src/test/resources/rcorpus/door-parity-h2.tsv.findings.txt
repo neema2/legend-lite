@@ -504,7 +504,7 @@ meta::relational::tests::functions::sqlstring::testToSQLStringSubstrFoldsLiteral
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::functions::sqlstring::testToSQLStringSubstrWithComputedIndex	UNEXPLAINED	engineText,edition,rows
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::functions::sqlstring::testToSQLStringSubstringIsUncorrectedByDefault	UNEXPLAINED	engineText,edition,rows
+meta::relational::tests::functions::sqlstring::testToSQLStringSubstringIsUncorrectedByDefault	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::functions::sqlstring::testToSQLStringToNumericCasts	UNEXPLAINED	engineText,edition,rows
     statement 0 at 0: constant | fusedCell
@@ -941,15 +941,15 @@ meta::relational::tests::mapping::relation::testAutoInferPKEmptyForPivot	STAMPS	
 meta::relational::tests::mapping::relation::testAutoInferPKFromGroupBy	STAMPS	edition
     statement 0 at 123:        SELECT *       FROM (VALUES ('fn:db13ba7e:5336', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:d |        SELECT *       FROM (VALUES ('fn:a932de3d:5317', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:a
 meta::relational::tests::mapping::relation::testAutoInferPKFromInnerJoinWithExtend	UNEXPLAINED	
-    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 201 at 250:        SELECT *       FROM (VALUES ('fn:e29276a8:17828', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn: |        SELECT *       FROM (VALUES ('fn:2adac67b:17737', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 201 at 250:        SELECT *       FROM (VALUES ('fn:4ff50451:17807', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn: |        SELECT *       FROM (VALUES ('fn:2adac67b:17737', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:
 meta::relational::tests::mapping::relation::testAutoInferPKFromJoin	UNEXPLAINED	
-    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 201 at 250:        SELECT *       FROM (VALUES ('fn:eead957d:7617', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:e |        SELECT *       FROM (VALUES ('fn:ad1ca49e:7530', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:a
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 201 at 250:        SELECT *       FROM (VALUES ('fn:451eb756:7596', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:4 |        SELECT *       FROM (VALUES ('fn:ad1ca49e:7530', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:a
 meta::relational::tests::mapping::relation::testAutoInferPKThroughComposedFilter	UNEXPLAINED	
     beyond the style: the door's plan with every part of its style the product's is not the product's: statement 181 at 250:        SELECT *       FROM (VALUES ('fn:1fdcaf67:7090', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:1 |        SELECT *       FROM (VALUES ('fn:73f0754c:6941', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:7
 meta::relational::tests::mapping::relation::testAutoInferPKThroughComposedGroupBy	UNEXPLAINED	
     beyond the style: the door's plan with every part of its style the product's is not the product's: statement 181 at 250:        SELECT *       FROM (VALUES ('fn:d8050faa:9013', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:d |        SELECT *       FROM (VALUES ('fn:9c39633f:8864', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:9
 meta::relational::tests::mapping::relation::testAutoInferPKThroughComposedJoin	UNEXPLAINED	
-    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 201 at 250:        SELECT *       FROM (VALUES ('fn:1009a4d5:11549', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn: |        SELECT *       FROM (VALUES ('fn:9b567295:11311', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 201 at 250:        SELECT *       FROM (VALUES ('fn:29c98968:11528', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn: |        SELECT *       FROM (VALUES ('fn:9b567295:11311', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:
 meta::relational::tests::mapping::relation::testAutoInferPKThroughDistinctThenFilter	UNEXPLAINED	
     beyond the style: the door's plan with every part of its style the product's is not the product's: statement 201 at 250:        SELECT *       FROM (VALUES ('fn:fc6ff9f1:4874', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:f |        SELECT *       FROM (VALUES ('fn:b130a39c:4725', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:b
 meta::relational::tests::mapping::relation::testAutoInferPKThroughExtend	STAMPS	edition
@@ -975,11 +975,11 @@ meta::relational::tests::mapping::relation::testAutoInferPKThroughGroupByThenRen
 meta::relational::tests::mapping::relation::testAutoInferPKThroughGroupByThenSelectDroppingPK	STAMPS	edition
     statement 0 at 123:        SELECT *       FROM (VALUES ('fn:dc39d3a6:5637', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:d |        SELECT *       FROM (VALUES ('fn:bafcc201:5618', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:b
 meta::relational::tests::mapping::relation::testAutoInferPKThroughJoinExtendFilterSelect	UNEXPLAINED	
-    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 201 at 250:        SELECT *       FROM (VALUES ('fn:f3ef0220:18606', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn: |        SELECT *       FROM (VALUES ('fn:855fc008:18368', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 201 at 250:        SELECT *       FROM (VALUES ('fn:9f3083e1:18585', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn: |        SELECT *       FROM (VALUES ('fn:855fc008:18368', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:
 meta::relational::tests::mapping::relation::testAutoInferPKThroughJoinThenFilterSort	UNEXPLAINED	
-    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 201 at 250:        SELECT *       FROM (VALUES ('fn:74c91c11:13048', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn: |        SELECT *       FROM (VALUES ('fn:20045c03:12810', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 201 at 250:        SELECT *       FROM (VALUES ('fn:edc6494c:13027', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn: |        SELECT *       FROM (VALUES ('fn:20045c03:12810', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:
 meta::relational::tests::mapping::relation::testAutoInferPKThroughJoinThenGroupBy	UNEXPLAINED	
-    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 181 at 250:        SELECT *       FROM (VALUES ('fn:215f09c5:11778', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn: |        SELECT *       FROM (VALUES ('fn:edc2534e:11689', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 181 at 250:        SELECT *       FROM (VALUES ('fn:a8f651e8:11757', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn: |        SELECT *       FROM (VALUES ('fn:edc2534e:11689', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:
 meta::relational::tests::mapping::relation::testAutoInferPKThroughRenameThenGroupBy	STAMPS	edition
     statement 0 at 123:        SELECT *       FROM (VALUES ('fn:96d9655f:6117', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:9 |        SELECT *       FROM (VALUES ('fn:ed0264fc:6098', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:e
 meta::relational::tests::mapping::relation::testAutoInferPKThroughSelectThenRenameThenFilter	UNEXPLAINED	
@@ -1046,10 +1046,10 @@ meta::relational::tests::mapping::sqlFunction::mod::testFilter	UNEXPLAINED	engin
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::mapping::sqlFunction::mod::testProject	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::mapping::sqlFunction::parseDecimal::testToSQLStringParseDecimalExecutioninH2	UNEXPLAINED	engineText,form:LoweringForms
-    statement 0 at 56: m("t0".string2Decimal, 'dD') AS DECIMAL(5, 2)) AS "parseDecimal" FROM dataTable AS "t0" | m("t0".string2Decimal, 'dD') AS DECIMAL(38, 18)) AS "parseDecimal" FROM dataTable AS "t0"
-meta::relational::tests::mapping::sqlFunction::parseDecimal::testToSQLStringParseDecimalSQLCompilationinH2	UNEXPLAINED	engineText,form:LoweringForms,edition,rows
-    statement 0 at 42: LECT CAST(rtrim(trim("t0".string2Decimal), 'dD') AS DECIMAL(5, 2)) AS "parseDecimal" FROM dataTable AS "t0" | LECT CAST(rtrim(trim("t0".string2Decimal, '	  '), 'dD') AS DECIMAL(38, 18)) AS "parseDecimal" FROM dataTable AS "t0"
+meta::relational::tests::mapping::sqlFunction::parseDecimal::testToSQLStringParseDecimalExecutioninH2	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
+meta::relational::tests::mapping::sqlFunction::parseDecimal::testToSQLStringParseDecimalSQLCompilationinH2	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 11 at 42: LECT CAST(rtrim(trim("t0".string2Decimal), 'dD') AS DECIMAL(38, 18)) AS "parseDecimal" FROM dataTable AS "t0" | LECT CAST(rtrim(trim("t0".string2Decimal, '	  '), 'dD') AS DECIMAL(38, 18)) AS "parseDecimal" FROM dataTable AS "t0"
 meta::relational::tests::mapping::sqlFunction::parseInteger::testToSQLStringParseIntegerinH2	UNEXPLAINED	engineText,edition,rows
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::mapping::sqlFunction::pow::testProject	UNEXPLAINED	engineText
@@ -1584,16 +1584,16 @@ meta::relational::tests::query::function::testFilterUsingLengthFunction	UNEXPLAI
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::query::function::testFilterUsingMatchesFunction	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::query::function::testFilterUsingParseDecimalFunction	UNEXPLAINED	engineText,form:LoweringForms,edition,rows
-    statement 0 at 123: M accountTable AS "t0" WHERE CAST(rtrim(substr("t0".name, 9, 1), 'dD') AS DECIMAL(5, 2)) = 1 | M accountTable AS "t0" WHERE CAST(rtrim(CASE WHEN 1 > length("t0".name) OR 1 < 9 THEN SIGNAL('45000', CHAR(31) || ('LG#
+meta::relational::tests::query::function::testFilterUsingParseDecimalFunction	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
 meta::relational::tests::query::function::testFilterUsingParseIntegerFunction	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 123: result" FROM accountTable AS "t0" WHERE CAST(substr("t0".name, 9, 1) AS BIGINT) = 1 | result" FROM accountTable AS "t0" WHERE (CASE WHEN CASE WHEN 1 > length("t0".name) OR 1 < 9 THEN SIGNAL('45000', CHAR(31
+    statement 0 at 123: result" FROM accountTable AS "t0" WHERE CAST(substr("t0".name, 9, 1) AS BIGINT) = 1 | result" FROM accountTable AS "t0" WHERE (CASE WHEN substr("t0".name, 9, 1) IS NULL THEN NULL WHEN REGEXP_LIKE(substr("t0
 meta::relational::tests::query::function::testFilterUsingPlusFunction	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::query::function::testFilterUsingStartsWithFunction	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::query::function::testFilterUsingSubstringFunction	UNEXPLAINED	engineText,edition,rows
-    statement 0 at 123: "result" FROM personTable AS "t0" WHERE substr("t0".FIRSTNAME, 1, 5) = 'John' | "result" FROM personTable AS "t0" WHERE CASE WHEN 5 > length("t0".FIRSTNAME) THEN SIGNAL('45000', CHAR(31) || ('LG#1') 
+meta::relational::tests::query::function::testFilterUsingSubstringFunction	UNEXPLAINED	engineText
+    statement 0 at 0: constant | fusedCell
 meta::relational::tests::query::function::testFilterUsingToLowerFunction	UNEXPLAINED	engineText
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::query::function::testFilterUsingToUpperFunction	UNEXPLAINED	engineText

@@ -1,10 +1,9 @@
 # DoorParity's pins (A10 of step 8): the counts, then each EXPLAINED body with what explains it and each held body (FEWER, STAMPS, UNEXPLAINED, OBSERVER_MOVED) with the parts that account for it; the refusals' counts are ceilings
-# 2026-12-02, the one-edition program's L2 (census C12e, C12f; the user's word amending register S367, 'Exists - yes'): every door writes the correlated EXISTS as lowered and appends its conjuncts, and plans in the product's dialects
-#bodies=1249	IDENTICAL=1235	FEWER=0	EXPLAINED=8	STAMPS=0	UNEXPLAINED=6	DOOR_REFUSES=0	PRODUCT_REFUSES=0	OBSERVER_MOVED=0
+# 2026-12-02, the one-edition program's L3 (the proof ported: P1-P10 and parseDecimal option A on the user's word; P7 reworked to the equality function the body's plan names; F2 on the user's ruling of 2026-11-30): meaning chosen by the type-checker as plain functions, placement by the program's shape, legend-engine's H2 settings the connection's data
+#bodies=1249	IDENTICAL=1236	FEWER=0	EXPLAINED=7	STAMPS=0	UNEXPLAINED=6	DOOR_REFUSES=0	PRODUCT_REFUSES=0	OBSERVER_MOVED=0
 meta::pure::functions::collection::tests::greatest::testGreatest_Date	EXPLAINED	edition,row:EXTREME_KEEPS_THE_FOLDS_TIE
 meta::pure::functions::collection::tests::greatest::testGreatest_Number	EXPLAINED	edition,row:EXTREME_KEEPS_THE_FOLDS_TIE
 meta::pure::functions::collection::tests::least::testLeast_Number	EXPLAINED	edition,row:EXTREME_KEEPS_THE_FOLDS_TIE
-meta::pure::functions::collection::tests::sort::testMixedSortNoComparator	EXPLAINED	edition,row:SORT_TIES_AS_WRITTEN
 meta::pure::functions::math::tests::max::testMax_Numbers	EXPLAINED	edition,row:EXTREME_KEEPS_THE_FOLDS_TIE
 meta::pure::functions::math::tests::max::testMax_NumbersArray	EXPLAINED	edition,row:EXTREME_KEEPS_THE_FOLDS_TIE
 meta::pure::functions::math::tests::min::testMin_Numbers	EXPLAINED	edition,row:EXTREME_KEEPS_THE_FOLDS_TIE
