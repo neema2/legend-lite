@@ -104,7 +104,7 @@ class EditionReadsLedgerTest {
      *  the 11 calls of the door's helpers (EngineComparisons.query and asTheDatabases), counted while those classes were
      *  settings themselves; come, a door naming its code's edition (Edition.LITE, PURE or ENGINE, 12) and the planner's
      *  check of the style's edition (Edition.typedIn, 1). 101 kinds. (Measured again at L1: 140 call sites and 102 kinds
-     *  before its widening -- E-2's note was one short of each.) 140 -> 231 call sites, 102 -> 168 kinds, L1 (2026-12-02,
+     *  before its widening -- E-2's note was one short of each.) 140 -> 231 -> 265 call sites, 102 -> 168 -> 191 kinds, L1 (2026-12-02,
      *  the one-edition finish line, the user's go that day, "Yes let's go", on the plan whose L1 is this): the carriers
      *  widened to every mechanism of the code census, nothing moved but the count; then the compiler's classes outside
      *  the edition's package counted and members matched through subtypes (the review of L1, M2 and S6). */
@@ -288,7 +288,33 @@ class EditionReadsLedgerTest {
             Map.entry("resolver.TemporalFrame -> compiler.spec.typed.TypedNativeCall.outsideStore", 1),
             Map.entry("result.Output -> result.ResultSink.execution", 1),
             Map.entry("result.Output -> result.ResultSink.planned", 1),
-            Map.entry("setup.CsvSeed -> sql.dialect.SqlDialect.raw", 1));
+            Map.entry("setup.CsvSeed -> sql.dialect.SqlDialect.raw", 1),
+            // the compiler's classes outside the edition's package (L1's review, M2, 2026-12-02): the typer's own reads
+            // (SpecCompiler, Typer and the checkers: the design moves them into compiler.spec.edition) and the inliner's
+            // (UserCallInliner, step G-half, after the type-checker: to leave); 23 kinds, 34 call sites
+            Map.entry("compiler.spec.EqualityClasses -> compiler.spec.typed.TypedNativeCall.outsideStore", 1),
+            Map.entry("compiler.spec.IfChecker -> compiler.spec.typed.TypedNativeCall.outsideStore", 1),
+            Map.entry("compiler.spec.LiteCrossTypeRule -> compiler.spec.typed.TypedNativeCall.outsideStore", 1),
+            Map.entry("compiler.spec.NavigateChecker -> compiler.spec.typed.TypedNativeCall.outsideStore", 1),
+            Map.entry("compiler.spec.ResultEnvelopeSplice -> compiler.spec.typed.TypedNativeCall.outsideStore", 2),
+            Map.entry("compiler.spec.SpecCompiler -> compiler.spec.CrossTypeRule.AS_WRITTEN", 1),
+            Map.entry("compiler.spec.SpecCompiler -> compiler.spec.edition.Edition.LITE", 2),
+            Map.entry("compiler.spec.SpecCompiler -> compiler.spec.edition.EditionRules.crossTypes", 1),
+            Map.entry("compiler.spec.TdsDesugars -> compiler.spec.typed.TypedNativeCall.outsideStore", 1),
+            Map.entry("compiler.spec.Typer -> compiler.spec.CrossTypeRule.answersAKeptComparisonByItsTypes", 1),
+            Map.entry("compiler.spec.Typer -> compiler.spec.CrossTypeRule.atRunTime", 2),
+            Map.entry("compiler.spec.Typer -> compiler.spec.CrossTypeRule.atTheCall", 2),
+            Map.entry("compiler.spec.Typer -> compiler.spec.CrossTypeRule.inBody", 1),
+            Map.entry("compiler.spec.Typer -> compiler.spec.CrossTypeRule.inGenericBody", 1),
+            Map.entry("compiler.spec.Typer -> compiler.spec.CrossTypeRule.inQuery", 1),
+            Map.entry("compiler.spec.Typer -> compiler.spec.CrossTypeRule.readsBodies", 2),
+            Map.entry("compiler.spec.Typer -> compiler.spec.LiteCrossTypeRule.INSTANCE", 4),
+            Map.entry("compiler.spec.Typer -> compiler.spec.edition.Edition.LITE", 2),
+            Map.entry("compiler.spec.Typer -> compiler.spec.edition.EditionRules.comparisonFunction", 1),
+            Map.entry("compiler.spec.Typer -> compiler.spec.typed.TypedNativeCall.outsideStore", 1),
+            Map.entry("compiler.spec.UserCallInliner -> compiler.spec.typed.TypedNativeCall.outsideStore", 2),
+            Map.entry("compiler.spec.UserCallInliner -> compiler.spec.typed.TypedNativeCall.stampedOutsideStore", 2),
+            Map.entry("compiler.spec.typed.ContextReading -> platform.Feature.valueOf", 1));
 
     /** The ledger this run holds the measure to: the core's rows here, the system's in its subclass. */
     protected Map<String, Integer> ledger() {

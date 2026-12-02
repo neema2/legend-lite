@@ -166,21 +166,20 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
 
     /** The test runner's and compatibility's implementations of every hook, measured 2026-12-02 (L1). */
     private static final Map<String, Set<String>> SYSTEM_HOOKS = Map.ofEntries(
-            // the harness's style (step 9's S11) and the test runner's sink of a moved run
+            // beyond the core's: the harness's style, the test runner's sink of a moved run, the run hook and its
+            // hearing, the host judge's forms, the ledger recorder, the plan's compatibility records, the engine-text arm
+            // and its collectors, the audience, the one-form JSON grammar
             Map.entry("com.legend.database.PlanStyle", Set.of("com.legend.compat.HarnessText$Style")),
             Map.entry("com.legend.exec.ProgramRunner$ProgramSink", Set.of("com.legend.testexec.TestRunner$Moved")),
-            // the run hook, the host judge's forms and the ledger recorder: the product's none, compatibility's one
+            Map.entry("com.legend.test.Audience", Set.of("com.legend.compat.EngineProjectAudience", "com.legend.test.Audience (anonymous, 1)")),
+            Map.entry("com.legend.testexec.EdgeHearing", Set.of("com.legend.compat.Appeals", "com.legend.testexec.NoEdgeRun$Hearing")),
             Map.entry("com.legend.testexec.EdgeRun", Set.of("com.legend.compat.AppealRun", "com.legend.testexec.NoEdgeRun")),
-            Map.entry("com.legend.testexec.HostForms",
-                    Set.of("com.legend.compat.CompiledPureHostForms", "com.legend.testexec.LiteHostForms")),
-            Map.entry("com.legend.testexecutionplan.Edge",
-                    Set.of("com.legend.compat.CompatEdge", "com.legend.testexecutionplan.NoEdge")),
-            // the plan's opaque compatibility data: compatibility's five records
-            Map.entry("com.legend.testexecutionplan.Extension", Set.of("com.legend.compat.Appeal",
-                    "com.legend.compat.EffectTexts", "com.legend.compat.EngineTextJudgment",
-                    "com.legend.compat.PrintedSides$Print", "com.legend.compat.RefereeLoad")),
-            // the engine-text assert arm
-            Map.entry("com.legend.testplan.EngineTestText", Set.of("com.legend.compat.EdgeEngineTestText")));
+            Map.entry("com.legend.testexec.HostForms", Set.of("com.legend.compat.CompiledPureHostForms", "com.legend.testexec.LiteHostForms")),
+            Map.entry("com.legend.testexecutionplan.Edge", Set.of("com.legend.compat.CompatEdge", "com.legend.testexecutionplan.NoEdge")),
+            Map.entry("com.legend.testexecutionplan.Extension", Set.of("com.legend.compat.Appeal", "com.legend.compat.EffectTexts", "com.legend.compat.EngineTextJudgment", "com.legend.compat.PrintedSides$Print", "com.legend.compat.RefereeLoad")),
+            Map.entry("com.legend.testexecutionplan.JsonGrammar", Set.of("com.legend.testexecutionplan.JudgeJson")),
+            Map.entry("com.legend.testplan.EngineTestText", Set.of("com.legend.compat.EdgeEngineTestText")),
+            Map.entry("com.legend.testplan.TextCollector", Set.of("com.legend.compat.SqlTextVerdicts$Collecting", "com.legend.compat.SqlTextVerdicts$Deferring")));
 
     @Override
     protected Map<String, Set<String>> hooks() {
@@ -195,11 +194,17 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
     private static final Pattern NAMESPACED = Pattern.compile("\"((?:pct|rcorpus|doorparity)\\.[A-Za-z0-9_.]+"
             + "|legend\\.(?:judge|edge|test|harness|compat)\\.[A-Za-z0-9_.]+|(?:LEGENDLITE|LEGEND_LITE|LL)_[A-Z0-9_]+)\"");
 
+    /** The JVM's and Bazel's own property and variable names. */
+    private static final Pattern PLATFORMS = Pattern.compile("^(?:java\\.|os\\.|user\\.|org\\.graalvm\\.|TEST_|BUILD_"
+            + "|TESTBRIDGE_)");
+
     /** A property or variable read by its written name, whatever the name (the review of L1). */
     private static final Pattern READ = Pattern.compile("(?:System\\.getProperty|System\\.getenv|Boolean\\.getBoolean"
             + "|Integer\\.getInteger|Long\\.getLong)\\(\\s*\"([^\"]+)\"");
 
-    /** Every property name the harness's sources write or read, -> its occurrences, measured 2026-12-02 (L1). The
+    /** Every property or variable name the sources write or read (the harness's, the test runner's, compatibility's and
+     *  the core's: the product's own environment too -- LEGEND_LITE_PURE_MEANING, deleted 2026-11-20, was one),
+     *  -> its occurrences, measured 2026-12-02 (L1), the JVM's and Bazel's own names aside. The
      *  census's switches among them (H01 pct.audience and pct.channela.rules, H02 pct.channelb.rules, H04
      *  legend.edge.program.door, H05 legend.judge.mode) become the harness's one setting naming the door in L8; the
      *  rest are its lanes and measurements, kept (H03, H06, H07, H09, H10). A new name fails: a switch on who is asking
@@ -207,36 +212,107 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
      *  planned addition is L8's: the harness's one setting naming the door ({@code legend.harness.door}, read by one
      *  class), which replaces H01, H02 and H04 in the same change; H05 is deleted (only {@code host} is accepted). */
     private static final Map<String, Integer> HARNESS_PROPERTIES = Map.ofEntries(
+            Map.entry("EQUALITY_DATABASES", 2),
             Map.entry("LEGENDLITE_PCT_BACKEND", 1),
             Map.entry("LEGENDLITE_PCT_CLOUD_PROPERTIES", 1),
             Map.entry("LEGENDLITE_PROBE_CLOUD", 1),
             Map.entry("LEGENDLITE_PROBE_DATABASE", 1),
+            Map.entry("LEGEND_A2_RECORD", 1),
+            Map.entry("LEGEND_LITE_ALLOWED_ORIGINS", 2),
+            Map.entry("LEGEND_LITE_BIND", 2),
+            Map.entry("LEGEND_LITE_CARRY_TRACE", 2),
+            Map.entry("LEGEND_LITE_CMP_DEBUG", 1),
+            Map.entry("LEGEND_LITE_DUMP_SQL", 3),
+            Map.entry("LEGEND_LITE_NAVDATE_TRACE", 3),
+            Map.entry("LEGEND_LITE_SOURCE_DIRS", 2),
+            Map.entry("LEGEND_LITE_SPLIT_TRACE", 3),
+            Map.entry("LEGEND_LITE_STACKS", 5),
+            Map.entry("LEGEND_LITE_STAMP_TRACE", 2),
+            Map.entry("LL_DUMP_RESOLVED", 1),
+            Map.entry("LL_FNLR_DEBUG", 1),
+            Map.entry("LL_LINEAGE_DEBUG", 3),
+            Map.entry("LL_ORD_COUNT", 2),
+            Map.entry("LL_SHADOW", 3),
+            Map.entry("LL_SQLTEXT_DEBUG", 1),
+            Map.entry("LL_STAMP_COUNT", 2),
+            Map.entry("LL_TDG_DEBUG", 3),
+            Map.entry("LL_TMP_DEBUG", 4),
+            Map.entry("LL_TMP_SQL", 1),
+            Map.entry("LL_TOL_COUNT", 2),
+            Map.entry("MODEL_COMPOSER_DUMP", 1),
+            Map.entry("MODEL_READER_DUMP", 1),
+            Map.entry("PORT", 1),
+            Map.entry("TS_BACKEND", 1),
+            Map.entry("TS_REPLAY_SESSION", 1),
+            Map.entry("WAREHOUSE_BINARY", 2),
+            Map.entry("WAREHOUSE_DUCKDB_LIBRARY", 1),
+            Map.entry("cypher.parity.native.update", 1),
+            Map.entry("cypher.parity.only", 3),
+            Map.entry("cypher.parity.trace", 1),
+            Map.entry("cypher.parity.update", 2),
+            Map.entry("cypher.showcase.update", 1),
+            Map.entry("doorparity.only", 2),
+            Map.entry("embedded.clickhouse.root", 1),
+            Map.entry("embedded.mariadb.root", 1),
+            Map.entry("embedded.mongodb.root", 1),
+            Map.entry("embedded.mysql.root", 1),
+            Map.entry("embedded.postgres.root", 1),
+            Map.entry("embedded.trino.root", 1),
+            Map.entry("fixture.dump", 1),
+            Map.entry("iq.corpus.answers", 1),
+            Map.entry("iq.corpus.debug", 1),
+            Map.entry("iq.corpus.profile", 1),
+            Map.entry("iq.corpus.report", 1),
+            Map.entry("iq.corpus.root", 1),
+            Map.entry("iq.corpus.rows", 1),
+            Map.entry("iq.corpus.suites", 1),
+            Map.entry("iq.corpus.timeout.ms", 1),
+            Map.entry("iq.parity.update", 2),
+            Map.entry("iq.parity.verbose", 1),
+            Map.entry("iq.showcase.update", 1),
+            Map.entry("iq.syntax.update", 1),
+            Map.entry("legend.compat.build_file", 1),
+            Map.entry("legend.compat.tests_bzl", 1),
+            Map.entry("legend.diagnostics", 2),
             Map.entry("legend.edge.activities", 1),
             Map.entry("legend.edge.answers", 1),
             Map.entry("legend.edge.cases", 1),
             Map.entry("legend.edge.channelb", 1),
-            Map.entry("legend.edge.jars", 13),
             Map.entry("legend.edge.oneplan", 1),
             Map.entry("legend.edge.program.door", 1),
             Map.entry("legend.edge.purev1", 1),
             Map.entry("legend.edge.purev1.plantext", 1),
+            Map.entry("legend.engine.fixtures", 1),
+            Map.entry("legend.guard.subject", 2),
             Map.entry("legend.judge.host.log", 1),
             Map.entry("legend.judge.host.verdict", 1),
             Map.entry("legend.judge.ledger", 1),
-            Map.entry("legend.judge.mode", 4),
-            Map.entry("legend.test.current", 5),
-            Map.entry("legend.test.id", 1),
-            Map.entry("legend.test.jars", 2),
+            Map.entry("legend.judge.mode", 5),
+            Map.entry("legend.mapping.trace", 1),
+            Map.entry("legend.measure.runs", 1),
+            Map.entry("legend.plan.roundtrip", 1),
+            Map.entry("legend.spec.trace", 1),
+            Map.entry("legend.test.current", 7),
+            Map.entry("legend.test.id", 2),
             Map.entry("legend.test.judge", 1),
             Map.entry("legend.test.lane", 1),
+            Map.entry("legend.warehouse.data", 1),
+            Map.entry("legend.warehouse.library", 1),
+            Map.entry("legend.warehouse.server", 1),
+            Map.entry("manifest.census", 3),
+            Map.entry("measure.backends", 1),
+            Map.entry("measure.reuse", 1),
+            Map.entry("measure.threads", 1),
+            Map.entry("measure.timeout", 1),
+            Map.entry("natives.debug", 1),
             Map.entry("pct.audience", 2),
             Map.entry("pct.channela.rules", 2),
-            Map.entry("pct.channelb.judge", 1),
+            Map.entry("pct.channelb.judge", 2),
             Map.entry("pct.channelb.judgeSql", 2),
             Map.entry("pct.channelb.rules", 2),
-            Map.entry("pct.channelb.twice", 1),
+            Map.entry("pct.channelb.twice", 2),
             Map.entry("pct.engine.suite", 1),
-            Map.entry("pct.oracle.", 1),
+            Map.entry("pct.oracle.", 2),
             Map.entry("pct.oracle.Essential", 1),
             Map.entry("pct.oracle.Grammar", 1),
             Map.entry("pct.oracle.Relation", 1),
@@ -248,11 +324,45 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
             Map.entry("pct.suite.Relation", 1),
             Map.entry("pct.suite.Standard", 1),
             Map.entry("pct.suite.Unclassified", 1),
+            Map.entry("pe.reachable", 1),
+            Map.entry("pe.roster", 1),
+            Map.entry("probe.servers", 1),
             Map.entry("rcorpus.backend", 3),
             Map.entry("rcorpus.committed", 1),
-            Map.entry("rcorpus.measured.out", 1),
+            Map.entry("rcorpus.measured.out", 2),
             Map.entry("rcorpus.test", 2),
-            Map.entry("rcorpus.tests", 2));
+            Map.entry("rcorpus.tests", 2),
+            Map.entry("seam.crc", 1),
+            Map.entry("seam.heap", 1),
+            Map.entry("seam.jfr", 1),
+            Map.entry("seam.rows", 1),
+            Map.entry("seam.rows.h2", 1),
+            Map.entry("seam.sample", 1),
+            Map.entry("seam.small.measureMs", 1),
+            Map.entry("seam.small.sizes", 1),
+            Map.entry("seam.small.warmMs", 1),
+            Map.entry("sql.corpus.files", 1),
+            Map.entry("sql.corpus.regress", 1),
+            Map.entry("sql.corpus.report", 1),
+            Map.entry("sql.corpus.timeout.s", 1),
+            Map.entry("sql.parity.snap", 1),
+            Map.entry("sql.parity.update", 2),
+            Map.entry("stress.pg.url", 1),
+            Map.entry("stress.timeout", 1),
+            Map.entry("ts.adversarial.update", 1),
+            Map.entry("ts.backend", 7),
+            Map.entry("ts.documents.session", 1),
+            Map.entry("ts.gsquant.only", 1),
+            Map.entry("ts.gsquant.update", 1),
+            Map.entry("ts.replay.session", 1),
+            Map.entry("ts.scale.barInstruments", 1),
+            Map.entry("ts.scale.basket", 1),
+            Map.entry("ts.scale.dates", 1),
+            Map.entry("ts.scale.handForms", 1),
+            Map.entry("ts.scale.instruments", 1),
+            Map.entry("ts.scale.minutes", 1),
+            Map.entry("ts.scale.timeoutSeconds", 1),
+            Map.entry("ts.scale.wideLines", 1));
 
     @Test
     void everyHarnessPropertyIsPinned() {
@@ -267,8 +377,9 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
             }
             Matcher r = READ.matcher(text);
             while (r.find()) {
-                // a read under another name (a namespaced one was counted above)
-                if (!NAMESPACED.matcher("\"" + r.group(1) + "\"").matches()) {
+                // a read under another name (a namespaced one was counted above); the JVM's and Bazel's own names are
+                // the platform's, not a switch of ours
+                if (!NAMESPACED.matcher("\"" + r.group(1) + "\"").matches() && !PLATFORMS.matcher(r.group(1)).find()) {
                     measured.merge(r.group(1), 1, Integer::sum);
                 }
             }

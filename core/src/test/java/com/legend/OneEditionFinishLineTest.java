@@ -195,19 +195,21 @@ class OneEditionFinishLineTest {
      *  (L1). A new implementation fails: a door's choice is not carried by a new class or lambda; one that goes is
      *  unpinned in its change. */
     private static final Map<String, Set<String>> CORE_HOOKS = Map.ofEntries(
-            // (ActivityTexts and RoutedQueries: lambdas alone, HookLambdasTest's)
+            Map.entry("com.legend.compiler.spec.CrossTypeRule", Set.of("com.legend.compiler.spec.CrossTypeRule (anonymous, 1)", "com.legend.compiler.spec.LiteCrossTypeRule", "com.legend.compiler.spec.edition.PureCrossTypes")),
             Map.entry("com.legend.database.PlanStyle", Set.of("com.legend.database.PlanStyle (anonymous, 1)", "com.legend.edge.PureText (anonymous, 3)")),
             Map.entry("com.legend.exec.ProgramRunner$ProgramSink", Set.of("com.legend.exec.ProgramRunner$Through")),
-            Map.entry("com.legend.lowering.DateTimeTexts", Set.of("com.legend.edge.EdgeDateTimeTexts")),
+            Map.entry("com.legend.lowering.DateTimeTexts", Set.of("com.legend.edge.EdgeDateTimeTexts", "com.legend.lowering.Styled (lambda, 1)")),
             Map.entry("com.legend.lowering.EditionTable", Set.of("com.legend.edge.EngineTable", "com.legend.edge.PureTable", "com.legend.lowering.LiteEditionTable")),
             Map.entry("com.legend.lowering.ListTexts", Set.of("com.legend.edge.PureListTexts", "com.legend.lowering.ProductListTexts")),
             Map.entry("com.legend.lowering.LoweringForms", Set.of("com.legend.edge.EdgeLoweringForms", "com.legend.lowering.ProductLoweringForms")),
             Map.entry("com.legend.lowering.PureOnlyTexts", Set.of("com.legend.edge.EdgePureOnlyTexts")),
-            Map.entry("com.legend.planner.ActivityTexts", Set.of()),
+            Map.entry("com.legend.lowering.WhereZones", Set.of("com.legend.edge.EngineWhereZones", "com.legend.lowering.ProductLoweringForms (anonymous, 1)")),
+            Map.entry("com.legend.planner.ActivityTexts", Set.of("com.legend.edge.PureText (lambda, 1)", "com.legend.planner.PlanAllocations (lambda, 1)")),
             Map.entry("com.legend.planner.Edition", Set.of("com.legend.edge.EngineTable", "com.legend.edge.PureTable", "com.legend.planner.LiteEdition")),
-            Map.entry("com.legend.planner.RoutedQueries", Set.of()),
+            Map.entry("com.legend.planner.RoutedQueries", Set.of("com.legend.edge.PureText (lambda, 1)", "com.legend.planner.PlanAllocations (lambda, 1)")),
             Map.entry("com.legend.planner.UpstreamPlans", Set.of("com.legend.edge.EnginePlans (anonymous, 1)")),
             Map.entry("com.legend.result.CellText$Forms", Set.of("com.legend.edge.Presenter (anonymous, 1)", "com.legend.result.CellText (anonymous, 1)")),
+            Map.entry("com.legend.server.MountProvider", Set.of("com.legend.edge.EngineMount")),
             Map.entry("com.legend.sql.dialect.DatabaseSettingsForm", Set.of("com.legend.edge.EngineDatabaseSettings", "com.legend.sql.dialect.ProductDatabaseSettings")),
             Map.entry("com.legend.testdatagen.TestDataPlanner$Printing", Set.of("com.legend.edge.TestDataRoutes$EngineTestDataPrinting", "com.legend.edge.TestDataRoutes$RouteForm", "com.legend.testdatagen.LitePrinting")));
 
