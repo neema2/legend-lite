@@ -389,6 +389,10 @@ class EdgeOnlyMembersTest {
                     "2026-12-02: a door's judge named by its word, -Dpct.channelb.judge's (compat.HarnessDoor.judge)"),
             // the SQL-text arm installed in a run's options (the one-edition program's L8, 2026-12-02, census C09: until
             // then a facet of the harness's styles): the test runner's own API, which the doors' one definition alone calls
+            Map.entry("com.legend.testdoor.ExecuteOptions#withJudges(java.util.Set)",
+                    "2026-12-02: the judges a door allows, set by the doors (compat.HarnessDoor, EngineProjectAudience)"),
+            Map.entry("com.legend.testplan.PlanningOptions#withJudges(java.util.Set)",
+                    "2026-12-02: the test planner's options with a door's judges, ExecuteOptions#withJudges's one step"),
             Map.entry("com.legend.testdoor.ExecuteOptions#withSqlTextArm(com.legend.testplan.EngineTestText)",
                     "2026-12-02: the harness's SQL-text arm installed by the door definition (compat.HarnessDoor.dressed)"),
             Map.entry("com.legend.testplan.PlanningOptions#withSqlTextArm(com.legend.testplan.EngineTestText)",

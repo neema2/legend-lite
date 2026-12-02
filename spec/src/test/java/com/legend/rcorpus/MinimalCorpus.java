@@ -612,13 +612,10 @@ public final class MinimalCorpus {
                         com.legend.compat.RawLedger.Recorder made = new com.legend.compat.RawLedger.Recorder(
                                 shared ? seedLedger : List.of());
                         recorder = made;
+                        referee = new com.legend.harness.ReplayReferee(made);
                         return made;
                     },
-                    ledger -> {
-                        com.legend.harness.ReplayReferee made = new com.legend.harness.ReplayReferee(ledger);
-                        referee = made;
-                        return made;
-                    },
+                    () -> java.util.Objects.requireNonNull(referee, "the test's referee, made with its options"),
                     com.legend.executionplan.DataStores.resources(Corpus.RELATIONAL.getParent().getParent()));
         }
 

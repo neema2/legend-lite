@@ -353,7 +353,10 @@ public final class ChannelB {
 
     /** Legend-pure's door's options, made once and only when door parity asks (A10's door half). */
     private static final class PureDoor {
-        static final com.legend.testdoor.ExecuteOptions OPTIONS = options(com.legend.compat.HarnessDoor.PURE);
+        // legend-pure's door's own judge, never the lane's: -Dpct.channelb.judge names the lane's (the independent
+        // audit of L8, finding 6: a lite lane run under BOTH failed this class's start)
+        static final com.legend.testdoor.ExecuteOptions OPTIONS = options(com.legend.compat.HarnessDoor.PURE,
+                com.legend.compat.HarnessDoor.PURE.judge(null));
     }
 
     static com.legend.testdoor.ExecuteOptions productOptions() {
@@ -487,14 +490,16 @@ public final class ChannelB {
      *  host judge is compatibility's only judge: A4 of the compatibility program, stage A ratified by the user
      *  2026-11-19) -- and the door's style for channel B. No feature flag (A3 of the compatibility program, 2026-11-19:
      *  substring is Pure's by default; register S130). */
-    private static com.legend.testdoor.ExecuteOptions options(com.legend.compat.HarnessDoor door) {
+    private static com.legend.testdoor.ExecuteOptions options(com.legend.compat.HarnessDoor door,
+            com.legend.testplan.PlanningOptions.JudgeMode judge) {
         return door.options(com.legend.compat.Harness.PCT_BODIES, new com.legend.compat.RawLedger.Recorder(),
                         com.legend.executionplan.DataStores.none())
                 .withOptions(java.util.Set.of(com.legend.platform.PlanOption.DETERMINISTIC_AS_OF))
-                .withJudgeMode(door.judge(System.getProperty("pct.channelb.judge")));
+                .withJudgeMode(judge);
     }
 
-    private static final com.legend.testdoor.ExecuteOptions OPTIONS = options(DOOR);
+    private static final com.legend.testdoor.ExecuteOptions OPTIONS = options(DOOR,
+            DOOR.judge(System.getProperty("pct.channelb.judge")));
 
     /**
      * G10'S GUARD FOR A TEST BODY (O5's term, the user's ruling of 2026-11-13: "a body planned and run twice answers the

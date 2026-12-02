@@ -127,7 +127,15 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             // (compat.HarnessText -> database.PlanStyle.answers, testplan.EngineTextGates -> database.PlanStyle.answers and
             // -> database.PlanStyle.facet, 1 each: deleted with PlanStyle.answers, the same step)
             Map.entry("compat.HarnessDoor -> compat.EdgeEngineTestText.INSTANCE", 1),
+            // legend-engine's door for a test body built on the product's (L8, 2026-12-02, C30 option A, the user's word):
+            // its body style and its body reader, defined once in compat.EngineProjectAudience
+            Map.entry("compat.HarnessDoor -> compat.EngineProjectAudience.BODY_STYLE", 1),
+            Map.entry("compat.HarnessDoor -> compat.EngineProjectAudience.read", 1),
             Map.entry("compat.HarnessDoor -> testdoor.ExecuteOptions.withSqlTextArm", 1),
+            // the judges a door allows, set by the doors (L8, 2026-12-02, the independent audit's finding 1)
+            Map.entry("compat.HarnessDoor -> testdoor.ExecuteOptions.withJudges", 1),
+            Map.entry("compat.EngineProjectAudience -> testdoor.ExecuteOptions.withJudges", 1),
+            Map.entry("testdoor.ExecuteOptions -> testplan.PlanningOptions.withJudges", 1),
             Map.entry("testdoor.ExecuteOptions -> testplan.PlanningOptions.withSqlTextArm", 1),
             Map.entry("testplan.EngineTextGates -> testplan.PlanningOptions.sqlTextArm", 1),
             Map.entry("compat.HarnessDoor -> database.PlanStyle.PRODUCT", 2),
@@ -151,6 +159,9 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
     private static final Set<String> SYSTEM_MEMBERS = Set.of(
             "com.legend.testplan.PlanningOptions.sqlTextArm", "com.legend.testplan.PlanningOptions.withSqlTextArm",
             "com.legend.testdoor.ExecuteOptions.withSqlTextArm",
+            // the judges a door allows (L8, the audit's finding 1): C26's link "onto the setting's judges"
+            "com.legend.testplan.PlanningOptions.judges", "com.legend.testplan.PlanningOptions.withJudges",
+            "com.legend.testdoor.ExecuteOptions.withJudges",
             "com.legend.testplan.PlanningOptions.catalogPreloaded",
             "com.legend.testplan.PlanningOptions.withCatalogPreloaded",
             "com.legend.testplan.JudgePlans.shapeOf", "com.legend.testplan.EngineTextPlanning.shapeOf");

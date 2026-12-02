@@ -39,8 +39,9 @@ class DoorParityCorpusTest {
     static List<DoorParity.Result> measure() throws IOException {
         MinimalCorpus corpus = new MinimalCorpus();
         // the door's planning parts for the corpus, from the one definition of the doors (L8, 2026-12-02: its style and
-        // its SQL-text arm), at the corpus's default door unless the lane names another
-        com.legend.testdoor.ExecuteOptions door = com.legend.compat.HarnessDoor.current(com.legend.compat.Harness.CORPUS)
+        // its SQL-text arm), at the corpus's default door always: its pins are that door's (the independent audit of L8,
+        // finding 5: whatever door a lane names)
+        com.legend.testdoor.ExecuteOptions door = com.legend.compat.Harness.CORPUS.byDefault()
                 .dressed(options(), com.legend.compat.Harness.CORPUS);
         com.legend.testdoor.ExecuteOptions product = options();
         List<DoorParity.Result> out = new ArrayList<>();

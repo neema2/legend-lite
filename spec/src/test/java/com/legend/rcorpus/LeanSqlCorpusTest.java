@@ -133,8 +133,9 @@ class LeanSqlCorpusTest {
         // suite and CI runs it through the edge; on the product's ~300 bodies were refused by name and left the metric.
         // The product's own leanness is core's baseline (LeanSqlBaseline, the product's style)
         // the door's planning parts for the corpus (L8, 2026-12-02: its style and its SQL-text arm, from the one
-        // definition of the doors), at the corpus's default door unless the lane names another
-        return com.legend.compat.HarnessDoor.current(com.legend.compat.Harness.CORPUS).dressed(
+        // definition of the doors), at the corpus's default door always: its pins are that door's (the independent
+        // audit of L8, finding 5: whatever door a lane names)
+        return com.legend.compat.Harness.CORPUS.byDefault().dressed(
                 new com.legend.testdoor.ExecuteOptions(com.legend.testexecutionplan.NoEdge.NONE,
                 com.legend.executionplan.DataStores.resources(Corpus.RELATIONAL.getParent().getParent()),
                 java.util.Set.of()).withJudgeMode(mode), com.legend.compat.Harness.CORPUS);

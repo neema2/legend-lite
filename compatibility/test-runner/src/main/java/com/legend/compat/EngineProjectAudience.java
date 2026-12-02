@@ -25,10 +25,14 @@ import com.legend.edge.PureText;
 public enum EngineProjectAudience implements com.legend.test.Audience {
     INSTANCE;
 
-    /** LEGEND-ENGINE'S DOOR FOR A TEST BODY, DEFINED ONCE (the one-edition program's L8, 2026-12-02, census C30; the
-     *  user's word to option A, "Okay"): the plan style a body is planned in. The tests' harness's legend-engine door
-     *  builds on it ({@code compat.HarnessDoor.ENGINE}, which adds its recorder and its referee), so the two are one
-     *  door's, not two written apart. */
+    /** LEGEND-ENGINE'S DOOR FOR A TEST BODY, ITS MEANING DEFINED ONCE (the one-edition program's L8, 2026-12-02, census
+     *  C30; the user's word to option A, "Okay"): the plan style a body is planned in, with {@link #read}, the body's
+     *  reader. The tests' harness's legend-engine door builds on the two (legend-engine's door in
+     *  {@code compat.HarnessDoor}, the tests' harness's doors' one definition). The rest of
+     *  each is its own and differs by what it runs: a project's tests record nothing and hear no appeal
+     *  ({@link ProjectRun}); the harness records the SQL its tests send and hears appeals (its recorder, its referee).
+     *  Each takes a final print off by {@link UpstreamPrints}: a project's tests always, the harness's where the harness
+     *  asks. */
     public static final com.legend.database.PlanStyle BODY_STYLE = PureText.ENGINE_TESTS;
 
     /** A test body as legend-engine's runners read it, before it is planned ({@link UpstreamTestBodies}): legend-engine's
@@ -37,9 +41,13 @@ public enum EngineProjectAudience implements com.legend.test.Audience {
         return UpstreamTestBodies.admitted(typed);
     }
 
+    /** The options a project's test runs with: legend-engine's body style, judged by the host alone -- rule 4 of the
+     *  compatibility program's rules of record, held in the options so that a test runner's own judge cannot replace it
+     *  (the one-edition program's L8, 2026-12-02, census C26: the independent audit's finding 1). */
     @Override
     public com.legend.testdoor.ExecuteOptions options(boolean shared) {
-        return com.legend.testdoor.ExecuteOptions.NONE.withStyle(BODY_STYLE);
+        return com.legend.testdoor.ExecuteOptions.NONE.withStyle(BODY_STYLE)
+                .withJudges(java.util.EnumSet.of(com.legend.testplan.PlanningOptions.JudgeMode.HOST));
     }
 
     @Override

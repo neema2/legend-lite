@@ -21,9 +21,11 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
  * compatibility; A4, ratified by the user 2026-11-19) was held here until then by the test planner asking the run's
  * style who it was ({@code TestPlanner.refuseTheDatabaseJudgeInCompatibility}: a database-judge verdict refused for any
  * style but the product's), and this test planted a style that answered as the product's but was not it to show the
- * refusal bit. The rule is held where a judge is chosen now, the doors' one definition (compatibility's
- * {@code HookRulingTest.theHostIsTheOnlyJudgeAtACompatibilityDoor}); the planner plans the judge it is given, whatever
- * the style, which the same plant shows: under every judge it plans as the product's style plans.
+ * refusal bit. The rule is held where a judge is chosen now: the run's options carry the judges their door allows
+ * ({@code PlanningOptions.judges}), and options asking another are refused by name wherever they are made, below; the
+ * doors' one definition sets them (compatibility's {@code HookRulingTest.theHostIsTheOnlyJudgeAtACompatibilityDoor}).
+ * The planner plans the judge it is given, whatever the style, which the same plant shows: under every judge it plans as
+ * the product's style plans.
  */
 class HostOnlyCompatibilityTest {
 
@@ -99,6 +101,27 @@ class HostOnlyCompatibilityTest {
             assertEquals(plan(PlanStyle.PRODUCT, judge).judge(), plan(PLANTED, judge).judge(),
                     "a style that answers as the product's plans the " + judge + " judge as the product's does");
         }
+    }
+
+    /** A run's options hold the judges their door allows: the host's alone at a compatibility door, so a database judge
+     *  is refused by name however it is asked for, a test runner's own judge included ({@code judgedAs}; the independent
+     *  audit of L8, finding 1). */
+    @Test
+    void theOptionsHoldTheJudgesTheirDoorAllows() {
+        ExecuteOptions hostOnly = ExecuteOptions.NONE.withJudges(java.util.EnumSet.of(PlanningOptions.JudgeMode.HOST));
+        for (PlanningOptions.JudgeMode judge : new PlanningOptions.JudgeMode[] {PlanningOptions.JudgeMode.DATABASE,
+                PlanningOptions.JudgeMode.BOTH}) {
+            for (org.junit.jupiter.api.function.Executable asked : java.util.List.<org.junit.jupiter.api.function.Executable>of(
+                    () -> hostOnly.withJudgeMode(judge),
+                    () -> hostOnly.judgedAs(ExecuteOptions.NONE.withJudgeMode(judge)))) {
+                IllegalArgumentException refused = org.junit.jupiter.api.Assertions.assertThrows(
+                        IllegalArgumentException.class, asked, "a host-only run took the " + judge + " judge");
+                org.junit.jupiter.api.Assertions.assertTrue(refused.getMessage().startsWith("the " + judge
+                        + " judge: this run's door allows [HOST] (the host judge is compatibility's only judge"),
+                        refused.getMessage());
+            }
+        }
+        assertEquals(PlanningOptions.JudgeMode.HOST, hostOnly.withJudgeMode(PlanningOptions.JudgeMode.HOST).judgeMode());
     }
 
     @Test

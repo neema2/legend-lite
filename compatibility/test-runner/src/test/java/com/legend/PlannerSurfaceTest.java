@@ -1189,6 +1189,8 @@ class PlannerSurfaceTest {
             // the harness's SQL-text arm, installed by the doors' one definition (the one-edition program's L8, 2026-12-02,
             // census C09: a facet of the harness's styles until then)
             Map.entry("ExecuteOptions#withSqlTextArm(EngineTestText)", List.of(OPTION)),
+            // the judges a door allows (L8, 2026-12-02, census C26; the independent audit's finding 1)
+            Map.entry("ExecuteOptions#withJudges(Set<PlanningOptions.JudgeMode>)", List.of(OPTION)),
             Map.entry("ExecuteOptions#catalogPreloaded()", List.of()),
             // (ExecuteOptions#withEngineCompat(boolean) gone 2026-11-17, census C1: the rules are the edge hook's)
             Map.entry("ExecuteOptions#recording(Edge, DataStores)", List.of(CALLBACK, DATA_REFERENCE))));

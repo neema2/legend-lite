@@ -376,9 +376,12 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
             Map.entry("ts.scale.timeoutSeconds", 1),
             Map.entry("ts.scale.wideLines", 1));
 
-    /** A door named in a harness's source: the setting's constant, or a switch arm over a door. */
+    /** A door named in a harness's source: the setting's constant, a switch arm over a door (either arrow), a door looked
+     *  up by its word, or the constants imported bare (the independent audit of L8, finding 3: the first cut saw the
+     *  constant and the arrow arm alone). */
     private static final Pattern DOOR_NAMED = Pattern.compile(
-            "HarnessDoor\\.(?:LITE|PURE|ENGINE)\\b|case (?:LITE|PURE|ENGINE|LEGEND_PURE|LEGEND_ENGINE)(?:\\s*,\\s*\\w+)* ->");
+            "HarnessDoor\\.(?:LITE|PURE|ENGINE)\\b|case (?:LITE|PURE|ENGINE|LEGEND_PURE|LEGEND_ENGINE)(?:\\s*,\\s*\\w+)*"
+                    + "\\s*(?:->|:)|HarnessDoor\\.named\\(|import static com\\.legend\\.compat\\.HarnessDoor\\b");
 
     /** Each harness file -> the places it names a door, measured 2026-12-02 (L8, the two axes): the doors defined
      *  once ({@code compat.HarnessDoor}) and the harnesses defined once ({@code compat.Harness}); every harness -- PCT's
@@ -392,14 +395,16 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
             Map.entry("Harness.java", 10),
             // door parity's explicit comparison of legend-pure's door with the product (A10): the door named, its
             // parts asked
-            Map.entry("ChannelB.java", 2),
+            Map.entry("ChannelB.java", 3),   // 2 -> 3 (2026-12-02, the independent audit of L8, finding 6): door parity's
+            // legend-pure options take legend-pure's own judge, never the lane's
             // the lanes that run at one door alone, refused at any other by HarnessDoor.require
             Map.entry("LiteRulesLedger.java", 1),
             Map.entry("Test_LegendLite_Engine_PCT.java", 2),
             // the LITE-PCT ratchet's generator sets lite's own door before channel B is first read
             Map.entry("PctRatchets.java", 1),
             // the tests of the doors: channel A's, and the edge's ties at each edition
-            Map.entry("PctPlanRouteAudienceTest.java", 6),
+            Map.entry("PctPlanRouteAudienceTest.java", 11),   // 6 -> 11 (2026-12-02, the audit of L8, finding 3): its
+            // five lookups of a door by its word, which the first pattern did not see
             Map.entry("UpstreamTiesTest.java", 3),
             // the body router's engine-text programs, run with legend-pure's door's parts for the corpus's harness (L8's
             // C09, 2026-12-02: the SQL-text arm installed by the door, no longer a facet of the harness's style)

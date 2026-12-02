@@ -166,9 +166,10 @@ public final class SqlTextReferee {
                 frameVar, "activities", frameVar.info());
     }
 
-    // (textsDiffer, a failed text as the verdict in lite's own runs, and firstTextDiff, its first-difference sketch:
-    // deleted 2026-12-02, the one-edition program's L8, census C09 -- the arm runs only where the harness's door installs
-    // it, where a failed text is appealed, so no run took the two texts as the verdict)
+    // (textsDiffer, a failed text as the verdict where the appeal gate said no, and firstTextDiff, its first-difference
+    // sketch: deleted 2026-12-02, the one-edition program's L8, census C09 -- the arm runs only where the doors' one
+    // definition installs it, where a failed text is appealed; the gate's "no" was reached by door parity's observer
+    // alone, a measurement, SqlTextVerdicts says how)
 
     /** The SQL-text referee's failure, in its own words (B3's: no record in the product's catalog). Moved here from
      *  {@code Verdicts} when the database judge's last planned sentence went and the edge was its one caller (the final

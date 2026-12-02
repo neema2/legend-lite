@@ -338,10 +338,13 @@ final class SqlTextVerdicts {
     }
 
     // (appeals(ExecEnv), whether a failed text could be appealed, asked of the run's style by identity -- the edge's
-    // styles and the harness's -- with lite's own runs taking the two texts as the verdict: deleted 2026-12-02, the
-    // one-edition program's L8, census C09. This arm runs only where the tests' harness installed it, and the harness
-    // installs it only at a compatibility door (compat.HarnessDoor, for a harness whose tests assert legend-engine's SQL
-    // text), so a failed text is always appealed where it runs; no lite run judges legend-engine's text)
+    // styles and the harness's -- with any other style taking the two texts as the verdict: deleted 2026-12-02, the
+    // one-edition program's L8, census C09. The other branch was reached by one measurement alone, door parity's
+    // observer, which wrapped a harness style and so failed the identity check (the independent audit of L8, finding 2;
+    // seven of the H2 lane's attributions moved with it). This arm runs only where it is installed, and in main code the
+    // doors' one definition alone installs it, at a compatibility door for a harness whose tests assert legend-engine's
+    // SQL text (SystemArchitectureTest.aDoorsPartsAreInstalledByTheDoorsAlone), so a failed text is appealed wherever it
+    // runs)
 
     /**
      * OUR text -- the arm's actual side (the producer, the exec read, the plan navigation, the strip) read as the

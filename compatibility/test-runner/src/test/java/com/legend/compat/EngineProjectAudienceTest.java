@@ -47,6 +47,12 @@ class EngineProjectAudienceTest {
         // the one-edition program's L8 (2026-12-02, census C26; the test planner asked the style until then)
         org.junit.jupiter.api.Assertions.assertEquals(com.legend.testplan.PlanningOptions.JudgeMode.HOST,
                 audience.options(false).judgeMode());
+        // and a test runner's own judge cannot replace it (PureTestRunner judges an audience's options by its own,
+        // judgedAs): the options hold the judges the door allows (the independent audit of L8, finding 1)
+        IllegalArgumentException refused = org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+                () -> audience.options(false).judgedAs(com.legend.testdoor.ExecuteOptions.NONE.withJudgeMode(
+                        com.legend.testplan.PlanningOptions.JudgeMode.BOTH)));
+        assertTrue(refused.getMessage().contains("the host judge is compatibility's only judge"), refused.getMessage());
         org.junit.jupiter.api.Assertions.assertNull(audience.options(false).planning().sqlTextArm(),
                 "a legend-engine project's tests judge no engine text: only the tests' harness's door installs the arm");
         org.junit.jupiter.api.Assertions.assertSame(ProjectRun.INSTANCE, audience.edgeRun());

@@ -122,9 +122,10 @@ class HookRulingTest {
      *  host is allowed to compare"; A4, ratified by the user the same day). Until the one-edition program's L8
      *  (2026-12-02, census C26: its link to the audience) the test planner held it by asking the run's style who it
      *  was; the doors' one definition holds it now: a door whose options record the compatibility edge judges by the
-     *  host alone and refuses another judge by name, and lite's own door plans any. In main code no other class names a
-     *  judge but the host's (SystemArchitectureTest's planner entries: JudgeMode's BOTH and valueOf reached from the
-     *  door definition alone). */
+     *  host alone -- its {@code judge} refuses another by name, and the options it makes carry the judges it allows, so
+     *  options asking another are refused wherever they are made, a test runner's own judge included (the independent
+     *  audit of L8, finding 1: until the options carried them, a runner's judgedAs replaced the door's judge unchecked) --
+     *  and lite's own door plans any. */
     @Test
     void theHostIsTheOnlyJudgeAtACompatibilityDoor() {
         for (com.legend.compat.HarnessDoor door : com.legend.compat.HarnessDoor.values()) {
@@ -147,6 +148,21 @@ class HookRulingTest {
             if (compatibility) {
                 assertEquals(com.legend.testplan.PlanningOptions.JudgeMode.HOST, door.judge(null),
                         door.value() + "'s door's own judge");
+                // and the options the door makes refuse any other, however the judge is asked for afterwards -- a test
+                // runner's own judge included (judgedAs; the independent audit of L8, finding 1)
+                for (com.legend.compat.Harness harness : com.legend.compat.Harness.values()) {
+                    com.legend.testdoor.ExecuteOptions options = door.dressed(com.legend.testdoor.ExecuteOptions.NONE,
+                            harness);
+                    for (com.legend.testplan.PlanningOptions.JudgeMode judge : java.util.List.of(
+                            com.legend.testplan.PlanningOptions.JudgeMode.DATABASE,
+                            com.legend.testplan.PlanningOptions.JudgeMode.BOTH)) {
+                        IllegalArgumentException refused = assertThrows(IllegalArgumentException.class,
+                                () -> options.withJudgeMode(judge), door.value() + "'s options took the " + judge
+                                        + " judge for " + harness);
+                        assertTrue(refused.getMessage().contains("the host judge is compatibility's only judge"),
+                                refused.getMessage());
+                    }
+                }
             }
         }
     }

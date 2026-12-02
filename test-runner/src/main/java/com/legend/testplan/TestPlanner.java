@@ -67,12 +67,12 @@ public final class TestPlanner {
     // that host is allowed to compare"; A4 of the compatibility program, stage A ratified by the user 2026-11-19). Until
     // 2026-12-02 this planner held it by asking the run's style who it was (refuseTheDatabaseJudgeInCompatibility: any
     // style but the product's refused a DATABASE or BOTH judge). The one-edition program's L8 (census C26, its link to the
-    // audience) moved it to where a judge is chosen: the doors' one definition (compat.HarnessDoor: a compatibility door
-    // allows the host's judge alone and refuses another by name), the only main code that names a judge but the host's
-    // (SystemArchitectureTest's planner entries: JudgeMode's BOTH and valueOf reached from it alone), and a legend-engine
-    // project's own tests, judged by the host (compat.EngineProjectAudience). The rule's guards are compatibility's
-    // (HookRulingTest.theHostIsTheOnlyJudgeAtACompatibilityDoor, EngineProjectAudienceTest); this planner plans the
-    // judge it is given, whatever the style (HostOnlyCompatibilityTest).
+    // audience) moved it onto the run's options: they carry the judges their door allows (PlanningOptions.judges, set by
+    // the door that makes them -- compat.HarnessDoor, compat.EngineProjectAudience -- the host's alone at a compatibility
+    // door), and options asking another are refused by name wherever they are made, a test runner's own judge included
+    // (the independent audit of L8, finding 1). The rule's guards: HostOnlyCompatibilityTest (the options), compatibility's
+    // HookRulingTest.theHostIsTheOnlyJudgeAtACompatibilityDoor and EngineProjectAudienceTest (the doors); this planner
+    // plans the judge it is given, whatever the style.
 
     /** {@code typed} with each unread let the statement it binds: it runs at its turn, on every road. */
     private static TypedQuery withUnreadLets(TypedQuery typed) {

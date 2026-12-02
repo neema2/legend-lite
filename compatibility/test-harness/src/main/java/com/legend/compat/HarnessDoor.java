@@ -189,62 +189,51 @@ public enum HarnessDoor {
                 : com.legend.testdoor.ExecuteOptions.NONE, harness);
     }
 
-    /** {@code options} with this door's planning parts for {@code harness}: its style ({@link #style}) and, at a
-     *  compatibility door for a harness whose tests assert legend-engine's SQL text, the harness's arm that judges such
-     *  an assert ({@code EdgeEngineTestText}; census C09, L8, 2026-12-02: until then a facet of the harness's styles,
-     *  asked of the style by {@code PlanStyle.answers}); none otherwise. Lite's door installs none: where the arm runs a
-     *  failed text is appealed, and no lite run judges legend-engine's text. A measure that plans a harness's bodies
-     *  with options of its own takes the door's parts here. */
+    /** {@code options} with this door's planning parts for {@code harness}: its style ({@link #style}); at a compatibility
+     *  door for a harness whose tests assert legend-engine's SQL text, the harness's arm that judges such an assert
+     *  ({@code EdgeEngineTestText}; census C09, L8, 2026-12-02: until then a facet of the harness's styles, asked of the
+     *  style by {@code PlanStyle.answers}), none otherwise -- lite's door installs none: where the arm runs a failed text
+     *  is appealed, and no lite run judges legend-engine's text; and the judges this door allows, so options asking any
+     *  other are refused by name wherever they are made, a test runner's own judge included (rule 4 of the compatibility
+     *  program's rules of record at a compatibility door: census C26's link "onto the setting's judges", L8; until then
+     *  the test planner asked the run's style whether it was the product's). Refused by name here where {@code options}'
+     *  judge is not one of them. A measure that plans a harness's bodies with options of its own takes the door's parts
+     *  here. */
     public com.legend.testdoor.ExecuteOptions dressed(com.legend.testdoor.ExecuteOptions options, Harness harness) {
         return options.withStyle(style(harness))
-                .withSqlTextArm(compatibility && harness.assertsUpstreamsSqlText() ? EdgeEngineTestText.INSTANCE : null);
+                .withSqlTextArm(compatibility && harness.assertsUpstreamsSqlText() ? EdgeEngineTestText.INSTANCE : null)
+                .withJudges(judges);
     }
 
     /** The audience of one test of {@code harness} at this door, for the Pure test runner, which asks for one per test
      *  (census C30, the one-edition program's L8, 2026-12-02; the user's word to option A, "Okay"): this door's options for
      *  the harness ({@link #options}), its run hook ({@link #run}) and its body reader ({@link #admittedBody}), built here
-     *  where the door is defined. The harness hands in its own per-test machinery alone: {@code recorderFor} makes the
-     *  recorder the test's options record into, given whether the test runs on its package's shared session, and
-     *  {@code refereeFor} the referee that decides an appeal from that recorder. Until L8 the corpus wrote this audience
-     *  itself, in its tests' code, where the hooks' closed list could not see it. */
+     *  where the door is defined. The harness hands in its own per-test machinery alone, and keeps it: {@code recorderFor}
+     *  makes the recorder the test's options record into, given whether the test runs on its package's shared session
+     *  (and the referee over it, which the harness keeps), and {@code referee} reads the referee that decides the test's
+     *  appeals (the runner asks for the options before the run hook). Until L8 the corpus wrote this audience itself, in
+     *  its tests' code, where the hooks' closed list could not see it. */
     public com.legend.test.Audience audience(Harness harness,
             java.util.function.Function<Boolean, RawLedger.Recorder> recorderFor,
-            java.util.function.Function<RawLedger.Recorder, SqlReplayReferee> refereeFor,
-            com.legend.executionplan.DataStores stores) {
-        return new HarnessAudience(this, harness, recorderFor, refereeFor, stores);
+            java.util.function.Supplier<SqlReplayReferee> referee, com.legend.executionplan.DataStores stores) {
+        return new HarnessAudience(this, harness, recorderFor, referee, stores);
     }
 
-    /** One test's audience at a door: its recorder and referee made when the runner asks for its options (the runner
-     *  asks for them before the run hook), the run hook deciding by that referee. */
-    private static final class HarnessAudience implements com.legend.test.Audience {
-        private final HarnessDoor door;
-        private final Harness harness;
-        private final java.util.function.Function<Boolean, RawLedger.Recorder> recorderFor;
-        private final java.util.function.Function<RawLedger.Recorder, SqlReplayReferee> refereeFor;
-        private final com.legend.executionplan.DataStores stores;
-        private @Nullable SqlReplayReferee referee;
-
-        HarnessAudience(HarnessDoor door, Harness harness,
-                java.util.function.Function<Boolean, RawLedger.Recorder> recorderFor,
-                java.util.function.Function<RawLedger.Recorder, SqlReplayReferee> refereeFor,
-                com.legend.executionplan.DataStores stores) {
-            this.door = door;
-            this.harness = harness;
-            this.recorderFor = recorderFor;
-            this.refereeFor = refereeFor;
-            this.stores = stores;
-        }
+    /** One test's audience at a door: the harness's recorder in the door's options, the door's run hook deciding by the
+     *  harness's referee. It holds no state of its own: the harness keeps its per-test machinery. */
+    private record HarnessAudience(HarnessDoor door, Harness harness,
+            java.util.function.Function<Boolean, RawLedger.Recorder> recorderFor,
+            java.util.function.Supplier<SqlReplayReferee> referee, com.legend.executionplan.DataStores stores)
+            implements com.legend.test.Audience {
 
         @Override
         public com.legend.testdoor.ExecuteOptions options(boolean shared) {
-            RawLedger.Recorder recorder = recorderFor.apply(shared);
-            referee = refereeFor.apply(recorder);
-            return door.options(harness, recorder, stores);
+            return door.options(harness, recorderFor.apply(shared), stores);
         }
 
         @Override
         public com.legend.testexec.EdgeRun edgeRun() {
-            return door.run(referee);
+            return door.run(referee.get());
         }
 
         @Override

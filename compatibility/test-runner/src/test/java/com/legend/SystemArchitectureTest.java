@@ -426,13 +426,18 @@ class SystemArchitectureTest {
             // the harness's SQL-text arm in the options (the one-edition program's L8, 2026-12-02, census C09: the door
             // definition installs it through ExecuteOptions#withSqlTextArm; a facet of the harness's styles until then)
             "testplan.PlanningOptions#withSqlTextArm(com.legend.testplan.EngineTestText)", "com.legend.testdoor.ExecuteOptions",
+            // the judges a door allows in the options (L8, 2026-12-02, census C26's link "onto the setting's judges"; the
+            // independent audit's finding 1): set by the doors through ExecuteOptions#withJudges
+            "testplan.PlanningOptions#withJudges(java.util.Set)", "com.legend.testdoor.ExecuteOptions",
             // the options over the preloaded catalog (2026-12-01, the corpus's preload): the switch, and its reader
             "testplan.PlanningOptions#withCatalogPreloaded()", "com.legend.testdoor.ExecuteOptions",
             "testplan.PlanningOptions#catalogPreloaded()", "com.legend.testdoor.ExecuteOptions",
             // the doors' definition (the one-edition program's L8, 2026-12-02): a door's judges are its parts -- the
             // host's at a compatibility door, any at lite's own, BOTH its default there -- read where the doors are
             // defined once, compat.HarnessDoor (until then by PCT's and the corpus's tests, outside these jars)
-            "testplan.PlanningOptions$JudgeMode#HOST", "com.legend.testdoor.ExecuteOptions com.legend.compat.HarnessDoor",
+            // + a legend-engine project's own tests' door, which allows the host's judge alone (L8, the audit's finding 1)
+            "testplan.PlanningOptions$JudgeMode#HOST",
+            "com.legend.testdoor.ExecuteOptions com.legend.compat.HarnessDoor com.legend.compat.EngineProjectAudience",
             "testplan.PlanningOptions$JudgeMode#BOTH", "com.legend.compat.HarnessDoor",
             "testplan.PlanningOptions$JudgeMode#valueOf(java.lang.String)", "com.legend.compat.HarnessDoor",
             // the core's caller (com.legend.Compiler) is the core's row
@@ -898,6 +903,29 @@ class SystemArchitectureTest {
             // helper reach first in B": the JSON is printed in Java at the edge from the query's typed rows and walked
             // there by a closed list of steps, edge.JsonWalk; a shrink; carried here by the merge of step 9 into part B,
             // 2026-12-01)
+
+    /** A DOOR'S PARTS IN A RUN'S OPTIONS ARE INSTALLED BY THE DOORS ALONE (the one-edition program's L8, 2026-12-02; the
+     *  independent audit's findings 1 and 2): the SQL-text arm (census C09) -- where it runs a failed text is appealed,
+     *  which holds only if a compatibility door installs it -- and the judges a door allows (C26: rule 4, the host judge
+     *  compatibility's only judge). In main code each is set by the doors' one definition (compat.HarnessDoor) and, for
+     *  the judges, by a legend-engine project's own tests' door (compat.EngineProjectAudience); test code that plans a
+     *  harness's bodies with options of its own takes them from the door (HarnessDoor.dressed). */
+    @Test
+    void aDoorsPartsAreInstalledByTheDoorsAlone() {
+        java.util.Map<String, java.util.Set<String>> callers = new java.util.TreeMap<>();
+        for (com.tngtech.archunit.core.domain.JavaClass c : CORE_AND_EDGE_CLASSES) {
+            for (com.tngtech.archunit.core.domain.JavaMethodCall call : c.getMethodCallsFromSelf()) {
+                if (call.getTargetOwner().getName().equals("com.legend.testdoor.ExecuteOptions")
+                        && (call.getName().equals("withSqlTextArm") || call.getName().equals("withJudges"))) {
+                    callers.computeIfAbsent(call.getName(), k -> new java.util.TreeSet<>()).add(topLevel(c));
+                }
+            }
+        }
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.Map.of(
+                "withSqlTextArm", java.util.Set.of("com.legend.compat.HarnessDoor"),
+                "withJudges", java.util.Set.of("com.legend.compat.EngineProjectAudience", "com.legend.compat.HarnessDoor")),
+                callers, "a door's parts in a run's options set outside the doors");
+    }
 
     @Test
     void theEdgesSqlWritersAreEachNamedWithTheirKind() {
