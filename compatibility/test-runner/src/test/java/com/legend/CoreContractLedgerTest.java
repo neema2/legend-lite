@@ -82,7 +82,8 @@ class CoreContractLedgerTest {
      *  CrossTypeRule#AS_WRITTEN; it reaches SpecCompiler#unchecked alone, a door hands an edition and never a setting. 
      *  1,360 -> 1,362 (2026-12-02, the one-edition program's L8, the doors defined once): compatibility's door
      *  definition (compat.HarnessDoor) reaches two of the core's members that PCT's and the corpus's tests reached
-     *  before (outside these jars) -- a move of the reach into the one place the doors are defined, not a new use */
+     *  before (outside these jars) -- a move of the reach into the one place the doors are defined, not a new use; a rise
+     *  of a shrink-only pin, moved on the user's word (2026-12-02: "Contract is okay to bump up") */
     static final int CONTRACT_MEMBERS = 1362;
 
     /** Count 5's public face: the core's test-only units the test runner and compatibility call directly. Measured
