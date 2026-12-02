@@ -48,7 +48,7 @@ class EditionRowsTest {
     }
 
     @Test
-    @DisplayName("every \\"as the database\\" function legend-engine's rows name has Pure's own function to stand for"
+    @DisplayName("every 'as the database' function legend-engine's rows name has Pure's own function to stand for"
             + " outside a store query")
     void everyAsTheDatabaseFunctionHasPuresOwn() {
         for (var e : new EngineEditionRows().calledFunctions().entrySet()) {
