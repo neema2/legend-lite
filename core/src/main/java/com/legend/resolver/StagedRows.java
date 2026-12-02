@@ -130,7 +130,10 @@ public final class StagedRows {
     public static void refuseLetsTheWritesChange(java.util.List<com.legend.compiler.spec.typed.TypedSpec> body,
             com.legend.compiler.spec.SpecCompiler specs) {
         java.util.Map<String, PlainLet> lets = new java.util.HashMap<>();
-        java.util.List<Touched> writes = new java.util.ArrayList<>();
+        // the statements that WRITE, in order (most bodies have none); each let remembers how many of them it has
+        // been held against, so a let and a write are compared once, at the let's first read after the write (until
+        // 2026-11-29 every read of a let asked every statement between the let and the read, written or not)
+        java.util.List<Write> writes = new java.util.ArrayList<>();
         java.util.Map<com.legend.model.FunctionId, Boolean> memo = new java.util.HashMap<>();
         for (int j = 0; j < body.size(); j++) {
             com.legend.compiler.spec.typed.TypedSpec stmt = body.get(j);
@@ -141,9 +144,9 @@ public final class StagedRows {
                             + " its value: a let's value is computed where the let is read, if it is read at all, so"
                             + " its write would run there or never; write it as a statement of its own");
                 }
-                lets.put(let.name(), new PlainLet(j, touched(let.value(), specs, new java.util.HashMap<>(), false),
-                        com.legend.compiler.spec.typed.FreeVars.of(let.value())));
-                writes.add(Touched.NONE);
+                // (the writes before the let are none of its concern: held against them from the start)
+                lets.put(let.name(), new PlainLet(touched(let.value(), specs, new java.util.HashMap<>(), false),
+                        com.legend.compiler.spec.typed.FreeVars.of(let.value()), writes.size()));
                 continue;
             }
             // a read site: each let it reads, and the lets their values read, computed here
@@ -156,8 +159,9 @@ public final class StagedRows {
                 if (read == null || !seen.add(name)) {
                     continue;
                 }
-                for (int k = read.at() + 1; k < j; k++) {
-                    if (writes.get(k).meets(read.reads())) {
+                for (int w = read.held(); w < writes.size(); w++) {
+                    int k = writes.get(w).at();
+                    if (writes.get(w).touched().meets(read.reads())) {
                         throw new com.legend.error.NotImplementedException("the let '" + name + "' reads rows the"
                                 + " write at statement " + (k + 1) + " changes, and statement " + (j + 1) + " reads it"
                                 + " after that write: a let's value is computed where the let is read, so it would"
@@ -165,16 +169,28 @@ public final class StagedRows {
                                 + "->meta::legend::lite::stage()) for the rows as they were at the let");
                     }
                 }
+                if (read.held() < writes.size()) {
+                    lets.put(name, read.heldAgainst(writes.size()));
+                }
                 work.addAll(read.uses());
             }
-            writes.add(com.legend.compiler.spec.StatementEffects.writesStore(stmt, specs, memo)
-                    ? touched(stmt, specs, new java.util.HashMap<>(), true) : Touched.NONE);
+            if (com.legend.compiler.spec.StatementEffects.writesStore(stmt, specs, memo)) {
+                writes.add(new Write(j, touched(stmt, specs, new java.util.HashMap<>(), true)));
+            }
         }
     }
 
-    /** A let whose value is inlined where it is read: its statement's place, the tables its value reads, and the
-     *  variables its value reads (the lets before it). */
-    private record PlainLet(int at, Touched reads, Set<String> uses) {
+    /** A statement that writes: its place, and the tables it writes. */
+    private record Write(int at, Touched touched) {
+    }
+
+    /** A let whose value is inlined where it is read: the tables its value reads, the variables its value reads
+     *  (the lets before it), and how many of the program's writes so far it has been held against (those before
+     *  it, at first). */
+    private record PlainLet(Touched reads, Set<String> uses, int held) {
+        PlainLet heldAgainst(int writes) {
+            return new PlainLet(reads, uses, writes);
+        }
     }
 
     /** The tables a term reads ({@code writes} false) or writes ({@code writes} true), each {@code store.table};

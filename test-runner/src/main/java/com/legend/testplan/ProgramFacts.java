@@ -58,10 +58,11 @@ public record ProgramFacts(boolean effects, boolean seedsInlineCsv, boolean verd
             // the ONE reader of runtime shapes: inline CSV test data anywhere
             // in the statement (a from(), an execute's runtime argument, a
             // let-bound connection copy) is a bound-context fact; values the
-            // statement names chase its preceding lets
+            // statement names chase its preceding lets. Asked alone (2026-11-29:
+            // a whole context was read for it, ten walks of the statement)
             seeds |= !com.legend.compiler.spec.typed.ExecutionContext.reader()
                     .bind(v -> com.legend.compiler.spec.typed.Lets.bound(v, preceding))
-                    .read(java.util.Optional.empty(), s).csvSetups().isEmpty();
+                    .csvSetups(s).isEmpty();
             verdicts |= verdict;
         }
         return new ProgramFacts(effects, seeds, verdicts, stores, shape.toString());

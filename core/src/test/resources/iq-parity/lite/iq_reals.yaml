@@ -56,6 +56,12 @@ tests:
     sql: "SELECT ROUND(CAST(COUNT(id) AS FLOAT) * 100 / COUNT(*), 2) AS a, ROUND(CAST(SUM(sm) AS DOUBLE) / COUNT(sm), 1) AS b FROM t"
     profile: iq17-default
   # under IQ's engine a statement reads one clock (D-T13 is SQL Anywhere's front end's)
+  # TO DO ON 2026-12-31 (noted 2026-12-02, the corpus catalog preload's PR, #146; the user's word): this case's answer
+  # depends on the day it runs. Its b counts the rows whose ts is on or before today's date, DATEDIFF(DAY, ts, GETDATE())
+  # >= 0: the live IQ answered 5, every dated row but id 6 ('2026-12-31 23:59:59.5'). From 2026-12-31 row 6 counts too,
+  # b is 6 and stays 6, and both IQ lanes fail on this run (expected 5, got 6). Then change iq-answers.jsonl's row for
+  # lite/iq_reals/two_clock_readings_under_iqs_engine from ["7","7","5"] to ["7","7","6"] by hand (the SQL is unchanged,
+  # so its sqlSha stands; the live IQ is no longer reachable), as the_clock_moved_forward's was (corpus_gaps.yaml)
   - id: two_clock_readings_under_iqs_engine
     sql: "SELECT COUNT(*) AS n, SUM(CASE WHEN GETDATE() = NOW() THEN 1 ELSE 0 END) AS a, SUM(CASE WHEN DATEDIFF(DAY, ts, GETDATE()) >= 0 AND GETDATE() >= CURRENT TIMESTAMP THEN 1 ELSE 0 END) AS b FROM t"
     profile: iq17-default

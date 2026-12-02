@@ -200,7 +200,7 @@ public final class BodyDriver {
         /** The same environment over the process's CATALOG ({@link #systemTarget}) for a whole SYSTEM-ROUTED body
          *  ({@code route}), written in the catalog's dialect ({@link #withTarget}). */
         ExecEnv onCatalogBody(com.legend.planner.SystemRoutes.Route route) {
-            return withTarget(systemTarget(ctx(), route));
+            return withTarget(systemTarget(ctx(), route, options().catalogPreloaded()));
         }
 
         /** Whether this environment's statements run on the graph's system database. */
@@ -627,13 +627,14 @@ public final class BodyDriver {
         if (route == null) {
             return env;
         }
-        return env.withTarget(systemTarget(env.ctx(), route));
+        return env.withTarget(systemTarget(env.ctx(), route, env.options().catalogPreloaded()));
     }
 
-    /** The target naming the process's catalog of {@code route}'s engine. */
+    /** The target naming the process's catalog of {@code route}'s engine: the corpus's preloaded one, named for the
+     *  model, where the options say the body is planned over the preload ({@code preloaded}, 2026-12-01). */
     static com.legend.executionplan.ExecutionPlan.Target systemTarget(ModelContext ctx,
-            com.legend.planner.SystemRoutes.Route route) {
-        return com.legend.planner.SystemCatalog.target(ctx, route.engine());
+            com.legend.planner.SystemRoutes.Route route, boolean preloaded) {
+        return com.legend.planner.SystemCatalog.target(ctx, route.engine(), preloaded);
     }
 
     /** The system store's route for a body the class rule found system-routed ({@code BodyClass.systemRouted}):

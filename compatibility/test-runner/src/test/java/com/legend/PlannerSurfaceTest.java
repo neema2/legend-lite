@@ -1159,6 +1159,9 @@ class PlannerSurfaceTest {
             // whether a body's statements carry effects (2026-11-30, step 9's S9: Compiler#hasStatementEffects moved to
             // the test door, the test planner's ProgramFacts.statementEffects): its kinds as the Compiler row's were
             Map.entry("TestExecution#statementEffects(ValueSpecification, ModelContext)", List.of(LAMBDA, MODEL)),
+            // the corpus's catalog preload (2026-12-01, docs/records/corpus-catalog-preload-2026-12-01.md): the catalog
+            // named for a compiled model, made once with its rows for the runtime's engine; takes no query
+            Map.entry("TestExecution#preloadCatalog(ModelContext, String)", List.of(MODEL, NAME)),
             Map.entry("TestExecution#runProgram(TypedQuery, String, SessionSource, AssertListener, EdgeRun,"
                     + " ExecuteOptions)", List.of(LAMBDA, NAME, SESSION, CALLBACK, CALLBACK, OPTION)),
             Map.entry("TestExecution#runProgram(TypedQuery, String, SessionSource, AssertListener, EdgeRun,"
@@ -1181,6 +1184,9 @@ class PlannerSurfaceTest {
             Map.entry("ExecuteOptions#withFeatures(Set<Feature>)", List.of(OPTION)),
             Map.entry("ExecuteOptions#withStyle(PlanStyle)", List.of(OPTION)),
             Map.entry("ExecuteOptions#withOptions(Set<PlanOption>)", List.of(OPTION)),
+            // the options over the preloaded catalog (2026-12-01, the corpus's preload): the switch, and its reader
+            Map.entry("ExecuteOptions#withCatalogPreloaded()", List.of()),
+            Map.entry("ExecuteOptions#catalogPreloaded()", List.of()),
             // (ExecuteOptions#withEngineCompat(boolean) gone 2026-11-17, census C1: the rules are the edge hook's)
             Map.entry("ExecuteOptions#recording(Edge, DataStores)", List.of(CALLBACK, DATA_REFERENCE))));
 

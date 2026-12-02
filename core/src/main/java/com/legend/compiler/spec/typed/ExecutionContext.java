@@ -317,5 +317,11 @@ public record ExecutionContext(Optional<TypedPackageableRef> mapping,
             return new ContextReading(overloads, bind, canon, dbOfCopy).read(mapping, runtimeArg);
         }
 
+        /** The inline CSV test data {@code runtimeArg} carries: what {@link #read} answers as its context's
+         *  {@code csvSetups}, read alone. */
+        public List<CsvSetup> csvSetups(TypedSpec runtimeArg) {
+            return new ContextReading(overloads, bind, canon, dbOfCopy).csvSetups(runtimeArg);
+        }
+
     }
 }

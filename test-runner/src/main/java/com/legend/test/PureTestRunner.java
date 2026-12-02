@@ -143,6 +143,12 @@ public final class PureTestRunner implements AutoCloseable {
 
     private final ExecuteOptions judging;
 
+    /** {@code options} as this runner's bodies are planned: over the preloaded catalog where the run's options say so
+     *  ({@code judging}: the corpus's, 2026-12-01, {@code TestExecution.preloadCatalog}). */
+    private ExecuteOptions overCatalog(ExecuteOptions options) {
+        return judging.catalogPreloaded() ? options.withCatalogPreloaded() : options;
+    }
+
     /** The setups the platform derived as INERT (no statement effects) and
      *  so never ran — a caller pins the count: an effect analysis that wrongly
      *  reads a seeding setup as inert would silently unseed its package. */
@@ -281,6 +287,7 @@ public final class PureTestRunner implements AutoCloseable {
         // the platform's facts about the program decide the session: a test
         // that seeds inline CSV data gets a private workspace
         ValueSpecification resolved;
+        com.legend.TypedQuery admitted;
         com.legend.testexecutionplan.BodyFacts facts;
         try {
             resolved = Compiler.resolveQuery(List.copyOf(body), t.imports(), ctx);
@@ -290,8 +297,11 @@ public final class PureTestRunner implements AutoCloseable {
         try {
             // the body's facts as the test planner states them, data: the record its plan carries (C5-J item 2,
             // 2026-11-15: until then the planner's ProgramFacts, read here)
-            // (the body as the observer's audience reads it: B3 step 2, 2026-11-24, the edge's test-body door)
-            facts = TestExecution.facts(audience.admitted(Compiler.queryResolved(ctx, resolved)));
+            // (the body as the observer's audience reads it: B3 step 2, 2026-11-24, the edge's test-body door) -- typed
+            // and admitted ONCE, its facts and its plan both read off it (2026-12-01: each was typed and admitted again,
+            // and a compatibility door's admission reads through the body's helpers, B8: about half the corpus's time)
+            admitted = audience.admitted(Compiler.queryResolved(ctx, resolved));
+            facts = TestExecution.facts(admitted);
         } catch (RuntimeException e) {
             if (System.getenv("LEGEND_LITE_STACKS") != null) {
                 e.printStackTrace();   // the typing phase, under the same flag as execution
@@ -302,7 +312,7 @@ public final class PureTestRunner implements AutoCloseable {
         boolean shared = !facts.seedsInlineCsv();
         observer.privateWorkspace(!shared);
         com.legend.exec.Sessions.Session conn = shared ? java.util.Objects.requireNonNull(sessionConn, "session") : sessions.open();
-        ExecuteOptions options = audience.options(shared).judgedAs(judging);
+        ExecuteOptions options = overCatalog(audience.options(shared).judgedAs(judging));
         com.legend.testexec.EdgeRun referee = audience.edgeRun();
         try {
             // a setup that fails FAILS every test depending on it: the engine's
@@ -314,7 +324,7 @@ public final class PureTestRunner implements AutoCloseable {
                 return new Result(t.fqn(), Status.FAIL, List.of(),
                         "setup failed: " + String.join("; ", setupFailures));
             }
-            return judge(t, resolved, facts, conn, options, referee, audience);
+            return judge(t, admitted, facts, conn, options, referee, audience);
         } finally {
             observer.privateWorkspace(false);
             observer.bodyFinished(t, shared, options);
@@ -328,7 +338,7 @@ public final class PureTestRunner implements AutoCloseable {
         }
     }
 
-    private Result judge(PureTests.TestCase t, ValueSpecification resolved,
+    private Result judge(PureTests.TestCase t, com.legend.TypedQuery admitted,
             com.legend.testexecutionplan.BodyFacts facts,
             com.legend.exec.Sessions.Session conn, ExecuteOptions options, com.legend.testexec.EdgeRun referee,
             Audience audience) {
@@ -352,8 +362,7 @@ public final class PureTestRunner implements AutoCloseable {
                 // verdicts measured unmoved without one, census M9)
                 // (the audience's reads before the body, B3 step 2b: deleted 2026-11-28 with the print rule -- a
                 // printed side is fetched by the body's own statement and printed where the judge is handed it)
-                planned = TestExecution.planBody(audience.admitted(Compiler.queryResolved(ctx, resolved)),
-                        runtimeFqn, options);
+                planned = TestExecution.planBody(admitted, runtimeFqn, options);
                 TestExecution.runBody(planned, conn,
                         new AssertListener() {
                             @Override

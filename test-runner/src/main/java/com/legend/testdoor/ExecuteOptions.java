@@ -76,6 +76,18 @@ public record ExecuteOptions(PlanningOptions planning, com.legend.executionplan.
         return new ExecuteOptions(planning.withStyle(style), stores);
     }
 
+    /** These options over the corpus's PRELOADED catalog (2026-12-01; {@code TestExecution.preloadCatalog}): the body
+     *  names the catalog named for its model and places no registration of the model's rows. Nothing is trusted: where
+     *  no preload made that catalog, or the process's catalog is another, exec refuses the run by the catalog's name. */
+    public ExecuteOptions withCatalogPreloaded() {
+        return new ExecuteOptions(planning.withCatalogPreloaded(), stores);
+    }
+
+    /** Whether these options plan a body over the preloaded catalog ({@link #withCatalogPreloaded}). */
+    public boolean catalogPreloaded() {
+        return planning.catalogPreloaded();
+    }
+
     /** The raw-SQL ledger this execution appends to (Phase 2b) and the data stores its loads resolve through
      *  (2026-11-09: a resource by its name under the store's root, its digest checked; the reference checkout stays
      *  spec, never runtime): the caller owns both, the executor keeps neither. */

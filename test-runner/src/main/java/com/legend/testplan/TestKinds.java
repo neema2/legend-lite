@@ -100,11 +100,24 @@ final class TestKinds implements ProgramKinds {
      *  docs/DATA_IN_THE_PLAN_2026_11_09.md L1, 2026-11-09; a resolver function to a local path until then). */
     private final com.legend.executionplan.DataStores stores;
 
-    TestKinds(TypedQuery body, String runtime, TestDoor.Asserts asserts, com.legend.executionplan.DataStores stores) {
+    /** Whether the process's catalog holds the body's model already, committed by its runner's preload
+     *  ({@link #catalogPreloaded}). */
+    private final boolean catalogPreloaded;
+
+    TestKinds(TypedQuery body, String runtime, TestDoor.Asserts asserts, com.legend.executionplan.DataStores stores,
+            boolean catalogPreloaded) {
         this.scan = new QueryDoor.Scan(body, runtime);
         this.asserts = asserts;
         this.body = body;
         this.stores = stores;
+        this.catalogPreloaded = catalogPreloaded;
+    }
+
+    /** The planning options' word (2026-12-01, the corpus's preload): the body is planned over the preloaded catalog
+     *  ({@code PlanningOptions.withCatalogPreloaded}). */
+    @Override
+    public boolean catalogPreloaded() {
+        return catalogPreloaded;
     }
 
     /** A test body's program owns its target (R17 C6): no setup on it, its seeds its own steps, its session repeatable
@@ -130,7 +143,7 @@ final class TestKinds implements ProgramKinds {
                 || BodyClass.storesOf(statement, body, index) != BodyClass.Stores.SYSTEM) {
             return null;
         }
-        return com.legend.planner.PlanMaker.systemBeside(program.target(), body.context());
+        return com.legend.planner.PlanMaker.systemBeside(program.target(), body.context(), catalogPreloaded);
     }
 
     /** The statements of the asserts' steps, as their judge planned them before the program (the statements' in
@@ -403,7 +416,7 @@ final class TestKinds implements ProgramKinds {
      */
     private void seed(ProgramState program, TypedSpec statement) {
         ModelContext ctx = program.query().context();
-        Seeds.Sources sources = Seeds.sources(statement, program.runtime(), ctx);
+        Seeds.Sources sources = Seeds.sources(statement, program.runtime());
         if (sources.namesNothing() || !established.add(sources)) {
             return;
         }
