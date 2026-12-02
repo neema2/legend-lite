@@ -26,7 +26,7 @@ import java.util.function.Supplier;
  *                  has no row; a compatibility door's names, per native, the product rule its audience means
  */
 public record Styled(Function<Supplier<? extends RuntimeException>, PureOnlyTexts> pureOnly,
-        LoweringForms forms, DateTimeTexts dateTimes, ListTexts lists, EditionTable edition, EngineAnswers engine) {
+        LoweringForms forms, DateTimeTexts dateTimes, ListTexts lists, EditionTable edition) {
 
     /** The product's form of a DateTime's text: lite's canonical text, {@code DATETIME_TO_TEXT}, the value alone. A
      *  literal's written text is the edge's alone (legend-pure prints a literal at its written precision): the product's
@@ -39,6 +39,5 @@ public record Styled(Function<Supplier<? extends RuntimeException>, PureOnlyText
      *  lite's written (no plain raise, {@link ProductLoweringForms}); lite's text of a DateTime. */
     public static final Styled PRODUCT = new Styled(refusal -> {
         throw refusal.get();
-    }, ProductLoweringForms.INSTANCE, LITE_DATE_TIMES, ProductListTexts.INSTANCE, LiteEditionTable.INSTANCE,
-            EngineAnswers.NONE);
+    }, ProductLoweringForms.INSTANCE, LITE_DATE_TIMES, ProductListTexts.INSTANCE, LiteEditionTable.INSTANCE);
 }

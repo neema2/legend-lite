@@ -561,10 +561,10 @@ final class Scalars {
         }
         // SPIKE 4 (2026-12-01): legend-engine's trim: the database's TRIM inside a store query where legend-engine writes
         // it so (the planner's answer for the statement's database), Pure's elsewhere and outside one
-        for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_TRIM_AS_THE_DATABASE) {
-            RULES.put(f, (StyledRule) (n, args, styled) -> !styled.engine().asTheDatabase(n, false)
-                    ? SqlExpr.Call.of(SqlFn.TRIM, args.get(0), new SqlExpr.StringLit(PURE_WHITE_SPACE))
-                    : SqlExpr.Call.of(SqlFn.TRIM, args.get(0)));
+        // P2 (2026-12-02): the database's own one-argument TRIM, which the planner settles legend-engine's trim into on
+        // the databases recorded (OfTheDatabase); legend-engine's trim itself has no rule here: unsettled, it is refused
+        for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_TRIM_OF_THE_DATABASE) {
+            RULES.put(f, (n, args) -> SqlExpr.Call.of(SqlFn.TRIM, args.get(0)));
         }
         for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_SQL_TRIM) {
             RULES.put(f, (n, args) -> SqlExpr.Call.of(SqlFn.TRIM, args.get(0), new SqlExpr.StringLit(SPACE)));
@@ -1311,9 +1311,8 @@ final class Scalars {
         }
         // SPIKE (the one-edition program, 2026-12-01): legend-engine's substring, which the type-checker writes in the
         // engine edition: Pure's outside a store query, the database's SUBSTRING inside one (the planner's mark)
-        for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_SUBSTRING_AS_THE_DATABASE) {
-            RULES.put(f, (StyledRule) (n, args, styled) -> !styled.engine().asTheDatabase(n, false)
-                    ? pureSubstring(n, args, styled) : new SqlExpr.Call(SqlFn.SUBSTRING_AS_GIVEN, args));
+        for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_SUBSTRING_OF_THE_DATABASE) {
+            RULES.put(f, (n, args) -> new SqlExpr.Call(SqlFn.SUBSTRING_AS_GIVEN, args));
         }
         for (com.legend.model.FunctionId f : com.legend.model.FunctionId.all(Pure.AT_STRING_INDEX_OF, Pure.AT_COLLECTION_INDEX_OF)) {
             RULES.put(f, EqMember::indexOf);
