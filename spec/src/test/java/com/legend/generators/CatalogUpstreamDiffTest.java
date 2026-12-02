@@ -293,7 +293,11 @@ class CatalogUpstreamDiffTest {
     // meaning through the doors): meta::legend::lite::sqlTrim, SQL's TRIM by name (the spaces), lite-INTERNAL, which
     // the #SQL and #IQ islands write so that Pure's trim takes Pure's meaning -- as sqlSubstring and sqlPosition.
     // Upstream has the meaning (the SQL language's trim) and no such name
-    private static final int NOT_UPSTREAM_MAX = 103;
+    // 103 -> 116 (2026-12-02, the one-edition proof, not for landing; each is the user's word when it lands): the
+    // editions' functions, lite-INTERNAL, which the type-checker writes for an edition's meaning and the planner
+    // settles (substring, divide, cast, trim and parseDecimal "as the database", the plain functions they settle into,
+    // and sortKeepingTies) -- Pure.EDITIONS_FUNCTIONS. Upstream has the meanings and no such names
+    private static final int NOT_UPSTREAM_MAX = 116;
     private static final int MISSING_MAX = 191;
     private static final int UNREADABLE_MAX = 16;
 
