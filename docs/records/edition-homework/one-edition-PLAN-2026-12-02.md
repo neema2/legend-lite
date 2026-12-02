@@ -112,6 +112,22 @@ Every landing step reports these numbers first, before and after. The guard that
    `whereZones`) and round 2's door-table rows for EXISTS and `parseDecimal` are taken over, not waited on; round 2's
    unrelated fixes (ClickHouse's NaN text, BigQuery's quoted alias, MariaDB's item 6) stay on hold.
 
+12. **The proof is not landed as it stands; its code is ported step by step** (the user, 2026-12-02: "Let's merge 147
+   and 148 into single PR", then on reflection "Sorry maybe we shouldn't merge if 147 was just an dev one"; the local
+   merge was never pushed, kept on `claude/one-edition-merged-wip-z7trsb`). PR #148 lands E-1, E-2 and L1, deleting
+   nothing; draft PR #147 stays the reference. Each landing step ports its proof (P3, P4 and P7 into L3; P1, P2, P5, P6
+   and the `parseDecimal` fix into L4; P10 into L5; P8 into L6) and fixes the proof's shortcuts as it does: P7's
+   `litesEquality` flag in the plan becomes the host judge implementing the comparison function the type-checker
+   chose; P10's two transitional door facts (`programsRunInTheStore`, `marksOutsideStore`) go with L4 and L5.
+13. **No "if" replaced by another "if"** (the user's question, 2026-12-02: "when we delete the old mechanisms we're not
+   just replacing it in place with new right? ... Want to make sure we don't just replace one if with another if").
+   Each mechanism moves to its home, and no home branches on who is asking after the type-checker: meaning is the
+   type-checker's choice of a plain function (a row of data, read in `compiler.spec.edition`), placement the planner's
+   work from the program's shape, format the door's presenter, connection settings data, the harness one table per
+   harness from the door to its hooks, chosen once. Each step's report shows, per deleted mechanism, which home its
+   logic went to and that the sites that branched on it are gone; each step's independent audit is asked whether a
+   deleted mechanism reappeared as a branch on a new type (the one thing the finish-line guards cannot see).
+
 ## 3. What is proven (branch `claude/edition-proof-z7trsb`, draft PR #147 for CI)
 
 | Kind | Proof |
