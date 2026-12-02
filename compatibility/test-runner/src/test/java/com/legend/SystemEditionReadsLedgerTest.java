@@ -116,7 +116,14 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             Map.entry("testplan.TestDoor -> testexecutionplan.Edge.records", 1),
             Map.entry("testplan.TestDoor -> testexecutionplan.Edge.seed", 1),
             Map.entry("testplan.TestDoor -> testexecutionplan.NoEdge.NONE", 1),
-            Map.entry("testplan.TestPlanner -> testplan.PlanningOptions.catalogPreloaded", 1));
+            Map.entry("testplan.TestPlanner -> testplan.PlanningOptions.catalogPreloaded", 1),
+            // the doors defined once (the one-edition program's L8, 2026-12-02): the door definition's own reads of the
+            // carriers -- a compatibility door's appeals and edge, lite's own door's product style and no appeal --
+            // which PCT's and the corpus's tests made before, outside these jars: 4 kinds, 5 call sites, seen now
+            Map.entry("compat.HarnessDoor -> compat.AppealRun.with", 1),
+            Map.entry("compat.HarnessDoor -> compat.CompatEdge.<init>", 1),
+            Map.entry("compat.HarnessDoor -> database.PlanStyle.PRODUCT", 2),
+            Map.entry("compat.HarnessDoor -> testexec.NoEdgeRun.NONE", 1));
 
     /** The test runner's carriers of a door's choice (the one-edition program's L1, 2026-12-02, the code census's rows
      *  C09, C26-C30, C40, C42, C43): the engine-text assert arm and its collector, the SQL-text ledger recorder, the run
@@ -135,14 +142,7 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             "com.legend.testplan.TestPlanner.refuseTheDatabaseJudgeInCompatibility",
             "com.legend.testplan.PlanningOptions.catalogPreloaded",
             "com.legend.testplan.PlanningOptions.withCatalogPreloaded",
-            "com.legend.testplan.JudgePlans.shapeOf", "com.legend.testplan.EngineTextPlanning.shapeOf",
-            // the doors defined once (the one-edition program's L8, 2026-12-02): the door definition's own reads of the
-            // carriers -- a compatibility door's appeals and edge, lite's own door's product style and no appeal --
-            // which PCT's and the corpus's tests made before, outside these jars: 4 kinds, 5 call sites, seen now
-            Map.entry("compat.HarnessDoor -> compat.AppealRun.with", 1),
-            Map.entry("compat.HarnessDoor -> compat.CompatEdge.<init>", 1),
-            Map.entry("compat.HarnessDoor -> database.PlanStyle.PRODUCT", 2),
-            Map.entry("compat.HarnessDoor -> testexec.NoEdgeRun.NONE", 1));
+            "com.legend.testplan.JudgePlans.shapeOf", "com.legend.testplan.EngineTextPlanning.shapeOf");
 
     @Override
     protected Set<String> carriers() {
