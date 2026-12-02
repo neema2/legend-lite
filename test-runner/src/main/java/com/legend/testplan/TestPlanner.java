@@ -203,7 +203,7 @@ public final class TestPlanner {
         try (var p = com.legend.base.RunScope.plans("a test body's program")) {
             plan = TestDoor.planned(typed, runtimeFqn, options.features(),
                     asserts == null ? TestDoor.Asserts.NONE : asserts, systemRouted, options.stores(),
-                    options.edge(), options.style(), facts);
+                    options.edge(), options.style(), facts, options.catalogPreloaded());
         }
         // the caller's sink for an answer a statement sends is asked for before anything is sent, as the walk asks
         // for it before its last statement runs (M5f's audit S1: a caller may refuse the shape); a constant's when the
@@ -238,6 +238,18 @@ public final class TestPlanner {
         com.legend.base.RunScope.planning("state a test body's facts");
         ProgramFacts f = ProgramFacts.of(given.body(), given.specs());
         return new com.legend.testexecutionplan.BodyFacts(f.effects(), f.seedsInlineCsv(), f.verdicts(), f.shape());
+    }
+
+    /** THE CORPUS'S PRELOAD, PLANNED (2026-12-01; docs/records/corpus-catalog-preload-2026-12-01.md): the target of
+     *  the catalog a body on {@code runtimeFqn} reads when it is planned over the preload -- named for {@code model}'s
+     *  own rows ({@code SystemCatalog.preloaded}) -- with the loads that make it, the platform's and the model's own
+     *  rows, both ONCE ({@code SystemCatalog.preload}). Opening a session for it is the preload: exec runs those loads
+     *  once, when it first opens the catalog, and keeps them. Its route is every body's ({@link BodyDriver#systemRouteOf}).
+     *  A model that adds no row to the platform's has nothing to preload, refused by name. Planning only. */
+    public static com.legend.executionplan.ExecutionPlan.Target catalogPreload(
+            com.legend.compiler.element.ModelContext model, String runtimeFqn) {
+        com.legend.base.RunScope.planning("plan a model's catalog preload");
+        return com.legend.planner.SystemCatalog.preload(model, BodyDriver.systemRouteOf(model, runtimeFqn).engine());
     }
 
     /** {@code given} as every road sees it: the lift (the asserts-as-plan-nodes program, step 4: an assert in a value's

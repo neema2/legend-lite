@@ -1145,17 +1145,20 @@ public final class UserCallInliner {
                 // compiled subtype check over every model class would
                 // compile every class — including poisoned ones (a corpus
                 // protocol class naming an unloaded type), which is not this
-                // decision's business. The declared-ancestor index is built
-                // ONCE per inliner: this scan runs per arm per rewrite, and
+                // decision's business. The declared-descendant index is built
+                // ONCE per inliner: this check runs per arm per rewrite, and
                 // walking every class's generalizations each time turned the
                 // post-processor bodies' nested matches into a 10-minute hang
-                // (batch 149, testDb2ColumnRename).
-                for (java.util.Set<String> anc : declaredAncestors(ctx).values()) {
-                    if (anc.contains(armType) && anc.contains(ct.fqn())) {
-                        related = true;
-                        break;
-                    }
-                }
+                // (batch 149, testDb2ColumnRename). Two types are related when
+                // some class declares both among its ancestors: the two sets
+                // of classes beneath them meet (2026-12-02: until then a scan
+                // of every model class's ancestors per arm, about 4% of the
+                // relational corpus's run)
+                java.util.Map<String, java.util.Set<String>> beneath = declaredDescendants(ctx);
+                java.util.Set<String> underArm = beneath.get(armType);
+                java.util.Set<String> underInput = beneath.get(ct.fqn());
+                related = underArm != null && underInput != null
+                        && !java.util.Collections.disjoint(underArm, underInput);
             }
             if (related) {
                 live.add(a);
@@ -1211,12 +1214,13 @@ public final class UserCallInliner {
         return ctx.isDeclaredSubtype(cls, sup);
     }
 
-    /** Every model element's DECLARED ancestors (itself included), built
-     * once per inliner — the model does not change while it inlines. */
-    private java.util.Map<String, java.util.Set<String>> declaredAncestors(
+    /** For each name a model element DECLARES among its ancestors (itself
+     * included), the elements that declare it: built once per inliner — the
+     * model does not change while it inlines. */
+    private java.util.Map<String, java.util.Set<String>> declaredDescendants(
             com.legend.compiler.element.ModelContext ctx) {
-        if (declaredAncestors.isEmpty()) {
-            java.util.Map<String, java.util.Set<String>> out = declaredAncestors;
+        if (declaredDescendants.isEmpty()) {
+            java.util.Map<String, java.util.Set<String>> out = declaredDescendants;
             for (String cls : ctx.elementFqns()) {
                 java.util.Set<String> anc = new java.util.HashSet<>();
                 java.util.ArrayDeque<String> work = new java.util.ArrayDeque<>();
@@ -1238,13 +1242,15 @@ public final class UserCallInliner {
                         }
                     }
                 }
-                out.put(cls, anc);
+                for (String a : anc) {
+                    out.computeIfAbsent(a, k -> new java.util.HashSet<>()).add(cls);
+                }
             }
         }
-        return declaredAncestors;
+        return declaredDescendants;
     }
 
-    private final java.util.Map<String, java.util.Set<String>> declaredAncestors = new java.util.HashMap<>();
+    private final java.util.Map<String, java.util.Set<String>> declaredDescendants = new java.util.HashMap<>();
 
     /** The literal-argument size of the innermost enclosing activation of
      * {@code key} (the stacks are pushed together). */

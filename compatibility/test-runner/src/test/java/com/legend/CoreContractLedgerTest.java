@@ -84,8 +84,15 @@ class CoreContractLedgerTest {
      *  the //base and //json libraries'). The finish: zero, or each on the core's named contract list.
      *  240 -> 238 (2026-12-01, the merge of step 9 into part B, re-measured on the merged tree; a shrink): Lets#bare and
      *  ResultSink#needsAPlan (with ProgramRunner.Through#needsAPlan behind it: 442 -> 439 units in all) are no longer
-     *  test-only -- part B's items 8 and 9 (B11) reach them from the server's pure/v1 execute, a shipped surface. */
-    static final int TEST_ONLY_DOORS = 238;
+     *  test-only -- part B's items 8 and 9 (B11) reach them from the server's pure/v1 execute, a shipped surface.
+     *  238 -> 240 (2026-12-01, the corpus's catalog preload, docs/records/corpus-catalog-preload-2026-12-01.md, merged
+     *  over the shrink above; the user's go of that day, "Let's do it", to the contract growing for the preload, and "we
+     *  should pull in the platform fixes too"): planner.SystemCatalog#preload, the preloaded catalog's target with the
+     *  loads that make it, called by testplan.TestPlanner.catalogPreload; and
+     *  compiler.spec.typed.ExecutionContext$Reader#csvSetups, the inline-CSV read in one walk where testplan.ProgramFacts
+     *  read a whole execution context (ten walks) -- one of the four planning fixes carried from
+     *  claude/system-store-once-wip (012a8394). Count 9 is unchanged by the preload. */
+    static final int TEST_ONLY_DOORS = 240;
 
     static final Set<String> MACHINERY_PACKAGES = Set.of("com.legend.testplan", "com.legend.testexec",
             "com.legend.testexecutionplan", "com.legend.test", "com.legend.testdoor", "com.legend.probe");

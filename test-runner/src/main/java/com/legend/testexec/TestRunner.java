@@ -41,6 +41,16 @@ public final class TestRunner {
         }
     }
 
+    /** THE CORPUS'S PRELOAD, RUN (2026-12-01; docs/records/corpus-catalog-preload-2026-12-01.md): the process's catalog
+     *  opened for {@code preload} ({@code TestPlanner.catalogPreload}: the catalog named for a model, with the loads that
+     *  make it), so exec makes it with them -- the platform's rows and the model's, ONCE, kept -- as it makes any
+     *  catalog the first time it is opened; the run's turn holds nothing and ends. A load's run of its own. */
+    public static void preload(com.legend.executionplan.ExecutionPlan.Target preload) {
+        try (var run = com.legend.base.RunScope.enter(); SystemDatabase.Leases leases = SystemDatabase.leases()) {
+            leases.sessionFor(preload);
+        }
+    }
+
     /**
      * A body's test plan RUN on the session {@code sessions} opens for the plan's own target ({@link TestPlan#session},
      * planned: slice 5, 2026-11-09 -- the door opened it from the model until then), closed when the run ends (a

@@ -278,6 +278,10 @@ class SystemArchitectureTest {
             "testplan.TestPlanner#plan(com.legend.TypedQuery, java.lang.String, com.legend.testplan.PlanningOptions)",
             "com.legend.testdoor.TestExecution",
             "testplan.TestPlanner#facts(com.legend.TypedQuery)", "com.legend.testdoor.TestExecution",
+            // the corpus's catalog preload, planned (2026-12-01, docs/records/corpus-catalog-preload-2026-12-01.md): the
+            // preload door's planning call
+            "testplan.TestPlanner#catalogPreload(com.legend.compiler.element.ModelContext, java.lang.String)",
+            "com.legend.testdoor.TestExecution",
             // the effect scan (2026-11-30, step 9's S9: Compiler#hasStatementEffects moved to the test door, the scan the
             // test planner's ProgramFacts) -- the test door's one planning call, as the Compiler's row was
             "testplan.ProgramFacts#statementEffects(com.legend.protocol.spec.ValueSpecification, "
@@ -421,6 +425,9 @@ class SystemArchitectureTest {
             "testplan.PlanningOptions#withJudgeMode(com.legend.testplan.PlanningOptions$JudgeMode)",
             "com.legend.testdoor.ExecuteOptions",
             "testplan.PlanningOptions#withOptions(java.util.Set)", "com.legend.testdoor.ExecuteOptions",
+            // the options over the preloaded catalog (2026-12-01, the corpus's preload): the switch, and its reader
+            "testplan.PlanningOptions#withCatalogPreloaded()", "com.legend.testdoor.ExecuteOptions",
+            "testplan.PlanningOptions#catalogPreloaded()", "com.legend.testdoor.ExecuteOptions",
             "testplan.PlanningOptions$JudgeMode#HOST", "com.legend.testdoor.ExecuteOptions",
             // the core's caller (com.legend.Compiler) is the core's row
             "lowering.PlatformRegistrations#current()", "com.legend.probe.Shadow");
@@ -1458,6 +1465,9 @@ class SystemArchitectureTest {
             // whether a program's statements carry effects (step 9's S9, 2026-11-30: Compiler.hasStatementEffects until
             // then): the test door's statementEffects method is one planning call
             "com.legend.testplan.ProgramFacts#statementEffects",
+            // the preloaded catalog's target with the loads that make it, planned for the corpus's preload (2026-12-01,
+            // docs/records/corpus-catalog-preload-2026-12-01.md): the preload door's one planning call
+            "com.legend.testplan.TestPlanner#catalogPreload",
             "com.legend.testdoor.ExecuteOptions#planning", "com.legend.testdoor.ExecuteOptions#edge",
             // (com.legend.testdoor.ExecuteOptions#systemConnections gone 2026-11-11, B4: every statement reading the system
             // metamodel store runs on the process's in-process catalog; the host's system connections deleted)
@@ -1472,7 +1482,10 @@ class SystemArchitectureTest {
 
     static final java.util.Set<String> DOOR_RUN_CALLS = java.util.Set.of("com.legend.exec.ProductRun#run",
             "com.legend.exec.ProductRun#onProjectDatabases", "com.legend.testexec.TestRunner#run",
-            "com.legend.testexec.TestRunner#runOpening");
+            "com.legend.testexec.TestRunner#runOpening",
+            // the corpus's catalog preload, run (2026-12-01, docs/records/corpus-catalog-preload-2026-12-01.md): the
+            // catalog opened for the preload's target, which exec makes with its ONCE loads -- the preload door's one run
+            "com.legend.testexec.TestRunner#preload");
 
     /**
      * THE DOORS ONLY COMPOSE (the user's question of 2026-11-09: "something that enforces that this should only call

@@ -42,6 +42,17 @@ public interface ProgramKinds {
         return false;
     }
 
+    /** Whether the program reads the corpus's PRELOADED catalog (2026-12-01,
+     *  docs/records/corpus-catalog-preload-2026-12-01.md): every catalog target it names is the one named for its
+     *  model ({@code SystemCatalog.preloaded}: no load), and it places no registration of the model's rows -- its steps
+     *  read them where the preload committed them. Where no preload made that catalog, or the process's catalog is
+     *  another, exec refuses the run by the catalog's name; nothing here is trusted. True for a test body whose runner
+     *  preloaded its model; false, the query door's and every other test body's: the model's rows are registered in the
+     *  run's turn and rolled back with it. */
+    default boolean catalogPreloaded() {
+        return false;
+    }
+
     /** Whether the program's last statement ANSWERS AS A TEST BODY'S does (the test-is-the-product plan's M5): a value
      *  it wrote with no value answers no row ({@link ProductStatements#asATestAnswers}); an orchestration handle
      *  answers no value, where the query door refuses one as an answer; an {@code execute(...)} of a relation-rooted

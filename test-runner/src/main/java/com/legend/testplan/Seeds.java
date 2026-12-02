@@ -15,14 +15,11 @@ import com.legend.compiler.spec.typed.TypedNativeCall;
 import com.legend.compiler.spec.typed.TypedPackageableRef;
 import com.legend.compiler.spec.typed.TypedSpec;
 import com.legend.executionplan.ExecutionPlan;
-import com.legend.model.ConnectionDefinition;
-import com.legend.model.RuntimeDefinition;
 import com.legend.setup.CsvSeed;
 import com.legend.sql.dialect.SqlDialect;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 /**
  * A STATEMENT'S SEEDS (D35; the test-is-the-product plan's M3e, brief B12 item 7): the test data a statement's
@@ -34,32 +31,28 @@ import java.util.Optional;
  * walk's {@code SeedSqlForms} and the test door's effect script alike.
  *
  * <p>ONCE PER SESSION: the engine runs a LocalH2 connection's {@code testDataSetupSqls} / {@code testDataSetupCsv}
- * when it ESTABLISHES the connection, not before every query. A session that already established exactly these
- * sources, and has run no WRITING statement since, is in the established state; a write in between re-seeds. THE KEY
- * IS THE SEED'S SOURCES, never its rendered text (2026-09-16: keying by the text meant regenerating it before EVERY
+ * when it ESTABLISHES the connection, not before every query. A program that already placed exactly these sources,
+ * and has run no WRITING statement since, is in the established state; a write in between re-seeds. THE KEY IS THE
+ * SEED'S SOURCES, never its rendered text (2026-09-16: keying by the text meant regenerating it before EVERY
  * statement only to find the session already seeded; the DuckDB shared lane went 20.7 s to 50 s at the DDL leg): the
- * from()s' inline setup values and the named runtimes' definitions with their connections' definitions, RECORDS
- * compared by value -- never the model's identity (the test runner overlays a fresh model per test over the same
- * data). A plan names its seeds by their content ({@link #key}), so a plan stays one value that a runner can hold.
+ * from()s' inline setup values, and each runtime BY NAME. The key is one program's ({@code TestKinds}' established
+ * set, {@code BodyClass}' own), and a program is planned over one model, where a name is one definition; so the
+ * definitions themselves are not in it (until 2026-11-29 each statement's key held its runtimes' whole definitions
+ * and their connections', built and hashed for every statement of every body: 3% of the corpus's planning). Across
+ * programs nothing is keyed here: a plan names its loads by their content, and the runner skips one its session
+ * holds clean.
  */
 public final class Seeds {
 
     private Seeds() {
     }
 
-    /** WHAT A SEED IS MADE OF: each from()'s inline setups and the runtime it names; the program's runtime. A
-     *  runtime contributes its definition and its bound connections' definitions (a LocalH2 specification carries
-     *  the CSV / SQL strings as written). */
-    public record Sources(List<From> froms, @Nullable String runtimeFqn,
-            @Nullable DeclaredSeed runtime) {
+    /** WHAT A SEED IS MADE OF, within one program: each from()'s inline setups and the runtime it names; the
+     *  program's runtime. A runtime is its name (the class comment: one program, one model). */
+    public record Sources(List<From> froms, @Nullable String runtimeFqn) {
         public record From(List<String> sqlSetups,
                 List<ExecutionContext.CsvSetup> csvSetups,
-                @Nullable DeclaredSeed runtime) {
-        }
-
-        public record DeclaredSeed(String runtimeFqn,
-                com.legend.model.@Nullable RuntimeDefinition definition,
-                List<ConnectionDefinition> connections) {
+                @Nullable String runtimeFqn) {
         }
 
         /** Whether nothing names test data: no from(), no runtime. */
@@ -69,16 +62,15 @@ public final class Seeds {
     }
 
     /** {@code statement}'s seed sources, {@code runtime} the program's. */
-    public static Sources sources(TypedSpec statement, @Nullable String runtime, ModelContext ctx) {
+    public static Sources sources(TypedSpec statement, @Nullable String runtime) {
         List<TypedFrom> froms =
                 ExecutionContext.froms(statement);
         List<Sources.From> fromSources = new ArrayList<>(froms.size());
         for (TypedFrom fr : froms) {
-            String rtFqn = fr.context().runtime().map(r -> r.fullPath()).orElse(null);
             fromSources.add(new Sources.From(fr.sqlSetups(), fr.csvSetups(),
-                    rtFqn == null ? null : declaredSeed(rtFqn, ctx)));
+                    fr.context().runtime().map(r -> r.fullPath()).orElse(null)));
         }
-        return new Sources(fromSources, runtime, runtime == null ? null : declaredSeed(runtime, ctx));
+        return new Sources(fromSources, runtime);
     }
 
     /**
@@ -193,19 +185,5 @@ public final class Seeds {
             }
         }
         return true;
-    }
-
-    /** A named runtime's contribution to the seed sources. */
-    private static Sources.DeclaredSeed declaredSeed(String runtimeFqn, ModelContext ctx) {
-        Optional<RuntimeDefinition> rt = ctx.findRuntime(runtimeFqn);
-        List<ConnectionDefinition> conns = new ArrayList<>();
-        rt.ifPresent(r -> {
-            for (var binding : r.connectionBindings().entrySet()) {
-                for (String connFqn : binding.getValue()) {
-                    ctx.findConnection(connFqn).ifPresent(conns::add);
-                }
-            }
-        });
-        return new Sources.DeclaredSeed(runtimeFqn, rt.orElse(null), conns);
     }
 }

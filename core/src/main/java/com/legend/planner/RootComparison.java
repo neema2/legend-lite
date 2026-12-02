@@ -284,7 +284,7 @@ final class RootComparison {
             ModelContext ctx, boolean identity) {
         return lowerer.withWholeComparisons(over(body, env.queryLets(), java.util.Set.of(),
                 side -> BodyPlanner.lowererFor(side, env, ctx, identity).lower(
-                        com.legend.lowering.SeedableLets.withSeedableLetPrefix(side, env.queryLets(), ctx)), ctx));
+                        ProductStatements.seeded(side, env, ctx)), ctx));   // after the lets it still reads, as a statement
     }
 
     /**

@@ -226,7 +226,12 @@ public final class PeRatchets {
                     + " the merged tree: both sides' models together (step 6's and step 8's new tests' model"
                     + " literals); a floor rising, the user's standing word of 2026-11-24 (\"parser bumps are always"
                     + " okay\"); UP)",
-            "own_corpus.matched 3381 -> 3373 (2026-11-30, the edition program's pull request #141 at 8a2c6641 merged into step 8's branch, measured by //:update_generated on the merged tree: MATCH=3373, REFERENCE_REJECTED=339, no model the two parsers read differently; no test file was deleted on either side, and 3381 was set at the 2026-11-28 merge and not measured again after step 7's; as measured, not attributed; DOWN)");
+            "own_corpus.matched 3381 -> 3373 (2026-11-30, the edition program's pull request #141 at 8a2c6641 merged into step 8's branch, measured by //:update_generated on the merged tree: MATCH=3373, REFERENCE_REJECTED=339, no model the two parsers read differently; no test file was deleted on either side, and 3381 was set at the 2026-11-28 merge and not measured again after step 7's; as measured, not attributed; DOWN)",
+            "own_corpus.matched 3376 -> 3385 (2026-12-01, pull request #146, the corpus's catalog preload, measured by"
+                    + " //parser-equivalence:update_ratchets on its merge of main ffe5acf7): CatalogPreloadTest's two"
+                    + " classes (test::Person, test::Trade) and CrossStoreGuardTest's seven elements (five databases, two"
+                    + " runtimes; the test of the planning fix carried from claude/system-store-once-wip, 05fe4153); a"
+                    + " floor rising, the user's standing word of 2026-11-24 (\"parser bumps are always okay\"); UP)");
 
     public static void main(String[] args) throws Exception {
         if (args.length != 1) {
