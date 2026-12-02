@@ -565,8 +565,8 @@ final class Scalars {
         // the databases recorded (OfTheDatabase); legend-engine's trim itself has no rule here: unsettled, it is refused
         // P5 (2026-12-02): legend-pure's and legend-engine's plain sort, its equal numbers of different types in the
         // order written (the type-checker writes it only for a list that can mix number types)
-        for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_SORT_TIES_AS_WRITTEN) {
-            RULES.put(f, AsWritten::sortTiesAsWritten);
+        for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_SORT_KEEPING_TIES) {
+            RULES.put(f, AsWritten::sortKeepingTies);
         }
         for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_TRIM_OF_THE_DATABASE) {
             RULES.put(f, (n, args) -> SqlExpr.Call.of(SqlFn.TRIM, args.get(0)));
@@ -2759,7 +2759,7 @@ final class Scalars {
 
     /** SPIKE 2: legend-engine's own functions whose checks are the database's inside a store query. */
     private static final java.util.Set<com.legend.model.FunctionId> ENGINES_UNCHECKED_INSIDE =
-            java.util.Set.copyOf(Pure.AT_LEGEND_LITE_DIVIDE_AS_THE_DATABASE);
+            java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(Pure.AT_LEGEND_LITE_DIVIDE_AS_THE_DATABASE));
 
     /** {@code CASE WHEN cond THEN error(msg) ELSE value END} — a DATABASE-raised guard. */
     static SqlExpr guarded(SqlExpr cond, SqlExpr.RaiseText msg, SqlExpr value) {

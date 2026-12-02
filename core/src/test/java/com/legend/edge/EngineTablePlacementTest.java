@@ -518,13 +518,11 @@ class EngineTablePlacementTest {
         // the database the model's connection declares (read, never named here: the dialect owners name databases)
         DatabaseType declared = MODELLED.findConnection("t::Conn").orElseThrow().databaseType();
         assertThrows(IllegalStateException.class, () -> EngineTable.DOOR.lowersAs(call[0], java.util.Set.of()));
-        assertEquals(com.legend.lowering.NamedRule.SUBSTRING_AS_GIVEN,
-                EngineTable.DOOR.table(declared).lowersAs(call[0], java.util.Set.of()));
-        assertEquals(null, EngineTable.DOOR.table(declared).lowersAs(call[0].stampedOutsideStore(true),
-                java.util.Set.of()));
-        // no database named: refused, as on one not yet checked
-        assertThrows(NotImplementedException.class,
-                () -> EngineTable.DOOR.table(null).lowersAs(call[0], java.util.Set.of()));
+        // legend-engine's substring is no row of the table since the one-edition proof's P2 (2026-12-02): the
+        // type-checker writes it as its own function and the planner settles it for the statement's database
+        // (compiler.spec.edition.OfTheDatabase, its refusal on a database not yet checked: the test above)
+        assertEquals(null, EngineTable.DOOR.table(declared).lowersAs(call[0], java.util.Set.of()));
+        assertEquals(null, EngineTable.DOOR.table(null).lowersAs(call[0], java.util.Set.of()));
     }
 
     /** A function whose body does not type is no concern of a query that does not call it (the door's rewrite read

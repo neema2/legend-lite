@@ -382,6 +382,10 @@ final class Overloads {
             subst.put(chosen.parameters().get(i).name(), arg);
             if (!(arg instanceof LambdaFunction) && Type.schemaView(typedArg.info().type()) != null) {
                 typedArgs.put(arg, typedArg);
+            } else if (!(arg instanceof LambdaFunction) && t.ofAnotherEdition(chosen)) {
+                // P4 (the audit of the proof's B2, 2026-12-02): an argument the caller wrote is the caller's code, of
+                // the caller's edition: kept as the caller typed it, never typed again in the body's edition
+                typedArgs.put(arg, typedArg);
             } else if (t.holdsAQueryAnswer(typedArg)) {
                 // an argument written in the body a door receives keeps the setting's answers for the query: the body
                 // is typed as a body, its argument as the caller typed it (B3 step 5a's review, M1, 2026-11-25; by the

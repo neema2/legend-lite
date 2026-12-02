@@ -149,6 +149,7 @@ final class Typer {
         this.editions = java.util.Objects.requireNonNull(editions);
         this.edition = editions.admitted();
         this.crossTypes = java.util.Objects.requireNonNull(crossTypes);
+        this.admittedCrossTypes = crossTypes;
         this.annotations = new TypeAnnotations(ctx);
         this.desugars = new TdsDesugars(this);
         this.overloads = new Overloads(this, ctx, kernel);
@@ -164,6 +165,11 @@ final class Typer {
         // body (the edition program's step 2b, 2026-11-26; until then never read, B3 step 5)
         return inEditionOf(fn, () -> comparing(bodyOf(fn), fn.qualifiedName(),
                 () -> annotations.inFrame(fn.typeParameters(), () -> kernel.withRigid(rigid, body))));
+    }
+
+    /** Whether {@code fn}'s code is of another edition than the code being typed now (P4). */
+    boolean ofAnotherEdition(com.legend.compiler.element.TypedFunction fn) {
+        return editions.of(fn.qualifiedName()) != edition;
     }
 
     /** {@code body}, the typing of {@code fn}'s code, in {@code fn}'s own edition (P4, 2026-12-02: mixed editions):
@@ -223,6 +229,21 @@ final class Typer {
 
     /** The comparison setting for the code being typed now: its edition's, or one that checks nothing. */
     private CrossTypeRule crossTypes;
+
+    /** The comparison setting of the admitted edition's code, as the compiler was made with it. */
+    private final CrossTypeRule admittedCrossTypes;
+
+    /** The setting that answers {@code comparison}, one kept for its call: the edition of the function it was written
+     *  in (P4, the audit of the proof's B3: a lite body's comparison is lite's at legend-engine's door too). */
+    private CrossTypeRule ruleAtTheCall(TypedSpec comparison) {
+        if (EqualityClasses.litesOwn(comparison instanceof com.legend.compiler.spec.typed.TypedRunTimeComparison k
+                ? k.comparison() : comparison)) {
+            return LiteCrossTypeRule.INSTANCE;
+        }
+        String fn = comparison instanceof com.legend.compiler.spec.typed.TypedRunTimeComparison k ? k.function() : null;
+        com.legend.compiler.spec.edition.Edition e = fn == null ? editions.admitted() : editions.of(fn);
+        return e == editions.admitted() ? admittedCrossTypes : com.legend.compiler.spec.edition.EditionRules.crossTypes(e);
+    }
 
     /** Whose code is being typed now. */
     private Compared compared = Compared.UNREAD;
@@ -432,16 +453,14 @@ final class Typer {
 
     /** {@code comparison} answered by the setting once its function stands in the query. */
     TypedSpec atTheCall(com.legend.compiler.spec.typed.TypedRunTimeComparison comparison) {
-        return (EqualityClasses.litesOwn(comparison.comparison()) ? LiteCrossTypeRule.INSTANCE : crossTypes)
-                .atTheCall(comparison, ctx);
+        return ruleAtTheCall(comparison).atTheCall(comparison, ctx);
     }
 
     /** Whether {@code comparison}, one kept for its call, is answered there by its sides' types, so that it keeps
      *  its two sides until then ({@link CrossTypeRule#answersAKeptComparisonByItsTypes}); the setting chosen as
      *  {@link #atTheCall} chooses it. */
     boolean keptForItsTypes(TypedSpec comparison) {
-        return (EqualityClasses.litesOwn(comparison) ? LiteCrossTypeRule.INSTANCE : crossTypes)
-                .answersAKeptComparisonByItsTypes();
+        return ruleAtTheCall(comparison).answersAKeptComparisonByItsTypes();
     }
 
     /** Whether {@code n} holds the setting's answer for a comparison across types written in the query. */

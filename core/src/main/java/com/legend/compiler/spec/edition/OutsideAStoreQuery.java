@@ -25,7 +25,7 @@ public final class OutsideAStoreQuery {
     /** {@code call} as it is outside any store query. */
     public static TypedSpec call(TypedNativeCall call, ModelContext ctx) {
         // P6 (2026-12-02): legend-engine's in-place comparison, outside a store query, is legend-pure's as written
-        FunctionId comparison = com.legend.builtin.Comparisons.outsideAStoreQuery(call.callee().id());
+        FunctionId comparison = inPlaceAsWritten(call.callee().id());
         FunctionId pures = comparison != null ? comparison : EditionRules.puresOwn(call.callee().id());
         if (pures == null) {
             // the rest of legend-engine's table (round, indexOf, dateDiff, ...) still reads the mark until it moves
@@ -39,6 +39,19 @@ public final class OutsideAStoreQuery {
             throw new IllegalStateException("Pure's own " + pures + " is declared " + fn.size() + " times");
         }
         return new TypedNativeCall(fn.get(0), call.args(), call.info(), call.pos(), false);
+    }
+
+    /** P6: legend-pure's {@code ...AsWritten} function for one of legend-engine's in-place comparisons -- the one it is
+     *  outside any store query, where legend-engine's own Java compares as Pure does; null for any other function.
+     *  Read off the comparisons' families ({@code builtin.Comparisons}), so the comparison code does not grow. */
+    private static @com.legend.base.Nullable FunctionId inPlaceAsWritten(FunctionId id) {
+        FunctionId own = com.legend.builtin.Comparisons.lites(id);
+        if (own.equals(id) || !com.legend.builtin.Comparisons.readByADoor(own)) {
+            return null;
+        }
+        FunctionId asWritten = com.legend.builtin.Comparisons.asWritten(own);
+        return id.equals(com.legend.builtin.Comparisons.asWrittenInPlace(own)) && !id.equals(asWritten) ? asWritten
+                : null;
     }
 
     /** {@code n} with every call in it as it is outside any store query. */

@@ -21,7 +21,7 @@ import java.util.Map;
  * agreeing on every case (docs/records/edition-homework/upstream-step6/answers.md, groups B and E):
  * <ul>
  *   <li>a sort is stable and compares {@code 3} and {@code 3.0} as equal, so they keep the written order:
- *       {@code [3.0, 3, 1]->sort()} is {@code [1, 3.0, 3]} (the core's {@code sortTiesAsWritten}, {@link #FUNCTIONS}, since P5);</li>
+ *       {@code [3.0, 3, 1]->sort()} is {@code [1, 3.0, 3]} (the core's {@code sortKeepingTies}, {@link #FUNCTIONS}, since P5);</li>
  *   <li>{@code max}, {@code min}, {@code greatest} and {@code least} keep the element the function's own Pure body
  *       keeps ({@link NamedRule#EXTREME_KEEPS_THE_FOLDS_TIE}). A number list's {@code max} and {@code min} are a
  *       left fold: the last written of a tie ({@code [3, 3.0]->max()} is the Float), of several arguments the first
@@ -76,7 +76,7 @@ final class UpstreamTies {
     /** P5 (2026-12-02): the function a plain sort is in legend-pure's and legend-engine's editions, where its list can
      *  hold a tie of value: the core's sort that keeps the order written. Both editions' rows name it. */
     static final Map<FunctionId, FunctionId> FUNCTIONS = Map.of(
-            FunctionId.of(Pure.SORT__T_m), Pure.AT_LEGEND_LITE_SORT_TIES_AS_WRITTEN.get(0));
+            FunctionId.of(Pure.SORT__T_m), Pure.AT_LEGEND_LITE_SORT_KEEPING_TIES.get(0));
 
     /** The rule that lowers {@code call} with upstream's ties, or null where the call is none of these functions. */
     static @Nullable NamedRule rule(TypedNativeCall call) {
