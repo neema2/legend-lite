@@ -33,11 +33,11 @@ public final class TestPlanner {
      *  runtime's dialect chosen, an unread let made the statement it binds (the user's ruling, 2026-11-02), then
      *  {@link #plan(TypedQuery, String, SqlDialect, PlanningOptions)}. */
     public static TestPlan plan(TypedQuery typed, @Nullable String given, PlanningOptions options) {
-        refuseTheDatabaseJudgeInCompatibility(options);
         if (options.judgeMode() == PlanningOptions.JudgeMode.BOTH) {
             // both judges ISOLATED (the user's judge model, 2026-11-17): each plans the body alone, and their verdicts and
-            // messages agree. Lite's own rules alone: BOTH under a compatibility style is refused above (A4 of the
-            // compatibility program, stage A ratified by the user 2026-11-19; the reviewer's S3)
+            // messages agree. Lite's own door alone chooses BOTH: a compatibility door's judge is the host's (A4 of the
+            // compatibility program, stage A ratified by the user 2026-11-19; the reviewer's S3), held by the door
+            // definition since the one-edition program's L8 (below)
             return planIsolated(typed, given, options);
         }
         // the body's facts over the body as given, BEFORE any rewrite below (the generator's planning, the unread lets
@@ -62,22 +62,17 @@ public final class TestPlanner {
                 dialect, options, facts);
     }
 
-    /**
-     * THE HOST JUDGE IS THE ONLY JUDGE IN COMPATIBILITY (rule 4 of the compatibility program's rules of record, the
-     * user's words of 2026-11-19: "Host judge is only judge in compatibility, database and host both in product with
-     * carve out that host is allowed to compare"; A4 of the compatibility program, stage A ratified by the user
-     * 2026-11-19). A body planned for a legend-pure or legend-engine audience -- any style but the product's -- plans
-     * no database-judge verdict: its judge is the host's alone, and a DATABASE or BOTH judge is refused by name, before
-     * the style is asked anything. The product's style plans either judge, or both.
-     */
-    static void refuseTheDatabaseJudgeInCompatibility(PlanningOptions options) {
-        if (options.judgeMode() != PlanningOptions.JudgeMode.HOST && options.style() != com.legend.database.PlanStyle.PRODUCT) {
-            throw new IllegalArgumentException("the host judge is the only judge in compatibility (rule 4 of the"
-                    + " compatibility program's rules of record): a body planned in a compatibility style plans no"
-                    + " database-judge verdict, and was asked for the " + options.judgeMode() + " judge; judge it with"
-                    + " HOST");
-        }
-    }
+    // THE HOST JUDGE IS THE ONLY JUDGE IN COMPATIBILITY (rule 4 of the compatibility program's rules of record, the user's
+    // words of 2026-11-19: "Host judge is only judge in compatibility, database and host both in product with carve out
+    // that host is allowed to compare"; A4 of the compatibility program, stage A ratified by the user 2026-11-19). Until
+    // 2026-12-02 this planner held it by asking the run's style who it was (refuseTheDatabaseJudgeInCompatibility: any
+    // style but the product's refused a DATABASE or BOTH judge). The one-edition program's L8 (census C26, its link to the
+    // audience) moved it onto the run's options: they carry the judges their door allows (PlanningOptions.judges, set by
+    // the door that makes them -- compat.HarnessDoor, compat.EngineProjectAudience -- the host's alone at a compatibility
+    // door), and options asking another are refused by name wherever they are made, a test runner's own judge included
+    // (the independent audit of L8, finding 1). The rule's guards: HostOnlyCompatibilityTest (the options), compatibility's
+    // HookRulingTest.theHostIsTheOnlyJudgeAtACompatibilityDoor and EngineProjectAudienceTest (the doors); this planner
+    // plans the judge it is given, whatever the style.
 
     /** {@code typed} with each unread let the statement it binds: it runs at its turn, on every road. */
     private static TypedQuery withUnreadLets(TypedQuery typed) {

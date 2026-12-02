@@ -93,8 +93,8 @@ class OpenClassMembersTest {
             // ("Approved to move guards down"))
             Map.entry("com.legend.testplan.EngineTextPlanning", Set.of(
                     // judgingRules replaced by style 2026-11-18 (E-Java's c732a61c4, train 18: the appeal asked of the
-                    // style, the judging rules deleted whole, 070c4ea3e)
-                    "public static com.legend.database.PlanStyle style(com.legend.testplan.BodyDriver$ExecEnv)",
+                    // style, the judging rules deleted whole, 070c4ea3e); style deleted 2026-12-02 (the one-edition
+                    // program's L8, census C09: the arm appeals wherever the harness's door installs it; a down move)
                     // (notAConstantError: deleted 2026-11-18 by E-Java's train-17 item 5, 645c3e4464 -- NotAConstant is the
                     // edge's, raised by its collector)
                     "private <init>()",

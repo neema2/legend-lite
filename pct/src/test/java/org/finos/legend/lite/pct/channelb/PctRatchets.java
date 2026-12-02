@@ -39,8 +39,8 @@ public final class PctRatchets {
         // the host judge is the only judge in compatibility, so the compatibility rules plan no database-judge
         // statement to measure); the user's ruling of 2026-11-19 ~20:05, "Keep judge yes and rebase": kept, re-based at
         // the merged batch's numbers, shrink-only from here). Set before ChannelB is first read: its rules are read
-        // once, at its class's initialisation
-        System.setProperty("pct.channelb.rules", "LITE");
+        // once, at its class's initialisation (lite's own door: the harness's one setting since L8, 2026-12-02)
+        System.setProperty(com.legend.compat.HarnessDoor.PROPERTY, com.legend.compat.HarnessDoor.LITE.value());
         System.setProperty("pct.channelb.judgeSql", "true");
         out.put("channel_b.essential.discovered", ChannelBEssentialTest.runSuite(new ArrayList<>()).size());
         judge(out, "essential");

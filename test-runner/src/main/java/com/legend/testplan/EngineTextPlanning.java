@@ -47,9 +47,8 @@ import java.util.List;
         return env.engineText();
     }
 
-    public static com.legend.database.PlanStyle style(BodyDriver.ExecEnv env) {
-        return env.options().style();
-    }
+    // (style(ExecEnv), the run's style for the arm's appeal gate: deleted 2026-12-02, the one-edition program's L8,
+    // census C09 -- the arm is installed by the harness's door alone, so where it runs its failed texts are appealed)
 
     public static java.util.Map<String, String> tableReplace(BodyDriver.ExecEnv env) {
         return env.postProcessors().tableReplace();

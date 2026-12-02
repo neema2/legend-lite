@@ -10,7 +10,6 @@ import org.junit.jupiter.api.Test;
 
 import java.sql.Connection;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -44,9 +43,19 @@ class EngineProjectAudienceTest {
     void itsThreePartsAreTheEnginesTestsStyleARunThatHearsNoAppealAndTheEdgesDoor() {
         EngineProjectAudience audience = EngineProjectAudience.INSTANCE;
         assertSame(PureText.ENGINE_TESTS, audience.options(false).planning().style());
-        assertFalse(audience.options(false).planning().style().answers(com.legend.testplan.EngineTestText.class),
-                "the shipped edge's styles judge no engine text");
-        assertTrue(audience.edgeRun() instanceof com.legend.testexec.NoEdgeRun);
+        // judged by the host: rule 4 of the compatibility program's rules of record, held where the judge is chosen since
+        // the one-edition program's L8 (2026-12-02, census C26; the test planner asked the style until then)
+        org.junit.jupiter.api.Assertions.assertEquals(com.legend.testplan.PlanningOptions.JudgeMode.HOST,
+                audience.options(false).judgeMode());
+        // and a test runner's own judge cannot replace it (PureTestRunner judges an audience's options by its own,
+        // judgedAs): the options hold the judges the door allows (the independent audit of L8, finding 1)
+        IllegalArgumentException refused = org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+                () -> audience.options(false).judgedAs(com.legend.testdoor.ExecuteOptions.NONE.withJudgeMode(
+                        com.legend.testplan.PlanningOptions.JudgeMode.BOTH)));
+        assertTrue(refused.getMessage().contains("the host judge is compatibility's only judge"), refused.getMessage());
+        org.junit.jupiter.api.Assertions.assertNull(audience.options(false).planning().sqlTextArm(),
+                "a legend-engine project's tests judge no engine text: only the tests' harness's door installs the arm");
+        org.junit.jupiter.api.Assertions.assertSame(ProjectRun.INSTANCE, audience.edgeRun());
     }
 
     @Test
@@ -61,6 +70,19 @@ class EngineProjectAudienceTest {
                     com.legend.error.AssertFailed.class, () -> Program.run(MODEL, "{|assertEquals(4, 1 + 2);}", "q::RT", c,
                             audience.options(false), audience.edgeRun(), audience::admitted));
             assertTrue(failing.getMessage().contains("expected: 4, actual: 3"), failing.getMessage());
+        }
+    }
+
+    /** DEFECT F01 (the one-edition program's census, 2026-12-02, fixed in its L8): an assert whose argument prints. The
+     *  door takes the print off (the print rule) and the run prints the side at the edge, legend-pure's text; until the
+     *  fix the run refused every printed side, so such a test always failed. */
+    @Test
+    void anAssertWhoseArgumentPrintsIsPrintedAtTheEdge() throws Exception {
+        EngineProjectAudience audience = EngineProjectAudience.INSTANCE;
+        try (Connection c = com.legend.testbackend.TestBackends.platform().open()) {
+            Program.Report printed = Program.run(MODEL, "{|assertEquals('1.5', (1.0 + 0.5)->toString());}", "q::RT", c,
+                    audience.options(false), audience.edgeRun(), audience::admitted);
+            assertTrue(printed.passed(), "a printed side: " + printed.verdicts());
         }
     }
 }

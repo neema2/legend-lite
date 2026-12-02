@@ -70,6 +70,14 @@ import java.util.stream.Stream;
  */
 public final class MinimalCorpus {
 
+    /** The door the corpus runs at (the one-edition program's L8, 2026-12-02): the harness's one setting, read for the
+     *  corpus's harness ({@code compat.Harness.CORPUS}: legend-engine's door by default, the lanes' and their pins';
+     *  legend-pure's a measurement with no pins of its own yet). The corpus asks it for its parts and never which door
+     *  it is. */
+    private static final com.legend.compat.HarnessDoor DOOR = com.legend.compat.HarnessDoor.current(
+            com.legend.compat.Harness.CORPUS);
+
+
     /** A test's outcome. SKIPPED (Phase 0.3): the body ran without a
      * failure but adjudicated NO verdict and the platform states the
      * program reaches no verdict function — such a test proves nothing
@@ -331,17 +339,6 @@ public final class MinimalCorpus {
                 }
             }
         }
-        // the lane's argument (-Dlegend.judge.mode, judge-lanes.sh) is the RUN's
-        // mode — handed to the runner once; nothing in the product reads it
-        com.legend.testplan.PlanningOptions.JudgeMode judgeMode = switch (
-                System.getProperty("legend.judge.mode", "host").toLowerCase(java.util.Locale.ROOT)) {
-            case "host" -> com.legend.testplan.PlanningOptions.JudgeMode.HOST;
-            // 'both' left with A4 of the compatibility program (stage A ratified by the user 2026-11-19): the corpus is
-            // a compatibility audience, judged by the host alone (rule 4 of the rules of record)
-            default -> throw new IllegalArgumentException("legend.judge.mode='"
-                    + System.getProperty("legend.judge.mode") + "': 'host' (the corpus's database pass left 2026-11-17; its"
-                    + " agreement gate with A4, 2026-11-19: the host judge is the only judge in compatibility)");
-        };
         // the corpus is ONE model every body reads: its catalog made once, before any body, with the model's rows, and
         // every body planned over it -- none registers them again (2026-12-01,
         // docs/records/corpus-catalog-preload-2026-12-01.md; until then each body that read the catalog inserted the
@@ -352,7 +349,10 @@ public final class MinimalCorpus {
                 // the judge mode alone: the style is the audience's (B3 step 2b, 2026-11-24 -- a style set here was
                 // dropped by judgedAs, which keeps the judge mode alone: the review of step 2's M1); and the preloaded
                 // catalog, which every body is planned over
-                com.legend.testdoor.ExecuteOptions.NONE.withJudgeMode(judgeMode).withCatalogPreloaded());
+                // (the judge: the host's, the corpus being a compatibility audience (rule 4 of the rules of record); the
+                // -Dlegend.judge.mode property that named it, whose one accepted value was host, deleted 2026-12-02, the
+                // one-edition program's L8, the census's H05)
+                com.legend.testdoor.ExecuteOptions.NONE.withJudgeMode(DOOR.judge(null)).withCatalogPreloaded());
         sharedSetupPrograms.forEach(runner::registerSetup);
     }
 
@@ -596,48 +596,27 @@ public final class MinimalCorpus {
         }
 
         /** legend-engine's audience for {@code t} (B3 step 2b, 2026-11-24: its options, its run hook and its door
-         *  together, so none is chosen apart from the others): the compatibility edge's options in upstream's plan style,
-         *  the corpus's appeals heard at the edge and decided by its referee, and the edge's test-body door. */
+         *  together, so none is chosen apart from the others), built by the doors' one definition (census C30, the
+         *  one-edition program's L8, 2026-12-02; the user's word to option A: written here until then): the door's options,
+         *  style and SQL-text arm for the corpus, its appeals heard at the edge, and its test-body reader. The corpus hands
+         *  in its own per-test machinery alone: the raw-SQL ledger of THIS test (Phase 2b: the session's seed prefix, then
+         *  everything the setups and the body execute; the executor appends through the options, the referee reads it)
+         *  and its replay referee over that ledger, both kept here for the corpus's own reads; and the test resources as
+         *  a store (data: docs/DATA_IN_THE_PLAN_2026_11_09.md L1, 2026-11-09: a CSV load's plan names its file by
+         *  reference and digest, the run reads it from here; the referee's copy of a CSV load reads the bytes the plan's
+         *  load read, B2b). */
         @Override
         public com.legend.test.Audience audience(PureTests.TestCase t) {
-            return new com.legend.test.Audience() {
-                @Override
-                public com.legend.testdoor.ExecuteOptions options(boolean shared) {
-                    // the raw-SQL ledger of THIS test (Phase 2b): the session's seed
-                    // prefix, then everything the setups and the body execute; the
-                    // executor appends through the options, the referee reads it
-                    recorder = new com.legend.compat.RawLedger.Recorder(
-                            shared ? seedLedger : List.of());
-                    referee = new com.legend.harness.ReplayReferee(recorder);
-                    // the test resources ride the same options as a store (data: docs/DATA_IN_THE_PLAN_2026_11_09.md
-                    // L1, 2026-11-09): a CSV load's plan names its file by reference and digest, the run reads it from
-                    // here; the same stores the edge's: the referee's copy of a CSV load reads the bytes the plan's load
-                    // read (B2b)
-                    com.legend.executionplan.DataStores stores = com.legend.executionplan.DataStores.resources(
-                            Corpus.RELATIONAL.getParent().getParent());
-                    return com.legend.testdoor.ExecuteOptions.recording(new com.legend.compat.CompatEdge(recorder, stores), stores)
-                            // legend-engine's texts, spelled by the edge (phase D's D1.0); legend-engine's own
-                            // tests' style since the edition program's step 3 (2026-11-26): the queries a test's
-                            // execute()s run get legend-engine's meaning, the test's own code Pure's; in the tests'
-                            // harness's dialects since the edition program's step 9, slice 2 (2026-11-26): the lane's
-                            // H2 text translated and its scan order are the harness's, no longer the edge's
-                            .withStyle(com.legend.compat.HarnessText.ENGINE_TESTS);
-                }
-
-                @Override
-                public com.legend.testexec.EdgeRun edgeRun() {
-                    // the corpus's appeals heard at the edge, decided by its referee (census C2, 2026-11-17)
-                    return com.legend.compat.AppealRun.with(referee);
-                }
-
-                @Override
-                public com.legend.TypedQuery admitted(com.legend.TypedQuery typed) {
-                    // legend-engine's tests read as its runner reads them: the edge's test-body door (B3 step 2), and
-                    // each print that is an assert's argument taken off (the print rule, 2026-11-28: the side's own
-                    // statement fetches its rows and the edge prints them where the judge is handed them)
-                    return com.legend.compat.UpstreamPrints.marked(com.legend.compat.UpstreamTestBodies.admitted(typed));
-                }
-            };
+            return DOOR.audience(com.legend.compat.Harness.CORPUS,
+                    shared -> {
+                        com.legend.compat.RawLedger.Recorder made = new com.legend.compat.RawLedger.Recorder(
+                                shared ? seedLedger : List.of());
+                        recorder = made;
+                        referee = new com.legend.harness.ReplayReferee(made);
+                        return made;
+                    },
+                    () -> java.util.Objects.requireNonNull(referee, "the test's referee, made with its options"),
+                    com.legend.executionplan.DataStores.resources(Corpus.RELATIONAL.getParent().getParent()));
         }
 
         @Override

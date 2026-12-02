@@ -89,7 +89,9 @@ class HookRulingTest {
                     () -> PlanStyle.PRODUCT.facet(com.legend.lowering.PureOnlyTexts.class))),
             // (census B17, 2026-11-17, lowering.RelationTexts: gone 2026-11-25 with the facet, stage B's B2b S5c; a shrink)
             // census C4, 2026-11-17: the engine-text assert's arm, and the hook only its answers hand out (the
-            // collector): each reached through the facet the product refuses. (The database judge's batch, BatchTexts,
+            // collector): each reached through the facet the product refuses. (Since 2026-12-02, the one-edition
+            // program's L8, census C09, the arm is installed in a run's options by the tests' harness's door and never
+            // asked of a style; every style's facet refuses it: onlyTheHarnessesDoorInstallsTheSqlTextArm below.) (The database judge's batch, BatchTexts,
             // the second such hook: deleted, NARROWS A HOOK THE USER RULED -- A4 of the compatibility program, stage A
             // ratified by the user 2026-11-19; moved down by the user's ruling of 2026-11-19 ~20:45 ("Approved to move
             // guards down"))
@@ -98,18 +100,71 @@ class HookRulingTest {
             Map.entry(com.legend.testplan.TextCollector.class, List.of(
                     () -> PlanStyle.PRODUCT.facet(com.legend.testplan.EngineTestText.class))));
 
-    /** C4's CAPABILITY (the orchestrator's ruling of 2026-11-17): the product's style does not judge legend-engine's
-     *  text -- the test planner asks it before any engine-text gate, and takes the ordinary path -- the edge's does.
-     *  Since step 9's S3 (2026-11-30) the tests' harness's styles alone: the shipped edge's styles judge none, and the
-     *  SQL-text assert's arm is the harness's ({@code compat.HarnessText}, its own style). */
+    /** C4's CAPABILITY (the orchestrator's ruling of 2026-11-17), census C09 since the one-edition program's L8
+     *  (2026-12-02): the product's options carry no arm for legend-engine's SQL text -- the test planner takes the
+     *  ordinary path -- and the tests' harness's door installs it exactly for a harness whose tests assert that text, at
+     *  every door that harness runs at (each a compatibility door). Until L8 the arm was a facet of the harness's styles,
+     *  asked of the style ({@code PlanStyle.answers}, deleted), and its appeal asked the style who it was. */
     @Test
-    void onlyTheEdgeJudgesEngineText() {
-        // (asked as the facet since step 9's S7, 2026-11-30: PlanStyle.answers, a question of its own until then)
-        Class<?> engineText = com.legend.testplan.EngineTestText.class;
-        assertFalse(PlanStyle.PRODUCT.answers(engineText));
-        assertFalse(com.legend.edge.PureText.UPSTREAM.answers(engineText));
-        assertTrue(com.legend.compat.HarnessText.UPSTREAM.answers(engineText));
-        assertTrue(com.legend.compat.HarnessText.ENGINE_TESTS.answers(engineText));
+    void onlyTheHarnessesDoorInstallsTheSqlTextArm() {
+        assertEquals(null, com.legend.testdoor.ExecuteOptions.NONE.planning().sqlTextArm());
+        for (com.legend.compat.Harness harness : com.legend.compat.Harness.values()) {
+            for (com.legend.compat.HarnessDoor door : harness.doors()) {
+                boolean armed = door.dressed(com.legend.testdoor.ExecuteOptions.NONE, harness).planning()
+                        .sqlTextArm() != null;
+                assertEquals(harness.assertsUpstreamsSqlText(), armed, harness + " at " + door.value() + "'s door");
+            }
+        }
+    }
+
+    /** RULE 4 OF THE COMPATIBILITY PROGRAM'S RULES OF RECORD, held where a judge is chosen (the user's words of
+     *  2026-11-19: "Host judge is only judge in compatibility, database and host both in product with carve out that
+     *  host is allowed to compare"; A4, ratified by the user the same day). Until the one-edition program's L8
+     *  (2026-12-02, census C26: its link to the audience) the test planner held it by asking the run's style who it
+     *  was; the doors' one definition holds it now: a door whose options record the compatibility edge judges by the
+     *  host alone -- its {@code judge} refuses another by name, and the options it makes carry the judges it allows, so
+     *  options asking another are refused wherever they are made, a test runner's own judge included (the independent
+     *  audit of L8, finding 1: until the options carried them, a runner's judgedAs replaced the door's judge unchecked) --
+     *  and lite's own door plans any. */
+    @Test
+    void theHostIsTheOnlyJudgeAtACompatibilityDoor() {
+        for (com.legend.compat.HarnessDoor door : com.legend.compat.HarnessDoor.values()) {
+            boolean compatibility = door.options(com.legend.compat.Harness.PCT_CASES,
+                    new com.legend.compat.RawLedger.Recorder(), com.legend.executionplan.DataStores.none()).edge()
+                    .records();
+            for (com.legend.testplan.PlanningOptions.JudgeMode judge
+                    : com.legend.testplan.PlanningOptions.JudgeMode.values()) {
+                if (!compatibility) {
+                    assertEquals(judge, door.judge(judge.name()), door.value() + "'s door plans every judge");
+                } else if (judge == com.legend.testplan.PlanningOptions.JudgeMode.HOST) {
+                    assertEquals(judge, door.judge(judge.name()));
+                } else {
+                    IllegalArgumentException refused = assertThrows(IllegalArgumentException.class,
+                            () -> door.judge(judge.name()), door.value() + "'s door allowed the " + judge + " judge");
+                    assertTrue(refused.getMessage().contains("the host judge is compatibility's only judge"),
+                            refused.getMessage());
+                }
+            }
+            if (compatibility) {
+                assertEquals(com.legend.testplan.PlanningOptions.JudgeMode.HOST, door.judge(null),
+                        door.value() + "'s door's own judge");
+                // and the options the door makes refuse any other, however the judge is asked for afterwards -- a test
+                // runner's own judge included (judgedAs; the independent audit of L8, finding 1)
+                for (com.legend.compat.Harness harness : com.legend.compat.Harness.values()) {
+                    com.legend.testdoor.ExecuteOptions options = door.dressed(com.legend.testdoor.ExecuteOptions.NONE,
+                            harness);
+                    for (com.legend.testplan.PlanningOptions.JudgeMode judge : java.util.List.of(
+                            com.legend.testplan.PlanningOptions.JudgeMode.DATABASE,
+                            com.legend.testplan.PlanningOptions.JudgeMode.BOTH)) {
+                        IllegalArgumentException refused = assertThrows(IllegalArgumentException.class,
+                                () -> options.withJudgeMode(judge), door.value() + "'s options took the " + judge
+                                        + " judge for " + harness);
+                        assertTrue(refused.getMessage().contains("the host judge is compatibility's only judge"),
+                                refused.getMessage());
+                    }
+                }
+            }
+        }
     }
 
     private static final String SITES = "2026-11-18: LoweringForms.existsJoin's argument type: the lowering's alias"
@@ -558,6 +613,10 @@ class HookRulingTest {
         assertEquals(new TreeSet<>(List.of(
                 "EdgeHearing <- com.legend.compat.Appeals",
                 "EdgeRun <- com.legend.compat.AppealRun",
+                // a legend-engine project's own tests' run (the one-edition program's L8, defect F01, 2026-12-02): prints
+                // a side at the edge, hears no appeal; until then lite's run, which refused every printed side
+                "EdgeHearing <- com.legend.compat.ProjectRun$Hearing",
+                "EdgeRun <- com.legend.compat.ProjectRun",
                 "Edge <- com.legend.compat.CompatEdge",
                 "PureOnlyTexts <- com.legend.edge.EdgePureOnlyTexts",
                 // (ResultEnvelopes <- com.legend.edge.EngineResultEnvelopes: gone 2026-11-30, part B's B8a)

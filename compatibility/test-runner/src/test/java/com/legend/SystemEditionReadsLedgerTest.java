@@ -27,20 +27,18 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             Map.entry("testplan.BodyDriver -> database.PlanStyle.dialect", 1),
             Map.entry("testplan.BodyDriver -> database.PlanStyle.facet", 2),
             Map.entry("testplan.BodyDriver -> planner.UpstreamPlans.generatedTestDataPlan", 1),
-            Map.entry("testplan.EngineTextGates -> database.PlanStyle.answers", 1),
-            Map.entry("testplan.EngineTextGates -> database.PlanStyle.facet", 1),
             Map.entry("testplan.SeedSqlForms -> database.PlanStyle.facet", 2),
             Map.entry("testplan.SeedSqlForms -> planner.UpstreamPlans.engineSeedSql", 1),
             Map.entry("testplan.SeedSqlForms -> planner.UpstreamPlans.engineSeedSqlFromRecords", 1),
             Map.entry("testplan.Seeds -> database.PlanStyle.facet", 1),
             Map.entry("testplan.Seeds -> planner.UpstreamPlans.ddlText", 1),
             Map.entry("testplan.TestDoor -> database.PlanStyle.PRODUCT", 1),
-            Map.entry("testplan.TestPlanner -> database.PlanStyle.PRODUCT", 1),
+            // (testplan.TestPlanner -> database.PlanStyle.PRODUCT, 1: the judge's link to the audience, census C26,
+            // deleted 2026-12-02 by L8 -- rule 4 held where the judge is chosen, the doors' one definition)
             Map.entry("testplan.TestPlanner -> database.PlanStyle.dialect", 1),
             Map.entry("testplan.TestPlanner -> database.PlanStyle.twoForm", 1),
             Map.entry("testplan.TestPlanner -> testdatagen.LitePrinting.INSTANCE", 1),
             // compatibility: the harness's styles and the test bodies' door
-            Map.entry("compat.HarnessText -> database.PlanStyle.answers", 1),
             Map.entry("compat.HarnessText -> database.PlanStyle.facet", 2),
             Map.entry("compat.HarnessText -> database.PlanStyle.graphKeyDate", 1),
             Map.entry("compat.HarnessText -> database.PlanStyle.graphKeyString", 1),
@@ -53,9 +51,11 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             // (C04) and the writer hooks (C35): 66 kinds, 77 call sites, L8's ground
             Map.entry("compat.AppealRun -> compat.Appeals.<init>", 1),
             Map.entry("compat.Appeals -> compat.CompiledPureHostForms.INSTANCE", 1),
-            Map.entry("compat.EngineProjectAudience -> compat.CompiledPureHostForms.INSTANCE", 1),
-            Map.entry("compat.EngineProjectAudience -> testexec.NoEdgeRun.with", 1),
-            Map.entry("compat.HarnessText -> compat.EdgeEngineTestText.INSTANCE", 2),
+            // L8, defect F01 (2026-12-02): a legend-engine project's tests run compat.ProjectRun, which prints a side at the
+            // edge (compat.EngineProjectAudience -> compat.CompiledPureHostForms.INSTANCE and -> testexec.NoEdgeRun.with,
+            // 1 each: gone)
+            Map.entry("compat.EngineProjectAudience -> compat.ProjectRun.INSTANCE", 1),
+            Map.entry("compat.ProjectRun -> compat.CompiledPureHostForms.INSTANCE", 1),
             Map.entry("compat.ServiceTestRunner -> result.ResultSink.execution", 1),
             Map.entry("compat.ServiceTestRunner -> testexec.NoEdgeRun.NONE", 1),
             Map.entry("compat.SqlTextRuns -> compat.Appeals.hold", 2),
@@ -116,7 +116,30 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             Map.entry("testplan.TestDoor -> testexecutionplan.Edge.records", 1),
             Map.entry("testplan.TestDoor -> testexecutionplan.Edge.seed", 1),
             Map.entry("testplan.TestDoor -> testexecutionplan.NoEdge.NONE", 1),
-            Map.entry("testplan.TestPlanner -> testplan.PlanningOptions.catalogPreloaded", 1));
+            Map.entry("testplan.TestPlanner -> testplan.PlanningOptions.catalogPreloaded", 1),
+            // the doors defined once (the one-edition program's L8, 2026-12-02): the door definition's own reads of the
+            // carriers -- a compatibility door's appeals and edge, lite's own door's product style and no appeal --
+            // which PCT's and the corpus's tests made before, outside these jars: 4 kinds, 5 call sites, seen now
+            Map.entry("compat.HarnessDoor -> compat.AppealRun.with", 1),
+            Map.entry("compat.HarnessDoor -> compat.CompatEdge.<init>", 1),
+            // L8's C09 (2026-12-02): the SQL-text arm installed by the door, no longer a facet of the harness's styles
+            // (compat.HarnessText -> compat.EdgeEngineTestText.INSTANCE, 2: gone)
+            // (compat.HarnessText -> database.PlanStyle.answers, testplan.EngineTextGates -> database.PlanStyle.answers and
+            // -> database.PlanStyle.facet, 1 each: deleted with PlanStyle.answers, the same step)
+            Map.entry("compat.HarnessDoor -> compat.EdgeEngineTestText.INSTANCE", 1),
+            // legend-engine's door for a test body built on the product's (L8, 2026-12-02, C30 option A, the user's word):
+            // its body style and its body reader, defined once in compat.EngineProjectAudience
+            Map.entry("compat.HarnessDoor -> compat.EngineProjectAudience.BODY_STYLE", 1),
+            Map.entry("compat.HarnessDoor -> compat.EngineProjectAudience.read", 1),
+            Map.entry("compat.HarnessDoor -> testdoor.ExecuteOptions.withSqlTextArm", 1),
+            // the judges a door allows, set by the doors (L8, 2026-12-02, the independent audit's finding 1)
+            Map.entry("compat.HarnessDoor -> testdoor.ExecuteOptions.withJudges", 1),
+            Map.entry("compat.EngineProjectAudience -> testdoor.ExecuteOptions.withJudges", 1),
+            Map.entry("testdoor.ExecuteOptions -> testplan.PlanningOptions.withJudges", 1),
+            Map.entry("testdoor.ExecuteOptions -> testplan.PlanningOptions.withSqlTextArm", 1),
+            Map.entry("testplan.EngineTextGates -> testplan.PlanningOptions.sqlTextArm", 1),
+            Map.entry("compat.HarnessDoor -> database.PlanStyle.PRODUCT", 2),
+            Map.entry("compat.HarnessDoor -> testexec.NoEdgeRun.NONE", 1));
 
     /** The test runner's carriers of a door's choice (the one-edition program's L1, 2026-12-02, the code census's rows
      *  C09, C26-C30, C40, C42, C43): the engine-text assert arm and its collector, the SQL-text ledger recorder, the run
@@ -130,9 +153,15 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             "com.legend.testexec.HostForms", "com.legend.test.Audience", "com.legend.testexecutionplan.JsonGrammar");
 
     /** The test runner's members that carry a door's choice (L1): the judge's link to the audience (C26), the corpus's
-     *  run configuration (C40), the style a side's shape is asked with (C43). */
+     *  run configuration (C40), the style a side's shape is asked with (C43) (and C26's link to the audience, the test
+     *  planner's refusal, until L8 deleted it); and since L8 (2026-12-02) the SQL-text
+     *  arm's installation in a run's options (C09: the door definition installs it, the test planner reads it). */
     private static final Set<String> SYSTEM_MEMBERS = Set.of(
-            "com.legend.testplan.TestPlanner.refuseTheDatabaseJudgeInCompatibility",
+            "com.legend.testplan.PlanningOptions.sqlTextArm", "com.legend.testplan.PlanningOptions.withSqlTextArm",
+            "com.legend.testdoor.ExecuteOptions.withSqlTextArm",
+            // the judges a door allows (L8, the audit's finding 1): C26's link "onto the setting's judges"
+            "com.legend.testplan.PlanningOptions.judges", "com.legend.testplan.PlanningOptions.withJudges",
+            "com.legend.testdoor.ExecuteOptions.withJudges",
             "com.legend.testplan.PlanningOptions.catalogPreloaded",
             "com.legend.testplan.PlanningOptions.withCatalogPreloaded",
             "com.legend.testplan.JudgePlans.shapeOf", "com.legend.testplan.EngineTextPlanning.shapeOf");

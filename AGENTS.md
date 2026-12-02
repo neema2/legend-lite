@@ -858,7 +858,7 @@ otherwise, which is how it drifted:
 A full round is 1-2 hours and a corpus regeneration about 40 minutes; one Bazel run at a time per container. So:
 
 1. **A failure goes through the narrowest runner first, never a full regeneration.** A corpus test:
-   `bazel run //spec:corpus_one -- <duckdb|h2> host <test fqn>` (about 2 minutes); a PCT or core test: its own
+   `bazel run //spec:corpus_one -- <duckdb|h2> <test fqn>` (about 2 minutes); a PCT or core test: its own
    target with `--test_filter`. Only when every failure of a round is fixed this way does the step regenerate.
 2. **Probe, don't guess.** Where a fix depends on a shape you have not seen (a typed tree, a plan, a SQL text), print
    it once with a temporary debug line in the Bazel tree (never committed) and the narrow runner, then write the fix.
@@ -899,7 +899,7 @@ about 30 minutes.
 SQL size pins, which may only go down. SQL text staying the same is not a goal, and no harness is built to check it.
 
 **For every small change, in the working session (minutes):** compile, then run only what exercises it: one test
-class (`--test_filter`), one corpus test (`bazel run //spec:corpus_one -- <duckdb|h2> host <test>`), one PCT suite.
+class (`--test_filter`), one corpus test (`bazel run //spec:corpus_one -- <duckdb|h2> <test>`), one PCT suite.
 No full round and no regeneration for a small change.
 
 **At the end of each big step, all of these at once:**

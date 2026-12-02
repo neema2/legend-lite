@@ -50,7 +50,7 @@ before then; reviving the map means a feeder at the plan runner's send, beside t
 kept as the record of how it was measured.
 
 ```
-bazel run //spec:corpus_one -- --jvm_flag=-Dlegend.diagnostics=primitives=per-test duckdb host > corpus.log
+bazel run //spec:corpus_one -- --jvm_flag=-Dlegend.diagnostics=primitives=per-test duckdb > corpus.log
 bazel test --local_test_jobs=1 --jvmopt=-Dlegend.diagnostics=primitives //pct:pct_<lane>   # each lane; keep test.log
 bazel run //tools/census:primitive_map -- $PWD/corpus.log duckdb=<the lane's test.logs, comma-separated> ...
 bazel run //tools/census:primitive_cover -- $PWD/corpus.log [2]

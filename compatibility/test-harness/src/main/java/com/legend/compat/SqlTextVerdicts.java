@@ -17,7 +17,6 @@ import com.legend.testplan.EngineTextPlanning;
 import com.legend.testplan.JudgePlans;
 
 import static com.legend.testexecutionplan.Verdicts.ok;
-import static com.legend.compat.SqlTextReferee.textsDiffer;
 import static com.legend.compat.SqlTextReferee.isPopulationGolden;
 import static com.legend.compat.SqlTextReferee.stripChainedPlanWarning;
 import static com.legend.compat.SqlTextReferee.scalarString;
@@ -259,7 +258,7 @@ final class SqlTextVerdicts {
         // (TestPlan.extensionsByVerdict; the plan-as-data design's step 8b, 2026-11-08)
         // (under lite's own rules a failed text is the verdict and no appeal is heard: none is numbered, so the plan
         // names none -- the slice 2 invariant audit's D2, 2026-11-08)
-        int appeal = appeals(env) ? EngineTextPlanning.appeal(env, ((Appeal) c.appeal())::numbered) : com.legend.testexecutionplan.RootLoop.NO_APPEAL;
+        int appeal = EngineTextPlanning.appeal(env, ((Appeal) c.appeal())::numbered);
         return EngineTextPlanning.check(List.of(golden, ours), new HostJudgment.EdgeJudged(new EngineTextJudgment(
                 c.name(), c.golden(), c.ours(), c.textEqual(), c.decline()), appeal, c.oursOrigin(), routed));
     }
@@ -323,7 +322,6 @@ final class SqlTextVerdicts {
         // appeal numbered for the plan and heard at the batch's root loop, its decline the row's data: deleted with the
         // database judge's appeal path, A4 of the compatibility program, stage A ratified by the user 2026-11-19 -- the
         // host judge is the only judge in compatibility, so no batch plans an engine-text row)
-        boolean appeals = appeals(env);
         if (decline != null) {
             // no collector and no verdict row: nothing of a plan carries the decline to its turn -- refused by name,
             // never told to a listener at planning (hole 5, 2026-11-08)
@@ -333,24 +331,20 @@ final class SqlTextVerdicts {
         if (textEqual) {
             return ok();
         }
-        if (!appeals) {
-            return textsDiffer(name, golden, ours, decline);
-        }
         // a failed text under the compatibility rules with no verdict row and no collector: reached at planning alone,
         // where no body's run hears an appeal -- refused by name, no appeal numbered that no plan carries (the slice 2
         // audit, 2026-11-08; Appeals.hold refused the same, after numbering it)
         throw new IllegalStateException(name + " (sql-text): an appeal heard outside a body's run");
     }
 
-    /** Whether a failed text may be appealed (the rows leg, a re-run of the arm): the edge's style alone -- in lite's
-     *  own runs the two texts are the verdict, and after a verdict the harness may only explain (the user, 2026-11-05).
-     *  The style says (the orchestrator's ruling of 2026-11-18: the edge knows it is the edge; the judging rules'
-     *  data before): a plan worded in legend-pure's words, which only the edge's hook hears (TestRunner's check) --
-     *  one of the edge's styles, or one of the harness's, which wrap them (step 9's S11, 2026-11-30). */
-    private static boolean appeals(BodyDriver.ExecEnv env) {
-        com.legend.database.PlanStyle style = EngineTextPlanning.style(env);
-        return PureText.isEdgeStyle(style) || HarnessText.isHarnessStyle(style);
-    }
+    // (appeals(ExecEnv), whether a failed text could be appealed, asked of the run's style by identity -- the edge's
+    // styles and the harness's -- with any other style taking the two texts as the verdict: deleted 2026-12-02, the
+    // one-edition program's L8, census C09. The other branch was reached by one measurement alone, door parity's
+    // observer, which wrapped a harness style and so failed the identity check (the independent audit of L8, finding 2;
+    // seven of the H2 lane's attributions moved with it). This arm runs only where it is installed, and in main code the
+    // doors' one definition alone installs it, at a compatibility door for a harness whose tests assert legend-engine's
+    // SQL text (SystemArchitectureTest.aDoorsPartsAreInstalledByTheDoorsAlone), so a failed text is appealed wherever it
+    // runs)
 
     /**
      * OUR text -- the arm's actual side (the producer, the exec read, the plan navigation, the strip) read as the
@@ -516,7 +510,7 @@ final class SqlTextVerdicts {
         }
         // the engine's chained-plan warning is a golden's own text: stripped for compatibility mode's comparison alone;
         // in lite's own runs the two texts are the verdict as they are (the deep audit, 2026-11-05)
-        golden = appeals(env) ? stripChainedPlanWarning(golden) : golden;
+        golden = stripChainedPlanWarning(golden);
         // from here every path is THIS arm's verdict — the marker lets
         // the dual-channel probe bucket walk-vs-arm outcomes as the
         // DESIGNED text-vs-rows divergence, never pinned disagreement
@@ -747,7 +741,7 @@ final class SqlTextVerdicts {
             AssertVerdicts.@com.legend.base.Nullable SpliceHook hook) {
         // the engine's chained-plan warning is a golden's own text: stripped for compatibility mode's comparison alone;
         // in lite's own runs the two texts are the verdict as they are (the deep audit, 2026-11-05)
-        golden = appeals(env) ? stripChainedPlanWarning(golden) : golden;
+        golden = stripChainedPlanWarning(golden);
         boolean textEqual = golden.equals(ours);
         FrameFacts fm = frameMappingAndClass(resultArg, letPrefix, hook, specs);
         // the engine's statement-per-let plan (batch 69a): golden(k) may
@@ -857,7 +851,7 @@ final class SqlTextVerdicts {
         }
         // the engine's chained-plan warning is a golden's own text: stripped for compatibility mode's comparison alone;
         // in lite's own runs the two texts are the verdict as they are (the deep audit, 2026-11-05)
-        golden = appeals(env) ? stripChainedPlanWarning(golden) : golden;
+        golden = stripChainedPlanWarning(golden);
         boolean textEqual = golden.equals(ours);
         if (letStatement != null && fm.mappingRef() != null) {
             String letCls = letStatement.value().info().type()
@@ -1419,7 +1413,7 @@ final class SqlTextVerdicts {
             TypedSpec rowsRead, @com.legend.base.Nullable TypedSpec populationRead,
             @com.legend.base.Nullable String mappingFqn, List<TypedSpec> letPrefix, SpecCompiler specs,
             AssertVerdicts.@com.legend.base.Nullable SpliceHook hook) {
-        if (!appeals(env) || textEqual) {
+        if (textEqual) {
             return null;
         }
         // the rows planned where the appeal reads them: the body's own environment for a system-routed body's assert

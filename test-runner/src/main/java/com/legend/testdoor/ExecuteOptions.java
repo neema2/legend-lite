@@ -76,6 +76,20 @@ public record ExecuteOptions(PlanningOptions planning, com.legend.executionplan.
         return new ExecuteOptions(planning.withStyle(style), stores);
     }
 
+    /** These options with the judges their door allows: options asking another judge are refused by name, wherever they
+     *  are made ({@link PlanningOptions#judges}; the one-edition program's L8, 2026-12-02, census C26). Set by the door
+     *  that makes the run's options (compat.HarnessDoor, compat.EngineProjectAudience). */
+    public ExecuteOptions withJudges(java.util.Set<PlanningOptions.JudgeMode> allowed) {
+        return new ExecuteOptions(planning.withJudges(allowed), stores);
+    }
+
+    /** These options with the tests' harness's arm for an assert on legend-engine's SQL text installed, or none
+     *  ({@code null}): set by the door definition that runs the harness ({@code compat.HarnessDoor}), never by a product
+     *  caller (the one-edition program's L8, 2026-12-02, census C09). */
+    public ExecuteOptions withSqlTextArm(com.legend.testplan.@com.legend.base.Nullable EngineTestText arm) {
+        return new ExecuteOptions(planning.withSqlTextArm(arm), stores);
+    }
+
     /** These options over the corpus's PRELOADED catalog (2026-12-01; {@code TestExecution.preloadCatalog}): the body
      *  names the catalog named for its model and places no registration of the model's rows. Nothing is trusted: where
      *  no preload made that catalog, or the process's catalog is another, exec refuses the run by the catalog's name. */

@@ -92,13 +92,9 @@ public final class PureText {
         return ENGINE_DATABASES.contains(database);
     }
 
-    /** Whether {@code style} is one of the edge's ({@link #UPSTREAM}, {@link #PURE_V1}, {@link #ENGINE_TESTS},
-     *  {@link #ENGINE_PCT}): a plan in legend-pure's words, which only the edge's hook hears (train 17, 2026-11-18).
-     *  The tests' harness's styles wrap two of these and are known by its
-     *  own class (step 9's S11, 2026-11-30: they were this class's {@code Redialected} until then). */
-    public static boolean isEdgeStyle(PlanStyle style) {
-        return style == UPSTREAM || style == PURE_V1 || style == ENGINE_TESTS || style == ENGINE_PCT;
-    }
+    // (isEdgeStyle(PlanStyle), whether a style was one of these four, asked by the SQL-text arm's appeal gate: deleted
+    // 2026-12-02, the one-edition program's L8 (census C09) -- the arm is installed by the harness's door alone, so where
+    // it runs its failed texts are appealed)
 
     public static final PlanStyle UPSTREAM = new PlanStyle() {
         @Override
@@ -107,15 +103,6 @@ public final class PureText {
         }
 
 
-
-        /** The declared kinds ({@link PlanStyleFacets#KINDS}). The shipped edge judges no engine text (step 9's S3,
-         *  2026-11-30): the SQL-text assert's facet is the tests' harness's, whose styles answer it
-         *  ({@code compat.HarnessText}); under this style such an assert takes the ordinary path, where its upstream text
-         *  native is refused by name at lowering. */
-        @Override
-        public boolean answers(Class<?> kind) {
-            return PlanStyleFacets.KINDS.contains(kind);
-        }
 
         @Override
         public <F> F facet(Class<F> kind) {
@@ -243,21 +230,6 @@ public final class PureText {
             return UPSTREAM.dialect(type);
         }
 
-        /** The declared kinds, as {@link #UPSTREAM}'s (census C4, 2026-11-17: the pure/v1 routes plan a query, never a
-         *  test body's asserts, so no judge asks this style; the SQL-text assert's facet is none of its). */
-        @Override
-        public boolean answers(Class<?> kind) {
-            if (!PlanStyleFacets.KINDS.contains(kind)) {
-                // a kind outside the edge's list -- the SQL-text assert's, the one a judge asks about -- is refused by
-                // name, as judgesEngineText was until step 9's S7 (its audit's finding 4: the refusal had become a quiet
-                // "no", and lowering refused the native later in other words)
-                throw new com.legend.error.NotImplementedException("judging legend-engine's text under the pure/v1"
-                        + " route's style: the pure/v1 routes plan queries, never a test body's asserts (PCT and the"
-                        + " corpus plan under UPSTREAM)");
-            }
-            return true;
-        }
-
         @Override
         public @com.legend.base.Nullable TraceCell traceCell() {
             return UPSTREAM.traceCell();
@@ -349,11 +321,6 @@ public final class PureText {
             @Override
             public SqlDialect dialect(DatabaseType type) {
                 return base.dialect(type);
-            }
-
-            @Override
-            public boolean answers(Class<?> kind) {
-                return base.answers(kind);
             }
 
             @Override

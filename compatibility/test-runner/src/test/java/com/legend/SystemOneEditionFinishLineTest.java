@@ -33,15 +33,21 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
     private static final List<Row> SYSTEM_ROWS = List.of(
             live("C09 the engine-text assert arm", "com.legend.testplan.EngineTestText", Fate.HARNESS_HOOK),
             live("C26 the judge", "com.legend.testplan.PlanningOptions$JudgeMode", Fate.KEEP),
-            live("C26 the judge's link to the audience",
-                    "com.legend.testplan.TestPlanner#refuseTheDatabaseJudgeInCompatibility", Fate.DELETED),
+            // gone 2026-12-02, L8: the test planner asked the run's style who it was; the doors' one definition holds rule
+            // 4 where a judge is chosen (HookRulingTest.theHostIsTheOnlyJudgeAtACompatibilityDoor)
+            new Row("C26 the judge's link to the audience",
+                    "com.legend.testplan.TestPlanner#refuseTheDatabaseJudgeInCompatibility", Fate.DELETED, false),
             live("C27 the SQL-text ledger recorder", "com.legend.testexecutionplan.Edge", Fate.HARNESS_HOOK),
             live("C28 the run hook", "com.legend.testexec.EdgeRun", Fate.HARNESS_HOOK),
             live("C29a the host judge's equality by audience", "com.legend.testexec.HostForms#exactNumbersByValue",
                     Fate.EDITION_ROW),
             live("C29b a caught error's words", "com.legend.testexec.HostForms#caught", Fate.PRESENTER),
-            // the census's HARNESS; DELETED here: folded into the harness's one setting (the plan, L8's order, 2026-12-02)
-            live("C30 the test audience", "com.legend.test.Audience", Fate.DELETED),
+            // the census's HARNESS. Marked DELETED by L1 (2026-12-02), reading the plan's "folded in" as deleted; corrected
+            // by L8 on the user's word the same day (option A, "Okay"): the audience is the Pure test runner's one handoff
+            // of a door's parts, which the runner (below compatibility) cannot look up itself and asks for per test; it is
+            // built where the doors are defined (compat.HarnessDoor.audience) and its implementations are closed below.
+            // A relabelling, not a deletion: the count still to leave drops by one for it
+            live("C30 the test audience", "com.legend.test.Audience", Fate.HARNESS_HOOK),
             live("C31 the plan's opaque compatibility data", "com.legend.testexecutionplan.Extension",
                     Fate.HARNESS_HOOK),
             // KEEP, not the census's HARNESS (L8's dependency read, 2026-12-02): the catalog's preload is a fact of the
@@ -63,16 +69,18 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
     }
 
     private static final List<SourceRow> SOURCE_ROWS = List.of(
+            // H01, H02 and H04 gone 2026-12-02, L8.2: the harness's one setting naming the door replaced them
             new SourceRow("H01 PCT channel A's audience", "pct/extension/PctPlanRoute.java", "\"pct.audience\"",
-                    Fate.DELETED, true),
+                    Fate.DELETED, false),
             new SourceRow("H01 PCT channel A's rules", "pct/extension/PctPlanRoute.java", "\"pct.channela.rules\"",
-                    Fate.DELETED, true),
+                    Fate.DELETED, false),
             new SourceRow("H02 PCT channel B's rules", "pct/channelb/ChannelB.java", "\"pct.channelb.rules\"",
-                    Fate.DELETED, true),
+                    Fate.DELETED, false),
             new SourceRow("H04 the edge tests' door", "com/legend/testing/EdgeProgram.java",
-                    "\"legend.edge.program.door\"", Fate.DELETED, true),
+                    "\"legend.edge.program.door\"", Fate.DELETED, false),
+            // gone 2026-12-02, L8.1: the corpus's judge-mode property deleted (its one accepted value was host)
             new SourceRow("H05 the corpus's judge", "com/legend/rcorpus/MinimalCorpus.java", "\"legend.judge.mode\"",
-                    Fate.DELETED, true),
+                    Fate.DELETED, false),
             new SourceRow("H11 the corpus's referee lane", "com/legend/rcorpus/MinimalCorpus.java", "refereeLane(",
                     Fate.DELETED, true),
             new SourceRow("H12 PCT's backend through the plan", "pct/extension/PctBackend.java", "throughThePlan(",
@@ -80,7 +88,7 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
 
     /** The rows still to leave over the whole system: measured 2026-12-02 (L1), 50 of 65 (the core's 37; C26's link,
      *  C29a, C29b, C30, C42 and C43; and H01 twice, H02, H04, H05, H11 and H12). The finish line is 0. */
-    private static final int SYSTEM_TO_GO = 50;
+    private static final int SYSTEM_TO_GO = 43;   // 50 -> 49, L8.1 (2026-12-02): H05 left; 49 -> 45, L8.2: H01 twice, H02, H04; 45 -> 44, L8's C26: the judge's link to the audience; 44 -> 43, L8's C30 relabelled a harness hook on the user's word (option A), not deleted
 
     @Override
     protected List<Row> rows() {
@@ -172,9 +180,14 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
             // and its collectors, the audience, the one-form JSON grammar
             Map.entry("com.legend.database.PlanStyle", Set.of("com.legend.compat.HarnessText$Style")),
             Map.entry("com.legend.exec.ProgramRunner$ProgramSink", Set.of("com.legend.testexec.TestRunner$Moved")),
-            Map.entry("com.legend.test.Audience", Set.of("com.legend.compat.EngineProjectAudience", "com.legend.test.Audience (anonymous, 1)")),
-            Map.entry("com.legend.testexec.EdgeHearing", Set.of("com.legend.compat.Appeals", "com.legend.testexec.NoEdgeRun$Hearing")),
-            Map.entry("com.legend.testexec.EdgeRun", Set.of("com.legend.compat.AppealRun", "com.legend.testexec.NoEdgeRun")),
+            // + the doors' one definition's, 2026-12-02 (L8, C30 option A, the user's word): the corpus's audience, written
+            // in its tests' code until then (where this list could not see it)
+            Map.entry("com.legend.test.Audience", Set.of("com.legend.compat.EngineProjectAudience", "com.legend.compat.HarnessDoor$HarnessAudience", "com.legend.test.Audience (anonymous, 1)")),
+            // + compat.ProjectRun and its hearing, 2026-12-02 (L8, defect F01): a legend-engine project's own tests' run,
+            // which prints a side a print was taken off at the edge -- until then lite's run with the compatibility host
+            // forms (NoEdgeRun.with, deleted), whose hearing refused every printed side
+            Map.entry("com.legend.testexec.EdgeHearing", Set.of("com.legend.compat.Appeals", "com.legend.compat.ProjectRun$Hearing", "com.legend.testexec.NoEdgeRun$Hearing")),
+            Map.entry("com.legend.testexec.EdgeRun", Set.of("com.legend.compat.AppealRun", "com.legend.compat.ProjectRun", "com.legend.testexec.NoEdgeRun")),
             Map.entry("com.legend.testexec.HostForms", Set.of("com.legend.compat.CompiledPureHostForms", "com.legend.testexec.LiteHostForms")),
             Map.entry("com.legend.testexecutionplan.Edge", Set.of("com.legend.compat.CompatEdge", "com.legend.testexecutionplan.NoEdge")),
             Map.entry("com.legend.testexecutionplan.Extension", Set.of("com.legend.compat.Appeal", "com.legend.compat.EffectTexts", "com.legend.compat.EngineTextJudgment", "com.legend.compat.PrintedSides$Print", "com.legend.compat.RefereeLoad")),
@@ -280,15 +293,16 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
             Map.entry("legend.edge.cases", 1),
             Map.entry("legend.edge.channelb", 1),
             Map.entry("legend.edge.oneplan", 1),
-            Map.entry("legend.edge.program.door", 1),
             Map.entry("legend.edge.purev1", 1),
             Map.entry("legend.edge.purev1.plantext", 1),
+            // the harness's one setting naming the door (L8.2, 2026-12-02), read by compat.HarnessDoor alone: it replaced
+            // pct.audience and pct.channela.rules (H01), pct.channelb.rules (H02) and legend.edge.program.door (H04)
+            Map.entry("legend.harness.door", 1),
             Map.entry("legend.engine.fixtures", 1),
             Map.entry("legend.guard.subject", 2),
             Map.entry("legend.judge.host.log", 1),
             Map.entry("legend.judge.host.verdict", 1),
             Map.entry("legend.judge.ledger", 1),
-            Map.entry("legend.judge.mode", 5),
             Map.entry("legend.mapping.trace", 1),
             Map.entry("legend.measure.runs", 1),
             Map.entry("legend.plan.roundtrip", 1),
@@ -306,11 +320,8 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
             Map.entry("measure.threads", 1),
             Map.entry("measure.timeout", 1),
             Map.entry("natives.debug", 1),
-            Map.entry("pct.audience", 2),
-            Map.entry("pct.channela.rules", 2),
-            Map.entry("pct.channelb.judge", 2),
+            Map.entry("pct.channelb.judge", 1),
             Map.entry("pct.channelb.judgeSql", 2),
-            Map.entry("pct.channelb.rules", 2),
             Map.entry("pct.channelb.twice", 2),
             Map.entry("pct.engine.suite", 1),
             Map.entry("pct.oracle.", 2),
@@ -364,6 +375,69 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
             Map.entry("ts.scale.minutes", 1),
             Map.entry("ts.scale.timeoutSeconds", 1),
             Map.entry("ts.scale.wideLines", 1));
+
+    /** A door named in a harness's source: the setting's constant, a switch arm over a door (either arrow), a door looked
+     *  up by its word, or the constants imported bare (the independent audit of L8, finding 3: the first cut saw the
+     *  constant and the arrow arm alone). */
+    private static final Pattern DOOR_NAMED = Pattern.compile(
+            "HarnessDoor\\.(?:LITE|PURE|ENGINE)\\b|case (?:LITE|PURE|ENGINE|LEGEND_PURE|LEGEND_ENGINE)(?:\\s*,\\s*\\w+)*"
+                    + "\\s*(?:->|:)|HarnessDoor\\.named\\(|import static com\\.legend\\.compat\\.HarnessDoor\\b");
+
+    /** Each harness file -> the places it names a door, measured 2026-12-02 (L8, the two axes): the doors defined
+     *  once ({@code compat.HarnessDoor}) and the harnesses defined once ({@code compat.Harness}); every harness -- PCT's
+     *  channels A and B, the edge's tests, the corpus -- asks its run's door for its parts. Named elsewhere only where a
+     *  run's identity is a door (door parity's legend-pure comparison, the two one-door lanes, the LITE ratchet's
+     *  generator) and in the doors' tests. A new place fails: a harness asks its door's record, never which door
+     *  it is (the user, 2026-12-02: "Want to make sure we don't just replace one if with another if"). */
+    private static final Map<String, Integer> DOOR_NAMINGS = Map.ofEntries(
+            // the harnesses' definition: each harness's default door and the doors it runs (compat.Harness); the doors'
+            // own definition names none by its type (compat.HarnessDoor: its constants are its own)
+            Map.entry("Harness.java", 10),
+            // door parity's explicit comparison of legend-pure's door with the product (A10): the door named, its
+            // parts asked
+            Map.entry("ChannelB.java", 3),   // 2 -> 3 (2026-12-02, the independent audit of L8, finding 6): door parity's
+            // legend-pure options take legend-pure's own judge, never the lane's
+            // the lanes that run at one door alone, refused at any other by HarnessDoor.require
+            Map.entry("LiteRulesLedger.java", 1),
+            Map.entry("Test_LegendLite_Engine_PCT.java", 2),
+            // the LITE-PCT ratchet's generator sets lite's own door before channel B is first read
+            Map.entry("PctRatchets.java", 1),
+            // the tests of the doors: channel A's, and the edge's ties at each edition
+            Map.entry("PctPlanRouteAudienceTest.java", 11),   // 6 -> 11 (2026-12-02, the audit of L8, finding 3): its
+            // five lookups of a door by its word, which the first pattern did not see
+            Map.entry("UpstreamTiesTest.java", 3),
+            // the body router's engine-text programs, run with legend-pure's door's parts for the corpus's harness (L8's
+            // C09, 2026-12-02: the SQL-text arm installed by the door, no longer a facet of the harness's style)
+            Map.entry("BodyRouterParityTest.java", 1),
+            // not a door: a switch arm of the dyna-function registry's own enum that shares the name PURE
+            Map.entry("DynaFnRegistryTest.java", 1));
+
+
+    @Test
+    void everyPlaceAHarnessNamesADoorIsPinned() {
+        Map<String, Integer> measured = new TreeMap<>();
+        for (Path file : harnessSources()) {
+            if (("/" + file.toString().replace('\\', '/')).contains("/core/src/")) {
+                // the core's: its arms over the edition are the type-checker's (EditionReadsLedgerTest), its tests'
+                // over other enums no harness's
+                continue;
+            }
+            Matcher m = DOOR_NAMED.matcher(read(file));
+            int n = 0;
+            while (m.find()) {
+                n++;
+            }
+            if (n > 0) {
+                measured.put(file.getFileName().toString(), n);
+            }
+        }
+        StringBuilder asPinned = new StringBuilder();
+        measured.forEach((k, v) -> asPinned.append("            Map.entry(\"").append(k).append("\", ").append(v)
+                .append("),\n"));
+        assertEquals(new TreeMap<>(DOOR_NAMINGS), measured, "a harness names a door outside its one table: a harness"
+                + " asks its door's record what to do, never which door it is (L8.3); a table's arms move with a"
+                + " dated note. The measure:\n" + asPinned);
+    }
 
     @Test
     void everyHarnessPropertyIsPinned() {

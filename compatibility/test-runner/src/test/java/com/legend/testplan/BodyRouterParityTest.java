@@ -56,6 +56,11 @@ class BodyRouterParityTest {
         void run() throws Exception;
     }
 
+    /** The door whose parts an engine-text program runs with: legend-pure's, for the corpus's harness -- its style in the
+     *  tests' harness's dialects and the SQL-text arm (the one-edition program's L8, 2026-12-02: the arm is installed by
+     *  the doors' one definition, no longer a facet of HarnessText.UPSTREAM). */
+    private static final com.legend.compat.HarnessDoor UPSTREAMS = com.legend.compat.HarnessDoor.PURE;
+
     /** Whether {@code body} runs in the edge's style: under the compatibility rules, or binding legend-engine's plan
      *  handle or result envelope, which only the edge plans. */
     private static boolean edgeStyle(String body) {
@@ -2237,17 +2242,20 @@ class BodyRouterParityTest {
             RawLedger.Recorder recorder = new RawLedger.Recorder();
             // a run under the compatibility rules is handed the edge, which records the ledger; lite's own records
             // none (the plan-as-data design's step 8, 2026-11-08: an edge implies the compatibility rules)
+            // (the edge's style in the tests' harness's dialects, and the SQL-text arm, are legend-pure's door's parts
+            // for the corpus's harness since the one-edition program's L8, 2026-12-02: UPSTREAMS.dressed; until then the
+            // arm was a facet of HarnessText.UPSTREAM)
             ExecuteOptions options = (COMPAT.get()
-                    ? ExecuteOptions.recording(new com.legend.compat.CompatEdge(recorder,
-                            com.legend.executionplan.DataStores.none()), com.legend.executionplan.DataStores.none())
-                            .withStyle(com.legend.compat.HarnessText.UPSTREAM)
+                    ? UPSTREAMS.dressed(ExecuteOptions.recording(new com.legend.compat.CompatEdge(recorder,
+                            com.legend.executionplan.DataStores.none()), com.legend.executionplan.DataStores.none()),
+                            com.legend.compat.Harness.CORPUS)
                     // a body that binds a plan handle (executionPlan's value, legend-engine's) runs on the edge's
                     // style: the product refuses it by name (D's hook fold, a4ac096b5, 2026-11-16); so does one whose
                     // executeLegendQuery answers legend-engine's result envelope (Phase 6's B5, 2026-11-17: the
                     // product refuses it at LOWER, ResultEnvelopeRefusalTest)
                     : body.contains("meta::pure::executionPlan::executionPlan(")
                             || body.contains("meta::legend::executeLegendQuery(")
-                            ? ExecuteOptions.NONE.withStyle(com.legend.compat.HarnessText.UPSTREAM)
+                            ? UPSTREAMS.dressed(ExecuteOptions.NONE, com.legend.compat.Harness.CORPUS)
                             : ExecuteOptions.NONE).withJudgeMode(judgeFor(body, mode));
             // (typed under the setting of the door whose style the options plan in, as that door types a body: one
             // typed under one setting and planned in another's style is refused since step 6B's slice 7)

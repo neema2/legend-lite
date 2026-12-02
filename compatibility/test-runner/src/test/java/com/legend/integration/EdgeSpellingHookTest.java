@@ -89,10 +89,6 @@ class EdgeSpellingHookTest {
             return PlanStyle.PRODUCT.graphKeyString(value);
         }
 
-        @Override
-        public boolean answers(Class<?> kind) {
-            return PlanStyle.PRODUCT.answers(kind);
-        }
 
         @Override
         public <F> F facet(Class<F> kind) {

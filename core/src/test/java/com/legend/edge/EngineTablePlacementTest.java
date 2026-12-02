@@ -129,11 +129,6 @@ class EngineTablePlacementTest {
         }
 
         @Override
-        public boolean answers(Class<?> kind) {
-            return PureText.PURE_V1.answers(kind);
-        }
-
-        @Override
         public <F> F facet(Class<F> kind, Supplier<? extends RuntimeException> refusal) {
             return PureText.PURE_V1.facet(kind, refusal);
         }

@@ -173,7 +173,14 @@ class EdgeSeparationTest {
             Map.entry("com.legend.testplan.EngineTestText -> (stands in a product package)", "C4 HOOK-RULED 2026-11-17"),
             Map.entry("com.legend.testplan.EngineTextPlanning -> (stands in a product package)", "C4 HOOK-RULED 2026-11-17"),
             // (PlanStyleFacets -> EngineTestText, C4: gone with step 9's S3, 2026-11-30, as above)
-            Map.entry("com.legend.testplan.EngineTextGates -> com.legend.testplan.EngineTestText", "C4 HOOK-RULED 2026-11-17"));
+            Map.entry("com.legend.testplan.EngineTextGates -> com.legend.testplan.EngineTestText", "C4 HOOK-RULED 2026-11-17"),
+            // the one-edition program's L8 (2026-12-02, census C09): the arm is installed in a run's options by the doors'
+            // one definition, no longer a facet the planner asked of the style (PlanStyle.answers, deleted) -- the
+            // options carry the hook as the style carried it, the test planner reads it there (EngineTextGates)
+            Map.entry("com.legend.testdoor.ExecuteOptions -> com.legend.testplan.EngineTestText",
+                    "C4 HOOK-RULED 2026-11-17; C09 moved 2026-12-02 (L8)"),
+            Map.entry("com.legend.testplan.PlanningOptions -> com.legend.testplan.EngineTestText",
+                    "C4 HOOK-RULED 2026-11-17; C09 moved 2026-12-02 (L8)"));
 
     // ---- the guards ---------------------------------------------------------------------------------------------
 

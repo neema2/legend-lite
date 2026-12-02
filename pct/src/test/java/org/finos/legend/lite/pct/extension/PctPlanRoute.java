@@ -28,9 +28,6 @@ final class PctPlanRoute {
     private PctPlanRoute() {
     }
 
-    /** {@code -Dpct.audience}'s value for legend-engine's audience (the ENGINE lane, H7). */
-    static final String ENGINE_AUDIENCE = "engine";
-
     /** A case's answer: what the plan answers ({@code shape}), its typed rows, the query's result type, which a
      *  value's elements are built by, and for a relation the engine's JSON answer the server writes ({@code
      *  engineJson}; null for a value). {@code order}: the output columns the answering statement's root ORDER BY
@@ -72,62 +69,13 @@ final class PctPlanRoute {
         return "?";
     }
 
-    /** Whom channel A plans a case for, one choice of three (PR #127's review, 2026-11-19: #124's ENGINE lane and the
-     *  LITE-PCT lane chose on the same lines): legend-pure's audience, the PCT's own and the default (the edge's
-     *  UPSTREAM text, under the substring flag: S130); legend-engine's ({@code -Dpct.audience=engine}, the ENGINE lane,
-     *  H7: the pure/v1 route's text, no feature flag, as its own PCT adapters run a case); or lite's own rules
-     *  ({@code -Dpct.channela.rules=LITE}, the LITE-PCT lane's channel A, the compatibility program's A4 gate: the
-     *  product's style and default features, every error in lite's own words). The lane chooses its audience
-     *  ONCE, and the audience is the one place a run's style and an error's words are chosen ({@link #current},
-     *  {@link #words}: stage B's B1, 2026-11-21, the user's ruling on PR #130 -- no second test of the lane, none by
-     *  the error's kind). */
-    enum Audience {
-        LEGEND_PURE, LEGEND_ENGINE, LITE;
-
-        /** The lane's audience, as its JVM's two properties name it ({@link PctPlanRoute#audience}). */
-        static Audience current() {
-            return audience(System.getProperty("pct.audience"), System.getProperty("pct.channela.rules", "COMPAT"));
-        }
-
-        /** The style the audience's cases are planned in: the edge's UPSTREAM text for legend-pure's, the pure/v1
-         *  route's with PCT's legend-engine run's edition for legend-engine's (a case is the one expression its own
-         *  PCT adapter sends to the database, so every row of legend-engine's table answers it: the edition
-         *  program's step 3, 2026-11-26), the product's under lite's own rules. */
-        com.legend.database.PlanStyle style() {
-            return switch (this) {
-                case LEGEND_PURE -> com.legend.edge.PureText.UPSTREAM;
-                case LEGEND_ENGINE -> com.legend.edge.PureText.ENGINE_PCT;
-                case LITE -> com.legend.database.PlanStyle.PRODUCT;
-            };
-        }
-
-        /** Any error of a case, in this audience's words, every error alike: legend-pure's for legend-pure's and
-         *  legend-engine's audiences (the edge's {@link com.legend.edge.PureMessages#compile}), lite's own message
-         *  under lite's own rules. */
-        String words(Throwable e) {
-            return switch (this) {
-                case LEGEND_PURE, LEGEND_ENGINE -> com.legend.edge.PureMessages.compile(e);
-                case LITE -> String.valueOf(e.getMessage());
-            };
-        }
-    }
-
-    /** The audience the two properties name ({@code audience}: {@code -Dpct.audience}, absent or {@code engine};
-     *  {@code rules}: {@code -Dpct.channela.rules}, COMPAT or LITE): any other value, and legend-engine's audience under
-     *  lite's own rules, refused by name -- the two lanes are two audiences, never one. */
-    static Audience audience(@com.legend.base.Nullable String audience, String rules) {
-        if (audience != null && !audience.equals(ENGINE_AUDIENCE)) {
-            throw new IllegalArgumentException("-Dpct.audience=" + audience + ": absent (legend-pure's) or "
-                    + ENGINE_AUDIENCE);
-        }
-        if (!rules.equals("COMPAT") && !rules.equals("LITE")) {
-            throw new IllegalArgumentException("-Dpct.channela.rules=" + rules + ": COMPAT or LITE");
-        }
-        if (audience != null && rules.equals("LITE")) {
-            throw new IllegalArgumentException("-Dpct.audience=" + audience + " with -Dpct.channela.rules=LITE: one"
-                    + " audience a run -- legend-engine's, or lite's own rules");
-        }
-        return audience != null ? Audience.LEGEND_ENGINE : rules.equals("LITE") ? Audience.LITE : Audience.LEGEND_PURE;
+    /** The lane's door (the one-edition program's L8, 2026-12-02): the harness's one setting, read for channel A's
+     *  harness ({@code compat.Harness.PCT_CASES}: legend-pure's door by default, legend-engine's the ENGINE lane's, H7,
+     *  lite's own the LITE-PCT lane's channel A). The door is the one place a case's style, its admission of comparisons,
+     *  its print lift and an error's words are chosen ({@code compat.HarnessDoor}); channel A asks it for them and never
+     *  which door it is. Until L8 this was channel A's own audience (stage B's B1, 2026-11-21: the lane chooses ONCE). */
+    static com.legend.compat.HarnessDoor door() {
+        return com.legend.compat.HarnessDoor.current(com.legend.compat.Harness.PCT_CASES);
     }
 
     static Answer execute(String model, String expression) throws IOException {
@@ -138,23 +86,19 @@ final class PctPlanRoute {
         com.legend.testexec.Collector collector = new com.legend.testexec.Collector();
         java.io.StringWriter json = new java.io.StringWriter();
         // THE AUDIENCE, one of three (audience, above): legend-pure's by default, legend-engine's under
-        // -Dpct.audience=engine (the ENGINE lane, H7), lite's own rules under -Dpct.channela.rules=LITE (the LITE-PCT
+        // -Dlegend.harness.door=engine (the ENGINE lane, H7), lite's own rules under -Dlegend.harness.door=lite (the LITE-PCT
         // lane's channel A); a combination refused by name
-        Audience audience = Audience.current();
+        com.legend.compat.HarnessDoor door = door();
         // each comparison across types as the audience's door answers it (B3 step 5, the one equality; the user's ruling
         // of 2026-11-24): legend-pure's Pure's answer, legend-engine's the database's comparison, lite's own refused
-        TypedQuery query = switch (audience) {
-            case LEGEND_PURE -> com.legend.edge.PureComparisons.asPures(typed);
-            case LEGEND_ENGINE -> com.legend.edge.EngineComparisons.asTheDatabases(typed);
-            case LITE -> typed;
-        };
+        TypedQuery query = door.admittedQuery(typed);
         // no feature flag for any audience (A3 of the compatibility program, piece 2, 2026-11-19: substring is Pure's by
         // default; S130), as upstream's own PCT adapters set none. Until then legend-pure's audience set
         // CORRECT_SQL_SUBSTRING_INDEXING; piece 2's change applied to #124's audience at the stage-A batch's merge,
         // 2026-11-20
         java.util.Set<com.legend.platform.Feature> features = java.util.Set.of();
         // counted as chosen here, the text and the flags the run is handed, for the ENGINE lane's check (RouteAudience)
-        RouteAudience.planned(audience == Audience.LEGEND_ENGINE && features.isEmpty());
+        RouteAudience.planned(door, features);
         // B2b S2 (stage B's B2, 2026-11-24; the plan of record's B2 and E0 = A, "E0 - yes": at legend-pure's and
         // legend-engine's doors the edge removes a final toString()/toCSV() and hands the run a table printer as its
         // receiver): a compatibility audience's case whose last step prints a relation answers legend-pure's text,
@@ -165,8 +109,7 @@ final class PctPlanRoute {
         // and the print's tail, the calls of one closed set after it (edge.PrintTail), whose answer may be an Integer
         // or a Boolean. legend-engine's audience keeps a value's print in the query (its database's cast is
         // legend-engine's own answer) and, after a relation's print, lifts the replaces alone, as before the tail
-        com.legend.edge.PrintedRelations.Lifted lifted = audience == Audience.LITE ? null
-                : com.legend.edge.PrintedRelations.lift(query, audience == Audience.LEGEND_PURE);
+        com.legend.edge.PrintedRelations.Lifted lifted = door.lifted(query);
         if (lifted != null) {
             // THE ONE COMPOSITION of a lifted print, the server's legend-engine door's too (edge.PrintedRelations
             // .Lifted.printed; step 8's part B, item 8, 2026-11-30): a literal's print written at the door from the
@@ -175,7 +118,7 @@ final class PctPlanRoute {
             Object answered = lifted.printed(sink -> com.legend.Execution.run(lifted.relation(),
                     com.legend.testbackend.StorelessRuntime.RUNTIME, PctBackend.executionSource(),
                     PctBackend.planSessions(), com.legend.exec.ProductRun.Establish.DECLARED_SETUP, features,
-                    audience.style(), new com.legend.result.Output.Rows(sink),
+                    door.style(com.legend.compat.Harness.PCT_CASES), new com.legend.result.Output.Rows(sink),
                     com.legend.result.Batcher.DEFAULT_CAPACITY)).value();
             // the plans compared are the relation's (the review of 54d922e92: the print's own query, which the product
             // refuses at lowering, reported every lifted case as PRODUCT_REFUSES): the ones the case ran, or for a
@@ -203,7 +146,7 @@ final class PctPlanRoute {
                 PctBackend.executionSource(),
                 PctBackend.planSessions(), com.legend.exec.ProductRun.Establish.DECLARED_SETUP, features,
                 // the PCT compares against legend-pure's texts: the plan is spelled by the edge (phase D's D1.0)
-                audience.style(),
+                door.style(com.legend.compat.Harness.PCT_CASES),
                 new com.legend.result.Output.Rows(collector), com.legend.result.Batcher.DEFAULT_CAPACITY);
         com.legend.testexec.Collector.Collected c = collector.collected();
         boolean relation = plan.answerShape() == ExecutionPlan.TdsResult.Shape.RELATION;

@@ -79,7 +79,14 @@ class CoreContractLedgerTest {
      *  through an entry of the core's named contract when it is made (the public-API proposal above).
      *  1,361 -> 1,360 (2026-12-01, the one-edition program's E-2; a shrink): the test planner's reading with no compile
      *  check (testplan.ProgramFacts) reached the spec compiler's constructor with a comparison setting and
-     *  CrossTypeRule#AS_WRITTEN; it reaches SpecCompiler#unchecked alone, a door hands an edition and never a setting. */
+     *  CrossTypeRule#AS_WRITTEN; it reaches SpecCompiler#unchecked alone, a door hands an edition and never a setting. 
+     *  1,360 -> 1,362 (2026-12-02, the one-edition program's L8, the doors defined once): compatibility's door
+     *  definition (compat.HarnessDoor) reaches two of the core's members that PCT's and the corpus's tests reached
+     *  before (outside these jars) -- a move of the reach into the one place the doors are defined, not a new use; a rise
+     *  of a shrink-only pin, moved on the user's word (2026-12-02: "Contract is okay to bump up").
+     *  1,362 -> 1,360 (2026-12-02, the one-edition program's L8, census C09; a shrink): PlanStyle#answers and
+     *  PureText#isEdgeStyle deleted -- the SQL-text arm is installed in a run's options by the doors' one definition,
+     *  never asked of a style. */
     static final int CONTRACT_MEMBERS = 1360;
 
     /** Count 5's public face: the core's test-only units the test runner and compatibility call directly. Measured

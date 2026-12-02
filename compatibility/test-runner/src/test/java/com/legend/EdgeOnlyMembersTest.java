@@ -379,6 +379,24 @@ class EdgeOnlyMembersTest {
             // product feature, the user's D12: "Yes running engine user tests is product"), its first caller in a
             // main jar the third audience, a legend-engine project's own tests (compat.EngineProjectAudience); the
             // core's own tests and the corpus call it from the tests' trees
+            // the doors' definition (the one-edition program's L8, 2026-12-02): a compatibility door's options record its
+            // edge, and a door's judge is named by the judge's word -- the test runner's own API, which compatibility's
+            // doors alone call now that PCT's and the corpus's tests (outside these jars) ask the doors for them
+            Map.entry("com.legend.testdoor.ExecuteOptions#recording(com.legend.testexecutionplan.Edge,"
+                    + " com.legend.executionplan.DataStores)",
+                    "2026-12-02: a compatibility door's options, its edge recording what it runs (compat.HarnessDoor)"),
+            Map.entry("com.legend.testplan.PlanningOptions$JudgeMode#valueOf(java.lang.String)",
+                    "2026-12-02: a door's judge named by its word, -Dpct.channelb.judge's (compat.HarnessDoor.judge)"),
+            // the SQL-text arm installed in a run's options (the one-edition program's L8, 2026-12-02, census C09: until
+            // then a facet of the harness's styles): the test runner's own API, which the doors' one definition alone calls
+            Map.entry("com.legend.testdoor.ExecuteOptions#withJudges(java.util.Set)",
+                    "2026-12-02: the judges a door allows, set by the doors (compat.HarnessDoor, EngineProjectAudience)"),
+            Map.entry("com.legend.testplan.PlanningOptions#withJudges(java.util.Set)",
+                    "2026-12-02: the test planner's options with a door's judges, ExecuteOptions#withJudges's one step"),
+            Map.entry("com.legend.testdoor.ExecuteOptions#withSqlTextArm(com.legend.testplan.EngineTestText)",
+                    "2026-12-02: the harness's SQL-text arm installed by the door definition (compat.HarnessDoor.dressed)"),
+            Map.entry("com.legend.testplan.PlanningOptions#withSqlTextArm(com.legend.testplan.EngineTestText)",
+                    "2026-12-02: the test planner's options with the arm, ExecuteOptions#withSqlTextArm's one step"),
             Map.entry("com.legend.testdoor.ExecuteOptions#withStyle(com.legend.database.PlanStyle)",
                     "2026-11-30: the test door's options in a plan style, the test runner's API an audience reads"),
             Map.entry("com.legend.testplan.PlanningOptions#withStyle(com.legend.database.PlanStyle)",
