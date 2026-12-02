@@ -59,6 +59,14 @@ public final class EditionRules {
         };
     }
 
+    private static final java.util.Map<FunctionId, FunctionId> PURES_OWN = pursOwn();
+
+    private static java.util.Map<FunctionId, FunctionId> pursOwn() {
+        java.util.Map<FunctionId, FunctionId> m = new java.util.HashMap<>();
+        ENGINES.forEach((pure, engine) -> m.put(engine, pure));
+        return java.util.Map.copyOf(m);
+    }
+
     /**
      * SPIKE 3 (2026-12-01): A CAST THAT CAN NEVER SUCCEED (two concrete primitives of different kind families, neither
      * a conversion the product's contract makes: text to or from a number or a date), as its edition means it: in
@@ -94,20 +102,32 @@ public final class EditionRules {
         return t instanceof com.legend.compiler.element.type.Type.Primitive p ? p.family() : null;
     }
 
+    /** P1: the function the cast-as-the-database stands for outside a store query: Pure's cast, a node of its own. */
+    public static final FunctionId CAST = FunctionId.of(com.legend.builtin.Pure.CAST__ANY_m__T_1);
+
+    /** P1: Pure's own function for one that means "as the database" (the function it stands for, where legend-engine's
+     *  own Java runs it, outside any store query); null for any other function. */
+    public static @Nullable FunctionId puresOwn(FunctionId asTheDatabase) {
+        if (com.legend.builtin.Pure.AT_LEGEND_LITE_CAST_AS_THE_DATABASE.contains(asTheDatabase)) {
+            return CAST;
+        }
+        return PURES_OWN.get(asTheDatabase);
+    }
+
     /** legend-engine's own functions, by the function each stands for. */
     private static final java.util.Map<FunctionId, FunctionId> ENGINES = java.util.Map.of(
             FunctionId.of(com.legend.builtin.Pure.SUBSTRING__STRING_1__INTEGER_1),
-            FunctionId.of(com.legend.builtin.Pure.SUBSTRING_IN_PLACE__STRING_1__INTEGER_1),
+            FunctionId.of(com.legend.builtin.Pure.SUBSTRING_AS_THE_DATABASE__STRING_1__INTEGER_1),
             FunctionId.of(com.legend.builtin.Pure.SUBSTRING__STRING_1__INTEGER_1__INTEGER_1),
-            FunctionId.of(com.legend.builtin.Pure.SUBSTRING_IN_PLACE__STRING_1__INTEGER_1__INTEGER_1),
+            FunctionId.of(com.legend.builtin.Pure.SUBSTRING_AS_THE_DATABASE__STRING_1__INTEGER_1__INTEGER_1),
             // SPIKE 4: a function legend-engine writes as the database's own on some databases only
             FunctionId.of(com.legend.builtin.Pure.TRIM__STRING_1),
-            FunctionId.of(com.legend.builtin.Pure.TRIM_IN_PLACE__STRING_1),
+            FunctionId.of(com.legend.builtin.Pure.TRIM_AS_THE_DATABASE__STRING_1),
             // SPIKE 2: a check legend-engine writes none for inside a store query
             FunctionId.of(com.legend.builtin.Pure.DIVIDE__NUMBER_1__NUMBER_1),
-            FunctionId.of(com.legend.builtin.Pure.DIVIDE_IN_PLACE__NUMBER_1__NUMBER_1),
+            FunctionId.of(com.legend.builtin.Pure.DIVIDE_AS_THE_DATABASE__NUMBER_1__NUMBER_1),
             FunctionId.of(com.legend.builtin.Pure.DIVIDE__DECIMAL_1__DECIMAL_1__INTEGER_1),
-            FunctionId.of(com.legend.builtin.Pure.DIVIDE_IN_PLACE__DECIMAL_1__DECIMAL_1__INTEGER_1));
+            FunctionId.of(com.legend.builtin.Pure.DIVIDE_AS_THE_DATABASE__DECIMAL_1__DECIMAL_1__INTEGER_1));
 
     /**
      * THE FUNCTION A COMPARISON IS (step 6B's slice 7, 2026-11-28: a compatibility door's comparison is a function of

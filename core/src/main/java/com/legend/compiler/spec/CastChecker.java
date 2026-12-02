@@ -73,7 +73,7 @@ final class CastChecker {
                 && com.legend.compiler.spec.edition.EditionRules.castIsItsOwnFunction(t.edition(),
                         a.args().get(0).info().type(), ref.target())) {
             var own = t.model().findFunctionById(com.legend.model.FunctionId.of(
-                    com.legend.builtin.Pure.IMPOSSIBLE_CAST_IN_PLACE__ANY_MANY).qualified());
+                    com.legend.builtin.Pure.CAST_AS_THE_DATABASE__ANY_MANY).qualified());
             return new com.legend.compiler.spec.typed.TypedNativeCall(own.get(0), java.util.List.of(a.args().get(0)), a.out(),
                     af.pos(), false);
         }
