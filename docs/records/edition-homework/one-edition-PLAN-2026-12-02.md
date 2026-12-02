@@ -103,12 +103,12 @@ Every landing step reports these numbers first, before and after. The guard that
 |---|---|
 | Meaning becomes a core function the type-checker writes | P1, P2, P5, P6, P7: `substring`, `divide`, impossible cast, `trim`, `sort` ties, the comparisons, the host judge's number rule; every answer suite unchanged |
 | Placement, for every program | P1, P6, P10; the door's four placement switches deleted; lite's SQL-size pins unchanged |
-| Which database | P2; the parseDecimal spike (a different answer per database, from legend-engine's own templates) |
+| Which database | P2; the parseDecimal spike (`6bd77c953`): a different answer per database, from legend-engine's own templates, and the `parsedDecimal` lowering choice deleted. It moves exactly the answers the judging rule (section 2, item 4) says it should: two PCT lane tests reproduce legend-engine's wrong answer, two corpus tests fail on DuckDB as legend-engine's would |
 | Editions as the edge's data; mixing | P3; P4 |
 | Connection data | P8; swapping legend-engine's H2 settings for lite's moves 1 corpus test |
 | SQL shape only, deletable | measured: `existsJoin` and `whereZones` set to the product's form move 0 tests |
 | Each lowering choice's kind | measured one at a time (the flip runs): `objectReferenceConnection` and `executeValues` are format; `parsedDecimal` and `parsedJson` meaning; the list and date-time texts meaning in the middle of a computation |
-| Format moves to the presenter | the `executeValues` spike (branch `claude/edition-execvalues-z7trsb`): built, being measured |
+| Format moves to the presenter | the `executeValues` spike (branch `claude/edition-execvalues-z7trsb`, `4f5c24a3b`). legend-engine's "one result prints as a bare object" rule left the SQL and is applied in Java at the edge, as one more print of the print rule. Every answer is unchanged, the 16 graph-fetch tests included; the only cost is one more core member reached by compatibility |
 | The other databases | the database lanes, in their own sessions, being measured |
 | The harness behind one setting | not yet proven: the largest remaining job (85 decision points) |
 
