@@ -49,8 +49,7 @@ public final class EngineEditionRows implements EditionRows {
             FunctionId.of(Pure.TRIM__STRING_1), FunctionId.of(Pure.TRIM_AS_THE_DATABASE__STRING_1),
             FunctionId.of(Pure.DIVIDE__NUMBER_1__NUMBER_1), FunctionId.of(Pure.DIVIDE_AS_THE_DATABASE__NUMBER_1__NUMBER_1),
             FunctionId.of(Pure.DIVIDE__DECIMAL_1__DECIMAL_1__INTEGER_1),
-            FunctionId.of(Pure.DIVIDE_AS_THE_DATABASE__DECIMAL_1__DECIMAL_1__INTEGER_1),
-            FunctionId.of(Pure.PARSE_DECIMAL__STRING_1), FunctionId.of(Pure.PARSE_DECIMAL_AS_THE_DATABASE__STRING_1));
+            FunctionId.of(Pure.DIVIDE_AS_THE_DATABASE__DECIMAL_1__DECIMAL_1__INTEGER_1));
 
     /** {@code substring} (the database's SUBSTRING over the arguments as given), {@code trim} (its one-argument TRIM)
      *  and {@code divide} (no zero check): the database's inside a store query. */
@@ -77,23 +76,7 @@ public final class EngineEditionRows implements EditionRows {
             Pure.AT_LEGEND_LITE_SUBSTRING_AS_THE_DATABASE.get(1), DatabaseRow.same(PureText.ENGINE_FUNCTIONS_READ,
                     Pure.AT_LEGEND_LITE_SUBSTRING_OF_THE_DATABASE.get(1), null, "substring/3"),
             Pure.AT_LEGEND_LITE_TRIM_AS_THE_DATABASE.get(0), DatabaseRow.same(PureText.ENGINE_DATABASES,
-                    Pure.AT_LEGEND_LITE_TRIM_OF_THE_DATABASE.get(0), Pure.AT_STRING_TRIM.get(0), "trim/1"),
-            Pure.AT_LEGEND_LITE_PARSE_DECIMAL_AS_THE_DATABASE.get(0), parseDecimal());
-
-    /** legend-engine's one-argument parseDecimal (the parseDecimal spike, 2026-12-02; read in the pinned sources):
-     *  {@code cast(%s as decimal(5, 2))} on H2 (h2Extension2_1_214.pure transformParseDecimalH2), {@code cast(%s as
-     *  decimal)} -- the database's own DECIMAL -- on every other database legend-engine has (extensionDefaults.pure
-     *  transformParseDecimal; ClickHouse's {@code Decimal} the same), Pure's own where legend-engine has none. */
-    private static DatabaseRow parseDecimal() {
-        java.util.Map<com.legend.model.ConnectionDefinition.DatabaseType, FunctionId> on =
-                new java.util.EnumMap<>(com.legend.model.ConnectionDefinition.DatabaseType.class);
-        for (var d : PureText.ENGINE_DATABASES) {
-            on.put(d, d == com.legend.model.ConnectionDefinition.DatabaseType.H2
-                    ? Pure.AT_LEGEND_LITE_PARSE_DECIMAL_AS_DECIMAL52.get(0)
-                    : Pure.AT_LEGEND_LITE_PARSE_DECIMAL_OF_THE_DATABASE.get(0));
-        }
-        return new DatabaseRow(on, FunctionId.of(Pure.PARSE_DECIMAL__STRING_1), "parseDecimal/1");
-    }
+                    Pure.AT_LEGEND_LITE_TRIM_OF_THE_DATABASE.get(0), Pure.AT_STRING_TRIM.get(0), "trim/1"));
 
     /** {@code substring}: read and run on the databases of {@code PureText.ENGINE_FUNCTIONS_READ}, refused elsewhere;
      *  {@code trim}: the database's own on every database legend-engine has, Pure's elsewhere. */

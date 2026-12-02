@@ -31,6 +31,18 @@ class EditionRowsTest {
             """;
 
     @Test
+    @DisplayName("parseDecimal is Pure's exact parse in every edition: no edition's rows name it (S365, re-ruled)")
+    void parseDecimalIsPuresInEveryEdition() {
+        // the user, 2026-12-02: "Agree with fixing parseDecimal in engine mode using option A" -- legend-engine's
+        // one-argument parseDecimal drops digits (H2's decimal(5, 2), every other database's bare decimal); lite's
+        // answer is Pure's at every door, so neither edge edition maps the function to one of its own
+        FunctionId parseDecimal = FunctionId.of(Pure.PARSE_DECIMAL__STRING_1);
+        for (EditionRows rows : EditionRules.installedRows()) {
+            assertTrue(!rows.calledFunctions().containsKey(parseDecimal), rows.edition() + " maps parseDecimal");
+        }
+    }
+
+    @Test
     @DisplayName("with the edge on the class path, the core finds legend-pure's and legend-engine's rows, one each")
     void theEdgeInstallsTwoEditions() {
         Map<Edition, String> found = EditionRules.installedRows().stream()

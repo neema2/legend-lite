@@ -721,12 +721,6 @@ public final class Pure {
          *  the order they were written in ({@code [3.0, 3, 1]} sorts to {@code [1, 3.0, 3]}), legend-pure's and
          *  legend-engine's sort: a lasting function, the same on every database and wherever it runs. */
         public static final String SORT_KEEPING_TIES = PKG + "sortKeepingTies";
-        /** The parseDecimal spike (2026-12-02): legend-engine's one-argument parseDecimal ("as the database"), and the
-         *  two plain functions it is on the databases legend-engine writes it for -- the database's own DECIMAL, and
-         *  H2's hardcoded DECIMAL(5, 2) (h2Extension2_1_214.pure transformParseDecimalH2). */
-        public static final String PARSE_DECIMAL_AS_THE_DATABASE = PKG + "parseDecimalAsTheDatabase";
-        public static final String PARSE_DECIMAL_OF_THE_DATABASE = PKG + "parseDecimalOfTheDatabase";
-        public static final String PARSE_DECIMAL_AS_DECIMAL_5_2 = PKG + "parseDecimalAsDecimal52";
 
         private Lite() {
         }
@@ -749,8 +743,7 @@ public final class Pure {
     public static final java.util.Set<String> EDITIONS_FUNCTIONS = java.util.Set.of(
             Lite.SUBSTRING_AS_THE_DATABASE, Lite.DIVIDE_AS_THE_DATABASE, Lite.CAST_AS_THE_DATABASE,
             Lite.TRIM_AS_THE_DATABASE, Lite.SUBSTRING_OF_THE_DATABASE, Lite.TRIM_OF_THE_DATABASE,
-            Lite.SORT_KEEPING_TIES, Lite.PARSE_DECIMAL_AS_THE_DATABASE, Lite.PARSE_DECIMAL_OF_THE_DATABASE,
-            Lite.PARSE_DECIMAL_AS_DECIMAL_5_2);
+            Lite.SORT_KEEPING_TIES);
 
     /** The compiler's own natives, which only the compiler writes (PR #118 fix round, 2026-11-18, N1; the edge
      *  follow-ups' F32): a call born with its record after the name resolver ({@code compiler.spec.Calls}) -- the type
@@ -771,9 +764,6 @@ public final class Pure {
         own.add(Lite.SUBSTRING_OF_THE_DATABASE);
         own.add(Lite.TRIM_OF_THE_DATABASE);
         own.add(Lite.SORT_KEEPING_TIES);
-        own.add(Lite.PARSE_DECIMAL_AS_THE_DATABASE);
-        own.add(Lite.PARSE_DECIMAL_OF_THE_DATABASE);
-        own.add(Lite.PARSE_DECIMAL_AS_DECIMAL_5_2);
         return java.util.Collections.unmodifiableSet(own);
     }
 
@@ -1158,9 +1148,6 @@ public final class Pure {
     public static final NativeFunctionDefinition GREATER_THAN_EQUAL_AS_WRITTEN__ANY_0_1__ANY_0_1 = signature("native function meta::legend::lite::greaterThanEqualAsWritten(left:meta::pure::metamodel::type::Any[0..1], right:meta::pure::metamodel::type::Any[0..1]):meta::pure::metamodel::type::Boolean[1];");
     public static final NativeFunctionDefinition SUBSTRING_OF_THE_DATABASE__STRING_1__INTEGER_1 = signature("native function meta::legend::lite::substringOfTheDatabase(str:meta::pure::metamodel::type::String[1], start:meta::pure::metamodel::type::Integer[1]):meta::pure::metamodel::type::String[1];");
     public static final NativeFunctionDefinition SUBSTRING_OF_THE_DATABASE__STRING_1__INTEGER_1__INTEGER_1 = signature("native function meta::legend::lite::substringOfTheDatabase(str:meta::pure::metamodel::type::String[1], start:meta::pure::metamodel::type::Integer[1], end:meta::pure::metamodel::type::Integer[1]):meta::pure::metamodel::type::String[1];");
-    public static final NativeFunctionDefinition PARSE_DECIMAL_AS_THE_DATABASE__STRING_1 = signature("native function meta::legend::lite::parseDecimalAsTheDatabase(string:meta::pure::metamodel::type::String[1]):meta::pure::metamodel::type::Decimal[1];");
-    public static final NativeFunctionDefinition PARSE_DECIMAL_OF_THE_DATABASE__STRING_1 = signature("native function meta::legend::lite::parseDecimalOfTheDatabase(string:meta::pure::metamodel::type::String[1]):meta::pure::metamodel::type::Decimal[1];");
-    public static final NativeFunctionDefinition PARSE_DECIMAL_AS_DECIMAL52__STRING_1 = signature("native function meta::legend::lite::parseDecimalAsDecimal52(string:meta::pure::metamodel::type::String[1]):meta::pure::metamodel::type::Decimal[1];");
     public static final NativeFunctionDefinition SORT_KEEPING_TIES__T_m = signature("native function meta::legend::lite::sortKeepingTies<T|m>(col:T[m]):T[m];");
     public static final NativeFunctionDefinition TRIM_OF_THE_DATABASE__STRING_1 = signature("native function meta::legend::lite::trimOfTheDatabase(str:meta::pure::metamodel::type::String[1]):meta::pure::metamodel::type::String[1];");
     public static final NativeFunctionDefinition TRIM_AS_THE_DATABASE__STRING_1 = signature("native function meta::legend::lite::trimAsTheDatabase(str:meta::pure::metamodel::type::String[1]):meta::pure::metamodel::type::String[1];");
@@ -1183,8 +1170,7 @@ public final class Pure {
                 DIVIDE_AS_THE_DATABASE__NUMBER_1__NUMBER_1, DIVIDE_AS_THE_DATABASE__DECIMAL_1__DECIMAL_1__INTEGER_1,
                 CAST_AS_THE_DATABASE__ANY_MANY, TRIM_AS_THE_DATABASE__STRING_1,
                 SUBSTRING_OF_THE_DATABASE__STRING_1__INTEGER_1, SUBSTRING_OF_THE_DATABASE__STRING_1__INTEGER_1__INTEGER_1,
-                TRIM_OF_THE_DATABASE__STRING_1, SORT_KEEPING_TIES__T_m, PARSE_DECIMAL_AS_THE_DATABASE__STRING_1,
-                PARSE_DECIMAL_OF_THE_DATABASE__STRING_1, PARSE_DECIMAL_AS_DECIMAL52__STRING_1,
+                TRIM_OF_THE_DATABASE__STRING_1, SORT_KEEPING_TIES__T_m,
                 // the doors' comparisons, every overload (step 6B, slice 7)
                 EQUAL_AS_WRITTEN__ANY_MANY__ANY_MANY, EQUAL_AS_WRITTEN_IN_PLACE__ANY_MANY__ANY_MANY,
                 EQ_AS_WRITTEN__ANY_1__ANY_1, CONTAINS_AS_WRITTEN__ANY_MANY__ANY_1,
@@ -2863,9 +2849,6 @@ public final class Pure {
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_NOT_EQUAL_ANSI = com.legend.model.FunctionId.ofAll(NOT_EQUAL_ANSI__ANY_1__ANY_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_OTHERWISE = com.legend.model.FunctionId.ofAll(OTHERWISE__T_1__T_0_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_PARSE_DATE_FORMAT = com.legend.model.FunctionId.ofAll(PARSE_DATE_FORMAT__STRING_0_1__STRING_1);
-    public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_PARSE_DECIMAL_AS_DECIMAL52 = com.legend.model.FunctionId.ofAll(PARSE_DECIMAL_AS_DECIMAL52__STRING_1);
-    public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_PARSE_DECIMAL_AS_THE_DATABASE = com.legend.model.FunctionId.ofAll(PARSE_DECIMAL_AS_THE_DATABASE__STRING_1);
-    public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_PARSE_DECIMAL_OF_THE_DATABASE = com.legend.model.FunctionId.ofAll(PARSE_DECIMAL_OF_THE_DATABASE__STRING_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_QUOTIENT = com.legend.model.FunctionId.ofAll(QUOTIENT__INTEGER_1__INTEGER_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_READ = com.legend.model.FunctionId.ofAll(READ__T_1__COL_SPEC_1, READ__T_1__COL_SPEC_ARRAY_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_RECURSE = com.legend.model.FunctionId.ofAll(RECURSE__RELATION_1__FUNCTION_1);
