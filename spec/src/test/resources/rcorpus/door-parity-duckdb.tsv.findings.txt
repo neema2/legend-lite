@@ -540,7 +540,7 @@ meta::relational::tests::advanced::forcedselfjoin::isolationTest	UNEXPLAINED	eng
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::advanced::resultSourcing::relationalResultSourcingOfDateList	UNEXPLAINED	dialect
     statement 0 at 75: meter; Create Table PersonNameParameter("id" INT, "lastNameFirst" VARCHAR(200), "title" VARCHAR(200)); insert into Perso | meter; Create Table PersonNameParameter(id INT, lastNameFirst VARCHAR(200), title VARCHAR(200)); insert into PersonNameP
-meta::relational::tests::advanced::resultSourcing::relationalResultSourcingOfList	UNEXPLAINED	dialect,form:LoweringForms
+meta::relational::tests::advanced::resultSourcing::relationalResultSourcingOfList	UNEXPLAINED	dialect
     statement 0 at 75: meter; Create Table PersonNameParameter("id" INT, "lastNameFirst" VARCHAR(200), "title" VARCHAR(200)); insert into Perso | meter; Create Table PersonNameParameter(id INT, lastNameFirst VARCHAR(200), title VARCHAR(200)); insert into PersonNameP
 meta::relational::tests::advanced::structure::testQualifierQuery	UNEXPLAINED	engineText,form:ActivityTexts
     statement 0 at 0: constant | fusedCell
@@ -601,17 +601,17 @@ meta::relational::tests::functions::fetchDbMetaData::testFetchDbTablesMetaData	U
 meta::relational::tests::functions::objectReferenceIn::testObjectReferenceInEmbeddedMapping	UNEXPLAINED	form:LoweringForms
     statement 0 at 123: _ID = 5 AND t0.FIRM_ID = 2) SELECT CAST(CASE WHEN COUNT(*) = 1 THEN MIN(json_object('firstName', t1.PERSON_FIRSTNAME, 'f | _ID = 5 AND t0.FIRM_ID = 2) SELECT CAST(coalesce(to_json(list(json_object('firstName', t1.PERSON_FIRSTNAME, 'firm', json
 meta::relational::tests::functions::objectReferenceIn::testObjectReferenceInSimple	UNEXPLAINED	form:LoweringForms
-    statement 0 at 123: S t2 ON t2.personFK = t1.fullname WHERE (coalesce(t1.fullname IN ('Peter Smith'), FALSE) OR EXISTS (SELECT 1 FROM Addres | S t2 ON t2.personFK = t1.fullname WHERE t1.firm = t0.name AND (coalesce(t1.fullname IN ('Peter Smith'), FALSE) OR EXISTS
+    statement 0 at 12: SELECT CAST(CASE WHEN COUNT(*) = 1 THEN MIN(json_object('name', t0.name, 'employees', (SELEC | SELECT CAST(coalesce(to_json(list(json_object('name', t0.name, 'employees', (SELECT coalesce
 meta::relational::tests::functions::objectReferenceIn::testObjectReferenceInWithBiTemporalMilestoning	UNEXPLAINED	form:LoweringForms
-    statement 0 at 123: ProductClassificationTable AS t2 WHERE t0.type = t2.type AND t2.in_z <= DATE '2017-06-10' AND t2.out_z > DATE '2017-06-1 | ProductClassificationTable AS t2 WHERE t2.in_z <= DATE '2017-06-10' AND t2.out_z > DATE '2017-06-10' AND t2.from_z <= DA
+    statement 0 at 12: SELECT CAST(CASE WHEN COUNT(*) = 1 THEN MIN(json_object('id', t0.id, 'processingDate', DATE  | SELECT CAST(coalesce(to_json(list(json_object('id', t0.id, 'processingDate', DATE '2017-06-1
 meta::relational::tests::functions::objectReferenceIn::testObjectReferenceInWithEmptyLists	UNEXPLAINED	form:LoweringForms
-    statement 0 at 123: ND t9.thru_z > DATE '2015-10-16' WHERE t4.type = t8.type AND t8.from_z <= DATE '2015-10-16' AND t8.thru_z > DATE '2015-1 | ND t9.thru_z > DATE '2015-10-16' WHERE t8.from_z <= DATE '2015-10-16' AND t8.thru_z > DATE '2015-10-16' AND t4.type = t8
+    statement 0 at 12: SELECT CAST(CASE WHEN COUNT(*) = 1 THEN MIN(json_object('id', t0.id, 'orderDate', CASE WHEN  | SELECT CAST(coalesce(to_json(list(json_object('id', t0.id, 'orderDate', CASE WHEN t0.orderDa
 meta::relational::tests::functions::objectReferenceIn::testObjectReferenceInWithMilestonedProperty	UNEXPLAINED	form:LoweringForms
-    statement 0 at 123: ProductClassificationTable AS t3 WHERE t2.type = t3.type AND t3.from_z <= DATE '2015-10-16' AND t3.thru_z > DATE '2015-1 | ProductClassificationTable AS t3 WHERE t3.from_z <= DATE '2015-10-16' AND t3.thru_z > DATE '2015-10-16' AND t2.type = t3
+    statement 0 at 12: SELECT CAST(CASE WHEN COUNT(*) = 1 THEN MIN(json_object('id', t0.id, 'product(2015-10-16)',  | SELECT CAST(coalesce(to_json(list(json_object('id', t0.id, 'product(2015-10-16)', (SELECT co
 meta::relational::tests::functions::objectReferenceIn::testObjectReferenceInWithObjReferenceOutput	UNEXPLAINED	form:LoweringForms
     statement 0 at 123: delToModel_test_shared_src__Firm:0000000227:{"_type":"RelationalDatabaseConnection","authenticationStrategy":{"_type":"h | delToModel_test_shared_src__Firm:0000000000::', lpad(CAST(length(CAST(concat('{', '"pk$_0":"', CAST(t0.name AS VARCHAR),
 meta::relational::tests::functions::objectReferenceIn::testObjectReferneceInWithMilestonedRootClass	UNEXPLAINED	form:LoweringForms
-    statement 0 at 123: ProductClassificationTable AS t1 WHERE t0.type = t1.type AND t1.from_z <= DATE '2015-10-16' AND t1.thru_z > DATE '2015-1 | ProductClassificationTable AS t1 WHERE t1.from_z <= DATE '2015-10-16' AND t1.thru_z > DATE '2015-10-16' AND t0.type = t1
+    statement 0 at 12: SELECT CAST(CASE WHEN COUNT(*) = 1 THEN MIN(json_object('id', t0.id, 'name', t0.name, 'type' | SELECT CAST(coalesce(to_json(list(json_object('id', t0.id, 'name', t0.name, 'type', t0.type,
 meta::relational::tests::functions::pureToSqlQuery::tesIsToOneDataTypeFunctionExpressionSequence	STAMPS	edition
     statement 0 at 123: all_0 FROM ( SELECT * FROM (VALUES ('fn:c1891bf5:8965', NULL)) AS _tds0(id, name) WHERE _tds0.id = 'fn:c1891bf5:8965' )  | all_0 FROM ( SELECT * FROM (VALUES ('fn:dcbd61a5:8851', NULL)) AS _tds0(id, name) WHERE _tds0.id = 'fn:dcbd61a5:8851' ) 
 meta::relational::tests::functions::pureToSqlQuery::tesIsToOneDataTypeFunctionExpressionSequenceWithCastExpressions	STAMPS	edition
@@ -744,14 +744,6 @@ meta::relational::tests::map::testSubAggregationSumWithOperation	UNEXPLAINED	eng
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::mapping::association::inheritence::testBuilderRoutingOfAggFunctionParameters	UNEXPLAINED	engineText,form:ActivityTexts
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::mapping::association::inheritence::testFilterProject	UNEXPLAINED	form:LoweringForms
-    statement 0 at 48: SELECT COUNT(t0.name) FROM Person AS t0 LEFT OUTER JOIN ( SELECT DISTINCT t3.__route0_0 FROM ( SELECT t1.ID AS id, t1.db | SELECT COUNT(t0.name) FROM Person AS t0 WHERE EXISTS (SELECT 1 FROM ( SELECT t1.ID AS id, t1.db_car_wheelCount AS wheelC
-meta::relational::tests::mapping::association::inheritence::testFilterProjectBooleanInFilter	UNEXPLAINED	form:LoweringForms
-    statement 0 at 42: LECT (SELECT COUNT(1) FROM Person AS t0 LEFT OUTER JOIN ( SELECT DISTINCT t3.__route0_0 FROM ( SELECT t1.ID AS id, t1.db | LECT (SELECT COUNT(1) FROM Person AS t0 WHERE EXISTS (SELECT 1 FROM ( SELECT t1.ID AS id, t1.db_car_wheelCount AS wheelC
-meta::relational::tests::mapping::association::inheritence::testQuery	UNEXPLAINED	form:LoweringForms
-    statement 0 at 42: LECT (SELECT COUNT(1) FROM Person AS t0 LEFT OUTER JOIN ( SELECT DISTINCT t3.__route0_0 FROM ( SELECT t1.ID AS id, t1.db | LECT (SELECT COUNT(1) FROM Person AS t0 WHERE EXISTS (SELECT 1 FROM ( SELECT t1.ID AS id, t1.db_car_wheelCount AS wheelC
-meta::relational::tests::mapping::association::inheritence::testSubTypeFilter	UNEXPLAINED	form:LoweringForms
-    statement 0 at 42: LECT (SELECT COUNT(1) FROM Person AS t0 LEFT OUTER JOIN ( SELECT DISTINCT t3.__route0_0 FROM ( SELECT t1.ID AS id, t1.db | LECT (SELECT COUNT(1) FROM Person AS t0 WHERE EXISTS (SELECT 1 FROM ( SELECT t1.ID AS id, t1.db_car_wheelCount AS wheelC
 meta::relational::tests::mapping::classMappingFilterWithInnerJoin::TestClassMappingsWithInnerFilterJoinedWithMilestoningDepthTwoNestedGeneration	UNEXPLAINED	engineText,form:ActivityTexts
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::mapping::classMappingFilterWithInnerJoin::testInnerJoinClassMappingFilterAtPropertyLevelWithSameFilterInQuery	UNEXPLAINED	engineText,form:ActivityTexts
@@ -770,8 +762,6 @@ meta::relational::tests::mapping::classMappingFilterWithInnerJoin::testMergeForC
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::mapping::classMappingFilterWithInnerJoin::testMergeForClassMappingInnerJoinFilter1	UNEXPLAINED	engineText,form:ActivityTexts
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::mapping::classMappingFilterWithInnerJoin::testMilestoneDatePropogationThruExistsConditionalClause	UNEXPLAINED	form:LoweringForms
-    statement 0 at 49: .id AS "order id" FROM OrderTable AS t0 LEFT OUTER JOIN (   SELECT DISTINCT t3.id   FROM (     SELECT t1.id AS id, t1.ty | .id AS "order id" FROM OrderTable AS t0 WHERE EXISTS (SELECT 1 FROM ( SELECT t1.id AS id, t1.name AS name, t1.type AS ty
 meta::relational::tests::mapping::classMappingFilterWithInnerJoin::testPropertyProjectionQueryWithInnerJoinClassOwnedPropertyMappingTable	UNEXPLAINED	engineText,form:ActivityTexts
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::mapping::classMappingFilterWithInnerJoin::testPropertyProjectionQueryWithInnerJoinEmbeddedMappingTable	UNEXPLAINED	engineText,form:ActivityTexts
@@ -814,8 +804,8 @@ meta::relational::tests::mapping::distinct::testDistinctMappingWithCaseStatement
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::mapping::distinct::testDistinctMappingWithDistinctInJoinWithFilter	UNEXPLAINED	engineText,form:ActivityTexts
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::mapping::distinct::testDistinctMappingWithDistinctInJoinWithFilterOnJoin	UNEXPLAINED	engineText,form:ActivityTexts,form:LoweringForms
-    statement 0 at 123: CODE ) AS t3 ON t3.IF_CODE = t0.IF_CODE LEFT OUTER JOIN (   SELECT DISTINCT t6.IF_CODE   FROM (     SELECT DISTINCT t4.I | CODE ) AS t3 ON t3.IF_CODE = t0.IF_CODE WHERE EXISTS (SELECT 1 FROM ( SELECT DISTINCT t4.IF_CODE, t4.IF_NAME, t5.IF_CODE
+meta::relational::tests::mapping::distinct::testDistinctMappingWithDistinctInJoinWithFilterOnJoin	UNEXPLAINED	engineText,form:ActivityTexts
+    statement 0 at 0: meta::relational::functions::asserts::assertSameSQL | assertEquals
 meta::relational::tests::mapping::distinct::testDistinctMappingWithFilterSelectAll	UNEXPLAINED	engineText,form:ActivityTexts
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::mapping::distinct::testDistinctMappingWithFilterSelectOneProperty	UNEXPLAINED	engineText,form:ActivityTexts
@@ -906,12 +896,6 @@ meta::relational::tests::mapping::embedded::testMapEmbeddedQualifierWithIfTwoEmb
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::mapping::embedded::testProjectToEmbedded	UNEXPLAINED	engineText,form:ActivityTexts
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::mapping::enumeration::testEnumMappings	UNEXPLAINED	form:LoweringForms
-    statement 0 at 123: _enumerationMappings_name = t12.em_name LEFT OUTER JOIN (   SELECT DISTINCT t13.mapping_fqn, t13.em_name, t13.enum_value | _enumerationMappings_name = t12.em_name WHERE EXISTS (SELECT * FROM "metamodel"."enum_value_sources" AS t13 WHERE t12.ma
-meta::relational::tests::mapping::enumeration::testEnumMappingsWithInclude	UNEXPLAINED	form:LoweringForms
-    statement 0 at 123: _enumerationMappings_name = t12.em_name LEFT OUTER JOIN (   SELECT DISTINCT t13.mapping_fqn, t13.em_name, t13.enum_value | _enumerationMappings_name = t12.em_name WHERE EXISTS (SELECT * FROM "metamodel"."enum_value_sources" AS t13 WHERE t12.ma
-meta::relational::tests::mapping::enumeration::testEnumTheSame	UNEXPLAINED	form:LoweringForms
-    statement 0 at 123: 5.enumerationMappings_name = t6.em_name LEFT OUTER JOIN (   SELECT DISTINCT t7.mapping_fqn, t7.em_name, t7.enum_value    | 5.enumerationMappings_name = t6.em_name WHERE EXISTS (SELECT * FROM "metamodel"."enum_value_sources" AS t7 WHERE t6.mapp
 meta::relational::tests::mapping::enumeration::testNestedCaseFlattensToSingleCase	UNEXPLAINED	engineText,form:ActivityTexts
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::mapping::enumeration::testNestedIfFlattensToSingleCase	UNEXPLAINED	engineText,form:ActivityTexts
@@ -1012,24 +996,6 @@ meta::relational::tests::mapping::in::testJoinWithPrefixInClauseContainingNumber
     statement 0 at 0: meta::relational::functions::asserts::assertSameSQL | assertEquals
 meta::relational::tests::mapping::in::testJoinWithPrefixInClauseContainingStringLiterals	UNEXPLAINED	engineText,form:ActivityTexts
     statement 0 at 0: meta::relational::functions::asserts::assertSameSQL | assertEquals
-meta::relational::tests::mapping::inheritance::cross::testAssociation	UNEXPLAINED	form:LoweringForms
-    statement 0 at 42: LECT (SELECT COUNT(1) FROM Person AS t0 LEFT OUTER JOIN ( SELECT DISTINCT t3.__route0_0 FROM ( SELECT t1.ID AS id, t1.db | LECT (SELECT COUNT(1) FROM Person AS t0 WHERE EXISTS (SELECT 1 FROM ( SELECT t1.ID AS id, t1.db_car_wheelCount AS wheelC
-meta::relational::tests::mapping::inheritance::relational::union::testFilterProject	UNEXPLAINED	form:LoweringForms
-    statement 0 at 48: SELECT COUNT(t0.name) FROM Person AS t0 LEFT OUTER JOIN ( SELECT DISTINCT t4.__route0_0 FROM ( SELECT t1.ID AS id, t1.db | SELECT COUNT(t0.name) FROM Person AS t0 WHERE EXISTS (SELECT 1 FROM ( SELECT t1.ID AS id, t1.db_car_wheelCount AS wheelC
-meta::relational::tests::mapping::inheritance::relational::union::testFilterProjectBooleanInFilter	UNEXPLAINED	form:LoweringForms
-    statement 0 at 42: LECT (SELECT COUNT(1) FROM Person AS t0 LEFT OUTER JOIN ( SELECT DISTINCT t4.__route0_0 FROM ( SELECT t1.ID AS id, t1.db | LECT (SELECT COUNT(1) FROM Person AS t0 WHERE EXISTS (SELECT 1 FROM ( SELECT t1.ID AS id, t1.db_car_wheelCount AS wheelC
-meta::relational::tests::mapping::inheritance::relational::union::testQuery	UNEXPLAINED	form:LoweringForms
-    statement 0 at 42: LECT (SELECT COUNT(1) FROM Person AS t0 LEFT OUTER JOIN ( SELECT DISTINCT t4.__route0_0 FROM ( SELECT t1.ID AS id, t1.db | LECT (SELECT COUNT(1) FROM Person AS t0 WHERE EXISTS (SELECT 1 FROM ( SELECT t1.ID AS id, t1.db_car_wheelCount AS wheelC
-meta::relational::tests::mapping::inheritance::relational::union::testSubTypeFilter	UNEXPLAINED	form:LoweringForms
-    statement 0 at 42: LECT (SELECT COUNT(1) FROM Person AS t0 LEFT OUTER JOIN ( SELECT DISTINCT t4.__route0_0 FROM ( SELECT t1.ID AS id, t1.db | LECT (SELECT COUNT(1) FROM Person AS t0 WHERE EXISTS (SELECT 1 FROM ( SELECT t1.ID AS id, t1.db_car_wheelCount AS wheelC
-meta::relational::tests::mapping::inheritance::relational::testFilterProject	UNEXPLAINED	form:LoweringForms
-    statement 0 at 48: SELECT COUNT(t0.name) FROM Person AS t0 LEFT OUTER JOIN ( SELECT DISTINCT t3.__route0_0 FROM ( SELECT t1.ID AS id, t1.db | SELECT COUNT(t0.name) FROM Person AS t0 WHERE EXISTS (SELECT 1 FROM ( SELECT t1.ID AS id, t1.db_car_wheelCount AS wheelC
-meta::relational::tests::mapping::inheritance::relational::testFilterProjectBooleanInFilter	UNEXPLAINED	form:LoweringForms
-    statement 0 at 42: LECT (SELECT COUNT(1) FROM Person AS t0 LEFT OUTER JOIN ( SELECT DISTINCT t3.__route0_0 FROM ( SELECT t1.ID AS id, t1.db | LECT (SELECT COUNT(1) FROM Person AS t0 WHERE EXISTS (SELECT 1 FROM ( SELECT t1.ID AS id, t1.db_car_wheelCount AS wheelC
-meta::relational::tests::mapping::inheritance::relational::testQuery	UNEXPLAINED	form:LoweringForms
-    statement 0 at 42: LECT (SELECT COUNT(1) FROM Person AS t0 LEFT OUTER JOIN ( SELECT DISTINCT t3.__route0_0 FROM ( SELECT t1.ID AS id, t1.db | LECT (SELECT COUNT(1) FROM Person AS t0 WHERE EXISTS (SELECT 1 FROM ( SELECT t1.ID AS id, t1.db_car_wheelCount AS wheelC
-meta::relational::tests::mapping::inheritance::relational::testSubTypeFilter	UNEXPLAINED	form:LoweringForms
-    statement 0 at 42: LECT (SELECT COUNT(1) FROM Person AS t0 LEFT OUTER JOIN ( SELECT DISTINCT t3.__route0_0 FROM ( SELECT t1.ID AS id, t1.db | LECT (SELECT COUNT(1) FROM Person AS t0 WHERE EXISTS (SELECT 1 FROM ( SELECT t1.ID AS id, t1.db_car_wheelCount AS wheelC
 meta::relational::tests::mapping::innerjoin::isolation::testIsolationForFiltersWithoutAliasAndInnerJoins	UNEXPLAINED	engineText,form:ActivityTexts
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::mapping::innerjoin::isolation::testIsolationOfInnerJoins	UNEXPLAINED	engineText,form:ActivityTexts
@@ -1078,7 +1044,7 @@ meta::relational::tests::mapping::modelJoin::advanced::testSubAggregationRelatio
     statement 0 at 55: xists firmTable; Create Table firmTable("ID" INTEGER NOT NULL, "LEGALNAME" VARCHAR(100) NOT NULL, "CITY" VARCHAR(100) NU | xists firmTable; Create Table firmTable(ID INTEGER NOT NULL, LEGALNAME VARCHAR(100) NOT NULL, CITY VARCHAR(100) NULL, CO
 meta::relational::tests::mapping::modelJoin::advanced::testSubFilter	UNEXPLAINED	dialect
     statement 0 at 55: xists firmTable; Create Table firmTable("ID" INTEGER NOT NULL, "LEGALNAME" VARCHAR(100) NOT NULL, "CITY" VARCHAR(100) NU | xists firmTable; Create Table firmTable(ID INTEGER NOT NULL, LEGALNAME VARCHAR(100) NOT NULL, CITY VARCHAR(100) NULL, CO
-meta::relational::tests::mapping::modelJoin::advanced::testUnionWithExistsFilter	UNEXPLAINED	dialect,engineText,form:ActivityTexts,form:LoweringForms
+meta::relational::tests::mapping::modelJoin::advanced::testUnionWithExistsFilter	UNEXPLAINED	dialect,engineText,form:ActivityTexts
     statement 0 at 63: llTimeTable; Create Table fullTimeTable("ID" INTEGER NOT NULL, "FIRSTNAME" VARCHAR(100) NOT NULL, "LASTNAME" VARCHAR(100 | llTimeTable; Create Table fullTimeTable(ID INTEGER NOT NULL, FIRSTNAME VARCHAR(100) NOT NULL, LASTNAME VARCHAR(100) NOT 
 meta::relational::tests::mapping::modelJoin::advanced::testUnionWithSubtypeQuery	UNEXPLAINED	dialect,engineText,form:ActivityTexts
     statement 0 at 63: llTimeTable; Create Table fullTimeTable("ID" INTEGER NOT NULL, "FIRSTNAME" VARCHAR(100) NOT NULL, "LASTNAME" VARCHAR(100 | llTimeTable; Create Table fullTimeTable(ID INTEGER NOT NULL, FIRSTNAME VARCHAR(100) NOT NULL, LASTNAME VARCHAR(100) NOT 
@@ -1126,7 +1092,7 @@ meta::relational::tests::mapping::modelJoin::union::testRelationalUnionSource	UN
     statement 0 at 63: llTimeTable; Create Table fullTimeTable("ID" INTEGER NOT NULL, "FIRSTNAME" VARCHAR(100) NOT NULL, "LASTNAME" VARCHAR(100 | llTimeTable; Create Table fullTimeTable(ID INTEGER NOT NULL, FIRSTNAME VARCHAR(100) NOT NULL, LASTNAME VARCHAR(100) NOT 
 meta::relational::tests::mapping::modelJoin::union::testRelationalUnionSubAggregation	UNEXPLAINED	dialect,engineText,form:ActivityTexts
     statement 0 at 63: llTimeTable; Create Table fullTimeTable("ID" INTEGER NOT NULL, "FIRSTNAME" VARCHAR(100) NOT NULL, "LASTNAME" VARCHAR(100 | llTimeTable; Create Table fullTimeTable(ID INTEGER NOT NULL, FIRSTNAME VARCHAR(100) NOT NULL, LASTNAME VARCHAR(100) NOT 
-meta::relational::tests::mapping::modelJoin::union::testUnionWithExistsFilter	UNEXPLAINED	dialect,engineText,form:ActivityTexts,form:LoweringForms
+meta::relational::tests::mapping::modelJoin::union::testUnionWithExistsFilter	UNEXPLAINED	dialect,engineText,form:ActivityTexts
     statement 0 at 63: llTimeTable; Create Table fullTimeTable("ID" INTEGER NOT NULL, "FIRSTNAME" VARCHAR(100) NOT NULL, "LASTNAME" VARCHAR(100 | llTimeTable; Create Table fullTimeTable(ID INTEGER NOT NULL, FIRSTNAME VARCHAR(100) NOT NULL, LASTNAME VARCHAR(100) NOT 
 meta::relational::tests::mapping::propertyfunc::simple::testSimplePropertyFuncGetAll	UNEXPLAINED	engineText,form:ActivityTexts
     statement 0 at 0: constant | fusedCell
@@ -1334,22 +1300,8 @@ meta::relational::tests::mapping::union::biTemporal::testBiTemporalUnionJoin_mil
     statement 0 at 22: SELECT strpos('SELECT "t6"."name" AS "Name", "t7".rel_type_cd AS "RelCode"FROM (  SELECT "t1".Last_Nam | SELECT strpos('SELECT t6.name AS Name, t7.rel_type_cd AS RelCodeFROM (  SELECT t1.Last_Name AS name, C
 meta::relational::tests::mapping::union::biTemporal::testBiTemporalUnionWithSelfJoin_duplicateColumnRegression	UNEXPLAINED	engineText,form:ActivityTexts
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::mapping::union::extend::testAdvancedEmbeddedInMappingQuery	UNEXPLAINED	form:LoweringForms
-    statement 0 at 123: __s_0_all_0 FROM FirmSet2 AS t1 ) AS t2 LEFT OUTER JOIN ( SELECT DISTINCT t5.__route_all_0 FROM ( SELECT t3.firstName_s1 | __s_0_all_0 FROM FirmSet2 AS t1 ) AS t2 WHERE EXISTS (SELECT 1 FROM ( SELECT t3.firstName_s1 AS firstName, t3.lastName_s
 meta::relational::tests::mapping::union::extend::testSimpleQueryFromWithFilterInMapping	UNEXPLAINED	engineText,form:ActivityTexts
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::mapping::union::extend::testSimpleQueryTo	UNEXPLAINED	form:LoweringForms
-    statement 0 at 40: SELECT (SELECT COUNT(1) FROM Firm AS t0 LEFT OUTER JOIN ( SELECT DISTINCT t3.__route0_0 FROM ( SELECT t1.lastName_s1 AS  | SELECT (SELECT COUNT(1) FROM Firm AS t0 WHERE EXISTS (SELECT 1 FROM ( SELECT t1.lastName_s1 AS lastName, t1.ID AS ID_0, 
-meta::relational::tests::mapping::union::extend::testSimpleQueryToAssociationMapping	UNEXPLAINED	form:LoweringForms
-    statement 0 at 40: SELECT (SELECT COUNT(1) FROM Firm AS t0 LEFT OUTER JOIN ( SELECT DISTINCT t3.FirmID FROM ( SELECT t1.lastName_s1 AS last | SELECT (SELECT COUNT(1) FROM Firm AS t0 WHERE EXISTS (SELECT 1 FROM ( SELECT t1.lastName_s1 AS lastName, t1.ID AS ID_0, 
-meta::relational::tests::mapping::union::extend::testSimpleQueryToWithJoinInMapping	UNEXPLAINED	form:LoweringForms
-    statement 0 at 40: SELECT (SELECT COUNT(1) FROM Firm AS t0 LEFT OUTER JOIN ( SELECT DISTINCT t4.__route0_0 FROM ( SELECT t2.otherLastName A | SELECT (SELECT COUNT(1) FROM Firm AS t0 WHERE EXISTS (SELECT 1 FROM ( SELECT t2.otherLastName AS lastName, concat('', t2
-meta::relational::tests::mapping::union::extend::testSimpleQueryUnionToUnion	UNEXPLAINED	form:LoweringForms
-    statement 0 at 123: __s_0_all_0 FROM FirmSet2 AS t1 ) AS t2 LEFT OUTER JOIN ( SELECT DISTINCT t5.__route_all_0 FROM ( SELECT t3.lastName_s1  | __s_0_all_0 FROM FirmSet2 AS t1 ) AS t2 WHERE EXISTS (SELECT 1 FROM ( SELECT t3.lastName_s1 AS lastName, t3.ID AS ID_0, 
-meta::relational::tests::mapping::union::partial::testSimpleQueryTo	UNEXPLAINED	form:LoweringForms
-    statement 0 at 40: SELECT (SELECT COUNT(1) FROM Firm AS t0 LEFT OUTER JOIN ( SELECT DISTINCT t1.FirmID FROM PersonSet2 AS t1 WHERE t1.lastN | SELECT (SELECT COUNT(1) FROM Firm AS t0 WHERE EXISTS (SELECT 1 FROM PersonSet2 AS t1 WHERE t1.FirmID = t0.ID AND t1.last
-meta::relational::tests::mapping::union::testAdvancedEmbeddedInMappingQuery	UNEXPLAINED	form:LoweringForms
-    statement 0 at 123: __s_0_all_0 FROM FirmSet2 AS t1 ) AS t2 LEFT OUTER JOIN ( SELECT DISTINCT t5.__route_all_0 FROM ( SELECT t3.firstName_s1 | __s_0_all_0 FROM FirmSet2 AS t1 ) AS t2 WHERE EXISTS (SELECT 1 FROM ( SELECT t3.firstName_s1 AS firstName, t3.lastName_s
 meta::relational::tests::mapping::union::testChainedUnions	UNEXPLAINED	form:ActivityTexts
     statement 0 at 22: SELECT strpos('SELECT "t11"."temporalEntityWithAddress_address_name" AS "address_name" FROM PersonSet1 | SELECT strpos('SELECT t11.temporalEntityWithAddress_address_name AS address_name FROM PersonSet1 AS t0
 meta::relational::tests::mapping::union::testProjectThroughAsso	UNEXPLAINED	form:ActivityTexts
@@ -1358,14 +1310,6 @@ meta::relational::tests::mapping::union::testProjectThroughAssoWithJoinInMapping
     statement 0 at 22: SELECT strpos('SELECT "t0".name AS "legalName", "t4"."lastName" AS "name" FROM Firm AS "t0" LEFT OUTER | SELECT strpos('SELECT t0.name AS legalName, t4.lastName AS name FROM Firm AS t0 LEFT OUTER JOIN (   SE
 meta::relational::tests::mapping::union::testSimpleQueryFromWithFilterInMapping	UNEXPLAINED	engineText,form:ActivityTexts
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::mapping::union::testSimpleQueryTo	UNEXPLAINED	form:LoweringForms
-    statement 0 at 40: SELECT (SELECT COUNT(1) FROM Firm AS t0 LEFT OUTER JOIN ( SELECT DISTINCT t3.__route0_0 FROM ( SELECT t1.lastName_s1 AS  | SELECT (SELECT COUNT(1) FROM Firm AS t0 WHERE EXISTS (SELECT 1 FROM ( SELECT t1.lastName_s1 AS lastName, t1.ID AS ID_0, 
-meta::relational::tests::mapping::union::testSimpleQueryToAssociationMapping	UNEXPLAINED	form:LoweringForms
-    statement 0 at 40: SELECT (SELECT COUNT(1) FROM Firm AS t0 LEFT OUTER JOIN ( SELECT DISTINCT t3.__route0_0 FROM ( SELECT t1.lastName_s1 AS  | SELECT (SELECT COUNT(1) FROM Firm AS t0 WHERE EXISTS (SELECT 1 FROM ( SELECT t1.lastName_s1 AS lastName, t1.ID AS ID_0, 
-meta::relational::tests::mapping::union::testSimpleQueryToWithJoinInMapping	UNEXPLAINED	form:LoweringForms
-    statement 0 at 40: SELECT (SELECT COUNT(1) FROM Firm AS t0 LEFT OUTER JOIN ( SELECT DISTINCT t4.__route0_0 FROM ( SELECT t2.otherLastName A | SELECT (SELECT COUNT(1) FROM Firm AS t0 WHERE EXISTS (SELECT 1 FROM ( SELECT t2.otherLastName AS lastName, concat('', t2
-meta::relational::tests::mapping::union::testSimpleQueryUnionToUnion	UNEXPLAINED	form:LoweringForms
-    statement 0 at 123: __s_0_all_0 FROM FirmSet2 AS t1 ) AS t2 LEFT OUTER JOIN ( SELECT DISTINCT t5.__route_all_0 FROM ( SELECT t3.lastName_s1  | __s_0_all_0 FROM FirmSet2 AS t1 ) AS t2 WHERE EXISTS (SELECT 1 FROM ( SELECT t3.lastName_s1 AS lastName, t3.ID AS ID_0, 
 meta::relational::tests::milestoning::businessdate::testBusinessDateInjectionFromVarReferenceWithUnion	UNEXPLAINED	engineText,form:ActivityTexts
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::milestoning::businessdate::testGraphFetchMultiPrimitiveOnInlineChild	UNEXPLAINED	form:LoweringForms
@@ -1376,18 +1320,10 @@ meta::relational::tests::milestoning::businessdate::testMilestoningFiltersPreser
     statement 0 at 58: ts OrderTable; create table OrderTable ("orderDate" TIMESTAMP, "id" Integer, "prodFk" Integer); insert into OrderTable v | ts OrderTable; create table OrderTable (orderDate TIMESTAMP, id Integer, prodFk Integer); insert into OrderTable values(
 meta::relational::tests::milestoning::businessdate::testMultiLevelIsolatedToSubSelectHasCorrectExtraColumns	UNEXPLAINED	engineText,form:ActivityTexts
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::milestoning::businessdate::testNestedExists_NestedExistsWithEmbeddedMapping	UNEXPLAINED	form:LoweringForms
-    statement 0 at 123: AND t4.thru_z > DATE '2015-10-16' WHERE EXISTS (SELECT 1 FROM ( SELECT t5.*, t6.leaf_id AS Child_Leaf_leaf_id, t6.child_ | AND t4.thru_z > DATE '2015-10-16' WHERE t0.from_z <= DATE '2015-10-16' AND t0.thru_z > DATE '2015-10-16' AND EXISTS (SEL
-meta::relational::tests::milestoning::businessdate::testNestedExists_NestedExistsWithEmbeddedMappingInProject	UNEXPLAINED	form:LoweringForms
-    statement 0 at 123:  IS NULL OR t4.link_status = '') WHERE t3.Child_Leaf_leaf_value = 'test' AND t0.parent_id = t4.parent_id) AS hasTestLeaf |  IS NULL OR t4.link_status = '') WHERE t0.parent_id = t4.parent_id AND t3.Child_Leaf_leaf_value = 'test') AS hasTestLeaf
 meta::relational::tests::milestoning::businessdate::testViewChainsWithBusinessDate	UNEXPLAINED	engineText
     statement 0 at 0: verdicts | run
-meta::relational::tests::milestoning::contextpropagation::testMilestoneDatePropogationThruExistsConditionalClause	UNEXPLAINED	form:LoweringForms
-    statement 0 at 49: .id AS "order id" FROM OrderTable AS t0 LEFT OUTER JOIN (   SELECT DISTINCT t2.id   FROM (     SELECT *     FROM Product | .id AS "order id" FROM OrderTable AS t0 WHERE EXISTS (SELECT 1 FROM ( SELECT * FROM ProductTable AS t1 WHERE t1.from_z <
 meta::relational::tests::milestoning::union::testHybridMilestoningUnionOperationWithNonTemporalRoot	UNEXPLAINED	engineText,form:ActivityTexts
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::milestoning::union::testMilestoningWithUnionOnView	UNEXPLAINED	form:LoweringForms
-    statement 0 at 123: uctClassificationTable AS t2   WHERE t2.type = 'STOCK' AND t2.from_z <= DATE '2018-08-26' AND t2.thru_z > DATE '2018-08- | uctClassificationTable AS t2   WHERE t2.from_z <= DATE '2018-08-26' AND t2.thru_z > DATE '2018-08-26' AND t2.type = 'STO
 meta::relational::tests::milestoning::union::testPlanHybridMilestoningUnionOperationWithNonTemporalRootWithPropagation	UNEXPLAINED	engineText,form:ActivityTexts
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::milestoning::union::testPlanHybridMilestoningUnionOperationWithTemporalRootWithPropagation	UNEXPLAINED	engineText,form:ActivityTexts
@@ -1436,8 +1372,6 @@ meta::relational::tests::projection::aggregation::testSubAggregationWithTopLevel
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::projection::aggregation::testTwoSubAggregationSameProperty	UNEXPLAINED	engineText,form:ActivityTexts
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::projection::association::mixed::testAssociationMixed	UNEXPLAINED	form:LoweringForms
-    statement 0 at 109: IN firmTable AS t1 ON t1.ID = t0.FIRMID LEFT OUTER JOIN (   SELECT DISTINCT t2.FIRMID   FROM personTable AS t2   WHERE t | IN firmTable AS t1 ON t1.ID = t0.FIRMID WHERE EXISTS (SELECT 1 FROM personTable AS t2 WHERE t1.ID = t2.FIRMID AND t2.FIR
 meta::relational::tests::projection::association::toMany::testAssociationToMany	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows
     statement 0 at 123: ON t0.ID = t1.PERSONID ) AS t2))), x -> coalesce(CAST(x AS VARCHAR), 'TDSNull')), 'string_agg', ','), '') AS value | ON t0.ID = t1.PERSONID ) AS t2))), x -> CAST(x AS VARCHAR)), 'string_agg', ','), '') AS value
 meta::relational::tests::projection::association::toMany::testAssociationToManyColumnProtocol	UNEXPLAINED	engineText,form:ActivityTexts,edition,rows
@@ -1470,18 +1404,18 @@ meta::relational::tests::projection::drop::testSimpleNestedTake	UNEXPLAINED	engi
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::projection::drop::testSimpleNestedTakeAfterConcatenate	UNEXPLAINED	engineText,form:ActivityTexts
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::projection::exists::testExistsAsNullWithSubType	UNEXPLAINED	engineText,form:ActivityTexts,form:LoweringForms
-    statement 0 at 123: STS (SELECT 1 FROM __let0 AS t10 WHERE t10.fnScope_f0_stc_meta__relational__tests__projection__exists__Public___id IS NO | STS (SELECT 1 FROM __let0 AS t10 WHERE t0.id = t10.classId AND t10.fnScope_f0_stc_meta__relational__tests__projection__e
-meta::relational::tests::projection::exists::testExistsAsQualifier	UNEXPLAINED	engineText,form:ActivityTexts,form:LoweringForms
-    statement 0 at 46:  EXISTS (SELECT 1 FROM dep AS t1 WHERE t1.name = 'name2' AND t0.id = t1.mainId) AS prop FROM main AS t0 |  EXISTS (SELECT 1 FROM dep AS t1 WHERE t0.id = t1.mainId AND t1.name = 'name2') AS prop FROM main AS t0
-meta::relational::tests::projection::exists::testExistsAsQualifierWithFilter	UNEXPLAINED	engineText,form:ActivityTexts,form:LoweringForms
-    statement 0 at 69: dep AS t1 WHERE t1.otherFilter = 2 AND t1.name = 'name2' AND t0.id = t1.mainId) AS prop FROM main AS t0 WHERE t0.name =  | dep AS t1 WHERE t1.otherFilter = 2 AND t0.id = t1.mainId AND t1.name = 'name2') AS prop FROM main AS t0 WHERE t0.name = 
-meta::relational::tests::projection::exists::testExistsAsQualifierWithFilterAndWrongJoin	UNEXPLAINED	engineText,form:ActivityTexts,form:LoweringForms
-    statement 0 at 69: dep AS t1 WHERE t1.otherFilter = 2 AND t1.name = 'name2' AND t0.id = t1.mainId AND t0.name = 'name3' AND t1.otherFilter  | dep AS t1 WHERE t1.otherFilter = 2 AND t0.id = t1.mainId AND t0.name = 'name3' AND t1.otherFilter = 2 AND t1.name = 'nam
+meta::relational::tests::projection::exists::testExistsAsNullWithSubType	UNEXPLAINED	engineText,form:ActivityTexts
+    statement 0 at 0: constant | fusedCell
+meta::relational::tests::projection::exists::testExistsAsQualifier	UNEXPLAINED	engineText,form:ActivityTexts
+    statement 0 at 0: constant | fusedCell
+meta::relational::tests::projection::exists::testExistsAsQualifierWithFilter	UNEXPLAINED	engineText,form:ActivityTexts
+    statement 0 at 0: constant | fusedCell
+meta::relational::tests::projection::exists::testExistsAsQualifierWithFilterAndWrongJoin	UNEXPLAINED	engineText,form:ActivityTexts
+    statement 0 at 0: constant | fusedCell
 meta::relational::tests::projection::exists::testExistsEmbeddedOnSameTable	UNEXPLAINED	engineText,form:ActivityTexts
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::projection::exists::testSimpleExists	UNEXPLAINED	engineText,form:ActivityTexts,form:LoweringForms
-    statement 0 at 99: (SELECT 1 FROM addressTable AS t4 WHERE t4.NAME = 'Hoboken' AND (t4.ID = t0.ADDRESSID OR t4.ID = t0.FIRMID)) OR EXISTS ( | (SELECT 1 FROM addressTable AS t4 WHERE (t4.ID = t0.ADDRESSID OR t4.ID = t0.FIRMID) AND t4.NAME = 'Hoboken') OR EXISTS (
+meta::relational::tests::projection::exists::testSimpleExists	UNEXPLAINED	engineText,form:ActivityTexts
+    statement 0 at 0: constant | fusedCell
 meta::relational::tests::projection::filter::dates::firstDay::testFirstDayOfThisMonth	UNEXPLAINED	engineText,form:ActivityTexts
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::projection::filter::dates::firstDay::testFirstDayOfThisQuarter	UNEXPLAINED	engineText,form:ActivityTexts
@@ -1732,24 +1666,6 @@ meta::relational::tests::query::filter::equal::testSelectConstantPredicate	UNEXP
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::query::filter::equal::testSelectEqual	UNEXPLAINED	engineText,form:ActivityTexts
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::query::filter::exists::testDupsFilterNoProjection	UNEXPLAINED	form:LoweringForms
-    statement 0 at 123: VARCHAR) AS result FROM firmTable AS t0 LEFT OUTER JOIN (   SELECT DISTINCT t1.FIRMID   FROM personTable AS t1   WHERE t | VARCHAR) AS result FROM firmTable AS t0 WHERE EXISTS (SELECT 1 FROM personTable AS t1 WHERE t0.ID = t1.FIRMID AND (t1.LA
-meta::relational::tests::query::filter::exists::testDupsFilterProject	UNEXPLAINED	form:LoweringForms
-    statement 0 at 45: T (SELECT COUNT(1) FROM firmTable AS t0 LEFT OUTER JOIN ( SELECT DISTINCT t1.FIRMID FROM personTable AS t1 WHERE t1.LAST | T (SELECT COUNT(1) FROM firmTable AS t0 WHERE EXISTS (SELECT 1 FROM personTable AS t1 WHERE t0.ID = t1.FIRMID AND (t1.LA
-meta::relational::tests::query::filter::exists::testInExistsCombined	UNEXPLAINED	form:LoweringForms
-    statement 0 at 123: VARCHAR) AS result FROM firmTable AS t0 LEFT OUTER JOIN (   SELECT DISTINCT t1.FIRMID   FROM personTable AS t1   WHERE c | VARCHAR) AS result FROM firmTable AS t0 WHERE EXISTS (SELECT 1 FROM personTable AS t1 WHERE t0.ID = t1.FIRMID AND coales
-meta::relational::tests::query::filter::exists::testNestedExistsOne	UNEXPLAINED	form:LoweringForms
-    statement 0 at 123: able AS t2 ON t1.ID = t2.PERSONID WHERE EXISTS (SELECT * FROM locationTable AS t3 WHERE t1.ID = t3.PERSONID) AND t0.ID = | able AS t2 ON t1.ID = t2.PERSONID WHERE t0.ID = t1.FIRMID AND EXISTS (SELECT * FROM locationTable AS t3 WHERE t1.ID = t3
-meta::relational::tests::query::filter::exists::testNestedNotExists	UNEXPLAINED	form:LoweringForms
-    statement 0 at 123: able AS t2 ON t1.ID = t2.PERSONID WHERE NOT EXISTS (SELECT * FROM locationTable AS t3 WHERE t1.ID = t3.PERSONID) AND t0. | able AS t2 ON t1.ID = t2.PERSONID WHERE t0.ID = t1.FIRMID AND NOT EXISTS (SELECT * FROM locationTable AS t3 WHERE t1.ID 
-meta::relational::tests::query::filter::exists::testWithFilterGroupBy	UNEXPLAINED	form:LoweringForms
-    statement 0 at 114: IN firmTable AS t1 ON t1.ID = t0.FIRMID LEFT OUTER JOIN (   SELECT DISTINCT t2.FIRMID   FROM personTable AS t2 ) AS t3 O | IN firmTable AS t1 ON t1.ID = t0.FIRMID WHERE EXISTS (SELECT * FROM personTable AS t2 WHERE t1.ID = t2.FIRMID) AND NULL 
-meta::relational::tests::query::filter::exists::testWithFilterGroupByNestedAssociation	UNEXPLAINED	form:LoweringForms
-    statement 0 at 123: ressTable AS t2 ON t2.ID = t0.ADDRESSID LEFT OUTER JOIN (   SELECT DISTINCT t3.FIRMID   FROM personTable AS t3   LEFT OU | ressTable AS t2 ON t2.ID = t0.ADDRESSID WHERE EXISTS (SELECT 1 FROM personTable AS t3 LEFT OUTER JOIN addressTable AS t4
-meta::relational::tests::query::filter::exists::testWithProjectGroupByRemoveDups	UNEXPLAINED	form:LoweringForms
-    statement 0 at 123:  personTable AS t1 ON t0.ID = t1.FIRMID LEFT OUTER JOIN ( SELECT DISTINCT t2.FIRMID FROM personTable AS t2 WHERE t2.AGE  |  personTable AS t1 ON t0.ID = t1.FIRMID WHERE EXISTS (SELECT 1 FROM personTable AS t2 WHERE t0.ID = t2.FIRMID AND t2.AGE
-meta::relational::tests::query::filter::exists::testWithProjectGroupByRemoveDupsTwo	UNEXPLAINED	form:LoweringForms
-    statement 0 at 123:  personTable AS t1 ON t0.ID = t1.FIRMID LEFT OUTER JOIN ( SELECT DISTINCT t2.FIRMID FROM personTable AS t2 WHERE t2.AGE  |  personTable AS t1 ON t0.ID = t1.FIRMID WHERE EXISTS (SELECT 1 FROM personTable AS t2 WHERE t0.ID = t2.FIRMID AND t2.AGE
 meta::relational::tests::query::filter::greaterThan::testGreaterThan	UNEXPLAINED	engineText,form:ActivityTexts
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::query::filter::greaterThanEqual::testGreaterThanEqual	UNEXPLAINED	engineText,form:ActivityTexts
@@ -1757,7 +1673,7 @@ meta::relational::tests::query::filter::greaterThanEqual::testGreaterThanEqual	U
 meta::relational::tests::query::filter::greaterThanEqual::testGreaterThanEqualString	UNEXPLAINED	engineText,form:ActivityTexts
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::query::filter::in::tempTable::testInExecutionWithTempTableAndQueryChainingAndChainConnection	UNEXPLAINED	form:LoweringForms
-    statement 0 at 123: RCHAR) AS result FROM personTable AS t0 LEFT OUTER JOIN (   SELECT DISTINCT t2.u_map__firstName   FROM (     SELECT DIST | RCHAR) AS result FROM personTable AS t0 WHERE EXISTS (SELECT * FROM ( SELECT DISTINCT t1.FIRSTNAME AS u_map__firstName F
+    statement 0 at 12: SELECT CAST(CASE WHEN COUNT(*) = 1 THEN MIN(json_object('firstName', t0.FIRSTNAME, 'lastName | SELECT CAST(coalesce(to_json(list(json_object('firstName', t0.FIRSTNAME, 'lastName', t0.LAST
 meta::relational::tests::query::filter::in::tempTable::testInExecutionWithTempTableForDateTimes	UNEXPLAINED	engineText,form:ActivityTexts
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::query::filter::in::tempTable::testInExecutionWithTempTableForDateTimesWithTz	UNEXPLAINED	engineText,form:ActivityTexts
@@ -1770,8 +1686,8 @@ meta::relational::tests::query::filter::in::tempTable::testInExecutionWithTempTa
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::query::filter::in::testContains	UNEXPLAINED	engineText,form:ActivityTexts
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::query::filter::in::testContainsOnToManyProperty	UNEXPLAINED	engineText,form:ActivityTexts,form:LoweringForms
-    statement 0 at 123: VARCHAR) AS result FROM firmTable AS t0 LEFT OUTER JOIN (   SELECT DISTINCT t1.FIRMID   FROM personTable AS t1   WHERE t | VARCHAR) AS result FROM firmTable AS t0 WHERE EXISTS (SELECT * FROM personTable AS t1 WHERE t0.ID = t1.FIRMID AND t1.FIR
+meta::relational::tests::query::filter::in::testContainsOnToManyProperty	UNEXPLAINED	engineText,form:ActivityTexts
+    statement 0 at 0: constant | fusedCell
 meta::relational::tests::query::filter::in::testContainsOnToOneProperty	UNEXPLAINED	engineText,form:ActivityTexts
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::query::filter::in::testContainsWithListVariable	UNEXPLAINED	engineText,form:ActivityTexts
@@ -1832,8 +1748,8 @@ meta::relational::tests::query::function::concatenate::testAll	UNEXPLAINED	engin
     statement 0 at 0: meta::relational::functions::asserts::assertSameSQL | assertEquals
 meta::relational::tests::query::function::concatenate::testAllWithProperty	UNEXPLAINED	engineText,form:ActivityTexts
     statement 0 at 0: meta::relational::functions::asserts::assertSameSQL | assertEquals
-meta::relational::tests::query::function::concatenate::testConcatenateClass	UNEXPLAINED	engineText,form:ActivityTexts,form:LoweringForms
-    statement 0 at 123: OM "productSchema"."productTable" AS t0 LEFT OUTER JOIN (   SELECT DISTINCT t3.PRODID   FROM (     SELECT *     FROM "pr | OM "productSchema"."productTable" AS t0 WHERE EXISTS (SELECT * FROM ( SELECT * FROM "productSchema"."synonymTable" AS t1
+meta::relational::tests::query::function::concatenate::testConcatenateClass	UNEXPLAINED	engineText,form:ActivityTexts
+    statement 0 at 0: meta::relational::functions::asserts::assertSameSQL | assertEquals
 meta::relational::tests::query::function::concatenate::testConcatenateDataType	UNEXPLAINED	engineText,form:ActivityTexts
     statement 0 at 0: meta::relational::functions::asserts::assertSameSQL | assertEquals
 meta::relational::tests::query::function::concatenate::testConcatenateDataTypeDiffProperty	UNEXPLAINED	engineText,form:ActivityTexts
@@ -2084,14 +2000,14 @@ meta::relational::tests::tds::tdsConcatenate::testMultiConcatenate	UNEXPLAINED	e
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::tds::tdsConcatenate::testSimpleConcatenate	UNEXPLAINED	engineText,form:ActivityTexts
     statement 0 at 0: constant | fusedCell
-meta::relational::tests::tds::tdsContains::testTDSContainsType1	UNEXPLAINED	engineText,form:ActivityTexts,form:LoweringForms
-    statement 0 at 123: IN firmTable AS t1 ON t1.ID = t0.FIRMID LEFT OUTER JOIN (   SELECT DISTINCT t3.Name   FROM (     SELECT t2.LEGALNAME AS  | IN firmTable AS t1 ON t1.ID = t0.FIRMID WHERE EXISTS (SELECT * FROM ( SELECT t2.LEGALNAME AS Name FROM firmTable AS t2 L
-meta::relational::tests::tds::tdsContains::testTDSContainsType1Negation	UNEXPLAINED	engineText,form:ActivityTexts,form:LoweringForms
-    statement 0 at 123: IN firmTable AS t1 ON t1.ID = t0.FIRMID LEFT OUTER JOIN (   SELECT DISTINCT t3.Name   FROM (     SELECT t2.LEGALNAME AS  | IN firmTable AS t1 ON t1.ID = t0.FIRMID WHERE NOT EXISTS (SELECT * FROM ( SELECT t2.LEGALNAME AS Name FROM firmTable AS 
-meta::relational::tests::tds::tdsContains::testTDSContainsType1NegationFurtherOps	UNEXPLAINED	engineText,form:ActivityTexts,form:LoweringForms
-    statement 0 at 123: ressTable AS t2 ON t2.ID = t0.ADDRESSID LEFT OUTER JOIN (   SELECT DISTINCT t4.Name   FROM (     SELECT t3.LEGALNAME AS  | ressTable AS t2 ON t2.ID = t0.ADDRESSID WHERE EXISTS (SELECT * FROM ( SELECT t3.LEGALNAME AS Name FROM firmTable AS t3 L
-meta::relational::tests::tds::tdsContains::testTDSContainsType1NegationWithExtendedPrimitives	UNEXPLAINED	engineText,form:ActivityTexts,form:LoweringForms
-    statement 0 at 123: IN firmTable AS t1 ON t1.ID = t0.FIRMID LEFT OUTER JOIN (   SELECT DISTINCT t3.Name   FROM (     SELECT t2.LEGALNAME AS  | IN firmTable AS t1 ON t1.ID = t0.FIRMID WHERE NOT EXISTS (SELECT * FROM ( SELECT t2.LEGALNAME AS Name FROM firmTable AS 
+meta::relational::tests::tds::tdsContains::testTDSContainsType1	UNEXPLAINED	engineText,form:ActivityTexts
+    statement 0 at 0: constant | fusedCell
+meta::relational::tests::tds::tdsContains::testTDSContainsType1Negation	UNEXPLAINED	engineText,form:ActivityTexts
+    statement 0 at 0: constant | fusedCell
+meta::relational::tests::tds::tdsContains::testTDSContainsType1NegationFurtherOps	UNEXPLAINED	engineText,form:ActivityTexts
+    statement 0 at 0: constant | fusedCell
+meta::relational::tests::tds::tdsContains::testTDSContainsType1NegationWithExtendedPrimitives	UNEXPLAINED	engineText,form:ActivityTexts
+    statement 0 at 0: constant | fusedCell
 meta::relational::tests::tds::tdsContains::testTDSContainsType2	UNEXPLAINED	engineText,form:ActivityTexts
     statement 0 at 0: constant | fusedCell
 meta::relational::tests::tds::tdsContains::testTDSContainsType2Negation	UNEXPLAINED	engineText,form:ActivityTexts
@@ -2288,14 +2204,6 @@ meta::relational::tests::tds::tdsUnion::testUnionWithPreOperation	UNEXPLAINED	en
     statement 0 at 0: constant | rows
 meta::relational::tests::tds::tdsUnion::testUnionWithPrePostOperation	UNEXPLAINED	engineText
     statement 0 at 0: constant | rows
-meta::relational::validation::complex::validateComplexValidation1	UNEXPLAINED	form:LoweringForms
-    statement 0 at 123: .AGE < 40) ) AS t5 ON t2.FIRMID = t5.ID LEFT OUTER JOIN (   SELECT DISTINCT t8.FIRMID   FROM (     SELECT t6.ADDRESSID A | .AGE < 40) ) AS t5 ON t2.FIRMID = t5.ID WHERE EXISTS (SELECT 1 FROM ( SELECT t6.ID AS ID, t6.FIRSTNAME AS FIRSTNAME, t6.
-meta::relational::validation::complex::validateComplexValidation2	UNEXPLAINED	form:LoweringForms
-    statement 0 at 123: ISTS (SELECT 1 FROM __let0 AS t9 WHERE t9.addresses_location_STREET IS NULL AND t1.ID = t9.FIRMID) OR EXISTS (SELECT * F | ISTS (SELECT 1 FROM __let0 AS t9 WHERE t1.ID = t9.FIRMID AND t9.addresses_location_STREET IS NULL) OR EXISTS (SELECT * F
-meta::relational::validation::complex::validateComplexValidation3	UNEXPLAINED	form:LoweringForms
-    statement 0 at 123: AS t12 ON t11.LOCATIONID = t12.ID WHERE EXISTS (SELECT t15.*, t18.ID AS employees_ID, t18.FIRSTNAME AS employees_FIRSTNA | AS t12 ON t11.LOCATIONID = t12.ID WHERE t11.ID = t2.ADDRESSID AND EXISTS (SELECT t15.*, t18.ID AS employees_ID, t18.FIRS
-meta::relational::validation::complex::validateComplexValidation8	UNEXPLAINED	form:LoweringForms
-    statement 0 at 117: SSAGE, t0.ID AS ID FROM firmTable AS t0 LEFT OUTER JOIN (   SELECT DISTINCT t5.FIRMID   FROM (     SELECT t1.ID AS ID, t | SSAGE, t0.ID AS ID FROM firmTable AS t0 WHERE NOT EXISTS (SELECT 1 FROM ( SELECT t1.ID AS ID, t1.LOCATIONID AS LOCATIONI
 === the refusals, by their first line (count, then the tests)
 287	PRODUCT_REFUSES	NotImplementedException: class query under TypedMap is not resolvable yet (H2 vocabulary)
     meta::relational::tests::advanced::structure::testIfIncludingQualifiers
@@ -3112,6 +3020,10 @@ meta::relational::validation::complex::validateComplexValidation8	UNEXPLAINED	fo
     meta::relational::functions::sqlQueryToString::default::testProcessIdentifierWithQuoteChar
     meta::relational::tests::functions::pureToSqlQuery::simpleFunctionExpressionTranslationAdjust
     meta::relational::tests::functions::pureToSqlQuery::simpleFunctionExpressionTranslationNow
+3	DOOR_REFUSES	WalledBodyException: walled body 'meta::relational::functions::sqlQueryToString::sqlQueryToString': the engine's SQL printer — the platform's compiler is the implementation (the post-processor design 
+    meta::relational::tests::postProcessor::filterPushDown::testPushFiltersDownToJoinsPostProcessorToSQL
+    meta::relational::tests::postProcessor::testDb2ColumnRename
+    meta::relational::tests::postProcessor::testPostProcessTransformJoinOp
 3	PRODUCT_REFUSES	MappingResolutionException: property 'activities' of class 'meta::relational::tests::model::simple::Person' is not mapped in mapping 'meta::relational::tests::simpleRelationalMappingWithFilter'
     meta::relational::tests::query::filter::isempty::testInputNotIsolatedWhenPropertyPathIsToOne
     meta::relational::tests::query::filter::isempty::testIsolationOfInputToIsEmptyWithForcedFiltersOnInput
@@ -3175,9 +3087,6 @@ meta::relational::validation::complex::validateComplexValidation8	UNEXPLAINED	fo
 2	DOOR_REFUSES	TypeInferenceException: in function 'meta::relational::functions::toPostgresModel::convertSemiStructuredArrayFlatten': expected meta::external::query::sql::metamodel::QuerySpecification, got meta::ext
     meta::relational::functions::toPostgresModel::tests::testConvertJoinTreeNode
     meta::relational::functions::toPostgresModel::tests::testConvertSelectSQLQuery
-2	DOOR_REFUSES	WalledBodyException: walled body 'meta::relational::functions::sqlQueryToString::sqlQueryToString': the engine's SQL printer — the platform's compiler is the implementation (the post-processor design 
-    meta::relational::tests::postProcessor::filterPushDown::testPushFiltersDownToJoinsPostProcessorToSQL
-    meta::relational::tests::postProcessor::testDb2ColumnRename
 2	PRODUCT_REFUSES	MappingResolutionException: property 'activities' of class 'meta::relational::tests::mapping::join::model::domain::TypeBuiltOutOfMultipleJoins' is not mapped in mapping 'meta::relational::tests::mappi
     meta::relational::tests::mapping::join::testMultipleJoinsInPropertyMapping
     meta::relational::tests::mapping::join::testMultipleJoinsInPropertyMappingWithDateInJoin
@@ -3250,37 +3159,37 @@ meta::relational::validation::complex::validateComplexValidation8	UNEXPLAINED	fo
     meta::pure::executionPlan::tests::testMultiExpressionWithPlatformAndFromFunction
 1	DOOR_REFUSES	DialectCapability: plan parameter 'z' is not a list parameter (an array of a named element type): it is not bound as a whole list
     meta::pure::executionPlan::tests::testFilterInWithResultSorcedFromAnExpression
-1	DOOR_REFUSES	IllegalArgumentException: Nesting depth exceeds limit of 64 at line 1 col 124676
+1	DOOR_REFUSES	IllegalArgumentException: Nesting depth exceeds limit of 64 at line 1 col 124655
     meta::relational::functions::sqlQueryToString::debugPrint::testWhenJustCase_thenIsWrapped
-1	DOOR_REFUSES	IllegalArgumentException: Nesting depth exceeds limit of 64 at line 1 col 130244
+1	DOOR_REFUSES	IllegalArgumentException: Nesting depth exceeds limit of 64 at line 1 col 130092
     meta::relational::functions::sqlQueryToString::debugPrint::testWhenCaseNestedByOr_thenIsWrapped
-1	DOOR_REFUSES	IllegalArgumentException: Nesting depth exceeds limit of 64 at line 1 col 130247
+1	DOOR_REFUSES	IllegalArgumentException: Nesting depth exceeds limit of 64 at line 1 col 130095
     meta::relational::functions::sqlQueryToString::debugPrint::testWhenCaseNestedByAnd_thenIsWrapped
-1	DOOR_REFUSES	IllegalArgumentException: Nesting depth exceeds limit of 64 at line 1 col 133423
+1	DOOR_REFUSES	IllegalArgumentException: Nesting depth exceeds limit of 64 at line 1 col 133310
     meta::relational::functions::sqlQueryToString::debugPrint::testWhenCaseNestedByNot_thenIsWrapped
-1	DOOR_REFUSES	IllegalArgumentException: Nesting depth exceeds limit of 64 at line 1 col 133429
+1	DOOR_REFUSES	IllegalArgumentException: Nesting depth exceeds limit of 64 at line 1 col 133316
     meta::relational::functions::sqlQueryToString::debugPrint::testWhenCaseNestedByGroup_thenIsWrapped
-1	DOOR_REFUSES	IllegalArgumentException: Nesting depth exceeds limit of 64 at line 1 col 135124
+1	DOOR_REFUSES	IllegalArgumentException: Nesting depth exceeds limit of 64 at line 1 col 135032
     meta::relational::functions::sqlQueryToString::debugPrint::testWhenCaseEqualYesNoLit_thenNoOp
-1	DOOR_REFUSES	IllegalArgumentException: Nesting depth exceeds limit of 64 at line 1 col 135133
+1	DOOR_REFUSES	IllegalArgumentException: Nesting depth exceeds limit of 64 at line 1 col 135041
     meta::relational::functions::sqlQueryToString::debugPrint::testWhenCaseEqualTrue_thenNoOp
-1	DOOR_REFUSES	IllegalArgumentException: Nesting depth exceeds limit of 64 at line 1 col 137750
+1	DOOR_REFUSES	IllegalArgumentException: Nesting depth exceeds limit of 64 at line 1 col 137631
     meta::relational::functions::sqlQueryToString::debugPrint::testWhenCaseEqualBooleanLit_thenBothWrapped
-1	DOOR_REFUSES	IllegalArgumentException: Nesting depth exceeds limit of 64 at line 1 col 188662
+1	DOOR_REFUSES	IllegalArgumentException: Nesting depth exceeds limit of 64 at line 1 col 188038
     meta::relational::functions::sqlQueryToString::debugPrint::testSomeAST_thenIsWrapped
-1	DOOR_REFUSES	IllegalArgumentException: Nesting depth exceeds limit of 64 at line 1 col 25658921
+1	DOOR_REFUSES	IllegalArgumentException: Nesting depth exceeds limit of 64 at line 1 col 25658800
     meta::relational::functions::toPostgresModel::tests::testConvertDynaFnToFunctionCall
-1	DOOR_REFUSES	IllegalArgumentException: Nesting depth exceeds limit of 64 at line 1 col 8191398
+1	DOOR_REFUSES	IllegalArgumentException: Nesting depth exceeds limit of 64 at line 1 col 8191310
     meta::relational::functions::toPostgresModel::tests::testConvertSubqueryPredicates
-1	DOOR_REFUSES	IllegalArgumentException: Nesting depth exceeds limit of 64 at line 1 col 8204858
+1	DOOR_REFUSES	IllegalArgumentException: Nesting depth exceeds limit of 64 at line 1 col 8204770
     meta::relational::functions::toPostgresModel::tests::testConvertUnion
-1	DOOR_REFUSES	IllegalArgumentException: Nesting depth exceeds limit of 64 at line 1 col 8209451
+1	DOOR_REFUSES	IllegalArgumentException: Nesting depth exceeds limit of 64 at line 1 col 8209354
     meta::relational::functions::toPostgresModel::tests::testConvertSelectSQLQueryWithCTE
 1	DOOR_REFUSES	IllegalArgumentException: Nesting depth exceeds limit of 64 at line 1 col 8210131
     meta::relational::functions::toPostgresModel::tests::testConvertTableAliasColumn
 1	DOOR_REFUSES	IllegalArgumentException: Nesting depth exceeds limit of 64 at line 1 col 8269332
     meta::relational::functions::toPostgresModel::tests::testConvertTabularFunction
-1	DOOR_REFUSES	IllegalArgumentException: Nesting depth exceeds limit of 64 at line 1 col 8312017
+1	DOOR_REFUSES	IllegalArgumentException: Nesting depth exceeds limit of 64 at line 1 col 8311924
     meta::relational::functions::toPostgresModel::tests::testConvertWindowColumn
 1	DOOR_REFUSES	MappingResolutionException: association 'meta::relational::tests::mapping::modelJoin::domain::Person_Firm' is not mapped in mapping 'meta::relational::tests::mapping::modelJoin::advanced::NestedModelJ
     meta::relational::tests::mapping::modelJoin::advanced::testNestedModelJoinCompoundInnerCondition
@@ -3296,8 +3205,6 @@ meta::relational::validation::complex::validateComplexValidation8	UNEXPLAINED	fo
     meta::pure::executionPlan::tests::inheritance
 1	DOOR_REFUSES	NotImplementedException: planToString: no getAll or table root (multi-node plans pending)
     meta::pure::executionPlan::tests::testViewToTDS
-1	DOOR_REFUSES	NotImplementedException: sqlQueryPostProcessorsConnectionAware hook shape is not a replaceTables lambda — post-processor recognizer pending for: TypedLambda[parameters=[query], body=[TypedUserCall[cal
-    meta::relational::tests::postProcessor::testPostProcessTransformJoinOp
 1	DOOR_REFUSES	NotImplementedException: store resolution left user call 'meta::relational::functions::pureToSqlQuery::buildAndTransformJoinMetaData' uninlined — the call shape is not supported by the resolver yet [a
     meta::relational::tests::functions::pureToSqlQuery::testReAliasMergedJoinOperations
 1	DOOR_REFUSES	NotImplementedException: testDataGen: view-backed relation 'AltID_View' — view slice pending
