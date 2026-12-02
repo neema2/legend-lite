@@ -486,19 +486,6 @@ public class MinimalCorpusTest {
         int spelling = strength.getOrDefault("SPELLING", 0);
         int weak = strength.getOrDefault("CARDINALITY", 0);
         int[] floor = ceilings().strength();
-        String mode = System.getProperty("legend.judge.mode", "host");
-        if ("both".equalsIgnoreCase(mode)) {
-            // leg 3.1: database mode reports its strength against host mode's
-            // floors; the differential gate (leg 3.3) pins it. BOTH judges
-            // likewise (2026-11-02, the walker-deletion program): its verdict of
-            // record is the host pass's, pinned there; an assert the database
-            // judge's planner does not plan yet is declined by that judge and
-            // counted here as text-decided -- the residue is pinned ONCE, by the
-            // text-decided "database" ceiling (PLATFORM_TEXT_DECIDED, 44)
-            System.out.println("[corpus2] database-mode strength differential=" + differential
-                    + " (host floor " + floor[0] + ") spelling=" + spelling + " weak=" + weak);
-            return;
-        }
         org.junit.jupiter.api.Assertions.assertTrue(differential >= floor[0],
                 "differential passes (a referee row verdict matched) SHRANK: " + differential
                 + " < " + floor[0] + " — a rows leg stopped being judged; explain or fix");

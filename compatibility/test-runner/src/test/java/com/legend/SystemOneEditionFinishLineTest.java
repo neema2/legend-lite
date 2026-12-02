@@ -71,8 +71,9 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
                     Fate.DELETED, true),
             new SourceRow("H04 the edge tests' door", "com/legend/testing/EdgeProgram.java",
                     "\"legend.edge.program.door\"", Fate.DELETED, true),
+            // gone 2026-12-02, L8.1: the corpus's judge-mode property deleted (its one accepted value was host)
             new SourceRow("H05 the corpus's judge", "com/legend/rcorpus/MinimalCorpus.java", "\"legend.judge.mode\"",
-                    Fate.DELETED, true),
+                    Fate.DELETED, false),
             new SourceRow("H11 the corpus's referee lane", "com/legend/rcorpus/MinimalCorpus.java", "refereeLane(",
                     Fate.DELETED, true),
             new SourceRow("H12 PCT's backend through the plan", "pct/extension/PctBackend.java", "throughThePlan(",
@@ -80,7 +81,7 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
 
     /** The rows still to leave over the whole system: measured 2026-12-02 (L1), 50 of 65 (the core's 37; C26's link,
      *  C29a, C29b, C30, C42 and C43; and H01 twice, H02, H04, H05, H11 and H12). The finish line is 0. */
-    private static final int SYSTEM_TO_GO = 50;
+    private static final int SYSTEM_TO_GO = 49;   // 50 -> 49, L8.1 (2026-12-02): H05 left
 
     @Override
     protected List<Row> rows() {
@@ -287,7 +288,6 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
             Map.entry("legend.judge.host.log", 1),
             Map.entry("legend.judge.host.verdict", 1),
             Map.entry("legend.judge.ledger", 1),
-            Map.entry("legend.judge.mode", 5),
             Map.entry("legend.mapping.trace", 1),
             Map.entry("legend.measure.runs", 1),
             Map.entry("legend.plan.roundtrip", 1),

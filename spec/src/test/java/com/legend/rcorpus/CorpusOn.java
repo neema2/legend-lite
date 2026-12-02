@@ -21,7 +21,6 @@ public final class CorpusOn {
             throw new IllegalArgumentException("corpus_on <lane> [<tests file>]");
         }
         System.setProperty("rcorpus.backend", args[0]);
-        System.setProperty("legend.judge.mode", "host");
         if (args.length == 2) {
             System.setProperty("rcorpus.tests", args[1]);
         }

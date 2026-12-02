@@ -331,17 +331,6 @@ public final class MinimalCorpus {
                 }
             }
         }
-        // the lane's argument (-Dlegend.judge.mode, judge-lanes.sh) is the RUN's
-        // mode — handed to the runner once; nothing in the product reads it
-        com.legend.testplan.PlanningOptions.JudgeMode judgeMode = switch (
-                System.getProperty("legend.judge.mode", "host").toLowerCase(java.util.Locale.ROOT)) {
-            case "host" -> com.legend.testplan.PlanningOptions.JudgeMode.HOST;
-            // 'both' left with A4 of the compatibility program (stage A ratified by the user 2026-11-19): the corpus is
-            // a compatibility audience, judged by the host alone (rule 4 of the rules of record)
-            default -> throw new IllegalArgumentException("legend.judge.mode='"
-                    + System.getProperty("legend.judge.mode") + "': 'host' (the corpus's database pass left 2026-11-17; its"
-                    + " agreement gate with A4, 2026-11-19: the host judge is the only judge in compatibility)");
-        };
         // the corpus is ONE model every body reads: its catalog made once, before any body, with the model's rows, and
         // every body planned over it -- none registers them again (2026-12-01,
         // docs/records/corpus-catalog-preload-2026-12-01.md; until then each body that read the catalog inserted the
@@ -352,7 +341,11 @@ public final class MinimalCorpus {
                 // the judge mode alone: the style is the audience's (B3 step 2b, 2026-11-24 -- a style set here was
                 // dropped by judgedAs, which keeps the judge mode alone: the review of step 2's M1); and the preloaded
                 // catalog, which every body is planned over
-                com.legend.testdoor.ExecuteOptions.NONE.withJudgeMode(judgeMode).withCatalogPreloaded());
+                // (the judge: the host's, the corpus being a compatibility audience (rule 4 of the rules of record); the
+                // -Dlegend.judge.mode property that named it, whose one accepted value was host, deleted 2026-12-02, the
+                // one-edition program's L8, the census's H05)
+                com.legend.testdoor.ExecuteOptions.NONE.withJudgeMode(
+                        com.legend.testplan.PlanningOptions.JudgeMode.HOST).withCatalogPreloaded());
         sharedSetupPrograms.forEach(runner::registerSetup);
     }
 

@@ -328,7 +328,7 @@ corpus_lane(
     runtime_deps = [":spec_tests_lib"],
 ) for lane in ["duckdb", "h2"]]
 
-#   bazel run //spec:corpus_one -- <lane: a test backend's name, duckdb or h2> <host|both> [<test fqn>]
+#   bazel run //spec:corpus_one -- <lane: a test backend's name, duckdb or h2> [<test fqn>]
 legend_java_binary(
     name = "corpus_one",
     testonly = True,
