@@ -180,12 +180,12 @@ public record PlanEnv(ModelContext ctx, @Nullable String runtimeFqn,
                 style.twoForm(com.legend.lowering.LoweringForms.class, com.legend.lowering.ProductLoweringForms.INSTANCE),
                 style.twoForm(com.legend.lowering.DateTimeTexts.class, com.legend.lowering.Styled.LITE_DATE_TIMES),
                 style.twoForm(com.legend.lowering.ListTexts.class, com.legend.lowering.ProductListTexts.INSTANCE),
-                editionTable(), EngineDatabases.on(statementsDatabase()));
+                editionTable());
     }
 
-    /** SPIKE 4: the database this environment's statements run on, as the runtime's connections declare it; null for
-     *  none (no runtime, or one that binds model data alone). */
-    private com.legend.model.ConnectionDefinition.@com.legend.base.Nullable DatabaseType statementsDatabase() {
+    /** P2: the database this environment's statements run on, as the runtime's connections declare it; null for none
+     *  (no runtime, or one that binds model data alone). */
+    public com.legend.model.ConnectionDefinition.@com.legend.base.Nullable DatabaseType database() {
         if (runtimeFqn == null) {
             return null;
         }
