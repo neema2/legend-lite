@@ -86,8 +86,13 @@ class CoreContractLedgerTest {
      *  of a shrink-only pin, moved on the user's word (2026-12-02: "Contract is okay to bump up").
      *  1,362 -> 1,360 (2026-12-02, the one-edition program's L8, census C09; a shrink): PlanStyle#answers and
      *  PureText#isEdgeStyle deleted -- the SQL-text arm is installed in a run's options by the doors' one definition,
-     *  never asked of a style. */
-    static final int CONTRACT_MEMBERS = 1360;
+     *  never asked of a style.
+     *  1,360 -> 1,361 (2026-12-02, the one-edition program's L3, P7 reworked; a rise moved on the user's word of that day,
+     *  "Contract is okay to bump up", for the program's moves): SpecCompiler#equalityFunction, the equality function the
+     *  type-checker chose for the body's code, which the test planner writes into the body's facts
+     *  (testplan.TestPlanner#facts) and the host judge implements (testexec.HostEquality) -- in place of a flag, whether
+     *  the body's equality was lite's, that the plan carried until then. */
+    static final int CONTRACT_MEMBERS = 1361;
 
     /** Count 5's public face: the core's test-only units the test runner and compatibility call directly. Measured
      *  2026-11-30, as above: 240 (of 442 test-only units in all: the count 5 research's 769, less the collector's and
@@ -101,8 +106,10 @@ class CoreContractLedgerTest {
      *  loads that make it, called by testplan.TestPlanner.catalogPreload; and
      *  compiler.spec.typed.ExecutionContext$Reader#csvSetups, the inline-CSV read in one walk where testplan.ProgramFacts
      *  read a whole execution context (ten walks) -- one of the four planning fixes carried from
-     *  claude/system-store-once-wip (012a8394). Count 9 is unchanged by the preload. */
-    static final int TEST_ONLY_DOORS = 240;
+     *  claude/system-store-once-wip (012a8394). Count 9 is unchanged by the preload.
+     *  240 -> 241 (2026-12-02, the one-edition program's L3, P7 reworked; the same word): SpecCompiler#equalityFunction,
+     *  count 9's new member above, read by testplan.TestPlanner alone. */
+    static final int TEST_ONLY_DOORS = 241;
 
     static final Set<String> MACHINERY_PACKAGES = Set.of("com.legend.testplan", "com.legend.testexec",
             "com.legend.testexecutionplan", "com.legend.test", "com.legend.testdoor", "com.legend.probe");

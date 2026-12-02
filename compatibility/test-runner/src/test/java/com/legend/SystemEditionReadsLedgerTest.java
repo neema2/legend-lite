@@ -20,7 +20,10 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
      *  SpecCompiler.unchecked, not CrossTypeRule.AS_WRITTEN (1), and the two calls of the door's helpers
      *  (PureComparisons.asPures, EngineComparisons.asTheDatabases) counted while those classes were settings (2). 22 -> 88
      *  kinds, 25 -> 102 call sites, L1 (2026-12-02): the carriers widened to the census's harness mechanisms, nothing
-     *  moved but the count. */
+     *  moved but the count. L3 (2026-12-02, P7 reworked), 3 call sites and 2 kinds fewer: the host judge's equality
+     *  is the function the body's plan names (testexec.HostEquality), so Equality's two reads of the forms' number
+     *  rule (HostForms.exactNumbersByValue) went, and the run's forms are read once where the run builds its rules
+     *  (BodyRun, 1 -> 2), not where the host judge judges (HostJudgments, 1 -> 0). */
     private static final Map<String, Integer> SYSTEM_READS = Map.ofEntries(
             // the test door and the test planner (the test runner's)
             Map.entry("testdoor.ExecuteOptions -> database.PlanStyle.PRODUCT", 1),
@@ -68,15 +71,13 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             Map.entry("testdoor.ExecuteOptions -> testexecutionplan.NoEdge.NONE", 1),
             Map.entry("testdoor.ExecuteOptions -> testplan.PlanningOptions.catalogPreloaded", 1),
             Map.entry("testdoor.ExecuteOptions -> testplan.PlanningOptions.withCatalogPreloaded", 1),
-            Map.entry("testexec.BodyRun -> testexec.EdgeHearing.hostForms", 1),
+            Map.entry("testexec.BodyRun -> testexec.EdgeHearing.hostForms", 2),
             Map.entry("testexec.BodyRun -> testexec.EdgeHearing.judged", 1),
             Map.entry("testexec.BodyRun -> testexec.EdgeHearing.listener", 1),
             Map.entry("testexec.BodyRun -> testexec.EdgeHearing.writing", 1),
             Map.entry("testexec.BodyRun -> testexec.HostForms.caught", 1),
-            Map.entry("testexec.Equality -> testexec.HostForms.exactNumbersByValue", 2),
             Map.entry("testexec.Equality -> testexec.LiteHostForms.STRICT", 1),
             Map.entry("testexec.Equality -> testexec.LiteHostForms.equalDates", 1),
-            Map.entry("testexec.HostJudgments -> testexec.EdgeHearing.hostForms", 1),
             Map.entry("testexec.HostRules -> testexec.LiteHostForms.STRICT", 1),
             Map.entry("testexec.NoEdgeRun -> testexec.LiteHostForms.STRICT", 1),
             Map.entry("testexec.SideShapes -> result.ResultSink.execution", 1),

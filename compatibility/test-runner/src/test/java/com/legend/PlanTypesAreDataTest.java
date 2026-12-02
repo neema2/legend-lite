@@ -295,6 +295,10 @@ class PlanTypesAreDataTest {
                     "SqlSource$Table.storedTypes", "SqlType$Tagged$Slot.kind", "TestPlan$Verdict.arm")),
                     // (TestPlan.words, the plan's audience's words' name: gone 2026-11-21, item 3's S3)
             Map.entry("a name: an element's, a column's, a table's, an alias, a path", Set.of(
+                    // the equality function a test body's code compares by, its id (P7 of the one-edition program,
+                    // reworked in its L3, 2026-12-02: a flag, litesEquality, until then -- the host judge implements the
+                    // function the plan names, testexec.HostEquality)
+                    "BodyFacts.equality",
                     // a printed side's columns: a row's cell and a sort's keys (step 8, part A, 2026-11-30)
                     "PrintedSides$Ties.keys", "PureRelationText$RowPart$Cell.column",
                     "Appeal$Enums.enums", "Appeal$Enums.properties", "Appeal$Rows.classFqn",

@@ -110,7 +110,9 @@ class OneEditionFinishLineTest {
             live("C10 a list's text in SQL", "com.legend.lowering.ListTexts", Fate.PRESENTER),
             live("C11 a date-time literal's text in SQL", "com.legend.lowering.DateTimeTexts", Fate.PRESENTER),
             live("C12 the lowering's forms, selected together", "com.legend.lowering.LoweringForms", Fate.DELETED),
-            live("C12a parsedDecimal", "com.legend.lowering.LoweringForms#parsedDecimal", Fate.EDITION_ROW),
+            // gone 2026-12-02, L3: legend-engine's one-argument parseDecimal is a function of its own, the type-checker's
+            // choice for the edition (the parseDecimal spike, F2 folded in by the user's word: faithful to legend-engine)
+            new Row("C12a parsedDecimal", "com.legend.lowering.LoweringForms#parsedDecimal", Fate.EDITION_ROW, false),
             live("C12b parsedJson", "com.legend.lowering.LoweringForms#parsedJson", Fate.EDITION_ROW),
             live("C12c executeValues", "com.legend.lowering.LoweringForms#executeValues", Fate.PRESENTER),
             live("C12d objectReferenceConnection", "com.legend.lowering.LoweringForms#objectReferenceConnection",
@@ -124,7 +126,9 @@ class OneEditionFinishLineTest {
             live("C15 the routing activity", "com.legend.planner.RoutedQueries", Fate.PRESENTER),
             // anchored on the type (the review of L1): its check, typedIn, may go first (E-9) while the type lives
             live("C16a the planner's edition and its check", "com.legend.planner.Edition", Fate.DELETED),
-            live("C16b where the audience's code runs", "com.legend.planner.Edition#stampsOutsideStore", Fate.PLANNER),
+            // re-anchored 2026-12-02, L3: the four stamping questions (stampsTestBodies, stampsOutsideStore,
+            // constraintsOutsideStore, transformsOutsideStore) folded into one, still live until the mark goes (L4)
+            live("C16b where the audience's code runs", "com.legend.planner.Edition#marksOutsideStore", Fate.PLANNER),
             live("C16c written feature flags honoured", "com.legend.planner.Edition#writtenFlagsRead",
                     Fate.EDITION_ROW),
             live("C16d edition rows per database", "com.legend.planner.Edition#rowsByDatabase", Fate.PLANNER),
@@ -162,7 +166,7 @@ class OneEditionFinishLineTest {
                     Fate.DELETED, false));
 
     /** The rows still to leave, over the core's rows: measured 2026-12-02 (L1), 37 of 45. The finish line is 0. */
-    private static final int CORE_TO_GO = 33;   // 37 -> 33, L2 (2026-12-02): C44, C37, C12e, C12f
+    private static final int CORE_TO_GO = 32;   // 37 -> 33, L2 (2026-12-02): C44, C37, C12e, C12f; 33 -> 32, L3: C12a
 
     /** The rows this measure holds. */
     protected List<Row> rows() {
@@ -198,7 +202,8 @@ class OneEditionFinishLineTest {
      *  (L1). A new implementation fails: a door's choice is not carried by a new class or lambda; one that goes is
      *  unpinned in its change. */
     private static final Map<String, Set<String>> CORE_HOOKS = Map.ofEntries(
-            Map.entry("com.legend.compiler.spec.CrossTypeRule", Set.of("com.legend.compiler.spec.CrossTypeRule (anonymous, 1)", "com.legend.compiler.spec.LiteCrossTypeRule", "com.legend.compiler.spec.edition.PureCrossTypes")),
+            Map.entry("com.legend.compiler.spec.CrossTypeRule", Set.of("com.legend.compiler.spec.CrossTypeRule (anonymous, 1)", "com.legend.compiler.spec.LiteCrossTypeRule", "com.legend.edge.PureCrossTypes")),
+            // (PureCrossTypes moved to the edge 2026-12-02, L3: legend-pure's rule is the edition rows' provider's)
             Map.entry("com.legend.database.PlanStyle", Set.of("com.legend.database.PlanStyle (anonymous, 1)", "com.legend.edge.PureText (anonymous, 3)")),
             Map.entry("com.legend.exec.ProgramRunner$ProgramSink", Set.of("com.legend.exec.ProgramRunner$Through")),
             Map.entry("com.legend.lowering.DateTimeTexts", Set.of("com.legend.edge.EdgeDateTimeTexts", "com.legend.lowering.Styled (lambda, 1)")),

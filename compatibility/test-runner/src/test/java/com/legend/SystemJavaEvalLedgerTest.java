@@ -746,6 +746,10 @@ class SystemJavaEvalLedgerTest {
                     // the host judge's behaviours the run hook answers, and the plan's rules carried with them (census
                     // C1's step 2c, 2026-11-17): signatures, lite's form and a record; nothing evaluated
                     "HostForms.java", "HostRules.java",
+                    // the equality functions the host judge implements, one constant each, chosen by the function's id
+                    // the body's plan names (P7 of the one-edition program, reworked in its L3, 2026-12-02: until then
+                    // a flag in the plan, whether the body's equality was lite's); a lookup, nothing evaluated
+                    "HostEquality.java",
                     // the product's forms of the two run-hook kinds, classes of their own (GUARD's C.9, 2026-11-17)
                     "LiteHostForms.java",   // (LiteRenderedTexts.java: deleted 2026-11-24, B3 step 2b)
                     // the host judge's failed asserts as records of the one catalog (census J29's HostWords and

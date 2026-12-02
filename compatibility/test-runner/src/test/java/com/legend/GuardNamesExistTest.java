@@ -98,6 +98,8 @@ class GuardNamesExistTest {
                     "held deleted (C12e, L2), 2026-12-02"),
             Map.entry("OneEditionFinishLineTest.java | com.legend.lowering.WhereZones",
                     "held deleted (C12f, L2), 2026-12-02"),
+            Map.entry("OneEditionFinishLineTest.java | com.legend.lowering.LoweringForms#parsedDecimal",
+                    "held deleted (C12a, L3), 2026-12-02"),
             // the one-edition finish line's bite (L1, 2026-12-02): an absent member of the planted reader reads absent
             Map.entry("OneEditionFinishLineTest.java | com.legend.planner.PlantedEditionReader#noSuchMember",
                     "planted, 2026-12-02"),
