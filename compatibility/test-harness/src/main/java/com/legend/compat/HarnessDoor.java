@@ -159,7 +159,7 @@ public enum HarnessDoor {
     /** The plan style of this door for {@code harness}: its case style where upstream sent the program to the store
      *  whole, its body style otherwise; in the harness's dialects where the harness's setup SQL is H2's. */
     public PlanStyle style(Harness harness) {
-        if (harness.setupSqlIsH2s()) {
+        if (harness.setupSqlIsUpstreams()) {
             if (harnessStyle == null) {
                 throw new IllegalArgumentException(harness + " at " + this + "'s door: no style of this door in the"
                         + " harness's dialects (its setup SQL is H2's)");

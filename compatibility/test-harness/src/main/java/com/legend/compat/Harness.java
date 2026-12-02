@@ -29,15 +29,15 @@ public enum Harness {
     private final HarnessDoor byDefault;
     private final Set<HarnessDoor> doors;
     private final boolean wholeInTheStore;
-    private final boolean setupSqlIsH2s;
+    private final boolean setupSqlIsUpstreams;
     private final boolean marksPrints;
 
-    Harness(HarnessDoor byDefault, Set<HarnessDoor> doors, boolean wholeInTheStore, boolean setupSqlIsH2s,
+    Harness(HarnessDoor byDefault, Set<HarnessDoor> doors, boolean wholeInTheStore, boolean setupSqlIsUpstreams,
             boolean marksPrints) {
         this.byDefault = byDefault;
         this.doors = doors;
         this.wholeInTheStore = wholeInTheStore;
-        this.setupSqlIsH2s = setupSqlIsH2s;
+        this.setupSqlIsUpstreams = setupSqlIsUpstreams;
         this.marksPrints = marksPrints;
     }
 
@@ -58,8 +58,8 @@ public enum Harness {
     }
 
     /** Whether this harness's setup SQL is written for H2 (legend-engine's tests'), planned in the harness's dialects. */
-    public boolean setupSqlIsH2s() {
-        return setupSqlIsH2s;
+    public boolean setupSqlIsUpstreams() {
+        return setupSqlIsUpstreams;
     }
 
     /** Whether this harness's door takes a final print off an assert's argument (the print rule). */

@@ -428,7 +428,12 @@ class SystemArchitectureTest {
             // the options over the preloaded catalog (2026-12-01, the corpus's preload): the switch, and its reader
             "testplan.PlanningOptions#withCatalogPreloaded()", "com.legend.testdoor.ExecuteOptions",
             "testplan.PlanningOptions#catalogPreloaded()", "com.legend.testdoor.ExecuteOptions",
-            "testplan.PlanningOptions$JudgeMode#HOST", "com.legend.testdoor.ExecuteOptions",
+            // the doors' definition (the one-edition program's L8, 2026-12-02): a door's judges are its parts -- the
+            // host's at a compatibility door, any at lite's own, BOTH its default there -- read where the doors are
+            // defined once, compat.HarnessDoor (until then by PCT's and the corpus's tests, outside these jars)
+            "testplan.PlanningOptions$JudgeMode#HOST", "com.legend.testdoor.ExecuteOptions com.legend.compat.HarnessDoor",
+            "testplan.PlanningOptions$JudgeMode#BOTH", "com.legend.compat.HarnessDoor",
+            "testplan.PlanningOptions$JudgeMode#valueOf(java.lang.String)", "com.legend.compat.HarnessDoor",
             // the core's caller (com.legend.Compiler) is the core's row
             "lowering.PlatformRegistrations#current()", "com.legend.probe.Shadow");
 

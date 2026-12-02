@@ -79,8 +79,11 @@ class CoreContractLedgerTest {
      *  through an entry of the core's named contract when it is made (the public-API proposal above).
      *  1,361 -> 1,360 (2026-12-01, the one-edition program's E-2; a shrink): the test planner's reading with no compile
      *  check (testplan.ProgramFacts) reached the spec compiler's constructor with a comparison setting and
-     *  CrossTypeRule#AS_WRITTEN; it reaches SpecCompiler#unchecked alone, a door hands an edition and never a setting. */
-    static final int CONTRACT_MEMBERS = 1360;
+     *  CrossTypeRule#AS_WRITTEN; it reaches SpecCompiler#unchecked alone, a door hands an edition and never a setting. 
+     *  1,360 -> 1,362 (2026-12-02, the one-edition program's L8, the doors defined once): compatibility's door
+     *  definition (compat.HarnessDoor) reaches two of the core's members that PCT's and the corpus's tests reached
+     *  before (outside these jars) -- a move of the reach into the one place the doors are defined, not a new use */
+    static final int CONTRACT_MEMBERS = 1362;
 
     /** Count 5's public face: the core's test-only units the test runner and compatibility call directly. Measured
      *  2026-11-30, as above: 240 (of 442 test-only units in all: the count 5 research's 769, less the collector's and

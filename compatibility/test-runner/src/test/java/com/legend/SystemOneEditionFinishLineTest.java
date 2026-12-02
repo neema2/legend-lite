@@ -308,7 +308,7 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
             Map.entry("measure.threads", 1),
             Map.entry("measure.timeout", 1),
             Map.entry("natives.debug", 1),
-            Map.entry("pct.channelb.judge", 2),
+            Map.entry("pct.channelb.judge", 1),
             Map.entry("pct.channelb.judgeSql", 2),
             Map.entry("pct.channelb.twice", 2),
             Map.entry("pct.engine.suite", 1),
