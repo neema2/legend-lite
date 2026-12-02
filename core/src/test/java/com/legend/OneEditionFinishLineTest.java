@@ -150,7 +150,8 @@ class OneEditionFinishLineTest {
             live("C35 writer hooks only the edge's writers use: needsAPlan", "com.legend.result.ResultSink#needsAPlan",
                     Fate.PRESENTER),
             live("C36 which doors a server serves", "com.legend.server.LegendHttpServer$Mount", Fate.KEEP),
-            live("C37 the pure/v1-only guard", "com.legend.edge.PureText#requirePureV1", Fate.DELETED),
+            // gone 2026-12-02, L2: the host doors name their own style, nothing to check
+            new Row("C37 the pure/v1-only guard", "com.legend.edge.PureText#requirePureV1", Fate.DELETED, false),
             live("C38 compile errors' words", "com.legend.Compiler#compileErrors(java.util.function.Function)",
                     Fate.PRESENTER),
             live("C39 saved queries' refusal words", "com.legend.queries.SavedQueries#answer(java.util.function.Function)",
@@ -160,7 +161,7 @@ class OneEditionFinishLineTest {
                     Fate.DELETED, false));
 
     /** The rows still to leave, over the core's rows: measured 2026-12-02 (L1), 37 of 45. The finish line is 0. */
-    private static final int CORE_TO_GO = 36;   // 37 -> 36, L2 (2026-12-02): C44
+    private static final int CORE_TO_GO = 35;   // 37 -> 35, L2 (2026-12-02): C44, C37
 
     /** The rows this measure holds. */
     protected List<Row> rows() {

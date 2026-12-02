@@ -89,6 +89,12 @@ class GuardNamesExistTest {
             Map.entry("HookRulingsAgreeTest.java | com.legend.lowering.Repr", "planted (Repr deleted, B12 2b), 2026-11-17"),
             Map.entry("HookRulingsAgreeTest.java | com.legend.planner.PlantedHook", "planted, 2026-11-17"),
             // the one-edition finish line's bite (L1, 2026-12-02): an absent member of the planted reader reads absent
+            // a finish-line row's anchor, its mechanism deleted (the one-edition program's L2, 2026-12-02, census C44: a
+            // constant always true): the guard holds it gone
+            Map.entry("OneEditionFinishLineTest.java | com.legend.parser.EngineQuirks#RELATIONAL_ARITH_MISASSOCIATION",
+                    "held deleted (C44, L2), 2026-12-02"),
+            Map.entry("OneEditionFinishLineTest.java | com.legend.edge.PureText#requirePureV1",
+                    "held deleted (C37, L2), 2026-12-02"),
             Map.entry("OneEditionFinishLineTest.java | com.legend.planner.PlantedEditionReader#noSuchMember",
                     "planted, 2026-12-02"),
             // (JudgingRulesReachTest's planted rules, a prefix: gone 2026-11-18 with the test, E-Java's 070c4ea3e, train 18)
