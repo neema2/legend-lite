@@ -36,13 +36,6 @@ public final class ProductLoweringForms implements LoweringForms {
 
 
 
-    /** An exact decimal at the product's Decimal precision ({@code PureSql.type(DECIMAL)}). */
-    @Override
-    public SqlExpr parsedDecimal(SqlExpr text) {
-        return new SqlExpr.Cast(text, PureSql.type(com.legend.compiler.element.type.Type.Primitive.DECIMAL),
-                SqlExpr.Reason.USER);
-    }
-
     /** The text as written, read as JSON. */
     @Override
     public SqlExpr parsedJson(SqlExpr text) {

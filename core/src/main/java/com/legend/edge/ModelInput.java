@@ -41,7 +41,7 @@ public sealed interface ModelInput {
 
         @Override
         public List<String> compileErrors(java.util.function.Function<Throwable, String> words) {
-            return com.legend.Compiler.compileErrors(code, words, EngineComparisons.RULE);
+            return com.legend.Compiler.compileErrors(code, words, com.legend.compiler.spec.edition.Edition.ENGINE);
         }
     }
 
@@ -64,7 +64,7 @@ public sealed interface ModelInput {
 
         @Override
         public List<String> compileErrors(java.util.function.Function<Throwable, String> words) {
-            return com.legend.Compiler.compileErrors(model, words, EngineComparisons.RULE);
+            return com.legend.Compiler.compileErrors(model, words, com.legend.compiler.spec.edition.Edition.ENGINE);
         }
     }
 

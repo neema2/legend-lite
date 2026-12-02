@@ -39,7 +39,7 @@ class ProductStatementsEdgeTest {
         com.legend.error.NotImplementedException refused = assertThrows(
                 com.legend.error.NotImplementedException.class, () -> typed.executionPlan(StorelessRuntime.RUNTIME));
         assertTrue(refused.getMessage().contains("compatibility edge"), refused.getMessage());
-        ExecutionPlan plan = typed.comparing(com.legend.testing.Lean.settingOf(com.legend.edge.PureText.UPSTREAM))
+        ExecutionPlan plan = typed.inEdition(com.legend.testing.Lean.editionOf(com.legend.edge.PureText.UPSTREAM))
                 .executionPlan(StorelessRuntime.RUNTIME, java.util.Set.of(), com.legend.edge.PureText.UPSTREAM);
         ExecutionPlan.Constant c = assertInstanceOf(ExecutionPlan.Constant.class, plan.root());
         try (Connection conn = TestBackends.platform().open()) {

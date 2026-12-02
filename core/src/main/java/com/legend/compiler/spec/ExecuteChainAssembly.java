@@ -519,10 +519,10 @@ public final class ExecuteChainAssembly {
     public static Chain chain(Prepared p, TypedNativeCall ec,
             List<TypedSpec> letPrefix, SpecCompiler specs,
             @com.legend.base.Nullable String runtimeFqn,
-            Map<String, TypedSpec> queryLetsSink, boolean stampTestLets) {
+            Map<String, TypedSpec> queryLetsSink, boolean stampTestLets, boolean marks) {
         List<TypedSpec> qb = new ArrayList<>(letPrefix);
         qb.addAll(p.lam().body());
-        var inliner = new UserCallInliner(specs);
+        var inliner = UserCallInliner.ofTestBody(specs, null, false, marks);
         TypedSpec chain = inliner.inlineFrameQuery(qb, stampTestLets ? letPrefix.size() : 0, stampTestLets).get(0);
         queryLetsSink.putAll(inliner.queryLets());
         if (!containsTypedFrom(chain)) {

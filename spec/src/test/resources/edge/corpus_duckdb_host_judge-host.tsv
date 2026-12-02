@@ -2506,10 +2506,8 @@ meta::relational::tests::mapping::sqlFunction::parseDate::testToSQLStringParseDa
 meta::relational::tests::mapping::sqlFunction::parseDate::testToSQLStringParseDateForH2	1	meta::pure::functions::asserts::assertEquals	PASS
 meta::relational::tests::mapping::sqlFunction::parseDate::testToSQLStringWithParseDateInQueryForH2	0	meta::pure::functions::asserts::assertSameElements	PASS
 meta::relational::tests::mapping::sqlFunction::parseDate::testToSQLStringWithParseDateInQueryForH2	1	meta::pure::functions::asserts::assertEquals	PASS
-meta::relational::tests::mapping::sqlFunction::parseDecimal::testToSQLStringParseDecimalExecutioninH2	0	meta::pure::functions::asserts::assertSameElements	PASS
-meta::relational::tests::mapping::sqlFunction::parseDecimal::testToSQLStringParseDecimalExecutioninH2	1	meta::pure::functions::asserts::assertEquals	PASS
-meta::relational::tests::mapping::sqlFunction::parseDecimal::testToSQLStringParseDecimalSQLCompilationinH2	0	meta::pure::functions::asserts::assertSameElements	PASS
-meta::relational::tests::mapping::sqlFunction::parseDecimal::testToSQLStringParseDecimalSQLCompilationinH2	1	meta::pure::functions::asserts::assertEquals	PASS
+meta::relational::tests::mapping::sqlFunction::parseDecimal::testToSQLStringParseDecimalExecutioninH2	0	meta::pure::functions::asserts::assertSameElements	FAIL	AssertFailed: expected: [[123.45], [100.01]], actual: [[123.450021000000000000], [100.009000000000000000]]
+meta::relational::tests::mapping::sqlFunction::parseDecimal::testToSQLStringParseDecimalSQLCompilationinH2	0	meta::pure::functions::asserts::assertSameElements	FAIL	AssertFailed: expected: [[123.45], [100.01]], actual: [[123.450021000000000000], [100.009000000000000000]]
 meta::relational::tests::mapping::sqlFunction::parseInteger::testToSQLStringParseIntegerinH2	0	meta::pure::functions::asserts::assertEquals	PASS
 meta::relational::tests::mapping::sqlFunction::pow::testFilter	0	meta::pure::functions::asserts::assertEquals	PASS
 meta::relational::tests::mapping::sqlFunction::pow::testFilter	1	meta::relational::functions::sqlQueryToString::h2::assertEqualsH2Compatible	PASS

@@ -700,6 +700,27 @@ public final class Pure {
         public static final String LESS_THAN_EQUAL_AS_WRITTEN = PKG + "lessThanEqualAsWritten";
         public static final String GREATER_THAN_AS_WRITTEN = PKG + "greaterThanAsWritten";
         public static final String GREATER_THAN_EQUAL_AS_WRITTEN = PKG + "greaterThanEqualAsWritten";
+        /** SPIKE (the one-edition program, 2026-12-01): legend-engine's {@code substring}, which the type-checker
+         *  writes in the engine edition -- the database's SUBSTRING where the call runs inside a store query, Pure's
+         *  outside one (the planner's mark, {@code TypedNativeCall.outsideStore}). */
+        public static final String SUBSTRING_AS_THE_DATABASE = PKG + "substringAsTheDatabase";
+        /** SPIKE 2: legend-engine's {@code divide}: the database's own answer for a zero divisor inside a store
+         *  query (no check written), Pure's raise outside one. */
+        public static final String DIVIDE_AS_THE_DATABASE = PKG + "divideAsTheDatabase";
+        /** SPIKE 3: legend-engine's cast that can never succeed: the value itself inside a store query (its
+         *  processCast of a scalar is a no-op), Pure's raise outside one. The node's own type is the target's. */
+        public static final String CAST_AS_THE_DATABASE = PKG + "castAsTheDatabase";
+        /** SPIKE 4: legend-engine's {@code trim}: the database's TRIM inside a store query on the databases legend-engine
+         *  writes it so, Pure's elsewhere and outside a store query. */
+        public static final String TRIM_AS_THE_DATABASE = PKG + "trimAsTheDatabase";
+        /** P2: the database's own SUBSTRING over the arguments as given, and its own one-argument TRIM: the plain
+         *  functions the planner settles the two above into, for a statement's database. */
+        public static final String SUBSTRING_OF_THE_DATABASE = PKG + "substringOfTheDatabase";
+        public static final String TRIM_OF_THE_DATABASE = PKG + "trimOfTheDatabase";
+        /** P5 (the one-edition program's proof, 2026-12-02): a plain sort whose equal numbers of different types keep
+         *  the order they were written in ({@code [3.0, 3, 1]} sorts to {@code [1, 3.0, 3]}), legend-pure's and
+         *  legend-engine's sort: a lasting function, the same on every database and wherever it runs. */
+        public static final String SORT_KEEPING_TIES = PKG + "sortKeepingTies";
 
         private Lite() {
         }
@@ -716,6 +737,14 @@ public final class Pure {
             Lite.LESS_THAN_AS_WRITTEN, Lite.LESS_THAN_EQUAL_AS_WRITTEN, Lite.GREATER_THAN_AS_WRITTEN,
             Lite.GREATER_THAN_EQUAL_AS_WRITTEN);
 
+    /** The one-edition proof's functions (2026-12-02): the core's functions the type-checker writes for an edition's
+     *  meaning, each named by what it does, and the plain ones the planner settles them into; the compiler's own, never
+     *  a user's call. The catalogue's named set for them (NativeCatalogGovernanceTest). */
+    public static final java.util.Set<String> EDITIONS_FUNCTIONS = java.util.Set.of(
+            Lite.SUBSTRING_AS_THE_DATABASE, Lite.DIVIDE_AS_THE_DATABASE, Lite.CAST_AS_THE_DATABASE,
+            Lite.TRIM_AS_THE_DATABASE, Lite.SUBSTRING_OF_THE_DATABASE, Lite.TRIM_OF_THE_DATABASE,
+            Lite.SORT_KEEPING_TIES);
+
     /** The compiler's own natives, which only the compiler writes (PR #118 fix round, 2026-11-18, N1; the edge
      *  follow-ups' F32): a call born with its record after the name resolver ({@code compiler.spec.Calls}) -- the type
      *  check's raise, a TDS cell's text and an in-body assert's default message. A user's call to any of the three, by
@@ -728,6 +757,13 @@ public final class Pure {
         java.util.Set<String> own = new java.util.LinkedHashSet<>(
                 List.of(Lite.TYPE_RAISE, Lite.CELL_TEXT, Lite.ASSERT_RAISE));
         own.addAll(DOORS_COMPARISONS);
+        own.add(Lite.SUBSTRING_AS_THE_DATABASE);
+        own.add(Lite.DIVIDE_AS_THE_DATABASE);
+        own.add(Lite.CAST_AS_THE_DATABASE);
+        own.add(Lite.TRIM_AS_THE_DATABASE);
+        own.add(Lite.SUBSTRING_OF_THE_DATABASE);
+        own.add(Lite.TRIM_OF_THE_DATABASE);
+        own.add(Lite.SORT_KEEPING_TIES);
         return java.util.Collections.unmodifiableSet(own);
     }
 
@@ -1110,6 +1146,16 @@ public final class Pure {
     public static final NativeFunctionDefinition LESS_THAN_EQUAL_AS_WRITTEN__ANY_0_1__ANY_0_1 = signature("native function meta::legend::lite::lessThanEqualAsWritten(left:meta::pure::metamodel::type::Any[0..1], right:meta::pure::metamodel::type::Any[0..1]):meta::pure::metamodel::type::Boolean[1];");
     public static final NativeFunctionDefinition GREATER_THAN_AS_WRITTEN__ANY_0_1__ANY_0_1 = signature("native function meta::legend::lite::greaterThanAsWritten(left:meta::pure::metamodel::type::Any[0..1], right:meta::pure::metamodel::type::Any[0..1]):meta::pure::metamodel::type::Boolean[1];");
     public static final NativeFunctionDefinition GREATER_THAN_EQUAL_AS_WRITTEN__ANY_0_1__ANY_0_1 = signature("native function meta::legend::lite::greaterThanEqualAsWritten(left:meta::pure::metamodel::type::Any[0..1], right:meta::pure::metamodel::type::Any[0..1]):meta::pure::metamodel::type::Boolean[1];");
+    public static final NativeFunctionDefinition SUBSTRING_OF_THE_DATABASE__STRING_1__INTEGER_1 = signature("native function meta::legend::lite::substringOfTheDatabase(str:meta::pure::metamodel::type::String[1], start:meta::pure::metamodel::type::Integer[1]):meta::pure::metamodel::type::String[1];");
+    public static final NativeFunctionDefinition SUBSTRING_OF_THE_DATABASE__STRING_1__INTEGER_1__INTEGER_1 = signature("native function meta::legend::lite::substringOfTheDatabase(str:meta::pure::metamodel::type::String[1], start:meta::pure::metamodel::type::Integer[1], end:meta::pure::metamodel::type::Integer[1]):meta::pure::metamodel::type::String[1];");
+    public static final NativeFunctionDefinition SORT_KEEPING_TIES__T_m = signature("native function meta::legend::lite::sortKeepingTies<T|m>(col:T[m]):T[m];");
+    public static final NativeFunctionDefinition TRIM_OF_THE_DATABASE__STRING_1 = signature("native function meta::legend::lite::trimOfTheDatabase(str:meta::pure::metamodel::type::String[1]):meta::pure::metamodel::type::String[1];");
+    public static final NativeFunctionDefinition TRIM_AS_THE_DATABASE__STRING_1 = signature("native function meta::legend::lite::trimAsTheDatabase(str:meta::pure::metamodel::type::String[1]):meta::pure::metamodel::type::String[1];");
+    public static final NativeFunctionDefinition CAST_AS_THE_DATABASE__ANY_MANY = signature("native function meta::legend::lite::castAsTheDatabase(source:meta::pure::metamodel::type::Any[*]):meta::pure::metamodel::type::Any[*];");
+    public static final NativeFunctionDefinition DIVIDE_AS_THE_DATABASE__NUMBER_1__NUMBER_1 = signature("native function meta::legend::lite::divideAsTheDatabase(left:meta::pure::metamodel::type::Number[1], right:meta::pure::metamodel::type::Number[1]):meta::pure::metamodel::type::Float[1];");
+    public static final NativeFunctionDefinition DIVIDE_AS_THE_DATABASE__DECIMAL_1__DECIMAL_1__INTEGER_1 = signature("native function meta::legend::lite::divideAsTheDatabase(left:meta::pure::metamodel::type::Decimal[1], right:meta::pure::metamodel::type::Decimal[1], scale:meta::pure::metamodel::type::Integer[1]):meta::pure::metamodel::type::Decimal[1];");
+    public static final NativeFunctionDefinition SUBSTRING_AS_THE_DATABASE__STRING_1__INTEGER_1 = signature("native function meta::legend::lite::substringAsTheDatabase(str:meta::pure::metamodel::type::String[1], start:meta::pure::metamodel::type::Integer[1]):meta::pure::metamodel::type::String[1];");
+    public static final NativeFunctionDefinition SUBSTRING_AS_THE_DATABASE__STRING_1__INTEGER_1__INTEGER_1 = signature("native function meta::legend::lite::substringAsTheDatabase(str:meta::pure::metamodel::type::String[1], start:meta::pure::metamodel::type::Integer[1], end:meta::pure::metamodel::type::Integer[1]):meta::pure::metamodel::type::String[1];");
     /** The engine id of every overload of the compiler's own natives ({@link #COMPILER_OWN}), each to its function's
      *  name -- a lookup table only, beside the declarations it is read off ({@code SignatureMangle.mangle}): the name
      *  resolver refuses a call or a reference by a signature id by it, never by cutting the user's name
@@ -1120,6 +1166,11 @@ public final class Pure {
         java.util.Map<String, String> ids = new java.util.LinkedHashMap<>();
         for (NativeFunctionDefinition own : List.of(TYPE_RAISE__STRING_1__STRING_1__STRING_1, CELL_TEXT__STRING_0_1,
                 ASSERT_RAISE__STRING_1,
+                SUBSTRING_AS_THE_DATABASE__STRING_1__INTEGER_1, SUBSTRING_AS_THE_DATABASE__STRING_1__INTEGER_1__INTEGER_1,
+                DIVIDE_AS_THE_DATABASE__NUMBER_1__NUMBER_1, DIVIDE_AS_THE_DATABASE__DECIMAL_1__DECIMAL_1__INTEGER_1,
+                CAST_AS_THE_DATABASE__ANY_MANY, TRIM_AS_THE_DATABASE__STRING_1,
+                SUBSTRING_OF_THE_DATABASE__STRING_1__INTEGER_1, SUBSTRING_OF_THE_DATABASE__STRING_1__INTEGER_1__INTEGER_1,
+                TRIM_OF_THE_DATABASE__STRING_1, SORT_KEEPING_TIES__T_m,
                 // the doors' comparisons, every overload (step 6B, slice 7)
                 EQUAL_AS_WRITTEN__ANY_MANY__ANY_MANY, EQUAL_AS_WRITTEN_IN_PLACE__ANY_MANY__ANY_MANY,
                 EQ_AS_WRITTEN__ANY_1__ANY_1, CONTAINS_AS_WRITTEN__ANY_MANY__ANY_1,
@@ -2746,6 +2797,7 @@ public final class Pure {
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_ASSERT_RAISE = com.legend.model.FunctionId.ofAll(ASSERT_RAISE__STRING_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_AT_TIME = com.legend.model.FunctionId.ofAll(AT_TIME__DATE_1__STRICT_TIME_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_CAST_AS_DECLARED = com.legend.model.FunctionId.ofAll(CAST_AS_DECLARED__ANY_01__T_1);
+    public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_CAST_AS_THE_DATABASE = com.legend.model.FunctionId.ofAll(CAST_AS_THE_DATABASE__ANY_MANY);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_CELL_TEXT = com.legend.model.FunctionId.ofAll(CELL_TEXT__STRING_0_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_CONTAINS_AS_WRITTEN = com.legend.model.FunctionId.ofAll(CONTAINS_AS_WRITTEN__ANY_MANY__ANY_1, CONTAINS_AS_WRITTEN__Z_MANY__Z_1__FUNCTION_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_CONTAINS_AS_WRITTEN_IN_PLACE = com.legend.model.FunctionId.ofAll(CONTAINS_AS_WRITTEN_IN_PLACE__ANY_MANY__ANY_1, CONTAINS_AS_WRITTEN_IN_PLACE__Z_MANY__Z_1__FUNCTION_1);
@@ -2755,6 +2807,7 @@ public final class Pure {
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_DATE_TIME_OF_TEXT = com.legend.model.FunctionId.ofAll(DATE_TIME_OF_TEXT__STRING_0_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_DELETE = com.legend.model.FunctionId.ofAll(DELETE__ACCESSOR_1__FUNCTION_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_DELETE_INSTANCES = com.legend.model.FunctionId.ofAll(DELETE_INSTANCES__RELATION_1__CLASS_1__COL_SPEC_1);
+    public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_DIVIDE_AS_THE_DATABASE = com.legend.model.FunctionId.ofAll(DIVIDE_AS_THE_DATABASE__NUMBER_1__NUMBER_1, DIVIDE_AS_THE_DATABASE__DECIMAL_1__DECIMAL_1__INTEGER_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_DIVIDE_ROUND = com.legend.model.FunctionId.ofAll(DIVIDE_ROUND__NUMBER_1__NUMBER_1__INTEGER_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_ELEMENT_ID = com.legend.model.FunctionId.ofAll(ELEMENT_ID__ANY_0_1, ELEMENT_ID__ANY_MANY);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_EQ_AS_WRITTEN = com.legend.model.FunctionId.ofAll(EQ_AS_WRITTEN__ANY_1__ANY_1);
@@ -2801,16 +2854,21 @@ public final class Pure {
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_RECURSE = com.legend.model.FunctionId.ofAll(RECURSE__RELATION_1__FUNCTION_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_REMOVE_DUPLICATES_AS_WRITTEN = com.legend.model.FunctionId.ofAll(REMOVE_DUPLICATES_AS_WRITTEN__T_MANY, REMOVE_DUPLICATES_AS_WRITTEN__T_MANY__FUNCTION_0_1__FUNCTION_0_1, REMOVE_DUPLICATES_AS_WRITTEN__T_MANY__FUNCTION_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_ROUTE = com.legend.model.FunctionId.ofAll(ROUTE__C_MANY__RELATION_1__FUNCTION_1);
+    public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_SORT_KEEPING_TIES = com.legend.model.FunctionId.ofAll(SORT_KEEPING_TIES__T_m);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_SOURCE_URL = com.legend.model.FunctionId.ofAll(SOURCE_URL__STRING_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_SQL_POSITION = com.legend.model.FunctionId.ofAll(SQL_POSITION__STRING_1__STRING_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_SQL_SUBSTRING = com.legend.model.FunctionId.ofAll(SQL_SUBSTRING__STRING_1__INTEGER_1, SQL_SUBSTRING__STRING_1__INTEGER_1__INTEGER_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_SQL_TRIM = com.legend.model.FunctionId.ofAll(SQL_TRIM__STRING_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_STAGE = com.legend.model.FunctionId.ofAll(STAGE__RELATION_1);
+    public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_SUBSTRING_AS_THE_DATABASE = com.legend.model.FunctionId.ofAll(SUBSTRING_AS_THE_DATABASE__STRING_1__INTEGER_1, SUBSTRING_AS_THE_DATABASE__STRING_1__INTEGER_1__INTEGER_1);
+    public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_SUBSTRING_OF_THE_DATABASE = com.legend.model.FunctionId.ofAll(SUBSTRING_OF_THE_DATABASE__STRING_1__INTEGER_1, SUBSTRING_OF_THE_DATABASE__STRING_1__INTEGER_1__INTEGER_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_TDS = com.legend.model.FunctionId.ofAll(TDS__STRING_1__STRING_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_TDS_CONTAINS_AS_WRITTEN = com.legend.model.FunctionId.ofAll(TDS_CONTAINS_AS_WRITTEN__T_1__FUNCTION_MANY__TDS_1, TDS_CONTAINS_AS_WRITTEN__T_1__FUNCTION_MANY__STRING_MANY__TDS_1__FUNCTION_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_TDS_CONTAINS_AS_WRITTEN_IN_PLACE = com.legend.model.FunctionId.ofAll(TDS_CONTAINS_AS_WRITTEN_IN_PLACE__T_1__FUNCTION_MANY__TDS_1, TDS_CONTAINS_AS_WRITTEN_IN_PLACE__T_1__FUNCTION_MANY__STRING_MANY__TDS_1__FUNCTION_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_TIME_OF = com.legend.model.FunctionId.ofAll(TIME_OF__DATE_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_TIME_OF_TEXT = com.legend.model.FunctionId.ofAll(TIME_OF_TEXT__STRING_0_1);
+    public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_TRIM_AS_THE_DATABASE = com.legend.model.FunctionId.ofAll(TRIM_AS_THE_DATABASE__STRING_1);
+    public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_TRIM_OF_THE_DATABASE = com.legend.model.FunctionId.ofAll(TRIM_OF_THE_DATABASE__STRING_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_TRUST_ONE = com.legend.model.FunctionId.ofAll(TRUST_ONE__T_MANY);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_TUPLE = com.legend.model.FunctionId.ofAll(TUPLE__ANY_1__ANY_1, TUPLE__ANY_1__ANY_1__ANY_1, TUPLE__ANY_1__ANY_1__ANY_1__ANY_1, TUPLE__ANY_1__ANY_1__ANY_1__ANY_1__ANY_1, TUPLE__ANY_1__ANY_1__ANY_1__ANY_1__ANY_1__ANY_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_TYPE_AS_DECLARED = com.legend.model.FunctionId.ofAll(TYPE_AS_DECLARED__ANY_01__T_1);

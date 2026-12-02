@@ -118,6 +118,8 @@ COMPAT_GUARD_SRCS = [
     "src/test/java/com/legend/SystemDialectLeakRatchetTest.java",
     "src/test/java/com/legend/SystemDialectOwnerExclusivityTest.java",
     "src/test/java/com/legend/SystemDialectBoundaryTest.java",
+    # the one-edition program's E-1 (2026-12-01): the edition's reads after the type-checker, over every module's jars
+    "src/test/java/com/legend/SystemEditionReadsLedgerTest.java",
     "src/test/java/com/legend/SystemErrorShapeGuardrailTest.java",
     "src/test/java/com/legend/SystemFixtureWriteCensusTest.java",
     "src/test/java/com/legend/SystemHarnessDisciplineTest.java",

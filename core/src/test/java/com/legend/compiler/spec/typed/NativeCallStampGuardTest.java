@@ -45,6 +45,11 @@ class NativeCallStampGuardTest {
     /** File (under core's main sources) to its constructions that carry no stamp, measured 2026-11-26. */
     private static final Map<String, Integer> NEW_CALLS = Map.ofEntries(
             Map.entry("compiler/spec/AssertMessages.java", 3),
+            // 2026-12-02 (the one-edition proof, P1): the cast-as-the-database a legend-engine edition's impossible cast
+            // is, a call the type-checker makes (CastChecker); and Pure's own function an "as the database" one becomes
+            // outside a store query, which carries no stamp because it no longer needs one (OutsideAStoreQuery)
+            Map.entry("compiler/spec/CastChecker.java", 1),
+            Map.entry("compiler/spec/edition/OutsideAStoreQuery.java", 1),
             Map.entry("compiler/spec/CallNodes.java", 1),
             Map.entry("compiler/spec/GeneratorSplice.java", 1),
             Map.entry("compiler/spec/LambdaBodies.java", 2),

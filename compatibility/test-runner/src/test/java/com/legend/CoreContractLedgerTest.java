@@ -76,7 +76,13 @@ class CoreContractLedgerTest {
      *  NativeFn.Handle#fqn, and the protocol nodes it builds, AppliedProperty, KeyExpression, NewInstance and its
      *  KeyBinding; 8). A rise of a shrink-only pin, moved on the user's word (2026-12-01: "You can move the contract
      *  count yes"): part B's reaches were written before the contract was pinned (step 9 landed first), and each goes
-     *  through an entry of the core's named contract when it is made (the public-API proposal above). */
+     *  through an entry of the core's named contract when it is made (the public-API proposal above).
+     *  1,361 -> 1,360 (2026-12-01, the one-edition program's E-2; a shrink): the test planner's reading with no compile
+     *  check (testplan.ProgramFacts) reached the spec compiler's constructor with a comparison setting and
+     *  CrossTypeRule#AS_WRITTEN; it reaches SpecCompiler#unchecked alone, a door hands an edition and never a setting.
+     *  1,360 -> 1,361 (2026-12-02, the one-edition proof's P7, not for landing; the user rules before it lands): the
+     *  test planner states the body's own equality, SpecCompiler#comparesByLitesEquality, which the host judge reads in
+     *  place of the run's audience. */
     static final int CONTRACT_MEMBERS = 1361;
 
     /** Count 5's public face: the core's test-only units the test runner and compatibility call directly. Measured
@@ -91,8 +97,9 @@ class CoreContractLedgerTest {
      *  loads that make it, called by testplan.TestPlanner.catalogPreload; and
      *  compiler.spec.typed.ExecutionContext$Reader#csvSetups, the inline-CSV read in one walk where testplan.ProgramFacts
      *  read a whole execution context (ten walks) -- one of the four planning fixes carried from
-     *  claude/system-store-once-wip (012a8394). Count 9 is unchanged by the preload. */
-    static final int TEST_ONLY_DOORS = 240;
+     *  claude/system-store-once-wip (012a8394). Count 9 is unchanged by the preload.
+     *  240 -> 241 (2026-12-02, the one-edition proof's P7, as count 9 above): SpecCompiler#comparesByLitesEquality. */
+    static final int TEST_ONLY_DOORS = 241;
 
     static final Set<String> MACHINERY_PACKAGES = Set.of("com.legend.testplan", "com.legend.testexec",
             "com.legend.testexecutionplan", "com.legend.test", "com.legend.testdoor", "com.legend.probe");

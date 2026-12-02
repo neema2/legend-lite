@@ -79,7 +79,7 @@ class ReadThroughExecuteValuesTest {
         assertInstanceOf(SqlExpr.JsonArrayAgg.class, top(product.plan()), "the product's root stays lite's array");
         // (the edge's plan of it: the query typed under the setting of the style it is planned in, as that door
         // types it -- a query typed under one setting and planned in another's style is refused)
-        TypedQuery edge = Compiler.query(ctx, GRAPH).comparing(com.legend.testing.Lean.settingOf(com.legend.edge.PureText.UPSTREAM));
+        TypedQuery edge = Compiler.query(ctx, GRAPH).inEdition(com.legend.testing.Lean.editionOf(com.legend.edge.PureText.UPSTREAM));
         TypedSpec edgeSpliced = valuesRead(edge.body().get(edge.body().size() - 1));
         Compiler.LoweredQuery compat = com.legend.planner.Lowered.lower(edge.withBody(List.of(edgeSpliced)), "s::RT",
                 false, com.legend.edge.PureText.UPSTREAM);
@@ -102,7 +102,7 @@ class ReadThroughExecuteValuesTest {
     void oneChainReadAsValuesAndSerializedDirectly_eachComesOutRight() {
         ModelContext ctx = Compiler.compileModel(MODEL);
         // (typed under the setting of the style both uses are planned in, as that door types it)
-        TypedQuery q = Compiler.query(ctx, GRAPH).comparing(com.legend.testing.Lean.settingOf(com.legend.edge.PureText.UPSTREAM));
+        TypedQuery q = Compiler.query(ctx, GRAPH).inEdition(com.legend.testing.Lean.editionOf(com.legend.edge.PureText.UPSTREAM));
         TypedSpec chain = q.body().get(q.body().size() - 1);
         TypedSpec spliced = valuesRead(chain);
         assertSame(serialize(chain).tree(), serialize(spliced).tree(), "one fetch tree, shared by both uses");

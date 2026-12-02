@@ -151,7 +151,7 @@ class EdgeCasesGoldenTest {
             // B2b S5a, 2026-11-24): lifted (edge.PrintedRelations, the one rule B3's lift reads too), the relation run and
             // printed in Java from its rows -- until then the edge composed the text in SQL, which S5a deleted
             com.legend.TypedQuery typed = com.legend.Compiler.query(com.legend.Compiler.compileModel(model), query)
-                    .comparing(Lean.settingOf(style));
+                    .inEdition(Lean.editionOf(style));
             // each style's own door: legend-pure's (UPSTREAM) lifts a value's print and the whole tail, legend-engine's
             // a relation's print with its replaces
             com.legend.edge.PrintedRelations.Lifted lifted = com.legend.edge.PrintedRelations.lift(typed,

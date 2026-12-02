@@ -151,7 +151,7 @@ public final class FramePlanner {
             }
             var lqChain = ExecuteChainAssembly
                     .chain(lq, ec, letPrefix, specs, env.runtimeFqn(),
-                            env.queryLets(), env.edition().stampsTestBodies());
+                            env.queryLets(), Placement.anyOutside(env.edition()), env.edition().marksOutsideStore());
             TypedSpec c = lqChain.chain();
             if (ExecuteChainAssembly.serializedRoot(c) || Type.isRelation(c.info().type())
                     || ExecuteChainAssembly.classesRoot(c)) {
@@ -188,7 +188,7 @@ public final class FramePlanner {
         }
         var assembled = ExecuteChainAssembly
                 .chain(prepared, ec, letPrefix, specs, env.runtimeFqn(),
-                        env.queryLets(), env.edition().stampsTestBodies());
+                        env.queryLets(), Placement.anyOutside(env.edition()), env.edition().marksOutsideStore());
         return new FrameChain(ec, assembled.chain(), assembled.chain(), assembled.relationRooted(), false, env);
     }
 

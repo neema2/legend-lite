@@ -9,10 +9,10 @@ package com.legend.testexec;
  * 2026-11-18 (train 17, the orchestrator's ruling): a Float's tolerance and a Decimal's scale were the forms' then; both
  * went 2026-11-24 (B3 steps 1a and 1b: a Decimal by value and a Float exactly, on every route).
  */
-public record HostRules(HostForms forms) {
+public record HostRules(HostForms forms, boolean exactNumbersByValue) {
 
     /** Lite's behaviours. */
-    public static final HostRules LITE = new HostRules(LiteHostForms.STRICT);
+    public static final HostRules LITE = new HostRules(LiteHostForms.STRICT, true);
 
     public HostRules {
         java.util.Objects.requireNonNull(forms, "an equality names the run's forms");

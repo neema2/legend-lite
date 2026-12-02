@@ -86,14 +86,14 @@ class EngineTablePlacementTest {
     /** The door's style with the product's edition in legend-engine's place: the door's own plan of a query as written,
      *  every call by its own rule. What a row's effect is read against. */
     /** {@code typed} as the side a row's effect is read against: its comparisons lite's own functions, and no
-     *  comparison across types checked ({@code CrossTypeRule.AS_WRITTEN}), so that code a compatibility door admits
+     *  comparison across types checked ({@code TypedQuery.unchecked}), so that code a compatibility door admits
      *  ({@code max(3, 3.0)}) is admitted here too. The two sides of such a check then differ in their comparison
      *  functions as well as in the row (the door's side calls the door's): it isolates the row only where a
      *  comparison in the query is one both functions write alike, as the plain ones in these tests' queries are
      *  (the second audit of slice 7, M-D). UpstreamTiesTest's until it left the core's tests for compatibility/test-runner
      *  (step 9, 2026-11-30); the core's edge tests read it here. */
     static TypedQuery asWrittenWithNoRow(TypedQuery typed) {
-        return typed.comparing(com.legend.compiler.spec.CrossTypeRule.AS_WRITTEN);
+        return typed.unchecked();
     }
 
     static final PlanStyle AS_WRITTEN = new PlanStyle() {
@@ -478,6 +478,19 @@ class EngineTablePlacementTest {
 
     /** A call a row would answer is refused by name while the statement is planned, never answered with a guess; a
      *  query no row answers plans as it did. */
+    /** P1 (the one-edition program's proof, 2026-12-02): a cast that can never succeed, at legend-engine's door, is the
+     *  value itself inside a store query (legend-engine's processCast of a scalar) and Pure's raise where legend-engine's
+     *  own Java runs it, a host-side let (until P1 the value there too: a cast carried no mark). The product raises in
+     *  both. */
+    @Test
+    void anImpossibleCastIsTheDatabasesInsideAStoreQueryAndPuresOutside() {
+        String store = "|" + TABLE + "->extend(~b: r|$r.ID->cast(@Boolean))->from(t::RT)";
+        String host = "{|let x = 7->cast(@Boolean); " + TABLE + "->extend(~b: r|$x)->from(t::RT);}";
+        assertFalse(engines(store).contains("LG#"), engines(store));
+        assertTrue(engines(host).contains("LG#"), engines(host));
+        assertTrue(asWritten(store).contains("LG#") && asWritten(host).contains("LG#"), asWritten(store));
+    }
+
     @Test
     void onADatabaseNotYetCheckedACallARowAnswersIsRefusedByName() {
         ModelContext unchecked = Compiler.compileModel(UNCHECKED);
@@ -510,13 +523,11 @@ class EngineTablePlacementTest {
         // the database the model's connection declares (read, never named here: the dialect owners name databases)
         DatabaseType declared = MODELLED.findConnection("t::Conn").orElseThrow().databaseType();
         assertThrows(IllegalStateException.class, () -> EngineTable.DOOR.lowersAs(call[0], java.util.Set.of()));
-        assertEquals(com.legend.lowering.NamedRule.SUBSTRING_AS_GIVEN,
-                EngineTable.DOOR.table(declared).lowersAs(call[0], java.util.Set.of()));
-        assertEquals(null, EngineTable.DOOR.table(declared).lowersAs(call[0].stampedOutsideStore(true),
-                java.util.Set.of()));
-        // no database named: refused, as on one not yet checked
-        assertThrows(NotImplementedException.class,
-                () -> EngineTable.DOOR.table(null).lowersAs(call[0], java.util.Set.of()));
+        // legend-engine's substring is no row of the table since the one-edition proof's P2 (2026-12-02): the
+        // type-checker writes it as its own function and the planner settles it for the statement's database
+        // (compiler.spec.edition.OfTheDatabase, its refusal on a database not yet checked: the test above)
+        assertEquals(null, EngineTable.DOOR.table(declared).lowersAs(call[0], java.util.Set.of()));
+        assertEquals(null, EngineTable.DOOR.table(null).lowersAs(call[0], java.util.Set.of()));
     }
 
     /** A function whose body does not type is no concern of a query that does not call it (the door's rewrite read

@@ -159,16 +159,17 @@ public final class UserCallInliner {
      */
     public UserCallInliner(SpecCompiler specs,
             java.util.function.@com.legend.base.Nullable BiFunction<TypedSpec, java.util.Set<String>, TypedSpec> hook) {
-        this(specs, hook, false, false);
+        this(specs, hook, false, false, false);
     }
 
     private UserCallInliner(SpecCompiler specs,
             java.util.function.@com.legend.base.Nullable BiFunction<TypedSpec, java.util.Set<String>, TypedSpec> hook,
-            boolean verdictSource, boolean testBody) {
+            boolean verdictSource, boolean testBody, boolean marks) {
         this.specs = Objects.requireNonNull(specs, "specs");
         this.hook = hook;
         this.verdictSource = verdictSource;
         this.testBody = testBody;
+        this.marks = marks;
     }
 
     /** An inliner for a TEST BODY's own code (the edition program's step 3, 2026-11-26): where the door's edition
@@ -177,9 +178,14 @@ public final class UserCallInliner {
      *  ({@link #stampAroundFrames}). With {@code stamped} false, an ordinary inliner with {@code hook}. */
     public static UserCallInliner ofTestBody(SpecCompiler specs,
             java.util.function.@com.legend.base.Nullable BiFunction<TypedSpec, java.util.Set<String>, TypedSpec> hook,
-            boolean stamped) {
-        return new UserCallInliner(specs, hook, false, stamped);
+            boolean stamped, boolean marks) {
+        return new UserCallInliner(specs, hook, false, stamped, marks);
     }
+
+    /** P10 (2026-12-02): whether the calls this inliner finds outside any store query are marked for the rest of the
+     *  door's table (the door's, until its last row is a function); without it, only the functions whose meaning
+     *  depends on where they run are settled, and nothing else is touched. */
+    private final boolean marks;
 
     /** Whether every statement this inliner reduces is a test body's own code, stamped ({@link #ofTestBody}). */
     private final boolean testBody;
@@ -208,7 +214,8 @@ public final class UserCallInliner {
             return n;
         }
         TypedSpec kids = n.mapChildren(this::stampAroundFrames);
-        return kids instanceof TypedNativeCall c ? c.stampedOutsideStore(true) : kids;
+        return kids instanceof TypedNativeCall c
+                ? com.legend.compiler.spec.edition.OutsideAStoreQuery.call(c, specs.ctx(), marks) : kids;
     }
 
     /** {@code reduced}, the inlined form of a test body's statement {@code written}, stamped as the test's own code
@@ -233,7 +240,7 @@ public final class UserCallInliner {
     public static UserCallInliner forVerdictSource(SpecCompiler specs,
             java.util.function.@com.legend.base.Nullable BiFunction<TypedSpec,
                     java.util.Set<String>, TypedSpec> hook) {
-        return new UserCallInliner(specs, hook, true, false);
+        return new UserCallInliner(specs, hook, true, false, false);
     }
 
     public TypedSpec reduceVerdictSource(TypedSpec source, List<TypedSpec> letPrefix) {
@@ -290,7 +297,8 @@ public final class UserCallInliner {
             return reduced;
         }
         if (holdsCode(reduced.info().type())) {
-            if (isCodeAlone(reduced)) {
+            if (isCodeAlone(reduced) || !marks) {
+                // (a door that marks nothing refuses nothing here: its code is placed where it is applied, P10)
                 return reduced;
             }
             throw new NotImplementedException("a function value that is computed"
@@ -355,7 +363,8 @@ public final class UserCallInliner {
             return n;
         }
         TypedSpec kids = n.mapChildren(this::stampOutside);
-        return kids instanceof TypedNativeCall c ? c.stampedOutsideStore(true) : kids;
+        return kids instanceof TypedNativeCall c
+                ? com.legend.compiler.spec.edition.OutsideAStoreQuery.call(c, specs.ctx(), marks) : kids;
     }
 
     public List<TypedSpec> inlineBody(List<TypedSpec> body) {

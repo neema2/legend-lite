@@ -183,25 +183,38 @@ public record PlanEnv(ModelContext ctx, @Nullable String runtimeFqn,
                 editionTable());
     }
 
+    /** P2: the database this environment's statements run on, as the runtime's connections declare it; null for none
+     *  (no runtime, or one that binds model data alone). */
+    public com.legend.model.ConnectionDefinition.@com.legend.base.Nullable DatabaseType database() {
+        if (runtimeFqn == null) {
+            return null;
+        }
+        return com.legend.Compiler.executesOn(ctx, runtimeFqn) instanceof com.legend.database.Target.Declared d
+                ? d.type() : null;
+    }
+
     /** The door's edition ({@link Edition}): the product's, or a compatibility door's own. */
     public Edition edition() {
         return style.twoForm(Edition.class, LiteEdition.INSTANCE);
     }
 
     /**
-     * REFUSES A QUERY TYPED UNDER ONE DOOR'S COMPARISON SETTING AND PLANNED IN ANOTHER'S STYLE (step 6B's slice 7;
-     * the user's ruling, 2026-11-28: "Slice 2 yes refuse"). A door's comparison is a function the type-checker
-     * calls where it types the query ({@code builtin.Comparisons}), so a query typed under lite's setting and
-     * planned in a compatibility door's style would be answered by lite's comparisons under the door's table for
-     * everything else, and the reverse likewise: one program read two ways. Every door types the query under its
-     * own setting ({@code TypedQuery.comparing}) and plans it in its own style; this holds a harness to the same.
+     * REFUSES A QUERY TYPED IN ONE DOOR'S EDITION AND PLANNED IN ANOTHER'S STYLE (step 6B's slice 7; the user's ruling,
+     * 2026-11-28: "Slice 2 yes refuse"). A door's comparison is a function the type-checker calls where it types the
+     * query ({@code builtin.Comparisons}), so a query typed in lite's edition and planned in a compatibility door's
+     * style would be answered by lite's comparisons under the door's table for everything else, and the reverse
+     * likewise: one program read two ways. Every door types the query in its own edition ({@code TypedQuery.inEdition})
+     * and plans it in its own style; this holds a harness to the same. (Two values compared until the style carries no
+     * edition, the one-edition program's E-9: until E-2, 2026-12-01, a comparison setting each, compared by the
+     * functions they chose.)
      */
-    public void refuseAnothersSetting(com.legend.compiler.spec.SpecCompiler specs) {
-        com.legend.compiler.spec.CrossTypeRule.Comparing styles = edition().setting().comparing();
-        if (specs.comparing() != styles) {
-            throw new IllegalStateException("a query typed under one door's comparison setting ("
-                    + specs.comparing() + ") is planned in another's style (" + styles + "): type it under the"
-                    + " setting of the style it is planned in (TypedQuery.comparing), as the door does");
+    public void refuseAnothersEdition(com.legend.compiler.spec.SpecCompiler specs) {
+        com.legend.compiler.spec.edition.Edition styles = edition().typedIn();
+        com.legend.compiler.spec.edition.Edition typed = specs.edition();
+        if (typed != styles) {
+            throw new IllegalStateException("a query typed in one door's edition (" + typed
+                    + ") is planned in another's style (" + styles + "): type it in the edition of the style it is"
+                    + " planned in (TypedQuery.inEdition), as the door does");
         }
     }
 

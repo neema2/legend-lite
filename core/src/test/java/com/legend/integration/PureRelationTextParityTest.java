@@ -161,7 +161,7 @@ class PureRelationTextParityTest {
         com.legend.edge.PrintedRelations.Lifted lifted = com.legend.edge.PrintedRelations.lift(
                 // typed under the setting of the style it is run in (step 6B's slice 7: the door does the same)
                 com.legend.Compiler.query(com.legend.Compiler.compileModel(LaneFloor.model(model, c)), query)
-                        .comparing(Lean.settingOf(PureText.UPSTREAM)), true);
+                        .inEdition(Lean.editionOf(PureText.UPSTREAM)), true);
         org.junit.jupiter.api.Assertions.assertNotNull(lifted, query);
         List<String> text = new ArrayList<>();
         com.legend.Execution.run(lifted.relation().withOptions(Lean.TEST_OPTIONS), StorelessRuntime.RUNTIME,
@@ -185,7 +185,7 @@ class PureRelationTextParityTest {
             throws Exception {
         List<String> text = new ArrayList<>();
         com.legend.Execution.run(com.legend.Compiler.query(com.legend.Compiler.compileModel(LaneFloor.model(model, c)),
-                                "|" + rel).comparing(Lean.settingOf(PureText.UPSTREAM)).withOptions(Lean.TEST_OPTIONS),
+                                "|" + rel).inEdition(Lean.editionOf(PureText.UPSTREAM)).withOptions(Lean.TEST_OPTIONS),
                 StorelessRuntime.RUNTIME,
                 com.legend.exec.SessionSource.given(com.legend.testbackend.TestSessions.over(c)),
                 com.legend.exec.PlanSessions.of(com.legend.testbackend.TestSessions.over(c)),

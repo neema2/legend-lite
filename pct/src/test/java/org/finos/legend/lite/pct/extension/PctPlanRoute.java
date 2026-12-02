@@ -245,9 +245,9 @@ final class PctPlanRoute {
         java.util.List<String> product;
         try {
             // (the product's plan of the same text: its comparisons lite's own functions and none across types
-            // checked, CrossTypeRule.AS_WRITTEN -- the query as the edge's door typed it is refused in the product's
-            // style since step 6B's slice 7, planner.PlanEnv.refuseAnothersSetting)
-            product = statements(query.comparing(com.legend.compiler.spec.CrossTypeRule.AS_WRITTEN)
+            // checked, TypedQuery.unchecked -- the query as the edge's door typed it is refused in the product's
+            // style since step 6B's slice 7, planner.PlanEnv.refuseAnothersEdition)
+            product = statements(query.unchecked()
                     .executionPlan(com.legend.testbackend.StorelessRuntime.RUNTIME, features,
                             com.legend.database.PlanStyle.PRODUCT));
         } catch (RuntimeException e) {

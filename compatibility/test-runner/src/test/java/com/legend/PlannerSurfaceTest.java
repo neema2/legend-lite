@@ -1053,13 +1053,15 @@ class PlannerSurfaceTest {
             // W7 of docs/records/d-plan-2026-11-16.md, 2026-11-16)
             Map.entry("Compiler#compileErrors(String, Function<Throwable, String>)", List.of(MODEL_TEXT, CALLBACK)),
             // 2026-11-26 (the edition program's step 4): a model's compile check takes its door's comparison setting,
-            // the door's own object as TypedQuery#comparing's is (a callback: typed code in, typed code out), so a
+            // the door's own object as TypedQuery#comparing's was (a callback: typed code in, typed code out), so a
             // compatibility door's compile route does not refuse a comparison across types in a function's body. The
             // protocol form's two-argument entry went with it: legend-engine's compile route was its one caller
-            Map.entry("Compiler#compileErrors(String, Function<Throwable, String>, CrossTypeRule)",
-                    List.of(MODEL_TEXT, CALLBACK, CALLBACK)),
-            Map.entry("Compiler#compileErrors(Protocol.PureModelContextData, Function<Throwable, String>, CrossTypeRule)",
-                    List.of(MODEL, CALLBACK, CALLBACK)),
+            // 2026-12-01 (the one-edition program's E-2): the door names the edition it admits the model in, an option
+            // the type-checker reads, no longer a comparison setting of its own (a callback)
+            Map.entry("Compiler#compileErrors(String, Function<Throwable, String>, Edition)",
+                    List.of(MODEL_TEXT, CALLBACK, OPTION)),
+            Map.entry("Compiler#compileErrors(Protocol.PureModelContextData, Function<Throwable, String>, Edition)",
+                    List.of(MODEL, CALLBACK, OPTION)),
             Map.entry("Compiler#query(ModelContext, String)", List.of(MODEL, LAMBDA)),
             Map.entry("Compiler#query(ModelContext, ValueSpecification)", List.of(MODEL, LAMBDA)),
             Map.entry("Compiler#queryResolved(ModelContext, ValueSpecification)", List.of(MODEL, LAMBDA)),
@@ -1085,7 +1087,14 @@ class PlannerSurfaceTest {
             // door's own object, which the type-checker calls back with a comparison across types it typed (typed code
             // in, typed code out: no text, no name, never a statement). A callback, not an option: the interface is
             // open (the independent audit of that day, finding 3)
-            Map.entry("TypedQuery#comparing(CrossTypeRule)", List.of(CALLBACK)),
+            // 2026-12-01 (the one-edition program's E-2): the door hands the edition its code is typed in, the one value
+            // for meaning -- an option, no longer the door's own callback (TypedQuery#comparing(CrossTypeRule), deleted);
+            // and the reading that is no compile check, typed with lite's functions and nothing checked
+            Map.entry("TypedQuery#inEdition(Edition)", List.of(OPTION)),
+            // 2026-12-02 (the one-edition proof's P4, not for landing): the editions its code is typed in, the query's
+            // and each package's -- an option, as inEdition
+            Map.entry("TypedQuery#inEditions(Editions)", List.of(OPTION)),
+            Map.entry("TypedQuery#unchecked()", List.of()),
             Map.entry("TypedQuery#options()", List.of()),
             Map.entry("TypedQuery#context()", List.of()),
             Map.entry("TypedQuery#specs()", List.of()),
@@ -1228,7 +1237,9 @@ class PlannerSurfaceTest {
             // TypedQuery: its receiver is the query; its rewrites keep it a TypedQuery, whose plans scan its body
             Map.entry("TypedQuery#withBody(List<TypedSpec>)", QueryRoad.PLANS_NOTHING),
             Map.entry("TypedQuery#withOptions(Set<PlanOption>)", QueryRoad.PLANS_NOTHING),
-            Map.entry("TypedQuery#comparing(CrossTypeRule)", QueryRoad.PLANS_NOTHING),
+            Map.entry("TypedQuery#inEdition(Edition)", QueryRoad.PLANS_NOTHING),
+            Map.entry("TypedQuery#inEditions(Editions)", QueryRoad.PLANS_NOTHING),
+            Map.entry("TypedQuery#unchecked()", QueryRoad.PLANS_NOTHING),
             Map.entry("TypedQuery#options()", QueryRoad.PLANS_NOTHING),
             Map.entry("TypedQuery#context()", QueryRoad.PLANS_NOTHING),
             Map.entry("TypedQuery#specs()", QueryRoad.PLANS_NOTHING),

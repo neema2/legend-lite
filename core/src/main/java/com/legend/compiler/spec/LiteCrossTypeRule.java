@@ -8,7 +8,7 @@ import com.legend.compiler.spec.typed.TypedCrossTypeComparison;
 import com.legend.compiler.spec.typed.TypedSpec;
 
 /**
- * LITE'S COMPARISON SETTING ({@link CrossTypeRule}), the type-checker's own unless a door hands it another. A
+ * LITE'S COMPARISON SETTING ({@link CrossTypeRule}), lite's edition's (EditionRules.crossTypes), the default. A
  * comparison across types is a mistake wherever it is written: in the query, and in every body the query reaches --
  * a function's, a derived property's, a constraint's, a mapping's (the edition program's step 4, 2026-11-26: until
  * then a body's was the database's comparison). One exception is no mistake at all: a number literal written against

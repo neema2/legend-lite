@@ -60,22 +60,12 @@ final class PureTable implements EditionTable, Edition {
     // ---- the planner's edition --------------------------------------------------------------------------------------
 
     @Override
-    public boolean stampsOutsideStore() {
+    public boolean programsRunInTheStore() {
         return false;
     }
 
     @Override
-    public boolean stampsTestBodies() {
-        return false;
-    }
-
-    @Override
-    public boolean constraintsOutsideStore() {
-        return false;
-    }
-
-    @Override
-    public boolean transformsOutsideStore(boolean fetchesAGraph, boolean chained) {
+    public boolean marksOutsideStore() {
         return false;
     }
 
@@ -85,8 +75,8 @@ final class PureTable implements EditionTable, Edition {
     }
 
     @Override
-    public com.legend.compiler.spec.CrossTypeRule setting() {
-        return PureComparisons.RULE;
+    public com.legend.compiler.spec.edition.Edition typedIn() {
+        return com.legend.compiler.spec.edition.Edition.PURE;
     }
 
     @Override

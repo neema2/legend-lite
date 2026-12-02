@@ -92,8 +92,8 @@ class CrossTypeRuleTest {
     @DisplayName("the query's own comparison is the setting's for the query, and no marker is left")
     void theQuerysComparison() {
         Recording rule = new Recording();
-        TypedQuery q = Compiler.query(Compiler.compileModel(MODEL), "|1 == 1.0").comparing(rule);
-        assertEquals(List.of(), CrossTypeComparisons.in(q.body()));
+        ModelContext ctx = Compiler.compileModel(MODEL);
+        assertEquals(List.of(), CrossTypeComparisons.in(typed(ctx, "|1 == 1.0", new SpecCompiler(ctx, rule))));
         assertEquals(List.of("query: Integer == Float"), rule.asked);
     }
 
@@ -102,12 +102,12 @@ class CrossTypeRuleTest {
     void aBodyTypedOnDemand() {
         Recording rule = new Recording();
         ModelContext ctx = Compiler.compileModel(MODEL);
-        TypedQuery q = Compiler.query(ctx, "|x::loose(1)").comparing(rule);
-        q.body();
+        SpecCompiler specs = new SpecCompiler(ctx, rule);
+        typed(ctx, "|x::loose(1)", specs);
         assertEquals(List.of(), rule.asked, "a body is typed when it is used, never with the query");
-        q.specs().compile(one(ctx, "x::loose"));
+        specs.compile(one(ctx, "x::loose"));
         assertEquals(List.of("body: Integer == Float"), rule.asked);
-        q.specs().compile(one(ctx, "x::A$prop$big"));
+        specs.compile(one(ctx, "x::A$prop$big"));
         assertEquals(List.of("body: Integer == Float", "body: Integer > Float"), rule.asked);
     }
 
@@ -116,10 +116,12 @@ class CrossTypeRuleTest {
             + " query keeps the query's answer")
     void aBodyTypedIntoItsCall() {
         Recording inBody = new Recording();
-        Compiler.query(Compiler.compileModel(MODEL), "|#TDS\nn\n1\n#->x::ones()").comparing(inBody).body();
+        ModelContext ctx = Compiler.compileModel(MODEL);
+        typed(ctx, "|#TDS\nn\n1\n#->x::ones()", new SpecCompiler(ctx, inBody));
         assertEquals(List.of("body: Integer == Float"), inBody.asked);
         Recording argument = new Recording();
-        Compiler.query(Compiler.compileModel(MODEL), "|#TDS\nn\n1\n#->x::keep(1 == 1.0)").comparing(argument).body();
+        ModelContext again = Compiler.compileModel(MODEL);
+        typed(again, "|#TDS\nn\n1\n#->x::keep(1 == 1.0)", new SpecCompiler(again, argument));
         assertEquals(List.of("query: Integer == Float"), argument.asked,
                 "typed once, as the query's: never again as the body's");
     }
@@ -129,10 +131,10 @@ class CrossTypeRuleTest {
     void aSettingThatReadsNoBodyIsNotAskedOfOne() {
         QueryOnly rule = new QueryOnly();
         ModelContext ctx = Compiler.compileModel(MODEL);
-        TypedQuery q = Compiler.query(ctx, "|#TDS\nn\n1\n#->x::ones()->x::keep(1 == 1.0)").comparing(rule);
-        q.body();
-        q.specs().compile(one(ctx, "x::loose"));
-        q.specs().compile(one(ctx, "x::A$prop$big"));
+        SpecCompiler specs = new SpecCompiler(ctx, rule);
+        typed(ctx, "|#TDS\nn\n1\n#->x::ones()->x::keep(1 == 1.0)", specs);
+        specs.compile(one(ctx, "x::loose"));
+        specs.compile(one(ctx, "x::A$prop$big"));
         assertEquals(List.of("query: Integer == Float"), rule.asked);
     }
 
@@ -171,20 +173,33 @@ class CrossTypeRuleTest {
     }
 
     @Test
-    @DisplayName("a model's compile check is its door's: lite's refuses a comparison across types in a body; a door"
-            + " whose audience sends it as written does not")
+    @DisplayName("a model's compile check is its edition's: lite's refuses a comparison across types in a body; an"
+            + " edition the build does not install is refused by name (P3, 2026-12-02: the compatibility edge's rows;"
+            + " its own check is the edge's EditionRowsTest)")
     void theCompileCheckIsTheDoors() {
         assertTrue(Compiler.compileErrors(MODEL).stream().anyMatch(m -> m.contains("> compares Integer with Float")),
                 Compiler.compileErrors(MODEL).toString());
-        assertEquals(List.of(), Compiler.compileErrors(MODEL, e -> String.valueOf(e.getMessage()),
-                CrossTypeRule.AS_WRITTEN));
+        var refused = assertThrows(com.legend.error.NotImplementedException.class,
+                () -> Compiler.compileErrors(MODEL, e -> String.valueOf(e.getMessage()),
+                        com.legend.compiler.spec.edition.Edition.ENGINE));
+        assertTrue(refused.getMessage().contains("the engine edition is not installed in this build"),
+                refused.getMessage());
     }
 
     @Test
-    @DisplayName("a query whose body was rewritten is not typed again under another setting")
+    @DisplayName("a query whose body was rewritten is not typed again in another edition")
     void aRewrittenBodyIsNotTypedAgain() {
         TypedQuery q = Compiler.query(Compiler.compileModel(MODEL), "|1 == 2");
         TypedQuery rewritten = q.withBody(q.body());
-        assertThrows(IllegalStateException.class, () -> rewritten.comparing(new Recording()));
+        assertThrows(IllegalStateException.class,
+                () -> rewritten.inEdition(com.legend.compiler.spec.edition.Edition.PURE));
+    }
+
+    /** {@code query}'s statements, its names resolved as a door resolves them, typed as a query body by {@code specs}
+     *  (as {@code TypedQuery.body} types them): a setting is driven here, inside the type-checker's package, because a
+     *  door hands an edition and never a setting (the one-edition program's E-2, 2026-12-01). */
+    private static List<com.legend.compiler.spec.typed.TypedSpec> typed(ModelContext ctx, String query,
+            SpecCompiler specs) {
+        return specs.typeQueryBodyMarked(Compiler.query(ctx, query).resolved());
     }
 }

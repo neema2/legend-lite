@@ -23,7 +23,7 @@ public final class EdgeProgram {
      *  run under each ({@code //compatibility/test-runner:tests}, {@code :tests_as_legend_engine}); a test that
      *  holds at one door alone says so. Until step 6B's slice 7 this helper was neither: it admitted as
      *  legend-engine and planned in legend-pure's style, which is refused now
-     *  ({@code planner.PlanEnv.refuseAnothersSetting}). */
+     *  ({@code planner.PlanEnv.refuseAnothersEdition}). */
     private static final boolean LEGEND_ENGINES = "engine".equals(System.getProperty("legend.edge.program.door"));
 
     /** The plan style of the door this run is ({@link #LEGEND_ENGINES}). */

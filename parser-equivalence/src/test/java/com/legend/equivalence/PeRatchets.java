@@ -231,6 +231,10 @@ public final class PeRatchets {
                     + " //parser-equivalence:update_ratchets on its merge of main ffe5acf7): CatalogPreloadTest's two"
                     + " classes (test::Person, test::Trade) and CrossStoreGuardTest's seven elements (five databases, two"
                     + " runtimes; the test of the planning fix carried from claude/system-store-once-wip, 05fe4153); a"
+                    + " floor rising, the user's standing word of 2026-11-24 (\"parser bumps are always okay\"); UP)",
+            "own_corpus.matched 3385 -> 3389 (2026-12-02, the one-edition proof, not for landing, measured by"
+                    + " //parser-equivalence:update_ratchets): the proof's own test models (EditionMixingTest's two"
+                    + " packages, EditionRowsTest's, ProofChecksTest's), four more models the two parsers read alike; a"
                     + " floor rising, the user's standing word of 2026-11-24 (\"parser bumps are always okay\"); UP)");
 
     public static void main(String[] args) throws Exception {

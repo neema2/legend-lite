@@ -235,7 +235,7 @@ public sealed interface PrintTail permits PrintTail.Replace, PrintTail.Length, P
         com.legend.model.FunctionId id = c.callee().id();
         if (a.size() == 1) {
             return id.equals(Declared.LENGTH) ? new Length()
-                    : id.equals(Declared.TRIM) ? new Trim() : null;
+                    : id.equals(Declared.TRIM) || id.equals(Declared.ENGINES_TRIM) ? new Trim() : null;
         }
         if (a.size() == 2 && a.get(1) instanceof TypedCString s) {
             if (id.equals(Declared.STARTS_WITH)) {
@@ -280,6 +280,10 @@ public sealed interface PrintTail permits PrintTail.Replace, PrintTail.Length, P
                 com.legend.model.FunctionId.of(com.legend.builtin.Pure.LENGTH__STRING_1);
         static final com.legend.model.FunctionId TRIM =
                 com.legend.model.FunctionId.of(com.legend.builtin.Pure.TRIM__STRING_1);
+        /** legend-engine's {@code trim} as the type-checker writes it in its edition (P2, 2026-12-02): after a print it
+         *  is the test's own code, Pure's trim (the audit of the proof, B1). */
+        static final com.legend.model.FunctionId ENGINES_TRIM =
+                com.legend.model.FunctionId.of(com.legend.builtin.Pure.TRIM_AS_THE_DATABASE__STRING_1);
         static final com.legend.model.FunctionId STARTS_WITH =
                 com.legend.model.FunctionId.of(com.legend.builtin.Pure.STARTS_WITH__STRING_1__STRING_1);
         static final com.legend.model.FunctionId ENDS_WITH =

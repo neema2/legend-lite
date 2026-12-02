@@ -70,7 +70,7 @@ import java.util.Set;
  * </ul>
  * Outside any store query (the planner's stamp) legend-engine's own Java computes them, with Pure's meaning: no row.
  * That is a store-free {@code let}, and a model-to-model mapping's transforms under a graph fetch or over a model
- * connection ({@link #transformsOutsideStore}).
+ * connection ({@code planner.Placement}).
  *
  * <p>One family of rows is neither the database's own function nor decided by the stamp ({@link UpstreamTies}; the
  * edition program's step 6, slice 6.2, the user's rulings of 2026-11-26 ~23:10): where equal numbers of different
@@ -92,12 +92,12 @@ final class EngineTable implements EditionTable, Edition {
 
     /** legend-engine's own tests' door's edition (the relational corpus): legend-engine's meaning inside the queries a
      *  test's {@code execute()}s run, as at its API, and Pure's in the test's own code, which legend-pure runs --
-     *  every call of a test body outside those queries is stamped ({@link #stampsTestBodies}). */
+     *  every call of a test body outside those queries is stamped ({@code planner.Placement}). */
     static final EngineTable TESTS = new EngineTable(false, null, true, true);
 
     /** PCT's legend-engine run's edition: a PCT case reaches lite as the one expression legend-engine's own PCT adapter
      *  sends to the database, so all of it is a store query's code -- nothing is stamped, and every row answers
-     *  ({@link #stampsOutsideStore}). */
+     *  ({@code planner.Placement}). */
     static final EngineTable PCT = new EngineTable(false, null, false, false);
 
     /** A row: the rule that lowers the call, what a refusal calls the call, and the databases the row answers on --
@@ -162,7 +162,8 @@ final class EngineTable implements EditionTable, Edition {
 
     static {
         Map<FunctionId, List<Row>> given = new java.util.LinkedHashMap<>();
-        each(given, Pure.AT_STRING_SUBSTRING, NamedRule.SUBSTRING_AS_GIVEN, "substring/2", "substring/3");
+        // (substring: legend-engine's own function, substringAsTheDatabase, chosen by the type-checker in the engine
+        // edition since the one-edition program's P1, 2026-12-02; no row)
         each(given, Pure.AT_STRING_SUBSTR, NamedRule.SUBSTR_AS_GIVEN, "substr/2", "substr/3");
         given.put(FunctionId.of(Pure.INDEX_OF__STRING_1__STRING_1),
                 List.of(new Row(NamedRule.SQL_POSITION, "indexOf/2")));
@@ -179,8 +180,6 @@ final class EngineTable implements EditionTable, Edition {
         // duckdbExtension.pure:213, toPostgresModel.pure:397; ruled 2026-11-26, "Yes all units"; register S425)
         each(given, Pure.AT_DATE_DATE_DIFF, NamedRule.DATE_DIFF_AS_GIVEN, "dateDiff/3", "dateDiff/3");
         Map<FunctionId, List<Row>> flagged = new java.util.LinkedHashMap<>();
-        each(flagged, Pure.AT_STRING_SUBSTRING, NamedRule.SUBSTR_AS_GIVEN, "substring(corrected)/2",
-                "substring(corrected)/3");
         // lookup tables, never iterated; unmodifiable in declaration order all the same (NoSaltedIterationOrderTest)
         AS_GIVEN = java.util.Collections.unmodifiableMap(given);
         CORRECTED = java.util.Collections.unmodifiableMap(flagged);
@@ -198,9 +197,8 @@ final class EngineTable implements EditionTable, Edition {
         // characters; on a database it does not have no row, and the call keeps Pure's rule, as outside a store query,
         // where legend-engine's own Java is String.trim (B6; the user, 2026-11-29: "the database's own inside a store
         // query at legend-engine's door"; the independent audit of B6, B2: a CHECKED row refused the rest)
-        WHERE_WRITTEN = Map.of(Pure.AT_STRING_TRIM.get(0),
-                new Row(NamedRule.TRIM_AS_GIVEN, "trim/1", PureText.ENGINE_DATABASES),
-                Pure.AT_STRING_SPLIT_PART.get(0),
+        // (trim: legend-engine's own function, trimAsTheDatabase, chosen by the type-checker since P1, 2026-12-02)
+        WHERE_WRITTEN = Map.of(Pure.AT_STRING_SPLIT_PART.get(0),
                 new Row(NamedRule.SPLIT_PART_AS_GIVEN, "splitPart/3", PureText.ENGINE_SPLIT_PART_READ),
                 Pure.AT_MATH_TO_DECIMAL.get(0),
                 new Row(NamedRule.CAST_TO_BARE_DECIMAL, "toDecimal/1", PureText.ENGINE_BARE_DECIMAL_READ),
@@ -304,6 +302,13 @@ final class EngineTable implements EditionTable, Edition {
             throw new IllegalStateException("legend-engine's edition was asked about a check: the planner makes the"
                     + " table of a statement's database from it (Edition.table)");
         }
+        // P1 (2026-12-02): a division and a cast that can never succeed are the type-checker's choice in the engine
+        // edition (divideAsTheDatabase, castAsTheDatabase); a plain divide or cast here is one the planner found
+        // outside any store query, Pure's, which checks
+        if (call == null ? kind == com.legend.sql.RaiseKind.CAST_IMPOSSIBLE
+                : Pure.AT_MATH_DIVIDE.contains(call.callee().id())) {
+            return true;
+        }
         if (call == null) {
             // no call's own: at legend-engine's API it is read as inside a store query (B7). At its tests' door the
             // node cannot say which side it is on, and the test's own code must raise as Pure does, so the check is
@@ -358,29 +363,16 @@ final class EngineTable implements EditionTable, Edition {
 
     // ---- the planner's edition --------------------------------------------------------------------------------------
 
+    /** P10 (2026-12-02): legend-engine's PCT adapters send the whole expression to the database. */
     @Override
-    public boolean stampsOutsideStore() {
+    public boolean programsRunInTheStore() {
+        return !stamps && !testBodies;
+    }
+
+    /** The rest of the table's rows read the mark, at legend-engine's API and its tests' door. */
+    @Override
+    public boolean marksOutsideStore() {
         return stamps;
-    }
-
-    @Override
-    public boolean stampsTestBodies() {
-        return testBodies;
-    }
-
-    /** legend-engine checks a class's constraints in its own Java, with Pure's meaning. */
-    @Override
-    public boolean constraintsOutsideStore() {
-        return true;
-    }
-
-    /** legend-engine runs a model-to-model mapping's transforms in its own Java (Pure's meaning) under a graph fetch
-     *  ({@code storeContract.pure:89-91}) and over a model connection with no chain to a store; in a TDS query over a
-     *  chain whose source is a store it pushes them into the source query ({@code chain.pure:111-116}), the
-     *  database's meaning. */
-    @Override
-    public boolean transformsOutsideStore(boolean fetchesAGraph, boolean chained) {
-        return fetchesAGraph || !chained;
     }
 
     /** legend-engine's plan generation finds a query's {@code withFeatureFlags} calls and adds their flags to its
@@ -392,8 +384,8 @@ final class EngineTable implements EditionTable, Edition {
     }
 
     @Override
-    public com.legend.compiler.spec.CrossTypeRule setting() {
-        return EngineComparisons.RULE;
+    public com.legend.compiler.spec.edition.Edition typedIn() {
+        return com.legend.compiler.spec.edition.Edition.ENGINE;
     }
 
     /** Each row's answer is the database's own function's, checked per database. */

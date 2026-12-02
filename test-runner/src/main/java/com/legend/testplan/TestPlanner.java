@@ -153,7 +153,7 @@ public final class TestPlanner {
             BodyDriver.ExecEnv env = bodyEnv;
             if (bodyEnv != null) {
                 // (a body typed under one door's comparison setting is planned in that door's style, or refused)
-                bodyEnv.plan().refuseAnothersSetting(typed.specs());
+                bodyEnv.plan().refuseAnothersEdition(typed.specs());
             }
             textAppeals = bodyEnv == null ? null : bodyEnv.appeals();
             if (systemRouted) {
@@ -237,7 +237,9 @@ public final class TestPlanner {
         // planning, refused inside a run on its own -- never by the typing it happens to start (the C5-J audit's nit)
         com.legend.base.RunScope.planning("state a test body's facts");
         ProgramFacts f = ProgramFacts.of(given.body(), given.specs());
-        return new com.legend.testexecutionplan.BodyFacts(f.effects(), f.seedsInlineCsv(), f.verdicts(), f.shape());
+        // (P7, 2026-12-02: the body's equality, the function its code compares by -- the host judge's number rule)
+        return new com.legend.testexecutionplan.BodyFacts(f.effects(), f.seedsInlineCsv(), f.verdicts(), f.shape(),
+                given.specs().comparesByLitesEquality());
     }
 
     /** THE CORPUS'S PRELOAD, PLANNED (2026-12-01; docs/records/corpus-catalog-preload-2026-12-01.md): the target of
