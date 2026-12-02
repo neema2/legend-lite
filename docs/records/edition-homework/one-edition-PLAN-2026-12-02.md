@@ -96,6 +96,22 @@ Every landing step reports these numbers first, before and after. The guard that
    list's or a date-time literal's text inside a computation. Upstream's spelling there is a cheap literal or join, not
    a "print like Java" case, so the text rule allows it.
 
+9. **The grammar level is not the edition; it stays a door input** (the user, 2026-12-02: "Okay that makes sense agree on
+   your suggestion for grammar"). The grammar level (`parser.GrammarLevel`: `LEGEND_PLATFORM`, `LEGEND_ENGINE`,
+   `LEGEND_LITE`) says which text is legal and is read once, by the parser, at the door; the edition says what legal code
+   means and is read by the type-checker, per package. The doors already pair them differently (the corpus: engine
+   edition, platform grammar; the editor: a grammar and no edition), and the census counts 63 grammar sites, all at or
+   before the door. So the grammar level is the door's second registered input, beside the edition (the switch rule's
+   closed registry, ceiling 5); a project will declare both, usually matching. F02 (legend-engine's door parsing model
+   text in lite's grammar) is a door choosing the wrong grammar, fixed at the door.
+10. **The landing starts** (the user, 2026-12-02: "Yes let's go"): L1 first; L8, the harness, for real rather than as a
+   spike (no answer should move, so the suites judge it and nothing waits on a ruling), after a dependency read decides
+   whether it can come right after L1.
+11. **Step 8 round 2 is on hold; the landing owns what it needs** (the user: "yes that's on hold for now, so you own
+   everything you need to make this all work - you can take it all over"). The EXISTS code L2 deletes (`existsJoin`,
+   `whereZones`) and round 2's door-table rows for EXISTS and `parseDecimal` are taken over, not waited on; round 2's
+   unrelated fixes (ClickHouse's NaN text, BigQuery's quoted alias, MariaDB's item 6) stay on hold.
+
 ## 3. What is proven (branch `claude/edition-proof-z7trsb`, draft PR #147 for CI)
 
 | Kind | Proof |
@@ -150,13 +166,13 @@ Every step's report leads with section 1's numbers.
 
 1. (Answered 2026-12-02, section 2 item 4: the corpus's DuckDB lane and legend-engine's wrong answers.)
 2. (Answered 2026-12-02, section 2 items 7 and 8: P10's placement rule, mid-calculation texts.)
-3. **The design doc's open questions:** grammar by edition (the census found the grammar level is input, read only at
-   the door, and not the same axis as the edition), and where a project will declare its edition beyond the stand-in.
+3. **The design doc's open questions:** grammar by edition (answered 2026-12-02, section 2 item 9: a door input, not
+   the edition), and where a project will declare its edition beyond the stand-in (open).
 
 ## 7. Overlaps
 
-- **Step 8 round 2** (`claude/step8-r2-*`) works on EXISTS, the same `existsJoin`/`whereZones` code L2 deletes. Let it
-  finish, or fold its result in, before L2.
+- **Step 8 round 2** (`claude/step8-r2-*`) works on EXISTS, the same `existsJoin`/`whereZones` code L2 deletes. On hold
+  since 2026-12-02 (section 2 item 11): the landing takes that code over.
 - **Open PRs #139 and #140** touch the lowering and the dialects; each step rebases over them.
 
 ## 8. Where everything is
