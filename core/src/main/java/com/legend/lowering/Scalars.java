@@ -2057,12 +2057,23 @@ final class Scalars {
                     return new SqlExpr.Cast(new SqlExpr.StringLit(clean),
                             new SqlType.Decimal(38, literalScale(clean)), SqlExpr.Reason.USER);
                 }
-                // NON-LITERAL (column) argument: the scale of the string is runtime data SQL cannot carry -- the style's
-                // form (the audit's J1, RULED by the user 2026-11-17): the product's an exact decimal at its Decimal's
-                // precision, legend-engine's H2 its hardcoded decimal(5, 2) (the edge's)
-                return styled.forms().parsedDecimal(
-                        SqlExpr.Call.of(SqlFn.RTRIM, args.get(0), new SqlExpr.StringLit("dD")));
+                // NON-LITERAL (column) argument: the scale of the string is runtime data SQL cannot carry -- an exact
+                // decimal at the product's Decimal precision (PureSql.type(DECIMAL)), Pure's parseDecimal in every edition
+                // (the parseDecimal spike, 2026-12-02: legend-engine's one is a function of its own, below; until then
+                // the style's form, LoweringForms.parsedDecimal, which also gave legend-pure's door H2's DECIMAL(5, 2))
+                return new SqlExpr.Cast(SqlExpr.Call.of(SqlFn.RTRIM, args.get(0), new SqlExpr.StringLit("dD")),
+                        PureSql.type(Type.Primitive.DECIMAL), SqlExpr.Reason.USER);
             });
+        }
+        // legend-engine's one-argument parseDecimal, settled per database (the parseDecimal spike, 2026-12-02): the
+        // database's own DECIMAL with no precision written (legend-engine's default transformParseDecimal), and H2's
+        // hardcoded DECIMAL(5, 2) (transformParseDecimalH2) -- a literal argument too, as legend-engine writes it
+        for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_PARSE_DECIMAL_OF_THE_DATABASE) {
+            RULES.put(f, (n, args) -> new SqlExpr.Call(SqlFn.DECIMAL_RAW, List.of(withoutDecimalSuffix(args.get(0)))));
+        }
+        for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_PARSE_DECIMAL_AS_DECIMAL_5_2) {
+            RULES.put(f, (n, args) -> new SqlExpr.Cast(withoutDecimalSuffix(args.get(0)), new SqlType.Decimal(5, 2),
+                    SqlExpr.Reason.USER));
         }
         castFamily(Type.Primitive.BOOLEAN, Pure.AT_STRING_PARSE_BOOLEAN);
         // parseDate accepts PARTIAL-time text ('2015-04-15T17') — pad the
@@ -2760,6 +2771,12 @@ final class Scalars {
     /** SPIKE 2: legend-engine's own functions whose checks are the database's inside a store query. */
     private static final java.util.Set<com.legend.model.FunctionId> ENGINES_UNCHECKED_INSIDE =
             java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(Pure.AT_LEGEND_LITE_DIVIDE_AS_THE_DATABASE));
+
+    /** A decimal text without Pure's {@code d}/{@code D} suffix: a literal's, cut as written; a column's, trimmed. */
+    private static SqlExpr withoutDecimalSuffix(SqlExpr text) {
+        return text instanceof SqlExpr.StringLit lit ? new SqlExpr.StringLit(lit.value().replaceAll("[dD]$", ""))
+                : SqlExpr.Call.of(SqlFn.RTRIM, text, new SqlExpr.StringLit("dD"));
+    }
 
     /** {@code CASE WHEN cond THEN error(msg) ELSE value END} — a DATABASE-raised guard. */
     static SqlExpr guarded(SqlExpr cond, SqlExpr.RaiseText msg, SqlExpr value) {

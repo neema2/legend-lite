@@ -47,10 +47,9 @@ public interface LoweringForms {
      *  empty text; legend-engine's its H2 test-connection JSON, whatever the database. */
     String objectReferenceConnection();
 
-    /** A column's text parsed to a Decimal ({@code parseDecimal}'s one-argument form; the audit's J1, RULED by the user
-     *  2026-11-17): the product's an exact decimal at its Decimal's precision; legend-engine's H2 its fixed
-     *  {@code DECIMAL(5,2)}. */
-    SqlExpr parsedDecimal(SqlExpr text);
+    // (parsedDecimal: legend-engine's one-argument parseDecimal is a function of its own since the parseDecimal spike,
+    // 2026-12-02, settled per database; the product's exact decimal is the rule in every edition)
+
 
     /** A text parsed to JSON ({@code parseJSON}; the audit's J2, RULED by the user 2026-11-17): the product's the text as
      *  written; legend-engine's with its parser's one tolerance, {@code '}{'} read as {@code '},{'}. */
