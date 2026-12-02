@@ -191,6 +191,26 @@ Every landing step reports these numbers first, before and after. The guard that
    is not re-cut but reversed: every door plans with the product's dialect. The two subclasses that still differ are each
    a mechanism with its home -- SQLite's Decimal arithmetic (C02, an edition row, L4) and H2's session settings (C03,
    connection data, L6) -- named as the guard's only exceptions until those steps, when `PureText.dialect` is deleted.
+22. **The rulings for L3 to L7, answered in one pass** (the user, 2026-12-02, to the eleven questions put that day):
+   1-4 "okay": (1) where matching upstream costs too much, the step goes on -- the mechanism moved home, today's answer
+   kept, its register row drafted, all such rows brought in one batch at the step's end; what AGENTS.md never accepts on
+   cost (a verdict flipping on ordinary inputs, lost data, a NULL where Pure raises) still stops it; (2) answers that move
+   toward upstream's own land without stopping, each listed in the step's report, no row; (3) the guard pins the steps
+   will move (the core contract, the code-line ledgers, the catalogue of lite's own functions, allowlists) are approved
+   as kinds, each with a dated note citing this item and totalled in the report -- lite's own SQL-size pins stay
+   shrink-only, and `OneEqualityLedgerTest` moves up only on the user's own word; (4) each step amends the AGENTS.md
+   sentence it makes untrue, quoting the ruling. (5) "tests yes, but don't we want pure/v1 also to run engine?": a
+   per-package edition map is for tests until projects declare; pure/v1, legend-engine's door, types everything in
+   `engine` already and stays so; lite's own API stays `lite`. (6) "fold in the fix but make sure engine is faithful to
+   engine upstream": the host judge's enumeration-equals-its-name leniency ends at lite's door with L3; at legend-engine's
+   door legend-engine's own answer is asked of the engine runner and matched. (7) "okay": lite keeps refusing the
+   legend-pure-only texts, at the type-checker. (8) "lineage doesn't exist in pure and engine?": lineage is
+   legend-engine's alone (its analytics module; none in the pinned legend-pure sources), so its rewrite never fires at
+   legend-pure's door and stays at legend-engine's; channel B keeps the other four rewrites. (9) explained in plain
+   words (a multi-statement case's store-free statements computed first in legend-pure; a function legend-engine cannot
+   put in SQL, over a store part, run in its own Java); the answer: count the PCT cases first, model what the program's
+   shape shows, record the rest as a batch. (10) "okay": legend-pure's doors on H2 take lite's own settings, measured on
+   every suite. (11) "okay": F08 and F15 go to L6; a lite test that moves is a gap in lite's H2 dialect, listed.
 
 ## 3. What is proven (branch `claude/edition-proof-z7trsb`, draft PR #147 for CI)
 
