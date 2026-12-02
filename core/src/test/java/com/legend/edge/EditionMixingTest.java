@@ -38,6 +38,8 @@ class EditionMixingTest {
             "function lib::keep<T>(r: Relation<T>[1], f: Function<{T[1]->Boolean[1]}>[1]): Relation<T>[1]"
                     + " { $r->filter($f) }",
             "function lib::ones<T>(r: Relation<T>[1]): Relation<T>[1] { $r->filter(x | $x.n == 1.5) }",
+            "function app::withText<T>(r: Relation<T>[1], s: String[1]): Relation<T>[1]"
+                    + " { $r->filter(x | $s->trim()->length() > 0) }",
             "");
 
     private static final ModelContext CTX = Compiler.compileModel(MODEL);
@@ -86,15 +88,30 @@ class EditionMixingTest {
     }
 
     @Test
+    @DisplayName("an argument the caller wrote into a body of another edition stays the caller's code (the audit's B2)")
+    void aCallersArgumentStaysItsAuthorsEdition() {
+        String query = "|#TDS\nn\n1\n#->app::withText(' a '->trim())";
+        String engines = com.legend.builtin.Pure.Lite.TRIM_AS_THE_DATABASE;
+        String pures = "meta::pure::functions::string::trim";
+        // a lite query: its own trim is Pure's; the legend-engine body's trim is legend-engine's
+        assertEquals(List.of(engines, pures), EditionRowsTest.calledIn(Compiler.query(CTX, query)
+                .inEditions(new Editions(Edition.LITE, Map.of("app", Edition.ENGINE))), engines, pures).stream()
+                .sorted().toList());
+    }
+
+    @Test
     @DisplayName("a body typed into its call is its function's edition's; a lambda the query wrote into it, the"
             + " query's")
     void aCallersLambdaStaysItsAuthorsEdition() {
         String tds = "|#TDS\nn\n1\n#";
-        // the lite body's own comparison: lite's mistake, at legend-engine's door too
-        assertEquals(1, CrossTypeComparisons.in(Compiler.query(CTX, tds + "->lib::ones()")
-                .inEditions(engineWithLib(Edition.LITE)).body()).size());
-        assertEquals(List.of(), CrossTypeComparisons.in(Compiler.query(CTX, tds + "->lib::ones()")
-                .inEditions(Editions.all(Edition.ENGINE)).body()));
+        // the lite body's own comparison, answered where the call stands (its columns the caller's): lite's mistake,
+        // refused at legend-engine's door too; legend-engine's own body sends it as written
+        RuntimeException refused = assertThrows(RuntimeException.class, () -> Compiler.query(CTX, tds + "->lib::ones()")
+                .inEditions(engineWithLib(Edition.LITE)).plan("t::RT", PureText.PURE_V1));
+        assertTrue(refused.getMessage().contains("Integer") && refused.getMessage().contains("Float"),
+                refused.getMessage());
+        assertDoesNotThrow(() -> Compiler.query(CTX, tds + "->lib::ones()").inEditions(Editions.all(Edition.ENGINE))
+                .plan("t::RT", PureText.PURE_V1));
         // the query's lambda inside the lite body: legend-engine's comparison, as written
         assertEquals(List.of(), CrossTypeComparisons.in(Compiler.query(CTX, tds + "->lib::keep(x | $x.n == 1.5)")
                 .inEditions(engineWithLib(Edition.LITE)).body()));

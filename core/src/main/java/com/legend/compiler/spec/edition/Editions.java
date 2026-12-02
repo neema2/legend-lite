@@ -20,7 +20,7 @@ public record Editions(Edition admitted, Map<String, Edition> byPackage) {
 
     public Editions {
         java.util.Objects.requireNonNull(admitted);
-        byPackage = Map.copyOf(byPackage);
+        byPackage = java.util.Collections.unmodifiableMap(new java.util.TreeMap<>(byPackage));
     }
 
     /** Every piece of code in one edition. */
@@ -30,19 +30,13 @@ public record Editions(Edition admitted, Map<String, Edition> byPackage) {
 
     /** The edition of the element named {@code fqn}: its package's, the nearest package named, else the admitted. */
     public Edition of(String fqn) {
-        if (byPackage.isEmpty()) {
-            return admitted;
-        }
-        int cut = fqn.lastIndexOf("::");
-        String pkg = cut < 0 ? "" : fqn.substring(0, cut);
-        while (!pkg.isEmpty()) {
-            Edition e = byPackage.get(pkg);
-            if (e != null) {
-                return e;
+        // the nearest package named: the longest that holds the element (never a cut of its name)
+        String nearest = null;
+        for (String pkg : byPackage.keySet()) {
+            if (fqn.startsWith(pkg + "::") && (nearest == null || pkg.length() > nearest.length())) {
+                nearest = pkg;
             }
-            int up = pkg.lastIndexOf("::");
-            pkg = up < 0 ? "" : pkg.substring(0, up);
         }
-        return admitted;
+        return nearest == null ? admitted : byPackage.get(nearest);
     }
 }

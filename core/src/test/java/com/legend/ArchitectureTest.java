@@ -1046,10 +1046,9 @@ final class ArchitectureTest {
             "lowering.NamedRule#ROUND_AS_GIVEN", "com.legend.edge.EngineTable",
             "lowering.NamedRule#SPLIT_PART_AS_GIVEN", "com.legend.edge.EngineTable",
             "lowering.NamedRule#SQL_POSITION", "com.legend.edge.EngineTable",
-            // 2026-11-30, B6 of the edition program's step 8 (the user, 2026-11-29: "the database's own inside a store
-            // query at legend-engine's door, as a row"): trim inside a store query, the database's one-argument TRIM
-            "lowering.NamedRule#TRIM_AS_GIVEN", "com.legend.edge.EngineTable",
-            "lowering.NamedRule#SUBSTRING_AS_GIVEN", "com.legend.edge.EngineTable",
+            // (lowering.NamedRule#TRIM_AS_GIVEN and #SUBSTRING_AS_GIVEN from EngineTable: gone 2026-12-02 with P2 of the
+            // one-edition proof -- legend-engine's trim and substring are functions the type-checker writes and the
+            // planner settles for the statement's database, compiler.spec.edition.OfTheDatabase; a shrink)
             "lowering.NamedRule#SUBSTR_AS_GIVEN", "com.legend.edge.EngineTable",
             "lowering.NamedRule#TEXT_CAST_TO_FLOAT", "com.legend.edge.EngineTable",
             "lowering.NamedRule#TEXT_CAST_TO_INTEGER", "com.legend.edge.EngineTable",

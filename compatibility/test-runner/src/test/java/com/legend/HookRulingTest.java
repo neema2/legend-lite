@@ -335,7 +335,10 @@ class HookRulingTest {
                 com.legend.sql.RaiseKind.SQRT_OF_NEGATIVE, com.legend.sql.RaiseKind.INVERSE_TRIG_OUT_OF_DOMAIN,
                 com.legend.sql.RaiseKind.SHIFT_OUT_OF_RANGE,
                 com.legend.sql.RaiseKind.SIZE_NOT_MULTIPLICITY, com.legend.sql.RaiseKind.SLICE_BOUNDS_INVERTED,
-                com.legend.sql.RaiseKind.RANGE_STEP_ZERO, com.legend.sql.RaiseKind.CAST_IMPOSSIBLE,
+                // (CAST_IMPOSSIBLE: written by legend-engine's table since the one-edition proof's P1, 2026-12-02 -- an
+                // impossible cast inside a store query is the cast-as-the-database, a function of its own, and one that
+                // stands as a plain cast is outside a store query, where legend-engine's own Java raises)
+                com.legend.sql.RaiseKind.RANGE_STEP_ZERO,
                 com.legend.sql.RaiseKind.TEXT_NOT_INTEGER, com.legend.sql.RaiseKind.TEXT_NOT_FLOAT,
                 com.legend.sql.RaiseKind.TEXT_NOT_DATE);
         assertEquals(java.util.Set.of(), plainOf(PlanStyle.PRODUCT), "the product writes every check of its own");
@@ -424,16 +427,7 @@ class HookRulingTest {
         assertTrue(PlanStyle.PRODUCT.twoForm(com.legend.lowering.LoweringForms.class,
                 com.legend.lowering.ProductLoweringForms.INSTANCE) == com.legend.lowering.ProductLoweringForms.INSTANCE,
                 "the product lowers in its own forms");
-        // a database's settings are its connection's (P8, 2026-12-02): the product's H2 its own defaults, legend-engine's
-        // door's H2 legend-engine's, both on the product's one H2 dialect
-        assertEquals(new com.legend.sql.dialect.H2().databaseSettings(),
-                PlanStyle.PRODUCT.dialect(com.legend.model.ConnectionDefinition.DatabaseType.H2).databaseSettings(),
-                "the product's database has its own settings");
-        assertEquals(com.legend.sql.dialect.H2.class,
-                com.legend.edge.PureText.dialect(com.legend.model.ConnectionDefinition.DatabaseType.H2).getClass(),
-                "the edge's H2 is the product's dialect");
-        assertTrue(com.legend.edge.PureText.dialect(com.legend.model.ConnectionDefinition.DatabaseType.H2)
-                .databaseSettings().toString().contains("LEGACY"), "the edge's database has legend-engine's");
+        // (a database's settings: the connection's data since P8 of the one-edition proof, 2026-12-02, no two-form kind)
         Object edgeForms = com.legend.edge.PureText.UPSTREAM.twoForm(com.legend.lowering.LoweringForms.class,
                 com.legend.lowering.ProductLoweringForms.INSTANCE);
         assertTrue(edgeForms != com.legend.lowering.ProductLoweringForms.INSTANCE

@@ -31,16 +31,22 @@ public final class OfTheDatabase {
     private static final Map<FunctionId, EditionRows.DatabaseRow> WHERE = where();
 
     private static Map<FunctionId, EditionRows.DatabaseRow> where() {
-        Map<FunctionId, EditionRows.DatabaseRow> m = new java.util.HashMap<>();
+        Map<FunctionId, EditionRows.DatabaseRow> m = new java.util.LinkedHashMap<>();
         for (EditionRows rows : EditionRules.installedRows()) {
             m.putAll(rows.databaseRows());
         }
-        return Map.copyOf(m);
+        return java.util.Collections.unmodifiableMap(m);
     }
 
     /** {@code n} with each function whose answer depends on the database settled for {@code database} (null: no single
-     *  database). {@code corrected}: legend-engine's corrected-substring flag is on, as a refusal names the call. */
-    public static TypedSpec settle(TypedSpec n, @Nullable DatabaseType database, boolean corrected, ModelContext ctx) {
+     *  database), asked only where such a function stands -- lite's code has none, and is never asked (the audit of the
+     *  proof, B7: a runtime the planner cannot place on one database must not fail lite's planning here).
+     *  {@code corrected}: legend-engine's corrected-substring flag is on, as a refusal names the call. */
+    public static TypedSpec settle(TypedSpec n, java.util.function.Supplier<@Nullable DatabaseType> database,
+            boolean corrected, ModelContext ctx) {
+        if (WHERE.isEmpty()) {
+            return n;
+        }
         TypedSpec kids = n.mapChildren(k -> settle(k, database, corrected, ctx));
         if (!(kids instanceof TypedNativeCall c)) {
             return kids;
@@ -49,6 +55,11 @@ public final class OfTheDatabase {
         if (w == null) {
             return kids;
         }
+        return settled(c, w, database.get(), corrected, ctx);
+    }
+
+    private static TypedSpec settled(TypedNativeCall c, EditionRows.DatabaseRow w, @Nullable DatabaseType database,
+            boolean corrected, ModelContext ctx) {
         if (database != null && w.on().contains(database)) {
             return as(c, w.databases(), ctx);
         }

@@ -411,7 +411,7 @@ public final class PureText {
             case DuckDB -> new DuckDb();
             // legend-engine's H2 database (MODE=LEGACY, DEFAULT_NULL_ORDERING=HIGH): the connection's data, on the
             // product's own H2 dialect (P8, 2026-12-02)
-            case H2 -> new com.legend.sql.dialect.H2(EngineDatabaseSettings.INSTANCE);
+            case H2 -> new H2();
             case Postgres -> new Postgres();
             case Databricks -> new Databricks();
             case Snowflake -> new Snowflake();
@@ -432,7 +432,13 @@ public final class PureText {
 
     }
 
-    // (H2, the edge's subclass that read legend-engine's settings from the style: gone with P8, 2026-12-02)
+    /** H2 on legend-engine's database: its settings the connection's data (P8, 2026-12-02: until then read from the
+     *  style's two-form {@code DatabaseSettingsForm}). */
+    public static final class H2 extends com.legend.sql.dialect.H2 {
+        public H2() {
+            super(EngineDatabaseSettings.INSTANCE);
+        }
+    }
 
     /** Postgres, spelled as upstream spells it. */
     public static final class Postgres extends com.legend.sql.dialect.Postgres {

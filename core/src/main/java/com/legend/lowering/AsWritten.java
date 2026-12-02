@@ -195,9 +195,9 @@ final class AsWritten {
     private static final Scalars.TieRule GREATEST = new Scalars.TieRule(MixedEncoding.TiePick.LAST_WRITTEN,
             TaggedLists.Ties.AS_WRITTEN, MixedEncoding.TiePick.FIRST_WRITTEN);
 
-    /** P5 (2026-12-02): {@code sortTiesAsWritten}, legend-pure's and legend-engine's plain sort: a mixed list with
+    /** P5 (2026-12-02): {@code sortKeepingTies}, legend-pure's and legend-engine's plain sort: a mixed list with
      *  equal numbers of different types in the written order; any other list by the plain sort's own rule. */
-    static SqlExpr sortTiesAsWritten(TypedNativeCall n, List<SqlExpr> args) {
+    static SqlExpr sortKeepingTies(TypedNativeCall n, List<SqlExpr> args) {
         if (!Stamps.atMostOne(n.args().get(0))) {
             SqlExpr.TaggedList mixed = Scalars.asTaggedList(n.args().get(0), args.get(0));
             if (mixed != null) {

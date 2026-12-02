@@ -879,9 +879,9 @@ class SystemArchitectureTest {
             // the tests' render target, the edge's dialects with the corpus's two hooks (the edition program's step 9,
             // slice 2, 2026-11-26; named here when slice 2 was re-based onto this rule, step 9 of 2026-11-30)
             java.util.Map.entry("com.legend.compat.HarnessText", "DIALECT"),
-            // the closed list of what a style answers: it names a dialect's settings form among the kinds and writes no
-            // SQL (step 9's S3, 2026-11-30: moved here from testplan, where this rule did not read it)
-            java.util.Map.entry("com.legend.edge.PlanStyleFacets", "FACET LIST: a kind named, no SQL written"),
+            // (com.legend.edge.PlanStyleFacets, the closed list of what a style answers: it named a dialect's settings
+            // form among the kinds; it names none since the one-edition proof's P8, 2026-12-02 -- the settings are the
+            // door's connection data -- and no longer reaches the SQL layer; a shrink)
             java.util.Map.entry("com.legend.edge.EngineDatabaseSettings", "SETTINGS"),
             java.util.Map.entry("com.legend.edge.TestDataRoutes", "TEST DATA"),
             java.util.Map.entry("com.legend.edge.TestDataFetches", "TEST DATA"),

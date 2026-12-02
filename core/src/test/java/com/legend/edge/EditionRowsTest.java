@@ -27,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class EditionRowsTest {
 
     private static final String MODEL = """
-            function x::loose(a: Integer[1]): Boolean[1] { $a == 1.0 }
+            function x::loose(a: Integer[1]): Boolean[1] { $a == 1.5 }
             """;
 
     @Test
@@ -59,11 +59,11 @@ class EditionRowsTest {
     }
 
     @Test
-    @DisplayName("P5: a plain sort is the core's sortTiesAsWritten in legend-pure's and legend-engine's editions, only"
+    @DisplayName("P5: a plain sort is the core's sortKeepingTies in legend-pure's and legend-engine's editions, only"
             + " where its list can hold a tie of value; lite's sort is its own")
     void aPlainSortKeepsItsTiesAsWrittenWhereItsListCanHoldOne() {
         var ctx = Compiler.compileModel(MODEL);
-        String ties = Pure.Lite.SORT_TIES_AS_WRITTEN;
+        String ties = Pure.Lite.SORT_KEEPING_TIES;
         String sort = "meta::pure::functions::collection::sort";
         for (Edition e : List.of(Edition.PURE, Edition.ENGINE)) {
             assertEquals(List.of(ties), called(Compiler.query(ctx, "|[3.0, 3, 1]->sort()").inEdition(e), ties, sort));
@@ -78,6 +78,10 @@ class EditionRowsTest {
     }
 
     /** The calls in {@code q}'s typed body of the functions named {@code fqns}, by name, in the order met. */
+    static List<String> calledIn(com.legend.TypedQuery q, String... fqns) {
+        return called(q, fqns);
+    }
+
     private static List<String> called(com.legend.TypedQuery q, String... fqns) {
         List<String> found = new java.util.ArrayList<>();
         java.util.Set<String> wanted = java.util.Set.of(fqns);

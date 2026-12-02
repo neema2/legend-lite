@@ -45,6 +45,11 @@ class ServiceLoaderSitesTest {
             // exec's driver cells (DuckDB's, Postgres')
             Map.entry("com.legend.exec.DriverCells#<clinit>()", Set.of("com.legend.exec.DriverCells",
                     "(loader reaches 2)")),
+            // the editions the build installs beyond lite's (the one-edition proof's P3, 2026-12-02, not for landing):
+            // legend-pure's and legend-engine's rows, the compatibility edge's; the edition named for each provider
+            Map.entry("com.legend.compiler.spec.edition.EditionRules#installed()",
+                    Set.of("com.legend.compiler.spec.edition.EditionRows", "com.legend.compiler.spec.edition.Edition",
+                            "(loader reaches 2)")),
             // the parser's section grammars
             Map.entry("com.legend.parser.SectionGrammarRegistry#build()", Set.of("com.legend.spi.SectionGrammar",
                     "(loader reaches 2)")),
@@ -72,6 +77,10 @@ class ServiceLoaderSitesTest {
             // E-P5's 0c78ae0e00, train 17, 2026-11-18)
             Map.entry("libedge_server.jar!/META-INF/services/com.legend.server.MountProvider",
                     Set.of("com.legend.edge.EngineMount")),
+            // the edge's editions (the one-edition proof's P3, 2026-12-02, not for landing): legend-pure's and
+            // legend-engine's rows, in the edge's jar, which the product does not ship
+            Map.entry("libedge.jar!/META-INF/services/com.legend.compiler.spec.edition.EditionRows",
+                    Set.of("com.legend.edge.PureEditionRows", "com.legend.edge.EngineEditionRows")),
             Map.entry("libmongodb_connector.jar!/META-INF/services/com.legend.exec.DatabaseConnector",
                     Set.of("com.legend.exec.MongoDbConnector")),
             Map.entry("libpostgres_cells.jar!/META-INF/services/com.legend.exec.DriverCells",

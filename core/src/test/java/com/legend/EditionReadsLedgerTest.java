@@ -88,6 +88,15 @@ class EditionReadsLedgerTest {
             // the edge: the styles, the doors' editions, legend-engine's feature flags
             Map.entry("edge.EdgePureOnlyTexts -> lowering.DateTimeTexts.dateTimeText", 2),
             Map.entry("edge.EngineComparisons -> compiler.spec.edition.Edition.ENGINE", 3),
+            // THE ONE-EDITION PROOF (2026-12-02, not for landing; the user rules before any of it lands): the editions'
+            // rows the edge contributes (P3), each naming its edition and its comparison setting; the corrected-substring
+            // flag read where legend-engine's substring is settled for the statement's database (P2: BodyPlanner, the
+            // refusal's name) and by the plain function's rule (FeatureRules); the H2 settings left the style (P8)
+            Map.entry("edge.EngineEditionRows -> compiler.spec.CrossTypeRule.AS_WRITTEN", 1),
+            Map.entry("edge.EngineEditionRows -> compiler.spec.edition.Edition.ENGINE", 1),
+            Map.entry("edge.PureEditionRows -> compiler.spec.edition.Edition.PURE", 1),
+            Map.entry("edge.PureEditionRows -> edge.PureCrossTypes.RULE", 1),
+            Map.entry("planner.BodyPlanner -> platform.Feature.CORRECT_SQL_SUBSTRING_INDEXING", 1),
             Map.entry("edge.EnginePlans -> platform.Feature.PUSH_DOWN_ENUM_TRANSFORM", 3),
             Map.entry("edge.EngineTable -> compiler.spec.edition.Edition.ENGINE", 1),
             Map.entry("edge.EngineTable -> platform.Feature.CORRECT_SQL_SUBSTRING_INDEXING", 2),
@@ -100,17 +109,15 @@ class EditionReadsLedgerTest {
             Map.entry("edge.PureText -> database.PlanStyle.graphKeyDate", 2),
             Map.entry("edge.PureText -> database.PlanStyle.graphKeyString", 2),
             Map.entry("edge.PureText -> database.PlanStyle.traceCell", 2),
-            Map.entry("edge.PureText -> database.PlanStyle.twoForm", 3),
+            Map.entry("edge.PureText -> database.PlanStyle.twoForm", 2),
             Map.entry("edge.PureText -> edge.EdgeDateTimeTexts.INSTANCE", 1),
             Map.entry("edge.PureText -> edge.EdgeLoweringForms.INSTANCE", 1),
             Map.entry("edge.PureText -> edge.EdgePureOnlyTexts.INSTANCE", 1),
-            Map.entry("edge.PureText -> edge.EngineDatabaseSettings.INSTANCE", 1),
             Map.entry("edge.PureText -> edge.EngineTable.DOOR", 1),
             Map.entry("edge.PureText -> edge.EngineTable.PCT", 1),
             Map.entry("edge.PureText -> edge.EngineTable.TESTS", 1),
             Map.entry("edge.PureText -> edge.PureListTexts.INSTANCE", 1),
             Map.entry("edge.PureText -> edge.PureTable.DOOR", 1),
-            Map.entry("edge.PureText -> sql.dialect.ProductDatabaseSettings.INSTANCE", 1),
             Map.entry("edge.TestDataRoutes -> testdatagen.LitePrinting.INSTANCE", 1),
             Map.entry("edge.TestDataRoutes -> testdatagen.TestDataPlanner$Printing.checkTree", 1),
             Map.entry("edge.TestDataRoutes -> testdatagen.TestDataPlanner$Printing.headerName", 1),
@@ -161,7 +168,7 @@ class EditionReadsLedgerTest {
             // the lowering
             Map.entry("lowering.CastPolicy -> lowering.EditionTable.checks", 1),
             Map.entry("lowering.CastPolicy -> lowering.LiteEditionTable.INSTANCE", 1),
-            Map.entry("lowering.FeatureRules -> platform.Feature.CORRECT_SQL_SUBSTRING_INDEXING", 1),
+            Map.entry("lowering.FeatureRules -> platform.Feature.CORRECT_SQL_SUBSTRING_INDEXING", 2),
             Map.entry("lowering.FeatureRules -> platform.Feature.LEGACY_SQL_NULL_UNSAFE_EQUALS", 1),
             Map.entry("lowering.FeatureRules -> platform.Feature.PUSH_DOWN_ENUM_TRANSFORM", 1),
             Map.entry("lowering.JsonLane -> lowering.LoweringForms.parsedJson", 1),
@@ -187,9 +194,7 @@ class EditionReadsLedgerTest {
             Map.entry("lowering.Styled -> lowering.ProductListTexts.INSTANCE", 1),
             Map.entry("lowering.Styled -> lowering.ProductLoweringForms.INSTANCE", 1),
             Map.entry("lowering.TaggedLists -> lowering.ListTexts.mixedList", 1),
-            // the dialects
-            Map.entry("sql.dialect.H2 -> sql.dialect.DatabaseSettingsForm.required", 1),
-            Map.entry("sql.dialect.H2 -> sql.dialect.ProductDatabaseSettings.INSTANCE", 1));
+            // the dialects);
 
     /** The ledger this run holds the measure to: the core's rows here, the system's in its subclass. */
     protected Map<String, Integer> ledger() {
