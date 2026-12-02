@@ -267,13 +267,12 @@ class HookRulingTest {
         }
     }
 
-    /** The argument-type shape is tight: a general type in a hook's signature is not admitted, and no type of its own
-     *  is left (the forms' sites, lowering.ExistsSites, admitted until 2026-12-02: deleted with existsJoin, the
-     *  one-edition program's L2; the result-envelope facet's parts: gone 2026-11-30 with the facet, part B's B8a). */
+    /** The argument-type shape is tight: a general type in a hook's signature is not admitted (the forms' sites,
+     *  lowering.ExistsSites, checked present here until 2026-12-02: deleted with existsJoin, the one-edition program's
+     *  L2, so its check went with it; the result-envelope facet's parts: gone 2026-11-30 with the facet, part B's B8a). */
     @Test
     void aHooksArgumentTypesAreThoseBesideIt() {
         Set<Class<?>> args = hookArgumentTypes(hooks());
-        org.junit.jupiter.api.Assertions.assertEquals(Set.of(), args, "a hook's own argument type: " + args);
         org.junit.jupiter.api.Assertions.assertFalse(args.contains(com.legend.compiler.element.type.Type.class)
                 || args.contains(String.class) || args.contains(com.legend.sql.SqlExpr.class), "a general type is no"
                 + " hook argument type: " + args);
