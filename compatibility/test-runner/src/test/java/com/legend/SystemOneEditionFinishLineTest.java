@@ -102,7 +102,8 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
         for (SourceRow row : SOURCE_ROWS) {
             boolean present = false;
             for (Path file : harnessSources()) {
-                if (file.toString().endsWith(row.file()) && read(file).contains(row.text())) {
+                // the path by forward slashes on every system (CI's Windows lane: a backslash never ends with them)
+                if (file.toString().replace('\\', '/').endsWith(row.file()) && read(file).contains(row.text())) {
                     present = true;
                     break;
                 }
