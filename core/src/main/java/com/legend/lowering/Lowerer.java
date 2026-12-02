@@ -445,8 +445,10 @@ public final class Lowerer {
         // where its statement leaves the database's answer: the FUNCTION says so (Pure.Lite
         // .EQUAL_AS_WRITTEN_IN_PLACE) and the stamp says where the call runs. Until step 6B's slice 7 the door's
         // table was asked (EditionTable.emptySideIsFalse)
+        // P6 (2026-12-02): an in-place equality that reaches here is inside a store query by construction: outside
+        // one the planner made it legend-pure's (OutsideAStoreQuery), so no mark is read
         return isFamily(call, com.legend.builtin.Comparisons.EQUAL) && call.args().size() == 2
-                && (!com.legend.builtin.Comparisons.emptySideByPlace(call.callee().id()) || call.outsideStore())
+                && !com.legend.builtin.Comparisons.emptySideByPlace(call.callee().id())
                 ? Equalities.emptySidesAsPure(call, e, positiveConditions.contains(call)) : e;
     }
 

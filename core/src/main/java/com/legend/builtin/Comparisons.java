@@ -182,6 +182,17 @@ public final class Comparisons {
         return engines == null ? asWritten(lites) : engines;
     }
 
+    /** P6 (the one-edition program's proof, 2026-12-02): legend-pure's {@code ...AsWritten} function for one of
+     *  legend-engine's in-place comparisons, the one it is outside any store query, where legend-engine's own Java
+     *  compares as Pure does; null for any other function. */
+    public static FunctionId outsideAStoreQuery(FunctionId id) {
+        FunctionId own = LITES.get(id);
+        if (own == null || !id.equals(IN_PLACE.get(own))) {
+            return null;
+        }
+        return asWritten(own);
+    }
+
     /** THE EQUALITY A MEMBERSHIP IS DEFINED BY: {@code contains(list, x)} is "some element equals x", and the
      *  equality in that sentence is the membership's own -- lite's for lite's {@code contains}, {@code in},
      *  {@code tdsContains} and {@code relation::in}, {@code equalAsWritten} for the ones that compare as written,

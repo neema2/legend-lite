@@ -24,8 +24,11 @@ public final class OutsideAStoreQuery {
 
     /** {@code call} as it is outside any store query. */
     public static TypedSpec call(TypedNativeCall call, ModelContext ctx) {
-        FunctionId pures = EditionRules.puresOwn(call.callee().id());
+        // P6 (2026-12-02): legend-engine's in-place comparison, outside a store query, is legend-pure's as written
+        FunctionId comparison = com.legend.builtin.Comparisons.outsideAStoreQuery(call.callee().id());
+        FunctionId pures = comparison != null ? comparison : EditionRules.puresOwn(call.callee().id());
         if (pures == null) {
+            // the rest of legend-engine's table (round, indexOf, dateDiff, ...) still reads the mark until it moves
             return call.stampedOutsideStore(true);
         }
         if (pures.equals(EditionRules.CAST)) {
