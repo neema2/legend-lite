@@ -181,6 +181,36 @@ Every landing step reports these numbers first, before and after. The guard that
    changed: inside the doors' one definition one `compatibility` fact drives four parts (the old `lite()` switch, moved
    into the one place the plan allows); `ChannelB.measuresJudgeSql` keys on the judge, as the plan's "the judge's choice
    keyed on the judge" allows.
+21. **L2's two questions** (the user, 2026-12-02). **EXISTS: "Exists - yes"**: register S367 (ruled 2026-11-17) is
+   amended -- every door writes the correlated `EXISTS` as lowered, legend-engine's join to the distinct keys written
+   nowhere (ClickHouse still decomposes an `EXISTS` it cannot correlate, at render, as before); answers the same by
+   construction. **The edge's dialects: "why would we not use product dialect ... shouldn't they always use the product
+   now"**: the edge audit's K16 guard (2026-11-17: legend-engine's door never plans with the product's dialect) dates from
+   when the edge's dialects printed legend-engine's SQL text; since A2 (2026-11-19, CP-4: lite never promises upstream's
+   SQL text) every door prints lite's own, and ten of the edge's twelve dialect subclasses override nothing. So the guard
+   is not re-cut but reversed: every door plans with the product's dialect. The two subclasses that still differ are each
+   a mechanism with its home -- SQLite's Decimal arithmetic (C02, an edition row, L4) and H2's session settings (C03,
+   connection data, L6) -- named as the guard's only exceptions until those steps, when `PureText.dialect` is deleted.
+22. **The rulings for L3 to L7, answered in one pass** (the user, 2026-12-02, to the eleven questions put that day):
+   1-4 "okay": (1) where matching upstream costs too much, the step goes on -- the mechanism moved home, today's answer
+   kept, its register row drafted, all such rows brought in one batch at the step's end; what AGENTS.md never accepts on
+   cost (a verdict flipping on ordinary inputs, lost data, a NULL where Pure raises) still stops it; (2) answers that move
+   toward upstream's own land without stopping, each listed in the step's report, no row; (3) the guard pins the steps
+   will move (the core contract, the code-line ledgers, the catalogue of lite's own functions, allowlists) are approved
+   as kinds, each with a dated note citing this item and totalled in the report -- lite's own SQL-size pins stay
+   shrink-only, and `OneEqualityLedgerTest` moves up only on the user's own word; (4) each step amends the AGENTS.md
+   sentence it makes untrue, quoting the ruling. (5) "tests yes, but don't we want pure/v1 also to run engine?": a
+   per-package edition map is for tests until projects declare; pure/v1, legend-engine's door, types everything in
+   `engine` already and stays so; lite's own API stays `lite`. (6) "fold in the fix but make sure engine is faithful to
+   engine upstream": the host judge's enumeration-equals-its-name leniency ends at lite's door with L3; at legend-engine's
+   door legend-engine's own answer is asked of the engine runner and matched. (7) "okay": lite keeps refusing the
+   legend-pure-only texts, at the type-checker. (8) "lineage doesn't exist in pure and engine?": lineage is
+   legend-engine's alone (its analytics module; none in the pinned legend-pure sources), so its rewrite never fires at
+   legend-pure's door and stays at legend-engine's; channel B keeps the other four rewrites. (9) explained in plain
+   words (a multi-statement case's store-free statements computed first in legend-pure; a function legend-engine cannot
+   put in SQL, over a store part, run in its own Java); the answer: count the PCT cases first, model what the program's
+   shape shows, record the rest as a batch. (10) "okay": legend-pure's doors on H2 take lite's own settings, measured on
+   every suite. (11) "okay": F08 and F15 go to L6; a lite test that moves is a gap in lite's H2 dialect, listed.
 
 23. **L3 is a batch** (the user, 2026-12-02: "batch up more work here before doing heavy gates and tests and audits so
    we can do more work faster"): the proof's code is ported whole -- P3, P4 and P7 (L3's), P1, P2, P5, P6 and
@@ -268,14 +298,22 @@ The two product bugs the census found go in early as small fixes of their own:
 
 ## 5. How each step runs
 
-Per `AGENTS.md`'s fast setup:
-- a fresh branch from `main`;
-- the focused test loop while building;
-- an independent audit of the diff;
-- a pull request, so CI runs on every operating system;
-- the database lanes and the heavy lanes;
-- the moved answers and guard pins brought to the user with their register rows;
-- nothing pushed to `main` without the user's word.
+**Amended 2026-12-02 by the user** ("We need to massively increase our velocity"; "Can we merge all the PRs ... into single
+PR"; "No fan out, all coding work here only, you can use other sessions and lanes to run tests at medium and audits at
+high, can also use throw away CI runs to run Linux only CI for faster loop if that is helpful - main thing though is to
+batch up more work here before doing heavy gates and tests and audits so we can do more work faster, and when running
+heavy/long things in background or other session use that time to do work in parallel here"):
+- **One PR** for the whole program: #148. Each step joins its branch once verified; CI runs on it at milestones; it is
+  merged once, at the end, on the user's word.
+- **All coding in the working session**, no fan-out. Other sessions run tests (medium effort) and audits (high effort);
+  throwaway Linux-only CI runs (the gate workflow's dispatch) where they shorten the loop.
+- **Batch, then gate.** Several steps are coded and checked narrowly (a compile first, then the one test class or guard
+  a change touches) before a heavy round, an audit and the database lanes run over the batch together.
+- **Never idle.** While a round, a lane or an audit runs, the next step is coded in a second worktree.
+- **One measuring pass for guard pins:** a round regenerates every pin its change is expected to move, each with the
+  step's dated reason, and every move is checked to be a shrink (or brought to the user) before it is accepted.
+- The moved answers and guard pins brought to the user with their register rows; nothing pushed to `main` without the
+  user's word.
 
 Every step's report leads with section 1's numbers.
 
