@@ -31,12 +31,14 @@ public record Editions(Edition admitted, Map<String, Edition> byPackage) {
     /** The edition of the element named {@code fqn}: its package's, the nearest package named, else the admitted. */
     public Edition of(String fqn) {
         // the nearest package named: the longest that holds the element (never a cut of its name)
-        String nearest = null;
-        for (String pkg : byPackage.keySet()) {
-            if (fqn.startsWith(pkg + "::") && (nearest == null || pkg.length() > nearest.length())) {
-                nearest = pkg;
+        Edition found = admitted;
+        int longest = -1;
+        for (Map.Entry<String, Edition> e : byPackage.entrySet()) {
+            if (fqn.startsWith(e.getKey() + "::") && e.getKey().length() > longest) {
+                found = e.getValue();
+                longest = e.getKey().length();
             }
         }
-        return nearest == null ? admitted : byPackage.get(nearest);
+        return found;
     }
 }
