@@ -181,6 +181,16 @@ Every landing step reports these numbers first, before and after. The guard that
    changed: inside the doors' one definition one `compatibility` fact drives four parts (the old `lite()` switch, moved
    into the one place the plan allows); `ChannelB.measuresJudgeSql` keys on the judge, as the plan's "the judge's choice
    keyed on the judge" allows.
+21. **L2's two questions** (the user, 2026-12-02). **EXISTS: "Exists - yes"**: register S367 (ruled 2026-11-17) is
+   amended -- every door writes the correlated `EXISTS` as lowered, legend-engine's join to the distinct keys written
+   nowhere (ClickHouse still decomposes an `EXISTS` it cannot correlate, at render, as before); answers the same by
+   construction. **The edge's dialects: "why would we not use product dialect ... shouldn't they always use the product
+   now"**: the edge audit's K16 guard (2026-11-17: legend-engine's door never plans with the product's dialect) dates from
+   when the edge's dialects printed legend-engine's SQL text; since A2 (2026-11-19, CP-4: lite never promises upstream's
+   SQL text) every door prints lite's own, and ten of the edge's twelve dialect subclasses override nothing. So the guard
+   is not re-cut but reversed: every door plans with the product's dialect. The two subclasses that still differ are each
+   a mechanism with its home -- SQLite's Decimal arithmetic (C02, an edition row, L4) and H2's session settings (C03,
+   connection data, L6) -- named as the guard's only exceptions until those steps, when `PureText.dialect` is deleted.
 
 ## 3. What is proven (branch `claude/edition-proof-z7trsb`, draft PR #147 for CI)
 
