@@ -126,6 +126,10 @@ E-1 and E-2 already fit this design; the steps after them get reorganised by hom
 
 ## Proving it: the spikes
 
+**Since 2026-12-02 the plan of record is `one-edition-PLAN-2026-12-02.md`:** the goal is to consolidate and DELETE
+every other mechanism, proven by the code census's numbers (`one-edition-code-census-2026-12-02.md`), and the landing
+order is there.
+
 **Status (2026-12-02): done.** P1 to P8 were built and P9 run on `claude/edition-proof-z7trsb`. Every answer-level suite
 gives `main`'s answers, and nothing after the type-checker reads who is asking for the functions covered. Two answers
 move by design and wait on the user. The results, the independent audit's findings and the open questions are in

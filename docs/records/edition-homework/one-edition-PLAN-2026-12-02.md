@@ -1,0 +1,157 @@
+# One edition: the plan of record (2026-12-02)
+
+**Start here for the one-edition program.** This page holds the goal, the finish line, the rulings, what is proven, the
+landing order and the open questions. The documents it builds on:
+- the design: `one-edition-holistic-design-2026-12-02.md`;
+- the census from the code: `one-edition-code-census-2026-12-02.md`;
+- the proof's record: `one-edition-proof-2026-12-02.md`.
+
+## 0. The goal: consolidate and DELETE, proven
+
+The user, 2026-12-02:
+
+> "Definitely write everything down for sure, make sure it's clear that we want to consolidate and delete all other
+> mechanisms and that has to be a proved goal/outcome - not good enough to build get another mechanism - everything
+> else must be consolidated and deleted"
+
+And earlier the same day: "will this delete all the other enums and mechanisms and if statements we found doing edition
+type work outside of the one single one we want", "Do we need to do a full scan/census of all the ones we know
+about/find and make deleting them all the measure of success?", and "Do a real census from the code yes not from docs".
+
+What that means here:
+1. **The outcome is deletion.** Every mechanism in the census that makes behaviour differ by who is asking is either
+   deleted or moved to the one home the design gives its kind. Building the new mechanism beside the old ones is not
+   the outcome; it is the first half of a step. A step is done when its old mechanism is gone.
+2. **The outcome is proven by numbers, not by answers.** Matching answers do not show convergence: the one-equality
+   program's answers converged while its code grew (12,556 to 13,470 lines). Success is the census's numbers reaching
+   their targets (section 1), held by guards that fail if anything grows back.
+3. **No new mechanism.** A change that adds a switch, a style kind, a hook, a flag, a property or an `if` on who is
+   asking, outside the homes below, is refused. Guard L1 makes that mechanical.
+
+The homes (the design's): the edition, read only by the type-checker; the edition rows the compatibility edge
+contributes, each naming a core function; the planner's facts about the program (where code runs, which database); the
+door, for its input, its presenters (format) and its connection data; one harness setting naming the door; and the
+judge's own choice.
+
+## 1. The finish line, in numbers
+
+Measured from the code on 2026-12-02 (`main` at `f9d7c7c53`), the census's section 4:
+
+| Measure | Today | Target |
+|---|---|---|
+| Mechanisms in product code that switch on who is asking | 54 (51 live, 3 dead) | the homes above, nothing else |
+| Decision points after the type-checker, core | 94 | 0 |
+| Decision points after the type-checker, test runner and compatibility | 105 | 0 that ask who is asking (the harness's hooks behind its one setting; the judge's choice keyed on the judge) |
+| Doors handing a non-product value past the type-checker | 11 of 16 | 0 |
+| Old mechanisms' code | ~5,100 product-side lines in them | ~1,000 deleted outright; ~2,800 moved out of the core's planner, lowering, dialects, writers and test runner |
+| `PlanStyle`, the planner's `Edition`, `EditionTable`, `NamedRule`, the `outsideStore` mark | exist | deleted |
+
+Every landing step reports these numbers first, before and after. The guard that holds them is L1 below.
+
+## 2. The user's rulings of 2026-12-02
+
+1. **Faithful to upstream in each edition** (the user: "shouldn't the main tenet be to faithfully reproduce upstream
+   where we can for each mode - if it's too expensive or not worth we can decide if we want registered row instead; for
+   sqlite try to be consistent with other dbs"). The `pure` edition answers legend-pure's way and the `engine` edition
+   legend-engine's, read from the pinned sources or the engine runner. A register row is used only where matching is
+   too expensive or not worth it, on the user's word.
+2. **SQLite is consistent with the other databases.** An exact decimal at every door where SQLite can compute one, a
+   refusal by name where it cannot, the same in every edition; never the REAL approximation the compatibility doors give
+   today (census defect F05).
+3. **An impossible cast at legend-engine's doors answers legend-engine's own** (the user: "we now give the same answer
+   as upstream engine? That's great! Why does it need registered row?"). It raises in a host-side `let` at the API and
+   passes the value inside a store query at the tests' door. That is a fidelity fix, not a difference, so it gets no
+   register row; the stage-B plan's limit note about it is closed.
+4. **Where a project declares its edition:** the per-package map is the stand-in for now (the user: "this is a fine
+   stand-in for now!").
+5. **Check the open items** (the user: "should we check?"): both checked. An impossible cast around an aggregate is
+   legend-engine's own SQL; the browser build (TeaVM) of the engine planner builds and its round trip passes.
+
+Proposed and built, waiting on the user's word:
+- **legend-engine's code called from a lite query answers as legend-engine would at the same place in the program**
+  (P10). Where code runs is worked out from the program's shape for every program, whoever's door admitted it.
+- **Mid-calculation texts stay faithful as edition rows.** These are a list's or a date-time literal's text inside a
+  computation. Upstream's spelling there is a cheap literal or join, not a "print like Java" case, so the text rule
+  allows it.
+
+## 3. What is proven (branch `claude/edition-proof-z7trsb`, draft PR #147 for CI)
+
+| Kind | Proof |
+|---|---|
+| Meaning becomes a core function the type-checker writes | P1, P2, P5, P6, P7: `substring`, `divide`, impossible cast, `trim`, `sort` ties, the comparisons, the host judge's number rule; every answer suite unchanged |
+| Placement, for every program | P1, P6, P10; the door's four placement switches deleted; lite's SQL-size pins unchanged |
+| Which database | P2; the parseDecimal spike (a different answer per database, from legend-engine's own templates) |
+| Editions as the edge's data; mixing | P3; P4 |
+| Connection data | P8; swapping legend-engine's H2 settings for lite's moves 1 corpus test |
+| SQL shape only, deletable | measured: `existsJoin` and `whereZones` set to the product's form move 0 tests |
+| Each lowering choice's kind | measured one at a time (the flip runs): `objectReferenceConnection` and `executeValues` are format; `parsedDecimal` and `parsedJson` meaning; the list and date-time texts meaning in the middle of a computation |
+| Format moves to the presenter | the `executeValues` spike (branch `claude/edition-execvalues-z7trsb`): built, being measured |
+| The other databases | the database lanes, in their own sessions, being measured |
+| The harness behind one setting | not yet proven: the largest remaining job (85 decision points) |
+
+## 4. The landing, in order
+
+Each step is a pull request from a fresh branch off `main`, with the process in section 5. Each says which census
+rows it deletes, the numbers before and after, and the guard pins it moves (each on the user's word).
+
+| Step | What | Census rows | Deletes |
+|---|---|---|---|
+| L1 | **The finish-line guard.** The edition ledger widened to every census mechanism, shrink-only, with section 1's targets. Plus the design's final structural guards, pulled forward: only `compiler.spec.edition` references the edition; no edition field in a plan; door switches in one closed registry with a ceiling; a new hook implementation or style kind refused. | all | nothing yet; nothing can grow |
+| L2 | **Dead and SQL-shape-only code.** The edge's dialect subclasses that override nothing, `existsJoin`, `whereZones` (sequenced with step 8 round 2's EXISTS work), and the dead switches. | C01 (part), C12e, C12f, C37, C42, C43, C44, H11, H12 | ~1,000 lines |
+| L3 | **The one edition as data.** Editions as rows the edge contributes; per-package editions; the host judge's rule from the code. | C20 (kept), C21, C29a | the comparison settings' door classes, `HostForms`' number rule |
+| L4 | **Meaning into edition rows, family by family.** legend-engine's table: `substring`, `indexOf`, `round`, `dateDiff`, `toOne` of empty, Float and DateTime `toString`, `isNumeric`, the parses, `trim`, `splitPart`, `toDecimal`, the ties and extremes, the checks. Then the legend-pure-only texts, `parsedDecimal`, `parsedJson`, the feature flags, the mid-calculation texts. Each built the P1/P2/P5 way and measured, then its row deleted. The fidelity fixes ride here: F04 `parseDecimal`, F05 SQLite, F09 service tests in legend-engine's edition, F10 channel B's rewrites. | C02, C08, C10, C11, C12a, C12b, C16c, C17, C18, C25 | `EditionTable`, `NamedRule`, `LiteEditionTable`, the edge's tables |
+| L5 | **Placement and database as planner facts** (P10, P2). The mark goes once L4 empties the table. | C16b, C16d, C19 | the door's placement switches, the `outsideStore` mark |
+| L6 | **Connection data** (P8). | C03 | `DatabaseSettingsForm` as a style kind |
+| L7 | **Formats to the doors' presenters.** Trace cell, graph keys, plan texts (to the harness), test-data printing, activities, routing, spans, error and store words, cell texts, writer hooks, `executeValues`, object-reference connection. | C05, C06, C07b, C12c, C12d, C13, C14, C15, C24, C29b, C34, C35, C38, C39 | the style's two-form kinds and facets |
+| L8 | **The harness behind one setting naming the door.** The engine-text assert arm, the run hook, the plan's compatibility extensions, the ledger recorder, the test audience, the corpus's configuration; the judge's choice loses its link to the style. | C09, C26 (link), C27, C28, C30, C31, C40, H01-H05 | `test.Audience`, the identity checks on styles, the four harness properties |
+| L9 | **`PlanStyle` deleted,** and the planner's `Edition` with its interim check. | C01, C16a | `PlanStyle`, `planner.Edition` |
+| L10 | **The matrix test:** every edition row in every edition, and a mixed case (a lite query calling a legend-engine library). Section 1's targets met; the census re-run from the code reads them. | all | - |
+
+The two product bugs the census found go in early as small fixes of their own:
+- F01: a legend-engine project's test whose assert prints always fails.
+- F02: legend-engine's door compiles models in lite's grammar.
+
+## 5. How each step runs
+
+Per `AGENTS.md`'s fast setup:
+- a fresh branch from `main`;
+- the focused test loop while building;
+- an independent audit of the diff;
+- a pull request, so CI runs on every operating system;
+- the database lanes and the heavy lanes;
+- the moved answers and guard pins brought to the user with their register rows;
+- nothing pushed to `main` without the user's word.
+
+Every step's report leads with section 1's numbers.
+
+## 6. Open questions for the user
+
+1. **`parseDecimal` on the corpus's DuckDB lane.** The corpus runs legend-engine's H2 tests on DuckDB against H2's
+   expected values. legend-engine's own DuckDB answer (`cast as decimal`, three places) differs, so being faithful
+   fails two tests there. `toDecimal` has the same open item (DIFFERENCES item 19).
+2. **Reproducing legend-engine's wrong answers.** Being faithful means lite now gives legend-engine's wrong
+   `parseDecimal` in PCT's legend-engine lanes ("both fail"), where before lite quietly fixed it. The rule says yes;
+   confirm.
+3. **P10's placement rule** and **mid-calculation texts as edition rows** (section 2, proposed).
+4. **The design doc's open questions:** grammar by edition (the census found the grammar level is input, read only at
+   the door, and not the same axis as the edition), and where a project will declare its edition beyond the stand-in.
+
+## 7. Overlaps
+
+- **Step 8 round 2** (`claude/step8-r2-*`) works on EXISTS, the same `existsJoin`/`whereZones` code L2 deletes. Let it
+  finish, or fold its result in, before L2.
+- **Open PRs #139 and #140** touch the lowering and the dialects; each step rebases over them.
+
+## 8. Where everything is
+
+- Branches:
+  - `claude/jolly-dirac-z7trsb`: the records;
+  - `claude/edition-proof-z7trsb`: P1-P10 and the parseDecimal spike, draft PR #147;
+  - `claude/edition-execvalues-z7trsb`: the presenter spike;
+  - `claude/edition-flip2-z7trsb`: the flip measurements.
+- Records:
+  - the census and its three scans: `one-edition-code-census-2026-12-02.md` and its folder;
+  - the proof: `one-edition-proof-2026-12-02.md`;
+  - the design: `one-edition-holistic-design-2026-12-02.md`;
+  - the doc-based census of 2026-12-01, superseded by the code census as the baseline:
+    `one-edition-census-2026-12-01.md`.
