@@ -27,57 +27,76 @@ public final class EditionRules {
     private EditionRules() {
     }
 
+    /** P3: the editions this build installs beyond lite's: the rows the compatibility edge contributes, found as a
+     *  service. Lite's edition is the core's own defaults and is never a provider's. */
+    private static final java.util.Map<Edition, EditionRows> INSTALLED = installed();
+
+    private static java.util.Map<Edition, EditionRows> installed() {
+        java.util.Map<Edition, EditionRows> m = new java.util.EnumMap<>(Edition.class);
+        for (EditionRows rows : java.util.ServiceLoader.load(EditionRows.class)) {
+            if (rows.edition() == Edition.LITE) {
+                throw new IllegalStateException("lite's edition is the core's own: no rows replace it");
+            }
+            if (m.put(rows.edition(), rows) != null) {
+                throw new IllegalStateException("two providers of the " + rows.edition() + " edition's rows");
+            }
+        }
+        return java.util.Collections.unmodifiableMap(m);
+    }
+
+    /** {@code edition}'s rows, refused by name where this build does not install that edition. */
+    private static EditionRows rows(Edition edition) {
+        EditionRows rows = INSTALLED.get(edition);
+        if (rows == null) {
+            throw new com.legend.error.NotImplementedException("the " + edition.name().toLowerCase(java.util.Locale.ROOT)
+                    + " edition is not installed in this build: its rows come with the compatibility edge");
+        }
+        return rows;
+    }
+
+    /** The rows of every edition this build installs beyond lite's (the planner's settling steps read them). */
+    public static java.util.Collection<EditionRows> installedRows() {
+        return INSTALLED.values();
+    }
+
     /**
      * A COMPARISON ACROSS TYPES (the one equality; the user's ruling of 2026-11-24, "Love it": strict typing is lite's
      * alone), as the type-checker answers it where it types one ({@link CrossTypeRule}): lite's own, a compile error
-     * ({@link LiteCrossTypeRule}); legend-pure's, the types' own answer ({@link PureCrossTypes}); legend-engine's, the
-     * comparison as written, which its database answers, in the query and in every body it reaches
-     * ({@link CrossTypeRule#AS_WRITTEN}: legend-engine sends a comparison to the database as written, so
-     * {@code 1 == 1.0} is the database's {@code 1 = 1.0}, true, and an enumeration column against a String compares the
-     * column's stored value, the lowering's {@code EqEnum}; until E-2 the edge's EngineComparisons, a setting that
-     * answered exactly as this one).
+     * ({@link LiteCrossTypeRule}); another edition's, its rows'.
      */
     public static CrossTypeRule crossTypes(Edition edition) {
         return switch (edition) {
             case LITE -> LiteCrossTypeRule.INSTANCE;
-            case PURE -> PureCrossTypes.RULE;
-            case ENGINE -> CrossTypeRule.AS_WRITTEN;
+            case PURE, ENGINE -> rows(edition).crossTypes();
         };
     }
 
-    /**
-     * SPIKE (2026-12-01): THE FUNCTION A CALL IS IN ITS EDITION, for a function whose meaning differs by edition and is
-     * no comparison: null for the call's own; in legend-engine's, its own function where it has one -- each meaning
-     * "the database's function inside a store query, Pure's outside one" (the user, 2026-12-01: "the 'engine' edition is
-     * ONE edition that means engine answers from database and pure answers outside"), the inside or outside read where
-     * the call is lowered, from the planner's mark.
-     */
+    /** THE FUNCTION A CALL IS IN ITS EDITION, for a function whose meaning differs by edition and is no comparison: null
+     *  for the call's own; another edition's, its rows'. */
     public static @Nullable FunctionId calledFunction(Edition edition, FunctionId called) {
         return switch (edition) {
-            case LITE, PURE -> null;
-            case ENGINE -> ENGINES.get(called);
+            case LITE -> null;
+            case PURE, ENGINE -> rows(edition).calledFunctions().get(called);
         };
     }
 
-    private static final java.util.Map<FunctionId, FunctionId> PURES_OWN = pursOwn();
-
-    private static java.util.Map<FunctionId, FunctionId> pursOwn() {
-        java.util.Map<FunctionId, FunctionId> m = new java.util.HashMap<>();
-        ENGINES.forEach((pure, engine) -> m.put(engine, pure));
-        return java.util.Map.copyOf(m);
-    }
-
-    /**
-     * SPIKE 3 (2026-12-01): A CAST THAT CAN NEVER SUCCEED (two concrete primitives of different kind families, neither
-     * a conversion the product's contract makes: text to or from a number or a date), as its edition means it: in
-     * lite's and legend-pure's, the cast, which raises; in legend-engine's, its own function (a no-op inside a store
-     * query, the raise outside one). A fact of the two types, decided where they are known: here.
-     */
+    /** A CAST THAT CAN NEVER SUCCEED (two concrete primitives of different kind families, neither a conversion the
+     *  product's contract makes), as its edition means it: lite's, the cast, which raises; another edition's, the
+     *  core's cast-as-the-database where its rows say so. A fact of the two types, decided where they are known. */
     public static boolean castIsItsOwnFunction(Edition edition, com.legend.compiler.element.type.Type source,
             com.legend.compiler.element.type.Type target) {
         return switch (edition) {
-            case LITE, PURE -> false;
-            case ENGINE -> neverSucceeds(source, target);
+            case LITE -> false;
+            case PURE, ENGINE -> rows(edition).impossibleCastIsTheDatabases() && neverSucceeds(source, target);
+        };
+    }
+
+    /** THE FUNCTION A COMPARISON IS (step 6B's slice 7, 2026-11-28), for a call of one of lite's comparison families
+     *  ({@code lites}): null for lite's own, the call kept; another edition's, its rows'. */
+    public static @Nullable FunctionId comparisonFunction(Edition edition, FunctionId lites) {
+        return switch (edition) {
+            case LITE -> null;
+            case PURE, ENGINE -> rows(edition).comparisonFunction(lites);
         };
     }
 
@@ -102,44 +121,22 @@ public final class EditionRules {
         return t instanceof com.legend.compiler.element.type.Type.Primitive p ? p.family() : null;
     }
 
-    /** P1: the function the cast-as-the-database stands for outside a store query: Pure's cast, a node of its own. */
+    /** The function the cast-as-the-database stands for outside a store query: Pure's cast, a node of its own. */
     public static final FunctionId CAST = FunctionId.of(com.legend.builtin.Pure.CAST__ANY_m__T_1);
 
-    /** P1: Pure's own function for one that means "as the database" (the function it stands for, where legend-engine's
-     *  own Java runs it, outside any store query); null for any other function. */
+    /** Pure's own function for one of the core's "as the database" functions (the function it stands for where the
+     *  code runs outside any store query); null for any other function. Read off every installed edition's rows. */
     public static @Nullable FunctionId puresOwn(FunctionId asTheDatabase) {
         if (com.legend.builtin.Pure.AT_LEGEND_LITE_CAST_AS_THE_DATABASE.contains(asTheDatabase)) {
             return CAST;
         }
-        return PURES_OWN.get(asTheDatabase);
-    }
-
-    /** legend-engine's own functions, by the function each stands for. */
-    private static final java.util.Map<FunctionId, FunctionId> ENGINES = java.util.Map.of(
-            FunctionId.of(com.legend.builtin.Pure.SUBSTRING__STRING_1__INTEGER_1),
-            FunctionId.of(com.legend.builtin.Pure.SUBSTRING_AS_THE_DATABASE__STRING_1__INTEGER_1),
-            FunctionId.of(com.legend.builtin.Pure.SUBSTRING__STRING_1__INTEGER_1__INTEGER_1),
-            FunctionId.of(com.legend.builtin.Pure.SUBSTRING_AS_THE_DATABASE__STRING_1__INTEGER_1__INTEGER_1),
-            // SPIKE 4: a function legend-engine writes as the database's own on some databases only
-            FunctionId.of(com.legend.builtin.Pure.TRIM__STRING_1),
-            FunctionId.of(com.legend.builtin.Pure.TRIM_AS_THE_DATABASE__STRING_1),
-            // SPIKE 2: a check legend-engine writes none for inside a store query
-            FunctionId.of(com.legend.builtin.Pure.DIVIDE__NUMBER_1__NUMBER_1),
-            FunctionId.of(com.legend.builtin.Pure.DIVIDE_AS_THE_DATABASE__NUMBER_1__NUMBER_1),
-            FunctionId.of(com.legend.builtin.Pure.DIVIDE__DECIMAL_1__DECIMAL_1__INTEGER_1),
-            FunctionId.of(com.legend.builtin.Pure.DIVIDE_AS_THE_DATABASE__DECIMAL_1__DECIMAL_1__INTEGER_1));
-
-    /**
-     * THE FUNCTION A COMPARISON IS (step 6B's slice 7, 2026-11-28: a compatibility door's comparison is a function of
-     * its own, {@code builtin.Comparisons}), for a call of one of lite's comparison families ({@code lites}): null for
-     * lite's own, the call kept; legend-pure's by each side's written form ({@code ...AsWritten}); legend-engine's the
-     * same, its equality's empty side answered by where the call runs ({@code ...AsWrittenInPlace}).
-     */
-    public static @Nullable FunctionId comparisonFunction(Edition edition, FunctionId lites) {
-        return switch (edition) {
-            case LITE -> null;
-            case PURE -> com.legend.builtin.Comparisons.asWritten(lites);
-            case ENGINE -> com.legend.builtin.Comparisons.asWrittenInPlace(lites);
-        };
+        for (EditionRows rows : INSTALLED.values()) {
+            for (var e : rows.calledFunctions().entrySet()) {
+                if (e.getValue().equals(asTheDatabase)) {
+                    return e.getKey();
+                }
+            }
+        }
+        return null;
     }
 }

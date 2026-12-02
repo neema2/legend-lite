@@ -58,22 +58,22 @@ public final class TypedQuery {
      *  yet; a door asks for it where it types the query, before anything reads the body. Refused for a query whose body
      *  was rewritten ({@link #withBody}): the rewrite would be lost. */
     public TypedQuery inEdition(com.legend.compiler.spec.edition.Edition edition) {
-        return retyped(new SpecCompiler(ctx, edition));
+        return retyped(() -> new SpecCompiler(ctx, edition));
     }
 
     /** This query typed for a reading that is no compile check ({@code SpecCompiler.unchecked}): lite's comparison
      *  functions, and no comparison across types checked -- for a measurement that plans a compatibility door's code in
      *  the product's style. */
     public TypedQuery unchecked() {
-        return retyped(SpecCompiler.unchecked(ctx));
+        return retyped(() -> SpecCompiler.unchecked(ctx));
     }
 
-    private TypedQuery retyped(SpecCompiler with) {
+    private TypedQuery retyped(java.util.function.Supplier<SpecCompiler> with) {
         if (bodyRewritten) {
             throw new IllegalStateException("a query whose body was rewritten is not typed again in another edition:"
                     + " the door sets it where it types the query");
         }
-        return new TypedQuery(ctx, resolved, with, options, false);
+        return new TypedQuery(ctx, resolved, with.get(), options, false);
     }
 
     /** This query planned under lite's own planning options ({@link com.legend.platform.PlanOption}: each off unless

@@ -24,6 +24,8 @@ EDGE_TEST_SRCS = [
     # the one-edition program's E-1 (2026-12-01): every read of the edition after the type-checker, counted; it reads
     # the style's kinds off the edge's PlanStyleFacets, so it compiles here
     "src/test/java/com/legend/EditionReadsLedgerTest.java",
+    # P3 (the one-edition program's proof, 2026-12-02): legend-pure's and legend-engine's editions as the edge's rows
+    "src/test/java/com/legend/edge/EditionRowsTest.java",
     # the edge's package a boundary: no dotless prefix check, no edge class in a product jar (the GUARD stream, C.14)
     "src/test/java/com/legend/EdgePackageBoundaryTest.java",
     # the planted product class and edge caller of EdgeOnlyMembersTest (compatibility's system guards since step 9's S6,
