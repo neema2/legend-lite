@@ -55,11 +55,16 @@ slice 7 ("twins").
    marked (`LetSharingTest.aSharedRelationThatBindsAParameter`, `SharedRelationsInPlaceTest`'s two). The fix keeps
    the principle: the planner marks a call only when the call's own function reads the mark (legend-engine's), so
    lite's and legend-pure's code never carries it.
-5. **Twins cost more as more passes recognise a function.** Each pass that recognises the original by its name must
-   learn its twin, as every comparison twin is mapped back today (`Comparisons.lites`). Counted: collection `sort` in
-   4 passes (held values, lambda binding, the door's plain sort after a print, lineage), `toOne` in about 19 files,
-   `divide` in about 24. And the count: the tie rules alone are 31 overloads (3 of `sort`, 28 of `min`, `max`,
-   `greatest`, `least`); the whole table and the checks, an estimated 60 to 85 hidden functions.
+5. **What twins cost, counted properly** (corrected 2026-12-02, the user: "Why are there 24 places that name divide";
+   the first count matched the SQL division operator `SqlFn.DIVIDE`, the translators that WRITE a Pure call from
+   SQL, IQ, Cypher and TS, the grammar's `/`, and the relational mapping language's own functions -- none of which
+   recognise Pure's function, and none of which an edition touches). The passes that recognise Pure's function by its
+   id or name, which a twin must be taught: `divide` 2 (its lowering rule, lineage's list of arithmetic); `substring`
+   2 (its lowering rule and its flagged rule); `sort` 5 (held values, lambda binding, the door's plain sort after a
+   print, two lineage lists); `toOne` about 9 (the type-checker's folds, the resolver, the lowering's coercions,
+   lineage, the door's print), though legend-engine's `toOne` differs only for a value that is always empty. The
+   count of twins stands: the tie rules alone are 31 overloads (3 of `sort`, 28 of `min`, `max`, `greatest`,
+   `least`); the whole table and the checks, an estimated 60 to 85 hidden functions, each declared once.
 
 ## The choice this leaves (for the user)
 
@@ -67,13 +72,15 @@ The spikes prove the design; they also show two ways to carry "which meaning thi
 lowering.
 
 - **(a) Twins** (what the spikes built, and how the comparisons work since slice 7): a hidden function per meaning. The
-  typed tree says plainly which function a call is. Cost: 60 to 85 hidden functions, and every pass that recognises a
-  function by name learns its twins.
+  typed tree says plainly which function a call is, and it is the one mechanism the comparisons already use. Cost:
+  60 to 85 hidden functions, which can be declared from one table (the function, its twin, the meaning), and the 2 to
+  9 passes per function that recognise it learn its twin.
 - **(b) The chosen rule on the call:** the call keeps its own function; the type-checker attaches the rule it means
   from the lowering's existing closed list (`NamedRule`: "the database's SUBSTRING inside a store query", "ties as
   written", "no check inside a store query"), chosen from the edition's row. No new functions, no pass learns
-  anything new, the rules the lowering has today are reused, and it is per call, so mixed editions work. Cost: one
-  more field every pass that rebuilds a call must copy, as the mark already is (and guarded the same way), and the
-  field's readers listed and guarded.
+  anything new, the rules the lowering has today are reused, and it is per call, so mixed editions work. Cost: the
+  rule rides in the call's field beside the mark (the 22 places that already copy the mark, and its guard,
+  `NativeCallStampGuardTest`, carry both), its readers listed and guarded; and the comparisons stay twins unless they
+  move too, so two mechanisms until they do.
 
 Either way the edition is read in one place, the type-checker, and everything after it reads a meaning and facts.
