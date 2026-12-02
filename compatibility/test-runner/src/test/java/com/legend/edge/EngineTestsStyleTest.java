@@ -58,6 +58,14 @@ class EngineTestsStyleTest {
     private static final String RAISE = "LG#";
 
     /** {@code body}'s plan under {@code style}, as text: the body admitted as legend-engine's runners read it. */
+    /** A test plan's run, its body's equality fact left out: each door's code compares by its own edition's equality
+     *  function, which the plan names and the host judge implements (P7, reworked in the one-edition program's L3,
+     *  2026-12-02) -- legend-pure's {@code equalAsWritten}, legend-engine's {@code equalAsWrittenInPlace}; what is
+     *  compared here is what the plan runs. */
+    private static String run(String plan) {
+        return plan.replaceFirst("\"equality\":\"[^\"]*\"", "\"equality\":\"\"");
+    }
+
     private static String planned(String body, PlanStyle style) {
         // (admitted as the style's own door admits a body: legend-pure's tests' reading under legend-pure's style,
         // legend-engine's runners' under legend-engine's tests' -- one typed under one door's setting and planned in
@@ -84,7 +92,11 @@ class EngineTestsStyleTest {
     @DisplayName("the same call in the test's own code, over a frame's rows, is Pure's: the plan is lite's edition's")
     void theTestsOwnCodeIsPures() {
         String body = "{| let r = " + executed(NAMES) + ";\n$r.values->filter(x|$x.name->substring(1, 3) == 'cm');}";
-        assertEquals(planned(body, PureText.UPSTREAM), planned(body, PureText.ENGINE_TESTS));
+        assertEquals(run(planned(body, PureText.UPSTREAM)), run(planned(body, PureText.ENGINE_TESTS)));
+        // the one difference: the equality function each door's code compares by, named in the plan for the host judge
+        assertTrue(planned(body, PureText.UPSTREAM).contains("\"equality\":\"meta::legend::lite::equalAsWritten_"));
+        assertTrue(planned(body, PureText.ENGINE_TESTS).contains(
+                "\"equality\":\"meta::legend::lite::equalAsWrittenInPlace_"));
     }
 
     @Test
@@ -105,7 +117,7 @@ class EngineTestsStyleTest {
         String body = "{| let r = meta::pure::router::execute(|let cut = 'Acme'->substring(1, 3);"
                 + " x::Firm.all()->filter(f|$f.name == $cut)->project([f|$f.name], ['name']);, x::M,"
                 + " x::RT.runtimeValue, []);\n$r.values->filter(x|$x.name == 'Acme');}";
-        assertEquals(planned(body, PureText.UPSTREAM), planned(body, PureText.ENGINE_TESTS));
+        assertEquals(run(planned(body, PureText.UPSTREAM)), run(planned(body, PureText.ENGINE_TESTS)));
     }
 
     @Test
@@ -114,7 +126,7 @@ class EngineTestsStyleTest {
         String body = "{| let cut = 'Acme'->substring(1, 3);\nlet r = " + executed("x::Firm.all()"
                 + "->filter(f|$f.name == $cut)->project([f|$f.name], ['name'])") + ";\n"
                 + "$r.values->filter(x|$x.name == 'Acme');}";
-        assertEquals(planned(body, PureText.UPSTREAM), planned(body, PureText.ENGINE_TESTS));
+        assertEquals(run(planned(body, PureText.UPSTREAM)), run(planned(body, PureText.ENGINE_TESTS)));
     }
 
     /** {@code assert(a == b)} over two lists one of which has no defined order is read as the any-order assert of

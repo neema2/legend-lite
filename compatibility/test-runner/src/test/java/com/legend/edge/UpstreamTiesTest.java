@@ -325,6 +325,14 @@ class UpstreamTiesTest {
      *  (legend-engine's runners' reading, legend-pure's tests', or the product's own where the style's edition is
      *  the product's: a body typed under one door's setting and planned in another's style is refused since step
      *  6B's slice 7). */
+    /** A test plan's run, its body's equality fact left out: each door's code compares by its own edition's equality
+     *  function, which the plan names and the host judge implements (P7, reworked in the one-edition program's L3,
+     *  2026-12-02) -- legend-pure's {@code equalAsWritten}, legend-engine's {@code equalAsWrittenInPlace}; what is
+     *  compared here is what the plan runs. */
+    private static String run(String plan) {
+        return plan.replaceFirst("\"equality\":\"[^\"]*\"", "\"equality\":\"\"");
+    }
+
     private static String planned(String body, PlanStyle style) {
         TypedQuery given = Compiler.query(CONTEXT, body);
         TypedQuery typed = switch (com.legend.testing.Lean.editionOf(style)) {
@@ -342,7 +350,7 @@ class UpstreamTiesTest {
             + " query, keeps upstream's ties, as legend-pure's door does")
     void theCorpussOwnCodeKeepsUpstreamsTies() {
         for (String body : List.of("{|[3.0, 3, 1]->sort();}", "{|[3.0, 3]->max();}", "{|max(3, 3.0);}")) {
-            assertEquals(planned(body, PureText.UPSTREAM), planned(body, PureText.ENGINE_TESTS), body);
+            assertEquals(run(planned(body, PureText.UPSTREAM)), run(planned(body, PureText.ENGINE_TESTS)), body);
             assertNotEquals(planned(body, withNoRow(PureText.ENGINE_TESTS)), planned(body, PureText.ENGINE_TESTS),
                     body + ": the row applies to the test's own code");
         }
