@@ -29,6 +29,8 @@ EDGE_TEST_SRCS = [
     # kinds off the edge's PlanStyleFacets, so it compiles here) and the door's inputs' closed registry
     "src/test/java/com/legend/OneEditionFinishLineTest.java",
     "src/test/java/com/legend/DoorInputsRegistryTest.java",
+    # P3 (the one-edition program's proof, 2026-12-02): legend-pure's and legend-engine's editions as the edge's rows
+    "src/test/java/com/legend/edge/EditionRowsTest.java",
     # the edge's package a boundary: no dotless prefix check, no edge class in a product jar (the GUARD stream, C.14)
     "src/test/java/com/legend/EdgePackageBoundaryTest.java",
     # the planted product class and edge caller of EdgeOnlyMembersTest (compatibility's system guards since step 9's S6,

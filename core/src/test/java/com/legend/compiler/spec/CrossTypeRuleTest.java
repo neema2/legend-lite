@@ -173,13 +173,17 @@ class CrossTypeRuleTest {
     }
 
     @Test
-    @DisplayName("a model's compile check is its door's: lite's refuses a comparison across types in a body; a door"
-            + " whose audience sends it as written does not")
+    @DisplayName("a model's compile check is its edition's: lite's refuses a comparison across types in a body; an"
+            + " edition the build does not install is refused by name (P3, 2026-12-02: the compatibility edge's rows;"
+            + " its own check is the edge's EditionRowsTest)")
     void theCompileCheckIsTheDoors() {
         assertTrue(Compiler.compileErrors(MODEL).stream().anyMatch(m -> m.contains("> compares Integer with Float")),
                 Compiler.compileErrors(MODEL).toString());
-        assertEquals(List.of(), Compiler.compileErrors(MODEL, e -> String.valueOf(e.getMessage()),
-                com.legend.compiler.spec.edition.Edition.ENGINE));
+        var refused = assertThrows(com.legend.error.NotImplementedException.class,
+                () -> Compiler.compileErrors(MODEL, e -> String.valueOf(e.getMessage()),
+                        com.legend.compiler.spec.edition.Edition.ENGINE));
+        assertTrue(refused.getMessage().contains("the engine edition is not installed in this build"),
+                refused.getMessage());
     }
 
     @Test

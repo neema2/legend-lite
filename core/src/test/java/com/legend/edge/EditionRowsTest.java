@@ -1,0 +1,71 @@
+// Copyright 2026 Legend Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package com.legend.edge;
+
+import com.legend.Compiler;
+import com.legend.builtin.Pure;
+import com.legend.compiler.spec.edition.Edition;
+import com.legend.compiler.spec.edition.EditionRows;
+import com.legend.compiler.spec.edition.EditionRules;
+import com.legend.model.FunctionId;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * P3 (the one-edition program's proof, 2026-12-02): LEGEND-PURE'S AND LEGEND-ENGINE'S EDITIONS ARE ROWS THE EDGE
+ * CONTRIBUTES. The core holds lite's edition alone; with the edge on the class path the core finds the other two as a
+ * service, and each row names one of the core's functions.
+ */
+class EditionRowsTest {
+
+    private static final String MODEL = """
+            function x::loose(a: Integer[1]): Boolean[1] { $a == 1.0 }
+            """;
+
+    @Test
+    @DisplayName("with the edge on the class path, the core finds legend-pure's and legend-engine's rows, one each")
+    void theEdgeInstallsTwoEditions() {
+        Map<Edition, String> found = EditionRules.installedRows().stream()
+                .collect(Collectors.toMap(EditionRows::edition, r -> r.getClass().getSimpleName()));
+        assertEquals(Map.of(Edition.PURE, "PureEditionRows", Edition.ENGINE, "EngineEditionRows"), found);
+    }
+
+    @Test
+    @DisplayName("a model's compile check is its edition's: lite's refuses a comparison across types in a body;"
+            + " legend-engine's sends it as written (CrossTypeRuleTest's half that needs the edge)")
+    void theCompileCheckIsTheEditions() {
+        assertTrue(Compiler.compileErrors(MODEL).stream().anyMatch(m -> m.contains("compares Integer with Float")),
+                Compiler.compileErrors(MODEL).toString());
+        assertEquals(List.of(), Compiler.compileErrors(MODEL, e -> String.valueOf(e.getMessage()), Edition.ENGINE));
+    }
+
+    @Test
+    @DisplayName("every \\"as the database\\" function legend-engine's rows name has Pure's own function to stand for"
+            + " outside a store query")
+    void everyAsTheDatabaseFunctionHasPuresOwn() {
+        for (var e : new EngineEditionRows().calledFunctions().entrySet()) {
+            assertEquals(e.getKey(), EditionRules.puresOwn(e.getValue()), e.getValue().qualified());
+        }
+        assertEquals(EditionRules.CAST, EditionRules.puresOwn(Pure.AT_LEGEND_LITE_CAST_AS_THE_DATABASE.get(0)));
+        assertEquals(null, EditionRules.puresOwn(FunctionId.of(Pure.TRIM__STRING_1)));
+    }
+
+    @Test
+    @DisplayName("every database row settles a function the edition's calls name, into one of the core's functions")
+    void everyDatabaseRowSettlesANamedFunction() {
+        var rows = new EngineEditionRows();
+        for (var e : rows.databaseRows().entrySet()) {
+            assertTrue(rows.calledFunctions().containsValue(e.getKey()), e.getKey().qualified());
+            assertTrue(Pure.COMPILER_OWN_IDS.containsKey(e.getValue().databases().qualified()),
+                    e.getValue().databases().qualified());
+        }
+    }
+}

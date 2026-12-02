@@ -4,7 +4,6 @@
 package com.legend.compiler.spec.edition;
 
 import com.legend.base.Nullable;
-import com.legend.builtin.Pure;
 import com.legend.compiler.element.ModelContext;
 import com.legend.compiler.spec.typed.TypedNativeCall;
 import com.legend.compiler.spec.typed.TypedSpec;
@@ -13,7 +12,6 @@ import com.legend.model.ConnectionDefinition.DatabaseType;
 import com.legend.model.FunctionId;
 
 import java.util.Map;
-import java.util.Set;
 
 /**
  * P2 (the one-edition program's proof, 2026-12-02; docs/records/edition-homework/one-edition-holistic-design-2026-12-02.md):
@@ -29,24 +27,16 @@ public final class OfTheDatabase {
     private OfTheDatabase() {
     }
 
-    private enum Elsewhere { PURES, REFUSED }
+    /** Every installed edition's database rows, by the "as the database" function. */
+    private static final Map<FunctionId, EditionRows.DatabaseRow> WHERE = where();
 
-    private record Where(Set<DatabaseType> on, Elsewhere elsewhere, FunctionId databases, FunctionId pures,
-            String named) {
+    private static Map<FunctionId, EditionRows.DatabaseRow> where() {
+        Map<FunctionId, EditionRows.DatabaseRow> m = new java.util.HashMap<>();
+        for (EditionRows rows : EditionRules.installedRows()) {
+            m.putAll(rows.databaseRows());
+        }
+        return Map.copyOf(m);
     }
-
-    private static final Set<DatabaseType> CHECKED = Set.of(DatabaseType.H2, DatabaseType.DuckDB);
-    private static final Set<DatabaseType> ENGINE_DATABASES = Set.of(DatabaseType.H2, DatabaseType.DuckDB,
-            DatabaseType.Postgres, DatabaseType.Trino, DatabaseType.Snowflake, DatabaseType.ClickHouse,
-            DatabaseType.Databricks, DatabaseType.BigQuery);
-
-    private static final Map<FunctionId, Where> WHERE = Map.of(
-            Pure.AT_LEGEND_LITE_SUBSTRING_AS_THE_DATABASE.get(0), new Where(CHECKED, Elsewhere.REFUSED,
-                    Pure.AT_LEGEND_LITE_SUBSTRING_OF_THE_DATABASE.get(0), Pure.AT_STRING_SUBSTRING.get(0), "substring/2"),
-            Pure.AT_LEGEND_LITE_SUBSTRING_AS_THE_DATABASE.get(1), new Where(CHECKED, Elsewhere.REFUSED,
-                    Pure.AT_LEGEND_LITE_SUBSTRING_OF_THE_DATABASE.get(1), Pure.AT_STRING_SUBSTRING.get(1), "substring/3"),
-            Pure.AT_LEGEND_LITE_TRIM_AS_THE_DATABASE.get(0), new Where(ENGINE_DATABASES, Elsewhere.PURES,
-                    Pure.AT_LEGEND_LITE_TRIM_OF_THE_DATABASE.get(0), Pure.AT_STRING_TRIM.get(0), "trim/1"));
 
     /** {@code n} with each function whose answer depends on the database settled for {@code database} (null: no single
      *  database). {@code corrected}: legend-engine's corrected-substring flag is on, as a refusal names the call. */
@@ -55,14 +45,14 @@ public final class OfTheDatabase {
         if (!(kids instanceof TypedNativeCall c)) {
             return kids;
         }
-        Where w = WHERE.get(c.callee().id());
+        EditionRows.DatabaseRow w = WHERE.get(c.callee().id());
         if (w == null) {
             return kids;
         }
         if (database != null && w.on().contains(database)) {
             return as(c, w.databases(), ctx);
         }
-        if (w.elsewhere() == Elsewhere.PURES) {
+        if (w.pures() != null) {
             return as(c, w.pures(), ctx);
         }
         String named = corrected ? w.named().replace("/", "(corrected)/") : w.named();
