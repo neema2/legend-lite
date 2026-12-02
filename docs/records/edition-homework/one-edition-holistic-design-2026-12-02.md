@@ -6,6 +6,11 @@ we can iterate on together"). The evidence behind it: `one-edition-census-2026-1
 and E-2) and `one-edition-spikes-2026-12-01.md` (the spikes). The questions raised on it and the amendments proposed are
 at the end, under "Discussion"; the body above them changes only as amendments are agreed.*
 
+*Revision 2 (2026-12-02, the user: "Yes let's update the doc first, and then do as many spikes as necessary to prove out
+the whole thesis end to end holistically"): D1's and D2's amendments are in the body (where legend-engine runs code is
+decided by the inliner and the store resolver, and settled into plain functions, not carried as a mark), and a new
+section, "Proving it", lays out the spikes.*
+
 ## What we want
 
 1. **One way to pick.** A piece of code has an edition (`lite`, `pure` or `engine`), and that one value decides what the code means. Nothing else carries that choice.
@@ -29,8 +34,8 @@ Today's spikes show why: the differences aren't one kind of thing. They are seve
 |---|---|---|---|
 | **The language accepted** | lite's extensions, platform-only syntax | the front end, by the code's edition | it's a property of the code |
 | **What code means** | `1 == 1.0`, `substring`'s indexes, a check legend-engine leaves out, tie order | the type-checker, from the code's edition: each call gets an explicit meaning | it sees every body and mapping as it types them; meaning is per code |
-| **Where legend-engine runs code** | a `let` on the host, a test's own code around `execute()` | the planner, as a fact, marked only on calls whose meaning reads it | only the planner sees the `let`s and `execute()` boundaries |
-| **Which database a statement runs on** | legend-engine's `trim` is the database's on some databases | the planner, per statement, handed to the lowering as a fact | only the planner knows the runtime |
+| **Where legend-engine runs code** | a `let` on the host, a test's own code around `execute()`, a model-to-model transform under a graph fetch | the inliner for the query's own code, the store resolver for mapping code: each settles legend-engine's "depends where it runs" function into a plain one, SQL's own inside a store query and Pure's outside | only the inliner sees the `let`s and `execute()` boundaries; only the resolver knows how mappings compose |
+| **Which database a statement runs on** | legend-engine's `trim` is the database's on some databases | the planner, per statement, once the runtime is decided: a function that depends on the database settled into a plain one, or refused by name | only the planner knows the runtime |
 | **How an answer is written for an audience** | result envelopes, a Float printed at the end, error words, graph-key spelling | the door's presenters | format follows the door, not the code |
 | **The connection an audience uses** | H2's `MODE=LEGACY` | the door, as connection data | it describes a database, not a program |
 | **SQL shape only, same answer** | EXISTS as a join, WHERE order | nowhere: one shape for everyone | not a difference at all (your 11-19 rule); the EXISTS measurement confirms it |
@@ -43,7 +48,7 @@ Today's 21 mechanisms each mix several of these kinds. That mixing is why they m
 
 1. **The door** reads the request in its audience's format. It supplies the default edition for undeclared code, and the connection description. A compatibility test door may also reshape upstream's test idioms, such as stripping a print at the end.
 2. **The front end** parses the code with the grammar its edition allows. It then types each piece of code in its own edition, so every call leaves with an explicit meaning.
-3. **The planner, resolver and lowering** read only facts (where a call runs, which database, a column's real type, a comparison's position), together with the meaning each call carries. Nothing here asks who is asking.
+3. **The planner and the store resolver** settle each "depends where it runs" or "depends on the database" function into a plain one as soon as they know where it runs and on which database. From then on the lowering sees only plain functions and facts of its own (a column's real type, a comparison's position). Nothing here asks who is asking.
 4. **The dialect, execution and result writer** produce the product's typed answer, the same for every edition.
 5. **The door's presenter** writes that answer the way its audience expects.
 
@@ -54,11 +59,11 @@ This is the piece we haven't discussed, and I think it matters most.
 - **The core owns the mechanism:**
   - the edition value;
   - the type-checker's hook;
-  - the facts;
-  - a closed list of meanings, each named by what it does, like `NamedRule` today ("SQL's SUBSTRING as given", "no check inside a store query", "ties as written").
+  - the two settling steps (where it runs, which database);
+  - a closed list of plain functions, each named by what it does ("SQL's SUBSTRING" `sqlSubstring`, "a division with no zero check", "a sort that keeps ties as written"), and the short-lived "depends where it runs" functions the type-checker writes for the planner to settle.
 
-  Some neutral functions of that kind already exist: `sqlSubstring`, `sqlPosition` and `sqlTrim`, which the SQL islands use.
-- **The edge contributes the `pure` and `engine` editions as data:** for each function, which named meaning applies, and for `engine`, on which databases. The core loads the editions it finds, much as the server already finds legend-engine's door.
+  Some plain functions of that kind already exist: `sqlSubstring`, `sqlPosition` and `sqlTrim`, which the SQL islands use.
+- **The edge contributes the `pure` and `engine` editions as data:** for each function, which of the core's functions it becomes, and for `engine`, on which databases. The core loads the editions it finds, much as the server already finds legend-engine's door.
 - **Lite's own edition** is just the core's defaults.
 
 That keeps the dependency pointing one way (G5). A product build without the edge simply has only `lite`. It also puts the whole description of an edition in one table per edition, which is the "one place to change behaviour" you asked for.
@@ -66,7 +71,7 @@ That keeps the dependency pointing one way (G5). A product build without the edg
 ## How you pick, and how you change behaviour
 
 - **Pick:** the project declares its edition. Until projects do, the door that admits the code supplies it.
-- **Change what an edition means:** edit that edition's row (a function, a named meaning, the databases) and add its register row. A genuinely new kind of meaning is a new named rule in the core, named by what it does.
+- **Change what an edition means:** edit that edition's row (a function, the core function it becomes, the databases) and add its register row. A genuinely new kind of meaning is a new plain function in the core, named by what it does.
 - **Change how answers look to an audience:** that door's presenter.
 - **Nothing else.** The guard counts every read outside these homes.
 
@@ -90,8 +95,8 @@ The second is exactly what deleting the plan style and the edition table achieve
 |---|---|
 | The comparison setting (now the one value) | the edition; its rows move to the edge's edition data |
 | The planner's `Edition` (5 variants) | deleted: its placement questions become a fact, its table becomes meaning |
-| The edition table and its 20 named rules | the named rules stay, as the core's list of meanings; the selection moves to the type-checker |
-| The "where it runs" mark | a fact, marked only where read |
+| The edition table and its 20 named rules | the selection moves to the type-checker (the editions' rows); each named rule becomes a plain function named by what it does, settled by the planner where it depends on where the code runs or on the database |
+| The "where it runs" mark | deleted: the inliner and the store resolver settle placement into plain functions |
 | `PlanStyle` | split by kind: formats to presenters, H2 settings to connection data, SQL-shape forms deleted, plan-text hooks to the harness, meaning parts to the editions; then deleted |
 | Feature flags | inputs to `engine`'s rows, refused in lite; the plan-text one goes to the presenter |
 | `GrammarLevel` | chosen by the code's edition (open question) |
@@ -101,7 +106,7 @@ The second is exactly what deleting the plan style and the edition table achieve
 
 ## What this settles, and what it leaves open
 
-- **It reframes A versus B.** If an edition is data naming the core's meanings, the natural carrier is "this call's named meaning", which is B. Twins (A) would have the edge declaring functions in the core's catalog. So with this framing I'd go back to B, and eventually move the comparisons onto it too, so there's one mechanism. Last time I leaned A because the comparisons are twins today. The framing matters more than that precedent. I'd rather we agree the framing first and let the carrier follow from it.
+- **It settles A versus B (D2): functions throughout.** The type-checker writes a function; where that function depends on where it runs or on the database, the planner settles it into a plain function. The lasting functions are plain and neutral, named by what they do; the edge's rows name them. A rule carried on the call (B) is not needed. The comparisons, twins since step 6B, move onto the same mechanism, so there is one.
 - **Questions for you:**
   1. Should the `pure` and `engine` editions be data the edge contributes (my recommendation), or code in the core's edition package (what AGENTS.md says today)?
   2. Should the edition also decide the grammar a piece of code is parsed with?
@@ -111,13 +116,38 @@ The second is exactly what deleting the plan style and the edition table achieve
 ## Order of work
 
 1. Agree this design.
-2. **The meaning home:** the carrier, the editions as data, and the two facts (where it runs, which database). Move the table's rows family by family, then delete the edition table.
+2. **The meaning home:** the editions as data, the type-checker's functions, and the two settling steps (where it runs, which database). Move the table's rows family by family, then delete the edition table and the mark.
 3. **The other homes:** formats to presenters, connection data, SQL shapes, flags, harness-only text, grammar. Then delete `PlanStyle`.
 4. **Tests:** door + edition + judge.
 5. **Mixing:** per-project editions.
 6. **The guards.**
 
 E-1 and E-2 already fit this design; the steps after them get reorganised by home.
+
+## Proving it: the spikes
+
+Each part of the design that has not been run yet gets a spike: real code on a throwaway branch, measured by the real
+suites against `main` (PCT at legend-pure's door; PCT's legend-engine lane on DuckDB and H2; the relational corpus on
+DuckDB and H2; the core's, the edge's, the test runner's and compatibility's tests; the SQL-size pins), plus a test of its
+own that shows the new behaviour. The spikes build on one another, so the last is the whole design end to end. Done when
+they run together on one branch with every suite's answers unchanged, each answer that moves listed with its reason, and
+nothing after the type-checker reading who is asking for the functions they cover.
+
+| # | What it proves | Built on |
+|---|---|---|
+| P1 | **Where it runs, settled into plain functions.** legend-engine's `substring`, `divide` and impossible cast settled by the inliner (a query's `let`, a test's own code) and by the store resolver (a model-to-model transform under a graph fetch, a checked graph fetch's constraint) into plain functions: `sqlSubstring` or `substring`, an unchecked division or `divide`, the value itself or `cast`. The lowering reads no mark | today's spikes 1 to 3 |
+| P2 | **Which database, settled by a planner step.** legend-engine's `trim` becomes `sqlTrim` on the databases recorded and `trim` elsewhere; `substring` on a database never checked is refused by name, its refusal naming the user's call | spike 4 |
+| P3 | **The editions as data the edge contributes.** `engine`'s and `pure`'s rows registered by the edge and found by the core; a core with no edge has `lite` alone, and code asking for another edition is refused by name | P1, P2 |
+| P4 | **Mixing.** A lite query calling a function of an `engine` package: each body means what its own edition says (lite's compile error in the query, legend-engine's comparison and `substring` in the function), with no choice made for the whole plan | P1 to P3 |
+| P5 | **A rule both legend-pure and legend-engine have.** `sort`'s ties as a lasting plain function both rows name, and the five passes that recognise `sort` taught it | P3 |
+| P6 | **One mechanism for the comparisons too.** legend-engine's equality, whose empty side today reads the mark, settled the same way, so no comparison reads the mark | P1 |
+| P7 | **Tests read meaning from the code.** The host judge takes an assert's equality from the assert's own comparison function (`1 == 1D` true in lite, false in legend-pure), not from the run's audience (`HostForms`) | P3 |
+| P8 | **The connection as the door's data.** H2's `MODE=LEGACY` and null ordering stated by legend-engine's door as its connection, the edge's H2 dialect no longer reading a style | — |
+| P9 | **Together.** P1 to P8 on one branch, every suite run, the reads after the type-checker counted for the functions covered | P1 to P8 |
+
+Not spiked, because nothing in them is unproven: the formats moving to the presenters (each is a presenter already, or
+a print the print rule covers), the SQL-shape forms deleted (measured by step 8's round 2: no answer moves), and the
+harness's own properties. The grammar by edition waits on question 2.
 
 ---
 
@@ -144,7 +174,8 @@ E-1 and E-2 already fit this design; the steps after them get reorganised by hom
   long after it. That is exactly why the old door rewrites never reached mapping code.
 
 **Amendment proposed:** in "The kinds of difference", the home of "Where legend-engine runs code" is the planner for the
-query's own code (its `let`s, a test's code around `execute()`) **and the store resolver for mapping code**.
+query's own code (its `let`s, a test's code around `execute()`) **and the store resolver for mapping code**. *Applied in
+revision 2, 2026-12-02.*
 
 ### D2. Is the "where it runs" mark only a property of store resolution? Should it be a function change, like `substring` to `substringAsWritten`, instead of a mark? (the user, 2026-12-02)
 
@@ -194,3 +225,5 @@ longer needed.
 **To prove it before agreeing:** spike 1 again, the inliner and the resolver turning legend-engine's `substring` into
 `sqlSubstring` or `substring` with no mark read by the lowering; and spike 4, a planner step settling `trim` by the
 database. Measured as the first spikes were.
+
+*Applied in revision 2, 2026-12-02 (the user: "Yes let's update the doc first"), to be proven by P1 and P2.*
