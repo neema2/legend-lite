@@ -13,8 +13,9 @@ package com.legend.resolver;
  *                    of the functions they call), and the qualified properties a graph fetch reads off a class such a
  *                    mapping makes
  */
-public record StampedCode(boolean constraints, boolean transforms) {
+public record StampedCode(boolean constraints, boolean transforms, boolean marks) {
 
-    /** Nothing stamped: the product's, and every road that plans for no door's edition. */
-    public static final StampedCode NONE = new StampedCode(false, false);
+    /** Nothing placed outside a store query: a road that plans no program's own code (P10, 2026-12-02: every door's
+     *  program is placed; {@code marks}, whether the rest of the door's table reads the mark). */
+    public static final StampedCode NONE = new StampedCode(false, false, false);
 }
