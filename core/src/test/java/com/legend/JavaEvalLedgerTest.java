@@ -1377,6 +1377,7 @@ class JavaEvalLedgerTest {
                             // 2026-12-02, not for landing): each row names one of the core's functions or rules -- data,
                             // nothing evaluated
                             "PureEditionRows.java",
+                            "EngineEditionRows.java",
                             // legend-pure's comparison across types (moved from compiler.spec.edition by the proof's P3:
                             // legend-pure's edition is the edge's) -- typed code for typed code, nothing computed
                             "PureCrossTypes.java",
