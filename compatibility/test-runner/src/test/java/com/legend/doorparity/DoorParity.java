@@ -419,23 +419,13 @@ public final class DoorParity {
         }
 
         @Override
-        public boolean stampsOutsideStore() {
-            return answering().stampsOutsideStore();
+        public boolean programsRunInTheStore() {
+            return answering().programsRunInTheStore();
         }
 
         @Override
-        public boolean stampsTestBodies() {
-            return answering().stampsTestBodies();
-        }
-
-        @Override
-        public boolean constraintsOutsideStore() {
-            return answering().constraintsOutsideStore();
-        }
-
-        @Override
-        public boolean transformsOutsideStore(boolean fetchesAGraph, boolean chained) {
-            return answering().transformsOutsideStore(fetchesAGraph, chained);
+        public boolean marksOutsideStore() {
+            return answering().marksOutsideStore();
         }
 
         @Override

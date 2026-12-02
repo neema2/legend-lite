@@ -97,6 +97,13 @@ class EditionReadsLedgerTest {
             Map.entry("edge.PureEditionRows -> compiler.spec.edition.Edition.PURE", 1),
             Map.entry("edge.PureEditionRows -> edge.PureCrossTypes.RULE", 1),
             Map.entry("planner.BodyPlanner -> platform.Feature.CORRECT_SQL_SUBSTRING_INDEXING", 1),
+            // P10 (2026-12-02, the proof): the four placement switches deleted -- where code runs is worked out for every
+            // program (planner.Placement), which asks the door one fact of its input; the mark, for the rest of the
+            // door's table, is asked where the walks are made
+            Map.entry("planner.BodyPlanner -> planner.Edition.marksOutsideStore", 1),
+            Map.entry("planner.FramePlanner -> planner.Edition.marksOutsideStore", 2),
+            Map.entry("planner.ProductStatements -> planner.Edition.marksOutsideStore", 2),
+            Map.entry("planner.Placement -> planner.Edition.programsRunInTheStore", 1),
             Map.entry("edge.EnginePlans -> platform.Feature.PUSH_DOWN_ENUM_TRANSFORM", 3),
             Map.entry("edge.EngineTable -> compiler.spec.edition.Edition.ENGINE", 1),
             Map.entry("edge.EngineTable -> platform.Feature.CORRECT_SQL_SUBSTRING_INDEXING", 2),
@@ -128,10 +135,8 @@ class EditionReadsLedgerTest {
             Map.entry("planner.BodyPlanner -> database.PlanStyle.facet", 2),
             Map.entry("planner.BodyPlanner -> database.PlanStyle.graphKeyDate", 1),
             Map.entry("planner.BodyPlanner -> database.PlanStyle.graphKeyString", 1),
-            Map.entry("planner.BodyPlanner -> planner.Edition.stampsTestBodies", 1),
             Map.entry("planner.BodyPlanner -> planner.UpstreamPlans.ddlText", 2),
             Map.entry("planner.FramePlanner -> lowering.ProductLoweringForms.envelopeRefused", 2),
-            Map.entry("planner.FramePlanner -> planner.Edition.stampsTestBodies", 2),
             Map.entry("planner.OutputPlan -> database.PlanStyle.PRODUCT", 1),
             Map.entry("planner.PlanAllocations -> database.PlanStyle.dialect", 1),
             Map.entry("planner.PlanAllocations -> database.PlanStyle.facet", 1),
@@ -158,10 +163,6 @@ class EditionReadsLedgerTest {
             Map.entry("planner.PlanTextRoutines -> database.PlanStyle.facet", 1),
             Map.entry("planner.PlanTextRoutines -> planner.UpstreamPlans.routineText", 1),
             Map.entry("planner.ProductStatements -> database.PlanStyle.PRODUCT", 1),
-            Map.entry("planner.ProductStatements -> planner.Edition.constraintsOutsideStore", 1),
-            Map.entry("planner.ProductStatements -> planner.Edition.stampsOutsideStore", 2),
-            Map.entry("planner.ProductStatements -> planner.Edition.stampsTestBodies", 2),
-            Map.entry("planner.ProductStatements -> planner.Edition.transformsOutsideStore", 1),
             Map.entry("planner.ProductStatements -> planner.Edition.writtenFlagsRead", 2),
             Map.entry("planner.SystemCatalog -> database.PlanStyle.dialect", 1),
             Map.entry("planner.SystemRoutes -> database.PlanStyle.dialect", 1),
@@ -282,7 +283,7 @@ class EditionReadsLedgerTest {
     void theLedgerSeesAPlantedReader() {
         Map<String, Integer> planted = reads(
                 new ClassFileImporter().importClasses(com.legend.planner.PlantedEditionReader.class), carriers());
-        assertTrue(planted.containsKey("planner.PlantedEditionReader -> planner.Edition.stampsTestBodies"),
+        assertTrue(planted.containsKey("planner.PlantedEditionReader -> planner.Edition.marksOutsideStore"),
                 "the ledger did not see the planted reader: " + planted);
     }
 }

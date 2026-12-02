@@ -157,23 +157,13 @@ class DoorParityCanaryTest {
     private record RowEdition(Canary by) implements Edition {
 
         @Override
-        public boolean stampsOutsideStore() {
-            return LiteEdition.INSTANCE.stampsOutsideStore();
+        public boolean programsRunInTheStore() {
+            return LiteEdition.INSTANCE.programsRunInTheStore();
         }
 
         @Override
-        public boolean stampsTestBodies() {
-            return LiteEdition.INSTANCE.stampsTestBodies();
-        }
-
-        @Override
-        public boolean constraintsOutsideStore() {
-            return LiteEdition.INSTANCE.constraintsOutsideStore();
-        }
-
-        @Override
-        public boolean transformsOutsideStore(boolean fetchesAGraph, boolean chained) {
-            return LiteEdition.INSTANCE.transformsOutsideStore(fetchesAGraph, chained);
+        public boolean marksOutsideStore() {
+            return LiteEdition.INSTANCE.marksOutsideStore();
         }
 
         @Override
