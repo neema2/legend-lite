@@ -70,7 +70,7 @@ import java.util.Set;
  * </ul>
  * Outside any store query (the planner's stamp) legend-engine's own Java computes them, with Pure's meaning: no row.
  * That is a store-free {@code let}, and a model-to-model mapping's transforms under a graph fetch or over a model
- * connection ({@link #transformsOutsideStore}).
+ * connection ({@code planner.Placement}).
  *
  * <p>One family of rows is neither the database's own function nor decided by the stamp ({@link UpstreamTies}; the
  * edition program's step 6, slice 6.2, the user's rulings of 2026-11-26 ~23:10): where equal numbers of different
@@ -92,12 +92,12 @@ final class EngineTable implements EditionTable, Edition {
 
     /** legend-engine's own tests' door's edition (the relational corpus): legend-engine's meaning inside the queries a
      *  test's {@code execute()}s run, as at its API, and Pure's in the test's own code, which legend-pure runs --
-     *  every call of a test body outside those queries is stamped ({@link #stampsTestBodies}). */
+     *  every call of a test body outside those queries is stamped ({@code planner.Placement}). */
     static final EngineTable TESTS = new EngineTable(false, null, true, true);
 
     /** PCT's legend-engine run's edition: a PCT case reaches lite as the one expression legend-engine's own PCT adapter
      *  sends to the database, so all of it is a store query's code -- nothing is stamped, and every row answers
-     *  ({@link #stampsOutsideStore}). */
+     *  ({@code planner.Placement}). */
     static final EngineTable PCT = new EngineTable(false, null, false, false);
 
     /** A row: the rule that lowers the call, what a refusal calls the call, and the databases the row answers on --
