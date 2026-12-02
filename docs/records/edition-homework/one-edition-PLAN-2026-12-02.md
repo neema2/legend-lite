@@ -247,14 +247,22 @@ The two product bugs the census found go in early as small fixes of their own:
 
 ## 5. How each step runs
 
-Per `AGENTS.md`'s fast setup:
-- a fresh branch from `main`;
-- the focused test loop while building;
-- an independent audit of the diff;
-- a pull request, so CI runs on every operating system;
-- the database lanes and the heavy lanes;
-- the moved answers and guard pins brought to the user with their register rows;
-- nothing pushed to `main` without the user's word.
+**Amended 2026-12-02 by the user** ("We need to massively increase our velocity"; "Can we merge all the PRs ... into single
+PR"; "No fan out, all coding work here only, you can use other sessions and lanes to run tests at medium and audits at
+high, can also use throw away CI runs to run Linux only CI for faster loop if that is helpful - main thing though is to
+batch up more work here before doing heavy gates and tests and audits so we can do more work faster, and when running
+heavy/long things in background or other session use that time to do work in parallel here"):
+- **One PR** for the whole program: #148. Each step joins its branch once verified; CI runs on it at milestones; it is
+  merged once, at the end, on the user's word.
+- **All coding in the working session**, no fan-out. Other sessions run tests (medium effort) and audits (high effort);
+  throwaway Linux-only CI runs (the gate workflow's dispatch) where they shorten the loop.
+- **Batch, then gate.** Several steps are coded and checked narrowly (a compile first, then the one test class or guard
+  a change touches) before a heavy round, an audit and the database lanes run over the batch together.
+- **Never idle.** While a round, a lane or an audit runs, the next step is coded in a second worktree.
+- **One measuring pass for guard pins:** a round regenerates every pin its change is expected to move, each with the
+  step's dated reason, and every move is checked to be a shrink (or brought to the user) before it is accepted.
+- The moved answers and guard pins brought to the user with their register rows; nothing pushed to `main` without the
+  user's word.
 
 Every step's report leads with section 1's numbers.
 
