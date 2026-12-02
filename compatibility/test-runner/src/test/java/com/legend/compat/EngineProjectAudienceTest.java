@@ -43,6 +43,10 @@ class EngineProjectAudienceTest {
     void itsThreePartsAreTheEnginesTestsStyleARunThatHearsNoAppealAndTheEdgesDoor() {
         EngineProjectAudience audience = EngineProjectAudience.INSTANCE;
         assertSame(PureText.ENGINE_TESTS, audience.options(false).planning().style());
+        // judged by the host: rule 4 of the compatibility program's rules of record, held where the judge is chosen since
+        // the one-edition program's L8 (2026-12-02, census C26; the test planner asked the style until then)
+        org.junit.jupiter.api.Assertions.assertEquals(com.legend.testplan.PlanningOptions.JudgeMode.HOST,
+                audience.options(false).judgeMode());
         org.junit.jupiter.api.Assertions.assertNull(audience.options(false).planning().sqlTextArm(),
                 "a legend-engine project's tests judge no engine text: only the tests' harness's door installs the arm");
         assertTrue(audience.edgeRun() instanceof com.legend.testexec.NoEdgeRun);

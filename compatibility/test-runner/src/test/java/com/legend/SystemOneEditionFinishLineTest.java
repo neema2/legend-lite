@@ -33,8 +33,10 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
     private static final List<Row> SYSTEM_ROWS = List.of(
             live("C09 the engine-text assert arm", "com.legend.testplan.EngineTestText", Fate.HARNESS_HOOK),
             live("C26 the judge", "com.legend.testplan.PlanningOptions$JudgeMode", Fate.KEEP),
-            live("C26 the judge's link to the audience",
-                    "com.legend.testplan.TestPlanner#refuseTheDatabaseJudgeInCompatibility", Fate.DELETED),
+            // gone 2026-12-02, L8: the test planner asked the run's style who it was; the doors' one definition holds rule
+            // 4 where a judge is chosen (HookRulingTest.theHostIsTheOnlyJudgeAtACompatibilityDoor)
+            new Row("C26 the judge's link to the audience",
+                    "com.legend.testplan.TestPlanner#refuseTheDatabaseJudgeInCompatibility", Fate.DELETED, false),
             live("C27 the SQL-text ledger recorder", "com.legend.testexecutionplan.Edge", Fate.HARNESS_HOOK),
             live("C28 the run hook", "com.legend.testexec.EdgeRun", Fate.HARNESS_HOOK),
             live("C29a the host judge's equality by audience", "com.legend.testexec.HostForms#exactNumbersByValue",
@@ -82,7 +84,7 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
 
     /** The rows still to leave over the whole system: measured 2026-12-02 (L1), 50 of 65 (the core's 37; C26's link,
      *  C29a, C29b, C30, C42 and C43; and H01 twice, H02, H04, H05, H11 and H12). The finish line is 0. */
-    private static final int SYSTEM_TO_GO = 45;   // 50 -> 49, L8.1 (2026-12-02): H05 left; 49 -> 45, L8.2: H01 twice, H02, H04
+    private static final int SYSTEM_TO_GO = 44;   // 50 -> 49, L8.1 (2026-12-02): H05 left; 49 -> 45, L8.2: H01 twice, H02, H04; 45 -> 44, L8's C26: the judge's link to the audience
 
     @Override
     protected List<Row> rows() {

@@ -35,7 +35,8 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             Map.entry("testplan.Seeds -> database.PlanStyle.facet", 1),
             Map.entry("testplan.Seeds -> planner.UpstreamPlans.ddlText", 1),
             Map.entry("testplan.TestDoor -> database.PlanStyle.PRODUCT", 1),
-            Map.entry("testplan.TestPlanner -> database.PlanStyle.PRODUCT", 1),
+            // (testplan.TestPlanner -> database.PlanStyle.PRODUCT, 1: the judge's link to the audience, census C26,
+            // deleted 2026-12-02 by L8 -- rule 4 held where the judge is chosen, the doors' one definition)
             Map.entry("testplan.TestPlanner -> database.PlanStyle.dialect", 1),
             Map.entry("testplan.TestPlanner -> database.PlanStyle.twoForm", 1),
             Map.entry("testplan.TestPlanner -> testdatagen.LitePrinting.INSTANCE", 1),
@@ -142,12 +143,12 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             "com.legend.testexec.HostForms", "com.legend.test.Audience", "com.legend.testexecutionplan.JsonGrammar");
 
     /** The test runner's members that carry a door's choice (L1): the judge's link to the audience (C26), the corpus's
-     *  run configuration (C40), the style a side's shape is asked with (C43); and since L8 (2026-12-02) the SQL-text
+     *  run configuration (C40), the style a side's shape is asked with (C43) (and C26's link to the audience, the test
+     *  planner's refusal, until L8 deleted it); and since L8 (2026-12-02) the SQL-text
      *  arm's installation in a run's options (C09: the door definition installs it, the test planner reads it). */
     private static final Set<String> SYSTEM_MEMBERS = Set.of(
             "com.legend.testplan.PlanningOptions.sqlTextArm", "com.legend.testplan.PlanningOptions.withSqlTextArm",
             "com.legend.testdoor.ExecuteOptions.withSqlTextArm",
-            "com.legend.testplan.TestPlanner.refuseTheDatabaseJudgeInCompatibility",
             "com.legend.testplan.PlanningOptions.catalogPreloaded",
             "com.legend.testplan.PlanningOptions.withCatalogPreloaded",
             "com.legend.testplan.JudgePlans.shapeOf", "com.legend.testplan.EngineTextPlanning.shapeOf");

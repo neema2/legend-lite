@@ -117,6 +117,40 @@ class HookRulingTest {
         }
     }
 
+    /** RULE 4 OF THE COMPATIBILITY PROGRAM'S RULES OF RECORD, held where a judge is chosen (the user's words of
+     *  2026-11-19: "Host judge is only judge in compatibility, database and host both in product with carve out that
+     *  host is allowed to compare"; A4, ratified by the user the same day). Until the one-edition program's L8
+     *  (2026-12-02, census C26: its link to the audience) the test planner held it by asking the run's style who it
+     *  was; the doors' one definition holds it now: a door whose options record the compatibility edge judges by the
+     *  host alone and refuses another judge by name, and lite's own door plans any. In main code no other class names a
+     *  judge but the host's (SystemArchitectureTest's planner entries: JudgeMode's BOTH and valueOf reached from the
+     *  door definition alone). */
+    @Test
+    void theHostIsTheOnlyJudgeAtACompatibilityDoor() {
+        for (com.legend.compat.HarnessDoor door : com.legend.compat.HarnessDoor.values()) {
+            boolean compatibility = door.options(com.legend.compat.Harness.PCT_CASES,
+                    new com.legend.compat.RawLedger.Recorder(), com.legend.executionplan.DataStores.none()).edge()
+                    .records();
+            for (com.legend.testplan.PlanningOptions.JudgeMode judge
+                    : com.legend.testplan.PlanningOptions.JudgeMode.values()) {
+                if (!compatibility) {
+                    assertEquals(judge, door.judge(judge.name()), door.value() + "'s door plans every judge");
+                } else if (judge == com.legend.testplan.PlanningOptions.JudgeMode.HOST) {
+                    assertEquals(judge, door.judge(judge.name()));
+                } else {
+                    IllegalArgumentException refused = assertThrows(IllegalArgumentException.class,
+                            () -> door.judge(judge.name()), door.value() + "'s door allowed the " + judge + " judge");
+                    assertTrue(refused.getMessage().contains("the host judge is compatibility's only judge"),
+                            refused.getMessage());
+                }
+            }
+            if (compatibility) {
+                assertEquals(com.legend.testplan.PlanningOptions.JudgeMode.HOST, door.judge(null),
+                        door.value() + "'s door's own judge");
+            }
+        }
+    }
+
     private static final String SITES = "2026-11-18: LoweringForms.existsJoin's argument type: the lowering's alias"
             + " minter and each conjunct's resolver zones, filled by the product and read only by the edge's form that"
             + " writes legend-engine's EXISTS join (the parts' ruling, orchestrator, 2026-11-18)";
