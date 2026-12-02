@@ -120,11 +120,6 @@ class DoorParityCanaryTest {
         }
 
         @Override
-        public boolean answers(Class<?> kind) {
-            return PlanStyle.PRODUCT.answers(kind);
-        }
-
-        @Override
         public <F> F facet(Class<F> kind, java.util.function.Supplier<? extends RuntimeException> refusal) {
             return PlanStyle.PRODUCT.facet(kind, refusal);
         }

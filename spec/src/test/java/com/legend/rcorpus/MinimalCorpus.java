@@ -615,11 +615,12 @@ public final class MinimalCorpus {
                     // read (B2b)
                     com.legend.executionplan.DataStores stores = com.legend.executionplan.DataStores.resources(
                             Corpus.RELATIONAL.getParent().getParent());
-                    // the door's options and style for the corpus (the one-edition program's L8, 2026-12-02: the
-                    // door defined once, compat.HarnessDoor; legend-engine's by default -- its own tests' style, the
-                    // queries a test's execute()s run with legend-engine's meaning and the test's own code Pure's, in
-                    // the harness's dialects: the lane's H2 text translated and its scan order the harness's)
-                    return DOOR.options(recorder, stores).withStyle(DOOR.style(com.legend.compat.Harness.CORPUS));
+                    // the door's options, style and SQL-text arm for the corpus (the one-edition program's L8,
+                    // 2026-12-02: the door defined once, compat.HarnessDoor; legend-engine's by default -- its own
+                    // tests' style, the queries a test's execute()s run with legend-engine's meaning and the test's own
+                    // code Pure's, in the harness's dialects: the lane's H2 text translated and its scan order the
+                    // harness's; its asserts on legend-engine's SQL text judged by the harness's arm)
+                    return DOOR.options(com.legend.compat.Harness.CORPUS, recorder, stores);
                 }
 
                 @Override

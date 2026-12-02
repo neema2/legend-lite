@@ -488,10 +488,10 @@ public final class ChannelB {
      *  2026-11-19) -- and the door's style for channel B. No feature flag (A3 of the compatibility program, 2026-11-19:
      *  substring is Pure's by default; register S130). */
     private static com.legend.testdoor.ExecuteOptions options(com.legend.compat.HarnessDoor door) {
-        return door.options(new com.legend.compat.RawLedger.Recorder(), com.legend.executionplan.DataStores.none())
+        return door.options(com.legend.compat.Harness.PCT_BODIES, new com.legend.compat.RawLedger.Recorder(),
+                        com.legend.executionplan.DataStores.none())
                 .withOptions(java.util.Set.of(com.legend.platform.PlanOption.DETERMINISTIC_AS_OF))
-                .withJudgeMode(door.judge(System.getProperty("pct.channelb.judge")))
-                .withStyle(door.style(com.legend.compat.Harness.PCT_BODIES));
+                .withJudgeMode(door.judge(System.getProperty("pct.channelb.judge")));
     }
 
     private static final com.legend.testdoor.ExecuteOptions OPTIONS = options(DOOR);

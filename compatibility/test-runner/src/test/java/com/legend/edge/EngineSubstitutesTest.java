@@ -144,11 +144,6 @@ class EngineSubstitutesTest {
         }
 
         @Override
-        public boolean answers(Class<?> kind) {
-            return com.legend.database.PlanStyle.PRODUCT.answers(kind);
-        }
-
-        @Override
         public <F> F facet(Class<F> kind, java.util.function.Supplier<? extends RuntimeException> refusal) {
             return com.legend.database.PlanStyle.PRODUCT.facet(kind, refusal);
         }

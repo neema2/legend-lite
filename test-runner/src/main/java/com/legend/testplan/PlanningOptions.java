@@ -15,6 +15,11 @@ package com.legend.testplan;
  *                     the tests turn on {@code DETERMINISTIC_AS_OF})
  * @param style        where the body's statements take their dialects (phase D's D1.0: the product's own, or the
  *                     compatibility edge's)
+ * @param sqlTextArm   the arm that judges an assert on legend-engine's SQL text, where the tests' harness installed it
+ *                     (its door definition, {@code compat.HarnessDoor}, for a harness whose tests assert that text); none
+ *                     elsewhere, where such an assert takes the ordinary path and its upstream text native is refused by
+ *                     name at lowering (the one-edition program's L8, 2026-12-02, census C09: until then a facet of the
+ *                     plan style, asked by {@code PlanStyle.answers})
  */
 public record PlanningOptions(
         com.legend.testexecutionplan.Edge edge,
@@ -23,7 +28,8 @@ public record PlanningOptions(
         JudgeMode judgeMode,
         java.util.Set<com.legend.platform.PlanOption> options,
         com.legend.database.PlanStyle style,
-        boolean catalogPreloaded) {
+        boolean catalogPreloaded,
+        @com.legend.base.Nullable EngineTestText sqlTextArm) {
 
     public PlanningOptions {
         java.util.Objects.requireNonNull(edge, "edge");
@@ -39,7 +45,7 @@ public record PlanningOptions(
     public PlanningOptions(com.legend.testexecutionplan.Edge edge, com.legend.executionplan.DataStores stores,
             java.util.Set<com.legend.platform.Feature> features, JudgeMode judgeMode,
             java.util.Set<com.legend.platform.PlanOption> options, com.legend.database.PlanStyle style) {
-        this(edge, stores, features, judgeMode, options, style, false);
+        this(edge, stores, features, judgeMode, options, style, false, null);
     }
 
     /** The assert judge of a RUN (docs/JUDGING_TWO_MODES): HOST -- the verdict of record, judged in Java over each
@@ -55,20 +61,20 @@ public record PlanningOptions(
      *  the model's rows. Nothing is trusted: where no preload made that catalog in the process, or the process's catalog
      *  is another, exec refuses the run by the catalog's name. */
     public PlanningOptions withCatalogPreloaded() {
-        return new PlanningOptions(edge, stores, features, judgeMode, options, style, true);
+        return new PlanningOptions(edge, stores, features, judgeMode, options, style, true, sqlTextArm);
     }
 
     public PlanningOptions withJudgeMode(JudgeMode mode) {
-        return new PlanningOptions(edge, stores, features, mode, options, style, catalogPreloaded);
+        return new PlanningOptions(edge, stores, features, mode, options, style, catalogPreloaded, sqlTextArm);
     }
 
     public PlanningOptions withFeatures(java.util.Set<com.legend.platform.Feature> f) {
-        return new PlanningOptions(edge, stores, f, judgeMode, options, style, catalogPreloaded);
+        return new PlanningOptions(edge, stores, f, judgeMode, options, style, catalogPreloaded, sqlTextArm);
     }
 
     /** Lite's own planning options for every query of the body ({@link com.legend.platform.PlanOption}). */
     public PlanningOptions withOptions(java.util.Set<com.legend.platform.PlanOption> o) {
-        return new PlanningOptions(edge, stores, features, judgeMode, o, style, catalogPreloaded);
+        return new PlanningOptions(edge, stores, features, judgeMode, o, style, catalogPreloaded, sqlTextArm);
     }
 
     /** These options with the program's statements written in {@code d}'s dialects (the spelling hook, D1.0: the
@@ -76,6 +82,11 @@ public record PlanningOptions(
 
 
     public PlanningOptions withStyle(com.legend.database.PlanStyle d) {
-        return new PlanningOptions(edge, stores, features, judgeMode, options, d, catalogPreloaded);
+        return new PlanningOptions(edge, stores, features, judgeMode, options, d, catalogPreloaded, sqlTextArm);
+    }
+
+    /** These options with the tests' harness's SQL-text arm installed ({@code arm}), or none ({@code null}). */
+    public PlanningOptions withSqlTextArm(@com.legend.base.Nullable EngineTestText arm) {
+        return new PlanningOptions(edge, stores, features, judgeMode, options, style, catalogPreloaded, arm);
     }
 }

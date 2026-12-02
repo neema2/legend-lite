@@ -8,7 +8,6 @@ import com.legend.edge.PureText;
 import com.legend.database.PlanStyle;
 import com.legend.model.ConnectionDefinition.DatabaseType;
 import com.legend.sql.dialect.SqlDialect;
-import com.legend.testplan.EngineTestText;
 
 /**
  * THE TESTS' RENDER TARGET (2026-11-26, the edition program's step 9, slice 2): the edge's styles as legend-engine's
@@ -24,9 +23,10 @@ import com.legend.testplan.EngineTestText;
  * <p>ALL OF IT IS THE HARNESS'S, AND THE CORE OPENS NOTHING FOR IT (step 9's S11, 2026-11-30; the user: "Can we put
  * the dialect extensions in the test side instead and not make them public?"). Its DuckDB and Postgres subclass the
  * product's own dialects, whose {@code raw} is a spelling arm a subclass may override already; every other database's dialect is the edge's ({@link PureText#dialect}). Each style here is one of
- * {@link PureText}'s in every facet, form and edition ({@link Style}, which wraps it), and each judges legend-engine's
- * SQL text, the arm the harness holds ({@link EdgeEngineTestText}; step 9's S3, 2026-11-30: the shipped edge's styles
- * judge none). Until this slice the harness shared the edge's package and reached a package-private factory there,
+ * {@link PureText}'s in every facet, form and edition ({@link Style}, which wraps it). (Each judged legend-engine's SQL
+ * text with the harness's arm, {@link EdgeEngineTestText}, until 2026-12-02, the one-edition program's L8: the door
+ * definition installs that arm in a run's options, {@code HarnessDoor.dressed}; the shipped edge's styles judged none
+ * since step 9's S3.) Until this slice the harness shared the edge's package and reached a package-private factory there,
  * and a first cut of this slice gave the edge a public door for the hooks; both are gone.
  */
 public final class HarnessText {
@@ -52,14 +52,14 @@ public final class HarnessText {
         return PureText.dialect(type);
     }
 
-    /** Whether {@code style} is one of this class's: a plan in legend-pure's words, as {@link PureText#isEdgeStyle}'s
-     *  are (the harness's style was the edge's own class until step 9's S11, 2026-11-30, which that method knew). */
-    static boolean isHarnessStyle(PlanStyle style) {
-        return style instanceof Style;
-    }
+    // (isHarnessStyle(PlanStyle), whether a style was one of this class's, asked by the SQL-text arm's appeal gate:
+    // deleted 2026-12-02, the one-edition program's L8, census C09 -- the arm is installed by the harness's door, never a
+    // facet of these styles, and appeals wherever it runs)
 
     /** One of the edge's styles, {@code base}, in every facet, form and edition, its dialects this class's
-     *  ({@link #dialect}), and answering the test planner's facet for legend-engine's SQL text with the harness's arm.
+     *  ({@link #dialect}). (It answered the test planner's facet for legend-engine's SQL text with the harness's arm
+     *  until 2026-12-02, the one-edition program's L8, census C09: the door definition installs the arm in the run's
+     *  options, {@code HarnessDoor.dressed}.)
      *  Private: made by this class's two constants alone (until step 9's S11, 2026-11-30, the edge's
      *  {@code PureText.Redialected}, held there by the outside audit's finding 1 of 2026-11-26). */
     private static final class Style implements PlanStyle {
@@ -73,12 +73,6 @@ public final class HarnessText {
         @Override
         public SqlDialect dialect(DatabaseType type) {
             return HarnessText.dialect(type);
-        }
-
-        /** The base's kinds and the harness's arm: the test planner's facet for legend-engine's SQL text. */
-        @Override
-        public boolean answers(Class<?> kind) {
-            return kind == EngineTestText.class || base.answers(kind);
         }
 
         @Override
@@ -96,15 +90,15 @@ public final class HarnessText {
             return base.graphKeyString(value);
         }
 
-        /** The harness's arm for the test planner's facet; every declared kind the edge's. */
+        /** Every declared kind the edge's. */
         @Override
         public <F> F facet(Class<F> kind) {
-            return kind == EngineTestText.class ? kind.cast(EdgeEngineTestText.INSTANCE) : base.facet(kind);
+            return base.facet(kind);
         }
 
         @Override
         public <F> F facet(Class<F> kind, java.util.function.Supplier<? extends RuntimeException> refusal) {
-            return kind == EngineTestText.class ? kind.cast(EdgeEngineTestText.INSTANCE) : base.facet(kind, refusal);
+            return base.facet(kind, refusal);
         }
 
         @Override

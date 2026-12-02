@@ -55,7 +55,6 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             Map.entry("compat.Appeals -> compat.CompiledPureHostForms.INSTANCE", 1),
             Map.entry("compat.EngineProjectAudience -> compat.CompiledPureHostForms.INSTANCE", 1),
             Map.entry("compat.EngineProjectAudience -> testexec.NoEdgeRun.with", 1),
-            Map.entry("compat.HarnessText -> compat.EdgeEngineTestText.INSTANCE", 2),
             Map.entry("compat.ServiceTestRunner -> result.ResultSink.execution", 1),
             Map.entry("compat.ServiceTestRunner -> testexec.NoEdgeRun.NONE", 1),
             Map.entry("compat.SqlTextRuns -> compat.Appeals.hold", 2),
@@ -122,6 +121,12 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             // which PCT's and the corpus's tests made before, outside these jars: 4 kinds, 5 call sites, seen now
             Map.entry("compat.HarnessDoor -> compat.AppealRun.with", 1),
             Map.entry("compat.HarnessDoor -> compat.CompatEdge.<init>", 1),
+            // L8's C09 (2026-12-02): the SQL-text arm installed by the door, no longer a facet of the harness's styles
+            // (compat.HarnessText -> compat.EdgeEngineTestText.INSTANCE, 2: gone)
+            Map.entry("compat.HarnessDoor -> compat.EdgeEngineTestText.INSTANCE", 1),
+            Map.entry("compat.HarnessDoor -> testdoor.ExecuteOptions.withSqlTextArm", 1),
+            Map.entry("testdoor.ExecuteOptions -> testplan.PlanningOptions.withSqlTextArm", 1),
+            Map.entry("testplan.EngineTextGates -> testplan.PlanningOptions.sqlTextArm", 1),
             Map.entry("compat.HarnessDoor -> database.PlanStyle.PRODUCT", 2),
             Map.entry("compat.HarnessDoor -> testexec.NoEdgeRun.NONE", 1));
 
@@ -137,8 +142,11 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             "com.legend.testexec.HostForms", "com.legend.test.Audience", "com.legend.testexecutionplan.JsonGrammar");
 
     /** The test runner's members that carry a door's choice (L1): the judge's link to the audience (C26), the corpus's
-     *  run configuration (C40), the style a side's shape is asked with (C43). */
+     *  run configuration (C40), the style a side's shape is asked with (C43); and since L8 (2026-12-02) the SQL-text
+     *  arm's installation in a run's options (C09: the door definition installs it, the test planner reads it). */
     private static final Set<String> SYSTEM_MEMBERS = Set.of(
+            "com.legend.testplan.PlanningOptions.sqlTextArm", "com.legend.testplan.PlanningOptions.withSqlTextArm",
+            "com.legend.testdoor.ExecuteOptions.withSqlTextArm",
             "com.legend.testplan.TestPlanner.refuseTheDatabaseJudgeInCompatibility",
             "com.legend.testplan.PlanningOptions.catalogPreloaded",
             "com.legend.testplan.PlanningOptions.withCatalogPreloaded",

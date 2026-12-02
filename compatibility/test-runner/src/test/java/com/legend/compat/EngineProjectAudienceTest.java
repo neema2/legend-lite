@@ -10,7 +10,6 @@ import org.junit.jupiter.api.Test;
 
 import java.sql.Connection;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -44,8 +43,8 @@ class EngineProjectAudienceTest {
     void itsThreePartsAreTheEnginesTestsStyleARunThatHearsNoAppealAndTheEdgesDoor() {
         EngineProjectAudience audience = EngineProjectAudience.INSTANCE;
         assertSame(PureText.ENGINE_TESTS, audience.options(false).planning().style());
-        assertFalse(audience.options(false).planning().style().answers(com.legend.testplan.EngineTestText.class),
-                "the shipped edge's styles judge no engine text");
+        org.junit.jupiter.api.Assertions.assertNull(audience.options(false).planning().sqlTextArm(),
+                "a legend-engine project's tests judge no engine text: only the tests' harness's door installs the arm");
         assertTrue(audience.edgeRun() instanceof com.legend.testexec.NoEdgeRun);
     }
 

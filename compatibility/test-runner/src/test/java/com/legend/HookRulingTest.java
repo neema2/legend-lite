@@ -89,7 +89,9 @@ class HookRulingTest {
                     () -> PlanStyle.PRODUCT.facet(com.legend.lowering.PureOnlyTexts.class))),
             // (census B17, 2026-11-17, lowering.RelationTexts: gone 2026-11-25 with the facet, stage B's B2b S5c; a shrink)
             // census C4, 2026-11-17: the engine-text assert's arm, and the hook only its answers hand out (the
-            // collector): each reached through the facet the product refuses. (The database judge's batch, BatchTexts,
+            // collector): each reached through the facet the product refuses. (Since 2026-12-02, the one-edition
+            // program's L8, census C09, the arm is installed in a run's options by the tests' harness's door and never
+            // asked of a style; every style's facet refuses it: onlyTheHarnessesDoorInstallsTheSqlTextArm below.) (The database judge's batch, BatchTexts,
             // the second such hook: deleted, NARROWS A HOOK THE USER RULED -- A4 of the compatibility program, stage A
             // ratified by the user 2026-11-19; moved down by the user's ruling of 2026-11-19 ~20:45 ("Approved to move
             // guards down"))
@@ -98,18 +100,21 @@ class HookRulingTest {
             Map.entry(com.legend.testplan.TextCollector.class, List.of(
                     () -> PlanStyle.PRODUCT.facet(com.legend.testplan.EngineTestText.class))));
 
-    /** C4's CAPABILITY (the orchestrator's ruling of 2026-11-17): the product's style does not judge legend-engine's
-     *  text -- the test planner asks it before any engine-text gate, and takes the ordinary path -- the edge's does.
-     *  Since step 9's S3 (2026-11-30) the tests' harness's styles alone: the shipped edge's styles judge none, and the
-     *  SQL-text assert's arm is the harness's ({@code compat.HarnessText}, its own style). */
+    /** C4's CAPABILITY (the orchestrator's ruling of 2026-11-17), census C09 since the one-edition program's L8
+     *  (2026-12-02): the product's options carry no arm for legend-engine's SQL text -- the test planner takes the
+     *  ordinary path -- and the tests' harness's door installs it exactly for a harness whose tests assert that text, at
+     *  every door that harness runs at (each a compatibility door). Until L8 the arm was a facet of the harness's styles,
+     *  asked of the style ({@code PlanStyle.answers}, deleted), and its appeal asked the style who it was. */
     @Test
-    void onlyTheEdgeJudgesEngineText() {
-        // (asked as the facet since step 9's S7, 2026-11-30: PlanStyle.answers, a question of its own until then)
-        Class<?> engineText = com.legend.testplan.EngineTestText.class;
-        assertFalse(PlanStyle.PRODUCT.answers(engineText));
-        assertFalse(com.legend.edge.PureText.UPSTREAM.answers(engineText));
-        assertTrue(com.legend.compat.HarnessText.UPSTREAM.answers(engineText));
-        assertTrue(com.legend.compat.HarnessText.ENGINE_TESTS.answers(engineText));
+    void onlyTheHarnessesDoorInstallsTheSqlTextArm() {
+        assertEquals(null, com.legend.testdoor.ExecuteOptions.NONE.planning().sqlTextArm());
+        for (com.legend.compat.Harness harness : com.legend.compat.Harness.values()) {
+            for (com.legend.compat.HarnessDoor door : harness.doors()) {
+                boolean armed = door.dressed(com.legend.testdoor.ExecuteOptions.NONE, harness).planning()
+                        .sqlTextArm() != null;
+                assertEquals(harness.assertsUpstreamsSqlText(), armed, harness + " at " + door.value() + "'s door");
+            }
+        }
     }
 
     private static final String SITES = "2026-11-18: LoweringForms.existsJoin's argument type: the lowering's alias"

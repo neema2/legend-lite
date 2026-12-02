@@ -660,11 +660,6 @@ class UpstreamTiesTest {
             }
 
             @Override
-            public boolean answers(Class<?> kind) {
-                return base.answers(kind);
-            }
-
-            @Override
             public <F> F facet(Class<F> kind, Supplier<? extends RuntimeException> refusal) {
                 return base.facet(kind, refusal);
             }

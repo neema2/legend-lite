@@ -54,9 +54,11 @@ import java.util.TreeSet;
  * with the body, so a leak through a part NOT named yet moves its pin; a second leak through a part already named does
  * not (the pins hold the part's name, not its SQL: a gap, BURNDOWN's A10).
  *
- * <p>The observers wrap the door's style; a wrapped style is not the edge's by identity ({@code PureText.isEdgeStyle}),
- * so each body's observed plan is checked to be the door's own, and a body whose observation moved it is reported as
- * such ({@link Verdict#OBSERVER_MOVED}), never counted as proved.
+ * <p>The observers wrap the door's style; each body's observed plan is checked to be the door's own, and a body whose
+ * observation moved it is reported as such ({@link Verdict#OBSERVER_MOVED}), never counted as proved. (Until
+ * 2026-12-02 a wrapped style was not the edge's by identity, {@code PureText.isEdgeStyle}, so an engine-text assert's
+ * appeal was not planned under an observer; the one-edition program's L8 deleted that identity gate with census C09:
+ * the arm is the run's options', installed by the door, and the {@link #ENGINE_TEXT} part leaves it out.)
  */
 public final class DoorParity {
 
@@ -198,7 +200,7 @@ public final class DoorParity {
         } catch (RuntimeException e) {
             // the product's planner refuses the door's body: the door's own query in the product's style
             try {
-                productPlan = planned(door, runtime, doorOptions.withStyle(new Observed(style, ALL)));
+                productPlan = planned(door, runtime, observedIn(doorOptions, style, ALL));
                 against = "against the door's query in the product's style (the product refuses: " + refusal(e) + ")";
             } catch (RuntimeException again) {
                 return new Result(test, Verdict.PRODUCT_REFUSES, List.of(), List.of(), List.of(), refusal(e));
@@ -283,11 +285,19 @@ public final class DoorParity {
     static final String ANY_FORM = "form:*";
     static final Set<String> ALL = Set.of(DIALECT, GRAPH_KEYS, ENGINE_TEXT, TRACE_CELL, EDITION, ROWS, ANY_FORM);
 
+    /** {@code options} with the door's style observed, each part in {@code product} given the product's answer: the
+     *  style's parts by the observer, and the SQL-text arm ({@link #ENGINE_TEXT}) left out of the options, as the
+     *  product's options carry none (L8, 2026-12-02: until then a facet of the style, its answer the observer's). */
+    private static ExecuteOptions observedIn(ExecuteOptions options, PlanStyle style, Set<String> product) {
+        ExecuteOptions observed = options.withStyle(new Observed(style, product));
+        return product.contains(ENGINE_TEXT) ? observed.withSqlTextArm(null) : observed;
+    }
+
     /** The door's plan with each part in {@code product} given the product's answer; a refusal as its own text. */
     private static Planned plannedOrRefused(TypedQuery door, @Nullable String runtime, ExecuteOptions options,
             PlanStyle style, Set<String> product) {
         try {
-            return planned(door, runtime, options.withStyle(new Observed(style, product)));
+            return planned(door, runtime, observedIn(options, style, product));
         } catch (RuntimeException e) {
             String r = "<refused: " + refusal(e) + ">";
             return new Planned(r, List.of(r));
@@ -395,13 +405,6 @@ public final class DoorParity {
         @Override
         public <F> F facet(Class<F> kind) {
             return base.facet(kind);
-        }
-
-        @Override
-        public boolean answers(Class<?> kind) {
-            // the style's answer to a facet only some styles answer (step 9's S7: whether it judges legend-engine's
-            // text, until then judgesEngineText): one part, ENGINE_TEXT, as it was
-            return product.contains(ENGINE_TEXT) ? PlanStyle.PRODUCT.answers(kind) : base.answers(kind);
         }
 
         @Override

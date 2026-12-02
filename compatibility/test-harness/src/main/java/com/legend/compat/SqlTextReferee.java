@@ -166,12 +166,9 @@ public final class SqlTextReferee {
                 frameVar, "activities", frameVar.info());
     }
 
-    /** A text that differs from its golden, in clean mode: the assert's failure, the first difference named. */
-    public static com.legend.testexecutionplan.TypedSide textsDiffer(String name, String golden, String ours,
-            @com.legend.base.Nullable String decline) {
-        return fail(name + " (sql-text): our text differs from the golden" + (decline != null ? " (" + decline + ")"
-                : "") + ": " + firstTextDiff(golden, ours));
-    }
+    // (textsDiffer, a failed text as the verdict in lite's own runs, and firstTextDiff, its first-difference sketch:
+    // deleted 2026-12-02, the one-edition program's L8, census C09 -- the arm runs only where the harness's door installs
+    // it, where a failed text is appealed, so no run took the two texts as the verdict)
 
     /** The SQL-text referee's failure, in its own words (B3's: no record in the product's catalog). Moved here from
      *  {@code Verdicts} when the database judge's last planned sentence went and the edge was its one caller (the final
@@ -234,24 +231,5 @@ public final class SqlTextReferee {
 
     private static ExprType scalar(Type t) {
         return new ExprType(t, Multiplicity.Bounded.ONE);
-    }
-
-    /** One-line first-difference sketch of two rendered texts (failure
-     * message position — the full texts drown the diagnosis); moved here from testexecutionplan.Verdicts 2026-11-21
-     * (item 3's S2), this its one caller. */
-    private static String firstTextDiff(String e, String a) {
-        String[] el = e.split("\n", -1);
-        String[] al = a.split("\n", -1);
-        if (el.length != al.length) {
-            return "line-count " + el.length + " != " + al.length
-                    + " (expected first line: " + el[0] + ")";
-        }
-        for (int i = 0; i < el.length; i++) {
-            if (!el[i].equals(al[i])) {
-                return "line " + i + ": expected <" + el[i] + "> got <"
-                        + al[i] + ">";
-            }
-        }
-        return "texts differ only in leniency-adjudicated cells";
     }
 }

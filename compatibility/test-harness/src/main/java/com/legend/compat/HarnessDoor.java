@@ -178,12 +178,25 @@ public enum HarnessDoor {
         return harnessStyle;
     }
 
-    /** The options a run at this door starts from: the compatibility edge recording into {@code recorder} with
-     *  {@code stores} at a compatibility door, the product's otherwise. */
-    public com.legend.testdoor.ExecuteOptions options(RawLedger.Recorder recorder,
+    /** The options a run of {@code harness} at this door starts from: the compatibility edge recording into
+     *  {@code recorder} with {@code stores} at a compatibility door, the product's otherwise, with this door's planning
+     *  parts for the harness ({@link #dressed}). */
+    public com.legend.testdoor.ExecuteOptions options(Harness harness, RawLedger.Recorder recorder,
             com.legend.executionplan.DataStores stores) {
-        return compatibility ? com.legend.testdoor.ExecuteOptions.recording(new CompatEdge(recorder, stores), stores)
-                : com.legend.testdoor.ExecuteOptions.NONE;
+        return dressed(compatibility
+                ? com.legend.testdoor.ExecuteOptions.recording(new CompatEdge(recorder, stores), stores)
+                : com.legend.testdoor.ExecuteOptions.NONE, harness);
+    }
+
+    /** {@code options} with this door's planning parts for {@code harness}: its style ({@link #style}) and, at a
+     *  compatibility door for a harness whose tests assert legend-engine's SQL text, the harness's arm that judges such
+     *  an assert ({@code EdgeEngineTestText}; census C09, L8, 2026-12-02: until then a facet of the harness's styles,
+     *  asked of the style by {@code PlanStyle.answers}); none otherwise. Lite's door installs none: where the arm runs a
+     *  failed text is appealed, and no lite run judges legend-engine's text. A measure that plans a harness's bodies
+     *  with options of its own takes the door's parts here. */
+    public com.legend.testdoor.ExecuteOptions dressed(com.legend.testdoor.ExecuteOptions options, Harness harness) {
+        return options.withStyle(style(harness))
+                .withSqlTextArm(compatibility && harness.assertsUpstreamsSqlText() ? EdgeEngineTestText.INSTANCE : null);
     }
 
     /** The run hook at this door: the compatibility edge's appeals, decided by {@code referee} where the harness has

@@ -69,11 +69,10 @@ public interface PlanStyle {
      *  never a default. The product answers none: each is the compatibility edge's, refused by name. */
     <F> F facet(Class<F> kind);
 
-    /** Whether this style answers the facet {@code kind} (step 9's S7, 2026-11-30: a capability asked before a facet that
-     *  is not every style's; until then one such question by name, whether the style judged legend-engine's text, census
-     *  C4's). The product's style answers none; a test planner asks before it asks {@link #facet(Class)} for a kind
-     *  that only some styles answer, and takes the ordinary path where the answer is no. */
-    boolean answers(Class<?> kind);
+    // (answers(Class), whether the style answered a facet only some styles answered -- the SQL-text assert's arm, the one
+    // kind asked: deleted 2026-12-02, the one-edition program's L8 (census C09): the arm is the tests' harness's,
+    // installed in a run's options by the door definition that runs it (testplan.PlanningOptions#sqlTextArm), never a
+    // question to the style)
 
     /** {@link #facet(Class)}, asked where the call that needs it is known (the separation census's B17, 2026-11-17, for
      *  a lowering facet; {@code lowering.PureOnlyTexts} since part B's B8a deleted {@code lowering.ResultEnvelopes},
@@ -90,11 +89,6 @@ public interface PlanStyle {
             return Databases.dialect(type);
         }
 
-
-        @Override
-        public boolean answers(Class<?> kind) {
-            return false;
-        }
 
         @Override
         public <F> F facet(Class<F> kind) {
