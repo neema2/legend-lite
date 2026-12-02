@@ -2068,6 +2068,16 @@ final class Scalars {
         // legend-engine's one-argument parseDecimal, settled per database (the parseDecimal spike, 2026-12-02): the
         // database's own DECIMAL with no precision written (legend-engine's default transformParseDecimal), and H2's
         // hardcoded DECIMAL(5, 2) (transformParseDecimalH2) -- a literal argument too, as legend-engine writes it
+        // legend-engine's "as the database" functions whose answer depends on the statement's database: the planner
+        // settles each into a plain function before the lowering (compiler.spec.edition.OfTheDatabase), so one that
+        // reaches here unsettled is a planner bug, refused by name (no fallback: AGENTS.md invariant 4)
+        for (com.legend.model.FunctionId f : com.legend.model.FunctionId.all(Pure.AT_LEGEND_LITE_SUBSTRING_AS_THE_DATABASE,
+                Pure.AT_LEGEND_LITE_TRIM_AS_THE_DATABASE, Pure.AT_LEGEND_LITE_PARSE_DECIMAL_AS_THE_DATABASE)) {
+            RULES.put(f, (n, args) -> {
+                throw new IllegalStateException(n.callee().qualifiedName() + " reached the lowering unsettled: the"
+                        + " planner settles it for the statement's database (compiler.spec.edition.OfTheDatabase)");
+            });
+        }
         for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_PARSE_DECIMAL_OF_THE_DATABASE) {
             RULES.put(f, (n, args) -> new SqlExpr.Call(SqlFn.DECIMAL_RAW, List.of(withoutDecimalSuffix(args.get(0)))));
         }
