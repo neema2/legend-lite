@@ -115,9 +115,8 @@ class EditionRowsTest {
         var rows = new EngineEditionRows();
         for (var e : rows.databaseRows().entrySet()) {
             assertTrue(rows.calledFunctions().containsValue(e.getKey()), e.getKey().qualified());
-            for (FunctionId databases : e.getValue().on().values()) {
-                assertTrue(Pure.COMPILER_OWN_IDS.containsKey(databases.qualified()), databases.qualified());
-            }
+            assertTrue(Pure.COMPILER_OWN_IDS.containsKey(e.getValue().databases().qualified()),
+                    e.getValue().databases().qualified());
         }
     }
 }
