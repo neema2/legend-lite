@@ -73,17 +73,29 @@ Every landing step reports these numbers first, before and after. The guard that
      legend-engine implements it;
    - the corpus's two `parseDecimal` tests fail on DuckDB as legend-engine's own DuckDB answer would. They are
      recorded in the corpus's DuckDB roster as legend-engine's behaviour, not fixed.
+
+   Refined the same day (the user: "for engine mode if it's a real bug we should see if makes sense to actually fix it,
+   and if it's too expensive to reproduce something exact let's bring it back to make decision instead of banging head
+   on wall"):
+   - **A real bug of legend-engine's is a candidate to fix,** case by case. It is brought to the user with
+     legend-engine's answer, Pure's, and what fixing costs; the user decides whether the `engine` edition reproduces it
+     or answers Pure's way, and the outcome is a register row.
+   - **Too expensive to reproduce exactly:** stop and bring it back as a decision with the options and their costs,
+     rather than forcing it.
+   - The first candidate is `parseDecimal`. legend-engine's one-argument form truncates to `DECIMAL(5, 2)` on H2 and to
+     the database's default scale elsewhere (`'123.450021'` answers `123.45`; a large value overflows). Ruled
+     2026-11-17 to reproduce (S365), and reproduced by the spike; to revisit under this rule.
 5. **Where a project declares its edition:** the per-package map is the stand-in for now (the user: "this is a fine
    stand-in for now!").
 6. **Check the open items** (the user: "should we check?"): both checked. An impossible cast around an aggregate is
    legend-engine's own SQL; the browser build (TeaVM) of the engine planner builds and its round trip passes.
 
-Proposed and built, waiting on the user's word:
-- **legend-engine's code called from a lite query answers as legend-engine would at the same place in the program**
-  (P10). Where code runs is worked out from the program's shape for every program, whoever's door admitted it.
-- **Mid-calculation texts stay faithful as edition rows.** These are a list's or a date-time literal's text inside a
-  computation. Upstream's spelling there is a cheap literal or join, not a "print like Java" case, so the text rule
-  allows it.
+7. **legend-engine's code called from a lite query answers as legend-engine would at the same place in the program**
+   (P10; the user: "Yes that's good rule"). Where code runs is worked out from the program's shape for every program,
+   whoever's door admitted it.
+8. **Mid-calculation texts stay faithful as edition rows** (settled by item 4's "pass as many as it can"). These are a
+   list's or a date-time literal's text inside a computation. Upstream's spelling there is a cheap literal or join, not
+   a "print like Java" case, so the text rule allows it.
 
 ## 3. What is proven (branch `claude/edition-proof-z7trsb`, draft PR #147 for CI)
 
@@ -138,7 +150,7 @@ Every step's report leads with section 1's numbers.
 ## 6. Open questions for the user
 
 1. (Answered 2026-12-02, section 2 item 4: the corpus's DuckDB lane and legend-engine's wrong answers.)
-2. **P10's placement rule** and **mid-calculation texts as edition rows** (section 2, proposed).
+2. (Answered 2026-12-02, section 2 items 7 and 8: P10's placement rule, mid-calculation texts.)
 3. **The design doc's open questions:** grammar by edition (the census found the grammar level is input, read only at
    the door, and not the same axis as the edition), and where a project will declare its edition beyond the stand-in.
 
