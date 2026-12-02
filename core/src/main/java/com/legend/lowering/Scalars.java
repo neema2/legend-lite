@@ -2071,7 +2071,7 @@ final class Scalars {
         for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_PARSE_DECIMAL_OF_THE_DATABASE) {
             RULES.put(f, (n, args) -> new SqlExpr.Call(SqlFn.DECIMAL_RAW, List.of(withoutDecimalSuffix(args.get(0)))));
         }
-        for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_PARSE_DECIMAL_AS_DECIMAL_5_2) {
+        for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_PARSE_DECIMAL_AS_DECIMAL52) {
             RULES.put(f, (n, args) -> new SqlExpr.Cast(withoutDecimalSuffix(args.get(0)), new SqlType.Decimal(5, 2),
                     SqlExpr.Reason.USER));
         }

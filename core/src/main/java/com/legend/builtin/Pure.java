@@ -1160,7 +1160,7 @@ public final class Pure {
     public static final NativeFunctionDefinition SUBSTRING_OF_THE_DATABASE__STRING_1__INTEGER_1__INTEGER_1 = signature("native function meta::legend::lite::substringOfTheDatabase(str:meta::pure::metamodel::type::String[1], start:meta::pure::metamodel::type::Integer[1], end:meta::pure::metamodel::type::Integer[1]):meta::pure::metamodel::type::String[1];");
     public static final NativeFunctionDefinition PARSE_DECIMAL_AS_THE_DATABASE__STRING_1 = signature("native function meta::legend::lite::parseDecimalAsTheDatabase(string:meta::pure::metamodel::type::String[1]):meta::pure::metamodel::type::Decimal[1];");
     public static final NativeFunctionDefinition PARSE_DECIMAL_OF_THE_DATABASE__STRING_1 = signature("native function meta::legend::lite::parseDecimalOfTheDatabase(string:meta::pure::metamodel::type::String[1]):meta::pure::metamodel::type::Decimal[1];");
-    public static final NativeFunctionDefinition PARSE_DECIMAL_AS_DECIMAL_5_2__STRING_1 = signature("native function meta::legend::lite::parseDecimalAsDecimal52(string:meta::pure::metamodel::type::String[1]):meta::pure::metamodel::type::Decimal[1];");
+    public static final NativeFunctionDefinition PARSE_DECIMAL_AS_DECIMAL52__STRING_1 = signature("native function meta::legend::lite::parseDecimalAsDecimal52(string:meta::pure::metamodel::type::String[1]):meta::pure::metamodel::type::Decimal[1];");
     public static final NativeFunctionDefinition SORT_KEEPING_TIES__T_m = signature("native function meta::legend::lite::sortKeepingTies<T|m>(col:T[m]):T[m];");
     public static final NativeFunctionDefinition TRIM_OF_THE_DATABASE__STRING_1 = signature("native function meta::legend::lite::trimOfTheDatabase(str:meta::pure::metamodel::type::String[1]):meta::pure::metamodel::type::String[1];");
     public static final NativeFunctionDefinition TRIM_AS_THE_DATABASE__STRING_1 = signature("native function meta::legend::lite::trimAsTheDatabase(str:meta::pure::metamodel::type::String[1]):meta::pure::metamodel::type::String[1];");
@@ -1184,7 +1184,7 @@ public final class Pure {
                 CAST_AS_THE_DATABASE__ANY_MANY, TRIM_AS_THE_DATABASE__STRING_1,
                 SUBSTRING_OF_THE_DATABASE__STRING_1__INTEGER_1, SUBSTRING_OF_THE_DATABASE__STRING_1__INTEGER_1__INTEGER_1,
                 TRIM_OF_THE_DATABASE__STRING_1, SORT_KEEPING_TIES__T_m, PARSE_DECIMAL_AS_THE_DATABASE__STRING_1,
-                PARSE_DECIMAL_OF_THE_DATABASE__STRING_1, PARSE_DECIMAL_AS_DECIMAL_5_2__STRING_1,
+                PARSE_DECIMAL_OF_THE_DATABASE__STRING_1, PARSE_DECIMAL_AS_DECIMAL52__STRING_1,
                 // the doors' comparisons, every overload (step 6B, slice 7)
                 EQUAL_AS_WRITTEN__ANY_MANY__ANY_MANY, EQUAL_AS_WRITTEN_IN_PLACE__ANY_MANY__ANY_MANY,
                 EQ_AS_WRITTEN__ANY_1__ANY_1, CONTAINS_AS_WRITTEN__ANY_MANY__ANY_1,
@@ -2873,7 +2873,7 @@ public final class Pure {
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_SORT_KEEPING_TIES = com.legend.model.FunctionId.ofAll(SORT_KEEPING_TIES__T_m);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_PARSE_DECIMAL_AS_THE_DATABASE = com.legend.model.FunctionId.ofAll(PARSE_DECIMAL_AS_THE_DATABASE__STRING_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_PARSE_DECIMAL_OF_THE_DATABASE = com.legend.model.FunctionId.ofAll(PARSE_DECIMAL_OF_THE_DATABASE__STRING_1);
-    public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_PARSE_DECIMAL_AS_DECIMAL_5_2 = com.legend.model.FunctionId.ofAll(PARSE_DECIMAL_AS_DECIMAL_5_2__STRING_1);
+    public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_PARSE_DECIMAL_AS_DECIMAL52 = com.legend.model.FunctionId.ofAll(PARSE_DECIMAL_AS_DECIMAL52__STRING_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_TRIM_AS_THE_DATABASE = com.legend.model.FunctionId.ofAll(TRIM_AS_THE_DATABASE__STRING_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_CAST_AS_THE_DATABASE = com.legend.model.FunctionId.ofAll(CAST_AS_THE_DATABASE__ANY_MANY);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_DIVIDE_AS_THE_DATABASE = com.legend.model.FunctionId.ofAll(DIVIDE_AS_THE_DATABASE__NUMBER_1__NUMBER_1, DIVIDE_AS_THE_DATABASE__DECIMAL_1__DECIMAL_1__INTEGER_1);
