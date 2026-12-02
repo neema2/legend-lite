@@ -185,7 +185,6 @@ class EditionReadsLedgerTest {
             Map.entry("lowering.Scalars -> lowering.EditionTable.checks", 3),
             Map.entry("lowering.Scalars -> lowering.EditionTable.lowersAs", 1),
             Map.entry("lowering.Scalars -> lowering.ListTexts.anyList", 1),
-            Map.entry("lowering.Scalars -> lowering.LoweringForms.parsedDecimal", 1),
             Map.entry("lowering.Scalars -> lowering.PureOnlyTexts.formatPadded", 1),
             Map.entry("lowering.Scalars -> lowering.PureOnlyTexts.formatR", 1),
             Map.entry("lowering.Scalars -> lowering.PureOnlyTexts.instanceText", 1),

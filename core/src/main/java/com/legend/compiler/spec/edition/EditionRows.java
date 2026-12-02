@@ -43,8 +43,22 @@ public interface EditionRows {
     /** For a function that means "as the database" and whose answer depends on the database: where. */
     Map<FunctionId, DatabaseRow> databaseRows();
 
-    /** Where an "as the database" function is the database's own ({@code databases}, on {@code on}), and what it is
-     *  elsewhere: Pure's own ({@code pures}) or, with {@code pures} null, a refusal naming the user's call. */
-    record DatabaseRow(Set<DatabaseType> on, FunctionId databases, @Nullable FunctionId pures, String named) {
+    /** What an "as the database" function is on each database where legend-engine's answer was read ({@code on}: the
+     *  core's plain function per database, the spike of 2026-12-02 letting one function answer differently on two),
+     *  and what it is elsewhere: Pure's own ({@code pures}) or, with {@code pures} null, a refusal naming the user's
+     *  call. */
+    record DatabaseRow(Map<DatabaseType, FunctionId> on, @Nullable FunctionId pures, String named) {
+
+        public DatabaseRow {
+            on = java.util.Collections.unmodifiableMap(new java.util.EnumMap<>(on));
+        }
+
+        /** One plain function on every database of {@code databases}. */
+        public static DatabaseRow same(Set<DatabaseType> databases, FunctionId function, @Nullable FunctionId pures,
+                String named) {
+            Map<DatabaseType, FunctionId> on = new java.util.EnumMap<>(DatabaseType.class);
+            databases.forEach(d -> on.put(d, function));
+            return new DatabaseRow(on, pures, named);
+        }
     }
 }

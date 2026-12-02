@@ -60,8 +60,9 @@ public final class OfTheDatabase {
 
     private static TypedSpec settled(TypedNativeCall c, EditionRows.DatabaseRow w, @Nullable DatabaseType database,
             boolean corrected, ModelContext ctx) {
-        if (database != null && w.on().contains(database)) {
-            return as(c, w.databases(), ctx);
+        FunctionId databases = database == null ? null : w.on().get(database);
+        if (databases != null) {
+            return as(c, databases, ctx);
         }
         if (w.pures() != null) {
             return as(c, w.pures(), ctx);
