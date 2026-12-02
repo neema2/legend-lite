@@ -1150,9 +1150,9 @@ public final class DatabaseJudge {
         if (goldenText == null) {
             return unjudged(name, "json golden is not one literal (a join of literals is the database's: not planned)");
         }
-        // the golden read as strict JSON, the product's (json-simple, register S144, is the host judge's at the edge:
-        // the two-form kind's planning read left with A4 of the compatibility program, stage A ratified by the user
-        // 2026-11-19: the database judge plans for the product alone, rule 4 of the rules of record)
+        // the golden read as strict JSON, as the host judge reads it too (json-simple, legend-engine's grammar, went
+        // from every route with B3 step 2, 2026-11-24, register S144; the two-form kind's planning read had left with A4
+        // of the compatibility program, 2026-11-19: the database judge plans for the product alone)
         Object goldenRead;
         try {
             goldenRead = JudgeJson.STRICT.read(goldenText);

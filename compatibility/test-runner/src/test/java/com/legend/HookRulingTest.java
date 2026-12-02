@@ -276,7 +276,22 @@ class HookRulingTest {
         org.junit.jupiter.api.Assertions.assertFalse(args.contains(com.legend.compiler.element.type.Type.class)
                 || args.contains(String.class) || args.contains(com.legend.sql.SqlExpr.class), "a general type is no"
                 + " hook argument type: " + args);
+        Set<String> names = new java.util.TreeSet<>();
+        args.forEach(c -> names.add(c.getName()));
+        assertEquals(HOOK_ARGUMENT_TYPES, names, "a hook's argument types beside it moved: shrink-only, a new one is"
+                + " seen (HookRulingTest.HOOK_ARGUMENT_TYPES)");
     }
+
+    /** The hooks' argument types beside them, pinned exactly (the independent audit of the one-edition program's L2,
+     *  its L1, 2026-12-02: until then the guard asserted only that no general type was one, after L2's first cut had
+     *  asserted the set empty while ten stood). Shrink-only: a type leaves with the hook that takes it; a new one is
+     *  seen here and needs its hook's ruling. */
+    static final Set<String> HOOK_ARGUMENT_TYPES = new java.util.TreeSet<>(Set.of(
+            "com.legend.planner.Edition", "com.legend.planner.PlanEnv",
+            "com.legend.lowering.EditionTable", "com.legend.lowering.ListTexts", "com.legend.lowering.DateTimeTexts",
+            "com.legend.lowering.Styled", "com.legend.lowering.LoweringForms",
+            "com.legend.testdatagen.TestDataPlanner$NoRowIdentifiers",
+            "com.legend.testplan.HostSides$Check", "com.legend.testplan.TextAsk"));
 
     /** A ruled hook's static FORWARDERS (the orchestrator's facade rule, 2026-11-17): each forwards one call to a
      *  helper the product itself uses, and the set is pinned exactly -- shrink-only, a new one is seen. Every other

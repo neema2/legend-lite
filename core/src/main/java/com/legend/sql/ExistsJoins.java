@@ -25,8 +25,9 @@ import java.util.function.Supplier;
  *
  * <p>A rewrite of the MIR into the MIR (the edge audit's J19, 2026-11-18: moved from the lowering's
  * {@code ExistsJoinForm}, unchanged), so a dialect that cannot correlate an EXISTS decomposes it at render
- * (AGENTS.md invariant 3) and the edge's statement shape writes it at lowering. {@code which} chooses the
- * EXISTS conjuncts it rewrites.
+ * (AGENTS.md invariant 3): ClickHouse's, today its one caller. {@code which} chooses the EXISTS conjuncts it
+ * rewrites. (The edge's statement shape wrote it at lowering too, in legend-engine's zone order, until L2 of the
+ * one-edition program deleted that shape, 2026-12-02: the order was the key subselect's WHERE's alone.)
  */
 public final class ExistsJoins {
 
@@ -34,14 +35,9 @@ public final class ExistsJoins {
     }
 
     /** Rewrites every qualifying WHERE conjunct of {@code outer};
-     * returns {@code outer} unchanged when none qualifies. {@code keysWhere}
-     * writes the DISTINCT-key subselect's WHERE from its local conjuncts and
-     * the subquery's own WHERE: {@link #encounterOrder} (the product's, a
-     * dialect's decomposition), or legend-engine's zone order -- temporal
-     * conditions first -- the edge's (L10, 2026-11-18: until then a zone
-     * split this layer reordered by). */
+     * returns {@code outer} unchanged when none qualifies. The DISTINCT-key
+     * subselect's WHERE is its local conjuncts in the order they stand. */
     public static SqlSelect rewrite(SqlSelect outer, Supplier<String> alias,
-            java.util.function.BiFunction<List<SqlExpr>, SqlExpr, @com.legend.base.Nullable SqlExpr> keysWhere,
             java.util.function.Predicate<SqlExpr.Exists> which) {
         if (outer.where() == null) {
             return outer;
@@ -123,7 +119,7 @@ public final class ExistsJoins {
                                 : new OutputCol(outName, oc.type(), oc.nullable())));
             }
             SqlSelect keys = new SqlSelect(projs, true, sub.from(),
-                    local.isEmpty() ? null : keysWhere.apply(local, sub.where()),
+                    local.isEmpty() ? null : mergeAnd(local.toArray(SqlExpr[]::new)),
                     List.of(), null, null, List.of(), null, null, List.of());
             SqlSource.Subselect side = new SqlSource.Subselect(
                     keys, alias.get(),
@@ -230,11 +226,6 @@ public final class ExistsJoins {
 
     /** Only a plain filtered select converts — any other clause means
      * the engine's local-predicate gate fails and EXISTS stands. */
-    /** A DISTINCT-key subselect's WHERE in encounter order: its local conjuncts as they stand. */
-    public static @com.legend.base.Nullable SqlExpr encounterOrder(List<SqlExpr> local, @com.legend.base.Nullable SqlExpr where) {
-        return local.isEmpty() ? null : mergeAnd(local.toArray(SqlExpr[]::new));
-    }
-
     private static boolean plainShape(SqlSelect s) {
         return !s.distinct() && s.groupBy().isEmpty() && s.having() == null
                 && s.qualify() == null && s.orderBy().isEmpty()

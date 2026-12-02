@@ -111,13 +111,14 @@ final class EngineShapeArithmeticTest {
 
     @Test
     void relationalThenArithmeticReproducesEngineMisassociation() {
-        // 1 < 2 + 3 * 4 — EngineQuirks.RELATIONAL_ARITH_MISASSOCIATION
-        // (audit §1.2, decided in writing: reproduce byte-for-byte).
+        // 1 < 2 + 3 * 4 (audit §1.2, decided in writing: reproduce byte-for-byte).
         // Once the accumulator is lessThan, processOp rewrites its LAST
         // parameter whole, so '* 4' grabs plus[2,3] instead of 3:
         // lessThan(1, times[Collection[plus[Collection[2,3]], 4]])
-        // = 1 < (2+3)*4 = 1 < 20 -- legend-pure's association too (EngineQuirks' witness, the PCT test
-        // testNestedJoinArithmeticComparisonExpression; J30 withdrawn 2026-11-18).
+        // = 1 < (2+3)*4 = 1 < 20 -- legend-pure's association too (the PCT test
+        // testNestedJoinArithmeticComparisonExpression is the witness; J30 withdrawn 2026-11-18). The parser's
+        // one association, on every door: EngineQuirks, whose constant was always true, went 2026-12-02 (the
+        // one-edition program's L2, census C44).
         assertEquals(
                 binary("lessThan",
                         new CInteger(1L),

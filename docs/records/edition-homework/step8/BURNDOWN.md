@@ -72,7 +72,9 @@ Counts are DuckDB / H2 / PCT; a body may name several parts.
    (the one-edition program's L2; the user's word, "Exists - yes"): neither -- the form is deleted, every door writes
    the correlated EXISTS as lowered (register S367 amended).
 4. **A raw setup statement's spelling** (`dialect`, DuckDB alone: 67 and more beside other parts): upstream's raw SQL kept
-   as written by `PureText$DuckDb.raw`, a named override (`ArchitectureTest.EDGE_DIALECT_OVERRIDES`); test data.
+   as written by the tests' harness's DuckDB dialect, `compat.HarnessText$DuckDb` (a named override, listed in
+   `SystemArchitectureTest`'s edge dialect overrides; until the one-edition program's L2, 2026-12-02, `PureText$DuckDb.raw`
+   and `ArchitectureTest.EDGE_DIALECT_OVERRIDES`); test data.
    Ruling: count the named override as an explanation, or not.
 5. **legend-engine's date-time text in a graph fetch's JSON key** (`graphKeys`: 12 / 11 / 0): `(2020-10-15T00:00:00+0000)`
    where the product writes `.000000000Z`: a constant, upstream's spelling, in SQL.
