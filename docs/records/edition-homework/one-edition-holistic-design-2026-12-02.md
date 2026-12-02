@@ -126,6 +126,11 @@ E-1 and E-2 already fit this design; the steps after them get reorganised by hom
 
 ## Proving it: the spikes
 
+**Status (2026-12-02): done.** P1 to P8 were built and P9 run on `claude/edition-proof-z7trsb`. Every answer-level suite
+gives `main`'s answers, and nothing after the type-checker reads who is asking for the functions covered. Two answers
+move by design and wait on the user. The results, the independent audit's findings and the open questions are in
+`one-edition-proof-2026-12-02.md`.
+
 Each part of the design that has not been run yet gets a spike: real code on a throwaway branch, measured by the real
 suites against `main` (PCT at legend-pure's door; PCT's legend-engine lane on DuckDB and H2; the relational corpus on
 DuckDB and H2; the core's, the edge's, the test runner's and compatibility's tests; the SQL-size pins), plus a test of its
