@@ -366,30 +366,21 @@ public final class PureText {
     // 2026-11-20 with stage B's B1 -- legend-pure's words are worded after the run from a site's record,
     // PureMessages#worded)
 
-    /** The edge's dialect of {@code type}; a database the product has no dialect for refused by name, as the
-     *  product's own source refuses it. */
+    /** The dialect a door plans {@code type}'s statements in: the product's own (com.legend.database.Databases), but for
+     *  the two databases whose edge subclass still carries a mechanism of its own -- H2's legend-engine session settings
+     *  (census C03, connection data in L6) and SQLite's Decimal arithmetic (C02, an edition row in L4) -- each named as the
+     *  only exceptions (HookRulingTest.everyDoorPlansWithTheProductsDialect) until those steps delete them and this
+     *  method with them. Since the one-edition program's L2 (2026-12-02; the user: "why would we not use product dialect
+     *  ... shouldn't they always use the product now"): until then ten more subclasses, empty since A2 (2026-11-19, CP-4:
+     *  lite prints its own SQL at every door), were the edge's for each database. */
     public static SqlDialect dialect(DatabaseType type) {
         return switch (type) {
-            case DuckDB -> new DuckDb();
             case H2 -> new H2();
-            case Postgres -> new Postgres();
-            case Databricks -> new Databricks();
-            case Snowflake -> new Snowflake();
-            case BigQuery -> new BigQuery();
             case SQLite -> new SQLite();
-            case MariaDB -> new MariaDb();
-            case MySQL -> new MySql();
-            case Trino -> new Trino();
-            case ClickHouse -> new ClickHouse();
-            case MongoDB -> new MongoDb();
-            case DB2, MemSQL, Sybase, SybaseIQ, Composite, SqlServer, Hive, Presto, Redshift, Spanner, Athena, Oracle,
-                 Aurora -> com.legend.database.Databases.dialect(type);
+            case DuckDB, Postgres, Databricks, Snowflake, BigQuery, MariaDB, MySQL, Trino, ClickHouse, MongoDB, DB2, MemSQL,
+                 Sybase, SybaseIQ, Composite, SqlServer, Hive, Presto, Redshift, Spanner, Athena, Oracle, Aurora ->
+                    com.legend.database.Databases.dialect(type);
         };
-    }
-
-    /** DuckDB, spelled as upstream spells it. */
-    public static final class DuckDb extends com.legend.sql.dialect.DuckDb {
-
     }
 
     /** H2, spelled as upstream spells it. */
@@ -401,27 +392,6 @@ public final class PureText {
         }
 
 
-
-    }
-
-    /** Postgres, spelled as upstream spells it. */
-    public static final class Postgres extends com.legend.sql.dialect.Postgres {
-
-    }
-
-    /** Databricks, spelled as upstream spells it. */
-    public static final class Databricks extends com.legend.sql.dialect.Databricks {
-
-
-    }
-
-    /** Snowflake, spelled as upstream spells it. */
-    public static final class Snowflake extends com.legend.sql.dialect.Snowflake {
-
-    }
-
-    /** BigQuery, spelled as upstream spells it. */
-    public static final class BigQuery extends com.legend.sql.dialect.BigQuery {
 
     }
 
@@ -438,33 +408,7 @@ public final class PureText {
 
     }
 
-    /** MariaDB, spelled as upstream spells it. */
-    public static final class MariaDb extends com.legend.sql.dialect.MariaDb {
-
-    }
-
-    /** MySQL, spelled as upstream spells it. */
-    public static final class MySql extends com.legend.sql.dialect.MySql {
-
-    }
-
-    /** Trino, spelled as upstream spells it. */
-    public static final class Trino extends com.legend.sql.dialect.Trino {
-
-
-    }
-
-    /** ClickHouse, spelled as upstream spells it. */
-    public static final class ClickHouse extends com.legend.sql.dialect.ClickHouse {
-
-    }
-
-    /** MongoDB, spelled as upstream spells it. */
-    public static final class MongoDb extends com.legend.sql.dialect.MongoDb {
-        // (dateTimeFormat, legend-pure's text of a date-time to the millisecond with +0000: gone 2026-11-26, the
-        // edition program's step 8 -- a date-time's text the program goes on computing with is lite's own on every
-        // database, the product's format; the user's ruling of that day, "go with lite in the middle")
-
-
-    }
+    // (DuckDb, Postgres, Databricks, Snowflake, BigQuery, MariaDb, MySql, Trino, ClickHouse and MongoDb, the edge's
+    // subclasses of the product's dialects, "spelled as upstream spells it", each overriding nothing since A2: deleted
+    // 2026-12-02, the one-edition program's L2 -- the door plans those databases in the product's dialects)
 }

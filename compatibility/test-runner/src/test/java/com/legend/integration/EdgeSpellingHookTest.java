@@ -138,13 +138,18 @@ class EdgeSpellingHookTest {
         // that text: A2 of the compatibility program, CP-4; the facet answers lite's own SQL text since)
     }
 
+    /** A door's dialect of each database is the product's, or (H2 and SQLite alone, until L6 and L4) a subclass of it of
+     *  the same name (the one-edition program's L2, 2026-12-02: until then every database's was an edge subclass). */
     @Test
-    void theEdgesDialectsAreTheProductsSubclassed() {
+    void theDoorsDialectsAreTheProductsOrNamedSubclasses() {
         for (DatabaseType type : Databases.implemented()) {
             var product = Databases.dialect(type);
-            var edge = PureText.dialect(type);
-            assertEquals(product.getClass(), edge.getClass().getSuperclass(), type.name());
-            assertEquals(product.getClass().getSimpleName(), edge.getClass().getSimpleName(), type.name());
+            var door = PureText.dialect(type);
+            if (door.getClass() == product.getClass()) {
+                continue;
+            }
+            assertEquals(product.getClass(), door.getClass().getSuperclass(), type.name());
+            assertEquals(product.getClass().getSimpleName(), door.getClass().getSimpleName(), type.name());
         }
     }
 
@@ -163,11 +168,8 @@ class EdgeSpellingHookTest {
     // edge.EmptyCellTexts); the pass, edge.PurePrintForms, and the hook it hung on are deleted)
     private static final Set<String> D1_2 = Set.of();
 
-    /** D1.2's arms on MongoDB. (Its {@code dateTimeFormat}, legend-pure's {@code +0000} text of a date-time in its
-     *  {@code $dateToString}s where the product writes ISO with {@code Z}, 2026-11-15: gone 2026-11-26, the edition
-     *  program's step 8 -- a date-time's text used further is lite's own on every database, the user's ruling of that
-     *  day, "go with lite in the middle"; a shrink.) */
-    private static final Set<String> D1_2_MONGO = Set.of();
+    // (D1_2_MONGO, D1.2's arms on MongoDB: empty since 2026-11-26, deleted with the edge's MongoDB dialect, 2026-12-02,
+    // the one-edition program's L2)
 
     // (D1_2_SCAN_ORDER, D1.2's arms and DuckDB's scanOrderPasses, W6 of docs/records/d-plan-2026-11-16.md, 2026-11-16:
     // the arm is the tests' harness's DuckDB's since 2026-11-26, pinned in HARNESS_OVERRIDES below)
@@ -196,11 +198,11 @@ class EdgeSpellingHookTest {
     // (D1_2_SCAN_ORDER_RAW and D1_2_RAW, DuckDB's and Postgres's raw arm of Phase 6's B4 (ii), 2026-11-17, with DuckDB's
     // scanOrderPasses: the three arms left the edge's dialects for the tests' harness's, 2026-11-26, the edition
     // program's step 9, slice 2; they are pinned in HARNESS_OVERRIDES, so the pinned arms are as many as before)
+    // (BigQuery, ClickHouse, Databricks, DuckDb, MariaDb, MongoDb, MySql, Postgres, Snowflake and Trino: the edge's
+    // dialects of these, each overriding nothing (D1_2, D1_2_MONGO: empty since A2), deleted 2026-12-02 with the
+    // one-edition program's L2 -- the door plans those databases in the product's dialects; a shrink)
     private static final Map<String, Set<String>> OVERRIDES = new TreeMap<>(Map.ofEntries(
-            Map.entry("BigQuery", D1_2), Map.entry("ClickHouse", D1_2), Map.entry("Databricks", D1_2),
-            Map.entry("DuckDb", D1_2), Map.entry("H2", D1_2), Map.entry("MariaDb", D1_2),
-            Map.entry("MongoDb", D1_2_MONGO), Map.entry("MySql", D1_2), Map.entry("Postgres", D1_2),
-            Map.entry("SQLite", withRow22(D1_2)), Map.entry("Snowflake", D1_2), Map.entry("Trino", D1_2)));
+            Map.entry("H2", D1_2), Map.entry("SQLite", withRow22(D1_2))));
 
     /** The arms the tests' harness's dialects override over the product's ({@code compat.HarnessText}, in its own
      *  package since step 9's S11, 2026-11-30; 2026-11-26, the edition program's step 9, slice 2: moved from
@@ -274,24 +276,19 @@ class EdgeSpellingHookTest {
                 "PureText's member types that are no dialect: a new one is listed here with its reason");
     }
 
-    /** The harness's dialect of each database IS the edge's dialect of it, or the edge's sibling (2026-11-26, the
-     *  outside audit's nit 8): the pins below read the harness's classes by name, and this reads what its registry
-     *  hands out, so a slip such as DuckDB answered with the harness's Postgres fails. A sibling since step 9's S11
-     *  (2026-11-30; the user: "Can we put the dialect extensions in the test side instead and not make them public?"):
-     *  the harness subclasses the product's dialect of the database, which the edge's subclasses and adds no arm to,
-     *  so the core opens nothing for the harness (the edge's subclass until then, which sharing the edge's package
-     *  allowed). */
+    /** The harness's dialect of each database IS the door's dialect of it, or a subclass of that (2026-11-26, the outside
+     *  audit's nit 8): the pins below read the harness's classes by name, and this reads what its registry hands out, so
+     *  a slip such as DuckDB answered with the harness's Postgres fails. The harness subclasses the product's dialect of
+     *  the database (step 9's S11, 2026-11-30: the core opens nothing for it), which is the door's own since the
+     *  one-edition program's L2 (2026-12-02: until then an empty edge subclass of the product's, the harness's sibling). */
     @Test
-    void theHarnessesDialectOfEachDatabaseIsTheEdgesOrItsSibling() {
+    void theHarnessesDialectOfEachDatabaseIsTheDoorsOrItsSubclass() {
         Set<String> own = new TreeSet<>();
         for (com.legend.model.ConnectionDefinition.DatabaseType type : com.legend.database.Databases.implemented()) {
-            Class<?> edges = PureText.dialect(type).getClass();
+            Class<?> doors = PureText.dialect(type).getClass();
             Class<?> harnesss = com.legend.compat.HarnessText.dialect(type).getClass();
-            if (harnesss != edges) {
-                assertEquals(edges.getSuperclass(), harnesss.getSuperclass(), "the harness's dialect of " + type);
-                assertEquals(List.of(), Arrays.stream(edges.getDeclaredMethods()).filter(m -> !m.isSynthetic())
-                        .map(java.lang.reflect.Method::getName).toList(),
-                        "the edge's dialect of " + type + " adds no arm, so the harness's sibling loses none");
+            if (harnesss != doors) {
+                assertEquals(doors, harnesss.getSuperclass(), "the harness's dialect of " + type);
                 assertEquals(com.legend.compat.HarnessText.class, harnesss.getEnclosingClass(), "its home, " + type);
                 own.add(type.name());
             }

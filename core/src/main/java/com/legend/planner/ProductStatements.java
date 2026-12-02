@@ -8,7 +8,6 @@ import com.legend.TypedQuery;
 import com.legend.base.Nullable;
 import com.legend.builtin.NativeFn;
 import com.legend.compiler.element.ModelContext;
-import com.legend.compiler.element.Temporal;
 import com.legend.compiler.spec.NativeDispatch;
 import com.legend.compiler.spec.ResultEnvelopeSplice;
 import com.legend.compiler.spec.SpecCompiler;
@@ -51,7 +50,7 @@ import java.util.Set;
  *       made;</li>
  * </ol>
  * and lowered with the PRODUCT's configuration ({@link #configured}: the object layout, the program's
- * minter, the exists-join form unless a temporal class is read, the streaming root where asked, the slots) plus the
+ * minter, the streaming root where asked, the slots) plus the
  * frame's time zone and features and the seedable let prefix, then post-processed by the frame's CTE extraction and
  * nonExecutable pass. A statement that reads an {@code execute(...)}'s result splices its chain (the program's
  * {@link ProgramFrames}, M3f) and runs under that frame's table renames ({@link FramePlanner#renames}); a
@@ -70,9 +69,9 @@ public final class ProductStatements {
      *  first. */
     public static final Set<String> ADMITTED = Set.of("String", "Boolean");
 
-    /** A statement on the product's road, prepared: its kind ({@link Prepared}), and whether it reads a temporal
-     *  class (decided on the inlined body, before the resolver, as the product always has). */
-    public record Statement(Prepared prepared, boolean temporal, ProgramFrames.Reads reads, Set<String> stores) {
+    /** A statement on the product's road, prepared: its kind ({@link Prepared}). (Whether it read a temporal class, which
+     *  chose legend-engine's EXISTS shape: deleted 2026-12-02, the one-edition program's L2, census C12e.) */
+    public record Statement(Prepared prepared, ProgramFrames.Reads reads, Set<String> stores) {
         public Statement {
             stores = java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(stores));
         }
@@ -165,7 +164,6 @@ public final class ProductStatements {
             }
         });
         List<TypedSpec> body = new ArrayList<>(inlined.body());
-        boolean temporal = Temporal.anyTemporalGetAll(body, ctx);
         final List<TypedSpec> stageEnv = body;
         body.replaceAll(b -> NativeDispatch.stage(b, stageEnv,
                 PlanTextRoutines.of(specs, env)));
@@ -184,7 +182,7 @@ public final class ProductStatements {
         Map<String, String> renames = FramePlanner.renames(statements.get(statements.size() - 1),
                 frames.renames(), env.tableReplace(), lets, specs);
         PlanEnv widened = renames == null ? env : env.withTableReplace(renames);
-        return new Statement(BodyPlanner.prepare(body, widened), temporal, inlined.reads(), stores);
+        return new Statement(BodyPlanner.prepare(body, widened), inlined.reads(), stores);
     }
 
     /** The model's and the mappings' code that {@code edition}'s audience's own Java runs where {@code body} reaches
@@ -411,14 +409,14 @@ public final class ProductStatements {
 
     /** {@code p} lowered on the product's road: {@code streaming} the streaming graph root, {@code slots} the query's
      *  declared parameters, {@code sites} the program's object-id minter. */
-    static SqlQuery lower(TypedQuery query, Prepared.Planned p, boolean temporal,
+    static SqlQuery lower(TypedQuery query, Prepared.Planned p,
             boolean streaming, List<SqlExpr.PlanParam> slots, ObjectSites sites) {
         // a relation read more than once written once, but where the engine's cteExtractionPostProcessor names the
         // statement's subqueries itself (legend-engine's text: SharedRelations, 2026-11-04; the merge of main on
         // 2026-11-06 kept it on the test road alone, BodyPlanner.lowererFor -- the second review's finding 1)
         // (a statement whose answer is a comparison of two whole sides is the lowering's to ask for, where the
         // product's own rule lowers it: Lowerer.wholeAnswer, over the answers this class hands every lowerer below)
-        Lowerer lowerer = lowerer(query, p, temporal, streaming, slots, sites)
+        Lowerer lowerer = lowerer(query, p, streaming, slots, sites)
                 .sharingRelations(!p.env().postProcessors().extractCtes());
         SqlQuery plan = lowerer.lower(seeded(p.body(), p.env(), query.context()));
         return postProcessed(plan, p.env());
@@ -441,17 +439,17 @@ public final class ProductStatements {
 
     /** The Lowerer {@code p} lowers with on the product's road: the product's configuration, the frame's time zone,
      *  the features of the frame, the statement's tree and the caller. */
-    static Lowerer lowerer(TypedQuery query, Prepared.Planned p, boolean temporal,
+    static Lowerer lowerer(TypedQuery query, Prepared.Planned p,
             boolean streaming, List<SqlExpr.PlanParam> slots, ObjectSites sites) {
-        return lowerer(query, p.body(), p.env(), temporal, streaming, slots, sites);
+        return lowerer(query, p.body(), p.env(), streaming, slots, sites);
     }
 
     /** The Lowerer {@code body} (prepared on {@code env}) lowers with on the product's road. */
     static Lowerer lowerer(TypedQuery query, List<TypedSpec> body, PlanEnv env,
-            boolean temporal, boolean streaming, List<SqlExpr.PlanParam> slots,
+            boolean streaming, List<SqlExpr.PlanParam> slots,
             ObjectSites sites) {
         // the environment's time zone and relation-text facet (PlanEnv.configure, B17 2026-11-17)
-        Lowerer made = env.configure(configured(query, temporal, streaming, slots, BodyPlanner.featuresOf(env, body),
+        Lowerer made = env.configure(configured(query, streaming, slots, BodyPlanner.featuresOf(env, body),
                 sites)).withOptions(env.options()).withFloatLiteralKind(env::floatLiteralKind);
         // a comparison of two whole sides is answered by the planner's statement for it, wherever it stands
         // (RootComparison.over): each side lowered as the statement it is, by a lowerer made as this one. Handed
@@ -459,7 +457,7 @@ public final class ProductStatements {
         java.util.Set<String> parameters = new java.util.LinkedHashSet<>();
         slots.forEach(slot -> parameters.add(slot.name()));
         return made.withWholeComparisons(RootComparison.over(body, env.queryLets(), parameters,
-                side -> lowerer(query, side, env, temporal, false, slots, sites)
+                side -> lowerer(query, side, env, false, slots, sites)
                         .sharingRelations(!env.postProcessors().extractCtes())
                         .lower(seeded(side, env, query.context())),
                 query.context()));
@@ -469,22 +467,18 @@ public final class ProductStatements {
      * THE LOWERER'S CONFIGURATION, the planner's own (the user's ruling of 2026-11-13, option (b): until then
      * TypedQuery.lowerer, a public root door): the model's object layouts (every object its identity and its class,
      * docs/OBJECT_IDENTITY_2026_10_20.md §3.1; D91: equal() over keyed instances is the key relation on every lane, the
-     * plan's too), the engine's exists-join form unless a temporal class is read ({@code temporal}), the streaming graph
+     * plan's too), the streaming graph
      * root if asked, the query's feature flags, each slot a value the statement binds, its objects' sites named by
      * {@code sites} (the program's one minter, shared by every statement of a program: the test-is-the-product plan's
      * B9, 2026-10-31). Package-private: built here and in PlanMaker alone, as it was built, in the same order.
      */
-    static Lowerer configured(TypedQuery query, boolean temporal, boolean streaming, List<SqlExpr.PlanParam> slots,
+    static Lowerer configured(TypedQuery query, boolean streaming, List<SqlExpr.PlanParam> slots,
             Set<Feature> features, ObjectSites sites) {
         ModelContext ctx = query.context();
         Lowerer planLw = new Lowerer(t -> com.legend.compiler.element.ClassLayouts.objectLayoutOf(ctx, t),
                 f -> ctx.findClass(f).isPresent(), ctx.implementations())
                 .withInstanceKeys(t -> com.legend.compiler.element.EqualityKeys.resolve(ctx, t))
                 .withObjectIdentity(sites::idOf);
-        if (!temporal) {
-            // the style's forms decide its shape (J19, S367): the product's keeps the EXISTS
-            planLw = planLw.withExistsJoinable();
-        }
         if (streaming) {
             planLw = planLw.withStreamingGraphRoot();
         }
@@ -520,13 +514,13 @@ public final class ProductStatements {
         com.legend.compiler.spec.CrossTypeComparisons.refuse(query.body());
         Statement s = prepare(query, query.body(), runtime, null, Set.of(), style);
         Prepared.Planned p = planned(s);
-        return lower(query, p, s.temporal(), false, List.of(), new ObjectSites());
+        return lower(query, p, false, List.of(), new ObjectSites());
     }
 
     /** A store write prepared on the product's road, lowered: its statement, the seedable let prefix before it. A
      *  write under the frame's post-processors is refused by name, as the test road refuses it (the writes design's
      *  leg 2 writes the table it names). */
-    static SqlDml storeWrite(TypedQuery query, Prepared.StoreWrite w, boolean temporal,
+    static SqlDml storeWrite(TypedQuery query, Prepared.StoreWrite w,
             List<SqlExpr.PlanParam> slots, ObjectSites sites) {
         PlanEnv env = w.env();
         if (!env.tableReplace().isEmpty() || env.postProcessors().extractCtes()
@@ -537,7 +531,7 @@ public final class ProductStatements {
         }
         List<TypedSpec> statements = new ArrayList<>(w.body().subList(0, w.body().size() - 1));
         statements.add(w.write());
-        return lowerer(query, statements, env, temporal, false, slots, sites).lowerStoreWrite(
+        return lowerer(query, statements, env, false, slots, sites).lowerStoreWrite(
                 seeded(statements, env, query.context()));
     }
 

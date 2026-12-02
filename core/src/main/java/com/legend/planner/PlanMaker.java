@@ -129,7 +129,7 @@ public final class PlanMaker {
         }
         // a typed plan answers a graph fetch's objects one per row: the streaming graph root
         Prepared.Planned planned = ProductStatements.planned(st);
-        Compiler.LoweredQuery l = new Compiler.LoweredQuery(ProductStatements.lower(query, planned, st.temporal(), true,
+        Compiler.LoweredQuery l = new Compiler.LoweredQuery(ProductStatements.lower(query, planned, true,
                 withStamps(slots, frames), new ObjectSites()),
                 planned.body().get(planned.body().size() - 1), query.context());
         Decided decided = decide(l.ctx(), runtime, style);
@@ -209,8 +209,7 @@ public final class PlanMaker {
                         + " which the process's catalog answers: a snapshot's copy reads its host's database");
             }
             Prepared.Planned planned = ProductStatements.planned(st);
-            Compiler.LoweredQuery l = new Compiler.LoweredQuery(ProductStatements.lower(query, planned, st.temporal(),
-                    true, withStamps(List.of(), frames), new ObjectSites()),
+            Compiler.LoweredQuery l = new Compiler.LoweredQuery(ProductStatements.lower(query, planned, true, withStamps(List.of(), frames), new ObjectSites()),
                     planned.body().get(planned.body().size() - 1), query.context());
             // the product's own spelling: a snapshot's copy is a host's product road (phase D, D1.0; merged 2026-11-13)
             SqlDialect decided = decide(l.ctx(), runtime, com.legend.database.PlanStyle.PRODUCT).dialect();
@@ -601,7 +600,7 @@ public final class PlanMaker {
             return;
         }
         Prepared.Planned sp = ProductStatements.planned(st);
-        Lowerer lowerer = ProductStatements.lowerer(query, sp, st.temporal(), false,
+        Lowerer lowerer = ProductStatements.lowerer(query, sp, false,
                 withStamps(state.slots(), state.frames()), state.sites());
         SqlQuery grid = lowerer.lower(ProductStatements.seeded(sp.body(), sp.env(), query.context()));
         ExecutionPlan.Sql stagedSql = sql(state.dialect().renderStatement(new SqlDml.CreateTempTableAs(table, grid,
@@ -637,7 +636,7 @@ public final class PlanMaker {
         }
         // a relation read more than once written once, but where the engine's CTE extraction names the statement's
         // subqueries itself (as ProductStatements.lower: the third review's finding 6, 2026-11-07)
-        Lowerer lowerer = ProductStatements.lowerer(query, sp, st.temporal(), false,
+        Lowerer lowerer = ProductStatements.lowerer(query, sp, false,
                 withStamps(state.slots(), state.frames()), state.sites())
                 .sharingRelations(!sp.env().postProcessors().extractCtes());
         SqlQuery q = state.read(FrameCtes.attach(EnumValueTables.apply(lowerer.namedColumns(
@@ -701,7 +700,7 @@ public final class PlanMaker {
             return;
         }
         if (st.prepared() instanceof Prepared.StoreWrite w) {
-            SqlDml dml = state.read(ProductStatements.storeWrite(query, w, st.temporal(), state.slots(),
+            SqlDml dml = state.read(ProductStatements.storeWrite(query, w, state.slots(),
                     state.sites()));
             state.add(new ExecutionPlan.Update(sql(dialect.renderStatement(dml), target, null),
                     last ? ExecutionPlan.COUNT : null));

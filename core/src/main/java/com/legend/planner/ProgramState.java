@@ -129,7 +129,7 @@ public final class ProgramState {
     public SqlQuery lowered(ProductStatements.Statement st, boolean last) {
         // the frames it reads as their CTE defined ahead of it (M3g)
         return read(FrameCtes.attach(EnumValueTables.apply(ProductStatements.lower(query,
-                ProductStatements.planned(st), st.temporal(), last, PlanMaker.withStamps(slots, frames), sites)),
+                ProductStatements.planned(st), last, PlanMaker.withStamps(slots, frames), sites)),
                 st.reads().definitions()));
     }
 

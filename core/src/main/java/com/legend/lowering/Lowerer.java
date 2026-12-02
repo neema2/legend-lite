@@ -208,10 +208,10 @@ public final class Lowerer {
      * resolves through the ordinary let-binding channel. */
     /** VERBATIM equality under the mapping's own definition (NullSemantics.verbatim). */
     private boolean verbatimEquality;
-    /** A filter's correlated EXISTS over a to-many join may be written as a join to the distinct keys, where the plan
-     *  style's forms choose ({@link LoweringForms#existsJoin}): the planner's own fact of the statement (the edge audit's
-     *  J19; a LoweringShape's field until J40, 2026-11-18, when the shape's forms became the plan style's alone). */
-    private boolean existsJoinable;
+    // (existsJoinable, whether a filter's correlated EXISTS over a to-many join could be written as a join to the
+    // distinct keys where the plan style's forms chose -- legend-engine's shape, the edge audit's J19: deleted 2026-12-02,
+    // the one-edition program's L2, census C12e, the user's word on register S367, "Exists - yes": every door writes the
+    // correlated EXISTS as lowered, and a dialect that cannot correlate one decomposes it at render, ClickHouse)
     /** The query's execution feature flags (FeatureRules): builder-style like
      *  the style; LEGACY_SQL_NULL_UNSAFE_EQUALS selects the verbatim equality
      *  form (plain {@code =}) at the four scalar sites. */
@@ -679,13 +679,6 @@ public final class Lowerer {
             return null;
         }
         return wholeComparisons.asTheStatement(comparison, negated);
-    }
-
-    /** A filter's correlated EXISTS over a to-many join is one the plan style's forms may write as a join to the distinct
-     *  keys ({@link LoweringForms#existsJoin}; the edge audit's J19: the product's form keeps the EXISTS). */
-    public Lowerer withExistsJoinable() {
-        this.existsJoinable = true;
-        return this;
     }
 
     /** STREAMING graph root (driver opt-in) — see {@link
@@ -2569,11 +2562,9 @@ public final class Lowerer {
         }
         return switch (slot) {
             case WHERE -> {
-                SqlSelect m = src.withWhere(
-                        mergeWhere(src.where(), predicate, f.stamp()));
-                // the product's EXISTS as lowered, legend-engine's shape a join to the distinct keys (J19, S367)
-                yield existsJoinable ? styled().forms().existsJoin(m,
-                        new ExistsSites(this::nextAlias, whereZones()::keysWhere)) : m;
+                // the EXISTS as lowered at every door (S367, amended 2026-12-02: legend-engine's join to the distinct
+                // keys is written nowhere, L2)
+                yield src.withWhere(mergeWhere(src.where(), predicate));
             }
             case HAVING -> src.withHaving(src.having() == null ? predicate
                     : Fold.mergeAnd(src.having(), predicate));
@@ -2652,21 +2643,11 @@ public final class Lowerer {
         return new SqlExpr.ArrayLit(c.elements().stream().map(element).toList());
     }
 
-    /** This lowering's WHERE merges, the style's (L10): made at the first merge, one per lowering. */
-    private @com.legend.base.Nullable WhereZones whereZones;
-
-    private WhereZones whereZones() {
-        if (whereZones == null) {
-            whereZones = styled().forms().whereZones();
-        }
-        return whereZones;
-    }
-
-    private SqlExpr mergeWhere(@com.legend.base.Nullable SqlExpr existing,
-            SqlExpr predicate,
-            com.legend.compiler.spec.typed.TypedFilter.Stamp stamp) {
-        // the style's merge (L10): the product's append, legend-engine's zones (kept for its exists form)
-        return whereZones().merge(existing, predicate, stamp);
+    /** A statement's WHERE with {@code predicate} appended: conjunct order is no answer's. (The style's merge until
+     *  2026-12-02, L10's zones: legend-engine's form ordered the conjuncts by zone to write legend-engine's SQL shape --
+     *  deleted, the one-edition program's L2, census C12f.) */
+    private static SqlExpr mergeWhere(@com.legend.base.Nullable SqlExpr existing, SqlExpr predicate) {
+        return existing == null ? predicate : Fold.mergeAnd(existing, predicate);
     }
 
     /** The isolate-terminal boundary: the select was JUST isolated, so an
@@ -5430,11 +5411,8 @@ public final class Lowerer {
             SqlExpr twoValued = Equalities.guardedSides(pred) == null ? null : EqNot.negate(pred, false);
             pred = twoValued != null ? twoValued : SqlExpr.Call.of(SqlFn.NOT, pred);
         }
-        // the exists PREDICATE is user-zone: it seeds the subselect's
-        // conjuncts (engine buildExistsPredicate), correlation and
-        // milestoning stamps order after it via the zone merge
-        return sub.withWhere(mergeWhere(sub.where(), pred,
-                com.legend.compiler.spec.typed.TypedFilter.Stamp.NONE));
+        // the exists predicate joins the subselect's conjuncts, appended
+        return sub.withWhere(mergeWhere(sub.where(), pred));
     }
 
     // ==================================================================

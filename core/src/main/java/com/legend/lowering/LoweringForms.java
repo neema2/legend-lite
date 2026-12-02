@@ -25,10 +25,11 @@ import com.legend.sql.SqlSelect;
  * audit's L6, 2026-11-18: until then folded unconditionally) -- the product's stays the array, lite's own (the user's
  * ruling of 2026-11-03: "the right clean thing in lite, the backward-compatible thing in compatibility mode");
  * legend-engine's JsonBuilder writes exactly one object bare, the edge folding the wrapped array itself.</li>
- * <li>{@link #existsJoin} (the edge audit's J19, the user's ruling of 2026-11-17, "Yes to the rule"; register S367): a
- * filter's correlated {@code EXISTS} over a to-many join -- legend-engine's SQL writes its "second exists emission", a
- * join to the distinct keys ({@code ExistsJoinForm}), the edge's forms; the product's form the EXISTS as lowered, the
- * leanest SQL, a dialect that cannot correlate one decomposing it at render (ClickHouse, {@code sql.ExistsJoins}).</li>
+ * <li>(a filter's correlated {@code EXISTS} over a to-many join was a form here, {@code existsJoin}, with the WHERE's
+ * conjunct zones, {@code whereZones}, until 2026-12-02: legend-engine's join to the distinct keys at the edge's forms,
+ * the EXISTS as lowered in the product's. Deleted by the one-edition program's L2, census C12e and C12f, the user's word
+ * amending register S367: every door writes the EXISTS as lowered, the leanest SQL, and a dialect that cannot
+ * correlate one decomposes it at render, ClickHouse, {@code sql.ExistsJoins}.)</li>
  * <li>(the relational isNumeric was a form here until 2026-11-26: legend-engine's own check on each database is a
  * row of its door's table now, {@code edge.EngineTable}, and the product's one numeric check is the function's own
  * rule.)</li>
@@ -55,12 +56,7 @@ public interface LoweringForms {
      *  written; legend-engine's with its parser's one tolerance, {@code '}{'} read as {@code '},{'}. */
     SqlExpr parsedJson(SqlExpr text);
 
-    /** A filtered select ({@code filtered}) whose {@code EXISTS} conjuncts are kept as lowered, or written as joins to the
-     *  distinct keys over the statement's {@code sites} (the lens audit's item 1, 2026-11-18: the lowering hands its
-     *  sites, never the rewrite; the edge's form calls the product's building block, sql.ExistsJoins). */
-    SqlSelect existsJoin(SqlSelect filtered, ExistsSites sites);
-
-    /** A fresh statement's WHERE merges (L10): the product's appends each predicate and keeps no zones; legend-engine's
-     *  orders the conjuncts by zone and keeps each split for its exists form ({@link WhereZones}). */
-    WhereZones whereZones();
+    // (existsJoin and whereZones, legend-engine's SQL shapes -- an EXISTS as a join to the distinct keys, and a WHERE's
+    // conjuncts ordered by zone: deleted 2026-12-02, the one-edition program's L2, census C12e and C12f; every door
+    // writes the EXISTS as lowered and appends its conjuncts, register S367 amended by the user's word)
 }

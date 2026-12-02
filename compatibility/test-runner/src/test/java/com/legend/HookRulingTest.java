@@ -707,14 +707,14 @@ class HookRulingTest {
                 }
             }
         }
+        // (the edge's own DuckDB and Postgres, PureText$DuckDb and $Postgres: deleted 2026-12-02, the one-edition
+        // program's L2 -- empty since A2, the door plans both in the product's dialects)
         assertEquals(Map.of(
-                "com.legend.edge.PureText$DuckDb", "com.legend.sql.dialect.DuckDb in libedge.jar",
-                "com.legend.edge.PureText$Postgres", "com.legend.sql.dialect.Postgres in libedge.jar",
                 "com.legend.compat.HarnessText$DuckDb", "com.legend.sql.dialect.DuckDb in libtest_harness.jar",
                 "com.legend.compat.HarnessText$Postgres", "com.legend.sql.dialect.Postgres in libtest_harness.jar"),
-                subclasses, "a subclass of the product's DuckDB or Postgres outside the edge and the tests' harness");
-        for (String edge : List.of("com.legend.edge.PureText$DuckDb", "com.legend.edge.PureText$Postgres")) {
-            assertTrue(Modifier.isFinal(Class.forName(edge).getModifiers()), edge + " is final, as every edge dialect is");
+                subclasses, "a subclass of the product's DuckDB or Postgres outside the tests' harness");
+        for (String harness : List.of("com.legend.compat.HarnessText$DuckDb", "com.legend.compat.HarnessText$Postgres")) {
+            assertTrue(Modifier.isFinal(Class.forName(harness).getModifiers()), harness + " is final");
         }
     }
 
@@ -865,11 +865,9 @@ class HookRulingTest {
                 + " words to the edge's recorder");
     }
 
-    /** What {@code dialects} gives a database type that is not the edge's own dialect (the edge audit's K16, 2026-11-17:
-     *  PureText.dialect hands a database it has no dialect for to the product's Databases.dialect, which refuses it by
-     *  name today -- a product dialect for one of them would then reach the edge's planning silently, a fallback):
-     *  "type -> class" for each type answered by a class outside {@code com.legend.edge}; a refusal by name holds. */
-    static List<String> notTheEdges(java.util.function.Function<com.legend.model.ConnectionDefinition.DatabaseType,
+    /** What {@code dialects} gives each database type that is not the product's own dialect for it: "type -> class"; a
+     *  refusal by name holds (the product refuses the same type by name). */
+    static List<String> notTheProducts(java.util.function.Function<com.legend.model.ConnectionDefinition.DatabaseType,
             com.legend.sql.dialect.SqlDialect> dialects) {
         List<String> out = new java.util.ArrayList<>();
         for (com.legend.model.ConnectionDefinition.DatabaseType t
@@ -880,21 +878,27 @@ class HookRulingTest {
             } catch (NotImplementedException refused) {
                 continue;
             }
-            if (!inEdge(d.getClass().getPackageName())) {
+            if (d.getClass() != com.legend.database.Databases.dialect(t).getClass()) {
                 out.add(t + " -> " + d.getClass().getName());
             }
         }
         return out;
     }
 
-    /** Every database the edge plans for has the edge's own dialect, or is refused by name -- never the product's. */
+    /** EVERY DOOR PLANS WITH THE PRODUCT'S DIALECT (the one-edition program's L2, 2026-12-02; the user: "why would we not
+     *  use product dialect that feels like a weird thing we put in - shouldn't they always use the product now"). The
+     *  reverse of the edge audit's K16 (2026-11-17: the edge never planned with the product's dialect), which dated from
+     *  when the edge's dialects printed legend-engine's SQL text; since A2 (2026-11-19, CP-4) every door prints lite's own.
+     *  The only exceptions are two subclasses that still carry a mechanism with its home in a later step -- H2's
+     *  legend-engine session settings (census C03, connection data, L6) and SQLite's Decimal arithmetic (C02, an edition
+     *  row, L4) -- pinned exactly: a new one fails, and each leaves with its step. */
     @Test
-    void theEdgesDialectIsNeverTheProducts() {
-        assertEquals(List.of(), notTheEdges(com.legend.edge.PureText::dialect), "a database the edge plans with the"
-                + " product's dialect: write the edge's (PureText), or refuse it by name");
-        List<String> product = notTheEdges(com.legend.database.Databases::dialect);
-        assertTrue(product.size() >= 3 && product.stream().allMatch(p -> p.contains(" -> com.legend.sql.dialect.")),
-                "the check bites: the product's dialects are named, " + product);
+    void everyDoorPlansWithTheProductsDialect() {
+        assertEquals(List.of("H2 -> com.legend.edge.PureText$H2", "SQLite -> com.legend.edge.PureText$SQLite"),
+                notTheProducts(com.legend.edge.PureText::dialect), "a door's dialect that is not the product's: a"
+                        + " mechanism of its own, which goes to its home (the edition, connection data), never a dialect");
+        assertTrue(notTheProducts(com.legend.compat.HarnessText::dialect).size() >= 2,
+                "the check bites: the tests' harness's own DuckDB and Postgres are named");
     }
 
     /** Whether {@code pkg} is the edge's package or one under it -- its prefix with its dot (the GUARD stream's C.14,
