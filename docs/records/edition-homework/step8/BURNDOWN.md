@@ -68,7 +68,9 @@ Counts are DuckDB / H2 / PCT; a body may name several parts.
    `CASE WHEN COUNT(*) = 1 THEN MIN(json_object(...)) ...` where the product writes a JSON array: legend-engine's
    serializer's layout, composed in SQL. Likely presentation in SQL; a candidate for B8b's road (printed in Java).
 3. **`exists` as a distinct left join** (`form:LoweringForms`: about 22 / 22 / 7): a difference of meaning held in an
-   edge form instead of a row of the door's table. Ruling: make it a row, or register the form.
+   edge form instead of a row of the door's table. Ruling: make it a row, or register the form. **DONE 2026-12-02**
+   (the one-edition program's L2; the user's word, "Exists - yes"): neither -- the form is deleted, every door writes
+   the correlated EXISTS as lowered (register S367 amended).
 4. **A raw setup statement's spelling** (`dialect`, DuckDB alone: 67 and more beside other parts): upstream's raw SQL kept
    as written by `PureText$DuckDb.raw`, a named override (`ArchitectureTest.EDGE_DIALECT_OVERRIDES`); test data.
    Ruling: count the named override as an explanation, or not.

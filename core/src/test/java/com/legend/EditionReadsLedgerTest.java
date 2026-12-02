@@ -197,10 +197,9 @@ class EditionReadsLedgerTest {
             Map.entry("lowering.FeatureRules -> platform.Feature.PUSH_DOWN_ENUM_TRANSFORM", 1),
             Map.entry("lowering.JsonLane -> lowering.LoweringForms.parsedJson", 1),
             Map.entry("lowering.ListEncodings -> lowering.EditionTable.checks", 1),
+            // (lowering.Lowerer -> lowering.LoweringForms.existsJoin and .whereZones, 1 each: deleted 2026-12-02, the one-edition program's L2, census C12e/C12f: every door writes the EXISTS as lowered and appends its conjuncts (S367 amended by the user's word); a down move)
             Map.entry("lowering.Lowerer -> lowering.LoweringForms.executeValues", 2),
-            Map.entry("lowering.Lowerer -> lowering.LoweringForms.existsJoin", 1),
             Map.entry("lowering.Lowerer -> lowering.LoweringForms.objectReferenceConnection", 1),
-            Map.entry("lowering.Lowerer -> lowering.LoweringForms.whereZones", 1),
             Map.entry("lowering.Lowerer -> platform.Feature.LEGACY_SQL_NULL_UNSAFE_EQUALS", 1),
             Map.entry("lowering.NamedRules -> lowering.EditionTable.emptyCellWord", 1),
             Map.entry("lowering.ProductRelationText -> lowering.DateTimeTexts.dateTimeText", 1),

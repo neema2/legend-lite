@@ -704,8 +704,10 @@ Dialects: `AnsiSqlRenderer` → `DuckDb`, `Postgres`, `SQLite`, `MariaDb` (→ `
 `ClickHouse`, `Snowflake`, `Databricks`, `BigQuery`, `MongoDb` (whose text is an aggregation pipeline, not SQL:
 docs/MONGODB_PLAN_2026_10_16.md); `H2` (lite's one H2, 2.5.252; `H2Modern`, the second dialect a server's version
 chose, went 2026-11-05 with every plan's server versions). `com.legend.database.Databases` constructs the
-one a declared database type runs on; the compatibility edge's `PureText.dialect` subclasses each with upstream's
-spellings.
+one a declared database type runs on; a compatibility door plans in the same dialects (`PureText.dialect`), but for
+two subclasses that each still carry a mechanism with its home in a later step of the one-edition program: H2's
+legend-engine session settings (connection data, L6) and SQLite's Decimal arithmetic (an edition row, L4). (Until
+2026-12-02, its L2, the edge subclassed every database's dialect; ten of them overrode nothing since A2.)
 
 Render methods are switch **expressions** with **no `default ->` arm**, so
 javac enforces exhaustiveness. When a dialect genuinely cannot express a

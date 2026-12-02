@@ -1087,9 +1087,7 @@ class JavaEvalLedgerTest {
                             // the texts of upstream's refusals, and legend-pure's raise sentences, as SQL (the effects'
                             // ledger texts, EffectTexts.java, left for the harness, 2026-11-26, the edition program's step 9, slice 1)
                             "PureMessages.java",
-                            // 2026-11-18, L10: legend-engine's WHERE conjunct zones, moved from lowering.WhereMerge (and the
-                            // DISTINCT-key subselect's zone order, from sql.ExistsJoins); its own order, nothing evaluated
-                            "EngineWhereZones.java",
+                            // (EngineWhereZones.java, legend-engine's WHERE conjunct zones, L10: deleted 2026-12-02, the one-edition program's L2, census C12e/C12f: every door writes the EXISTS as lowered and appends its conjuncts (S367 amended by the user's word); a down move)
                             // (SiteWords.java and SiteWordsRecorder.java, K10b's words of a planned raise site and
                             // their recorder: deleted 2026-11-20 with stage B's B1 -- a site is worded after the run
                             // from its record)

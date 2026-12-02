@@ -128,9 +128,7 @@ class CodeShapeGuardrailTest {
             // reads in flight on an enclosing row's behalf (2026-10-15): the depth the resolvers consult so a
             // correlated read spends no pass's fold budget; raised and lowered around the read
             "Lowerer.correlatedReads",
-            // the style's WHERE merges for this lowering (L10, 2026-11-18): made at the first merge from the style the
-            // Lowerer is handed (withStyled, itself a mutable field), one per lowering; the edge's keeps its zone split
-            "Lowerer.whereZones",
+            // (Lowerer.whereZones, the style's WHERE merges for this lowering, L10: deleted 2026-12-02, the one-edition program's L2, census C12e/C12f: every door writes the EXISTS as lowered and appends its conjuncts (S367 amended by the user's word); a down move)
             // a raw grid report's input in flight (2026-10-31, the planner-driver seam program's S3c): the depth
             // rawGrid consults so a report reads its grid as the grid itself, never as its rows' cells; raised and
             // lowered around the input's lowering, correlatedReads' lifecycle
@@ -308,7 +306,8 @@ class CodeShapeGuardrailTest {
             // option (builder-style, set once before lower())
             // (Lowerer.shape -> Lowerer.existsJoinable, 2026-11-18, J40, the orchestrator's ruling (7): the shape's forms
             // are the plan style's alone, its one remaining field the planner's fact, set once by withExistsJoinable)
-            "Lowerer.verbatimEquality", "Lowerer.existsJoinable",
+            // (Lowerer.existsJoinable: deleted 2026-12-02, the one-edition program's L2, census C12e/C12f: every door writes the EXISTS as lowered and appends its conjuncts (S367 amended by the user's word); a down move)
+            "Lowerer.verbatimEquality",
             // a DateTime's text in a message, the style's two-form answer (census B9, 2026-11-17): builder-style, set
             // once by withStyled before lower(), beside the style's other text facets
             "Lowerer.dateTimes",   // engineText until 2026-11-17 (Phase 6's B5: a LoweringShape, the edge's choice)

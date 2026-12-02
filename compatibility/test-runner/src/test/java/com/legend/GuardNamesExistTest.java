@@ -95,6 +95,10 @@ class GuardNamesExistTest {
                     "held deleted (C44, L2), 2026-12-02"),
             Map.entry("OneEditionFinishLineTest.java | com.legend.edge.PureText#requirePureV1",
                     "held deleted (C37, L2), 2026-12-02"),
+            Map.entry("OneEditionFinishLineTest.java | com.legend.lowering.LoweringForms#existsJoin",
+                    "held deleted (C12e, L2), 2026-12-02"),
+            Map.entry("OneEditionFinishLineTest.java | com.legend.lowering.WhereZones",
+                    "held deleted (C12f, L2), 2026-12-02"),
             Map.entry("OneEditionFinishLineTest.java | com.legend.planner.PlantedEditionReader#noSuchMember",
                     "planted, 2026-12-02"),
             // (JudgingRulesReachTest's planted rules, a prefix: gone 2026-11-18 with the test, E-Java's 070c4ea3e, train 18)

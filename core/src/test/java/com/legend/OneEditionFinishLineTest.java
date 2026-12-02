@@ -115,8 +115,9 @@ class OneEditionFinishLineTest {
             live("C12c executeValues", "com.legend.lowering.LoweringForms#executeValues", Fate.PRESENTER),
             live("C12d objectReferenceConnection", "com.legend.lowering.LoweringForms#objectReferenceConnection",
                     Fate.PRESENTER),
-            live("C12e existsJoin", "com.legend.lowering.LoweringForms#existsJoin", Fate.DELETED),
-            live("C12f whereZones", "com.legend.lowering.WhereZones", Fate.DELETED),
+            // gone 2026-12-02, L2: every door writes the EXISTS as lowered and appends its conjuncts (S367 amended)
+            new Row("C12e existsJoin", "com.legend.lowering.LoweringForms#existsJoin", Fate.DELETED, false),
+            new Row("C12f whereZones", "com.legend.lowering.WhereZones", Fate.DELETED, false),
             live("C13 the test-data generator's printing", "com.legend.testdatagen.TestDataPlanner$Printing",
                     Fate.PRESENTER),
             live("C14 an activity's SQL text", "com.legend.planner.ActivityTexts", Fate.PRESENTER),
@@ -161,7 +162,7 @@ class OneEditionFinishLineTest {
                     Fate.DELETED, false));
 
     /** The rows still to leave, over the core's rows: measured 2026-12-02 (L1), 37 of 45. The finish line is 0. */
-    private static final int CORE_TO_GO = 35;   // 37 -> 35, L2 (2026-12-02): C44, C37
+    private static final int CORE_TO_GO = 33;   // 37 -> 33, L2 (2026-12-02): C44, C37, C12e, C12f
 
     /** The rows this measure holds. */
     protected List<Row> rows() {
@@ -205,7 +206,7 @@ class OneEditionFinishLineTest {
             Map.entry("com.legend.lowering.ListTexts", Set.of("com.legend.edge.PureListTexts", "com.legend.lowering.ProductListTexts")),
             Map.entry("com.legend.lowering.LoweringForms", Set.of("com.legend.edge.EdgeLoweringForms", "com.legend.lowering.ProductLoweringForms")),
             Map.entry("com.legend.lowering.PureOnlyTexts", Set.of("com.legend.edge.EdgePureOnlyTexts")),
-            Map.entry("com.legend.lowering.WhereZones", Set.of("com.legend.edge.EngineWhereZones", "com.legend.lowering.ProductLoweringForms (anonymous, 1)")),
+            // (com.legend.lowering.WhereZones: deleted 2026-12-02, L2, census C12f)
             Map.entry("com.legend.planner.ActivityTexts", Set.of("com.legend.edge.PureText (lambda, 1)", "com.legend.planner.PlanAllocations (lambda, 1)")),
             Map.entry("com.legend.planner.Edition", Set.of("com.legend.edge.EngineTable", "com.legend.edge.PureTable", "com.legend.planner.LiteEdition")),
             Map.entry("com.legend.planner.RoutedQueries", Set.of("com.legend.edge.PureText (lambda, 1)", "com.legend.planner.PlanAllocations (lambda, 1)")),
@@ -389,7 +390,7 @@ class OneEditionFinishLineTest {
                 "com.legend.result.CellText$Forms", "com.legend.exec.ProgramRunner$ProgramSink",
                 // closed over the census (the review of L1): the comparison rule, the where-zones form, the server's
                 // doors
-                "com.legend.compiler.spec.CrossTypeRule", "com.legend.lowering.WhereZones",
+                "com.legend.compiler.spec.CrossTypeRule",
                 "com.legend.server.MountProvider"));
         com.legend.edge.PlanStyleFacets.KINDS.forEach(k -> all.add(k.getName()));
         com.legend.edge.PlanStyleFacets.TWO_FORMS.forEach(k -> all.add(k.getName()));

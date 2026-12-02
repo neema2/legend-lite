@@ -878,7 +878,7 @@ class SystemArchitectureTest {
             java.util.Map.entry("com.legend.edge.PlanEnumForm", "PLAN TEXT"),
             java.util.Map.entry("com.legend.edge.EngineParams", "PLAN TEXT"),
             java.util.Map.entry("com.legend.edge.EngineAllocations", "PLAN TEXT"),
-            java.util.Map.entry("com.legend.edge.EngineWhereZones", "PLAN TEXT"),
+            // (com.legend.edge.EngineWhereZones: deleted 2026-12-02, the one-edition program's L2, census C12e/C12f: every door writes the EXISTS as lowered and appends its conjuncts (S367 amended by the user's word); a down move)
             java.util.Map.entry("com.legend.edge.InProtocol", "PLAN TEXT"),
             java.util.Map.entry("com.legend.edge.EngineSeedText", "PLAN TEXT"),
             java.util.Map.entry("com.legend.edge.TestDataPlanText", "PLAN TEXT"),
