@@ -605,6 +605,24 @@ legend-engine writes no check for these, so the database answers. Lite raises Pu
   the cast's text on Postgres, Trino, Snowflake, ClickHouse, Databricks and BigQuery beside legend-engine's.
 - **Register:** S438.
 
+### 32. Where legend-engine computes in its own Java, lite answers as Pure does (the one-edition program, 2026-12-02)
+- **Read, not run** (register S456 to S460). legend-engine runs most of a program in the database; what its store
+  cannot take (a function with no SQL over a store query's rows, a lambda with no store at all) it runs in Java it
+  generates. That Java agrees with legend-pure's in all but five places, and in those five lite answers Pure's way (the
+  user, 2026-12-02: "yes pure's answer"):
+  - **a Decimal `divide`:** legend-engine keeps the left operand's scale, so `1D / 3D` is `0.0`; Pure divides at sixteen
+    places, `0.3333333333333333` (S456);
+  - **`parseDecimal(s, precision, scale)`:** legend-engine rounds to `precision` significant digits and never raises,
+    so `parseDecimal('12345.678', 5, 2)` is `12346.00`; Pure rounds to the scale and raises when the value needs more
+    digits than the precision (S457);
+  - **a Decimal's text:** legend-engine may write an exponent, `1E-7`; Pure and lite write `0.0000001` (S458);
+  - **`dateDiff` in microseconds or nanoseconds:** legend-engine raises "Unsupported duration unit"; Pure counts (S459);
+  - **`eq`:** legend-engine runs it as `equal`; Pure's `eq` is the same type and the same value, so `eq(1, 1D)` is false
+    (S460).
+- **If you need legend-engine's answer:** divide at the scale you want (`round`), parse with the precision your value
+  fits, and compare with `==` where you meant `equal`.
+- **When:** lite's answer to each is measured, and made Pure's where it is not, with its family in the program's step L4.
+
 ## Gaps lite has today (not differences by design)
 
 - **H2 functions lite does not write yet** are refused by name, never answered wrongly: `greatest`, `least`, `mode`,

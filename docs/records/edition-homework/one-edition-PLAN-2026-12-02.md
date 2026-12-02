@@ -127,6 +127,32 @@ Every landing step reports these numbers first, before and after. The guard that
    harness from the door to its hooks, chosen once. Each step's report shows, per deleted mechanism, which home its
    logic went to and that the sites that branched on it are gone; each step's independent audit is asked whether a
    deleted mechanism reappeared as a branch on a new type (the one thing the finish-line guards cannot see).
+14. **Where legend-engine computes in its own Java, lite answers Pure's way** (the user, 2026-12-02: "5 engine vs pure
+   diffs - yes pure's answer"). The research of the same day (the hypothesis "legend-engine means Pure outside the
+   database and the database's inside", which held with named exceptions) found legend-engine's generated Java, which runs
+   a part of a plan the store cannot take and a lambda with no store, agreeing with legend-pure's natives except in five
+   places: a Decimal `divide`'s scale, `parseDecimal(s, p, s)`'s rounding, a Decimal's text in an exponent, `dateDiff` in
+   microseconds or nanoseconds, and `eq` bound as `equal`. Each is Pure's at every door, a register row (S456 to S460)
+   and item 32 of `docs/DIFFERENCES_FROM_LEGEND_ENGINE.md`; lite's answer to each is measured in L4 with its family and
+   made Pure's where it is not (a Decimal's text is already: the edge spells it plainly).
+15. **What a user may call and what a test may call, guarded** (the user, the same day: "makes sense to have a guard on
+   'what users can call like no plan text functions vs what tests can call'"). C07a's admission list, legend-engine's
+   plan-text functions refused by name at the product's doors and admitted at the test doors, is a door input, defined
+   once with the door; a guard pins each door's list, so a function admitted at a door a user reaches is a reviewed
+   change. It lands with L7.
+16. **A PCT case is written as upstream's adapter writes it** (the user, the same day: "Why is 'body on host, queries in
+   store' a thing that stays different? I thought that becomes the rule?"). It is the rule: Pure's meaning outside a
+   store query, the database's inside. PCT and the corpus differ only in the program: legend-engine's PCT adapter wraps
+   each case in `from(runtime)` (`pct_relational.pure:97-167`, `addWith` :331-427), so the whole case is one store
+   query; a corpus test's body has its store queries in its `execute(...)` calls. So PCT's harness wraps each case in
+   `from(runtime)` at legend-engine's door, exactly as the adapter does, and the planner places it from its shape like
+   any program: `Harness.wholeInTheStore` and the two legend-engine styles (`PureText.ENGINE_PCT`, `ENGINE_TESTS`) are
+   deleted in L5. Two fine points of upstream's are measured before they are modelled: a multi-statement case's
+   constants computed first in legend-pure (`routing.pure:625-628`), and a part the store does not take over a store
+   part run in legend-engine's Java (`cluster.pure:318`, :350-390).
+17. **The core's contract count may rise for the door definition** (the user, the same day: "Contract is okay to bump
+   up"): `CoreContractLedgerTest`'s count 9 moved 1,360 to 1,362 in L8, the two members the door definition reaches
+   (`ExecuteOptions.recording`, `JudgeMode.valueOf`), moved from the harnesses into the one place doors are defined.
 
 ## 3. What is proven (branch `claude/edition-proof-z7trsb`, draft PR #147 for CI)
 
@@ -153,10 +179,10 @@ rows it deletes, the numbers before and after, and the guard pins it moves (each
 | L1 | **The finish-line guard.** The edition ledger widened to every census mechanism, shrink-only, with section 1's targets. Plus the design's final structural guards, pulled forward: only `compiler.spec.edition` references the edition; no edition field in a plan; door switches in one closed registry with a ceiling; a new hook implementation or style kind refused. | all | nothing yet; nothing can grow |
 | L2 | **Dead and SQL-shape-only code.** The edge's dialect subclasses that override nothing, `existsJoin`, `whereZones` (sequenced with step 8 round 2's EXISTS work), and the dead switches. | C01 (part), C12e, C12f, C37, C42, C43, C44, H11, H12 | ~1,000 lines |
 | L3 | **The one edition as data.** Editions as rows the edge contributes; per-package editions; the host judge's rule from the code. | C20 (kept), C21, C29a | the comparison settings' door classes, `HostForms`' number rule |
-| L4 | **Meaning into edition rows, family by family.** legend-engine's table: `substring`, `indexOf`, `round`, `dateDiff`, `toOne` of empty, Float and DateTime `toString`, `isNumeric`, the parses, `trim`, `splitPart`, `toDecimal`, the ties and extremes, the checks. Then the legend-pure-only texts, `parsedDecimal`, `parsedJson`, the feature flags, the mid-calculation texts. Each built the P1/P2/P5 way and measured, then its row deleted. The fidelity fixes ride here: F04 `parseDecimal`, F05 SQLite, F09 service tests in legend-engine's edition, F10 channel B's rewrites. | C02, C08, C10, C11, C12a, C12b, C16c, C17, C18, C25 | `EditionTable`, `NamedRule`, `LiteEditionTable`, the edge's tables |
-| L5 | **Placement and database as planner facts** (P10, P2). The mark goes once L4 empties the table. | C16b, C16d, C19 | the door's placement switches, the `outsideStore` mark |
+| L4 | **Meaning into edition rows, family by family.** legend-engine's table: `substring`, `indexOf`, `round`, `dateDiff`, `toOne` of empty, Float and DateTime `toString`, `isNumeric`, the parses, `trim`, `splitPart`, `toDecimal`, the ties and extremes, the checks. Then the legend-pure-only texts, `parsedDecimal`, `parsedJson`, the feature flags, the mid-calculation texts. Each built the P1/P2/P5 way and measured, then its row deleted. The fidelity fixes ride here: F04 `parseDecimal`, F05 SQLite, F09 service tests in legend-engine's edition, F10 channel B's rewrites; and lite's answers to S456 to S460 measured, each made Pure's where it is not (section 2 item 14). | C02, C08, C10, C11, C12a, C12b, C16c, C17, C18, C25 | `EditionTable`, `NamedRule`, `LiteEditionTable`, the edge's tables |
+| L5 | **Placement and database as planner facts** (P10, P2). The mark goes once L4 empties the table. PCT's harness wraps each case in `from(runtime)` at legend-engine's door, as upstream's adapter does (section 2 item 16), so `Harness.wholeInTheStore` and the two legend-engine styles go. | C16b, C16d, C19 | the door's placement switches, the `outsideStore` mark |
 | L6 | **Connection data** (P8). | C03 | `DatabaseSettingsForm` as a style kind |
-| L7 | **Formats to the doors' presenters.** Trace cell, graph keys, plan texts (to the harness), test-data printing, activities, routing, spans, error and store words, cell texts, writer hooks, `executeValues`, object-reference connection. | C05, C06, C07b, C12c, C12d, C13, C14, C15, C24, C29b, C34, C35, C38, C39 | the style's two-form kinds and facets |
+| L7 | **Formats to the doors' presenters.** Trace cell, graph keys, plan texts (to the harness), test-data printing, activities, routing, spans, error and store words, cell texts, writer hooks, `executeValues`, object-reference connection. And C07a, each door's admission list as a door input with its guard (section 2 item 15). | C05, C06, C07b, C12c, C12d, C13, C14, C15, C24, C29b, C34, C35, C38, C39 | the style's two-form kinds and facets |
 | L8 | **The harness behind one setting naming the door.** The engine-text assert arm, the run hook, the plan's compatibility extensions, the ledger recorder, the test audience, the corpus's configuration; the judge's choice loses its link to the style. | C09, C26 (link), C27, C28, C30, C31, C40, H01-H05 | `test.Audience`, the identity checks on styles, the four harness properties |
 | L9 | **`PlanStyle` deleted,** and the planner's `Edition` with its interim check. | C01, C16a | `PlanStyle`, `planner.Edition` |
 | L10 | **The matrix test:** every edition row in every edition, and a mixed case (a lite query calling a legend-engine library). Section 1's targets met; the census re-run from the code reads them. | all | - |
