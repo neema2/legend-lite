@@ -23,13 +23,13 @@ public final class OutsideAStoreQuery {
     }
 
     /** {@code call} as it is outside any store query. */
-    public static TypedSpec call(TypedNativeCall call, ModelContext ctx) {
+    public static TypedSpec call(TypedNativeCall call, ModelContext ctx, boolean marks) {
         // P6 (2026-12-02): legend-engine's in-place comparison, outside a store query, is legend-pure's as written
         FunctionId comparison = inPlaceAsWritten(call.callee().id());
         FunctionId pures = comparison != null ? comparison : EditionRules.puresOwn(call.callee().id());
         if (pures == null) {
             // the rest of legend-engine's table (round, indexOf, dateDiff, ...) still reads the mark until it moves
-            return call.stampedOutsideStore(true);
+            return marks ? call.stampedOutsideStore(true) : call;
         }
         if (pures.equals(EditionRules.CAST)) {
             return new TypedCast(call.args().get(0), call.info().type(), call.info(), false);
@@ -55,8 +55,8 @@ public final class OutsideAStoreQuery {
     }
 
     /** {@code n} with every call in it as it is outside any store query. */
-    public static TypedSpec all(TypedSpec n, ModelContext ctx) {
-        TypedSpec kids = n.mapChildren(k -> all(k, ctx));
-        return kids instanceof TypedNativeCall c ? call(c, ctx) : kids;
+    public static TypedSpec all(TypedSpec n, ModelContext ctx, boolean marks) {
+        TypedSpec kids = n.mapChildren(k -> all(k, ctx, marks));
+        return kids instanceof TypedNativeCall c ? call(c, ctx, marks) : kids;
     }
 }

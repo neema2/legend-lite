@@ -23,24 +23,17 @@ import com.legend.model.ConnectionDefinition.DatabaseType;
  */
 public interface Edition {
 
-    /** Whether this edition's table answers differently for code outside any store query, so the planner stamps the
-     *  calls of a query-level {@code let}'s value, and of a last statement, that read no store. */
-    boolean stampsOutsideStore();
+    // P10 of the one-edition proof (2026-12-02): WHERE CODE RUNS is a fact of the program's shape, worked out for every
+    // program (planner.Placement); the door states one fact about its input and no switch (stampsOutsideStore,
+    // stampsTestBodies, constraintsOutsideStore and transformsOutsideStore: deleted)
 
-    /** Whether a TEST BODY's own code is stamped as outside any store query: everything in the body but the queries
-     *  its {@code execute()}s ran. legend-engine's own tests' door asks (the relational corpus: the test harness is
-     *  Pure's, the queries are legend-engine's); a door whose test bodies are one audience's throughout does not. */
-    boolean stampsTestBodies();
+    /** Whether this door's programs run whole in the store: legend-engine's PCT adapters send the whole expression to
+     *  the database, so no code of it runs outside a store query. A fact of the door's input, as stripping a print is. */
+    boolean programsRunInTheStore();
 
-    /** Whether, for this audience, a class's constraints run outside any store query where a checked graph fetch
-     *  evaluates them. Asked only of an edition that stamps. */
-    boolean constraintsOutsideStore();
-
-    /** Whether, for this audience, a model-to-model mapping's transforms run outside any store query in a statement
-     *  that fetches a graph or not ({@code fetchesAGraph}) and whose mappings are chained over a store or not
-     *  ({@code chained}): where they do, the resolver stamps them as it composes them. Asked only of an edition that
-     *  stamps. */
-    boolean transformsOutsideStore(boolean fetchesAGraph, boolean chained);
+    /** Whether the calls outside any store query are marked for the rest of this door's table, the rows not yet made
+     *  functions (legend-engine's round, indexOf, dateDiff, ...): goes with the mark, once the last row moves. */
+    boolean marksOutsideStore();
 
     /** The legend-engine feature flags a statement runs under when it carries them itself ({@code withFeatureFlags}
      *  calls written in the query), at this door: the ones this edition's table reads. Lite's own doors read none

@@ -363,29 +363,16 @@ final class EngineTable implements EditionTable, Edition {
 
     // ---- the planner's edition --------------------------------------------------------------------------------------
 
+    /** P10 (2026-12-02): legend-engine's PCT adapters send the whole expression to the database. */
     @Override
-    public boolean stampsOutsideStore() {
+    public boolean programsRunInTheStore() {
+        return !stamps && !testBodies;
+    }
+
+    /** The rest of the table's rows read the mark, at legend-engine's API and its tests' door. */
+    @Override
+    public boolean marksOutsideStore() {
         return stamps;
-    }
-
-    @Override
-    public boolean stampsTestBodies() {
-        return testBodies;
-    }
-
-    /** legend-engine checks a class's constraints in its own Java, with Pure's meaning. */
-    @Override
-    public boolean constraintsOutsideStore() {
-        return true;
-    }
-
-    /** legend-engine runs a model-to-model mapping's transforms in its own Java (Pure's meaning) under a graph fetch
-     *  ({@code storeContract.pure:89-91}) and over a model connection with no chain to a store; in a TDS query over a
-     *  chain whose source is a store it pushes them into the source query ({@code chain.pure:111-116}), the
-     *  database's meaning. */
-    @Override
-    public boolean transformsOutsideStore(boolean fetchesAGraph, boolean chained) {
-        return fetchesAGraph || !chained;
     }
 
     /** legend-engine's plan generation finds a query's {@code withFeatureFlags} calls and adds their flags to its

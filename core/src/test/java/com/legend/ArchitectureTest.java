@@ -2473,12 +2473,13 @@ final class ArchitectureTest {
 
     /** Each read of the door's edition outside the lowering and the edge: the asking class, and what it asks. */
     static final java.util.Set<String> EDITION_READS = java.util.Set.of(
-            "com.legend.planner.BodyPlanner stampsTestBodies",
-            "com.legend.planner.FramePlanner stampsTestBodies",
-            "com.legend.planner.ProductStatements stampsTestBodies",
-            "com.legend.planner.ProductStatements stampsOutsideStore",
-            "com.legend.planner.ProductStatements constraintsOutsideStore",
-            "com.legend.planner.ProductStatements transformsOutsideStore",
+            // P10 of the one-edition proof (2026-12-02): where code runs is worked out for every program
+            // (planner.Placement); the door states whether its programs run whole in the store (PCT's adapters), and
+            // whether the rest of its table reads the mark -- the four placement switches deleted
+            "com.legend.planner.BodyPlanner marksOutsideStore",
+            "com.legend.planner.FramePlanner marksOutsideStore",
+            "com.legend.planner.ProductStatements marksOutsideStore",
+            "com.legend.planner.Placement programsRunInTheStore",
             "com.legend.planner.ProductStatements writtenFlagsRead",
             "com.legend.planner.PlanEnv rowsByDatabase",
             "com.legend.planner.PlanEnv table",
