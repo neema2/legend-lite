@@ -71,11 +71,11 @@ public final class EngineEditionRows implements EditionRows {
     }
 
     private static final Map<FunctionId, DatabaseRow> DATABASES = Map.of(
-            Pure.AT_LEGEND_LITE_SUBSTRING_AS_THE_DATABASE.get(0), DatabaseRow.same(PureText.ENGINE_FUNCTIONS_READ,
+            Pure.AT_LEGEND_LITE_SUBSTRING_AS_THE_DATABASE.get(0), new DatabaseRow(PureText.ENGINE_FUNCTIONS_READ,
                     Pure.AT_LEGEND_LITE_SUBSTRING_OF_THE_DATABASE.get(0), null, "substring/2"),
-            Pure.AT_LEGEND_LITE_SUBSTRING_AS_THE_DATABASE.get(1), DatabaseRow.same(PureText.ENGINE_FUNCTIONS_READ,
+            Pure.AT_LEGEND_LITE_SUBSTRING_AS_THE_DATABASE.get(1), new DatabaseRow(PureText.ENGINE_FUNCTIONS_READ,
                     Pure.AT_LEGEND_LITE_SUBSTRING_OF_THE_DATABASE.get(1), null, "substring/3"),
-            Pure.AT_LEGEND_LITE_TRIM_AS_THE_DATABASE.get(0), DatabaseRow.same(PureText.ENGINE_DATABASES,
+            Pure.AT_LEGEND_LITE_TRIM_AS_THE_DATABASE.get(0), new DatabaseRow(PureText.ENGINE_DATABASES,
                     Pure.AT_LEGEND_LITE_TRIM_OF_THE_DATABASE.get(0), Pure.AT_STRING_TRIM.get(0), "trim/1"));
 
     /** {@code substring}: read and run on the databases of {@code PureText.ENGINE_FUNCTIONS_READ}, refused elsewhere;
