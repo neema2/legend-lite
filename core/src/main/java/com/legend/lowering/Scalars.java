@@ -392,6 +392,16 @@ final class Scalars {
             // (Part-1 fix — pure's BigDecimal lane raises)
             RULES.put(f, (StyledRule) DecimalKindRules::divide);
         }
+        // P1 (2026-12-02): a cast as the database: the value itself (legend-engine's processCast of a scalar); where it
+        // runs outside a store query the planner has made it Pure's cast already (OutsideAStoreQuery)
+        for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_CAST_AS_THE_DATABASE) {
+            RULES.put(f, (n, args) -> args.get(0));
+        }
+        // SPIKE 2 (2026-12-01): legend-engine's divide, the type-checker's choice in the engine edition: divide's own
+        // rule, whose zero-divisor check reads the function and the planner's mark (guarded)
+        for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_DIVIDE_AS_THE_DATABASE) {
+            RULES.put(f, (StyledRule) DecimalKindRules::divide);
+        }
         family(SqlFn.MOD, Pure.AT_MATH_MOD);
         // rem(a, 0): real pure raises 'Cannot divide 5 by zero'
         for (com.legend.model.FunctionId f : Pure.AT_MATH_REM) {
@@ -548,6 +558,18 @@ final class Scalars {
         // (register S444)
         for (com.legend.model.FunctionId f : Pure.AT_STRING_TRIM) {
             RULES.put(f, (n, args) -> SqlExpr.Call.of(SqlFn.TRIM, args.get(0), new SqlExpr.StringLit(PURE_WHITE_SPACE)));
+        }
+        // SPIKE 4 (2026-12-01): legend-engine's trim: the database's TRIM inside a store query where legend-engine writes
+        // it so (the planner's answer for the statement's database), Pure's elsewhere and outside one
+        // P2 (2026-12-02): the database's own one-argument TRIM, which the planner settles legend-engine's trim into on
+        // the databases recorded (OfTheDatabase); legend-engine's trim itself has no rule here: unsettled, it is refused
+        // P5 (2026-12-02): legend-pure's and legend-engine's plain sort, its equal numbers of different types in the
+        // order written (the type-checker writes it only for a list that can mix number types)
+        for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_SORT_KEEPING_TIES) {
+            RULES.put(f, AsWritten::sortKeepingTies);
+        }
+        for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_TRIM_OF_THE_DATABASE) {
+            RULES.put(f, (n, args) -> SqlExpr.Call.of(SqlFn.TRIM, args.get(0)));
         }
         for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_SQL_TRIM) {
             RULES.put(f, (n, args) -> SqlExpr.Call.of(SqlFn.TRIM, args.get(0), new SqlExpr.StringLit(SPACE)));
@@ -1292,6 +1314,11 @@ final class Scalars {
         for (com.legend.model.FunctionId f : Pure.AT_STRING_SUBSTR) {
             RULES.put(f, FeatureRules.PURE_SUBSTRING);
         }
+        // SPIKE (the one-edition program, 2026-12-01): legend-engine's substring, which the type-checker writes in the
+        // engine edition: Pure's outside a store query, the database's SUBSTRING inside one (the planner's mark)
+        for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_SUBSTRING_OF_THE_DATABASE) {
+            RULES.put(f, (n, args) -> new SqlExpr.Call(SqlFn.SUBSTRING_AS_GIVEN, args));
+        }
         for (com.legend.model.FunctionId f : com.legend.model.FunctionId.all(Pure.AT_STRING_INDEX_OF, Pure.AT_COLLECTION_INDEX_OF)) {
             RULES.put(f, EqMember::indexOf);
         }
@@ -2030,11 +2057,24 @@ final class Scalars {
                     return new SqlExpr.Cast(new SqlExpr.StringLit(clean),
                             new SqlType.Decimal(38, literalScale(clean)), SqlExpr.Reason.USER);
                 }
-                // NON-LITERAL (column) argument: the scale of the string is runtime data SQL cannot carry -- the style's
-                // form (the audit's J1, RULED by the user 2026-11-17): the product's an exact decimal at its Decimal's
-                // precision, legend-engine's H2 its hardcoded decimal(5, 2) (the edge's)
-                return styled.forms().parsedDecimal(
-                        SqlExpr.Call.of(SqlFn.RTRIM, args.get(0), new SqlExpr.StringLit("dD")));
+                // NON-LITERAL (column) argument: the scale of the string is runtime data SQL cannot carry -- an exact
+                // decimal at the product's Decimal precision (PureSql.type(DECIMAL)), Pure's parseDecimal in every edition
+                // (the user's ruling of 2026-12-02, "Agree with fixing parseDecimal in engine mode using option A":
+                // legend-engine's one-argument form, H2's decimal(5, 2) and every other database's bare decimal, drops
+                // digits; lite answers Pure's way, register S365; until then the style's form,
+                // LoweringForms.parsedDecimal, which gave every edge door H2's DECIMAL(5, 2) on every database)
+                return new SqlExpr.Cast(SqlExpr.Call.of(SqlFn.RTRIM, args.get(0), new SqlExpr.StringLit("dD")),
+                        PureSql.type(Type.Primitive.DECIMAL), SqlExpr.Reason.USER);
+            });
+        }
+        // legend-engine's "as the database" functions whose answer depends on the statement's database: the planner
+        // settles each into a plain function before the lowering (compiler.spec.edition.OfTheDatabase), so one that
+        // reaches here unsettled is a planner bug, refused by name (no fallback: AGENTS.md invariant 4)
+        for (com.legend.model.FunctionId f : com.legend.model.FunctionId.all(Pure.AT_LEGEND_LITE_SUBSTRING_AS_THE_DATABASE,
+                Pure.AT_LEGEND_LITE_TRIM_AS_THE_DATABASE)) {
+            RULES.put(f, (n, args) -> {
+                throw new IllegalStateException(n.callee().qualifiedName() + " reached the lowering unsettled: the"
+                        + " planner settles it for the statement's database (compiler.spec.edition.OfTheDatabase)");
             });
         }
         castFamily(Type.Primitive.BOOLEAN, Pure.AT_STRING_PARSE_BOOLEAN);
@@ -2719,8 +2759,20 @@ final class Scalars {
      *  {@code LoweringForms.raise}, which knew the kind and not the call): a check the audience does not write is the
      *  operation alone, the database's own error passing through. {@code n}: the call the check belongs to. */
     static SqlExpr guarded(TypedNativeCall n, SqlExpr cond, SqlExpr.RaiseText msg, SqlExpr value, Styled styled) {
+        // SPIKE 2 (2026-12-01): legend-engine's own function, which the type-checker chose in the engine edition, writes
+        // no check where it runs inside a store query (the database's own answer), and Pure's outside one: read from
+        // the function and the planner's mark, never from who is asking
+        // P1 (2026-12-02): a division as the database writes no check: where it runs outside a store query the planner
+        // has made it Pure's divide already (OutsideAStoreQuery)
+        if (n != null && ENGINES_UNCHECKED_INSIDE.contains(n.callee().id())) {
+            return value;
+        }
         return styled.edition().checks(msg.kind(), n) ? guarded(cond, msg, value) : value;
     }
+
+    /** SPIKE 2: legend-engine's own functions whose checks are the database's inside a store query. */
+    private static final java.util.Set<com.legend.model.FunctionId> ENGINES_UNCHECKED_INSIDE =
+            java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(Pure.AT_LEGEND_LITE_DIVIDE_AS_THE_DATABASE));
 
     /** {@code CASE WHEN cond THEN error(msg) ELSE value END} — a DATABASE-raised guard. */
     static SqlExpr guarded(SqlExpr cond, SqlExpr.RaiseText msg, SqlExpr value) {

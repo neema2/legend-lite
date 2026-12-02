@@ -328,6 +328,8 @@ meta::relational::tests::mapping::relation::testRelationStoreAccessorOnView
 meta::relational::tests::mapping::sqlFunction::base64::testBase64H2
 meta::relational::tests::mapping::sqlFunction::parseDate::testToSQLStringParseDateForH2
 meta::relational::tests::mapping::sqlFunction::parseDate::testToSQLStringWithParseDateInQueryForH2
+meta::relational::tests::mapping::sqlFunction::parseDecimal::testToSQLStringParseDecimalExecutioninH2
+meta::relational::tests::mapping::sqlFunction::parseDecimal::testToSQLStringParseDecimalSQLCompilationinH2
 meta::relational::tests::mapping::sqlFunction::parseInteger::testToSQLStringParseIntegerinComposite
 meta::relational::tests::mapping::sqlFunction::parseInteger::testToSQLStringParseIntegerinDB2
 meta::relational::tests::mapping::sqlFunction::stringToDate::testToSQLStringconvertToDateTimeinDb2

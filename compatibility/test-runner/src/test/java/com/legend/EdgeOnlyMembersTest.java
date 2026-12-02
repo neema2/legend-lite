@@ -120,6 +120,14 @@ class EdgeOnlyMembersTest {
                     "2026-11-26: the markers a typed body holds, read by legend-pure's door to refuse by name the one"
                             + " comparison its setting cannot answer yet, once the query is typed (the independent"
                             + " audit of step 2b, finding 1); the product's planner refuses a marker through refuse()"),
+            // the one-edition proof's P3 (2026-12-02, landed with L1 by the user's word, "Let's merge 147 and 148 into single PR"): the row record legend-engine's edition rows
+            // name -- the edition's data is the edge's, the functions the core's (Pure#AT_LEGEND_LITE_SUBSTRING_AS_THE_DATABASE
+            // and #AT_LEGEND_LITE_TRIM_AS_THE_DATABASE: the product reads them too since the same day, the lowering's
+            // refusal of an unsettled one by name, lowering.Scalars -- no longer the edge's alone, so their pins are
+            // deleted: a shrink)
+            Map.entry("com.legend.compiler.spec.edition.EditionRows$DatabaseRow#<init>(java.util.Set,"
+                    + " com.legend.model.FunctionId, com.legend.model.FunctionId, java.lang.String)",
+                    "2026-12-02: a function's answer per database, a row an edition the edge contributes states"),
             Map.entry("com.legend.TypedQuery#inEdition(com.legend.compiler.spec.edition.Edition)",
                     "2026-11-26, 2026-12-01: the edition a door types the query it admits in (the edition program's step"
                             + " 2b, as a comparison setting, comparing(CrossTypeRule); the one value since the"

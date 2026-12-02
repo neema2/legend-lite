@@ -71,6 +71,9 @@ public final class BodyPlanner {
     public static StoreResolver resolver(
             SpecCompiler specs, PlanEnv env, com.legend.resolver.StampedCode outside) {
         return new StoreResolver(env.ctx(), specs, outside)
+                // P2 (2026-12-02): which database, settled for the statement's (OfTheDatabase)
+                .withDatabaseSettled(n -> com.legend.compiler.spec.edition.OfTheDatabase.settle(n, env::database,
+                        env.features().contains(com.legend.platform.Feature.CORRECT_SQL_SUBSTRING_INDEXING), env.ctx()))
                 // a graph fetch's key arguments in the plan's style (D1.2, register S312)
                 .withGraphKeyText(new com.legend.resolver.GraphKeyText(env.style()::graphKeyDate,
                         env.style()::graphKeyString))
@@ -200,7 +203,8 @@ public final class BodyPlanner {
                     Set<String>, TypedSpec> hook) {
         List<TypedSpec> single = new ArrayList<>(letPrefix);
         single.add(value);
-        var inliner = UserCallInliner.ofTestBody(specs, hook, env.edition().stampsTestBodies());
+        var inliner = UserCallInliner.ofTestBody(specs, hook, Placement.anyOutside(env.edition()),
+                env.edition().marksOutsideStore());
         List<TypedSpec> body = new ArrayList<>(
                 inliner.inlineBody(single));
         env.queryLets().putAll(inliner.queryLets());

@@ -109,6 +109,16 @@ public final class StoreResolver {
         return this;
     }
 
+    /** P2 (2026-12-02): the planner's settling of each function whose answer depends on the statement's database
+     *  ({@code compiler.spec.edition.OfTheDatabase}), applied to each statement once it is resolved. */
+    private java.util.function.UnaryOperator<TypedSpec> settled = java.util.function.UnaryOperator.identity();
+
+    /** {@link #settled}: the planner's, which knows the statement's database. */
+    public StoreResolver withDatabaseSettled(java.util.function.UnaryOperator<TypedSpec> settle) {
+        this.settled = settle;
+        return this;
+    }
+
     public StoreResolver withLetBindings(Map<String, TypedSpec> lets) {
         letBindings.putAll(lets);
         return this;
@@ -261,6 +271,7 @@ public final class StoreResolver {
             }
             assertNoStoreOnlyEscapees(stmt);
         }
+        out.replaceAll(settled);
         return out;
     }
 

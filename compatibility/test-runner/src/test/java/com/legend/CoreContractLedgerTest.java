@@ -79,8 +79,11 @@ class CoreContractLedgerTest {
      *  through an entry of the core's named contract when it is made (the public-API proposal above).
      *  1,361 -> 1,360 (2026-12-01, the one-edition program's E-2; a shrink): the test planner's reading with no compile
      *  check (testplan.ProgramFacts) reached the spec compiler's constructor with a comparison setting and
-     *  CrossTypeRule#AS_WRITTEN; it reaches SpecCompiler#unchecked alone, a door hands an edition and never a setting. */
-    static final int CONTRACT_MEMBERS = 1360;
+     *  CrossTypeRule#AS_WRITTEN; it reaches SpecCompiler#unchecked alone, a door hands an edition and never a setting.
+     *  1,360 -> 1,361 (2026-12-02, the one-edition proof's P7, landed with L1 by the user's word, "Let's merge 147 and 148 into single PR"): the
+     *  test planner states the body's own equality, SpecCompiler#comparesByLitesEquality, which the host judge reads in
+     *  place of the run's audience. */
+    static final int CONTRACT_MEMBERS = 1361;
 
     /** Count 5's public face: the core's test-only units the test runner and compatibility call directly. Measured
      *  2026-11-30, as above: 240 (of 442 test-only units in all: the count 5 research's 769, less the collector's and
@@ -94,8 +97,9 @@ class CoreContractLedgerTest {
      *  loads that make it, called by testplan.TestPlanner.catalogPreload; and
      *  compiler.spec.typed.ExecutionContext$Reader#csvSetups, the inline-CSV read in one walk where testplan.ProgramFacts
      *  read a whole execution context (ten walks) -- one of the four planning fixes carried from
-     *  claude/system-store-once-wip (012a8394). Count 9 is unchanged by the preload. */
-    static final int TEST_ONLY_DOORS = 240;
+     *  claude/system-store-once-wip (012a8394). Count 9 is unchanged by the preload.
+     *  240 -> 241 (2026-12-02, the one-edition proof's P7, as count 9 above): SpecCompiler#comparesByLitesEquality. */
+    static final int TEST_ONLY_DOORS = 241;
 
     static final Set<String> MACHINERY_PACKAGES = Set.of("com.legend.testplan", "com.legend.testexec",
             "com.legend.testexecutionplan", "com.legend.test", "com.legend.testdoor", "com.legend.probe");

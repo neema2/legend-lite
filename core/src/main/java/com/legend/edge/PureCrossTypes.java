@@ -1,7 +1,7 @@
 // Copyright 2026 Legend Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-package com.legend.compiler.spec.edition;
+package com.legend.edge;
 
 import com.legend.compiler.element.type.Multiplicity;
 import com.legend.compiler.spec.CrossTypeRule;
@@ -11,8 +11,8 @@ import com.legend.compiler.spec.typed.TypedCrossTypeComparison;
 import com.legend.compiler.spec.typed.TypedSpec;
 
 /**
- * LEGEND-PURE'S COMPARISONS ACROSS TYPES, the {@link Edition#PURE} edition's answer to the comparison row of {@link
- * EditionRules#crossTypes} (B3 step 5, the one equality; the user's ruling of 2026-11-24, "Love it": strict typing is
+ * LEGEND-PURE'S COMPARISONS ACROSS TYPES, the {@code Edition.PURE} edition's answer to the comparison row of {@code
+ * EditionRules.crossTypes} (B3 step 5, the one equality; the user's ruling of 2026-11-24, "Love it": strict typing is
  * lite's alone; the door's setting since the edition program's step 2b, 2026-11-26, moved here from the edge's {@code
  * PureComparisons} by the one-edition program's E-2, 2026-12-01). In legend-pure two values of different types are
  * never equal ({@code 1 == 1.0} is false, as an enumeration is never its name), so in this edition an equality across

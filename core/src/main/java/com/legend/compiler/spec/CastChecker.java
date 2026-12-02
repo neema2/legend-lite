@@ -68,6 +68,15 @@ final class CastChecker {
                 && InferenceKernel.FUNCTION_CARRIER_FQNS.contains(g2.rawFqn())) {
             return lit;
         }
+        // SPIKE 3 (2026-12-01): a cast that can never succeed, in an edition where it is a function of its own
+        if (a.chosen().qualifiedName().equals("meta::pure::functions::lang::cast")
+                && com.legend.compiler.spec.edition.EditionRules.castIsItsOwnFunction(t.edition(),
+                        a.args().get(0).info().type(), ref.target())) {
+            var own = t.model().findFunctionById(com.legend.model.FunctionId.of(
+                    com.legend.builtin.Pure.CAST_AS_THE_DATABASE__ANY_MANY).qualified());
+            return new com.legend.compiler.spec.typed.TypedNativeCall(own.get(0), java.util.List.of(a.args().get(0)), a.out(),
+                    af.pos(), false);
+        }
         return new TypedCast(a.args().get(0), ref.target(), a.out(), false);
     }
 

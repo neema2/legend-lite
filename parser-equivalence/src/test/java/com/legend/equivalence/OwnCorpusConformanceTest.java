@@ -283,7 +283,10 @@ class OwnCorpusConformanceTest {
                 // CrossTypeRuleTest's model gained a function generic over a relation's columns, x::same<T,P,Q>(r:
                 // Relation<T>[1], a: ColSpec<P⊆T>[1], ...), to hold lite's rule in a body typed into its call; the
                 // subset constraint classes the model's one snippet under the signature dialect, below)
-                Map.entry("PURE-DIALECT-generics", 14),
+                // 14 -> 17 (2026-12-02, the one-edition proof, landed with L1 by the user's word, "Let's merge 147 and 148 into single PR"; the user's standing word of 2026-11-24,
+                // "parser bumps are always okay"): EditionMixingTest's three models, each a library generic over
+                // relations (lib::keep<T>, lib::ones<T>, app::withText<T>) called from a query of another edition
+                Map.entry("PURE-DIALECT-generics", 17),
                 Map.entry("DIALECT-milestoning-range", 1),
                 Map.entry("ENGINE-TEST-SCOPED-section", 1),
                 Map.entry("LITE-DESIGN-inline-association", 2),

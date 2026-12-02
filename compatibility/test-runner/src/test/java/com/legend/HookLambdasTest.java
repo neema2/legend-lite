@@ -127,7 +127,8 @@ class HookLambdasTest {
             // 2026-11-18: gone 2026-11-30 with the kind, part B's B8b; a shrink)
             // a database's settings' product form, H2's own defaults (J22, the user's ruling of 2026-11-17 23:05;
             // 59719a0153's train, train 11; HookRulingTest pins the kind; measured 2026-11-18)
-            Map.entry("com.legend.sql.dialect.ProductDatabaseSettings", Set.of("com.legend.sql.dialect.DatabaseSettingsForm")),
+            // (ProductDatabaseSettings: no hook kind since the one-edition proof's P8, 2026-12-02 -- a database's settings
+            // are its connection's data, DatabaseSettingsForm no two-form kind; a shrink)
             // the run's forms' product forms (J36 of the edge audit, 2026-11-18, RUN_FORMS): a cell's, S312's dates and a
             // structure's JSON (CellText.PRODUCT); lite's host forms, a Float exact and a caught error's own words (its S127
             // number-kind rule went to the judge itself 2026-11-24, B3 step 1a); lite's

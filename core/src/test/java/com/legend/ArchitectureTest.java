@@ -1046,10 +1046,9 @@ final class ArchitectureTest {
             "lowering.NamedRule#ROUND_AS_GIVEN", "com.legend.edge.EngineTable",
             "lowering.NamedRule#SPLIT_PART_AS_GIVEN", "com.legend.edge.EngineTable",
             "lowering.NamedRule#SQL_POSITION", "com.legend.edge.EngineTable",
-            // 2026-11-30, B6 of the edition program's step 8 (the user, 2026-11-29: "the database's own inside a store
-            // query at legend-engine's door, as a row"): trim inside a store query, the database's one-argument TRIM
-            "lowering.NamedRule#TRIM_AS_GIVEN", "com.legend.edge.EngineTable",
-            "lowering.NamedRule#SUBSTRING_AS_GIVEN", "com.legend.edge.EngineTable",
+            // (lowering.NamedRule#TRIM_AS_GIVEN and #SUBSTRING_AS_GIVEN from EngineTable: gone 2026-12-02 with P2 of the
+            // one-edition proof -- legend-engine's trim and substring are functions the type-checker writes and the
+            // planner settles for the statement's database, compiler.spec.edition.OfTheDatabase; a shrink)
             "lowering.NamedRule#SUBSTR_AS_GIVEN", "com.legend.edge.EngineTable",
             "lowering.NamedRule#TEXT_CAST_TO_FLOAT", "com.legend.edge.EngineTable",
             "lowering.NamedRule#TEXT_CAST_TO_INTEGER", "com.legend.edge.EngineTable",
@@ -1070,7 +1069,9 @@ final class ArchitectureTest {
             // an Integer, a Float and a Decimal stay three types at both doors, 2026-11-27: gone 2026-11-28 with
             // step 6B's slice 7 -- a compatibility door's comparison is a function of its own, builtin.Comparisons,
             // with its own rule in the lowering, and the doors' tables name no rule for a comparison)
-            "lowering.NamedRule#SORT_TIES_AS_WRITTEN", "com.legend.edge.UpstreamTies",
+            // (lowering.NamedRule#SORT_TIES_AS_WRITTEN from UpstreamTies: gone 2026-12-02 with P5 of the one-edition
+            // proof -- a plain sort keeping a tie of value is a function of the core's the type-checker writes,
+            // Pure.Lite.SORT_TIES_AS_WRITTEN, and the edge's rows name the function; a shrink)
             // ExistsSites#zones() -> #keysWhere() (2026-11-18, F's L10 61e5205d1: the WHERE merges' key-subselect writer in
             // place of the resolver zones, legend-engine's zone order the edge's EngineWhereZones; the same entry, renamed)
             "lowering.ExistsSites#keysWhere()", "com.legend.edge.EdgeLoweringForms",
@@ -2472,12 +2473,13 @@ final class ArchitectureTest {
 
     /** Each read of the door's edition outside the lowering and the edge: the asking class, and what it asks. */
     static final java.util.Set<String> EDITION_READS = java.util.Set.of(
-            "com.legend.planner.BodyPlanner stampsTestBodies",
-            "com.legend.planner.FramePlanner stampsTestBodies",
-            "com.legend.planner.ProductStatements stampsTestBodies",
-            "com.legend.planner.ProductStatements stampsOutsideStore",
-            "com.legend.planner.ProductStatements constraintsOutsideStore",
-            "com.legend.planner.ProductStatements transformsOutsideStore",
+            // P10 of the one-edition proof (2026-12-02): where code runs is worked out for every program
+            // (planner.Placement); the door states whether its programs run whole in the store (PCT's adapters), and
+            // whether the rest of its table reads the mark -- the four placement switches deleted
+            "com.legend.planner.BodyPlanner marksOutsideStore",
+            "com.legend.planner.FramePlanner marksOutsideStore",
+            "com.legend.planner.ProductStatements marksOutsideStore",
+            "com.legend.planner.Placement programsRunInTheStore",
             "com.legend.planner.ProductStatements writtenFlagsRead",
             "com.legend.planner.PlanEnv rowsByDatabase",
             "com.legend.planner.PlanEnv table",

@@ -450,8 +450,12 @@ legend_java_library(
     ]),
     # //wasm (D1.0b, 2026-11-12): the compiler's boundary answers legend-engine's routes in the tab and Python
     visibility = [":test_machinery", "//parser-equivalence:__pkg__", "//spec:__pkg__", "//pct:__pkg__", "//tools/census:__pkg__", "//wasm:__pkg__"],
-    # (no resources: the plan's extension codec and its META-INF/services file went to :edge_harness with the appeals'
-    # run side, 2026-11-26, the edition program's step 9, slice 1)
+    # P3 (the one-edition program's proof, 2026-12-02): legend-pure's and legend-engine's editions as rows the core
+    # finds as a service (compiler.spec.edition.EditionRows)
+    resources = glob(["src/main/edge/META-INF/**"]),
+    resource_strip_prefix = "core/src/main/edge",
+    # (until P3 no resources: the plan's extension codec and its META-INF/services file went to :edge_harness with the
+    # appeals' run side, 2026-11-26, the edition program's step 9, slice 1)
     # the plan's records (B2b, 2026-11-11): a seed's referee's copy is a load, its steps written by the plan's codec;
     # the dialect source and the declared database type (D1.0, 2026-11-12): the edge's dialects, PureText
     # pure/v1's upstream routes (D1.0b, 2026-11-12): legend-engine's API, planned through the edge's dialects over the

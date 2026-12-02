@@ -60,6 +60,10 @@ class CodeShapeGuardrailTest {
             // the function whose body is being typed, set and restored with Typer.compared by the same Typer.comparing,
             // so a comparison kept for its call can name the function in its refusal
             "Typer.comparedIn",
+            // 2026-12-02 (P4 of the one-edition proof, mixed editions): the edition of the code being typed now and its
+            // comparison setting, set and restored around each function body by Typer.inEdition (a body is its own
+            // package's edition), one instance per query's typing, as Typer.compared
+            "Typer.edition", "Typer.crossTypes",
             // 2026-11-11 (B4, the audit's finding 2): one program's decision of its model's registration on the
             // process's catalog, a latch set once by the program's planning (ProgramState.registerOnTheCatalog), and the
             // load it decided, placed ahead of every step that reads the catalog -- one instance per program pass
@@ -368,6 +372,10 @@ class CodeShapeGuardrailTest {
             // builds the resolver (BodyPlanner.resolver), read at the envelope build, carried to each emission it
             // copies -- the same per-resolution frame lifecycle as serializeTypeCfg
             "StoreResolver.graphKeyText", "GraphEmission.keyText",
+            // 2026-12-02 (P2 of the one-edition proof): the planner's settling of a function whose answer depends on the
+            // statement's database, set once by the planner that builds the resolver (BodyPlanner.resolver), as
+            // graphKeyText
+            "StoreResolver.settled",
             "SyntheticHeads.count", "Lowerer.tdsCounter", "Lowerer.aliasCounter",
             "UserCallInliner.fresh", "Bindings.contravariantDepth",
             // walk-scoped mode flag: inside a postprocessor-CONFIG

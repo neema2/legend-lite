@@ -62,7 +62,10 @@ class ComparisonDoorReadsRatchetTest {
         // empty side is answered by where the call runs), and DateShifts, which carries it onto a call it rebuilds.
         // Pinned 2026-11-28 with slice 7 (the user: "Why is outside any store stamp okay and not part of this
         // plan?"): legend-engine answers two ways by position, so the stamp stays, and its readers are counted
-        pins.put("\\.outsideStore\\(\\)", 2);
+        // 2026-12-02 (P6 of the one-edition proof): 2 -> 1, Lowerer.written no longer reads it -- legend-engine's
+        // in-place equality outside a store query is settled into legend-pure's "as written" one where the planner
+        // learns where it runs (compiler.spec.edition.OutsideAStoreQuery); DateShifts carries it still (a shrink)
+        pins.put("\\.outsideStore\\(\\)", 1);
         pins.put("Comparisons\\.emptySideByPlace\\(", 1);
         return pins;
     }

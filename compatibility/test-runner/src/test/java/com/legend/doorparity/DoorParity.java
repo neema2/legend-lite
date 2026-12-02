@@ -75,8 +75,13 @@ public final class DoorParity {
      *        the SETTINGS kind of {@code ArchitectureTest.EDGE_SQL}); compared once, by the lane's own runs, and
      *        recorded as one finding in BURNDOWN's A10, not body by body, where it would mask every other
      *        difference.</li>
+     *    <li>{@code litesEquality}: the host judge's number rule, a fact of the body's plan read from the edition its
+     *        code was typed in (the one-edition proof's P7, 2026-12-02, landed with L1; until then the style's form
+     *        {@code HostForms.exactNumbersByValue}, a part this comparison named): one per door, as {@code settings}
+     *        is one per lane, so not body by body, where it would mask every other difference; the body itself is
+     *        typed once, under the door's edition, and both plans read it.</li>
      *  </ul> */
-    public static final Set<String> UNCOMPARED = Set.of("extensions", "appeal", "settings");
+    public static final Set<String> UNCOMPARED = Set.of("extensions", "appeal", "settings", "litesEquality");
 
     /** A body's verdict. */
     public enum Verdict {
@@ -419,23 +424,13 @@ public final class DoorParity {
         }
 
         @Override
-        public boolean stampsOutsideStore() {
-            return answering().stampsOutsideStore();
+        public boolean programsRunInTheStore() {
+            return answering().programsRunInTheStore();
         }
 
         @Override
-        public boolean stampsTestBodies() {
-            return answering().stampsTestBodies();
-        }
-
-        @Override
-        public boolean constraintsOutsideStore() {
-            return answering().constraintsOutsideStore();
-        }
-
-        @Override
-        public boolean transformsOutsideStore(boolean fetchesAGraph, boolean chained) {
-            return answering().transformsOutsideStore(fetchesAGraph, chained);
+        public boolean marksOutsideStore() {
+            return answering().marksOutsideStore();
         }
 
         @Override
