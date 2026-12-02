@@ -42,8 +42,12 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
             live("C29a the host judge's equality by audience", "com.legend.testexec.HostForms#exactNumbersByValue",
                     Fate.EDITION_ROW),
             live("C29b a caught error's words", "com.legend.testexec.HostForms#caught", Fate.PRESENTER),
-            // the census's HARNESS; DELETED here: folded into the harness's one setting (the plan, L8's order, 2026-12-02)
-            live("C30 the test audience", "com.legend.test.Audience", Fate.DELETED),
+            // the census's HARNESS. Marked DELETED by L1 (2026-12-02), reading the plan's "folded in" as deleted; corrected
+            // by L8 on the user's word the same day (option A, "Okay"): the audience is the Pure test runner's one handoff
+            // of a door's parts, which the runner (below compatibility) cannot look up itself and asks for per test; it is
+            // built where the doors are defined (compat.HarnessDoor.audience) and its implementations are closed below.
+            // A relabelling, not a deletion: the count still to leave drops by one for it
+            live("C30 the test audience", "com.legend.test.Audience", Fate.HARNESS_HOOK),
             live("C31 the plan's opaque compatibility data", "com.legend.testexecutionplan.Extension",
                     Fate.HARNESS_HOOK),
             // KEEP, not the census's HARNESS (L8's dependency read, 2026-12-02): the catalog's preload is a fact of the
@@ -84,7 +88,7 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
 
     /** The rows still to leave over the whole system: measured 2026-12-02 (L1), 50 of 65 (the core's 37; C26's link,
      *  C29a, C29b, C30, C42 and C43; and H01 twice, H02, H04, H05, H11 and H12). The finish line is 0. */
-    private static final int SYSTEM_TO_GO = 44;   // 50 -> 49, L8.1 (2026-12-02): H05 left; 49 -> 45, L8.2: H01 twice, H02, H04; 45 -> 44, L8's C26: the judge's link to the audience
+    private static final int SYSTEM_TO_GO = 43;   // 50 -> 49, L8.1 (2026-12-02): H05 left; 49 -> 45, L8.2: H01 twice, H02, H04; 45 -> 44, L8's C26: the judge's link to the audience; 44 -> 43, L8's C30 relabelled a harness hook on the user's word (option A), not deleted
 
     @Override
     protected List<Row> rows() {
@@ -176,7 +180,9 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
             // and its collectors, the audience, the one-form JSON grammar
             Map.entry("com.legend.database.PlanStyle", Set.of("com.legend.compat.HarnessText$Style")),
             Map.entry("com.legend.exec.ProgramRunner$ProgramSink", Set.of("com.legend.testexec.TestRunner$Moved")),
-            Map.entry("com.legend.test.Audience", Set.of("com.legend.compat.EngineProjectAudience", "com.legend.test.Audience (anonymous, 1)")),
+            // + the doors' one definition's, 2026-12-02 (L8, C30 option A, the user's word): the corpus's audience, written
+            // in its tests' code until then (where this list could not see it)
+            Map.entry("com.legend.test.Audience", Set.of("com.legend.compat.EngineProjectAudience", "com.legend.compat.HarnessDoor$HarnessAudience", "com.legend.test.Audience (anonymous, 1)")),
             // + compat.ProjectRun and its hearing, 2026-12-02 (L8, defect F01): a legend-engine project's own tests' run,
             // which prints a side a print was taken off at the edge -- until then lite's run with the compatibility host
             // forms (NoEdgeRun.with, deleted), whose hearing refused every printed side

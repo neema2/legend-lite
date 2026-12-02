@@ -25,9 +25,21 @@ import com.legend.edge.PureText;
 public enum EngineProjectAudience implements com.legend.test.Audience {
     INSTANCE;
 
+    /** LEGEND-ENGINE'S DOOR FOR A TEST BODY, DEFINED ONCE (the one-edition program's L8, 2026-12-02, census C30; the
+     *  user's word to option A, "Okay"): the plan style a body is planned in. The tests' harness's legend-engine door
+     *  builds on it ({@code compat.HarnessDoor.ENGINE}, which adds its recorder and its referee), so the two are one
+     *  door's, not two written apart. */
+    public static final com.legend.database.PlanStyle BODY_STYLE = PureText.ENGINE_TESTS;
+
+    /** A test body as legend-engine's runners read it, before it is planned ({@link UpstreamTestBodies}): legend-engine's
+     *  door's body reader, defined once, as {@link #BODY_STYLE} is. */
+    public static com.legend.TypedQuery read(com.legend.TypedQuery typed) {
+        return UpstreamTestBodies.admitted(typed);
+    }
+
     @Override
     public com.legend.testdoor.ExecuteOptions options(boolean shared) {
-        return com.legend.testdoor.ExecuteOptions.NONE.withStyle(PureText.ENGINE_TESTS);
+        return com.legend.testdoor.ExecuteOptions.NONE.withStyle(BODY_STYLE);
     }
 
     @Override
@@ -37,6 +49,6 @@ public enum EngineProjectAudience implements com.legend.test.Audience {
 
     @Override
     public com.legend.TypedQuery admitted(com.legend.TypedQuery typed) {
-        return UpstreamPrints.marked(UpstreamTestBodies.admitted(typed));
+        return UpstreamPrints.marked(read(typed));
     }
 }

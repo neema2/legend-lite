@@ -596,47 +596,30 @@ public final class MinimalCorpus {
         }
 
         /** legend-engine's audience for {@code t} (B3 step 2b, 2026-11-24: its options, its run hook and its door
-         *  together, so none is chosen apart from the others): the compatibility edge's options in upstream's plan style,
-         *  the corpus's appeals heard at the edge and decided by its referee, and the edge's test-body door. */
+         *  together, so none is chosen apart from the others), built by the doors' one definition (census C30, the
+         *  one-edition program's L8, 2026-12-02; the user's word to option A: written here until then): the door's options,
+         *  style and SQL-text arm for the corpus, its appeals heard at the edge, and its test-body reader. The corpus hands
+         *  in its own per-test machinery alone: the raw-SQL ledger of THIS test (Phase 2b: the session's seed prefix, then
+         *  everything the setups and the body execute; the executor appends through the options, the referee reads it)
+         *  and its replay referee over that ledger, both kept here for the corpus's own reads; and the test resources as
+         *  a store (data: docs/DATA_IN_THE_PLAN_2026_11_09.md L1, 2026-11-09: a CSV load's plan names its file by
+         *  reference and digest, the run reads it from here; the referee's copy of a CSV load reads the bytes the plan's
+         *  load read, B2b). */
         @Override
         public com.legend.test.Audience audience(PureTests.TestCase t) {
-            return new com.legend.test.Audience() {
-                @Override
-                public com.legend.testdoor.ExecuteOptions options(boolean shared) {
-                    // the raw-SQL ledger of THIS test (Phase 2b): the session's seed
-                    // prefix, then everything the setups and the body execute; the
-                    // executor appends through the options, the referee reads it
-                    recorder = new com.legend.compat.RawLedger.Recorder(
-                            shared ? seedLedger : List.of());
-                    referee = new com.legend.harness.ReplayReferee(recorder);
-                    // the test resources ride the same options as a store (data: docs/DATA_IN_THE_PLAN_2026_11_09.md
-                    // L1, 2026-11-09): a CSV load's plan names its file by reference and digest, the run reads it from
-                    // here; the same stores the edge's: the referee's copy of a CSV load reads the bytes the plan's load
-                    // read (B2b)
-                    com.legend.executionplan.DataStores stores = com.legend.executionplan.DataStores.resources(
-                            Corpus.RELATIONAL.getParent().getParent());
-                    // the door's options, style and SQL-text arm for the corpus (the one-edition program's L8,
-                    // 2026-12-02: the door defined once, compat.HarnessDoor; legend-engine's by default -- its own
-                    // tests' style, the queries a test's execute()s run with legend-engine's meaning and the test's own
-                    // code Pure's, in the harness's dialects: the lane's H2 text translated and its scan order the
-                    // harness's; its asserts on legend-engine's SQL text judged by the harness's arm)
-                    return DOOR.options(com.legend.compat.Harness.CORPUS, recorder, stores);
-                }
-
-                @Override
-                public com.legend.testexec.EdgeRun edgeRun() {
-                    // the door's appeals heard at the edge, decided by the corpus's referee (census C2, 2026-11-17)
-                    return DOOR.run(referee);
-                }
-
-                @Override
-                public com.legend.TypedQuery admitted(com.legend.TypedQuery typed) {
-                    // legend-engine's tests read as its runner reads them: the edge's test-body door (B3 step 2), and
-                    // each print that is an assert's argument taken off (the print rule, 2026-11-28: the side's own
-                    // statement fetches its rows and the edge prints them where the judge is handed them)
-                    return DOOR.admittedBody(typed, com.legend.compat.Harness.CORPUS);
-                }
-            };
+            return DOOR.audience(com.legend.compat.Harness.CORPUS,
+                    shared -> {
+                        com.legend.compat.RawLedger.Recorder made = new com.legend.compat.RawLedger.Recorder(
+                                shared ? seedLedger : List.of());
+                        recorder = made;
+                        return made;
+                    },
+                    ledger -> {
+                        com.legend.harness.ReplayReferee made = new com.legend.harness.ReplayReferee(ledger);
+                        referee = made;
+                        return made;
+                    },
+                    com.legend.executionplan.DataStores.resources(Corpus.RELATIONAL.getParent().getParent()));
         }
 
         @Override
