@@ -141,10 +141,8 @@ public final class PureText {
             if (kind == com.legend.lowering.ListTexts.class) {
                 return kind.cast(PureListTexts.INSTANCE);
             }
-            if (kind == com.legend.sql.dialect.DatabaseSettingsForm.class) {
-                // legend-engine's H2 database settings (the audit's J22, 2026-11-17)
-                return kind.cast(EngineDatabaseSettings.INSTANCE);
-            }
+            // (DatabaseSettingsForm, legend-engine's H2 database settings: the door's connection data since P8 of the
+            // one-edition proof, 2026-12-02 -- the product's H2 dialect on legend-engine's database, dialect(H2))
             if (kind == com.legend.lowering.LoweringForms.class) {
                 // the lowering's two-form choices (the audit's K5, 2026-11-17), every edge style's alike
                 return kind.cast(EdgeLoweringForms.INSTANCE);
@@ -367,15 +365,17 @@ public final class PureText {
     // PureMessages#worded)
 
     /** The dialect a door plans {@code type}'s statements in: the product's own (com.legend.database.Databases), but for
-     *  the two databases whose edge subclass still carries a mechanism of its own -- H2's legend-engine session settings
-     *  (census C03, connection data in L6) and SQLite's Decimal arithmetic (C02, an edition row in L4) -- each named as the
-     *  only exceptions (HookRulingTest.everyDoorPlansWithTheProductsDialect) until those steps delete them and this
-     *  method with them. Since the one-edition program's L2 (2026-12-02; the user: "why would we not use product dialect
+     *  SQLite, whose edge subclass still carries a mechanism of its own -- its Decimal arithmetic (C02, an edition row in
+     *  L4) -- the only exception (HookRulingTest.everyDoorPlansWithTheProductsDialect) until that step deletes it and
+     *  this method with it; H2 is the product's H2 dialect given legend-engine's session settings (C03, its connection's
+     *  data, P8). Since the one-edition program's L2 (2026-12-02; the user: "why would we not use product dialect
      *  ... shouldn't they always use the product now"): until then ten more subclasses, empty since A2 (2026-11-19, CP-4:
      *  lite prints its own SQL at every door), were the edge's for each database. */
     public static SqlDialect dialect(DatabaseType type) {
         return switch (type) {
-            case H2 -> new H2();
+            // legend-engine's H2 database (MODE=LEGACY, DEFAULT_NULL_ORDERING=HIGH): the connection's data, on the
+            // product's own H2 dialect (P8, 2026-12-02)
+            case H2 -> new com.legend.sql.dialect.H2(EngineDatabaseSettings.INSTANCE);
             case SQLite -> new SQLite();
             case DuckDB, Postgres, Databricks, Snowflake, BigQuery, MariaDB, MySQL, Trino, ClickHouse, MongoDB, DB2, MemSQL,
                  Sybase, SybaseIQ, Composite, SqlServer, Hive, Presto, Redshift, Spanner, Athena, Oracle, Aurora ->
@@ -383,17 +383,8 @@ public final class PureText {
         };
     }
 
-    /** H2, spelled as upstream spells it. */
-    public static final class H2 extends com.legend.sql.dialect.H2 {
-        /** On legend-engine's H2 database: the style's two-form {@code DatabaseSettingsForm} (the audit's J22, 2026-11-17). */
-        public H2() {
-            super(UPSTREAM.twoForm(com.legend.sql.dialect.DatabaseSettingsForm.class,
-                    com.legend.sql.dialect.ProductDatabaseSettings.INSTANCE));
-        }
-
-
-
-    }
+    // (H2, the edge's subclass that read legend-engine's settings from the style: gone with P8, 2026-12-02 -- the door's
+    // H2 is the product's H2 dialect given legend-engine's session settings, its connection's data)
 
     /** SQLite, spelled as upstream spells it. */
     public static final class SQLite extends com.legend.sql.dialect.SQLite {
