@@ -193,7 +193,9 @@ class OneEqualityLedgerTest {
     // String. A shrink, on the user's ruling of 2026-11-29: "delete the product's old rendered-text path with step 8".
     // 12,105 -> 12,100 (2026-11-30, step 9's S6, a shrink: SideEqualities.fieldOf, read by none since its verdict half
     // moved to the test planner's VerdictSql with S10, deleted).
-    private static final int LINES = 12_100;
+    // 12,100 -> 12,099 (2026-12-02, the one-edition program's L2, census C42, a shrink: the one-form JSON grammar's
+    // plug-in point deleted, its one form read directly).
+    private static final int LINES = 12_099;
 
     /** The ceiling of the CLEAN equality's own classes ({@link #CLEAN_EQUALITY}), counted apart from the
      *  old code (the user, 2026-11-28: "Yes own pin for new classes"; the ceiling ruled the same day with the design,

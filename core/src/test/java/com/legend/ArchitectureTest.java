@@ -2673,8 +2673,10 @@ final class ArchitectureTest {
                 }
             }
         }
+        // HostAnswers in place of the WebAssembly host's EdgeBoundary (2026-12-02, the one-edition program's L2, census
+        // C37: the host doors name their own style, the host hands none in)
         org.junit.jupiter.api.Assertions.assertEquals(new java.util.TreeSet<>(java.util.Set.of(
-                "com.legend.edge.EdgeServer", "com.legend.edge.PureV1Routes", "com.legend.edge.wasm.EdgeBoundary")),
+                "com.legend.edge.EdgeServer", "com.legend.edge.HostAnswers", "com.legend.edge.PureV1Routes")),
                 callers, "PureText.PURE_V1 is selected by the pure/v1 routes alone (B7, 2026-11-17)");
     }
 
