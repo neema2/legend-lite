@@ -5,7 +5,6 @@ package com.legend.testplan;
 
 import com.legend.testexecutionplan.RootLoop.Family;
 import com.legend.testexecutionplan.Verdicts;
-import com.legend.testexecutionplan.JsonGrammar;
 import com.legend.testexecutionplan.JudgeJson;
 import com.legend.testexecutionplan.KindClass;
 import com.legend.builtin.NativeFn;

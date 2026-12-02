@@ -162,8 +162,8 @@ import java.util.List;
         return p.kind() == JudgePlans.Kind.VALUES;
     }
 
-    public static com.legend.testexecutionplan.SideShape shapeOf(JudgePlans.PlannedSide p, com.legend.database.PlanStyle style) {
-        return JudgePlans.shapeOf(p, style);
+    public static com.legend.testexecutionplan.SideShape shapeOf(JudgePlans.PlannedSide p) {
+        return JudgePlans.shapeOf(p);
     }
 
     // ---- the replay facts ------------------------------------------------------------------------------------------

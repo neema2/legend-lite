@@ -78,7 +78,8 @@ class EditionReadsLedgerTest {
             "com.legend.compiler.spec.typed.TypedNativeCall.stampedOutsideStore",
             "com.legend.result.ResultSink.execution", "com.legend.result.ResultSink.planned",
             "com.legend.result.ResultSink.needsAPlan",
-            "com.legend.parser.EngineQuirks.RELATIONAL_ARITH_MISASSOCIATION",
+            // (com.legend.parser.EngineQuirks.RELATIONAL_ARITH_MISASSOCIATION, census C44, a constant always true and
+            // inlined where it was read: deleted 2026-12-02, the one-edition program's L2)
             "com.legend.exec.ProgramRunner$ProgramSink.seeded", "com.legend.exec.ProgramRunner$ProgramSink.effectRan",
             "com.legend.exec.ProgramRunner$ProgramSink.writing");
 

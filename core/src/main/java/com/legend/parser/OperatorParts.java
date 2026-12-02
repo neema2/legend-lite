@@ -107,17 +107,21 @@ final class OperatorParts {
         }
         if (isStrictlyLowerPrecedence(acc.op(), p.fn())) {
             // The last-parameter rewrite. When the accumulator is RELATIONAL this
-            // reproduces the engine's arithmetic mis-association after a comparison:
-            // the tighter operator grabs the comparison's whole RHS, which may itself
-            // already be a promoted arithmetic node — 1 < 2 + 3 * 4 becomes
-            // lessThan(1, times[Collection[plus[Collection[2,3]], 4]]). The flag is
-            // structurally true (see its javadoc for the decided-in-writing record);
-            // flipping it means IMPLEMENTING the deep-rewrite correct mode, not
-            // toggling a branch.
+            // gives arithmetic after a comparison Pure's association: the tighter operator
+            // grabs the comparison's whole RHS, which may itself already be a promoted
+            // arithmetic node — 1 < 2 + 3 * 4 becomes
+            // lessThan(1, times[Collection[plus[Collection[2,3]], 4]]), i.e. 1 < (2+3)*4.
+            // It is legend-pure's association as well as legend-engine's, so Pure's
+            // definition, which the product follows (J30 of the edge audit, withdrawn
+            // 2026-11-18, read from the pinned sources: legend-engine's PCT test
+            // testNestedJoinArithmeticComparisonExpression, core_functions_relation/
+            // relation/tests/composition.pure:1933, whose expected rows hold only as
+            // (val1 + 8 + 9) * factor; the engine's DomainParseTreeWalker.processOp
+            // rewrites only the accumulator's last parameter). Until 2026-12-02 a constant
+            // flag, EngineQuirks.RELATIONAL_ARITH_MISASSOCIATION, always true, named it
+            // (deleted, the one-edition program's L2, census C44: no switch, one meaning).
             AppliedFunction node = acc.node();
-            if (acc.op().equals("divide")
-                    || (EngineQuirks.RELATIONAL_ARITH_MISASSOCIATION
-                            && isRelationalComparison(acc.op()))) {
+            if (acc.op().equals("divide") || isRelationalComparison(acc.op())) {
                 List<ValueSpecification> params = node.parameters();
                 AppliedFunction newAf = buildArithPart(p, params.get(params.size() - 1));
                 return new Acc(new AppliedFunction(node.function(), List.of(params.get(0), newAf), node.referents(),

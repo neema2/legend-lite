@@ -918,11 +918,9 @@ public class MinimalCorpusTest {
         }
         System.out.println("[corpus2] roster " + lane + " EXACT: " + failNames.size()
                 + " " + kind + " of " + ran.size() + (only.isEmpty() ? "" : " (scoped)")
-                // USER DECISION 2026-09-08: the H2 lane is KEPT as a
-                // PORTABILITY check — its golden runs on the same connection
-                // as our query, so it is not an independent referee; the
-                // DuckDB lane with the H2 mirror is
-                + (MinimalCorpus.refereeLane() ? " oracle=same-session" : " oracle=h2-mirror"));
+                // every lane's goldens replay on the H2 mirror (the referee's own lane, whose golden ran on the same
+                // connection as our query, went 2026-11-05; its check deleted 2026-12-02, L2, census H11)
+                + " oracle=h2-mirror");
     }
 
     /** The accepted-divergence register: {@code fqn -> {bucket, witness}}. */

@@ -4,7 +4,6 @@
 package com.legend.compat;
 
 import com.legend.edge.PureMessages;
-import com.legend.edge.PureText;
 import com.legend.edge.RuntimeContexts;
 import com.legend.edge.SqlTextInputs;
 
@@ -1446,7 +1445,7 @@ final class SqlTextVerdicts {
         Appeal.Read data() {
             JudgePlans.PlannedSide p = side;
             if (p != null) {
-                return new Appeal.Read(EngineTextPlanning.side(p), EngineTextPlanning.shapeOf(p, PureText.UPSTREAM), null);
+                return new Appeal.Read(EngineTextPlanning.side(p), EngineTextPlanning.shapeOf(p), null);
             }
             RuntimeException f = failure;
             if (f == null) {

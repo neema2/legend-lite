@@ -300,8 +300,9 @@ public final class JudgePlans {
     /** {@code p}'s shape as the plan carries it (the plan-as-data design's step 4, 2026-11-08): every fact its
      *  shaping reads, decided here from the side's declared type, so the run shapes the rows from the plan alone. A
      *  constant side's text is read back here, at planning, and checked against the compiler's value (a difference is
-     *  the plan's text being wrong, raised by name). */
-    static com.legend.testexecutionplan.SideShape shapeOf(PlannedSide p, com.legend.database.PlanStyle style) {
+     *  the plan's text being wrong, raised by name). (Its plan-style parameter, never read: deleted 2026-12-02, the
+     *  one-edition program's L2, census C43.) */
+    static com.legend.testexecutionplan.SideShape shapeOf(PlannedSide p) {
         if (p.side() instanceof TestPlan.Side.Printed printed) {
             // the side the judge is handed is the value the print answers: one String, Integer or Boolean, or the
             // text's lines (the run hands it the edge's print of the operand's rows, TestRunner.printed)

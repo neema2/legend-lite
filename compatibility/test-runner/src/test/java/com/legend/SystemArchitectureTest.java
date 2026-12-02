@@ -367,8 +367,8 @@ class SystemArchitectureTest {
             "com.legend.compat.SqlTextVerdicts",
             "testplan.EngineTextPlanning#restoreMarking(com.legend.testplan.BodyDriver$ExecEnv, java.lang.String)",
             "com.legend.compat.SqlTextVerdicts",
-            "testplan.EngineTextPlanning#shapeOf(com.legend.testplan.JudgePlans$PlannedSide, "
-                    + "com.legend.database.PlanStyle)",
+            // (its plan-style parameter, never read: deleted 2026-12-02, the one-edition program's L2, census C43)
+            "testplan.EngineTextPlanning#shapeOf(com.legend.testplan.JudgePlans$PlannedSide)",
             "com.legend.compat.SqlTextVerdicts",
             "testplan.EngineTextPlanning#side(com.legend.testplan.JudgePlans$PlannedSide)",
             "com.legend.compat.SqlTextVerdicts",

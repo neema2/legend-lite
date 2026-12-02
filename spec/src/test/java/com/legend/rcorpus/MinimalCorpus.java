@@ -497,12 +497,10 @@ public final class MinimalCorpus {
         return lane.isEmpty() ? TestBackends.platform() : TestBackends.named(lane);
     }
 
-    /** Whether the lane's session is the referee's own: its golden runs on the session itself, and no mirror replays
-     *  beside it. No lane since 2026-11-05: the referee is legend-engine's H2 (2.1.214), loaded apart from lite's, so
-     *  the H2 lane's goldens replay on a mirror as every lane's. */
-    static boolean refereeLane() {
-        return BACKEND == com.legend.testbackend.RefereeBackend.instance();
-    }
+    // (refereeLane, whether the lane's session was the referee's own, so that its golden ran on the session itself
+    // and no mirror replayed beside it: no lane since 2026-11-05 -- the referee is legend-engine's H2 (2.1.214), loaded
+    // apart from lite's, so every lane's goldens replay on a mirror. Always false, deleted 2026-12-02, the one-edition
+    // program's L2, census H11.)
 
     public void endSession() {
         runner.endSession();
@@ -564,9 +562,8 @@ public final class MinimalCorpus {
 
         @Override
         public void sessionBegan(String pkg, com.legend.exec.Sessions.Session conn) {
-            // the referee's mirror replays goldens beside the session; on the referee's
-            // own lane the session IS the referee's engine and needs no mirror
-            if (!refereeLane() && com.legend.harness.RefereeVerify.ready()) {
+            // the referee's mirror replays goldens beside the session (every lane's: none is the referee's own)
+            if (com.legend.harness.RefereeVerify.ready()) {
                 try {
                     mirrorConn = com.legend.testbackend.RefereeBackend.instance().openReferee("c2Mirror" + MIRROR_IDS.getAndIncrement());
                 } catch (SQLException e) {

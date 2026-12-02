@@ -304,7 +304,7 @@ final class HostJudgments {
             case HostJudgment.Decided d -> decided(d);
             case HostJudgment.SameElements s -> sameElementsOf(s, sides, rules, run);
             case HostJudgment.Equals e -> equalsOf(e, sides, rules, run);
-            case HostJudgment.Json js -> jsonOf(js, sides, rules, com.legend.testexecutionplan.JudgeJson.STRICT);
+            case HostJudgment.Json js -> jsonOf(js, sides, rules);
             case HostJudgment.Raise r -> throw com.legend.testexecutionplan.Failures.raised(r.failure());
             case HostJudgment.EdgeJudged e -> run.judged(e, sides);
             case HostJudgment.AssertError a -> com.legend.testexec.AssertErrorRuns.judge(a, () -> sides, run);
@@ -819,7 +819,7 @@ final class HostJudgments {
     }
 
     private static @com.legend.base.Nullable TypedSide jsonOf(HostJudgment.Json j, List<TypedSide> pair,
-            HostRules rules, com.legend.testexecutionplan.JsonGrammar grammar) {
+            HostRules rules) {
         String ejson = com.legend.testexec.AssertRuns.jsonSideTextOf(pair.get(0));
         String ajson = com.legend.testexec.AssertRuns.jsonSideTextOf(pair.get(1));
         if (ejson == null || ajson == null) {
@@ -830,12 +830,12 @@ final class HostJudgments {
         // graph-fetch goldens that end in a stray `"` json-simple read past are cleaned at the edge's test-body door)
         Object expected;
         try {
-            expected = grammar.read(ejson);
+            expected = com.legend.testexecutionplan.JudgeJson.STRICT.read(ejson);
         } catch (IllegalStateException e) {
             throw new IllegalStateException(
                     "golden JSON does not parse: " + e.getMessage(), e);
         }
-        Object actual = grammar.read(ajson);
+        Object actual = com.legend.testexecutionplan.JudgeJson.STRICT.read(ajson);
         // no [x] for x (the user's ruling, 2026-11-03): a result serialized otherwise than the engine serializes it
         // is the serializer's to fix.
         // D3 for graph results: an INCIDENTAL-order chain (a root

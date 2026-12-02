@@ -112,7 +112,8 @@ class OpenClassMembersTest {
                     "public static com.legend.executionplan.ExecutionPlan$Target target(com.legend.testplan.BodyDriver$ExecEnv)",
                     "public static com.legend.testexecutionplan.EnumFacts enumsOf(com.legend.compiler.element.ModelContext, java.lang.String, java.lang.String, com.legend.testexecutionplan.SideShape)",
                     "public static com.legend.testexecutionplan.HostJudgment judgment(com.legend.testplan.HostSides$Check)",
-                    "public static com.legend.testexecutionplan.SideShape shapeOf(com.legend.testplan.JudgePlans$PlannedSide, com.legend.database.PlanStyle)",
+                    // (its plan-style parameter, never read: deleted 2026-12-02, the one-edition program's L2, census C43)
+                    "public static com.legend.testexecutionplan.SideShape shapeOf(com.legend.testplan.JudgePlans$PlannedSide)",
                     "public static com.legend.testexecutionplan.TestPlan$Side side(com.legend.testplan.JudgePlans$PlannedSide)",
                     "public static com.legend.testexecutionplan.TypedSide evalSide(com.legend.compiler.spec.typed.TypedSpec, java.util.List<com.legend.compiler.spec.typed.TypedSpec>, com.legend.compiler.spec.SpecCompiler, com.legend.testplan.BodyDriver$ExecEnv, boolean, boolean, com.legend.testplan.AssertVerdicts$SpliceHook)",
                     "public static com.legend.testplan.AssertVerdicts$SpliceHook hook(com.legend.testplan.TextAsk)",

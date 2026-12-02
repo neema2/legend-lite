@@ -57,9 +57,11 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
                     Fate.KEEP),
             live("C41 the test-body rewrites at the compatibility door", "com.legend.compat.UpstreamTestBodies",
                     Fate.KEEP),
-            live("C42 a two-form kind of one form", "com.legend.testexecutionplan.JsonGrammar", Fate.DELETED),
-            live("C43 the style a side's shape is asked with",
-                    "com.legend.testplan.JudgePlans#shapeOf(com.legend.database.PlanStyle)", Fate.DELETED));
+            new Row("C42 a two-form kind of one form", "com.legend.testexecutionplan.JsonGrammar", Fate.DELETED,
+                    false),
+            // C42 and C43 gone 2026-12-02, L2: a two-form kind of one form, and a parameter never read
+            new Row("C43 the style a side's shape is asked with",
+                    "com.legend.testplan.JudgePlans#shapeOf(com.legend.database.PlanStyle)", Fate.DELETED, false));
 
     /** The harness's switches the census found in code no jar holds (PCT's and the corpus's tests, the edge's test
      *  helper), each anchored on its text in the harness's sources (the review of L1: until then the count could reach
@@ -81,14 +83,15 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
             // gone 2026-12-02, L8.1: the corpus's judge-mode property deleted (its one accepted value was host)
             new SourceRow("H05 the corpus's judge", "com/legend/rcorpus/MinimalCorpus.java", "\"legend.judge.mode\"",
                     Fate.DELETED, false),
+            // gone 2026-12-02, L2: an always-false check and a method with no caller
             new SourceRow("H11 the corpus's referee lane", "com/legend/rcorpus/MinimalCorpus.java", "refereeLane(",
-                    Fate.DELETED, true),
+                    Fate.DELETED, false),
             new SourceRow("H12 PCT's backend through the plan", "pct/extension/PctBackend.java", "throughThePlan(",
-                    Fate.DELETED, true));
+                    Fate.DELETED, false));
 
     /** The rows still to leave over the whole system: measured 2026-12-02 (L1), 50 of 65 (the core's 37; C26's link,
      *  C29a, C29b, C30, C42 and C43; and H01 twice, H02, H04, H05, H11 and H12). The finish line is 0. */
-    private static final int SYSTEM_TO_GO = 43;   // 50 -> 49, L8.1 (2026-12-02): H05 left; 49 -> 45, L8.2: H01 twice, H02, H04; 45 -> 44, L8's C26: the judge's link to the audience; 44 -> 43, L8's C30 relabelled a harness hook on the user's word (option A), not deleted
+    private static final int SYSTEM_TO_GO = 38;   // 50 -> 49, L8.1 (2026-12-02): H05 left; 49 -> 45, L8.2: H01 twice, H02, H04; 45 -> 44, L8's C26: the judge's link to the audience; 44 -> 43, L8's C30 relabelled a harness hook on the user's word (option A), not deleted; 43 -> 38, L2 (2026-12-02): C42, C43, C44, H11, H12
 
     @Override
     protected List<Row> rows() {
@@ -166,9 +169,9 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
         all.addAll(Set.of("com.legend.testexec.EdgeRun", "com.legend.testexecutionplan.Edge",
                 "com.legend.testexec.HostForms", "com.legend.testexecutionplan.Extension",
                 "com.legend.testplan.EngineTestText",
-                // closed over the census (L1's review): the audience, the one-form JSON grammar, the engine-text
-                // collector, the run hook's hearing
-                "com.legend.test.Audience", "com.legend.testexecutionplan.JsonGrammar",
+                // closed over the census (L1's review): the audience, the engine-text collector, the run hook's hearing
+                // (the one-form JSON grammar, JsonGrammar: deleted 2026-12-02, L2, census C42)
+                "com.legend.test.Audience",
                 "com.legend.testplan.TextCollector", "com.legend.testexec.EdgeHearing"));
         return all;
     }
@@ -191,7 +194,6 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
             Map.entry("com.legend.testexec.HostForms", Set.of("com.legend.compat.CompiledPureHostForms", "com.legend.testexec.LiteHostForms")),
             Map.entry("com.legend.testexecutionplan.Edge", Set.of("com.legend.compat.CompatEdge", "com.legend.testexecutionplan.NoEdge")),
             Map.entry("com.legend.testexecutionplan.Extension", Set.of("com.legend.compat.Appeal", "com.legend.compat.EffectTexts", "com.legend.compat.EngineTextJudgment", "com.legend.compat.PrintedSides$Print", "com.legend.compat.RefereeLoad")),
-            Map.entry("com.legend.testexecutionplan.JsonGrammar", Set.of("com.legend.testexecutionplan.JudgeJson")),
             Map.entry("com.legend.testplan.EngineTestText", Set.of("com.legend.compat.EdgeEngineTestText")),
             Map.entry("com.legend.testplan.TextCollector", Set.of("com.legend.compat.SqlTextVerdicts$Collecting", "com.legend.compat.SqlTextVerdicts$Deferring")));
 

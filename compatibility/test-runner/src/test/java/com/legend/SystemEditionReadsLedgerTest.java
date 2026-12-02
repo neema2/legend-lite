@@ -61,9 +61,6 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             Map.entry("compat.SqlTextRuns -> compat.Appeals.hold", 2),
             Map.entry("compat.SqlTextRuns -> compat.Appeals.listener", 1),
             Map.entry("compat.SqlTextVerdicts -> compat.EdgeEngineTestText.TO_NON_EXECUTABLE_SQL_STRING", 2),
-            Map.entry("compat.SqlTextVerdicts -> testplan.EngineTextPlanning.shapeOf", 1),
-            Map.entry("compat.UpstreamTestBodies -> testexecutionplan.JudgeJson.STRICT", 1),
-            Map.entry("compat.UpstreamTestBodies -> testexecutionplan.JudgeJson.read", 1),
             Map.entry("test.PureTestRunner -> test.Audience.admitted", 2),
             Map.entry("test.PureTestRunner -> test.Audience.edgeRun", 1),
             Map.entry("test.PureTestRunner -> test.Audience.options", 1),
@@ -80,8 +77,6 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             Map.entry("testexec.Equality -> testexec.LiteHostForms.STRICT", 1),
             Map.entry("testexec.Equality -> testexec.LiteHostForms.equalDates", 1),
             Map.entry("testexec.HostJudgments -> testexec.EdgeHearing.hostForms", 1),
-            Map.entry("testexec.HostJudgments -> testexecutionplan.JsonGrammar.read", 2),
-            Map.entry("testexec.HostJudgments -> testexecutionplan.JudgeJson.STRICT", 1),
             Map.entry("testexec.HostRules -> testexec.LiteHostForms.STRICT", 1),
             Map.entry("testexec.NoEdgeRun -> testexec.LiteHostForms.STRICT", 1),
             Map.entry("testexec.SideShapes -> result.ResultSink.execution", 1),
@@ -98,8 +93,6 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             Map.entry("testexec.TestRunner -> testexecutionplan.Edge.records", 3),
             Map.entry("testexec.TestRunner -> testexecutionplan.Edge.seeded", 1),
             Map.entry("testplan.BodyDriver -> testplan.PlanningOptions.catalogPreloaded", 2),
-            Map.entry("testplan.DatabaseJudge -> testexecutionplan.JudgeJson.STRICT", 2),
-            Map.entry("testplan.DatabaseJudge -> testexecutionplan.JudgeJson.read", 2),
             Map.entry("testplan.EffectPlanner -> sql.dialect.SqlDialect.raw", 1),
             Map.entry("testplan.EngineTextGates -> testplan.EngineTestText.isRoot", 1),
             Map.entry("testplan.EngineTextGates -> testplan.EngineTestText.notAConstant", 1),
@@ -108,8 +101,6 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             Map.entry("testplan.EngineTextGates -> testplan.EngineTestText.why", 1),
             Map.entry("testplan.EngineTextGates -> testplan.TextCollector.marking", 1),
             Map.entry("testplan.EngineTextGates -> testplan.TextCollector.restoreMarking", 1),
-            Map.entry("testplan.EngineTextPlanning -> testplan.JudgePlans.shapeOf", 1),
-            Map.entry("testplan.HostAsserts -> testplan.JudgePlans.shapeOf", 1),
             Map.entry("testplan.JudgePlans -> testplan.TextCollector.defer", 1),
             Map.entry("testplan.JudgePlans -> testplan.TextCollector.planning", 1),
             Map.entry("testplan.TestDoor -> testexecutionplan.Edge.effect", 1),
@@ -150,7 +141,9 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
     private static final Set<String> SYSTEM_CARRIERS = Set.of(
             "com.legend.testplan.EngineTestText", "com.legend.testplan.TextCollector",
             "com.legend.testexecutionplan.Edge", "com.legend.testexec.EdgeRun", "com.legend.testexec.EdgeHearing",
-            "com.legend.testexec.HostForms", "com.legend.test.Audience", "com.legend.testexecutionplan.JsonGrammar");
+            "com.legend.testexec.HostForms", "com.legend.test.Audience");
+    // (com.legend.testexecutionplan.JsonGrammar: deleted 2026-12-02, the one-edition program's L2, census C42 -- a
+    // two-form kind of one form, its readers' rows gone with it: JudgeJson reached through it, 9 sites)
 
     /** The test runner's members that carry a door's choice (L1): the judge's link to the audience (C26), the corpus's
      *  run configuration (C40), the style a side's shape is asked with (C43) (and C26's link to the audience, the test
@@ -163,8 +156,9 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             "com.legend.testplan.PlanningOptions.judges", "com.legend.testplan.PlanningOptions.withJudges",
             "com.legend.testdoor.ExecuteOptions.withJudges",
             "com.legend.testplan.PlanningOptions.catalogPreloaded",
-            "com.legend.testplan.PlanningOptions.withCatalogPreloaded",
-            "com.legend.testplan.JudgePlans.shapeOf", "com.legend.testplan.EngineTextPlanning.shapeOf");
+            "com.legend.testplan.PlanningOptions.withCatalogPreloaded");
+    // (com.legend.testplan.JudgePlans.shapeOf and EngineTextPlanning.shapeOf, C43, the style a side's shape was asked
+    // with: their plan-style parameter, never read, deleted 2026-12-02, the one-edition program's L2; 3 sites gone)
 
     @Override
     protected Set<String> carriers() {

@@ -155,11 +155,12 @@ class OneEditionFinishLineTest {
                     Fate.PRESENTER),
             live("C39 saved queries' refusal words", "com.legend.queries.SavedQueries#answer(java.util.function.Function)",
                     Fate.PRESENTER),
-            live("C44 a quirk constant", "com.legend.parser.EngineQuirks#RELATIONAL_ARITH_MISASSOCIATION",
-                    Fate.DELETED));
+            // gone 2026-12-02, L2: a constant always true, inlined at its one reader
+            new Row("C44 a quirk constant", "com.legend.parser.EngineQuirks#RELATIONAL_ARITH_MISASSOCIATION",
+                    Fate.DELETED, false));
 
     /** The rows still to leave, over the core's rows: measured 2026-12-02 (L1), 37 of 45. The finish line is 0. */
-    private static final int CORE_TO_GO = 37;
+    private static final int CORE_TO_GO = 36;   // 37 -> 36, L2 (2026-12-02): C44
 
     /** The rows this measure holds. */
     protected List<Row> rows() {
