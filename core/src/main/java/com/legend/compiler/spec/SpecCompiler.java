@@ -366,12 +366,14 @@ public final class SpecCompiler {
         return typer.comparing(Typer.Compared.QUERY, () -> typer.compared(call, call.callee(), call.args(), call.pos()));
     }
 
-    /** P7 (the one-edition program's proof, 2026-12-02): whether this code's equality is lite's own ({@code 1 == 1D}
-     *  true: exact numbers equal by their value), as the type-checker answers an equality written in it -- lite's
-     *  function kept, or the function its edition compares by. The host judge reads it as data, never an audience. */
-    public boolean comparesByLitesEquality() {
-        return com.legend.compiler.spec.edition.EditionRules.comparisonFunction(typer.edition(),
-                com.legend.model.FunctionId.of(com.legend.builtin.Pure.EQUAL__ANY_MANY__ANY_MANY)) == null;
+    /** The equality function this code compares by (P7 of the one-edition program, reworked in its L3, 2026-12-02):
+     *  the function the type-checker chooses for an {@code ==} written in it -- lite's {@code equal}, or the one its
+     *  edition compares by. A test body's plan names it, and the host judge implements it; never an audience. */
+    public com.legend.model.FunctionId equalityFunction() {
+        com.legend.model.FunctionId lites = com.legend.model.FunctionId.of(com.legend.builtin.Pure.EQUAL__ANY_MANY__ANY_MANY);
+        com.legend.model.FunctionId editions =
+                com.legend.compiler.spec.edition.EditionRules.comparisonFunction(typer.edition(), lites);
+        return editions == null ? lites : editions;
     }
 
     /** The edition of the code this compiler types. */

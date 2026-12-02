@@ -77,13 +77,14 @@ public final class DoorParity {
      *        the SETTINGS kind of {@code ArchitectureTest.EDGE_SQL}); compared once, by the lane's own runs, and
      *        recorded as one finding in BURNDOWN's A10, not body by body, where it would mask every other
      *        difference.</li>
-     *    <li>{@code litesEquality}: the host judge's number rule, a fact of the body's plan read from the edition its
-     *        code was typed in (the one-edition proof's P7, 2026-12-02, proof only; until then the style's form
+     *    <li>{@code equality}: the equality function the body's code compares by, a fact of the body's plan, the
+     *        function the type-checker chose for the edition its code was typed in, which the host judge implements
+     *        (the one-edition program's P7, reworked in its L3, 2026-12-02; until then the style's form
      *        {@code HostForms.exactNumbersByValue}, a part this comparison named): one per door, as {@code settings}
      *        is one per lane, so not body by body, where it would mask every other difference; the body itself is
      *        typed once, under the door's edition, and both plans read it.</li>
      *  </ul> */
-    public static final Set<String> UNCOMPARED = Set.of("extensions", "appeal", "settings", "litesEquality");
+    public static final Set<String> UNCOMPARED = Set.of("extensions", "appeal", "settings", "equality");
 
     /** A body's verdict. */
     public enum Verdict {

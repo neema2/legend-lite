@@ -23,6 +23,6 @@ public interface HostForms {
     String caught(RuntimeException error, EdgeHearing hearing);
 
     // (exactNumbersByValue, whether an Integer and a Decimal of one value are equal, asked of the run's audience: the
-    // body's own equality since P7 of the one-edition proof, 2026-12-02 -- the function its code compares by, stated
-    // in its plan, HostRules.exactNumbersByValue)
+    // body's own equality since P7 of the one-edition program, 2026-12-02 -- the function its code compares by, named
+    // in its plan and implemented by the host judge, HostEquality)
 }

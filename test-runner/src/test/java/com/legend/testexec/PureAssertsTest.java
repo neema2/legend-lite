@@ -137,7 +137,7 @@ class PureAssertsTest {
 
     /** Rules that keep three number types and a tie as it was written, as a compatibility door's forms do (the
      *  edge's {@code CompiledPureHostForms}): lite's forms but for the number rule. */
-    private static final HostRules THREE_TYPES = new HostRules(LiteHostForms.STRICT, false);
+    private static final HostRules THREE_TYPES = new HostRules(LiteHostForms.STRICT, HostEquality.AS_WRITTEN);
 
     @Test
     @DisplayName("at a compatibility door a tie stays as each side wrote it: legend-pure's assertSameElements is a"

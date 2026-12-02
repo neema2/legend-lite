@@ -232,9 +232,9 @@ public final class TestPlanner {
         // planning, refused inside a run on its own -- never by the typing it happens to start (the C5-J audit's nit)
         com.legend.base.RunScope.planning("state a test body's facts");
         ProgramFacts f = ProgramFacts.of(given.body(), given.specs());
-        // (P7, 2026-12-02: the body's equality, the function its code compares by -- the host judge's number rule)
+        // the equality function the body's code compares by, which the host judge implements (P7, reworked in L3)
         return new com.legend.testexecutionplan.BodyFacts(f.effects(), f.seedsInlineCsv(), f.verdicts(), f.shape(),
-                given.specs().comparesByLitesEquality());
+                given.specs().equalityFunction().qualified());
     }
 
     /** THE CORPUS'S PRELOAD, PLANNED (2026-12-01; docs/records/corpus-catalog-preload-2026-12-01.md): the target of

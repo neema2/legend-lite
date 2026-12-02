@@ -182,6 +182,24 @@ Every landing step reports these numbers first, before and after. The guard that
    into the one place the plan allows); `ChannelB.measuresJudgeSql` keys on the judge, as the plan's "the judge's choice
    keyed on the judge" allows.
 
+23. **L3 is a batch** (the user, 2026-12-02: "batch up more work here before doing heavy gates and tests and audits so
+   we can do more work faster"): the proof's code is ported whole -- P3, P4 and P7 (L3's), P1, P2, P5, P6 and
+   `parseDecimal`'s option A (L4's), P10 (L5's), P8 (L6's) -- and verified as one round, one audit and one set of lanes.
+   Each step's census rows still leave in the step that names them; the batch only runs their checks once. Two of the
+   proof's shortcuts are fixed as it lands (item 12):
+   - **P7:** the body's plan names the equality function its code compares by, the function the type-checker chose for
+     the code's edition (`BodyFacts.equality`, its id), and the host judge implements each such function
+     (`testexec.HostEquality`, a closed table pinned against the type-checker's choices by `compat.HostEqualityTest`); a
+     plan naming any other is refused by name. The flag `litesEquality` is gone; census row C29a leaves.
+   - **F2** (the user, 2026-11-30: "yes fix but also needs upstream door for engine"): the host judge called an
+     enumeration's value cast to Any equal to the String of its name cast to Any. The judges' facts now read an Any
+     side whose values the program shows are all Strings as String, as they read one of an enumeration's or a
+     Variant's (`VariantEquality.sideType`). legend-engine's answer, read in the pinned sources rather than recalled:
+     its tests run legend-pure compiled, whose `equal` compares an enumeration's value by its own `pureEquals`, identity
+     (`CompiledSupport.equal`), so never equal to a String -- the same answer at every door. A side declared Any whose
+     values the program does not show (a table's cell, which legend-engine's corpus holds equal to the enumeration) is
+     read as before.
+
 ## 3. What is proven (branch `claude/edition-proof-z7trsb`, draft PR #147 for CI)
 
 | Kind | Proof |

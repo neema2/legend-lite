@@ -26,18 +26,18 @@ final class BodyRun {
      *  code-shape guard's explicit mutable state). */
     private final java.util.function.Supplier<@Nullable SideReader> reader;
 
-    /** P7 (2026-12-02): the body's equality, read off its plan: lite's own (exact numbers equal by value) or not. */
-    private final boolean litesEquality;
+    /** The equality function the body's code compares by, named by its plan (P7, reworked in L3, 2026-12-02). */
+    private final HostEquality equality;
 
-    BodyRun(EdgeHearing hearing, java.util.function.Supplier<@Nullable SideReader> reader, boolean litesEquality) {
+    BodyRun(EdgeHearing hearing, java.util.function.Supplier<@Nullable SideReader> reader, HostEquality equality) {
         this.hearing = hearing;
         this.reader = reader;
-        this.litesEquality = litesEquality;
+        this.equality = equality;
     }
 
     /** The rules the host judge judges this body's verdicts by: the run hook's words, the body's own equality. */
     HostRules rules() {
-        return new HostRules(hearing.hostForms(), litesEquality);
+        return new HostRules(hearing.hostForms(), equality);
     }
 
     EdgeHearing hearing() {

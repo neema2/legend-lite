@@ -144,13 +144,20 @@ public final class VariantEquality {
                 || t instanceof Type.GenericType g && g.arguments().stream().anyMatch(VariantEquality::holdsVariant);
     }
 
-    /** A side's one type for the judges' facts: the Variant, or the enumeration, an Any side is seen to be (a value of
-     *  a kind of its own, never a String of its text: S401, S169), else its declared type. */
+    /** A side's one type for the judges' facts: the Variant, the enumeration or the String an Any side is seen to be
+     *  (a Variant and an enumeration's value are values of kinds of their own, never a String of their text: S401,
+     *  S169), else its declared type. A String too since the one-edition program's L3, 2026-12-02 (F2, the user's
+     *  ruling of 2026-11-30, "yes fix but also needs upstream door for engine"): read as Any, a side of Strings met an
+     *  enumeration's value carried by its name as the same text, and the host judge called {@code t::E.A->cast(@Any)}
+     *  equal to {@code 'A'->cast(@Any)} where the database judge did not. legend-pure's {@code equal} -- legend-engine's
+     *  test runner's too, which runs Pure compiled -- calls them apart: an enumeration's value is equal by its own
+     *  {@code pureEquals}, identity, never to a String ({@code CompiledSupport.equal}). A side declared Any whose values
+     *  the program does not show (a table's cell) stays Any. */
     public static Type sideType(TypedSpec s) {
         Set<Type> seen = seen(s);
         Type one = seen.size() == 1 ? seen.iterator().next() : null;
-        return PlatformTypes.isAny(s.info().type()) && one != null
-                && (PlatformTypes.isVariant(one) || one instanceof Type.EnumType) ? one : s.info().type();
+        return PlatformTypes.isAny(s.info().type()) && one != null && (PlatformTypes.isVariant(one)
+                || one instanceof Type.EnumType || one == Type.Primitive.STRING) ? one : s.info().type();
     }
 
     /**

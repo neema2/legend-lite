@@ -39,8 +39,10 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
                     "com.legend.testplan.TestPlanner#refuseTheDatabaseJudgeInCompatibility", Fate.DELETED, false),
             live("C27 the SQL-text ledger recorder", "com.legend.testexecutionplan.Edge", Fate.HARNESS_HOOK),
             live("C28 the run hook", "com.legend.testexec.EdgeRun", Fate.HARNESS_HOOK),
-            live("C29a the host judge's equality by audience", "com.legend.testexec.HostForms#exactNumbersByValue",
-                    Fate.EDITION_ROW),
+            // gone 2026-12-02, L3 (P7, reworked): the body's plan names the equality function the type-checker chose for
+            // its edition, and the host judge implements that function (testexec.HostEquality), asked of no audience
+            new Row("C29a the host judge's equality by audience", "com.legend.testexec.HostForms#exactNumbersByValue",
+                    Fate.EDITION_ROW, false),
             live("C29b a caught error's words", "com.legend.testexec.HostForms#caught", Fate.PRESENTER),
             // the census's HARNESS. Marked DELETED by L1 (2026-12-02), reading the plan's "folded in" as deleted; corrected
             // by L8 on the user's word the same day (option A, "Okay"): the audience is the Pure test runner's one handoff
@@ -91,7 +93,7 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
 
     /** The rows still to leave over the whole system: measured 2026-12-02 (L1), 50 of 65 (the core's 37; C26's link,
      *  C29a, C29b, C30, C42 and C43; and H01 twice, H02, H04, H05, H11 and H12). The finish line is 0. */
-    private static final int SYSTEM_TO_GO = 35;   // 50 -> 49, L8.1 (2026-12-02): H05 left; 49 -> 45, L8.2: H01 twice, H02, H04; 45 -> 44, L8's C26: the judge's link to the audience; 44 -> 43, L8's C30 relabelled a harness hook on the user's word (option A), not deleted; 43 -> 35, L2 (2026-12-02): C12e, C12f, C37, C42, C43, C44, H11, H12
+    private static final int SYSTEM_TO_GO = 34;   // 50 -> 49, L8.1 (2026-12-02): H05 left; 49 -> 45, L8.2: H01 twice, H02, H04; 45 -> 44, L8's C26: the judge's link to the audience; 44 -> 43, L8's C30 relabelled a harness hook on the user's word (option A), not deleted; 43 -> 35, L2 (2026-12-02): C12e, C12f, C37, C42, C43, C44, H11, H12; 35 -> 34, L3 (P7 reworked): C29a, the host judge implements the equality function the body's plan names
 
     @Override
     protected List<Row> rows() {

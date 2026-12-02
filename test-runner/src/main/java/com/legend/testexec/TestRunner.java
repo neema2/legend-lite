@@ -195,7 +195,7 @@ public final class TestRunner {
             this.planned = planned;
             // the run record (hole 6, 2026-11-09): what the judges share while the plan runs, handed to each
             // explicitly; it reads the program's reader as this sink holds it
-            this.run = new BodyRun(appeals, () -> reader, planned.facts().litesEquality());
+            this.run = new BodyRun(appeals, () -> reader, HostEquality.of(planned.facts().equality()));
             this.edge = edge;
             this.answer = answer;
             this.early = early;

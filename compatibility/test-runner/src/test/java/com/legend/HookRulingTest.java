@@ -878,12 +878,13 @@ class HookRulingTest {
      *  use product dialect that feels like a weird thing we put in - shouldn't they always use the product now"). The
      *  reverse of the edge audit's K16 (2026-11-17: the edge never planned with the product's dialect), which dated from
      *  when the edge's dialects printed legend-engine's SQL text; since A2 (2026-11-19, CP-4) every door prints lite's own.
-     *  The only exceptions are two subclasses that still carry a mechanism with its home in a later step -- H2's
-     *  legend-engine session settings (census C03, connection data, L6) and SQLite's Decimal arithmetic (C02, an edition
-     *  row, L4) -- pinned exactly: a new one fails, and each leaves with its step. */
+     *  The only exception is a subclass that still carries a mechanism with its home in a later step -- SQLite's Decimal
+     *  arithmetic (C02, an edition row, L4) -- pinned exactly: a new one fails, and it leaves with its step. (H2's, the
+     *  second, went with P8, ported in L3, 2026-12-02: legend-engine's session settings are the connection's data, given
+     *  to the product's own H2 dialect, census C03.) */
     @Test
     void everyDoorPlansWithTheProductsDialect() {
-        assertEquals(List.of("H2 -> com.legend.edge.PureText$H2", "SQLite -> com.legend.edge.PureText$SQLite"),
+        assertEquals(List.of("SQLite -> com.legend.edge.PureText$SQLite"),
                 notTheProducts(com.legend.edge.PureText::dialect), "a door's dialect that is not the product's: a"
                         + " mechanism of its own, which goes to its home (the edition, connection data), never a dialect");
         assertTrue(notTheProducts(com.legend.compat.HarnessText::dialect).size() >= 2,

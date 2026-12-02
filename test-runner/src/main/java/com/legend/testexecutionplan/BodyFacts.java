@@ -15,12 +15,14 @@ import java.util.Objects;
  * the statement it binds, an assert lifted (the C5-J audit's SHOULD 1, 2026-11-15: until then the plan's were stated
  * over the rewritten body, so an unread let read {@code O} in the plan where the door read {@code L}) -- the test plan
  * carries them ({@link TestPlan#facts}), and a runner that chooses the body's session before the body is planned reads
- * the same record from the test door ({@code TestExecution.facts}).
+ * the same record from the test door ({@code TestExecution.facts}). And the equality function the body's code compares
+ * by, its id ({@code equality}; P7 of the one-edition program, reworked in its L3, 2026-12-02): the function the
+ * type-checker chose for the code's edition, which the host judge implements ({@code testexec.HostEquality}).
  */
-public record BodyFacts(boolean effects, boolean seedsInlineCsv, boolean verdicts, String shape,
-        boolean litesEquality) {
+public record BodyFacts(boolean effects, boolean seedsInlineCsv, boolean verdicts, String shape, String equality) {
 
     public BodyFacts {
         Objects.requireNonNull(shape, "shape");
+        Objects.requireNonNull(equality, "equality");
     }
 }

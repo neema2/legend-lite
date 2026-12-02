@@ -201,8 +201,11 @@ class EdgeSpellingHookTest {
     // (BigQuery, ClickHouse, Databricks, DuckDb, MariaDb, MongoDb, MySql, Postgres, Snowflake and Trino: the edge's
     // dialects of these, each overriding nothing (D1_2, D1_2_MONGO: empty since A2), deleted 2026-12-02 with the
     // one-edition program's L2 -- the door plans those databases in the product's dialects; a shrink)
+    // (H2: the edge's subclass, which read legend-engine's session settings from the style, deleted with P8, ported in
+    // the one-edition program's L3, 2026-12-02 -- the door's H2 is the product's H2 dialect given legend-engine's
+    // settings as its connection's data; a shrink)
     private static final Map<String, Set<String>> OVERRIDES = new TreeMap<>(Map.ofEntries(
-            Map.entry("H2", D1_2), Map.entry("SQLite", withRow22(D1_2))));
+            Map.entry("SQLite", withRow22(D1_2))));
 
     /** The arms the tests' harness's dialects override over the product's ({@code compat.HarnessText}, in its own
      *  package since step 9's S11, 2026-11-30; 2026-11-26, the edition program's step 9, slice 2: moved from
