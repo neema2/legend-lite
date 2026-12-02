@@ -946,6 +946,10 @@ class SystemJavaEvalLedgerTest {
                             "EdgeEngineTestText.java",
                             "EffectTexts.java",
                             "EngineTextJudgment.java",
+                            // the harness's one setting naming the door (the one-edition program's L8, 2026-12-02): an
+                            // enum and one read of a property, the door a test run's bodies come in through; nothing run
+                            // and no value computed
+                            "HarnessDoor.java",
                             "HarnessText.java",
                             "NotAConstant.java",
                             "PlannedAppeals.java",
