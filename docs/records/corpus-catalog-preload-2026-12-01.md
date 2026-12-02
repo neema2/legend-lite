@@ -82,3 +82,40 @@ Also passing on the final code: `//core:guardrails`, `//core:census`, `//test-ru
 `//compatibility/test-runner:guardrails` (with the core-contract pin moved 240 -> 242, its reason in the test),
 `//core:core_tests_exec`, `//core:core_tests_planner`, `//core:core_tests_integration`,
 `//test-runner:runner_tests_testplan`, `//test-runner:runner_tests_root`, `//test-runner:runner_tests_catalogpreload`.
+
+## After merging `main` (2026-12-01 to 12-02): step 8's part B, and four fixes
+
+Merged with `main` (`0ffd2825`), the corpus took 212 s on DuckDB and 166 s on H2, every answer the same. The ~110 s came
+with `main`'s step 8 part B (B8: the compatibility door reads through a test's own helpers,
+`compat.UpstreamPrints.throughHelpers`), not with this change: 66% of a flight recording's samples (full stacks) were
+there. Four fixes, each a change of algorithm, no cache, each measured alone on the corpus:
+
+1. **The corpus runner admits each body once** (`ffd793d9`). `PureTestRunner` typed each body and passed it through its
+   audience's door twice, once for its facts and once for its plan; now once, both read off the same query.
+2. **B8 asks first in the form the planner reads** (`6253f3bd`). B8 inlined each statement that calls a helper on its
+   own, its arguments free variables, so a helper that dispatches on its argument was inlined in every arm:
+   `toPostgresModel::tests::assertConversion` (the converter matches on the element it is handed) took about 1.3 s a
+   statement, 36 statements, about 53 s of the DuckDB run, where the planner, reading the same statement after the lets
+   it reads, takes about 30 ms; none of them holds a print. B8 now first inlines the statement after the lets it reads
+   and asks whether that form holds a print (`holdsAPrintAsPlanned`); only where it does is the statement read and
+   marked as before, so what the door hands the planner does not change. A temporary comparison read every candidate
+   statement both ways across `//compatibility/test-runner:tests` and both corpus lanes: never "no print" where the old
+   reading found one.
+3. **A statement whose inlining the planner's form refuses is left as written** (`62e733dc`): B8's own
+   rule for a helper the inliner refuses, applied to the new question. Reading such a statement on its own instead cost
+   about 11 s for two of the corpus's failing `toPostgresModel` tests; in the comparison above, no statement so refused
+   held a print read on its own.
+4. **The inliner's related-types check meets two sets instead of scanning the model** (`b87488d4`, `UserCallInliner.liveArms`). To
+   keep a `match` arm whose type is unrelated to the input's by subtyping, the inliner asks whether some class declares
+   both among its ancestors; it scanned every model class's ancestors per arm (about 4% of the run). It now builds, once
+   per inliner as before, the classes beneath each name, and asks whether the two sets meet: the same answer.
+
+| Lane (`corpus_one`, host pass, uncached, alone on 4 cores) | Merged | Fix 1 | Fix 2 | Fixes 3 and 4 | Pass / fail / skipped |
+|---|---|---|---|---|---|
+| DuckDB | 212 s | 146 s | 102 s | 89 s | 2279 / 277 / 7 |
+| H2 | 166 s | not measured | 67 s | 56 s | 2150 / 412 / 7 |
+
+What the last profile (fix 2's tree) found and was not done: each package session's setups re-planned (611 plannings of
+a few setup functions, about 8 s: planning each once is a stored plan, the user's call); every test plan written to its
+JSON and read back (about 10%: step 9's hard guard, G11); the planner inlining some helper statements twice (about 4%:
+`BodyDriver.helperAssertRoot`, then the side's planning).
