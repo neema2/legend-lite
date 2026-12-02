@@ -18,7 +18,9 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
     /** "reader -> Carrier.member" -> its call sites, measured 2026-12-01 on {@code main} at {@code ffe5acf73}: 25 kinds,
      *  28 call sites. 28 -> 25, E-2 (2026-12-01): the test planner's reading with no compile check takes
      *  SpecCompiler.unchecked, not CrossTypeRule.AS_WRITTEN (1), and the two calls of the door's helpers
-     *  (PureComparisons.asPures, EngineComparisons.asTheDatabases) counted while those classes were settings (2). */
+     *  (PureComparisons.asPures, EngineComparisons.asTheDatabases) counted while those classes were settings (2). 22 -> 88
+     *  kinds, 25 -> 102 call sites, L1 (2026-12-02): the carriers widened to the census's harness mechanisms, nothing
+     *  moved but the count. */
     private static final Map<String, Integer> SYSTEM_READS = Map.ofEntries(
             // the test door and the test planner (the test runner's)
             Map.entry("testdoor.ExecuteOptions -> database.PlanStyle.PRODUCT", 1),
@@ -43,7 +45,78 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             Map.entry("compat.HarnessText -> database.PlanStyle.graphKeyDate", 1),
             Map.entry("compat.HarnessText -> database.PlanStyle.graphKeyString", 1),
             Map.entry("compat.HarnessText -> database.PlanStyle.traceCell", 1),
-            Map.entry("compat.HarnessText -> database.PlanStyle.twoForm", 1));
+            Map.entry("compat.HarnessText -> database.PlanStyle.twoForm", 1),
+            // L1 (2026-12-02, the one-edition finish line): the test runner's and compatibility's reads of the census's
+            // harness mechanisms -- the test audience (C30), the run hook and its hearing (C28), the ledger recorder
+            // (C27), the engine-text arm and its collector (C09), the host judge's forms (C29), the corpus's catalog
+            // option (C40), the one-form JSON grammar (C42), a side's shape asked with a style (C43), the raw-SQL hook
+            // (C04) and the writer hooks (C35): 66 kinds, 77 call sites, L8's ground
+            Map.entry("compat.AppealRun -> compat.Appeals.<init>", 1),
+            Map.entry("compat.Appeals -> compat.CompiledPureHostForms.INSTANCE", 1),
+            Map.entry("compat.EngineProjectAudience -> compat.CompiledPureHostForms.INSTANCE", 1),
+            Map.entry("compat.EngineProjectAudience -> testexec.NoEdgeRun.with", 1),
+            Map.entry("compat.HarnessText -> compat.EdgeEngineTestText.INSTANCE", 2),
+            Map.entry("compat.ServiceTestRunner -> result.ResultSink.execution", 1),
+            Map.entry("compat.ServiceTestRunner -> testexec.NoEdgeRun.NONE", 1),
+            Map.entry("compat.SqlTextRuns -> compat.Appeals.hold", 2),
+            Map.entry("compat.SqlTextRuns -> compat.Appeals.listener", 1),
+            Map.entry("compat.SqlTextVerdicts -> compat.EdgeEngineTestText.TO_NON_EXECUTABLE_SQL_STRING", 2),
+            Map.entry("compat.SqlTextVerdicts -> testplan.EngineTextPlanning.shapeOf", 1),
+            Map.entry("compat.UpstreamTestBodies -> testexecutionplan.JudgeJson.STRICT", 1),
+            Map.entry("compat.UpstreamTestBodies -> testexecutionplan.JudgeJson.read", 1),
+            Map.entry("test.PureTestRunner -> test.Audience.admitted", 2),
+            Map.entry("test.PureTestRunner -> test.Audience.edgeRun", 1),
+            Map.entry("test.PureTestRunner -> test.Audience.options", 1),
+            Map.entry("test.TestObserver -> test.Audience.PRODUCT", 1),
+            Map.entry("testdoor.ExecuteOptions -> testexecutionplan.NoEdge.NONE", 1),
+            Map.entry("testdoor.ExecuteOptions -> testplan.PlanningOptions.catalogPreloaded", 1),
+            Map.entry("testdoor.ExecuteOptions -> testplan.PlanningOptions.withCatalogPreloaded", 1),
+            Map.entry("testexec.BodyRun -> testexec.EdgeHearing.hostForms", 1),
+            Map.entry("testexec.BodyRun -> testexec.EdgeHearing.judged", 1),
+            Map.entry("testexec.BodyRun -> testexec.EdgeHearing.listener", 1),
+            Map.entry("testexec.BodyRun -> testexec.EdgeHearing.writing", 1),
+            Map.entry("testexec.BodyRun -> testexec.HostForms.caught", 1),
+            Map.entry("testexec.Equality -> testexec.HostForms.exactNumbersByValue", 2),
+            Map.entry("testexec.Equality -> testexec.LiteHostForms.STRICT", 1),
+            Map.entry("testexec.Equality -> testexec.LiteHostForms.equalDates", 1),
+            Map.entry("testexec.HostJudgments -> testexec.EdgeHearing.hostForms", 1),
+            Map.entry("testexec.HostJudgments -> testexecutionplan.JsonGrammar.read", 2),
+            Map.entry("testexec.HostJudgments -> testexecutionplan.JudgeJson.STRICT", 1),
+            Map.entry("testexec.HostRules -> testexec.LiteHostForms.STRICT", 1),
+            Map.entry("testexec.NoEdgeRun -> testexec.LiteHostForms.STRICT", 1),
+            Map.entry("testexec.SideShapes -> result.ResultSink.execution", 1),
+            Map.entry("testexec.TestRunner -> result.ResultSink.needsAPlan", 1),
+            Map.entry("testexec.TestRunner -> testexec.EdgeHearing.afterFailure", 1),
+            Map.entry("testexec.TestRunner -> testexec.EdgeHearing.decide", 1),
+            Map.entry("testexec.TestRunner -> testexec.EdgeHearing.listener", 1),
+            Map.entry("testexec.TestRunner -> testexec.EdgeHearing.printedBoolean", 1),
+            Map.entry("testexec.TestRunner -> testexec.EdgeHearing.printedInteger", 1),
+            Map.entry("testexec.TestRunner -> testexec.EdgeHearing.printedLines", 1),
+            Map.entry("testexec.TestRunner -> testexec.EdgeHearing.printedText", 1),
+            Map.entry("testexec.TestRunner -> testexec.EdgeRun.open", 1),
+            Map.entry("testexec.TestRunner -> testexecutionplan.Edge.effectRan", 1),
+            Map.entry("testexec.TestRunner -> testexecutionplan.Edge.records", 3),
+            Map.entry("testexec.TestRunner -> testexecutionplan.Edge.seeded", 1),
+            Map.entry("testplan.BodyDriver -> testplan.PlanningOptions.catalogPreloaded", 2),
+            Map.entry("testplan.DatabaseJudge -> testexecutionplan.JudgeJson.STRICT", 2),
+            Map.entry("testplan.DatabaseJudge -> testexecutionplan.JudgeJson.read", 2),
+            Map.entry("testplan.EffectPlanner -> sql.dialect.SqlDialect.raw", 1),
+            Map.entry("testplan.EngineTextGates -> testplan.EngineTestText.isRoot", 1),
+            Map.entry("testplan.EngineTextGates -> testplan.EngineTestText.notAConstant", 1),
+            Map.entry("testplan.EngineTextGates -> testplan.EngineTestText.plan", 1),
+            Map.entry("testplan.EngineTextGates -> testplan.EngineTestText.reachesUpstreamText", 1),
+            Map.entry("testplan.EngineTextGates -> testplan.EngineTestText.why", 1),
+            Map.entry("testplan.EngineTextGates -> testplan.TextCollector.marking", 1),
+            Map.entry("testplan.EngineTextGates -> testplan.TextCollector.restoreMarking", 1),
+            Map.entry("testplan.EngineTextPlanning -> testplan.JudgePlans.shapeOf", 1),
+            Map.entry("testplan.HostAsserts -> testplan.JudgePlans.shapeOf", 1),
+            Map.entry("testplan.JudgePlans -> testplan.TextCollector.defer", 1),
+            Map.entry("testplan.JudgePlans -> testplan.TextCollector.planning", 1),
+            Map.entry("testplan.TestDoor -> testexecutionplan.Edge.effect", 1),
+            Map.entry("testplan.TestDoor -> testexecutionplan.Edge.records", 1),
+            Map.entry("testplan.TestDoor -> testexecutionplan.Edge.seed", 1),
+            Map.entry("testplan.TestDoor -> testexecutionplan.NoEdge.NONE", 1),
+            Map.entry("testplan.TestPlanner -> testplan.PlanningOptions.catalogPreloaded", 1));
 
     /** The test runner's carriers of a door's choice (the one-edition program's L1, 2026-12-02, the code census's rows
      *  C09, C26-C30, C40, C42, C43): the engine-text assert arm and its collector, the SQL-text ledger recorder, the run

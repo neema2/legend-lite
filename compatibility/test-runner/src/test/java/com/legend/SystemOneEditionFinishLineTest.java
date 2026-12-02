@@ -87,7 +87,22 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
     }
 
     /** The test runner's and compatibility's implementations of every hook, measured 2026-12-02 (L1). */
-    private static final Map<String, Set<String>> SYSTEM_HOOKS = Map.of();
+    private static final Map<String, Set<String>> SYSTEM_HOOKS = Map.ofEntries(
+            // the harness's style (step 9's S11) and the test runner's sink of a moved run
+            Map.entry("com.legend.database.PlanStyle", Set.of("com.legend.compat.HarnessText$Style")),
+            Map.entry("com.legend.exec.ProgramRunner$ProgramSink", Set.of("com.legend.testexec.TestRunner$Moved")),
+            // the run hook, the host judge's forms and the ledger recorder: the product's none, compatibility's one
+            Map.entry("com.legend.testexec.EdgeRun", Set.of("com.legend.compat.AppealRun", "com.legend.testexec.NoEdgeRun")),
+            Map.entry("com.legend.testexec.HostForms",
+                    Set.of("com.legend.compat.CompiledPureHostForms", "com.legend.testexec.LiteHostForms")),
+            Map.entry("com.legend.testexecutionplan.Edge",
+                    Set.of("com.legend.compat.CompatEdge", "com.legend.testexecutionplan.NoEdge")),
+            // the plan's opaque compatibility data: compatibility's five records
+            Map.entry("com.legend.testexecutionplan.Extension", Set.of("com.legend.compat.Appeal",
+                    "com.legend.compat.EffectTexts", "com.legend.compat.EngineTextJudgment",
+                    "com.legend.compat.PrintedSides$Print", "com.legend.compat.RefereeLoad")),
+            // the engine-text assert arm
+            Map.entry("com.legend.testplan.EngineTestText", Set.of("com.legend.compat.EdgeEngineTestText")));
 
     @Override
     protected Map<String, Set<String>> hooks() {
@@ -160,7 +175,9 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
     void everyHarnessPropertyIsPinned() {
         Map<String, Integer> measured = new TreeMap<>();
         for (Path file : com.legend.testing.Runfile.listed("legend.harness_sources")) {
-            if (!file.toString().endsWith(".java")) {
+            if (!file.toString().endsWith(".java")
+                    || file.getFileName().toString().equals("SystemOneEditionFinishLineTest.java")) {
+                // this guard's own file holds every name in its pin: it is not a harness that reads them
                 continue;
             }
             String text;
