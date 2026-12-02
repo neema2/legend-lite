@@ -20,10 +20,12 @@ import java.util.Optional;
  *               2026-11-18: a fact about the program, the product's, as
  *               {@code TypedTableReference#accessor}; until then a field named
  *               for legend-engine's rule). Set by the result-envelope splice
- *               alone; the resolver carries it to its graph. How such a root is
- *               presented is the plan style's ({@code LoweringForms#executeValues}):
- *               lite's array in the product, legend-engine's one-object fold at
- *               the edge.
+ *               alone; the resolver carries it to its graph. Such a root is
+ *               lite's array on every door since the executeValues spike,
+ *               2026-12-02 (until then the plan style's form,
+ *               {@code LoweringForms#executeValues}): legend-engine's one-object
+ *               fold is printed in Java at the edge where a test's assert reads
+ *               the values ({@code compat.PrintedSides}); no lowering reads it.
  */
 public record TypedSerialize(TypedSpec source, List<TypedGraphTree> tree,
                              Optional<TypedSpec> config, ExprType info,

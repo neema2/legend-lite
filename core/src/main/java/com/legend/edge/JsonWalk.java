@@ -45,8 +45,11 @@ public final class JsonWalk {
 
     /** Which of legend-engine's result envelopes the walk reads: a relation's ({@code tdsBuilder}: the edge writes its
      *  {@code result} member from the query's rows, and the walk reads that member first) or a serialized root's (the
-     *  json builder around the serialized text, whole). */
-    public enum Envelope { TDS, JSON }
+     *  json builder around the serialized text, whole). Or, since the executeValues spike (2026-12-02), {@code VALUES}:
+     *  an executed serialize's values alone ({@code execute(...).values} of a query whose last statement is a
+     *  serialize), as legend-engine's JsonBuilder writes them -- exactly one object bare, zero or several the array --
+     *  printed whole, never walked. */
+    public enum Envelope { TDS, JSON, VALUES }
 
     /** One step of a walk, in the program's order. */
     public sealed interface Step permits Cast, Member, Members, Value, Elements, Text, ToOne, Compact, Size {

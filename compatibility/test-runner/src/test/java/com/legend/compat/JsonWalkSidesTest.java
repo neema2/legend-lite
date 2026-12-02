@@ -97,4 +97,32 @@ class JsonWalkSidesTest {
         // size() is the walk's last step
         assertEquals(false, JsonWalk.answersACount(List.of(new JsonWalk.Size(), new JsonWalk.Compact())));
     }
+
+    @Test
+    @DisplayName("an executed serialize's values, printed by legend-engine's JsonBuilder rule: one object bare, its"
+            + " spelling the database's; none or several the array as written (the executeValues spike)")
+    void anExecutedSerializesValues() {
+        List<ExecutionPlan.Column> one = List.of(column("value", "String"));
+        PrintedSides.Print values = new PrintedSides.Print(PureRelationTextWriter.Form.ENGINE_RESULT, false, false,
+                List.of(), null, null, List.of(), List.of(), JsonWalk.Envelope.VALUES);
+        // the element's own text, cut from the array's: its key order and its spacing as the database wrote them
+        assertEquals("{\"b\": 1,\"a\":\"x, y\"}", PrintedSides.print(values, one,
+                List.of(Arrays.asList((Object) " [ {\"b\": 1,\"a\":\"x, y\"} ] "))));
+        assertEquals("[]", PrintedSides.print(values, one, List.of(Arrays.asList((Object) "[]"))));
+        assertEquals("[{\"a\":1},{\"a\":2}]", PrintedSides.print(values, one,
+                List.of(Arrays.asList((Object) "[{\"a\":1},{\"a\":2}]"))));
+        // a to-one graph's object is already bare
+        assertEquals("{\"a\":1}", PrintedSides.print(values, one, List.of(Arrays.asList((Object) "{\"a\":1}"))));
+        // and the json builder's values the same way, as the frame's values read was folded before
+        PrintedSides.Print whole = new PrintedSides.Print(PureRelationTextWriter.Form.ENGINE_RESULT, false, false,
+                List.of(), null, null, List.of(), List.of(), JsonWalk.Envelope.JSON);
+        assertEquals("{\"builder\":{\"_type\":\"json\"},\"values\":{\"name\":\"A\"}}", PrintedSides.print(whole, one,
+                List.of(Arrays.asList((Object) "[{\"name\":\"A\"}]"))));
+        // the values are printed whole: no walk reads them
+        assertThrows(IllegalStateException.class, () -> new PrintedSides.Print(
+                PureRelationTextWriter.Form.ENGINE_RESULT, false, false, List.of(), null, null, List.of(),
+                List.of(new JsonWalk.Size()), JsonWalk.Envelope.VALUES));
+        // and the side's answer is its one text
+        assertThrows(IllegalStateException.class, () -> PrintedSides.print(values, one, List.of()));
+    }
 }

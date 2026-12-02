@@ -15,7 +15,8 @@ import java.util.List;
 /**
  * The graph envelope's building blocks: its type names, its null-stripping object, its object reference. (Its
  * scalar-position fold to one string by legend-engine's JsonBuilder cardinality rule moved to the edge 2026-11-18,
- * edge.EdgeLoweringForms.oneBare, the orchestrator's ruling on L6; lite's own serialize results stay arrays, the user's
+ * edge.EdgeLoweringForms.oneBare, the orchestrator's ruling on L6, and out of SQL 2026-12-02, the executeValues spike:
+ * printed in Java at the edge, compat.PrintedSides.oneBare; lite's own serialize results stay arrays, the user's
  * ruling of 2026-11-03.)
  */
 final class SnapshotEnvelope {
@@ -33,7 +34,8 @@ final class SnapshotEnvelope {
     // never the edge's fold)
 
     // (fold: moved to edge.EdgeLoweringForms.oneBare 2026-11-18, the orchestrator's ruling on L6 -- legend-engine's
-    // JsonBuilder cardinality rule is the edge's)
+    // JsonBuilder cardinality rule is the edge's; printed in Java there since the executeValues spike, 2026-12-02,
+    // compat.PrintedSides.oneBare)
 
     /** The null-stripping envelope object (Lowerer.serializeGraph):
      * one json_object per pair, json_merge_patch-folded — RFC 7386

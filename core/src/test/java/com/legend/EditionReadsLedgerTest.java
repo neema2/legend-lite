@@ -174,7 +174,8 @@ class EditionReadsLedgerTest {
             Map.entry("lowering.FeatureRules -> platform.Feature.PUSH_DOWN_ENUM_TRANSFORM", 1),
             Map.entry("lowering.JsonLane -> lowering.LoweringForms.parsedJson", 1),
             Map.entry("lowering.ListEncodings -> lowering.EditionTable.checks", 1),
-            Map.entry("lowering.Lowerer -> lowering.LoweringForms.executeValues", 2),
+            // (lowering.Lowerer -> lowering.LoweringForms.executeValues, 2: gone 2026-12-02 with the form, the executeValues
+            // spike -- a shrink: legend-engine's JsonBuilder fold is printed in Java at the edge, compat.PrintedSides)
             Map.entry("lowering.Lowerer -> lowering.LoweringForms.existsJoin", 1),
             Map.entry("lowering.Lowerer -> lowering.LoweringForms.objectReferenceConnection", 1),
             Map.entry("lowering.Lowerer -> lowering.LoweringForms.whereZones", 1),

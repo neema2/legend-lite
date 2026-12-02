@@ -761,33 +761,14 @@ class SqlFnSortedTest {
     /** The aggregate functions both sides write, measured 2026-11-17: a list and a string aggregation, the product's
      *  and the edge's compositions alike. */
     static final Map<String, Set<String>> BOTH_AGG = Map.ofEntries(
-            // COUNT and MIN: the edge writes them too since 2026-11-18 (E-SQL, the orchestrator's ruling on L6: legend-engine's
-            // one-object-bare fold, SnapshotEnvelope.fold, moved to edge.EdgeLoweringForms.oneBare) -- the product's
-            // writers as measured that day, SnapshotEnvelope no longer among them
-            // COUNT: + sql.dialect.SameValuesForm (2026-11-22, item 3's S4, by the user's word that day ("Yes on list
-            // compare", then "Yes, add both entries"): the portable form of two sides' values the same, moved from
-            // VerdictSql into the dialect, which owns it)
-            Map.entry("COUNT", Set.of(
-                    "com.legend.lowering.EqOverRows",   // 2026-11-29, the clean equality: a bound side's rows are counted once for its positions (EqOverRows.listOverRows)
-                    // (2026-11-29, a shrink: SideEqualities writes no COUNT -- the test checker's own compare mode, which counted a side's kinds, was deleted that day)
-                    "com.legend.lowering.Aggregates", "com.legend.lowering.CollectionLanes",
-                    // (2026-11-30, step 9's S10: the host side batch moved to the test planner, testplan.HostSideBatch)
-                    "com.legend.lowering.GraphAggDecorrelate", "com.legend.testplan.HostSideBatch",
-                    "com.legend.lowering.KeyedCounts", "com.legend.lowering.KeyedPivot",
-                    "com.legend.lowering.Lowerer", "com.legend.lowering.RelationPredicates",
-                    "com.legend.lowering.Render", "com.legend.lowering.TaggedLists",
-                    "com.legend.lowering.ToOneGuard", "com.legend.lowering.ValueCollections",
-                    "com.legend.testplan.VerdictSql", "com.legend.planner.PlanMaker",
-                    "com.legend.sql.dialect.CarrierStrategies", "com.legend.sql.dialect.QuantileOrder",
-                    "com.legend.sql.dialect.SameValuesForm", "com.legend.testdatagen.TestDataPlanner")),
-            Map.entry("MIN", Set.of(
-                    "com.legend.testplan.VerdictSql",   // 2026-11-30, step 9's S10: a quantified equality's verdict element by element (perElement) moved from lowering.SideEqualities to the test planner, a path move
-                    "com.legend.lowering.SideEqualities",   // 2026-11-27, the edition program's step 6: the judge's comparison of two sides is the product's equality, moved from VerdictSql as it stood
-                    "com.legend.lowering.Aggregates", "com.legend.lowering.Scalars",
-                    // (lowering.VerdictSql: gone 2026-11-28, a shrink -- a side's one value is read by SideEqualities.single)
-                    "com.legend.planner.DataSources",
-                    "com.legend.sql.dialect.AsOfAsPick", "com.legend.sql.dialect.CarrierStrategies",
-                    "com.legend.sql.dialect.ExplosionMarkers")),
+            // (COUNT and MIN -- both sides' from 2026-11-18, E-SQL, the orchestrator's ruling on L6: legend-engine's
+            // one-object-bare fold, SnapshotEnvelope.fold, moved to edge.EdgeLoweringForms.oneBare; their product writers
+            // EqOverRows, Aggregates, CollectionLanes, GraphAggDecorrelate, HostSideBatch, KeyedCounts, KeyedPivot,
+            // Lowerer, RelationPredicates, Render, TaggedLists, ToOneGuard, ValueCollections, VerdictSql, PlanMaker,
+            // CarrierStrategies, QuantileOrder, SameValuesForm and TestDataPlanner for COUNT, and VerdictSql,
+            // SideEqualities, Aggregates, Scalars, DataSources, AsOfAsPick, CarrierStrategies and ExplosionMarkers for
+            // MIN: no longer both sides' since 2026-12-02, the executeValues spike -- the fold left SQL for the edge's
+            // print in Java, compat.PrintedSides.oneBare, and the edge writes neither; a shrink, both the product's alone)
             // (LIST -- the product's writers Lowerer, Scalars, SideEqualities, StampCensus, ValueCollections, SqlExpr,
             // CarrierStrategies, QuantileOrder and WindowAggregatesAsCorrelated: no longer both sides' since 2026-11-30,
             // step 8's part B's B9, carried by step 9 (the user: "okay lets fail that test - seems like a bad test to

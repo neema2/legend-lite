@@ -22,10 +22,8 @@ public final class ProductLoweringForms implements LoweringForms {
 
 
 
-    @Override
-    public SqlSelect executeValues(SqlSelect own) {
-        return own;
-    }
+    // (executeValues, an execute's values as lite writes them, unchanged: deleted with the form by the executeValues
+    // spike, 2026-12-02 -- every door's lowering writes lite's array)
 
     /** No connection: the reference names none it was not made from. */
     @Override
