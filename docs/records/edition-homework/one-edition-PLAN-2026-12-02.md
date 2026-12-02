@@ -153,6 +153,34 @@ Every landing step reports these numbers first, before and after. The guard that
 17. **The core's contract count may rise for the door definition** (the user, the same day: "Contract is okay to bump
    up"): `CoreContractLedgerTest`'s count 9 moved 1,360 to 1,362 in L8, the two members the door definition reaches
    (`ExecuteOptions.recording`, `JudgeMode.valueOf`), moved from the harnesses into the one place doors are defined.
+18. **The test audience (C30): option A** (the user, 2026-12-02, "Okay", after the options were put twice in plain words).
+   The audience is the Pure test runner's one handoff of a door's parts (its options, its run hook, its body reader); the
+   runner sits below compatibility and cannot look the door up, and asks per test because the corpus makes a recorder and
+   a referee per test. It is kept as a harness hook, built where the doors are defined (`compat.HarnessDoor.audience`), its
+   implementations closed by the finish-line guard; the corpus hands in its recorder and referee alone. legend-engine's
+   door for a test body has its meaning (body style, body reader) defined once, in the product
+   (`compat.EngineProjectAudience`), and the harness's door builds on it. L1 had marked C30 DELETED, reading the plan's
+   "folded in" as deleted; the census's own fate was HARNESS. The relabel moves the count still to leave by one, recorded
+   as a relabel, not a deletion.
+19. **L8 closes lean; C04 moves; channel B's pins item dropped** (the user, the same day, "Okay"): C04 (legend-engine's
+   raw H2 SQL translated by a hook of the core's dialects) is a medium change -- a method of the core's dialect
+   interface deleted, three call sites, and the corpus door rewriting the H2 text of the model's setup SQL and of the
+   bodies' `executeInDb` before planning -- whose gain, deleting the harness's own dialects, matters only when `PlanStyle`
+   goes; it becomes its own slice just before L9. Channel B's reference pins are one harness fact already
+   (`Harness.keepsTheReferencePins`), not a census row. Then L2.
+20. **L8's independent audit** (2026-12-02, read-only, given the diff and the rules): one MEDIUM finding, fixed -- rule 4
+   (the host judge is compatibility's only judge) was no longer enforced on the Pure test runner's path once the test
+   planner's style-identity refusal was deleted, because the runner replaces a door's judge with its own; the run's
+   options now carry the judges their door allows (`PlanningOptions.judges`, set by the doors: the plan's own words for
+   C26, "onto the setting's judges"), refused by name wherever options are made. Fixed with it: the comments that the
+   deleted SQL-text appeal gate's "no" was never reached (door parity's observer reached it; the measurement's seven H2
+   attributions moved), a guard that in main code only the doors install a door's parts
+   (`SystemArchitectureTest.aDoorsPartsAreInstalledByTheDoorsAlone`), the door-naming guard widened (a door looked up by
+   its word, a colon switch arm, a static import), the corpus's two measures pinned to the corpus's default door, channel
+   B's door-parity options given legend-pure's own judge, and "defined once" worded to what is shared. Recorded, not
+   changed: inside the doors' one definition one `compatibility` fact drives four parts (the old `lite()` switch, moved
+   into the one place the plan allows); `ChannelB.measuresJudgeSql` keys on the judge, as the plan's "the judge's choice
+   keyed on the judge" allows.
 
 ## 3. What is proven (branch `claude/edition-proof-z7trsb`, draft PR #147 for CI)
 
@@ -184,7 +212,7 @@ rows it deletes, the numbers before and after, and the guard pins it moves (each
 | L6 | **Connection data** (P8). | C03 | `DatabaseSettingsForm` as a style kind |
 | L7 | **Formats to the doors' presenters.** Trace cell, graph keys, plan texts (to the harness), test-data printing, activities, routing, spans, error and store words, cell texts, writer hooks, `executeValues`, object-reference connection. And C07a, each door's admission list as a door input with its guard (section 2 item 15). | C05, C06, C07b, C12c, C12d, C13, C14, C15, C24, C29b, C34, C35, C38, C39 | the style's two-form kinds and facets |
 | L8 | **The harness behind one setting naming the door.** The engine-text assert arm, the run hook, the plan's compatibility extensions, the ledger recorder, the test audience, the corpus's configuration; the judge's choice loses its link to the style. | C09, C26 (link), C27, C28, C30, C31, C40, H01-H05 | `test.Audience`, the identity checks on styles, the four harness properties |
-| L9 | **`PlanStyle` deleted,** and the planner's `Edition` with its interim check. | C01, C16a | `PlanStyle`, `planner.Edition` |
+| L9 | **`PlanStyle` deleted,** and the planner's `Edition` with its interim check. First, its own slice: C04, legend-engine's raw H2 SQL translated as the corpus door's input, the harness's own dialects deleted (section 2 item 19). | C01, C16a | `PlanStyle`, `planner.Edition` |
 | L10 | **The matrix test:** every edition row in every edition, and a mixed case (a lite query calling a legend-engine library). Section 1's targets met; the census re-run from the code reads them. | all | - |
 
 **The order, amended 2026-12-02 by L8's dependency read** (a read-only review of `main`'s code, recorded here): L8
