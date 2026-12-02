@@ -105,20 +105,20 @@ class TestDoorTest {
                 + "type=meta::relational::runtime::DatabaseType.DuckDB), 0, 1000);\n"
                 + "assertEquals(1, $n);}";
         com.legend.testexecutionplan.BodyFacts stated = com.legend.testdoor.TestExecution.facts(Compiler.query(ctx, body));
-        assertEquals(new com.legend.testexecutionplan.BodyFacts(true, false, true, "LEA", true), stated);
+        assertEquals(new com.legend.testexecutionplan.BodyFacts(true, false, true, "LEA", "meta::pure::functions::boolean::equal_Any_MANY__Any_MANY__Boolean_1_"), stated);
         com.legend.testexecutionplan.TestPlan plan = com.legend.testdoor.TestExecution.planBody(Compiler.query(ctx, body), "x::RT",
                 com.legend.testdoor.ExecuteOptions.NONE);
         assertEquals(stated, plan.facts(), "the plan carries the facts the door states");
         assertEquals(plan, com.legend.testexecutionplan.TestPlanJson.read(
                 com.legend.testexecutionplan.TestPlanJson.write(plan)), "the facts read back as written");
-        assertEquals(new com.legend.testexecutionplan.BodyFacts(false, false, false, "O", true),
+        assertEquals(new com.legend.testexecutionplan.BodyFacts(false, false, false, "O", "meta::pure::functions::boolean::equal_Any_MANY__Any_MANY__Boolean_1_"),
                 com.legend.testdoor.TestExecution.facts(Compiler.query(ctx, "|x::Firm.all()->project([f|$f.name], ['name'])")));
         // the C5-J audit's SHOULD 1 (2026-11-15): the plan's facts are stated over the body as GIVEN, before the test
         // planner's rewrites -- an unread let made the statement it binds (its letter L, never the rewrite's O), and
         // the census carrier replaced by the instance it is -- so the door and the plan agree
         String unread = "{|let u = x::Firm.all()->project([f|$f.name], ['name'])->size();\nassertEquals(1, 1);}";
         com.legend.testexecutionplan.BodyFacts unreadFacts = com.legend.testdoor.TestExecution.facts(Compiler.query(ctx, unread));
-        assertEquals(new com.legend.testexecutionplan.BodyFacts(false, false, true, "LA", true), unreadFacts);
+        assertEquals(new com.legend.testexecutionplan.BodyFacts(false, false, true, "LA", "meta::pure::functions::boolean::equal_Any_MANY__Any_MANY__Boolean_1_"), unreadFacts);
         assertEquals(unreadFacts, com.legend.testdoor.TestExecution.planBody(Compiler.query(ctx, unread), "x::RT",
                 com.legend.testdoor.ExecuteOptions.NONE).facts(), "an unread let: the plan's facts are the door's");
         String census = "{| let query = {|x::Firm.all()->project([f|$f.name], ['n'])}; let mapping = x::M;"

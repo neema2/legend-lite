@@ -121,7 +121,7 @@ final class TestRunTest {
 
     /** A hand-made plan's body facts (C5-J item 2, 2026-11-15: the plan carries them): no effects, no seeds, verdicts. */
     private static final com.legend.testexecutionplan.BodyFacts FACTS =
-            new com.legend.testexecutionplan.BodyFacts(false, false, true, "A", true);
+            new com.legend.testexecutionplan.BodyFacts(false, false, true, "A", "meta::pure::functions::boolean::equal_Any_MANY__Any_MANY__Boolean_1_");
 
     private static final String FUSED = "SELECT 1 AS __m, FALSE AS __s0, 'a' AS __s1, 'b' AS __s2,"
             + " CAST(NULL AS VARCHAR) AS __s3, FALSE AS __s4"
