@@ -87,6 +87,24 @@ class EditionMixingTest {
         assertDoesNotThrow(() -> litesDoor.compile(CTX.findFunction("app::loose").get(0)));
     }
 
+    /** P10: lite's query, a legend-engine library ({@code lib}), planned at lite's own door. */
+    private static String litesDoor(String query, Edition lib) {
+        return Compiler.query(CTX, query).inEditions(new Editions(Edition.LITE, Map.of("lib", lib))).plan("t::RT").sql();
+    }
+
+    @Test
+    @DisplayName("P10: legend-engine's code called from a lite query answers as legend-engine would at the same place:"
+            + " Pure's substring in a let that reads no store, the database's inside a store query")
+    void legendEnginesCodeInALiteQueryIsPlacedByTheProgramsShape() {
+        String inALet = "{|let x = lib::firstThree('abcdef'); " + EngineTablePlacementTest.TABLE
+                + "->filter(r|$r.NAME == $x)->from(t::RT);}";
+        String inTheStore = extend("lib::firstThree");
+        // a let that reads no store: legend-engine runs it in its own Java, Pure's meaning -- as lite's own substring
+        assertEquals(litesDoor(inALet, Edition.LITE), litesDoor(inALet, Edition.ENGINE));
+        // inside a store query: the database's SUBSTRING over the arguments as given
+        assertNotEquals(litesDoor(inTheStore, Edition.LITE), litesDoor(inTheStore, Edition.ENGINE));
+    }
+
     @Test
     @DisplayName("an argument the caller wrote into a body of another edition stays the caller's code (the audit's B2)")
     void aCallersArgumentStaysItsAuthorsEdition() {
