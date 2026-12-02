@@ -89,7 +89,7 @@ public final class EngineEditionRows implements EditionRows {
                 new java.util.EnumMap<>(com.legend.model.ConnectionDefinition.DatabaseType.class);
         for (var d : PureText.ENGINE_DATABASES) {
             on.put(d, d == com.legend.model.ConnectionDefinition.DatabaseType.H2
-                    ? Pure.AT_LEGEND_LITE_PARSE_DECIMAL_AS_DECIMAL_5_2.get(0)
+                    ? Pure.AT_LEGEND_LITE_PARSE_DECIMAL_AS_DECIMAL52.get(0)
                     : Pure.AT_LEGEND_LITE_PARSE_DECIMAL_OF_THE_DATABASE.get(0));
         }
         return new DatabaseRow(on, FunctionId.of(Pure.PARSE_DECIMAL__STRING_1), "parseDecimal/1");
