@@ -193,8 +193,8 @@ class EditionReadsLedgerTest {
             Map.entry("lowering.Styled -> lowering.LiteEditionTable.INSTANCE", 1),
             Map.entry("lowering.Styled -> lowering.ProductListTexts.INSTANCE", 1),
             Map.entry("lowering.Styled -> lowering.ProductLoweringForms.INSTANCE", 1),
-            Map.entry("lowering.TaggedLists -> lowering.ListTexts.mixedList", 1),
-            // the dialects);
+            Map.entry("lowering.TaggedLists -> lowering.ListTexts.mixedList", 1));
+            // (the dialects: H2's settings, no style's kind since the one-edition proof's P8, 2026-12-02)
 
     /** The ledger this run holds the measure to: the core's rows here, the system's in its subclass. */
     protected Map<String, Integer> ledger() {
