@@ -976,6 +976,10 @@ class SystemJavaEvalLedgerTest {
                             // evaluated
                             "LineageTreeLines.java",
                             "PrintedSides.java",
+                            // a legend-engine project's own tests' run (the one-edition program's L8, defect F01,
+                            // 2026-12-02): hears no appeal, prints a side at the edge with PrintedSides, judges by the
+                            // compatibility host forms; it forwards, nothing evaluated
+                            "ProjectRun.java",
                             "ReplayGates.java",
                             "ServiceTestRunner.java",
                             "TdsObjectsWriter.java",

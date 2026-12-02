@@ -597,6 +597,10 @@ class HookRulingTest {
         assertEquals(new TreeSet<>(List.of(
                 "EdgeHearing <- com.legend.compat.Appeals",
                 "EdgeRun <- com.legend.compat.AppealRun",
+                // a legend-engine project's own tests' run (the one-edition program's L8, defect F01, 2026-12-02): prints
+                // a side at the edge, hears no appeal; until then lite's run, which refused every printed side
+                "EdgeHearing <- com.legend.compat.ProjectRun$Hearing",
+                "EdgeRun <- com.legend.compat.ProjectRun",
                 "Edge <- com.legend.compat.CompatEdge",
                 "PureOnlyTexts <- com.legend.edge.EdgePureOnlyTexts",
                 // (ResultEnvelopes <- com.legend.edge.EngineResultEnvelopes: gone 2026-11-30, part B's B8a)

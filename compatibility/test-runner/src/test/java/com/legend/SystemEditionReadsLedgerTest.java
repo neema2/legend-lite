@@ -55,7 +55,7 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             // edge (compat.EngineProjectAudience -> compat.CompiledPureHostForms.INSTANCE and -> testexec.NoEdgeRun.with,
             // 1 each: gone)
             Map.entry("compat.EngineProjectAudience -> compat.ProjectRun.INSTANCE", 1),
-            Map.entry("compat.ProjectRun$Hearing -> compat.CompiledPureHostForms.INSTANCE", 1),
+            Map.entry("compat.ProjectRun -> compat.CompiledPureHostForms.INSTANCE", 1),
             Map.entry("compat.ServiceTestRunner -> result.ResultSink.execution", 1),
             Map.entry("compat.ServiceTestRunner -> testexec.NoEdgeRun.NONE", 1),
             Map.entry("compat.SqlTextRuns -> compat.Appeals.hold", 2),

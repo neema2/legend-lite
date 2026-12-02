@@ -220,6 +220,8 @@ class HookLambdasTest {
             // C09: asked of the style until then)
             Map.entry("com.legend.testplan.EngineTextGates#facet(com.legend.testplan.BodyDriver$ExecEnv)",
                     "com.legend.testplan.EngineTestText"),
+            // the arm in the run's options, where the doors' one definition installed it (L8, 2026-12-02, census C09)
+            Map.entry("com.legend.testplan.PlanningOptions#sqlTextArm()", "com.legend.testplan.EngineTestText"),
             // the environment's collector, handed on to the test planner's judges
             Map.entry("com.legend.testplan.EngineTextPlanning#collector(com.legend.testplan.BodyDriver$ExecEnv)",
                     "com.legend.testplan.TextCollector"));
