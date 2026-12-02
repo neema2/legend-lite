@@ -423,6 +423,9 @@ class SystemArchitectureTest {
             "testplan.PlanningOptions#withJudgeMode(com.legend.testplan.PlanningOptions$JudgeMode)",
             "com.legend.testdoor.ExecuteOptions",
             "testplan.PlanningOptions#withOptions(java.util.Set)", "com.legend.testdoor.ExecuteOptions",
+            // the harness's SQL-text arm in the options (the one-edition program's L8, 2026-12-02, census C09: the door
+            // definition installs it through ExecuteOptions#withSqlTextArm; a facet of the harness's styles until then)
+            "testplan.PlanningOptions#withSqlTextArm(com.legend.testplan.EngineTestText)", "com.legend.testdoor.ExecuteOptions",
             // the options over the preloaded catalog (2026-12-01, the corpus's preload): the switch, and its reader
             "testplan.PlanningOptions#withCatalogPreloaded()", "com.legend.testdoor.ExecuteOptions",
             "testplan.PlanningOptions#catalogPreloaded()", "com.legend.testdoor.ExecuteOptions",

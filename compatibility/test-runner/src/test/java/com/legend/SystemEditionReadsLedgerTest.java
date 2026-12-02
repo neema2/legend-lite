@@ -27,8 +27,6 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             Map.entry("testplan.BodyDriver -> database.PlanStyle.dialect", 1),
             Map.entry("testplan.BodyDriver -> database.PlanStyle.facet", 2),
             Map.entry("testplan.BodyDriver -> planner.UpstreamPlans.generatedTestDataPlan", 1),
-            Map.entry("testplan.EngineTextGates -> database.PlanStyle.answers", 1),
-            Map.entry("testplan.EngineTextGates -> database.PlanStyle.facet", 1),
             Map.entry("testplan.SeedSqlForms -> database.PlanStyle.facet", 2),
             Map.entry("testplan.SeedSqlForms -> planner.UpstreamPlans.engineSeedSql", 1),
             Map.entry("testplan.SeedSqlForms -> planner.UpstreamPlans.engineSeedSqlFromRecords", 1),
@@ -41,7 +39,6 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             Map.entry("testplan.TestPlanner -> database.PlanStyle.twoForm", 1),
             Map.entry("testplan.TestPlanner -> testdatagen.LitePrinting.INSTANCE", 1),
             // compatibility: the harness's styles and the test bodies' door
-            Map.entry("compat.HarnessText -> database.PlanStyle.answers", 1),
             Map.entry("compat.HarnessText -> database.PlanStyle.facet", 2),
             Map.entry("compat.HarnessText -> database.PlanStyle.graphKeyDate", 1),
             Map.entry("compat.HarnessText -> database.PlanStyle.graphKeyString", 1),
@@ -54,8 +51,11 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             // (C04) and the writer hooks (C35): 66 kinds, 77 call sites, L8's ground
             Map.entry("compat.AppealRun -> compat.Appeals.<init>", 1),
             Map.entry("compat.Appeals -> compat.CompiledPureHostForms.INSTANCE", 1),
-            Map.entry("compat.EngineProjectAudience -> compat.CompiledPureHostForms.INSTANCE", 1),
-            Map.entry("compat.EngineProjectAudience -> testexec.NoEdgeRun.with", 1),
+            // L8, defect F01 (2026-12-02): a legend-engine project's tests run compat.ProjectRun, which prints a side at the
+            // edge (compat.EngineProjectAudience -> compat.CompiledPureHostForms.INSTANCE and -> testexec.NoEdgeRun.with,
+            // 1 each: gone)
+            Map.entry("compat.EngineProjectAudience -> compat.ProjectRun.INSTANCE", 1),
+            Map.entry("compat.ProjectRun$Hearing -> compat.CompiledPureHostForms.INSTANCE", 1),
             Map.entry("compat.ServiceTestRunner -> result.ResultSink.execution", 1),
             Map.entry("compat.ServiceTestRunner -> testexec.NoEdgeRun.NONE", 1),
             Map.entry("compat.SqlTextRuns -> compat.Appeals.hold", 2),
@@ -124,6 +124,8 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             Map.entry("compat.HarnessDoor -> compat.CompatEdge.<init>", 1),
             // L8's C09 (2026-12-02): the SQL-text arm installed by the door, no longer a facet of the harness's styles
             // (compat.HarnessText -> compat.EdgeEngineTestText.INSTANCE, 2: gone)
+            // (compat.HarnessText -> database.PlanStyle.answers, testplan.EngineTextGates -> database.PlanStyle.answers and
+            // -> database.PlanStyle.facet, 1 each: deleted with PlanStyle.answers, the same step)
             Map.entry("compat.HarnessDoor -> compat.EdgeEngineTestText.INSTANCE", 1),
             Map.entry("compat.HarnessDoor -> testdoor.ExecuteOptions.withSqlTextArm", 1),
             Map.entry("testdoor.ExecuteOptions -> testplan.PlanningOptions.withSqlTextArm", 1),

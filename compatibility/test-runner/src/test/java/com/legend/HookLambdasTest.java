@@ -191,9 +191,9 @@ class HookLambdasTest {
             Map.entry("com.legend.testplan.BodyDriver$ExecEnv#of(com.legend.compiler.element.ModelContext,"
                     + " java.lang.String, com.legend.sql.dialect.SqlDialect, com.legend.testplan.PlanningOptions)",
                     Set.of("(facet reaches 1)", "com.legend.planner.UpstreamPlans")),
-            // the engine-text facet, asked only where the style judges engine text (census C4)
-            Map.entry("com.legend.testplan.EngineTextGates#facet(com.legend.testplan.BodyDriver$ExecEnv)",
-                    Set.of("(facet reaches 1)", "com.legend.testplan.EngineTestText")),
+            // (the engine-text facet, asked only where the style judged engine text (census C4): no longer asked of a style
+            // since 2026-12-02, the one-edition program's L8, census C09 -- the arm is read from the run's options, where
+            // the doors' one definition installs it; a shrink)
             // (K10b of the edge audit's three -- planningCall and siteWords, a body's planning call's recorder and the
             // test door's one read of its raise-site words; sizeWords, a required side's no-rows words -- deleted, stage B's B1, 2026-11-20, errors as records: the run raises the refusal as its record; a down move, the user's standing approval and D2 of 2026-11-20 ~17:00)
             // legend-engine's seed SQL from records or from CSV, a seed text a body asserts
@@ -216,7 +216,8 @@ class HookLambdasTest {
             Map.entry("com.legend.testplan.BodyDriver$ExecEnv#engineText()", "com.legend.testplan.TextCollector"),
             // (the database judge's batch, EngineTextGates#batchTexts -> BatchTexts: deleted with the hook, A4 of the
             // compatibility program, stage A ratified by the user 2026-11-19)
-            // the engine-text facet itself, asked only where the style judges engine text
+            // the engine-text arm itself, read from the run's options where the door installed it (L8, 2026-12-02, census
+            // C09: asked of the style until then)
             Map.entry("com.legend.testplan.EngineTextGates#facet(com.legend.testplan.BodyDriver$ExecEnv)",
                     "com.legend.testplan.EngineTestText"),
             // the environment's collector, handed on to the test planner's judges

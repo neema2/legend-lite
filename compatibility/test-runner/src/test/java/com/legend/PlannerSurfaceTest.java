@@ -1186,6 +1186,9 @@ class PlannerSurfaceTest {
             Map.entry("ExecuteOptions#withOptions(Set<PlanOption>)", List.of(OPTION)),
             // the options over the preloaded catalog (2026-12-01, the corpus's preload): the switch, and its reader
             Map.entry("ExecuteOptions#withCatalogPreloaded()", List.of()),
+            // the harness's SQL-text arm, installed by the doors' one definition (the one-edition program's L8, 2026-12-02,
+            // census C09: a facet of the harness's styles until then)
+            Map.entry("ExecuteOptions#withSqlTextArm(EngineTestText)", List.of(OPTION)),
             Map.entry("ExecuteOptions#catalogPreloaded()", List.of()),
             // (ExecuteOptions#withEngineCompat(boolean) gone 2026-11-17, census C1: the rules are the edge hook's)
             Map.entry("ExecuteOptions#recording(Edge, DataStores)", List.of(CALLBACK, DATA_REFERENCE))));

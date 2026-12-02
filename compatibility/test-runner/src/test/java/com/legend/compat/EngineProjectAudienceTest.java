@@ -49,7 +49,7 @@ class EngineProjectAudienceTest {
                 audience.options(false).judgeMode());
         org.junit.jupiter.api.Assertions.assertNull(audience.options(false).planning().sqlTextArm(),
                 "a legend-engine project's tests judge no engine text: only the tests' harness's door installs the arm");
-        assertTrue(audience.edgeRun() instanceof com.legend.testexec.NoEdgeRun);
+        org.junit.jupiter.api.Assertions.assertSame(ProjectRun.INSTANCE, audience.edgeRun());
     }
 
     @Test
@@ -64,6 +64,19 @@ class EngineProjectAudienceTest {
                     com.legend.error.AssertFailed.class, () -> Program.run(MODEL, "{|assertEquals(4, 1 + 2);}", "q::RT", c,
                             audience.options(false), audience.edgeRun(), audience::admitted));
             assertTrue(failing.getMessage().contains("expected: 4, actual: 3"), failing.getMessage());
+        }
+    }
+
+    /** DEFECT F01 (the one-edition program's census, 2026-12-02, fixed in its L8): an assert whose argument prints. The
+     *  door takes the print off (the print rule) and the run prints the side at the edge, legend-pure's text; until the
+     *  fix the run refused every printed side, so such a test always failed. */
+    @Test
+    void anAssertWhoseArgumentPrintsIsPrintedAtTheEdge() throws Exception {
+        EngineProjectAudience audience = EngineProjectAudience.INSTANCE;
+        try (Connection c = com.legend.testbackend.TestBackends.platform().open()) {
+            Program.Report printed = Program.run(MODEL, "{|assertEquals('1.5', (1.0 + 0.5)->toString());}", "q::RT", c,
+                    audience.options(false), audience.edgeRun(), audience::admitted);
+            assertTrue(printed.passed(), "a printed side: " + printed.verdicts());
         }
     }
 }

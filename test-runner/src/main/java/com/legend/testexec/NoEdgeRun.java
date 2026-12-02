@@ -36,11 +36,9 @@ public final class NoEdgeRun implements EdgeRun {
         this.forms = java.util.Objects.requireNonNull(forms, "the run's host forms");
     }
 
-    /** A run that hears no appeal, its asserts judged by {@code forms} (step 9's S3, 2026-11-30; the plan's section
-     *  0d.3): a legend-engine project's own tests run with the compatibility host forms, no referee and no appeal. */
-    public static NoEdgeRun with(HostForms forms) {
-        return new NoEdgeRun(forms);
-    }
+    // (with(HostForms), a run that heard no appeal with another run's host forms -- a legend-engine project's own tests,
+    // step 9's S3: deleted 2026-12-02, the one-edition program's L8, with defect F01: that run refused every printed side,
+    // and the project's tests run compat.ProjectRun, which prints them at the edge)
 
     @Override
     public EdgeHearing open(TestPlan plan, @Nullable AssertListener callers, java.util.UUID execution) {

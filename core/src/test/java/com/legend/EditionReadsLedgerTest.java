@@ -123,7 +123,8 @@ class EditionReadsLedgerTest {
             Map.entry("edge.ModelInput -> compiler.spec.edition.Edition.ENGINE", 2),
             Map.entry("edge.PureComparisons -> compiler.spec.edition.Edition.PURE", 1),
             Map.entry("edge.PureTable -> compiler.spec.edition.Edition.PURE", 1),
-            Map.entry("edge.PureText -> database.PlanStyle.answers", 1),
+            // (edge.PureText -> database.PlanStyle.answers, 1: deleted 2026-12-02, the one-edition program's L8, census C09 --
+            // the SQL-text arm installed in a run's options by the door definition, never asked of a style)
             Map.entry("edge.PureText -> database.PlanStyle.dialect", 2),
             Map.entry("edge.PureText -> database.PlanStyle.facet", 4),
             Map.entry("edge.PureText -> database.PlanStyle.graphKeyDate", 2),

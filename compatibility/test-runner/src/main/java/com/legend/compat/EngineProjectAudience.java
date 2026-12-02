@@ -10,8 +10,10 @@ import com.legend.edge.PureText;
  * the user's ruling D12, 2026-11-28: "Yes running engine user tests is product"). The third {@link
  * com.legend.test.Audience}, beside lite's own ({@code Audience.PRODUCT}) and the relational corpus's: legend-engine's
  * tests' plan style ({@link PureText#ENGINE_TESTS}), nothing recorded and no referee ({@code ExecuteOptions.NONE}'s
- * edge); a run that hears no appeal and judges by the compatibility host forms ({@link CompiledPureHostForms}); and the
- * edge's test-body door ({@link UpstreamTestBodies}, each print an assert's argument taken off by {@link UpstreamPrints}).
+ * edge); a run that hears no appeal, prints each side a print was taken off at the edge, and judges by the
+ * compatibility host forms ({@link ProjectRun}; defect F01 of the one-edition program's census, fixed in its L8,
+ * 2026-12-02: until then lite's run with these forms, which refused every printed side); and the edge's test-body door
+ * ({@link UpstreamTestBodies}, each print an assert's argument taken off by {@link UpstreamPrints}).
  *
  * <p>A user's assert on legend-engine's SQL text is refused by name: this style judges no engine text, so the assert
  * takes the ordinary path, where its upstream text native is refused at lowering (lite never promises upstream's SQL
@@ -30,7 +32,7 @@ public enum EngineProjectAudience implements com.legend.test.Audience {
 
     @Override
     public com.legend.testexec.EdgeRun edgeRun() {
-        return com.legend.testexec.NoEdgeRun.with(CompiledPureHostForms.INSTANCE);
+        return ProjectRun.INSTANCE;
     }
 
     @Override

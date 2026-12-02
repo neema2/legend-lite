@@ -177,8 +177,11 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
             Map.entry("com.legend.database.PlanStyle", Set.of("com.legend.compat.HarnessText$Style")),
             Map.entry("com.legend.exec.ProgramRunner$ProgramSink", Set.of("com.legend.testexec.TestRunner$Moved")),
             Map.entry("com.legend.test.Audience", Set.of("com.legend.compat.EngineProjectAudience", "com.legend.test.Audience (anonymous, 1)")),
-            Map.entry("com.legend.testexec.EdgeHearing", Set.of("com.legend.compat.Appeals", "com.legend.testexec.NoEdgeRun$Hearing")),
-            Map.entry("com.legend.testexec.EdgeRun", Set.of("com.legend.compat.AppealRun", "com.legend.testexec.NoEdgeRun")),
+            // + compat.ProjectRun and its hearing, 2026-12-02 (L8, defect F01): a legend-engine project's own tests' run,
+            // which prints a side a print was taken off at the edge -- until then lite's run with the compatibility host
+            // forms (NoEdgeRun.with, deleted), whose hearing refused every printed side
+            Map.entry("com.legend.testexec.EdgeHearing", Set.of("com.legend.compat.Appeals", "com.legend.compat.ProjectRun$Hearing", "com.legend.testexec.NoEdgeRun$Hearing")),
+            Map.entry("com.legend.testexec.EdgeRun", Set.of("com.legend.compat.AppealRun", "com.legend.compat.ProjectRun", "com.legend.testexec.NoEdgeRun")),
             Map.entry("com.legend.testexec.HostForms", Set.of("com.legend.compat.CompiledPureHostForms", "com.legend.testexec.LiteHostForms")),
             Map.entry("com.legend.testexecutionplan.Edge", Set.of("com.legend.compat.CompatEdge", "com.legend.testexecutionplan.NoEdge")),
             Map.entry("com.legend.testexecutionplan.Extension", Set.of("com.legend.compat.Appeal", "com.legend.compat.EffectTexts", "com.legend.compat.EngineTextJudgment", "com.legend.compat.PrintedSides$Print", "com.legend.compat.RefereeLoad")),
@@ -392,6 +395,9 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
             // the tests of the doors: channel A's, and the edge's ties at each edition
             Map.entry("PctPlanRouteAudienceTest.java", 6),
             Map.entry("UpstreamTiesTest.java", 3),
+            // the body router's engine-text programs, run with legend-pure's door's parts for the corpus's harness (L8's
+            // C09, 2026-12-02: the SQL-text arm installed by the door, no longer a facet of the harness's style)
+            Map.entry("BodyRouterParityTest.java", 1),
             // not a door: a switch arm of the dyna-function registry's own enum that shares the name PURE
             Map.entry("DynaFnRegistryTest.java", 1));
 

@@ -83,8 +83,11 @@ class CoreContractLedgerTest {
      *  1,360 -> 1,362 (2026-12-02, the one-edition program's L8, the doors defined once): compatibility's door
      *  definition (compat.HarnessDoor) reaches two of the core's members that PCT's and the corpus's tests reached
      *  before (outside these jars) -- a move of the reach into the one place the doors are defined, not a new use; a rise
-     *  of a shrink-only pin, moved on the user's word (2026-12-02: "Contract is okay to bump up") */
-    static final int CONTRACT_MEMBERS = 1362;
+     *  of a shrink-only pin, moved on the user's word (2026-12-02: "Contract is okay to bump up").
+     *  1,362 -> 1,360 (2026-12-02, the one-edition program's L8, census C09; a shrink): PlanStyle#answers and
+     *  PureText#isEdgeStyle deleted -- the SQL-text arm is installed in a run's options by the doors' one definition,
+     *  never asked of a style. */
+    static final int CONTRACT_MEMBERS = 1360;
 
     /** Count 5's public face: the core's test-only units the test runner and compatibility call directly. Measured
      *  2026-11-30, as above: 240 (of 442 test-only units in all: the count 5 research's 769, less the collector's and
