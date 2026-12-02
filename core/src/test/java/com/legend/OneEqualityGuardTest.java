@@ -297,7 +297,10 @@ class OneEqualityGuardTest {
                         + "): tighten the pin");
             }
         }
-        GuardCoverage.assertFloor("OneEqualityGuardTest", scanned, 1_100);
+        // 1_100 -> 1_080 (2026-12-02, the one-edition program's L2: its deletions -- WhereZones, ExistsSites,
+        // EngineWhereZones, EngineQuirks, JsonGrammar and the rest -- took the scan to 1,099 files; the floor catches a
+        // walk that lost its scope, and the program's next steps delete more files, so twenty below today's count)
+        GuardCoverage.assertFloor("OneEqualityGuardTest", scanned, 1_080);
         assertTrue(over.isEmpty(), "one equality: a comparison is written outside the equality classes where none"
                 + " was pinned, or more often than pinned. A comparison of the user's values belongs to the equality"
                 + " classes (lowering/Eq*.java): call the rule there. A comparison of the plan's own bookkeeping is"
