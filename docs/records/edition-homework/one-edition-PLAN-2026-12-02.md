@@ -62,9 +62,20 @@ Every landing step reports these numbers first, before and after. The guard that
    as upstream engine? That's great! Why does it need registered row?"). It raises in a host-side `let` at the API and
    passes the value inside a store query at the tests' door. That is a fidelity fix, not a difference, so it gets no
    register row; the stage-B plan's limit note about it is closed.
-4. **Where a project declares its edition:** the per-package map is the stand-in for now (the user: "this is a fine
+4. **How each edition is judged** (the user, the same day: "PCT in our pure mode should pass as many things as it can
+   against the pure 'reference implementation' which in upstream is pure java implementation, in engine mode it should
+   fail mostly the way engine fails but it's allowed to do better than engine if lite implements things that engine does
+   not/cannot", and of the corpus's DuckDB lane, "Same general idea"). In the `pure` edition, legend-pure's Java
+   implementation is the reference and lite passes as many of its tests as it can. In the `engine` edition, where
+   legend-engine gives an answer, right or wrong, lite gives that answer. Where legend-engine refuses, cannot run a
+   thing, or does not implement it, lite may do better and give the right answer. So:
+   - `parseDecimal` in PCT's legend-engine lanes reproduces legend-engine's wrong answer ("both fail"), because
+     legend-engine implements it;
+   - the corpus's two `parseDecimal` tests fail on DuckDB as legend-engine's own DuckDB answer would. They are
+     recorded in the corpus's DuckDB roster as legend-engine's behaviour, not fixed.
+5. **Where a project declares its edition:** the per-package map is the stand-in for now (the user: "this is a fine
    stand-in for now!").
-5. **Check the open items** (the user: "should we check?"): both checked. An impossible cast around an aggregate is
+6. **Check the open items** (the user: "should we check?"): both checked. An impossible cast around an aggregate is
    legend-engine's own SQL; the browser build (TeaVM) of the engine planner builds and its round trip passes.
 
 Proposed and built, waiting on the user's word:
@@ -126,14 +137,9 @@ Every step's report leads with section 1's numbers.
 
 ## 6. Open questions for the user
 
-1. **`parseDecimal` on the corpus's DuckDB lane.** The corpus runs legend-engine's H2 tests on DuckDB against H2's
-   expected values. legend-engine's own DuckDB answer (`cast as decimal`, three places) differs, so being faithful
-   fails two tests there. `toDecimal` has the same open item (DIFFERENCES item 19).
-2. **Reproducing legend-engine's wrong answers.** Being faithful means lite now gives legend-engine's wrong
-   `parseDecimal` in PCT's legend-engine lanes ("both fail"), where before lite quietly fixed it. The rule says yes;
-   confirm.
-3. **P10's placement rule** and **mid-calculation texts as edition rows** (section 2, proposed).
-4. **The design doc's open questions:** grammar by edition (the census found the grammar level is input, read only at
+1. (Answered 2026-12-02, section 2 item 4: the corpus's DuckDB lane and legend-engine's wrong answers.)
+2. **P10's placement rule** and **mid-calculation texts as edition rows** (section 2, proposed).
+3. **The design doc's open questions:** grammar by edition (the census found the grammar level is input, read only at
    the door, and not the same axis as the edition), and where a project will declare its edition beyond the stand-in.
 
 ## 7. Overlaps
