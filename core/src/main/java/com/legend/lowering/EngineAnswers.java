@@ -16,11 +16,12 @@ import com.legend.compiler.spec.typed.TypedNativeCall;
 public interface EngineAnswers {
 
     /** Whether {@code call}, inside a store query, is the database's own function here: true, the database's; false,
-     *  Pure's; a refusal by name where legend-engine's answer on this database was never checked (never guessed). */
-    boolean asTheDatabase(TypedNativeCall call);
+     *  Pure's; a refusal by name where legend-engine's answer on this database was never checked (never guessed).
+     *  {@code corrected}: under legend-engine's corrected-substring flag, as a refusal names it. */
+    boolean asTheDatabase(TypedNativeCall call, boolean corrected);
 
     /** The product's: it holds no engine function, and is never asked. */
-    EngineAnswers NONE = call -> {
+    EngineAnswers NONE = (call, corrected) -> {
         throw new IllegalStateException("legend-engine's own function " + call.callee().id()
                 + " reached a statement with no database answers");
     };

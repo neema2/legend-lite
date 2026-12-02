@@ -478,28 +478,17 @@ class EngineTablePlacementTest {
 
     /** A call a row would answer is refused by name while the statement is planned, never answered with a guess; a
      *  query no row answers plans as it did. */
-    /** SPIKE 3 probe (2026-12-01): a cast that can never succeed, at legend-engine's door, inside a store query and in
-     *  a host-side let. Prints both, and the product's. */
+    /** P1 (the one-edition program's proof, 2026-12-02): a cast that can never succeed, at legend-engine's door, is the
+     *  value itself inside a store query (legend-engine's processCast of a scalar) and Pure's raise where legend-engine's
+     *  own Java runs it, a host-side let (until P1 the value there too: a cast carried no mark). The product raises in
+     *  both. */
     @Test
-    void spikeThreeAnImpossibleCast() {
+    void anImpossibleCastIsTheDatabasesInsideAStoreQueryAndPuresOutside() {
         String store = "|" + TABLE + "->extend(~b: r|$r.ID->cast(@Boolean))->from(t::RT)";
         String host = "{|let x = 7->cast(@Boolean); " + TABLE + "->extend(~b: r|$x)->from(t::RT);}";
-        for (String q : java.util.List.of(store, host)) {
-            String e;
-            try {
-                e = engines(q);
-            } catch (RuntimeException ex) {
-                e = "REFUSED " + ex.getMessage();
-            }
-            String p;
-            try {
-                p = asWritten(q);
-            } catch (RuntimeException ex) {
-                p = "REFUSED " + ex.getMessage();
-            }
-            System.out.println("SPIKE3 " + (q == store ? "STORE" : "HOST") + " engine raises=" + e.contains("LG#")
-                    + " product raises=" + p.contains("LG#") + "\n  engine: " + e + "\n  product: " + p);
-        }
+        assertFalse(engines(store).contains("LG#"), engines(store));
+        assertTrue(engines(host).contains("LG#"), engines(host));
+        assertTrue(asWritten(store).contains("LG#") && asWritten(host).contains("LG#"), asWritten(store));
     }
 
     @Test

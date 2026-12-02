@@ -208,7 +208,8 @@ public final class UserCallInliner {
             return n;
         }
         TypedSpec kids = n.mapChildren(this::stampAroundFrames);
-        return kids instanceof TypedNativeCall c ? c.stampedOutsideStore(true) : kids;
+        return kids instanceof TypedNativeCall c
+                ? com.legend.compiler.spec.edition.OutsideAStoreQuery.call(c, specs.ctx()) : kids;
     }
 
     /** {@code reduced}, the inlined form of a test body's statement {@code written}, stamped as the test's own code
@@ -355,7 +356,8 @@ public final class UserCallInliner {
             return n;
         }
         TypedSpec kids = n.mapChildren(this::stampOutside);
-        return kids instanceof TypedNativeCall c ? c.stampedOutsideStore(true) : kids;
+        return kids instanceof TypedNativeCall c
+                ? com.legend.compiler.spec.edition.OutsideAStoreQuery.call(c, specs.ctx()) : kids;
     }
 
     public List<TypedSpec> inlineBody(List<TypedSpec> body) {

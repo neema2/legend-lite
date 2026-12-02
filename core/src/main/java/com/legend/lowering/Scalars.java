@@ -392,18 +392,14 @@ final class Scalars {
             // (Part-1 fix — pure's BigDecimal lane raises)
             RULES.put(f, (StyledRule) DecimalKindRules::divide);
         }
-        // SPIKE 3 (2026-12-01): legend-engine's cast that can never succeed: Pure's raise outside a store query, the
-        // value itself inside one (legend-engine's processCast of a scalar)
-        for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_IMPOSSIBLE_CAST_IN_PLACE) {
-            RULES.put(f, (n, args) -> n.outsideStore()
-                    ? SqlExpr.Call.of(SqlFn.ERROR, new SqlExpr.RaiseText(com.legend.sql.RaiseKind.CAST_IMPOSSIBLE,
-                            List.of(new SqlExpr.StringLit(n.args().get(0).info().type().typeName()),
-                                    new SqlExpr.StringLit(n.info().type().typeName()))))
-                    : args.get(0));
+        // P1 (2026-12-02): a cast as the database: the value itself (legend-engine's processCast of a scalar); where it
+        // runs outside a store query the planner has made it Pure's cast already (OutsideAStoreQuery)
+        for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_CAST_AS_THE_DATABASE) {
+            RULES.put(f, (n, args) -> args.get(0));
         }
         // SPIKE 2 (2026-12-01): legend-engine's divide, the type-checker's choice in the engine edition: divide's own
         // rule, whose zero-divisor check reads the function and the planner's mark (guarded)
-        for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_DIVIDE_IN_PLACE) {
+        for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_DIVIDE_AS_THE_DATABASE) {
             RULES.put(f, (StyledRule) DecimalKindRules::divide);
         }
         family(SqlFn.MOD, Pure.AT_MATH_MOD);
@@ -565,8 +561,8 @@ final class Scalars {
         }
         // SPIKE 4 (2026-12-01): legend-engine's trim: the database's TRIM inside a store query where legend-engine writes
         // it so (the planner's answer for the statement's database), Pure's elsewhere and outside one
-        for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_TRIM_IN_PLACE) {
-            RULES.put(f, (StyledRule) (n, args, styled) -> n.outsideStore() || !styled.engine().asTheDatabase(n)
+        for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_TRIM_AS_THE_DATABASE) {
+            RULES.put(f, (StyledRule) (n, args, styled) -> !styled.engine().asTheDatabase(n, false)
                     ? SqlExpr.Call.of(SqlFn.TRIM, args.get(0), new SqlExpr.StringLit(PURE_WHITE_SPACE))
                     : SqlExpr.Call.of(SqlFn.TRIM, args.get(0)));
         }
@@ -1315,8 +1311,8 @@ final class Scalars {
         }
         // SPIKE (the one-edition program, 2026-12-01): legend-engine's substring, which the type-checker writes in the
         // engine edition: Pure's outside a store query, the database's SUBSTRING inside one (the planner's mark)
-        for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_SUBSTRING_IN_PLACE) {
-            RULES.put(f, (StyledRule) (n, args, styled) -> n.outsideStore() || !styled.engine().asTheDatabase(n)
+        for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_SUBSTRING_AS_THE_DATABASE) {
+            RULES.put(f, (StyledRule) (n, args, styled) -> !styled.engine().asTheDatabase(n, false)
                     ? pureSubstring(n, args, styled) : new SqlExpr.Call(SqlFn.SUBSTRING_AS_GIVEN, args));
         }
         for (com.legend.model.FunctionId f : com.legend.model.FunctionId.all(Pure.AT_STRING_INDEX_OF, Pure.AT_COLLECTION_INDEX_OF)) {
@@ -2749,15 +2745,17 @@ final class Scalars {
         // SPIKE 2 (2026-12-01): legend-engine's own function, which the type-checker chose in the engine edition, writes
         // no check where it runs inside a store query (the database's own answer), and Pure's outside one: read from
         // the function and the planner's mark, never from who is asking
+        // P1 (2026-12-02): a division as the database writes no check: where it runs outside a store query the planner
+        // has made it Pure's divide already (OutsideAStoreQuery)
         if (n != null && ENGINES_UNCHECKED_INSIDE.contains(n.callee().id())) {
-            return n.outsideStore() ? guarded(cond, msg, value) : value;
+            return value;
         }
         return styled.edition().checks(msg.kind(), n) ? guarded(cond, msg, value) : value;
     }
 
     /** SPIKE 2: legend-engine's own functions whose checks are the database's inside a store query. */
     private static final java.util.Set<com.legend.model.FunctionId> ENGINES_UNCHECKED_INSIDE =
-            java.util.Set.copyOf(Pure.AT_LEGEND_LITE_DIVIDE_IN_PLACE);
+            java.util.Set.copyOf(Pure.AT_LEGEND_LITE_DIVIDE_AS_THE_DATABASE);
 
     /** {@code CASE WHEN cond THEN error(msg) ELSE value END} — a DATABASE-raised guard. */
     static SqlExpr guarded(SqlExpr cond, SqlExpr.RaiseText msg, SqlExpr value) {

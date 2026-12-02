@@ -162,7 +162,8 @@ final class EngineTable implements EditionTable, Edition {
 
     static {
         Map<FunctionId, List<Row>> given = new java.util.LinkedHashMap<>();
-        each(given, Pure.AT_STRING_SUBSTRING, NamedRule.SUBSTRING_AS_GIVEN, "substring/2", "substring/3");
+        // (substring: legend-engine's own function, substringAsTheDatabase, chosen by the type-checker in the engine
+        // edition since the one-edition program's P1, 2026-12-02; no row)
         each(given, Pure.AT_STRING_SUBSTR, NamedRule.SUBSTR_AS_GIVEN, "substr/2", "substr/3");
         given.put(FunctionId.of(Pure.INDEX_OF__STRING_1__STRING_1),
                 List.of(new Row(NamedRule.SQL_POSITION, "indexOf/2")));
@@ -179,8 +180,6 @@ final class EngineTable implements EditionTable, Edition {
         // duckdbExtension.pure:213, toPostgresModel.pure:397; ruled 2026-11-26, "Yes all units"; register S425)
         each(given, Pure.AT_DATE_DATE_DIFF, NamedRule.DATE_DIFF_AS_GIVEN, "dateDiff/3", "dateDiff/3");
         Map<FunctionId, List<Row>> flagged = new java.util.LinkedHashMap<>();
-        each(flagged, Pure.AT_STRING_SUBSTRING, NamedRule.SUBSTR_AS_GIVEN, "substring(corrected)/2",
-                "substring(corrected)/3");
         // lookup tables, never iterated; unmodifiable in declaration order all the same (NoSaltedIterationOrderTest)
         AS_GIVEN = java.util.Collections.unmodifiableMap(given);
         CORRECTED = java.util.Collections.unmodifiableMap(flagged);
@@ -198,9 +197,8 @@ final class EngineTable implements EditionTable, Edition {
         // characters; on a database it does not have no row, and the call keeps Pure's rule, as outside a store query,
         // where legend-engine's own Java is String.trim (B6; the user, 2026-11-29: "the database's own inside a store
         // query at legend-engine's door"; the independent audit of B6, B2: a CHECKED row refused the rest)
-        WHERE_WRITTEN = Map.of(Pure.AT_STRING_TRIM.get(0),
-                new Row(NamedRule.TRIM_AS_GIVEN, "trim/1", PureText.ENGINE_DATABASES),
-                Pure.AT_STRING_SPLIT_PART.get(0),
+        // (trim: legend-engine's own function, trimAsTheDatabase, chosen by the type-checker since P1, 2026-12-02)
+        WHERE_WRITTEN = Map.of(Pure.AT_STRING_SPLIT_PART.get(0),
                 new Row(NamedRule.SPLIT_PART_AS_GIVEN, "splitPart/3", PureText.ENGINE_SPLIT_PART_READ),
                 Pure.AT_MATH_TO_DECIMAL.get(0),
                 new Row(NamedRule.CAST_TO_BARE_DECIMAL, "toDecimal/1", PureText.ENGINE_BARE_DECIMAL_READ),
@@ -303,6 +301,13 @@ final class EngineTable implements EditionTable, Edition {
         if (!table) {
             throw new IllegalStateException("legend-engine's edition was asked about a check: the planner makes the"
                     + " table of a statement's database from it (Edition.table)");
+        }
+        // P1 (2026-12-02): a division and a cast that can never succeed are the type-checker's choice in the engine
+        // edition (divideAsTheDatabase, castAsTheDatabase); a plain divide or cast here is one the planner found
+        // outside any store query, Pure's, which checks
+        if (call == null ? kind == com.legend.sql.RaiseKind.CAST_IMPOSSIBLE
+                : Pure.AT_MATH_DIVIDE.contains(call.callee().id())) {
+            return true;
         }
         if (call == null) {
             // no call's own: at legend-engine's API it is read as inside a store query (B7). At its tests' door the

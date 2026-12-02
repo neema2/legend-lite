@@ -1,0 +1,46 @@
+// Copyright 2026 Legend Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package com.legend.compiler.spec.edition;
+
+import com.legend.compiler.element.ModelContext;
+import com.legend.compiler.spec.typed.TypedCast;
+import com.legend.compiler.spec.typed.TypedNativeCall;
+import com.legend.compiler.spec.typed.TypedSpec;
+import com.legend.model.FunctionId;
+
+/**
+ * P1 (the one-edition program's proof, 2026-12-02; docs/records/edition-homework/one-edition-holistic-design-2026-12-02.md,
+ * D2): A CALL WHERE LEGEND-ENGINE'S OWN JAVA RUNS IT, outside any store query. The planner's two places that learn
+ * where code runs -- the inliner for a query's own code, the store resolver for mapping code -- hand each call they find
+ * outside here. A function that means "as the database" ({@link EditionRules#puresOwn}) is replaced by Pure's own
+ * function, so whatever reaches the lowering as the database's is inside a store query by construction and nothing
+ * marks it; any other call is marked as before (the comparisons read the mark until P6).
+ */
+public final class OutsideAStoreQuery {
+
+    private OutsideAStoreQuery() {
+    }
+
+    /** {@code call} as it is outside any store query. */
+    public static TypedSpec call(TypedNativeCall call, ModelContext ctx) {
+        FunctionId pures = EditionRules.puresOwn(call.callee().id());
+        if (pures == null) {
+            return call.stampedOutsideStore(true);
+        }
+        if (pures.equals(EditionRules.CAST)) {
+            return new TypedCast(call.args().get(0), call.info().type(), call.info(), false);
+        }
+        var fn = ctx.findFunctionById(pures.qualified());
+        if (fn.size() != 1) {
+            throw new IllegalStateException("Pure's own " + pures + " is declared " + fn.size() + " times");
+        }
+        return new TypedNativeCall(fn.get(0), call.args(), call.info(), call.pos(), false);
+    }
+
+    /** {@code n} with every call in it as it is outside any store query. */
+    public static TypedSpec all(TypedSpec n, ModelContext ctx) {
+        TypedSpec kids = n.mapChildren(k -> all(k, ctx));
+        return kids instanceof TypedNativeCall c ? call(c, ctx) : kids;
+    }
+}
