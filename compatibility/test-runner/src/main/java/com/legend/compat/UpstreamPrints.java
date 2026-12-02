@@ -156,7 +156,8 @@ public final class UpstreamPrints {
      * ({@code compiler.spec.UserCallInliner}, phase G&frac12;, which every path runs), where that form holds a print
      * this door marks: an assert whose side it marks, or a let's value that is itself a print. Never by a helper's
      * name. Only statements that can hold one are inlined to look: a root call that answers a Boolean (an assert's
-     * answer), a let's value that answers a String, an Integer or a Boolean (a print's). The planner inlines each
+     * answer), a let's value that answers a String, an Integer or a Boolean (a print's); and of those, only the ones
+     * that hold a print in the form the planner reads ({@link #holdsAPrintAsPlanned}). The planner inlines each
      * statement again: a form with no user call is its own inlined form.
      */
     private static List<TypedSpec> throughHelpers(com.legend.TypedQuery typed) {
@@ -166,7 +167,8 @@ public final class UpstreamPrints {
         for (int i = 0; i < body.size(); i++) {
             TypedSpec statement = body.get(i);
             TypedSpec value = statement instanceof TypedLet let ? let.value() : statement;
-            if (value instanceof com.legend.compiler.spec.typed.TypedUserCall && mayHoldAPrint(statement)) {
+            if (value instanceof com.legend.compiler.spec.typed.TypedUserCall && mayHoldAPrint(statement)
+                    && holdsAPrintAsPlanned(statement, out, i, typed)) {
                 // inlined as the statement it is: its own evaluations under its place's mark, so two calls that build
                 // an object build two (UserCallInliner.inlineBody's statement; the independent audit of B8a). A helper
                 // the inliner refuses as written -- a body lite's type-checker refuses in an arm the planner's own
@@ -192,6 +194,47 @@ public final class UpstreamPrints {
             out.add(statement);
         }
         return changed ? out : body;
+    }
+
+    /**
+     * Whether {@code statement}, the body's statement at {@code at} after the statements {@code before}, holds a print
+     * this door marks in the form the planner reads it: inlined after the lets it reads (the planner inlines each
+     * statement after the lets before it), so a helper that dispatches on its argument takes the one arm that
+     * argument selects. Read on its own (below), the same statement's arguments are free, and every arm the
+     * argument's declared type admits is inlined: the corpus's {@code toPostgresModel::tests::assertConversion}, whose
+     * converter dispatches on the element it is handed, took about 1.3 s a statement that way where the planner takes
+     * about 30 ms, and the corpus spent about 50 s of its run there (2026-12-01, measured; no such statement holds a
+     * print). Only where this says yes is the statement read on its own and marked as before; where its inlining is
+     * refused, it is read as before too, so a statement this says nothing about is never left out.
+     */
+    private static boolean holdsAPrintAsPlanned(TypedSpec statement, List<TypedSpec> before, int at,
+            com.legend.TypedQuery typed) {
+        List<TypedSpec> program = new ArrayList<>(letsRead(statement, before));
+        program.add(statement instanceof TypedLet let ? let.value() : statement);
+        TypedSpec inlined;
+        try {
+            inlined = new com.legend.compiler.spec.UserCallInliner(typed.specs()).inlineBody(program, at).get(0);
+        } catch (com.legend.error.LegendCompileException | com.legend.error.NotImplementedException refused) {
+            return true;
+        }
+        return marksAPrint(statement instanceof TypedLet let ? new TypedLet(let.name(), inlined, let.info()) : inlined,
+                before, typed);
+    }
+
+    /** The lets among {@code before} that {@code statement} reads, directly or through another of them, in their
+     *  order: for each name, the last let before the statement that binds it. */
+    private static List<TypedSpec> letsRead(TypedSpec statement, List<TypedSpec> before) {
+        Set<String> wanted = new java.util.HashSet<>(com.legend.compiler.spec.typed.FreeVars.of(
+                statement instanceof TypedLet let ? let.value() : statement));
+        List<TypedSpec> read = new ArrayList<>();
+        for (int j = before.size() - 1; j >= 0 && !wanted.isEmpty(); j--) {
+            if (before.get(j) instanceof TypedLet let && wanted.remove(let.name())) {
+                read.add(let);
+                wanted.addAll(com.legend.compiler.spec.typed.FreeVars.of(let.value()));
+            }
+        }
+        java.util.Collections.reverse(read);
+        return read;
     }
 
     /** Whether {@code statement}, a call of the test's own, answers what a statement holding a print the door marks
