@@ -33,7 +33,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * GUARD L-A, ITS FIRST HALF (the orchestrator's order of 2026-11-18): a two-form hook FED upstream's form. A hook's
  * product form is called by the product with a function per form it may pick -- {@code executeValues(array, oneBare)},
- * {@code computedPruning(pruned, kept)}, {@code existsJoin(filtered, joinForm)} -- and a function the product form
+ * {@code computedPruning(pruned, kept)} (and {@code existsJoin(filtered, joinForm)} until the one-edition program's L2
+ * deleted it, 2026-12-02) -- and a function the product form
  * never calls is code the product builds for the edge alone: upstream's form, written in the product and handed in.
  * This guard calls every product form of every hook type (HookLambdasTest.CLASS_HOOKS: each product or host class implementing a
  * hook, two-form kind or style, pinned there exactly) through every method that takes a function, with a sentinel per
