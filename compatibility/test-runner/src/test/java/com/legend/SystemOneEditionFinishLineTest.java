@@ -364,6 +364,42 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
             Map.entry("ts.scale.timeoutSeconds", 1),
             Map.entry("ts.scale.wideLines", 1));
 
+    /** A door named in a harness's source: the setting's constant, or a switch arm over a door. */
+    private static final Pattern DOOR_NAMED = Pattern.compile(
+            "HarnessDoor\\.(?:LITE|PURE|ENGINE)\\b|case (?:LITE|PURE|ENGINE|LEGEND_PURE|LEGEND_ENGINE)(?:\\s*,\\s*\\w+)* ->");
+
+    /** Each harness file -> the places it names a door, measured 2026-12-02 (L8.3): the harness's one setting
+     *  ({@code compat.HarnessDoor}) and each harness's one table from the door to what it gives (the edge tests'
+     *  {@code EdgeProgram.door}, channel B's {@code ChannelB.door}, channel A's {@code PctPlanRoute.Audience}), and the
+     *  harness's own tests of them; nowhere else. A new place fails: a harness asks its door's record, never which door
+     *  it is (the user, 2026-12-02: "Want to make sure we don't just replace one if with another if"). */
+    private static final Map<String, Integer> DOOR_NAMINGS = Map.of();
+
+    @Test
+    void everyPlaceAHarnessNamesADoorIsPinned() {
+        Map<String, Integer> measured = new TreeMap<>();
+        for (Path file : harnessSources()) {
+            if (file.toString().replace('\\', '/').contains("/core/src/main/")) {
+                // the product's own arms over the edition are the type-checker's, held by EditionReadsLedgerTest
+                continue;
+            }
+            Matcher m = DOOR_NAMED.matcher(read(file));
+            int n = 0;
+            while (m.find()) {
+                n++;
+            }
+            if (n > 0) {
+                measured.put(file.getFileName().toString(), n);
+            }
+        }
+        StringBuilder asPinned = new StringBuilder();
+        measured.forEach((k, v) -> asPinned.append("            Map.entry(\"").append(k).append("\", ").append(v)
+                .append("),\n"));
+        assertEquals(new TreeMap<>(DOOR_NAMINGS), measured, "a harness names a door outside its one table: a harness"
+                + " asks its door's record what to do, never which door it is (L8.3); a table's arms move with a"
+                + " dated note. The measure:\n" + asPinned);
+    }
+
     @Test
     void everyHarnessPropertyIsPinned() {
         Map<String, Integer> measured = new TreeMap<>();

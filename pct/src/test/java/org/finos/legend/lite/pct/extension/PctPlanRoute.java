@@ -119,6 +119,33 @@ final class PctPlanRoute {
                 case LITE -> String.valueOf(e.getMessage());
             };
         }
+
+        /** A case's typed query as this audience's door admits each comparison across types in it (B3 step 5, the one
+         *  equality; the user's ruling of 2026-11-24): legend-pure's Pure's answer, legend-engine's the database's
+         *  comparison, lite's own as written (refused where it compares two types). Here since the one-edition
+         *  program's L8 (2026-12-02): the audience is channel A's one record, and no call site asks which it is. */
+        TypedQuery admitted(TypedQuery typed) {
+            return switch (this) {
+                case LEGEND_PURE -> com.legend.edge.PureComparisons.asPures(typed);
+                case LEGEND_ENGINE -> com.legend.edge.EngineComparisons.asTheDatabases(typed);
+                case LITE -> typed;
+            };
+        }
+
+        /** A case's final print lifted to the door (edge.PrintedRelations): legend-pure's audience lifts a value's print
+         *  too, legend-engine's a relation's alone, lite's own rules none (lite's route prints in the database). */
+        com.legend.edge.PrintedRelations.@com.legend.base.Nullable Lifted lifted(TypedQuery query) {
+            return switch (this) {
+                case LEGEND_PURE -> com.legend.edge.PrintedRelations.lift(query, true);
+                case LEGEND_ENGINE -> com.legend.edge.PrintedRelations.lift(query, false);
+                case LITE -> null;
+            };
+        }
+
+        /** Whether this audience's cases count as planned as legend-engine's (the ENGINE lane's check, RouteAudience). */
+        boolean plansAsLegendEngine() {
+            return this == LEGEND_ENGINE;
+        }
     }
 
     static Answer execute(String model, String expression) throws IOException {
@@ -134,18 +161,14 @@ final class PctPlanRoute {
         Audience audience = Audience.current();
         // each comparison across types as the audience's door answers it (B3 step 5, the one equality; the user's ruling
         // of 2026-11-24): legend-pure's Pure's answer, legend-engine's the database's comparison, lite's own refused
-        TypedQuery query = switch (audience) {
-            case LEGEND_PURE -> com.legend.edge.PureComparisons.asPures(typed);
-            case LEGEND_ENGINE -> com.legend.edge.EngineComparisons.asTheDatabases(typed);
-            case LITE -> typed;
-        };
+        TypedQuery query = audience.admitted(typed);
         // no feature flag for any audience (A3 of the compatibility program, piece 2, 2026-11-19: substring is Pure's by
         // default; S130), as upstream's own PCT adapters set none. Until then legend-pure's audience set
         // CORRECT_SQL_SUBSTRING_INDEXING; piece 2's change applied to #124's audience at the stage-A batch's merge,
         // 2026-11-20
         java.util.Set<com.legend.platform.Feature> features = java.util.Set.of();
         // counted as chosen here, the text and the flags the run is handed, for the ENGINE lane's check (RouteAudience)
-        RouteAudience.planned(audience == Audience.LEGEND_ENGINE && features.isEmpty());
+        RouteAudience.planned(audience.plansAsLegendEngine() && features.isEmpty());
         // B2b S2 (stage B's B2, 2026-11-24; the plan of record's B2 and E0 = A, "E0 - yes": at legend-pure's and
         // legend-engine's doors the edge removes a final toString()/toCSV() and hands the run a table printer as its
         // receiver): a compatibility audience's case whose last step prints a relation answers legend-pure's text,
@@ -156,8 +179,7 @@ final class PctPlanRoute {
         // and the print's tail, the calls of one closed set after it (edge.PrintTail), whose answer may be an Integer
         // or a Boolean. legend-engine's audience keeps a value's print in the query (its database's cast is
         // legend-engine's own answer) and, after a relation's print, lifts the replaces alone, as before the tail
-        com.legend.edge.PrintedRelations.Lifted lifted = audience == Audience.LITE ? null
-                : com.legend.edge.PrintedRelations.lift(query, audience == Audience.LEGEND_PURE);
+        com.legend.edge.PrintedRelations.Lifted lifted = audience.lifted(query);
         if (lifted != null) {
             // THE ONE COMPOSITION of a lifted print, the server's legend-engine door's too (edge.PrintedRelations
             // .Lifted.printed; step 8's part B, item 8, 2026-11-30): a literal's print written at the door from the

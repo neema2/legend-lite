@@ -348,7 +348,7 @@ public final class ChannelB {
     /** Channel B's options under the compatibility rules (legend-pure's door) and the same with the product's style
      *  and no edge (A10's product half): the host judge both. */
     static com.legend.testdoor.ExecuteOptions doorOptions() {
-        return COMPAT_OPTIONS;
+        return compatOptions();
     }
 
     static com.legend.testdoor.ExecuteOptions productOptions() {
@@ -376,7 +376,8 @@ public final class ChannelB {
      *  are where it is planned (the user's ruling of 2026-11-19 ~20:05, "Keep judge yes and rebase": kept, re-based at
      *  the merged batch's numbers, shrink-only from here). */
     static boolean measuresJudgeSql() {
-        return Boolean.getBoolean("pct.channelb.judgeSql") || ChannelBLane.isReference() && lite()
+        // (both judges are planned at lite's own door alone: legend-pure's door plans the host judge's, rule 4)
+        return Boolean.getBoolean("pct.channelb.judgeSql") || ChannelBLane.isReference()
                 && OPTIONS.planning().judgeMode() == com.legend.testplan.PlanningOptions.JudgeMode.BOTH
                 && !Boolean.getBoolean("pct.channelb.twice");
     }
@@ -449,18 +450,43 @@ public final class ChannelB {
         JUDGE_SQL[1] += statement.length();
     }
 
-    /** The door the bodies come in through ({@code compat.HarnessDoor}, the harness's one setting, the one-edition
-     *  program's L8, 2026-12-02; until then {@code -Dpct.channelb.rules}, COMPAT or LITE): legend-pure's, the
-     *  compatibility edge's rules (the lanes' default), or lite's own (the LITE-PCT lane, the compatibility program's A4
-     *  gate: "lite's two judges agree on the PCT", 2026-11-19). Legend-engine's door is refused by name: channel B runs
-     *  legend-pure's tests. */
-    private static final com.legend.compat.HarnessDoor DOOR = com.legend.compat.HarnessDoor.current(
-            com.legend.compat.HarnessDoor.PURE,
-            java.util.EnumSet.of(com.legend.compat.HarnessDoor.PURE, com.legend.compat.HarnessDoor.LITE));
+    /** What a door gives channel B (the one-edition program's L8, 2026-12-02: one record, chosen once, where ten
+     *  sites asked whether this run was lite's): the lane's name suffix (lite's own lane keeps its own ledger), how a
+     *  typed body is admitted, the run hook, the run's options, and whether the reference lane's inline pins are this
+     *  door's. The door comes in through the harness's one setting ({@code compat.HarnessDoor}; until L8
+     *  {@code -Dpct.channelb.rules}, COMPAT or LITE): legend-pure's, the compatibility edge's rules (the lanes'
+     *  default), or lite's own (the LITE-PCT lane, the compatibility program's A4 gate: "lite's two judges agree on the
+     *  PCT", 2026-11-19). Legend-engine's door is refused by name: channel B runs legend-pure's tests. */
+    record Door(String laneSuffix, java.util.function.UnaryOperator<com.legend.TypedQuery> admits,
+            java.util.function.Supplier<com.legend.testexec.EdgeRun> referee,
+            java.util.function.Supplier<com.legend.testdoor.ExecuteOptions> options, boolean holdsTheReferencePins) {
+    }
 
-    /** Whether this run judges the bodies at lite's own door ({@code -Dlegend.harness.door=lite}). */
-    static boolean lite() {
-        return DOOR == com.legend.compat.HarnessDoor.LITE;
+    /** The table from the door to what it gives channel B: the one place channel B names a door. */
+    private static Door door(com.legend.compat.HarnessDoor door) {
+        return switch (door) {
+            // legend-pure's door: the edge's test-body door admits a body (upstream's reading,
+            // compat.UpstreamTestBodies: B3 step 2, 2026-11-24) and takes each print off an assert's argument
+            // (compat.UpstreamPrints.marked: the print rule, 2026-11-28); the compatibility edge's appeals hear the run
+            case PURE -> new Door("", typed -> com.legend.compat.UpstreamPrints.marked(
+                    com.legend.compat.UpstreamTestBodies.admittedForPure(typed)),
+                    () -> com.legend.compat.AppealRun.with(null), ChannelB::compatOptions, true);
+            // lite's own door: the body itself, no appeal heard, the product's options; its lane keeps its own pins
+            case LITE -> new Door("-lite", typed -> typed, () -> com.legend.testexec.NoEdgeRun.NONE,
+                    ChannelB::liteOptions, false);
+            case ENGINE -> throw new IllegalStateException("legend-engine's door is refused by HarnessDoor.current"
+                    + " here: channel B runs legend-pure's tests");
+        };
+    }
+
+    /** This run's door. */
+    static final Door DOOR = door(com.legend.compat.HarnessDoor.current(com.legend.compat.HarnessDoor.PURE,
+            java.util.EnumSet.of(com.legend.compat.HarnessDoor.PURE, com.legend.compat.HarnessDoor.LITE)));
+
+    /** Whether this run is judged against its own lane's ledger: on any database but the reference, or at a door whose
+     *  lane keeps its own pins (lite's); the reference lane's inline pins are legend-pure's door's. */
+    static boolean judgedByItsLane() {
+        return !ChannelBLane.isReference() || !DOOR.holdsTheReferencePins();
     }
 
     /** {@code resolved} typed over {@code ctx}, as the run's audience reads a body: under the compatibility rules the
@@ -469,19 +495,23 @@ public final class ChannelB {
      *  -- until then each printed text was read on the connection before the body and pasted back); under lite's own
      *  rules the body itself. */
     private static com.legend.TypedQuery typed(ModelContext ctx, ValueSpecification resolved) {
-        com.legend.TypedQuery typed = com.legend.Compiler.queryResolved(ctx, resolved);
-        return lite() ? typed : com.legend.compat.UpstreamPrints.marked(
-                com.legend.compat.UpstreamTestBodies.admittedForPure(typed));
+        return DOOR.admits().apply(com.legend.Compiler.queryResolved(ctx, resolved));
     }
 
-    /** The run hook: the compatibility edge's appeals (COMPAT), or none -- lite's own runs hear no appeal (LITE). */
+    /** The run hook: the door's ({@link Door#referee}). */
     private static com.legend.testexec.EdgeRun referee() {
-        return lite() ? com.legend.testexec.NoEdgeRun.NONE : com.legend.compat.AppealRun.with(null);
+        return DOOR.referee().get();
     }
 
     /** Channel B's options under the compatibility rules: the corpus's runtime features, the judge
      *  {@code -Dpct.channelb.judge} names, compatibility mode and upstream's spellings. */
-    private static final com.legend.testdoor.ExecuteOptions COMPAT_OPTIONS = com.legend.testdoor.ExecuteOptions.recording(
+    private static com.legend.testdoor.ExecuteOptions compatOptions() {
+        return Compat.OPTIONS;
+    }
+
+    /** The compatibility rules' options, made once and only when legend-pure's door asks (as the one field they were). */
+    private static final class Compat {
+        static final com.legend.testdoor.ExecuteOptions OPTIONS = com.legend.testdoor.ExecuteOptions.recording(
                     // the compatibility rules' runs carry the compatibility edge, which names its rules (census C1,
                     // the orchestrator's ruling of 2026-11-17), never the product's NoEdge with a style
                     new com.legend.compat.CompatEdge(new com.legend.compat.RawLedger.Recorder(),
@@ -497,15 +527,16 @@ public final class ChannelB {
             .withJudgeMode(compatJudge())
             // legend-pure's texts, spelled by the edge (phase D's D1.0)
             .withStyle(com.legend.edge.PureText.UPSTREAM);
+    }
 
     /** The judge a run under the compatibility rules is planned for: the host's alone (rule 4; A4 of the compatibility program, stage A ratified by the user 2026-11-19).
      *  {@code -Dpct.channelb.judge} was this runner's judge switch until A4. Set to anything but HOST under these
      *  rules, it is refused by name rather than ignored, so a run asked for the database judge never reports a host
      *  run in its place (invariant 4; the reviewer's S2, 2026-11-19; the corpus's MinimalCorpus refuses its 'both' the
-     *  same way). Lite's own door ({@code -Dlegend.harness.door=lite}) still reads it ({@link #LITE_OPTIONS}). */
+     *  same way). Lite's own door ({@code -Dlegend.harness.door=lite}) still reads it ({@link #liteOptions}). */
     private static com.legend.testplan.PlanningOptions.JudgeMode compatJudge() {
         String asked = System.getProperty("pct.channelb.judge");
-        if (!lite() && asked != null && !asked.equals("HOST")) {
+        if (asked != null && !asked.equals("HOST")) {
             throw new IllegalArgumentException("-Dpct.channelb.judge=" + asked + ": under the compatibility rules the"
                     + " host judge is the only judge (rule 4 of the compatibility program's rules of record); the"
                     + " database judge runs at lite's own door, -D" + com.legend.compat.HarnessDoor.PROPERTY + "=lite");
@@ -516,12 +547,14 @@ public final class ChannelB {
     /** Channel B's options under lite's own rules (the compatibility judges homework's prototype, H6-judges.md 5.1):
      *  the product's (no edge, the product's style and default features), as-of joins the same row on every database,
      *  and the judge {@code -Dpct.channelb.judge} names, BOTH by default. */
-    private static final com.legend.testdoor.ExecuteOptions LITE_OPTIONS = com.legend.testdoor.ExecuteOptions.NONE
-            .withOptions(java.util.Set.of(com.legend.platform.PlanOption.DETERMINISTIC_AS_OF))
-            .withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.valueOf(
-                    System.getProperty("pct.channelb.judge", "BOTH")));
+    private static com.legend.testdoor.ExecuteOptions liteOptions() {
+        return com.legend.testdoor.ExecuteOptions.NONE
+                .withOptions(java.util.Set.of(com.legend.platform.PlanOption.DETERMINISTIC_AS_OF))
+                .withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.valueOf(
+                        System.getProperty("pct.channelb.judge", "BOTH")));
+    }
 
-    private static final com.legend.testdoor.ExecuteOptions OPTIONS = lite() ? LITE_OPTIONS : COMPAT_OPTIONS;
+    private static final com.legend.testdoor.ExecuteOptions OPTIONS = DOOR.options().get();
 
     /**
      * G10'S GUARD FOR A TEST BODY (O5's term, the user's ruling of 2026-11-13: "a body planned and run twice answers the

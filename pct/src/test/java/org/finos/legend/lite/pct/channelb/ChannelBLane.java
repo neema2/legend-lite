@@ -65,7 +65,7 @@ final class ChannelBLane {
     static void judge(String suite, String tag, List<ChannelB.Outcome> out) throws IOException {
         // the LITE-PCT lane (-Dlegend.harness.door=lite since L8, 2026-12-02; -Dpct.channelb.rules=LITE from 2026-11-19): lite's own rules on this database, its own rows
         // (the reference lane's pins are the compatibility rules')
-        String lane = PctBackend.name() + (ChannelB.lite() ? "-lite" : "");
+        String lane = PctBackend.name() + ChannelB.DOOR.laneSuffix();
         String tagged = tag + "@" + lane;
         // the universe is the same on every lane: discovery is compilation, before any database
         assertEquals(PctRatchets.measured("channel_b." + suite.toLowerCase(java.util.Locale.ROOT) + ".discovered"),

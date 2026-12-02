@@ -18,31 +18,49 @@ public final class EdgeProgram {
     /** WHICH COMPATIBILITY DOOR THIS RUN OF THE EDGE'S TESTS IS (the user, 2026-11-28, of the choice between the two:
      *  "Shouldn't we run it in both modes then?"): legend-pure's own tests' door by default -- a body admitted as
      *  legend-pure's tests read it and planned in legend-pure's style, as PCT's legend-pure run does -- and
-     *  legend-engine's own tests' door under {@code -Dlegend.harness.door=engine} (the harness's one setting, {@code compat.HarnessDoor}, since the one-edition program's L8, 2026-12-02; until then {@code -Dlegend.edge.program.door=engine}) -- admitted as legend-engine's
+     *  legend-engine's own tests' door under {@code -Dlegend.harness.door=engine} (the harness's one setting,
+     *  {@code compat.HarnessDoor}, since the one-edition program's L8, 2026-12-02; until then
+     *  {@code -Dlegend.edge.program.door=engine}) -- admitted as legend-engine's
      *  runners read it and planned in legend-engine's tests' style, as the relational corpus does. The edge's tests
      *  run under each ({@code //compatibility/test-runner:tests}, {@code :tests_as_legend_engine}); a test that
      *  holds at one door alone says so. Until step 6B's slice 7 this helper was neither: it admitted as
      *  legend-engine and planned in legend-pure's style, which is refused now
      *  ({@code planner.PlanEnv.refuseAnothersEdition}). */
-    private static final boolean LEGEND_ENGINES = com.legend.compat.HarnessDoor.current(com.legend.compat.HarnessDoor.PURE,
-            java.util.EnumSet.of(com.legend.compat.HarnessDoor.PURE, com.legend.compat.HarnessDoor.ENGINE))
-            == com.legend.compat.HarnessDoor.ENGINE;
+    private static final Door DOOR = door(com.legend.compat.HarnessDoor.current(com.legend.compat.HarnessDoor.PURE,
+            java.util.EnumSet.of(com.legend.compat.HarnessDoor.PURE, com.legend.compat.HarnessDoor.ENGINE)));
 
-    /** The plan style of the door this run is ({@link #LEGEND_ENGINES}). */
-    public static com.legend.database.PlanStyle style() {
-        return LEGEND_ENGINES ? com.legend.edge.PureText.ENGINE_TESTS : com.legend.edge.PureText.UPSTREAM;
+    /** What a door gives the edge's tests (the one-edition program's L8, 2026-12-02: one record, chosen once, where three
+     *  sites each asked which door this run is): the door's plan style, the same style in the tests' harness's dialects
+     *  ({@code compat.HarnessText}, the edition program's step 9, slice 2: a test that sends legend-engine's H2 text to
+     *  DuckDB plans in it), and how the door admits a typed body. */
+    private record Door(com.legend.database.PlanStyle style, com.legend.database.PlanStyle harnessStyle,
+            java.util.function.UnaryOperator<com.legend.TypedQuery> admits) {
     }
 
-    /** The style of the door this run is, in the tests' harness's dialects ({@code compat.HarnessText}, the edition
-     *  program's step 9, slice 2: a test that sends legend-engine's H2 text to DuckDB plans in it). */
+    /** The table from the door to what it gives: the one place the edge's tests name a door. */
+    private static Door door(com.legend.compat.HarnessDoor door) {
+        return switch (door) {
+            case PURE -> new Door(com.legend.edge.PureText.UPSTREAM, com.legend.compat.HarnessText.UPSTREAM,
+                    com.legend.compat.UpstreamTestBodies::admittedForPure);
+            case ENGINE -> new Door(com.legend.edge.PureText.ENGINE_TESTS, com.legend.compat.HarnessText.ENGINE_TESTS,
+                    com.legend.compat.UpstreamTestBodies::admitted);
+            case LITE -> throw new IllegalStateException("lite's own door is refused by HarnessDoor.current here");
+        };
+    }
+
+    /** The plan style of the door this run is. */
+    public static com.legend.database.PlanStyle style() {
+        return DOOR.style();
+    }
+
+    /** The style of the door this run is, in the tests' harness's dialects. */
     public static com.legend.database.PlanStyle harnessStyle() {
-        return LEGEND_ENGINES ? com.legend.compat.HarnessText.ENGINE_TESTS : com.legend.compat.HarnessText.UPSTREAM;
+        return DOOR.harnessStyle();
     }
 
     /** A typed body admitted as the door this run is admits one. */
     private static com.legend.TypedQuery admitted(com.legend.TypedQuery typed) {
-        return LEGEND_ENGINES ? com.legend.compat.UpstreamTestBodies.admitted(typed)
-                : com.legend.compat.UpstreamTestBodies.admittedForPure(typed);
+        return DOOR.admits().apply(typed);
     }
 
     /** The platform's default options in the plan style of the door this run is ({@link #style}): a body
