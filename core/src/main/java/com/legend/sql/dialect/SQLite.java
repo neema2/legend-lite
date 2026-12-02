@@ -1782,7 +1782,7 @@ public class SQLite extends AnsiSqlRenderer {
             // DuckDB's // truncates toward zero, NULL for a zero divisor: SQLite's integer division
             case INT_DIVIDE -> intDivide(writer, c);
             case ROUND_HALF_UP -> roundHalfUp(writer, a, c);
-            // the database's own ROUND over the arguments as given (an edition's table's rule, NamedRule.ROUND_AS_GIVEN)
+            // the database's own ROUND over the arguments as given (legend-engine's roundOfTheDatabase, L4)
             case ROUND_RAW, DECIMAL_RAW -> asGiven(writer, c, "round", null);
             case CBRT -> writer.append("(CASE WHEN ").expr(a.get(0), 4).append(" < 0 THEN -pow(-(").expr(a.get(0), 0)
                     .append("), 1.0 / 3) ELSE pow(").expr(a.get(0), 0).append(", 1.0 / 3) END)");

@@ -18,8 +18,8 @@ import com.legend.sql.SqlSelect;
  * (docs/records/edition-census-2026-11-25.md).
  *
  * <ul>
- * <li>(a check the plan writes -- {@code raise}, until the edition program's step 3, 2026-11-26: the door's table says
- * which checks its audience writes, by the call's stamp, {@link EditionTable#checks}.)</li>
+ * <li>(a check the plan writes -- {@code raise}, until the edition program's step 3, 2026-11-26: the door's table said
+ * which checks its audience writes; since L4, 2026-12-02, an unchecked call is its edition's own function.)</li>
  * <li>{@link #executeValues}: a serialize's values where legend-engine's cardinality rule could apply -- the root of an
  * engine {@code execute(...)}'s values read (the audit's J3, 2026-11-17) and a serialize in scalar position (the lens
  * audit's L6, 2026-11-18: until then folded unconditionally) -- the product's stays the array, lite's own (the user's
@@ -30,8 +30,8 @@ import com.legend.sql.SqlSelect;
  * the EXISTS as lowered in the product's. Deleted by the one-edition program's L2, census C12e and C12f, the user's word
  * amending register S367: every door writes the EXISTS as lowered, the leanest SQL, and a dialect that cannot
  * correlate one decomposes it at render, ClickHouse, {@code sql.ExistsJoins}.)</li>
- * <li>(the relational isNumeric was a form here until 2026-11-26: legend-engine's own check on each database is a
- * row of its door's table now, {@code edge.EngineTable}, and the product's one numeric check is the function's own
+ * <li>(the relational isNumeric was a form here until 2026-11-26: legend-engine's own check on each database is its
+ * edition's own function now, {@code isNumericAsTheDatabase}, and the product's one numeric check is the function's own
  * rule.)</li>
  * </ul>
  */

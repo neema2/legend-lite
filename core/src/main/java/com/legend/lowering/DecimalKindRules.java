@@ -32,7 +32,7 @@ final class DecimalKindRules {
         return rounded(SqlFn.ROUND, n, args);
     }
 
-    /** {@code round} by the database's own ROUND ({@link NamedRule#ROUND_AS_GIVEN}): the product's round in every
+    /** {@code round} by the database's own ROUND (legend-engine's {@code roundOfTheDatabase}, L4): the product's round in every
      *  other way -- an Integer of one argument, the operand's type at a scale. */
     static SqlExpr roundAsGiven(TypedNativeCall n, List<SqlExpr> args) {
         return rounded(SqlFn.ROUND_RAW, n, args);
@@ -69,7 +69,7 @@ final class DecimalKindRules {
                                 new SqlExpr.IntLit(0)),
                         // DIVIDE_BY_ZERO, no operand (the interpreter's 'Division by zero', the edge's: D1.1)
                         new SqlExpr.RaiseText(com.legend.sql.RaiseKind.DIVIDE_BY_ZERO, List.of()),
-                        new SqlExpr.Call(SqlFn.DIVIDE, args), styled);
+                        new SqlExpr.Call(SqlFn.DIVIDE, args));
             }
             return new SqlExpr.Call(SqlFn.DIVIDE, args);
         }

@@ -60,8 +60,12 @@ public final class OfTheDatabase {
 
     private static TypedSpec settled(TypedNativeCall c, EditionRows.DatabaseRow w, @Nullable DatabaseType database,
             boolean corrected, ModelContext ctx) {
-        if (database != null && w.on().contains(database)) {
-            return as(c, w.databases(), ctx);
+        // the first of the row's databases that names the statement's (L4: legend-engine writes isNumeric one way on
+        // some databases and another way on others)
+        for (EditionRows.Of of : w.ofs()) {
+            if (database != null && of.on().contains(database)) {
+                return as(c, of.databases(), ctx);
+            }
         }
         if (w.pures() != null) {
             return as(c, w.pures(), ctx);
@@ -78,6 +82,6 @@ public final class OfTheDatabase {
         if (fn.size() != 1) {
             throw new IllegalStateException(f + " is declared " + fn.size() + " times");
         }
-        return new TypedNativeCall(fn.get(0), c.args(), c.info(), c.pos(), c.outsideStore());
+        return new TypedNativeCall(fn.get(0), c.args(), c.info(), c.pos());
     }
 }

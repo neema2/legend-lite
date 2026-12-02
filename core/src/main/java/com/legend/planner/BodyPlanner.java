@@ -203,8 +203,7 @@ public final class BodyPlanner {
                     Set<String>, TypedSpec> hook) {
         List<TypedSpec> single = new ArrayList<>(letPrefix);
         single.add(value);
-        var inliner = UserCallInliner.ofTestBody(specs, hook, Placement.anyOutside(env.edition()),
-                env.edition().marksOutsideStore());
+        var inliner = UserCallInliner.ofTestBody(specs, hook, Placement.anyOutside(env.edition()));
         List<TypedSpec> body = new ArrayList<>(
                 inliner.inlineBody(single));
         env.queryLets().putAll(inliner.queryLets());

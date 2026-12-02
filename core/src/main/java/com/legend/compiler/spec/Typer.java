@@ -393,21 +393,33 @@ final class Typer {
         com.legend.model.FunctionId door = com.legend.builtin.Comparisons.readByADoor(c.callee().id())
                 ? com.legend.compiler.spec.edition.EditionRules.comparisonFunction(in, c.callee().id())
                 : com.legend.compiler.spec.edition.EditionRules.calledFunction(in, c.callee().id());
-        if (door == null && c.args().size() == 1) {
-            // P5 (2026-12-02): a function whose meaning differs only where its list can hold a tie of value
-            door = com.legend.compiler.spec.edition.EditionRules.tieFunction(in, c.callee().id(),
-                    c.args().get(0).info().type());
+        List<TypedSpec> args = c.args();
+        if (door == null) {
+            // L4 (2026-12-02): a function whose meaning differs where a fact of its typed arguments holds (a Float's
+            // text, a row's cells joined, a list that can hold a tie of value), and the word the edition writes, where
+            // its row names one, after the call's own arguments
+            var typed = com.legend.compiler.spec.edition.EditionRules.typedFunction(in, c.callee().id(), c.args(),
+                    c.info().type());
+            if (typed != null) {
+                door = typed.becomes();
+                if (typed.lastArgument() != null) {
+                    args = new java.util.ArrayList<>(c.args());
+                    args.add(new com.legend.compiler.spec.typed.TypedCString(typed.lastArgument(),
+                            new ExprType(com.legend.compiler.element.type.Type.Primitive.STRING,
+                                    com.legend.compiler.element.type.Multiplicity.Bounded.ONE)));
+                    args = List.copyOf(args);
+                }
+            }
         }
         if (door == null) {
             return call;
         }
         List<com.legend.compiler.element.TypedFunction> found = ctx.findFunctionById(door.qualified());
         if (found.size() != 1) {
-            throw new IllegalStateException("the door's comparison " + door + " is declared " + found.size()
+            throw new IllegalStateException("the edition's function " + door + " is declared " + found.size()
                     + " times");
         }
-        return new com.legend.compiler.spec.typed.TypedNativeCall(found.get(0), c.args(), c.info(), c.pos(),
-                c.outsideStore());
+        return new com.legend.compiler.spec.typed.TypedNativeCall(found.get(0), args, c.info(), c.pos());
     }
 
     /** The setting that answers a comparison by {@code chosen}: the door's, or lite's own for lite's own function

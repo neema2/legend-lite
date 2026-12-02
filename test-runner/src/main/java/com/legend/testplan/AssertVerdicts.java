@@ -1645,6 +1645,14 @@ public final class AssertVerdicts {
     private static final String FQ_JOIN_STRINGS =
             com.legend.compiler.element.type.PlatformTypes.STRING_JOIN_STRINGS;
 
+    private static String written(TypedNativeCall c) {
+        return com.legend.builtin.WrittenAs.qualifiedName(c.callee().id(), c.callee().qualifiedName());
+    }
+
+    private static List<TypedSpec> writtenArgs(TypedNativeCall c) {
+        return com.legend.builtin.WrittenAs.args(c.callee().id(), c.args());
+    }
+
     static TypedSpec chaseLets(TypedSpec s0, List<TypedSpec> lets) {
         TypedSpec s = s0;
         java.util.Set<String> seen = new java.util.HashSet<>();
@@ -1696,19 +1704,20 @@ public final class AssertVerdicts {
             return "CSVTEXT";
         }
         if (s instanceof TypedNativeCall ts
-                && FQ_TO_STRING.equals(ts.callee().qualifiedName())
+                && FQ_TO_STRING.equals(written(ts))
                 && ts.args().size() == 1
                 && com.legend.compiler.element.type.Type.isRelation(
                         ts.args().get(0).info().type())) {
             return "TDSTEXT";
         }
+        // a join as its code wrote it (builtin.WrittenAs: an edition's join that writes a word for an empty cell)
         if (s instanceof TypedNativeCall j
-                && (FQ_MAKE_STRING.equals(j.callee().qualifiedName())
-                        || FQ_JOIN_STRINGS.equals(j.callee().qualifiedName()))
-                && j.args().size() == 2
-                && j.args().get(1) instanceof
+                && (FQ_MAKE_STRING.equals(written(j)) || FQ_JOIN_STRINGS.equals(written(j)))
+                && writtenArgs(j).size() == 2
+                && writtenArgs(j).get(1) instanceof
                         com.legend.compiler.spec.typed.TypedCString sep
-                && com.legend.compiler.spec.OrderView.of(j.args().get(0), lets) == com.legend.compiler.spec.OrderView.INCIDENTAL) {
+                && com.legend.compiler.spec.OrderView.of(writtenArgs(j).get(0), lets)
+                        == com.legend.compiler.spec.OrderView.INCIDENTAL) {
             return "CSVJOIN:" + sep.value();
         }
         return null;
@@ -1721,7 +1730,7 @@ public final class AssertVerdicts {
             List<TypedSpec> letPrefix) {
         TypedSpec s = arg;
         while (s instanceof TypedNativeCall c && !c.args().isEmpty()) {
-            String fqn = c.callee().qualifiedName();
+            String fqn = written(c);
             if (fqn.equals(com.legend.builtin.Pure.TO_ONE__T_MANY.qualifiedName())
                     || fqn.equals(com.legend.compiler.element.type.PlatformTypes.FIRST)
                     || (fqn.equals(com.legend.builtin.Pure.AT__T_MANY__INTEGER_1.qualifiedName())

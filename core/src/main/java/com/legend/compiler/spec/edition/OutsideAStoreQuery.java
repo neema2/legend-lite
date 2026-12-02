@@ -23,13 +23,14 @@ public final class OutsideAStoreQuery {
     }
 
     /** {@code call} as it is outside any store query. */
-    public static TypedSpec call(TypedNativeCall call, ModelContext ctx, boolean marks) {
+    public static TypedSpec call(TypedNativeCall call, ModelContext ctx) {
         // P6 (2026-12-02): legend-engine's in-place comparison, outside a store query, is legend-pure's as written
         FunctionId comparison = inPlaceAsWritten(call.callee().id());
         FunctionId pures = comparison != null ? comparison : EditionRules.puresOwn(call.callee().id());
         if (pures == null) {
-            // the rest of legend-engine's table (round, indexOf, dateDiff, ...) still reads the mark until it moves
-            return marks ? call.stampedOutsideStore(true) : call;
+            // a function whose meaning does not depend on where it runs (L4, 2026-12-02: the mark the rest of
+            // legend-engine's table read went with its last row)
+            return call;
         }
         if (pures.equals(EditionRules.CAST)) {
             return new TypedCast(call.args().get(0), call.info().type(), call.info(), false);
@@ -54,9 +55,28 @@ public final class OutsideAStoreQuery {
                 : null;
     }
 
+    /** {@code n}, whose children are already as they are outside any store query, as it is there itself: a call
+     *  ({@link #call}), and a list's slice as Pure's (legend-engine's {@code sliceAsTheDatabase} is a slice node's
+     *  function, not a call; L4, 2026-12-02); any other node as it is. */
+    public static TypedSpec node(TypedSpec n, ModelContext ctx) {
+        if (n instanceof TypedNativeCall c) {
+            return call(c, ctx);
+        }
+        if (n instanceof com.legend.compiler.spec.typed.TypedSlice s) {
+            FunctionId pures = EditionRules.puresOwn(s.function());
+            return pures == null ? s : s.meaning(pures);
+        }
+        return n;
+    }
+
     /** {@code n} with every call in it as it is outside any store query. */
-    public static TypedSpec all(TypedSpec n, ModelContext ctx, boolean marks) {
-        TypedSpec kids = n.mapChildren(k -> all(k, ctx, marks));
-        return kids instanceof TypedNativeCall c ? call(c, ctx, marks) : kids;
+    public static TypedSpec all(TypedSpec n, ModelContext ctx) {
+        return node(n.mapChildren(k -> all(k, ctx)), ctx);
+    }
+
+    /** Whether {@code n} means the same inside a store query and outside one: no call in it is a function whose
+     *  meaning depends on where it runs (a fact of the program's typed code, never of who is asking). */
+    public static boolean placedAlike(TypedSpec n, ModelContext ctx) {
+        return all(n, ctx).equals(n);
     }
 }

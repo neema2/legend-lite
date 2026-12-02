@@ -384,6 +384,12 @@ final class LiteralUnroll {
 
     /** Whether {@code c}'s callee is one of the declarations in {@code groups}. */
     @SafeVarargs
+    /** A {@code toOne} as its code wrote it ({@link com.legend.builtin.WrittenAs}: legend-engine's with no check too;
+     *  L4, 2026-12-02). */
+    private static boolean isToOne(TypedNativeCall c) {
+        return Pure.AT_MULTIPLICITY_TO_ONE.contains(com.legend.builtin.WrittenAs.id(c.callee().id()));
+    }
+
     private static boolean is(TypedNativeCall c, java.util.List<com.legend.model.FunctionId>... groups) {
         com.legend.model.FunctionId id = c.callee().id();
         for (java.util.List<com.legend.model.FunctionId> g : groups) {
@@ -724,7 +730,7 @@ final class LiteralUnroll {
         // lookup, an instance literal): the value itself — never a computed
         // expression (a query-level toOne over an aggregate keeps its shape;
         // the float canon of calendarAggregations keys on it)
-        if ((is(c, Pure.AT_MULTIPLICITY_TO_ONE) || is(c, Pure.AT_MULTIPLICITY_TO_ONE_MANY)) && a.size() >= 1
+        if ((isToOne(c) || is(c, Pure.AT_MULTIPLICITY_TO_ONE_MANY)) && a.size() >= 1
                 && (a.get(0) instanceof TypedLambda || a.get(0) instanceof TypedNewInstance)
                 && a.get(0).info().multiplicity() instanceof Multiplicity.Bounded ob
                 && ob.lower() == 1 && Integer.valueOf(1).equals(ob.upper())) {
@@ -740,7 +746,7 @@ final class LiteralUnroll {
                     ? new ExprType(a.get(0).info().type(), c.info().multiplicity()) : c.info();
             return new TypedCollection(List.of(), ei);
         }
-        if ((is(c, Pure.AT_MULTIPLICITY_TO_ONE) || is(c, Pure.AT_MULTIPLICITY_TO_ONE_MANY) || is(c, Pure.AT_RELATION_FIRST, Pure.AT_COLLECTION_FIRST) || is(c, Pure.AT_RELATION_LAST, Pure.AT_COLLECTION_LAST))
+        if ((isToOne(c) || is(c, Pure.AT_MULTIPLICITY_TO_ONE_MANY) || is(c, Pure.AT_RELATION_FIRST, Pure.AT_COLLECTION_FIRST) || is(c, Pure.AT_RELATION_LAST, Pure.AT_COLLECTION_LAST))
                 && a.size() >= 1 && spelledList(a.get(0)) && !elements(a.get(0)).isEmpty()) {
             List<TypedSpec> el = elements(a.get(0));
             if (is(c, Pure.AT_MULTIPLICITY_TO_ONE_MANY)) {

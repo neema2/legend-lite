@@ -231,7 +231,7 @@ public final class ResultEnvelopeSplice {
                     rp0.source(),
                     List.of(new TypedFuncCol("cnt", lam)),
                     new ExprType(Type.relation(cntRow), one1));
-            return new TypedNativeCall(szr.callee(), List.of(proj), szr.info(), szr.pos(), szr.outsideStore());
+            return new TypedNativeCall(szr.callee(), List.of(proj), szr.info(), szr.pos());
         }
         // cast(@TabularDataSet) over a SPLICED relation is the identity
         // (CastChecker's rule, which typing could not apply: the envelope
@@ -325,7 +325,7 @@ public final class ResultEnvelopeSplice {
         // REAL selection over the spliced chain (class/scalar root)
         if (n instanceof TypedNativeCall w
                 && (AT_FQN.equals(w.callee().qualifiedName())
-                        || TO_ONE_FQN.equals(w.callee().qualifiedName())
+                        || TO_ONE_FQN.equals(com.legend.builtin.WrittenAs.qualifiedName(w.callee().id(), w.callee().qualifiedName()))
                         || FIRST_FQN.equals(w.callee().qualifiedName()))
                 && !w.args().isEmpty()) {
             // a type-level TDS cast between the values read and the
@@ -349,7 +349,7 @@ public final class ResultEnvelopeSplice {
                 }
                 List<TypedSpec> args = new java.util.ArrayList<>(w.args());
                 args.set(0, spliced);
-                return new TypedNativeCall(w.callee(), args, w.info(), w.pos(), w.outsideStore());
+                return new TypedNativeCall(w.callee(), args, w.info(), w.pos());
             }
         }
         // (rewrittenQuery is navigation over the activity ROWS: the router's
@@ -470,7 +470,7 @@ public final class ResultEnvelopeSplice {
         long k;
         TypedSpec coll;
         if (src instanceof TypedNativeCall w && !w.args().isEmpty()) {
-            String fq = w.callee().qualifiedName();
+            String fq = com.legend.builtin.WrittenAs.qualifiedName(w.callee().id(), w.callee().qualifiedName());
             if (AT_FQN.equals(fq) && w.args().size() == 2
                     && w.args().get(1) instanceof TypedCInteger ki) {
                 k = ki.value().longValue();

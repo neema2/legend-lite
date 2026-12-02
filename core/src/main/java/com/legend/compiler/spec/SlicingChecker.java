@@ -38,6 +38,11 @@ final class SlicingChecker {
 
     static TypedSpec slice(Typer t, AppliedFunction af, Env env) {
         Application a = t.checkGeneric(af, env);
-        return new TypedSlice(a.args().get(0), a.args().get(1), a.args().get(2), a.out());
+        // the slice function the edition means, chosen as any edition's function is (L4 of the one-edition program,
+        // 2026-12-02: legend-engine's slice of a list writes no check of inverted bounds inside a store query)
+        TypedSpec own = t.doorsOwn(new com.legend.compiler.spec.typed.TypedNativeCall(a.chosen(), a.args(), a.out()));
+        com.legend.model.FunctionId function = own instanceof com.legend.compiler.spec.typed.TypedNativeCall c
+                ? c.callee().id() : a.chosen().id();
+        return new TypedSlice(a.args().get(0), a.args().get(1), a.args().get(2), a.out(), function);
     }
 }

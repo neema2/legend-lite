@@ -128,8 +128,9 @@ class OneEqualityGuardTest {
             Map.entry("lowering/Lowerer.java", 7),
             // (the census: the user's values 1, the plan's own 1)
             Map.entry("lowering/MixedEncoding.java", 2),
-            // (the census: the plan's own 1)
-            Map.entry("lowering/NamedRules.java", 1),
+            // (lowering/NamedRules.java 1 -> gone, 2026-12-02, the one-edition program's L4: the class deleted; its one
+            // comparison, a text with no cased letter, lower(s) = upper(s), is the rule of legend-engine's function
+            // textHasNoCasedLetter in Scalars, moved as it stood -- Scalars 13 -> 14 below, a path move)
             // (lowering/NullSemantics.java 7 -> 0, 2026-11-29: != and not(==) moved whole to the equality classes, EqNot)
             // (the census: the user's values 1)
             Map.entry("lowering/Pivots.java", 1),
@@ -143,7 +144,9 @@ class OneEqualityGuardTest {
             // 12 -> 13 (2026-11-29: the guard now sees a map's lookup, MAP_EXTRACT; no site is new -- the lookup of
             // a map whose keys are their own form, where the database's comparison is the rule; a key with a form of
             // its own is found by EqSame.overMapKeys)
-            Map.entry("lowering/Scalars.java", 13),
+            // 13 -> 14 (2026-12-02, the one-edition program's L4: NamedRules' one comparison moved here as it stood, a
+            // path move, no site new; above)
+            Map.entry("lowering/Scalars.java", 14),
             // (the census: the user's values 5, the plan's own 18)
             // 22 -> 11 (2026-11-29, every assert's verdict from the product: the checker's own compare mode, its
             // subset fold and its per-element comparison deleted; what is left is named by method, CHECKER below)

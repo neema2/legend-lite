@@ -95,7 +95,7 @@ final class FeatureRules {
         // SPIKE (2026-12-01): legend-engine's substring under its corrected flag: Pure's outside a store query, the
         // database's 0-based SUBSTRING inside one (the engine table's CORRECTED row until now)
         for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_SUBSTRING_OF_THE_DATABASE) {
-            under(Feature.CORRECT_SQL_SUBSTRING_INDEXING, f, (n, args) -> NamedRules.substrAsGiven(args));
+            under(Feature.CORRECT_SQL_SUBSTRING_INDEXING, f, (n, args) -> Scalars.substrAsGiven(args));
         }
     }
 

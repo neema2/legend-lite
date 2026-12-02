@@ -42,12 +42,6 @@ public final class PureEditionRows implements EditionRows {
         return Map.of();
     }
 
-    /** A plain sort keeps a tie of value in the order written (UpstreamTies; P5, 2026-12-02). */
-    @Override
-    public Map<FunctionId, FunctionId> tieFunctions() {
-        return UpstreamTies.FUNCTIONS;
-    }
-
     @Override
     public boolean impossibleCastIsTheDatabases() {
         return false;
@@ -55,6 +49,28 @@ public final class PureEditionRows implements EditionRows {
 
     @Override
     public Map<FunctionId, DatabaseRow> databaseRows() {
+        return Map.of();
+    }
+
+    private static final Map<FunctionId, java.util.List<WhenTyped>> TYPED = typed();
+
+    private static Map<FunctionId, java.util.List<WhenTyped>> typed() {
+        Map<FunctionId, java.util.List<WhenTyped>> m = new java.util.LinkedHashMap<>(UpstreamTies.TYPED);
+        m.putAll(EmptyCellTexts.TYPED);
+        return java.util.Collections.unmodifiableMap(m);
+    }
+
+    /** Where equal numbers of different types land and which a sort, {@code max}, {@code min}, {@code greatest} and
+     *  {@code least} keep ({@link UpstreamTies}; a sort's since P5, the rest since L4, 2026-12-02), and an empty TDS
+     *  cell's text ({@link EmptyCellTexts}, since L4): legend-pure's PureTable's rows until then. */
+    @Override
+    public Map<FunctionId, java.util.List<WhenTyped>> typedFunctions() {
+        return TYPED;
+    }
+
+    /** None: legend-pure's functions mean the same wherever its code runs. */
+    @Override
+    public Map<FunctionId, FunctionId> outsideFunctions() {
         return Map.of();
     }
 }

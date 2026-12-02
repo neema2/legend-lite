@@ -354,17 +354,20 @@ final class Scalars {
         // times registers ABOVE (collection-product overload needs its own rule).
         // Bit shifts: value casts to BIGINT (bare literals are INT32);
         // pure bounds the shift at 62 — beyond is a LOUD error.
-        for (var shift : Map.of(Pure.AT_MATH_BIT_SHIFT_LEFT, SqlFn.BIT_SHIFT_LEFT,
-                Pure.AT_MATH_BIT_SHIFT_RIGHT, SqlFn.BIT_SHIFT_RIGHT).entrySet()) {
+        for (var shift : Map.of(
+                com.legend.model.FunctionId.all(Pure.AT_MATH_BIT_SHIFT_LEFT, Pure.AT_LEGEND_LITE_BIT_SHIFT_LEFT_AS_THE_DATABASE),
+                SqlFn.BIT_SHIFT_LEFT,
+                com.legend.model.FunctionId.all(Pure.AT_MATH_BIT_SHIFT_RIGHT, Pure.AT_LEGEND_LITE_BIT_SHIFT_RIGHT_AS_THE_DATABASE),
+                SqlFn.BIT_SHIFT_RIGHT).entrySet()) {
             SqlFn fn = shift.getValue();
             for (com.legend.model.FunctionId f : shift.getKey()) {
-                RULES.put(f, (StyledRule) (n, args, styled) -> {
+                RULES.put(f, (n, args) -> {
                     SqlExpr shifted = SqlExpr.Call.of(fn,
                             new SqlExpr.Cast(args.get(0), SqlType.Scalar.BIGINT, SqlExpr.Reason.OPERATOR),
                             args.get(1));
-                    // the product's bound, or the database's own shift where the door's table writes no check for it
-                    // (EditionTable.checks; B7)
-                    if (!styled.edition().checks(com.legend.sql.RaiseKind.SHIFT_OUT_OF_RANGE, n)) {
+                    // the product's bound, or the database's own shift for legend-engine's function, which writes no
+                    // check inside a store query (checked; B7, L4)
+                    if (!checked(n)) {
                         return shifted;
                     }
                     SqlExpr boundError = SqlExpr.Call.of(SqlFn.ERROR,
@@ -404,8 +407,10 @@ final class Scalars {
         }
         family(SqlFn.MOD, Pure.AT_MATH_MOD);
         // rem(a, 0): real pure raises 'Cannot divide 5 by zero'
-        for (com.legend.model.FunctionId f : Pure.AT_MATH_REM) {
-            RULES.put(f, (StyledRule) (n, rawArgs, styled) -> {
+        // (legend-engine's remAsTheDatabase too, which writes no check inside a store query: checked)
+        for (com.legend.model.FunctionId f : com.legend.model.FunctionId.all(Pure.AT_MATH_REM,
+                Pure.AT_LEGEND_LITE_REM_AS_THE_DATABASE)) {
+            RULES.put(f, (n, rawArgs) -> {
                 var args = decimalJoin(rawArgs);
                 if (args.get(1) instanceof SqlExpr.IntLit lit && lit.value() != 0) {
                     // a literal divisor that is not zero: no guard to raise (the Cypher island's x % 2 inside a
@@ -418,7 +423,7 @@ final class Scalars {
                 return guarded(n,
                         SqlExpr.Call.of(SqlFn.EQUAL, args.get(1), new SqlExpr.IntLit(0)),
                         new SqlExpr.RaiseText(com.legend.sql.RaiseKind.DIVIDE_BY_ZERO, List.of(args.get(0))),
-                        new SqlExpr.Call(SqlFn.REM, args), styled);
+                        new SqlExpr.Call(SqlFn.REM, args));
             });
         }
         family(SqlFn.ABS, Pure.AT_MATH_ABS);
@@ -553,7 +558,7 @@ final class Scalars {
         // legend-pure's; until 2026-11-30 it was the database's one-argument trim, spaces alone, so '\ta\n'->trim()
         // answered three characters on every database. SQL's TRIM is sqlTrim, the Postgres and IQ islands' (the space
         // written as the set, since a database's one-argument TRIM strips more on some); legend-engine's door names the
-        // database's own inside a store query (edge.EngineTable, NamedRule.TRIM_AS_GIVEN). ltrim and rtrim are other
+        // database's own inside a store query (its edition's trimOfTheDatabase, L4). ltrim and rtrim are other
         // functions with another set in legend-pure (commons-lang's stripStart and stripEnd) and keep the database's
         // (register S444)
         for (com.legend.model.FunctionId f : Pure.AT_STRING_TRIM) {
@@ -947,12 +952,29 @@ final class Scalars {
         }
         // makeString: the Any[*] joiner. Elements stringify; an empty element
         // is skipped (the user's ruling of 2026-11-10; phase D's D1.3,
-        // 2026-11-15: CELL_TEXT); legend-engine's 'TDSNull' cell is a row
-        // of the compatibility doors' tables (NamedRule.EMPTY_CELL_TEXT_AS_TDS_NULL).
+        // 2026-11-15: CELL_TEXT); legend-engine's 'TDSNull' cell is the
+        // editions' own join (makeStringWritingEmpty, below; L4 of the one-edition program, 2026-12-02).
         for (com.legend.model.FunctionId f : Pure.AT_STRING_MAKE_STRING) {
             RULES.put(f, (StyledRule) (n, args, styled) -> rowCellTexts(n, args) instanceof List<SqlExpr> cells
                     ? rowCellsJoined(cells, args)
                     : makeString(n, args, styled, text -> SqlExpr.Call.of(SqlFn.CELL_TEXT, text)));
+        }
+        // L4 (2026-12-02): an edition's text of a cell that writes its word for an empty cell, the word the call's
+        // last argument (legend-engine's TDSNull, the compatibility edge's rows: edge.EmptyCellTexts): a cell's own
+        // text, a list's elements joined by makeString, a row's cells joined -- every cell written, none skipped
+        for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_CELL_TEXT_WRITING_EMPTY) {
+            RULES.put(f, (n, args) -> SqlExpr.Call.of(SqlFn.COALESCE, args.get(0), args.get(1)));
+        }
+        for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_MAKE_STRING_WRITING_EMPTY) {
+            RULES.put(f, (StyledRule) (n, args, styled) -> {
+                SqlExpr word = args.get(args.size() - 1);
+                List<SqlExpr> own = args.subList(0, args.size() - 1);
+                java.util.function.UnaryOperator<SqlExpr> cell = t -> SqlExpr.Call.of(SqlFn.COALESCE, t, word);
+                return rowCellTexts(n, own) instanceof List<SqlExpr> cells
+                        ? ValueCollections.rowCellsInterleaved(cells.stream().map(cell).toList(),
+                                own.subList(1, own.size()))
+                        : makeString(n, own, styled, cell);
+            });
         }
         // joinStrings over a LIST value: (list), (list, sep), or
         // (list, prefix, sep, suffix).
@@ -1319,6 +1341,64 @@ final class Scalars {
         for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_SUBSTRING_OF_THE_DATABASE) {
             RULES.put(f, (n, args) -> new SqlExpr.Call(SqlFn.SUBSTRING_AS_GIVEN, args));
         }
+        // L4 (2026-12-02): THE DATABASE'S OWN FUNCTIONS the planner settles legend-engine's "as the database" functions
+        // into on the databases its rows name (compiler.spec.edition.OfTheDatabase; edge.EngineTable's rows, by the
+        // rule each named, until then). Each is named by what it writes, never by who wants it
+        // the database's SUBSTRING over start + 1 and end - start: substr as legend-engine's processSubstr writes it
+        for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_SUBSTR_OF_THE_DATABASE) {
+            RULES.put(f, (n, args) -> substrAsGiven(args));
+        }
+        // the database's position of a text in another, from 1
+        for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_POSITION_OF_THE_DATABASE) {
+            RULES.put(f, (n, args) -> new SqlExpr.Call(SqlFn.STRPOS, args));
+        }
+        // the database's own ROUND (a half away from zero on most)
+        for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_ROUND_OF_THE_DATABASE) {
+            RULES.put(f, DecimalKindRules::roundAsGiven);
+        }
+        // the database's own date difference for every unit
+        for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_DATE_DIFF_OF_THE_DATABASE) {
+            RULES.put(f, Scalars::dateDiffAsGiven);
+        }
+        // a text that is a plain decimal number's in full
+        for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_TEXT_IS_PLAIN_DECIMAL) {
+            RULES.put(f, (n, args) -> SqlExpr.Call.of(SqlFn.REGEXP_FULL_MATCH, args.get(0),
+                    new SqlExpr.StringLit(PLAIN_DECIMAL)));
+        }
+        // a text with no cased letter: its lower case is its upper case
+        for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_TEXT_HAS_NO_CASED_LETTER) {
+            RULES.put(f, (n, args) -> SqlExpr.Call.of(SqlFn.EQUAL, SqlExpr.Call.of(SqlFn.LOWER, args.get(0)),
+                    SqlExpr.Call.of(SqlFn.UPPER, args.get(0))));
+        }
+        // the database's own split_part, over the index plus one
+        for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_SPLIT_PART_OF_THE_DATABASE) {
+            RULES.put(f, (n, args) -> SqlExpr.Call.of(SqlFn.SPLIT_PART, args.get(0), args.get(1),
+                    SqlExpr.Call.of(SqlFn.PLUS, args.get(2), new SqlExpr.IntLit(1))));
+        }
+        // the database's own DECIMAL with no precision written
+        for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_BARE_DECIMAL_OF_THE_DATABASE) {
+            RULES.put(f, (n, args) -> new SqlExpr.Call(SqlFn.DECIMAL_RAW, args));
+        }
+        // the database's own casts of a text, its refusal the database's own conversion error
+        for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_INTEGER_CAST_OF_THE_DATABASE) {
+            RULES.put(f, (n, args) -> new SqlExpr.Call(SqlFn.CAST_INT, args));
+        }
+        for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_FLOAT_CAST_OF_THE_DATABASE) {
+            RULES.put(f, (n, args) -> new SqlExpr.Call(SqlFn.CAST_FLOAT, args));
+        }
+        // L4 (2026-12-02): a Float's and a DateTime's text as the database's own cast to text writes it (the planner
+        // settles legend-engine's "as the database" text per database: OfTheDatabase); a Float literal written as the
+        // exact numeric of its shortest digits, read as a double first where the database's own literal is one
+        for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_FLOAT_TEXT_OF_THE_DATABASE) {
+            RULES.put(f, (n, args) -> floatTextByCast(args.get(0), false));
+        }
+        for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_FLOAT_TEXT_OF_THE_DATABASES_DOUBLE) {
+            RULES.put(f, (n, args) -> floatTextByCast(args.get(0), true));
+        }
+        for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_DATE_TIME_TEXT_OF_THE_DATABASE) {
+            RULES.put(f, (n, args) -> new SqlExpr.Cast(args.get(0), com.legend.sql.SqlType.Scalar.VARCHAR,
+                    SqlExpr.Reason.DATABASE_TEXT));
+        }
         for (com.legend.model.FunctionId f : com.legend.model.FunctionId.all(Pure.AT_STRING_INDEX_OF, Pure.AT_COLLECTION_INDEX_OF)) {
             RULES.put(f, EqMember::indexOf);
         }
@@ -1630,14 +1710,15 @@ final class Scalars {
         ListRules.register(RULES);
         // DOMAIN guards RAISED IN SQL with real pure's messages (error()
         // runs in the database — literal AND runtime values alike).
-        for (com.legend.model.FunctionId f : Pure.AT_MATH_SQRT) {
-            RULES.put(f, (StyledRule) (n, args, styled) -> {
+        for (com.legend.model.FunctionId f : com.legend.model.FunctionId.all(Pure.AT_MATH_SQRT,
+                Pure.AT_LEGEND_LITE_SQRT_AS_THE_DATABASE)) {
+            RULES.put(f, (n, args) -> {
                 SqlExpr x = new SqlExpr.Cast(args.get(0), SqlType.Scalar.DOUBLE, SqlExpr.Reason.OPERATOR);
                 return guarded(n,
                         SqlExpr.Call.of(SqlFn.LESS, x, new SqlExpr.IntLit(0)),
                         // the value, the edge's sentence's operand, printed there as Pure prints a Float (D1.1)
                         new SqlExpr.RaiseText(com.legend.sql.RaiseKind.SQRT_OF_NEGATIVE, List.of(args.get(0))),
-                        SqlExpr.Call.of(SqlFn.SQRT, args.get(0)), styled);
+                        SqlExpr.Call.of(SqlFn.SQRT, args.get(0)));
             });
         }
         // acos and asin outside [-1, 1] RAISE, as legend-pure does ("Unable to compute acos of 2.0"; the user's ruling
@@ -1647,12 +1728,14 @@ final class Scalars {
         // 'acos(%s)') keeps the function alone, whose dialect arm answers NaN as legend-engine's H2 does, or refuses
         // where the database holds none (register S138); outside a store query its own Java raises as Pure does, and
         // the check is written (the planner's stamp).
-        for (var trig : List.of(Map.entry(Pure.AT_MATH_ACOS, SqlFn.ACOS), Map.entry(Pure.AT_MATH_ASIN, SqlFn.ASIN))) {
+        for (var trig : List.of(
+                Map.entry(com.legend.model.FunctionId.all(Pure.AT_MATH_ACOS, Pure.AT_LEGEND_LITE_ACOS_AS_THE_DATABASE), SqlFn.ACOS),
+                Map.entry(com.legend.model.FunctionId.all(Pure.AT_MATH_ASIN, Pure.AT_LEGEND_LITE_ASIN_AS_THE_DATABASE), SqlFn.ASIN))) {
             SqlFn fn = trig.getValue();
             SqlFn inDomain = fn == SqlFn.ACOS ? SqlFn.ACOS_IN_DOMAIN : SqlFn.ASIN_IN_DOMAIN;
             String label = fn == SqlFn.ACOS ? "acos" : "asin";
             for (com.legend.model.FunctionId f : trig.getKey()) {
-                RULES.put(f, (StyledRule) (n, args, styled) -> {
+                RULES.put(f, (n, args) -> {
                     // the argument as it is: abs and the comparison with 1 read an Integer, a Decimal and a Float alike,
                     // so no cast is written (the local gate's cast census, 2026-11-26: a cast to DOUBLE here was eight
                     // more operator casts on every database, for the same answer)
@@ -1661,7 +1744,7 @@ final class Scalars {
                             List.of(new SqlExpr.StringLit(label), args.get(0)));
                     // checked, the function alone (its argument is within the domain); plain, the function with its
                     // dialect's own answer outside the domain
-                    return styled.edition().checks(words.kind(), n)
+                    return checked(n)
                             ? guarded(SqlExpr.Call.of(SqlFn.GREATER, SqlExpr.Call.of(SqlFn.ABS, x),
                                     new SqlExpr.IntLit(1)), words, SqlExpr.Call.of(inDomain, args.get(0)))
                             : SqlExpr.Call.of(fn, args.get(0));
@@ -2071,7 +2154,13 @@ final class Scalars {
         // settles each into a plain function before the lowering (compiler.spec.edition.OfTheDatabase), so one that
         // reaches here unsettled is a planner bug, refused by name (no fallback: AGENTS.md invariant 4)
         for (com.legend.model.FunctionId f : com.legend.model.FunctionId.all(Pure.AT_LEGEND_LITE_SUBSTRING_AS_THE_DATABASE,
-                Pure.AT_LEGEND_LITE_TRIM_AS_THE_DATABASE)) {
+                Pure.AT_LEGEND_LITE_TRIM_AS_THE_DATABASE, Pure.AT_LEGEND_LITE_SUBSTR_AS_THE_DATABASE,
+                Pure.AT_LEGEND_LITE_INDEX_OF_AS_THE_DATABASE, Pure.AT_LEGEND_LITE_ROUND_AS_THE_DATABASE,
+                Pure.AT_LEGEND_LITE_DATE_DIFF_AS_THE_DATABASE, Pure.AT_LEGEND_LITE_IS_NUMERIC_AS_THE_DATABASE,
+                Pure.AT_LEGEND_LITE_SPLIT_PART_AS_THE_DATABASE, Pure.AT_LEGEND_LITE_TO_DECIMAL_AS_THE_DATABASE,
+                Pure.AT_LEGEND_LITE_PARSE_INTEGER_AS_THE_DATABASE, Pure.AT_LEGEND_LITE_PARSE_FLOAT_AS_THE_DATABASE,
+                Pure.AT_LEGEND_LITE_FLOAT_TEXT_AS_THE_DATABASE, Pure.AT_LEGEND_LITE_DATE_TIME_TEXT_AS_THE_DATABASE,
+                Pure.AT_LEGEND_LITE_TO_ONE_OF_EMPTY_AS_THE_DATABASE)) {
             RULES.put(f, (n, args) -> {
                 throw new IllegalStateException(n.callee().qualifiedName() + " reached the lowering unsettled: the"
                         + " planner settles it for the statement's database (compiler.spec.edition.OfTheDatabase)");
@@ -2163,12 +2252,13 @@ final class Scalars {
         // of summer time; Postgres's timezone(zone, t) is AT TIME ZONE, the same pair)
         // an integer quotient cut toward zero: the database's integer division (every dialect's INT_DIVIDE
         // truncates; 2026-10-17, the IQ island's scale)
-        for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_QUOTIENT) {
+        for (com.legend.model.FunctionId f : com.legend.model.FunctionId.all(Pure.AT_LEGEND_LITE_QUOTIENT,
+                Pure.AT_LEGEND_LITE_QUOTIENT_AS_THE_DATABASE)) {
             // a zero divisor raises as rem's does (DIVIDE_BY_ZERO, the dividend its operand): DuckDB's // gives NULL
-            RULES.put(f, (StyledRule) (n, args, styled) -> guarded(n,
+            RULES.put(f, (n, args) -> guarded(n,
                     SqlExpr.Call.of(SqlFn.EQUAL, args.get(1), new SqlExpr.IntLit(0)),
                     new SqlExpr.RaiseText(com.legend.sql.RaiseKind.DIVIDE_BY_ZERO, List.of(args.get(0))),
-                    SqlExpr.Call.of(SqlFn.INT_DIVIDE, args.get(0), args.get(1)), styled));
+                    SqlExpr.Call.of(SqlFn.INT_DIVIDE, args.get(0), args.get(1))));
         }
         for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_INSTANT_IN) {
             RULES.put(f, (n, args) -> new SqlExpr.Call(SqlFn.TIMEZONE, List.of(new SqlExpr.StringLit("UTC"),
@@ -2180,7 +2270,7 @@ final class Scalars {
         }
         for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_IS_NUMERIC) {
             // a real numeric check, the same on every database (census J20, the user's ruling of 2026-11-17);
-            // legend-engine's own form per database is a row of its door's table since 2026-11-26 (EngineTable)
+            // legend-engine's own form per database is its edition's isNumericAsTheDatabase (L4; its table's row from 2026-11-26)
             RULES.put(f, (n, args) -> SqlExpr.Call.of(SqlFn.IS_NUMERIC, args.get(0)));
         }
         // convertTimeZone(dt, tz, fmt): the input is UTC, printed in the
@@ -2305,9 +2395,9 @@ final class Scalars {
     }
 
     /** {@code makeString}'s join, {@code cell} writing the text of an element that may be an empty CELL: the
-     *  product's {@link SqlFn#CELL_TEXT}, which its join skips, or a door's rule's
-     *  ({@link NamedRule#EMPTY_CELL_TEXT_AS_TDS_NULL}). The honest {@code [0..1]} source and a mixed list's elements
-     *  are written the same under either. */
+     *  product's {@link SqlFn#CELL_TEXT}, which its join skips, or an edition's word where the cell is empty
+     *  ({@code makeStringWritingEmpty}). The honest {@code [0..1]} source and a mixed list's elements are written the
+     *  same under either. */
     private static SqlExpr makeString(TypedNativeCall n, List<SqlExpr> args, Styled styled,
             java.util.function.UnaryOperator<SqlExpr> cell) {
         SqlExpr sep = args.size() == 2 ? args.get(1)
@@ -2354,31 +2444,6 @@ final class Scalars {
         return joined;
     }
 
-    /** {@link NamedRule#EMPTY_CELL_TEXT_AS_TDS_NULL} and any rule like it: the call written with each cell's text
-     *  through {@code cell}. A cell's own text ({@code cellText}) is {@code cell} of it; {@code makeString}'s join
-     *  writes each element's so ({@link #makeString}); a row's cells joined are the Lowerer's
-     *  ({@code Lowerer.rowCellsJoined}), and any other call is refused by name. */
-    static SqlExpr cellTextsWith(TypedNativeCall n, List<SqlExpr> args, Styled styled,
-            java.util.function.UnaryOperator<SqlExpr> cell) {
-        com.legend.model.FunctionId id = n.callee().id();
-        if (Pure.AT_LEGEND_LITE_CELL_TEXT.contains(id)) {
-            return cell.apply(args.get(0));
-        }
-        // a row's cells joined (makeString or joinStrings over $r.values): each cell's text written by the rule, the
-        // separator between them
-        if (rowCellTexts(n, args) instanceof List<SqlExpr> cells) {
-            return ValueCollections.rowCellsInterleaved(cells.stream().map(cell).toList(),
-                    args.subList(1, args.size()));
-        }
-        if (Pure.AT_STRING_MAKE_STRING.contains(id)) {
-            return makeString(n, args, styled, cell);
-        }
-        // any other call reads no cell's text the rule knows how to write, and is refused by name (invariant 4; the
-        // audit of 2026-11-30, finding 10)
-        throw new IllegalStateException("a door's empty-cell rule is named for " + n.callee().qualifiedName()
-                + ", whose cells it does not write here");
-    }
-
     /** A ROW'S CELLS JOINED: the cells' texts where {@code n} joins the cells of {@code $r.values} (a collection the
      *  type-checker marks, {@code TypedCollection.rowCells}), which the Lowerer lowers each by its own type and hands
      *  here as the call's first argument ({@code Lowerer.rowCellsJoined}); null for any other call. */
@@ -2395,36 +2460,16 @@ final class Scalars {
                 .map(text -> (SqlExpr) SqlExpr.Call.of(SqlFn.CELL_TEXT, text)).toList(), args.subList(1, args.size()));
     }
 
-    /**
-     * THE LOWERING'S ONE QUESTION TO THE DOOR ABOUT A CALL (the edition program's step 5: "the lowering's side is one
-     * lookup"): the rule the door's table names for {@code call}, or null where it names none and the call is lowered
-     * by the product's own rule. One piece of code, asked where a call's rule is picked: {@link #lower}, for every
-     * scalar native.
-     *
-     * <p>A ROW REPLACES THE CALL'S OWN RULE. No row names a comparison (step 6B's slice 7, 2026-11-28): a door's
-     * comparison is a function of its own with its own rule ({@link AsWritten}),
-     * which the type-checker calls; what the table still names is no comparison (a substring, a rounding, a cast, a
-     * sort's ties, the extremes).
-     */
-    static @com.legend.base.Nullable NamedRule doorsRule(TypedNativeCall call, Set<Feature> features, Styled styled) {
-        return styled.edition().lowersAs(call, features);
-    }
-
     /** The lowering for {@code call}'s resolved overload under the query's
      *  feature flags (a flagged rule, {@link FeatureRules}, wins over the
      *  plain one for its key); loud error when unregistered. */
     static SqlExpr lower(TypedNativeCall call, List<SqlExpr> loweredArgs, Set<Feature> features,
             com.legend.platform.ImplementationTable implementations, Styled styled) {
         com.legend.model.FunctionId key = call.callee().id();
-        // the edition's table (EditionTable): a door's row names another rule of the product's that lowers this call
-        // (NamedRule), by the call's stamp; the product's table has no row
-        NamedRule named = doorsRule(call, features, styled);
-        if (named != null) {
-            com.legend.builtin.DecisionProbe.pick(call.callee().definition(), "SCALAR");
-            return NamedRules.lower(named, call, loweredArgs, styled);
-        }
+        // (an edition's table named another rule for a call here until L4 of the one-edition program, 2026-12-02:
+        // every such row is a function of the core's now, which the type-checker writes, with its own rule)
         // the product's own comparison of numbers whose types only their columns give: two families are refused
-        // here, where the columns are known (a door's row names its own rule for these calls, above)
+        // here, where the columns are known (an edition's comparison is a function of its own, with its own rule)
         HeldKinds.refuseAcrossKinds(call, loweredArgs);
         Rule rule = FeatureRules.select(key, features);
         if (rule != null) {
@@ -2751,28 +2796,49 @@ final class Scalars {
             cond = SqlExpr.Call.of(SqlFn.OR, cond, out.get(i));
         }
         return guarded(n, cond, new SqlExpr.RaiseText(com.legend.sql.RaiseKind.SUBSTRING_OUT_OF_RANGE,
-                List.of(start, end, length)), value, styled);
+                List.of(start, end, length)), value);
     }
 
-    /** {@link #guarded(SqlExpr, SqlExpr.RaiseText, SqlExpr)} where the door's table writes the check
-     *  ({@link EditionTable#checks}; the edition program's step 3, 2026-11-26: until then the two-form
-     *  {@code LoweringForms.raise}, which knew the kind and not the call): a check the audience does not write is the
+    /** {@link #guarded(SqlExpr, SqlExpr.RaiseText, SqlExpr)} where {@code n}'s function writes the check
+     *  ({@link #checked}; the edition program's step 3, 2026-11-26, then L4 of the one-edition program, 2026-12-02:
+     *  until then the door's table, asked by the kind and the call's stamp): a check the function does not write is the
      *  operation alone, the database's own error passing through. {@code n}: the call the check belongs to. */
-    static SqlExpr guarded(TypedNativeCall n, SqlExpr cond, SqlExpr.RaiseText msg, SqlExpr value, Styled styled) {
-        // SPIKE 2 (2026-12-01): legend-engine's own function, which the type-checker chose in the engine edition, writes
-        // no check where it runs inside a store query (the database's own answer), and Pure's outside one: read from
-        // the function and the planner's mark, never from who is asking
-        // P1 (2026-12-02): a division as the database writes no check: where it runs outside a store query the planner
-        // has made it Pure's divide already (OutsideAStoreQuery)
-        if (n != null && ENGINES_UNCHECKED_INSIDE.contains(n.callee().id())) {
-            return value;
-        }
-        return styled.edition().checks(msg.kind(), n) ? guarded(cond, msg, value) : value;
+    static SqlExpr guarded(TypedNativeCall n, SqlExpr cond, SqlExpr.RaiseText msg, SqlExpr value) {
+        return checked(n) ? guarded(cond, msg, value) : value;
     }
 
-    /** SPIKE 2: legend-engine's own functions whose checks are the database's inside a store query. */
+    /** Whether {@code n} writes Pure's check: every function's call but one of legend-engine's own that write none,
+     *  the database's own answer (SPIKE 2, 2026-12-01; P1 and L4 of the one-edition program, 2026-12-02: legend-engine's
+     *  SQL writes no check for its census class A). The type-checker chose such a function in the engine edition, and
+     *  where its call runs outside a store query the planner has made it Pure's own already (OutsideAStoreQuery): read
+     *  from the function, never from who is asking. */
+    static boolean checked(com.legend.compiler.spec.typed.@com.legend.base.Nullable TypedNativeCall n) {
+        return n == null || !ENGINES_UNCHECKED_INSIDE.contains(n.callee().id());
+    }
+
+    /** legend-engine's own functions whose checks are the database's inside a store query. */
     private static final java.util.Set<com.legend.model.FunctionId> ENGINES_UNCHECKED_INSIDE =
-            java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(Pure.AT_LEGEND_LITE_DIVIDE_AS_THE_DATABASE));
+            java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(com.legend.model.FunctionId.all(
+                    Pure.AT_LEGEND_LITE_DIVIDE_AS_THE_DATABASE, Pure.AT_LEGEND_LITE_REM_AS_THE_DATABASE,
+                    Pure.AT_LEGEND_LITE_QUOTIENT_AS_THE_DATABASE, Pure.AT_LEGEND_LITE_SQRT_AS_THE_DATABASE,
+                    Pure.AT_LEGEND_LITE_ASIN_AS_THE_DATABASE, Pure.AT_LEGEND_LITE_ACOS_AS_THE_DATABASE,
+                    Pure.AT_LEGEND_LITE_BIT_SHIFT_LEFT_AS_THE_DATABASE, Pure.AT_LEGEND_LITE_BIT_SHIFT_RIGHT_AS_THE_DATABASE,
+                    Pure.AT_LEGEND_LITE_RANGE_AS_THE_DATABASE, Pure.AT_LEGEND_LITE_TO_ONE_AS_THE_DATABASE)));
+
+    /** A plain decimal number's text, the pattern the database's own {@code isNumeric} of legend-engine's matches in
+     *  full ({@code textIsPlainDecimal}; moved from the deleted NamedRules, L4, 2026-12-02). */
+    private static final String PLAIN_DECIMAL = "[-]?[0-9]+([.][0-9]+)?";
+
+    /** SUBSTRING_AS_GIVEN over {@code start + 1} and {@code end - start}: the positions are SQL arithmetic the
+     *  database computes, a literal index included (no fold here), and no pass rewrites the call. */
+    static SqlExpr substrAsGiven(List<SqlExpr> args) {
+        SqlExpr start1 = SqlExpr.Call.of(SqlFn.PLUS, args.get(1), new SqlExpr.IntLit(1));
+        if (args.size() == 2) {
+            return new SqlExpr.Call(SqlFn.SUBSTRING_AS_GIVEN, List.of(args.get(0), start1));
+        }
+        return new SqlExpr.Call(SqlFn.SUBSTRING_AS_GIVEN, List.of(args.get(0), start1,
+                SqlExpr.Call.of(SqlFn.MINUS, args.get(2), args.get(1))));
+    }
 
     /** {@code CASE WHEN cond THEN error(msg) ELSE value END} — a DATABASE-raised guard. */
     static SqlExpr guarded(SqlExpr cond, SqlExpr.RaiseText msg, SqlExpr value) {
@@ -3022,8 +3088,8 @@ final class Scalars {
         }
     }
 
-    /** {@code dateDiff} as the database's own function counts it (an edition's table's rule,
-     *  {@link NamedRule#DATE_DIFF_AS_GIVEN}): the plain {@code DATE_DIFF} for every unit, with none of
+    /** {@code dateDiff} as the database's own function counts it (legend-engine's
+     *  {@code dateDiffOfTheDatabase}, L4): the plain {@code DATE_DIFF} for every unit, with none of
      *  {@link #dateDiffExpr}'s forms for weeks, hours, minutes and seconds. Nanoseconds, which no database's function
      *  counts, keep the product's rule. */
     static SqlExpr dateDiffAsGiven(TypedNativeCall n, List<SqlExpr> args) {
@@ -3727,6 +3793,35 @@ final class Scalars {
         return new com.legend.error.NotImplementedException("hasSameElements over values of the row or element it stands"
                 + " in: it compares two whole sides (lists or tables computed apart from that row) -- compute the two"
                 + " sides with let, outside the lambda, then compare them");
+    }
+
+    /** The database's own cast of {@code x} to text. A finite Float literal is written as the exact numeric of its
+     *  shortest digits ({@link #shortestDigits}), read as a double first where {@code asDouble}; any other operand is
+     *  cast as it is held (moved here 2026-11-26 from the compatibility edge's SQL pass, {@code edge.PurePrintForms},
+     *  which wrote this for every Float text of an edge plan: the edition program's step 8; from NamedRules into the
+     *  rule of legend-engine's own text functions by L4 of the one-edition program, 2026-12-02). */
+    static SqlExpr floatTextByCast(SqlExpr x, boolean asDouble) {
+        SqlExpr operand = x;
+        if (x instanceof SqlExpr.FloatLit f && Double.isFinite(f.value())) {
+            SqlExpr digits = new SqlExpr.DecimalLit(shortestDigits(f.value()));
+            operand = asDouble ? new SqlExpr.Cast(digits, com.legend.sql.SqlType.Scalar.DOUBLE, SqlExpr.Reason.DECLARED)
+                    : digits;
+        }
+        return new SqlExpr.Cast(operand, com.legend.sql.SqlType.Scalar.VARCHAR, SqlExpr.Reason.DATABASE_TEXT);
+    }
+
+    /** A finite double's shortest digits that read back as the same double ({@code Double.toString}'s), as an exact
+     *  numeric laid out plain: a point always, no exponent, no zero that is no digit of the value ({@code 1.5},
+     *  {@code 134210000.0}, {@code 0.0001}, {@code 0.000000013421}). A fact of the program's literal, not of a row.
+     *  The same text lite's writers carry a Float as ({@code result.CellText.carriedFloat}, which this library does
+     *  not reach; {@code FloatTextOfTheDatabaseTest} holds the two equal). */
+    static java.math.BigDecimal shortestDigits(double d) {
+        String shortest = Double.toString(d);
+        if (shortest.indexOf('E') < 0) {
+            return new java.math.BigDecimal(shortest);
+        }
+        String plain = new java.math.BigDecimal(shortest).stripTrailingZeros().toPlainString();
+        return new java.math.BigDecimal(plain.contains(".") ? plain : plain + ".0");
     }
 
     /** The rule registered for the function {@code id}. */

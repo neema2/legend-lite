@@ -138,7 +138,8 @@ COMPAT_GUARD_SRCS = [
     "src/test/java/com/legend/SystemTerminalRowsFrozenTest.java",
     "src/test/java/com/legend/SystemTestLaneOrderGuardrailTest.java",
     "src/test/java/com/legend/SystemWriterCarriageGuardTest.java",
-    "src/test/java/com/legend/compiler/spec/typed/SystemNativeCallStampGuardTest.java",
+    # (SystemNativeCallStampGuardTest and core's NativeCallStampGuardTest: gone 2026-12-02 with their subject, the
+    # one-edition program's L4, census C19 -- TypedNativeCall's outside-any-store stamp deleted, nothing to keep)
     # the core's guards whose subject is the test runner's or compatibility's code alone, moved whole (step 9's S6,
     # count 8, 2026-11-30): the host judge's callers, the referee's and appeals' reachers, and the one-equality ledger
     # (one exact number over the product's and the test checker's comparison code, the user's: split, it would be two)

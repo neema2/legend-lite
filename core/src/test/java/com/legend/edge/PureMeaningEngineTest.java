@@ -562,4 +562,23 @@ class PureMeaningEngineTest {
         // 'abcdef', 'xoxo', 'abc', 'ab': the database's 1-based position, 0 on a miss
         assertTrue(a.json().contains("{\"values\": [0]},{\"values\": [2]},{\"values\": [0]},{\"values\": [0]}"), a.json());
     }
+
+    /** AN ENUMERATION'S VALUE AGAINST THE STRING OF ITS NAME, outside any store query: legend-engine 4.145.0's answer is
+     *  false, with or without the casts to Any, in either order (asked of the engine runner 2026-12-02 through its
+     *  PlanGenerator and PlanExecutor, the equality probe {@code docs/result-boundary-homework/probes/EqualityProbe
+     *  .java.txt}: legend-engine runs such a lambda in its compiled Pure, whose {@code equal} compares an enumeration's
+     *  value by identity, {@code CompiledSupport.equal}). The door's answer is legend-engine's (the plan of record's item
+     *  22 (6), the user: "make sure engine is faithful to engine upstream"). */
+    @Test
+    void anEnumerationAgainstItsNameOutsideAStore_legendEnginesAnswer() {
+        String model = MODEL + "###Pure\nEnum t::Color { RED, GREEN }\n";
+        for (String lambda : java.util.List.of("|t::Color.RED == 'RED'", "|'RED' == t::Color.RED",
+                "|t::Color.RED->cast(@Any) == 'RED'->cast(@Any)",
+                "|[t::Color.RED->cast(@Any), 'GREEN']->contains('RED'->cast(@Any))")) {
+            LiteV1Api.Answer a = PureV1Routes.route("/api/pure/v1/execution/execute", null, body(model, lambda), EDGE,
+                    LiteV1Api.Models.COMPILED);
+            assertEquals(200, a.status(), lambda + ": " + a.json());
+            assertTrue(a.json().contains("false") && !a.json().contains("true"), lambda + ": " + a.json());
+        }
+    }
 }

@@ -225,7 +225,7 @@ final class FromChecker {
             case com.legend.compiler.spec.typed.TypedNativeCall nc
                     when !nc.args().isEmpty()
                     && (ResultEnvelopeSplice.AT_FQN.equals(nc.callee().qualifiedName())
-                        || ResultEnvelopeSplice.TO_ONE_FQN.equals(nc.callee().qualifiedName())
+                        || ResultEnvelopeSplice.TO_ONE_FQN.equals(com.legend.builtin.WrittenAs.qualifiedName(nc.callee().id(), nc.callee().qualifiedName()))
                         || ResultEnvelopeSplice.FIRST_FQN.equals(nc.callee().qualifiedName())) -> {
                 TypedSpec coll = instanceOf(t, env, nc.args().get(0));
                 if (coll instanceof com.legend.compiler.spec.typed.TypedCollection tc2) {

@@ -121,7 +121,9 @@ final class TdsDesugars {
         }
         InferenceKernel.Resolution r = t.kernel().resolveOverload(fns,
                 args.stream().map(TypedSpec::info).toList());
-        return new com.legend.compiler.spec.typed.TypedNativeCall(r.chosen(), args, r.output());
+        // the call as its edition means it, as every call the type-checker types (L4, 2026-12-02: a cell's text is
+        // legend-pure's and legend-engine's own function at their editions)
+        return t.doorsOwn(new com.legend.compiler.spec.typed.TypedNativeCall(r.chosen(), args, r.output()));
     }
 
     @com.legend.base.Nullable TypedSpec tdsGetterDesugars(AppliedFunction af, Env env) {
@@ -736,7 +738,7 @@ final class TdsDesugars {
                 throw new IllegalStateException("collection sort resolved to " + sorted.getClass().getSimpleName());
             }
             return new com.legend.compiler.spec.typed.TypedNativeCall(sc.callee(), sc.args(),
-                    new ExprType(lub, Multiplicity.Bounded.ZERO_MANY), sc.pos(), sc.outsideStore());
+                    new ExprType(lub, Multiplicity.Bounded.ZERO_MANY), sc.pos());
         }
         if (!isAt && !isSort && pick instanceof com.legend.compiler.spec.typed.TypedPropertyAccess whole
                 && whole.property().equals(com.legend.compiler.element.type.PlatformTypes.ROWS_MARKER)
@@ -755,7 +757,7 @@ final class TdsDesugars {
         }
         if (!(Type.schemaView(pick.info().type()) instanceof Type.RelationType prt)
                 || !(pick instanceof TypedNativeCall pc)
-                || !ROW_PICK_FQNS.contains(pc.callee().qualifiedName())) {
+                || !ROcom.legend.builtin.WrittenAsPICK_FQNS.contains(com.legend.builtin.WrittenAs.qualifiedName(pc.callee().id(), pc.callee().qualifiedName()))) {
             return null;
         }
         if (isSort) {

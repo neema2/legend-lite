@@ -27,10 +27,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * WHERE LEGEND-ENGINE'S TABLE LANDS (the edition program's step 2, 2026-11-25;
  * docs/records/edition-plan-to-finish-stage-b-2026-11-25.md sections 2.2 and 2.3). At legend-engine's door a call means
  * the database's own function where legend-engine sends it to the database, and legend-pure's where legend-engine's
- * own Java runs it. The lowering's table ({@link EngineTable}) holds the rows; the planner's stamp
- * ({@code TypedNativeCall.outsideStore}) says which code is outside any store query. Each case here plans a query in the
- * door's style and reads its SQL against the same query planned in the door's style with the product's table in
- * legend-engine's place: the same statement means no row applied (Pure's meaning), another means one did.
+ * own Java runs it. Since the one-edition program's L4 (2026-12-02) the type-checker writes each such call as
+ * legend-engine's own function ({@link EngineEditionRows}), the planner works out which code is outside any store query
+ * and gives it Pure's own function there ({@code compiler.spec.edition.OutsideAStoreQuery}), and settles what is left
+ * for the statement's database ({@code OfTheDatabase}); until then the lowering's table ({@code EngineTable}) held the
+ * rows and a stamp on each call ({@code TypedNativeCall.outsideStore}) said where it was. Each case here plans a query
+ * in the door's style and reads its SQL against the same query typed in the product's edition and planned in the door's
+ * style: the same statement means no row applied (Pure's meaning), another means one did.
  *
  * <p>The cases are the ones the door's rewrite of the typed query was held to until this step (A3's tests,
  * PureMeaningCheckTest and PureMeaningRewriteTest, deleted with it): while both stood, the table and the rewrite were
@@ -510,20 +513,9 @@ class EngineTablePlacementTest {
         }
     }
 
-    /** The door's edition answers no row itself: the planner makes the table of a statement's database from it. */
-    @Test
-    void theTableIsMadeForItsStatementsDatabase() {
-        com.legend.compiler.spec.typed.TypedNativeCall[] call = new com.legend.compiler.spec.typed.TypedNativeCall[1];
-        find(Compiler.query(MODELLED, PLANTED).body(), call);
-        // the database the model's connection declares (read, never named here: the dialect owners name databases)
-        DatabaseType declared = MODELLED.findConnection("t::Conn").orElseThrow().databaseType();
-        assertThrows(IllegalStateException.class, () -> EngineTable.DOOR.lowersAs(call[0], java.util.Set.of()));
-        // legend-engine's substring is no row of the table since the one-edition proof's P2 (2026-12-02): the
-        // type-checker writes it as its own function and the planner settles it for the statement's database
-        // (compiler.spec.edition.OfTheDatabase, its refusal on a database not yet checked: the test above)
-        assertEquals(null, EngineTable.DOOR.table(declared).lowersAs(call[0], java.util.Set.of()));
-        assertEquals(null, EngineTable.DOOR.table(null).lowersAs(call[0], java.util.Set.of()));
-    }
+    // (theTableIsMadeForItsStatementsDatabase, since 2026-11-26: gone 2026-12-02 with its subject, the one-edition
+    // program's L4 -- the door's table, made per database, is deleted; a function whose answer depends on the database
+    // is settled for the statement's by OfTheDatabase, its refusal held by the test above)
 
     /** A function whose body does not type is no concern of a query that does not call it (the door's rewrite read
      *  every function a query could reach, and reported one it could not type; the lowering meets only what the query
@@ -537,39 +529,32 @@ class EngineTablePlacementTest {
         assertEquals(engines(PLANTED), engines(c, PLANTED, "t::RT"));
     }
 
-    private static void find(List<com.legend.compiler.spec.typed.TypedSpec> nodes,
-            com.legend.compiler.spec.typed.TypedNativeCall[] out) {
-        for (com.legend.compiler.spec.typed.TypedSpec n : nodes) {
-            if (out[0] == null && n instanceof com.legend.compiler.spec.typed.TypedNativeCall c
-                    && com.legend.builtin.Pure.AT_STRING_SUBSTRING.contains(c.callee().id())) {
-                out[0] = c;
-            }
-            find(n.children(), out);
-        }
-    }
-
-    /** NO DOOR'S TABLE NAMES A RULE FOR A FUNCTION LITE'S COLUMN-TYPE REFUSAL READS (moved from compatibility's
-     *  {@code UpstreamTiesTest} by step 9's S11, 2026-11-30, the user: "yes fix the real tests and add guard" -- the
-     *  doors' table {@link UpstreamTies} is the edge's own, package-private, and a test of compatibility's read it by
-     *  sharing the edge's package; the edge's own tests read it here). The refusal's functions are the lowering's private
-     *  {@code HeldKinds.READ}, read by reflection as that test reads them: a rule named for one of them would be taken in
-     *  place of the door's own function, and the product's refusal would then run for legend-pure's and legend-engine's
-     *  code. */
+    /** NO EDITION'S ROWS MAP A FUNCTION LITE'S COLUMN-TYPE REFUSAL READS (moved from compatibility's
+     *  {@code UpstreamTiesTest} by step 9's S11, 2026-11-30, the user: "yes fix the real tests and add guard"; the doors'
+     *  tables it read went 2026-12-02, the one-edition program's L4, and it reads the editions' rows in their place). The
+     *  refusal's functions are the lowering's private {@code HeldKinds.READ}, read by reflection: a row mapping one of
+     *  them -- the function as written, or the door's comparison it stands for -- would put another function in the
+     *  place of the door's own, and the product's refusal would then run for legend-pure's and legend-engine's code, or
+     *  be skipped for it. */
     @Test
-    void noDoorsTableNamesARuleForAFunctionTheProductsRefusalReads() throws Exception {
+    void noEditionsRowsMapAFunctionTheProductsRefusalReads() throws Exception {
         java.lang.reflect.Field read = Class.forName("com.legend.lowering.HeldKinds").getDeclaredField("READ");
         read.setAccessible(true);
         Map<?, ?> functions = (Map<?, ?>) read.get(null);
         assertTrue(functions.size() >= 8, "the refusal reads ==, eq, in, contains and the four orderings at least: "
                 + functions.keySet());
         List<String> named = new java.util.ArrayList<>();
-        for (Object function : functions.keySet()) {
-            com.legend.model.FunctionId id = (com.legend.model.FunctionId) function;
-            if (UpstreamTies.rule(com.legend.builtin.Comparisons.asWritten(id)) != null) {
-                named.add(String.valueOf(function));
+        for (com.legend.compiler.spec.edition.EditionRows rows : List.of(new EngineEditionRows(), new PureEditionRows())) {
+            for (Object function : functions.keySet()) {
+                com.legend.model.FunctionId id = (com.legend.model.FunctionId) function;
+                for (com.legend.model.FunctionId each : List.of(id, com.legend.builtin.Comparisons.asWritten(id))) {
+                    if (rows.calledFunctions().containsKey(each) || rows.typedFunctions().containsKey(each)) {
+                        named.add(rows.edition() + " " + each);
+                    }
+                }
             }
         }
-        assertEquals(List.of(), named, "the doors' table names a rule for a function lite's column-type refusal reads");
+        assertEquals(List.of(), named, "an edition's rows map a function lite's column-type refusal reads");
     }
 
 }

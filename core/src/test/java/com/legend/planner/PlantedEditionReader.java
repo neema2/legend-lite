@@ -16,6 +16,7 @@ public final class PlantedEditionReader {
 
     /** The defect the rule refuses: a planning class, on no list, deciding by who is asking. */
     public static boolean decidesByTheDoor(Edition edition) {
-        return edition.marksOutsideStore();
+        // (its marksOutsideStore until 2026-12-02: deleted with the mark, the one-edition program's L4)
+        return edition.programsRunInTheStore();
     }
 }

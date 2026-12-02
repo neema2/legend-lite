@@ -1129,17 +1129,19 @@ class JavaEvalLedgerTest {
                             // typed query at pure/v1's routes: deleted 2026-11-26 with the edition program's step 2 --
                             // the lowering's table and the planner's stamp decide what they decided; a register moving
                             // down only)
-                            // the edition's table at legend-engine's door (the edition program's step 2, 2026-11-25):
-                            // per native, which product native's rule lowers a call, by its stamp, the statement's
-                            // flags, its operand's static multiplicity and the statement's database -- data, no SQL,
-                            // no value computed
-                            "EngineTable.java",
+                            // the edition at legend-engine's door and at legend-pure's (EngineTable.java and
+                            // PureTable.java, the doors' editions and tables since the edition program's steps 2 and
+                            // 6, 2026-11-25 and 26: renamed EngineEdition.java and PureEdition.java 2026-12-02, the
+                            // one-edition program's L4, the tables deleted -- what is left is the door's planner
+                            // edition: whether its programs run whole in the store, the flags its code's own text
+                            // sets, the edition its code is typed in). Data: no SQL, no value computed
+                            "EngineEdition.java", "PureEdition.java",
                             // 2026-11-26 (the edition program's step 6, slice 6.2, the user's rulings of 2026-11-26
                             // ~23:10): where equal numbers of different types land at the two compatibility doors --
-                            // UpstreamTies, a map from a function to the name of a rule the lowering holds, and
-                            // PureTable, legend-pure's door's edition and table, whose only rows are that map. Data:
-                            // no SQL, no value computed, nothing read from a row
-                            "PureTable.java", "UpstreamTies.java",
+                            // UpstreamTies, a map from a function to the core's function that keeps a tie (since L4,
+                            // 2026-12-02; the name of a rule the lowering held until then). Data: no SQL, no value
+                            // computed, nothing read from a row
+                            "UpstreamTies.java",
                             // a pure/v1 request's model, text or PureModelContextData (2026-10-21, leg 8 step 3) -- read
                             // and compiled only; no connection, no JDBC, no value. Moved here from com.legend.server
                             // 2026-11-18 (J40.ModelInput: legend-engine's routes alone read it)

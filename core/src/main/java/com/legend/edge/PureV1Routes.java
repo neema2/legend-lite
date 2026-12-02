@@ -374,8 +374,8 @@ public final class PureV1Routes {
      *  only mode for engine for everything", claude/compat-program 25ede64f §1): the query the route plans and runs.
      *  A comparison across types is the database's own: the query is typed under legend-engine's comparison setting
      *  ({@link EngineComparisons}; asked where the query is typed, before anything reads it). Every other difference is decided
-     *  where the query is planned, in this door's style ({@link PureText#PURE_V1}): the lowering asks legend-engine's
-     *  table for each call ({@link EngineTable}), by the planner's stamp of the code legend-engine's own Java runs,
+     *  where the query is typed: the type-checker writes legend-engine's own function for each such call (L4; its
+     *  table, {@code EngineTable}, until then), the planner settles where it runs from the program's shape,
      *  and a call whose answer is not checked on the request's database is refused by name there, before anything is
      *  sent (the edition program's step 2, 2026-11-25: until then a rewrite of the typed query at this door,
      *  PureMeaningRewrite). */

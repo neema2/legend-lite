@@ -1027,51 +1027,10 @@ final class ArchitectureTest {
             // never upstream's composition; legend-engine's one-object-bare fold is the edge's own code): the
             // statement's EXISTS sites
             // (lowering.ExistsSites#alias(): deleted 2026-12-02, the one-edition program's L2, census C12e/C12f: every door writes the EXISTS as lowered and appends its conjuncts (S367 amended by the user's word); a down move)
-            // the rules an edition's table may name (2026-11-26, the edition program's step 5): legend-engine's
-            // door's table reads each constant it maps a call to -- data, a name of a rule the lowering holds
-            // (lowering.NamedRules); anEditionsTableAloneNamesARule keeps every other namer out
-            "lowering.NamedRule#CAST_TO_BARE_DECIMAL", "com.legend.edge.EngineTable",
-            "lowering.NamedRule#DATE_DIFF_AS_GIVEN", "com.legend.edge.EngineTable",
-            // 2026-11-26, the edition program's step 8: a Float's text, and a DateTime's (a literal's too: the user,
-            // that day, "match engine for engine"), inside a store query at legend-engine's door, the database's own
-            // cast (the user's ruling of that day, "agreed on float/date text for engine")
-            "lowering.NamedRule#DATE_TIME_TEXT_BY_CAST", "com.legend.edge.EngineTable",
-            // 2026-11-28, the edition program's step 8 (the user's ruling of 2026-11-26, "tdsnull what are downsides if
-            // treat as table row? Seems like no brainer ?"): an empty TDS cell's text, legend-engine's word for it,
-            // named in ONE class of the edge that both doors' tables read (edge.EmptyCellTexts, as UpstreamTies is
-            // read); the edge's SQL pass that wrote it after the lowering is deleted
-            "lowering.NamedRule#EMPTY_CELL_TEXT_AS_TDS_NULL", "com.legend.edge.EmptyCellTexts",
-            "lowering.NamedRule#FLOAT_TEXT_BY_CAST", "com.legend.edge.EngineTable",
-            "lowering.NamedRule#FLOAT_TEXT_BY_CAST_OF_A_DOUBLE", "com.legend.edge.EngineTable",
-            "lowering.NamedRule#ROUND_AS_GIVEN", "com.legend.edge.EngineTable",
-            "lowering.NamedRule#SPLIT_PART_AS_GIVEN", "com.legend.edge.EngineTable",
-            "lowering.NamedRule#SQL_POSITION", "com.legend.edge.EngineTable",
-            // (lowering.NamedRule#TRIM_AS_GIVEN and #SUBSTRING_AS_GIVEN from EngineTable: gone 2026-12-02 with P2 of the
-            // one-edition proof -- legend-engine's trim and substring are functions the type-checker writes and the
-            // planner settles for the statement's database, compiler.spec.edition.OfTheDatabase; a shrink)
-            "lowering.NamedRule#SUBSTR_AS_GIVEN", "com.legend.edge.EngineTable",
-            "lowering.NamedRule#TEXT_CAST_TO_FLOAT", "com.legend.edge.EngineTable",
-            "lowering.NamedRule#TEXT_CAST_TO_INTEGER", "com.legend.edge.EngineTable",
-            "lowering.NamedRule#TEXT_HAS_NO_CASED_LETTER", "com.legend.edge.EngineTable",
-            "lowering.NamedRule#TEXT_IS_PLAIN_DECIMAL", "com.legend.edge.EngineTable",
-            "lowering.NamedRule#TRUST_ONE", "com.legend.edge.EngineTable",
-            // 2026-11-26 (the edition program's step 6, slice 6.2, the user's rulings of 2026-11-26 ~23:10: lite's rule
-            // in lite's mode, upstream's in the other two): the two rules that place equal numbers of different types
-            // as legend-pure and legend-engine do, named in ONE class of the edge that both compatibility doors' tables
-            // read (edge.UpstreamTies; EngineTable and the new PureTable ask it and name no rule of these themselves)
-            "lowering.NamedRule#EXTREME_KEEPS_THE_FOLDS_TIE", "com.legend.edge.UpstreamTies",
-            // 2026-11-27 (the edition program's step 6; the user's word that day, "great to match engine but only if not
-            // too complex and costly"): max and min of an Integer and a Float inside a store query answer the
-            // database's type for the two, as legend-engine's own CASE there does -- legend-engine's door alone, and
-            // only where it tells inside a store query from outside, so its table names the rule itself
-            "lowering.NamedRule#EXTREME_OF_TWO_IN_THE_DATABASES_TYPE", "com.legend.edge.EngineTable",
-            // (lowering.NamedRule#THREE_NUMBER_TYPES_AND_WRITTEN_DATE_PRECISION from UpstreamTies, the rule under which
-            // an Integer, a Float and a Decimal stay three types at both doors, 2026-11-27: gone 2026-11-28 with
-            // step 6B's slice 7 -- a compatibility door's comparison is a function of its own, builtin.Comparisons,
-            // with its own rule in the lowering, and the doors' tables name no rule for a comparison)
-            // (lowering.NamedRule#SORT_TIES_AS_WRITTEN from UpstreamTies: gone 2026-12-02 with P5 of the one-edition
-            // proof -- a plain sort keeping a tie of value is a function of the core's the type-checker writes,
-            // Pure.Lite.SORT_TIES_AS_WRITTEN, and the edge's rows name the function; a shrink)
+            // (lowering.NamedRule#..., the rules an edition's table named, from edge.EngineTable, edge.EmptyCellTexts and
+            // edge.UpstreamTies since 2026-11-26: gone 2026-12-02 with the one-edition program's L4, census C17/C18 --
+            // the tables and the rules they named are deleted; legend-engine's and legend-pure's meanings are functions
+            // the type-checker writes (the edge's EditionRows), each lowered by a rule of its own; a shrink)
             // ExistsSites#zones() -> #keysWhere() (2026-11-18, F's L10 61e5205d1: the WHERE merges' key-subselect writer in
             // place of the resolver zones, legend-engine's zone order the edge's EngineWhereZones; the same entry, renamed)
             // (lowering.ExistsSites#keysWhere(): deleted 2026-12-02, the one-edition program's L2, census C12e/C12f: every door writes the EXISTS as lowered and appends its conjuncts (S367 amended by the user's word); a down move)
@@ -2440,49 +2399,19 @@ final class ArchitectureTest {
             .as("the brand's mint: a PlannedSql, the one text a session is sent, is minted by the plan's readers and the"
                     + " keyed expansion alone");
 
-    /** The rule of {@link #anEditionsTableAloneNamesARule}. */
-    static final com.tngtech.archunit.lang.ArchRule NAMED_RULES_ARE_THE_TABLES = noClasses()
-            .should().accessTargetWhere(new com.tngtech.archunit.base.DescribedPredicate<
-                    com.tngtech.archunit.core.domain.JavaAccess<?>>("a lowering.NamedRule named outside"
-                    + " lowering.NamedRules and the edge") {
-                @Override
-                public boolean test(com.tngtech.archunit.core.domain.JavaAccess<?> access) {
-                    if (!access.getTargetOwner().isEquivalentTo(com.legend.lowering.NamedRule.class)) {
-                        return false;
-                    }
-                    // the enum itself, NamedRules with the class javac writes for its switch, and the edge's tables
-                    com.tngtech.archunit.core.domain.JavaClass owner = access.getOrigin().getOwner();
-                    String origin = owner.getName();
-                    return !(origin.equals("com.legend.lowering.NamedRule")
-                            || origin.equals("com.legend.lowering.NamedRules")
-                            || origin.startsWith("com.legend.lowering.NamedRules$")
-                            || owner.getPackageName().equals("com.legend.edge")
-                            // compatibility's package as the edge's (step 9's S11, 2026-11-30: the tests' harness and legend-engine's test runner were in the edge's package until then; a rename)
-                            || owner.getPackageName().equals("com.legend.compat"));
-                }
-            })
-            .as("an edition's table alone names a rule: outside the edge a NamedRule constant is named by"
-                    + " lowering.NamedRules alone");
-
-    /** {@link #anEditionsTableAloneNamesARule} fails on a class of the lowering's package that names a rule
-     *  ({@code lowering.PlantedNamedRule}, a test class planted for this alone). */
-    @Test
-    void theNamedRuleRuleBitesAPlantedNamer() {
-        bites(NAMED_RULES_ARE_THE_TABLES, com.legend.lowering.PlantedNamedRule.class);
-    }
+    // (NAMED_RULES_ARE_THE_TABLES and its planted namer, lowering.PlantedNamedRule, since 2026-11-26: gone 2026-12-02
+    // with their subject, the one-edition program's L4, census C17/C18 -- lowering.NamedRule and NamedRules deleted)
 
     /** Each read of the door's edition outside the lowering and the edge: the asking class, and what it asks. */
     static final java.util.Set<String> EDITION_READS = java.util.Set.of(
             // P10 of the one-edition proof (2026-12-02): where code runs is worked out for every program
-            // (planner.Placement); the door states whether its programs run whole in the store (PCT's adapters), and
-            // whether the rest of its table reads the mark -- the four placement switches deleted
-            "com.legend.planner.BodyPlanner marksOutsideStore",
-            "com.legend.planner.FramePlanner marksOutsideStore",
-            "com.legend.planner.ProductStatements marksOutsideStore",
+            // (planner.Placement); the door states whether its programs run whole in the store (PCT's adapters)
+            // (BodyPlanner's, FramePlanner's and ProductStatements' marksOutsideStore, and PlanEnv's rowsByDatabase and
+            // table: gone 2026-12-02 with the one-edition program's L4, census C16d/C17/C19 -- the doors' tables and the
+            // outside-any-store mark deleted, legend-engine's and legend-pure's meanings functions the type-checker
+            // writes; a shrink)
             "com.legend.planner.Placement programsRunInTheStore",
             "com.legend.planner.ProductStatements writtenFlagsRead",
-            "com.legend.planner.PlanEnv rowsByDatabase",
-            "com.legend.planner.PlanEnv table",
             // + 2026-11-28, step 6B's slice 7 (the user's ruling that day, "Slice 2 yes refuse"): the comparison
             // setting of the door whose style a query is planned in, read to REFUSE a query typed under another's
             // (PlanEnv.refuseAnothersEdition); nothing is chosen by it. Renamed 2026-12-01 (the one-edition program's
@@ -2497,10 +2426,10 @@ final class ArchitectureTest {
                 @Override
                 public boolean test(com.tngtech.archunit.core.domain.JavaAccess<?> access) {
                     boolean edition = access.getTargetOwner().isEquivalentTo(com.legend.planner.Edition.class);
-                    boolean table = access.getTargetOwner().isEquivalentTo(com.legend.lowering.EditionTable.class);
-                    boolean litesOwn = access.getTargetOwner().isEquivalentTo(com.legend.planner.LiteEdition.class)
-                            || access.getTargetOwner().isEquivalentTo(com.legend.lowering.LiteEditionTable.class);
-                    if (!edition && !table && !litesOwn) {
+                    // (the lowering's EditionTable and LiteEditionTable, asked here since 2026-11-28: deleted 2026-12-02,
+                    // the one-edition program's L4, census C17)
+                    boolean litesOwn = access.getTargetOwner().isEquivalentTo(com.legend.planner.LiteEdition.class);
+                    if (!edition && !litesOwn) {
                         return false;
                     }
                     com.tngtech.archunit.core.domain.JavaClass owner = access.getOrigin().getOwner();

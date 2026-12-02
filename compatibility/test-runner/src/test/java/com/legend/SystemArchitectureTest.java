@@ -1979,22 +1979,10 @@ class SystemArchitectureTest {
         bites(ONLY_THE_PLANS_READERS_MINT, com.legend.exec.PlantedPlanText.MintsByReference.class);
     }
 
-    /**
-     * AN EDITION'S TABLE ALONE NAMES A RULE (the edition program's step 5, 2026-11-26). A door's table maps a call to
-     * another rule of the product's ({@code lowering.NamedRule}); the lowering writes the rule the table names
-     * ({@code Scalars.lower}, which is handed the name and passes it on) and chooses none itself. So in the product a
-     * {@code NamedRule} constant is named by {@code lowering.NamedRules} alone, the switch that holds each rule; every
-     * other namer is a door's table, at the edge. A product class that named one would be the product taking an
-     * audience's meaning by itself. In the place of spec's two claim pins (ClaimRegistryTest, "substringAsGiven's one
-     * product claimer is Scalars", the user's ruling of 2026-11-19 ~21:10, and its sibling's): they pinned the same
-     * fact while the two rules were natives of the language. Read over core, the hosts' doors and the edge, the edge's
-     * own classes let through. Named limit: an access is a constant read or a method call; a class literal
-     * ({@code EnumSet.allOf(NamedRule.class)}) is not one, and is not seen (the guards catch drift, not adversaries).
-     */
-    @Test
-    void anEditionsTableAloneNamesARule() {
-        NAMED_RULES_ARE_THE_TABLES.check(coreAndTheHostsDoors());
-    }
+    // (AN EDITION'S TABLE ALONE NAMES A RULE, anEditionsTableAloneNamesARule, since the edition program's step 5,
+    // 2026-11-26: gone 2026-12-02 with its subject, the one-edition program's L4, census C17/C18 -- the doors' tables
+    // and the rules they named, lowering.NamedRule and NamedRules, are deleted; an edition's meaning is a function the
+    // type-checker writes, lowered by its own rule, and EditionReadsLedgerTest counts what is left of the edition)
 
     /**
      * THE PLANNER'S READS OF THE DOOR'S EDITION ARE ITS LISTED ONES (the closing batch of the edition program's step 6,

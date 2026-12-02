@@ -260,7 +260,7 @@ public abstract class AnsiSqlRenderer implements SqlDialect {
         java.util.List<com.legend.sql.SqlRewriter> ps = new java.util.ArrayList<>();
         // (the compatibility edge's spelling passes, a hook run before every other pass: gone 2026-11-28, the edition
         // program's step 8 -- its last pass, legend-engine's TDSNull, is a row of the doors' tables written at
-        // lowering, lowering.NamedRule.EMPTY_CELL_TEXT_AS_TDS_NULL; no dialect rewrites the tree for an audience)
+        // lowering of the editions' cellTextWritingEmpty; no dialect rewrites the tree for an audience)
         // a DateTime's text (phase D's D1.2, 2026-11-15): the product's, a STRFTIME, at the compatibility edge too
         // (until 2026-11-26 the edge's spelling passes rewrote the node to legend-pure's print form first)
         ps.add(new DateTimeText.Expansion());
@@ -1480,7 +1480,7 @@ public abstract class AnsiSqlRenderer implements SqlDialect {
     }
 
     /** The {@code ROUND_RAW} and {@code DECIMAL_RAW} arm of a dialect's {@code call}: the database's own functions
-     *  as given (an edition's table's rules, NamedRule.ROUND_AS_GIVEN and CAST_TO_BARE_DECIMAL) -- its plain ROUND
+     *  as given (legend-engine's roundOfTheDatabase and bareDecimalOfTheDatabase) -- its plain ROUND
      *  by the name this dialect spells it, and a cast to its DECIMAL with no precision written where
      *  {@code bareDecimal} names one; null where that default is not measured on this database, refused by name. */
     protected final SqlWriter asGiven(SqlWriter writer, SqlExpr.Call c, String round,
@@ -1497,7 +1497,7 @@ public abstract class AnsiSqlRenderer implements SqlDialect {
     }
 
     /** The {@code CAST_INT} and {@code CAST_FLOAT} arm of every dialect's {@code call}: the database's own cast of a
-     *  text, as given (an edition's table's rules, NamedRule.TEXT_CAST_TO_INTEGER and TEXT_CAST_TO_FLOAT) -- this
+     *  text, as given (legend-engine's integerCastOfTheDatabase and floatCastOfTheDatabase) -- this
      *  dialect's plain cast to its 64-bit integer or its double, which no parse guard reads. */
     protected final SqlWriter rawCast(SqlWriter writer, SqlExpr.Call c, int parentPrec) {
         return writer.expr(new SqlExpr.Cast(c.args().get(0), c.fn() == com.legend.sql.SqlFn.CAST_INT
@@ -1590,7 +1590,7 @@ public abstract class AnsiSqlRenderer implements SqlDialect {
      * name ({@code NaN}, {@code Infinity},
      * {@code -Infinity}). Each dialect writes it in one format call (measured on each database: register S311); inside a
      * store query at legend-engine's door a row of its table writes legend-engine's cast instead
-     * ({@code NamedRule.FLOAT_TEXT_BY_CAST}). A function-call form: no
+     * (legend-engine's {@code floatTextOfTheDatabase}). A function-call form: no
      * parenthesis is needed.
      */
     @SpellingArm

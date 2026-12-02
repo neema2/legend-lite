@@ -303,7 +303,7 @@ final class ChainDispatch {
 
     private TypedSpec guarded(TypedSpec branch, TypedSpec cond) {
         if (branch instanceof TypedNativeCall one && one.args().size() == 1
-                && TO_ONE_FQN.equals(one.callee().qualifiedName())) {
+                && TO_ONE_FQN.equals(com.legend.builtin.WrittenAs.qualifiedName(one.callee().id(), one.callee().qualifiedName()))) {
             return guarded(one.args().get(0), cond);
         }
         Type row = branch.info().type();

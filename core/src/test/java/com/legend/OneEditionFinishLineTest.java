@@ -127,15 +127,23 @@ class OneEditionFinishLineTest {
             // anchored on the type (the review of L1): its check, typedIn, may go first (E-9) while the type lives
             live("C16a the planner's edition and its check", "com.legend.planner.Edition", Fate.DELETED),
             // re-anchored 2026-12-02, L3: the four stamping questions (stampsTestBodies, stampsOutsideStore,
-            // constraintsOutsideStore, transformsOutsideStore) folded into one, still live until the mark goes (L4)
-            live("C16b where the audience's code runs", "com.legend.planner.Edition#marksOutsideStore", Fate.PLANNER),
+            // constraintsOutsideStore, transformsOutsideStore) folded into one, marksOutsideStore; re-anchored again,
+            // L4: the mark went, where code runs is worked out from the program's shape (planner.Placement), and one fact
+            // of a door's input is left, that its programs run whole in the store (legend-engine's PCT adapters)
+            live("C16b where the audience's code runs", "com.legend.planner.Edition#programsRunInTheStore",
+                    Fate.PLANNER),
             live("C16c written feature flags honoured", "com.legend.planner.Edition#writtenFlagsRead",
                     Fate.EDITION_ROW),
-            live("C16d edition rows per database", "com.legend.planner.Edition#rowsByDatabase", Fate.PLANNER),
-            live("C17 the edition's lowering table", "com.legend.lowering.EditionTable", Fate.EDITION_ROW),
-            live("C18 the rules the table names", "com.legend.lowering.NamedRule", Fate.EDITION_ROW),
-            live("C19 the outside-any-store stamp", "com.legend.compiler.spec.typed.TypedNativeCall#outsideStore",
-                    Fate.PLANNER),
+            // gone 2026-12-02, L4: each row of legend-engine's and legend-pure's tables a function the type-checker
+            // writes for the edition (compiler.spec.edition.EditionRows, the edge's EngineEditionRows and
+            // PureEditionRows); its answer per database settled by the planner from the statement's database
+            // (compiler.spec.edition.OfTheDatabase), refused by name where it is not yet checked; and where a call runs
+            // worked out from the program's shape (OutsideAStoreQuery), no stamp on the call
+            new Row("C16d edition rows per database", "com.legend.planner.Edition#rowsByDatabase", Fate.PLANNER, false),
+            new Row("C17 the edition's lowering table", "com.legend.lowering.EditionTable", Fate.EDITION_ROW, false),
+            new Row("C18 the rules the table names", "com.legend.lowering.NamedRule", Fate.EDITION_ROW, false),
+            new Row("C19 the outside-any-store stamp", "com.legend.compiler.spec.typed.TypedNativeCall#outsideStore",
+                    Fate.PLANNER, false),
             live("C20 the type-checker's edition", "com.legend.compiler.spec.edition.Edition", Fate.KEEP),
             live("C21 the cross-type comparison rule", "com.legend.compiler.spec.CrossTypeRule", Fate.KEEP),
             live("C22 the door comparison functions", "com.legend.builtin.Comparisons", Fate.KEEP),
@@ -166,7 +174,7 @@ class OneEditionFinishLineTest {
                     Fate.DELETED, false));
 
     /** The rows still to leave, over the core's rows: measured 2026-12-02 (L1), 37 of 45. The finish line is 0. */
-    private static final int CORE_TO_GO = 32;   // 37 -> 33, L2 (2026-12-02): C44, C37, C12e, C12f; 33 -> 32, L3: C12a
+    private static final int CORE_TO_GO = 28;   // 37 -> 33, L2 (2026-12-02): C44, C37, C12e, C12f; 33 -> 32, L3: C12a; 32 -> 28, L4: C16d, C17, C18, C19
 
     /** The rows this measure holds. */
     protected List<Row> rows() {
@@ -189,8 +197,8 @@ class OneEditionFinishLineTest {
         Set<String> all = new TreeSet<>(Set.of(
                 "com.legend.compiler.spec.edition.Edition", "com.legend.compiler.spec.edition.EditionRules",
                 "com.legend.compiler.spec.CrossTypeRule", "com.legend.planner.Edition", "com.legend.planner.LiteEdition",
-                "com.legend.database.PlanStyle", "com.legend.lowering.EditionTable", "com.legend.lowering.LiteEditionTable",
-                "com.legend.lowering.NamedRule", "com.legend.platform.Feature", "com.legend.parser.GrammarLevel",
+                // (lowering.EditionTable, LiteEditionTable and NamedRule: deleted 2026-12-02, L4)
+                "com.legend.database.PlanStyle", "com.legend.platform.Feature", "com.legend.parser.GrammarLevel",
                 "com.legend.result.CellText$Forms"));
         com.legend.edge.PlanStyleFacets.KINDS.forEach(k -> all.add(k.getName()));
         com.legend.edge.PlanStyleFacets.TWO_FORMS.forEach(k -> all.add(k.getName()));
@@ -207,13 +215,14 @@ class OneEditionFinishLineTest {
             Map.entry("com.legend.database.PlanStyle", Set.of("com.legend.database.PlanStyle (anonymous, 1)", "com.legend.edge.PureText (anonymous, 3)")),
             Map.entry("com.legend.exec.ProgramRunner$ProgramSink", Set.of("com.legend.exec.ProgramRunner$Through")),
             Map.entry("com.legend.lowering.DateTimeTexts", Set.of("com.legend.edge.EdgeDateTimeTexts", "com.legend.lowering.Styled (lambda, 1)")),
-            Map.entry("com.legend.lowering.EditionTable", Set.of("com.legend.edge.EngineTable", "com.legend.edge.PureTable", "com.legend.lowering.LiteEditionTable")),
+            // (com.legend.lowering.EditionTable: deleted 2026-12-02, L4, census C17)
             Map.entry("com.legend.lowering.ListTexts", Set.of("com.legend.edge.PureListTexts", "com.legend.lowering.ProductListTexts")),
             Map.entry("com.legend.lowering.LoweringForms", Set.of("com.legend.edge.EdgeLoweringForms", "com.legend.lowering.ProductLoweringForms")),
             Map.entry("com.legend.lowering.PureOnlyTexts", Set.of("com.legend.edge.EdgePureOnlyTexts")),
             // (com.legend.lowering.WhereZones: deleted 2026-12-02, L2, census C12f)
             Map.entry("com.legend.planner.ActivityTexts", Set.of("com.legend.edge.PureText (lambda, 1)", "com.legend.planner.PlanAllocations (lambda, 1)")),
-            Map.entry("com.legend.planner.Edition", Set.of("com.legend.edge.EngineTable", "com.legend.edge.PureTable", "com.legend.planner.LiteEdition")),
+            // EngineTable and PureTable renamed EngineEdition and PureEdition 2026-12-02 (L4: their tables deleted)
+            Map.entry("com.legend.planner.Edition", Set.of("com.legend.edge.EngineEdition", "com.legend.edge.PureEdition", "com.legend.planner.LiteEdition")),
             Map.entry("com.legend.planner.RoutedQueries", Set.of("com.legend.edge.PureText (lambda, 1)", "com.legend.planner.PlanAllocations (lambda, 1)")),
             Map.entry("com.legend.planner.UpstreamPlans", Set.of("com.legend.edge.EnginePlans (anonymous, 1)")),
             Map.entry("com.legend.result.CellText$Forms", Set.of("com.legend.edge.Presenter (anonymous, 1)", "com.legend.result.CellText (anonymous, 1)")),
@@ -390,7 +399,8 @@ class OneEditionFinishLineTest {
     /** The hooks this measure closes (the system twin adds the test runner's). */
     protected Set<String> hookTypes() {
         Set<String> all = new TreeSet<>(Set.of(
-                "com.legend.database.PlanStyle", "com.legend.planner.Edition", "com.legend.lowering.EditionTable",
+                // (com.legend.lowering.EditionTable: deleted 2026-12-02, L4)
+                "com.legend.database.PlanStyle", "com.legend.planner.Edition",
                 "com.legend.lowering.LoweringForms", "com.legend.sql.dialect.DatabaseSettingsForm",
                 "com.legend.result.CellText$Forms", "com.legend.exec.ProgramRunner$ProgramSink",
                 // closed over the census (the review of L1): the comparison rule, the where-zones form, the server's

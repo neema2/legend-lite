@@ -48,8 +48,7 @@ class EditionReadsLedgerTest {
     private static final Set<String> NAMED_CARRIERS = Set.of(
             "com.legend.planner.Edition",
             "com.legend.planner.LiteEdition",
-            "com.legend.lowering.EditionTable",
-            "com.legend.lowering.LiteEditionTable",
+            // (lowering.EditionTable and LiteEditionTable: deleted 2026-12-02, the one-edition program's L4, census C17)
             "com.legend.database.PlanStyle",
             "com.legend.compiler.spec.CrossTypeRule",
             // the one value and its rules (the one-edition program's E-2, 2026-12-01; CrossTypeRule's Comparing, the
@@ -60,8 +59,8 @@ class EditionReadsLedgerTest {
             "com.legend.platform.Feature",
             // widened to every mechanism of the code census (the one-edition program's L1, 2026-12-02,
             // docs/records/edition-homework/one-edition-code-census-2026-12-02.md): the rules the edition's table names
-            // (C18) and the product writers' cell texts (C34); the style's kinds were counted already
-            "com.legend.lowering.NamedRule",
+            // (C18: deleted 2026-12-02, L4) and the product writers' cell texts (C34); the style's kinds were counted
+            // already
             "com.legend.result.CellText$Forms");
 
     /** Members that hand out a carrier's value from a class that is no carrier itself: the spec compiler's edition
@@ -74,8 +73,7 @@ class EditionReadsLedgerTest {
             // (C27, C28)
             "com.legend.sql.dialect.SQLite.refusesDecimalArithmetic",
             "com.legend.sql.dialect.SqlDialect.raw",
-            "com.legend.compiler.spec.typed.TypedNativeCall.outsideStore",
-            "com.legend.compiler.spec.typed.TypedNativeCall.stampedOutsideStore",
+            // (TypedNativeCall.outsideStore and stampedOutsideStore, C19: deleted 2026-12-02, L4)
             "com.legend.result.ResultSink.execution", "com.legend.result.ResultSink.planned",
             "com.legend.result.ResultSink.needsAPlan",
             // (com.legend.parser.EngineQuirks.RELATIONAL_ARITH_MISASSOCIATION, census C44, a constant always true and
@@ -425,7 +423,7 @@ class EditionReadsLedgerTest {
         Map<String, Integer> planted = reads(
                 new ClassFileImporter().importClasses(com.legend.planner.PlantedEditionReader.class), carriers(),
                 carrierMembers());
-        assertTrue(planted.containsKey("planner.PlantedEditionReader -> planner.Edition.marksOutsideStore"),
+        assertTrue(planted.containsKey("planner.PlantedEditionReader -> planner.Edition.programsRunInTheStore"),
                 "the ledger did not see the planted reader: " + planted);
     }
 }

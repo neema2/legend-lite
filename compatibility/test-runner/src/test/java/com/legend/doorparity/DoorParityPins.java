@@ -22,13 +22,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * verdicts' counts, then one line per body that is neither IDENTICAL nor refused (its test, verdict and the parts or
  * rows that account for it), sorted. What is HELD:
  * <ul>
- *   <li>every body that is FEWER, STAMPS, UNEXPLAINED or OBSERVER_MOVED, WITH the parts named: a new one fails, one
+ *   <li>every body that is FEWER, UNEXPLAINED or OBSERVER_MOVED, WITH the parts named: a new one fails, one
  *       that went away fails, and a held body whose parts change fails (a leak through a part not yet named in a body
  *       already held moves its pin; a second leak through a part already named does not: a gap, BURNDOWN's A10);</li>
  *   <li>the refusals' counts, exactly: DOOR_REFUSES and PRODUCT_REFUSES may not grow (the comparison's coverage
  *       cannot shrink in silence), and a shrink re-pins.</li>
  * </ul>
- * EXPLAINED bodies and their rows are recorded, for the reader. Beside the pins the updater writes the findings
+ * EXPLAINED bodies are recorded, for the reader (and their table's rows, until the one-edition program's L4 deleted
+ * the table, 2026-12-02; its STAMPS, an edition's difference with no row, were held until then). Beside the pins the
+ * updater writes the findings
  * ({@code <pins>.findings.txt}): each held body's parts and where its two plans first differ, and every refusal grouped
  * by its first line, with the tests it holds.
  */
@@ -59,7 +61,7 @@ public final class DoorParityPins {
     /** Whether a verdict's bodies are held by the pins. */
     static boolean held(DoorParity.Verdict v) {
         return v == DoorParity.Verdict.UNEXPLAINED || v == DoorParity.Verdict.OBSERVER_MOVED
-                || v == DoorParity.Verdict.FEWER || v == DoorParity.Verdict.STAMPS;
+                || v == DoorParity.Verdict.FEWER;
     }
 
     /** Whether a verdict's bodies are listed. */
@@ -106,7 +108,7 @@ public final class DoorParityPins {
             }
         }
         return "# DoorParity's pins (A10 of step 8): the counts, then each EXPLAINED body with what explains it and each"
-                + " held body (FEWER, STAMPS, UNEXPLAINED, OBSERVER_MOVED) with the parts that account for it; the"
+                + " held body (FEWER, UNEXPLAINED, OBSERVER_MOVED) with the parts that account for it; the"
                 + " refusals' counts are ceilings\n# " + why + "\n#" + summary(results) + "\n"
                 + String.join("\n", lines) + "\n";
     }

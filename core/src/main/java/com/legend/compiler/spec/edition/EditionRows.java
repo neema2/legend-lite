@@ -8,6 +8,7 @@ import com.legend.compiler.spec.CrossTypeRule;
 import com.legend.model.ConnectionDefinition.DatabaseType;
 import com.legend.model.FunctionId;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -32,19 +33,69 @@ public interface EditionRows {
     /** Each function whose meaning is this edition's own, to the core's function it becomes. */
     Map<FunctionId, FunctionId> calledFunctions();
 
-    /** P5: each function whose meaning is this edition's own only where its list can hold numbers of different types
-     *  (a tie between {@code 3} and {@code 3.0}), to the core's function it becomes there: a fact of the list's type,
-     *  decided where the call is typed; a list of one type keeps the call's own function. */
-    Map<FunctionId, FunctionId> tieFunctions();
-
     /** Whether a cast that can never succeed is the core's cast-as-the-database in this edition. */
     boolean impossibleCastIsTheDatabases();
 
     /** For a function that means "as the database" and whose answer depends on the database: where. */
     Map<FunctionId, DatabaseRow> databaseRows();
 
-    /** Where an "as the database" function is the database's own ({@code databases}, on {@code on}), and what it is
-     *  elsewhere: Pure's own ({@code pures}) or, with {@code pures} null, a refusal naming the user's call. */
-    record DatabaseRow(Set<DatabaseType> on, FunctionId databases, @Nullable FunctionId pures, String named) {
+    /** Where an "as the database" function is the database's own, and what it is elsewhere: on the databases of the
+     *  first of {@code ofs} that names the statement's, that one's function; on any other, Pure's own ({@code pures})
+     *  or, with {@code pures} null, a refusal naming the user's call. */
+    record DatabaseRow(List<Of> ofs, @Nullable FunctionId pures, String named) {
+        public DatabaseRow {
+            ofs = List.copyOf(ofs);
+            if (ofs.isEmpty()) {
+                throw new IllegalArgumentException("a database row names the databases where it is the database's own");
+            }
+        }
+
+        /** One database function, on {@code on}. */
+        public DatabaseRow(Set<DatabaseType> on, FunctionId databases, @Nullable FunctionId pures, String named) {
+            this(List.of(new Of(on, databases)), pures, named);
+        }
     }
+
+    /** The function an "as the database" function is on the databases {@code on}. */
+    record Of(Set<DatabaseType> on, FunctionId databases) {
+    }
+
+    /** L4 of the one-edition program (2026-12-02): each function whose meaning is this edition's own where a fact of
+     *  its call's types holds, to the core's function it becomes there, the first row whose fact holds winning. A fact
+     *  is fixed by the program ({@link Fact}), decided where the call is typed. */
+    Map<FunctionId, List<WhenTyped>> typedFunctions();
+
+    /** A call becomes {@code becomes} where {@code fact} holds; {@code lastArgument}, where not null, is written after
+     *  the call's own arguments (an edition's word, a text constant of its own). */
+    record WhenTyped(Fact fact, FunctionId becomes, @Nullable String lastArgument) {
+        public WhenTyped(Fact fact, FunctionId becomes) {
+            this(fact, becomes, null);
+        }
+    }
+
+    /** The facts a row may be chosen by: each a fact of the program's types, never a value. */
+    enum Fact {
+        /** Every call. */
+        ALWAYS,
+        /** The first operand is declared a Float. */
+        FIRST_OPERAND_A_FLOAT,
+        /** The first operand is declared a DateTime. */
+        FIRST_OPERAND_A_DATE_TIME,
+        /** The first operand is always empty (its multiplicity {@code [0]}). */
+        FIRST_OPERAND_ALWAYS_EMPTY,
+        /** The first operand holds no value or one (its multiplicity {@code [0..1]}). */
+        FIRST_OPERAND_ZERO_OR_ONE,
+        /** The first operand is a row's cells ({@code $r.values}). */
+        FIRST_OPERAND_A_ROWS_CELLS,
+        /** The call's value can hold two equal values of different types (a Number, an abstract Date, Any, a type
+         *  variable). */
+        A_TIE_CAN_STAND
+    }
+
+    /** L4: each "as the database" function {@link #typedFunctions} chooses, to the function it is outside any store
+     *  query, where legend-engine's own Java runs the code with Pure's meaning ({@code OutsideAStoreQuery}): Pure's
+     *  own, or a core function of the edition's that is the same inside a store query and outside one (legend-engine's
+     *  {@code max} of two numbers keeps a tie's own element there). A function {@link #calledFunctions} chooses is
+     *  the function it was chosen for, and is not listed. */
+    Map<FunctionId, FunctionId> outsideFunctions();
 }

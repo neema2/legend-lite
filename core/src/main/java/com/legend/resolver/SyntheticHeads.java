@@ -797,7 +797,7 @@ final class SyntheticHeads {
                     liftFilteredHeads(d.source(), enabled), d.count(), d.info());
             case TypedSlice sl -> new TypedSlice(
                     liftFilteredHeads(sl.source(), enabled),
-                    sl.start(), sl.stop(), sl.info());
+                    sl.start(), sl.stop(), sl.info(), sl.function());
             case TypedFrom fr -> fr.withSource(
                     liftFilteredHeads(fr.source(), enabled), fr.info());
             case TypedLambda l -> new TypedLambda(l.parameters(),
@@ -1647,8 +1647,7 @@ final class SyntheticHeads {
                 TypedSpec rewrapped = un == paw.source() ? canon
                         : new TypedNativeCall(
                                 ((TypedNativeCall) paw.source()).callee(),
-                                List.of(canon), paw.source().info(), null,
-                                ((TypedNativeCall) paw.source()).outsideStore());
+                                List.of(canon), paw.source().info(), null);
                 return new TypedPropertyAccess(rewrapped,
                         paw.property(), paw.info());
             }
@@ -1831,7 +1830,7 @@ final class SyntheticHeads {
             case TypedDrop d -> new TypedDrop(f.apply(d.source()),
                     d.count(), d.info());
             case TypedSlice sl -> new TypedSlice(f.apply(sl.source()),
-                    sl.start(), sl.stop(), sl.info());
+                    sl.start(), sl.stop(), sl.info(), sl.function());
             case TypedFrom fr -> fr.withSource(f.apply(fr.source()), fr.info());
             case TypedLambda l -> new TypedLambda(l.parameters(),
                     l.body().stream().map(f).toList(), l.info());

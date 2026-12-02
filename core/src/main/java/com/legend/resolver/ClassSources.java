@@ -236,11 +236,9 @@ public final class ClassSources {
         if (n instanceof TypedUserCall uc && uc.callee().body().isPresent()) {
             TypedSpec expanded = new com.legend.compiler.spec.UserCallInliner(specs)
                     .inlineBody(new ArrayList<>(List.of(n))).get(0);
-            return com.legend.compiler.spec.edition.OutsideAStoreQuery.all(expanded, specs.ctx(), outside.marks());
+            return com.legend.compiler.spec.edition.OutsideAStoreQuery.all(expanded, specs.ctx());
         }
-        TypedSpec kids = n.mapChildren(this::outsideStore);
-        return kids instanceof TypedNativeCall c
-                ? com.legend.compiler.spec.edition.OutsideAStoreQuery.call(c, specs.ctx(), outside.marks()) : kids;
+        return com.legend.compiler.spec.edition.OutsideAStoreQuery.node(n.mapChildren(this::outsideStore), specs.ctx());
     }
 
 

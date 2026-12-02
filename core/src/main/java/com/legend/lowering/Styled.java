@@ -17,16 +17,17 @@ import java.util.function.Supplier;
  *                  throwing the call's refusal
  * @param forms     the lowering's two-form choices ({@link LoweringForms}, the audit's K5, 2026-11-17): the product's
  *                  {@link ProductLoweringForms}; the edge's legend-engine's. (Which checks are written left them for
- *                  the edition's table with the edition program's step 3, 2026-11-26: {@link EditionTable#checks}.)
+ *                  the edition's table with the edition program's step 3, 2026-11-26, and are each function's own
+ *                  since L4 of the one-edition program, 2026-12-02: {@code Scalars.checked}.)
  * @param dateTimes a DateTime's text in a message, a two-form hook ({@link DateTimeTexts}, census B9, 2026-11-17): the
  *                  product's lite text, the edge's legend-pure's
  * @param lists     a list's text, a two-form kind ({@link ListTexts}, census B8, 2026-11-17): the product's JSON array,
  *                  the edge's {@code [a, b]}
- * @param edition   the edition's table ({@link EditionTable}, the edition program's step 2, 2026-11-25): the product's
- *                  has no row; a compatibility door's names, per native, the product rule its audience means
+ * (The edition's table, its last component from the edition program's step 2, 2026-11-25, went with L4 of the
+ * one-edition program, 2026-12-02: each of its rows is a function the type-checker chooses.)
  */
 public record Styled(Function<Supplier<? extends RuntimeException>, PureOnlyTexts> pureOnly,
-        LoweringForms forms, DateTimeTexts dateTimes, ListTexts lists, EditionTable edition) {
+        LoweringForms forms, DateTimeTexts dateTimes, ListTexts lists) {
 
     /** The product's form of a DateTime's text: lite's canonical text, {@code DATETIME_TO_TEXT}, the value alone. A
      *  literal's written text is the edge's alone (legend-pure prints a literal at its written precision): the product's
@@ -39,5 +40,5 @@ public record Styled(Function<Supplier<? extends RuntimeException>, PureOnlyText
      *  lite's written (no plain raise, {@link ProductLoweringForms}); lite's text of a DateTime. */
     public static final Styled PRODUCT = new Styled(refusal -> {
         throw refusal.get();
-    }, ProductLoweringForms.INSTANCE, LITE_DATE_TIMES, ProductListTexts.INSTANCE, LiteEditionTable.INSTANCE);
+    }, ProductLoweringForms.INSTANCE, LITE_DATE_TIMES, ProductListTexts.INSTANCE);
 }

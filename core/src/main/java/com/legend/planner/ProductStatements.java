@@ -97,8 +97,8 @@ public final class ProductStatements {
 
     /** {@link #prepare} for a frame's own query, run under {@code runtimeRenames}: the table renames of the runtime
      *  the frame runs on (a frame let's eager run and its CTE, as the walk runs them in the frame's environment). The
-     *  statement is the query an {@code execute()} ran, never a test body's own code: a door that stamps its test
-     *  bodies stamps it as a query ({@code Edition.stampsTestBodies}). */
+     *  statement is the query an {@code execute()} ran, never a test body's own code (P10, 2026-12-02: where its code runs is
+     *  worked out from the program's shape, {@link Placement}). */
     public static Statement prepare(TypedQuery query, List<TypedSpec> statements,
             @Nullable String runtime, @Nullable Integer mark,
             Set<Feature> features, ProgramFrames frames, Map<String, String> runtimeRenames,
@@ -146,7 +146,7 @@ public final class ProductStatements {
         // test body's own code around its frames, a query's is placed by the query rule
         boolean placed = Placement.anyOutside(edition);
         Inlined inlined = inline(specs, statements, mark, frames.recorder(lets, specs, env, rows), frameAnswered,
-                placed, !frame && mark != null && placed, edition.marksOutsideStore());
+                placed, !frame && mark != null && placed);
         // the consumed lets the body still READS free (a graph-tree qualifier's argument keeps its source spelling):
         // the resolver's bindings and the lowering's seeds. A let dissolved everywhere is neither -- bound in the
         // resolver it would rename a lambda parameter of its name, seeded it would spend alias numbers
@@ -200,13 +200,12 @@ public final class ProductStatements {
                 Placement.transformsOutside(
                         reads(body, n -> n instanceof com.legend.compiler.spec.typed.TypedGraphFetch),
                         reads(body, n -> n instanceof com.legend.compiler.spec.typed.TypedFrom f
-                                && !f.context().chainMappings().isEmpty())), edition.marksOutsideStore());
+                                && !f.context().chainMappings().isEmpty())));
     }
 
     /** {@link #stampedCode} for a JUDGED SIDE of a test body ({@code BodyPlanner.stagedSide}): a side is the test's
-     *  code around its frames, so its mapping code is stamped as a statement's is where the door's edition stamps
-     *  test bodies ({@code Edition.stampsTestBodies}), and not at all otherwise (as before the edition program's
-     *  step 3). */
+     *  code around its frames, so its mapping code is placed as a statement's is ({@link Placement}, P10,
+     *  2026-12-02). */
     static com.legend.resolver.StampedCode sideStamp(Edition edition, List<TypedSpec> body) {
         return stampedCode(edition, body);
     }
@@ -250,16 +249,15 @@ public final class ProductStatements {
     /** {@code statements} inlined with the splice hook {@code first} records into; inlined again, its frames read as
      *  their CTE, where it pastes one more than once (M3g, B10). */
     private static Inlined inline(SpecCompiler specs, List<TypedSpec> statements, @Nullable Integer mark,
-            ProgramFrames.Recorder first, boolean frameAnswered, boolean stamp, boolean testBody, boolean marks) {
+            ProgramFrames.Recorder first, boolean frameAnswered, boolean stamp, boolean testBody) {
         ProgramFrames.Recorder recorder = first;
-        UserCallInliner inliner = UserCallInliner.ofTestBody(specs, ResultEnvelopeSplice.hook(recorder), testBody,
-                marks);
+        UserCallInliner inliner = UserCallInliner.ofTestBody(specs, ResultEnvelopeSplice.hook(recorder), testBody);
         List<TypedSpec> body = frameAnswered(inliner.inlineBody(new ArrayList<>(statements), mark, stamp), recorder,
                 frameAnswered);
         ProgramFrames.Recorder again = recorder.again(body);
         if (again != null) {
             recorder = again;
-            inliner = UserCallInliner.ofTestBody(specs, ResultEnvelopeSplice.hook(recorder), testBody, marks);
+            inliner = UserCallInliner.ofTestBody(specs, ResultEnvelopeSplice.hook(recorder), testBody);
             body = frameAnswered(inliner.inlineBody(new ArrayList<>(statements), mark, stamp), recorder,
                     frameAnswered);
         }

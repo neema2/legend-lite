@@ -255,9 +255,9 @@ public final class Lowerer {
     /** The plan style's text facets and plain raises (the separation census's B8 and B7, 2026-11-17): the texts only
      *  legend-pure writes ({@link PureOnlyTexts}), asked only when a native's rule meets one, with that call's own
      *  refusal; a DateTime's text in a message and a list's text, the style's forms of the two-form {@link DateTimeTexts}
-     *  and {@link ListTexts}; and THE DOOR'S EDITION'S TABLE ({@link EditionTable}): the rows, and the checks its
-     *  audience does not write, where a check is the operation alone, the database's own error passing through (the
-     *  edge's pure/v1 style, legend-engine's census class A, inside a store query). A Lowerer no planner handed a style
+     *  and {@link ListTexts}. (The door's edition's table went with L4 of the one-edition program, 2026-12-02: each of
+     *  its rows, and each check its audience does not write, is a function the type-checker writes for the edition,
+     *  settled by the planner from where it runs.) A Lowerer no planner handed a style
      *  has none and refuses by name when a rule asks (the audit's K6, 2026-11-17: no implicit "no edge" default, G7);
      *  the product's is {@link Styled#PRODUCT}, chosen explicitly. */
     private @com.legend.base.Nullable Styled styled;
@@ -443,8 +443,7 @@ public final class Lowerer {
         }
         // every equality answers for its empty sides as Pure does, but legend-engine's own inside a store query,
         // where its statement leaves the database's answer: the FUNCTION says so (Pure.Lite
-        // .EQUAL_AS_WRITTEN_IN_PLACE) and the stamp says where the call runs. Until step 6B's slice 7 the door's
-        // table was asked (EditionTable.emptySideIsFalse)
+        // .EQUAL_AS_WRITTEN_IN_PLACE). Until step 6B's slice 7 the door's table was asked (emptySideIsFalse)
         // P6 (2026-12-02): an in-place equality that reaches here is inside a store query by construction: outside
         // one the planner made it legend-pure's (OutsideAStoreQuery), so no mark is read
         return isFamily(call, com.legend.builtin.Comparisons.EQUAL) && call.args().size() == 2
@@ -1540,7 +1539,7 @@ public final class Lowerer {
                                 n.value().longValue(), one),
                         new TypedCInteger(
                                 n.value().longValue() + 1, one),
-                        pc.args().get(0).info()));
+                        pc.args().get(0).info(), TypedSlice.OF_A_RELATION));
             }
             if ((fqn.equals("meta::pure::functions::collection::first")
                     || fqn.equals("meta::pure::functions::collection::head"))
@@ -2145,7 +2144,7 @@ public final class Lowerer {
                     new TypedLambda(a.reduce().parameters(),
                             List.of(rc.source()), a.reduce().info()),
                     a.order()));
-            return CastPolicy.castByPolicy(inner, rc.source().info().type(), rc.target(), rc.wire(), styled().edition());
+            return CastPolicy.castByPolicy(inner, rc.source().info().type(), rc.target(), rc.wire());
         }
         // A CONDITION OVER REDUCERS (y|if($y->count() < 21, |[], |$y->average()): a figure given once its window holds
         // enough values, the DataCube timeseries library's ramp, 2026-10-26) -- each reducer the aggregate it is
@@ -2296,7 +2295,7 @@ public final class Lowerer {
         SqlExpr value = scalar(mapBody, (v, name) -> resolveOrThrow(base, name));
         if (valueCast != null) {
             value = CastPolicy.castByPolicy(value,
-                    valueCast.source().info().type(), valueCast.target(), valueCast.wire(), styled().edition());
+                    valueCast.source().info().type(), valueCast.target(), valueCast.wire());
         }
         // isDistinct over a group: COUNT(DISTINCT x) = COUNT(x) (engine testGroupByIsDistinct)
         if (fn == SqlAgg.Fn.IS_DISTINCT_MARK) {
@@ -4679,7 +4678,8 @@ public final class Lowerer {
                             PureSql.asList(scalar(s.source(), columns),
                                     !CollectionLanes.c1Literal(s.source())),
                             scalar(s.start(), columns),
-                            scalar(s.stop(), columns), styled().edition());
+                            scalar(s.stop(), columns),
+                            !com.legend.builtin.Pure.AT_LEGEND_LITE_SLICE_AS_THE_DATABASE.contains(s.function()));
             // drop(n): the suffix from n+1; negative n drops nothing (PCT).
             case TypedDrop d when !Type.relationValued(d.source().info()) -> {
                 SqlExpr src = PureSql.asList(scalar(d.source(), columns),
@@ -4789,7 +4789,8 @@ public final class Lowerer {
             // legend-engine's TDSNull is the edge's); hand-written
             // cell lists never match the roster test.
             case TypedNativeCall n
-                    when (isFamily(n, Pure.AT_STRING_MAKE_STRING) || isFamily(n, Pure.AT_STRING_JOIN_STRINGS, Pure.AT_RELATION_JOIN_STRINGS))
+                    when (isFamily(n, Pure.AT_STRING_MAKE_STRING) || isFamily(n, Pure.AT_STRING_JOIN_STRINGS, Pure.AT_RELATION_JOIN_STRINGS)
+                            || isFamily(n, Pure.AT_LEGEND_LITE_MAKE_STRING_WRITING_EMPTY))
                     && !n.args().isEmpty()
                     && n.args().get(0)
                             instanceof TypedCollection tc
@@ -5104,7 +5105,7 @@ public final class Lowerer {
 
     /** The cast policy over an ALREADY-LOWERED source (CastPolicy owns every arm). */
     private SqlExpr cast(TypedCast c, SqlExpr value) {
-        return CastPolicy.lower(c, value, Stamps.isMany(c), styled().edition());
+        return CastPolicy.lower(c, value, Stamps.isMany(c));
     }
 
     /**

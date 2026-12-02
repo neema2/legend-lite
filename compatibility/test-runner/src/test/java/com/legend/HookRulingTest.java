@@ -288,7 +288,8 @@ class HookRulingTest {
      *  seen here and needs its hook's ruling. */
     static final Set<String> HOOK_ARGUMENT_TYPES = new java.util.TreeSet<>(Set.of(
             "com.legend.planner.Edition", "com.legend.planner.PlanEnv",
-            "com.legend.lowering.EditionTable", "com.legend.lowering.ListTexts", "com.legend.lowering.DateTimeTexts",
+            // (com.legend.lowering.EditionTable: gone 2026-12-02 with the class, the one-edition program's L4; a shrink)
+            "com.legend.lowering.ListTexts", "com.legend.lowering.DateTimeTexts",
             "com.legend.lowering.Styled", "com.legend.lowering.LoweringForms",
             "com.legend.testdatagen.TestDataPlanner$NoRowIdentifiers",
             "com.legend.testplan.HostSides$Check", "com.legend.testplan.TextAsk"));
@@ -386,26 +387,39 @@ class HookRulingTest {
         assertEquals(null, PlanStyle.PRODUCT.traceCell(), "the product writes the id alone");
         assertEquals(new PlanStyle.TraceCell("-- \"executionTraceID\" : \"", "\""),
                 com.legend.edge.PureText.UPSTREAM.traceCell());
-        // the raises a plan writes plain (B7, 2026-11-17; the door's edition's table since the edition program's
-        // step 3, 2026-11-26, the two-form LoweringForms until then): the product's none, PCT's and the corpus's none
-        // (legend-pure's guarded words), the pure/v1 route's legend-engine's census class A, inside a store query
-        // (2026-11-26, the user's ruling of 2026-11-25 on acos and asin, register S119 reopened: the product raises
-        // out of [-1, 1] as legend-pure does, and legend-engine's SQL is the bare function, so the new kind joins
-        // class A at its birth -- legend-engine's SQL for acos and asin is what it was)
-        java.util.Set<com.legend.sql.RaiseKind> classA = java.util.EnumSet.of(com.legend.sql.RaiseKind.DIVIDE_BY_ZERO,
-                com.legend.sql.RaiseKind.SQRT_OF_NEGATIVE, com.legend.sql.RaiseKind.INVERSE_TRIG_OUT_OF_DOMAIN,
-                com.legend.sql.RaiseKind.SHIFT_OUT_OF_RANGE,
-                com.legend.sql.RaiseKind.SIZE_NOT_MULTIPLICITY, com.legend.sql.RaiseKind.SLICE_BOUNDS_INVERTED,
-                // (CAST_IMPOSSIBLE: written by legend-engine's table since the one-edition proof's P1, 2026-12-02 -- an
-                // impossible cast inside a store query is the cast-as-the-database, a function of its own, and one that
-                // stands as a plain cast is outside a store query, where legend-engine's own Java raises)
-                com.legend.sql.RaiseKind.RANGE_STEP_ZERO,
-                com.legend.sql.RaiseKind.TEXT_NOT_INTEGER, com.legend.sql.RaiseKind.TEXT_NOT_FLOAT,
-                com.legend.sql.RaiseKind.TEXT_NOT_DATE);
-        assertEquals(java.util.Set.of(), plainOf(PlanStyle.PRODUCT), "the product writes every check of its own");
-        assertEquals(java.util.Set.of(), plainOf(com.legend.edge.PureText.UPSTREAM), "PCT keeps legend-pure's words");
-        assertEquals(classA, plainOf(com.legend.edge.PureText.PURE_V1),
-                "pure/v1 writes legend-engine's unchecked raises plain");
+        // the raises a plan writes plain (B7, 2026-11-17; the door's edition's table from the edition program's step 3,
+        // 2026-11-26, the two-form LoweringForms until then; since the one-edition program's L4, 2026-12-02, functions of
+        // their own the type-checker writes for legend-engine's code, each lowered with no check, and given Pure's own
+        // function outside a store query): the product's none (lite's code has no edition rows), PCT's and the corpus's
+        // none (legend-pure keeps its guarded words), legend-engine's census class A (2026-11-26, the user's ruling of
+        // 2026-11-25 on acos and asin, register S119 reopened: the product raises out of [-1, 1] as legend-pure does,
+        // and legend-engine's SQL is the bare function). (CAST_IMPOSSIBLE: legend-engine's cast-as-the-database since
+        // the one-edition proof's P1. TEXT_NOT_DATE was in the table's set and never asked of it: no parse of a date is
+        // a row.)
+        java.util.List<com.legend.model.FunctionId> classA = new java.util.ArrayList<>();
+        classA.add(com.legend.model.FunctionId.of(com.legend.builtin.Pure.DIVIDE__NUMBER_1__NUMBER_1));
+        classA.addAll(com.legend.builtin.Pure.AT_MATH_REM);
+        classA.addAll(com.legend.builtin.Pure.AT_MATH_SQRT);
+        classA.addAll(com.legend.builtin.Pure.AT_MATH_ASIN);
+        classA.addAll(com.legend.builtin.Pure.AT_MATH_ACOS);
+        classA.addAll(com.legend.builtin.Pure.AT_MATH_BIT_SHIFT_LEFT);
+        classA.addAll(com.legend.builtin.Pure.AT_MATH_BIT_SHIFT_RIGHT);
+        classA.add(com.legend.model.FunctionId.of(com.legend.builtin.Pure.RANGE__INTEGER_1__INTEGER_1__INTEGER_1));
+        classA.add(com.legend.model.FunctionId.of(com.legend.builtin.Pure.SLICE__T_MANY__INTEGER_1__INTEGER_1));
+        classA.addAll(com.legend.builtin.Pure.AT_STRING_PARSE_INTEGER);
+        classA.addAll(com.legend.builtin.Pure.AT_STRING_PARSE_FLOAT);
+        com.legend.compiler.spec.edition.EditionRows engines = new com.legend.edge.EngineEditionRows();
+        com.legend.compiler.spec.edition.EditionRows pures = new com.legend.edge.PureEditionRows();
+        for (com.legend.model.FunctionId f : classA) {
+            assertTrue(engines.calledFunctions().containsKey(f), "legend-engine's " + f + " is its own function");
+            assertFalse(pures.calledFunctions().containsKey(f) || pures.typedFunctions().containsKey(f),
+                    "legend-pure's " + f + " keeps its check");
+        }
+        // toOne of an operand that holds no value or one, and of one always empty: no check (its SIZE_NOT_MULTIPLICITY)
+        assertTrue(engines.typedFunctions().containsKey(com.legend.model.FunctionId.of(
+                com.legend.builtin.Pure.TO_ONE__T_MANY)), "legend-engine's toOne is its own function where it holds one");
+        assertFalse(pures.typedFunctions().containsKey(com.legend.model.FunctionId.of(
+                com.legend.builtin.Pure.TO_ONE__T_MANY)), "legend-pure's toOne keeps its check");
     }
 
     // (theRaiseSitesWordsAreTheProductsNoneAndTheEdgesRecordersAlone, the product's and the edge's answers to
@@ -927,21 +941,6 @@ class HookRulingTest {
             throw new java.io.UncheckedIOException(e);
         }
         return new ClassFileImporter().importJars(jars.toArray(new java.util.jar.JarFile[0]));
-    }
-
-    /** The checks {@code style}'s edition's table does not write inside a store query (the call's check with no
-     *  stamp; {@code lowering.EditionTable#checks}; the edition program's step 3, 2026-11-26: until then the two-form
-     *  {@code LoweringForms#raise}), asked kind by kind. */
-    private static java.util.Set<com.legend.sql.RaiseKind> plainOf(PlanStyle style) {
-        com.legend.lowering.EditionTable table = style.twoForm(com.legend.planner.Edition.class,
-                com.legend.planner.LiteEdition.INSTANCE).table(null);
-        java.util.Set<com.legend.sql.RaiseKind> out = java.util.EnumSet.noneOf(com.legend.sql.RaiseKind.class);
-        for (com.legend.sql.RaiseKind k : com.legend.sql.RaiseKind.values()) {
-            if (!table.checks(k, null)) {
-                out.add(k);
-            }
-        }
-        return out;
     }
 
     /** A print record for the product's hearing to refuse: it reads none, so none is given (a type of the test's own

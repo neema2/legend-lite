@@ -7,10 +7,7 @@ import com.legend.testdoor.ExecuteOptions;
 import com.legend.testdoor.TestExecution;
 import com.legend.TypedQuery;
 import com.legend.base.Nullable;
-import com.legend.compiler.spec.typed.TypedNativeCall;
 import com.legend.database.PlanStyle;
-import com.legend.lowering.EditionTable;
-import com.legend.lowering.NamedRule;
 import com.legend.model.ConnectionDefinition.DatabaseType;
 import com.legend.planner.Edition;
 import com.legend.platform.Feature;
@@ -37,17 +34,20 @@ import java.util.TreeSet;
  * taken off by the print door, each comparison across types answered under the door's setting -- is the one typed
  * program both plans read: the product's plan reads it through a query typed under lite's own setting
  * ({@code TypedQuery.withBody}), so the product's planner accepts it. What differs between the two plans is the door's
- * planning alone: its style (its dialects, forms and facets) and its edition (its table, its stamps). Where the
+ * planning alone: its style (its dialects, forms and facets) and its edition (where its programs run, the flags its
+ * code's own text sets; its table and its stamps until the one-edition program's L4, 2026-12-02, which made each of the
+ * door's meanings a function the type-checker writes, so both plans read it in the one body). Where the
  * product's planner refuses the door's body (a function it reaches typed under lite's strict setting), the door's own
  * query is planned with every part of its style answering as the product's style does ({@link #ALL}), and the door is
  * compared with that.
  *
  * <p>A DIFFERENCE IS EXPLAINED ONLY BY THE DOOR'S EDITION, and the rule asks no order. The body is planned again with
  * parts of the door's style answering as the product's style answers -- its dialect, its graph keys' spelling, its
- * judging of upstream's SQL text, its trace cell, each two-form it is asked for ({@code form:<kind>}), its edition (its
- * stamps and its table) and its table's rows alone. The body is EXPLAINED only where (a) with every one of the door's
- * own parts the product's and its edition the door's, the plan is the door's exactly, and (b) with every part the
- * product's, the plan is the product's; where its table's rows are not needed for (a) it is {@link Verdict#STAMPS}.
+ * judging of upstream's SQL text, its trace cell, each two-form it is asked for ({@code form:<kind>}) and its edition.
+ * The body is EXPLAINED only where (a) with every one of the door's own parts the product's and its edition the door's,
+ * the plan is the door's exactly, and (b) with every part the product's, the plan is the product's. (Its table's rows
+ * were a part of their own, and an edition's difference with no row was held as STAMPS, until L4 deleted the table and
+ * the stamps, 2026-12-02.)
  * Otherwise each part whose product answer alone moves the door's plan is named, and the body is FEWER (the door's
  * statements are each one the product's sends, in order: the door writes no SQL of its own and does the rest in Java)
  * or UNEXPLAINED (a finding: SQL the door's style writes that its edition does not name). The parts named are held
@@ -93,10 +93,9 @@ public final class DoorParity {
         /** The door's statements are each one the product's plan sends, in order, and fewer: work the product does in a
          *  statement the door does in Java at the edge (a SQL text judged there). Attributed and held. */
         FEWER,
-        /** The door's edition (its stamps, its table's rows) accounts for the whole difference. */
+        /** The door's edition accounts for the whole difference. (STAMPS, the edition's difference with no row of its
+         *  table, its stamps alone: gone 2026-12-02 with the table and the stamps, the one-edition program's L4.) */
         EXPLAINED,
-        /** The door's edition accounts for the whole difference with no row of its table: its stamps alone. */
-        STAMPS,
         /** A difference the door's edition does not account for: SQL the door's style writes. A finding. */
         UNEXPLAINED,
         /** The door's planning refuses the body. */
@@ -215,8 +214,7 @@ public final class DoorParity {
         if (doorPlan.json().equals(productPlan.json())) {
             return new Result(test, Verdict.IDENTICAL, List.of(), List.of(), List.of(), against);
         }
-        // the door's plan observed: the forms its style is asked for, each row its table names and each check it
-        // leaves out
+        // the door's plan observed: the forms its style is asked for
         Observed observed = new Observed(style, Set.of());
         Planned observedPlan;
         try {
@@ -234,27 +232,19 @@ public final class DoorParity {
         own.addAll(observed.forms);
         Set<String> all = new java.util.LinkedHashSet<>(own);
         all.add(EDITION);
-        all.add(ROWS);
         Planned allProduct = plannedOrRefused(door, runtime, doorOptions, style, all);
         if (!allProduct.json().equals(productPlan.json())) {
-            return new Result(test, Verdict.UNEXPLAINED, List.copyOf(observed.asked), doorPlan.texts(),
+            return new Result(test, Verdict.UNEXPLAINED, List.of(), doorPlan.texts(),
                     productPlan.texts(), "beyond the style: the door's plan with every part of its style the product's"
                             + " is not the product's: " + firstDifference(allProduct.texts(), productPlan.texts())
                             + (against.isEmpty() ? "" : "; " + against));
         }
-        // (a): the door's own parts the product's, its edition and rows the door's
+        // (a): the door's own parts the product's, its edition the door's
         boolean edition = plannedOrRefused(door, runtime, doorOptions, style, Set.copyOf(own)).json()
                 .equals(doorPlan.json());
-        boolean rowsNeeded = !plannedOrRefused(door, runtime, doorOptions, style, Set.of(ROWS)).json()
-                .equals(doorPlan.json());
         if (edition) {
-            List<String> explanations = new ArrayList<>(List.of(EDITION));
-            if (rowsNeeded) {
-                // every row and unchecked kind the plan asked, not only those the difference needs
-                explanations.addAll(observed.asked);
-            }
-            return new Result(test, rowsNeeded ? Verdict.EXPLAINED : Verdict.STAMPS, explanations, doorPlan.texts(),
-                    productPlan.texts(), against);
+            return new Result(test, Verdict.EXPLAINED, List.of(EDITION), doorPlan.texts(), productPlan.texts(),
+                    against);
         }
         // each part whose product answer alone moves the door's plan
         List<String> moving = new ArrayList<>();
@@ -263,12 +253,8 @@ public final class DoorParity {
                 moving.add(part);
             }
         }
-        if (!plannedOrRefused(door, runtime, doorOptions, style, Set.of(EDITION, ROWS)).json()
-                .equals(doorPlan.json())) {
+        if (!plannedOrRefused(door, runtime, doorOptions, style, Set.of(EDITION)).json().equals(doorPlan.json())) {
             moving.add(EDITION);
-        }
-        if (rowsNeeded) {
-            moving.add(ROWS);
         }
         boolean fewer = writesNothingMore(doorPlan.texts(), productPlan.texts());
         return new Result(test, fewer ? Verdict.FEWER : Verdict.UNEXPLAINED, moving, doorPlan.texts(),
@@ -277,19 +263,18 @@ public final class DoorParity {
     }
 
     /** The parts of a door's style: its dialect, its graph keys' spelling, its judging of upstream's SQL text, its trace
-     *  cell, its edition (the stamps and the table), its table's rows alone, and each two-form it is asked for
-     *  ({@code form:<kind>}). */
+     *  cell, its edition, and each two-form it is asked for ({@code form:<kind>}). (ROWS, its table's rows alone: gone
+     *  2026-12-02 with the table, the one-edition program's L4.) */
     static final String DIALECT = "dialect";
     static final String GRAPH_KEYS = "graphKeys";
     static final String ENGINE_TEXT = "engineText";
     static final String TRACE_CELL = "traceCell";
     static final String EDITION = "edition";
-    static final String ROWS = "rows";
 
     /** Every part the product's: the product's style but the door's facets and its comparison setting. A two-form is
      *  named by {@link Observed} as it is asked; {@link #ANY_FORM} stands for all of them. */
     static final String ANY_FORM = "form:*";
-    static final Set<String> ALL = Set.of(DIALECT, GRAPH_KEYS, ENGINE_TEXT, TRACE_CELL, EDITION, ROWS, ANY_FORM);
+    static final Set<String> ALL = Set.of(DIALECT, GRAPH_KEYS, ENGINE_TEXT, TRACE_CELL, EDITION, ANY_FORM);
 
     /** {@code options} with the door's style observed, each part in {@code product} given the product's answer: the
      *  style's parts by the observer, and the SQL-text arm ({@link #ENGINE_TEXT}) left out of the options, as the
@@ -363,11 +348,10 @@ public final class DoorParity {
     }
 
     /** A door's style, observed: everything its own but each part named in {@code product}, which answers as the
-     *  product's style does; the forms it is asked for and the rows and checks its table answers are recorded. */
+     *  product's style does; the forms it is asked for are recorded. */
     private static final class Observed implements PlanStyle {
         private final PlanStyle base;
         private final Set<String> product;
-        final Set<String> asked = new TreeSet<>();
         final Set<String> forms = new TreeSet<>();
 
         Observed(PlanStyle base, Set<String> product) {
@@ -420,7 +404,8 @@ public final class DoorParity {
     }
 
     /** An edition: the door's ({@code base}), or where the product's edition is asked for ({@link #EDITION}) the
-     *  product's ({@code lite}) in all but its comparison setting, which stays the door's; its table observed. */
+     *  product's ({@code lite}) in all but the edition its code is typed in, which stays the door's. (Its table, observed
+     *  row by row until 2026-12-02: deleted with the one-edition program's L4.) */
     private record Watched(Edition base, Edition lite, Observed by) implements Edition {
 
         private Edition answering() {
@@ -433,11 +418,6 @@ public final class DoorParity {
         }
 
         @Override
-        public boolean marksOutsideStore() {
-            return answering().marksOutsideStore();
-        }
-
-        @Override
         public Set<Feature> writtenFlagsRead() {
             return answering().writtenFlagsRead();
         }
@@ -445,46 +425,6 @@ public final class DoorParity {
         @Override
         public com.legend.compiler.spec.edition.Edition typedIn() {
             return base.typedIn();
-        }
-
-        @Override
-        public boolean rowsByDatabase() {
-            return answering().rowsByDatabase();
-        }
-
-        @Override
-        public EditionTable table(@Nullable DatabaseType database) {
-            EditionTable table = answering().table(database);
-            return new EditionTable() {
-                @Override
-                public @Nullable NamedRule lowersAs(TypedNativeCall call, Set<Feature> features) {
-                    NamedRule rule = table.lowersAs(call, features);
-                    if (by.product.contains(ROWS)) {
-                        return null;
-                    }
-                    if (rule != null) {
-                        by.asked.add("row:" + rule);
-                    }
-                    return rule;
-                }
-
-                @Override
-                public boolean checks(com.legend.sql.RaiseKind kind, @Nullable TypedNativeCall call) {
-                    boolean checks = table.checks(kind, call);
-                    if (by.product.contains(ROWS)) {
-                        return true;
-                    }
-                    if (!checks) {
-                        by.asked.add("unchecked:" + kind);
-                    }
-                    return checks;
-                }
-
-                @Override
-                public String emptyCellWord() {
-                    return table.emptyCellWord();
-                }
-            };
         }
     }
 }

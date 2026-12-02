@@ -46,7 +46,9 @@ class ComparisonDoorReadsRatchetTest {
         // doors' tables) first asked the table a second time, from Lowerer.rowCellsJoined; the top-down audit found it
         // (finding 6) and the user ruled "we have to fix this Properly": a row's cells joined take their rule at
         // Scalars.lower like every call (Scalars.rowCellTexts), and the second read is gone
-        pins.put("doorsRule\\(", 2);
+        // 2 -> 0, 2026-12-02, the one-edition program's L4: the doors' tables are deleted, and with them the lookup --
+        // every function a door means its own way is one the type-checker writes, lowered by its own rule (a shrink)
+        pins.put("doorsRule\\(", 0);
         // 1 -> 0, the same slice: legend-engine's equality is its own function (Pure.Lite.EQUAL_AS_WRITTEN_IN_PLACE)
         // and Lowerer.written reads the function and the call's stamp; EditionTable.emptySideIsFalse is deleted
         pins.put("\\.emptySideIsFalse\\(", 0);
@@ -65,7 +67,10 @@ class ComparisonDoorReadsRatchetTest {
         // 2026-12-02 (P6 of the one-edition proof): 2 -> 1, Lowerer.written no longer reads it -- legend-engine's
         // in-place equality outside a store query is settled into legend-pure's "as written" one where the planner
         // learns where it runs (compiler.spec.edition.OutsideAStoreQuery); DateShifts carries it still (a shrink)
-        pins.put("\\.outsideStore\\(\\)", 1);
+        // 1 -> 0, 2026-12-02, the one-edition program's L4 (census C19): the stamp is deleted -- nothing after the
+        // type-checker reads where a call runs; the planner gives Pure's own function to code outside any store query
+        // (OutsideAStoreQuery) and DateShifts has nothing to carry (a shrink)
+        pins.put("\\.outsideStore\\(\\)", 0);
         pins.put("Comparisons\\.emptySideByPlace\\(", 1);
         return pins;
     }

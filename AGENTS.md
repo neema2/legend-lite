@@ -250,8 +250,9 @@
 >    the database: per row, inside a lambda, under any function outside the list) is lite's own text, a row of the
 >    register.
 > 6. **The product's SQL never imitates upstream's text.** What legend-engine itself sends to the database inside a
->    store query (its plain casts to text, its `TDSNull` word, its `trim`) is MEANING, a row of the door's table, not
->    printing.
+>    store query (its plain casts to text, its `TDSNull` word, its `trim`) is MEANING, not printing: a function of
+>    legend-engine's edition that the type-checker writes (the one-edition program's L4, 2026-12-02, amended under the
+>    plan of record's item 22 (4), "1-4 okay": a row of the door's table until then).
 >
 > Never: run anything in order to print (a pre-read, a query of its own); make the print a special kind of assert or
 > judgment; add a printing special case that none of 1 to 6 covers. Built: a query's answer since step 8's first
@@ -345,8 +346,11 @@
 >   under `!` or a `forAll` -- the equality answers for its empty side where it is written (`Lowerer.written`,
 >   `lowering.Equalities.emptySidesAsPure`). On lite's route and at legend-pure's door; legend-engine's door answers
 >   as legend-engine does, by where the comparison runs (legend-engine's equality is a function of its own,
->   `Pure.Lite.EQUAL_AS_WRITTEN_IN_PLACE`, read with the call's stamp in `Lowerer.written`; step 6B's slice 7,
->   2026-11-28: until then the lowering asked the door's table, `EditionTable.emptySideIsFalse`).
+>   `Pure.Lite.EQUAL_AS_WRITTEN_IN_PLACE`: outside any store query the planner makes it legend-pure's, worked out from
+>   the program's shape (`compiler.spec.edition.OutsideAStoreQuery`), and one that reaches `Lowerer.written` is inside
+>   a store query by construction. The one-edition program's P6 and L4, 2026-12-02, amended under the plan of record's
+>   item 22 (4): until then read with a stamp on the call; before step 6B's slice 7, 2026-11-28, the lowering asked
+>   the door's table).
 > - **`eq`** (the user, 2026-11-29, to the two answers put that day: "Yes to all decision"): `eq` is the same type
 >   and the same value, as legend-pure defines it -- `eq(1, 1D)` is false where `1 == 1D` is true -- and an object's
 >   identity (two instances written apart are never `eq`, whatever their keys). Two Pairs or Lists built apart,

@@ -30,7 +30,7 @@ public final class PureText {
     private static final DatabaseType ENGINE_TEST_DATABASE = DatabaseType.H2;
 
     /** THE DATABASES ON WHICH LEGEND-ENGINE'S {@code substring}, {@code indexOf} AND {@code substr} ARE CHECKED (A3: the
-     *  door's table, {@link EngineTable}; the user's ruling of 2026-11-20 ~07:55, "Delete the settings, make
+     *  edition's own functions since L4, its table until then; the user's ruling of 2026-11-20 ~07:55, "Delete the settings, make
      *  engine only mode for engine for everything", claude/compat-program 25ede64f §1). legend-engine sends those calls
      *  to the database as written, and the database's own functions decide, so its answer is checked per database:
      *  H2 and DuckDB, by the batteries (pct/batteries/agreement_engine_*.tsv, each answer legend-engine's but the
@@ -38,8 +38,8 @@ public final class PureText {
      *  call is refused by name until it is checked (the database lanes); the table's rows name no database. */
     private static final java.util.Set<DatabaseType> CHECKED = java.util.Set.of(DatabaseType.H2, DatabaseType.DuckDB);
 
-    // ---- where each row of legend-engine's door's table answers (EngineTable's rows read these; the table names no
-    //      database) -- a set grows only when a lane has read legend-engine's SQL for the function on the database and
+    // ---- where each of legend-engine's functions answers (its database rows read these, EngineEditionRows; the rows
+    //      name no database) -- a set grows only when a lane has read legend-engine's SQL for the function on the database and
     //      run it beside lite's rule (docs/records/edition-homework/lanes/engine-templates-2026-11-26.md)
 
     /** The databases whose own {@code substring}, position, {@code round} and date difference are read as
@@ -169,11 +169,11 @@ public final class PureText {
             }
             if (kind == com.legend.planner.Edition.class) {
                 // the door's edition (the edition program's step 2): this style is legend-pure's door (PCT's
-                // legend-pure run, legend-pure's own tests'), and hands legend-pure's edition, whose only rows are
-                // where equal numbers of different types land (PureTable; step 6's slice 6.2, 2026-11-26: until then
+                // legend-pure run, legend-pure's own tests'), and hands legend-pure's edition, whose functions say
+                // where equal numbers of different types land (PureEditionRows since L4; step 6's slice 6.2, 2026-11-26: until then
                 // the product's edition as it is). The corpus and legend-engine's doors hand their own in its place
                 // (ENGINE_TESTS, PURE_V1, ENGINE_PCT)
-                return kind.cast(PureTable.DOOR);
+                return kind.cast(PureEdition.DOOR);
             }
             throw new com.legend.error.NotImplementedException("the two-form kind " + kind.getName()
                     + " is none of the declared kinds (com.legend.edge.PlanStyleFacets.TWO_FORMS)");
@@ -202,23 +202,12 @@ public final class PureText {
 
     };
 
-    /** CENSUS CLASS A (docs/records/pure-v1-engine-census-2026-11-17.md): the kinds legend-engine 4.145.0's pure/v1
-     *  route writes no check for in its SQL -- the database decides (rem's and divide's {@code mod} and {@code /},
-     *  {@code sqrt}, {@code acos} and {@code asin}, the shifts, {@code toOne}'s {@code processNoOp}, {@code slice},
-     *  {@code range}, {@code processCast}, the parses' plain casts). */
-    static final java.util.Set<com.legend.sql.RaiseKind> ENGINE_UNCHECKED = java.util.Collections.unmodifiableSet(
-            java.util.EnumSet.of(com.legend.sql.RaiseKind.DIVIDE_BY_ZERO, com.legend.sql.RaiseKind.SQRT_OF_NEGATIVE,
-                    com.legend.sql.RaiseKind.INVERSE_TRIG_OUT_OF_DOMAIN,
-                    com.legend.sql.RaiseKind.SHIFT_OUT_OF_RANGE, com.legend.sql.RaiseKind.SIZE_NOT_MULTIPLICITY,
-                    com.legend.sql.RaiseKind.SLICE_BOUNDS_INVERTED, com.legend.sql.RaiseKind.RANGE_STEP_ZERO,
-                    com.legend.sql.RaiseKind.CAST_IMPOSSIBLE, com.legend.sql.RaiseKind.TEXT_NOT_INTEGER,
-                    com.legend.sql.RaiseKind.TEXT_NOT_FLOAT, com.legend.sql.RaiseKind.TEXT_NOT_DATE));
-
     /** THE PURE/V1 ROUTE'S STYLE (B7, the user's ruling of 2026-11-17: pure/v1 matches legend-engine): {@link #UPSTREAM}
      *  in every dialect and facet but one (a user's call of a plan-text function is refused by name,
-     *  {@link #refusePlanText}), and a raise legend-engine writes no check for ({@link #ENGINE_UNCHECKED}) is the plain
-     *  operation, the database's own error passing through, and the planner is handed legend-engine's edition
-     *  ({@link EngineTable#DOOR}; the edition program's step 2, 2026-11-25: its table and the planner's stamp took the
+     *  {@link #refusePlanText}), and a raise legend-engine writes no check for (its census class A: since L4 of the
+     *  one-edition program its own functions, {@code EngineEditionRows}) is the plain operation, the database's own
+     *  error passing through, and the planner is handed legend-engine's edition
+     *  ({@link EngineEdition#DOOR}; the edition program's step 2, 2026-11-25: its table and the planner's stamp took the
      *  place of the door's rewrite of the typed query). Handed by the pure/v1 routes alone ({@link PureV1Routes},
      *  {@link EdgeServer#runner}); PCT's legend-pure run keeps {@link #UPSTREAM}, the corpus plans under
      *  {@link #ENGINE_TESTS} and PCT's legend-engine run under {@link #ENGINE_PCT}. */
@@ -262,7 +251,7 @@ public final class PureText {
         public <F> F twoForm(Class<F> kind, F productForm) {
             if (kind == com.legend.planner.Edition.class) {
                 java.util.Objects.requireNonNull(productForm, "a two-form hook's product form");
-                return kind.cast(EngineTable.DOOR);
+                return kind.cast(EngineEdition.DOOR);
             }
             return UPSTREAM.twoForm(kind, productForm);
         }
@@ -270,20 +259,20 @@ public final class PureText {
 
     /** LEGEND-ENGINE'S OWN TESTS' STYLE (the relational corpus; the edition program's step 3, 2026-11-26;
      *  docs/records/edition-plan-to-finish-stage-b-2026-11-25.md section 2.3): {@link #UPSTREAM} in every dialect,
-     *  facet and form, and the planner is handed legend-engine's tests' edition ({@link EngineTable#TESTS}). A test of
+     *  facet and form, and the planner is handed legend-engine's tests' edition ({@link EngineEdition#DOOR}). A test of
      *  legend-engine's is Pure code that legend-pure runs, around queries it hands to {@code execute()}, which
      *  legend-engine runs: the queries get legend-engine's meaning, as at its API, and every call of the test's own
      *  code is stamped and keeps Pure's. Until this step the corpus planned under {@link #UPSTREAM}, lite's meaning on
      *  both sides. PCT's legend-pure run keeps {@link #UPSTREAM}: legend-pure's own tests, one audience throughout. */
-    public static final PlanStyle ENGINE_TESTS = withEdition(UPSTREAM, EngineTable.TESTS);
+    public static final PlanStyle ENGINE_TESTS = withEdition(UPSTREAM, EngineEdition.DOOR);
 
     /** PCT'S LEGEND-ENGINE RUN'S STYLE (the edition program's step 3's remainder, 2026-11-26): {@link #PURE_V1} in
      *  every dialect and form, {@link #UPSTREAM}'s facets (a test's: the plan-text functions answer there, which
      *  {@link #PURE_V1} refuses a user), and the planner is handed PCT's legend-engine run's edition
-     *  ({@link EngineTable#PCT}). A PCT case reaches lite as the one expression legend-engine's own PCT adapter sends
+     *  ({@link EngineEdition#PCT}). A PCT case reaches lite as the one expression legend-engine's own PCT adapter sends
      *  to the database, so all of it is a store query's code: nothing is stamped, and every row of legend-engine's
      *  table answers. At legend-engine's API ({@link #PURE_V1}) a statement that reads no store is its own Java's. */
-    public static final PlanStyle ENGINE_PCT = withEdition(PURE_V1, UPSTREAM, EngineTable.PCT);
+    public static final PlanStyle ENGINE_PCT = withEdition(PURE_V1, UPSTREAM, EngineEdition.PCT);
 
     /** A USER'S CALL OF A PLAN-TEXT FUNCTION AT LEGEND-ENGINE'S DOOR IS REFUSED BY NAME (the user's ruling of
      *  2026-11-26: "I'm good with refusing those engine functions in the user/product path"; the register's S427).
@@ -308,13 +297,13 @@ public final class PureText {
 
     /** {@code base} in every dialect, facet and form, with the planner handed {@code edition} in the place of the
      *  base's own. */
-    private static PlanStyle withEdition(PlanStyle base, EngineTable edition) {
+    private static PlanStyle withEdition(PlanStyle base, EngineEdition edition) {
         return withEdition(base, base, edition);
     }
 
     /** {@code base} in every dialect and form, its facets {@code facets}' own, with the planner handed
      *  {@code edition} in the place of the base's own. */
-    private static PlanStyle withEdition(PlanStyle base, PlanStyle facets, EngineTable edition) {
+    private static PlanStyle withEdition(PlanStyle base, PlanStyle facets, EngineEdition edition) {
         return new PlanStyle() {
             @Override
             public SqlDialect dialect(DatabaseType type) {

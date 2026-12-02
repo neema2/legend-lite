@@ -252,7 +252,9 @@ class SqlFnSortedTest {
                     // holds no row, SideEqualities.boundOnce; lowering.InstanceEquality: gone the same day, a
                     // shrink -- its list comparisons are EqSame's)
                     "com.legend.lowering.Equalities",
-                    "com.legend.lowering.NamedRules",   // 2026-11-30, the edition program's step 8, B4: an empty cell's text written as the door's table's word (EMPTY_CELL_TEXT_AS_TDS_NULL), in place of the edge's SQL pass
+                    // (lowering.NamedRules, an empty cell's text as the door's table's word since 2026-11-30: gone
+                    // 2026-12-02 with the class, the one-edition program's L4 -- the edition's function
+                    // cellTextWritingEmpty, Scalars' rule, writes it; a shrink)
                     "com.legend.lowering.ProductRelationText",   // 2026-11-25, B2b S5a: lite's relation toString
                     // (lowering.LiteVerdictWords, census J29's lite verdict sentences: gone 2026-11-22, item 3's S4 step 4)
                     "com.legend.lowering.CanonicalRenderSql", "com.legend.lowering.CollectionLanes",
@@ -302,7 +304,9 @@ class SqlFnSortedTest {
                     "com.legend.lowering.AsWritten",
                     "com.legend.lowering.SideEqualities",   // 2026-11-27, the edition program's step 6: the judge's comparison of two sides is the product's equality, moved from VerdictSql as it stood
                     "com.legend.lowering.Equalities",
-                    "com.legend.lowering.NamedRules",
+                    // (lowering.NamedRules, a text with no cased letter since 2026-11-26: gone 2026-12-02 with the class,
+                    // the one-edition program's L4 -- legend-engine's isNumeric on its databases, the function
+                    // textHasNoCasedLetter, Scalars' rule; a shrink)
                     "com.legend.lowering.ProductRelationText",   // 2026-11-25, B2b S5b: the CSV's empty String (S420)
                     "com.legend.sql.dialect.SameValuesForm",
                     "com.legend.lowering.AsorReaders", "com.legend.lowering.CalendarAgg",

@@ -179,8 +179,7 @@ public record PlanEnv(ModelContext ctx, @Nullable String runtimeFqn,
         return new com.legend.lowering.Styled(r -> style.facet(com.legend.lowering.PureOnlyTexts.class, r),
                 style.twoForm(com.legend.lowering.LoweringForms.class, com.legend.lowering.ProductLoweringForms.INSTANCE),
                 style.twoForm(com.legend.lowering.DateTimeTexts.class, com.legend.lowering.Styled.LITE_DATE_TIMES),
-                style.twoForm(com.legend.lowering.ListTexts.class, com.legend.lowering.ProductListTexts.INSTANCE),
-                editionTable());
+                style.twoForm(com.legend.lowering.ListTexts.class, com.legend.lowering.ProductListTexts.INSTANCE));
     }
 
     /** P2: the database this environment's statements run on, as the runtime's connections declare it; null for none
@@ -216,20 +215,6 @@ public record PlanEnv(ModelContext ctx, @Nullable String runtimeFqn,
                     + ") is planned in another's style (" + styles + "): type it in the edition of the style it is"
                     + " planned in (TypedQuery.inEdition), as the door does");
         }
-    }
-
-    /** The edition's table for this environment's statements: made for the database they run on, as the runtime's
-     *  connections declare it ({@code Compiler.executesOn}), where the edition's rows depend on it. A runtime that
-     *  binds model data alone declares none (it runs on the platform's own engine, register S27, which is no database
-     *  of the audience's), so its table is made for no database. The lowering is configured after the resolver has
-     *  decided the runtime, so the database is read no earlier than that. */
-    private com.legend.lowering.EditionTable editionTable() {
-        Edition edition = edition();
-        if (!edition.rowsByDatabase() || runtimeFqn == null) {
-            return edition.table(null);
-        }
-        return edition.table(com.legend.Compiler.executesOn(ctx, runtimeFqn) instanceof com.legend.database.Target.Declared d
-                ? d.type() : null);
     }
 
     /** A Lowerer configured by this environment: its frame's time zone, its style's text facets ({@link #styled}: the

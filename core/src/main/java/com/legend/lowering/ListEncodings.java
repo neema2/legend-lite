@@ -273,15 +273,17 @@ final class ListEncodings {
     /** {@code slice(start, stop)}: 0-based exclusive-stop → 1-based
      * inclusive array_slice; NEGATIVE bounds clamp to the list head
      * (PCT — DuckDB reads a negative bound FROM THE END), and inverted
-     * bounds RAISE real pure's message, in the database. */
-    static SqlExpr slice(SqlExpr src, SqlExpr start, SqlExpr stop, EditionTable edition) {
+     * bounds RAISE real pure's message, in the database, where the slice
+     * is {@code checked} (Pure's; legend-engine's {@code sliceAsTheDatabase}
+     * inside a store query is the database's own slice). */
+    static SqlExpr slice(SqlExpr src, SqlExpr start, SqlExpr stop, boolean checked) {
         SqlExpr lo = clamp0(start);
         SqlExpr hi = clamp0(stop);
         SqlExpr sliced = SqlExpr.Call.of(SqlFn.LIST_SLICE, src,
                 onePlus(lo), hi);
-        // the product's guard, or the database's own slice of inverted bounds where the door's table writes no check
-        // for it (EditionTable.checks; B7). A slice is its own node, no call: it carries no stamp
-        if (!edition.checks(com.legend.sql.RaiseKind.SLICE_BOUNDS_INVERTED, null)) {
+        // the product's guard, or the database's own slice of inverted bounds for the function that writes no check
+        // (the slice's function, the type-checker's choice; L4 of the one-edition program, 2026-12-02)
+        if (!checked) {
             return sliced;
         }
         return new SqlExpr.Case(List.of(

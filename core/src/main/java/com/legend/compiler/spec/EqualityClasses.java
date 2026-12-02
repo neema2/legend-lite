@@ -57,8 +57,7 @@ public final class EqualityClasses {
         }
         Comparison comparison = COMPARISONS.get(com.legend.builtin.Comparisons.lites(c.callee().id()));
         return comparison == null || comparison.kind() == TypedCrossTypeComparison.Kind.ASSERT ? answer
-                : new com.legend.compiler.spec.typed.TypedNativeCall(c.callee(), c.args(), c.info(), null,
-                        c.outsideStore());
+                : new com.legend.compiler.spec.typed.TypedNativeCall(c.callee(), c.args(), c.info(), null);
     }
 
     /** A comparison the rule reads: its kind and its operator as a message writes it. */

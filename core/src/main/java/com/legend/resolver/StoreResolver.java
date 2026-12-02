@@ -125,9 +125,9 @@ public final class StoreResolver {
     }
 
     /** THE STAMP ON THE MODEL'S AND THE MAPPINGS' CODE (the edition program's step 2, 2026-11-25): the code this
-     *  resolution stamps as outside any store query as it brings it into a statement ({@link StampedCode};
-     *  {@code TypedNativeCall.outsideStore}), for the lowering's edition table. The planner decides it per statement
-     *  from its door's edition ({@code planner.Edition}); the product stamps none. Every resolver this one makes for a
+     *  resolution stamps as outside any store query as it brings it into a statement ({@link StampedCode}):
+     *  an edition's "as the database" functions in it mapped to Pure's own. The planner works it out from the
+     *  statement's shape ({@code planner.Placement}, P10). Every resolver this one makes for a
      *  nested resolution is made with it. */
     private final StampedCode outside;
 
@@ -2921,7 +2921,7 @@ public final class StoreResolver {
                         new TypedCInteger(k + 1, com.legend.compiler.element.type
                                 .ExprType.one(com.legend.compiler.element.type
                                         .Type.Primitive.INTEGER)),
-                        nc.info());
+                        nc.info(), TypedSlice.OF_A_LIST);
                 continue;
             }
             TypedSortBy asSort = ClassSorts.classSortOf(cur);
@@ -3312,7 +3312,7 @@ public final class StoreResolver {
                 case TypedLimit l -> new TypedLimit(FlattenOps.byDeclarationOrder(pipeline), l.count(), pipeline.info());
                 case TypedDrop d -> new TypedDrop(FlattenOps.byDeclarationOrder(pipeline), d.count(), pipeline.info());
                 case TypedSlice sl -> new TypedSlice(FlattenOps.byDeclarationOrder(pipeline), sl.start(), sl.stop(),
-                        pipeline.info());
+                        pipeline.info(), sl.function());
                 case TypedSortBy sb -> new TypedSortBy(pipeline,
                         substitution(cs, m, assocs, assocEnds, existsSubs, aggReads, inQueryReads, false, fresh, sb.key(), context).rewriteLambda(sb.key()),
                         sb.ascending(), sb.keyAlias(), pipeline.info());

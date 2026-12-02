@@ -80,13 +80,52 @@ public final class EditionRules {
         };
     }
 
-    /** P5: THE FUNCTION A CALL IS IN ITS EDITION where its list can mix number types ({@code list}, the list's type):
-     *  null for the call's own -- lite's, and any list whose type holds one kind of value. */
-    public static @Nullable FunctionId tieFunction(Edition edition, FunctionId called,
-            com.legend.compiler.element.type.Type list) {
+    /** L4: THE FUNCTION A CALL IS IN ITS EDITION where a fact of its typed arguments holds ({@link EditionRows.Fact}):
+     *  null for the call's own -- lite's, and any call whose row's fact does not hold. A fact of the program's types,
+     *  decided where the call is typed, never a value. */
+    public static EditionRows.@Nullable WhenTyped typedFunction(Edition edition, FunctionId called,
+            java.util.List<com.legend.compiler.spec.typed.TypedSpec> args,
+            com.legend.compiler.element.type.Type result) {
         return switch (edition) {
             case LITE -> null;
-            case PURE, ENGINE -> canHoldATie(list) ? rows(edition).tieFunctions().get(called) : null;
+            case PURE, ENGINE -> firstThatHolds(rows(edition).typedFunctions().get(called), args, result);
+        };
+    }
+
+    private static EditionRows.@Nullable WhenTyped firstThatHolds(
+            java.util.@Nullable List<EditionRows.WhenTyped> rows,
+            java.util.List<com.legend.compiler.spec.typed.TypedSpec> args,
+            com.legend.compiler.element.type.Type result) {
+        if (rows == null) {
+            return null;
+        }
+        for (EditionRows.WhenTyped row : rows) {
+            if (holds(row.fact(), args, result)) {
+                return row;
+            }
+        }
+        return null;
+    }
+
+    /** Whether {@code fact} holds of a call with these typed arguments and this result type. */
+    private static boolean holds(EditionRows.Fact fact, java.util.List<com.legend.compiler.spec.typed.TypedSpec> args,
+            com.legend.compiler.element.type.Type result) {
+        com.legend.compiler.spec.typed.@Nullable TypedSpec first = args.isEmpty() ? null : args.get(0);
+        return switch (fact) {
+            case ALWAYS -> true;
+            case FIRST_OPERAND_A_FLOAT -> first != null
+                    && first.info().type() == com.legend.compiler.element.type.Type.Primitive.FLOAT;
+            case FIRST_OPERAND_A_DATE_TIME -> first != null
+                    && first.info().type() == com.legend.compiler.element.type.Type.Primitive.DATE_TIME;
+            case FIRST_OPERAND_ALWAYS_EMPTY -> first != null
+                    && first.info().multiplicity() instanceof com.legend.compiler.element.type.Multiplicity.Bounded b
+                    && b.upper() != null && b.upper() == 0;
+            case FIRST_OPERAND_ZERO_OR_ONE -> first != null
+                    && first.info().multiplicity() instanceof com.legend.compiler.element.type.Multiplicity.Bounded b
+                    && b.lower() == 0 && b.upper() != null && b.upper() == 1;
+            case FIRST_OPERAND_A_ROWS_CELLS -> first instanceof com.legend.compiler.spec.typed.TypedCollection cells
+                    && cells.rowCells();
+            case A_TIE_CAN_STAND -> canHoldATie(result);
         };
     }
 
@@ -149,6 +188,13 @@ public final class EditionRules {
     public static @Nullable FunctionId puresOwn(FunctionId asTheDatabase) {
         if (com.legend.builtin.Pure.AT_LEGEND_LITE_CAST_AS_THE_DATABASE.contains(asTheDatabase)) {
             return CAST;
+        }
+        for (EditionRows rows : INSTALLED.values()) {
+            // L4: a typed row's function, as its rows say it is outside a store query
+            FunctionId outside = rows.outsideFunctions().get(asTheDatabase);
+            if (outside != null) {
+                return outside;
+            }
         }
         for (EditionRows rows : INSTALLED.values()) {
             for (var e : rows.calledFunctions().entrySet()) {
