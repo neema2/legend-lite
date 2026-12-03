@@ -289,6 +289,17 @@ others are the audit's, each checked when its piece is built:
 
 ## 8. After this program: what comes next, as it stands today
 
+- **A graph fetch's answer as a typed struct** (the user, 2026-12-03: "I guess it can return a struct? All the rows
+  should have same shape"). The graph fetch tree fixes the shape when the query is planned: one row per root object,
+  a to-one child a Struct, a to-many child a List of Structs, a missing value a null field; a subtype branch's extra
+  properties are fields that are null when the row is not that subtype, plus a field naming the row's class. Lite's
+  Arrow writer already writes a Struct for a column whose plan declares `STRUCT<...>`; a class-typed column is carried
+  as JSON text today (`ArrowWriter.byPureType`). The work: the planner declares the tree's shape as the column's type;
+  a database whose driver returns nested values is read directly, any other still builds JSON, which the reader
+  decodes into the declared shape (the parse cost to measure first). Then legend-engine's door prints its JSON in Java
+  from the typed rows (the print rule), and the graph keys (C06) and the one-object result (C12c) leave the core with
+  nothing carried for them. Recommended as its own step right after this program; the user's choice whether it
+  replaces C06's interim fix (the key's parts carried to the door).
 - **One equality.** The code that compares two values is 12,093 lines (the ledger's pin). The finish line is about
   1,500 lines of clean equality (`step-6b/ONE-EQUALITY-FINISH-LINE.md`). It is not one equality yet; that is the next
   big program.
