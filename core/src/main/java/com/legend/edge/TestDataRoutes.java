@@ -30,8 +30,8 @@ import java.util.Map;
  *   <li>{@code generateSeedData}: the seed's chosen keys of the query's starting table, as upstream's JSON
  *       ({@link TestDataPlanner#seedJson}; register S198's order).</li>
  *   <li>{@code generateTestData_WithSeed}: the test data from the given identifiers ({@link TestDataPlanner#plan}),
- *       as {@code text/plain}: the routes' layout of the plan's tables and rows ({@link #routesText}), the function's
- *       cells (R5, register S191).</li>
+ *       as {@code text/plain}: the product's text, its one statement run once, re-laid out as the routes write it
+ *       ({@link #routesText}), the function's cells (R5, register S191).</li>
  *   <li>{@code generateTestData_WithDefaultSeed}: the same from the default seed, its keys the statement's first clause
  *       (one statement, where upstream runs two plans).</li>
  *   <li>{@code DONOTUSE_generateTestData}: the census ({@link TestDataCensus}) as upstream's embedded data.</li>
@@ -53,36 +53,134 @@ public final class TestDataRoutes {
     // a fact of the generator's code, its edition's, LitePrinting.TO_THE_SECOND)
 
     /**
-     * LEGEND-ENGINE'S ROUTES' TEXT OF THE GENERATED DATA, laid out from the tables and rows the generator's plan states
-     * (census C13 of the one-edition program, 2026-12-03; the user's ruling that day, plan of record item 35, "Test data
-     * - okay": until then the routes handed the product's generator a form of their own, {@code TestDataPlanner.Printing},
-     * J7/K12 of the edge audit, 2026-11-17). Upstream's {@code TestDataGenerationAPI} runs the generator's PLAN form
-     * ({@code planTestDataGenerationWithParameterValuePairs}) and writes its rows with
-     * {@code TestDataGeneration.manageTestDataResult}: the tables by schema then table (:282, {@code schemaName + '.' +
-     * relationName}); each table's columns by their model names, its header their declared names (the B2d.3 audit's M1).
-     * The lines are the product's ({@link TestDataPlanner#lines}), asked in the route's column order: each cell as lite's
-     * text writes it (a timestamp to the second, the generator's code's edition's, {@code LitePrinting.TO_THE_SECOND}),
-     * the lines ordered by those cells, by the database. {@code run} answers a lines statement: its one text. Public for
-     * its tests (the generator's own, which pin the routes' text beside the function's).
+     * LEGEND-ENGINE'S ROUTES' TEXT OF THE GENERATED DATA, re-laid out in Java from the PRODUCT'S text (the user,
+     * 2026-12-03, on the routes' per-table statements census C13 left: "I don't mind if the backwards compatible one is
+     * multi-statement as long as the product is single statement", and the print rule's answer the same day: the route
+     * runs the product's plan and re-spells its answer). {@code text} is what the generator's one statement answers
+     * ({@code TestDataPlanner.Planned#csv}, lite's own text, run once); this writes the same tables, rows and cells as
+     * upstream's {@code TestDataGenerationAPI} lays them out ({@code TestDataGeneration.manageTestDataResult}): the tables
+     * by schema then table (:282, {@code schemaName + '.' + relationName}); each table's columns by their model names,
+     * its header their declared names (the B2d.3 audit's M1); a timestamp to the second, as its {@code toCSVString}
+     * writes it (register S306: a value's own spelling, the edge's where the print is at the end -- the text rule's
+     * second clause); a table with no row a blank line. Nothing is computed here: the rows, their cells and their order
+     * are the product's (each line's cells reordered, never the lines). The text is read by the plan's facts -- its
+     * tables in the walk's order, each with its columns in the text's order ({@code Planned#tables}) -- and a text that
+     * does not read so is refused by name (a cell the product writes unquoted with a comma in it, or a one-column
+     * table's cell {@code -----}). Public for its tests (the generator's own, which pin the routes' text beside the
+     * function's).
      */
-    public static String routesText(TestDataPlanner.Planned planned, java.util.function.Function<SqlQuery, String> run) {
-        List<Integer> order = new ArrayList<>();
-        for (int i = 0; i < planned.tables().size(); i++) {
-            order.add(i);
-        }
-        order.sort(java.util.Comparator.comparing(i -> planned.tables().get(i).schema() + "."
-                + planned.tables().get(i).table()));
-        StringBuilder text = new StringBuilder();
-        for (int i : order) {
-            TestDataPlanner.Table t = planned.tables().get(i);
+    public static String routesText(TestDataPlanner.Planned planned, String text) {
+        Map<String, String> blocks = new java.util.TreeMap<>();
+        int[] at = {0};
+        for (TestDataPlanner.Table t : planned.tables()) {
+            line(text, at, t.schema(), t);
+            line(text, at, t.table(), t);
+            line(text, at, null, t);   // the product's header, the plan's columns in its order
             List<String> columns = routesOrder(t.def(), t.columns());
-            text.append(t.schema()).append('\n').append(t.table()).append('\n')
-                    .append(String.join(",", columns.stream().map(c -> headerName(t.def(), c)).toList())).append('\n');
-            String lines = run.apply(TestDataPlanner.lines(planned, t, columns));
-            // a table with no row is a blank line, as upstream writes it (the B2d.3 audit's M2, 2026-11-12)
-            text.append(lines.isEmpty() ? "\n" : lines).append("-----\n");
+            StringBuilder lines = new StringBuilder();
+            if (t.columns().size() > 1 && text.startsWith("\n", at[0])) {
+                at[0]++;   // no row: the product's blank line
+            } else {
+                while (!text.startsWith("-----\n", at[0])) {
+                    List<String> cells = record(text, at, t);
+                    for (int k = 0; k < columns.size(); k++) {
+                        String cell = cells.get(t.columns().indexOf(columns.get(k)));
+                        lines.append(k == 0 ? "" : ",").append(timestamp(t.def(), columns.get(k))
+                                ? toTheSecond(cell, t) : cell);
+                    }
+                    lines.append('\n');
+                }
+            }
+            line(text, at, "-----", t);
+            String key = t.schema() + "." + t.table();
+            if (blocks.put(key, t.schema() + "\n" + t.table() + "\n"
+                    + String.join(",", columns.stream().map(c -> headerName(t.def(), c)).toList()) + "\n"
+                    // a table with no row is a blank line, as upstream writes it (the B2d.3 audit's M2, 2026-11-12)
+                    + (lines.isEmpty() ? "\n" : lines) + "-----\n") != null) {
+                throw unread(t, "a table the plan states twice");
+            }
         }
-        return text.toString();
+        if (at[0] != text.length()) {
+            throw new IllegalStateException("testDataGen: the product's text holds more than the plan's "
+                    + planned.tables().size() + " tables: " + text.substring(at[0]));
+        }
+        return String.join("", blocks.values());
+    }
+
+    /** The product's line at {@code at}, {@code expected} where it is given, its end passed. */
+    private static void line(String text, int[] at, @com.legend.base.Nullable String expected,
+            TestDataPlanner.Table t) {
+        int end = text.indexOf('\n', at[0]);
+        if (end < 0 || (expected != null && !text.substring(at[0], end).equals(expected))) {
+            throw unread(t, "expected " + (expected == null ? "its header" : "'" + expected + "'") + " at "
+                    + text.substring(at[0], Math.min(text.length(), at[0] + 80)));
+        }
+        at[0] = end + 1;
+    }
+
+    /** One line of the product's text at {@code at}, its cells as written (a quoted cell with its quotes, RFC 4180:
+     *  a quote inside doubled, a comma or a line break inside it the cell's own), its end passed. */
+    private static List<String> record(String text, int[] at, TestDataPlanner.Table t) {
+        List<String> cells = new ArrayList<>();
+        int i = at[0];
+        int cell = i;
+        boolean quoted = false;
+        for (; i < text.length(); i++) {
+            char ch = text.charAt(i);
+            if (quoted) {
+                if (ch == '"') {
+                    if (i + 1 < text.length() && text.charAt(i + 1) == '"') {
+                        i++;
+                    } else {
+                        quoted = false;
+                    }
+                }
+            } else if (ch == '"') {
+                quoted = true;
+            } else if (ch == ',' || ch == '\n') {
+                cells.add(text.substring(cell, i));
+                cell = i + 1;
+                if (ch == '\n') {
+                    break;
+                }
+            }
+        }
+        if (i >= text.length() || cells.size() != t.columns().size()) {
+            throw unread(t, "a line of " + cells.size() + " cells where its columns are " + t.columns() + ": "
+                    + text.substring(at[0], Math.min(text.length(), i + 1)));
+        }
+        at[0] = i + 1;
+        return cells;
+    }
+
+    /** Whether column {@code c} of {@code def} holds a timestamp (written to the second on the routes). */
+    private static boolean timestamp(com.legend.model.DatabaseDefinition.TableDefinition def, String c) {
+        com.legend.model.RelationalDataType type = TestDataGenerator.column(def, c).dataType();
+        return type instanceof com.legend.model.RelationalDataType.Timestamp
+                || type instanceof com.legend.model.RelationalDataType.TimestampNs;
+    }
+
+    /** The product's text of a timestamp ({@code yyyy-MM-ddTHH:mm:ss.fffffffffZ}, register S312) as upstream's route
+     *  writes it, {@code yyyy-MM-dd HH:mm:ss}: its fraction cut ({@code SimpleDateFormat}'s, register S306); a NULL's
+     *  {@code ---null---} as it is. */
+    private static String toTheSecond(String cell, TestDataPlanner.Table t) {
+        if (cell.equals("---null---")) {
+            return cell;
+        }
+        if (!TIMESTAMP_TEXT.matcher(cell).matches()) {
+            throw unread(t, "a timestamp's text the product does not write: " + cell);
+        }
+        return cell.substring(0, 10) + " " + cell.substring(11, 19);
+    }
+
+    /** The product's text of a timestamp (register S312). */
+    private static final java.util.regex.Pattern TIMESTAMP_TEXT =
+            java.util.regex.Pattern.compile("\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z");
+
+    /** The product's text not read as the plan states it. */
+    private static IllegalStateException unread(TestDataPlanner.Table t, String why) {
+        return new IllegalStateException("testDataGen: the product's text of " + t.schema() + "." + t.table()
+                + " does not read as its plan states: " + why);
     }
 
     /** {@code cols} of {@code def} in the server routes' order (the B2d.3 audit's M1): upstream's plan form sorts a
@@ -248,12 +346,13 @@ public final class TestDataRoutes {
                             r.json().getBoolOr("hashStrings", false), (db, view, reads, tables) -> {
                                 throw new IllegalStateException("a view on the server's route is refused before it is"
                                         + " fetched");
-                            }, seed, com.legend.testdatagen.LitePrinting.TO_THE_SECOND);
+                            }, seed, com.legend.testdatagen.LitePrinting.INSTANCE);
                 } catch (TestDataPlanner.NoRowIdentifiers facts) {
                     // a root no identifier names and no seed starts: upstream's error node, answered by answer below
                     throw unseeded(facts);
                 }
-                return routesText(planned, lines -> run(ctx, lines, r.runtime(), runner));
+                // the product's one statement, run once; its text re-laid out as upstream's route writes it
+                return routesText(planned, run(ctx, planned.csv(), r.runtime(), runner));
             });
         });
         return a.status() == 200 ? new LiteV1Api.Answer(200, a.json(), "text/plain") : a;

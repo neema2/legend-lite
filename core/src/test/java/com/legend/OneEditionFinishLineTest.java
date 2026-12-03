@@ -159,8 +159,9 @@ class OneEditionFinishLineTest {
             new Row("C12e existsJoin", "com.legend.lowering.LoweringForms#existsJoin", Fate.DELETED, false),
             new Row("C12f whereZones", "com.legend.lowering.WhereZones", Fate.DELETED, false),
             // gone 2026-12-03, L7 (census C13, the user's "Test data - okay", plan of record item 35): the generator's
-            // timestamp a fact of its code's edition (LitePrinting); legend-engine's routes lay out the tables and rows the
-            // plan states (TestDataPlanner.lines) and word the fact NoRowIdentifiers (edge.TestDataRoutes)
+            // timestamp a fact of its code's edition (LitePrinting); legend-engine's routes re-lay out the product's one text
+            // by the tables the plan states and word the fact NoRowIdentifiers (edge.TestDataRoutes; a statement a table,
+            // TestDataPlanner.lines, until later that day)
             new Row("C13 the test-data generator's printing", "com.legend.testdatagen.TestDataPlanner$Printing",
                     Fate.PRESENTER, false),
             // gone 2026-12-03, L7 (the user: "yes the sql lite ran!"): every door's activity reports lite's own SQL; the

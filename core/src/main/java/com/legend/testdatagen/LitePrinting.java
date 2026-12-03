@@ -19,8 +19,8 @@ import java.util.List;
  * plan of record item 35): the tables in the walk's order, the columns by their display names, every relation tree
  * admitted, a starting table with no identifiers refused as the fact {@link TestDataPlanner.NoRowIdentifiers}. Until
  * then this class was the product's form of the generator's {@code Printing}, the door's hook, and legend-engine's
- * routes passed their own; they now lay out the tables and rows the plan states ({@code TestDataPlanner.Planned#lines})
- * in Java ({@code edge.TestDataRoutes}).
+ * routes passed their own; they now run the product's one statement and re-lay out its text by the tables the plan
+ * states, in Java ({@code edge.TestDataRoutes}), a timestamp to the second there.
  */
 public final class LitePrinting {
 

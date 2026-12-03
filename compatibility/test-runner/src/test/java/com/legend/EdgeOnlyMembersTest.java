@@ -354,8 +354,8 @@ class EdgeOnlyMembersTest {
             // B2b S5c, and the format with it)
             Map.entry("com.legend.sql.SqlDdl$DropSchema#<init>(java.lang.String, boolean)",
                     "2026-11-18: MIR DDL, lite's own vocabulary (the edge cannot add one: MIR is sealed)"),
-            Map.entry("com.legend.testdatagen.TestDataPlanner#lines(com.legend.testdatagen.TestDataPlanner$Planned, com.legend.testdatagen.TestDataPlanner$Table, java.util.List)",
-                    "2026-12-03: the one-edition program's L7, census C13 (ii), the user's \"Test data - okay\": the generator's plan states its tables, and a table's lines in the columns a caller names is the product's statement; legend-engine's routes lay them out by schema and table"),
+            // (TestDataPlanner#lines: gone 2026-12-03, a shrink, the user's "the product is single statement": legend-engine's
+            // routes re-lay out the product's one text, edge.TestDataRoutes.routesText, where they ran a statement a table)
             Map.entry("com.legend.testdatagen.TestDataPlanner#seedFacts(com.legend.compiler.element.ModelContext, com.legend.testdatagen.TestDataPlanner$Seed)",
                     "2026-11-18: lite's test-data generator's own facts (its seed, its keys, its refusals), which the edge writes as upstream's JSON"),
             Map.entry("com.legend.testdatagen.TestDataPlanner$NoRowIdentifiers#database()",

@@ -69,9 +69,9 @@ public final class TestDataPlanner {
 
     /** The generator's plan: one text per fetch ({@code sqls}), and the statement answering the test-data text in its
      *  one cell ({@code csv}), both written in the dialect the caller renders them in; and what a comparison with an
-     *  expected text and the slice read ({@link #same}, {@link #slice}), and a door that lays the text out its own way
-     *  ({@link #lines}): the fetches' clauses in order, each table fetched, in the walk's order, whether its text cells
-     *  are hashed, and how its text prints a timestamp. */
+     *  expected text and the slice read ({@link #same}, {@link #slice}), and a door that re-lays out that text its own
+     *  way ({@code edge.TestDataRoutes}), read: the fetches' clauses in order, each table fetched, in the walk's order
+     *  with its columns in the text's order, whether its text cells are hashed, and how its text prints a timestamp. */
     public record Planned(List<SqlQuery> fetches, SqlQuery csv, List<SqlWith.Cte> clauses, List<Table> tables,
             boolean hashStrings, LitePrinting printing) {
         public Planned {
@@ -81,33 +81,14 @@ public final class TestDataPlanner {
         }
     }
 
-    /** {@code table}'s lines, as one statement's one cell (the plan's clauses before it): its fetches' distinct rows,
-     *  each line its cells in {@code columns}' order -- a cell as the text writes it, joined by commas, ending in a line
-     *  break -- the lines ordered by those cells, the empty text for no row. The tables and their rows as data, which a
-     *  door that lays the text out its own way reads (census C13 of the one-edition program, 2026-12-03: legend-engine's
-     *  routes, {@code edge.TestDataRoutes}, which handed the generator a form of their own until then); {@code columns}
-     *  are the table's own, in any order, every one once. */
-    public static SqlQuery lines(Planned planned, Table table, List<String> columns) {
-        if (!planned.tables().contains(table) || columns.size() != table.columns().size()
-                || !new java.util.HashSet<>(columns).equals(new java.util.HashSet<>(table.columns()))) {
-            throw new IllegalArgumentException("testDataGen: the lines of " + table.schema() + "." + table.table()
-                    + " in the columns " + columns + ": the table's own are " + table.columns());
-        }
-        SqlSource lines = new SqlSource.Subselect(lines(table.def(), table.clauses(), columns, planned.hashStrings(),
-                planned.printing()), "_t", null);
-        SqlSelect cell = new SqlSelect(List.of(new SqlSelect.Projection(SqlExpr.Call.of(SqlFn.COALESCE,
-                SqlExpr.Column.derived("_t", LINES), new SqlExpr.StringLit("")), "lines", null)), false, lines, null,
-                List.of(), null, null, List.of(), null, null, List.of());
-        return SqlWith.prepend(planned.clauses(), cell);
-    }
-
     // (Printing, how the generator's text was laid out -- a timestamp cell's text, the refusal of a starting table no
     // identifier names, the tables' order, the columns' order and header names, the check of the relation tree --
     // handed by the door (J7/K12 of the edge audit, 2026-11-17): deleted 2026-12-03, census C13 of the one-edition
     // program, the user's ruling that day, plan of record item 35 ("Test data - okay"). The text is lite's on every
     // door, its timestamp a fact of the generator's code's edition (LitePrinting); the tables and their rows are data
-    // (Planned#lines), which legend-engine's routes lay out their own way, and a starting table no identifier names is
-    // the fact NoRowIdentifiers, which they word.)
+    // (Planned#tables), and legend-engine's routes re-lay out the product's one text by them (edge.TestDataRoutes; the
+    // per-table statement they ran for it, TestDataPlanner.lines, deleted the same day: one statement, the product's), and
+    // a starting table no identifier names is the fact NoRowIdentifiers, which they word.)
 
     /** One table the generator fetched: its schema and name, its definition, its fetched columns in the test-data
      *  text's order (by display name) and the clauses that fetch it. */

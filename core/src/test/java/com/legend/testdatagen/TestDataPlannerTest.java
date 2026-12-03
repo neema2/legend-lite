@@ -39,16 +39,10 @@ class TestDataPlannerTest {
      *  2026-12-03: a fact of the generator's code; the plan style's two-form answer, the edge's, until then). */
     private static final LitePrinting UPSTREAM = LitePrinting.TO_THE_SECOND;
 
-    /** The server routes' text of {@code planned}, the edge's layout of the plan's tables and rows (census C13 of the
-     *  one-edition program, 2026-12-03: a form the routes handed the generator until then, TestDataRoutes.ROUTE). */
-    private static String routesText(Connection c, SqlDialect dialect, TestDataPlanner.Planned planned) {
-        return com.legend.edge.TestDataRoutes.routesText(planned, q -> {
-            try {
-                return text(c, dialect, q);
-            } catch (Exception e) {
-                throw new IllegalStateException(e);
-            }
-        });
+    /** The server routes' text of {@code planned}: the product's one statement run once, its text re-laid out at the
+     *  edge (the user, 2026-12-03: the product single statement; census C13 ran a statement a table until then). */
+    private static String routesText(Connection c, SqlDialect dialect, TestDataPlanner.Planned planned) throws Exception {
+        return com.legend.edge.TestDataRoutes.routesText(planned, text(c, dialect, planned.csv()));
     }
 
 
@@ -193,9 +187,12 @@ class TestDataPlannerTest {
             LambdaFunction mixed = query("|t::Mixed.all()->project([m|$m.firstName, m|$m.age, m|$m.lastName],"
                     + " ['f', 'a', 'l'])");
             List<TestDataGenerator.TableRowIds> one = List.of(ids("MIXED", "ID", 1L, 2L));
-            assertEquals("default\nMIXED\n\"last name\",AGE,ID,firstName\nkim,40,2,bob\nlee,30,1,ann\n-----\n",
+            // the routes' text: the product's rows in the product's order (by its cells in its columns' order: AGE
+            // first), each line's cells in the routes' column order (2026-12-03: by the cells in the routes' order, a
+            // statement a table, until then -- "kim,40,2,bob" first)
+            assertEquals("default\nMIXED\n\"last name\",AGE,ID,firstName\nlee,30,1,ann\nkim,40,2,bob\n-----\n",
                     routesText(c, dialect, TestDataPlanner.plan(ctx, mixed, "t::M", one, null, false, PlannerViews.of(ctx),
-                            null, UPSTREAM)), type.name());
+                            null, LitePrinting.INSTANCE)), type.name());
             // the function's text: its header as before (upper-cased plain names, sorted so)
             assertEquals("default\nMIXED\nAGE,FIRSTNAME,ID,last name\n30,ann,1,lee\n40,bob,2,kim\n-----\n",
                     text(c, dialect, TestDataPlanner.plan(ctx, mixed, "t::M", one, null, false, PlannerViews.of(ctx),
@@ -206,7 +203,8 @@ class TestDataPlannerTest {
             TestDataPlanner.Seed seed = TestDataPlanner.seed(ctx, none, "t::M", true,
                     PlannerViews.queries(ctx, "t::M", "t::RT"));
             assertEquals("default\nNONE\nID,N\n\n-----\n", routesText(c, dialect,
-                    TestDataPlanner.plan(ctx, none, "t::M", List.of(), null, false, PlannerViews.of(ctx), seed, UPSTREAM)),
+                    TestDataPlanner.plan(ctx, none, "t::M", List.of(), null, false, PlannerViews.of(ctx), seed,
+                            LitePrinting.INSTANCE)),
                     type.name());
         }
     }
