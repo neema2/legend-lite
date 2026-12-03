@@ -114,7 +114,11 @@ class EditionRowsTest {
     void everyDatabaseRowSettlesANamedFunction() {
         var rows = new EngineEditionRows();
         for (var e : rows.databaseRows().entrySet()) {
-            assertTrue(rows.calledFunctions().containsValue(e.getKey()), e.getKey().qualified());
+            // named by a call's function, or by a fact of its types (a Float's and a DateTime's text, toOne of an
+            // operand always empty: written where the operand's type says so)
+            assertTrue(rows.calledFunctions().containsValue(e.getKey()) || rows.typedFunctions().values().stream()
+                    .flatMap(java.util.List::stream).anyMatch(w -> w.becomes().equals(e.getKey())),
+                    e.getKey().qualified());
             assertTrue(!e.getValue().ofs().isEmpty(), e.getKey().qualified() + ": a row names the databases it settles on");
             for (var of : e.getValue().ofs()) {
                 assertTrue(Pure.COMPILER_OWN_IDS.containsKey(of.databases().qualified()), of.databases().qualified());
