@@ -66,8 +66,8 @@ class OneEqualityGuardTest {
     /** Every other file outside {@code sql/} that mentions a comparing instruction, and how often (2026-11-29: 220
      *  in 43 files). Shrink-only: a number moves up on the user's own word alone. */
     private static final Map<String, Integer> OUTSIDE = Map.ofEntries(
-            // (the census: the plan's own 1)
-            Map.entry("edge/EdgeLoweringForms.java", 1),
+            // (edge/EdgeLoweringForms.java 1 -> 0, 2026-12-03, census C12c, the user's "One object - okay", a shrink: the plan's own
+            // site, oneBare's count of the array's rows, went with the fold's SQL -- printed in Java at the edge now)
             // (the census: a door 1, reads a comparison 1)
             Map.entry("edge/InProtocol.java", 2),
             // (the census: a door 2, reads a comparison 5)

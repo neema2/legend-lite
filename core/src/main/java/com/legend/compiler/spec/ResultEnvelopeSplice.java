@@ -655,8 +655,10 @@ public final class ResultEnvelopeSplice {
     /** The values of an {@code execute(...)} whose query is a {@code serialize}
      * (the chain's root under its from() envelopes): the serialize carries what
      * the program wrote, {@code TypedSerialize.readThroughExecuteValues} (train
-     * 17 item 1, 2026-11-18: a fact, the product's; its presentation is the plan
-     * style's, LoweringForms#executeValues). This splice is the ONE place it is
+     * 17 item 1, 2026-11-18: a fact, the product's; its presentation was the
+     * plan style's, LoweringForms#executeValues, until the executeValues spike,
+     * 2026-12-02: lite's array on every door, legend-engine's fold printed at
+     * the edge, compat.PrintedSides). This splice is the ONE place it is
      * set. Any other chain stands as it is (the same instance). */
     private static TypedSpec readThroughExecuteValues(TypedSpec chain) {
         if (chain instanceof TypedFrom fr) {

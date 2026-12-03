@@ -128,7 +128,9 @@ class OneEditionFinishLineTest {
             // gone 2026-12-02, L4: legend-pure's lenient parseJSON is a function its edition and legend-engine's write
             // (parseJsonLeniently, lowered on every door)
             new Row("C12b parsedJson", "com.legend.lowering.LoweringForms#parsedJson", Fate.EDITION_ROW, false),
-            live("C12c executeValues", "com.legend.lowering.LoweringForms#executeValues", Fate.PRESENTER),
+            // gone 2026-12-03, L7 (the user's "One object - okay", plan of record item 35): every door's lowering writes
+            // lite's array; legend-engine's one object bare is printed in Java at its door (compat.PrintedSides.oneBare)
+            new Row("C12c executeValues", "com.legend.lowering.LoweringForms#executeValues", Fate.PRESENTER, false),
             live("C12d objectReferenceConnection", "com.legend.lowering.LoweringForms#objectReferenceConnection",
                     Fate.PRESENTER),
             // gone 2026-12-02, L2: every door writes the EXISTS as lowered and appends its conjuncts (S367 amended)
@@ -214,7 +216,7 @@ class OneEditionFinishLineTest {
                     Fate.DELETED, false));
 
     /** The rows still to leave, over the core's rows: measured 2026-12-02 (L1), 37 of 45. The finish line is 0. */
-    private static final int CORE_TO_GO = 13;   // item 22 (3) of the plan of record, each a deletion: 37 -> 33, L2 (2026-12-02): C44, C37, C12e, C12f; 33 -> 32, L3: C12a; 32 -> 28, L4: C16d, C17, C18, C19; 28 -> 25, L4: C02, C08, C12b; 25 -> 23, L4 (2026-12-03): C16c, C25, the flags settled by the planner; 23 -> 22, L6 (2026-12-03): C03, H2's settings a list, its connection's data; 22 -> 21, L5 (2026-12-03): C16b, legend-engine's PCT door writes the store query; 21 -> 20, L7 (2026-12-03): C38, a door words a model's compile errors; 20 -> 19, L7: C39, a mount words a store's refusal; 19 -> 18, L7: C35's needsAPlan, no test body's run makes legend-engine's answer; 18 -> 17, L7: C34, legend-pure's cell text a receiver at the edge; 17 -> 16, L7 (2026-12-03, the user's "yes the sql lite ran!"): C14, every door's activity reports lite's SQL; 16 -> 15, L7 (2026-12-03, the user's "7 okay"): C05, the trace comment an edition row; 15 -> 13, L7 (2026-12-03, the user's "Yes on run id"): C35's execution and planned, the run's id a fact of every answer
+    private static final int CORE_TO_GO = 12;   // item 22 (3) of the plan of record, each a deletion: 37 -> 33, L2 (2026-12-02): C44, C37, C12e, C12f; 33 -> 32, L3: C12a; 32 -> 28, L4: C16d, C17, C18, C19; 28 -> 25, L4: C02, C08, C12b; 25 -> 23, L4 (2026-12-03): C16c, C25, the flags settled by the planner; 23 -> 22, L6 (2026-12-03): C03, H2's settings a list, its connection's data; 22 -> 21, L5 (2026-12-03): C16b, legend-engine's PCT door writes the store query; 21 -> 20, L7 (2026-12-03): C38, a door words a model's compile errors; 20 -> 19, L7: C39, a mount words a store's refusal; 19 -> 18, L7: C35's needsAPlan, no test body's run makes legend-engine's answer; 18 -> 17, L7: C34, legend-pure's cell text a receiver at the edge; 17 -> 16, L7 (2026-12-03, the user's "yes the sql lite ran!"): C14, every door's activity reports lite's SQL; 16 -> 15, L7 (2026-12-03, the user's "7 okay"): C05, the trace comment an edition row; 15 -> 13, L7 (2026-12-03, the user's "Yes on run id"): C35's execution and planned, the run's id a fact of every answer; 13 -> 12, L7 (2026-12-03, the user's "One object - okay"): C12c, legend-engine's one object bare printed at its door
 
     /** The rows this measure holds. */
     protected List<Row> rows() {

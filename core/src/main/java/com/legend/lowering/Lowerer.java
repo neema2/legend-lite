@@ -1125,14 +1125,11 @@ public final class Lowerer {
         // The resolved GRAPH envelope keeps its CLASS-typed info (the
         // result-shape contract) but lowers as a relation.
         if (spec instanceof TypedSerializeGraph g) {
-            // the value of an engine execute(...) (the splice's mark), the style's form (the audit's J3, 2026-11-17:
-            // LoweringForms#executeValues): the product's lite's own root, the array (the user, 2026-11-03: "the right
-            // clean thing in lite, the backward-compatible thing in compatibility mode"); the edge's the engine
-            // JsonBuilder's cardinality rule, exactly one object bare -- the scalar position's fold (SnapshotEnvelope).
-            // The streaming root (one object per row) never folds
-            if (g.readThroughExecuteValues() && !streamingGraphRoot) {
-                return conformJsonEgress(styled().forms().executeValues(serializeGraph(g, false)));
-            }
+            // lite's own root on every door, the array where the graph is many (the user, 2026-11-03: "the right clean
+            // thing in lite, the backward-compatible thing in compatibility mode"). An engine execute(...)'s values (the
+            // splice's mark) was the plan style's form until census C12c, 2026-12-03 (the audit's J3,
+            // 2026-11-17: legend-engine's JsonBuilder fold written in SQL at the edge): that fold is a format, printed in
+            // Java at the edge where a test's assert reads the values (the print rule; compat.PrintedSides)
             return conformJsonEgress(serializeGraph(g, streamingGraphRoot));
         }
         // A terminal concatenate is a BARE set operation — no wrapping SELECT *.
@@ -4983,12 +4980,12 @@ public final class Lowerer {
                     enclosing.pop();
                 }
             }
-            // scalar-position graph value (H4 snapshot): the style's form (the lens audit's L6, 2026-11-18: until then
-            // legend-engine's one-object-bare fold applied unconditionally) -- the product's lite's array, the edge's
-            // the JsonBuilder rule (LoweringForms#executeValues)
+            // scalar-position graph value (H4 snapshot): lite's array on every door (census C12c, 2026-12-03;
+            // the lens audit's L6, 2026-11-18, made it the style's form, legend-engine's one-object-bare fold at the edge,
+            // and before that the fold applied unconditionally). A value read in the middle of a computation is lite's
+            // own text, the print rule's item 5; one an assert reads at the end is printed at the edge (compat.PrintedSides)
             case TypedSerializeGraph g -> {
-                yield new SqlExpr.ScalarSubquery(conformJsonEgress(styled().forms().executeValues(
-                        serializeGraph(g.asArrayWrapped(), false))));
+                yield new SqlExpr.ScalarSubquery(conformJsonEgress(serializeGraph(g.asArrayWrapped(), false)));
             }
             // static-dispatch match fold (MatchFold doc)
             case com.legend.compiler.spec.typed.TypedMatchRuntime mr ->

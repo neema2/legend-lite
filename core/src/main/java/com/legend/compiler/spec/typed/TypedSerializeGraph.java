@@ -43,8 +43,9 @@ import java.util.List;
  * @param readThroughExecuteValues what the program wrote, carried from
  *                  {@link TypedSerialize#readThroughExecuteValues} by the
  *                  resolver: this graph is the values of an {@code execute(...)}
- *                  call; its root's presentation is the plan style's
- *                  ({@code LoweringForms#executeValues})
+ *                  call (its root's presentation was the plan style's until
+ *                  census C12c, 2026-12-03: lite's array on every
+ *                  door, legend-engine's fold printed at the edge)
  */
 public record TypedSerializeGraph(TypedSpec source, String rowVar,
                                   List<TypedFuncCol> leaves, List<Child> nested,

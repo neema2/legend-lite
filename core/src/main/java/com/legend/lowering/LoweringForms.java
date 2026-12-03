@@ -20,11 +20,11 @@ import com.legend.sql.SqlSelect;
  * <ul>
  * <li>(a check the plan writes -- {@code raise}, until the edition program's step 3, 2026-11-26: the door's table said
  * which checks its audience writes; since L4, 2026-12-02, an unchecked call is its edition's own function.)</li>
- * <li>{@link #executeValues}: a serialize's values where legend-engine's cardinality rule could apply -- the root of an
- * engine {@code execute(...)}'s values read (the audit's J3, 2026-11-17) and a serialize in scalar position (the lens
- * audit's L6, 2026-11-18: until then folded unconditionally) -- the product's stays the array, lite's own (the user's
- * ruling of 2026-11-03: "the right clean thing in lite, the backward-compatible thing in compatibility mode");
- * legend-engine's JsonBuilder writes exactly one object bare, the edge folding the wrapped array itself.</li>
+ * <li>(a serialize's values where legend-engine's JsonBuilder cardinality rule could apply -- {@code executeValues}, the
+ * root of an engine {@code execute(...)}'s values read, the audit's J3 of 2026-11-17, and a serialize in scalar position,
+ * the lens audit's L6 of 2026-11-18 -- was a form here until 2026-12-03, the one-edition program's L7, census C12c, the
+ * user's "One object - okay": the lowering writes lite's array on every door, and legend-engine's one object bare is a
+ * format its door prints in Java where the values are read at the end, the print rule; {@code compat.PrintedSides}.)</li>
  * <li>(a filter's correlated {@code EXISTS} over a to-many join was a form here, {@code existsJoin}, with the WHERE's
  * conjunct zones, {@code whereZones}, until 2026-12-02: legend-engine's join to the distinct keys at the edge's forms,
  * the EXISTS as lowered in the product's. Deleted by the one-edition program's L2, census C12e and C12f, the user's word
@@ -37,11 +37,9 @@ import com.legend.sql.SqlSelect;
  */
 public interface LoweringForms {
 
-    /** A serialize's values as the product answers them ({@code own}: the object where the graph is to-one, the array
-     *  where it is many -- the product's multiplicity fact): the product's form returns them unchanged; legend-engine's
-     *  writes its JsonBuilder cardinality rule over them, in the edge's own code (the orchestrator's ruling of 2026-11-18,
-     *  L-A.LoweringForms: the product hands the form its own answer and nothing it never uses). */
-    SqlSelect executeValues(SqlSelect own);
+    // (executeValues, a serialize's values with legend-engine's JsonBuilder cardinality rule written over them in SQL at
+    // the edge: deleted 2026-12-03, census C12c (the user's "One object - okay") -- the fold is printed in Java at the edge,
+    // compat.PrintedSides.oneBare, where a test's assert reads the values)
 
     /** An object reference's connection segment (the audit's J12, 2026-11-17): the product's names no connection, the
      *  empty text; legend-engine's its H2 test-connection JSON, whatever the database. */

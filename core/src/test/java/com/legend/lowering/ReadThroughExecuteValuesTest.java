@@ -32,12 +32,11 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The engine {@code execute()}'s JsonBuilder cardinality rule at a graph ROOT (compatibility only; the user's ruling,
- * 2026-11-03: "the right clean thing in lite, the backward-compatible thing in compatibility mode"): a serialize read
- * as {@code execute(...).values} is marked by the result-envelope splice, the resolver carries the mark to its graph,
- * and the lowerer folds that root as the scalar position does ({@link SnapshotEnvelope#fold}: exactly one object bare,
- * zero or several the array). Lite's own serialize root stays the array, and the streaming root never folds. Planning
- * only: no database is opened.
+ * A serialize read as {@code execute(...).values} at a graph ROOT: the result-envelope splice marks it and the resolver
+ * carries the mark to its graph, and the lowering writes lite's own root, the array, on EVERY door (the executeValues
+ * spike, 2026-12-02: until then the edge's lowering folded it in SQL by legend-engine's JsonBuilder cardinality rule,
+ * exactly one object bare; that fold is a format, printed in Java at the edge where a test's assert reads the values,
+ * compat.PrintedSides.oneBare). The streaming root writes one object per row. Planning only: no database is opened.
  */
 class ReadThroughExecuteValuesTest {
 
@@ -58,7 +57,7 @@ class ReadThroughExecuteValuesTest {
             + "->serialize(#{s::Item{id, name}}#)";
 
     @Test
-    void aGraphReadAsAnExecutesValuesFoldsAtTheEdge_liteKeepsTheArray() {
+    void aGraphReadAsAnExecutesValuesIsLitesArrayOnEveryDoor() {
         ModelContext ctx = Compiler.compileModel(MODEL);
         TypedQuery q = Compiler.query(ctx, GRAPH);
         TypedSpec chain = q.body().get(q.body().size() - 1);
@@ -70,8 +69,8 @@ class ReadThroughExecuteValuesTest {
         assertInstanceOf(SqlExpr.JsonArrayAgg.class, top(own.plan()));
 
         // the same chain as the values of an engine execute(...): the splice marks it, the resolver carries the mark
-        // to the graph; the root's form is the plan style's (the audit's J3, 2026-11-17: LoweringForms#executeValues):
-        // the product's stays lite's array, the edge's folds over the same aggregate
+        // to the graph; the root is lite's array in the product's style and at the edge alike (the executeValues spike,
+        // 2026-12-02: until then the edge's style folded it, LoweringForms#executeValues)
         TypedSpec spliced = valuesRead(chain);
         assertTrue(serialize(spliced).readThroughExecuteValues(), "the splice marks the execute()'s serialize");
         Compiler.LoweredQuery product = com.legend.planner.Lowered.lower(q.withBody(List.of(spliced)), "s::RT", false);
@@ -83,9 +82,9 @@ class ReadThroughExecuteValuesTest {
         TypedSpec edgeSpliced = valuesRead(edge.body().get(edge.body().size() - 1));
         Compiler.LoweredQuery compat = com.legend.planner.Lowered.lower(edge.withBody(List.of(edgeSpliced)), "s::RT",
                 false, com.legend.edge.PureText.UPSTREAM);
-        SqlExpr folded = top(compat.plan());
-        assertInstanceOf(SqlExpr.Case.class, folded);
-        assertTrue(foldOverTheArray(folded), "the singleton fold over the array aggregate");
+        SqlExpr atTheEdge = top(compat.plan());
+        assertInstanceOf(SqlExpr.JsonArrayAgg.class, atTheEdge, "the edge's root is lite's array too");
+        assertFalse(foldOverTheArray(atTheEdge), "no fold is written in SQL: the edge prints it in Java");
 
         // the streaming root (one object per row) never folds
         SqlExpr streamed = top(com.legend.planner.Lowered.lower(edge.withBody(List.of(edgeSpliced)), "s::RT", true,
@@ -96,8 +95,8 @@ class ReadThroughExecuteValuesTest {
 
     /** One chain, both read as an execute()'s values and serialized directly (the orchestrator's ruling of 2026-11-18,
      *  train 17 item 1: the fact is the node's, so the two uses cannot be confused, as identity keys could confuse
-     *  them): at the edge, the values read folds and the direct serialize keeps lite's array -- the same chain, the
-     *  same fetch tree, two answers. */
+     *  them): at the edge both are lite's array -- the same chain, the same fetch tree, one answer (the executeValues
+     *  spike, 2026-12-02: until then the values read folded; the fold is the edge's print, compat.PrintedSides). */
     @Test
     void oneChainReadAsValuesAndSerializedDirectly_eachComesOutRight() {
         ModelContext ctx = Compiler.compileModel(MODEL);
@@ -112,7 +111,7 @@ class ReadThroughExecuteValuesTest {
         assertInstanceOf(SqlExpr.JsonArrayAgg.class, direct, "the direct serialize keeps the array at the edge");
         SqlExpr values = top(com.legend.planner.Lowered.lower(q.withBody(List.of(spliced)), "s::RT", false,
                 com.legend.edge.PureText.UPSTREAM).plan());
-        assertTrue(foldOverTheArray(values), "the values read folds at the edge");
+        assertInstanceOf(SqlExpr.JsonArrayAgg.class, values, "the values read is lite's array at the edge too");
     }
 
     @Test
@@ -191,8 +190,8 @@ class ReadThroughExecuteValuesTest {
         }
     }
 
-    /** The edge's singleton fold (edge.EdgeLoweringForms.oneBare): a choice whose otherwise is the rows' array aggregate
-     *  (SnapshotEnvelope.foldedAggregate until 2026-11-18, L-A.foldedAggregate: the product reads no edge shape). */
+    /** The edge's singleton fold as it was written in SQL (edge.EdgeLoweringForms.oneBare until the executeValues spike,
+     *  2026-12-02): a choice whose otherwise is the rows' array aggregate -- seen in no plan now. */
     private static boolean foldOverTheArray(SqlExpr e) {
         return e instanceof SqlExpr.Case c && c.otherwise() instanceof SqlExpr.JsonArrayAgg;
     }

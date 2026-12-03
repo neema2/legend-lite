@@ -41,6 +41,12 @@ import java.util.Set;
  *
  * <p>A LITERAL's print ({@code 134.21e6->toString()}) is written here: a fact of the program, nothing fetched.
  *
+ * <p>An executed serialize's values ({@code execute(...).values} of a query whose last statement is a serialize, where
+ * it stands or through the lets it is bound to) are a print with no call to take off (the executeValues spike,
+ * 2026-12-02): legend-engine's JsonBuilder writes exactly one object bare where lite writes its array, a format. The
+ * argument is planned as the test wrote it and the edge spells its text ({@link PrintedSides#oneBare}); read in the
+ * middle of a computation the values stay lite's array (the print rule's item 5).
+ *
  * <p>A printed table whose row order the program does not define (a store read with no sort, past a grouping, a join,
  * a union) arrives in the database's order. Where an {@code assertEquals} compares it with a golden written as
  * literals, the assert becomes {@code assertSameElements} of the golden's lines and the side's lines (B3 step 4's
@@ -576,6 +582,12 @@ public final class UpstreamPrints {
             } else if (!readable(p.relation(), r.scope())) {
                 // an operand that reads a name no earlier let binds: left as written
                 rebuilt.add(k);
+            } else if (p.envelope() == com.legend.edge.JsonWalk.Envelope.VALUES) {
+                // an executed serialize's values (census C12c, 2026-12-03): no call is taken off -- the
+                // argument as the test wrote it is the operand, planned as lite plans it (lite's array), and the edge
+                // spells it as legend-engine's JsonBuilder does, one object bare (PrintedSides.oneBare)
+                rebuilt.add(printed(p, false, k, null));
+                changed = true;
             } else if (p.form() == PureRelationTextWriter.Form.ENGINE_RESULT) {
                 // a walk over legend-engine's result JSON: its query planned as lite plans it, its texts compared as
                 // the walk lists them (the design's "not changed, recorded": no order rule reads a JSON walk)

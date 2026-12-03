@@ -220,7 +220,7 @@ class EditionReadsLedgerTest {
             // the lowering
             // (lowering.FeatureRules -> platform.Feature.*, 4: the class deleted (2026-12-03, the one-edition program's L4, census C16c and C25: the flags settled by the planner, OfTheDatabase; a down move))
             // (lowering.Lowerer -> lowering.LoweringForms.existsJoin and .whereZones, 1 each: deleted 2026-12-02, the one-edition program's L2, census C12e/C12f: every door writes the EXISTS as lowered and appends its conjuncts (S367 amended by the user's word); a down move)
-            Map.entry("lowering.Lowerer -> lowering.LoweringForms.executeValues", 2),
+            // (lowering.Lowerer -> lowering.LoweringForms.executeValues, 2: gone 2026-12-03 with the form, the one-edition program's L7, census C12c, the user's "One object - okay" -- a shrink: legend-engine's JsonBuilder fold is printed in Java at its door, compat.PrintedSides)
             Map.entry("lowering.Lowerer -> lowering.LoweringForms.objectReferenceConnection", 1),
             // (lowering.Lowerer -> platform.Feature.LEGACY_SQL_NULL_UNSAFE_EQUALS, 1: no flag reaches the lowering (2026-12-03, the one-edition program's L4, census C16c and C25: the flags settled by the planner, OfTheDatabase; a down move))
             Map.entry("lowering.ProductRelationText -> lowering.DateTimeTexts.dateTimeText", 1),

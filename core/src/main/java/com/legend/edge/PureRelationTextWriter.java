@@ -44,8 +44,10 @@ public final class PureRelationTextWriter implements ResultSink {
          *  it. */
         ROW_TEXTS,
         /** legend-engine's result JSON of a query ({@code meta::legend::executeLegendQuery}) read by a walk of
-         *  legend-pure's JSON functions (the edition program's step 8, part B's B8, 2026-11-30): a test body's side
-         *  alone ({@link PrintedSides}, {@link JsonWalk}), never a query's answer -- this writer refuses it. */
+         *  legend-pure's JSON functions (the edition program's step 8, part B's B8, 2026-11-30), or an executed
+         *  serialize's values as legend-engine's JsonBuilder writes them ({@link JsonWalk.Envelope#VALUES}, the
+         *  executeValues spike, 2026-12-02): a test body's side alone ({@link PrintedSides}, {@link JsonWalk}), never a
+         *  query's answer -- this writer refuses it. */
         ENGINE_RESULT
     }
 

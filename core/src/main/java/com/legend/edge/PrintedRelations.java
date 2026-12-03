@@ -621,6 +621,9 @@ public final class PrintedRelations {
         if (values && engineResult(e, lets) instanceof Printed json) {
             return json;
         }
+        if (values && executedValues(e, lets) instanceof Printed executed) {
+            return executed;
+        }
         if (e instanceof TypedNativeCall c) {
             // as its code wrote it (TypedNativeCall.writtenName: legend-engine's database text of a Float or a DateTime
             // is the toString written; L4, 2026-12-02)
@@ -808,6 +811,66 @@ public final class PrintedRelations {
         return com.legend.compiler.spec.ExecuteChainAssembly.serializedRoot(last) ? JsonWalk.Envelope.JSON
                 : com.legend.compiler.element.type.Type.isRelation(last.info().type()) ? JsonWalk.Envelope.TDS
                 : null;
+    }
+
+    // ---- AN EXECUTED SERIALIZE'S VALUES (census C12c, 2026-12-03). legend-engine's execute() writes a
+    // ---- serialize's values by its JsonBuilder's cardinality rule: exactly one object bare, zero or several the array.
+    // ---- That is a format, the door's to print (the print rule): the values read is planned as lite plans any (lite's
+    // ---- array), and the edge spells it legend-engine's way in Java (compat.PrintedSides.oneBare). Until then the
+    // ---- lowering wrote the fold in SQL on every edge style (LoweringForms#executeValues, deleted the same day).
+
+    /** {@code e} read as the values of an {@code execute(...)} whose query's last statement is a serialize (under its
+     *  {@code from()}s: {@link com.legend.compiler.spec.ExecuteChainAssembly#serializedRoot}), or null: a {@code .values}
+     *  read of the call where it stands (under {@code from()}s, as the result-envelope splice reads it) or of the let
+     *  that binds it, where the read stands or through the lets it is bound to; the query a lambda written in place or
+     *  bound by a let, as {@link #envelopeOf} reads one. The side's {@code relation} is the values read, and its print
+     *  the whole text, one String, never walked. A query that is no lambda in sight (a function's call, a parameter) is
+     *  not read: its values stay lite's own text, as one read in the middle of a computation does (the print rule's
+     *  item 5). */
+    private static @com.legend.base.Nullable Printed executedValues(TypedSpec e, List<TypedSpec> lets) {
+        TypedSpec cur = e;
+        List<TypedSpec> scope = lets;
+        while (cur instanceof com.legend.compiler.spec.typed.TypedVariable v) {
+            int at = bindingOf(v.name(), scope);
+            if (at < 0) {
+                return null;
+            }
+            cur = ((com.legend.compiler.spec.typed.TypedLet) scope.get(at)).value();
+            scope = scope.subList(0, at);
+        }
+        if (!(cur instanceof TypedPropertyAccess read) || !read.property().equals("values")
+                || e.info().type() != com.legend.compiler.element.type.Type.Primitive.STRING
+                || e.info().multiplicity().isMany()) {
+            return null;
+        }
+        // the call: where the read stands, under the from()s the splice looks through, or the let a frame is bound to
+        TypedSpec frame = read.source();
+        List<TypedSpec> frameScope = scope;
+        while (true) {
+            if (frame instanceof com.legend.compiler.spec.typed.TypedFrom f) {
+                frame = f.source();
+                continue;
+            }
+            int at = frame instanceof com.legend.compiler.spec.typed.TypedVariable v ? bindingOf(v.name(), frameScope)
+                    : -1;
+            if (at < 0) {
+                break;
+            }
+            frame = ((com.legend.compiler.spec.typed.TypedLet) frameScope.get(at)).value();
+            frameScope = frameScope.subList(0, at);
+        }
+        if (!(frame instanceof TypedNativeCall call) || call.args().isEmpty()
+                || com.legend.builtin.NativeFn.Handle.of(call.callee().id()).orElse(null)
+                        != com.legend.builtin.NativeFn.Handle.EXECUTE
+                || !(com.legend.compiler.spec.typed.Lets.bound(call.args().get(0), frameScope)
+                        instanceof com.legend.compiler.spec.typed.TypedLambda lambda)
+                || lambda.body().isEmpty()
+                || !com.legend.compiler.spec.ExecuteChainAssembly.serializedRoot(
+                        com.legend.compiler.spec.typed.Lets.bare(lambda.body().get(lambda.body().size() - 1)))) {
+            return null;
+        }
+        return new Printed(read, PureRelationTextWriter.Form.ENGINE_RESULT, null, List.of(), null, false, List.of(),
+                JsonWalk.Envelope.VALUES);
     }
 
     /** The lets a side read as a walk over legend-engine's result JSON passes through, from {@code e} to its

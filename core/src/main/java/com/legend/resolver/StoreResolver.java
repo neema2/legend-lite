@@ -1705,8 +1705,10 @@ public final class StoreResolver {
 
     /** A serialize read as an {@code execute(...)}'s values
      * ({@code TypedSerialize.readThroughExecuteValues}, what the program wrote)
-     * resolves to a graph carrying the same fact; its root's presentation is the
-     * plan style's (LoweringForms#executeValues). A serialize terminal always
+     * resolves to a graph carrying the same fact (its root's presentation was the
+     * plan style's until census C12c, 2026-12-03: lite's array on
+     * every door, legend-engine's fold printed at the edge, compat.PrintedSides;
+     * no lowering reads the fact now). A serialize terminal always
      * resolves to its graph; anything else is a resolver bug, loud (Invariant 4:
      * the fact is never dropped silently). */
     private static TypedSpec readThroughExecuteValues(TypedSpec top, TypedSpec resolved) {
