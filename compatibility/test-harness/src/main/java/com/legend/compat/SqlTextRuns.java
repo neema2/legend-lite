@@ -29,7 +29,9 @@ final class SqlTextRuns {
      *  decline reported, then the text decides -- equal holds; else the appeal, the walk's own rows leg, now, with the
      *  texts in hand. */
     static TypedSide judge(EngineTextJudgment e, int appeal, List<TypedSide> sides,
-            Appeals run, boolean messaged) {
+            Appeals run, boolean messaged, com.legend.testexec.SideReader reader,
+            java.util.function.Function<com.legend.executionplan.ExecutionPlan.Target,
+                    com.legend.exec.Sessions.Session> sessions) {
         // the appeal is heard by its number, the plan's (step 8b): the run records the texts it read, and the edge
         // decides after the run -- a failed text is always appealed here: only the edge's hook hears an edge-judged
         // comparison (NoEdgeRun refuses one by name), and the edge's hook runs only the edge's style's plans
@@ -71,7 +73,7 @@ final class SqlTextRuns {
                 return fail(e.name() + " (sql-text): a golden read at the verdict step whose text chooses a statement"
                         + " route the plan did not plan (a population or in-list temp statement): " + g);
             }
-            return run.hold(e.name(), appeal, g, ours, false, messaged);
+            return run.heard(e.name(), appeal, g, ours, false, messaged, reader, sessions);
         }
         boolean textEqual = e.textEqual();
         if (e.ours() == null) {
@@ -84,7 +86,7 @@ final class SqlTextRuns {
         // the equality arm's census route is the caller's to count once this answered (AssertVerdicts.HostAssert); the
         // decline reported above, the text decides -- equal holds, else the appeal heard, or the texts' failure
         String o = java.util.Objects.requireNonNull(ours);
-        return textEqual ? ok() : run.hold(e.name(), appeal, e.golden(), o, textEqual, messaged);
+        return textEqual ? ok() : run.heard(e.name(), appeal, e.golden(), o, textEqual, messaged, reader, sessions);
     }
 
     /**

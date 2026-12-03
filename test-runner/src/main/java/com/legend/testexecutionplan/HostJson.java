@@ -611,6 +611,7 @@ final class HostJson {
         o.put("appeal", x.appeal());
         o.put("sideOrigin", x.sideOrigin() == null ? null : x.sideOrigin());
         o.put("counted", x.counted());
+        o.put("demand", list(x.demand(), e0 -> TestPlanJson.side(e0)));
         return o;
     }
 
@@ -619,7 +620,8 @@ final class HostJson {
         int v_appeal = Math.toIntExact(num(field(o, "appeal", "EdgeJudged")));
         @Nullable String v_sideOrigin = absent(o, "sideOrigin", "EdgeJudged") ? null : str(o.get("sideOrigin"));
         boolean v_counted = bool(field(o, "counted", "EdgeJudged"));
-        return new HostJudgment.EdgeJudged(v_judgment, v_appeal, v_sideOrigin, v_counted);
+        List<TestPlan.Side> v_demand = readList(field(o, "demand", "EdgeJudged"), n0 -> TestPlanJson.readSide(obj(n0)));
+        return new HostJudgment.EdgeJudged(v_judgment, v_appeal, v_sideOrigin, v_counted, v_demand);
     }
 
     static Map<String, Object> wHjAssertError(HostJudgment.AssertError x) {

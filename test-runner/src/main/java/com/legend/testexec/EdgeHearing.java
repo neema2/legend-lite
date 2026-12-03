@@ -28,7 +28,11 @@ public interface EdgeHearing {
     /** The edge's comparison {@code j} judged at its verdict step over its two {@code sides}, under {@code rules}
      *  ({@code messaged}: its assert carries a caller's message): equal holds, else the appeal heard (census C3,
      *  2026-11-17: its facts the edge's own record). */
-    TypedSide judged(HostJudgment.EdgeJudged j, List<TypedSide> sides, boolean messaged);
+    TypedSide judged(HostJudgment.EdgeJudged j, List<TypedSide> sides, boolean messaged, SideReader reader,
+            Function<ExecutionPlan.Target, Sessions.Session> sessions);
+    // SPIKE D (2026-12-03, throwaway): {@code reader}, the run's own reader -- the sides the comparison declares on
+    // demand (EdgeJudged.demand) read through it at the step; {@code sessions}, the run's sessions by target, which a
+    // decision at the step replays a golden beside
 
     // (rowAppealed, the database judge's failed row's appeal heard: deleted with the database judge's appeal path,
     // A4 of the compatibility program, stage A ratified by the user 2026-11-19)

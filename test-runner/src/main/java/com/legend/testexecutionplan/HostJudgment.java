@@ -292,8 +292,19 @@ public sealed interface HostJudgment permits HostJudgment.AllRows, HostJudgment.
      *  at the step and decided after the run (step 8b, 2.7); the statement origin a side the step runs is read under
      *  ({@code sideOrigin}: an exec origin's name, or null); whether its answer is counted on the census's routed line
      *  ({@code counted}). The product runs none: its run refuses it by name ({@code NoEdgeRun}). */
-    record EdgeJudged(Extension judgment, int appeal, @Nullable String sideOrigin, boolean counted)
-            implements HostJudgment {
+    record EdgeJudged(Extension judgment, int appeal, @Nullable String sideOrigin, boolean counted,
+            java.util.List<TestPlan.Side> demand) implements HostJudgment {
+        // SPIKE D (2026-12-03, throwaway): {@code demand}, the sides the edge's judgment may read AT ITS STEP, on
+        // demand, through the run's own reader (as a verdict's caller's message is read): declared by the verdict's
+        // step (TestPlan.statements), never read by the runner on its own
+        public EdgeJudged {
+            demand = java.util.List.copyOf(demand);
+        }
+
+        /** An edge-judged comparison that reads no side on demand. */
+        public EdgeJudged(Extension judgment, int appeal, @Nullable String sideOrigin, boolean counted) {
+            this(judgment, appeal, sideOrigin, counted, java.util.List.of());
+        }
     }
 
     /** A planned assert failure's record is an assert's code: refused by name as the plan is made or read, never first

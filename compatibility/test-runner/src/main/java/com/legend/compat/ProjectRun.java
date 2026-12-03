@@ -45,7 +45,9 @@ public enum ProjectRun implements com.legend.testexec.EdgeRun {
     private record Hearing(@Nullable AssertListener listener) implements EdgeHearing {
 
         @Override
-        public TypedSide judged(HostJudgment.EdgeJudged j, List<TypedSide> sides, boolean messaged) {
+        public TypedSide judged(HostJudgment.EdgeJudged j, List<TypedSide> sides, boolean messaged,
+                com.legend.testexec.SideReader reader, java.util.function.Function<com.legend.executionplan.ExecutionPlan.Target,
+                        com.legend.exec.Sessions.Session> sessions) {
             throw new NotImplementedException("an edge-judged comparison: " + WHY);
         }
 

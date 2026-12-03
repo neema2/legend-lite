@@ -254,6 +254,7 @@ public record TestPlan(List<ExecutionPlan.Parameter> parameters, List<TestStep> 
                         sideStatement(each.message(), out);
                     }
                     elementMessages(each, out);
+                    edgeDemand(each, out);
                 }
             }
             case Branch b -> {
@@ -332,6 +333,26 @@ public record TestPlan(List<ExecutionPlan.Parameter> parameters, List<TestStep> 
                 if (part.message() != null) {
                     sideStatement(part.message(), out);
                 }
+            }
+        }
+    }
+
+    /** SPIKE D (throwaway): the sides an edge-judged comparison of {@code each} reads at its step on demand
+     *  ({@link HostJudgment.EdgeJudged#demand}), declared with the step's statements so the run's reader may read them
+     *  there (exec runs only the plan's statements). */
+    private static void edgeDemand(Verdict each, List<Node> out) {
+        if (each.host() != null) {
+            edgeDemand(each.host().judgment(), out);
+        }
+    }
+
+    private static void edgeDemand(HostJudgment j, List<Node> out) {
+        HostJudgment c = HostJudgment.core(j);
+        if (c instanceof HostJudgment.EdgeJudged e) {
+            e.demand().forEach(side -> sideStatement(side, out));
+        } else if (c instanceof HostJudgment.Unrolled u) {
+            for (HostJudgment.Part part : u.parts()) {
+                edgeDemand(part.judgment(), out);
             }
         }
     }

@@ -124,8 +124,24 @@ final class Appeals implements com.legend.testexec.EdgeHearing {
 
     @Override
     public TypedSide judged(com.legend.testexecutionplan.HostJudgment.EdgeJudged j, List<TypedSide> sides,
-            boolean messaged) {
-        return SqlTextRuns.judge((EngineTextJudgment) j.judgment(), j.appeal(), sides, this, messaged);
+            boolean messaged, com.legend.testexec.SideReader reader,
+            Function<ExecutionPlan.Target, Sessions.Session> sessions) {
+        return SqlTextRuns.judge((EngineTextJudgment) j.judgment(), j.appeal(), sides, this, messaged, reader,
+                sessions);
+    }
+
+    /** SPIKE D (2026-12-03, throwaway): the appeal numbered {@code number} heard over the failed text of {@code name}
+     *  -- one the plan marks as decided at its verdict ({@link Appeal#atVerdict}) decided NOW, in the run: its rows
+     *  read through the run's own {@code reader} (the step declared them), the referee called once beside the run's
+     *  {@code sessions}, its reports to the run's listener in order, its failure the assert's at its step; any other
+     *  held for after the run ({@link #hold}). */
+    TypedSide heard(String name, int number, String golden, String ours, boolean textEqual, boolean messaged,
+            com.legend.testexec.SideReader reader, Function<ExecutionPlan.Target, Sessions.Session> sessions) {
+        Appeal a = PlannedAppeals.of(planned, number);
+        if (!a.atVerdict()) {
+            return hold(name, number, golden, ours, textEqual, messaged);
+        }
+        return SqlTextRuns.decideAppeal(a, golden, ours, textEqual, referee, keeping, reader, sessions);
     }
 
     /** How each held appeal is decided after the run: from the plan's data by its number, by the referee. */

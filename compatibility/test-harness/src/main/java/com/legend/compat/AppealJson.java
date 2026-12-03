@@ -127,6 +127,7 @@ final class AppealJson {
         o.put("kind", x.kind().name());
         o.put("contract", x.contract() == null ? null : x.contract());
         o.put("rows", x.rows() == null ? null : wAppealRows(x.rows()));
+        o.put("atVerdict", x.atVerdict());
         return o;
     }
 
@@ -136,7 +137,8 @@ final class AppealJson {
         Appeal.Kind v_kind = Appeal.Kind.valueOf(str(field(o, "kind", "Appeal")));
         @Nullable String v_contract = absent(o, "contract", "Appeal") ? null : str(o.get("contract"));
         Appeal.@Nullable Rows v_rows = absent(o, "rows", "Appeal") ? null : rAppealRows(obj(o.get("rows")));
-        return new Appeal(v_number, v_name, v_kind, v_contract, v_rows);
+        boolean v_atVerdict = bool(field(o, "atVerdict", "Appeal"));
+        return new Appeal(v_number, v_name, v_kind, v_contract, v_rows, v_atVerdict);
     }
 
     static Map<String, Object> wAppealRows(Appeal.Rows x) {

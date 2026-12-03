@@ -110,7 +110,8 @@ public final class TestRunner {
             // one, leased for the run), opened when a step first asks
             try (SystemDatabase.Leases leases = SystemDatabase.leases()) {
                 SystemDatabase.Leases systemSessions = leases;
-                Moved moved = new Moved(plan, edge, answer, early, listener, appeals, execution);
+                Moved moved = new Moved(plan, edge, answer, early, listener, appeals, execution,
+                        sessionsByTarget(session, systemSessions));
                 PlanSessions.Source sessions = PlanSessions.marked(PlanSessions.of(session, systemSessions), origin);
                 try {
                     TestRun.run(plan, Map.of(), sessions, stores, moved::textOrigin, moved, moved, execution);
@@ -179,7 +180,8 @@ public final class TestRunner {
 
         Moved(TestPlan planned, com.legend.testexecutionplan.Edge edge,
                 @Nullable Output answer, @Nullable ResultSink early, @Nullable AssertListener listener,
-                EdgeHearing appeals, java.util.UUID execution) {
+                EdgeHearing appeals, java.util.UUID execution,
+                java.util.function.Function<ExecutionPlan.Target, Sessions.Session> sessions) {
             if (!edge.records() && !planned.extensionsByStep().isEmpty()) {
                 // records planned for the edge (the compatibility rules' ledger texts, a raise site's words) with no
                 // edge to hand them: the plan was made for another run, refused by name, never run with its records
@@ -190,7 +192,7 @@ public final class TestRunner {
             this.planned = planned;
             // the run record (hole 6, 2026-11-09): what the judges share while the plan runs, handed to each
             // explicitly; it reads the program's reader as this sink holds it
-            this.run = new BodyRun(appeals, () -> reader, HostEquality.of(planned.facts().equality()));
+            this.run = new BodyRun(appeals, () -> reader, HostEquality.of(planned.facts().equality()), sessions);
             this.edge = edge;
             this.answer = answer;
             this.execution = execution;

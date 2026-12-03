@@ -129,6 +129,8 @@ final class SqlTextVerdicts {
         HostSides.@com.legend.base.Nullable Ask deferredGolden;
         @com.legend.base.Nullable String deferredOrigin;
         /** The texts the arm holds for the deferred sides: compared by identity, never a text a program spells. */
+        /** SPIKE D: the arm read the one shape decided at its verdict ({@link Appeal#atVerdict}). */
+        boolean atVerdict;
         final String token = new String("\u0000 our text, read at the verdict step");
         final String goldenToken = new String("\u0000 the golden, read at the verdict step");
 
@@ -257,9 +259,15 @@ final class SqlTextVerdicts {
         // (TestPlan.extensionsByVerdict; the plan-as-data design's step 8b, 2026-11-08)
         // (under lite's own rules a failed text is the verdict and no appeal is heard: none is numbered, so the plan
         // names none -- the slice 2 invariant audit's D2, 2026-11-08)
-        int appeal = EngineTextPlanning.appeal(env, ((Appeal) c.appeal())::numbered);
+        Appeal planned = (Appeal) c.appeal();
+        if (collecting.atVerdict && planned.kind() == Appeal.Kind.ROWS) {
+            // SPIKE D: the one shape's appeal decided at its verdict, its rows declared as the step's sides on demand
+            planned = planned.decidedAtVerdict();
+        }
+        int appeal = EngineTextPlanning.appeal(env, planned::numbered);
         return EngineTextPlanning.check(List.of(golden, ours), new HostJudgment.EdgeJudged(new EngineTextJudgment(
-                c.name(), c.golden(), c.ours(), c.textEqual(), c.decline()), appeal, c.oursOrigin(), routed));
+                c.name(), c.golden(), c.ours(), c.textEqual(), c.decline()), appeal, c.oursOrigin(), routed,
+                planned.demand()));
     }
 
     /** Whether {@code bare} is {@code assertEquals} or {@code assertNotEquals}: the equality arm's family. */
@@ -521,6 +529,12 @@ final class SqlTextVerdicts {
             return decide(env, name, golden, ours, textEqual, "foreign-dialect:" + dbType,
                     new Appeal(0, name, Appeal.Kind.CONTRACT, name + " (sql-text, " + dbType
                             + " — text is the contract)", null));
+        }
+        // SPIKE D: the one shape whose appeal is decided at its verdict -- assertEquals(golden,
+        // toSQLString({|..}, mapping, DatabaseType.H2, ext)) -- marked on the planning collector
+        if (EdgeEngineTestText.TO_SQL_STRING.equals(producer.fqn()) && in.dialect() instanceof TypedEnumValue
+                && EngineTextPlanning.collector(env) instanceof Collecting marking && marking.planning()) {
+            marking.atVerdict = true;
         }
         // a MULTI-STATEMENT lambda (leading lets, then the query — the
         // datePeriods `$fn`): the engine's plan is one statement per
