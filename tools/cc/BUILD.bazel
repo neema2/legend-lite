@@ -1,4 +1,0 @@
-# //tools/cc: the host C toolchain check (host_cc.bzl).
-load("//tools/guards:defs.bzl", "guards_package")
-
-guards_package()
