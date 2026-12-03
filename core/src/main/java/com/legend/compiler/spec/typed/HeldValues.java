@@ -53,6 +53,12 @@ public final class HeldValues {
         return out;
     }
 
+    /** The kind a value holds where the query's text names it, or null: the reader {@link #joinedKind} is handed. */
+    @FunctionalInterface
+    public interface KindOf {
+        @com.legend.base.Nullable String of(TypedSpec spec);
+    }
+
     /**
      * THE KIND ARITHMETIC TYPED Number HOLDS, where {@code kindOf} names each operand's: a Decimal if any operand is
      * one, else a Float if any is one, else an Integer (Pure's join, as {@link #ARITHMETIC} says); null where
@@ -63,8 +69,7 @@ public final class HeldValues {
      * Integer, false (the inconsistency recorded 2026-11-29; the user, 2026-12-03: "Find cause, if not crazy
      * expensive fix it").
      */
-    public static @com.legend.base.Nullable String joinedKind(TypedSpec spec,
-            java.util.function.Function<TypedSpec, String> kindOf) {
+    public static @com.legend.base.Nullable String joinedKind(TypedSpec spec, KindOf kindOf) {
         java.util.List<TypedSpec> operands = arithmeticOperands(spec);
         if (operands == null) {
             return null;
@@ -72,7 +77,7 @@ public final class HeldValues {
         boolean anyFloat = false;
         boolean anyDecimal = false;
         for (TypedSpec o : operands) {
-            String k = kindOf.apply(o);
+            String k = kindOf.of(o);
             if (k == null || !k.equals("Integer") && !k.equals("Float") && !k.equals("Decimal")) {
                 return null;
             }
