@@ -193,6 +193,10 @@ final class CollectionLanes {
             case com.legend.compiler.spec.typed.TypedPrinted printed -> throw new com.legend.error
                     .NotImplementedException("a side a compatibility door took a print off is judged by the host judge"
                     + " from its typed rows and is never lowered: it stands only as an assert's own side");
+            // a plan handle's rows the step after inlining returned: the planner registers them and puts the call
+            // back at its one point after inlining, so none reaches the lowering (spike B, 2026-12-03)
+            case com.legend.compiler.spec.typed.TypedPlanHandleRows h -> throw new IllegalStateException("a plan"
+                    + " handle's rows reached the lowering: the planner registers them after inlining");
             case com.legend.compiler.spec.typed.TypedCatalogGrid ignored -> false;
             case com.legend.compiler.spec.typed.TypedFrameRef ignored -> false;
             // a relation read over a reloaded slice's rows (B2d.2): its source's lane
