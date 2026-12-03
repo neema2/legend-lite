@@ -232,6 +232,9 @@ class PlanTypesAreDataTest {
                     "PrintedSides$Print.rowsJoinedBy", "PrintedSides$Ties.rows", "PrintedSides$Ties.text",
                     // a JSON walk's member key, the literal the program wrote (part B's B8, 2026-11-30)
                     "JsonWalk$Member.key",
+                    // a routed query's print, the steps of the query the program wrote after its class's all(), as
+                    // legend-engine writes a query (census C15 of the one-edition program, 2026-12-03)
+                    "AggAwareActivities$Routed.steps",
                     "PureRelationText$RowPart$Literal.text",
                     "Appeal$InListSeed.values", "Appeal$TempTable.values", "ErrorRecord$Frame.values",
                     "ErrorRecord.position", "ErrorRecord.values", "ExecutionPlan$Constant.cells",
@@ -301,6 +304,8 @@ class PlanTypesAreDataTest {
                     "BodyFacts.equality",
                     // a printed side's columns: a row's cell and a sort's keys (step 8, part A, 2026-11-30)
                     "PrintedSides$Ties.keys", "PureRelationText$RowPart$Cell.column",
+                    // a routed query's print: the class's name and its mapping's main set (census C15, 2026-12-03)
+                    "AggAwareActivities$Routed.className", "AggAwareActivities$Routed.mainSet",
                     "Appeal$Enums.enums", "Appeal$Enums.properties", "Appeal$Rows.classFqn",
                     "Appeal$Rows.mappingFqn", "Appeal$TempTable.name", "Appeal$Unlisted.simpleName", "Appeal.name",
                     "Assertion.listenerName", "EngineTextJudgment.name", "ExecutionPlan$Column.name",

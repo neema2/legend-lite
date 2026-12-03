@@ -256,10 +256,12 @@ public final class PrintedRelations {
             return null;
         }
         if (side.answers().equals(PrintTail.STRINGS) || side.form() == PureRelationTextWriter.Form.ROW_TEXTS
-                || side.form() == PureRelationTextWriter.Form.ENGINE_RESULT) {
+                || side.form() == PureRelationTextWriter.Form.ENGINE_RESULT
+                || side.form() == PureRelationTextWriter.Form.ROUTED_QUERY) {
             // a tail that ends in split answers a list: a query's door answers one value from the text, and no
             // recorded query ends so; a test body's side is the place a list is judged (UpstreamPrints). And a row's
-            // text, and legend-engine's result JSON, are a test body's side's alone: no recorded query ends in one
+            // text, legend-engine's result JSON and a routed query's print are a test body's side's alone: no
+            // recorded query ends in one
             return null;
         }
         List<TypedSpec> lifted = new ArrayList<>(body.subList(0, body.size() - 1));
@@ -617,6 +619,13 @@ public final class PrintedRelations {
     private static @com.legend.base.Nullable Printed printed(TypedSpec e, boolean values, List<TypedSpec> lets) {
         if (values && rowTextsOrJoined(e) instanceof Printed rows) {
             return rows;
+        }
+        if (values && AggAwareActivities.readsARoutedQuery(e)) {
+            // legend-engine's AggregationAwareActivity's rewrittenQuery, the routed query's print (census C15 of the
+            // one-edition program, 2026-12-03): the read planned as any side -- lite's activity answers the set the
+            // query was routed to -- and the edge writes legend-engine's text from it and the query
+            // (AggAwareActivities.routed, which the door asks with the model)
+            return new Printed(e, PureRelationTextWriter.Form.ROUTED_QUERY);
         }
         if (values && engineResult(e, lets) instanceof Printed json) {
             return json;

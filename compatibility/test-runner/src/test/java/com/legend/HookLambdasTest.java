@@ -44,12 +44,15 @@ class HookLambdasTest {
     static final Map<String, Map<String, Integer>> LAMBDA_HOOKS = Map.ofEntries(
             // two-form kinds' PRODUCT forms, written as lambdas (no ruled hook, facet kind or style is implemented by a
             // product lambda): a DateTime's text, lite's (census B9); a test-data timestamp's, lite's clean form (L9)
-            Map.entry("com.legend.lowering.Styled", Map.of("com.legend.lowering.DateTimeTexts", 1)),
+            Map.entry("com.legend.lowering.Styled", Map.of("com.legend.lowering.DateTimeTexts", 1)));
             // (TestDataPlanner -> Printing: gone 2026-11-17 with K12, a095d0b56 -- Printing is no functional interface now,
             // its product form the class LitePrinting); a routed query's activity, the product's (J5, fb8c299b9e)
             // (an execute's activity SQL, PlanAllocations.LITE_ACTIVITY: gone 2026-12-03 with ActivityTexts, C14 of the
             // one-edition program -- every door's activity reports lite's own SQL; a shrink)
-            Map.entry("com.legend.planner.PlanAllocations", Map.of("com.legend.planner.RoutedQueries", 1)));
+            // (PlanAllocations -> RoutedQueries, NO_ROUTING_ACTIVITY: gone 2026-12-03, census C15 of the one-edition
+            // program, the user's ruling that day (plan of record item 35) -- the set a query was routed to is a product
+            // fact of every door's activity, and legend-engine's door prints the routed query where a test reads it; a
+            // shrink)
 
     /** "caller#method(params)" -> the class objects named beside its twoForm call, and its number of reaches (calls and
      *  references). Measured 2026-11-17. */
@@ -64,14 +67,12 @@ class HookLambdasTest {
             // the door's edition (the edition program's step 2, 2026-11-25; its own method since 2026-11-26, when the
             // kind became the planner's Edition: the statement road asks it what to stamp before a lowering is made)
             Map.entry("com.legend.planner.PlanEnv#edition()", Set.of("com.legend.planner.Edition",
-                    "(twoForm reaches 1)")),
+                    "(twoForm reaches 1)")));
             // (an execute's activity SQL, PlanAllocations#activitySql's two forms: gone 2026-12-03 with ActivityTexts, C14
             // of the one-edition program -- every door's activity reports lite's own SQL; a shrink)
-            // a routed query's activity rows (J5, fb8c299b9e, train 5)
-            Map.entry("com.legend.planner.PlanAllocations#registerActivityRows("
-                    + "com.legend.compiler.spec.typed.TypedNativeCall, com.legend.compiler.spec.typed.TypedSpec,"
-                    + " java.util.List, com.legend.compiler.spec.SpecCompiler, java.lang.String, java.lang.String,"
-                    + " com.legend.planner.PlanEnv)", Set.of("com.legend.planner.RoutedQueries", "(twoForm reaches 1)")));
+            // (a routed query's activity rows, PlanAllocations#registerActivityRows -> RoutedQueries (J5, fb8c299b9e,
+            // train 5): gone 2026-12-03, census C15 of the one-edition program -- the set a query was routed to is a
+            // product fact, StoreResolver#routedSets; a shrink)
             // the database judge's six callers of legend-pure's comparison rules -- a JSON golden's grammar (S144), two
             // number kinds (S127), the rendered golden's null word, the rendered-text rule, a date literal's text, two
             // numbers' equality -- went with their kinds (A4 of the compatibility program, stage A ratified by the user

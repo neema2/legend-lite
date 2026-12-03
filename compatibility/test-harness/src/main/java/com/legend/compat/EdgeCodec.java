@@ -171,6 +171,16 @@ public final class EdgeCodec implements ExtensionCodec {
         }
         o.put("walk", walk);
         o.put("envelope", p.envelope() == null ? null : p.envelope().name());
+        if (p.routed() == null) {
+            o.put("routed", null);
+        } else {
+            // a routed query's print, all but its set (census C15, 2026-12-03)
+            Map<String, Object> ro = new LinkedHashMap<>();
+            ro.put("mainSet", p.routed().mainSet());
+            ro.put("className", p.routed().className());
+            ro.put("steps", p.routed().steps());
+            o.put("routed", ro);
+        }
         return o;
     }
 
@@ -233,9 +243,14 @@ public final class EdgeCodec implements ExtensionCodec {
                         + "' is none of the closed list");
             });
         }
+        com.legend.edge.AggAwareActivities.Routed routed = o.get("routed") instanceof Json.Obj ro
+                ? new com.legend.edge.AggAwareActivities.Routed(ro.getString("mainSet"), ro.getString("className"),
+                        ro.getString("steps"))
+                : null;
         return new PrintedSides.Print(PureRelationTextWriter.Form.valueOf(o.getString("form")), o.getBool("lines"),
                 o.getBool("sorted"), row, o.getStringOr("rowsJoinedBy", null), ties, tail, walk,
-                o.getStringOr("envelope", null) == null ? null : JsonWalk.Envelope.valueOf(o.getString("envelope")));
+                o.getStringOr("envelope", null) == null ? null : JsonWalk.Envelope.valueOf(o.getString("envelope")),
+                routed);
     }
 
     @Override

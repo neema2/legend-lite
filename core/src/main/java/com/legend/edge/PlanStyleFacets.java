@@ -53,9 +53,10 @@ public final class PlanStyleFacets {
             // (the string entry's value of a serialized root, planner.ExecutedValues, train 17 item 2, the
             // orchestrator's ruling of 2026-11-18: gone 2026-11-30, part B's B8b -- the edge prints legend-engine's
             // json-builder envelope where a test reads it, and the frame planner refuses any other reading; a shrink)
-            // an execute's routing activity (J5 of the edge audit, 2026-11-17): the product records none, the edge
-            // legend-engine's AggregationAwareActivity, the routed query's print
-            com.legend.planner.RoutedQueries.class,
+            // (an execute's routing activity, planner.RoutedQueries (J5 of the edge audit, 2026-11-17): deleted 2026-12-03,
+            // census C15 of the one-edition program, the user's ruling that day -- the set a query was routed to is a
+            // product fact of every door's activity, and legend-engine's door prints the routed query where a test reads
+            // it; a shrink)
             // (an execute's activity SQL, ActivityTexts: deleted 2026-12-03, C14 of the one-edition program -- every
             // door's activity reports lite's own SQL)
             // (lowering.LoweringForms, the lowering's two-form choices (the audit's K5, the orchestrator's ruling of

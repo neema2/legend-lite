@@ -196,10 +196,12 @@ class EditionReadsLedgerTest {
             // program placed by its shape; legend-engine's PCT door writes the store query, ->from(runtime))
             Map.entry("planner.PlanAllocations -> database.PlanStyle.dialect", 1),
             Map.entry("planner.PlanAllocations -> database.PlanStyle.facet", 1),
-            Map.entry("planner.PlanAllocations -> database.PlanStyle.twoForm", 1),   // 2 -> 1 (2026-12-03, C14: ActivityTexts deleted)
+            // (planner.PlanAllocations -> database.PlanStyle.twoForm: 2 -> 1 (2026-12-03, C14: ActivityTexts deleted), gone
+            // 2026-12-03, L7, census C15: RoutedQueries deleted, the routed set a product fact)
             // (planner.PlanAllocations -> planner.ActivityTexts.activitySql: gone 2026-12-03, L7, census C14 -- every
             // door's activity reports lite's own SQL)
-            Map.entry("planner.PlanAllocations -> planner.RoutedQueries.routingActivity", 1),
+            // (planner.PlanAllocations -> planner.RoutedQueries.routingActivity: gone 2026-12-03, L7, census C15 -- the
+            // set an aggregation-aware query was routed to is a product fact, legend-engine's door prints its text)
             Map.entry("planner.PlanAllocations -> planner.UpstreamPlans.planRows", 1),
             Map.entry("planner.PlanEnv -> database.PlanStyle.dialect", 1),
             Map.entry("planner.PlanEnv -> database.PlanStyle.twoForm", 3),   // 4 -> 3 (2026-12-03, the one-edition program's L7, census C12d, the user's "Connection - okay": the two-form kind lowering.LoweringForms deleted with its last form; an object reference's connection is the door's connection data, PlanStyle#objectReferenceConnection, L6's kind)

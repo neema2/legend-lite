@@ -123,8 +123,12 @@ class CoreContractLedgerTest {
      *  plan states of its answer are facts every answer carries, which compatibility's writers read in place of the plan
      *  a sink was handed), PlanStyle#objectReferenceConnection (+1, C12d: compat.HarnessText's style passes the door's
      *  connection data on) and Presenter#engineReferences (+1, C12d: PrintedSides prints a reference in legend-engine's
-     *  URL-safe alphabet, as the server's writer does). */
-    static final int CONTRACT_MEMBERS = 1364;
+     *  URL-safe alphabet, as the server's writer does).
+     *  1,364 -> 1,371 (2026-12-03, the one-edition program's L7, census C15; the user's "Contract is okay to bump up",
+     *  2026-12-02, for the program's moves): AggAwareActivities#routed and its record Routed (its constructor, its three
+     *  components and #text, +6) and PureRelationTextWriter$Form#ROUTED_QUERY (+1), which compat.UpstreamPrints and
+     *  compat.PrintedSides read where legend-engine's door prints a routed query from the set the product states. */
+    static final int CONTRACT_MEMBERS = 1371;
 
     /** Count 5's public face: the core's test-only units the test runner and compatibility call directly. Measured
      *  2026-11-30, as above: 240 (of 442 test-only units in all: the count 5 research's 769, less the collector's and

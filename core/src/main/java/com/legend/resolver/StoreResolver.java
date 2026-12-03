@@ -85,6 +85,9 @@ public final class StoreResolver {
     private final ConstructedInstances constructed;   // instances as rows
     private final SpecCompiler specs;
     private int freshVarCounter;
+    /** The set each class fetch mapped by an aggregation-aware set was routed to, in the order resolved: an aggregate
+     *  view's id, or the main set's ({@link #routedSets}). */
+    private final List<String> routedSets = new ArrayList<>();
     /** Synthetic head registry ('#f'/'#d'/'#c') — append-only. */
     private final SyntheticHeads synthetics;
     /** Query-body lets, shared by reference with every TemporalFrame. */
@@ -183,6 +186,15 @@ public final class StoreResolver {
     }
 
     public List<TypedSpec> resolve(List<TypedSpec> body) { return resolve(body, null); }
+
+    /** THE SETS THIS RESOLUTION ROUTED TO (census C15 of the one-edition program, 2026-12-03; the user's ruling of that
+     *  day, plan of record item 35: "kept, as a product fact -- the set an aggregation-aware query was routed to"):
+     *  for each class fetch whose class an aggregation-aware set maps, in the order resolved, the aggregate view the
+     *  router chose ({@link AggregationAwareRouting#chooseSet}), else the main set. An execute's activity records the
+     *  first, its query's root ({@code planner.PlanAllocations}). */
+    public List<String> routedSets() {
+        return List.copyOf(routedSets);
+    }
 
     /**
      * Resolve with a DRIVER-SUPPLIED execution context (the corpus shape:
@@ -3014,6 +3026,11 @@ public final class StoreResolver {
         // re-roots at the view whose specification covers the query
         String aggSet = AggregationAwareRouting.chooseSet(ctx, specs,
                 dispatch(fctx, g.classFqn()), g, ops, top);
+        String mainSet = AggregationAwareRouting.mainSet(ctx, dispatch(fctx, g.classFqn()), g.classFqn());
+        if (mainSet != null) {
+            // the routing, a fact of the resolution (census C15, 2026-12-03): the view chosen, else the main set
+            routedSets.add(aggSet != null ? aggSet : mainSet);
+        }
         ClassSource cs = sources.get(dispatch(fctx, g.classFqn()), g.classFqn(), aggSet,
                 (t9, ex9) -> sources.dispatch(fctx.explicitMapping(),
                         fctx.runtimeFqn(), fctx.chainMappings(), t9, ex9),

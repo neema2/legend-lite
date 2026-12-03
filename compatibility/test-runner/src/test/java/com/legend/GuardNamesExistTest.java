@@ -128,6 +128,9 @@ class GuardNamesExistTest {
                     "held deleted (C35's needsAPlan, L7: no test body's run makes legend-engine's answer), 2026-12-03"),
             Map.entry("OneEditionFinishLineTest.java | com.legend.planner.ActivityTexts",
                     "held deleted (C14, L7: every door's activity reports the SQL lite ran), 2026-12-03"),
+            Map.entry("OneEditionFinishLineTest.java | com.legend.planner.RoutedQueries",
+                    "held deleted (C15, L7: the set a query was routed to a product fact; legend-engine's door prints"
+                            + " the routed query), 2026-12-03"),
             Map.entry("OneEditionFinishLineTest.java | com.legend.database.PlanStyle#traceCell",
                     "held deleted (C05, L7: an activity's comment in legend-engine's words is its edition's), 2026-12-03"),
             Map.entry("OneEditionFinishLineTest.java | com.legend.result.ResultSink#execution",

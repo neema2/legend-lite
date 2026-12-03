@@ -52,20 +52,27 @@ public final class PrintedSides {
      * parts joined by a control character and read back here; the user: "Have to fix this properly in A"): which print
      * it was ({@code form}), whether the judge is handed the text's lines, whether the printed list is sorted where it
      * is printed, a row's text ({@code row}) and what joins the rows' texts, how a sort's tied rows are written
-     * ({@code ties}, A12) and the string functions after the print ({@code tail}). The compiler and the planner carry it
-     * as the door's ({@code TypedPrinted.Print}); the test plan holds it as the edge's extension, its JSON the edge's
-     * codec's; only this class reads it.
+     * ({@code ties}, A12), the string functions after the print ({@code tail}), and a routed query's print all but its
+     * set ({@code routed}, census C15, 2026-12-03). The compiler and the planner carry it as the door's
+     * ({@code TypedPrinted.Print}); the test plan holds it as the edge's extension, its JSON the edge's codec's; only
+     * this class reads it.
      */
     public record Print(PureRelationTextWriter.Form form, boolean lines, boolean sorted,
             List<PureRelationText.RowPart> row, @com.legend.base.Nullable String rowsJoinedBy,
             @com.legend.base.Nullable Ties ties, List<PrintTail> tail, List<JsonWalk.Step> walk,
-            JsonWalk.@com.legend.base.Nullable Envelope envelope)
+            JsonWalk.@com.legend.base.Nullable Envelope envelope,
+            com.legend.edge.AggAwareActivities.@com.legend.base.Nullable Routed routed)
             implements com.legend.compiler.spec.typed.TypedPrinted.Print, com.legend.testexecutionplan.Extension {
         public Print {
             java.util.Objects.requireNonNull(form, "form");
             row = List.copyOf(row);
             tail = List.copyOf(tail);
             walk = List.copyOf(walk);
+            if ((form == PureRelationTextWriter.Form.ROUTED_QUERY) != (routed != null)
+                    || routed != null && (lines || sorted || !row.isEmpty() || rowsJoinedBy != null || ties != null)) {
+                throw new IllegalStateException("a routed query's print is its query's text, all but the set it was"
+                        + " routed to, and that print's alone");
+            }
             if (ties != null && (form != PureRelationTextWriter.Form.ROW_TEXTS || !tail.isEmpty()
                     || (ties.text() == null) != (rowsJoinedBy == null))) {
                 throw new IllegalStateException("a sort's ties are read in the rows' texts alone, joined by the"
@@ -97,7 +104,13 @@ public final class PrintedSides {
      *  {@code ties} where it is not null. */
     static Print printOf(PrintedRelations.Side side, boolean lines, @com.legend.base.Nullable Ties ties) {
         return new Print(side.form(), lines, side.sorted(), side.row(), side.rowsJoinedBy(), ties, side.tail(),
-                side.walk(), side.envelope());
+                side.walk(), side.envelope(), null);
+    }
+
+    /** The print of {@code side}, a read of legend-engine's {@code AggregationAwareActivity.rewrittenQuery}, by
+     *  {@code routed}: the query's text, all but the set lite's activity answers (census C15, 2026-12-03). */
+    static Print routedPrintOf(PrintedRelations.Side side, com.legend.edge.AggAwareActivities.Routed routed) {
+        return new Print(side.form(), false, false, List.of(), null, null, side.tail(), List.of(), null, routed);
     }
 
     /** legend-engine's json-builder envelope around a serialized root's text, as its result serializer writes it
@@ -276,6 +289,14 @@ public final class PrintedSides {
                 yield PureValueText.value(rows.get(0).get(0), columns.get(0));
             }
             case ENGINE_RESULT -> throw new IllegalStateException("not reached: a JSON walk's answer is returned above");
+            // legend-engine's routed query's print, from the set lite's activity answers (census C15, 2026-12-03)
+            case ROUTED_QUERY -> {
+                if (columns.size() != 1 || rows.size() != 1 || !(rows.get(0).get(0) instanceof String set)) {
+                    throw new IllegalStateException("a routed query's print is written from the one set its activity"
+                            + " answers; the side holds " + rows.size() + " row(s) of " + columns.size() + " column(s)");
+                }
+                yield java.util.Objects.requireNonNull(print.routed()).text(set);
+            }
         };
         Object answer = PrintTail.applied(text, tail);
         if (!lines) {

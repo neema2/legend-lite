@@ -1158,8 +1158,8 @@ class SystemArchitectureTest {
      * .UpstreamPrints}), the record it leaves is data ({@code compat.PrintedSides.Print}), and the printers write text from
      * typed rows they are handed ({@code edge.PureRelationText}, {@code PureValueText}, the tail {@code PrintTail}).
      * So none of those classes may depend on anything that plans, lowers, runs or opens a session, nor on a door of
-     * the product; and of {@code com.legend.TypedQuery}, which also plans, the door calls only the three methods that
-     * read and rebuild a body.
+     * the product; and of {@code com.legend.TypedQuery}, which also plans, the door calls only the four methods that
+     * read and rebuild a body (the fourth, the model it was typed against, since C15, 2026-12-03).
      *
      * <p>What it holds: a direct dependency of the compiled classes. A helper class of the edge that planned for
      * them would be a new class, the reviewer's to see; that a marked body sends no more statements than the body as
@@ -1167,7 +1167,9 @@ class SystemArchitectureTest {
      */
     @Test
     void thePrintDoorPlansAndRunsNothing() {
-        java.util.Set<String> reads = java.util.Set.of("body", "specs", "withBody");
+        // + context (2026-12-03, census C15 of the one-edition program): the model the body was typed against, read
+        // where a routed query is printed (which set of an aggregation-aware mapping is its main one) -- a read
+        java.util.Set<String> reads = java.util.Set.of("body", "specs", "withBody", "context");
         noClasses()
             // UpstreamPrints and PrintedSides in compatibility's package (step 9's S11, 2026-11-30; a rename)
             .that().haveNameMatching("com\\.legend\\.(edge|compat)\\.(UpstreamPrints|PrintedSides|PrintTail|PureRelationText"
@@ -2042,8 +2044,8 @@ class SystemArchitectureTest {
      * review of the closing batch, S3): an edition passed on unread is no read; a public method of the lowering
      * that answered a fact of the door's table for the planner would not be seen here (none exists:
      * {@code Lowerer} has no method returning one); and the planner's other per-door forms, older than the
-     * edition ({@code RoutedQueries}; {@code ExecutedValues} went 2026-11-30, part B's B8b, {@code ActivityTexts} 2026-12-03, C14),
-     * are step 10's.
+     * edition, are step 10's ({@code ExecutedValues} went 2026-11-30, part B's B8b, {@code ActivityTexts} 2026-12-03, C14,
+     * {@code RoutedQueries} 2026-12-03, C15).
      */
     @Test
     void thePlannersReadsOfTheEditionAreItsListedOnes() {

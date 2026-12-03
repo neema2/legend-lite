@@ -937,9 +937,9 @@ class JavaEvalLedgerTest {
                     "SidePlanner.java",
                     // (SqlTextInputs.java left for the edge 2026-11-18, J40's only-edge-callers census)
                     "PlanAllocations.java",
-                    // an execute's routing activity text, a two-form hook of the plan style (J5 of the edge audit,
-                    // 2026-11-17): signatures only, the product's form none, the edge's legend-engine's print
-                    "RoutedQueries.java",
+                    // (RoutedQueries.java, an execute's routing activity text, a two-form hook of the plan style (J5
+                    // of the edge audit, 2026-11-17): gone 2026-12-03, C15 of the one-edition program -- the set a
+                    // query was routed to is a product fact, legend-engine's door prints its text; a shrink)
                     // (ExecutedValues.java and RefusedExecutedValues.java, a serialized root's string-entry value, a
                     // two-form kind of the plan style, train 17 item 2, 2026-11-18: gone 2026-11-30, part B's B8b; a
                     // shrink)
@@ -1291,7 +1291,8 @@ class JavaEvalLedgerTest {
                             "PlanText.java", "PlanSupportFunctions.java", "PlanEnumForm.java", "PreciseTypes.java",
                             "RelationalMapperRenames.java", "PlanNode.java", "PlanConn.java", "EnginePlanRows.java",
                             // legend-engine's AggregationAwareActivity, the routed query's print, moved from the
-                            // planner (J5 of the edge audit, 2026-11-17): the edge's form of the two-form RoutedQueries;
+                            // planner (J5 of the edge audit, 2026-11-17): the edge's form of the two-form RoutedQueries
+                            // until C15 (2026-12-03), now the door's print of the routed set the product states;
                             // spells a routed chain, decides nothing
                             "AggAwareActivities.java",
                             // legend-engine's sentence of a query store's refusal (the P2 checkpoint audit's M2,

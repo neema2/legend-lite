@@ -582,6 +582,19 @@ public final class UpstreamPrints {
             } else if (!readable(p.relation(), r.scope())) {
                 // an operand that reads a name no earlier let binds: left as written
                 rebuilt.add(k);
+            } else if (p.form() == PureRelationTextWriter.Form.ROUTED_QUERY) {
+                // legend-engine's AggregationAwareActivity's rewrittenQuery (census C15 of the one-edition program,
+                // 2026-12-03, the user's ruling that day): the read planned as any side -- lite's activity answers the
+                // set the query was routed to -- and legend-engine's text written from it and the query the test
+                // executed; a query the printer does not know is left as written, and the test compares lite's fact
+                com.legend.edge.AggAwareActivities.Routed routed = com.legend.edge.AggAwareActivities.routed(
+                        p.relation(), r.scope(), typed.context());
+                if (routed == null) {
+                    rebuilt.add(k);
+                } else {
+                    rebuilt.add(printedAs(p, false, operandAt(r, b), PrintedSides.routedPrintOf(p, routed)));
+                    changed = true;
+                }
             } else if (p.envelope() == com.legend.edge.JsonWalk.Envelope.VALUES) {
                 // an executed serialize's values (census C12c, 2026-12-03): no call is taken off -- the
                 // argument as the test wrote it is the operand, planned as lite plans it (lite's array), and the edge
@@ -631,6 +644,12 @@ public final class UpstreamPrints {
      *  or by the tail's last step a text, its pieces, an Integer or a Boolean. */
     private static TypedSpec printed(PrintedRelations.Side p, boolean lines, TypedSpec operand,
             PrintedSides.@com.legend.base.Nullable Ties ties) {
+        return printedAs(p, lines, operand, PrintedSides.printOf(p, lines, ties));
+    }
+
+    /** {@code operand} as the door's print of it by {@code print}, typed as {@link #printed} types it. */
+    private static TypedSpec printedAs(PrintedRelations.Side p, boolean lines, TypedSpec operand,
+            PrintedSides.Print print) {
         com.legend.compiler.element.type.Type string = com.legend.compiler.element.type.Type.Primitive.STRING;
         com.legend.compiler.element.type.ExprType answers = lines ? new com.legend.compiler.element.type.ExprType(
                 string, com.legend.compiler.element.type.Multiplicity.Bounded.ZERO_MANY) : switch (p.answers()) {
@@ -644,7 +663,7 @@ public final class UpstreamPrints {
             default -> throw new IllegalStateException("a print's tail answers a String, a list of them, an Integer or"
                     + " a Boolean");
         };
-        return new com.legend.compiler.spec.typed.TypedPrinted(operand, PrintedSides.printOf(p, lines, ties), answers);
+        return new com.legend.compiler.spec.typed.TypedPrinted(operand, print, answers);
     }
 
     /** Whether {@code side} is a table's rows each printed by a text the test wrote, where the PROGRAM SORTS the table

@@ -203,8 +203,8 @@ class EdgeOnlyMembersTest {
                     "2026-11-18: lite's mapping's own enum-mapping fact, read by the edge's plan text (the orchestrator's ruling on E-SQL's five)"),
             Map.entry("com.legend.model.MappingDefinition$EnumColumn#table()",
                     "2026-11-18: lite's mapping's own enum-mapping fact, read by the edge's plan text (the orchestrator's ruling on E-SQL's five)"),
-            Map.entry("com.legend.model.MappingDefinition$RelationalSource$Table#aggregationAwareMain()",
-                    "2026-11-18: lite's mapping's own AggregationAware fact, read by the edge's plan text (the orchestrator's ruling on E-SQL's five)"),
+            // (MappingDefinition$RelationalSource$Table#aggregationAwareMain(): the product reads it again since
+            // 2026-12-03, census C15 -- AggregationAwareRouting.mainSet, the routed set a product fact)
             Map.entry("com.legend.model.MappingDefinition$RelationalSource$Table#enumColumns()",
                     "2026-11-18: lite's mapping's own enum-mapping fact, read by the edge's plan text (the orchestrator's ruling on E-SQL's five)"),
             // re-ruled READ_API by the orchestrator (2026-11-18, to E-Java): the facts are lite's own, read by the edge's

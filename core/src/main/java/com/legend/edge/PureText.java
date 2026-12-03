@@ -158,10 +158,9 @@ public final class PureText {
             // program -- a fact of the generator's code's edition, LitePrinting.TO_THE_SECOND)
             // (ActivityTexts, legend-engine's text of an activity's SQL: deleted 2026-12-03, C14 of the one-edition
             // program -- every door's activity reports lite's own SQL)
-            if (kind == com.legend.planner.RoutedQueries.class) {
-                // legend-engine's AggregationAwareActivity, the routed query's print (J5 of the edge audit, 2026-11-17)
-                return kind.cast((com.legend.planner.RoutedQueries) AggAwareActivities::routingActivity);
-            }
+            // (planner.RoutedQueries, legend-engine's AggregationAwareActivity text (J5 of the edge audit, 2026-11-17):
+            // deleted 2026-12-03, census C15 of the one-edition program -- the set a query was routed to is the
+            // product's fact, and legend-engine's door prints the routed query where a test reads it, AggAwareActivities)
             if (kind == com.legend.planner.Edition.class) {
                 // the door's edition (the edition program's step 2): this style is legend-pure's door (PCT's
                 // legend-pure run, legend-pure's own tests'), and hands legend-pure's edition, whose functions say

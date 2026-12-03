@@ -449,9 +449,10 @@ class HookRulingTest {
                 // (ExecutedValues, train 17 item 2, 2026-11-18, a serialized root's string-entry value: gone 2026-11-30,
                 // part B's B8b -- legend-engine's json-builder envelope printed at the edge where a test reads it; a
                 // shrink)
-                // RoutedQueries (J5 of the edge audit, 2026-11-17: an execute's routing activity, none in the product,
-                // legend-engine's AggregationAwareActivity at the edge)
-                com.legend.planner.RoutedQueries.class,
+                // (RoutedQueries, J5 of the edge audit, 2026-11-17, an execute's routing activity: gone 2026-12-03, census
+                // C15 of the one-edition program, the user's ruling that day -- the set a query was routed to is a product
+                // fact of every door's activity, and legend-engine's door prints the routed query where a test reads it;
+                // a shrink)
                 // (ActivityTexts, an execute's activity SQL: gone 2026-12-03, C14 of the one-edition program -- every
                 // door's activity reports lite's own SQL; a shrink)
                 // (LoweringForms, the audit's K5, 2026-11-17, the lowering's two-form choices: gone 2026-12-03 with its
@@ -469,12 +470,8 @@ class HookRulingTest {
                 com.legend.planner.Edition.class),
                 com.legend.edge.PlanStyleFacets.TWO_FORMS,
                 "the two-form kinds, an exact set: a kind is added here with its family and its dated reason");
-        com.legend.planner.RoutedQueries noRouting = (chain, ctx, specs) -> null;
-        assertTrue(PlanStyle.PRODUCT.twoForm(com.legend.planner.RoutedQueries.class, noRouting) == noRouting,
-                "the product records no routing activity");
-        Object edgeRouted = com.legend.edge.PureText.UPSTREAM.twoForm(com.legend.planner.RoutedQueries.class, noRouting);
-        assertTrue(edgeRouted != noRouting && edgeRouted.getClass().getPackageName().equals("com.legend.edge"),
-                "the edge answers legend-engine's routed query: " + edgeRouted.getClass());
+        // (the routing activity's two forms, RoutedQueries: gone 2026-12-03, census C15 -- the product's fact at every
+        // door, legend-engine's print at its door where a test reads it)
         assertTrue(PlanStyle.PRODUCT.twoForm(com.legend.lowering.DateTimeTexts.class,
                 com.legend.lowering.Styled.LITE_DATE_TIMES) == com.legend.lowering.Styled.LITE_DATE_TIMES,
                 "the product's DateTime text is lite's");

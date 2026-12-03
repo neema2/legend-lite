@@ -164,6 +164,26 @@ public final class AggregationAwareRouting {
         return null;
     }
 
+    /** The AggregationAware main set's id for a class in a mapping (its includes closed), or null when the class is not
+     *  so mapped: the set a query of the class is routed to where no aggregate view covers it ({@link #chooseSet}).
+     *  Back from the edge (census C15 of the one-edition program, 2026-12-03, the user's ruling of that day, plan of
+     *  record item 35: the set a query was routed to is a product fact, StoreResolver#routedSets; moved to the edge
+     *  2026-11-18, J40, while legend-engine's activity text was its one reader). */
+    public static @com.legend.base.Nullable String mainSet(ModelContext ctx, String mappingFqn, String classFqn) {
+        var md = ctx.findMapping(mappingFqn).orElse(null);
+        if (md == null) {
+            return null;
+        }
+        for (var cb : md.classBindingsWithIncludes(classFqn, ctx::findMapping)) {
+            if (cb instanceof MappingDefinition.ClassBinding.Relational rb
+                    && rb.source() instanceof MappingDefinition.RelationalSource.Table t
+                    && t.aggregationAwareMain()) {
+                return cb.setId();
+            }
+        }
+        return null;
+    }
+
     /** The main binding's view facts for a class in a mapping (its
      * includes closed), or empty. */
     public static List<MappingDefinition.ClassBinding.AggregateViewFacts> viewsOf(

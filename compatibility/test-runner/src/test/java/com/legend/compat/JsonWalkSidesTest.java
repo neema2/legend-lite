@@ -82,18 +82,18 @@ class JsonWalkSidesTest {
         List<ExecutionPlan.Column> one = List.of(column("value", "String"));
         List<List<Object>> text = List.of(Arrays.asList((Object) "[{\"name\":\"A\"},{\"name\":\"B\"}]"));
         PrintedSides.Print whole = new PrintedSides.Print(PureRelationTextWriter.Form.ENGINE_RESULT, false, false,
-                List.of(), null, null, List.of(), List.of(), JsonWalk.Envelope.JSON);
+                List.of(), null, null, List.of(), List.of(), JsonWalk.Envelope.JSON, null);
         assertEquals("{\"builder\":{\"_type\":\"json\"},\"values\":[{\"name\":\"A\"},{\"name\":\"B\"}]}",
                 PrintedSides.print(whole, one, text));
         PrintedSides.Print count = new PrintedSides.Print(PureRelationTextWriter.Form.ENGINE_RESULT, false, false,
                 List.of(), null, null, List.of(), List.of(new JsonWalk.Cast(JsonWalk.Kind.OBJECT),
                         new JsonWalk.Member("values"), new JsonWalk.Value(), new JsonWalk.Cast(JsonWalk.Kind.ARRAY),
-                        new JsonWalk.Elements(), new JsonWalk.Size()), JsonWalk.Envelope.JSON);
+                        new JsonWalk.Elements(), new JsonWalk.Size()), JsonWalk.Envelope.JSON, null);
         assertEquals(2L, PrintedSides.print(count, one, text));
         // a relation's envelope is written as far as its result member alone: a walk reads it first, never whole
         assertThrows(IllegalStateException.class, () -> new PrintedSides.Print(
                 PureRelationTextWriter.Form.ENGINE_RESULT, false, false, List.of(), null, null, List.of(), List.of(),
-                JsonWalk.Envelope.TDS));
+                JsonWalk.Envelope.TDS, null));
         // size() is the walk's last step
         assertEquals(false, JsonWalk.answersACount(List.of(new JsonWalk.Size(), new JsonWalk.Compact())));
     }
@@ -104,7 +104,7 @@ class JsonWalkSidesTest {
     void anExecutedSerializesValues() {
         List<ExecutionPlan.Column> one = List.of(column("value", "String"));
         PrintedSides.Print values = new PrintedSides.Print(PureRelationTextWriter.Form.ENGINE_RESULT, false, false,
-                List.of(), null, null, List.of(), List.of(), JsonWalk.Envelope.VALUES);
+                List.of(), null, null, List.of(), List.of(), JsonWalk.Envelope.VALUES, null);
         // the element's own text, cut from the array's: its key order and its spacing as the database wrote them
         assertEquals("{\"b\": 1,\"a\":\"x, y\"}", PrintedSides.print(values, one,
                 List.of(Arrays.asList((Object) " [ {\"b\": 1,\"a\":\"x, y\"} ] "))));
@@ -115,14 +115,34 @@ class JsonWalkSidesTest {
         assertEquals("{\"a\":1}", PrintedSides.print(values, one, List.of(Arrays.asList((Object) "{\"a\":1}"))));
         // and the json builder's values the same way, as the frame's values read was folded before
         PrintedSides.Print whole = new PrintedSides.Print(PureRelationTextWriter.Form.ENGINE_RESULT, false, false,
-                List.of(), null, null, List.of(), List.of(), JsonWalk.Envelope.JSON);
+                List.of(), null, null, List.of(), List.of(), JsonWalk.Envelope.JSON, null);
         assertEquals("{\"builder\":{\"_type\":\"json\"},\"values\":{\"name\":\"A\"}}", PrintedSides.print(whole, one,
                 List.of(Arrays.asList((Object) "[{\"name\":\"A\"}]"))));
         // the values are printed whole: no walk reads them
         assertThrows(IllegalStateException.class, () -> new PrintedSides.Print(
                 PureRelationTextWriter.Form.ENGINE_RESULT, false, false, List.of(), null, null, List.of(),
-                List.of(new JsonWalk.Size()), JsonWalk.Envelope.VALUES));
+                List.of(new JsonWalk.Size()), JsonWalk.Envelope.VALUES, null));
         // and the side's answer is its one text
         assertThrows(IllegalStateException.class, () -> PrintedSides.print(values, one, List.of()));
+    }
+
+    @Test
+    @DisplayName("legend-engine's routed query's print, from the set lite's activity answers: the main set named as"
+            + " legend-engine's protocol names it, an aggregate view by its own id (census C15)")
+    void aRoutedQuerysPrint() {
+        List<ExecutionPlan.Column> one = List.of(column("rewrittenQuery", "String"));
+        com.legend.edge.AggAwareActivities.Routed routed = new com.legend.edge.AggAwareActivities.Routed("SCT",
+                "Wholesales", " -> filter(x:t::Wholesales[1] | $x.isCancelled == 'N';)");
+        PrintedSides.Print print = new PrintedSides.Print(PureRelationTextWriter.Form.ROUTED_QUERY, false, false,
+                List.of(), null, null, List.of(), List.of(), null, routed);
+        assertEquals(" | [SCT_Main Class Wholesales].all() -> filter(x:t::Wholesales[1] | $x.isCancelled == 'N';);",
+                PrintedSides.print(print, one, List.of(Arrays.asList((Object) "SCT"))));
+        assertEquals(" | [SCT_Aggregate_0 Class Wholesales].all() -> filter(x:t::Wholesales[1] | $x.isCancelled =="
+                + " 'N';);", PrintedSides.print(print, one, List.of(Arrays.asList((Object) "SCT_Aggregate_0"))));
+        // the print is a routed query's alone, and the side's answer its one set
+        assertThrows(IllegalStateException.class, () -> new PrintedSides.Print(
+                PureRelationTextWriter.Form.ROUTED_QUERY, false, false, List.of(), null, null, List.of(), List.of(),
+                null, null));
+        assertThrows(IllegalStateException.class, () -> PrintedSides.print(print, one, List.of()));
     }
 }
