@@ -232,6 +232,20 @@ class AssertVerdictSpliceTest {
     }
 
     @Test
+    @DisplayName("a join of an UNSORTED store read against a golden text compares its pieces as a multiset at either"
+            + " door: the join read as its code wrote it, whatever function its edition writes")
+    void joinOfAnUnsortedReadIsOrderFree() throws Exception {
+        // legend-engine's edition writes L->makeString(sep) as makeStringWritingEmpty(L, sep, word) (L4 of the
+        // one-edition program); the door's rewrite read the call's own name until 2026-12-03, so at legend-engine's
+        // door the join was compared in order and a golden in another order failed (the corpus's
+        // testQualifierWithForkAndOrWithInline and three more on DuckDB, PR #148's CI)
+        Object v = run(
+                "{|let result = execute(|e::Person.all(), e::M, e::RT.runtimeValue, []);"
+                + " assertEquals('p2,p1', $result.values.name->makeString(','));}").one();
+        assertEquals(Boolean.TRUE, v);
+    }
+
+    @Test
     @DisplayName("D3 grid pair: two relation-stamped sides adjudicate via the"
             + " grid owner (columns + rows), not a byte decline")
     void gridPairVerdict() throws Exception {

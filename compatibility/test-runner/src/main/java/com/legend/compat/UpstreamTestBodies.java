@@ -307,7 +307,7 @@ public final class UpstreamTestBodies {
                         continue;
                     }
                     String sep = ((com.legend.compiler.spec.typed.TypedCString)
-                            ((com.legend.compiler.spec.typed.TypedNativeCall) joined).args().get(1)).value();
+                            ((com.legend.compiler.spec.typed.TypedNativeCall) joined).writtenArgs().get(1)).value();
                     if (sep.isEmpty()) {
                         continue;
                     }
@@ -349,8 +349,10 @@ public final class UpstreamTestBodies {
         if (cell instanceof com.legend.compiler.spec.typed.TypedIf) {
             return true;   // the TDSNull-if-empty guard over the cell
         }
-        if (cell instanceof com.legend.compiler.spec.typed.TypedNativeCall c && c.args().size() == 1) {
-            cell = c.args().get(0);   // the cell under its trustOne
+        // the cell under its trustOne or its text, as written: an edition's word argument dropped (legend-engine's
+        // edition writes a cell's text as cellTextWritingEmpty(cell, word), L4 of the one-edition program)
+        if (cell instanceof com.legend.compiler.spec.typed.TypedNativeCall c && c.writtenArgs().size() == 1) {
+            cell = c.writtenArgs().get(0);
         }
         return cell instanceof com.legend.compiler.spec.typed.TypedPropertyAccess pa
                 && pa.source() instanceof com.legend.compiler.spec.typed.TypedVariable row
@@ -380,16 +382,20 @@ public final class UpstreamTestBodies {
     /** The list {@code e} joins -- {@code L->joinStrings(sep)} or {@code L->makeString(sep)}, a literal separator, a
      *  list of Strings whose order the program does not define -- or null. */
     private static @com.legend.base.Nullable TypedSpec unorderedJoined(TypedSpec e, List<TypedSpec> lets) {
-        if (!(e instanceof com.legend.compiler.spec.typed.TypedNativeCall j) || j.args().size() != 2
-                || !(j.args().get(1) instanceof com.legend.compiler.spec.typed.TypedCString)) {
+        // as the code wrote it: legend-engine's edition writes L->makeString(sep) as makeStringWritingEmpty(L, sep,
+        // word) (L4 of the one-edition program, 2026-12-02; until 2026-12-03 this read the call's own name and
+        // arguments, so the rewrite stopped firing at legend-engine's door and 48 of the corpus's asserts went back to
+        // comparing a join's text in order -- the corpus's edge golden net, PR #148's CI)
+        if (!(e instanceof com.legend.compiler.spec.typed.TypedNativeCall j) || j.writtenArgs().size() != 2
+                || !(j.writtenArgs().get(1) instanceof com.legend.compiler.spec.typed.TypedCString)) {
             return null;
         }
-        String name = j.callee().qualifiedName();
+        String name = j.writtenName();
         if (!name.equals(com.legend.compiler.element.type.PlatformTypes.STRING_JOIN_STRINGS)
                 && !name.equals(com.legend.compiler.element.type.PlatformTypes.STRING_MAKE_STRING)) {
             return null;
         }
-        TypedSpec list = j.args().get(0);
+        TypedSpec list = j.writtenArgs().get(0);
         // a list of bare table-cell reads ({@code columnValues}, {@code rows->map(r | $r.get('c'))}) is left as written:
         // a cell may be TDSNull, which a join writes as its text and a list holds as no value (the corpus's
         // testProjectionWithEnumQualifierParameter)
