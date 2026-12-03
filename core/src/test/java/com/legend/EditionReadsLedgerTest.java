@@ -256,7 +256,8 @@ class EditionReadsLedgerTest {
             Map.entry("compiler.spec.CastChecker -> compiler.spec.edition.EditionRules.castIsItsOwnFunction", 1),
             // 2026-12-03, L7 (the user's rulings that day, "4 (i) okay" and "7 okay": two edition rows the type-checker
             // reads): the test-data generator's timestamp cut (C13 (i)) and an activity's comment words (C05)
-            Map.entry("compiler.spec.GenerateTestDataChecker -> compiler.spec.edition.EditionRules.generatedTimestampsToTheSecond", 1),
+            // (generatedTimestampsToTheSecond, a boolean: its format since the one-edition program's audit, 2026-12-03)
+            Map.entry("compiler.spec.GenerateTestDataChecker -> compiler.spec.edition.EditionRules.generatedTimestampText", 1),
             Map.entry("compiler.spec.SpecCompiler -> compiler.spec.CrossTypeRule.AS_WRITTEN", 1),
             Map.entry("compiler.spec.SpecCompiler -> compiler.spec.edition.Edition.LITE", 2),
             Map.entry("compiler.spec.SpecCompiler -> compiler.spec.edition.EditionRules.comparisonFunction", 1),

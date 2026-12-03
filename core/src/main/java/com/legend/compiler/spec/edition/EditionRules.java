@@ -151,12 +151,12 @@ public final class EditionRules {
         };
     }
 
-    /** Whether a test-data generator written in {@code edition}'s code writes a timestamp to the second (C13, the
-     *  one-edition program's L7, 2026-12-03): lite's never, the other editions' as their rows say. */
-    public static boolean generatedTimestampsToTheSecond(Edition edition) {
+    /** The format a test-data generator written in {@code edition}'s code writes a timestamp in (C13, the one-edition
+     *  program's L7, 2026-12-03): lite's the product's text of a date-time, the other editions' as their rows say. */
+    public static java.util.List<com.legend.sql.DateFmt> generatedTimestampText(Edition edition) {
         return switch (edition) {
-            case LITE -> false;
-            case PURE, ENGINE -> rows(edition).generatedTimestampsToTheSecond();
+            case LITE -> com.legend.sql.DateFmt.ISO_NANO_Z;
+            case PURE, ENGINE -> rows(edition).generatedTimestampText();
         };
     }
 

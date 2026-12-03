@@ -35,10 +35,10 @@ public final class GenerateTestDataChecker {
     private GenerateTestDataChecker() {
     }
 
-    /** Whether the generator's text writes a timestamp to the second: the meaning of the code being typed, its
-     *  edition's (C13, the one-edition program's L7, 2026-12-03). */
-    private static boolean toTheSecond(Typer t) {
-        return com.legend.compiler.spec.edition.EditionRules.generatedTimestampsToTheSecond(t.edition());
+    /** The format the generator's text writes a timestamp in: the meaning of the code being typed, its edition's (C13,
+     *  the one-edition program's L7, 2026-12-03). */
+    private static java.util.List<com.legend.sql.DateFmt> timestampText(Typer t) {
+        return com.legend.compiler.spec.edition.EditionRules.generatedTimestampText(t.edition());
     }
 
     static TypedSpec check(Typer t, AppliedFunction af, Env env) {
@@ -54,7 +54,7 @@ public final class GenerateTestDataChecker {
                     "generateTestData needs its query lambda and mapping"
                             + " reference INLINE at the call site (>=4 args)");
         }
-        return new TypedTestDataGen(args, "generate", toTheSecond(t),
+        return new TypedTestDataGen(args, "generate", timestampText(t),
                 new ExprType(new Type.ClassType(RESULT_FQN),
                         Multiplicity.Bounded.ONE));
     }
@@ -86,7 +86,7 @@ public final class GenerateTestDataChecker {
                             + " mapping reference INLINE at the call site"
                             + " (>=5 args)");
         }
-        return new TypedTestDataGen(args, "plan", toTheSecond(t),
+        return new TypedTestDataGen(args, "plan", timestampText(t),
                 new ExprType(new Type.ClassType(
                         "meta::pure::executionPlan::ExecutionPlan"),
                         Multiplicity.Bounded.ONE));
@@ -103,7 +103,7 @@ public final class GenerateTestDataChecker {
                     "generateSeedDataString needs its query lambda and"
                             + " mapping reference INLINE at the call site");
         }
-        return new TypedTestDataGen(args, "seedString", toTheSecond(t),
+        return new TypedTestDataGen(args, "seedString", timestampText(t),
                 new ExprType(Type.Primitive.STRING,
                         Multiplicity.Bounded.ONE));
     }

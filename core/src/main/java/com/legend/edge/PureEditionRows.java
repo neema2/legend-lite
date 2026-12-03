@@ -52,8 +52,8 @@ public final class PureEditionRows implements EditionRows {
      *  helperFunctions.pure:214-243): the generator's text in this edition's code (C13, L7, 2026-12-03; the door's
      *  two-form printing until then). */
     @Override
-    public boolean generatedTimestampsToTheSecond() {
-        return true;
+    public java.util.List<com.legend.sql.DateFmt> generatedTimestampText() {
+        return com.legend.sql.DateFmt.SECONDS;
     }
 
     /** legend-engine's trace comment (legend-pure writes no activities; its door's style wrote legend-engine's words,

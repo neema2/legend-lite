@@ -24,39 +24,30 @@ import java.util.List;
  */
 public final class LitePrinting {
 
-    /** The product's form. */
-    public static final LitePrinting INSTANCE = new LitePrinting(false);
+    /** The product's form: the product's text of a date-time ({@code DateFmt.ISO_NANO_Z}, register S312). */
+    public static final LitePrinting INSTANCE = new LitePrinting(com.legend.sql.DateFmt.ISO_NANO_Z);
 
-    /** The form of a generator whose code's edition writes a timestamp to the second (legend-engine's: C13, the
-     *  one-edition program's L7, 2026-12-03 -- the edge's two-form printing until then, its STRFTIME moved here). */
-    public static final LitePrinting TO_THE_SECOND = new LitePrinting(true);
+    /** The form of a generator whose code's edition writes a timestamp to the second ({@code DateFmt.SECONDS},
+     *  legend-engine's: C13, the one-edition program's L7, 2026-12-03 -- the edge's two-form printing until then). */
+    public static final LitePrinting TO_THE_SECOND = new LitePrinting(com.legend.sql.DateFmt.SECONDS);
 
-    /** {@code yyyy-MM-dd HH:mm:ss}: a timestamp's text to the second, as legend-engine's test-data CSV writes it
-     *  ({@code toCSVString}'s {@code SimpleDateTimeFormat}, helperFunctions.pure:214-243). One strftime a value. */
-    private static final List<com.legend.sql.DateFmt> SECONDS = List.of(
-            com.legend.sql.DateFmt.Part.YEAR4, new com.legend.sql.DateFmt.Text("-"), com.legend.sql.DateFmt.Part.MONTH2,
-            new com.legend.sql.DateFmt.Text("-"), com.legend.sql.DateFmt.Part.DAY2, new com.legend.sql.DateFmt.Text(" "),
-            com.legend.sql.DateFmt.Part.HOUR2, new com.legend.sql.DateFmt.Text(":"), com.legend.sql.DateFmt.Part.MIN2,
-            new com.legend.sql.DateFmt.Text(":"), com.legend.sql.DateFmt.Part.SEC2);
+    /** The format a timestamp cell is written in. */
+    private final List<com.legend.sql.DateFmt> format;
 
-    private final boolean toTheSecond;
-
-    private LitePrinting(boolean toTheSecond) {
-        this.toTheSecond = toTheSecond;
+    private LitePrinting(List<com.legend.sql.DateFmt> format) {
+        this.format = List.copyOf(format);
     }
 
-    /** The form a generator's node says ({@code TypedTestDataGen#timestampsToTheSecond}). */
-    public static LitePrinting of(boolean toTheSecond) {
-        return toTheSecond ? TO_THE_SECOND : INSTANCE;
+    /** The form a generator's node says ({@code TypedTestDataGen#timestampText}): the format its code's edition means,
+     *  used as it is (a boolean read by a branch here until the one-edition program's audit of 2026-12-03). */
+    public static LitePrinting of(List<com.legend.sql.DateFmt> format) {
+        return new LitePrinting(format);
     }
 
-    /** The text of a timestamp cell {@code x}, written by the database. */
+    /** The text of a timestamp cell {@code x}, written by the database in this form's format; a NULL stays NULL. */
     public SqlExpr timestampText(SqlExpr x) {
-        if (toTheSecond) {
-            return SqlExpr.Call.of(SqlFn.STRFTIME, x, new SqlExpr.FormatLit(SECONDS));
-        }
         return new SqlExpr.Case(List.of(new SqlExpr.Case.When(SqlExpr.Call.of(SqlFn.IS_NULL, x),
                 new SqlExpr.Cast(new SqlExpr.NullLit(), SqlType.Scalar.VARCHAR, SqlExpr.Reason.DECLARED))),
-                SqlExpr.Call.of(SqlFn.DATETIME_TO_TEXT, x), SqlExpr.Reason.DECLARED);
+                SqlExpr.Call.of(SqlFn.STRFTIME, x, new SqlExpr.FormatLit(format)), SqlExpr.Reason.DECLARED);
     }
 }

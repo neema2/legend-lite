@@ -36,10 +36,12 @@ public interface EditionRows {
     /** Whether a cast that can never succeed is the core's cast-as-the-database in this edition. */
     boolean impossibleCastIsTheDatabases();
 
-    /** Whether a test-data generator's text writes a timestamp to the second in this edition ({@code yyyy-MM-dd
-     *  HH:mm:ss}, legend-engine's test-data CSV: C13 of the one-edition census, 2026-12-03), where lite's writes it in
-     *  full. A fact the type-checker writes on the generator's node ({@code TypedTestDataGen#timestampsToTheSecond}). */
-    boolean generatedTimestampsToTheSecond();
+    /** The format a test-data generator's text writes a timestamp in, in this edition (legend-engine's test-data CSV's,
+     *  {@code yyyy-MM-dd HH:mm:ss}, {@code DateFmt.SECONDS}: C13 of the one-edition census, 2026-12-03), where lite's
+     *  writes the product's text of a date-time ({@code DateFmt.ISO_NANO_Z}). Data the type-checker writes on the
+     *  generator's node ({@code TypedTestDataGen#timestampText}), which the planner uses as it is (a boolean that
+     *  every reader branched on until the one-edition program's audit of 2026-12-03). */
+    java.util.List<com.legend.sql.DateFmt> generatedTimestampText();
 
     /** The words around an execution's id in an activity's comment in this edition, or null for none: the comment
      *  legend-engine writes ({@code -- "executionTraceID" : "<id>"}; C05 of the one-edition census, 2026-12-03). The

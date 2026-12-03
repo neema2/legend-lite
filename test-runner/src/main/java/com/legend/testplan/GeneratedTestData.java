@@ -210,9 +210,9 @@ final class GeneratedTestData {
         }
         TestDataPlanner.Planned p = TestDataPlanner.plan(ctx, query, mapping, rowIds, dates[0], hash[0],
                 views(typed, runtimeFqn, dialect, style),
-                // its timestamps as the generator's code means them (C13, the one-edition program's L7, 2026-12-03:
-                // a fact the type-checker wrote from the code's edition; the door's printing until then)
-                com.legend.testdatagen.LitePrinting.of(g.timestampsToTheSecond()));
+                // its timestamps in the format the generator's code means (C13, the one-edition program's L7,
+                // 2026-12-03: data the type-checker wrote from the code's edition; the door's printing until then)
+                com.legend.testdatagen.LitePrinting.of(g.timestampText()));
         List<String> texts = new ArrayList<>(p.fetches().size());
         for (SqlQuery f : p.fetches()) {
             texts.add(dialect.render(f));

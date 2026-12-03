@@ -111,8 +111,8 @@ public final class EngineEditionRows implements EditionRows {
      *  helperFunctions.pure:214-243): the generator's text in this edition's code (C13, L7, 2026-12-03; the door's
      *  two-form printing until then). */
     @Override
-    public boolean generatedTimestampsToTheSecond() {
-        return true;
+    public java.util.List<com.legend.sql.DateFmt> generatedTimestampText() {
+        return com.legend.sql.DateFmt.SECONDS;
     }
 
     /** legend-engine's trace comment around the execution's id (its executor's, RelationalExecutor.java:332; D1.4,
