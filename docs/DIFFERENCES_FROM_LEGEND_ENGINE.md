@@ -820,3 +820,11 @@ legend-engine writes no check for these, so the database answers. Lite raises Pu
   `'"tradeDateEventType"'`) finds nothing: `testQualifierFunctionConsistencyWithDataTypeProperty` fails on DuckDB.
 - **What to do:** never compare or edit the activity's SQL text; compare the rows. The activity says what ran.
 
+### 36. An Integer compared with a Float outside a query sent to the database (the one-edition program, 2026-12-03; ruled by the user, register S462)
+- **You write** `1 == 1.0`, or an Integer value and a Float value of one number, where legend-engine runs the code in
+  its own Java: a lambda with no store, or the part of a plan its store cannot take.
+- **legend-engine** answers true when both values are required, and false when either may be missing.
+- **Lite** answers false, as legend-pure does: different types are never equal. Inside a query sent to the database
+  nothing changes: both answer the database's comparison, true.
+- **What to do:** compare numbers of one type (`1.0 == 1.0`, or `toFloat()` first).
+

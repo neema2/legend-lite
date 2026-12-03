@@ -341,7 +341,7 @@ Every landing step reports these numbers first, before and after. The guard that
    `1 == 1.0` is true there; boxed (a value that may be missing) its `Library.equals` compares a Long and a Double by
    their class and text (`Library.java`:293-347), false. legend-pure answers false; lite answered the database's
    comparison (true) until L4 and answers false since. The membership (`contains`, `in`), the index and the orderings
-   agree with legend-pure's. **Waiting on the user** (section 6): keep Pure's answer and register the case (S461), or
+   agree with legend-pure's. **Waiting on the user** (section 6): keep Pure's answer and register the case (its own row), or
    answer legend-engine's there. **SF2:** under `LEGACY_SQL_NULL_UNSAFE_EQUALS` only legend-engine's `==` is the
    database's plain `=` now; until L4 its `in` and `contains` were written verbatim under the flag too. legend-engine
    reads the flag only in `processEquals` (`pureToSQLQuery.pure`:121, :368, :8415; `processIn`, :5913, never), so this
@@ -501,6 +501,25 @@ Every landing step reports these numbers first, before and after. The guard that
      query where legend-engine runs it in Java, a placement defect); `is` for instances, enumerations and model elements,
      refused for primitives in lite; C06 (41 corpus tests carry a qualified key, none reads one mid-computation: the
      presenter costs no test); the C14 row; deleting slice 7's 17 scratch branches.
+
+34. **The user's rulings of 2026-12-03 on the second open list** (the answers put that day to "1/ ideally merges into one way
+   of writing ... 7/ yes let's do map to see recommendations"; the user's reply to them: "Okay agree with all").
+   - **What the code wrote, one way:** the note on each call (`TypedNativeCall.written`) stays and the lookup table
+     (`WrittenAs`) is deleted: the table holds only one-for-one swaps and cannot say which overload was written. What
+     the code wrote is the same in every edition, so the note is no edition read. To build.
+   - **`is`:** an instance by its identity, an enumeration's value and a model element, decided where it is planned; a
+     primitive refused where it is compiled, the error naming `==` and `eq`. legend-pure's ten `assertIs` tests are nine
+     model elements and one instance; the corpus has none. To build.
+   - **`1 == 1.0` outside a store query:** Pure's false, register S462 (legend-engine's Java answers true for two required
+     values and false for a value that may be missing; L4's move from true to false moved no recorded answer).
+   - **The model-to-model placement defect** (item 33's last bullet): a test first, then the planner's placement rule. To
+     build.
+   - **Activity reports:** register S461 (item 33). **Slice 7's branches:** archived (item 33).
+   - **The map of what is left** ("yes let's do map to see recommendations"): `one-edition-MAP-2026-12-03.md`, beside
+     this plan. Its rule, agreed the same day after the user's question "are we actually sticking to our goal of one place
+     to make decisions?": nothing for legend-engine's tests inside the core. The plan-text answers built as a slot the
+     planner reads (C07b, the scratch branch `claude/one-edition-c07b-wip-z7trsb`, never verified) broke it, and are
+     parked for the map's spike.
 
 ## 3. What is proven (branch `claude/edition-proof-z7trsb`, draft PR #147 for CI)
 
