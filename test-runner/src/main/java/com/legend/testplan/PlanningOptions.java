@@ -112,7 +112,8 @@ public record PlanningOptions(
 
     /** These options with the tests' harness's SQL-text arm installed ({@code arm}), or none ({@code null}). */
     public PlanningOptions withSqlTextArm(@com.legend.base.Nullable EngineTestText arm) {
-        return new PlanningOptions(edge, stores, features, judgeMode, options, style, catalogPreloaded, arm, upstreamPlans, judges);
+        return new PlanningOptions(edge, stores, features, judgeMode, options, style, catalogPreloaded, arm, upstreamPlans, judges,
+                setupText);
     }
 
     /** These options with the tests' harness's plan text installed ({@code plans}), or none ({@code null}). */
