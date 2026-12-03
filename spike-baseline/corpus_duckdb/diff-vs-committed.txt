@@ -1,0 +1,10 @@
+## fail-roster (+ measured only, - committed only)
++ meta::relational::tests::mapping::sqlFunction::testAdjustDateTranslationInMappingAndQuery
++ meta::relational::tests::projection::qualifier::testQualifierFunctionConsistencyWithDataTypeProperty
+- meta::relational::tests::map::testSubAggregationMultiLevelJoinString
+- meta::relational::tests::mapping::sqlFunction::base64::testBase64H2
+## skipped-roster (+ measured only, - committed only)
+## unordered-register (+ measured only, - committed only)
++ unordered-chain meta::relational::tests::map::testSubAggregationMultiLevelJoinString
++ unordered-chain meta::relational::tests::mapping::sqlFunction::base64::testBase64H2
+- unordered-chain meta::relational::tests::mapping::sqlFunction::testAdjustDateTranslationInMappingAndQuery

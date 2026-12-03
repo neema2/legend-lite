@@ -1,0 +1,3 @@
+## fail-roster (+ measured only, - committed only)
+## skipped-roster (+ measured only, - committed only)
+## unordered-register (+ measured only, - committed only)

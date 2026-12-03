@@ -1,0 +1,7 @@
+meta::external::store::relational::modelJoins::test::testPersonToFirmUsingProject	no assertion reachable (the program calls no verdict function)
+meta::pure::executionPlan::tests::twoDBRenameColumns	no assertion reachable (the program calls no verdict function)
+meta::relational::tests::advanced::failures::BuildCorrelatedSubQuery	no assertion reachable (the program calls no verdict function)
+meta::relational::tests::advanced::failures::failMoveFilterOnTop	no assertion reachable (the program calls no verdict function)
+meta::relational::tests::mapping::embedded::advanced::otherwiseTestQualifierPropertyConstantExpression	no assertion reachable (the program calls no verdict function)
+meta::relational::tests::tds::tdsJoin::alloy::testSimpleJoin	no assertion reachable (the program calls no verdict function)
+meta::relational::tests::tds::tdsJoin::alloy::testSimpleJoinColumns	no assertion reachable (the program calls no verdict function)
