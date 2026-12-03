@@ -350,6 +350,15 @@ final class Typer {
      *  setting's answer for it. */
     TypedSpec compared(TypedSpec call, com.legend.compiler.element.TypedFunction chosen, List<TypedSpec> args,
             com.legend.protocol.@com.legend.base.Nullable SourceInfo pos) {
+        if (com.legend.builtin.Pure.AT_BOOLEAN_IS.contains(chosen.id())) {
+            for (TypedSpec side : args) {
+                if (!com.legend.compiler.element.type.EqualityFacts.hasIdentity(side.info().type())) {
+                    throw new com.legend.error.TypeInferenceException("is compares two values by their identity, and"
+                            + " a " + side.info().type().typeName() + " has none: compare it by its value with == (the"
+                            + " same value) or eq (the same type and the same value)");
+                }
+            }
+        }
         // lite's own comparison (hasSameElements) means what lite's setting says, whichever door admitted the code
         CrossTypeRule rule = ruleFor(chosen);
         // a comparison in a compatibility door's code is the door's own function (step 6B, slice 7), called where

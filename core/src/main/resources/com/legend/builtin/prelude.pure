@@ -59,18 +59,6 @@ Profile meta::pure::profiles::doc
 
 
 ###Pure
-// legend-pure/legend-pure-core/legend-pure-m3-core/src/main/resources/platform/pure/essential/boolean/equality/is.pure
-import meta::pure::test::pct::*;
-import meta::pure::functions::boolean::tests::equalitymodel::*;
-native function
-    <<PCT.function, PCT.platformOnly>>
-    {
-        doc.doc='Identity (i.e., pointer equality)'
-    }
-    meta::pure::functions::boolean::is(left:Any[1], right:Any[1]):Boolean[1];
-
-
-###Pure
 // legend-pure/legend-pure-core/legend-pure-m3-core/src/main/resources/platform/pure/essential/collection/anonymous/map/getIfAbsentPutWithKey.pure
 import meta::pure::test::pct::*;
 import meta::pure::functions::asserts::*;
@@ -6790,11 +6778,11 @@ Profile meta::external::query::sql::sql
    stereotypes: [Extension];
 }
 
-// 485 classes, 23 enums, 43 profiles, 136 functions (legend-pure's platform library, bodied and non-test;1 files unparsed, the census's load walls).
+// 485 classes, 23 enums, 43 profiles, 135 functions (legend-pure's platform library, bodied and non-test;1 files unparsed, the census's load walls).
 // ENGINE LIBRARY FUNCTIONS — 1 bodied declarations outside the platform roots, carried by membership
 // (PreludeGenerator.ENGINE_LIBRARY_FUNCTIONS, each with its reason), verbatim, every overload:
 //   meta::pure::functions::collection::removeAll (2 overloads) — the corpus's tds extensions (columnValueDifference) and the prelude's SchemaState bodies call it; the corpus loader refuses the namespace as runtime (MinimalCorpus.refusePlatformNamespace), so this module is its only home. INTERIM for the namespace rule (charter D7: every bodied function upstream declares under meta::pure::functions:: is library, measured 2026-09-25 at 126 functions / 26 boot-typing failures / the agg form unowned) — one row until that lands
-// RESPELLED NATIVES — 65 upstream `native function` declarations the platform does not implement (carried so they
+// RESPELLED NATIVES — 64 upstream `native function` declarations the platform does not implement (carried so they
 // resolve and type-check; a call fails at lowering as 'not implemented', never 'unknown function').
 // ENGINE NATIVES NOT CARRIED — the signature names a type the platform does not carry
 // (a decided exclusion or a platform-owned name); a call is 'unknown function':
@@ -6836,6 +6824,7 @@ Profile meta::external::query::sql::sql
 //   meta::pure::functions::boolean::equal
 //   meta::pure::functions::boolean::greaterThan
 //   meta::pure::functions::boolean::greaterThanEqual
+//   meta::pure::functions::boolean::is
 //   meta::pure::functions::boolean::lessThan
 //   meta::pure::functions::boolean::lessThanEqual
 //   meta::pure::functions::boolean::not
