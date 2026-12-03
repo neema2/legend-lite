@@ -2683,19 +2683,21 @@ class SystemArchitectureTest {
     record HostDoorRule(String name, java.util.function.Consumer<JavaClasses> check, Class<?> planted) {
     }
 
-    /** EVERY FACET A STYLE ANSWERS, the rules' list: the shipped edge's ({@code edge.PlanStyleFacets.KINDS}) and the
-     *  tests' harness's SQL-text assert arm, {@code testplan.EngineTestText} -- which left KINDS with step 9's S3
-     *  (2026-11-30: the shipped edge's styles judge no legend-engine SQL text; the harness's styles answer it,
-     *  {@code compat.HarnessText}) and is still a facet only the edge's package may implement. */
-    static final java.util.List<Class<?>> FACET_KINDS = java.util.stream.Stream.concat(
-            com.legend.edge.PlanStyleFacets.KINDS.stream(), java.util.stream.Stream.of(com.legend.testplan.EngineTestText.class))
-            .toList();
+    /** EVERY FACET HOOK, the rules' list: the core's step after inlining ({@code planner.AfterInlining}), the test
+     *  planner's plan texts ({@code testplan.UpstreamPlans}, which carries the step and the seed SQL texts) and the tests'
+     *  harness's SQL-text assert arm, {@code testplan.EngineTestText} -- each installed in a run's options by the tests'
+     *  harness's door alone, and implemented only in the edge's or compatibility's packages. Until 2026-12-03 (census
+     *  C07a and C07b of the one-edition program) the list was the style's facets, {@code edge.PlanStyleFacets.KINDS}
+     *  ({@code planner.UpstreamPlans}), and the arm, which left KINDS with step 9's S3 (2026-11-30). */
+    static final java.util.List<Class<?>> FACET_KINDS = java.util.List.of(com.legend.planner.AfterInlining.class,
+            com.legend.testplan.UpstreamPlans.class, com.legend.testplan.EngineTestText.class);
 
     /** The test-planning facets' planted host implementers, one per kind of {@link #FACET_KINDS} (the relation
      *  text's gone 2026-11-25 with its facet, stage B's B2b S5c; the result envelope's 2026-11-30 with its facet, part
      *  B's B8a; shrinks). */
     static final java.util.Map<Class<?>, Class<?>> FACET_PLANTS = java.util.Map.of(
-            com.legend.planner.UpstreamPlans.class, planner.PlantedHostDoors.Facet.class,
+            com.legend.planner.AfterInlining.class, planner.PlantedHostDoors.Step.class,
+            com.legend.testplan.UpstreamPlans.class, planner.PlantedHostDoors.Facet.class,
             com.legend.testplan.EngineTestText.class, planner.PlantedHostDoors.TestText.class);
             // (lowering.PureOnlyTexts: gone 2026-12-02 with its facet, L4 of the one-edition program, census C08; a
             // shrink)
@@ -2773,7 +2775,8 @@ class SystemArchitectureTest {
         }
         org.junit.jupiter.api.Assertions.assertEquals(new java.util.TreeSet<>(java.util.Set.of(
                 "theHostsDoorsReachNoEdge", "dialectsAreTheProductsOrTheEdges",
-                "onlyTheEdgeImplementsAStylesFacet UpstreamPlans", "onlyTheEdgeImplementsAStylesFacet EngineTestText",
+                "onlyTheEdgeImplementsAStylesFacet AfterInlining", "onlyTheEdgeImplementsAStylesFacet UpstreamPlans",
+                "onlyTheEdgeImplementsAStylesFacet EngineTestText",
                 "onlyTheEdgeCallsTheSpellingDoors", "reflectionIsBannedInProduction",
                 "onlyTheEdgeImplementsTheHooksUpstreamSide")), names, "the rules over the hosts' doors");
     }

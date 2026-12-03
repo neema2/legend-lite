@@ -655,10 +655,6 @@ class UpstreamTiesTest {
                 return kind == com.legend.planner.Edition.class ? productForm : base.twoForm(kind, productForm);
             }
 
-            @Override
-            public <F> F facet(Class<F> kind) {
-                return base.facet(kind);
-            }
 
         };
     }

@@ -41,12 +41,15 @@ public enum EngineProjectAudience implements com.legend.test.Audience {
         return UpstreamTestBodies.admitted(typed);
     }
 
-    /** The options a project's test runs with: legend-engine's body style, judged by the host alone -- rule 4 of the
-     *  compatibility program's rules of record, held in the options so that a test runner's own judge cannot replace it
-     *  (the one-edition program's L8, 2026-12-02, census C26: the independent audit's finding 1). */
+    /** The options a project's test runs with: legend-engine's body style and plan text, judged by the host alone --
+     *  rule 4 of the compatibility program's rules of record, held in the options so that a test runner's own judge
+     *  cannot replace it (the one-edition program's L8, 2026-12-02, census C26: the independent audit's finding 1). */
     @Override
     public com.legend.testdoor.ExecuteOptions options(boolean shared) {
         return com.legend.testdoor.ExecuteOptions.NONE.withStyle(BODY_STYLE)
+                // legend-engine's plan text for the plan-text functions its tests call (census C07b, 2026-12-03: until
+                // then a facet of the body style)
+                .withUpstreamPlans(EnginePlanTexts.INSTANCE)
                 .withJudges(java.util.EnumSet.of(com.legend.testplan.PlanningOptions.JudgeMode.HOST));
     }
 

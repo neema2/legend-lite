@@ -108,10 +108,6 @@ class DoorParityCanaryTest {
                     productForm);
         }
 
-        @Override
-        public <F> F facet(Class<F> kind) {
-            return PlanStyle.PRODUCT.facet(kind);
-        }
     }
 
     /** DuckDB, its VARCHAR spelled TEXT: a planted spelling of the door's own. */

@@ -31,7 +31,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * plan style is how the edge hands upstream's forms in: a new facet kind, a new two-form kind, a new method on the style
  * or a new class overriding one is a new door. Each is pinned here exactly:
  * <ul>
- *   <li>{@code PlanStyleFacets.KINDS}, the closed list of facet kinds, in order;</li>
+ *   <li>({@code PlanStyleFacets.KINDS}, the closed list of facet kinds: gone 2026-12-03 with the style's facet, census
+ *   C07a and C07b of the one-edition program);</li>
  *   <li>criterion (a) on every {@code PlanStyleFacets.TWO_FORMS} kind (HookRulingTest pins the list itself): an interface
  *   of bare signatures -- no default or static method, no field, no nested type -- but for the pinned exceptions
  *   ({@link #TWO_FORM_EXCEPTIONS}), each found by this guard and reported with its reason;</li>
@@ -43,15 +44,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @Tag("guardrail")
 class PlanStyleSurfaceTest {
 
-    /** The facet kinds, in order. */
-    static final List<String> KINDS = List.of("com.legend.planner.UpstreamPlans"
-            // (com.legend.testplan.EngineTestText: gone from the list 2026-11-30 with step 9's S3 -- the shipped edge's
-            // styles judge no engine text, the tests' harness's answer that kind themselves; a shrink)
-            // (com.legend.lowering.RelationTexts: gone 2026-11-25 with the facet, stage B's B2b S5c; a shrink)
-            // (com.legend.lowering.ResultEnvelopes: gone 2026-11-30 with the facet, part B's B8a; a shrink)
-            // (com.legend.lowering.PureOnlyTexts: gone 2026-12-02 with the facet, L4 of the one-edition program, census
-            // C08; a shrink)
-            );
+    // (KINDS, the facet kinds in order: gone 2026-12-03 with the list and the style's facet, census C07a and C07b of the
+    // one-edition program -- its last kind, com.legend.planner.UpstreamPlans, deleted, the plan texts the step after
+    // inlining the tests' harness's door installs. Before it: com.legend.testplan.EngineTestText left the list
+    // 2026-11-30 with step 9's S3; com.legend.lowering.RelationTexts went 2026-11-25, stage B's B2b S5c;
+    // com.legend.lowering.ResultEnvelopes 2026-11-30, part B's B8a; com.legend.lowering.PureOnlyTexts 2026-12-02, L4,
+    // census C08. Shrinks.)
 
     /** Members of a TWO_FORMS kind that break criterion (a), each with its reason: found 2026-11-17. */
     static final Map<String, String> TWO_FORM_EXCEPTIONS = Map.of();
@@ -207,12 +205,6 @@ class PlanStyleSurfaceTest {
             out.put(c.getName(), own);
         }
         return out;
-    }
-
-    @Test
-    void theFacetKindsArePinnedInOrder() {
-        List<String> kinds = com.legend.edge.PlanStyleFacets.KINDS.stream().map(Class::getName).toList();
-        assertEquals(KINDS, kinds, "PlanStyleFacets.KINDS: a kind added or moved is listed here with its ruling");
     }
 
     @Test

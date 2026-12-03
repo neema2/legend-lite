@@ -8,7 +8,6 @@ import com.legend.TypedQuery;
 import com.legend.base.Nullable;
 import com.legend.builtin.NativeFn;
 import com.legend.compiler.element.ModelContext;
-import com.legend.compiler.spec.NativeDispatch;
 import com.legend.compiler.spec.ResultEnvelopeSplice;
 import com.legend.compiler.spec.SpecCompiler;
 import com.legend.compiler.spec.UserCallInliner;
@@ -17,7 +16,6 @@ import com.legend.compiler.spec.typed.TypedCBoolean;
 import com.legend.compiler.spec.typed.TypedCString;
 import com.legend.compiler.spec.typed.TypedNativeCall;
 import com.legend.compiler.spec.typed.TypedSpec;
-import com.legend.compiler.spec.typed.TypedTestDataGen;
 import com.legend.error.NotImplementedException;
 import com.legend.executionplan.ExecutionPlan;
 import com.legend.lowering.Lowerer;
@@ -82,7 +80,15 @@ public final class ProductStatements {
     public static Statement prepare(TypedQuery query, List<TypedSpec> statements,
             @Nullable String runtime, @Nullable Integer mark,
             Set<Feature> features, com.legend.database.PlanStyle style) {
-        return prepare(query, statements, runtime, mark, features, new ProgramFrames(), style);
+        return prepare(query, statements, runtime, mark, features, (AfterInlining) null, style);
+    }
+
+    /** {@link #prepare} with no frames, its statement handed to {@code afterInlining} after inlining, or to none
+     *  ({@link AfterInlining}; census C07b, 2026-12-03): a test program's effect statement. */
+    public static Statement prepare(TypedQuery query, List<TypedSpec> statements,
+            @Nullable String runtime, @Nullable Integer mark,
+            Set<Feature> features, @Nullable AfterInlining afterInlining, com.legend.database.PlanStyle style) {
+        return prepare(query, statements, runtime, mark, features, new ProgramFrames(false, afterInlining), style);
     }
 
     /** {@link #prepare} for a statement of a program whose frames are {@code frames} (the test-is-the-product plan's
@@ -130,8 +136,10 @@ public final class ProductStatements {
         // runtime is decided after the resolver, as the product always decided it, and every refusal keeps its order
         ProgramFrames.StatementRows rows = frames.statementRows();
         // the query's own planning options (TypedQuery.withOptions), its lowering's
-        PlanEnv made = runtimeRenames.isEmpty() ? env(ctx, runtime, features, rows, style).withOptions(query.options())
-                : env(ctx, runtime, features, rows, style).withTableReplace(runtimeRenames).withOptions(query.options());
+        // and the step after inlining its program installed (census C07b, 2026-12-03), or none
+        PlanEnv made = (runtimeRenames.isEmpty() ? env(ctx, runtime, features, rows, style)
+                : env(ctx, runtime, features, rows, style).withTableReplace(runtimeRenames))
+                .withOptions(query.options()).withAfterInlining(frames.afterInlining());
         made.refuseAnothersEdition(specs);
         // the flags the statements themselves carry (withFeatureFlags, legend-engine's second carrier), read here as
         // written, because the resolver reads through the call: the resolver settles them into the functions they
@@ -166,8 +174,10 @@ public final class ProductStatements {
         });
         List<TypedSpec> body = new ArrayList<>(inlined.body());
         final List<TypedSpec> stageEnv = body;
-        body.replaceAll(b -> NativeDispatch.stage(b, stageEnv,
-                PlanTextRoutines.of(specs, env)));
+        // the one neutral step after inlining (census C07b, 2026-12-03): each statement handed to the step the program
+        // installed and taken back checked; with none, a call of a function whose value the core does not compute
+        // refused by name
+        body.replaceAll(b -> AfterInlining.handed(b, stageEnv, specs, env));
         // the stamp on the model's and the mappings' code its audience's own Java runs, read off the body's shape
         com.legend.resolver.StampedCode outside = stampedCode(body);
         body = BodyPlanner.resolver(specs, env, outside).resolve(body, runtime);   // Phase H
@@ -216,11 +226,11 @@ public final class ProductStatements {
     }
 
     /** The planning environment of a statement on this road over {@code planRows}: the model, the runtime, the
-     *  features, no dialect (its caller renders), the door's spelling (the engine-text natives' printers: phase D),
-     *  the product's generator refusal. */
+     *  features, no dialect (its caller renders), the door's dialects, and no step after inlining (a caller that has
+     *  one installs it, {@link PlanEnv#withAfterInlining}). */
     public static PlanEnv env(ModelContext ctx, @Nullable String runtime, Set<Feature> features,
             Map<String, Map<String, List<List<String>>>> planRows, com.legend.database.PlanStyle style) {
-        return PlanEnv.of(ctx, runtime, null, style, features, ProductStatements::noGenerator).withPlanRows(planRows);
+        return PlanEnv.of(ctx, runtime, null, style, features).withPlanRows(planRows);
     }
 
     /** A statement inlined (Phase G½): its body, the lets the inliner consumed (in the order it met them), and what
@@ -270,17 +280,6 @@ public final class ProductStatements {
      *  the literal's, the test road's own rule, {@code LiteralFold}). */
     public static ExecutionPlan.@Nullable Constant constant(Statement s) {
         return switch (s.prepared()) {
-            case Prepared.DdlText d -> constant(d.type().typeName(), Collections.singletonList(d.text()), true);
-            case Prepared.DdlTexts d -> {
-                List<String> texts = new ArrayList<>(d.texts().size());
-                for (Object t : d.texts()) {
-                    if (!(t instanceof String text)) {
-                        throw new IllegalStateException("a DDL text collection holds a " + t.getClass().getSimpleName());
-                    }
-                    texts.add(text);
-                }
-                yield constant("String", texts, false);
-            }
             case Prepared.Planned p -> switch (p.root()) {
                 case TypedCString str ->
                         constant("String", Collections.singletonList(str.value()), true);
@@ -382,10 +381,6 @@ public final class ProductStatements {
                     + " in a query: effects run in a test's program, and the product's query door plans no effect");
             case Prepared.StoreWrite w -> throw new IllegalStateException("a store write planned as a query: a"
                     + " program that writes is planned as a sequence (PlanMaker.program)");
-            case Prepared.DdlText d -> throw new NotImplementedException("a DDL text has no"
-                    + " statement: the execution plan answers it as a constant; a query's SQL text has none to show");
-            case Prepared.DdlTexts d -> throw new NotImplementedException("DDL texts have no"
-                    + " statement: the execution plan answers them as a constant; a query's SQL text has none to show");
             case Prepared.Handle h -> throw new NotImplementedException("a " + h.type().typeName()
                     + " (an orchestration handle) answered by a query: it has no value a plan can answer");
         };
@@ -522,9 +517,7 @@ public final class ProductStatements {
                 env.postProcessors().extractCtes(), env.postProcessors().nonExecutable());
     }
 
-    /** The product plans no test-data generator: its plan text is a test's ({@code PlanEnv}'s generator hook). */
-    public static String noGenerator(TypedTestDataGen generator) {
-        throw new NotImplementedException("a test-data generator in a query: the generator runs in"
-                + " a test's program, and the product's query door plans none");
-    }
+    // (noGenerator, the product's refusal of a test-data generator's plan text, PlanEnv's generator hook: gone
+    // 2026-12-03 with the hook, census C07b -- a plan's text is a function whose value the core does not compute,
+    // refused by name where no step after inlining answers it, AfterInlining)
 }

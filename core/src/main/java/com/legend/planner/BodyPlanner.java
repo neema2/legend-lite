@@ -13,14 +13,12 @@ import com.legend.compiler.element.TypedFunction;
 import com.legend.compiler.element.type.ExprType;
 import com.legend.compiler.element.type.PlatformTypes;
 import com.legend.compiler.element.type.Type;
-import com.legend.compiler.spec.NativeDispatch;
 import com.legend.compiler.spec.SpecCompiler;
 import com.legend.compiler.spec.StatementEffects;
 import com.legend.compiler.spec.UserCallInliner;
 import com.legend.compiler.spec.typed.ExecutionContext;
 import com.legend.compiler.spec.typed.TypedCString;
 import com.legend.compiler.spec.typed.TypedCast;
-import com.legend.compiler.spec.typed.TypedCollection;
 import com.legend.compiler.spec.typed.TypedFrom;
 import com.legend.compiler.spec.typed.TypedMap;
 import com.legend.compiler.spec.typed.TypedNativeCall;
@@ -216,12 +214,12 @@ public final class BodyPlanner {
         return body;
     }
 
-    /** The inlined side staged and resolved for execution. */
+    /** The inlined side handed to the step after inlining ({@link AfterInlining}; census C07b, 2026-12-03) and resolved
+     *  for execution. */
     public static List<TypedSpec> stagedSide(List<TypedSpec> body,
             SpecCompiler specs, PlanEnv env) {
         final List<TypedSpec> stageEnv = body;
-        body.replaceAll(b -> NativeDispatch
-                .stage(b, stageEnv, PlanTextRoutines.of(specs, env)));
+        body.replaceAll(b -> AfterInlining.handed(b, stageEnv, specs, env));
         return resolvedToExecute(resolver(specs, env, ProductStatements.sideStamp(body)), body, env);
     }
 
@@ -315,39 +313,18 @@ public final class BodyPlanner {
             throw new NotImplementedException("stage(rows) holds rows for the statements after it:"
                     + " it is a let's value (let s = rows->stage()), not a statement's");
         }
-        // DDL STRING generators (toDDL deprecated forms): evaluated HERE —
-        // the engine walks its Database metamodel, we render from the
-        // compiled store model (the lowerer has no model access)
-        if (root instanceof TypedNativeCall ds
-                && NativeFn.DdlStatement.of(ds.callee().id()).isPresent()) {
-            return new Prepared.DdlText(env.style().facet(UpstreamPlans.class).ddlText(ds, env), ds.info().type());
+        // (a toDDL string generator's text, evaluated here from the plan style's facet, Prepared.DdlText: gone
+        // 2026-12-03, census C07b -- a DDL text is a function whose value the core does not compute, answered by the step
+        // after inlining its program installed, or refused by name, AfterInlining; one the step left is refused here)
+        if (root instanceof TypedNativeCall ds && AfterInlining.noValueOfTheCores(ds, false)) {
+            throw AfterInlining.refusal();
         }
         com.legend.compiler.element.type.@Nullable Type handle = handleType(root, env.ctx());
         if (handle != null) {
             return new Prepared.Handle(handle);
         }
-        // a COLLECTION whose elements include DDL string generators (the
-        // aggregationAware setup shape: [dropSchemaStatement(..), ...]
-        // ->map(s|executeInDb(..))): every element evaluates here
-        if (root instanceof TypedCollection ddlColl
-                && ddlColl.elements().stream().anyMatch(e ->
-                        e instanceof TypedNativeCall enc
-                        && NativeFn.DdlStatement.of(enc.callee().id()).isPresent())) {
-            List<Object> strs = new ArrayList<>();
-            for (TypedSpec e : ddlColl.elements()) {
-                if (e instanceof TypedNativeCall enc
-                        && NativeFn.DdlStatement.of(enc.callee().id()).isPresent()) {
-                    strs.add(env.style().facet(UpstreamPlans.class).ddlText(enc, env));
-                } else if (e instanceof TypedCString cs2) {
-                    strs.add(cs2.value());
-                } else {
-                    throw new IllegalStateException("DDL statement collection"
-                            + " carries a non-DDL, non-literal element: "
-                            + e.getClass().getSimpleName());
-                }
-            }
-            return new Prepared.DdlTexts(strs);
-        }
+        // (a COLLECTION whose elements include DDL string generators, Prepared.DdlTexts: gone 2026-12-03, census C07b --
+        // the step after inlining answers each element, a String literal, AfterInlining)
         // map over an EFFECTFUL lambda ($sqls->map(sql|executeInDb(...))):
         // the source collection evaluates through the pipeline; each
         // element executes the lambda body with the parameter bound (the

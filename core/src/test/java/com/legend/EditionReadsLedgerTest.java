@@ -87,7 +87,9 @@ class EditionReadsLedgerTest {
      *  SystemEditionReadsLedgerTest} adds the test runner's, L1). */
     protected Set<String> carriers() {
         Set<String> all = new LinkedHashSet<>(NAMED_CARRIERS);
-        com.legend.edge.PlanStyleFacets.KINDS.forEach(k -> all.add(k.getName()));
+        // (edge.PlanStyleFacets.KINDS: deleted 2026-12-03 with the style's facet, census C07a and C07b of the
+        // one-edition program; the core's step after inlining in its place, which the harness alone installs)
+        all.add("com.legend.planner.AfterInlining");
         com.legend.edge.PlanStyleFacets.TWO_FORMS.forEach(k -> all.add(k.getName()));
         return all;
     }

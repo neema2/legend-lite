@@ -1123,7 +1123,8 @@ final class ArchitectureTest {
             "planner.Synthesize$Knob$Values#<init>(java.util.List)", "planner.Boundary",
             // W9's planner half (2026-11-16, docs/records/d-plan-2026-11-16.md): upstream's plan text moved to the edge
             // (edge.EnginePlans, PlanEnvelope, EngineAllocations: the planner's own until then), reached as the style's
-            // facet planner.UpstreamPlans; it lowers and renders a query in legend-engine's text through the product's
+            // facet planner.UpstreamPlans until 2026-12-03 and as the step after inlining since (census C07b, the
+            // harness's alone, planner.AfterInlining); it lowers and renders a query in legend-engine's text through the product's
             // lowering and the plan's environment, so each of those reaches is listed here, by signature and caller
             "lowering.Lowerer#bindPlanParam(com.legend.sql.SqlExpr$PlanParam)", "com.legend.edge.EnginePlans",
             // (Lowerer#withShape, LoweringShape#<init> and #withExistsJoinable: GONE 2026-11-18, J40, the orchestrator's
@@ -1812,11 +1813,14 @@ final class ArchitectureTest {
 
     /**
      * ONLY THE EDGE IMPLEMENTS A STYLE'S FACET (the terminal-hook criteria, the orchestrator's ruling relayed to E-SQL,
-     * 2026-11-17): every kind of the closed list ({@code edge.PlanStyleFacets.KINDS}: {@code planner.UpstreamPlans},
-     * {@code testplan.EngineTestText}) is a product hook whose types are the product's, which the product's style refuses
-     * by name ({@code PlanStyle.PRODUCT.facet}, pinned by {@code EdgeSpellingHookTest}), and which only
-     * {@code com.legend.edge} implements -- this rule, held over the hosts' doors as {@link #hostDoorRules}' rows
+     * 2026-11-17): every kind of the closed list ({@code SystemArchitectureTest.FACET_KINDS}: the core's step after
+     * inlining, {@code planner.AfterInlining}, and the test planner's {@code testplan.UpstreamPlans} and
+     * {@code testplan.EngineTestText}) is a hook whose types are the product's, and which only the edge or the tests'
+     * harness implements -- this rule, held over the hosts' doors as the system twin's rows
      * {@code onlyTheEdgeImplementsAStylesFacet <kind>}. {@link #theFacetRuleBitesAPlantedImplementer} shows it bites.
+     * (Until 2026-12-03, census C07a and C07b of the one-edition program, the list was the style's facets,
+     * {@code edge.PlanStyleFacets.KINDS}, {@code planner.UpstreamPlans} among them, which the product's style refused by
+     * name; the facet is deleted, the step after inlining in its place.)
      */
     static com.tngtech.archunit.lang.ArchRule facetImplementersAreTheEdges(Class<?> kind) {
         return classes().that().areAssignableTo(kind).and().areNotInterfaces()
@@ -1829,7 +1833,7 @@ final class ArchitectureTest {
      *  planted for this alone). */
     @Test
     void theFacetRuleBitesAPlantedImplementer() {
-        bites(facetImplementersAreTheEdges(com.legend.planner.UpstreamPlans.class),
+        bites(facetImplementersAreTheEdges(com.legend.planner.AfterInlining.class),
                 com.legend.planner.PlantedDialect.Facet.class);
     }
 

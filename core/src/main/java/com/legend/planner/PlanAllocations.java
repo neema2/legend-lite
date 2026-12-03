@@ -60,33 +60,8 @@ public final class PlanAllocations {
     private PlanAllocations() {
     }
 
-    /** The execution context's time zone of an {@code executionPlan} call (its third argument), or null: a fact the
-     *  plan's rows are built from (legend-engine's support functions, the edge's). */
-    private static @Nullable String planTimeZone(TypedNativeCall pep, List<TypedSpec> letPrefix) {
-        return pep.args().size() > 2
-                ? ExecutionContext.reader().bind(v -> Lets.bound(v, letPrefix))
-                        .read(Optional.empty(), pep.args().get(2)).timeZone()
-                : null;
-    }
-
-    /** The query's mapping of an {@code executionPlan} call (its second argument, a bare reference), or null. */
-    private static @Nullable String planMapping(TypedNativeCall pep) {
-        return pep.args().get(0) instanceof TypedLambda && pep.args().size() > 1
-                && pep.args().get(1) instanceof TypedPackageableRef pmr ? pmr.fullPath() : null;
-    }
-
-    /** The enumerations of the query's enum-typed parameters, in declaration order (none without a mapping). */
-    private static List<String> planEnumParameters(TypedNativeCall pep) {
-        List<String> out = new ArrayList<>();
-        if (planMapping(pep) != null && pep.args().get(0) instanceof TypedLambda plam) {
-            for (QueryParameters.Declared prm : QueryParameters.of(plam)) {
-                if (prm.type() instanceof Type.EnumType et) {
-                    out.add(et.fqn());
-                }
-            }
-        }
-        return out;
-    }
+    // (planTimeZone, planMapping and planEnumParameters, the facts a plan handle's rows are built from: the edge's since
+    // 2026-12-03, census C07b -- the step after inlining that answers the handle registers its rows, edge.EnginePlans)
 
     /** The plan handle's nodes as rows under its scope id (PlanRows);
      * a plan the model cannot build registers nothing (the handle stays
@@ -108,14 +83,15 @@ public final class PlanAllocations {
         }
         TypedNativeCall pnBound =
                 (TypedNativeCall) pn.withChildren(bound);
-        // the style asked BEFORE the walk's refusals are caught (J16/K4 of the edge audit, 2026-11-17, G7): the product's
-        // style refuses legend-engine's plan by name, and that refusal fails the body -- it is never "no rows"
-        UpstreamPlans upstream = env.style().facet(UpstreamPlans.class);
+        // the handle's call handed to the step after inlining its program installed, which registers the handle's rows
+        // under its scope (census C07b, 2026-12-03: until then asked of the plan style's facet); with none installed it
+        // is refused by name BEFORE the walk's refusals are caught (J16/K4 of the edge audit, 2026-11-17, G7): that
+        // refusal fails the body -- it is never "no rows"
+        if (env.afterInlining() == null) {
+            throw AfterInlining.refusal();
+        }
         try {
-            var rows = upstream.planRows(scope, pnBound,
-                    planTimeZone(pnBound, letPrefix), planMapping(pnBound), planEnumParameters(pnBound), specs, env);
-            env.planRows().put(scope, rows);
-            env.planRows().put(PlanRows.scopeId(pnBound), rows);
+            AfterInlining.handed(pnBound, letPrefix, specs, env);
         } catch (NotImplementedException | com.legend.sql.DialectCapability
                 | com.legend.lowering.Lowerer.IsolationWall e) {
             // the plan model's NAMED refusals alone (C5-J item 4, 2026-11-15, G7: until then any IllegalStateException
@@ -127,6 +103,12 @@ public final class PlanAllocations {
                 throw e;
             }
             // no rows: the symbolic handle's walls stand
+            return;
+        }
+        // the rows under BOTH spellings: the handle as written and as the inliner's substitution rebuilds it
+        var rows = env.planRows().get(PlanRows.scopeId(pnBound));
+        if (rows != null) {
+            env.planRows().put(scope, rows);
         }
     }
 

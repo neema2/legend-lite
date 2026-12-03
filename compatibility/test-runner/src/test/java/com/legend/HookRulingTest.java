@@ -78,10 +78,15 @@ class HookRulingTest {
                     // 2026-11-20 with stage B's B1, NARROWS A HOOK, a down move)
             // census B3 and B1 (EngineTextDialect and PlanStyle's signatures naming it): CLOSED 2026-11-17 by Phase 6 --
             // the interface is com.legend.edge's and the style names no engine text; its entry gone
-            // census B2, 2026-11-17 (Phase 6): upstream's plan text, the planner's facet -- signatures only since its
-            // routine table moved to planner.PlanTextRoutines
-            Map.entry(com.legend.planner.UpstreamPlans.class, List.of(
-                    () -> PlanStyle.PRODUCT.facet(com.legend.planner.UpstreamPlans.class))),
+            // census B2, 2026-11-17 (Phase 6): upstream's plan text, the planner's facet planner.UpstreamPlans until
+            // 2026-12-03 -- census C07a and C07b of the one-edition program (the user's "Yes to the first two", plan of
+            // record item 35): the facet deleted, the plan texts answered after inlining through the core's one neutral
+            // step, planner.AfterInlining, which the tests' harness alone installs through its door's input,
+            // testplan.UpstreamPlans. The product hands neither out: its options carry no step, and a call of one of
+            // those functions where none is installed is refused by name (AfterInlining.refusal, EdgeSpellingHookTest;
+            // onlyTheHarnessesDoorInstallsThePlanTexts below) -- so no product call is listed
+            Map.entry(com.legend.planner.AfterInlining.class, List.of()),
+            Map.entry(com.legend.testplan.UpstreamPlans.class, List.of()),
             // (census B5, 2026-11-17 (Phase 6), lowering.ResultEnvelopes, legend-engine's result envelope composed at
             // lowering: gone 2026-11-30 with the facet, part B's B8a -- printed at the edge where a test reads it; a shrink)
             // (census B8 (i), 2026-11-17, lowering.PureOnlyTexts, the texts only legend-pure writes composed at
@@ -96,10 +101,10 @@ class HookRulingTest {
             // the second such hook: deleted, NARROWS A HOOK THE USER RULED -- A4 of the compatibility program, stage A
             // ratified by the user 2026-11-19; moved down by the user's ruling of 2026-11-19 ~20:45 ("Approved to move
             // guards down"))
-            Map.entry(com.legend.testplan.EngineTestText.class, List.of(
-                    () -> PlanStyle.PRODUCT.facet(com.legend.testplan.EngineTestText.class))),
-            Map.entry(com.legend.testplan.TextCollector.class, List.of(
-                    () -> PlanStyle.PRODUCT.facet(com.legend.testplan.EngineTestText.class))));
+            // (each asked of the product's style, which refused it, until 2026-12-03: the style's facet deleted with
+            // census C07a and C07b, no style answers a facet; the arm is the door's to install, pinned below)
+            Map.entry(com.legend.testplan.EngineTestText.class, List.of()),
+            Map.entry(com.legend.testplan.TextCollector.class, List.of()));
 
     /** C4's CAPABILITY (the orchestrator's ruling of 2026-11-17), census C09 since the one-edition program's L8
      *  (2026-12-02): the product's options carry no arm for legend-engine's SQL text -- the test planner takes the
@@ -114,6 +119,25 @@ class HookRulingTest {
                 boolean armed = door.dressed(com.legend.testdoor.ExecuteOptions.NONE, harness).planning()
                         .sqlTextArm() != null;
                 assertEquals(harness.assertsUpstreamsSqlText(), armed, harness + " at " + door.value() + "'s door");
+            }
+        }
+    }
+
+    /** C07a AND C07b OF THE ONE-EDITION PROGRAM (2026-12-03, the user's "Yes to the first two", plan of record item
+     *  35): the product's options carry no plan texts -- a call of legend-engine's plan-text functions is refused by name
+     *  -- and the tests' harness's door installs them at every compatibility door (its step after inlining and the seed
+     *  SQL texts, {@code compat.EnginePlanTexts}); lite's door installs none. Until then the product's style refused a
+     *  facet the edge's styles answered ({@code planner.UpstreamPlans}, {@code PlanStyle.facet}, deleted). */
+    @Test
+    void onlyTheHarnessesDoorInstallsThePlanTexts() {
+        assertEquals(null, com.legend.testdoor.ExecuteOptions.NONE.planning().upstreamPlans());
+        for (com.legend.compat.Harness harness : com.legend.compat.Harness.values()) {
+            for (com.legend.compat.HarnessDoor door : harness.doors()) {
+                com.legend.testplan.UpstreamPlans plans = door.dressed(com.legend.testdoor.ExecuteOptions.NONE, harness)
+                        .planning().upstreamPlans();
+                assertEquals(door != com.legend.compat.HarnessDoor.LITE ? com.legend.compat.EnginePlanTexts.INSTANCE
+                        : null, plans,
+                        harness + " at " + door.value() + "'s door");
             }
         }
     }
@@ -371,7 +395,8 @@ class HookRulingTest {
         Class<?> registry = com.legend.edge.PlanStyleFacets.class;
         assertEquals(0, registry.getDeclaredMethods().length, "PlanStyleFacets declares a method");
         assertEquals(0, registry.getDeclaredClasses().length, "PlanStyleFacets declares a nested type");
-        assertEquals(List.of("KINDS", "TWO_FORMS"), java.util.Arrays.stream(registry.getDeclaredFields())
+        // (KINDS, the facet kinds: deleted 2026-12-03 with the style's facet, census C07a and C07b)
+        assertEquals(List.of("TWO_FORMS"), java.util.Arrays.stream(registry.getDeclaredFields())
                 .filter(f -> !f.isSynthetic()).map(java.lang.reflect.Field::getName).toList());
         for (java.lang.reflect.Constructor<?> c : registry.getDeclaredConstructors()) {
             assertTrue(Modifier.isPrivate(c.getModifiers()) && c.getParameterCount() == 0, c.toString());
@@ -581,19 +606,10 @@ class HookRulingTest {
         }));
     }
 
-    /** (b) for a facet hook (J16, 2026-11-18): the product's style refuses every facet hook's ask by name, pointing to
-     *  the edge. (Its second overload, which answered the asker's own refusal as the separation census's B17 ruled,
-     *  went 2026-12-02 with its last caller, L4 of the one-edition program, census C08: a legend-pure-only text is
-     *  refused in lite's edition by the type-checker, compiler.spec.edition.PureOnlyTexts.) */
-    @Test
-    void theProductStyleRefusesEveryFacetAsk() throws ClassNotFoundException {
-        for (String name : HookLambdasTest.facetHooks()) {
-            Class<?> kind = Class.forName(name);
-            NotImplementedException e = assertThrows(NotImplementedException.class, () -> PlanStyle.PRODUCT.facet(kind),
-                    name);
-            assertTrue(String.valueOf(e.getMessage()).contains("com.legend.edge"), name + ": " + e.getMessage());
-        }
-    }
+    // ((b) for a facet hook, J16 of 2026-11-18, theProductStyleRefusesEveryFacetAsk: the product's style refused every
+    // facet hook's ask by name. Gone 2026-12-03 with the style's facet, census C07a and C07b of the one-edition
+    // program: no style answers a facet; each facet hook is the door's to install in a run's options, and the product's
+    // options carry none, onlyTheHarnessesDoorInstallsTheSqlTextArm and onlyTheHarnessesDoorInstallsThePlanTexts.)
 
     /** (c) and (d): every implementer of a ruled hook, in the product's and the edge's jars, is an edge class -- pinned
      *  by name, so a new one is seen. */
@@ -622,7 +638,10 @@ class HookRulingTest {
                 // (PureOnlyTexts <- com.legend.edge.EdgePureOnlyTexts: gone 2026-12-02 with the facet, L4 of the
                 // one-edition program, census C08)
                 // (ResultEnvelopes <- com.legend.edge.EngineResultEnvelopes: gone 2026-11-30, part B's B8a)
-                "UpstreamPlans <- com.legend.edge.EnginePlans$1",
+                // (UpstreamPlans <- com.legend.edge.EnginePlans$1, the planner's facet: deleted 2026-12-03, census C07a
+                // and C07b; the step after inlining is a method reference of the edge's, EnginePlans.AFTER_INLINING,
+                // no class, and the harness's door input carries it)
+                "UpstreamPlans <- com.legend.compat.EnginePlanTexts",
                 "EngineTestText <- com.legend.compat.EdgeEngineTestText",
                 "TextCollector <- com.legend.compat.SqlTextVerdicts$Deferring",
                 "TextCollector <- com.legend.compat.SqlTextVerdicts$Collecting",

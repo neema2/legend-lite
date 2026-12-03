@@ -117,8 +117,9 @@ public final class Seeds {
      * A DDL TEXT COLLECTION mapped over an effect ({@code [dropSchemaStatement('s'), createTableStatement(db, 's', 't'),
      * ...]->map(s | executeInDb($s, $connection))}: the aggregation-aware package's setUp, the corpus burn-down of
      * 2026-11-06): the map's source, as spelled or through the let that binds it, a literal collection whose every
-     * element is a text at planning -- a toDDL string generator over literal arguments (the planner spells it from the
-     * compiled store, {@code EnginePlans.ddlText}: build-time model text, a typed constant) or a String literal folded
+     * element is a text at planning -- a toDDL string generator over literal arguments (the tests' harness's step after
+     * inlining spells it from the compiled store, {@code EnginePlans.ddlText}: build-time model text, a typed constant) or
+     * a String literal folded
      * over {@code lets}. Its elements, or null where it is not one.
      */
     public static @Nullable List<TypedSpec> ddlTextSource(TypedMap map, List<TypedSpec> lets) {
@@ -141,16 +142,23 @@ public final class Seeds {
         return coll.elements();
     }
 
-    /** {@link #ddlTextSource}'s elements spelled at planning, in order: a generator's text from the compiled store
-     *  (the engine's own spelling, as the walk's {@code Prepared.DdlTexts} sends it), a literal folded. */
+    /** {@link #ddlTextSource}'s elements spelled at planning, in order: a generator's text the step after inlining the
+     *  run's door installed answers ({@code planner.AfterInlining}: the tests' harness's, legend-engine's spelling from
+     *  the compiled store; with none, refused by name -- census C07b, 2026-12-03: until then asked of the plan style's
+     *  facet), a literal folded. */
     public static List<String> ddlTexts(List<TypedSpec> elements, List<TypedSpec> lets, ModelContext ctx,
-            com.legend.database.PlanStyle style) {
+            com.legend.compiler.spec.SpecCompiler specs, com.legend.database.PlanStyle style,
+            com.legend.planner.@Nullable AfterInlining afterInlining) {
         com.legend.planner.PlanEnv env = com.legend.planner.ProductStatements.env(ctx, null, java.util.Set.of(),
-                java.util.Map.of(), style);
+                java.util.Map.of(), style).withAfterInlining(afterInlining);
         List<String> texts = new ArrayList<>(elements.size());
         for (TypedSpec e : elements) {
             if (e instanceof TypedNativeCall call && NativeFn.DdlStatement.of(call.callee().id()).isPresent()) {
-                texts.add(env.style().facet(com.legend.planner.UpstreamPlans.class).ddlText(call, env));
+                if (!(com.legend.planner.AfterInlining.handed(call, lets, specs, env)
+                        instanceof com.legend.compiler.spec.typed.TypedCString text)) {
+                    throw com.legend.planner.AfterInlining.refusal();
+                }
+                texts.add(text.value());
             } else {
                 texts.add((String) java.util.Objects.requireNonNull(Literals.joined(e, lets)));
             }

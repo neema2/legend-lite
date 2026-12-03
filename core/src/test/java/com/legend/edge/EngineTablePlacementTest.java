@@ -116,10 +116,6 @@ class EngineTablePlacementTest {
                     : PureText.PURE_V1.twoForm(kind, productForm);
         }
 
-        @Override
-        public <F> F facet(Class<F> kind) {
-            return PureText.PURE_V1.facet(kind);
-        }
 
     };
 

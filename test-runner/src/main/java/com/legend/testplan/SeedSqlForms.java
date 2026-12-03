@@ -36,8 +36,7 @@ final class SeedSqlForms {
                     : env.ctx().findDatabase(dbFqn2).orElse(null);
             if (seedDb != null) {
                 return new TypedSide.Collection(new java.util.ArrayList<>(
-                        env.plan().style().facet(com.legend.planner.UpstreamPlans.class)
-                                .engineSeedSqlFromRecords(records, seedDb, f -> env.ctx().findDatabase(f))),
+                        upstream(env).engineSeedSqlFromRecords(records, seedDb, f -> env.ctx().findDatabase(f))),
                         "String");
             }
         }
@@ -48,10 +47,18 @@ final class SeedSqlForms {
         var dbDef = dbFqn == null ? null
                 : env.ctx().findDatabase(dbFqn).orElse(null);
         return new TypedSide.Collection(new java.util.ArrayList<>(
-                dbDef != null ? env.plan().style().facet(com.legend.planner.UpstreamPlans.class)
-                        .engineSeedSql(csv, dbDef, f -> env.ctx().findDatabase(f))
+                dbDef != null ? upstream(env).engineSeedSql(csv, dbDef, f -> env.ctx().findDatabase(f))
                         : com.legend.setup.CsvSeed.sqls(csv, dbFqn, env.ctx(), env.dialect())),
                 "String");
+    }
+
+    /** The tests' harness's plan text, where the run's door installed it ({@link PlanningOptions#upstreamPlans}), or
+     *  refused by name (census C07b, 2026-12-03: until then the plan style's facet). */
+    private static UpstreamPlans upstream(BodyDriver.ExecEnv env) {
+        if (env.options().upstreamPlans() == null) {
+            throw com.legend.planner.AfterInlining.refusal();
+        }
+        return env.options().upstreamPlans();
     }
 
     /** The literal records shape — a collection of {@code list([...])}

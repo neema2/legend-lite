@@ -159,6 +159,8 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
      *  closed hook there. */
     private static final Set<String> SYSTEM_CARRIERS = Set.of(
             "com.legend.testplan.EngineTestText", "com.legend.testplan.TextCollector",
+            // the plan texts the harness's door installs (2026-12-03, census C07a and C07b)
+            "com.legend.testplan.UpstreamPlans",
             "com.legend.testexecutionplan.Edge", "com.legend.testexec.EdgeRun", "com.legend.testexec.EdgeHearing",
             "com.legend.test.Audience");
     // (com.legend.testexec.HostForms: deleted 2026-12-03, the one-edition program's L7, census C29b -- it held a caught

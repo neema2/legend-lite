@@ -32,13 +32,10 @@ public sealed interface Prepared {
     record StoreWrite(java.util.List<TypedSpec> body, TypedSpec write, PlanEnv env) implements Prepared {
     }
 
-    /** A DDL text generator ({@code toDDL}'s deprecated forms): the text, written in the engine's spelling. */
-    record DdlText(String text, com.legend.compiler.element.type.Type type) implements Prepared {
-    }
-
-    /** A collection of DDL texts and literal strings, each written as one. */
-    record DdlTexts(java.util.List<Object> texts) implements Prepared {
-    }
+    // (DdlText and DdlTexts, a toDDL string generator's text and a collection of them, written at planning from the plan
+    // style's facet: gone 2026-12-03, census C07b of the one-edition program -- a DDL text is a function whose value the
+    // core does not compute, answered as a String literal by the step after inlining its program installed, or refused
+    // by name, AfterInlining)
 
     /** An orchestration handle (a connection, a runtime, a connection store): no rows, never lowered. */
     record Handle(com.legend.compiler.element.type.Type type) implements Prepared {
