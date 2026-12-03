@@ -297,9 +297,9 @@ public final class BodyDriver {
         }
         // the planner's one inlining of a side (the lets spliced, its lets kept for the resolver; a test body's own
         // code stamped where the door's edition stamps test bodies), handed to the step after inlining at the planner's
-        // one point (spike B, 2026-12-03)
-        java.util.List<TypedSpec> body = com.legend.planner.BodyPlanner.inlinedSide(bare, letPrefix, specs, env.plan(),
-                hook);
+        // one point (spike B, 2026-12-03), not resolved
+        java.util.List<TypedSpec> body = com.legend.planner.StepAfterInlining.afterInlining(
+                com.legend.planner.BodyPlanner.inlinedSide(bare, letPrefix, specs, env.plan(), hook), specs, env.plan());
         TypedSpec preRoot = com.legend.compiler.spec.typed.Lets.bare(body.get(body.size() - 1));
         while (preRoot instanceof com.legend.compiler.spec.typed.TypedFrom pf) {
             preRoot = pf.source();

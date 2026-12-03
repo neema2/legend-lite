@@ -211,13 +211,17 @@ public final class BodyPlanner {
         List<TypedSpec> body = new ArrayList<>(
                 inliner.inlineBody(single));
         env.queryLets().putAll(inliner.queryLets());
-        // the planner's one point after inlining (spike B, 2026-12-03): a side's statements handed to the step
-        return StepAfterInlining.afterInlining(body, specs, env);
+        return body;
     }
 
-    /** The inlined side, handed to the step after inlining already ({@link #inlinedSide}), resolved for execution. */
+    /** The inlined side handed to the step after inlining at the planner's one point ({@link
+     *  StepAfterInlining#afterInlining}; spike B, 2026-12-03) and resolved for execution. Its own call, after
+     *  {@link #inlinedSide}: the host judge folds a side the PROGRAM wrote as literals before the step answers a call
+     *  (variant (a) of the spike: in {@code inlinedSide}, a plan text under {@code replace} was folded by the compiler
+     *  where the database had computed it). */
     public static List<TypedSpec> stagedSide(List<TypedSpec> body,
             SpecCompiler specs, PlanEnv env) {
+        StepAfterInlining.afterInlining(body, specs, env);
         return resolvedToExecute(resolver(specs, env, ProductStatements.sideStamp(body)), body, env);
     }
 
