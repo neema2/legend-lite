@@ -95,7 +95,10 @@ class EqualityPositionsPinTest {
             // forms under the dedup functions, a failing cast keeping its raise, the map lookup's fold held to the
             // fold rule, assertNotContains asking the product's membership where assertContains does. No place newly
             // wrong; 242 wrong places gone (365 -> 123)
-            "DuckDB", new int[] {1_228, 44, 21},
+            // DuckDB {1,228, 44, 21} -> {1,228, 43, 20} (2026-12-02, the one-edition program's L3, F2): an enumeration
+            // against the String of its name through Any is never equal, as legend-engine 4.145.0 answers it; the
+            // host judge's places go wrong -> right, one wrong line and one contradiction fewer. A shrink
+            "DuckDB", new int[] {1_228, 43, 20},
             // H2 {2,303, 97, 54} -> {2,303, 57, 37} (2026-11-29): the expected answer under eq follows legend-pure's
             // definition, read from its pinned sources that day -- eq is IDENTITY for an instance, so two keyed
             // objects written apart are not eq, which is what lite answers (PositionReport.expectedOf). No answer
@@ -109,7 +112,8 @@ class EqualityPositionsPinTest {
             // database's lookup now, and H2 refuses a map's lookup by name (its lists and maps are deferred: the
             // user, 2026-11-29, "Defer h2 arrays, focus on big ticket items first to close out this program" --
             // H2's target for this program is no wrong answer, no contradiction, every non-answer a refusal by name)
-            "H2", new int[] {2_304, 49, 29});
+            // H2 {2,304, 49, 29} -> {2,304, 48, 28} (2026-12-02, L3's F2, as on DuckDB). A shrink
+            "H2", new int[] {2_304, 48, 28});
 
     @Test
     void theBurnDownOnlyGoesDown() throws Exception {
