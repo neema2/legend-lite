@@ -39,14 +39,14 @@ inside the core. It goes once each question below has its home (step L9). Its qu
 
 | What it answers | What it really is | Home | Known? | Recommendation |
 |---|---|---|---|---|
-| **Which SQL writer for a database** | The product's writer on every database. Only H2 differs: legend-engine's H2 runs with its own session settings, already connection data (L6). The harness's own DuckDB and Postgres writers exist only to translate setup SQL (piece C). | Connection data | Known | The door hands the connection's settings with the connection, not through a style. |
+| **Which SQL writer for a database** | The product's writer on every database. Only H2 differs, and only in its two session settings (`MODE=LEGACY, DEFAULT_NULL_ORDERING=HIGH` against the product's `REGULAR, LOW`), which already travel as connection data into the plan and are checked by the database (L6). The harness's own DuckDB and Postgres writers are deleted by spike 2. | Connection data | Known (spike 3) | The door hands the connection's settings with the connection; the style's dialect choice then has nothing left to choose. |
 | **Which edition** (C16a) | The door's edition, read by the planner only to check that the query was typed in it. | Edition | Known | The door hands the edition to the type-checker directly; delete the planner's copy and its check. |
-| **A graph fetch's key text** (C06) | legend-engine writes a qualified property's key with its written argument (`synonyms('a')`, a date with `+0000`). Lite writes its own text of the type. This is format: 41 corpus tests carry such a key and none reads one in the middle of a computation. | The door's presenter | **Unknown** | Spike: lite's key text has lost the written form of a date, so the door must take the written arguments from its own input (the query's graph tree), not from lite's output. |
+| **A graph fetch's key text** (C06) | legend-engine writes a qualified property's key with its written argument (`synonyms('a')`, a date with `+0000`). Lite writes its own text of the type. 41 corpus tests carry such a key and none reads one in the middle of a computation. | **The edition** (changed by spike 3) | Known | The key is not printed after the answer: the planner builds it in Java from the typed tree and the database writes it into each row as a string. The door cannot re-spell it afterwards, because lite's text has lost what was written (a date's precision; whether a string had quotes). So in legend-engine's edition the type-checker writes the key as a constant from the written argument, exactly as for a written date-time's text (C11). Its only planning hook (`BodyPlanner`'s `GraphKeyText`) then goes. |
 | **One result as a bare object** (C12c, `executeValues`) | legend-engine prints a graph fetch that holds exactly one object as the object, not a one-element array. Format. | The door's presenter | **Known**: the earlier spike moved it into Java at the edge and changed no answer, the 16 graph-fetch tests included | Do it; the product keeps its always-an-array answer. Waiting on your word (C12). |
-| **An object reference's connection** (C12d) | legend-engine's object reference embeds a description of its H2 test connection; lite's names none. Format (measured). Lite builds the reference in SQL, base64-encoded. | The door's presenter | **Unknown, small** | Spike: the door decodes each reference in Java, writes the connection in and encodes it again. Exact, because it re-spells and computes nothing. |
+| **An object reference's connection** (C12d) | legend-engine's object reference embeds a description of the connection the query ran on; lite's embeds a fixed H2 description at legend-engine's door. Lite builds the reference in SQL, base64-encoded, per row. | **Connection data** (changed by spike 3) | Known | Legend-engine embeds the actual connection. So the door hands the connection's description with the connection, and the planner writes it into the reference as it writes any connection fact, with no style. Spike 3 also found two differences to post: legend-engine uses URL-safe base64 where lite uses the standard alphabet, and lite's H2 writer cannot encode base64 at all (`H2.java`, so the three tests that read a reference pass on DuckDB and fail on H2). |
 | **A written date-time's text** (C11) | legend-pure prints a written date-time literal with `+0000`. Measured as **meaning**, not format: tests read it in the middle of a computation. | **The edition**, not the presenter: the census row says presenter, which is wrong | Known | In legend-pure's and legend-engine's editions the type-checker writes the literal's text as a constant. That is a fold of a written token, which the fold rule allows. No answer moves. Correct the census row's home. |
 | **A list's text** (C10) | legend-pure prints a list as `[a, b]`; lite prints its JSON array. Measured as **meaning** in the middle of a computation. | **The edition** | Known | The type-checker writes a different core function in legend-pure's and legend-engine's editions. Brackets and a separator are a format the function defines, cheap in SQL (the text rule's first case). No answer moves. Correct the census row's home. |
-| **The routing activity** (C15) | legend-engine reports an aggregate-aware query's rewritten form (`rewrittenQuery`). Five corpus tests a lane read it, all in one file. | Nowhere | Known | Delete it with a register row: an activity says what ran (S461), and lite already reports one query (S361). Keeping it would need a planner fact the harness reads, which repeats the planner's routing logic. Waiting on your word (C15). |
+| **The routing activity** (C15) | legend-engine reports an aggregate-aware query's rewritten form (`rewrittenQuery`). Five corpus tests a lane read it, all in one file. | Nowhere | Known | Delete it with a register row: an activity says what ran (S461), and lite already reports one query (S361). Keeping it would need a planner fact the harness reads, which repeats the planner's routing logic. The five tests are in one file (`aggregationAware/test/rewrite/NOP/nonGroupBy.pure`); the deletion touches six files and keeps the routing itself (`AggregationAwareRouting.chooseSet`). Waiting on your word (C15). |
 
 ### B. The plan-text answers (C07b)
 
@@ -94,8 +94,11 @@ inside the core. It goes once each question below has its home (step L9). Its qu
     it.
   - The plan is never handed to a writer. What legend-engine's frame needs from it travels as facts of the result: its
     columns and types, which the result already has, and the statements that ran, which are lite's own SQL since S461.
-- **Known?** Mostly. A short read in spike 3 confirms that the frame needs nothing else from the plan.
-- **Recommendation:** as above. This is waiting on your word (C35).
+- **Known?** Yes, after spike 3, which found the frame needs more than its columns. legend-engine's frame reads from the
+  plan: the answer's SQL, whether the run writes anything, whether the answer is sent at all, and its stated columns,
+  all before the run. So "no writer sees the plan" needs those four as facts the result states up front. The run's id
+  is not exposed to the server's route today either.
+- **Recommendation:** as above, with the four facts added to what a result states. This is waiting on your word (C35).
 
 ### E. The test-data generator's printing (C13, its second half)
 
@@ -141,6 +144,41 @@ All on one scratch branch, measured in one round, then an independent audit of t
    connection, the routing activity deleted (with its five tests counted), the SQL writer chosen from connection data,
    and what legend-engine's result frame reads from the plan.
 
+### What the spikes found (2026-12-03)
+
+**Spike 1, the plan texts in the test runner** (branch `claude/one-edition-spikes-z7trsb`):
+- Built. The test planner writes each plan-text answer into the body before the core plans it
+  (`testplan.PlanTextStage`), and the core refuses every plan-text call with one sentence (`planner.NoPlanTexts`).
+- One thing broke and is fixed: writing the answers up front turned a failure the core used to meet late (only when it
+  reached the call) into a crash at the start. The stage now leaves a statement it cannot answer as written, keeps the
+  failure, and raises it only where the core reaches the call, so a body fails the same way it did before.
+- The cost, from the guards: the test runner reaches 12 more of the core's members (the contract count goes from 1,360
+  to 1,372), and the stage mints typed nodes outside the compiler (a pinned rule). Most of the new reaches are the
+  staging walk and the plan-text catalog. The build should give the test runner one core entry for this instead.
+- Verdicts: being measured (corpus and PCT, base against spike).
+
+**Spike 2, the H2 setup SQL translated outside the core:**
+- Built. Setup SQL comes from three places, and the test runner now translates the two that need it before the core
+  plans the body, using a translator the harness installs: a test body's `executeInDb` statements (the effect planner),
+  and the setup SQL a query's execution context carries in the typed body (`testplan.SetupTextStage`).
+  `SqlDialect.raw` and the harness's own DuckDB and Postgres writers are deleted, so the core now runs every statement
+  exactly as written.
+- The third place, a model connection's declared test data (`setup.CsvSeed.declaredSteps`, which the core reads from
+  the model), is not translated by the spike. It never needed it: a session always runs on the database its connection
+  declares, so that text is always written for the database it runs on, and the base's translation there was never
+  reached. (The service test runner builds its connections with the session's own type.)
+- The cost: the stage rebuilds the execution context through its 16-part constructor, which is fragile. The build
+  should add one narrow core method for replacing the setup statements instead.
+- The shared risk with spike 1: a call or setup text that only appears after the core inlines a helper function is not
+  seen by the test runner's stage. The corpus and PCT counts will show whether any exists. If one does, the fix is for
+  the test runner to inline before its stages, which needs your word first.
+- Verdicts: being measured with spike 1.
+
+**Spike 3, the small format moves** (read only, no code): the results are in the rows above. Two recommendations
+changed: the graph keys go to the edition, not the presenter, and the object reference's connection goes to
+connection data. The SQL writer choice is already connection data. The writer hooks need four more facts on the
+result. The routing activity's deletion is six files.
+
 ## 6. Then build, in this order
 
 1. **The ruled items (2026-12-03):**
@@ -158,7 +196,10 @@ All on one scratch branch, measured in one round, then an independent audit of t
 - **The writer hooks** (C35): the run's id a product feature, and no writer ever sees the plan. Recommended.
 - **The generator's layout** at the route's presenter (C13, its second half): recommended.
 - **The routing activity** deleted with a register row (C15; 5 corpus tests a lane): recommended.
-- **Graph keys** at the door's presenter (C06): recommended, after its spike.
+- **Graph keys** in legend-engine's edition (C06): recommended. Changed by spike 3 from "at the door's presenter",
+  which cannot work (above).
+- **An object reference's connection** as connection data (C12d), and the base64 alphabet: legend-engine's URL-safe
+  alphabet at its door, a difference to post (spike 3).
 
 ## 8. After this program: what comes next, as it stands today
 
