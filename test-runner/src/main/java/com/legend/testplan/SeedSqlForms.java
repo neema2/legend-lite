@@ -34,9 +34,9 @@ final class SeedSqlForms {
             var seedDb = dbFqn2 == null ? null
                     : env.ctx().findDatabase(dbFqn2).orElse(null);
             if (seedDb != null) {
-                return new TypedSide.Collection(new java.util.ArrayList<>(
-                        upstream(env).engineSeedSqlFromRecords(records, seedDb, f -> env.ctx().findDatabase(f))),
-                        "String");
+                // the tests' harness's step after inlining answers this call as legend-engine's text before it is
+                // planned (spike B, 2026-12-03); met here, no step answered it: the product's refusal by name
+                throw com.legend.planner.StepAfterInlining.refusal();
             }
         }
         String csv = BodyDriver.evalStringArg(body, gen.args().get(0), env);
@@ -52,14 +52,9 @@ final class SeedSqlForms {
                     + (dbFqn == null ? "argument is not a reference" : dbFqn + " is not in the model")
                     + "; its setup SQL text is written from the database's own definition");
         }
-        return new TypedSide.Collection(new java.util.ArrayList<>(
-                upstream(env).engineSeedSql(csv, dbDef, f -> env.ctx().findDatabase(f))), "String");
-    }
-
-    /** The run's plan text ({@link PlanningOptions#upstreamPlans}): the tests' harness's, or the product's, which refuses
-     *  by name (census C07b, 2026-12-03: until then the plan style's facet). */
-    private static UpstreamPlans upstream(BodyDriver.ExecEnv env) {
-        return env.options().upstreamPlans();
+        // the tests' harness's step after inlining answers this call as legend-engine's text before it is planned
+        // (spike B, 2026-12-03); met here, no step answered it: the product's refusal by name
+        throw com.legend.planner.StepAfterInlining.refusal();
     }
 
     /** The literal records shape — a collection of {@code list([...])}

@@ -229,32 +229,135 @@ public final class EnginePlans {
 
     private static TypedSpec answered(TypedSpec statement, java.util.List<TypedSpec> letPrefix, SpecCompiler specs,
             PlanEnv env) {
-        if (statement instanceof com.legend.compiler.spec.typed.TypedNativeCall ep
-                && com.legend.compiler.element.type.PlatformTypes.EXECUTION_PLAN.equals(ep.callee().qualifiedName())) {
-            // a plan handle, handed alone: its rows, data, registered under its scope (J4 of the edge audit,
-            // 2026-11-17: legend-engine's node model and template functions are the edge's)
-            try {
-                env.planRows().put(com.legend.plan.PlanRows.scopeId(ep), EnginePlanRows.rows(
-                        com.legend.plan.PlanRows.scopeId(ep), planModel(ep, specs, env),
-                        EnginePlanRows.templateFunctions(planTimeZone(ep, letPrefix), planMapping(ep),
-                                planEnumParameters(ep), env.ctx())));
-            } catch (com.legend.error.NotImplementedException | com.legend.sql.DialectCapability
-                    | com.legend.lowering.Lowerer.IsolationWall e) {
-                // the plan model's NAMED refusals alone (C5-J item 4, 2026-11-15, G7): a shape the plan walk does not
-                // build yet, a reduction the dialect cannot encode, a reference the lowering cannot resolve even after
-                // isolation -- no rows, the symbolic handle's walls stand; anything else, and the raw-SQL refusal, fails
-                // the body by name (moved here from planner.PlanAllocations, the one-seam audit, 2026-12-03)
-                if (e instanceof com.legend.error.RawSqlRefusal) {
-                    throw e;
-                }
+        // one walk per kind, in the order the planner staged them before (spike B of the one-seam program, 2026-12-03):
+        // a plan text and a DDL text (each a String literal in the call's place), a seed's setup SQL in legend-engine's
+        // text (a String collection), and last a plan handle left standing (its rows returned as data,
+        // TypedPlanHandleRows, which the planner registers) -- a handle a plan text reads is the text's own argument
+        TypedSpec texts = ddlAnswered(routinesAnswered(statement, letPrefix, specs, env), env);
+        return handlesAnswered(seedSqlAnswered(texts, env), letPrefix, specs, env);
+    }
+
+    /** {@code n} with each plan-text call in it (bottom-up) replaced by its text: the staging rule the planner kept for
+     *  the platform's routines ({@code NativeDispatch.stage}), the edge's own walk now -- a call that owns its arguments'
+     *  evaluation context (assertError's catch) is left whole. */
+    private static TypedSpec routinesAnswered(TypedSpec n, java.util.List<TypedSpec> letPrefix, SpecCompiler specs,
+            PlanEnv env) {
+        if (ownsItsArguments(n)) {
+            return n;
+        }
+        TypedSpec mapped = n.mapChildren(c -> routinesAnswered(c, letPrefix, specs, env));
+        java.util.Optional<com.legend.builtin.NativeFn.JavaRoutine> member =
+                com.legend.compiler.spec.NativeDispatch.RoutineCall.routineOf(mapped);
+        if (member.isEmpty()) {
+            return mapped;
+        }
+        com.legend.compiler.spec.NativeDispatch.RoutineCall call = com.legend.compiler.spec.NativeDispatch.RoutineCall
+                .of((com.legend.compiler.spec.typed.TypedNativeCall) mapped);
+        return new com.legend.compiler.spec.typed.TypedCString(routineText(member.get(), call, letPrefix, specs, env),
+                mapped.info());
+    }
+
+    private static boolean ownsItsArguments(TypedSpec n) {
+        return n instanceof com.legend.compiler.spec.typed.TypedNativeCall co
+                && com.legend.builtin.NativeFn.ContextOwner.of(co.callee().id()).isPresent();
+    }
+
+    /** {@code n} with each seed's setup SQL call ({@code setUpDataSQLs}, {@code setUpDataSQLsV2}) whose data folds and
+     *  whose store resolves replaced by legend-engine's text for it, a String collection of the call's type (spike B,
+     *  2026-12-03: until then the test runner's seed arm asked the run's {@code UpstreamPlans}). A call this cannot
+     *  answer is left, for the test runner's arm to refuse by name as before. */
+    private static TypedSpec seedSqlAnswered(TypedSpec n, PlanEnv env) {
+        if (ownsItsArguments(n)) {
+            return n;
+        }
+        TypedSpec mapped = n.mapChildren(c -> seedSqlAnswered(c, env));
+        if (!(mapped instanceof com.legend.compiler.spec.typed.TypedNativeCall gen)
+                || !com.legend.builtin.NativeFn.Effect.isSeedSqlForm(gen.callee().id()) || gen.args().size() < 2) {
+            return mapped;
+        }
+        String dbFqn = gen.args().get(1) instanceof com.legend.compiler.spec.typed.TypedPackageableRef pr
+                ? pr.fullPath() : null;
+        com.legend.model.DatabaseDefinition db = dbFqn == null ? null : env.ctx().findDatabase(dbFqn).orElse(null);
+        if (db == null) {
+            return mapped;
+        }
+        java.util.List<java.util.List<String>> records = recordsArg(gen.args().get(0));
+        java.util.List<String> texts;
+        if (records != null) {
+            texts = engineSeedSqlFromRecords(records, db, f -> env.ctx().findDatabase(f));
+        } else if (com.legend.compiler.spec.typed.Literals.joined(gen.args().get(0), java.util.List.of())
+                instanceof String csv) {
+            texts = engineSeedSql(csv, db, f -> env.ctx().findDatabase(f));
+        } else {
+            return mapped;
+        }
+        com.legend.compiler.element.type.ExprType one = com.legend.compiler.element.type.ExprType.one(
+                com.legend.compiler.element.type.Type.Primitive.STRING);
+        java.util.List<TypedSpec> elements = new java.util.ArrayList<>(texts.size());
+        for (String t : texts) {
+            elements.add(new com.legend.compiler.spec.typed.TypedCString(t, one));
+        }
+        return new com.legend.compiler.spec.typed.TypedCollection(elements, gen.info());
+    }
+
+    /** The literal records shape -- a collection of {@code list([...])} calls over string literals; null for anything
+     *  else (the CSV form takes over). Moved from the test runner's seed arm ({@code testplan.SeedSqlForms}). */
+    private static java.util.@com.legend.base.Nullable List<java.util.List<String>> recordsArg(TypedSpec arg) {
+        java.util.List<TypedSpec> els = arg instanceof com.legend.compiler.spec.typed.TypedCollection tc
+                ? tc.elements() : java.util.List.of(arg);
+        java.util.List<java.util.List<String>> out = new java.util.ArrayList<>();
+        for (TypedSpec el : els) {
+            if (!(el instanceof com.legend.compiler.spec.typed.TypedNativeCall lc)
+                    || !"meta::pure::functions::collection::list".equals(lc.callee().qualifiedName())
+                    || lc.args().size() != 1) {
+                return null;
             }
-            return statement;
+            TypedSpec v = lc.args().get(0);
+            java.util.List<TypedSpec> cells = v instanceof com.legend.compiler.spec.typed.TypedCollection vc
+                    ? vc.elements() : java.util.List.of(v);
+            java.util.List<String> row = new java.util.ArrayList<>();
+            for (TypedSpec c : cells) {
+                if (!(c instanceof com.legend.compiler.spec.typed.TypedCString cs)) {
+                    return null;
+                }
+                row.add(cs.value());
+            }
+            out.add(row);
         }
-        java.util.Map<String, com.legend.compiler.spec.NativeDispatch.Routine> routines = new java.util.LinkedHashMap<>();
-        for (com.legend.builtin.NativeFn.JavaRoutine routine : com.legend.builtin.NativeFn.JavaRoutine.values()) {
-            routines.put(routine.fqn(), (call, lets) -> routineText(routine, call, lets, specs, env));
+        return out;
+    }
+
+    /** {@code n} with each plan handle standing in it answered: its plan's nodes as rows, RETURNED as data in the call's
+     *  place ({@link com.legend.compiler.spec.typed.TypedPlanHandleRows}), which the planner registers under the handle's
+     *  scope (spike B, 2026-12-03: until then written into the planner's environment, where the planner handed the
+     *  handle's call alone). A plan the model cannot build answers nothing, and the handle stays symbolic. */
+    private static TypedSpec handlesAnswered(TypedSpec n, java.util.List<TypedSpec> letPrefix, SpecCompiler specs,
+            PlanEnv env) {
+        if (ownsItsArguments(n)) {
+            return n;
         }
-        return ddlAnswered(com.legend.compiler.spec.NativeDispatch.stage(statement, letPrefix, routines), env);
+        TypedSpec mapped = n.mapChildren(c -> handlesAnswered(c, letPrefix, specs, env));
+        if (!(mapped instanceof com.legend.compiler.spec.typed.TypedNativeCall ep)
+                || !com.legend.compiler.element.type.PlatformTypes.EXECUTION_PLAN.equals(ep.callee().qualifiedName())) {
+            return mapped;
+        }
+        // J4 of the edge audit, 2026-11-17: legend-engine's node model and template functions are the edge's
+        try {
+            return new com.legend.compiler.spec.typed.TypedPlanHandleRows(ep, EnginePlanRows.rows(
+                    com.legend.plan.PlanRows.scopeId(ep), planModel(ep, specs, env),
+                    EnginePlanRows.templateFunctions(planTimeZone(ep, letPrefix), planMapping(ep),
+                            planEnumParameters(ep), env.ctx())));
+        } catch (com.legend.error.NotImplementedException | com.legend.sql.DialectCapability
+                | com.legend.lowering.Lowerer.IsolationWall e) {
+            // the plan model's NAMED refusals alone (C5-J item 4, 2026-11-15, G7): a shape the plan walk does not
+            // build yet, a reduction the dialect cannot encode, a reference the lowering cannot resolve even after
+            // isolation -- no rows, the symbolic handle's walls stand; anything else, and the raw-SQL refusal, fails
+            // the body by name
+            if (e instanceof com.legend.error.RawSqlRefusal) {
+                throw e;
+            }
+            return mapped;
+        }
     }
 
     /** A plan-text native's text: the dispatch and the unformatted form's strip (moved here from the planner

@@ -49,9 +49,9 @@ public final class TestPlanner {
         String runtimeFqn = com.legend.planner.PlanMaker.runtimeOf(typed, given);
         SqlDialect dialect = options.style().dialect(com.legend.Compiler.executesOn(typed.context(),
                 runtimeFqn).type());
-        // what the run's plan text cannot answer refused by name before either judge plans the body (the product's refuses
-        // a plan handle: NoUpstreamPlans#check)
-        options.upstreamPlans().check(typed);
+        // (the body checked here for a plan handle, refused by name before either judge planned it, UpstreamPlans#check:
+        // gone with spike B, 2026-12-03 -- the product's step after inlining refuses a handle where it stands, at the
+        // planner's one point, under every judge)
         // a test-data generator the body binds planned first (B2d.2, 2026-11-11): its reads the values they are, so the
         // body is classed and planned as any other; its texts print a timestamp as its code's edition means (C13, the
         // one-edition program's L7, 2026-12-03: a fact on the generator's node; the style's two-form printing until then)
@@ -270,10 +270,9 @@ public final class TestPlanner {
         return out.withOptions(all);
     }
 
-    /** The step the body's statements are handed to after inlining: the run's plan text's ({@link
-     *  PlanningOptions#upstreamPlans}: the tests' harness's, or the product's, which refuses), census C07b of the
-     *  one-edition program, 2026-12-03. */
+    /** The step the body's statements are handed to after inlining: the run's ({@link PlanningOptions#afterInlining}:
+     *  the tests' harness's, or the product's, which refuses), census C07b of the one-edition program, 2026-12-03. */
     static com.legend.planner.AfterInlining afterInlining(PlanningOptions options) {
-        return options.upstreamPlans().afterInlining();
+        return options.afterInlining();
     }
 }

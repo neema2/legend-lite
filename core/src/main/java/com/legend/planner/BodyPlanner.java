@@ -211,15 +211,13 @@ public final class BodyPlanner {
         List<TypedSpec> body = new ArrayList<>(
                 inliner.inlineBody(single));
         env.queryLets().putAll(inliner.queryLets());
-        return body;
+        // the planner's one point after inlining (spike B, 2026-12-03): a side's statements handed to the step
+        return StepAfterInlining.afterInlining(body, specs, env);
     }
 
-    /** The inlined side handed to the step after inlining ({@link AfterInlining}; census C07b, 2026-12-03) and resolved
-     *  for execution. */
+    /** The inlined side, handed to the step after inlining already ({@link #inlinedSide}), resolved for execution. */
     public static List<TypedSpec> stagedSide(List<TypedSpec> body,
             SpecCompiler specs, PlanEnv env) {
-        final List<TypedSpec> stageEnv = body;
-        body.replaceAll(b -> StepAfterInlining.handed(b, stageEnv, specs, env));
         return resolvedToExecute(resolver(specs, env, ProductStatements.sideStamp(body)), body, env);
     }
 

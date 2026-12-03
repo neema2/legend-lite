@@ -172,12 +172,9 @@ public final class ProductStatements {
                 env.queryLets().putIfAbsent(name, value);
             }
         });
-        List<TypedSpec> body = new ArrayList<>(inlined.body());
-        final List<TypedSpec> stageEnv = body;
-        // the one neutral step after inlining (census C07b, 2026-12-03): each statement handed to the step the program
-        // installed and taken back checked; with none, a call of a function whose value the core does not compute
-        // refused by name
-        body.replaceAll(b -> StepAfterInlining.handed(b, stageEnv, specs, env));
+        // the planner's one point after inlining (spike B, 2026-12-03): each statement handed to the step the program
+        // installed and taken back checked, the plan handles' rows it answered registered
+        List<TypedSpec> body = StepAfterInlining.afterInlining(new ArrayList<>(inlined.body()), specs, env);
         // the stamp on the model's and the mappings' code its audience's own Java runs, read off the body's shape
         com.legend.resolver.StampedCode outside = stampedCode(body);
         body = BodyPlanner.resolver(specs, env, outside).resolve(body, runtime);   // Phase H

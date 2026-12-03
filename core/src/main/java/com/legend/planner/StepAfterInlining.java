@@ -8,6 +8,7 @@ import com.legend.compiler.element.type.PlatformTypes;
 import com.legend.compiler.spec.NativeDispatch;
 import com.legend.compiler.spec.SpecCompiler;
 import com.legend.compiler.spec.typed.TypedNativeCall;
+import com.legend.compiler.spec.typed.TypedPlanHandleRows;
 import com.legend.compiler.spec.typed.TypedSpec;
 import com.legend.compiler.spec.typed.TypedUserCall;
 
@@ -37,23 +38,43 @@ public final class StepAfterInlining {
         return statement;
     }
 
-    /** {@code statement} handed to {@code env}'s step and taken back checked: its type intact, no user call in it, and
-     *  no call left of a function whose value the core does not compute (refused by name). */
-    public static TypedSpec handed(TypedSpec statement, List<TypedSpec> letPrefix, SpecCompiler specs, PlanEnv env) {
-        TypedSpec back = env.afterInlining().statement(statement, letPrefix, specs, env);
-        if (back != statement) {
-            if (!back.info().equals(statement.info())) {
-                throw new IllegalStateException("the step after inlining changed a statement's type, "
-                        + statement.info() + " to " + back.info() + ": it answers a call in place, its type kept");
+    /** THE PLANNER'S ONE POINT AFTER INLINING (spike B of the one-seam program, 2026-12-03): each statement of
+     *  {@code body}, a body as the planner's inliner left it (its lets dissolved into their readers; a statement's,
+     *  {@code ProductStatements}, or a side's, {@code BodyPlanner.inlinedSide}), handed to {@code env}'s step and taken
+     *  back checked -- its type intact, no user call written into it, no call left of a function whose value the core
+     *  does not compute (refused by name) -- and the rows of each plan handle the step answered as data ({@link
+     *  TypedPlanHandleRows}) registered by the planner itself under the handle's scope, the handle's call put back.
+     *  The step's one call: its contract is its signature, a statement in and a statement out. */
+    public static List<TypedSpec> afterInlining(List<TypedSpec> body, SpecCompiler specs, PlanEnv env) {
+        for (int i = 0; i < body.size(); i++) {
+            TypedSpec statement = body.get(i);
+            TypedSpec back = env.afterInlining().statement(statement, body, specs, env);
+            if (back != statement) {
+                if (!back.info().equals(statement.info())) {
+                    throw new IllegalStateException("the step after inlining changed a statement's type, "
+                            + statement.info() + " to " + back.info() + ": it answers a call in place, its type kept");
+                }
+                if (holdsAUserCall(back) && !holdsAUserCall(statement)) {
+                    throw new IllegalStateException("the step after inlining wrote a user call into a statement the"
+                            + " inliner had none left in");
+                }
+                back = registered(back, env);
             }
-            if (holdsAUserCall(back) && !holdsAUserCall(statement)) {
-                throw new IllegalStateException("the step after inlining wrote a user call into a statement the inliner"
-                        + " had none left in");
-            }
+            // a plan handle stays: its rows are data the step returned, registered above
+            refuseAny(back, false);
+            body.set(i, back);
         }
-        // a plan handle stays: its rows are data the step registered (PlanAllocations.registerPlanRows reads them)
-        refuseAny(back, false);
-        return back;
+        return body;
+    }
+
+    /** {@code n} with each plan handle the step answered put back as its call, its rows registered under the handle's
+     *  scope (the first registration kept: a handle met again computes the same rows). */
+    private static TypedSpec registered(TypedSpec n, PlanEnv env) {
+        if (n instanceof TypedPlanHandleRows answered) {
+            env.planRows().putIfAbsent(com.legend.plan.PlanRows.scopeId(answered.handle()), answered.rows());
+            return answered.handle();
+        }
+        return n.mapChildren(c -> registered(c, env));
     }
 
     /** The refusal by name of a call of a function whose value the core does not compute (register S427). */
