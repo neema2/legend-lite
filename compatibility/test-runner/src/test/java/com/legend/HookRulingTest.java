@@ -290,8 +290,7 @@ class HookRulingTest {
     static final Set<String> HOOK_ARGUMENT_TYPES = new java.util.TreeSet<>(Set.of(
             "com.legend.planner.Edition", "com.legend.planner.PlanEnv",
             // (com.legend.lowering.EditionTable: gone 2026-12-02 with the class, the one-edition program's L4; a shrink)
-            // (com.legend.lowering.ListTexts and DateTimeTexts: gone 2026-12-02 with the two-form kinds, L4 of the
-            // one-edition program, census C10 and C11; a shrink)
+            "com.legend.lowering.ListTexts", "com.legend.lowering.DateTimeTexts",
             "com.legend.lowering.Styled", "com.legend.lowering.LoweringForms",
             "com.legend.testdatagen.TestDataPlanner$NoRowIdentifiers",
             "com.legend.testplan.HostSides$Check", "com.legend.testplan.TextAsk"));
@@ -434,15 +433,12 @@ class HookRulingTest {
     @Test
     void theTwoFormKindsAreAClosedListTheProductAnswersItsOwnForm() {
         // the two-form kinds, an exact set; each added with its family and its dated reason:
-        // (DateTimeTexts, census B9, 2026-11-17: a DateTime's text in a message; ListTexts, census B8, 2026-11-17,
-        // TEXT_FORMS: a list's text, the product's JSON form, the edge's legend-pure one -- both gone 2026-12-02, L4 of
-        // the one-edition program, census C10 and C11: a list's and a computed date-time's text in the middle of a
-        // computation are lite's on every door, a literal's written text legend-pure's edition's representation in
-        // the core, lowering.PureTexts; shrinks); JsonGrammar (census C1,
+        // DateTimeTexts (census B9, 2026-11-17: a DateTime's text in a message); ListTexts (census B8, 2026-11-17,
+        // TEXT_FORMS: a list's text, the product's JSON form, the edge's legend-pure one); JsonGrammar (census C1,
         // 2026-11-17, register S144: a judge's JSON grammar, the product's strict JSON, the edge's json-simple);
         // (RelationCounting, census C1, 2026-11-17, register S137: left 2026-11-24, B3 step 2 -- the planner refuses a
         // relation counted as one, upstream's count a body rewritten by the edge's test-body door before planning)
-        assertEquals(List.of(
+        assertEquals(List.of(com.legend.lowering.DateTimeTexts.class, com.legend.lowering.ListTexts.class,
                 // A4 of the compatibility program (stage A ratified by the user 2026-11-19; moved down by the user's
                 // ruling of 2026-11-19 ~20:45 ("Approved to move guards down"); rule 4 of the rules of record):
                 // JsonGrammar, CrossKindNumbers, VerdictNumbers, RenderedTextRule, DateLiteralTexts and GoldenNullWord
@@ -478,8 +474,20 @@ class HookRulingTest {
         Object edgeRouted = com.legend.edge.PureText.UPSTREAM.twoForm(com.legend.planner.RoutedQueries.class, noRouting);
         assertTrue(edgeRouted != noRouting && edgeRouted.getClass().getPackageName().equals("com.legend.edge"),
                 "the edge answers legend-engine's routed query: " + edgeRouted.getClass());
-        // (the DateTime text's and the list text's two forms: gone 2026-12-02 with their kinds, L4 of the one-edition
-        // program, census C10 and C11)
+        assertTrue(PlanStyle.PRODUCT.twoForm(com.legend.lowering.DateTimeTexts.class,
+                com.legend.lowering.Styled.LITE_DATE_TIMES) == com.legend.lowering.Styled.LITE_DATE_TIMES,
+                "the product's DateTime text is lite's");
+        Object edgeDateTimes = com.legend.edge.PureText.UPSTREAM.twoForm(com.legend.lowering.DateTimeTexts.class,
+                com.legend.lowering.Styled.LITE_DATE_TIMES);
+        assertTrue(edgeDateTimes != com.legend.lowering.Styled.LITE_DATE_TIMES
+                && edgeDateTimes.getClass().getPackageName().equals("com.legend.edge"),
+                "the edge answers its own DateTime text: " + edgeDateTimes.getClass());
+        assertTrue(PlanStyle.PRODUCT.twoForm(com.legend.lowering.ListTexts.class,
+                com.legend.lowering.ProductListTexts.INSTANCE) == com.legend.lowering.ProductListTexts.INSTANCE,
+                "the product answers its own list text");
+        assertTrue(com.legend.edge.PureText.UPSTREAM.twoForm(com.legend.lowering.ListTexts.class,
+                com.legend.lowering.ProductListTexts.INSTANCE) != com.legend.lowering.ProductListTexts.INSTANCE,
+                "the edge answers legend-pure's list text");
         // Printing's members (J7/K12 of the edge audit, 2026-11-17): the product answers lite's form; the edge its own,
         // the server routes' rules a third form of the edge's (edge.TestDataRoutes.ROUTE), never a boolean in the product
         assertTrue(PlanStyle.PRODUCT.twoForm(com.legend.testdatagen.TestDataPlanner.Printing.class,
@@ -577,7 +585,7 @@ class HookRulingTest {
      *  one ask per hook stands for every way (J16 of the edge audit, 2026-11-18): each product way to one is a pinned
      *  ask of a style's facet ({@code HookLambdasTest.FACET_CALLERS}, {@code FACET_FORWARDERS}; no product class or
      *  lambda implements one, {@code CLASS_HOOKS}, {@code LAMBDA_HOOKS}), and the product's style refuses every facet
-     *  ask alike ({@link #theProductStyleRefusesEveryFacetAskOfEitherOverload}). */
+     *  ask alike ({@link #theProductStyleRefusesEveryFacetAsk}). */
     @Test
     void theProductRefusesEachRuledHookByName() {
         RULED.forEach((hook, calls) -> calls.forEach(call -> {
@@ -588,19 +596,17 @@ class HookRulingTest {
         }));
     }
 
-    /** (b) for a facet hook (J16, 2026-11-18): the product's style refuses both of facet's overloads for every facet
-     *  hook -- the one-argument ask by name, pointing to the edge; the other with the asker's own refusal, as the
-     *  separation census's B17 ruled (a call's own sentence, its phase). */
+    /** (b) for a facet hook (J16, 2026-11-18): the product's style refuses every facet hook's ask by name, pointing to
+     *  the edge. (Its second overload, which answered the asker's own refusal as the separation census's B17 ruled,
+     *  went 2026-12-02 with its last caller, L4 of the one-edition program, census C08: a legend-pure-only text is
+     *  refused in lite's edition by the type-checker, compiler.spec.edition.PureOnlyTexts.) */
     @Test
-    void theProductStyleRefusesEveryFacetAskOfEitherOverload() throws ClassNotFoundException {
+    void theProductStyleRefusesEveryFacetAsk() throws ClassNotFoundException {
         for (String name : HookLambdasTest.facetHooks()) {
             Class<?> kind = Class.forName(name);
             NotImplementedException e = assertThrows(NotImplementedException.class, () -> PlanStyle.PRODUCT.facet(kind),
                     name);
             assertTrue(String.valueOf(e.getMessage()).contains("com.legend.edge"), name + ": " + e.getMessage());
-            IllegalStateException asker = new IllegalStateException("the asker's own refusal");
-            assertTrue(assertThrows(IllegalStateException.class, () -> PlanStyle.PRODUCT.facet(kind, () -> asker),
-                    name) == asker, name + ": the product answers the asker's refusal");
         }
     }
 

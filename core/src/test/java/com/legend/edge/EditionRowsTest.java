@@ -115,8 +115,14 @@ class EditionRowsTest {
         var rows = new EngineEditionRows();
         for (var e : rows.databaseRows().entrySet()) {
             assertTrue(rows.calledFunctions().containsValue(e.getKey()), e.getKey().qualified());
-            assertTrue(Pure.COMPILER_OWN_IDS.containsKey(e.getValue().databases().qualified()),
-                    e.getValue().databases().qualified());
+            assertTrue(!e.getValue().ofs().isEmpty(), e.getKey().qualified() + ": a row names the databases it settles on");
+            for (var of : e.getValue().ofs()) {
+                assertTrue(Pure.COMPILER_OWN_IDS.containsKey(of.databases().qualified()), of.databases().qualified());
+            }
+            if (e.getValue().pures() != null) {
+                assertTrue(Pure.COMPILER_OWN_IDS.containsKey(e.getValue().pures().qualified()),
+                        e.getValue().pures().qualified());
+            }
         }
     }
 }

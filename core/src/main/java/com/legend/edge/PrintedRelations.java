@@ -663,8 +663,7 @@ public final class PrintedRelations {
                 // a DateTime's too, from the instant the database computed -- where the lowering can never read the
                 // operand as a LITERAL. legend-pure prints a literal at its WRITTEN precision
                 // (%2014-01-01T00:00:00.00 prints '.00'), which no instant carries, so a literal's text stays the
-                // constant the lowering writes (lowering.PureTexts.dateReprOf, legend-pure's edition; edge.EdgeDateTimeTexts until
-                // L4 of the one-edition program, 2026-12-02); and the lowering reads the operand after the
+                // constant the lowering writes (edge.EdgeDateTimeTexts); and the lowering reads the operand after the
                 // planner has inlined it, where a variable, a user function's call, a derived or a mapped property
                 // may each have become a literal the door cannot see (the independent review of 2026-11-26). So only
                 // a computation whose root stays a computation is lifted: a native's call or a cast, where it stands

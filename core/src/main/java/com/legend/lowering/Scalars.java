@@ -1363,7 +1363,7 @@ final class Scalars {
         // a text that is a plain decimal number's in full
         for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_TEXT_IS_PLAIN_DECIMAL) {
             RULES.put(f, (n, args) -> SqlExpr.Call.of(SqlFn.REGEXP_FULL_MATCH, args.get(0),
-                    new SqlExpr.StringLit(PLAIN_DECIMAL)));
+                    new SqlExpr.StringLit(Scalars.PLAIN_DECIMAL)));
         }
         // a text with no cased letter: its lower case is its upper case
         for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_TEXT_HAS_NO_CASED_LETTER) {
@@ -2602,13 +2602,9 @@ final class Scalars {
                     SqlExpr.Call.of(SqlFn.EQUAL,
                             SqlExpr.Call.of(SqlFn.JSON_TYPE, x),
                             new SqlExpr.JsonKindLit(com.legend.sql.JsonKind.ARRAY)),
-                    // a list's text, its JSON array (the user's ruling of 2026-11-10) on every door: in the middle of
-                    // a computation it is lite's text, a register row (the print rule's item 5); a print at the end is
-                    // the edge's, from the typed value (L4 of the one-edition program, 2026-12-02, census C10: until
-                    // then the style's two-form kind, legend-pure's [a, b] at the edge)
-                    new SqlExpr.Cast(SqlExpr.Call.of(SqlFn.TO_VARIANT,
-                            new SqlExpr.Cast(x, com.legend.sql.SqlType.Scalar.JSON, SqlExpr.Reason.PRINT)),
-                            com.legend.sql.SqlType.Scalar.VARCHAR, SqlExpr.Reason.PRINT))),
+                    // a list's text, the style's two-form kind (B8, 2026-11-17): the product's JSON array (the user's
+                    // ruling of 2026-11-10), legend-pure's [a, b] the edge's
+                    styled.lists().anyList(x))),
                     new SqlExpr.Cast(
                             SqlExpr.Call.of(SqlFn.VARIANT_GET, x, new SqlExpr.StringLit("$")),
                             PureSql.type(Type.Primitive.STRING), SqlExpr.Reason.CARRIER), SqlExpr.Reason.CARRIER);
@@ -3307,7 +3303,7 @@ final class Scalars {
             // %s / bare %t over a DATE argument: pure's default date print
             // (the ISO T-form with +0000), not SQL's space-separated cast.
             if ((d == 's' || d == 't') && typed != null) {
-                SqlExpr dp = datePrintOf(typed, spread.get(argIdx));
+                SqlExpr dp = datePrintOf(styled, typed, spread.get(argIdx));
                 if (dp != null) {
                     spread.set(argIdx, dp);
                     out.append("%s");
@@ -3384,16 +3380,19 @@ final class Scalars {
 
 
 
-    /** A date's text in a format slot ({@code %s}), or null when not a date: a DateTime's lite's own
-     *  ({@link SqlFn#DATETIME_TO_TEXT}, D1.2) on every door, any other date literal's as written. (A DateTime's text was
-     *  the style's two-form hook until L4 of the one-edition program, 2026-12-02, census C11: a literal's written text
-     *  and {@code +0000} at the edge. In the middle of a computation it is lite's text, a register row (the print rule's
-     *  item 5); a print at the end is the edge's, from the typed value.) */
-    static @com.legend.base.Nullable SqlExpr datePrintOf(TypedSpec typed, SqlExpr e) {
+    /** A date's text in a format slot ({@code %s}), or null when not a date: a DateTime's the product's
+     *  ({@link SqlFn#DATETIME_TO_TEXT}, D1.2), any other date literal's as written. */
+    static @com.legend.base.Nullable SqlExpr datePrintOf(Styled styled, TypedSpec typed, SqlExpr e) {
         if (typed.info().type() == Type.Primitive.DATE_TIME) {
-            return SqlExpr.Call.of(SqlFn.DATETIME_TO_TEXT, e);
+            return dateTimeOf(styled, typed, e);
         }
         return dateLiteralText(typed);
+    }
+
+    /** A DateTime's text under the style ({@link Styled#dateTimes}, the audit's K15, 2026-11-17): a literal's written
+     *  text handed to the style's form, which the product's ignores and the edge's prints. */
+    static SqlExpr dateTimeOf(Styled styled, TypedSpec spec, SqlExpr e) {
+        return styled.dateTimes().dateTimeText(e, spec instanceof TypedCDate cd ? cd.value().canonicalText() : null);
     }
 
     // (FORMAT_R_DATE_TIMES, format's %r of a DateTime in legend-pure's print form on every style: gone 2026-11-17 with

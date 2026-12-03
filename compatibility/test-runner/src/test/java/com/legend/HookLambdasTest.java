@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * A HOOK IMPLEMENTED BY A LAMBDA IS STILL AN IMPLEMENTATION (the GUARD stream, step 2's C.12; the edge audit of
  * 2026-11-17, section C.12: "single-method hooks (lambdas) and twoForm's callers pinned"). HookRulingTest finds a ruled
  * hook's implementers, and PlanStyleSurfaceTest a style's, as CLASSES: a lambda or a method reference implementing a
- * single-method hook ({@code (chain, ctx, specs) -> ...} typed as {@code RoutedQueries}) makes no class, so a product body could answer
+ * single-method hook ({@code x -> ...} typed as {@code DateTimeTexts}) makes no class, so a product body could answer
  * upstream's form through one unseen. Each invokedynamic's call-site type is read from the pool
  * ({@link ConstantPools.Pool#indyTypes}); every product class (the product's and the hosts' jars, the edge's aside) that
  * makes a lambda of a hook type -- a ruled hook, a facet kind, a two-form kind, or PlanStyle itself -- is pinned with
@@ -43,8 +43,8 @@ class HookLambdasTest {
      *  C.12, 2026-11-17). Measured 2026-11-17. */
     static final Map<String, Map<String, Integer>> LAMBDA_HOOKS = Map.ofEntries(
             // two-form kinds' PRODUCT forms, written as lambdas (no ruled hook, facet kind or style is implemented by a
-            // product lambda): (a DateTime's text, lite's (census B9), Styled's: gone 2026-12-02 with the kind, L4 of the
-            // one-edition program, census C11; a shrink); a test-data timestamp's, lite's clean form (L9)
+            // product lambda): a DateTime's text, lite's (census B9); a test-data timestamp's, lite's clean form (L9)
+            Map.entry("com.legend.lowering.Styled", Map.of("com.legend.lowering.DateTimeTexts", 1)),
             // (TestDataPlanner -> Printing: gone 2026-11-17 with K12, a095d0b56 -- Printing is no functional interface now,
             // its product form the class LitePrinting); a routed query's activity, the product's (J5, fb8c299b9e)
             // an execute's activity SQL, lite's own (J40.PlanStyle, 2026-11-18: PlanAllocations.LITE_ACTIVITY)
@@ -54,10 +54,12 @@ class HookLambdasTest {
     /** "caller#method(params)" -> the class objects named beside its twoForm call, and its number of reaches (calls and
      *  references). Measured 2026-11-17. */
     static final Map<String, Set<String>> TWO_FORM_CALLERS = Map.ofEntries(
-            // the lowering's style: its forms (K5, train 5); (a DateTime's and a list's texts and the PureOnlyTexts facet
-            // beside them: gone 2026-12-02, L4 of the one-edition program, census C08, C10 and C11; a shrink)
-            Map.entry("com.legend.planner.PlanEnv#styled()", Set.of("com.legend.lowering.LoweringForms",
-                    "(twoForm reaches 1)")),
+            // the lowering's style: a DateTime's and a list's texts (the PureOnlyTexts facet beside them gone 2026-12-02,
+            // L4 of the one-edition program, census C08; a shrink)
+            Map.entry("com.legend.planner.PlanEnv#styled()", Set.of("com.legend.lowering.DateTimeTexts",
+                    "com.legend.lowering.ListTexts",
+                    // + LoweringForms (K5, train 5)
+                    "com.legend.lowering.LoweringForms", "(twoForm reaches 3)")),
             // the door's edition (the edition program's step 2, 2026-11-25; its own method since 2026-11-26, when the
             // kind became the planner's Edition: the statement road asks it what to stamp before a lowering is made)
             Map.entry("com.legend.planner.PlanEnv#edition()", Set.of("com.legend.planner.Edition",
@@ -104,8 +106,7 @@ class HookLambdasTest {
             // array (F's B8); a judge's JSON grammar, strict JSON (S144); two number kinds compared (S127)
             // (RelationCountAsserts -> RelationCounting: gone 2026-11-24, B3 step 2 -- the kind deleted, the planner's
             // refusal a static check and upstream's count the edge's test-body door's; a guard moving down)
-            // (ProductListTexts -> ListTexts: gone 2026-12-02 with the kind, L4 of the one-edition program, census C10;
-            // a shrink)
+            Map.entry("com.legend.lowering.ProductListTexts", Set.of("com.legend.lowering.ListTexts")),
             // (JudgeJson -> JsonGrammar: no hook type's implementer now -- JsonGrammar is no two-form kind since the
             // database judge reads strict JSON directly, and the host judge's grammar is the edge hearing's to answer;
             // and LiteCrossKindNumbers deleted with its kind: A4 of the compatibility program, stage A ratified by the
@@ -468,12 +469,12 @@ class HookLambdasTest {
             pools.put(c.getName(), ConstantPools.pool(ConstantPools.bytesOf(c)));
         }
         String top = HookLambdasTest.class.getName();
-        assertEquals(Map.of(top, Map.of("com.legend.planner.RoutedQueries", 4, PlantedSubTexts.class.getName(), 1)),
+        assertEquals(Map.of(top, Map.of("com.legend.lowering.DateTimeTexts", 4, PlantedSubTexts.class.getName(), 1)),
                 lambdaHooks(pools, hookTypes(), classes), "the hook lambdas are read with their sites (text's, ask's and"
                         + " ask(int)'s, the nested Twice's), a sub-interface's too; a Supplier, a Function, a BiFunction"
                         + " or a Runnable of other types is no hook");
-        assertEquals(Map.of(PlantedSubTexts.class.getName(), Set.of("com.legend.planner.RoutedQueries"),
-                PlantedTwoForm.class.getName(), Set.of("com.legend.lowering.LoweringForms"),
+        assertEquals(Map.of(PlantedSubTexts.class.getName(), Set.of("com.legend.lowering.DateTimeTexts"),
+                PlantedTwoForm.class.getName(), Set.of("com.legend.lowering.ListTexts"),
                 PlantedRunForm.class.getName(), Set.of("com.legend.testexec.HostForms")), classHooks(classes,
                 hookTypes()), "a class implementing a two-form kind, a sub-interface of one and a run's form are read");
         assertEquals(Set.of(PlantedFactory.class.getName() + "#proxy()", PlantedFactory.class.getName()
@@ -488,10 +489,10 @@ class HookLambdasTest {
                 PlantedProxyByName.class.getName()), proxiesNamed(proxyPools), "MethodHandleProxies named in a pool --"
                 + " a call, a class literal, its dotted name -- is read; a lambda's pool does not name it");
         String p = PlantedHookLambda.class.getName();
-        assertEquals(Map.of(p + "#ask(com.legend.database.PlanStyle)", Set.of("com.legend.planner.RoutedQueries",
+        assertEquals(Map.of(p + "#ask(com.legend.database.PlanStyle)", Set.of("com.legend.lowering.DateTimeTexts",
                         "(twoForm reaches 1)"),
-                p + "#ask(com.legend.database.PlanStyle, int)", Set.of("com.legend.planner.RoutedQueries",
-                        "com.legend.lowering.LoweringForms", "(twoForm reaches 2)"),
+                p + "#ask(com.legend.database.PlanStyle, int)", Set.of("com.legend.lowering.DateTimeTexts",
+                        "com.legend.lowering.ListTexts", "(twoForm reaches 2)"),
                 p + "#byReference(com.legend.database.PlanStyle)", Set.of("(twoForm reaches 1)")),
                 twoFormCallers(new ClassFileImporter().importClasses(PlantedHookLambda.class)));
         // J16 (2026-11-18): a facet's asks, either overload or a reference, with the kinds named; a forwarder of one
@@ -524,9 +525,8 @@ class HookLambdasTest {
         }
     }
 
-    /** A planted sub-interface of a two-form kind (RoutedQueries since 2026-12-02, when DateTimeTexts went with L4 of
-     *  the one-edition program: a single-method kind still standing). */
-    interface PlantedSubTexts extends com.legend.planner.RoutedQueries {
+    /** A planted sub-interface of a two-form kind. */
+    interface PlantedSubTexts extends com.legend.lowering.DateTimeTexts {
     }
 
     /** Planted: a product form of a run's form (J36, 2026-11-18) -- the host judge's behaviours. */
@@ -534,7 +534,7 @@ class HookLambdasTest {
     }
 
     /** A planted class implementing a two-form kind. */
-    abstract static class PlantedTwoForm implements com.legend.lowering.LoweringForms {
+    abstract static class PlantedTwoForm implements com.legend.lowering.ListTexts {
     }
 
     /** Planted direct factories: an interface's instance with no class and no lambda. */
@@ -585,12 +585,12 @@ class HookLambdasTest {
      *  functional types, twoForm calls (two overloads) and a reference to twoForm. */
     @SuppressWarnings("unused")
     static final class PlantedHookLambda {
-        static com.legend.planner.RoutedQueries text() {
-            return (chain, ctx, specs) -> List.of();
+        static com.legend.lowering.DateTimeTexts text() {
+            return (x, written) -> x;
         }
 
         static PlantedSubTexts sub() {
-            return (chain, ctx, specs) -> List.of();
+            return (x, written) -> x;
         }
 
         static java.util.function.Supplier<PlanStyle> style() {
@@ -610,27 +610,26 @@ class HookLambdasTest {
             return () -> { };
         }
 
-        static com.legend.planner.RoutedQueries ask(PlanStyle style) {
-            return style.twoForm(com.legend.planner.RoutedQueries.class,
-                    (chain, ctx, specs) -> chain == null ? List.of() : null);
+        static com.legend.lowering.DateTimeTexts ask(PlanStyle style) {
+            return style.twoForm(com.legend.lowering.DateTimeTexts.class, (x, written) -> written == null ? x : null);
         }
 
         static Object ask(PlanStyle style, int n) {
             // each lambda's body its own: a site count that holds without line numbers too (-g:none dedupes equal ones)
-            return List.of(style.twoForm(com.legend.planner.RoutedQueries.class,
-                    (chain, ctx, specs) -> chain != null ? List.of() : null),
-                    style.twoForm(com.legend.lowering.LoweringForms.class, null));
+            return List.of(style.twoForm(com.legend.lowering.DateTimeTexts.class, (x, written) -> written != null ? x
+                    : null),
+                    style.twoForm(com.legend.lowering.ListTexts.class, null));
         }
 
-        static java.util.function.BiFunction<Class<com.legend.planner.RoutedQueries>, com.legend.planner.RoutedQueries,
-                com.legend.planner.RoutedQueries> byReference(PlanStyle style) {
+        static java.util.function.BiFunction<Class<com.legend.lowering.DateTimeTexts>, com.legend.lowering.DateTimeTexts,
+                com.legend.lowering.DateTimeTexts> byReference(PlanStyle style) {
             return style::twoForm;
         }
 
         /** A second lambda of the pinned type in a nested class: its site counted under the top class. */
         static final class Twice {
-            static com.legend.planner.RoutedQueries again() {
-                return (chain, ctx, specs) -> specs == null ? null : List.of("x");
+            static com.legend.lowering.DateTimeTexts again() {
+                return (x, written) -> written == null ? x : x;
             }
         }
     }

@@ -757,7 +757,7 @@ final class TdsDesugars {
         }
         if (!(Type.schemaView(pick.info().type()) instanceof Type.RelationType prt)
                 || !(pick instanceof TypedNativeCall pc)
-                || !ROcom.legend.builtin.WrittenAsPICK_FQNS.contains(com.legend.builtin.WrittenAs.qualifiedName(pc.callee().id(), pc.callee().qualifiedName()))) {
+                || !ROW_PICK_FQNS.contains(com.legend.builtin.WrittenAs.qualifiedName(pc.callee().id(), pc.callee().qualifiedName()))) {
             return null;
         }
         if (isSort) {

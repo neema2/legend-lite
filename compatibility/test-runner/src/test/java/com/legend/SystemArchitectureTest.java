@@ -865,9 +865,7 @@ class SystemArchitectureTest {
      *       comparison (BURNDOWN's A10, findings 2, 5 and 8), each moved by round 2's R1: a graph fetch's one root
      *       written as a JSON object (legend-engine's serializer's layout; {@code EdgeLoweringForms}, MEANING), a
      *       graph fetch key's date-time in legend-engine's spelling (the style's graph keys), and legend-pure's
-     *       date-time text folded into a SQL literal ({@code EdgeDateTimeTexts}, CONSTANT, gone with L4 of the
-     *       one-edition program, 2026-12-02: legend-pure's edition's representation, the core's
-     *       {@code lowering.PureTexts}).</li>
+     *       date-time text folded into a SQL literal ({@code EdgeDateTimeTexts}, CONSTANT).</li>
      * </ul>
      * What it holds: a direct dependency of the compiled class on the SQL tree or a dialect. What it does not: that a
      * named class writes only what its kind allows -- that is the reviewer's, and the drift alarm is the register.
@@ -885,11 +883,11 @@ class SystemArchitectureTest {
             java.util.Map.entry("com.legend.edge.EngineSeedText", "PLAN TEXT"),
             java.util.Map.entry("com.legend.edge.TestDataPlanText", "PLAN TEXT"),
             java.util.Map.entry("com.legend.edge.EdgeLoweringForms", "MEANING"),
-            // (com.legend.edge.EdgePureOnlyTexts, PureListTexts and EdgeDateTimeTexts: deleted 2026-12-02, the
-            // one-edition program's L4, census C08, C10 and C11 -- legend-pure's texts a function defines are the
-            // core's lowering.PureTexts, reached in legend-pure's and legend-engine's editions, refused by name in
-            // lite's at the type-checker; a list's and a computed date-time's text in the middle of a computation
-            // are lite's on every door; a down move)
+            // (com.legend.edge.EdgePureOnlyTexts: deleted 2026-12-02, the one-edition program's L4, census C08 --
+            // legend-pure's texts a function defines are the core's lowering.PureTexts, reached in legend-pure's and
+            // legend-engine's editions, refused by name in lite's at the type-checker; a down move)
+            java.util.Map.entry("com.legend.edge.PureListTexts", "FORMAT THE FUNCTION DEFINES"),
+            java.util.Map.entry("com.legend.edge.EdgeDateTimeTexts", "CONSTANT"),
             java.util.Map.entry("com.legend.edge.PureText", "DIALECT"),
             // the tests' render target, the edge's dialects with the corpus's two hooks (the edition program's step 9,
             // slice 2, 2026-11-26; named here when slice 2 was re-based onto this rule, step 9 of 2026-11-30)

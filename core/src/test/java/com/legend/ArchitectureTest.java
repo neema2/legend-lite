@@ -957,14 +957,17 @@ final class ArchitectureTest {
             // facet, stage B's B2b S5c -- a relation's toString and toCSV are lite's own texts, ProductRelationText, and
             // a TDS's csv was refused by name (lite's CSV since the ruling of 2026-11-25, S405); the edge's list text, PureListTexts, reads the same pureToString through
             // the representation's facade below)
-            // (C5 step A, 2026-11-17, the orchestrator's ruling: one facade, each member listed, no #* -- legend-pure's
-            // representation (toRepresentation, an assert's message) the edge's, edge.EdgePureOnlyTexts, built from the
-            // product parts of lowering.ReprParts (cat, pureToString, dateLiteralText), the style's date-time facet
-            // (DateTimeTexts#dateTimeText, Styled#dateTimes) and, for the list text, edge.PureListTexts: gone 2026-12-02,
-            // L4 of the one-edition program, census C08, C10 and C11 -- legend-pure's texts are the core's own
-            // lowering.PureTexts, which reads ReprParts inside the lowering, reached in legend-pure's and legend-engine's
-            // editions and refused by name in lite's at the type-checker; the two-form kinds deleted; a shrink of five
-            // entries)
+            // C5 step A (2026-11-17, the orchestrator's ruling: one facade, each member listed, no #*): legend-pure's
+            // representation (toRepresentation, an assert's message) was the edge's (edge.EdgePureOnlyTexts), built from
+            // the facade's product parts (lowering.ReprParts) and the style's date-time facet: those four entries
+            // (ReprParts#cat and #dateLiteralText, DateTimeTexts#dateTimeText, Styled#dateTimes) went 2026-12-02 with
+            // EdgePureOnlyTexts, L4 of the one-edition program, census C08 -- legend-pure's texts are the lowering's own,
+            // lowering.PureTexts, reached in legend-pure's and legend-engine's editions and refused by name in lite's at
+            // the type-checker; a shrink. The edge's list text, PureListTexts, still reads pureToString (B17 below)
+            // + edge.PureListTexts (2026-11-25, stage B's B2b S5c: its mixed list's elements printed by this same
+            // pureToString, which it read through lowering.RelationTexts until that facade was deleted)
+            "lowering.ReprParts#pureToString(com.legend.lowering.Styled, com.legend.compiler.element.type.Type, "
+                    + "com.legend.sql.SqlExpr)", "com.legend.edge.PureListTexts",
             // (lowering.ReprParts#heldAsInteger left 2026-11-24, B2a's end design audit: since B2a the product prints
             // every Float by one rule, so the integer-held question is the edge's alone, EdgePureOnlyTexts; a shrink)
             // (the styled string entry's parts, lowering.EnvelopeParts and RelationParts, asked by the edge's

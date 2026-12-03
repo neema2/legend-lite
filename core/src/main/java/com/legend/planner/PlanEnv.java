@@ -173,13 +173,14 @@ public record PlanEnv(ModelContext ctx, @Nullable String runtimeFqn,
                 new com.legend.sql.SqlExpr.StringLit(comment.after())));
     }
 
-    /** The style's lowering forms as the lowering's static helpers read them (a judge's lowering, which holds no
-     *  Lowerer; the Lowerer's own, {@link #configure}; B8, 2026-11-17). (Its text facets went with L4 of the one-edition
-     *  program, 2026-12-02: the texts only legend-pure writes, refused in lite's edition by the type-checker, census
-     *  C08; a DateTime's and a list's text, lite's on every door, C11 and C10.) */
+    /** The style's text forms as the lowering's static helpers read them (a judge's lowering, which holds no
+     *  Lowerer; the Lowerer's own, {@link #configure}; B8, 2026-11-17). (Its facet of the texts only legend-pure writes
+     *  went with L4 of the one-edition program, 2026-12-02: refused in lite's edition by the type-checker, census C08.) */
     public com.legend.lowering.Styled styled() {
         return new com.legend.lowering.Styled(
-                style.twoForm(com.legend.lowering.LoweringForms.class, com.legend.lowering.ProductLoweringForms.INSTANCE));
+                style.twoForm(com.legend.lowering.LoweringForms.class, com.legend.lowering.ProductLoweringForms.INSTANCE),
+                style.twoForm(com.legend.lowering.DateTimeTexts.class, com.legend.lowering.Styled.LITE_DATE_TIMES),
+                style.twoForm(com.legend.lowering.ListTexts.class, com.legend.lowering.ProductListTexts.INSTANCE));
     }
 
     /** P2: the database this environment's statements run on, as the runtime's connections declare it; null for none

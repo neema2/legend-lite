@@ -39,7 +39,7 @@ public final class OutsideAStoreQuery {
         if (fn.size() != 1) {
             throw new IllegalStateException("Pure's own " + pures + " is declared " + fn.size() + " times");
         }
-        return new TypedNativeCall(fn.get(0), call.args(), call.info(), call.pos(), false);
+        return new TypedNativeCall(fn.get(0), call.args(), call.info(), call.pos());
     }
 
     /** P6: legend-pure's {@code ...AsWritten} function for one of legend-engine's in-place comparisons -- the one it is

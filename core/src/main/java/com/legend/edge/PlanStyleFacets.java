@@ -33,15 +33,18 @@ public final class PlanStyleFacets {
 
     /** The TWO-FORM kinds ({@code PlanStyle.twoForm}, the orchestrator's ruling of 2026-11-17, census B9): each a value
      *  the product answers in its own canonical form and the edge in upstream's. A closed list, each kind added with its
-     *  family and its dated reason. (A DateTime's text in a message, census B9, 2026-11-17, {@code lowering.DateTimeTexts},
-     *  and a list's text, F's B8, {@code lowering.ListTexts}: gone 2026-12-02 with L4 of the one-edition program, census
-     *  C11 and C10, a shrink -- lite's text on every door in the middle of a computation, the edge's printers at the
-     *  end.) */
+     *  family and its dated reason: a DateTime's text in a message (census B9, 2026-11-17: {@code lowering.DateTimeTexts},
+     *  lite's DATETIME_TO_TEXT in the product; at the edge a literal's written text, as legend-pure prints it, and since
+     *  2026-11-26 lite's too for a computed value). (It and the list's text are census C11 and C10, still to become
+     *  functions of legend-pure's edition: the one-edition plan of record's item 8, a mid-calculation text faithful as
+     *  an edition row.) */
     // A4 of the compatibility program (stage A ratified by the user 2026-11-19; rule 4 of the rules of record: the host
     // judge is the only judge in compatibility): six kinds left the list with the database judge's compatibility arms
     // -- JsonGrammar's planning read, CrossKindNumbers, VerdictNumbers, RenderedTextRule, DateLiteralTexts,
     // GoldenNullWord
-    public static final List<Class<?>> TWO_FORMS = List.of(
+    public static final List<Class<?>> TWO_FORMS = List.of(com.legend.lowering.DateTimeTexts.class,
+            // a list's text (F's B8, 2026-11-17: TEXT_FORMS left the MIR): the product's JSON array, the edge's [a, b]
+            com.legend.lowering.ListTexts.class,
             // (RelationCounting, how a test counts a relation passed to assertSize/assertEmpty/assertNotEmpty, census
             // C1's of 2026-11-17, register S137: left 2026-11-24, B3 step 2 -- the planner refuses it, and upstream's
             // count is a body rewritten by the edge's test-body door before planning, compat.UpstreamTestBodies)

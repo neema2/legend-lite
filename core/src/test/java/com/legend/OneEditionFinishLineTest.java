@@ -113,11 +113,8 @@ class OneEditionFinishLineTest {
             // (compiler.spec.edition.PureOnlyTexts, item 22 (7)); legend-pure's and legend-engine's editions write them
             // through the core's lowering.PureTexts
             new Row("C08 legend-pure-only texts", "com.legend.lowering.PureOnlyTexts", Fate.EDITION_ROW, false),
-            // gone 2026-12-02, L4: a list's and a computed date-time's text in the middle of a computation are lite's on
-            // every door (the print rule's 5); a final print the presenter's; a date-time literal's written text
-            // legend-pure's representation, lowering.PureTexts
-            new Row("C10 a list's text in SQL", "com.legend.lowering.ListTexts", Fate.PRESENTER, false),
-            new Row("C11 a date-time literal's text in SQL", "com.legend.lowering.DateTimeTexts", Fate.PRESENTER, false),
+            live("C10 a list's text in SQL", "com.legend.lowering.ListTexts", Fate.PRESENTER),
+            live("C11 a date-time literal's text in SQL", "com.legend.lowering.DateTimeTexts", Fate.PRESENTER),
             live("C12 the lowering's forms, selected together", "com.legend.lowering.LoweringForms", Fate.DELETED),
             // gone 2026-12-02, L3: legend-engine's one-argument parseDecimal is a function of its own, the type-checker's
             // choice for the edition (the parseDecimal spike, F2 folded in by the user's word: faithful to legend-engine)
@@ -185,7 +182,7 @@ class OneEditionFinishLineTest {
                     Fate.DELETED, false));
 
     /** The rows still to leave, over the core's rows: measured 2026-12-02 (L1), 37 of 45. The finish line is 0. */
-    private static final int CORE_TO_GO = 23;   // 37 -> 33, L2 (2026-12-02): C44, C37, C12e, C12f; 33 -> 32, L3: C12a; 32 -> 28, L4: C16d, C17, C18, C19; 28 -> 23, L4: C02, C08, C10, C11, C12b
+    private static final int CORE_TO_GO = 25;   // 37 -> 33, L2 (2026-12-02): C44, C37, C12e, C12f; 33 -> 32, L3: C12a; 32 -> 28, L4: C16d, C17, C18, C19; 28 -> 25, L4: C02, C08, C12b
 
     /** The rows this measure holds. */
     protected List<Row> rows() {
@@ -225,9 +222,10 @@ class OneEditionFinishLineTest {
             // (PureCrossTypes moved to the edge 2026-12-02, L3: legend-pure's rule is the edition rows' provider's)
             Map.entry("com.legend.database.PlanStyle", Set.of("com.legend.database.PlanStyle (anonymous, 1)", "com.legend.edge.PureText (anonymous, 3)")),
             Map.entry("com.legend.exec.ProgramRunner$ProgramSink", Set.of("com.legend.exec.ProgramRunner$Through")),
-            // (com.legend.lowering.DateTimeTexts, ListTexts and PureOnlyTexts: deleted 2026-12-02, L4, census C08, C10
-            // and C11)
+            Map.entry("com.legend.lowering.DateTimeTexts", Set.of("com.legend.edge.EdgeDateTimeTexts", "com.legend.lowering.Styled (lambda, 1)")),
+            // (com.legend.lowering.PureOnlyTexts: deleted 2026-12-02, L4, census C08)
             // (com.legend.lowering.EditionTable: deleted 2026-12-02, L4, census C17)
+            Map.entry("com.legend.lowering.ListTexts", Set.of("com.legend.edge.PureListTexts", "com.legend.lowering.ProductListTexts")),
             Map.entry("com.legend.lowering.LoweringForms", Set.of("com.legend.edge.EdgeLoweringForms", "com.legend.lowering.ProductLoweringForms")),
             // (com.legend.lowering.WhereZones: deleted 2026-12-02, L2, census C12f)
             Map.entry("com.legend.planner.ActivityTexts", Set.of("com.legend.edge.PureText (lambda, 1)", "com.legend.planner.PlanAllocations (lambda, 1)")),

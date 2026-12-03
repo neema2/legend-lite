@@ -396,11 +396,6 @@ public final class DoorParity {
         public <F> F facet(Class<F> kind) {
             return base.facet(kind);
         }
-
-        @Override
-        public <F> F facet(Class<F> kind, java.util.function.Supplier<? extends RuntimeException> refusal) {
-            return base.facet(kind, refusal);
-        }
     }
 
     /** An edition: the door's ({@code base}), or where the product's edition is asked for ({@link #EDITION}) the

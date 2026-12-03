@@ -75,7 +75,7 @@ final class CastChecker {
             var own = t.model().findFunctionById(com.legend.model.FunctionId.of(
                     com.legend.builtin.Pure.CAST_AS_THE_DATABASE__ANY_MANY).qualified());
             return new com.legend.compiler.spec.typed.TypedNativeCall(own.get(0), java.util.List.of(a.args().get(0)), a.out(),
-                    af.pos(), false);
+                    af.pos());
         }
         return new TypedCast(a.args().get(0), ref.target(), a.out(), false);
     }

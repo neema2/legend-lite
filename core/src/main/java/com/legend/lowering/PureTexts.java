@@ -18,9 +18,8 @@ import com.legend.sql.SqlFn;
  * ({@code compiler.spec.edition.PureOnlyTexts}; the user's ruling of 2026-12-02, item 22 (7) of the one-edition plan of
  * record, "okay": "lite keeps refusing the legend-pure-only texts, at the type-checker"), legend-pure's and
  * legend-engine's write them. Until then a facet of the plan style, the edge's {@code EdgePureOnlyTexts} answering and
- * the product's style throwing the call's refusal at lowering ({@code TextRefusals}); moved unchanged but for a
- * DateTime's text, which is lite's on every door (census C11), a written DateTime under {@code %r} excepted -- its
- * representation as written, the format the function defines.
+ * the product's style throwing the call's refusal at lowering ({@code TextRefusals}); moved unchanged (a DateTime's
+ * text is still the style's two-form text, {@link Styled#dateTimes}, census C11).
  */
 final class PureTexts {
 
@@ -63,7 +62,7 @@ final class PureTexts {
                         || ty.type() == com.legend.sql.SqlType.Scalar.TIMESTAMPTZ)) {
             // a timestamp as every output of one writes it -- upstream's toRepresentation writes
             // '%2020-01-01T10:00:00+0000' (the engine runner, 2026-11-04, the assert bar); its digits lite's text
-            return ReprParts.cat(new SqlExpr.StringLit("%"), SqlExpr.Call.of(SqlFn.DATETIME_TO_TEXT, x));
+            return ReprParts.cat(new SqlExpr.StringLit("%"), styled.dateTimes().dateTimeText(x, null));
         }
         if (t == Type.Primitive.DATE || t == Type.Primitive.STRICT_DATE || t == Type.Primitive.DATE_TIME) {
             return ReprParts.cat(new SqlExpr.StringLit("%"), ReprParts.pureToString(styled, t, x));
@@ -83,7 +82,7 @@ final class PureTexts {
      *  quote with backslash-escapes. */
     static SqlExpr formatR(Styled styled, @com.legend.base.Nullable TypedSpec typed, SqlExpr e) {
         if (typed != null) {
-            SqlExpr dp = dateReprOf(typed, e);
+            SqlExpr dp = dateReprOf(styled, typed, e);
             if (dp != null) {
                 return ReprParts.cat(new SqlExpr.StringLit("%"), dp);
             }
@@ -100,13 +99,11 @@ final class PureTexts {
         return ReprParts.cat(new SqlExpr.StringLit("'"), escaped, new SqlExpr.StringLit("'"));
     }
 
-    /** A date's representation, or null when not a date: a written DateTime's as written with legend-pure's zone, the
-     *  format {@code %r} defines (the parser already shifted a zone-carrying literal to GMT); a computed DateTime's lite's
-     *  text; any other date literal's as written. */
-    private static @com.legend.base.Nullable SqlExpr dateReprOf(TypedSpec typed, SqlExpr e) {
+    /** A date's representation, or null when not a date: a DateTime's the style's text ({@link Styled#dateTimes}: a
+     *  literal's written text handed to it), any other date literal's as written. */
+    private static @com.legend.base.Nullable SqlExpr dateReprOf(Styled styled, TypedSpec typed, SqlExpr e) {
         if (typed.info().type() == Type.Primitive.DATE_TIME) {
-            return typed instanceof TypedCDate cd ? new SqlExpr.StringLit(cd.value().canonicalText() + "+0000")
-                    : SqlExpr.Call.of(SqlFn.DATETIME_TO_TEXT, e);
+            return styled.dateTimes().dateTimeText(e, typed instanceof TypedCDate cd ? cd.value().canonicalText() : null);
         }
         return ReprParts.dateLiteralText(typed);
     }

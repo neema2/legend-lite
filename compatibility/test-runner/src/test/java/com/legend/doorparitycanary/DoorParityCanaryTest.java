@@ -120,11 +120,6 @@ class DoorParityCanaryTest {
         public <F> F facet(Class<F> kind) {
             return PlanStyle.PRODUCT.facet(kind);
         }
-
-        @Override
-        public <F> F facet(Class<F> kind, java.util.function.Supplier<? extends RuntimeException> refusal) {
-            return PlanStyle.PRODUCT.facet(kind, refusal);
-        }
     }
 
     /** DuckDB, its VARCHAR spelled TEXT: a planted spelling of the door's own. */
