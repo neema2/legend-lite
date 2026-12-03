@@ -359,11 +359,10 @@ public final class ReplayReferee implements com.legend.compat.SqlReplayReferee {
             java.util.function.Function<String, java.util.Map<String, String>> graphEnumProp,
             com.legend.compat.SqlReplayReferee.ReplayFacts facts)
             throws SQLException {
-        return com.legend.testbackend.TestBackends.of(session) == com.legend.testbackend.RefereeBackend.instance()
-                ? verifyOnSession(session, goldenSql, ours, enumDecode, enumColumns,
-                        graphEnumProp, facts)
-                : verify(seeds, extraSeeds, goldenSql, ours, enumDecode, enumColumns,
-                        graphEnumProp, facts);
+        // SPIKE D3 (2026-12-03, throwaway): the golden never runs on the run's own session -- the H2 lane replays it
+        // on the referee's copy (the mirror, the ledger replayed), as the DuckDB lane does; verifyOnSession unused
+        return verify(seeds, extraSeeds, goldenSql, ours, enumDecode, enumColumns,
+                graphEnumProp, facts);
     }
 
     /**
