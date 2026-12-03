@@ -3083,6 +3083,17 @@ public final class StoreResolver {
     /** Milestoned property functions: each head's temporal arguments,
      * chain-keyed (conflicting dates for one chain are loud — the date
      * split renamed genuine two-date heads before this runs). */
+    /** {@code predicate}, a query's own filter on {@code cs} with the class's bindings substituted in, placed outside
+     *  any store query where the statement places it there ({@link StampedCode#filters}): on a class a model-to-model
+     *  mapping made, under a graph fetch with no chain to a store (the one-edition plan of record's item 34,
+     *  2026-12-03). Placed after the substitution, so that the reads the earlier passes keyed by the filter's own nodes
+     *  are found; the mapping's transforms it brought in are placed alike already. */
+    private TypedLambda placedFilter(ClassSource cs, TypedLambda predicate) {
+        return outside.filters() && sources.madeByModelToModel(cs.classFqn())
+                ? (TypedLambda) com.legend.compiler.spec.edition.OutsideAStoreQuery.all(predicate, ctx)
+                : predicate;
+    }
+
     private Map<String, TemporalFrame.TemporalSpec> collectChainSpecs(
             List<TypedSpec> ops, TypedSpec top,
             @com.legend.base.Nullable List<TypedGraphTree> tree) {
@@ -3298,11 +3309,11 @@ public final class StoreResolver {
         final Context closedCtx = context;   // a self-contained from() in a predicate resolves first (72b)
         for (int i = ops.size() - 1; i >= 0; i--) {
             pipeline = switch (ops.get(i)) {
-                case TypedFilter f -> f.rebuilt(pipeline,
+                case TypedFilter f -> f.rebuilt(pipeline, placedFilter(cs,
                         substitution(cs, m, assocs, assocEnds, existsSubs, aggReads, inQueryReads, true, fresh, f.predicate(), context)
                                 .rewriteLambda((TypedLambda) SubQueryLift.resolveClosed(
                                         f.predicate(), new java.util.LinkedHashSet<>(),
-                                        r -> resolveNested(r, closedCtx))),
+                                        r -> resolveNested(r, closedCtx)))),
                         pipeline.info());
                 // a positional op (first/take/drop/slice) over an ORDERED
                 // metamodel collection follows the store's declaration

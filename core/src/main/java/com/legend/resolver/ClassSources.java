@@ -200,6 +200,11 @@ public final class ClassSources {
         return stacks.leavesOf(cs);
     }
 
+    /** Whether this resolution made {@code classFqn} through a model-to-model mapping. */
+    boolean madeByModelToModel(String classFqn) {
+        return composedClasses.contains(classFqn);
+    }
+
     /** The compiled body of a SYNTHESIZED function (unique FQN — derived
      * property bodies for graph-leaf inlining, task #78). Where this resolution stamps a model-to-model mapping's
      * transforms and has made a class through one, the body is stamped too: a graph fetch over such a mapping reads

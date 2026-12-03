@@ -289,6 +289,23 @@ class EngineTablePlacementTest {
         assertEquals(asWritten(MODELLED, query, "t::JsonRT"), engines(MODELLED, query, "t::JsonRT"));
     }
 
+    /** A graph fetch over a model-to-model mapping with no chain to a store: legend-engine runs the query's own filter on
+     *  the class the mapping makes in its own Java, beside the mapping's transforms (its in-memory root node's filter,
+     *  {@code modelToModel.pure:305-306, 346}, generated as Java by {@code graphFetchInMemory.pure:253}). Over a chain
+     *  it pushes the filter into the source's query ("On chain connections, the filter gets pushed to the target",
+     *  {@code modelToModel.pure:306}), where the database answers it. The one-edition plan of record's item 34, the
+     *  user's ruling of 2026-12-03 ("Okay agree with all"): a test first, then the planner's placement rule. */
+    @Test
+    void anUnchainedGraphFetchsOwnFilterKeepsLegendPuresMeaning() {
+        String filter = "|t::Out.all()->filter(o|$o.short->indexOf('b') == 1)->graphFetch(#{t::Out{short}}#)"
+                + "->serialize(#{t::Out{short}}#)";
+        String unchained = filter + "->from(t::M2, t::JsonRT)";
+        assertEquals(asWritten(MODELLED, unchained, "t::JsonRT"), engines(MODELLED, unchained, "t::JsonRT"));
+        // over a chain to the store, the filter is the store query's: the database's position, a row
+        String chained = filter + "->meta::pure::mapping::withChainedMappings([t::M])->from(t::M2, t::RT)";
+        assertNotEquals(asWritten(chained), engines(chained));
+    }
+
     // ---- both in one query ------------------------------------------------------------------------------------------
 
     /** A host-side let beside a store-bound call, and one function called on both sides: each call by where it is. */
