@@ -90,9 +90,17 @@ collect any local context, research, homework, work and write up that is only av
   521; the funnel registers), `SystemOneEditionFinishLineTest.everyHookImplementationIsPinned`, `HookLambdasTest` (2),
   `EdgeOnlyMembersTest`, `CoreContractLedgerTest` (count 9: 1365 -> 1366). Read each with the snippet in section 6.
 
+**Since this page was first written** (commits after `62dab2395` on the scratch branch): `OneSeamLedgerTest` is built
+and pinned at its first reading, **33 hooks and 297 call sites (target 4 and 4)**, with its bite tests; the round's
+failures above are fixed in the code (the census re-pins with dated reasons, `TypedSpecChildrenTest`'s dummy,
+`EngineProjectAudienceTest`, the plan handle's tolerance moved into the harness's step so the product's refusal stays a
+plain `NotImplementedException`, the parity test's `productText` read off a failing assert -- its earlier rewrite was
+the real cause of the "DB2 row" failures -- and every guard's pin for the product's objects, each dated and marked
+INTERIM). What is left: one focused round green, then steps 3-4 below.
+
 **The order to land it:**
 1. Build `OneSeamLedgerTest` first (the one-seam goal's guard; compatibility's system guards), its bite tests, pinned
-   at the measured numbers. Every later report leads with its two numbers.
+   at the measured numbers. Every later report leads with its two numbers. (Done.)
 2. Fix the round's failures above; one focused round (section 6) green.
 3. An independent audit of batch A, given the one-seam goal and the diff, never the author's conclusion.
 4. Squash the scratch commits into clean commits on `claude/one-edition-l4-z7trsb`; push; with the user's go, merge

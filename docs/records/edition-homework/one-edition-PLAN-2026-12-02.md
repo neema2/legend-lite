@@ -62,7 +62,16 @@ flag and call site are `AGENTS.md`'s). It replaces the looser targets of section
 section 1's "the harness's hooks behind its one setting" is NOT a finish line -- a harness hook called from inside the
 test planner or the test runner is a call site that must go.
 
-### The gap, 2026-12-03 (a grep count of `claude/c07-wip-z7trsb`; `OneSeamLedgerTest` replaces it with exact numbers)
+### The gap, 2026-12-03
+
+**Measured by `OneSeamLedgerTest` (its first reading, batch A, one level of static wrappers followed): 33 hooks, 297
+call sites. Target: 4 and 4.** Its pins (`HOOK_CALL_SITES`, `WHAT_AM_I`) list every hook with its count and the 21
+"what am I" methods; they only go down. The largest: `SqlDialect` 110 and `AnsiSqlRenderer` 10 (hooks only because the
+harness subclasses two dialects, `compat.HarnessText`: C04 ends that), `EditionRows` 26 (the edition seam: its target is
+one reader class), `PlanStyle` 17, `EngineTestText` 15, `EdgeHearing` 13, `CrossTypeRule` 10, `AssertListener` 10,
+`Edge` 9, `TextCollector` 9, `UpstreamPlans` 7, `AfterInlining` 6. The guard's limits, said in its javadoc: a hook held
+as a `java.util.function` value is not counted, nor a call through a method reference, and a wrapper is followed one
+level and only when static. The table below was the grep estimate of the same day, kept for the work it lists.
 
 | Hook in the middle (not a seam above) | What it is for | Call sites | Where it goes |
 |---|---|---|---|
