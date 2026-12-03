@@ -70,7 +70,7 @@ class HookLambdasTest {
             Map.entry("com.legend.planner.PlanAllocations#registerActivityRows("
                     + "com.legend.compiler.spec.typed.TypedNativeCall, com.legend.compiler.spec.typed.TypedSpec,"
                     + " java.util.List, com.legend.compiler.spec.SpecCompiler, java.lang.String, java.lang.String,"
-                    + " com.legend.planner.PlanEnv)", Set.of("com.legend.planner.RoutedQueries", "(twoForm reaches 1)")),
+                    + " com.legend.planner.PlanEnv)", Set.of("com.legend.planner.RoutedQueries", "(twoForm reaches 1)")));
             // the database judge's six callers of legend-pure's comparison rules -- a JSON golden's grammar (S144), two
             // number kinds (S127), the rendered golden's null word, the rendered-text rule, a date literal's text, two
             // numbers' equality -- went with their kinds (A4 of the compatibility program, stage A ratified by the user
@@ -87,12 +87,11 @@ class HookLambdasTest {
             // E-Java's train-17 item 2, VALUES half, b70d85ab9, 2026-11-18: gone 2026-11-30 with the kind, part B's B8b,
             // which prints legend-engine's json-builder envelope at the edge; a shrink)
             // (TestDoor#planned: the plan's words, VerdictWords' name, went 2026-11-21, item 3's S3)
-            // the test planner: a test-data timestamp's text (L9); (TestPlanner#lifted, a relation counted by an assert,
-            // S137: no style asked since 2026-11-24, B3 step 2 -- upstream's count is the edge's test-body door's, a body
-            // rewritten before planning, compat.UpstreamTestBodies; a guard moving down)
-            Map.entry("com.legend.testplan.TestPlanner#plan(com.legend.TypedQuery, java.lang.String,"
-                    + " com.legend.testplan.PlanningOptions)", Set.of("com.legend.testdatagen.TestDataPlanner$Printing",
-                    "(twoForm reaches 1)")));
+            // (TestPlanner#plan, a test-data timestamp's text (L9): no style asked since 2026-12-03, the one-edition
+            // program's L7, census C13 (i) -- the generator's timestamp cut is a fact of its code's edition; a shrink.
+            // TestPlanner#lifted, a relation counted by an assert, S137: no style asked since 2026-11-24, B3 step 2 --
+            // upstream's count is the edge's test-body door's, a body rewritten before planning,
+            // compat.UpstreamTestBodies; a guard moving down)
 
     /** Product or host class -> the hook types it implements or extends as a class (the ruled hooks', the facet kinds'
      *  and the styles' implementers are HookRulingTest's and PlanStyleSurfaceTest's too; the two-form kinds' product
@@ -115,7 +114,9 @@ class HookLambdasTest {
             // the edition's product form, no row and no stamp (the edition program's step 2, 2026-11-25; the planner's
             // LiteEdition since 2026-11-26, with the kind)
             Map.entry("com.legend.planner.LiteEdition", Set.of("com.legend.planner.Edition")),
-            Map.entry("com.legend.testdatagen.LitePrinting", Set.of("com.legend.testdatagen.TestDataPlanner$Printing")),
+            // (testdatagen.LitePrinting -> TestDataPlanner$Printing: no hook type's implementer since 2026-12-03, the
+            // one-edition program's L7, census C13 (i) -- Printing is no style's two-form kind, the generator's timestamp
+            // cut a fact of its code's edition; the interface stays for the pure/v1 route's layout, C13 (ii); a shrink)
             // the failure words' product form (C1 item 4, 3120418b2a, train 8; measured 2026-11-18); census J29 (train 14's
             // 21a9734475) renamed it LiteVerdictWords, of the VerdictWords kind (re-measured 2026-11-18 on 1931d419b1)
             // (LiteVerdictWords: VerdictWords left the two-form kinds 2026-11-21, item 3's S3)

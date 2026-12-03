@@ -109,8 +109,13 @@ class CoreContractLedgerTest {
      *  1,362 -> 1,360 (2026-12-03, the one-edition program's L7, census C35's needsAPlan; a shrink): ResultSink
      *  #needsAPlan and Output$Rows#sink (-2), which the test runner read to refuse a receiver that writes only a planned
      *  answer -- deleted, no test body's run makes legend-engine's answer
-     *  (SystemArchitectureTest.noTestBodyRunMakesLegendEnginesAnswer). */
-    static final int CONTRACT_MEMBERS = 1360;
+     *  (SystemArchitectureTest.noTestBodyRunMakesLegendEnginesAnswer).
+     *  1,360 -> 1,361 (2026-12-03, the one-edition program's L7, census C13 (i); a rise moved on the user's word of
+     *  2026-12-02, "Contract is okay to bump up", and of 2026-12-03, "4 (i) okay"): TypedTestDataGen
+     *  #timestampsToTheSecond and LitePrinting#of(boolean) (+2), which testplan.GeneratedTestData reads where the
+     *  generator's timestamp cut is a fact of its code's edition; UpstreamPlans#testDataTimestampText (-1), deleted with
+     *  the style's form of it. */
+    static final int CONTRACT_MEMBERS = 1361;
 
     /** Count 5's public face: the core's test-only units the test runner and compatibility call directly. Measured
      *  2026-11-30, as above: 240 (of 442 test-only units in all: the count 5 research's 769, less the collector's and
@@ -130,8 +135,11 @@ class CoreContractLedgerTest {
      *  241 -> 242 (2026-12-03, the one-edition program's L4; the same word): FramePlanner#chain(TypedNativeCall, List,
      *  SpecCompiler, PlanEnv), the test body's frame chain, called by testplan.BodyDriver and TestKinds alone since
      *  the product's frames ask chain(..., testBody) with the program's kind (the L3 audit's SF1: a product program's
-     *  and a query's lets are placed by the query rule). Already a member of count 9; now test-only. */
-    static final int TEST_ONLY_DOORS = 242;
+     *  and a query's lets are placed by the query rule). Already a member of count 9; now test-only.
+     *  242 -> 244 (2026-12-03, the one-edition program's L7, census C13 (i); the same word): TypedTestDataGen
+     *  #timestampsToTheSecond and LitePrinting#of(boolean), count 9's new members above, read by testplan.GeneratedTestData
+     *  alone. */
+    static final int TEST_ONLY_DOORS = 244;
 
     static final Set<String> MACHINERY_PACKAGES = Set.of("com.legend.testplan", "com.legend.testexec",
             "com.legend.testexecutionplan", "com.legend.test", "com.legend.testdoor", "com.legend.probe");

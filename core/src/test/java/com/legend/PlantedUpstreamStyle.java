@@ -19,10 +19,6 @@ final class PlantedUpstreamStyle implements PlanStyle {
         throw new UnsupportedOperationException("planted");
     }
 
-    @Override
-    public @com.legend.base.Nullable TraceCell traceCell() {
-        throw new UnsupportedOperationException("planted");
-    }
 
     @Override
     public <F> F twoForm(Class<F> kind, F productForm) {

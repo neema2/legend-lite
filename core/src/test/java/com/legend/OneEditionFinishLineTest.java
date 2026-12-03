@@ -106,7 +106,9 @@ class OneEditionFinishLineTest {
                     false),
             live("C04 raw SQL's translation in the harness's dialects", "com.legend.sql.dialect.SqlDialect#raw",
                     Fate.DOOR_INPUT),
-            live("C05 the trace cell's text", "com.legend.database.PlanStyle#traceCell", Fate.PRESENTER),
+            // gone 2026-12-03, L7 (the user: "7 okay", an edition row): an activity's comment in legend-engine's words is
+            // its edition's, written by the type-checker around the read (compiler.spec.edition.TraceComments)
+            new Row("C05 the trace cell's text", "com.legend.database.PlanStyle#traceCell", Fate.DELETED, false),
             live("C06 a graph fetch's key text", "com.legend.database.PlanStyle#graphKeyDate", Fate.PRESENTER),
             // C07 in its census's two halves (the review of L1): the admission is the query doors' input, the values the
             // test door's presenter; one anchor, the facet kind both go through
@@ -209,7 +211,7 @@ class OneEditionFinishLineTest {
                     Fate.DELETED, false));
 
     /** The rows still to leave, over the core's rows: measured 2026-12-02 (L1), 37 of 45. The finish line is 0. */
-    private static final int CORE_TO_GO = 16;   // item 22 (3) of the plan of record, each a deletion: 37 -> 33, L2 (2026-12-02): C44, C37, C12e, C12f; 33 -> 32, L3: C12a; 32 -> 28, L4: C16d, C17, C18, C19; 28 -> 25, L4: C02, C08, C12b; 25 -> 23, L4 (2026-12-03): C16c, C25, the flags settled by the planner; 23 -> 22, L6 (2026-12-03): C03, H2's settings a list, its connection's data; 22 -> 21, L5 (2026-12-03): C16b, legend-engine's PCT door writes the store query; 21 -> 20, L7 (2026-12-03): C38, a door words a model's compile errors; 20 -> 19, L7: C39, a mount words a store's refusal; 19 -> 18, L7: C35's needsAPlan, no test body's run makes legend-engine's answer; 18 -> 17, L7: C34, legend-pure's cell text a receiver at the edge; 17 -> 16, L7 (2026-12-03, the user's "yes the sql lite ran!"): C14, every door's activity reports lite's SQL
+    private static final int CORE_TO_GO = 15;   // item 22 (3) of the plan of record, each a deletion: 37 -> 33, L2 (2026-12-02): C44, C37, C12e, C12f; 33 -> 32, L3: C12a; 32 -> 28, L4: C16d, C17, C18, C19; 28 -> 25, L4: C02, C08, C12b; 25 -> 23, L4 (2026-12-03): C16c, C25, the flags settled by the planner; 23 -> 22, L6 (2026-12-03): C03, H2's settings a list, its connection's data; 22 -> 21, L5 (2026-12-03): C16b, legend-engine's PCT door writes the store query; 21 -> 20, L7 (2026-12-03): C38, a door words a model's compile errors; 20 -> 19, L7: C39, a mount words a store's refusal; 19 -> 18, L7: C35's needsAPlan, no test body's run makes legend-engine's answer; 18 -> 17, L7: C34, legend-pure's cell text a receiver at the edge; 17 -> 16, L7 (2026-12-03, the user's "yes the sql lite ran!"): C14, every door's activity reports lite's SQL; 16 -> 15, L7 (2026-12-03, the user's "7 okay"): C05, the trace comment an edition row
 
     /** The rows this measure holds. */
     protected List<Row> rows() {
@@ -261,9 +263,11 @@ class OneEditionFinishLineTest {
             Map.entry("com.legend.planner.RoutedQueries", Set.of("com.legend.edge.PureText (lambda, 1)", "com.legend.planner.PlanAllocations (lambda, 1)")),
             Map.entry("com.legend.planner.UpstreamPlans", Set.of("com.legend.edge.EnginePlans (anonymous, 1)")),
             // (com.legend.result.CellText$Forms: deleted 2026-12-03, L7, census C34)
-            Map.entry("com.legend.server.MountProvider", Set.of("com.legend.edge.EngineMount")),
+            Map.entry("com.legend.server.MountProvider", Set.of("com.legend.edge.EngineMount")));
             // (com.legend.sql.dialect.DatabaseSettingsForm: deleted 2026-12-03, L6, census C03: H2's settings a list)
-            Map.entry("com.legend.testdatagen.TestDataPlanner$Printing", Set.of("com.legend.edge.TestDataRoutes$RouteForm", "com.legend.testdatagen.LitePrinting")));
+            // (com.legend.testdatagen.TestDataPlanner$Printing: no longer a style's two-form kind 2026-12-03, L7's C13 (i),
+            // the generator's timestamp cut its code's edition's; the interface stays for the pure/v1 route's layout,
+            // C13 (ii), its census row live)
 
     /** The hooks and their pinned implementations. */
     protected Map<String, Set<String>> hooks() {

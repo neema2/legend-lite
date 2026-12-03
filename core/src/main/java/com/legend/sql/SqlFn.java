@@ -240,8 +240,8 @@ public enum SqlFn {
     // 2026-12-02: lowering.PureTexts now)
     // (a value's text in two forms: gone 2026-11-17, the separation census's B8 -- a list's text is the
     // plan style's two-form kind lowering.ListTexts: the product's JSON array, the edge's legend-pure [a, b])
-    // (an execution's trace text: gone 2026-11-17, the separation census's B8 (ii) -- the plan style's
-    // traceText, the product's the id, the edge's legend-engine's comment, written at lowering)
+    // (an execution's trace text: gone 2026-11-17, the separation census's B8 (ii) -- the plan style's trace text
+    // then, written at lowering; since 2026-12-03, C05, legend-engine's edition's words, written by the type-checker)
     // Variant navigation: logical JSON access; text-extraction idioms are rendering
     VARIANT_ELEMENTS, VARIANT_GET, JSON_TYPE,
     /** json_array_length(doc): the element count of a JSON array (the size of a serialized class collection — database-mode assertSize). */

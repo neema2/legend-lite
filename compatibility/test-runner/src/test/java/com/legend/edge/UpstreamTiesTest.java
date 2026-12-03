@@ -645,10 +645,6 @@ class UpstreamTiesTest {
                 return base.dialect(type);
             }
 
-            @Override
-            public TraceCell traceCell() {
-                return base.traceCell();
-            }
 
             @Override
             public <F> F twoForm(Class<F> kind, F productForm) {

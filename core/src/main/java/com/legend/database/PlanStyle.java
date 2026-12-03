@@ -23,20 +23,14 @@ public interface PlanStyle {
      *  {@link Databases#dialect} refuses it. */
     SqlDialect dialect(DatabaseType type);
 
-    /** AN EXECUTION'S TRACE TEXT in a TDS cell, around the execution's id bound when the plan runs (the separation
-     *  census's B8 (ii), 2026-11-17; D1.4, 2026-11-15): the product's is the id itself (null: nothing around it); the
-     *  compatibility edge's is legend-engine's trace comment around it. A two-form hook (the orchestrator's ruling of
-     *  2026-11-17): the product answers its own lite form, the edge's override alone holds the upstream form. */
-    @com.legend.base.Nullable
-    TraceCell traceCell();
+    // (traceCell, an execution's trace text in a TDS cell: gone 2026-12-03, C05 of the one-edition program -- an
+    // activity's comment read in legend-engine's edition is its words joined around the id by the type-checker,
+    // compiler.spec.edition.TraceComments)
 
     // (plainRaises, B7's set of the raises a plan writes plain: gone 2026-11-17, the audit's K5 -- the two-form kind
     // lowering.LoweringForms, asked by twoForm: the product's writes every check, the edge's pure/v1 form legend-engine's
     // census class A plain, docs/records/pure-v1-engine-census-2026-11-17.md)
 
-    /** The text written before and after an execution's id in a trace cell. */
-    record TraceCell(String before, String after) {
-    }
 
     /** A TWO-FORM HOOK's form (the orchestrator's ruling of 2026-11-17, census B9; F's design): a value with a
      *  PRODUCT form, lite's one canonical form ({@code productForm}, the caller's, passed explicitly every time: no
@@ -96,10 +90,6 @@ public interface PlanStyle {
 
 
 
-        @Override
-        public @com.legend.base.Nullable TraceCell traceCell() {
-            return null;
-        }
 
         /** The product's form, the caller's own: lite's canonical form, no upstream knowledge. */
         @Override

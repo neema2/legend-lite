@@ -49,7 +49,6 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             Map.entry("compat.HarnessText -> database.PlanStyle.facet", 1),
             Map.entry("compat.HarnessText -> database.PlanStyle.graphKeyDate", 1),
             Map.entry("compat.HarnessText -> database.PlanStyle.graphKeyString", 1),
-            Map.entry("compat.HarnessText -> database.PlanStyle.traceCell", 1),
             Map.entry("compat.HarnessText -> database.PlanStyle.twoForm", 1),
             // L1 (2026-12-02, the one-edition finish line): the test runner's and compatibility's reads of the census's
             // harness mechanisms -- the test audience (C30), the run hook and its hearing (C28), the ledger recorder

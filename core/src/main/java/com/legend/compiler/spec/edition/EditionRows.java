@@ -41,6 +41,20 @@ public interface EditionRows {
      *  full. A fact the type-checker writes on the generator's node ({@code TypedTestDataGen#timestampsToTheSecond}). */
     boolean generatedTimestampsToTheSecond();
 
+    /** The words around an execution's id in an activity's comment in this edition, or null for none: the comment
+     *  legend-engine writes ({@code -- "executionTraceID" : "<id>"}; C05 of the one-edition census, 2026-12-03). The
+     *  type-checker writes them around a read of the comment, an ordinary string join the database computes
+     *  ({@code TraceComments}); until then the plan style's trace cell, written at lowering. */
+    @Nullable TraceWords traceWords();
+
+    /** The text before and after an execution's id in an activity's comment. */
+    record TraceWords(String before, String after) {
+        public TraceWords {
+            java.util.Objects.requireNonNull(before, "before");
+            java.util.Objects.requireNonNull(after, "after");
+        }
+    }
+
     /** For a function that means "as the database" and whose answer depends on the database: where. */
     Map<FunctionId, DatabaseRow> databaseRows();
 

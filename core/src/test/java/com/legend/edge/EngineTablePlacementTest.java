@@ -105,10 +105,6 @@ class EngineTablePlacementTest {
             return PureText.PURE_V1.dialect(type);
         }
 
-        @Override
-        public TraceCell traceCell() {
-            return PureText.PURE_V1.traceCell();
-        }
 
         @Override
         public <F> F twoForm(Class<F> kind, F productForm) {

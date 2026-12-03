@@ -115,10 +115,6 @@ class EngineSubstitutesTest {
             return com.legend.database.PlanStyle.PRODUCT.dialect(type);
         }
 
-        @Override
-        public TraceCell traceCell() {
-            return com.legend.database.PlanStyle.PRODUCT.traceCell();
-        }
 
         @Override
         public <F> F twoForm(Class<F> kind, F productForm) {

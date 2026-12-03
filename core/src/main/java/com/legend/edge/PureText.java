@@ -182,12 +182,6 @@ public final class PureText {
             return "'" + value + "'";
         }
 
-        /** legend-engine's trace comment around the execution's id (its executor's, RelationalExecutor.java:332; D1.4,
-         *  2026-11-15; from the edge's spelling pass to the style, B8 (ii), 2026-11-17). */
-        @Override
-        public TraceCell traceCell() {
-            return new TraceCell("-- \"executionTraceID\" : \"", "\"");
-        }
 
     };
 
@@ -206,10 +200,6 @@ public final class PureText {
             return UPSTREAM.dialect(type);
         }
 
-        @Override
-        public @com.legend.base.Nullable TraceCell traceCell() {
-            return UPSTREAM.traceCell();
-        }
 
         @Override
         public String graphKeyDate(String written) {
@@ -285,10 +275,6 @@ public final class PureText {
                 return base.dialect(type);
             }
 
-            @Override
-            public @com.legend.base.Nullable TraceCell traceCell() {
-                return base.traceCell();
-            }
 
             @Override
             public String graphKeyDate(String written) {

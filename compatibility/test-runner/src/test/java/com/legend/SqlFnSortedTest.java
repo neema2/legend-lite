@@ -477,10 +477,14 @@ class SqlFnSortedTest {
             // (RTRIM: both sides' no more, 2026-11-26, a shrink -- edge.PureDateTimePrint, the edge's one class that
             // wrote it (the trailing zeros of a DateTime's fraction, legend-pure's print composed in SQL), is deleted:
             // the edition program's step 8, the user's ruling of that day, "go with lite in the middle")
+            // (+ testdatagen.LitePrinting, 2026-12-03, the one-edition program's L7, census C13 (i), the user's "4 (i)
+            // okay": the test-data generator's timestamp to the second, written by legend-engine's and legend-pure's
+            // code, a fact of its edition -- the edge's EnginePlans wrote it until then)
             Map.entry("STRFTIME", Set.of(
                     "com.legend.lowering.DateCtorRule", "com.legend.lowering.DateShifts", "com.legend.lowering.Fold",
                     "com.legend.lowering.LiteralSpelling", "com.legend.lowering.Scalars",
-                    "com.legend.sql.dialect.DateTimeCanonText", "com.legend.sql.dialect.DateTimeText"))
+                    "com.legend.sql.dialect.DateTimeCanonText", "com.legend.sql.dialect.DateTimeText",
+                    "com.legend.testdatagen.LitePrinting"))
             // (STRPOS: both sides' no more, 2026-11-25, a shrink -- edge.RelationTextLowering, which wrote it,
             // went with stage B's B2b S5c (a TDS's csv refused by name in the product until the user's ruling of 2026-11-25, S405, a last step's printed by the doors' Java
             // printer); the product's writers keep theirs)

@@ -229,18 +229,8 @@ public final class Lowerer {
     // a TDS's csv lite's CSV as toCSV(t) writes it since the user's ruling of 2026-11-25 (S405), legend-engine's text
     // of a last step the doors' Java printer's)
 
-    /** An execution's trace text in a TDS cell (the separation census's B8 (ii), 2026-11-17): the plan style's
-     *  {@code traceText}, the id in the product's. A Lowerer no planner handed a style refuses one by name. */
-    private java.util.function.Function<SqlExpr, SqlExpr> traceText = id -> {
-        throw new IllegalStateException("an execution's trace text in a TDS cell: a Lowerer no planner handed a plan"
-                + " style (PlanEnv.configure) has none");
-    };
-
-    /** The plan style's trace text ({@code style.traceText}). */
-    public Lowerer withTraceText(java.util.function.Function<SqlExpr, SqlExpr> style) {
-        this.traceText = style;
-        return this;
-    }
+    // (traceText, an execution's trace text in a TDS cell: gone 2026-12-03, C05 of the one-edition program -- the
+    // cell is the id, and legend-engine's edition writes its words around a read of the comment, TraceComments)
 
     /** The plan style's lowering forms (the separation census's B8 and B7, 2026-11-17). (The door's edition's table
      *  went with L4 of the one-edition program, 2026-12-02: each of its rows, and each check its audience does not
@@ -3182,9 +3172,9 @@ public final class Lowerer {
                         throw new IllegalStateException("a TDS cell is the plan parameter '" + parameter + "', which"
                                 + " the statement's lowering does not bind (bindPlanParam)");
                     }
-                    // an execution's trace text: the id in the product, legend-engine's comment at the edge (D1.4;
-                    // the plan style's two-form hook since B8 (ii), 2026-11-17)
-                    cells.add(traceText.apply(bound));
+                    // an execution's id (legend-engine's words around a read of it are its edition's, the type-checker's:
+                    // C05, 2026-12-03; the plan style's trace cell until then)
+                    cells.add(bound);
                     continue;
                 }
                 cells.add(Scalars.tdsCell(row.get(i), schema.columns().get(i).type()));

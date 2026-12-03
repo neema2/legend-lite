@@ -115,6 +115,16 @@ public final class EngineEditionRows implements EditionRows {
         return true;
     }
 
+    /** legend-engine's trace comment around the execution's id (its executor's, RelationalExecutor.java:332; D1.4,
+     *  2026-11-15): an activity's comment read in this edition's code (C05, L7, 2026-12-03; the plan style's trace
+     *  cell, written at lowering, until then). */
+    @Override
+    public TraceWords traceWords() {
+        return TRACE_WORDS;
+    }
+
+    static final TraceWords TRACE_WORDS = new TraceWords("-- \"executionTraceID\" : \"", "\"");
+
     private static final Map<FunctionId, DatabaseRow> DATABASES = databases();
 
     private static Map<FunctionId, DatabaseRow> databases() {

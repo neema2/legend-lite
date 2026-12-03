@@ -68,10 +68,6 @@ class EdgeSpellingHookTest {
             return type == DatabaseType.DuckDB ? new Lower() : Databases.dialect(type);
         }
 
-        @Override
-        public @com.legend.base.Nullable TraceCell traceCell() {
-            return PlanStyle.PRODUCT.traceCell();
-        }
 
         @Override
         public <F> F twoForm(Class<F> kind, F productForm) {

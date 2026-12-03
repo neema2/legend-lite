@@ -159,7 +159,6 @@ class EditionReadsLedgerTest {
             Map.entry("edge.PureText -> database.PlanStyle.facet", 2),
             Map.entry("edge.PureText -> database.PlanStyle.graphKeyDate", 2),
             Map.entry("edge.PureText -> database.PlanStyle.graphKeyString", 2),
-            Map.entry("edge.PureText -> database.PlanStyle.traceCell", 2),
             Map.entry("edge.PureText -> database.PlanStyle.twoForm", 2),
             Map.entry("edge.PureText -> edge.EdgeDateTimeTexts.INSTANCE", 1),
             Map.entry("edge.PureText -> edge.EdgeLoweringForms.INSTANCE", 1),
@@ -167,12 +166,9 @@ class EditionReadsLedgerTest {
             // (edge.PureText -> edge.EngineEdition.PCT, 1: gone 2026-12-03, L5, census C16b -- the PCT style deleted)
             Map.entry("edge.PureText -> edge.PureEdition.DOOR", 1),
             Map.entry("edge.PureText -> edge.PureListTexts.INSTANCE", 1),
-            Map.entry("edge.TestDataRoutes -> testdatagen.LitePrinting.INSTANCE", 1),
-            Map.entry("edge.TestDataRoutes -> testdatagen.TestDataPlanner$Printing.checkTree", 1),
-            Map.entry("edge.TestDataRoutes -> testdatagen.TestDataPlanner$Printing.headerName", 1),
-            Map.entry("edge.TestDataRoutes -> testdatagen.TestDataPlanner$Printing.headerOrder", 1),
-            Map.entry("edge.TestDataRoutes -> testdatagen.TestDataPlanner$Printing.tableOrder", 1),
-            Map.entry("edge.TestDataRoutes -> testdatagen.TestDataPlanner$Printing.unidentified", 1),
+            // (edge.TestDataRoutes -> testdatagen.LitePrinting.INSTANCE and the five TestDataPlanner$Printing members, 1
+            // each: gone 2026-12-03, the one-edition program's L7, census C13 (i) -- the routes' printing is the
+            // generator's own, LitePrinting, its timestamps a fact of the code's edition on the generator's node)
             // the planner
             Map.entry("planner.BodyPlanner -> database.PlanStyle.facet", 2),
             Map.entry("planner.BodyPlanner -> database.PlanStyle.graphKeyDate", 1),
@@ -196,7 +192,6 @@ class EditionReadsLedgerTest {
             Map.entry("planner.PlanAllocations -> planner.RoutedQueries.routingActivity", 1),
             Map.entry("planner.PlanAllocations -> planner.UpstreamPlans.planRows", 1),
             Map.entry("planner.PlanEnv -> database.PlanStyle.dialect", 1),
-            Map.entry("planner.PlanEnv -> database.PlanStyle.traceCell", 1),
             Map.entry("planner.PlanEnv -> database.PlanStyle.twoForm", 4),
             Map.entry("planner.PlanEnv -> lowering.ProductListTexts.INSTANCE", 1),
             Map.entry("planner.PlanEnv -> lowering.ProductLoweringForms.INSTANCE", 1),
@@ -247,8 +242,12 @@ class EditionReadsLedgerTest {
             Map.entry("setup.CsvSeed -> sql.dialect.SqlDialect.raw", 1),
             // the compiler's classes outside the edition's package (L1's review, M2, 2026-12-02): the typer's own reads
             // (SpecCompiler, Typer and the checkers: the design moves them into compiler.spec.edition) and the inliner's
-            // (UserCallInliner, step G-half, after the type-checker: to leave); 23 kinds, 34 call sites
+            // (UserCallInliner, step G-half, after the type-checker: to leave); 23 kinds, 34 call sites (25 and 36 since L7's
+            // C13 (i) and C05, 2026-12-03)
             Map.entry("compiler.spec.CastChecker -> compiler.spec.edition.EditionRules.castIsItsOwnFunction", 1),
+            // 2026-12-03, L7 (the user's rulings that day, "4 (i) okay" and "7 okay": two edition rows the type-checker
+            // reads): the test-data generator's timestamp cut (C13 (i)) and an activity's comment words (C05)
+            Map.entry("compiler.spec.GenerateTestDataChecker -> compiler.spec.edition.EditionRules.generatedTimestampsToTheSecond", 1),
             Map.entry("compiler.spec.SpecCompiler -> compiler.spec.CrossTypeRule.AS_WRITTEN", 1),
             Map.entry("compiler.spec.SpecCompiler -> compiler.spec.edition.Edition.LITE", 2),
             Map.entry("compiler.spec.SpecCompiler -> compiler.spec.edition.EditionRules.comparisonFunction", 1),
@@ -265,6 +264,7 @@ class EditionReadsLedgerTest {
             Map.entry("compiler.spec.Typer -> compiler.spec.edition.EditionRules.calledFunction", 1),
             Map.entry("compiler.spec.Typer -> compiler.spec.edition.EditionRules.comparisonFunction", 1),
             Map.entry("compiler.spec.Typer -> compiler.spec.edition.EditionRules.crossTypes", 2),
+            Map.entry("compiler.spec.Typer -> compiler.spec.edition.EditionRules.traceWords", 1),
             Map.entry("compiler.spec.Typer -> compiler.spec.edition.EditionRules.typedFunction", 1),
             Map.entry("compiler.spec.typed.ContextReading -> platform.Feature.valueOf", 1));
 

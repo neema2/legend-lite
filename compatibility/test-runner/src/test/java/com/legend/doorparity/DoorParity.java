@@ -227,7 +227,7 @@ public final class DoorParity {
                             + cut(observedPlan.json(), doorPlan.json()));
         }
         // the door's own parts: every part of its style the plan reads
-        List<String> own = new ArrayList<>(List.of(DIALECT, GRAPH_KEYS, ENGINE_TEXT, TRACE_CELL));
+        List<String> own = new ArrayList<>(List.of(DIALECT, GRAPH_KEYS, ENGINE_TEXT));
         own.addAll(observed.forms);
         Set<String> all = new java.util.LinkedHashSet<>(own);
         Planned allProduct = plannedOrRefused(door, runtime, doorOptions, style, all);
@@ -256,12 +256,13 @@ public final class DoorParity {
     static final String DIALECT = "dialect";
     static final String GRAPH_KEYS = "graphKeys";
     static final String ENGINE_TEXT = "engineText";
-    static final String TRACE_CELL = "traceCell";
+    // (the style's trace cell part: gone 2026-12-03, C05 of the one-edition program -- an activity's comment in
+    // legend-engine's words is its edition's, written by the type-checker)
 
     /** Every part the product's: the product's style but the door's facets and its comparison setting. A two-form is
      *  named by {@link Observed} as it is asked; {@link #ANY_FORM} stands for all of them. */
     static final String ANY_FORM = "form:*";
-    static final Set<String> ALL = Set.of(DIALECT, GRAPH_KEYS, ENGINE_TEXT, TRACE_CELL, ANY_FORM);
+    static final Set<String> ALL = Set.of(DIALECT, GRAPH_KEYS, ENGINE_TEXT, ANY_FORM);
 
     /** {@code options} with the door's style observed, each part in {@code product} given the product's answer: the
      *  style's parts by the observer, and the SQL-text arm ({@link #ENGINE_TEXT}) left out of the options, as the
@@ -351,10 +352,6 @@ public final class DoorParity {
             return product.contains(DIALECT) ? PlanStyle.PRODUCT.dialect(type) : base.dialect(type);
         }
 
-        @Override
-        public @Nullable TraceCell traceCell() {
-            return product.contains(TRACE_CELL) ? PlanStyle.PRODUCT.traceCell() : base.traceCell();
-        }
 
         @Override
         public <F> F twoForm(Class<F> kind, F productForm) {

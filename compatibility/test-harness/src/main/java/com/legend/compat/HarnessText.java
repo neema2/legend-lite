@@ -75,10 +75,6 @@ public final class HarnessText {
             return HarnessText.dialect(type);
         }
 
-        @Override
-        public @com.legend.base.Nullable TraceCell traceCell() {
-            return base.traceCell();
-        }
 
         @Override
         public String graphKeyDate(String written) {

@@ -151,8 +151,6 @@ public final class EditionRules {
         };
     }
 
-    /** THE FUNCTION A COMPARISON IS (step 6B's slice 7, 2026-11-28), for a call of one of lite's comparison families
-     *  ({@code lites}): null for lite's own, the call kept; another edition's, its rows'. */
     /** Whether a test-data generator written in {@code edition}'s code writes a timestamp to the second (C13, the
      *  one-edition program's L7, 2026-12-03): lite's never, the other editions' as their rows say. */
     public static boolean generatedTimestampsToTheSecond(Edition edition) {
@@ -162,6 +160,18 @@ public final class EditionRules {
         };
     }
 
+    /** The words an execution's activity comment is written in, in {@code edition}'s code (C05, the one-edition
+     *  program's L7, 2026-12-03): lite's none (the comment is the execution's id), the other editions' as their rows
+     *  say. */
+    public static EditionRows.@Nullable TraceWords traceWords(Edition edition) {
+        return switch (edition) {
+            case LITE -> null;
+            case PURE, ENGINE -> rows(edition).traceWords();
+        };
+    }
+
+    /** THE FUNCTION A COMPARISON IS (step 6B's slice 7, 2026-11-28), for a call of one of lite's comparison families
+     *  ({@code lites}): null for lite's own, the call kept; another edition's, its rows'. */
     public static @Nullable FunctionId comparisonFunction(Edition edition, FunctionId lites) {
         return switch (edition) {
             case LITE -> null;

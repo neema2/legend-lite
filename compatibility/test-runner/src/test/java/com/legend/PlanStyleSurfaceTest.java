@@ -69,7 +69,7 @@ class PlanStyleSurfaceTest {
             // (judgesEngineText(): the facet question answers(Class) since step 9's S7, 2026-11-30; answers(Class) deleted
             // 2026-12-02, the one-edition program's L8, census C09: the SQL-text arm is installed in a run's options by the
             // harness's door, never asked of the style; a down move)
-            "public abstract com.legend.database.PlanStyle$TraceCell traceCell()",
+            // (traceCell() and its type TraceCell: deleted 2026-12-03, C05 of the one-edition program -- an activity's comment in legend-engine's words is its edition's, the type-checker's, compiler.spec.edition.TraceComments; a down move)
             "public abstract com.legend.sql.dialect.SqlDialect dialect(com.legend.model.ConnectionDefinition$DatabaseType)",
             // (errorWords: deleted 2026-11-20, stage B's B1: a planned failure carries lite's message and its kinded part as data; a down move)
             "public abstract java.lang.String graphKeyDate(java.lang.String)",
@@ -80,7 +80,7 @@ class PlanStyleSurfaceTest {
 
     /** Every style method by name: each style implements them all today. */
     private static final Set<String> ALL = Set.of("dialect", "facet", "graphKeyDate",
-            "graphKeyString", "traceCell", "twoForm");
+            "graphKeyString", "twoForm");
             // (answers: 2026-11-30, step 9's S7, judgesEngineText() became the facet question answers(Class), a rename;
             // deleted 2026-12-02, L8, census C09, a down move)
 
@@ -235,37 +235,28 @@ class PlanStyleSurfaceTest {
     }
 
     /** PlanStyle's whole surface as the open-class walk reads it (the review of 7c37c88d7d, 2026-11-17: its nested types
-     *  Activity and TraceCell, its PRODUCT field and that anonymous class were unpinned). Measured 2026-11-17. */
+     *  Activity and TraceCell, its PRODUCT field and that anonymous class were unpinned). Measured 2026-11-17; TraceCell
+     *  gone 2026-12-03 (C05). */
     static final Set<String> STYLE_SURFACE = Set.of(
             "$1 (anonymous or local class)",
             "$1#<init>()",
             "$1#public F facet(java.lang.Class<F>)",
             // (facet(kind, refusal): deleted 2026-12-03, L4 of the one-edition plan of record, census C08 -- legend-pure's texts are refused by lite's edition where they are typed, never by a style at lowering; a down move under its item 22 (3))
             "$1#public F twoForm(java.lang.Class<F>, F)",
-            "$1#public com.legend.database.PlanStyle$TraceCell traceCell()",
             "$1#public com.legend.sql.dialect.SqlDialect dialect(com.legend.model.ConnectionDefinition$DatabaseType)",
             // ($1#errorWords: deleted 2026-11-20, stage B's B1: a planned failure carries lite's message and its kinded part as data; a down move)
             "$1#public java.lang.String graphKeyDate(java.lang.String)",
             "$1#public java.lang.String graphKeyString(java.lang.String)",
             // (siteWords, K10b's offer of a statement and its sites: deleted, stage B's B1, 2026-11-20, errors as records: the edge words a site from its record after the run; a down move, the user's standing approval and D2 of 2026-11-20 ~17:00)
-            "TraceCell#private final java.lang.String after",
-            "TraceCell#private final java.lang.String before",
-            "TraceCell#public <init>(java.lang.String, java.lang.String)",
-            "TraceCell#public final boolean equals(java.lang.Object)",
-            "TraceCell#public final int hashCode()",
-            "TraceCell#public final java.lang.String toString()",
-            "TraceCell#public java.lang.String after()",
-            "TraceCell#public java.lang.String before()",
             "private static java.lang.String dateTimeText(java.lang.String)",
             "public abstract F facet(java.lang.Class<F>)",
             // (facet(kind, refusal): deleted 2026-12-03, L4 of the one-edition plan of record, census C08 -- legend-pure's texts are refused by lite's edition where they are typed, never by a style at lowering; a down move under its item 22 (3))
             "public abstract F twoForm(java.lang.Class<F>, F)",
-            "public abstract com.legend.database.PlanStyle$TraceCell traceCell()",
+            // (traceCell() and its type TraceCell: deleted 2026-12-03, C05 of the one-edition program -- an activity's comment in legend-engine's words is its edition's, the type-checker's, compiler.spec.edition.TraceComments; a down move)
             "public abstract com.legend.sql.dialect.SqlDialect dialect(com.legend.model.ConnectionDefinition$DatabaseType)",
             // (errorWords: deleted 2026-11-20, stage B's B1: a planned failure carries lite's message and its kinded part as data; a down move)
             "public abstract java.lang.String graphKeyDate(java.lang.String)",
             "public abstract java.lang.String graphKeyString(java.lang.String)",
-            "public static final TraceCell (class)",
             "public static final com.legend.database.PlanStyle PRODUCT",
             "static {}");
 
@@ -317,7 +308,7 @@ class PlanStyleSurfaceTest {
                 "four breaks of its own, a nested type's member, and a superinterface's default: " + breaks);
         Map<String, Set<String>> found = overriders(new ClassFileImporter().importClasses(PlantedStyle.class));
         assertEquals(1, found.size());
-        assertEquals(Set.of("traceCell"), found.values().iterator().next(), "its one override is read");
+        assertEquals(Set.of("graphKeyString"), found.values().iterator().next(), "its one override is read");
     }
 
     /** A planted helper a kind extends: its default breaks (a) through the kind. */
@@ -354,8 +345,8 @@ class PlanStyleSurfaceTest {
     /** A planted style: one method overridden. */
     abstract static class PlantedStyle implements PlanStyle {
         @Override
-        public @com.legend.base.Nullable TraceCell traceCell() {
-            return null;
+        public String graphKeyString(String value) {
+            return value;
         }
     }
 }

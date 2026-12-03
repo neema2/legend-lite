@@ -97,10 +97,6 @@ class DoorParityCanaryTest {
             return dialect ? new TextDuckDb() : new TrimDuckDb();
         }
 
-        @Override
-        public @Nullable TraceCell traceCell() {
-            return PlanStyle.PRODUCT.traceCell();
-        }
 
         @Override
         public <F> F twoForm(Class<F> kind, F productForm) {

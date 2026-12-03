@@ -176,11 +176,9 @@ class HookRulingTest {
             Map.entry("com.legend.Execution#runOnProjectDatabases(com.legend.TypedQuery, java.lang.String, java.lang.String, com.legend.database.PlanStyle, com.legend.result.Output)",
                     "2026-11-18: a hook entry -- the product's own pipeline handed a PlanStyle, no legend-engine logic in its body (the orchestrator's ruling (6))"),
             Map.entry("com.legend.TypedQuery#projectPlan(java.lang.String, com.legend.database.PlanStyle)",
-                    "2026-11-18: a hook entry -- the product's own pipeline handed a PlanStyle, no legend-engine logic in its body (the orchestrator's ruling (6))"),
-            // the orchestrator's ruling on E-SQL's five (2026-11-18): a hook's own result type, constructed only by the
-            // edge, is not a finding -- the product answers none (PlanStyle.traceCell())
-            Map.entry("com.legend.database.PlanStyle$TraceCell#<init>(java.lang.String, java.lang.String)",
-                    "2026-11-18: a hook type -- PlanStyle.traceCell()'s result, constructed by the edge's styles alone (the orchestrator's ruling on E-SQL's five)"));
+                    "2026-11-18: a hook entry -- the product's own pipeline handed a PlanStyle, no legend-engine logic in its body (the orchestrator's ruling (6))"));
+            // (PlanStyle$TraceCell's constructor, a hook's own result type: gone 2026-12-03 with the trace cell, C05 of
+            // the one-edition program -- legend-engine's words are its edition's, the type-checker's)
             // (the ResultEnvelopes facet's argument types, lowering.EnvelopeParts and RelationParts, HOOK_ENTRIES by the
             // orchestrator's ruling of 2026-11-18: gone 2026-11-30 with the facet, part B's B8a; a shrink)
             // (lowering.ExistsSites#alias() and #keysWhere(), the argument type of the LoweringForms two-form kind's
@@ -232,7 +230,8 @@ class HookRulingTest {
     }
 
     /** Each hook entry takes a PlanStyle, or constructs a hook's own result type (the orchestrator's ruling on E-SQL's
-     *  five, 2026-11-18: PlanStyle$TraceCell): it is a hook entry by its signature, not by its name. */
+     *  five, 2026-11-18: PlanStyle$TraceCell, gone 2026-12-03): it is a hook entry by its signature, not by its
+     *  name. */
     @Test
     void eachHookEntryTakesAHookType() throws ClassNotFoundException {
         for (String entry : HOOK_ENTRIES.keySet()) {
@@ -292,7 +291,8 @@ class HookRulingTest {
             // (com.legend.lowering.EditionTable: gone 2026-12-02 with the class, the one-edition program's L4; a shrink)
             "com.legend.lowering.ListTexts", "com.legend.lowering.DateTimeTexts",
             "com.legend.lowering.Styled", "com.legend.lowering.LoweringForms",
-            "com.legend.testdatagen.TestDataPlanner$NoRowIdentifiers",
+            // (com.legend.testdatagen.TestDataPlanner$NoRowIdentifiers: no hook's argument since 2026-12-03, the
+            // one-edition program's L7, census C13 (i) -- Printing is no style's two-form kind; a shrink)
             "com.legend.testplan.HostSides$Check", "com.legend.testplan.TextAsk"));
 
     /** A ruled hook's static FORWARDERS (the orchestrator's facade rule, 2026-11-17): each forwards one call to a
@@ -385,9 +385,8 @@ class HookRulingTest {
      *  text: the product's the id itself, the edge's legend-engine's comment around it. */
     @Test
     void theTwoFormHooksAnswerTheProductsOwnFormAndTheEdgesUpstreamOne() {
-        assertEquals(null, PlanStyle.PRODUCT.traceCell(), "the product writes the id alone");
-        assertEquals(new PlanStyle.TraceCell("-- \"executionTraceID\" : \"", "\""),
-                com.legend.edge.PureText.UPSTREAM.traceCell());
+        // (the trace cell: gone 2026-12-03, C05 -- an activity's comment in legend-engine's words is its edition's,
+        // compiler.spec.edition.TraceComments, EngineEditionRows.traceWords)
         // the raises a plan writes plain (B7, 2026-11-17; the door's edition's table from the edition program's step 3,
         // 2026-11-26, the two-form LoweringForms until then; since the one-edition program's L4, 2026-12-02, functions of
         // their own the type-checker writes for legend-engine's code, each lowered with no check, and given Pure's own
@@ -490,9 +489,8 @@ class HookRulingTest {
         // Printing (J7/K12 of the edge audit, 2026-11-17): no style answers it since C13 (2026-12-03) -- a generator's
         // timestamp is a fact of its code's edition (LitePrinting.of); the server routes' layout is the edge's own form
         // (edge.TestDataRoutes.ROUTE), passed by the route, never a boolean in the product
-        assertTrue(com.legend.edge.PureText.UPSTREAM.twoForm(com.legend.testdatagen.TestDataPlanner.Printing.class,
-                com.legend.testdatagen.LitePrinting.INSTANCE) == com.legend.testdatagen.LitePrinting.INSTANCE,
-                "no style answers the generator's text");
+        assertTrue(!com.legend.edge.PlanStyleFacets.TWO_FORMS.contains(com.legend.testdatagen.TestDataPlanner.Printing.class),
+                "no style answers the generator's text: it is no two-form kind");
         assertTrue(com.legend.edge.TestDataRoutes.ROUTE.getClass().getPackageName().equals("com.legend.edge"),
                 "the server routes' form is the edge's");
         assertTrue(PlanStyle.PRODUCT.twoForm(com.legend.lowering.LoweringForms.class,

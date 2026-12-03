@@ -1920,9 +1920,17 @@ final class Typer {
                     List.of(), new ExprType(member.type(),
                             Multiplicity.Bounded.ZERO_ONE));
         }
-        return new TypedPropertyAccess(source,
+        // an activity's comment in an edition with words (C05, 2026-12-03): the words joined around each one's comment
+        var words = com.legend.compiler.spec.edition.TraceComments.isComment(source.info().type(), ap.property())
+                ? com.legend.compiler.spec.edition.EditionRules.traceWords(edition()) : null;
+        if (words != null && !Multiplicity.Bounded.ONE.equals(source.info().multiplicity())) {
+            return synth(Calls.platform("map", List.of(ap.receiver(), new LambdaFunction(List.of(new Variable("_tc0")),
+                    List.of(new AppliedProperty(new Variable("_tc0"), ap.property()))))), env);
+        }
+        TypedPropertyAccess read = new TypedPropertyAccess(source,
                 relColName != null ? relColName : ap.property(),
                 new ExprType(member.type(), mult));
+        return words == null ? read : com.legend.compiler.spec.edition.TraceComments.around(read, words, ctx);
     }
 
     /** A PARAMETERIZED class receiver's property: the declared type is
