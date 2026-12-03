@@ -330,6 +330,30 @@ Every landing step reports these numbers first, before and after. The guard that
    re-encodes the reference at the same print sites; C35's `execution` and `planned` ((a) fold into the data
    `answers` carries, recommended, or (b) keep as writer data); and slices 4 to 6's batch (C07a, C07b, C13, C14, C15,
    C05, C06).
+28. **The independent audit of L4, L6, L5 and L7's slices 2 and 3** (2026-12-03, read-only, given the diff from L3's
+   audited tip `0fbf5bc83` and the rules, high effort): no MUST-FIX. **SF1:** outside a store query legend-engine's
+   door answers every comparison across types as legend-pure does (`OutsideAStoreQuery.acrossTypesAsPure`: an equality
+   and a membership false, an index -1, an ordering by its numbers), and the code, AGENTS.md and this plan cited S460,
+   which is `eq` alone. The basis is item 14 (legend-engine's Java means legend-pure's but in the registered places);
+   the citations are corrected. Reading legend-engine's Java for each kind, at the pins, found one case it does not
+   agree: **an Integer and a Float of one value each** -- legend-engine's Java holds them as `long` and `double`
+   (`math.pure`:30-31) and its `equal` compares two primitives with Java's `==` (`equalTo`, `boolean.pure`:111-116), so
+   `1 == 1.0` is true there; boxed (a value that may be missing) its `Library.equals` compares a Long and a Double by
+   their class and text (`Library.java`:293-347), false. legend-pure answers false; lite answered the database's
+   comparison (true) until L4 and answers false since. The membership (`contains`, `in`), the index and the orderings
+   agree with legend-pure's. **Waiting on the user** (section 6): keep Pure's answer and register the case (S461), or
+   answer legend-engine's there. **SF2:** under `LEGACY_SQL_NULL_UNSAFE_EQUALS` only legend-engine's `==` is the
+   database's plain `=` now; until L4 its `in` and `contains` were written verbatim under the flag too. legend-engine
+   reads the flag only in `processEquals` (`pureToSQLQuery.pure`:121, :368, :8415; `processIn`, :5913, never), so this
+   moved toward upstream; no recorded answer moved. **N1:** the slice's check moved with L4's rows at legend-engine's
+   doors: unchecked inside a store query at the corpus's and the tests' door (checked there on both sides until L4),
+   checked outside one at pure/v1 (unchecked on both sides until L4) -- both as legend-engine runs a slice, its SQL
+   inside and its Java outside; no recorded answer moved. **N2:** `SystemArchitectureTest.noTestBodyRunMakesLegendEnginesAnswer`
+   reads direct dependencies; its javadoc now says so, and that a receiver reached through a caller's runner still
+   refuses an unplanned answer at its first column. **N3** (a test body's lets placed as a query's, the L3 audit's SF1)
+   and **N4** (`TypedSlice` gains its function, so its text changes): unverified by the audit, held by the round's
+   corpus and PCT answers. **N5:** the refusal names the function the flag makes (`substr`), no fix. **N6:**
+   `OfTheDatabase` stands in the edition's package and reads no edition, as checked.
 
 ## 3. What is proven (branch `claude/edition-proof-z7trsb`, draft PR #147 for CI)
 
@@ -411,6 +435,9 @@ Every step's report leads with section 1's numbers.
 2. (Answered 2026-12-02, section 2 items 7 and 8: P10's placement rule, mid-calculation texts.)
 3. **The design doc's open questions:** grammar by edition (answered 2026-12-02, section 2 item 9: a door input, not
    the edition), and where a project will declare its edition beyond the stand-in (open).
+4. **An Integer and a Float compared outside a store query at legend-engine's door** (item 28, 2026-12-03):
+   legend-engine's Java answers `1 == 1.0` true (two primitives, Java's `==`), legend-pure false, lite false since L4.
+   Keep Pure's answer and register it (S461, recommended: item 14's rule and the tenet), or answer legend-engine's.
 
 ## 7. Overlaps
 

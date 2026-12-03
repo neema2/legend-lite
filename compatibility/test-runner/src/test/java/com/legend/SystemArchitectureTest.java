@@ -1977,12 +1977,15 @@ class SystemArchitectureTest {
     }
 
     /**
-     * A TEST BODY'S ANSWER IS WRITTEN IN LITE'S FORMATS, BY CONSTRUCTION (the one-edition program's L7, census C35,
-     * 2026-12-03): legend-engine's answer ({@code edge.EngineAnswers}) needs a product plan's statement and columns, so
-     * no class of the test runner or of compatibility makes one, and no test body's run is handed one. Until then the
-     * test run asked its receiver ({@code ResultSink#needsAPlan}) and refused it before anything ran (the follow-up
-     * audit, 2026-11-09); the question and the refusal are deleted, the rule holds the property instead. A call and a
-     * method reference alike; {@link #theEngineAnswerRuleBitesAPlantedMaker} shows it bites.
+     * A TEST BODY'S ANSWER IS WRITTEN IN LITE'S FORMATS (the one-edition program's L7, census C35, 2026-12-03):
+     * legend-engine's answer ({@code edge.EngineAnswers}) needs a product plan's statement and columns, so no class of
+     * the test runner or of compatibility makes one, and no test body's run is handed one. Until then the test run
+     * asked its receiver ({@code ResultSink#needsAPlan}) and refused it before anything ran (the follow-up audit,
+     * 2026-11-09); the question and the refusal are deleted, the rule holds the property instead. A call and a method
+     * reference alike; {@link #theEngineAnswerRuleBitesAPlantedMaker} shows it bites. Its limit (the L4-L7 audit's N2,
+     * 2026-12-03; guards catch drift, not adversaries): it reads direct dependencies, so a receiver reached through a
+     * caller's runner (the pure/v1 route's) is not seen; such a receiver still refuses an answer no plan states, at its
+     * first column ({@code EngineAnswers.Planned}), after the body's writes.
      */
     @Test
     void noTestBodyRunMakesLegendEnginesAnswer() {

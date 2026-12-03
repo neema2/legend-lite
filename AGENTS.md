@@ -412,8 +412,11 @@
 >   comparing.
 > - **Upstream's looseness lives at the doors:** legend-pure's door rewrites a
 >   cross-type `==` to `false`, legend-engine's to the database's comparison inside a store query and to legend-pure's
->   answer outside one, where legend-engine's own Java runs it (register S460; the one-edition program's L4,
+>   answer outside one, where legend-engine's own Java runs it (the one-edition program's item 14: outside a store
+>   legend-engine means Pure, its Java agreeing with legend-pure's but in the registered places, S456 to S460; L4,
 >   2026-12-03, amended under the plan of record's item 22 (4): until then the database's comparison wherever it stood).
+>   One case found since is the user's to rule (that plan's item 28): an Integer and a Float of one value each, which
+>   legend-engine's Java compares as Java primitives, `1 == 1.0` true, where legend-pure and lite answer false.
 >
 > **World-map tenet — ratified 2026-09-03 (`docs/WORLD_MAP.md`,
 > `docs/TENET_CHARTER.md` Clause 6):** Pure code is NATIVES (one Java SQL

@@ -608,8 +608,10 @@ legend-engine writes no check for these, so the database answers. Lite raises Pu
 ### 32. Where legend-engine computes in its own Java, lite answers as Pure does (the one-edition program, 2026-12-02)
 - **Read, not run** (register S456 to S460). legend-engine runs most of a program in the database; what its store
   cannot take (a function with no SQL over a store query's rows, a lambda with no store at all) it runs in Java it
-  generates. That Java agrees with legend-pure's in all but five places, and in those five lite answers Pure's way (the
-  user, 2026-12-02: "yes pure's answer"):
+  generates. That Java agrees with legend-pure's in all but five places the research of 2026-12-02 found, and in those
+  five lite answers Pure's way (the user, 2026-12-02: "yes pure's answer"); a sixth, found 2026-12-03, waits on the
+  user's ruling (an Integer and a Float of one value each, which legend-engine's Java compares with Java's `==`, so
+  `1 == 1.0` is true there; Pure's answer, and lite's since L4, is false):
   - **a Decimal `divide`:** legend-engine keeps the left operand's scale, so `1D / 3D` is `0.0`; Pure divides at sixteen
     places, `0.3333333333333333` (S456);
   - **`parseDecimal(s, precision, scale)`:** legend-engine rounds to `precision` significant digits and never raises,

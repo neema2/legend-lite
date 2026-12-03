@@ -43,11 +43,15 @@ public final class OutsideAStoreQuery {
     }
 
     /** {@code call}, a comparison a door writes as written ({@code builtin.Comparisons}), whose two sides' types differ:
-     *  answered as legend-pure answers it, by the types (legend-pure's cross-type rule's answer in a body). Outside any
-     *  store query legend-engine's own Java runs a comparison, and Pure's answer is the one ruled there (register S460,
-     *  the user's ruling of 2026-12-02, item 14 of the one-edition plan of record: {@code eq(1, 1D)} is false, where
-     *  the database's comparison as written is true; L4, 2026-12-03). Any other call as it is: lite's own comparisons
-     *  refuse two types where they are typed, and legend-pure's were answered so there. */
+     *  answered as legend-pure answers it, by the types (legend-pure's cross-type rule's answer in a body: an equality
+     *  and a membership false, an index -1, an ordering by its numbers). Outside any store query legend-engine's own Java
+     *  runs a comparison, and that Java means legend-pure's but in the registered places (item 14 of the one-edition plan
+     *  of record, the user's ruling of 2026-12-02; S460 the one of them a comparison is: {@code eq(1, 1D)} false; L4,
+     *  2026-12-03). One case found since (the L4-L7 audit, 2026-12-03) waits on the user's ruling, item 28 of that plan:
+     *  an Integer and a Float of one value each, which legend-engine's Java holds as {@code long} and {@code double} and
+     *  compares with Java's {@code ==} ({@code equalTo}, legend-engine's {@code boolean.pure}:111-116; {@code
+     *  math.pure}:30-31), so {@code 1 == 1.0} is true there and false here, as legend-pure answers it. Any other call as
+     *  it is: lite's own comparisons refuse two types where they are typed, and legend-pure's were answered so there. */
     private static TypedSpec acrossTypesAsPure(TypedNativeCall call, ModelContext ctx) {
         FunctionId id = call.callee().id();
         if (com.legend.builtin.Comparisons.lites(id).equals(id)) {
