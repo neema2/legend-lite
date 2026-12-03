@@ -69,6 +69,11 @@ public enum HarnessDoor {
     }
 
     /** A case as the door sends it to be run where upstream sent the harness's programs to the store whole. */
+    /** A door's run hook, made with the referee of the harness's replays where it has one. */
+    public interface Hearing {
+        com.legend.testexec.EdgeRun with(@Nullable SqlReplayReferee referee);
+    }
+
     public interface Send {
         TypedQuery of(TypedQuery query, String runtime);
     }
@@ -308,7 +313,7 @@ public enum HarnessDoor {
     /** The run hook at this door: the compatibility edge's appeals, decided by {@code referee} where the harness has
      *  one; none at lite's own door. */
     public com.legend.testexec.EdgeRun run(@Nullable SqlReplayReferee referee) {
-        return edge.run().apply(referee);
+        return edge.run().with(referee);
     }
 
     /** The judge {@code asked} names ({@code null}: this door's own), refused by name where this door does not allow it
@@ -341,7 +346,7 @@ public enum HarnessDoor {
     public record Edge(
             java.util.function.BiFunction<RawLedger.Recorder, com.legend.executionplan.DataStores,
                     com.legend.testdoor.ExecuteOptions> base,
-            Function<SqlReplayReferee, com.legend.testexec.EdgeRun> run,
+            Hearing run,
             com.legend.testplan.UpstreamPlans plans,
             Function<Harness, UnaryOperator<TypedQuery>> marks,
             Function<Harness, com.legend.testplan.EngineTestText> sqlTextArm) {

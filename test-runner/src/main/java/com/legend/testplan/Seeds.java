@@ -144,11 +144,11 @@ public final class Seeds {
 
     /** {@link #ddlTextSource}'s elements spelled at planning, in order: a generator's text the step after inlining the
      *  run's door installed answers ({@code planner.AfterInlining}: the tests' harness's, legend-engine's spelling from
-     *  the compiled store; with none, refused by name -- census C07b, 2026-12-03: until then asked of the plan style's
+     *  the compiled store; the product's refuses by name -- census C07b, 2026-12-03: until then asked of the plan style's
      *  facet), a literal folded. */
     public static List<String> ddlTexts(List<TypedSpec> elements, List<TypedSpec> lets, ModelContext ctx,
             com.legend.compiler.spec.SpecCompiler specs, com.legend.database.PlanStyle style,
-            com.legend.planner.@Nullable AfterInlining afterInlining) {
+            com.legend.planner.AfterInlining afterInlining) {
         com.legend.planner.PlanEnv env = com.legend.planner.ProductStatements.env(ctx, null, java.util.Set.of(),
                 java.util.Map.of(), style).withAfterInlining(afterInlining);
         List<String> texts = new ArrayList<>(elements.size());
