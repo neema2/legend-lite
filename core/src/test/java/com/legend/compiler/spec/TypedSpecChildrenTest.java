@@ -408,6 +408,11 @@ class TypedSpecChildrenTest {
             // edge's data the compiler carries and never reads -- a value, not a typed child
             return new com.legend.compiler.spec.typed.TypedPrinted.Print() { };
         }
+        if (type == com.legend.model.FunctionId.class) {
+            // TypedSlice.function (the one-edition program's L4, 2026-12-02): the slice function the node means, a name
+            // the type-checker chose -- a value, not a typed child
+            return com.legend.compiler.spec.typed.TypedSlice.OF_A_LIST;
+        }
         throw new IllegalStateException("TypedSpecChildrenTest needs a dummy rule for "
                 + type.getName() + " — add one when introducing new node component types");
     }
