@@ -36,7 +36,7 @@ ran and whether each answered rows. Everything else is the plan's data: the ledg
 
 | | today | after |
 |---|---|---|
-| `Edge` hook type | 1 type, 9 calls (3 at `TestDoor`, 3 `records()` + `seeded` + `effectRan` at `TestRunner`, the install) | deleted |
+| `Edge` hook type | 1 type, 9 calls by the guard (by hand: `records()`, `effect`, `seed` at `TestDoor`; three `records()`, `seeded`, `effectRan` at `TestRunner`) | deleted |
 | `records()` flag | 4 branches | 0 |
 | `EdgeHearing` | +0 | +1 member, 1 call (`Moved`, for both events) |
 | `RefereeCopy` | test runner | `compat` (the harness) |
