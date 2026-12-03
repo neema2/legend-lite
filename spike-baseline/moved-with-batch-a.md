@@ -13,5 +13,11 @@ so it is 1 even for a pass that the roster lists as a failure.)
 | `map::testSubAggregationMultiLevelJoinString` | fail | PASS | PASS | no: already passing (stale roster) |
 | `mapping::sqlFunction::base64::testBase64H2` | fail | PASS | PASS | no: already passing (stale roster) |
 
-On H2, `testAdjustDateTranslationInMappingAndQuery` is in the committed fail roster with the same message at the base.
-Whether it passed on H2 at 0784e1c79 was not measured.
+**On H2** (`bazel run //spec:corpus_one -- h2 <fqn>`, logs `*/h2-testAdjustDateTranslationInMappingAndQuery.log`),
+`testAdjustDateTranslationInMappingAndQuery` FAILS at both commits, so its verdict is unchanged and it stays in the
+committed fail roster. **Its failure message changed with batch A:**
+- at 0784e1c79: `DialectCapability: UNNEST reached a dialect without an unnest placement`
+- at 6e8cd3b0 (base): `NotImplementedException: toSQLString over a database argument whose type is not statically readable (an enumeration's value, or a connection that names its type)`
+
+The H2 fail roster lists test names only, so its diff test does not see the change. On the base, H2 and DuckDB now fail
+this test with the same message.
