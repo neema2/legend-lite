@@ -10,6 +10,7 @@ OVERLOAD	elementToPath	W3.3	reviewed 2026-10-09 (Phase 3b item 3): legend-pure p
 PACKAGE	size	W3.3a	the reference binds collection::size where we bind relation::size: we type the receiver (evalWrapper()->eval()) as a relation where legend-pure's is Any[*]; the test expects the row count, which both give (corrected 2026-10-07 and 2026-10-09: the earlier text had the two sides reversed; Phase 3b item 3)
 PACKAGE	divide	W1.2	an operator-span artefact: our parser's span for an infix run puts the call on a neighbouring operator's column
 PACKAGE	plus	W3.3	infix run splitting: a mixed run is split into different calls on each side
+PACKAGE	assert	item 3 S6	a desugar, reviewed 2026-12-03 (the reference lane's re-run at 87624afbf): an in-body assert(condition) with no message of its own is typed as an if whose failing side raises the assert's kind (meta::legend::lite::assertRaise, e13a9c6d6, 2026-11-23), written at the assert's own position so an assertError reads the raise's line and column; the reference sees the assert call there; the same verdict (4 calls)
 ABSENT	letFunction	W2.5	we type let as a node (TypedLet), the reference as a call of letFunction
 ABSENT	map	W2.4	the automap rewrite: the reference spells a dot over a collection as a map call; we type the member access directly
 ABSENT	new	W2.4	we type ^Class(...) as a node; the reference calls new(Class, String, KeyExpression[*])
