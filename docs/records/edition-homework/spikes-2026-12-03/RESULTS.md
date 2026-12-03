@@ -138,3 +138,62 @@ round.
 **The working session's reading.** The diff is what the report says (11 files, +82 / -152). Two calls at two points,
 both where a typed value is back in Java for the host judge; which ONE class is this hook's place is settled with
 spike D, which decides what else of `EdgeHearing` stays.
+
+## Spike D, an SQL-text assert judged at the verdict: PARTIAL as reported -- the shape passes, one answer moves (branch `claude/spike-d-replay-f4703r`, code `efefdb60`); its independent audit pending
+
+**D1, the question.** For one shape -- `assertEquals('<golden sql>', toSQLString({|...}, mapping, DatabaseType.H2,
+extensions))` -- can the assert be judged at its verdict step in the run, our rows read at the assert as a side and the
+referee called once there, with no hold and no decision after the run?
+
+**The answer, as its session reported it.** Yes for the shape. Our rows (and the population) are sides the verdict
+reads on demand through the run's own reader (as a caller's message is read), declared in the plan
+(`HostJudgment.EdgeJudged.demand`, `TestPlan.statements`); the referee is called once at the verdict. No hold, no
+decide, no report kept back, no reader of the harness's. 46 appeals a lane moved into the run; every referee outcome
+count is identical; every corpus test but one keeps its verdict and its message. (`compat.Appeal` carries an
+`atVerdict` mark as scaffolding for the one shape; the same route is reached by `assertSameSQL` over that producer and
+by the shape inside helpers and maps.)
+
+**The one answer that moved, on both lanes -- owed to the user.**
+`meta::relational::tests::functions::sqlstring::testToSqlGenerationFirstDayOfWeek`, an assert of the shape that carries
+a caller's message. It is an ACCEPTED divergence (`engine-golden-defect:firstDayOfWeek-h2-week-start`, witness
+`2014-11-30`; register S387: legend-engine's golden's week starts on Sunday on H2, Pure's on Monday).
+- On the base its failure is a refusal that happens to carry the witness: "IllegalStateException: assertEquals
+  (sql-text): the appeal failed on an assert with a caller's message, which is read inside the body's run and not after
+  it: assertEquals (sql-text ROW verdict -- golden rows vs ours diverged ...): golden-only [2014-11-30 ...], ours-only
+  [2014-12-01 ...]".
+- In the run the caller's message can be read, so the spike fails it in the caller's words ("SQL not as expected for
+  H2 | expected: select ..."), which carry no witness: "accepted-divergence WITNESS MISSING". The same divergence;
+  only the words moved, and with them the accepted status (DuckDB 2,277 / 279 / 7 with 50 accepted becomes 2,277 / 280
+  / 7 with 49; H2 2,148 / 414 / 7 with 44 becomes 2,148 / 415 / 7 with 43).
+- The working session's recommendation: the failure of a row verdict keeps the rows' sentence (golden-only, ours-only)
+  and ADDS the caller's message; the witness is then in the failure, the test stays accepted, and the refusal ("read
+  inside the body's run and not after it") goes because its reason is gone.
+
+**The known risk, the H2 lane.** Observed: the 46 replays ran on the body's own session in the middle of the run, each
+a read through the harness's own JDBC; no verdict moved but the one above; the outcome counts are identical. No guard
+sees it (the statement does not pass exec's seam; exec still sends only the plan's statements, and the harness reads
+between two of them). The corpus's attempt bracket is outside the run either way, so the golden sees the same open
+transaction and the rows at the assert. The alternative, H2 replaying on the referee's copy as DuckDB does, risks
+declines the session route exists to avoid (DDL made from the model that the copy lacks). Its session would keep the
+session route.
+
+**Deletable if every shape followed** (its list): in `compat.Appeals`, the held appeals, the kept reports, the
+keeping listener, `hold`, `decide`, `afterFailure`, the harness's reader and the two write marks; in `SqlTextRuns`, the
+hold branches and three refusals by name; in `EdgeHearing`, `listener`, `writing`, `decide` and `afterFailure` (about
+5 of its 13 call sites) with the run's decision after it; `RunScope.judging()`.
+
+**Guards it leaves red** (no pin moved): `ProductFormsUseTheirArgumentsTest` (the product's hearing never calls the new
+sessions argument), `SystemEditionReadsLedgerTest` (a rename), `SystemJavaEvalLedgerTest` (`SqlTextVerdicts` 1,084 ->
+1,095, `SqlTextRuns` 204 -> 206). `OneSeamLedgerTest` is green at its pins: the spike adds the new road beside the old
+one, so no call left yet.
+
+**D2, the ledger: a design, not built** (`spike-d/D2-design.md` on its branch). The ledger is a function of the plan
+and two step events exec already reports. Run side: the events go to the run's one hook as one member
+(`stepRan(step, answeredRows)`, one call), and `Edge.seeded`, `Edge.effectRan` and the run's three `records()` branches
+go. Planning side: the plan carries per step what a copy is made from (the effect's texts as authored; a seed's typed
+source) and the harness makes the H2 copy (`RefereeCopy` moves to compatibility); `Edge` and its flag go. The cost it
+names: the test plan carrying a seed's typed source on every route. A smaller first step is the run side alone.
+
+**For the real build** (its list): every rows appeal declares its demand (no `atVerdict`); the reader and the sessions
+handed to the hearing once, where it is opened; the moved answer posted first. Not run by the spike: PCT, the other
+database lanes, the rest of the focused round.
