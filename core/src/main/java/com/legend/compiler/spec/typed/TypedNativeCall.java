@@ -64,6 +64,11 @@ public record TypedNativeCall(TypedFunction callee, List<TypedSpec> args, ExprTy
     // the planner makes Pure's own outside a store query (compiler.spec.edition.OutsideAStoreQuery)
     public TypedNativeCall {
         args = List.copyOf(args);
+        if (written == null && com.legend.builtin.Pure.WRITTEN_IN_PLACE_OF_A_CALL.contains(callee.qualifiedName())) {
+            throw new IllegalStateException("a call of " + callee.qualifiedName() + ", which the type-checker writes only"
+                    + " in place of a call the code wrote, holds no record of what the code wrote: a rewrite lost it"
+                    + " (rebuild the call with TypedNativeCall.with)");
+        }
         if (written != null && written.args() > args.size()) {
             throw new IllegalStateException("a call of " + callee.qualifiedName() + " written with " + written.args()
                     + " arguments holds " + args.size());

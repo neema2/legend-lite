@@ -887,6 +887,18 @@ public final class Pure {
             Lite.MAKE_STRING_WRITING_EMPTY,
             Lite.PARSE_JSON_LENIENTLY);
 
+    /** The functions the type-checker alone writes, and only IN PLACE OF a call the code wrote (an edition's function
+     *  for it, {@code compiler.spec.Typer.doorsOwn}), whose readers recognise the call by what its code wrote (the print
+     *  door's printed rows and values, a test's asserts over joined cells, the planner's reads of a {@code toOne}): a
+     *  call of one always records what its code wrote, {@code compiler.spec.typed.TypedNativeCall.written}, and is
+     *  refused without it, so a rewrite that loses the record fails where it loses it, never with a wrong answer (the
+     *  merge of 2026-12-03 that deleted {@code builtin.WrittenAs}: the user, "ideally merges into one way of writing",
+     *  then "Okay agree with all"). The edge's {@code EditionRowsTest} holds each to an installed edition's row. */
+    public static final java.util.Set<String> WRITTEN_IN_PLACE_OF_A_CALL = java.util.Set.of(
+            Lite.CELL_TEXT_WRITING_EMPTY, Lite.MAKE_STRING_WRITING_EMPTY, Lite.FLOAT_TEXT_AS_THE_DATABASE,
+            Lite.DATE_TIME_TEXT_AS_THE_DATABASE, Lite.TO_ONE_OF_EMPTY_AS_THE_DATABASE, Lite.TO_ONE_AS_THE_DATABASE,
+            Lite.MAX_OF_TWO_AS_THE_DATABASE, Lite.MIN_OF_TWO_AS_THE_DATABASE, Lite.PARSE_JSON_LENIENTLY);
+
     /** The compiler's own natives, which only the compiler writes (PR #118 fix round, 2026-11-18, N1; the edge
      *  follow-ups' F32): a call born with its record after the name resolver ({@code compiler.spec.Calls}) -- the type
      *  check's raise, a TDS cell's text and an in-body assert's default message. A user's call to any of the three, by

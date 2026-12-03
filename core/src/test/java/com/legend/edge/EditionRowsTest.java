@@ -119,6 +119,7 @@ class EditionRowsTest {
         var ctx = Compiler.compileModel("""
                 function x::sorted(l: Number[*]): Number[*] { $l->sort() }
                 function x::one<T>(l: T[0..1]): T[1] { $l->toOne() }
+                Class x::P { n: String[0..1]; }
                 """);
         String sort = "meta::pure::functions::collection::sort";
         var pures = Compiler.query(ctx, "|x::sorted([3.0, 3, 1])").inEdition(Edition.PURE);
@@ -127,7 +128,8 @@ class EditionRowsTest {
         assertEquals(1, sorts.size());
         assertEquals(sort, sorts.get(0).writtenName());
         assertEquals(1, sorts.get(0).writtenArgs().size());
-        var engines = Compiler.query(ctx, "|x::one(1)").inEdition(Edition.ENGINE);
+        // a value that may be missing (a written one is the value itself, and its toOne is folded away)
+        var engines = Compiler.query(ctx, "|x::P.all()->map(p | x::one($p.n))").inEdition(Edition.ENGINE);
         var ones = callsIn(new com.legend.compiler.spec.UserCallInliner(engines.specs()).inlineBody(engines.body()),
                 Pure.TO_ONE_AS_THE_DATABASE__T_MANY.qualifiedName());
         assertEquals(1, ones.size());
@@ -139,6 +141,34 @@ class EditionRowsTest {
         assertEquals(1, plain.size());
         assertEquals(plain.get(0).callee().id(), plain.get(0).writtenId());
         assertEquals(plain.get(0).args(), plain.get(0).writtenArgs());
+    }
+
+    @Test
+    @DisplayName("each function the type-checker writes only in place of a call is an installed edition's choice for"
+            + " one, and a call of it without its record of what the code wrote is refused")
+    void aSwappedInFunctionIsAnEditionsChoiceAndKeepsItsRecord() {
+        java.util.Set<String> chosen = new java.util.HashSet<>();
+        for (EditionRows rows : EditionRules.installedRows()) {
+            rows.calledFunctions().values().forEach(f -> chosen.add(nameOf(f)));
+            rows.typedFunctions().values().forEach(l -> l.forEach(w -> chosen.add(nameOf(w.becomes()))));
+        }
+        for (String f : Pure.WRITTEN_IN_PLACE_OF_A_CALL) {
+            assertTrue(chosen.contains(f), f + " is no installed edition's function for a call");
+        }
+        var ctx = Compiler.compileModel("""
+                function x::one<T>(l: T[0..1]): T[1] { $l->toOne() }
+                Class x::P { n: String[0..1]; }
+                """);
+        var engines = Compiler.query(ctx, "|x::P.all()->map(p | x::one($p.n))").inEdition(Edition.ENGINE);
+        var one = callsIn(new com.legend.compiler.spec.UserCallInliner(engines.specs()).inlineBody(engines.body()),
+                Pure.TO_ONE_AS_THE_DATABASE__T_MANY.qualifiedName()).get(0);
+        var lost = org.junit.jupiter.api.Assertions.assertThrows(IllegalStateException.class,
+                () -> new com.legend.compiler.spec.typed.TypedNativeCall(one.callee(), one.args(), one.info()));
+        assertTrue(lost.getMessage().contains("a rewrite lost it"), lost.getMessage());
+    }
+
+    private static String nameOf(FunctionId f) {
+        return java.util.Objects.requireNonNull(Pure.nativeFunctionById(f.qualified()), f.toString()).qualifiedName();
     }
 
     private static List<com.legend.compiler.spec.typed.TypedNativeCall> callsIn(
