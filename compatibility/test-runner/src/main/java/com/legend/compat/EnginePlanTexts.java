@@ -17,14 +17,23 @@ import java.util.List;
 public final class EnginePlanTexts implements com.legend.testplan.UpstreamPlans {
 
     /** The one instance. */
-    public static final EnginePlanTexts INSTANCE = new EnginePlanTexts();
+    public static final EnginePlanTexts INSTANCE = new EnginePlanTexts(com.legend.edge.EnginePlans.AFTER_INLINING);
 
-    private EnginePlanTexts() {
+    private final com.legend.planner.AfterInlining step;
+
+    private EnginePlanTexts(com.legend.planner.AfterInlining step) {
+        this.step = step;
+    }
+
+    /** These plan texts with {@code step} the step after inlining (the one-seam program's spike A, 2026-12-03: the
+     *  corpus's harness answers legend-engine's plan texts and then translates its H2 text, compat.H2SetupText). */
+    public static EnginePlanTexts with(com.legend.planner.AfterInlining step) {
+        return new EnginePlanTexts(step);
     }
 
     @Override
     public com.legend.planner.AfterInlining afterInlining() {
-        return com.legend.edge.EnginePlans.AFTER_INLINING;
+        return step;
     }
 
     @Override

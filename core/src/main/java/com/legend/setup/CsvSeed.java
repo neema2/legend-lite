@@ -49,10 +49,6 @@ public final class CsvSeed {
          *  decision D2), or by the session's own dialect ({@code writtenFor} null). */
         record Sql(String text, @com.legend.base.Nullable String writtenFor) implements Step {
 
-            /** The statement as the session runs it: the engine's H2 text translated, any other as written. */
-            public String runOn(com.legend.sql.dialect.SqlDialect dialect) {
-                return dialect.raw(text, writtenFor);
-            }
         }
 
         /** DDL the platform writes from the store's declaration: spelled by each database's own dialect. */
@@ -93,7 +89,7 @@ public final class CsvSeed {
             switch (step) {
                 case Step.Sql blob -> {
                     for (String statement : com.legend.sql.RawSql.splitStatements(blob.text())) {
-                        out.statement(new Step.Sql(statement, blob.writtenFor()).runOn(dialect));
+                        out.statement(statement);
                     }
                 }
                 case Step.Schema d -> out.statement(dialect.render(d.ddl()));

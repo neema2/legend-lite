@@ -24,19 +24,22 @@ import java.util.function.UnaryOperator;
 public enum Harness {
     /** PCT's channel A: each case one query, sent by legend-engine's own PCT adapter to the database whole. */
     PCT_CASES(HarnessDoor.PURE, EnumSet.allOf(HarnessDoor.class), HarnessDoor::sentWhole, HarnessDoor::bodyStyle,
-            com.legend.testplan.NoEngineTestText.NONE, UnaryOperator.identity()),
+            com.legend.testplan.NoEngineTestText.NONE, UnaryOperator.identity(), EnginePlanTexts.INSTANCE),
     /** PCT's channel B: legend-pure's tests' bodies, run whole. */
     PCT_BODIES(HarnessDoor.PURE, EnumSet.of(HarnessDoor.PURE, HarnessDoor.LITE), (door, query, runtime) -> query,
-            HarnessDoor::bodyStyle, com.legend.testplan.NoEngineTestText.NONE, UpstreamPrints::marked),
+            HarnessDoor::bodyStyle, com.legend.testplan.NoEngineTestText.NONE, UpstreamPrints::marked,
+            EnginePlanTexts.INSTANCE),
     /** The edge's own tests (compatibility/test-runner): each door's parts tested one at a time, a body admitted with its
      *  prints as written (the review's to revisit: the print rule takes a final print off at every compatibility door). */
     EDGE_TESTS(HarnessDoor.PURE, EnumSet.of(HarnessDoor.PURE, HarnessDoor.ENGINE), (door, query, runtime) -> query,
-            HarnessDoor::bodyStyle, com.legend.testplan.NoEngineTestText.NONE, UnaryOperator.identity()),
+            HarnessDoor::bodyStyle, com.legend.testplan.NoEngineTestText.NONE, UnaryOperator.identity(),
+            EnginePlanTexts.INSTANCE),
     /** legend-engine's own relational tests (the corpus): a body on the host, its execute()s' queries in the store, its
      *  setup SQL H2's, its asserts on legend-engine's SQL text judged by the harness's arm; legend-engine's door by
      *  default, legend-pure's a measurement (no pins of its own yet). */
     CORPUS(HarnessDoor.ENGINE, EnumSet.of(HarnessDoor.ENGINE, HarnessDoor.PURE), (door, query, runtime) -> query,
-            HarnessDoor::harnessStyle, EdgeEngineTestText.INSTANCE, UpstreamPrints::marked);
+            HarnessDoor::bodyStyle, EdgeEngineTestText.INSTANCE, UpstreamPrints::marked,
+            H2SetupText.PLANS);
 
     /** How a harness's program is sent at a door: as written, or whole as upstream's harness sent it. */
     public interface Sending {
@@ -49,9 +52,12 @@ public enum Harness {
     private final Function<HarnessDoor, PlanStyle> style;
     private final com.legend.testplan.EngineTestText sqlTextArm;
     private final UnaryOperator<TypedQuery> marks;
+    private final com.legend.testplan.UpstreamPlans plans;
 
     Harness(HarnessDoor byDefault, Set<HarnessDoor> doors, Sending sending, Function<HarnessDoor, PlanStyle> style,
-            com.legend.testplan.EngineTestText sqlTextArm, UnaryOperator<TypedQuery> marks) {
+            com.legend.testplan.EngineTestText sqlTextArm, UnaryOperator<TypedQuery> marks,
+            com.legend.testplan.UpstreamPlans plans) {
+        this.plans = plans;
         this.byDefault = byDefault;
         this.doors = doors;
         this.sending = sending;
@@ -96,6 +102,14 @@ public enum Harness {
      *  rule), where this harness's door takes them; as it is otherwise. */
     public TypedQuery marked(TypedQuery admitted) {
         return marks.apply(admitted);
+    }
+
+    /** The plan texts this harness's programs take at a compatibility door: legend-engine's, or, where its setup SQL is
+     *  written for H2 (legend-engine's tests'), legend-engine's with that text translated for the session's database at
+     *  the step after inlining ({@link H2SetupText}; spike A, 2026-12-03: until then the door's style in the harness's
+     *  dialects). */
+    public com.legend.testplan.UpstreamPlans plans() {
+        return plans;
     }
 
     /** Whether {@code door} keeps this harness's reference pins (the default door's, on the reference database). */

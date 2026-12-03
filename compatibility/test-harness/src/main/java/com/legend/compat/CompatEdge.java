@@ -45,7 +45,8 @@ public final class CompatEdge implements Edge {
         }
         List<EffectTexts.Statement> statements = new ArrayList<>(texts.size());
         for (int i = 0; i < texts.size(); i++) {
-            statements.add(new EffectTexts.Statement(texts.get(i), queries.get(i)));
+            // the text as its author wrote it, where the harness's step translated it (spike A, H2SetupText)
+            statements.add(new EffectTexts.Statement(H2SetupText.authored(texts.get(i)), queries.get(i)));
         }
         return List.of(new EffectTexts(statements));
     }
@@ -66,7 +67,8 @@ public final class CompatEdge implements Edge {
         // file the referee's own statements over the bytes the plan's load read
         for (int i = 0; i < answeredRows.size(); i++) {
             switch (copy.steps().get(i)) {
-                case ExecutionPlan.LoadStep.Statement s -> recorder.recordExecuted(s.sql(), answeredRows.get(i));
+                case ExecutionPlan.LoadStep.Statement s -> recorder.recordExecuted(H2SetupText.authored(s.sql()),
+                        answeredRows.get(i));
                 case ExecutionPlan.LoadStep.Statements s -> {
                     for (String insert : DataRef.Statements.decode(java.util.Objects.requireNonNull(
                             copy.content().get(s.ref().digest()), "the referee's copy holds every blob it reads"))) {

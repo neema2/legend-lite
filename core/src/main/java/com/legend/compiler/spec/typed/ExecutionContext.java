@@ -112,6 +112,16 @@ public record ExecutionContext(Optional<TypedPackageableRef> mapping,
                         connectionInstance, storeFqn, driverTablePk, cols, postProcessors, features);
     }
 
+    /** This context with its setup SQL {@code setups} in place of its own (the one-seam program's spike A, 2026-12-03:
+     *  the one entry the tests' harness's step after inlining needs to hand back legend-engine's H2 setup SQL in the
+     *  text of the database the session runs). */
+    public ExecutionContext withSqlSetups(List<String> setups) {
+        return setups.equals(sqlSetups) ? this
+                : new ExecutionContext(mapping, runtime, chainMappings, jsonSources, setups,
+                        csvSetups, connectionName, quoteIdentifiers, timeZone, databaseType,
+                        connectionInstance, storeFqn, driverTablePk, importDataFlowColumns, postProcessors, features);
+    }
+
     /** A connection instance as the typer reads it: its class's simple name, and its DatabaseType's name, or null
      *  when the body computes the type -- unknown here, never assumed (invariant 4). */
     public record PlanConnection(String className, @com.legend.base.Nullable String type) {

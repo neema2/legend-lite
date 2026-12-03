@@ -96,14 +96,14 @@ public final class EffectPlanner {
             case EXECUTE_IN_DB -> {
                 // the database its connection declares (decision D2, lets bound): every corpus call's reads, measured
                 // 2026-10-13 (122,823 of 122,823, as H2); one that cannot be read is refused
-                String writtenFor = ExecutionContext.rawLanguage(
-                        Lets.bound(call.args().get(1), body));
+                // (still read: a connection whose language cannot be read is refused by name, decision D2)
+                ExecutionContext.rawLanguage(Lets.bound(call.args().get(1), body));
                 // split FIRST: translation is per-statement (its recognizers anchor at statement start). The engine's H2
                 // text crosses THE boundary translator through the session's dialect, any other runs as written
                 // (decision D2); the ledger records each as authored
                 List<Statement> out = new ArrayList<>();
                 for (String stmt : RawSql.splitStatements(values.get(0))) {
-                    out.add(new Statement(env.writtenIn().raw(stmt, writtenFor), stmt, false));
+                    out.add(new Statement(stmt, stmt, false));
                 }
                 yield out;
             }

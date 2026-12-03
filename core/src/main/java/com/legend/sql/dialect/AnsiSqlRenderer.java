@@ -285,13 +285,6 @@ public abstract class AnsiSqlRenderer implements SqlDialect {
         return v.toPlainString();
     }
 
-    /** {@inheritDoc} A raw statement AS WRITTEN (Phase 6's B4 (ii), 2026-11-17): a SPELLING arm -- the statement's
-     *  text, no decision -- so the tests' harness's DuckDB and Postgres translate legend-engine's H2 text here. */
-    @SpellingArm
-    @Override
-    public String raw(String statement, @com.legend.base.Nullable String writtenFor) {
-        return statement;
-    }
 
     /** Whether this dialect reads a column STORED as {@code t} other than as the database holds
      *  it ({@link SqlExpr.StoredRead}). Base: a type Pure cannot name ({@code OTHER},
@@ -668,7 +661,7 @@ public abstract class AnsiSqlRenderer implements SqlDialect {
             case SqlSource.Values v -> valuesSource(writer, v);
             // authored raw SQL as a relation source (the typed executeInDb grid) — carried text, parenthesized, in
             // this session's language (raw: the engine's H2 text translated, any other as written)
-            case SqlSource.RawSql r -> writer.append("(").append(raw(r.sql(), r.writtenFor()))
+            case SqlSource.RawSql r -> writer.append("(").append(r.sql())
                     .append(") AS ").append(aliasIdent(r.alias()));
             // a catalog grid of the session's database: where it keeps its catalog is the dialect's
             case SqlSource.GridReport g -> gridReport(writer.append("("), g).append(") AS ").append(aliasIdent(g.alias()));

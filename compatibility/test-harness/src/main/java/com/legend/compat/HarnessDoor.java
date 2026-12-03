@@ -269,7 +269,7 @@ public enum HarnessDoor {
     public com.legend.testdoor.ExecuteOptions dressed(com.legend.testdoor.ExecuteOptions options, Harness harness) {
         return options.withStyle(style(harness))
                 .withSqlTextArm(edge.sqlTextArm().apply(harness))
-                .withUpstreamPlans(edge.plans())
+                .withUpstreamPlans(edge.plans().apply(harness))
                 .withJudges(judges);
     }
 
@@ -347,13 +347,13 @@ public enum HarnessDoor {
             java.util.function.BiFunction<RawLedger.Recorder, com.legend.executionplan.DataStores,
                     com.legend.testdoor.ExecuteOptions> base,
             Hearing run,
-            com.legend.testplan.UpstreamPlans plans,
+            Function<Harness, com.legend.testplan.UpstreamPlans> plans,
             Function<Harness, UnaryOperator<TypedQuery>> marks,
             Function<Harness, com.legend.testplan.EngineTestText> sqlTextArm) {
 
         /** Lite's own door: the product's options, run hook, plan text and arm; no print marked. */
         static final Edge NONE = new Edge((recorder, stores) -> com.legend.testdoor.ExecuteOptions.NONE,
-                referee -> com.legend.testexec.NoEdgeRun.NONE, com.legend.testplan.NoUpstreamPlans.NONE,
+                referee -> com.legend.testexec.NoEdgeRun.NONE, harness -> com.legend.testplan.NoUpstreamPlans.NONE,
                 harness -> UnaryOperator.identity(), harness -> com.legend.testplan.NoEngineTestText.NONE);
 
         /** A compatibility door: the edge's recorder, its appeals, the harness's plan text, and the harness's own marks
@@ -361,6 +361,6 @@ public enum HarnessDoor {
         static final Edge COMPATIBILITY = new Edge(
                 (recorder, stores) -> com.legend.testdoor.ExecuteOptions.recording(new CompatEdge(recorder, stores),
                         stores),
-                AppealRun::with, EnginePlanTexts.INSTANCE, harness -> harness::marked, Harness::sqlTextArm);
+                AppealRun::with, Harness::plans, harness -> harness::marked, Harness::sqlTextArm);
     }
 }

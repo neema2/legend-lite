@@ -358,17 +358,9 @@ public interface SqlDialect {
         return false;
     }
 
-    /**
-     * A raw statement as this session runs it: AS WRITTEN, on every database (Phase 6's B4 (ii), 2026-11-17, ruled by the
-     * orchestrator under the user's "match engine": legend-engine sends executeInDb's text untranslated -- legend-pure
-     * 5.99.0's interpreted ExecuteInDb.java:127 takes the text and :191 runs statement.execute(sql); legend-engine
-     * 4.145.0's relationalExtension.pure:31-33 hands it there). {@code writtenFor} is the database its connection
-     * declares; the tests' harness's dialects translate legend-engine's H2 text for DuckDB and Postgres
-     * (the harness's own subclasses of the product's two, {@code compat.HarnessText}), the product and the edge never.
-     */
-    default String raw(String statement, @com.legend.base.Nullable String writtenFor) {
-        return statement;
-    }
+    // (raw(statement, writtenFor), a raw statement as this session runs it: deleted by the one-seam program's spike A,
+    // 2026-12-03 -- every raw statement runs as written; legend-engine's H2 text sent to another database is translated by
+    // the tests' harness's step after inlining, compat.H2SetupText)
 
     /** The path a written model's specification names for this database's in-memory session, where legend-engine must
      *  be given one (it opens the path a specification names, and refuses one that names none); null when this
