@@ -141,6 +141,8 @@ final class Appeals implements com.legend.testexec.EdgeHearing {
         if (!a.atVerdict()) {
             return hold(name, number, golden, ours, textEqual, messaged);
         }
+        // SPIKE D4, MEASUREMENT ONLY (stderr): an appeal heard at its verdict
+        System.err.println("[spike-d4-heard] " + com.legend.base.Attribution.now());
         return SqlTextRuns.decideAppeal(a, golden, ours, textEqual, referee, keeping, reader, sessions);
     }
 

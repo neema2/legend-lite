@@ -572,6 +572,7 @@ public final class ReplayReferee implements com.legend.compat.SqlReplayReferee {
             List<com.legend.compat.SqlReplayReferee.TempTable> temps) {
         com.legend.compat.SqlReplayReferee.RowVerdict v = verify1(session, goldenSql, ours, mappingFqn, rootClassFqn, facts, enums, temps);
         OUTCOMES.computeIfAbsent("verify8 " + v.outcome(), k -> new java.util.concurrent.atomic.LongAdder()).increment();
+        spikeD3(temps.isEmpty() ? "verify" : "verify-temps" + temps.stream().map(t -> ":" + t.kind()).toList(), v);
         return v;
     }
 
@@ -659,7 +660,15 @@ public final class ReplayReferee implements com.legend.compat.SqlReplayReferee {
             com.legend.compat.Appeal.Enums enums) {
         com.legend.compat.SqlReplayReferee.RowVerdict v = verifyPlan0(session, goldenPlan, bindings, ours, mappingFqn, rootClassFqn, facts, enums);
         OUTCOMES.computeIfAbsent("verifyPlan " + v.outcome(), k -> new java.util.concurrent.atomic.LongAdder()).increment();
+        spikeD3("verifyPlan", v);
         return v;
+    }
+
+    /** SPIKE D3, MEASUREMENT ONLY (stderr; never a verdict): one replay's entry, route and outcome, by test. */
+    private static void spikeD3(String entry, com.legend.compat.SqlReplayReferee.RowVerdict v) {
+        String d = String.valueOf(v.detail()).replace('\n', ' ').replace('\t', ' ');
+        System.err.println("[spike-d3]\t" + RefereeVerify.CURRENT_TEST.get() + "\t" + entry + "\t" + v.outcome()
+                + "\t" + (d.length() > 300 ? d.substring(0, 300) : d));
     }
 
     public com.legend.compat.SqlReplayReferee.RowVerdict verifyPlan0(
