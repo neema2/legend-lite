@@ -118,8 +118,8 @@ INTERIM).
 
 **The focused round is GREEN on batch A** (2026-12-03): all 42 targets of `focused-round-targets.txt` passed at
 `4cee198f9` except four, which were fixed (tests and guard pins only, no main code) and passed at `7c3b9a6ab`. What
-is left: steps 3-4 below (the independent audit, then the squash), and the user's word on the edition-reads ledger
-(section 7, item 0).
+is left: steps 3-4 below (the independent audit, then the squash). The edition-reads growth is ruled (section 7,
+item 0).
 
 **The order to land it:**
 1. Build `OneSeamLedgerTest` first (the one-seam goal's guard; compatibility's system guards), its bite tests, pinned
@@ -178,7 +178,8 @@ From batch A and the second audit:
    reads -- the harness tables and the options' defaults naming the product's objects where `null` stood, and the
    test planner's one call to check a body -- and removes more (the ledger's total 173 -> 167, rows 138 -> 135). Put to
    the user on 2026-12-03 with the recommendation to approve them as interim, marked to leave with step 3 of section
-   5 (the harness's assert machinery out of the test runner); the user had not answered when this was written.
+   5 (the harness's assert machinery out of the test runner). **RULED by the user, 2026-12-03: "Yes the 8 is okay as
+   temporary".** Done; no longer waiting.
 1. The test-data route's line order (section 4): accept, with a register row?
 2. F2, the seed route (`TestDataRoutes.seedData`/`seedJson`): the edge writes its own SQL and spells a timestamp in SQL
    as legend-engine's Java does. The clean fix needs a relation-typed planned value in the core (today

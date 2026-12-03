@@ -136,8 +136,9 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             // (compat.HarnessText -> database.PlanStyle.answers, testplan.EngineTextGates -> database.PlanStyle.answers and
             // -> database.PlanStyle.facet, 1 each: deleted with PlanStyle.answers, the same step)
             // (compat.HarnessDoor -> compat.EdgeEngineTestText.INSTANCE, 1: moved to the harness's own row, below)
-            // the one-seam audit, 2026-12-03, the user's "we can do A" (batch A; a GROWTH of this ledger put to the user
-            // with it): the harness tables' flags replaced by parts -- each harness row names its arm (the product's,
+            // the one-seam audit, 2026-12-03, the user's "we can do A" (batch A; a GROWTH of this ledger, RULED by the user
+            // the same day: "Yes the 8 is okay as temporary" -- to leave with the harness's assert machinery, step 3 of
+            // the handoff's section 5): the harness tables' flags replaced by parts -- each harness row names its arm (the product's,
             // which claims none, or the harness's), each door's Edge its plan text and arm; the options' defaults the
             // product's objects, never an absent hook; the test planner asks the run's plan text to check the body (the
             // product's refuses a plan handle). INTERIM under the one-seam goal: OneSeamLedgerTest counts these hooks
