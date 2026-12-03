@@ -273,3 +273,50 @@ assert: the caller's message as the failure's text is right under the asserts te
 **Follow-ups asked of spike D's session:** D3, the H2 corpus with every replay on the referee's copy: which verdicts
 and messages move, by cause; D4, what declaring the demand sides changes when no appeal is heard: statements sent per
 lane, and the bodies under each of the three cases.
+
+## Spike B, the step after inlining as one call: PARTIAL as reported -- two of three held in full, five roads to three (branch `claude/spike-b-one-step-f4703r`; variant (a) `0a86ac48`, variant (b) `05a5d849`); its independent audit and one follow-up pending
+
+**The question.** Can the planner hand statements to the step after inlining at ONE point, under a contract that is
+exactly its signature, with every plan-text corpus test keeping its verdict?
+
+**The answer, as its session reported it.**
+- *The rows as returned data: held.* The edge's step returns a new typed leaf (`TypedPlanHandleRows(handle, rows)`)
+  wherever a plan handle stands; the planner registers the rows at the one point and puts the call back. The edge no
+  longer writes `PlanEnv#planRows`. The rows are recomputed each time a handle is met; wall time unchanged.
+- *The test runner's other members folded into the one step: held.* The options carry the step itself; the edge's step
+  answers `setUpDataSQLs` as a String collection, and the test runner's arm refuses what is left by name; `check` is
+  deleted (the product's step refuses a handle where it stands). `testplan.UpstreamPlans`, `NoUpstreamPlans` and
+  `compat.EnginePlanTexts` are deleted, and `NativeDispatch.Routine` is no longer a hook (the edge walks the statement
+  itself). One gap it names: a product let holding a plan handle that nothing reads is no longer refused.
+- *One point: five roads to three, not one.* The one point is `planner.StepAfterInlining.afterInlining`, the only call
+  of `AfterInlining.statement`. Two roads only re-asked the step for what it already answers on the statement road and
+  are deleted (`PlanAllocations.registerPlanRows`, `Seeds.ddlTexts`). Three remain: `ProductStatements.prepared` (a
+  statement), `BodyPlanner.stagedSide` (an assert's side) and `BodyDriver.helperAssertRoot` (a helper's root, inlined
+  and not resolved). What stops one: in `BodyDriver.planHostSide` the host judge folds the program's literals BEFORE the
+  step runs. Variant (b) moves the step inside the side's inlining (two roads); then `toSQLString(..)->replace(a, b)`
+  becomes literals joined in Java where on the base the database computed the replace, 13 corpus tests a lane send one
+  statement fewer, and `BodyRouterParityTest.deferredTextPrograms` fails. One call would also mean merging the
+  statement's and the side's inliners.
+
+**The measurement, as reported.** Variant (a): DuckDB 2,277 / 279 / 7 and H2 2,148 / 414 / 7, as the baseline; the
+failure messages, the three rosters, the host judge's ledger and the statement origins of every test identical on both
+lanes. Variant (b): verdicts, messages and rosters identical; 13 tests a lane one statement fewer; one pinned test
+red. By the first guard's measure, variant (a): hooks 33 -> 31, call sites 297 -> 287; the plan-text decision 14 calls
+-> 4 (`AfterInlining` 6 -> 4, `UpstreamPlans` 7 -> gone, `Routine` 1 -> gone). The focused round on (a): 39 of 42
+targets green (red: compatibility's guards, `//core:census`, `//core:core_tests_compiler`, by the rows below).
+
+**Guards it leaves red** (none re-pinned): the literal-join census (+1 site in `EnginePlans`: the seed CSV's fold moved
+there; it asks for a ruling); the Java-eval ledger (`EnginePlans` 770 -> 853 lines: the walks moved in, a real cost);
+the typed tree's round trip (the new node needs a dummy rule); the planner's entries (the renamed option;
+`HarnessDoor.Edge` reads `REFUSING`); the core contract 1,366 -> 1,365 (a shrink); two core members now dead
+(`NativeDispatch#stage`, `Routine#value`). And a blind spot it found: `SystemArchitectureTest.aDoorsPartsAreInstalledByTheDoorsAlone`
+matches by the old name, so after the rename it no longer sees who installs the step.
+
+**Not answered yet, asked as a follow-up.** Its rosters equal the baseline's, so batch A's one corpus regression
+(`testAdjustDateTranslationInMappingAndQuery`, a `toSQLString` over `$db` inside a map over a written list) still
+fails on it. Which road that body takes, whether the step is handed the map unrolled, and what makes it pass without
+the H2 default: asked of its session.
+
+**For the real build** (its list): decide first whether the host judge's fold may see the step's answers (that decides
+three roads or two); memoize a handle's rows by scope without reading planner state, or accept recomputing; delete
+`NativeDispatch.stage` and `Routine`. Not run by the spike: PCT, the database lanes, Postgres.
