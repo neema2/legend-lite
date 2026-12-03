@@ -5,6 +5,22 @@ page names is on GitHub; nothing depends on the container it was written in. Wri
 "if we run out of token credits here that I can move to another account and pick up the final work from there ...
 collect any local context, research, homework, work and write up that is only available here").
 
+## 0. Before anything: access, branches, environment
+
+- **GitHub.** The session's account must reach `neema2/legend-lite` (claude.ai's GitHub connector, with the Claude
+  GitHub App on the repository). Fetch the three branches below by name.
+- **Which branches you may push.** A new session's harness names a working branch of its own (`claude/<something>`).
+  The user's word for this handoff (given in the message that starts the session) is what lets it push to the branches
+  below: `claude/c07-wip-z7trsb` (scratch, free) and `claude/one-edition-l4-z7trsb` (the step branch). PR #148's branch,
+  `claude/jolly-dirac-z7trsb`, only with the user's explicit go in that session; `main` never without it. Any other
+  scratch branch `claude/...` is free (AGENTS.md, "Scratch branches").
+- **The environment.** The main work needs only package registries (Bazel's dependencies come through
+  `tools/cloud-distdir.sh`, `docs/CLOUD_SESSIONS.md`). The cloud database lanes (Databricks, Snowflake, BigQuery) need
+  an environment that sets `DB_AWS_ACCESS_KEY_ID` and `DB_AWS_SECRET_ACCESS_KEY` (this account's "Legend Dev"); a new
+  account creates its own, or leaves those lanes to CI and to the user. Never paste a key into a session or the repo.
+- **Sessions in this account** (lanes, workers) cannot be reached from another account; their work arrives only through
+  pushed branches.
+
 ## 1. Read first, in this order
 
 1. `AGENTS.md`, the section **"The one-seam goal"**. It is the finish line, and the one meaning of "consolidated":
@@ -44,7 +60,7 @@ collect any local context, research, homework, work and write up that is only av
 |---|---|---|
 | `claude/jolly-dirac-z7trsb` | `7921985a0` | **PR #148**, the program's one pull request. CI green there (55/55). A push to it is a deliberate CI run. |
 | `claude/one-edition-l4-z7trsb` | `0784e1c79` | The step branch: 32 commits past PR #148 (L4 through C10/C11), pushed. **Not green**: `//core:census` fails there (section 4). |
-| `claude/c07-wip-z7trsb` | this page's commit | Batch A in progress, on top of the step branch: scratch commits, to be squashed into clean commits on the step branch. Not for landing as is. |
+| `claude/c07-wip-z7trsb` | its head (this page's last commit) | Batch A in progress, on top of the step branch: scratch commits, to be squashed into clean commits on the step branch. Not for landing as is. |
 
 `main` is never pushed without the user's explicit word in that session (AGENTS.md, "Pushing to main").
 
@@ -61,7 +77,8 @@ collect any local context, research, homework, work and write up that is only av
   `NoEngineTestText.NONE`): every "is it installed?" check gone. **Under the one-seam goal these are still hooks with
   many call sites** (plan §0a): an intermediate step, not consolidation.
 - `compat.Harness` and `compat.HarnessDoor`: their five booleans replaced by parts (`HarnessDoor.Edge`, two bundles).
-  The user would rather each door row list its parts directly, with no `NONE`/`COMPATIBILITY` bundle names.
+  The session's own proposal (not yet put to the user as a decision): each door row lists its parts directly, with no
+  `NONE`/`COMPATIBILITY` bundle names, which are still mode labels.
 - C13: the generator's timestamp format is data the type-checker writes (`TypedTestDataGen.timestampText`, a
   `List<DateFmt>`), no boolean; `DateFmt.SECONDS` added.
 - F9: H2's `JSON_ARRAYAGG` key order written with its null order, never left to the session. F11: `setUpDataSQLs`
@@ -80,8 +97,9 @@ collect any local context, research, homework, work and write up that is only av
   - `BodyRouterParityTest`, every test: "a row no body meets: [Refused[... body=DatabaseType.DB2 ...]]". A class-level
     check of refused rows; find what registers the DB2 row (likely the rewritten `productText`, which now plans at
     the query door in two styles and then runs on the test road).
-  - `DatabaseHalfDe5Test.aPlanHandleOnTheProductIsRefusedByNameUnderEveryJudge`: read its message; the refusal is now
-    `StepAfterInlining.Refused`.
+  - `DatabaseHalfDe5Test.aPlanHandleOnTheProductIsRefusedByNameUnderEveryJudge`: the refusal had become a new
+    exception type (since deleted: the plan handle's tolerance moved into the harness's step, the product's refusal a
+    plain `NotImplementedException` again).
   - `EngineProjectAudienceTest`: expects no SQL-text arm (`null`); it is now `NoEngineTestText.NONE`.
 - `//compatibility/test-runner:guardrails` (13): each a pin the new objects need, with a dated note, or a re-measure:
   `OpenClassMembersTest` (2), `HookRulingTest.everyImplementerOfARuledHookIsTheEdges`, `EdgeSeparationTest` (test side
@@ -103,8 +121,13 @@ INTERIM). What is left: one focused round green, then steps 3-4 below.
    at the measured numbers. Every later report leads with its two numbers. (Done.)
 2. Fix the round's failures above; one focused round (section 6) green.
 3. An independent audit of batch A, given the one-seam goal and the diff, never the author's conclusion.
-4. Squash the scratch commits into clean commits on `claude/one-edition-l4-z7trsb`; push; with the user's go, merge
-   into PR #148's branch for CI on every OS.
+4. Squash the scratch commits into clean commits on `claude/one-edition-l4-z7trsb` (`git diff 0784e1c79 <head>` is
+   the whole batch), one commit per change, each compiling and each with its own guard pins: (a) the one-seam goal, the
+   plan's section 0a and this handoff (documents); (b) `OneSeamLedgerTest` and its planted classes; (c) the core
+   census's re-pins for the already-pushed C14/C15/C12d/C35 (they were never measured); (d) C07a/C07b, the plan texts
+   after inlining; (e) the test-data route on the product's one statement; (f) the product's objects in place of absent
+   hooks and the harness tables' parts; (g) C13 as data; (h) F9 and F11. Push; then, with the user's go, merge into PR
+   #148's branch for CI on every OS.
 
 ## 5. What is left after batch A, in order (plan §0a)
 
@@ -146,6 +169,11 @@ INTERIM). What is left: one focused round green, then steps 3-4 below.
 ## 7. Decisions waiting on the user
 
 From batch A and the second audit:
+0. The edition-reads ledger (`SystemEditionReadsLedgerTest`, which grows only on the user's word): batch A adds 8
+   reads -- the harness tables and the options' defaults naming the product's objects where `null` stood, and the
+   test planner's one call to check a body -- and removes more (the ledger's total 173 -> 167, rows 138 -> 135). Put to
+   the user on 2026-12-03 with the recommendation to approve them as interim, marked to leave with step 3 of section
+   5 (the harness's assert machinery out of the test runner); the user had not answered when this was written.
 1. The test-data route's line order (section 4): accept, with a register row?
 2. F2, the seed route (`TestDataRoutes.seedData`/`seedJson`): the edge writes its own SQL and spells a timestamp in SQL
    as legend-engine's Java does. The clean fix needs a relation-typed planned value in the core (today
