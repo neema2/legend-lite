@@ -30,6 +30,58 @@ public final class HeldValues {
                     Pure.AT_MULTIPLICITY_TO_ONE, Pure.AT_COLLECTION_FIRST, Pure.AT_COLLECTION_LAST,
                     Pure.AT_COLLECTION_AT, Pure.AT_COLLECTION_HEAD)));
 
+    /** The Number-declared natives that COMPUTE a number (the reference's {@code
+     *  NumericUtilities.toPureNumberValueExpression} with its Decimal flag): their result's kind is the JOIN of their
+     *  operands' kinds. The ONE list: the type-checker refines a call's type by it ({@code compiler.spec.NumberKinds})
+     *  and the lowering reads by it the kind a value typed Number holds ({@link #joinedKind}). */
+    public static final java.util.Set<String> ARITHMETIC = java.util.Set.of(
+            "meta::pure::functions::math::plus", "meta::pure::functions::math::minus",
+            "meta::pure::functions::math::times", "meta::pure::functions::math::rem",
+            "meta::pure::functions::math::abs", "meta::pure::functions::math::sum");
+
+    /** The operands of {@code spec} where it is such arithmetic -- a written list argument's elements one by one
+     *  ({@code plus([1, 2.5])}) -- or null. */
+    public static @com.legend.base.Nullable java.util.List<TypedSpec> arithmeticOperands(TypedSpec spec) {
+        if (!(spec instanceof TypedNativeCall c) || c.args().isEmpty() || !c.callee().isNative()
+                || !ARITHMETIC.contains(c.callee().qualifiedName())) {
+            return null;
+        }
+        java.util.List<TypedSpec> out = new java.util.ArrayList<>();
+        for (TypedSpec a : c.args()) {
+            out.addAll(a instanceof TypedCollection tc ? tc.elements() : java.util.List.of(a));
+        }
+        return out;
+    }
+
+    /**
+     * THE KIND ARITHMETIC TYPED Number HOLDS, where {@code kindOf} names each operand's: a Decimal if any operand is
+     * one, else a Float if any is one, else an Integer (Pure's join, as {@link #ARITHMETIC} says); null where
+     * {@code spec} is no such call or an operand's kind is unnamed. The lowering reads it where the type-checker
+     * left the type Number (an operand written {@code ->cast(@Number)}): before it, {@code
+     * abs((1.5)->cast(@Number) - (2.5)->cast(@Number)) <= 1->cast(@Number)} had no kind and was the database's
+     * {@code <=}, true, beside {@code abs(1.5 - 2.5)->cast(@Number) <= 1->cast(@Number)}, a Float against an
+     * Integer, false (the inconsistency recorded 2026-11-29; the user, 2026-12-03: "Find cause, if not crazy
+     * expensive fix it").
+     */
+    public static @com.legend.base.Nullable String joinedKind(TypedSpec spec,
+            java.util.function.Function<TypedSpec, String> kindOf) {
+        java.util.List<TypedSpec> operands = arithmeticOperands(spec);
+        if (operands == null) {
+            return null;
+        }
+        boolean anyFloat = false;
+        boolean anyDecimal = false;
+        for (TypedSpec o : operands) {
+            String k = kindOf.apply(o);
+            if (k == null || !k.equals("Integer") && !k.equals("Float") && !k.equals("Decimal")) {
+                return null;
+            }
+            anyFloat |= k.equals("Float");
+            anyDecimal |= k.equals("Decimal");
+        }
+        return anyDecimal ? "Decimal" : anyFloat ? "Float" : "Integer";
+    }
+
     /**
      * WHAT {@code side}'S VALUES ARE VALUES OF, where it only keeps, reorders or picks among the values it is given:
      * a {@code filter}'s source; the list a {@code sort}, a {@code reverse}, a {@code take}, a {@code drop}, a

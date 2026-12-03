@@ -120,8 +120,8 @@ class AssertVerdictSpliceTest {
         conn.close();
     }
 
-    /** {@code query} in the compatibility edge's plan style: these read an activity's SQL, which is legend-engine's
-     *  text (the edge's: phase D's O3, 2026-11-13). */
+    /** {@code query} in the compatibility edge's plan style: these read an activity's SQL, which is lite's own SQL
+     *  for the database it ran on (C14, 2026-12-03; legend-engine's text until A2, 2026-11-19). */
     private static Lean.Result run(String query) throws SQLException {
         return com.legend.testing.EdgeProgram.last(MODEL, query, "e::RT", conn, com.legend.testing.EdgeProgram.upstream());
     }
@@ -161,16 +161,18 @@ class AssertVerdictSpliceTest {
                 + "meta::relational::mapping::RelationalActivity))->at(0)"
                 + "->cast(@meta::relational::mapping::RelationalActivity)"
                 + ".sql;}").one();
-        // lite's own text since A2 (2026-11-19, CP-4): the edge's H2 dialect's, legend-engine's printer gone
-        assertEquals("SELECT \"t0\".NAME AS \"name\"\nFROM P AS \"t0\"", v);
+        // lite's own SQL for the database it ran on (DuckDB here), on every door since C14 (2026-12-03, the user: "yes
+        // the sql lite ran!"); the edge's H2 dialect's text from A2 (2026-11-19) until then
+        assertEquals(PRODUCT_ACTIVITY_SQL, v);
     }
 
     @Test
-    @DisplayName("S310: on the product road the activity's sql is lite's own SQL, what ran -- never engine's text")
+    @DisplayName("S310: on every door the activity's sql is lite's own SQL, what ran -- never engine's text")
     void theProductsActivitySqlIsLitesOwn() throws Exception {
         // S310 (RULED by the user 2026-11-14, DE2 (a)): the product's style reports the chain's own statement, the
-        // product's lowering in the runtime database's (DuckDB's) product dialect; the edge's is its H2 dialect's (above;
-        // legend-engine's text until A2, 2026-11-19)
+        // product's lowering in the runtime database's (DuckDB's) product dialect; the edge's door reports the same
+        // since C14 (2026-12-03, the user: "yes the sql lite ran!"; its H2 dialect's text until then, legend-engine's
+        // until A2, 2026-11-19)
         String query = "{|let result = execute(|e::Person.all()"
                 + "->project([p|$p.name], ['name']), e::M, e::RT.runtimeValue, []);"
                 + " $result.activities->filter(a|$a->instanceOf("
@@ -180,7 +182,7 @@ class AssertVerdictSpliceTest {
         String product = String.valueOf(Program.last(MODEL, query, "e::RT", conn,
                 ExecuteOptions.NONE.withJudgeMode(Program.laneJudge())).one());
         assertEquals(PRODUCT_ACTIVITY_SQL, product);
-        assertTrue(!product.equals(run(query).one()), "the edge's is its own dialect's text: " + product);
+        assertEquals(product, run(query).one(), "the edge's door reports what ran, as the product's does");
     }
 
     /** lite's own DuckDB SQL for {@code Person.all()->project([p|$p.name], ['name'])} (S310). */
@@ -195,8 +197,9 @@ class AssertVerdictSpliceTest {
                 + "->project([p|$p.name], ['name']), e::M, e::RT.runtimeValue, []);"
                 + " meta::relational::mapping::sqlRemoveFormatting($result);}"))
                 .value();
-        // lite's own text since A2 (2026-11-19, CP-4), its line breaks removed by the verbatim helper
-        assertEquals("SELECT \"t0\".NAME AS \"name\"FROM P AS \"t0\"", v);
+        // lite's own SQL for the database it ran on since C14 (2026-12-03), its line breaks removed by the verbatim
+        // helper
+        assertEquals(PRODUCT_ACTIVITY_SQL.replace("\n", ""), v);
     }
 
     @Test

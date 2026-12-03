@@ -1466,6 +1466,11 @@ class BodyRouterParityTest {
                 + "; meta::relational::mapping::sqlRemoveFormatting($r);}", "select count(*) from FIRM",
                 FIRM_ROWS, com.legend.testplan.PlanningOptions.JudgeMode.HOST));
         assertTrue(frameSql.startsWith("SELECT "), frameSql);   // lite's own text since A2 (2026-11-19, CP-4)
+        // the same frame's SQL as it ran, its line breaks kept (the activity's own text)
+        String frameText = text(run(backend, ctx, "x::RT", "{| let r = " + EXECUTE + "; $r.activities->filter(a|$a"
+                + "->instanceOf(meta::relational::mapping::RelationalActivity))->at(0)"
+                + "->cast(@meta::relational::mapping::RelationalActivity).sql;}", "select count(*) from FIRM",
+                FIRM_ROWS, com.legend.testplan.PlanningOptions.JudgeMode.HOST));
         // another spelling of the same query (the rows agree), and the same spelling over other rows
         String sameRows = respelled(ours);
         String otherRows = overOtherRows(ours);
@@ -1501,10 +1506,12 @@ class BodyRouterParityTest {
                     + ");}", "select count(*) from FIRM", FIRM_ROWS, mode);
             assertTrue(diverged.outcome.startsWith("AssertFailed") && diverged.outcome.contains("diverged"),
                     "the rows differ: the appeal fails the assert: " + diverged.outcome);
-            // a frame's executed SQL against another spelling of it: the appeal reads the frame's rows (MATCH)
+            // a frame's executed SQL against another spelling of it: the appeal reads the frame's rows (MATCH). The
+            // golden is replayed, so it is the frame's text with its line breaks as spaces: lite's text names its
+            // aliases bare since C14 (2026-12-03), and with its breaks removed an alias runs into the next keyword
             Run frameMatched = assertParity(backend, ctx, "x::RT", "{| let r = " + EXECUTE
                     + "; meta::relational::functions::asserts::assertSameSQL('"
-                    + pure(respelled(frameSql)) + "', $r);}",
+                    + pure(respelled(frameText.replace("\n", " "))) + "', $r);}",
                     "select count(*) from FIRM", FIRM_ROWS, mode);
             assertEquals("ok", frameMatched.outcome, "the frame's rows agree: the appeal holds");
             assertTrue(frameMatched.verdicts.toString().contains("refereed MATCH"), frameMatched.verdicts.toString());

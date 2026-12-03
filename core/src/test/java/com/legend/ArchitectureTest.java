@@ -1135,8 +1135,9 @@ final class ArchitectureTest {
             "lowering.SqlPostProcessors#apply(com.legend.sql.SqlQuery, java.util.Map)", "com.legend.edge.EnginePlans",
             "lowering.SqlPostProcessors#apply(com.legend.sql.SqlQuery, java.util.function.UnaryOperator)",
             "com.legend.edge.EnginePlans",
-            "lowering.SqlPostProcessors#applyRecorded(com.legend.sql.SqlQuery, java.util.Map, boolean, boolean)",
-            "com.legend.edge.EnginePlans",
+            // (lowering.SqlPostProcessors#applyRecorded and planner.PlanEnv#postProcessors left 2026-12-03, the
+            // one-edition program's C14: their one edge caller, EnginePlans.activitySql, deleted -- an activity reports
+            // lite's own SQL on every door, the user: "yes the sql lite ran!")
             "lowering.SqlPostProcessors#nonExecutable(com.legend.sql.SqlQuery)", "com.legend.edge.EnginePlans",
             // (planner.BodyPlanner#boundContext left 2026-11-18, J40's only-edge-callers census: edge.RuntimeContexts)
             "planner.BodyPlanner#featuresOf(com.legend.planner.PlanEnv, java.util.List)", "com.legend.edge.EnginePlans",
@@ -1152,7 +1153,6 @@ final class ArchitectureTest {
             "planner.PlanEnv#features()", "com.legend.edge.EnginePlans",
             "planner.PlanEnv#generatorPlanText()", "com.legend.edge.EnginePlans",
             "planner.PlanEnv#options()", "com.legend.edge.EnginePlans",
-            "planner.PlanEnv#postProcessors()", "com.legend.edge.EnginePlans",
             "planner.PlanEnv#queryLets()", "com.legend.edge.EnginePlans",
             "planner.PlanEnv#runtimeFqn()", "com.legend.edge.EnginePlans",
             // planner.PlanEnv#style() GONE 2026-11-17 (Phase 6's A, the orchestrator's approved method list): the edge
