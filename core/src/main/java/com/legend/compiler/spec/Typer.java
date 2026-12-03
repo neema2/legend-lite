@@ -1924,8 +1924,7 @@ final class Typer {
         var words = com.legend.compiler.spec.edition.TraceComments.isComment(source.info().type(), ap.property())
                 ? com.legend.compiler.spec.edition.EditionRules.traceWords(edition()) : null;
         if (words != null && !Multiplicity.Bounded.ONE.equals(source.info().multiplicity())) {
-            return synth(Calls.platform("map", List.of(ap.receiver(), new LambdaFunction(List.of(new Variable("_tc0")),
-                    List.of(new AppliedProperty(new Variable("_tc0"), ap.property()))))), env);
+            return com.legend.compiler.spec.edition.TraceComments.aroundEach(source, ap.property(), member, words, ctx);
         }
         TypedPropertyAccess read = new TypedPropertyAccess(source,
                 relColName != null ? relColName : ap.property(),
