@@ -33,6 +33,11 @@ commits: the committed DuckDB rosters were stale before batch A (the drift the m
 `1560db354`: "two now pass, one now fails"). The spikes compare against the measured rosters in `spike-baseline/`,
 never the committed ones.
 
+On H2 the same test fails at both commits, so no roster moves (a roster lists names), but batch A changed its
+message: "DialectCapability: UNNEST reached a dialect without an unnest placement" at `0784e1c79` (the gap of lite's
+H2 dialect, reached after the plan text was answered), the new refusal at the base (`4e5d02d`). The same regression,
+seen earlier in the body.
+
 **The focused round on the base:** 42 of 42 targets passed, no failing case, 11 minutes wall on a warm build; the
 system guards among them, so every pin matches the base.
 
