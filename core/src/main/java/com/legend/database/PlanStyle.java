@@ -74,12 +74,9 @@ public interface PlanStyle {
     // installed in a run's options by the door definition that runs it (testplan.PlanningOptions#sqlTextArm), never a
     // question to the style)
 
-    /** {@link #facet(Class)}, asked where the call that needs it is known (the separation census's B17, 2026-11-17, for
-     *  a lowering facet; {@code lowering.PureOnlyTexts} since part B's B8a deleted {@code lowering.ResultEnvelopes},
-     *  2026-11-30): the
-     *  product's style throws {@code refusal}'s exception -- the
-     *  call's own sentence, a user can act on, and its phase -- the edge's answers as {@link #facet(Class)} does. */
-    <F> F facet(Class<F> kind, java.util.function.Supplier<? extends RuntimeException> refusal);
+    // (facet(kind, refusal), a facet asked with its call's refusal, the product's style throwing it: deleted 2026-12-02,
+    // the one-edition program's L4, census C08 -- its one kind, lowering.PureOnlyTexts, went: the texts only legend-pure
+    // writes are written on every door and refused in lite's edition by the type-checker)
 
     /** THE PRODUCT'S STYLE (phase D's D1.0): each declared type's statements written in the product's own dialect
      *  ({@link Databases#dialect}), and none of legend-engine's text; the compatibility edge hands its own (G5). */
@@ -96,10 +93,6 @@ public interface PlanStyle {
                     + ": upstream's forms are the compatibility edge's (com.legend.edge), never the product's");
         }
 
-        @Override
-        public <F> F facet(Class<F> kind, java.util.function.Supplier<? extends RuntimeException> refusal) {
-            throw refusal.get();
-        }
 
 
 

@@ -96,10 +96,6 @@ public final class HarnessText {
             return base.facet(kind);
         }
 
-        @Override
-        public <F> F facet(Class<F> kind, java.util.function.Supplier<? extends RuntimeException> refusal) {
-            return base.facet(kind, refusal);
-        }
 
         @Override
         public <F> F twoForm(Class<F> kind, F productForm) {

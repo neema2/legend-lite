@@ -10,10 +10,11 @@ import com.legend.sql.SqlExpr;
 /**
  * THE PRODUCT'S TEXT PARTS A REPRESENTATION IS COMPOSED FROM (C5's step A, the orchestrator's ruling of 2026-11-17):
  * the one explicit facade through which the compatibility edge's legend-pure representation ({@code toRepresentation},
- * the judges' {@code %r}; {@link PureOnlyTexts#representationOf}, {@link PureOnlyTexts#formatR}) reaches the lowering's
+ * the judges' {@code %r}; {@link PureTexts#representationOf}, {@link PureTexts#formatR}) reaches the lowering's
  * own semantics -- each member the product's rule as it is, nothing upstream's. Listed by name in
- * {@code ArchitectureTest}'s entries (no wildcard). The edge's list text ({@code edge.PureListTexts}) reads
- * {@link #pureToString} too (stage B's B2b S5c, 2026-11-25, when the RelationTexts facet it read it through went).
+ * {@code ArchitectureTest}'s entries (no wildcard). (The edge's list text, {@code edge.PureListTexts}, read
+ * {@link #pureToString} too from stage B's B2b S5c, 2026-11-25, until it went with L4 of the one-edition program,
+ * 2026-12-02: a list's text in the middle of a computation is lite's on every door, census C10.)
  */
 public final class ReprParts {
 

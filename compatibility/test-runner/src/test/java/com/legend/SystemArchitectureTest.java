@@ -865,7 +865,9 @@ class SystemArchitectureTest {
      *       comparison (BURNDOWN's A10, findings 2, 5 and 8), each moved by round 2's R1: a graph fetch's one root
      *       written as a JSON object (legend-engine's serializer's layout; {@code EdgeLoweringForms}, MEANING), a
      *       graph fetch key's date-time in legend-engine's spelling (the style's graph keys), and legend-pure's
-     *       date-time text folded into a SQL literal ({@code EdgeDateTimeTexts}, CONSTANT).</li>
+     *       date-time text folded into a SQL literal ({@code EdgeDateTimeTexts}, CONSTANT, gone with L4 of the
+     *       one-edition program, 2026-12-02: legend-pure's edition's representation, the core's
+     *       {@code lowering.PureTexts}).</li>
      * </ul>
      * What it holds: a direct dependency of the compiled class on the SQL tree or a dialect. What it does not: that a
      * named class writes only what its kind allows -- that is the reviewer's, and the drift alarm is the register.
@@ -883,9 +885,11 @@ class SystemArchitectureTest {
             java.util.Map.entry("com.legend.edge.EngineSeedText", "PLAN TEXT"),
             java.util.Map.entry("com.legend.edge.TestDataPlanText", "PLAN TEXT"),
             java.util.Map.entry("com.legend.edge.EdgeLoweringForms", "MEANING"),
-            java.util.Map.entry("com.legend.edge.EdgePureOnlyTexts", "FORMAT THE FUNCTION DEFINES"),
-            java.util.Map.entry("com.legend.edge.PureListTexts", "FORMAT THE FUNCTION DEFINES"),
-            java.util.Map.entry("com.legend.edge.EdgeDateTimeTexts", "CONSTANT"),
+            // (com.legend.edge.EdgePureOnlyTexts, PureListTexts and EdgeDateTimeTexts: deleted 2026-12-02, the
+            // one-edition program's L4, census C08, C10 and C11 -- legend-pure's texts a function defines are the
+            // core's lowering.PureTexts, reached in legend-pure's and legend-engine's editions, refused by name in
+            // lite's at the type-checker; a list's and a computed date-time's text in the middle of a computation
+            // are lite's on every door; a down move)
             java.util.Map.entry("com.legend.edge.PureText", "DIALECT"),
             // the tests' render target, the edge's dialects with the corpus's two hooks (the edition program's step 9,
             // slice 2, 2026-11-26; named here when slice 2 was re-based onto this rule, step 9 of 2026-11-30)
@@ -976,8 +980,9 @@ class SystemArchitectureTest {
     /** THE EDGE'S DIALECTS OVERRIDE ONLY WHAT IS NAMED HERE, both ways (the top-down audit of step 8's part A,
      *  2026-11-30, finding 3: {@link #noEdgeClassRewritesTheProductsSql} forbids a rewrite pass, but an edge dialect
      *  overriding a render arm -- a Float's text, a cast -- would write presentation SQL with nothing red). Each of
-     *  PureText's dialects subclasses the product's dialect for its database; what it declares is SQLite's refusal of
-     *  Decimal arithmetic, and the tests' harness's (HarnessText's: the edition program's step 9, slice 2, 2026-11-26,
+     *  PureText's dialects subclasses the product's dialect for its database (none is left since the one-edition
+     *  program's L4, 2026-12-02: SQLite's, which declared its Decimal arithmetic as REAL, the last); what one declares
+     *  is the tests' harness's (HarnessText's: the edition program's step 9, slice 2, 2026-11-26,
      *  moved them from PureText's; re-pointed here when slice 2 was re-based onto this rule, 2026-11-30) the raw
      *  statement's spelling (DuckDB, Postgres), and nothing else (DuckDB's {@code scanOrderPasses}, legend-engine's
      *  H2 scan order on the corpus lanes: 2026-11-30, part B's B9 (the user: "okay lets fail that test - seems like a
@@ -988,8 +993,9 @@ class SystemArchitectureTest {
             // step 9's S11, 2026-11-30 (the edge's package until then; a rename of the two rows)
             // (scanOrderPasses: 2026-11-30, step 8's part B's B9, carried by step 9, the scan-order imitation deleted, the hook with it)
             "com.legend.compat.HarnessText$DuckDb", java.util.Set.of("raw"),
-            "com.legend.compat.HarnessText$Postgres", java.util.Set.of("raw"),
-            "com.legend.edge.PureText$SQLite", java.util.Set.of("refusesDecimalArithmetic"));
+            "com.legend.compat.HarnessText$Postgres", java.util.Set.of("raw"));
+    // (com.legend.edge.PureText$SQLite's refusesDecimalArithmetic, the edge's Decimal arithmetic as REAL on SQLite:
+    // deleted 2026-12-02, the one-edition program's L4, census C02, defect F05; a shrink)
 
     @Test
     void theEdgesDialectsOverrideOnlyTheirNamedMethods() {
@@ -2651,8 +2657,9 @@ class SystemArchitectureTest {
      *  B's B8a; shrinks). */
     static final java.util.Map<Class<?>, Class<?>> FACET_PLANTS = java.util.Map.of(
             com.legend.planner.UpstreamPlans.class, planner.PlantedHostDoors.Facet.class,
-            com.legend.testplan.EngineTestText.class, planner.PlantedHostDoors.TestText.class,
-            com.legend.lowering.PureOnlyTexts.class, planner.PlantedHostDoors.PureOnlyText.class);
+            com.legend.testplan.EngineTestText.class, planner.PlantedHostDoors.TestText.class);
+            // (lowering.PureOnlyTexts: gone 2026-12-02 with its facet, L4 of the one-edition program, census C08; a
+            // shrink)
 
     /**
      * THE RULES OVER THE HOSTS' DOORS (the GUARD stream's C.5, 2026-11-17; one table since the C.5 review's MUST-FIX
@@ -2728,7 +2735,6 @@ class SystemArchitectureTest {
         org.junit.jupiter.api.Assertions.assertEquals(new java.util.TreeSet<>(java.util.Set.of(
                 "theHostsDoorsReachNoEdge", "dialectsAreTheProductsOrTheEdges",
                 "onlyTheEdgeImplementsAStylesFacet UpstreamPlans", "onlyTheEdgeImplementsAStylesFacet EngineTestText",
-                "onlyTheEdgeImplementsAStylesFacet PureOnlyTexts",
                 "onlyTheEdgeCallsTheSpellingDoors", "reflectionIsBannedInProduction",
                 "onlyTheEdgeImplementsTheHooksUpstreamSide")), names, "the rules over the hosts' doors");
     }

@@ -31,6 +31,8 @@ EDGE_TEST_SRCS = [
     "src/test/java/com/legend/DoorInputsRegistryTest.java",
     # P3 (the one-edition program's proof, 2026-12-02): legend-pure's and legend-engine's editions as the edge's rows
     "src/test/java/com/legend/edge/EditionRowsTest.java",
+    # L4 (2026-12-02, census C08): the texts only legend-pure writes, admitted by the code's edition
+    "src/test/java/com/legend/edge/PureOnlyTextsEditionTest.java",
     # P4 (the one-edition program's proof, 2026-12-02): code of two editions typed together
     "src/test/java/com/legend/edge/EditionMixingTest.java",
     # the proof's open checks (2026-12-02)

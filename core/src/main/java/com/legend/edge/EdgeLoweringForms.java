@@ -72,15 +72,6 @@ final class EdgeLoweringForms implements com.legend.lowering.LoweringForms {
 
 
     
-    /** legend-engine's parser's one tolerance (Json.parseOne lenient: corpus goldens with a missing comma between array
-     *  object elements, testSubTypeAtRootLevelWithInheritanceMapping's expected text): {@code '}{'} reads as
-     *  {@code '},{'} before the strict JSON cast (the audit's J2, moved from the product's lowering). */
-    @Override
-    public SqlExpr parsedJson(SqlExpr text) {
-        return new SqlExpr.Cast(SqlExpr.Call.of(com.legend.sql.SqlFn.REGEXP_REPLACE, text,
-                new SqlExpr.StringLit("\\}\\s*\\{"), new SqlExpr.StringLit("},{"), new SqlExpr.StringLit("g")),
-                com.legend.sql.SqlType.Scalar.JSON, SqlExpr.Reason.CARRIER);
-    }
 
     // (existsJoin and whereZones, legend-engine's "second exists emission" and its conjunct zones on every edge style:
     // deleted 2026-12-02, the one-edition program's L2, census C12e and C12f -- every door writes the EXISTS as lowered,

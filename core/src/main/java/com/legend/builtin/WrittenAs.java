@@ -15,7 +15,8 @@ import java.util.Map;
  * The type-checker writes an edition's own function for some calls: the word the edition writes for an empty cell its
  * last argument ({@code cellTextWritingEmpty}, {@code makeStringWritingEmpty}: legend-engine's and legend-pure's
  * {@code TDSNull}), and legend-engine's database text of a Float and a DateTime, its {@code toOne} with no check and
- * its {@code max} and {@code min} of two numbers, each with the arguments as written. Such a reader sees the call as
+ * its {@code max} and {@code min} of two numbers, and legend-pure's {@code parseJSON} (both editions'), each with the
+ * arguments as written. Such a reader sees the call as
  * written -- its platform function and its own arguments -- and reads nothing of who is asking. Like
  * {@link Comparisons#lites}, which names lite's comparison a door's stands for.
  */
@@ -51,6 +52,8 @@ public final class WrittenAs {
                 new Platform(Pure.MAX__NUMBER_1__NUMBER_1, 0));
         m.put(FunctionId.of(Pure.MIN_OF_TWO_AS_THE_DATABASE__NUMBER_1__NUMBER_1),
                 new Platform(Pure.MIN__NUMBER_1__NUMBER_1, 0));
+        // legend-pure's parseJSON, which its edition and legend-engine's write for every parseJSON (L4, census C12b)
+        m.put(FunctionId.of(Pure.PARSE_JSON_LENIENTLY__STRING_1), new Platform(Pure.PARSE_JSON__STRING_1, 0));
         return java.util.Collections.unmodifiableMap(m);
     }
 

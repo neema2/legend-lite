@@ -44,12 +44,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class PlanStyleSurfaceTest {
 
     /** The facet kinds, in order. */
-    static final List<String> KINDS = List.of("com.legend.planner.UpstreamPlans",
+    static final List<String> KINDS = List.of("com.legend.planner.UpstreamPlans"
             // (com.legend.testplan.EngineTestText: gone from the list 2026-11-30 with step 9's S3 -- the shipped edge's
             // styles judge no engine text, the tests' harness's answer that kind themselves; a shrink)
             // (com.legend.lowering.RelationTexts: gone 2026-11-25 with the facet, stage B's B2b S5c; a shrink)
             // (com.legend.lowering.ResultEnvelopes: gone 2026-11-30 with the facet, part B's B8a; a shrink)
-            "com.legend.lowering.PureOnlyTexts");
+            // (com.legend.lowering.PureOnlyTexts: gone 2026-12-02 with the facet, L4 of the one-edition program, census
+            // C08; a shrink)
+            );
 
     /** Members of a TWO_FORMS kind that break criterion (a), each with its reason: found 2026-11-17. */
     static final Map<String, String> TWO_FORM_EXCEPTIONS = Map.of();

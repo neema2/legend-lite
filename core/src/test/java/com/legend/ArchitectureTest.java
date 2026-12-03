@@ -957,31 +957,19 @@ final class ArchitectureTest {
             // facet, stage B's B2b S5c -- a relation's toString and toCSV are lite's own texts, ProductRelationText, and
             // a TDS's csv was refused by name (lite's CSV since the ruling of 2026-11-25, S405); the edge's list text, PureListTexts, reads the same pureToString through
             // the representation's facade below)
-            // C5 step A (2026-11-17, the orchestrator's ruling: one facade, each member listed, no #*): legend-pure's
-            // representation (toRepresentation, an assert's message) is the edge's (edge.EdgePureOnlyTexts), and the
-            // product parts it is built from -- a concatenation, a Pure toString, a date
-            // literal's text -- are the facade's (lowering.ReprParts); a date-time's text and the style's date-time
-            // facet are the lowering's own readers
-            "lowering.ReprParts#cat([Lcom.legend.sql.SqlExpr;)", "com.legend.edge.EdgePureOnlyTexts",
-            // + edge.PureListTexts (2026-11-25, stage B's B2b S5c: its mixed list's elements printed by this same
-            // pureToString, which it read through lowering.RelationTexts until that facade was deleted)
-            "lowering.ReprParts#pureToString(com.legend.lowering.Styled, com.legend.compiler.element.type.Type, "
-                    + "com.legend.sql.SqlExpr)", "com.legend.edge.EdgePureOnlyTexts com.legend.edge.PureListTexts",
+            // (C5 step A, 2026-11-17, the orchestrator's ruling: one facade, each member listed, no #* -- legend-pure's
+            // representation (toRepresentation, an assert's message) the edge's, edge.EdgePureOnlyTexts, built from the
+            // product parts of lowering.ReprParts (cat, pureToString, dateLiteralText), the style's date-time facet
+            // (DateTimeTexts#dateTimeText, Styled#dateTimes) and, for the list text, edge.PureListTexts: gone 2026-12-02,
+            // L4 of the one-edition program, census C08, C10 and C11 -- legend-pure's texts are the core's own
+            // lowering.PureTexts, which reads ReprParts inside the lowering, reached in legend-pure's and legend-engine's
+            // editions and refused by name in lite's at the type-checker; the two-form kinds deleted; a shrink of five
+            // entries)
             // (lowering.ReprParts#heldAsInteger left 2026-11-24, B2a's end design audit: since B2a the product prints
             // every Float by one rule, so the integer-held question is the edge's alone, EdgePureOnlyTexts; a shrink)
             // (the styled string entry's parts, lowering.EnvelopeParts and RelationParts, asked by the edge's
             // ResultEnvelopes facet since 2026-11-18: gone 2026-11-30 with the facet, part B's B8a -- legend-engine's
             // result JSON is printed at the edge where a test reads it, edge.UpstreamPrints and edge.JsonWalk; a shrink)
-            "lowering.ReprParts#dateLiteralText(com.legend.compiler.spec.typed.TypedSpec)",
-            "com.legend.edge.EdgePureOnlyTexts",
-            "lowering.DateTimeTexts#dateTimeText(com.legend.sql.SqlExpr, java.lang.String)",
-            "com.legend.edge.EdgePureOnlyTexts",
-            // EdgeLoweringForms builds the edge's Styled from the plan style's own date-time texts (2026-11-18, J40, the
-            // orchestrator's ruling (7), E-SQL's c0093e9749: one forms source; LoweringShape's entries went with it)
-            // EdgeLoweringForms left the callers 2026-11-19 (A2 of the compatibility program, stage A ratified by the
-            // user 2026-11-19: legend-engine's statement shape, EngineShape, deleted with its SQL text, CP-4) (a guard
-            // moving down only: approved by the user 2026-11-19 ~20:45 ("Approved to move guards down"))
-            "lowering.Styled#dateTimes()", "com.legend.edge.EdgePureOnlyTexts",
             // the test-data routes (edge.TestDataRoutes since phase D's D1.0b, merged 2026-11-15 in ca5c4338f9: the
             // callers moved from server.TestDataRoutes; dated 2026-11-17 by C.13-CI): the raw-SQL refusal of a typed
             // query, and the seed's one entry, which refuses

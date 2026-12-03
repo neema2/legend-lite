@@ -180,11 +180,11 @@ class ProductFormsUseTheirArgumentsTest {
     /** The records that ARE the style, handed whole to a form, not inputs a caller makes for it: their function
      *  components are the style's facets (the product's refusing, the edge's answering), never upstream's form computed
      *  by the product. Pinned exactly, shrink-only; each must hold a hook (theStyleRecordsAreStyles). */
-    static final Map<String, String> STYLE_RECORDS = Map.of(
-            "com.legend.lowering.Styled", "2026-11-18 (the GUARD stream's widening, train 18): the plan style's text"
-                    + " facets as the lowering reads them; pureOnly is the PureOnlyTexts facet -- Styled.PRODUCT's throws"
-                    + " the call's refusal, the edge's style answers legend-pure's texts -- so ListTexts#mixedList's and"
-                    + " VerdictWords#elementText's product forms rightly never ask it");
+    static final Map<String, String> STYLE_RECORDS = Map.of();
+    // (com.legend.lowering.Styled, 2026-11-18, the GUARD stream's widening, train 18: the plan style's text facets as
+    // the lowering read them, its pureOnly the PureOnlyTexts facet -- gone 2026-12-02, L4 of the one-edition program,
+    // census C08: Styled holds the lowering's forms alone, no function, so no form is handed a function through it; a
+    // shrink)
 
     /** One sentinel call record: which function was called, by its slot ("arg N", or "arg N.component" for a
      *  function inside a record argument). */

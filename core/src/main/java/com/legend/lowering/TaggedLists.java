@@ -833,11 +833,12 @@ public final class TaggedLists {
         return SqlExpr.Call.of(SqlFn.HASH, hashes);
     }
 
-    /** The list's print, Pure's: {@code [e1, e2, ...]}, each element printed as its kind. */
+    /** The list's print: its JSON array (the user's ruling of 2026-11-10), each element as its kind writes a JSON value,
+     *  on every door (L4 of the one-edition program, 2026-12-02, census C10: until then the style's two-form kind, the
+     *  edge's legend-pure {@code [e1, e2]}; in the middle of a computation it is lite's text, a register row, and a print
+     *  at the end is the edge's, from the typed value). */
     static SqlExpr print(Styled styled, SqlExpr.TaggedList tl) {
-        // the style's two-form kind (B8, 2026-11-17): the product's JSON array (the user's ruling of 2026-11-10), the
-        // edge's legend-pure [e1, e2]
-        return styled.lists().mixedList(styled, tl);
+        return json(styled, tl);
     }
 
     /** A mixed list as a JSON array: each element as its kind writes a JSON value -- a number and a Boolean as their

@@ -143,10 +143,6 @@ class EngineSubstitutesTest {
             return com.legend.database.PlanStyle.PRODUCT.facet(kind);
         }
 
-        @Override
-        public <F> F facet(Class<F> kind, java.util.function.Supplier<? extends RuntimeException> refusal) {
-            return com.legend.database.PlanStyle.PRODUCT.facet(kind, refusal);
-        }
     };
 
     private static String query(String subject, String args) {

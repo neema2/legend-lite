@@ -50,9 +50,8 @@ public final class PlantedHostDoors {
 
     // (RelationText: gone 2026-11-25 with the lowering's relation-text facet, stage B's B2b S5c; a shrink)
 
-    /** A host implementing the lowering's Pure-only-text facet. */
-    public abstract static class PureOnlyText implements com.legend.lowering.PureOnlyTexts {
-    }
+    // (PureOnlyText: gone 2026-12-02 with the lowering's Pure-only-text facet, L4 of the one-edition program, census
+    // C08; a shrink)
 
     // (ResultEnvelope: gone 2026-11-30 with the lowering's result-envelope facet, part B's B8a; a shrink)
 

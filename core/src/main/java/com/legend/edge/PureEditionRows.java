@@ -3,6 +3,7 @@
 
 package com.legend.edge;
 
+import com.legend.builtin.Pure;
 import com.legend.compiler.spec.CrossTypeRule;
 import com.legend.compiler.spec.edition.Edition;
 import com.legend.compiler.spec.edition.EditionRows;
@@ -52,17 +53,26 @@ public final class PureEditionRows implements EditionRows {
         return Map.of();
     }
 
+    /** {@code parseJSON} as legend-pure's parser reads a text, two objects with no comma between them read as two
+     *  elements (json-simple 1.1.1 underneath; L4 of the one-edition program, 2026-12-02, census C12b: the edge's
+     *  lowering form until then, on every compatibility door). legend-engine's edition writes it too: its tests run
+     *  legend-pure's {@code parseJSON}, the same inside a store query and outside one. */
+    static final Map<FunctionId, java.util.List<WhenTyped>> LENIENT_JSON = Map.of(
+            FunctionId.of(Pure.PARSE_JSON__STRING_1), java.util.List.of(new WhenTyped(Fact.ALWAYS, Pure.AT_LEGEND_LITE_PARSE_JSON_LENIENTLY.get(0))));
+
     private static final Map<FunctionId, java.util.List<WhenTyped>> TYPED = typed();
 
     private static Map<FunctionId, java.util.List<WhenTyped>> typed() {
         Map<FunctionId, java.util.List<WhenTyped>> m = new java.util.LinkedHashMap<>(UpstreamTies.TYPED);
         m.putAll(EmptyCellTexts.TYPED);
+        m.putAll(LENIENT_JSON);
         return java.util.Collections.unmodifiableMap(m);
     }
 
     /** Where equal numbers of different types land and which a sort, {@code max}, {@code min}, {@code greatest} and
      *  {@code least} keep ({@link UpstreamTies}; a sort's since P5, the rest since L4, 2026-12-02), and an empty TDS
-     *  cell's text ({@link EmptyCellTexts}, since L4): legend-pure's PureTable's rows until then. */
+     *  cell's text ({@link EmptyCellTexts}, since L4): legend-pure's PureTable's rows until then; and its lenient
+     *  {@code parseJSON} ({@link #LENIENT_JSON}). */
     @Override
     public Map<FunctionId, java.util.List<WhenTyped>> typedFunctions() {
         return TYPED;

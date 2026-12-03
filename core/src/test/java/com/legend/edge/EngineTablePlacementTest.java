@@ -131,10 +131,6 @@ class EngineTablePlacementTest {
             return PureText.PURE_V1.facet(kind);
         }
 
-        @Override
-        public <F> F facet(Class<F> kind, Supplier<? extends RuntimeException> refusal) {
-            return PureText.PURE_V1.facet(kind, refusal);
-        }
     };
 
     private static final ModelContext MODELLED = Compiler.compileModel(MODEL);

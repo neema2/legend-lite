@@ -118,37 +118,29 @@ public final class PureText {
             // (lowering.RelationTexts: gone 2026-11-25, stage B's B2b S5c -- a relation's toString and toCSV are lite's own
             // texts, ProductRelationText; legend-pure's and legend-engine's texts of a last step, a TDS's csv among them,
             // the doors' Java printer's, PrintedRelations)
-            if (kind == com.legend.lowering.PureOnlyTexts.class) {
-                return kind.cast(EdgePureOnlyTexts.INSTANCE);
-            }
+            // (lowering.PureOnlyTexts: gone 2026-12-02, L4 of the one-edition program, census C08 -- the texts only
+            // legend-pure writes are written on every door, lowering.PureTexts, and lite's edition refuses them where
+            // they are typed)
             // (lowering.ResultEnvelopes: gone 2026-11-30, part B's B8a -- legend-engine's result JSON is printed here,
             // at the edge, where a test reads it: UpstreamPrints, JsonWalk)
             throw new com.legend.error.NotImplementedException("the test-planning facet " + kind.getName()
                     + " is none of the declared kinds (com.legend.edge.PlanStyleFacets.KINDS)");
         }
 
-        @Override
-        public <F> F facet(Class<F> kind, java.util.function.Supplier<? extends RuntimeException> refusal) {
-            // the edge answers every declared kind: the call's refusal is the product's
-            return facet(kind);
-        }
 
         /** The edge's form of each declared two-form kind (none declared yet: the kinds arrive with their families,
          *  census B9's DateTime and F's TEXT_FORMS); a kind outside the closed list is refused by name. */
         @Override
         public <F> F twoForm(Class<F> kind, F productForm) {
             java.util.Objects.requireNonNull(productForm, "a two-form hook's product form");
-            if (kind == com.legend.lowering.ListTexts.class) {
-                return kind.cast(PureListTexts.INSTANCE);
-            }
+            // (ListTexts, legend-pure's [a, b], and DateTimeTexts, a literal's written text and +0000: gone 2026-12-02
+            // with L4 of the one-edition program, census C10 and C11 -- lite's text on every door in the middle of a
+            // computation, the edge's printers at the end)
             // (DatabaseSettingsForm, legend-engine's H2 database settings: the door's connection data since P8 of the
             // one-edition proof, 2026-12-02 -- the product's H2 dialect on legend-engine's database, dialect(H2))
             if (kind == com.legend.lowering.LoweringForms.class) {
                 // the lowering's two-form choices (the audit's K5, 2026-11-17), every edge style's alike
                 return kind.cast(EdgeLoweringForms.INSTANCE);
-            }
-            if (kind == com.legend.lowering.DateTimeTexts.class) {
-                return kind.cast(EdgeDateTimeTexts.INSTANCE);
             }
             // (planner.ExecutedValues, legend-engine's json-builder envelope around a serialized root's text composed in
             // SQL, train 17 item 2: gone 2026-11-30, part B's B8b -- printed here, at the edge, where a test reads it:
@@ -238,11 +230,6 @@ public final class PureText {
             return UPSTREAM.facet(kind);
         }
 
-        @Override
-        public <F> F facet(Class<F> kind, java.util.function.Supplier<? extends RuntimeException> refusal) {
-            refusePlanText(kind);
-            return UPSTREAM.facet(kind, refusal);
-        }
 
         /** UPSTREAM's form of each two-form hook: pure/v1 differs from it in its edition, legend-engine's, whose table
          *  also says which checks legend-engine's SQL does not write (B7's plain raises; until the edition program's
@@ -330,10 +317,6 @@ public final class PureText {
                 return facets.facet(kind);
             }
 
-            @Override
-            public <F> F facet(Class<F> kind, java.util.function.Supplier<? extends RuntimeException> refusal) {
-                return facets.facet(kind, refusal);
-            }
 
             @Override
             public <F> F twoForm(Class<F> kind, F productForm) {
@@ -353,21 +336,19 @@ public final class PureText {
     // 2026-11-20 with stage B's B1 -- legend-pure's words are worded after the run from a site's record,
     // PureMessages#worded)
 
-    /** The dialect a door plans {@code type}'s statements in: the product's own (com.legend.database.Databases), but for
-     *  SQLite, whose edge subclass still carries a mechanism of its own -- its Decimal arithmetic (C02, an edition row in
-     *  L4) -- the only exception (HookRulingTest.everyDoorPlansWithTheProductsDialect) until that step deletes it and
-     *  this method with it; H2 is the product's H2 dialect given legend-engine's session settings (C03, its connection's
-     *  data, P8). Since the one-edition program's L2 (2026-12-02; the user: "why would we not use product dialect
-     *  ... shouldn't they always use the product now"): until then ten more subclasses, empty since A2 (2026-11-19, CP-4:
-     *  lite prints its own SQL at every door), were the edge's for each database. */
+    /** The dialect a door plans {@code type}'s statements in: the product's own (com.legend.database.Databases), H2's
+     *  given legend-engine's session settings (C03, its connection's data, P8; L6 is its home). Since the one-edition
+     *  program's L2 (2026-12-02; the user: "why would we not use product dialect ... shouldn't they always use the
+     *  product now"): until then ten more subclasses, empty since A2 (2026-11-19, CP-4: lite prints its own SQL at every
+     *  door), were the edge's for each database; the last, SQLite's, went with L4 the same day (C02, F05:
+     *  HookRulingTest.everyDoorPlansWithTheProductsDialect). */
     public static SqlDialect dialect(DatabaseType type) {
         return switch (type) {
             // legend-engine's H2 database (MODE=LEGACY, DEFAULT_NULL_ORDERING=HIGH): the connection's data, on the
             // product's own H2 dialect (P8, 2026-12-02)
             case H2 -> new com.legend.sql.dialect.H2(EngineDatabaseSettings.INSTANCE);
-            case SQLite -> new SQLite();
-            case DuckDB, Postgres, Databricks, Snowflake, BigQuery, MariaDB, MySQL, Trino, ClickHouse, MongoDB, DB2, MemSQL,
-                 Sybase, SybaseIQ, Composite, SqlServer, Hive, Presto, Redshift, Spanner, Athena, Oracle, Aurora ->
+            case SQLite, DuckDB, Postgres, Databricks, Snowflake, BigQuery, MariaDB, MySQL, Trino, ClickHouse, MongoDB, DB2,
+                 MemSQL, Sybase, SybaseIQ, Composite, SqlServer, Hive, Presto, Redshift, Spanner, Athena, Oracle, Aurora ->
                     com.legend.database.Databases.dialect(type);
         };
     }
@@ -375,18 +356,10 @@ public final class PureText {
     // (H2, the edge's subclass that read legend-engine's settings from the style: gone with P8, 2026-12-02 -- the door's
     // H2 is the product's H2 dialect given legend-engine's session settings, its connection's data)
 
-    /** SQLite, spelled as upstream spells it. */
-    public static final class SQLite extends com.legend.sql.dialect.SQLite {
-        /** A Decimal's arithmetic as REAL arithmetic, as legend-engine would write it here, where the product refuses it by
-         *  name (no exact decimal: the edge program's §6 row 22, the orchestrator's ruling (c) of 2026-11-17, under the
-         *  user's 5b approval and the standing no-silent-approximation rule). */
-        @Override
-        protected boolean refusesDecimalArithmetic() {
-            return false;
-        }
-
-
-    }
+    // (SQLite, the edge's subclass that wrote a Decimal's arithmetic as REAL arithmetic, "as legend-engine would here":
+    // deleted 2026-12-02, the one-edition program's L4, census C02 and defect F05 -- legend-engine has no SQLite, and
+    // the user's ruling of that day, "for sqlite try to be consistent with other dbs", makes it exact or refused by
+    // name at every door, the product's SQLite dialect's own refusal)
 
     // (DuckDb, Postgres, Databricks, Snowflake, BigQuery, MariaDb, MySql, Trino, ClickHouse and MongoDb, the edge's
     // subclasses of the product's dialects, "spelled as upstream spells it", each overriding nothing since A2: deleted

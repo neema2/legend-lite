@@ -71,7 +71,8 @@ class EditionReadsLedgerTest {
             // the harness's raw-SQL translation (C04), the outside-any-store stamp (C19), the writer hooks only the
             // edge's writers use (C35), a quirk constant (C44), and exec's hooks for the harness's recorder and run
             // (C27, C28)
-            "com.legend.sql.dialect.SQLite.refusesDecimalArithmetic",
+            // (com.legend.sql.dialect.SQLite.refusesDecimalArithmetic, C02: deleted 2026-12-02, L4 -- SQLite refuses a
+            // Decimal's arithmetic at every door)
             "com.legend.sql.dialect.SqlDialect.raw",
             // (TypedNativeCall.outsideStore and stampedOutsideStore, C19: deleted 2026-12-02, L4)
             "com.legend.result.ResultSink.execution", "com.legend.result.ResultSink.planned",
@@ -123,7 +124,6 @@ class EditionReadsLedgerTest {
             Map.entry("Compiler -> database.PlanStyle.dialect", 1),
             Map.entry("TypedQuery -> database.PlanStyle.PRODUCT", 3),
             // the edge: the styles, the doors' editions, legend-engine's feature flags
-            Map.entry("edge.EdgePureOnlyTexts -> lowering.DateTimeTexts.dateTimeText", 2),
             Map.entry("edge.EngineComparisons -> compiler.spec.edition.Edition.ENGINE", 3),
             Map.entry("edge.EngineEditionRows -> compiler.spec.CrossTypeRule.AS_WRITTEN", 1),
             Map.entry("edge.EngineEditionRows -> compiler.spec.edition.Edition.ENGINE", 1),
@@ -143,13 +143,10 @@ class EditionReadsLedgerTest {
             Map.entry("edge.PureText -> database.PlanStyle.graphKeyString", 2),
             Map.entry("edge.PureText -> database.PlanStyle.traceCell", 2),
             Map.entry("edge.PureText -> database.PlanStyle.twoForm", 2),
-            Map.entry("edge.PureText -> edge.EdgeDateTimeTexts.INSTANCE", 1),
             Map.entry("edge.PureText -> edge.EdgeLoweringForms.INSTANCE", 1),
-            Map.entry("edge.PureText -> edge.EdgePureOnlyTexts.INSTANCE", 1),
             Map.entry("edge.PureText -> edge.EngineTable.DOOR", 1),
             Map.entry("edge.PureText -> edge.EngineTable.PCT", 1),
             Map.entry("edge.PureText -> edge.EngineTable.TESTS", 1),
-            Map.entry("edge.PureText -> edge.PureListTexts.INSTANCE", 1),
             Map.entry("edge.PureText -> edge.PureTable.DOOR", 1),
             Map.entry("edge.TestDataRoutes -> testdatagen.LitePrinting.INSTANCE", 1),
             Map.entry("edge.TestDataRoutes -> testdatagen.TestDataPlanner$Printing.checkTree", 1),
@@ -178,7 +175,6 @@ class EditionReadsLedgerTest {
             Map.entry("planner.PlanEnv -> database.PlanStyle.facet", 1),
             Map.entry("planner.PlanEnv -> database.PlanStyle.traceCell", 1),
             Map.entry("planner.PlanEnv -> database.PlanStyle.twoForm", 4),
-            Map.entry("planner.PlanEnv -> lowering.ProductListTexts.INSTANCE", 1),
             Map.entry("planner.PlanEnv -> lowering.ProductLoweringForms.INSTANCE", 1),
             Map.entry("planner.PlanEnv -> planner.Edition.rowsByDatabase", 1),
             Map.entry("planner.PlanEnv -> planner.Edition.table", 2),
@@ -210,20 +206,10 @@ class EditionReadsLedgerTest {
             Map.entry("lowering.Lowerer -> lowering.LoweringForms.objectReferenceConnection", 1),
             Map.entry("lowering.Lowerer -> platform.Feature.LEGACY_SQL_NULL_UNSAFE_EQUALS", 1),
             Map.entry("lowering.NamedRules -> lowering.EditionTable.emptyCellWord", 1),
-            Map.entry("lowering.ProductRelationText -> lowering.DateTimeTexts.dateTimeText", 1),
-            Map.entry("lowering.Scalars -> lowering.DateTimeTexts.dateTimeText", 1),
             Map.entry("lowering.Scalars -> lowering.EditionTable.checks", 3),
             Map.entry("lowering.Scalars -> lowering.EditionTable.lowersAs", 1),
-            Map.entry("lowering.Scalars -> lowering.ListTexts.anyList", 1),
-            Map.entry("lowering.Scalars -> lowering.PureOnlyTexts.formatPadded", 1),
-            Map.entry("lowering.Scalars -> lowering.PureOnlyTexts.formatR", 1),
-            Map.entry("lowering.Scalars -> lowering.PureOnlyTexts.instanceText", 1),
-            Map.entry("lowering.Scalars -> lowering.PureOnlyTexts.representation", 1),
-            Map.entry("lowering.Scalars -> lowering.PureOnlyTexts.representationOf", 1),
             Map.entry("lowering.Styled -> lowering.LiteEditionTable.INSTANCE", 1),
-            Map.entry("lowering.Styled -> lowering.ProductListTexts.INSTANCE", 1),
             Map.entry("lowering.Styled -> lowering.ProductLoweringForms.INSTANCE", 1),
-            Map.entry("lowering.TaggedLists -> lowering.ListTexts.mixedList", 1),
             // the dialects
             // L1 (2026-12-02, the one-edition program's finish line): the census's other mechanisms counted -- the
             // rules the edition's table names (C18, NamedRule: its switch reads an ordinal per arm), the outside-any-store

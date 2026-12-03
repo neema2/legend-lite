@@ -51,9 +51,9 @@ public interface LoweringForms {
     // 2026-12-02, settled per database; the product's exact decimal is the rule in every edition)
 
 
-    /** A text parsed to JSON ({@code parseJSON}; the audit's J2, RULED by the user 2026-11-17): the product's the text as
-     *  written; legend-engine's with its parser's one tolerance, {@code '}{'} read as {@code '},{'}. */
-    SqlExpr parsedJson(SqlExpr text);
+    // (parsedJson, a text parsed to JSON: went 2026-12-02, the one-edition program's L4, census C12b; legend-pure's
+    // parser's one tolerance is a function its edition and legend-engine's write, parseJsonLeniently, lowered in
+    // JsonLane on every door)
 
     // (existsJoin and whereZones, legend-engine's SQL shapes -- an EXISTS as a join to the distinct keys, and a WHERE's
     // conjuncts ordered by zone: deleted 2026-12-02, the one-edition program's L2, census C12e and C12f; every door

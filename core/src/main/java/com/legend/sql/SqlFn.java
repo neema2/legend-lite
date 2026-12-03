@@ -206,7 +206,8 @@ public enum SqlFn {
     /** A DateTime's text ({@code toString}, {@code format}'s {@code %s}): the product's is ISO 8601 in UTC, nine fraction
      *  digits and {@code Z} (2026-11-10, D_BRIEF §1; D1.2; nine since 2026-11-22; MongoDB's six), a STRFTIME the
      *  base renderer expands it to ({@code dialect.DateTimeText}). One operand, the value (the audit's K15, 2026-11-17:
-     *  a literal's written text, which legend-pure prints at its written precision, is the edge's alone, through the
+     *  a literal's written text, which legend-pure prints at its written precision, is legend-pure's edition's alone:
+     *  {@code lowering.PureTexts.dateReprOf}, its representation; until L4 of the one-edition program, 2026-12-02, the
      *  style's two-form DateTimeTexts). The compatibility edge's dialects write it as the product's do (until
      *  2026-11-26 a pass of theirs composed legend-pure's print for it, edge.PureDateTimePrint, deleted: the edition
      *  program's step 8). */
@@ -228,17 +229,19 @@ public enum SqlFn {
      *  (the editions' {@code cellTextWritingEmpty}, a named rule until L4; until 2026-11-28 a pass of the edge's dialects). */
     CELL_TEXT,
     // (FORMAT_PADDED, format's %0<w>d: gone 2026-11-17, the separation census's B8 (i) -- the edge composes it at
-    // lowering through the plan style's PureOnlyTexts facet, edge.EdgePureOnlyTexts; the product refuses at lowering)
+    // lowering through the plan style's PureOnlyTexts facet, edge.EdgePureOnlyTexts, until L4 of the one-edition
+    // program, 2026-12-02: now lowering.PureTexts, reached in legend-pure's and legend-engine's editions, the product's
+    // refused by name at the type-checker, compiler.spec.edition.PureOnlyTexts)
     // (an instance's toString: gone 2026-11-17, the separation census's B8 -- the edge writes '@_' and
-    // the id at lowering through the plan style's PureOnlyTexts facet, read by Scalars.pureToString under the caller's
-    // explicit Styled; the product refuses at lowering)
+    // the id at lowering through the plan style's PureOnlyTexts facet until L4, 2026-12-02: lowering.PureTexts now)
     // (a relation's text: gone 2026-11-17, the separation census's B8 -- the edge's
     // RelationTextLowering wrote the text itself at lowering (B17's facet) until B2b S5c deleted it, 2026-11-25)
     // (a user's toRepresentation: gone 2026-11-17, the separation census's B8 (i) -- the edge
-    // writes legend-pure's representation at lowering through the plan style's PureOnlyTexts facet; the product
-    // refuses at lowering)
+    // writes legend-pure's representation at lowering, through the plan style's PureOnlyTexts facet until L4,
+    // 2026-12-02: lowering.PureTexts now)
     // (a value's text in two forms: gone 2026-11-17, the separation census's B8 -- a list's text is the
-    // plan style's two-form kind lowering.ListTexts: the product's JSON array, the edge's legend-pure [a, b])
+    // plan style's two-form kind lowering.ListTexts until L4, 2026-12-02: the product's JSON array on every door
+    // now, census C10)
     // (an execution's trace text: gone 2026-11-17, the separation census's B8 (ii) -- the plan style's
     // traceText, the product's the id, the edge's legend-engine's comment, written at lowering)
     // Variant navigation: logical JSON access; text-extraction idioms are rendering

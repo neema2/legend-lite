@@ -388,8 +388,11 @@ final class Typer {
                 || c.callee().definition() == null) {
             return call;
         }
-        // SPIKE (2026-12-01): a function whose meaning differs by edition is its edition's own function, chosen here
-        // as a comparison is
+        // a text only legend-pure writes (format's %r and %0<w>d, toRepresentation, an instance's toString): refused
+        // by name in lite's edition, written in the others (L4 of the one-edition program, 2026-12-02, census C08)
+        com.legend.compiler.spec.edition.PureOnlyTexts.admit(in, c);
+        // a function whose meaning differs by edition is its edition's own function, chosen here as a comparison is
+        // (P3 of the one-edition program's proof, 2026-12-01)
         com.legend.model.FunctionId door = com.legend.builtin.Comparisons.readByADoor(c.callee().id())
                 ? com.legend.compiler.spec.edition.EditionRules.comparisonFunction(in, c.callee().id())
                 : com.legend.compiler.spec.edition.EditionRules.calledFunction(in, c.callee().id());

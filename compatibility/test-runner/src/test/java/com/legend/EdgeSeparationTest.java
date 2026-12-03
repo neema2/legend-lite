@@ -55,7 +55,9 @@ class EdgeSeparationTest {
             // (sql.dialect.DateTimePrintText: deleted 2026-11-17, census B12 -- the edge composes legend-pure's DateTime
             // print, edge.PureDateTimePrint)
             // (B5, com.legend.lowering.ResultEnvelopes: gone 2026-11-30 with the facet, part B's B8a; a shrink)
-            Map.entry("com.legend.lowering.PureOnlyTexts", "B8"),
+            // (B8, com.legend.lowering.PureOnlyTexts: gone 2026-12-02 with the facet, L4 of the one-edition program,
+            // census C08 -- legend-pure's texts are the core's lowering.PureTexts, reached in legend-pure's and
+            // legend-engine's editions and refused by name in lite's at the type-checker; a shrink)
             // (com.legend.lowering.Repr: deleted 2026-11-17, census B12's 2b -- legend-pure's representation the edge's
             // EdgePureOnlyTexts, toRepresentation's since C5 step A, format's %r's since 2b)
             // (com.legend.testplan.PlanStyleFacets, C4: gone from this list with step 9's S3, 2026-11-30 -- the facet list
@@ -154,15 +156,15 @@ class EdgeSeparationTest {
             // B8 (i), 2026-11-17: the texts only legend-pure writes, a hook from birth -- the interface, and the
             // product's code that only asks the style for it with the call's refusal (the lowering, its rules, the
             // planner's configuration, the facet list)
-            Map.entry("com.legend.lowering.PureOnlyTexts -> (stands in a product package)", "B8 HOOK-RULED 2026-11-17"),
-            Map.entry("com.legend.lowering.Scalars -> com.legend.lowering.PureOnlyTexts", "B8 HOOK-RULED 2026-11-17"),
+            // (lowering.PureOnlyTexts -> (stands in a product package), Scalars -> PureOnlyTexts: gone 2026-12-02 with
+            // the facet, L4 of the one-edition program, census C08; a shrink)
             // (lowering.VerdictSql -> lowering.PureOnlyTexts, C5 step A's (2026-11-17): gone 2026-11-21, item 3's S0, a
             // shrink -- the database judge plans for lite's flow alone and asks the facet nothing)
             // (B17, the relation-text facet's four rows -- Lowerer, the facet itself, PlanEnv and PlanStyleFacets ->
             // lowering.RelationTexts: gone 2026-11-25 with the facet, stage B's B2b S5c; a shrink)
             // the style's text facets as the lowering's static helpers read them (B8, the Styled seam, 2026-11-17)
-            Map.entry("com.legend.lowering.Styled -> com.legend.lowering.PureOnlyTexts", "B8 HOOK-RULED 2026-11-17"),
-            Map.entry("com.legend.planner.PlanEnv -> com.legend.lowering.PureOnlyTexts", "B8 HOOK-RULED 2026-11-17"),
+            // (Styled -> PureOnlyTexts, PlanEnv -> PureOnlyTexts: gone 2026-12-02 with the facet, L4 of the one-edition
+            // program, census C08; a shrink)
             // (PlanStyleFacets -> PureOnlyTexts, B8: gone with step 9's S3, 2026-11-30, as above)
             // C4, the engine-text assert's arm (the orchestrator's ruling of 2026-11-17): EngineTestText a bare hook (its
             // records top-level, its gates the edge's), asked only where the style judges engine text

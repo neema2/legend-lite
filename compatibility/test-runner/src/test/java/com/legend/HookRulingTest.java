@@ -84,9 +84,10 @@ class HookRulingTest {
                     () -> PlanStyle.PRODUCT.facet(com.legend.planner.UpstreamPlans.class))),
             // (census B5, 2026-11-17 (Phase 6), lowering.ResultEnvelopes, legend-engine's result envelope composed at
             // lowering: gone 2026-11-30 with the facet, part B's B8a -- printed at the edge where a test reads it; a shrink)
-            // census B8 (i), 2026-11-17: the texts only legend-pure writes, composed at lowering
-            Map.entry(com.legend.lowering.PureOnlyTexts.class, List.of(
-                    () -> PlanStyle.PRODUCT.facet(com.legend.lowering.PureOnlyTexts.class))),
+            // (census B8 (i), 2026-11-17, lowering.PureOnlyTexts, the texts only legend-pure writes composed at
+            // lowering through the style's facet: gone 2026-12-02 with the facet, L4 of the one-edition program, census
+            // C08 -- reached in legend-pure's and legend-engine's editions, the core's lowering.PureTexts, and refused
+            // by name in lite's at the type-checker, compiler.spec.edition.PureOnlyTexts; a shrink)
             // (census B17, 2026-11-17, lowering.RelationTexts: gone 2026-11-25 with the facet, stage B's B2b S5c; a shrink)
             // census C4, 2026-11-17: the engine-text assert's arm, and the hook only its answers hand out (the
             // collector): each reached through the facet the product refuses. (Since 2026-12-02, the one-edition
@@ -289,7 +290,8 @@ class HookRulingTest {
     static final Set<String> HOOK_ARGUMENT_TYPES = new java.util.TreeSet<>(Set.of(
             "com.legend.planner.Edition", "com.legend.planner.PlanEnv",
             // (com.legend.lowering.EditionTable: gone 2026-12-02 with the class, the one-edition program's L4; a shrink)
-            "com.legend.lowering.ListTexts", "com.legend.lowering.DateTimeTexts",
+            // (com.legend.lowering.ListTexts and DateTimeTexts: gone 2026-12-02 with the two-form kinds, L4 of the
+            // one-edition program, census C10 and C11; a shrink)
             "com.legend.lowering.Styled", "com.legend.lowering.LoweringForms",
             "com.legend.testdatagen.TestDataPlanner$NoRowIdentifiers",
             "com.legend.testplan.HostSides$Check", "com.legend.testplan.TextAsk"));
@@ -432,12 +434,15 @@ class HookRulingTest {
     @Test
     void theTwoFormKindsAreAClosedListTheProductAnswersItsOwnForm() {
         // the two-form kinds, an exact set; each added with its family and its dated reason:
-        // DateTimeTexts (census B9, 2026-11-17: a DateTime's text in a message); ListTexts (census B8, 2026-11-17,
-        // TEXT_FORMS: a list's text, the product's JSON form, the edge's legend-pure one); JsonGrammar (census C1,
+        // (DateTimeTexts, census B9, 2026-11-17: a DateTime's text in a message; ListTexts, census B8, 2026-11-17,
+        // TEXT_FORMS: a list's text, the product's JSON form, the edge's legend-pure one -- both gone 2026-12-02, L4 of
+        // the one-edition program, census C10 and C11: a list's and a computed date-time's text in the middle of a
+        // computation are lite's on every door, a literal's written text legend-pure's edition's representation in
+        // the core, lowering.PureTexts; shrinks); JsonGrammar (census C1,
         // 2026-11-17, register S144: a judge's JSON grammar, the product's strict JSON, the edge's json-simple);
         // (RelationCounting, census C1, 2026-11-17, register S137: left 2026-11-24, B3 step 2 -- the planner refuses a
         // relation counted as one, upstream's count a body rewritten by the edge's test-body door before planning)
-        assertEquals(List.of(com.legend.lowering.DateTimeTexts.class, com.legend.lowering.ListTexts.class,
+        assertEquals(List.of(
                 // A4 of the compatibility program (stage A ratified by the user 2026-11-19; moved down by the user's
                 // ruling of 2026-11-19 ~20:45 ("Approved to move guards down"); rule 4 of the rules of record):
                 // JsonGrammar, CrossKindNumbers, VerdictNumbers, RenderedTextRule, DateLiteralTexts and GoldenNullWord
@@ -473,20 +478,8 @@ class HookRulingTest {
         Object edgeRouted = com.legend.edge.PureText.UPSTREAM.twoForm(com.legend.planner.RoutedQueries.class, noRouting);
         assertTrue(edgeRouted != noRouting && edgeRouted.getClass().getPackageName().equals("com.legend.edge"),
                 "the edge answers legend-engine's routed query: " + edgeRouted.getClass());
-        assertTrue(PlanStyle.PRODUCT.twoForm(com.legend.lowering.DateTimeTexts.class,
-                com.legend.lowering.Styled.LITE_DATE_TIMES) == com.legend.lowering.Styled.LITE_DATE_TIMES,
-                "the product's DateTime text is lite's");
-        Object edgeDateTimes = com.legend.edge.PureText.UPSTREAM.twoForm(com.legend.lowering.DateTimeTexts.class,
-                com.legend.lowering.Styled.LITE_DATE_TIMES);
-        assertTrue(edgeDateTimes != com.legend.lowering.Styled.LITE_DATE_TIMES
-                && edgeDateTimes.getClass().getPackageName().equals("com.legend.edge"),
-                "the edge answers its own DateTime text: " + edgeDateTimes.getClass());
-        assertTrue(PlanStyle.PRODUCT.twoForm(com.legend.lowering.ListTexts.class,
-                com.legend.lowering.ProductListTexts.INSTANCE) == com.legend.lowering.ProductListTexts.INSTANCE,
-                "the product answers its own list text");
-        assertTrue(com.legend.edge.PureText.UPSTREAM.twoForm(com.legend.lowering.ListTexts.class,
-                com.legend.lowering.ProductListTexts.INSTANCE) != com.legend.lowering.ProductListTexts.INSTANCE,
-                "the edge answers legend-pure's list text");
+        // (the DateTime text's and the list text's two forms: gone 2026-12-02 with their kinds, L4 of the one-edition
+        // program, census C10 and C11)
         // Printing's members (J7/K12 of the edge audit, 2026-11-17): the product answers lite's form; the edge its own,
         // the server routes' rules a third form of the edge's (edge.TestDataRoutes.ROUTE), never a boolean in the product
         assertTrue(PlanStyle.PRODUCT.twoForm(com.legend.testdatagen.TestDataPlanner.Printing.class,
@@ -635,7 +628,8 @@ class HookRulingTest {
                 "EdgeHearing <- com.legend.compat.ProjectRun$Hearing",
                 "EdgeRun <- com.legend.compat.ProjectRun",
                 "Edge <- com.legend.compat.CompatEdge",
-                "PureOnlyTexts <- com.legend.edge.EdgePureOnlyTexts",
+                // (PureOnlyTexts <- com.legend.edge.EdgePureOnlyTexts: gone 2026-12-02 with the facet, L4 of the
+                // one-edition program, census C08)
                 // (ResultEnvelopes <- com.legend.edge.EngineResultEnvelopes: gone 2026-11-30, part B's B8a)
                 "UpstreamPlans <- com.legend.edge.EnginePlans$1",
                 "EngineTestText <- com.legend.compat.EdgeEngineTestText",
@@ -906,13 +900,13 @@ class HookRulingTest {
      *  use product dialect that feels like a weird thing we put in - shouldn't they always use the product now"). The
      *  reverse of the edge audit's K16 (2026-11-17: the edge never planned with the product's dialect), which dated from
      *  when the edge's dialects printed legend-engine's SQL text; since A2 (2026-11-19, CP-4) every door prints lite's own.
-     *  The only exception is a subclass that still carries a mechanism with its home in a later step -- SQLite's Decimal
-     *  arithmetic (C02, an edition row, L4) -- pinned exactly: a new one fails, and it leaves with its step. (H2's, the
-     *  second, went with P8, ported in L3, 2026-12-02: legend-engine's session settings are the connection's data, given
-     *  to the product's own H2 dialect, census C03.) */
+     *  No exception is left: H2's subclass went with P8, ported in L3, 2026-12-02 (legend-engine's session settings are
+     *  the connection's data, given to the product's own H2 dialect, census C03), and SQLite's, the last, with L4 the
+     *  same day (census C02, defect F05: a Decimal's arithmetic exact or refused by name at every door, the user's
+     *  "for sqlite try to be consistent with other dbs"). A new one fails. */
     @Test
     void everyDoorPlansWithTheProductsDialect() {
-        assertEquals(List.of("SQLite -> com.legend.edge.PureText$SQLite"),
+        assertEquals(List.of(),
                 notTheProducts(com.legend.edge.PureText::dialect), "a door's dialect that is not the product's: a"
                         + " mechanism of its own, which goes to its home (the edition, connection data), never a dialect");
         assertTrue(notTheProducts(com.legend.compat.HarnessText::dialect).size() >= 2,

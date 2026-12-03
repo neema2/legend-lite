@@ -252,12 +252,11 @@ public final class Lowerer {
         return this;
     }
 
-    /** The plan style's text facets and plain raises (the separation census's B8 and B7, 2026-11-17): the texts only
-     *  legend-pure writes ({@link PureOnlyTexts}), asked only when a native's rule meets one, with that call's own
-     *  refusal; a DateTime's text in a message and a list's text, the style's forms of the two-form {@link DateTimeTexts}
-     *  and {@link ListTexts}. (The door's edition's table went with L4 of the one-edition program, 2026-12-02: each of
-     *  its rows, and each check its audience does not write, is a function the type-checker writes for the edition,
-     *  settled by the planner from where it runs.) A Lowerer no planner handed a style
+    /** The plan style's lowering forms (the separation census's B8 and B7, 2026-11-17). (The door's edition's table
+     *  went with L4 of the one-edition program, 2026-12-02: each of its rows, and each check its audience does not
+     *  write, is a function the type-checker writes for the edition, settled by the planner from where it runs; and with
+     *  it the style's text facets: the texts only legend-pure writes, refused in lite's edition by the type-checker
+     *  (census C08), a DateTime's text and a list's, lite's on every door (C11, C10).) A Lowerer no planner handed a style
      *  has none and refuses by name when a rule asks (the audit's K6, 2026-11-17: no implicit "no edge" default, G7);
      *  the product's is {@link Styled#PRODUCT}, chosen explicitly. */
     private @com.legend.base.Nullable Styled styled;

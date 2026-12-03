@@ -809,6 +809,9 @@ public final class Pure {
         public static final String CELL_TEXT_WRITING_EMPTY = PKG + "cellTextWritingEmpty";
         /** L4: {@code makeString} with an empty element's text written as {@code word}, so that the join skips none. */
         public static final String MAKE_STRING_WRITING_EMPTY = PKG + "makeStringWritingEmpty";
+        /** L4: {@code parseJSON} as legend-pure's parser reads a text (json-simple 1.1.1): two objects with no comma
+         *  between them, {@code }{}, read as two elements, {@code },{}. */
+        public static final String PARSE_JSON_LENIENTLY = PKG + "parseJsonLeniently";
 
         private Lite() {
         }
@@ -876,7 +879,8 @@ public final class Pure {
             Lite.GREATEST_KEEPING_TIES,
             Lite.LEAST_KEEPING_TIES,
             Lite.CELL_TEXT_WRITING_EMPTY,
-            Lite.MAKE_STRING_WRITING_EMPTY);
+            Lite.MAKE_STRING_WRITING_EMPTY,
+            Lite.PARSE_JSON_LENIENTLY);
 
     /** The compiler's own natives, which only the compiler writes (PR #118 fix round, 2026-11-18, N1; the edge
      *  follow-ups' F32): a call born with its record after the name resolver ({@code compiler.spec.Calls}) -- the type
@@ -941,6 +945,7 @@ public final class Pure {
         own.add(Lite.LEAST_KEEPING_TIES);
         own.add(Lite.CELL_TEXT_WRITING_EMPTY);
         own.add(Lite.MAKE_STRING_WRITING_EMPTY);
+        own.add(Lite.PARSE_JSON_LENIENTLY);
         return java.util.Collections.unmodifiableSet(own);
     }
 
@@ -1393,6 +1398,7 @@ public final class Pure {
     public static final NativeFunctionDefinition LEAST_KEEPING_TIES__T_MANY = signature("native function meta::legend::lite::leastKeepingTies<T>(values:T[*]):T[0..1];");
     public static final NativeFunctionDefinition LEAST_KEEPING_TIES__T_1_MANY = signature("native function meta::legend::lite::leastKeepingTies<T>(values:T[1..*]):T[1];");
     public static final NativeFunctionDefinition CELL_TEXT_WRITING_EMPTY__STRING_0_1__STRING_1 = signature("native function meta::legend::lite::cellTextWritingEmpty(text:meta::pure::metamodel::type::String[0..1], word:meta::pure::metamodel::type::String[1]):meta::pure::metamodel::type::String[1];");
+    public static final NativeFunctionDefinition PARSE_JSON_LENIENTLY__STRING_1 = signature("native function meta::legend::lite::parseJsonLeniently(string:meta::pure::metamodel::type::String[1]):meta::json::JSONElement[1];");
     public static final NativeFunctionDefinition MAKE_STRING_WRITING_EMPTY__ANY_MANY__STRING_1 = signature("native function meta::legend::lite::makeStringWritingEmpty(any:meta::pure::metamodel::type::Any[*], word:meta::pure::metamodel::type::String[1]):meta::pure::metamodel::type::String[1];");
     public static final NativeFunctionDefinition MAKE_STRING_WRITING_EMPTY__ANY_MANY__STRING_1__STRING_1 = signature("native function meta::legend::lite::makeStringWritingEmpty(any:meta::pure::metamodel::type::Any[*], separator:meta::pure::metamodel::type::String[1], word:meta::pure::metamodel::type::String[1]):meta::pure::metamodel::type::String[1];");
     public static final NativeFunctionDefinition MAKE_STRING_WRITING_EMPTY__ANY_MANY__STRING_1__STRING_1__STRING_1__STRING_1 = signature("native function meta::legend::lite::makeStringWritingEmpty(any:meta::pure::metamodel::type::Any[*], prefix:meta::pure::metamodel::type::String[1], separator:meta::pure::metamodel::type::String[1], suffix:meta::pure::metamodel::type::String[1], word:meta::pure::metamodel::type::String[1]):meta::pure::metamodel::type::String[1];");
@@ -1461,6 +1467,7 @@ public final class Pure {
                 LEAST_KEEPING_TIES__T_MANY, LEAST_KEEPING_TIES__T_1_MANY,
                 CELL_TEXT_WRITING_EMPTY__STRING_0_1__STRING_1,
                 MAKE_STRING_WRITING_EMPTY__ANY_MANY__STRING_1, MAKE_STRING_WRITING_EMPTY__ANY_MANY__STRING_1__STRING_1, MAKE_STRING_WRITING_EMPTY__ANY_MANY__STRING_1__STRING_1__STRING_1__STRING_1,
+                PARSE_JSON_LENIENTLY__STRING_1,
                 // the doors' comparisons, every overload (step 6B, slice 7)
                 EQUAL_AS_WRITTEN__ANY_MANY__ANY_MANY, EQUAL_AS_WRITTEN_IN_PLACE__ANY_MANY__ANY_MANY,
                 EQ_AS_WRITTEN__ANY_1__ANY_1, CONTAINS_AS_WRITTEN__ANY_MANY__ANY_1,
@@ -3201,6 +3208,7 @@ public final class Pure {
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_MIN_AS_A_SORT = com.legend.model.FunctionId.ofAll(MIN_AS_A_SORT__T_MANY, MIN_AS_A_SORT__T_1_MANY, MIN_AS_A_SORT__T_1_MANY__FUNCTION_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_GREATEST_KEEPING_TIES = com.legend.model.FunctionId.ofAll(GREATEST_KEEPING_TIES__T_MANY, GREATEST_KEEPING_TIES__T_1_MANY);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_LEAST_KEEPING_TIES = com.legend.model.FunctionId.ofAll(LEAST_KEEPING_TIES__T_MANY, LEAST_KEEPING_TIES__T_1_MANY);
+    public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_PARSE_JSON_LENIENTLY = com.legend.model.FunctionId.ofAll(PARSE_JSON_LENIENTLY__STRING_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_CELL_TEXT_WRITING_EMPTY = com.legend.model.FunctionId.ofAll(CELL_TEXT_WRITING_EMPTY__STRING_0_1__STRING_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_MAKE_STRING_WRITING_EMPTY = com.legend.model.FunctionId.ofAll(MAKE_STRING_WRITING_EMPTY__ANY_MANY__STRING_1, MAKE_STRING_WRITING_EMPTY__ANY_MANY__STRING_1__STRING_1, MAKE_STRING_WRITING_EMPTY__ANY_MANY__STRING_1__STRING_1__STRING_1__STRING_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_TRUST_ONE = com.legend.model.FunctionId.ofAll(TRUST_ONE__T_MANY);

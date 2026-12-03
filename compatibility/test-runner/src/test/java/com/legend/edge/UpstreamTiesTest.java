@@ -667,10 +667,6 @@ class UpstreamTiesTest {
                 return base.facet(kind);
             }
 
-            @Override
-            public <F> F facet(Class<F> kind, Supplier<? extends RuntimeException> refusal) {
-                return base.facet(kind, refusal);
-            }
         };
     }
 

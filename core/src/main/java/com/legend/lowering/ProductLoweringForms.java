@@ -3,7 +3,6 @@
 
 package com.legend.lowering;
 
-import com.legend.sql.SqlExpr;
 import com.legend.sql.SqlSelect;
 
 
@@ -35,12 +34,6 @@ public final class ProductLoweringForms implements LoweringForms {
 
 
 
-
-    /** The text as written, read as JSON. */
-    @Override
-    public SqlExpr parsedJson(SqlExpr text) {
-        return new SqlExpr.Cast(text, com.legend.sql.SqlType.Scalar.JSON, SqlExpr.Reason.CARRIER);
-    }
 
     /** THE REFUSAL of legend-engine's result envelope (Phase 6's B5, 2026-11-17, the orchestrator's ruling): by name,
      *  pointing to the product's result writers -- at planning, on every door, for a relation's, a serialized root's

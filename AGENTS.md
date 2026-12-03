@@ -708,10 +708,11 @@ Dialects: `AnsiSqlRenderer` → `DuckDb`, `Postgres`, `SQLite`, `MariaDb` (→ `
 `ClickHouse`, `Snowflake`, `Databricks`, `BigQuery`, `MongoDb` (whose text is an aggregation pipeline, not SQL:
 docs/MONGODB_PLAN_2026_10_16.md); `H2` (lite's one H2, 2.5.252; `H2Modern`, the second dialect a server's version
 chose, went 2026-11-05 with every plan's server versions). `com.legend.database.Databases` constructs the
-one a declared database type runs on; a compatibility door plans in the same dialects (`PureText.dialect`), but for
-two subclasses that each still carry a mechanism with its home in a later step of the one-edition program: H2's
-legend-engine session settings (connection data, L6) and SQLite's Decimal arithmetic (an edition row, L4). (Until
-2026-12-02, its L2, the edge subclassed every database's dialect; ten of them overrode nothing since A2.)
+one a declared database type runs on; a compatibility door plans in the same dialects (`PureText.dialect`), H2's given
+legend-engine's session settings as its connection's data (P8; census C03, L6). (Until 2026-12-02, its L2, the edge
+subclassed every database's dialect; ten of them overrode nothing since A2. The last two went in L3 and L4 the same
+day: H2's, and SQLite's, which wrote a Decimal's arithmetic as REAL where the product refuses it -- the user, that day:
+"for sqlite try to be consistent with other dbs"; item 22 (4) of the one-edition plan of record.)
 
 Render methods are switch **expressions** with **no `default ->` arm**, so
 javac enforces exhaustiveness. When a dialect genuinely cannot express a

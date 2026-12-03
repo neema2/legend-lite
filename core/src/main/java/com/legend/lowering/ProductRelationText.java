@@ -378,7 +378,7 @@ final class ProductRelationText {
      *  product's style. */
     private static SqlExpr valueText(Type t, SqlExpr x) {
         if (t == Type.Primitive.DATE_TIME) {
-            return Styled.PRODUCT.dateTimes().dateTimeText(x, null);
+            return SqlExpr.Call.of(com.legend.sql.SqlFn.DATETIME_TO_TEXT, x);
         }
         if (t == Type.Primitive.FLOAT) {
             return Scalars.floatRepr(x);

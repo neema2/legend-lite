@@ -390,7 +390,8 @@ public final class AssertConditions {
         TypedSpec cur = s;
         while (cur instanceof TypedNativeCall n && n.args().size() == 1
                 && (n.callee().qualifiedName().equals("meta::json::toPrettyJSONString")
-                        || n.callee().qualifiedName().equals("meta::json::parseJSON"))) {
+                        || com.legend.builtin.WrittenAs.is(n.callee().id(),
+                                com.legend.builtin.Pure.PARSE_JSON__STRING_1))) {
             cur = n.args().get(0);
         }
         return cur;

@@ -38,15 +38,9 @@ class OpenClassMembersTest {
     /** Each open class's declared members, exact, as {@link #collect} reads them (modifiers and generic types; nested,
      *  anonymous and local classes; a static initializer; the number of lambda bodies). Measured 2026-11-17. */
     static final Map<String, Set<String>> MEMBERS = Map.ofEntries(
-            // B8 (a ruled hook)
-            Map.entry("com.legend.lowering.PureOnlyTexts", Set.of(
-                    // + formatR, representationOf (2026-11-17, C5 step A merged from D's d-int3: Repr's two forms asked
-                    // of the ruled hook, the edge answering -- edge.EdgePureOnlyTexts)
-                    "public abstract com.legend.sql.SqlExpr formatR(com.legend.lowering.Styled, com.legend.compiler.spec.typed.TypedSpec, com.legend.sql.SqlExpr)",
-                    "public abstract com.legend.sql.SqlExpr representationOf(com.legend.lowering.Styled, com.legend.compiler.element.type.Type, com.legend.sql.SqlExpr)",
-                    "public abstract com.legend.sql.SqlExpr formatPadded(com.legend.sql.SqlExpr, com.legend.sql.SqlExpr$IntLit)",
-                    "public abstract com.legend.sql.SqlExpr instanceText(com.legend.sql.SqlExpr)",
-                    "public abstract com.legend.sql.SqlExpr representation(com.legend.sql.SqlExpr)")),
+            // (B8, com.legend.lowering.PureOnlyTexts, a ruled hook: gone 2026-12-02 with the facet, L4 of the one-edition
+            // program, census C08 -- legend-pure's texts are the core's lowering.PureTexts, package-private, reached in
+            // legend-pure's and legend-engine's editions; a shrink)
             // (B17, com.legend.lowering.RelationTexts, the listed facade of the relation text: gone 2026-11-25 with the
             // facet, stage B's B2b S5c -- a relation's toString and toCSV are lite's own texts, ProductRelationText, and a
             // TDS's csv was refused by name (lite's CSV since the ruling of 2026-11-25, S405); a shrink)

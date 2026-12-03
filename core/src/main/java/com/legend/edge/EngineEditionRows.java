@@ -211,6 +211,8 @@ public final class EngineEditionRows implements EditionRows {
     private static Map<FunctionId, java.util.List<WhenTyped>> typed() {
         Map<FunctionId, java.util.List<WhenTyped>> m = new java.util.LinkedHashMap<>(UpstreamTies.TYPED);
         m.putAll(EmptyCellTexts.TYPED);
+        // legend-pure's parseJSON, which legend-engine's tests run (PureEditionRows.LENIENT_JSON)
+        m.putAll(PureEditionRows.LENIENT_JSON);
         m.put(FunctionId.of(Pure.TO_STRING__ANY_1), java.util.List.of(
                 new WhenTyped(Fact.FIRST_OPERAND_A_FLOAT, Pure.AT_LEGEND_LITE_FLOAT_TEXT_AS_THE_DATABASE.get(0)),
                 new WhenTyped(Fact.FIRST_OPERAND_A_DATE_TIME, Pure.AT_LEGEND_LITE_DATE_TIME_TEXT_AS_THE_DATABASE.get(0))));

@@ -119,15 +119,15 @@ class HookRulingsAgreeTest {
         Map<String, String> planted = new LinkedHashMap<>(EdgeSeparationTest.HOOKS_RULED);
         planted.put("com.legend.lowering.Scalars -> com.legend.lowering.Repr", "C5 HOOK-RULED 2026-11-17");
         planted.put("com.legend.lowering.Lowerer -> com.legend.testplan.EngineTextPlanning", "C4 HOOK-RULED 2026-11-17");
-        planted.put("com.legend.lowering.Lowerer -> com.legend.lowering.PureOnlyTexts", "ruled, trust me");
+        planted.put("com.legend.lowering.Lowerer -> com.legend.planner.UpstreamPlans", "ruled, trust me");
         Set<String> ruled = new TreeSet<>(ruledHooks());
         ruled.add("com.legend.planner.PlantedHook");
         ruled.remove("com.legend.testexec.EdgeRun");
         List<String> found = disagreements(planted, ruled);
         for (String want : List.of("com.legend.lowering.Scalars -> com.legend.lowering.Repr: com.legend.lowering.Repr is"
                 + " no hook", "com.legend.lowering.Lowerer -> com.legend.testplan.EngineTextPlanning: com.legend"
-                + ".testplan.EngineTextPlanning is no hook", "com.legend.lowering.Lowerer -> com.legend.lowering"
-                + ".PureOnlyTexts: its ruling", "com.legend.planner.PlantedHook: proven by HookRulingTest.RULED",
+                + ".testplan.EngineTextPlanning is no hook", "com.legend.lowering.Lowerer -> com.legend.planner"
+                + ".UpstreamPlans: its ruling", "com.legend.planner.PlantedHook: proven by HookRulingTest.RULED",
                 "com.legend.testexec.EdgeRun: pinned as an uncounted ruled hook")) {
             assertTrue(found.stream().anyMatch(f -> f.startsWith(want)), "the cross-check bites: " + want + " in "
                     + found);

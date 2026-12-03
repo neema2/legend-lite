@@ -95,10 +95,6 @@ class EdgeSpellingHookTest {
             return PlanStyle.PRODUCT.facet(kind);
         }
 
-        @Override
-        public <F> F facet(Class<F> kind, java.util.function.Supplier<? extends RuntimeException> refusal) {
-            return PlanStyle.PRODUCT.facet(kind, refusal);
-        }
     };
 
     private static String sql(ExecutionPlan plan) {
@@ -138,18 +134,12 @@ class EdgeSpellingHookTest {
         // that text: A2 of the compatibility program, CP-4; the facet answers lite's own SQL text since)
     }
 
-    /** A door's dialect of each database is the product's, or (H2 and SQLite alone, until L6 and L4) a subclass of it of
-     *  the same name (the one-edition program's L2, 2026-12-02: until then every database's was an edge subclass). */
+    /** A door's dialect of each database is the product's (the one-edition program's L2, 2026-12-02: until then every
+     *  database's was an edge subclass; H2's last, until L3's P8, and SQLite's, until L4's C02). */
     @Test
-    void theDoorsDialectsAreTheProductsOrNamedSubclasses() {
+    void theDoorsDialectsAreTheProducts() {
         for (DatabaseType type : Databases.implemented()) {
-            var product = Databases.dialect(type);
-            var door = PureText.dialect(type);
-            if (door.getClass() == product.getClass()) {
-                continue;
-            }
-            assertEquals(product.getClass(), door.getClass().getSuperclass(), type.name());
-            assertEquals(product.getClass().getSimpleName(), door.getClass().getSimpleName(), type.name());
+            assertEquals(Databases.dialect(type).getClass(), PureText.dialect(type).getClass(), type.name());
         }
     }
 
@@ -184,16 +174,10 @@ class EdgeSpellingHookTest {
     // literal, a double; an edge dialect that overrides floatLiteralKind again fails
     // theEdgesDialectsOverrideSpellingOnly, since the row is no longer allowed. A shrink of this allowlist.)
 
-    /** Row 22 (the orchestrator's ruling (c) of 2026-11-17, under the user's 5b approval and the standing
-     *  no-silent-approximation rule): SQLite's Decimal arithmetic -- the product refuses it, holding no exact decimal;
-     *  the edge writes it as REAL arithmetic, as legend-engine would there. */
-    static final Set<String> ROW_22 = Set.of("refusesDecimalArithmetic");
-
-    private static Set<String> withRow22(Set<String> arms) {
-        Set<String> out = new TreeSet<>(arms);
-        out.addAll(ROW_22);
-        return out;
-    }
+    // (Row 22, SQLite's Decimal arithmetic written as REAL arithmetic at the doors, "as legend-engine would there": the
+    // orchestrator's ruling (c) of 2026-11-17, DELETED 2026-12-02 with the one-edition program's L4, census C02, defect
+    // F05 -- legend-engine has no SQLite, and the user's ruling of that day makes SQLite exact or refused by name at
+    // every door. A shrink of this allowlist.)
 
     // (D1_2_SCAN_ORDER_RAW and D1_2_RAW, DuckDB's and Postgres's raw arm of Phase 6's B4 (ii), 2026-11-17, with DuckDB's
     // scanOrderPasses: the three arms left the edge's dialects for the tests' harness's, 2026-11-26, the edition
@@ -204,8 +188,8 @@ class EdgeSpellingHookTest {
     // (H2: the edge's subclass, which read legend-engine's session settings from the style, deleted with P8, ported in
     // the one-edition program's L3, 2026-12-02 -- the door's H2 is the product's H2 dialect given legend-engine's
     // settings as its connection's data; a shrink)
-    private static final Map<String, Set<String>> OVERRIDES = new TreeMap<>(Map.ofEntries(
-            Map.entry("SQLite", withRow22(D1_2))));
+    // (SQLite: the edge's last subclass, row 22's, deleted 2026-12-02 with the one-edition program's L4; a shrink)
+    private static final Map<String, Set<String>> OVERRIDES = new TreeMap<>();
 
     /** The arms the tests' harness's dialects override over the product's ({@code compat.HarnessText}, in its own
      *  package since step 9's S11, 2026-11-30; 2026-11-26, the edition program's step 9, slice 2: moved from
@@ -248,9 +232,7 @@ class EdgeSpellingHookTest {
     void theEdgesDialectsOverrideSpellingOnly() {
         List<String> decisions = new java.util.ArrayList<>();
         for (Class<?> c : dialectsOf(PureText.class)) {
-            // a listed in-query variant (row 22) is the edge's by ruling, not a mode
-            decisionsOverridden(c).stream().filter(d -> !ROW_22.contains(d.substring(d.indexOf('.') + 1)))
-                    .forEach(decisions::add);
+            decisions.addAll(decisionsOverridden(c));
         }
         assertEquals(List.of(), decisions, "an edge dialect overriding a decision: planning would be a mode");
     }
