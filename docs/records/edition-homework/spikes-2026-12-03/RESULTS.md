@@ -274,6 +274,40 @@ assert: the caller's message as the failure's text is right under the asserts te
 and messages move, by cause; D4, what declaring the demand sides changes when no appeal is heard: statements sent per
 lane, and the bodies under each of the three cases.
 
+### The follow-ups' answers, and a CORRECTION (spike D's session; branch head `ee5922a`, `spike-d/FOLLOWUP.md`)
+
+**CORRECTION: the golden never ran on the run's own session, on any lane, on the base or in the spike.** The spike's
+first report ("the 46 replays ran on the body's own session in the middle of the run") and the audit's trace (finding
+1 above) both read the code path without checking its condition, and the working session passed both on to the user.
+`ReplayReferee.verifyAuto` takes the session route only when `TestBackends.of(session) == RefereeBackend.instance()`.
+The H2 lane's backend is `testbackend.H2Backend.INSTANCE` (lite's H2); the referee's is `EngineH2Referee.INSTANCE`
+(legend-engine's own H2, 2.1.214): two classes, so the condition is false on every corpus lane and every replay goes to
+the referee's own copy, on H2 as on DuckDB. (Checked against the code by the working session: `ReplayReferee.java:362`,
+`H2Backend.java:21`, `EngineH2Referee.java:31`.) What did touch the run's session in the middle of the run was one
+read of its metadata (the database's product name), to evaluate that condition.
+
+**D3: nothing moves.** With the route switched so every replay goes to the copy (which also removes that metadata
+read): H2 2,148 / 415 / 7, the three rosters and every failure message identical to the spike's; against the baseline
+only D1's one test differs. All 1,599 replays have the same outcome and the same detail, test by test; the statement
+census is identical in every origin (109,180). The four plan-text goldens and the seven temp-table goldens match both
+ways: the mishandling the audit named could not happen, since no replay reached the session. So finding 1's
+recommendation is already how it works; what is left of it is deleting the dead session route and the metadata read.
+
+**D4: the declared sides change the program's shape, at no cost in the corpus.** 45 bodies declare on-demand sides, the
+same on both lanes. (a) 36 of them would send nothing without the sides and now open the rows' target at the program's
+start (its check and the target's session statements); (b) a rows target other than the body's: 0; (c) a keyed side:
+0. An appeal is heard in all 45, so no corpus body declares a side it does not read. Statements sent, every origin,
+base to spike: DuckDB 110,191 to 110,192 and H2 109,179 to 109,180 -- every origin identical, the session's included,
+but one more read of ours (D1's moved test reading its caller's message). (a) costs nothing here because the base
+opened the same session after the run; it would cost one session open where an earlier step fails before the appeal.
+Keeping the sides out of the program's shape altogether is an exec change (its list: the callback carries its on-demand
+statements apart; the shape ignores them; a program with no target opens the side's target at its first read and
+refuses another by name; a keyed read takes its snapshot at the read).
+
+**What is left to ask of the user from spike D, after the correction:** the goals of record's P1 line amended for the
+ROWS alone (an appeal's rows are declared sides read on demand at the verdict through the run's reader); and the
+failure text of a messaged SQL-text assert whose rows diverge. The H2 question is closed: nothing to rule.
+
 ## Spike B, the step after inlining as one call: PARTIAL as reported -- two of three held in full, five roads to three (branch `claude/spike-b-one-step-f4703r`; variant (a) `0a86ac48`, variant (b) `05a5d849`); its independent audit and one follow-up pending
 
 **The question.** Can the planner hand statements to the step after inlining at ONE point, under a contract that is
