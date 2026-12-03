@@ -35,12 +35,18 @@ Newly PASSING (in the committed fail roster, not in the measured one; each gains
 - `meta::relational::tests::mapping::sqlFunction::base64::testBase64H2` (on H2 it still fails:
   `DialectCapability: encodeBase64 reached H2, which has no to_base64()`)
 
-Whether these moved with batch A or the committed DuckDB rosters were already stale before it was not measured here
-(only the base was run).
+**Which moved with batch A** (`moved-with-batch-a.md`, each test run alone at `0784e1c79` and at the base): only
+`testAdjustDateTranslationInMappingAndQuery`, which passes at 0784e1c79 and fails at the base, a regression of batch A.
+The other three were already off the committed rosters at 0784e1c79: `testQualifierFunctionConsistencyWithDataTypeProperty`
+failed there with the same message, and the other two already passed.
 
 ## 2. The focused round
 
-See section 2 below once added (the second push).
+`bazel test $(cat docs/records/edition-homework/handoff-2026-12-03/focused-round-targets.txt) --keep_going --jobs=3
+--local_test_jobs=2`: **42 of 42 targets PASSED, no failing test case**, in 11 min wall (23:10:19 to 23:21:17 UTC; the
+build was warm from the corpus run). The `//compatibility/test-runner:guardrails` target, which holds `OneSeamLedgerTest`,
+passed (312 cases), so its pins match the base. Per-target counts of test cases are in `focused/test-counts.tsv`. The system guards' measured lists
+are in `focused/system-guardrails-outputs/`, and Bazel's console is in `focused/focused-run.log`.
 
 ## Files
 
