@@ -86,8 +86,11 @@ final class PlanTextStage {
             TypedSpec statement = body.get(i);
             List<TypedSpec> letPrefix = List.copyOf(out);
             TypedSpec staged;
+            // a handle's rows the harness's plan model cannot build register nothing (its named refusals); any other
+            // failure refuses the body at planning, as it did where the core registered them (DatabaseHalfDe5Test's
+            // mapping error, register S393)
+            handles(statement, letPrefix, specs, env, plans, rows);
             try {
-                handles(statement, letPrefix, specs, env, plans, rows);
                 TypedSpec read = throughHelpers(statement, letPrefix, i, specs, memo);
                 staged = stage(read, letPrefix, routines, plans, env, specs);
                 if (staged == read) {

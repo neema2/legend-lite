@@ -744,8 +744,7 @@ public final class BodyDriver {
             com.legend.compiler.spec.SpecCompiler specs, ExecEnv env, boolean identity, HostSides.Fold fold,
             java.util.function.@com.legend.base.Nullable BiFunction<TypedSpec,
                     java.util.Set<String>, TypedSpec> hook) {
-        java.util.List<TypedSpec> inlined = harnessStaged(
-                com.legend.planner.BodyPlanner.inlinedSide(value, letPrefix, specs, env.plan(), hook), specs, env);
+        java.util.List<TypedSpec> inlined = com.legend.planner.BodyPlanner.inlinedSide(value, letPrefix, specs, env.plan(), hook);
         TypedSide constant = fold.any() ? foldedSide(inlined.get(inlined.size() - 1),
                 inlined.subList(0, inlined.size() - 1), fold) : null;
         if (constant != null) {
@@ -756,7 +755,10 @@ public final class BodyDriver {
         // a side the judge evaluates outside the body's statement: SIDE, where no arm has marked the texts it reads
         String priorOrigin = EngineTextGates.marking(env, "SIDE", true);
         try {
-            b = planStaged(com.legend.planner.BodyPlanner.stagedSide(inlined, specs, env.plan()), value, env, null, identity, true);
+            // the harness's answers written in after the fold, where the core's own staging answered them (a plan text
+            // is no written value the fold may read: the one-edition map's spikes, 2026-12-03)
+            b = planStaged(com.legend.planner.BodyPlanner.stagedSide(harnessStaged(inlined, specs, env), specs, env.plan()),
+                    value, env, null, identity, true);
         } finally {
             EngineTextGates.restoreMarking(env, priorOrigin);
         }

@@ -149,9 +149,15 @@ All on one scratch branch, measured in one round, then an independent audit of t
 **Spike 1, the plan texts in the test runner** (branch `claude/one-edition-spikes-z7trsb`):
 - Built. The test planner writes each plan-text answer into the body before the core plans it
   (`testplan.PlanTextStage`), and the core refuses every plan-text call with one sentence (`planner.NoPlanTexts`).
-- One thing broke and is fixed: writing the answers up front turned a failure the core used to meet late (only when it
-  reached the call) into a crash at the start. The stage now leaves a statement it cannot answer as written, keeps the
-  failure, and raises it only where the core reaches the call, so a body fails the same way it did before.
+- Two things broke and are fixed, both because the stage first ran on the body as written, before any helper was
+  inlined, where the core used to answer each call after inlining:
+  1. The SQL-text assert (`assertSameSQL`) reads its producer call itself, and the stage had already replaced it with
+     its text, so the assert was refused. The stage now leaves an assert's sides to where its judge plans them, after
+     inlining, which is where the core answered them before (`BodyDriver.harnessStaged`).
+  2. A plan text computed from the body as written could fail where the inlined form succeeds. The stage now reads a
+     statement through the test's own helpers with the print door's helper reading (step 8's B8), moved into the test
+     runner so all three share it (`testplan.ThroughHelpers`; your suggestion, 2026-12-03). A failure that remains is
+     kept and raised only where the core reaches the call, so a body fails the same way it did before.
 - The cost, from the guards: the test runner reaches 12 more of the core's members (the contract count goes from 1,360
   to 1,372), and the stage mints typed nodes outside the compiler (a pinned rule). Most of the new reaches are the
   staging walk and the plan-text catalog. The build should give the test runner one core entry for this instead.
@@ -169,9 +175,8 @@ All on one scratch branch, measured in one round, then an independent audit of t
   reached. (The service test runner builds its connections with the session's own type.)
 - The cost: the stage rebuilds the execution context through its 16-part constructor, which is fragile. The build
   should add one narrow core method for replacing the setup statements instead.
-- The shared risk with spike 1: a call or setup text that only appears after the core inlines a helper function is not
-  seen by the test runner's stage. The corpus and PCT counts will show whether any exists. If one does, the fix is for
-  the test runner to inline before its stages, which needs your word first.
+- Like spike 1, it reads a statement through the test's helpers (`testplan.ThroughHelpers`) and leaves an assert's
+  sides to where the judge plans them, so a setup text a helper writes is met, and none is translated twice.
 - Verdicts: being measured with spike 1.
 
 **Spike 3, the small format moves** (read only, no code): the results are in the rows above. Two recommendations
