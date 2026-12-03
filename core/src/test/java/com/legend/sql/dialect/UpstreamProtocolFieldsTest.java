@@ -241,12 +241,30 @@ class UpstreamProtocolFieldsTest {
     /** A route by its pure/v1 path: its answer's statements, and those of any statement it hands its runner (the
      *  test-data routes run theirs: each is planned here and not run). */
     private static Function<String, Outcome> route(String path) {
+        return route(path, null);
+    }
+
+    /** {@link #route(String)}, its runner answering each statement with {@code answer} (one row's one text) where the
+     *  route reads what its statement answers -- the test-data routes, which lay out the generator's one text (the
+     *  user, 2026-12-03: the product single statement; the planted runner answered nothing they read until then). */
+    private static Function<String, Outcome> route(String path, @com.legend.base.Nullable String answer) {
         return body -> {
             List<String> ran = new ArrayList<>();
-            LiteV1Api.Answer a = com.legend.edge.PureV1Routes.route("/api/pure/v1/" + path, null, body, (query, runtime, output) ->
+            LiteV1Api.Answer a = com.legend.edge.PureV1Routes.route("/api/pure/v1/" + path, null, body, (query, runtime, output) -> {
                     ran.addAll(InjectionFuzzTest.statements(com.legend.executionplan.PlanJson.write(
                             // (in the route's own style, as the shipped runner plans it: edge.EdgeServer.runner)
-                            query.executionPlan(runtime, java.util.Set.of(), com.legend.edge.PureText.PURE_V1)))));
+                            query.executionPlan(runtime, java.util.Set.of(), com.legend.edge.PureText.PURE_V1))));
+                    if (answer != null && output instanceof com.legend.result.Output.Rows rows) {
+                        List<com.legend.executionplan.ExecutionPlan.Column> column = List.of(
+                                new com.legend.executionplan.ExecutionPlan.Column("dataCsvString", "String",
+                                        new com.legend.executionplan.ExecutionPlan.Multiplicity(1, 1), null, null, null));
+                        com.legend.result.Batch.Builder batch = com.legend.result.Batch.builder(column, 1);
+                        batch.add(List.of(answer));
+                        rows.sink().columns(column);
+                        rows.sink().batch(batch.build());
+                        rows.sink().end();
+                    }
+                });
             List<String> all = new ArrayList<>(statements(a.json()));
             all.addAll(ran);
             return new Outcome(a.status(), a.json(), all);
@@ -273,9 +291,11 @@ class UpstreamProtocolFieldsTest {
     /** The test-data generator's routes that plan a statement. */
     private static Map<String, Function<String, Outcome>> testDataRoutes() {
         Map<String, Function<String, Outcome>> out = new LinkedHashMap<>();
-        out.put("generateTestData_WithSeed", route("execution/testDataGeneration/generateTestData_WithSeed"));
+        // the generator's text of the request's one table with no row, as the product writes it
+        String noRow = "default\nPERSON\nID,NAME\n\n-----\n";
+        out.put("generateTestData_WithSeed", route("execution/testDataGeneration/generateTestData_WithSeed", noRow));
         out.put("generateTestData_WithDefaultSeed",
-                route("execution/testDataGeneration/generateTestData_WithDefaultSeed"));
+                route("execution/testDataGeneration/generateTestData_WithDefaultSeed", noRow));
         out.put("generateSeedData", route("execution/testDataGeneration/generateSeedData"));
         return out;
     }
