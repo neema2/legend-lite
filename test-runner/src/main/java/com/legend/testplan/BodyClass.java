@@ -1041,7 +1041,7 @@ public enum BodyClass {
          *  {@code sqls} or its {@code dataCsvString} is planned before the body is classed ({@code GeneratedTestData}:
          *  none reaches the class rules); what remains is {@code generateSeedDataString} (the {@code seedString}
          *  flavour) and a generator read another way. The {@code plan} flavour is a value the planner renders
-         *  ({@code generatorPlanText}) and no kind (M10b). */
+         *  (legend-engine's {@code planToString}, a plan-text native the tests' harness answers, C07b) and no kind (M10b). */
         TDG_GENERATOR("tdg-generator");
 
         private final String tag;

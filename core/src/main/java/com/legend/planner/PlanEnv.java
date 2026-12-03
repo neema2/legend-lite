@@ -7,7 +7,6 @@ import com.legend.base.Nullable;
 import com.legend.compiler.element.ModelContext;
 import com.legend.compiler.spec.typed.ExecutionContext;
 import com.legend.compiler.spec.typed.TypedSpec;
-import com.legend.compiler.spec.typed.TypedTestDataGen;
 import com.legend.lowering.ObjectSites;
 import com.legend.platform.Feature;
 import com.legend.protocol.spec.ValueSpecification;
@@ -18,7 +17,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import java.util.function.Function;
 
 /**
  * The PLANNING half of a body's environment (the planner-driver seam program's S2g, 2026-10-31,
@@ -44,7 +42,6 @@ public record PlanEnv(ModelContext ctx, @Nullable String runtimeFqn,
         com.legend.compiler.spec.typed.@Nullable ExecutionContext frame,
         Set<Feature> features,
         Set<com.legend.platform.PlanOption> options,
-        Function<TypedTestDataGen, String> generatorPlanText,
         List<String> stamps) {
 
     /** A body's planning environment at its start: empty accumulators, no renames, no frame, no protocol body.
@@ -52,29 +49,26 @@ public record PlanEnv(ModelContext ctx, @Nullable String runtimeFqn,
      *  parameters a frame's pre-planned activity rows carry as cells ({@code LazyRows.Parameter}), which every
      *  statement lowered on this environment binds as a String plan parameter ({@code BodyPlanner.lowererFor}) -- the
      *  comment of a frame run by the program's check step at its let, read by a side planned before the program ran.
-     *  {@code generatorPlanText}: a test-data generator's plan text ({@code planToString} over the generator's
-     *  carrier), which is the generator library's -- a library the planner does not reach, since it also runs the
-     *  generator's statements -- handed in by the driver until the generator's planning moves (the seam program's
-     *  S2j: the generator's plan a plan of its own). {@code spelling}: the door's (phase D, 2026-11-12), which hands
-     *  the engine-text natives their printers -- the edge's, or the product's refusal by name. */
+     *  The environment answers none of legend-engine's plan-text natives: a test planner replaces each call with its text
+     *  before the planner sees the body, from the tests' harness's answers (C07b of the one-edition census, its map of
+     *  2026-12-03: until L7 the door's style answered them as a facet, and a test-data generator's plan text was a
+     *  function of its own here); a call the planner meets is refused by name ({@link NoPlanTexts#refusal}). */
     public static PlanEnv of(ModelContext ctx, @Nullable String runtimeFqn,
             com.legend.sql.dialect.@Nullable SqlDialect dialect,
             com.legend.database.PlanStyle style,
-            Set<Feature> features,
-            Function<TypedTestDataGen, String> generatorPlanText) {
+            Set<Feature> features) {
         return new PlanEnv(ctx, runtimeFqn, dialect, style, new LinkedHashMap<>(), Map.of(),
                 // the body is one program: one minter for its objects (B9); the test road's ids keep their own
                 // spelling until its layouts converge on the product's (the plan's M5)
                 new ObjectSites("i"), new LinkedHashMap<>(), List.of(), null,
-                features, Set.of(),
-                generatorPlanText, new java.util.ArrayList<>());
+                features, Set.of(), new java.util.ArrayList<>());
     }
 
     /** This environment reading and registering the plan rows {@code rows} (a program's, shared by its statements:
      *  the test-is-the-product plan's M3f). */
     public PlanEnv withPlanRows(Map<String, Map<String, List<List<String>>>> rows) {
         return new PlanEnv(ctx, runtimeFqn, dialect, style, queryLets, tableReplace, instanceIds, rows, protocolBody, frame,
-                features, options, generatorPlanText, stamps);
+                features, options, stamps);
     }
 
     /** This environment writing its statements in {@code d}: a test's program on the product's road, its runtime
@@ -99,12 +93,12 @@ public record PlanEnv(ModelContext ctx, @Nullable String runtimeFqn,
 
     public PlanEnv withQueryLets(Map<String, TypedSpec> lets) {
         return new PlanEnv(ctx, runtimeFqn, dialect, style, lets, tableReplace, instanceIds, planRows, protocolBody,
-                frame, features, options, generatorPlanText, stamps);
+                frame, features, options, stamps);
     }
 
     public PlanEnv withDialect(SqlDialect d) {
         return new PlanEnv(ctx, runtimeFqn, d, style, queryLets, tableReplace, instanceIds, planRows, protocolBody, frame,
-                features, options, generatorPlanText, stamps);
+                features, options, stamps);
     }
 
     /** The run's feature flags (the caller's execute options'). */
@@ -120,13 +114,14 @@ public record PlanEnv(ModelContext ctx, @Nullable String runtimeFqn,
     public PlanEnv withOptions(Set<com.legend.platform.PlanOption> o) {
         return new PlanEnv(ctx, runtimeFqn, dialect, style, queryLets, tableReplace, instanceIds, planRows, protocolBody,
                 frame, features, o.isEmpty() ? Set.of() : java.util.Collections.unmodifiableSet(java.util.EnumSet.copyOf(o)),
-                generatorPlanText, stamps);
+                stamps);
     }
 
     public PlanEnv withFeatures(Set<Feature> f) {
         return new PlanEnv(ctx, runtimeFqn, dialect, style, queryLets, tableReplace, instanceIds, planRows, protocolBody,
-                frame, f, options, generatorPlanText, stamps);
+                frame, f, options, stamps);
     }
+
 
     /** The dialect this environment's statements are written in: a test body's environment always names one; the
      *  product's statement road ({@code ProductStatements}) names none, since its caller renders in the runtime's
@@ -140,19 +135,19 @@ public record PlanEnv(ModelContext ctx, @Nullable String runtimeFqn,
      *  entered. */
     public PlanEnv withFrame(ExecutionContext f) {
         return new PlanEnv(ctx, runtimeFqn, dialect, style, queryLets, tableReplace, instanceIds, planRows, protocolBody, f,
-                features, options, generatorPlanText, stamps);
+                features, options, stamps);
     }
 
     public PlanEnv withTableReplace(Map<String, String> tr) {
         return new PlanEnv(ctx, runtimeFqn, dialect, style, queryLets, tr, instanceIds, planRows, protocolBody, frame,
-                features, options, generatorPlanText, stamps);
+                features, options, stamps);
     }
 
     /** The query's PROTOCOL statements (the source-shaped lets a handle's rows are built from -- the lineage scan
      *  walks the raw query lambda). */
     public PlanEnv withProtocolBody(List<ValueSpecification> body) {
         return new PlanEnv(ctx, runtimeFqn, dialect, style, queryLets, tableReplace, instanceIds, planRows, body, frame,
-                features, options, generatorPlanText, stamps);
+                features, options, stamps);
     }
 
     public ExecutionContext.PostProcessors postProcessors() {

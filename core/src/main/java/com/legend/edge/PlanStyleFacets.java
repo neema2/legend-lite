@@ -6,30 +6,24 @@ package com.legend.edge;
 import java.util.List;
 
 /**
- * THE CLOSED LIST of the plan style's test-planning facets (the orchestrator's condition of 2026-11-16 on
- * {@code PlanStyle.facet}: a typed accessor, never an open service locator). Every style answers exactly these kinds --
- * the product refusing each by name, the edge answering each -- and refuses any other kind by name
- * ({@code PlanStyleFacetsTest} holds every implementer to this list). A new kind is added here, with its reason.
- *
- * <p>The edge's (step 9's S3, 2026-11-30: the test planner's until then, which made the shipped edge depend on it): its
- * only reader is {@link PureText}. The test planner's own kind, {@code testplan.EngineTestText}, left the list with it:
- * the shipped edge's styles judge no engine text, and the tests' harness's styles answer that kind themselves
- * ({@code compat.HarnessText}). No open line: it was census line C4's while it stood in a product package, and the
- * edge is where an open line closes.
+ * THE CLOSED LIST of the plan style's two-form kinds ({@link #TWO_FORMS}): each a value the product answers in its own
+ * canonical form and the edge in upstream's. The edge's (step 9's S3, 2026-11-30: the test planner's until then); its
+ * only reader is {@link PureText}. Its test-planning facets went: the test planner's own kind,
+ * {@code testplan.EngineTestText}, is installed in a run's options by the door definition (L8, 2026-12-02, census C09),
+ * and the last, legend-engine's plan text ({@code planner.UpstreamPlans}), is the tests' harness's, installed the same
+ * way (L7, 2026-12-03, census C07b: {@code KINDS} and {@code PlanStyle.facet} deleted with it).
  */
 public final class PlanStyleFacets {
 
     private PlanStyleFacets() {
     }
 
-    /** The facet kinds, in the order they were added: (the engine-text assert's arm, W9's judge half, 2026-11-16: the
-     *  harness's since step 9's S3, 2026-11-30); upstream's plan text at planning (W9's planner half, 2026-11-16: {@code planner.UpstreamPlans}); (a relation's
-     *  text at lowering, the separation census's B17's {@code lowering.RelationTexts}: gone 2026-11-25, stage B's B2b
-     *  S5c, a shrink); (a text only legend-pure writes at lowering, B8 (i), 2026-11-17: {@code lowering.PureOnlyTexts},
-     *  gone 2026-12-02 with L4 of the one-edition program, census C08, a shrink: written on every door, refused in lite's
-     *  edition by the type-checker); (legend-engine's result envelope at lowering, Phase 6's B5, 2026-11-17: {@code lowering.ResultEnvelopes}, gone
-     *  2026-11-30, part B's B8a, a shrink: printed at the edge where a test reads it). */
-    public static final List<Class<?>> KINDS = List.of(com.legend.planner.UpstreamPlans.class);
+    // (KINDS, the facet kinds, in the order they were added: the engine-text assert's arm (W9's judge half, 2026-11-16:
+    // the harness's since step 9's S3, 2026-11-30); upstream's plan text at planning (W9's planner half, 2026-11-16:
+    // planner.UpstreamPlans, the tests' harness's since 2026-12-03, L7, census C07b); a relation's text at lowering
+    // (B17's lowering.RelationTexts, gone 2026-11-25); a text only legend-pure writes (B8 (i)'s lowering.PureOnlyTexts,
+    // gone 2026-12-02, L4, census C08); legend-engine's result envelope (Phase 6's B5's lowering.ResultEnvelopes, gone
+    // 2026-11-30, part B's B8a). Deleted with its last kind, 2026-12-03: a shrink)
 
     /** The TWO-FORM kinds ({@code PlanStyle.twoForm}, the orchestrator's ruling of 2026-11-17, census B9): each a value
      *  the product answers in its own canonical form and the edge in upstream's. A closed list, each kind added with its

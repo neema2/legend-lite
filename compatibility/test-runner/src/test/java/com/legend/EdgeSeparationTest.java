@@ -50,7 +50,9 @@ class EdgeSeparationTest {
     /** The compatibility classes that stand in product packages today (census B and C lines): a class here is itself an
      *  open line until it moves to the edge or is ruled; a product class depending on one is an entry too. */
     static final Map<String, String> COMPAT_CLASSES = Map.ofEntries(
-            Map.entry("com.legend.planner.UpstreamPlans", "B2"),
+            // B2: upstream's plan text, the test runner's hook since the one-edition map of 2026-12-03 (piece B: the test
+            // planner writes the answers into a body before the core plans it; planner.UpstreamPlans until L7)
+            Map.entry("com.legend.testplan.UpstreamPlans", "B2"),
             // (B17, com.legend.lowering.RelationTexts: gone 2026-11-25 with the facet, stage B's B2b S5c; a shrink)
             // (sql.dialect.DateTimePrintText: deleted 2026-11-17, census B12 -- the edge composes legend-pure's DateTime
             // print, edge.PureDateTimePrint)
@@ -132,19 +134,17 @@ class EdgeSeparationTest {
             // text; their two entries gone
             // B2, 2026-11-17 (Phase 6): UpstreamPlans, signatures only since its routine table moved to
             // planner.PlanTextRoutines -- the interface, and the product's code that only asks the style for it
-            Map.entry("com.legend.planner.UpstreamPlans -> (stands in a product package)", "B2 HOOK-RULED 2026-11-17"),
-            Map.entry("com.legend.planner.BodyPlanner -> com.legend.planner.UpstreamPlans", "B2 HOOK-RULED 2026-11-17"),
-            Map.entry("com.legend.planner.PlanAllocations -> com.legend.planner.UpstreamPlans",
+            // (the planner's edges to planner.UpstreamPlans -- BodyPlanner, PlanAllocations, PlanTextRoutines: gone, the
+            // interface with them, the one-edition map of 2026-12-03, piece B: the planner answers no plan text)
+            Map.entry("com.legend.testplan.UpstreamPlans -> (stands in a product package)", "B2 HOOK-RULED 2026-11-17"),
+            Map.entry("com.legend.testplan.BodyDriver -> com.legend.testplan.UpstreamPlans", "B2 HOOK-RULED 2026-11-17"),
+            // the test planner's staging of the answers before the core plans a body (the map of 2026-12-03, piece B)
+            Map.entry("com.legend.testplan.PlanTextStage -> com.legend.testplan.UpstreamPlans",
                     "B2 HOOK-RULED 2026-11-17"),
-            Map.entry("com.legend.planner.PlanTextRoutines -> com.legend.planner.UpstreamPlans",
-                    "B2 HOOK-RULED 2026-11-17"),
-            Map.entry("com.legend.testplan.BodyDriver -> com.legend.planner.UpstreamPlans", "B2 HOOK-RULED 2026-11-17"),
-            // (PlanStyleFacets -> UpstreamPlans, B2 HOOK-RULED 2026-11-17: gone with step 9's S3, 2026-11-30 -- the
-            // facet list is the edge's, edge.PlanStyleFacets, and its edges to the kinds the edge's own; a shrink)
-            Map.entry("com.legend.testplan.Seeds -> com.legend.planner.UpstreamPlans", "B2 HOOK-RULED 2026-11-17"),
             // SeedSqlForms: the test planner's arm of legend-engine's setUpDataSQLs (toDDL.pure): it reads the call's
             // arguments and asks the hook for the statements' text, holding none itself
-            Map.entry("com.legend.testplan.SeedSqlForms -> com.legend.planner.UpstreamPlans", "B2 HOOK-RULED 2026-11-17"),
+            Map.entry("com.legend.testplan.SeedSqlForms -> com.legend.testplan.UpstreamPlans",
+                    "B2 HOOK-RULED 2026-11-17"),
             // TestPlanner: asks the hook for the test-data generator's timestamp text when one is printed (B13)
             // TestPlanner -> UpstreamPlans gone (census C1, 2026-11-17: the test-data timestamp text is the two-form
             // TestDataPlanner.Printing kind, asked of the style)

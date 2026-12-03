@@ -11,10 +11,8 @@ package com.legend.planner;
  */
 public final class PlantedDialect extends com.legend.sql.dialect.DuckDb {
 
-    /** A product class implementing the style's upstream facet: the defect
-     *  {@code ArchitectureTest.theFacetRuleBitesAPlantedImplementer} refuses (2026-11-17). */
-    public abstract static class Facet implements UpstreamPlans {
-    }
+    // (Facet, a product class implementing the harness's plan-text hook: gone with the hook's core type, C07b, the
+    // one-edition map of 2026-12-03)
 
     /** A product class spelling a plan through a source of its own: the defect the rule refuses. */
     public static final class Spells {

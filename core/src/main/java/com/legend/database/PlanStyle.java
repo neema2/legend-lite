@@ -56,12 +56,13 @@ public interface PlanStyle {
     // (siteWords, the words of a statement's raise sites offered at planning to the edge's recorder: deleted 2026-11-20
     // with stage B's B1 -- a site's record carries its operands, and every audience words it after the run)
 
-    /** A TEST-PLANNING FACET of the style (W9's judge half, the orchestrator's ruling of 2026-11-16): the one hook's
-     *  typed accessor for the parts of a test's planning that are upstream's -- an engine-text assert's arm. The kinds
-     *  are a CLOSED list, declared beside the test planner ({@code edge.PlanStyleFacets.KINDS}: this layer cannot
-     *  name them); a style answers exactly those, and a kind outside the list fails BY NAME at the call, never null and
-     *  never a default. The product answers none: each is the compatibility edge's, refused by name. */
-    <F> F facet(Class<F> kind);
+    // (facet(Class), a test-planning facet of the style -- the one hook's typed accessor for the parts of a test's planning
+    // that were upstream's, its kinds a closed list beside the test planner (edge.PlanStyleFacets.KINDS), refused by name
+    // by the product's style: deleted 2026-12-03, the one-edition program's L7, census C07b (the user: "3/ okay") -- its
+    // last kind, legend-engine's plan text, is the tests' harness's, installed in a run's options
+    // (testplan.PlanningOptions#upstreamPlans) and answered by the test planner before the core plans the body
+    // (testplan.PlanTextStage; the map of 2026-12-03), the planner and every query door refusing the plan-text natives
+    // by name)
 
     // (answers(Class), whether the style answered a facet only some styles answered -- the SQL-text assert's arm, the one
     // kind asked: deleted 2026-12-02, the one-edition program's L8 (census C09): the arm is the tests' harness's,
@@ -81,11 +82,6 @@ public interface PlanStyle {
         }
 
 
-        @Override
-        public <F> F facet(Class<F> kind) {
-            throw new com.legend.error.NotImplementedException("the test-planning facet " + kind.getName()
-                    + ": upstream's forms are the compatibility edge's (com.legend.edge), never the product's");
-        }
 
 
 

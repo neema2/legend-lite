@@ -31,7 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * plan style is how the edge hands upstream's forms in: a new facet kind, a new two-form kind, a new method on the style
  * or a new class overriding one is a new door. Each is pinned here exactly:
  * <ul>
- *   <li>{@code PlanStyleFacets.KINDS}, the closed list of facet kinds, in order;</li>
+ *   <li>({@code PlanStyleFacets.KINDS}, the closed list of facet kinds: deleted 2026-12-03, L7's C07b);</li>
  *   <li>criterion (a) on every {@code PlanStyleFacets.TWO_FORMS} kind (HookRulingTest pins the list itself): an interface
  *   of bare signatures -- no default or static method, no field, no nested type -- but for the pinned exceptions
  *   ({@link #TWO_FORM_EXCEPTIONS}), each found by this guard and reported with its reason;</li>
@@ -43,15 +43,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @Tag("guardrail")
 class PlanStyleSurfaceTest {
 
-    /** The facet kinds, in order. */
-    static final List<String> KINDS = List.of("com.legend.planner.UpstreamPlans"
-            // (com.legend.testplan.EngineTestText: gone from the list 2026-11-30 with step 9's S3 -- the shipped edge's
-            // styles judge no engine text, the tests' harness's answer that kind themselves; a shrink)
-            // (com.legend.lowering.RelationTexts: gone 2026-11-25 with the facet, stage B's B2b S5c; a shrink)
-            // (com.legend.lowering.ResultEnvelopes: gone 2026-11-30 with the facet, part B's B8a; a shrink)
-            // (com.legend.lowering.PureOnlyTexts: gone 2026-12-02 with the facet, L4 of the one-edition program, census
-            // C08; a shrink)
-            );
+    // (KINDS, the facet kinds in order: deleted 2026-12-03 with PlanStyleFacets.KINDS and the style's facet, the
+    // one-edition program's L7, census C07b -- its last kind, com.legend.planner.UpstreamPlans, legend-engine's plan
+    // text, is a hook of the tests' harness installed in the test planner's options by its door, testplan.UpstreamPlans (the test planner writes the answers in before the core plans a body);
+    // EngineTestText left the list 2026-11-30, step 9's S3; RelationTexts 2026-11-25; ResultEnvelopes 2026-11-30;
+    // PureOnlyTexts 2026-12-02, L4's C08)
 
     /** Members of a TWO_FORMS kind that break criterion (a), each with its reason: found 2026-11-17. */
     static final Map<String, String> TWO_FORM_EXCEPTIONS = Map.of();
@@ -63,7 +59,7 @@ class PlanStyleSurfaceTest {
     /** PlanStyle's declared methods. */
     static final Set<String> STYLE_METHODS = Set.of(
             "private static java.lang.String dateTimeText(java.lang.String)",
-            "public abstract <F> F facet(java.lang.Class<F>)",
+            // (facet(kind): deleted 2026-12-03, L7 of the one-edition program, census C07b -- its last kind, legend-engine's plan text, a hook of the tests' harness installed in a run's options; a down move)
             // (facet(kind, refusal): deleted 2026-12-03, L4 of the one-edition plan of record, census C08 -- legend-pure's texts are refused by lite's edition where they are typed, never by a style at lowering; a down move under its item 22 (3))
             "public abstract <F> F twoForm(java.lang.Class<F>, F)",
             // (judgesEngineText(): the facet question answers(Class) since step 9's S7, 2026-11-30; answers(Class) deleted
@@ -207,11 +203,7 @@ class PlanStyleSurfaceTest {
         return out;
     }
 
-    @Test
-    void theFacetKindsArePinnedInOrder() {
-        List<String> kinds = com.legend.edge.PlanStyleFacets.KINDS.stream().map(Class::getName).toList();
-        assertEquals(KINDS, kinds, "PlanStyleFacets.KINDS: a kind added or moved is listed here with its ruling");
-    }
+    // (theFacetKindsArePinnedInOrder: deleted 2026-12-03 with PlanStyleFacets.KINDS, L7's C07b)
 
     @Test
     void eachTwoFormKindMeetsCriterionA() {
@@ -240,7 +232,7 @@ class PlanStyleSurfaceTest {
     static final Set<String> STYLE_SURFACE = Set.of(
             "$1 (anonymous or local class)",
             "$1#<init>()",
-            "$1#public F facet(java.lang.Class<F>)",
+            // ($1#facet: deleted 2026-12-03, L7's C07b, with the style's facet)
             // (facet(kind, refusal): deleted 2026-12-03, L4 of the one-edition plan of record, census C08 -- legend-pure's texts are refused by lite's edition where they are typed, never by a style at lowering; a down move under its item 22 (3))
             "$1#public F twoForm(java.lang.Class<F>, F)",
             "$1#public com.legend.sql.dialect.SqlDialect dialect(com.legend.model.ConnectionDefinition$DatabaseType)",
@@ -249,7 +241,7 @@ class PlanStyleSurfaceTest {
             "$1#public java.lang.String graphKeyString(java.lang.String)",
             // (siteWords, K10b's offer of a statement and its sites: deleted, stage B's B1, 2026-11-20, errors as records: the edge words a site from its record after the run; a down move, the user's standing approval and D2 of 2026-11-20 ~17:00)
             "private static java.lang.String dateTimeText(java.lang.String)",
-            "public abstract F facet(java.lang.Class<F>)",
+            // (facet: deleted 2026-12-03, L7's C07b; a down move)
             // (facet(kind, refusal): deleted 2026-12-03, L4 of the one-edition plan of record, census C08 -- legend-pure's texts are refused by lite's edition where they are typed, never by a style at lowering; a down move under its item 22 (3))
             "public abstract F twoForm(java.lang.Class<F>, F)",
             // (traceCell() and its type TraceCell: deleted 2026-12-03, C05 of the one-edition program -- an activity's comment in legend-engine's words is its edition's, the type-checker's, compiler.spec.edition.TraceComments; a down move)

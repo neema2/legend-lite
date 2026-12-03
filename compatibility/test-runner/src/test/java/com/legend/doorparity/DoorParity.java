@@ -376,10 +376,6 @@ public final class DoorParity {
                     : base.graphKeyString(value);
         }
 
-        @Override
-        public <F> F facet(Class<F> kind) {
-            return base.facet(kind);
-        }
     }
 
     // (Watched, the door's edition or the product's in its place where the part EDITION was asked for: deleted

@@ -912,9 +912,10 @@ class JavaEvalLedgerTest {
                     // (EnginePlans, EngineText and PlanEnvelope left for the edge 2026-11-16, W9's planner half; the planner
                     // names upstream's plan text as the style's facet, UpstreamPlans: an interface and its lazy routine
                     // table, no text of upstream's)
-                    "BodyPlanner.java", "UpstreamPlans.java",
-                    // the lazy routine table, moved off UpstreamPlans 2026-11-17 (the terminal-hook criteria: a hook is
-                    // signatures only): the same table, asking the facet when called; planning, nothing evaluated
+                    "BodyPlanner.java",
+                    // the routine table, moved off UpstreamPlans 2026-11-17 (the terminal-hook criteria: a hook is
+                    // signatures only); each routine refuses its call by name since 2026-12-03 (census C07b: the test
+                    // planner answers them, testplan.PlanTextStage, and UpstreamPlans.java left the core)
                     "PlanTextRoutines.java",
                     // where legend-engine runs code, worked out for every program from its shape (P10 of the one-edition
                     // proof, 2026-12-02; landed with L3 under item 22 (3) of the plan of record): two facts of the program, nothing evaluated

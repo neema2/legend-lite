@@ -104,13 +104,28 @@ final class TestKinds implements ProgramKinds {
      *  ({@link #catalogPreloaded}). */
     private final boolean catalogPreloaded;
 
+    /** The rows of the body's plan handles the tests' harness computed ({@link PlanTextStage}): the program's plan rows
+     *  start from them, once, at its first statement ({@link #seeded}). */
+    private final java.util.Map<String, java.util.Map<String, List<List<String>>>> handleRows;
+    private boolean seeded;
+
     TestKinds(TypedQuery body, String runtime, TestDoor.Asserts asserts, com.legend.executionplan.DataStores stores,
-            boolean catalogPreloaded) {
+            boolean catalogPreloaded, java.util.Map<String, java.util.Map<String, List<List<String>>>> handleRows) {
         this.scan = new QueryDoor.Scan(body, runtime);
         this.asserts = asserts;
         this.body = body;
         this.stores = stores;
         this.catalogPreloaded = catalogPreloaded;
+        this.handleRows = handleRows;
+    }
+
+    /** {@code program} with the harness's handle rows among its plan rows (once). */
+    private ProgramState seeded(ProgramState program) {
+        if (!seeded) {
+            program.frames().planRows().putAll(handleRows);
+            seeded = true;
+        }
+        return program;
     }
 
     /** The planning options' word (2026-12-01, the corpus's preload): the body is planned over the preloaded catalog
@@ -139,6 +154,7 @@ final class TestKinds implements ProgramKinds {
     @Override
     public ExecutionPlan.@com.legend.base.Nullable Target targetOf(ProgramState program, int index,
             TypedSpec statement) {
+        seeded(program);
         if (program.target().database() instanceof ExecutionPlan.Database.System
                 || BodyClass.storesOf(statement, body, index) != BodyClass.Stores.SYSTEM) {
             return null;
@@ -171,6 +187,7 @@ final class TestKinds implements ProgramKinds {
 
     @Override
     public boolean plan(ProgramState program, int index, TypedSpec statement, boolean last) {
+        seeded(program);
         EnumSet<QueryDoor.TestOnly> kinds = scan.kinds(statement);
         kinds.remove(QueryDoor.TestOnly.INLINE_SEEDS);
         kinds.remove(QueryDoor.TestOnly.RUNTIME_SEEDS);
@@ -270,7 +287,8 @@ final class TestKinds implements ProgramKinds {
             return;
         }
         TypedQuery query = program.query();
-        PlanEnv env = ProductStatements.env(query.context(), program.runtime(), program.features(), frames.planRows(), program.style());
+        PlanEnv env = ProductStatements.env(query.context(), program.runtime(), program.features(), frames.planRows(),
+                program.style());
         FramePlanner.FrameChain fc = FramePlanner.chain(ec, program.lets(), query.specs(), env);
         frames.consumed(fc.env().queryLets());
         // the run's stamp: the asserts' planner's name where its sides read the frame's activity comment (M9c), the
@@ -468,8 +486,7 @@ final class TestKinds implements ProgramKinds {
         // or a DDL text collection mapped over it (the aggregation-aware setUp; the corpus burn-down, 2026-11-06)
         List<TypedSpec> ddl = raw == null || form != null ? null : Seeds.ddlTextSource(raw, program.lets());
         List<String> texts = form != null ? form.texts(program.query().context(), program.dialect())
-                : ddl != null ? Seeds.ddlTexts(ddl, program.lets(), program.query().context(),
-                        program.style()) : null;
+                : ddl != null ? Seeds.ddlTexts(ddl, program.lets()) : null;
         if (st.prepared() instanceof Prepared.Effect e) {
             effects.add(e);
         } else if (st.prepared() instanceof Prepared.EffectfulMap && raw != null && texts != null) {

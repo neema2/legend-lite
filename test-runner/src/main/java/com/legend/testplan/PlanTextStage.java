@@ -1,0 +1,151 @@
+// Copyright 2026 Legend Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package com.legend.testplan;
+
+import com.legend.TypedQuery;
+import com.legend.base.Nullable;
+import com.legend.builtin.NativeFn;
+import com.legend.compiler.element.type.PlatformTypes;
+import com.legend.compiler.element.type.Type;
+import com.legend.compiler.spec.NativeDispatch;
+import com.legend.compiler.spec.SpecCompiler;
+import com.legend.compiler.spec.typed.ExecutionContext;
+import com.legend.compiler.spec.typed.Lets;
+import com.legend.compiler.spec.typed.TypedCString;
+import com.legend.compiler.spec.typed.TypedLambda;
+import com.legend.compiler.spec.typed.TypedNativeCall;
+import com.legend.compiler.spec.typed.TypedPackageableRef;
+import com.legend.compiler.spec.typed.TypedSpec;
+import com.legend.planner.PlanEnv;
+import com.legend.planner.QueryParameters;
+import com.legend.sql.dialect.SqlDialect;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+/**
+ * THE PLAN-TEXT ANSWERS, STAGED BY THE TEST PLANNER (C07b of the one-edition census; its map of 2026-12-03, piece B: the
+ * rule that nothing for legend-engine's tests is inside the core). legend-engine's tests read plans as text -- a
+ * {@code toSQLString} or {@code planToString} call, a deprecated {@code toDDL} statement, an {@code executionPlan}
+ * handle's nodes -- which no user calls (every query door refuses them, register S427). Where the tests' harness
+ * installed its answers ({@link PlanningOptions#upstreamPlans}), the test planner replaces each call with its text, and
+ * computes each handle's rows, BEFORE the core plans the body: the core's planner answers none of these functions and
+ * refuses any call it still meets by name ({@code planner.NoPlanTexts}). Where none is installed, the body is left as
+ * it is and the core refuses.
+ */
+final class PlanTextStage {
+
+    private PlanTextStage() {
+    }
+
+    /** {@code body} with every plan-text call replaced by its text, and the rows of every plan handle it binds, by the
+     *  handle's scope ({@code plan.PlanRows.scopeId}): what the body's planning environments start from. */
+    record Staged(TypedQuery body, Map<String, Map<String, List<List<String>>>> handleRows) {
+    }
+
+    /** {@code typed} staged with the harness's answers in {@code options}, on {@code runtimeFqn}'s database written in
+     *  {@code dialect}; unchanged where no harness answers. */
+    static Staged staged(TypedQuery typed, @Nullable String runtimeFqn, SqlDialect dialect, PlanningOptions options) {
+        UpstreamPlans plans = options.upstreamPlans();
+        if (plans == null || runtimeFqn == null) {
+            return new Staged(typed, Map.of());
+        }
+        PlanEnv env = PlanEnv.of(typed.context(), runtimeFqn, dialect, options.style(), options.features())
+                .withOptions(options.options());
+        SpecCompiler specs = typed.specs();
+        Map<String, NativeDispatch.Routine> routines = routines(plans, specs, env);
+        Map<String, Map<String, List<List<String>>>> rows = new LinkedHashMap<>();
+        List<TypedSpec> body = typed.body();
+        List<TypedSpec> out = new ArrayList<>(body.size());
+        boolean changed = false;
+        for (TypedSpec statement : body) {
+            List<TypedSpec> letPrefix = List.copyOf(out);
+            handles(statement, letPrefix, specs, env, plans, rows);
+            TypedSpec staged = ddl(NativeDispatch.stage(statement, letPrefix, routines), plans, env);
+            changed |= staged != statement;
+            out.add(staged);
+        }
+        return new Staged(changed ? typed.withBody(out) : typed, rows);
+    }
+
+    /** The routine table of the plan-text natives (the catalog's JAVA_ROUTINE rows), each answered by the harness. */
+    static Map<String, NativeDispatch.Routine> routines(UpstreamPlans plans, SpecCompiler specs, PlanEnv env) {
+        Map<String, NativeDispatch.Routine> table = new LinkedHashMap<>();
+        for (NativeFn.JavaRoutine routine : NativeFn.JavaRoutine.values()) {
+            table.put(routine.fqn(), (call, letPrefix) -> plans.routineText(routine, call, letPrefix, specs, env));
+        }
+        return table;
+    }
+
+    /** {@code s} with each deprecated {@code toDDL} statement replaced by its text. */
+    private static TypedSpec ddl(TypedSpec s, UpstreamPlans plans, PlanEnv env) {
+        if (s instanceof TypedNativeCall ds && NativeFn.DdlStatement.of(ds.callee().id()).isPresent()) {
+            return new TypedCString(plans.ddlText(ds, env), ds.info());
+        }
+        return s.mapChildren(c -> ddl(c, plans, env));
+    }
+
+    /** The rows of every {@code executionPlan} handle in {@code s}, under its scope as written and as its arguments
+     *  bind through the let prefix; a plan the harness's plan model cannot build registers nothing (the handle stays
+     *  symbolic and its reads keep their walls), as the planner had registered them. */
+    private static void handles(TypedSpec s, List<TypedSpec> letPrefix, SpecCompiler specs, PlanEnv env,
+            UpstreamPlans plans, Map<String, Map<String, List<List<String>>>> rows) {
+        if (s instanceof TypedNativeCall pn && PlatformTypes.EXECUTION_PLAN.equals(pn.callee().qualifiedName())) {
+            String scope = com.legend.plan.PlanRows.scopeId(pn);
+            if (!rows.containsKey(scope)) {
+                List<TypedSpec> bound = new ArrayList<>();
+                for (TypedSpec a : pn.args()) {
+                    bound.add(Lets.bound(a, letPrefix));
+                }
+                TypedNativeCall pnBound = (TypedNativeCall) pn.withChildren(bound);
+                try {
+                    var r = plans.planRows(scope, pnBound, timeZone(pnBound, letPrefix), mapping(pnBound),
+                            enumParameters(pnBound), specs, env);
+                    rows.put(scope, r);
+                    rows.put(com.legend.plan.PlanRows.scopeId(pnBound), r);
+                } catch (com.legend.error.NotImplementedException | com.legend.sql.DialectCapability
+                        | com.legend.lowering.Lowerer.IsolationWall e) {
+                    // the plan model's named refusals alone (C5-J item 4, 2026-11-15, G7); the raw-SQL refusal fails
+                    // the body by name
+                    if (com.legend.planner.QueryDoor.isRawSqlRefusal(e)) {
+                        throw e;
+                    }
+                }
+            }
+        }
+        for (TypedSpec c : s.children()) {
+            handles(c, letPrefix, specs, env, plans, rows);
+        }
+    }
+
+    /** The execution context's time zone of an {@code executionPlan} call (its third argument), or null. */
+    private static @Nullable String timeZone(TypedNativeCall pep, List<TypedSpec> letPrefix) {
+        return pep.args().size() > 2
+                ? ExecutionContext.reader().bind(v -> Lets.bound(v, letPrefix))
+                        .read(Optional.empty(), pep.args().get(2)).timeZone()
+                : null;
+    }
+
+    /** The query's mapping of an {@code executionPlan} call (its second argument, a bare reference), or null. */
+    private static @Nullable String mapping(TypedNativeCall pep) {
+        return pep.args().get(0) instanceof TypedLambda && pep.args().size() > 1
+                && pep.args().get(1) instanceof TypedPackageableRef pmr ? pmr.fullPath() : null;
+    }
+
+    /** The enumerations of the query's enum-typed parameters, in declaration order (none without a mapping). */
+    private static List<String> enumParameters(TypedNativeCall pep) {
+        List<String> out = new ArrayList<>();
+        if (mapping(pep) != null && pep.args().get(0) instanceof TypedLambda plam) {
+            for (QueryParameters.Declared prm : QueryParameters.of(plam)) {
+                if (prm.type() instanceof Type.EnumType et) {
+                    out.add(et.fqn());
+                }
+            }
+        }
+        return out;
+    }
+}

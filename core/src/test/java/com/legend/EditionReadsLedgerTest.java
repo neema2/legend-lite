@@ -86,7 +86,8 @@ class EditionReadsLedgerTest {
      *  SystemEditionReadsLedgerTest} adds the test runner's, L1). */
     protected Set<String> carriers() {
         Set<String> all = new LinkedHashSet<>(NAMED_CARRIERS);
-        com.legend.edge.PlanStyleFacets.KINDS.forEach(k -> all.add(k.getName()));
+        // (planner.PlanTexts, the plan-text answers' slot: gone 2026-12-03, census C07b, the one-edition map's piece B:
+        // the test planner writes the answers into a body before the core plans it, testplan.PlanTextStage)
         com.legend.edge.PlanStyleFacets.TWO_FORMS.forEach(k -> all.add(k.getName()));
         return all;
     }
@@ -203,8 +204,9 @@ class EditionReadsLedgerTest {
             Map.entry("planner.PlanEnv -> planner.LiteEdition.INSTANCE", 1),
             Map.entry("planner.PlanMaker -> database.PlanStyle.PRODUCT", 3),
             Map.entry("planner.PlanMaker -> database.PlanStyle.dialect", 1),
-            Map.entry("planner.PlanTextRoutines -> database.PlanStyle.facet", 1),
-            Map.entry("planner.PlanTextRoutines -> planner.UpstreamPlans.routineText", 1),
+            // (planner.PlanTextRoutines -> database.PlanStyle.facet and -> planner.UpstreamPlans.routineText, 1 each:
+            // deleted 2026-12-03, census C07b -- the planner's table refuses every call, the test planner answers them,
+            // testplan.PlanTextStage; a down move)
             Map.entry("planner.ProductStatements -> database.PlanStyle.PRODUCT", 1),
             // (planner.ProductStatements -> planner.Edition.writtenFlagsRead, 2: deleted, every door reads the written flags (2026-12-03, the one-edition program's L4, census C16c and C25: the flags settled by the planner, OfTheDatabase; a down move))
             Map.entry("planner.SystemCatalog -> database.PlanStyle.dialect", 1),

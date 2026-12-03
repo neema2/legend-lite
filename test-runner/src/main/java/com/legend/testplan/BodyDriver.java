@@ -75,11 +75,7 @@ public final class BodyDriver {
         static ExecEnv of(ModelContext ctx, @com.legend.base.Nullable String runtimeFqn,
                 com.legend.sql.dialect.SqlDialect dialect, PlanningOptions options) {
             return new ExecEnv(com.legend.planner.PlanEnv.of(ctx, runtimeFqn, dialect, options.style(),
-                    options.features(),
-                    // the generator's plan names the engine's test connection, as every engine test of it does (its
-                    // runtime argument is not read)
-                    tg -> options.style().facet(com.legend.planner.UpstreamPlans.class)
-                            .generatedTestDataPlan(tg, ctx))
+                    options.features())
                             .withOptions(options.options()),
                     JudgePlans.target(com.legend.Compiler.executesOn(ctx, runtimeFqn), dialect),
                     options, null, null, null, null,
@@ -303,7 +299,10 @@ public final class BodyDriver {
                 hook);
         final java.util.List<TypedSpec> stageEnv = body;
         body.replaceAll(b -> com.legend.compiler.spec.NativeDispatch
-                .stage(b, stageEnv, com.legend.planner.PlanTextRoutines.of(specs, env.plan())));
+                .stage(b, stageEnv, env.options().upstreamPlans() == null ? com.legend.planner.PlanTextRoutines.REFUSED
+                        // the plan-text calls of the inlined helper: the tests' harness's answers, the test planner's
+                        // (C07b, the one-edition map of 2026-12-03), refused by name where none is installed
+                        : PlanTextStage.routines(env.options().upstreamPlans(), specs, env.plan())));
         TypedSpec preRoot = com.legend.compiler.spec.typed.Lets.bare(body.get(body.size() - 1));
         while (preRoot instanceof com.legend.compiler.spec.typed.TypedFrom pf) {
             preRoot = pf.source();
@@ -854,16 +853,15 @@ public final class BodyDriver {
                 + " computed text) would run a statement while the body is planned");
     }
 
-    /** A plan handle ({@code executionPlan}'s value: legend-engine's plan, its nodes and its text) is the compatibility
-     *  edge's alone (D's hook fold, a4ac096b5, 2026-11-16): on any other style the body is refused BY NAME before
-     *  either judge plans it -- the style's own refusal (its {@code UpstreamPlans} facet, Phase 6's A, 2026-11-17), one place, so every judge reports the
-     *  same failure -- where it had walled late, in the store resolver, under a generic message. On the edge the call
-     *  answers its printer, which is not kept. */
+    /** A plan handle ({@code executionPlan}'s value: legend-engine's plan, its nodes and its text) is the tests'
+     *  harness's alone (D's hook fold, a4ac096b5, 2026-11-16): where it installed no plan text the body is refused BY
+     *  NAME before either judge plans it, one place, so every judge reports the same failure -- where it had walled
+     *  late, in the store resolver, under a generic message (C07b, L7, 2026-12-03: until then the style's facet
+     *  refused). */
     static void refusePlanHandlesOffTheEdge(com.legend.TypedQuery typed, PlanningOptions options) {
         for (com.legend.compiler.spec.typed.TypedSpec statement : typed.body()) {
             if (bindsAPlanHandle(statement)) {
-                // the engine's own test database, whose plan text the edge prints (an engine test's plans name it)
-                options.style().facet(com.legend.planner.UpstreamPlans.class);
+                options.requireUpstreamPlans();
                 return;
             }
         }

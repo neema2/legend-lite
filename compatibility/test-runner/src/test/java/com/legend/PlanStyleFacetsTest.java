@@ -5,7 +5,6 @@ package com.legend;
 
 import com.legend.database.PlanStyle;
 import com.legend.error.NotImplementedException;
-import com.legend.edge.PlanStyleFacets;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -14,9 +13,12 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * THE FACET KINDS ARE CLOSED (the orchestrator's condition of 2026-11-16 on {@code PlanStyle.facet}): every style
- * answers exactly {@link PlanStyleFacets#KINDS} -- the edge each kind, the product none (each refused by name) -- and a
- * kind outside the list fails by name at the call, never null and never a default.
+ * WHAT A STYLE NO LONGER ANSWERS, AND THE ONE CATALOG. Until the one-edition program's L7 (2026-12-03, census C07b) every
+ * style answered a closed list of facet kinds ({@code PlanStyle.facet}, the orchestrator's condition of 2026-11-16) --
+ * the edge each kind, the product none, a kind outside the list refused by name. The last kind, legend-engine's plan
+ * text, is a hook of the tests' harness now, installed in the test planner's options by its door
+ * ({@code compat.EnginePlanTexts}); every query door's planning environment refuses each plan-text function by name
+ * ({@code planner.PlanTextRoutines.REFUSED}, {@code planner.NoPlanTexts}), below. The facet and its list are deleted.
  */
 class PlanStyleFacetsTest {
 
@@ -35,21 +37,23 @@ class PlanStyleFacetsTest {
             // (the edge's recorder of one planning call's raise sites' words, K10b of 2026-11-17: deleted 2026-11-20
             // with stage B's B1)
 
+    /** The planner refuses each plan-text function by name, as legend-engine refuses a query that calls one (S427);
+     *  the harness's door answers them, written into a body by the test planner before the core plans it (C07b,
+     *  2026-12-03, the one-edition map's piece B: the style's facet until L7, then the planner's own slot). */
     @Test
-    void theEdgeAnswersEveryDeclaredKind() {
-        for (Class<?> kind : PlanStyleFacets.KINDS) {
-            Object f = com.legend.edge.PureText.UPSTREAM.facet(kind);
-            assertTrue(kind.isInstance(f), kind.getName());
+    void everyQueryDoorRefusesThePlanTextFunctionsByName() {
+        List<org.junit.jupiter.api.function.Executable> calls = new java.util.ArrayList<>();
+        for (com.legend.compiler.spec.NativeDispatch.Routine r : com.legend.planner.PlanTextRoutines.REFUSED.values()) {
+            calls.add(() -> r.value(null, List.of()));
         }
-    }
-
-    @Test
-    void theProductRefusesEveryDeclaredKindByName() {
-        for (Class<?> kind : PlanStyleFacets.KINDS) {
-            NotImplementedException e = assertThrows(NotImplementedException.class, () -> PlanStyle.PRODUCT.facet(kind));
-            assertTrue(e.getMessage().contains(kind.getName()) && e.getMessage().contains("compatibility edge"),
-                    e.getMessage());
+        assertTrue(!calls.isEmpty(), "the plan-text routines");
+        for (org.junit.jupiter.api.function.Executable call : calls) {
+            NotImplementedException e = assertThrows(NotImplementedException.class, call);
+            assertTrue(e.getMessage().contains("legend-engine's plan-text functions")
+                    && e.getMessage().contains("Function does not exist"), e.getMessage());
         }
+        assertTrue(com.legend.compat.EnginePlanTexts.INSTANCE instanceof com.legend.testplan.UpstreamPlans,
+                "the harness's answers");
     }
 
     /** One catalog (stage B's BE, the user's ruling of 2026-11-21): a compile kind's sentence is upstream's wherever
@@ -140,11 +144,5 @@ class PlanStyleFacetsTest {
         }
     }
 
-    @Test
-    void aKindOutsideTheListFailsByNameOnEveryStyle() {
-        for (PlanStyle style : STYLES) {
-            NotImplementedException e = assertThrows(NotImplementedException.class, () -> style.facet(Runnable.class));
-            assertTrue(e.getMessage().contains(Runnable.class.getName()), e.getMessage());
-        }
-    }
+    // (aKindOutsideTheListFailsByNameOnEveryStyle: deleted 2026-12-03, L7's C07b, with the facet it held)
 }

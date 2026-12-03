@@ -222,7 +222,7 @@ public final class BodyPlanner {
             SpecCompiler specs, PlanEnv env) {
         final List<TypedSpec> stageEnv = body;
         body.replaceAll(b -> NativeDispatch
-                .stage(b, stageEnv, PlanTextRoutines.of(specs, env)));
+                .stage(b, stageEnv, PlanTextRoutines.REFUSED));
         return resolvedToExecute(resolver(specs, env, ProductStatements.sideStamp(body)), body, env);
     }
 
@@ -321,7 +321,8 @@ public final class BodyPlanner {
         // compiled store model (the lowerer has no model access)
         if (root instanceof TypedNativeCall ds
                 && NativeFn.DdlStatement.of(ds.callee().id()).isPresent()) {
-            return new Prepared.DdlText(env.style().facet(UpstreamPlans.class).ddlText(ds, env), ds.info().type());
+            // a test planner replaces each with its text before the planner sees the body (testplan.PlanTextStage)
+            throw NoPlanTexts.refusal();
         }
         com.legend.compiler.element.type.@Nullable Type handle = handleType(root, env.ctx());
         if (handle != null) {
@@ -338,7 +339,7 @@ public final class BodyPlanner {
             for (TypedSpec e : ddlColl.elements()) {
                 if (e instanceof TypedNativeCall enc
                         && NativeFn.DdlStatement.of(enc.callee().id()).isPresent()) {
-                    strs.add(env.style().facet(UpstreamPlans.class).ddlText(enc, env));
+                    throw NoPlanTexts.refusal();
                 } else if (e instanceof TypedCString cs2) {
                     strs.add(cs2.value());
                 } else {

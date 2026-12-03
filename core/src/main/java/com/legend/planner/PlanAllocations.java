@@ -8,10 +8,8 @@ import com.legend.base.Nullable;
 import com.legend.builtin.Pure;
 import com.legend.compiler.ResolvedNames;
 import com.legend.compiler.element.type.PlatformTypes;
-import com.legend.compiler.element.type.Type;
 import com.legend.compiler.spec.SourceSubst;
 import com.legend.compiler.spec.SpecCompiler;
-import com.legend.compiler.spec.typed.ExecutionContext;
 import com.legend.compiler.spec.typed.Lets;
 import com.legend.compiler.spec.typed.TypedCBoolean;
 import com.legend.compiler.spec.typed.TypedCDate;
@@ -19,7 +17,6 @@ import com.legend.compiler.spec.typed.TypedCFloat;
 import com.legend.compiler.spec.typed.TypedCInteger;
 import com.legend.compiler.spec.typed.TypedCString;
 import com.legend.compiler.spec.typed.TypedFrom;
-import com.legend.compiler.spec.typed.TypedLambda;
 import com.legend.compiler.spec.typed.TypedLet;
 import com.legend.compiler.spec.typed.TypedNativeCall;
 import com.legend.compiler.spec.typed.TypedPackageableRef;
@@ -48,7 +45,6 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.function.UnaryOperator;
 
 /** The Allocation plan-node factory for let bindings (extracted from
@@ -58,76 +54,6 @@ import java.util.function.UnaryOperator;
 public final class PlanAllocations {
 
     private PlanAllocations() {
-    }
-
-    /** The execution context's time zone of an {@code executionPlan} call (its third argument), or null: a fact the
-     *  plan's rows are built from (legend-engine's support functions, the edge's). */
-    private static @Nullable String planTimeZone(TypedNativeCall pep, List<TypedSpec> letPrefix) {
-        return pep.args().size() > 2
-                ? ExecutionContext.reader().bind(v -> Lets.bound(v, letPrefix))
-                        .read(Optional.empty(), pep.args().get(2)).timeZone()
-                : null;
-    }
-
-    /** The query's mapping of an {@code executionPlan} call (its second argument, a bare reference), or null. */
-    private static @Nullable String planMapping(TypedNativeCall pep) {
-        return pep.args().get(0) instanceof TypedLambda && pep.args().size() > 1
-                && pep.args().get(1) instanceof TypedPackageableRef pmr ? pmr.fullPath() : null;
-    }
-
-    /** The enumerations of the query's enum-typed parameters, in declaration order (none without a mapping). */
-    private static List<String> planEnumParameters(TypedNativeCall pep) {
-        List<String> out = new ArrayList<>();
-        if (planMapping(pep) != null && pep.args().get(0) instanceof TypedLambda plam) {
-            for (QueryParameters.Declared prm : QueryParameters.of(plam)) {
-                if (prm.type() instanceof Type.EnumType et) {
-                    out.add(et.fqn());
-                }
-            }
-        }
-        return out;
-    }
-
-    /** The plan handle's nodes as rows under its scope id (PlanRows);
-     * a plan the model cannot build registers nothing (the handle stays
-     * symbolic and its reads keep their loud walls). */
-    public static void registerPlanRows(
-            TypedNativeCall pn,
-            List<TypedSpec> letPrefix, SpecCompiler specs, PlanEnv env) {
-        String scope = PlanRows.scopeId(pn);
-        if (env.planRows().containsKey(scope)) {
-            return;
-        }
-        // the handle's arguments through the let prefix (let l = {…};
-        // executionPlan($l, …)): the plan model needs the lambda itself;
-        // the rows register under BOTH spellings — the handle as written
-        // and as the inliner's substitution rebuilds it
-        List<TypedSpec> bound = new ArrayList<>();
-        for (TypedSpec a : pn.args()) {
-            bound.add(Lets.bound(a, letPrefix));
-        }
-        TypedNativeCall pnBound =
-                (TypedNativeCall) pn.withChildren(bound);
-        // the style asked BEFORE the walk's refusals are caught (J16/K4 of the edge audit, 2026-11-17, G7): the product's
-        // style refuses legend-engine's plan by name, and that refusal fails the body -- it is never "no rows"
-        UpstreamPlans upstream = env.style().facet(UpstreamPlans.class);
-        try {
-            var rows = upstream.planRows(scope, pnBound,
-                    planTimeZone(pnBound, letPrefix), planMapping(pnBound), planEnumParameters(pnBound), specs, env);
-            env.planRows().put(scope, rows);
-            env.planRows().put(PlanRows.scopeId(pnBound), rows);
-        } catch (NotImplementedException | com.legend.sql.DialectCapability
-                | com.legend.lowering.Lowerer.IsolationWall e) {
-            // the plan model's NAMED refusals alone (C5-J item 4, 2026-11-15, G7: until then any IllegalStateException
-            // and TypeInferenceException as well): a shape the plan walk does not build yet, a reduction the dialect
-            // cannot encode, and a reference the lowering cannot resolve even after isolation (the census of core's
-            // suites, PCT's channels and both corpora: 44, 12 and 84 of the 140 it swallowed; the orchestrator's
-            // ruling (A): the walls named, Lowerer.IsolationWall). Anything else fails the body by name
-            if (!noLineageRows(e)) {
-                throw e;
-            }
-            // no rows: the symbolic handle's walls stand
-        }
     }
 
     /** The SQL an execute() call's RelationalActivity records: the
@@ -314,9 +240,10 @@ public final class PlanAllocations {
             SpecCompiler specs,
             PlanEnv env) {
         String fqn = pn.callee().qualifiedName();
-        if (PlatformTypes.EXECUTION_PLAN.equals(fqn)) {
-            registerPlanRows(pn, letPrefix, specs, env);
-        } else if (PlatformTypes.SCAN_RELATIONS
+        // (an executionPlan handle's rows are the tests' harness's, computed by the test planner before the body is
+        // planned, under the handle's scope -- testplan.PlanTextStage; C07b, the one-edition map of 2026-12-03: the
+        // planner computes none, and a handle with no rows keeps its walls)
+        if (PlatformTypes.SCAN_RELATIONS
                 .equals(fqn)) {
             registerLineageRows(letName, pn, letPrefix, env);
         } else if (PlatformTypes.SCAN_COLUMNS

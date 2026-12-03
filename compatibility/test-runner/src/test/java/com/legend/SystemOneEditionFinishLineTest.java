@@ -31,6 +31,10 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
 
     /** The test runner's and compatibility's rows, measured 2026-12-02 (L1): every anchor present. */
     private static final List<Row> SYSTEM_ROWS = List.of(
+            // the test planner's half of C07b (L7, 2026-12-03, the user's "3/ okay"): the answers the harness's door
+            // installs in the test planner's options, with legend-engine's tests' seed SQL; the core's half is its row
+            live("C07b the plan-text answers the harness installs", "com.legend.testplan.UpstreamPlans",
+                    Fate.HARNESS_HOOK),
             live("C09 the engine-text assert arm", "com.legend.testplan.EngineTestText", Fate.HARNESS_HOOK),
             live("C26 the judge", "com.legend.testplan.PlanningOptions$JudgeMode", Fate.KEEP),
             // gone 2026-12-02, L8: the test planner asked the run's style who it was; the doors' one definition holds rule
@@ -96,7 +100,7 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
 
     /** The rows still to leave over the whole system: measured 2026-12-02 (L1), 50 of 65 (the core's 37; C26's link,
      *  C29a, C29b, C30, C42 and C43; and H01 twice, H02, H04, H05, H11 and H12). The finish line is 0. */
-    private static final int SYSTEM_TO_GO = 15;   // item 22 (3) of the plan of record, each a deletion: 50 -> 49, L8.1 (2026-12-02): H05 left; 49 -> 45, L8.2: H01 twice, H02, H04; 45 -> 44, L8's C26: the judge's link to the audience; 44 -> 43, L8's C30 relabelled a harness hook on the user's word (option A), not deleted; 43 -> 35, L2 (2026-12-02): C12e, C12f, C37, C42, C43, C44, H11, H12; 35 -> 34, L3 (P7 reworked): C29a, the host judge implements the equality function the body's plan names; 34 -> 33, L3: C12a, parseDecimal Pure's exact decimal in every edition (option A, S365); 33 -> 29, L4: C16d, C17, C18, C19, the tables and the stamp; 29 -> 26, L4: C02, C08, C12b; 26 -> 24, L4 (2026-12-03): C16c, C25, the flags settled by the planner; 24 -> 23, L6 (2026-12-03): C03, H2's settings a list, its connection's data; 23 -> 22, L5 (2026-12-03): C16b, legend-engine's PCT door writes the store query; 22 -> 21, L7 (2026-12-03): C38, a door words a model's compile errors; 21 -> 20, L7: C39, a mount words a store's refusal; 20 -> 19, L7: C29b, the run's hearing words a caught error; 19 -> 18, L7: C35's needsAPlan; 18 -> 17, L7: C34, legend-pure's cell text a receiver at the edge; 17 -> 16, L7 (2026-12-03): C14, every door's activity reports the SQL lite ran; 16 -> 15, L7 (2026-12-03): C05, the trace comment an edition row
+    private static final int SYSTEM_TO_GO = 13;   // item 22 (3) of the plan of record, each a deletion: 50 -> 49, L8.1 (2026-12-02): H05 left; 49 -> 45, L8.2: H01 twice, H02, H04; 45 -> 44, L8's C26: the judge's link to the audience; 44 -> 43, L8's C30 relabelled a harness hook on the user's word (option A), not deleted; 43 -> 35, L2 (2026-12-02): C12e, C12f, C37, C42, C43, C44, H11, H12; 35 -> 34, L3 (P7 reworked): C29a, the host judge implements the equality function the body's plan names; 34 -> 33, L3: C12a, parseDecimal Pure's exact decimal in every edition (option A, S365); 33 -> 29, L4: C16d, C17, C18, C19, the tables and the stamp; 29 -> 26, L4: C02, C08, C12b; 26 -> 24, L4 (2026-12-03): C16c, C25, the flags settled by the planner; 24 -> 23, L6 (2026-12-03): C03, H2's settings a list, its connection's data; 23 -> 22, L5 (2026-12-03): C16b, legend-engine's PCT door writes the store query; 22 -> 21, L7 (2026-12-03): C38, a door words a model's compile errors; 21 -> 20, L7: C39, a mount words a store's refusal; 20 -> 19, L7: C29b, the run's hearing words a caught error; 19 -> 18, L7: C35's needsAPlan; 18 -> 17, L7: C34, legend-pure's cell text a receiver at the edge; 17 -> 16, L7 (2026-12-03): C14, every door's activity reports the SQL lite ran; 16 -> 15, L7 (2026-12-03): C05, the trace comment an edition row; 15 -> 13, L7 (2026-12-03, the user's "3/ okay"): C07a, every query door refuses the plan-text functions by the planner's own refusal, and C07b relabelled a hook of the tests' harness, not deleted
 
     @Override
     protected List<Row> rows() {
@@ -164,7 +168,9 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
         // the host judge's forms, the engine-text arm and its collector
         // (com.legend.testexec.HostForms: deleted 2026-12-03, L7's C29b)
         all.addAll(Set.of("com.legend.test.Audience", "com.legend.testexec.EdgeRun", "com.legend.testexec.EdgeHearing",
-                "com.legend.testplan.EngineTestText", "com.legend.testplan.TextCollector"));
+                "com.legend.testplan.EngineTestText", "com.legend.testplan.TextCollector",
+                // the harness's plan-text answers (L7, 2026-12-03, census C07b)
+                "com.legend.testplan.UpstreamPlans"));
         return all;
     }
 
@@ -178,7 +184,9 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
                 // closed over the census (L1's review): the audience, the engine-text collector, the run hook's hearing
                 // (the one-form JSON grammar, JsonGrammar: deleted 2026-12-02, L2, census C42)
                 "com.legend.test.Audience",
-                "com.legend.testplan.TextCollector", "com.legend.testexec.EdgeHearing"));
+                "com.legend.testplan.TextCollector", "com.legend.testexec.EdgeHearing",
+                // the harness's plan-text answers (L7, 2026-12-03, census C07b)
+                "com.legend.testplan.UpstreamPlans"));
         return all;
     }
 
@@ -202,6 +210,9 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
             Map.entry("com.legend.testexecutionplan.Edge", Set.of("com.legend.compat.CompatEdge", "com.legend.testexecutionplan.NoEdge")),
             Map.entry("com.legend.testexecutionplan.Extension", Set.of("com.legend.compat.Appeal", "com.legend.compat.EffectTexts", "com.legend.compat.EngineTextJudgment", "com.legend.compat.PrintedSides$Print", "com.legend.compat.RefereeLoad")),
             Map.entry("com.legend.testplan.EngineTestText", Set.of("com.legend.compat.EdgeEngineTestText")),
+            // the harness's plan-text answers (L7, 2026-12-03, census C07b): its door's, installed in the test planner's
+            // options and written into a body by the test planner before the core plans it (testplan.PlanTextStage)
+            Map.entry("com.legend.testplan.UpstreamPlans", Set.of("com.legend.compat.EnginePlanTexts")),
             Map.entry("com.legend.testplan.TextCollector", Set.of("com.legend.compat.SqlTextVerdicts$Collecting", "com.legend.compat.SqlTextVerdicts$Deferring")));
 
     @Override

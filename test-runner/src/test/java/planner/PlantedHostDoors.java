@@ -40,8 +40,8 @@ public final class PlantedHostDoors {
         }
     }
 
-    /** A host implementing a style's facet. */
-    public abstract static class Facet implements com.legend.planner.UpstreamPlans {
+    /** A host implementing the harness's plan-text hook (a style's facet until 2026-12-03, L7's C07b). */
+    public abstract static class Facet implements com.legend.testplan.UpstreamPlans {
     }
 
     /** A host implementing the test planner's engine-text facet. */

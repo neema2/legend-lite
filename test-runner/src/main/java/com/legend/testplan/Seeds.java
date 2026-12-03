@@ -141,16 +141,14 @@ public final class Seeds {
         return coll.elements();
     }
 
-    /** {@link #ddlTextSource}'s elements spelled at planning, in order: a generator's text from the compiled store
-     *  (the engine's own spelling, as the walk's {@code Prepared.DdlTexts} sends it), a literal folded. */
-    public static List<String> ddlTexts(List<TypedSpec> elements, List<TypedSpec> lets, ModelContext ctx,
-            com.legend.database.PlanStyle style) {
-        com.legend.planner.PlanEnv env = com.legend.planner.ProductStatements.env(ctx, null, java.util.Set.of(),
-                java.util.Map.of(), style);
+    /** {@link #ddlTextSource}'s elements spelled at planning, in order, each a literal folded: a generator's text is
+     *  the tests' harness's, written in before the body is planned ({@link PlanTextStage}; C07b, the one-edition map of
+     *  2026-12-03), and a generator left is refused by name. */
+    public static List<String> ddlTexts(List<TypedSpec> elements, List<TypedSpec> lets) {
         List<String> texts = new ArrayList<>(elements.size());
         for (TypedSpec e : elements) {
             if (e instanceof TypedNativeCall call && NativeFn.DdlStatement.of(call.callee().id()).isPresent()) {
-                texts.add(env.style().facet(com.legend.planner.UpstreamPlans.class).ddlText(call, env));
+                throw com.legend.planner.NoPlanTexts.refusal();
             } else {
                 texts.add((String) java.util.Objects.requireNonNull(Literals.joined(e, lets)));
             }

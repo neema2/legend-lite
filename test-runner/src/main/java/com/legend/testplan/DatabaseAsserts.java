@@ -470,7 +470,9 @@ final class DatabaseAsserts implements TestDoor.Asserts {
             List<TypedSpec> lets) {
         SpecCompiler specs = typed.specs();
         BodyDriver.ExecEnv pre = env.withPlan(com.legend.planner.PlanEnv.of(env.ctx(), env.runtimeFqn(),
-                env.dialect(), env.plan().style(), env.plan().features(), env.plan().generatorPlanText()).withOptions(env.plan().options()));
+                env.dialect(), env.plan().style(), env.plan().features()).withOptions(env.plan().options())
+                // the harness's handle rows (PlanTextStage), a copy: the gate registers nothing in the body's
+                .withPlanRows(new java.util.LinkedHashMap<>(env.planRows())));
         QueryDoor.Scan scan = new QueryDoor.Scan(typed, runtime);
         List<TypedSpec> body = typed.body();
         List<TypedSpec> letPrefix = new ArrayList<>(lets);

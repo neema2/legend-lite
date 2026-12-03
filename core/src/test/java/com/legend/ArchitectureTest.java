@@ -581,7 +581,9 @@ final class ArchitectureTest {
     void thePlanHandlesScansLetTheRawSqlRefusalThrough() {
         com.tngtech.archunit.core.domain.JavaClass allocations = CORE_PROD_CLASSES.get(
                 com.legend.planner.PlanAllocations.class);
-        for (String scan : java.util.List.of("registerPlanRows", "registerColumnLineageRows")) {
+        // (registerPlanRows went with the plan-text answers' move to the test planner, C07b, the one-edition map of
+        // 2026-12-03: testplan.PlanTextStage asks QueryDoor.isRawSqlRefusal itself)
+        for (String scan : java.util.List.of("registerColumnLineageRows")) {
             org.junit.jupiter.api.Assertions.assertTrue(allocations.getMethods().stream()
                     .filter(m -> m.getName().equals(scan))
                     .flatMap(m -> m.getMethodCallsFromSelf().stream())
@@ -1806,12 +1808,15 @@ final class ArchitectureTest {
     }
 
     /**
-     * ONLY THE EDGE IMPLEMENTS A STYLE'S FACET (the terminal-hook criteria, the orchestrator's ruling relayed to E-SQL,
-     * 2026-11-17): every kind of the closed list ({@code edge.PlanStyleFacets.KINDS}: {@code planner.UpstreamPlans},
-     * {@code testplan.EngineTestText}) is a product hook whose types are the product's, which the product's style refuses
-     * by name ({@code PlanStyle.PRODUCT.facet}, pinned by {@code EdgeSpellingHookTest}), and which only
-     * {@code com.legend.edge} implements -- this rule, held over the hosts' doors as {@link #hostDoorRules}' rows
-     * {@code onlyTheEdgeImplementsAStylesFacet <kind>}. {@link #theFacetRuleBitesAPlantedImplementer} shows it bites.
+     * ONLY THE EDGE IMPLEMENTS A HOOK OF THE TESTS' HARNESS (the terminal-hook criteria, the orchestrator's ruling relayed
+     * to E-SQL, 2026-11-17): each kind ({@code testplan.UpstreamPlans}, {@code testplan.EngineTestText}) is a hook of
+     * the test runner, answered by the harness its door installs in a run's options, and implemented by
+     * {@code com.legend.edge} and compatibility alone -- this rule, held over the hosts' doors as
+     * {@code SystemArchitectureTest.hostDoorRules}' rows {@code onlyTheEdgeImplementsAStylesFacet <kind>}, where the
+     * kinds are (no kind is the core's since the plan-text answers moved to the test planner, C07b, the one-edition
+     * map of 2026-12-03). Until the one-edition program's L8 (2026-12-02) and L7 (2026-12-03, census C09 and C07b)
+     * facets of the door's plan style, the closed list {@code edge.PlanStyleFacets.KINDS}, which the product's style
+     * refused by name. {@code SystemArchitectureTest.theWidenedRulesBiteAPlantedHostDoor} shows it bites.
      */
     static com.tngtech.archunit.lang.ArchRule facetImplementersAreTheEdges(Class<?> kind) {
         return classes().that().areAssignableTo(kind).and().areNotInterfaces()
@@ -1820,13 +1825,8 @@ final class ArchitectureTest {
                 .as("a plan style's facet " + kind.getSimpleName() + " is implemented by the compatibility edge alone");
     }
 
-    /** The facet rule fails on an implementer outside the edge ({@code planner.PlantedDialect.Facet}, a test class
-     *  planted for this alone). */
-    @Test
-    void theFacetRuleBitesAPlantedImplementer() {
-        bites(facetImplementersAreTheEdges(com.legend.planner.UpstreamPlans.class),
-                com.legend.planner.PlantedDialect.Facet.class);
-    }
+    // (theFacetRuleBitesAPlantedImplementer: gone with the core's last hook kind, planner.PlanTexts, C07b, the
+    // one-edition map of 2026-12-03; the rule bites over the test runner's kinds in SystemArchitectureTest)
 
     /**
      * ONLY THE EDGE SPELLS A PLAN UPSTREAM'S WAY (phase D's D1.0, guard (b), 2026-11-12): the doors that take a
