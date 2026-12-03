@@ -209,9 +209,11 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
             // deleted 2026-12-03, L7's C29b -- the hearing words a caught error)
             Map.entry("com.legend.testexecutionplan.Edge", Set.of("com.legend.compat.CompatEdge", "com.legend.testexecutionplan.NoEdge")),
             Map.entry("com.legend.testexecutionplan.Extension", Set.of("com.legend.compat.Appeal", "com.legend.compat.EffectTexts", "com.legend.compat.EngineTextJudgment", "com.legend.compat.PrintedSides$Print", "com.legend.compat.RefereeLoad")),
-            Map.entry("com.legend.testplan.EngineTestText", Set.of("com.legend.compat.EdgeEngineTestText")),
+            // + the product's object, 2026-12-03 (the one-seam audit, 2026-12-03, the user's "we can do A" -- INTERIM under the one-seam goal (AGENTS.md): still a hook, its call sites counted by OneSeamLedgerTest)
+            Map.entry("com.legend.testplan.EngineTestText", Set.of("com.legend.compat.EdgeEngineTestText", "com.legend.testplan.NoEngineTestText")),
             // + the plan texts the harness's door installs, 2026-12-03 (census C07a and C07b of the one-edition program)
-            Map.entry("com.legend.testplan.UpstreamPlans", Set.of("com.legend.compat.EnginePlanTexts")),
+            // + the product's object, 2026-12-03 (the one-seam audit, 2026-12-03, the user's "we can do A" -- INTERIM under the one-seam goal (AGENTS.md): still a hook, its call sites counted by OneSeamLedgerTest)
+            Map.entry("com.legend.testplan.UpstreamPlans", Set.of("com.legend.compat.EnginePlanTexts", "com.legend.testplan.NoUpstreamPlans")),
             Map.entry("com.legend.testplan.TextCollector", Set.of("com.legend.compat.SqlTextVerdicts$Collecting", "com.legend.compat.SqlTextVerdicts$Deferring")));
 
     @Override

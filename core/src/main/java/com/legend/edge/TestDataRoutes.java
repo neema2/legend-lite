@@ -346,7 +346,7 @@ public final class TestDataRoutes {
                             r.json().getBoolOr("hashStrings", false), (db, view, reads, tables) -> {
                                 throw new IllegalStateException("a view on the server's route is refused before it is"
                                         + " fetched");
-                            }, seed, com.legend.testdatagen.LitePrinting.INSTANCE);
+                            }, seed, com.legend.testdatagen.LitePrinting.of(com.legend.sql.DateFmt.ISO_NANO_Z));
                 } catch (TestDataPlanner.NoRowIdentifiers facts) {
                     // a root no identifier names and no seed starts: upstream's error node, answered by answer below
                     throw unseeded(facts);

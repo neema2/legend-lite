@@ -299,7 +299,8 @@ class OneEditionFinishLineTest {
             // (com.legend.planner.RoutedQueries: deleted 2026-12-03, L7, census C15)
             // (com.legend.planner.UpstreamPlans: deleted 2026-12-03, L7, census C07a and C07b: the step after inlining,
             // which the harness alone installs, in its place)
-            Map.entry("com.legend.planner.AfterInlining", Set.of("com.legend.edge.EnginePlans (lambda, 1)")),
+            // + the product's step, 2026-12-03 (the one-seam audit, 2026-12-03, the user's "we can do A" -- INTERIM under the one-seam goal (AGENTS.md): still a hook, its call sites counted by OneSeamLedgerTest)
+            Map.entry("com.legend.planner.AfterInlining", Set.of("com.legend.edge.EnginePlans (lambda, 1)", "com.legend.planner.StepAfterInlining (lambda, 1)")),
             // (com.legend.result.CellText$Forms: deleted 2026-12-03, L7, census C34)
             Map.entry("com.legend.server.MountProvider", Set.of("com.legend.edge.EngineMount")));
             // (com.legend.sql.dialect.DatabaseSettingsForm: deleted 2026-12-03, L6, census C03: H2's settings a list)

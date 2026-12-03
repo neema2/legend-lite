@@ -349,7 +349,9 @@ class HookRulingTest {
     static final java.util.Set<String> PRODUCT_REFUSALS = java.util.Set.of(
             "com.legend.testexec.NoEdgeRun", "com.legend.testexec.NoEdgeRun$Hearing",
             // census C1, 2026-11-17: the product's edge hook, which records no ledger
-            "com.legend.testexecutionplan.NoEdge");
+            "com.legend.testexecutionplan.NoEdge",
+            // the product's plan text, which refuses each plan-text call by name (the one-seam audit, 2026-12-03, the user's "we can do A": the product's own object where an absent hook was checked at each reader -- INTERIM under the one-seam goal (AGENTS.md): still a hook, its call sites counted by OneSeamLedgerTest and to collapse to one)
+            "com.legend.testplan.NoUpstreamPlans");
 
     /** A test plan naming one appeal, by its verdict's number: what the product's run refuses to open. */
     private static com.legend.testexecutionplan.TestPlan planNaming() {

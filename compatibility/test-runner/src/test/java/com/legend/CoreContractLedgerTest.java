@@ -137,8 +137,11 @@ class CoreContractLedgerTest {
      *  (PlanStyle#facet, planner.UpstreamPlans, planner.PlanTextRoutines), left for the one neutral step after inlining
      *  the harness's door installs (planner.AfterInlining: #handed and #refusal, PlanEnv#withAfterInlining), whose
      *  answers are the edge's (edge.EnginePlans#AFTER_INLINING and the two seed texts compat.EnginePlanTexts forwards);
-     *  measured, the lists in the test's outputs. */
-    static final int CONTRACT_MEMBERS = 1365;
+     *  measured, the lists in the test's outputs.
+     *  1,365 -> 1,366 (2026-12-03, the one-seam audit, the user's "we can do A" and "Contract is okay to bump up"):
+     *  StepAfterInlining#REFUSING, the product's step, which the test runner's door hands the planner where a test plans
+     *  with none named (testplan.TestDoor) -- INTERIM under the one-seam goal (AGENTS.md). */
+    static final int CONTRACT_MEMBERS = 1366;
 
     /** Count 5's public face: the core's test-only units the test runner and compatibility call directly. Measured
      *  2026-11-30, as above: 240 (of 442 test-only units in all: the count 5 research's 769, less the collector's and

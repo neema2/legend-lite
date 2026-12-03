@@ -1825,7 +1825,16 @@ final class ArchitectureTest {
      * name; the facet is deleted, the step after inlining in its place.)
      */
     static com.tngtech.archunit.lang.ArchRule facetImplementersAreTheEdges(Class<?> kind) {
+        return facetImplementersAreTheEdges(kind, java.util.Set.of());
+    }
+
+    /** {@link #facetImplementersAreTheEdges(Class)}, {@code productObjects} -- the product's own objects of the kind, each
+     *  refusing or claiming nothing by name (the one-seam audit, 2026-12-03) -- left out. */
+    static com.tngtech.archunit.lang.ArchRule facetImplementersAreTheEdges(Class<?> kind,
+            java.util.Set<String> productObjects) {
         return classes().that().areAssignableTo(kind).and().areNotInterfaces()
+                .and(com.tngtech.archunit.base.DescribedPredicate.describe("are not the product's own objects",
+                        (com.tngtech.archunit.core.domain.JavaClass c) -> !productObjects.contains(c.getName())))
                 // compatibility's package as the edge's (step 9's S11, 2026-11-30: the tests' harness and legend-engine's test runner were in the edge's package until then; a rename)
                 .should().resideInAnyPackage("com.legend.edge..", "com.legend.compat..")
                 .as("a plan style's facet " + kind.getSimpleName() + " is implemented by the compatibility edge alone")

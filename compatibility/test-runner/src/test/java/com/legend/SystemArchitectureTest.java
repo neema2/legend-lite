@@ -431,6 +431,9 @@ class SystemArchitectureTest {
             // then)
             "testplan.PlanningOptions#withUpstreamPlans(com.legend.testplan.UpstreamPlans)",
             "com.legend.testdoor.ExecuteOptions",
+            // the product's plan text and SQL-text arm, which a door's parts name (the one-seam audit, 2026-12-03, the user's "we can do A": the product's own object where an absent hook was checked at each reader -- INTERIM under the one-seam goal (AGENTS.md): still a hook, its call sites counted by OneSeamLedgerTest and to collapse to one)
+            "testplan.NoUpstreamPlans#NONE", "com.legend.compat.HarnessDoor",
+            "testplan.NoEngineTestText#NONE", "com.legend.compat.HarnessDoor com.legend.compat.Harness",
             // the judges a door allows in the options (L8, 2026-12-02, census C26's link "onto the setting's judges"; the
             // independent audit's finding 1): set by the doors through ExecuteOptions#withJudges
             "testplan.PlanningOptions#withJudges(java.util.Set)", "com.legend.testdoor.ExecuteOptions",
@@ -2653,7 +2656,9 @@ class SystemArchitectureTest {
             }
             // the product's own style, exactly its class (the P2 checkpoint audit's S2, 2026-11-16: until then any
             // PlanStyle$* class, so a second style nested in PlanStyle passed as the product's)
-            boolean product = c.getName().equals(com.legend.database.PlanStyle.PRODUCT.getClass().getName());
+            boolean product = c.getName().equals(com.legend.database.PlanStyle.PRODUCT.getClass().getName())
+                    // the product's own facet objects, each refusing or claiming nothing by name (the one-seam audit, 2026-12-03, the user's "we can do A": the product's own object where an absent hook was checked at each reader -- INTERIM under the one-seam goal (AGENTS.md): still a hook, its call sites counted by OneSeamLedgerTest and to collapse to one)
+                    || PRODUCT_FACET_OBJECTS.contains(c.getName());
             // compatibility's package as the edge's (step 9's S11, 2026-11-30: the edge's package until then; a rename)
             if (!product && !c.getPackageName().equals("com.legend.edge") && !c.getPackageName().equals("com.legend.compat")) {
                 out.add(c.getName());
@@ -2700,6 +2705,11 @@ class SystemArchitectureTest {
      *  harness's door alone, and implemented only in the edge's or compatibility's packages. Until 2026-12-03 (census
      *  C07a and C07b of the one-edition program) the list was the style's facets, {@code edge.PlanStyleFacets.KINDS}
      *  ({@code planner.UpstreamPlans}), and the arm, which left KINDS with step 9's S3 (2026-11-30). */
+    /** The product's own objects of a test-planning facet kind ({@link #FACET_KINDS}): each refuses or claims nothing by
+     *  name (the one-seam audit, 2026-12-03, the user's "we can do A": the product's own object where an absent hook was checked at each reader -- INTERIM under the one-seam goal (AGENTS.md): still a hook, its call sites counted by OneSeamLedgerTest and to collapse to one). */
+    static final java.util.Set<String> PRODUCT_FACET_OBJECTS = java.util.Set.of("com.legend.testplan.NoUpstreamPlans",
+            "com.legend.testplan.NoEngineTestText");
+
     static final java.util.List<Class<?>> FACET_KINDS = java.util.List.of(com.legend.planner.AfterInlining.class,
             com.legend.testplan.UpstreamPlans.class, com.legend.testplan.EngineTestText.class);
 
@@ -2735,7 +2745,7 @@ class SystemArchitectureTest {
                 throw new IllegalStateException("a facet kind with no planted host implementer: " + kind.getName());
             }
             out.add(new HostDoorRule("onlyTheEdgeImplementsAStylesFacet " + kind.getSimpleName(),
-                    facetImplementersAreTheEdges(kind)::check, planted));
+                    facetImplementersAreTheEdges(kind, PRODUCT_FACET_OBJECTS)::check, planted));
         }
         out.add(new HostDoorRule("onlyTheEdgeCallsTheSpellingDoors", SYSTEM_ONLY_THE_EDGE_CALLS_THE_SPELLING_DOORS::check,
                 planner.PlantedHostDoors.Spells.class));

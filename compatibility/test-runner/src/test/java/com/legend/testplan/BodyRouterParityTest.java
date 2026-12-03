@@ -949,7 +949,7 @@ class BodyRouterParityTest {
         ModelContext ctx = Compiler.compileModel(frameModel(backend));
         String producer = "meta::relational::functions::sqlstring::toSQLString(|x::Firm.all()->project([f|$f.name],"
                 + " ['name']), x::M, meta::relational::runtime::DatabaseType.H2, [])";
-        String ours = productText(backend, ctx, "x::RT", "{| " + producer + ";}", FIRM_ROWS);
+        String ours = productText(backend, ctx, "x::RT", producer, FIRM_ROWS);
         // the golden a text of its own with ours's rows, so the referee replays it after the run
         String sameRows = "SELECT * FROM (" + ours + ") AS q";
         for (com.legend.testplan.PlanningOptions.JudgeMode mode : List.of(com.legend.testplan.PlanningOptions.JudgeMode.HOST,
@@ -1460,7 +1460,7 @@ class BodyRouterParityTest {
         ModelContext ctx = Compiler.compileModel(frameModel(backend));
         String producer = "meta::relational::functions::sqlstring::toSQLString(|x::Firm.all()->project([f|$f.name],"
                 + " ['name']), x::M, meta::relational::runtime::DatabaseType.H2, [])";
-        String ours = productText(backend, ctx, "x::RT", "{| " + producer + ";}", FIRM_ROWS);
+        String ours = productText(backend, ctx, "x::RT", producer, FIRM_ROWS);
         assertTrue(ours.startsWith("SELECT "), ours);   // lite's own text since A2 (2026-11-19, CP-4)
         String frameSql = text(run(backend, ctx, "x::RT", "{| let r = " + EXECUTE
                 + "; meta::relational::mapping::sqlRemoveFormatting($r);}", "select count(*) from FIRM",
@@ -1739,7 +1739,7 @@ class BodyRouterParityTest {
         run(backend, ctx, "x::RT", "{| assertEquals('M', x::M.name);}", "select count(*) from FIRM", FIRM_ROWS);
         String producer = "meta::relational::functions::sqlstring::toSQLString(|x::Firm.all()->project([f|$f.name],"
                 + " ['name']), x::M, meta::relational::runtime::DatabaseType.H2, [])";
-        String ours = productText(backend, ctx, "x::RT", "{| " + producer + ";}", FIRM_ROWS);
+        String ours = productText(backend, ctx, "x::RT", producer, FIRM_ROWS);
         String equal = "{| assertEquals('M', x::M.name); assertEquals('" + pure(ours) + "', " + producer + ");}";
         String appealed = "{| assertEquals('M', x::M.name); assertEquals('"
                 + pure(respelled(ours)) + "', " + producer + ");}";
@@ -1804,7 +1804,7 @@ class BodyRouterParityTest {
         assertTrue(planSql.startsWith("SELECT "), planSql);   // lite's own text since A2 (2026-11-19, CP-4)
         String producer = "meta::relational::functions::sqlstring::toSQLString(|x::Firm.all()->project([f|$f.name],"
                 + " ['name']), x::M, meta::relational::runtime::DatabaseType.H2, [])";
-        String ours = productText(backend, ctx, "x::RT", "{| " + producer + ";}", FIRM_ROWS);
+        String ours = productText(backend, ctx, "x::RT", producer, FIRM_ROWS);
         String replaced = ours.replace(rootAlias(ours), "\"r\"");
         assertTrue(!ours.equals(replaced), ours);
         String replace = "->replace('" + rootAlias(ours) + "', '\"r\"')";
@@ -1902,26 +1902,28 @@ class BodyRouterParityTest {
         return text.replace("\\", "\\\\").replace("'", "\\'");
     }
 
-    /** The one text {@code query} answers as a test body at the corpus's door (legend-pure's, the harness's), on a fresh
-     *  database the harness first sends {@code setup} to; the query door refuses it by name in every style. Until the
-     *  one-edition program's C07 (2026-12-03, the user's "Yes to the first two"; register S427) the golden was read
-     *  through the product's query door in the edge's style, which answered the engine-text natives inside the planner
-     *  (S309); they are answered after inlining by the step the harness's door installs since. */
-    private static String productText(TestBackend backend, ModelContext ctx, String runtime, String query,
+    /** The one text {@code expr} answers in a test body at the corpus's door (legend-pure's, the harness's), on a fresh
+     *  database the harness first sends {@code setup} to -- read off an assert that cannot hold ({@link #actualOf}: a
+     *  body whose last statement is a query's text is not one the program road plans); the query door refuses it by
+     *  name in every style. Until the one-edition program's C07 (2026-12-03, the user's "Yes to the first two"; register
+     *  S427) the golden was read through the product's query door in the edge's style, which answered the engine-text
+     *  natives inside the planner (S309); they are answered after inlining by the step the harness's door installs
+     *  since. */
+    private static String productText(TestBackend backend, ModelContext ctx, String runtime, String expr,
             List<String> setup) throws Exception {
         for (com.legend.database.PlanStyle style : List.of(com.legend.database.PlanStyle.PRODUCT,
                 com.legend.edge.PureText.UPSTREAM)) {
             com.legend.error.NotImplementedException refused = org.junit.jupiter.api.Assertions.assertThrows(
                     com.legend.error.NotImplementedException.class,
-                    () -> typed(ctx, query).inEdition(com.legend.testing.Lean.editionOf(style))
+                    () -> typed(ctx, "{| " + expr + ";}").inEdition(com.legend.testing.Lean.editionOf(style))
                             .executionPlan(runtime, java.util.Set.of(), style));
             assertTrue(refused.getMessage().contains("are not a user's to call"), refused.getMessage());
         }
+        // at the corpus's door: the harness's options, which install its plan texts
         boolean was = COMPAT.get();
         COMPAT.set(Boolean.TRUE);
         try {
-            return text(run(backend, ctx, runtime, query, "select count(*) from FIRM", setup,
-                    com.legend.testplan.PlanningOptions.JudgeMode.HOST));
+            return actualOf(backend, ctx, runtime, "", expr, setup);
         } finally {
             COMPAT.set(was);
         }

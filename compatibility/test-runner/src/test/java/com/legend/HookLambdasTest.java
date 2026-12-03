@@ -41,7 +41,9 @@ class HookLambdasTest {
     /** Product class (top) -> the hook types its lambdas implement, each with its number of call sites (a second lambda
      *  of a pinned type in a pinned class -- upstream's form beside the product's -- changes the number: the review of
      *  C.12, 2026-11-17). Measured 2026-11-17. */
-    static final Map<String, Map<String, Integer>> LAMBDA_HOOKS = Map.ofEntries();
+    static final Map<String, Map<String, Integer>> LAMBDA_HOOKS = Map.ofEntries(
+            // the product's step after inlining, which refuses a plan-text call by name (the one-seam audit, 2026-12-03, the user's "we can do A" -- INTERIM under the one-seam goal (AGENTS.md): still a hook, its call sites counted by OneSeamLedgerTest)
+            Map.entry("com.legend.planner.StepAfterInlining", Map.of("com.legend.planner.AfterInlining", 1)));
             // (lowering.Styled -> lowering.DateTimeTexts, 1, the two-form kind's product form, a DateTime's text, lite's
             // (census B9): deleted 2026-12-03 with the kind, the one-edition program's L7, census C11 -- legend-pure's
             // and legend-engine's editions write dateTimeTextAsPure; no product lambda implements a hook type now; a
@@ -148,7 +150,10 @@ class HookLambdasTest {
             // RULED_UNCOUNTED): the run hook and its hearing, the test plan's edge
             Map.entry("com.legend.testexec.NoEdgeRun", Set.of("com.legend.testexec.EdgeRun")),
             Map.entry("com.legend.testexec.NoEdgeRun$Hearing", Set.of("com.legend.testexec.EdgeHearing")),
-            Map.entry("com.legend.testexecutionplan.NoEdge", Set.of("com.legend.testexecutionplan.Edge")));
+            Map.entry("com.legend.testexecutionplan.NoEdge", Set.of("com.legend.testexecutionplan.Edge")),
+            // the product's plan text and SQL-text arm, each refusing or claiming nothing by name (the one-seam audit, 2026-12-03, the user's "we can do A" -- INTERIM under the one-seam goal (AGENTS.md): still a hook, its call sites counted by OneSeamLedgerTest)
+            Map.entry("com.legend.testplan.NoEngineTestText", Set.of("com.legend.testplan.EngineTestText")),
+            Map.entry("com.legend.testplan.NoUpstreamPlans", Set.of("com.legend.testplan.UpstreamPlans")));
 
     /** The product methods making an interface's instance by LambdaMetafactory or MethodHandleProxies directly: none
      *  (pinned empty, 2026-11-17). */
