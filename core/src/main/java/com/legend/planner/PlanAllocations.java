@@ -84,26 +84,11 @@ public final class PlanAllocations {
         TypedNativeCall pnBound =
                 (TypedNativeCall) pn.withChildren(bound);
         // the handle's call handed to the step after inlining its program installed, which registers the handle's rows
-        // under its scope (census C07b, 2026-12-03: until then asked of the plan style's facet); the product's step
+        // under its scope (census C07b, 2026-12-03: until then asked of the plan style's facet). The product's step
         // refuses it by name, and that refusal fails the body -- it is never "no rows" (J16/K4 of the edge audit,
-        // 2026-11-17, G7)
-        try {
-            StepAfterInlining.handed(pnBound, letPrefix, specs, env);
-        } catch (StepAfterInlining.Refused e) {
-            throw e;
-        } catch (NotImplementedException | com.legend.sql.DialectCapability
-                | com.legend.lowering.Lowerer.IsolationWall e) {
-            // the plan model's NAMED refusals alone (C5-J item 4, 2026-11-15, G7: until then any IllegalStateException
-            // and TypeInferenceException as well): a shape the plan walk does not build yet, a reduction the dialect
-            // cannot encode, and a reference the lowering cannot resolve even after isolation (the census of core's
-            // suites, PCT's channels and both corpora: 44, 12 and 84 of the 140 it swallowed; the orchestrator's
-            // ruling (A): the walls named, Lowerer.IsolationWall). Anything else fails the body by name
-            if (!noLineageRows(e)) {
-                throw e;
-            }
-            // no rows: the symbolic handle's walls stand
-            return;
-        }
+        // 2026-11-17, G7); the harness's registers nothing for a shape its plan model does not build (its own
+        // tolerance, edge.EnginePlans: caught here until the one-seam audit of 2026-12-03)
+        StepAfterInlining.handed(pnBound, letPrefix, specs, env);
         // the rows under BOTH spellings: the handle as written and as the inliner's substitution rebuilds it
         var rows = env.planRows().get(PlanRows.scopeId(pnBound));
         if (rows != null) {

@@ -233,10 +233,21 @@ public final class EnginePlans {
                 && com.legend.compiler.element.type.PlatformTypes.EXECUTION_PLAN.equals(ep.callee().qualifiedName())) {
             // a plan handle, handed alone: its rows, data, registered under its scope (J4 of the edge audit,
             // 2026-11-17: legend-engine's node model and template functions are the edge's)
-            env.planRows().put(com.legend.plan.PlanRows.scopeId(ep), EnginePlanRows.rows(
-                    com.legend.plan.PlanRows.scopeId(ep), planModel(ep, specs, env),
-                    EnginePlanRows.templateFunctions(planTimeZone(ep, letPrefix), planMapping(ep),
-                            planEnumParameters(ep), env.ctx())));
+            try {
+                env.planRows().put(com.legend.plan.PlanRows.scopeId(ep), EnginePlanRows.rows(
+                        com.legend.plan.PlanRows.scopeId(ep), planModel(ep, specs, env),
+                        EnginePlanRows.templateFunctions(planTimeZone(ep, letPrefix), planMapping(ep),
+                                planEnumParameters(ep), env.ctx())));
+            } catch (com.legend.error.NotImplementedException | com.legend.sql.DialectCapability
+                    | com.legend.lowering.Lowerer.IsolationWall e) {
+                // the plan model's NAMED refusals alone (C5-J item 4, 2026-11-15, G7): a shape the plan walk does not
+                // build yet, a reduction the dialect cannot encode, a reference the lowering cannot resolve even after
+                // isolation -- no rows, the symbolic handle's walls stand; anything else, and the raw-SQL refusal, fails
+                // the body by name (moved here from planner.PlanAllocations, the one-seam audit, 2026-12-03)
+                if (e instanceof com.legend.error.RawSqlRefusal) {
+                    throw e;
+                }
+            }
             return statement;
         }
         java.util.Map<String, com.legend.compiler.spec.NativeDispatch.Routine> routines = new java.util.LinkedHashMap<>();

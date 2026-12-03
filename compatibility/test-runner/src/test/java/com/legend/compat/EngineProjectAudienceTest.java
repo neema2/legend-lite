@@ -53,7 +53,9 @@ class EngineProjectAudienceTest {
                 () -> audience.options(false).judgedAs(com.legend.testdoor.ExecuteOptions.NONE.withJudgeMode(
                         com.legend.testplan.PlanningOptions.JudgeMode.BOTH)));
         assertTrue(refused.getMessage().contains("the host judge is compatibility's only judge"), refused.getMessage());
-        org.junit.jupiter.api.Assertions.assertNull(audience.options(false).planning().sqlTextArm(),
+        // the product's arm, which claims no assert (the one-seam audit, 2026-12-03: an absent arm until then)
+        org.junit.jupiter.api.Assertions.assertSame(com.legend.testplan.NoEngineTestText.NONE,
+                audience.options(false).planning().sqlTextArm(),
                 "a legend-engine project's tests judge no engine text: only the tests' harness's door installs the arm");
         org.junit.jupiter.api.Assertions.assertSame(ProjectRun.INSTANCE, audience.edgeRun());
     }

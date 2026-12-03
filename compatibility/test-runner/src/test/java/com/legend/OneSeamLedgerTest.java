@@ -1,0 +1,189 @@
+// Copyright 2026 Legend Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package com.legend;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.tngtech.archunit.core.domain.JavaClass;
+import com.tngtech.archunit.core.domain.JavaClasses;
+import com.tngtech.archunit.core.domain.JavaMethod;
+import com.tngtech.archunit.core.domain.JavaMethodCall;
+import com.tngtech.archunit.core.domain.JavaModifier;
+import com.tngtech.archunit.core.importer.ClassFileImporter;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
+
+/**
+ * THE ONE-SEAM GOAL'S GUARD (AGENTS.md, "The one-seam goal"; the user, 2026-12-03: "shouldnt we only have exactly one
+ * hook per blessed seam and that hook should only be used exactly once at that seam? each hook is just a glorified if
+ * statement is it not?", and "yes lets do it" to the goal's wording). It answers "are we consolidating?" with numbers,
+ * never with a description: how many hooks there are, and how many places the product and the test runner call them.
+ *
+ * <p>Measured from the compiled classes, never from a list a session keeps (the guards before it measured names a
+ * session chose, and missed the pattern):
+ * <ul>
+ *   <li><b>A hook</b> is a type of {@code com.legend}, outside the edge's and compatibility's packages, that a class or a
+ *       lambda of those packages implements: a place where the edge's behaviour stands in for the product's.</li>
+ *   <li><b>A call site</b> of a hook is a call, written in a class outside those packages (the core, the test runner),
+ *       to a method of the hook's own type: each one a place where behaviour differs by who is asking.</li>
+ *   <li><b>A "what am I" method</b> is a hook's method with no parameter that answers a boolean or an enumeration: a
+ *       flag in disguise, which a caller branches on.</li>
+ * </ul>
+ * Each is pinned, shrink-only: a new hook, a new call site or a new "what am I" method fails here, and one that went is
+ * pinned down in its change; a pin moves up only on the user's word. The finish line is the goal's table: four seams, one
+ * hook each, each called once (the edition rows from the type-checker's one reader). The limits, said plainly: a hook
+ * held as a {@code java.util.function} value (a door's parts) is not a {@code com.legend} type and is not counted here;
+ * a call through a method reference is not counted as a call. Both are the next measures to add, not exemptions.
+ */
+class OneSeamLedgerTest {
+
+    /** The packages whose classes are the edge's and compatibility's (the harness's included). */
+    static final List<String> EDGE_PACKAGES = List.of("com.legend.edge.", "com.legend.compat.");
+
+    static boolean inEdge(String name) {
+        return EDGE_PACKAGES.stream().anyMatch(name::startsWith);
+    }
+
+    /** Every hook of {@code classes}: a {@code com.legend} type outside the edge that a class of the edge implements or
+     *  extends, or that a lambda or method reference written in the edge stands for. */
+    static Set<String> hooks(JavaClasses classes, Map<String, ConstantPools.Pool> pools) {
+        Set<String> out = new TreeSet<>();
+        for (JavaClass c : classes) {
+            if (!inEdge(c.getName())) {
+                continue;
+            }
+            for (JavaClass sup : c.getAllRawInterfaces()) {
+                if (sup.getName().startsWith("com.legend.") && !inEdge(sup.getName())) {
+                    out.add(sup.getName());
+                }
+            }
+            for (JavaClass sup : c.getAllRawSuperclasses()) {
+                if (sup.getName().startsWith("com.legend.") && !inEdge(sup.getName())
+                        && sup.getModifiers().contains(JavaModifier.ABSTRACT)) {
+                    out.add(sup.getName());
+                }
+            }
+        }
+        pools.forEach((name, pool) -> {
+            if (inEdge(name)) {
+                pool.indySites().keySet().forEach(type -> {
+                    if (type.startsWith("com.legend.") && !inEdge(type)) {
+                        out.add(type);
+                    }
+                });
+            }
+        });
+        return out;
+    }
+
+    /** Each hook's call sites in {@code classes}: the calls written outside the edge to a method of the hook's own type,
+     *  each by its caller, method and line. */
+    static Map<String, Set<String>> callSites(JavaClasses classes, Set<String> hooks) {
+        Map<String, Set<String>> out = new TreeMap<>();
+        for (String hook : hooks) {
+            out.put(hook, new TreeSet<>());
+        }
+        for (JavaClass c : classes) {
+            if (inEdge(c.getName())) {
+                continue;
+            }
+            for (JavaMethodCall call : c.getMethodCallsFromSelf()) {
+                String owner = call.getTargetOwner().getName();
+                if (hooks.contains(owner) && !c.getName().equals(owner) && !c.isAssignableTo(owner)) {
+                    out.get(owner).add(c.getName() + "#" + call.getOrigin().getName() + ":" + call.getLineNumber()
+                            + " -> " + call.getName());
+                }
+            }
+        }
+        return out;
+    }
+
+    /** Each hook's "what am I" methods: declared with no parameter, answering a boolean or an enumeration. */
+    static Set<String> whatAmI(JavaClasses classes, Set<String> hooks) {
+        Set<String> out = new TreeSet<>();
+        for (String hook : hooks) {
+            if (!classes.contain(hook)) {
+                continue;
+            }
+            for (JavaMethod m : classes.get(hook).getMethods()) {
+                JavaClass ret = m.getRawReturnType();
+                if (m.getRawParameterTypes().isEmpty() && !m.getModifiers().contains(JavaModifier.STATIC)
+                        && (ret.getName().equals("boolean") || ret.getName().equals("java.lang.Boolean") || ret.isEnum())) {
+                    out.add(hook + "#" + m.getName());
+                }
+            }
+        }
+        return out;
+    }
+
+    /** The measured call sites per hook, written as the pins are. */
+    private static String asPinned(Map<String, Set<String>> sites) {
+        StringBuilder b = new StringBuilder();
+        sites.forEach((hook, s) -> b.append("            Map.entry(\"").append(hook).append("\", ").append(s.size())
+                .append("),\n"));
+        return b.toString();
+    }
+
+    // ---- the pins (measured 2026-12-03 on batch A, the one-seam goal's first reading; shrink-only, up only on the
+    // user's word). The goal's finish line: the four seams' hooks, each called once.
+
+    /** Each hook, and how many call sites the product and the test runner have into it. */
+    static final Map<String, Integer> HOOK_CALL_SITES = Map.ofEntries();
+
+    /** Each hook's "what am I" methods (each a flag in disguise, to delete). */
+    static final Set<String> WHAT_AM_I = Set.of();
+
+    @Test
+    void theHooksAndTheirCallSitesAreThePinnedOnes_shrinkOnly() {
+        JavaClasses classes = OneEditionFinishLineTest.imported();
+        Map<String, Set<String>> sites = callSites(classes, hooks(classes, OneEditionFinishLineTest.pools()));
+        Map<String, Integer> measured = new TreeMap<>();
+        sites.forEach((hook, s) -> measured.put(hook, s.size()));
+        int hooks = measured.size();
+        int calls = measured.values().stream().mapToInt(Integer::intValue).sum();
+        StringBuilder detail = new StringBuilder();
+        sites.forEach((hook, s) -> {
+            Integer pin = HOOK_CALL_SITES.get(hook);
+            if (pin == null || s.size() != pin) {
+                detail.append("\n  ").append(hook).append(": ").append(s.size()).append(" (pinned ")
+                        .append(pin == null ? "none: a NEW hook" : pin).append(")");
+                s.forEach(site -> detail.append("\n      ").append(site));
+            }
+        });
+        HOOK_CALL_SITES.keySet().stream().filter(h -> !measured.containsKey(h))
+                .forEach(h -> detail.append("\n  ").append(h).append(": gone (unpin it)"));
+        assertEquals(new TreeMap<>(HOOK_CALL_SITES), measured, "THE ONE-SEAM GOAL (AGENTS.md): hooks " + hooks
+                + " (target 4), call sites " + calls + " (target 4). A new hook or call site is refused (a glorified if,"
+                + " the user, 2026-12-03); fewer is pinned down in its change. The moves:" + detail
+                + "\nThe measure, as pinned:\n" + asPinned(sites));
+    }
+
+    @Test
+    void theWhatAmIMethodsAreThePinnedOnes_shrinkOnly() {
+        JavaClasses classes = OneEditionFinishLineTest.imported();
+        Set<String> measured = whatAmI(classes, hooks(classes, OneEditionFinishLineTest.pools()));
+        assertEquals(new TreeSet<>(WHAT_AM_I), measured, "a hook's method that answers what it is (a flag in disguise,"
+                + " the one-seam goal): a new one is refused; one that went is unpinned in its change");
+    }
+
+    /** The guard bites: a planted hook implemented in compatibility's package is found, its two planted call sites are
+     *  counted, and its planted "what am I" method is listed. */
+    @Test
+    void theGuardSeesAPlantedHookItsCallsAndItsFlag() {
+        JavaClasses planted = new ClassFileImporter().importClasses(com.legend.testplan.PlantedSeamHook.class,
+                com.legend.compat.PlantedSeamHookImpl.class, com.legend.testexec.PlantedSeamCaller.class);
+        Set<String> hooks = hooks(planted, Map.of());
+        assertTrue(hooks.contains("com.legend.testplan.PlantedSeamHook"), "the planted hook unseen: " + hooks);
+        assertEquals(2, callSites(planted, hooks).get("com.legend.testplan.PlantedSeamHook").size(),
+                "the planted call sites miscounted");
+        assertEquals(Set.of("com.legend.testplan.PlantedSeamHook#isTheEdges"), whatAmI(planted, hooks),
+                "the planted flag unseen");
+    }
+}

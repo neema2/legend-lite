@@ -37,14 +37,6 @@ public final class StepAfterInlining {
         return statement;
     }
 
-    /** The refusal of a call whose value the core does not compute: its own kind, so a caller that tolerates a plan's
-     *  named refusals as "no rows" never takes it for one ({@code PlanAllocations.registerPlanRows}). */
-    public static final class Refused extends com.legend.error.NotImplementedException {
-        Refused(String message) {
-            super(message);
-        }
-    }
-
     /** {@code statement} handed to {@code env}'s step and taken back checked: its type intact, no user call in it, and
      *  no call left of a function whose value the core does not compute (refused by name). */
     public static TypedSpec handed(TypedSpec statement, List<TypedSpec> letPrefix, SpecCompiler specs, PlanEnv env) {
@@ -65,8 +57,8 @@ public final class StepAfterInlining {
     }
 
     /** The refusal by name of a call of a function whose value the core does not compute (register S427). */
-    public static Refused refusal() {
-        return new Refused("legend-engine's plan-text functions (toSQLString,"
+    public static com.legend.error.NotImplementedException refusal() {
+        return new com.legend.error.NotImplementedException("legend-engine's plan-text functions (toSQLString,"
                 + " toSQLStringPretty, toNonExecutableSQLString, planToString, planToStringWithoutFormatting,"
                 + " executionPlan and the DDL text generators) are not a user's to call: no door answers them"
                 + " (legend-engine refuses a query or a model that calls one when it compiles it, \"Function does not"

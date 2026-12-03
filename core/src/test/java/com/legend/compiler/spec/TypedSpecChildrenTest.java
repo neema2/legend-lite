@@ -387,6 +387,11 @@ class TypedSpecChildrenTest {
             return new com.legend.protocol.spec.LambdaFunction(
                     java.util.List.of(), java.util.List.of(), null);
         }
+        // a format the type-checker writes on a node (TypedTestDataGen#timestampText, 2026-12-03: the one-seam audit, a
+        // boolean until then)
+        if (type == com.legend.sql.DateFmt.class) {
+            return com.legend.sql.DateFmt.Part.YEAR4;
+        }
         if (type == com.legend.sql.SqlQuery.class) {
             // TypedFrameRef.plan (leg 3.4 step 2): the planned frame's SQL —
             // a lowered artifact the reference carries, not a typed child

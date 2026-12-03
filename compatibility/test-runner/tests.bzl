@@ -157,6 +157,12 @@ COMPAT_GUARD_SRCS = [
     "src/test/java/com/legend/edge/PlantedCoreInternalsReach.java",
     # a test body's run makes no legend-engine answer (the one-edition program's L7, census C35, 2026-12-03)
     "src/test/java/com/legend/testexec/PlantedEngineAnswer.java",
+    # the one-seam goal's guard (AGENTS.md, the user's "yes lets do it", 2026-12-03): hooks and their call sites from the
+    # compiled classes, pinned shrink-only, and its bite's planted hook, implementation and caller
+    "src/test/java/com/legend/OneSeamLedgerTest.java",
+    "src/test/java/com/legend/testplan/PlantedSeamHook.java",
+    "src/test/java/com/legend/compat/PlantedSeamHookImpl.java",
+    "src/test/java/com/legend/testexec/PlantedSeamCaller.java",
 ]
 
 # The core's ArchitectureTest rules that hold of every class whatever its module: run again here, over every module's
