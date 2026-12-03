@@ -140,10 +140,12 @@ class OneEditionFinishLineTest {
             live("C16a the planner's edition and its check", "com.legend.planner.Edition", Fate.DELETED),
             // re-anchored 2026-12-02, L3: the four stamping questions (stampsTestBodies, stampsOutsideStore,
             // constraintsOutsideStore, transformsOutsideStore) folded into one, marksOutsideStore; re-anchored again,
-            // L4: the mark went, where code runs is worked out from the program's shape (planner.Placement), and one fact
-            // of a door's input is left, that its programs run whole in the store (legend-engine's PCT adapters)
-            live("C16b where the audience's code runs", "com.legend.planner.Edition#programsRunInTheStore",
-                    Fate.PLANNER),
+            // L4: the mark went, where code runs is worked out from the program's shape (planner.Placement); gone
+            // 2026-12-03, L5: the one fact of a door's input left, that its programs ran whole in the store
+            // (legend-engine's PCT adapters), went too -- that door writes each case under ->from(runtime) as the
+            // adapter sends it (compat.HarnessDoor.sent), and every program is placed by its shape
+            new Row("C16b where the audience's code runs", "com.legend.planner.Edition#programsRunInTheStore",
+                    Fate.PLANNER, false),
             // gone 2026-12-03, L4: every door reads the flags a query carries, and the planner settles them into the
             // functions they make of legend-engine's calls (compiler.spec.edition.OfTheDatabase), the identity on lite's
             // and legend-pure's code, which hold none of those functions (as withFeatureFlags is in Pure)
@@ -195,7 +197,7 @@ class OneEditionFinishLineTest {
                     Fate.DELETED, false));
 
     /** The rows still to leave, over the core's rows: measured 2026-12-02 (L1), 37 of 45. The finish line is 0. */
-    private static final int CORE_TO_GO = 22;   // item 22 (3) of the plan of record, each a deletion: 37 -> 33, L2 (2026-12-02): C44, C37, C12e, C12f; 33 -> 32, L3: C12a; 32 -> 28, L4: C16d, C17, C18, C19; 28 -> 25, L4: C02, C08, C12b; 25 -> 23, L4 (2026-12-03): C16c, C25, the flags settled by the planner; 23 -> 22, L6 (2026-12-03): C03, H2's settings a list, its connection's data
+    private static final int CORE_TO_GO = 21;   // item 22 (3) of the plan of record, each a deletion: 37 -> 33, L2 (2026-12-02): C44, C37, C12e, C12f; 33 -> 32, L3: C12a; 32 -> 28, L4: C16d, C17, C18, C19; 28 -> 25, L4: C02, C08, C12b; 25 -> 23, L4 (2026-12-03): C16c, C25, the flags settled by the planner; 23 -> 22, L6 (2026-12-03): C03, H2's settings a list, its connection's data; 22 -> 21, L5 (2026-12-03): C16b, legend-engine's PCT door writes the store query
 
     /** The rows this measure holds. */
     protected List<Row> rows() {

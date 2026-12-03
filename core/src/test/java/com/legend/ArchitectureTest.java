@@ -2396,13 +2396,14 @@ final class ArchitectureTest {
 
     /** Each read of the door's edition outside the lowering and the edge: the asking class, and what it asks. */
     static final java.util.Set<String> EDITION_READS = java.util.Set.of(
-            // P10 of the one-edition proof (2026-12-02): where code runs is worked out for every program
-            // (planner.Placement); the door states whether its programs run whole in the store (PCT's adapters)
+            // (P10 of the one-edition proof, 2026-12-02: where code runs is worked out for every program,
+            // planner.Placement; the door stated whether its programs ran whole in the store, PCT's adapters, by
+            // Placement's programsRunInTheStore: gone 2026-12-03 with the one-edition program's L5, census C16b --
+            // legend-engine's PCT door writes the store query, ->from(runtime), as upstream's adapter does; a shrink)
             // (BodyPlanner's, FramePlanner's and ProductStatements' marksOutsideStore, and PlanEnv's rowsByDatabase and
             // table: gone 2026-12-02 with the one-edition program's L4, census C16d/C17/C19 -- the doors' tables and the
             // outside-any-store mark deleted, legend-engine's and legend-pure's meanings functions the type-checker
             // writes; a shrink)
-            "com.legend.planner.Placement programsRunInTheStore",
             // (ProductStatements' writtenFlagsRead: gone 2026-12-03, L4, census C16c -- every door reads the flags a
             // query carries, settled by the planner; a shrink)
             // + 2026-11-28, step 6B's slice 7 (the user's ruling that day, "Slice 2 yes refuse"): the comparison
@@ -2573,8 +2574,8 @@ final class ArchitectureTest {
      * {@code edge.PureText.PURE_V1} -- legend-engine's unchecked raises written plain, the user's ruling "pure/v1
      * matches engine" -- is selected by the pure/v1 routes alone: the route module, the shipped server's runner and the
      * embedded hosts' execute halves. PCT's legend-pure run keeps {@code UPSTREAM}; the corpus and PCT's legend-engine
-     * run have their own styles ({@code ENGINE_TESTS}, {@code ENGINE_PCT}: the edition program's step 3,
-     * 2026-11-26); a new caller of PURE_V1 is a ruling, not an edit.
+     * run have their own style ({@code ENGINE_TESTS}: the edition program's step 3, 2026-11-26; PCT's own,
+     * {@code ENGINE_PCT}, until the one-edition program's L5, 2026-12-03); a new caller of PURE_V1 is a ruling, not an edit.
      */
     @Test
     void thePureV1StyleIsSelectedByThePureV1RoutesAlone() {

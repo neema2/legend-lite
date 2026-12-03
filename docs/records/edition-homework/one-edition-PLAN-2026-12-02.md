@@ -267,9 +267,31 @@ Every landing step reports these numbers first, before and after. The guard that
    flag is not retargeted (only its `==` is). legend-pure-only texts are refused where lite's code is typed. A product
    program's and a product query's lets are placed by the query rule (the L3 audit's SF1). SQLite's Decimal arithmetic
    is refused at the compatibility doors as on lite's own. **Pins moved** (item 22 (3)): the core contract
-   1,361 -> 1,362 and 241 -> 242; the equality ledger 12,099 -> 12,096 (a shrink); each ledger's notes say why. Still
-   L4's, not yet done: F09 (service tests in legend-engine's edition), F10 (channel B's rewrites), and lite's answers to
-   S456 to S460 measured.
+   1,361 -> 1,362 and 241 -> 242; the equality ledger 12,099 -> 12,096 (a shrink); each ledger's notes say why. **Then,
+   the same day:** F09 done (a legend-engine project's service tests run in legend-engine's edition, item 22 (5)); F10
+   done (channel B's rewrites); lite's answers to S456 to S460 measured, and S460 made Pure's: outside any store query a
+   comparison across types at legend-engine's door is answered by the types, as legend-pure answers it
+   (`OutsideAStoreQuery.acrossTypesAsPure`). The check run's fixes: `AsWritten` compacted so the equality ledger's
+   doors' rules stay at 314 lines; the parse census types legend-pure's own bodies in legend-pure's edition (item 22
+   (7) refuses their texts in lite's); `CatalogUpstreamDiffTest`'s ceiling 179 (the 66 overloads of the editions'
+   functions); the core contract back to 1,361 (`Implementation.Position#SCALAR`, no longer read by `probe.Shadow`);
+   `BodyPlanner`'s Java-evaluation pin 316 (the flag refusal's one call). One answer held as recorded, not moved: an
+   enumeration reached through a side typed `Any` against the String of its name, outside a store at legend-engine's
+   door, is true in lite (the register's recorded gap after S143, "Any keeps its own type"), false in legend-engine
+   (`PureMeaningEngineTest.anEnumerationAgainstItsNameOutsideAStore_legendEnginesAnswer` holds both forms).
+26. **L6 and L5, what they did** (2026-12-03, the same branch). **L6** (census C03): H2's session settings are a list,
+   the connection's data -- lite's own `H2.PRODUCT_SETTINGS`, legend-engine's `PureText.ENGINES_H2_SETTINGS` -- and
+   `DatabaseSettingsForm` with its two implementations is deleted. **L5** (census C16b): legend-engine's PCT door writes
+   each case as upstream's adapter sends it, its value under `->from(runtime)` (`compat.HarnessDoor.sent`, after the
+   print door takes a final print off), so the case's code is inside a store query by its shape, and the planner's
+   last question of a door's edition about placement, `Edition#programsRunInTheStore`, is deleted with
+   `Placement.anyOutside` and the door's PCT edition and style (`EngineEdition.PCT`, `PureText.ENGINE_PCT`: its
+   dialects, forms and facets were `ENGINE_TESTS`', so the door plans in `ENGINE_TESTS`). Every program is placed by
+   its shape; a test body's own code is placed as a test body's whatever the door. Door parity's `edition` part and
+   its `EXPLAINED` verdict are deleted with it: the edition now moves no planning, so a door's plan differs from the
+   product's by its style alone, and its canaries hold that (a door whose code is typed in legend-engine's edition and
+   writes nothing of its own is identical). The finish line: the core's rows to go 23 -> 22 (L6) -> 21 (L5), the
+   system's 24 -> 23 -> 22.
 
 ## 3. What is proven (branch `claude/edition-proof-z7trsb`, draft PR #147 for CI)
 

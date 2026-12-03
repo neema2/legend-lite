@@ -96,11 +96,14 @@ class UpstreamTiesTest {
                 return com.legend.edge.EngineComparisons.asTheDatabases(typed);
             }
         },
-        /** PCT's legend-engine run, where nothing is stamped. */
-        LEGEND_ENGINE_PCT(PureText.ENGINE_PCT) {
+        /** PCT's legend-engine run: the case under {@code ->from(runtime)}, as legend-engine's own PCT adapter sends it
+         *  (the door's part, {@code HarnessDoor.sent}; the one-edition program's L5, 2026-12-03: until then a style of
+         *  its own whose edition said its programs all ran in the store). */
+        LEGEND_ENGINE_PCT(PureText.ENGINE_TESTS) {
             @Override
             TypedQuery admitted(TypedQuery typed) {
-                return EngineComparisons.asTheDatabases(typed);
+                return com.legend.compat.HarnessDoor.ENGINE.sent(EngineComparisons.asTheDatabases(typed),
+                        com.legend.compat.Harness.PCT_CASES, "s::RT");
             }
         };
 
@@ -738,7 +741,7 @@ class UpstreamTiesTest {
         assertEquals(sql(Door.LEGEND_PURE, PureText.UPSTREAM, IN_A_STORE),
                 sql(Door.LEGEND_ENGINE, PureText.PURE_V1, IN_A_STORE));
         assertEquals(sql(Door.LEGEND_PURE, PureText.UPSTREAM, IN_A_STORE),
-                sql(Door.LEGEND_ENGINE_PCT, PureText.ENGINE_PCT, IN_A_STORE));
+                sql(Door.LEGEND_ENGINE_PCT, Door.LEGEND_ENGINE_PCT.style, IN_A_STORE));
     }
 
     /** {@code max} and {@code min} of an Integer column and a Float column inside a store query (the user,

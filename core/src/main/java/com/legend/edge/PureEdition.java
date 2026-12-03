@@ -22,11 +22,6 @@ final class PureEdition implements Edition {
     }
 
     @Override
-    public boolean programsRunInTheStore() {
-        return false;
-    }
-
-    @Override
     public com.legend.compiler.spec.edition.Edition typedIn() {
         return com.legend.compiler.spec.edition.Edition.PURE;
     }

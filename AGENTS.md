@@ -411,7 +411,9 @@
 > - **Arithmetic keeps its typed promotion** (`1 + 1.5` is a Float): computing is not
 >   comparing.
 > - **Upstream's looseness lives at the doors:** legend-pure's door rewrites a
->   cross-type `==` to `false`, legend-engine's to the database's comparison.
+>   cross-type `==` to `false`, legend-engine's to the database's comparison inside a store query and to legend-pure's
+>   answer outside one, where legend-engine's own Java runs it (register S460; the one-edition program's L4,
+>   2026-12-03, amended under the plan of record's item 22 (4): until then the database's comparison wherever it stood).
 >
 > **World-map tenet — ratified 2026-09-03 (`docs/WORLD_MAP.md`,
 > `docs/TENET_CHARTER.md` Clause 6):** Pure code is NATIVES (one Java SQL

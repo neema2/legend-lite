@@ -17,26 +17,14 @@ import com.legend.planner.Edition;
  */
 final class EngineEdition implements Edition {
 
-    /** legend-engine's doors whose programs are placed (its API, pure/v1, and its own tests, the relational corpus):
-     *  the queries a program sends to a store get legend-engine's meaning, the code around them Pure's
-     *  ({@code planner.Placement}). */
-    static final EngineEdition DOOR = new EngineEdition(false);
+    /** legend-engine's doors (its API, pure/v1, its own tests, the relational corpus, and its PCT adapters): the queries
+     *  a program sends to a store get legend-engine's meaning, the code around them Pure's ({@code planner.Placement},
+     *  worked out from the program's shape). A PCT case reaches lite as legend-engine's own PCT adapter sends it, under
+     *  {@code ->from(runtime)}, so all of it is a store query's code by its shape (the one-edition program's L5,
+     *  2026-12-03: until then a second edition of this door's, whose programs all ran in the store). */
+    static final EngineEdition DOOR = new EngineEdition();
 
-    /** PCT's legend-engine run: a PCT case reaches lite as the one expression legend-engine's own PCT adapter sends to
-     *  the database, so all of it is a store query's code. */
-    static final EngineEdition PCT = new EngineEdition(true);
-
-    /** Whether the door's programs run whole in the store. */
-    private final boolean inTheStore;
-
-    private EngineEdition(boolean inTheStore) {
-        this.inTheStore = inTheStore;
-    }
-
-    /** P10 (2026-12-02): legend-engine's PCT adapters send the whole expression to the database. */
-    @Override
-    public boolean programsRunInTheStore() {
-        return inTheStore;
+    private EngineEdition() {
     }
 
     @Override

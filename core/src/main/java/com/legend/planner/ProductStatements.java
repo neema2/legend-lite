@@ -138,15 +138,13 @@ public final class ProductStatements {
         // make of legend-engine's calls (OfTheDatabase), and lite's and legend-pure's code holds none of those, so
         // they are the identity there, as in Pure (L4 of the one-edition program, 2026-12-03: until then the door's
         // edition named the flags it read, census C16c)
-        Edition edition = made.edition();
         PlanEnv env = made.withFeatures(BodyPlanner.featuresOf(made, statements));
         List<TypedSpec> lets = statements.subList(0, statements.size() - 1);
         // P10 (2026-12-02): where code runs, for every program (Placement); a test body's statement is its own code
         // around its frames, a product program's and a query's are placed by the query rule (the program's kind,
         // ProgramFrames.ofATestBody: the L3 audit's SF1, 2026-12-03 -- until then any statement with a mark)
-        boolean placed = Placement.anyOutside(edition);
         Inlined inlined = inline(specs, statements, mark, frames.recorder(lets, specs, env, rows), frameAnswered,
-                placed, !frame && placed && frames.ofATestBody());
+                true, !frame && frames.ofATestBody());
         // the consumed lets the body still READS free (a graph-tree qualifier's argument keeps its source spelling):
         // the resolver's bindings and the lowering's seeds. A let dissolved everywhere is neither -- bound in the
         // resolver it would rename a lambda parameter of its name, seeded it would spend alias numbers
@@ -170,8 +168,8 @@ public final class ProductStatements {
         final List<TypedSpec> stageEnv = body;
         body.replaceAll(b -> NativeDispatch.stage(b, stageEnv,
                 PlanTextRoutines.of(specs, env)));
-        // the stamp on the model's and the mappings' code: the door's edition says which its audience's own Java runs
-        com.legend.resolver.StampedCode outside = stampedCode(edition, body);
+        // the stamp on the model's and the mappings' code its audience's own Java runs, read off the body's shape
+        com.legend.resolver.StampedCode outside = stampedCode(body);
         body = BodyPlanner.resolver(specs, env, outside).resolve(body, runtime);   // Phase H
         // the SQL is for this runtime's session: the runtime decided first (no runtime is refused there, by name),
         // then every store the statement touches must be bound to it (C3b)
@@ -188,14 +186,10 @@ public final class ProductStatements {
         return new Statement(BodyPlanner.prepare(body, widened), inlined.reads(), stores);
     }
 
-    /** The model's and the mappings' code that {@code edition}'s audience's own Java runs where {@code body} reaches
-     *  it, for the resolver to stamp as it brings it in ({@code resolver.StampedCode}; the edition program's step 2):
-     *  none where the edition stamps nothing. Read off the body: whether it fetches a graph, and whether it reads
-     *  through a chain of mappings. */
-    private static com.legend.resolver.StampedCode stampedCode(Edition edition, List<TypedSpec> body) {
-        if (!Placement.anyOutside(edition)) {
-            return com.legend.resolver.StampedCode.NONE;
-        }
+    /** The model's and the mappings' code that a door's audience's own Java runs where {@code body} reaches it, for the
+     *  resolver to stamp as it brings it in ({@code resolver.StampedCode}; the edition program's step 2). Read off the
+     *  body: whether it fetches a graph, and whether it reads through a chain of mappings. */
+    private static com.legend.resolver.StampedCode stampedCode(List<TypedSpec> body) {
         return new com.legend.resolver.StampedCode(true,
                 Placement.transformsOutside(
                         reads(body, n -> n instanceof com.legend.compiler.spec.typed.TypedGraphFetch),
@@ -206,8 +200,8 @@ public final class ProductStatements {
     /** {@link #stampedCode} for a JUDGED SIDE of a test body ({@code BodyPlanner.stagedSide}): a side is the test's
      *  code around its frames, so its mapping code is placed as a statement's is ({@link Placement}, P10,
      *  2026-12-02). */
-    static com.legend.resolver.StampedCode sideStamp(Edition edition, List<TypedSpec> body) {
-        return stampedCode(edition, body);
+    static com.legend.resolver.StampedCode sideStamp(List<TypedSpec> body) {
+        return stampedCode(body);
     }
 
     /** Whether any node of {@code body} is one {@code what} names. */

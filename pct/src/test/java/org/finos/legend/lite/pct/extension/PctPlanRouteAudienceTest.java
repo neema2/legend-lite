@@ -25,9 +25,11 @@ class PctPlanRouteAudienceTest {
 
     @Test
     void eachDoorPlansAPctCaseInItsStyle() {
-        // a PCT case is sent to the database whole by legend-engine's adapter: legend-engine's door's case style
+        // one style for each door (the one-edition program's L5, 2026-12-03): a PCT case legend-engine's adapter sends
+        // to the database whole is written so by legend-engine's door (HarnessDoor.sent), not planned in a style of its
+        // own
         assertEquals(com.legend.edge.PureText.UPSTREAM, HarnessDoor.PURE.style(Harness.PCT_CASES));
-        assertEquals(com.legend.edge.PureText.ENGINE_PCT, HarnessDoor.ENGINE.style(Harness.PCT_CASES));
+        assertEquals(com.legend.edge.PureText.ENGINE_TESTS, HarnessDoor.ENGINE.style(Harness.PCT_CASES));
         assertEquals(com.legend.database.PlanStyle.PRODUCT, HarnessDoor.LITE.style(Harness.PCT_CASES));
     }
 

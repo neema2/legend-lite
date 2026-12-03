@@ -16,7 +16,8 @@ public final class PlantedEditionReader {
 
     /** The defect the rule refuses: a planning class, on no list, deciding by who is asking. */
     public static boolean decidesByTheDoor(Edition edition) {
-        // (its marksOutsideStore until 2026-12-02: deleted with the mark, the one-edition program's L4)
-        return edition.programsRunInTheStore();
+        // (its marksOutsideStore until 2026-12-02, deleted with the mark, the one-edition program's L4; its
+        // programsRunInTheStore until 2026-12-03, deleted by L5: the edition's one question left is the one it asks)
+        return edition.typedIn() == com.legend.compiler.spec.edition.Edition.ENGINE;
     }
 }

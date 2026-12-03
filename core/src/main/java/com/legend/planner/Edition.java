@@ -7,8 +7,7 @@ package com.legend.planner;
 /**
  * A DOOR'S EDITION, AS THE PLANNER READS IT (the edition program's step 2, 2026-11-26;
  * docs/records/edition-plan-to-finish-stage-b-2026-11-25.md sections 2.2 and 2.3): what a compatibility door's style
- * hands the planner so that a program means what the door's audience means: the edition its code is typed in, whether
- * its programs run whole in the store, and the flags its queries may carry. Until L4 of the one-edition program
+ * hands the planner so that a program means what the door's audience means: the edition its code is typed in. Until L4 of the one-edition program
  * (2026-12-02) it was also the door's table the lowering asked for each call, made for the statement's database, and
  * the stamp the planner wrote on the typed tree for that table to read; each row is now a function the type-checker
  * chooses ({@code compiler.spec.edition.EditionRows}). The product's edition ({@link LiteEdition}) reads no flag: lite
@@ -17,12 +16,10 @@ package com.legend.planner;
 public interface Edition {
 
     // P10 of the one-edition proof (2026-12-02): WHERE CODE RUNS is a fact of the program's shape, worked out for every
-    // program (planner.Placement); the door states one fact about its input and no switch (stampsOutsideStore,
-    // stampsTestBodies, constraintsOutsideStore and transformsOutsideStore: deleted)
-
-    /** Whether this door's programs run whole in the store: legend-engine's PCT adapters send the whole expression to
-     *  the database, so no code of it runs outside a store query. A fact of the door's input, as stripping a print is. */
-    boolean programsRunInTheStore();
+    // program (planner.Placement); the door states no switch (stampsOutsideStore, stampsTestBodies,
+    // constraintsOutsideStore and transformsOutsideStore: deleted; programsRunInTheStore, legend-engine's PCT door's
+    // fact, deleted 2026-12-03 by L5 of the one-edition program, census C16b: that door writes a case as legend-engine's
+    // own PCT adapter sends it, under ->from(runtime), and the shape places it in the store)
 
     // (writtenFlagsRead, the feature flags written in a query a door read: deleted 2026-12-03, L4 of the one-edition
     // program, census C16c: every door reads them, and the planner settles them into the functions they make of

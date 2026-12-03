@@ -96,8 +96,9 @@ class PlanStyleSurfaceTest {
             // tests' (the queries a test's execute()s run are legend-engine's, the test's own code Pure's). A third
             // style because the corpus and PCT are two audiences that shared UPSTREAM until now.
             // The same day, later: the class is PureText.withEdition's, a base style with another edition -- the
-            // corpus's (UPSTREAM with legend-engine's tests' edition) and PCT's legend-engine run's
-            // (PureText.ENGINE_PCT: PURE_V1 with the edition under which nothing is stamped); one class, two styles
+            // corpus's (UPSTREAM with legend-engine's tests' edition), PCT's legend-engine run's too since L5 of the
+            // one-edition program (2026-12-03: PureText.ENGINE_PCT, PURE_V1 with an edition whose programs all ran
+            // in the store, deleted; one class, one style)
             Map.entry("com.legend.edge.PureText$3", ALL),
             // 2026-11-26 (the edition program's step 9, slice 2, the orchestrator's rulings): the class
             // PureText.withDialects made -- UPSTREAM or ENGINE_TESTS in every method but dialect, which is the tests'

@@ -28,8 +28,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *   <li>the refusals' counts, exactly: DOOR_REFUSES and PRODUCT_REFUSES may not grow (the comparison's coverage
  *       cannot shrink in silence), and a shrink re-pins.</li>
  * </ul>
- * EXPLAINED bodies are recorded, for the reader (and their table's rows, until the one-edition program's L4 deleted
- * the table, 2026-12-02; its STAMPS, an edition's difference with no row, were held until then). Beside the pins the
+ * (EXPLAINED bodies, a difference the door's edition accounted for, were recorded for the reader until the one-edition
+ * program's L5, 2026-12-03, when no planning of a door's differed by its edition any more; their table's rows until L4
+ * deleted the table, 2026-12-02, and its STAMPS, an edition's difference with no row, held until then.) Beside the pins the
  * updater writes the findings
  * ({@code <pins>.findings.txt}): each held body's parts and where its two plans first differ, and every refusal grouped
  * by its first line, with the tests it holds.
@@ -66,7 +67,7 @@ public final class DoorParityPins {
 
     /** Whether a verdict's bodies are listed. */
     static boolean listed(DoorParity.Verdict v) {
-        return held(v) || v == DoorParity.Verdict.EXPLAINED;
+        return held(v);
     }
 
     /** The held lines of {@code lines}: a held verdict's test, verdict and parts. */
@@ -107,7 +108,7 @@ public final class DoorParityPins {
                 lines.add(r.line());
             }
         }
-        return "# DoorParity's pins (A10 of step 8): the counts, then each EXPLAINED body with what explains it and each"
+        return "# DoorParity's pins (A10 of step 8): the counts, then each"
                 + " held body (FEWER, UNEXPLAINED, OBSERVER_MOVED) with the parts that account for it; the"
                 + " refusals' counts are ceilings\n# " + why + "\n#" + summary(results) + "\n"
                 + String.join("\n", lines) + "\n";

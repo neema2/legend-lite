@@ -115,7 +115,10 @@ final class PctPlanRoute {
             // .Lifted.printed; step 8's part B, item 8, 2026-11-30): a literal's print written at the door from the
             // typed literal, nothing run (the independent audit of step 8's slice 2, 2026-11-26); else the relation
             // run HERE, by the lane's own run, into the one receiver the door hands, and the tail applied at the door
-            Object answered = lifted.printed(sink -> com.legend.Execution.run(lifted.relation(),
+            // the relation sent as the door sends a case (legend-engine's: under ->from(runtime), as its own PCT adapter
+            // sends one; the one-edition program's L5, 2026-12-03)
+            Object answered = lifted.printed(sink -> com.legend.Execution.run(door.sent(lifted.relation(),
+                    com.legend.compat.Harness.PCT_CASES, com.legend.testbackend.StorelessRuntime.RUNTIME),
                     com.legend.testbackend.StorelessRuntime.RUNTIME, PctBackend.executionSource(),
                     PctBackend.planSessions(), com.legend.exec.ProductRun.Establish.DECLARED_SETUP, features,
                     door.style(com.legend.compat.Harness.PCT_CASES), new com.legend.result.Output.Rows(sink),
@@ -140,7 +143,11 @@ final class PctPlanRoute {
         // a lane holding a session (a cloud's) asks the plan's answering target first
         // planned in the audience's style; a raise says the one catalog's sentence on every audience (stage B's BE,
         // 2026-11-21: until then RaisedWords reworded it for legend-pure's and legend-engine's)
-        ExecutionPlan plan = com.legend.Execution.run(query, com.legend.testbackend.StorelessRuntime.RUNTIME,
+        // the case sent as the door sends one (legend-engine's: under ->from(runtime), as its own PCT adapter sends it, so
+        // its code is a store query's by its shape; the one-edition program's L5, 2026-12-03: until then a style of its
+        // own whose edition said so). The measurement below plans the case as the door admitted it
+        ExecutionPlan plan = com.legend.Execution.run(door.sent(query, com.legend.compat.Harness.PCT_CASES,
+                com.legend.testbackend.StorelessRuntime.RUNTIME), com.legend.testbackend.StorelessRuntime.RUNTIME,
                 // the session for the target the plan answers on, handed to the source by the run (2026-11-09, the full
                 // audit's must-fix: a supplier here planned the query again inside the run)
                 PctBackend.executionSource(),

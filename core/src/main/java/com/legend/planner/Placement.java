@@ -17,16 +17,13 @@ package com.legend.planner;
  *       outside ({@code storeContract.pure:89-91}); in a TDS query over a chain whose source is a store, pushed into
  *       the source query ({@code chain.pure:111-116}).</li>
  * </ul>
- * A door whose programs run whole in the store (legend-engine's PCT adapters) has no code outside one.
+ * A program legend-engine's own PCT adapter sends to the database whole is written so by its door, under
+ * {@code ->from(runtime)}, and has no code outside a store query by its shape (L5 of the one-edition program,
+ * 2026-12-03: until then a fact of that door's edition, read here).
  */
 public final class Placement {
 
     private Placement() {
-    }
-
-    /** Whether {@code edition}'s door leaves any code of its programs outside a store query. */
-    public static boolean anyOutside(Edition edition) {
-        return !edition.programsRunInTheStore();
     }
 
     /** Whether a model-to-model mapping's transforms run outside any store query. */

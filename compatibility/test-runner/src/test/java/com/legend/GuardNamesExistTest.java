@@ -120,6 +120,8 @@ class GuardNamesExistTest {
                     "held deleted (C25, L4), 2026-12-03"),
             Map.entry("OneEditionFinishLineTest.java | com.legend.sql.dialect.DatabaseSettingsForm",
                     "held deleted (C03, L6), 2026-12-03"),
+            Map.entry("OneEditionFinishLineTest.java | com.legend.planner.Edition#programsRunInTheStore",
+                    "held deleted (C16b, L5), 2026-12-03"),
             // the one-edition finish line's bite (L1, 2026-12-02): an absent member of the planted reader reads absent
             Map.entry("OneEditionFinishLineTest.java | com.legend.planner.PlantedEditionReader#noSuchMember",
                     "planted, 2026-12-02"),

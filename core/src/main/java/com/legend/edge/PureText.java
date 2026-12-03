@@ -167,7 +167,7 @@ public final class PureText {
                 // legend-pure run, legend-pure's own tests'), and hands legend-pure's edition, whose functions say
                 // where equal numbers of different types land (PureEditionRows since L4; step 6's slice 6.2, 2026-11-26: until then
                 // the product's edition as it is). The corpus and legend-engine's doors hand their own in its place
-                // (ENGINE_TESTS, PURE_V1, ENGINE_PCT)
+                // (ENGINE_TESTS, PURE_V1)
                 return kind.cast(PureEdition.DOOR);
             }
             throw new com.legend.error.NotImplementedException("the two-form kind " + kind.getName()
@@ -205,7 +205,7 @@ public final class PureText {
      *  ({@link EngineEdition#DOOR}; the edition program's step 2, 2026-11-25: its table and the planner's stamp took the
      *  place of the door's rewrite of the typed query). Handed by the pure/v1 routes alone ({@link PureV1Routes},
      *  {@link EdgeServer#runner}); PCT's legend-pure run keeps {@link #UPSTREAM}, the corpus plans under
-     *  {@link #ENGINE_TESTS} and PCT's legend-engine run under {@link #ENGINE_PCT}. */
+     *  {@link #ENGINE_TESTS}, as PCT's legend-engine run does (its case under {@code ->from(runtime)}). */
     public static final PlanStyle PURE_V1 = new PlanStyle() {
         @Override
         public SqlDialect dialect(DatabaseType type) {
@@ -256,13 +256,10 @@ public final class PureText {
      *  both sides. PCT's legend-pure run keeps {@link #UPSTREAM}: legend-pure's own tests, one audience throughout. */
     public static final PlanStyle ENGINE_TESTS = withEdition(UPSTREAM, EngineEdition.DOOR);
 
-    /** PCT'S LEGEND-ENGINE RUN'S STYLE (the edition program's step 3's remainder, 2026-11-26): {@link #PURE_V1} in
-     *  every dialect and form, {@link #UPSTREAM}'s facets (a test's: the plan-text functions answer there, which
-     *  {@link #PURE_V1} refuses a user), and the planner is handed PCT's legend-engine run's edition
-     *  ({@link EngineEdition#PCT}). A PCT case reaches lite as the one expression legend-engine's own PCT adapter sends
-     *  to the database, so all of it is a store query's code: nothing is stamped, and every row of legend-engine's
-     *  table answers. At legend-engine's API ({@link #PURE_V1}) a statement that reads no store is its own Java's. */
-    public static final PlanStyle ENGINE_PCT = withEdition(PURE_V1, UPSTREAM, EngineEdition.PCT);
+    // (ENGINE_PCT, PCT's legend-engine run's style, PURE_V1's dialects and forms with UPSTREAM's facets and an edition
+    // whose programs all ran in the store: deleted 2026-12-03, L5 of the one-edition program, census C16b. legend-engine's
+    // door writes a PCT case as its own PCT adapter sends it, under ->from(runtime), and plans it in ENGINE_TESTS, the
+    // same dialects, facets and forms; the case's shape places it in the store)
 
     /** A USER'S CALL OF A PLAN-TEXT FUNCTION AT LEGEND-ENGINE'S DOOR IS REFUSED BY NAME (the user's ruling of
      *  2026-11-26: "I'm good with refusing those engine functions in the user/product path"; the register's S427).
@@ -273,7 +270,7 @@ public final class PureText {
      *  some of them. The planner asks a style's {@code UpstreamPlans} facet only where the code it plans calls one, so
      *  the door's style refuses the facet; the routes' own Java (a generated plan's support functions, the test-data
      *  routes' timestamp text) calls the edge's classes directly and is not this. The tests' styles
-     *  ({@link #UPSTREAM}, {@link #ENGINE_TESTS}, {@link #ENGINE_PCT}) answer as before: there legend-pure's runtime
+     *  ({@link #UPSTREAM}, {@link #ENGINE_TESTS}) answer as before: there legend-pure's runtime
      *  runs them. */
     private static void refusePlanText(Class<?> kind) {
         if (kind == com.legend.planner.UpstreamPlans.class) {
@@ -288,12 +285,6 @@ public final class PureText {
     /** {@code base} in every dialect, facet and form, with the planner handed {@code edition} in the place of the
      *  base's own. */
     private static PlanStyle withEdition(PlanStyle base, EngineEdition edition) {
-        return withEdition(base, base, edition);
-    }
-
-    /** {@code base} in every dialect and form, its facets {@code facets}' own, with the planner handed
-     *  {@code edition} in the place of the base's own. */
-    private static PlanStyle withEdition(PlanStyle base, PlanStyle facets, EngineEdition edition) {
         return new PlanStyle() {
             @Override
             public SqlDialect dialect(DatabaseType type) {
@@ -317,7 +308,7 @@ public final class PureText {
 
             @Override
             public <F> F facet(Class<F> kind) {
-                return facets.facet(kind);
+                return base.facet(kind);
             }
 
 

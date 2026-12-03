@@ -127,7 +127,10 @@ class EditionReadsLedgerTest {
      *  PureEdition, the door's editions renamed from the tables, 2; the substring flag the engine edition reads, 1, until
      *  the flags slice); the door names its editions (PureText, 4, for the tables' 4) and asks the style's facet twice where it asked four times; a legend-pure text's DateTime is still the style's
      *  two-form text (PureTexts -> DateTimeTexts.dateTimeText, 2, census C11: a mid-calculation text stays faithful as an
-     *  edition's, item 8 of the plan's section 2). */
+     *  edition's, item 8 of the plan's section 2). L5 (2026-12-03, the one-edition program, census C16b; a shrink): gone,
+     *  Placement's programsRunInTheStore (1) and the door's PCT edition (PureText -> EngineEdition.PCT, 1): legend-engine's
+     *  PCT door writes each case under {@code ->from(runtime)} as upstream's adapter sends it, and every program is
+     *  placed by its shape. */
     private static final Map<String, Integer> CORE_READS = Map.ofEntries(
             // the doors at the core's front: the compiler's entries and the typed query
             Map.entry("Compiler -> compiler.spec.edition.Edition.LITE", 4),
@@ -157,7 +160,7 @@ class EditionReadsLedgerTest {
             Map.entry("edge.PureText -> edge.EdgeDateTimeTexts.INSTANCE", 1),
             Map.entry("edge.PureText -> edge.EdgeLoweringForms.INSTANCE", 1),
             Map.entry("edge.PureText -> edge.EngineEdition.DOOR", 2),
-            Map.entry("edge.PureText -> edge.EngineEdition.PCT", 1),
+            // (edge.PureText -> edge.EngineEdition.PCT, 1: gone 2026-12-03, L5, census C16b -- the PCT style deleted)
             Map.entry("edge.PureText -> edge.PureEdition.DOOR", 1),
             Map.entry("edge.PureText -> edge.PureListTexts.INSTANCE", 1),
             Map.entry("edge.TestDataRoutes -> testdatagen.LitePrinting.INSTANCE", 1),
@@ -179,7 +182,8 @@ class EditionReadsLedgerTest {
             Map.entry("planner.BodyPlanner -> platform.Feature.answered", 1),
             Map.entry("planner.FramePlanner -> lowering.ProductLoweringForms.envelopeRefused", 2),
             Map.entry("planner.OutputPlan -> database.PlanStyle.PRODUCT", 1),
-            Map.entry("planner.Placement -> planner.Edition.programsRunInTheStore", 1),
+            // (planner.Placement -> planner.Edition.programsRunInTheStore, 1: gone 2026-12-03, L5, census C16b -- every
+            // program placed by its shape; legend-engine's PCT door writes the store query, ->from(runtime))
             Map.entry("planner.PlanAllocations -> database.PlanStyle.dialect", 1),
             Map.entry("planner.PlanAllocations -> database.PlanStyle.facet", 1),
             Map.entry("planner.PlanAllocations -> database.PlanStyle.twoForm", 2),
@@ -361,7 +365,7 @@ class EditionReadsLedgerTest {
         Map<String, Integer> planted = reads(
                 new ClassFileImporter().importClasses(com.legend.planner.PlantedEditionReader.class), carriers(),
                 carrierMembers());
-        assertTrue(planted.containsKey("planner.PlantedEditionReader -> planner.Edition.programsRunInTheStore"),
+        assertTrue(planted.containsKey("planner.PlantedEditionReader -> planner.Edition.typedIn"),
                 "the ledger did not see the planted reader: " + planted);
     }
 }

@@ -56,7 +56,9 @@ public enum Harness {
     }
 
     /** Whether upstream sent each of this harness's programs to the database whole (a PCT case by legend-engine's
-     *  adapter), rather than a body on the host with its queries in the store. */
+     *  adapter), rather than a body on the host with its queries in the store: its door writes the program as upstream's
+     *  harness sent it ({@code HarnessDoor.sent}; since the one-edition program's L5, 2026-12-03, instead of choosing a
+     *  style whose edition said so). */
     public boolean wholeInTheStore() {
         return wholeInTheStore;
     }

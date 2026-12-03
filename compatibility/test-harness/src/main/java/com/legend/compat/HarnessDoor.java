@@ -23,37 +23,41 @@ import java.util.function.UnaryOperator;
  * two axes, "Yes that is the design").
  *
  * <p>A door's parts are its constant's arguments: how it admits a test body and a query, its error words, how it lifts a
- * final print, its plan styles, its options' edge, its run hook, and the judges it allows. A harness asks its run's door
+ * final print, how it sends a case upstream sent to the store whole, its plan styles, its options' edge, its run hook,
+ * and the judges it allows. A harness asks its run's door
  * for its parts and never asks which door it is. The door is read from one property, {@value #PROPERTY}, here alone; it
  * replaced the harness's switches on who is asking (the code census's H01, H02 and H04), and each harness declares its
  * default door and the doors it runs in {@link Harness}.
  *
- * <p>Two styles remain for legend-engine's door until L5: a PCT case is sent to the database whole by legend-engine's
- * own adapter ({@code PureText.ENGINE_PCT}), a legend-engine test's body runs on the host with its store queries in the
- * database ({@code PureText.ENGINE_TESTS}). That is a fact of the harness ({@link Harness#wholeInTheStore}), not of the
- * door; the style it picks goes when the planner works out where code runs from the program's shape alone (P10, L5).
+ * <p>One style for each door. A PCT case is sent to the database whole by legend-engine's own adapter, under
+ * {@code ->from(runtime)}; a legend-engine test's body runs on the host with its store queries in the database. Where
+ * upstream sent the harness's programs whole ({@link Harness#wholeInTheStore}), legend-engine's door writes the case as
+ * its adapter sends it ({@link #sent}), and the planner works out where its code runs from that shape alone (P10; the
+ * one-edition program's L5, 2026-12-03: until then a second style of this door's, {@code PureText.ENGINE_PCT}, whose
+ * edition said every program ran in the store).
  */
 public enum HarnessDoor {
     // lite's own door: the body and the query as written, lite's own words, no print lifted (lite's route prints in the
     // database), the product's style, no edge recorded and no appeal heard, any judge
-    LITE(typed -> typed, typed -> typed, e -> String.valueOf(e.getMessage()), query -> null,
-            PlanStyle.PRODUCT, PlanStyle.PRODUCT, null, false, EnumSet.allOf(JudgeMode.class), JudgeMode.BOTH),
+    LITE(typed -> typed, typed -> typed, e -> String.valueOf(e.getMessage()), query -> null, (query, runtime) -> query,
+            PlanStyle.PRODUCT, null, false, EnumSet.allOf(JudgeMode.class), JudgeMode.BOTH),
     // legend-pure's door: a body read as legend-pure's tests read it (the edge's test-body door, B3 step 2, 2026-11-24),
     // a query's comparisons across types answered Pure's way, legend-pure's words, a final print lifted (a value's too),
     // legend-pure's style (UPSTREAM, in the harness's dialects where its setup SQL is H2's), the compatibility edge, the
-    // host judge alone (rule 4 of the compatibility program's rules of record)
+    // host judge alone (rule 4 of the compatibility program's rules of record); a case sent as written (legend-pure runs
+    // its PCT with no store)
     PURE(UpstreamTestBodies::admittedForPure, com.legend.edge.PureComparisons::asPures,
             com.legend.edge.PureMessages::compile, query -> com.legend.edge.PrintedRelations.lift(query, true),
-            com.legend.edge.PureText.UPSTREAM, com.legend.edge.PureText.UPSTREAM, HarnessText.UPSTREAM, true,
+            (query, runtime) -> query, com.legend.edge.PureText.UPSTREAM, HarnessText.UPSTREAM, true,
             EnumSet.of(JudgeMode.HOST), JudgeMode.HOST),
     // legend-engine's door: a body read and planned as the product's legend-engine door for a body reads and plans it
     // (EngineProjectAudience, a project's own tests: the door defined once there, this one built on it -- L8, C30, the
     // user's word of 2026-12-02 to option A), a query's comparisons the database's, legend-pure's words, a relation's
     // final print lifted (a value's stays in the query: its database's cast is legend-engine's own answer), a case sent
-    // whole in its own style (see the class's note), the compatibility edge, the host judge alone
+    // whole as its own PCT adapter sends it (see the class's note), the compatibility edge, the host judge alone
     ENGINE(EngineProjectAudience::read, com.legend.edge.EngineComparisons::asTheDatabases,
             com.legend.edge.PureMessages::compile, query -> com.legend.edge.PrintedRelations.lift(query, false),
-            EngineProjectAudience.BODY_STYLE, com.legend.edge.PureText.ENGINE_PCT, HarnessText.ENGINE_TESTS,
+            HarnessDoor::underTheRuntime, EngineProjectAudience.BODY_STYLE, HarnessText.ENGINE_TESTS,
             true, EnumSet.of(JudgeMode.HOST), JudgeMode.HOST);
 
     /** The property, read here alone. */
@@ -64,26 +68,31 @@ public enum HarnessDoor {
         com.legend.edge.PrintedRelations.@Nullable Lifted of(TypedQuery query);
     }
 
+    /** A case as the door sends it to be run where upstream sent the harness's programs to the store whole. */
+    public interface Send {
+        TypedQuery of(TypedQuery query, String runtime);
+    }
+
     private final UnaryOperator<TypedQuery> admitsBody;
     private final UnaryOperator<TypedQuery> admitsQuery;
     private final Function<Throwable, String> words;
     private final Lift lifts;
+    private final Send sends;
     private final PlanStyle bodyStyle;
-    private final PlanStyle caseStyle;
     private final @Nullable PlanStyle harnessStyle;
     private final boolean compatibility;
     private final Set<JudgeMode> judges;
     private final JudgeMode judge;
 
     HarnessDoor(UnaryOperator<TypedQuery> admitsBody, UnaryOperator<TypedQuery> admitsQuery,
-            Function<Throwable, String> words, Lift lifts, PlanStyle bodyStyle, PlanStyle caseStyle,
+            Function<Throwable, String> words, Lift lifts, Send sends, PlanStyle bodyStyle,
             @Nullable PlanStyle harnessStyle, boolean compatibility, Set<JudgeMode> judges, JudgeMode judge) {
         this.admitsBody = admitsBody;
         this.admitsQuery = admitsQuery;
         this.words = words;
         this.lifts = lifts;
+        this.sends = sends;
         this.bodyStyle = bodyStyle;
-        this.caseStyle = caseStyle;
         this.harnessStyle = harnessStyle;
         this.compatibility = compatibility;
         this.judges = judges;
@@ -157,8 +166,8 @@ public enum HarnessDoor {
         return lifts.of(query);
     }
 
-    /** The plan style of this door for {@code harness}: its case style where upstream sent the program to the store
-     *  whole, its body style otherwise; in the harness's dialects where the harness's setup SQL is H2's. */
+    /** The plan style of this door for {@code harness}: its one style, in the harness's dialects where the harness's
+     *  setup SQL is H2's. */
     public PlanStyle style(Harness harness) {
         if (harness.setupSqlIsUpstreams()) {
             if (harnessStyle == null) {
@@ -167,7 +176,53 @@ public enum HarnessDoor {
             }
             return harnessStyle;
         }
-        return harness.wholeInTheStore() ? caseStyle : bodyStyle;
+        return bodyStyle;
+    }
+
+    /** {@code query} (a case after its print is lifted, or the relation a lifted print reads) as this door sends it to be
+     *  run under {@code runtime}: where upstream sent {@code harness}'s programs to the store whole, as its own harness
+     *  wrote them (legend-engine's PCT adapter: the case under {@code ->from(runtime)}, {@link #underTheRuntime});
+     *  itself otherwise. */
+    public TypedQuery sent(TypedQuery query, Harness harness, String runtime) {
+        return harness.wholeInTheStore() ? sends.of(query, runtime) : query;
+    }
+
+    /** {@code query} as legend-engine's own PCT adapter sends a case to the database
+     *  ({@code testAdapterForRelationalExecution}: the expression under {@code ->from(runtime)}, a block of statements
+     *  evaluated under it): each statement's value under {@code runtime}'s execution context, as the type-checker binds a
+     *  written {@code ->from(runtime)} over a runtime element, so the planner places all of it in a store query by its
+     *  shape ({@code planner.Placement}, P10). A {@code let} that holds code is sent as written: its body runs where it is
+     *  applied, inside; a statement already under a {@code from} keeps its own. The one-edition program's L5, 2026-12-03:
+     *  until then an edition of this door's said every program ran in the store. */
+    private static TypedQuery underTheRuntime(TypedQuery query, String runtime) {
+        var context = com.legend.compiler.spec.typed.ExecutionContext.NONE.withRuntime(java.util.Optional.of(
+                new com.legend.compiler.spec.typed.TypedPackageableRef(runtime,
+                        com.legend.compiler.element.type.ExprType.one(new com.legend.compiler.element.type.Type.ClassType(
+                                com.legend.compiler.element.type.PlatformTypes.PACKAGEABLE_RUNTIME)))));
+        java.util.List<com.legend.compiler.spec.typed.TypedSpec> body = new java.util.ArrayList<>();
+        for (com.legend.compiler.spec.typed.TypedSpec statement : query.body()) {
+            if (statement instanceof com.legend.compiler.spec.typed.TypedLet let) {
+                body.add(new com.legend.compiler.spec.typed.TypedLet(let.name(), underTheRuntime(let.value(), context),
+                        let.info()));
+            } else {
+                body.add(underTheRuntime(statement, context));
+            }
+        }
+        return query.withBody(body);
+    }
+
+    private static com.legend.compiler.spec.typed.TypedSpec underTheRuntime(com.legend.compiler.spec.typed.TypedSpec value,
+            com.legend.compiler.spec.typed.ExecutionContext context) {
+        if (value instanceof com.legend.compiler.spec.typed.TypedFrom || holdsCode(value.info().type())) {
+            return value;
+        }
+        return new com.legend.compiler.spec.typed.TypedFrom(value, context, value.info());
+    }
+
+    private static boolean holdsCode(com.legend.compiler.element.type.Type t) {
+        return t instanceof com.legend.compiler.element.type.Type.FunctionType
+                || t instanceof com.legend.compiler.element.type.Type.GenericType g
+                        && g.arguments().stream().anyMatch(HarnessDoor::holdsCode);
     }
 
     /** This door's style in the harness's dialects ({@code compat.HarnessText}: a test that sends legend-engine's H2

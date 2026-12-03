@@ -22,12 +22,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * THE COMPARISON'S CANARIES (A10 of step 8; the audit of 2026-12-01, S7): {@link DoorParity} is run on a door built here
  * whose leak is planted, and must name it. A door whose dialect spells a type its own way is UNEXPLAINED, naming the
- * dialect; a door whose edition moves the plan is EXPLAINED by its edition; and a door whose dialect leaks ONLY where its
- * edition reaches -- the interaction that an attribution in some order would hand to the edition (the audit's S1) -- is
- * UNEXPLAINED too. (Until the one-edition program's L4, 2026-12-02, the planted edition's table named a row,
- * {@code TRIM_AS_GIVEN}; the table is deleted, and the planted edition is one whose programs run whole in the store, so
- * legend-engine's trim, the function the type-checker writes for its code, stays the database's own one-argument TRIM
- * where the product's edition gives it Pure's own outside a store query.)
+ * dialect; a door whose code is typed in legend-engine's edition and writes nothing of its own is IDENTICAL to the
+ * product reading the same body (the edition moves no planning); and a door whose dialect leaks ONLY where that
+ * edition's code reaches -- legend-engine's trim inside a store query, the database's own one-argument TRIM -- is
+ * UNEXPLAINED too, naming the dialect. (Until the one-edition program's L5, 2026-12-03, the planted door's edition ran
+ * its programs whole in the store and a plan it moved was EXPLAINED by its edition; L5 placed every program by its
+ * shape and deleted both, so the body here writes its store query, {@code ->from(runtime)}, as legend-engine's PCT
+ * adapter does. Until L4, 2026-12-02, the planted edition's table named a row, {@code TRIM_AS_GIVEN}.)
  */
 class DoorParityCanaryTest {
 
@@ -37,13 +38,16 @@ class DoorParityCanaryTest {
                 .inEdition(edition);
     }
 
-    private static final String TRIMMED = "|meta::pure::functions::asserts::assertEquals('a', ' a '->trim())";
+    /** legend-engine's trim inside a store query, as its PCT adapter sends a case: the database's own one-argument
+     *  TRIM (outside one, the type-checker's {@code OutsideAStoreQuery} gives it Pure's own). */
+    private static final String TRIMMED = "|meta::pure::functions::asserts::assertEquals('a', ' a '->trim()->from("
+            + StorelessRuntime.RUNTIME + "))";
 
     private static final ExecuteOptions PRODUCT = ExecuteOptions.NONE
             .withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.HOST);
 
     private static DoorParity.Result compare(String text, Canary door) {
-        com.legend.compiler.spec.edition.Edition typed = door.inTheStore ? com.legend.compiler.spec.edition.Edition.ENGINE
+        com.legend.compiler.spec.edition.Edition typed = door.engine ? com.legend.compiler.spec.edition.Edition.ENGINE
                 : com.legend.compiler.spec.edition.Edition.LITE;
         return DoorParity.compare("canary", body(text, typed), body(text, com.legend.compiler.spec.edition.Edition.LITE),
                 StorelessRuntime.RUNTIME, PRODUCT.withStyle(door), PRODUCT);
@@ -58,29 +62,29 @@ class DoorParityCanaryTest {
     }
 
     @Test
-    void aDoorWhoseEditionMovesThePlanIsExplainedByIt() {
+    void aDoorWhoseCodeIsTypedInItsEditionPlansAsTheProductDoes() {
         DoorParity.Result r = compare(TRIMMED, new Canary(true, false, false));
-        assertEquals(DoorParity.Verdict.EXPLAINED, r.verdict(), r.line());
-        assertEquals(java.util.List.of("edition"), r.explanations(), r.line());
+        assertEquals(DoorParity.Verdict.IDENTICAL, r.verdict(), r.line());
     }
 
     @Test
-    void aDialectLeakSeenOnlyUnderTheEditionIsStillUnexplained() {
+    void aDialectLeakSeenOnlyWhereTheEditionsCodeReachesIsUnexplained() {
         DoorParity.Result r = compare(TRIMMED, new Canary(true, false, true));
         assertEquals(DoorParity.Verdict.UNEXPLAINED, r.verdict(), r.line());
+        assertEquals(java.util.List.of("dialect"), r.explanations(), r.line());
     }
 
-    /** A planted door: the product's style but for an edition whose code is legend-engine's and runs whole in the store
-     *  ({@code inTheStore}: its {@code trim} the database's own one-argument TRIM), and a DuckDB dialect that spells
-     *  VARCHAR as TEXT ({@code dialect}) or writes the one-argument TRIM, which only that edition's function reaches,
-     *  its own way ({@code gated}: a leak seen only where the edition reaches). */
+    /** A planted door: the product's style but for legend-engine's edition ({@code engine}: its code typed there, its
+     *  {@code trim} in a store query the database's own one-argument TRIM), and a DuckDB dialect that spells VARCHAR
+     *  as TEXT ({@code dialect}) or writes the one-argument TRIM, which only that edition's function reaches, its own
+     *  way ({@code gated}: a leak seen only where the edition's code reaches). */
     private static final class Canary implements PlanStyle {
-        private final boolean inTheStore;
+        private final boolean engine;
         private final boolean dialect;
         private final boolean gated;
 
-        Canary(boolean inTheStore, boolean dialect, boolean gated) {
-            this.inTheStore = inTheStore;
+        Canary(boolean engine, boolean dialect, boolean gated) {
+            this.engine = engine;
             this.dialect = dialect;
             this.gated = gated;
         }
@@ -100,7 +104,7 @@ class DoorParityCanaryTest {
 
         @Override
         public <F> F twoForm(Class<F> kind, F productForm) {
-            return kind == Edition.class && inTheStore ? kind.cast(new InTheStore()) : PlanStyle.PRODUCT.twoForm(kind,
+            return kind == Edition.class && engine ? kind.cast(new Engine()) : PlanStyle.PRODUCT.twoForm(kind,
                     productForm);
         }
 
@@ -143,14 +147,9 @@ class DoorParityCanaryTest {
         }
     }
 
-    /** legend-engine's code, run whole in the store: where the product's edition places an assert's side outside any
-     *  store query, this one leaves it in, so legend-engine's own functions stay the database's. */
-    private record InTheStore() implements Edition {
-
-        @Override
-        public boolean programsRunInTheStore() {
-            return true;
-        }
+    /** legend-engine's edition, as its door hands it to the planner: the edition its code is typed in, and no more
+     *  (until L5, 2026-12-03, it also ran its programs whole in the store, {@code programsRunInTheStore}). */
+    private record Engine() implements Edition {
 
         @Override
         public com.legend.compiler.spec.edition.Edition typedIn() {
