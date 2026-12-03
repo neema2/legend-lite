@@ -531,6 +531,24 @@ Every landing step reports these numbers first, before and after. The guard that
      planner reads (C07b, the scratch branch `claude/one-edition-c07b-wip-z7trsb`, never verified) broke it, and are
      parked for the map's spike.
 
+35. **The user's rulings of 2026-12-03 on the map's decisions** (`one-edition-MAP-2026-12-03.md`, section 7; the answers
+   put that day, then the user's "One object - okay / Connection - okay / Test data - okay ... Yes on run id").
+   - **One result as a bare object** (C12c): legend-engine's door's presenter unwraps an array of exactly one object in
+     Java; the product keeps its array, and the edge's rewrite of the product's SQL (`EdgeLoweringForms.oneBare`) goes.
+   - **An object reference's connection** (C12d): connection data, the connection as the model declares it (the door's
+     input, before the harness moves a lane's connection off H2, so legend-engine's goldens still match), printed as
+     legend-engine's connection JSON; legend-engine's URL-safe base64 alphabet at its door. Lite's H2 dialect does not
+     write base64 yet: lite's gap, to close.
+   - **The test-data generator's layout** (C13, its second half): the planner returns the tables and rows as data; the
+     route's presenter orders them by schema and table name and words the "no row identifier" refusal from a fact the
+     planner states. `TestDataPlanner.Printing` goes.
+   - **The run's id** (C35): a fact of every answer, a product feature; no writer is handed the plan -- the four facts
+     legend-engine's answer reads from it (its SQL, whether the run writes, whether an answer is sent, its stated
+     columns) are facts the result states before it runs. `ResultSink.execution` and `planned` go.
+   - **Asked the same day, waiting:** the plan texts answered on the body after inlining, through one neutral core step
+     (C07b); the graph keys through the same step, written by legend-engine's door as each property's alias (C06); the
+     routing activity kept as a product fact the door prints (C15), in place of its deletion.
+
 ## 3. What is proven (branch `claude/edition-proof-z7trsb`, draft PR #147 for CI)
 
 | Kind | Proof |
