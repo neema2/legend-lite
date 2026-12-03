@@ -670,7 +670,7 @@ testRTrim	003	VALUE	type=ExprType[type=STRING, multiplicity=Bounded[lower=1, upp
 testRem	001	VALUE	type=ExprType[type=NUMBER, multiplicity=Bounded[lower=1, upper=1]] values=Long:2;
 testRem	002	VALUE	type=ExprType[type=NUMBER, multiplicity=Bounded[lower=1, upper=1]] values=Long:5;
 testRemError	001	ERROR	Cannot divide 5 by zero
-testRemWithDecimals	001	VALUE	type=ExprType[type=DECIMAL, multiplicity=Bounded[lower=1, upper=1]] values=BigDecimal:0.14;
+testRemWithDecimals	001	ERROR	a Decimal's arithmetic (REM) reached SQLite, which holds no exact decimal (a decimal is a REAL there): refused, never approximated
 testRemWithFloats	001	VALUE	type=ExprType[type=FLOAT, multiplicity=Bounded[lower=1, upper=1]] values=Double:0.5;
 testRemWithFloats	002	VALUE	type=ExprType[type=FLOAT, multiplicity=Bounded[lower=1, upper=1]] values=Double:1.0;
 testRemWithMixedIntegersAndFloats	001	VALUE	type=ExprType[type=FLOAT, multiplicity=Bounded[lower=1, upper=1]] values=Double:0.0;

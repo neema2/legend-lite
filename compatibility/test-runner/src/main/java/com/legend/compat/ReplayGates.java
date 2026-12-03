@@ -47,11 +47,13 @@ record ReplayGates(boolean extentSubset, boolean ordered, @com.legend.base.Nulla
             case com.legend.compiler.spec.typed.TypedFrom f ->
                     extentSubset(f.source());
             case com.legend.compiler.spec.typed.TypedNativeCall c when !c.args().isEmpty() -> {
-                String q = c.callee().qualifiedName();
+                // as written: legend-engine's edition writes a toOne as toOneAsTheDatabase (L4 of the one-edition
+                // program; read by its own name until 2026-12-03, the order-free join's defect, plan of record item 30)
+                String q = c.writtenName();
                 String simple = q.substring(q.lastIndexOf(':') + 1);
                 yield switch (simple) {
                     case "first", "last", "toOne", "take", "limit", "drop",
-                            "slice" -> extentSubset(c.args().get(0));
+                            "slice" -> extentSubset(c.writtenArgs().get(0));
                     default -> false;
                 };
             }

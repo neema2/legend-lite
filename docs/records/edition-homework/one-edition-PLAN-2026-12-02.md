@@ -375,6 +375,37 @@ Every landing step reports these numbers first, before and after. The guard that
    referee as it does today; `SqlDialect.raw`, its base arm, `CsvSeed.Step.Sql.runOn` and `HarnessText` deleted, one
    fold, no core hook; C04 relabelled from the door's input to a harness hook, as C30 was (recommended); (c) leave C04
    until `PlanStyle`'s deletion needs it.
+30. **What PR #148's CI and the database lanes found on L2-L7** (2026-12-03, CI at `7ae7b26fc`, the six database lanes
+   against `1351b116b`). The local check before the push ran neither corpus's pins nor the stress corpus, which is where
+   two defects showed; both are fixed, each with its test:
+   - **The order-free join stopped firing at legend-engine's door** (L4). `UpstreamTestBodies.unorderedJoined`, the
+     door's rewrite of a golden text compared with a join of rows in no defined order, matched a call by its own name
+     and arguments; legend-engine's edition writes `L->makeString(sep)` as `makeStringWritingEmpty(L, sep, word)`, so
+     48 of the corpus's asserts went back to comparing the join's text in order and four DuckDB tests failed on their
+     rows' order (`testQualifierWithForkAndOrWithInline`, `testSqlRealiasFreeMarker`, `testJoinThroughView`,
+     `testIsolationOfTheSameInputInABooleanExprWhereOneSideIsEmpty`). The rewrite and its cell-read exclusion now read
+     a call as written (`writtenName`, `writtenArgs`), as `AssertVerdicts` and `PrintedRelations` already did; with
+     it the corpus's rosters do not move, and `AssertVerdictSpliceTest.joinOfAnUnsortedReadIsOrderFree` holds it at
+     both doors. A sweep of the harness's other matches on a call's own name found one more of the kind, the replay
+     referee's extent gate (`ReplayGates`, which named `toOne`), read as written too; no corpus test reaches it.
+   - **The service tests' H2 session** (L4's F09). A service's test plans in legend-engine's edition, whose H2 declares
+     legend-engine's settings (its connection's data since L6); the stress corpus and two service tests still opened
+     the product's H2, and exec refused all 6,087 tests of the stress corpus's H2 lane. They open the database
+     legend-engine's style declares (`integration.ServiceSessions`), as L4 did for the data delivery matrix.
+   **Moves, each ruled:** five PCT tests on SQLite, both channels, PASS -> refused by name (`testRemWithDecimals`,
+   `testDecimalDivide`, `testDecimalMinus`, `testDecimalPlus`, `testDecimalTimes`: a Decimal's arithmetic, item 2 of
+   section 2, L4's C02), pinned in channel A's two SQLite classes, channel B's ledger and the edge golden net. One
+   message in each corpus's host ledger (`testMilestonedProperty`, failing before and after): lite's SQL it quotes
+   lists the milestoning dates before the join key, since L2's audit fixes (`b0e47a6fe`) took the temporal stamp that
+   ordered the conjuncts (C12f). **No other test moved** on Postgres, Trino, MariaDB, MySQL, ClickHouse, Snowflake,
+   Databricks, BigQuery or MongoDB. The SQL text of seven relation tests moved on every database from a left join
+   against a distinct subquery to a correlated `[NOT] EXISTS`, the same rows (L2, S367 as amended). **Not this work's:**
+   on MariaDB, 17 channel B tests over lists pass and fail across reruns of one commit, on both commits compared and
+   on the round's base (`3ba3f6249`): a list's order there is not fixed (the lane's reruns, 2026-12-03). And on CI's
+   Windows runner `//core:core_tests_exec` reached its 300 s limit at `7ae7b26fc` (it ran 111 s and 115 s there on the
+   two runs before; 99.8 s on Linux at the same commit, 95 s to 118 s before; 32 s on a Linux desk): the package's
+   tests and the exec code they run did not change in between, the run left no stack, so it is read as the runner's
+   stall and rerun with the fix; if it recurs it is this work's to find.
 
 ## 3. What is proven (branch `claude/edition-proof-z7trsb`, draft PR #147 for CI)
 
