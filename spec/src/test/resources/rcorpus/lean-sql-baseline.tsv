@@ -71,7 +71,7 @@ corpus	DuckDB	meta::relational::tests::injection	0	0	0	0	0	0
 corpus	DuckDB	meta::relational::tests::json	0	0	0	0	0	1
 corpus	DuckDB	meta::relational::tests::loadCsv	2	374	4215	0	0	0
 corpus	DuckDB	meta::relational::tests::m2m2r	0	0	0	0	0	2
-corpus	DuckDB	meta::relational::tests::map	35	7621	191807	18	436	1
+corpus	DuckDB	meta::relational::tests::map	38	8219	208845	21	436	0
 corpus	DuckDB	meta::relational::tests::mapping::association	0	0	0	0	0	0
 corpus	DuckDB	meta::relational::tests::mapping::association::embedded	0	0	0	0	0	0
 corpus	DuckDB	meta::relational::tests::mapping::association::inheritence	1	2931	34622	2	131	0
@@ -129,7 +129,7 @@ corpus	DuckDB	meta::relational::tests::mapping::sqlFunction::acos	2	746	9362	0	3
 corpus	DuckDB	meta::relational::tests::mapping::sqlFunction::asin	2	746	9364	0	315	0
 corpus	DuckDB	meta::relational::tests::mapping::sqlFunction::atan	2	128	8014	0	0	0
 corpus	DuckDB	meta::relational::tests::mapping::sqlFunction::atan2	2	164	8524	0	20	0
-corpus	DuckDB	meta::relational::tests::mapping::sqlFunction::base64	0	0	0	0	0	1
+corpus	DuckDB	meta::relational::tests::mapping::sqlFunction::base64	1	297	6189	0	74	0
 corpus	DuckDB	meta::relational::tests::mapping::sqlFunction::castInteger	2	176	8121	0	22	0
 corpus	DuckDB	meta::relational::tests::mapping::sqlFunction::ceiling	2	182	8093	0	27	0
 corpus	DuckDB	meta::relational::tests::mapping::sqlFunction::cos	2	123	7997	0	0	0
