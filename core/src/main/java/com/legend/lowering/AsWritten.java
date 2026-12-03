@@ -79,10 +79,10 @@ final class AsWritten {
         for (FunctionId f : Pure.AT_LEGEND_LITE_MAX_KEEPING_TIES) {
             rules.put(f, (n, args) -> Scalars.greatestOf(n, args, GREATEST));
         }
-        for (FunctionId f : Pure.AT_LEGEND_LITE_MIN_AS_A_FOLD) {
+        for (FunctionId f : Pure.AT_LEGEND_LITE_MIN_AS_AFOLD) {
             rules.put(f, (n, args) -> Scalars.leastOf(n, args, LEAST_OF_A_FOLD));
         }
-        for (FunctionId f : Pure.AT_LEGEND_LITE_MIN_AS_A_SORT) {
+        for (FunctionId f : Pure.AT_LEGEND_LITE_MIN_AS_ASORT) {
             rules.put(f, (n, args) -> Scalars.leastOf(n, args, LEAST_OF_A_SORT));
         }
         for (FunctionId f : Pure.AT_LEGEND_LITE_GREATEST_KEEPING_TIES) {

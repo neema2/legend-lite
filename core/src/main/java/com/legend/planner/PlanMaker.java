@@ -449,7 +449,10 @@ public final class PlanMaker {
         ProgramState state = new ProgramState(query, Objects.requireNonNull(runtime), dialect, style, target,
                 slots, features, kinds.ownsItsTarget() ? ProgramState.CatalogReads.ANY
                         : probe ? ProgramState.CatalogReads.PROBE
-                        : systemRouted ? ProgramState.CatalogReads.CATALOG : ProgramState.CatalogReads.RUNTIME);
+                        : systemRouted ? ProgramState.CatalogReads.CATALOG : ProgramState.CatalogReads.RUNTIME,
+                // a test body's code around its frames is placed outside any store query; a product program's
+                // statements by the query rule (ProgramFrames.testBody; the L3 audit's SF1, 2026-12-03)
+                kinds.answersAsATest());
         // the let kinds' effect scan, memoized over the program (LetPlanner.kind)
         Map<FunctionId, Boolean> effectMemo = new HashMap<>();
         // the model's registration on the process's catalog, placed by the program's state ahead of every step that

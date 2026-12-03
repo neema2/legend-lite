@@ -47,7 +47,7 @@ public final class ProgramState {
     private final List<PlannedStep> steps = new ArrayList<>();
     private final List<String> staged = new ArrayList<>();
     /** The program's frames (M3f): the execute(...) results its statements read, their plan rows and stamps. */
-    private final ProgramFrames frames = new ProgramFrames();
+    private final ProgramFrames frames;
     /** What the program's statements read (A5): the system metamodel store, another source -- the product's door runs a
      *  program reading the store alone on the process's catalog, as it runs such a query. */
     private final java.util.EnumSet<Reads> reads = java.util.EnumSet.noneOf(Reads.class);
@@ -71,8 +71,9 @@ public final class ProgramState {
 
     ProgramState(TypedQuery query, String runtime, SqlDialect dialect, com.legend.database.PlanStyle style,
             ExecutionPlan.Target target,
-            List<SqlExpr.PlanParam> slots, Set<Feature> features, CatalogReads catalogReads) {
+            List<SqlExpr.PlanParam> slots, Set<Feature> features, CatalogReads catalogReads, boolean testBody) {
         this.catalogReads = catalogReads;
+        this.frames = new ProgramFrames(testBody);
         this.query = query;
         this.runtime = runtime;
         this.dialect = dialect;

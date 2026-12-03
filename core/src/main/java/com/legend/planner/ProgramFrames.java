@@ -83,7 +83,25 @@ public final class ProgramFrames {
      *  spelling): a statement that reads one free -- a frame's eager run, its CTE, a reader -- binds it (the M3 audit's
      *  B6; the walk's environment shared them across the body). */
     private final Map<String, TypedSpec> consumed = new LinkedHashMap<>();
+    /** Whether the program is a TEST BODY ({@code ProgramKinds.answersAsATest}): its own code around the queries its
+     *  {@code execute(...)}s run is placed outside any store query ({@link Placement}, P10), where a product
+     *  program's and a query's statements are placed by the query rule (a statement that reads no store is outside;
+     *  one that reads a store, itself or through a fragment, is the store's). Fixed by the program's kind, never by the
+     *  door (the L3 audit's SF1, 2026-12-03: until then a door that places any code placed every marked statement as a
+     *  test body's, a product write program at pure/v1 among them). */
+    private final boolean testBody;
+
     ProgramFrames() {
+        this(false);
+    }
+
+    ProgramFrames(boolean testBody) {
+        this.testBody = testBody;
+    }
+
+    /** Whether the program is a test body ({@link #testBody}). */
+    boolean ofATestBody() {
+        return testBody;
     }
 
     /** The prefix of a stamp parameter's name (a name no Pure parameter can spell, as {@code ExecutionPlan.COUNT}). */
@@ -330,7 +348,7 @@ public final class ProgramFrames {
                         + " result the value asked for: planned at the test-is-the-product plan's M9; a query"
                         + " reads an execute(...)'s result through it (->values)");
             }
-            FramePlanner.FrameChain fc = FramePlanner.chain(ec, letPrefix, specs, env);
+            FramePlanner.FrameChain fc = FramePlanner.chain(ec, letPrefix, specs, env, testBody);
             // the statement's own stamp where this run mints it, else a stamp of its own (a second execute in the
             // statement, or one beside a lazy frame the statement runs) -- every stamp of a run bound to its one id (the
             // user's ruling of 2026-11-12: one execution id per plan run)
@@ -364,7 +382,7 @@ public final class ProgramFrames {
 
         @Override
         public @Nullable String relationalActivitySql(TypedNativeCall ec) {
-            return PlanAllocations.activitySql(ec, FramePlanner.chain(ec, letPrefix, specs, env).chain(),
+            return PlanAllocations.activitySql(ec, FramePlanner.chain(ec, letPrefix, specs, env, testBody).chain(),
                     letPrefix, specs, env);
         }
     }

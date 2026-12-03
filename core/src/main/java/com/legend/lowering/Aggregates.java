@@ -46,8 +46,8 @@ public final class Aggregates {
         family(SqlAgg.Fn.MAX, com.legend.model.FunctionId.all(Pure.AT_DATE_MAX, Pure.AT_MATH_MAX, Pure.AT_COLLECTION_MAX));
         // an edition's extremes that keep a tie's own element (L4 of the one-edition program, 2026-12-02): over a
         // group the database's own MIN and MAX, as the call they stand for (Reducers holds the same members)
-        family(SqlAgg.Fn.MIN, com.legend.model.FunctionId.all(Pure.AT_LEGEND_LITE_MIN_AS_A_FOLD,
-                Pure.AT_LEGEND_LITE_MIN_AS_A_SORT));
+        family(SqlAgg.Fn.MIN, com.legend.model.FunctionId.all(Pure.AT_LEGEND_LITE_MIN_AS_AFOLD,
+                Pure.AT_LEGEND_LITE_MIN_AS_ASORT));
         family(SqlAgg.Fn.MAX, Pure.AT_LEGEND_LITE_MAX_KEEPING_TIES);
         // H2-LENIENT per-group witness (view ~groupBy per-row columns —
         // the engine's H2 1.x golden spells the BARE column; our DB-side

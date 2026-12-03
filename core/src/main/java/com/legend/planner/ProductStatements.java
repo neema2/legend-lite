@@ -141,12 +141,12 @@ public final class ProductStatements {
         PlanEnv env = edition.writtenFlagsRead().isEmpty() ? made
                 : made.withFeatures(withWrittenFlags(features, statements, edition.writtenFlagsRead()));
         List<TypedSpec> lets = statements.subList(0, statements.size() - 1);
-        // the stamp: asked for by a door whose table's two columns differ, never the product
-        // P10 (2026-12-02): where code runs, for every program (Placement); a program's statement (it has a mark) is a
-        // test body's own code around its frames, a query's is placed by the query rule
+        // P10 (2026-12-02): where code runs, for every program (Placement); a test body's statement is its own code
+        // around its frames, a product program's and a query's are placed by the query rule (the program's kind,
+        // ProgramFrames.ofATestBody: the L3 audit's SF1, 2026-12-03 -- until then any statement with a mark)
         boolean placed = Placement.anyOutside(edition);
         Inlined inlined = inline(specs, statements, mark, frames.recorder(lets, specs, env, rows), frameAnswered,
-                placed, !frame && mark != null && placed);
+                placed, !frame && placed && frames.ofATestBody());
         // the consumed lets the body still READS free (a graph-tree qualifier's argument keeps its source spelling):
         // the resolver's bindings and the lowering's seeds. A let dissolved everywhere is neither -- bound in the
         // resolver it would rename a lambda parameter of its name, seeded it would spend alias numbers
