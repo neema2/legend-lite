@@ -160,6 +160,7 @@ COMPAT_GUARD_SRCS = [
     # the one-seam goal's guard (AGENTS.md, the user's "yes lets do it", 2026-12-03): hooks and their call sites from the
     # compiled classes, pinned shrink-only, and its bite's planted hook, implementation and caller
     "src/test/java/com/legend/OneSeamLedgerTest.java",
+    "src/test/java/com/legend/OneSeamScoreboardTest.java",
     "src/test/java/com/legend/testplan/PlantedSeamHook.java",
     "src/test/java/com/legend/compat/PlantedSeamHookImpl.java",
     "src/test/java/com/legend/testexec/PlantedSeamCaller.java",
