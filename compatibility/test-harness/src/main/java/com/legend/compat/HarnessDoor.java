@@ -188,26 +188,24 @@ public enum HarnessDoor {
     }
 
     /** {@code query} as legend-engine's own PCT adapter sends a case to the database
-     *  ({@code testAdapterForRelationalExecution}: the expression under {@code ->from(runtime)}, a block of statements
-     *  evaluated under it): each statement's value under {@code runtime}'s execution context, as the type-checker binds a
-     *  written {@code ->from(runtime)} over a runtime element, so the planner places all of it in a store query by its
-     *  shape ({@code planner.Placement}, P10). A {@code let} that holds code is sent as written: its body runs where it is
-     *  applied, inside; a statement already under a {@code from} keeps its own. The one-edition program's L5, 2026-12-03:
-     *  until then an edition of this door's said every program ran in the store. */
+     *  ({@code testAdapterForRelationalExecution}: the case's expression under {@code ->from(runtime)}): its LAST
+     *  statement's value under {@code runtime}'s execution context, as the type-checker binds a written
+     *  {@code ->from(runtime)} over a runtime element, so the planner places it in a store query by its shape
+     *  ({@code planner.Placement}, P10). The statements before it, the case's constants, are left as written: legend-engine
+     *  computes a multi-statement case's constants first, in legend-pure ({@code routing.pure:625-628}), and the planner
+     *  places a {@code let} that reads no store so by its shape (the query rule). A value that holds code is sent as
+     *  written: its body runs where it is applied; one already under a {@code from} keeps its own. The one-edition
+     *  program's L5, 2026-12-03: until then an edition of this door's said every program ran in the store. */
     private static TypedQuery underTheRuntime(TypedQuery query, String runtime) {
         var context = com.legend.compiler.spec.typed.ExecutionContext.NONE.withRuntime(java.util.Optional.of(
                 new com.legend.compiler.spec.typed.TypedPackageableRef(runtime,
                         com.legend.compiler.element.type.ExprType.one(new com.legend.compiler.element.type.Type.ClassType(
                                 com.legend.compiler.element.type.PlatformTypes.PACKAGEABLE_RUNTIME)))));
-        java.util.List<com.legend.compiler.spec.typed.TypedSpec> body = new java.util.ArrayList<>();
-        for (com.legend.compiler.spec.typed.TypedSpec statement : query.body()) {
-            if (statement instanceof com.legend.compiler.spec.typed.TypedLet let) {
-                body.add(new com.legend.compiler.spec.typed.TypedLet(let.name(), underTheRuntime(let.value(), context),
-                        let.info()));
-            } else {
-                body.add(underTheRuntime(statement, context));
-            }
-        }
+        java.util.List<com.legend.compiler.spec.typed.TypedSpec> body = new java.util.ArrayList<>(query.body());
+        com.legend.compiler.spec.typed.TypedSpec last = body.get(body.size() - 1);
+        body.set(body.size() - 1, last instanceof com.legend.compiler.spec.typed.TypedLet let
+                ? new com.legend.compiler.spec.typed.TypedLet(let.name(), underTheRuntime(let.value(), context), let.info())
+                : underTheRuntime(last, context));
         return query.withBody(body);
     }
 

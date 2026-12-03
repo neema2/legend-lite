@@ -121,7 +121,9 @@ class EditionRowsTest {
                     e.getKey().qualified());
             assertTrue(!e.getValue().ofs().isEmpty(), e.getKey().qualified() + ": a row names the databases it settles on");
             for (var of : e.getValue().ofs()) {
-                assertTrue(Pure.COMPILER_OWN_IDS.containsKey(of.databases().qualified()), of.databases().qualified());
+                // one of the compiler's own functions, or the internal desugar a toOne with no check is (trustOne)
+                assertTrue(Pure.COMPILER_OWN_IDS.containsKey(of.databases().qualified())
+                        || Pure.AT_LEGEND_LITE_TRUST_ONE.contains(of.databases()), of.databases().qualified());
             }
             if (e.getValue().pures() != null) {
                 // Pure's own function, where the row names one: a platform function, never one of the compiler's own

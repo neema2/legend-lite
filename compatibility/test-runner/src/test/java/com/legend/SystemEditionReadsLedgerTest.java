@@ -140,7 +140,9 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             Map.entry("testdoor.ExecuteOptions -> testplan.PlanningOptions.withJudges", 1),
             Map.entry("testdoor.ExecuteOptions -> testplan.PlanningOptions.withSqlTextArm", 1),
             Map.entry("testplan.EngineTextGates -> testplan.PlanningOptions.sqlTextArm", 1),
-            Map.entry("compat.HarnessDoor -> database.PlanStyle.PRODUCT", 2),
+            // 2 -> 1 (2026-12-03, the one-edition program's L5, census C16b; a shrink): lite's door names the product's
+            // style once, its harness style no longer a second case style beside it
+            Map.entry("compat.HarnessDoor -> database.PlanStyle.PRODUCT", 1),
             Map.entry("compat.HarnessDoor -> testexec.NoEdgeRun.NONE", 1));
 
     /** The test runner's carriers of a door's choice (the one-edition program's L1, 2026-12-02, the code census's rows

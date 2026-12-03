@@ -568,7 +568,7 @@ class PureMeaningEngineTest {
      *  PlanGenerator and PlanExecutor, the equality probe {@code docs/result-boundary-homework/probes/EqualityProbe
      *  .java.txt}: legend-engine runs such a lambda in its compiled Pure, whose {@code equal} compares an enumeration's
      *  value by identity, {@code CompiledSupport.equal}). The door's answer is legend-engine's (the plan of record's item
-     *  22 (6), the user: "make sure engine is faithful to engine upstream"). Through the casts to Any the door answers
+     *  22 (6), the user: "make sure engine is faithful to engine upstream"). Through the casts to Any, {@code ==} answers
      *  true, lite's recorded gap (docs/SEMANTICS_REGISTER.md, after S143: an enumeration reached through a side typed
      *  Any is carried by its name, until the open "Any keeps its own type" work), held here so its fix moves it. */
     @Test
@@ -578,7 +578,7 @@ class PureMeaningEngineTest {
         lambdas.put("|t::Color.RED == 'RED'", false);
         lambdas.put("|'RED' == t::Color.RED", false);
         lambdas.put("|t::Color.RED->cast(@Any) == 'RED'->cast(@Any)", true);   // the recorded gap: legend-engine false
-        lambdas.put("|[t::Color.RED->cast(@Any), 'GREEN']->contains('RED'->cast(@Any))", true);   // likewise
+        lambdas.put("|[t::Color.RED->cast(@Any), 'GREEN']->contains('RED'->cast(@Any))", false);
         for (var e : lambdas.entrySet()) {
             String lambda = e.getKey();
             // the request names its runtime (legend-engine's execute takes one; the lambda reads no store, so it runs

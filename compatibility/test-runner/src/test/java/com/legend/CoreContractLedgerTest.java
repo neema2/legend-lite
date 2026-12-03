@@ -100,8 +100,13 @@ class CoreContractLedgerTest {
      *  (-1), deleted with the edge's per-kind refusals, which compat.HarnessText overrode.
      *  1,362 -> 1,361 (2026-12-03, the one-edition program's L4, its flags slice; a shrink): Implementation.Position
      *  #SCALAR, no longer read by probe.Shadow -- the flags are settled by the planner into the functions they mean,
-     *  so no implementation is a scalar's under a feature flag (census C16c and C25). */
-    static final int CONTRACT_MEMBERS = 1361;
+     *  so no implementation is a scalar's under a feature flag (census C16c and C25).
+     *  1,361 -> 1,362 (2026-12-03, the one-edition program's L5; a rise moved on the user's word of 2026-12-02,
+     *  "Contract is okay to bump up", item 22 (3) of the plan of record): ExecutionContext#withRuntime and
+     *  TypedPackageableRef#<init> (+2), which compat.HarnessDoor reaches to send a legend-engine PCT case under
+     *  ->from(runtime) as the type-checker binds a written one; PureText#ENGINE_PCT (-1), deleted with the door's PCT
+     *  style (census C16b). */
+    static final int CONTRACT_MEMBERS = 1362;
 
     /** Count 5's public face: the core's test-only units the test runner and compatibility call directly. Measured
      *  2026-11-30, as above: 240 (of 442 test-only units in all: the count 5 research's 769, less the collector's and

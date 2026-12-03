@@ -282,8 +282,11 @@ Every landing step reports these numbers first, before and after. The guard that
 26. **L6 and L5, what they did** (2026-12-03, the same branch). **L6** (census C03): H2's session settings are a list,
    the connection's data -- lite's own `H2.PRODUCT_SETTINGS`, legend-engine's `PureText.ENGINES_H2_SETTINGS` -- and
    `DatabaseSettingsForm` with its two implementations is deleted. **L5** (census C16b): legend-engine's PCT door writes
-   each case as upstream's adapter sends it, its value under `->from(runtime)` (`compat.HarnessDoor.sent`, after the
-   print door takes a final print off), so the case's code is inside a store query by its shape, and the planner's
+   each case as upstream's adapter sends it, its expression under `->from(runtime)` (`compat.HarnessDoor.sent`, after
+   the print door takes a final print off), so the case's code is inside a store query by its shape; its constants, the
+   `let`s before the expression, stay as written and are placed by the query rule, as legend-engine computes a
+   multi-statement case's constants first in legend-pure (`routing.pure:625-628`; a first cut wrapped each `let` too,
+   which nested a store query inside `zip` and lost three of H2's answers on the engine lane). The planner's
    last question of a door's edition about placement, `Edition#programsRunInTheStore`, is deleted with
    `Placement.anyOutside` and the door's PCT edition and style (`EngineEdition.PCT`, `PureText.ENGINE_PCT`: its
    dialects, forms and facets were `ENGINE_TESTS`', so the door plans in `ENGINE_TESTS`). Every program is placed by

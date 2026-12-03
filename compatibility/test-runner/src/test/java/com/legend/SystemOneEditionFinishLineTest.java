@@ -409,7 +409,9 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
             // the tests of the doors: channel A's, and the edge's ties at each edition
             Map.entry("PctPlanRouteAudienceTest.java", 11),   // 6 -> 11 (2026-12-02, the audit of L8, finding 3): its
             // five lookups of a door by its word, which the first pattern did not see
-            Map.entry("UpstreamTiesTest.java", 3),
+            Map.entry("UpstreamTiesTest.java", 4),   // 3 -> 4 (2026-12-03, the one-edition program's L5, census C16b):
+            // legend-engine's PCT door sends its typed case as the harness's door does (HarnessDoor.ENGINE.sent), where
+            // its own style said its programs ran in the store
             // the body router's engine-text programs, run with legend-pure's door's parts for the corpus's harness (L8's
             // C09, 2026-12-02: the SQL-text arm installed by the door, no longer a facet of the harness's style)
             Map.entry("BodyRouterParityTest.java", 1),
