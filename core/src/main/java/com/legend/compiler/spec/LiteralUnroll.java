@@ -382,10 +382,10 @@ final class LiteralUnroll {
                 .filter(a -> accepts(ctx, lit.cls(), a.typeFqn())).findFirst());
     }
 
-    /** A {@code toOne} as its code wrote it ({@link com.legend.builtin.WrittenAs}: legend-engine's with no check too;
+    /** A {@code toOne} as its code wrote it ({@link TypedNativeCall#writtenId}: legend-engine's with no check too;
      *  L4, 2026-12-02). */
     private static boolean isToOne(TypedNativeCall c) {
-        return Pure.AT_MULTIPLICITY_TO_ONE.contains(com.legend.builtin.WrittenAs.id(c.callee().id()));
+        return Pure.AT_MULTIPLICITY_TO_ONE.contains(c.writtenId());
     }
 
     /** Whether {@code c}'s callee is one of the declarations in {@code groups}. */

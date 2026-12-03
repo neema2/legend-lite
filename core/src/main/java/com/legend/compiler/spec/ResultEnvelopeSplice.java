@@ -349,7 +349,7 @@ public final class ResultEnvelopeSplice {
                 }
                 List<TypedSpec> args = new java.util.ArrayList<>(w.args());
                 args.set(0, spliced);
-                return new TypedNativeCall(w.callee(), args, w.info(), w.pos());
+                return w.with(args, w.info(), w.pos());
             }
         }
         // (rewrittenQuery is navigation over the activity ROWS: the router's

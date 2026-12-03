@@ -110,6 +110,51 @@ class EditionRowsTest {
         assertEquals(null, plain.get(0).written());
     }
 
+    @Test
+    @DisplayName("what a call's code wrote is read from the call alone, and survives inlining: a function's body swapped"
+            + " by its edition reads as the function its code wrote, its word arguments dropped")
+    void whatTheCodeWroteSurvivesInlining() {
+        // 2026-12-03, the user: "ideally merges into one way of writing", then "Okay agree with all" -- the catalogue's
+        // table (builtin.WrittenAs) deleted; the call's own record is the one record, kept by every rewrite of the call
+        var ctx = Compiler.compileModel("""
+                function x::sorted(l: Number[*]): Number[*] { $l->sort() }
+                function x::one<T>(l: T[0..1]): T[1] { $l->toOne() }
+                """);
+        String sort = "meta::pure::functions::collection::sort";
+        var pures = Compiler.query(ctx, "|x::sorted([3.0, 3, 1])").inEdition(Edition.PURE);
+        var sorts = callsIn(new com.legend.compiler.spec.UserCallInliner(pures.specs()).inlineBody(pures.body()),
+                Pure.Lite.SORT_KEEPING_TIES);
+        assertEquals(1, sorts.size());
+        assertEquals(sort, sorts.get(0).writtenName());
+        assertEquals(1, sorts.get(0).writtenArgs().size());
+        var engines = Compiler.query(ctx, "|x::one(1)").inEdition(Edition.ENGINE);
+        var ones = callsIn(new com.legend.compiler.spec.UserCallInliner(engines.specs()).inlineBody(engines.body()),
+                Pure.TO_ONE_AS_THE_DATABASE__T_MANY.qualifiedName());
+        assertEquals(1, ones.size());
+        assertEquals(FunctionId.of(Pure.TO_ONE__T_MANY), ones.get(0).writtenId());
+        assertEquals("meta::pure::functions::multiplicity::toOne", ones.get(0).writtenName());
+        // a call no edition swapped reads as itself
+        var lites = Compiler.query(ctx, "|x::sorted([3.0, 3, 1])");
+        var plain = callsIn(new com.legend.compiler.spec.UserCallInliner(lites.specs()).inlineBody(lites.body()), sort);
+        assertEquals(1, plain.size());
+        assertEquals(plain.get(0).callee().id(), plain.get(0).writtenId());
+        assertEquals(plain.get(0).args(), plain.get(0).writtenArgs());
+    }
+
+    private static List<com.legend.compiler.spec.typed.TypedNativeCall> callsIn(
+            List<com.legend.compiler.spec.typed.TypedSpec> body, String fqn) {
+        List<com.legend.compiler.spec.typed.TypedNativeCall> found = new java.util.ArrayList<>();
+        java.util.ArrayDeque<com.legend.compiler.spec.typed.TypedSpec> todo = new java.util.ArrayDeque<>(body);
+        while (!todo.isEmpty()) {
+            var n = todo.pop();
+            if (n instanceof com.legend.compiler.spec.typed.TypedNativeCall c && c.callee().qualifiedName().equals(fqn)) {
+                found.add(c);
+            }
+            n.children().forEach(todo::push);
+        }
+        return found;
+    }
+
     private static List<com.legend.compiler.spec.typed.TypedNativeCall> callsOf(com.legend.TypedQuery q, String fqn) {
         List<com.legend.compiler.spec.typed.TypedNativeCall> found = new java.util.ArrayList<>();
         java.util.ArrayDeque<com.legend.compiler.spec.typed.TypedSpec> todo = new java.util.ArrayDeque<>(q.body());

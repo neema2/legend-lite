@@ -737,8 +737,7 @@ final class TdsDesugars {
             if (!(sorted instanceof com.legend.compiler.spec.typed.TypedNativeCall sc)) {
                 throw new IllegalStateException("collection sort resolved to " + sorted.getClass().getSimpleName());
             }
-            return new com.legend.compiler.spec.typed.TypedNativeCall(sc.callee(), sc.args(),
-                    new ExprType(lub, Multiplicity.Bounded.ZERO_MANY), sc.pos());
+            return sc.with(sc.args(), new ExprType(lub, Multiplicity.Bounded.ZERO_MANY), sc.pos());
         }
         if (!isAt && !isSort && pick instanceof com.legend.compiler.spec.typed.TypedPropertyAccess whole
                 && whole.property().equals(com.legend.compiler.element.type.PlatformTypes.ROWS_MARKER)

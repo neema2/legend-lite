@@ -2997,14 +2997,18 @@ final class ArchitectureTest {
                     + " pinned exceptions only shrink; see the rule javadoc");
 
     /**
-     * <strong>What an edition swapped is provenance, never a decision</strong> (the user, 2026-12-03: "Yes add the
+     * <strong>Whether an edition swapped a call is never a decision</strong> (the user, 2026-12-03: "Yes add the
      * original when we swap function but make sure nothing uses it for any real decision"). Where the type-checker gives
      * a call its edition's own function ({@code Typer.doorsOwn}), the call keeps what its code wrote
-     * ({@code TypedNativeCall.written}) for the reference lane, which compares the overload the code chose with
-     * legend-pure's. No class of the product's or the edge's main code reads it -- not the accessor, not the record's --
-     * so no planner, lowering, door or presenter can tell an edition's function from the code it stands for, which
-     * would be a mode after the type-checker (tenet 6 of the six). The type-checker makes it; only tests and the lane
-     * read it. Run again over the system's jars (GENERIC_ARCHITECTURE_RULES).
+     * ({@code TypedNativeCall.written}). No class of the product's or the edge's main code but the call itself reads the
+     * record -- not the accessor, not the record's -- so no planner, lowering, door or presenter can tell an edition's
+     * function from the code it stands for, which would be a mode after the type-checker (tenet 6 of the six). What the
+     * code wrote is read through the call alone ({@code writtenId}, {@code writtenName}, {@code writtenArgs}), which
+     * answer the same in every edition: since the catalogue's table of it went (2026-12-03, the user: "ideally merges
+     * into one way of writing", then "Okay agree with all"; {@code builtin.WrittenAs}, which read an edition's
+     * function back as a platform function and could not tell which of two overloads was written), the call's record
+     * is the one record of what its code wrote. The type-checker makes it; tests and the reference lane read the
+     * record itself. Run again over the system's jars (GENERIC_ARCHITECTURE_RULES).
      */
     @Test
     void nothingDecidesByWhatAnEditionSwapped() {
@@ -3031,7 +3035,7 @@ final class ArchitectureTest {
                             || (a.getTargetOwner().getFullName()
                                     .equals("com.legend.compiler.spec.typed.TypedNativeCall$Written")
                                     && !a.getName().equals("<init>"))))
-            .as("What an edition swapped is provenance for a measurement: no main class reads"
+            .as("Whether an edition swapped a call is never a decision: no main class but the call reads"
                     + " TypedNativeCall.written");
 
     /**
