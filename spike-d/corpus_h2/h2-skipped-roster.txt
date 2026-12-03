@@ -1,0 +1,7 @@
+meta::external::store::relational::modelJoins::test::testPersonToFirmUsingProject
+meta::pure::executionPlan::tests::twoDBRenameColumns
+meta::relational::tests::advanced::failures::BuildCorrelatedSubQuery
+meta::relational::tests::advanced::failures::failMoveFilterOnTop
+meta::relational::tests::mapping::embedded::advanced::otherwiseTestQualifierPropertyConstantExpression
+meta::relational::tests::tds::tdsJoin::alloy::testSimpleJoin
+meta::relational::tests::tds::tdsJoin::alloy::testSimpleJoinColumns

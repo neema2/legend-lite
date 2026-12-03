@@ -1,0 +1,26 @@
+=== duckdb: counts
+[corpus2] pass=2277 fail=279 skipped=7 of 2613 in 100s
+[corpus2] pass=2277 fail=280 skipped=7 of 2613 in 165s
+--- duckdb-fail-roster.txt
+213a214
+> meta::relational::tests::functions::sqlstring::testToSqlGenerationFirstDayOfWeek
+--- duckdb-skipped-roster.txt
+IDENTICAL
+--- duckdb-unordered-register.txt
+IDENTICAL
+--- failures.tsv (messages)
+213a214
+> meta::relational::tests::functions::sqlstring::testToSqlGenerationFirstDayOfWeek	accepted-divergence WITNESS MISSING ('2014-11-30') — the divergence changed, re-decide :: AssertFailed: SQL not as expected for H2 | expected: select cast(cast(date_trunc('week', "root".tradeDate) as timestamp) as date) as "date" from tradeTable as "root" | actual:   SELECT CAST(date_trunc('iso_week', "t0".tradeDate) AS DATE) AS "date" | FROM tradeTable AS "t0"
+=== h2: counts
+[corpus2] pass=2148 fail=414 skipped=7 of 2613 in 72s
+[corpus2] pass=2148 fail=415 skipped=7 of 2613 in 117s
+--- h2-fail-roster.txt
+306a307
+> meta::relational::tests::functions::sqlstring::testToSqlGenerationFirstDayOfWeek
+--- h2-skipped-roster.txt
+IDENTICAL
+--- h2-unordered-register.txt
+IDENTICAL
+--- failures.tsv (messages)
+306a307
+> meta::relational::tests::functions::sqlstring::testToSqlGenerationFirstDayOfWeek	accepted-divergence WITNESS MISSING ('2014-11-30') — the divergence changed, re-decide :: AssertFailed: SQL not as expected for H2 | expected: select cast(cast(date_trunc('week', "root".tradeDate) as timestamp) as date) as "date" from tradeTable as "root" | actual:   SELECT CAST(date_trunc('iso_week', "t0".tradeDate) AS DATE) AS "date" | FROM tradeTable AS "t0"
