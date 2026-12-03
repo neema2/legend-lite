@@ -47,9 +47,9 @@ class HookLambdasTest {
             Map.entry("com.legend.lowering.Styled", Map.of("com.legend.lowering.DateTimeTexts", 1)),
             // (TestDataPlanner -> Printing: gone 2026-11-17 with K12, a095d0b56 -- Printing is no functional interface now,
             // its product form the class LitePrinting); a routed query's activity, the product's (J5, fb8c299b9e)
-            // an execute's activity SQL, lite's own (J40.PlanStyle, 2026-11-18: PlanAllocations.LITE_ACTIVITY)
-            Map.entry("com.legend.planner.PlanAllocations", Map.of("com.legend.planner.RoutedQueries", 1,
-                    "com.legend.planner.ActivityTexts", 1)));
+            // (an execute's activity SQL, PlanAllocations.LITE_ACTIVITY: gone 2026-12-03 with ActivityTexts, C14 of the
+            // one-edition program -- every door's activity reports lite's own SQL; a shrink)
+            Map.entry("com.legend.planner.PlanAllocations", Map.of("com.legend.planner.RoutedQueries", 1)));
 
     /** "caller#method(params)" -> the class objects named beside its twoForm call, and its number of reaches (calls and
      *  references). Measured 2026-11-17. */
@@ -64,10 +64,8 @@ class HookLambdasTest {
             // kind became the planner's Edition: the statement road asks it what to stamp before a lowering is made)
             Map.entry("com.legend.planner.PlanEnv#edition()", Set.of("com.legend.planner.Edition",
                     "(twoForm reaches 1)")),
-            // an execute's activity SQL (J40.PlanStyle, 2026-11-18: until then PlanStyle.activitySql picked one of two)
-            Map.entry("com.legend.planner.PlanAllocations#activitySql(java.util.List, java.lang.String,"
-                    + " com.legend.compiler.spec.SpecCompiler, com.legend.planner.PlanEnv, boolean)",
-                    Set.of("com.legend.planner.ActivityTexts", "(twoForm reaches 1)")),
+            // (an execute's activity SQL, PlanAllocations#activitySql's two forms: gone 2026-12-03 with ActivityTexts, C14
+            // of the one-edition program -- every door's activity reports lite's own SQL; a shrink)
             // a routed query's activity rows (J5, fb8c299b9e, train 5)
             Map.entry("com.legend.planner.PlanAllocations#registerActivityRows("
                     + "com.legend.compiler.spec.typed.TypedNativeCall, com.legend.compiler.spec.typed.TypedSpec,"

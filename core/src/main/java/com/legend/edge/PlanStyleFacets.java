@@ -57,9 +57,8 @@ public final class PlanStyleFacets {
             // an execute's routing activity (J5 of the edge audit, 2026-11-17): the product records none, the edge
             // legend-engine's AggregationAwareActivity, the routed query's print
             com.legend.planner.RoutedQueries.class,
-            // an execute's activity SQL (J40.PlanStyle, the orchestrator's ruling of 2026-11-18, as RoutedQueries): the
-            // product's lite's own SQL, what runs; the edge's legend-engine's text, its upstream plan facet's
-            com.legend.planner.ActivityTexts.class,
+            // (an execute's activity SQL, ActivityTexts: deleted 2026-12-03, C14 of the one-edition program -- every
+            // door's activity reports lite's own SQL)
             // the lowering's two-form choices (the audit's K5, the orchestrator's ruling of 2026-11-17: the product
             // branched on edge-only flags): a raise (B7's plain set), a view's nesting and a wire cast -- the product
             // writes every check, lowers a view flat and writes the cast; the edge's forms legend-engine's

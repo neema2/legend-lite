@@ -134,7 +134,9 @@ class OneEditionFinishLineTest {
             new Row("C12f whereZones", "com.legend.lowering.WhereZones", Fate.DELETED, false),
             live("C13 the test-data generator's printing", "com.legend.testdatagen.TestDataPlanner$Printing",
                     Fate.PRESENTER),
-            live("C14 an activity's SQL text", "com.legend.planner.ActivityTexts", Fate.PRESENTER),
+            // gone 2026-12-03, L7 (the user: "yes the sql lite ran!"): every door's activity reports lite's own SQL; the
+            // two-form kind and legend-engine's form deleted (S310, DE2 (a), at every door)
+            new Row("C14 an activity's SQL text", "com.legend.planner.ActivityTexts", Fate.DELETED, false),
             live("C15 the routing activity", "com.legend.planner.RoutedQueries", Fate.PRESENTER),
             // anchored on the type (the review of L1): its check, typedIn, may go first (E-9) while the type lives
             live("C16a the planner's edition and its check", "com.legend.planner.Edition", Fate.DELETED),
@@ -207,7 +209,7 @@ class OneEditionFinishLineTest {
                     Fate.DELETED, false));
 
     /** The rows still to leave, over the core's rows: measured 2026-12-02 (L1), 37 of 45. The finish line is 0. */
-    private static final int CORE_TO_GO = 17;   // item 22 (3) of the plan of record, each a deletion: 37 -> 33, L2 (2026-12-02): C44, C37, C12e, C12f; 33 -> 32, L3: C12a; 32 -> 28, L4: C16d, C17, C18, C19; 28 -> 25, L4: C02, C08, C12b; 25 -> 23, L4 (2026-12-03): C16c, C25, the flags settled by the planner; 23 -> 22, L6 (2026-12-03): C03, H2's settings a list, its connection's data; 22 -> 21, L5 (2026-12-03): C16b, legend-engine's PCT door writes the store query; 21 -> 20, L7 (2026-12-03): C38, a door words a model's compile errors; 20 -> 19, L7: C39, a mount words a store's refusal; 19 -> 18, L7: C35's needsAPlan, no test body's run makes legend-engine's answer; 18 -> 17, L7: C34, legend-pure's cell text a receiver at the edge
+    private static final int CORE_TO_GO = 16;   // item 22 (3) of the plan of record, each a deletion: 37 -> 33, L2 (2026-12-02): C44, C37, C12e, C12f; 33 -> 32, L3: C12a; 32 -> 28, L4: C16d, C17, C18, C19; 28 -> 25, L4: C02, C08, C12b; 25 -> 23, L4 (2026-12-03): C16c, C25, the flags settled by the planner; 23 -> 22, L6 (2026-12-03): C03, H2's settings a list, its connection's data; 22 -> 21, L5 (2026-12-03): C16b, legend-engine's PCT door writes the store query; 21 -> 20, L7 (2026-12-03): C38, a door words a model's compile errors; 20 -> 19, L7: C39, a mount words a store's refusal; 19 -> 18, L7: C35's needsAPlan, no test body's run makes legend-engine's answer; 18 -> 17, L7: C34, legend-pure's cell text a receiver at the edge; 17 -> 16, L7 (2026-12-03, the user's "yes the sql lite ran!"): C14, every door's activity reports lite's SQL
 
     /** The rows this measure holds. */
     protected List<Row> rows() {
@@ -253,7 +255,7 @@ class OneEditionFinishLineTest {
             Map.entry("com.legend.lowering.ListTexts", Set.of("com.legend.edge.PureListTexts", "com.legend.lowering.ProductListTexts")),
             Map.entry("com.legend.lowering.LoweringForms", Set.of("com.legend.edge.EdgeLoweringForms", "com.legend.lowering.ProductLoweringForms")),
             // (com.legend.lowering.WhereZones: deleted 2026-12-02, L2, census C12f)
-            Map.entry("com.legend.planner.ActivityTexts", Set.of("com.legend.edge.PureText (lambda, 1)", "com.legend.planner.PlanAllocations (lambda, 1)")),
+            // (com.legend.planner.ActivityTexts: deleted 2026-12-03, L7, census C14)
             // EngineTable and PureTable renamed EngineEdition and PureEdition 2026-12-02 (L4: their tables deleted)
             Map.entry("com.legend.planner.Edition", Set.of("com.legend.edge.EngineEdition", "com.legend.edge.PureEdition", "com.legend.planner.LiteEdition")),
             Map.entry("com.legend.planner.RoutedQueries", Set.of("com.legend.edge.PureText (lambda, 1)", "com.legend.planner.PlanAllocations (lambda, 1)")),

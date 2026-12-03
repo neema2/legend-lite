@@ -943,9 +943,8 @@ class JavaEvalLedgerTest {
                     // (ExecutedValues.java and RefusedExecutedValues.java, a serialized root's string-entry value, a
                     // two-form kind of the plan style, train 17 item 2, 2026-11-18: gone 2026-11-30, part B's B8b; a
                     // shrink)
-                    // an execute's activity SQL, a two-form hook of the plan style (J40.PlanStyle, 2026-11-18): signatures
-                    // only, the product's form lite's own SQL (PlanAllocations), the edge's legend-engine's text
-                    "ActivityTexts.java",
+                    // (ActivityTexts.java, an execute's activity SQL, a two-form hook of the plan style: gone 2026-12-03,
+                    // C14 of the one-edition program -- every door's activity reports lite's own SQL; a shrink)
                     // the product's statement road (the test-is-the-product plan's M2, B11, 2026-10-31): a query's and
                     // a program's statements planned by the test road's front half (inlined with the lets kept, natives
                     // staged, resolved with the lets' bindings, prepared, lowered with the product's configuration and

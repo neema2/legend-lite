@@ -190,8 +190,9 @@ class EditionReadsLedgerTest {
             // program placed by its shape; legend-engine's PCT door writes the store query, ->from(runtime))
             Map.entry("planner.PlanAllocations -> database.PlanStyle.dialect", 1),
             Map.entry("planner.PlanAllocations -> database.PlanStyle.facet", 1),
-            Map.entry("planner.PlanAllocations -> database.PlanStyle.twoForm", 2),
-            Map.entry("planner.PlanAllocations -> planner.ActivityTexts.activitySql", 1),
+            Map.entry("planner.PlanAllocations -> database.PlanStyle.twoForm", 1),   // 2 -> 1 (2026-12-03, C14: ActivityTexts deleted)
+            // (planner.PlanAllocations -> planner.ActivityTexts.activitySql: gone 2026-12-03, L7, census C14 -- every
+            // door's activity reports lite's own SQL)
             Map.entry("planner.PlanAllocations -> planner.RoutedQueries.routingActivity", 1),
             Map.entry("planner.PlanAllocations -> planner.UpstreamPlans.planRows", 1),
             Map.entry("planner.PlanEnv -> database.PlanStyle.dialect", 1),

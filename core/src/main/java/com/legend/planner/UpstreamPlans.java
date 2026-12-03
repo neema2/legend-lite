@@ -38,8 +38,8 @@ import java.util.List;
             @com.legend.base.Nullable String timeZone, @com.legend.base.Nullable String mappingFqn,
             List<String> enumParameterFqns, SpecCompiler specs, PlanEnv env);
 
-    // (activitySql: gone 2026-11-18, J40.PlanStyle -- an execute's activity SQL is the two-form ActivityTexts, the edge's
-    // form legend-engine's text, EnginePlans.activitySql)
+    // (activitySql: gone 2026-11-18, J40.PlanStyle -- an execute's activity SQL was the two-form ActivityTexts, itself
+    // deleted 2026-12-03, C14: every door's activity reports lite's own SQL)
 
     /** legend-engine's setup SQL for a seed's CSV on its test database ({@code setUpDataSqls}): the DDL and the
      *  inserts as its text prints them (Phase 6's A, 2026-11-17: moved off PlanStyle, which names no engine text). */

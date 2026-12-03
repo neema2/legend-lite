@@ -153,11 +153,8 @@ public final class PureText {
                 // (J7/K12 of the edge audit, 2026-11-17: the rest of the form the function's, lite's own)
                 return kind.cast(TestDataRoutes.FUNCTION);
             }
-            if (kind == com.legend.planner.ActivityTexts.class) {
-                // legend-engine's text, as its activity records the SQL it generated: its upstream plan facet's (J40.PlanStyle,
-                // 2026-11-18; until then the planner computed both texts and PlanStyle.activitySql picked this one)
-                return kind.cast((com.legend.planner.ActivityTexts) EnginePlans::activitySql);
-            }
+            // (ActivityTexts, legend-engine's text of an activity's SQL: deleted 2026-12-03, C14 of the one-edition
+            // program -- every door's activity reports lite's own SQL)
             if (kind == com.legend.planner.RoutedQueries.class) {
                 // legend-engine's AggregationAwareActivity, the routed query's print (J5 of the edge audit, 2026-11-17)
                 return kind.cast((com.legend.planner.RoutedQueries) AggAwareActivities::routingActivity);

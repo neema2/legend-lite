@@ -150,9 +150,11 @@ public final class PlanAllocations {
         if (mappingFqn == null) {
             return null;
         }
-        // S310 (RULED by the user 2026-11-14, DE2 (a)): the style picks the activity's SQL; the one rule for an
-        // activity's SQL or none (C5-J item 4 and the C5-J audit's nit, 2026-11-15; merged 2026-11-15, #106 into #104)
-        return activityOrNone(() -> activitySql(List.of(chain), mappingFqn, specs, env, true));
+        // S310 (RULED by the user 2026-11-14, DE2 (a)): the activity reports the SQL that runs, at every door (C14 of the
+        // one-edition program, 2026-12-03, the user: "yes the sql lite ran!"; until then legend-engine's doors reported
+        // legend-engine's H2 text, the edge's form of a two-form hook); the one rule for an activity's SQL or none (C5-J
+        // item 4 and the C5-J audit's nit, 2026-11-15; merged 2026-11-15, #106 into #104)
+        return activityOrNone(() -> activityLiteSql(List.of(chain), mappingFqn, specs, env));
     }
 
     /**
@@ -178,19 +180,8 @@ public final class PlanAllocations {
         }
     }
 
-    /** An execute's activity SQL (S310, RULED by the user 2026-11-14, DE2 (a)): the style's form of
-     *  {@link ActivityTexts} -- the product's lite's own SQL, what runs; the edge's legend-engine's text for its test
-     *  connection's database, {@code recorded} its runtime's post-processors applied (J40.PlanStyle, 2026-11-18: each
-     *  form computes its own text alone). */
-    static String activitySql(List<TypedSpec> chain, @Nullable String mappingFqn, SpecCompiler specs, PlanEnv env,
-            boolean recorded) {
-        return env.style().twoForm(ActivityTexts.class, LITE_ACTIVITY).activitySql(chain, mappingFqn, specs, env,
-                recorded);
-    }
-
-    /** The product's form of {@link ActivityTexts}: lite's own SQL for the chain ({@link #activityLiteSql}). */
-    static final ActivityTexts LITE_ACTIVITY = (chain, mappingFqn, specs, env, recorded) ->
-            activityLiteSql(chain, mappingFqn, specs, env);
+    // (activitySql's two forms, the ActivityTexts hook and its product form LITE_ACTIVITY: deleted 2026-12-03, C14 of the
+    // one-edition program -- every door's activity reports lite's own SQL, activityLiteSql)
 
     /** LITE'S OWN SQL for an execute's chain (S310, RULED by the user 2026-11-14, DE2 (a): the product's activity
      *  record reports what actually runs): the chain inlined, resolved and lowered as a product statement is
