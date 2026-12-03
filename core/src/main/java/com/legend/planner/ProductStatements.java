@@ -188,13 +188,14 @@ public final class ProductStatements {
 
     /** The model's and the mappings' code that a door's audience's own Java runs where {@code body} reaches it, for the
      *  resolver to stamp as it brings it in ({@code resolver.StampedCode}; the edition program's step 2). Read off the
-     *  body: whether it fetches a graph, and whether it reads through a chain of mappings. */
+     *  body: whether it fetches a graph, and whether it reads through a chain of mappings. The query's own filters on a
+     *  class a model-to-model mapping makes are its code, placed with the mapping's ({@link Placement}). */
     private static com.legend.resolver.StampedCode stampedCode(List<TypedSpec> body) {
-        return new com.legend.resolver.StampedCode(true,
-                Placement.transformsOutside(
-                        reads(body, n -> n instanceof com.legend.compiler.spec.typed.TypedGraphFetch),
-                        reads(body, n -> n instanceof com.legend.compiler.spec.typed.TypedFrom f
-                                && !f.context().chainMappings().isEmpty())));
+        boolean fetchesAGraph = reads(body, n -> n instanceof com.legend.compiler.spec.typed.TypedGraphFetch);
+        boolean chained = reads(body, n -> n instanceof com.legend.compiler.spec.typed.TypedFrom f
+                && !f.context().chainMappings().isEmpty());
+        return new com.legend.resolver.StampedCode(true, Placement.transformsOutside(fetchesAGraph, chained),
+                Placement.filtersOutside(fetchesAGraph, chained));
     }
 
     /** {@link #stampedCode} for a JUDGED SIDE of a test body ({@code BodyPlanner.stagedSide}): a side is the test's

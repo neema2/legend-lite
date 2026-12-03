@@ -15,7 +15,11 @@ package com.legend.planner;
  *   <li>a class's constraints a checked graph fetch evaluates: outside (legend-engine checks them in its own Java);</li>
  *   <li>a model-to-model mapping's transforms under a graph fetch, or over a model connection with no chain to a store:
  *       outside ({@code storeContract.pure:89-91}); in a TDS query over a chain whose source is a store, pushed into
- *       the source query ({@code chain.pure:111-116}).</li>
+ *       the source query ({@code chain.pure:111-116});</li>
+ *   <li>a query's own filter on a class a model-to-model mapping makes, under a graph fetch with no chain to a store:
+ *       outside (legend-engine's in-memory root node runs it in its own Java, {@code modelToModel.pure:305-306, 346});
+ *       over a chain, pushed into the source's query (the same lines). The one-edition plan of record's item 34,
+ *       2026-12-03: until then placed inside wherever the statement read a store.</li>
  * </ul>
  * A program legend-engine's own PCT adapter sends to the database whole is written so by its door, under
  * {@code ->from(runtime)}, and has no code outside a store query by its shape (L5 of the one-edition program,
@@ -29,5 +33,10 @@ public final class Placement {
     /** Whether a model-to-model mapping's transforms run outside any store query. */
     static boolean transformsOutside(boolean fetchesAGraph, boolean chained) {
         return fetchesAGraph || !chained;
+    }
+
+    /** Whether a query's own filter on a class a model-to-model mapping makes runs outside any store query. */
+    static boolean filtersOutside(boolean fetchesAGraph, boolean chained) {
+        return fetchesAGraph && !chained;
     }
 }

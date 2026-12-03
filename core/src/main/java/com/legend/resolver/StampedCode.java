@@ -14,10 +14,12 @@ package com.legend.resolver;
  * @param transforms  a model-to-model mapping's transforms (its filters and its properties' expressions, and the code
  *                    of the functions they call), and the qualified properties a graph fetch reads off a class such a
  *                    mapping makes
+ * @param filters     a query's own filters on a class such a mapping makes (the one-edition plan of record's item 34,
+ *                    2026-12-03)
  */
-public record StampedCode(boolean constraints, boolean transforms) {
+public record StampedCode(boolean constraints, boolean transforms, boolean filters) {
 
     /** Nothing placed outside a store query: a road that plans no program's own code (P10, 2026-12-02: every door's
      *  program is placed). */
-    public static final StampedCode NONE = new StampedCode(false, false);
+    public static final StampedCode NONE = new StampedCode(false, false, false);
 }
