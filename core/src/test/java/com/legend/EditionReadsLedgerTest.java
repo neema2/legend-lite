@@ -74,7 +74,8 @@ class EditionReadsLedgerTest {
             // Decimal's arithmetic at every door)
             "com.legend.sql.dialect.SqlDialect.raw",
             // (TypedNativeCall.outsideStore and stampedOutsideStore, C19: deleted 2026-12-02, L4)
-            "com.legend.result.ResultSink.execution", "com.legend.result.ResultSink.planned",
+            // (com.legend.result.ResultSink.execution and .planned, C35: deleted 2026-12-03, L7, the user's "Yes on run
+            // id" -- the run's id a fact of every answer, result.Answer, and no writer handed the plan)
             // (com.legend.result.ResultSink.needsAPlan, C35: deleted 2026-12-03, L7 -- no test body's run makes
             // legend-engine's answer, SystemArchitectureTest.noTestBodyRunMakesLegendEnginesAnswer)
             // (com.legend.parser.EngineQuirks.RELATIONAL_ARITH_MISASSOCIATION, census C44, a constant always true and
@@ -134,7 +135,11 @@ class EditionReadsLedgerTest {
      *  moved): the compiler names lite's edition three times, not four (the overload that took a caller's words of a
      *  compile error is deleted, a door words the errors it is handed), and lite's model check names it at its door
      *  (server.LiteV1Planning, 1: a door names the edition it admits code in); gone, the writers' question whether
-     *  they need a plan (ResultSink.needsAPlan, read by exec's program runner and the edge's witness, 2). */
+     *  they need a plan (ResultSink.needsAPlan, read by exec's program runner and the edge's witness, 2). L7 (2026-12-03,
+     *  census C35, the user's "Yes on run id"; a shrink of 10 sites, 9 kinds): gone, the writers' two hooks
+     *  (ResultSink.execution and .planned, told by the runners and the result library and passed on by the edge): the
+     *  run's id is a fact of every answer ({@code result.Answer}), told once where its writer is made, and no writer is
+     *  handed the plan. */
     private static final Map<String, Integer> CORE_READS = Map.ofEntries(
             // the doors at the core's front: the compiler's entries and the typed query
             Map.entry("Compiler -> compiler.spec.edition.Edition.LITE", 3),
@@ -230,15 +235,10 @@ class EditionReadsLedgerTest {
             // rules the edition's table names (C18, NamedRule: its switch reads an ordinal per arm), the outside-any-store
             // stamp (C19), the writer hooks only the edge's writers use (C35), the harness's raw-SQL hook (C04): 66
             // kinds, 91 call sites
-            Map.entry("edge.EngineAnswers -> result.ResultSink.execution", 2),
-            Map.entry("edge.EngineAnswers -> result.ResultSink.planned", 1),
-            Map.entry("edge.PrintedRelations -> result.ResultSink.execution", 1),
-            Map.entry("edge.PrintedRelations -> result.ResultSink.planned", 1),
-            Map.entry("exec.PlanRunner -> result.ResultSink.execution", 1),
-            Map.entry("exec.ProgramRunner -> result.ResultSink.execution", 1),
-            Map.entry("exec.ProgramRunner -> result.ResultSink.planned", 1),
-            Map.entry("result.Output -> result.ResultSink.execution", 1),
-            Map.entry("result.Output -> result.ResultSink.planned", 1),
+            // (edge.EngineAnswers, edge.PrintedRelations, exec.PlanRunner, exec.ProgramRunner and result.Output ->
+            // result.ResultSink.execution and .planned, 10 call sites: the two hooks deleted 2026-12-03, L7, census C35,
+            // the user's "Yes on run id" -- the run's id a fact of every answer, told once where its writer is made; a
+            // down move)
             Map.entry("setup.CsvSeed -> sql.dialect.SqlDialect.raw", 1),
             // the compiler's classes outside the edition's package (L1's review, M2, 2026-12-02): the typer's own reads
             // (SpecCompiler, Typer and the checkers: the design moves them into compiler.spec.edition) and the inliner's

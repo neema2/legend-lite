@@ -28,7 +28,8 @@ class SystemCodeShapeGuardrailTest extends CodeShapeGuardrailTest {
             // the TDS-objects writer's cursor. BACK (2026-11-30, step 9's S0, the PR #141 audit's finding 9: the
             // guard scans core/src/edge_harness again; slice 1's "GONE DOWN" removed the row when the file left the
             // scan, and a row moves with its file)
-            "ServiceTestRunner.writer", "ServiceTestRunner.execution", "Appeals.deciding", "Appeals.wrote",
+            // (ServiceTestRunner.execution: gone 2026-12-03, census C35 -- the execution is the answer's, result.Answer)
+            "ServiceTestRunner.writer", "Appeals.deciding", "Appeals.wrote",
             "Appeals.wroteAfterHold", "TdsObjectsWriter.columns", "TdsObjectsWriter.toOne", "TdsObjectsWriter.rows",
             // 2026-11-10, the tenets audit (8): the referee's copy of a seed, written when an edge first asks, once
             // (CsvSeed.made until 2026-11-30: the copy moved to the test runner with step 9's S7)

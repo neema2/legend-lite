@@ -102,15 +102,15 @@ public final class TestRunner {
             // (the plan's words against the run hook's, census C1's check: gone with item 3, 2026-11-21 -- one catalog
             // words every assert failure, so a run has no words of its own to match)
             AssertListener listener = appeals.listener();
-            ResultSink early = answer != null && plan.answers() && plan.sendsTheAnswer() ? answer.writerFor(plan.answerShape())
-                    : null;
+            ResultSink early = answer != null && plan.answers() && plan.sendsTheAnswer()
+                    ? answer.writerFor(plan.answerShape(), execution) : null;
             // the graph's system database for a step that names it -- the body's own target when the body is
             // system-routed, else the second, read-only session a statement reading the system store alone runs on
             // (per-statement routing, 2026-11-03) -- found by the plan's target (SystemDatabase: the engine's current
             // one, leased for the run), opened when a step first asks
             try (SystemDatabase.Leases leases = SystemDatabase.leases()) {
                 SystemDatabase.Leases systemSessions = leases;
-                Moved moved = new Moved(plan, edge, answer, early, listener, appeals);
+                Moved moved = new Moved(plan, edge, answer, early, listener, appeals, execution);
                 PlanSessions.Source sessions = PlanSessions.marked(PlanSessions.of(session, systemSessions), origin);
                 try {
                     TestRun.run(plan, Map.of(), sessions, stores, moved::textOrigin, moved, moved, execution);
@@ -127,7 +127,7 @@ public final class TestRunner {
                 appeals.decide(session, systemSessions, sessionsByTarget(session, systemSessions));
                 if (answer != null && plan.answersLastVerdict()) {
                     // a body whose last statement is an assert answers its verdict as host rows, as the walk does
-                    com.legend.testexec.SideShapes.host(moved.lastVerdict(), answer);
+                    com.legend.testexec.SideShapes.host(moved.lastVerdict(), answer, execution);
                 }
             } catch (IOException e) {
                 throw new UncheckedIOException(e);
@@ -155,6 +155,8 @@ public final class TestRunner {
          *  {@code NoEdge.NONE} (lite's rules), which records none. */
         private final com.legend.testexecutionplan.Edge edge;
         private final @Nullable Output answer;
+        /** The run the answer is of: the id the test door minted. */
+        private final java.util.UUID execution;
         /** The caller's sink, asked for before the program ran (a sent answer), or null (none, or a constant's). */
         private final @Nullable ResultSink early;
         /** The database judge's segments, read from the plan (step 5, 2026-11-08), or null under another judge. */
@@ -177,7 +179,7 @@ public final class TestRunner {
 
         Moved(TestPlan planned, com.legend.testexecutionplan.Edge edge,
                 @Nullable Output answer, @Nullable ResultSink early, @Nullable AssertListener listener,
-                EdgeHearing appeals) {
+                EdgeHearing appeals, java.util.UUID execution) {
             if (!edge.records() && !planned.extensionsByStep().isEmpty()) {
                 // records planned for the edge (the compatibility rules' ledger texts, a raise site's words) with no
                 // edge to hand them: the plan was made for another run, refused by name, never run with its records
@@ -191,6 +193,7 @@ public final class TestRunner {
             this.run = new BodyRun(appeals, () -> reader, HostEquality.of(planned.facts().equality()));
             this.edge = edge;
             this.answer = answer;
+            this.execution = execution;
             this.early = early;
             this.listener = listener;
             // each judge's run read from the plan: its judge, and the segments or pairings its verdict groups carry
@@ -443,7 +446,7 @@ public final class TestRunner {
         @Override
         public void columns(List<ExecutionPlan.Column> columns) throws IOException {
             if (answer != null) {
-                ResultSink asked = early != null ? early : answer.writerFor(planned.answerShape());
+                ResultSink asked = early != null ? early : answer.writerFor(planned.answerShape(), execution);
                 ResultSink sink = holdingTheWalksContract(asked, columns);
                 opened = sink;
                 sink.columns(columns);

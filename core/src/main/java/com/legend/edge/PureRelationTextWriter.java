@@ -66,7 +66,8 @@ public final class PureRelationTextWriter implements ResultSink {
     /** A relation's rows answer this receiver, or a value under {@link Form#VALUE}; any other answer is refused by
      *  name before any statement is sent. */
     @Override
-    public void answers(ExecutionPlan.TdsResult.Shape shape) {
+    public void answers(com.legend.result.Answer answer) {
+        ExecutionPlan.TdsResult.Shape shape = answer.shape();
         ExecutionPlan.TdsResult.Shape expected = form == Form.VALUE ? ExecutionPlan.TdsResult.Shape.VALUE
                 : ExecutionPlan.TdsResult.Shape.RELATION;
         if (shape != expected) {

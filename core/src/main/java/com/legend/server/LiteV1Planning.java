@@ -33,6 +33,10 @@ public final class LiteV1Planning {
     /** The media type of {@code query/run}'s Arrow answer. */
     public static final String ARROW = "application/vnd.apache.arrow.stream";
 
+    /** The header {@code query/run} answers the run's id in ({@link #queryRun}): the id the run's door minted, which
+     *  each of its statements binds (register S304). */
+    public static final String EXECUTION_HEADER = "Legend-Execution-Id";
+
     /**
      * How the server runs a query with its run's parameter values: the product's door ({@code
      * Execution.runOnProjectDatabases}, its values-taking overload), handed in by the server's mount line
@@ -130,10 +134,14 @@ public final class LiteV1Planning {
      * {@code json} ({@code {shape, columns, rows}}, {@link Answered}) or {@code arrow} (one Arrow IPC stream of typed
      * columns, {@code result.ArrowWriter}): the caller's ask, never a guess -- required, a request without it refused by
      * name, kind {@code request} (spec §4; the orchestrator's ruling of 2026-11-17: until then it defaulted to json, G7).
+     * Either format answers the run's id beside it, the header {@link #EXECUTION_HEADER}: the id each of the run's
+     * statements binds, so the caller finds the run in the database's own log (the one-edition program's L7, census C35,
+     * the user's ruling of 2026-12-03, "Yes on run id": the id a fact of every answer).
      */
     public static Answer queryRun(String body, Runner runner, Models models) {
         java.io.ByteArrayOutputStream arrow = new java.io.ByteArrayOutputStream();
         boolean[] asArrow = {false};
+        java.util.UUID[] ran = {null};
         Answer answered = LiteV1Api.answer(() -> {
             Json.Obj request = LiteV1Api.read(body, "a query/run request", Set.of("params"),
                     "model", "query", "runtime", "format");
@@ -147,17 +155,24 @@ public final class LiteV1Planning {
             return models.with(LiteV1Api.text(request, "model"), ctx -> {
                 com.legend.TypedQuery typed = com.legend.Compiler.query(ctx, query);
                 Answered rows = new Answered();
-                com.legend.result.ResultSink sink = asArrow[0] ? new ShapedArrow(arrow) : rows;
+                ShapedArrow shaped = asArrow[0] ? new ShapedArrow(arrow) : null;
                 try {
-                    runner.run(typed, runtime, values, new com.legend.result.Output.Rows(sink));
+                    runner.run(typed, runtime, values, new com.legend.result.Output.Rows(shaped != null ? shaped
+                            : rows));
                 } catch (java.io.IOException e) {
                     throw new java.io.UncheckedIOException(e);
                 }
+                ran[0] = java.util.Objects.requireNonNull(shaped != null ? shaped.execution : rows.execution,
+                        "the run told its answer no execution");
                 return asArrow[0] ? "" : rows.json();
             });
         });
-        return answered.status() == 200 && asArrow[0]
-                ? Answer.bytes(200, arrow.toByteArray(), ARROW, Map.of()) : answered;
+        if (answered.status() != 200) {
+            return answered;
+        }
+        Map<String, String> headers = Map.of(EXECUTION_HEADER, ran[0].toString());
+        return asArrow[0] ? Answer.bytes(200, arrow.toByteArray(), ARROW, headers)
+                : new Answer(200, answered.json(), answered.contentType(), null, headers);
     }
 
     /**
@@ -280,6 +295,8 @@ public final class LiteV1Planning {
         /** The stream's metadata, its shape once the run tells it. */
         private final Map<String, String> told = new java.util.LinkedHashMap<>();
         private final com.legend.result.ArrowWriter writer;
+        /** The run the answer is of, once it is told. */
+        private java.util.@com.legend.base.Nullable UUID execution;
 
         ShapedArrow(java.io.OutputStream out) {
             this.writer = new com.legend.result.ArrowWriter(out, columns -> {
@@ -291,8 +308,9 @@ public final class LiteV1Planning {
         }
 
         @Override
-        public void answers(com.legend.executionplan.ExecutionPlan.TdsResult.Shape shape) {
-            told.put("legend.shape", shape.name());
+        public void answers(com.legend.result.Answer answer) {
+            execution = answer.execution();
+            told.put("legend.shape", answer.shape().name());
         }
 
         @Override
@@ -323,10 +341,13 @@ public final class LiteV1Planning {
         private final Map<String, Object> answer = new java.util.LinkedHashMap<>();
         private final List<com.legend.executionplan.ExecutionPlan.Column> columns = new java.util.ArrayList<>();
         private final List<List<Json.Node>> rows = new java.util.ArrayList<>();
+        /** The run the answer is of, once it is told. */
+        private java.util.@com.legend.base.Nullable UUID execution;
 
         @Override
-        public void answers(com.legend.executionplan.ExecutionPlan.TdsResult.Shape shape) {
-            answer.put("shape", shape.name());
+        public void answers(com.legend.result.Answer told) {
+            execution = told.execution();
+            answer.put("shape", told.shape().name());
         }
 
         @Override

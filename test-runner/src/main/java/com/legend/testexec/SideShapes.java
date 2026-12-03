@@ -21,8 +21,9 @@ public final class SideShapes {
 
     /** A side the body driver holds in Java (the doors, door 1, 2026-10-29) written to the caller's sink through a batcher, as a host's rows are: its
      *  columns as plan columns of the side's Pure types (no slot: the writer spells a cell by its carrier's own kind),
-     *  its rows the side's values; a graph side one row per object of its array (the reader's own reading). */
-    static void host(TypedSide side, com.legend.result.Output answer) {
+     *  its rows the side's values; a graph side one row per object of its array (the reader's own reading). The answer
+     *  of the run {@code execution}. */
+    static void host(TypedSide side, com.legend.result.Output answer, java.util.UUID execution) {
         com.legend.executionplan.ExecutionPlan.Multiplicity one = new com.legend.executionplan.ExecutionPlan
                 .Multiplicity(1, 1);
         com.legend.executionplan.ExecutionPlan.TdsResult.Shape shape;
@@ -79,7 +80,7 @@ public final class SideShapes {
             }
         }
         try {
-            com.legend.result.Batcher batcher = new com.legend.result.Batcher(columns, answer.writerFor(shape),
+            com.legend.result.Batcher batcher = new com.legend.result.Batcher(columns, answer.writerFor(shape, execution),
                     com.legend.result.Batcher.DEFAULT_CAPACITY);
             batcher.start();
             for (java.util.List<Object> row : rows) {
@@ -128,17 +129,11 @@ public final class SideShapes {
             this.bound = java.util.Objects.requireNonNull(bound, "the answer's declared bound");
         }
 
-        /** {@inheritDoc} Handed on: the holder decides nothing of the answer's shape. */
-        @Override
-        public void answers(ExecutionPlan.TdsResult.Shape shape) {
-            sink.answers(shape);
-        }
-
-        /** {@inheritDoc} Handed on: the execution the run names is the answer's, whatever holds it on its way (2026-11-12,
+        /** {@inheritDoc} Handed on: the holder decides nothing of the answer -- its shape, its execution (2026-11-12,
          *  B3's check: until then a writer under this holder was told none). */
         @Override
-        public void execution(java.util.UUID id) {
-            sink.execution(id);
+        public void answers(com.legend.result.Answer answer) {
+            sink.answers(answer);
         }
 
         @Override

@@ -17,23 +17,14 @@ import java.util.List;
  */
 public interface ResultSink {
 
-    /** The answer's shape, before its columns: told to a caller's own receiver ({@link Output.Rows}) as data, where
-     *  the caller's factory was handed the plan until 2026-11-09. A writer the result library makes knows it already. */
-    default void answers(com.legend.executionplan.ExecutionPlan.TdsResult.Shape shape) {
-    }
-
-    /** The execution's id, before its columns: one per execution exec runs, the id its statements' stamps bind (C1's
-     *  second half, 2026-11-12: base.RunScope#execution) -- what an activity a writer reports names, as upstream's activity's
-     *  comment names its {@code execID}. A writer that reports none ignores it. */
-    default void execution(java.util.UUID id) {
-    }
-
-    /** The plan's stated answer, as data, before any statement runs (W8 of docs/records/d-plan-2026-11-16.md,
-     *  2026-11-16): a caller's receiver ({@link Output.Rows}) that writes an upstream form reads its statement and
-     *  columns here -- the compatibility edge's legend-engine answers -- and refuses an answer it has no form for before
-     *  anything is sent. Told after {@link #answers} and {@link #execution}; not told where no plan states the answer
-     *  (a test body's last statement). */
-    default void planned(ExecutionPlan plan) {
+    /** What the answer is, before its columns ({@link Answer}): its shape, the run it is the answer of, and what its
+     *  plan states of it. Told once, by the one place a writer is made ({@link Output#writerFor}): to a caller's own
+     *  receiver ({@link Output.Rows}) as data, where the caller's factory was handed the plan until 2026-11-09. A writer
+     *  the result library makes knows the shape already. (The execution's id and the whole plan were two hooks of their
+     *  own until 2026-12-03, {@code execution} and {@code planned}, read by the compatibility edge's writers alone: the
+     *  one-edition program's L7, census C35, the user's "Yes on run id" -- the id a fact of every answer, and no writer
+     *  handed the plan.) */
+    default void answers(Answer answer) {
     }
 
     // (needsAPlan, whether this receiver writes only an answer a plan states, which a test body's run refused before

@@ -1932,8 +1932,8 @@ class SystemArchitectureTest {
      * EXEC MAKES NO VALUE OF ITS OWN (the user's ruling of 2026-11-12, "Do the exec id as part of C"; earlier, no
      * caller-supplied ids): an execution's id is minted by the DOOR that starts the run ({@code Execution}'s methods,
      * the server's routes through them, {@code TestExecution}'s), one per plan run, and passed into exec explicitly
-     * ({@code PlanRunner.stream}, {@code ProgramRunner.run}), which binds it ({@code Sql.stamp}) and names it to the
-     * listener ({@code ResultSink.execution}). No class of exec or of base (the run's scope, {@code RunScope}, which
+     * ({@code PlanRunner.stream}, {@code ProgramRunner.run}), which binds it ({@code Sql.stamp}); the answer's writer
+     * is told it as a fact of the answer ({@code result.Answer}, census C35, 2026-12-03). No class of exec or of base (the run's scope, {@code RunScope}, which
      * minted it until then) calls {@code UUID.randomUUID} or {@code Math.random}, or reaches a {@code Random}
      * ({@code SecureRandom}, {@code ThreadLocalRandom}). {@link #theNoValueRuleBitesAPlantedRandomUuid} shows it bites.
      */

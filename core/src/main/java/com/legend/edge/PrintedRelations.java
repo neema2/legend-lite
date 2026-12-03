@@ -113,8 +113,8 @@ public final class PrintedRelations {
         }
     }
 
-    /** The printer's receiver, passed every call, noting what the run tells it of itself: the plan's answering statement
-     *  and the execution's id. It writes nothing. */
+    /** The printer's receiver, passed every call, noting what it is told of the answer: the execution's id and the
+     *  statement the plan states answers. It writes nothing. */
     private static final class Witnessed implements com.legend.result.ResultSink {
         private final com.legend.result.ResultSink printer;
         private @com.legend.base.Nullable String statement;
@@ -125,22 +125,12 @@ public final class PrintedRelations {
         }
 
         @Override
-        public void answers(com.legend.executionplan.ExecutionPlan.TdsResult.Shape shape) {
-            printer.answers(shape);
-        }
-
-        @Override
-        public void execution(java.util.UUID id) {
-            execution = id;
-            printer.execution(id);
-        }
-
-        @Override
-        public void planned(com.legend.executionplan.ExecutionPlan plan) {
-            if (plan.sendsTheAnswer()) {
-                statement = plan.answerSql().statement();
+        public void answers(com.legend.result.Answer answer) {
+            execution = answer.execution();
+            if (answer.stated() != null) {
+                statement = answer.stated().statement();
             }
-            printer.planned(plan);
+            printer.answers(answer);
         }
 
         @Override

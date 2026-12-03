@@ -29,45 +29,41 @@ public sealed interface Output
     }
 
     // legend-engine's pure/v1 and Arrow answers are the compatibility edge's receivers (edge.EngineAnswers, W8 of
-    // docs/records/d-plan-2026-11-16.md, 2026-11-16), written through Rows: told the plan's stated answer before any
-    // statement runs (ResultSink.planned)
+    // docs/records/d-plan-2026-11-16.md, 2026-11-16), written through Rows: told what the plan states of the answer
+    // before any statement runs (ResultSink.answers, Answer.Stated)
 
     /** The caller's own receiver of the answer, output only ({@link ResultSink#answers}). */
     record Rows(ResultSink sink) implements Output {
     }
 
     /** The writer of {@code plan}'s answer in this format, made before any of the plan's statements runs -- or after,
-     *  from the rows a run collected -- for {@code execution}, the id the run's door minted, which an engine answer's
-     *  activity reports (refused by name where there is none: 2026-11-12, the exec-id item -- until then the run told
-     *  the writer, and one made after the run was told nothing). */
-    default ResultSink writerFor(ExecutionPlan plan, java.util.@com.legend.base.Nullable UUID execution) {
-        ExecutionPlan.TdsResult.Shape shape = plan.answerShape();
+     *  from the rows a run collected -- for {@code execution}, the id the run's door minted: a caller's receiver is told
+     *  the answer ({@link Answer#of}: its shape, the run, what the plan states of it), once, here (the one-edition
+     *  program's L7, census C35, 2026-12-03: until then the run told the receiver the id, and the plan was handed to it
+     *  whole). */
+    default ResultSink writerFor(ExecutionPlan plan, java.util.UUID execution) {
+        Answer answer = Answer.of(plan, execution);
         return switch (this) {
-            case JsonRows j -> new JsonRowsWriter(j.out(), shape);
-            case Csv c -> new CsvWriter(c.out(), shape);
-            case Rows r -> {
-                ResultSink sink = told(r.sink(), shape);
-                if (execution != null) {
-                    sink.execution(execution);
-                }
-                sink.planned(plan);
-                yield sink;
-            }
+            case JsonRows j -> new JsonRowsWriter(j.out(), answer.shape());
+            case Csv c -> new CsvWriter(c.out(), answer.shape());
+            case Rows r -> told(r.sink(), answer);
         };
     }
 
     /** The writer of an answer of {@code shape} that no plan states (a test body's last statement, a host side's
-     *  rows): lite's own formats; the engine's need the plan's statement and columns and are refused by name. */
-    default ResultSink writerFor(ExecutionPlan.TdsResult.Shape shape) {
+     *  rows), for the run {@code execution}: lite's own formats; the engine's need the plan's statement and columns and
+     *  are refused by name. */
+    default ResultSink writerFor(ExecutionPlan.TdsResult.Shape shape, java.util.UUID execution) {
+        Answer answer = Answer.unstated(shape, execution);
         return switch (this) {
             case JsonRows j -> new JsonRowsWriter(j.out(), shape);
             case Csv c -> new CsvWriter(c.out(), shape);
-            case Rows r -> told(r.sink(), shape);
+            case Rows r -> told(r.sink(), answer);
         };
     }
 
-    private static ResultSink told(ResultSink sink, ExecutionPlan.TdsResult.Shape shape) {
-        sink.answers(shape);
+    private static ResultSink told(ResultSink sink, Answer answer) {
+        sink.answers(answer);
         return sink;
     }
 }

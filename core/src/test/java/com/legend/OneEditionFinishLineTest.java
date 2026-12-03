@@ -187,10 +187,13 @@ class OneEditionFinishLineTest {
             new Row("C34 a cell's text in the product writers", "com.legend.result.CellText$Forms", Fate.PRESENTER,
                     false),
             // its three members, each its own anchor (the review of L1: one could outlive another)
-            live("C35 writer hooks only the edge's writers use: execution", "com.legend.result.ResultSink#execution",
-                    Fate.PRESENTER),
-            live("C35 writer hooks only the edge's writers use: planned", "com.legend.result.ResultSink#planned",
-                    Fate.PRESENTER),
+            // gone 2026-12-03, L7 (the user's "Yes on run id", plan of record item 35): the run's id a fact of every
+            // answer (result.Answer, told once where its writer is made, and answered by lite's query/run), and no writer
+            // handed the plan -- legend-engine's answer reads what the plan states of its answer (Answer.Stated)
+            new Row("C35 writer hooks only the edge's writers use: execution", "com.legend.result.ResultSink#execution",
+                    Fate.PRESENTER, false),
+            new Row("C35 writer hooks only the edge's writers use: planned", "com.legend.result.ResultSink#planned",
+                    Fate.PRESENTER, false),
             // gone 2026-12-03, L7: a test body's run is never handed legend-engine's answer, by construction
             // (SystemArchitectureTest.noTestBodyRunMakesLegendEnginesAnswer), so the receiver is asked nothing
             new Row("C35 writer hooks only the edge's writers use: needsAPlan", "com.legend.result.ResultSink#needsAPlan",
@@ -211,7 +214,7 @@ class OneEditionFinishLineTest {
                     Fate.DELETED, false));
 
     /** The rows still to leave, over the core's rows: measured 2026-12-02 (L1), 37 of 45. The finish line is 0. */
-    private static final int CORE_TO_GO = 15;   // item 22 (3) of the plan of record, each a deletion: 37 -> 33, L2 (2026-12-02): C44, C37, C12e, C12f; 33 -> 32, L3: C12a; 32 -> 28, L4: C16d, C17, C18, C19; 28 -> 25, L4: C02, C08, C12b; 25 -> 23, L4 (2026-12-03): C16c, C25, the flags settled by the planner; 23 -> 22, L6 (2026-12-03): C03, H2's settings a list, its connection's data; 22 -> 21, L5 (2026-12-03): C16b, legend-engine's PCT door writes the store query; 21 -> 20, L7 (2026-12-03): C38, a door words a model's compile errors; 20 -> 19, L7: C39, a mount words a store's refusal; 19 -> 18, L7: C35's needsAPlan, no test body's run makes legend-engine's answer; 18 -> 17, L7: C34, legend-pure's cell text a receiver at the edge; 17 -> 16, L7 (2026-12-03, the user's "yes the sql lite ran!"): C14, every door's activity reports lite's SQL; 16 -> 15, L7 (2026-12-03, the user's "7 okay"): C05, the trace comment an edition row
+    private static final int CORE_TO_GO = 13;   // item 22 (3) of the plan of record, each a deletion: 37 -> 33, L2 (2026-12-02): C44, C37, C12e, C12f; 33 -> 32, L3: C12a; 32 -> 28, L4: C16d, C17, C18, C19; 28 -> 25, L4: C02, C08, C12b; 25 -> 23, L4 (2026-12-03): C16c, C25, the flags settled by the planner; 23 -> 22, L6 (2026-12-03): C03, H2's settings a list, its connection's data; 22 -> 21, L5 (2026-12-03): C16b, legend-engine's PCT door writes the store query; 21 -> 20, L7 (2026-12-03): C38, a door words a model's compile errors; 20 -> 19, L7: C39, a mount words a store's refusal; 19 -> 18, L7: C35's needsAPlan, no test body's run makes legend-engine's answer; 18 -> 17, L7: C34, legend-pure's cell text a receiver at the edge; 17 -> 16, L7 (2026-12-03, the user's "yes the sql lite ran!"): C14, every door's activity reports lite's SQL; 16 -> 15, L7 (2026-12-03, the user's "7 okay"): C05, the trace comment an edition row; 15 -> 13, L7 (2026-12-03, the user's "Yes on run id"): C35's execution and planned, the run's id a fact of every answer
 
     /** The rows this measure holds. */
     protected List<Row> rows() {

@@ -2420,8 +2420,8 @@ class BodyRouterParityTest {
         private final StringBuilder seen = new StringBuilder();
 
         @Override
-        public void answers(ExecutionPlan.TdsResult.Shape shape) {
-            seen.append("shape=").append(shape).append(' ');
+        public void answers(com.legend.result.Answer answer) {
+            seen.append("shape=").append(answer.shape()).append(' ');
         }
 
         @Override

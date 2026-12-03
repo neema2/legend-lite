@@ -70,7 +70,8 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             // the audience and its three answers (admitted, edgeRun, options) in place of lite's edition and the
             // product's run (testexec.NoEdgeRun.NONE, 1: gone)
             Map.entry("compat.ServiceTestRunner -> compat.EngineProjectAudience.INSTANCE", 1),
-            Map.entry("compat.ServiceTestRunner -> result.ResultSink.execution", 1),
+            // (compat.ServiceTestRunner -> result.ResultSink.execution, 1: the hook deleted 2026-12-03, L7's C35, the
+            // user's "Yes on run id" -- the run's id a fact of every answer; a shrink)
             Map.entry("compat.ServiceTestRunner -> test.Audience.admitted", 1),
             Map.entry("compat.ServiceTestRunner -> test.Audience.edgeRun", 1),
             Map.entry("compat.ServiceTestRunner -> test.Audience.options", 1),
@@ -91,7 +92,7 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             // (testexec.Equality -> testexec.LiteHostForms.STRICT and -> .equalDates, 1 each: no longer carrier reads
             // 2026-12-03, the one-edition program's L7, census C29b -- the hook type HostForms deleted, LiteHostForms is
             // the host judge's date rule on every route, no hook's implementation; a shrink)
-            Map.entry("testexec.SideShapes -> result.ResultSink.execution", 1),
+            // (testexec.SideShapes -> result.ResultSink.execution, 1: gone with the hook, 2026-12-03, L7's C35; a shrink)
             // (testexec.TestRunner -> result.ResultSink.needsAPlan, 1: gone 2026-12-03, L7's C35 -- the test run's refusal
             // of a receiver that needs a plan, deleted with the question)
             Map.entry("testexec.TestRunner -> testexec.EdgeHearing.afterFailure", 1),

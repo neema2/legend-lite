@@ -24,9 +24,9 @@ public final class PureV1Writer implements ResultSink {
 
     /** A relation's envelope: the TDS builder's JSON (each column's name, Pure type and relational spelling), the SQL
      *  the relational activity carries, and the columns' names in the engine's order, the order each row's values are
-     *  written in. The activity itself names its execution (its comment, {@link #activities}): written when the run
-     *  has said which ({@link ResultSink#execution}; 2026-11-12, C1's second half: until then a random id the run never
-     *  saw). */
+     *  written in. The activity itself names its execution (its comment, {@link #activities}): written for the
+     *  execution the answer is of ({@code result.Answer#execution}; 2026-11-12, C1's second half: until then a random id
+     *  the run never saw). */
     public record Envelope(String builder, String sql, List<String> names) {
         public Envelope {
             java.util.Objects.requireNonNull(sql, "sql");
@@ -328,7 +328,7 @@ public final class PureV1Writer implements ResultSink {
     public static java.util.UUID ran(java.util.@com.legend.base.Nullable UUID execution) {
         if (execution == null) {
             throw new IllegalStateException("the run named no execution before its columns: the activity reports the"
-                    + " execution that ran its SQL (ResultSink.execution)");
+                    + " execution that ran its SQL (result.Answer#execution)");
         }
         return execution;
     }
@@ -340,13 +340,13 @@ public final class PureV1Writer implements ResultSink {
         }, null);
     }
 
-    /** {@inheritDoc} The run names the execution this writer was made for, or another, refused by name: one answer is
-     *  one execution's. A graph fetch's reports none. */
+    /** {@inheritDoc} The answer is of the execution this writer was made for, or of another, refused by name: one answer
+     *  is one execution's. A graph fetch's reports none. */
     @Override
-    public void execution(java.util.UUID id) {
-        if (execution != null && !execution.equals(id)) {
-            throw new IllegalStateException("the run named execution " + id + ", and this answer's writer was made for "
-                    + execution + ": one answer is one execution's");
+    public void answers(com.legend.result.Answer answer) {
+        if (execution != null && !execution.equals(answer.execution())) {
+            throw new IllegalStateException("the answer is execution " + answer.execution() + "'s, and this answer's "
+                    + "writer was made for " + execution + ": one answer is one execution's");
         }
     }
 

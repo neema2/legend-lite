@@ -205,9 +205,9 @@ public final class Lean {
         /** Told the answer's shape before its columns (an {@code Output.Rows} receiver, 2026-11-09: a factory the run
          *  called until then): lite's JSON rows for it. */
         @Override
-        public void answers(ExecutionPlan.TdsResult.Shape shape) {
-            this.shape = shape;
-            writer = new JsonRowsWriter(out, shape);
+        public void answers(com.legend.result.Answer answer) {
+            this.shape = answer.shape();
+            writer = new JsonRowsWriter(out, answer.shape());
         }
 
         /** The answer read back, once the body has answered; null for a body whose last statement answered nothing. */

@@ -24,8 +24,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * AN EXECUTION'S TRACE (C1's second half, the user's ruling of 2026-11-10, "Agree with all"; built 2026-11-12 by the C
  * checkpoint's code audit, SHOULD-FIX 4): each execution has one id, as upstream's {@code ExecutionState} has its
- * {@code execID}; it is the id the run names to its listener before its columns, the id its statements' stamps bind,
- * and the id the answer's activity reports. The id is its DOOR's (the user's ruling of 2026-11-12, "Do the exec id as
+ * {@code execID}; it is a fact of the answer, told its writer before its columns ({@code result.Answer}, the
+ * one-edition program's L7, census C35, 2026-12-03: until then the run told its listener the id, a hook of its own), the
+ * id its statements' stamps bind, and the id the answer's activity reports. The id is its DOOR's (the user's ruling of 2026-11-12, "Do the exec id as
  * part of C"): minted where the run starts ({@code Execution}, {@code TestExecution}) and passed into exec, which makes
  * none; here the test is the door, and passes the id it chooses.
  */
@@ -40,13 +41,13 @@ class ExecutionTraceTest {
         return ExecutionPlan.reading(List.of(), PlanRunnerTest.cell(sql));
     }
 
-    /** What a sink was told, in order: the execution's id, then "columns", each cell, then "end". */
+    /** What a sink was told, in order: the answer's execution's id, then "columns", each cell, then "end". */
     private static final class Told implements ResultSink {
         final List<Object> told = new ArrayList<>();
 
         @Override
-        public void execution(UUID id) {
-            told.add(id);
+        public void answers(com.legend.result.Answer answer) {
+            told.add(answer.execution());
         }
 
         @Override
@@ -70,14 +71,21 @@ class ExecutionTraceTest {
     private static final UUID ONE = UUID.fromString("00000000-0000-4000-8000-000000000001");
     private static final UUID TWO = UUID.fromString("00000000-0000-4000-8000-000000000002");
 
+    /** The answer's writer, made as a door makes it, for the run {@code execution}, then the plan run into it. */
+    private static void run(ResultSink receiver, UUID execution) throws IOException {
+        ExecutionPlan plan = stampReader();
+        PlanRunner.stream(plan, Map.of(), PlanSessions.shared(),
+                new com.legend.result.Output.Rows(receiver).writerFor(plan, execution), execution);
+    }
+
     @Test
-    void anExecutionNamesItsDoorsIdToItsListenerFirst_andItsStampBindsThatId() throws IOException {
+    void anAnswerNamesItsDoorsIdFirst_andItsStampBindsThatId() throws IOException {
         Told first = new Told();
-        PlanRunner.stream(stampReader(), Map.of(), PlanSessions.shared(), first, ONE);
+        run(first, ONE);
         assertEquals(List.of(ONE, "columns", ONE.toString(), "end"), first.told,
                 "the door's id, before the columns, and the statement's stamp bound to it (the id itself: legend-engine's comment is the edge's, D1.4)");
         Told second = new Told();
-        PlanRunner.stream(stampReader(), Map.of(), PlanSessions.shared(), second, TWO);
+        run(second, TWO);
         assertEquals(List.of(TWO, "columns", TWO.toString(), "end"), second.told,
                 "another execution, the id its door passed");
     }
@@ -120,9 +128,9 @@ class ExecutionTraceTest {
         // the writer, the id it is told recorded on the way
         ResultSink recording = new ResultSink() {
             @Override
-            public void execution(UUID id) {
-                told[0] = id;
-                writer.execution(id);
+            public void answers(com.legend.result.Answer answer) {
+                told[0] = answer.execution();
+                writer.answers(answer);
             }
 
             @Override
@@ -140,7 +148,7 @@ class ExecutionTraceTest {
                 writer.end();
             }
         };
-        PlanRunner.stream(stampReader(), Map.of(), PlanSessions.shared(), recording, ONE);
+        run(recording, ONE);
         assertTrue(out.toString().contains("\"comment\":\"-- \\\"executionTraceID\\\" : \\\"" + told[0] + "\\\"\""),
                 "the activity's comment names the run's execution: " + out);
     }
@@ -154,18 +162,20 @@ class ExecutionTraceTest {
         assertTrue(refused.getMessage().contains("the run named no execution"), refused.getMessage());
         ExecutionPlan relation = ExecutionPlan.reading(List.of(), new ExecutionPlan.TdsResult(
                 ExecutionPlan.TdsResult.Shape.RELATION, List.of(), stampReader().answerSql()));
-        IllegalStateException arrow = assertThrows(IllegalStateException.class, () -> new com.legend.result.Output.Rows(
+        // an answer is a run's: told for none, refused by name where the writer is made (result.Answer)
+        NullPointerException arrow = assertThrows(NullPointerException.class, () -> new com.legend.result.Output.Rows(
                 com.legend.edge.EngineAnswers.arrow(new java.io.ByteArrayOutputStream(), null)).writerFor(relation, null));
-        assertTrue(arrow.getMessage().contains("the run named no execution"), arrow.getMessage());
+        assertTrue(arrow.getMessage().contains("every answer is one run's"), arrow.getMessage());
     }
 
-    /** One answer is one execution's: a writer made for one, told another by the run, refuses by name. */
+    /** One answer is one execution's: a writer made for one, told an answer of another, refuses by name. */
     @Test
     void aWriterToldAnotherExecutionRefusesByName() {
         PureV1Writer writer = PureV1Writer.relation(new StringWriter(), columns -> new PureV1Writer.Envelope(
                 "{}", "SELECT 1", List.of("n")), ONE);
-        writer.execution(ONE);
-        IllegalStateException refused = assertThrows(IllegalStateException.class, () -> writer.execution(TWO));
+        writer.answers(com.legend.result.Answer.unstated(ExecutionPlan.TdsResult.Shape.RELATION, ONE));
+        IllegalStateException refused = assertThrows(IllegalStateException.class, () -> writer.answers(
+                com.legend.result.Answer.unstated(ExecutionPlan.TdsResult.Shape.RELATION, TWO)));
         assertTrue(refused.getMessage().contains("one answer is one execution's"), refused.getMessage());
     }
 

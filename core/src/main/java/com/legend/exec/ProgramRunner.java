@@ -159,15 +159,15 @@ public final class ProgramRunner {
             throws IOException {
         // the runtime wall (the deep audit, 2026-11-05): while the program runs, nothing on this thread plans
         try (var run = com.legend.base.RunScope.enter(execution)) {
-            // the execution's id, its door's, to the run's listener before anything else (a writer's activity reports it)
-            sink.execution(com.legend.base.RunScope.execution());
+            // (the execution's id told to the sink here: gone 2026-12-03, census C35 -- a fact of the answer, told where its
+            // writer is made, result.Output#writerFor)
             programRun(program, values, sessions, stores, callbacks, sink, com.legend.result.Batcher.DEFAULT_CAPACITY);
         }
     }
 
     /** A product plan's {@code sequence} (its declared {@code parameters}): a program of its nodes, in order, with no
      *  callback; its one answer streamed to {@code sink} in batches of up to {@code capacity} rows once its changes have
-     *  committed. Run inside the plan's run ({@link PlanRunner#stream}), which minted its execution and told the sink. */
+     *  committed. Run inside the plan's run ({@link PlanRunner#stream}), which entered its execution's scope. */
     static void sequence(List<ExecutionPlan.Parameter> parameters, ExecutionPlan.Sequence sequence,
             Map<String, ?> values, PlanSessions.Source sessions, ResultSink sink, int capacity) throws IOException {
         List<Step> steps = new ArrayList<>(sequence.steps().size());
@@ -183,18 +183,8 @@ public final class ProgramRunner {
     /** A product caller's sink, as a program's: what the steps did is the test runner's to hear, none of a product's. */
     private record Through(ResultSink sink) implements ProgramSink {
         @Override
-        public void answers(ExecutionPlan.TdsResult.Shape shape) {
-            sink.answers(shape);
-        }
-
-        @Override
-        public void execution(java.util.UUID id) {
-            sink.execution(id);
-        }
-
-        @Override
-        public void planned(ExecutionPlan plan) {
-            sink.planned(plan);
+        public void answers(com.legend.result.Answer answer) {
+            sink.answers(answer);
         }
 
         @Override

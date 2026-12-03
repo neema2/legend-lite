@@ -418,9 +418,14 @@ class CodeShapeGuardrailTest {
             // 2026-11-16 (phase D's Phase 2, raises as SITES: the same field, now the statement's numbered raise
             // sites rather than its kinds; no new entry)
             "AnsiSqlRenderer.raiseSites",
-            // 2026-11-16 (W8 of docs/records/d-plan-2026-11-16.md): the edge's engine receiver's execution and writer,
-            // told by the run before any column (ResultSink.execution, planned) and read after; one answer each
-            "EngineAnswers.execution", "EngineAnswers.writer",
+            // 2026-11-16 (W8 of docs/records/d-plan-2026-11-16.md): the edge's engine receiver's writer, made when it is
+            // told the answer before any column (ResultSink.answers) and read after; one answer each
+            // (EngineAnswers.execution: gone 2026-12-03, census C35 -- the execution is the answer's, result.Answer)
+            "EngineAnswers.writer",
+            // 2026-12-03 (the one-edition program's L7, census C35, the user's "Yes on run id"): lite's query/run
+            // receivers' run, told with the answer before any column and read once the run is over, to answer it as
+            // the route's header (LiteV1Planning.EXECUTION_HEADER); one answer each, as the columns are
+            "LiteV1Planning.execution",
             // 2026-10-17 (docs/MONGODB_PLAN_2026_10_16.md §5.1): the MongoDb pipeline writer's stage counter -- Stages
             // IS the frame object, one per pipeline level, scoped to one render() as the renderer's cursor is: it
             // puts the comma before every stage but the first

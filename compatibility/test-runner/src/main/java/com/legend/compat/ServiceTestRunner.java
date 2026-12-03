@@ -519,7 +519,6 @@ public final class ServiceTestRunner implements AutoCloseable {
         private final java.io.Writer out;
         private final String format;
         private com.legend.result.@com.legend.base.Nullable ResultSink writer;
-        private java.util.@com.legend.base.Nullable UUID execution;
 
         ServiceAnswer(java.io.Writer out, @com.legend.base.Nullable String format) {
             this.out = out;
@@ -527,7 +526,8 @@ public final class ServiceTestRunner implements AutoCloseable {
         }
 
         @Override
-        public void answers(com.legend.executionplan.ExecutionPlan.TdsResult.Shape shape) {
+        public void answers(com.legend.result.Answer answer) {
+            com.legend.executionplan.ExecutionPlan.TdsResult.Shape shape = answer.shape();
             if (shape == com.legend.executionplan.ExecutionPlan.TdsResult.Shape.OBJECTS) {
                 writer = PureV1Writer.objects(out);
                 return;
@@ -537,12 +537,6 @@ public final class ServiceTestRunner implements AutoCloseable {
                 throw new Skip("serialization format " + format + " of a tabular result is not rendered by this runner");
             }
             writer = new com.legend.compat.TdsObjectsWriter(out, shape);
-        }
-
-        @Override
-        public void execution(java.util.UUID id) {
-            // told before its shape: handed on to the writer the shape makes
-            execution = id;
         }
 
         private com.legend.result.ResultSink writer() {
@@ -556,9 +550,6 @@ public final class ServiceTestRunner implements AutoCloseable {
         @Override
         public void columns(java.util.List<com.legend.executionplan.ExecutionPlan.Column> columns)
                 throws java.io.IOException {
-            if (execution != null) {
-                writer().execution(execution);
-            }
             writer().columns(columns);
         }
 
