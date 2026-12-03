@@ -65,6 +65,11 @@ Files: `corpus_<lane>/` (measured rosters, `failures.tsv`, `summary.txt`), `comp
 
 ## The known risk: the referee on the body's own H2 session, mid-run
 
+**CORRECTED by the follow-up (`FOLLOWUP.md`, D3):** the session route is never taken -- `TestBackends.of(session)`
+(`H2Backend`) is never `RefereeBackend.instance()` (`EngineH2Referee`) -- so the H2 lane's goldens replayed on the
+referee's mirror, not on the body's session. What follows was written from the code path without checking that branch;
+the referee's only contact with the run's session mid-run is a metadata read (`getDatabaseProductName`).
+
 Observed: on the H2 lane the 46 replays ran on the body's own session in the middle of the run (`verifyOnSession`:
 one read-only `executeQuery(golden)` through the harness's raw JDBC on `TestSessions.connectionOf(session)`), with no
 verdict moved but the messaged one, the referee's outcomes identical, `referee-faults` none, and no wall refusal.
