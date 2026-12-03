@@ -173,34 +173,21 @@ public final class Presenter {
      * cell, passes as it is. (A List's, a Pair's and a Map's legend-pure text went with the forms: the writer writes a
      * collection as an Arrow list, struct or map, never as Pure's text, so they were never reached.) The pure/v1 Arrow
      * route's and the host's (W4's audit, 2026-11-16, DoD-2: an edge answer does not move with the product's S312).
+     * In front of the Arrow writer alone, which reads neither the execution nor the plan nor the answer's shape (its
+     * metadata is made from the columns): those it is not told, as it was not when the edge handed it forms.
      */
-    public static com.legend.result.ResultSink legendPureCells(com.legend.result.ResultSink writer) {
+    public static com.legend.result.ResultSink legendPureCells(com.legend.result.ArrowWriter writer) {
         return new LegendPureCells(writer);
     }
 
     /** {@link #legendPureCells}' receiver. */
     private static final class LegendPureCells implements com.legend.result.ResultSink {
-        private final com.legend.result.ResultSink writer;
+        private final com.legend.result.ArrowWriter writer;
         private List<ExecutionPlan.Column> columns = List.of();
         private boolean respells;
 
-        LegendPureCells(com.legend.result.ResultSink writer) {
+        LegendPureCells(com.legend.result.ArrowWriter writer) {
             this.writer = writer;
-        }
-
-        @Override
-        public void answers(ExecutionPlan.TdsResult.Shape shape) {
-            writer.answers(shape);
-        }
-
-        @Override
-        public void execution(java.util.UUID id) {
-            writer.execution(id);
-        }
-
-        @Override
-        public void planned(ExecutionPlan plan) {
-            writer.planned(plan);
         }
 
         @Override

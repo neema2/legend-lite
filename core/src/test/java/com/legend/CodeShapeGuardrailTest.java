@@ -202,6 +202,10 @@ class CodeShapeGuardrailTest {
             // legend-pure's text of a relation, a run's receiver (stage B's B2, B2b S1, 2026-11-24): the columns as
             // announced and whether the result has ended -- the same one-answer cursor shape, scoped to one run
             "PureRelationTextWriter.columns", "PureRelationTextWriter.ended",
+            // 2026-12-03 (the one-edition program's L7, census C34): legend-pure's cell text, a receiver in front of the
+            // Arrow writer (edge.Presenter's LegendPureCells): the columns as announced and whether any holds text --
+            // the same sink protocol's state, scoped to one result's stream, as the writers' columns are
+            "Presenter.columns", "Presenter.respells",
             // 2026-11-30 (the edition program's step 8, part B, items 8 and 9 / BURNDOWN B11; the user's direction of
             // 2026-11-30, "make it do something sane and cheap in lite and record the difference"): pure/v1 execute's
             // value answers, two run receivers of the same one-answer cursor shape, one instance per run -- a folded

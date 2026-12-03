@@ -83,7 +83,7 @@ public final class StoreWords {
     /** The kinds legend-engine answers in its error envelope ({@code {"code":-1,"message",...,"status":"error"}}): a
      *  store not configured, a path it does not serve, an exception's 500; every other refusal is {@code {"message"}}
      *  alone. */
-    private static final java.util.Set<SavedQueries.Refusal.Kind> ENVELOPED = java.util.EnumSet.of(
+    private static final java.util.Set<SavedQueries.Refusal.Kind> ENVELOPED = java.util.Set.of(
             SavedQueries.Refusal.Kind.STORE_NOT_CONFIGURED, SavedQueries.Refusal.Kind.NO_SUCH_ROUTE,
             SavedQueries.Refusal.Kind.MALFORMED, SavedQueries.Refusal.Kind.FIELD_UNREAD,
             SavedQueries.Refusal.Kind.UNREADABLE);

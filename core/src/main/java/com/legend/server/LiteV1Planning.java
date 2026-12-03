@@ -49,7 +49,8 @@ public final class LiteV1Planning {
     // ---- the operations, each a product function every binding calls ------------------------------------------------
 
     /** {@code model/check}: {@code {errors: [{kind, message, where?}]}}, every error the model has, empty when it
-     *  compiles ({@code Compiler.compileErrors}: the first element error alone, else every body's). */
+     *  compiles ({@code Compiler.compileFailures} in lite's edition: the first element error alone, else every body's,
+     *  each worded as lite's refusal record). */
     public static String modelCheck(String model) {
         List<Json.Node> errors = com.legend.Compiler.compileFailures(model, com.legend.compiler.spec.edition.Edition.LITE)
                 .stream().map(e -> Json.parse(LiteV1Api.refusal(e).json())).toList();

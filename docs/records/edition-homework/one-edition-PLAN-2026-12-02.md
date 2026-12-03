@@ -316,7 +316,16 @@ Every landing step reports these numbers first, before and after. The guard that
    dates the writer writes as text, by the writer's own rule (`ArrowWriter.kind`), so the bytes are the same; the
    legend-pure text of a List, a Pair and a Map that went with the forms was never reached (the writer writes a
    collection as an Arrow list, struct or map). The finish line: the core's rows to go 21 -> 17 (C38, C39, C35's
-   `needsAPlan`, C34), the system's 22 -> 17 (and C29b). **Waiting on the user:** C12c (may `serialize`, read through
+   `needsAPlan`, C34), the system's 22 -> 17 (and C29b). The pins the slices moved, each a shrink or a door pinned by
+   its kind: the core's contract with the test runner 1,362 -> 1,360 (`ResultSink#needsAPlan`, `Output.Rows#sink`); lite's
+   `model/check` route (`server.LiteV1Planning`) a door naming lite's edition, and `Compiler.compileFailures` no longer
+   edge-only; the legend-pure receiver takes the Arrow writer alone, which reads neither the execution nor the plan, so
+   it forwards neither and the edition-reads ledger does not move. **C14 measured** (the spike, branch
+   `claude/one-edition-c14spike-z7trsb`, `687526423`: every door reports the SQL lite ran): on DuckDB three corpus
+   verdicts move, two fail -> pass (`testSubAggregationMultiLevelJoinString`, `testBase64H2`: the legend-engine text
+   could not be written for them, lite's rows hold) and one pass -> fail (`testQualifierFunctionConsistencyWithDataTypeProperty`:
+   a `replace` on the reported SQL looks for legend-engine's quoted H2 alias, which lite's DuckDB text does not write);
+   on H2 none. **Waiting on the user:** C12c (may `serialize`, read through
    `execute(...).values`, join the print rule's strip list -- the spike moved no answer), and with it C12d, which
    re-encodes the reference at the same print sites; C35's `execution` and `planned` ((a) fold into the data
    `answers` carries, recommended, or (b) keep as writer data); and slices 4 to 6's batch (C07a, C07b, C13, C14, C15,

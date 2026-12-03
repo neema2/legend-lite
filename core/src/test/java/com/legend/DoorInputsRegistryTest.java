@@ -69,8 +69,11 @@ class DoorInputsRegistryTest {
             // edition rows' providers, each naming the edition its rows are for (EngineEditionRows, PureEditionRows: L3,
             // 2026-12-02, the type-checker's choices read from the rows the edge provides); edge.EngineTable and
             // PureTable renamed EngineEdition and PureEdition 2026-12-02 (the one-edition program's L4: the doors' tables
-            // deleted, what is left of each the door's planner edition; a rename)
-            "com.legend.compiler.spec.edition.Edition", Set.of("com.legend.Compiler", "com.legend.TypedQuery", "com.legend.compiler.spec.SpecCompiler", "com.legend.compiler.spec.Typer", "com.legend.edge.EngineComparisons", "com.legend.edge.EngineEdition", "com.legend.edge.EngineEditionRows", "com.legend.edge.ModelInput", "com.legend.edge.PureComparisons", "com.legend.edge.PureEdition", "com.legend.edge.PureEditionRows", "com.legend.planner.Edition", "com.legend.planner.LiteEdition"),
+            // deleted, what is left of each the door's planner edition; a rename); lite's model/check route
+            // (server.LiteV1Planning) names lite's edition 2026-12-03 (the one-edition program's L7, census C38: the
+            // compiler returns a model's errors typed, in the edition the door names, and each door words them -- a door
+            // naming its code's edition, the kind E-2 pinned)
+            "com.legend.compiler.spec.edition.Edition", Set.of("com.legend.Compiler", "com.legend.TypedQuery", "com.legend.compiler.spec.SpecCompiler", "com.legend.compiler.spec.Typer", "com.legend.edge.EngineComparisons", "com.legend.edge.EngineEdition", "com.legend.edge.EngineEditionRows", "com.legend.edge.ModelInput", "com.legend.edge.PureComparisons", "com.legend.edge.PureEdition", "com.legend.edge.PureEditionRows", "com.legend.planner.Edition", "com.legend.planner.LiteEdition", "com.legend.server.LiteV1Planning"),
             // the doors that read text: the compiler's entries, the platform's own sources (the prelude, the catalog,
             // the system metamodel: legend-pure's grammar), the model and query doors, and the editor's
             "com.legend.parser.GrammarLevel", Set.of("com.legend.Compiler", "com.legend.builtin.Prelude", "com.legend.builtin.Pure", "com.legend.builtin.SystemMetamodel", "com.legend.door.ModelFromText", "com.legend.door.Parse", "com.legend.ide.DocumentParse", "com.legend.ide.ModelOrchestrator"));

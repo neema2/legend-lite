@@ -14,7 +14,7 @@ import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
-import java.util.function.UnaryOperator;
+import java.util.function.Function;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -41,7 +41,7 @@ class PureDatesArrowTest {
     private static final ExecutionPlan.Column TEXT = new ExecutionPlan.Column("text", "String",
             new ExecutionPlan.Multiplicity(0, 1), null, null, null);
 
-    private static String arrow(UnaryOperator<ResultSink> front) throws Exception {
+    private static String arrow(Function<ArrowWriter, ResultSink> front) throws Exception {
         List<ExecutionPlan.Column> columns = List.of(WRITTEN, INSTANT, NESTED, LIST, TEXT);
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         ResultSink w = front.apply(new ArrowWriter(out, cs -> Map.of()));

@@ -63,7 +63,8 @@ class ValueTextCensusTest {
             Map.entry("test-runner/src/main/java/com/legend/testplan/TestKinds.java", 1),
             Map.entry("test-runner/src/main/java/com/legend/testexec/AssertRuns.java", 1),
             Map.entry("test-runner/src/main/java/com/legend/testexec/HostJudgments.java", 1),
-            Map.entry("test-runner/src/main/java/com/legend/testexec/LiteHostForms.java", 1),
+            // (testexec/LiteHostForms.java, 1 -> 0, 2026-12-03, the one-edition program's L7, C29b: its caught error's
+            // words, the one site, went to the hearing, EdgeHearing#caught; a shrink)
             Map.entry("test-runner/src/main/java/com/legend/testexec/RootLoops.java", 1),
             Map.entry("test-runner/src/main/java/com/legend/testexecutionplan/TestPlanJson.java", 1),
             // 2026-11-30 (step 9's S9): a body's facts left the planner for the test planner, into this census's scope

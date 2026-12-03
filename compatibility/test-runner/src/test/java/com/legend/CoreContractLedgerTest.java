@@ -105,8 +105,12 @@ class CoreContractLedgerTest {
      *  "Contract is okay to bump up", item 22 (3) of the plan of record): ExecutionContext#withRuntime and
      *  TypedPackageableRef#<init> (+2), which compat.HarnessDoor reaches to send a legend-engine PCT case under
      *  ->from(runtime) as the type-checker binds a written one; PureText#ENGINE_PCT (-1), deleted with the door's PCT
-     *  style (census C16b). */
-    static final int CONTRACT_MEMBERS = 1362;
+     *  style (census C16b).
+     *  1,362 -> 1,360 (2026-12-03, the one-edition program's L7, census C35's needsAPlan; a shrink): ResultSink
+     *  #needsAPlan and Output$Rows#sink (-2), which the test runner read to refuse a receiver that writes only a planned
+     *  answer -- deleted, no test body's run makes legend-engine's answer
+     *  (SystemArchitectureTest.noTestBodyRunMakesLegendEnginesAnswer). */
+    static final int CONTRACT_MEMBERS = 1360;
 
     /** Count 5's public face: the core's test-only units the test runner and compatibility call directly. Measured
      *  2026-11-30, as above: 240 (of 442 test-only units in all: the count 5 research's 769, less the collector's and
