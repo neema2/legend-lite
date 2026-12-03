@@ -312,10 +312,24 @@ the typed tree's round trip (the new node needs a dummy rule); the planner's ent
 (`NativeDispatch#stage`, `Routine#value`). And a blind spot it found: `SystemArchitectureTest.aDoorsPartsAreInstalledByTheDoorsAlone`
 matches by the old name, so after the rename it no longer sees who installs the step.
 
-**Not answered yet, asked as a follow-up.** Its rosters equal the baseline's, so batch A's one corpus regression
-(`testAdjustDateTranslationInMappingAndQuery`, a `toSQLString` over `$db` inside a map over a written list) still
-fails on it. Which road that body takes, whether the step is handed the map unrolled, and what makes it pass without
-the H2 default: asked of its session.
+**The follow-up: batch A's one corpus "regression" is a false pass exposed** (its session, probed with one corpus
+test and temporary prints; branch head `e61c429`). The body of `testAdjustDateTranslationInMappingAndQuery` is
+`$toAssertDbTypes->map({db | let s1 = toSQLString(.., $db, ..); let s2 = ...; assert($s1 == $s2)})`: a quantified
+assert. Its road is a side (`HostAsserts.planAssert` -> `AssertVerdicts.planQuantified` -> `BodyPlanner.stagedSide` ->
+the step), and the test planner takes the VECTOR form on purpose: the database judges the predicate once an element,
+so `$db` is a row variable with no value at planning. The step is handed `[DB2]->map(db | equalAsWritten(toSQLString(..,
+$db, ..), toSQLString(.., $db, ..)))`, the map not unrolled; nothing unrolls it on any road, so moving the step cannot
+bind `$db`.
+- **Before batch A the test passed for the wrong reason:** `toSqlString` read a database it could not read as H2, so
+  both texts were H2's and equal -- for a list that says DB2.
+- **The fix is in the vector form's rule, not in where the step sits:** a quantified assert whose lambda holds a call
+  whose value the core does not compute (`StepAfterInlining.noValueOfTheCores`) is unrolled, not judged as a vector.
+  Probed: `$db` is then bound, the step is handed `equalAsWritten(toSQLString(.., DB2, ..), ...)`, and the test fails
+  BY NAME, "SQL dialect for database type 'DB2' is not implemented yet".
+- **So the honest answer is a refusal by name, and the test joins DuckDB's fail roster** (it is on H2's already).
+  legend-engine has a DB2 writer and passes it; lite has none and refuses the database by name (the compatibility
+  program's A2). A moved answer, owed to the user with that reason; the build includes the vector rule's fix so the
+  message is the DB2 refusal and not "not statically readable".
 
 **For the real build** (its list): decide first whether the host judge's fold may see the step's answers (that decides
 three roads or two); memoize a handle's rows by scope without reading planner state, or accept recomputing; delete
