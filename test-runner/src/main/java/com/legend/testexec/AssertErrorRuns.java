@@ -26,7 +26,7 @@ final class AssertErrorRuns {
             // f IS an assert (2026-11-04): its failure is the error assertError matches, as upstream's assertError
             // catches an assert's failure as any error; the inner assert judged over its sides as any assert, by the
             // same rules -- a side that raises is that error too
-            String message = null;
+            RuntimeException caught = null;
             try {
                 // the inner assert's sides were read with the step's, its caller's message among them: no reader
                 if (com.legend.testexec.HostJudgments.judge(a.inner().judgment(), sides, null, run) == null) {
@@ -40,16 +40,16 @@ final class AssertErrorRuns {
                 if (!com.legend.testexecutionplan.Failures.atItsTurn(e)) {
                     throw e;
                 }
-                message = run.caughtMessage(e);
+                caught = e;
             }
-            return judged(a.expected(), a.line(), a.column(), message, null, run);
+            return judged(a.expected(), a.line(), a.column(), caught, null, run);
         }
         if (a.caught() != null) {
             // the error f raised while it was planned, as the plan's data, rebuilt and worded at the verdict's turn by
             // the run's words as a caught error is, from its record (stage B's B1, 2026-11-20: until then the plan's
             // style worded it at planning); no position (planning sends no statement, so no raise carries one)
             RuntimeException planned = com.legend.testexecutionplan.Failures.raised(a.caught());
-            return judged(a.expected(), a.line(), a.column(), run.caughtMessage(planned), null, run);
+            return judged(a.expected(), a.line(), a.column(), planned, null, run);
         }
         RuntimeException raised = null;
         try {
@@ -64,14 +64,18 @@ final class AssertErrorRuns {
             }
             raised = e;
         }
-        return judged(a.expected(), a.line(), a.column(), raised == null ? null : run.caughtMessage(raised),
+        return judged(a.expected(), a.line(), a.column(), raised,
                 raised instanceof com.legend.error.DataError ? raised.getCause() : null, run);
     }
 
 
+    /** {@code caught} (null: none was raised) judged against the expected message, line and column: its words the
+     *  run's hearing's, asked HERE alone (the one-seam spike C, 2026-12-03: until then at each of the three catches
+     *  above, through the run record's {@code caughtMessage}, and for the database judge's binding). */
     private static TypedSide judged(String expected, @com.legend.base.Nullable Long expectedLine,
-            @com.legend.base.Nullable Long expectedColumn, @com.legend.base.Nullable String caughtMessage,
+            @com.legend.base.Nullable Long expectedColumn, @com.legend.base.Nullable RuntimeException caught,
             @com.legend.base.Nullable Throwable caughtCause, BodyRun run) {
+        String caughtMessage = caught == null ? null : run.hearing().caught(caught);
         // B7 (RaisedErrors): messages arrive ALREADY clean -- the Executor funnel unwraps the transport envelope from
         // platform-raised text (provenance-sentinel scoped); a native error keeps its class and envelope, and a mismatch
         // against pure's expectation is then an HONEST failure, never a strip coincidence. The raise emission threads

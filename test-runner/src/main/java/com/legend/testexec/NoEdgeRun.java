@@ -53,26 +53,7 @@ public final class NoEdgeRun implements EdgeRun {
         }
 
         @Override
-        public String printedText(com.legend.testexecutionplan.Extension print,
-                List<com.legend.executionplan.ExecutionPlan.Column> columns, List<List<Object>> rows) {
-            throw new NotImplementedException("a side printed at the compatibility edge " + WHY);
-        }
-
-        @Override
-        public List<String> printedLines(com.legend.testexecutionplan.Extension print,
-                List<com.legend.executionplan.ExecutionPlan.Column> columns, List<List<Object>> rows) {
-            throw new NotImplementedException("a side printed at the compatibility edge " + WHY);
-        }
-
-        @Override
-        public long printedInteger(com.legend.testexecutionplan.Extension print,
-                List<com.legend.executionplan.ExecutionPlan.Column> columns, List<List<Object>> rows) {
-            throw new NotImplementedException("a side printed at the compatibility edge " + WHY);
-        }
-
-        @Override
-        public boolean printedBoolean(com.legend.testexecutionplan.Extension print,
-                List<com.legend.executionplan.ExecutionPlan.Column> columns, List<List<Object>> rows) {
+        public Rows printed(TestPlan.Side.Printed side, Rows operand) {
             throw new NotImplementedException("a side printed at the compatibility edge " + WHY);
         }
 

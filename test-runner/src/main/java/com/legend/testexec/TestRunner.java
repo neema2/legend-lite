@@ -169,10 +169,6 @@ public final class TestRunner {
         private final BodyRun run;
         /** The caller's sink holding the walk's contract, once the answer's columns arrive. */
         private @Nullable ResultSink opened;
-        @Override
-        public String raisedMessage(TestPlan.Verdict verdict, RuntimeException error) {
-            return run.caughtMessage(error);
-        }
 
         /** The last assert's verdict, once judged: a body ending on an assert answers it. */
         private @Nullable TypedSide lastVerdict;
@@ -381,41 +377,11 @@ public final class TestRunner {
             return com.legend.testexec.HostSideShapes.shapedBase(p.assertion().name(), p.shapes(), read);
         }
 
-        /** {@code side}'s answer, one column named {@code value} of the type it answers, printed by the run's edge from
-         *  {@code operand}'s typed rows; a print of one value whose operand holds none leaves the side empty where one
-         *  value is declared, and the shaping and the judge answer it as they answer any (a refusal by its record, or
-         *  an assert that does not hold). */
+        /** {@code side}'s answer, printed by the run's edge from {@code operand}'s typed rows: the run hands the rows
+         *  and takes the side's value rows back, ONE call (the one-seam spike C, 2026-12-03); which value the side
+         *  answers, and a print of one value whose operand holds none, are the edge's to read from the plan's side. */
         private Rows printed(TestPlan.Side.Printed side, Rows operand) {
-            boolean lines = side.answers() == TestPlan.Side.Printed.Answers.LINES;
-            String type = switch (side.answers()) {
-                case TEXT, LINES -> "String";
-                case INTEGER -> "Integer";
-                case BOOLEAN -> "Boolean";
-            };
-            List<com.legend.executionplan.ExecutionPlan.Column> value = List.of(
-                    new com.legend.executionplan.ExecutionPlan.Column("value", type,
-                            new com.legend.executionplan.ExecutionPlan.Multiplicity(lines ? 0 : 1,
-                                    lines ? null : Integer.valueOf(1)), null, null, null));
-            List<List<Object>> fetched = operand.rows();
-            if (side.oneValue() && (fetched.isEmpty() || fetched.get(0).get(0) == null)) {
-                return new Rows(value, List.of());
-            }
-            List<com.legend.executionplan.ExecutionPlan.Column> columns = operand.columns();
-            List<List<Object>> cells = new java.util.ArrayList<>();
-            switch (side.answers()) {
-                case TEXT -> cells.add(java.util.Collections.singletonList(
-                        run.hearing().printedText(side.print(), columns, fetched)));
-                case LINES -> {
-                    for (String line : run.hearing().printedLines(side.print(), columns, fetched)) {
-                        cells.add(java.util.Collections.singletonList(line));
-                    }
-                }
-                case INTEGER -> cells.add(java.util.Collections.singletonList(
-                        run.hearing().printedInteger(side.print(), columns, fetched)));
-                case BOOLEAN -> cells.add(java.util.Collections.singletonList(
-                        run.hearing().printedBoolean(side.print(), columns, fetched)));
-            }
-            return new Rows(value, cells);
+            return run.hearing().printed(side, operand);
         }
 
         private void judged(TestPlan.Host p, java.util.function.Supplier<List<TypedSide>> sides,

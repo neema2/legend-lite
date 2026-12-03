@@ -55,11 +55,9 @@ class HookRulingTest {
                     // to them as "the one new member on the ruled hook testexec/EdgeHearing (printed)": "A9 okay makes
                     // sense at least make it all strongly typed both ways in and out, yeah?" The print is the edge's typed
                     // record since 2026-11-30 (a text note until then; the user: "Have to fix this properly in A").
-                    // The product refuses each
-                    () -> productHearing().printedText(anyPrint(), List.of(), List.of()),
-                    () -> productHearing().printedLines(anyPrint(), List.of(), List.of()),
-                    () -> productHearing().printedInteger(anyPrint(), List.of(), List.of()),
-                    () -> productHearing().printedBoolean(anyPrint(), List.of(), List.of()))),
+                    // The product refuses each. NARROWS the hook (the one-seam spike C, 2026-12-03, not landed): the
+                    // four members are one, the side handed whole and its value rows returned; the product refuses it
+                    () -> productHearing().printed(null, new com.legend.testexec.Rows(List.of(), List.of())))),
                     // (rowAppealed, the database judge's row appeal: the member deleted with its path, NARROWS A HOOK
                     // THE USER RULED -- A4 of the compatibility program, stage A ratified by the user 2026-11-19; moved
                     // down by the user's ruling of 2026-11-19 ~20:45 ("Approved to move guards down"))
@@ -963,11 +961,5 @@ class HookRulingTest {
             throw new java.io.UncheckedIOException(e);
         }
         return new ClassFileImporter().importJars(jars.toArray(new java.util.jar.JarFile[0]));
-    }
-
-    /** A print record for the product's hearing to refuse: it reads none, so none is given (a type of the test's own
-     *  that implemented the plan's extension would be a type a plan could hold, PlanTypesAreDataTest). */
-    private static com.legend.testexecutionplan.@com.legend.base.Nullable Extension anyPrint() {
-        return null;
     }
 }

@@ -55,21 +55,13 @@ public interface EdgeHearing {
     // and out (the user, 2026-11-29, of this hook: "okay makes sense at least make it all strongly typed both ways in
     // and out"). The edge prints; it compares nothing. The product's hearing refuses each by name.
 
-    /** The side's text. */
-    String printedText(com.legend.testexecutionplan.Extension print,
-            List<com.legend.executionplan.ExecutionPlan.Column> columns, List<List<Object>> rows);
-
-    /** The side's text as its lines, or the pieces a final {@code split} cuts it into. */
-    List<String> printedLines(com.legend.testexecutionplan.Extension print,
-            List<com.legend.executionplan.ExecutionPlan.Column> columns, List<List<Object>> rows);
-
-    /** The Integer the string functions after the print answer over the side's text (a length, an index). */
-    long printedInteger(com.legend.testexecutionplan.Extension print,
-            List<com.legend.executionplan.ExecutionPlan.Column> columns, List<List<Object>> rows);
-
-    /** The Boolean the string functions after the print answer over the side's text. */
-    boolean printedBoolean(com.legend.testexecutionplan.Extension print,
-            List<com.legend.executionplan.ExecutionPlan.Column> columns, List<List<Object>> rows);
+    /** The side's answer, printed by the edge from {@code operand}'s typed rows by the side's own record of the print
+     *  ({@code side.print()}): the side's value rows -- one column named {@code value}, of the type the plan states
+     *  the side answers ({@code side.answers()}: the text, its lines, the Integer or the Boolean the string functions
+     *  after the print answer), the edge's to read. ONE member (the one-seam spike C, 2026-12-03: until then four, one
+     *  per answer, each called at its own arm of a switch the run made on the plan's {@code Answers}); the run reads
+     *  neither the answer nor the print, and hands the rows and takes the value back once. */
+    Rows printed(TestPlan.Side.Printed side, Rows operand);
 
     /** The message an assertError matches a caught {@code error} by (K10 of the edge audit, the orchestrator's ruling
      *  (A) of 2026-11-17): lite's runs, the error's own message; the edge's, legend-pure's words of it (a raise of a
