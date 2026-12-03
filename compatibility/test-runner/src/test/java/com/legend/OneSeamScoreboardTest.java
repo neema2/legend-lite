@@ -316,8 +316,8 @@ class OneSeamScoreboardTest {
         report.append("flags (a hook's \"what am I\" methods): ").append(flags.size()).append('\n');
         report.append("function values the edge hands the core or the test runner: ").append(doors.size())
                 .append(" signatures, ").append(doorCalls).append(" calls from the edge\n\n");
-        report.append(String.format("%-58s %8s %8s %8s %6s%n", "hook type", "at place", "OUTSIDE", "ways in", "refs"));
-        table.forEach((hook, n) -> report.append(String.format("%-58s %8d %8d %8d %6d   %s%n",
+        report.append(String.format(java.util.Locale.ROOT, "%-58s %8s %8s %8s %6s%n", "hook type", "at place", "OUTSIDE", "ways in", "refs"));
+        table.forEach((hook, n) -> report.append(String.format(java.util.Locale.ROOT, "%-58s %8d %8d %8d %6d   %s%n",
                 hook.replace("com.legend.", ""), n[0], n[1], n[2], n[3],
                 PLACES.containsKey(hook) ? PLACES.get(hook).place().toString() : "-")));
         report.append("\nFLAGS\n");
