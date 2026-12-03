@@ -285,8 +285,10 @@
 > 3. *Test:* can the format be said in one line without "as Java prints it"? Then SQL. Otherwise the edge.
 >
 > Applied 2026-11-29: `format`'s zero padding, `%r` and `toRepresentation`'s quotes, `%` and `D` are formats the
-> function defines and stay in SQL (`edge/EdgePureOnlyTexts`; an instance's `toString` stays there too, legend-pure's
-> own name for an instance, compatibility only); each row's text in test code (`$r.values->makeString(',')`, a cell's
+> function defines and stay in SQL (`lowering/PureTexts`, the functions legend-pure's and legend-engine's editions
+> call and lite's edition refuses where it is typed, since the one-edition program's L4, 2026-12-03, amended under the
+> plan of record's item 22 (4): `edge/EdgePureOnlyTexts` until then; an instance's `toString` stays there too,
+> legend-pure's own name for an instance, compatibility only); each row's text in test code (`$r.values->makeString(',')`, a cell's
 > `toString()` joined to literals) is a value's own spelling, the edge's (`edge/PureRelationText.rowTexts`). Measured:
 > `docs/records/edition-homework/step8/print-census-2026-11-29.md`.
 >

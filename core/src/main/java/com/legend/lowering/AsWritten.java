@@ -95,6 +95,13 @@ final class AsWritten {
                 Pure.AT_LEGEND_LITE_MIN_OF_TWO_AS_THE_DATABASE)) {
             rules.put(f, AsWritten::extremeOfTwoInTheDatabasesType);
         }
+        // L4's flags (2026-12-03): legend-engine's equality inside a store query as its LEGACY_SQL_NULL_UNSAFE_EQUALS
+        // flag writes it, the database's plain '=' where its own equality writes the null-safe one; the planner
+        // settles a flagged statement's in-place equality into it (compiler.spec.edition.OfTheDatabase), so no flag
+        // reaches the lowering
+        for (FunctionId f : Pure.AT_LEGEND_LITE_EQUAL_OF_THE_DATABASE) {
+            rules.put(f, (n, args) -> EqNot.verbatim(true, equal(n, args)));
+        }
     }
 
     /** A door's equality ({@code equalAsWritten}, {@code equalAsWrittenInPlace}, {@code eqAsWritten}), WHOLE: a

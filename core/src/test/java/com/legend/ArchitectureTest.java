@@ -1125,7 +1125,8 @@ final class ArchitectureTest {
             // ruling (7) -- one forms source, the plan style's; legend-engine's shape the edge's Styled,
             // EdgeLoweringForms.engineSql, read through the Styled entries below, and the planner's fact the
             // Lowerer's own withExistsJoinable)
-            "lowering.Lowerer#withFeatures(java.util.Set)", "com.legend.edge.EnginePlans",
+            // (Lowerer#withFeatures: GONE 2026-12-03, L4 of the one-edition program, census C25 -- no flag reaches the
+            // lowering, the planner settles each into the functions it makes, OfTheDatabase)
             "lowering.Lowerer#withOptions(java.util.Set)", "com.legend.edge.EnginePlans",
             // its caller edge.EnginePlans -> edge.EngineParams (2026-11-18, the audit's J31: legend-engine's template
             // parameters are the edge's own table, which kinds each slot; one entry, moved); kindOf -> valueTypeOf
@@ -2402,7 +2403,8 @@ final class ArchitectureTest {
             // outside-any-store mark deleted, legend-engine's and legend-pure's meanings functions the type-checker
             // writes; a shrink)
             "com.legend.planner.Placement programsRunInTheStore",
-            "com.legend.planner.ProductStatements writtenFlagsRead",
+            // (ProductStatements' writtenFlagsRead: gone 2026-12-03, L4, census C16c -- every door reads the flags a
+            // query carries, settled by the planner; a shrink)
             // + 2026-11-28, step 6B's slice 7 (the user's ruling that day, "Slice 2 yes refuse"): the comparison
             // setting of the door whose style a query is planned in, read to REFUSE a query typed under another's
             // (PlanEnv.refuseAnothersEdition); nothing is chosen by it. Renamed 2026-12-01 (the one-edition program's

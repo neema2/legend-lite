@@ -492,7 +492,8 @@ class EngineTablePlacementTest {
         named.put(PLANTED, "substring/3 at 1:");
         named.put(cut("substring(2)"), "substring/2 at 1:");
         named.put(cut("substr(1, 3)"), "substr/3 at 1:");
-        named.put(cut("substring(1, 3)") + CORRECTED, "substring(corrected)/3 at 1:");
+        // under legend-engine's corrected flag its substring is its substr (L4, 2026-12-03: the planner settles the flag)
+        named.put(cut("substring(1, 3)") + CORRECTED, "substr/3 at 1:");
         named.put("|" + TABLE + "->extend(~b: r|$r.NAME->toOne()->indexOf('o'))->from(t::RT)", "indexOf/2 at 1:");
         named.put("|" + TABLE + "->limit(1)->extend(~o: r|[]->cast(@Integer)->toOne())->from(t::RT)", "toOne(empty)");
         for (Map.Entry<String, String> e : named.entrySet()) {

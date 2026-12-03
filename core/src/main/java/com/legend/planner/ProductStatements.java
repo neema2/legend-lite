@@ -133,13 +133,13 @@ public final class ProductStatements {
         PlanEnv made = runtimeRenames.isEmpty() ? env(ctx, runtime, features, rows, style).withOptions(query.options())
                 : env(ctx, runtime, features, rows, style).withTableReplace(runtimeRenames).withOptions(query.options());
         made.refuseAnothersEdition(specs);
-        // the door's edition (the edition program's step 2): what it stamps, and which of the flags the statements
-        // themselves carry it reads (withFeatureFlags, legend-engine's second carrier). legend-engine's door reads the
-        // one its table has a row for; lite's own never read any, and do not. Read here as written, because the
-        // resolver reads through the call and the lowering never sees it on the prepared body
+        // the flags the statements themselves carry (withFeatureFlags, legend-engine's second carrier), read here as
+        // written, because the resolver reads through the call: the resolver settles them into the functions they
+        // make of legend-engine's calls (OfTheDatabase), and lite's and legend-pure's code holds none of those, so
+        // they are the identity there, as in Pure (L4 of the one-edition program, 2026-12-03: until then the door's
+        // edition named the flags it read, census C16c)
         Edition edition = made.edition();
-        PlanEnv env = edition.writtenFlagsRead().isEmpty() ? made
-                : made.withFeatures(withWrittenFlags(features, statements, edition.writtenFlagsRead()));
+        PlanEnv env = made.withFeatures(Feature.answered(withWrittenFlags(features, statements)));
         List<TypedSpec> lets = statements.subList(0, statements.size() - 1);
         // P10 (2026-12-02): where code runs, for every program (Placement); a test body's statement is its own code
         // around its frames, a product program's and a query's are placed by the query rule (the program's kind,
@@ -220,12 +220,10 @@ public final class ProductStatements {
         return false;
     }
 
-    /** {@code features} with those of {@code read} that {@code statements} carry as written ({@code withFeatureFlags}
-     *  calls). */
-    private static Set<Feature> withWrittenFlags(Set<Feature> features, List<TypedSpec> statements, Set<Feature> read) {
+    /** {@code features} with those {@code statements} carry as written ({@code withFeatureFlags} calls). */
+    private static Set<Feature> withWrittenFlags(Set<Feature> features, List<TypedSpec> statements) {
         Set<Feature> written = java.util.EnumSet.noneOf(Feature.class);
         written.addAll(com.legend.compiler.spec.typed.ExecutionContext.treeFeatures(statements));
-        written.retainAll(read);
         if (features.containsAll(written)) {
             return features;
         }
@@ -451,8 +449,8 @@ public final class ProductStatements {
             boolean streaming, List<SqlExpr.PlanParam> slots,
             ObjectSites sites) {
         // the environment's time zone and relation-text facet (PlanEnv.configure, B17 2026-11-17)
-        Lowerer made = env.configure(configured(query, streaming, slots, BodyPlanner.featuresOf(env, body),
-                sites)).withOptions(env.options()).withFloatLiteralKind(env::floatLiteralKind);
+        Lowerer made = env.configure(configured(query, streaming, slots, sites)).withOptions(env.options())
+                .withFloatLiteralKind(env::floatLiteralKind);
         // a comparison of two whole sides is answered by the planner's statement for it, wherever it stands
         // (RootComparison.over): each side lowered as the statement it is, by a lowerer made as this one. Handed
         // with no condition: the lowering asks for it where the product's own rule lowers the comparison
@@ -470,12 +468,12 @@ public final class ProductStatements {
      * TypedQuery.lowerer, a public root door): the model's object layouts (every object its identity and its class,
      * docs/OBJECT_IDENTITY_2026_10_20.md §3.1; D91: equal() over keyed instances is the key relation on every lane, the
      * plan's too), the streaming graph
-     * root if asked, the query's feature flags, each slot a value the statement binds, its objects' sites named by
+     * root if asked, each slot a value the statement binds, its objects' sites named by
      * {@code sites} (the program's one minter, shared by every statement of a program: the test-is-the-product plan's
      * B9, 2026-10-31). Package-private: built here and in PlanMaker alone, as it was built, in the same order.
      */
     static Lowerer configured(TypedQuery query, boolean streaming, List<SqlExpr.PlanParam> slots,
-            Set<Feature> features, ObjectSites sites) {
+            ObjectSites sites) {
         ModelContext ctx = query.context();
         Lowerer planLw = new Lowerer(t -> com.legend.compiler.element.ClassLayouts.objectLayoutOf(ctx, t),
                 f -> ctx.findClass(f).isPresent(), ctx.implementations())
@@ -483,9 +481,6 @@ public final class ProductStatements {
                 .withObjectIdentity(sites::idOf);
         if (streaming) {
             planLw = planLw.withStreamingGraphRoot();
-        }
-        if (!features.isEmpty()) {
-            planLw = planLw.withFeatures(features);
         }
         for (SqlExpr.PlanParam slot : slots) {
             planLw.bindPlanParam(slot);

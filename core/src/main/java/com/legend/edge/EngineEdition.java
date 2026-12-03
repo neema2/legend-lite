@@ -4,9 +4,7 @@
 package com.legend.edge;
 
 import com.legend.planner.Edition;
-import com.legend.platform.Feature;
 
-import java.util.Set;
 
 /**
  * LEGEND-ENGINE'S EDITION, AS ITS DOORS HAND IT TO THE PLANNER ({@link Edition}): the facts of the door's input, and no
@@ -39,15 +37,6 @@ final class EngineEdition implements Edition {
     @Override
     public boolean programsRunInTheStore() {
         return inTheStore;
-    }
-
-    /** legend-engine's plan generation finds a query's {@code withFeatureFlags} calls and adds their flags to its
-     *  context ({@code executionPlan_generation.pure}). The one its functions read is the corrected substring's
-     *  ({@code OfTheDatabase}); the door reads no other (legend-engine's other flags written in a query are not
-     *  honoured here). */
-    @Override
-    public Set<Feature> writtenFlagsRead() {
-        return Set.of(Feature.CORRECT_SQL_SUBSTRING_INDEXING);
     }
 
     @Override

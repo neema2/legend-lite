@@ -212,25 +212,15 @@ public final class Lowerer {
     // distinct keys where the plan style's forms chose -- legend-engine's shape, the edge audit's J19: deleted 2026-12-02,
     // the one-edition program's L2, census C12e, the user's word on register S367, "Exists - yes": every door writes the
     // correlated EXISTS as lowered, and a dialect that cannot correlate one decomposes it at render, ClickHouse)
-    /** The query's execution feature flags (FeatureRules): builder-style like
-     *  the style; LEGACY_SQL_NULL_UNSAFE_EQUALS selects the verbatim equality
-     *  form (plain {@code =}) at the four scalar sites. */
-    private java.util.Set<com.legend.platform.Feature> features = java.util.Set.of();
-    private boolean legacyNullUnsafeEquals;
+    // (features, the query's execution feature flags, which selected a scalar rule and the verbatim equality: deleted
+    // 2026-12-03, L4 of the one-edition program, census C16c and C25: the planner settles a flag into the functions it
+    // makes of legend-engine's calls, compiler.spec.edition.OfTheDatabase, and no flag reaches the lowering)
 
     /** Lite's own planning options (PlanOption): DETERMINISTIC_AS_OF keeps one right row per as-of match. */
     private boolean deterministicAsOf;
 
     public Lowerer withOptions(java.util.Set<com.legend.platform.PlanOption> options) {
         this.deterministicAsOf = options.contains(com.legend.platform.PlanOption.DETERMINISTIC_AS_OF);
-        return this;
-    }
-
-    public Lowerer withFeatures(java.util.Set<com.legend.platform.Feature> features) {
-        FeatureRules.requireConsumed(features);
-        this.features = features.isEmpty() ? java.util.Set.of() : java.util.EnumSet.copyOf(features);
-        this.legacyNullUnsafeEquals = features.contains(
-                com.legend.platform.Feature.LEGACY_SQL_NULL_UNSAFE_EQUALS);
         return this;
     }
 
@@ -423,8 +413,8 @@ public final class Lowerer {
      * Here, because every position passes here: a window's column and a reducer's input never pass {@link #scalar}.
      */
     private SqlExpr written(TypedNativeCall call, List<SqlExpr> args) {
-        SqlExpr e = Scalars.lower(call, args, features, implementations, styled());
-        if (verbatimEquality || legacyNullUnsafeEquals) {
+        SqlExpr e = Scalars.lower(call, args, implementations, styled());
+        if (verbatimEquality) {
             return EqNot.verbatim(true, e);
         }
         if (isFamily(call, Pure.AT_BOOLEAN_EQUAL) && call.args().size() == 2) {

@@ -726,6 +726,9 @@ public final class Pure {
         public static final String SUBSTR_AS_THE_DATABASE = PKG + "substrAsTheDatabase";
         /** L4: The database's own SUBSTRING over Pure's indexes as {@code start + 1} and {@code end - start}, with no range check. */
         public static final String SUBSTR_OF_THE_DATABASE = PKG + "substrOfTheDatabase";
+        /** L4's flags (2026-12-03): the database's plain {@code =} of the two values, NULL never equal to NULL -- the
+         *  equality legend-engine writes inside a store query under its LEGACY_SQL_NULL_UNSAFE_EQUALS flag. */
+        public static final String EQUAL_OF_THE_DATABASE = PKG + "equalOfTheDatabase";
         /** L4: legend-engine's two-argument String {@code indexOf}: the database's position inside a store query, Pure's outside one. */
         public static final String INDEX_OF_AS_THE_DATABASE = PKG + "indexOfAsTheDatabase";
         /** L4: SQL's POSITION: where the second text first occurs in the first, 1-based, 0 when it does not (the database's STRPOS). */
@@ -839,6 +842,7 @@ public final class Pure {
             // L4 of the one-edition program (2026-12-02): the rest of the doors' tables, as functions
             Lite.SUBSTR_AS_THE_DATABASE,
             Lite.SUBSTR_OF_THE_DATABASE,
+            Lite.EQUAL_OF_THE_DATABASE,
             Lite.INDEX_OF_AS_THE_DATABASE,
             Lite.POSITION_OF_THE_DATABASE,
             Lite.ROUND_AS_THE_DATABASE,
@@ -904,6 +908,7 @@ public final class Pure {
         own.add(Lite.SORT_KEEPING_TIES);
         own.add(Lite.SUBSTR_AS_THE_DATABASE);
         own.add(Lite.SUBSTR_OF_THE_DATABASE);
+        own.add(Lite.EQUAL_OF_THE_DATABASE);
         own.add(Lite.INDEX_OF_AS_THE_DATABASE);
         own.add(Lite.POSITION_OF_THE_DATABASE);
         own.add(Lite.ROUND_AS_THE_DATABASE);
@@ -1342,6 +1347,7 @@ public final class Pure {
     public static final NativeFunctionDefinition SUBSTR_AS_THE_DATABASE__STRING_1__INTEGER_1__INTEGER_1 = signature("native function meta::legend::lite::substrAsTheDatabase(str:meta::pure::metamodel::type::String[1], start:meta::pure::metamodel::type::Integer[1], end:meta::pure::metamodel::type::Integer[1]):meta::pure::metamodel::type::String[1];");
     public static final NativeFunctionDefinition SUBSTR_OF_THE_DATABASE__STRING_1__INTEGER_1 = signature("native function meta::legend::lite::substrOfTheDatabase(str:meta::pure::metamodel::type::String[1], start:meta::pure::metamodel::type::Integer[1]):meta::pure::metamodel::type::String[1];");
     public static final NativeFunctionDefinition SUBSTR_OF_THE_DATABASE__STRING_1__INTEGER_1__INTEGER_1 = signature("native function meta::legend::lite::substrOfTheDatabase(str:meta::pure::metamodel::type::String[1], start:meta::pure::metamodel::type::Integer[1], end:meta::pure::metamodel::type::Integer[1]):meta::pure::metamodel::type::String[1];");
+    public static final NativeFunctionDefinition EQUAL_OF_THE_DATABASE__ANY_MANY__ANY_MANY = signature("native function meta::legend::lite::equalOfTheDatabase(left:meta::pure::metamodel::type::Any[*], right:meta::pure::metamodel::type::Any[*]):meta::pure::metamodel::type::Boolean[1];");
     public static final NativeFunctionDefinition INDEX_OF_AS_THE_DATABASE__STRING_1__STRING_1 = signature("native function meta::legend::lite::indexOfAsTheDatabase(str:meta::pure::metamodel::type::String[1], toFind:meta::pure::metamodel::type::String[1]):meta::pure::metamodel::type::Integer[1];");
     public static final NativeFunctionDefinition POSITION_OF_THE_DATABASE__STRING_1__STRING_1 = signature("native function meta::legend::lite::positionOfTheDatabase(str:meta::pure::metamodel::type::String[1], toFind:meta::pure::metamodel::type::String[1]):meta::pure::metamodel::type::Integer[1];");
     public static final NativeFunctionDefinition ROUND_AS_THE_DATABASE__DECIMAL_1__INTEGER_1 = signature("native function meta::legend::lite::roundAsTheDatabase(decimal:meta::pure::metamodel::type::Decimal[1], scale:meta::pure::metamodel::type::Integer[1]):meta::pure::metamodel::type::Decimal[1];");
@@ -1426,6 +1432,7 @@ public final class Pure {
                 // L4 (2026-12-02)
                 SUBSTR_AS_THE_DATABASE__STRING_1__INTEGER_1, SUBSTR_AS_THE_DATABASE__STRING_1__INTEGER_1__INTEGER_1,
                 SUBSTR_OF_THE_DATABASE__STRING_1__INTEGER_1, SUBSTR_OF_THE_DATABASE__STRING_1__INTEGER_1__INTEGER_1,
+                EQUAL_OF_THE_DATABASE__ANY_MANY__ANY_MANY,
                 INDEX_OF_AS_THE_DATABASE__STRING_1__STRING_1,
                 POSITION_OF_THE_DATABASE__STRING_1__STRING_1,
                 ROUND_AS_THE_DATABASE__DECIMAL_1__INTEGER_1, ROUND_AS_THE_DATABASE__FLOAT_1__INTEGER_1, ROUND_AS_THE_DATABASE__NUMBER_1,
@@ -3121,6 +3128,7 @@ public final class Pure {
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_EQ_AS_WRITTEN = com.legend.model.FunctionId.ofAll(EQ_AS_WRITTEN__ANY_1__ANY_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_EQUAL_AS_WRITTEN = com.legend.model.FunctionId.ofAll(EQUAL_AS_WRITTEN__ANY_MANY__ANY_MANY);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_EQUAL_AS_WRITTEN_IN_PLACE = com.legend.model.FunctionId.ofAll(EQUAL_AS_WRITTEN_IN_PLACE__ANY_MANY__ANY_MANY);
+    public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_EQUAL_OF_THE_DATABASE = com.legend.model.FunctionId.ofAll(EQUAL_OF_THE_DATABASE__ANY_MANY__ANY_MANY);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_FLOAT_CAST_OF_THE_DATABASE = com.legend.model.FunctionId.ofAll(FLOAT_CAST_OF_THE_DATABASE__STRING_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_FLOAT_TEXT_AS_THE_DATABASE = com.legend.model.FunctionId.ofAll(FLOAT_TEXT_AS_THE_DATABASE__FLOAT_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_FLOAT_TEXT_OF_THE_DATABASE = com.legend.model.FunctionId.ofAll(FLOAT_TEXT_OF_THE_DATABASE__FLOAT_1);

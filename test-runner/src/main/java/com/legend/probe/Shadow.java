@@ -227,8 +227,7 @@ public final class Shadow implements DecisionProbe {
         return switch (row) {
             case Implementation.Form f -> today.startsWith("FORM")
                     || f.alsoLowered().stream().anyMatch(p -> p.name().equals(today));
-            case Implementation.Intrinsic in -> in.positions().stream().anyMatch(p -> p.name().equals(today))
-                    || (today.equals("SCALAR-FEATURE") && in.positions().contains(Implementation.Position.SCALAR));
+            case Implementation.Intrinsic in -> in.positions().stream().anyMatch(p -> p.name().equals(today));
             case Implementation.Body b -> today.equals("BODY");
             case Implementation.PlatformPure pp -> today.equals("BODY");
             case Implementation.Unimplemented u -> today.equals("UNIMPLEMENTED");

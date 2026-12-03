@@ -71,9 +71,11 @@ public final class BodyPlanner {
     public static StoreResolver resolver(
             SpecCompiler specs, PlanEnv env, com.legend.resolver.StampedCode outside) {
         return new StoreResolver(env.ctx(), specs, outside)
-                // P2 (2026-12-02): which database, settled for the statement's (OfTheDatabase)
+                // P2 (2026-12-02): which database, settled for the statement's (OfTheDatabase); and the flags its
+                // execution runs under, settled into the functions they make of its calls (L4, 2026-12-03: the flags
+                // written in the statements are the environment's by here, ProductStatements and EnginePlans)
                 .withDatabaseSettled(n -> com.legend.compiler.spec.edition.OfTheDatabase.settle(n, env::database,
-                        env.features().contains(com.legend.platform.Feature.CORRECT_SQL_SUBSTRING_INDEXING), env.ctx()))
+                        featuresOf(env, List.of()), env.ctx()))
                 // a graph fetch's key arguments in the plan's style (D1.2, register S312)
                 .withGraphKeyText(new com.legend.resolver.GraphKeyText(env.style()::graphKeyDate,
                         env.style()::graphKeyString))
@@ -168,8 +170,10 @@ public final class BodyPlanner {
         lowerer = lowerer.withInstanceKeys(t2 -> EqualityKeys.resolve(ctx, t2));
         lowerer = identity ? lowerer.withInstanceIds(env.instanceIds()::idOf)
                 : lowerer.withObjectIdentity(env.instanceIds()::idOf).withDeclaredEgress();
-        // the query's feature flags: a LOWERING concern (Lowerer.withFeatures)
-        lowerer = lowerer.withFeatures(featuresOf(env, body)).withOptions(env.options());
+        // the query's feature flags: settled by the resolver into the functions they make (OfTheDatabase); none
+        // reaches the lowering, and a flag with no consumer is refused by name (L4, 2026-12-03)
+        Feature.answered(featuresOf(env, body));
+        lowerer = lowerer.withOptions(env.options());
         // the trace stamps the environment's frames carry as activity cells (M9c): each a String plan parameter the
         // statement binds, as the program road binds every stamp it minted (PlanMaker.withStamps)
         for (String stamp : env.stamps()) {

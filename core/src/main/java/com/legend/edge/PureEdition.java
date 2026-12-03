@@ -4,9 +4,7 @@
 package com.legend.edge;
 
 import com.legend.planner.Edition;
-import com.legend.platform.Feature;
 
-import java.util.Set;
 
 /**
  * LEGEND-PURE'S EDITION, AS ITS DOOR HANDS IT TO THE PLANNER ({@link Edition}): the door is the style
@@ -26,11 +24,6 @@ final class PureEdition implements Edition {
     @Override
     public boolean programsRunInTheStore() {
         return false;
-    }
-
-    @Override
-    public Set<Feature> writtenFlagsRead() {
-        return Set.of();
     }
 
     @Override

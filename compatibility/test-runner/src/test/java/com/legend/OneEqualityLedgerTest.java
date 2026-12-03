@@ -195,7 +195,10 @@ class OneEqualityLedgerTest {
     // moved to the test planner's VerdictSql with S10, deleted).
     // 12,100 -> 12,099 (2026-12-02, the one-edition program's L2, census C42, a shrink: the one-form JSON grammar's
     // plug-in point deleted, its one form read directly).
-    private static final int LINES = 12_099;
+    // 12,099 -> 12,096 (2026-12-03, the one-edition program's L4, a shrink: the test planner's AssertVerdicts and
+    // AssertConditions read the platform function a call was written as through the call's own accessors,
+    // TypedNativeCall#writtenName and #writtenArgs, their copies of that read deleted).
+    private static final int LINES = 12_096;
 
     /** The ceiling of the CLEAN equality's own classes ({@link #CLEAN_EQUALITY}), counted apart from the
      *  old code (the user, 2026-11-28: "Yes own pin for new classes"; the ceiling ruled the same day with the design,

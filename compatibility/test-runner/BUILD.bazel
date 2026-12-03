@@ -88,8 +88,9 @@ legend_java_library(
     name = "service_tests",
     testonly = True,
     srcs = _SERVICE_TEST_SRCS,
+    # :test_runner for EngineProjectAudience, the audience a service test is run as (L4, 2026-12-03, F09)
     deps = [
-        "//base", "//json", "//core:compiler", "//core:edge", "//core:error", "//core:exec", "//core:execution_plan",
+        ":test_runner", "//base", "//json", "//core:compiler", "//core:edge", "//core:error", "//core:exec", "//core:execution_plan",
         "//core:model", "//core:planner", "//core:protocol", "//core:result", "//core:sql", "//core:values",
         "//test-runner:test", "//test-runner:test_execution", "//test-runner:test_plan", "//test-runner:testexec",
     ],

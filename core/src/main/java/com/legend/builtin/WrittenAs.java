@@ -57,12 +57,6 @@ public final class WrittenAs {
         return java.util.Collections.unmodifiableMap(m);
     }
 
-    /** Whether {@code called} is an edition's function written in place of {@code platform}, or {@code platform}
-     *  itself. */
-    public static boolean is(FunctionId called, com.legend.model.NativeFunctionDefinition platform) {
-        return id(called).equals(FunctionId.of(platform));
-    }
-
     /** The id of the platform function {@code called} was written as; {@code called} itself for any other function. */
     public static FunctionId id(FunctionId called) {
         Platform w = WRITTEN.get(called);

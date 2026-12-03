@@ -159,13 +159,15 @@ public final class EnginePlans {
         // render too
         body = BodyPlanner.resolver(specs, env, com.legend.resolver.StampedCode.NONE)
                 .resolve(body, env.runtimeFqn(), mappingFqn, chainMappings);
-        // the query's feature flags: a LOWERING concern (Lowerer.withFeatures); the statement lite's own, in the plan
-        // environment's style (A2 of the compatibility program, 2026-11-19: legend-engine's statement shape and its
+        // the query's feature flags: settled by the resolver into the functions they make (OfTheDatabase; L4 of the
+        // one-edition program, 2026-12-03), a flag with no consumer refused by name; the statement lite's own, in the
+        // plan environment's style (A2 of the compatibility program, 2026-11-19: legend-engine's statement shape and its
         // relational root form went with its SQL text, CP-4)
+        com.legend.platform.Feature.answered(BodyPlanner.featuresOf(env, body));
         com.legend.lowering.Lowerer lw = new com.legend.lowering.Lowerer(
                 t -> com.legend.compiler.element.ClassLayouts.layoutOf(env.ctx(), t),
                 f -> env.ctx().findClass(f).isPresent(), env.ctx().implementations())
-                .withFeatures(BodyPlanner.featuresOf(env, body)).withOptions(env.options())
+                .withOptions(env.options())
                 .withFloatLiteralKind(env::floatLiteralKind).withStyled(env.styled());
         // a field read through a parameter is legend-engine's dotted placeholder, resolved here (the audit's J31)
         EngineParams.Resolved dotted = planParams.resolveDotted(body);

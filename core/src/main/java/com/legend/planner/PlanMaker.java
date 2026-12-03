@@ -708,7 +708,7 @@ public final class PlanMaker {
             state.add(new ExecutionPlan.Update(sql(dialect.renderStatement(dml), target, null),
                     last ? ExecutionPlan.COUNT : null));
             if (last) {
-                state.add(count(query, w.write(), dialect, target, state.features(), state.sites(), state.style()));
+                state.add(count(query, w.write(), dialect, target, state.sites(), state.style()));
             }
             return;
         }
@@ -956,14 +956,14 @@ public final class PlanMaker {
     /** The answer of a program whose last statement is the write {@code write}: its count, which the step before
      *  binds ({@link ExecutionPlan#COUNT}), as an {@code Integer[1]} value: one row, one column {@code value}. */
     private static ExecutionPlan.Node count(TypedQuery query, TypedSpec write,
-            SqlDialect dialect, ExecutionPlan.Target target, Set<Feature> features,
+            SqlDialect dialect, ExecutionPlan.Target target,
             ObjectSites sites, com.legend.database.PlanStyle style) {
         ExprType type = new ExprType(write.info().type(), Multiplicity.Bounded.ONE);
         QueryParameters.Declared count = new QueryParameters.Declared(ExecutionPlan.COUNT, type.type(),
                 type.multiplicity());
         // the count's statement reads one bound value, in the product's own forms (J40: the lowering's forms are its
         // style's alone; until then the shape's product default answered here)
-        SqlQuery q = ProductStatements.configured(query, false, List.of(count.slot()), features, sites)
+        SqlQuery q = ProductStatements.configured(query, false, List.of(count.slot()), sites)
                 .withStyled(com.legend.lowering.Styled.PRODUCT)
                 .lowerPlanParam(ExecutionPlan.COUNT, type);
         return new ExecutionPlan.TdsResult(ExecutionPlan.TdsResult.Shape.VALUE,

@@ -41,25 +41,45 @@ public final class OfTheDatabase {
     /** {@code n} with each function whose answer depends on the database settled for {@code database} (null: no single
      *  database), asked only where such a function stands -- lite's code has none, and is never asked (the audit of the
      *  proof, B7: a runtime the planner cannot place on one database must not fail lite's planning here).
-     *  {@code corrected}: legend-engine's corrected-substring flag is on, as a refusal names the call. */
+     *  {@code written}: the execution flags the statement's code wrote (L4's flags, 2026-12-03, census C16c and C25:
+     *  a fact of the program, read by the planner; until then the lowering selected a rule by the flag). */
     public static TypedSpec settle(TypedSpec n, java.util.function.Supplier<@Nullable DatabaseType> database,
-            boolean corrected, ModelContext ctx) {
+            java.util.Set<com.legend.platform.Feature> written, ModelContext ctx) {
         if (WHERE.isEmpty()) {
             return n;
         }
-        TypedSpec kids = n.mapChildren(k -> settle(k, database, corrected, ctx));
+        TypedSpec kids = n.mapChildren(k -> settle(k, database, written, ctx));
         if (!(kids instanceof TypedNativeCall c)) {
             return kids;
         }
-        EditionRows.DatabaseRow w = WHERE.get(c.callee().id());
+        TypedNativeCall flagged = flagged(c, written, ctx);
+        EditionRows.DatabaseRow w = WHERE.get(flagged.callee().id());
         if (w == null) {
-            return kids;
+            return flagged;
         }
-        return settled(c, w, database.get(), corrected, ctx);
+        return settled(flagged, w, database.get(), ctx);
+    }
+
+    /** {@code c} as the flags its statement's code wrote make it, inside a store query (where an "as the database"
+     *  function still stands): under CORRECT_SQL_SUBSTRING_INDEXING legend-engine's substring is its substr, always
+     *  corrected (processSubstring corrects as processSubstr does); under LEGACY_SQL_NULL_UNSAFE_EQUALS its equality
+     *  is the database's plain '=' ({@code equalOfTheDatabase}). Any other call as it is. */
+    private static TypedNativeCall flagged(TypedNativeCall c, java.util.Set<com.legend.platform.Feature> written,
+            ModelContext ctx) {
+        FunctionId id = c.callee().id();
+        int substring = com.legend.builtin.Pure.AT_LEGEND_LITE_SUBSTRING_AS_THE_DATABASE.indexOf(id);
+        if (substring >= 0 && written.contains(com.legend.platform.Feature.CORRECT_SQL_SUBSTRING_INDEXING)) {
+            return as(c, com.legend.builtin.Pure.AT_LEGEND_LITE_SUBSTR_AS_THE_DATABASE.get(substring), ctx);
+        }
+        if (com.legend.builtin.Pure.AT_LEGEND_LITE_EQUAL_AS_WRITTEN_IN_PLACE.contains(id)
+                && written.contains(com.legend.platform.Feature.LEGACY_SQL_NULL_UNSAFE_EQUALS)) {
+            return as(c, com.legend.builtin.Pure.AT_LEGEND_LITE_EQUAL_OF_THE_DATABASE.get(0), ctx);
+        }
+        return c;
     }
 
     private static TypedSpec settled(TypedNativeCall c, EditionRows.DatabaseRow w, @Nullable DatabaseType database,
-            boolean corrected, ModelContext ctx) {
+            ModelContext ctx) {
         // the first of the row's databases that names the statement's (L4: legend-engine writes isNumeric one way on
         // some databases and another way on others)
         for (EditionRows.Of of : w.ofs()) {
@@ -70,8 +90,7 @@ public final class OfTheDatabase {
         if (w.pures() != null) {
             return as(c, w.pures(), ctx);
         }
-        String named = corrected ? w.named().replace("/", "(corrected)/") : w.named();
-        throw new NotImplementedException("legend-engine's answer for " + named
+        throw new NotImplementedException("legend-engine's answer for " + w.named()
                 + (c.pos() == null ? "" : " at " + c.pos().startLine() + ":" + c.pos().startColumn())
                 + " is not yet checked on " + (database == null ? "a runtime with no single database"
                         : database.name()) + ", so this query is refused");

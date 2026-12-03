@@ -23,7 +23,6 @@ import java.util.Set;
  *                         their {@code signatureKey()}s, so a key is matched to
  *                         its definition whole, never parsed
  * @param loweringKeys     per lowering position, the catalog signature keys registered there
- * @param featureOverrides per execution feature flag, the keys whose scalar rule the flag replaces
  * @param families         per implementer family (a {@link NativeFn.Member} enum), its members' overloads
  * @param forms            per language form, the exact FQNs whose overloads it owns
  * @param walledNatives    natives refused by decision, FQN → reason
@@ -40,7 +39,6 @@ import java.util.Set;
 public record Registrations(
         List<NativeFunctionDefinition> catalog,
         Map<Implementation.Position, Set<FunctionId>> loweringKeys,
-        Map<Feature, Set<FunctionId>> featureOverrides,
         Map<Class<? extends NativeFn.Member>, List<NativeFunctionDefinition>> families,
         Map<CoreFn, Set<String>> forms,
         Map<String, String> walledNatives,
@@ -54,7 +52,6 @@ public record Registrations(
     public Registrations {
         catalog = List.copyOf(catalog);
         loweringKeys = java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(loweringKeys));
-        featureOverrides = java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(featureOverrides));
         families = java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(families));
         forms = java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(forms));
         walledNatives = java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(walledNatives));

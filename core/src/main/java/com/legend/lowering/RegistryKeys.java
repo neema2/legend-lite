@@ -40,15 +40,4 @@ public final class RegistryKeys {
     public static Set<com.legend.model.FunctionId> windowAggregates() {
         return Collections.unmodifiableSet(Windows.aggregateKeys());
     }
-
-    /** {@code FeatureRules.UNDER} — per execution feature flag, the keys whose
-     *  scalar rule the flag replaces. */
-    public static java.util.Map<com.legend.platform.Feature, Set<com.legend.model.FunctionId>> featureOverrides() {
-        java.util.Map<com.legend.platform.Feature, Set<com.legend.model.FunctionId>> out =
-                new java.util.EnumMap<>(com.legend.platform.Feature.class);
-        for (var e : FeatureRules.UNDER.entrySet()) {
-            out.put(e.getKey(), java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(e.getValue().keySet())));
-        }
-        return Collections.unmodifiableMap(out);
-    }
 }

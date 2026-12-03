@@ -11,12 +11,10 @@ import com.legend.database.PlanStyle;
 import com.legend.doorparity.DoorParity;
 import com.legend.model.ConnectionDefinition.DatabaseType;
 import com.legend.planner.Edition;
-import com.legend.platform.Feature;
 import com.legend.sql.dialect.SqlDialect;
 import com.legend.testbackend.StorelessRuntime;
 import org.junit.jupiter.api.Test;
 
-import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -152,11 +150,6 @@ class DoorParityCanaryTest {
         @Override
         public boolean programsRunInTheStore() {
             return true;
-        }
-
-        @Override
-        public Set<Feature> writtenFlagsRead() {
-            return Set.of();
         }
 
         @Override

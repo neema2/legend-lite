@@ -22,11 +22,6 @@ public final class LiteEdition implements Edition {
     }
 
     @Override
-    public java.util.Set<com.legend.platform.Feature> writtenFlagsRead() {
-        return java.util.Set.of();
-    }
-
-    @Override
     public com.legend.compiler.spec.edition.Edition typedIn() {
         return com.legend.compiler.spec.edition.Edition.LITE;
     }

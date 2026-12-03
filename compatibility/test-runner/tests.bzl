@@ -16,6 +16,7 @@ COMPAT_TEST_SRCS = [
     "src/test/java/com/legend/DecimalKindsTest.java",
     "src/test/java/com/legend/RelationCountAssertsEdgeTest.java",
     "src/test/java/com/legend/compiler/spec/MultiplicityStrictnessEdgeTest.java",
+    "src/test/java/com/legend/compat/EngineJavaPartTest.java",
     "src/test/java/com/legend/compat/EngineProjectAudienceTest.java",
     # the host judge implements every equality the type-checker can choose (P7, reworked in L3, 2026-12-02)
     "src/test/java/com/legend/compat/HostEqualityTest.java",

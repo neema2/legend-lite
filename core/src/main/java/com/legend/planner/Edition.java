@@ -24,10 +24,9 @@ public interface Edition {
      *  the database, so no code of it runs outside a store query. A fact of the door's input, as stripping a print is. */
     boolean programsRunInTheStore();
 
-    /** The legend-engine feature flags a statement runs under when it carries them itself ({@code withFeatureFlags}
-     *  calls written in the query), at this door: the ones this edition's table reads. Lite's own doors read none
-     *  (register S130: the meaning is chosen by the door, never by a setting in the query). */
-    java.util.Set<com.legend.platform.Feature> writtenFlagsRead();
+    // (writtenFlagsRead, the feature flags written in a query a door read: deleted 2026-12-03, L4 of the one-edition
+    // program, census C16c: every door reads them, and the planner settles them into the functions they make of
+    // legend-engine's calls, compiler.spec.edition.OfTheDatabase, the identity on lite's and legend-pure's code)
 
     /** The edition this door types its code in ({@code TypedQuery.inEdition}): what a query planned in this style must
      *  have been typed in ({@code PlanEnv.refuseAnothersEdition}), and what a harness that plans in the style types its

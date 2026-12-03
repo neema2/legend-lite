@@ -497,7 +497,7 @@ public final class PrintedRelations {
             List<TypedSpec> own = c.writtenArgs();
             if (name.equals(com.legend.builtin.Pure.Lite.CELL_TEXT) && own.size() == 1
                     && own.get(0) instanceof TypedNativeCall text && text.args().size() == 1
-                    && com.legend.builtin.WrittenAs.is(text.callee().id(), com.legend.builtin.Pure.TO_STRING__ANY_1)
+                    && writtenAs(text.callee().id(), com.legend.builtin.Pure.TO_STRING__ANY_1)
                     && cellOf(text.args().get(0), row, schema) instanceof String column) {
                 parts.add(new PureRelationText.RowPart.Cell(column, true));
                 return true;
@@ -778,7 +778,7 @@ public final class PrintedRelations {
         }
         TypedNativeCall query;
         if (cur instanceof TypedNativeCall parse && parse.args().size() == 1
-                && com.legend.builtin.WrittenAs.is(parse.callee().id(),
+                && writtenAs(parse.callee().id(),
                         com.legend.builtin.Pure.PARSE_JSON__STRING_1)) {
             query = legendQuery(parse.args().get(0), scope, lets);
         } else if (backwards.isEmpty()) {
@@ -849,7 +849,7 @@ public final class PrintedRelations {
             } else if (cur instanceof com.legend.compiler.spec.typed.TypedMap map) {
                 cur = map.source();
             } else if (cur instanceof TypedNativeCall parse && parse.args().size() == 1
-                    && com.legend.builtin.WrittenAs.is(parse.callee().id(),
+                    && writtenAs(parse.callee().id(),
                             com.legend.builtin.Pure.PARSE_JSON__STRING_1)) {
                 cur = parse.args().get(0);
             } else {
@@ -870,7 +870,7 @@ public final class PrintedRelations {
             if (com.legend.builtin.Pure.AT_JSON_TO_COMPACT_JSONSTRING.contains(c.callee().id())) {
                 return new Stepped(c.args().get(0), new JsonWalk.Compact());
             }
-            if (com.legend.builtin.WrittenAs.is(c.callee().id(), com.legend.builtin.Pure.TO_ONE__T_MANY)) {
+            if (writtenAs(c.callee().id(), com.legend.builtin.Pure.TO_ONE__T_MANY)) {
                 return new Stepped(c.args().get(0), new JsonWalk.ToOne());
             }
             if (c.callee().id().equals(com.legend.model.FunctionId.of(com.legend.builtin.Pure.SIZE__ANY_MANY))) {
@@ -981,5 +981,12 @@ public final class PrintedRelations {
         return com.legend.compiler.element.type.Type.relationSchema(relation.info().type())
                 instanceof com.legend.compiler.element.type.Type.RelationType schema
                 && !schema.columns().isEmpty() && schema.dynamicColumns().isEmpty();
+    }
+
+    /** Whether {@code called} is an edition's function written in place of {@code platform}, or {@code platform}
+     *  itself (WrittenAs#is until L4's guards, 2026-12-03: the edge its one reader). */
+    private static boolean writtenAs(com.legend.model.FunctionId called,
+            com.legend.model.NativeFunctionDefinition platform) {
+        return com.legend.builtin.WrittenAs.id(called).equals(com.legend.model.FunctionId.of(platform));
     }
 }

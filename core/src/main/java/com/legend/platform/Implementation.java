@@ -32,13 +32,14 @@ public sealed interface Implementation {
 
     /** The platform's own implementation; any upstream body is not used. One
      * function may lower in several POSITIONS (max: a scalar rule over a
-     * collection, and a SQL aggregate inside a group) — one implementation. A
-     * feature flag may select another scalar rule for it. */
-    record Intrinsic(Set<Position> positions, Set<Feature> featureOverrides,
+     * collection, and a SQL aggregate inside a group) — one implementation. (A
+     * feature flag selected another scalar rule for it until L4 of the
+     * one-edition program, 2026-12-03: the planner settles a flag into the
+     * functions it makes, compiler.spec.edition.OfTheDatabase.) */
+    record Intrinsic(Set<Position> positions,
             Set<Class<? extends NativeFn.Member>> families) implements Implementation {
         public Intrinsic {
             positions = java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(positions));
-            featureOverrides = java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(featureOverrides));
             families = java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(families));
             if (positions.isEmpty() && families.isEmpty()) {
                 throw new IllegalArgumentException("an intrinsic registers at least one position or family");

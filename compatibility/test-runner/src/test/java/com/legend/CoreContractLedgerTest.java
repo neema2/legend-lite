@@ -91,8 +91,14 @@ class CoreContractLedgerTest {
      *  "Contract is okay to bump up", for the program's moves): SpecCompiler#equalityFunction, the equality function the
      *  type-checker chose for the body's code, which the test planner writes into the body's facts
      *  (testplan.TestPlanner#facts) and the host judge implements (testexec.HostEquality) -- in place of a flag, whether
-     *  the body's equality was lite's, that the plan carried until then. */
-    static final int CONTRACT_MEMBERS = 1361;
+     *  the body's equality was lite's, that the plan carried until then.
+     *  1,361 -> 1,362 (2026-12-03, the one-edition program's L4; a rise moved on the user's word of 2026-12-02,
+     *  "Contract is okay to bump up", item 22 (3) of the plan of record): TypedNativeCall#writtenName and #writtenArgs
+     *  (+2), the platform function a call was written as and its arguments in that order, which the test planner's
+     *  AssertVerdicts reads where an edition's function stands for a platform one (the type-checker writes
+     *  legend-engine's and legend-pure's meanings as functions of their own since L4); PlanStyle#facet(Class, Supplier)
+     *  (-1), deleted with the edge's per-kind refusals, which compat.HarnessText overrode. */
+    static final int CONTRACT_MEMBERS = 1362;
 
     /** Count 5's public face: the core's test-only units the test runner and compatibility call directly. Measured
      *  2026-11-30, as above: 240 (of 442 test-only units in all: the count 5 research's 769, less the collector's and
@@ -108,8 +114,12 @@ class CoreContractLedgerTest {
      *  read a whole execution context (ten walks) -- one of the four planning fixes carried from
      *  claude/system-store-once-wip (012a8394). Count 9 is unchanged by the preload.
      *  240 -> 241 (2026-12-02, the one-edition program's L3, P7 reworked; the same word): SpecCompiler#equalityFunction,
-     *  count 9's new member above, read by testplan.TestPlanner alone. */
-    static final int TEST_ONLY_DOORS = 241;
+     *  count 9's new member above, read by testplan.TestPlanner alone.
+     *  241 -> 242 (2026-12-03, the one-edition program's L4; the same word): FramePlanner#chain(TypedNativeCall, List,
+     *  SpecCompiler, PlanEnv), the test body's frame chain, called by testplan.BodyDriver and TestKinds alone since
+     *  the product's frames ask chain(..., testBody) with the program's kind (the L3 audit's SF1: a product program's
+     *  and a query's lets are placed by the query rule). Already a member of count 9; now test-only. */
+    static final int TEST_ONLY_DOORS = 242;
 
     static final Set<String> MACHINERY_PACKAGES = Set.of("com.legend.testplan", "com.legend.testexec",
             "com.legend.testexecutionplan", "com.legend.test", "com.legend.testdoor", "com.legend.probe");

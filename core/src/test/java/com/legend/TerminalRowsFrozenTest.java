@@ -97,6 +97,13 @@ class TerminalRowsFrozenTest {
             // the user's ruling on H2's keywords and its session half
             Map.entry("sql/dialect/H2.java | ENGINE_LEXICON | 3 | RULED", "the user's ruling (H2's lexicon), listed 2026-11-16"),
             Map.entry("sql/dialect/H2.java | SET NON_KEYWORDS | 1 | RULED", "S5 2026-11-16 (the same ruling's session half)"),
+            // legend-pure's name for an anonymous instance, the function legend-pure's and legend-engine's editions
+            // call written in SQL (2026-12-03, L4 of the one-edition program, census C08; the edge's EdgePureOnlyTexts
+            // until then)
+            Map.entry("lowering/PureTexts.java | @_ | 1 | RULED", "the user's ruling of 2026-12-02, item 22 (7) of the"
+                    + " plan of record (\"okay\": lite keeps refusing the legend-pure-only texts, at the type-checker), and"
+                    + " the text rule of 2026-11-29 (\"an instance's toString stays there too, legend-pure's own name for an"
+                    + " instance, compatibility only\")"),
             // TDSNull as INPUT and LANGUAGE: the #TDS cell token, Pure's class, the sentinel ^TDSNull() lowers to
             Map.entry("compiler/element/type/PlatformTypes.java | TDSNull | 1 | STAYS", "C5 step C, C-2 2026-11-17 (language)"),
             Map.entry("compiler/spec/TdsChecker.java | TDSNull | 1 | STAYS", "C5 step C, C-2 2026-11-17 (language)"),

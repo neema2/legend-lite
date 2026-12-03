@@ -140,8 +140,11 @@ class OneEditionFinishLineTest {
             // of a door's input is left, that its programs run whole in the store (legend-engine's PCT adapters)
             live("C16b where the audience's code runs", "com.legend.planner.Edition#programsRunInTheStore",
                     Fate.PLANNER),
-            live("C16c written feature flags honoured", "com.legend.planner.Edition#writtenFlagsRead",
-                    Fate.EDITION_ROW),
+            // gone 2026-12-03, L4: every door reads the flags a query carries, and the planner settles them into the
+            // functions they make of legend-engine's calls (compiler.spec.edition.OfTheDatabase), the identity on lite's
+            // and legend-pure's code, which hold none of those functions (as withFeatureFlags is in Pure)
+            new Row("C16c written feature flags honoured", "com.legend.planner.Edition#writtenFlagsRead",
+                    Fate.EDITION_ROW, false),
             // gone 2026-12-02, L4: each row of legend-engine's and legend-pure's tables a function the type-checker
             // writes for the edition (compiler.spec.edition.EditionRows, the edge's EngineEditionRows and
             // PureEditionRows); its answer per database settled by the planner from the statement's database
@@ -158,7 +161,13 @@ class OneEditionFinishLineTest {
             live("C23 the grammar level (a door input, ruled 2026-12-02)", "com.legend.parser.GrammarLevel", Fate.KEEP),
             // the census's PRESENTER, "already at the door": nothing left to move
             live("C24 source spans in grammarToJson (at the door)", "com.legend.edge.EngineGrammar", Fate.KEEP),
-            live("C25 legend-engine's execution feature flags", "com.legend.platform.Feature", Fate.EDITION_ROW),
+            // gone 2026-12-03, L4 (re-anchored on the mechanism that left: the flags themselves are the program's data, an
+            // execution context's input, platform.Feature): no flag reaches the lowering -- the corrected substring is
+            // legend-engine's substr, its in-store equality under the legacy flag the database's plain one
+            // (equalOfTheDatabase), both settled by the planner where it settles the database's functions; a flag with
+            // no consumer refused by name (Feature.answered)
+            new Row("C25 legend-engine's execution feature flags, read by the lowering",
+                    "com.legend.lowering.FeatureRules", Fate.EDITION_ROW, false),
             live("C32 the print rule's typed note", "com.legend.compiler.spec.typed.TypedPrinted", Fate.KEEP),
             // the census's DOOR'S INPUT, already at the door (each door its own strip rule): kept there
             live("C33 the print-strip rule per door", "com.legend.edge.PrintedRelations#lift", Fate.KEEP),
@@ -182,7 +191,7 @@ class OneEditionFinishLineTest {
                     Fate.DELETED, false));
 
     /** The rows still to leave, over the core's rows: measured 2026-12-02 (L1), 37 of 45. The finish line is 0. */
-    private static final int CORE_TO_GO = 25;   // item 22 (3) of the plan of record, each a deletion: 37 -> 33, L2 (2026-12-02): C44, C37, C12e, C12f; 33 -> 32, L3: C12a; 32 -> 28, L4: C16d, C17, C18, C19; 28 -> 25, L4: C02, C08, C12b
+    private static final int CORE_TO_GO = 23;   // item 22 (3) of the plan of record, each a deletion: 37 -> 33, L2 (2026-12-02): C44, C37, C12e, C12f; 33 -> 32, L3: C12a; 32 -> 28, L4: C16d, C17, C18, C19; 28 -> 25, L4: C02, C08, C12b; 25 -> 23, L4 (2026-12-03): C16c, C25, the flags settled by the planner
 
     /** The rows this measure holds. */
     protected List<Row> rows() {

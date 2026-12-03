@@ -286,11 +286,14 @@ public final class ServiceTestRunner implements AutoCloseable {
                 // session; its last statement's answer streams through the boundary's writer for the test's format
                 // (the doors, 2026-10-29) -- what the service would serve, read back below as the tree the
                 // assertions compare
-                TestExecution.runProgram(Compiler.queryResolved(rt.ctx(), resolved), rt.runtimeFqn(),
-                        // the product's style, heard by the product's hook (census C1, 2026-11-17: one choice per run --
-                        // the edge's hook here judged a lite run by compiled legend-pure's equality, a defect)
-                        com.legend.exec.SessionSource.given(conn), null, com.legend.testexec.NoEdgeRun.NONE,
-                        com.legend.testdoor.ExecuteOptions.NONE,
+                // a legend-engine project's code means what legend-engine says (defect F09 of the one-edition
+                // program's census, fixed in its L4, 2026-12-03; meaning follows the code, the plan of record's item 22
+                // (5)): the service's query typed in legend-engine's edition and run at legend-engine's door for a
+                // project's tests, its options and its hook one choice ({@link EngineProjectAudience}; census C1,
+                // 2026-11-17: one choice per run). Until then the product's style and lite's edition
+                com.legend.test.Audience door = EngineProjectAudience.INSTANCE;
+                TestExecution.runProgram(door.admitted(Compiler.queryResolved(rt.ctx(), resolved)), rt.runtimeFqn(),
+                        com.legend.exec.SessionSource.given(conn), null, door.edgeRun(), door.options(!privateSession),
                         new com.legend.result.Output.Rows(new ServiceAnswer(out, test.serializationFormat())));
             } catch (Skip s) {
                 throw s;

@@ -10,7 +10,6 @@ import com.legend.compiler.spec.typed.TypedCDate;
 import com.legend.compiler.spec.typed.TypedCString;
 import com.legend.compiler.spec.typed.TypedCInteger;
 import com.legend.compiler.spec.typed.TypedCollection;
-import com.legend.platform.Feature;
 import com.legend.compiler.spec.typed.TypedEnumValue;
 import com.legend.compiler.spec.typed.TypedLambda;
 import com.legend.compiler.spec.typed.TypedCast;
@@ -76,6 +75,18 @@ final class Scalars {
                     + "'s rule reads the plan style's text facets: it is lowered through Scalars.lower alone");
         }
     }
+
+    /** PURE'S substring, the one rule for {@code substring} and {@code substr}, its synonym in Pure (A3 of the
+     *  compatibility program, 2026-11-19; the user's D1, "Pure's way, LOUD, no translator"; register S130): 0-based and
+     *  end-exclusive ({@link #correctedSubstring}), and out of range it RAISES as legend-pure does (register S383) --
+     *  Java's String.substring refuses a start below 0, an end past the length and an end before the start (the
+     *  1-argument form's end is the length). Each condition is the database's, over the row's text; a condition the
+     *  literal indexes alone decide is folded away (a fact fixed by the program's constants, never row data), so
+     *  substring(s, 0) carries no guard. legend-engine's processSubstring keeps the flag ("correcting substring
+     *  unconditionally would change the results of existing queries") and its processSubstr "is always corrected and
+     *  needs no flag" (PR #5045); neither raises -- inside a store query legend-engine's substring is a function of
+     *  its edition the planner settles (compiler.spec.edition.OfTheDatabase). */
+    private static final StyledRule PURE_SUBSTRING = Scalars::pureSubstring;
 
     private static final com.legend.base.Sealed.SealedMap<com.legend.model.FunctionId, Rule> RULES =
             com.legend.base.Sealed.map(new HashMap<>());
@@ -1310,11 +1321,12 @@ final class Scalars {
         // (the DuckDB start-clamp stays SubstringClamp, that dialect's own rewrite pass over SqlFn.SUBSTRING)
         // A3 of the compatibility program (piece 2, 2026-11-19; the user's D1, "Pure's way, LOUD, no translator";
         // register S130, S383): substring is PURE's meaning on every road -- 0-based, end-exclusive, raising out of
-        // range -- one rule, FeatureRules.PURE_SUBSTRING, with or without CORRECT_SQL_SUBSTRING_INDEXING (the flag
-        // selects the same rule) and for substr, its synonym; the islands and the ###Relational dynaFunctions say SQL's
+        // range -- one rule, PURE_SUBSTRING, with or without CORRECT_SQL_SUBSTRING_INDEXING (a flag that changes nothing
+        // of Pure's substring, L4 of the one-edition program, 2026-12-03) and for substr, its synonym; the islands and the
+        // ###Relational dynaFunctions say SQL's
         // SUBSTRING by name (sqlSubstring, below), and the legend-engine door marks or refuses a store-routed call
         for (com.legend.model.FunctionId f : Pure.AT_STRING_SUBSTRING) {
-            RULES.put(f, FeatureRules.PURE_SUBSTRING);
+            RULES.put(f, PURE_SUBSTRING);
         }
         // SQL's SUBSTRING and POSITION BY NAME (A3 of the compatibility program, PR1, 2026-11-19): the islands and the
         // ###Relational dynaFunctions write the database's meaning through these two lite-internal natives, each the
@@ -1333,7 +1345,7 @@ final class Scalars {
         // and lose the name before lowering), with substring's one rule: Pure's
         // meaning, raising out of range (S383; the A3 review's P2-M1, 2026-11-20)
         for (com.legend.model.FunctionId f : Pure.AT_STRING_SUBSTR) {
-            RULES.put(f, FeatureRules.PURE_SUBSTRING);
+            RULES.put(f, PURE_SUBSTRING);
         }
         // P1 and L3 (2026-12-01, 2026-12-02): the database's own SUBSTRING over the arguments as given, which the
         // planner settles legend-engine's substring into inside a store query (OfTheDatabase); outside one it is Pure's
@@ -2458,10 +2470,10 @@ final class Scalars {
                 .map(text -> (SqlExpr) SqlExpr.Call.of(SqlFn.CELL_TEXT, text)).toList(), args.subList(1, args.size()));
     }
 
-    /** The lowering for {@code call}'s resolved overload under the query's
-     *  feature flags (a flagged rule, {@link FeatureRules}, wins over the
-     *  plain one for its key); loud error when unregistered. */
-    static SqlExpr lower(TypedNativeCall call, List<SqlExpr> loweredArgs, Set<Feature> features,
+    /** The lowering for {@code call}'s resolved overload; loud error when unregistered. (A query's feature flags
+     *  selected a rule here until L4 of the one-edition program, 2026-12-03: the planner settles each flag into the
+     *  functions it makes, compiler.spec.edition.OfTheDatabase.) */
+    static SqlExpr lower(TypedNativeCall call, List<SqlExpr> loweredArgs,
             com.legend.platform.ImplementationTable implementations, Styled styled) {
         com.legend.model.FunctionId key = call.callee().id();
         // (an edition's table named another rule for a call here until L4 of the one-edition program, 2026-12-02:
@@ -2469,14 +2481,9 @@ final class Scalars {
         // the product's own comparison of numbers whose types only their columns give: two families are refused
         // here, where the columns are known (an edition's comparison is a function of its own, with its own rule)
         HeldKinds.refuseAcrossKinds(call, loweredArgs);
-        Rule rule = FeatureRules.select(key, features);
+        Rule rule = RULES.get(key);
         if (rule != null) {
-            com.legend.builtin.DecisionProbe.pick(call.callee().definition(), "SCALAR-FEATURE");
-        } else {
-            rule = RULES.get(key);
-            if (rule != null) {
-                com.legend.builtin.DecisionProbe.pick(call.callee().definition(), "SCALAR");
-            }
+            com.legend.builtin.DecisionProbe.pick(call.callee().definition(), "SCALAR");
         }
         if (rule == null) {
             // A REDUCER reaching scalar rules always means WRONG CONTEXT —
@@ -2764,9 +2771,29 @@ final class Scalars {
         };
     }
 
-    /** {@link FeatureRules#PURE_SUBSTRING}'s body: Pure's substring, raising out of range (S383). */
+    /** Pure's 0-based, end-exclusive indexes → SQL's 1-based start and length
+     *  (the engine's correctSubstrIndices: a literal index folds — substr(s, 4, 9)
+     *  → substring(s, 5, 5) — a computed one becomes plus / minus on the tree):
+     *  the in-range value of {@link #PURE_SUBSTRING}. (FeatureRules' until L4 of the one-edition program, 2026-12-03.) */
+    private static SqlExpr correctedSubstring(List<SqlExpr> args) {
+        SqlExpr str = args.get(0);
+        SqlExpr start = args.get(1);
+        SqlExpr start1 = start instanceof SqlExpr.IntLit s
+                ? new SqlExpr.IntLit(s.value() + 1)
+                : SqlExpr.Call.of(SqlFn.PLUS, start, new SqlExpr.IntLit(1));
+        if (args.size() == 2) {
+            return new SqlExpr.Call(SqlFn.SUBSTRING, List.of(str, start1));
+        }
+        SqlExpr end = args.get(2);
+        SqlExpr length = start instanceof SqlExpr.IntLit s && end instanceof SqlExpr.IntLit e
+                ? new SqlExpr.IntLit(e.value() - s.value())
+                : SqlExpr.Call.of(SqlFn.MINUS, end, start);
+        return new SqlExpr.Call(SqlFn.SUBSTRING, List.of(str, start1, length));
+    }
+
+    /** {@link #PURE_SUBSTRING}'s body: Pure's substring, raising out of range (S383). */
     static SqlExpr pureSubstring(TypedNativeCall n, List<SqlExpr> args, Styled styled) {
-        SqlExpr value = FeatureRules.CORRECTED_SUBSTRING.apply(n, args);
+        SqlExpr value = correctedSubstring(args);
         SqlExpr start = args.get(1);
         SqlExpr length = SqlExpr.Call.of(SqlFn.LENGTH, args.get(0));
         Long s0 = start instanceof SqlExpr.IntLit il ? il.value() : null;

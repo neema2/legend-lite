@@ -77,16 +77,6 @@ public final class ImplementationTable {
                 positions.computeIfAbsent(id, k -> EnumSet.noneOf(Implementation.Position.class)).add(e.getKey());
             }
         }
-        Map<FunctionId, Set<Feature>> overrides = new LinkedHashMap<>();
-        for (var e : registrations.featureOverrides().entrySet()) {
-            for (FunctionId id : e.getValue()) {
-                if (declarations.get(id) == null) {
-                    dangling.add("feature " + e.getKey() + " " + id);
-                    continue;
-                }
-                overrides.computeIfAbsent(id, k -> EnumSet.noneOf(Feature.class)).add(e.getKey());
-            }
-        }
 
         // the implementer families: each member's overloads ARE definitions
         Map<FunctionId, Set<Class<? extends NativeFn.Member>>> families = new LinkedHashMap<>();
@@ -202,7 +192,6 @@ public final class ImplementationTable {
         Map<FunctionId, Implementation> rows = new LinkedHashMap<>();
         for (FunctionId id : declarations.ids()) {
             Set<Implementation.Position> ps = positions.getOrDefault(id, Set.of());
-            Set<Feature> fo = overrides.getOrDefault(id, Set.of());
             Set<Class<? extends NativeFn.Member>> fs = families.getOrDefault(id, Set.of());
             CoreFn form = forms.get(id);
             Implementation.Refused refusal = refused.get(id);
@@ -237,7 +226,7 @@ public final class ImplementationTable {
                 if (decidedBody) {
                     conflicts.add(id + ": implemented " + ps + " " + fs + " and an upstream body");
                 }
-                row = new Implementation.Intrinsic(ps, fo, fs);
+                row = new Implementation.Intrinsic(ps, fs);
             } else if (decidedBody) {
                 row = new Implementation.Body();
             } else if (declarations.get(id) instanceof FunctionDefinition fd) {

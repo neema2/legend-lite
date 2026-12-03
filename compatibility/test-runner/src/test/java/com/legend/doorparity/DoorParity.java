@@ -10,7 +10,6 @@ import com.legend.base.Nullable;
 import com.legend.database.PlanStyle;
 import com.legend.model.ConnectionDefinition.DatabaseType;
 import com.legend.planner.Edition;
-import com.legend.platform.Feature;
 import com.legend.sql.dialect.SqlDialect;
 import com.legend.testexecutionplan.TestPlan;
 
@@ -410,11 +409,6 @@ public final class DoorParity {
         @Override
         public boolean programsRunInTheStore() {
             return answering().programsRunInTheStore();
-        }
-
-        @Override
-        public Set<Feature> writtenFlagsRead() {
-            return answering().writtenFlagsRead();
         }
 
         @Override

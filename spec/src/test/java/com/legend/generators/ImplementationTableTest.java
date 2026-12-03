@@ -180,7 +180,6 @@ class ImplementationTableTest {
             case Implementation.Form f -> f.form() + (f.alsoLowered().isEmpty() ? "" : " +" + f.alsoLowered())
                     + (f.alsoFamilies().isEmpty() ? "" : " +" + f.alsoFamilies().stream().map(Class::getSimpleName).toList());
             case Implementation.Intrinsic in -> in.positions()
-                    + (in.featureOverrides().isEmpty() ? "" : " under " + in.featureOverrides())
                     + " " + in.families().stream().map(Class::getSimpleName).toList();
             case Implementation.Refused r -> r.reason() + ": " + r.why();
             case Implementation.Body b -> "";

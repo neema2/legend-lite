@@ -137,7 +137,7 @@ class EditionReadsLedgerTest {
             // the edge: the styles, the doors' editions, legend-engine's feature flags
             Map.entry("edge.EngineComparisons -> compiler.spec.edition.Edition.ENGINE", 3),
             Map.entry("edge.EngineEdition -> compiler.spec.edition.Edition.ENGINE", 1),
-            Map.entry("edge.EngineEdition -> platform.Feature.CORRECT_SQL_SUBSTRING_INDEXING", 1),
+            // (edge.EngineEdition -> platform.Feature.CORRECT_SQL_SUBSTRING_INDEXING, 1: deleted with writtenFlagsRead (2026-12-03, the one-edition program's L4, census C16c and C25: the flags settled by the planner, OfTheDatabase; a down move))
             Map.entry("edge.EngineEditionRows -> compiler.spec.CrossTypeRule.AS_WRITTEN", 1),
             Map.entry("edge.EngineEditionRows -> compiler.spec.edition.Edition.ENGINE", 1),
             Map.entry("edge.EnginePlans -> platform.Feature.PUSH_DOWN_ENUM_TRANSFORM", 3),
@@ -171,7 +171,7 @@ class EditionReadsLedgerTest {
             Map.entry("planner.BodyPlanner -> database.PlanStyle.graphKeyDate", 1),
             Map.entry("planner.BodyPlanner -> database.PlanStyle.graphKeyString", 1),
             Map.entry("planner.BodyPlanner -> planner.UpstreamPlans.ddlText", 2),
-            Map.entry("planner.BodyPlanner -> platform.Feature.CORRECT_SQL_SUBSTRING_INDEXING", 1),
+            // (planner.BodyPlanner -> platform.Feature.CORRECT_SQL_SUBSTRING_INDEXING, 1: the resolver hands the settle the flags whole (2026-12-03, the one-edition program's L4, census C16c and C25: the flags settled by the planner, OfTheDatabase; a down move))
             Map.entry("planner.FramePlanner -> lowering.ProductLoweringForms.envelopeRefused", 2),
             Map.entry("planner.OutputPlan -> database.PlanStyle.PRODUCT", 1),
             Map.entry("planner.Placement -> planner.Edition.programsRunInTheStore", 1),
@@ -197,17 +197,15 @@ class EditionReadsLedgerTest {
             Map.entry("planner.PlanTextRoutines -> database.PlanStyle.facet", 1),
             Map.entry("planner.PlanTextRoutines -> planner.UpstreamPlans.routineText", 1),
             Map.entry("planner.ProductStatements -> database.PlanStyle.PRODUCT", 1),
-            Map.entry("planner.ProductStatements -> planner.Edition.writtenFlagsRead", 2),
+            // (planner.ProductStatements -> planner.Edition.writtenFlagsRead, 2: deleted, every door reads the written flags (2026-12-03, the one-edition program's L4, census C16c and C25: the flags settled by the planner, OfTheDatabase; a down move))
             Map.entry("planner.SystemCatalog -> database.PlanStyle.dialect", 1),
             Map.entry("planner.SystemRoutes -> database.PlanStyle.dialect", 1),
             // the lowering
-            Map.entry("lowering.FeatureRules -> platform.Feature.CORRECT_SQL_SUBSTRING_INDEXING", 2),
-            Map.entry("lowering.FeatureRules -> platform.Feature.LEGACY_SQL_NULL_UNSAFE_EQUALS", 1),
-            Map.entry("lowering.FeatureRules -> platform.Feature.PUSH_DOWN_ENUM_TRANSFORM", 1),
+            // (lowering.FeatureRules -> platform.Feature.*, 4: the class deleted (2026-12-03, the one-edition program's L4, census C16c and C25: the flags settled by the planner, OfTheDatabase; a down move))
             // (lowering.Lowerer -> lowering.LoweringForms.existsJoin and .whereZones, 1 each: deleted 2026-12-02, the one-edition program's L2, census C12e/C12f: every door writes the EXISTS as lowered and appends its conjuncts (S367 amended by the user's word); a down move)
             Map.entry("lowering.Lowerer -> lowering.LoweringForms.executeValues", 2),
             Map.entry("lowering.Lowerer -> lowering.LoweringForms.objectReferenceConnection", 1),
-            Map.entry("lowering.Lowerer -> platform.Feature.LEGACY_SQL_NULL_UNSAFE_EQUALS", 1),
+            // (lowering.Lowerer -> platform.Feature.LEGACY_SQL_NULL_UNSAFE_EQUALS, 1: no flag reaches the lowering (2026-12-03, the one-edition program's L4, census C16c and C25: the flags settled by the planner, OfTheDatabase; a down move))
             Map.entry("lowering.ProductRelationText -> lowering.DateTimeTexts.dateTimeText", 1),
             Map.entry("lowering.PureTexts -> lowering.DateTimeTexts.dateTimeText", 2),
             Map.entry("lowering.Scalars -> lowering.DateTimeTexts.dateTimeText", 1),

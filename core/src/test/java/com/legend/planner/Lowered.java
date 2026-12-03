@@ -65,7 +65,7 @@ public final class Lowered {
             List<SqlExpr.PlanParam> slots, SqlExpr.FloatLit.Kind floatLiteralKind) {
         QueryDoor.refuseRawSql(query);
         // a Float literal as the caller's target database computes it (register S20, Phase 5b)
-        return ProductStatements.configured(query, false, slots, Set.of(), new ObjectSites())
+        return ProductStatements.configured(query, false, slots, new ObjectSites())
                 .withDbTimeZone(zone).withFloatLiteralKind(() -> floatLiteralKind)
                 // the product's style, chosen explicitly (the audit's K6, 2026-11-17: a Lowerer has no implicit one)
                 .withStyled(com.legend.lowering.Styled.PRODUCT).lower(query.body());

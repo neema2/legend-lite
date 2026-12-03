@@ -251,8 +251,9 @@ public final class TypedQuery {
         return executionPlan(runtime, java.util.Set.of());
     }
 
-    /** {@link #executionPlan(String)} under the engine's execution feature flags ({@code features}: a lowering
-     *  concern, {@code Lowerer.withFeatures}; a flag nothing consumes is refused by name). The one planning entry of a
+    /** {@link #executionPlan(String)} under the engine's execution feature flags ({@code features}: facts of the
+     *  program the planner settles into the functions they make of legend-engine's calls, OfTheDatabase; a flag nothing
+     *  consumes is refused by name, Feature.answered). The one planning entry of a
      *  product query (slice 5, 2026-11-09: the door's and pure/v1's own copies of these lines are gone): planned under
      *  the wall's planning scope (THE WALL's rule 2: no session opens and no run starts while it is planned), and, where
      *  the test lanes ask ({@code -Dlegend.plan.roundtrip=true}, every junit lane: tools/junit/defs.bzl), refused if

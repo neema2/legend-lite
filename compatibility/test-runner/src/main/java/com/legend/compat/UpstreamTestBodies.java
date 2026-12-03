@@ -47,22 +47,30 @@ public final class UpstreamTestBodies {
     }
 
     /** {@code typed} as legend-pure's own tests read it (PCT's channel B): each comparison across types answered as
-     *  legend-pure answers it ({@link PureComparisons}, B3 step 5), then {@link #admitted}. */
+     *  legend-pure answers it ({@link PureComparisons}, B3 step 5), the body's rewrites (above). Not the lineage
+     *  tree's: lineage is legend-engine's alone, none in legend-pure (defect F10 of the one-edition program's census,
+     *  fixed in its L4, 2026-12-03, on the user's answer of 2026-12-02 to item 22 (8): "lineage doesn't exist in pure
+     *  and engine?"; until then this door made it too, where it never fired). */
     public static com.legend.TypedQuery admittedForPure(com.legend.TypedQuery given) {
-        return rewritten(PureComparisons.asPures(given));
+        com.legend.TypedQuery typed = PureComparisons.asPures(given);
+        return withBody(typed, rewritten(typed, typed.body()));
     }
 
     /** {@code typed} as legend-engine's runners read it: each comparison across types the database's
-     *  ({@link EngineComparisons}, B3 step 5), the body rewritten (above). */
+     *  ({@link EngineComparisons}, B3 step 5), a lineage tree's golden read as lines ({@link #lineageGoldensAsLines}),
+     *  then the body's rewrites (above). */
     public static com.legend.TypedQuery admitted(com.legend.TypedQuery given) {
-        return rewritten(EngineComparisons.asTheDatabases(given));
+        com.legend.TypedQuery typed = EngineComparisons.asTheDatabases(given);
+        return withBody(typed, rewritten(typed, lineageGoldensAsLines(typed, typed.body())));
     }
 
-    /** {@code typed}, a body typed under its audience's comparison setting, with the body's rewrites (above); itself
+    /** {@code body}, of a query typed under its audience's comparison setting, with the body's rewrites (above); itself
      *  where nothing is rewritten. */
-    private static com.legend.TypedQuery rewritten(com.legend.TypedQuery typed) {
-        List<TypedSpec> read = rowsOrderFree(typed, joinsOrderFree(typed, jsonGoldensCleaned(countedAsOne(
-                lineageGoldensAsLines(typed, typed.body())))));
+    private static List<TypedSpec> rewritten(com.legend.TypedQuery typed, List<TypedSpec> body) {
+        return rowsOrderFree(typed, joinsOrderFree(typed, jsonGoldensCleaned(countedAsOne(body))));
+    }
+
+    private static com.legend.TypedQuery withBody(com.legend.TypedQuery typed, List<TypedSpec> read) {
         return read == typed.body() ? typed : typed.withBody(read);
     }
 

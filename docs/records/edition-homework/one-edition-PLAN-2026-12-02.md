@@ -243,6 +243,34 @@ Every landing step reports these numbers first, before and after. The guard that
    admits the query); (b) L10's mixed case is a real one: a lite project depending on a legend-engine project whose
    source is in legend-engine's grammar, called from a lite query and from a lite test.
 
+25. **L4, what it did** (2026-12-02 to 2026-12-03, branch `claude/one-edition-l4-z7trsb`; the rulings of item 22).
+   Every row of legend-engine's and legend-pure's tables is a function of the core that the type-checker writes for
+   the code's edition (`compiler.spec.edition.EditionRows`, the edge's `EngineEditionRows` and `PureEditionRows`),
+   named by what it means, never by who asks. Where its answer also depends on the database, the planner settles it
+   for the statement's database (`OfTheDatabase`) and refuses by name where the answer was never checked. Where a call
+   runs comes from the program's shape (`OutsideAStoreQuery`), with no stamp on the call. Deleted: `EditionTable`,
+   `LiteEditionTable`, `NamedRule`, `NamedRules`, the edge's `EngineTable` and `PureTable`,
+   `TypedNativeCall#outsideStore`, `EdgePureOnlyTexts` (legend-pure's texts are the core's `lowering.PureTexts`, called
+   by legend-pure's and legend-engine's editions and refused by lite's at the type-checker, item 22 (7)),
+   `parsedJson` (legend-pure's lenient `parseJSON` is `parseJsonLeniently`), SQLite's edge dialect (F05: lite's SQLite
+   refuses a Decimal's arithmetic on every door, item 2), `FeatureRules`, the registry's per-flag overrides and
+   `planner.Edition#writtenFlagsRead`. **The flags** (census C16c and C25): a flag is a fact of the program -- an
+   execution context's option, a `withFeatureFlags` in the query, or a runner's default -- that every door reads. The
+   planner settles it where it settles the database's functions. Under `CORRECT_SQL_SUBSTRING_INDEXING`,
+   legend-engine's in-store `substring` becomes its `substr`, which legend-engine always corrects. Under
+   `LEGACY_SQL_NULL_UNSAFE_EQUALS`, its in-store equality becomes the database's plain `=` (`equalOfTheDatabase`). No
+   flag reaches the lowering, and a flag nothing consumes is refused by name (`Feature.answered`). Census rows gone:
+   C02, C08, C12b, C16c, C16d, C17, C18, C19, C25. C10 and C11 stay, because a mid-calculation text stays faithful as
+   an edition's (item 8 of section 2). The finish line: the core's rows to go 32 -> 23, the system's 33 -> 24.
+   **Answers that move** (each in the step's report): lite's own `==` no longer honours the legacy flag, because in
+   Pure `withFeatureFlags` is the identity, and no passing test pinned the old answer. legend-engine's `eq` under that
+   flag is not retargeted (only its `==` is). legend-pure-only texts are refused where lite's code is typed. A product
+   program's and a product query's lets are placed by the query rule (the L3 audit's SF1). SQLite's Decimal arithmetic
+   is refused at the compatibility doors as on lite's own. **Pins moved** (item 22 (3)): the core contract
+   1,361 -> 1,362 and 241 -> 242; the equality ledger 12,099 -> 12,096 (a shrink); each ledger's notes say why. Still
+   L4's, not yet done: F09 (service tests in legend-engine's edition), F10 (channel B's rewrites), and lite's answers to
+   S456 to S460 measured.
+
 ## 3. What is proven (branch `claude/edition-proof-z7trsb`, draft PR #147 for CI)
 
 | Kind | Proof |
