@@ -406,6 +406,27 @@ Every landing step reports these numbers first, before and after. The guard that
    two runs before; 99.8 s on Linux at the same commit, 95 s to 118 s before; 32 s on a Linux desk): the package's
    tests and the exec code they run did not change in between, the run left no stack, so it is read as the runner's
    stall and rerun with the fix; if it recurs it is this work's to find.
+   **The heavy round** (`1351b116b` against `7ae7b26fc`, measured only): PCT channel A on lite's own door, channel B on
+   H2 and twice, both corpora's door parity and the answer snapshot did not move. Three manual targets did, none of them
+   a product answer:
+   - the warehouse's corpus pass lost four tests more (41 -> 45), the four of the order-free join above, by their rows'
+     order; the other 41 are lost on both commits.
+   - **The reference lane and the world census typed legend-engine's own Pure in lite's edition.** Since L4 that
+     edition refuses legend-pure's texts where they are typed (item 22 (7)), so 53 more of `core_relational`'s bodies
+     fail in the reference lane (1,011 -> 1,064: 43 `toRepresentation`, 6 an instance's `toString`, 3 `format`'s `%r`,
+     1 its `%05d`; none stopped failing), each a body of upstream's code, which means what legend-pure says. The world
+     census types it in legend-pure's edition now, as `SpecBodyCensusTest` has since L4 (it counts failures only). The
+     reference lane does not yet: it compares each call's resolution with legend-pure's, and legend-pure's edition
+     writes some calls as its own functions (a comparison as written, a `sort`, `max`, `min`, `greatest` or `least` that
+     keeps its ties, an empty cell's text, `parseJSON`), several overloads to one function, so the lane could not read
+     back which overload the code chose. It needs the type-checker to keep a rewritten call's own resolution beside
+     the function it becomes; until then it is red, as it was before this work (its golden lists 970 failing bodies
+     against 1,011 at the base, and its `PACKAGE assert` class has no reason row). A follow-up of this program, named
+     here.
+   - `update_ratchets_test` was red on both commits: every channel B judge size measured below its pin, and none had
+     been lowered; the one that moved between the two commits went down (`channel_b.grammar.judge.plan`, -79). The eight
+     are lowered to what they measure (`bazel run //pct:update_ratchets`, 2026-12-03), a shrink; no discovery count
+     moved.
 
 ## 3. What is proven (branch `claude/edition-proof-z7trsb`, draft PR #147 for CI)
 

@@ -234,8 +234,12 @@ public class ManifestWorldCensusTest {
             return;
         }
 
-        // 2. TYPE — every bodied function, once
-        SpecCompiler specs = new SpecCompiler(ctx);
+        // 2. TYPE — every bodied function, once, in legend-pure's edition: the closure is UPSTREAM's code (legend-pure's
+        // and legend-engine's own Pure), which means what legend-pure says, its texts included (format's %r,
+        // toRepresentation, an instance's toString); lite's edition refuses those in lite's own code alone since L4 of
+        // the one-edition program (item 22 (7) of the plan of record), and typed in lite's the closure's failing bodies
+        // grew with them (the heavy round of 2026-12-03, plan of record item 30). As SpecBodyCensusTest types it.
+        SpecCompiler specs = new SpecCompiler(ctx, com.legend.compiler.spec.edition.Edition.PURE);
         Map<String, int[]> perModule = new LinkedHashMap<>();   // ok, failed, walled, natives
         for (Module m : world) {
             perModule.put(m.name(), new int[4]);
