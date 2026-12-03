@@ -194,7 +194,10 @@ class ExecutionTraceTest {
                 new ExecutionPlan.Update(insert, null),
                 PlanRunnerTest.cell(ExecutionPlan.Sql.of("SELECT c FROM exec_trace_activity", target)))));
         Told told = new Told();
-        PlanRunner.stream(plan, Map.of(), PlanSessions.shared(), told, ONE);
+        // the writer made as a door makes it, which tells it the run's id (census C35, 2026-12-03: until then the runner
+        // told a bare sink the id itself, ResultSink.execution)
+        PlanRunner.stream(plan, Map.of(), PlanSessions.shared(),
+                new com.legend.result.Output.Rows(told).writerFor(plan, ONE), ONE);
         assertEquals(List.of(ONE, "columns", ONE.toString(), "end"), told.told);
     }
 
