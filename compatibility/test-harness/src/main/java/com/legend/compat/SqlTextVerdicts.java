@@ -265,9 +265,12 @@ final class SqlTextVerdicts {
             planned = planned.decidedAtVerdict();
         }
         int appeal = EngineTextPlanning.appeal(env, planned::numbered);
+        // SPIKE D: a step whose appeal reads its rows on demand runs under the origin the rows leg was read under
+        // after the run (REFEREE_OURS, the census's label; the arm's own for a deferred text)
+        List<com.legend.testexecutionplan.TestPlan.Side> demand = planned.demand();
+        String origin = c.oursOrigin() == null && !demand.isEmpty() ? "REFEREE_OURS" : c.oursOrigin();
         return EngineTextPlanning.check(List.of(golden, ours), new HostJudgment.EdgeJudged(new EngineTextJudgment(
-                c.name(), c.golden(), c.ours(), c.textEqual(), c.decline()), appeal, c.oursOrigin(), routed,
-                planned.demand()));
+                c.name(), c.golden(), c.ours(), c.textEqual(), c.decline()), appeal, origin, routed, demand));
     }
 
     /** Whether {@code bare} is {@code assertEquals} or {@code assertNotEquals}: the equality arm's family. */
