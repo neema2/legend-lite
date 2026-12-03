@@ -169,6 +169,8 @@ GENERIC_ARCHITECTURE_RULES = [
     "javaSqlIsFunnelledToTheCharteredSeam",
     "jdbcSendsAtOneChokePoint",
     "lexerIsPrivateToTheParser",
+    # what an edition swapped, read by no main class of any module (2026-12-03)
+    "nothingDecidesByWhatAnEditionSwapped",
     "noJdbcTypeInAPublicSignatureOutsideTheSeam",
     "noProductClassReachesTheEdge",
     "noThreadLocalState",

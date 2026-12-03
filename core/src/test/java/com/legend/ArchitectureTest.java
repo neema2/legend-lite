@@ -2997,6 +2997,44 @@ final class ArchitectureTest {
                     + " pinned exceptions only shrink; see the rule javadoc");
 
     /**
+     * <strong>What an edition swapped is provenance, never a decision</strong> (the user, 2026-12-03: "Yes add the
+     * original when we swap function but make sure nothing uses it for any real decision"). Where the type-checker gives
+     * a call its edition's own function ({@code Typer.doorsOwn}), the call keeps what its code wrote
+     * ({@code TypedNativeCall.written}) for the reference lane, which compares the overload the code chose with
+     * legend-pure's. No class of the product's or the edge's main code reads it -- not the accessor, not the record's --
+     * so no planner, lowering, door or presenter can tell an edition's function from the code it stands for, which
+     * would be a mode after the type-checker (tenet 6 of the six). The type-checker makes it; only tests and the lane
+     * read it. Run again over the system's jars (GENERIC_ARCHITECTURE_RULES).
+     */
+    @Test
+    void nothingDecidesByWhatAnEditionSwapped() {
+        NOTHING_READS_WHAT_AN_EDITION_SWAPPED.check(CORE_AND_EDGE_CLASSES);
+    }
+
+    /** {@link #nothingDecidesByWhatAnEditionSwapped} fails on a class that reads what an edition swapped
+     *  ({@code PlantedEditionSwapReader}, planted for this alone). */
+    @Test
+    void theSwapRuleBitesAPlantedReader() {
+        bites(NOTHING_READS_WHAT_AN_EDITION_SWAPPED, PlantedEditionSwapReader.class);
+    }
+
+    /** The rule of {@link #nothingDecidesByWhatAnEditionSwapped}: {@code TypedNativeCall.written()} or an accessor of
+     *  its {@code Written}, by a call or a reference ({@link #reachesCodeUnitWhere}), from any class but the call
+     *  itself. */
+    static final com.tngtech.archunit.lang.ArchRule NOTHING_READS_WHAT_AN_EDITION_SWAPPED = noClasses()
+            .that().resideInAPackage("com.legend..")
+            .and().doNotHaveFullyQualifiedName("com.legend.compiler.spec.typed.TypedNativeCall")
+            .and().doNotHaveFullyQualifiedName("com.legend.compiler.spec.typed.TypedNativeCall$Written")
+            .should().accessTargetWhere(reachesCodeUnitWhere("what an edition swapped (TypedNativeCall.written)",
+                    a -> (a.getTargetOwner().getFullName().equals("com.legend.compiler.spec.typed.TypedNativeCall")
+                                    && a.getName().equals("written"))
+                            || (a.getTargetOwner().getFullName()
+                                    .equals("com.legend.compiler.spec.typed.TypedNativeCall$Written")
+                                    && !a.getName().equals("<init>"))))
+            .as("What an edition swapped is provenance for a measurement: no main class reads"
+                    + " TypedNativeCall.written");
+
+    /**
      * <strong>P2, one constructor (docs/DATA_IN_THE_PLAN_2026_11_09.md 6; turned on 2026-11-09 after the M1 tenets
      * audit's finding 3).</strong> A plan's {@code ExecutionPlan.Load} is made by {@code planner.LoadPlanner} alone, with
      * its one identity scheme; the plan's JSON reader rebuilds what a writer wrote. (Until L4a, 2026-11-09,

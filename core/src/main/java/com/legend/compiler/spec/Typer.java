@@ -422,7 +422,11 @@ final class Typer {
             throw new IllegalStateException("the edition's function " + door + " is declared " + found.size()
                     + " times");
         }
-        return new com.legend.compiler.spec.typed.TypedNativeCall(found.get(0), args, c.info(), c.pos());
+        // what the code wrote, kept on the call: the choice cannot be read back from the edition's function, which two
+        // overloads can share (2026-12-03; provenance for a measurement, read by no main code:
+        // ArchitectureTest.nothingDecidesByWhatAnEditionSwapped)
+        return new com.legend.compiler.spec.typed.TypedNativeCall(found.get(0), args, c.info(), c.pos(),
+                new com.legend.compiler.spec.typed.TypedNativeCall.Written(c.callee(), c.args().size()));
     }
 
     /** The setting that answers a comparison by {@code chosen}: the door's, or lite's own for lite's own function

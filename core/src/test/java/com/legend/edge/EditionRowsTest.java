@@ -89,6 +89,40 @@ class EditionRowsTest {
         assertEquals(List.of(sort), called(Compiler.query(ctx, "|[3.0, 3, 1]->sort()"), ties, sort));
     }
 
+    @Test
+    @DisplayName("a call its edition swaps keeps what its code wrote (the reference lane's measurement); a call no"
+            + " edition swaps keeps nothing; equality ignores it")
+    void aSwappedCallKeepsWhatItsCodeWrote() {
+        // 2026-12-03, the user: "Yes add the original when we swap function but make sure nothing uses it for any real
+        // decision" -- read here, by a test, and by the reference lane; by no main class
+        // (ArchitectureTest.nothingDecidesByWhatAnEditionSwapped)
+        var ctx = Compiler.compileModel(MODEL);
+        String ties = Pure.Lite.SORT_KEEPING_TIES;
+        String sort = "meta::pure::functions::collection::sort";
+        var swapped = callsOf(Compiler.query(ctx, "|[3.0, 3, 1]->sort()").inEdition(Edition.PURE), ties);
+        assertEquals(1, swapped.size());
+        var c = swapped.get(0);
+        assertEquals(sort, c.written().callee().qualifiedName());
+        assertEquals(1, c.written().args());
+        assertEquals(new com.legend.compiler.spec.typed.TypedNativeCall(c.callee(), c.args(), c.info(), c.pos()), c);
+        var plain = callsOf(Compiler.query(ctx, "|[3.0, 3, 1]->sort()"), sort);
+        assertEquals(1, plain.size());
+        assertEquals(null, plain.get(0).written());
+    }
+
+    private static List<com.legend.compiler.spec.typed.TypedNativeCall> callsOf(com.legend.TypedQuery q, String fqn) {
+        List<com.legend.compiler.spec.typed.TypedNativeCall> found = new java.util.ArrayList<>();
+        java.util.ArrayDeque<com.legend.compiler.spec.typed.TypedSpec> todo = new java.util.ArrayDeque<>(q.body());
+        while (!todo.isEmpty()) {
+            var n = todo.pop();
+            if (n instanceof com.legend.compiler.spec.typed.TypedNativeCall c && c.callee().qualifiedName().equals(fqn)) {
+                found.add(c);
+            }
+            n.children().forEach(todo::push);
+        }
+        return found;
+    }
+
     /** The calls in {@code q}'s typed body of the functions named {@code fqns}, by name, in the order met. */
     static List<String> calledIn(com.legend.TypedQuery q, String... fqns) {
         return called(q, fqns);

@@ -23,10 +23,32 @@ import java.util.List;
  *               source info, and our raising expressions are native calls).
  *               Excluded from equality, exactly the {@code AppliedFunction}
  *               idiom — a position is provenance, never call identity.
+ * @param written what the code wrote, where its edition chose another function for the call
+ *               ({@code Typer.doorsOwn}; null where it did not): PROVENANCE for a measurement, never an input to a
+ *               decision (the user, 2026-12-03: "Yes add the original when we swap function but make sure nothing
+ *               uses it for any real decision"). No class of any module's main code reads it
+ *               ({@code ArchitectureTest.nothingDecidesByWhatAnEditionSwapped}); the reference lane reads it, to
+ *               compare the overload the code chose with legend-pure's. Excluded from equality, as {@code pos} is.
  */
 public record TypedNativeCall(TypedFunction callee, List<TypedSpec> args, ExprType info,
-        @com.legend.base.Nullable com.legend.protocol.SourceInfo pos)
+        @com.legend.base.Nullable com.legend.protocol.SourceInfo pos, @com.legend.base.Nullable Written written)
         implements TypedSpec {
+
+    /**
+     * The call as its code wrote it, where an edition chose another function for it (2026-12-03): the overload the
+     * written call resolved to, and how many of the call's arguments are the code's own (an edition's word argument
+     * follows them). Kept because the choice cannot be read back from the edition's function: two overloads can become
+     * one (legend-pure's {@code max(Number[*])} and {@code max(X[*])} both become the tie-keeping maximum).
+     *
+     * @param callee the overload the written call resolved to
+     * @param args   how many of the call's arguments the code wrote
+     */
+    public record Written(TypedFunction callee, int args) {
+        public Written {
+            java.util.Objects.requireNonNull(callee, "callee");
+        }
+    }
+
     // the stamp (outsideStore, the edition program's step 2, 2026-11-25) went with L4 of the one-edition program,
     // 2026-12-02: the door's table that read it is deleted, each of its rows a function the type-checker chooses and
     // the planner makes Pure's own outside a store query (compiler.spec.edition.OutsideAStoreQuery)
@@ -34,9 +56,15 @@ public record TypedNativeCall(TypedFunction callee, List<TypedSpec> args, ExprTy
         args = List.copyOf(args);
     }
 
+    /** A call no edition swapped. */
+    public TypedNativeCall(TypedFunction callee, List<TypedSpec> args, ExprType info,
+            @com.legend.base.Nullable com.legend.protocol.SourceInfo pos) {
+        this(callee, args, info, pos, null);
+    }
+
     /** Position-free form — synthesis, rewrites, tests. */
     public TypedNativeCall(TypedFunction callee, List<TypedSpec> args, ExprType info) {
-        this(callee, args, info, null);
+        this(callee, args, info, null, null);
     }
 
     @Override
@@ -52,6 +80,13 @@ public record TypedNativeCall(TypedFunction callee, List<TypedSpec> args, ExprTy
         return java.util.Objects.hash(callee, args, info);
     }
 
+    /** The record's text without {@code written}, as it was before it (2026-12-03): what an edition swapped is read by
+     *  the measurement alone, never from a call's text. */
+    @Override
+    public String toString() {
+        return "TypedNativeCall[callee=" + callee + ", args=" + args + ", info=" + info + ", pos=" + pos + "]";
+    }
+
     /** The native's simple name (e.g. {@code length}) &mdash; display convenience, not a dispatch key. */
     public String function() {
         return callee.qualifiedName();
@@ -64,7 +99,7 @@ public record TypedNativeCall(TypedFunction callee, List<TypedSpec> args, ExprTy
 
     @Override
     public TypedSpec withChildren(java.util.List<TypedSpec> kids) {
-        return new TypedNativeCall(callee, kids, info, pos);
+        return new TypedNativeCall(callee, kids, info, pos, written);
     }
     /** The qualified name of the platform function this call's code wrote ({@link com.legend.builtin.WrittenAs}: an
      *  edition's function read as the one it stands for); the callee's own for any other call. */
@@ -80,6 +115,6 @@ public record TypedNativeCall(TypedFunction callee, List<TypedSpec> args, ExprTy
 
     @Override
     public TypedSpec withInfo(ExprType info) {
-        return new TypedNativeCall(callee, args, info, pos);
+        return new TypedNativeCall(callee, args, info, pos, written);
     }
 }
