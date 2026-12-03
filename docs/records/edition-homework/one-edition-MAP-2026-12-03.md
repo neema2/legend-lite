@@ -149,15 +149,22 @@ All on one scratch branch, measured in one round, then an independent audit of t
 **Spike 1, the plan texts in the test runner** (branch `claude/one-edition-spikes-z7trsb`):
 - Built. The test planner writes each plan-text answer into the body before the core plans it
   (`testplan.PlanTextStage`), and the core refuses every plan-text call with one sentence (`planner.NoPlanTexts`).
-- Two things broke and are fixed, both because the stage first ran on the body as written, before any helper was
-  inlined, where the core used to answer each call after inlining:
+- Three things broke and are fixed, all because the stage first ran on the body as written, before any helper was
+  inlined and any let was folded into its readers, where the core used to answer each call after both:
   1. The SQL-text assert (`assertSameSQL`) reads its producer call itself, and the stage had already replaced it with
      its text, so the assert was refused. The stage now leaves an assert's sides to where its judge plans them, after
      inlining, which is where the core answered them before (`BodyDriver.harnessStaged`).
   2. A plan text computed from the body as written could fail where the inlined form succeeds. The stage now reads a
      statement through the test's own helpers with the print door's helper reading (step 8's B8), moved into the test
      runner so all three share it (`testplan.ThroughHelpers`; your suggestion, 2026-12-03). A failure that remains is
-     kept and raised only where the core reaches the call, so a body fails the same way it did before.
+     kept and raised only where the core reaches the call, so a body fails the same way it did before. A plan handle
+     a helper builds registers its rows under its call site, whichever form the planner inlines.
+  3. A let holding a plan text that only `assertSameSQL` reads (`let sql = toSQLStringPretty(...)`, then
+     `assertSameSQL(golden, $sql)`) was replaced too, so the assert could not find its producer (three corpus bodies).
+     The planner never planned such a let on its own: it is folded into the assert's side. The stage now leaves a let
+     that only asserts read for their judges.
+- Measured with a temporary line listing every corpus body the lean-SQL run refuses, base against spike, on DuckDB:
+  194 on the base; on the spike, before fix 3, the same 194 plus those three.
 - The cost, from the guards: the test runner reaches 12 more of the core's members (the contract count goes from 1,360
   to 1,372), and the stage mints typed nodes outside the compiler (a pinned rule). Most of the new reaches are the
   staging walk and the plan-text catalog. The build should give the test runner one core entry for this instead.
