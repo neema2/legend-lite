@@ -89,13 +89,12 @@ final class PlanTextStage {
             // a handle's rows the harness's plan model cannot build register nothing (its named refusals); any other
             // failure refuses the body at planning, as it did where the core registered them (DatabaseHalfDe5Test's
             // mapping error, register S393)
-            handles(statement, letPrefix, specs, env, plans, rows);
+            // (read through the test's own helpers first: a handle a helper builds registers its rows too, under its
+            // call site, PlanRows.scopeId, whichever form the planner inlines)
+            TypedSpec read = throughHelpers(statement, letPrefix, i, specs, memo);
+            handles(read, letPrefix, specs, env, plans, rows);
             try {
-                TypedSpec read = throughHelpers(statement, letPrefix, i, specs, memo);
                 staged = stage(read, letPrefix, routines, plans, env, specs);
-                if (staged == read) {
-                    staged = statement;
-                }
             } catch (RuntimeException e) {
                 // a statement whose answer cannot be written is left as written, its failure kept: the core raises it
                 // only where it reaches the call (Staged.reached), as its own staging did, so a body the core refuses
@@ -182,9 +181,11 @@ final class PlanTextStage {
         return false;
     }
 
+    /** A plan-text call, a DDL statement, or a plan handle (whose rows this stage computes). */
     private static boolean isPlanText(TypedSpec s) {
         return NativeDispatch.RoutineCall.routineOf(s).isPresent()
-                || s instanceof TypedNativeCall ds && NativeFn.DdlStatement.of(ds.callee().id()).isPresent();
+                || s instanceof TypedNativeCall ds && (NativeFn.DdlStatement.of(ds.callee().id()).isPresent()
+                        || PlatformTypes.EXECUTION_PLAN.equals(ds.callee().qualifiedName()));
     }
 
     /** An assert's side, inlined by its judge ({@code planner.BodyPlanner.inlinedSide}), with every plan-text call and
@@ -195,6 +196,11 @@ final class PlanTextStage {
             PlanEnv env) {
         if (plans == null) {
             return inlined;
+        }
+        // the rows of every plan handle the inlined side builds (a helper's too), into the side's planning environment,
+        // as the core registered them from an inlined body until they left it
+        for (int i = 0; i < inlined.size(); i++) {
+            handles(inlined.get(i), inlined.subList(0, i), specs, env, plans, env.planRows());
         }
         Map<String, NativeDispatch.Routine> routines = routines(plans, specs, env);
         final List<TypedSpec> stageEnv = inlined;
