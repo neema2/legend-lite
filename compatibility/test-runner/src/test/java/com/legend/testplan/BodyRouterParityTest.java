@@ -1919,11 +1919,22 @@ class BodyRouterParityTest {
                             .executionPlan(runtime, java.util.Set.of(), style));
             assertTrue(refused.getMessage().contains("are not a user's to call"), refused.getMessage());
         }
-        // at the corpus's door: the harness's options, which install its plan texts
+        // at the corpus's door: the harness's options, which install its plan texts; its failure words are
+        // legend-pure's, which print the actual text bare
         boolean was = COMPAT.get();
         COMPAT.set(Boolean.TRUE);
         try {
-            return actualOf(backend, ctx, runtime, "", expr, setup);
+            Run run = run(backend, ctx, runtime, "{| assertEquals('no such text', " + expr + ");}",
+                    "select count(*) from FIRM", setup, com.legend.testplan.PlanningOptions.JudgeMode.HOST);
+            String marker = run.outcome.contains("\nactual:   ") ? "\nactual:   "
+                    : run.outcome.contains(", actual: ") ? ", actual: " : ", got ";
+            int from = run.outcome.lastIndexOf(marker);
+            assertTrue(run.outcome.startsWith("AssertFailed") && from >= 0, "an assert's failure naming its actual: "
+                    + run.outcome);
+            String shown = run.outcome.substring(from + marker.length());
+            assertTrue(!shown.isEmpty() && shown.charAt(0) != '"' && shown.charAt(0) != '\'',
+                    "the actual text bare at the corpus's door: " + shown);
+            return shown;
         } finally {
             COMPAT.set(was);
         }

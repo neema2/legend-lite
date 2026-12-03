@@ -350,6 +350,8 @@ class HookRulingTest {
             "com.legend.testexec.NoEdgeRun", "com.legend.testexec.NoEdgeRun$Hearing",
             // census C1, 2026-11-17: the product's edge hook, which records no ledger
             "com.legend.testexecutionplan.NoEdge",
+            // the product's SQL-text arm, which claims no assert (the one-seam audit, 2026-12-03, interim)
+            "com.legend.testplan.NoEngineTestText",
             // the product's plan text, which refuses each plan-text call by name (the one-seam audit, 2026-12-03, the user's "we can do A": the product's own object where an absent hook was checked at each reader -- INTERIM under the one-seam goal (AGENTS.md): still a hook, its call sites counted by OneSeamLedgerTest and to collapse to one)
             "com.legend.testplan.NoUpstreamPlans");
 

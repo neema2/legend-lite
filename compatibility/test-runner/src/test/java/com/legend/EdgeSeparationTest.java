@@ -145,9 +145,9 @@ class EdgeSeparationTest {
                     "B2 HOOK-RULED 2026-11-17; C07 moved 2026-12-03 (L7)"),
             // the product's own objects of the two hooks (the one-seam audit, 2026-12-03, the user's "we can do A": the product's own object where an absent hook was checked at each reader -- INTERIM under the one-seam goal (AGENTS.md): still a hook, its call sites counted by OneSeamLedgerTest and to collapse to one)
             Map.entry("com.legend.testplan.NoUpstreamPlans -> com.legend.testplan.UpstreamPlans",
-                    "B2 HOOK-RULED; the product's object 2026-12-03 (the one-seam audit, interim)"),
+                    "B2 HOOK-RULED 2026-12-03 (the product's object; the one-seam audit, interim)"),
             Map.entry("com.legend.testplan.NoEngineTestText -> com.legend.testplan.EngineTestText",
-                    "C4; the product's object 2026-12-03 (the one-seam audit, interim)"),
+                    "C4 HOOK-RULED 2026-12-03 (the product's object; the one-seam audit, interim)"),
             Map.entry("com.legend.testdoor.ExecuteOptions -> com.legend.testplan.UpstreamPlans",
                     "B2 HOOK-RULED 2026-11-17; C07 moved 2026-12-03 (L7)"),
             Map.entry("com.legend.testplan.PlanningOptions -> com.legend.testplan.UpstreamPlans",

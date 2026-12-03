@@ -173,8 +173,11 @@ class CoreContractLedgerTest {
      *  test-only units the test planner called (the style's facet ask and the routines' staging) went with it, above.
      *  242 -> 241 (2026-12-03, a shrink; the user's "as long as the product is single statement"): TestDataPlanner$Planned
      *  #csv() no longer test-only -- legend-engine's routes run the product's one statement again and re-lay out its text
-     *  (edge.TestDataRoutes.routesText; TestDataPlanner#lines, the statement a table they ran, deleted). */
-    static final int TEST_ONLY_DOORS = 241;
+     *  (edge.TestDataRoutes.routesText; TestDataPlanner#lines, the statement a table they ran, deleted).
+     *  241 -> 240 (2026-12-03, the one-seam audit's batch A, a shrink measured by the guard's round: one test-only door
+     *  fewer after C13's format as data and the plan handle's tolerance left the planner; the list is
+     *  core-contract-test-only-doors.txt in the test's outputs). */
+    static final int TEST_ONLY_DOORS = 240;
 
     static final Set<String> MACHINERY_PACKAGES = Set.of("com.legend.testplan", "com.legend.testexec",
             "com.legend.testexecutionplan", "com.legend.test", "com.legend.testdoor", "com.legend.probe");
