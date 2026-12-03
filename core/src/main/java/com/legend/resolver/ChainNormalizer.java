@@ -204,8 +204,8 @@ public final class ChainNormalizer {
 
     private static TypedSpec unwrapSinglePick(TypedSpec n) {
         while (n instanceof TypedNativeCall c && !c.args().isEmpty()) {
-            // as its code wrote it (com.legend.builtin.WrittenAs: legend-engine's toOne with no check is a toOne; L4, 2026-12-02)
-            com.legend.model.FunctionId key = com.legend.builtin.WrittenAs.id(c.callee().id());
+            // as its code wrote it (TypedNativeCall.writtenId: legend-engine's toOne with no check is a toOne; L4, 2026-12-02)
+            com.legend.model.FunctionId key = c.writtenId();
             boolean pick = (Pure.AT_MULTIPLICITY_TO_ONE.contains(key) && c.args().size() == 1)
                     || ((Pure.AT_RELATION_FIRST.contains(key) || Pure.AT_COLLECTION_FIRST.contains(key)) && c.args().size() == 1)
                     // distinctness does not change WHICH elements: identity-preserving

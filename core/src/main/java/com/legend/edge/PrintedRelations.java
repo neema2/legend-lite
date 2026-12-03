@@ -486,13 +486,13 @@ public final class PrintedRelations {
         }
         TypedSpec s = unwrapped(e);
         if (s instanceof TypedNativeCall c) {
-            // an edition's call as its code wrote it (builtin.WrittenAs: a cell's text and a join that write a word for
-            // an empty cell, L4 of the one-edition program, 2026-12-02)
+            // an edition's call as its code wrote it (TypedNativeCall.writtenName: a cell's text and a join that write a
+            // word for an empty cell, L4 of the one-edition program, 2026-12-02)
             String name = c.writtenName();
             List<TypedSpec> own = c.writtenArgs();
             if (name.equals(com.legend.builtin.Pure.Lite.CELL_TEXT) && own.size() == 1
                     && own.get(0) instanceof TypedNativeCall text && text.args().size() == 1
-                    && writtenAs(text.callee().id(), com.legend.builtin.Pure.TO_STRING__ANY_1)
+                    && writtenAs(text, com.legend.builtin.Pure.TO_STRING__ANY_1)
                     && cellOf(text.args().get(0), row, schema) instanceof String column) {
                 parts.add(new PureRelationText.RowPart.Cell(column, true));
                 return true;
@@ -511,7 +511,7 @@ public final class PrintedRelations {
                 }
                 return !run.elements().isEmpty();
             }
-            com.legend.model.FunctionId written = com.legend.builtin.WrittenAs.id(c.callee().id());
+            com.legend.model.FunctionId written = c.writtenId();
             boolean makeString = com.legend.builtin.Pure.AT_STRING_MAKE_STRING.contains(written);
             boolean joinStrings = com.legend.builtin.Pure.AT_STRING_JOIN_STRINGS.contains(written);
             if ((makeString || joinStrings) && !own.isEmpty()
@@ -606,8 +606,8 @@ public final class PrintedRelations {
             return rows;
         }
         if (unwrapped(e) instanceof TypedNativeCall j && !j.args().isEmpty()) {
-            // as its code wrote it (builtin.WrittenAs)
-            com.legend.model.FunctionId written = com.legend.builtin.WrittenAs.id(j.callee().id());
+            // as its code wrote it (TypedNativeCall.writtenId)
+            com.legend.model.FunctionId written = j.writtenId();
             List<TypedSpec> own = j.writtenArgs();
             boolean makeString = com.legend.builtin.Pure.AT_STRING_MAKE_STRING.contains(written);
             boolean joinStrings = com.legend.builtin.Pure.AT_STRING_JOIN_STRINGS.contains(written);
@@ -632,8 +632,8 @@ public final class PrintedRelations {
             return json;
         }
         if (e instanceof TypedNativeCall c) {
-            // as its code wrote it (builtin.WrittenAs: legend-engine's database text of a Float or a DateTime is the
-            // toString written; L4, 2026-12-02)
+            // as its code wrote it (TypedNativeCall.writtenName: legend-engine's database text of a Float or a DateTime
+            // is the toString written; L4, 2026-12-02)
             String name = c.writtenName();
             // a value's toString at legend-pure's doors (the edition program's step 8, 2026-11-26): a Float's, printed
             // by legend-pure's rule in Java from the double the database computed (PureValueText.value)
@@ -773,7 +773,7 @@ public final class PrintedRelations {
         }
         TypedNativeCall query;
         if (cur instanceof TypedNativeCall parse && parse.args().size() == 1
-                && writtenAs(parse.callee().id(),
+                && writtenAs(parse,
                         com.legend.builtin.Pure.PARSE_JSON__STRING_1)) {
             query = legendQuery(parse.args().get(0), scope, lets);
         } else if (backwards.isEmpty()) {
@@ -844,7 +844,7 @@ public final class PrintedRelations {
             } else if (cur instanceof com.legend.compiler.spec.typed.TypedMap map) {
                 cur = map.source();
             } else if (cur instanceof TypedNativeCall parse && parse.args().size() == 1
-                    && writtenAs(parse.callee().id(),
+                    && writtenAs(parse,
                             com.legend.builtin.Pure.PARSE_JSON__STRING_1)) {
                 cur = parse.args().get(0);
             } else {
@@ -865,7 +865,7 @@ public final class PrintedRelations {
             if (com.legend.builtin.Pure.AT_JSON_TO_COMPACT_JSONSTRING.contains(c.callee().id())) {
                 return new Stepped(c.args().get(0), new JsonWalk.Compact());
             }
-            if (writtenAs(c.callee().id(), com.legend.builtin.Pure.TO_ONE__T_MANY)) {
+            if (writtenAs(c, com.legend.builtin.Pure.TO_ONE__T_MANY)) {
                 return new Stepped(c.args().get(0), new JsonWalk.ToOne());
             }
             if (c.callee().id().equals(com.legend.model.FunctionId.of(com.legend.builtin.Pure.SIZE__ANY_MANY))) {
@@ -978,10 +978,9 @@ public final class PrintedRelations {
                 && !schema.columns().isEmpty() && schema.dynamicColumns().isEmpty();
     }
 
-    /** Whether {@code called} is an edition's function written in place of {@code platform}, or {@code platform}
-     *  itself (WrittenAs#is until L4's guards, 2026-12-03: the edge its one reader). */
-    private static boolean writtenAs(com.legend.model.FunctionId called,
-            com.legend.model.NativeFunctionDefinition platform) {
-        return com.legend.builtin.WrittenAs.id(called).equals(com.legend.model.FunctionId.of(platform));
+    /** Whether {@code call}'s code wrote {@code platform} ({@link TypedNativeCall#writtenId}: an edition's function
+     *  written in place of it, or {@code platform} itself). */
+    private static boolean writtenAs(TypedNativeCall call, com.legend.model.NativeFunctionDefinition platform) {
+        return call.writtenId().equals(com.legend.model.FunctionId.of(platform));
     }
 }

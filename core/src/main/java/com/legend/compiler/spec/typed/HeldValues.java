@@ -134,7 +134,7 @@ public final class HeldValues {
             case TypedDrop o -> o.source();
             case TypedSlice o -> o.source();
             case TypedNativeCall read when !read.args().isEmpty()
-                    && (KEEPS_ITS_VALUES.contains(read.callee().id()) || ONE_OF_A_LIST.contains(com.legend.builtin.WrittenAs.id(read.callee().id())))
+                    && (KEEPS_ITS_VALUES.contains(read.callee().id()) || ONE_OF_A_LIST.contains(read.writtenId()))
                     -> read.args().get(0);
             default -> null;
         };

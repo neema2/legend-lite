@@ -423,8 +423,9 @@ final class Typer {
                     + " times");
         }
         // what the code wrote, kept on the call: the choice cannot be read back from the edition's function, which two
-        // overloads can share (2026-12-03; provenance for a measurement, read by no main code:
-        // ArchitectureTest.nothingDecidesByWhatAnEditionSwapped)
+        // overloads can share (2026-12-03). The one record of it, read through the call's writtenId, writtenName and
+        // writtenArgs, the same in every edition; never whether an edition swapped the call
+        // (ArchitectureTest.nothingDecidesByWhatAnEditionSwapped)
         return new com.legend.compiler.spec.typed.TypedNativeCall(found.get(0), args, c.info(), c.pos(),
                 new com.legend.compiler.spec.typed.TypedNativeCall.Written(c.callee(), c.args().size()));
     }

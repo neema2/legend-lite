@@ -24,11 +24,18 @@ import java.util.List;
  *               Excluded from equality, exactly the {@code AppliedFunction}
  *               idiom — a position is provenance, never call identity.
  * @param written what the code wrote, where its edition chose another function for the call
- *               ({@code Typer.doorsOwn}; null where it did not): PROVENANCE for a measurement, never an input to a
- *               decision (the user, 2026-12-03: "Yes add the original when we swap function but make sure nothing
- *               uses it for any real decision"). No class of any module's main code reads it
- *               ({@code ArchitectureTest.nothingDecidesByWhatAnEditionSwapped}); the reference lane reads it, to
- *               compare the overload the code chose with legend-pure's. Excluded from equality, as {@code pos} is.
+ *               ({@code Typer.doorsOwn}; null where it did not): the one record of it (the user, 2026-12-03, "ideally
+ *               merges into one way of writing", then "Okay agree with all": the catalogue's table that read an
+ *               edition's function back as a platform function, {@code builtin.WrittenAs}, is deleted, since it could
+ *               not tell which of two overloads the code wrote). A reader that recognises a call by what its code
+ *               wrote reads it through {@link #writtenId}, {@link #writtenName} and {@link #writtenArgs}, which say
+ *               the same in every edition: what the code wrote does not depend on who is asking. The record itself
+ *               is read by no class of any module's main code but this one
+ *               ({@code ArchitectureTest.nothingDecidesByWhatAnEditionSwapped}), so no planner, lowering, door or
+ *               presenter can ask WHETHER an edition swapped a call (a mode after the type-checker, tenet 6 of the
+ *               six); the reference lane reads it, to compare the overload the code chose with legend-pure's. Kept
+ *               by every rewrite of the call ({@link #withChildren}, {@link #withInfo}, {@link #with}). Excluded
+ *               from equality, as {@code pos} is.
  */
 public record TypedNativeCall(TypedFunction callee, List<TypedSpec> args, ExprType info,
         @com.legend.base.Nullable com.legend.protocol.SourceInfo pos, @com.legend.base.Nullable Written written)
@@ -46,6 +53,9 @@ public record TypedNativeCall(TypedFunction callee, List<TypedSpec> args, ExprTy
     public record Written(TypedFunction callee, int args) {
         public Written {
             java.util.Objects.requireNonNull(callee, "callee");
+            if (args < 0) {
+                throw new IllegalArgumentException("a call's written arguments: " + args);
+            }
         }
     }
 
@@ -54,6 +64,10 @@ public record TypedNativeCall(TypedFunction callee, List<TypedSpec> args, ExprTy
     // the planner makes Pure's own outside a store query (compiler.spec.edition.OutsideAStoreQuery)
     public TypedNativeCall {
         args = List.copyOf(args);
+        if (written != null && written.args() > args.size()) {
+            throw new IllegalStateException("a call of " + callee.qualifiedName() + " written with " + written.args()
+                    + " arguments holds " + args.size());
+        }
     }
 
     /** A call no edition swapped. */
@@ -101,16 +115,28 @@ public record TypedNativeCall(TypedFunction callee, List<TypedSpec> args, ExprTy
     public TypedSpec withChildren(java.util.List<TypedSpec> kids) {
         return new TypedNativeCall(callee, kids, info, pos, written);
     }
-    /** The qualified name of the platform function this call's code wrote ({@link com.legend.builtin.WrittenAs}: an
-     *  edition's function read as the one it stands for); the callee's own for any other call. */
-    public String writtenName() {
-        return com.legend.builtin.WrittenAs.qualifiedName(callee.id(), callee.qualifiedName());
+    /** This call rebuilt over {@code args}, typed {@code info}, at {@code pos}: the same function, and what its code
+     *  wrote kept (a rewrite that keeps the call keeps it; one that changes how many arguments a call an edition swapped
+     *  holds is refused, above). */
+    public TypedNativeCall with(List<TypedSpec> args, ExprType info,
+            @com.legend.base.Nullable com.legend.protocol.SourceInfo pos) {
+        return new TypedNativeCall(callee, args, info, pos, written);
     }
 
-    /** The arguments as this call's code wrote them ({@link com.legend.builtin.WrittenAs}: an edition's word arguments
-     *  dropped). */
+    /** The id of the function this call's code wrote: the overload the written call resolved to, where its edition
+     *  chose another function for it; the callee's own for any other call. */
+    public com.legend.model.FunctionId writtenId() {
+        return written == null ? callee.id() : written.callee().id();
+    }
+
+    /** The qualified name of the function this call's code wrote ({@link #writtenId}'s). */
+    public String writtenName() {
+        return written == null ? callee.qualifiedName() : written.callee().qualifiedName();
+    }
+
+    /** The arguments as this call's code wrote them: an edition's word arguments, which follow them, dropped. */
     public List<TypedSpec> writtenArgs() {
-        return com.legend.builtin.WrittenAs.args(callee.id(), args);
+        return written == null ? args : args.subList(0, written.args());
     }
 
     @Override
