@@ -51,13 +51,9 @@ public final class TestPlanner {
                 runtimeFqn).type());
         BodyDriver.refusePlanHandlesOffTheEdge(typed, options);
         // a test-data generator the body binds planned first (B2d.2, 2026-11-11): its reads the values they are, so the
-        // body is classed and planned as any other
-        // its texts print a timestamp as the plan's style prints one (L9, the user's ruling of 2026-11-12; census C1,
-        // 2026-11-17: a two-form kind): the product's clean form, upstream's at the edge
-        com.legend.testdatagen.TestDataPlanner.Printing printing = options.style().twoForm(
-                com.legend.testdatagen.TestDataPlanner.Printing.class,
-                com.legend.testdatagen.LitePrinting.INSTANCE);
-        return plan(withUnreadLets(GeneratedTestData.planned(typed, dialect, runtimeFqn, printing,
+        // body is classed and planned as any other; its texts print a timestamp as its code's edition means (C13, the
+        // one-edition program's L7, 2026-12-03: a fact on the generator's node; the style's two-form printing until then)
+        return plan(withUnreadLets(GeneratedTestData.planned(typed, dialect, runtimeFqn,
                 options.style())), runtimeFqn,
                 dialect, options, facts);
     }

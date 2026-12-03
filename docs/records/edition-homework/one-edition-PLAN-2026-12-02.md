@@ -458,6 +458,45 @@ Every landing step reports these numbers first, before and after. The guard that
    deleting the slice 7 scratch branches (17 on the remote). The newer copy adds three of the next program's: phase
    1's design, the core API proposal's decisions A to H, the shrink-only script following a renamed file.
 
+33. **The user's rulings of 2026-12-03 on the open list, and what was done with them** (the answers put that day to
+   "1 Any downside to c12? ... 13 what's the reference lane fix?"; the user's reply, item by item: "3/ okay", "4/ (I)
+   okay", "5 okay", "7 okay", "8 okay", "9 okay", "11 okay", "12 okay", "Json okay", "Find cause, if not crazy expensive
+   fix it", "B10 seems a lot of work for little gain").
+   - **C14 done** ("yes the sql lite ran!"): every door's activity reports lite's own SQL for the database the statement
+     ran on; `ActivityTexts`, `LITE_ACTIVITY` and legend-engine's form deleted. On DuckDB two corpus tests go fail ->
+     pass (`testSubAggregationMultiLevelJoinString`, `testBase64H2`) and one pass -> fail,
+     `testQualifierFunctionConsistencyWithDataTypeProperty`: it edits the reported SQL with `replace` looking for
+     legend-engine's quoted alias, which lite's DuckDB SQL writes bare -- a print in the middle of a computation (the
+     print rule's 5), posted to the user as a register row the same day, its ruling pending.
+   - **C13(i) done** (the test door's half): a generator's timestamp text is a fact of its code's edition, written by the
+     type-checker on its node (`TypedTestDataGen#timestampsToTheSecond`, from the edition rows'
+     `generatedTimestampsToTheSecond`); legend-engine's to-the-second form is the core's (`LitePrinting.TO_THE_SECOND`);
+     the edge's `TestDataRoutes.FUNCTION`, the style's two-form `Printing` and the facet's `testDataTimestampText`
+     deleted. The route's layout (C13 (ii)) waits on the user's answer.
+   - **The abs/cast inconsistency fixed** (recorded 2026-11-29): two readers said which number family a value typed
+     Number holds -- the type-checker's join through arithmetic, stopped by an upcast, and the readers of a comparison's
+     held types, which read through an upcast and stopped at arithmetic -- so `abs((1.5)->cast(@Number) -
+     (2.5)->cast(@Number)) <= 1->cast(@Number)` was the database's `<=`, true, beside the same arithmetic upcast
+     outside, false. One list of the arithmetic natives and one join (`compiler.spec.typed.HeldValues.ARITHMETIC`,
+     `joinedType`, `joinedKind`), read by the type-checker's held types (`EqualityClasses.held`) and the lowering's
+     (`MixedEncoding.kindThroughUpcasts`): both false, as lite's ordering rule says. The equality ledger shrinks 3 lines.
+   - **"The same JSON document" stays the assert's own definition** ("Json okay"): no product function.
+   - **B10 (reading the golden instead of printing the actual) is not pursued** ("seems a lot of work for little gain").
+   - **The per-package edition map stays as it is for now** ("12 okay").
+   - **To do, ruled:** C07b relabelled a harness hook, its core readers moved into `testplan` ("3/ okay"); C05 an edition
+     row ("7 okay"); F02 measured, then fixed ("8 okay"); C04 (b), the translator handed to the test planner ("11
+     okay").
+   - **Put to the user again the same day, waiting:** unifying `WrittenAs` with the swapped call's record (the
+     table already decides real things, item 31's guard holds for the field alone); C12 (the one-value JSON shape at the
+     edge, the product keeping its always-array shape); C35 (the execution id a product feature, the plan never handed to
+     a writer); C13 (ii) (the route's layout re-spelled at the edge from lite's generator); C15 (5 corpus tests a lane,
+     all `rewrittenQuery` reads in `nonGroupBy.pure`: delete with a row, or a harness hook); `1 == 1.0` outside a store
+     (legend-engine's generated Java answers true for an `Integer[1]` and false for an `Integer[0..1]`: lite keeps Pure's
+     false as a row; and lite places a query's own filter over a model-to-model class under a graph fetch inside a store
+     query where legend-engine runs it in Java, a placement defect); `is` for instances, enumerations and model elements,
+     refused for primitives in lite; C06 (41 corpus tests carry a qualified key, none reads one mid-computation: the
+     presenter costs no test); the C14 row; deleting slice 7's 17 scratch branches.
+
 ## 3. What is proven (branch `claude/edition-proof-z7trsb`, draft PR #147 for CI)
 
 | Kind | Proof |

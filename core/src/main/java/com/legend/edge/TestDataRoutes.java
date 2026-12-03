@@ -48,53 +48,9 @@ public final class TestDataRoutes {
     private TestDataRoutes() {
     }
 
-    /** {@link EngineTestDataPrinting}'s one instance: the function's form under the compatibility rules. */
-    static final TestDataPlanner.Printing FUNCTION = new EngineTestDataPrinting();
-
-    /** The generator's text under the compatibility rules ({@code generateTestData}, the plan style's two-form answer
-     *  in {@code PureText.UPSTREAM}; J7/K12 of the edge audit, 2026-11-17, kept beside the routes' form, since every
-     *  class nested in {@code PureText} is an edge dialect): a timestamp as
-     *  legend-engine's test-data CSV writes it (L9; census C1); the rest -- the refusal of a starting table no identifier
-     *  names, the tables' and the columns' order, the header's names, the relation tree admitted -- the function's
-     *  rules, lite's own ({@code LitePrinting}): upstream's words of the refusal are {@link PureMessages}'s, worded
-     *  after the run (stage B's B1, 2026-11-20). */
-    private static final class EngineTestDataPrinting implements com.legend.testdatagen.TestDataPlanner.Printing {
-        private static final com.legend.testdatagen.TestDataPlanner.Printing LITES =
-                com.legend.testdatagen.LitePrinting.INSTANCE;
-
-        @Override
-        public com.legend.sql.SqlExpr timestampText(com.legend.sql.SqlExpr x) {
-            return EnginePlans.testDataTimestampText(x);
-        }
-
-        @Override
-        public RuntimeException unidentified(com.legend.testdatagen.TestDataPlanner.NoRowIdentifiers facts) {
-            return LITES.unidentified(facts);
-        }
-
-        @Override
-        public java.util.List<com.legend.testdatagen.TestDataPlanner.Table> tableOrder(
-                java.util.List<com.legend.testdatagen.TestDataPlanner.Table> tables) {
-            return LITES.tableOrder(tables);
-        }
-
-        @Override
-        public java.util.List<String> headerOrder(com.legend.model.DatabaseDefinition.TableDefinition def,
-                java.util.List<String> cols) {
-            return LITES.headerOrder(def, cols);
-        }
-
-        @Override
-        public String headerName(com.legend.model.DatabaseDefinition.TableDefinition def, String col) {
-            return LITES.headerName(def, col);
-        }
-
-        @Override
-        public void checkTree(com.legend.compiler.element.ModelContext ctx,
-                java.util.List<com.legend.lineage.ScanRelations.Rel> roots) {
-            LITES.checkTree(ctx, roots);
-        }
-    }
+    // (FUNCTION, the generator's two-form printing under the compatibility rules -- lite's own but a timestamp to
+    // the second: deleted 2026-12-03, C13 of the one-edition program, the half the user ruled "okay" -- the timestamp is
+    // a fact of the generator's code, its edition's, LitePrinting.TO_THE_SECOND)
 
     /**
      * THE SERVER ROUTES' FORM OF THE GENERATOR'S TEXT (J7/K12 of the edge audit, 2026-11-17: the routes' rules, which a
@@ -114,7 +70,7 @@ public final class TestDataRoutes {
     private static final class RouteForm implements TestDataPlanner.Printing {
         @Override
         public com.legend.sql.SqlExpr timestampText(com.legend.sql.SqlExpr x) {
-            return EnginePlans.testDataTimestampText(x);
+            return com.legend.testdatagen.LitePrinting.TO_THE_SECOND.timestampText(x);
         }
 
         /** Upstream's plan form's error node (TDG:1244-1252), which the route answers as its 500's text

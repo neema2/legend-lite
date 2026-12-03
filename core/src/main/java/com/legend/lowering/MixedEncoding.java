@@ -563,7 +563,7 @@ final class MixedEncoding {
         }
         // (what keeps, reorders or picks among the values it is given holds what its source holds: a filter, a sort,
         // a take, a deduplication, toOne, first, at -- the one list of them is the type-checker's,
-        // EqualityClasses.valuesOf; step 6B, slice 5: read past a sort, [2, 1]->cast(@Number)->sort() against Floats
+        // HeldValues.valuesOf; step 6B, slice 5: read past a sort, [2, 1]->cast(@Number)->sort() against Floats
         // was the database's own = and answered true)
         TypedSpec of = com.legend.compiler.spec.typed.HeldValues.valuesOf(spec);
         if (of != null) {

@@ -443,8 +443,8 @@ class HookRulingTest {
                 // ruling of 2026-11-19 ~20:45 ("Approved to move guards down"); rule 4 of the rules of record):
                 // JsonGrammar, CrossKindNumbers, VerdictNumbers, RenderedTextRule, DateLiteralTexts and GoldenNullWord
                 // left with the database judge's compatibility arms (each was asked by the database judge alone)
-                // TestDataPlanner.Printing (census C1, 2026-11-17, L9: a test-data timestamp's text)
-                com.legend.testdatagen.TestDataPlanner.Printing.class,
+                // (TestDataPlanner.Printing, census C1, 2026-11-17, L9, a test-data timestamp's text: left 2026-12-03, C13
+                // of the one-edition program -- a fact of the generator's code's edition, LitePrinting.TO_THE_SECOND)
                 // (ExecutedValues, train 17 item 2, 2026-11-18, a serialized root's string-entry value: gone 2026-11-30,
                 // part B's B8b -- legend-engine's json-builder envelope printed at the edge where a test reads it; a
                 // shrink)
@@ -487,16 +487,12 @@ class HookRulingTest {
         assertTrue(com.legend.edge.PureText.UPSTREAM.twoForm(com.legend.lowering.ListTexts.class,
                 com.legend.lowering.ProductListTexts.INSTANCE) != com.legend.lowering.ProductListTexts.INSTANCE,
                 "the edge answers legend-pure's list text");
-        // Printing's members (J7/K12 of the edge audit, 2026-11-17): the product answers lite's form; the edge its own,
-        // the server routes' rules a third form of the edge's (edge.TestDataRoutes.ROUTE), never a boolean in the product
-        assertTrue(PlanStyle.PRODUCT.twoForm(com.legend.testdatagen.TestDataPlanner.Printing.class,
-                com.legend.testdatagen.LitePrinting.INSTANCE)
-                == com.legend.testdatagen.LitePrinting.INSTANCE, "the product prints the generator's text its way");
-        Object edgePrinting = com.legend.edge.PureText.UPSTREAM.twoForm(
-                com.legend.testdatagen.TestDataPlanner.Printing.class, com.legend.testdatagen.LitePrinting.INSTANCE);
-        assertTrue(edgePrinting != com.legend.testdatagen.LitePrinting.INSTANCE
-                && edgePrinting.getClass().getPackageName().equals("com.legend.edge"),
-                "the edge answers its own generator text: " + edgePrinting.getClass());
+        // Printing (J7/K12 of the edge audit, 2026-11-17): no style answers it since C13 (2026-12-03) -- a generator's
+        // timestamp is a fact of its code's edition (LitePrinting.of); the server routes' layout is the edge's own form
+        // (edge.TestDataRoutes.ROUTE), passed by the route, never a boolean in the product
+        assertTrue(com.legend.edge.PureText.UPSTREAM.twoForm(com.legend.testdatagen.TestDataPlanner.Printing.class,
+                com.legend.testdatagen.LitePrinting.INSTANCE) == com.legend.testdatagen.LitePrinting.INSTANCE,
+                "no style answers the generator's text");
         assertTrue(com.legend.edge.TestDataRoutes.ROUTE.getClass().getPackageName().equals("com.legend.edge"),
                 "the server routes' form is the edge's");
         assertTrue(PlanStyle.PRODUCT.twoForm(com.legend.lowering.LoweringForms.class,

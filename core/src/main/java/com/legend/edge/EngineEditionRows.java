@@ -107,6 +107,14 @@ public final class EngineEditionRows implements EditionRows {
         return true;
     }
 
+    /** legend-engine's test-data CSV writes a timestamp to the second ({@code toCSVString}'s {@code SimpleDateTimeFormat},
+     *  helperFunctions.pure:214-243): the generator's text in this edition's code (C13, L7, 2026-12-03; the door's
+     *  two-form printing until then). */
+    @Override
+    public boolean generatedTimestampsToTheSecond() {
+        return true;
+    }
+
     private static final Map<FunctionId, DatabaseRow> DATABASES = databases();
 
     private static Map<FunctionId, DatabaseRow> databases() {

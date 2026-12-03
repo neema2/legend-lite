@@ -48,6 +48,14 @@ public final class PureEditionRows implements EditionRows {
         return false;
     }
 
+    /** legend-engine's test-data CSV writes a timestamp to the second ({@code toCSVString}'s {@code SimpleDateTimeFormat},
+     *  helperFunctions.pure:214-243): the generator's text in this edition's code (C13, L7, 2026-12-03; the door's
+     *  two-form printing until then). */
+    @Override
+    public boolean generatedTimestampsToTheSecond() {
+        return true;
+    }
+
     @Override
     public Map<FunctionId, DatabaseRow> databaseRows() {
         return Map.of();

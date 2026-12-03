@@ -148,11 +148,8 @@ public final class PureText {
             // (planner.ExecutedValues, legend-engine's json-builder envelope around a serialized root's text composed in
             // SQL, train 17 item 2: gone 2026-11-30, part B's B8b -- printed here, at the edge, where a test reads it:
             // UpstreamPrints, PrintedSides.jsonBuilder)
-            if (kind == com.legend.testdatagen.TestDataPlanner.Printing.class) {
-                // a test-data generator's timestamp text as legend-engine's test-data CSV writes it (L9; census C1)
-                // (J7/K12 of the edge audit, 2026-11-17: the rest of the form the function's, lite's own)
-                return kind.cast(TestDataRoutes.FUNCTION);
-            }
+            // (TestDataPlanner.Printing, a test-data generator's timestamp text: gone 2026-12-03, C13 of the one-edition
+            // program -- a fact of the generator's code's edition, LitePrinting.TO_THE_SECOND)
             // (ActivityTexts, legend-engine's text of an activity's SQL: deleted 2026-12-03, C14 of the one-edition
             // program -- every door's activity reports lite's own SQL)
             if (kind == com.legend.planner.RoutedQueries.class) {

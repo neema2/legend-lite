@@ -19,10 +19,13 @@ import java.util.List;
 public record TypedTestDataGen(
         List<com.legend.protocol.spec.ValueSpecification> params,
         String flavor,
+        boolean timestampsToTheSecond,
         ExprType info) implements TypedSpec {
 
     /** {@code "generate"} (TestDataGenResult) | {@code "seedString"}
-     * (String[1]) — the orchestrator's fold dispatch. */
+     * (String[1]) — the orchestrator's fold dispatch. {@code timestampsToTheSecond}: the generator's text writes a
+     * timestamp to the second, as the code's edition means (C13, the one-edition program's L7, 2026-12-03: written by
+     * the type-checker from {@code EditionRules.generatedTimestampsToTheSecond}; the door's printing until then). */
 
     public TypedTestDataGen {
         params = List.copyOf(params);
@@ -40,6 +43,6 @@ public record TypedTestDataGen(
     }
     @Override
     public TypedSpec withInfo(ExprType info) {
-        return new TypedTestDataGen(params, flavor, info);
+        return new TypedTestDataGen(params, flavor, timestampsToTheSecond, info);
     }
 }

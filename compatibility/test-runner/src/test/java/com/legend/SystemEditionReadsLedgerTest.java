@@ -40,8 +40,9 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             // (testplan.TestPlanner -> database.PlanStyle.PRODUCT, 1: the judge's link to the audience, census C26,
             // deleted 2026-12-02 by L8 -- rule 4 held where the judge is chosen, the doors' one definition)
             Map.entry("testplan.TestPlanner -> database.PlanStyle.dialect", 1),
-            Map.entry("testplan.TestPlanner -> database.PlanStyle.twoForm", 1),
-            Map.entry("testplan.TestPlanner -> testdatagen.LitePrinting.INSTANCE", 1),
+            // (testplan.TestPlanner -> database.PlanStyle.twoForm and -> testdatagen.LitePrinting.INSTANCE, 1 each: the
+            // generator's printing asked of the style, deleted 2026-12-03 by C13 of the one-edition program -- a fact of
+            // the generator's code's edition, its node's)
             // compatibility: the harness's styles and the test bodies' door
             // 2 -> 1 (2026-12-03, L4 of the one-edition plan of record, census C08, a shrink under its item 22 (3)): the
             // style's facet(kind, refusal) gone with legend-pure's texts' refusal at lowering, the harness's delegation with it

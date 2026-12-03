@@ -211,18 +211,8 @@ public final class EnginePlans {
      *  plan.PlanNode, the plan's record; the comment is legend-engine's content, not the plan's schema). */
     static final String EXEC_TRACE_COMMENT = "-- \"executionTraceID\" : \"${execID}\"";
 
-    /** Upstream's {@code SimpleDateTimeFormat}: {@code yyyy-MM-dd HH:mm:ss} (moved from testdatagen's printing, Phase 6's
-     *  B13, 2026-11-17). */
-    private static final java.util.List<com.legend.sql.DateFmt> SECONDS = java.util.List.of(
-            com.legend.sql.DateFmt.Part.YEAR4, new com.legend.sql.DateFmt.Text("-"), com.legend.sql.DateFmt.Part.MONTH2,
-            new com.legend.sql.DateFmt.Text("-"), com.legend.sql.DateFmt.Part.DAY2, new com.legend.sql.DateFmt.Text(" "),
-            com.legend.sql.DateFmt.Part.HOUR2, new com.legend.sql.DateFmt.Text(":"), com.legend.sql.DateFmt.Part.MIN2,
-            new com.legend.sql.DateFmt.Text(":"), com.legend.sql.DateFmt.Part.SEC2);
-
-    /** A timestamp cell's text as legend-engine's test-data CSV writes it ({@link UpstreamPlans#testDataTimestampText}). */
-    static com.legend.sql.SqlExpr testDataTimestampText(com.legend.sql.SqlExpr x) {
-        return com.legend.sql.SqlExpr.Call.of(com.legend.sql.SqlFn.STRFTIME, x, new com.legend.sql.SqlExpr.FormatLit(SECONDS));
-    }
+    // (SECONDS and testDataTimestampText, legend-engine's test-data timestamp text: moved to the core 2026-12-03, C13
+    // of the one-edition program -- LitePrinting.TO_THE_SECOND, the meaning of a generator in legend-engine's edition)
 
     static final UpstreamPlans FACET = new UpstreamPlans() {
         /** The plan-text natives' text (the routine table's dispatch and the unformatted form's strip, moved here
@@ -276,10 +266,6 @@ public final class EnginePlans {
                     "TestDatabaseConnection(type = \"" + EngineText.ENGINE_TEST_DATABASE.name() + "\")");
         }
 
-        @Override
-        public java.util.function.UnaryOperator<com.legend.sql.SqlExpr> testDataTimestampText() {
-            return EnginePlans::testDataTimestampText;
-        }
     };
 
     // (activitySql, an execute's activity SQL in legend-engine's text: deleted 2026-12-03, C14 of the one-edition

@@ -36,6 +36,11 @@ public interface EditionRows {
     /** Whether a cast that can never succeed is the core's cast-as-the-database in this edition. */
     boolean impossibleCastIsTheDatabases();
 
+    /** Whether a test-data generator's text writes a timestamp to the second in this edition ({@code yyyy-MM-dd
+     *  HH:mm:ss}, legend-engine's test-data CSV: C13 of the one-edition census, 2026-12-03), where lite's writes it in
+     *  full. A fact the type-checker writes on the generator's node ({@code TypedTestDataGen#timestampsToTheSecond}). */
+    boolean generatedTimestampsToTheSecond();
+
     /** For a function that means "as the database" and whose answer depends on the database: where. */
     Map<FunctionId, DatabaseRow> databaseRows();
 

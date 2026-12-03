@@ -263,7 +263,7 @@ class OneEditionFinishLineTest {
             // (com.legend.result.CellText$Forms: deleted 2026-12-03, L7, census C34)
             Map.entry("com.legend.server.MountProvider", Set.of("com.legend.edge.EngineMount")),
             // (com.legend.sql.dialect.DatabaseSettingsForm: deleted 2026-12-03, L6, census C03: H2's settings a list)
-            Map.entry("com.legend.testdatagen.TestDataPlanner$Printing", Set.of("com.legend.edge.TestDataRoutes$EngineTestDataPrinting", "com.legend.edge.TestDataRoutes$RouteForm", "com.legend.testdatagen.LitePrinting")));
+            Map.entry("com.legend.testdatagen.TestDataPlanner$Printing", Set.of("com.legend.edge.TestDataRoutes$RouteForm", "com.legend.testdatagen.LitePrinting")));
 
     /** The hooks and their pinned implementations. */
     protected Map<String, Set<String>> hooks() {

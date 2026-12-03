@@ -51,9 +51,6 @@ import java.util.List;
     /** The test-data generator's plan text, naming legend-engine's test connection, as every engine test of it does. */
     String generatedTestDataPlan(com.legend.compiler.spec.typed.TypedTestDataGen tg,
             com.legend.compiler.element.ModelContext ctx);
-    /** A timestamp cell's text as legend-engine's test-data CSV writes it ({@code toCSVString}'s
-     *  {@code SimpleDateTimeFormat}, {@code yyyy-MM-dd HH:mm:ss}, its fraction cut; legend-engine helperFunctions.pure:214-243),
-     *  for the test-data generator's printing under the compatibility rules and the server's routes (Phase 6's B13,
-     *  2026-11-17); lite's own spelling is the generator's {@code LitePrinting}. */
-    java.util.function.UnaryOperator<com.legend.sql.SqlExpr> testDataTimestampText();
+    // (testDataTimestampText, legend-engine's test-data timestamp text: the core's since 2026-12-03, C13 of the
+    // one-edition program -- LitePrinting.TO_THE_SECOND, a fact of the generator's code's edition)
 }

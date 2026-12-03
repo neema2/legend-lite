@@ -48,9 +48,8 @@ public final class PlanStyleFacets {
             // (RelationCounting, how a test counts a relation passed to assertSize/assertEmpty/assertNotEmpty, census
             // C1's of 2026-11-17, register S137: left 2026-11-24, B3 step 2 -- the planner refuses it, and upstream's
             // count is a body rewritten by the edge's test-body door before planning, compat.UpstreamTestBodies)
-            // a test-data generator's timestamp text (census C1, 2026-11-17, L9): the product's clean form, the
-            // edge's legend-engine test-data CSV
-            com.legend.testdatagen.TestDataPlanner.Printing.class,
+            // (a test-data generator's timestamp text, TestDataPlanner.Printing: left 2026-12-03, C13 of the one-edition
+            // program -- a fact of the generator's code's edition; the route's layout passes its own form, ROUTE)
             // (the string entry's value of a serialized root, planner.ExecutedValues, train 17 item 2, the
             // orchestrator's ruling of 2026-11-18: gone 2026-11-30, part B's B8b -- the edge prints legend-engine's
             // json-builder envelope where a test reads it, and the frame planner refuses any other reading; a shrink)

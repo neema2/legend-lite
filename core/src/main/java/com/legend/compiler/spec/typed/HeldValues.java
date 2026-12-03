@@ -5,6 +5,7 @@ package com.legend.compiler.spec.typed;
 
 import com.legend.builtin.Comparisons;
 import com.legend.builtin.Pure;
+import com.legend.compiler.element.type.Type;
 import com.legend.model.FunctionId;
 
 /**
@@ -59,17 +60,39 @@ public final class HeldValues {
         @com.legend.base.Nullable String of(TypedSpec spec);
     }
 
+    /** The type a value holds, or null where none is known: the reader {@link #joinedType} is handed. */
+    @FunctionalInterface
+    public interface TypeOf {
+        @com.legend.base.Nullable Type of(TypedSpec spec);
+    }
+
     /**
      * THE KIND ARITHMETIC TYPED Number HOLDS, where {@code kindOf} names each operand's: a Decimal if any operand is
      * one, else a Float if any is one, else an Integer (Pure's join, as {@link #ARITHMETIC} says); null where
-     * {@code spec} is no such call or an operand's kind is unnamed. The lowering reads it where the type-checker
-     * left the type Number (an operand written {@code ->cast(@Number)}): before it, {@code
-     * abs((1.5)->cast(@Number) - (2.5)->cast(@Number)) <= 1->cast(@Number)} had no kind and was the database's
-     * {@code <=}, true, beside {@code abs(1.5 - 2.5)->cast(@Number) <= 1->cast(@Number)}, a Float against an
-     * Integer, false (the inconsistency recorded 2026-11-29; the user, 2026-12-03: "Find cause, if not crazy
-     * expensive fix it").
+     * {@code spec} is no such call or an operand's kind is unnamed. Read where the type-checker left the type Number
+     * (an operand written {@code ->cast(@Number)}): before it, {@code abs((1.5)->cast(@Number) - (2.5)->cast(@Number))
+     * <= 1->cast(@Number)} held no known type and was the database's {@code <=}, true, beside
+     * {@code abs(1.5 - 2.5)->cast(@Number) <= 1->cast(@Number)}, a Float against an Integer, false (the inconsistency
+     * recorded 2026-11-29; the user, 2026-12-03: "Find cause, if not crazy expensive fix it"). The type-checker reads it
+     * for the types a comparison's sides hold ({@link #joinedType}), the lowering for the kind a value holds.
      */
     public static @com.legend.base.Nullable String joinedKind(TypedSpec spec, KindOf kindOf) {
+        Type t = joinedType(spec, o -> {
+            String k = kindOf.of(o);
+            return k == null ? null : switch (k) {
+                case "Integer" -> Type.Primitive.INTEGER;
+                case "Float" -> Type.Primitive.FLOAT;
+                case "Decimal" -> Type.Primitive.DECIMAL;
+                default -> null;
+            };
+        });
+        return t == null ? null : t == Type.Primitive.INTEGER ? "Integer" : t == Type.Primitive.FLOAT ? "Float"
+                : "Decimal";
+    }
+
+    /** {@link #joinedKind} over types: {@code Integer}, {@code Float} or {@code Decimal} (a Decimal of any precision
+     *  read as {@code Decimal}), or null. */
+    public static @com.legend.base.Nullable Type joinedType(TypedSpec spec, TypeOf typeOf) {
         java.util.List<TypedSpec> operands = arithmeticOperands(spec);
         if (operands == null) {
             return null;
@@ -77,14 +100,15 @@ public final class HeldValues {
         boolean anyFloat = false;
         boolean anyDecimal = false;
         for (TypedSpec o : operands) {
-            String k = kindOf.of(o);
-            if (k == null || !k.equals("Integer") && !k.equals("Float") && !k.equals("Decimal")) {
+            Type k = typeOf.of(o);
+            boolean decimal = k == Type.Primitive.DECIMAL || k instanceof Type.PrecisionDecimal;
+            if (!decimal && k != Type.Primitive.FLOAT && k != Type.Primitive.INTEGER) {
                 return null;
             }
-            anyFloat |= k.equals("Float");
-            anyDecimal |= k.equals("Decimal");
+            anyFloat |= k == Type.Primitive.FLOAT;
+            anyDecimal |= decimal;
         }
-        return anyDecimal ? "Decimal" : anyFloat ? "Float" : "Integer";
+        return anyDecimal ? Type.Primitive.DECIMAL : anyFloat ? Type.Primitive.FLOAT : Type.Primitive.INTEGER;
     }
 
     /**

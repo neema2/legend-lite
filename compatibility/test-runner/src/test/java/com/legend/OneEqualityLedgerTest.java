@@ -198,7 +198,11 @@ class OneEqualityLedgerTest {
     // 12,099 -> 12,096 (2026-12-03, the one-edition program's L4, a shrink: the test planner's AssertVerdicts and
     // AssertConditions read the platform function a call was written as through the call's own accessors,
     // TypedNativeCall#writtenName and #writtenArgs, their copies of that read deleted).
-    private static final int LINES = 12_096;
+    // 12,096 -> 12,093 (2026-12-03, the abs/cast inconsistency fixed, a shrink: the type-checker reads the type a
+    // comparison's side holds through arithmetic by the one join, compiler.spec.typed.HeldValues.joinedType, which the
+    // lowering reads too, and EqualityClasses' own copy of HeldValues.valuesOf deleted; the user: "Find cause, if not
+    // crazy expensive fix it").
+    private static final int LINES = 12_093;
 
     /** The ceiling of the CLEAN equality's own classes ({@link #CLEAN_EQUALITY}), counted apart from the
      *  old code (the user, 2026-11-28: "Yes own pin for new classes"; the ceiling ruled the same day with the design,

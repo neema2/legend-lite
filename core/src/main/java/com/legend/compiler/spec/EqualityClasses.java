@@ -9,6 +9,7 @@ import com.legend.compiler.element.TypedFunction;
 import com.legend.compiler.element.type.EqualityFacts;
 import com.legend.compiler.element.type.PlatformTypes;
 import com.legend.compiler.element.type.Type;
+import com.legend.compiler.spec.typed.HeldValues;
 import com.legend.compiler.spec.typed.TypedCrossTypeComparison;
 import com.legend.compiler.spec.typed.TypedSpec;
 import com.legend.model.FunctionId;
@@ -155,14 +156,10 @@ public final class EqualityClasses {
         }
         // (what only keeps, reorders or picks among the values it is given holds what they hold -- step 6B, slice 5:
         // read at the upcast alone, [2, 1]->cast(@Number)->sort()->at(0) against a Float inside a function of Any
-        // was the database's own = and answered true, where the same written in the query answered false)
-        TypedSpec of = EqualityFacts.declaredOpen(t) ? valuesOf(side) : null;
-        return of == null ? t : held(of);
-    }
-
-    /** {@link com.legend.compiler.spec.typed.HeldValues#valuesOf}: what a side's values are values of. */
-    public static @com.legend.base.Nullable TypedSpec valuesOf(TypedSpec side) {
-        return com.legend.compiler.spec.typed.HeldValues.valuesOf(side);
+        // was the database's own = and answered true; arithmetic holds its operands' join, 2026-12-03)
+        TypedSpec of = EqualityFacts.declaredOpen(t) ? HeldValues.valuesOf(side) : null;
+        Type joined = of != null || t != Type.Primitive.NUMBER ? null : HeldValues.joinedType(side, EqualityClasses::held);
+        return of != null ? held(of) : joined != null ? joined : t;
     }
 
     private static Optional<Crossing> crossing(TypedFunction chosen, Type l, Type r, ModelContext ctx) {

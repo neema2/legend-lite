@@ -35,10 +35,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class TestDataPlannerTest {
 
-    /** Upstream's printing, the compatibility edge's (Phase 6's B13, 2026-11-17: the generator's COMPAT spelling moved to
-     *  the plan style's UpstreamPlans facet; J7/K12 of the edge audit, 2026-11-17: the style's two-form answer). */
-    private static final TestDataPlanner.Printing UPSTREAM = com.legend.edge.PureText.UPSTREAM.twoForm(
-            TestDataPlanner.Printing.class, LitePrinting.INSTANCE);
+    /** A generator's printing in legend-engine's edition: its timestamps to the second (C13 of the one-edition program,
+     *  2026-12-03: a fact of the generator's code; the plan style's two-form answer, the edge's, until then). */
+    private static final TestDataPlanner.Printing UPSTREAM = LitePrinting.TO_THE_SECOND;
 
     /** The server routes' form, the edge's (J7/K12 of the edge audit, 2026-11-17: until then TestDataPlanner.route). */
     private static final TestDataPlanner.Printing ROUTE = com.legend.edge.TestDataRoutes.ROUTE;
