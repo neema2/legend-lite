@@ -19,16 +19,22 @@ On DuckDB, against the committed rosters:
   where the facet defaulted to H2). The body calls `toSQLString(..., $db, ...)` inside a map over a written list; the
   earlier spike's audit named this very body (the map's section 5, audit finding 1). After inlining and unrolling the
   step should see `$db` bound; it does not, so one of the five roads hands the step a statement before its map is
-  unrolled. An answer batch A moved, owed to the user; spike B was told to find the road.
+  unrolled. An answer batch A moved, owed to the user; spike B was told to find the road. Whatever is built in batch
+  A's place must pass this test on DuckDB without the H2 default coming back.
 - NEWLY FAILS, `projection::qualifier::testQualifierFunctionConsistencyWithDataTypeProperty`: an SQL-text assert,
   expected alias `tradeDateEventType`, actual `tradeDateEventTypeInlined`; passes on H2.
 - NEWLY PASS, `map::testSubAggregationMultiLevelJoinString` and `sqlFunction::base64::testBase64H2` (both still fail
   on H2, as committed).
 
-The last three have the shape of a drift recorded before batch A ("the lane is red on both, by the same three tests
-against its committed roster (two now pass, one now fails)", the map's measurements at `1560db354`). The baseline
-session is asked to run all four at `0784e1c79` to settle which moved with batch A. The spikes compare against the
-measured rosters in `spike-baseline/`, never the committed ones.
+**Settled** (each of the four run alone on DuckDB at `0784e1c79`, batch A's base, and at the spikes' base;
+`spike-baseline/moved-with-batch-a.md`, `6068c96`): `testAdjustDateTranslationInMappingAndQuery` passes at `0784e1c79`
+and fails at the base -- **the one regression of batch A on the corpus**. The other three answer the same at both
+commits: the committed DuckDB rosters were stale before batch A (the drift the map's measurements recorded at
+`1560db354`: "two now pass, one now fails"). The spikes compare against the measured rosters in `spike-baseline/`,
+never the committed ones.
+
+**The focused round on the base:** 42 of 42 targets passed, no failing case, 11 minutes wall on a warm build; the
+system guards among them, so every pin matches the base.
 
 ## The scoreboard: PASS (the working session; branch `claude/spike-scoreboard-f4703r`)
 
