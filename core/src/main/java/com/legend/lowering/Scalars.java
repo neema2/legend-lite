@@ -127,8 +127,10 @@ final class Scalars {
             for (com.legend.model.FunctionId f : com.legend.model.FunctionId.all(Pure.AT_BOOLEAN_EQUAL)) {
                 RULES.put(f, (n, args) -> Equalities.equal(n, args, KindFamilies.EXACT_TOGETHER));
             }
-            // (eq: the same TYPE and the same value -- EqSame.eq, the user's ruling of 2026-11-29)
-            for (com.legend.model.FunctionId f : com.legend.model.FunctionId.all(Pure.AT_BOOLEAN_EQ)) {
+            // (eq: the same TYPE and the same value -- EqSame.eq, the user's ruling of 2026-11-29; is: the same, for
+            // the values that have an identity, the only ones it is typed over -- an instance by its identity, an
+            // enumeration's value, a model element; the user's ruling of 2026-12-03)
+            for (com.legend.model.FunctionId f : com.legend.model.FunctionId.all(Pure.AT_BOOLEAN_EQ, Pure.AT_BOOLEAN_IS)) {
                 RULES.put(f, EqSame::eq);
             }
         }

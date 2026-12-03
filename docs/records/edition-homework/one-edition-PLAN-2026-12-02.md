@@ -506,14 +506,24 @@ Every landing step reports these numbers first, before and after. The guard that
    of writing ... 7/ yes let's do map to see recommendations"; the user's reply to them: "Okay agree with all").
    - **What the code wrote, one way:** the note on each call (`TypedNativeCall.written`) stays and the lookup table
      (`WrittenAs`) is deleted: the table holds only one-for-one swaps and cannot say which overload was written. What
-     the code wrote is the same in every edition, so the note is no edition read. To build.
+     the code wrote is the same in every edition, so the note is no edition read. Built 2026-12-03: `builtin.WrittenAs` is
+     deleted, and a call of a function the type-checker writes only in place of the code's call
+     (`Pure.WRITTEN_IN_PLACE_OF_A_CALL`) that holds no record of what the code wrote is refused where it is made
+     (`TypedNativeCall`'s constructor; `EditionRowsTest`). No recorded answer moved.
    - **`is`:** an instance by its identity, an enumeration's value and a model element, decided where it is planned; a
      primitive refused where it is compiled, the error naming `==` and `eq`. legend-pure's ten `assertIs` tests are nine
-     model elements and one instance; the corpus has none. To build.
+     model elements and one instance; the corpus has none. Built 2026-12-03, register S463: `is` is a platform function
+     of the registry (`Pure.AT_BOOLEAN_IS`), planned as `eq` (`Scalars`); the type-checker refuses a side of no identity
+     (`EqualityFacts.hasIdentity`, `Typer.compared`; `ObjectIdentityTest`).
    - **`1 == 1.0` outside a store query:** Pure's false, register S462 (legend-engine's Java answers true for two required
      values and false for a value that may be missing; L4's move from true to false moved no recorded answer).
-   - **The model-to-model placement defect** (item 33's last bullet): a test first, then the planner's placement rule. To
-     build.
+   - **The model-to-model placement defect** (item 33's last bullet): a test first, then the planner's placement rule.
+     Built 2026-12-03: a query's own filter on a class a model-to-model mapping makes, under a graph fetch with no
+     chained connection, keeps legend-pure's meaning, as legend-engine runs it in its generated Java
+     (`Placement.filtersOutside`, `StampedCode.filters`, `StoreResolver.placedFilter`;
+     `EngineTablePlacementTest.anUnchainedGraphFetchsOwnFilterKeepsLegendPuresMeaning`). Left as found: under a chain,
+     the transforms substituted into a pushed filter are still placed outside, where legend-engine pushes them into its
+     SQL (the map's list).
    - **Activity reports:** register S461 (item 33). **Slice 7's branches:** archived (item 33).
    - **The map of what is left** ("yes let's do map to see recommendations"): `one-edition-MAP-2026-12-03.md`, beside
      this plan. Its rule, agreed the same day after the user's question "are we actually sticking to our goal of one place

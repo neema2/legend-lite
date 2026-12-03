@@ -6,9 +6,9 @@ dynafn.unsupported	41
 engine.handlers.undeclared	142
 implementation.kinds.Body	2018
 implementation.kinds.Form	228
-implementation.kinds.Intrinsic	840
+implementation.kinds.Intrinsic	841
 implementation.kinds.PlatformPure	35
 implementation.kinds.Refused	131
-implementation.kinds.Unimplemented	70
+implementation.kinds.Unimplemented	69
 implementation.unrowed	109
 upstream.paths	91
