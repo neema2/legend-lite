@@ -88,7 +88,8 @@ class EditionReadsLedgerTest {
     protected Set<String> carriers() {
         Set<String> all = new LinkedHashSet<>(NAMED_CARRIERS);
         // (edge.PlanStyleFacets.KINDS: deleted 2026-12-03 with the style's facet, census C07a and C07b of the
-        // one-edition program; the core's step after inlining in its place, which the harness alone installs)
+        // one-edition program; the core's step after inlining in its place, which only the
+        // doors that run legend-engine's and legend-pure's own tests install)
         all.add("com.legend.planner.AfterInlining");
         com.legend.edge.PlanStyleFacets.TWO_FORMS.forEach(k -> all.add(k.getName()));
         return all;
@@ -186,7 +187,11 @@ class EditionReadsLedgerTest {
             // planner.PlanAllocations -> database.PlanStyle.facet and -> planner.UpstreamPlans.planRows, 1 each; and
             // planner.PlanTextRoutines -> database.PlanStyle.facet and -> planner.UpstreamPlans.routineText, 1 each: gone
             // 2026-12-03, the one-edition program's L7, census C07a and C07b, the user's "Yes to the first two" -- the planner hands each statement to the step a program installed, in one
-            // place, below; 10 call sites to 1)
+            // place, below: 10 reads by THIS ledger's measure to 1. Corrected 2026-12-03 after the independent audit of batch A: by
+            // the one-seam guard's measure, which also counts that one place's callers and the test runner's input, the
+            // plan-text decision went from 15 call sites to 14 (planner.UpstreamPlans 15; planner.AfterInlining 6,
+            // testplan.UpstreamPlans 7, NativeDispatch.Routine 1: OneSeamLedgerTest, measured on the base and on batch A) --
+            // moved, not consolidated)
             // (planner.BodyPlanner -> platform.Feature.CORRECT_SQL_SUBSTRING_INDEXING, 1: the resolver hands the settle the flags whole (2026-12-03, the one-edition program's L4, census C16c and C25: the flags settled by the planner, OfTheDatabase; a down move))
             // the one place the program's flags are read refuses one nothing consumes, by name (2026-12-03, the one-edition
             // program's L4, census C16c and C25, under item 22 (3) of the plan of record: a flag is a fact of the program,

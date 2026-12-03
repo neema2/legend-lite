@@ -235,8 +235,8 @@ class ProductStatementsTest {
         com.legend.TypedQuery typed = Compiler.query(Compiler.compileModel(StorelessRuntime.with(LEGACY,
                 Databases.PLATFORM)), query);
         // legend-engine's DDL text is no door's (the one-edition program's C07, 2026-12-03, the user's "Yes to the first
-        // two"; register S427): the query door refuses it by name in every style -- the tests' harness alone answers
-        // its own tests' calls, after inlining (planner.AfterInlining). Until then the edge's plan style answered it
+        // two"; register S427): the query door refuses it by name in every style -- only the doors that run
+        // legend-engine's and legend-pure's own tests answer those tests' calls, after inlining (planner.AfterInlining). Until then the edge's plan style answered it
         // here as a plan constant (phase D's O3, S309, 2026-11-13)
         for (com.legend.database.PlanStyle style : java.util.List.of(com.legend.database.PlanStyle.PRODUCT,
                 com.legend.edge.PureText.UPSTREAM)) {

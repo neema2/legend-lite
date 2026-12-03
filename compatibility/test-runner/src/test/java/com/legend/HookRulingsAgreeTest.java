@@ -66,7 +66,7 @@ class HookRulingsAgreeTest {
                     + " by name; EngineMount, the edge's, the one provider)",
             // the one neutral step after inlining (the one-edition program's L7, census C07a and C07b, the user's "Yes to
             // the first two", 2026-12-03): no product class names it as compatibility -- it names no legend-engine, and
-            // the harness alone installs one (testplan.UpstreamPlans, counted) -- so no map counts it
+            // only the doors that run legend-engine's and legend-pure's own tests install one (testplan.UpstreamPlans, counted) -- so no map counts it
             "com.legend.planner.AfterInlining", "B2 HOOK-RULED 2026-11-17; C07 2026-12-03 (the step after inlining:"
                     + " StepAfterInlining refuses where none is installed)");
 

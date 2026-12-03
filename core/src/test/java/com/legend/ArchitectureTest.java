@@ -1123,8 +1123,8 @@ final class ArchitectureTest {
             "planner.Synthesize$Knob$Values#<init>(java.util.List)", "planner.Boundary",
             // W9's planner half (2026-11-16, docs/records/d-plan-2026-11-16.md): upstream's plan text moved to the edge
             // (edge.EnginePlans, PlanEnvelope, EngineAllocations: the planner's own until then), reached as the style's
-            // facet planner.UpstreamPlans until 2026-12-03 and as the step after inlining since (census C07b, the
-            // harness's alone, planner.AfterInlining); it lowers and renders a query in legend-engine's text through the product's
+            // facet planner.UpstreamPlans until 2026-12-03 and as the step after inlining since (census C07b,
+            // planner.AfterInlining, installed only by the doors that run legend-engine's and legend-pure's own tests); it lowers and renders a query in legend-engine's text through the product's
             // lowering and the plan's environment, so each of those reaches is listed here, by signature and caller
             "lowering.Lowerer#bindPlanParam(com.legend.sql.SqlExpr$PlanParam)", "com.legend.edge.EnginePlans",
             // (Lowerer#withShape, LoweringShape#<init> and #withExistsJoinable: GONE 2026-11-18, J40, the orchestrator's
@@ -1832,17 +1832,24 @@ final class ArchitectureTest {
      *  refusing or claiming nothing by name (the one-seam audit, 2026-12-03) -- left out. */
     static com.tngtech.archunit.lang.ArchRule facetImplementersAreTheEdges(Class<?> kind,
             java.util.Set<String> productObjects) {
-        return classes().that().areAssignableTo(kind).and().areNotInterfaces()
+        com.tngtech.archunit.lang.ArchRule rule = classes().that().areAssignableTo(kind).and().areNotInterfaces()
                 .and(com.tngtech.archunit.base.DescribedPredicate.describe("are not the product's own objects",
                         (com.tngtech.archunit.core.domain.JavaClass c) -> !productObjects.contains(c.getName())))
                 // compatibility's package as the edge's (step 9's S11, 2026-11-30: the tests' harness and legend-engine's test runner were in the edge's package until then; a rename)
                 .should().resideInAnyPackage("com.legend.edge..", "com.legend.compat..")
-                .as("a plan style's facet " + kind.getSimpleName() + " is implemented by the compatibility edge alone")
-                // the rule is that no implementer stands outside the edge, not that one exists: the step after inlining
-                // (planner.AfterInlining, census C07, 2026-12-03) is the edge's method reference, no class (the planted
-                // implementers prove each rule bites)
-                .allowEmptyShould(true);
+                .as("a plan style's facet " + kind.getSimpleName() + " is implemented by the compatibility edge alone");
+        // a kind every implementer of which is a lambda or a method reference has no class for this rule to hold over,
+        // and that kind alone may match none (the independent audit of batch A, 2026-12-03: until then every kind was
+        // allowed to match none, so the rule could pass with nothing checked). Such a kind's implementers are held by
+        // the lambda guards instead (HookLambdasTest, OneSeamLedgerTest's constant-pool reading); the planted
+        // implementers prove each rule bites
+        return LAMBDA_ONLY_FACETS.contains(kind.getName()) ? rule.allowEmptyShould(true) : rule;
     }
+
+    /** The facet kinds no class implements: the step after inlining ({@code planner.AfterInlining}, census C07,
+     *  2026-12-03), the edge's method reference ({@code EnginePlans.AFTER_INLINING}) and the product's ({@code
+     *  StepAfterInlining.REFUSING}). */
+    static final java.util.Set<String> LAMBDA_ONLY_FACETS = java.util.Set.of("com.legend.planner.AfterInlining");
 
     /** The facet rule fails on an implementer outside the edge ({@code planner.PlantedDialect.Facet}, a test class
      *  planted for this alone). */

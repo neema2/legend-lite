@@ -22,10 +22,13 @@ import java.util.List;
  * {@code NativeFn.DdlStatement}) and a plan's handle ({@code executionPlan}): a call of one the step leaves in the
  * statement, or any where no step is installed, is refused by name ({@link StepAfterInlining#refusal}), at every door
  * (register S427). A plan handle's rows are data the step registers under the handle's scope ({@link
- * PlanEnv#planRows}), where the planner hands it the handle's call alone ({@code PlanAllocations.registerPlanRows}).
+ * PlanEnv#planRows}), where the planner hands it the handle's call alone ({@code PlanAllocations.registerPlanRows}): the
+ * step's contract is so wider than its signature -- it also writes those rows into the planner's environment (the
+ * independent audit of 2026-12-03; the one-seam program's spike 4 narrows it).
  *
- * <p>Which doors admit those functions is which doors install a step: the tests' harness alone (its door definition,
- * {@code compat.HarnessDoor}, and legend-engine's project door), pinned by guards: who installs one ({@code
+ * <p>Which doors admit those functions is which doors install a step: the two door definitions that run legend-engine's
+ * and legend-pure's own tests, and no other ({@code compat.HarnessDoor}, the harness's door table, and {@code
+ * compat.EngineProjectAudience}, a legend-engine project's own tests -- "the harness" in the ruling above), pinned by guards: who installs one ({@code
  * HookRulingTest.onlyTheHarnessesDoorInstallsThePlanTexts}) and who implements one (the system architecture test's
  * host-door rule "onlyTheEdgeImplementsAStylesFacet AfterInlining"). Until 2026-12-03 a facet of the door's plan style
  * answered them inside the planner ({@code planner.UpstreamPlans}, {@code PlanStyle.facet}), which the product's style

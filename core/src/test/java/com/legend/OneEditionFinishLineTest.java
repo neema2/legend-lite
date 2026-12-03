@@ -117,12 +117,20 @@ class OneEditionFinishLineTest {
             // test door's presenter; one anchor, the facet kind both go through
             // gone 2026-12-03, L7 (the user's ruling that day, plan of record item 35, "Yes to the first two"): the
             // style's facet is deleted -- the plan texts are answered on the body after inlining through one neutral
-            // core step (planner.AfterInlining) that the tests' harness alone installs (its door's input,
-            // testplan.UpstreamPlans, which compat.HarnessDoor and legend-engine's project door hand in); every other
-            // door refuses them by name (register S427)
+            // core step (planner.AfterInlining) that only the doors that run legend-engine's and legend-pure's own tests
+            // install (testplan.UpstreamPlans, which compat.HarnessDoor and legend-engine's project door hand in); every
+            // other door refuses them by name (register S427)
             new Row("C07a admitting legend-engine's plan-text functions", "com.legend.planner.UpstreamPlans",
                     Fate.DOOR_INPUT, false),
             new Row("C07b those functions' values", "com.legend.planner.UpstreamPlans", Fate.PRESENTER, false),
+            // what took the facet's place is NOT gone, and this census says so (the independent audit of batch A,
+            // 2026-12-03: the two rows above read "gone" because their anchor class was deleted, while the mechanism lived
+            // on under another name with no row): the planner's one step after inlining, a kept place since the user's
+            // ruling of 2026-12-03 ("yes to both": the step after inlining is the fifth place of the one-seam goal's
+            // table, AGENTS.md). Kept, so no row to go; what is left of it is its call count, 14 calls today where the
+            // goal is one, which OneSeamLedgerTest holds (planner.AfterInlining, testplan.UpstreamPlans,
+            // NativeDispatch.Routine)
+            live("C07 the step after inlining (the fifth place)", "com.legend.planner.AfterInlining", Fate.KEEP),
             // gone 2026-12-02, L4: the facet deleted -- lite refuses legend-pure's texts by name at the type-checker
             // (compiler.spec.edition.PureOnlyTexts, item 22 (7)); legend-pure's and legend-engine's editions write them
             // through the core's lowering.PureTexts
@@ -298,7 +306,7 @@ class OneEditionFinishLineTest {
             Map.entry("com.legend.planner.Edition", Set.of("com.legend.edge.EngineEdition", "com.legend.edge.PureEdition", "com.legend.planner.LiteEdition")),
             // (com.legend.planner.RoutedQueries: deleted 2026-12-03, L7, census C15)
             // (com.legend.planner.UpstreamPlans: deleted 2026-12-03, L7, census C07a and C07b: the step after inlining,
-            // which the harness alone installs, in its place)
+            // which only the doors that run legend-engine's and legend-pure's own tests install, in its place)
             // + the product's step, 2026-12-03 (the one-seam audit, 2026-12-03, the user's "we can do A" -- INTERIM under the one-seam goal (AGENTS.md): still a hook, its call sites counted by OneSeamLedgerTest)
             Map.entry("com.legend.planner.AfterInlining", Set.of("com.legend.edge.EnginePlans (lambda, 1)", "com.legend.planner.StepAfterInlining (lambda, 1)")),
             // (com.legend.result.CellText$Forms: deleted 2026-12-03, L7, census C34)

@@ -220,9 +220,9 @@ public final class EnginePlans {
      * to, inlined and unrolled ({@code planner.AfterInlining}), for the functions whose value the core does not compute --
      * a {@code planToString} or {@code toSQLString} call's text (each a String literal in the call's place), a deprecated
      * {@code toDDL} generator's text (likewise), and a plan handle's rows, registered under its scope where the planner
-     * hands the handle's call alone ({@code PlanAllocations.registerPlanRows}). Installed by the tests' harness alone,
-     * through the test runner's options ({@code compat.EnginePlanTexts}): legend-engine's and legend-pure's own tests call
-     * them, and every query door refuses them (register S427). Until 2026-12-03 a facet of the edge's plan styles,
+     * hands the handle's call alone ({@code PlanAllocations.registerPlanRows}). Installed only by the doors that run
+     * legend-engine's and legend-pure's own tests ({@code compat.HarnessDoor} and {@code compat.EngineProjectAudience}),
+     * through the test runner's options ({@code compat.EnginePlanTexts}): those tests call them, and every query door refuses them (register S427). Until 2026-12-03 a facet of the edge's plan styles,
      * {@code planner.UpstreamPlans}, asked inside the planner.
      */
     public static final AfterInlining AFTER_INLINING = EnginePlans::answered;

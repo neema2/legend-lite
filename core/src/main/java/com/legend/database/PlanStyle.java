@@ -61,7 +61,8 @@ public interface PlanStyle {
 
     // (facet(kind), a test-planning facet of the style -- its last kind upstream's plan text at planning,
     // planner.UpstreamPlans: deleted 2026-12-03, census C07a and C07b of the one-edition program -- those texts are
-    // answered by one neutral step after inlining that the tests' harness alone installs, planner.AfterInlining, and
+    // answered by one neutral step after inlining, planner.AfterInlining, which only the doors that run legend-engine's and
+    // legend-pure's own tests install (compat.HarnessDoor, compat.EngineProjectAudience), and
     // refused by name where none is)
 
     // (answers(Class), whether the style answered a facet only some styles answered -- the SQL-text assert's arm, the one

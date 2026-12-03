@@ -60,9 +60,9 @@ public final class StepAfterInlining {
     public static com.legend.error.NotImplementedException refusal() {
         return new com.legend.error.NotImplementedException("legend-engine's plan-text functions (toSQLString,"
                 + " toSQLStringPretty, toNonExecutableSQLString, planToString, planToStringWithoutFormatting,"
-                + " executionPlan and the DDL text generators) are not a user's to call: no door answers them"
-                + " (legend-engine refuses a query or a model that calls one when it compiles it, \"Function does not"
-                + " exist\"); the tests' harness alone answers its own tests' calls");
+                + " executionPlan and the DDL text generators) are not a user's to call: legend-engine refuses a"
+                + " query or a model that calls one when it compiles it (\"Function does not exist\"), and so does"
+                + " this door");
     }
 
     /** Whether {@code call} is one of the functions whose value the core does not compute: a plan text, a DDL text, or

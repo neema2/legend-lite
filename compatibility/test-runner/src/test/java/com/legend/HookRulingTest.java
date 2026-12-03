@@ -82,8 +82,8 @@ class HookRulingTest {
             // census B2, 2026-11-17 (Phase 6): upstream's plan text, the planner's facet planner.UpstreamPlans until
             // 2026-12-03 -- census C07a and C07b of the one-edition program (the user's "Yes to the first two", plan of
             // record item 35): the facet deleted, the plan texts answered after inlining through the core's one neutral
-            // step, planner.AfterInlining, which the tests' harness alone installs through its door's input,
-            // testplan.UpstreamPlans. The product hands neither out: its options carry no step, and a call of one of
+            // step, planner.AfterInlining, which only the doors that run legend-engine's and legend-pure's own tests install
+            // (compat.HarnessDoor, compat.EngineProjectAudience), through testplan.UpstreamPlans. The product hands neither out: its options carry no step, and a call of one of
             // those functions where none is installed is refused by name (StepAfterInlining.refusal, EdgeSpellingHookTest;
             // onlyTheHarnessesDoorInstallsThePlanTexts below) -- so no product call is listed
             Map.entry(com.legend.planner.AfterInlining.class, List.of()),
