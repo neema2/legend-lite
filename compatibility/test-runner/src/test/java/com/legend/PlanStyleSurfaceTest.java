@@ -340,8 +340,8 @@ class PlanStyleSurfaceTest {
     }
 
     /** A planted style: one method overridden. */
-    abstract static class PlantedStyle implements PlanStyle {
-        @Override
+    /** spike A2, 2026-12-03: a style is a record, so nothing can plant an override of it. */
+    abstract static class PlantedStyle {
         public String objectReferenceConnection() {
             return "planted";
         }
