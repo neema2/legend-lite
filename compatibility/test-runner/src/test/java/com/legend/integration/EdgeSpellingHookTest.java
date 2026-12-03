@@ -73,23 +73,10 @@ class EdgeSpellingHookTest {
             return com.legend.database.PlanStyle.PRODUCT.objectReferenceConnection();
         }
 
-
         @Override
         public <F> F twoForm(Class<F> kind, F productForm) {
             return PlanStyle.PRODUCT.twoForm(kind, productForm);
         }
-
-
-        @Override
-        public String graphKeyDate(String written) {
-            return PlanStyle.PRODUCT.graphKeyDate(written);
-        }
-
-        @Override
-        public String graphKeyString(String value) {
-            return PlanStyle.PRODUCT.graphKeyString(value);
-        }
-
 
         @Override
         public <F> F facet(Class<F> kind) {

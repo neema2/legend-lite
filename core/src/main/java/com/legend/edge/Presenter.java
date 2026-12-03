@@ -156,6 +156,113 @@ public final class Presenter {
         return b.append(json, i, json.length()).toString();
     }
 
+    /**
+     * LEGEND-ENGINE'S KEYS OF A GRAPH'S JSON (census C06 of the one-edition program, the user's ruling of 2026-12-03,
+     * "Okay let's do it"; register S465). A graph fetch's key for a property called with arguments is the call as Pure
+     * writes it, on every door ({@code resolver.GraphEmission#callKey}: {@code synonyms(%2023-10-15T00:00:00)},
+     * {@code byName('Smith')}, {@code classification($bd)}). legend-engine prints each argument with its router printer
+     * ({@code meta::pure::router::printer::asString}, through {@code subTreeFieldName}): a date as Pure's {@code toString}
+     * prints it, its written precision and {@code +0000} after a time; a String quoted, unescaped; a variable, an Integer
+     * and a Boolean as Pure writes them. So its door re-spells each such key in the JSON text the database wrote: a date
+     * loses its {@code %} and gains {@code +0000} after a time, a String's escapes are undone; every other character as
+     * written (tenet 3 of the six: re-spelled, never re-computed). Exact by legend-pure's own printer
+     * ({@code DateFormat.append}), the date literal keeping its written precision as Pure's value does. Named limit: an
+     * alias the query wrote in the shape of such a call ({@code 'x(%2020-01-01)'}) is re-spelled too. Until 2026-12-03
+     * the plan's style spelled the key in SQL ({@code PlanStyle.graphKeyDate}, {@code graphKeyString}). Returns
+     * {@code json}, a graph's JSON the database wrote, with each key that is a call with arguments in legend-engine's
+     * spelling, every other character as written (the same instance when no key is re-spelled).
+     */
+    public static String engineKeys(String json) {
+        StringBuilder out = null;
+        int at = 0;
+        int i = 0;
+        while (i < json.length()) {
+            if (json.charAt(i) != '"') {
+                i++;
+                continue;
+            }
+            int end = closingQuote(json, i);
+            int after = end + 1;
+            while (after < json.length() && Character.isWhitespace(json.charAt(after))) {
+                after++;
+            }
+            if (after < json.length() && json.charAt(after) == ':') {
+                // a member's name: a call with arguments re-spelled
+                String name = ((Json.Str) Json.parse(json.substring(i, end + 1)))
+                        .value();
+                String engine = engineKey(name);
+                if (!engine.equals(name)) {
+                    if (out == null) {
+                        out = new StringBuilder(json.length());
+                    }
+                    out.append(json, at, i).append(Json.toCompact(Json.str(engine)));
+                    at = end + 1;
+                }
+            }
+            i = end + 1;
+        }
+        return out == null ? json : out.append(json, at, json.length()).toString();
+    }
+
+    /** {@code key} as legend-engine spells it: a call's {@code %date} as its date and, after a time, {@code +0000}; a
+     *  quoted String's escapes undone; anything else as written. */
+    static String engineKey(String key) {
+        int open = key.indexOf('(');
+        if (open < 0 || !key.endsWith(")") || (key.indexOf('%', open) < 0 && key.indexOf('\'', open) < 0)) {
+            return key;
+        }
+        StringBuilder k = new StringBuilder(key.length() + 8).append(key, 0, open + 1);
+        int i = open + 1;
+        int last = key.length() - 1;
+        while (i < last) {
+            char c = key.charAt(i);
+            if (c == '\'') {
+                // a String: its text unescaped, quoted
+                k.append('\'');
+                i++;
+                while (i < last && key.charAt(i) != '\'') {
+                    if (key.charAt(i) == '\\' && i + 1 < last) {
+                        i++;
+                    }
+                    k.append(key.charAt(i));
+                    i++;
+                }
+                k.append('\'');
+                i++;
+            } else if (c == '%') {
+                // a date: as written, +0000 after a time
+                int start = ++i;
+                while (i < last && key.charAt(i) != ',' && key.charAt(i) != ' ') {
+                    i++;
+                }
+                String date = key.substring(start, i);
+                k.append(date).append(date.indexOf('T') >= 0 ? "+0000" : "");
+            } else {
+                k.append(c);
+                i++;
+            }
+        }
+        return k.append(')').toString();
+    }
+
+    /** The position of the quote that closes the JSON string opened at {@code open} (an escaped quote is the
+     *  string's). */
+    private static int closingQuote(String json, int open) {
+        int i = open + 1;
+        while (i < json.length()) {
+            char c = json.charAt(i);
+            if (c == '\\') {
+                i += 2;
+                continue;
+            }
+            if (c == '"') {
+                return i;
+            }
+            i++;
+        }
+        throw new IllegalStateException("a graph's JSON with a string that does not close: " + json);
+    }
+
     /** legend-engine's token of a double: Java's {@code Double.toString}; a non-finite double, which JSON has no token
      *  for, as its name in a string -- the form its JSON library gives a NESTED value (Jackson's
      *  {@code QUOTE_NON_NUMERIC_NUMBERS}; not measured). A relation's cell is {@link #engineCell}'s. */

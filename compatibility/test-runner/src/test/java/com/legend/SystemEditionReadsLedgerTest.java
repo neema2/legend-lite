@@ -47,8 +47,7 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             // 2 -> 1 (2026-12-03, L4 of the one-edition plan of record, census C08, a shrink under its item 22 (3)): the
             // style's facet(kind, refusal) gone with legend-pure's texts' refusal at lowering, the harness's delegation with it
             Map.entry("compat.HarnessText -> database.PlanStyle.facet", 1),
-            Map.entry("compat.HarnessText -> database.PlanStyle.graphKeyDate", 1),
-            Map.entry("compat.HarnessText -> database.PlanStyle.graphKeyString", 1),
+            // (compat.HarnessText -> database.PlanStyle.graphKeyDate and graphKeyString, 1 each: the style's graph keys deleted 2026-12-03, the one-edition program's L7, census C06, the user's rulings of that day: a key with arguments is the property call as Pure writes it on every door, and legend-engine's presenter re-spells it, edge.Presenter#engineKeys; a down move)
             // + (2026-12-03, the one-edition program's L7, census C12d, the user's "Connection - okay": an object
             // reference's connection is the door's connection data, which the harness's style passes on from the edge's;
             // a two-form kind's form until then, read through twoForm, lowering.LoweringForms)

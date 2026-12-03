@@ -257,6 +257,16 @@ public final class ExecuteChainAssembly {
         return binder.substring(0, cut);
     }
 
+    /** {@code q}, an execute's query argument, read through its lets and its STRUCTURAL selections ({@link
+     *  #peelSelections}: a literal-selected branch, a cast to a function type, {@code ->at(k)} over a literal collection
+     *  -- the folded {@code compileLegendGrammar(...)} carrier's {@code ->at(0)->cast(...)}), no call inlined: the query
+     *  as the program states it. For a reader that asks what a query's last statement is without planning it (census
+     *  C06 of the one-edition program, 2026-12-03: legend-engine's door reads an executed serialize's values whether the
+     *  query was written inline or compiled from its text, {@code edge.PrintedRelations}). */
+    public static TypedSpec selectedQuery(TypedSpec q, List<TypedSpec> letPrefix) {
+        return peelSelections(Lets.bound(q, letPrefix), letPrefix);
+    }
+
     /** STRUCTURAL query selection — pure data selection over literal
      * shapes, no value computed (foldPairProjection's rule): a query
      * lambda chosen by {@code if(<literal>, |{|q1}, |{|q2})} (the corpus's

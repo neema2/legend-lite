@@ -833,9 +833,11 @@ public final class PrintedRelations {
      *  read of the call where it stands (under {@code from()}s, as the result-envelope splice reads it) or of the let
      *  that binds it, where the read stands or through the lets it is bound to; the query a lambda written in place or
      *  bound by a let, as {@link #envelopeOf} reads one. The side's {@code relation} is the values read, and its print
-     *  the whole text, one String, never walked. A query that is no lambda in sight (a function's call, a parameter) is
-     *  not read: its values stay lite's own text, as one read in the middle of a computation does (the print rule's
-     *  item 5). */
+     *  the whole text, one String, never walked. The query is read as the program states it, through its structural
+     *  selections (census C06, 2026-12-03: a query compiled from its text, {@code compileLegendGrammar(...)->at(0)
+     *  ->cast(...)}, is in sight as a written lambda is; {@code ExecuteChainAssembly.selectedQuery}). A query that is no
+     *  lambda in sight (a function's call, a parameter) is not read: its values stay lite's own text, as one read in the
+     *  middle of a computation does (the print rule's item 5). */
     private static @com.legend.base.Nullable Printed executedValues(TypedSpec e, List<TypedSpec> lets) {
         TypedSpec cur = e;
         List<TypedSpec> scope = lets;
@@ -871,7 +873,7 @@ public final class PrintedRelations {
         if (!(frame instanceof TypedNativeCall call) || call.args().isEmpty()
                 || com.legend.builtin.NativeFn.Handle.of(call.callee().id()).orElse(null)
                         != com.legend.builtin.NativeFn.Handle.EXECUTE
-                || !(com.legend.compiler.spec.typed.Lets.bound(call.args().get(0), frameScope)
+                || !(com.legend.compiler.spec.ExecuteChainAssembly.selectedQuery(call.args().get(0), frameScope)
                         instanceof com.legend.compiler.spec.typed.TypedLambda lambda)
                 || lambda.body().isEmpty()
                 || !com.legend.compiler.spec.ExecuteChainAssembly.serializedRoot(

@@ -127,8 +127,12 @@ class CoreContractLedgerTest {
      *  1,364 -> 1,371 (2026-12-03, the one-edition program's L7, census C15; the user's "Contract is okay to bump up",
      *  2026-12-02, for the program's moves): AggAwareActivities#routed and its record Routed (its constructor, its three
      *  components and #text, +6) and PureRelationTextWriter$Form#ROUTED_QUERY (+1), which compat.UpstreamPrints and
-     *  compat.PrintedSides read where legend-engine's door prints a routed query from the set the product states. */
-    static final int CONTRACT_MEMBERS = 1371;
+     *  compat.PrintedSides read where legend-engine's door prints a routed query from the set the product states.
+     *  1,371 -> 1,370 (2026-12-03, the one-edition program's L7, census C06; a shrink): PlanStyle#graphKeyDate and
+     *  #graphKeyString (-2), which compat.HarnessText's style overrode -- deleted with the style's graph keys (a key is
+     *  the call as Pure writes it on every door); Presenter#engineKeys (+1), which compat.PrintedSides calls where
+     *  legend-engine's door prints a serialize's text, as the server's writer does. */
+    static final int CONTRACT_MEMBERS = 1370;
 
     /** Count 5's public face: the core's test-only units the test runner and compatibility call directly. Measured
      *  2026-11-30, as above: 240 (of 442 test-only units in all: the count 5 research's 769, less the collector's and

@@ -552,12 +552,28 @@ Every landing step reports these numbers first, before and after. The guard that
    - **The routing activity** (C15; the same answer): kept, as a product fact -- the set an aggregation-aware query was
      routed to -- which legend-engine's door prints in its own text from that fact and the query it was given. The
      core's hook (`RoutedQueries`) and the edge's second call of the router go; the 17 tests keep their meaning.
-   - **The graph keys** (C06; the user: "For graph I'm fine with presentation rewrite"): the plan states the answer's
-     graph shape (each property and its typed arguments), and legend-engine's presenter spells its keys from it,
-     rewriting each row's keys. The shape is read by that door alone until the typed struct (the map's section 8) gives
-     it a product reader: a ruled entry of `EdgeOnlyDataTest`, the first piece of the struct. A key through the
-     after-inlining step (the door setting each property's alias) was put and withdrawn the same day: a door editing
-     the program partway through planning is neither its input nor its output.
+   - **The graph keys** (C06; the user: "For graph I'm fine with presentation rewrite"): a presentation rewrite at
+     legend-engine's door. *Corrected the same day.* This record first read that ruling as approving plan data too --
+     "the plan states the answer's graph shape (each property and its typed arguments), and legend-engine's presenter
+     spells its keys from it ... a ruled entry of `EdgeOnlyDataTest`" -- and it was built so (scratch branch
+     `claude/c06-wip-z7trsb`). The user's answer when it was shown: "I don't think I knew I was approving 6 new fields
+     on plan for graph presentation - I thought I was approving graph moving to presentation". The plan data was
+     withdrawn before it landed. Ruled instead, to the three options then posted (the plan data; the presenter guessing
+     from lite's key text, wrong where a date was written with zeros in its fraction or to the minute; lite's key the
+     call as Pure writes it): "I kind of also vote for option 3 - if pure not normalizing either", "Okay great I like
+     it", "Okay let's do it". A key with arguments is the property call as Pure writes it on every door
+     (`synonyms(%2023-10-15T00:00:00)`, `byName('Smith')`, `classification($bd)`; a date at its written precision, which
+     Pure keeps as part of the value), and legend-engine's presenter re-spells it in the JSON (a `%date` to the date and
+     `+0000` after a time, a String's escapes undone). Nothing about the key rides in the plan. A Float or a Decimal
+     argument stays refused (legend-engine's spellings read and posted the same day: a Float by `DecimalFormat("0.0")`,
+     a Decimal through its printer's catch-all, `Decimal 1.50`). Register S465. Found while building it: legend-engine's
+     door read an executed serialize's values only where the query was written inline; a query compiled from its text
+     (`compileLegendGrammar(...)->at(0)->cast(...)`, two milestoning tests) or chosen by a literal `if` reached the
+     judge as lite's text. The door now reads the query through the core's own structural selection
+     (`ExecuteChainAssembly.selectedQuery`), so the presenter's re-spellings (the keys, C12c's one bare object, C12d's
+     references) apply to those too. A key through the after-inlining step
+     (the door setting each property's alias) was put and withdrawn the same day: a door editing the program partway
+     through planning is neither its input nor its output.
 
 ## 3. What is proven (branch `claude/edition-proof-z7trsb`, draft PR #147 for CI)
 

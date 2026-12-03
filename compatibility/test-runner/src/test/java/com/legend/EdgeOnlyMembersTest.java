@@ -306,6 +306,12 @@ class EdgeOnlyMembersTest {
             Map.entry("com.legend.result.Answer$Stated#writes()", "2026-12-03: what a plan states of its answer before it runs, the product's own record (census C35)"),
             // (RaisedErrors$Raised#statement(), the statement's text the edge keyed its recorded words on: deleted
             // with the recorder, stage B's B1, 2026-11-20, errors as records: the edge words a site from its record after the run; a down move, the user's standing approval and D2 of 2026-11-20 ~17:00)
+            // the query an execute states, read through its structural selections (2026-12-03, the one-edition program's
+            // L7, census C06, the user's "Okay let's do it"): legend-engine's door reads an executed serialize's values
+            // whether the query was written inline or compiled from its text (edge.PrintedRelations), with the core's own
+            // structural reading, never a copy of it
+            Map.entry("com.legend.compiler.spec.ExecuteChainAssembly#selectedQuery(com.legend.compiler.spec.typed.TypedSpec, java.util.List)",
+                    "2026-12-03: the query an execute states, read through its structural selections, the product's own reading (census C06)"),
             Map.entry("com.legend.plan.QueryPlan#columns()",
                     "2026-11-18: lite's query plan's own columns and shape"),
             // the class's ruling, extended 2026-11-18 on train 19's trial by the GUARD stream: the product's own plan and

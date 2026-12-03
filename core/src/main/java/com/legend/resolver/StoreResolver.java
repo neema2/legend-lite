@@ -104,13 +104,9 @@ public final class StoreResolver {
     /** Pre-seed the let env with bindings a caller already consumed
      * (the inliner β-reduces query lets, but graph-tree date args keep
      * their source spelling and resolve here — engine inScopeVars). */
-    private @com.legend.base.Nullable GraphKeyText graphKeyText;
-
-    /** A graph fetch's key arguments spelled in the plan's style ({@link GraphKeyText}, D1.2), its planner's. */
-    public StoreResolver withGraphKeyText(GraphKeyText text) {
-        this.graphKeyText = text;
-        return this;
-    }
+    // (graphKeyText, a graph fetch's key arguments spelled in the plan's style, D1.2: deleted 2026-12-03, census C06 of
+    // the one-edition program -- a key with arguments is the property call as Pure writes it on every door,
+    // GraphEmission#callKey, and legend-engine's door re-spells it, edge.Presenter#engineKeys)
 
     /** P2 (2026-12-02): the planner's settling of each function whose answer depends on the statement's database
      *  ({@code compiler.spec.edition.OfTheDatabase}), applied to each statement once it is resolved. */
@@ -3353,7 +3349,7 @@ public final class StoreResolver {
 
         if (tree != null) {   // 4a. GRAPH terminal (H4a snapshot envelope)
             TypedSerializeGraph env = new GraphEmission(ctx, sources, assocMaterial, temporal, this::dispatch, () -> freshVarCounter++)
-                    .withKeyText(graphKeyText).buildGraphNode(cs, pipeline, m.slotPrefixes(), m.stripped(), fresh, tree, context, /*arrayWrap*/ true, g.info(), checkedEnvelope);
+                    .buildGraphNode(cs, pipeline, m.slotPrefixes(), m.stripped(), fresh, tree, context, /*arrayWrap*/ true, g.info(), checkedEnvelope);
             return serializeTypeCfg == null ? env : GraphEmission.withTypeKey(
                     env, serializeTypeCfg, GraphEmission.stringPlusCallee(ctx),
                     serializeTypeCfg.includeObjectReference() ? GraphEmission.asorPrefix(ctx, cs) : null);

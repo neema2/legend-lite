@@ -828,3 +828,14 @@ legend-engine writes no check for these, so the database answers. Lite raises Pu
   nothing changes: both answer the database's comparison, true.
 - **What to do:** compare numbers of one type (`1.0 == 1.0`, or `toFloat()` first).
 
+### 37. A graph fetch's key for a property called with arguments (the one-edition program's C06, 2026-12-03; ruled by the user, register S465)
+- **You write** a graph fetch tree that calls a property with arguments and no alias: `synonyms(%2023-10-15T00:00:00)`,
+  `byName('Smith')`, `classification($bd)`.
+- **legend-engine** keys the JSON by the call with each argument as its printer prints it:
+  `synonyms(2023-10-15T00:00:00+0000)`, `byName('Smith')`, `classification($bd)`.
+- **At legend-engine's door, lite answers legend-engine's keys.** On lite's own route the key is the call as Pure writes
+  it: `synonyms(%2023-10-15T00:00:00)`, a date at the precision it was written. The values are the same.
+- **Refused on lite's own route and at legend-engine's door:** a Float, a Decimal or any other non-literal argument
+  without an alias (legend-engine keys a Decimal `rate(Decimal 1.50)`).
+- **What to do:** give the property an alias (`'syn': synonyms(%2023-10-15T00:00:00)`) when a client reads the key by
+  name; an alias is the key on every door.

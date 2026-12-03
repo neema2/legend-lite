@@ -48,14 +48,9 @@ public interface PlanStyle {
      *  kind outside it is refused by name by the edge, and {@code HookRulingTest} pins the list as an exact set. */
     <F> F twoForm(Class<F> kind, F productForm);
 
-    /** A graph fetch's key argument that is a date, from its written text (no zone): the product's text of the type
-     *  (a DateTime ISO 8601 in UTC with nine fraction digits and {@code Z}, a date as written), the edge legend-engine's
-     *  ({@code +0000} after a time) (phase D's D1.2, 2026-11-15; register S312). */
-    String graphKeyDate(String written);
-
-    /** A graph fetch's key argument that is a String: the product's text, the String itself; the edge legend-engine's,
-     *  quoted (D1.2). */
-    String graphKeyString(String value);
+    // (graphKeyDate and graphKeyString, a graph fetch's key arguments in the style's text (phase D's D1.2, register
+    // S312): deleted 2026-12-03, census C06 of the one-edition program -- a key with arguments is the property call as
+    // Pure writes it on every door, resolver.GraphEmission#callKey, and legend-engine's door re-spells it, edge.Presenter#engineKeys)
 
     // (errorWords, an error's message in the style's words where a test plans it as data: deleted 2026-11-20
     // with stage B's B1 -- a planned failure carries lite's message and its kinded part as data, and every audience
@@ -110,39 +105,9 @@ public interface PlanStyle {
             return kind.cast(java.util.Objects.requireNonNull(productForm, "a two-form hook's product form"));
         }
 
-        @Override
-        public String graphKeyDate(String written) {
-            return dateTimeText(written);
-        }
-
-        @Override
-        public String graphKeyString(String value) {
-            return value;
-        }
     };
 
-    /** A literal date's written text ({@code 2023-10-15}, {@code 2023-10-15T10}, {@code 2023-10-15T10:30:00.5}) as the
-     *  product's text of its type: a date with no time as written; a DateTime ISO 8601 in UTC with nine fraction digits
-     *  and {@code Z}, its missing parts zero (the literal is already in UTC; a tenth digit is refused when the literal is
-     *  lowered). A constant spelled at planning, as its written text was (register S312, amended 2026-11-22). */
-    private static String dateTimeText(String written) {
-        int t = written.indexOf('T');
-        if (t < 0) {
-            return written;
-        }
-        String[] hms = written.substring(t + 1).split(":", -1);
-        String seconds = hms.length > 2 ? hms[2] : "00";
-        int dot = seconds.indexOf('.');
-        String whole = dot < 0 ? seconds : seconds.substring(0, dot);
-        String written9 = dot < 0 ? "" : seconds.substring(dot + 1);
-        if (written9.length() > 9 && !written9.substring(9).matches("0*")) {
-            // a digit past the ninth is never cut (the audit of 2026-11-22): refused, as the literal's lowering refuses it
-            throw new com.legend.error.NotImplementedException("a date-time's text holds nine fraction digits: "
-                    + written + " has a nonzero digit past the ninth");
-        }
-        String fraction = (written9 + "000000000").substring(0, 9);
-        return written.substring(0, t) + "T" + hms[0] + ":" + (hms.length > 1 ? hms[1] : "00") + ":" + whole + "."
-                + fraction + "Z";
-    }
+    // (dateTimeText, the product's text of a key's date: deleted 2026-12-03, census C06 -- a key's date is written as
+    // Pure writes it, at its written precision)
 
 }

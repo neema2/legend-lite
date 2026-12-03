@@ -57,14 +57,9 @@ final class GraphEmission {
      * through a checked emitter, and its children through the same. */
     private final boolean checked;
 
-    /** The key arguments' text, the plan's style's (D1.2); none where the resolver was given none. */
-    private com.legend.resolver.@com.legend.base.Nullable GraphKeyText keyText;
-
-    /** This emission with its keys' argument text ({@link GraphKeyText}, D1.2). */
-    GraphEmission withKeyText(com.legend.resolver.@com.legend.base.Nullable GraphKeyText text) {
-        this.keyText = text;
-        return this;
-    }
+    // (keyText, a key's arguments in the plan style's text, D1.2: deleted 2026-12-03, census C06 of the one-edition
+    // program -- a key with arguments is the property call as Pure writes it, callKey, on every door; legend-engine's
+    // door re-spells it, edge.Presenter#engineKeys)
 
     GraphEmission(ModelContext ctx, ClassSources sources,
             AssociationJoins assocMaterial, TemporalFrame temporal,
@@ -236,8 +231,7 @@ final class GraphEmission {
             List<TypedGraphTree> tree, StoreResolver.Context context, boolean arrayWrap,
             ExprType info, boolean checked) {
         GraphEmission em = checked == this.checked ? this
-                : new GraphEmission(ctx, sources, assocMaterial, temporal, dispatch, freshVar, checked)
-                        .withKeyText(keyText);
+                : new GraphEmission(ctx, sources, assocMaterial, temporal, dispatch, freshVar, checked);
         return em.buildGraphNode0(cs, pipeline, slotPrefixes, stripped, rowVar, tree,
                 context, arrayWrap, info, checked);
     }
@@ -992,7 +986,7 @@ final class GraphEmission {
                                                 temporal.normalizeContextDates(
                                                         ma0.dates()),
                                                 ma0.sweep()))),
-                        dispatch, freshVar).withKeyText(keyText);
+                        dispatch, freshVar);
                 if (ctx.findAssociationOf(mSrc.fqn(), ma0.property())
                         .isPresent()) {
                     return em0.m2mAssocChild(cs, node, mSrc.fqn(),
@@ -1408,7 +1402,7 @@ final class GraphEmission {
                 node.property());
         GraphEmission em = childFrame == null ? this
                 : new GraphEmission(ctx, sources, assocMaterial, childFrame,
-                        dispatch, freshVar, checked).withKeyText(keyText);
+                        dispatch, freshVar, checked);
         Set<String> childStripped = new LinkedHashSet<>(
                 Pipelines.slotAliases(target.pipeline()));
         childStripped.removeAll(slotPrefixes.keySet());
@@ -1831,8 +1825,8 @@ final class GraphEmission {
                     : temporal.rootContextDate(
                             strat != MilestoningStrategy.PROCESSING);
             if (d instanceof com.legend.compiler.spec.typed.TypedCDate cd) {
-                // the context date in the plan's style (D1.2, register S312)
-                return node.property() + "(" + keyText().date().apply(cd.value().canonicalText()) + ")";
+                // the context date as Pure writes it, as callKey writes a written one (census C06, 2026-12-03)
+                return node.property() + "(%" + cd.value().canonicalText() + ")";
             }
         }
         return keyOf(node);
@@ -2897,19 +2891,13 @@ final class GraphEmission {
         }
     }
 
-    /** The engine's key for a non-aliased qualifier leaf: the SOURCE
-     * call spelling — {@code fullName(false)}, {@code name()}. Literal
-     * args render in pure form; non-literal args require an alias
-     * (loud). */
-    /** The key arguments' text this emission was given; refused by name where it was given none (D1.2). */
-    private GraphKeyText keyText() {
-        if (keyText == null) {
-            throw new IllegalStateException("resolver bug: a graph fetch's key with a literal argument, planned by a"
-                    + " resolver its planner gave no key text (BodyPlanner.resolver hands the plan style's)");
-        }
-        return keyText;
-    }
-
+    /** The key of a non-aliased qualifier leaf: the property call as Pure writes it -- {@code fullName(false)},
+     *  {@code name()}, {@code synonyms(%2023-10-15T00:00:00)}, {@code byName('Smith')}, {@code classification($bd)}
+     *  -- on every door (census C06 of the one-edition program, the user's ruling of 2026-12-03, "Okay let's do it":
+     *  until then a date in lite's text of its type and a String bare, legend-engine's spelling asked of the plan's
+     *  style). A literal argument at the precision it was written, as Pure keeps it; legend-engine's door re-spells the
+     *  key in its own text (edge.Presenter#engineKeys). A Float, a Decimal or any other non-literal argument needs an alias
+     *  (loud). */
     private String callKey(TypedGraphTree node) {
         StringBuilder k = new StringBuilder(node.property()).append('(');
         for (int i = 0; i < node.args().size(); i++) {
@@ -2924,11 +2912,11 @@ final class GraphEmission {
                 k.append(ci.value());
             } else if (a instanceof
                     com.legend.compiler.spec.typed.TypedCString cstr) {
-                k.append(keyText().string().apply(cstr.value()));
+                k.append(stringText(cstr.value()));
             } else if (a instanceof
                     com.legend.compiler.spec.typed.TypedCDate cd) {
-                // the date in the plan's style (D1.2, register S312): the product's text, legend-engine's at the edge
-                k.append(keyText().date().apply(cd.value().canonicalText()));
+                // the date as Pure writes it: its written precision, in UTC (the literal is read into UTC)
+                k.append('%').append(cd.value().canonicalText());
             } else if (a instanceof
                     com.legend.compiler.spec.typed.TypedVariable v) {
                 // a VARIABLE arg keeps its source spelling — the engine
@@ -2942,6 +2930,11 @@ final class GraphEmission {
             }
         }
         return k.append(')').toString();
+    }
+
+    /** A String argument of a key as Pure writes it: quoted, a backslash and a quote escaped (census C06). */
+    static String stringText(String value) {
+        return "'" + value.replace("\\", "\\\\").replace("'", "\\'") + "'";
     }
 
     /**

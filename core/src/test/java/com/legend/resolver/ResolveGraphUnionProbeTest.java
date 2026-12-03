@@ -341,7 +341,8 @@ class ResolveGraphUnionProbeTest {
         Lean.Result r = Lean.run(MODEL_TEMPORAL, query, "g::RT6", conn);
         String json = r.json();
         System.out.println("[graph-temporal] " + json);
-        assertSameJson("[{\"oid\":1,\"product(2015-08-20)\":"
+        // the key is the property call as Pure writes it (census C06 of the one-edition program, 2026-12-03)
+        assertSameJson("[{\"oid\":1,\"product(%2015-08-20)\":"
                 + "[{\"pname\":\"Current\"}]}]", json);
     }
 
