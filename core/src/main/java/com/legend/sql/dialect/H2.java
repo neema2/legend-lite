@@ -1242,11 +1242,10 @@ public class H2 extends AnsiSqlRenderer {
                 && !t.nullable();
         writer.append("JSON_ARRAYAGG(").expr(value, 0);
         if (!r.orderBy().isEmpty()) {
-            writer.append(" ORDER BY ").join(r.orderBy(), ", ", (w, k) -> w.expr(k.expr(), 0)
-                    .append(k.ascending() ? " ASC" : " DESC")
-                    .append(k.nullOrder() == null ? ""
-                            : k.nullOrder() == com.legend.sql.SqlSelect.SortKey.NullOrder.NULLS_FIRST
-                                    ? " NULLS FIRST" : " NULLS LAST"));
+            // a key with no null order written explicitly, as every sort key is (AnsiSqlRenderer.sortKey: NULL the
+            // largest), never left to the session's default ordering, which differs by connection (the second
+            // independent audit of 2026-12-03, F9: legend-engine's door's H2 sessions order NULL high, lite's low)
+            writer.append(" ORDER BY ").join(r.orderBy(), ", ", (w, k) -> sortKey(w, k));
         }
         return writer.append(neverNull ? ")" : " NULL ON NULL)");
     }
