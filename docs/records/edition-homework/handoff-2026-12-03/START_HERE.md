@@ -114,12 +114,17 @@ failures above are fixed in the code (the census re-pins with dated reasons, `Ty
 `EngineProjectAudienceTest`, the plan handle's tolerance moved into the harness's step so the product's refusal stays a
 plain `NotImplementedException`, the parity test's `productText` read off a failing assert -- its earlier rewrite was
 the real cause of the "DB2 row" failures -- and every guard's pin for the product's objects, each dated and marked
-INTERIM). What is left: one focused round green, then steps 3-4 below.
+INTERIM).
+
+**The focused round is GREEN on batch A** (2026-12-03): all 42 targets of `focused-round-targets.txt` passed at
+`4cee198f9` except four, which were fixed (tests and guard pins only, no main code) and passed at `7c3b9a6ab`. What
+is left: steps 3-4 below (the independent audit, then the squash), and the user's word on the edition-reads ledger
+(section 7, item 0).
 
 **The order to land it:**
 1. Build `OneSeamLedgerTest` first (the one-seam goal's guard; compatibility's system guards), its bite tests, pinned
    at the measured numbers. Every later report leads with its two numbers. (Done.)
-2. Fix the round's failures above; one focused round (section 6) green.
+2. Fix the round's failures above; one focused round (section 6) green. (Done, 2026-12-03.)
 3. An independent audit of batch A, given the one-seam goal and the diff, never the author's conclusion.
 4. Squash the scratch commits into clean commits on `claude/one-edition-l4-z7trsb` (`git diff 0784e1c79 <head>` is
    the whole batch), one commit per change, each compiling and each with its own guard pins: (a) the one-seam goal, the
