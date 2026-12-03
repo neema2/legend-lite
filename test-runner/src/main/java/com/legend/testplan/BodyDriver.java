@@ -75,12 +75,10 @@ public final class BodyDriver {
         static ExecEnv of(ModelContext ctx, @com.legend.base.Nullable String runtimeFqn,
                 com.legend.sql.dialect.SqlDialect dialect, PlanningOptions options) {
             return new ExecEnv(com.legend.planner.PlanEnv.of(ctx, runtimeFqn, dialect, options.style(),
-                    options.features(),
-                    // the generator's plan names the engine's test connection, as every engine test of it does (its
-                    // runtime argument is not read)
-                    tg -> options.style().facet(com.legend.planner.UpstreamPlans.class)
-                            .generatedTestDataPlan(tg, ctx))
-                            .withOptions(options.options()),
+                    options.features())
+                            .withOptions(options.options())
+                            // the step after inlining the run's door installed, or none (census C07b, 2026-12-03)
+                            .withAfterInlining(TestPlanner.afterInlining(options)),
                     JudgePlans.target(com.legend.Compiler.executesOn(ctx, runtimeFqn), dialect),
                     options, null, null, null, null,
                     new com.legend.testplan.VerdictIds(), new NumberedExtensions());
@@ -301,9 +299,9 @@ public final class BodyDriver {
         // code stamped where the door's edition stamps test bodies)
         java.util.List<TypedSpec> body = com.legend.planner.BodyPlanner.inlinedSide(bare, letPrefix, specs, env.plan(),
                 hook);
-        final java.util.List<TypedSpec> stageEnv = body;
-        body.replaceAll(b -> com.legend.compiler.spec.NativeDispatch
-                .stage(b, stageEnv, com.legend.planner.PlanTextRoutines.of(specs, env.plan())));
+        final java.util.List<com.legend.compiler.spec.typed.TypedSpec> stageEnv = body;
+        // the one step after inlining (census C07b, 2026-12-03): each statement handed out and taken back checked
+        body.replaceAll(b -> com.legend.planner.AfterInlining.handed(b, stageEnv, specs, env.plan()));
         TypedSpec preRoot = com.legend.compiler.spec.typed.Lets.bare(body.get(body.size() - 1));
         while (preRoot instanceof com.legend.compiler.spec.typed.TypedFrom pf) {
             preRoot = pf.source();
@@ -679,9 +677,7 @@ public final class BodyDriver {
             }
             case com.legend.planner.Prepared.StoreWrite w -> throw new IllegalStateException("a write into a store"
                     + " table is a step of the body's plan, never a side answered while the body is planned");
-            case com.legend.planner.Prepared.DdlText d -> new TypedSide.Scalar(d.text(), d.type().typeName());
             case com.legend.planner.Prepared.Handle h -> new TypedSide.Scalar(null, h.type().typeName());
-            case com.legend.planner.Prepared.DdlTexts c -> new TypedSide.Collection(c.texts(), "String");
             case com.legend.planner.Prepared.EffectfulMap m -> throw new IllegalStateException("a map over an"
                     + " effectful lambda is a step of the body's plan, never a side answered while the body is planned");
         };
@@ -854,17 +850,18 @@ public final class BodyDriver {
                 + " computed text) would run a statement while the body is planned");
     }
 
-    /** A plan handle ({@code executionPlan}'s value: legend-engine's plan, its nodes and its text) is the compatibility
-     *  edge's alone (D's hook fold, a4ac096b5, 2026-11-16): on any other style the body is refused BY NAME before
-     *  either judge plans it -- the style's own refusal (its {@code UpstreamPlans} facet, Phase 6's A, 2026-11-17), one place, so every judge reports the
-     *  same failure -- where it had walled late, in the store resolver, under a generic message. On the edge the call
-     *  answers its printer, which is not kept. */
+    /** A plan handle ({@code executionPlan}'s value: legend-engine's plan, its nodes and its text) is the tests'
+     *  harness's alone (D's hook fold, a4ac096b5, 2026-11-16): where the run's door installed no step after inlining
+     *  ({@link PlanningOptions#upstreamPlans}; census C07b, 2026-12-03: until then the style's facet) the body is
+     *  refused BY NAME before either judge plans it ({@code planner.AfterInlining#refusal}), one place, so every judge
+     *  reports the same failure -- where it had walled late, in the store resolver, under a generic message. */
     static void refusePlanHandlesOffTheEdge(com.legend.TypedQuery typed, PlanningOptions options) {
+        if (options.upstreamPlans() != null) {
+            return;
+        }
         for (com.legend.compiler.spec.typed.TypedSpec statement : typed.body()) {
             if (bindsAPlanHandle(statement)) {
-                // the engine's own test database, whose plan text the edge prints (an engine test's plans name it)
-                options.style().facet(com.legend.planner.UpstreamPlans.class);
-                return;
+                throw com.legend.planner.AfterInlining.refusal();
             }
         }
     }

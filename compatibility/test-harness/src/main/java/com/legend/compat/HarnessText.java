@@ -81,11 +81,6 @@ public final class HarnessText {
             return base.objectReferenceConnection();
         }
 
-        /** Every declared kind the edge's. */
-        @Override
-        public <F> F facet(Class<F> kind) {
-            return base.facet(kind);
-        }
 
 
         @Override

@@ -548,7 +548,23 @@ Every landing step reports these numbers first, before and after. The guard that
      answered them before the spike, through one neutral core step that hands the body out and takes it back checked
      (no user call left, its types intact). The harness alone uses it; nothing in it names legend-engine. The spike's
      staging before inlining (`PlanTextStage`'s walk, `ThroughHelpers`' copy, `BodyDriver.harnessStaged`) goes, and
-     `EnginePlans.toSqlString`'s H2 default becomes a refusal.
+     `EnginePlans.toSqlString`'s H2 default becomes a refusal. *Built 2026-12-03 (C07a and C07b).* The core's step is
+     `planner.AfterInlining`: the planner hands it each statement of a body after inlining and unrolling (and a plan
+     handle's call alone, for the rows it registers under the handle), and takes back the statement with its type
+     intact and no user call the inliner had removed; a call of a plan text, a DDL text or (outside a handle's rows) a
+     plan handle that is still there, or any where no step is installed, is refused by name (`AfterInlining.refusal`,
+     S427 amended). The product's doors install none. The harness's door input is the test runner's
+     `testplan.UpstreamPlans` (the step, and the seed SQL texts a setup's statements are asserted in), which
+     `compat.HarnessDoor.dressed` installs at the two compatibility doors and legend-engine's project door installs
+     (`compat.EnginePlanTexts`, over the edge's `EnginePlans.AFTER_INLINING`): C07a's admission list is which doors
+     install it, pinned per door (`HookRulingTest.onlyTheHarnessesDoorInstallsThePlanTexts`). Deleted: the style's facet
+     (`planner.UpstreamPlans`, `PlanStyle.facet`, `edge.PlanStyleFacets.KINDS`, `PureText.refusePlanText`), the
+     routine table (`planner.PlanTextRoutines`), the planner's DDL text records (`Prepared.DdlText`, `DdlTexts`) and its
+     generator text in the plan environment; the plan handle's readers moved to the edge. The spike's staging before
+     inlining never reached the step branch (it stayed on its scratch branch), so nothing of it is left to delete.
+     `toSQLString` over a database argument whose type is not statically readable is refused by name, where the facet
+     defaulted to H2. The finish line: the core's C07a and C07b rows gone (5 -> 3), the test runner's input a harness
+     hook row (C07).
    - **The routing activity** (C15; the same answer): kept, as a product fact -- the set an aggregation-aware query was
      routed to -- which legend-engine's door prints in its own text from that fact and the query it was given. The
      core's hook (`RoutedQueries`) and the edge's second call of the router go; the 17 tests keep their meaning.

@@ -81,9 +81,14 @@ public final class EnginePlans {
                     .read(java.util.Optional.empty(), dbArg);
             String dbBound = dbCtx.databaseType();
             callRenames = dbCtx.postProcessors().tableReplace();
-            // C4 (handed off, docs/PLAN_EXECUTION_SPLIT_AND_DATABASE_OWNER_2026_10_03.md): an unread type is the
-            // reader's gap, read as the engine test connection's database until the rebuild reads it
-            db = dbBound == null ? EngineText.ENGINE_TEST_DATABASE.name() : dbBound;
+            // a type the reader cannot read is refused by name (census C07b, 2026-12-03, plan of record item 35: until
+            // then read as the engine test connection's database, H2, the C4 gap handed off in
+            // docs/PLAN_EXECUTION_SPLIT_AND_DATABASE_OWNER_2026_10_03.md)
+            if (dbBound == null) {
+                throw new com.legend.error.NotImplementedException("toSQLString over a database argument whose type"
+                        + " is not statically readable (an enumeration's value, or a connection that names its type)");
+            }
+            db = dbBound;
         }
         com.legend.sql.dialect.SqlDialect renderer = PureText.dialect(com.legend.database.Databases.named(db));
         if (!(in.query()
@@ -201,12 +206,6 @@ public final class EnginePlans {
         return new EngineSql(plan, text, body, params);
     }
 
-    /** {@code planToString(executionPlan(func, MAPPING, runtime, ...),
-     * ext)}: the SINGLE-RELATIONAL literal plan text (#47 pilot —
-     * PlanText owns the format). */
-    /** The planner's facet of upstream's plan text ({@link UpstreamPlans}), answered by the edge's style
-     *  ({@code PureText.UPSTREAM}): its routines are the planner's ({@code planner.PlanTextRoutines}), each asking here when
-     *  it is called (W9's planner half, 2026-11-16: until then this class was the planner's own). */
     /** The engine's default post-processor stamps EVERY SelectSQLQuery with this comment and generateSQLExecutionNode
      *  copies it (defaultPostProcessor.pure:71) -- a constant, never gated (Phase 6's B5, 2026-11-17: moved from
      *  plan.PlanNode, the plan's record; the comment is legend-engine's content, not the plan's schema). */
@@ -215,59 +214,115 @@ public final class EnginePlans {
     // (SECONDS and testDataTimestampText, legend-engine's test-data timestamp text: moved to the core 2026-12-03, C13
     // of the one-edition program -- LitePrinting.TO_THE_SECOND, the meaning of a generator in legend-engine's edition)
 
-    static final UpstreamPlans FACET = new UpstreamPlans() {
-        /** The plan-text natives' text (the routine table's dispatch and the unformatted form's strip, moved here
-         *  from the planner 2026-11-17: compatibility logic, the edge's). */
-        @Override
-        public String routineText(com.legend.builtin.NativeFn.JavaRoutine routine,
-                com.legend.compiler.spec.NativeDispatch.RoutineCall call, java.util.List<TypedSpec> letPrefix,
-                com.legend.compiler.spec.SpecCompiler specs, PlanEnv env) {
-            return switch (routine) {
-                case PLAN_TO_STRING -> java.util.Objects.requireNonNull(
-                        EnginePlans.planToString(call, letPrefix, specs, env), "plan text");
-                case PLAN_TO_STRING_WITHOUT_FORMATTING -> java.util.Objects.requireNonNull(
-                        EnginePlans.planToString(call, letPrefix, specs, env), "plan text")
-                        .replace("\n", "").replace(" ", "");
-                case TO_SQL_STRING, TO_SQL_STRING_PRETTY, TO_NON_EXECUTABLE_SQL_STRING -> java.util.Objects.requireNonNull(
-                        EnginePlans.toSqlString(call, letPrefix, specs, env), "sql text");
-            };
-        }
+    /**
+     * LEGEND-ENGINE'S ANSWERS AFTER INLINING (census C07a and C07b of the one-edition program; the user's ruling of
+     * 2026-12-03, plan of record item 35, "Yes to the first two"): the step the planner hands each statement of a body
+     * to, inlined and unrolled ({@code planner.AfterInlining}), for the functions whose value the core does not compute --
+     * a {@code planToString} or {@code toSQLString} call's text (each a String literal in the call's place), a deprecated
+     * {@code toDDL} generator's text (likewise), and a plan handle's rows, registered under its scope where the planner
+     * hands the handle's call alone ({@code PlanAllocations.registerPlanRows}). Installed by the tests' harness alone,
+     * through the test runner's options ({@code compat.EnginePlanTexts}): legend-engine's and legend-pure's own tests call
+     * them, and every query door refuses them (register S427). Until 2026-12-03 a facet of the edge's plan styles,
+     * {@code planner.UpstreamPlans}, asked inside the planner.
+     */
+    public static final AfterInlining AFTER_INLINING = EnginePlans::answered;
 
-        @Override
-        public String ddlText(com.legend.compiler.spec.typed.TypedNativeCall ds, PlanEnv env) {
-            return EnginePlans.ddlText(ds, env);
+    private static TypedSpec answered(TypedSpec statement, java.util.List<TypedSpec> letPrefix, SpecCompiler specs,
+            PlanEnv env) {
+        if (statement instanceof com.legend.compiler.spec.typed.TypedNativeCall ep
+                && com.legend.compiler.element.type.PlatformTypes.EXECUTION_PLAN.equals(ep.callee().qualifiedName())) {
+            // a plan handle, handed alone: its rows, data, registered under its scope (J4 of the edge audit,
+            // 2026-11-17: legend-engine's node model and template functions are the edge's)
+            env.planRows().put(com.legend.plan.PlanRows.scopeId(ep), EnginePlanRows.rows(
+                    com.legend.plan.PlanRows.scopeId(ep), planModel(ep, specs, env),
+                    EnginePlanRows.templateFunctions(planTimeZone(ep, letPrefix), planMapping(ep),
+                            planEnumParameters(ep), env.ctx())));
+            return statement;
         }
-
-        @Override
-        public java.util.Map<String, java.util.List<java.util.List<String>>> planRows(String scope, com.legend.compiler.spec.typed.TypedNativeCall executionPlan,
-                @com.legend.base.Nullable String timeZone, @com.legend.base.Nullable String mappingFqn, java.util.List<String> enumParameterFqns, SpecCompiler specs, PlanEnv env) {
-            return EnginePlanRows.rows(scope, planModel(executionPlan, specs, env), EnginePlanRows.templateFunctions(timeZone, mappingFqn, enumParameterFqns, env.ctx()));
+        java.util.Map<String, com.legend.compiler.spec.NativeDispatch.Routine> routines = new java.util.LinkedHashMap<>();
+        for (com.legend.builtin.NativeFn.JavaRoutine routine : com.legend.builtin.NativeFn.JavaRoutine.values()) {
+            routines.put(routine.fqn(), (call, lets) -> routineText(routine, call, lets, specs, env));
         }
+        return ddlAnswered(com.legend.compiler.spec.NativeDispatch.stage(statement, letPrefix, routines), env);
+    }
 
-        @Override
-        public java.util.List<String> engineSeedSql(String csv, com.legend.model.DatabaseDefinition db,
-                java.util.function.Function<String, java.util.Optional<com.legend.model.DatabaseDefinition>> lookup) {
-            return EngineSeedText.setUpDataSqlsText(csv, db, lookup,
-                    PureText.dialect(EngineText.ENGINE_TEST_DATABASE));
+    /** A plan-text native's text: the dispatch and the unformatted form's strip (moved here from the planner
+     *  2026-11-17: compatibility logic, the edge's). */
+    private static String routineText(com.legend.builtin.NativeFn.JavaRoutine routine,
+            com.legend.compiler.spec.NativeDispatch.RoutineCall call, java.util.List<TypedSpec> letPrefix,
+            SpecCompiler specs, PlanEnv env) {
+        return switch (routine) {
+            case PLAN_TO_STRING -> java.util.Objects.requireNonNull(
+                    EnginePlans.planToString(call, letPrefix, specs, env), "plan text");
+            case PLAN_TO_STRING_WITHOUT_FORMATTING -> java.util.Objects.requireNonNull(
+                    EnginePlans.planToString(call, letPrefix, specs, env), "plan text")
+                    .replace("\n", "").replace(" ", "");
+            case TO_SQL_STRING, TO_SQL_STRING_PRETTY, TO_NON_EXECUTABLE_SQL_STRING -> java.util.Objects.requireNonNull(
+                    EnginePlans.toSqlString(call, letPrefix, specs, env), "sql text");
+        };
+    }
+
+    /** {@code n} with each deprecated {@code toDDL} generator's call in it replaced by its text, a String literal of the
+     *  call's type; a call that owns its arguments' evaluation context (assertError's catch) is left whole, as the
+     *  routines' staging leaves it. */
+    private static TypedSpec ddlAnswered(TypedSpec n, PlanEnv env) {
+        if (n instanceof com.legend.compiler.spec.typed.TypedNativeCall co
+                && com.legend.builtin.NativeFn.ContextOwner.of(co.callee().id()).isPresent()) {
+            return n;
         }
-
-        @Override
-        public java.util.List<String> engineSeedSqlFromRecords(java.util.List<java.util.List<String>> records,
-                com.legend.model.DatabaseDefinition db,
-                java.util.function.Function<String, java.util.Optional<com.legend.model.DatabaseDefinition>> lookup) {
-            return EngineSeedText.setUpDataSqlsTextFromRecords(records, db, lookup,
-                    PureText.dialect(EngineText.ENGINE_TEST_DATABASE));
+        TypedSpec mapped = n.mapChildren(c -> ddlAnswered(c, env));
+        if (mapped instanceof com.legend.compiler.spec.typed.TypedNativeCall ds
+                && com.legend.builtin.NativeFn.DdlStatement.of(ds.callee().id()).isPresent()) {
+            return new com.legend.compiler.spec.typed.TypedCString(ddlText(ds, env), ds.info());
         }
+        return mapped;
+    }
 
-        @Override
-        public String generatedTestDataPlan(com.legend.compiler.spec.typed.TypedTestDataGen tg,
-                com.legend.compiler.element.ModelContext ctx) {
-            return TestDataPlanText.planTextResult(tg, ctx,
-                    PureText.dialect(EngineText.ENGINE_TEST_DATABASE),
-                    "TestDatabaseConnection(type = \"" + EngineText.ENGINE_TEST_DATABASE.name() + "\")");
+    /** The execution context's time zone of an {@code executionPlan} call (its third argument), or null: a fact the
+     *  plan's rows are built from (legend-engine's support functions; the planner's until 2026-12-03, census C07b). */
+    private static @com.legend.base.Nullable String planTimeZone(com.legend.compiler.spec.typed.TypedNativeCall pep,
+            java.util.List<TypedSpec> letPrefix) {
+        return pep.args().size() > 2
+                ? com.legend.compiler.spec.typed.ExecutionContext.reader()
+                        .bind(v -> com.legend.compiler.spec.typed.Lets.bound(v, letPrefix))
+                        .read(java.util.Optional.empty(), pep.args().get(2)).timeZone()
+                : null;
+    }
+
+    /** The query's mapping of an {@code executionPlan} call (its second argument, a bare reference), or null. */
+    private static @com.legend.base.Nullable String planMapping(com.legend.compiler.spec.typed.TypedNativeCall pep) {
+        return pep.args().get(0) instanceof com.legend.compiler.spec.typed.TypedLambda && pep.args().size() > 1
+                && pep.args().get(1) instanceof com.legend.compiler.spec.typed.TypedPackageableRef pmr
+                ? pmr.fullPath() : null;
+    }
+
+    /** The enumerations of the query's enum-typed parameters, in declaration order (none without a mapping). */
+    private static java.util.List<String> planEnumParameters(com.legend.compiler.spec.typed.TypedNativeCall pep) {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        if (planMapping(pep) != null && pep.args().get(0) instanceof com.legend.compiler.spec.typed.TypedLambda plam) {
+            for (QueryParameters.Declared prm : QueryParameters.of(plam)) {
+                if (prm.type() instanceof com.legend.compiler.element.type.Type.EnumType et) {
+                    out.add(et.fqn());
+                }
+            }
         }
+        return out;
+    }
 
-    };
+    /** legend-engine's setup SQL for a seed's CSV on its test database ({@code setUpDataSqls}): the DDL and the inserts
+     *  as its text prints them (Phase 6's A, 2026-11-17). For the tests' harness ({@code compat.EnginePlanTexts}). */
+    public static java.util.List<String> engineSeedSql(String csv, com.legend.model.DatabaseDefinition db,
+            java.util.function.Function<String, java.util.Optional<com.legend.model.DatabaseDefinition>> lookup) {
+        return EngineSeedText.setUpDataSqlsText(csv, db, lookup, PureText.dialect(EngineText.ENGINE_TEST_DATABASE));
+    }
+
+    /** {@link #engineSeedSql} for a seed written as records. */
+    public static java.util.List<String> engineSeedSqlFromRecords(java.util.List<java.util.List<String>> records,
+            com.legend.model.DatabaseDefinition db,
+            java.util.function.Function<String, java.util.Optional<com.legend.model.DatabaseDefinition>> lookup) {
+        return EngineSeedText.setUpDataSqlsTextFromRecords(records, db, lookup,
+                PureText.dialect(EngineText.ENGINE_TEST_DATABASE));
+    }
 
     // (activitySql, an execute's activity SQL in legend-engine's text: deleted 2026-12-03, C14 of the one-edition
     // program -- every door's activity reports lite's own SQL, PlanAllocations.activityLiteSql)
@@ -283,7 +338,8 @@ public final class EnginePlans {
         if (a0 instanceof com.legend.compiler.spec.typed.TypedTestDataGen tg) {
             // the generator's plan names the engine's test connection, as every engine test of it does (its
             // runtime argument is not read)
-            return env.generatorPlanText().apply(tg);
+            return TestDataPlanText.planTextResult(tg, env.ctx(), PureText.dialect(EngineText.ENGINE_TEST_DATABASE),
+                    "TestDatabaseConnection(type = \"" + EngineText.ENGINE_TEST_DATABASE.name() + "\")");
         }
         if (!(a0
                 instanceof com.legend.compiler.spec.typed.TypedNativeCall ep)

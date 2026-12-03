@@ -59,12 +59,10 @@ public interface PlanStyle {
     // (siteWords, the words of a statement's raise sites offered at planning to the edge's recorder: deleted 2026-11-20
     // with stage B's B1 -- a site's record carries its operands, and every audience words it after the run)
 
-    /** A TEST-PLANNING FACET of the style (W9's judge half, the orchestrator's ruling of 2026-11-16): the one hook's
-     *  typed accessor for the parts of a test's planning that are upstream's -- an engine-text assert's arm. The kinds
-     *  are a CLOSED list, declared beside the test planner ({@code edge.PlanStyleFacets.KINDS}: this layer cannot
-     *  name them); a style answers exactly those, and a kind outside the list fails BY NAME at the call, never null and
-     *  never a default. The product answers none: each is the compatibility edge's, refused by name. */
-    <F> F facet(Class<F> kind);
+    // (facet(kind), a test-planning facet of the style -- its last kind upstream's plan text at planning,
+    // planner.UpstreamPlans: deleted 2026-12-03, census C07a and C07b of the one-edition program -- those texts are
+    // answered by one neutral step after inlining that the tests' harness alone installs, planner.AfterInlining, and
+    // refused by name where none is)
 
     // (answers(Class), whether the style answered a facet only some styles answered -- the SQL-text assert's arm, the one
     // kind asked: deleted 2026-12-02, the one-edition program's L8 (census C09): the arm is the tests' harness's,
@@ -87,12 +85,6 @@ public interface PlanStyle {
         @Override
         public String objectReferenceConnection() {
             return "";
-        }
-
-        @Override
-        public <F> F facet(Class<F> kind) {
-            throw new com.legend.error.NotImplementedException("the test-planning facet " + kind.getName()
-                    + ": upstream's forms are the compatibility edge's (com.legend.edge), never the product's");
         }
 
 

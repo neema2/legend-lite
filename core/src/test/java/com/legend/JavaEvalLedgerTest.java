@@ -910,12 +910,11 @@ class JavaEvalLedgerTest {
                     // activities' rows (PlanAllocations, AggAwareActivities) -- planning work, no session, moved from
                     // the driver with no rule changed
                     // (EnginePlans, EngineText and PlanEnvelope left for the edge 2026-11-16, W9's planner half; the planner
-                    // names upstream's plan text as the style's facet, UpstreamPlans: an interface and its lazy routine
-                    // table, no text of upstream's)
-                    "BodyPlanner.java", "UpstreamPlans.java",
-                    // the lazy routine table, moved off UpstreamPlans 2026-11-17 (the terminal-hook criteria: a hook is
-                    // signatures only): the same table, asking the facet when called; planning, nothing evaluated
-                    "PlanTextRoutines.java",
+                    // named upstream's plan text as the style's facet, UpstreamPlans, and its lazy routine table,
+                    // PlanTextRoutines, until 2026-12-03 -- both deleted with census C07a and C07b of the one-edition
+                    // program, the step after inlining in their place: one neutral step the planner hands a statement to
+                    // and takes back checked, names none of upstream's text; planning, nothing evaluated)
+                    "BodyPlanner.java", "AfterInlining.java",
                     // where legend-engine runs code, worked out for every program from its shape (P10 of the one-edition
                     // proof, 2026-12-02; landed with L3 under item 22 (3) of the plan of record): two facts of the program, nothing evaluated
                     "Placement.java",
@@ -1281,7 +1280,8 @@ class JavaEvalLedgerTest {
                             "PureV1Writer.java", "EngineAnswers.java", "HostAnswers.java", "Presenter.java",
                             // legend-engine's plan text, moved from com.legend.planner (W9's planner half, 2026-11-16):
                             // planToString/toSQLString, a toDDL statement, a $plan handle's node model, an execute's
-                            // activity SQL -- planning work, no session; the style's UpstreamPlans facet
+                            // activity SQL -- planning work, no session; the style's UpstreamPlans facet until
+                            // 2026-12-03, the step after inlining the harness installs since (census C07b)
                             "EnginePlans.java", "EngineText.java", "PlanEnvelope.java", "EngineAllocations.java",
                             // legend-engine's plan printer and model, moved from com.legend.plan (J4/K3 of the edge
                             // audit, 2026-11-17): its plan text, support functions, enum forms, precise types, the

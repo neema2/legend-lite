@@ -111,28 +111,9 @@ public final class PureText {
 
 
 
-        @Override
-        public <F> F facet(Class<F> kind) {
-            // the closed list first (the P2 checkpoint audit's S2, 2026-11-16): a kind outside it is refused by name
-            // before any answer, so an answer added below without its declaration is unreachable
-            if (!PlanStyleFacets.KINDS.contains(kind)) {
-                throw new com.legend.error.NotImplementedException("the test-planning facet " + kind.getName()
-                        + " is none of the declared kinds (com.legend.edge.PlanStyleFacets.KINDS)");
-            }
-            if (kind == com.legend.planner.UpstreamPlans.class) {
-                return kind.cast(EnginePlans.FACET);
-            }
-            // (lowering.RelationTexts: gone 2026-11-25, stage B's B2b S5c -- a relation's toString and toCSV are lite's own
-            // texts, ProductRelationText; legend-pure's and legend-engine's texts of a last step, a TDS's csv among them,
-            // the doors' Java printer's, PrintedRelations)
-            // (lowering.PureOnlyTexts: gone 2026-12-02, L4 of the one-edition program, census C08 -- the texts only
-            // legend-pure writes are written on every door, lowering.PureTexts, and lite's edition refuses them where
-            // they are typed)
-            // (lowering.ResultEnvelopes: gone 2026-11-30, part B's B8a -- legend-engine's result JSON is printed here,
-            // at the edge, where a test reads it: UpstreamPrints, JsonWalk)
-            throw new com.legend.error.NotImplementedException("the test-planning facet " + kind.getName()
-                    + " is none of the declared kinds (com.legend.edge.PlanStyleFacets.KINDS)");
-        }
+        // (facet(kind), the style's test-planning facet -- legend-engine's plan text, EnginePlans' facet: deleted
+        // 2026-12-03, census C07a and C07b of the one-edition program -- the step after inlining the tests' harness
+        // installs answers those texts, EnginePlans.AFTER_INLINING, and every other door refuses them by name)
 
 
         /** The edge's form of each declared two-form kind (none declared yet: the kinds arrive with their families,
@@ -177,8 +158,9 @@ public final class PureText {
     };
 
     /** THE PURE/V1 ROUTE'S STYLE (B7, the user's ruling of 2026-11-17: pure/v1 matches legend-engine): {@link #UPSTREAM}
-     *  in every dialect and facet but one (a user's call of a plan-text function is refused by name,
-     *  {@link #refusePlanText}), and a raise legend-engine writes no check for (its census class A: since L4 of the
+     *  in every dialect (a user's call of a plan-text function is refused by name at every door: no door but the
+     *  tests' harness installs the step that answers one, {@code planner.AfterInlining}), and a raise legend-engine
+     *  writes no check for (its census class A: since L4 of the
      *  one-edition program its own functions, {@code EngineEditionRows}) is the plain operation, the database's own
      *  error passing through, and the planner is handed legend-engine's edition
      *  ({@link EngineEdition#DOOR}; the edition program's step 2, 2026-11-25: its table and the planner's stamp took the
@@ -196,11 +178,6 @@ public final class PureText {
             return UPSTREAM.objectReferenceConnection();
         }
 
-        @Override
-        public <F> F facet(Class<F> kind) {
-            refusePlanText(kind);
-            return UPSTREAM.facet(kind);
-        }
 
 
         /** UPSTREAM's form of each two-form hook: pure/v1 differs from it in its edition, legend-engine's, whose table
@@ -217,8 +194,8 @@ public final class PureText {
     };
 
     /** LEGEND-ENGINE'S OWN TESTS' STYLE (the relational corpus; the edition program's step 3, 2026-11-26;
-     *  docs/records/edition-plan-to-finish-stage-b-2026-11-25.md section 2.3): {@link #UPSTREAM} in every dialect,
-     *  facet and form, and the planner is handed legend-engine's tests' edition ({@link EngineEdition#DOOR}). A test of
+     *  docs/records/edition-plan-to-finish-stage-b-2026-11-25.md section 2.3): {@link #UPSTREAM} in every dialect
+     *  and form, and the planner is handed legend-engine's tests' edition ({@link EngineEdition#DOOR}). A test of
      *  legend-engine's is Pure code that legend-pure runs, around queries it hands to {@code execute()}, which
      *  legend-engine runs: the queries get legend-engine's meaning, as at its API, and every call of the test's own
      *  code is stamped and keeps Pure's. Until this step the corpus planned under {@link #UPSTREAM}, lite's meaning on
@@ -230,28 +207,11 @@ public final class PureText {
     // door writes a PCT case as its own PCT adapter sends it, under ->from(runtime), and plans it in ENGINE_TESTS, the
     // same dialects, facets and forms; the case's shape places it in the store)
 
-    /** A USER'S CALL OF A PLAN-TEXT FUNCTION AT LEGEND-ENGINE'S DOOR IS REFUSED BY NAME (the user's ruling of
-     *  2026-11-26: "I'm good with refusing those engine functions in the user/product path"; the register's S427).
-     *  {@code toSQLString}, {@code toSQLStringPretty}, {@code planToString}, {@code executionPlan} and the DDL text
-     *  generators are legend-engine's own tests' and its own Java's: asked of legend-engine 4.145.0 itself, a query or
-     *  a model that calls one fails when it is compiled ("Function does not exist"), whoever sends it
-     *  (docs/records/edition-homework/r3/measured-plan-text-reachability.md). Until this ruling lite's door answered
-     *  some of them. The planner asks a style's {@code UpstreamPlans} facet only where the code it plans calls one, so
-     *  the door's style refuses the facet; the routes' own Java (a generated plan's support functions, the test-data
-     *  routes' timestamp text) calls the edge's classes directly and is not this. The tests' styles
-     *  ({@link #UPSTREAM}, {@link #ENGINE_TESTS}) answer as before: there legend-pure's runtime
-     *  runs them. */
-    private static void refusePlanText(Class<?> kind) {
-        if (kind == com.legend.planner.UpstreamPlans.class) {
-            throw new com.legend.error.NotImplementedException("legend-engine's plan-text functions (toSQLString,"
-                    + " toSQLStringPretty, toNonExecutableSQLString, planToString, planToStringWithoutFormatting,"
-                    + " executionPlan and the DDL text generators) are not a user's to call: legend-engine refuses a"
-                    + " query or a model that calls one when it compiles it (\"Function does not exist\"), and so does"
-                    + " this door");
-        }
-    }
+    // (refusePlanText, legend-engine's door's refusal of a user's call of a plan-text function (the user's ruling of
+    // 2026-11-26, register S427): gone 2026-12-03, census C07b -- no door but the tests' harness installs the step that
+    // answers them, planner.AfterInlining, and the planner refuses them by name where none is, at every door)
 
-    /** {@code base} in every dialect, facet and form, with the planner handed {@code edition} in the place of the
+    /** {@code base} in every dialect and form, with the planner handed {@code edition} in the place of the
      *  base's own. */
     private static PlanStyle withEdition(PlanStyle base, EngineEdition edition) {
         return new PlanStyle() {
@@ -265,10 +225,6 @@ public final class PureText {
                 return base.objectReferenceConnection();
             }
 
-            @Override
-            public <F> F facet(Class<F> kind) {
-                return base.facet(kind);
-            }
 
 
             @Override

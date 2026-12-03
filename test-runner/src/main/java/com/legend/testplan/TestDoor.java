@@ -135,7 +135,24 @@ public final class TestDoor {
             com.legend.database.PlanStyle style,
             com.legend.testexecutionplan.BodyFacts facts,
             boolean catalogPreloaded) {
-        TestKinds kinds = new TestKinds(body, runtime, asserts, stores, catalogPreloaded);
+        return planned(body, runtime, features, asserts, systemRouted, stores, edge, style, facts, catalogPreloaded,
+                null);
+    }
+
+    /** {@link #planned(TypedQuery, String, Set, Asserts, boolean, com.legend.executionplan.DataStores,
+     *  com.legend.testexecutionplan.Edge, com.legend.database.PlanStyle, com.legend.testexecutionplan.BodyFacts,
+     *  boolean)}, the body's statements handed after inlining to {@code afterInlining}, or to none
+     *  ({@code planner.AfterInlining}; census C07b of the one-edition program, 2026-12-03: the tests' harness's step, the
+     *  run's options', {@link PlanningOptions#upstreamPlans}). */
+    public static TestPlan planned(TypedQuery body, String runtime, Set<Feature> features, Asserts asserts,
+            boolean systemRouted,
+            com.legend.executionplan.DataStores stores,
+            com.legend.testexecutionplan.Edge edge,
+            com.legend.database.PlanStyle style,
+            com.legend.testexecutionplan.BodyFacts facts,
+            boolean catalogPreloaded,
+            com.legend.planner.@com.legend.base.Nullable AfterInlining afterInlining) {
+        TestKinds kinds = new TestKinds(body, runtime, asserts, stores, catalogPreloaded, afterInlining);
         PlanMaker.Program program = PlanMaker.program(body, runtime, features, kinds, systemRouted, style);
         List<PlannedStep> planned = program.steps();
         // each step the planner holds as the test plan holds it: a product node, a frame let's eager run (M9: sent under

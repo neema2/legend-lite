@@ -91,12 +91,21 @@ public final class ProgramFrames {
      *  test body's, a product write program at pure/v1 among them). */
     private final boolean testBody;
 
+    /** The step the program's statements are handed to after inlining ({@link ProgramKinds#afterInlining}), or none. */
+    private final @com.legend.base.Nullable AfterInlining afterInlining;
+
     ProgramFrames() {
-        this(false);
+        this(false, null);
     }
 
-    ProgramFrames(boolean testBody) {
+    ProgramFrames(boolean testBody, @com.legend.base.Nullable AfterInlining afterInlining) {
         this.testBody = testBody;
+        this.afterInlining = afterInlining;
+    }
+
+    /** The step the program's statements are handed to after inlining, or none ({@link AfterInlining}). */
+    public @com.legend.base.Nullable AfterInlining afterInlining() {
+        return afterInlining;
     }
 
     /** Whether the program is a test body ({@link #testBody}). */

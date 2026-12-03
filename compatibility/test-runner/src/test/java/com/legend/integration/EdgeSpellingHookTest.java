@@ -78,10 +78,6 @@ class EdgeSpellingHookTest {
             return PlanStyle.PRODUCT.twoForm(kind, productForm);
         }
 
-        @Override
-        public <F> F facet(Class<F> kind) {
-            return PlanStyle.PRODUCT.facet(kind);
-        }
 
     };
 
@@ -107,19 +103,22 @@ class EdgeSpellingHookTest {
         assertEquals(project, PlanJson.write(typed.projectPlan("s::RT")));
     }
 
-    /** S309 (RULED by the user 2026-11-14, DE1 (a)): the product's style writes none of legend-engine's text -- its
-     *  upstream plan facet refused by name; the edge's answers it (O3). Since Phase 6's A (2026-11-17) the style names
-     *  no engine-text dialect at all: the printers were the edge's ({@code PureText}), reached through the facet, until
-     *  A2 (2026-11-19) deleted them. */
+    /** S309 (RULED by the user 2026-11-14, DE1 (a)): the product writes none of legend-engine's plan text -- a call of
+     *  one of its plan-text functions is refused by name where no step after inlining is installed; the tests' harness
+     *  answers it (O3). Since Phase 6's A (2026-11-17) the style names no engine-text dialect at all: the printers were
+     *  the edge's ({@code PureText}), reached through the facet, until A2 (2026-11-19) deleted them; and since
+     *  2026-12-03 (census C07a and C07b of the one-edition program, the user's "Yes to the first two") no style answers
+     *  the plan texts: the edge's step after inlining does, which the harness's door alone installs
+     *  ({@code compat.EnginePlanTexts}; {@code HookRulingTest.onlyTheHarnessesDoorInstallsThePlanTexts}). */
     @Test
     void theProductRefusesEngineTextByNameAndTheEdgeAnswersIt() {
-        var refused = org.junit.jupiter.api.Assertions.assertThrows(com.legend.error.NotImplementedException.class,
-                () -> PlanStyle.PRODUCT.facet(com.legend.planner.UpstreamPlans.class));
-        assertTrue(refused.getMessage().contains("UpstreamPlans") && refused.getMessage().contains("compatibility edge's"),
-                refused.getMessage());
-        org.junit.jupiter.api.Assertions.assertNotNull(PureText.UPSTREAM.facet(com.legend.planner.UpstreamPlans.class));
+        String refused = com.legend.planner.AfterInlining.refusal().getMessage();
+        assertTrue(refused.contains("legend-engine's plan-text functions") && refused.contains("are not a user's to call"),
+                refused);
+        org.junit.jupiter.api.Assertions.assertSame(com.legend.edge.EnginePlans.AFTER_INLINING,
+                com.legend.compat.EnginePlanTexts.INSTANCE.afterInlining());
         // (the edge's printers of legend-engine's text, PureText.engineText and enginePlanText, went 2026-11-19 with
-        // that text: A2 of the compatibility program, CP-4; the facet answers lite's own SQL text since)
+        // that text: A2 of the compatibility program, CP-4; the step answers lite's own SQL text since)
     }
 
     /** A door's dialect of each database is the product's (the one-edition program's L2, 2026-12-02: until then every

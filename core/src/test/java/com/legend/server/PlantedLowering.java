@@ -108,14 +108,14 @@ public final class PlantedLowering {
         }
     }
 
-    /** The executor's routine table (UpstreamPlans.routines: EnginePlans.nativeRoutines until W9, 2026-11-16), whose text
-     *  routine lowers. */
+    /** A statement handed to the step after inlining (AfterInlining.handed, the test planner's; the executor's routine
+     *  table, PlanTextRoutines.of, until 2026-12-03, census C07b of the one-edition program: the step in its place). */
     public static final class Routines {
         private Routines() {
         }
 
         public static Object routines() {
-            return com.legend.planner.PlanTextRoutines.of(null, null);
+            return com.legend.planner.AfterInlining.handed(null, null, null, null);
         }
     }
 

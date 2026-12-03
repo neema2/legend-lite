@@ -154,57 +154,11 @@ class HookLambdasTest {
      *  (pinned empty, 2026-11-17). */
     static final Set<String> DIRECT_FACTORIES = Set.of();
 
-    /** EVERY WAY THE PRODUCT REACHES A FACET HOOK (J16 of the edge audit, 2026-11-18, = K4's guard half): HookRulingTest's
-     *  criterion (b) called the product style's facet for each facet hook and saw it refused -- but that style refuses
-     *  every kind alike, so the call proved nothing about the ways a product body reaches the hook. A facet hook's value
-     *  has four possible origins in the product, and each is pinned: a class implementing it ({@link #CLASS_HOOKS}: none);
-     *  a lambda of it ({@link #LAMBDA_HOOKS}: none); a style's facet, asked here, each asking method with the kinds it
-     *  names and its number of reaches, exact; and a product method answering one ({@link #FACET_FORWARDERS}), each a
-     *  forwarder of those asks. A reflective or loaded instance is ServiceLoaderSitesTest's. So every way is a pinned
-     *  ask of the style, which the product's style refuses by name (HookRulingTest.RULED). "caller#method(params)" ->
-     *  the class objects named beside its facet asks, and its number of reaches. */
-    // measured 2026-11-18 (J16, the batch's build: the pin was written empty and unmeasured): eleven asks, each a hook
-    // the product's style refuses by name and the edge's answers
-    static final Map<String, Set<String>> FACET_CALLERS = Map.ofEntries(
-            // a toDDL generator's text, alone or in a collection: legend-engine's spelling from the compiled store
-            Map.entry("com.legend.planner.BodyPlanner#prepare(java.util.List, com.legend.planner.PlanEnv)",
-                    Set.of("(facet reaches 2)", "com.legend.planner.UpstreamPlans")),
-            // a plan-rows native (legend-engine's plan as rows), asked before the walk's refusals are caught (G7)
-            Map.entry("com.legend.planner.PlanAllocations#registerPlanRows(com.legend.compiler.spec.typed.TypedNativeCall,"
-                    + " java.util.List, com.legend.compiler.spec.SpecCompiler, com.legend.planner.PlanEnv)",
-                    Set.of("(facet reaches 1)", "com.legend.planner.UpstreamPlans")),
-            // (PlanAllocations$1#engines(): gone 2026-11-18, J40.PlanStyle -- the activity's upstream text is the edge's
-            // form of the two-form ActivityTexts, which asks its own facet)
-            // (PlanEnv#configure, the Lowerer's result-envelope facet asked with its call's refusal: gone 2026-11-30 with
-            // the facet, part B's B8a; the relation-text facet gone 2026-11-25, stage B's B2b S5c; shrinks)
-            // (PlanEnv#styled(), the lowering helpers' Pure-only texts asked with its call's refusal (B8): gone
-            // 2026-12-02 with the facet, L4 of the one-edition program, census C08 -- legend-pure's texts are the core's
-            // lowering.PureTexts, refused by name in lite's edition at the type-checker; a shrink)
-            // the plan-text natives' routines, each asking when called: a body naming none plans on any style
-            Map.entry("com.legend.planner.PlanTextRoutines#of(com.legend.compiler.spec.SpecCompiler,"
-                    + " com.legend.planner.PlanEnv)",
-                    Set.of("(facet reaches 1)", "com.legend.planner.UpstreamPlans")),
-            // a body binding a plan handle: the product's style refuses it by name before either judge plans it
-            Map.entry("com.legend.testplan.BodyDriver#refusePlanHandlesOffTheEdge(com.legend.TypedQuery,"
-                    + " com.legend.testplan.PlanningOptions)",
-                    Set.of("(facet reaches 1)", "com.legend.planner.UpstreamPlans")),
-            // the test-data generator's plan, asked when a body generates test data
-            Map.entry("com.legend.testplan.BodyDriver$ExecEnv#of(com.legend.compiler.element.ModelContext,"
-                    + " java.lang.String, com.legend.sql.dialect.SqlDialect, com.legend.testplan.PlanningOptions)",
-                    Set.of("(facet reaches 1)", "com.legend.planner.UpstreamPlans")),
-            // (the engine-text facet, asked only where the style judged engine text (census C4): no longer asked of a style
-            // since 2026-12-02, the one-edition program's L8, census C09 -- the arm is read from the run's options, where
-            // the doors' one definition installs it; a shrink)
-            // (K10b of the edge audit's three -- planningCall and siteWords, a body's planning call's recorder and the
-            // test door's one read of its raise-site words; sizeWords, a required side's no-rows words -- deleted, stage B's B1, 2026-11-20, errors as records: the run raises the refusal as its record; a down move, the user's standing approval and D2 of 2026-11-20 ~17:00)
-            // legend-engine's seed SQL from records or from CSV, a seed text a body asserts
-            Map.entry("com.legend.testplan.SeedSqlForms#assertForm(java.util.List,"
-                    + " com.legend.compiler.spec.typed.TypedNativeCall, com.legend.testplan.BodyDriver$ExecEnv)",
-                    Set.of("(facet reaches 2)", "com.legend.planner.UpstreamPlans")),
-            // a DDL text source's generators, spelled at planning
-            Map.entry("com.legend.testplan.Seeds#ddlTexts(java.util.List, java.util.List,"
-                    + " com.legend.compiler.element.ModelContext, com.legend.database.PlanStyle)",
-                    Set.of("(facet reaches 1)", "com.legend.planner.UpstreamPlans")));
+    // (EVERY WAY THE PRODUCT REACHES A FACET HOOK, FACET_CALLERS, J16 of the edge audit, 2026-11-18: each product
+    // method asking a style for a facet, pinned with the kinds it named and its number of reaches. Gone 2026-12-03 with
+    // the style's facet, census C07a and C07b of the one-edition program -- no style answers a facet; a facet hook's
+    // value reaches a product body only through the run's options, where the tests' harness's door installs it, and
+    // every method handing one on is a forwarder pinned below, FACET_FORWARDERS; a shrink.)
 
     /** The product methods outside the hook types answering a facet hook (the facet kinds, and the hooks only a facet's
      *  answers hand out), each with the hook it answers: forwarders of a facet ask, pinned exact (J16, 2026-11-18). */
@@ -363,12 +317,6 @@ class HookLambdasTest {
         return styleCallers(classes, "twoForm");
     }
 
-    /** Each method of {@code classes} (the edge's aside) calling facet on a style, either overload, with the class
-     *  objects it names (J16, 2026-11-18). */
-    static Map<String, Set<String>> facetCallers(Iterable<JavaClass> classes) {
-        return styleCallers(classes, "facet");
-    }
-
     /** Each method of {@code classes} (the edge's aside) calling or referencing {@code ask} on a style, with the class
      *  objects it names and its number of reaches. */
     static Map<String, Set<String>> styleCallers(Iterable<JavaClass> classes, String ask) {
@@ -440,8 +388,7 @@ class HookLambdasTest {
     @Test
     void theFacetCallersAndForwardersArePinned() {
         JavaClasses classes = importJars(ConstantPools.jars("legend.product.jars", "legend.authored.jars"));
-        assertEquals(new TreeMap<>(FACET_CALLERS), facetCallers(classes), "a product method asks a style for a facet"
-                + " beyond its pin: a new way to reach a facet hook (J16), pinned here with its reason");
+        // (the facet's asks: gone 2026-12-03 with the style's facet, census C07a and C07b)
         assertEquals(new TreeMap<>(FACET_FORWARDERS), facetForwarders(classes, facetHooks(), hookTypes()), "a product"
                 + " method answers a facet hook beyond its pin: an origin of the hook that is no ask of the style (J16)");
     }
@@ -497,16 +444,12 @@ class HookLambdasTest {
                 p + "#ask(com.legend.database.PlanStyle, int)", Set.of(texts, lists, "(twoForm reaches 2)"),
                 p + "#byReference(com.legend.database.PlanStyle)", Set.of("(twoForm reaches 1)")),
                 twoFormCallers(new ClassFileImporter().importClasses(PlantedHookLambda.class)));
-        // J16 (2026-11-18): a facet's asks, either overload or a reference, with the kinds named; a forwarder of one
+        // J16 (2026-11-18): a forwarder of a facet hook (the facet's asks went 2026-12-03 with the style's facet,
+        // census C07a and C07b)
         JavaClasses facets = new ClassFileImporter().importClasses(PlantedFacetReach.class);
         String f = PlantedFacetReach.class.getName();
-        assertEquals(Map.of(f + "#plans(com.legend.database.PlanStyle)", Set.of("com.legend.planner.UpstreamPlans",
-                        "(facet reaches 1)"),
-                f + "#both(com.legend.database.PlanStyle)", Set.of("com.legend.testplan.EngineTestText",
-                        "com.legend.planner.UpstreamPlans", "(facet reaches 2)"),
-                f + "#byReference(com.legend.database.PlanStyle)", Set.of("(facet reaches 1)")),
-                facetCallers(facets), "a facet's asks are read: a call of either overload and a reference");
-        assertEquals(Map.of(f + "#plans(com.legend.database.PlanStyle)", "com.legend.planner.UpstreamPlans",
+        assertEquals(Map.of(f + "#plans()", "com.legend.testplan.UpstreamPlans",
+                f + "#step()", "com.legend.planner.AfterInlining",
                 f + "#collector()", "com.legend.testplan.TextCollector"),
                 facetForwarders(facets, facetHooks(), hookTypes()), "a product method answering a facet hook is read");
     }
@@ -567,25 +510,17 @@ class HookLambdasTest {
         }
     }
 
-    /** A planted product body reaching facet hooks (J16, 2026-11-18): facet asks (two in one method) and a reference
-     *  to facet; forwarders answering a facet kind and a hook only a facet's answers hand out. (The refusal's overload,
-     *  facet(kind, refusal), went 2026-12-02 with its one kind, L4 of the one-edition program, census C08.) */
+    /** A planted product body reaching facet hooks (J16, 2026-11-18): forwarders answering a facet hook and a hook only
+     *  a facet's answers hand out. (Its facet asks, each a call or a reference of the style's facet, went 2026-12-03 with
+     *  the facet, census C07a and C07b of the one-edition program.) */
     @SuppressWarnings("unused")
     static final class PlantedFacetReach {
-        static com.legend.planner.UpstreamPlans plans(PlanStyle style) {
-            return style.facet(com.legend.planner.UpstreamPlans.class);
+        static com.legend.testplan.UpstreamPlans plans() {
+            return null;
         }
 
-        // (its facets: RelationTexts deleted 2026-11-25, stage B's B2b S5c, ResultEnvelopes 2026-11-30, part B's B8a,
-        // and PureOnlyTexts 2026-12-02, L4; the planted reach is the same, two facets)
-        static Object both(PlanStyle style) {
-            return List.of(style.facet(com.legend.planner.UpstreamPlans.class),
-                    style.facet(com.legend.testplan.EngineTestText.class));
-        }
-
-        static java.util.function.Function<Class<com.legend.planner.UpstreamPlans>,
-                com.legend.planner.UpstreamPlans> byReference(PlanStyle style) {
-            return style::facet;
+        static com.legend.planner.AfterInlining step() {
+            return null;
         }
 
         static com.legend.testplan.TextCollector collector() {
