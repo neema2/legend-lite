@@ -29,6 +29,9 @@ public final class TypedQuery {
     private @com.legend.base.Nullable List<TypedSpec> body;
     /** Lite's own planning options this query is planned under (none unless asked for: {@link #withOptions}). */
     private final java.util.Set<com.legend.platform.PlanOption> options;
+    /** The plan-text natives' answers this query is planned with: none ({@code NoPlanTexts.NONE}, every query door's)
+     *  unless a test planner installed the tests' harness's ({@link #withPlanTexts}; C07b, L7, 2026-12-03). */
+    private final com.legend.planner.PlanTexts planTexts;
 
     /** Whether the body is a rewrite's ({@link #withBody}), not the typing of {@code resolved}. */
     private final boolean bodyRewritten;
@@ -38,6 +41,7 @@ public final class TypedQuery {
         this.resolved = resolved;
         this.specs = new SpecCompiler(ctx);
         this.options = java.util.Set.of();
+        this.planTexts = com.legend.planner.NoPlanTexts.NONE;
         this.bodyRewritten = false;
     }
 
@@ -45,7 +49,7 @@ public final class TypedQuery {
      *  places kept: {@code LetPlanner.unreadAsStatements}); the model, the resolved query and the spec compiler shared.
      *  An internal of the execution door's, public for the driver's tests as {@link #specs} is. */
     public TypedQuery withBody(List<TypedSpec> body) {
-        TypedQuery q = new TypedQuery(ctx, resolved, specs, options, true);
+        TypedQuery q = new TypedQuery(ctx, resolved, specs, options, planTexts, true);
         q.body = List.copyOf(body);
         return q;
     }
@@ -79,7 +83,7 @@ public final class TypedQuery {
             throw new IllegalStateException("a query whose body was rewritten is not typed again in another edition:"
                     + " the door sets it where it types the query");
         }
-        return new TypedQuery(ctx, resolved, with.get(), options, false);
+        return new TypedQuery(ctx, resolved, with.get(), options, planTexts, false);
     }
 
     /** This query planned under lite's own planning options ({@link com.legend.platform.PlanOption}: each off unless
@@ -87,7 +91,7 @@ public final class TypedQuery {
     public TypedQuery withOptions(java.util.Set<com.legend.platform.PlanOption> o) {
         TypedQuery q = new TypedQuery(ctx, resolved, specs,
                 o.isEmpty() ? java.util.Set.of() : java.util.Collections.unmodifiableSet(java.util.EnumSet.copyOf(o)),
-                bodyRewritten);
+                planTexts, bodyRewritten);
         q.body = body;
         return q;
     }
@@ -97,12 +101,31 @@ public final class TypedQuery {
         return options;
     }
 
+    /** This query planned with {@code texts} answering legend-engine's plan-text natives (C07b of the one-edition
+     *  census, L7, 2026-12-03; the user: "3/ okay", a hook of the tests' harness): set by the test planner alone, from the
+     *  options the harness's door definition made, so the body's own statements are planned with them as its asserts
+     *  are ({@code testplan.PlanningOptions#upstreamPlans}). Every query door plans with none: each call is refused by
+     *  name ({@code NoPlanTexts.NONE}). */
+    public TypedQuery withPlanTexts(com.legend.planner.PlanTexts texts) {
+        TypedQuery q = new TypedQuery(ctx, resolved, specs, options,
+                java.util.Objects.requireNonNull(texts, "the plan-text natives' answers"), bodyRewritten);
+        q.body = body;
+        return q;
+    }
+
+    /** The plan-text natives' answers this query is planned with ({@link #withPlanTexts}). */
+    public com.legend.planner.PlanTexts planTexts() {
+        return planTexts;
+    }
+
     private TypedQuery(ModelContext ctx, com.legend.protocol.spec.ValueSpecification resolved, SpecCompiler specs,
-            java.util.Set<com.legend.platform.PlanOption> options, boolean bodyRewritten) {
+            java.util.Set<com.legend.platform.PlanOption> options, com.legend.planner.PlanTexts planTexts,
+            boolean bodyRewritten) {
         this.ctx = ctx;
         this.resolved = resolved;
         this.specs = specs;
         this.options = options;
+        this.planTexts = planTexts;
         this.bodyRewritten = bodyRewritten;
     }
 

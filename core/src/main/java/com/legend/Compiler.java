@@ -81,9 +81,17 @@ public final class Compiler {
      * @return the populated, queryable {@link ModelContext}.
      */
     public static ModelContext compileModel(@com.legend.base.Nullable String model) {
+        return compileModel(model, com.legend.parser.GrammarLevel.LEGEND_LITE);
+    }
+
+    /** {@link #compileModel(String)} with {@code model} read in {@code grammar}: a door whose code is written in a
+     *  grammar of its own names it (F02 of the one-edition census, 2026-12-03, the user's "8 okay": legend-engine's
+     *  routes read a model's text in legend-engine's grammar, lite's less its declared extensions, so a text that grammar
+     *  accepts is the model lite's reads, and an extension is refused in legend-engine's words). */
+    public static ModelContext compileModel(@com.legend.base.Nullable String model,
+            com.legend.parser.GrammarLevel grammar) {
         Objects.requireNonNull(model, "model");
-        ModelContext ctx = buildPositioned(ModelFromText.parse(model,
-                com.legend.parser.GrammarLevel.LEGEND_LITE));
+        ModelContext ctx = buildPositioned(ModelFromText.parse(model, Objects.requireNonNull(grammar, "grammar")));
         com.legend.planner.PlanningObserver seen = com.legend.planner.PlanningObserver.installed();
         if (seen != null) {
             seen.modelCompiled(ctx, model);   // the planner's observer (E-1): the server's query log, when named
@@ -1048,7 +1056,15 @@ public final class Compiler {
      *  {@code Function<Throwable, String>}). */
     public static java.util.List<RuntimeException> compileFailures(String model,
             com.legend.compiler.spec.edition.Edition edition) {
-        return failuresOf(() -> compileModel(model), edition);
+        return compileFailures(model, com.legend.parser.GrammarLevel.LEGEND_LITE, edition);
+    }
+
+    /** {@link #compileFailures(String, com.legend.compiler.spec.edition.Edition)} with {@code model} read in
+     *  {@code grammar} ({@link #compileModel(String, com.legend.parser.GrammarLevel)}): a text the grammar refuses is
+     *  the model's one failure, as any first element error is (F02, 2026-12-03). */
+    public static java.util.List<RuntimeException> compileFailures(String model,
+            com.legend.parser.GrammarLevel grammar, com.legend.compiler.spec.edition.Edition edition) {
+        return failuresOf(() -> compileModel(model, grammar), edition);
     }
 
     /** {@link #compileFailures(String, com.legend.compiler.spec.edition.Edition)} for a model given as protocol

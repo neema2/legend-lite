@@ -661,10 +661,6 @@ class UpstreamTiesTest {
                 return base.graphKeyString(value);
             }
 
-            @Override
-            public <F> F facet(Class<F> kind) {
-                return base.facet(kind);
-            }
 
         };
     }

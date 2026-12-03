@@ -86,7 +86,9 @@ class EditionReadsLedgerTest {
      *  SystemEditionReadsLedgerTest} adds the test runner's, L1). */
     protected Set<String> carriers() {
         Set<String> all = new LinkedHashSet<>(NAMED_CARRIERS);
-        com.legend.edge.PlanStyleFacets.KINDS.forEach(k -> all.add(k.getName()));
+        // the plan-text answers, a hook of the tests' harness (L7, 2026-12-03, census C07b): until then the style's facet
+        // kind planner.UpstreamPlans, read from the closed list edge.PlanStyleFacets.KINDS, deleted with it
+        all.add("com.legend.planner.PlanTexts");
         com.legend.edge.PlanStyleFacets.TWO_FORMS.forEach(k -> all.add(k.getName()));
         return all;
     }

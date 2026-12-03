@@ -20,6 +20,11 @@ package com.legend.testplan;
  *                     elsewhere, where such an assert takes the ordinary path and its upstream text native is refused by
  *                     name at lowering (the one-edition program's L8, 2026-12-02, census C09: until then a facet of the
  *                     plan style, asked by {@code PlanStyle.answers})
+ * @param upstreamPlans legend-engine's plan text, where the tests' harness installed it (its door definition,
+ *                     {@code compat.HarnessDoor}, for a door that runs legend-engine's or legend-pure's tests): the
+ *                     answers to the plan-text natives a body calls and its seeds' setup SQL in legend-engine's text;
+ *                     none elsewhere, where each is refused by name (the one-edition program's L7, 2026-12-03, census
+ *                     C07b: until then a facet of the plan style, {@code PlanStyle.facet})
  * @param judges       the judges the run's door allows (the one-edition program's L8, 2026-12-02, census C26's link "onto
  *                     the setting's judges"): options whose judge is not among them are refused by name wherever they are
  *                     made -- the host's alone at a compatibility door (rule 4 of the compatibility program's rules of
@@ -35,6 +40,7 @@ public record PlanningOptions(
         com.legend.database.PlanStyle style,
         boolean catalogPreloaded,
         @com.legend.base.Nullable EngineTestText sqlTextArm,
+        @com.legend.base.Nullable UpstreamPlans upstreamPlans,
         java.util.Set<JudgeMode> judges) {
 
     public PlanningOptions {
@@ -59,7 +65,8 @@ public record PlanningOptions(
     public PlanningOptions(com.legend.testexecutionplan.Edge edge, com.legend.executionplan.DataStores stores,
             java.util.Set<com.legend.platform.Feature> features, JudgeMode judgeMode,
             java.util.Set<com.legend.platform.PlanOption> options, com.legend.database.PlanStyle style) {
-        this(edge, stores, features, judgeMode, options, style, false, null, java.util.EnumSet.allOf(JudgeMode.class));
+        this(edge, stores, features, judgeMode, options, style, false, null, null,
+                java.util.EnumSet.allOf(JudgeMode.class));
     }
 
     /** The assert judge of a RUN (docs/JUDGING_TWO_MODES): HOST -- the verdict of record, judged in Java over each
@@ -75,20 +82,20 @@ public record PlanningOptions(
      *  the model's rows. Nothing is trusted: where no preload made that catalog in the process, or the process's catalog
      *  is another, exec refuses the run by the catalog's name. */
     public PlanningOptions withCatalogPreloaded() {
-        return new PlanningOptions(edge, stores, features, judgeMode, options, style, true, sqlTextArm, judges);
+        return new PlanningOptions(edge, stores, features, judgeMode, options, style, true, sqlTextArm, upstreamPlans, judges);
     }
 
     public PlanningOptions withJudgeMode(JudgeMode mode) {
-        return new PlanningOptions(edge, stores, features, mode, options, style, catalogPreloaded, sqlTextArm, judges);
+        return new PlanningOptions(edge, stores, features, mode, options, style, catalogPreloaded, sqlTextArm, upstreamPlans, judges);
     }
 
     public PlanningOptions withFeatures(java.util.Set<com.legend.platform.Feature> f) {
-        return new PlanningOptions(edge, stores, f, judgeMode, options, style, catalogPreloaded, sqlTextArm, judges);
+        return new PlanningOptions(edge, stores, f, judgeMode, options, style, catalogPreloaded, sqlTextArm, upstreamPlans, judges);
     }
 
     /** Lite's own planning options for every query of the body ({@link com.legend.platform.PlanOption}). */
     public PlanningOptions withOptions(java.util.Set<com.legend.platform.PlanOption> o) {
-        return new PlanningOptions(edge, stores, features, judgeMode, o, style, catalogPreloaded, sqlTextArm, judges);
+        return new PlanningOptions(edge, stores, features, judgeMode, o, style, catalogPreloaded, sqlTextArm, upstreamPlans, judges);
     }
 
     /** These options with the program's statements written in {@code d}'s dialects (the spelling hook, D1.0: the
@@ -96,18 +103,39 @@ public record PlanningOptions(
 
 
     public PlanningOptions withStyle(com.legend.database.PlanStyle d) {
-        return new PlanningOptions(edge, stores, features, judgeMode, options, d, catalogPreloaded, sqlTextArm, judges);
+        return new PlanningOptions(edge, stores, features, judgeMode, options, d, catalogPreloaded, sqlTextArm, upstreamPlans, judges);
     }
 
     /** These options with the tests' harness's SQL-text arm installed ({@code arm}), or none ({@code null}). */
     public PlanningOptions withSqlTextArm(@com.legend.base.Nullable EngineTestText arm) {
-        return new PlanningOptions(edge, stores, features, judgeMode, options, style, catalogPreloaded, arm, judges);
+        return new PlanningOptions(edge, stores, features, judgeMode, options, style, catalogPreloaded, arm, upstreamPlans, judges);
+    }
+
+    /** These options with the tests' harness's plan text installed ({@code plans}), or none ({@code null}). */
+    public PlanningOptions withUpstreamPlans(@com.legend.base.Nullable UpstreamPlans plans) {
+        return new PlanningOptions(edge, stores, features, judgeMode, options, style, catalogPreloaded, sqlTextArm, plans,
+                judges);
+    }
+
+    /** The answers to the plan-text natives a body is planned with: the harness's ({@link #upstreamPlans}), else each
+     *  call refused by name. */
+    public com.legend.planner.PlanTexts planTexts() {
+        return upstreamPlans != null ? upstreamPlans : com.legend.planner.NoPlanTexts.NONE;
+    }
+
+    /** The tests' harness's plan text, refused by name where it installed none (a seed's setup SQL in legend-engine's
+     *  text, a plan handle). */
+    public UpstreamPlans requireUpstreamPlans() {
+        if (upstreamPlans == null) {
+            throw com.legend.planner.NoPlanTexts.refusal();
+        }
+        return upstreamPlans;
     }
 
     /** These options with the judges their door allows ({@code allowed}); refused by name where the options' own judge is
      *  not among them. */
     public PlanningOptions withJudges(java.util.Set<JudgeMode> allowed) {
         return new PlanningOptions(edge, stores, features, judgeMode, options, style, catalogPreloaded, sqlTextArm,
-                allowed);
+                upstreamPlans, allowed);
     }
 }

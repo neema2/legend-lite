@@ -5,7 +5,6 @@ package com.legend;
 
 import com.legend.database.PlanStyle;
 import com.legend.error.NotImplementedException;
-import com.legend.edge.PlanStyleFacets;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -14,9 +13,12 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * THE FACET KINDS ARE CLOSED (the orchestrator's condition of 2026-11-16 on {@code PlanStyle.facet}): every style
- * answers exactly {@link PlanStyleFacets#KINDS} -- the edge each kind, the product none (each refused by name) -- and a
- * kind outside the list fails by name at the call, never null and never a default.
+ * WHAT A STYLE NO LONGER ANSWERS, AND THE ONE CATALOG. Until the one-edition program's L7 (2026-12-03, census C07b) every
+ * style answered a closed list of facet kinds ({@code PlanStyle.facet}, the orchestrator's condition of 2026-11-16) --
+ * the edge each kind, the product none, a kind outside the list refused by name. The last kind, legend-engine's plan
+ * text, is a hook of the tests' harness now, installed in the test planner's options by its door
+ * ({@code compat.EnginePlanTexts}); every query door's planning environment refuses each plan-text function by name
+ * ({@code planner.NoPlanTexts.NONE}), below. The facet and its list are deleted.
  */
 class PlanStyleFacetsTest {
 
@@ -35,21 +37,22 @@ class PlanStyleFacetsTest {
             // (the edge's recorder of one planning call's raise sites' words, K10b of 2026-11-17: deleted 2026-11-20
             // with stage B's B1)
 
+    /** Every query door's planning environment refuses each plan-text function by name, as legend-engine refuses a
+     *  query that calls one (S427); the harness's door answers them (C07b, 2026-12-03: the style's facet until then). */
     @Test
-    void theEdgeAnswersEveryDeclaredKind() {
-        for (Class<?> kind : PlanStyleFacets.KINDS) {
-            Object f = com.legend.edge.PureText.UPSTREAM.facet(kind);
-            assertTrue(kind.isInstance(f), kind.getName());
+    void everyQueryDoorRefusesThePlanTextFunctionsByName() {
+        com.legend.planner.PlanTexts refused = com.legend.planner.NoPlanTexts.NONE;
+        List<org.junit.jupiter.api.function.Executable> calls = List.of(
+                () -> refused.routineText(null, null, List.of(), null, null),
+                () -> refused.ddlText(null, null),
+                () -> refused.planRows("plan", null, null, null, List.of(), null, null));
+        for (org.junit.jupiter.api.function.Executable call : calls) {
+            NotImplementedException e = assertThrows(NotImplementedException.class, call);
+            assertTrue(e.getMessage().contains("legend-engine's plan-text functions")
+                    && e.getMessage().contains("Function does not exist"), e.getMessage());
         }
-    }
-
-    @Test
-    void theProductRefusesEveryDeclaredKindByName() {
-        for (Class<?> kind : PlanStyleFacets.KINDS) {
-            NotImplementedException e = assertThrows(NotImplementedException.class, () -> PlanStyle.PRODUCT.facet(kind));
-            assertTrue(e.getMessage().contains(kind.getName()) && e.getMessage().contains("compatibility edge"),
-                    e.getMessage());
-        }
+        assertTrue(com.legend.compat.EnginePlanTexts.INSTANCE instanceof com.legend.testplan.UpstreamPlans,
+                "the harness's answers");
     }
 
     /** One catalog (stage B's BE, the user's ruling of 2026-11-21): a compile kind's sentence is upstream's wherever
@@ -140,11 +143,5 @@ class PlanStyleFacetsTest {
         }
     }
 
-    @Test
-    void aKindOutsideTheListFailsByNameOnEveryStyle() {
-        for (PlanStyle style : STYLES) {
-            NotImplementedException e = assertThrows(NotImplementedException.class, () -> style.facet(Runnable.class));
-            assertTrue(e.getMessage().contains(Runnable.class.getName()), e.getMessage());
-        }
-    }
+    // (aKindOutsideTheListFailsByNameOnEveryStyle: deleted 2026-12-03, L7's C07b, with the facet it held)
 }

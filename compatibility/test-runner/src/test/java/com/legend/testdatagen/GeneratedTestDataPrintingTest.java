@@ -94,9 +94,10 @@ class GeneratedTestDataPrintingTest {
                 ExecuteOptions.recording(new com.legend.compat.CompatEdge(new com.legend.compat.RawLedger.Recorder(),
                         com.legend.executionplan.DataStores.none()), com.legend.executionplan.DataStores.none())
                         .withJudgeMode(judge)
-                        // upstream's timestamp text is the edge's style's (the UpstreamPlans facet; Phase 6's B13,
-                        // 2026-11-17): the compatibility rules run on the edge's style, as PCT runs them
-                        .withStyle(com.legend.edge.PureText.UPSTREAM)), what + " compat");
+                        // the compatibility rules run on the edge's style, as PCT runs them, with the harness's
+                        // plan-text answers its door installs (C07b, 2026-12-03: until then the style's facet)
+                        .withStyle(com.legend.edge.PureText.UPSTREAM)
+                        .withUpstreamPlans(com.legend.compat.EnginePlanTexts.INSTANCE)), what + " compat");
     }
 
     /** {@code body} run through the program entry on a fresh {@code backend} session holding {@link #CSV}: each verdict

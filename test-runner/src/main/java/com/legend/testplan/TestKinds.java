@@ -193,7 +193,7 @@ final class TestKinds implements ProgramKinds {
             // run where it stands as a check, its rows dropped, as Pure evaluates it and the walk runs it
             TypedQuery query = program.query();
             PlanEnv env = ProductStatements.env(query.context(), program.runtime(), program.features(),
-                    program.frames().planRows(), program.style());
+                    program.frames().planRows(), program.style()).withPlanTexts(query.planTexts());
             FramePlanner.FrameChain fc = FramePlanner.chain(ec, program.lets(), query.specs(), env);
             program.add(eagerRun(program, index, fc, program.frames().newStamp()));
             return true;
@@ -270,7 +270,8 @@ final class TestKinds implements ProgramKinds {
             return;
         }
         TypedQuery query = program.query();
-        PlanEnv env = ProductStatements.env(query.context(), program.runtime(), program.features(), frames.planRows(), program.style());
+        PlanEnv env = ProductStatements.env(query.context(), program.runtime(), program.features(), frames.planRows(),
+                program.style()).withPlanTexts(query.planTexts());
         FramePlanner.FrameChain fc = FramePlanner.chain(ec, program.lets(), query.specs(), env);
         frames.consumed(fc.env().queryLets());
         // the run's stamp: the asserts' planner's name where its sides read the frame's activity comment (M9c), the
@@ -347,7 +348,7 @@ final class TestKinds implements ProgramKinds {
             }
             TypedQuery query = program.query();
             PlanEnv env = ProductStatements.env(query.context(), program.runtime(), program.features(),
-                    program.frames().planRows(), program.style());
+                    program.frames().planRows(), program.style()).withPlanTexts(query.planTexts());
             FramePlanner.FrameChain fc = FramePlanner.chain((TypedNativeCall) arg, program.lets(), query.specs(), env);
             program.add(eagerRun(program, index, fc, program.frames().newStamp()));
             return;
@@ -469,7 +470,7 @@ final class TestKinds implements ProgramKinds {
         List<TypedSpec> ddl = raw == null || form != null ? null : Seeds.ddlTextSource(raw, program.lets());
         List<String> texts = form != null ? form.texts(program.query().context(), program.dialect())
                 : ddl != null ? Seeds.ddlTexts(ddl, program.lets(), program.query().context(),
-                        program.style()) : null;
+                        program.style(), program.query().planTexts()) : null;
         if (st.prepared() instanceof Prepared.Effect e) {
             effects.add(e);
         } else if (st.prepared() instanceof Prepared.EffectfulMap && raw != null && texts != null) {

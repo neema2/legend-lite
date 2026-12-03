@@ -23,7 +23,7 @@ import com.legend.sql.dialect.SqlDialect;
  * <p>ALL OF IT IS THE HARNESS'S, AND THE CORE OPENS NOTHING FOR IT (step 9's S11, 2026-11-30; the user: "Can we put
  * the dialect extensions in the test side instead and not make them public?"). Its DuckDB and Postgres subclass the
  * product's own dialects, whose {@code raw} is a spelling arm a subclass may override already; every other database's dialect is the edge's ({@link PureText#dialect}). Each style here is one of
- * {@link PureText}'s in every facet, form and edition ({@link Style}, which wraps it). (Each judged legend-engine's SQL
+ * {@link PureText}'s in every form and edition ({@link Style}, which wraps it). (Each judged legend-engine's SQL
  * text with the harness's arm, {@link EdgeEngineTestText}, until 2026-12-02, the one-edition program's L8: the door
  * definition installs that arm in a run's options, {@code HarnessDoor.dressed}; the shipped edge's styles judged none
  * since step 9's S3.) Until this slice the harness shared the edge's package and reached a package-private factory there,
@@ -56,7 +56,7 @@ public final class HarnessText {
     // deleted 2026-12-02, the one-edition program's L8, census C09 -- the arm is installed by the harness's door, never a
     // facet of these styles, and appeals wherever it runs)
 
-    /** One of the edge's styles, {@code base}, in every facet, form and edition, its dialects this class's
+    /** One of the edge's styles, {@code base}, in every form and edition, its dialects this class's
      *  ({@link #dialect}). (It answered the test planner's facet for legend-engine's SQL text with the harness's arm
      *  until 2026-12-02, the one-edition program's L8, census C09: the door definition installs the arm in the run's
      *  options, {@code HarnessDoor.dressed}.)
@@ -86,11 +86,6 @@ public final class HarnessText {
             return base.graphKeyString(value);
         }
 
-        /** Every declared kind the edge's. */
-        @Override
-        public <F> F facet(Class<F> kind) {
-            return base.facet(kind);
-        }
 
 
         @Override

@@ -72,10 +72,6 @@ class HostOnlyCompatibilityTest {
             return PlanStyle.PRODUCT.graphKeyString(value);
         }
 
-        @Override
-        public <F> F facet(Class<F> kind) {
-            return PlanStyle.PRODUCT.facet(kind);
-        }
     };
 
     private static TypedQuery body() {

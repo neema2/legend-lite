@@ -108,9 +108,10 @@ public final class PlanAllocations {
         }
         TypedNativeCall pnBound =
                 (TypedNativeCall) pn.withChildren(bound);
-        // the style asked BEFORE the walk's refusals are caught (J16/K4 of the edge audit, 2026-11-17, G7): the product's
-        // style refuses legend-engine's plan by name, and that refusal fails the body -- it is never "no rows"
-        UpstreamPlans upstream = env.style().facet(UpstreamPlans.class);
+        // the answers asked BEFORE the walk's refusals are caught (J16/K4 of the edge audit, 2026-11-17, G7): where no
+        // test harness answers them, legend-engine's plan is refused by name, and that refusal fails the body -- it is
+        // never "no rows" (C07b, L7, 2026-12-03: until then the plan style's facet)
+        PlanTexts upstream = env.planTexts();
         try {
             var rows = upstream.planRows(scope, pnBound,
                     planTimeZone(pnBound, letPrefix), planMapping(pnBound), planEnumParameters(pnBound), specs, env);

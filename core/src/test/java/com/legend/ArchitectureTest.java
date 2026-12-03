@@ -1806,15 +1806,20 @@ final class ArchitectureTest {
     }
 
     /**
-     * ONLY THE EDGE IMPLEMENTS A STYLE'S FACET (the terminal-hook criteria, the orchestrator's ruling relayed to E-SQL,
-     * 2026-11-17): every kind of the closed list ({@code edge.PlanStyleFacets.KINDS}: {@code planner.UpstreamPlans},
-     * {@code testplan.EngineTestText}) is a product hook whose types are the product's, which the product's style refuses
-     * by name ({@code PlanStyle.PRODUCT.facet}, pinned by {@code EdgeSpellingHookTest}), and which only
-     * {@code com.legend.edge} implements -- this rule, held over the hosts' doors as {@link #hostDoorRules}' rows
-     * {@code onlyTheEdgeImplementsAStylesFacet <kind>}. {@link #theFacetRuleBitesAPlantedImplementer} shows it bites.
+     * ONLY THE EDGE IMPLEMENTS A HOOK OF THE TESTS' HARNESS (the terminal-hook criteria, the orchestrator's ruling relayed
+     * to E-SQL, 2026-11-17): each kind ({@code planner.PlanTexts}, {@code testplan.EngineTestText}) is a hook whose types
+     * are the product's, answered by the harness its door installs in a run's options, and implemented by
+     * {@code com.legend.edge} and compatibility alone -- this rule, held over the hosts' doors as
+     * {@code SystemArchitectureTest.hostDoorRules}' rows {@code onlyTheEdgeImplementsAStylesFacet <kind>}; the planner's
+     * own refusal, every query door's ({@code NoPlanTexts.NONE}), is the one other. Until the one-edition program's L8
+     * (2026-12-02) and L7 (2026-12-03, census C09 and C07b) facets of the door's plan style, the closed list
+     * {@code edge.PlanStyleFacets.KINDS}, which the product's style refused by name. {@link
+     * #theFacetRuleBitesAPlantedImplementer} shows it bites.
      */
     static com.tngtech.archunit.lang.ArchRule facetImplementersAreTheEdges(Class<?> kind) {
         return classes().that().areAssignableTo(kind).and().areNotInterfaces()
+                // the planner's own refusal of the plan-text functions, every query door's (C07b, 2026-12-03)
+                .and().doNotHaveFullyQualifiedName(com.legend.planner.NoPlanTexts.class.getName())
                 // compatibility's package as the edge's (step 9's S11, 2026-11-30: the tests' harness and legend-engine's test runner were in the edge's package until then; a rename)
                 .should().resideInAnyPackage("com.legend.edge..", "com.legend.compat..")
                 .as("a plan style's facet " + kind.getSimpleName() + " is implemented by the compatibility edge alone");
@@ -1824,7 +1829,7 @@ final class ArchitectureTest {
      *  planted for this alone). */
     @Test
     void theFacetRuleBitesAPlantedImplementer() {
-        bites(facetImplementersAreTheEdges(com.legend.planner.UpstreamPlans.class),
+        bites(facetImplementersAreTheEdges(com.legend.planner.PlanTexts.class),
                 com.legend.planner.PlantedDialect.Facet.class);
     }
 

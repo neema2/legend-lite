@@ -249,12 +249,15 @@ public enum HarnessDoor {
      *  is appealed, and no lite run judges legend-engine's text; and the judges this door allows, so options asking any
      *  other are refused by name wherever they are made, a test runner's own judge included (rule 4 of the compatibility
      *  program's rules of record at a compatibility door: census C26's link "onto the setting's judges", L8; until then
-     *  the test planner asked the run's style whether it was the product's). Refused by name here where {@code options}'
-     *  judge is not one of them. A measure that plans a harness's bodies with options of its own takes the door's parts
+     *  the test planner asked the run's style whether it was the product's). And at a compatibility door, legend-engine's
+     *  plan text ({@code EnginePlanTexts}: the answers to the plan-text natives its and legend-pure's tests call, and
+     *  their seeds' setup SQL in its text; census C07b, L7, 2026-12-03: until then a facet of the door's styles), none at
+     *  lite's, where each is refused by name. Refused by name here where {@code options}' judge is not one of them. A measure that plans a harness's bodies with options of its own takes the door's parts
      *  here. */
     public com.legend.testdoor.ExecuteOptions dressed(com.legend.testdoor.ExecuteOptions options, Harness harness) {
         return options.withStyle(style(harness))
                 .withSqlTextArm(compatibility && harness.assertsUpstreamsSqlText() ? EdgeEngineTestText.INSTANCE : null)
+                .withUpstreamPlans(compatibility ? EnginePlanTexts.INSTANCE : null)
                 .withJudges(judges);
     }
 

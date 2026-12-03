@@ -40,6 +40,24 @@ public final class TraceComments {
         return receiver instanceof Type.ClassType ct && ct.fqn().equals(ACTIVITY) && property.equals("comment");
     }
 
+    /** The comments of {@code activities} (more than one, or none), each with {@code words} joined around it: a map over
+     *  the activities, as a property read of a receiver of many maps over it, typed here (no program spelled by hand
+     *  below the parser). {@code member} is the property's declared type. */
+    public static TypedSpec aroundEach(TypedSpec activities, String property, ExprType member,
+            EditionRows.TraceWords words, ModelContext ctx) {
+        Type activity = activities.info().type();
+        String v = "_tc0";
+        TypedSpec one = around(new com.legend.compiler.spec.typed.TypedPropertyAccess(
+                new com.legend.compiler.spec.typed.TypedVariable(v, ExprType.one(activity)), property,
+                new ExprType(member.type(), member.multiplicity())), words, ctx);
+        com.legend.compiler.spec.typed.TypedLambda each = new com.legend.compiler.spec.typed.TypedLambda(List.of(v),
+                List.of(one), new ExprType(new Type.FunctionType(
+                        List.of(new Type.Param(activity, Multiplicity.Bounded.ONE)),
+                        new Type.Param(Type.Primitive.STRING, Multiplicity.Bounded.ONE)), Multiplicity.Bounded.ONE));
+        return new com.legend.compiler.spec.typed.TypedMap(activities, each,
+                new ExprType(Type.Primitive.STRING, activities.info().multiplicity()));
+    }
+
     /** {@code read}, one activity's comment, with {@code words} joined around it: {@code before + read + after}. */
     public static TypedSpec around(TypedSpec read, EditionRows.TraceWords words, ModelContext ctx) {
         FunctionId plus = FunctionId.of(com.legend.builtin.Pure.STRING_PLUS__STRING_MANY);

@@ -79,9 +79,18 @@ class HookRulingTest {
             // census B3 and B1 (EngineTextDialect and PlanStyle's signatures naming it): CLOSED 2026-11-17 by Phase 6 --
             // the interface is com.legend.edge's and the style names no engine text; its entry gone
             // census B2, 2026-11-17 (Phase 6): upstream's plan text, the planner's facet -- signatures only since its
-            // routine table moved to planner.PlanTextRoutines
-            Map.entry(com.legend.planner.UpstreamPlans.class, List.of(
-                    () -> PlanStyle.PRODUCT.facet(com.legend.planner.UpstreamPlans.class))),
+            // routine table moved to planner.PlanTextRoutines. A hook of the tests' harness since the one-edition
+            // program's L7 (2026-12-03, census C07b; the user, "3/ okay"): its answers installed in the test planner's
+            // options by the harness's door, the planner's half PlanTexts (planner.UpstreamPlans and the style's facet
+            // deleted); every query door's planning environment refuses each function by name, as legend-engine refuses
+            // a query that calls one (S427), and so do the test planner's options where the harness installed none
+            Map.entry(com.legend.planner.PlanTexts.class, List.of(
+                    () -> com.legend.planner.NoPlanTexts.NONE.routineText(null, null, List.of(), null, null),
+                    () -> com.legend.planner.NoPlanTexts.NONE.ddlText(null, null),
+                    () -> com.legend.planner.NoPlanTexts.NONE.planRows("plan", null, null, null, List.of(), null,
+                            null))),
+            Map.entry(com.legend.testplan.UpstreamPlans.class, List.of(
+                    () -> com.legend.testdoor.ExecuteOptions.NONE.planning().requireUpstreamPlans())),
             // (census B5, 2026-11-17 (Phase 6), lowering.ResultEnvelopes, legend-engine's result envelope composed at
             // lowering: gone 2026-11-30 with the facet, part B's B8a -- printed at the edge where a test reads it; a shrink)
             // (census B8 (i), 2026-11-17, lowering.PureOnlyTexts, the texts only legend-pure writes composed at
@@ -96,10 +105,19 @@ class HookRulingTest {
             // the second such hook: deleted, NARROWS A HOOK THE USER RULED -- A4 of the compatibility program, stage A
             // ratified by the user 2026-11-19; moved down by the user's ruling of 2026-11-19 ~20:45 ("Approved to move
             // guards down"))
-            Map.entry(com.legend.testplan.EngineTestText.class, List.of(
-                    () -> PlanStyle.PRODUCT.facet(com.legend.testplan.EngineTestText.class))),
-            Map.entry(com.legend.testplan.TextCollector.class, List.of(
-                    () -> PlanStyle.PRODUCT.facet(com.legend.testplan.EngineTestText.class))));
+            // The product hands neither out since L7 (2026-12-03, census C07b: the style's facet, which refused them,
+            // deleted): its options carry no arm, the test planner takes the ordinary path (as the server's mount, no
+            // product call is listed; onlyTheHarnessesDoorInstallsTheSqlTextArm pins the options)
+            Map.entry(com.legend.testplan.EngineTestText.class, List.of()),
+            Map.entry(com.legend.testplan.TextCollector.class, List.of()));
+
+    /** The words a ruled hook's product refusal says, where they are not the edge's pointer
+     *  ({@link #theProductRefusesEachRuledHookByName}): the plan-text functions are refused as legend-engine refuses
+     *  them, by their names (S427; C07b, 2026-12-03). */
+    static final Map<Class<?>, List<String>> REFUSED_AS = Map.of(
+            com.legend.planner.PlanTexts.class, List.of("legend-engine's plan-text functions", "Function does not exist"),
+            com.legend.testplan.UpstreamPlans.class, List.of("legend-engine's plan-text functions",
+                    "Function does not exist"));
 
     /** C4's CAPABILITY (the orchestrator's ruling of 2026-11-17), census C09 since the one-edition program's L8
      *  (2026-12-02): the product's options carry no arm for legend-engine's SQL text -- the test planner takes the
@@ -306,6 +324,8 @@ class HookRulingTest {
     /** The product's refusals of a ruled hook (criterion (b)): its own implementations, which refuse by name, pinned. */
     static final java.util.Set<String> PRODUCT_REFUSALS = java.util.Set.of(
             "com.legend.testexec.NoEdgeRun", "com.legend.testexec.NoEdgeRun$Hearing",
+            // C07b, 2026-12-03: the planner's refusal of the plan-text functions, every query door's
+            com.legend.planner.NoPlanTexts.class.getName(),
             // census C1, 2026-11-17: the product's edge hook, which records no ledger
             "com.legend.testexecutionplan.NoEdge");
 
@@ -358,16 +378,17 @@ class HookRulingTest {
         }
     }
 
-    /** The closed list of the plan style's facet kinds (the orchestrator's ruling of 2026-11-17: a registry meets (a)
-     *  when it holds only the kinds' class literals): a private constructor and its lists of interfaces, KINDS and (since
-     *  2026-11-17, census B9: PlanStyle.twoForm's closed list, the orchestrator's ruling) TWO_FORMS; no method, no nested
-     *  type. */
+    /** The closed list of the plan style's kinds (the orchestrator's ruling of 2026-11-17: a registry meets (a) when it
+     *  holds only the kinds' class literals): a private constructor and its list of interfaces, TWO_FORMS (since
+     *  2026-11-17, census B9: PlanStyle.twoForm's closed list, the orchestrator's ruling; the facet kinds' KINDS beside
+     *  it until 2026-12-03, L7's C07b); no method, no nested type. */
     @Test
     void theFacetRegistryHoldsNothingButItsList() {
         Class<?> registry = com.legend.edge.PlanStyleFacets.class;
         assertEquals(0, registry.getDeclaredMethods().length, "PlanStyleFacets declares a method");
         assertEquals(0, registry.getDeclaredClasses().length, "PlanStyleFacets declares a nested type");
-        assertEquals(List.of("KINDS", "TWO_FORMS"), java.util.Arrays.stream(registry.getDeclaredFields())
+        // KINDS deleted 2026-12-03 with the style's facet (the one-edition program's L7, census C07b): TWO_FORMS alone
+        assertEquals(List.of("TWO_FORMS"), java.util.Arrays.stream(registry.getDeclaredFields())
                 .filter(f -> !f.isSynthetic()).map(java.lang.reflect.Field::getName).toList());
         for (java.lang.reflect.Constructor<?> c : registry.getDeclaredConstructors()) {
             assertTrue(Modifier.isPrivate(c.getModifiers()) && c.getParameterCount() == 0, c.toString());
@@ -576,34 +597,23 @@ class HookRulingTest {
         }
     }
 
-    /** (b): the product's style refuses each way of reaching the hook, by name, pointing to the edge. For a facet hook,
-     *  one ask per hook stands for every way (J16 of the edge audit, 2026-11-18): each product way to one is a pinned
-     *  ask of a style's facet ({@code HookLambdasTest.FACET_CALLERS}, {@code FACET_FORWARDERS}; no product class or
-     *  lambda implements one, {@code CLASS_HOOKS}, {@code LAMBDA_HOOKS}), and the product's style refuses every facet
-     *  ask alike ({@link #theProductStyleRefusesEveryFacetAsk}). */
+    /** (b): the product refuses each way of reaching the hook, by name: pointing to the edge, or in the words
+     *  {@link #REFUSED_AS} names. Each product way to a hook of the tests' harness is a pinned forwarder of what a door
+     *  installed in a run's options ({@code HookLambdasTest.FACET_FORWARDERS}; no product class or lambda implements
+     *  one, {@code CLASS_HOOKS}, {@code LAMBDA_HOOKS}); until the one-edition program's L7 (2026-12-03, census C07b) an
+     *  ask of a style's facet too, which the product's style refused alike. */
     @Test
     void theProductRefusesEachRuledHookByName() {
         RULED.forEach((hook, calls) -> calls.forEach(call -> {
             NotImplementedException e = assertThrows(NotImplementedException.class, call, hook.getName());
-            assertTrue(String.valueOf(e.getMessage()).contains("compatibility edge")
-                    && e.getMessage().contains("com.legend.edge"),
-                    hook + ": " + e.getMessage());
+            List<String> words = REFUSED_AS.getOrDefault(hook, List.of("compatibility edge", "com.legend.edge"));
+            assertTrue(words.stream().allMatch(String.valueOf(e.getMessage())::contains), hook + ": " + e.getMessage());
         }));
     }
 
-    /** (b) for a facet hook (J16, 2026-11-18): the product's style refuses every facet hook's ask by name, pointing to
-     *  the edge. (Its second overload, which answered the asker's own refusal as the separation census's B17 ruled,
-     *  went 2026-12-02 with its last caller, L4 of the one-edition program, census C08: a legend-pure-only text is
-     *  refused in lite's edition by the type-checker, compiler.spec.edition.PureOnlyTexts.) */
-    @Test
-    void theProductStyleRefusesEveryFacetAsk() throws ClassNotFoundException {
-        for (String name : HookLambdasTest.facetHooks()) {
-            Class<?> kind = Class.forName(name);
-            NotImplementedException e = assertThrows(NotImplementedException.class, () -> PlanStyle.PRODUCT.facet(kind),
-                    name);
-            assertTrue(String.valueOf(e.getMessage()).contains("com.legend.edge"), name + ": " + e.getMessage());
-        }
-    }
+    // (theProductStyleRefusesEveryFacetAsk, (b) for a facet hook (J16, 2026-11-18): the product's style refused every
+    // facet hook's ask by name. Deleted 2026-12-03 with the style's facet, the one-edition program's L7, census C07b: no
+    // style hands out a hook; theProductRefusesEachRuledHookByName holds the plan-text hook's refusal.)
 
     /** (c) and (d): every implementer of a ruled hook, in the product's and the edge's jars, is an edge class -- pinned
      *  by name, so a new one is seen. */
@@ -632,7 +642,11 @@ class HookRulingTest {
                 // (PureOnlyTexts <- com.legend.edge.EdgePureOnlyTexts: gone 2026-12-02 with the facet, L4 of the
                 // one-edition program, census C08)
                 // (ResultEnvelopes <- com.legend.edge.EngineResultEnvelopes: gone 2026-11-30, part B's B8a)
-                "UpstreamPlans <- com.legend.edge.EnginePlans$1",
+                // legend-engine's plan text (C07b, 2026-12-03: the style's facet, UpstreamPlans <- EnginePlans$1, until
+                // then): the edge's text, and the harness's answers its door installs, forwarding to it
+                "PlanTexts <- com.legend.edge.EnginePlans$1",
+                "PlanTexts <- com.legend.compat.EnginePlanTexts",
+                "UpstreamPlans <- com.legend.compat.EnginePlanTexts",
                 "EngineTestText <- com.legend.compat.EdgeEngineTestText",
                 "TextCollector <- com.legend.compat.SqlTextVerdicts$Deferring",
                 "TextCollector <- com.legend.compat.SqlTextVerdicts$Collecting",

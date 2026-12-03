@@ -111,10 +111,17 @@ class OneEditionFinishLineTest {
             new Row("C05 the trace cell's text", "com.legend.database.PlanStyle#traceCell", Fate.DELETED, false),
             live("C06 a graph fetch's key text", "com.legend.database.PlanStyle#graphKeyDate", Fate.PRESENTER),
             // C07 in its census's two halves (the review of L1): the admission is the query doors' input, the values the
-            // test door's presenter; one anchor, the facet kind both go through
-            live("C07a admitting legend-engine's plan-text functions", "com.legend.planner.UpstreamPlans",
-                    Fate.DOOR_INPUT),
-            live("C07b those functions' values", "com.legend.planner.UpstreamPlans", Fate.PRESENTER),
+            // test door's presenter; one anchor, the facet kind both went through. Gone 2026-12-03, L7: no door admits
+            // them -- every query door's planning environment refuses each by name (planner.NoPlanTexts.NONE), as
+            // legend-engine refuses a query that calls one (S427); the facet kind and the style's facet are deleted
+            new Row("C07a admitting legend-engine's plan-text functions", "com.legend.planner.UpstreamPlans",
+                    Fate.DOOR_INPUT, false),
+            // relabelled 2026-12-03, L7 (the user, the same day: "3/ okay", to relabelling it a hook of the tests'
+            // harness): the values are legend-engine's own tests' alone, answered by the harness its door installs in the
+            // test planner's options (testplan.UpstreamPlans, compat.EnginePlanTexts) and handed to the planner as its
+            // planning environment's answers; a relabelling, not a deletion: the count still to leave drops by one for it
+            live("C07b those functions' values, a hook of the tests' harness", "com.legend.planner.PlanTexts",
+                    Fate.HARNESS_HOOK),
             // gone 2026-12-02, L4: the facet deleted -- lite refuses legend-pure's texts by name at the type-checker
             // (compiler.spec.edition.PureOnlyTexts, item 22 (7)); legend-pure's and legend-engine's editions write them
             // through the core's lowering.PureTexts
@@ -211,7 +218,7 @@ class OneEditionFinishLineTest {
                     Fate.DELETED, false));
 
     /** The rows still to leave, over the core's rows: measured 2026-12-02 (L1), 37 of 45. The finish line is 0. */
-    private static final int CORE_TO_GO = 15;   // item 22 (3) of the plan of record, each a deletion: 37 -> 33, L2 (2026-12-02): C44, C37, C12e, C12f; 33 -> 32, L3: C12a; 32 -> 28, L4: C16d, C17, C18, C19; 28 -> 25, L4: C02, C08, C12b; 25 -> 23, L4 (2026-12-03): C16c, C25, the flags settled by the planner; 23 -> 22, L6 (2026-12-03): C03, H2's settings a list, its connection's data; 22 -> 21, L5 (2026-12-03): C16b, legend-engine's PCT door writes the store query; 21 -> 20, L7 (2026-12-03): C38, a door words a model's compile errors; 20 -> 19, L7: C39, a mount words a store's refusal; 19 -> 18, L7: C35's needsAPlan, no test body's run makes legend-engine's answer; 18 -> 17, L7: C34, legend-pure's cell text a receiver at the edge; 17 -> 16, L7 (2026-12-03, the user's "yes the sql lite ran!"): C14, every door's activity reports lite's SQL; 16 -> 15, L7 (2026-12-03, the user's "7 okay"): C05, the trace comment an edition row
+    private static final int CORE_TO_GO = 13;   // item 22 (3) of the plan of record, each a deletion: 37 -> 33, L2 (2026-12-02): C44, C37, C12e, C12f; 33 -> 32, L3: C12a; 32 -> 28, L4: C16d, C17, C18, C19; 28 -> 25, L4: C02, C08, C12b; 25 -> 23, L4 (2026-12-03): C16c, C25, the flags settled by the planner; 23 -> 22, L6 (2026-12-03): C03, H2's settings a list, its connection's data; 22 -> 21, L5 (2026-12-03): C16b, legend-engine's PCT door writes the store query; 21 -> 20, L7 (2026-12-03): C38, a door words a model's compile errors; 20 -> 19, L7: C39, a mount words a store's refusal; 19 -> 18, L7: C35's needsAPlan, no test body's run makes legend-engine's answer; 18 -> 17, L7: C34, legend-pure's cell text a receiver at the edge; 17 -> 16, L7 (2026-12-03, the user's "yes the sql lite ran!"): C14, every door's activity reports lite's SQL; 16 -> 15, L7 (2026-12-03, the user's "7 okay"): C05, the trace comment an edition row; 15 -> 13, L7 (2026-12-03, the user's "3/ okay"): C07a, every query door refuses the plan-text functions by the planner's own refusal, and C07b relabelled a hook of the tests' harness (the harness installs the answers in the test planner's options), not deleted
 
     /** The rows this measure holds. */
     protected List<Row> rows() {
@@ -237,7 +244,9 @@ class OneEditionFinishLineTest {
                 // (lowering.EditionTable, LiteEditionTable and NamedRule: deleted 2026-12-02, L4)
                 "com.legend.database.PlanStyle", "com.legend.platform.Feature", "com.legend.parser.GrammarLevel"));
                 // (result.CellText$Forms: deleted 2026-12-03, L7, census C34)
-        com.legend.edge.PlanStyleFacets.KINDS.forEach(k -> all.add(k.getName()));
+        // the plan-text answers, a hook of the tests' harness since L7 (2026-12-03, census C07b; until then the style's
+        // facet kind planner.UpstreamPlans, read from the closed list edge.PlanStyleFacets.KINDS, deleted with it)
+        all.add("com.legend.planner.PlanTexts");
         com.legend.edge.PlanStyleFacets.TWO_FORMS.forEach(k -> all.add(k.getName()));
         return all;
     }
@@ -261,7 +270,10 @@ class OneEditionFinishLineTest {
             // EngineTable and PureTable renamed EngineEdition and PureEdition 2026-12-02 (L4: their tables deleted)
             Map.entry("com.legend.planner.Edition", Set.of("com.legend.edge.EngineEdition", "com.legend.edge.PureEdition", "com.legend.planner.LiteEdition")),
             Map.entry("com.legend.planner.RoutedQueries", Set.of("com.legend.edge.PureText (lambda, 1)", "com.legend.planner.PlanAllocations (lambda, 1)")),
-            Map.entry("com.legend.planner.UpstreamPlans", Set.of("com.legend.edge.EnginePlans (anonymous, 1)")),
+            // (com.legend.planner.UpstreamPlans: deleted 2026-12-03, L7, census C07b; the harness's hook is PlanTexts, its
+            // one core implementation the planner's own refusal, every query door's, and legend-engine's text the edge's
+            // EnginePlans.TEXTS, which the harness's implementation forwards to)
+            Map.entry("com.legend.planner.PlanTexts", Set.of("com.legend.edge.EnginePlans (anonymous, 1)", "com.legend.planner.NoPlanTexts")),
             // (com.legend.result.CellText$Forms: deleted 2026-12-03, L7, census C34)
             Map.entry("com.legend.server.MountProvider", Set.of("com.legend.edge.EngineMount")));
             // (com.legend.sql.dialect.DatabaseSettingsForm: deleted 2026-12-03, L6, census C03: H2's settings a list)
@@ -447,8 +459,9 @@ class OneEditionFinishLineTest {
                 // closed over the census (the review of L1): the comparison rule, the where-zones form, the server's
                 // doors
                 "com.legend.compiler.spec.CrossTypeRule",
-                "com.legend.server.MountProvider"));
-        com.legend.edge.PlanStyleFacets.KINDS.forEach(k -> all.add(k.getName()));
+                "com.legend.server.MountProvider",
+                // the plan-text answers (L7, 2026-12-03, census C07b: the style's facet kind until then)
+                "com.legend.planner.PlanTexts"));
         com.legend.edge.PlanStyleFacets.TWO_FORMS.forEach(k -> all.add(k.getName()));
         return all;
     }

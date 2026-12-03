@@ -256,6 +256,12 @@ public final class TestPlanner {
         com.legend.compiler.spec.OrderedAsserts.refuse(lifted);
         com.legend.compiler.spec.CrossTypeComparisons.refuse(lifted);
         TypedQuery out = lifted == given.body() ? given : given.withBody(lifted);
+        // the plan-text natives' answers reach the body's own statements as they reach its asserts, the same way: the
+        // tests' harness's where its door definition installed them, each call refused by name otherwise (C07b, L7,
+        // 2026-12-03)
+        if (out.planTexts() != options.planTexts()) {
+            out = out.withPlanTexts(options.planTexts());
+        }
         // the run's planning options reach the body's own statements (its lets, checks and answer, which
         // ProductStatements plans by the query's options) as they reach its asserts (the planner's env): the final
         // review of PR #81, 2026-11-09 -- DETERMINISTIC_AS_OF had reached only the asserts

@@ -17,7 +17,6 @@ import com.legend.compiler.spec.typed.TypedCBoolean;
 import com.legend.compiler.spec.typed.TypedCString;
 import com.legend.compiler.spec.typed.TypedNativeCall;
 import com.legend.compiler.spec.typed.TypedSpec;
-import com.legend.compiler.spec.typed.TypedTestDataGen;
 import com.legend.error.NotImplementedException;
 import com.legend.executionplan.ExecutionPlan;
 import com.legend.lowering.Lowerer;
@@ -130,8 +129,11 @@ public final class ProductStatements {
         // runtime is decided after the resolver, as the product always decided it, and every refusal keeps its order
         ProgramFrames.StatementRows rows = frames.statementRows();
         // the query's own planning options (TypedQuery.withOptions), its lowering's
-        PlanEnv made = runtimeRenames.isEmpty() ? env(ctx, runtime, features, rows, style).withOptions(query.options())
-                : env(ctx, runtime, features, rows, style).withTableReplace(runtimeRenames).withOptions(query.options());
+        // and the plan-text natives' answers it carries (a test planner's, the tests' harness's; every query door's
+        // refusal by name otherwise: C07b, L7, 2026-12-03)
+        PlanEnv made = (runtimeRenames.isEmpty() ? env(ctx, runtime, features, rows, style)
+                : env(ctx, runtime, features, rows, style).withTableReplace(runtimeRenames))
+                .withOptions(query.options()).withPlanTexts(query.planTexts());
         made.refuseAnothersEdition(specs);
         // the flags the statements themselves carry (withFeatureFlags, legend-engine's second carrier), read here as
         // written, because the resolver reads through the call: the resolver settles them into the functions they
@@ -215,11 +217,11 @@ public final class ProductStatements {
     }
 
     /** The planning environment of a statement on this road over {@code planRows}: the model, the runtime, the
-     *  features, no dialect (its caller renders), the door's spelling (the engine-text natives' printers: phase D),
-     *  the product's generator refusal. */
+     *  features, no dialect (its caller renders), the door's dialects, and no answer to legend-engine's plan-text
+     *  natives ({@link NoPlanTexts#NONE}: a test planner hands its own, {@link PlanEnv#withPlanTexts}). */
     public static PlanEnv env(ModelContext ctx, @Nullable String runtime, Set<Feature> features,
             Map<String, Map<String, List<List<String>>>> planRows, com.legend.database.PlanStyle style) {
-        return PlanEnv.of(ctx, runtime, null, style, features, ProductStatements::noGenerator).withPlanRows(planRows);
+        return PlanEnv.of(ctx, runtime, null, style, features, NoPlanTexts.NONE).withPlanRows(planRows);
     }
 
     /** A statement inlined (Phase G½): its body, the lets the inliner consumed (in the order it met them), and what
@@ -521,9 +523,7 @@ public final class ProductStatements {
                 env.postProcessors().extractCtes(), env.postProcessors().nonExecutable());
     }
 
-    /** The product plans no test-data generator: its plan text is a test's ({@code PlanEnv}'s generator hook). */
-    public static String noGenerator(TypedTestDataGen generator) {
-        throw new NotImplementedException("a test-data generator in a query: the generator runs in"
-                + " a test's program, and the product's query door plans none");
-    }
+    // (noGenerator, the product's refusal of a test-data generator's plan text, PlanEnv's generator hook: deleted
+    // 2026-12-03, C07b of the one-edition census -- a generator's plan text is legend-engine's planToString's, a
+    // plan-text native the tests' harness answers and every query door refuses by name, NoPlanTexts.NONE)
 }

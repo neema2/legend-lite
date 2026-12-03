@@ -90,6 +90,14 @@ public record ExecuteOptions(PlanningOptions planning, com.legend.executionplan.
         return new ExecuteOptions(planning.withSqlTextArm(arm), stores);
     }
 
+    /** These options with the tests' harness's plan text installed, or none ({@code null}): legend-engine's answers to
+     *  the plan-text natives a body calls, and its seeds' setup SQL in its text. Set by the door definition that runs the
+     *  harness ({@code compat.HarnessDoor}) and legend-engine's project door ({@code compat.EngineProjectAudience}), never
+     *  by a product caller (the one-edition program's L7, 2026-12-03, census C07b: until then a facet of the style). */
+    public ExecuteOptions withUpstreamPlans(com.legend.testplan.@com.legend.base.Nullable UpstreamPlans plans) {
+        return new ExecuteOptions(planning.withUpstreamPlans(plans), stores);
+    }
+
     /** These options over the corpus's PRELOADED catalog (2026-12-01; {@code TestExecution.preloadCatalog}): the body
      *  names the catalog named for its model and places no registration of the model's rows. Nothing is trusted: where
      *  no preload made that catalog, or the process's catalog is another, exec refuses the run by the catalog's name. */

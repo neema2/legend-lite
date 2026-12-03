@@ -134,10 +134,6 @@ class EngineSubstitutesTest {
             return com.legend.database.PlanStyle.PRODUCT.graphKeyString(value);
         }
 
-        @Override
-        public <F> F facet(Class<F> kind) {
-            return com.legend.database.PlanStyle.PRODUCT.facet(kind);
-        }
 
     };
 

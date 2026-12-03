@@ -29,35 +29,29 @@ public sealed interface ModelInput {
             Objects.requireNonNull(code, "code");
         }
 
+        // F02 (the one-edition census's finding, 2026-12-02; the user's "8 okay", measured first): a model's text given
+        // to legend-engine's door is legend-engine's code, read in its grammar -- a lite extension (a SQLite connection,
+        // an inline association, a mapping written as a function) refused with legend-engine's own words, as
+        // legend-engine refuses it. Its grammar is lite's less its declared extensions, so text it accepts is the model
+        // lite's grammar reads.
+
         @Override
         public com.legend.compiler.element.ModelContext compile() {
-            inEnginesGrammar();
-            return com.legend.Compiler.compileModel(code);
+            return com.legend.Compiler.compileModel(code, com.legend.parser.GrammarLevel.LEGEND_ENGINE);
         }
 
         @Override
         public <T> T with(LiteV1Api.Models models, java.util.function.Function<com.legend.compiler.element.ModelContext, T> use) {
-            inEnginesGrammar();
+            // the text read in legend-engine's grammar first: a host holds a model by its text, read in lite's, which is
+            // the same model for a text legend-engine's accepts
+            com.legend.door.Parse.engineRecords(code);
             return models.with(code, use);
         }
 
         @Override
         public List<RuntimeException> compileFailures() {
-            try {
-                inEnginesGrammar();
-            } catch (com.legend.error.LegendCompileException e) {
-                return List.of(e);
-            }
-            return com.legend.Compiler.compileFailures(code, com.legend.compiler.spec.edition.Edition.ENGINE);
-        }
-
-        /** F02 (the one-edition census's finding, 2026-12-02; the user's "8 okay", measured first): a model's text given
-         *  to legend-engine's door is legend-engine's code, read in its grammar -- a lite extension (a SQLite connection,
-         *  an inline association, a mapping written as a function) refused with legend-engine's own words, as
-         *  legend-engine refuses it. Its grammar is lite's less its declared extensions, so text it accepts is the
-         *  model lite's grammar reads: the model is then compiled (or held) as any text is. */
-        private void inEnginesGrammar() {
-            com.legend.door.Parse.engineRecords(code);
+            return com.legend.Compiler.compileFailures(code, com.legend.parser.GrammarLevel.LEGEND_ENGINE,
+                    com.legend.compiler.spec.edition.Edition.ENGINE);
         }
     }
 

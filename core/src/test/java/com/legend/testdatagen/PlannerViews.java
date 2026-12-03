@@ -32,7 +32,7 @@ final class PlannerViews {
         com.legend.compiler.spec.SpecCompiler specs = new com.legend.compiler.spec.SpecCompiler(ctx);
         com.legend.planner.PlanEnv env = com.legend.planner.PlanEnv.of(ctx, runtime, dialect,
                 com.legend.database.PlanStyle.PRODUCT, java.util.Set.of(),
-                com.legend.planner.ProductStatements::noGenerator);
+                com.legend.planner.NoPlanTexts.NONE);
         return (db, view, reads, tables) -> com.legend.planner.BodyPlanner.viewFetch(db, view, reads, tables, specs,
                 env);
     }

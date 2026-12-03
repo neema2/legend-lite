@@ -483,9 +483,30 @@ Every landing step reports these numbers first, before and after. The guard that
    - **"The same JSON document" stays the assert's own definition** ("Json okay"): no product function.
    - **B10 (reading the golden instead of printing the actual) is not pursued** ("seems a lot of work for little gain").
    - **The per-package edition map stays as it is for now** ("12 okay").
-   - **To do, ruled:** C07b relabelled a harness hook, its core readers moved into `testplan` ("3/ okay"); C05 an edition
-     row ("7 okay"); F02 measured, then fixed ("8 okay"); C04 (b), the translator handed to the test planner ("11
-     okay").
+   - **C05 done** ("7 okay"): an activity's comment in legend-engine's words is its code's edition's. The type-checker
+     writes a read of `RelationalActivity.comment`, in an edition with words (`EditionRules.traceWords`, from the edition
+     rows' `TRACE_WORDS`), as the words joined around the read -- an ordinary string join the database computes, a map
+     over the activities where the receiver holds many (`compiler.spec.edition.TraceComments`). The plan style's trace
+     cell, the planning environment's trace text and the lowering's are deleted; the SQL a statement sends is untouched
+     (S304 holds).
+   - **F02 done** ("8 okay", measured first): a model's text given to legend-engine's routes is legend-engine's code,
+     read in its grammar (`Compiler.compileModel(text, GrammarLevel.LEGEND_ENGINE)`, `compileFailures` likewise; the
+     ruled door input C23): a lite extension is refused in legend-engine's words where legend-engine refuses it. A text
+     legend-engine's grammar accepts is the model lite's grammar reads, so a host holding a model by its text holds the
+     same one.
+   - **C07b done** ("3/ okay"): legend-engine's plan text (`planToString`, `toSQLString` and its forms, `executionPlan`'s
+     rows, the deprecated DDL text, and its tests' seed SQL) is a hook of the tests' harness. The planner's half is
+     `planner.PlanTexts`, handed to the planning environment; every query door holds its refusal by name,
+     `planner.NoPlanTexts` (S427: legend-engine refuses a query that calls one); the test planner hands the planner the
+     answers the harness's door installed in its options (`testplan.UpstreamPlans`, `PlanningOptions.upstreamPlans`;
+     installed by `compat.HarnessDoor` and legend-engine's project door, its implementation `compat.EnginePlanTexts`
+     forwarding to the edge's `EnginePlans.TEXTS`). The style's facet (`PlanStyle.facet`), its kind
+     (`planner.UpstreamPlans`), the closed list (`PlanStyleFacets.KINDS`) and legend-engine's query door's own refusal
+     (`PureText.refusePlanText`) are deleted. C07a (the admission, a door input) goes with it: no door admits them. The
+     finish line drops by two, C07a deleted and C07b relabelled a harness hook (15 -> 13 over the core and the system).
+     Lite's own door says the same refusal as legend-engine's query door now, legend-engine's words (until then the
+     product's style named the facet and pointed to the compatibility edge).
+   - **To do, ruled:** C04 (b), the translator handed to the test planner ("11 okay").
    - **Put to the user again the same day, waiting:** unifying `WrittenAs` with the swapped call's record (the
      table already decides real things, item 31's guard holds for the field alone); C12 (the one-value JSON shape at the
      edge, the product keeping its always-array shape); C35 (the execution id a product feature, the plan never handed to

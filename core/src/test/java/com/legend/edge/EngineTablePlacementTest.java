@@ -122,10 +122,6 @@ class EngineTablePlacementTest {
             return PureText.PURE_V1.graphKeyString(value);
         }
 
-        @Override
-        public <F> F facet(Class<F> kind) {
-            return PureText.PURE_V1.facet(kind);
-        }
 
     };
 

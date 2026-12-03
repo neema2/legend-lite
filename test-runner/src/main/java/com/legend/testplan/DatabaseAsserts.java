@@ -470,7 +470,7 @@ final class DatabaseAsserts implements TestDoor.Asserts {
             List<TypedSpec> lets) {
         SpecCompiler specs = typed.specs();
         BodyDriver.ExecEnv pre = env.withPlan(com.legend.planner.PlanEnv.of(env.ctx(), env.runtimeFqn(),
-                env.dialect(), env.plan().style(), env.plan().features(), env.plan().generatorPlanText()).withOptions(env.plan().options()));
+                env.dialect(), env.plan().style(), env.plan().features(), env.plan().planTexts()).withOptions(env.plan().options()));
         QueryDoor.Scan scan = new QueryDoor.Scan(typed, runtime);
         List<TypedSpec> body = typed.body();
         List<TypedSpec> letPrefix = new ArrayList<>(lets);

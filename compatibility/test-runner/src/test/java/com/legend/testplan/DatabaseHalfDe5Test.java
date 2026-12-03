@@ -52,8 +52,10 @@ class DatabaseHalfDe5Test {
             """;
 
     /** The compatibility edge's options: the plan handle ({@code executionPlan}'s value, its nodes and text) is
-     *  legend-engine's, so a body that reads one runs on the edge's style (D's hook fold, a4ac096b5, 2026-11-16). */
-    private static final ExecuteOptions EDGE = ExecuteOptions.NONE.withStyle(com.legend.edge.PureText.UPSTREAM);
+     *  legend-engine's, so a body that reads one runs on the edge's style (D's hook fold, a4ac096b5, 2026-11-16), with
+     *  the harness's plan-text answers its door installs (C07b, 2026-12-03: until then the style's facet). */
+    private static final ExecuteOptions EDGE = ExecuteOptions.NONE.withStyle(com.legend.edge.PureText.UPSTREAM)
+            .withUpstreamPlans(com.legend.compat.EnginePlanTexts.INSTANCE);
 
     /** The judges a body on the edge runs under: the host's alone (rule 4 of the compatibility program's rules of
      *  record; A4 of the compatibility program, stage A ratified by the user 2026-11-19: until A4 every judge, the
