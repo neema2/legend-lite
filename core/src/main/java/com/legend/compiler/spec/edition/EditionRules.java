@@ -146,7 +146,8 @@ public final class EditionRules {
             com.legend.compiler.element.type.Type target) {
         return switch (edition) {
             case LITE -> false;
-            case PURE, ENGINE -> rows(edition).impossibleCastIsTheDatabases() && neverSucceeds(source, target);
+            case PURE, ENGINE -> rows(edition).impossibleCastIsTheDatabases()
+                    && com.legend.compiler.element.type.Type.castNeverSucceeds(source, target);
         };
     }
 
@@ -157,27 +158,6 @@ public final class EditionRules {
             case LITE -> null;
             case PURE, ENGINE -> rows(edition).comparisonFunction(lites);
         };
-    }
-
-    private static boolean neverSucceeds(com.legend.compiler.element.type.Type source,
-            com.legend.compiler.element.type.Type target) {
-        var sf = familyOf(source);
-        var tf = familyOf(target);
-        if (sf == null || tf == null || sf == tf) {
-            return false;
-        }
-        var text = com.legend.compiler.element.type.Type.Primitive.Family.TEXT;
-        var numeric = com.legend.compiler.element.type.Type.Primitive.Family.NUMERIC;
-        var temporal = com.legend.compiler.element.type.Type.Primitive.Family.TEMPORAL;
-        return !(sf == text && (tf == numeric || tf == temporal) || tf == text && (sf == numeric || sf == temporal));
-    }
-
-    private static com.legend.compiler.element.type.Type.Primitive.@Nullable Family familyOf(
-            com.legend.compiler.element.type.Type t) {
-        if (t instanceof com.legend.compiler.element.type.Type.PrecisionDecimal) {
-            return com.legend.compiler.element.type.Type.Primitive.Family.NUMERIC;
-        }
-        return t instanceof com.legend.compiler.element.type.Type.Primitive p ? p.family() : null;
     }
 
     /** The function the cast-as-the-database stands for outside a store query: Pure's cast, a node of its own. */

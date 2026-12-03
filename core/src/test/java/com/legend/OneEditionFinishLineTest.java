@@ -116,8 +116,8 @@ class OneEditionFinishLineTest {
             live("C10 a list's text in SQL", "com.legend.lowering.ListTexts", Fate.PRESENTER),
             live("C11 a date-time literal's text in SQL", "com.legend.lowering.DateTimeTexts", Fate.PRESENTER),
             live("C12 the lowering's forms, selected together", "com.legend.lowering.LoweringForms", Fate.DELETED),
-            // gone 2026-12-02, L3: legend-engine's one-argument parseDecimal is a function of its own, the type-checker's
-            // choice for the edition (the parseDecimal spike, F2 folded in by the user's word: faithful to legend-engine)
+            // gone 2026-12-02, L3: parseDecimal is Pure's exact decimal in every edition (option A of the parseDecimal
+            // spike, on the user's word; register S365), the form deleted; item 22 (3) of the plan of record
             new Row("C12a parsedDecimal", "com.legend.lowering.LoweringForms#parsedDecimal", Fate.EDITION_ROW, false),
             // gone 2026-12-02, L4: legend-pure's lenient parseJSON is a function its edition and legend-engine's write
             // (parseJsonLeniently, lowered on every door)
@@ -182,7 +182,7 @@ class OneEditionFinishLineTest {
                     Fate.DELETED, false));
 
     /** The rows still to leave, over the core's rows: measured 2026-12-02 (L1), 37 of 45. The finish line is 0. */
-    private static final int CORE_TO_GO = 25;   // 37 -> 33, L2 (2026-12-02): C44, C37, C12e, C12f; 33 -> 32, L3: C12a; 32 -> 28, L4: C16d, C17, C18, C19; 28 -> 25, L4: C02, C08, C12b
+    private static final int CORE_TO_GO = 25;   // item 22 (3) of the plan of record, each a deletion: 37 -> 33, L2 (2026-12-02): C44, C37, C12e, C12f; 33 -> 32, L3: C12a; 32 -> 28, L4: C16d, C17, C18, C19; 28 -> 25, L4: C02, C08, C12b
 
     /** The rows this measure holds. */
     protected List<Row> rows() {

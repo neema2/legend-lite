@@ -414,6 +414,31 @@ public sealed interface Type permits
         return new GenericType(com.legend.compiler.element.type.PlatformTypes.RELATION, List.of(schema));
     }
 
+    /** Whether a cast of a {@code source} value to {@code target} can NEVER succeed: both concrete primitives (a
+     *  precision decimal numeric) of different kind families, but for text with a number or a date, which convert both
+     *  ways (the product's conversion contract). Pure raises "Cast exception" for it; legend-engine's store query
+     *  passes the value. The one rule (the L3 audit's SF5, 2026-12-03): the type-checker's choice of legend-engine's own
+     *  cast (compiler.spec.edition.EditionRules) and the lowering's raise (lowering.CastPolicy) both read it. */
+    static boolean castNeverSucceeds(Type source, Type target) {
+        Primitive.Family sf = castFamily(source);
+        Primitive.Family tf = castFamily(target);
+        if (sf == null || tf == null || sf == tf) {
+            return false;
+        }
+        boolean contract = sf == Primitive.Family.TEXT
+                        && (tf == Primitive.Family.NUMERIC || tf == Primitive.Family.TEMPORAL)
+                || tf == Primitive.Family.TEXT
+                        && (sf == Primitive.Family.NUMERIC || sf == Primitive.Family.TEMPORAL);
+        return !contract;
+    }
+
+    private static Primitive.@com.legend.base.Nullable Family castFamily(Type t) {
+        if (t instanceof PrecisionDecimal) {
+            return Primitive.Family.NUMERIC;
+        }
+        return t instanceof Primitive p ? p.family() : null;
+    }
+
     /** Whether {@code t} is a relation (table) type — the wrapped form,
      * whatever the argument's resolution state (a {@code Relation<T>}
      * with an unsolved {@code T} is still a table type). */

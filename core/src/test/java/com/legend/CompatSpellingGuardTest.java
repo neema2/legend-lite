@@ -294,6 +294,14 @@ class CompatSpellingGuardTest {
             "lowering/Scalars.java | +0000 | 1 | STAYS",
             // lowering/Scalars.java | @_: gone 2026-11-15 (D1.3: an instance's toString is the INSTANCE_TEXT node, refused
             // by the product's renderer -- an object is written by graph fetch -- and composed by the edge)
+            // back as a core function's, RULED (2026-12-03, L4 of the one-edition plan of record, census C08): legend-pure's
+            // name for an anonymous instance, written by the function legend-pure's and legend-engine's editions call and
+            // lite's edition refuses where it is typed (the user's ruling of 2026-12-02, item 22 (7), "okay": "lite keeps
+            // refusing the legend-pure-only texts, at the type-checker"); a format the function defines, so the database
+            // writes it on every door that admits it (the text rule, ruled 2026-11-29: "an instance's toString stays
+            // there too, legend-pure's own name for an instance, compatibility only"). Until L4 the edge's
+            // EdgePureOnlyTexts wrote it through the plan style's facet, deleted with it
+            "lowering/PureTexts.java | @_ | 1 | RULED",
             // toRepresentation's (STAYS: its answer is Pure's source form by definition, the orchestrator's ruling of
             // 2026-11-15, on D2's list for the user) and format's %r, which the assert bodies' messages write (the
             // judges' Repr, measured 2026-11-15: AssertBarTest's assertNotEq message): it moves with them, D1.9, and

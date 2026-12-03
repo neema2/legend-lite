@@ -31,8 +31,6 @@ class ProofChecksTest {
         String bare = engines("|" + table + "->groupBy(~[CODE], ~[n: x|$x.ID : y|$y->sum()])->from(t::RT)");
         String cast = engines("|" + table + "->groupBy(~[CODE], ~[n: x|$x.ID : y|$y->sum()->cast(@Date)])"
                 + "->from(t::RT)");
-        System.out.println("[proof-check] bare: " + bare);
-        System.out.println("[proof-check] cast: " + cast);
         assertTrue(cast.toUpperCase(java.util.Locale.ROOT).contains("SUM("), cast);
         assertEquals(bare, cast);
     }

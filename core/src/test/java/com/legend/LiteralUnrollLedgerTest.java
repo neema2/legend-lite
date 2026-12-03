@@ -92,6 +92,20 @@ class LiteralUnrollLedgerTest {
                 }
             }
         }
+        // a fold that reads a call as its code wrote it (L4 of the one-edition plan of record, 2026-12-03: legend-engine's
+        // toOne of an empty list is a function of its own the edition's typer writes, read back as toOne by
+        // WrittenAs.id): the group named the same way, so the fold is still in the set and not hidden by the new form
+        Matcher w = Pattern.compile("Pure\\.AT_(\\w+)\\.contains\\(com\\.legend\\.builtin\\.WrittenAs\\.id\\(")
+                .matcher(src);
+        while (w.find()) {
+            @SuppressWarnings("unchecked")
+            java.util.List<com.legend.model.FunctionId> ids = (java.util.List<com.legend.model.FunctionId>)
+                    com.legend.builtin.Pure.class.getField("AT_" + w.group(1)).get(null);
+            for (var id : ids) {
+                var d = java.util.Objects.requireNonNull(com.legend.builtin.Pure.nativeFunctionById(id.qualified()));
+                found.add(d.qualifiedName().substring(d.qualifiedName().lastIndexOf(':') + 1));
+            }
+        }
         // the TYPED form (upstream boundary batch 4b): a fold keyed on a
         // NativeFn family member — resolve the constant to its bare name
         // through the enum itself, never a second spelling

@@ -358,7 +358,7 @@ final class Anchors {
         // user's relation assertion, proven where the envelope splices.
         if (peeled && cur instanceof TypedNativeCall pick
                 && pick.args().size() >= 1
-                && ONE_ELEMENT_PICKS.contains(com.legend.builtin.WrittenAs.qualifiedName(pick.callee().id(), pick.callee().qualifiedName()))
+                && ONE_ELEMENT_PICKS.contains(pick.writtenName())
                 && (pick.args().size() == 1
                         || pick.args().get(1) instanceof com.legend.compiler.spec.typed.TypedCInteger ci
                                 && ci.value().longValue() == 0)

@@ -1091,7 +1091,7 @@ class PlannerSurfaceTest {
             // for meaning -- an option, no longer the door's own callback (TypedQuery#comparing(CrossTypeRule), deleted);
             // and the reading that is no compile check, typed with lite's functions and nothing checked
             Map.entry("TypedQuery#inEdition(Edition)", List.of(OPTION)),
-            // 2026-12-02 (the one-edition proof's P4, not for landing): the editions its code is typed in, the query's
+            // 2026-12-02 (the one-edition proof's P4; landed with L3 under item 22 (3) of the plan of record): the editions its code is typed in, the query's
             // and each package's -- an option, as inEdition
             Map.entry("TypedQuery#inEditions(Editions)", List.of(OPTION)),
             Map.entry("TypedQuery#unchecked()", List.of()),

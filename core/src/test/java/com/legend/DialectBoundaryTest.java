@@ -159,7 +159,10 @@ class DialectBoundaryTest {
             // use product dialect"): the door plans every database in the product's dialect; the registry keeps H2's and
             // SQLite's arms (connection data, L6; an edition row, L4) and one arm handing the rest to Databases (a down
             // move)
-            "PureText.java", 3);
+            // 3 -> 2 (2026-12-03, L4 of the one-edition plan of record, item 2 of its section 2 and item 22 (3), a down
+            // move): SQLite's arm gone with its edge dialect, its Decimal arithmetic the product's on every door; H2's arm
+            // (legend-engine's settings, the connection's data) and the hand-off to Databases stay
+            "PureText.java", 2);
 
     /** Lines deciding by a database's NAME as a string ({@code "DB2".equals(t)}, {@code case "H2" ->}) outside the
      *  dialect package, by file. Added 2026-10-03 (C3a), pinned at what is left; shrink-only. */
@@ -216,7 +219,10 @@ class DialectBoundaryTest {
             // 12 -> 2 (2026-12-02, the one-edition program's L2, the user's word, "why would we not use product
             // dialect"): the ten edge subclasses that overrode nothing deleted; H2's and SQLite's remain, each until its
             // step (L6, L4) (a down move)
-            "PureText.java", 2);
+            // 2 -> 1 (2026-12-03, L4 of the one-edition plan of record, item 2 of its section 2 and item 22 (3), a down
+            // move): SQLite's edge subclass deleted (it wrote a Decimal's arithmetic as REAL where the product refuses
+            // it); H2's, given legend-engine's settings as its connection's data, is the one left
+            "PureText.java", 1);
 
     /** Lines spelling a JDBC URL, by file: only a database's connector opens it (C3b; connectors since 2026-10-16). */
     // Sessions.java 9 -> 10 (2026-10-11, docs/CLOUD_BACKENDS_PCT_2026_10_11.md §13): a MariaDB connection's

@@ -325,7 +325,7 @@ public final class ResultEnvelopeSplice {
         // REAL selection over the spliced chain (class/scalar root)
         if (n instanceof TypedNativeCall w
                 && (AT_FQN.equals(w.callee().qualifiedName())
-                        || TO_ONE_FQN.equals(com.legend.builtin.WrittenAs.qualifiedName(w.callee().id(), w.callee().qualifiedName()))
+                        || TO_ONE_FQN.equals(w.writtenName())
                         || FIRST_FQN.equals(w.callee().qualifiedName()))
                 && !w.args().isEmpty()) {
             // a type-level TDS cast between the values read and the
@@ -470,7 +470,7 @@ public final class ResultEnvelopeSplice {
         long k;
         TypedSpec coll;
         if (src instanceof TypedNativeCall w && !w.args().isEmpty()) {
-            String fq = com.legend.builtin.WrittenAs.qualifiedName(w.callee().id(), w.callee().qualifiedName());
+            String fq = w.writtenName();
             if (AT_FQN.equals(fq) && w.args().size() == 2
                     && w.args().get(1) instanceof TypedCInteger ki) {
                 k = ki.value().longValue();

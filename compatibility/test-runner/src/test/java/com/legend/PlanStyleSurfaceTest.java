@@ -64,7 +64,7 @@ class PlanStyleSurfaceTest {
     static final Set<String> STYLE_METHODS = Set.of(
             "private static java.lang.String dateTimeText(java.lang.String)",
             "public abstract <F> F facet(java.lang.Class<F>)",
-            "public abstract <F> F facet(java.lang.Class<F>, java.util.function.Supplier<? extends java.lang.RuntimeException>)",
+            // (facet(kind, refusal): deleted 2026-12-03, L4 of the one-edition plan of record, census C08 -- legend-pure's texts are refused by lite's edition where they are typed, never by a style at lowering; a down move under its item 22 (3))
             "public abstract <F> F twoForm(java.lang.Class<F>, F)",
             // (judgesEngineText(): the facet question answers(Class) since step 9's S7, 2026-11-30; answers(Class) deleted
             // 2026-12-02, the one-edition program's L8, census C09: the SQL-text arm is installed in a run's options by the
@@ -239,7 +239,7 @@ class PlanStyleSurfaceTest {
             "$1 (anonymous or local class)",
             "$1#<init>()",
             "$1#public F facet(java.lang.Class<F>)",
-            "$1#public F facet(java.lang.Class<F>, java.util.function.Supplier<? extends java.lang.RuntimeException>)",
+            // (facet(kind, refusal): deleted 2026-12-03, L4 of the one-edition plan of record, census C08 -- legend-pure's texts are refused by lite's edition where they are typed, never by a style at lowering; a down move under its item 22 (3))
             "$1#public F twoForm(java.lang.Class<F>, F)",
             "$1#public com.legend.database.PlanStyle$TraceCell traceCell()",
             "$1#public com.legend.sql.dialect.SqlDialect dialect(com.legend.model.ConnectionDefinition$DatabaseType)",
@@ -257,7 +257,7 @@ class PlanStyleSurfaceTest {
             "TraceCell#public java.lang.String before()",
             "private static java.lang.String dateTimeText(java.lang.String)",
             "public abstract F facet(java.lang.Class<F>)",
-            "public abstract F facet(java.lang.Class<F>, java.util.function.Supplier<? extends java.lang.RuntimeException>)",
+            // (facet(kind, refusal): deleted 2026-12-03, L4 of the one-edition plan of record, census C08 -- legend-pure's texts are refused by lite's edition where they are typed, never by a style at lowering; a down move under its item 22 (3))
             "public abstract F twoForm(java.lang.Class<F>, F)",
             "public abstract com.legend.database.PlanStyle$TraceCell traceCell()",
             "public abstract com.legend.sql.dialect.SqlDialect dialect(com.legend.model.ConnectionDefinition$DatabaseType)",

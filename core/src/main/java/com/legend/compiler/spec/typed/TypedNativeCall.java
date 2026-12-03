@@ -66,6 +66,18 @@ public record TypedNativeCall(TypedFunction callee, List<TypedSpec> args, ExprTy
     public TypedSpec withChildren(java.util.List<TypedSpec> kids) {
         return new TypedNativeCall(callee, kids, info, pos);
     }
+    /** The qualified name of the platform function this call's code wrote ({@link com.legend.builtin.WrittenAs}: an
+     *  edition's function read as the one it stands for); the callee's own for any other call. */
+    public String writtenName() {
+        return com.legend.builtin.WrittenAs.qualifiedName(callee.id(), callee.qualifiedName());
+    }
+
+    /** The arguments as this call's code wrote them ({@link com.legend.builtin.WrittenAs}: an edition's word arguments
+     *  dropped). */
+    public List<TypedSpec> writtenArgs() {
+        return com.legend.builtin.WrittenAs.args(callee.id(), args);
+    }
+
     @Override
     public TypedSpec withInfo(ExprType info) {
         return new TypedNativeCall(callee, args, info, pos);

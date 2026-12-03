@@ -205,10 +205,9 @@ class SqlFnSortedTest {
             // let a function whose product writes all moved to the edge, a comparison left, pass) -- measured 2026-11-17
             // (DateCtorRule joins 2026-11-21, the BE audit 2's S2: a date()'s fractional second kept unsigned, as
             // legend-pure's CoreHelper.newDate keeps it)
-            Map.entry("ABS", Set.of(
-                    // (2026-11-29, a shrink: VerdictSql writes no ABS -- a table's cells within a tolerance are the product's condition, AssertConditions.cellsAlike)
-                    "com.legend.lowering.DateCtorRule", "com.legend.lowering.MixedEncoding",
-                    "com.legend.lowering.Scalars")),
+            // (ABS: both sides' no more, 2026-12-03, a shrink -- L4 of the one-edition plan of record, census C08: the edge's
+            // EdgePureOnlyTexts, which wrote it for legend-pure's texts, deleted; those texts are the core's functions,
+            // lowering.PureTexts, and the product's writers keep theirs)
             // re-measured 2026-11-18 on d-int10 5f83349087: the EXISTS decomposition's writer is sql.ExistsJoins, not
             // lowering.ExistsJoinForm (F's J19, a3b8f3f3: ClickHouse decomposes the EXISTS it cannot correlate at render)
             // in AND, EQUAL, IS_NOT_NULL, IS_NULL and NOT; REGEXP_REPLACE joins (E-SQL's J2, train 9: the goldens' '}{'
@@ -267,6 +266,7 @@ class SqlFnSortedTest {
                     "com.legend.sql.dialect.CheckedDefectsToLists", "com.legend.sql.dialect.FoldToListReduce",
                     "com.legend.testdatagen.TestDataPlanner")),
             Map.entry("CONCAT", Set.of(
+                    "com.legend.lowering.PureTexts",   // 2026-12-03, L4 (census C08): legend-pure's texts as the core's functions, moved from the edge's EdgePureOnlyTexts as they stood
                     "com.legend.testplan.CanonWrapSql",   // 2026-11-30, step 9's S10: the canon wrap (wrapWithCanon and its kin) moved from lowering.CanonicalRenderSql to the test planner, a path move
                     "com.legend.lowering.Equalities",   // 2026-11-27, step 6: see COALESCE above
                     "com.legend.lowering.SideEqualities",   // 2026-11-27, the edition program's step 6: the judge's comparison of two sides is the product's equality, moved from VerdictSql as it stood
@@ -401,6 +401,7 @@ class SqlFnSortedTest {
             // LESS: + lowering.AsWritten (2026-11-28, step 6B's slice 7, as EQUAL above): legend-engine's CASE over
             // max's and min's two numbers, moved with the doors' tie rules from Scalars as it stood
             Map.entry("LESS", Set.of(
+                    "com.legend.lowering.PureTexts",   // 2026-12-03, L4 (census C08): format's zero padding, a negative number's sign, as CONCAT above
                     "com.legend.lowering.AsWritten",
                     "com.legend.lowering.DateCtorRule", "com.legend.lowering.KeyedCounts",
                     "com.legend.lowering.Lowerer", "com.legend.lowering.RelationPredicates",
@@ -429,9 +430,9 @@ class SqlFnSortedTest {
             // (LOWER and UPPER: both sides' no more, 2026-11-26, a shrink -- the edition program's step 5: legend-engine's
             // isNumeric, lower(x) = upper(x), is a rule the lowering holds, lowering.NamedRules, which the door's table
             // names; the edge's forms, which wrote the two since J20, 2026-11-18, write neither)
-            Map.entry("LPAD", Set.of(
-                    "com.legend.lowering.DateCtorRule", "com.legend.lowering.Scalars",
-                    "com.legend.lowering.SnapshotEnvelope", "com.legend.sql.dialect.StringCountsAsInt")),
+            // (LPAD: both sides' no more, 2026-12-03, a shrink -- L4 of the one-edition plan of record, census C08: the edge's
+            // EdgePureOnlyTexts, which wrote it for legend-pure's texts, deleted; those texts are the core's functions,
+            // lowering.PureTexts, and the product's writers keep theirs)
             // (MINUS: both sides' no more, 2026-11-25, a shrink -- edge.RelationTextLowering, which wrote it,
             // went with stage B's B2b S5c (a TDS's csv refused by name in the product until the user's ruling of 2026-11-25, S405, a last step's printed by the doors' Java
             // printer); the product's writers keep theirs)
@@ -467,16 +468,12 @@ class SqlFnSortedTest {
             // (PARSE_INT: both sides' no more, 2026-11-26, a shrink -- the edition program's step 5: the edge's pass that
             // read it to write the plain cast, PurePrintForms' UnguardedParses, is deleted; the plain parses are rows of
             // legend-engine's door's table, written by lowering.NamedRules as CAST_INT)
-            Map.entry("REGEXP_REPLACE", Set.of(
-                    "com.legend.lowering.AsorReaders", "com.legend.lowering.LetBinding",
-                    "com.legend.lowering.LiteralSpelling", "com.legend.lowering.Scalars",   // 2026-11-29: lowering.VerdictSql left (its Decimal-by-value reading, never asked for, deleted)
-                    "com.legend.sql.dialect.CommonSubexpressions")),
-            Map.entry("REPLACE", Set.of(   // 2026-11-27, step 6: lowering.VerdictSql left this list (its comparison layer moved to SideEqualities)
-                    "com.legend.lowering.SideEqualities",   // 2026-11-27, the edition program's step 6: the judge's comparison of two sides is the product's equality, moved from VerdictSql as it stood
-                    "com.legend.lowering.ProductRelationText",   // 2026-11-25, B2b S5a: lite's relation toString
-                    "com.legend.lowering.LiteralSpelling",
-                    "com.legend.lowering.Scalars", "com.legend.lowering.TaggedLists", "com.legend.sql.dialect.CarrierStrategies",
-                    "com.legend.testdatagen.TestDataPlanner")),
+            // (REGEXP_REPLACE: both sides' no more, 2026-12-03, a shrink -- L4 of the one-edition plan of record, census C08: the edge's
+            // EdgePureOnlyTexts, which wrote it for legend-pure's texts, deleted; those texts are the core's functions,
+            // lowering.PureTexts, and the product's writers keep theirs)
+            // (REPLACE: both sides' no more, 2026-12-03, a shrink -- L4 of the one-edition plan of record, census C08: the edge's
+            // EdgePureOnlyTexts, which wrote it for legend-pure's texts, deleted; those texts are the core's functions,
+            // lowering.PureTexts, and the product's writers keep theirs)
             // (RTRIM: both sides' no more, 2026-11-26, a shrink -- edge.PureDateTimePrint, the edge's one class that
             // wrote it (the trailing zeros of a DateTime's fraction, legend-pure's print composed in SQL), is deleted:
             // the edition program's step 8, the user's ruling of that day, "go with lite in the middle")

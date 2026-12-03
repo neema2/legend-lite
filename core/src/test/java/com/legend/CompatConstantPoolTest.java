@@ -68,6 +68,9 @@ class CompatConstantPoolTest {
             Map.entry("com.legend.compiler.spec.LiteralUnroll | TDSNull", BORROWED_TDS_NULL_FQN),
             Map.entry("com.legend.compiler.spec.TdsDesugars | TDSNull", BORROWED_TDS_NULL_FQN),
             Map.entry("com.legend.compiler.spec.AssertConditions | TDSNull", BORROWED_TDS_NULL_FQN),
+            // (2026-12-03, L4 of the one-edition plan of record, census C08: the type-checker's admission of legend-pure's
+            // texts, which does not count the TDS null carrier as an instance whose toString is legend-pure's name)
+            Map.entry("com.legend.compiler.spec.edition.PureOnlyTexts | TDSNull", BORROWED_TDS_NULL_FQN),
             Map.entry("com.legend.lowering.CollectionLanes | TDSNull", BORROWED_TDS_NULL_FQN),
             // (EqMember since 2026-11-29, the one-equality plan's phase 3: the membership rules, which name the
             // constant for a ^TDSNull()-typed needle, moved there whole from Scalars, whose pin went with them --

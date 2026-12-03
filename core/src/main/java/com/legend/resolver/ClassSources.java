@@ -186,7 +186,8 @@ public final class ClassSources {
     private final StackBuilder stacks;
 
     /** {@code outside}: the code stamped as outside any store query as it is brought into a statement (its resolver's,
-     *  the planner's decision; {@code StampedCode.NONE} for every road but a compatibility door's). */
+     *  the planner's decision from the statement's shape, {@code planner.Placement}: {@code StampedCode.NONE} where the
+     *  door's programs run whole in the store or the road plans no program's own code). */
     public ClassSources(ModelContext ctx, SpecCompiler specs, StampedCode outside) {
         this.ctx = Objects.requireNonNull(ctx, "ctx");
         this.specs = Objects.requireNonNull(specs, "specs");

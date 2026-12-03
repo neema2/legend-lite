@@ -14,8 +14,8 @@ import com.legend.model.FunctionId;
  * D2): A CALL WHERE LEGEND-ENGINE'S OWN JAVA RUNS IT, outside any store query. The planner's two places that learn
  * where code runs -- the inliner for a query's own code, the store resolver for mapping code -- hand each call they find
  * outside here. A function that means "as the database" ({@link EditionRules#puresOwn}) is replaced by Pure's own
- * function, so whatever reaches the lowering as the database's is inside a store query by construction and nothing
- * marks it; any other call is marked as before (the comparisons read the mark until P6).
+ * function, so whatever reaches the lowering as the database's is inside a store query by construction; nothing marks
+ * any call (the comparisons read a mark until P6, 2026-12-02, and the outside-store stamp went with L4 the same day).
  */
 public final class OutsideAStoreQuery {
 

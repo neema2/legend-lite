@@ -700,18 +700,19 @@ public final class Pure {
         public static final String LESS_THAN_EQUAL_AS_WRITTEN = PKG + "lessThanEqualAsWritten";
         public static final String GREATER_THAN_AS_WRITTEN = PKG + "greaterThanAsWritten";
         public static final String GREATER_THAN_EQUAL_AS_WRITTEN = PKG + "greaterThanEqualAsWritten";
-        /** SPIKE (the one-edition program, 2026-12-01): legend-engine's {@code substring}, which the type-checker
-         *  writes in the engine edition -- the database's SUBSTRING where the call runs inside a store query, Pure's
-         *  outside one (settled by the planner from the program's shape, {@code compiler.spec.edition.OutsideAStoreQuery}). */
+        /** P1 of the one-edition program (2026-12-01; L3, 2026-12-02): legend-engine's {@code substring}, which the
+         *  type-checker writes in the engine edition -- the database's SUBSTRING where the call runs inside a store
+         *  query, Pure's outside one (placed by the planner from the program's shape,
+         *  {@code compiler.spec.edition.OutsideAStoreQuery}; settled per database, {@code OfTheDatabase}). */
         public static final String SUBSTRING_AS_THE_DATABASE = PKG + "substringAsTheDatabase";
-        /** SPIKE 2: legend-engine's {@code divide}: the database's own answer for a zero divisor inside a store
-         *  query (no check written), Pure's raise outside one. */
+        /** P1 (2026-12-01): legend-engine's {@code divide}: the database's own answer for a zero divisor inside a
+         *  store query (no check written), Pure's raise outside one. */
         public static final String DIVIDE_AS_THE_DATABASE = PKG + "divideAsTheDatabase";
-        /** SPIKE 3: legend-engine's cast that can never succeed: the value itself inside a store query (its
+        /** P1 (2026-12-01): legend-engine's cast that can never succeed: the value itself inside a store query (its
          *  processCast of a scalar is a no-op), Pure's raise outside one. The node's own type is the target's. */
         public static final String CAST_AS_THE_DATABASE = PKG + "castAsTheDatabase";
-        /** SPIKE 4: legend-engine's {@code trim}: the database's TRIM inside a store query on the databases legend-engine
-         *  writes it so, Pure's elsewhere and outside a store query. */
+        /** P1 (2026-12-01): legend-engine's {@code trim}: the database's TRIM inside a store query on the databases
+         *  legend-engine writes it so, Pure's elsewhere and outside a store query. */
         public static final String TRIM_AS_THE_DATABASE = PKG + "trimAsTheDatabase";
         /** P2: the database's own SUBSTRING over the arguments as given, and its own one-argument TRIM: the plain
          *  functions the planner settles the two above into, for a statement's database. */

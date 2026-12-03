@@ -175,9 +175,12 @@ junit_test(
     srcs = ["src/test/java/com/legend/doorparitycanary/DoorParityCanaryTest.java"],
     select = ["--select-class=com.legend.doorparitycanary.DoorParityCanaryTest"],
     tags = ["edge_test"],
+    # //core:edge: legend-engine's edition rows, which a body typed in its edition reads (L4 of the one-edition program,
+    # 2026-12-02: the door's table, which the canary's style carried, became the edition's rows)
     deps = [
         ":door_parity_lib",
         "//core",
+        "//core:edge",
         "//core:test_backends",
         "//json",
         "//test-runner:test_runner",

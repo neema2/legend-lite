@@ -68,7 +68,7 @@ final class CastChecker {
                 && InferenceKernel.FUNCTION_CARRIER_FQNS.contains(g2.rawFqn())) {
             return lit;
         }
-        // SPIKE 3 (2026-12-01): a cast that can never succeed, in an edition where it is a function of its own
+        // P1 (2026-12-01): a cast that can never succeed, in an edition where it is a function of its own
         if (a.chosen().qualifiedName().equals("meta::pure::functions::lang::cast")
                 && com.legend.compiler.spec.edition.EditionRules.castIsItsOwnFunction(t.edition(),
                         a.args().get(0).info().type(), ref.target())) {

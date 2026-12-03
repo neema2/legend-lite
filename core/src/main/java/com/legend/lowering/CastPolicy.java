@@ -200,25 +200,12 @@ final class CastPolicy {
      * (per-lane adjudication territory, not this burn); null = not a
      * concrete primitive (Any/class casts flow). */
     static @com.legend.base.Nullable SqlExpr crossKindRaise(Type src, Type target) {
-        Type.Primitive.Family sf = familyOf(src);
-        Type.Primitive.Family tf = familyOf(target);
-        if (sf == null || tf == null || sf == tf) {
-            return null;
-        }
-        // STRING interconverts with NUMERIC and TEMPORAL — the standing
-        // PRODUCT conversion contract, reference-pinned
-        // (TypeConversionCheckerTest$StringToInteger IS the
-        // String->Integer pin; the view family pins Integer->String;
-        // temporal strings are the wire carrier). The remaining cross
-        // pairs (boolean<->anything, temporal<->numeric) can never
-        // succeed in any lane and raise pure's Cast exception.
-        boolean contract = sf == Type.Primitive.Family.TEXT
-                        && (tf == Type.Primitive.Family.NUMERIC
-                                || tf == Type.Primitive.Family.TEMPORAL)
-                || tf == Type.Primitive.Family.TEXT
-                        && (sf == Type.Primitive.Family.NUMERIC
-                                || sf == Type.Primitive.Family.TEMPORAL);
-        if (contract) {
+        // STRING interconverts with NUMERIC and TEMPORAL -- the standing PRODUCT conversion contract,
+        // reference-pinned (TypeConversionCheckerTest$StringToInteger IS the String->Integer pin; the view family pins
+        // Integer->String; temporal strings are the wire carrier). The remaining cross pairs (boolean<->anything,
+        // temporal<->numeric) can never succeed in any lane and raise pure's Cast exception: the one rule, the
+        // type-checker's too (Type.castNeverSucceeds; the L3 audit's SF5, 2026-12-03)
+        if (!Type.castNeverSucceeds(src, target)) {
             return null;
         }
         // the two types' names, the edge's sentence's operands (D1.1), and the product's where: planning text (the D
@@ -226,13 +213,6 @@ final class CastPolicy {
         return SqlExpr.Call.of(com.legend.sql.SqlFn.ERROR, new SqlExpr.RaiseText(
                 com.legend.sql.RaiseKind.CAST_IMPOSSIBLE, java.util.List.of(new SqlExpr.StringLit(src.typeName()),
                         new SqlExpr.StringLit(target.typeName()))));
-    }
-
-    private static Type.Primitive.@com.legend.base.Nullable Family familyOf(Type t) {
-        if (t instanceof Type.PrecisionDecimal) {
-            return Type.Primitive.Family.NUMERIC;
-        }
-        return t instanceof Type.Primitive p ? p.family() : null;
     }
 
     /** Whether {@code tgt} is {@code src}'s primitive-lattice supertype (cast-as-assertion). */

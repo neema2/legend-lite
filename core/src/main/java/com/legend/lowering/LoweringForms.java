@@ -47,8 +47,8 @@ public interface LoweringForms {
      *  empty text; legend-engine's its H2 test-connection JSON, whatever the database. */
     String objectReferenceConnection();
 
-    // (parsedDecimal: legend-engine's one-argument parseDecimal is a function of its own since the parseDecimal spike,
-    // 2026-12-02, settled per database; the product's exact decimal is the rule in every edition)
+    // (parsedDecimal: went 2026-12-02 with L3 -- parseDecimal is Pure's exact decimal in every edition, option A of the
+    // parseDecimal spike on the user's word, register S365)
 
 
     // (parsedJson, a text parsed to JSON: went 2026-12-02, the one-edition program's L4, census C12b; legend-pure's

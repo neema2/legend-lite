@@ -400,8 +400,9 @@ final class Scalars {
         for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_CAST_AS_THE_DATABASE) {
             RULES.put(f, (n, args) -> args.get(0));
         }
-        // SPIKE 2 (2026-12-01): legend-engine's divide, the type-checker's choice in the engine edition: divide's own
-        // rule, whose zero-divisor check reads the function and the planner's mark (guarded)
+        // P1 (2026-12-01): legend-engine's divide, the type-checker's choice in the engine edition: divide's own rule,
+        // which writes no zero-divisor check for it ({@link #checked}); outside a store query the planner has made it
+        // Pure's divide already (OutsideAStoreQuery)
         for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_DIVIDE_AS_THE_DATABASE) {
             RULES.put(f, (StyledRule) DecimalKindRules::divide);
         }
@@ -564,9 +565,7 @@ final class Scalars {
         for (com.legend.model.FunctionId f : Pure.AT_STRING_TRIM) {
             RULES.put(f, (n, args) -> SqlExpr.Call.of(SqlFn.TRIM, args.get(0), new SqlExpr.StringLit(PURE_WHITE_SPACE)));
         }
-        // SPIKE 4 (2026-12-01): legend-engine's trim: the database's TRIM inside a store query where legend-engine writes
-        // it so (the planner's answer for the statement's database), Pure's elsewhere and outside one
-        // P2 (2026-12-02): the database's own one-argument TRIM, which the planner settles legend-engine's trim into on
+        // P1 and P2 (2026-12-01, 2026-12-02): the database's own one-argument TRIM, which the planner settles legend-engine's trim into on
         // the databases recorded (OfTheDatabase); legend-engine's trim itself has no rule here: unsettled, it is refused
         // P5 (2026-12-02): legend-pure's and legend-engine's plain sort, its equal numbers of different types in the
         // order written (the type-checker writes it only for a list that can mix number types)
@@ -1336,8 +1335,9 @@ final class Scalars {
         for (com.legend.model.FunctionId f : Pure.AT_STRING_SUBSTR) {
             RULES.put(f, FeatureRules.PURE_SUBSTRING);
         }
-        // SPIKE (the one-edition program, 2026-12-01): legend-engine's substring, which the type-checker writes in the
-        // engine edition: Pure's outside a store query, the database's SUBSTRING inside one (the planner's mark)
+        // P1 and L3 (2026-12-01, 2026-12-02): the database's own SUBSTRING over the arguments as given, which the
+        // planner settles legend-engine's substring into inside a store query (OfTheDatabase); outside one it is Pure's
+        // substring already (OutsideAStoreQuery)
         for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_SUBSTRING_OF_THE_DATABASE) {
             RULES.put(f, (n, args) -> new SqlExpr.Call(SqlFn.SUBSTRING_AS_GIVEN, args));
         }
@@ -2808,7 +2808,7 @@ final class Scalars {
     }
 
     /** Whether {@code n} writes Pure's check: every function's call but one of legend-engine's own that write none,
-     *  the database's own answer (SPIKE 2, 2026-12-01; P1 and L4 of the one-edition program, 2026-12-02: legend-engine's
+     *  the database's own answer (P1, 2026-12-01, and L4 of the one-edition program, 2026-12-02: legend-engine's
      *  SQL writes no check for its census class A). The type-checker chose such a function in the engine edition, and
      *  where its call runs outside a store query the planner has made it Pure's own already (OutsideAStoreQuery): read
      *  from the function, never from who is asking. */

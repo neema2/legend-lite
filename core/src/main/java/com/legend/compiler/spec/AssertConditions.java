@@ -390,8 +390,7 @@ public final class AssertConditions {
         TypedSpec cur = s;
         while (cur instanceof TypedNativeCall n && n.args().size() == 1
                 && (n.callee().qualifiedName().equals("meta::json::toPrettyJSONString")
-                        || com.legend.builtin.WrittenAs.is(n.callee().id(),
-                                com.legend.builtin.Pure.PARSE_JSON__STRING_1))) {
+                        || n.writtenName().equals("meta::json::parseJSON"))) {
             cur = n.args().get(0);
         }
         return cur;
@@ -799,9 +798,9 @@ public final class AssertConditions {
                 && ts.args().size() == 1 && Type.isRelation(ts.args().get(0).info().type())) {
             return new RenderedSide(ts.args().get(0), true);
         }
-        if (s instanceof TypedNativeCall j && isJoin(j) && joined(j).size() == 2
-                && joined(j).get(1) instanceof TypedCString) {
-            TypedSpec coll = chase.apply(joined(j).get(0));
+        if (s instanceof TypedNativeCall j && isJoin(j) && j.writtenArgs().size() == 2
+                && j.writtenArgs().get(1) instanceof TypedCString) {
+            TypedSpec coll = chase.apply(j.writtenArgs().get(0));
             // rows->map(r | $r.values->makeString(cs)) — the grid itself; or
             // rows->map(r | $r.values) — the cells flattened row-major
             if (coll instanceof com.legend.compiler.spec.typed.TypedMap map
@@ -823,9 +822,9 @@ public final class AssertConditions {
                         && lam.parameters().size() == 1 && lam.parameters().get(0).equals(pv.name())) {
                     return new RenderedSide(relation, true);
                 }
-                if (body instanceof TypedNativeCall inner && isJoin(inner) && joined(inner).size() == 2
-                        && joined(inner).get(1) instanceof TypedCString
-                        && rowCellsRead(joined(inner).get(0))) {
+                if (body instanceof TypedNativeCall inner && isJoin(inner) && inner.writtenArgs().size() == 2
+                        && inner.writtenArgs().get(1) instanceof TypedCString
+                        && rowCellsRead(inner.writtenArgs().get(0))) {
                     return new RenderedSide(relation, true);
                 }
             }
@@ -848,16 +847,9 @@ public final class AssertConditions {
         return Type.isRelation(source.info().type()) ? source : null;
     }
 
-    /** A join as its code wrote it ({@link com.legend.builtin.WrittenAs}: an edition's join that writes a word for an
-     *  empty cell is the makeString it stands for). */
     private static boolean isJoin(TypedNativeCall c) {
-        String fqn = com.legend.builtin.WrittenAs.qualifiedName(c.callee().id(), c.callee().qualifiedName());
+        String fqn = c.writtenName();
         return PlatformTypes.STRING_MAKE_STRING.equals(fqn) || PlatformTypes.STRING_JOIN_STRINGS.equals(fqn);
-    }
-
-    /** A join's arguments as its code wrote them. */
-    private static List<TypedSpec> joined(TypedNativeCall c) {
-        return com.legend.builtin.WrittenAs.args(c.callee().id(), c.args());
     }
 
     /** {@code $r.values} (the Typer's row-cells collection), or the same
@@ -879,7 +871,7 @@ public final class AssertConditions {
         return s instanceof com.legend.compiler.spec.typed.TypedMap m
                 && m.mapper() instanceof TypedLambda lam && lam.body().size() == 1
                 && lam.body().get(0) instanceof TypedNativeCall ts
-                && com.legend.builtin.WrittenAs.is(ts.callee().id(), com.legend.builtin.Pure.TO_STRING__ANY_1)
+                && PlatformTypes.TO_STRING.equals(ts.writtenName())
                 && rowCellsRead(m.source());
     }
 

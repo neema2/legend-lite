@@ -23,7 +23,8 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
      *  moved but the count. L3 (2026-12-02, P7 reworked), 3 call sites and 2 kinds fewer: the host judge's equality
      *  is the function the body's plan names (testexec.HostEquality), so Equality's two reads of the forms' number
      *  rule (HostForms.exactNumbersByValue) went, and the run's forms are read once where the run builds its rules
-     *  (BodyRun, 1 -> 2), not where the host judge judges (HostJudgments, 1 -> 0). */
+     *  (BodyRun, 1 -> 2), not where the host judge judges (HostJudgments, 1 -> 0). L4 (2026-12-03), 1 call site fewer:
+     *  the harness's text no longer delegates the style's facet(kind, refusal), deleted with census C08. */
     private static final Map<String, Integer> SYSTEM_READS = Map.ofEntries(
             // the test door and the test planner (the test runner's)
             Map.entry("testdoor.ExecuteOptions -> database.PlanStyle.PRODUCT", 1),
@@ -42,7 +43,9 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             Map.entry("testplan.TestPlanner -> database.PlanStyle.twoForm", 1),
             Map.entry("testplan.TestPlanner -> testdatagen.LitePrinting.INSTANCE", 1),
             // compatibility: the harness's styles and the test bodies' door
-            Map.entry("compat.HarnessText -> database.PlanStyle.facet", 2),
+            // 2 -> 1 (2026-12-03, L4 of the one-edition plan of record, census C08, a shrink under its item 22 (3)): the
+            // style's facet(kind, refusal) gone with legend-pure's texts' refusal at lowering, the harness's delegation with it
+            Map.entry("compat.HarnessText -> database.PlanStyle.facet", 1),
             Map.entry("compat.HarnessText -> database.PlanStyle.graphKeyDate", 1),
             Map.entry("compat.HarnessText -> database.PlanStyle.graphKeyString", 1),
             Map.entry("compat.HarnessText -> database.PlanStyle.traceCell", 1),

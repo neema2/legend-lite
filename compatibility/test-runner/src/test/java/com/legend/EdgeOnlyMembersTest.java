@@ -120,7 +120,7 @@ class EdgeOnlyMembersTest {
                     "2026-11-26: the markers a typed body holds, read by legend-pure's door to refuse by name the one"
                             + " comparison its setting cannot answer yet, once the query is typed (the independent"
                             + " audit of step 2b, finding 1); the product's planner refuses a marker through refuse()"),
-            // the one-edition proof's P3 (2026-12-02, not for landing): the row record legend-engine's edition rows
+            // the one-edition proof's P3 (2026-12-02; landed with L3 under item 22 (3) of the plan of record): the row record legend-engine's edition rows
             // name -- the edition's data is the edge's, the functions the core's (Pure#AT_LEGEND_LITE_SUBSTRING_AS_THE_DATABASE
             // and #AT_LEGEND_LITE_TRIM_AS_THE_DATABASE: the product reads them too since the same day, the lowering's
             // refusal of an unsettled one by name, lowering.Scalars -- no longer the edge's alone, so their pins are
@@ -128,6 +128,24 @@ class EdgeOnlyMembersTest {
             Map.entry("com.legend.compiler.spec.edition.EditionRows$DatabaseRow#<init>(java.util.Set,"
                     + " com.legend.model.FunctionId, com.legend.model.FunctionId, java.lang.String)",
                     "2026-12-02: a function's answer per database, a row an edition the edge contributes states"),
+            // L4 (2026-12-03, the one-edition plan of record, approved by kind under its item 22 (3)): the rest of the row
+            // records an edition the edge contributes states -- a function's answer per database over several database
+            // groups (DatabaseRow over its Ofs), and the function the type-checker writes when a typed fact holds
+            // (WhenTyped, with or without the word its last argument carries); the data is the edge's, the functions the
+            // core's
+            Map.entry("com.legend.compiler.spec.edition.EditionRows$DatabaseRow#<init>(java.util.List,"
+                    + " com.legend.model.FunctionId, java.lang.String)",
+                    "2026-12-03: a function's answer per database group, a row an edition the edge contributes states"),
+            Map.entry("com.legend.compiler.spec.edition.EditionRows$Of#<init>(java.util.Set, com.legend.model.FunctionId)",
+                    "2026-12-03: one database group's function in a row an edition the edge contributes states"),
+            Map.entry("com.legend.compiler.spec.edition.EditionRows$WhenTyped#<init>("
+                    + "com.legend.compiler.spec.edition.EditionRows$Fact, com.legend.model.FunctionId)",
+                    "2026-12-03: the function the type-checker writes when a typed fact holds, a row an edition the edge"
+                            + " contributes states"),
+            Map.entry("com.legend.compiler.spec.edition.EditionRows$WhenTyped#<init>("
+                    + "com.legend.compiler.spec.edition.EditionRows$Fact, com.legend.model.FunctionId, java.lang.String)",
+                    "2026-12-03: the function the type-checker writes when a typed fact holds, with its last argument's"
+                            + " word, a row an edition the edge contributes states"),
             Map.entry("com.legend.TypedQuery#inEdition(com.legend.compiler.spec.edition.Edition)",
                     "2026-11-26, 2026-12-01: the edition a door types the query it admits in (the edition program's step"
                             + " 2b, as a comparison setting, comparing(CrossTypeRule); the one value since the"
@@ -246,13 +264,8 @@ class EdgeOnlyMembersTest {
             // statement's raise sites as the plan codec writes them, read by the edge's host answers
             Map.entry("com.legend.executionplan.PlanJson#sitesOf(com.legend.executionplan.ExecutionPlan, java.lang.String)",
                     "2026-11-18: a half of lite's own plan codec: a statement's raise sites (PlanJson's ruling, train 19)"),
-            Map.entry("com.legend.lowering.ReprParts#cat([Lcom.legend.sql.SqlExpr;)",
-                    "2026-11-18: the lowering's own representation parts (Scalars, LiteralSpelling), which the edge's texts compose"),
-            Map.entry("com.legend.lowering.ReprParts#dateLiteralText(com.legend.compiler.spec.typed.TypedSpec)",
-                    "2026-11-18: the lowering's own representation parts (Scalars, LiteralSpelling), which the edge's texts compose"),
-            // (ReprParts#heldAsInteger left 2026-11-24, B2a's end design audit: the edge holds its own check; a shrink)
-            Map.entry("com.legend.lowering.ReprParts#pureToString(com.legend.lowering.Styled, com.legend.compiler.element.type.Type, com.legend.sql.SqlExpr)",
-                    "2026-11-18: the lowering's own representation parts (Scalars, LiteralSpelling), which the edge's texts compose"),
+            // (ReprParts#cat, #dateLiteralText and #pureToString left 2026-12-03, L4 of the one-edition plan of record,
+            // census C08: legend-pure's texts are the core's functions, lowering.PureTexts, which compose them; a shrink)
             Map.entry("com.legend.plan.EnumMappings#of(com.legend.compiler.element.ModelContext, java.lang.String, java.lang.String)",
                     "2026-11-18: a lookup over lite's normalized mapping: an enum's enumeration mapping"),
             // the orchestrator's rulings of 2026-11-18 (train 19, on the GUARD stream's triage): exec's raised error carries

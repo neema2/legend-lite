@@ -352,7 +352,7 @@ class UpstreamTiesTest {
         for (String body : List.of("{|[3.0, 3, 1]->sort();}", "{|[3.0, 3]->max();}", "{|max(3, 3.0);}")) {
             assertEquals(run(planned(body, PureText.UPSTREAM)), run(planned(body, PureText.ENGINE_TESTS)), body);
             assertNotEquals(planned(body, withNoRow(PureText.ENGINE_TESTS)), planned(body, PureText.ENGINE_TESTS),
-                    body + ": the row applies to the test's own code");
+                    body + ": the edition's ties functions apply to the test's own code");
         }
     }
 

@@ -466,7 +466,7 @@ public final class GeneratorSplice {
             if (c instanceof com.legend.compiler.spec.typed.TypedCast cast) {
                 c = com.legend.compiler.spec.typed.Lets.bound(cast.source(), before);
             } else if (c instanceof TypedNativeCall call && call.args().size() == 1
-                    && ResultEnvelopeSplice.TO_ONE_FQN.equals(com.legend.builtin.WrittenAs.qualifiedName(call.callee().id(), call.callee().qualifiedName()))) {
+                    && ResultEnvelopeSplice.TO_ONE_FQN.equals(call.writtenName())) {
                 c = com.legend.compiler.spec.typed.Lets.bound(call.args().get(0), before);
             } else {
                 return c;
@@ -653,7 +653,7 @@ public final class GeneratorSplice {
     private static @Nullable TypedTestDataGen generator(TypedSpec value) {
         TypedSpec v = value;
         while (v instanceof TypedNativeCall c && c.args().size() == 1
-                && ResultEnvelopeSplice.TO_ONE_FQN.equals(com.legend.builtin.WrittenAs.qualifiedName(c.callee().id(), c.callee().qualifiedName()))) {
+                && ResultEnvelopeSplice.TO_ONE_FQN.equals(c.writtenName())) {
             v = c.args().get(0);
         }
         return v instanceof TypedTestDataGen g && "generate".equals(g.flavor()) ? g : null;

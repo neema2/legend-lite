@@ -217,8 +217,7 @@ public final class LetPlanner {
             }
             if (cur instanceof TypedNativeCall nc
                     && (ResultEnvelopeSplice.AT_FQN.equals(nc.callee().qualifiedName())
-                            || ResultEnvelopeSplice.TO_ONE_FQN.equals(
-                                    com.legend.builtin.WrittenAs.qualifiedName(nc.callee().id(), nc.callee().qualifiedName()))
+                            || ResultEnvelopeSplice.TO_ONE_FQN.equals(nc.writtenName())
                             || ResultEnvelopeSplice.FIRST_FQN.equals(nc.callee().qualifiedName()))
                     && !nc.args().isEmpty()) {
                 if (ResultEnvelopeSplice.AT_FQN.equals(nc.callee().qualifiedName())

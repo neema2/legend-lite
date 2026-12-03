@@ -92,8 +92,9 @@ final class FeatureRules {
         for (com.legend.model.FunctionId f : Pure.AT_STRING_SUBSTRING) {
             under(Feature.CORRECT_SQL_SUBSTRING_INDEXING, f, PURE_SUBSTRING);
         }
-        // SPIKE (2026-12-01): legend-engine's substring under its corrected flag: Pure's outside a store query, the
-        // database's 0-based SUBSTRING inside one (the engine table's CORRECTED row until now)
+        // P1 (2026-12-01): the database's own SUBSTRING under legend-engine's corrected flag, its start shifted
+        // (substrAsGiven); outside a store query the call is Pure's substring already (OutsideAStoreQuery). A flag the
+        // lowering reads: C16c of the census, to become a function the type-checker writes (L4's flags slice)
         for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_SUBSTRING_OF_THE_DATABASE) {
             under(Feature.CORRECT_SQL_SUBSTRING_INDEXING, f, (n, args) -> Scalars.substrAsGiven(args));
         }

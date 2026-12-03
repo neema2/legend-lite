@@ -116,7 +116,18 @@ class EditionReadsLedgerTest {
      *  TRIM and SORT_TIES rows (5) for the type-checker's choice of the edition's own function (EditionRules'
      *  calledFunction, tieFunction, crossTypes, comparisonFunction and castIsItsOwnFunction, 6) from the rows the edge
      *  provides (EngineEditionRows, PureEditionRows, 4: each names its edition and its cross-type rule); the substring
-     *  flag read where a test body and a store query are planned (2 more). */
+     *  flag read where a test body and a store query are planned (2 more). 246 -> 146 call sites, 177 -> 107 kinds, L4
+     *  (2026-12-03, the one-edition program, approved by kind under item 22 (3) of its plan of record): gone, the door's
+     *  table and its rows (EditionTable, LiteEditionTable, the edge's EngineTable and PureTable, the planner's
+     *  Edition.table and rowsByDatabase), the named rules the table chose (NamedRule, NamedRules: 20 ordinal reads and 18
+     *  members), the typed call's outside-store stamp (TypedNativeCall.outsideStore, 20 reads in the compiler, the
+     *  resolver and the lowering) and the planner's Edition.marksOutsideStore (5), the plan style's parsedJson form and
+     *  the planner's facet read: legend-engine's database rows are functions the type-checker writes
+     *  (EditionRules.typedFunction, 1) from the rows the edge provides, which name their editions (EngineEdition and
+     *  PureEdition, the door's editions renamed from the tables, 2; the substring flag the engine edition reads, 1, until
+     *  the flags slice); the door names its editions (PureText, 4, for the tables' 4) and asks the style's facet twice where it asked four times; a legend-pure text's DateTime is still the style's
+     *  two-form text (PureTexts -> DateTimeTexts.dateTimeText, 2, census C11: a mid-calculation text stays faithful as an
+     *  edition's, item 8 of the plan's section 2). */
     private static final Map<String, Integer> CORE_READS = Map.ofEntries(
             // the doors at the core's front: the compiler's entries and the typed query
             Map.entry("Compiler -> compiler.spec.edition.Edition.LITE", 4),
@@ -125,31 +136,30 @@ class EditionReadsLedgerTest {
             Map.entry("TypedQuery -> database.PlanStyle.PRODUCT", 3),
             // the edge: the styles, the doors' editions, legend-engine's feature flags
             Map.entry("edge.EngineComparisons -> compiler.spec.edition.Edition.ENGINE", 3),
+            Map.entry("edge.EngineEdition -> compiler.spec.edition.Edition.ENGINE", 1),
+            Map.entry("edge.EngineEdition -> platform.Feature.CORRECT_SQL_SUBSTRING_INDEXING", 1),
             Map.entry("edge.EngineEditionRows -> compiler.spec.CrossTypeRule.AS_WRITTEN", 1),
             Map.entry("edge.EngineEditionRows -> compiler.spec.edition.Edition.ENGINE", 1),
             Map.entry("edge.EnginePlans -> platform.Feature.PUSH_DOWN_ENUM_TRANSFORM", 3),
-            Map.entry("edge.EngineTable -> compiler.spec.edition.Edition.ENGINE", 1),
-            Map.entry("edge.EngineTable -> platform.Feature.CORRECT_SQL_SUBSTRING_INDEXING", 2),
             Map.entry("edge.ModelInput -> compiler.spec.edition.Edition.ENGINE", 2),
             Map.entry("edge.PureComparisons -> compiler.spec.edition.Edition.PURE", 1),
+            Map.entry("edge.PureEdition -> compiler.spec.edition.Edition.PURE", 1),
             Map.entry("edge.PureEditionRows -> compiler.spec.edition.Edition.PURE", 1),
             Map.entry("edge.PureEditionRows -> edge.PureCrossTypes.RULE", 1),
-            Map.entry("edge.PureTable -> compiler.spec.edition.Edition.PURE", 1),
             // (edge.PureText -> database.PlanStyle.answers, 1: deleted 2026-12-02, the one-edition program's L8, census C09 --
             // the SQL-text arm installed in a run's options by the door definition, never asked of a style)
             Map.entry("edge.PureText -> database.PlanStyle.dialect", 2),
-            Map.entry("edge.PureText -> database.PlanStyle.facet", 4),
+            Map.entry("edge.PureText -> database.PlanStyle.facet", 2),
             Map.entry("edge.PureText -> database.PlanStyle.graphKeyDate", 2),
             Map.entry("edge.PureText -> database.PlanStyle.graphKeyString", 2),
             Map.entry("edge.PureText -> database.PlanStyle.traceCell", 2),
             Map.entry("edge.PureText -> database.PlanStyle.twoForm", 2),
             Map.entry("edge.PureText -> edge.EdgeDateTimeTexts.INSTANCE", 1),
             Map.entry("edge.PureText -> edge.EdgeLoweringForms.INSTANCE", 1),
-            Map.entry("edge.PureText -> edge.EngineTable.DOOR", 1),
-            Map.entry("edge.PureText -> edge.EngineTable.PCT", 1),
-            Map.entry("edge.PureText -> edge.EngineTable.TESTS", 1),
+            Map.entry("edge.PureText -> edge.EngineEdition.DOOR", 2),
+            Map.entry("edge.PureText -> edge.EngineEdition.PCT", 1),
+            Map.entry("edge.PureText -> edge.PureEdition.DOOR", 1),
             Map.entry("edge.PureText -> edge.PureListTexts.INSTANCE", 1),
-            Map.entry("edge.PureText -> edge.PureTable.DOOR", 1),
             Map.entry("edge.TestDataRoutes -> testdatagen.LitePrinting.INSTANCE", 1),
             Map.entry("edge.TestDataRoutes -> testdatagen.TestDataPlanner$Printing.checkTree", 1),
             Map.entry("edge.TestDataRoutes -> testdatagen.TestDataPlanner$Printing.headerName", 1),
@@ -160,11 +170,9 @@ class EditionReadsLedgerTest {
             Map.entry("planner.BodyPlanner -> database.PlanStyle.facet", 2),
             Map.entry("planner.BodyPlanner -> database.PlanStyle.graphKeyDate", 1),
             Map.entry("planner.BodyPlanner -> database.PlanStyle.graphKeyString", 1),
-            Map.entry("planner.BodyPlanner -> planner.Edition.marksOutsideStore", 1),
             Map.entry("planner.BodyPlanner -> planner.UpstreamPlans.ddlText", 2),
             Map.entry("planner.BodyPlanner -> platform.Feature.CORRECT_SQL_SUBSTRING_INDEXING", 1),
             Map.entry("planner.FramePlanner -> lowering.ProductLoweringForms.envelopeRefused", 2),
-            Map.entry("planner.FramePlanner -> planner.Edition.marksOutsideStore", 2),
             Map.entry("planner.OutputPlan -> database.PlanStyle.PRODUCT", 1),
             Map.entry("planner.Placement -> planner.Edition.programsRunInTheStore", 1),
             Map.entry("planner.PlanAllocations -> database.PlanStyle.dialect", 1),
@@ -174,13 +182,10 @@ class EditionReadsLedgerTest {
             Map.entry("planner.PlanAllocations -> planner.RoutedQueries.routingActivity", 1),
             Map.entry("planner.PlanAllocations -> planner.UpstreamPlans.planRows", 1),
             Map.entry("planner.PlanEnv -> database.PlanStyle.dialect", 1),
-            Map.entry("planner.PlanEnv -> database.PlanStyle.facet", 1),
             Map.entry("planner.PlanEnv -> database.PlanStyle.traceCell", 1),
             Map.entry("planner.PlanEnv -> database.PlanStyle.twoForm", 4),
             Map.entry("planner.PlanEnv -> lowering.ProductListTexts.INSTANCE", 1),
             Map.entry("planner.PlanEnv -> lowering.ProductLoweringForms.INSTANCE", 1),
-            Map.entry("planner.PlanEnv -> planner.Edition.rowsByDatabase", 1),
-            Map.entry("planner.PlanEnv -> planner.Edition.table", 2),
             Map.entry("planner.PlanEnv -> planner.Edition.typedIn", 1),
             // + 2026-12-01 (E-2, the independent review's should-fix): the typed query's edition, read by the same
             // check against the style's (PlanEnv.refuseAnothersEdition), counted since SpecCompiler.edition is a
@@ -192,29 +197,21 @@ class EditionReadsLedgerTest {
             Map.entry("planner.PlanTextRoutines -> database.PlanStyle.facet", 1),
             Map.entry("planner.PlanTextRoutines -> planner.UpstreamPlans.routineText", 1),
             Map.entry("planner.ProductStatements -> database.PlanStyle.PRODUCT", 1),
-            Map.entry("planner.ProductStatements -> planner.Edition.marksOutsideStore", 2),
             Map.entry("planner.ProductStatements -> planner.Edition.writtenFlagsRead", 2),
             Map.entry("planner.SystemCatalog -> database.PlanStyle.dialect", 1),
             Map.entry("planner.SystemRoutes -> database.PlanStyle.dialect", 1),
             // the lowering
-            Map.entry("lowering.CastPolicy -> lowering.EditionTable.checks", 1),
-            Map.entry("lowering.CastPolicy -> lowering.LiteEditionTable.INSTANCE", 1),
             Map.entry("lowering.FeatureRules -> platform.Feature.CORRECT_SQL_SUBSTRING_INDEXING", 2),
             Map.entry("lowering.FeatureRules -> platform.Feature.LEGACY_SQL_NULL_UNSAFE_EQUALS", 1),
             Map.entry("lowering.FeatureRules -> platform.Feature.PUSH_DOWN_ENUM_TRANSFORM", 1),
-            Map.entry("lowering.JsonLane -> lowering.LoweringForms.parsedJson", 1),
-            Map.entry("lowering.ListEncodings -> lowering.EditionTable.checks", 1),
             // (lowering.Lowerer -> lowering.LoweringForms.existsJoin and .whereZones, 1 each: deleted 2026-12-02, the one-edition program's L2, census C12e/C12f: every door writes the EXISTS as lowered and appends its conjuncts (S367 amended by the user's word); a down move)
             Map.entry("lowering.Lowerer -> lowering.LoweringForms.executeValues", 2),
             Map.entry("lowering.Lowerer -> lowering.LoweringForms.objectReferenceConnection", 1),
             Map.entry("lowering.Lowerer -> platform.Feature.LEGACY_SQL_NULL_UNSAFE_EQUALS", 1),
-            Map.entry("lowering.NamedRules -> lowering.EditionTable.emptyCellWord", 1),
             Map.entry("lowering.ProductRelationText -> lowering.DateTimeTexts.dateTimeText", 1),
+            Map.entry("lowering.PureTexts -> lowering.DateTimeTexts.dateTimeText", 2),
             Map.entry("lowering.Scalars -> lowering.DateTimeTexts.dateTimeText", 1),
-            Map.entry("lowering.Scalars -> lowering.EditionTable.checks", 3),
-            Map.entry("lowering.Scalars -> lowering.EditionTable.lowersAs", 1),
             Map.entry("lowering.Scalars -> lowering.ListTexts.anyList", 1),
-            Map.entry("lowering.Styled -> lowering.LiteEditionTable.INSTANCE", 1),
             Map.entry("lowering.Styled -> lowering.ProductListTexts.INSTANCE", 1),
             Map.entry("lowering.Styled -> lowering.ProductLoweringForms.INSTANCE", 1),
             Map.entry("lowering.TaggedLists -> lowering.ListTexts.mixedList", 1),
@@ -223,63 +220,15 @@ class EditionReadsLedgerTest {
             // rules the edition's table names (C18, NamedRule: its switch reads an ordinal per arm), the outside-any-store
             // stamp (C19), the writer hooks only the edge's writers use (C35), the harness's raw-SQL hook (C04): 66
             // kinds, 91 call sites
-            Map.entry("edge.EmptyCellTexts -> lowering.NamedRule.EMPTY_CELL_TEXT_AS_TDS_NULL", 1),
             Map.entry("edge.EngineAnswers -> result.ResultSink.execution", 2),
             Map.entry("edge.EngineAnswers -> result.ResultSink.planned", 1),
-            Map.entry("edge.EngineTable -> compiler.spec.typed.TypedNativeCall.outsideStore", 3),
-            Map.entry("edge.EngineTable -> lowering.NamedRule.CAST_TO_BARE_DECIMAL", 1),
-            Map.entry("edge.EngineTable -> lowering.NamedRule.DATE_DIFF_AS_GIVEN", 1),
-            Map.entry("edge.EngineTable -> lowering.NamedRule.DATE_TIME_TEXT_BY_CAST", 1),
-            Map.entry("edge.EngineTable -> lowering.NamedRule.EXTREME_OF_TWO_IN_THE_DATABASES_TYPE", 1),
-            Map.entry("edge.EngineTable -> lowering.NamedRule.FLOAT_TEXT_BY_CAST", 1),
-            Map.entry("edge.EngineTable -> lowering.NamedRule.FLOAT_TEXT_BY_CAST_OF_A_DOUBLE", 1),
-            Map.entry("edge.EngineTable -> lowering.NamedRule.ROUND_AS_GIVEN", 1),
-            Map.entry("edge.EngineTable -> lowering.NamedRule.SPLIT_PART_AS_GIVEN", 1),
-            Map.entry("edge.EngineTable -> lowering.NamedRule.SQL_POSITION", 1),
-            Map.entry("edge.EngineTable -> lowering.NamedRule.SUBSTR_AS_GIVEN", 1),
-            Map.entry("edge.EngineTable -> lowering.NamedRule.TEXT_CAST_TO_FLOAT", 1),
-            Map.entry("edge.EngineTable -> lowering.NamedRule.TEXT_CAST_TO_INTEGER", 1),
-            Map.entry("edge.EngineTable -> lowering.NamedRule.TEXT_HAS_NO_CASED_LETTER", 1),
-            Map.entry("edge.EngineTable -> lowering.NamedRule.TEXT_IS_PLAIN_DECIMAL", 1),
-            Map.entry("edge.EngineTable -> lowering.NamedRule.TRUST_ONE", 1),
             Map.entry("edge.PrintedRelations -> result.ResultSink.execution", 1),
             Map.entry("edge.PrintedRelations -> result.ResultSink.needsAPlan", 1),
             Map.entry("edge.PrintedRelations -> result.ResultSink.planned", 1),
-            Map.entry("edge.UpstreamTies -> lowering.NamedRule.EXTREME_KEEPS_THE_FOLDS_TIE", 1),
             Map.entry("exec.PlanRunner -> result.ResultSink.execution", 1),
             Map.entry("exec.ProgramRunner -> result.ResultSink.execution", 1),
             Map.entry("exec.ProgramRunner -> result.ResultSink.needsAPlan", 1),
             Map.entry("exec.ProgramRunner -> result.ResultSink.planned", 1),
-            Map.entry("lowering.DateShifts -> compiler.spec.typed.TypedNativeCall.outsideStore", 1),
-            Map.entry("lowering.NamedRules -> lowering.NamedRule.CAST_TO_BARE_DECIMAL", 1),
-            Map.entry("lowering.NamedRules -> lowering.NamedRule.DATE_DIFF_AS_GIVEN", 1),
-            Map.entry("lowering.NamedRules -> lowering.NamedRule.DATE_TIME_TEXT_BY_CAST", 1),
-            Map.entry("lowering.NamedRules -> lowering.NamedRule.EMPTY_CELL_TEXT_AS_TDS_NULL", 1),
-            Map.entry("lowering.NamedRules -> lowering.NamedRule.EXTREME_KEEPS_THE_FOLDS_TIE", 1),
-            Map.entry("lowering.NamedRules -> lowering.NamedRule.EXTREME_OF_TWO_IN_THE_DATABASES_TYPE", 1),
-            Map.entry("lowering.NamedRules -> lowering.NamedRule.FLOAT_TEXT_BY_CAST", 1),
-            Map.entry("lowering.NamedRules -> lowering.NamedRule.FLOAT_TEXT_BY_CAST_OF_A_DOUBLE", 1),
-            Map.entry("lowering.NamedRules -> lowering.NamedRule.ROUND_AS_GIVEN", 1),
-            Map.entry("lowering.NamedRules -> lowering.NamedRule.SPLIT_PART_AS_GIVEN", 1),
-            Map.entry("lowering.NamedRules -> lowering.NamedRule.SQL_POSITION", 1),
-            Map.entry("lowering.NamedRules -> lowering.NamedRule.SUBSTRING_AS_GIVEN", 1),
-            Map.entry("lowering.NamedRules -> lowering.NamedRule.SUBSTR_AS_GIVEN", 1),
-            Map.entry("lowering.NamedRules -> lowering.NamedRule.TEXT_CAST_TO_FLOAT", 1),
-            Map.entry("lowering.NamedRules -> lowering.NamedRule.TEXT_CAST_TO_INTEGER", 1),
-            Map.entry("lowering.NamedRules -> lowering.NamedRule.TEXT_HAS_NO_CASED_LETTER", 1),
-            Map.entry("lowering.NamedRules -> lowering.NamedRule.TEXT_IS_PLAIN_DECIMAL", 1),
-            Map.entry("lowering.NamedRules -> lowering.NamedRule.TRIM_AS_GIVEN", 1),
-            Map.entry("lowering.NamedRules -> lowering.NamedRule.TRUST_ONE", 1),
-            Map.entry("lowering.NamedRules -> lowering.NamedRule.ordinal", 20),
-            Map.entry("lowering.NamedRules -> lowering.NamedRule.values", 1),
-            Map.entry("resolver.ChainNormalizer -> compiler.spec.typed.TypedNativeCall.outsideStore", 2),
-            Map.entry("resolver.DriverPkAppend -> compiler.spec.typed.TypedNativeCall.outsideStore", 1),
-            Map.entry("resolver.GraphEmission -> compiler.spec.typed.TypedNativeCall.outsideStore", 1),
-            Map.entry("resolver.StackBuilder -> compiler.spec.typed.TypedNativeCall.outsideStore", 1),
-            Map.entry("resolver.SubQueryLift -> compiler.spec.typed.TypedNativeCall.outsideStore", 1),
-            Map.entry("resolver.Substitution -> compiler.spec.typed.TypedNativeCall.outsideStore", 1),
-            Map.entry("resolver.SyntheticHeads -> compiler.spec.typed.TypedNativeCall.outsideStore", 1),
-            Map.entry("resolver.TemporalFrame -> compiler.spec.typed.TypedNativeCall.outsideStore", 1),
             Map.entry("result.Output -> result.ResultSink.execution", 1),
             Map.entry("result.Output -> result.ResultSink.planned", 1),
             Map.entry("setup.CsvSeed -> sql.dialect.SqlDialect.raw", 1),
@@ -287,16 +236,10 @@ class EditionReadsLedgerTest {
             // (SpecCompiler, Typer and the checkers: the design moves them into compiler.spec.edition) and the inliner's
             // (UserCallInliner, step G-half, after the type-checker: to leave); 23 kinds, 34 call sites
             Map.entry("compiler.spec.CastChecker -> compiler.spec.edition.EditionRules.castIsItsOwnFunction", 1),
-            Map.entry("compiler.spec.EqualityClasses -> compiler.spec.typed.TypedNativeCall.outsideStore", 1),
-            Map.entry("compiler.spec.IfChecker -> compiler.spec.typed.TypedNativeCall.outsideStore", 1),
-            Map.entry("compiler.spec.LiteCrossTypeRule -> compiler.spec.typed.TypedNativeCall.outsideStore", 1),
-            Map.entry("compiler.spec.NavigateChecker -> compiler.spec.typed.TypedNativeCall.outsideStore", 1),
-            Map.entry("compiler.spec.ResultEnvelopeSplice -> compiler.spec.typed.TypedNativeCall.outsideStore", 2),
             Map.entry("compiler.spec.SpecCompiler -> compiler.spec.CrossTypeRule.AS_WRITTEN", 1),
             Map.entry("compiler.spec.SpecCompiler -> compiler.spec.edition.Edition.LITE", 2),
             Map.entry("compiler.spec.SpecCompiler -> compiler.spec.edition.EditionRules.comparisonFunction", 1),
             Map.entry("compiler.spec.SpecCompiler -> compiler.spec.edition.EditionRules.crossTypes", 1),
-            Map.entry("compiler.spec.TdsDesugars -> compiler.spec.typed.TypedNativeCall.outsideStore", 1),
             Map.entry("compiler.spec.Typer -> compiler.spec.CrossTypeRule.answersAKeptComparisonByItsTypes", 1),
             Map.entry("compiler.spec.Typer -> compiler.spec.CrossTypeRule.atRunTime", 2),
             Map.entry("compiler.spec.Typer -> compiler.spec.CrossTypeRule.atTheCall", 2),
@@ -309,9 +252,7 @@ class EditionReadsLedgerTest {
             Map.entry("compiler.spec.Typer -> compiler.spec.edition.EditionRules.calledFunction", 1),
             Map.entry("compiler.spec.Typer -> compiler.spec.edition.EditionRules.comparisonFunction", 1),
             Map.entry("compiler.spec.Typer -> compiler.spec.edition.EditionRules.crossTypes", 2),
-            Map.entry("compiler.spec.Typer -> compiler.spec.edition.EditionRules.tieFunction", 1),
-            Map.entry("compiler.spec.Typer -> compiler.spec.typed.TypedNativeCall.outsideStore", 1),
-            Map.entry("compiler.spec.UserCallInliner -> compiler.spec.typed.TypedNativeCall.outsideStore", 2),
+            Map.entry("compiler.spec.Typer -> compiler.spec.edition.EditionRules.typedFunction", 1),
             Map.entry("compiler.spec.typed.ContextReading -> platform.Feature.valueOf", 1));
 
     /** The ledger this run holds the measure to: the core's rows here, the system's in its subclass. */

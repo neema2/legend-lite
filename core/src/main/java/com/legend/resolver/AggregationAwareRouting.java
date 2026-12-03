@@ -204,7 +204,7 @@ public final class AggregationAwareRouting {
             case TypedCast c -> path(c.source(), env);
             case TypedMap m -> mapPath(m.source(), m.mapper(), env);
             case TypedNativeCall nc -> {
-                String fqn = com.legend.builtin.WrittenAs.qualifiedName(nc.callee().id(), nc.callee().qualifiedName());
+                String fqn = nc.writtenName();
                 if (NO_OP_FNS.contains(fqn) && !nc.args().isEmpty()) {
                     yield path(nc.args().get(0), env);
                 }

@@ -493,8 +493,8 @@ public final class PrintedRelations {
         if (s instanceof TypedNativeCall c) {
             // an edition's call as its code wrote it (builtin.WrittenAs: a cell's text and a join that write a word for
             // an empty cell, L4 of the one-edition program, 2026-12-02)
-            String name = com.legend.builtin.WrittenAs.qualifiedName(c.callee().id(), c.callee().qualifiedName());
-            List<TypedSpec> own = com.legend.builtin.WrittenAs.args(c.callee().id(), c.args());
+            String name = c.writtenName();
+            List<TypedSpec> own = c.writtenArgs();
             if (name.equals(com.legend.builtin.Pure.Lite.CELL_TEXT) && own.size() == 1
                     && own.get(0) instanceof TypedNativeCall text && text.args().size() == 1
                     && com.legend.builtin.WrittenAs.is(text.callee().id(), com.legend.builtin.Pure.TO_STRING__ANY_1)
@@ -613,7 +613,7 @@ public final class PrintedRelations {
         if (unwrapped(e) instanceof TypedNativeCall j && !j.args().isEmpty()) {
             // as its code wrote it (builtin.WrittenAs)
             com.legend.model.FunctionId written = com.legend.builtin.WrittenAs.id(j.callee().id());
-            List<TypedSpec> own = com.legend.builtin.WrittenAs.args(j.callee().id(), j.args());
+            List<TypedSpec> own = j.writtenArgs();
             boolean makeString = com.legend.builtin.Pure.AT_STRING_MAKE_STRING.contains(written);
             boolean joinStrings = com.legend.builtin.Pure.AT_STRING_JOIN_STRINGS.contains(written);
             if (makeString && own.size() == 1) {
@@ -639,7 +639,7 @@ public final class PrintedRelations {
         if (e instanceof TypedNativeCall c) {
             // as its code wrote it (builtin.WrittenAs: legend-engine's database text of a Float or a DateTime is the
             // toString written; L4, 2026-12-02)
-            String name = com.legend.builtin.WrittenAs.qualifiedName(c.callee().id(), c.callee().qualifiedName());
+            String name = c.writtenName();
             // a value's toString at legend-pure's doors (the edition program's step 8, 2026-11-26): a Float's, printed
             // by legend-pure's rule in Java from the double the database computed (PureValueText.value)
             // ...and a Float's toRepresentation, which legend-pure defines as its toString (toRepresentation.pure:
