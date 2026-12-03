@@ -342,8 +342,9 @@ public final class EnginePlans {
             return mapped;
         }
         // J4 of the edge audit, 2026-11-17: legend-engine's node model and template functions are the edge's
+        TypedSpec answered = mapped;
         try {
-            return new com.legend.compiler.spec.typed.TypedPlanHandleRows(ep, EnginePlanRows.rows(
+            answered = new com.legend.compiler.spec.typed.TypedPlanHandleRows(ep, EnginePlanRows.rows(
                     com.legend.plan.PlanRows.scopeId(ep), planModel(ep, specs, env),
                     EnginePlanRows.templateFunctions(planTimeZone(ep, letPrefix), planMapping(ep),
                             planEnumParameters(ep), env.ctx())));
@@ -356,8 +357,8 @@ public final class EnginePlans {
             if (e instanceof com.legend.error.RawSqlRefusal) {
                 throw e;
             }
-            return mapped;
         }
+        return answered;
     }
 
     /** A plan-text native's text: the dispatch and the unformatted form's strip (moved here from the planner
