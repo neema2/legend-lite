@@ -88,8 +88,9 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             Map.entry("testexec.BodyRun -> testexec.EdgeHearing.judged", 1),
             Map.entry("testexec.BodyRun -> testexec.EdgeHearing.listener", 1),
             Map.entry("testexec.BodyRun -> testexec.EdgeHearing.writing", 1),
-            Map.entry("testexec.Equality -> testexec.LiteHostForms.STRICT", 1),
-            Map.entry("testexec.Equality -> testexec.LiteHostForms.equalDates", 1),
+            // (testexec.Equality -> testexec.LiteHostForms.STRICT and -> .equalDates, 1 each: no longer carrier reads
+            // 2026-12-03, the one-edition program's L7, census C29b -- the hook type HostForms deleted, LiteHostForms is
+            // the host judge's date rule on every route, no hook's implementation; a shrink)
             Map.entry("testexec.SideShapes -> result.ResultSink.execution", 1),
             // (testexec.TestRunner -> result.ResultSink.needsAPlan, 1: gone 2026-12-03, L7's C35 -- the test run's refusal
             // of a receiver that needs a plan, deleted with the question)
