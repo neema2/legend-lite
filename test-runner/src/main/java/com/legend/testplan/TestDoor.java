@@ -136,7 +136,7 @@ public final class TestDoor {
             com.legend.testexecutionplan.BodyFacts facts,
             boolean catalogPreloaded) {
         return planned(body, runtime, features, asserts, systemRouted, stores, edge, style, facts, catalogPreloaded,
-                null);
+                com.legend.planner.StepAfterInlining.REFUSING);
     }
 
     /** {@link #planned(TypedQuery, String, Set, Asserts, boolean, com.legend.executionplan.DataStores,
