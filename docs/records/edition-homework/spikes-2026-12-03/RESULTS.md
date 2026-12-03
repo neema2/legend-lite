@@ -308,7 +308,7 @@ refuses another by name; a keyed read takes its snapshot at the read).
 ROWS alone (an appeal's rows are declared sides read on demand at the verdict through the run's reader); and the
 failure text of a messaged SQL-text assert whose rows diverge. The H2 question is closed: nothing to rule.
 
-## Spike B, the step after inlining as one call: PARTIAL as reported -- two of three held in full, five roads to three (branch `claude/spike-b-one-step-f4703r`; variant (a) `0a86ac48`, variant (b) `05a5d849`); its independent audit and one follow-up pending
+## Spike B, the step after inlining as one call: the approach stands, with conditions; build variant (a) (branch `claude/spike-b-one-step-f4703r`; variant (a) `0a86ac48`, variant (b) `05a5d849`; audited)
 
 **The question.** Can the planner hand statements to the step after inlining at ONE point, under a contract that is
 exactly its signature, with every plan-text corpus test keeping its verdict?
@@ -373,6 +373,40 @@ bind `$db`.
 **For the real build** (its list): decide first whether the host judge's fold may see the step's answers (that decides
 three roads or two); memoize a handle's rows by scope without reading planner state, or accept recomputing; delete
 `NativeDispatch.stage` and `Routine`. Not run by the spike: PCT, the database lanes, Postgres.
+
+**The independent audit of spike B** (a subagent given the brief and the code diff, not the spike's account; read
+only, nothing built or run; `audit-spike-b.md` beside this page): **the approach stands, with conditions.** The rows as
+returned data and the test runner's members folded into the step hold in substance. One call does not: variant (a)
+has three ways into the point, one of them a call from the test runner (`BodyDriver#helperAssertRoot` calls the
+planner's point directly); every way in is after inlining and after the inliner unrolls a map over a written list. The
+first guard undercounts them (it follows one level of wrapper). Build **variant (a)**: it keeps the base's order, the
+database computing `replace` over the edge's text constant; variant (b) has Java compute that compared value through
+a carve-out ruled temporary ("until B3"), and widens where it fires, so it needs the user's word first. Before (a) is
+built for real:
+1. **The new typed node hides the handle.** `TypedPlanHandleRows.children()` is empty, so the step's own "no user call
+   written in" check cannot see inside an answered handle, and invariant 7's escape check does not name the node (its
+   one refusal is a single lowering lane). Its children are its handle, and the escape check refuses it.
+2. **`setUpDataSQLs` is answered wherever it stands,** on the execution road too, where the base answered it on the
+   assert road alone: the harness's seed text then runs (and can throw on a TIME or an unknown cell) for an answer that
+   is thrown away; and it folds the CSV with no lets, where the base folded through the let prefix. Answer on the
+   assert road alone, through the let prefix.
+3. **Refusals lost with the deleted `check`.** A plan handle in a let that only an unread lambda reads, and a handle
+   the resolver meets through its registrar, are no longer refused; and `PlanAllocations.registerHandleRows`' arm for
+   a plan handle is now a silent return where the base answered or refused (invariant 4). That arm throws, with a test
+   that both judges refuse the same body.
+4. **A handle's rows are recomputed at each meeting** and the first result kept silently; a later one that differs is
+   dropped, and one that throws fails a body the first served. Compare, and refuse a mismatch by name.
+5. **Second implementations in the edge** (`EnginePlans` 770 -> 853 lines): its `routinesAnswered` is
+   `NativeDispatch.stage` again (now dead in the core, yet still ruled as compiler work); `recordsArg` twice; the same
+   skip written in four walks. And `TestKinds` reads the planner's prepared form by position.
+6. **The helper's root reaches the step through a planner method,** not a call from the test runner.
+7. **One way in needs the side's road to go through the statement road's preparation:** two inliner set-ups
+   (`ProductStatements.inline`, `BodyPlanner.inlinedSide`) are the planner's own duplication, which G1 says should not
+   exist. That is its own step.
+8. **The guards it leaves red** (about 12 tests): most name what was deleted; one silently lost its subject
+   (`thePlanHandlesScansLetTheRawSqlRefusalThrough`: the edge's catch that rethrows a raw-SQL refusal now has no
+   guard). Growth that needs the user's word: the new literal-join site in `EnginePlans`, the test runner's new reach
+   `Prepared.EffectfulMap#map()`, the new edge-only member, and the new typed node.
 
 ## Spike A, the H2 setup SQL at the step after inlining, then `PlanStyle` deleted: PASS as reported, both parts (branch `claude/spike-a-setup-sql-f4703r`; A1 `b677cacd`, A2 `b915ee98`; its own report `spike-a-report.md` on that branch); its independent audit pending
 
