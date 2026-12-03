@@ -48,6 +48,14 @@ public class Test_LegendLite_SQLite_GrammarFunctions_PCT extends PCTReportConfig
             one("meta::pure::functions::collection::tests::map::testMapRelationshipFromOneToOne_Function_1__Boolean_1_", "instanceOf meta::pure::functions::collection::tests::map::model::M_Address"),
             // NOTE 2026-10-20 (the parity phase): testDateCompare unpinned -- two dates without a time compare on their
             // day numbers, year*10000 + month*100 + day, in any year (MixedEncoding.dayNumberOrNull)
+            // SQLITE HOLDS NO EXACT DECIMAL (2026-12-03, the one-edition program's L4, census C02 and defect F05; the
+            // user's ruling of 2026-12-02, item 2 of the plan of record: "for sqlite try to be consistent with other
+            // dbs" -- an exact decimal where SQLite can compute one, a refusal by name where it cannot, never the REAL
+            // approximation the compatibility doors gave until then): a Decimal's arithmetic is refused, as on lite's door
+            one("meta::pure::functions::math::tests::divide::testDecimalDivide_Function_1__Boolean_1_", "\"a Decimal's arithmetic (DIVIDE) reached SQLite, which holds no exact decimal (a decimal is a REAL there): refused, never approximated\""),
+            one("meta::pure::functions::math::tests::minus::testDecimalMinus_Function_1__Boolean_1_", "\"a Decimal's arithmetic (MINUS) reached SQLite, which holds no exact decimal (a decimal is a REAL there): refused, never approximated\""),
+            one("meta::pure::functions::math::tests::plus::testDecimalPlus_Function_1__Boolean_1_", "\"a Decimal's arithmetic (PLUS) reached SQLite, which holds no exact decimal (a decimal is a REAL there): refused, never approximated\""),
+            one("meta::pure::functions::math::tests::times::testDecimalTimes_Function_1__Boolean_1_", "\"a Decimal's arithmetic (TIMES) reached SQLite, which holds no exact decimal (a decimal is a REAL there): refused, never approximated\""),
             // SQLITE'S OWN LIMIT: an integer past 64 bits has no value (its arithmetic overflows to a REAL silently;
             // raised here)
             one("meta::pure::functions::math::tests::minus::testLargeMinus_Function_1__Boolean_1_", "\"an integer past 64 bits has no SQLite value\""),
