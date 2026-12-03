@@ -26,6 +26,17 @@ class PrintedRelationsTest {
         return com.legend.Compiler.query(com.legend.Compiler.compileModel(""), query);
     }
 
+    /** {@code query} typed in legend-pure's edition: {@code toRepresentation} is legend-pure's text, refused where lite's
+     *  code is typed (the one-edition program's L4, 2026-12-03, item 22 (7) of its plan of record). */
+    private static com.legend.TypedQuery pures(String query) {
+        return typed(query).inEdition(com.legend.compiler.spec.edition.Edition.PURE);
+    }
+
+    /** {@code query} typed in legend-engine's edition, which calls legend-pure's texts too. */
+    private static com.legend.TypedQuery engines(String query) {
+        return typed(query).inEdition(com.legend.compiler.spec.edition.Edition.ENGINE);
+    }
+
     private static PureRelationTextWriter.Form form(String query) {
         PrintedRelations.Lifted lifted = PrintedRelations.lift(typed(query));
         assertNotNull(lifted, query);
@@ -139,14 +150,14 @@ class PrintedRelationsTest {
         // a Float's toRepresentation is its toString in legend-pure (toRepresentation.pure): lifted alike, a literal's
         // written; a Decimal's and a text's are other texts, and legend-engine's door lifts no value (the outside
         // audit of slices 3 and 4, B2 (a))
-        PrintedRelations.Lifted represented = PrintedRelations.lift(typed("|toRepresentation(0.1 + 0.2)"), true);
+        PrintedRelations.Lifted represented = PrintedRelations.lift(pures("|toRepresentation(0.1 + 0.2)"), true);
         assertNotNull(represented);
         assertEquals(PureRelationTextWriter.Form.VALUE, represented.form());
         assertNull(represented.written());
-        assertEquals("0.000000013421", PrintedRelations.lift(typed("|1.3421e-8->toRepresentation()"), true).written());
-        assertNull(PrintedRelations.lift(typed("|toRepresentation(1.5D * 2)"), true));
-        assertNull(PrintedRelations.lift(typed("|toRepresentation('a')"), true));
-        assertNull(PrintedRelations.lift(typed("|toRepresentation(0.1 + 0.2)")));
+        assertEquals("0.000000013421", PrintedRelations.lift(pures("|1.3421e-8->toRepresentation()"), true).written());
+        assertNull(PrintedRelations.lift(pures("|toRepresentation(1.5D * 2)"), true));
+        assertNull(PrintedRelations.lift(pures("|toRepresentation('a')"), true));
+        assertNull(PrintedRelations.lift(engines("|toRepresentation(0.1 + 0.2)")));
         assertNull(PrintedRelations.lift(typed("|(1.5 * 2.0)->toString()")));
         assertNull(PrintedRelations.lift(typed("|1->toString()"), true));
         assertNull(PrintedRelations.lift(typed("|'a'->toString()->length()"), true));

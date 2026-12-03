@@ -120,7 +120,9 @@ class EditionRowsTest {
                 assertTrue(Pure.COMPILER_OWN_IDS.containsKey(of.databases().qualified()), of.databases().qualified());
             }
             if (e.getValue().pures() != null) {
-                assertTrue(Pure.COMPILER_OWN_IDS.containsKey(e.getValue().pures().qualified()),
+                // Pure's own function, where the row names one: a platform function, never one of the compiler's own
+                assertTrue(e.getValue().pures().qualified().startsWith("meta::pure::functions::")
+                        && !Pure.COMPILER_OWN_IDS.containsKey(e.getValue().pures().qualified()),
                         e.getValue().pures().qualified());
             }
         }

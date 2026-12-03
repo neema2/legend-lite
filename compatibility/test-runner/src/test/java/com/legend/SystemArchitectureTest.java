@@ -895,7 +895,9 @@ class SystemArchitectureTest {
             // (com.legend.edge.PlanStyleFacets, the closed list of what a style answers: it named a dialect's settings
             // form among the kinds; it names none since the one-edition proof's P8, 2026-12-02 -- the settings are the
             // door's connection data -- and no longer reaches the SQL layer; a shrink)
-            java.util.Map.entry("com.legend.edge.EngineDatabaseSettings", "SETTINGS"),
+            // (com.legend.edge.EngineDatabaseSettings, SETTINGS: deleted 2026-12-03, the one-edition program's L6, census
+            // C03 -- legend-engine's H2 settings are a list in PureText, its DIALECT, the data its door's H2 is made with;
+            // a down move)
             java.util.Map.entry("com.legend.edge.TestDataRoutes", "TEST DATA"),
             java.util.Map.entry("com.legend.edge.TestDataFetches", "TEST DATA"),
             java.util.Map.entry("com.legend.edge.PureV1Routes", "ROUTE"));

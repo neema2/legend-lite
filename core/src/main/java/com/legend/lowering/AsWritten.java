@@ -5,6 +5,7 @@ package com.legend.lowering;
 
 import com.legend.builtin.Comparisons;
 import com.legend.builtin.Pure;
+import com.legend.compiler.element.type.Type;
 import com.legend.compiler.spec.typed.TypedCollection;
 import com.legend.compiler.spec.typed.TypedNativeCall;
 import com.legend.compiler.spec.typed.TypedSpec;
@@ -73,35 +74,21 @@ final class AsWritten {
                 throw new IllegalStateException("no rule for the door's function " + doors + ": name one here");
             }
         }
-        // L4 (2026-12-02): the extremes that keep a tie's own element as upstream's own Pure body does, and
-        // legend-engine's max and min of two numbers as the database's CASE (the editions' functions; two rows of
-        // the doors' tables until then)
-        for (FunctionId f : Pure.AT_LEGEND_LITE_MAX_KEEPING_TIES) {
-            rules.put(f, (n, args) -> Scalars.greatestOf(n, args, GREATEST));
-        }
-        for (FunctionId f : Pure.AT_LEGEND_LITE_MIN_AS_AFOLD) {
-            rules.put(f, (n, args) -> Scalars.leastOf(n, args, LEAST_OF_A_FOLD));
-        }
-        for (FunctionId f : Pure.AT_LEGEND_LITE_MIN_AS_ASORT) {
-            rules.put(f, (n, args) -> Scalars.leastOf(n, args, LEAST_OF_A_SORT));
-        }
-        for (FunctionId f : Pure.AT_LEGEND_LITE_GREATEST_KEEPING_TIES) {
-            rules.put(f, (n, args) -> Scalars.greatestElement(n, args, GREATEST));
-        }
-        for (FunctionId f : Pure.AT_LEGEND_LITE_LEAST_KEEPING_TIES) {
-            rules.put(f, (n, args) -> Scalars.leastElement(n, args, LEAST_OF_A_SORT));
-        }
-        for (FunctionId f : FunctionId.all(Pure.AT_LEGEND_LITE_MAX_OF_TWO_AS_THE_DATABASE,
-                Pure.AT_LEGEND_LITE_MIN_OF_TWO_AS_THE_DATABASE)) {
-            rules.put(f, AsWritten::extremeOfTwoInTheDatabasesType);
-        }
-        // L4's flags (2026-12-03): legend-engine's equality inside a store query as its LEGACY_SQL_NULL_UNSAFE_EQUALS
-        // flag writes it, the database's plain '=' where its own equality writes the null-safe one; the planner
-        // settles a flagged statement's in-place equality into it (compiler.spec.edition.OfTheDatabase), so no flag
-        // reaches the lowering
-        for (FunctionId f : Pure.AT_LEGEND_LITE_EQUAL_OF_THE_DATABASE) {
-            rules.put(f, (n, args) -> EqNot.verbatim(true, equal(n, args)));
-        }
+        // L4 (2026-12-02): the editions' functions that keep a tie's own element as upstream's Pure body does, legend-
+        // engine's max and min of two numbers as its CASE, and its equality under LEGACY_SQL_NULL_UNSAFE_EQUALS (the
+        // planner's, compiler.spec.edition.OfTheDatabase): rows of the doors' tables until then
+        put(rules, Pure.AT_LEGEND_LITE_MAX_KEEPING_TIES, (n, args) -> Scalars.greatestOf(n, args, GREATEST));
+        put(rules, Pure.AT_LEGEND_LITE_MIN_AS_AFOLD, (n, args) -> Scalars.leastOf(n, args, LEAST_OF_A_FOLD));
+        put(rules, Pure.AT_LEGEND_LITE_MIN_AS_ASORT, (n, args) -> Scalars.leastOf(n, args, LEAST_OF_A_SORT));
+        put(rules, Pure.AT_LEGEND_LITE_GREATEST_KEEPING_TIES, (n, args) -> Scalars.greatestElement(n, args, GREATEST));
+        put(rules, Pure.AT_LEGEND_LITE_LEAST_KEEPING_TIES, (n, args) -> Scalars.leastElement(n, args, LEAST_OF_A_SORT));
+        put(rules, FunctionId.all(Pure.AT_LEGEND_LITE_MAX_OF_TWO_AS_THE_DATABASE,
+                Pure.AT_LEGEND_LITE_MIN_OF_TWO_AS_THE_DATABASE), AsWritten::extremeOfTwoInTheDatabasesType);
+        put(rules, Pure.AT_LEGEND_LITE_EQUAL_OF_THE_DATABASE, (n, args) -> EqNot.verbatim(true, equal(n, args)));
+    }
+
+    private static void put(Map<FunctionId, Scalars.Rule> rules, List<FunctionId> functions, Scalars.Rule rule) {
+        functions.forEach(f -> rules.put(f, rule));
     }
 
     /** A door's equality ({@code equalAsWritten}, {@code equalAsWrittenInPlace}, {@code eqAsWritten}), WHOLE: a
@@ -211,6 +198,8 @@ final class AsWritten {
     }
 
     // ---- where equal numbers of different types land (the editions' functions that keep a tie) ---------------------
+    // Upstream's min of a Number list is a FOLD (the LATER of a tie), the generic one sort()->first() (the FIRST): read
+    // in the pinned sources and run on all three upstream runtimes, 2026-11-26 (upstream-step6/answers.md, group E)
 
     /** A list's {@code min} as upstream writes it for a Number or a date list, a fold: the LAST written of a tie;
      *  of several arguments the first. */
@@ -236,34 +225,18 @@ final class AsWritten {
         return Scalars.ruleOf(Pure.AT_COLLECTION_SORT.get(0)).apply(n, args);
     }
 
-    /** Upstream writes a Number list's {@code min} as a FOLD ({@code fold({n, m | min($n, $m)}, at(0))}, the LATER
-     *  element of a tie) and the generic one as {@code sort()->first()} (the FIRST written, the sort being stable):
-     *  read in the pinned sources and run on all three upstream runtimes, 2026-11-26 ({@code [3, 3.0]->min()} is the
-     *  Float, {@code [3, 3.0]->least()} and {@code [3, 3.0, 'a']->min()} the Integer;
-     *  docs/records/edition-homework/upstream-step6/answers.md, group E). The editions' functions that keep a tie so
-     *  ({@code maxKeepingTies}, {@code minAsAFold}, {@code minAsASort}, {@code greatestKeepingTies},
-     *  {@code leastKeepingTies}) are written by the type-checker for a call whose value can hold a tie (L4 of the
-     *  one-edition program, 2026-12-02: until then a row of both doors' tables, NamedRule.EXTREME_KEEPS_THE_FOLDS_TIE,
-     *  which dispatched here by the call's id). */
-
-    /** legend-engine's {@code maxOfTwoAsTheDatabase} and {@code minOfTwoAsTheDatabase}: {@code max} or {@code min}
-     *  of an Integer and a Float as legend-engine's own CASE over the two, the Integer converted to a Float -- a Float
-     *  whichever wins, the type the database gives that CASE over two columns ({@code max} of the columns (3, 3.0) is
-     *  {@code 3.0}, {@code min} of (2, 2.5) is {@code 2.0}; run 2026-11-26, answers.md rows S9b and K5). Any other
-     *  pair, and two written values (legend-engine's database answers the winner in its own type there: run
-     *  2026-11-27): the extreme that keeps a tie's own element, the first of two arguments ({@link #ofTwoKeepingTies};
-     *  an Integer against a Decimal inside a store query was not run upstream, so it is not guessed). The user,
-     *  2026-11-27: "great to match engine but only if not too complex and costly". */
+    /** legend-engine's {@code maxOfTwoAsTheDatabase}, {@code minOfTwoAsTheDatabase}: of an Integer and a Float its own
+     *  CASE over the two, the Integer a Float, a Float whichever wins (run 2026-11-26, answers.md rows S9b, K5); any
+     *  other pair, and two written values (run 2026-11-27), the first of two keeping a tie ({@link #ofTwoKeepingTies}).
+     *  The user, 2026-11-27: "great to match engine but only if not too complex and costly". */
     static SqlExpr extremeOfTwoInTheDatabasesType(TypedNativeCall n, List<SqlExpr> args) {
         if (args.size() != 2 || n.args().size() != 2) {
             return ofTwoKeepingTies(n, args);
         }
-        com.legend.compiler.element.type.Type left = SideEqualities.typedClass(n.args().get(0).info().type());
-        com.legend.compiler.element.type.Type right = SideEqualities.typedClass(n.args().get(1).info().type());
-        boolean wholeFirst = left == com.legend.compiler.element.type.Type.Primitive.INTEGER
-                && right == com.legend.compiler.element.type.Type.Primitive.FLOAT;
-        boolean wholeSecond = left == com.legend.compiler.element.type.Type.Primitive.FLOAT
-                && right == com.legend.compiler.element.type.Type.Primitive.INTEGER;
+        Type left = SideEqualities.typedClass(n.args().get(0).info().type());
+        Type right = SideEqualities.typedClass(n.args().get(1).info().type());
+        boolean wholeFirst = left == Type.Primitive.INTEGER && right == Type.Primitive.FLOAT;
+        boolean wholeSecond = left == Type.Primitive.FLOAT && right == Type.Primitive.INTEGER;
         if (!wholeFirst && !wholeSecond) {
             return ofTwoKeepingTies(n, args);
         }

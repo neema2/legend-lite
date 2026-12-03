@@ -160,10 +160,9 @@ public final class EnginePlans {
         body = BodyPlanner.resolver(specs, env, com.legend.resolver.StampedCode.NONE)
                 .resolve(body, env.runtimeFqn(), mappingFqn, chainMappings);
         // the query's feature flags: settled by the resolver into the functions they make (OfTheDatabase; L4 of the
-        // one-edition program, 2026-12-03), a flag with no consumer refused by name; the statement lite's own, in the
-        // plan environment's style (A2 of the compatibility program, 2026-11-19: legend-engine's statement shape and its
-        // relational root form went with its SQL text, CP-4)
-        com.legend.platform.Feature.answered(BodyPlanner.featuresOf(env, body));
+        // one-edition program, 2026-12-03), a flag with no consumer refused by name where they are read (featuresOf,
+        // below); the statement lite's own, in the plan environment's style (A2 of the compatibility program,
+        // 2026-11-19: legend-engine's statement shape and its relational root form went with its SQL text, CP-4)
         com.legend.lowering.Lowerer lw = new com.legend.lowering.Lowerer(
                 t -> com.legend.compiler.element.ClassLayouts.layoutOf(env.ctx(), t),
                 f -> env.ctx().findClass(f).isPresent(), env.ctx().implementations())

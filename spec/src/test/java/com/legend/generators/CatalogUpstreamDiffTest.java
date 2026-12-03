@@ -300,7 +300,18 @@ class CatalogUpstreamDiffTest {
     // 116 -> 113 (2026-12-02, the user's ruling "Agree with fixing parseDecimal in engine mode using option A"): the
     // three parseDecimal functions deleted (parseDecimalAsTheDatabase, parseDecimalOfTheDatabase,
     // parseDecimalAsDecimal52); parseDecimal is Pure's exact parse in every edition, register S365
-    private static final int NOT_UPSTREAM_MAX = 113;
+    // 113 -> 179 (2026-12-03, L4 of the one-edition program, an approved kind under item 22 (3) of the plan of record):
+    // the editions' functions, lite-INTERNAL, for the rows of the doors' tables L4 deleted (EditionTable, NamedRule,
+    // EngineTable, PureTable) -- legend-engine's database meanings, "as the database" where the type-checker writes them
+    // and "of the database" where the planner settles them (dateDiff, round, substr, splitPart, the casts and texts of a
+    // Float, a date-time and a Decimal, the parses, acos/asin/sqrt, rem, quotient, range, slice, toOne, indexOf, the bit
+    // shifts, isNumeric); the extremes that keep a tie's own element (maxKeepingTies, minAsAFold, minAsASort,
+    // greatestKeepingTies, leastKeepingTies) and max and min of two as the database's CASE; legend-engine's equality
+    // under LEGACY_SQL_NULL_UNSAFE_EQUALS (equalOfTheDatabase, the planner's, with the flags); the texts that write an
+    // empty value (cellTextWritingEmpty, makeStringWritingEmpty); parseJsonLeniently; and the two facts of a written
+    // text (textHasNoCasedLetter, textIsPlainDecimal): 66 overloads, Pure.EDITIONS_FUNCTIONS. Upstream has the meanings
+    // and no such names
+    private static final int NOT_UPSTREAM_MAX = 179;
     private static final int MISSING_MAX = 191;
     private static final int UNREADABLE_MAX = 16;
 

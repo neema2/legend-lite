@@ -62,8 +62,15 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             // 1 each: gone)
             Map.entry("compat.EngineProjectAudience -> compat.ProjectRun.INSTANCE", 1),
             Map.entry("compat.ProjectRun -> compat.CompiledPureHostForms.INSTANCE", 1),
+            // L4 (2026-12-03, defect F09; item 22 (5) of the plan of record, "tests yes", its pins by kind under item 22
+            // (3)): a legend-engine project's service tests run at legend-engine's door, its audience's one choice --
+            // the audience and its three answers (admitted, edgeRun, options) in place of lite's edition and the
+            // product's run (testexec.NoEdgeRun.NONE, 1: gone)
+            Map.entry("compat.ServiceTestRunner -> compat.EngineProjectAudience.INSTANCE", 1),
             Map.entry("compat.ServiceTestRunner -> result.ResultSink.execution", 1),
-            Map.entry("compat.ServiceTestRunner -> testexec.NoEdgeRun.NONE", 1),
+            Map.entry("compat.ServiceTestRunner -> test.Audience.admitted", 1),
+            Map.entry("compat.ServiceTestRunner -> test.Audience.edgeRun", 1),
+            Map.entry("compat.ServiceTestRunner -> test.Audience.options", 1),
             Map.entry("compat.SqlTextRuns -> compat.Appeals.hold", 2),
             Map.entry("compat.SqlTextRuns -> compat.Appeals.listener", 1),
             Map.entry("compat.SqlTextVerdicts -> compat.EdgeEngineTestText.TO_NON_EXECUTABLE_SQL_STRING", 2),

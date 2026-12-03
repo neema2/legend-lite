@@ -99,7 +99,11 @@ class OneEditionFinishLineTest {
             // dialect's own refusal; the edge's subclass that wrote it as REAL arithmetic is deleted
             new Row("C02 SQLite's Decimal arithmetic", "com.legend.sql.dialect.SQLite#refusesDecimalArithmetic",
                     Fate.EDITION_ROW, false),
-            live("C03 H2's session settings", "com.legend.sql.dialect.DatabaseSettingsForm", Fate.CONNECTION_DATA),
+            // gone 2026-12-03, L6: a database's settings are its connection's data, a list H2 is made with (the
+            // product's H2.PRODUCT_SETTINGS, legend-engine's the data its door's H2 is made with, edge.PureText.dialect);
+            // the two-form kind and its two forms are deleted
+            new Row("C03 H2's session settings", "com.legend.sql.dialect.DatabaseSettingsForm", Fate.CONNECTION_DATA,
+                    false),
             live("C04 raw SQL's translation in the harness's dialects", "com.legend.sql.dialect.SqlDialect#raw",
                     Fate.DOOR_INPUT),
             live("C05 the trace cell's text", "com.legend.database.PlanStyle#traceCell", Fate.PRESENTER),
@@ -191,7 +195,7 @@ class OneEditionFinishLineTest {
                     Fate.DELETED, false));
 
     /** The rows still to leave, over the core's rows: measured 2026-12-02 (L1), 37 of 45. The finish line is 0. */
-    private static final int CORE_TO_GO = 23;   // item 22 (3) of the plan of record, each a deletion: 37 -> 33, L2 (2026-12-02): C44, C37, C12e, C12f; 33 -> 32, L3: C12a; 32 -> 28, L4: C16d, C17, C18, C19; 28 -> 25, L4: C02, C08, C12b; 25 -> 23, L4 (2026-12-03): C16c, C25, the flags settled by the planner
+    private static final int CORE_TO_GO = 22;   // item 22 (3) of the plan of record, each a deletion: 37 -> 33, L2 (2026-12-02): C44, C37, C12e, C12f; 33 -> 32, L3: C12a; 32 -> 28, L4: C16d, C17, C18, C19; 28 -> 25, L4: C02, C08, C12b; 25 -> 23, L4 (2026-12-03): C16c, C25, the flags settled by the planner; 23 -> 22, L6 (2026-12-03): C03, H2's settings a list, its connection's data
 
     /** The rows this measure holds. */
     protected List<Row> rows() {
@@ -244,7 +248,7 @@ class OneEditionFinishLineTest {
             Map.entry("com.legend.planner.UpstreamPlans", Set.of("com.legend.edge.EnginePlans (anonymous, 1)")),
             Map.entry("com.legend.result.CellText$Forms", Set.of("com.legend.edge.Presenter (anonymous, 1)", "com.legend.result.CellText (anonymous, 1)")),
             Map.entry("com.legend.server.MountProvider", Set.of("com.legend.edge.EngineMount")),
-            Map.entry("com.legend.sql.dialect.DatabaseSettingsForm", Set.of("com.legend.edge.EngineDatabaseSettings", "com.legend.sql.dialect.ProductDatabaseSettings")),
+            // (com.legend.sql.dialect.DatabaseSettingsForm: deleted 2026-12-03, L6, census C03: H2's settings a list)
             Map.entry("com.legend.testdatagen.TestDataPlanner$Printing", Set.of("com.legend.edge.TestDataRoutes$EngineTestDataPrinting", "com.legend.edge.TestDataRoutes$RouteForm", "com.legend.testdatagen.LitePrinting")));
 
     /** The hooks and their pinned implementations. */
@@ -418,7 +422,8 @@ class OneEditionFinishLineTest {
         Set<String> all = new TreeSet<>(Set.of(
                 // (com.legend.lowering.EditionTable: deleted 2026-12-02, L4)
                 "com.legend.database.PlanStyle", "com.legend.planner.Edition",
-                "com.legend.lowering.LoweringForms", "com.legend.sql.dialect.DatabaseSettingsForm",
+                // (com.legend.sql.dialect.DatabaseSettingsForm: deleted 2026-12-03, L6)
+                "com.legend.lowering.LoweringForms",
                 "com.legend.result.CellText$Forms", "com.legend.exec.ProgramRunner$ProgramSink",
                 // closed over the census (the review of L1): the comparison rule, the where-zones form, the server's
                 // doors

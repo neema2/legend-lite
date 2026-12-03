@@ -339,8 +339,17 @@ public final class PureText {
     // 2026-11-20 with stage B's B1 -- legend-pure's words are worded after the run from a site's record,
     // PureMessages#worded)
 
+    /** legend-engine's H2 database settings, its connection's data (the audit's J22, 2026-11-17, RULED by the user: the
+     *  product's database has its own, {@code H2.PRODUCT_SETTINGS}): {@code MODE=LEGACY}, and
+     *  {@code DEFAULT_NULL_ORDERING=HIGH}, its null placement (null is largest), which its printer leaves bare because
+     *  the database already orders that way (H2Manager / H2Defaults, 4.145.0). Data only: the dialect writes the
+     *  read-back. (The edge's form of a two-form kind, {@code EngineDatabaseSettings}, until the one-edition program's
+     *  L6, 2026-12-03, census C03.) */
+    private static final java.util.List<SqlDialect.Setting> ENGINES_H2_SETTINGS = java.util.List.of(
+            new SqlDialect.Setting("MODE", "LEGACY"), new SqlDialect.Setting("DEFAULT_NULL_ORDERING", "HIGH"));
+
     /** The dialect a door plans {@code type}'s statements in: the product's own (com.legend.database.Databases), H2's
-     *  given legend-engine's session settings (C03, its connection's data, P8; L6 is its home). Since the one-edition
+     *  given legend-engine's session settings (C03, its connection's data, P8; a list since L6, 2026-12-03). Since the one-edition
      *  program's L2 (2026-12-02; the user: "why would we not use product dialect ... shouldn't they always use the
      *  product now"): until then ten more subclasses, empty since A2 (2026-11-19, CP-4: lite prints its own SQL at every
      *  door), were the edge's for each database; the last, SQLite's, went with L4 the same day (C02, F05:
@@ -349,7 +358,7 @@ public final class PureText {
         return switch (type) {
             // legend-engine's H2 database (MODE=LEGACY, DEFAULT_NULL_ORDERING=HIGH): the connection's data, on the
             // product's own H2 dialect (P8, 2026-12-02)
-            case H2 -> new com.legend.sql.dialect.H2(EngineDatabaseSettings.INSTANCE);
+            case H2 -> new com.legend.sql.dialect.H2(ENGINES_H2_SETTINGS);
             case SQLite, DuckDB, Postgres, Databricks, Snowflake, BigQuery, MariaDB, MySQL, Trino, ClickHouse, MongoDB, DB2,
                  MemSQL, Sybase, SybaseIQ, Composite, SqlServer, Hive, Presto, Redshift, Spanner, Athena, Oracle, Aurora ->
                     com.legend.database.Databases.dialect(type);

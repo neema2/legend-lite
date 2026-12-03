@@ -97,8 +97,11 @@ class CoreContractLedgerTest {
      *  (+2), the platform function a call was written as and its arguments in that order, which the test planner's
      *  AssertVerdicts reads where an edition's function stands for a platform one (the type-checker writes
      *  legend-engine's and legend-pure's meanings as functions of their own since L4); PlanStyle#facet(Class, Supplier)
-     *  (-1), deleted with the edge's per-kind refusals, which compat.HarnessText overrode. */
-    static final int CONTRACT_MEMBERS = 1362;
+     *  (-1), deleted with the edge's per-kind refusals, which compat.HarnessText overrode.
+     *  1,362 -> 1,361 (2026-12-03, the one-edition program's L4, its flags slice; a shrink): Implementation.Position
+     *  #SCALAR, no longer read by probe.Shadow -- the flags are settled by the planner into the functions they mean,
+     *  so no implementation is a scalar's under a feature flag (census C16c and C25). */
+    static final int CONTRACT_MEMBERS = 1361;
 
     /** Count 5's public face: the core's test-only units the test runner and compatibility call directly. Measured
      *  2026-11-30, as above: 240 (of 442 test-only units in all: the count 5 research's 769, less the collector's and

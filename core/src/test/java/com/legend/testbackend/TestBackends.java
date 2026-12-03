@@ -31,7 +31,8 @@ public final class TestBackends {
         return h2UrlSettings(com.legend.database.PlanStyle.PRODUCT);
     }
 
-    /** {@link #h2UrlSettings()} for {@code style}'s H2 database (its two-form {@code DatabaseSettingsForm}; the audit's J22). */
+    /** {@link #h2UrlSettings()} for {@code style}'s H2 database (the settings its H2 dialect was made with, its
+     *  connection's data: the audit's J22; a list since the one-edition program's L6, 2026-12-03). */
     public static String h2UrlSettings(com.legend.database.PlanStyle style) {
         StringBuilder url = new StringBuilder(";NON_KEYWORDS=" + com.legend.sql.dialect.H2.NON_KEYWORDS);
         for (com.legend.sql.dialect.SqlDialect.Setting s : style.dialect(DatabaseType.H2).databaseSettings()

@@ -422,7 +422,9 @@ class DataDeliveryMatrixTest {
         try (com.legend.compat.ServiceTestRunner runner = new com.legend.compat.ServiceTestRunner(ctx,
                 () -> {
                     try {
-                        return TestSessions.owning(session(db));
+                        // a service's test is a legend-engine project's test (F09, the one-edition program's L4,
+                        // 2026-12-03): its session the database legend-engine's style declares
+                        return TestSessions.owning(session(db, com.legend.compat.EngineProjectAudience.BODY_STYLE));
                     } catch (java.sql.SQLException e) {
                         throw new com.legend.error.DataError(String.valueOf(e.getMessage()), e);
                     }

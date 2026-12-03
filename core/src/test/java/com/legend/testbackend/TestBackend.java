@@ -39,8 +39,8 @@ public interface TestBackend {
      *  session on the test server's database; a cloud, the suite's one session (closing it is a no-op). */
     Connection open() throws SQLException;
 
-    /** A session on the database {@code style}'s plans run on (H2's settings are the style's two-form
-     *  {@code DatabaseSettingsForm}: the audit's J22). A backend whose database is the same under every style opens its one. */
+    /** A session on the database {@code style}'s plans run on (H2's settings are its connection's data, the list its H2
+     *  dialect was made with: the audit's J22, L6). A backend whose database is the same under every style opens its one. */
     default Connection open(com.legend.database.PlanStyle style) throws SQLException {
         return open();
     }

@@ -139,7 +139,7 @@ public final class ProductStatements {
         // they are the identity there, as in Pure (L4 of the one-edition program, 2026-12-03: until then the door's
         // edition named the flags it read, census C16c)
         Edition edition = made.edition();
-        PlanEnv env = made.withFeatures(Feature.answered(withWrittenFlags(features, statements)));
+        PlanEnv env = made.withFeatures(BodyPlanner.featuresOf(made, statements));
         List<TypedSpec> lets = statements.subList(0, statements.size() - 1);
         // P10 (2026-12-02): where code runs, for every program (Placement); a test body's statement is its own code
         // around its frames, a product program's and a query's are placed by the query rule (the program's kind,
@@ -218,17 +218,6 @@ public final class ProductStatements {
             }
         }
         return false;
-    }
-
-    /** {@code features} with those {@code statements} carry as written ({@code withFeatureFlags} calls). */
-    private static Set<Feature> withWrittenFlags(Set<Feature> features, List<TypedSpec> statements) {
-        Set<Feature> written = java.util.EnumSet.noneOf(Feature.class);
-        written.addAll(com.legend.compiler.spec.typed.ExecutionContext.treeFeatures(statements));
-        if (features.containsAll(written)) {
-            return features;
-        }
-        written.addAll(features);
-        return Collections.unmodifiableSet(written);
     }
 
     /** The planning environment of a statement on this road over {@code planRows}: the model, the runtime, the

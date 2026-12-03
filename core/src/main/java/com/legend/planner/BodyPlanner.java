@@ -89,8 +89,11 @@ public final class BodyPlanner {
     }
 
     /** The feature flags an execution runs under: the executing frame's own
-     *  (its execute call's context argument) plus the runner's defaults
-     *  (ExecuteOptions.features) — the two sources, merged ONCE here. */
+     *  (its execute call's context argument), the runner's defaults
+     *  (ExecuteOptions.features) and the query's own {@code withFeatureFlags} --
+     *  the sources, merged ONCE here, and a flag nothing consumes refused by name
+     *  here ({@link Feature#answered}; L4 of the one-edition program, 2026-12-03:
+     *  the one place the flags are read). */
     public static Set<Feature> featuresOf(PlanEnv env,
             List<TypedSpec> body) {
         Set<Feature> all =
@@ -100,7 +103,7 @@ public final class BodyPlanner {
         }
         all.addAll(env.features());
         all.addAll(ExecutionContext.treeFeatures(body));
-        return all.isEmpty() ? Set.of() : Collections.unmodifiableSet(new LinkedHashSet<>(all));
+        return Feature.answered(all.isEmpty() ? Set.of() : Collections.unmodifiableSet(new LinkedHashSet<>(all)));
     }
 
     public static void collectStores(TypedSpec n, Set<String> out) {
@@ -171,8 +174,8 @@ public final class BodyPlanner {
         lowerer = identity ? lowerer.withInstanceIds(env.instanceIds()::idOf)
                 : lowerer.withObjectIdentity(env.instanceIds()::idOf).withDeclaredEgress();
         // the query's feature flags: settled by the resolver into the functions they make (OfTheDatabase); none
-        // reaches the lowering, and a flag with no consumer is refused by name (L4, 2026-12-03)
-        Feature.answered(featuresOf(env, body));
+        // reaches the lowering, and a flag with no consumer is refused by name where they are read (L4, 2026-12-03)
+        featuresOf(env, body);
         lowerer = lowerer.withOptions(env.options());
         // the trace stamps the environment's frames carry as activity cells (M9c): each a String plan parameter the
         // statement binds, as the program road binds every stamp it minted (PlanMaker.withStamps)

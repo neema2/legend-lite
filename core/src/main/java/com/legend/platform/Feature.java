@@ -55,7 +55,7 @@ public enum Feature {
 
     /** The flags the platform answers: substring's and equality's, settled by the planner, and the enum push-down, a
      *  no-op for execution. */
-    private static final java.util.Set<Feature> ANSWERED = java.util.EnumSet.of(PUSH_DOWN_ENUM_TRANSFORM,
+    private static final java.util.Set<Feature> ANSWERED = java.util.Set.of(PUSH_DOWN_ENUM_TRANSFORM,
             LEGACY_SQL_NULL_UNSAFE_EQUALS, CORRECT_SQL_SUBSTRING_INDEXING);
 
     /** {@code flags}, refused by name where one has no consumer (a flag legend-engine honours and the platform

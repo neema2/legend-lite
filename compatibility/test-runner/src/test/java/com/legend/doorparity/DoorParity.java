@@ -72,8 +72,8 @@ public final class DoorParity {
      *    <li>{@code appeal}: an edge-judged verdict's appeal number ({@code HostJson}), its key into the extensions
      *        above, written at the edge's style alone.</li>
      *    <li>{@code settings}: the target's session settings, one per lane and not per body (on H2 the door's are
-     *        legend-engine's, {@code MODE=LEGACY}, the product's lite's, {@code REGULAR}: {@code EngineDatabaseSettings},
-     *        the SETTINGS kind of {@code ArchitectureTest.EDGE_SQL}); compared once, by the lane's own runs, and
+     *        legend-engine's, {@code MODE=LEGACY}, the product's lite's, {@code REGULAR}: the data each door's H2 is
+     *        made with, {@code PureText.dialect} and {@code H2.PRODUCT_SETTINGS}); compared once, by the lane's own runs, and
      *        recorded as one finding in BURNDOWN's A10, not body by body, where it would mask every other
      *        difference.</li>
      *    <li>{@code equality}: the equality function the body's code compares by, a fact of the body's plan, the

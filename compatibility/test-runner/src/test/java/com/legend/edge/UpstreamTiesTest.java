@@ -760,13 +760,18 @@ class UpstreamTiesTest {
         String least = sql(Door.LEGEND_ENGINE, PureText.PURE_V1, min);
         assertTrue(least.contains("CASE WHEN CAST(t0.I AS DOUBLE) < t0.F THEN CAST(t0.I AS DOUBLE) ELSE t0.F END"),
                 least);
-        // legend-engine's PCT door tells no inside from outside, and legend-pure's has no such rule: the winner keeps
-        // its type there, as before, and a column of such a value is the product's limit it was (measured 2026-11-27)
-        for (Door untouched : List.of(Door.LEGEND_ENGINE_PCT, Door.LEGEND_PURE)) {
-            RuntimeException limit = assertThrows(RuntimeException.class, () -> sql(untouched, untouched.style, max));
-            assertTrue(String.valueOf(limit.getMessage()).contains("a tagged value reached the renderer"),
-                    untouched + ": " + limit.getMessage());
-        }
+        // legend-engine's PCT door sends a case to the database whole, so the extreme is inside a store query there
+        // too and writes legend-engine's CASE (the one-edition program's L4, 2026-12-03: legend-engine's rows are
+        // placed by the program's shape, and the PCT door's programs are all inside one; until then that door told no
+        // inside from outside and the winner kept its type, a move toward legend-engine's own PCT answer)
+        String pcts = sql(Door.LEGEND_ENGINE_PCT, Door.LEGEND_ENGINE_PCT.style, max);
+        assertTrue(pcts.contains("CASE WHEN CAST(t0.I AS DOUBLE) < t0.F THEN t0.F ELSE CAST(t0.I AS DOUBLE) END"), pcts);
+        // legend-pure's has no such rule: the winner keeps its type there, as before, and a column of such a value is
+        // the product's limit it was (measured 2026-11-27)
+        RuntimeException limit = assertThrows(RuntimeException.class,
+                () -> sql(Door.LEGEND_PURE, Door.LEGEND_PURE.style, max));
+        assertTrue(String.valueOf(limit.getMessage()).contains("a tagged value reached the renderer"),
+                Door.LEGEND_PURE + ": " + limit.getMessage());
         // two written values keep the winner's type, outside any store query (ARGUMENTS holds the answer) and inside
         // one (run on legend-engine's H2 2026-11-27: max(3, 3.0) there is 3): never this rule's statement
         for (String written : List.of("|max(3, 3.0)",

@@ -61,7 +61,8 @@ class EngineJavaPartTest {
     }
 
     /** S457: a value that needs more digits than the precision raises, as legend-pure does; legend-engine's Java
-     *  answers it. */
+     *  answers it. The raise is the database's, in its words (lite's raise names the value; legend-pure's sentence,
+     *  "cannot be represented", is its own). */
     @Test
     void s457_parseDecimalRaisesPastItsPrecision() throws Exception {
         EngineProjectAudience audience = EngineProjectAudience.INSTANCE;
@@ -69,8 +70,8 @@ class EngineJavaPartTest {
             Exception raised = assertThrows(Exception.class, () -> Program.run(MODEL,
                     "{|assertEquals(1.0D, parseDecimal('12345.678', 5, 2));}", "q::RT", c, audience.options(false),
                     audience.edgeRun(), audience::admitted));
-            assertTrue(String.valueOf(raised.getMessage()).contains("cannot be represented"),
-                    "S457, legend-pure's raise: " + raised);
+            assertTrue(raised instanceof com.legend.error.DataError
+                    && String.valueOf(raised.getMessage()).contains("12345.678"), "S457, a raise: " + raised);
         }
     }
 

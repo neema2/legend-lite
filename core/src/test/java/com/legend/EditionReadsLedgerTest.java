@@ -172,6 +172,11 @@ class EditionReadsLedgerTest {
             Map.entry("planner.BodyPlanner -> database.PlanStyle.graphKeyString", 1),
             Map.entry("planner.BodyPlanner -> planner.UpstreamPlans.ddlText", 2),
             // (planner.BodyPlanner -> platform.Feature.CORRECT_SQL_SUBSTRING_INDEXING, 1: the resolver hands the settle the flags whole (2026-12-03, the one-edition program's L4, census C16c and C25: the flags settled by the planner, OfTheDatabase; a down move))
+            // the one place the program's flags are read refuses one nothing consumes, by name (2026-12-03, the one-edition
+            // program's L4, census C16c and C25, under item 22 (3) of the plan of record: a flag is a fact of the program,
+            // never who is asking; it replaces the reads above and below, FeatureRules' four, the Lowerer's and the
+            // door's writtenFlagsRead -- a net shrink)
+            Map.entry("planner.BodyPlanner -> platform.Feature.answered", 1),
             Map.entry("planner.FramePlanner -> lowering.ProductLoweringForms.envelopeRefused", 2),
             Map.entry("planner.OutputPlan -> database.PlanStyle.PRODUCT", 1),
             Map.entry("planner.Placement -> planner.Edition.programsRunInTheStore", 1),

@@ -160,8 +160,11 @@ public class SpecBodyCensusTest {
         // types are that code's meaning, never lite's mistakes: typed under a compatibility door's kind of setting,
         // which answers the call, not lite's, which refuses it (the edition program's step 4, 2026-11-26: lite strict
         // inside bodies refused ten of upstream's own test bodies, testEqEnum, testCompareMixedTypes and the like,
-        // which compare two types on purpose)
-        SpecCompiler specs = SpecCompiler.unchecked(ctx);
+        // which compare two types on purpose). In legend-pure's edition since L4 of the one-edition program
+        // (2026-12-03): that code means what legend-pure says, its texts included (format's %r, toRepresentation, an
+        // instance's toString), which lite's edition refuses in lite's own code alone (item 22 (7) of the plan of
+        // record); typed in lite's, eighteen of legend-pure's own test bodies were refused at boot
+        SpecCompiler specs = new SpecCompiler(ctx, com.legend.compiler.spec.edition.Edition.PURE);
         List<String> ok = new ArrayList<>();
         Map<String, String> failures = new TreeMap<>();
         Map<String, String> stdlibFailures = new TreeMap<>();

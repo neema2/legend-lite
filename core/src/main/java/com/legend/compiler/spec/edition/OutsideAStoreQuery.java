@@ -29,8 +29,8 @@ public final class OutsideAStoreQuery {
         FunctionId pures = comparison != null ? comparison : EditionRules.puresOwn(call.callee().id());
         if (pures == null) {
             // a function whose meaning does not depend on where it runs (L4, 2026-12-02: the mark the rest of
-            // legend-engine's table read went with its last row)
-            return call;
+            // legend-engine's table read went with its last row) -- but a comparison across types (below)
+            return acrossTypesAsPure(call, ctx);
         }
         if (pures.equals(EditionRules.CAST)) {
             return new TypedCast(call.args().get(0), call.info().type(), call.info(), false);
@@ -39,7 +39,25 @@ public final class OutsideAStoreQuery {
         if (fn.size() != 1) {
             throw new IllegalStateException("Pure's own " + pures + " is declared " + fn.size() + " times");
         }
-        return new TypedNativeCall(fn.get(0), call.args(), call.info(), call.pos());
+        return acrossTypesAsPure(new TypedNativeCall(fn.get(0), call.args(), call.info(), call.pos()), ctx);
+    }
+
+    /** {@code call}, a comparison a door writes as written ({@code builtin.Comparisons}), whose two sides' types differ:
+     *  answered as legend-pure answers it, by the types (legend-pure's cross-type rule's answer in a body). Outside any
+     *  store query legend-engine's own Java runs a comparison, and Pure's answer is the one ruled there (register S460,
+     *  the user's ruling of 2026-12-02, item 14 of the one-edition plan of record: {@code eq(1, 1D)} is false, where
+     *  the database's comparison as written is true; L4, 2026-12-03). Any other call as it is: lite's own comparisons
+     *  refuse two types where they are typed, and legend-pure's were answered so there. */
+    private static TypedSpec acrossTypesAsPure(TypedNativeCall call, ModelContext ctx) {
+        FunctionId id = call.callee().id();
+        if (com.legend.builtin.Comparisons.lites(id).equals(id)) {
+            return call;
+        }
+        return com.legend.compiler.spec.EqualityClasses.crossing(call.callee(), call.args(), ctx)
+                .map(c -> EditionRules.crossTypes(Edition.PURE).inBody(
+                        new com.legend.compiler.spec.typed.TypedCrossTypeComparison(call, c.kind(), c.operator(),
+                                c.left(), c.right(), call.pos())))
+                .orElse(call);
     }
 
     /** P6: legend-pure's {@code ...AsWritten} function for one of legend-engine's in-place comparisons -- the one it is

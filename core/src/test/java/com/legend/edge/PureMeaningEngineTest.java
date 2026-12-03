@@ -575,7 +575,11 @@ class PureMeaningEngineTest {
         for (String lambda : java.util.List.of("|t::Color.RED == 'RED'", "|'RED' == t::Color.RED",
                 "|t::Color.RED->cast(@Any) == 'RED'->cast(@Any)",
                 "|[t::Color.RED->cast(@Any), 'GREEN']->contains('RED'->cast(@Any))")) {
-            LiteV1Api.Answer a = PureV1Routes.route("/api/pure/v1/execution/execute", null, body(model, lambda), EDGE,
+            // the request names its runtime (legend-engine's execute takes one; the lambda reads no store, so it runs
+            // in legend-engine's own Java)
+            String request = body(model, lambda).replace(",\"context\":", ",\"runtime\":{\"_type\":\"runtimePointer\","
+                    + "\"runtime\":\"t::RT\"},\"context\":");
+            LiteV1Api.Answer a = PureV1Routes.route("/api/pure/v1/execution/execute", null, request, EDGE,
                     LiteV1Api.Models.COMPILED);
             assertEquals(200, a.status(), lambda + ": " + a.json());
             assertTrue(a.json().contains("false") && !a.json().contains("true"), lambda + ": " + a.json());
