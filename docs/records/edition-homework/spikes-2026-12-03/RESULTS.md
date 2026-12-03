@@ -169,7 +169,7 @@ must do differently:
    `SystemEditionReadsLedgerTest`, which grows by two keys while five leave and so needs the user's word (keeping the
    `caught` call in `BodyRun` avoids one of the two).
 
-## Spike D, an SQL-text assert judged at the verdict: PARTIAL as reported -- the shape passes, one answer moves (branch `claude/spike-d-replay-f4703r`, code `efefdb60`); its independent audit pending
+## Spike D, an SQL-text assert judged at the verdict: the approach stands, with conditions (branch `claude/spike-d-replay-f4703r`, code `efefdb60`; audited; two follow-up measurements running)
 
 **D1, the question.** For one shape -- `assertEquals('<golden sql>', toSQLString({|...}, mapping, DatabaseType.H2,
 extensions))` -- can the assert be judged at its verdict step in the run, our rows read at the assert as a side and the
@@ -227,3 +227,49 @@ names: the test plan carrying a seed's typed source on every route. A smaller fi
 **For the real build** (its list): every rows appeal declares its demand (no `atVerdict`); the reader and the sessions
 handed to the hearing once, where it is opened; the moved answer posted first. Not run by the spike: PCT, the other
 database lanes, the rest of the focused round.
+
+**The independent audit of spike D** (a subagent given the brief and the code diff, not the spike's own account; read
+only, nothing built or run; `audit-spike-d.md` beside this page): **the approach stands, with conditions.** Reading our
+rows as declared sides on demand at the verdict works and removes the hold for the shape. Judged in the run, a body
+that writes after the assert and a run that fails later are both MORE right than before (each was refused by name);
+the listener's report order is kept. Three things are not acceptable as built:
+1. **On H2 the golden is a statement outside the plan, sent on exec's own connection in the middle of the run.** The
+   path: `SqlTextRuns.rowsLegNow` -> `referee.verify(sessions.apply(r.on()))` -> `ReplayReferee.verifyOnSession` ->
+   `RefereeVerify.compareFrame`'s `executeQuery(golden)`, inside the attempt's open transaction and outside the verdict
+   group's savepoint. No guard sees it (it does not pass `session.statements()`; `SentStatementsAreThePlansTest` never
+   runs the compatibility harness; the JDBC census reads core's main code). It contradicts a ratified line of
+   `docs/GOALS_OF_RECORD_2026_11_07.md` (P1: "the appeal plans and runs its own statements at the edge after the body's
+   run, never through the body's reader"). And a golden is not guaranteed read-only (one holding `;`, or a function with
+   a side effect). Before the spike this statement ran after the run had ended. **Its recommendation: the H2 lane
+   replays on the referee's copy too**, and the referee's session branch goes: the run's session is then for the plan's
+   statements alone on every lane, a referee branch that depends on the lane goes, and the session route's silent drops
+   (temp tables; plan-text allocation tables) are fixed. Condition: measure the H2 verdicts that move (expected: a few
+   "table not found" from DDL made from the model that never reaches the ledger) and bring each to the user.
+2. **Declaring the sides changes the program even when no appeal is heard.** By its reading: a body whose sides were all
+   constants sent nothing and now opens the rows' target; a rows target that differs from the body's is refused before
+   anything runs, where the reader after the run tolerated it; a keyed rows side puts the whole body in a snapshot
+   bracket. "Every verdict kept" measures none of it.
+3. **The hook is wider than it needs to be.** `EdgeHearing#judged` now takes a general reader (it can read any
+   statement any step declared) and live sessions in the middle of a run. The narrowest honest form, with the copy
+   adopted: the run reads the judgment's own demand sides on request and hands back rows; no general reader, no
+   sessions.
+
+Also: the mark is wider than the brief's shape (every `toSQLString` equality arm over an enumeration's database,
+helpers, branches and unrolled maps included); the plan carries the same sides twice (the appeal's record and the
+judgment's demand) with nothing checking they agree; an unrolled element's failure is now framed at its index (a
+text change); the population's temp-table goldens depend on the order goldens are decided in, which mixing moved and
+held appeals changes until every shape moves; the plan's JSON round trip never carries a demand. On the messaged
+assert: the caller's message as the failure's text is right under the asserts tenet and is what upstream's
+`assertEquals(expected, actual, message)` raises; the rows' detail then survives only in the referee's report.
+
+**What this asks of the user** (posted 2026-12-03):
+- the goals of record's P1 line amended: an appeal's rows are sides of its verdict, declared in the plan and read on
+  demand through the run's own reader at the verdict; the referee's golden never runs on the run's session;
+- the H2 lane replaying on the referee's copy, once its moved verdicts are measured;
+- the failure text of a messaged SQL-text assert whose rows diverge: the caller's message alone (as Pure raises it; the
+  accepted roster's witness for `testToSqlGenerationFirstDayOfWeek` then re-decided), or the caller's message with the
+  rows' sentence (the witness stays in the failure).
+
+**Follow-ups asked of spike D's session:** D3, the H2 corpus with every replay on the referee's copy: which verdicts
+and messages move, by cause; D4, what declaring the demand sides changes when no appeal is heard: statements sent per
+lane, and the bodies under each of the three cases.
