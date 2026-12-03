@@ -190,8 +190,48 @@
 > the type-checker alone; the edition rows; the planner's facts about the program; the door's input, presenters and
 > connection data; one harness setting naming the door). Building a new mechanism beside the old ones is never the
 > outcome; a step is done when its old mechanism is gone, and success is the census's numbers reaching zero, held by
-> a guard. Start at `docs/records/edition-homework/one-edition-PLAN-2026-12-02.md`; the list is
+> a guard -- made exact by the one-seam goal below, which says what "consolidated" means. Start at
+> `docs/records/edition-homework/one-edition-PLAN-2026-12-02.md`; the list is
 > `docs/records/edition-homework/one-edition-code-census-2026-12-02.md`.
+>
+> **The one-seam goal: the finish line, and the one meaning of "consolidated"** (the user, 2026-12-03: "shouldnt we
+> only have exactly one hook per blessed seam and that hook should only be used exactly once at that seam? each hook is
+> just a glorified if statement is it not?"; then "we need to write this down somewhere and make it the actual goal ...
+> so that is cannot be misunderstood", and "yes lets do it" to the wording below) `[CONVENTION until its guard,
+> OneSeamLedgerTest]`. Written because "are we consolidating the calls into one place?" was answered "yes" more than
+> once when the honest answer was "sometimes, but really no": the core's decision points went from 94 to 17, but the
+> test runner's stayed near 99, and the differences moved behind interfaces called from about 50 places (two
+> independent audits, `docs/records/edition-homework/handoff-2026-12-03/`).
+> Behaviour may differ by who is asking (lite, legend-pure or legend-engine; a door; a harness) only at these seams,
+> each with ONE hook, each hook called from ONE place:
+>
+> | Seam | Its one hook | Its one call site |
+> |---|---|---|
+> | The edition | the edition rows | the type-checker's reader (`compiler.spec.edition`) |
+> | The door's input | admit: program -> program, or a refusal | the door, before the planner |
+> | The door's presenter | present: typed answer -> text | the door, after the run |
+> | The harness | the harness's door table | the harness's run entry, once |
+>
+> Connection data (which database, its settings) is data the dialect reads, not a hook. A seam is added only on the
+> user's word, as a row of this table.
+> - **A hook** is any interface, abstract class, function-typed field or parameter, or enum constant with behaviour,
+>   whose implementation differs by who is asking. A product "does nothing" object (`NoEdgeRun.NONE`,
+>   `NoUpstreamPlans.NONE`, `StepAfterInlining.REFUSING`) is a hook implementation, not an absence of one.
+> - **A flag** is a boolean or enum value that code branches on (a field, a parameter, a method answering "what am I",
+>   a comparison with a named door, style or product object). Flags are allowed nowhere but inside the edition rows'
+>   one reader.
+> - **A call site** is each place in main code that calls a hook, directly or through a wrapper.
+> - **"Consolidated" means the measured hooks and call sites equal the table above, and nothing else.** Fewer ifs is
+>   not consolidated; an if moved behind an interface is not consolidated; a do-nothing object in place of a null is
+>   not consolidated; a hook "in one class" called from many places is not consolidated.
+> - **Proof is a number.** `OneSeamLedgerTest` (compatibility's system guards) finds the hooks from the compiled
+>   classes itself (every type the edge, compatibility or the harness implements, and every type a door installs) --
+>   never from a list a session keeps -- counts their call sites, and pins both: shrink-only, a new hook or call site
+>   fails the build, a pin moves up only on the user's word. A planted second call site and a planted "what am I"
+>   method each fail it (its bite tests).
+> - **Every report leads with the numbers** ("hooks N -> target 4; call sites M -> target 4"). "Are we consolidating?"
+>   is answered by those two numbers, never by a description. Every step that claims to lower them gets an independent
+>   audit given this definition and the diff, never the author's conclusion.
 >
 > Two readings were ruled the same minute. **Folds:** the compiler may fold
 > constants and facts fixed by the types, never row data. *Made precise by the
@@ -841,6 +881,7 @@ otherwise, which is how it drifted:
 
 | Doc | What it is |
 |---|---|
+| `docs/records/edition-homework/handoff-2026-12-03/START_HERE.md` | **Start here to continue the one-edition program from any account** (the user, 2026-12-03): the one-seam goal, the branches (PR #148, the step branch, batch A's scratch branch), batch A's state and what is left to land it, the order of work after it, how to run every check, the decisions waiting on the user, and the two independent audits of that day |
 | `docs/records/edition-homework/WHAT-IS-LEFT-2026-11-30.md` | **What is left after step 8's part A, in one list, in order** (the user, 2026-11-30: "do we have it written down anywhere like this consolidated and detailed in English"): step 9, step 8's part B, the plan PR #141 landed with (its parts A to G), the decisions waiting on the user, and what is parked |
 | `docs/records/edition-wrap-up-plan-2026-11-28.md` | **How the edition program is wrapped up** (the user, 2026-11-28): where each step stands, what is true today and what may not be claimed yet, the order of what is left (land 6B's slices, the doors, part 2, step 8 re-specified, step 9, step 10, `main`), and what makes a step done |
 | `docs/records/edition-program-START-HERE-2026-11-25.md` | **Start here for the edition program** (the user's rulings of 2026-11-25; branches `claude/compat-b3-nufdlk` and `claude/compat-b2-nufdlk`): every piece of code carries an edition (`lite`, `pure`, `engine`) read only by the typer; the whole context for a session with none -- background, every approach tried and why it was rejected, the rulings verbatim, the measurements, the open decisions, the phases E0c-E7 step by step, how to run every check, the traps. The design is `docs/records/edition-design-2026-11-25.md`, the census `docs/records/edition-census-2026-11-25.md` |

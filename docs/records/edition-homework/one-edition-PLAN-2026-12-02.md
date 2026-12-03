@@ -33,6 +33,57 @@ contributes, each naming a core function; the planner's facts about the program 
 door, for its input, its presenters (format) and its connection data; one harness setting naming the door; and the
 judge's own choice.
 
+## 0a. The one-seam goal: what "consolidated" means (the user, 2026-12-03)
+
+The user, 2026-12-03, after two independent audits (`handoff-2026-12-03/audit-who-is-asking.md`,
+`handoff-2026-12-03/audit-parallel-paths.md`) showed the differences moved behind interfaces called from about 50
+places:
+
+> "but shouldnt we only have exactly one hook per blessed seam and that hook should only be used exactly once at that
+> seam? each hook is just a glorified if statement is it not?"
+
+> "we can do A, but we need to write this down somewhere and make it the actual goal, i have kept asking the same thing
+> "are we actually consolidating the calls into one place" and every time the answer has been yes - but seems like real
+> answer was "sometimes, but really no" - so we need to write this down clearly as the actual goal somehow that is
+> cannot be misunderstood or again we come back and say was not achieved"
+
+And to the wording now in `AGENTS.md` ("The one-seam goal"): "yes lets do it". That section is the definition; this one
+is the gap and the work. Behaviour may differ by who is asking only at these seams, one hook each, each called once:
+
+| Seam | Its one hook | Its one call site |
+|---|---|---|
+| The edition | the edition rows | the type-checker's reader (`compiler.spec.edition`) |
+| The door's input | admit: program -> program, or a refusal | the door, before the planner |
+| The door's presenter | present: typed answer -> text | the door, after the run |
+| The harness | the harness's door table | the harness's run entry, once |
+
+"Consolidated" means the measured hooks and call sites equal this table and nothing else (the definitions of hook,
+flag and call site are `AGENTS.md`'s). It replaces the looser targets of section 1 wherever they differ: in particular
+section 1's "the harness's hooks behind its one setting" is NOT a finish line -- a harness hook called from inside the
+test planner or the test runner is a call site that must go.
+
+### The gap, 2026-12-03 (a grep count of `claude/c07-wip-z7trsb`; `OneSeamLedgerTest` replaces it with exact numbers)
+
+| Hook in the middle (not a seam above) | What it is for | Call sites | Where it goes |
+|---|---|---|---|
+| `testplan.EngineTestText` (through `EngineTextGates`) | judging an assert on legend-engine's SQL text | ~14 | the harness door rewrites such an assert before planning (input); its verdict read once after the run |
+| `testexecutionplan.Edge` (the run's recorder) | the replay referee's ledger at effect and seed steps; `records()` is a flag (4 branches) | ~10 | the ledger read once after the run by the harness; `records()` deleted |
+| `database.PlanStyle` | the dialect, the object-reference connection, the edition hand-off | ~9+ | deleted (C01, L9): the dialect and the connection are connection data; the edition hand-off goes |
+| `testexec.EdgeRun` / `EdgeHearing` | appeals, printed sides, a caught error's words | ~6+ | one call after the run: the edge reads the typed results (the print rule's step 3) |
+| `planner.AfterInlining` (`StepAfterInlining.handed`) | legend-engine's plan-text functions | 5 | ONE call at the planner's one point after inlining (the user's ruling of item 35: "one neutral core step") |
+| `testplan.UpstreamPlans` | seed setup-SQL text, plan texts | 4 | folded into the step above, or the door's input |
+| `planner.Edition` (`LiteEdition`, the edge's two) | one interim check (C16a) | ~2 | deleted |
+
+The order of work (each step reports the guard's numbers first, before and after, and gets an independent audit):
+1. `OneSeamLedgerTest` built and its bite tests, pinned at the measured numbers (2026-12-03, batch A's commit).
+2. Batch A landed under it (the user's "we can do A"): the test generator's route on the product's one statement;
+   the absent hooks and the harness tables' flags replaced; C13 as data; F9, F11. No call site added.
+3. `PlanStyle` and the planner's `Edition` deleted (C01, C16a).
+4. `AfterInlining` and `UpstreamPlans` to one call.
+5. The harness's assert machinery (`EngineTestText`, `Edge`, `EdgeRun`) collapsed to the door's input and one
+   post-run call: designed first, brought to the user before it is coded.
+6. The second audit's parallel paths (F2, F4-F8), each a decision brought to the user (`handoff-2026-12-03/`).
+
 ## 1. The finish line, in numbers
 
 Measured from the code on 2026-12-02 (`main` at `f9d7c7c53`), the census's section 4:
@@ -41,7 +92,7 @@ Measured from the code on 2026-12-02 (`main` at `f9d7c7c53`), the census's secti
 |---|---|---|
 | Mechanisms in product code that switch on who is asking | 54 (51 live, 3 dead) | the homes above, nothing else |
 | Decision points after the type-checker, core | 94 | 0 |
-| Decision points after the type-checker, test runner and compatibility | 105 | 0 that ask who is asking (the harness's hooks behind its one setting; the judge's choice keyed on the judge) |
+| Decision points after the type-checker, test runner and compatibility | 105 | 0 that ask who is asking (the judge's choice keyed on the judge); the harness reaches a run only through section 0a's seams (amended 2026-12-03: "the harness's hooks behind its one setting" was read as allowing hooks called from anywhere in the test runner) |
 | Doors handing a non-product value past the type-checker | 11 of 16 | 0 |
 | Old mechanisms' code | ~5,100 product-side lines in them | ~1,000 deleted outright; ~2,800 moved out of the core's planner, lowering, dialects, writers and test runner |
 | `PlanStyle`, the planner's `Edition`, `EditionTable`, `NamedRule`, the `outsideStore` mark | exist | deleted |
